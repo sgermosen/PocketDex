@@ -1,0 +1,465 @@
+/** HTTP and WebSocket contracts shared by the server, the native app and the admin console. */
+import type { AgeBand, OfferId, Rarity, SpeciesId, StageId } from './ids.ts';
+import type { AvatarLook } from './look.ts';
+import type { Grant, LiveConfig, Objective, Price } from './content-types.ts';
+import type { Command, GameErrorCode } from './commands.ts';
+import type { Creature, PlayerState, SafetySettings } from './state.ts';
+import type { Match, MatchAction, MatchEvent } from './match-types.ts';
+
+export const API_VERSION = 'v1';
+
+export interface ApiError {
+  error: string;
+  message: string;
+  /** Seconds to wait, for rate limits. */
+  retryAfter?: number;
+}
+
+// ---------------------------------------------------------------- request signing and device integrity
+
+/**
+ * After login every request is signed with a per-session secret and carries a fresh nonce, so a captured
+ * request cannot be changed or replayed. Sensitive requests also carry a proof from the operating system
+ * that they come from the genuine app on a genuine device.
+ *
+ * signature = base64url(HMAC-SHA256(secret, canonicalRequest(...)))
+ */
+export const HEADERS = {
+  timestamp: 'x-game-timestamp',
+  nonce: 'x-game-nonce',
+  signature: 'x-game-signature',
+  integrity: 'x-game-integrity',
+  client: 'x-game-client',
+} as const;
+
+/** The exact text that is signed. bodyHash is the lowercase hex SHA-256 of the raw body ('' when empty). */
+export const canonicalRequest = (
+  method: string,
+  pathWithQuery: string,
+  timestamp: string,
+  nonce: string,
+  bodyHash: string,
+): string => [method.toUpperCase(), pathWithQuery, timestamp, nonce, bodyHash].join('\n');
+
+/** Largest clock difference that a signed request may have. */
+export const SIGNATURE_WINDOW_MS = 5 * 60_000;
+
+export type DevicePlatform = 'ios' | 'android' | 'web';
+
+/** Sent base64url(JSON) in HEADERS.integrity. The proof covers sha256(canonicalRequest). */
+export type IntegrityProof =
+  /** iOS App Attest assertion made with a registered key. */
+  | { kind: 'appattest'; keyId: string; assertion: string }
+  /** Google Play Integrity standard token whose requestHash is the hash above. */
+  | { kind: 'playintegrity'; token: string }
+  /** Only accepted while the server runs with INTEGRITY_MODE=dev (containers, tests, web harness). */
+  | { kind: 'dev'; mac: string };
+
+/** verified = proven by Apple or Google. basic = solved a work challenge only. */
+export type DeviceTrust = 'verified' | 'basic';
+
+export interface ChallengeResponse {
+  challenge: string;
+  /** Leading zero bits that sha256(challenge + ':' + answer) must have. 0 when no work is needed. */
+  difficulty: number;
+  expiresAt: number;
+}
+export interface WorkAnswer {
+  challenge: string;
+  answer: string;
+}
+export interface AttestDeviceRequest {
+  platform: DevicePlatform;
+  challenge: string;
+  /** iOS App Attest key id and attestation object. */
+  keyId?: string;
+  attestation?: string;
+  /** Android Play Integrity token with the challenge as request hash. */
+  token?: string;
+}
+export interface AttestDeviceResponse {
+  trust: DeviceTrust;
+}
+
+// ---------------------------------------------------------------- accounts and family
+
+export type MemberRole = 'adult' | 'kid';
+
+export interface MemberInfo {
+  playerId: string;
+  role: MemberRole;
+  nickname: string;
+  ageBand: AgeBand;
+  avatar: AvatarLook;
+  level: number;
+  /** Local day of the last visit, never an exact time or place. */
+  lastDay?: string;
+}
+
+export interface FamilyInfo {
+  id: string;
+  name: string;
+  members: MemberInfo[];
+}
+
+export interface SessionInfo {
+  token: string;
+  /** Key for request signatures. Sent once, kept in the device's secure storage. */
+  secret: string;
+  expiresAt: number;
+  playerId: string;
+  role: MemberRole;
+}
+
+/** Only grown-ups register. Kids never give an email. */
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  nickname: string;
+  avatar: AvatarLook;
+  locale: string;
+  /** Neutral age gate; only the result (adult or not) is stored. */
+  birthYear: number;
+  acceptTerms: true;
+  /** Required from devices that are not verified. */
+  work?: WorkAnswer;
+}
+export interface LoginRequest {
+  email: string;
+  password: string;
+  work?: WorkAnswer;
+}
+export interface PairRequest {
+  code: string;
+}
+export interface PairCode {
+  code: string;
+  expiresAt: number;
+}
+export interface CreateKidRequest {
+  nickname: string;
+  ageBand: Exclude<AgeBand, 'adult'>;
+  avatar: AvatarLook;
+  /** Parental consent text version that was accepted. */
+  consentVersion: string;
+}
+
+export interface MeResponse {
+  me: MemberInfo;
+  family: FamilyInfo;
+  safety: SafetySettings;
+  emailVerified: boolean;
+  /** Code that friends can type; approved by a grown-up. */
+  friendCode: string;
+  pendingApprovals: number;
+}
+
+// ---------------------------------------------------------------- game state
+
+export interface QueuedCommand {
+  /** Client-generated id; makes retries safe. */
+  id: string;
+  at: number;
+  tz: number;
+  cmd: Command;
+}
+export interface SyncRequest {
+  /** Revision the client's queue starts from. */
+  rev: number;
+  commands: QueuedCommand[];
+}
+export interface SyncResponse {
+  rev: number;
+  results: Array<{ id: string; ok: boolean; error?: GameErrorCode }>;
+  /** Present when the client must replace its state (first load, conflict, server-side grants). */
+  state?: PlayerState;
+  liveVersion: number;
+}
+export interface PlayerResponse {
+  rev: number;
+  state: PlayerState;
+  live: LiveConfig;
+}
+export interface ImportRequest {
+  state: PlayerState;
+}
+
+// ---------------------------------------------------------------- social
+
+export interface FriendInfo {
+  playerId: string;
+  nickname: string;
+  avatar: AvatarLook;
+  level: number;
+  family: boolean;
+  status: 'friend' | 'incoming' | 'outgoing' | 'waitingParent';
+}
+
+export interface TradeInfo {
+  id: string;
+  from: { playerId: string; nickname: string; offer: Creature; confirmed: boolean };
+  to: { playerId: string; nickname: string; offer: Creature | null; confirmed: boolean };
+  wants?: SpeciesId;
+  status: 'open' | 'answered' | 'waitingParent' | 'done' | 'cancelled' | 'expired';
+  createdAt: number;
+  expiresAt: number;
+}
+export interface CreateTradeRequest {
+  to: string;
+  giveUid: string;
+  wants?: SpeciesId;
+}
+
+/** Fixed picture messages. There is no free text between players anywhere. */
+export const EMOTES = ['hi', 'heart', 'laugh', 'wow', 'lets-go', 'wait', 'thanks', 'hug', 'dance', 'snack', 'home', 'cheer'] as const;
+export type EmoteId = (typeof EMOTES)[number];
+
+export interface GiftInfo {
+  id: string;
+  from: { playerId: string; nickname: string };
+  emote: EmoteId;
+  grants: Grant[];
+  createdAt: number;
+}
+
+export type ApprovalKind = 'friend' | 'trade' | 'purchase';
+export interface ApprovalInfo {
+  id: string;
+  kind: ApprovalKind;
+  kid: { playerId: string; nickname: string };
+  title: string;
+  detail: string;
+  createdAt: number;
+}
+
+export interface FamilyQuestInfo {
+  weekKey: string;
+  title: string;
+  text: string;
+  objective: Objective;
+  progress: number;
+  byMember: Record<string, number>;
+  rewards: Grant[];
+  claimedBy: string[];
+}
+
+export interface ReportDay {
+  dayKey: string;
+  meters: number;
+  minutes: number;
+  purified: number;
+  talks: number;
+}
+export interface FamilyReport {
+  days: number;
+  members: Array<{ playerId: string; nickname: string; role: MemberRole; days: ReportDay[] }>;
+}
+
+// ---------------------------------------------------------------- store (real money, grown-ups only)
+
+export type StoreProvider = 'apple' | 'google' | 'sandbox';
+
+/** Product id in App Store Connect and Google Play Console. */
+export const storeProductId = (offerId: OfferId): string => offerId.replace(/[^a-z0-9]+/g, '_');
+
+/** Step 1: the server checks caps and creates the order. */
+export interface CreateOrderRequest {
+  offerId: OfferId;
+  forPlayerId: string;
+  provider: StoreProvider;
+}
+export interface CreateOrderResponse {
+  /** UUID. Passed to the store as appAccountToken / obfuscatedAccountId and checked in the receipt. */
+  orderId: string;
+  productId: string;
+  provider: StoreProvider;
+}
+/** Step 2: the device pays with the store. Step 3: the server verifies the signed receipt and grants. */
+export interface ConfirmOrderRequest {
+  receipt:
+    | { provider: 'apple'; jws: string }
+    | { provider: 'google'; productId: string; purchaseToken: string }
+    | { provider: 'sandbox'; decision: 'approve' | 'decline' };
+}
+export interface OrderInfo {
+  id: string;
+  offerId: OfferId;
+  forPlayerId: string;
+  price: Price;
+  status: 'created' | 'paid' | 'granted' | 'refunded' | 'failed' | 'expired';
+  createdAt: number;
+  provider: StoreProvider;
+}
+
+// ---------------------------------------------------------------- downloadable assets
+
+/** One content-addressed file of an asset pack, for example a creature model. */
+export interface AssetFile {
+  path: string;
+  sha256: string;
+  bytes: number;
+}
+export interface AssetPack {
+  /** 'core', a realm id or an event id. */
+  id: string;
+  bytes: number;
+  files: AssetFile[];
+}
+export interface AssetManifest {
+  version: string;
+  createdAt: number;
+  packs: AssetPack[];
+}
+/** The app refuses packs whose manifest is not signed with the embedded Ed25519 key. */
+export interface SignedManifest {
+  /** The exact JSON text that was signed. */
+  payload: string;
+  signature: string;
+  keyId: string;
+}
+
+// ---------------------------------------------------------------- map atlas
+
+export type RoadClass = 'major' | 'street' | 'path';
+export type SpotKind = 'park' | 'playground' | 'plaza' | 'library' | 'fountain' | 'museum' | 'garden' | 'sport';
+
+/**
+ * Region pack: simplified OpenStreetMap geometry for one web-mercator tile at zoom 12
+ * (roughly 50-95 km2, so that asking for it does not reveal where a family lives).
+ * Downloaded once by a grown-up when the globe is placed, then kept on the device.
+ */
+export interface AtlasPack {
+  /** "12/x/y" */
+  id: string;
+  /** Tile origin (south-west corner) in degrees. */
+  origin: { lat: number; lng: number };
+  /** Coordinates are metres east/north of the origin, rounded to 1 m. Flat arrays [x0,y0,x1,y1...]. */
+  roads: Array<{ c: RoadClass; p: number[] }>;
+  parks: number[][];
+  water: number[][];
+  /** Building footprints with height in metres. */
+  buildings: Array<{ h: number; p: number[] }>;
+  /** Public, walkable places where wells and gates may stand. */
+  spots: Array<{ x: number; y: number; k: SpotKind }>;
+  attribution: string;
+  fetchedAt: number;
+}
+
+// ---------------------------------------------------------------- realtime
+
+export interface PartyMember {
+  playerId: string;
+  nickname: string;
+  avatar: AvatarLook;
+  level: number;
+  host: boolean;
+}
+
+export type ClientMessage =
+  | { t: 'auth'; token: string; timestamp: string; nonce: string; signature: string }
+  | { t: 'ping' }
+  | { t: 'party.create' }
+  | { t: 'party.join'; code: string }
+  | { t: 'party.leave' }
+  | { t: 'emote'; id: EmoteId }
+  /** Host opens a cheer-off for the party; it starts when the host says so, never by a countdown. */
+  | { t: 'coop.open'; stage: StageId }
+  | { t: 'coop.ready'; uids: string[] }
+  | { t: 'coop.begin' }
+  | { t: 'coop.act'; action: MatchAction };
+
+export type ServerMessage =
+  | { t: 'ready'; playerId: string }
+  | { t: 'pong' }
+  | { t: 'party'; code: string; members: PartyMember[] }
+  | { t: 'party.closed' }
+  | { t: 'emote'; from: string; id: EmoteId }
+  | { t: 'coop.room'; stage: StageId; ready: string[] }
+  | { t: 'coop.start'; stage: StageId; match: Match; lane: number }
+  | { t: 'coop.update'; match: Match; events: MatchEvent[] }
+  | { t: 'coop.end'; stage: StageId; won: boolean }
+  /** Something changed on the server: refresh the matching screen. */
+  | { t: 'notify'; topic: 'gift' | 'trade' | 'approval' | 'friend' | 'family' | 'state' | 'live' | 'safety' }
+  | { t: 'error'; code: string; message: string };
+
+// ---------------------------------------------------------------- admin
+
+export type AdminRole = 'viewer' | 'support' | 'editor' | 'owner';
+
+export interface AdminLoginRequest {
+  email: string;
+  password: string;
+  /** Time-based one-time code. Mandatory in production. */
+  otp?: string;
+}
+export interface AdminSession {
+  token: string;
+  secret: string;
+  expiresAt: number;
+  email: string;
+  role: AdminRole;
+  /** true until a one-time-code app is linked. */
+  needsOtpSetup: boolean;
+}
+export interface AdminMetrics {
+  days: Array<{
+    dayKey: string;
+    activePlayers: number;
+    activeFamilies: number;
+    newFamilies: number;
+    kilometres: number;
+    purified: number;
+    talks: number;
+    trades: number;
+    revenueCents: number;
+  }>;
+  totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
+  /** Families where a grown-up and a kid were both active the same day, last 7 days. */
+  playedTogetherShare: number;
+  topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
+  rarity: Record<Rarity, number>;
+}
+export interface AdminPlayerRow {
+  playerId: string;
+  familyId: string;
+  role: MemberRole;
+  nickname: string;
+  level: number;
+  createdAt: number;
+  lastDay?: string;
+  suspended: boolean;
+  /** 0-100, see the anomaly rules in docs/SECURITY.md. */
+  risk: number;
+}
+export interface AdminPlayerDetail extends AdminPlayerRow {
+  state: PlayerState;
+  orders: OrderInfo[];
+  ledger: Array<{ at: number; currency: string; delta: number; reason: string }>;
+  signals: RiskSignal[];
+  devices: Array<{ id: string; platform: DevicePlatform; trust: DeviceTrust; lastDay: string }>;
+}
+/** One reason why an account looks automated. Never blocks by itself; a person decides. */
+export interface RiskSignal {
+  at: number;
+  rule: string;
+  points: number;
+  detail: string;
+}
+export interface AdminGrantRequest {
+  grants: Grant[];
+  reason: string;
+}
+export interface AuditRow {
+  id: string;
+  at: number;
+  actor: string;
+  action: string;
+  target?: string;
+  detail?: unknown;
+}
+export interface HealthResponse {
+  ok: boolean;
+  version: string;
+  db: boolean;
+  uptimeS: number;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@game/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed translations. English is the source language.",
+  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": false
+}

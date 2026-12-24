@@ -1,0 +1,18 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!apps/mobile/android", "!apps/mobile/ios", "!apps/mobile/assets/generated", "!apps/mobile/public", "!packages/content/looks", "!**/*.svg", "!docs/research"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "always", "trailingCommas": "all" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": { "noNonNullAssertion": "off", "useTemplate": "off" },
+      "suspicious": { "noExplicitAny": "warn", "noArrayIndexKey": "off" },
+      "a11y": { "recommended": true },
+      "complexity": { "noForEach": "off" },
+      "correctness": { "noUnusedImports": "error", "noUnusedVariables": "warn" }
+    }
+  }
+}

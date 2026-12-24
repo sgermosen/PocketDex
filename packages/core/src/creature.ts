@@ -1,0 +1,153 @@
+/** Rules about one owned creature. */
+import type { ElementId, SpeciesId } from './ids.ts';
+import type { GameContent, GlowUp, Species } from './content-types.ts';
+import type { Creature, PlayerState, SizeClass, SpawnKind } from './state.ts';
+import type { Clock } from './time.ts';
+import { BALANCE } from './balance.ts';
+import { hash32 } from './rng.ts';
+import { daypart } from './time.ts';
+
+/** 0-5 full hearts from friendship points. */
+export function heartsOf(love: number): number {
+  let hearts = 0;
+  for (const need of BALANCE.creature.hearts) if (love >= need) hearts++;
+  return hearts;
+}
+
+/** Friendship towards the next heart, 0-1. 1 when all hearts are full. */
+export function heartProgress(love: number): number {
+  const steps = BALANCE.creature.hearts;
+  const h = heartsOf(love);
+  if (h >= steps.length) return 1;
+  const from = h === 0 ? 0 : steps[h - 1]!;
+  return (love - from) / (steps[h]! - from);
+}
+
+export interface Stats {
+  heart: number;
+  glow: number;
+  zip: number;
+}
+
+export function statsOf(species: Species, level: number, hearts = 0): Stats {
+  const f = (1 + (level - 1) * BALANCE.creature.statPerLevel) * (1 + hearts * BALANCE.match.heartsBonus);
+  return { heart: species.stats.heart * f, glow: species.stats.glow * f, zip: species.stats.zip * f };
+}
+
+/** One number for sorting and for the "are we ready?" hint. */
+export function strengthOf(species: Species, creature: Pick<Creature, 'level' | 'love'>): number {
+  const s = statsOf(species, creature.level, heartsOf(creature.love));
+  return Math.round(s.heart * 0.45 + s.glow * 0.45 + s.zip * 0.1);
+}
+
+export const levelCost = (level: number): { thread: number; buttons: number } => ({
+  thread: BALANCE.creature.levelThread(level),
+  buttons: BALANCE.creature.levelButtons(level),
+});
+
+/** Creatures cannot be more than this ahead of their keeper. */
+export const levelLimit = (keeperLevel: number): number => Math.min(BALANCE.creature.maxLevel, 5 + keeperLevel * 2);
+
+export interface GlowUpCheck {
+  glowUp: GlowUp;
+  hearts: { have: number; need: number };
+  thread: { have: number; need: number };
+  item?: { id: string; have: number };
+  when?: { need: NonNullable<GlowUp['when']>; ok: boolean };
+  ready: boolean;
+}
+
+/** Everything the Glow-Up screen shows. null when this creature is already exactly right. */
+export function glowUpCheck(
+  state: PlayerState,
+  creature: Creature,
+  content: GameContent,
+  clock: Clock,
+  together = false,
+): GlowUpCheck | null {
+  const glowUp = content.speciesById.get(creature.speciesId)?.glowUp;
+  if (!glowUp) return null;
+  const hearts = { have: heartsOf(creature.love), need: glowUp.hearts };
+  const thread = { have: state.wallet.thread, need: glowUp.thread };
+  const item = glowUp.item ? { id: glowUp.item, have: state.bag[glowUp.item] ?? 0 } : undefined;
+  let when: GlowUpCheck['when'];
+  if (glowUp.when) {
+    const part = daypart(clock);
+    const ok =
+      glowUp.when === 'together'
+        ? together
+        : glowUp.when === 'walked1km'
+          ? creature.sinceGlowUp >= 1000
+          : glowUp.when === 'night'
+            ? part === 'night' || part === 'dusk'
+            : part === 'day' || part === 'dawn';
+    when = { need: glowUp.when, ok };
+  }
+  const ready = hearts.have >= hearts.need && thread.have >= thread.need && (!item || item.have > 0) && (!when || when.ok);
+  return { glowUp, hearts, thread, ...(item ? { item } : {}), ...(when ? { when } : {}), ready };
+}
+
+export interface NewCreature {
+  speciesId: SpeciesId;
+  origin: Creature['origin'];
+  realm: string;
+  now: number;
+  level?: number;
+  prismatic?: boolean;
+  size?: SizeClass;
+  love?: number;
+  bound?: boolean;
+}
+
+/** Adds a creature to the (draft) state and returns it. */
+export function addCreature(state: PlayerState, spec: NewCreature): Creature {
+  const n = state.nextUid++;
+  const uid = `${n.toString(36)}-${hash32(state.id, 'uid', n).toString(36)}`;
+  const creature: Creature = {
+    uid,
+    speciesId: spec.speciesId,
+    level: spec.level ?? 1,
+    love: spec.love ?? 0,
+    prismatic: spec.prismatic ?? false,
+    size: spec.size ?? 'normal',
+    metAt: spec.now,
+    metRealm: spec.realm,
+    origin: spec.origin,
+    buddyMeters: 0,
+    sinceGlowUp: 0,
+    ...(spec.bound ? { bound: true } : {}),
+  };
+  state.creatures[uid] = creature;
+  if (state.team.length < BALANCE.creature.teamSize) state.team.push(uid);
+  return creature;
+}
+
+/** Marks a species in the album. Returns true for a new page. */
+export function markAlbum(state: PlayerState, speciesId: SpeciesId, now: number, prismatic: boolean): boolean {
+  const entry = state.album[speciesId] ?? { seen: 0, purified: 0, prismatic: 0 };
+  const isNew = entry.purified === 0;
+  entry.purified++;
+  if (prismatic) entry.prismatic++;
+  entry.firstAt ??= now;
+  state.album[speciesId] = entry;
+  return isNew;
+}
+
+export const buddyElement = (state: PlayerState, content: GameContent): ElementId | null => {
+  const buddy = state.buddy ? state.creatures[state.buddy] : undefined;
+  return buddy ? (content.speciesById.get(buddy.speciesId)?.element ?? null) : null;
+};
+
+/** May this creature change hands? Starters, guest progress, store gifts and helpers in use may not. */
+export function canTrade(state: PlayerState, creature: Creature): boolean {
+  return (
+    !creature.bound &&
+    !creature.favourite &&
+    creature.origin !== 'starter' &&
+    state.buddy !== creature.uid &&
+    !state.team.includes(creature.uid)
+  );
+}
+
+export const isSpawnKind = (origin: Creature['origin']): origin is SpawnKind =>
+  origin === 'wild' || origin === 'walkby' || origin === 'trail' || origin === 'called' || origin === 'stage';

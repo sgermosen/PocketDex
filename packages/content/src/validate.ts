@@ -1,0 +1,201 @@
+/**
+ * Checks authored data: links, numbers, lengths, words and fairness rules. Used by `npm run content:check`, by the
+ * tests and by the admin console before a live change is saved.
+ */
+import type { Grant, Objective, RawContent, Species } from '@game/core';
+import { CHARACTERS, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+
+export interface ContentProblem {
+  level: 'error' | 'warning';
+  where: string;
+  message: string;
+}
+
+const LIMITS = { name: 14, moment: 130, mischief: 110, gift: 110, askTogether: 90, trick: 24, line: 140 } as const;
+
+/** Words that belong to other games, to hunting or to pressure. See docs/STORY_BIBLE.md, section 3. */
+const FORBIDDEN =
+  /\b(catch(?:es|ing)?|caught|captur\w*|monsters?|fight\w*|attack\w*|damag\w*|enem(?:y|ies)|kill\w*|\w*dex|evol\w*|trainers?|gyms?|raids?|lures?|shiny|stardust|hurry up|last chance|don.t miss|buy now|misses you|purif\w*)\b/i;
+/** Endings and names of other franchises. */
+const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
+
+export function validateContent(raw: RawContent): ContentProblem[] {
+  const problems: ContentProblem[] = [];
+  const add = (level: ContentProblem['level'], where: string, message: string): void => void problems.push({ level, where, message });
+  const error = (where: string, message: string): void => add('error', where, message);
+
+  const species = new Map(raw.species.map((s) => [s.id, s]));
+  const items = new Map(raw.items.map((i) => [i.id, i]));
+  const cosmetics = new Set(raw.cosmetics.map((c) => c.id));
+  const events = new Map(raw.events.map((e) => [e.id, e]));
+  const realms = new Map(raw.realms.map((r) => [r.id, r]));
+
+  const text = (where: string, value: string, max: number): void => {
+    if (!value.trim()) error(where, 'is empty');
+    if (value.length > max) error(where, `has ${value.length} characters, at most ${max} are allowed`);
+    const bad = FORBIDDEN.exec(value);
+    if (bad) error(where, `uses "${bad[0]}", which is on the list of forbidden words`);
+  };
+  const unique = (what: string, ids: string[]): void => {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (seen.has(id)) error(`${what} ${id}`, 'exists twice');
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) error(`${what} ${id}`, 'must use lower-case letters, digits and dashes');
+      seen.add(id);
+    }
+  };
+  const grants = (where: string, list: Grant[]): void => {
+    for (const g of list) {
+      if (g.type === 'item' && !items.has(g.id)) error(where, `gives an unknown item "${g.id}"`);
+      if (g.type === 'cosmetic' && !cosmetics.has(g.id)) error(where, `gives an unknown cosmetic "${g.id}"`);
+      if ((g.type === 'creature' || g.type === 'meet' || g.type === 'seed') && !species.has(g.speciesId)) error(where, `gives an unknown creature "${g.speciesId}"`);
+      if ('amount' in g && g.amount <= 0) error(where, 'gives nothing');
+    }
+  };
+  const objective = (where: string, o: Objective, realm?: string): void => {
+    const target = o.kind === 'walk' ? o.meters : o.count;
+    if (!(target > 0)) error(where, 'has no target');
+    if (o.kind !== 'purify') return;
+    if (o.speciesId && !species.has(o.speciesId)) error(where, `asks for an unknown creature "${o.speciesId}"`);
+    if (o.eventId && !events.has(o.eventId)) error(where, `asks for an unknown festival "${o.eventId}"`);
+    if (realm && o.element && !raw.species.some((s) => s.realm === realm && s.element === o.element && (s.role ?? 'wild') === 'wild')) error(where, `asks for "${o.element}", which does not live in ${realm}`);
+    if (realm && o.mood && !raw.species.some((s) => s.realm === realm && s.mood === o.mood && (s.role ?? 'wild') === 'wild')) error(where, `asks for the mood "${o.mood}", which nobody in ${realm} has`);
+  };
+
+  unique('creature', raw.species.map((s) => s.id));
+  unique('item', raw.items.map((i) => i.id));
+  unique('cosmetic', raw.cosmetics.map((c) => c.id));
+  unique('offer', raw.offers.map((o) => o.id));
+  unique('globe', raw.realms.map((r) => r.id));
+  unique('festival', raw.events.map((e) => e.id));
+  unique('quest', [...raw.quests, ...raw.events.flatMap((e) => e.quests)].map((q) => q.id));
+  unique('stage', raw.realms.flatMap((r) => r.stages.map((s) => s.id)));
+
+  // ---------------------------------------------------------------- creatures
+  const names = new Map<string, string>();
+  for (const s of raw.species) {
+    const at = `creature ${s.id}`;
+    text(`${at} name`, s.name, LIMITS.name);
+    text(`${at} moment`, s.moment, LIMITS.moment);
+    text(`${at} mischief`, s.mischief, LIMITS.mischief);
+    text(`${at} gift`, s.gift, LIMITS.gift);
+    text(`${at} askTogether`, s.askTogether, LIMITS.askTogether);
+    text(`${at} trick`, s.trick.name, LIMITS.trick);
+    if (!s.askTogether.trim().endsWith('?') && !s.askTogether.includes('?')) error(`${at} askTogether`, 'must be a question');
+    if (FOREIGN_NAME.test(s.name)) error(`${at} name`, 'sounds like another franchise');
+    const other = names.get(s.name.toLowerCase());
+    if (other) error(`${at} name`, `is already used by ${other}`);
+    names.set(s.name.toLowerCase(), s.id);
+    if (!ELEMENTS.includes(s.element)) error(at, `unknown element ${s.element}`);
+    if (!MOODS.includes(s.mood)) error(at, `unknown mood ${s.mood}`);
+    if (!SEALS.includes(s.seal)) error(at, `unknown ribbon ${s.seal}`);
+    if (!RARITIES.includes(s.rarity)) error(at, `unknown rarity ${s.rarity}`);
+    if (!TRICKS.includes(s.trick.id)) error(at, `unknown trick ${s.trick.id}`);
+    if (items.get(s.treat)?.kind !== 'treat') error(at, `favourite treat "${s.treat}" is not a treat`);
+    if (!s.eventId && !realms.has(s.realm)) error(at, `unknown globe ${s.realm}`);
+    if (s.eventId && !events.has(s.eventId)) error(at, `unknown festival ${s.eventId}`);
+    if (!s.tint.every((c) => /^#[0-9a-f]{6}$/i.test(c))) error(at, 'tint must be two hex colours');
+    if (s.glowUp) {
+      const to = species.get(s.glowUp.to);
+      if (!to) error(at, `glows up into an unknown creature "${s.glowUp.to}"`);
+      else {
+        if (to.line !== s.line || to.stage !== s.stage + 1) error(at, `cannot glow up into ${to.id}: it is not the next form of the same family`);
+        if (to.element !== s.element) add('warning', at, `changes its element when it glows up into ${to.id}`);
+      }
+      if (s.glowUp.hearts < 1 || s.glowUp.hearts > 5) error(at, 'Glow-Up needs 1 to 5 hearts');
+      if (s.glowUp.item && items.get(s.glowUp.item)?.kind !== 'glowup') error(at, `"${s.glowUp.item}" is not a Glow-Up keepsake`);
+    }
+  }
+  const numbers = raw.species.map((s) => s.no).sort((a, b) => a - b);
+  numbers.forEach((no, i) => {
+    if (i > 0 && no === numbers[i - 1]) error(`album number ${no}`, 'is used twice');
+  });
+
+  // ---------------------------------------------------------------- globes
+  for (const r of raw.realms) {
+    const at = `globe ${r.id}`;
+    const mine = raw.species.filter((s) => s.realm === r.id);
+    const roles = (role: Species['role']): number => mine.filter((s) => s.role === role).length;
+    if (mine.length !== 40) error(at, `has ${mine.length} creatures instead of 40`);
+    if (roles('guardian') !== 1) error(at, 'needs exactly one guardian');
+    if (mine.filter((s) => s.rarity === 'legendary').length !== 1) error(at, 'needs exactly one legend');
+    if (species.get(r.guardian)?.realm !== r.id) error(at, `guardian "${r.guardian}" does not live here`);
+    if (r.unlockAfter && !realms.has(r.unlockAfter)) error(at, `unlocks after an unknown globe "${r.unlockAfter}"`);
+    for (const e of r.elements) {
+      const n = mine.filter((s) => s.element === e).length;
+      if (n < 6) add('warning', at, `only ${n} creatures are "${e}"`);
+    }
+    for (const s of mine) if (!r.elements.includes(s.element)) error(`creature ${s.id}`, `is "${s.element}", which is not an element of ${r.id}`);
+    for (const m of MOODS) {
+      const n = mine.filter((s) => s.mood === m).length;
+      if (n < 2) add('warning', at, `only ${n} creatures are "${m}"`);
+    }
+    const story = [...r.intro, ...r.outro, ...r.stages.flatMap((s) => [...(s.intro ?? []), ...(s.outro ?? [])])];
+    for (const b of story) {
+      text(`${at} story "${b.text.slice(0, 24)}..."`, b.text, LIMITS.line);
+      if (!(CHARACTERS as readonly string[]).includes(b.speaker) && !species.has(b.speaker)) error(at, `unknown speaker "${b.speaker}"`);
+    }
+    if (r.stages.length !== 12) add('warning', at, `has ${r.stages.length} stages instead of 12`);
+    r.stages.forEach((s, i) => {
+      const here = `stage ${s.id}`;
+      text(`${here} title`, s.title, 34);
+      if (!s.goals.length) error(here, 'has no goals');
+      if ((s.bonus?.length ?? 0) > 2) error(here, 'has more than two bonus goals');
+      for (const o of [...s.goals, ...(s.bonus ?? [])]) objective(here, o, r.id);
+      grants(here, [...s.rewards, ...(s.bonusRewards ?? [])]);
+      const hasMatchGoal = s.goals.some((g) => g.kind === 'match');
+      if (!!s.match !== hasMatchGoal) error(here, 'a Cheer-Off needs both a match and a match goal');
+      for (const f of s.match?.foes ?? []) if (!species.has(f.speciesId)) error(here, `unknown Cheer-Off guest "${f.speciesId}"`);
+      if (s.match?.guardian && s.match.foes.at(-1)?.speciesId !== r.guardian) error(here, 'the guardian must be the last guest of its Cheer-Off');
+      if (i === r.stages.length - 1 && s.kind !== 'guardian') error(here, 'the last stage must be the guardian stage');
+    });
+  }
+
+  // ---------------------------------------------------------------- festivals
+  for (const e of raw.events) {
+    const at = `festival ${e.id}`;
+    text(`${at} name`, e.name, 40);
+    text(`${at} tagline`, e.tagline, 80);
+    text(`${at} description`, e.description, 220);
+    for (const id of e.species) if (species.get(id)?.eventId !== e.id) error(at, `lists "${id}", which does not belong to it`);
+    for (const s of raw.species) if (s.eventId === e.id && !e.species.includes(s.id)) error(at, `forgets its creature "${s.id}"`);
+    if (e.spawnShare < 0 || e.spawnShare > 0.6) error(at, 'spawnShare must be between 0 and 0.6');
+    const last = [...e.quests].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).at(-1);
+    const legendary = raw.species.find((s) => s.eventId === e.id && s.rarity === 'legendary');
+    if (legendary && !last?.rewards.some((g) => g.type === 'meet' && g.speciesId === legendary.id)) error(at, 'the last quest must lead to the festival legend');
+  }
+
+  // ---------------------------------------------------------------- items, offers, quests
+  for (const i of raw.items) {
+    text(`item ${i.id} name`, i.name, 28);
+    text(`item ${i.id} description`, i.description, 120);
+    if ((i.effect.type === 'ride' || i.effect.type === 'gate') && !i.dailyCap) error(`item ${i.id}`, 'replaces walking and therefore needs a dailyCap');
+  }
+  for (const c of raw.cosmetics) {
+    text(`cosmetic ${c.id} name`, c.name, 28);
+    text(`cosmetic ${c.id} description`, c.description, 90);
+    if (c.source === 'level' && !c.unlockLevel) error(`cosmetic ${c.id}`, 'needs an unlockLevel');
+  }
+  for (const o of raw.offers) {
+    const at = `offer ${o.id}`;
+    text(`${at} name`, o.name, 30);
+    text(`${at} description`, o.description, 160);
+    grants(at, o.grants);
+    const real = o.price.currency === 'real';
+    if (real !== (o.section === 'family')) error(at, 'real prices belong to the family store, buttons to the other shelves');
+    if (real && o.grants.some((g) => g.type === 'buttons' || g.type === 'thread' || g.type === 'light' || g.type === 'xp')) error(at, 'sells progress for money');
+    if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'seed')) error(at, 'sells a mystery seed: random content is never sold');
+    if (o.shortcut && !o.dailyCap) error(at, 'replaces walking and therefore needs a dailyCap');
+    if (real && !o.shortcut && o.grants.some((g) => g.type === 'item' && ['ride', 'gate'].includes(items.get(g.id)?.kind ?? ''))) error(at, 'must be marked as shortcut');
+  }
+  for (const q of [...raw.quests, ...raw.events.flatMap((e) => e.quests)]) {
+    const at = `quest ${q.id}`;
+    text(`${at} title`, q.title, 34);
+    text(`${at} text`, q.text, 90);
+    objective(at, q.objective);
+    grants(at, q.rewards);
+  }
+  for (const pool of raw.seedPools) if (!pool.species.length) error(`seed pool ${pool.id}`, 'is empty');
+  for (const id of raw.starters) if (species.get(id)?.stage !== 1) error(`starter ${id}`, 'must be the first form of a family');
+  return problems;
+}

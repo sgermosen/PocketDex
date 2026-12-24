@@ -1,0 +1,12 @@
+{
+  "name": "@game/creature-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Build-time tool: turns clay recipes (JSON) into animated GLB models, thumbnails and signed asset packs.",
+  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": { "build": "tsx src/cli.ts build" },
+  "dependencies": { "@game/content": "0.1.0", "@game/core": "0.1.0", "@game/glb": "0.1.0" }
+}

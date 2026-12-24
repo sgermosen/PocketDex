@@ -1,0 +1,59 @@
+/** One small language for goals. Quests, stages and family quests all use it. */
+import type { GameContent, Objective } from './content-types.ts';
+import type { GameEvent } from './commands.ts';
+import type { PlayerState } from './state.ts';
+import { rarityRank } from './ids.ts';
+
+export const targetOf = (o: Objective): number => (o.kind === 'walk' ? o.meters : o.count);
+
+/** How much one event adds to an objective. */
+export function gainFrom(o: Objective, e: GameEvent, state: PlayerState, content: GameContent): number {
+  switch (o.kind) {
+    case 'walk':
+      return e.type === 'walked' && (e.mode !== 'stroll' || state.safety.gentle) ? e.meters : 0;
+    case 'purify': {
+      if (e.type !== 'purified') return 0;
+      const s = content.speciesById.get(e.speciesId);
+      if (!s) return 0;
+      if (o.element && s.element !== o.element) return 0;
+      if (o.mood && s.mood !== o.mood) return 0;
+      if (o.rarity && rarityRank(s.rarity) < rarityRank(o.rarity)) return 0;
+      if (o.ring !== undefined && e.ring < o.ring) return 0;
+      if (o.realm && s.realm !== o.realm) return 0;
+      if (o.speciesId && s.id !== o.speciesId) return 0;
+      if (o.eventId && s.eventId !== o.eventId) return 0;
+      return 1;
+    }
+    case 'discover': {
+      const isNew =
+        (e.type === 'purified' || e.type === 'hatched' || e.type === 'glowup' || e.type === 'creature.joined') && e.isNew;
+      if (!isNew) return 0;
+      if (!o.realm) return 1;
+      const id =
+        e.type === 'purified' ? e.speciesId : e.type === 'glowup' ? e.to : e.type === 'hatched' || e.type === 'creature.joined' ? e.creature.speciesId : '';
+      return content.speciesById.get(id)?.realm === o.realm ? 1 : 0;
+    }
+    case 'softspot':
+      return e.type === 'encounter.round' && e.effect === 'soft' ? 1 : 0;
+    case 'ribbon':
+      return e.type === 'purified' && (!o.seal || e.seal === o.seal) ? 1 : 0;
+    case 'feeling':
+      return e.type === 'encounter.feeling' && e.right && (!o.mood || e.mood === o.mood) ? 1 : 0;
+    case 'well':
+      return e.type === 'well' ? 1 : 0;
+    case 'feed':
+      return e.type === 'fed' ? 1 : 0;
+    case 'hearts':
+      return e.type === 'love' && e.heartUp ? 1 : 0;
+    case 'levelup':
+      return e.type === 'creature.level' ? 1 : 0;
+    case 'glowup':
+      return e.type === 'glowup' ? 1 : 0;
+    case 'hatch':
+      return e.type === 'hatched' ? 1 : 0;
+    case 'match':
+      return e.type === 'match.result' && e.won ? 1 : 0;
+    case 'together':
+      return e.type === 'together' ? 1 : 0;
+  }
+}
