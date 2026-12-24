@@ -2,6 +2,9 @@
 
 English is the source. Every language is a set of files with the same keys in `packages/i18n/src/<language>/`. The type checker finds missing keys.
 
+Texts live in two places: the interface in `packages/i18n/src/<language>/`, and creatures, stories, items and festivals in
+`packages/content/src/<language>/` (one file per globe, same ids as the English data; `npm run content:check -- --language=es` finds what is missing).
+
 1. Copy `en/` to your language code, or open the existing one.
 2. Translate meaning and joke, not words. A Brumigo's *name* may be adapted when the pun is lost, but keep it short and easy to say.
 3. Keep the placeholders (`{name}`, `{count}`) and the length: buttons at most 18 characters, bubbles at most 140.
@@ -9,7 +12,7 @@ English is the source. Every language is a set of files with the same keys in `p
 5. Speak to a child informally, to a grown-up politely.
 
 ```bash
-npm run typecheck && npm test -- --project i18n
+npm run typecheck && npm test -- --project i18n && npm run content:check -- --language=es
 ```
 
 Good size for one task: one globe (40 creatures, five short texts each).
