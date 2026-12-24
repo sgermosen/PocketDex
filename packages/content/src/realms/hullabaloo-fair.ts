@@ -54,7 +54,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       moment: 'Born on recycling day, when the old robot was carried out and, ten minutes later, carried back in.',
       mischief: 'Climbs out of the recycling at night, lies down in the hall and beeps in its sleep.',
       gift: 'Knows that nothing you made yourself is ever rubbish.',
-      askTogether: 'What always comes back, whatever we do?',
+      askTogether: 'What always comes back, however often we tidy it away?',
       trick: ['spin', 'There and Back'], needs: { hearts: 4, when: 'together' },
     },
   ]),
@@ -174,9 +174,9 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ karaoke
   ...family({ element: 'tune', mood: 'shy', seal: 'star', treat: 'strawberry', ring: 1, build: 'bright' }, [
     {
-      id: 'brushtar', name: 'Brushtar', tint: ['#b5743f', '#f48fb1'], rarity: 'uncommon',
+      id: 'hairoke', name: 'Hairoke', tint: ['#b5743f', '#f48fb1'], rarity: 'uncommon',
       moment: 'Born in front of the bathroom mirror, with a hairbrush for a microphone and a towel for long hair.',
-      mischief: 'Sings three extra songs while the whole family queues outside the bathroom.',
+      mischief: 'Gives a very long concert while the whole family hops from foot to foot outside the door.',
       gift: 'Tells the mirror how wonderful you are, until you both believe it.',
       askTogether: 'Which face do you only make in the mirror? Can you show me?',
       trick: ['spin', 'Towel Toss'],
@@ -230,7 +230,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['spin', 'Three-Leg Waltz'],
     },
     {
-      id: 'halfalion', name: 'Halfalion', tint: ['#d92f2f', '#ffc83d'], mood: 'sleepy', seal: 'wave', ring: 2, build: 'sturdy',
+      id: 'halfalion', name: 'Halfalion', tint: ['#ffc23a', '#d93a3a'], mood: 'sleepy', seal: 'wave', ring: 2, build: 'sturdy',
       moment: 'Born inside a lion for two, when the front half wanted to dance and the back half wanted a snack.',
       mischief: 'Says hello at the front while its back is still in the other room.',
       gift: 'Always thanks the back half first. Without it there would be no lion.',
@@ -282,7 +282,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ bumper cars
   ...family({ element: 'zap', mood: 'silly', seal: 'circle', treat: 'jam-sandwich', ring: 0, build: 'zippy' }, [
     {
-      id: 'bumpardon', name: 'Bumpardon', tint: ['#8a4fd0', '#ffd447'],
+      id: 'bumpardon', name: 'Bumpardon', tint: ['#2f8f5b', '#ffe9bd'],
       moment: 'Born when the politest person in the family got into a bumper car and said "Pardon!" forty-one times.',
       mischief: 'Bumps into you, lifts its hat, backs up politely, and does it again.',
       gift: 'Makes bumping into somebody feel like saying hello.',
@@ -302,7 +302,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ the dress-up box
   ...family({ element: 'play', mood: 'shy', seal: 'star', treat: 'cinnamon-star', ring: 0 }, [
     {
-      id: 'tutuboot', name: 'Tutuboot', tint: ['#ff9ecb', '#57ad5b'],
+      id: 'tutuboot', name: 'Tutuboot', tint: ['#5fb35f', '#ff9ecb'],
       moment: 'Born on a perfectly normal Tuesday, when somebody went shopping in a tutu, rubber boots and a dragon tail.',
       mischief: 'Has worn the same costume for two weeks. In bed. In the bath. At the dentist.',
       gift: 'Lets you be a dragon on the outside while you are shy on the inside.',
@@ -371,11 +371,11 @@ export const species = inRealm('hullabaloo-fair', 161, [
     trick: ['rainbow', 'Day Off Gallop'],
   }),
   ...legend({ element: 'tune', mood: 'curious', seal: 'star', treat: 'popcorn', daypart: 'dusk', build: 'bright' }, {
-    id: 'encora', name: 'Encora', tint: ['#e0304a', '#ffd45c'],
-    moment: 'Born in the quiet second after the applause, when one small voice shouted "Again!" and then everybody did.',
+    id: 'encora', name: 'Encora', tint: ['#ffcf4a', '#7d3fb5'],
+    moment: 'Born after the very last bow, when one small voice shouted "Again!" and then everybody did.',
     mischief: 'Bows, says goodbye, and peeks out from behind the curtain seven more times.',
-    gift: 'Claps for the big things, and stands up and cheers for the small ones.',
-    askTogether: 'What did you do today that deserves applause?',
+    gift: 'Laughs at your joke as if it were brand new, even the ninth time.',
+    askTogether: 'What do you always want to do "just one more time"?',
     trick: ['confetti', 'One More Time'],
   }),
 ]);

@@ -17,7 +17,7 @@ export const species = inRealm('echo-attic', 201, [
       id: 'mixtapir', name: 'Mixtapir', tint: ['#5f4a8c', '#f4c23f'], seal: 'spiral', build: 'sturdy',
       moment: 'Born when the tape hung out like a long brown tongue, and only a pencil could wind it back in.',
       mischief: 'Eats the tape at the best part and hums the rest with its mouth full.',
-      gift: 'Puts songs in such an order that they say what you do not dare to say.',
+      gift: 'Finds a song for everything that you do not dare to say.',
       askTogether: 'Which three songs would you put on a tape for me?',
       trick: ['spin', 'Pencil Rescue'],
     },
@@ -27,7 +27,7 @@ export const species = inRealm('echo-attic', 201, [
       mischief: 'Sings the wrong words so proudly that the tape begins to doubt itself.',
       gift: 'Proves that a song is only really yours when you all sing it wrong together.',
       askTogether: 'Which song do we always sing wrong?',
-      trick: ['dance', 'Full Volume'], needs: { item: 'tuning-fork' },
+      trick: ['dance', 'La La Something'], needs: { item: 'tuning-fork' },
     },
   ]),
 
@@ -38,7 +38,7 @@ export const species = inRealm('echo-attic', 201, [
       moment: 'Born from two tins and a string: "Can you hear me?" "Yes. I am sitting next to you."',
       mischief: 'Says "over" after every sentence and then talks for another hour. Over.',
       gift: 'Makes any two people neighbours. All it needs is a bit of string.',
-      askTogether: 'What would you whisper into a tin can right now?',
+      askTogether: 'If I held the other tin, what would you whisper to me?',
       trick: ['split', 'Two Ends'],
     },
     {
@@ -66,7 +66,7 @@ export const species = inRealm('echo-attic', 201, [
       moment: 'Born when a game would not start, so somebody blew into it like a mouth organ. Nobody knows why that helps.',
       mischief: 'Blows into everything that does not work: the toaster, the lift, your homework.',
       gift: 'Takes one deep breath with you. Then you both try again.',
-      askTogether: 'What do you do when something just will not work?',
+      askTogether: 'What do you try first when something will not work?',
       trick: ['puff', 'One Good Puff'],
     },
     {
@@ -80,7 +80,7 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'highscorpion', name: 'Highscorpion', tint: ['#2c2f5e', '#ff5f57'], mood: 'grumpy', seal: 'star', ring: 1,
       moment: 'Born the day the cable was plugged in for real, and the smallest one beat everybody, even the uncle who practises.',
-      mischief: 'Never loses. It was the controller, or the sun, or you walked past the screen.',
+      mischief: 'Never loses. It was the controller. Or the sun. Or you were breathing.',
       gift: 'Gives you the good controller and takes the sticky one.',
       askTogether: 'What could you beat me at today?',
       trick: ['fireworks', 'High Score'], needs: { hearts: 4, when: 'together' },
@@ -92,7 +92,7 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'satchling', name: 'Satchling', tint: ['#d99a58', '#6db5aa'], rarity: 'uncommon', build: 'zippy',
       moment: 'Born the first time somebody packed all alone for one night at Grandpa’s: five teddies, no toothbrush.',
-      mischief: 'Has been standing at the door, ready to go, since Tuesday. The trip is on Saturday.',
+      mischief: 'Has been ready at the door since Tuesday. The trip is on Saturday.',
       gift: 'Smells of home, wherever you sleep tonight.',
       askTogether: 'What has to come along when you sleep somewhere else?',
       trick: ['peekaboo', 'Teddy Number Six'],
@@ -102,7 +102,7 @@ export const species = inRealm('echo-attic', 201, [
       moment: 'Born under three people who sat on one suitcase until it closed. A pyjama sleeve still waves goodbye.',
       mischief: 'Swallows the passports first, then asks where the passports are.',
       gift: 'Comes home with a stone, a ticket and a story for each of you.',
-      askTogether: 'What is the best thing you ever brought home?',
+      askTogether: 'What would you bring me from the other side of the world?',
       trick: ['shrink', 'Squeeze Shut'],
     },
     {
@@ -123,7 +123,7 @@ export const species = inRealm('echo-attic', 201, [
       mischief: 'Wobbles hardest when somebody says: "I cannot look!"',
       gift: 'Goes when it is time, and makes room for something bigger.',
       askTogether: 'How should a wobbly tooth come out: apple, string or patience?',
-      trick: ['dance', 'Wobble Wobble'],
+      trick: ['dance', 'Hanging by a Thread'],
     },
     {
       id: 'spaghettooth', name: 'Spaghettooth', tint: ['#f08aa2', '#ffdc8c'], mood: 'silly', treat: 'cheese-moon', build: 'bright',
@@ -135,7 +135,7 @@ export const species = inRealm('echo-attic', 201, [
     },
     {
       id: 'molarch', name: 'Molarch', tint: ['#e6e2f5', '#7656b0'], mood: 'sleepy', seal: 'moon', treat: 'mint-leaf', ring: 1,
-      moment: 'Born at three in the morning, when the tooth fairy and the tooth mouse met at the same pillow.',
+      moment: 'Born the night the tooth fairy and the tooth mouse met at the same pillow and had to toss a coin.',
       mischief: 'Looks under every pillow in the house. Some of them are still in use.',
       gift: 'Keeps every small tooth in a tiny box and knows which smile it came from.',
       askTogether: 'What do you think happens to all those teeth?',
@@ -146,17 +146,17 @@ export const species = inRealm('echo-attic', 201, [
   // ------------------------------------------------------------ letters
   ...family({ element: 'dream', mood: 'shy', seal: 'heart', treat: 'strawberry', ring: 1, build: 'bright' }, [
     {
-      id: 'lemonymous', name: 'Lemonymous', tint: ['#f8efcf', '#f2c715'], rarity: 'uncommon', treat: 'lemon-drop', build: 'zippy',
+      id: 'inkvisible', name: 'Inkvisible', tint: ['#f8efcf', '#f2c715'], rarity: 'uncommon', treat: 'lemon-drop', build: 'zippy',
       moment: 'Born from a secret letter in lemon juice. The answer came the next day: "You forgot to write something."',
-      mischief: 'Holds up an empty page and whispers: "But do not tell anybody!"',
+      mischief: 'Holds up an empty page and asks whether you need glasses.',
       gift: 'Shows its words as soon as somebody warm comes close.',
-      askTogether: 'What would you write to me in invisible ink?',
+      askTogether: 'What is really there, even though nobody can see it?',
       trick: ['glow', 'Held to the Light'],
     },
     {
       id: 'postalgia', name: 'Postalgia', tint: ['#8cb4cc', '#c93f48'], rarity: 'rare', mood: 'gloomy',
       moment: 'Born in a shoebox full of letters, found by somebody who was only looking for shoes.',
-      mischief: 'Reads old letters out loud and sighs at every comma.',
+      mischief: 'Reads out old postcards and sobs at "The weather is lovely."',
       gift: 'Writes back. Even when the letter is forty years old.',
       askTogether: 'Who would be happy to get a letter from you?',
       trick: ['snowfall', 'Paper Shower'],
@@ -178,8 +178,8 @@ export const species = inRealm('echo-attic', 201, [
       moment: 'Born at the door frame, when somebody was being measured and two heels were a tiny bit off the floor.',
       mischief: 'Measures itself with hat, hair and a small jump.',
       gift: 'Sees that you have grown, even on days when nobody else does.',
-      askTogether: 'How can you tell that you have grown?',
-      trick: ['grow', 'On Tiptoe'],
+      askTogether: 'What can you reach today that was once too high for you?',
+      trick: ['grow', 'Heels Up'],
     },
     {
       id: 'overgran', name: 'Overgran', tint: ['#ecc046', '#4f79b5'], mood: 'scared', seal: 'zigzag',
@@ -207,11 +207,11 @@ export const species = inRealm('echo-attic', 201, [
       mischief: 'Wants to be a butterfly. Later.',
       gift: 'Is never cross about waiting. It has a whole box full of time.',
       askTogether: 'What do we keep putting off until later?',
-      trick: ['sneeze', 'Ten Years of Dust'],
+      trick: ['shrink', 'Maybe Tomorrow'],
     },
     {
       id: 'eventufly', name: 'Eventufly', tint: ['#3fb9b0', '#ffb48c'], rarity: 'epic', mood: 'curious', seal: 'star', treat: 'blueberry', ring: 2, build: 'bright',
-      moment: 'Born on the rainy Sunday when the box was finally opened, and nobody left the floor until dinner.',
+      moment: 'Born the wet afternoon somebody finally opened the box, and nobody got up from the floor until dinner.',
       mischief: 'Holds up every single thing and says: "Oh, look at this!" It takes all day.',
       gift: 'Finds a free afternoon for you, right at the bottom of the box.',
       askTogether: 'What would you love to find in an old box?',
@@ -219,19 +219,19 @@ export const species = inRealm('echo-attic', 201, [
     },
   ]),
 
-  // ------------------------------------------------------------ just in case
+  // ------------------------------------------------------------ we will need it one day
   ...family({ element: 'zap', mood: 'grumpy', seal: 'infinity', treat: 'cinnamon-star', ring: 0, build: 'balanced' }, [
     {
       id: 'cablamari', name: 'Cablamari', tint: ['#454b5e', '#ff8b3a'],
-      moment: 'Born in the box of cables that fit nothing at all and are kept "just in case".',
+      moment: 'Born in a box of forty old cables. "Do not throw that one away! We will need it one day."',
       mischief: 'Has a plug for every country except this one.',
-      gift: 'Holds on to you with all its arms. Just in case.',
-      askTogether: 'What is in our messiest drawer?',
+      gift: 'Holds on to you with all its arms. You do not have to be useful for anything.',
+      askTogether: 'What do we keep because we will surely need it one day?',
       trick: ['juggle', 'Which One Fits?'],
     },
     {
       id: 'toldyousocket', name: 'Toldyousocket', tint: ['#f5f2ea', '#ff6d33'], seal: 'circle', ring: 1, build: 'sturdy',
-      moment: 'Born the day somebody needed exactly that cable, and somebody else had been right for twenty years.',
+      moment: 'Born the day "one day" finally arrived. It was a Wednesday, and we needed exactly that cable.',
       mischief: 'Says nothing. It just looks at you. For a very long time.',
       gift: 'Has the missing part and hands it over without one "I told you so".',
       askTogether: 'When were you right, and nobody believed you?',
@@ -244,10 +244,10 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'claybe', name: 'Claybe', tint: ['#c96a4a', '#45b3ae'],
       moment: 'Born from a present made of clay. It has three legs, one hole and no name, and our keys live in it.',
-      mischief: 'Asks "Guess what I am!" and is hurt by every single answer.',
-      gift: 'Decides to be whatever you guessed, and is very good at it.',
-      askTogether: 'What did you make for somebody, all by yourself?',
-      trick: ['rainbow', 'Guess Again'],
+      mischief: 'Is not a hippo. Is not a teapot. Is rather hurt that you had to ask.',
+      gift: 'Is happy to be whatever you need today: a key bowl, a boat, even a hippo.',
+      askTogether: 'What is the oldest thing we have that you made yourself?',
+      trick: ['rainbow', 'Which Way Up?'],
     },
     {
       id: 'vasterpiece', name: 'Vasterpiece', tint: ['#2f9f9c', '#e2b23f'], mood: 'scared', seal: 'triangle', ring: 1, build: 'bright',
@@ -255,19 +255,19 @@ export const species = inRealm('echo-attic', 201, [
       mischief: 'Puts a velvet rope around itself and whispers: "Please do not touch."',
       gift: 'Moves over a little, to make room for whatever you make next.',
       askTogether: 'What belongs in the museum of our family?',
-      trick: ['stars', 'Opening Night'], needs: { hearts: 3, when: 'day' },
+      trick: ['stars', 'Guided Tour'], needs: { hearts: 3, when: 'day' },
     },
   ]),
 
   // ------------------------------------------------------------ batteries not included
   ...family({ element: 'zap', mood: 'jumpy', seal: 'drop', treat: 'cocoa-drop', ring: 0, build: 'zippy' }, [
     {
-      id: 'batterina', name: 'Batterina', tint: ['#f18fb0', '#c98a4a'], daypart: 'dawn',
-      moment: 'Born on a birthday at six in the morning, when the robot needed four batteries and there was one. Maybe.',
+      id: 'zappyjama', name: 'Zappyjama', tint: ['#9ed05a', '#e5527a'], daypart: 'dawn',
+      moment: 'Born on a birthday, long before breakfast, when the robot needed four batteries and we had one. Maybe.',
       mischief: 'Is empty all afternoon and completely full at bedtime.',
-      gift: 'Always has one last twirl left, just when you think that you are empty.',
+      gift: 'Finds one last hop in you, just when you think that you are empty.',
       askTogether: 'What fills you up again when your battery is empty?',
-      trick: ['spin', 'Last Twirl'],
+      trick: ['spin', 'Once Round the Bed'],
     },
     {
       id: 'borrowatt', name: 'Borrowatt', tint: ['#4fa3d8', '#ffcf45'], mood: 'silly', seal: 'star', ring: 1, build: 'balanced',
@@ -295,7 +295,7 @@ export const species = inRealm('echo-attic', 201, [
       mischief: 'Mentions that cousin number two never spilled anything.',
       gift: 'Still has a little warmth from everybody who wore it before you.',
       askTogether: 'Which of your things belonged to somebody else before?',
-      trick: ['confetti', 'Up the Sleeve'], needs: { hearts: 3, thread: 160 },
+      trick: ['sneeze', 'Up the Sleeve'], needs: { hearts: 3, thread: 160 },
     },
   ]),
 
@@ -312,10 +312,10 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'housewarble', name: 'Housewarble', tint: ['#e7704b', '#ffe18c'], mood: 'jumpy', seal: 'triangle', treat: 'mango-cube', ring: 1, daypart: 'dusk',
       moment: 'Born the evening the new home was so full of people that the echo could not get a word in.',
-      mischief: 'Invites all the neighbours and forgets to tell you.',
+      mischief: 'Invites all the neighbours to dinner and tells you when the doorbell rings.',
       gift: 'Fills an empty room until it sounds like yours.',
       askTogether: 'What makes a new room feel like yours?',
-      trick: ['notes', 'Full House'], needs: { hearts: 3, item: 'tuning-fork' },
+      trick: ['confetti', 'Raise the Roof'], needs: { hearts: 3, item: 'tuning-fork' },
     },
   ]),
 
@@ -323,9 +323,9 @@ export const species = inRealm('echo-attic', 201, [
   ...single({ element: 'tune', mood: 'grumpy', seal: 'wave', treat: 'lemon-drop', ring: 1, build: 'bright' }, {
     id: 'modemoiselle', name: 'Modemoiselle', tint: ['#d2c4a8', '#4fbf6d'], rarity: 'rare',
     moment: 'Born from the song a computer had to sing before it was let into the internet: pshhh, krrr, bee-doo, bee-doo.',
-    mischief: 'Starts the whole aria again as soon as somebody lifts the phone.',
-    gift: 'Makes waiting sound like an opera.',
-    askTogether: 'Which machine at home sings best? Can you sing it?',
+    mischief: 'Shows you a picture of a cat, one line at a time. So far: two ears.',
+    gift: 'Makes waiting wonderful: first the ears, then the eyes, and at last the whole cat.',
+    askTogether: 'Which one picture would you show to everybody in the world?',
     trick: ['notes', 'Krrr Beedoo'],
   }),
   ...single({ element: 'tune', mood: 'sleepy', seal: 'moon', treat: 'warm-milk', ring: 0, daypart: 'dusk', build: 'sturdy' }, {
@@ -337,11 +337,11 @@ export const species = inRealm('echo-attic', 201, [
     trick: ['wink', 'Not Even Our Dog'],
   }),
   ...single({ element: 'zap', mood: 'sleepy', seal: 'circle', treat: 'blueberry', ring: 0 }, {
-    id: 'offanon', name: 'Offanon', tint: ['#f7f0dc', '#34458a'],
+    id: 'onoffrey', name: 'Onoffrey', tint: ['#a9dcc6', '#34458a'],
     moment: 'Born from the only repair that everybody in the family can do: off, count to ten, on again.',
     mischief: 'Switches itself off in the middle of a sen...',
-    gift: 'Works on bad moods as well. You only have to count to ten.',
-    askTogether: 'What helps you to start again after a bad moment?',
+    gift: 'Works on bad moods, too: off, count to ten, and on again.',
+    askTogether: 'If you could switch one thing off for an hour, what would it be?',
     trick: ['glow', 'Off and On'],
   }),
   ...single({ element: 'pebble', mood: 'curious', seal: 'drop', treat: 'cheese-moon', ring: 2, daypart: 'day', build: 'sturdy' }, {
@@ -349,7 +349,7 @@ export const species = inRealm('echo-attic', 201, [
     moment: 'Born from a time capsule: "Do not open for 100 years!" It was opened on Friday, because of the egg sandwich.',
     mischief: 'Buries the good scissors for future generations.',
     gift: 'Keeps one small thing from today until it has become a treasure.',
-    askTogether: 'What would you put in a box for yourself in ten years?',
+    askTogether: 'What from today should we keep for a hundred years?',
     trick: ['puff', 'Is It Time Yet?'],
   }),
   ...single({ element: 'dream', mood: 'shy', seal: 'spiral', treat: 'apple-slice', ring: 2, build: 'balanced' }, {
@@ -364,7 +364,7 @@ export const species = inRealm('echo-attic', 201, [
   // ------------------------------------------------------------ guardian and legend
   ...guardian({ element: 'dream', mood: 'gloomy', seal: 'infinity', treat: 'strawberry', ring: 2, build: 'bright' }, {
     id: 'memorabelle', name: 'Memorabelle', tint: ['#6b3f5c', '#f3d9a2'],
-    moment: 'Born when the last page of a photo album was turned and somebody said: "Now again, from the start."',
+    moment: 'Born on the sofa, over an old photo album: "And where am I?" "Not here yet. We were still waiting for you."',
     mischief: 'Greets everybody by name, looks into the mirror and asks: "And you are...?"',
     gift: 'Knows everybody in the old photos, even the man with the goose.',
     askTogether: 'Who chose your name, and why that one?',
@@ -387,13 +387,13 @@ export const realm: RealmDef = {
   tagline: 'Nothing is lost. It is only upstairs.',
   description: 'Cliffs are suitcases, roads are cassette tape, and the lake is full of photographs. The dust does not lie about here. It dances.',
   theme: {
-    sky: ['#3b2a4f', '#f2c784'],
-    ground: '#9b7698',
-    groundAlt: '#845f82',
-    path: '#fbecc8',
-    water: '#5fb0ad',
-    accent: '#f2b135',
-    fog: '#e4d1ac',
+    sky: ['#1f4a54', '#f7d28a'],
+    ground: '#a0719c',
+    groundAlt: '#885b85',
+    path: '#fdeec9',
+    water: '#4aa39f',
+    accent: '#f4b02e',
+    fog: '#ecd6a6',
     particles: 'dust',
     music: 'echo-attic',
   },
@@ -403,7 +403,7 @@ export const realm: RealmDef = {
   guardian: 'memorabelle',
   wellName: 'Gramophone Well',
   intro: [
-    { speaker: 'nana', face: 'calm', text: 'This is the attic of the whole neighbourhood. Nobody ever threw anything away. Thank goodness.' },
+    { speaker: 'nana', face: 'calm', text: 'The attic of the whole neighbourhood! Nobody threw anything away, so the other half of that ticket must be here.' },
     { speaker: 'wick', face: 'surprised', text: 'There are labels on everything! On the boxes, on the stairs, on ME! And they all say: later.' },
     { speaker: 'hurry', face: 'proud', text: 'Old songs? Later! Old stories? Later! The whole attic, done in nine minutes! Must dash!' },
     { speaker: 'nana', face: 'calm', text: '"Later" is what people write on a box when they mean never. Come on up. And mind your head.' },
@@ -411,8 +411,8 @@ export const realm: RealmDef = {
   outro: [
     { speaker: 'memorabelle', face: 'happy', text: 'Memorabelle! That is my name! And you are Wick. And you with the six watches, you are little...' },
     { speaker: 'hurry', face: 'surprised', text: 'Do not say it! Nobody has called me that since I was seven and had a small... a small what? Must dash!' },
-    { speaker: 'wick', face: 'surprised', text: 'He took a photo out of his box! And he forgot to write "later" on it!' },
-    { speaker: 'nana', face: 'proud', text: 'I saw it too. Now find your mittens, everybody. The next globe is very, very quiet.' },
+    { speaker: 'wick', face: 'surprised', text: 'He had a minute, Nana! He opened his box, and there was the other half of the ticket! And he did not write "later" on it!' },
+    { speaker: 'nana', face: 'proud', text: 'Admit two, it says. It does not say until when. Now find your mittens, everybody. The next globe is very quiet.' },
   ],
   stages: [
     {
@@ -427,7 +427,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'purify', count: 3 }],
       bonus: [{ kind: 'feeling', count: 2 }, { kind: 'softspot', count: 2 }],
       intro: [
-        { speaker: 'wick', face: 'laughing', text: 'Hello! ...Hello! ...Hello! Nana, this attic agrees with everything I say!' },
+        { speaker: 'wick', face: 'laughing', text: 'Hello! ...Hello! ...Hello! Nana, there are three of me up here! And all of us are very polite!' },
         { speaker: 'nana', face: 'calm', text: 'That is the echo. Help one friend who loves music, and soon more of them come to listen.' },
       ],
       rewards: [{ type: 'thread', amount: 100 }, { type: 'item', id: 'rice-ball', qty: 3 }],
@@ -485,7 +485,7 @@ export const realm: RealmDef = {
       id: 'ea-08', title: 'A Box in His Own Writing', kind: 'match',
       goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, mood: 'grumpy' }, { kind: 'levelup', count: 2 }],
-      match: { id: 'ea-08-m', name: 'Just-in-Case Cheer-Off', foes: [{ speciesId: 'cablamari', level: 20 }, { speciesId: 'outgrowl', level: 21 }, { speciesId: 'packodile', level: 22 }] },
+      match: { id: 'ea-08-m', name: 'Nothing Fits Cheer-Off', foes: [{ speciesId: 'cablamari', level: 20 }, { speciesId: 'outgrowl', level: 21 }, { speciesId: 'packodile', level: 22 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Whose box is this? It says "later" already! Very sensible! Who wrote... that is MY writing.' },
         { speaker: 'nana', face: 'calm', text: 'You were eight. You said that you would open it when you had a minute.' },
@@ -502,7 +502,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'discover', count: 6 }],
       bonus: [{ kind: 'purify', count: 1, rarity: 'rare' }, { kind: 'ribbon', count: 2, seal: 'heart' }],
       intro: [
-        { speaker: 'wick', face: 'surprised', text: 'The lake is full of photos! Somebody down there has YOUR nose!' },
+        { speaker: 'wick', face: 'surprised', text: 'The lake is full of photos! Somebody down there laughs exactly like you!' },
         { speaker: 'nana', face: 'laughing', text: 'And there is the man with the goose. He is in all our photos. Nobody knows who he is.' },
       ],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],
@@ -527,7 +527,7 @@ export const realm: RealmDef = {
       id: 'ea-11', title: 'It Rained. It Did Not Rain.', kind: 'together',
       goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 2400 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'hearts', count: 2 }],
-      intro: [{ speaker: 'nana', face: 'calm', text: 'She collects stories. Tell each other one on the way. It may have two versions. The good ones do.' }],
+      intro: [{ speaker: 'nana', face: 'calm', text: 'The old owl up there collects stories. Tell each other one on the way. It may have two versions. The good ones do.' }],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 210 }],
     },
     {
@@ -539,7 +539,7 @@ export const realm: RealmDef = {
         foes: [{ speciesId: 'postalgia', level: 24 }, { speciesId: 'heirloomy', level: 25 }, { speciesId: 'memorabelle', level: 26, toughness: 2.5 }],
       },
       intro: [
-        { speaker: 'hurry', face: 'grumpy', text: '"And how was YOUR day?" she asked. Every evening! So: Mist! Now nobody asks! Much faster!' },
+        { speaker: 'hurry', face: 'worried', text: 'She has a story for every single photo! So: Mist! Now her own name is gone, too. That was... not the plan. Must dash!' },
         { speaker: 'memorabelle', face: 'sad', text: 'You I know. And you. And even the goose. But this page is empty. Who used to live here?' },
         { speaker: 'wick', face: 'worried', text: 'She knows every name except her own! Come on. One kind cheer for every page!' },
       ],

@@ -10,7 +10,7 @@ import { lightCap } from '../player.ts';
 import { hash32 } from '../rng.ts';
 import { rollCreature } from '../spawn.ts';
 import { MINUTE } from '../time.ts';
-import { finite } from './guards.ts';
+import { finite, ringOf } from './guards.ts';
 import { showWaitingTrails } from './trails.ts';
 
 const L = BALANCE.limits;
@@ -23,7 +23,8 @@ export function walk(g: Engine, cmd: CommandOf<'walk'>): void {
   need(s.outing, 'noOuting', 'Start an outing first');
   const meters = finite(cmd.meters, 'meters');
   const ms = finite(cmd.ms, 'ms');
-  if (!WALK_MODES.includes(cmd.mode) || ![0, 1, 2].includes(cmd.ring)) fail('invalid', 'Unknown mode or ring');
+  const ring = ringOf(cmd.ring);
+  if (!WALK_MODES.includes(cmd.mode)) fail('invalid', 'Unknown mode');
   if (meters <= 0 || ms <= 0) fail('invalid', 'Nothing walked');
   if (!s.safety.modes[cmd.mode]) fail('forbidden', 'This way of moving is switched off');
 
@@ -34,8 +35,8 @@ export function walk(g: Engine, cmd: CommandOf<'walk'>): void {
   if (m <= 0) fail(stroll ? 'strollCap' : 'dailyCap', 'That is enough walking for today');
   if (stroll) s.day.uses['stroll'] = used + m;
 
-  g.events.push({ type: 'walked', meters: m, mode: cmd.mode, ring: cmd.ring });
-  for (let left = m; left > 0; left -= L.walkStepM) step(g, Math.min(left, L.walkStepM), cmd.mode, cmd.ring);
+  g.events.push({ type: 'walked', meters: m, mode: cmd.mode, ring });
+  for (let left = m; left > 0; left -= L.walkStepM) step(g, Math.min(left, L.walkStepM), cmd.mode, ring);
 }
 
 /** A short piece of the way. The same distance gives the same, in one command or in fifty. */
@@ -126,8 +127,9 @@ function surprises(g: Engine, m: number, ring: Ring): void {
 }
 
 export function globePlace(g: Engine, cmd: CommandOf<'globe.place'>): void {
-  if (!Number.isInteger(cmd.flavour) || cmd.flavour < 0 || cmd.flavour > 63) fail('invalid', 'flavour must be 0-63');
-  if (cmd.flavour === g.s.flavour) return;
+  const flavour = finite(cmd.flavour, 'flavour');
+  if (!Number.isInteger(flavour) || flavour < 0 || flavour > 63) fail('invalid', 'flavour must be 0-63');
+  if (flavour === g.s.flavour) return;
   g.useDaily('globe.place', L.globeMovesPerDay);
-  g.s.flavour = cmd.flavour;
+  g.s.flavour = flavour;
 }

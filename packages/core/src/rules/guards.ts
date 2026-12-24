@@ -4,6 +4,8 @@ import { BALANCE } from '../balance.ts';
 import type { Grant } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
+import type { Ring } from '../ids.ts';
+import { RINGS } from '../ids.ts';
 import type { Creature, Outing, RealmProgress } from '../state.ts';
 import { inDailyWindow, MINUTE, minuteOfDay } from '../time.ts';
 
@@ -21,12 +23,19 @@ export function realmOf(g: Engine, id: string): RealmProgress {
 }
 
 export function finite(v: unknown, what: string): number {
-  if (typeof v !== 'number' || !Number.isFinite(v)) fail('invalid', `${what} must be a number`);
-  return v as number;
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fail('invalid', `${what} must be a number`);
+  // adding zero turns -0 into 0, which survives a trip through JSON
+  return v + 0;
 }
 
 /** A share: everything outside 0-1 is cut off, nonsense is refused. */
 export const share = (v: unknown, what: string): number => Math.min(1, Math.max(0, finite(v, what)));
+
+export function ringOf(v: unknown): Ring {
+  const ring = RINGS.find((r) => r === v);
+  need(ring, 'invalid', 'Unknown ring');
+  return ring;
+}
 
 export const quietNow = (g: Engine): boolean =>
   !g.ctx.sandbox && inDailyWindow(minuteOfDay(g.ctx), g.s.safety.quietFrom, g.s.safety.quietTo);

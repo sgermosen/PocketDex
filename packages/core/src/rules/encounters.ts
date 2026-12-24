@@ -14,7 +14,7 @@ import { gradeOf } from '../ribbon.ts';
 import { spawnWindow, wildAt, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
-import { finite, needOuting, share } from './guards.ts';
+import { needOuting, ringOf, share } from './guards.ts';
 import { putBack } from './trails.ts';
 
 const P = BALANCE.purify;
@@ -37,8 +37,8 @@ interface Met {
 }
 
 function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], { kind: 'wild' }>): Met {
-  const { slot, window, ring } = from;
-  if (![0, 1, 2].includes(ring)) fail('invalid', 'Unknown ring');
+  const { slot, window } = from;
+  const ring = ringOf(from.ring);
   const w = spawnWindow(g.now);
   const justEnded = window === w - 1 && g.now - windowStart(w) < GRACE;
   if (window !== w && !justEnded) fail('notFound', 'It has moved on');
@@ -210,7 +210,7 @@ function rememberEcho(g: Engine, element: ElementId): void {
 export function purifySeal(g: Engine, cmd: CommandOf<'purify.seal'>): void {
   const { s } = g;
   const e = encounterOf(g, 'ribbon');
-  const quality = share(finite(cmd.quality, 'quality'), 'quality');
+  const quality = share(cmd.quality, 'quality');
   const species = g.species(e.speciesId);
   const creature = addCreature(s, {
     speciesId: species.id,

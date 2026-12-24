@@ -83,7 +83,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Points at a bird outside. When you look back, your plate is full again.',
       gift: 'Knows that "Have you eaten?" is another way to say "I love you".',
       askTogether: 'Which food tastes best when somebody else makes it for you?',
-      trick: ['juggle', 'Second Helping'],
+      trick: ['juggle', 'Just a Little More'],
     },
   ]),
 
@@ -98,12 +98,12 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['splash', 'Wet Sock'],
     },
     {
-      id: 'unlabella', name: 'Unlabella', tint: ['#e9f2f7', '#7c5fae'], mood: 'curious', treat: 'blueberry',
+      id: 'unlabella', name: 'Unlabella', tint: ['#d8d2f0', '#6f55a8'], mood: 'curious', treat: 'blueberry',
       moment: 'Born in the freezer, in the box without a label. It is soup. Or sauce. Or somebody’s birthday cake.',
       mischief: 'Peels the labels off all the other boxes, so that it is not the only one.',
       gift: 'Turns a normal Tuesday into a surprise dinner.',
-      askTogether: 'What was the best surprise you ever had?',
-      trick: ['snowfall', 'Freezer Weather'],
+      askTogether: 'Which surprise will you never forget?',
+      trick: ['snowfall', 'Freezer Breeze'],
     },
     {
       id: 'fridgerald', name: 'Fridgerald', tint: ['#8fcfc0', '#f26b5b'], mood: 'gloomy', seal: 'heart', treat: 'warm-milk', build: 'sturdy',
@@ -111,7 +111,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Will not let you near the milk until it has explained every single drawing.',
       gift: 'Keeps your very first scribble in the best place, right at the top.',
       askTogether: 'Which picture should hang on our fridge today?',
-      trick: ['rainbow', 'Grand Opening'],
+      trick: ['rainbow', 'Guided Tour'],
     },
   ]),
 
@@ -123,7 +123,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Reads your note first and whispers it to the apple.',
       gift: 'Travels in your bag, so that a bit of home is there at noon.',
       askTogether: 'What would you write on a note in my lunch box?',
-      trick: ['hearts', 'Secret Note'],
+      trick: ['hearts', 'Buttery Thumb'],
     },
     {
       id: 'swapwich', name: 'Swapwich', tint: ['#e8b54d', '#7fae5a'], mood: 'curious', seal: 'triangle',
@@ -138,7 +138,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born when the food for the whole journey was eaten before the end of our street.',
       mischief: 'Asks "Is it time for a snack?" before the seat belt clicks.',
       gift: 'Makes a rainy car park feel like the best picnic place in the world.',
-      askTogether: 'What is the best snack for a long journey?',
+      askTogether: 'Which snack should never be missing on a journey?',
       trick: ['confetti', 'Snack O’Clock'], needs: { hearts: 4, when: 'walked1km' },
     },
   ]),
@@ -158,7 +158,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born on the hottest day, when the ice lolly reached the elbow before it reached the mouth.',
       mischief: 'Dares you to lick your own elbow. Nobody can. Go on, try.',
       gift: 'Leaves a cool puddle that is big enough for everybody’s feet.',
-      askTogether: 'What is the best thing to do on a very hot day?',
+      askTogether: 'How do you keep cool when it is far too hot?',
       trick: ['splash', 'Puddle Flop'],
     },
     {
@@ -167,19 +167,19 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Digs out all the chocolate and blames the vanilla.',
       gift: 'Has a spoon for everybody who cannot sleep.',
       askTogether: 'If you could invent an ice cream flavour, what would it be?',
-      trick: ['snowfall', 'First Scoop'], needs: { hearts: 4, when: 'night' },
+      trick: ['snowfall', 'Five Spoons'], needs: { hearts: 4, when: 'night' },
     },
   ]),
 
   // ------------------------------------------------------------ the table
   ...family({ element: 'cozy', mood: 'grumpy', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'sturdy' }, [
     {
-      id: 'wobblenot', name: 'Wobblenot', tint: ['#d8433f', '#f6ead2'], rarity: 'uncommon',
+      id: 'wobblenot', name: 'Wobblenot', tint: ['#7f9f4a', '#f6ead2'], rarity: 'uncommon',
       moment: 'Born under the short table leg, as a folded napkin. It was only for one evening, nine years ago.',
       mischief: 'Takes a day off, and all the soup slides to one side.',
       gift: 'Holds everybody steady and never asks for applause.',
       askTogether: 'What did we fix "just for now" a very long time ago?',
-      trick: ['sneeze', 'The Great Unfolding'],
+      trick: ['sneeze', 'Nine-Year Sneeze'],
     },
     {
       id: 'tablittle', name: 'Tablittle', tint: ['#6fb7e6', '#ffd75e'], rarity: 'rare', mood: 'silly', treat: 'warm-milk', build: 'balanced',
@@ -190,12 +190,12 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['bubbles', 'Not While Drinking!'],
     },
     {
-      id: 'sitadel', name: 'Sitadel', tint: ['#b5713f', '#4fa0a8'], rarity: 'epic', mood: 'gloomy', seal: 'circle',
+      id: 'sitadel', name: 'Sitadel', tint: ['#b5713f', '#a9c46a'], rarity: 'epic', mood: 'gloomy', seal: 'circle',
       moment: 'Born when twelve people sat at a table for six, on garden chairs, a stool and one suitcase.',
       mischief: 'Plays musical chairs all by itself and still loses.',
       gift: 'Squeezes everybody in until all the elbows touch. Nobody minds.',
       askTogether: 'What could we sit on if twenty people came to dinner?',
-      trick: ['grow', 'Elbow to Elbow'], needs: { hearts: 4, when: 'together' },
+      trick: ['grow', 'Move Up a Bit!'], needs: { hearts: 4, when: 'together' },
     },
   ]),
 
@@ -207,10 +207,10 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Answers every question with "Mmh". Even "What is your name?"',
       gift: 'Stands next to you in the morning and asks you absolutely nothing.',
       askTogether: 'How can we tell that you are not awake yet?',
-      trick: ['puff', 'Big Mmh'],
+      trick: ['puff', 'Mmh'],
     },
     {
-      id: 'cappucheery', name: 'Cappucheery', tint: ['#fff1dc', '#e08a3c'], mood: 'jumpy', seal: 'heart', build: 'zippy',
+      id: 'cappucheery', name: 'Cappucheery', tint: ['#f2cc9b', '#8c4a2b'], mood: 'jumpy', seal: 'heart', build: 'zippy',
       moment: 'Born after the second sip, when a grown-up looked up and said: "Good morning! How long have you been talking?"',
       mischief: 'Talks so fast that it has already answered your next question.',
       gift: 'Draws a heart in the foam for whoever looks most tired.',
@@ -227,7 +227,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Cuts itself in half again and again, so that it is never the last piece.',
       gift: 'Gives you a little push and whispers: "Go on, take it."',
       askTogether: 'Who should get the last slice, and why?',
-      trick: ['shrink', 'Half of a Half'],
+      trick: ['shrink', 'Smaller and Smaller'],
     },
     {
       id: 'tiltoria', name: 'Tiltoria', tint: ['#b79be6', '#ffe08a'], rarity: 'epic', mood: 'sleepy', seal: 'moon', ring: 2, daypart: 'night',
@@ -262,7 +262,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ the smoke alarm at three in the morning
   ...family({ element: 'zap', mood: 'scared', seal: 'zigzag', treat: 'blueberry', ring: 2, daypart: 'night', build: 'zippy' }, [
     {
-      id: 'batterlow', name: 'Batterlow', tint: ['#f1f3f4', '#e5483d'], rarity: 'uncommon',
+      id: 'insomnibat', name: 'Insomnibat', tint: ['#f1f3f4', '#e5483d'], rarity: 'uncommon',
       moment: 'Born on the ceiling in the middle of the night, from one tiny "beep". Then nothing. Then "beep".',
       mischief: 'Beeps once and holds its breath, so that nobody knows which ceiling it was.',
       gift: 'Stays awake all night, so that you do not have to.',
@@ -290,7 +290,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['bubbles', 'Best Before'],
     },
     {
-      id: 'leftoverlord', name: 'Leftoverlord', tint: ['#a83a5c', '#dfe5ea'], mood: 'curious', seal: 'circle', build: 'balanced',
+      id: 'leftoverlord', name: 'Leftoverlord', tint: ['#c3cbd6', '#a83a5c'], mood: 'curious', seal: 'circle', build: 'balanced',
       moment: 'Born the evening six little leftovers were put on the table together and became a feast.',
       mischief: 'Invites one potato, half an egg and yesterday’s rice to a royal banquet.',
       gift: 'Proves that a little of everything is a lot.',
@@ -307,7 +307,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Says "Tear here", but will not tell you where "here" is.',
       gift: 'Has one squeeze ready for every boring potato.',
       askTogether: 'What was the biggest mess you ever made?',
-      trick: ['splash', 'Big Squeeze'],
+      trick: ['splash', 'Tear Here'],
     },
     {
       id: 'drawlrus', name: 'Drawlrus', tint: ['#6f9a8d', '#e6b450'], mood: 'sleepy', seal: 'spiral', treat: 'mint-leaf', build: 'sturdy',
@@ -315,7 +315,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'You ask for the scissors. It gives you a whistle, two corks and a candle.',
       gift: 'Has one birthday candle left on the day everybody forgot to buy some.',
       askTogether: 'Which thing in our kitchen has no name? What shall we call it?',
-      trick: ['confetti', 'Everything Drawer'], needs: { hearts: 3, item: 'birthday-candle' },
+      trick: ['confetti', 'Somewhere in Here'], needs: { hearts: 3, item: 'birthday-candle' },
     },
   ]),
 
@@ -326,7 +326,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     mischief: 'Folds itself around whatever is near: beans, cheese, a small cousin.',
     gift: 'Is plate, spoon and blanket in one.',
     askTogether: 'What would you like to be wrapped up in?',
-    trick: ['float', 'Puff and Flip'],
+    trick: ['float', 'Hot Air Tortilla'],
   }),
   ...single({ element: 'sweet', mood: 'grumpy', seal: 'spiral', treat: 'jam-sandwich', ring: 1, build: 'sturdy' }, {
     id: 'jamuscle', name: 'Jamuscle', tint: ['#c92a45', '#f6efe0'], rarity: 'rare',
@@ -368,7 +368,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     mischief: 'Sinks into itself with a sigh, because nobody sits down any more.',
     gift: 'Rises a little more for everybody who takes a seat.',
     askTogether: 'Who sits where at our table, and why?',
-    trick: ['grow', 'Slow Rise'],
+    trick: ['grow', 'Rise and Dine'],
   }),
   ...legend({ element: 'sweet', mood: 'scared', seal: 'drop', treat: 'marshmallow', build: 'bright' }, {
     id: 'wishwick', name: 'Wishwick', tint: ['#ff8fa8', '#ffd95a'],
@@ -388,9 +388,9 @@ export const realm: RealmDef = {
   description: 'The castles are loaves, the volcano is a toaster, and the river is maple syrup, so the boats are always a little late.',
   theme: {
     sky: ['#ff9fb0', '#fff0c4'],
-    ground: '#7fcab2',
-    groundAlt: '#69b59d',
-    path: '#fff3d9',
+    ground: '#7dc99b',
+    groundAlt: '#67b386',
+    path: '#fff6e2',
     water: '#c8741c',
     accent: '#e0433f',
     fog: '#ffe6d6',
@@ -494,7 +494,7 @@ export const realm: RealmDef = {
       id: 'ck-10', title: 'Thirty Whole Seconds', kind: 'match',
       goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, element: 'zap' }, { kind: 'softspot', count: 3 }],
-      match: { id: 'ck-10-m', name: 'Microwave Cheer-Off', foes: [{ speciesId: 'batterlow', level: 15 }, { speciesId: 'swapwich', level: 15 }, { speciesId: 'toastuvius', level: 16 }] },
+      match: { id: 'ck-10-m', name: 'Microwave Cheer-Off', foes: [{ speciesId: 'insomnibat', level: 15 }, { speciesId: 'swapwich', level: 15 }, { speciesId: 'toastuvius', level: 16 }] },
       intro: [{ speaker: 'hurry', face: 'grumpy', text: 'Thirty seconds in the microwave? THIRTY? In thirty seconds I can be late three times!' }],
       outro: [
         { speaker: 'wick', face: 'surprised', text: 'He forgot his sandwich! There is a note in it. It says: "Eat slowly. Love, Nana."' },

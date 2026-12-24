@@ -44,7 +44,8 @@ export type Rarity = (typeof RARITIES)[number];
 export const rarityRank = (r: Rarity): number => RARITIES.indexOf(r);
 
 /** Distance bands of a globe: 0 = porch (near home), 1 = meadow, 2 = edge. */
-export type Ring = 0 | 1 | 2;
+export const RINGS = [0, 1, 2] as const;
+export type Ring = (typeof RINGS)[number];
 
 export const DAYPARTS = ['dawn', 'day', 'dusk', 'night'] as const;
 export type Daypart = (typeof DAYPARTS)[number];
