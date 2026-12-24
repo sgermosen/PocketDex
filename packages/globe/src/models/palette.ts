@@ -7,6 +7,9 @@ export interface Palette {
   ground: Colour;
   patch: Colour;
   street: Colour;
+  /** The average of streets with their borders, for far chunks. */
+  farStreet: Colour;
+  farGround: Colour;
   major: Colour;
   kerb: Colour;
   kerbSide: Colour;
@@ -27,6 +30,7 @@ export interface Palette {
   chimney: Colour;
   trunk: Colour;
   leaves: Colour[];
+  flowers: Colour[];
   hills: Colour[];
   mist: Colour;
 }
@@ -34,6 +38,8 @@ export interface Palette {
 const LEAF = colour('#7fbf6a');
 const CREAM = colour('#fff4e0');
 const LAMP = colour('#ffd98a');
+/** Painted plaster: cream, butter, rose, sky, mint. */
+const PLASTER = ['#fff0d6', '#ffdf9e', '#f9bfae', '#b9d8f2', '#cbe6b8'].map(colour);
 
 export function paletteOf(theme: RealmTheme): Palette {
   const [ground, alt, path, water, accent, fog] = [theme.ground, theme.groundAlt, theme.path, theme.water, theme.accent, theme.fog].map(colour) as [Colour, Colour, Colour, Colour, Colour, Colour];
@@ -42,12 +48,17 @@ export function paletteOf(theme: RealmTheme): Palette {
   const dark = lightness(ground) < 0.62;
   const green = mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24);
   const wallLight = dark ? 0.84 : 0.93;
+  const street = dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34);
+  const kerb = tone(mix(path, CREAM, 0.5), 0.02);
+  const patch = mix(ground, alt, 0.55);
   return {
     ground,
-    patch: mix(ground, alt, 0.55),
-    street: dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34),
+    farGround: mix(ground, patch, 0.35),
+    patch,
+    street,
+    farStreet: mix(street, kerb, 0.5),
     major: dark ? mix(path, accent, 0.18) : mix(mix(path, alt, 0.3), accent, 0.2),
-    kerb: tone(mix(path, CREAM, 0.5), 0.02),
+    kerb,
     kerbSide: mix(path, alt, 0.6),
     dash: tone(mix(path, CREAM, 0.7), 0.03),
     trail: dark ? mix(path, ground, 0.45) : mix(path, alt, 0.5),
@@ -58,13 +69,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     shoreIn: mix(path, water, 0.45),
     shallow: tone(mix(water, CREAM, 0.42), 0.02),
     deep: tone(water, -0.02, 1.15),
-    walls: [
-      atLightness(mix(path, CREAM, 0.5), wallLight),
-      atLightness(mix(path, accent, 0.22), wallLight - 0.05),
-      atLightness(mix(path, water, 0.3), wallLight - 0.03),
-      atLightness(mix(CREAM, skyLow, 0.45), wallLight - 0.03),
-      atLightness(mix(path, green, 0.3), wallLight - 0.04),
-    ],
+    walls: PLASTER.map((c, i) => atLightness(mix(c, path, 0.18), wallLight - (i ? 0.045 : 0), 1.12)),
     roofs: [
       accent,
       mix(accent, skyLow, 0.38),
@@ -79,6 +84,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     chimney: mix(accent, alt, 0.6),
     trunk: mix(alt, colour('#6b4a35'), 0.6),
     leaves: [tone(green, 0.03, 1.15), tone(green, -0.05, 1.2), mix(green, accent, 0.22), mix(green, skyLow, 0.35)],
+    flowers: [accent, CREAM, LAMP, mix(accent, CREAM, 0.5), tone(mix(skyTop, CREAM, 0.35), 0.08, 1.2)],
     hills: [mix(ground, green, 0.55), mix(green, skyLow, 0.25), mix(green, fog, 0.5), mix(ground, fog, 0.6)],
     mist: fog,
   };

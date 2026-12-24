@@ -188,11 +188,10 @@ export const flame = definePart({
     to: arg.number(0, 'end of the fade'),
     glow: arg.number(0.8, 'how strongly it shines'),
     core: arg.maybe.color('bright heart in front'),
-    aura: arg.maybe.color('light around the flame'),
     licks: arg.maybe.points('small tongues: [x, y, z, size, roll]'),
   },
   example: { core: '#fff3c0', licks: [[0.1, 0.02, 0.02, 0.5, -20]] },
-  make({ size: s, w, curl, c, tip, from, to, glow, core, aura, licks }) {
+  make({ size: s, w, curl, c, tip, from, to, glow, core, licks }) {
     const tongue = (k: number, bend: number): PartSpec => {
       const h = s * k;
       const r = s * w * k * 0.5;
@@ -224,9 +223,6 @@ export const flame = definePart({
       })),
       ...(core
         ? [{ at: [0, s * 0.02, s * w * 0.34], parts: [{ ...tongue(0.52, curl), c: core, nu: 12, nv: 9 }] }]
-        : []),
-      ...(aura
-        ? [{ shape: 'ball', r: s * 0.62, at: [0, s * 0.42, 0], c: aura, mat: 'aura', ao: 0, nu: 18, nv: 12 }]
         : []),
     ];
   },

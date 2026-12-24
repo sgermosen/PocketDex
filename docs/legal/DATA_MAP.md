@@ -115,7 +115,7 @@ These tables did not exist on 24 December 2026. The rules below are the promise 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
 | Purchases on or off, monthly limit | `families.purchases`, `cap_cents`, `next_cap_*` | Protection | C | Profile | Parents |
-| Order: product, price, times, state, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_RETENTION}}` | Parents, support |
+| Order: product, price, times, state, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_YEARS}}` | Parents, support |
 | Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family | Nobody |
 | Number of the payment | `orders.transaction_id` | A receipt works only once, taxes | I, L | Like the order. Stays without a link when the family is deleted | Own export |
 
@@ -127,7 +127,7 @@ These tables did not exist on 24 December 2026. The rules below are the promise 
 | iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
 | Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours | Nobody |
-| Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days. A setting of the hosting: G4 | Operator |
+| Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
 
 ### H. Without a person
 
@@ -183,7 +183,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
 | Friends, gifts, trades, questions: 90 days after the end | - | Not built yet |
-| Logs: 7 days | `infra/compose.base.yml` limits the size, not the days | **No** (G4) |
+| Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 
 COPPA wants a written rule like this one [inside the notice for parents](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10). It is section 2 of our privacy notice.
 

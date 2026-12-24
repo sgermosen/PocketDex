@@ -33,7 +33,7 @@ por qué.
 | Datos | Qué pasa |
 |---|---|
 | Correo, contraseña, nombre de la familia, perfiles, partidas, actividad, amistades, regalos, intercambios, teléfonos | Se borran en un máximo de 30 días, también de las copias de seguridad cifradas |
-| Recibos de compras | Guardamos la fecha, el precio y el número del pago durante {{RECEIPT_RETENTION}}, porque lo pide la ley fiscal. Pierden toda relación con tu familia |
+| Recibos de compras | Guardamos la fecha, el precio y el número del pago durante {{RECEIPT_YEARS}} años, porque lo pide la ley fiscal. Pierden toda relación con tu familia |
 | Registros técnicos con una dirección de internet recortada | Se borran a los 7 días |
 | Números de todas las personas juntas, por ejemplo «metros de todo el mundo en un día» | Se quedan. No dicen nada sobre una persona |
 

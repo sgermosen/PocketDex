@@ -150,7 +150,7 @@ run from `(order - 1) * 40 + 1`. The four listed elements get about 10 species e
   recipes.
 - **Rule:** none; more treats from wells. **Ribbons:** + spiral.
 - **Guardian:** *Loafenstein*, a kind giant of sourdough who rises whenever someone sits at the table.
-- **Legendary:** *Wishwick*, the birthday candle that is still lit after the wish.
+- **Legendary:** *Wishember*, the birthday candle that is still lit after the wish.
 - **Crime:** he invented eating while standing.
 
 ### 5 · Hullabaloo Fair (`hullabaloo-fair`) · play, zap, tune, shine

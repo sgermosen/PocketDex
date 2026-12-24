@@ -37,6 +37,8 @@ export const WATER_Z = -0.34;
 export const STREET_GAP_M = 0.9;
 export const TRAIL_GAP_M = 0.45;
 export const TRAIL_HALF_M = ROAD_HALF_M.path + 0.1;
+/** Every wishing well stands in the middle of a little round place. */
+export const WELL_PLAZA_M = 3.7;
 /** The raised edge of the island begins here. */
 export const RIM_M = 7;
 
@@ -55,13 +57,19 @@ export function profileAt(profile: Profile, at: number): number {
 /** Height of the ground at a point in metres, for figures, creatures, wells and props. */
 export const heightAt = (map: GlobeMap, pos: Vec2): number => heightOn(groundOf(map), pos.x, pos.y);
 
+function wellDistance({ map }: Ground, x: number, y: number): number {
+  let best = 9 + WELL_PLAZA_M;
+  for (const w of map.places) if (w.well) best = Math.min(best, Math.hypot(w.pos.x - x, w.pos.y - y));
+  return best;
+}
+
 export function heightOn(ground: Ground, x: number, y: number): number {
   const road = ground.nearestRoad(x, y, 12, (c) => c !== 'path');
   const major = ground.nearestRoad(x, y, 12, (c) => c === 'major');
   const street = Math.max(road ? ROAD_HALF_M[road.c] - road.distance : -9, major ? ROAD_HALF_M.major - major.distance : -9);
   if (street > -0.3) return Math.max(0, profileAt(STREET, street));
   const path = ground.nearestRoad(x, y, 9, (c) => c === 'path');
-  const trail = path ? TRAIL_HALF_M - path.distance : -9;
+  const trail = Math.max(path ? TRAIL_HALF_M - path.distance : -9, WELL_PLAZA_M - wellDistance(ground, x, y));
   if (trail > -0.2) return profileAt(TRAIL, trail);
   const { water, parks } = ground;
   if (water.inside(x, y)) return Math.max(WATER_Z, profileAt(SHORE, water.borderDistance(x, y, 3)));

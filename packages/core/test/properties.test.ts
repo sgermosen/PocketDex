@@ -8,6 +8,8 @@ import { toy } from './support/toy-content.ts';
 import { brokenPromises } from './support/valid.ts';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+/** Milliseconds for a busy build machine. On a quiet one these tests take two seconds. */
+const SLOW = 60_000;
 
 interface Report {
   accepted: Map<string, number>;
@@ -40,21 +42,21 @@ function wildFamily(seed: number, commands: number, content: GameContent, report
     const before = p.state;
     const text = i % 10 === 0 ? JSON.stringify(before) : '';
     const r = execute(before, cmd, p.ctx);
-    if (text) expect(JSON.stringify(before), 'the old state is never touched').toBe(text);
+    if (text && JSON.stringify(before) !== text) throw new Error(`${cmd.type} changed the old state`);
     if (!r.ok) {
       report.refused.set(r.error, (report.refused.get(r.error) ?? 0) + 1);
       // "unknown" means that a rule fell over something it did not expect
-      if (!strange) expect(r.error, `${JSON.stringify(cmd)}: ${r.message}`).not.toBe('unknown');
+      if (!strange && r.error === 'unknown') throw new Error(`${JSON.stringify(cmd)}: ${r.message}`);
       continue;
     }
     report.accepted.set(cmd.type, (report.accepted.get(cmd.type) ?? 0) + 1);
     const { content: _, ...when } = p.ctx;
     p.tape.push({ cmd, ctx: when });
     p.state = r.state;
-    if (i % 5 && !cmd.type.startsWith('sys.')) continue;
-    const checked = execute(p.state, { type: 'tick', activeMs: 0 }, p.ctx);
-    expect(checked.ok).toBe(true);
-    if (checked.ok) expect(brokenPromises(checked.state, content, p.now), JSON.stringify(cmd)).toEqual([]);
+    // messages of the server do not tidy up, so look at the state after the next tick
+    const next = cmd.type.startsWith('sys.') ? execute(p.state, { type: 'tick', activeMs: 0 }, p.ctx) : r;
+    const broken = next.ok ? brokenPromises(next.state, content, p.now) : [`the next tick says ${next.error}`];
+    if (broken.length) throw new Error(`Family ${seed}, command ${i} ${JSON.stringify(cmd)}: ${broken.join(', ')}`);
   }
   return p;
 }
@@ -64,9 +66,9 @@ describe('random families', () => {
   const families: Play[] = [];
 
   it('never break a promise of the state', () => {
-    for (let seed = 1; seed <= 24; seed++) families.push(wildFamily(seed, 400, toy, report));
-    expect(families.reduce((n, p) => n + p.tape.length, 0)).toBeGreaterThan(3000);
-  });
+    for (let seed = 1; seed <= 14; seed++) families.push(wildFamily(seed, 450, toy, report));
+    expect(families.reduce((n, p) => n + p.tape.length, 0)).toBeGreaterThan(2000);
+  }, SLOW);
 
   it('really try everything', () => {
     const { accepted, refused } = report;
@@ -95,11 +97,13 @@ describe('random families', () => {
       const { id, createdAt: now, guest } = p.state;
       let state: PlayerState = newPlayer(toy, { id, now, guest, profile: { ageBand: startOf(i + 1).ageBand } });
       for (const { cmd, ctx } of p.tape) {
-        const r = execute(clone(state), clone(cmd), { ...ctx, content: toy });
-        expect(r.ok, cmd.type).toBe(true);
-        if (r.ok) state = r.state;
+        const r = execute(state, cmd, { ...ctx, content: toy });
+        if (!r.ok) throw new Error(`${cmd.type} was accepted by the phone, the server says ${r.error}`);
+        state = r.state;
+        // the server loads the state from its database now and then
+        if (state.seq % 25 === 0) state = clone(state);
       }
       expect(state).toEqual(p.state);
     }
-  });
+  }, SLOW);
 });

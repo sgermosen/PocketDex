@@ -1,4 +1,4 @@
-import { clamp, cross, lerp, normalize, range, smooth, steps, subtract, type Vec3 } from './math.ts';
+import { clamp, cross, lerp, normalize, range, smooth, splineAt, steps, subtract, type Vec3 } from './math.ts';
 import { outline } from './outlines.ts';
 import { Patch } from './patch.ts';
 import { type Row, segments, segmentsAround, tuneQuality } from './profile.ts';

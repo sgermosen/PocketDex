@@ -8,6 +8,7 @@ import { Rng, hash32 } from '@game/core';
 import { ROAD_HALF_M } from '../map/ground.ts';
 import { placesNear } from '../map/places.ts';
 
+/** In a park, next to a street, or on the land between houses. */
 export type Site = 'green' | 'pavement' | 'garden';
 
 export interface Spot extends Vec2 {
@@ -17,16 +18,16 @@ export interface Spot extends Vec2 {
   seed: number;
 }
 
-/** One spot in every cell of this size: also the smallest distance on average. */
-const CELL_M: Record<Site, number> = { green: 9.5, pavement: 15, garden: 24 };
+/** One spot at most in every cell of this size. */
+const CELL_M: Record<Site, number> = { green: 10, pavement: 15, garden: 15 };
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
+/** Nothing stands on the raised edge of the island. */
+const RIM_FREE_M = 11;
 
-export function spotsIn(ground: Ground, x0: number, y0: number, size: number, site: Site): Spot[] {
-  const { map } = ground;
+export function* spotsIn(ground: Ground, x0: number, y0: number, size: number, site: Site): Generator<Spot> {
   const cell = CELL_M[site];
-  const out: Spot[] = [];
-  const seed = hash32(map.globe.salt, 'spot', site);
+  const seed = hash32(ground.map.globe.salt, 'spot', site);
   for (let j = Math.floor(y0 / cell); j * cell < y0 + size; j++) {
     for (let i = Math.floor(x0 / cell); i * cell < x0 + size; i++) {
       const rng = new Rng(hash32(seed, i, j));
@@ -36,22 +37,22 @@ export function spotsIn(ground: Ground, x0: number, y0: number, size: number, si
         const road = ground.nearestRoad(x, y, cell * 0.8, (c) => c !== 'path');
         if (!road) continue;
         const side = (x - road.x) * -road.uy + (y - road.y) * road.ux < 0 ? -1 : 1;
-        const off = (ROAD_HALF_M[road.c] + 1.25) * side;
+        const off = (ROAD_HALF_M[road.c] + 1.3) * side;
         [x, y] = [road.x - road.uy * off, road.y + road.ux * off];
       }
       if (x < x0 || x >= x0 + size || y < y0 || y >= y0 + size || !isFree(ground, x, y, site)) continue;
-      out.push({ x, y, site, roll, seed: rng.int(0, 2 ** 31) });
+      yield { x, y, site, roll, seed: rng.int(0, 2 ** 31) };
     }
   }
-  return out;
 }
 
 function isFree(ground: Ground, x: number, y: number, site: Site): boolean {
-  if (Math.hypot(x, y) > ground.radiusM - 11 || ground.inHouse(x, y, site === 'green' ? 2 : 1.3)) return false;
-  if (ground.water.inside(x, y) || ground.water.borderDistance(x, y, 2.5) < 2.5) return false;
-  if (ground.onRoad(x, y, site === 'pavement' ? 0.7 : 2.2, () => true)) return false;
+  if (Math.hypot(x, y) > ground.radiusM - RIM_FREE_M || ground.water.inside(x, y)) return false;
   const inPark = ground.parks.inside(x, y);
   if ((site === 'green') !== inPark) return false;
   if (inPark && ground.parks.borderDistance(x, y, 2.5) < 2.5) return false;
+  if (ground.water.borderDistance(x, y, 2.5) < 2.5) return false;
+  if (ground.onRoad(x, y, site === 'pavement' ? 0.7 : 2.2, () => true)) return false;
+  if (ground.inHouse(x, y, site === 'garden' ? 2.6 : 1.6)) return false;
   return placesNear(ground.map, { x, y }, PLACE_FREE_M).length === 0;
 }

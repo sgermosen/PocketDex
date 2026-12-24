@@ -1,5 +1,7 @@
 import type { Assembly, Piece } from '../assemble.ts';
+import { add, normalize, type Vec3 } from '../geometry/math.ts';
 import type { Patch } from '../geometry/patch.ts';
+import { raycast, sticker } from '../geometry/surface.ts';
 import type { FaceSpec, StickerSpec } from '../look/types.ts';
 import type { ColorLookup, Rgb } from '../paint/color.ts';
 import { css } from '../paint/color.ts';
@@ -50,6 +52,9 @@ const INK = '#33202c';
 const GLOW = '#c98a5a';
 const EYE_PIXELS = 148;
 const MOUTH_PIXELS = 100;
+/** Every expression has a mesh of its own, so these grids count eight times. */
+const EYE_CELLS = 6;
+const MOUTH_CELLS = 4;
 const MIRRORED: readonly EyeFrame[] = ['closed', 'happy'];
 
 interface Job {
@@ -94,7 +99,8 @@ class Sheet {
 }
 
 function eyeArt(assembly: Assembly, face: FaceSpec, color: ColorLookup): EyeArt & { size: number; dy: number } {
-  const eye = { kind: 'oval', size: 0.2, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
+  const { size } = assembly.fit.face;
+  const eye = { kind: 'oval', size, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
   const hostId = Array.isArray(face.on) ? face.on[0] : (face.on ?? 'body');
   const hostColour = assembly.byId.get(hostId)?.[0].spec.c ?? 'a';
   const skin = face.skin ?? (Array.isArray(hostColour) ? hostColour[1] : hostColour);
@@ -118,11 +124,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const art = eyeArt(assembly, face, color);
   const { size } = art;
   const given = typeof face.eye === 'object' ? face.eye : {};
-  const gap = face.gap ?? 0.4;
+  const { x: middle, y: height, gap } = assembly.fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
   const tongue: Rgb = color(face.tongue ?? '#f0838c');
   const at = (dx: number, dy: number, options: Parameters<Assembly['sticker']>[3]) =>
-    assembly.sticker(ids, (face.x ?? 0) + dx, face.y + dy, { yaw: face.yaw, pitch: face.pitch, ...options });
+    assembly.sticker(ids, middle + dx, height + dy, { yaw: face.yaw, pitch: face.pitch, ...options });
 
   const mouthY = face.mouthY ?? -size * 0.62;
   const idle = face.mouth || 'smile';
@@ -146,11 +152,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       roll: (given.roll ?? 0) * side,
       dome: (given.dome ?? 0.16) * size,
       lift: 0.006,
-      res: 8,
+      res: EYE_CELLS,
       hug: given.hug,
     }),
   }));
-  const mouthSize = face.mouthSize ?? 0.13;
+  const mouthSize = face.mouthSize ?? size * 0.65;
   const mouth =
     face.mouth === false
       ? undefined
@@ -159,7 +165,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
           h: mouthSize * 2,
           roll: face.mouthRoll ?? 0,
           lift: 0.007,
-          res: 5,
+          res: MOUTH_CELLS,
           hug: 0.9,
         });
   const faces = new Map(
@@ -231,6 +237,38 @@ function planSticker(assembly: Assembly, s: StickerSpec, color: ColorLookup, she
   return { ...place, job };
 }
 
+/** Two crisp strokes that show where glass is: its real reflections are as faint as the glass itself. */
+function drawShine(c: Canvas2d, w: number, h: number): void {
+  c.strokeStyle = 'rgba(255,255,255,0.92)';
+  c.lineCap = 'round';
+  const arc = (from: number, to: number, width: number) => {
+    c.lineWidth = w * width;
+    c.beginPath();
+    c.ellipse(w * 0.98, h * 0.98, w * 0.82, h * 0.82, 0, from, to);
+    c.stroke();
+  };
+  arc(Math.PI * 1.09, Math.PI * 1.3, 0.13);
+  arc(Math.PI * 1.385, Math.PI * 1.41, 0.13);
+}
+
+/** Highlights sit where the studio lamp would be: above, to the left. */
+function planShine(assembly: Assembly, glass: readonly Piece[], sheet: Sheet): Pending[] {
+  return glass.flatMap((host) => {
+    const box = host.patch.bounds();
+    const half = [0, 1, 2].map((k) => (box[k + 3] - box[k]) / 2);
+    const size = Math.min(half[0], half[1]) * 0.62;
+    if (size < 0.04) return [];
+    const middle: Vec3 = [box[0] + half[0], box[1] + half[1], box[2] + half[2]];
+    const flat = half[2] < Math.min(half[0], half[1]) * 0.35;
+    const direction = normalize(flat ? [-0.2, 0.2, 1] : [-0.5, 0.5, 0.72]);
+    const from = flat ? add(middle, [-half[0] * 0.34, half[1] * 0.34, 0]) : middle;
+    const at = raycast([host.patch], add(from, direction, 6), [-direction[0], -direction[1], -direction[2]]);
+    if (!at) return [];
+    const patch = sticker([host.patch], { at: at.point, direction: at.normal, w: size, h: size, lift: 0.004, res: 5 });
+    return [{ patch, host, job: sheet.add('shine', 72, 72, drawShine) }];
+  });
+}
+
 export function bakeFace(
   assembly: Assembly,
   color: ColorLookup,
@@ -238,10 +276,15 @@ export function bakeFace(
   names: readonly Expression[] = EXPRESSIONS,
 ): FaceSheet | null {
   const { face, stickers = [] } = assembly.look;
-  if (!face && !stickers.length) return null;
+  const glass = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
+  if (!face && !stickers.length && !glass.length) return null;
   const sheet = new Sheet();
   const plan = face ? planFace(assembly, face, color, sheet, names) : undefined;
-  const always = [...(plan?.marks ?? []), ...stickers.map((s, i) => planSticker(assembly, s, color, sheet, i))];
+  const always = [
+    ...(plan?.marks ?? []),
+    ...stickers.map((s, i) => planSticker(assembly, s, color, sheet, i)),
+    ...planShine(assembly, glass, sheet),
+  ];
   const { texture, window } = sheet.paint(largest);
   const finished = ({ patch, host, job, flip }: Pending): Decal => ({ patch, host, window: window(job, flip) });
   return {

@@ -15,9 +15,11 @@ Una página, tres minutos. Para leer en familia.
 
 | | |
 |---|---|
-| **1. La vista arriba** | La calle importa más que la pantalla. El teléfono puede ir en el bolsillo: tus pasos también cuentan ahí. |
+| **1. La vista arriba** | La calle importa más que la pantalla. Los oídos también van libres: sin auriculares. El teléfono puede ir en el bolsillo: tus pasos cuentan ahí. |
 | **2. En la calle, de la mano** | Guardamos el teléfono. Parar, mirar, escuchar y volver a mirar. Ningún Brumigo vale una calle. |
 | **3. Para jugar, nos paramos** | Primero buscamos un buen sitio. Después decimos hola. |
+
+**El mapa del juego es un dibujo, no una guía.** Elegimos siempre un camino seguro: hay amigos por todas partes.
 
 **Una persona juega y la otra vigila.** Quien vigila es alguien grande. Luego se puede cambiar.
 
@@ -42,7 +44,7 @@ Una página, tres minutos. Para leer en familia.
 | hace mucho frío | con menos de −9 °C de sensación térmica jugamos en casa. |
 | oímos truenos | entramos enseguida en un edificio y esperamos 30 minutos desde el último trueno. |
 | oscurece | volvemos a casa. |
-| vamos sobre ruedas: al volante, en autobús, en bicicleta | el teléfono se queda guardado. El juego espera. |
+| viajamos en un vehículo, también en bicicleta | el teléfono se queda guardado. El juego espera. |
 | las piernas o la batería no pueden más | volvemos a casa. No se pierde nada. Guardamos la última batería para llamar. |
 
 **¿Caminas de otra manera, despacio o nada?** Activa el modo suave (Familia → Personas adultas → Reglas). Así el camino en el mapa cuenta del todo, también desde el

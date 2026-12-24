@@ -107,6 +107,7 @@ export function poseJoints(rig: RigContext, drive: Drive, springs: Springs, mome
   const { skeleton, middle, pose } = rig;
   return skeleton.joints.map((joint) => {
     const { bone, offset } = joint;
+    if (bone.name === 'ground') return { move: [...offset], turn: NO_TURN, scale: [1, 1, 1] };
     if (bone.name === 'root') return poseRoot(drive, middle);
     if (bone.name === 'body') return poseBody(drive, offset, pose.body);
     if (bone.name === 'head') return poseHead(drive, offset, pose.head);

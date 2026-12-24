@@ -291,6 +291,15 @@ EAS_STEPS
 Made from [`packages/content/src/offers.ts`](../packages/content/src/offers.ts) by `npx tsx infra/store-products.ts --write`. Please do not change it by hand.
 
 <!-- products:start -->
+| Product ID | USD | Type at Apple | Name (English) | Name (Spanish) |
+| --- | --- | --- | --- | --- |
+| `family_outfit_dragon` | 2.99 | Consumable | Dragon Onesie | Pijama de dragón |
+| `family_outfit_bee` | 2.99 | Consumable | Bumblebee Suit | Traje de abejorro |
+| `family_lantern_toast` | 1.99 | Consumable | Toaster Lantern | Farol tostadora |
+| `family_pack_cloud` | 1.99 | Consumable | Cloud Backpack | Mochila de nube |
+| `keeper_pass_30` | 4.99 | Non-renewing subscription | Keeper Pass, 30 days | Pase Guardafarol, 30 días |
+| `cloud_rides_5` | 1.99 | Consumable | Rainy-Day Pack | Paquete para días de lluvia |
+| `supporter_pack` | 9.99 | Consumable | Friend of the Project | Apoyo al proyecto |
 <!-- products:end -->
 
 At Google every line is a **one-time product**, also the pass: never a subscription. The descriptions for the stores, short enough for both, are in

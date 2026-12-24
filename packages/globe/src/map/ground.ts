@@ -10,9 +10,6 @@ export const ROAD_HALF_M: Record<RoadClass, number> = { major: 5, street: 3.4, p
 
 const BUCKET_M = 32;
 const CLASSES: readonly RoadClass[] = ['major', 'street', 'path'];
-const MAJOR = 0;
-const STREET = 1;
-const PATH = 2;
 
 /** Pieces of roads as plain arrays. */
 export interface RoadPieces {
@@ -279,5 +276,3 @@ export function groundOf(map: GlobeMap): Ground {
   }
   return ground;
 }
-
-export { MAJOR, PATH, STREET };

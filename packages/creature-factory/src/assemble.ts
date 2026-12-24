@@ -142,6 +142,13 @@ export class Assembly {
     return made;
   }
 
+  /** Parts on the bone `ground` lie on the floor and never move: puddles, rugs, shadows, a stage. */
+  #ground(): void {
+    if (this.bones.some((b) => b.name === 'ground')) return;
+    this.#bone({ name: 'ground', parent: null, pivot: [0, 0, 0], kind: 'ground' });
+    this.bones[0].parent = 'ground';
+  }
+
   /** The body bends softly between `body` and `head`; everything else follows by height. */
   #bend(): void {
     const body = this.byId.get('body') ?? this.pieces.slice(0, 1);
@@ -200,6 +207,7 @@ export class Assembly {
     }
     const frame = this.#place(spec, parent);
     const height = spec.on ? frame[10] : anchor;
+    if (spec.bone === 'ground') this.#ground();
     let own = spec.bone ?? bone;
     const stands = own === 'root' && STANDING.test(`${kind} ${spec.id ?? ''}`);
     if (spec.move || spec.joint || spec.cheer || spec.droop || stands) {

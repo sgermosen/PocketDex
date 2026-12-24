@@ -1,7 +1,7 @@
 /**
  * Finishes an artist can name ("mat": "flock"). A finish is painted into the metallic-roughness and normal
- * atlas, so parts with different finishes still are one draw call. Finishes with an `alpha` go to the
- * translucent primitive.
+ * atlas, so parts with different finishes still are one draw call. Only glass is really transparent: the engine
+ * of the app darkens everything that is half transparent, so jelly and gauze are painted illusions.
  */
 export type ReliefName = 'flock' | 'knit' | 'weave' | 'grain' | 'wood';
 
@@ -14,35 +14,37 @@ export interface Finish {
   glow?: number;
   /** [pattern, tiles per unit, depth] */
   relief?: [ReliefName, number, number];
-  /** Lifts shadows a little: light that travels through soft material. */
-  soft?: number;
+  /** Light that travels through the material and gathers at the bottom, 0..1. */
+  inner?: number;
+  /** Opacity in the middle and at the outline; only for materials one looks through. */
   alpha?: number;
+  rim?: number;
 }
 
 export const FINISHES: Record<string, Finish> = {
-  vinyl: { about: 'the house finish: smooth designer toy with a soft shine', rough: 0.36, soft: 0.6 },
-  gloss: { about: 'lacquered and shiny: buttons, plastic, painted wood', rough: 0.2, soft: 0.45 },
-  matte: { about: 'soft touch without shine: soles, cushions, marshmallow', rough: 0.72, soft: 0.7 },
-  rubber: { about: 'wet looking rubber: boots, balls, tyres', rough: 0.26, soft: 0.35 },
-  ceramic: { about: 'glazed like a mug, the brightest highlights', rough: 0.14, soft: 0.4 },
-  pearl: { about: 'like ceramic but milky: teeth, shells, moons', rough: 0.18, soft: 0.8 },
-  wax: { about: 'crayon and candle', rough: 0.48, soft: 1, relief: ['grain', 1.6, 0.3] },
-  flock: { about: 'short velvet fur: animals, felt, moss', rough: 0.95, soft: 0.85, relief: ['flock', 8.5, 0.3] },
-  knit: { about: 'thick knitted wool with visible stitches', rough: 0.92, soft: 0.7, relief: ['knit', 2.3, 1] },
-  cloth: { about: 'woven cotton: blankets, pillows, capes', rough: 0.88, soft: 0.6, relief: ['weave', 3.4, 0.5] },
-  satin: { about: 'smooth ribbon, leaves, petals', rough: 0.42, soft: 0.5 },
-  paper: { about: 'cardboard and paper', rough: 0.88, soft: 0.5, relief: ['grain', 2.2, 0.22] },
-  stone: { about: 'pebble with a fine grain', rough: 0.6, soft: 0.35, relief: ['grain', 1.5, 0.5] },
-  wood: { about: 'lightly varnished wood with rings', rough: 0.56, soft: 0.4, relief: ['wood', 1.1, 0.5] },
-  cream: { about: 'whipped cream, icing, soap foam', rough: 0.5, soft: 1 },
-  metal: { about: 'polished brass, gold or copper', rough: 0.26, metal: 0.85, soft: 0 },
-  steel: { about: 'brushed steel and tin', rough: 0.34, metal: 0.8, soft: 0 },
-  glow: { about: 'shines strongly: flames, lamps, stars', rough: 0.6, glow: 0.9, soft: 1 },
-  ember: { about: 'glows softly from inside: coals, lit windows', rough: 0.55, glow: 0.42, soft: 1 },
-  jelly: { about: 'translucent water, jelly, gummy', rough: 0.08, alpha: 0.78 },
-  glass: { about: 'clear glass: bubbles, jars, bulbs', rough: 0.05, alpha: 0.16 },
-  aura: { about: 'a halo of light around a glowing part', rough: 1, glow: 1, alpha: 0.28 },
-  gauze: { about: 'thin see-through wings and veils', rough: 0.4, alpha: 0.5 },
+  vinyl: { about: 'the house finish: smooth designer toy with a soft shine', rough: 0.36 },
+  gloss: { about: 'lacquered and shiny: buttons, plastic, painted wood', rough: 0.2 },
+  matte: { about: 'soft touch without shine: soles, cushions, marshmallow', rough: 0.72 },
+  rubber: { about: 'wet looking rubber: boots, balls, tyres', rough: 0.26 },
+  ceramic: { about: 'glazed like a mug, the brightest highlights', rough: 0.14 },
+  pearl: { about: 'like ceramic but milky: teeth, shells, moons', rough: 0.18 },
+  wax: { about: 'crayon and candle', rough: 0.48, relief: ['grain', 1.6, 0.3] },
+  flock: { about: 'short velvet fur: animals, felt, moss', rough: 0.95, relief: ['flock', 8.5, 0.3] },
+  knit: { about: 'thick knitted wool with visible stitches', rough: 0.92, relief: ['knit', 2, 1] },
+  cloth: { about: 'woven cotton: blankets, pillows, capes', rough: 0.88, relief: ['weave', 3.4, 0.5] },
+  satin: { about: 'smooth ribbon, leaves, petals', rough: 0.42 },
+  paper: { about: 'cardboard and paper', rough: 0.88, relief: ['grain', 2.2, 0.22] },
+  stone: { about: 'pebble with a fine grain', rough: 0.6, relief: ['grain', 1.5, 0.5] },
+  wood: { about: 'lightly varnished wood with rings', rough: 0.56, relief: ['wood', 1.1, 0.5] },
+  cream: { about: 'whipped cream, icing, soap foam', rough: 0.5 },
+  metal: { about: 'polished brass, gold or copper', rough: 0.26, metal: 0.85 },
+  steel: { about: 'brushed steel and tin', rough: 0.34, metal: 0.8 },
+  glow: { about: 'shines strongly: flames, lamps, stars', rough: 0.6, glow: 0.9 },
+  ember: { about: 'glows softly from inside: coals, lit windows', rough: 0.55, glow: 0.42 },
+  jelly: { about: 'water, jelly, gummy bears: wet shine, light gathers at the bottom', rough: 0.07, glow: 0.14, inner: 1 },
+  glass: { about: 'clear glass to look through: bubbles, jars, bulbs; highlights are painted on', rough: 0.05, alpha: 0.08, rim: 0.46 },
+  gel: { about: 'see-through jelly or water with something inside; choose a light colour', rough: 0.07, glow: 0.85, alpha: 0.62, rim: 0.96 },
+  gauze: { about: 'thin milky wings, veils, petals against the light', rough: 0.34, glow: 0.2, inner: 0.35 },
 };
 
 export function finishOf(name: string): Finish {

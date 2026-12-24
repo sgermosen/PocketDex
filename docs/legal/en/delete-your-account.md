@@ -32,7 +32,7 @@ Write to {{PRIVACY_EMAIL}} from the email address of your account. The subject "
 | Data | What happens |
 |---|---|
 | Email address, password, family name, profiles, saved games, activity, friends, gifts, trades, phones | Deleted within 30 days, also from the encrypted safety copies |
-| Receipts of purchases | We keep the date, the price and the number of the payment for {{RECEIPT_RETENTION}}, because the tax law wants it. They lose every link to your family |
+| Receipts of purchases | We keep the date, the price and the number of the payment for {{RECEIPT_YEARS}} years, because the tax law wants it. They lose every link to your family |
 | Technical logs with a shortened internet address | Deleted after 7 days |
 | Numbers about everybody together, for example "metres of all players in one day" | Stay. They say nothing about a person |
 

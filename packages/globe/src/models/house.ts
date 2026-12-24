@@ -6,66 +6,87 @@ import type { Palette } from './palette.ts';
 import type { HouseColours, HouseMeshes, HouseSite, Plan } from './toy.ts';
 import type { OrientedBox } from '../geometry/rings.ts';
 import { Rng } from '@game/core';
-import { orientedBox, signedArea } from '../geometry/rings.ts';
 import { drawBlock } from './block.ts';
 import { tone } from './colour.ts';
-import { box, toyHeight } from './toy.ts';
+import { chimney, door, panel, toyHeight, window } from './toy.ts';
 
 const EAVES_M = 0.5;
 const ROOF_EDGE_M = 0.26;
+const MOST_WINDOWS = 10;
 
+export const isCottage = (box: OrientedBox, areaM2: number): boolean => areaM2 / (4 * box.halfU * box.halfV) > 0.8 && box.halfV < 8.5 && box.halfU < 17;
+
+/** 0 = with windows, door and chimney; 1 = walls and roof; 2 = only a roof shape, for the far distance. */
 export function drawHouse(to: HouseMeshes, site: HouseSite, p: Palette, detail: Detail): void {
   const rng = new Rng(site.seed);
-  const box = orientedBox(site.p);
-  const full = Math.abs(signedArea(site.p)) / (4 * box.halfU * box.halfV);
   const colours: HouseColours = {
     wall: tone(p.walls[rng.int(0, p.walls.length - 1)]!, rng.range(-0.02, 0.015)),
     roof: tone(p.roofs[Math.min(p.roofs.length - 1, Math.floor(rng.next() ** 1.3 * p.roofs.length))]!, rng.range(-0.03, 0.04)),
     p,
   };
-  if (full > 0.8 && box.halfV < 8.5 && box.halfU < 17) cottage(to, site, box, colours, rng, detail);
-  else drawBlock(to, site, box, colours, rng, detail);
+  if (site.cottage) cottage(to, site, colours, rng, detail);
+  else drawBlock(to, site, colours, rng, detail);
 }
 
-function cottage({ mesh, glow }: HouseMeshes, site: HouseSite, b: OrientedBox, c: HouseColours, rng: Rng, detail: Detail): void {
+/** The most triangles that `drawHouse` can need. */
+export function costOf(site: HouseSite, detail: Detail): number {
+  const n = site.p.length / 2;
+  if (site.cottage) return [64 + 2 * n + 4 * (MOST_WINDOWS + 1), 18, 6][detail]!;
+  return [290 + 8 * n, 6 * n, 3 * n][detail]!;
+}
+
+function cottage(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {
+  const { mesh } = to;
+  const b = site.box;
   const at: Plan = (s, t) => [b.cx + b.ux * s - b.uy * t, b.cy + b.uy * s + b.ux * t];
   const turn: Plan = (s, t) => [b.ux * s - b.uy * t, b.uy * s + b.ux * t];
   const [A, B] = [b.halfU, b.halfV];
   const top = site.z + toyHeight(site.h) * 0.82;
   const rise = Math.min(4.4, Math.max(1.5, B * rng.range(0.78, 0.98)));
   const hip = A / B < 1.18 || rng.chance(0.3);
-
+  if (detail === 2) {
+    farRoof(mesh, at, turn, A, B, site.z + 0.2, (top + rise) * 0.8, c.roof);
+    return;
+  }
   walls(mesh, at, turn, A, B, site.z - 0.25, top, c.wall, detail);
   roof(mesh, at, turn, A, B, top, rise, hip, c, detail);
-  if (detail) return;
 
-  const doorSide = turn(0, 1)[0] * site.toStreet[0] + turn(0, 1)[1] * site.toStreet[1] >= 0 ? 1 : -1;
-  const panel = (into: Mesh, s: number, side: number, z: number, w: number, h: number, off: number, colour: Colour): void => {
-    const [nx, ny] = turn(0, side);
-    const v = [-w / 2, w / 2].flatMap((d) => [z, z + h].map((y) => into.vertex(...at(s + d * -side, side * (B + off)), y, nx, ny, 0, colour)));
-    into.quad(v[0]!, v[2]!, v[3]!, v[1]!);
-  };
-  const n = Math.max(1, Math.floor((2 * A - 1.4) / 2.7));
+  const [fx, fy] = turn(0, 1);
+  const doorSide = fx * site.toStreet[0] + fy * site.toStreet[1] >= 0 ? 1 : -1;
+  if (detail) {
+    // one row of light on the side that looks to the street
+    const [x, y] = at(0, doorSide * B);
+    panel(to.glow, x, y, fx * doorSide, fy * doorSide, site.z + 1.2, A * 1.1, 1.1, 0.12, c.p.glow);
+    return;
+  }
+  const n = Math.max(1, Math.min(4, Math.floor((2 * A - 1.4) / 2.7)));
   const rows = top - site.z > 5.6 ? 2 : 1;
-  for (const side of [-1, 1]) {
-    const door = side === doorSide ? Math.floor(n / 2) : -1;
-    for (let i = 0; i < n; i++) {
-      const s = ((i + 0.5) / n - 0.5) * (2 * A - 1.4);
-      for (let row = 0; row < rows; row++) {
-        if (i === door && row === 0) {
-          panel(mesh, s, side, site.z, 1.5, 2.35, 0.05, c.p.frame);
-          panel(mesh, s, side, site.z, 1.05, 2.05, 0.1, c.p.door);
-          continue;
-        }
-        const z = site.z + 1.05 + row * 2.6;
-        panel(mesh, s, side, z - 0.15, 1.35, 1.5, 0.05, c.p.frame);
-        panel(glow, s, side, z, 0.95, 1.2, 0.1, c.p.glow);
+  let left = MOST_WINDOWS;
+  for (const side of [doorSide, -doorSide]) {
+    const [nx, ny] = [fx * side, fy * side];
+    for (let row = 0; row < rows; row++) {
+      for (let i = 0; i < n; i++) {
+        const [x, y] = at(((i + 0.5) / n - 0.5) * (2 * A - 1.4), side * B);
+        if (side === doorSide && !row && i === Math.floor(n / 2)) door(mesh, x, y, nx, ny, site.z, c.p);
+        else if (left-- > 0) window(to, x, y, nx, ny, site.z + 1.05 + row * 2.6, 0.95, 1.2, c.p);
       }
     }
   }
-  const s = A * rng.range(0.3, 0.6) * (rng.chance(0.5) ? 1 : -1);
-  const t = B * 0.36 * -doorSide;
-  box(mesh, at, turn, s, t, 0.42, top + rise * 0.35, top + rise + rng.range(0.35, 0.8), c.p.chimney);
+  chimney(mesh, at, turn, A * rng.range(0.3, 0.6) * (rng.chance(0.5) ? 1 : -1), B * 0.36 * -doorSide, 0.42, top + rise * 0.35, top + rise + rng.range(0.35, 0.8), c.p.chimney);
+}
+
+/** Four faces on the ground: from far away only the roofs of a town are seen. */
+function farRoof(mesh: Mesh, at: Plan, turn: Plan, A: number, B: number, z: number, high: number, c: Colour): void {
+  const ridge = A / B > 1.25 ? A - B * 0.8 : 0;
+  const low = tone(c, -0.05);
+  for (const side of [-1, 1]) {
+    const n = turn(0, side);
+    const v = [mesh.vertex(...at(side * A, side * B), z, ...n, 1, low), mesh.vertex(...at(-side * A, side * B), z, ...n, 1, low), mesh.vertex(...at(-side * ridge, 0), high, ...n, 1, c)];
+    if (ridge) mesh.quad(v[0]!, v[1]!, v[2]!, mesh.vertex(...at(side * ridge, 0), high, ...n, 1, c));
+    else mesh.triangle(v[0]!, v[1]!, v[2]!);
+    const m = turn(side, 0);
+    mesh.triangle(mesh.vertex(...at(side * A, -side * B), z, ...m, 1, low), mesh.vertex(...at(side * A, side * B), z, ...m, 1, low), mesh.vertex(...at(side * ridge, 0), high, ...m, 1, c));
+  }
 }
 
 /** Walls with round corners, darker at the foot. */
@@ -88,47 +109,65 @@ function walls(mesh: Mesh, at: Plan, turn: Plan, A: number, B: number, z0: numbe
   }
 }
 
+interface Level {
+  s: number;
+  t: number;
+  z: number;
+  c: Colour;
+}
+
 function roof(mesh: Mesh, at: Plan, turn: Plan, A: number, B: number, z: number, rise: number, hip: boolean, c: HouseColours, detail: Detail): void {
-  const low = tone(c.roof, -0.07);
-  const high = tone(c.roof, 0.05);
   const [a, b] = [A + EAVES_M, B + EAVES_M];
   const down = z - 0.12;
-  // the roof is a little flatter at the eaves, like a hat
-  const bend = detail ? null : { t: b * 0.58, z: down + rise * 0.36 };
   const ridge = hip ? Math.max(0, a - b * 0.95) : a;
-  const levels: Array<{ s: number; t: number; z: number; c: Colour }> = [{ s: a, t: b, z: down, c: low }];
-  if (bend) levels.push({ s: hip ? a - (a - ridge) * 0.42 : a, t: bend.t, z: bend.z, c: c.roof });
-  levels.push({ s: ridge, t: 0, z: down + rise, c: high });
+  const levels: Level[] = [{ s: a, t: b, z: down, c: tone(c.roof, -0.07) }];
+  // the roof is a little flatter at the eaves, like a hat
+  if (!detail) levels.push({ s: hip ? a - (a - ridge) * 0.42 : a, t: b * 0.58, z: down + rise * 0.36, c: c.roof });
+  levels.push({ s: ridge, t: 0, z: down + rise, c: tone(c.roof, 0.05) });
 
   for (let i = 1; i < levels.length; i++) {
     const [l, u] = [levels[i - 1]!, levels[i]!];
     const out = u.z - l.z;
     for (const side of [-1, 1]) {
-      const [nx, ny] = turn(0, side * out);
+      const n = turn(0, side * out);
       const nz = l.t - u.t;
-      const q = [mesh.vertex(...at(-l.s * side, side * l.t), l.z, nx, ny, nz, l.c), mesh.vertex(...at(l.s * side, side * l.t), l.z, nx, ny, nz, l.c), mesh.vertex(...at(u.s * side, side * u.t), u.z, nx, ny, nz, u.c), mesh.vertex(...at(-u.s * side, side * u.t), u.z, nx, ny, nz, u.c)];
-      // side 1 looks to +t: counter-clockwise from outside is from +s to -s
-      mesh.quad(q[1]!, q[0]!, q[3]!, q[2]!);
+      const corner = (s: number, v: Level): number => mesh.vertex(...at(s * v.s, side * v.t), v.z, ...n, nz, v.c);
+      mesh.quad(corner(side, l), corner(-side, l), corner(-side, u), corner(side, u));
       if (!hip) continue;
-      const [mx, my] = turn(side * out, 0);
-      const mz = l.s - u.s;
-      const e = [mesh.vertex(...at(side * l.s, -side * l.t), l.z, mx, my, mz, l.c), mesh.vertex(...at(side * l.s, side * l.t), l.z, mx, my, mz, l.c), mesh.vertex(...at(side * u.s, side * u.t), u.z, mx, my, mz, u.c)];
-      mesh.triangle(e[0]!, e[1]!, e[2]!);
-      if (u.t > 0) mesh.triangle(e[0]!, e[2]!, mesh.vertex(...at(side * u.s, -side * u.t), u.z, mx, my, mz, u.c));
+      const m = turn(side * out, 0);
+      const end = (t: number, v: Level): number => mesh.vertex(...at(side * v.s, t * v.t), v.z, ...m, l.s - u.s, v.c);
+      const [e, f, g] = [end(-side, l), end(side, l), end(side, u)];
+      mesh.triangle(e, f, g);
+      if (u.t > 0) mesh.triangle(e, g, end(-side, u));
     }
   }
-  // edge of the roof all around
-  const edge = tone(c.roof, -0.13);
-  const drop = detail ? ROOF_EDGE_M * 1.6 : ROOF_EDGE_M;
+  if (!hip) gables(mesh, at, turn, A, B, z, levels, c.wall);
+  if (!detail) roofEdge(mesh, at, turn, levels, hip, tone(c.roof, -0.13));
+}
+
+/** The walls between the slopes of a gabled roof. */
+function gables(mesh: Mesh, at: Plan, turn: Plan, A: number, B: number, z: number, levels: Level[], wall: Colour): void {
+  const middle = levels.slice(1, -1);
+  const peak = levels[levels.length - 1]!;
+  const outline = [[-B, z - 0.1], [B, z - 0.1], ...middle.map((l) => [l.t, l.z - 0.1]), [0, peak.z - 0.1], ...middle.map((l) => [-l.t, l.z - 0.1])];
+  for (const side of [-1, 1]) {
+    const n = turn(side, 0);
+    const v = outline.map(([t, y]) => mesh.vertex(...at(A * side, t! * side), y!, ...n, 0, wall));
+    for (let i = 2; i < v.length; i++) mesh.triangle(v[0]!, v[i - 1]!, v[i]!);
+  }
+}
+
+/** The thickness of the roof, all around. */
+function roofEdge(mesh: Mesh, at: Plan, turn: Plan, levels: Level[], hip: boolean, c: Colour): void {
   const strip = (s0: number, t0: number, z0: number, s1: number, t1: number, z1: number, ns: number, nt: number): void => {
     const n = turn(ns, nt);
-    mesh.quad(mesh.vertex(...at(s0, t0), z0 - drop, ...n, 0, edge), mesh.vertex(...at(s1, t1), z1 - drop, ...n, 0, edge), mesh.vertex(...at(s1, t1), z1, ...n, 0, edge), mesh.vertex(...at(s0, t0), z0, ...n, 0, edge));
+    mesh.quad(mesh.vertex(...at(s0, t0), z0 - ROOF_EDGE_M, ...n, 0, c), mesh.vertex(...at(s1, t1), z1 - ROOF_EDGE_M, ...n, 0, c), mesh.vertex(...at(s1, t1), z1, ...n, 0, c), mesh.vertex(...at(s0, t0), z0, ...n, 0, c));
   };
-  if (detail === 2) return;
+  const { s: a, t: b, z } = levels[0]!;
   for (const side of [-1, 1]) {
-    strip(a * side, b * side, down, -a * side, b * side, down, 0, side);
+    strip(a * side, b * side, z, -a * side, b * side, z, 0, side);
     if (hip) {
-      strip(a * side, -b * side, down, a * side, b * side, down, side, 0);
+      strip(a * side, -b * side, z, a * side, b * side, z, side, 0);
       continue;
     }
     for (let i = 1; i < levels.length; i++) {
@@ -136,9 +175,5 @@ function roof(mesh: Mesh, at: Plan, turn: Plan, A: number, B: number, z: number,
       strip(a * side, -l.t * side, l.z, a * side, -u.t * side, u.z, side, 0);
       strip(a * side, u.t * side, u.z, a * side, l.t * side, l.z, side, 0);
     }
-    // wall below the gable
-    const n = turn(side, 0);
-    const g = [[-B, z - 0.1], [B, z - 0.1], ...(bend ? [[bend.t, bend.z - 0.1]] : []), [0, down + rise - 0.1], ...(bend ? [[-bend.t, bend.z - 0.1]] : [])].map(([t, y]) => mesh.vertex(...at(A * side, t! * side), y!, ...n, 0, c.wall));
-    for (let i = 2; i < g.length; i++) mesh.triangle(g[0]!, g[i - 1]!, g[i]!);
   }
 }

@@ -90,7 +90,7 @@ export interface PropPlacement {
   size: number;
 }
 
-/** 0 = everything, 1 = simple houses and edges, 2 = far away. */
+/** 0 = everything, 1 = simple houses and edges, 2 = far away: only the shapes. */
 export type Detail = 0 | 1 | 2;
 
 export interface MapChunk {
@@ -100,6 +100,8 @@ export interface MapChunk {
   detail: Detail;
   triangles: number;
   doc: GlbDocument;
+  /** Only with the option `splitGlow`: the lit windows, everything that shines by itself. */
+  glow?: GlbDocument;
 }
 
 /** Every document already stands at its place in the world: show it at [0, 0, 0]. */

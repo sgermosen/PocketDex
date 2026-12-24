@@ -24,7 +24,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     {
       id: 'toastuvius', name: 'Toastuvius', tint: ['#cfd8dc', '#ff6b35'], build: 'bright',
       moment: 'Born on the morning thirteen cousins wanted toast and the toaster had only two slots.',
-      mischief: 'Erupts every three minutes, and everybody runs with a plate.',
+      mischief: 'Erupts every three minutes. Please bring your own plate.',
       gift: 'Throws breakfast so well that it lands in front of you, even in bed.',
       askTogether: 'How many people fit into our kitchen?',
       trick: ['fireworks', 'Crumb Eruption'], needs: { hearts: 4, when: 'day' },
@@ -53,7 +53,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       id: 'bowliver', name: 'Bowliver', tint: ['#5fb3a8', '#f7d9a0'], mood: 'gloomy', build: 'sturdy',
       moment: 'Born the day a bowl was licked so clean that somebody put it straight back into the cupboard.',
       mischief: 'Calls "More?" into its own bowl and lets the echo agree.',
-      gift: 'Finds one last spoonful where everybody else sees an empty bowl.',
+      gift: 'Finds one last spoonful in every empty bowl.',
       askTogether: 'What could you never have enough of?',
       trick: ['notes', 'Bowl Echo'],
     },
@@ -74,7 +74,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born in the tomato sauce, as one small secret carrot. Nobody noticed. You did not hear this from me.',
       mischief: 'Wears a noodle as a moustache and says: "Carrot? What carrot?"',
       gift: 'Takes off its moustache after the last bite. Surprise: you like carrots!',
-      askTogether: 'What did you not like before, but like now?',
+      askTogether: 'What do you like now that you did not like before?',
       trick: ['peekaboo', 'Nothing to See Here'],
     },
     {
@@ -82,7 +82,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born when somebody said "Thank you, I am full" and got three more dumplings.',
       mischief: 'Points at a bird outside. When you look back, your plate is full again.',
       gift: 'Knows that "Have you eaten?" is another way to say "I love you".',
-      askTogether: 'Which food tastes best when somebody else makes it for you?',
+      askTogether: 'Whose cooking tastes like nobody else’s?',
       trick: ['juggle', 'Just a Little More'],
     },
   ]),
@@ -93,7 +93,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       id: 'skidget', name: 'Skidget', tint: ['#bfeaf5', '#5aa9d6'], build: 'zippy',
       moment: 'Born under the fridge, from an ice cube and a foot that thought nobody was looking.',
       mischief: 'Melts exactly where you will step in your socks.',
-      gift: 'Keeps a cool head for two when yours gets hot.',
+      gift: 'Lends you its cool when your head gets hot.',
       askTogether: 'What did you once do and hope that nobody saw?',
       trick: ['splash', 'Wet Sock'],
     },
@@ -111,7 +111,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       mischief: 'Will not let you near the milk until it has explained every single drawing.',
       gift: 'Keeps your very first scribble in the best place, right at the top.',
       askTogether: 'Which picture should hang on our fridge today?',
-      trick: ['rainbow', 'Guided Tour'],
+      trick: ['rainbow', 'Grand Opening'],
     },
   ]),
 
@@ -138,7 +138,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born when the food for the whole journey was eaten before the end of our street.',
       mischief: 'Asks "Is it time for a snack?" before the seat belt clicks.',
       gift: 'Makes a rainy car park feel like the best picnic place in the world.',
-      askTogether: 'Which snack should never be missing on a journey?',
+      askTogether: 'Which snack must always come along on a long journey?',
       trick: ['confetti', 'Snack O’Clock'], needs: { hearts: 4, when: 'walked1km' },
     },
   ]),
@@ -165,7 +165,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       id: 'scoopberg', name: 'Scoopberg', tint: ['#fbeed9', '#f48fb1'], mood: 'sleepy', seal: 'moon', treat: 'cocoa-drop', build: 'sturdy',
       moment: 'Born on the hottest night, when everybody sat on the kitchen floor with one tub and five spoons.',
       mischief: 'Digs out all the chocolate and blames the vanilla.',
-      gift: 'Has a spoon for everybody who cannot sleep.',
+      gift: 'Has a spoon for anybody who cannot sleep.',
       askTogether: 'If you could invent an ice cream flavour, what would it be?',
       trick: ['snowfall', 'Five Spoons'], needs: { hearts: 4, when: 'night' },
     },
@@ -174,10 +174,10 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ the table
   ...family({ element: 'cozy', mood: 'grumpy', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'sturdy' }, [
     {
-      id: 'wobblenot', name: 'Wobblenot', tint: ['#7f9f4a', '#f6ead2'], rarity: 'uncommon',
+      id: 'napkindly', name: 'Napkindly', tint: ['#7f9f4a', '#f6ead2'], rarity: 'uncommon',
       moment: 'Born under the short table leg, as a folded napkin. It was only for one evening, nine years ago.',
       mischief: 'Takes a day off, and all the soup slides to one side.',
-      gift: 'Holds everybody steady and never asks for applause.',
+      gift: 'Keeps the whole table steady and never asks for applause.',
       askTogether: 'What did we fix "just for now" a very long time ago?',
       trick: ['sneeze', 'Nine-Year Sneeze'],
     },
@@ -252,7 +252,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     {
       id: 'bananagain', name: 'Bananagain', tint: ['#c98b45', '#ffe18a'], mood: 'curious', build: 'bright',
       moment: 'Born on a Sunday, when three bananas as brown as boots became the best cake of the year.',
-      mischief: 'Tells everybody that this was the plan from the beginning.',
+      mischief: 'Says that this was the plan from the very beginning.',
       gift: 'Has a good idea for everything you nearly threw away.',
       askTogether: 'What could we bake together next Sunday?',
       trick: ['dance', 'Second Act'], needs: { hearts: 3, item: 'birthday-candle' },
@@ -266,12 +266,12 @@ export const species = inRealm('crumb-kingdom', 121, [
       moment: 'Born on the ceiling in the middle of the night, from one tiny "beep". Then nothing. Then "beep".',
       mischief: 'Beeps once and holds its breath, so that nobody knows which ceiling it was.',
       gift: 'Stays awake all night, so that you do not have to.',
-      askTogether: 'Which little noise can you not stand? Can you do it?',
+      askTogether: 'Which tiny noise keeps you awake? Can you make it?',
       trick: ['peekaboo', 'Which Ceiling?'],
     },
     {
       id: 'falsalarma', name: 'Falsalarma', tint: ['#3f5fa8', '#ffd34d'], rarity: 'epic', mood: 'jumpy', daypart: 'dawn', build: 'bright',
-      moment: 'Born at breakfast, when one slice of toast set off the alarm and five people danced under it with tea towels.',
+      moment: 'Born at breakfast, when the toast set off the alarm, and a stepdad, a great-grandma and a dog danced under it with tea towels.',
       mischief: 'Shouts "FIRE!" at toast, at candles and at one very red tomato.',
       gift: 'Would rather be wrong a hundred times than miss the one time that matters.',
       askTogether: 'What gave you a big fright and then turned out to be nothing?',
@@ -302,8 +302,8 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ the drawer full of sachets
   ...family({ element: 'zap', mood: 'jumpy', seal: 'drop', treat: 'popcorn', ring: 1, build: 'zippy' }, [
     {
-      id: 'splatchet', name: 'Splatchet', tint: ['#e23b2e', '#f3e2c2'],
-      moment: 'Born when the sachet that would not open opened after all, all over a clean white shirt.',
+      id: 'ketchuproar', name: 'Ketchuproar', tint: ['#e23b2e', '#f3e2c2'],
+      moment: 'Born when the ketchup would not come out, would not come out, and then did. All of it. On a clean white shirt.',
       mischief: 'Says "Tear here", but will not tell you where "here" is.',
       gift: 'Has one squeeze ready for every boring potato.',
       askTogether: 'What was the biggest mess you ever made?',
@@ -311,7 +311,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     },
     {
       id: 'drawlrus', name: 'Drawlrus', tint: ['#6f9a8d', '#e6b450'], mood: 'sleepy', seal: 'spiral', treat: 'mint-leaf', build: 'sturdy',
-      moment: 'Born the day the kitchen drawer would not close: forty sachets, nine rubber bands and a key for nothing.',
+      moment: 'Born the day the kitchen drawer would not close: forty tiny ketchups, nine rubber bands and a key for nothing.',
       mischief: 'You ask for the scissors. It gives you a whistle, two corks and a candle.',
       gift: 'Has one birthday candle left on the day everybody forgot to buy some.',
       askTogether: 'Which thing in our kitchen has no name? What shall we call it?',
@@ -371,7 +371,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     trick: ['grow', 'Rise and Dine'],
   }),
   ...legend({ element: 'sweet', mood: 'scared', seal: 'drop', treat: 'marshmallow', build: 'bright' }, {
-    id: 'wishwick', name: 'Wishwick', tint: ['#ff8fa8', '#ffd95a'],
+    id: 'wishember', name: 'Wishember', tint: ['#ff8fa8', '#ffd95a'],
     moment: 'Born from the very first birthday wish. All the flames went out, and one stayed to listen.',
     mischief: 'Knows what you wished for and nearly says it out loud.',
     gift: 'Keeps your wish warm until it is ready.',
@@ -470,7 +470,7 @@ export const realm: RealmDef = {
       id: 'ck-07', title: 'The Jam Situation', kind: 'match',
       goals: [{ kind: 'walk', meters: 1200 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, element: 'sweet' }, { kind: 'levelup', count: 2 }],
-      match: { id: 'ck-07-m', name: 'Jam Cheer-Off', foes: [{ speciesId: 'splatchet', level: 13 }, { speciesId: 'skidget', level: 13 }, { speciesId: 'jamuscle', level: 14 }] },
+      match: { id: 'ck-07-m', name: 'Jam Cheer-Off', foes: [{ speciesId: 'ketchuproar', level: 13 }, { speciesId: 'skidget', level: 13 }, { speciesId: 'jamuscle', level: 14 }] },
       intro: [{ speaker: 'rushling', face: 'surprised', text: 'Next bite! Next bite! Next... oh. Is that jam?' }],
       outro: [{ speaker: 'wick', face: 'laughing', text: 'All the Rushlings are stuck to the table. They say it is the best meeting they ever had.' }],
       rewards: [{ type: 'buttons', amount: 150 }, { type: 'item', id: 'story-lamp', qty: 1 }],
@@ -518,7 +518,7 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 3 }],
       match: {
         id: 'ck-12-m', name: 'Loafenstein', guardian: true,
-        foes: [{ speciesId: 'wobblenot', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2.5 }],
+        foes: [{ speciesId: 'napkindly', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2.5 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Bread needs a whole DAY to rise! Who has a day? So: Mist! No chairs, no table, no waiting!' },

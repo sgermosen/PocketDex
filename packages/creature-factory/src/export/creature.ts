@@ -2,7 +2,7 @@ import type { GlbDocument, GlbMaterial, GlbNode, GlbTexture, MeshPart } from '@g
 import { type Assembly, assembleWithin, type Piece } from '../assemble.ts';
 import { bakeFace, EXPRESSIONS, type Expression, type FaceSheet } from '../bake/face.ts';
 import { asJpeg, asPng, type EncodedImage, smallest } from '../bake/image.ts';
-import { clearPart, decalPart, type Fit, facePart, solidPart } from '../bake/mesh.ts';
+import { clearPart, decalPart, type FileSpace, facePart, solidPart } from '../bake/mesh.ts';
 import { bakeSkin, type Skin } from '../bake/skin.ts';
 import type { Vec3 } from '../geometry/math.ts';
 import { DensityField } from '../geometry/occlusion.ts';
@@ -87,7 +87,7 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
   const assembly = assembleWithin(look, options.triangles ?? 7000);
   const skeleton = buildSkeleton(assembly);
   const lowest = Math.min(0, assembly.base);
-  const fit: Fit = { scale: 1 / (assembly.top - lowest), lift: -lowest };
+  const space: FileSpace = { scale: 1 / (assembly.top - lowest), lift: -lowest };
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
   const clear = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
 
@@ -109,7 +109,7 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
     animations: [],
   };
 
-  const jointNodes = addJoints(document, skeleton, fit);
+  const jointNodes = addJoints(document, skeleton, space);
   const addMesh = (name: string, part: MeshPart, parent?: number): number => {
     document.meshes.push({ name, parts: [part] });
     const node: GlbNode = { name, mesh: document.meshes.length - 1 };
@@ -130,23 +130,23 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
   );
   if (solid.length) {
     materials.push(made.solid);
-    const part = solidPart(solid, skin, skeleton, assembly.spine, color, field, fit, materials.length - 1);
+    const part = solidPart(solid, skin, skeleton, assembly.spine, color, field, space, materials.length - 1);
     addMesh('toy', part);
   }
   if (clear.length && made.clear) {
     materials.push(made.clear);
-    addMesh('clear', clearPart(clear, skin, skeleton, assembly.spine, fit, materials.length - 1));
+    addMesh('clear', clearPart(clear, skin, skeleton, assembly.spine, space, materials.length - 1));
   }
-  const faceNodes = faces ? await addFaces(document, faces, assembly, skeleton, jointNodes, fit, addMesh) : [];
+  const faceNodes = faces ? await addFaces(document, faces, assembly, skeleton, jointNodes, space, addMesh) : [];
 
   const clips = sampleAll(look, assembly, skeleton, options);
-  document.animations = animate(clips, skeleton, jointNodes, faceNodes, fit);
+  document.animations = animate(clips, skeleton, jointNodes, faceNodes, space);
 
   const { low, high } = boundsOf(assembly.pieces.map((p) => p.patch));
   const inFile = ([x, y, z]: readonly number[]): Vec3 => [
-    round(x * fit.scale),
-    round((y + fit.lift) * fit.scale),
-    round(z * fit.scale),
+    round(x * space.scale),
+    round((y + space.lift) * space.scale),
+    round(z * space.scale),
   ];
   const info: ModelInfo = {
     kind: 'creature',
@@ -167,10 +167,10 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
 
 const round = (v: number): number => Math.round(v * 10000) / 10000;
 
-function addJoints(document: GlbDocument, skeleton: Skeleton, fit: Fit): number[] {
+function addJoints(document: GlbDocument, skeleton: Skeleton, space: FileSpace): number[] {
   const nodes = skeleton.joints.map(
     (joint) =>
-      document.nodes.push({ name: joint.bone.name, translation: placeJoint(joint.offset, joint.parent < 0, fit) }) - 1,
+      document.nodes.push({ name: joint.bone.name, translation: placeJoint(joint.offset, joint.parent < 0, space) }) - 1,
   );
   const inverseBind = new Float32Array(nodes.length * 16);
   skeleton.joints.forEach((joint, i) => {
@@ -181,7 +181,7 @@ function addJoints(document: GlbDocument, skeleton: Skeleton, fit: Fit): number[
     }
     const [x, y, z] = joint.bone.pivot;
     inverseBind.set(
-      [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x * fit.scale, -(y + fit.lift) * fit.scale, -z * fit.scale, 1],
+      [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x * space.scale, -(y + space.lift) * space.scale, -z * space.scale, 1],
       i * 16,
     );
   });
@@ -195,7 +195,7 @@ async function addFaces(
   assembly: Assembly,
   skeleton: Skeleton,
   jointNodes: readonly number[],
-  fit: Fit,
+  space: FileSpace,
   addMesh: (name: string, part: MeshPart, parent?: number) => number,
 ): Promise<FaceNodes[]> {
   const texture = document.textures.push(imageOf('face', await asPng(sheet.texture))) - 1;
@@ -207,14 +207,14 @@ async function addFaces(
       roughness: 0.32,
       alphaMode: 'BLEND',
     }) - 1;
-  if (sheet.decals.length) addMesh('decals', decalPart(sheet.decals, skeleton, assembly.spine, fit, material));
+  if (sheet.decals.length) addMesh('decals', decalPart(sheet.decals, skeleton, assembly.spine, space, material));
   if (!sheet.faces || !sheet.host) return [];
   const joint = skeleton.indexOf(sheet.host.bone ?? 'head');
   const [x, y, z] = skeleton.joints[joint].bone.pivot;
-  const origin = [x * fit.scale, (y + fit.lift) * fit.scale, z * fit.scale];
+  const origin = [x * space.scale, (y + space.lift) * space.scale, z * space.scale];
   let first: MeshPart | undefined;
   return [...sheet.faces].map(([name, decals]) => {
-    const part = facePart(decals, fit, material, origin);
+    const part = facePart(decals, space, material, origin);
     // all masks have the same shape: they share their points and differ only in the picture
     if (first) Object.assign(part, { positions: first.positions, normals: first.normals, indices: first.indices });
     first ??= part;
