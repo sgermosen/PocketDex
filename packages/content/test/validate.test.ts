@@ -22,6 +22,20 @@ describe('the shipped content', () => {
   });
 });
 
+describe('the check warns about', () => {
+  it('two creatures that say the same thing', () => {
+    const raw = JSON.parse(JSON.stringify(rawContent)) as RawContent;
+    expect(validateContent(raw)).toEqual([]);
+    const [one, two] = raw.species as [RawContent['species'][number], RawContent['species'][number]];
+    two.askTogether = one.askTogether.toUpperCase();
+    two.trick.name = `${one.trick.name} `;
+    expect(validateContent(raw).map((p) => `${p.level} ${p.where}`)).toEqual([
+      `warning creature ${two.id} askTogether`,
+      `warning creature ${two.id} trick`,
+    ]);
+  });
+});
+
 type Mistake = [name: string, breakIt: (raw: RawContent) => unknown, message: string];
 const firstOf = (raw: RawContent) => raw.species[0]!;
 const finale = (raw: RawContent) => raw.events[0]!.quests.at(-1)!;

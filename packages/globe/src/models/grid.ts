@@ -2,6 +2,7 @@
  * Distance fields on a square grid. Positive = inside, in metres. All grids of a map lie on the same world lines, so
  * two neighbouring chunks see the same numbers on their common border and fit together without a gap.
  */
+import type { Vec2 } from '@game/core';
 import type { Areas, Ground } from '../map/ground.ts';
 
 /** Extra nodes around the chunk, so that smoothing and slopes know what comes next. */
@@ -88,6 +89,17 @@ export class Grid {
     return f;
   }
 
+  /** Adds round areas to a field. */
+  addDiscs(f: Field, centres: readonly Vec2[], radius: number): void {
+    const reach = MARGIN * this.step + REACH_M;
+    for (const { x, y } of centres) {
+      if (x < this.x0 - reach || y < this.y0 - reach || x > this.x0 + this.size + reach || y > this.y0 + this.size + reach) continue;
+      this.stamp(x, y, x, y, radius + REACH_M, (k, d) => {
+        if (radius - d > f[k]!) f[k] = radius - d;
+      });
+    }
+  }
+
   /** Signed distance to the border of areas. */
   areas(areas: Areas): Field {
     const { n } = this;
@@ -139,19 +151,23 @@ export class Grid {
     }
   }
 
-  /** Rounds corners: every pass averages with the neighbours. Straight borders stay where they are. */
-  blur(f: Field, passes: number): Field {
+  /**
+   * Rounds corners: every pass averages with the neighbours, `side` is the share of each of them. Straight borders
+   * stay where they are, thin lines get thinner by about 2 * side * step per pass.
+   */
+  blur(f: Field, passes: number, side = 1 / 3): Field {
     const { n } = this;
+    const own = 1 - 2 * side;
     let from = f;
     let to = new Float32Array(n * n);
     for (let pass = 0; pass < passes * 2; pass++) {
-      const side = pass % 2 ? n : 1;
+      const next = pass % 2 ? n : 1;
       for (let j = 0, k = 0; j < n; j++) {
         for (let i = 0; i < n; i++, k++) {
           const at = pass % 2 ? j : i;
-          const a = at > 0 ? from[k - side]! : from[k]!;
-          const b = at < n - 1 ? from[k + side]! : from[k]!;
-          to[k] = (a + from[k]! + b) / 3;
+          const a = at > 0 ? from[k - next]! : from[k]!;
+          const b = at < n - 1 ? from[k + next]! : from[k]!;
+          to[k] = (a + b) * side + from[k]! * own;
         }
       }
       [from, to] = [to, from === f ? new Float32Array(n * n) : from];

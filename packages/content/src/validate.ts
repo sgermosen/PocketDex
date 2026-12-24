@@ -90,6 +90,14 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
 
   // ---------------------------------------------------------------- creatures
   const names = new Map<string, string>();
+  /** Funny once, stale twice. */
+  const said = new Map<string, string>();
+  const onlyOnce = (at: string, what: string, words: string): void => {
+    const key = `${what} ${words.trim().toLowerCase()}`;
+    const other = said.get(key);
+    if (other) add('warning', `${at} ${what}`, `says the same as ${other}`);
+    said.set(key, at);
+  };
   for (const s of raw.species) {
     const at = `creature ${s.id}`;
     text(`${at} name`, s.name, LIMITS.name);
@@ -103,6 +111,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const other = names.get(s.name.toLowerCase());
     if (other) error(`${at} name`, `is already used by ${other}`);
     names.set(s.name.toLowerCase(), s.id);
+    onlyOnce(at, 'askTogether', s.askTogether);
+    onlyOnce(at, 'trick', s.trick.name);
     if (!ELEMENTS.includes(s.element)) error(at, `unknown element ${s.element}`);
     if (!MOODS.includes(s.mood)) error(at, `unknown mood ${s.mood}`);
     if (!SEALS.includes(s.seal)) error(at, `unknown ribbon ${s.seal}`);

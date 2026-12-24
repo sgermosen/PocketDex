@@ -8,7 +8,7 @@ import type { Decal } from './face.ts';
 import { colourAlong, type Skin } from './skin.ts';
 
 /** From creature space to the space of the file: feet on the ground, one unit high. */
-export interface Fit {
+export interface FileSpace {
   scale: number;
   lift: number;
 }
@@ -24,7 +24,7 @@ interface Source {
 }
 
 /** Merges patches into one primitive. */
-export function mergeParts(sources: readonly Source[], fit: Fit, material: number, origin = [0, 0, 0]): MeshPart {
+export function mergeParts(sources: readonly Source[], space: FileSpace, material: number, origin = [0, 0, 0]): MeshPart {
   const count = sources.reduce((n, s) => n + s.patch.count + (s.seam ? s.patch.columns : 0), 0);
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
@@ -45,9 +45,9 @@ export function mergeParts(sources: readonly Source[], fit: Fit, material: numbe
         const k = row * columns + column;
         const o = first + k + (again ? extra : 0);
         const y = p[k * 3 + 1];
-        positions[o * 3] = p[k * 3] * fit.scale - origin[0];
-        positions[o * 3 + 1] = (y + fit.lift) * fit.scale - origin[1];
-        positions[o * 3 + 2] = p[k * 3 + 2] * fit.scale - origin[2];
+        positions[o * 3] = p[k * 3] * space.scale - origin[0];
+        positions[o * 3 + 1] = (y + space.lift) * space.scale - origin[1];
+        positions[o * 3 + 2] = p[k * 3 + 2] * space.scale - origin[2];
         normals.set(unit(n[k * 3], n[k * 3 + 1], n[k * 3 + 2]), o * 3);
         uvs.set(uv(column, row, seam !== undefined && (again || row >= seam)), o * 2);
         if (colors && color) {
@@ -115,7 +115,7 @@ export function solidPart(
   spine: readonly [number, number],
   color: ColorLookup,
   field: DensityField,
-  fit: Fit,
+  space: FileSpace,
   material: number,
 ): MeshPart {
   const sources = pieces.map((piece): Source => {
@@ -124,6 +124,8 @@ export function solidPart(
     const contact = spec.ao ?? 1;
     const groove = patch.valley ? (spec.valley ?? 0.5) : 0;
     const { positions: p, normals: n, valley } = patch;
+    const [, low, , , high] = patch.bounds();
+    const inner = (finish.inner ?? 0) / (high - low || 1);
     return {
       patch,
       uv: (column, row, back) => skin.uv(piece, column, row, back),
@@ -134,7 +136,7 @@ export function solidPart(
         const albedo = toLinear(own);
         const seen = field.visibility(p[k * 3], p[k * 3 + 1], p[k * 3 + 2], n[k * 3], n[k * 3 + 1], n[k * 3 + 2]);
         const open = 1 - (1 - seen) * contact;
-        const depth = groove && valley ? valley[k] * groove : 0;
+        const depth = (groove && valley ? valley[k] * groove : 0) + inner * (p[k * 3 + 1] - low) ** 2 / (high - low || 1);
         const dark = depth ? toLinear(shade(own, -0.36 * depth)) : albedo;
         return [0, 1, 2]
           .map((i) => {
@@ -145,7 +147,7 @@ export function solidPart(
       },
     };
   });
-  return mergeParts(sources, fit, material);
+  return mergeParts(sources, space, material);
 }
 
 export function clearPart(
@@ -153,20 +155,23 @@ export function clearPart(
   skin: Skin,
   skeleton: Skeleton,
   spine: readonly [number, number],
-  fit: Fit,
+  space: FileSpace,
   material: number,
 ): MeshPart {
   const sources = pieces.map((piece): Source => {
-    const alpha = piece.spec.alpha ?? piece.finish.alpha ?? 1;
+    const middle = piece.spec.alpha ?? piece.finish.alpha ?? 1;
+    const rim = piece.finish.rim ?? middle;
+    const n = piece.patch.normals;
     return {
       patch: piece.patch,
       uv: (column, row, back) => skin.uv(piece, column, row, back),
       seam: skin.seam(piece),
       weights: weightsOf(piece, skeleton, spine),
-      color: () => [1, 1, 1, alpha],
+      // thicker towards the outline, as seen from the front: without it nobody would notice clear glass
+      color: (k) => [1, 1, 1, middle + (rim - middle) * (1 - Math.min(1, Math.abs(n[k * 3 + 2]) * 1.04)) ** 2],
     };
   });
-  return mergeParts(sources, fit, material);
+  return mergeParts(sources, space, material);
 }
 
 const decalUv =
@@ -181,7 +186,7 @@ export function decalPart(
   decals: readonly Decal[],
   skeleton: Skeleton,
   spine: readonly [number, number],
-  fit: Fit,
+  space: FileSpace,
   material: number,
 ): MeshPart {
   const sources = decals.map((decal): Source => {
@@ -193,14 +198,14 @@ export function decalPart(
       ...(alpha?.some((a) => a < 1) ? { color: (k: number) => [1, 1, 1, alpha[k]] as const } : {}),
     };
   });
-  return mergeParts(sources, fit, material);
+  return mergeParts(sources, space, material);
 }
 
 /** One expression as a stiff mask around its joint. */
-export function facePart(decals: readonly Decal[], fit: Fit, material: number, origin: readonly number[]): MeshPart {
+export function facePart(decals: readonly Decal[], space: FileSpace, material: number, origin: readonly number[]): MeshPart {
   return mergeParts(
     decals.map((decal) => ({ patch: decal.patch, uv: decalUv(decal) })),
-    fit,
+    space,
     material,
     [...origin],
   );

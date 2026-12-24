@@ -1,7 +1,7 @@
 import type { Piece } from '../assemble.ts';
 import { clamp, smooth } from '../geometry/math.ts';
 import type { ColorSpec } from '../look/types.ts';
-import { type ColorLookup, css, mix, type Rgb } from '../paint/color.ts';
+import { type ColorLookup, css, mix, type Rgb, shade } from '../paint/color.ts';
 import { paintLayers } from '../paint/patterns.ts';
 import { type Canvas2d, Pen } from '../paint/pen.ts';
 import { reliefs } from '../paint/relief.ts';
@@ -53,11 +53,14 @@ const isFade = (c: ColorSpec): c is [string, string, number?, number?] => Array.
 export function colourAlong(piece: Piece, color: ColorLookup): (t: number) => Rgb {
   const c = piece.spec.c ?? 'a';
   const bands = (piece.spec.bands ?? []).map(([from, to, k]) => ({ from, to, c: color(k) }));
+  // the shade at the top is added to the vertices, which can only darken
+  const lift = (piece.finish.inner ?? 0) * 0.16;
+  const tone = (ref: string): Rgb => (lift ? shade(color(ref), lift) : color(ref));
   let base: (t: number) => Rgb;
   if (isFade(c)) {
     const [low, high, from = 0, to = 1] = c;
-    base = (t) => mix(color(low), color(high), smooth(from, to, t));
-  } else base = () => color(c);
+    base = (t) => mix(tone(low), tone(high), smooth(from, to, t));
+  } else base = () => tone(c);
   return (t) => bands.find((b) => t >= b.from && t <= b.to)?.c ?? base(t);
 }
 
@@ -132,6 +135,10 @@ function paintCell(ctx: Canvas2d, cell: Cell, at: Placed, color: ColorLookup): v
 }
 
 const RELIEF_HEIGHT = 0.016;
+/** The valleys painted into the colours carry the sharpness, so the normals need only half the pixels. */
+const RELIEF_SHARE = 2;
+/** Averaging over larger pixels flattens the slopes; this brings them back. */
+const RELIEF_BOOST = 1.5;
 
 /** Knit, cloth, wood: tilts the normals and darkens the valleys. */
 function carve(color: Canvas2d, normals: Canvas2d, cell: Cell, at: Placed): void {
@@ -147,28 +154,36 @@ function carve(color: Canvas2d, normals: Canvas2d, cell: Cell, at: Placed): void
   const at2d = (x: number, y: number) =>
     height(((x - PADDING) / at.w) * acrossTiles, (1 - (y - PADDING) / at.h) * alongTiles);
   const paint = color.getImageData(x0, y0, w, h);
-  const tilt = normals.createImageData(w, h);
-  const kx = (strength * RELIEF_HEIGHT * at.w) / girth;
-  const ky = (strength * RELIEF_HEIGHT * at.h) / length;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const [px, py] = [x + 0.5, y + 0.5];
-      const here = at2d(px, py);
-      const nx = -(at2d(px + 0.5, py) - at2d(px - 0.5, py)) * kx;
-      const ny = (at2d(px, py + 0.5) - at2d(px, py - 0.5)) * ky;
-      const l = Math.hypot(nx, ny, 1);
+      const cavity = 1 + (0.66 + 0.42 * at2d(x + 0.5, y + 0.5) - 1) * Math.min(1, strength * 1.1);
       const k = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) paint.data[k + c] *= cavity;
+    }
+  }
+  color.putImageData(paint, x0, y0);
+
+  const step = RELIEF_SHARE;
+  const [columns, rows] = [w / step, h / step];
+  const tilt = normals.createImageData(columns, rows);
+  const slope = (strength * RELIEF_HEIGHT * RELIEF_BOOST) / step;
+  const kx = (slope * at.w) / girth;
+  const ky = (slope * at.h) / length;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      const [px, py] = [(x + 0.5) * step, (y + 0.5) * step];
+      const nx = -(at2d(px + step / 2, py) - at2d(px - step / 2, py)) * kx;
+      const ny = (at2d(px, py + step / 2) - at2d(px, py - step / 2)) * ky;
+      const l = Math.hypot(nx, ny, 1);
+      const k = (y * columns + x) * 4;
       tilt.data[k] = (nx / l) * 127.5 + 127.5;
       // the engine of the app reads green downwards, unlike other glTF viewers
       tilt.data[k + 1] = 127.5 - (ny / l) * 127.5;
       tilt.data[k + 2] = 127.5 / l + 127.5;
       tilt.data[k + 3] = 255;
-      const cavity = 1 + (0.66 + 0.42 * here - 1) * Math.min(1, strength * 1.1);
-      for (let c = 0; c < 3; c++) paint.data[k + c] *= cavity;
     }
   }
-  color.putImageData(paint, x0, y0);
-  normals.putImageData(tilt, x0, y0);
+  normals.putImageData(tilt, x0 / step, y0 / step);
 }
 
 function surfaceCells(ctx: Canvas2d, cells: readonly Cell[], packing: Packing, value: (p: Piece, t: number) => string) {
@@ -216,7 +231,7 @@ export function bakeSkin(
 
   let relief: Canvas2d | undefined;
   if (cells.some((c) => c.kind === 'picture' && hasRelief(c.piece))) {
-    relief = makeCanvas(width, height);
+    relief = makeCanvas(width / RELIEF_SHARE, height / RELIEF_SHARE);
     relief.fillStyle = 'rgb(128,128,255)';
     relief.fillRect(0, 0, width, height);
     for (const [i, cell] of cells.entries()) {

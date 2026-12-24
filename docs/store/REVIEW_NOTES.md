@@ -57,7 +57,7 @@ Family tab > teacup > Account > Delete. Export is on the same page.
 WHY IT IS NOT IN THE KIDS CATEGORY
 Families are the audience. An adult owns the account and plays too. No ads, no third-party analytics, no chat, no user-generated content. Friends can only exchange twelve fixed pictures, after an adult of each family has agreed.
 
-The source code is public: {{REPOSITORY}}
+The source code is public: {{SOURCE_CODE_URL}}
 Questions: {{REVIEW_CONTACT}}, {{REVIEW_PHONE}}
 ```
 

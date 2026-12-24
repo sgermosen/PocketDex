@@ -20,7 +20,7 @@ export interface Skeleton {
   merged: string[];
 }
 
-const FIXED = ['root', 'body', 'head'];
+const FIXED = ['ground', 'root', 'body', 'head'];
 const WEIGHT: Record<string, number> = { arm: 3, foot: 2.6, wing: 2.4, tail: 1.6, ear: 1.5, flame: 1.4 };
 
 const pairOf = (name: string): string => name.replace(/[LR](_\d+)?$/, '$1');

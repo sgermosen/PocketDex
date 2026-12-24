@@ -1,4 +1,4 @@
-/** Round trees and bushes, stepping stones and road markings. */
+/** Round trees and bushes, flowers, stepping stones, waves and road markings. */
 import type { Colour } from './colour.ts';
 import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
@@ -76,16 +76,63 @@ export function tree(mesh: Mesh, x: number, y: number, z: number, size: number, 
 
 export const bush = (mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette): void => puff(mesh, x, y, z + r * 0.45, r, 0.75, rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!);
 
-/** A flat round stone with 6 triangles. */
+/** For the far distance: four triangles. */
+export function farTree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette): void {
+  const c = tone(p.leaves[rng.int(0, p.leaves.length - 1)]!, rng.range(-0.02, 0.03));
+  const turn = rng.range(0, 1.57);
+  const top = mesh.vertex(x, y, z + size, 0, 0, 1, tone(c, 0.05));
+  const foot = [0, 1, 2, 3].map((k) => {
+    const [nx, ny] = [Math.cos(turn + (k * Math.PI) / 2), Math.sin(turn + (k * Math.PI) / 2)];
+    return mesh.vertex(x + nx * size * 0.42, y + ny * size * 0.42, z, nx, ny, 0.6, tone(c, -0.08));
+  });
+  for (let k = 0; k < 4; k++) mesh.triangle(foot[k]!, foot[(k + 1) % 4]!, top);
+}
+
+/** A small round patch that follows the ground, in one colour: the shadow below a tree. */
+export function spot(mesh: Mesh, x: number, y: number, r: number, height: (x: number, y: number) => number, c: Colour): void {
+  const middle = mesh.vertex(x, y, height(x, y) + 0.12, 0, 0, 1, c);
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    const [px, py] = [x + Math.cos(a) * r, y + Math.sin(a) * r];
+    mesh.vertex(px, py, height(px, py) + 0.09, 0, 0, 1, c);
+  }
+  for (let k = 0; k < 8; k++) mesh.triangle(middle, middle + 1 + k, middle + 1 + ((k + 1) % 8));
+}
+
+/** A handful of flowers in one colour. */
+export function flowers(mesh: Mesh, x: number, y: number, height: (x: number, y: number) => number, rng: Rng, c: Colour): void {
+  const petal = tone(c, 0.05);
+  for (let i = rng.int(4, 6); i > 0; i--) {
+    const [a, far] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * 1.5];
+    const [fx, fy] = [x + Math.cos(a) * far, y + Math.sin(a) * far];
+    const r = rng.range(0.17, 0.27);
+    const z = height(fx, fy);
+    const top = mesh.vertex(fx, fy, z + r * 1.6, 0, 0, 1, petal);
+    const rim = [0, 1, 2, 3].map((k) => {
+      const [nx, ny] = [Math.cos(a + k * 1.571), Math.sin(a + k * 1.571)];
+      return mesh.vertex(fx + nx * r, fy + ny * r, z + r * 0.7, nx, ny, 0.8, c);
+    });
+    for (let k = 0; k < 4; k++) mesh.triangle(rim[k]!, rim[(k + 1) % 4]!, top);
+  }
+}
+
+/** A light line on the water, pointed at both ends. u = its direction. */
+export function wave(mesh: Mesh, x: number, y: number, z: number, ux: number, uy: number, long: number, c: Colour): void {
+  const at = (s: number, t: number): number => mesh.vertex(x + ux * s - uy * t, y + uy * s + ux * t, z, 0, 0, 1, c);
+  const [half, wide] = [long / 2, 0.16];
+  const v = [at(-half, 0), at(-half * 0.3, -wide), at(half * 0.4, -wide), at(half, 0.1), at(half * 0.4, wide), at(-half * 0.3, wide)];
+  for (let k = 2; k < 6; k++) mesh.triangle(v[0]!, v[k - 1]!, v[k]!);
+}
+
+/** A flat round stone with 4 triangles. */
 export function stone(mesh: Mesh, x: number, y: number, z: number, r: number, turn: number, c: Colour): void {
-  const middle = mesh.vertex(x, y, z + 0.1, 0, 0, 1, c);
-  const rim = tone(c, -0.05);
+  const first = mesh.vertices;
   for (let k = 0; k < 6; k++) {
     const a = turn + (k * Math.PI) / 3;
     const [nx, ny] = [Math.cos(a), Math.sin(a)];
-    mesh.vertex(x + nx * r, y + ny * r, z - 0.03, nx * 0.35, ny * 0.35, 1, rim);
+    mesh.vertex(x + nx * r, y + ny * r, z + 0.05, nx * 0.3, ny * 0.3, 1, c, k % 2 ? 0.95 : 1);
   }
-  for (let k = 0; k < 6; k++) mesh.triangle(middle, middle + 1 + k, middle + 1 + ((k + 1) % 6));
+  for (let k = 2; k < 6; k++) mesh.triangle(first, first + k - 1, first + k);
 }
 
 /** A painted line on the road. */

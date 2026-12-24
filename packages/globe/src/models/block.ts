@@ -1,81 +1,114 @@
-/** Large or odd buildings: the real outline with a soft bevelled roof. */
+/** Large or odd buildings: the real outline, a sloping roof edge and a flat top, sometimes with a garden on it. */
 import earcut from 'earcut';
 import type { Rng } from '@game/core';
 import type { Detail } from '../types.ts';
-import type { OrientedBox } from '../geometry/rings.ts';
-import type { HouseColours, HouseMeshes, HouseSite } from './toy.ts';
-import type { Mesh } from './mesh.ts';
 import type { Colour } from './colour.ts';
-import { contains, isSimple, signedArea } from '../geometry/rings.ts';
+import type { Mesh } from './mesh.ts';
+import type { HouseColours, HouseMeshes, HouseSite } from './toy.ts';
 import { simplifyRing } from '../geometry/lines.ts';
+import { contains, isSimple, signedArea } from '../geometry/rings.ts';
 import { tone } from './colour.ts';
-import { box, toyHeight } from './toy.ts';
+import { puff } from './plants.ts';
+import { chimney, door, toyHeight, window } from './toy.ts';
 
 const FLOOR_M = 2.7;
-const WINDOW_EVERY_M = 3.3;
-const MOST_WINDOWS = 22;
+const MOST_WINDOWS = 40;
 
-export function drawBlock({ mesh, glow }: HouseMeshes, site: HouseSite, b: OrientedBox, c: HouseColours, rng: Rng, detail: Detail): void {
-  const ring = simplifyRing(site.p, detail ? 1.2 : 0.45);
-  if (ring.length < 6) return;
-  const small = b.halfV < 7;
-  const top = site.z + toyHeight(site.h) * (small ? 0.85 : 1);
-  const bevel = detail === 2 ? 0 : small ? Math.min(2.4, b.halfV * 0.36) : 0.9;
-  const inner = bevel ? inset(ring, bevel) : null;
-  const foot = tone(c.wall, -0.13);
-  const lip = inner ? tone(c.roof, -0.07) : c.roof;
-  const n = ring.length / 2;
-  const side = (i: number): { x: number; y: number; dx: number; dy: number; l: number } => {
+interface Side {
+  x: number;
+  y: number;
+  /** Direction along the wall, length 1. The normal is [uy, -ux]. */
+  ux: number;
+  uy: number;
+  length: number;
+}
+
+const sidesOf = (ring: readonly number[]): Side[] =>
+  Array.from({ length: ring.length / 2 }, (_, i) => {
     const [x, y] = [ring[i * 2]!, ring[i * 2 + 1]!];
-    const [dx, dy] = [ring[((i + 1) % n) * 2]! - x, ring[((i + 1) % n) * 2 + 1]! - y];
-    return { x, y, dx, dy, l: Math.hypot(dx, dy) || 1 };
-  };
-  for (let i = 0; i < n; i++) {
-    const { x, y, dx, dy } = side(i);
-    const [nx, ny] = [dy, -dx];
-    mesh.quad(mesh.vertex(x, y, site.z - 0.25, nx, ny, 0, foot), mesh.vertex(x + dx, y + dy, site.z - 0.25, nx, ny, 0, foot), mesh.vertex(x + dx, y + dy, top, nx, ny, 0, c.wall), mesh.vertex(x, y, top, nx, ny, 0, c.wall));
-    if (!inner) continue;
-    const rise = top + bevel * (small ? 0.95 : 0.7);
-    const [ax, ay, bx, by] = [inner[i * 2]!, inner[i * 2 + 1]!, inner[((i + 1) % n) * 2]!, inner[((i + 1) % n) * 2 + 1]!];
-    const l = Math.hypot(nx, ny) || 1;
-    mesh.quad(mesh.vertex(x, y, top, nx / l, ny / l, 0.7, lip), mesh.vertex(x + dx, y + dy, top, nx / l, ny / l, 0.7, lip), mesh.vertex(bx, by, rise, nx / l, ny / l, 1.6, c.roof), mesh.vertex(ax, ay, rise, nx / l, ny / l, 1.6, c.roof));
+    const [dx, dy] = [ring[(i * 2 + 2) % ring.length]! - x, ring[(i * 2 + 3) % ring.length]! - y];
+    const length = Math.hypot(dx, dy) || 1;
+    return { x, y, ux: dx / length, uy: dy / length, length };
+  });
+
+export function drawBlock(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {
+  const { mesh } = to;
+  const b = site.box;
+  const ring = simplifyRing(site.p, [0.4, 1.2, 2.5][detail]!);
+  if (ring.length < 6 || signedArea(ring) <= 0) return;
+  const small = b.halfV < 7;
+  const top = site.z + toyHeight(site.h) * (small ? 0.85 : 0.94);
+  const sides = sidesOf(ring);
+  walls(mesh, sides, site.z - 0.25, top, tone(c.wall, -0.13), c.wall);
+  if (detail === 2) {
+    lid(mesh, ring, top, c.roof);
+    return;
   }
-  const height = inner ? top + bevel * (small ? 0.95 : 0.7) : top;
-  lid(mesh, inner ?? ring, height, inner ? tone(c.roof, 0.035) : c.roof);
+
+  // the roof goes up in a steep slope and ends in a light flat top
+  let slope = Math.min(3, b.halfV * 0.34);
+  let inner = inset(ring, slope);
+  while (!inner && slope > 0.7) {
+    slope *= 0.55;
+    inner = inset(ring, slope);
+  }
+  const high = top + (inner ? slope * 0.9 : 0);
+  if (inner) roofSlope(mesh, ring, inner, sides, top, high, tone(c.roof, -0.08), tone(c.roof, 0.01));
+  lid(mesh, inner ?? ring, high, tone(c.roof, 0.05));
   if (detail) return;
-  windows(mesh, glow, side, n, site, top, c);
-  for (let i = 0; i < (small ? 1 : 3); i++) {
-    const [s, t] = [b.halfU * rng.range(-0.6, 0.6), b.halfV * rng.range(-0.6, 0.6)];
-    const [x, y] = [b.cx + b.ux * s - b.uy * t, b.cy + b.uy * s + b.ux * t];
-    if (!contains(inner ?? ring, x, y)) continue;
-    box(mesh, (u, v) => [b.cx + b.ux * u - b.uy * v, b.cy + b.uy * u + b.ux * v], (u, v) => [b.ux * u - b.uy * v, b.uy * u + b.ux * v], s, t, small ? 0.45 : 0.75, height - 0.3, height + (small ? 1 : 1.3), c.p.chimney);
+
+  openings(to, sides, site, top, c);
+  const at = (s: number, t: number): [number, number] => [b.cx + b.ux * s - b.uy * t, b.cy + b.uy * s + b.ux * t];
+  const turn = (s: number, t: number): [number, number] => [b.ux * s - b.uy * t, b.uy * s + b.ux * t];
+  const garden = !small && inner && rng.chance(0.45) ? inset(inner, 1.6) : null;
+  if (garden) lid(mesh, garden, high + 0.12, c.p.green);
+  for (let i = 0; i < (small ? 1 : 4); i++) {
+    const [s, t] = [b.halfU * rng.range(-0.7, 0.7), b.halfV * rng.range(-0.6, 0.6)];
+    const [x, y] = at(s, t);
+    if (!contains(garden ?? inner ?? ring, x, y)) continue;
+    if (garden) puff(mesh, x, y, high + 0.5, rng.range(0.7, 1.2), 0.85, i, c.p.leaves[i % c.p.leaves.length]!);
+    else chimney(mesh, at, turn, s, t, small ? 0.45 : 0.7, high - 0.3, high + (small ? 1 : 1.3), c.p.chimney);
   }
 }
 
-function windows(mesh: Mesh, glow: Mesh, side: (i: number) => { x: number; y: number; dx: number; dy: number; l: number }, n: number, site: HouseSite, top: number, c: HouseColours): void {
+function walls(mesh: Mesh, sides: Side[], z0: number, z1: number, foot: Colour, wall: Colour): void {
+  for (const { x, y, ux, uy, length } of sides) {
+    const [ex, ey] = [x + ux * length, y + uy * length];
+    mesh.quad(mesh.vertex(x, y, z0, uy, -ux, 0, foot), mesh.vertex(ex, ey, z0, uy, -ux, 0, foot), mesh.vertex(ex, ey, z1, uy, -ux, 0, wall), mesh.vertex(x, y, z1, uy, -ux, 0, wall));
+  }
+}
+
+function roofSlope(mesh: Mesh, ring: number[], inner: number[], sides: Side[], z0: number, z1: number, low: Colour, up: Colour): void {
+  sides.forEach(({ x, y, ux, uy, length }, i) => {
+    const k = (i + 1) % sides.length;
+    const corner = (px: number, py: number, z: number, nz: number, c: Colour): number => mesh.vertex(px, py, z, uy, -ux, nz, c);
+    mesh.quad(corner(x, y, z0, 0.9, low), corner(x + ux * length, y + uy * length, z0, 0.9, low), corner(inner[k * 2]!, inner[k * 2 + 1]!, z1, 1.3, up), corner(inner[i * 2]!, inner[i * 2 + 1]!, z1, 1.3, up));
+  });
+}
+
+/** Windows in even rows on all sides, and a door to the street. */
+function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, c: HouseColours): void {
   const rows = Math.max(1, Math.floor((top - site.z - 0.9) / FLOOR_M));
-  const slots: Array<[x: number, y: number, ux: number, uy: number, z: number]> = [];
-  for (let i = 0; i < n; i++) {
-    const { x, y, dx, dy, l } = side(i);
-    const count = Math.floor((l - 1.2) / WINDOW_EVERY_M);
+  const front = sides.reduce((best, s) => (toStreet(s, site) > toStreet(best, site) ? s : best));
+  const perRow = (every: number): number => sides.reduce((sum, s) => sum + Math.max(0, Math.floor((s.length - 1) / every)), 0);
+  let every = 3.1;
+  while (perRow(every) * rows > MOST_WINDOWS) every *= 1.12;
+  const wide = Math.min(1.9, 1.05 + (every - 3.1) * 0.16);
+  for (const s of sides) {
+    const count = Math.floor((s.length - 1) / every);
+    const hasDoor = s === front && s.length > 3;
+    if (hasDoor) door(to.mesh, s.x + (s.ux * s.length) / 2, s.y + (s.uy * s.length) / 2, s.uy, -s.ux, site.z, c.p);
     for (let k = 0; k < count; k++) {
-      const s = (k + 0.5) / count;
-      for (let row = 0; row < rows; row++) slots.push([x + dx * s, y + dy * s, dx / l, dy / l, site.z + 0.95 + row * FLOOR_M]);
+      const along = ((k + 0.5) / count) * s.length;
+      for (let row = 0; row < rows; row++) {
+        if (hasDoor && !row && Math.abs(along - s.length / 2) < 1.8) continue;
+        window(to, s.x + s.ux * along, s.y + s.uy * along, s.uy, -s.ux, site.z + 0.98 + row * FLOOR_M, wide, 1.25, c.p);
+      }
     }
   }
-  // a large building shows only some of its windows, spread evenly
-  const every = Math.max(1, slots.length / MOST_WINDOWS);
-  const panel = (into: Mesh, [x, y, ux, uy]: readonly number[], z: number, w: number, h: number, off: number, colour: Colour): void => {
-    const [nx, ny] = [uy!, -ux!];
-    const v = [-w / 2, w / 2].flatMap((d) => [z, z + h].map((up) => into.vertex(x! + ux! * d + nx * off, y! + uy! * d + ny * off, up, nx, ny, 0, colour)));
-    into.quad(v[0]!, v[2]!, v[3]!, v[1]!);
-  };
-  for (let k = 0; k < slots.length; k += every) {
-    const slot = slots[Math.floor(k)]!;
-    panel(mesh, slot, slot[4] - 0.15, 1.45, 1.55, 0.05, c.p.frame);
-    panel(glow, slot, slot[4], 1.05, 1.25, 0.1, c.p.glow);
-  }
 }
+
+const toStreet = (s: Side, { toStreet: [x, y] }: HouseSite): number => (s.uy * x - s.ux * y) * Math.min(12, s.length);
 
 function lid(mesh: Mesh, ring: number[], z: number, c: Colour): void {
   const first = mesh.vertices;
@@ -91,21 +124,15 @@ function lid(mesh: Mesh, ring: number[], z: number, c: Colour): void {
 
 /** The outline moved inwards with the same number of points, or null where the building is too narrow for that. */
 export function inset(ring: readonly number[], by: number): number[] | null {
-  const n = ring.length / 2;
+  const sides = sidesOf(ring);
+  const n = sides.length;
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
-    const [ax, ay] = [ring[((i + n - 1) % n) * 2]!, ring[((i + n - 1) % n) * 2 + 1]!];
-    const [bx, by_] = [ring[i * 2]!, ring[i * 2 + 1]!];
-    const [cx, cy] = [ring[((i + 1) % n) * 2]!, ring[((i + 1) % n) * 2 + 1]!];
-    const l1 = Math.hypot(bx - ax, by_ - ay) || 1;
-    const l2 = Math.hypot(cx - bx, cy - by_) || 1;
-    const [n1x, n1y] = [-(by_ - ay) / l1, (bx - ax) / l1];
-    const [n2x, n2y] = [-(cy - by_) / l2, (cx - bx) / l2];
-    const k = by / Math.max(0.35, 1 + n1x * n2x + n1y * n2y);
-    out.push(bx + (n1x + n2x) * k, by_ + (n1y + n2y) * k);
+    const [a, b] = [sides[(i + n - 1) % n]!, sides[i]!];
+    const k = by / Math.max(0.3, 1 + a.ux * b.ux + a.uy * b.uy);
+    out.push(b.x - (a.uy + b.uy) * k, b.y + (a.ux + b.ux) * k);
   }
-  const area = signedArea(out);
-  return area > signedArea(ring) * 0.12 && isSimple(out) && sameWay(ring, out) ? out : null;
+  return signedArea(out) > signedArea(ring) * 0.08 && isSimple(out) && sameWay(ring, out) ? out : null;
 }
 
 /** Every side still points in its old direction: the outline has not turned inside out anywhere. */

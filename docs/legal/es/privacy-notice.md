@@ -19,7 +19,7 @@ Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/priva
 
 ## 1. Quién es responsable
 
-{{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_COUNTRY}}
+{{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_COUNTRY_ES}}
 
 | Contacto | |
 |---|---|
@@ -45,7 +45,7 @@ Esta es la lista completa. Empieza cuando creas una cuenta familiar.
 | **Partida guardada**: criaturas y los nombres que les pone tu familia, álbum, objetos, misiones, una lista de lo que entró y salió (con fecha y hora), y tus reglas, como los minutos, las horas de silencio y el tamaño del globo | Para que no se pierda nada y nadie haga trampas en un intercambio | Tú: contrato. Menores: tu consentimiento | Con el perfil o la cuenta |
 | **Actividad**: metros caminados, forma de caminar (pasos, mapa en vivo, sofá), minutos de juego, criaturas ayudadas, número de conversaciones | Caminar es el motor del juego. En el informe ves los números de tus hijos | Tú: contrato. Menores: tu consentimiento | Los números de un día: a los 90 días. Los totales: con la partida |
 | **Amistades, mensajes con dibujos, regalos e intercambios**, y tu sí o tu no | Para jugar con gente conocida | Tú: contrato. Menores: tu consentimiento | 90 días después de terminar. Las amistades: cuando las quitas |
-| **Compras**: qué, cuándo, precio y recibo de la tienda. Nunca datos de tarjetas | Para entregar, para devolver el dinero y para los impuestos | Contrato, obligación legal | Después de {{RECEIPT_RETENTION}}. Si borras la cuenta, solo quedan el producto, el precio, las fechas y el número de pago, sin relación con tu familia |
+| **Compras**: qué, cuándo, precio y recibo de la tienda. Nunca datos de tarjetas | Para entregar, para devolver el dinero y para los impuestos | Contrato, obligación legal | Después de {{RECEIPT_YEARS}} años. Si borras la cuenta, solo quedan el producto, el precio, las fechas y el número de pago, sin relación con tu familia |
 | **Tus teléfonos**: un número al azar creado por la aplicación, iOS o Android, prueba de que la aplicación es auténtica, día del último uso, zona horaria | Para que no tengas que entrar cada vez y nadie extraño entre. La zona horaria le dice al juego cuándo empieza un día nuevo | Interés legítimo | La sesión termina cuando la cierras, o 90 días después del último uso (en el teléfono de un menor, 12 meses). Lo demás se borra como máximo 60 días después |
 | **Dirección de internet recortada** en registros y contadores técnicos. Esto vale también sin cuenta | Para encontrar fallos y frenar abusos | Interés legítimo | A los 7 días |
 | **Señales de juego automático**, por ejemplo más tiempo de juego del que pasó de verdad | Para que los intercambios sean justos. Las mira una persona, nunca una máquina sola | Interés legítimo | A los 180 días |
@@ -93,8 +93,8 @@ es parte del sistema de Apple.
 
 | Quién | Qué | Para qué |
 |---|---|---|
-| {{HOSTING_PROVIDER}}, {{HOSTING_COUNTRY}} | Todo lo del apartado 2 | Hace funcionar nuestro servidor. Solo puede hacer lo que le encargamos |
-| {{MAIL_PROVIDER}}, {{MAIL_COUNTRY}} | Tu correo electrónico y nuestro mensaje | Entrega nuestros correos. Solo puede hacer lo que le encargamos |
+| {{HOSTING_PROVIDER}}, {{HOSTING_COUNTRY_ES}} | Todo lo del apartado 2 | Hace funcionar nuestro servidor. Solo puede hacer lo que le encargamos |
+| {{MAIL_PROVIDER}}, {{MAIL_COUNTRY_ES}} | Tu correo electrónico y nuestro mensaje | Entrega nuestros correos. Solo puede hacer lo que le encargamos |
 | Apple o Google | Un número de pedido al azar y una prueba técnica de que la aplicación es auténtica | Pago, devolución y protección contra copias. Son responsables de su propia parte |
 | Una familia que aceptaste como amistad | Mira el apartado 4 | Para jugar juntos |
 | Tribunales y autoridades | Solo lo que la ley nos obliga a dar | Obligación legal |

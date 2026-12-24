@@ -1,6 +1,6 @@
 import type { GlbAnimation, GlbChannel } from '@game/glb';
 import type { Expression } from '../bake/face.ts';
-import type { Fit } from '../bake/mesh.ts';
+import type { FileSpace } from '../bake/mesh.ts';
 import type { JointPose } from '../rig/motion.ts';
 import type { SampledClip } from '../rig/sample.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
@@ -80,10 +80,10 @@ function continuous(values: Float32Array): Float32Array {
 }
 
 /** Local position of a joint in the file; only the root knows where the ground is. */
-export const placeJoint = ([x, y, z]: readonly number[], isRoot: boolean, fit: Fit): [number, number, number] => [
-  x * fit.scale,
-  (y + (isRoot ? fit.lift : 0)) * fit.scale,
-  z * fit.scale,
+export const placeJoint = ([x, y, z]: readonly number[], isRoot: boolean, space: FileSpace): [number, number, number] => [
+  x * space.scale,
+  (y + (isRoot ? space.lift : 0)) * space.scale,
+  z * space.scale,
 ];
 
 export interface FaceNodes {
@@ -119,7 +119,7 @@ export function animate(
   skeleton: Skeleton,
   jointNodes: readonly number[],
   faces: readonly FaceNodes[],
-  fit: Fit,
+  space: FileSpace,
 ): GlbAnimation[] {
   const lines = new TimeLines();
   return Object.entries(clips).map(([name, clip]) => {
@@ -133,7 +133,7 @@ export function animate(
         });
         return out;
       };
-      const placed = (at: readonly number[]) => placeJoint(at, joint.parent < 0, fit);
+      const placed = (at: readonly number[]) => placeJoint(at, joint.parent < 0, space);
       const offset = placed(joint.offset);
       const node = jointNodes[j];
       const moved = read(3, (p) => placed(p.move));
@@ -149,7 +149,7 @@ export function animate(
     });
     // one channel always spans the whole clip, so that players know its length
     if (!channels.some((c) => c.times[c.times.length - 1] >= clip.seconds - 1e-4)) {
-      const rest = placeJoint(skeleton.joints[0].offset, true, fit);
+      const rest = placeJoint(skeleton.joints[0].offset, true, space);
       const values = Float32Array.from([...rest, ...rest]);
       channels.push({ node: jointNodes[0], path: 'translation', times: lines.even(frames, frames), values });
     }

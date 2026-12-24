@@ -1,0 +1,453 @@
+/**
+ * Globe 8 in Spanish, the last one. The rules of the voice are in cozy-hollow.ts.
+ *
+ * - "Duermevela" is the half-sleep of everybody who reads one more page. A child hears "duerme" (sleeps) and "vela" (candle).
+ * - Tock says only "tock": it is his sound and his name. The answer he waits for is "tic", and in the last scene somebody says it.
+ * - "¡Siguiente!" is the Count's word until the stories take it away from him: "el capítulo siguiente".
+ * - His exit line breaks at the foot of the tower ("Me voy, me voy... a caminar un poco"). In the end only its reason is left:
+ *   "solo me quedó la prisa".
+ * - The torch under the covers is a flashlight, so here "linterna" is the right word. Wick still lives in a "farol".
+ */
+import type { GlobeText } from '../translate.ts';
+
+export const globe: GlobeText = {
+  name: 'Biblioteca Duermevela',
+  tagline: 'La biblioteca con techo de estrellas',
+  description: 'Las montañas son libros, los puentes son marcapáginas y la luna se pasa como una página cada vez que alguien pide una más.',
+  wellName: 'Pozo del Tintero',
+  intro: [
+    /* nana */ 'La Biblioteca Duermevela. No le puse techo: los buenos cuentos siempre se salen por arriba.',
+    /* wick */ '¡La luna tiene una esquina doblada, como una página! Pero mira los libros... ¿por qué están tan delgaditos?',
+    /* hurry */ '¡Descongelados! ¡Los seis relojes! Y ahora: ¡había una vez y colorín colorado! Acorté todos los cuentos. Nueve minutos menos por noche. Muy eficiente.',
+    /* nana */ 'Qué curioso. A los siete años pedía otro capítulo todas las noches. Él y su relojito.',
+  ],
+  outro: [
+    /* tock */ 'Tock.',
+    /* hurry */ '...¿Tic? ¡Eres tú! Salí corriendo a buscarte. Luego se me olvidó por qué, y solo me quedó la prisa.',
+    /* nana */ 'Quítate los relojes, mi niño. La sopa está calentita, y tu silla sigue siendo tu silla.',
+    /* wick */ '¡Fuera los seis relojes! Y entonces pidió un segundo... ¡un segundo plato de SOPA! Ahora pasea con Tock. Despacito. Si te los encuentras, ¡salúdalos!',
+  ],
+  stages: {
+    'dl-01': {
+      title: 'Había una vez un paseo',
+      intro: [/* wick */ 'Todos los cuentos empiezan con un primer paso. Yo pongo la luz y tú pones los pies.'],
+    },
+    'dl-02': {
+      title: '¡Falta la cabra!',
+      intro: [/* nana */ 'Alguien se saltó dos páginas. ¿Oyes eso? Es una cabra muy ofendida.'],
+    },
+    'dl-03': {
+      title: 'En el fondo del tintero',
+      outro: [
+        /* narrator */ 'En el fondo del pozo, algo dice muy bajito: "Tock".',
+        /* wick */ '¿El pozo dijo "tock"? Los pozos no dicen "tock". Los pozos dicen "plop".',
+      ],
+    },
+    'dl-04': {
+      title: 'La hora del cuento en diez segundos',
+      match: 'Duelo a la hora del cuento',
+      intro: [
+        /* hurry */ '¡Siéntense, escuchen, fin! La hora del cuento ahora dura diez segundos. ¡Prisitas, repartan los finales!',
+        /* rushling */ '¡Siguiente! ¡Siguiente! Sigui... Un momento. ¿Qué pasó con la cabra?',
+        /* wick */ '¡Vamos a animar hasta que alguien pida otro capítulo!',
+      ],
+      outro: [
+        /* hurry */ '¿Que quieren oír el capítulo SIGUIENTE? ¡Esa palabra es MÍA! ¡Me voy, me voy, me fui!',
+        /* wick */ 'Se le olvidó un libro de la biblioteca. ¡Había que devolverlo hace cuarenta años! ¡Eso sí que es llegar tarde!',
+      ],
+    },
+    'dl-05': {
+      title: 'Una página para guardar',
+      intro: [/* nana */ 'Mira, un dibujo en su viejo libro: un niño chiquito y un reloj con un corazón. Esta página la guardamos.'],
+      outro: [/* wick */ '¡Un marcapáginas de estrella! Marca la mejor página. Algunos amigos necesitan uno para su Gran Brillo.'],
+    },
+    'dl-06': {
+      title: 'El puente marcapáginas',
+      intro: [/* wick */ '¡Una cinta sobre un precipicio de libros! Cerraría los ojos, pero entonces nos quedamos a oscuras tú y yo.'],
+      outro: [/* nana */ 'Qué bien te queda esa bata. Tiene veinte bolsillos, todos para guardar preguntas.'],
+    },
+    'dl-07': {
+      title: 'El capítulo siguiente',
+      intro: [/* nana */ 'Cuando un amigo tiene su Gran Brillo, no te preocupes. El chiquito sigue ahí, en la página uno.'],
+    },
+    'dl-08': {
+      title: 'La lectura más rápida del mundo',
+      match: 'Duelo en la sala de lectura',
+      intro: [
+        /* hurry */ '¿Quién lee más rápido? ¡Página, página, página! ¡Lo que dice no importa!',
+        /* nana */ 'Una vez se quedó mirando la misma página una tarde entera. Había un caracol.',
+      ],
+      outro: [
+        /* rushling */ '¡Leímos una página! ¡Dos veces! ¡Despacito! ¡Tenía un caracol!',
+        /* hurry */ '¿Dos veces? ¿A PROPÓSITO? Yo antes... ¡No! ¡No hay tiempo! ¡Me voy, me voy, me fui!',
+        /* wick */ 'Se le olvidó una Prisita. Dice que se queda hasta el final del capítulo.',
+      ],
+    },
+    'dl-09': {
+      title: 'Un estante lleno de amigos',
+      outro: [
+        /* narrator */ 'Detrás del estante más alto, algo hace: "Tock. Tock".',
+        /* wick */ '¡Yo no fui! Yo hago fff.',
+      ],
+    },
+    'dl-10': {
+      title: 'Al pie de la torre',
+      match: 'Duelo del tictac',
+      intro: [
+        /* hurry */ '¡A la torre no! ¡Allá arriba no hay nada! Solo un reloj viejo y... ¡y nada más!',
+        /* wick */ 'Le tembló la voz. Yo de temblar sé mucho. Soy una llama.',
+      ],
+      outro: [
+        /* hurry */ 'Una vez perdí algo. No recuerdo qué. Me voy, me voy... a caminar un poco.',
+        /* nana */ '¿Viste? Se fue caminando. No lo veía caminar desde que tenía siete años.',
+      ],
+    },
+    'dl-11': {
+      title: 'Cuando era chiquito',
+      intro: [
+        /* nana */ 'Tenía siete años y un reloj bajo el brazo. Estaba roto, y nunca llegaron tarde. Ni una sola vez.',
+        /* narrator */ 'Allá arriba, por encima de los estantes, algo contesta: "¿Tock?".',
+        /* wick */ '¡Eso vino de lo más alto de la torre!',
+      ],
+    },
+    'dl-12': {
+      title: 'La hora que no quería terminar',
+      match: 'Chronocle',
+      intro: [
+        /* hurry */ '¡Un Conde, tres Prisitas y un reloj enorme! ¡Terminemos con esto! ¡Rapidito!',
+        /* rushling */ '¡Presente! ¡Presente! Pres... Shhh, un momentito. Ya casi llegamos al final del capítulo.',
+        /* chronocle */ 'Tarde. Tarde. Tarde. ¿Hubo alguna vez una hora buena? No recuerdo ninguna.',
+        /* wick */ 'Este es el último Duelo de Ánimos. No estoy tiritando. Estoy titilando.',
+      ],
+      outro: [
+        /* chronocle */ 'Acércate. Ya me acuerdo. Mis mejores horas fueron esas en que nadie me miraba.',
+        /* hurry */ '¡Se me doblan las rodillas! ¡El suelo se acerca! ¿Qué me está pasando?',
+        /* wick */ 'Eso se llama sentarse. ¡Tienes un talento natural!',
+        /* narrator */ 'Detrás de la rueda más grande del reloj, algo pequeñito lleva años esperando. Le tiendes la mano.',
+      ],
+    },
+  },
+  creatures: {
+    // ------------------------------------------------------------ one more chapter
+    readish: {
+      // leerá (will read) + rábano
+      name: 'Leerábano',
+      moment: 'Nació de un trato en la cena: tres bocados más de rábano por tres páginas más de cuento.',
+      mischief: 'Dice que las páginas con dibujo grande no cuentan. Y las de dibujo chiquito, tampoco.',
+      gift: 'Te da hambre de otra página. Y hasta un poquito de hambre de rábano.',
+      askTogether: '¿Qué darías a cambio de un capítulo más?',
+      trick: 'Porfa, porfa',
+    },
+    pageturnip: {
+      moment: 'Nació de un "bueno, otro capítulo", dicho por una persona adulta que ya había contado las páginas a escondidas.',
+      mischief: 'Cada vez que miras el reloj, le crece otra página.',
+      gift: 'Siempre encuentra una página más cuando de verdad, de verdad la necesitas.',
+      askTogether: '¿Qué cuento se te hizo cortísimo?',
+      trick: 'Capítulo extralargo',
+    },
+    artichapter: {
+      moment: 'Nació a las once y media de la noche, porque no tenía ningún sentido cerrar el libro a diez páginas del final.',
+      mischief: 'Dice "solo diez páginas más". Lo viene diciendo desde las nueve.',
+      gift: 'Se abre hoja por hoja hasta llegar al corazón. Esa parte es para dos.',
+      askTogether: '¿Qué cuento le regalarías a alguien que quieres?',
+      trick: 'Hoja por hoja',
+    },
+
+    // ------------------------------------------------------------ reading under the covers
+    covertorch: {
+      moment: 'Nació debajo de una manta, un minuto después del "¡a dormir!", con una linterna y el capítulo nueve.',
+      mischief: 'Oye pantuflas en el pasillo. Clic. "¿Linterna? ¿Qué linterna?".',
+      gift: 'Hace un día chiquito y redondo en medio de la noche.',
+      askTogether: '¿Qué te encanta hacer cuando ya deberías estar durmiendo?',
+      trick: 'Rayito secreto',
+    },
+    shineanigan: {
+      moment: 'Nació cuando se abrió la puerta. La luz estaba apagada, y los ojos, cerrados. Demasiado cerrados.',
+      mischief: 'Ronca fuerte para demostrar que duerme. Entre ronquido y ronquido, pasa la página.',
+      gift: 'Te levanta una esquinita de la manta, aunque solo hayas venido a decir "¡a dormir!".',
+      askTogether: '¿Cuál es el mejor escondite de la casa?',
+      trick: 'Ya me dormí',
+    },
+    wattaknight: {
+      // valiente + linterna
+      name: 'Valienterna',
+      moment: 'Nació la noche en que alguien, que siempre supo lo de la linterna, le puso baterías nuevas sin decir nada.',
+      mischief: 'Vigila el pasillo en pantuflas de metal. Clanc. Clanc. Shhh. Clanc.',
+      gift: 'Lo sabe todo, no dice nada y deja la puerta un poquito abierta.',
+      askTogether: '¿Qué secreto tuyo crees que yo ya sé?',
+      trick: 'Batería llena',
+    },
+
+    // ------------------------------------------------------------ imaginary friends
+    nobodear: {
+      moment: 'Nació de una pregunta: "¿Con quién hablas?". "¡Con nadie!". Y Nadie saludó con el sombrero.',
+      mischief: 'Está justo detrás de ti. No, del otro lado. No, del OTRO otro lado.',
+      gift: 'Siempre quiere jugar exactamente a lo mismo que tú.',
+      askTogether: '¿Con quién hablas cuando no hay nadie?',
+      trick: 'Aquí no hay nadie',
+    },
+    somebodear: {
+      moment: 'Nació en el autobús, cuando la persona al volante miró el asiento vacío y dijo: "Y buenos días a usted también".',
+      mischief: 'Siempre se sienta en la silla donde tu tío está a punto de sentarse.',
+      gift: 'Cuando te toca ir a un lugar nuevo, camina a tu otro lado.',
+      askTogether: '¿Cómo se llamaría tu amigo imaginario?',
+      trick: 'Sombrero al aire',
+    },
+    everybodear: {
+      moment: 'Nació la noche en que la abuela dijo: "El mío se llamaba Capitán Sopa". Y dos amigos imaginarios se dieron la mano.',
+      mischief: 'Sube al autobús con tres sombreros y pide diecisiete boletos.',
+      gift: 'Se sienta al lado de quien no tiene a nadie al lado.',
+      askTogether: '¿Qué dices cuando quieres hacer un amigo nuevo?',
+      trick: 'Aquí está todo el mundo',
+    },
+
+    // ------------------------------------------------------------ the first word
+    alphacrobat: {
+      moment: 'Nació de un libro entero, leído en voz alta por alguien que todavía no sabe leer. El libro estaba al revés.',
+      mischief: 'Voltea todos los libros y dice que TÚ los tienes al revés.',
+      gift: 'Te cuenta lo que dicen los dibujos. ¡Y hablan hasta por los codos!',
+      askTogether: '¿Qué contarían tus zapatos del día de hoy?',
+      trick: 'Cuento patas arriba',
+    },
+    syllabug: {
+      moment: 'Nació en un puesto de fideos, cuando un dedito siguió el letrero y una vocecita leyó: "Fi... fide... ¡FIDEOS!".',
+      mischief: 'Lee en voz alta todos los letreros camino a la escuela. También la palabrota de la pared.',
+      gift: 'Parte las palabras largas a palmadas, cho-co-la-te, hasta que te caben en la boca.',
+      askTogether: '¿Qué palabra te gusta solo por cómo suena?',
+      trick: 'Pal-ma-da',
+    },
+    libroar: {
+      moment: 'Nació la noche en que el libro cambió de manos: quien siempre escuchaba leyó, y quien siempre leía escuchó.',
+      mischief: 'Ruge las palabras emocionantes. También la "y". Está orgullosísimo de la "y".',
+      gift: 'Te presta su vozarrón mientras tu voz todavía es vocecita.',
+      askTogether: '¿A quién te gustaría leerle un cuento?',
+      trick: 'Rugido de orgullo',
+    },
+
+    // ------------------------------------------------------------ wishes
+    staroplane: {
+      moment: 'Nació de un deseo pedido a una estrella fugaz que en realidad era un avión. Valió igual.',
+      mischief: 'Parpadea: rojo, verde, rojo. Y cruza las alas para que nadie mire muy de cerca.',
+      gift: 'Sube tu deseo a bordo, le abrocha el cinturón y aterriza suavecito.',
+      askTogether: '¿Qué deseo pequeñito podemos cumplir hoy?',
+      trick: 'Casi estrella',
+    },
+    gimmestar: {
+      moment: 'Nació del deseo más astuto del mundo: "Deseo tener cien deseos más".',
+      mischief: 'Tiene una lista. La lista tiene una lista.',
+      gift: 'Te ayuda a descubrir cuál de tus cien deseos es el de verdad.',
+      askTogether: 'Si tuvieras tres deseos, ¿qué harías con el último?',
+      trick: 'Cien deseos',
+    },
+    generostar: {
+      moment: 'Nació cuando alguien tenía un solo deseo y lo gastó en el gato perdido de los vecinos. El gato volvió para desayunar.',
+      mischief: 'Lo regala todo: su bufanda, su almuerzo, tu paraguas.',
+      gift: 'Te da una punta de su estrella y dice que con cuatro le sobra.',
+      askTogether: '¿Qué puedes regalar y seguir teniendo?',
+      trick: 'Una para ti',
+    },
+
+    // ------------------------------------------------------------ why?
+    whyvern: {
+      moment: 'Nació del "¿por qué?" número treinta y uno, dos segundos después de la respuesta al número treinta.',
+      mischief: 'Echa preguntas en vez de fuego. "¿Y por qué no fuego?", pregunta.',
+      gift: 'Espera la respuesta contigo, aunque tarde hasta que cumplas cuarenta.',
+      askTogether: '¿Qué es lo que siempre quisiste saber?',
+      trick: '¿Y por qué? ¿Y por qué?',
+    },
+    whatiffin: {
+      moment: 'Nació en un semáforo en rojo: "¿Y si los gatos pudieran manejar? ¿Y si ya manejan?".',
+      mischief: 'Le pone alas a todo, a ver qué pasa. La tostadora sigue allá arriba.',
+      gift: 'Convierte un "eso nunca va a funcionar" en un "¿y si funciona?".',
+      askTogether: 'Si los animales hablaran por un día, ¿a quién le preguntarías primero?',
+      trick: '¿Y si...?',
+    },
+    idunnocorn: {
+      // no sé + unicornio
+      name: 'Nosecornio',
+      moment: 'Nació el día en que la hermana mayor que lo sabe todo dijo: "No sé. Vamos a averiguarlo".',
+      mischief: 'Se encoge de hombros con cada pregunta. Ya tiene unos hombros fortísimos.',
+      gift: 'Sale contigo a buscar la respuesta. Esa es la mejor parte.',
+      askTogether: '¿Qué sabes tú que yo no sepa?',
+      trick: 'Ni idea',
+    },
+
+    // ------------------------------------------------------------ reading aloud
+    skipgoat: {
+      moment: 'Nació cuando una voz cansada se saltó dos páginas y una vocecita dijo: "Falta la cabra".',
+      mischief: 'Se come las páginas que te querías saltar. Así nadie puede probar nada.',
+      gift: 'Se encarga de que en el cuento todo el mundo vuelva a casa. La cabra también.',
+      askTogether: '¿Qué parte de un cuento no se puede saltar nunca?',
+      trick: 'Estornudo de papel',
+    },
+    lullawolf: {
+      moment: 'Nació de un "¡haz las voces!", la noche en que el lobo feroz sonó igualito al abuelo.',
+      mischief: 'Sopla, sopla y luego le pide perdón a la casa.',
+      gift: 'Tiene una voz para cada personaje, y una muy suavecita solo para ti.',
+      askTogether: '¿Qué voz imitas mejor? ¡A ver, a ver!',
+      trick: 'Todas las voces',
+    },
+    siestory: {
+      moment: 'Nació cuando a quien leía le ganó el sueño. Siguió hablando, y de pronto el dragón tuvo que pagar el estacionamiento.',
+      mischief: 'En la página tres te cae en la nariz. Siempre de punta.',
+      gift: 'Te sigue contando el cuento en sueños, justo desde donde iban.',
+      askTogether: 'Cuando leemos tú y yo, ¿quién se duerme primero?',
+      trick: 'Hojas que caen',
+    },
+
+    // ------------------------------------------------------------ carried to bed
+    winkatato: {
+      moment: 'Nació en el asiento de atrás, justo al llegar a casa, cuando alguien, de pronto, tenía demasiado sueño para caminar.',
+      mischief: 'Tiene nueve ojos. Ocho están cerrados.',
+      gift: 'Pesa cada vez más, hasta que tienes que abrazarlo con los dos brazos.',
+      askTogether: '¿Cuándo fue la última vez que hiciste como que dormías?',
+      trick: 'Un ojo abierto',
+    },
+    sackatato: {
+      moment: 'Nació a mitad de la escalera, al hombro, como un saco de papas. El saco no paraba de reírse.',
+      mischief: 'Apenas lo levantas, se vuelve de trapo. Y pesa como un sofá.',
+      gift: 'Por una vez, te carga a ti. Puedes cerrar los ojos.',
+      askTogether: '¿Adónde te gustaría que te llevaran en brazos?',
+      trick: 'Saco de risas',
+    },
+
+    // ------------------------------------------------------------ family words
+    hoppitopter: {
+      // hipo (hiccup) + helicóptero: the word has to be one that a small child really says
+      name: 'Hipocóptero',
+      moment: 'Nació el día en que el hermanito dijo "hipocóptero". Desde entonces, nadie en la familia lo dice bien.',
+      mischief: 'Despega, le da hipo dos veces y aterriza en la mantequilla.',
+      gift: 'Colecciona las palabras equivocadas que son mejores que las correctas.',
+      askTogether: '¿Qué palabra decías mal a los tres años?',
+      trick: 'Despegue con hipo',
+    },
+    vocabulorry: {
+      moment: 'Nació en una cena, cuando la visita necesitó traducción porque toda la familia hablaba en familiañol.',
+      mischief: 'Entrega el "cosito" en el "cómo se llama" y se estaciona en el "ya sabes".',
+      gift: 'Te trae las palabras que te quedaron chicas. Y mira: todavía te quedan bien.',
+      askTogether: '¿Qué palabra entendemos solo tú y yo?',
+      trick: 'Palabras a domicilio',
+    },
+
+    // ------------------------------------------------------------ shadow puppets
+    shadoggy: {
+      moment: 'Nació en la pared del cuarto, cuando dos manos se convirtieron en un perro. Iba a ser un elefante.',
+      mischief: 'También hace de conejo, de cisne y de cocodrilo. Siempre le sale el perro.',
+      gift: 'Convierte esa cosa rara de la pared en alguien que mueve la cola.',
+      askTogether: '¿En qué se pueden convertir tus dos manos?',
+      trick: 'Paseo por la pared',
+    },
+    elephands: {
+      moment: 'Nació después de practicar el invierno entero, cuando todo el mundo gritó a la vez: "¡Un elefante!".',
+      mischief: 'Se acerca y se acerca a la lámpara, hasta que el cuarto entero es elefante.',
+      gift: 'Te enseña lo grande que eres cuando la luz está de tu lado.',
+      askTogether: '¿Qué tuviste que practicar muchísimo hasta que te salió?',
+      trick: 'Del tamaño de la pared',
+    },
+
+    // ------------------------------------------------------------ space in the bath
+    prunaut: {
+      moment: 'Nació en la bañera, cuando el agua ya estaba fría porque alguien seguía pensando dónde termina el espacio.',
+      mischief: 'Dice que sus arrugas son por la velocidad de la luz. Son por el baño.',
+      gift: 'Te explica el universo entero con una esponja y mucha espuma.',
+      askTogether: '¿Qué crees que hay detrás de la última estrella?',
+      trick: 'Gravedad cero',
+    },
+    soapiter: {
+      moment: 'Nació en el borde de la bañera, cuando a una persona adulta con las mangas mojadas le preguntaron: "¿Y detrás de ESO qué hay?".',
+      mischief: 'Deja un anillo en la bañera. Dice que todos los planetas importantes tienen uno.',
+      gift: 'Te sopla un planeta para ti. Es chiquito, pero el nombre se lo pones tú.',
+      askTogether: '¿Cómo se llamaría tu planeta?',
+      trick: 'Planeta nuevo',
+    },
+
+    // ------------------------------------------------------------ just a minute
+    justaminnow: {
+      moment: 'Nació de un "¡un minutito!" que alguien dijo a las tres. Ya casi es hora de dormir.',
+      mischief: 'Le da la vuelta al reloj de arena justo antes del final. Cada vez.',
+      gift: 'Te regala un minuto de verdad. Es más largo de lo que crees.',
+      askTogether: '¿Qué podemos hacer tú y yo en un minuto exacto?',
+      trick: 'Un minuto de verdad',
+    },
+    nowhal: {
+      // ¡ya! + narval
+      name: 'Yarval',
+      moment: 'Nació cuando alguien puso el teléfono boca abajo en la mesa y dijo: "Ya. Cuéntamelo todo".',
+      mischief: 'Les da toquecitos a los relojes hasta que marcan la única hora que le gusta: ya.',
+      gift: 'Sale justo cuando lo llamas. No en un minutito. Ya.',
+      askTogether: '¿Qué me quieres contar ahora mismo?',
+      trick: '¡Ya, pero ya!',
+    },
+
+    // ------------------------------------------------------------ maybe and promised
+    promaybe: {
+      moment: 'Nació de un "ya veremos". Quien preguntó entendió que sí. Quien contestó quería decir que no.',
+      mischief: 'Dice que sí y que no con la cabeza, todo a la vez, hasta que se marea.',
+      gift: 'Convierte un "quizás" en un día con nombre. Domingo, por ejemplo.',
+      askTogether: '¿Qué "ya veremos" sigues esperando?',
+      trick: 'Sí, no, quizás',
+    },
+    promisunday: {
+      // promesa + domingo
+      name: 'Promingo',
+      moment: 'Nació un domingo de lluvia y viento, cuando dos personas fueron igual al parque. Lo prometido es deuda.',
+      mischief: 'A las seis de la mañana ya está junto a tu cama, con botas de lluvia: "Dijiste que el domingo".',
+      gift: 'Es la única veleta que no cambia de idea: señala el parque hasta que llegan.',
+      askTogether: '¿Qué hacemos tú y yo aunque llueva?',
+      trick: 'Llueva o no llueva',
+    },
+
+    // ------------------------------------------------------------ singles: already exactly right
+    squintillion: {
+      moment: 'Nació en un restaurante, cuando alguien alejó el menú, y lo alejó más, y más, hasta que le faltó brazo.',
+      mischief: 'Lee "sapo del día" y pide dos platos.',
+      gift: 'Te sostiene el mundo justo a la distancia que necesitas.',
+      askTogether: '¿Qué ves tú mejor que yo?',
+      trick: 'Más lejos, más lejos',
+    },
+    windnocent: {
+      moment: 'Nació de un portazo y de cuatro personas que dijeron a la vez: "¡Fue el viento!".',
+      mischief: 'Va de cuarto en cuarto a exigir una disculpa. Y detrás, portazo, portazo, portazo.',
+      gift: 'Cierra las puertas tan suavecito que el bebé ni se entera.',
+      askTogether: '¿Cuándo te echaron la culpa de algo que no hiciste?',
+      trick: '¿Quién, yo?',
+    },
+    monotome: {
+      moment: 'Nació la noche en que ya nada funcionaba, y dos papás cansadísimos leyeron por turnos el manual de la lavadora.',
+      mischief: 'Capítulo cuatro: el filtro de pelusa. Capítulo cinco: más sobre el filtro de pelusa.',
+      gift: 'Es tan maravillosamente aburrido que se duermen hasta las preocupaciones de mañana.',
+      askTogether: '¿Qué es lo más aburrido que se te ocurre?',
+      trick: 'Una sola nota',
+    },
+    babushkoala: {
+      moment: 'Nació así: "Cuéntame de cuando yo era bebé". "Pero si eres mi bebé". "No. BEBÉ bebé".',
+      mischief: 'Busca por todos lados su tamaño más chiquito. ¡Si ayer mismo estaba aquí!',
+      gift: 'Guarda todos los tamaños que tuviste, uno dentro de otro, y los abraza a todos a la vez.',
+      askTogether: '¿Qué es lo primero que recuerdas de toda tu vida?',
+      trick: 'Bebé bebé',
+    },
+    goudanight: {
+      moment: 'Nació cuando nadie encontraba un marcapáginas y hubo que improvisar. "¿Qué es eso?". "Queso".',
+      mischief: 'Con cada capítulo huele un poquito más.',
+      gift: 'Te guarda la página. La encuentras a oscuras, con la nariz.',
+      askTogether: '¿Qué podríamos usar ahora mismo de marcapáginas?',
+      trick: 'Marcapáginas apestoso',
+    },
+
+    // ------------------------------------------------------------ guardian and legend
+    chronocle: {
+      moment: 'Nació en lo alto de la torre, de todas las horas que alguien deseó que no terminaran nunca.',
+      mischief: 'Da las veintisiete en pleno desayuno y dice que llegas tarde a todas.',
+      gift: 'Por ti se queda quieto justo el tiempo que hace falta.',
+      askTogether: '¿Qué momento de hoy no querías que terminara?',
+      trick: 'La hora larga',
+    },
+    tock: {
+      moment: 'Nació el día en que un niño de siete años le pintó un corazón a un reloj roto y dijo: "Ahora siempre es hora de jugar".',
+      mischief: 'Dice "tock" y espera a que alguien diga "tic".',
+      gift: 'Se sienta en tus rodillas y, de pronto, sí hay tiempo.',
+      askTogether: '¿Qué hacemos hoy sin mirar el reloj?',
+      trick: '¿Tic? ¡Tock!',
+    },
+  },
+};

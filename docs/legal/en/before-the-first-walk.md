@@ -15,9 +15,11 @@ One page, three minutes. Read it together.
 
 | | |
 |---|---|
-| **1. Eyes up** | The street is more important than the screen. The phone may stay in the pocket: your steps count there too. |
+| **1. Eyes up** | The street is more important than the screen. Ears are free, too: no headphones. The phone may stay in the pocket: your steps count there. |
 | **2. Hand in hand at the street** | Phone away. Stop, look, listen, look again. No Brumigo is worth a street. |
 | **3. Stand still to play** | First find a good place to stand. Then say hello. |
+
+**The map in the game is a picture, not a guide.** We take any safe path: friends turn up everywhere.
 
 **One plays, one looks around.** The grown-up is the lookout. Then you swap.
 

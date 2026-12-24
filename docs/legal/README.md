@@ -16,9 +16,11 @@ English and Spanish say the same. If they differ, that is a mistake: tell us.
 | Purchases and refunds | [en](en/refunds.md) | [es](es/refunds.md) | Grown-ups | App: Family store. Web: `/refunds` |
 | How we treat each other | [en](en/community-rules.md) | [es](es/community-rules.md) | Everybody | App: before the first friend. Web: `/rules` |
 | Before the first walk | [en](en/before-the-first-walk.md) | [es](es/before-the-first-walk.md) | Everybody | App: before the first outing. Web: `/first-walk`, one printed page |
-| Delete your account | [en](en/delete-your-account.md) | [es](es/delete-your-account.md) | Grown-ups | Web only: `{{DELETION_URL}}`. Google Play asks for it |
+| Delete your account | [en](en/delete-your-account.md) | [es](es/delete-your-account.md) | Grown-ups | Web only: `/delete-account`. Google Play asks for it |
 
-Spanish pages have `/es` in front: `{{WEBSITE}}/es/privacy`.
+Spanish pages have `/es` in front: `{{WEBSITE}}/es/privacy`. The web pages are made from these files by [`infra/pages.mjs`](../../infra/pages.mjs)
+([how](../DEPLOYMENT.md#64-the-web-pages-that-both-stores-ask-for)). It refuses to work until every text says `status: APPROVED`, so change this line only when the lawyer
+has said yes in writing. It understands headings, tables, lists, links and bold text, nothing more. Preview for the lawyer: `node infra/pages.mjs --draft`.
 
 ## 2. The texts for us
 
@@ -32,12 +34,12 @@ Spanish pages have `/es` in front: `{{WEBSITE}}/es/privacy`.
 
 ## 3. Placeholders
 
-This is the only list for the legal texts. The [store documents](../store/README.md#1-placeholders) use the same names. **Never write the real values into git.** Fill them in
-when the web pages and the app are built, from a file that stays outside the repository.
+This is the only list for the legal texts. The [store documents](../store/README.md#1-placeholders) use the same names. **Never write the real values into git.** They stand
+in one file, `infra/operator.env`, which git ignores. `node infra/pages.mjs` creates it.
 
 | Placeholder | What to write | Used in |
 |---|---|---|
-| `{{EFFECTIVE_DATE}}` | Day on which the text starts to be valid | All, except "Before the first walk" |
+| `{{EFFECTIVE_DATE}}` | Day on which the text starts to be valid, written like 2027-03-31: the same in both languages | All, except "Before the first walk" |
 | `{{OPERATOR_NAME}}` | Full legal name of the person or company behind the app | Privacy, consent, terms, deletion |
 | `{{OPERATOR_ADDRESS}}`, `{{OPERATOR_COUNTRY}}` | A postal address where letters arrive. Everybody can read it: **use a business address or a P.O. box that the lawyer accepts, not your home** | Privacy, consent, terms |
 | `{{OPERATOR_PHONE}}` | A phone number that somebody answers. COPPA and the EU trader rules ask for it | Privacy, consent, terms |
@@ -45,18 +47,20 @@ when the web pages and the app are built, from a file that stays outside the rep
 | `{{SAFETY_EMAIL}}` | Mailbox for child safety and unsafe places. Read every day | Rules, first walk |
 | `{{SUPPORT_EMAIL}}` | Everything else. Same as `supportEmail` in `brand.json` | Terms, refunds, rules |
 | `{{WEBSITE}}` | Our website, without a slash at the end. Same as `website` in `brand.json` | Consent |
-| `{{DELETION_URL}}` | Page "Delete your account" | Privacy, terms, deletion |
+| `{{DELETION_URL}}` | Page "Delete your account": `{{WEBSITE}}/delete-account` | Privacy, terms, deletion |
 | `{{SOURCE_CODE_URL}}` | Public address of this repository | Terms |
-| `{{DATA_PROTECTION_OFFICER}}` | Name and email, or take the line out when the lawyer says that nobody is needed | Privacy |
-| `{{EU_REPRESENTATIVE}}`, `{{UK_REPRESENTATIVE}}` | Name and address, or take the line out. Needed when the operator has no office there | Privacy |
+| `{{DATA_PROTECTION_OFFICER}}` | Name and email. `No` if the lawyer says that nobody is needed | Privacy |
+| `{{EU_REPRESENTATIVE}}`, `{{UK_REPRESENTATIVE}}` | Name and address. Needed when the operator has no office there; otherwise `No` | Privacy |
 | `{{HOSTING_PROVIDER}}`, `{{HOSTING_COUNTRY}}` | Company and country of the server and of the safety copies | Privacy |
 | `{{MAIL_PROVIDER}}`, `{{MAIL_COUNTRY}}` | Company and country that delivers our emails | Privacy |
 | `{{SUPERVISORY_AUTHORITY}}` | Data protection authority of the operator, with a link | Privacy |
-| `{{RECEIPT_RETENTION}}` | How long the tax law wants receipts, for example "10 years" | Privacy, deletion |
+| `{{RECEIPT_YEARS}}` | How many years the tax law wants receipts. Only the number, for example 10. The server deletes after 10 (`settlement.forgetOld`): change it there too | Privacy, deletion |
 | `{{GOVERNING_LAW}}` | Country whose law applies | Terms |
 | `{{DISPUTE_STATEMENT}}` | One sentence: do you take part in consumer arbitration, yes or no. No link to the old EU platform: [it closed on 20 July 2025](https://eur-lex.europa.eu/eli/reg/2024/3228) | Terms |
+| `{{OPERATOR_COUNTRY_ES}}`, `{{HOSTING_COUNTRY_ES}}`, `{{MAIL_COUNTRY_ES}}`, `{{GOVERNING_LAW_ES}}`, `{{DISPUTE_STATEMENT_ES}}` | The same as without `_ES`, but in Spanish: "Alemania" for "Germany" | Spanish privacy, terms |
 
-Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` are filled in by the app or the server for each family.
+Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` are filled in by the app or the server for each family. The consent screen and the two emails
+also need the name, address and phone of the operator, so the app and the mail server have to read them from their settings, too.
 
 **Another name for the game?** The texts say "Mirabrilla". If `brand.json` changes, search and replace it here too.
 
@@ -64,7 +68,8 @@ Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` ar
 
 - The date in the header is the **version**. It is the same in both languages.
 - `consentVersion` in `POST /v1/family/kids` is the version of `parental-consent.md`, for example `2026-12-24`. The server stores it for each child (table `consents`).
-- **Never change a text that families have accepted.** Copy it, give it a new date, and keep the old one readable at `/consent/<version>`.
+- **Never change a text that families have accepted.** Copy it, give it a new date, and keep the old one in the same folder with its date in the file name
+  (`parental-consent-2026-12-24.md`): then both versions stay readable at `/consent/<version>`.
 
 | What changes | What to do |
 |---|---|

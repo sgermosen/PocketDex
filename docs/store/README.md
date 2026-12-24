@@ -14,14 +14,16 @@ submit.
 
 ## 1. Placeholders
 
-This is the only list for the marketing and store documents. The legal texts use the same names. **Fill them in the consoles or in your e-mail, never in git.**
+This is the only list for the marketing and store documents. The [legal texts](../legal/README.md#3-placeholders) use the same names. **Fill them in the consoles or in your
+e-mail, never in git.**
 
 | Placeholder | What | Filled |
 |---|---|---|
 | `{{OPERATOR_NAME}}` | Legal name of the person or company behind the app | Once |
 | `{{WEBSITE}}` | Our website, without a slash at the end. Same as `website` in `brand.json` | Once |
 | `{{SUPPORT_EMAIL}}` | Public address for families. Same as `supportEmail` in `brand.json` | Once |
-| `{{REPOSITORY}}` | Address of the public source code. Same as `repository` in `brand.json` | Once |
+| `{{SAFETY_EMAIL}}` | Mailbox for everything about the safety of children. Somebody reads it every day | Once |
+| `{{SOURCE_CODE_URL}}` | Address of the public source code. Same as `repository` in `brand.json` | Once |
 | `{{DELETION_URL}}` | Page where a family can ask for deletion without the app. Google wants it | Once |
 | `{{REVIEW_CONTACT}}`, `{{REVIEW_PHONE}}` | Who Apple calls when a tester has a question | Once |
 | `{{DEMO_EMAIL}}`, `{{DEMO_PASSWORD}}` | Login of the demo family. Only in the two consoles | Every submission |

@@ -19,7 +19,7 @@ Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/terms
 
 ## 1. Quiénes somos
 
-El juego Mirabrilla lo ofrece {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_COUNTRY}}. Nos encuentras en {{SUPPORT_EMAIL}} o en el {{OPERATOR_PHONE}}.
+El juego Mirabrilla lo ofrece {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_COUNTRY_ES}}. Nos encuentras en {{SUPPORT_EMAIL}} o en el {{OPERATOR_PHONE}}.
 «Tú» es la persona adulta que abre la cuenta o le da la aplicación a un menor.
 
 ## 2. Quién puede jugar
@@ -93,8 +93,8 @@ nada que ya hayas pagado.
 
 ## 12. Ley y conflictos
 
-Se aplica la ley de {{GOVERNING_LAW}}. Si eres consumidor o consumidora, conservas la protección de la ley del país donde vives y puedes acudir a sus tribunales.
-{{DISPUTE_STATEMENT}}
+Se aplica la ley de {{GOVERNING_LAW_ES}}. Si eres consumidor o consumidora, conservas la protección de la ley del país donde vives y puedes acudir a sus tribunales.
+{{DISPUTE_STATEMENT_ES}}
 
 Si una frase de estas condiciones no es válida, las demás siguen valiendo.
 

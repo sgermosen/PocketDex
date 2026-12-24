@@ -1,47 +1,79 @@
-/** draft */
-import type { PropSpec, RealmTheme } from '@game/core';
+/** The whole map as 3D documents: all at once, or piece by piece with pauses in between. */
+import type { PropSpec, RealmTheme, Vec2 } from '@game/core';
 import type { GlbDocument } from '@game/glb';
-import type { GlobeMap } from '../types.ts';
-import { emptyDocument } from '@game/glb';
+import type { GlobeMap, MapChunk, MapModels, PropPlacement } from '../types.ts';
+import type { ModelLook } from './chunk.ts';
+import type { ChunkPlan, PlanOptions } from './plan.ts';
 import { hash32 } from '@game/core';
 import { groundOf } from '../map/ground.ts';
+import { chunkSteps, documentOf } from './chunk.ts';
 import { drawIsland } from './island.ts';
-import { drawLayers, layersOf } from './layers.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
-import { fillChunk, sitesIn } from './town.ts';
+import { planChunks } from './plan.ts';
+import { propPlacements } from './props.ts';
 
-export function draftChunk(map: GlobeMap, theme: RealmTheme, _props: PropSpec[], x0: number, y0: number, detail: 0 | 1 | 2): { doc: GlbDocument; triangles: number; ms: number[] } {
-  const ground = groundOf(map);
-  const mesh = new Mesh();
-  const glow = new Mesh();
-  const seed = hash32(map.globe.salt, 'look');
-  const p = paletteOf(theme);
-  const l = layersOf(ground, x0, y0, 256, detail, seed);
-  for (const _ of drawLayers(mesh, l, p, detail, seed)) void 0;
-  const before = mesh.triangles;
-  const chunk = { x0, y0, size: 256, detail };
-  const sites = sitesIn(ground, chunk, l);
-  for (const _ of fillChunk({ mesh, glow }, ground, chunk, l, p, sites, (x, y) => (l.grid.sample(l.patch, x, y) > 0 ? p.patch : p.ground))) void 0;
-  const part = mesh.part(0);
-  const lights = glow.part(1);
-  void before;
-  const doc = emptyDocument();
-  doc.materials.push({ name: 'map', baseColor: [1, 1, 1, 1], metallic: 0, roughness: 0.95 });
-  doc.materials.push({ name: 'glow', baseColor: [1, 1, 1, 1], metallic: 0, roughness: 1, unlit: true });
-  if (part) doc.meshes.push({ name: 'map', parts: lights ? [part, lights] : [part] });
-  doc.nodes.push({ name: 'map', mesh: 0 });
-  doc.roots.push(0);
-  return { doc, triangles: mesh.triangles + glow.triangles, ms: [before, sites.length] };
+export interface MapModelOptions extends ModelLook, PlanOptions {
+  /** Where the player is: chunks around get all details and come first. The middle of the globe if left out. */
+  focus?: Vec2;
 }
 
-export function draftIsland(map: GlobeMap, theme: RealmTheme): GlbDocument {
-  const mesh = new Mesh();
+export type MapModelStep =
+  /** Nothing new yet: a good moment for a pause. */
+  | { kind: 'work' }
+  | { kind: 'ground'; doc: GlbDocument }
+  | { kind: 'props'; props: PropPlacement[] }
+  | { kind: 'chunk'; chunk: MapChunk; left: number };
+
+const WORK: MapModelStep = { kind: 'work' };
+
+/** The island below the chunks, its raised edge and the hills outside. */
+export function islandModel(map: GlobeMap, theme: RealmTheme, look: ModelLook = {}): GlbDocument {
+  const mesh = new Mesh(look.unlit);
   drawIsland(mesh, groundOf(map), paletteOf(theme), hash32(map.globe.salt, 'look'));
-  const doc = emptyDocument();
-  doc.materials.push({ name: 'map', baseColor: [1, 1, 1, 1], metallic: 0, roughness: 0.95 });
-  doc.meshes.push({ name: 'map', parts: [mesh.part(0)!] });
-  doc.nodes.push({ name: 'map', mesh: 0 });
-  doc.roots.push(0);
-  return doc;
+  return documentOf('island', mesh.part(0), null, look);
+}
+
+/** One chunk without pauses. */
+export function buildChunk(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, focus?: Vec2, look?: ModelLook): MapChunk {
+  const steps = chunkSteps(map, theme, plan, focus, look);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+
+/** Yields finished pieces, the closest ones first, and pauses of work in between. Every step takes a few milliseconds. */
+export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): Generator<MapModelStep, MapModels> {
+  const focus = options.focus ?? { x: 0, y: 0 };
+  const ground = islandModel(map, theme, options);
+  yield { kind: 'ground', doc: ground };
+  const plans = planChunks(map, focus, options);
+  const chunks: MapChunk[] = [];
+  let placed: PropPlacement[] = [];
+  for (const plan of plans) {
+    const steps = chunkSteps(map, theme, plan, focus, options);
+    let step = steps.next();
+    while (!step.done) {
+      yield WORK;
+      step = steps.next();
+    }
+    chunks.push(step.value);
+    yield { kind: 'chunk', chunk: step.value, left: plans.length - chunks.length };
+    // the surroundings of the player are complete: now the decoration
+    if (chunks.length === Math.min(4, plans.length)) {
+      placed = propPlacements(map, props);
+      yield { kind: 'props', props: placed };
+    }
+  }
+  return { ground, chunks, props: placed };
+}
+
+/** Everything at once: for tests, tools and small globes. */
+export function buildMapModels(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): MapModels {
+  const steps = mapModelSteps(map, theme, props, options);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
 }
