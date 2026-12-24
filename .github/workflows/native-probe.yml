@@ -31,9 +31,16 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: probe-android, path: apps/mobile/android/app/build/outputs/apk/release/*.apk }
   ios:
-    if: contains(github.event.head_commit.message, '[native-probe]')
-    runs-on: macos-latest
-    timeout-minutes: 90
+    if: contains(github.event.head_commit.message, '[native-probe]') || contains(github.event.head_commit.message, '[ios-probe]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, architecture: arm64 }
+          - { runner: macos-26-intel, architecture: x86_64 }
+    name: ios ${{ matrix.architecture }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -50,6 +57,6 @@ jobs:
           set -o pipefail
           scheme=$(ls -d *.xcworkspace | sed 's/.xcworkspace//')
           xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=${{ matrix.architecture }} \
             -quiet build > build.log 2>&1 || (grep -E "error:|❌|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
       - run: find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app'
