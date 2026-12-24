@@ -74,6 +74,23 @@ describe('the check refuses', () => {
       'must be a question',
     ],
     [
+      'a stage present that no stage gives',
+      (raw) => {
+        const look = first(raw.cosmetics, (c) => c.source === 'stage');
+        for (const stage of raw.realms.flatMap((r) => r.stages))
+          for (const list of [stage.rewards, stage.bonusRewards ?? []])
+            list.splice(0, list.length, ...list.filter((g) => g.type !== 'cosmetic' || g.id !== look.id));
+      },
+      'is a stage present but no stage gives it',
+    ],
+    [
+      'a festival present that no quest gives',
+      (raw) => {
+        for (const quest of raw.events.flatMap((e) => e.quests)) quest.rewards = quest.rewards.filter((g) => g.type !== 'cosmetic');
+      },
+      'is a festival present but no festival quest gives it',
+    ],
+    [
       'a favourite treat that is no treat',
       (raw) => Object.assign(firstOf(raw), { treat: 'wind-chime' }),
       'is not a treat',

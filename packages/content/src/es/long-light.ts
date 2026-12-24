@@ -1,4 +1,9 @@
-/** Festival 6 in Spanish. Half of our players have winter now: never write as if "here" were summer. */
+/**
+ * Festival 6 in Spanish.
+ *
+ * - Half of our players have winter now: never write as if "here" were summer.
+ * - Two bent proverbs: "por el humo se sabe dónde está el fuego" and "más vale tarde que nunca".
+ */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
@@ -19,7 +24,7 @@ export const festival: FestivalText = {
       name: 'Humosigo',
       moment: 'Nació en la fogata, del humo que se cambia de lugar cada vez que te cambias tú.',
       mischief: 'Se sienta a tu lado. Te mueves. Se mueve. Cree que están jugando.',
-      gift: 'Siempre sigue a quien más quiere. Es todo un honor. Cof, cof.',
+      gift: 'Por el humo se sabe a quién quiere más. Es todo un honor. Cof, cof.',
       askTogether: '¿Qué te pasa siempre a ti y nunca a los demás?',
       trick: 'Estornudo de humo',
     },
@@ -34,8 +39,8 @@ export const festival: FestivalText = {
     lamppostpone: {
       // farol + luego, the favourite word of every grown-up
       name: 'Faroluego',
-      moment: 'Nació en la calle, cuando la regla era "a casa cuando se enciendan los faroles" y nadie quiso mirar hacia arriba.',
-      mischief: 'Se tapa la luz con las dos manos y susurra: "Todavía no. Luego me enciendo".',
+      moment: 'Nació en la calle, donde la regla era "a casa cuando se enciendan los faroles". Por eso nadie miraba hacia arriba.',
+      mischief: 'Se tapa la luz con las dos manos y susurra: "Más vale tarde que ahora".',
       gift: 'Te regala una ronda más. Después te alumbra el camino a casa.',
       askTogether: '¿A qué jugarías hasta que se haga de noche?',
       trick: 'Todavía no es de noche',

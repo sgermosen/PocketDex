@@ -2,7 +2,7 @@
 import type { GameContent, OfferDef, PlayerState } from '@game/core';
 import { BALANCE, DAY, dayKey, HOUR, MINUTE, Rng, statsOf, strengthOf } from '@game/core';
 import type { Habit } from './habits.ts';
-import { atHome, collect, unpack } from './model-home.ts';
+import { atHome, collect, rest, unpack } from './model-home.ts';
 import { goOut, greetWaiting } from './model-outing.ts';
 import type { Diary } from './model-player.ts';
 import { ModelPlayer } from './model-player.ts';
@@ -68,7 +68,7 @@ export function playFamily(content: GameContent, habit: Habit, number: number, d
         if (!guest) p.run({ type: 'sys.seeds', seeds: familySeeds(number, p) });
         if (order) p.run({ type: 'sys.purchase', offer: order.id, orderId: `${number}-${day}-${order.id}` });
         collect(p);
-        goOut(p, { meters, sofa: rain, route: new Rng(number * 31 + day) }, unpack);
+        goOut(p, { meters, sofa: rain, route: new Rng(number * 31 + day) }, { unpack, rest });
         p.now += 5 * MINUTE;
         p.run({ type: 'outing.end' });
         atHome(p);

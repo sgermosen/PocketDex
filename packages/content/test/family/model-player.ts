@@ -16,6 +16,7 @@ import {
   currentStage,
   execute,
   matchesPurify,
+  matchOpen,
   MINUTE,
   newPlayer,
   peekStage,
@@ -178,6 +179,12 @@ export class ModelPlayer {
         (o.kind === 'feeling' && o.mood === s.mood),
     );
     return wanted ? 2 : s.rarity === 'common' ? 1 : 1.5;
+  }
+
+  /** What the path shows: the open stage, and whether its Cheer-Off can start. */
+  nextStep(): string {
+    const stage = this.stage();
+    return stage ? `${stage.def.id} ${matchOpen(this.state, stage.def, stage.progress)}` : '';
   }
 
   /** The open stage with its progress. null when the globe is finished. */

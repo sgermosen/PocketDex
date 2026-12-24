@@ -7,8 +7,8 @@ export const species = inFestival('popsicle-parade', 349, [
   ...family({ element: 'frost', mood: 'curious', seal: 'drop', treat: 'blueberry', ring: 0, build: 'bright' }, [
     {
       id: 'azulolly', name: 'Azulolly', tint: ['#1c86ff', '#c9efff'],
-      moment: 'Born at the ice-cream stall, when somebody looked at thirty flavours for a very long time and said: "Blue."',
-      mischief: 'Looks for its fruit in every garden. Blueberries are purple inside. It has checked.',
+      moment: 'Born at the ice-cream stall, when somebody looked at all twenty flavours for a very long time and said: "Blue."',
+      mischief: 'Looks for its fruit in every garden. Blueberries are only blue on the outside. It has checked.',
       gift: 'Tastes exactly like its colour. Nobody has ever been able to explain how.',
       askTogether: 'What does blue taste like? And what does Monday taste like?',
       trick: ['glow', 'As Blue as Blue'],

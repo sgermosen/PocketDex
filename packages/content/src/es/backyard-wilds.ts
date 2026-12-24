@@ -65,8 +65,8 @@ export const globe: GlobeText = {
       title: 'La gran carrera de caracoles',
       match: 'Duelo a paso de caracol',
       intro: [
-        /* hurry */ '¡Una carrera! ¡Por fin algo sensato! ¡Preparados, listos, ya! ... ¿Por qué no sale nadie?',
-        /* rushling */ '¡Siguiente! ¡Siguiente! Siguien... oh. Tiene ojitos en dos palitos.',
+        /* hurry */ '¡Una carrera! ¡Por fin algo sensato! ¡Preparados, listos, ya!... ¿Por qué no sale nadie?',
+        /* rushling */ '¡Siguiente! ¡Siguiente! Sigui... oh. Tiene ojitos en dos palitos.',
       ],
       outro: [
         /* hurry */ '¡Cuatro horas para un metro! Yo tuve un caracol. Llegó en último lugar, y yo aplaudí hasta que... ¡No hay tiempo! ¡Me voy, me voy, me fui!',
@@ -261,14 +261,14 @@ export const globe: GlobeText = {
     },
     ladderador: {
       // The name stays: in Spanish it sounds like "ladrador", a dog that likes to bark.
-      moment: 'Nació debajo del árbol, cuando una vecina subió por la cometa, un vecino sostuvo la escalera y otros nueve opinaron.',
+      moment: 'Nació debajo del árbol, cuando una vecina subió a rescatar la cometa, un vecino sostuvo la escalera y otros nueve opinaron.',
       mischief: 'En cuanto pones un pie, mueve la cola con todo el cuerpo. Nadie puede subir por una escalera contenta.',
       gift: 'Por ti no mueve ni un escalón. En una escalera tan contenta, eso es amor.',
       askTogether: '¿A quién llamas cuando algo se atasca de verdad?',
       trick: 'Un escalón más',
     },
     branchive: {
-      moment: 'Nació después de una tormenta, cuando bajo el viejo árbol aparecieron tres veranos: una pelota, una cometa y un zapato izquierdo.',
+      moment: 'Nació después de una tormenta, cuando del viejo árbol cayeron tres veranos: una pelota, una cometa y un zapato izquierdo.',
       mischief: 'No suelta nada, por si acaso. Desde marzo tiene la gorra del cartero.',
       gift: 'Te guarda una rama libre, justo a tu altura.',
       askTogether: '¿Qué perdimos por ahí que todavía nos está esperando?',
@@ -311,14 +311,14 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ zucchini season
     zucchinini: {
       moment: 'Nació el día en que al primer calabacín lo pesaron, lo midieron y le tomaron fotos, como a un bebé.',
-      mischief: 'Le cuenta a toda la calle que creció solito. Se le olvida contar quién lo regó.',
+      mischief: 'Le cuenta a toda la calle que creció solito. Se le olvida decir quién lo regó.',
       gift: 'Aplaude todo lo que haces por primera vez, aunque sea algo chiquito.',
       askTogether: '¿Qué hiciste esta semana sin ayuda de nadie?',
       trick: 'Foto de bebé',
     },
     zuccolosso: {
       moment: 'Nació después de la sopa de calabacín, el pastel de calabacín y el helado de calabacín, cuando los vecinos se escondieron detrás del sofá.',
-      mischief: 'Toca el timbre, se pone un lazo y jura que es un regalo.',
+      mischief: 'Se pone un lazo, toca el timbre y jura que es un regalo.',
       gift: 'Alcanza para toda la calle. Y para la calle de al lado también.',
       askTogether: '¿Qué tenemos de sobra, y a quién le gustaría un poco?',
       trick: '¡Llévate otro!',
@@ -383,7 +383,7 @@ export const globe: GlobeText = {
       trick: 'Tango de zanahoria',
     },
     compozart: {
-      moment: 'Nació debajo de la tapa del compost, que solo se atreve a levantar la persona más valiente de la familia.',
+      moment: 'Nació debajo de la tapa del compost, esa que solo levanta la persona más valiente de la familia.',
       mischief: 'Dirige sus olores como una orquesta. El repollo viejo tiene un solo.',
       gift: 'Toma las sobras de un mal día y las convierte en tierra buena y calentita.',
       askTogether: 'Si un repollo viejo tocara en una banda, ¿cómo sonaría?',

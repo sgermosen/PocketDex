@@ -231,6 +231,13 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   }
   const sold = new Set(raw.offers.flatMap((o) => o.grants.flatMap((g) => (g.type === 'cosmetic' ? [g.id] : []))));
   for (const c of raw.cosmetics) if ((c.source === 'shop' || c.source === 'pass') && !sold.has(c.id)) error(`cosmetic ${c.id}`, 'is a shop item but no offer contains it');
+  const looksIn = (lists: Grant[][]): Set<string> => new Set(lists.flatMap((list) => list.flatMap((g) => (g.type === 'cosmetic' ? [g.id] : []))));
+  const fromStages = looksIn(raw.realms.flatMap((r) => r.stages.flatMap((s) => [s.rewards, s.bonusRewards ?? []])));
+  const fromFestivals = looksIn(raw.events.flatMap((e) => e.quests.map((q) => q.rewards)));
+  for (const c of raw.cosmetics) {
+    if (c.source === 'stage' && !fromStages.has(c.id)) error(`cosmetic ${c.id}`, 'is a stage present but no stage gives it');
+    if (c.source === 'event' && !fromFestivals.has(c.id)) error(`cosmetic ${c.id}`, 'is a festival present but no festival quest gives it');
+  }
   for (const pool of raw.seedPools) if (!pool.species.length) error(`seed pool ${pool.id}`, 'is empty');
   for (const id of raw.starters) if (species.get(id)?.stage !== 1) error(`starter ${id}`, 'must be the first form of a family');
   return problems;
