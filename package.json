@@ -29,6 +29,8 @@
     "content:check": "tsx tools/content-check.ts",
     "simulate": "tsx tools/simulate.ts",
     "tasks": "node tools/tasks.mjs",
+    "album": "tsx tools/album-page/build.ts",
+    "licences": "node tools/licences.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:check"
   },
   "devDependencies": {
