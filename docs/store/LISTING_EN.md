@@ -1,6 +1,6 @@
 # Store listing · English
 
-Every box is ready to paste. Limits, sources and words that are never used: [README](README.md). After each change: `npx tsx docs/store/check.ts`.
+Every box is ready to paste. Limits, sources and words that are never used: [README](README.md). After each change: `npm run store:check`.
 
 **Languages:** App Store _English (U.S.)_ as the main language. Google Play _English (United States)_ as the default language.
 

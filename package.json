@@ -41,6 +41,7 @@
     "album": "tsx tools/album-page/build.ts",
     "legal": "node tools/legal-texts.mjs",
     "licences": "node tools/licences.mjs",
+    "store:check": "tsx docs/store/check.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:check"
   },
   "devDependencies": {
