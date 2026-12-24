@@ -15,7 +15,7 @@ export const species = inRealm('dreamlight-library', 281, [
     },
     {
       id: 'pageturnip', name: 'Pageturnip', tint: ['#8e5bb0', '#fbf2dd'],
-      moment: 'Born when somebody said "All right, one more chapter" and secretly checked how long it was.',
+      moment: 'Born from "All right, one more chapter", said by a grown-up who had secretly checked how long it was.',
       mischief: 'Grows one page longer every time you look at the clock.',
       gift: 'Always finds one more page when you really, really need one.',
       askTogether: 'Which story was over much too soon?',
@@ -45,16 +45,16 @@ export const species = inRealm('dreamlight-library', 281, [
       id: 'shineanigan', name: 'Shineanigan', tint: ['#4a5fb5', '#ffdf8a'],
       moment: 'Born when the door opened, the light was out, and two eyes were shut far too tightly.',
       mischief: 'Snores loudly to prove that it is asleep, and turns a page between two snores.',
-      gift: 'Keeps your secret warm until you are ready to tell it.',
+      gift: 'Lifts a corner of the blanket for you, even if you only came in to say "Go to sleep!"',
       askTogether: 'Where is the best hiding place at home?',
       trick: ['peekaboo', 'Fast Asleep'],
     },
     {
       id: 'wattaknight', name: 'Wattaknight', tint: ['#c2703a', '#ffe9a8'], mood: 'sleepy', seal: 'zigzag', ring: 1, build: 'sturdy',
-      moment: 'Born when somebody who had known about the torch all along quietly put in new batteries.',
+      moment: 'Born the night somebody who had always known about the torch quietly put new batteries in it.',
       mischief: 'Guards the corridor in metal slippers. Clank. Clank. Shh. Clank.',
       gift: 'Knows everything, says nothing, and leaves the door open a crack.',
-      askTogether: 'Who looks after us without saying a word about it?',
+      askTogether: 'Which secret of yours do you think I already know?',
       trick: ['sparks', 'Full Battery'], needs: { hearts: 4, when: 'night' },
     },
   ]),
@@ -80,9 +80,9 @@ export const species = inRealm('dreamlight-library', 281, [
     {
       id: 'everybodear', name: 'Everybodear', tint: ['#d4dcf7', '#d9476f'], mood: 'silly', seal: 'infinity', ring: 1,
       moment: 'Born the evening Grandma said: "Mine was called Captain Soup." Two invisible friends shook hands.',
-      mischief: 'Needs nine empty chairs and says that they are all taken.',
+      mischief: 'Gets on the bus as three hats and asks for seventeen tickets.',
       gift: 'Sits down next to whoever is sitting alone.',
-      askTogether: 'Who could we invite to play with us?',
+      askTogether: 'What do you say when you want to make a new friend?',
       trick: ['split', 'Everybody Here'], needs: { hearts: 4, when: 'together' },
     },
   ]),
@@ -91,10 +91,10 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'tune', mood: 'curious', seal: 'circle', treat: 'mango-cube', ring: 0, build: 'zippy' }, [
     {
       id: 'alphacrobat', name: 'Alphacrobat', tint: ['#6a4fa3', '#f7b7c8'], seal: 'moon',
-      moment: 'Born when a whole book was read aloud by somebody who cannot read yet. The book was upside down.',
+      moment: 'Born from a whole book, read aloud by somebody who cannot read yet. It was upside down.',
       mischief: 'Turns every book around and says that YOU are holding it wrong.',
       gift: 'Tells you what the pictures say. The pictures say a lot.',
-      askTogether: 'Which book do you know by heart?',
+      askTogether: 'What story could your shoes tell about today?',
       trick: ['backflip', 'Upside-Down Story'],
     },
     {
@@ -118,8 +118,8 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ wishes
   ...family({ element: 'shine', mood: 'gloomy', seal: 'star', treat: 'cinnamon-star', ring: 1, daypart: 'dusk', build: 'bright' }, [
     {
-      id: 'almostar', name: 'Almostar', tint: ['#dfe6f2', '#f4b93c'], rarity: 'uncommon',
-      moment: 'Born when somebody wished on a shooting star that was really an aeroplane. It counted anyway.',
+      id: 'staroplane', name: 'Staroplane', tint: ['#dfe6f2', '#f4b93c'], rarity: 'uncommon',
+      moment: 'Born from a wish on a shooting star that was really an aeroplane. It counted anyway.',
       mischief: 'Blinks red, green, red, and hopes that nobody looks too closely.',
       gift: 'Takes your wish on board and lands it safely.',
       askTogether: 'Which small wish could we make come true today?',
@@ -135,10 +135,10 @@ export const species = inRealm('dreamlight-library', 281, [
     },
     {
       id: 'generostar', name: 'Generostar', tint: ['#ffd659', '#e86a7d'], rarity: 'epic', mood: 'shy', ring: 2,
-      moment: 'Born when somebody had exactly one wish and spent it on somebody else.',
+      moment: 'Born when somebody had one single wish and spent it on the neighbour’s lost cat. It was back for breakfast.',
       mischief: 'Gives everything away: its scarf, its lunch, your umbrella.',
       gift: 'Gives you one point of its star and says that four are plenty.',
-      askTogether: 'What would you wish for somebody else?',
+      askTogether: 'What can you give away and still keep?',
       trick: ['fireworks', 'One for You'], needs: { hearts: 4, item: 'star-bookmark' },
     },
   ]),
@@ -147,15 +147,15 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'breeze', mood: 'curious', seal: 'spiral', treat: 'lemon-drop', ring: 0, build: 'zippy' }, [
     {
       id: 'whyvern', name: 'Whyvern', tint: ['#57b0e3', '#fff0c9'], rarity: 'uncommon',
-      moment: 'Born from the fourteenth "Why?" in a row, two seconds after the answer to the thirteenth.',
-      mischief: 'Breathes questions instead of fire. It never runs out.',
-      gift: 'Finds the one "why" that nobody has asked yet.',
+      moment: 'Born from the thirty-first "Why?" in a row, two seconds after the answer to the thirtieth.',
+      mischief: 'Breathes questions instead of fire. "But why not fire?" it asks.',
+      gift: 'Waits for the answer with you, even if it takes until you are forty.',
       askTogether: 'What have you always wanted to know?',
       trick: ['puff', 'Why, Why, Why'],
     },
     {
       id: 'whatiffin', name: 'Whatiffin', tint: ['#f0c04a', '#4fa79b'], rarity: 'rare', ring: 1,
-      moment: 'Born halfway up a hill from the words: "What if cats could drive? What if they already do?"',
+      moment: 'Born at a red traffic light, from the words: "What if cats could drive? What if they already do?"',
       mischief: 'Puts wings on everything, just to see. The toaster is still up there.',
       gift: 'Turns "That will never work" into "What if it did?"',
       askTogether: 'If animals could talk for one day, who would you ask first?',
@@ -163,7 +163,7 @@ export const species = inRealm('dreamlight-library', 281, [
     },
     {
       id: 'idunnocorn', name: 'Idunnocorn', tint: ['#f3eef9', '#b9803f'], rarity: 'epic', treat: 'popcorn', ring: 2, build: 'sturdy',
-      moment: 'Born when the big sister who knows everything said: "I do not know. Let us find out."',
+      moment: 'Born the day the big sister who knows everything said: "I do not know. Let us find out."',
       mischief: 'Shrugs at every question. It has very strong shoulders by now.',
       gift: 'Goes with you to look. That is the best part of any answer.',
       askTogether: 'What do you know that I do not know?',
@@ -177,21 +177,21 @@ export const species = inRealm('dreamlight-library', 281, [
       id: 'skipgoat', name: 'Skipgoat', tint: ['#f5ead2', '#c8402f'],
       moment: 'Born when a tired voice skipped two pages and a small voice said: "You forgot the goat."',
       mischief: 'Eats the pages you wanted to skip, so that nobody can prove anything.',
-      gift: 'Knows the whole book by heart and brings back the part you lost.',
+      gift: 'Makes sure that everybody in the story gets home safely. Also the goat.',
       askTogether: 'Which part of a story must never be left out?',
       trick: ['sneeze', 'Paper Sneeze'],
     },
     {
-      id: 'dramadary', name: 'Dramadary', tint: ['#d8a05e', '#9c2740'], mood: 'scared', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'bright',
-      moment: 'Born from "Do the voices!", on the night the bear spoke like the frog and everybody noticed.',
-      mischief: 'Needs a curtain, a spotlight and a long pause to say "Pass the salt."',
+      id: 'lullawolf', name: 'Lullawolf', tint: ['#6b6178', '#e3b25f'], mood: 'scared', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'bright',
+      moment: 'Born from "Do the voices!", on the evening the big bad wolf sounded exactly like Grandpa.',
+      mischief: 'Huffs, puffs, and then says sorry to the house.',
       gift: 'Has a voice for every character, and a very soft one just for you.',
       askTogether: 'Whose voice can you do best?',
       trick: ['notes', 'All the Voices'],
     },
     {
       id: 'siestory', name: 'Siestory', tint: ['#8c2f3f', '#f3e3bd'], mood: 'sleepy', seal: 'triangle', treat: 'warm-milk', ring: 1,
-      moment: 'Born when the reader fell asleep in mid-sentence, and the dragon suddenly had to pay for parking.',
+      moment: 'Born when the reader nodded off, kept on talking, and the dragon suddenly had to pay for parking.',
       mischief: 'Drops onto your nose at page three, always pointy corner first.',
       gift: 'Goes on telling the story in your dream, from the right page.',
       askTogether: 'Who falls asleep first when we read together?',
@@ -202,20 +202,20 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ carried to bed
   ...family({ element: 'dream', mood: 'sleepy', seal: 'circle', treat: 'marshmallow', ring: 0, daypart: 'dusk', build: 'sturdy' }, [
     {
-      id: 'potatonap', name: 'Potatonap', tint: ['#c79a5f', '#5a78b8'],
-      moment: 'Born in a parked car, when somebody pretended to be asleep in order to be carried to bed.',
-      mischief: 'Has eleven eyes. Ten of them are closed.',
+      id: 'winkatato', name: 'Winkatato', tint: ['#c79a5f', '#5a78b8'],
+      moment: 'Born on the back seat, right outside our door, when somebody was suddenly much too asleep to walk.',
+      mischief: 'Has nine eyes. Eight of them are closed.',
       gift: 'Gets heavier and heavier until you have to hold it with both arms.',
       askTogether: 'When did you last pretend to be asleep?',
       trick: ['wink', 'One Eye Open'],
     },
     {
-      id: 'hippotato', name: 'Hippotato', tint: ['#96709f', '#6fa0d8'], mood: 'gloomy', seal: 'heart', ring: 1,
-      moment: 'Born halfway up the stairs, when the one who was carrying said: "You are much too big to be carried."',
-      mischief: 'Wants to sit on your lap. So far, one foot fits.',
+      id: 'sackatato', name: 'Sackatato', tint: ['#9a83bf', '#e3b76f'], mood: 'silly', seal: 'heart', ring: 1,
+      moment: 'Born halfway up the stairs, over a shoulder, as a sack of potatoes. The sack was giggling.',
+      mischief: 'Goes floppy the moment you pick it up, and weighs as much as a sofa.',
       gift: 'Carries you, for a change. You may close your eyes.',
       askTogether: 'Where would you like to be carried to?',
-      trick: ['grow', 'Up, Please!'], needs: { when: 'walked1km' },
+      trick: ['grow', 'Sack of Giggles'], needs: { when: 'walked1km' },
     },
   ]),
 
@@ -223,7 +223,7 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'tune', mood: 'silly', seal: 'circle', treat: 'strawberry', ring: 0, build: 'zippy' }, [
     {
       id: 'hoppitopter', name: 'Hoppitopter', tint: ['#e64b3c', '#ffd84d'],
-      moment: 'Born when a small brother said "hoppitopter" and nobody in the family ever used the right word again.',
+      moment: 'Born the day a small brother said "hoppitopter". Nobody in the family has used the right word since.',
       mischief: 'Takes off, hops twice, and lands in the butter.',
       gift: 'Collects all the wrong words that are better than the right ones.',
       askTogether: 'Which word did you say wrong when you were little?',
@@ -231,9 +231,9 @@ export const species = inRealm('dreamlight-library', 281, [
     },
     {
       id: 'vocabulorry', name: 'Vocabulorry', tint: ['#2f7fc1', '#f7a531'], ring: 1, build: 'sturdy',
-      moment: 'Born when a visitor needed a translator at dinner, because the whole family was speaking Family.',
+      moment: 'Born at dinner, when a visitor needed a translator because the whole family was speaking Family.',
       mischief: 'Delivers a "thingy" to the "whatsit" and parks on the "you know".',
-      gift: 'Carries all our words home, so that none of them gets lost.',
+      gift: 'Brings back the words you have grown out of. They still fit.',
       askTogether: 'Which word do only we understand?',
       trick: ['confetti', 'Word Delivery'], needs: { when: 'together' },
     },
@@ -252,7 +252,7 @@ export const species = inRealm('dreamlight-library', 281, [
     {
       id: 'elephands', name: 'Elephands', tint: ['#5b4a9c', '#ffb45c'], ring: 1, build: 'sturdy',
       moment: 'Born after a whole winter of practice, when everybody shouted at once: "An elephant!"',
-      mischief: 'Wants to be bigger and stands in front of the lamp until nobody can see anything.',
+      mischief: 'Steps closer and closer to the lamp until the whole room is elephant.',
       gift: 'Shows you how tall you are when the light is on your side.',
       askTogether: 'What did you have to practise for a long time?',
       trick: ['grow', 'Big as the Wall'],
@@ -263,8 +263,8 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'breeze', mood: 'scared', seal: 'drop', treat: 'blueberry', ring: 0, build: 'bright' }, [
     {
       id: 'prunaut', name: 'Prunaut', tint: ['#7b3a52', '#bfe9f2'],
-      moment: 'Born in a bath that had gone cold, because somebody was thinking about where space ends.',
-      mischief: 'Stays in until it is nothing but wrinkles, and then asks for more hot water.',
+      moment: 'Born in a bath that had gone cold, because the small person in it was thinking about where space ends.',
+      mischief: 'Says that its wrinkles come from the speed of light. They come from the bath.',
       gift: 'Explains the whole universe to you with one sponge and a lot of foam.',
       askTogether: 'What do you think is behind the last star?',
       trick: ['float', 'Weightless'],
@@ -283,7 +283,7 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'dream', mood: 'gloomy', seal: 'infinity', treat: 'rice-ball', ring: 0 }, [
     {
       id: 'justaminnow', name: 'Justaminnow', tint: ['#e7c27a', '#37a6b8'],
-      moment: 'Born from "Just a minute!", which was said at three o’clock. It is now half past four.',
+      moment: 'Born from "Just a minute!", which was said at three o’clock. It is now nearly bedtime.',
       mischief: 'Turns the hourglass over just before the end. Every time.',
       gift: 'Gives you a real minute. It is longer than you think.',
       askTogether: 'What could we do together in exactly one minute?',
@@ -303,7 +303,7 @@ export const species = inRealm('dreamlight-library', 281, [
   ...family({ element: 'breeze', mood: 'jumpy', seal: 'zigzag', treat: 'popcorn', ring: 1, build: 'zippy' }, [
     {
       id: 'promaybe', name: 'Promaybe', tint: ['#4fa38f', '#f0b45a'],
-      moment: 'Born from "We will see." One of them heard yes. The other one had meant no.',
+      moment: 'Born from "We will see." The small one heard yes. The big one had meant no.',
       mischief: 'Nods and shakes its head at the same time, until it is completely dizzy.',
       gift: 'Turns a maybe into a day with a name. Sunday, for example.',
       askTogether: 'Which "maybe" are you still waiting for?',
@@ -322,7 +322,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ singles: already exactly right
   ...single({ element: 'shine', mood: 'grumpy', seal: 'infinity', treat: 'corn-cake', ring: 1, build: 'bright' }, {
     id: 'squintillion', name: 'Squintillion', tint: ['#c2452f', '#d9f3ff'],
-    moment: 'Born when a menu was held further and further away, until the arms were simply too short.',
+    moment: 'Born in a restaurant, when the menu was held further and further away until the arms were too short.',
     mischief: 'Reads "soap of the day" and orders two bowls.',
     gift: 'Holds the world exactly as far away as you need it.',
     askTogether: 'What can you see better than I can?',
@@ -330,7 +330,7 @@ export const species = inRealm('dreamlight-library', 281, [
   }),
   ...single({ element: 'breeze', mood: 'grumpy', seal: 'spiral', treat: 'lemon-drop', ring: 0, build: 'zippy' }, {
     id: 'windnocent', name: 'Windnocent', tint: ['#eef6fb', '#b98a4e'],
-    moment: 'Born when a door slammed and four people said at the same time: "That was the wind!"',
+    moment: 'Born from one slammed door and four people who all said: "That was the wind!"',
     mischief: 'Goes from room to room and demands an apology. Every door slams behind it.',
     gift: 'Closes every door so gently that the baby sleeps on.',
     askTogether: 'When did you get the blame for something you did not do?',
@@ -338,7 +338,7 @@ export const species = inRealm('dreamlight-library', 281, [
   }),
   ...single({ element: 'tune', mood: 'sleepy', seal: 'circle', treat: 'warm-milk', ring: 0, build: 'sturdy' }, {
     id: 'monotome', name: 'Monotome', tint: ['#cdbfa5', '#8f8672'],
-    moment: 'Born when nothing else worked, and somebody read the washing machine manual aloud.',
+    moment: 'Born the night nothing else worked, and two very tired dads took turns reading the washing machine manual.',
     mischief: 'Chapter four: the lint filter. Chapter five: more about the lint filter.',
     gift: 'Is so wonderfully boring that even tomorrow’s worries fall asleep.',
     askTogether: 'What is the most boring thing you can think of?',
@@ -358,7 +358,7 @@ export const species = inRealm('dreamlight-library', 281, [
     mischief: 'Smells a little stronger with every chapter.',
     gift: 'Keeps your page. You can find it in the dark, with your nose.',
     askTogether: 'What could we use as a bookmark right now?',
-    trick: ['sneeze', 'Strong Cheese'],
+    trick: ['sneeze', 'Smelly Bookmark'],
   }),
 
   // ------------------------------------------------------------ guardian and legend
@@ -372,7 +372,7 @@ export const species = inRealm('dreamlight-library', 281, [
   }),
   ...legend({ element: 'tune', mood: 'shy', seal: 'heart', treat: 'jam-sandwich', daypart: 'dusk', build: 'bright' }, {
     id: 'tock', name: 'Tock', tint: ['#e5484f', '#ffe2a8'],
-    moment: 'Born when a boy of seven painted a heart on a broken clock and said: "Now it is always time to play."',
+    moment: 'Born the day a boy of seven painted a heart on a broken clock and said: "Now it is always time to play."',
     mischief: 'Says "tock" and waits for somebody to say "tick".',
     gift: 'Sits on your knee, and suddenly there is enough time.',
     askTogether: 'What shall we do today without looking at the clock?',
@@ -405,14 +405,14 @@ export const realm: RealmDef = {
   intro: [
     { speaker: 'nana', face: 'calm', text: 'The Dreamlight Library. It has no roof, because good stories need room upwards.' },
     { speaker: 'wick', face: 'surprised', text: 'The moon has a page corner! But look, all the books are so... thin?' },
-    { speaker: 'hurry', face: 'proud', text: 'Once upon a time, the end! I shortened every story. Saves nine minutes a night!' },
+    { speaker: 'hurry', face: 'proud', text: 'Thawed! All six watches! So: once upon a time, the end! I shortened every story. Saves nine minutes a night!' },
     { speaker: 'nana', face: 'calm', text: 'Funny. When he was seven, he wanted one more chapter every night. He and his little clock.' },
   ],
   outro: [
     { speaker: 'tock', face: 'happy', text: 'Tock.' },
     { speaker: 'hurry', face: 'surprised', text: '...Tick? It is you! I ran to look for you. Then I forgot why, and only the running was left.' },
     { speaker: 'nana', face: 'happy', text: 'Take off your watches, my boy. The soup is hot, and your chair is still your chair.' },
-    { speaker: 'wick', face: 'laughing', text: 'Six watches off! And then he asked for seconds. Of SOUP! Now he walks along the edge with Tock. Slowly.' },
+    { speaker: 'wick', face: 'laughing', text: 'Six watches off! And then he asked for seconds. Of SOUP! Now he goes for walks with Tock. Slowly. Wave if you meet them!' },
   ],
   stages: [
     {
@@ -420,30 +420,30 @@ export const realm: RealmDef = {
       goals: [{ kind: 'walk', meters: 1400 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'Every story starts with a first step. I hold the light, you do the feet.' }],
-      rewards: [{ type: 'buttons', amount: 110 }, { type: 'item', id: 'honey-toast', qty: 3 }],
+      rewards: [{ type: 'buttons', amount: 130 }, { type: 'item', id: 'honey-toast', qty: 3 }],
     },
     {
       id: 'dl-02', title: 'You Forgot the Goat', kind: 'purify',
       goals: [{ kind: 'purify', count: 3 }],
       bonus: [{ kind: 'feeling', count: 2 }, { kind: 'softspot', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Somebody skipped two pages. Do you hear that? That is a very offended goat.' }],
-      rewards: [{ type: 'thread', amount: 110 }, { type: 'item', id: 'cinnamon-star', qty: 3 }],
+      rewards: [{ type: 'thread', amount: 130 }, { type: 'item', id: 'cinnamon-star', qty: 3 }],
     },
     {
       id: 'dl-03', title: 'Down in the Ink', kind: 'well',
       goals: [{ kind: 'well', count: 4 }],
       bonus: [{ kind: 'walk', meters: 1800 }, { kind: 'feed', count: 3 }],
-      rewards: [{ type: 'item', id: 'seed-bright', qty: 1 }, { type: 'buttons', amount: 110 }],
+      rewards: [{ type: 'item', id: 'seed-bright', qty: 1 }, { type: 'buttons', amount: 130 }],
       outro: [
-        { speaker: 'tock', face: 'calm', text: 'Tock.' },
-        { speaker: 'wick', face: 'surprised', text: 'Did that well just say something? It was very short, but it was something.' },
+        { speaker: 'narrator', face: 'calm', text: 'Something at the bottom of the well says, very quietly: "Tock."' },
+        { speaker: 'wick', face: 'surprised', text: 'Did that well just say "tock"? Wells do not say "tock". Wells say "plop".' },
       ],
     },
     {
       id: 'dl-04', title: 'Story Hour in Ten Seconds', kind: 'match',
       goals: [{ kind: 'purify', count: 3 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'together', count: 2 }],
-      match: { id: 'dl-04-m', name: 'Story Hour Cheer-Off', foes: [{ speciesId: 'skipgoat', level: 24 }, { speciesId: 'readish', level: 24 }, { speciesId: 'dramadary', level: 25 }] },
+      match: { id: 'dl-04-m', name: 'Story Hour Cheer-Off', foes: [{ speciesId: 'skipgoat', level: 24 }, { speciesId: 'readish', level: 24 }, { speciesId: 'lullawolf', level: 25 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Sit, listen, the end! Story hour takes ten seconds now. Rushlings, hand out the endings!' },
         { speaker: 'rushling', face: 'worried', text: 'Next! Next! Ne... wait. What happened to the goat?' },
@@ -453,7 +453,7 @@ export const realm: RealmDef = {
         { speaker: 'hurry', face: 'surprised', text: 'They want to know what happens NEXT? That is MY word! Must dash!' },
         { speaker: 'wick', face: 'laughing', text: 'He forgot his library book. It is forty years late!' },
       ],
-      rewards: [{ type: 'buttons', amount: 150 }, { type: 'thread', amount: 140 }],
+      rewards: [{ type: 'buttons', amount: 200 }, { type: 'thread', amount: 170 }],
     },
     {
       id: 'dl-05', title: 'A Page Worth Keeping', kind: 'care',
@@ -461,28 +461,28 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'hearts', count: 1 }, { kind: 'walk', meters: 1600 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Look, a drawing in his old book. A small boy, and a clock with a heart. We will keep that page.' }],
       outro: [{ speaker: 'wick', face: 'surprised', text: 'A star bookmark! It marks the best page. Some friends need one for their Glow-Up.' }],
-      rewards: [{ type: 'item', id: 'star-bookmark', qty: 1 }, { type: 'thread', amount: 140 }],
+      rewards: [{ type: 'item', id: 'star-bookmark', qty: 1 }, { type: 'thread', amount: 170 }],
     },
     {
       id: 'dl-06', title: 'Across the Bookmark Bridge', kind: 'walk',
       goals: [{ kind: 'walk', meters: 3800 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 4 }, { kind: 'ribbon', count: 2, seal: 'moon' }],
       intro: [{ speaker: 'wick', face: 'worried', text: 'A ribbon over a canyon of books! I would close my eyes, but then it gets dark for both of us.' }],
-      outro: [{ speaker: 'nana', face: 'proud', text: 'That robe suits you. It has eleven pockets, and all of them are for questions.' }],
+      outro: [{ speaker: 'nana', face: 'proud', text: 'That robe suits you. It has twenty pockets, and all of them are for questions.' }],
       rewards: [{ type: 'cosmetic', id: 'outfit-stargazer' }, { type: 'item', id: 'wind-chime', qty: 1 }],
     },
     {
       id: 'dl-07', title: 'The Next Chapter', kind: 'care',
       goals: [{ kind: 'glowup', count: 1 }],
       bonus: [{ kind: 'feed', count: 5 }, { kind: 'walk', meters: 2000 }],
-      intro: [{ speaker: 'nana', face: 'happy', text: 'Friends are like stories. A few hearts, a little thread, and the next chapter begins.' }],
-      rewards: [{ type: 'thread', amount: 220 }, { type: 'item', id: 'story-lamp', qty: 1 }],
+      intro: [{ speaker: 'nana', face: 'happy', text: 'Do not worry when a friend glows up. The small one is still in there, on page one.' }],
+      rewards: [{ type: 'thread', amount: 320 }, { type: 'item', id: 'story-lamp', qty: 1 }],
     },
     {
       id: 'dl-08', title: 'The Fastest Reader in the World', kind: 'match',
       goals: [{ kind: 'walk', meters: 2200 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'feeling', count: 3 }],
-      match: { id: 'dl-08-m', name: 'Reading Room Cheer-Off', foes: [{ speciesId: 'shineanigan', level: 27 }, { speciesId: 'whatiffin', level: 27 }, { speciesId: 'hippotato', level: 28 }] },
+      match: { id: 'dl-08-m', name: 'Reading Room Cheer-Off', foes: [{ speciesId: 'syllabug', level: 27 }, { speciesId: 'shineanigan', level: 27 }, { speciesId: 'pageturnip', level: 28 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Who reads fastest? Turn, turn, turn! It does not matter what it says!' },
         { speaker: 'nana', face: 'calm', text: 'He once looked at one page for a whole afternoon. There was a snail on it.' },
@@ -492,15 +492,15 @@ export const realm: RealmDef = {
         { speaker: 'hurry', face: 'surprised', text: 'Twice? On PURPOSE? I used to... No! No time! Must dash!' },
         { speaker: 'wick', face: 'laughing', text: 'He forgot a Rushling. It is staying until the end of the chapter.' },
       ],
-      rewards: [{ type: 'buttons', amount: 190 }, { type: 'item', id: 'seed-bright', qty: 1 }],
+      rewards: [{ type: 'buttons', amount: 240 }, { type: 'item', id: 'seed-bright', qty: 1 }],
     },
     {
       id: 'dl-09', title: 'A Shelf Full of Friends', kind: 'album',
       goals: [{ kind: 'discover', count: 6 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
-      rewards: [{ type: 'item', id: 'star-bookmark', qty: 1 }, { type: 'item', id: 'looking-glass', qty: 1 }],
+      rewards: [{ type: 'item', id: 'star-bookmark', qty: 2 }, { type: 'item', id: 'looking-glass', qty: 1 }],
       outro: [
-        { speaker: 'tock', face: 'calm', text: 'Tock. Tock.' },
+        { speaker: 'narrator', face: 'calm', text: 'Somewhere behind the highest shelf: "Tock. Tock."' },
         { speaker: 'wick', face: 'surprised', text: 'That was not me. I go fff.' },
       ],
     },
@@ -508,16 +508,16 @@ export const realm: RealmDef = {
       id: 'dl-10', title: 'At the Foot of the Tower', kind: 'match',
       goals: [{ kind: 'walk', meters: 2600 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'levelup', count: 3 }],
-      match: { id: 'dl-10-m', name: 'Tick-Tock Cheer-Off', foes: [{ speciesId: 'justaminnow', level: 29 }, { speciesId: 'promaybe', level: 30 }, { speciesId: 'nowhal', level: 31 }] },
+      match: { id: 'dl-10-m', name: 'Tick-Tock Cheer-Off', foes: [{ speciesId: 'justaminnow', level: 30 }, { speciesId: 'promisunday', level: 31 }, { speciesId: 'nowhal', level: 31 }] },
       intro: [
         { speaker: 'hurry', face: 'worried', text: 'Not the tower! There is nothing up there! Only an old clock and... and nothing else!' },
         { speaker: 'wick', face: 'worried', text: 'His voice wobbled. I know all about wobbling. I am a flame.' },
       ],
       outro: [
         { speaker: 'hurry', face: 'sad', text: 'I lost something once. I do not remember what. I must... walk a little.' },
-        { speaker: 'nana', face: 'calm', text: 'Did you see that? He walked. I have not seen him walk in thirty years.' },
+        { speaker: 'nana', face: 'calm', text: 'Did you see that? He walked. I have not seen him walk since he was seven.' },
       ],
-      rewards: [{ type: 'buttons', amount: 220 }, { type: 'item', id: 'seed-grand', qty: 1 }],
+      rewards: [{ type: 'buttons', amount: 280 }, { type: 'item', id: 'seed-grand', qty: 1 }],
     },
     {
       id: 'dl-11', title: 'When He Was Little', kind: 'together',
@@ -525,10 +525,10 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'purify', count: 5 }, { kind: 'hearts', count: 2 }],
       intro: [
         { speaker: 'nana', face: 'calm', text: 'He was seven, with a clock under his arm. It was broken, and they were never late. Not once.' },
-        { speaker: 'tock', face: 'surprised', text: 'Tock?' },
+        { speaker: 'narrator', face: 'calm', text: 'High up above the shelves, something answers: "Tock?"' },
         { speaker: 'wick', face: 'surprised', text: 'That came from the top of the tower!' },
       ],
-      rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 220 }],
+      rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 280 }],
     },
     {
       id: 'dl-12', title: 'The Hour That Would Not End', kind: 'guardian',
@@ -536,7 +536,7 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'softspot', count: 5 }, { kind: 'together', count: 2 }],
       match: {
         id: 'dl-12-m', name: 'Chronocle', guardian: true,
-        foes: [{ speciesId: 'artichapter', level: 31 }, { speciesId: 'wattaknight', level: 32 }, { speciesId: 'monotome', level: 32 }, { speciesId: 'chronocle', level: 34, toughness: 2.5 }],
+        foes: [{ speciesId: 'artichapter', level: 31 }, { speciesId: 'wattaknight', level: 31 }, { speciesId: 'monotome', level: 32 }, { speciesId: 'chronocle', level: 34, toughness: 2 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'One Count, three Rushlings, one enormous clock! Let us finish this! Quickly!' },
@@ -550,8 +550,8 @@ export const realm: RealmDef = {
         { speaker: 'wick', face: 'laughing', text: 'It is called sitting down. You are a natural.' },
         { speaker: 'narrator', face: 'calm', text: 'Behind the biggest cogwheel, something small has been waiting. You hold out your hand.' },
       ],
-      rewards: [{ type: 'cosmetic', id: 'lantern-moon' }, { type: 'buttons', amount: 450 }, { type: 'item', id: 'seed-grand', qty: 1 }],
-      bonusRewards: [{ type: 'thread', amount: 300 }, { type: 'item', id: 'sun-bottle', qty: 1 }],
+      rewards: [{ type: 'cosmetic', id: 'lantern-moon' }, { type: 'buttons', amount: 550 }, { type: 'item', id: 'seed-grand', qty: 1 }],
+      bonusRewards: [{ type: 'thread', amount: 380 }, { type: 'item', id: 'sun-bottle', qty: 1 }],
     },
   ],
   props: [

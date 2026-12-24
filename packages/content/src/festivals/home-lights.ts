@@ -53,7 +53,7 @@ export const festival: EventDef = {
     { id: 'hl-2', tier: 'event', order: 2, eventId: 'home-lights', title: 'Patience, Please', text: 'Help 2 festival Brumigos.', objective: { kind: 'purify', count: 2, eventId: 'home-lights' }, rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'wind-chime', qty: 1 }] },
     { id: 'hl-3', tier: 'event', order: 3, eventId: 'home-lights', title: 'Set the Table', text: 'Give 6 treats.', objective: { kind: 'feed', count: 6 }, rewards: [{ type: 'thread', amount: 100 }, { type: 'item', id: 'picnic-blanket', qty: 1 }] },
     { id: 'hl-4', tier: 'event', order: 4, eventId: 'home-lights', title: 'Many Hands', text: 'Do 4 things together.', objective: { kind: 'together', count: 4 }, rewards: [{ type: 'buttons', amount: 120 }, { type: 'cosmetic', id: 'ribbon-candlelight' }] },
-    { id: 'hl-5', tier: 'event', order: 5, eventId: 'home-lights', title: 'Somebody Is at the Door', text: 'Help 5 festival Brumigos. Then open the door.', objective: { kind: 'purify', count: 5, eventId: 'home-lights' }, rewards: [{ type: 'buttons', amount: 200 }, { type: 'meet', speciesId: 'hearthold' }] },
+    { id: 'hl-5', tier: 'event', order: 5, eventId: 'home-lights', title: 'Somebody Is at the Door', text: 'Help 5 festival Brumigos. Who could it be?', objective: { kind: 'purify', count: 5, eventId: 'home-lights' }, rewards: [{ type: 'buttons', amount: 200 }, { type: 'meet', speciesId: 'hearthold' }] },
   ],
   bonus: { hearts: 1.5 },
 };

@@ -72,7 +72,7 @@ const items: SharedText['items'] = {
 
   // Helpers
   'looking-glass': { name: 'Lupa de ver lejos', plural: 'Lupas de ver lejos', description: 'Durante 15 minutos ves Brumigos que están lejísimos.' },
-  'memory-lantern': { name: 'Farol de los recuerdos', plural: 'Faroles de los recuerdos', description: 'Llama a un Brumigo de fiesta que todavía no conoces, aunque hoy no haya fiesta.' },
+  'memory-lantern': { name: 'Farol de los recuerdos', plural: 'Faroles de los recuerdos', description: 'Llama a un Brumigo de festival que todavía no conoces, aunque hoy no haya festival.' },
   'cloud-ride': { name: 'Viaje en nube', plural: 'Viajes en nube', description: 'Un Brumigo del borde del globo viene flotando a visitarte.' },
   'lantern-key': { name: 'Llave del farol', plural: 'Llaves del farol', description: 'Abre la meta de caminar de tu etapa. Para semanas de lluvia.' },
 };
