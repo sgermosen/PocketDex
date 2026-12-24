@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import texts from '../../apps/mobile/plugins/texts/en.json' with { type: 'json' };
 import rules from '../../apps/mobile/privacy-rules.json' with { type: 'json' };
 import { androidProblems, iosProblems } from '../native-privacy.mjs';
 
@@ -36,6 +37,7 @@ describe('privacy check of the Android app', () => {
       'declares com.google.firebase.analytics',
     ]);
     expect(check([], CLEAN, 'xxLcom/appsflyer/Tracker;xx')).toEqual(['contains com.appsflyer']);
+    expect(check([], CLEAN, 'xxLcom/google/mlkit/vision/Scanner;xx')).toEqual(['contains com.google.mlkit']);
   });
   it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
     const silent = check([], CLEAN.split('\n').slice(0, 2).join('\n'));
@@ -77,6 +79,16 @@ describe('privacy check of the iOS app', () => {
         rules.ios,
       ),
     ).toEqual([]);
+  });
+  it('accepts the texts that the store wants although the game never asks, but only while they say "never"', () => {
+    const plist = (text: string) => ({
+      NSMicrophoneUsageDescription: text,
+      NSPhotoLibraryUsageDescription: 'The game never looks at your photos.',
+      ViroTelemetryEnabled: false,
+    });
+    const check = (text: string) => iosProblems({ plist: plist(text), frameworks: [] }, rules.ios);
+    expect(check(texts.microphone)).toEqual([]);
+    expect(check('Allow $(PRODUCT_NAME) to use the microphone')).toEqual(['asks for NSMicrophoneUsageDescription']);
   });
   it('refuses microphone, background work and trackers', () => {
     const plist = {

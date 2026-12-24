@@ -10,8 +10,8 @@
       "android.permission.CAMERA": "creatures in the room, never recorded by us",
       "android.permission.VIBRATE": "haptics",
       "android.permission.WAKE_LOCK": "screen stays on during an outing",
-      "android.permission.POST_NOTIFICATIONS": "weekly summary for grown-ups, off by default",
-      "android.permission.RECEIVE_BOOT_COMPLETED": "keeps the weekly summary after a restart",
+      "android.permission.POST_NOTIFICATIONS": "weekly reminder for grown-ups, off by default",
+      "android.permission.RECEIVE_BOOT_COMPLETED": "keeps the weekly reminder after a restart",
       "android.permission.USE_BIOMETRIC": "door to the grown-up area",
       "android.permission.USE_FINGERPRINT": "door to the grown-up area, older phones",
       "com.android.vending.BILLING": "family store",
@@ -32,7 +32,8 @@
       "com.adjust.sdk",
       "com.unity3d.ads",
       "com.applovin",
-      "io.sentry"
+      "io.sentry",
+      "com.google.mlkit"
     ]
   },
   "ios": {
@@ -42,6 +43,10 @@
       "NSMotionUsageDescription": "steps",
       "NSFaceIDUsageDescription": "door to the grown-up area",
       "NSPhotoLibraryAddUsageDescription": "saves a photo when a grown-up wants it"
+    },
+    "neverAsked": {
+      "NSPhotoLibraryUsageDescription": "the store wants a text because the photo library could ask. Ours says that the game never looks",
+      "NSMicrophoneUsageDescription": "the store wants a text because the AR library could ask. Ours says that the game never listens"
     },
     "backgroundModes": [],
     "mustBeOff": {

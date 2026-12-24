@@ -2,13 +2,12 @@
 import type { ServerMessage } from '@game/core';
 import { languageOf } from '@game/i18n';
 import { backstage, services } from '../services/index.ts';
-import { SECURE } from '../services/shared/keys.ts';
 import { watchForeground } from './foreground.ts';
+import { emptyVaultOfFreshInstallation } from './fresh-installation.ts';
 import { engine, payments, useDevice, useGame, useSession, useWorld } from './index.ts';
 
 const { game, device, session, world, party } = engine;
 
-const INSTALLED = 'installed';
 const TICK_MS = 30_000;
 /** Whoever was away longer than this has probably given the phone to somebody else. */
 const AWAY_MS = 60_000;
@@ -19,12 +18,6 @@ const quietly = (job: Promise<unknown>): void => {
     if (__DEV__) console.info('Later:', error);
   });
 };
-
-async function freshInstallation(): Promise<void> {
-  if (await services.local.get(INSTALLED)) return;
-  await Promise.all(Object.values(SECURE).map((key) => services.secure.remove(key)));
-  await services.local.set(INSTALLED, true);
-}
 
 function hear(message: ServerMessage): void {
   party.hear(message);
@@ -54,7 +47,7 @@ export function startStores(): Promise<void> {
 }
 
 async function start(): Promise<void> {
-  await freshInstallation();
+  await emptyVaultOfFreshInstallation(services.local, services.secure);
   await backstage.vault.load();
   await device.open();
   await session.open();
