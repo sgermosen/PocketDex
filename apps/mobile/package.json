@@ -9,8 +9,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "prebuild": "expo prebuild",
-    "web": "expo start --web",
-    "export:web": "expo export --platform web --output-dir dist-harness",
+    "web": "node scripts/harness.mjs start",
+    "export:web": "node scripts/harness.mjs export",
     "doctor": "expo-doctor"
   },
   "dependencies": {

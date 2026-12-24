@@ -42,6 +42,7 @@
     "legal": "node tools/legal-texts.mjs",
     "licences": "node tools/licences.mjs",
     "store:check": "tsx docs/store/check.ts",
+    "privacy:check": "node apps/mobile/scripts/check-privacy.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:check"
   },
   "devDependencies": {

@@ -8,7 +8,12 @@
 #   PLAY_SERVICE_ACCOUNT                      JSON key that may only "release apps to testing tracks"
 #   APPLE_TEAM_ID, APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_PRIVATE_KEY   App Store Connect API key (App Manager)
 #   OPERATOR_ENV                              the content of infra/operator.env: names and addresses for the legal texts
-# Variables of the environment: API_URL. Where to get everything: docs/DEPLOYMENT.md.
+#   ASSET_SIGNING_KEY                         the key that signs models and sounds, from "keys"
+# And three variables of the repository (not of the environment):
+#   API_URL                                   https address of your server
+#   ASSET_PUBLIC_KEY                          the public half of ASSET_SIGNING_KEY
+#   GOOGLE_CLOUD_PROJECT                      its number, for Play Integrity
+# Where to get everything: docs/DEPLOYMENT.md.
 name: Release to test tracks
 on:
   workflow_dispatch:
@@ -27,12 +32,15 @@ env:
   CI: 1
   BUILD_NUMBER: ${{ github.run_number }}
   EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+  EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
 
 jobs:
   assets:
     name: Models and sounds
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
     uses: ./.github/workflows/assets.yml
+    with: { environment: "${{ inputs.mode == 'send' && 'stores' || '' }}" }
+    secrets: inherit
 
   texts:
     name: Store texts
@@ -55,6 +63,11 @@ jobs:
     timeout-minutes: 90
     environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
     steps:
+      - name: Addresses for the app
+        if: inputs.mode == 'send'
+        run: |
+          [[ "$EXPO_PUBLIC_API_URL" == https://* ]] || { echo "::error::The repository variable API_URL is missing or not https"; exit 1; }
+          [ -n "$EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT" ] || { echo "::error::The repository variable GOOGLE_CLOUD_PROJECT is missing: no purchase would work"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
@@ -66,6 +79,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: app-assets, path: apps/mobile }
+      - name: The app trusts the key of your server
+        if: inputs.mode == 'send'
+        env: { KEY: '${{ vars.ASSET_PUBLIC_KEY }}' }
+        run: |
+          [ -n "$KEY" ] && grep -qF "ASSET_KEY = '$KEY'" apps/mobile/src/generated/assets.ts \
+            || { echo "::error::ASSET_PUBLIC_KEY (repository variable) and ASSET_SIGNING_KEY (secret of the environment) are not a pair"; exit 1; }
       - name: Legal texts of the app
         env:
           OPERATOR: ${{ secrets.OPERATOR_ENV }}
@@ -138,12 +157,22 @@ jobs:
     timeout-minutes: 120
     environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
     steps:
+      - name: Addresses for the app
+        if: inputs.mode == 'send'
+        run: |
+          [[ "$EXPO_PUBLIC_API_URL" == https://* ]] || { echo "::error::The repository variable API_URL is missing or not https"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: app-assets, path: apps/mobile }
+      - name: The app trusts the key of your server
+        if: inputs.mode == 'send'
+        env: { KEY: '${{ vars.ASSET_PUBLIC_KEY }}' }
+        run: |
+          [ -n "$KEY" ] && grep -qF "ASSET_KEY = '$KEY'" apps/mobile/src/generated/assets.ts \
+            || { echo "::error::ASSET_PUBLIC_KEY (repository variable) and ASSET_SIGNING_KEY (secret of the environment) are not a pair"; exit 1; }
       - name: Legal texts of the app
         env:
           OPERATOR: ${{ secrets.OPERATOR_ENV }}
