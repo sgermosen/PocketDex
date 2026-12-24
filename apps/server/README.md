@@ -101,6 +101,17 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 | Console accounts | set `services.staff`: `create-admin` uses it |
 | Suspicion | `signal(t, playerId, rule, detail, now)`; rules and points in `services/signals.ts`. It never blocks anybody |
 
+## Decided for everything between families
+
+These decisions are younger than some documents and task texts. They count.
+
+| | |
+|---|---|
+| Family quest | There is no weekly quest any more. It waits until the jar is full: `familyQuest(content, number)` says which one, `familyNews(members)` returns one `sys.family` command (or null) per member. Use it after every sync that changed progress, and when somebody joins or leaves the family |
+| Names | Words that a child typed never reach another family. A trade shows `offeredCreature(creature)`, a Cheer-Off team carries only species. One test for each |
+| How long | Gifts and trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
+| Pressure | No countdown in a lobby, no "last chance", no message that a friend is waiting for a child. A grown-up may get a mail about an approval, at most one a day |
+
 ## Tests
 
 `test/support/world.ts` starts the real app with a database in memory, a clock that you move and pretend stores:

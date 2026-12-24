@@ -311,29 +311,29 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 
 **Before** says when it has to be done. **A** before the first family outside the team plays. **B** before the store pages open. **C** before friends, gifts and trades are switched on.
 
-### Six stop signs
+### Stop signs
 
 | # | Danger | What to do | Where | Before |
 |---|---|---|---|---|
-| **G2** | **The live map opens too easily.** A guest who taps the card "Grown-up" can switch it on. A guest child with an own phone code opens the grown-ups' area with its own face | Live map only with a family account and a confirmed email. The multiplication question whenever the profile is a child's, also for a guest | `packages/core/src/rules/profile.ts`, `apps/mobile/src/state/index.ts` (`isKid` looks only at the login) | A |
-| **G24** | **"Stand still to play" is not built.** The number exists, nothing uses it. Our charter and the notes for Apple and Google promise it | Check the speed before an encounter opens | `movement.playBelowKmh`, `packages/globe/src/walk` | A |
-| **G26** | **The live map starts without a real map.** Then creatures stand on an invented meadow, and real feet follow them across real streets | Live map only when `region` is `ready` | `apps/mobile/src/state/world/store.ts`, `start` | A |
+| **G2** | *Done.* **The live map opened too easily.** A guest who tapped the card "Grown-up" could switch it on. A guest child with an own phone code opened the grown-ups' area with its own face | Live map only with a family account and a confirmed email. The multiplication question whenever the profile is a child's, also for a guest | `packages/core/src/rules/profile.ts`, `apps/mobile/src/state/index.ts` (`isKid` looks only at the login) | A |
+| **G24** | *Built in the world store (`calm`); the screens `globe` and `encounter` have to use it.* **"Stand still to play"** Our charter and the notes for Apple and Google promise it | Check the speed before an encounter opens | `movement.playBelowKmh`, `packages/globe/src/walk` | A |
+| **G26** | *Done.* **The live map started without a real map.** Then creatures stood on an invented meadow, and real feet followed them across real streets | Live map only when `region` is `ready` | `apps/mobile/src/state/world/store.ts`, `start` | A |
 | **G28** | **Creatures may stand right at the edge of water**, and ponds under 60 m² are not in the map at all. Small children run ahead | Keep 5 m distance (houses have such a margin already). Put small ponds on the map, too | `standable` in `packages/globe/src/map/ground.ts`, `SMALLEST.water` in `apps/server/src/atlas/osm/convert.ts` | A |
 | **G11** | **A dangerous place cannot be taken out of the game.** And a phone never loads the same map twice, so a corrected map does not arrive | [Quiet places](ROADMAP.md#5-under-the-hood). Phones ask for a newer map every day. A button "Not here" for grown-ups, on their own phone | `apps/server/src/atlas`, `apps/mobile/src/state/regions.ts` | B |
-| **G23** | **Names that children invent can reach another family** inside a traded creature or the team of a Cheer-Off | Leave the name out, one test for each | `TradeInfo` in `api.ts`, `MatchSetup` in `match-types.ts`, both in `packages/core/src` | C |
+| **G23** | *Done in the rules (`offeredCreature`, `MatchSetup`); the server routes have to use it.* **Names that children invent could reach another family** inside a traded creature or the team of a Cheer-Off | One test for each route | `TradeInfo` in `api.ts`, `MatchSetup` in `match-types.ts`, both in `packages/core/src` | C |
 
 ### Everything else
 
 | # | What is missing | What to do | Where | Before |
 |---|---|---|---|---|
-| G1 | Ages 13 to 17 count as grown-ups | Third card "10 to 17". Grown-up means 18 | `packages/core/src/ids.ts`, `packages/i18n` | B |
+| G1 | *Done.* Ages 13 to 17 counted as grown-ups | Third card "10 to 17". Grown-up means 18 | `packages/core/src/ids.ts`, `packages/i18n` | B |
 | G3 | First email without the notice. No second email. Sign-ups that nobody confirmed stay for ever | Words are ready: [parental-consent.md](legal/en/parental-consent.md). A job after 14 days | `mail/texts.ts`, `jobs/cleaning.ts` on the server | B |
 | G4 | Time limits. *Done:* numbers of a day go after 90 days. Missing: gifts, trades and approvals when they come, logs, bills | 90 days after the end, too. The [weekly line](DEPLOYMENT.md#63-the-first-start) in the `crontab`. Years for bills = `{{RECEIPT_YEARS}}` | `jobs/cleaning.ts`, `services/settlement.ts` | B |
-| G5 | **The build test refuses the iPhone app:** its list does not know the two texts of [section 5.3](#53-a-reason-for-every-permission). And nobody would notice if Google's scanner came back | Two lines in `usageDescriptions`. `com.google.mlkit` in `forbiddenCode`, but **not** `com.google.android.datatransport`: the reminders bring it, our plug-in silences it. Then watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
-| G6 | No screens for the notice (two versions), consent, terms, refunds, rules, first walk, credits with licences | Add them to `nav.ts`. The texts are in [legal/](legal/README.md) | `apps/mobile/src/contracts/nav.ts` | B. First walk: A |
+| G5 | *Done:* the build test knows the two texts of [section 5.3](#53-a-reason-for-every-permission) and refuses them when a library puts in its own words, and it refuses Google's scanner. Missing: nobody has watched a real phone | Watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
+| G6 | The texts are in the app (`npm run legal`, `contracts/legal.ts`), and `nav.ts` has the screens `legal` and `credits`. The screens themselves are missing | Build them: notice (two versions), consent, terms, refunds, rules, first walk, credits with licences | `apps/mobile/src/features` | B. First walk: A |
 | G7 | Nobody can delete an account without the app: the server wants a proof of the app | Web form that sends a link, like "new password" | `routes/links.ts`, `routes/account.ts` | B |
 | G8 | "15 more minutes": the rules trust the app to ask the grown-up | Test that the question comes | Command `outing.extend`, screen `globe` | A |
-| G9 | The content check allows an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | Refuse `real` together with `eventId`. The pass: after L11 | `packages/content/src/validate.ts` | B |
+| G9 | *Done:* the content check refuses an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | The pass: after L11 | `packages/content/src/validate.ts` | B |
 | G10 | No safety sentences when AR opens, no notice about Google's AR service | Words are ready: [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) | `packages/i18n/src/en/ar.ts` and `es`, screens `encounter`, `photo` | A |
 | G12 | No eclipse pause | [Safety concept, section 4](legal/SAFETY_CONCEPT.md#4-the-eclipses) | `packages/globe`, screen `globe` | 1 July 2027 |
 | G13 | No screen shows the credit for the map | Show `attribution` at the map and in "Credits" | `apps/mobile` | A |
@@ -341,14 +341,14 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G15 | The name of the family and of creatures is free text | Hint "no real names". Lists for children, as designed | Screens `family`, `creature` | B |
 | G16 | Quiet hours follow the clock. In winter it is dark at five. No word about heat, ice or storm | Now: sentence 5 of the [safety concept](legal/SAFETY_CONCEPT.md#6-sentences-for-the-app). Later: end the outing before sunset, computed on the phone | Screen `handshake`, `packages/globe` | A, and November 2027 |
 | G17 | The proof of a yes disappears with the child. `given_by` gets empty when that grown-up leaves. *Done:* the export is complete | Decide with L17 | `consents` in `001_accounts.sql` | B |
-| G18 | Exact times of play stay as long as the account | Round to the day after 90 days | `packages/core`, `ledger` | Launch |
-| G19 | *Done.* A new installation empties the keychain of an iPhone first | Only a test is missing | `apps/mobile/src/state/start.ts` | B |
+| G18 | *Done in the saved game:* exact times older than 90 days become noon of their day. The list of bookings on the server (`ledger`) still keeps them | The same for `ledger` | `apps/server/src/db/migrations` | Launch |
+| G19 | *Done, with a test.* A new installation empties the keychain of an iPhone first | - | `apps/mobile/src/state/fresh-installation.ts` | - |
 | G20 | The server takes any word as the version of the consent | Accept only the version of today | `routes/family.ts` | B |
 | G21 | No email "everything is deleted" | One more text. Apple asks for it | `services/farewell.ts` | B |
-| G22 | Comments say that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | Correct the comments. The privacy notice is right | `api.ts`, `geo.ts`, `tile.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
-| G25 | The handshake of two people is on at first only for ages 4 to 6 | Also for 7 to 9: [doctors](research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | `packages/core/src/player.ts` | A |
+| G22 | *Done.* Comments said that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | - | `api.ts`, `geo.ts`, `tile.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
+| G25 | *Done.* The handshake of two people was on at first only for ages 4 to 6 | Also for 7 to 9: [doctors](research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | `packages/core/src/player.ts` | A |
 | G27 | No sign for the child: "the live map is on", "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `family` | B |
-| G29 | After one yes the grown-ups' door stays open for 5 minutes. A child who gets the phone back can go on to the store. [One yes, 15 open minutes](https://www.ftc.gov/news-events/news/press-releases/2014/01/apple-inc-will-provide-full-consumer-refunds-least-325-million-settle-ftc-complaint-it-charged-kids) was the case against a store in the USA | Ask again before every purchase. Close the door when somebody leaves the area: `closeParentArea()` | `apps/mobile/src/state/device.ts`, `payments.ts` | B |
+| G29 | *Done for purchases:* every one asks again. After one yes the grown-ups' door stays open for 5 minutes. A child who gets the phone back can go on to the store. [One yes, 15 open minutes](https://www.ftc.gov/news-events/news/press-releases/2014/01/apple-inc-will-provide-full-consumer-refunds-least-325-million-settle-ftc-complaint-it-charged-kids) was the case against a store in the USA | Close the door when somebody leaves the area: `closeParentArea()` | `apps/mobile/src/state/device.ts`, `payments.ts` | B |
 
 ## 9. Questions for the lawyer
 

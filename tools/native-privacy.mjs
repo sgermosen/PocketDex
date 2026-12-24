@@ -38,8 +38,10 @@ export function androidProblems({ permissions, manifest, classes = '' }, rules) 
 /** plist: the content of Info.plist. frameworks: names of everything that is linked or embedded. */
 export function iosProblems({ plist, frameworks }, rules) {
   const problems = [];
-  for (const key of Object.keys(plist)) {
-    if (/^NS\w+UsageDescription$/.test(key) && !(key in rules.usageDescriptions)) problems.push(`asks for ${key}`);
+  for (const [key, text] of Object.entries(plist)) {
+    if (!/^NS\w+UsageDescription$/.test(key) || key in rules.usageDescriptions) continue;
+    // a library with its own text would replace our "never"
+    if (!(key in rules.neverAsked) || !/\bnever\b/.test(text)) problems.push(`asks for ${key}`);
   }
   for (const mode of plist.UIBackgroundModes ?? [])
     if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode})`);
