@@ -26,37 +26,30 @@ jobs:
       - working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install && cat android/gradle.properties && cat android/app/src/main/AndroidManifest.xml
       - working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --stacktrace
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
       - run: ls -la apps/mobile/android/app/build/outputs/apk/release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { name: probe-android, path: apps/mobile/android/app/build/outputs/apk/release/*.apk }
-  android-start:
-    if: contains(github.event.head_commit.message, '[emulator-probe]')
+        with: { name: probe-android-arm64, path: apps/mobile/android/app/build/outputs/apk/release/*.apk }
+  emulator-abis:
+    if: contains(github.event.head_commit.message, '[abi-probe]')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: { contents: read, actions: read }
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [{ api: 34, target: google_apis }, { api: 35, target: google_apis }, { api: 34, target: google_apis_playstore }, { api: 30, target: google_apis }]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: probe-android
-          run-id: 51636429210
-          github-token: ${{ github.token }}
-          path: apps/mobile/android/app/build/outputs/apk/release
       - name: Allow the emulator to use the processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.image.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.image.target }}
           profile: pixel_7
-          disable-animations: false
-          script: bash .github/scripts/android-smoke.sh
-      - if: always()
-        run: python3 -m pip install --quiet --break-system-packages pillow && python3 .github/scripts/pictures-to-log.py; tail -c 6000 smoke/logcat.txt
+          script: echo "ABIS ${{ matrix.image.api }} ${{ matrix.image.target }} $(adb shell getprop ro.product.cpu.abilist) bridge $(adb shell getprop ro.dalvik.vm.native.bridge)"
   ios:
     if: contains(github.event.head_commit.message, '[native-probe]') || contains(github.event.head_commit.message, '[ios-probe]')
     strategy:
