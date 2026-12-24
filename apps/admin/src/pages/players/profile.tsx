@@ -192,6 +192,9 @@ const Member = ({ player }: { player: AdminPlayerRow }) => (
   </li>
 );
 
+const quietHours = ({ quietFrom, quietTo }: PlayerState['safety']): string =>
+  quietFrom === quietTo ? t.quietNone : t.quietText(minuteOfDay(quietFrom), minuteOfDay(quietTo));
+
 function Rules({ state: { safety } }: { state: PlayerState }) {
   const modes = (Object.keys(t.modeNames) as Array<keyof typeof t.modeNames>)
     .filter((m) => safety.modes[m])
@@ -202,7 +205,7 @@ function Rules({ state: { safety } }: { state: PlayerState }) {
         list={[
           [t.radius, t.radiusText(distance(safety.radiusM))],
           [t.minutes, t.minutesText(safety.dailyMinutes)],
-          [t.quiet, `${minuteOfDay(safety.quietFrom)} to ${minuteOfDay(safety.quietTo)}`],
+          [t.quiet, quietHours(safety)],
           [t.modes, modes.join(', ') || '–'],
           [t.trading, t.tradingNames[safety.trading]],
           [t.purchases, safety.purchases === 'on' ? t.purchasesOn(money(safety.monthlyCapCents)) : t.purchasesOff],

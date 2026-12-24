@@ -38,7 +38,13 @@ describe('signed requests', () => {
   });
 
   it('use whole milliseconds and the secret as it is', () => {
-    const { headers } = signRequest(VECTOR.keys, { method: 'GET', path: '/v1/me', body: '', now: 12_345.678, nonce: 'n'.repeat(16) });
+    const { headers } = signRequest(VECTOR.keys, {
+      method: 'GET',
+      path: '/v1/me',
+      body: '',
+      now: 12_345.678,
+      nonce: 'n'.repeat(16),
+    });
     expect(headers[HEADERS.timestamp]).toBe('12346');
     expect(sign('Schlüssel', 'text')).toBe(createHmac('sha256', 'Schlüssel').update('text').digest('base64url'));
   });
@@ -49,8 +55,15 @@ describe('proofs for development servers', () => {
     const hash = createHash('sha256').update('anything').digest();
     const mac = createHmac('sha256', DEV_INTEGRITY_KEY).update(hash).digest('base64url');
     expect(devProof(new Uint8Array(hash))).toEqual({ kind: 'dev', mac });
-    expect(JSON.parse(Buffer.from(proofHeader({ kind: 'dev', mac }), 'base64url').toString('utf8'))).toEqual({ kind: 'dev', mac });
-    expect(devAttestation('challenge-1')).toBe(createHmac('sha256', DEV_INTEGRITY_KEY).update(createHash('sha256').update('challenge-1').digest()).digest('base64url'));
+    expect(JSON.parse(Buffer.from(proofHeader({ kind: 'dev', mac }), 'base64url').toString('utf8'))).toEqual({
+      kind: 'dev',
+      mac,
+    });
+    expect(devAttestation('challenge-1')).toBe(
+      createHmac('sha256', DEV_INTEGRITY_KEY)
+        .update(createHash('sha256').update('challenge-1').digest())
+        .digest('base64url'),
+    );
   });
 });
 

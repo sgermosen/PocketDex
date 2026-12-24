@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useSession, useSessions } from '../../api/context.tsx';
 import { brand } from '../../brand.ts';
 import { BrandMark } from '../../ui/brand-mark.tsx';
-import { Button } from '../../ui/button.tsx';
 import { Icon } from '../../ui/icon.tsx';
 import { LinkApp, RecoveryCodes } from './link-app.tsx';
 import { PasswordForm } from './password-form.tsx';
@@ -97,9 +96,9 @@ export function FirstVisit({
               }}
             />
             {import.meta.env.DEV && (
-              <Button kind="quiet" small onClick={finish}>
+              <button type="button" className="text-button" onClick={finish}>
                 {t.skipDev}
-              </Button>
+              </button>
             )}
           </>
         )}

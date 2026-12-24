@@ -49,7 +49,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days (G3) | Own export. Staff can search for an address that they already know; the console never shows one |
 | Password | `accounts.password_hash` | Log in | C | Profile | Nobody, not even we |
 | "Is an adult" | `players.role`. The year of birth is asked, never stored | Only adults open an account | L | Profile | Family, support |
-| When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export, except `terms_at` (G17) |
+| When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export |
 | Wish to delete the account | `delete_after` | 14 days to change one's mind | C | 14 days | Own |
 | **Consent**: which text, for which child, by whom, when | `consents` | Proof: Art. 7(1) GDPR, COPPA | L | Until the child's profile is deleted (G17) | Own export |
 | Family name, free text up to 30 characters | `families.name_enc` (encrypted) | Find each other | C | Profile | Family |
@@ -62,7 +62,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 |---|---|---|---|---|---|
 | Invented name, from our word lists | `profile.nickname` | Recognise each other | C / P | Profile | Family, friends, support |
 | Figure | `profile.avatar` | Same. It can wear glasses or a hearing aid or use a wheelchair. That is a choice of a toy; we draw no conclusion from it | C / P | Profile | Family, friends, support |
-| Age group: 4-6, 7-9, 10-12, grown-up | `profile.ageBand` | Protection, texts, walking goals | C / P | Profile | Family, support |
+| Age group: 4-6, 7-9, 10-17, 18 and older | `profile.ageBand` | Protection, texts, walking goals | C / P | Profile | Family, support |
 | Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
 | Friend code | `players.friend_code` | Friends type it | C / P | Profile | Own family |
 | First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
@@ -75,7 +75,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Creatures: kind, level, friendship, size, where and when it joined | `creatures`, `team`, `buddy` | The game | C / P | Profile | Family report, support. A trade shows one creature |
 | **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family, support. **Must never reach another family:** G23 |
 | Level, coins, things, clothes, garden | `xp`, `level`, `wallet`, `light`, `bag`, `wardrobe`, `pots`, `seedBox` | The game | C / P | Profile | Own, support. The level: also friends |
-| Album, charms, story, quests, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `trail` | The game | C / P | Profile | Own, support |
+| Album, charms, story, quests, walking goal, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `walkGoal`, `trail` | The game | C / P | Profile | Own, support |
 | What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passUntil` | Go on after a break | C / P | Minutes to days | Own, support |
 | Used map numbers | `claims`: opaque numbers with an end time | Nobody meets the same creature twice | C / P | Minutes to hours | Support, as numbers without a place |
 | "How does it feel?" answered, talks, walks together | `stats.feelingsAsked`, `feelingsRight`, `talks`, `together` | Rewards and the family report. Only counts, never an answer | C / P | Profile | Parents, support |
@@ -89,10 +89,10 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
-| **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, weekly family quest, numbers for everybody together | C / P | **90 days** promised, 400 in the code (G4) | Parents. We tell the child that they can see it |
+| **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, family quest, numbers for everybody together | C / P | **90 days** | Parents. We tell the child that they can see it |
 | Metres since the start, by steps, live map or sofa | `stats.*Meters` | Goals of the game | C / P | Profile | Parents, support |
 | Part of the globe (inner, middle, outer) with each stretch of walking | Command `walk`, `ring` | How rare a creature may be | C / P | Not stored. Only with the encounter that is running | Nobody |
-| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start | I | Overwritten all the time | Nobody |
+| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start | I | Overwritten all the time | Own export |
 | Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
 | **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
 | Signs of automatic play | `signals`: rule, points, short note | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
@@ -124,7 +124,7 @@ These tables did not exist on 24 December 2026. The rules below are the promise 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
 | Random device number, made by the app. No serial number, no advertising number | `devices.id` | Stay logged in, list of phones, slow down misuse | I | With the login, then up to 60 days | Support. Parents see "a phone, iOS, last used on Sunday" |
-| iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support |
+| iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support, own export |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
 | Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours | Nobody |
 | Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
@@ -176,7 +176,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Account: 14 days to change one's mind, then gone. Child: at once | `services/farewell.ts` | Yes |
 | Backups 14 days | `BACKUP_KEEP_DAYS` | Yes |
 | 12 months without playing: letter after 11 months, then deleted | `farewell.deleteInactive` | Yes |
-| Numbers per day: 90 days | `REPORT_DAYS` in `jobs/cleaning.ts` | **No, 400** (G4) |
+| Numbers per day: 90 days | `REPORT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Address never confirmed: 14 days | - | **No job** (G3) |
 | Signs of automatic play: 180 days | `SIGNAL_DAYS` | Yes |
 | Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
@@ -195,8 +195,8 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 | One of two grown-ups | Only the own part | The family and the children. **Who is now the parent who agreed?** L17 |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
 
-The export (`GET /v1/account/export`) shows the same data to the grown-up. Missing today: time zone and the day on which the terms were accepted. New areas must register
-their data in `services.exporter`, or the export is not complete.
+The export (`GET /v1/account/export`) shows the same data to the grown-up, without passwords, keys and the receipts of the stores. New areas must register their data in
+`services.exporter`, or the export is not complete.
 
 ## 8. Decisions that a reviewer will ask about
 

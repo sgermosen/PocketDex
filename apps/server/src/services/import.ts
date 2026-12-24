@@ -75,6 +75,15 @@ function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: Player
       helper: save.profile?.ageBand === old.profile.ageBand ? taken.profile.helper : old.profile.helper,
     },
     safety,
+    // the family quest belongs to the family: whoever arrives later joins the one that is running
+    quests: old.quests.family.length
+      ? {
+          ...taken.quests,
+          family: old.quests.family,
+          familyNumber: old.quests.familyNumber,
+          familyWeek: old.quests.familyWeek,
+        }
+      : taken.quests,
     // these numbers go into the family report and the metrics, so they have to be possible
     day: {
       ...day,

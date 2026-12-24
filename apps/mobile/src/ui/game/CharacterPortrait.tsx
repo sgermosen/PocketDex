@@ -15,6 +15,9 @@ import { Drawn, Portrait } from './Portrait.tsx';
 
 export const isCast = (speaker: string): speaker is CastId => Object.hasOwn(CAST_COLOURS, speaker);
 
+/** Their shoulders run out of the picture, also while they bob. */
+const BUSTS: ReadonlySet<CastId> = new Set(['nana', 'hurry']);
+
 export interface CharacterPortraitProps {
   /** One of the cast or a species id. */
   speaker: StoryBeat['speaker'];
@@ -46,6 +49,7 @@ export function CharacterPortrait({ speaker, species, face = 'happy', speaking =
   const cast = isCast(speaker) ? speaker : null;
   const source = usePicture(cast ? `${cast}.${face}` : speaker);
   const drawing = useMemo(() => (cast ? castDrawing(cast, face) : null), [cast, face]);
+  const bust = cast !== null && BUSTS.has(cast);
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
   return (
     <View style={[styles.patch, { width: size, height: size, borderRadius: size / 2, borderColor: mix(tint, colours.ink, 0.35), backgroundColor: mix(tint, colours.paperLight, 0.45) }]} accessible accessibilityRole="image" accessibilityLabel={label}>
@@ -56,7 +60,9 @@ export function CharacterPortrait({ speaker, species, face = 'happy', speaking =
         ) : source ? (
           <Image source={source} style={{ width: size * 0.9, height: size * 0.9 }} contentFit="contain" />
         ) : drawing ? (
-          <Drawn drawing={drawing} size={size * 0.82} />
+          <View style={bust && { top: size * 0.12 }}>
+            <Drawn drawing={drawing} size={size * (bust ? 0.96 : 0.82)} />
+          </View>
         ) : null}
       </Animated.View>
     </View>

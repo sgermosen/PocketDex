@@ -38,8 +38,9 @@ export class Patch {
   planar = false;
   /** Size of the texture of planar parts in world units. */
   window?: [number, number];
-  /** First row of the back of a flat part. */
+  /** First row of the back of a flat part, and the rows that belong to its edge. */
   backFrom?: number;
+  edge?: [from: number, to: number];
   /** Opacity per point, used by stickers that hang over an edge. */
   alpha?: Float32Array;
 
@@ -273,6 +274,7 @@ export class Patch {
     copy.planar = this.planar;
     copy.window = this.window;
     copy.backFrom = this.backFrom;
+    copy.edge = this.edge;
     copy.alpha = this.alpha;
     return copy;
   }

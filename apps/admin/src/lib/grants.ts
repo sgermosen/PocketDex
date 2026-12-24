@@ -9,7 +9,8 @@ import { cosmeticName, itemName, speciesName } from './names.ts';
 export function describeGrant(grant: Grant): string {
   switch (grant.type) {
     case 'item':
-      return `${number(grant.qty)} × ${itemName(grant.id, grant.qty)}`;
+      // Non-breaking spaces, so that no line ends between the number and the thing.
+      return `${number(grant.qty)}\u00a0×\u00a0${itemName(grant.id, grant.qty)}`;
     case 'buttons':
       return plural(grant.amount, 'button');
     case 'thread':

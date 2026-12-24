@@ -1,6 +1,6 @@
 # 003 · The position never leaves the phone
 
-**Decision.** No server, log, command, analytics event or other player ever receives a coordinate or anything that leads to one. Map packs cover 50 to 95 km².
+**Decision.** No server, log, command, analytics event or other player ever receives a coordinate or anything that leads to one. Map packs cover 95 km² at the equator, 43 in Munich and 24 in Oslo.
 Creature places are opaque slot numbers mixed with a secret that only the family's phones know.
 
 **Why.** The players are children. Data that does not exist cannot be stolen, sold or demanded. It also keeps the store and privacy forms simple.

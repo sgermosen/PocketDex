@@ -54,6 +54,9 @@ export class Limiter {
   }
 }
 
+/** What is counted, and how much of it is fine. */
+export type Counted = readonly [key: string, allowance: Allowance];
+
 /** The same, shared by all processes and safe against restarts. One write per use, so only for rare requests. */
 export class Attempts {
   private readonly db: Db;
@@ -73,18 +76,27 @@ export class Attempts {
     if (c.count > allowance.max * this.scale) throw slowDown(c.resetAt, now);
   }
 
-  /** Throws when earlier failures used up the allowance. Counts nothing. */
-  async check(key: string, { max }: Allowance): Promise<void> {
-    const now = this.clock.now();
-    const [c] = await this.db.query<{ count: number; reset_at: number }>(
-      'SELECT count, reset_at FROM attempts WHERE key = $1 AND reset_at > $2',
-      [key, now],
-    );
-    if (c && c.count >= max * this.scale) throw slowDown(c.reset_at, now);
-  }
-
-  async fail(key: string, allowance: Allowance): Promise<void> {
-    await this.add(key, allowance, this.clock.now());
+  /**
+   * For secrets that somebody could guess. null means a wrong guess, and only those stay counted. Every attempt is
+   * counted before it starts, so that a hundred at the same moment are a hundred, and taken off again when it was right.
+   */
+  async guess<T>(limits: readonly Counted[], attempt: () => Promise<T | null>): Promise<T | null> {
+    const counted: string[] = [];
+    let wrong = false;
+    try {
+      for (const [key, allowance] of limits) {
+        await this.take(key, allowance);
+        counted.push(key);
+      }
+      const result = await attempt();
+      wrong = result === null;
+      return result;
+    } finally {
+      if (!wrong && counted.length)
+        await this.db.query('UPDATE attempts SET count = count - 1 WHERE key = ANY($1::TEXT[]) AND count > 0', [
+          counted,
+        ]);
+    }
   }
 
   async clear(key: string): Promise<void> {

@@ -11,9 +11,11 @@ const guest = async (): Promise<Phone> => {
   phone.run({ type: 'outing.start', together: true });
   return phone;
 };
-const keep = (phone: Phone, role: 'adult' | 'kid' = 'adult') => async () => {
-  phone.session = { playerId: phone.server.state.id, role };
-};
+const keep =
+  (phone: Phone, role: 'adult' | 'kid' = 'adult') =>
+  async () => {
+    phone.session = { playerId: phone.server.state.id, role };
+  };
 
 describe('a guest', () => {
   it('starts with nothing on the phone and never needs the network', async () => {
@@ -112,10 +114,11 @@ describe('a guest who gets an account', () => {
     expect(phone.player.stats.meters).toBe(0);
   });
 
-  it('says when the server does not believe the progress', async () => {
+  // the last one would otherwise be tried for ever, and the family never gets into its account
+  it.each(['importRefused', 'invalid'])('says when the server does not take the progress: %s', async (code) => {
     const phone = await guest();
     phone.server.before = (route) => {
-      if (route === 'POST /v1/player/import') throw new NetError('importRefused', '', 409);
+      if (route === 'POST /v1/player/import') throw new NetError(code, '', 409);
     };
     expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: true });
     expect(phone.player.id).toBe('player-1');
@@ -184,16 +187,22 @@ describe('a guest who gets an account', () => {
 describe('what a phone may not decide', () => {
   it('refuses commands of the server', async () => {
     const phone = await guest();
-    expect(phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'please' })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(
+      phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'please' }),
+    ).toMatchObject({ ok: false, error: 'forbidden' });
     phone.testing = { sandbox: false };
-    expect(phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'test' }).ok).toBe(true);
+    expect(phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'test' }).ok).toBe(
+      true,
+    );
   });
 
   it('keeps test commands away from families', async () => {
     const phone = new Phone();
     await phone.signIn();
     phone.testing = { sandbox: true };
-    expect(phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'test' })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(
+      phone.run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 1_000 }], reason: 'test' }),
+    ).toMatchObject({ ok: false, error: 'forbidden' });
   });
 
   it('never believes that a child is a grown-up', async () => {
@@ -205,6 +214,9 @@ describe('what a phone may not decide', () => {
     phone.session = { playerId: 'player-1', role: 'adult' };
     expect(phone.run(command, { parent: true }).ok).toBe(true);
     // money has its own route, because it belongs to the whole family
-    expect(phone.run({ type: 'safety.update', patch: { purchases: 'on' } }, { parent: true })).toMatchObject({ ok: false, error: 'forbidden' });
+    expect(phone.run({ type: 'safety.update', patch: { purchases: 'on' } }, { parent: true })).toMatchObject({
+      ok: false,
+      error: 'forbidden',
+    });
   });
 });

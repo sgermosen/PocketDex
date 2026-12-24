@@ -1,12 +1,12 @@
 # Age rating
 
 Both consoles ask questions and compute the age from the answers. **A wrong answer is worse than a higher age.** Whoever fills in the forms plays the newest version
-first. Four answers need a decision, see part 3.
+first. Two answers still need a decision, see part 3.
 
 | Store                 | What we expect                                                      | Why                                                                                                              |
 | --------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Apple                 | **4+**, in Brazil **A12** because of picture messages               | [Apple's table][ages]                                                                                            |
-| Google, Europe (PEGI) | **7**, with the labels _In-game purchases_ and **Pressure to Play** | Since June 2026 every daily quest means 7 and this label [[PEGI news]][pegi] [[PEGI labels]][labels]. Decision 4 |
+| Google, Europe (PEGI) | **3 or 7**, with the label _In-game purchases_. Plan with 7 | Since June 2026 every reason to come back means 7 and the label _Pressure to Play_ [[PEGI news]][pegi] [[PEGI labels]][labels]. We have no daily quests, but festivals that return every year. See decision 4 |
 | Google, other regions | Everyone / L or 10 / 0 or 6                                         | Comes from the same form (IARC). Write the real result here                                                      |
 
 ## 1. Apple: answers
@@ -42,7 +42,7 @@ first. Four answers need a decision, see part 3.
 | Digital purchases?                                             | Yes, real money, from 1.99 to 9.99                                                                                            |
 | Random paid items?                                             | No                                                                                                                            |
 | Offers with a time limit or a limited number?                  | No                                                                                                                            |
-| Rewards for coming back every day, or a loss for staying away? | Today: **yes** to the first half, because three quests are new every day. **No** loss: a pause costs nothing                  |
+| Rewards for coming back every day, or a loss for staying away? | **No.** Quests, goals and the family quest wait until they are done, a new day gives nothing, a pause costs nothing. If the form asks about seasons: four weeks of a festival, the same one again next year |
 | Can the player switch off purchases, friends and playing time? | Yes, and purchases and friends start switched off                                                                             |
 
 ## 3. Decisions
@@ -50,9 +50,9 @@ first. Four answers need a decision, see part 3.
 | #   | Question                                                                          | Our proposal                                                                                                                                                                                                | What the other answer does                                                         | Who decides                                           |
 | --- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | 1   | Are twelve fixed pictures "messaging"?                                            | Say **yes**. Honest, and the age stays 4+                                                                                                                                                                   | "No" would give a lower age in Brazil, and trouble if a tester sees it differently | Owner, lawyer for Brazil                              |
-| 2   | Is a joke about a smell or a rude noise "crude humour"?                           | Say none, **and keep such jokes out**. Today one creature in Puddle Harbor flies off "with a very rude noise": change it to "a very silly noise"                                                            | "Infrequent" means 9+                                                              | Content lead                                          |
+| 2 | Is a joke about a smell or a rude noise "crude humour"? | Say none, **and keep such jokes out**. Done: the one rude noise is a "very silly noise" now | "Infrequent" means 9+ | Content lead |
 | 3   | Is a breathing game or a walking goal a "health or wellness topic"?               | Say **no**. Nothing in the game or the store gives advice about health, exercise or weight                                                                                                                  | "Yes" means 9+                                                                     | Owner, lawyer                                         |
-| 4   | Do we want "Pressure to Play" next to our name? It is the opposite of our promise | **Tie the three quests to the walk, not to the day:** they wait until they are done, and a new one comes when an old one is finished. Look at the morning Light in the same way. Then answer the form again | We keep daily quests: honest label, age 7, and every journalist will ask about it  | Lead of the game design, before the form is filled in |
+| 4 | Do we want "Pressure to Play" next to our name? It is the opposite of our promise | **Done on 24 December 2026:** quests are tied to the walk, not to the day, and the morning Light is gone. What is left are the festivals. If the form still says 7 with this label, ask PEGI for a look by a person | Daily quests would make 7 and the label certain | Owner, with the filled-in form |
 
 If Apple changes an answer during the review, accept it, write it down here and look at the store texts again.
 

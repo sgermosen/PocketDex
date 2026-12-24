@@ -154,11 +154,12 @@ function Packs({ packs }: { packs: readonly AssetPack[] }) {
     {
       key: 'size',
       title: t.packSize,
-      width: '30%',
+      number: true,
+      width: '32%',
       cell: (p) => (
         <span className="size-cell">
-          <span className="nums">{bytes(p.bytes)}</span>
           <Meter value={p.bytes / largest} label={bytes(p.bytes)} />
+          {bytes(p.bytes)}
         </span>
       ),
     },

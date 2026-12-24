@@ -1,237 +1,36 @@
 {
- "id": "umbrellow",
- "name": "Umbrellow",
- "memory": "Nobody ever comes home with the umbrella they left with.",
- "detail": 1.2,
- "pal": {
-  "a": "#ffd84f",
-  "b": "#fff3c8",
-  "c": "#ef6a5b",
-  "d": "#5aa9d6",
-  "w": "#b8794a"
- },
- "mat": "satin",
- "bg": [
-  "#d9e7f2",
-  "#9fb8d6"
- ],
- "yaw": -16,
- "life": {
-  "float": 0.06
- },
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    0.84,
-    0.04
-   ],
-   "r": [
-    0.4,
-    0.35,
-    0.36
-   ],
-   "c": [
-    "b-4",
-    "b"
-   ],
-   "mat": "vinyl"
-  },
-  {
-   "id": "canopy",
-   "shape": "lathe",
-   "smooth": true,
-   "at": [
-    0,
-    0.98,
-    0
-   ],
-   "prof": [
-    [
-     0.4,
-     0.06
-    ],
-    [
-     0.64,
-     0
-    ],
-    [
-     0.66,
-     0.04
-    ],
-    [
-     0.54,
-     0.26
-    ],
-    [
-     0.3,
-     0.43
-    ],
-    [
-     0,
-     0.49
-    ]
-   ],
-   "flute": {
-    "n": 8,
-    "a": 0.05,
-    "fade": 0.8,
-    "crest": true
-   },
-   "c": "a",
-   "nu": 48,
-   "paint": [
+  "id": "umbrellow",
+  "name": "Umbrellow",
+  "memory": "Nobody ever comes home with the umbrella they left with.",
+  "detail": 1.2,
+  "pal": { "a": "#ffd84f", "b": "#fff3c8", "c": "#ef6a5b", "d": "#5aa9d6", "w": "#b8794a" },
+  "mat": "satin",
+  "yaw": -16,
+  "life": { "float": 0.06 },
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 0.84, 0.04], "r": [0.4, 0.35, 0.36], "c": ["b-4", "b"], "mat": "vinyl" },
     {
-     "p": "stripes",
-     "c": "c",
-     "n": 4
-    }
-   ]
+      "id": "canopy", "shape": "lathe", "smooth": true, "at": [0, 0.98, 0],
+      "prof": [[0.4, 0.06], [0.64, 0], [0.66, 0.04], [0.54, 0.26], [0.3, 0.43], [0, 0.49]],
+      "flute": { "n": 8, "a": 0.05, "fade": 0.8, "crest": true }, "c": "a", "nu": 48,
+      "paint": [{ "p": "stripes", "c": "c", "n": 4 }]
+    },
+    { "id": "tip", "shape": "tube", "path": [[0, 1.45, 0], [0, 1.6, 0]], "r": [0.032, 0.02], "c": "w", "mat": "wood" },
+    {
+      "id": "handle", "shape": "tube",
+      "path": [[0, 0.6, 0], [0, 0.22, 0], [0.02, 0.06, 0.02], [0.12, 0, 0.04], [0.21, 0.1, 0.05]], "r": 0.036,
+      "c": "w", "mat": "wood", "chain": 3, "wave": ["sway", 8, 0.5]
+    },
+    {
+      "id": "tent", "mirror": true, "shape": "tube",
+      "path": [[0.2, 0.62, 0.14], [0.27, 0.44, 0.18], [0.2, 0.26, 0.2], [0.28, 0.1, 0.22]],
+      "r": [0.055, 0.05, 0.04, 0.022], "c": ["c", "c+20"], "chain": 3, "wave": ["sway", 14, 0.6]
+    },
+    { "use": "drop", "at": [0.52, 0.72, 0.3], "size": 0.08, "c": "d", "move": ["bob", 0.04, 0.5], "loose": true }
+  ],
+  "face": {
+    "y": 0.83, "gap": 0.36, "eye": { "kind": "dreamy", "size": 0.18, "ink": "#3a2540", "glow": "#ff9d5c" },
+    "mouth": "tiny", "happy": "laugh", "mouthY": -0.12, "mouthSize": 0.1, "blush": "#ff8a7a"
   },
-  {
-   "id": "tip",
-   "shape": "tube",
-   "path": [
-    [
-     0,
-     1.45,
-     0
-    ],
-    [
-     0,
-     1.6,
-     0
-    ]
-   ],
-   "r": [
-    0.032,
-    0.02
-   ],
-   "c": "w",
-   "mat": "wood"
-  },
-  {
-   "id": "handle",
-   "shape": "tube",
-   "path": [
-    [
-     0,
-     0.6,
-     0
-    ],
-    [
-     0,
-     0.22,
-     0
-    ],
-    [
-     0.02,
-     0.06,
-     0.02
-    ],
-    [
-     0.12,
-     0,
-     0.04
-    ],
-    [
-     0.21,
-     0.1,
-     0.05
-    ]
-   ],
-   "r": 0.036,
-   "c": "w",
-   "mat": "wood",
-   "chain": 3,
-   "wave": [
-    "sway",
-    8,
-    0.5
-   ]
-  },
-  {
-   "id": "tent",
-   "mirror": true,
-   "shape": "tube",
-   "path": [
-    [
-     0.2,
-     0.62,
-     0.14
-    ],
-    [
-     0.27,
-     0.44,
-     0.18
-    ],
-    [
-     0.2,
-     0.26,
-     0.2
-    ],
-    [
-     0.28,
-     0.1,
-     0.22
-    ]
-   ],
-   "r": [
-    0.055,
-    0.05,
-    0.04,
-    0.022
-   ],
-   "c": [
-    "c",
-    "c+20"
-   ],
-   "chain": 3,
-   "wave": [
-    "sway",
-    14,
-    0.6
-   ]
-  },
-  {
-   "use": "drop",
-   "at": [
-    0.52,
-    0.72,
-    0.3
-   ],
-   "size": 0.08,
-   "c": "d",
-   "move": [
-    "bob",
-    0.04,
-    0.5
-   ],
-   "loose": true
-  }
- ],
- "face": {
-  "y": 0.83,
-  "gap": 0.36,
-  "eye": {
-   "kind": "dreamy",
-   "size": 0.18,
-   "ink": "#3a2540",
-   "glow": "#ff9d5c"
-  },
-  "mouth": "tiny",
-  "happy": "laugh",
-  "mouthY": -0.12,
-  "mouthSize": 0.1,
-  "blush": "#ff8a7a"
- },
- "pose": {
-  "head": [
-   0,
-   0,
-   6
-  ]
- }
+  "pose": { "head": [0, 0, 6] }
 }

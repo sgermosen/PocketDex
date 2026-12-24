@@ -94,9 +94,13 @@ export function outdoors(theme: RealmTheme, daylight: number, options: { near?: 
   };
 }
 
-/** A small stage with the colours of a globe: encounter, showcase, match. */
-export function miniature(theme: RealmTheme, id: string, options: { dim?: number; far?: number } = {}): Mood {
-  const mood = outdoors(theme, 0.7, { id: `mini-${id}`, near: 5.5, far: options.far ?? 19, most: 0.94, reach: 0.22 });
+/**
+ * A small stage with the colours of a globe: encounter, showcase, match. `clear` = metres from the camera that stay free of fog:
+ * whoever stands on the stage must be in the clear part.
+ */
+export function miniature(theme: RealmTheme, id: string, options: { dim?: number; clear?: number; deep?: number } = {}): Mood {
+  const near = options.clear ?? 5.5;
+  const mood = outdoors(theme, 0.7, { id: `mini-${id}`, near, far: near + (options.deep ?? 13.5), most: 0.94, reach: 0.22 });
   const dim = options.dim ?? 0;
   if (dim === 0) return mood;
   const dark = (hex: string, amount: number): string => mixHex(hex, NIGHT, amount * dim);

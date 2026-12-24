@@ -6,7 +6,14 @@ import { CommandQueue, joined } from '../src/state/game/queue.ts';
 import { samePlayer } from '../src/state/game/same.ts';
 import { WEDNESDAY } from './support/time.ts';
 
-const walk = (meters: number, change: Partial<Extract<Command, { type: 'walk' }>> = {}): Command => ({ type: 'walk', meters, ms: meters * 800, mode: 'steps', ring: 0, ...change });
+const walk = (meters: number, change: Partial<Extract<Command, { type: 'walk' }>> = {}): Command => ({
+  type: 'walk',
+  meters,
+  ms: meters * 800,
+  mode: 'steps',
+  ring: 0,
+  ...change,
+});
 
 /** A phone without network: runs commands and collects them. */
 class Phone {
@@ -42,7 +49,13 @@ class Phone {
 
 describe('joining neighbouring commands', () => {
   it('adds up metres and time of walks in the same ring', () => {
-    expect(joined(walk(6.1), walk(5.2))).toEqual({ type: 'walk', meters: 11.3, ms: 6.1 * 800 + 5.2 * 800, mode: 'steps', ring: 0 });
+    expect(joined(walk(6.1), walk(5.2))).toEqual({
+      type: 'walk',
+      meters: 11.3,
+      ms: 6.1 * 800 + 5.2 * 800,
+      mode: 'steps',
+      ring: 0,
+    });
   });
   it('keeps walks apart that count differently', () => {
     expect(joined(walk(5), walk(5, { ring: 1 }))).toBeNull();
@@ -51,7 +64,10 @@ describe('joining neighbouring commands', () => {
     expect(joined(walk(5), { type: 'outing.end' })).toBeNull();
   });
   it('adds up ticks as long as no time is lost', () => {
-    expect(joined({ type: 'tick', activeMs: 30_000 }, { type: 'tick', activeMs: 30_000 })).toEqual({ type: 'tick', activeMs: 60_000 });
+    expect(joined({ type: 'tick', activeMs: 30_000 }, { type: 'tick', activeMs: 30_000 })).toEqual({
+      type: 'tick',
+      activeMs: 60_000,
+    });
     expect(joined({ type: 'tick', activeMs: 100_000 }, { type: 'tick', activeMs: 30_000 })).toBeNull();
   });
 });
@@ -83,7 +99,14 @@ describe('the queue', () => {
     phone.run(walk(10));
     phone.run(walk(10));
     phone.run({ type: 'outing.end' });
-    expect(phone.queue.plain().map((c) => c.cmd.type)).toEqual(['tick', 'outing.start', 'walk', 'flag', 'walk', 'outing.end']);
+    expect(phone.queue.plain().map((c) => c.cmd.type)).toEqual([
+      'tick',
+      'outing.start',
+      'walk',
+      'flag',
+      'walk',
+      'outing.end',
+    ]);
   });
 
   it('never touches a command that was already sent', () => {
@@ -112,11 +135,20 @@ describe('the queue', () => {
     // on the server the outing has already ended on another phone
     let server = newPlayer(content, { id: 'player-1', now: WEDNESDAY });
     server = { ...server, wallet: { ...server.wallet, buttons: 777 } };
-    const after = phone.queue.replay(server, content, false);
+    const after = phone.queue.replay(server, content, { parent: false, confirmed: false });
     expect(phone.queue.plain().map((c) => c.cmd.type)).toEqual(['flag']);
     expect(after.flags.onboarded).toBe(1);
     expect(after.wallet.buttons).toBe(777);
     expect(after.stats.meters).toBe(0);
+  });
+
+  it.each([true, false])('keeps the live map switched on only for a confirmed grown-up: %s', (confirmed) => {
+    const before = newPlayer(content, { id: 'player-1', now: WEDNESDAY, profile: { ageBand: 'adult' } });
+    const cmd = { type: 'safety.update', patch: { modes: { ...before.safety.modes, gps: true } } } as const;
+    const queue = new CommandQueue([{ id: 'a', at: WEDNESDAY, tz: 0, cmd }]);
+    const after = queue.replay(before, content, { parent: true, confirmed });
+    expect(after.safety.modes.gps).toBe(confirmed);
+    expect(queue.length).toBe(confirmed ? 1 : 0);
   });
 
   it('settles only what the server has answered', () => {

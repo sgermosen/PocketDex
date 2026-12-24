@@ -1,9 +1,21 @@
+import { rawContent, content as realContent } from '@game/content';
 import type { GameContent, PersonalSpawn, PlayerState, RealmRuleId, Vec2 } from '@game/core';
-import { content as realContent, rawContent } from '@game/content';
-import { BALANCE, MINUTE, createContent, dayKey, distance, execute, newPlayer, spawnWindow, wildAt, windowEnd } from '@game/core';
+import {
+  BALANCE,
+  createContent,
+  dayKey,
+  distance,
+  execute,
+  MINUTE,
+  newPlayer,
+  spawnWindow,
+  wildAt,
+  windowEnd,
+} from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { buildGlobeMap, emptyGlobeMap, neighbours, personalPlace, wellsNear, walkable } from '../src/index.ts';
+import { buildGlobeMap, emptyGlobeMap, neighbours, personalPlace, walkable, wellsNear } from '../src/index.ts';
 import { groundOf } from '../src/map/ground.ts';
+import { timed } from './clock.ts';
 import { makeTown, packsOf } from './town.ts';
 
 const NOW = Date.parse('2026-12-24T14:05:00Z');
@@ -13,44 +25,48 @@ const map = buildGlobeMap(globe, packsOf(makeTown(800), globe.center, 800));
 const ground = groundOf(map);
 const HOME: Vec2 = { x: 30, y: 60 };
 
-const withRule = (rule: RealmRuleId): GameContent => createContent({ ...rawContent, realms: rawContent.realms.map((r) => ({ ...r, rule })) });
+const withRule = (rule: RealmRuleId): GameContent =>
+  createContent({ ...rawContent, realms: rawContent.realms.map((r) => ({ ...r, rule })) });
 const player = (patch: Partial<PlayerState> = {}): PlayerState => ({
   ...newPlayer(realContent, { id: 'walker', now: NOW, guest: true, profile: { ageBand: 'kid' } }),
   seeds: { [dayKey(CLOCK)]: 4711 },
   ...patch,
 });
 const guest = (id: string, placeSeed: number): PersonalSpawn => ({
-  id, speciesId: 'fortling', kind: 'walkby', ring: 0, prismatic: false, size: 'normal', placeSeed, bornAt: NOW, expiresAt: NOW + 12 * MINUTE,
+  id,
+  speciesId: 'fortling',
+  kind: 'walkby',
+  ring: 0,
+  prismatic: false,
+  size: 'normal',
+  placeSeed,
+  bornAt: NOW,
+  expiresAt: NOW + 12 * MINUTE,
 });
 /** A walk through the town: along the streets around the park. */
 const walk: Vec2[] = Array.from({ length: 160 }, (_, i) => ({ x: -200 + i * 2.5, y: 118 + 10 * Math.sin(i / 20) }));
 
 describe('personalPlace', () => {
   it('is 12-28 m away on walkable ground, never on a road, never across a major road', () => {
-    let far = 0;
-    let tried = 0;
-    for (const { pos: from } of map.places) {
-      for (let seed = 0; seed < 4; seed++) {
-        const pos = personalPlace(map, from, seed * 7919 + 3);
-        const d = distance(pos, from);
-        tried++;
-        if (d > 28) far++;
-        expect(d).toBeGreaterThanOrEqual(12);
-        expect(walkable(map, pos)).toBe(true);
-        expect(ground.onRoad(pos.x, pos.y, 0.5)).toBe(false);
-        expect(ground.crossesMajor(from.x, from.y, pos.x, pos.y)).toBe(false);
-      }
-    }
-    expect(tried).toBeGreaterThan(1200);
-    expect(far / tried).toBeLessThan(0.002);
+    const all = map.places.flatMap(({ pos: from }) =>
+      [3, 7922, 15841, 23760].map((seed) => ({ from, pos: personalPlace(map, from, seed) })),
+    );
+    expect(all.length).toBeGreaterThan(1200);
+    expect(Math.min(...all.map(({ from, pos }) => distance(from, pos)))).toBeGreaterThanOrEqual(12);
+    expect(all.filter(({ from, pos }) => distance(from, pos) > 28).length / all.length).toBeLessThan(0.002);
+    expect(all.filter(({ pos }) => !walkable(map, pos))).toEqual([]);
+    expect(all.filter(({ pos }) => ground.onRoad(pos.x, pos.y, 0.5))).toEqual([]);
+    expect(all.filter(({ from, pos }) => ground.crossesMajor(from.x, from.y, pos.x, pos.y))).toEqual([]);
   });
 
   it('depends only on the seed and the player, and different seeds go in different directions', () => {
     expect(personalPlace(map, HOME, 5)).toEqual(personalPlace(map, { ...HOME }, 5));
-    const directions = new Set(Array.from({ length: 40 }, (_, seed) => {
-      const p = personalPlace(map, HOME, seed);
-      return Math.floor((Math.atan2(p.y - HOME.y, p.x - HOME.x) + Math.PI) / (Math.PI / 6));
-    }));
+    const directions = new Set(
+      Array.from({ length: 40 }, (_, seed) => {
+        const p = personalPlace(map, HOME, seed);
+        return Math.floor((Math.atan2(p.y - HOME.y, p.x - HOME.x) + Math.PI) / (Math.PI / 6));
+      }),
+    );
     expect(directions.size).toBeGreaterThanOrEqual(4);
   });
 
@@ -66,7 +82,11 @@ describe('personalPlace', () => {
   });
 
   it('still finds something for a player outside the globe or in the middle of the river', () => {
-    for (const from of [{ x: 900, y: 0 }, { x: 0, y: -170 }, { x: -2000, y: 2000 }]) {
+    for (const from of [
+      { x: 900, y: 0 },
+      { x: 0, y: -170 },
+      { x: -2000, y: 2000 },
+    ]) {
       const pos = personalPlace(map, from, 9);
       expect(walkable(map, pos)).toBe(true);
       expect(ground.water.inside(pos.x, pos.y)).toBe(false);
@@ -89,15 +109,22 @@ describe('neighbours', () => {
       expect(distance(n.pos, HOME)).toBeLessThanOrEqual(BALANCE.reach.sightM);
       expect(n.hidden || n.windy).toBe(false);
     }
-    const expected = map.places.filter((p) => distance(p.pos, HOME) < 180 && wildAt(content, state, 60, p.slot, window, p.ring));
+    const expected = map.places.filter(
+      (p) => distance(p.pos, HOME) < 180 && wildAt(content, state, 60, p.slot, window, p.ring),
+    );
     for (const p of expected) expect(list.some((n) => n.from.kind === 'wild' && n.from.slot === p.slot)).toBe(true);
     // and the command that they lead to is really accepted
     const { from } = list[0]!;
-    const start = execute({ ...state, outing: null }, { type: 'outing.start', together: true }, { now: NOW, tz: 60, content });
+    const start = execute(
+      { ...state, outing: null },
+      { type: 'outing.start', together: true },
+      { now: NOW, tz: 60, content },
+    );
     if (!start.ok) throw new Error(start.message);
     const met = execute(start.state, { type: 'purify.start', from, mode: 'steps' }, { now: NOW, tz: 60, content });
     expect(met.ok).toBe(true);
-    if (met.ok) expect(neighbours(map, met.state, content, CLOCK, HOME).some((n) => n.key === list[0]!.key)).toBe(false);
+    if (met.ok)
+      expect(neighbours(map, met.state, content, CLOCK, HOME).some((n) => n.key === list[0]!.key)).toBe(false);
   });
 
   it('come closest first and change every half hour', () => {
@@ -147,7 +174,11 @@ describe('neighbours', () => {
     const state = player();
     const calm = new Map(map.places.map((p) => [p.slot, p.pos]));
     const at = (now: number): Map<number, Vec2> =>
-      new Map(neighbours(map, state, windy, { ...CLOCK, now }, HOME, 400).flatMap((n) => (n.from.kind === 'wild' && n.windy ? [[n.from.slot, n.pos] as const] : [])));
+      new Map(
+        neighbours(map, state, windy, { ...CLOCK, now }, HOME, 400).flatMap((n) =>
+          n.from.kind === 'wild' && n.windy ? [[n.from.slot, n.pos] as const] : [],
+        ),
+      );
     const first = at(NOW);
     expect(first.size).toBeGreaterThan(20);
     for (const [slot, pos] of first) {
@@ -178,9 +209,10 @@ describe('neighbours', () => {
   it('are fast enough to ask for every second', () => {
     const state = player();
     neighbours(map, state, content, CLOCK, HOME);
-    const start = Date.now();
-    for (let i = 0; i < 200; i++) neighbours(map, state, content, CLOCK, { x: HOME.x + i, y: HOME.y });
-    expect((Date.now() - start) / 200).toBeLessThan(5);
+    const ms = timed(() => {
+      for (let i = 0; i < 200; i++) neighbours(map, state, content, CLOCK, { x: HOME.x + i, y: HOME.y });
+    });
+    expect(ms / 200).toBeLessThan(5);
   });
 });
 
@@ -192,7 +224,9 @@ describe('wells', () => {
     expect(near[0]!.restsUntil).toBeUndefined();
     const until = NOW + 3_600_000;
     expect(wellsNear(map, player({ claims: { [`w:${at.slot}`]: until } }), NOW, at.pos)[0]!.restsUntil).toBe(until);
-    expect(wellsNear(map, player({ claims: { [`w:${at.slot}`]: NOW - 5 } }), NOW, at.pos)[0]!.restsUntil).toBeUndefined();
+    expect(
+      wellsNear(map, player({ claims: { [`w:${at.slot}`]: NOW - 5 } }), NOW, at.pos)[0]!.restsUntil,
+    ).toBeUndefined();
   });
 
   it('a creature on the same cell stands beside the well', () => {
@@ -201,7 +235,8 @@ describe('wells', () => {
     for (let k = 0; k < 6; k++) {
       const clock = { ...CLOCK, now: NOW + k * 30 * MINUTE };
       for (const n of neighbours(map, player(), content, clock, HOME, 800)) {
-        const well = n.from.kind === 'wild' && map.places.find((p) => p.well && n.from.kind === 'wild' && p.slot === n.from.slot);
+        const well =
+          n.from.kind === 'wild' && map.places.find((p) => p.well && n.from.kind === 'wild' && p.slot === n.from.slot);
         if (!well) continue;
         checked++;
         expect(distance(well.pos, n.pos)).toBeGreaterThanOrEqual(4);
@@ -227,7 +262,11 @@ describe('the invented meadow', () => {
   it('has neighbours and wells everywhere', () => {
     const meadow = emptyGlobeMap();
     const state = player();
-    for (const pos of [{ x: 0, y: 0 }, { x: 300, y: -200 }, { x: -500, y: 400 }]) {
+    for (const pos of [
+      { x: 0, y: 0 },
+      { x: 300, y: -200 },
+      { x: -500, y: 400 },
+    ]) {
       expect(neighbours(meadow, state, realContent, CLOCK, pos).length).toBeGreaterThan(3);
       expect(wellsNear(meadow, state, NOW, pos, 400).length).toBeGreaterThan(0);
     }

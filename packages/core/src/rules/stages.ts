@@ -83,14 +83,3 @@ export function sysMatch(g: Engine, cmd: CommandOf<'sys.match'>): void {
   if (g.allowed('helped', BALANCE.limits.togetherPerDay)) g.wallet('buttons', BALANCE.reward.helpedButtons, 'helped');
   g.emit({ type: 'together', what: 'match' });
 }
-
-/** What the others in the family did for the weekly quest. A number that belongs to another week is old news. */
-export function sysFamily(g: Engine, cmd: CommandOf<'sys.family'>): void {
-  const others = Math.max(0, Math.floor(finite(cmd.others, 'others')));
-  if (g.s.quests.weekKey !== cmd.weekKey) return;
-  for (const q of g.s.quests.weekly) {
-    const before = questDone(q);
-    q.others = others;
-    if (!before && !q.claimed && questDone(q)) g.events.push({ type: 'quest.done', id: q.id });
-  }
-}

@@ -65,8 +65,13 @@ export class Sessions {
       t,
       await t.query('DELETE FROM sessions WHERE player_id = $1 AND device_id = $2 RETURNING id', [player.id, deviceId]),
     );
+    // a second tap on the button may arrive at the same moment: then the later one counts
     await t.query(
-      'INSERT INTO sessions (id, token_hash, secret_enc, player_id, device_id, created_at, expires_at, last_day) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      `INSERT INTO sessions (id, token_hash, secret_enc, player_id, device_id, created_at, expires_at, last_day)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (player_id, device_id) DO UPDATE SET
+         id = EXCLUDED.id, token_hash = EXCLUDED.token_hash, secret_enc = EXCLUDED.secret_enc,
+         created_at = EXCLUDED.created_at, expires_at = EXCLUDED.expires_at, last_day = EXCLUDED.last_day`,
       [
         id,
         tokenHash(token),

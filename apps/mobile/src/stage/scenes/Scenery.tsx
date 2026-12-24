@@ -19,9 +19,8 @@ interface ThingProps {
 export function Thing({ id, at, yaw = 0, height }: ThingProps) {
   const found = useModel(id);
   if (!found) return null;
-  const scale = height / found.height;
   return (
-    <ViroNode position={at} rotation={[0, yaw, 0]} scale={[scale, scale, scale]}>
+    <ViroNode position={at} rotation={[0, yaw, 0]} scale={[height, height, height]}>
       <Model source={found.source} />
     </ViroNode>
   );

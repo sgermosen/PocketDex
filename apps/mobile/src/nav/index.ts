@@ -2,6 +2,6 @@
 export type { LeaveGuard } from './create.ts';
 export { useCurrentScreen, useInFront, useLeaveGuard, useMusic } from './hooks.ts';
 export { codeFromLink, familyCode, inviteLink } from './invite.ts';
-export { nav } from './nav.ts';
+export { askGrownUp, nav } from './nav.ts';
 export type { Stumble } from './stumbles.ts';
 export { STUMBLES } from './stumbles.ts';

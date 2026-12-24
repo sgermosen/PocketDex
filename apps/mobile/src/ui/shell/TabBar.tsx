@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
@@ -29,6 +30,15 @@ export interface TabBarProps {
   news?: Partial<Record<TabId, boolean>>;
 }
 
+/** Growth rings of the board, two of them around a knot. */
+const GRAIN = [
+  'M0 21C70 17 120 27 200 21S330 16 400 22',
+  'M0 33C60 30 120 36 200 33S290 28 318 28S350 36 400 34',
+  'M0 45C40 42 70 43 92 43S130 52 200 46S330 42 400 47',
+  'M0 57C40 56 70 57 92 57S140 60 210 57S330 54 400 59',
+  'M0 69C80 66 140 72 220 68S340 66 400 70',
+];
+
 /** Five toys on a wooden shelf. The globe stands in the middle and is the biggest. */
 export function TabBar({ current, onSelect, news }: TabBarProps) {
   const insets = useSafeAreaInsets();
@@ -37,7 +47,14 @@ export function TabBar({ current, onSelect, news }: TabBarProps) {
   return (
     <View style={[styles.shelf, { height: TAB_BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }]} accessibilityRole="tablist" testID="tab-bar">
       <View style={styles.lit} />
-      <View style={styles.grain} />
+      <View style={styles.shadow} />
+      <Svg style={styles.grain} width="100%" height={TAB_BAR_HEIGHT} viewBox="0 0 400 78" preserveAspectRatio="none" pointerEvents="none">
+        {GRAIN.map((d) => (
+          <Path key={d} d={d} fill="none" stroke="#5f3213" strokeOpacity={0.42} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+        ))}
+        <Ellipse cx={92} cy={50} rx={7} ry={3} fill="#5f3213" fillOpacity={0.4} />
+        <Ellipse cx={318} cy={33} rx={6} ry={2.6} fill="#5f3213" fillOpacity={0.4} />
+      </Svg>
       <View style={styles.row}>
         {TABS.map((tab) => (
           <TabToy key={tab} tab={tab} current={tab === current} news={news?.[tab] ?? false} onSelect={onSelect} compact={compact} />
@@ -90,7 +107,7 @@ function TabToy({ tab, current, news, onSelect, compact }: { tab: TabId; current
         <Icon name={PICTURES[tab]} size={size} />
         {news && !current ? <View style={styles.news} /> : null}
       </Animated.View>
-      <View style={[styles.plate, current && { backgroundColor: accent.face, borderColor: accent.rim }]}>
+      <View style={[styles.plate, compact && styles.narrow, current && { backgroundColor: accent.face, borderColor: accent.rim }]}>
         <Words kind="label" lines={1} align="center" color={current ? accent.on : colours.cream} style={styles.label}>
           {label}
         </Words>
@@ -102,12 +119,14 @@ function TabToy({ tab, current, news, onSelect, compact }: { tab: TabId; current
 const styles = StyleSheet.create({
   shelf: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#8f5730', borderTopWidth: 3, borderColor: '#6d3d1c', boxShadow: SHADOW.high },
   lit: { position: 'absolute', left: 0, right: 0, top: 0, height: 9, backgroundColor: '#c98a52' },
-  grain: { ...StyleSheet.absoluteFill, top: 9, backgroundImage: 'linear-gradient(180deg, rgba(43,20,6,0.34), rgba(43,20,6,0) 45%)' },
+  grain: { position: 'absolute', left: 0, top: 0 },
+  shadow: { ...StyleSheet.absoluteFill, top: 9, backgroundImage: 'linear-gradient(180deg, rgba(43,20,6,0.34), rgba(43,20,6,0) 45%)' },
   row: { flex: 1, flexDirection: 'row', alignSelf: 'center', width: '100%', maxWidth: 560, paddingHorizontal: 4 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 5 },
   main: { flex: 1.25 },
   shade: { position: 'absolute', bottom: 27, height: 9, borderRadius: 6, backgroundColor: '#2c1405' },
   plate: { marginTop: -1, maxWidth: '100%', paddingHorizontal: 7, borderRadius: 9, borderWidth: 1.5, borderColor: 'transparent' },
+  narrow: { paddingHorizontal: 3 },
   label: { fontSize: 15, lineHeight: 19 },
   news: { position: 'absolute', top: 0, right: -3, width: 17, height: 17, borderRadius: 9, backgroundColor: colours.honey, borderWidth: 2.5, borderColor: colours.paperLight },
 });

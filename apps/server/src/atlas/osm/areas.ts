@@ -1,7 +1,16 @@
 /** Areas with holes, and a quick answer to "is this place inside one of them?". */
 import type { Vec2 } from '@game/core';
 import type { Box, Line } from '../geometry.ts';
-import { boxOf, clipRing, Grid, insideRing, sharedBox, signedArea, simplifyRing } from '../geometry.ts';
+import {
+  boxOf,
+  clipRing,
+  distanceBetween,
+  Grid,
+  insideRing,
+  sharedBox,
+  signedArea,
+  simplifyRing,
+} from '../geometry.ts';
 import { closedRings } from './rings.ts';
 import type { Area, OsmElement, OsmPoint } from './types.ts';
 
@@ -65,8 +74,31 @@ export class AreaIndex {
   }
 
   at(p: Vec2): Area | undefined {
-    for (const area of this.grid.near(boxOf([p]))) if (isInside(p, area)) return area;
+    for (const area of this.near(boxOf([p]))) if (isInside(p, area)) return area;
     return undefined;
+  }
+
+  /** Everything that may touch a box. */
+  near(box: Box): ReadonlySet<Area> {
+    return this.grid.near(box);
+  }
+}
+
+/** Single places, to ask how many are close by. */
+export class PointIndex {
+  private readonly grid: Grid<Vec2>;
+  private readonly withinM: number;
+
+  constructor(points: Iterable<Vec2>, withinM: number) {
+    this.withinM = withinM;
+    this.grid = new Grid(withinM);
+    for (const p of points) this.grid.add(boxOf([p]), p);
+  }
+
+  count(p: Vec2): number {
+    let count = 0;
+    for (const q of this.grid.near(boxOf([p], this.withinM))) if (distanceBetween(p, q) < this.withinM) count++;
+    return count;
   }
 }
 

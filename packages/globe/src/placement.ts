@@ -1,8 +1,8 @@
 /** Placing the globe: the secret salt, the flavour number and the QR text for the other phones of the family. */
 import type { LatLng } from '@game/core';
-import { BALANCE, M_PER_DEG, hash32 } from '@game/core';
-import type { PlacedGlobe } from './types.ts';
+import { BALANCE, hash32, M_PER_DEG } from '@game/core';
 import { fromBase64Url, toBase64Url } from './bytes.ts';
+import type { PlacedGlobe } from './types.ts';
 
 const SALT_BYTES = 16;
 /** Degrees are shared with 7 decimals: about one centimetre. */
@@ -14,7 +14,7 @@ const MAX_LAT = 85;
 /** -180 up to, but not including, 180, in whole 10-millionths so that nothing is lost by calculating. */
 const wrapLng = (lng: number): number => {
   const turn = 360 * FINE;
-  return ((((Math.round(lng * FINE) + turn / 2) % turn) + turn) % turn - turn / 2) / FINE;
+  return (((((Math.round(lng * FINE) + turn / 2) % turn) + turn) % turn) - turn / 2) / FINE;
 };
 
 export function newSalt(random: (n: number) => Uint8Array): string {
@@ -35,7 +35,8 @@ export function saltBytes(salt: string): Uint8Array {
  */
 export function settle(globe: PlacedGlobe): PlacedGlobe {
   const { lat, lng } = globe.center;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > MAX_LAT) throw new Error('A globe needs a place on Earth');
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > MAX_LAT)
+    throw new Error('A globe needs a place on Earth');
   const { minGlobeM, maxGlobeM } = BALANCE.reach;
   return {
     center: { lat: Math.round(lat * FINE) / FINE, lng: wrapLng(lng) },

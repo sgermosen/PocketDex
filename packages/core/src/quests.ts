@@ -1,4 +1,7 @@
-/** Daily, weekly and festival quests. Skipping days has no effect at all. */
+/**
+ * Quests for the next walk, for the family and for festivals. They belong to the walk, not to the day: an open quest
+ * waits with its progress for as long as it takes. Skipping days has no effect at all, and coming every day has none either.
+ */
 
 import { BALANCE } from './balance.ts';
 import { activeEvents, eventRun } from './calendar.ts';
@@ -21,29 +24,41 @@ const start = (id: string, objective: Objective): QuestState => ({ id, objective
 
 export const questDone = (q: QuestState): boolean => q.progress + (q.others ?? 0) >= targetOf(q.objective);
 
-/** Three quests of the day (walk, clear, care) and one to do with somebody. Never one that cannot be done today. */
-export function dailyQuests(content: GameContent, state: PlayerState, day: string): QuestState[] {
-  const rng = new Rng(hash32(state.id, 'daily', day));
+/** Quests that everybody can do alone. Every third one fills the button card. */
+export const OWN_TIERS = ['walk', 'purify', 'care'] as const;
+
+/**
+ * The board for the next walk: three quests of one's own and one to do with somebody. Open ones stay, places that are
+ * free get a fresh one that can be done today. An untouched quest that cannot be done here and now makes room as well.
+ * @param without A quest that the player wants to swap.
+ */
+export function walkQuests(content: GameContent, state: PlayerState, day: string, without?: string): QuestState[] {
+  const rng = new Rng(hash32(state.id, 'quests', state.quests.page));
   const { ageBand } = state.profile;
   const possible = possibleOn(content, state, day);
-  return (['walk', 'purify', 'care', 'together'] as const).flatMap((tier) => {
+  return [...OWN_TIERS, 'together' as const].flatMap((tier) => {
     const all = content.quests
       .filter((q) => q.tier === tier)
       .map((q) => start(q.id, fitObjective(q.objective, ageBand)));
+    const old = state.quests.walk.find((q) => all.some((x) => x.id === q.id));
+    const waits = old && !old.claimed && old.id !== without && (old.progress > 0 || possible(old.objective));
+    if (waits) return [old];
     const today = all.filter((q) => possible(q.objective));
-    return all.length ? [rng.pick(today.length ? today : all)] : [];
+    const others = today.filter((q) => q.id !== old?.id);
+    const choice = [others, today, all].find((list) => list.length > 0);
+    return choice ? [rng.pick(choice)] : [];
   });
 }
 
-/** The family quest of a week: the same for everybody, so that every member works on the same one. */
-export function weeklyQuest(content: GameContent, week: string): QuestDef | null {
+/** One family quest after the other, in the order of the content, the same for every member. */
+export function familyQuest(content: GameContent, number: number): QuestDef | null {
   const pool = content.quests.filter((q) => q.tier === 'family');
-  return pool.length ? new Rng(hash32('family', week)).pick(pool) : null;
+  return pool[number % pool.length] ?? null;
 }
 
-/** The weekly board. Its goal is not fitted to anybody's legs: all members add up to one number. */
-export function weeklyBoard(content: GameContent, week: string): QuestState[] {
-  const q = weeklyQuest(content, week);
+/** The board of the family. Its goal is not fitted to anybody's legs: all members add up to one number. */
+export function familyBoard(content: GameContent, number: number): QuestState[] {
+  const q = familyQuest(content, number);
   return q ? [start(q.id, q.objective)] : [];
 }
 
@@ -58,9 +73,11 @@ export function syncEventQuests(content: GameContent, state: PlayerState, clock:
   }
 }
 
-/** After a change of age: walking goals that nobody has started yet follow the new legs. */
+/** After a change of age: walking quests that nobody has started yet follow the new legs, and so does the next goal. */
 export function refitWalks(content: GameContent, state: PlayerState): void {
-  for (const q of [...state.quests.daily, ...Object.values(state.quests.events).flat()]) {
+  const { walkGoal, profile } = state;
+  walkGoal.meters = Math.min(walkGoal.meters, BALANCE.walkGoals[profile.ageBand][walkGoal.reached]! - 1);
+  for (const q of [...state.quests.walk, ...Object.values(state.quests.events).flat()]) {
     const def = content.questById.get(q.id);
     if (def?.objective.kind === 'walk' && q.progress === 0) {
       q.objective = fitObjective(def.objective, state.profile.ageBand);
@@ -70,8 +87,8 @@ export function refitWalks(content: GameContent, state: PlayerState): void {
 
 /** All boards as one list. */
 export const allQuests = (state: PlayerState): QuestState[] => [
-  ...state.quests.daily,
-  ...state.quests.weekly,
+  ...state.quests.walk,
+  ...state.quests.family,
   ...Object.values(state.quests.events).flat(),
 ];
 

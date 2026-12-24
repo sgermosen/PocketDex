@@ -14,7 +14,7 @@ export const MAX_COMPRESSED_BYTES = 1_500_000;
 /** Size is counted in corners. Every new line or house takes about as much as two more. */
 const cost = (p: readonly number[]): number => p.length / 2 + 2;
 const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((sum, r) => sum + cost(r.p), 0);
-/** Streets and areas may use this share before they have to give something up. */
+/** Roads may use this share, and whatever houses and areas do not need, before they have to give something up. */
 const SHARE_FOR_ROADS = 0.45;
 /** Below this only parks and water are left, which are never given up. */
 const NOTHING_LEFT = 500;
@@ -52,11 +52,11 @@ function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
     for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!);
     return sum;
   };
-  const forRoads = corners * SHARE_FOR_ROADS;
+  const forRoads = Math.max(corners * SHARE_FOR_ROADS, corners - costOf(rough.buildings) - costOfAreas(rough));
   if (costOf(roads) > forRoads) roads = roads.filter((r) => !r.sidewalk);
   if (costOf(roads) > forRoads) {
-    // the shortest paths are missed least
-    const rank = (r: (typeof roads)[number]): number => (r.c === 'path' ? 0 : 1e6) + length(r.p);
+    // the shortest paths are missed least; big roads go last, because nobody must wait where one is missing
+    const rank = (r: (typeof roads)[number]): number => ({ path: 0, street: 1e6, major: 1e9 })[r.c] + length(r.p);
     const byLength = [...roads].sort((a, b) => rank(b) - rank(a));
     let room = forRoads;
     const kept = new Set(

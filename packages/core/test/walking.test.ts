@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../src/index.ts';
-import { AGE_BANDS, BALANCE, MAX_SLOTS, MINUTE, wellAt } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, DAY, MAX_SLOTS, MINUTE, wellAt } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -71,8 +71,8 @@ describe('walking', () => {
       level: s.level,
       love: Object.values(s.creatures).map((c) => c.love),
       wallet: s.wallet,
-      goals: s.day.goalsReached,
-      quests: s.quests.daily.map((q) => Math.round(q.progress)),
+      goal: { ...s.walkGoal, meters: Math.round(s.walkGoal.meters) },
+      quests: s.quests.walk.map((q) => Math.round(q.progress)),
       stage: s.realms['meadow']!.stage,
       pot: Math.round(s.pots[0]!.seed!.walked),
     });
@@ -90,15 +90,21 @@ describe('walking', () => {
     expect(Math.max(...visits) - Math.min(...visits)).toBeLessThanOrEqual(1);
   });
 
-  it('reaches three goals a day that fit the legs', () => {
+  it('reaches goals that fit the legs, round after round, wherever the days begin and end', () => {
     for (const ageBand of AGE_BANDS) {
       const p = new Play({ profile: { ageBand } }).outside(true);
       const goals = BALANCE.walkGoals[ageBand];
-      const events = p.walk(goals[2]);
-      expect(only(events, 'walk.goal').map((e) => e.meters)).toEqual([...goals]);
-      expect(p.state.day.goalsReached).toBe(3);
-      expect(only(events, 'wallet').filter((e) => e.reason === 'walkGoal').map((e) => e.amount)).toEqual([...BALANCE.reward.walkGoalButtons]);
-      expect(only(p.walk(500), 'walk.goal')).toEqual([]);
+      p.walk(goals[0]);
+      expect(p.state.walkGoal).toEqual({ meters: goals[0], reached: 1 });
+      p.walk(100);
+      p.run({ type: 'outing.end' });
+      // nothing is lost in a week without a walk
+      p.wait(7 * DAY).outside(true);
+      p.walk(goals[2] - goals[0] - 100 + goals[0]);
+      expect(p.events('walk.goal').map((e) => [e.index, e.meters])).toEqual([[0, goals[0]], [1, goals[1]], [2, goals[2]], [0, goals[0]]]);
+      const [easy, good, great] = BALANCE.reward.walkGoalButtons;
+      expect(p.events('wallet').filter((e) => e.reason === 'walkGoal').map((e) => e.amount)).toEqual([easy, good, great, easy]);
+      expect(p.state.walkGoal).toEqual({ meters: goals[0], reached: 1 });
     }
   });
 });
@@ -112,10 +118,11 @@ describe('on the sofa', () => {
     p.set((s) => void (s.light.current = 0));
     sofa(p, 400);
     expect(p.state.light.current).toBe(2);
-    expect(p.state.day).toMatchObject({ meters: 0, goalsReached: 0 });
+    expect(p.state.day.meters).toBe(0);
+    expect(p.state.walkGoal).toEqual({ meters: 0, reached: 0 });
     expect(p.state.pots[0]!.seed!.walked).toBe(0);
     expect(p.state.realms['meadow']!.stage).toBe(0);
-    expect(p.state.quests.daily[0]!.progress).toBe(0);
+    expect(p.state.quests.walk[0]!.progress).toBe(0);
     sofa(p, 1000);
     expect(p.state.stats.strollMeters).toBe(L.strollMetersPerDay);
     expect(p.refused({ type: 'walk', meters: 5, ms: 5000, mode: 'stroll', ring: 0 })).toBe('strollCap');

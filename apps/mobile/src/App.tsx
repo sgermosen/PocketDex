@@ -3,7 +3,7 @@ import { ONBOARDED_FLAG } from '@game/core';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { debugTargets } from './debug/registry.ts';
 import { screens } from './features/index.ts';
@@ -22,7 +22,7 @@ import { connectUi } from './ui/bridge.ts';
 import { HUD_HEIGHT } from './ui/shell/Hud.tsx';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
 import { Toasts } from './ui/shell/Toasts.tsx';
-import { Dialogs } from './ui/surfaces/Dialog.tsx';
+import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
 import { luminance } from './ui/theme/colour-math.ts';
 import { realmColours } from './ui/theme/colours.ts';
 import { ThemeProvider, useTheme } from './ui/theme/theme.tsx';
@@ -79,15 +79,26 @@ function Game() {
   return (
     <>
       <SystemBar />
-      <Screens kind="full" />
-      <HudBar />
-      <Tabs />
-      <Screens kind="sheet" />
-      <FxHost />
-      <RewardFlights />
-      <Toasts top={HUD_HEIGHT} />
+      <Behind>
+        <Screens kind="full" />
+        <HudBar />
+        <Tabs />
+        <Screens kind="sheet" />
+        <FxHost />
+        <RewardFlights />
+        <Toasts top={HUD_HEIGHT} />
+      </Behind>
       <Dialogs />
     </>
+  );
+}
+
+/** Everything that must be silent for screen readers while a question is open. */
+function Behind({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" aria-hidden={useAsking()}>
+      {children}
+    </View>
   );
 }
 
@@ -98,4 +109,5 @@ function SystemBar() {
   return <StatusBar style={paper || luminance(realm.sky[0]) > 0.36 ? 'dark' : 'light'} />;
 }
 
-const styles = StyleSheet.create({ app: { flex: 1, backgroundColor: SPLASH.background } });
+// clipped: sheets and toys hang over the edge, and a browser would scroll there
+const styles = StyleSheet.create({ app: { flex: 1, overflow: 'hidden', backgroundColor: SPLASH.background } });

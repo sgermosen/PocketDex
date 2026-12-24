@@ -1,6 +1,6 @@
 /** Filters. All functions change the buffer in place and return it, so that they can be chained. */
 import type { Mono } from './basics.ts';
-import { clamp, SAMPLE_RATE, TAU } from './basics.ts';
+import { clamp, SAMPLE_RATE, samples, TAU } from './basics.ts';
 
 export interface Coefficients {
   b0: number;
@@ -161,5 +161,15 @@ export function sweep(buffer: Mono, kind: SweepKind, hertz: (seconds: number) =>
     s2 = 2 * v2 - s2;
     buffer[i] = kind === 'low' ? v2 : kind === 'band' ? v1 * k : x - k * v1 - v2;
   }
+  return buffer;
+}
+
+/** Runs a filter over a loop as if the loop had already been playing. Otherwise the filter wakes up with a click. */
+export function around(buffer: Mono, change: (extended: Mono) => Mono, seconds = 0.4): Mono {
+  const before = Math.min(buffer.length, samples(seconds));
+  const extended = new Float32Array(before + buffer.length);
+  extended.set(buffer.subarray(buffer.length - before), 0);
+  extended.set(buffer, before);
+  buffer.set(change(extended).subarray(before, before + buffer.length));
   return buffer;
 }

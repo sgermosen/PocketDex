@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { sha256Hex } from '../lib/crypto.ts';
+import { PlainError } from '../lib/plain-error.ts';
 import type { Db } from './client.ts';
 
 /** Next to this file in the sources, next to main.js in dist/ (build.mjs copies it there). */
@@ -40,7 +41,11 @@ const LOCK = 5_640_001;
 /** Returns the names of the migrations that were applied now. All of them succeed or none. */
 export async function migrate(db: Db, now: number, migrations = readMigrations()): Promise<string[]> {
   return db.tx(async (t) => {
+    // a new index on a big table takes its time, and the other processes wait for the first one until it is done
+    await t.script('SET LOCAL statement_timeout = 0; SET LOCAL lock_timeout = 0');
     await t.query('SELECT pg_advisory_xact_lock($1)', [LOCK]);
+    // but a table that somebody holds must not stop the players behind us for long
+    await t.script("SET LOCAL lock_timeout = '10s'");
     await t.script(`CREATE TABLE IF NOT EXISTS schema_migrations (
       id INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at BIGINT NOT NULL)`);
     const rows = await t.query<{ id: number; checksum: string }>('SELECT id, checksum FROM schema_migrations');
@@ -50,7 +55,7 @@ export async function migrate(db: Db, now: number, migrations = readMigrations()
       const known = done.get(m.id);
       if (known !== undefined) {
         if (known !== m.checksum)
-          throw new Error(
+          throw new PlainError(
             `${m.name} was changed after it had been applied. Add a new migration instead (on a laptop you may also delete .data/pg)`,
           );
         continue;

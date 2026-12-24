@@ -1,0 +1,125 @@
+/** First look at the elements of OpenStreetMap: what is a road, what is water, where must nobody wait? */
+import type { Vec2 } from '@game/core';
+import type { Box, Line } from '../geometry.ts';
+import { simplifyRing } from '../geometry.ts';
+import { letOthersWork } from '../turns.ts';
+import type { Projector } from './areas.ts';
+import { areaOf, areasOf, trimmed } from './areas.ts';
+import { closedRings, keyOf } from './rings.ts';
+import type { Road } from './roads.ts';
+import {
+  buildingHeight,
+  isBuilding,
+  isClosedGround,
+  isLockedGate,
+  isMarsh,
+  isPrivateWay,
+  isPublicGreen,
+  isRoundabout,
+  isSchool,
+  isSidewalk,
+  isUnclear,
+  isWater,
+  roadClass,
+  spotKind,
+  streamWidth,
+} from './rules.ts';
+import type { Area, OsmElement, Tags } from './types.ts';
+
+/** Metres by which lines and outlines may move to save corners. */
+export const TOLERANCE = 2.5;
+const SMALLEST_HOLE_M2 = 120;
+/** Bigger circles are places of their own, with crossings and traffic lights. */
+const BIGGEST_ROUNDABOUT_M2 = 20_000;
+
+export interface Found {
+  roads: Road[];
+  coast: Line[];
+  streams: Array<{ line: Vec2[]; width: number }>;
+  greens: Area[];
+  water: Area[];
+  /** Ways end at its border, and it is no part of a park. */
+  closed: Area[];
+  /** Is no part of a park, but the ways through it are fine. */
+  marsh: Area[];
+  gates: Set<string>;
+  yards: Set<string>;
+  /** Schools and kindergartens that are only a point on the map. */
+  schools: Vec2[];
+  houses: Array<{ area: Area; h: number }>;
+  /** With the same area object as in the lists above. */
+  places: Array<{ tags: Tags; at: Vec2 | Area }>;
+}
+
+/** The part of an area that a tile needs. */
+export const trim = (area: Area, frame: Box): Area[] => {
+  const part = trimmed(area, frame, TOLERANCE, SMALLEST_HOLE_M2);
+  return part ? [part] : [];
+};
+
+export async function sortOut(elements: readonly OsmElement[], project: Projector, frame: Box): Promise<Found> {
+  const found: Found = {
+    roads: [],
+    coast: [],
+    streams: [],
+    greens: [],
+    water: [],
+    closed: [],
+    marsh: [],
+    gates: new Set(),
+    yards: new Set(),
+    schools: [],
+    houses: [],
+    places: [],
+  };
+  const roundabouts: Line[] = [];
+  for (const [i, element] of elements.entries()) {
+    if (i % 4000 === 3999) await letOthersWork();
+    const { tags } = element;
+    if (!tags) continue;
+    if (element.type === 'node') {
+      const [at] = project([element]);
+      if (!at) continue;
+      if (isLockedGate(tags)) found.gates.add(keyOf(at));
+      else if (isSchool(tags)) found.schools.push(at);
+      else found.places.push({ tags, at });
+      continue;
+    }
+    if (element.type === 'way') {
+      const line = project(element.geometry);
+      if (line.length < 2) continue;
+      const c = roadClass(tags);
+      const sidewalk = isSidewalk(tags);
+      const isStreet = sidewalk || (c !== 'path' && !tags.railway);
+      if (c) found.roads.push({ c, sidewalk, isStreet, isUnclear: isUnclear(tags), line });
+      else if (isPrivateWay(tags)) for (const p of line) found.yards.add(keyOf(p));
+      if (isRoundabout(tags)) roundabouts.push(line);
+      if (tags.natural === 'coastline') found.coast.push(line);
+      const width = streamWidth(tags);
+      if (width) found.streams.push({ line, width });
+    }
+    for (const whole of areasOf(element, project, frame)) {
+      if (isBuilding(tags)) {
+        found.houses.push({ area: whole, h: buildingHeight(tags, areaOf(whole)) });
+        noteUse(found, tags, whole);
+      } else {
+        for (const area of trim(whole, frame)) {
+          if (isWater(tags)) found.water.push(area);
+          else if (isPublicGreen(tags)) found.greens.push(area);
+          if (isMarsh(tags)) found.marsh.push(area);
+          noteUse(found, tags, area);
+        }
+      }
+    }
+  }
+  for (const ring of closedRings(roundabouts)) {
+    const island: Area = { outer: simplifyRing(ring, TOLERANCE), holes: [] };
+    if (areaOf(island) < BIGGEST_ROUNDABOUT_M2) found.closed.push(island);
+  }
+  return found;
+}
+
+function noteUse(found: Found, tags: Tags, area: Area): void {
+  if (isClosedGround(tags)) found.closed.push(area);
+  if (spotKind(tags, true)) found.places.push({ tags, at: area });
+}

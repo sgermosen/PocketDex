@@ -3,74 +3,37 @@
  * server, whose answer counts. Pure logic: storage, network and clock come from outside, so tests run the real thing.
  */
 import { contentWith } from '@game/content';
-import type { Command, GameContent, GameEvent, LiveConfig, MemberRole, PlayerResponse, PlayerState, Result, SyncResponse } from '@game/core';
+import type {
+  Command,
+  GameContent,
+  GameEvent,
+  LiveConfig,
+  PlayerResponse,
+  PlayerState,
+  Result,
+  SyncResponse,
+} from '@game/core';
 import { BALANCE, DEFAULT_LIVE, execute, isSystemCommand, migrate, newPlayer } from '@game/core';
-import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
-import type { LocalStorage, NetService } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
 import { createListeners } from '../../services/shared/listeners.ts';
-import type { Timers } from '../../services/shared/timing.ts';
-import { backoff, realTimers } from '../../services/shared/timing.ts';
+import { backoff } from '../../services/shared/timing.ts';
 import { CommandQueue } from './queue.ts';
+import { NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
 import { samePlayer } from './same.ts';
 import type { SavedGame } from './saved.ts';
 import { GAME_KEY, GUEST, readSaved } from './saved.ts';
 import { createSoon } from './soon.ts';
-
-export interface GameDeps {
-  local(): LocalStorage;
-  net(): NetService;
-  now(): number;
-  tz(): number;
-  /** A new id for a command or a guest. */
-  id(): string;
-  session(): { playerId: string; role: MemberRole } | null;
-  timers?: Timers;
-  /** Automated tests may use system commands and forget about quiet hours, as long as nobody is signed in. */
-  testing?(): { sandbox: boolean } | null;
-}
-
-/** What the other stores use. Screens only see GameStore. */
-export interface Game {
-  store: StoreApi<GameStore>;
-  /** Reads the phone. Afterwards the phase is 'new' or 'playing'. */
-  open(language: string): Promise<void>;
-  /** Texts of creatures and quests in another language. */
-  speak(language: string): void;
-  /**
-   * Somebody signs in on this phone. import = the guest's progress moves into the account, as far as the server
-   * accepts it. load = the account has its own. keep() stores the session in between, so that a crash loses nothing.
-   * refused = the server does not believe the guest's progress. Rejects without network; the player arrives later.
-   */
-  join(playerId: string, how: 'import' | 'load', keep: () => Promise<void>): Promise<{ refused: boolean }>;
-  /** Tells the rules how late it is. playing = the time since the last call was spent in front of the screen. */
-  beat(playing: boolean): void;
-  refreshLive(): Promise<void>;
-  /** The network is back, the line said that something is new, or the app comes back. */
-  sendSoon(ms: number): void;
-  /** The app goes to the background: save and send everything. */
-  settle(): Promise<void>;
-  /** Tells the screens again whether everything is with the server. */
-  showSync(): void;
-}
+import type { Game, GameDeps } from './types.ts';
 
 const SOON = { save: 1_000, saveWalk: 15_000, send: 2_000, sendWalk: 60_000 };
 const RETRY = { first: 5_000, max: 5 * 60_000 };
-/** The server cannot read the request, so sending the same again never helps. */
-const UNREADABLE = new Set(['invalid', 'privacy', 'tooLarge']);
-/** The account keeps its own progress, or this save cannot be from the real game. */
-const NO_IMPORT = new Set(['alreadyImported', 'importRefused', 'tooLarge']);
-
-const refused = (error: Extract<Result, { ok: false }>['error'], message: string): Result => ({ ok: false, error, message });
-
-function playerIn(reply: unknown): PlayerResponse | null {
-  const isPlayer = (v: unknown): v is PlayerResponse => typeof v === 'object' && v !== null && 'state' in v && 'rev' in v && 'live' in v;
-  if (isPlayer(reply)) return reply;
-  const inner = (reply as { player?: unknown } | null | undefined)?.player;
-  return isPlayer(inner) ? inner : null;
-}
+const refused = (error: Extract<Result, { ok: false }>['error'], message: string): Result => ({
+  ok: false,
+  error,
+  message,
+});
 
 export function createGame(deps: GameDeps): Game {
   const events = createListeners<[GameEvent[], PlayerState]>();
@@ -90,22 +53,32 @@ export function createGame(deps: GameDeps): Game {
 
   const shipped = contentWith(DEFAULT_LIVE, language);
   const nobody = newPlayer(shipped, { id: 'nobody', now: 0, guest: true });
-  const isAdult = (): boolean => deps.session()?.role === 'adult';
+  const who = () => ({ parent: deps.session()?.role === 'adult', confirmed: deps.confirmed() });
 
-  const saver = createSoon(write, (error) => {
-    console.error('The game could not be saved', error);
-    return 10_000;
-  }, deps.timers, deps.now);
-  const sender = createSoon(() => exclusive(() => talk()), (error) => {
-    showSync();
-    if (!(error instanceof NetError)) {
-      console.error('The game could not be sent', error);
-      return RETRY.max;
-    }
-    // nothing changes by itself: somebody has to sign in again
-    if (error.status === 401 || error.code === 'suspended') return null;
-    return Math.max(backoff(failures++, RETRY.first, RETRY.max), (error.retryAfter ?? 0) * 1000);
-  }, deps.timers, deps.now);
+  const saver = createSoon(
+    write,
+    (error) => {
+      console.error('The game could not be saved', error);
+      return 10_000;
+    },
+    deps.timers,
+    deps.now,
+  );
+  const sender = createSoon(
+    () => exclusive(() => talk()),
+    (error) => {
+      showSync();
+      if (!(error instanceof NetError)) {
+        console.error('The game could not be sent', error);
+        return RETRY.max;
+      }
+      // nothing changes by itself: somebody has to sign in again
+      if (error.status === 401 || error.code === 'suspended') return null;
+      return Math.max(backoff(failures++, RETRY.first, RETRY.max), (error.retryAfter ?? 0) * 1000);
+    },
+    deps.timers,
+    deps.now,
+  );
 
   /** One conversation with the server at a time: two answers about the same player must never overtake each other. */
   function exclusive<T>(job: () => Promise<T>): Promise<T> {
@@ -117,7 +90,15 @@ export function createGame(deps: GameDeps): Game {
   async function write(): Promise<void> {
     const { phase, player, content } = store.getState();
     if (phase !== 'playing') return;
-    const saved: SavedGame = { v: 1, owner, state: player, rev, queue: queue.plain(), live: content.live, ...(joining ? { joining } : {}) };
+    const saved: SavedGame = {
+      v: 1,
+      owner,
+      state: player,
+      rev,
+      queue: queue.plain(),
+      live: content.live,
+      ...(joining ? { joining } : {}),
+    };
     await deps.local().set(GAME_KEY, saved);
   }
 
@@ -146,9 +127,17 @@ export function createGame(deps: GameDeps): Game {
     const tz = deps.tz();
     // the server believes the session, not a tap on this phone
     const allowed = parent && session?.role !== 'kid';
-    const result = execute(player, cmd, { now, tz, content, parent: allowed, ...(testing?.sandbox ? { sandbox: true } : {}) });
+    const result = execute(player, cmd, {
+      now,
+      tz,
+      content,
+      parent: allowed,
+      confirmed: allowed && (deps.confirmed() || !!testing),
+      ...(testing?.sandbox ? { sandbox: true } : {}),
+    });
     if (!result.ok) return result;
-    if (cmd.type === 'tick' && !result.events.length && samePlayer(player, result.state)) return { ok: true, state: player, events: [] };
+    if (cmd.type === 'tick' && !result.events.length && samePlayer(player, result.state))
+      return { ok: true, state: player, events: [] };
 
     const quiet = cmd.type === 'walk' || cmd.type === 'tick';
     let next = result.state;
@@ -169,7 +158,7 @@ export function createGame(deps: GameDeps): Game {
 
   // ---------------------------------------------------------------- the server
 
-  function useLive(live: LiveConfig): GameContent {
+  function takeLive(live: LiveConfig): GameContent {
     const { content } = store.getState();
     if (live.version === content.live.version) return content;
     const next = contentWith(live, language);
@@ -179,7 +168,7 @@ export function createGame(deps: GameDeps): Game {
   }
   async function refreshLive(): Promise<void> {
     const { live } = await deps.net().call('GET /v1/live');
-    useLive(live);
+    takeLive(live);
   }
 
   /** The server has sent the whole player. Commands that it does not know yet run again on top. */
@@ -188,13 +177,13 @@ export function createGame(deps: GameDeps): Game {
     // an order for another member of the family answers with that member
     if (!playerId || reply.state.id !== playerId) return;
     if (owner !== playerId) queue.clear();
-    const content = useLive(reply.live);
+    const content = takeLive(reply.live);
     const arrived = owner !== playerId;
     owner = playerId;
     rev = reply.rev;
     joining = undefined;
     shelf = null;
-    store.setState({ phase: 'playing', player: queue.replay(reply.state, content, isAdult()) });
+    store.setState({ phase: 'playing', player: queue.replay(reply.state, content, who()) });
     // it may be a new day since this player was seen last
     if (arrived) run({ type: 'tick', activeMs: 0 });
     showSync();
@@ -206,11 +195,13 @@ export function createGame(deps: GameDeps): Game {
     const net = deps.net();
     let reply: PlayerResponse;
     if (joining === 'import' && owner === GUEST && store.getState().phase === 'playing') {
-      reply = await net.call('POST /v1/player/import', { body: { state: store.getState().player } }).catch((error: unknown) => {
-        if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
-        refusedImport = error.code !== 'alreadyImported';
-        return net.call('GET /v1/player');
-      });
+      reply = await net
+        .call('POST /v1/player/import', { body: { state: store.getState().player } })
+        .catch((error: unknown) => {
+          if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
+          refusedImport = error.code !== 'alreadyImported';
+          return net.call('GET /v1/player');
+        });
     } else reply = await net.call('GET /v1/player');
     if (mine === epoch) take(reply);
   }
@@ -247,7 +238,10 @@ export function createGame(deps: GameDeps): Game {
         continue;
       }
       if (mine !== epoch) return;
-      settle(batch.map((c) => c.id), reply);
+      settle(
+        batch.map((c) => c.id),
+        reply,
+      );
       if (reply.liveVersion !== store.getState().content.live.version) await refreshLive();
     } while (queue.length > 0 || again);
     failures = 0;
@@ -257,7 +251,7 @@ export function createGame(deps: GameDeps): Game {
   function settle(ids: string[], reply: SyncResponse): void {
     queue.settle(ids);
     rev = reply.rev;
-    if (reply.state) store.setState(({ content }) => ({ player: queue.replay(reply.state!, content, isAdult()) }));
+    if (reply.state) store.setState(({ content }) => ({ player: queue.replay(reply.state!, content, who()) }));
     saver.within(SOON.save);
   }
 
@@ -276,7 +270,9 @@ export function createGame(deps: GameDeps): Game {
       joining = undefined;
       shelf = null;
       const { content } = store.getState();
-      begin(newPlayer(content, { id: deps.id(), now: deps.now(), guest: true, profile: { locale: language, ...profile } }));
+      begin(
+        newPlayer(content, { id: deps.id(), now: deps.now(), guest: true, profile: { locale: language, ...profile } }),
+      );
       saver.within(0);
     },
     async syncNow() {
@@ -321,7 +317,8 @@ export function createGame(deps: GameDeps): Game {
         store.setState({ phase: 'new', sync: syncState() });
       }
       // signed in, but the player has not arrived yet. The server refuses an import that would replace anything
-      if (session && owner !== session.playerId) joining = saved?.joining ?? (saved?.owner === GUEST ? 'import' : 'load');
+      if (session && owner !== session.playerId)
+        joining = saved?.joining ?? (saved?.owner === GUEST ? 'import' : 'load');
       if (session) sender.within(0);
     },
     speak(wanted) {

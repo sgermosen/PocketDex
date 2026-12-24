@@ -1,10 +1,12 @@
 /** Who can be met around the player right now, and which wells are there. */
+
 import type { Clock, GameContent, PlayerState, Vec2, WildSpawn } from '@game/core';
-import { BALANCE, Rng, dayKey, distance, echoIn, hash32, ringOf, spawnWindow, wildAt, windowStart } from '@game/core';
-import type { GlobeMap, Neighbour, Place, WellPlace } from './types.ts';
+import { BALANCE, dayKey, distance, echoIn, hash32, Rng, ringOf, spawnWindow, wildAt, windowStart } from '@game/core';
+import { hypot } from './geometry/lines.ts';
 import { groundOf } from './map/ground.ts';
 import { placeAround } from './map/personal.ts';
 import { placesNear } from './map/places.ts';
+import type { GlobeMap, Neighbour, Place, WellPlace } from './types.ts';
 
 /** Under the snow you see somebody only from here. */
 const SNOW_REVEAL_M = 60;
@@ -62,9 +64,23 @@ function beside(map: GlobeMap, place: Place, seed: number, [near, far]: readonly
 }
 
 /** Everything about a player that decides who waits where in this window. */
-function cellsOf(map: GlobeMap, state: PlayerState, content: GameContent, clock: Clock, window: number): Map<number, Waiting | null> {
+function cellsOf(
+  map: GlobeMap,
+  state: PlayerState,
+  content: GameContent,
+  clock: Clock,
+  window: number,
+): Map<number, Waiting | null> {
   const day = dayKey({ now: windowStart(window), tz: clock.tz });
-  const key = [window, clock.tz, state.seeds[day], state.realm, state.realms[state.realm]?.cleared, state.flavour, echoIn(state, window)].join();
+  const key = [
+    window,
+    clock.tz,
+    state.seeds[day],
+    state.realm,
+    state.realms[state.realm]?.cleared,
+    state.flavour,
+    echoIn(state, window),
+  ].join();
   const { wild } = memoryOf(map);
   let entry = wild.find((e) => e.key === key && e.content === content);
   if (!entry) {
@@ -75,7 +91,14 @@ function cellsOf(map: GlobeMap, state: PlayerState, content: GameContent, clock:
   return entry.cells;
 }
 
-function waitingAt(map: GlobeMap, state: PlayerState, content: GameContent, clock: Clock, window: number, place: Place): Waiting | null {
+function waitingAt(
+  map: GlobeMap,
+  state: PlayerState,
+  content: GameContent,
+  clock: Clock,
+  window: number,
+  place: Place,
+): Waiting | null {
   const spawn = wildAt(content, state, clock.tz, place.slot, window, place.ring);
   if (!spawn) return null;
   const drifting = content.realmById.get(state.realm)?.rule === 'windy';
@@ -98,7 +121,14 @@ function personalPos(map: GlobeMap, key: string, player: Vec2, placeSeed: number
 }
 
 /** Wild creatures that were not met yet and personal ones, the closest first. */
-export function neighbours(map: GlobeMap, state: PlayerState, content: GameContent, clock: Clock, player: Vec2, viewM?: number): Neighbour[] {
+export function neighbours(
+  map: GlobeMap,
+  state: PlayerState,
+  content: GameContent,
+  clock: Clock,
+  player: Vec2,
+  viewM?: number,
+): Neighbour[] {
   const finder = state.finder && state.finder.until > clock.now ? state.finder.radiusM : 0;
   const view = viewM ?? Math.max(BALANCE.reach.sightM, finder);
   const window = spawnWindow(clock.now);
@@ -120,7 +150,19 @@ export function neighbours(map: GlobeMap, state: PlayerState, content: GameConte
     if (d > view) continue;
     if (snow && d <= SNOW_REVEAL_M) remember(revealed, key, true);
     const { spawn, pos, windy } = here;
-    found.push({ d, who: { key, pos, ring, from: { kind: 'wild', slot, window, ring }, spawn, endsAt: spawn.expiresAt, hidden: snow && !revealed.has(key), windy } });
+    found.push({
+      d,
+      who: {
+        key,
+        pos,
+        ring,
+        from: { kind: 'wild', slot, window, ring },
+        spawn,
+        endsAt: spawn.expiresAt,
+        hidden: snow && !revealed.has(key),
+        windy,
+      },
+    });
   }
 
   const present = state.personal.filter((p) => p.expiresAt > clock.now);
@@ -129,22 +171,48 @@ export function neighbours(map: GlobeMap, state: PlayerState, content: GameConte
     const memoryKey = `${key}:${spawn.placeSeed}`;
     const pos = personalPos(map, memoryKey, player, spawn.placeSeed, () => [
       ...found.filter((f) => f.d < LOST_M).map((f) => f.who.pos),
-      ...placesNear(map, player, LOST_M).filter((p) => p.well).map((p) => p.pos),
+      ...placesNear(map, player, LOST_M)
+        .filter((p) => p.well)
+        .map((p) => p.pos),
       ...[...personal].flatMap(([k, p]) => (k === memoryKey ? [] : [p])),
     ]);
-    const ring = ringOf(Math.hypot(pos.x, pos.y), map.radiusM);
-    found.push({ d: distance(pos, player), who: { key, pos, ring, from: { kind: 'personal', id: spawn.id }, spawn, endsAt: spawn.expiresAt, hidden: false, windy: false } });
+    const ring = ringOf(hypot(pos.x, pos.y), map.radiusM);
+    found.push({
+      d: distance(pos, player),
+      who: {
+        key,
+        pos,
+        ring,
+        from: { kind: 'personal', id: spawn.id },
+        spawn,
+        endsAt: spawn.expiresAt,
+        hidden: false,
+        windy: false,
+      },
+    });
   }
   return found.sort((a, b) => a.d - b.d).map((f) => f.who);
 }
 
 /** Wells of the map and the little one that has come along, the closest first. */
-export function wellsNear(map: GlobeMap, state: PlayerState, now: number, player: Vec2, viewM: number = BALANCE.reach.sightM): WellPlace[] {
+export function wellsNear(
+  map: GlobeMap,
+  state: PlayerState,
+  now: number,
+  player: Vec2,
+  viewM: number = BALANCE.reach.sightM,
+): WellPlace[] {
   const found: WellPlace[] = [];
   for (const { slot, pos, well, spot } of placesNear(map, player, viewM)) {
     if (!well) continue;
     const rests = state.claims[`w:${slot}`] ?? 0;
-    found.push({ key: `well:${slot}`, pos, at: { kind: 'map', slot }, ...(spot ? { spot } : {}), ...(rests > now ? { restsUntil: rests } : {}) });
+    found.push({
+      key: `well:${slot}`,
+      pos,
+      at: { kind: 'map', slot },
+      ...(spot ? { spot } : {}),
+      ...(rests > now ? { restsUntil: rests } : {}),
+    });
   }
   const { walkWell } = state;
   if (walkWell && walkWell.expiresAt > now) {

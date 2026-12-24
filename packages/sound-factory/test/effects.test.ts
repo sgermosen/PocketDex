@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { decibels, peakOf, SAMPLE_RATE } from '../src/dsp/basics.ts';
+import { loudestMoment, truePeakOf } from '../src/dsp/loudness.ts';
+import { Random } from '../src/dsp/random.ts';
+import { EFFECTS } from '../src/effects/index.ts';
+import { readNotes, trim, wrapLoop } from '../src/effects/kit.ts';
+import { clicksIn, seamOf } from '../src/files/measure.ts';
+import { render } from '../src/files/render.ts';
+import type { SoundId } from '../src/ids.ts';
+import { SOUND_IDS } from '../src/ids.ts';
+
+/** At least one of every kind. The build listens to all of them, this is for quick feedback. */
+const SAMPLE: readonly SoundId[] = [
+  ...(['ui-tap', 'ui-success', 'ui-soft-no', 'buttons-in-jar', 'page-turn', 'wick-talks'] as const),
+  ...(['light-gained', 'footstep-path', 'footstep-puddle', 'creature-near'] as const),
+  ...(['feeling-right', 'charm-splash', 'charm-pebble', 'soft-spot', 'grumble', 'ribbon-great'] as const),
+  ...(['breath-out', 'bubble-pop', 'tap-great', 'copy-move-3'] as const),
+  ...(['voice-gloomy', 'voice-silly', 'voice-happy', 'feed-munch', 'pot-plant'] as const),
+  ...(['cheer-nice', 'hug-the-wind', 'emote-laugh', 'emote-wait'] as const),
+];
+const LOOPS = SOUND_IDS.filter((id) => EFFECTS[id].loop);
+
+describe('sound effects', () => {
+  it.each(SAMPLE)('%s sounds the same every time and answers at once', (id) => {
+    const effect = EFFECTS[id];
+    for (let v = 0; v < Math.min(2, effect.variations); v++) {
+      const sound = effect.render(new Random(`${id}/${v}`), v);
+      expect(sound).toEqual(effect.render(new Random(`${id}/${v}`), v));
+      expect(sound.every(Number.isFinite)).toBe(true);
+      expect(sound.length / SAMPLE_RATE).toBeLessThan(8);
+      const loud = peakOf(sound) * 0.02;
+      expect(sound.findIndex((x) => Math.abs(x) > loud) / SAMPLE_RATE, 'silence at the start').toBeLessThan(0.05);
+      expect(Math.abs(sound.at(-1)!), 'sudden end').toBeLessThan(peakOf(sound) * 0.01);
+    }
+  });
+
+  it('have variations that differ', () => {
+    for (const id of ['ui-tap', 'footstep-snow', 'voice-shy', 'bubble-pop'] as const) {
+      const effect = EFFECTS[id];
+      const all = Array.from({ length: effect.variations }, (_, v) => effect.render(new Random(`${id}/${v}`), v));
+      expect(new Set(all.map((sound) => sound.slice(0, 2000).join())).size, id).toBe(effect.variations);
+    }
+  });
+
+  it.each(['ui-tap', 'true-colours', 'weather-wind', 'emote-wait'] as const)('%s fits into its file', (id) => {
+    const { channels, gainDb, loop } = render(id, 0);
+    expect(channels).toHaveLength(1);
+    expect(loop).toBe(EFFECTS[id].loop ?? false);
+    expect(decibels(truePeakOf(channels[0]!))).toBeLessThan(-1);
+    expect(gainDb).toBeLessThanOrEqual(0);
+    expect(loudestMoment(channels[0]!) + gainDb).toBeCloseTo(EFFECTS[id].level, 0);
+  });
+
+  it('have a place in the mix: small things are quiet, big moments are loud, nothing shouts', () => {
+    for (const id of SOUND_IDS) {
+      expect(EFFECTS[id].level, id).toBeLessThanOrEqual(-14);
+      expect(EFFECTS[id].level, id).toBeGreaterThanOrEqual(-40);
+    }
+    expect(EFFECTS['ui-tap'].level).toBeLessThan(EFFECTS['ui-success'].level);
+    expect(EFFECTS['ui-success'].level).toBeLessThan(EFFECTS['level-up'].level);
+    // whoever misses the beat is not told off
+    expect(EFFECTS['tap-soft'].level).toBeLessThan(EFFECTS['tap-good'].level);
+    expect(EFFECTS['lantern-wrong'].level).toBeLessThan(EFFECTS['lantern-lit'].level);
+  });
+});
+
+describe('loops', () => {
+  it('are the sounds that go on', () => {
+    expect(LOOPS).toEqual([
+      ...['campfire-crackle', 'mist-loop', 'ribbon-draw', 'handshake-heartbeat'],
+      ...['weather-wind', 'weather-rain', 'weather-birds', 'weather-crickets', 'weather-snow'],
+    ]);
+  });
+
+  it.each(LOOPS)('%s closes without a seam', (id) => {
+    const sound = EFFECTS[id].render(new Random(`${id}/0`), 0);
+    expect(seamOf([sound])).toBeLessThan(10);
+    if (id !== 'campfire-crackle') expect(clicksIn(sound, true)).toEqual([]);
+  });
+});
+
+describe('the toolkit', () => {
+  it('reads notes with times in seconds', () => {
+    expect(readNotes('G4@0 A4+E5@.12:.3!')).toEqual([
+      { at: 0, length: 0.4, midi: 67, force: 0.6 },
+      { at: 0.12, length: 0.3, midi: 69, force: 0.85 },
+      { at: 0.12, length: 0.3, midi: 76, force: 0.85 },
+    ]);
+    expect(() => readNotes('G4')).toThrow(/Cannot read/);
+  });
+
+  it('cuts silence at both ends', () => {
+    const sound = new Float32Array(SAMPLE_RATE);
+    for (let i = 10_000; i < 12_000; i++) sound[i] = Math.sin(i / 10);
+    expect(trim(sound).length).toBeLessThan(2_700);
+  });
+
+  it('lets the end of a loop ring into its beginning', () => {
+    const sound = new Float32Array(SAMPLE_RATE * 1.5).fill(1);
+    const loop = wrapLoop(sound, 1);
+    expect(loop.length).toBe(SAMPLE_RATE);
+    expect(loop[0]).toBe(2);
+    expect(loop[SAMPLE_RATE - 1]).toBe(1);
+  });
+});

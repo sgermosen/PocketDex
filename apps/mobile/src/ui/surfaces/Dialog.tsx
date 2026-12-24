@@ -63,6 +63,9 @@ function answer(asked: Asked, yes: boolean): void {
   asked.settle(yes);
 }
 
+/** true while a question is open. Everything behind it is silent for screen readers then. */
+export const useAsking = (): boolean => useQuestions((state) => state.waiting.length > 0);
+
 /** Shows the questions one after the other. Mounted once by App.tsx. */
 export function Dialogs() {
   const asked = useQuestions((state) => state.waiting[0]);

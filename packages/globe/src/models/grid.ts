@@ -69,7 +69,10 @@ export class Grid {
 
   /** Index range of the nodes between two world coordinates. */
   private range(from: number, to: number, origin: number): [number, number] {
-    return [Math.max(0, Math.ceil((from - origin) / this.step) + MARGIN), Math.min(this.n - 1, Math.floor((to - origin) / this.step) + MARGIN)];
+    return [
+      Math.max(0, Math.ceil((from - origin) / this.step) + MARGIN),
+      Math.min(this.n - 1, Math.floor((to - origin) / this.step) + MARGIN),
+    ];
   }
 
   /**
@@ -114,7 +117,13 @@ export class Grid {
   addDiscs(f: Field, centres: readonly Vec2[], radius: number): void {
     const reach = MARGIN * this.step + REACH_M;
     for (const { x, y } of centres) {
-      if (x < this.x0 - reach || y < this.y0 - reach || x > this.x0 + this.size + reach || y > this.y0 + this.size + reach) continue;
+      if (
+        x < this.x0 - reach ||
+        y < this.y0 - reach ||
+        x > this.x0 + this.size + reach ||
+        y > this.y0 + this.size + reach
+      )
+        continue;
       this.stamp(x, y, x, y, radius + REACH_M, (k, d) => {
         if (radius - d > f[k]!) f[k] = radius - d;
       });
@@ -138,7 +147,8 @@ export class Grid {
         if (d < f[k]!) f[k] = d;
       });
       const [from, to] = this.range(Math.min(ay, by), Math.max(ay, by), this.y0);
-      for (let j = from; j <= to; j++) if (ay <= this.y(j) !== by <= this.y(j)) crossings[j]!.push(ax + ((this.y(j) - ay) / (by - ay)) * (bx - ax));
+      for (let j = from; j <= to; j++)
+        if (ay <= this.y(j) !== by <= this.y(j)) crossings[j]!.push(ax + ((this.y(j) - ay) / (by - ay)) * (bx - ax));
     });
     crossings.forEach((xs, j) => {
       xs.sort((a, b) => a - b);
@@ -155,7 +165,14 @@ export class Grid {
   }
 
   /** Calls `set` with the distance of every node that is closer to the line than `reach`. */
-  private stamp(ax: number, ay: number, bx: number, by: number, reach: number, set: (k: number, d: number) => void): void {
+  private stamp(
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    reach: number,
+    set: (k: number, d: number) => void,
+  ): void {
     const [i0, i1] = this.range(Math.min(ax, bx) - reach, Math.max(ax, bx) + reach, this.x0);
     const [j0, j1] = this.range(Math.min(ay, by) - reach, Math.max(ay, by) + reach, this.y0);
     const dx = bx - ax;

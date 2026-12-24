@@ -44,7 +44,6 @@ export function likelyCommand(p: Play, rng: Rng): Command {
     ring: rng.pick([0, 1, 2] as const),
   });
   const finished = allQuests(s).find((q) => questDone(q) && !q.claimed);
-  const allClaimed = !s.quests.dailyBonusClaimed && s.quests.daily.slice(0, 3).every((q) => q.claimed);
   const growing = Object.values(s.creatures).find((x) => glowUpCheck(s, x, c, p, true)?.ready);
   const emptyPot = s.pots.find((x) => !x.seed);
   const ripe = s.pots.find((x) => x.seed && x.seed.walked >= x.seed.meters);
@@ -85,8 +84,8 @@ export function likelyCommand(p: Play, rng: Rng): Command {
     [emptyPot && seeds.length ? 8 : 1, () => ({ type: 'pot.plant', pot: emptyPot?.id ?? 1, ...(anyOf(rng, seeds) ?? { item }) })],
     [ripe ? 8 : 1, () => ({ type: 'pot.open', pot: ripe?.id ?? 1 + Math.floor(rng.next() * 4) })],
     [5, () => ({ type: 'item.use', item, ...(rng.chance(0.5) ? { guest: anyOf(rng, rideGuests(c, s, p, 2)) ?? 'nobody' } : {}) })],
-    [finished ? 8 : 1, () => ({ type: 'quest.claim', id: (finished ?? anyOf(rng, s.quests.daily))?.id ?? 'none' })],
-    [allClaimed ? 6 : 0.5, () => ({ type: 'quest.dailyBonus' })],
+    [finished ? 8 : 1, () => ({ type: 'quest.claim', id: (finished ?? anyOf(rng, s.quests.walk))?.id ?? 'none' })],
+    [0.5, () => ({ type: 'quest.swap', id: anyOf(rng, allQuests(s))?.id ?? 'none' })],
     [2, () => ({ type: 'stage.bonus', stage: rng.pick(rng.pick(c.realms).stages).id })],
     [0.5, () => ({ type: 'realm.select', realm: rng.pick(c.realms).id })],
     [0.3, () => ({ type: 'realm.introSeen', realm: s.realm })],
@@ -97,7 +96,7 @@ export function likelyCommand(p: Play, rng: Rng): Command {
     [0.3, () => ({ type: 'profile.update', patch: { ageBand: rng.pick(['little', 'kid', 'tween', 'adult'] as const) } })],
     [0.3, () => ({ type: 'flag', key: `seen:${Math.floor(rng.next() * 9)}`, value: 1 })],
     [0.4, () => ({ type: 'safety.update', patch: { gentle: rng.chance(0.5), dailyMinutes: rng.pick([0, 30, 60, 240]) } })],
-    [1, () => ({ type: 'sys.family', weekKey: s.quests.weekKey || weekOf('2026-10-14'), others: Math.floor(rng.range(0, 3000)) })],
+    [1, () => ({ type: 'sys.family', number: s.quests.familyNumber + (rng.chance(0.1) ? 1 : 0), week: s.quests.familyWeek || weekOf('2026-10-14'), others: Math.floor(rng.range(0, 3000)) })],
     [1, () => ({ type: 'sys.match', stage: rng.pick(rng.pick(c.realms).stages).id })],
     [0.5, () => ({ type: 'sys.grant', grants: [{ type: 'item', id: rng.pick(c.items).id, qty: 1 + Math.floor(rng.next() * 3) }], reason: 'gift' })],
     [0.3, () => ({ type: 'sys.purchase', offer: rng.pick(c.offers.filter((o) => o.price.currency === 'real')).id, orderId: 'o' })],

@@ -51,7 +51,10 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
 
   const room = (change: Partial<Coop> & Pick<Coop, 'stage'>): void => {
     const { coop } = store.getState();
-    const base: Coop = coop?.stage === change.stage ? coop : { stage: change.stage, ready: [], lane: 0, match: null, events: [], result: null };
+    const base: Coop =
+      coop?.stage === change.stage
+        ? coop
+        : { stage: change.stage, ready: [], lane: 0, match: null, events: [], result: null };
     store.setState({ coop: { ...base, ...change } });
   };
   /** The own lane comes from the server when the match starts; a phone that was in a tunnel finds it by its player. */

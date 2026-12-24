@@ -1,12 +1,12 @@
 /** Sofa mode: tap on the map and the figure strolls there along paths and pavements. */
 import type { Vec2 } from '@game/core';
 import { BALANCE, distance } from '@game/core';
-import type { GlobeMap, WalkStep } from '../types.ts';
+import { hypot, lengthOf } from '../geometry/lines.ts';
 import type { Ground } from '../map/ground.ts';
+import { groundOf, ROAD_HALF_M } from '../map/ground.ts';
+import type { GlobeMap, WalkStep } from '../types.ts';
+import { headingOf, StepMaker } from './common.ts';
 import type { Route } from './route.ts';
-import { lengthOf } from '../geometry/lines.ts';
-import { ROAD_HALF_M, groundOf } from '../map/ground.ts';
-import { StepMaker, headingOf } from './common.ts';
 import { OFF_ROAD, routeBetween } from './route.ts';
 import { Slider } from './slide.ts';
 
@@ -49,7 +49,8 @@ export class StrollWalker {
     const line: Route = { p: [this.pos.x, this.pos.y, to.x, to.y], cls: [OFF_ROAD] };
     const open = this.isOpen(this.pos, to);
     const route = open && d < STRAIGHT_M ? null : routeBetween(this.ground, this.pos, to);
-    if (route && !(open && this.isMeadow() && lengthOf(route.p) > d * 1.35)) this.track = new Track(pavement(this.ground, route));
+    if (route && !(open && this.isMeadow() && lengthOf(route.p) > d * 1.35))
+      this.track = new Track(pavement(this.ground, route));
     else if (open) this.track = new Track(line.p);
     else this.slider = { slider: new Slider(this.ground, this.pos), to, left: d * 3 + 40 };
   }
@@ -97,7 +98,7 @@ export class StrollWalker {
 
   /** The closest point where a figure can stand, for a tap on a house, in a lake or outside the globe. */
   private reachable(p: Vec2): Vec2 {
-    const far = Math.hypot(p.x, p.y);
+    const far = hypot(p.x, p.y);
     const inside = far > this.ground.radiusM - 3 ? (this.ground.radiusM - 3) / far : 1;
     const c = { x: p.x * inside, y: p.y * inside };
     for (let r = 0; r <= 120; r += 3) {
@@ -117,7 +118,8 @@ function pavement(ground: Ground, route: Route): number[] {
   const { p, cls } = route;
   const first = cls.findIndex((c) => c !== OFF_ROAD);
   if (first < 0) return p;
-  const cross = (i: number): number => (p[i * 2 + 2]! - p[i * 2]!) * (p[1]! - p[i * 2 + 1]!) - (p[i * 2 + 3]! - p[i * 2 + 1]!) * (p[0]! - p[i * 2]!);
+  const cross = (i: number): number =>
+    (p[i * 2 + 2]! - p[i * 2]!) * (p[1]! - p[i * 2 + 1]!) - (p[i * 2 + 3]! - p[i * 2 + 1]!) * (p[0]! - p[i * 2]!);
   const side = cross(first) < 0 ? -1 : 1;
   const points: Shifted[] = [];
   const add = (x: number, y: number, off: Vec2): void => {
@@ -131,12 +133,17 @@ function pavement(ground: Ground, route: Route): number[] {
     const off = !before || !after ? { x: 0, y: 0 } : corner(before, after, o1, o2);
     add(x, y, off);
     if (!after) continue;
-    const l = Math.hypot(p[i * 2 + 2]! - x, p[i * 2 + 3]! - y);
-    for (let s = POINT_M; s < l - POINT_M / 2; s += POINT_M) add(x + ((p[i * 2 + 2]! - x) * s) / l, y + ((p[i * 2 + 3]! - y) * s) / l, { x: after.x * o2, y: after.y * o2 });
+    const l = hypot(p[i * 2 + 2]! - x, p[i * 2 + 3]! - y);
+    for (let s = POINT_M; s < l - POINT_M / 2; s += POINT_M)
+      add(x + ((p[i * 2 + 2]! - x) * s) / l, y + ((p[i * 2 + 3]! - y) * s) / l, { x: after.x * o2, y: after.y * o2 });
   }
   // begin to come closer one point before the bridge
   return points.flatMap(({ x, y, off }, i) => {
-    const share = Math.min(points[Math.max(0, i - 1)]!.share, points[i]!.share, points[Math.min(points.length - 1, i + 1)]!.share);
+    const share = Math.min(
+      points[Math.max(0, i - 1)]!.share,
+      points[i]!.share,
+      points[Math.min(points.length - 1, i + 1)]!.share,
+    );
     return [x + off.x * share, y + off.y * share];
   });
 }
@@ -150,7 +157,7 @@ interface Shifted extends Vec2 {
 function part(p: number[], i: number, side: number): Vec2 {
   const dx = p[i * 2 + 2]! - p[i * 2]!;
   const dy = p[i * 2 + 3]! - p[i * 2 + 1]!;
-  const l = Math.hypot(dx, dy) || 1;
+  const l = hypot(dx, dy) || 1;
   return { x: (-dy / l) * side, y: (dx / l) * side };
 }
 
@@ -161,7 +168,7 @@ function corner(a: Vec2, b: Vec2, da: number, db: number): Vec2 {
   if (Math.abs(det) < 0.25) return { x: ((a.x + b.x) / 2) * most, y: ((a.y + b.y) / 2) * most };
   const x = (da * b.y - db * a.y) / det;
   const y = (a.x * db - b.x * da) / det;
-  const l = Math.hypot(x, y);
+  const l = hypot(x, y);
   const limit = Math.min(1, (most * 1.6) / (l || 1));
   return { x: x * limit, y: y * limit };
 }
@@ -179,17 +186,24 @@ class Track {
 
   constructor(p: number[]) {
     this.p = p;
-    for (let i = 2; i < p.length; i += 2) this.at.push(this.at[this.at.length - 1]! + Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!));
+    for (let i = 2; i < p.length; i += 2)
+      this.at.push(this.at[this.at.length - 1]! + hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!));
     this.length = this.at[this.at.length - 1]!;
   }
 
   private point(s: number): Vec2 {
     const { p, at } = this;
-    const i = Math.max(1, at.findIndex((v) => v >= s));
+    const i = Math.max(
+      1,
+      at.findIndex((v) => v >= s),
+    );
     if (s >= this.length) return { x: p[p.length - 2]!, y: p[p.length - 1]! };
     const l = at[i]! - at[i - 1]!;
     const t = l ? Math.max(0, s - at[i - 1]!) / l : 0;
-    return { x: p[i * 2 - 2]! + (p[i * 2]! - p[i * 2 - 2]!) * t, y: p[i * 2 - 1]! + (p[i * 2 + 1]! - p[i * 2 - 1]!) * t };
+    return {
+      x: p[i * 2 - 2]! + (p[i * 2]! - p[i * 2 - 2]!) * t,
+      y: p[i * 2 - 1]! + (p[i * 2 + 1]! - p[i * 2 - 1]!) * t,
+    };
   }
 
   /** Corners are rounded: the middle between a little before and a little ahead. */

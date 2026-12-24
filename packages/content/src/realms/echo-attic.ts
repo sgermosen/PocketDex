@@ -22,7 +22,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['spin', 'Pencil Rescue'],
     },
     {
-      id: 'singawrong', name: 'Singawrong', tint: ['#f2b632', '#6b3f2c'], ring: 1, build: 'bright',
+      id: 'wrongalong', name: 'Wrongalong', tint: ['#f2b632', '#6b3f2c'], ring: 1, build: 'bright',
       moment: 'Born the day the old tape turned up again, and the whole family still knew all the wrong words.',
       mischief: 'Sings the wrong words so proudly that the tape begins to doubt itself.',
       gift: 'Proves that a song is only really yours when you all sing it wrong together.',

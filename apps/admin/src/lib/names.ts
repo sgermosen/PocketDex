@@ -1,7 +1,7 @@
 /** Turns ids into the names that people know. Unknown ids stay visible as they are. */
 
 import { content, rawContent } from '@game/content';
-import type { AdminRole, AgeBand, OrderInfo, Rarity, Species } from '@game/core';
+import type { AdminRole, AgeBand, ItemDef, OrderInfo, Rarity, Species } from '@game/core';
 import { RARITIES } from '@game/core';
 import type { Choice } from '../ui/combo.tsx';
 
@@ -25,11 +25,24 @@ export const RARITY_COLORS: Record<Rarity, string> = Object.fromEntries(
   RARITIES.map((r, i) => [r, `var(--rank-${i + 1})`]),
 ) as Record<Rarity, string>;
 
+export const ITEM_KINDS: Record<ItemDef['kind'], string> = {
+  treat: 'Treat',
+  light: 'Light',
+  chime: 'Chime',
+  seed: 'Seed',
+  boost: 'Boost',
+  glowup: 'Keepsake',
+  finder: 'Finder',
+  ride: 'Ride',
+  gate: 'Key',
+  memory: 'Memory',
+};
+
 export const AGE_NAMES: Record<AgeBand, string> = {
   little: 'Little, 4 to 6',
   kid: 'Kid, 7 to 9',
-  tween: 'Tween, 10 to 12',
-  adult: 'Grown-up',
+  tween: 'Tween, 10 to 17',
+  adult: 'Grown-up, 18 or older',
 };
 
 export const ROLE_NAMES: Record<AdminRole, string> = {
@@ -68,6 +81,6 @@ export const speciesChoices = (filter: (s: Species) => boolean = () => true): Ch
   rawContent.species.filter(filter).map((s) => ({ id: s.id, label: s.name, note: `${s.no} · ${homeOf(s)}` }));
 
 export const itemChoices = (): Choice[] =>
-  rawContent.items.map((i) => ({ id: i.id, label: i.name, note: title(i.kind) }));
+  rawContent.items.map((i) => ({ id: i.id, label: i.name, note: ITEM_KINDS[i.kind] }));
 export const cosmeticChoices = (): Choice[] =>
   rawContent.cosmetics.map((c) => ({ id: c.id, label: c.name, note: title(c.slot) }));

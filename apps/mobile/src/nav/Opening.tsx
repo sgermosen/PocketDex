@@ -1,13 +1,13 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useStageApi } from '../stage/index.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 
-/** Same values as the splash in app.config.ts, so that this picture takes over without a blink. */
-export const SPLASH = { background: '#171a3a', width: 200 } as const;
+/** Same values as expo-splash-screen in app.config.ts, so that this picture takes over without a blink. */
+export const SPLASH = { background: '#171a3a', width: Platform.OS === 'android' ? 176 : 200 } as const;
 const PICTURE = require('../../assets/splash.png') as number;
 /** Longest wait for the first 3D scene. Behind it a soft curtain of mist is still better than a frozen picture. */
 const PATIENCE_MS = 3500;

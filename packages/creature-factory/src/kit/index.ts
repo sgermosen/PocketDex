@@ -17,24 +17,27 @@ import * as things from './things.ts';
 import * as tools from './tools.ts';
 import * as wear from './wear.ts';
 
-/** The toy box: named accessories a writer can drop on any body with {"use": name, ...}. */
-export const KIT: Record<string, KitPart> = {
-  ...limbs,
-  ...legs,
-  ...ears,
-  ...animals,
-  ...hair,
-  ...hats,
-  ...headgear,
-  ...wear,
-  ...clothes,
-  ...nature,
-  ...plants,
-  ...sky,
-  ...things,
-  ...tools,
-  ...buildings,
-};
+/** The toy box by drawer, for the reference. */
+export const DRAWERS: [title: string, parts: Record<string, KitPart>][] = [
+  ['Arms, feet, wings and fins', limbs],
+  ['Legs and other ways to get around', legs],
+  ['Ears and antennas', ears],
+  ['Noses, horns, tails and shells', animals],
+  ['Hair and fur', hair],
+  ['Hats', hats],
+  ['Worn on the head', headgear],
+  ['Worn on the body', wear],
+  ['Clothes', clothes],
+  ['Leaves, drops and food', nature],
+  ['Plants', plants],
+  ['Sky, water and fire', sky],
+  ['Little things', things],
+  ['Tools and parts of machines', tools],
+  ['Parts of buildings', buildings],
+];
+
+/** Named accessories a writer can drop on any body with {"use": name, ...}. */
+export const KIT: Record<string, KitPart> = Object.assign({}, ...DRAWERS.map(([, parts]) => parts));
 
 export function buildKitPart(spec: PartSpec, fit: Fit): PartSpec {
   const part = KIT[spec.use ?? ''];

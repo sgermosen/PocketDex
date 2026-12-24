@@ -3,10 +3,12 @@
  * GPS changes slowly, so smoothing is not enough. While the player rests, nothing counts; only when the phone is
  * clearly farther away than its error can explain, the way counts, and then from its first step.
  */
+
 import type { Vec2 } from '@game/core';
 import { BALANCE, project } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { GlobeMap, WalkStep } from '../types.ts';
-import { HurryWatch, StepMaker, headingOf, kmh } from './common.ts';
+import { HurryWatch, headingOf, kmh, StepMaker } from './common.ts';
 import { Smoother } from './smoother.ts';
 
 export interface GpsFix {
@@ -63,7 +65,7 @@ interface Piece {
   ms: number;
 }
 
-const apart = (a: Vec2, b: Vec2): number => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a: Vec2, b: Vec2): number => hypot(a.x - b.x, a.y - b.y);
 
 export class GpsWalker {
   private readonly map: GlobeMap;
@@ -96,7 +98,13 @@ export class GpsWalker {
   /** null: this fix was not good enough, nothing has changed. */
   push(fix: GpsFix): WalkStep | null {
     const { lat, lng, accuracyM, t } = fix;
-    if (![lat, lng, accuracyM, t].every(Number.isFinite) || Math.abs(lat) > 90 || accuracyM > this.maxAccuracyM || t <= this.last) return null;
+    if (
+      ![lat, lng, accuracyM, t].every(Number.isFinite) ||
+      Math.abs(lat) > 90 ||
+      accuracyM > this.maxAccuracyM ||
+      t <= this.last
+    )
+      return null;
     const at: Point = { ...project(this.map.globe.center, { lat, lng }), t };
     const accuracy = Math.max(3, accuracyM);
     const gap = (t - this.last) / 1000;
@@ -194,14 +202,20 @@ export class GpsWalker {
     if (speed === null ? stays : speed < RESTING_MS) return this.settle(here, stillness);
     const start = this.open[0]?.from;
     if (!start) return null;
-    return speed !== null || apart(here, start) >= this.sure(accuracy) || this.open.length > PLAY_PIECES ? this.release() : null;
+    return speed !== null || apart(here, start) >= this.sure(accuracy) || this.open.length > PLAY_PIECES
+      ? this.release()
+      : null;
   }
 
   /** The player has stopped. Of the open pieces only the distance that was really made counts. */
   private settle(here: Point, stillness: number): Piece | null {
     if (this.speeds.length && this.rolled.m > 1) this.measure(here);
     const calm = this.recent.filter((p) => here.t - p.t <= 10_000);
-    const middle: Point = { x: calm.reduce((s, p) => s + p.x, 0) / calm.length, y: calm.reduce((s, p) => s + p.y, 0) / calm.length, t: here.t };
+    const middle: Point = {
+      x: calm.reduce((s, p) => s + p.x, 0) / calm.length,
+      y: calm.reduce((s, p) => s + p.y, 0) / calm.length,
+      t: here.t,
+    };
     const from = this.open[0]?.from ?? this.anchor;
     const made = apart(middle, from);
     const sum = this.speeds.length ? this.release() : null;
@@ -242,7 +256,10 @@ export class GpsWalker {
     const d = apart(here, this.shown);
     if (d > this.leash) {
       const pull = (d - this.leash) / d;
-      this.shown = { x: this.shown.x + (here.x - this.shown.x) * pull, y: this.shown.y + (here.y - this.shown.y) * pull };
+      this.shown = {
+        x: this.shown.x + (here.x - this.shown.x) * pull,
+        y: this.shown.y + (here.y - this.shown.y) * pull,
+      };
     }
     if (apart(this.shown, this.turnedAt) >= HEADING_M) {
       this.headingDeg = headingOf(this.shown.x - this.turnedAt.x, this.shown.y - this.turnedAt.y);

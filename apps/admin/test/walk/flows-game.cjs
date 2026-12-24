@@ -20,11 +20,18 @@ async function newFestival(browser, options) {
 
   // it cannot be published like this
   await page.getByRole('button', { name: 'Review and publish' }).click();
-  assert.equal(await inDialog(page).getByRole('button', { name: /^Publish/ }).isDisabled(), true);
+  assert.equal(
+    await inDialog(page)
+      .getByRole('button', { name: /^Publish/ })
+      .isDisabled(),
+    true,
+  );
   await page.keyboard.press('Escape');
 
   await page.getByLabel('Tagline').fill('The wind has time for you.');
-  await page.getByLabel('Description').fill('Paper, string and a bit of wind. Whoever lets go of a worry can watch it fly.');
+  await page
+    .getByLabel('Description')
+    .fill('Paper, string and a bit of wind. Whoever lets go of a worry can watch it fly.');
   await page.getByLabel('First day: Day').selectOption('01');
   await page.getByLabel('First day: Month').selectOption('10');
   await page.getByLabel('Last day: Day').selectOption('18');
@@ -77,7 +84,11 @@ async function publish(browser, options) {
   await publishButton(second.page).click();
   await second.sees(/^Version \d+ is live\.$/);
   await second.settle();
-  assert.equal(await second.page.getByLabel('Factor: Light').inputValue(), '1.5', 'The change of the other editor stays');
+  assert.equal(
+    await second.page.getByLabel('Factor: Light').inputValue(),
+    '1.5',
+    'The change of the other editor stays',
+  );
   assert.equal(await second.page.getByLabel('Factor: Experience').inputValue(), '3');
   await first.stop();
   await second.stop();
@@ -91,7 +102,9 @@ async function messagesAndShop(browser, options) {
   await page.getByRole('button', { name: 'Put into the draft' }).click();
   await visitor.sees('Write something here.');
   await inDialog(page).getByLabel('Title').fill('A quiet night');
-  await inDialog(page).getByLabel('Text', { exact: true }).fill('On Tuesday the globes sleep from 2 to 3 in the morning.');
+  await inDialog(page)
+    .getByLabel('Text', { exact: true })
+    .fill('On Tuesday the globes sleep from 2 to 3 in the morning.');
   await visitor.picture('live-message');
   await visitor.inspect();
   await page.getByRole('button', { name: 'Put into the draft' }).click();
@@ -160,7 +173,9 @@ async function contentBrowser(browser, options) {
   await page.getByRole('heading', { level: 1, name }).waitFor();
   await page.goBack();
   await page.waitForFunction((n) => document.querySelector('tbody .row-link')?.textContent === n, name);
+  assert.equal(await page.getByLabel('Search').inputValue(), name, 'The search comes back with the list');
   await visitor.open('content?lang=es');
+  assert.equal(await page.getByLabel('Search').inputValue(), '', 'The field follows the address');
   await visitor.picture('content-spanish');
   await visitor.inspect();
   await visitor.stop();

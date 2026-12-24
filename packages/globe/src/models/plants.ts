@@ -1,24 +1,77 @@
 /** Round trees and bushes, flowers, stepping stones, waves and road markings. */
+
+import type { Rng } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { Colour } from './colour.ts';
+import { tone } from './colour.ts';
 import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
-import type { Rng } from '@game/core';
-import { tone } from './colour.ts';
 
 /** Corners and faces of a ball with 20 triangles. */
 const G = (1 + Math.sqrt(5)) / 2;
-const L = Math.hypot(1, G);
-const CORNERS = [[-1, 0, G], [1, 0, G], [-1, 0, -G], [1, 0, -G], [0, G, 1], [0, G, -1], [0, -G, 1], [0, -G, -1], [G, 1, 0], [-G, 1, 0], [G, -1, 0], [-G, -1, 0]].map(([x, y, z]) => [x! / L, y! / L, z! / L] as const);
-const FACES = [[0, 1, 4], [0, 4, 9], [9, 4, 5], [4, 8, 5], [4, 1, 8], [8, 1, 10], [8, 10, 3], [5, 8, 3], [5, 3, 2], [2, 3, 7], [7, 3, 10], [7, 10, 6], [7, 6, 11], [11, 6, 0], [0, 6, 1], [6, 10, 1], [9, 11, 0], [9, 2, 11], [9, 5, 2], [7, 11, 2]] as const;
+const L = hypot(1, G);
+const CORNERS = [
+  [-1, 0, G],
+  [1, 0, G],
+  [-1, 0, -G],
+  [1, 0, -G],
+  [0, G, 1],
+  [0, G, -1],
+  [0, -G, 1],
+  [0, -G, -1],
+  [G, 1, 0],
+  [-G, 1, 0],
+  [G, -1, 0],
+  [-G, -1, 0],
+].map(([x, y, z]) => [x! / L, y! / L, z! / L] as const);
+const FACES = [
+  [0, 1, 4],
+  [0, 4, 9],
+  [9, 4, 5],
+  [4, 8, 5],
+  [4, 1, 8],
+  [8, 1, 10],
+  [8, 10, 3],
+  [5, 8, 3],
+  [5, 3, 2],
+  [2, 3, 7],
+  [7, 3, 10],
+  [7, 10, 6],
+  [7, 6, 11],
+  [11, 6, 0],
+  [0, 6, 1],
+  [6, 10, 1],
+  [9, 11, 0],
+  [9, 2, 11],
+  [9, 5, 2],
+  [7, 11, 2],
+] as const;
 
 /** A soft ball, darker below, lighter above. */
-export function puff(mesh: Mesh, x: number, y: number, z: number, r: number, flat: number, turn: number, c: Colour): void {
+export function puff(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  flat: number,
+  turn: number,
+  c: Colour,
+): void {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const shades = [tone(c, -0.15), tone(c, -0.05), c, tone(c, 0.06)];
   const first = mesh.vertices;
   for (const [u, v, w] of CORNERS) {
     const [nx, ny] = [u * cos - v * sin, u * sin + v * cos];
-    mesh.vertex(x + nx * r, y + ny * r, z + w * r * flat, nx, ny, w / flat, shades[w < -0.6 ? 0 : w < 0 ? 1 : w < 0.6 ? 2 : 3]!);
+    mesh.vertex(
+      x + nx * r,
+      y + ny * r,
+      z + w * r * flat,
+      nx,
+      ny,
+      w / flat,
+      shades[w < -0.6 ? 0 : w < 0 ? 1 : w < 0.6 ? 2 : 3]!,
+    );
   }
   for (const [a, b, d] of FACES) mesh.triangle(first + a, first + b, first + d);
 }
@@ -50,8 +103,20 @@ function crown(mesh: Mesh, x: number, y: number, z: number, r: number, flat: num
 export type TreeLook = 'round' | 'simple' | 'ball';
 
 /** size = height of the tree in metres. round = up to 76 triangles, simple = 26, ball = 20. */
-export function tree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette, look: TreeLook): void {
-  const leaf = tone(p.leaves[Math.min(p.leaves.length - 1, Math.floor(rng.next() ** 1.4 * p.leaves.length))]!, rng.range(-0.02, 0.03));
+export function tree(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  size: number,
+  rng: Rng,
+  p: Palette,
+  look: TreeLook,
+): void {
+  const leaf = tone(
+    p.leaves[Math.min(p.leaves.length - 1, Math.floor(rng.next() ** 1.4 * p.leaves.length))]!,
+    rng.range(-0.02, 0.03),
+  );
   const r = size * rng.range(0.3, 0.36);
   const turn = rng.range(0, 6.28);
   if (look !== 'ball') trunk(mesh, x, y, z, size - r * 1.5, size * 0.045, look === 'round' ? 4 : 3, turn, p.trunk);
@@ -62,15 +127,37 @@ export function tree(mesh: Mesh, x: number, y: number, z: number, size: number, 
   crown(mesh, x, y, z + size - r, r, 0.95, turn, leaf);
   if (rng.chance(0.3)) return;
   const a = turn + rng.range(1, 2);
-  puff(mesh, x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75, z + size - r * 1.55, r * rng.range(0.6, 0.72), 0.92, turn + 1, tone(leaf, -0.02));
+  puff(
+    mesh,
+    x + Math.cos(a) * r * 0.75,
+    y + Math.sin(a) * r * 0.75,
+    z + size - r * 1.55,
+    r * rng.range(0.6, 0.72),
+    0.92,
+    turn + 1,
+    tone(leaf, -0.02),
+  );
 }
 
-function trunk(mesh: Mesh, x: number, y: number, z: number, high: number, half: number, sides: number, turn: number, c: Colour): void {
+function trunk(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  high: number,
+  half: number,
+  sides: number,
+  turn: number,
+  c: Colour,
+): void {
   const foot = tone(c, -0.08);
   const ring = Array.from({ length: sides }, (_, k) => {
     const a = turn + (k * 2 * Math.PI) / sides;
     const [nx, ny] = [Math.cos(a), Math.sin(a)];
-    return [mesh.vertex(x + nx * half * 1.5, y + ny * half * 1.5, z - 0.15, nx, ny, 0, foot), mesh.vertex(x + nx * half, y + ny * half, z + high, nx, ny, 0, c)] as const;
+    return [
+      mesh.vertex(x + nx * half * 1.5, y + ny * half * 1.5, z - 0.15, nx, ny, 0, foot),
+      mesh.vertex(x + nx * half, y + ny * half, z + high, nx, ny, 0, c),
+    ] as const;
   });
   ring.forEach((a, k) => {
     const b = ring[(k + 1) % sides]!;
@@ -78,7 +165,8 @@ function trunk(mesh: Mesh, x: number, y: number, z: number, high: number, half: 
   });
 }
 
-export const bush = (mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette): void => puff(mesh, x, y, z + r * 0.45, r, 0.75, rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!);
+export const bush = (mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette): void =>
+  puff(mesh, x, y, z + r * 0.45, r, 0.75, rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!);
 
 /** For the far distance: four triangles. */
 export function farTree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette): void {
@@ -93,7 +181,14 @@ export function farTree(mesh: Mesh, x: number, y: number, z: number, size: numbe
 }
 
 /** A small round patch that follows the ground, in one colour: the shadow below a tree. */
-export function spot(mesh: Mesh, x: number, y: number, r: number, height: (x: number, y: number) => number, c: Colour): void {
+export function spot(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  r: number,
+  height: (x: number, y: number) => number,
+  c: Colour,
+): void {
   const middle = mesh.vertex(x, y, height(x, y) + 0.12, 0, 0, 1, c);
   for (let k = 0; k < 8; k++) {
     const a = (k * Math.PI) / 4;
@@ -104,7 +199,14 @@ export function spot(mesh: Mesh, x: number, y: number, r: number, height: (x: nu
 }
 
 /** A handful of flowers in one colour. */
-export function flowers(mesh: Mesh, x: number, y: number, height: (x: number, y: number) => number, rng: Rng, c: Colour): void {
+export function flowers(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  height: (x: number, y: number) => number,
+  rng: Rng,
+  c: Colour,
+): void {
   const petal = tone(c, 0.05);
   for (let i = rng.int(4, 6); i > 0; i--) {
     const [a, far] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * 1.5];
@@ -135,10 +237,26 @@ export function tuft(mesh: Mesh, x: number, y: number, z: number, rng: Rng, c: C
 }
 
 /** A light line on the water, pointed at both ends. u = its direction. */
-export function wave(mesh: Mesh, x: number, y: number, z: number, ux: number, uy: number, long: number, c: Colour): void {
+export function wave(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  ux: number,
+  uy: number,
+  long: number,
+  c: Colour,
+): void {
   const at = (s: number, t: number): number => mesh.vertex(x + ux * s - uy * t, y + uy * s + ux * t, z, 0, 0, 1, c);
   const [half, wide] = [long / 2, 0.16];
-  const v = [at(-half, 0), at(-half * 0.3, -wide), at(half * 0.4, -wide), at(half, 0.1), at(half * 0.4, wide), at(-half * 0.3, wide)];
+  const v = [
+    at(-half, 0),
+    at(-half * 0.3, -wide),
+    at(half * 0.4, -wide),
+    at(half, 0.1),
+    at(half * 0.4, wide),
+    at(-half * 0.3, wide),
+  ];
   for (let k = 2; k < 6; k++) mesh.triangle(v[0]!, v[k - 1]!, v[k]!);
 }
 
@@ -154,8 +272,23 @@ export function stone(mesh: Mesh, x: number, y: number, z: number, r: number, tu
 }
 
 /** A painted line on the road. */
-export function dash(mesh: Mesh, x: number, y: number, z: number, ux: number, uy: number, long: number, wide: number, c: Colour): void {
+export function dash(
+  mesh: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  ux: number,
+  uy: number,
+  long: number,
+  wide: number,
+  c: Colour,
+): void {
   const [a, b] = [long / 2, wide / 2];
-  const v = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([s, t]) => mesh.vertex(x + ux * s! - uy * t!, y + uy * s! + ux * t!, z, 0, 0, 1, c));
+  const v = [
+    [-a, -b],
+    [a, -b],
+    [a, b],
+    [-a, b],
+  ].map(([s, t]) => mesh.vertex(x + ux * s! - uy * t!, y + uy * s! + ux * t!, z, 0, 0, 1, c));
   mesh.quad(v[0]!, v[1]!, v[2]!, v[3]!);
 }

@@ -120,18 +120,6 @@ export const t = {
   // ---- items, looks, offers, quests
   item: 'Item',
   kind: 'Kind',
-  itemKinds: {
-    treat: 'Treat',
-    light: 'Light',
-    chime: 'Chime',
-    seed: 'Seed',
-    boost: 'Boost',
-    glowup: 'Keepsake',
-    finder: 'Finder',
-    ride: 'Ride',
-    gate: 'Key',
-    memory: 'Memory',
-  } as const,
   effect: 'What it does',
   perDay: 'Per day',
   look: 'Look',
@@ -157,13 +145,16 @@ export const t = {
   goal: 'Goal',
   tier: 'Kind',
   tiers: {
-    walk: 'Daily, walking',
-    purify: 'Daily, helping',
-    care: 'Daily, caring',
-    together: 'Daily, together',
-    family: 'Weekly, whole family',
+    walk: 'Walking',
+    purify: 'Helping',
+    care: 'Caring',
+    together: 'Together',
+    family: 'Whole family',
     event: 'Festival',
   } as const,
+  questsNote:
+    'The board for the next walk has one quest each of Walking, Helping, Caring and Together. Quests for the whole family come one after the other. Quests of festivals are in',
+  questsLink: 'Live, Festivals',
 } as const;
 
 /** What an item does, in one line. */

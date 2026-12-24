@@ -55,7 +55,7 @@ export const WALK_MODES = ['gps', 'steps', 'stroll'] as const;
 export type WalkMode = (typeof WALK_MODES)[number];
 
 export const AGE_BANDS = ['little', 'kid', 'tween', 'adult'] as const;
-/** little = 4-6, kid = 7-9, tween = 10-12, adult = 13+. */
+/** little = 4-6, kid = 7-9, tween = 10-17, adult = 18 and older. */
 export type AgeBand = (typeof AGE_BANDS)[number];
 
 export const COSMETIC_SLOTS = ['hat', 'outfit', 'pack', 'lantern', 'ribbon', 'trail', 'globe'] as const;

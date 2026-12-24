@@ -17,15 +17,26 @@ export interface Column<T> {
   number?: boolean;
   /** Only as wide as its content. */
   tight?: boolean;
-  /** Left out where there is little room. */
-  minor?: boolean;
-  /** Share of the table, so that the columns of several tables stand below each other. */
+  /** Never on two lines, for short names. */
+  whole?: boolean;
+  /** Date and time: as wide as its content, and on two lines on a tablet that is held upright. */
+  time?: boolean;
+  /** Left out where there is little room: on every tablet, or only on one that is held upright. */
+  minor?: boolean | 'upright';
+  /** Share of the table, so that columns stay in place from page to page. Never narrower than the content. */
   width?: string;
 }
 
 const cellClass = <T,>(c: Column<T>): string | undefined =>
-  [c.number ? 'cell-number' : '', c.tight ? 'cell-tight' : '', c.minor ? 'cell-minor' : ''].filter(Boolean).join(' ') ||
-  undefined;
+  [
+    c.number && 'cell-number',
+    c.tight && 'cell-tight',
+    c.whole && 'nowrap',
+    c.time && 'cell-time',
+    c.minor && (c.minor === 'upright' ? 'cell-minor-upright' : 'cell-minor'),
+  ]
+    .filter(Boolean)
+    .join(' ') || undefined;
 
 export function Table<T>({
   caption,
@@ -56,9 +67,7 @@ export function Table<T>({
   };
   return (
     <div className="table-scroll">
-      <table
-        className={`table${small ? ' table-small' : ''}${top ? ' table-top' : ''}${columns.some((c) => c.width) ? ' table-fixed' : ''}`}
-      >
+      <table className={`table${small ? ' table-small' : ''}${top ? ' table-top' : ''}`}>
         <caption className="visually-hidden">{caption}</caption>
         <thead>
           <tr>

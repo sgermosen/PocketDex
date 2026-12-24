@@ -13,10 +13,10 @@ export async function drawVocabulary(topic: string, names: readonly string[], ou
   try {
     let broken = 0;
     const cells = await Promise.all(
-      wanted.map(async ({ title, look }): Promise<Cell> => {
+      wanted.map(async ({ title, look, yaw = -20 }): Promise<Cell> => {
         try {
-          const file = await pool.run('creature', look, { id: title, mood: 'curious', trick: 'spin', height: 0.5 });
-          return { title, glb: file.glb, shot: { clip: 'idle', at: 0, yaw: -20 }, note: `${file.info.triangles} triangles`, warnings: file.warnings };
+          const file = await pool.run('model', look, { kind: 'creature', id: title, height: 0.5 });
+          return { title, glb: file.glb, shot: { clip: 'idle', at: 0, yaw }, note: `${file.info.triangles} triangles`, warnings: file.warnings };
         } catch (error) {
           broken++;
           return { title, shot: {}, errors: [(error as Error).message] };

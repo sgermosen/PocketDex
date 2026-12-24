@@ -31,11 +31,12 @@ describe('the walk through the globe', () => {
   let phone: Phone;
   let sensors: Sensors;
   let world: World;
-  let device: StoreApi<Pick<DeviceStore, 'globe' | 'settings'>>;
+  let device: StoreApi<Pick<DeviceStore, 'globe' | 'region' | 'settings'>>;
   let walks: Array<{ meters: number; ms: number; mode: string; ring: number; at: number }>;
 
   const start = async (ageBand: AgeBand = 'adult'): Promise<void> => {
     phone = new Phone();
+    phone.confirmed = true;
     await phone.game.open('en');
     phone.store.startGuest({ ageBand });
     // satellites are off until a grown-up allows them
@@ -47,11 +48,12 @@ describe('the walk through the globe', () => {
     phone.game.store.setState({
       run(cmd, options) {
         const result = run(cmd, options);
-        if (cmd.type === 'walk' && result.ok) walks.push({ meters: cmd.meters, ms: cmd.ms, mode: cmd.mode, ring: cmd.ring, at: phone.time.now });
+        if (cmd.type === 'walk' && result.ok)
+          walks.push({ meters: cmd.meters, ms: cmd.ms, mode: cmd.mode, ring: cmd.ring, at: phone.time.now });
         return result;
       },
     });
-    device = createStore<Pick<DeviceStore, 'globe' | 'settings'>>(() => ({ globe: null, settings: DEFAULT_SETTINGS }));
+    device = createStore<Pick<DeviceStore, 'globe' | 'region' | 'settings'>>(() => ({ globe: null, region: 'none', settings: DEFAULT_SETTINGS }));
     const sensor = (which: 'steps' | 'location') => ({
       status: async () => sensors.allowed[which],
       async request() {
@@ -64,14 +66,19 @@ describe('the walk through the globe', () => {
       services: {
         clock: { now: () => phone.time.now, tz: () => 0 },
         steps: { ...sensor('steps'), watch: (on) => sensors.steps.add(on) },
-        location: { ...sensor('location'), supported: true, watch: (on) => sensors.fixes.add(on), once: async () => HOME },
+        location: {
+          ...sensor('location'),
+          supported: true,
+          watch: (on) => sensors.fixes.add(on),
+          once: async () => HOME,
+        },
         compass: { watch: (on) => sensors.compass.add(on) },
       },
       game: phone.game.store,
       device: device as never,
       timers: phone.time,
     });
-    world.useMap(null, []);
+    world.setMap(null, []);
   };
   const now = () => world.store.getState();
   /** One second at a time, two steps in each. */
@@ -170,13 +177,19 @@ describe('the walk through the globe', () => {
       for (let i = 0; i < seconds; i++) {
         await phone.time.pass(1_000);
         east += speed;
-        sensors.fixes.emit({ lat: HOME.lat, lng: HOME.lng + east / (M_PER_DEG * Math.cos((HOME.lat * Math.PI) / 180)), accuracyM: 6, speed, t: phone.time.now });
+        sensors.fixes.emit({
+          lat: HOME.lat,
+          lng: HOME.lng + east / (M_PER_DEG * Math.cos((HOME.lat * Math.PI) / 180)),
+          accuracyM: 6,
+          speed,
+          t: phone.time.now,
+        });
       }
       return east;
     };
     beforeEach(async () => {
-      device.setState({ globe: GLOBE });
-      world.useMap(GLOBE, []);
+      device.setState({ globe: GLOBE, region: 'ready' });
+      world.setMap(GLOBE, []);
       await now().start('gps');
     });
 
@@ -188,6 +201,26 @@ describe('the walk through the globe', () => {
       expect(phone.player.stats.gpsMeters).toBeCloseTo(metres(), 5);
       expect(now().pos.x).toBeGreaterThan(120);
       expect(walks.every((w) => w.mode === 'gps')).toBe(true);
+    });
+
+    it('waits for the real streets', async () => {
+      now().stop();
+      for (const region of ['none', 'loading', 'missing'] as const) {
+        device.setState({ region });
+        await now().start('gps');
+        expect(now().sensors, region).toBe('noMap');
+        expect(sensors.fixes.size).toBe(0);
+      }
+      device.setState({ region: 'ready' });
+      await now().start('gps');
+      expect(now().sensors).toBe('ok');
+    });
+
+    it('nobody can be met while walking, and a moment later they can', async () => {
+      const edge = await drive(12, 1.2);
+      expect(now().calm).toBe(false);
+      for (let i = 0; i < 6; i++) await drive(1, 0, edge);
+      expect(now().calm).toBe(true);
     });
 
     it('does not count a ride in the car', async () => {
@@ -260,6 +293,7 @@ describe('the walk through the globe', () => {
       expect(now().sensors).toBe('ok');
     });
     it('accepts a no', async () => {
+      device.setState({ region: 'ready' });
       sensors.allowed.location = 'unasked';
       sensors.answer = 'denied';
       await now().start('gps');
@@ -268,13 +302,16 @@ describe('the walk through the globe', () => {
     });
     it('does not even ask when the grown-ups have switched a way to walk off', async () => {
       const { safety } = phone.player;
-      phone.game.store.setState({ player: { ...phone.player, safety: { ...safety, modes: { ...safety.modes, gps: false } } } });
+      phone.game.store.setState({
+        player: { ...phone.player, safety: { ...safety, modes: { ...safety.modes, gps: false } } },
+      });
       sensors.allowed.location = 'unasked';
       await now().start('gps');
       expect(sensors.asked).toEqual([]);
       expect(now().sensors).toBe('denied');
     });
     it('leaves no sensor running', async () => {
+      device.setState({ region: 'ready' });
       await now().start('gps');
       await now().start('steps');
       now().stop();
@@ -331,9 +368,9 @@ describe('the walk through the globe', () => {
       await now().start('steps');
       await stroll(20);
       const { pos } = now();
-      world.useMap(null, []);
+      world.setMap(null, []);
       expect(now().pos).toEqual(pos);
-      world.useMap(GLOBE, []);
+      world.setMap(GLOBE, []);
       expect(now().pos).toEqual({ x: 0, y: 0 });
       expect(now().map!.radiusM).toBe(600);
       // the walk goes on without another tap
@@ -344,7 +381,7 @@ describe('the walk through the globe', () => {
     it('is never larger than the grown-ups allow for this player', () => {
       const { safety } = phone.player;
       phone.game.store.setState({ player: { ...phone.player, safety: { ...safety, radiusM: 300 } } });
-      world.useMap(GLOBE, []);
+      world.setMap(GLOBE, []);
       expect(now().map!.radiusM).toBe(300);
     });
   });

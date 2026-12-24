@@ -1,4 +1,7 @@
+import { hypot } from '../geometry/lines.ts';
+
 /** How freely a walker changes speed, m2/s3. */
+
 const RESTLESS = 0.35;
 /** A position this far from where it should be is a mistake. */
 const SURPRISE_M = 25;
@@ -22,7 +25,10 @@ export class Smoother {
   /** Could the walker be there after `dt` seconds? Changes nothing. */
   believes(x: number, y: number, variance: number, dt: number): boolean {
     const spread = this.p00 + 2 * dt * this.p01 + dt * dt * this.p11 + (RESTLESS * dt ** 3) / 3;
-    return Math.hypot(x - this.x - this.vx * dt, y - this.y - this.vy * dt) <= Math.max(SURPRISE_M, 3.5 * Math.sqrt(spread + variance));
+    return (
+      hypot(x - this.x - this.vx * dt, y - this.y - this.vy * dt) <=
+      Math.max(SURPRISE_M, 3.5 * Math.sqrt(spread + variance))
+    );
   }
 
   push(x: number, y: number, variance: number, dt: number): void {

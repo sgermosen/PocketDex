@@ -15,8 +15,10 @@ afterEach(async () => {
 });
 
 /** A route with a proof that changes nothing as long as the password is wrong. */
-const leave = (phone: Phone, proof?: string | null) => phone.call('DELETE /v1/account', { body: { password: 'wrong password' }, ...(proof === undefined ? {} : { proof }) });
-const signals = (w: World, id: string) => w.db.query<{ rule: string; detail: string }>('SELECT rule, detail FROM signals WHERE player_id = $1', [id]);
+const leave = (phone: Phone, proof?: string | null) =>
+  phone.call('DELETE /v1/account', { body: { password: 'wrong password' }, ...(proof === undefined ? {} : { proof }) });
+const signals = (w: World, id: string) =>
+  w.db.query<{ rule: string; detail: string }>('SELECT rule, detail FROM signals WHERE player_id = $1', [id]);
 const wrap = (proof: IntegrityProof | object): string => Buffer.from(JSON.stringify(proof)).toString('base64url');
 
 describe('INTEGRITY_MODE=dev', () => {
@@ -24,7 +26,13 @@ describe('INTEGRITY_MODE=dev', () => {
     const w = await start({ env: { INTEGRITY_MODE: 'dev' } });
     const phone = await w.parent();
     expect(await leave(phone)).toMatchObject({ status: 401, error: 'credentials' });
-    for (const proof of [null, 'nonsense', wrap({ kind: 'dev' }), wrap({ kind: 'dev', mac: 'x', more: 1 }), devProof(Buffer.alloc(32))]) {
+    for (const proof of [
+      null,
+      'nonsense',
+      wrap({ kind: 'dev' }),
+      wrap({ kind: 'dev', mac: 'x', more: 1 }),
+      devProof(Buffer.alloc(32)),
+    ]) {
       expect(await leave(phone, proof)).toMatchObject({ status: 403, error: 'integrity' });
     }
     expect(await signals(w, phone.id)).toMatchObject([{ rule: 'integrity' }]);
@@ -34,7 +42,15 @@ describe('INTEGRITY_MODE=dev', () => {
     const w = await start({});
     const parent = await w.parent();
     const own = PROOF_ROUTES.filter((r) => w.app.hasRoute({ method: r.split(' ')[0] as 'GET', url: r.split(' ')[1]! }));
-    expect(own).toEqual(expect.arrayContaining(['POST /v1/player/import', 'POST /v1/shop/orders', 'POST /v1/shop/orders/:id/confirm', 'DELETE /v1/account', 'DELETE /v1/family/players/:id']));
+    expect(own).toEqual(
+      expect.arrayContaining([
+        'POST /v1/player/import',
+        'POST /v1/shop/orders',
+        'POST /v1/shop/orders/:id/confirm',
+        'DELETE /v1/account',
+        'DELETE /v1/family/players/:id',
+      ]),
+    );
     const bodies: Partial<Record<(typeof own)[number], unknown>> = {
       'POST /v1/player/import': { state: { schema: 1, guest: true, id: 'x' } },
       'POST /v1/shop/orders': { offerId: 'x', forPlayerId: parent.id, provider: 'google' },
@@ -59,7 +75,9 @@ describe('INTEGRITY_MODE=monitor', () => {
     // development proofs count for nothing here
     expect(await leave(phone)).toMatchObject({ status: 401, error: 'credentials' });
     expect(await signals(w, phone.id)).toHaveLength(1);
-    const [device] = await w.db.query<{ failures: number }>('SELECT failures FROM devices WHERE id = $1', [phone.deviceId]);
+    const [device] = await w.db.query<{ failures: number }>('SELECT failures FROM devices WHERE id = $1', [
+      phone.deviceId,
+    ]);
     expect(device!.failures).toBe(2);
   });
 });
@@ -67,7 +85,10 @@ describe('INTEGRITY_MODE=monitor', () => {
 describe('INTEGRITY_MODE=enforce', () => {
   /** Like App Attest: a key per phone and a counter that grows with every proof. */
   const attest: IntegrityVerifier = {
-    register: async ({ platform }) => (platform === 'ios' ? { trust: 'verified', key: { keyId: 'k1', publicKey: 'cHVibGlj', counter: 0 } } : { trust: 'basic' }),
+    register: async ({ platform }) =>
+      platform === 'ios'
+        ? { trust: 'verified', key: { keyId: 'k1', publicKey: 'cHVibGlj', counter: 0 } }
+        : { trust: 'basic' },
     async check(proof, _, device) {
       if (proof.kind !== 'appattest' || proof.keyId !== device.keyId) return { ok: false, reason: 'unknown key' };
       return { ok: true, counter: Number(proof.assertion) };
@@ -78,14 +99,19 @@ describe('INTEGRITY_MODE=enforce', () => {
     const w = await start({ env: { INTEGRITY_MODE: 'enforce' }, adapters: { integrity: attest } });
     const phone = await w.parent();
     expect(await leave(phone)).toMatchObject({ status: 403, error: 'integrity' });
-    expect(await leave(phone, wrap({ kind: 'appattest', keyId: 'k1', assertion: '1' }))).toMatchObject({ status: 403, error: 'integrity' });
+    expect(await leave(phone, wrap({ kind: 'appattest', keyId: 'k1', assertion: '1' }))).toMatchObject({
+      status: 403,
+      error: 'integrity',
+    });
   });
 
   it('accepts every proof of a genuine phone once', async () => {
     const w = await start({ env: { INTEGRITY_MODE: 'enforce' }, adapters: { integrity: attest } });
     const phone = w.phone('ios');
     const { challenge } = await phone.ok('POST /v1/device/challenge', { body: { deviceId: phone.deviceId } });
-    await phone.ok('POST /v1/device/attest', { body: { deviceId: phone.deviceId, platform: 'ios', challenge, keyId: 'k1', attestation: 'x' } });
+    await phone.ok('POST /v1/device/attest', {
+      body: { deviceId: phone.deviceId, platform: 'ios', challenge, keyId: 'k1', attestation: 'x' },
+    });
     await w.parent({}, phone);
     expect((await phone.ok('GET /v1/sessions'))[0]).toMatchObject({ platform: 'ios', trust: 'verified' });
     const proof = (counter: number) => wrap({ kind: 'appattest', keyId: 'k1', assertion: String(counter) });
@@ -100,7 +126,9 @@ describe('INTEGRITY_MODE=enforce', () => {
     const phone = w.phone('ios');
     const introduce = async (platform: 'ios' | 'android') => {
       const { challenge } = await phone.ok('POST /v1/device/challenge', { body: { deviceId: phone.deviceId } });
-      return phone.ok('POST /v1/device/attest', { body: { deviceId: phone.deviceId, platform, challenge, keyId: 'k1', attestation: 'x' } });
+      return phone.ok('POST /v1/device/attest', {
+        body: { deviceId: phone.deviceId, platform, challenge, keyId: 'k1', attestation: 'x' },
+      });
     };
     expect(await introduce('ios')).toEqual({ trust: 'verified' });
     expect(await introduce('android')).toEqual({ trust: 'verified' });
@@ -109,7 +137,10 @@ describe('INTEGRITY_MODE=enforce', () => {
   });
 
   it('says "try again" when Apple or Google cannot be reached', async () => {
-    const broken: IntegrityVerifier = { register: attest.register, check: async () => Promise.reject(new Error('timeout')) };
+    const broken: IntegrityVerifier = {
+      register: attest.register,
+      check: async () => Promise.reject(new Error('timeout')),
+    };
     const w = await start({ env: { INTEGRITY_MODE: 'enforce' }, adapters: { integrity: broken } });
     const phone = await w.parent();
     expect(await leave(phone, wrap({ kind: 'dev', mac: 'x' }))).toMatchObject({ status: 503, error: 'busy' });

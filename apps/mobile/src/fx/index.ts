@@ -2,6 +2,8 @@
 export type { EffectProps } from './Celebrations.tsx';
 export { Confetti, HeartsFlow, LightBurst, MistPuffs, Sparkles } from './Celebrations.tsx';
 export type { MistVeilProps } from './MistVeil.tsx';
+export type { FxKind } from './FxHost.tsx';
+export { playFx } from './FxHost.tsx';
 export { MistVeil } from './MistVeil.tsx';
 export type { RibbonPathProps, RibbonStrokeProps } from './RibbonStroke.tsx';
 export { RibbonPath, RibbonStroke } from './RibbonStroke.tsx';

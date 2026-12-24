@@ -1,13 +1,26 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { explain } from '../src/environment.ts';
 import { shortAddress, trustHops } from '../src/http/network.ts';
 import { addDays, monthStart, utcDay } from '../src/lib/clock.ts';
-import { base32, checkOtp, cleanCode, fromBase32, newCode, newOtpSecret, otpAt, otpStep, otpUri } from '../src/lib/codes.ts';
+import {
+  base32,
+  checkOtp,
+  cleanCode,
+  fromBase32,
+  newCode,
+  newOtpSecret,
+  otpAt,
+  otpStep,
+  otpUri,
+} from '../src/lib/codes.ts';
 import { isWeakKey, Lookup, parseKeyRing, safeEqual, Vault } from '../src/lib/crypto.ts';
-import { passwordProblem, Passwords, PasswordsBusy } from '../src/lib/passwords.ts';
+import { Passwords, PasswordsBusy, passwordProblem } from '../src/lib/passwords.ts';
+import { PlainError } from '../src/lib/plain-error.ts';
 import { zeroBits } from '../src/services/devices.ts';
 
-const ring = (...ids: string[]) => parseKeyRing(ids.map((id) => `${id}:${Buffer.alloc(32, id).toString('base64')}`).join(','));
+const ring = (...ids: string[]) =>
+  parseKeyRing(ids.map((id) => `${id}:${Buffer.alloc(32, id).toString('base64')}`).join(','));
 
 describe('sealed texts', () => {
   it('open only with their key and at their place', () => {
@@ -117,7 +130,12 @@ describe('codes', () => {
   it('of authenticator apps follow RFC 6238', () => {
     // test vectors of the RFC, cut to six digits
     const secret = base32(Buffer.from('12345678901234567890'));
-    expect([59, 1111111109, 1234567890, 2000000000].map((s) => otpAt(secret, otpStep(s * 1000)))).toEqual(['287082', '081804', '005924', '279037']);
+    expect([59, 1111111109, 1234567890, 2000000000].map((s) => otpAt(secret, otpStep(s * 1000)))).toEqual([
+      '287082',
+      '081804',
+      '005924',
+      '279037',
+    ]);
     expect(fromBase32(secret).toString()).toBe('12345678901234567890');
     expect(fromBase32('gezd gnbv').toString()).toBe('12345');
     expect(() => fromBase32('1')).toThrow();
@@ -152,10 +170,27 @@ describe('networks', () => {
 
   it('believes only as many proxies as there are, and only in the own network', () => {
     const one = trustHops(1);
-    expect(['10.0.0.2', '172.18.0.3', '192.168.1.1', '::ffff:172.18.0.3', '127.0.0.1', '::1', 'fd00::2'].every((a) => one(a, 0))).toBe(true);
+    expect(
+      ['10.0.0.2', '172.18.0.3', '192.168.1.1', '::ffff:172.18.0.3', '127.0.0.1', '::1', 'fd00::2'].every((a) =>
+        one(a, 0),
+      ),
+    ).toBe(true);
     expect(one('10.0.0.2', 1)).toBe(false);
     expect(['203.0.113.7', '2001:db8::1', '172.32.0.1'].some((a) => one(a, 0))).toBe(false);
     expect(trustHops(0)('10.0.0.2', 0)).toBe(false);
+  });
+});
+
+describe('messages at the terminal', () => {
+  it('say what a person can do', () => {
+    expect(explain(new PlainError('Do this first'))).toBe('Do this first');
+    expect(explain(Object.assign(new Error('port 1'), { code: 'EADDRINUSE' }))).toMatch(/^port 1\n.*PORT$/);
+    expect(explain(Object.assign(new Error(''), { code: 'ECONNREFUSED' }))).toContain('Is DATABASE_URL right');
+    expect(explain(Object.assign(new Error('relation "players"'), { code: '42P01' }))).toContain('"migrate"');
+  });
+  it('show everything when it is our mistake', () => {
+    expect(explain(new TypeError('x is undefined'))).toMatch(/TypeError: x is undefined\n\s+at /);
+    expect(explain('text')).toBe('text');
   });
 });
 

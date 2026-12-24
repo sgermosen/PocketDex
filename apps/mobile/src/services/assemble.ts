@@ -1,7 +1,14 @@
 /** Puts the parts of a platform together: everything above the hardware is the same code on the phone and in the harness. */
 import type { AssetFile } from '@game/core';
 import { config } from '../config.ts';
-import type { AssetService, DeviceService, LocalStorage, SecureStorage, Services, Unsubscribe } from '../contracts/services.ts';
+import type {
+  AssetService,
+  DeviceService,
+  LocalStorage,
+  SecureStorage,
+  Services,
+  Unsubscribe,
+} from '../contracts/services.ts';
 import { AssetError } from './assets/manifest.ts';
 import type { Download, PackFiles } from './assets/packs.ts';
 import { createAssets } from './assets/service.ts';
@@ -77,7 +84,14 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
     if (!session) throw new AssetError('session', 'More creatures can be loaded after signing in');
     return { url: `${config.apiUrl}/v1/assets/files/${sha256}`, headers: { authorization: `Bearer ${session.token}` } };
   }
-  const assets = createAssets({ files: packFiles, local, download, net: () => services.net, now: () => clock.now(), temporary });
+  const assets = createAssets({
+    files: packFiles,
+    local,
+    download,
+    net: () => services.net,
+    now: () => clock.now(),
+    temporary,
+  });
   const realtime = createRealtime({
     url: config.realtimeUrl,
     open: socket,
@@ -89,6 +103,12 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
   const services: Services = { ...rest, net, realtime, assets, audio: audio(assets.sounds) };
   return {
     services,
-    backstage: { vault, attestation, random, onSignedOut: (listener) => net.onSignedOut(listener), openAssets: assets.open },
+    backstage: {
+      vault,
+      attestation,
+      random,
+      onSignedOut: (listener) => net.onSignedOut(listener),
+      openAssets: assets.open,
+    },
   };
 }

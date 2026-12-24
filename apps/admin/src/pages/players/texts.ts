@@ -73,6 +73,9 @@ export const t = {
   radius: 'Globe',
   radiusText: (distance: string): string => `up to ${distance}`,
   quiet: 'Quiet hours',
+  quietText: (from: string, to: string): string => `${from} to ${to}`,
+  /** The game stores "none" as an equal start and end. */
+  quietNone: 'None',
   minutes: 'Play time a day',
   minutesText: (n: number): string => (n ? `${n} minutes` : 'no limit'),
   modes: 'Ways to move',

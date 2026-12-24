@@ -26,9 +26,11 @@ export const config = {
    * store = App Attest and Play Integrity. dev = a proof that only a development server accepts.
    * Simulators and emulators have no real proof.
    */
-  integrity: text(process.env.EXPO_PUBLIC_INTEGRITY, HARNESS || __DEV__ ? 'dev' : 'store') === 'store' ? 'store' : 'dev',
+  integrity:
+    text(process.env.EXPO_PUBLIC_INTEGRITY, HARNESS || __DEV__ ? 'dev' : 'store') === 'store' ? 'store' : 'dev',
   /** Number of the Google Cloud project that is linked in the Play Console. Not a secret. */
   googleCloudProject: text(process.env.EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT, ''),
   /** native = App Store or Google Play. sandbox = our own question instead of a payment; no production server accepts it. */
-  store: text(process.env.EXPO_PUBLIC_STORE, HARNESS || __DEV__ ? 'sandbox' : 'native') === 'native' ? 'native' : 'sandbox',
+  store:
+    text(process.env.EXPO_PUBLIC_STORE, HARNESS || __DEV__ ? 'sandbox' : 'native') === 'native' ? 'native' : 'sandbox',
 } as const;

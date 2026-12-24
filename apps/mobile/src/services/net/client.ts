@@ -97,12 +97,20 @@ export function createNet(deps: NetDeps): NetClient {
       abort.abort();
     }, timeout);
     try {
-      const reply = await deps.fetch(url, { ...init, credentials: 'omit', cache: 'no-store', redirect: 'error', signal: abort.signal });
+      const reply = await deps.fetch(url, {
+        ...init,
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: abort.signal,
+      });
       setOnline(true);
       return reply;
     } catch {
       setOnline(false);
-      throw late ? new NetError('timeout', 'The server did not answer in time') : new NetError('offline', 'The server cannot be reached');
+      throw late
+        ? new NetError('timeout', 'The server did not answer in time')
+        : new NetError('offline', 'The server cannot be reached');
     } finally {
       timers.clear(timer);
     }
@@ -166,10 +174,13 @@ export function createNet(deps: NetDeps): NetClient {
   }
 
   return {
-    async call<R extends RouteId>(route: R, options?: { body?: unknown; params?: object; query?: object }): Promise<RouteReply<R>> {
+    async call<R extends RouteId>(
+      route: R,
+      options?: { body?: unknown; params?: object; query?: object },
+    ): Promise<RouteReply<R>> {
       const [method, path] = routeUrl(route, options?.params as never, options?.query as never);
       if (options?.body !== undefined) refusePlaces(options.body, deps.isOurWord);
-      // the number of a zoom 12 tile covers 50-95 km2 and is the one place that may be asked for, without a session
+      // a zoom 12 tile covers 24 km2 or more and is the one place that may be asked for, without a session
       if (options?.query) refusePlaces(options.query);
       const body = options?.body === undefined ? '' : JSON.stringify(options.body);
       return (await call({ route, method, path, body })) as RouteReply<R>;

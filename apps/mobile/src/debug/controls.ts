@@ -3,20 +3,21 @@
  * Positions are allowed here because the phone and its place are invented.
  */
 import type { Command, Grant, PlayerState, Result, WalkMode } from '@game/core';
-import { BALANCE, DAY, MINUTE, clockOfDay, distance, isEventActive } from '@game/core';
+import { BALANCE, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
+import { grownUpGate } from '../services/grown-up/gate.ts';
 import { airplane } from '../services/harness/airplane.ts';
+import { pretendCodes } from '../services/harness/codes.ts';
 import { diary } from '../services/harness/diary.ts';
+import { grownUpAnswer } from '../services/harness/grown-up.ts';
 import type { Decision } from '../services/harness/sandbox-store.ts';
 import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
-import { grownUpAnswer } from '../services/harness/grown-up.ts';
-import { grownUpGate } from '../services/grown-up/gate.ts';
 import { backstage, services } from '../services/index.ts';
-import { engine, useDevice, useGame, useSession, useWorld } from '../state/index.ts';
+import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
@@ -80,13 +81,16 @@ export const controls = {
   /** Changes the way to walk. For guests it is allowed first, as a grown-up would do in the parent area. */
   move(mode: WalkMode): Promise<void> {
     const { modes } = useGame.getState().player.safety;
-    if (!modes[mode]) controls.run({ type: 'safety.update', patch: { modes: { ...modes, [mode]: true } } }, { parent: true });
+    if (!modes[mode])
+      controls.run({ type: 'safety.update', patch: { modes: { ...modes, [mode]: true } } }, { parent: true });
     return useWorld.getState().start(mode);
   },
   /** Places a globe where the pretend phone is. With the development server around it is a whole invented town. */
   async place(radiusM: number = BALANCE.reach.defaultGlobeM): Promise<void> {
     controls.parent(true);
-    await useDevice.getState().placeGlobe({ center: simulation.whereabouts(), radiusM, salt: newSalt((n) => backstage.random(n)) });
+    await useDevice
+      .getState()
+      .placeGlobe({ center: simulation.whereabouts(), radiusM, salt: newSalt((n) => backstage.random(n)) });
   },
 
   // ---------------------------------------------------------------- time
@@ -99,7 +103,13 @@ export const controls = {
   /** Jumps to the first day of a festival. */
   async festival(id: string): Promise<string> {
     const event = useGame.getState().content.events.find((e) => e.id === id);
-    if (!event) throw new Error(`Unknown festival ${id}: ${useGame.getState().content.events.map((e) => e.id).join(', ')}`);
+    if (!event)
+      throw new Error(
+        `Unknown festival ${id}: ${useGame
+          .getState()
+          .content.events.map((e) => e.id)
+          .join(', ')}`,
+      );
     const today = Date.parse(`${localTime().slice(0, 10)}T12:00:00Z`);
     for (let days = 0; days <= 366; days++) {
       const day = new Date(today + days * DAY).toISOString().slice(0, 10);
@@ -115,7 +125,17 @@ export const controls = {
 
   /** true = no network. */
   offline: (on: boolean): void => airplane.switch(on),
-  permit: (which: 'steps' | 'location', permission: Permission): void => simulation.setPermission(which, permission),
+  permit: (which: 'steps' | 'location' | 'camera', permission: Permission): void =>
+    simulation.setPermission(which, permission),
+  /** Holds a QR code in front of the camera. Waits until a scanner is open; false = none was opened. */
+  async scan(text: string, timeoutMs = 5_000): Promise<boolean> {
+    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
+      if (pretendCodes.size === 0) continue;
+      pretendCodes.emit(text);
+      return true;
+    }
+    return false;
+  },
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
   grownUp(answer: 'ask' | 'yes' | 'no'): void {
     grownUpAnswer.current = answer;
@@ -172,9 +192,25 @@ export const controls = {
         moving,
         outside,
         tooFast,
-        map: map ? { radiusM: map.radiusM, places: map.places.length, roads: map.roads.length, attribution: map.attribution } : null,
-        near: near.map((n) => ({ key: n.key, pos: n.pos, ring: n.ring, from: n.from, speciesId: n.spawn.speciesId, hidden: n.hidden, metres: metresTo(n.pos) })),
-        wells: wells.map((w) => ({ key: w.key, pos: w.pos, at: w.at, restsUntil: w.restsUntil, metres: metresTo(w.pos) })),
+        map: map
+          ? { radiusM: map.radiusM, places: map.places.length, roads: map.roads.length, attribution: map.attribution }
+          : null,
+        near: near.map((n) => ({
+          key: n.key,
+          pos: n.pos,
+          ring: n.ring,
+          from: n.from,
+          speciesId: n.spawn.speciesId,
+          hidden: n.hidden,
+          metres: metresTo(n.pos),
+        })),
+        wells: wells.map((w) => ({
+          key: w.key,
+          pos: w.pos,
+          at: w.at,
+          restsUntil: w.restsUntil,
+          metres: metresTo(w.pos),
+        })),
       },
       screen: debugTargets.nav?.current ?? null,
       stageReady: debugTargets.stage?.ready() ?? false,
@@ -187,12 +223,16 @@ export const controls = {
   },
   /** Waits until everything of the current scene is visible. */
   async stage(timeoutMs = 30_000): Promise<boolean> {
-    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) if (debugTargets.stage?.ready()) return true;
+    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50))
+      if (debugTargets.stage?.ready()) return true;
     return false;
   },
   /** What floats in the air of all scenes. null = what belongs to the globe. */
   weather: (air: Air | null): void => useDebugWeather.setState({ air }),
-  /** For everything that has no shortcut above. */
+  /** Writes the game to the phone and sends what is waiting. Needed before a test reloads the page: walks are saved every 15 s. */
+  save: (): Promise<void> => engine.game.settle(),
+  /** For everything that has no shortcut above: await __game.stores.session.getState().login({ email, password }) */
+  stores: { game: useGame, device: useDevice, session: useSession, world: useWorld, party: useParty, payments },
   services,
 };
 export type GameControls = typeof controls;

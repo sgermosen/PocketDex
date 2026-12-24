@@ -67,7 +67,7 @@ export interface ScreenDef<S extends ScreenId = ScreenId> {
   grownUp?: boolean;
   /** Tab bar visible (globe, garden, album, saga, family). */
   tab?: 'globe' | 'garden' | 'album' | 'saga' | 'family';
-  /** Keeper, Light and buttons at the top. Default: only on screens with a tab bar. 'thread' = the thread as well (garden, shop). */
+  /** Keeper, Light and buttons at the top. Default: only on screens with a tab bar. 'thread' = thread instead of Light, where it is spent (garden, creature). */
   hud?: boolean | 'thread';
 }
 export type ScreenTable = { [S in ScreenId]?: ScreenDef<S> };

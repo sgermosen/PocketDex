@@ -58,8 +58,10 @@ jobs:
       - name: Staging, backup, restore
         run: sh infra/test.sh
       - name: Known weaknesses
+        # the npm packages are inside the bundle, where a scan of the image cannot see them
         run: |
-          docker save mirabrilla-server --output server.tar
+          npm audit --omit=dev --workspace=@game/server --workspace=@game/admin --audit-level=critical
+          docker save mirabrilla-server:latest --output server.tar
           docker run --rm --volume "$PWD/server.tar:/server.tar:ro" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /server.tar --scanners vuln --ignore-unfixed --severity CRITICAL --exit-code 1

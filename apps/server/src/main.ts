@@ -20,17 +20,23 @@ async function start(): Promise<void> {
   });
   if (applied.length) app.log.info(`database: ${applied.join(', ')}`);
 
-  let stopping = false;
+  let stoppingSince: number | undefined;
   const stop = async (why: string, code = 0): Promise<void> => {
-    if (stopping) return;
-    stopping = true;
+    if (stoppingSince !== undefined) return;
+    stoppingSince = Date.now();
     app.log.info(`stopping: ${why}`);
     setTimeout(() => process.exit(1), PATIENCE_MS).unref();
     await app.close();
     await db.close();
     process.exitCode = code;
   };
-  for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => void stop(signal));
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.on(signal, () => {
+      // Ctrl+C comes twice, from the terminal and from tsx. Whoever presses it again later does not want to wait
+      if (stoppingSince !== undefined && Date.now() - stoppingSince > 1_000) process.exit(1);
+      void stop(signal);
+    });
+  }
   // nobody knows what state we are in: write it down, finish the requests that are open, let the supervisor start anew
   for (const event of ['uncaughtException', 'unhandledRejection'] as const) {
     process.on(event, (error: unknown) => {

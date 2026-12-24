@@ -53,7 +53,24 @@ describe('login', () => {
     const answer = await login(phone, phone.email, phone.password);
     phone.session = answer.body;
     expect(await phone.ok('GET /v1/sessions')).toHaveLength(1);
-    expect(await phone.call('GET /v1/me', { token: old.token, secret: old.secret })).toMatchObject({ status: 401, error: 'session' });
+    expect(await phone.call('GET /v1/me', { token: old.token, secret: old.secret })).toMatchObject({
+      status: 401,
+      error: 'session',
+    });
+  });
+});
+
+describe('a second tap on the button', () => {
+  it('gives one session, whichever request is faster', async () => {
+    const phone = await world.parent();
+    const both = await Promise.all([1, 2].map(() => login(phone, phone.email, phone.password)));
+    expect(both.map((a) => a.status)).toEqual([200, 200]);
+    const works = await Promise.all(
+      both.map(({ body }) => phone.call('GET /v1/me', { token: body.token, secret: body.secret })),
+    );
+    expect(works.map((a) => a.status).sort()).toEqual([200, 401]);
+    phone.session = both[works.findIndex((a) => a.status === 200)]!.body;
+    expect(await phone.ok('GET /v1/sessions')).toHaveLength(1);
   });
 });
 
@@ -82,10 +99,16 @@ describe('sessions', () => {
     expect(own[0]).toMatchObject({ playerId: kid.id, current: true, trust: 'basic' });
 
     const parentSession = all.find((s) => s.playerId === parent.id)!.id;
-    for (const who of [kid, stranger]) expect(await who.call('DELETE /v1/sessions/:id', { params: { id: parentSession } })).toMatchObject({ status: 404 });
+    for (const who of [kid, stranger])
+      expect(await who.call('DELETE /v1/sessions/:id', { params: { id: parentSession } })).toMatchObject({
+        status: 404,
+      });
     await parent.ok('DELETE /v1/sessions/:id', { params: { id: own[0]!.id } });
     expect(await kid.call('GET /v1/me')).toMatchObject({ status: 401, error: 'session' });
-    expect(await parent.call('DELETE /v1/sessions/:id', { params: { id: 'something' } })).toMatchObject({ status: 400, error: 'invalid' });
+    expect(await parent.call('DELETE /v1/sessions/:id', { params: { id: 'something' } })).toMatchObject({
+      status: 400,
+      error: 'invalid',
+    });
   });
 
   it('are at most ten per player', async () => {
@@ -119,7 +142,8 @@ describe('forgotten password', () => {
     await world.phone().ok('POST /v1/auth/forgot', { body: { email: phone.email } });
     await world.settled();
     const token = world.token('reset', phone.email);
-    const reset = (password: string, t = token) => world.phone().call('POST /v1/auth/reset', { body: { token: t, password } });
+    const reset = (password: string, t = token) =>
+      world.phone().call('POST /v1/auth/reset', { body: { token: t, password } });
     expect(await reset('password123')).toMatchObject({ status: 400, error: 'weakPassword' });
     expect(await reset('a new and better one')).toMatchObject({ status: 200 });
     expect(await reset('and yet another one')).toMatchObject({ status: 400, error: 'token' });
@@ -139,7 +163,8 @@ describe('forgotten password', () => {
     };
     const first = await ask();
     const second = await ask();
-    const reset = (token: string) => world.phone().call('POST /v1/auth/reset', { body: { token, password: 'a new and better one' } });
+    const reset = (token: string) =>
+      world.phone().call('POST /v1/auth/reset', { body: { token, password: 'a new and better one' } });
     expect(await reset(first)).toMatchObject({ error: 'token' });
     // a link for the address is not a link for the password
     expect(await reset(world.token('verify', email))).toMatchObject({ error: 'token' });

@@ -26,7 +26,9 @@ function watchField(tell: Tell): () => void {
   Magnetometer.setUpdateInterval(INTERVAL);
   const gravity = Accelerometer.addListener(({ x, y, z }) => {
     const now = { x: x * sign, y: y * sign, z: z * sign };
-    up = up ? { x: up.x + (now.x - up.x) * 0.15, y: up.y + (now.y - up.y) * 0.15, z: up.z + (now.z - up.z) * 0.15 } : now;
+    up = up
+      ? { x: up.x + (now.x - up.x) * 0.15, y: up.y + (now.y - up.y) * 0.15, z: up.z + (now.z - up.z) * 0.15 }
+      : now;
   });
   const field = Magnetometer.addListener((f) => tell(up && headingFromField(up, f)));
   return () => {

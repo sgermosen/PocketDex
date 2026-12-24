@@ -1,7 +1,7 @@
 /** Rules about one owned creature. */
 import type { ElementId, SpeciesId } from './ids.ts';
 import type { GameContent, GlowUp, Species } from './content-types.ts';
-import type { Creature, PlayerState, SizeClass, SpawnKind } from './state.ts';
+import type { Creature, OfferedCreature, PlayerState, SizeClass, SpawnKind } from './state.ts';
 import type { Clock } from './time.ts';
 import { BALANCE } from './balance.ts';
 import { hash32 } from './rng.ts';
@@ -96,6 +96,15 @@ export function glowUpCheck(
   const ready = hearts.have >= hearts.need && thread.have >= thread.need && (!item || item.have > 0) && (!when || when.ok);
   return { glowUp, hearts, thread, ...(item ? { item } : {}), ...(when ? { when } : {}), ready };
 }
+
+export const offeredCreature = ({ uid, speciesId, level, prismatic, size, metRealm }: Creature): OfferedCreature => ({
+  uid,
+  speciesId,
+  level,
+  prismatic,
+  size,
+  metRealm,
+});
 
 export interface NewCreature {
   speciesId: SpeciesId;

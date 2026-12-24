@@ -1,10 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import type { Look } from '../look/types.ts';
+import { type Kind, KINDS, type Look } from '../look/types.ts';
 import { EXAMPLES, LOOKS } from './paths.ts';
-
-export const KINDS = ['creatures', 'props', 'avatar'] as const;
-export type Kind = (typeof KINDS)[number];
 
 export interface Recipe {
   id: string;

@@ -61,7 +61,7 @@ export interface Formats {
   price(cents: number, currency: string): string;
   /**
    * A local day '2026-12-24', a yearly day '12-24' or a moment in milliseconds.
-   * short: '24 Dec', long: '24 December', full: '24 December 2026'.
+   * In the order of the region. short: 'Dec 24' or '24 dic', long: 'December 24' or '24 de diciembre', full: with the year.
    */
   date(day: string | number, style?: DateStyle): string;
   /** ['a', 'b', 'c'] -> 'a, b and c'. */

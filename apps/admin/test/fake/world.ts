@@ -152,21 +152,22 @@ function giveCreatures(
   }
 }
 
-export const DEVICE_RULE = 'many-accounts';
+/** Rules, points and wording of apps/server/src/services/signals.ts and of the places that call it. */
 const SIGNALS: ReadonlyArray<{ rule: string; points: number; detail: string }> = [
-  { rule: 'perfect-timing', points: 35, detail: '412 rounds in a row with a score above 0.99' },
-  { rule: 'long-day', points: 25, detail: 'Played for 19 hours and 40 minutes on one day' },
-  { rule: DEVICE_RULE, points: 20, detail: '6 accounts were used on the same phone within a week' },
-  { rule: 'lucky-streak', points: 15, detail: '9 legendary meetings in 3 days, about 0.4 are expected' },
-  { rule: 'refund-loop', points: 30, detail: '3 purchases in 10 days, all paid back by the store' },
-  { rule: 'steady-walk', points: 20, detail: 'Walked exactly 4.1 metres per second for 5 hours' },
-  { rule: 'signature', points: 10, detail: '14 requests with a wrong signature' },
+  { rule: 'receipt', points: 40, detail: 'receipt was used for another order' },
+  { rule: 'forged', points: 40, detail: 'sys.grant' },
+  { rule: 'malformed', points: 20, detail: 'purify.round' },
+  { rule: 'save', points: 20, detail: 'coins of the save' },
+  { rule: 'integrity', points: 15, detail: 'no proof' },
+  { rule: 'speed', points: 10, detail: 'encounters without a pause' },
+  { rule: 'daily', points: 10, detail: 'creatures' },
+  { rule: 'time', points: 5, detail: '47 minutes of walking too many' },
 ];
 
 function addSignals(rng: Rng, player: FakePlayer, count: number, now: number): void {
   for (const s of rng.shuffle(SIGNALS).slice(0, count)) {
     player.signals.push({ ...s, at: now - Math.round(rng.range(0.2, 9) * DAY) });
-    if (s.rule === DEVICE_RULE)
+    if (s.rule === 'integrity')
       player.devices.push({ id: uuid(rng), platform: 'android', trust: 'basic', lastDay: player.lastDay });
   }
   player.signals.sort((a, b) => b.at - a.at);
@@ -322,9 +323,10 @@ export function makeWorld(now: number, families = 58, seed = 20): World {
       players.push(makePlayer(rng, { familyId, email, role, ageBand, createdAt, now }));
   }
   const adults = players.filter((p) => p.role === 'adult');
+  const suspicious = Math.min(7, Math.ceil(adults.length / 8));
   rng
     .shuffle(adults)
-    .slice(0, 7)
+    .slice(0, suspicious)
     .forEach((p, i) => {
       addSignals(rng, p, i < 4 ? 3 : 2, now);
     });

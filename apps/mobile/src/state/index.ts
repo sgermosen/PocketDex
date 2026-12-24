@@ -41,22 +41,38 @@ const game = createGame({
   tz: () => services.clock.tz(),
   id: () => toBase64Url(backstage.random(12)),
   session: () => vault.current(),
+  confirmed: () => vault.current()?.role === 'adult' && session.store.getState().emailVerified,
   ...(HARNESS ? { testing: () => testing } : {}),
 });
 const regions = createRegions(local, net);
+/** The face that unlocks a phone may be the child's own: whoever plays as a child gets the question for grown-ups. */
+const isKid = (): boolean =>
+  vault.current()?.role === 'kid' || game.store.getState().player.profile.ageBand !== 'adult';
 const device = createDeviceStore({
   services,
   game: game.store,
   regions,
-  isKid: () => vault.current()?.role === 'kid',
+  isKid,
   speak(locale) {
     speak(locale);
     game.speak(languageOf(locale));
   },
 });
-const session = createSession({ net, local, deviceId: () => services.device.id(), vault, attestation, game, locale: () => device.store.getState().locale });
+const session = createSession({
+  net,
+  local,
+  deviceId: () => services.device.id(),
+  vault,
+  attestation,
+  game,
+  locale: () => device.store.getState().locale,
+});
 const world = createWorld({ services, game: game.store, device: device.store });
-const party = createParty({ realtime: () => services.realtime, clock: () => services.clock, playerId: () => vault.current()?.playerId ?? null });
+const party = createParty({
+  realtime: () => services.realtime,
+  clock: () => services.clock,
+  playerId: () => vault.current()?.playerId ?? null,
+});
 
 game.store.subscribe((next, previous) => {
   if (next.content !== previous.content) learnWords(next.content);
@@ -74,7 +90,13 @@ export const useWorld = hook(world.store);
 export const useParty = hook(party.store);
 
 /** Family store. Only behind the parent gate. */
-export const payments = createPayments({ net, store: () => services.store, game: () => game.store.getState(), mayBuy: () => vault.current()?.role === 'adult' });
+export const payments = createPayments({
+  net,
+  store: () => services.store,
+  game: () => game.store.getState(),
+  mayBuy: () => vault.current()?.role === 'adult',
+  confirm: (reason) => services.device.confirmGrownUp(reason, { question: isKid() }),
+});
 
 /** For src/state/start.ts and src/debug only. */
 export const engine = { game, device, session, world, party };

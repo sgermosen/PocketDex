@@ -1,6 +1,8 @@
 /** Which chunks a globe has, how detailed each of them is drawn and how many triangles it may use. */
+
 import type { Vec2 } from '@game/core';
-import type { Detail, GlobeMap } from '../types.ts';
+import { hypot } from '../geometry/lines.ts';
+import type { Detail, GlobeMap, MapChunk } from '../types.ts';
 
 export const CHUNK_M = 256;
 export const MAX_CHUNK_TRIANGLES = 25_000;
@@ -17,6 +19,8 @@ const ENOUGH: Record<Detail, number> = { 0: 17_000, 1: 3_800, 2: 560 };
 const LEAST: Record<Detail, number> = { 0: 5_000, 1: 1_500, 2: 0 };
 /** A dense town still looks complete from far away. */
 const FAR_GOOD = 330;
+/** Farther away than this nobody notices that a simple chunk could get more details: it is not drawn again. */
+const SIMPLE_IS_FINE_M = 300;
 /** So many chunks lie around a player at most, and so many more should follow in the middle distance. */
 const NEAR_CHUNKS = 6;
 const MIDDLE_CHUNKS = 9;
@@ -37,7 +41,11 @@ export interface ChunkPlan extends ChunkCell {
   detail: Detail;
   /** The most triangles that this chunk may have. */
   limit: number;
+  /** What is on the screen can stay. */
+  keep?: boolean;
 }
+
+type Shown = Pick<MapChunk, 'detail' | 'triangles'>;
 
 export interface PlanOptions {
   /** The most triangles of all documents of the map together. */
@@ -48,7 +56,7 @@ export interface PlanOptions {
 
 const beyond = (column: number, row: number, x: number, y: number): number => {
   const half = CHUNK_M / 2;
-  return Math.hypot(Math.max(0, Math.abs(x - column * CHUNK_M) - half), Math.max(0, Math.abs(y - row * CHUNK_M) - half));
+  return hypot(Math.max(0, Math.abs(x - column * CHUNK_M) - half), Math.max(0, Math.abs(y - row * CHUNK_M) - half));
 };
 
 /** All squares of the globe, the closest one first. */
@@ -59,7 +67,13 @@ export function cellsOf(map: GlobeMap, focus: Vec2 = { x: 0, y: 0 }): ChunkCell[
     for (let column = -n; column <= n; column++) {
       if (beyond(column, row, 0, 0) >= map.radiusM - 1) continue;
       const [x, y] = [column * CHUNK_M, row * CHUNK_M];
-      cells.push({ id: `${column}:${row}`, x0: x - CHUNK_M / 2, y0: y - CHUNK_M / 2, centre: { x, y }, distance: beyond(column, row, focus.x, focus.y) });
+      cells.push({
+        id: `${column}:${row}`,
+        x0: x - CHUNK_M / 2,
+        y0: y - CHUNK_M / 2,
+        centre: { x, y },
+        distance: beyond(column, row, focus.x, focus.y),
+      });
     }
   }
   return cells.sort((a, b) => a.distance - b.distance || (a.id < b.id ? -1 : 1));
@@ -80,21 +94,44 @@ export class Budget {
     this.left = total;
     this.rest = chunks;
     this.detailM = detailM;
-    const far = Math.floor(Math.min(ENOUGH[2], Math.max(Math.min(FAR_GOOD, (total * 0.7) / chunks), (total * 0.35) / chunks)));
+    const far = Math.floor(
+      Math.min(ENOUGH[2], Math.max(Math.min(FAR_GOOD, (total * 0.7) / chunks), (total * 0.35) / chunks)),
+    );
     const near = (total - chunks * far - MIDDLE_CHUNKS * ENOUGH[1] * 0.45) / Math.min(NEAR_CHUNKS, chunks);
-    this.limits = { 0: Math.floor(Math.min(MAX_CHUNK_TRIANGLES, ENOUGH[0], Math.max(LEAST[0], near))), 1: ENOUGH[1], 2: far };
+    this.limits = {
+      0: Math.floor(Math.min(MAX_CHUNK_TRIANGLES, ENOUGH[0], Math.max(LEAST[0], near))),
+      1: ENOUGH[1],
+      2: far,
+    };
   }
 
-  /** What the next chunk may look like. `shown` = how it looks now. */
-  next(cell: ChunkCell, shown?: Detail): ChunkPlan {
+  /** What the next chunk may look like. `shown` = how it looks now: it stays like that as long as it is good enough. */
+  next(cell: ChunkCell, shown?: Shown): ChunkPlan {
     this.rest--;
     const free = this.left - this.rest * this.limits[2];
-    const reach = this.detailM + (shown === 0 ? LAZY_M : 0);
+    const wished = this.wish(cell.distance, shown?.detail);
+    if (
+      shown &&
+      shown.triangles <= free &&
+      (shown.detail === wished || (wished === 1 && shown.detail === 2 && cell.distance > SIMPLE_IS_FINE_M))
+    ) {
+      return {
+        ...cell,
+        detail: shown.detail,
+        limit: Math.min(free, Math.max(shown.triangles, this.limits[shown.detail])),
+        keep: true,
+      };
+    }
     for (const detail of [0, 1] as const) {
       const limit = Math.min(this.limits[detail], free);
-      if (limit >= LEAST[detail] && (detail || cell.distance <= reach)) return { ...cell, detail, limit };
+      if (detail >= wished && limit >= LEAST[detail]) return { ...cell, detail, limit, keep: false };
     }
-    return { ...cell, detail: 2, limit: Math.min(this.limits[2], free) };
+    return { ...cell, detail: 2, limit: Math.min(this.limits[2], free), keep: shown?.detail === 2 };
+  }
+
+  /** The middle level is for everybody else, as long as there are triangles left. */
+  private wish(distance: number, shown?: Detail): Detail {
+    return distance <= this.detailM + (shown === 0 ? LAZY_M : 0) ? 0 : 1;
   }
 
   /** Has to be called after every `next` with the triangles that were really used. */

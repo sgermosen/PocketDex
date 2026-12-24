@@ -101,7 +101,9 @@ export interface SessionStore {
   deleteAfter: number | null;
   approvals: ApprovalInfo[];
   /** Creates the family and moves the guest's progress into it. familyCode = as second grown-up of an existing family. */
-  register(input: Omit<RegisterRequest, 'work' | 'avatar' | 'locale' | 'nickname' | 'acceptTerms'> & { familyCode?: string }): Promise<void>;
+  register(
+    input: Omit<RegisterRequest, 'work' | 'avatar' | 'locale' | 'nickname' | 'acceptTerms'> & { familyCode?: string },
+  ): Promise<void>;
   /** The player of the account replaces the guest on this phone. */
   login(input: { email: string; password: string }): Promise<void>;
   /** A child's phone. A guest's progress moves into the child's player if that one is still new. */
@@ -120,12 +122,17 @@ export interface WorldStore {
   moving: boolean;
   outside: boolean;
   tooFast: boolean;
+  /** Slow enough to stop for somebody. Encounters open only then: nobody looks at a screen while walking. */
+  calm: boolean;
   near: Neighbour[];
   wells: WellPlace[];
   /** Stroll mode: the way that is still ahead, for a dotted line: x, y, x, y... Empty while standing. */
   route: number[];
-  /** ok = sensors work; asking or denied = explain and offer another mode. weak = no good satellite signal right now. */
-  sensors: 'idle' | 'ok' | 'asking' | 'denied' | 'weak';
+  /**
+   * ok = sensors work; asking or denied = explain and offer another mode. weak = no good satellite signal right now.
+   * noMap = the live map waits until the real streets are here: real feet must not follow an invented meadow.
+   */
+  sensors: 'idle' | 'ok' | 'asking' | 'denied' | 'weak' | 'noMap';
   start(mode: WalkMode): Promise<void>;
   stop(): void;
   /** Stroll mode: walk to a tapped place. */
@@ -139,7 +146,14 @@ export interface PartyStore {
   problem: string | null;
   members: PartyMember[];
   emotes: Array<{ from: string; id: EmoteId; at: number }>;
-  coop: null | { stage: StageId; ready: string[]; lane: number; match: Match | null; events: MatchEvent[]; result: null | { won: boolean } };
+  coop: null | {
+    stage: StageId;
+    ready: string[];
+    lane: number;
+    match: Match | null;
+    events: MatchEvent[];
+    result: null | { won: boolean };
+  };
   create(): void;
   join(code: string): void;
   leave(): void;

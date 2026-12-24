@@ -1,9 +1,10 @@
 /** Asset packs and pictures made on the phone, as files. */
+
+import { hash32 } from '@game/core';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import type { AssetSource } from '../../contracts/services.ts';
 import type { PackFiles } from '../assets/packs.ts';
-import { hash32 } from '@game/core';
 
 /**
  * iOS puts everything outside the cache folder into the family's cloud backup, and packs can be loaded again at any
@@ -56,6 +57,18 @@ export async function temporary(name: string, bytes: Uint8Array): Promise<AssetS
     if (old instanceof File && old.name.startsWith(`${safe}.`) && old.name !== file.name) old.delete();
   }
   return { uri: file.uri };
+}
+
+/** Pictures of the stage are JPEG, drawn ones PNG. */
+export const pictureType = (uri: string): string => (/\.jpe?g$/i.test(uri) ? 'image/jpeg' : 'image/png');
+
+/** Lets the family choose a folder and puts a copy there. false = they closed the question. */
+export async function copyToChosenFolder(uri: string): Promise<boolean> {
+  const folder = await Directory.pickDirectoryAsync().catch(() => null);
+  if (!folder) return false;
+  const picture = new File(uri);
+  await folder.createFile(picture.name, pictureType(uri)).write(await picture.bytes());
+  return true;
 }
 
 function fingerprint(bytes: Uint8Array): string {

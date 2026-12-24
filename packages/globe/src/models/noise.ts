@@ -31,7 +31,10 @@ export class Noise {
     const j = Math.floor(v);
     const s = ease(u - i);
     const t = ease(v - j);
-    return (this.corner(i, j) * (1 - s) + this.corner(i + 1, j) * s) * (1 - t) + (this.corner(i, j + 1) * (1 - s) + this.corner(i + 1, j + 1) * s) * t;
+    return (
+      (this.corner(i, j) * (1 - s) + this.corner(i + 1, j) * s) * (1 - t) +
+      (this.corner(i, j + 1) * (1 - s) + this.corner(i + 1, j + 1) * s) * t
+    );
   }
 
   /** The same for all nodes of a square grid, much faster. Adds `weight` times the noise to `out`. */

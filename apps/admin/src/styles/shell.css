@@ -23,11 +23,10 @@
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);
-  transform: translateY(-200%);
 }
 
-.skip-link:focus {
-  transform: none;
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
 }
 
 .sidebar {

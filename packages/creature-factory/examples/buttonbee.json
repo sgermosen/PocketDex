@@ -1,441 +1,88 @@
 {
- "id": "buttonbee",
- "name": "Buttonbee",
- "memory": "Every family has a biscuit tin with no biscuits in it.",
- "detail": 1.051,
- "pal": {
-  "a": "#ffbe3c",
-  "b": "#5a3324",
-  "c": "#e2505d",
-  "d": "#fff3dc",
-  "e": "#eafaf6"
- },
- "mat": "vinyl",
- "bg": [
-  "#dcebcf",
-  "#9cc79a"
- ],
- "yaw": -16,
- "spine": [
-  0.7,
-  1.15
- ],
- "life": {
-  "float": 0.05,
-  "hop": 0.28
- },
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    1.32,
-    0.08
-   ],
-   "r": [
-    0.43,
-    0.37,
-    0.37
-   ],
-   "c": [
-    "a",
-    "a+24"
-   ],
-   "mat": "flock"
-  },
-  {
-   "id": "button",
-   "at": [
-    0,
-    0.66,
-    0
-   ],
-   "rot": [
-    -8,
-    0,
-    0
-   ],
-   "joint": true,
-   "parts": [
+  "id": "buttonbee",
+  "name": "Buttonbee",
+  "memory": "Every family has a biscuit tin with no biscuits in it.",
+  "detail": 1.051,
+  "pal": { "a": "#ffbe3c", "b": "#5a3324", "c": "#e2505d", "d": "#fff3dc", "e": "#eafaf6" },
+  "mat": "vinyl",
+  "yaw": -16,
+  "spine": [0.7, 1.15],
+  "life": { "float": 0.05, "hop": 0.28 },
+  "parts": [
     {
-     "id": "disc",
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.96,
-      0.96
-     ],
-     "depth": 0.2,
-     "bevel": 0.08,
-     "c": "a",
-     "nu": 44,
-     "mat": "gloss",
-     "paint": [
-      {
-       "p": "bands",
-       "c": "b",
-       "at": [
-        [
-         0.1,
-         0.27
-        ],
-        [
-         0.44,
-         0.6
-        ],
-        [
-         0.77,
-         0.94
-        ]
-       ]
-      }
-     ]
+      "id": "body", "shape": "ball", "at": [0, 1.32, 0.08], "r": [0.43, 0.37, 0.37], "c": ["a", "a+24"],
+      "mat": "flock"
     },
     {
-     "shape": "loop",
-     "out": "circle",
-     "size": [
-      0.83,
-      0.83
-     ],
-     "r": 0.066,
-     "asp": [
-      1,
-      0.95
-     ],
-     "at": [
-      0,
-      0,
-      0.085
-     ],
-     "c": "a-8",
-     "mat": "gloss",
-     "nu": 40,
-     "nv": 9
-    },
-    {
-     "id": "holeA",
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.16,
-      0.16
-     ],
-     "depth": 0.03,
-     "bevel": 0.01,
-     "at": [
-      0.135,
-      0.135,
-      0.1
-     ],
-     "c": "b-40",
-     "mat": "matte",
-     "nu": 16
-    },
-    {
-     "id": "holeB",
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.16,
-      0.16
-     ],
-     "depth": 0.03,
-     "bevel": 0.01,
-     "at": [
-      -0.135,
-      0.135,
-      0.1
-     ],
-     "c": "b-40",
-     "mat": "matte",
-     "nu": 16
-    },
-    {
-     "id": "holeC",
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.16,
-      0.16
-     ],
-     "depth": 0.03,
-     "bevel": 0.01,
-     "at": [
-      0.135,
-      -0.135,
-      0.1
-     ],
-     "c": "b-40",
-     "mat": "matte",
-     "nu": 16
-    },
-    {
-     "id": "holeD",
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.16,
-      0.16
-     ],
-     "depth": 0.03,
-     "bevel": 0.01,
-     "at": [
-      -0.135,
-      -0.135,
-      0.1
-     ],
-     "c": "b-40",
-     "mat": "matte",
-     "nu": 16
-    },
-    {
-     "shape": "tube",
-     "path": [
-      [
-       -0.135,
-       -0.135,
-       0.1
-      ],
-      [
-       -0.07,
-       -0.07,
-       0.17
-      ],
-      [
-       0.07,
-       0.07,
-       0.18
-      ],
-      [
-       0.135,
-       0.135,
-       0.1
+      "id": "button", "at": [0, 0.66, 0], "rot": [-8, 0, 0], "joint": true,
+      "parts": [
+        {
+          "id": "disc", "shape": "slab", "out": "circle", "size": [0.96, 0.96], "depth": 0.2, "bevel": 0.08, "c": "a",
+          "nu": 44, "mat": "gloss",
+          "paint": [{ "p": "bands", "c": "b", "at": [[0.1, 0.27], [0.44, 0.6], [0.77, 0.94]] }]
+        },
+        {
+          "shape": "loop", "out": "circle", "size": [0.83, 0.83], "r": 0.066, "asp": [1, 0.95], "at": [0, 0, 0.085],
+          "c": "a-8", "mat": "gloss", "nu": 40, "nv": 9
+        },
+        {
+          "id": "holeA", "shape": "slab", "out": "circle", "size": [0.16, 0.16], "depth": 0.03, "bevel": 0.01,
+          "at": [0.135, 0.135, 0.1], "c": "b-40", "mat": "matte", "nu": 16
+        },
+        {
+          "id": "holeB", "shape": "slab", "out": "circle", "size": [0.16, 0.16], "depth": 0.03, "bevel": 0.01,
+          "at": [-0.135, 0.135, 0.1], "c": "b-40", "mat": "matte", "nu": 16
+        },
+        {
+          "id": "holeC", "shape": "slab", "out": "circle", "size": [0.16, 0.16], "depth": 0.03, "bevel": 0.01,
+          "at": [0.135, -0.135, 0.1], "c": "b-40", "mat": "matte", "nu": 16
+        },
+        {
+          "id": "holeD", "shape": "slab", "out": "circle", "size": [0.16, 0.16], "depth": 0.03, "bevel": 0.01,
+          "at": [-0.135, -0.135, 0.1], "c": "b-40", "mat": "matte", "nu": 16
+        },
+        {
+          "shape": "tube",
+          "path": [[-0.135, -0.135, 0.1], [-0.07, -0.07, 0.17], [0.07, 0.07, 0.18], [0.135, 0.135, 0.1]], "r": 0.038,
+          "c": "c", "mat": "satin", "flute": { "n": 3, "a": 0.16, "twist": 900 }, "nu": 12, "nv": 16
+        },
+        {
+          "shape": "tube",
+          "path": [[0.135, -0.135, 0.1], [0.07, -0.07, 0.2], [-0.07, 0.07, 0.2], [-0.135, 0.135, 0.1]], "r": 0.038,
+          "c": "c", "mat": "satin", "flute": { "n": 3, "a": 0.16, "twist": 900 }, "nu": 12, "nv": 16
+        }
       ]
-     ],
-     "r": 0.038,
-     "c": "c",
-     "mat": "satin",
-     "flute": {
-      "n": 3,
-      "a": 0.16,
-      "twist": 900
-     },
-     "nu": 12,
-     "nv": 16
     },
     {
-     "shape": "tube",
-     "path": [
-      [
-       0.135,
-       -0.135,
-       0.1
-      ],
-      [
-       0.07,
-       -0.07,
-       0.2
-      ],
-      [
-       -0.07,
-       0.07,
-       0.2
-      ],
-      [
-       -0.135,
-       0.135,
-       0.1
+      "id": "ruff", "shape": "ring", "at": [0, 1, 0.03], "r": 0.1, "c": "d", "mat": "flock", "rot": [-4, 0, 0],
+      "R": [0.235, 0.2], "asp": [1.05, 0.8], "flute": { "n": 11, "a": 0.2, "crest": true }, "valley": 0.35, "nu": 66,
+      "nv": 9
+    },
+    {
+      "use": "antenna", "h": 0.42, "r": 0.026, "out": 0.17, "c": "c", "mat": "satin", "bead": "c", "beadR": 0.06,
+      "beadMat": "flock", "on": { "az": 40, "el": 62, "sink": 0.02, "upright": 0.55 }
+    },
+    {
+      "use": "wing", "at": [0.14, 0.95, -0.22], "rot": [-6, -14, -56], "size": [0.62, 1.02], "c": "e",
+      "paint": [
+        { "p": "veins", "c": "c", "n": 3, "w": 0.013, "dash": true },
+        { "p": "hem", "out": "wing", "c": "c", "inset": 0.05, "w": 0.014 }
       ]
-     ],
-     "r": 0.038,
-     "c": "c",
-     "mat": "satin",
-     "flute": {
-      "n": 3,
-      "a": 0.16,
-      "twist": 900
-     },
-     "nu": 12,
-     "nv": 16
-    }
-   ]
-  },
-  {
-   "id": "ruff",
-   "shape": "ring",
-   "at": [
-    0,
-    1,
-    0.03
-   ],
-   "r": 0.1,
-   "c": "d",
-   "mat": "flock",
-   "rot": [
-    -4,
-    0,
-    0
-   ],
-   "R": [
-    0.235,
-    0.2
-   ],
-   "asp": [
-    1.05,
-    0.8
-   ],
-   "flute": {
-    "n": 11,
-    "a": 0.2,
-    "crest": true
-   },
-   "valley": 0.35,
-   "nu": 66,
-   "nv": 9
-  },
-  {
-   "use": "antenna",
-   "h": 0.42,
-   "r": 0.026,
-   "out": 0.17,
-   "c": "c",
-   "mat": "satin",
-   "bead": "c",
-   "beadR": 0.06,
-   "beadMat": "flock",
-   "on": {
-    "az": 40,
-    "el": 62,
-    "sink": 0.02,
-    "upright": 0.55
-   }
-  },
-  {
-   "use": "wing",
-   "at": [
-    0.14,
-    0.95,
-    -0.22
-   ],
-   "rot": [
-    -6,
-    -14,
-    -56
-   ],
-   "size": [
-    0.62,
-    1.02
-   ],
-   "c": "e",
-   "paint": [
-    {
-     "p": "veins",
-     "c": "c",
-     "n": 3,
-     "w": 0.013,
-     "dash": true
     },
     {
-     "p": "hem",
-     "out": "wing",
-     "c": "c",
-     "inset": 0.05,
-     "w": 0.014
-    }
-   ]
-  },
-  {
-   "use": "arm",
-   "on": {
-    "p": "button",
-    "az": 90,
-    "y": 0.62
-   },
-   "len": 0.2,
-   "r": 0.052,
-   "hand": 1.4,
-   "up": 10,
-   "c": "b"
-  },
-  {
-   "id": "legR",
-   "mirror": true,
-   "shape": "tube",
-   "path": [
-    [
-     0.17,
-     0.24,
-     0
-    ],
-    [
-     0.19,
-     0.12,
-     0.03
-    ],
-    [
-     0.2,
-     0.04,
-     0.08
-    ]
-   ],
-   "r": [
-    0.05,
-    0.045,
-    0.068
-   ],
-   "c": "b",
-   "move": [
-    "dangle",
-    8,
-    0.6
-   ],
-   "mat": "vinyl"
-  },
-  {
-   "use": "needle",
-   "at": [
-    0.36,
-    0.3,
-    -0.12
-   ],
-   "rot": [
-    -12,
-    0,
-    -128
-   ],
-   "len": 0.44,
-   "r": 0.022
-  }
- ],
- "face": {
-  "y": 1.31,
-  "gap": 0.4,
-  "eye": {
-   "kind": "bean",
-   "size": 0.2,
-   "ink": "#3a1d18",
-   "glow": "#e07b2e"
-  },
-  "mouth": "smile",
-  "happy": "open",
-  "mouthY": -0.125,
-  "mouthSize": 0.115,
-  "blush": "#ff7d55",
-  "blushX": 0.3,
-  "blushY": -0.11
- },
- "pose": {
-  "head": [
-   0,
-   0,
-   6
+      "use": "arm", "on": { "p": "button", "az": 90, "y": 0.62 }, "len": 0.2, "r": 0.052, "hand": 1.4, "up": 10,
+      "c": "b"
+    },
+    {
+      "id": "legR", "mirror": true, "shape": "tube", "path": [[0.17, 0.24, 0], [0.19, 0.12, 0.03], [0.2, 0.04, 0.08]],
+      "r": [0.05, 0.045, 0.068], "c": "b", "move": ["dangle", 8, 0.6], "mat": "vinyl"
+    },
+    { "use": "needle", "at": [0.36, 0.3, -0.12], "rot": [-12, 0, -128], "len": 0.44, "r": 0.022 }
   ],
-  "body": [
-   0,
-   0,
-   -3
-  ]
- }
+  "face": {
+    "y": 1.31, "gap": 0.4, "eye": { "kind": "bean", "size": 0.2, "ink": "#3a1d18", "glow": "#e07b2e" },
+    "mouth": "smile", "happy": "open", "mouthY": -0.125, "mouthSize": 0.115, "blush": "#ff7d55", "blushX": 0.3,
+    "blushY": -0.11
+  },
+  "pose": { "head": [0, 0, 6], "body": [0, 0, -3] }
 }

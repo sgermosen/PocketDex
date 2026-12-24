@@ -19,7 +19,10 @@ const rows = family('en').map(({ id, name, price, grants }) => {
   return [`\`${storeProductId(id)}\``, (price.cents / 100).toFixed(2), apple, name, spanish.get(id) ?? name];
 });
 const header = ['Product ID', 'USD', 'Type at Apple', 'Name (English)', 'Name (Spanish)'];
-const table = [header, header.map(() => '---'), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n');
+// aligned, the way the formatter leaves the document behind
+const widths = header.map((_, column) => Math.max(...[header, ...rows].map((cells) => cells[column]!.length)));
+const line = (cells: string[]): string => `| ${cells.map((cell, i) => cell.padEnd(widths[i]!)).join(' | ')} |`;
+const table = [header, widths.map((width) => '-'.repeat(width)), ...rows].map(line).join('\n');
 
 const file = new URL('../docs/DEPLOYMENT.md', import.meta.url);
 const block = `<!-- products:start -->\n${table}\n<!-- products:end -->`;

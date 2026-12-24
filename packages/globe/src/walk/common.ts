@@ -1,6 +1,8 @@
 /** What all three walkers share: speed watch, ring, edge of the globe. */
+
 import type { Vec2 } from '@game/core';
 import { BALANCE, ringOf } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { GlobeMap, WalkStep } from '../types.ts';
 
 const M = BALANCE.movement;
@@ -26,7 +28,7 @@ export class HurryWatch {
     const first = past[0]!;
     const seconds = (t - first.t) / 1000;
     if (seconds < MIN_WINDOW_S) return this.fast;
-    const speed = kmh(Math.hypot(x - first.x, y - first.y) / seconds);
+    const speed = kmh(hypot(x - first.x, y - first.y) / seconds);
     if (speed > VEHICLE_KMH) this.vehicleUntil = t + VEHICLE_REST_MS;
     if (speed > M.hurryKmh) this.fast = true;
     else if (speed < M.calmKmh && t >= this.vehicleUntil) this.fast = false;
@@ -49,7 +51,7 @@ export class StepMaker {
   }
 
   make(pos: Vec2, headingDeg: number, meters: number, ms: number, tooFast: boolean): WalkStep {
-    const far = Math.hypot(pos.x, pos.y);
+    const far = hypot(pos.x, pos.y);
     this.outside = far > this.radiusM + (this.outside ? -EDGE_M : EDGE_M);
     return {
       pos: { x: pos.x, y: pos.y },
@@ -68,4 +70,7 @@ export const turned = (deg: number): number => ((deg % 360) + 360) % 360;
 /** The short way from one direction to another, -180 to 180. */
 export const turnTo = (from: number, to: number): number => ((((to - from) % 360) + 540) % 360) - 180;
 export const headingOf = (dx: number, dy: number): number => turned((Math.atan2(dx, dy) * 180) / Math.PI);
-export const vectorOf = (headingDeg: number): Vec2 => ({ x: Math.sin((headingDeg * Math.PI) / 180), y: Math.cos((headingDeg * Math.PI) / 180) });
+export const vectorOf = (headingDeg: number): Vec2 => ({
+  x: Math.sin((headingDeg * Math.PI) / 180),
+  y: Math.cos((headingDeg * Math.PI) / 180),
+});

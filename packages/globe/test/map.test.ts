@@ -1,13 +1,16 @@
 import type { AtlasPack, LatLng } from '@game/core';
-import { BALANCE, distance, unproject, project, wellAt } from '@game/core';
-import { describe, expect, it } from 'vitest';
-import type { GlobeMap, PlacedGlobe } from '../src/index.ts';
-import { buildGlobeMap, emptyGlobeMap, placesNear, walkable } from '../src/index.ts';
+import { BALANCE, distance, project, unproject, wellAt } from '@game/core';
+import { describe, expect, it, vi } from 'vitest';
 import { lengthOf } from '../src/geometry/lines.ts';
 import { isSimple, signedArea } from '../src/geometry/rings.ts';
+import type { GlobeMap, PlacedGlobe } from '../src/index.ts';
+import { buildGlobeMap, emptyGlobeMap, placesNear, walkable } from '../src/index.ts';
 import { groundOf } from '../src/map/ground.ts';
 import { cellGrid } from '../src/slots.ts';
+import { patient, timed } from './clock.ts';
 import { makeTown, packsOf } from './town.ts';
+
+patient();
 
 const SALT = 'AAECAwQFBgcICQoLDA0ODw';
 const MADRID: LatLng = { lat: 40.4168, lng: -3.7038 };
@@ -20,10 +23,12 @@ const cornerOf = (x: number, y: number): LatLng => ({
 });
 const area = (rings: number[][]): number => rings.reduce((sum, r) => sum + signedArea(r), 0);
 const roadLength = (map: GlobeMap): number => map.roads.reduce((sum, r) => sum + lengthOf(r.p), 0);
-const everyPoint = (map: GlobeMap, visit: (x: number, y: number) => void): void => {
-  for (const p of [...map.roads.map((r) => r.p), ...map.parks, ...map.water, ...map.buildings.map((b) => b.p)]) {
-    for (let i = 0; i < p.length; i += 2) visit(p[i]!, p[i + 1]!);
-  }
+/** Distance of the farthest corner. Not a number when any coordinate is broken. */
+const reach = (map: GlobeMap): number => {
+  let far = 0;
+  for (const p of [...map.roads.map((r) => r.p), ...map.parks, ...map.water, ...map.buildings.map((b) => b.p)])
+    for (let i = 0; i < p.length; i += 2) far = Math.max(far, Math.hypot(p[i]!, p[i + 1]!));
+  return far;
 };
 
 const town = makeTown(800);
@@ -31,11 +36,9 @@ const madrid = buildGlobeMap(globeAt(MADRID), packsOf(town, MADRID, 800));
 
 describe('the map of a globe', () => {
   it('is cut to the disc and has only clean outlines', () => {
-    everyPoint(madrid, (x, y) => {
-      expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
-      expect(Math.hypot(x, y)).toBeLessThanOrEqual(800.01);
-    });
-    for (const r of [...madrid.parks, ...madrid.water, ...madrid.buildings.map((b) => b.p)]) expect(isSimple(r)).toBe(true);
+    expect(reach(madrid)).toBeLessThanOrEqual(800.01);
+    for (const r of [...madrid.parks, ...madrid.water, ...madrid.buildings.map((b) => b.p)])
+      expect(isSimple(r)).toBe(true);
     expect(madrid.buildings.every((b) => signedArea(b.p) > 0)).toBe(true);
     expect(madrid.attribution).toBe('© OpenStreetMap contributors');
     expect(JSON.parse(JSON.stringify(madrid))).toEqual(madrid);
@@ -72,7 +75,8 @@ describe('the map of a globe', () => {
     const wells = madrid.places.filter((p) => p.well);
     expect(wells.length).toBeGreaterThan(18);
     for (const w of wells) expect(wellAt(w.slot)).toBe(true);
-    for (const a of wells) for (const b of wells) if (a !== b) expect(distance(a.pos, b.pos)).toBeGreaterThanOrEqual(130);
+    for (const a of wells)
+      for (const b of wells) if (a !== b) expect(distance(a.pos, b.pos)).toBeGreaterThanOrEqual(130);
     const publicShare = (list: typeof wells): number => list.filter((p) => p.spot).length / list.length;
     expect(publicShare(wells)).toBeGreaterThan(3 * publicShare(madrid.places));
   });
@@ -84,6 +88,23 @@ describe('the map of a globe', () => {
     const a = buildGlobeMap(globeAt(corner), packs);
     const b = buildGlobeMap(globeAt(corner), [...packs].reverse());
     expect(b).toEqual(a);
+  });
+
+  it('is the same in an engine whose sine has another last digit', () => {
+    const packs = packsOf(town, MADRID, 800);
+    const meadow = emptyGlobeMap(globeAt(MADRID));
+    const inexact = ['sin', 'cos', 'tan', 'atan', 'atan2', 'sinh', 'exp', 'log', 'pow', 'hypot'] as const;
+    const spies = inexact.map((name) => {
+      const real = Math[name] as (...v: number[]) => number;
+      return vi.spyOn(Math, name).mockImplementation((...v: number[]) => real(...v) * (1 + 4 * Number.EPSILON));
+    });
+    try {
+      expect(Math.sin(1)).not.toBe(0.8414709848078965);
+      expect(buildGlobeMap(globeAt(MADRID), packs)).toEqual(madrid);
+      expect(emptyGlobeMap(globeAt(MADRID))).toEqual(meadow);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
   });
 
   it('gives other slot numbers, but the same places, to a family with another salt', () => {
@@ -126,7 +147,13 @@ describe('seams between region packs', () => {
   });
 
   it('roads go through: no loose ends on the seam', () => {
-    const ends = split.roads.flatMap(({ p }) => [[p[0]!, p[1]!], [p[p.length - 2]!, p[p.length - 1]!]] as Array<[number, number]>);
+    const ends = split.roads.flatMap(
+      ({ p }) =>
+        [
+          [p[0]!, p[1]!],
+          [p[p.length - 2]!, p[p.length - 1]!],
+        ] as Array<[number, number]>,
+    );
     const loose = ends.filter(([x, y]) => (Math.abs(x) < 2 || Math.abs(y) < 2) && Math.hypot(x, y) < 780);
     // an end may lie there by chance if the town itself has one (a crossing on the seam); it then touches another road
     for (const [x, y] of loose) {
@@ -168,12 +195,48 @@ describe('special places on Earth', () => {
   });
 });
 
+describe('an island in a lake', () => {
+  it('is dry: people walk and find places there, but not in the water around it', () => {
+    const shore = [-300, -200, 300, -200, 300, 200, -300, 200, -300, -200];
+    const island = [-120, -90, -120, 90, 120, 90, 120, -90, -120, -90];
+    const roads = [
+      { c: 'street' as const, p: [-600, 260, 600, 260] },
+      { c: 'path' as const, p: [0, 260, 0, -60, 80, -60] },
+    ];
+    const lake = { roads, water: [[...shore, ...island]], parks: [], buildings: [], spots: [] };
+    const map = buildGlobeMap(globeAt(MADRID), packsOf(lake, MADRID, 800));
+    expect(map.water.map((r) => Math.sign(signedArea(r))).sort()).toEqual([-1, 1]);
+    expect(area(map.water) / (600 * 400 - 240 * 180)).toBeCloseTo(1, 1);
+    const ground = groundOf(map);
+    const onIsland = map.places.filter((p) => Math.abs(p.pos.x) < 118 && Math.abs(p.pos.y) < 88);
+    expect(onIsland.length).toBeGreaterThan(2);
+    expect(walkable(map, { x: 5, y: -30 })).toBe(true);
+    for (const pos of [
+      { x: -200, y: 0 },
+      { x: 200, y: 0 },
+      { x: 60, y: -150 },
+    ]) {
+      expect(walkable(map, pos)).toBe(false);
+      expect(ground.water.inside(pos.x, pos.y)).toBe(true);
+    }
+    // the path to the island is a bridge
+    expect(walkable(map, { x: 0, y: 150 })).toBe(true);
+    for (const p of map.places) expect(ground.water.inside(p.pos.x, p.pos.y)).toBe(false);
+  });
+});
+
 describe('bad data', () => {
   it('is ignored piece by piece', () => {
     const [pack] = packsOf(town, MADRID, 800) as [AtlasPack];
     const bad = {
       ...pack,
-      roads: [...pack.roads, { c: 'street', p: [1, 2] }, { c: 'river', p: [0, 0, 9, 9] }, { c: 'path', p: [Number.NaN, 0, 5, 5] }, { c: 'path', p: [0, 0, 5] }],
+      roads: [
+        ...pack.roads,
+        { c: 'street', p: [1, 2] },
+        { c: 'river', p: [0, 0, 9, 9] },
+        { c: 'path', p: [Number.NaN, 0, 5, 5] },
+        { c: 'path', p: [0, 0, 5] },
+      ],
       parks: [...pack.parks, [1, 1, 2, 2], [], [0, 0, Number.POSITIVE_INFINITY, 1, 1, 1]],
       buildings: [...pack.buildings, { h: 5, p: [0, 0, 1, 1] }, { h: Number.NaN, p: [0, 0, 1, 1, 2, 2] }],
       spots: [...pack.spots, { x: Number.NaN, y: 0, k: 'park' }],
@@ -182,7 +245,14 @@ describe('bad data', () => {
   });
 
   it('turns a region without roads into the invented meadow', () => {
-    const sea: AtlasPack = { ...packsOf(town, MADRID, 800)[0]!, roads: [], parks: [], buildings: [], spots: [], water: [[-9000, -9000, 9000, -9000, 9000, 9000, -9000, 9000]] };
+    const sea: AtlasPack = {
+      ...packsOf(town, MADRID, 800)[0]!,
+      roads: [],
+      parks: [],
+      buildings: [],
+      spots: [],
+      water: [[-9000, -9000, 9000, -9000, 9000, 9000, -9000, 9000]],
+    };
     const map = buildGlobeMap(globeAt(MADRID), [sea]);
     expect(map).toEqual(emptyGlobeMap(globeAt(MADRID)));
     expect(buildGlobeMap(globeAt(MADRID), [])).toEqual(map);
@@ -201,7 +271,7 @@ describe('the invented meadow', () => {
       const cells = (Math.PI * radiusM * radiusM) / 4900;
       expect(map.places.length).toBeGreaterThan(cells * 0.75);
       expect(map.places.some((p) => p.well)).toBe(true);
-      everyPoint(map, (x, y) => expect(Math.hypot(x, y)).toBeLessThanOrEqual(radiusM));
+      expect(reach(map)).toBeLessThanOrEqual(radiusM);
     }
   });
 
@@ -217,9 +287,11 @@ describe('the largest globe', () => {
   it('is ready in a moment and has fewer cells than slot numbers', () => {
     const big = makeTown(2000, { dense: true });
     const packs = packsOf(big, MADRID, 2000);
-    const start = Date.now();
-    const map = buildGlobeMap(globeAt(MADRID, 2000), packs);
-    expect(Date.now() - start).toBeLessThan(4000);
+    let map = madrid;
+    const ms = timed(() => {
+      map = buildGlobeMap(globeAt(MADRID, 2000), packs);
+    });
+    expect(ms).toBeLessThan(2000);
     expect(map.places.length).toBeGreaterThan(1800);
     expect(new Set(map.places.map((p) => p.slot)).size).toBe(map.places.length);
     expect(cellGrid(2000).across ** 2).toBeLessThan(4096);

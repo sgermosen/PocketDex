@@ -68,7 +68,7 @@ describe('an afternoon', () => {
     const b = play();
     for (const g of [a, b]) {
       g.run({ type: 'tick', activeMs: 0 });
-      g.run({ type: 'outing.start', together: false });
+      g.run({ type: 'outing.start', together: true });
       for (let i = 0; i < 20; i++) { g.wait(30_000); g.run({ type: 'walk', meters: 35, ms: 30_000, mode: 'steps', ring: 1 }); }
     }
     expect(a.state).toEqual(b.state);

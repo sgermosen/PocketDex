@@ -4,9 +4,17 @@
  */
 import type { LatLng } from '@game/core';
 import { BALANCE, M_PER_DEG } from '@game/core';
-import type { ClockService, CompassService, GpsFix, LocationService, Permission, StepService } from '../../contracts/services.ts';
-import { createListeners } from '../shared/listeners.ts';
+import type {
+  CameraService,
+  ClockService,
+  CompassService,
+  GpsFix,
+  LocationService,
+  Permission,
+  StepService,
+} from '../../contracts/services.ts';
 import { circle } from '../shared/heading.ts';
+import { createListeners } from '../shared/listeners.ts';
 
 /** An easy family pace. */
 const PACE_MS = 1.3;
@@ -22,11 +30,13 @@ export interface WalkOptions {
   /** One pretend second takes one real second. For watching, not for tests. */
   live?: boolean;
 }
+type Asked = 'steps' | 'location' | 'camera';
 export interface Simulation {
   clock: ClockService;
   steps: StepService;
   compass: CompassService;
   location: LocationService;
+  camera: CameraService;
   /** Metres of one step, set by the harness from the age of the player. */
   stride(metres: number): void;
   /** Where the pretend phone is, for placing a globe there. */
@@ -41,7 +51,7 @@ export interface Simulation {
   setTime(time: string): void;
   /** Moves the clock forward without walking. */
   skip(ms: number): void;
-  setPermission(which: 'steps' | 'location', permission: Permission): void;
+  setPermission(which: Asked, permission: Permission): void;
 }
 
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
@@ -51,7 +61,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
   const headingListeners = createListeners<[number]>();
   const fixListeners = createListeners<[GpsFix]>();
   const seconds = createListeners<[]>();
-  const permissions: Record<'steps' | 'location', Permission> = { steps: 'granted', location: 'granted' };
+  const permissions: Record<Asked, Permission> = { steps: 'granted', location: 'granted', camera: 'granted' };
   let offset = 0;
   let heading = 0;
   let strideM: number = BALANCE.movement.strideM.kid;
@@ -71,7 +81,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
     heading = circle(next);
     headingListeners.emit(heading);
   }
-  const sensor = (which: 'steps' | 'location') => ({
+  const sensor = (which: Asked) => ({
     status: async (): Promise<Permission> => permissions[which],
     async request(): Promise<Permission> {
       if (permissions[which] === 'unasked') permissions[which] = 'granted';
@@ -102,6 +112,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
       },
       once: async () => ({ ...place }),
     },
+    camera: sensor('camera'),
     stride(metres) {
       strideM = metres;
     },

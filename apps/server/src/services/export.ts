@@ -1,9 +1,10 @@
 /** Everything that we know about a family, as one JSON text that people and programs can read. */
-import type { MemberRole, PlayerState } from '@game/core';
+import type { DevicePlatform, DeviceTrust, MemberRole, PlayerState } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
+import type { Guard } from './guard.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
 
 /** Another area adds what it stores about a player: `farewell` deletes it, `export` has to show it. */
@@ -31,14 +32,31 @@ export class Export {
     const { db, clock } = this.base;
     const account = await this.accounts.account(db, session.playerId);
     const info = await this.families.info(db, session.familyId);
-    const [family] = await db.query<{ created_at: number; last_day: string; purchases: boolean; cap_cents: number }>(
-      'SELECT created_at, last_day, purchases, cap_cents FROM families WHERE id = $1',
-      [session.familyId],
+    const [dates] = await db.query<{ verified_at: number | null; terms_at: number }>(
+      'SELECT verified_at, terms_at FROM accounts WHERE player_id = $1',
+      [session.playerId],
     );
+    const [family] = await db.query<{
+      created_at: number;
+      last_day: string;
+      purchases: boolean;
+      cap_cents: number;
+      next_cap_cents: number | null;
+      next_cap_at: number | null;
+    }>('SELECT created_at, last_day, purchases, cap_cents, next_cap_cents, next_cap_at FROM families WHERE id = $1', [
+      session.familyId,
+    ]);
     const orders = await db.query<
-      Record<string, unknown> & { created_at: number; paid_at: number | null; refunded_at: number | null }
+      Record<string, unknown> & {
+        created_at: number;
+        paid_at: number | null;
+        granted_at: number | null;
+        refunded_at: number | null;
+      }
     >(
-      'SELECT id, player_id, offer_id, price_cents, provider, status, transaction_id, created_at, paid_at, refunded_at FROM orders WHERE family_id = $1 ORDER BY created_at',
+      `SELECT id, player_id, ordered_by, offer_id, price_cents, provider, status, transaction_id, note,
+              created_at, paid_at, granted_at, refunded_at
+       FROM orders WHERE family_id = $1 ORDER BY created_at`,
       [session.familyId],
     );
     const members = await db.query<{ id: string; role: MemberRole }>(
@@ -47,11 +65,13 @@ export class Export {
     );
     return {
       about:
-        'Everything that is stored about this family. There are no names of children, no birthdays, no addresses and no places, because the game never collects them.',
+        'Everything that is stored about this family, except passwords and keys, which nobody can read, and technical numbers that disappear after some days. There are no names of children, no birthdays, no addresses and no places, because the game never collects them.',
       exportedAt: iso(clock.now()),
       account: {
         email: account.email,
         emailVerified: account.verified,
+        emailVerifiedAt: iso(dates!.verified_at),
+        termsAcceptedAt: iso(dates!.terms_at),
         createdAt: iso(account.createdAt),
         locale: account.locale,
         deleteAfter: iso(account.deleteAfter),
@@ -62,12 +82,15 @@ export class Export {
         lastDay: family!.last_day,
         purchases: family!.purchases ? 'on' : 'off',
         monthlyCapCents: family!.cap_cents,
+        nextMonthlyCapCents: family!.next_cap_cents,
+        nextMonthlyCapFrom: iso(family!.next_cap_at),
       },
-      devices: await this.sessions.list(session),
-      orders: orders.map(({ created_at, paid_at, refunded_at, ...o }) => ({
+      devices: (await this.sessions.list(session)).map((d) => ({ ...d, createdAt: iso(d.createdAt) })),
+      orders: orders.map(({ created_at, paid_at, granted_at, refunded_at, ...o }) => ({
         ...o,
         created_at: iso(created_at),
         paid_at: iso(paid_at),
+        granted_at: iso(granted_at),
         refunded_at: iso(refunded_at),
       })),
       players: await Promise.all(members.map((m) => this.player(db, m.id))),
@@ -83,15 +106,30 @@ export class Export {
       imported_at: number | null;
       suspended: boolean;
       state: PlayerState;
-    }>('SELECT role, friend_code, created_at, last_day, imported_at, suspended, state FROM players WHERE id = $1', [
-      id,
-    ]);
-    const consents = await db.query<{ version: string; at: number }>(
-      'SELECT version, at FROM consents WHERE player_id = $1 ORDER BY at',
+      guard: Guard;
+    }>(
+      'SELECT role, friend_code, created_at, last_day, imported_at, suspended, state, guard FROM players WHERE id = $1',
+      [id],
+    );
+    const consents = await db.query<{ version: string; given_by: string | null; at: number }>(
+      'SELECT version, given_by, at FROM consents WHERE player_id = $1 ORDER BY at',
+      [id],
+    );
+    const phones = await db.query<{
+      id: string;
+      platform: DevicePlatform;
+      trust: DeviceTrust;
+      failures: number;
+      created_at: number;
+      last_day: string;
+    }>(
+      `SELECT d.id, d.platform, d.trust, d.failures, d.created_at, d.last_day
+       FROM devices d JOIN sessions s ON s.device_id = d.id WHERE s.player_id = $1 ORDER BY d.created_at`,
       [id],
     );
     const days = await db.query(
-      'SELECT day, meters, active_ms, purified, talks, outings, trades FROM player_days WHERE player_id = $1 ORDER BY day',
+      `SELECT day, meters, active_ms, purified, talks, outings, trades, species
+       FROM player_days WHERE player_id = $1 ORDER BY day`,
       [id],
     );
     const ledger = await db.query<{ at: number; currency: string; delta: number; reason: string }>(
@@ -104,7 +142,7 @@ export class Export {
     );
     const more: Record<string, unknown> = {};
     for (const [name, read] of this.exporters) more[name] = await read(db, id);
-    const { role, friend_code, created_at, last_day, imported_at, suspended, state } = row!;
+    const { role, friend_code, created_at, last_day, imported_at, suspended, state, guard } = row!;
     return {
       playerId: id,
       role,
@@ -113,7 +151,16 @@ export class Export {
       lastDay: last_day,
       importedAt: iso(imported_at),
       suspended,
-      consents: consents.map((c) => ({ version: c.version, at: iso(c.at) })),
+      clock: { minutesFromUtc: guard.tz, lastMoveAt: iso(guard.at) },
+      consents: consents.map((c) => ({ version: c.version, givenBy: c.given_by, at: iso(c.at) })),
+      phones: phones.map((d) => ({
+        number: d.id,
+        platform: d.platform,
+        trust: d.trust,
+        failedProofs: d.failures,
+        createdAt: iso(d.created_at),
+        lastDay: d.last_day,
+      })),
       state,
       days,
       ledger: ledger.map((l) => ({ ...l, at: iso(l.at) })),

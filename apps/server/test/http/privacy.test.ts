@@ -58,8 +58,13 @@ describe('every route', () => {
   it('refuses positions in body and query, whoever sends them', async () => {
     const parent = await world.parent();
     const answers = await Promise.all([
-      world.phone().send('POST', '/v1/auth/login', { email: 'a@example.com', password: 'x', deviceId: 'x', lat: 1.5, lng: 2.5 }),
-      parent.send('POST', '/v1/player/sync', { rev: 1, commands: [{ id: 'cmd-00001', at: 1, tz: 0, cmd: { type: 'walk', coords: [1.23456, 2.34567] } }] }),
+      world
+        .phone()
+        .send('POST', '/v1/auth/login', { email: 'a@example.com', password: 'x', deviceId: 'x', lat: 1.5, lng: 2.5 }),
+      parent.send('POST', '/v1/player/sync', {
+        rev: 1,
+        commands: [{ id: 'cmd-00001', at: 1, tz: 0, cmd: { type: 'walk', coords: [1.23456, 2.34567] } }],
+      }),
       parent.send('PATCH', '/v1/family', { name: 'Home', address: 'Main Street 1' }),
       parent.send('GET', '/v1/family/report?lat=52.52&days=3'),
       parent.send('GET', '/v1/me?where=52.52000,13.40495'),
@@ -77,9 +82,20 @@ describe('every route', () => {
     // the time could contain the number of the tile by chance
     const log = lines.map(({ time: _, ...line }) => JSON.stringify(line)).join('\n');
     expect(log).toContain('/v1/atlas/12/:x/:y');
-    for (const secret of ['Secret Garden', '52.520008', 'Hauptstrasse', '2200', '1343', parent.session!.token, parent.session!.secret, parent.address]) expect(log).not.toContain(secret);
+    for (const secret of [
+      'Secret Garden',
+      '52.520008',
+      'Hauptstrasse',
+      '2200',
+      '1343',
+      parent.session!.token,
+      parent.session!.secret,
+      parent.address,
+    ])
+      expect(log).not.toContain(secret);
     // a region pack is not even connected with a network or a request
-    for (const line of lines.filter((l) => l.route?.startsWith('/v1/atlas'))) expect(line).not.toHaveProperty('network');
+    for (const line of lines.filter((l) => l.route?.startsWith('/v1/atlas')))
+      expect(line).not.toHaveProperty('network');
     expect(lines.find((l) => l.route === '/v1/family')?.network).toMatch(/\.0\/24$/);
   });
 });

@@ -1,6 +1,6 @@
 /** What must be true for every state, whatever happened before. Returns the broken promises. */
 import type { GameContent, PlayerState } from '../../src/index.ts';
-import { BALANCE, COSMETIC_SLOTS, isWaiting, lightCap, maxLove, targetOf } from '../../src/index.ts';
+import { allQuests, BALANCE, COSMETIC_SLOTS, isWaiting, lightCap, maxLove, targetOf } from '../../src/index.ts';
 
 export function brokenPromises(s: PlayerState, content: GameContent, now: number): string[] {
   const broken: string[] = [];
@@ -59,7 +59,11 @@ export function brokenPromises(s: PlayerState, content: GameContent, now: number
   if (o) must(o.sunset || o.activeMs < o.daylightMs, 'the sun should have set');
 
   // boards
-  for (const q of [...s.quests.daily, ...s.quests.weekly, ...Object.values(s.quests.events).flat()]) {
+  must(s.quests.stitches >= 0 && s.quests.stitches < BALANCE.quests.stitchesPerCard, `${s.quests.stitches} stitches on the card`);
+  must(s.quests.walk.length <= 4 && s.quests.family.length <= 1, 'too many quests at once');
+  const { meters, reached } = s.walkGoal;
+  must(reached >= 0 && reached < 3 && meters >= 0 && meters < BALANCE.walkGoals[s.profile.ageBand][reached]!, `walking goal ${meters} m, ${reached}`);
+  for (const q of allQuests(s)) {
     must(content.questById.has(q.id), `quest ${q.id}`);
     must(q.progress >= 0 && q.progress <= targetOf(q.objective), `progress of ${q.id}`);
   }

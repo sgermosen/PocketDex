@@ -1,9 +1,9 @@
 /** Changing one festival. Pure functions, used by the festival form. */
-import type { EventDef, LiveConfig, QuestDef } from '@game/core';
-import { DAY, isEventActive } from '@game/core';
+import type { Clock, EventDef, LiveConfig, QuestDef } from '@game/core';
+import { DAY, dayKey, isEventActive } from '@game/core';
 import { freeId } from '../lib/slug.ts';
 import { windowProblem } from './check.ts';
-import { stretchesOf } from './year.ts';
+import { dateInYear, stretchesOf } from './year.ts';
 
 export function newFestival(id: string, name: string): EventDef {
   return {
@@ -59,13 +59,17 @@ export function setBonus(festival: EventDef, stat: keyof NonNullable<EventDef['b
   return Object.keys(bonus).length ? { ...rest, bonus } : rest;
 }
 
+/** The clock on this desk. Festivals begin and end with the local day of whoever looks. */
+const deskClock = (now: number): Clock => ({ now, tz: -new Date(now).getTimezoneOffset() });
+
 /** Between two kinds of window the days stay the same, as far as possible. */
 export function repeatWindow(window: EventDef['window'], yearly: boolean, now: number): EventDef['window'] {
   if ('start' in window === yearly) return window;
   if ('from' in window) return { start: window.from.slice(5), end: window.to.slice(5) };
-  const year = new Date(now).getFullYear();
+  const today = dayKey(deskClock(now));
+  const year = Number(today.slice(0, 4));
   const wraps = window.end < window.start;
-  const past = !wraps && `${year}-${window.end}` < new Date(now).toISOString().slice(0, 10);
+  const past = !wraps && `${year}-${window.end}` < today;
   const first = past ? year + 1 : year;
   return { from: `${first}-${window.start}`, to: `${wraps ? first + 1 : first}-${window.end}` };
 }
@@ -83,17 +87,23 @@ export type FestivalState = { kind: 'running' } | { kind: 'coming'; days: number
 
 export function stateOf(festival: EventDef, live: LiveConfig, now: number): FestivalState {
   if (live.disabledEvents.includes(festival.id)) return { kind: 'off' };
-  const tz = -new Date(now).getTimezoneOffset();
   if (windowProblem(festival.window)) return { kind: 'over' };
-  if (isEventActive(festival, { now, tz })) return { kind: 'running' };
-  const year = new Date(now).getFullYear();
-  const today = Math.floor((now + tz * 60_000 - Date.UTC(year, 0, 1)) / DAY);
-  const days = [year, year + 1].flatMap((y) =>
-    stretchesOf(festival, y).map((s) => s.first + (Date.UTC(y, 0, 1) - Date.UTC(year, 0, 1)) / DAY - today),
-  );
-  const next = Math.min(...days.filter((d) => d > 0));
-  if (Number.isFinite(next)) return { kind: 'coming', days: next };
-  return 'from' in festival.window && Date.parse(festival.window.from) > now
-    ? { kind: 'coming', days: Math.ceil((Date.parse(festival.window.from) - now) / DAY) }
-    : { kind: 'over' };
+  const clock = deskClock(now);
+  if (isEventActive(festival, clock)) return { kind: 'running' };
+  const key = dayKey(clock);
+  const today = Date.parse(key);
+  const coming = (start: number): FestivalState => ({ kind: 'coming', days: (start - today) / DAY });
+  if ('from' in festival.window) {
+    const start = Date.parse(festival.window.from);
+    return start > today ? coming(start) : { kind: 'over' };
+  }
+  const year = Number(key.slice(0, 4));
+  // Usually this year or the next. Only a festival on 29 February can be up to eight years away.
+  for (let y = year; y <= year + 8; y++) {
+    const next = stretchesOf(festival, y)
+      .map((s) => dateInYear(s.first, y))
+      .find((start) => start > today);
+    if (next !== undefined) return coming(next);
+  }
+  return { kind: 'over' };
 }

@@ -59,6 +59,9 @@ export interface Creature {
   fedCount?: number;
 }
 
+/** What another family sees of a creature that is offered for a trade: no invented name, no times, no metres. */
+export type OfferedCreature = Pick<Creature, 'uid' | 'speciesId' | 'level' | 'prismatic' | 'size' | 'metRealm'>;
+
 export interface AlbumEntry {
   seen: number;
   purified: number;
@@ -129,6 +132,8 @@ export interface PersonalSpawn {
   bornAt: number;
   expiresAt: number;
   mistShare?: number;
+  /** Came by Cloud Ride or Memory Lantern. Counts among the few of a day that can be met without walking. */
+  atHome?: true;
 }
 
 export interface Pot {
@@ -183,19 +188,33 @@ export interface QuestState {
   /** Copied from the template so that later edits do not change running quests. */
   objective: Objective;
   progress: number;
-  /** Progress of the other family members, sent by the server. Only for the weekly quest, whose goal is the same for all. */
+  /** Progress of the other family members, sent by the server. Only for the family quest, whose goal is the same for all. */
   others?: number;
   claimed: boolean;
 }
 
+/** Nothing here is tied to a day. Whoever stays away for a month finds everything as it was. */
 export interface QuestBoard {
-  dayKey: string;
-  daily: QuestState[];
-  /** All three daily quests claimed today: bonus taken. */
-  dailyBonusClaimed: boolean;
+  /** For the next walk: three that everybody can do alone and one for two. Each of them waits until it is done. */
+  walk: QuestState[];
+  /** How often fresh quests were put up. Decides which ones come. */
+  page: number;
+  /** Stitches on the button card. Every third quest of one's own fills it and pays the bonus. */
+  stitches: number;
+  /** The quest of the whole family, the same for every member. It waits too. */
+  family: QuestState[];
+  /** Which of the family quests it is, counted from 0. */
+  familyNumber: number;
+  /** The week in which it was put up. The next one comes in a later week, once this one is done. */
+  familyWeek: string;
   weekKey: string;
-  weekly: QuestState[];
   events: Record<EventId, QuestState[]>;
+}
+
+/** The way to the next walking goal. Three goals are one round, then a new round begins. Midnight changes nothing. */
+export interface WalkGoal {
+  meters: number;
+  reached: number;
 }
 
 export interface StageProgress {
@@ -244,12 +263,12 @@ export interface DayCounters {
   meters: number;
   activeMs: number;
   purified: number;
+  /** New faces met without walking: with the joystick, by Cloud Ride or by Memory Lantern. */
   strollPurified: number;
   talks: number;
   outings: number;
   /** Uses of capped items, offers and rewards today. */
   uses: Record<string, number>;
-  goalsReached: number;
 }
 
 /**
@@ -349,6 +368,7 @@ export interface PlayerState {
   realm: RealmId;
   realms: Record<RealmId, RealmProgress>;
   quests: QuestBoard;
+  walkGoal: WalkGoal;
   pots: Pot[];
   seedBox: NamedSeed[];
   encounter: Encounter | null;

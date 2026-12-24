@@ -34,7 +34,8 @@ export function defaultSafety(ageBand: AgeBand): SafetySettings {
     dailyMinutes: kid ? L.defaultDailyMinutes : 0,
     outingMinutes: L.defaultOutingMinutes,
     modes: { steps: true, stroll: true, gps: false },
-    requireHandshake: ageBand === 'little',
+    // most children under ten need a grown-up in the street
+    requireHandshake: ageBand === 'little' || ageBand === 'kid',
     gentle: false,
     purchases: 'off',
     monthlyCapCents: L.monthlyCapCents,
@@ -70,7 +71,6 @@ export const newDay = (dayKeyValue: string): DayCounters => ({
   talks: 0,
   outings: 0,
   uses: {},
-  goalsReached: 0,
 });
 
 export const newRealmProgress = (unlocked: boolean): RealmProgress => ({
@@ -158,7 +158,8 @@ export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
     charms,
     realm: first.id,
     realms,
-    quests: { dayKey: '', daily: [], dailyBonusClaimed: false, weekKey: '', weekly: [], events: {} },
+    quests: { walk: [], page: 0, stitches: 0, family: [], familyNumber: 0, familyWeek: '', weekKey: '', events: {} },
+    walkGoal: { meters: 0, reached: 0 },
     pots: Array.from({ length: BALANCE.garden.startPots }, (_, i) => ({ id: i + 1, seed: null })),
     seedBox: [],
     encounter: null,

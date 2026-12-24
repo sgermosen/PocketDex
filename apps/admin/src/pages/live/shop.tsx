@@ -3,9 +3,9 @@
 import { rawContent } from '@game/content';
 import type { OfferDef } from '@game/core';
 import { price } from '../../lib/format.ts';
-import { describeGrants } from '../../lib/grants.ts';
 import { describeLimits } from '../../lib/offers.ts';
 import { offersOf, setMember } from '../../live/config.ts';
+import { OfferContents } from '../../parts/offer-contents.tsx';
 import { Badge } from '../../ui/badge.tsx';
 import { Card } from '../../ui/card.tsx';
 import { Switch } from '../../ui/field.tsx';
@@ -15,12 +15,6 @@ import type { PartProps } from './live.tsx';
 import { shopTexts as t } from './texts.ts';
 
 type Section = keyof typeof t.sections;
-
-/** What is inside, unless the name says it already. */
-const contentsOf = (o: OfferDef): string | undefined => {
-  const text = describeGrants(o.grants);
-  return text === o.name ? undefined : text;
-};
 
 export function Shop({ live, edit }: PartProps) {
   const sells = live.flags.sellShortcuts ?? false;
@@ -44,7 +38,7 @@ export function Shop({ live, edit }: PartProps) {
       title: t.contents,
       minor: true,
       width: '29%',
-      cell: (o) => contentsOf(o) ?? <span className="muted">{t.sameAsName}</span>,
+      cell: (o) => <OfferContents offer={o} />,
     },
     { key: 'price', title: t.price, number: true, width: '12%', cell: (o) => price(o.price) },
     {

@@ -1,4 +1,6 @@
 /** Words of the parts that several pages share. */
+import { BALANCE } from '@game/core';
+
 export const t = {
   kind: 'What',
   item: 'Item',
@@ -10,7 +12,8 @@ export const t = {
   typeToSearch: 'Type to search',
   addLine: 'Add another',
   removeLine: 'Remove this line',
-  potNote: 'One more pot for the dream garden, or 100 buttons when all pots are there.',
+  potNote: `One more pot for the dream garden, or ${BALANCE.reward.potOverflowButtons} buttons when all pots are there.`,
+  sameAsName: 'as the name says',
 
   deletedPlayer: 'deleted player',
 
@@ -27,6 +30,8 @@ export const t = {
   refundEffects: {
     takeBack: (what: string): string =>
       `The game takes back what is still there: ${what}. Nothing ever goes below zero.`,
+    notDelivered: 'Nothing was delivered yet, so the game takes nothing back.',
+    playerGone: 'The player was deleted, so the game takes nothing back.',
     mark: 'The order is marked as refunded and leaves the revenue.',
     money: {
       apple: 'This does not move money. Apple pays back only what the family asks for at reportaproblem.apple.com.',

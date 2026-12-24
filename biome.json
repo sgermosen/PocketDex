@@ -64,9 +64,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "packages/content/src/**"
-      ],
+      "includes": ["packages/content/src/**"],
       "formatter": {
         "enabled": false
       },
@@ -75,11 +73,7 @@
       }
     },
     {
-      "includes": [
-        "**/test/**",
-        "**/*.test.ts",
-        "**/*.test.tsx"
-      ],
+      "includes": ["**/test/**", "**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {
           "suspicious": {

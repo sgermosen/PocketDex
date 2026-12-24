@@ -1,9 +1,10 @@
 import { writeGlb } from '@game/glb';
-import { buildCreature, type CreatureOptions, type ModelInfo } from '../export/creature.ts';
+import type { ModelInfo } from '../export/info.ts';
+import { buildModel, type ModelOptions } from '../export/model.ts';
 import type { Look } from '../look/types.ts';
 import { fromBase64, toBase64 } from './bytes.ts';
 import { loadModel } from './model.ts';
-import { photograph, type Shot } from './portrait.ts';
+import { photograph, type Shot, silhouette } from './portrait.ts';
 import { drawSheet, type SheetPlan } from './sheet.ts';
 import { openStudio, type Studio } from './studio.ts';
 
@@ -23,18 +24,24 @@ async function encoded(canvas: HTMLCanvasElement, type: string, quality?: number
 }
 
 const factory = {
-  async creature(look: Look, options: CreatureOptions): Promise<BuiltFile> {
-    const { document, info, warnings } = await buildCreature(look, options);
+  async model(look: Look, options: ModelOptions): Promise<BuiltFile> {
+    const { document, info, warnings } = await buildModel(look, options);
     return { glb: toBase64(writeGlb(document)), info, warnings };
   },
 
-  async picture(glb: string, shot: Shot): Promise<string> {
+  /** The transparent portrait and, for creatures, its shape in the Mist. */
+  async portrait(glb: string, shot: Shot, mist: boolean): Promise<{ picture: string; mist?: string }> {
     studio ??= openStudio();
     const model = await loadModel(fromBase64(glb).buffer);
-    const canvas = photograph(studio, model, shot);
-    const picture = await encoded(canvas, 'image/webp', 0.9);
-    model.dispose();
-    return picture;
+    try {
+      const canvas = photograph(studio, model, shot);
+      return {
+        picture: await encoded(canvas, 'image/webp', 0.9),
+        ...(mist ? { mist: await encoded(silhouette(canvas), 'image/webp', 0.86) } : {}),
+      };
+    } finally {
+      model.dispose();
+    }
   },
 
   async sheet(plan: SheetPlan): Promise<string> {

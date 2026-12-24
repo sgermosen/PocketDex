@@ -79,13 +79,15 @@ const weekdayUtc = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
-export const date = (at: number): string => day.format(at);
-export const dateTime = (at: number): string => `${day.format(at)}, ${time.format(at)}`;
-export const clockTime = (at: number): string => time.format(at);
+/** With non-breaking spaces: a line may only end between the date and the time. */
+const unbroken = (text: string): string => text.replaceAll(' ', '\u00a0');
+
+export const date = (at: number): string => unbroken(day.format(at));
+export const dateTime = (at: number): string => `${date(at)}, ${time.format(at)}`;
 
 const parseDay = (dayKey: string): number => Date.parse(`${dayKey}T12:00:00Z`);
 /** Day keys ('2026-12-24') are local days of the player and are never shifted. */
-export const dayOf = (dayKey: string): string => dayUtc.format(parseDay(dayKey));
+export const dayOf = (dayKey: string): string => unbroken(dayUtc.format(parseDay(dayKey)));
 export const dayOfShort = (dayKey: string): string => dayShortUtc.format(parseDay(dayKey));
 export const dayOfWeek = (dayKey: string): string => weekdayUtc.format(parseDay(dayKey));
 /** '12-24' -> 24 Dec */

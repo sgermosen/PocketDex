@@ -1,9 +1,10 @@
 /** Sound with expo-audio. Obeys the silent switch, plays along with other apps, stops in the background. */
-import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+
 import type { AudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { AppState } from 'react-native';
-import * as builtIn from '../../generated/assets.ts';
 import type { AssetSource, AudioService } from '../../contracts/services.ts';
+import * as builtIn from '../../generated/assets.ts';
 import type { Voice } from '../shared/mixer.ts';
 import { createMixer } from '../shared/mixer.ts';
 

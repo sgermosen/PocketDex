@@ -1,12 +1,13 @@
 /** Controls for people who try the game without a phone in their hand. Only in bundles with EXPO_PUBLIC_HARNESS=1. */
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
 import type { WalkMode } from '@game/core';
 import { MINUTE } from '@game/core';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { simulation } from '../services/harness/simulation.ts';
 import { useDevice, useGame, useWorld } from '../state/index.ts';
-import { controls } from './controls.ts';
 import { useArrowKeys } from './arrow-keys';
+import { controls } from './controls.ts';
 import type { Air } from './registry.ts';
 import { useDebugWeather } from './registry.ts';
 
@@ -50,7 +51,13 @@ export function HarnessPanel() {
     simulation.turn(simulation.heading() + by);
     look((n) => n + 1);
   };
-  useArrowKeys({ up: go, upEnd: () => simulation.stop(), left: () => turn(-15), right: () => turn(15), down: () => turn(180) });
+  useArrowKeys({
+    up: go,
+    upEnd: () => simulation.stop(),
+    left: () => turn(-15),
+    right: () => turn(15),
+    down: () => turn(180),
+  });
   useEffect(() => {
     if (!open) return;
     const timer = setInterval(() => look((n) => n + 1), 1_000);
@@ -59,7 +66,13 @@ export function HarnessPanel() {
 
   if (!open) {
     return (
-      <Pressable style={styles.handle} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Open test controls" testID="harness-open">
+      <Pressable
+        style={styles.handle}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel="Open test controls"
+        testID="harness-open"
+      >
         <Text style={styles.handleText}>⋮</Text>
       </Pressable>
     );
@@ -70,7 +83,9 @@ export function HarnessPanel() {
         <Text style={styles.title}>Test controls</Text>
         <Chip label="Close" onPress={() => setOpen(false)} testID="harness-close" />
       </View>
-      <Text style={styles.facts}>{`${controls.time().replace('T', '  ')}   ${phase}   ${sync}\n${mode} ${sensors}   heading ${Math.round(simulation.heading())}°`}</Text>
+      <Text
+        style={styles.facts}
+      >{`${controls.time().replace('T', '  ')}   ${phase}   ${sync}\n${mode} ${sensors}   heading ${Math.round(simulation.heading())}°`}</Text>
       <ScrollView contentContainerStyle={styles.list}>
         <Group name="Player">
           <Chip label="New guest" onPress={() => controls.guest()} />
@@ -79,7 +94,12 @@ export function HarnessPanel() {
           <Chip label="Go home" onPress={() => void controls.run({ type: 'outing.end' })} />
         </Group>
         <Group name="Move (arrow keys)">
-          <Chip label={walking ? 'Stop' : 'Walk'} on={walking} onPress={() => (walking ? simulation.stop() : go())} testID="harness-walk" />
+          <Chip
+            label={walking ? 'Stop' : 'Walk'}
+            on={walking}
+            onPress={() => (walking ? simulation.stop() : go())}
+            testID="harness-walk"
+          />
           <Chip label="50 m" onPress={() => quietly(controls.walk(50))} />
           <Chip label="500 m" onPress={() => quietly(controls.walk(500))} testID="harness-walk-500" />
           <Chip label="↶" onPress={() => turn(-45)} />
@@ -94,7 +114,10 @@ export function HarnessPanel() {
           {(['steps', 'gps', 'stroll'] as WalkMode[]).map((m) => (
             <Chip key={m} label={m} on={m === mode && sensors !== 'idle'} onPress={() => quietly(controls.move(m))} />
           ))}
-          <Chip label={globe ? 'Take globe away' : 'Place globe'} onPress={() => quietly(globe ? useDevice.getState().removeGlobe() : controls.place())} />
+          <Chip
+            label={globe ? 'Take globe away' : 'Place globe'}
+            onPress={() => quietly(globe ? useDevice.getState().removeGlobe() : controls.place())}
+          />
         </Group>
         <Group name="Time">
           {TIMES.map((time) => (
@@ -110,15 +133,28 @@ export function HarnessPanel() {
         </Group>
         <Group name="Weather">
           {WEATHERS.map((kind) => (
-            <Chip key={kind} label={kind} on={kind === air} onPress={() => controls.weather(kind === air ? null : kind)} />
+            <Chip
+              key={kind}
+              label={kind}
+              on={kind === air}
+              onPress={() => controls.weather(kind === air ? null : kind)}
+            />
           ))}
         </Group>
         <Group name="Give (guests)">
           <Chip label="Light" onPress={() => void controls.give([{ type: 'light', amount: 20 }])} />
           <Chip label="500 buttons" onPress={() => void controls.give([{ type: 'buttons', amount: 500 }])} />
           <Chip label="Thread" onPress={() => void controls.give([{ type: 'thread', amount: 200 }])} />
-          <Chip label="All items" onPress={() => void controls.give(useGame.getState().content.items.map((i) => ({ type: 'item', id: i.id, qty: 5 })))} />
-          <Chip label="A friend" onPress={() => void controls.give([{ type: 'creature', speciesId: randomSpecies() }])} />
+          <Chip
+            label="All items"
+            onPress={() =>
+              void controls.give(useGame.getState().content.items.map((i) => ({ type: 'item', id: i.id, qty: 5 })))
+            }
+          />
+          <Chip
+            label="A friend"
+            onPress={() => void controls.give([{ type: 'creature', speciesId: randomSpecies() }])}
+          />
         </Group>
         <Group name="Phone">
           <Chip
@@ -155,26 +191,74 @@ function Group({ name, children }: { name: string; children: React.ReactNode }) 
     </View>
   );
 }
-function Chip({ label, on = false, onPress, testID }: { label: string; on?: boolean; onPress(): void; testID?: string }) {
+function Chip({
+  label,
+  on = false,
+  onPress,
+  testID,
+}: {
+  label: string;
+  on?: boolean;
+  onPress(): void;
+  testID?: string;
+}) {
   return (
-    <Pressable style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.chipDown]} onPress={onPress} accessibilityRole="button" testID={testID}>
+    <Pressable
+      style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.chipDown]}
+      onPress={onPress}
+      accessibilityRole="button"
+      testID={testID}
+    >
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  handle: { position: 'absolute', left: 0, top: '42%', width: 22, height: 52, zIndex: 1200, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(24,20,40,0.55)', borderTopRightRadius: 12, borderBottomRightRadius: 12 },
+  handle: {
+    position: 'absolute',
+    left: 0,
+    top: '42%',
+    width: 22,
+    height: 52,
+    zIndex: 1200,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(24,20,40,0.55)',
+    borderTopRightRadius: 12,
+    borderBottomRightRadius: 12,
+  },
   handleText: { color: '#fff', fontSize: 22, lineHeight: 26 },
-  drawer: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 292, zIndex: 1200, paddingTop: 44, backgroundColor: 'rgba(24,20,40,0.92)' },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingBottom: 8 },
+  drawer: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 292,
+    zIndex: 1200,
+    paddingTop: 44,
+    backgroundColor: 'rgba(24,20,40,0.92)',
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingBottom: 8,
+  },
   title: { color: '#fff', fontSize: 17, fontWeight: '700' },
   facts: { color: '#cfc7ea', fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingBottom: 8 },
   list: { paddingHorizontal: 14, paddingBottom: 40, gap: 14 },
   group: { gap: 7 },
   groupName: { color: '#a79cc9', fontSize: 12, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#3a3358' },
+  chip: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: '#3a3358',
+  },
   chipOn: { backgroundColor: '#ffbf3a' },
   chipDown: { opacity: 0.7 },
   chipText: { color: '#fff', fontSize: 14, fontWeight: '600' },

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useStore } from 'zustand';
+import type { ScreenDef } from '../contracts/nav.ts';
 import { services } from '../services/index.ts';
 import { useGame, useSession } from '../state/index.ts';
 import { setHudThere } from '../ui/shell/flights.ts';
@@ -11,31 +12,62 @@ import type { TabId } from '../ui/shell/TabBar.tsx';
 import { TabBar } from '../ui/shell/TabBar.tsx';
 import { glide } from '../ui/theme/motion.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
+import type { NavState } from './create.ts';
 import { showsHud } from './Layer.tsx';
 import { nav, navStore } from './nav.ts';
-import { floor } from './stack.ts';
+import { floor, front } from './stack.ts';
+
+/** Until the HUD has slid in. A reward that takes off earlier would aim at a place above the screen. */
+const SLIDE_MS = 420;
+
+const floorOf = (state: NavState): ScreenDef | undefined => {
+  const screen = floor(state.stack)?.id;
+  return screen && nav.define(screen);
+};
 
 /** Slides a bar out over its edge. It stays mounted, so that rewards always know where to land. */
 function useSlide(shown: boolean, away: number) {
   const { calm } = useTheme();
   const out = useSharedValue(1);
-  const [here, setHere] = useState(false);
   useEffect(() => {
     out.value = glide(shown ? 0 : 1, calm, 'settle');
-    const timer = setTimeout(() => setHere(shown), shown ? 420 : 0);
-    return () => clearTimeout(timer);
   }, [shown, calm, out]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: calm ? 0 : out.value * away }], opacity: 1 - Math.min(1, Math.max(0, out.value)) }));
-  return { style, here };
+  return useAnimatedStyle(() => ({ transform: [{ translateY: calm ? 0 : out.value * away }], opacity: 1 - Math.min(1, Math.max(0, out.value)) }));
+}
+
+/** An open sheet has the attention. Screen readers must not find the bars behind it. */
+const useBehindSheet = (): boolean => useStore(navStore, (state) => front(state.stack)?.sheet ?? false);
+
+/** Told by the navigation and not by the next render: a reward may come in the same moment as a new screen. */
+function useTellFlights(): void {
+  useEffect(() => {
+    let there = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = (state: NavState): void => {
+      const now = showsHud(floorOf(state));
+      if (now === there) return;
+      there = now;
+      clearTimeout(timer);
+      if (now) timer = setTimeout(() => setHudThere(true), SLIDE_MS);
+      else setHudThere(false);
+    };
+    setHudThere(false);
+    look(navStore.getState());
+    const stop = navStore.subscribe(look);
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+  }, []);
 }
 
 /** Keeper, Light and buttons, connected to the player. */
 export function HudBar() {
-  const screen = useStore(navStore, (state) => floor(state.stack)?.id);
-  const def = screen ? nav.define(screen) : undefined;
+  const def = useStore(navStore, floorOf);
   const shown = showsHud(def);
-  const { style, here } = useSlide(shown, -150);
-  useEffect(() => setHudThere(here), [here]);
+  const style = useSlide(shown, -150);
+  const behind = useBehindSheet();
+  useTellFlights();
 
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const level = useGame((g) => g.player.level);
@@ -44,7 +76,7 @@ export function HudBar() {
   const cap = useGame((g) => lightCap(g.player, services.clock.now()));
   const { buttons, thread } = useGame((g) => g.player.wallet);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!shown}>
+    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!shown || behind}>
       <Hud
         name={nickname}
         avatar={avatar}
@@ -71,17 +103,15 @@ function useNews(): Partial<Record<TabId, boolean>> {
 }
 
 export function Tabs() {
-  const tab = useStore(navStore, (state) => {
-    const screen = floor(state.stack)?.id;
-    return screen && nav.define(screen)?.tab;
-  });
-  const { style } = useSlide(tab !== undefined, 170);
+  const tab = useStore(navStore, (state) => floorOf(state)?.tab);
+  const style = useSlide(tab !== undefined, 170);
+  const behind = useBehindSheet();
   const [last, setLast] = useState<TabId>('globe');
   // while it slides away the toy that was chosen stays where it is
   if (tab && tab !== last) setLast(tab);
   const news = useNews();
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={tab ? 'box-none' : 'none'} aria-hidden={!tab}>
+    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={tab ? 'box-none' : 'none'} aria-hidden={!tab || behind}>
       <TabBar current={tab ?? last} onSelect={(next) => nav.reset(next)} news={news} />
     </Animated.View>
   );

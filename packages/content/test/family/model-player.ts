@@ -15,9 +15,9 @@ import {
   allQuests,
   currentStage,
   execute,
+  MINUTE,
   matchesPurify,
   matchOpen,
-  MINUTE,
   newPlayer,
   peekStage,
   questDone,
@@ -70,10 +70,21 @@ export class ModelPlayer {
   day = 0;
   outside: OutingNote['kind'] = 'walk';
   readonly diary: Diary = {
-    outings: [], firstGlowUp: null, globes: {}, tries: {}, won: {}, earned: [], upkeep: [], wishes: [], pages: [], refused: {},
+    outings: [],
+    firstGlowUp: null,
+    globes: {},
+    tries: {},
+    won: {},
+    earned: [],
+    upkeep: [],
+    wishes: [],
+    pages: [],
+    refused: {},
   };
   /** Decides what this child does. The game has its own dice. */
   readonly dice: Rng;
+  /** Some children keep everybody, others send the third twin home. */
+  readonly tidy: boolean;
   /** Active time that has not been reported to the rules yet. */
   private idleMs = 0;
 
@@ -84,16 +95,23 @@ export class ModelPlayer {
     this.tz = tz;
     this.now = start;
     this.dice = new Rng([...id].reduce((n, c) => (n * 33 + c.charCodeAt(0)) >>> 0, 7));
+    this.tidy = this.dice.chance(0.5);
     this.state = newPlayer(content, { id, now: start, guest, profile: { ageBand: habit.ageBand } });
     this.run({ type: 'starter.choose', speciesId: this.dice.pick(content.starters) });
     const { radiusM, gentle } = habit;
-    if (radiusM || gentle) this.run({ type: 'safety.update', patch: { ...(radiusM ? { radiusM } : {}), ...(gentle ? { gentle } : {}) } });
+    if (radiusM || gentle)
+      this.run({ type: 'safety.update', patch: { ...(radiusM ? { radiusM } : {}), ...(gentle ? { gentle } : {}) } });
   }
 
   /** Sends a command. null when the rules refuse it, which an app that shows the right buttons rarely sees. */
   run(cmd: Command): GameEvent[] | null {
     const parent = cmd.type === 'safety.update';
-    const r = execute(this.state, cmd, { now: this.now, tz: this.tz, content: this.content, ...(parent ? { parent } : {}) });
+    const r = execute(this.state, cmd, {
+      now: this.now,
+      tz: this.tz,
+      content: this.content,
+      ...(parent ? { parent } : {}),
+    });
     if (!r.ok) {
       this.diary.refused[r.error] = (this.diary.refused[r.error] ?? 0) + 1;
       return null;
@@ -163,7 +181,9 @@ export class ModelPlayer {
       list.filter((o, i) => (values[i] ?? 0) < targetOf(o));
     const stage = this.stage();
     return [
-      ...(stage ? [...open(stage.def.goals, stage.progress.goals), ...open(stage.def.bonus ?? [], stage.progress.bonus)] : []),
+      ...(stage
+        ? [...open(stage.def.goals, stage.progress.goals), ...open(stage.def.bonus ?? [], stage.progress.bonus)]
+        : []),
       ...allQuests(this.state).flatMap((q) => (questDone(q) ? [] : [q.objective])),
     ];
   }
@@ -174,7 +194,9 @@ export class ModelPlayer {
     if (!this.met(speciesId)) return 3;
     const wanted = goals.some(
       (o) =>
-        (o.kind === 'purify' && !!(o.element ?? o.mood ?? o.ring ?? o.rarity ?? o.speciesId ?? o.eventId) && matchesPurify(o, s, ring)) ||
+        (o.kind === 'purify' &&
+          !!(o.element ?? o.mood ?? o.ring ?? o.rarity ?? o.speciesId ?? o.eventId) &&
+          matchesPurify(o, s, ring)) ||
         (o.kind === 'ribbon' && o.seal === s.seal) ||
         (o.kind === 'feeling' && o.mood === s.mood),
     );

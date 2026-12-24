@@ -1,5 +1,5 @@
 import type { GlbDocument, GlbMaterial, GlbNode, GlbTexture, MeshPart } from '@game/glb';
-import { type Assembly, assembleWithin, type Piece } from '../assemble.ts';
+import { type Assembly, assembleWithin } from '../assemble.ts';
 import { bakeFace, EXPRESSIONS, type Expression, type FaceSheet } from '../bake/face.ts';
 import { asJpeg, asPng, type EncodedImage, smallest } from '../bake/image.ts';
 import { clearPart, decalPart, type FileSpace, facePart, solidPart } from '../bake/mesh.ts';
@@ -7,7 +7,6 @@ import { bakeSkin, type Skin } from '../bake/skin.ts';
 import type { Vec3 } from '../geometry/math.ts';
 import { DensityField } from '../geometry/occlusion.ts';
 import { boundsOf } from '../geometry/patch.ts';
-import { raycast, socket } from '../geometry/surface.ts';
 import type { Look } from '../look/types.ts';
 import { makePalette } from '../paint/color.ts';
 import { type Character, CLIP_NAMES, clipsFor } from '../rig/clips.ts';
@@ -15,36 +14,25 @@ import type { RigContext } from '../rig/motion.ts';
 import { type SampledClip, sampleClip } from '../rig/sample.ts';
 import { buildSkeleton, type Skeleton } from '../rig/skeleton.ts';
 import { animate, type FaceNodes, faceScale, placeJoint } from './animation.ts';
+import { attachPoints } from './attach.ts';
+import type { ModelInfo } from './info.ts';
 
-export interface CreatureOptions {
+export interface ModelOptions {
+  kind: ModelInfo['kind'];
   id: string;
-  mood: string;
-  trick: string;
   /** Height in the world in metres. */
   height: number;
-  /** Wanted number of triangles. */
-  triangles?: number;
-  /** Largest side of the skin texture. */
-  texture?: number;
+  /** Feeling and signature trick of the species. */
+  mood?: string;
+  trick?: string;
 }
 
-export interface AttachPoint {
-  joint: string;
-  at: Vec3;
-}
-
-/** Stored in asset.extras of the file and in the index of all assets. */
-export interface ModelInfo {
-  kind: 'creature' | 'prop' | 'avatar';
-  id: string;
-  height: number;
-  /** In the units of the file: the model is one unit high. */
-  bounds: { min: Vec3; max: Vec3 };
-  clips: Record<string, number>;
-  attach: Record<string, AttachPoint>;
-  triangles: number;
-  joints: number;
-}
+/** Wanted triangles without the face, largest side of the skin and of the face texture. */
+const SIZES: Record<ModelInfo['kind'], { triangles: number; skin: number; face: number }> = {
+  creature: { triangles: 7000, skin: 1024, face: 512 },
+  prop: { triangles: 3000, skin: 512, face: 256 },
+  avatar: { triangles: 2200, skin: 512, face: 256 },
+};
 
 export interface BuiltModel {
   document: GlbDocument;
@@ -81,19 +69,24 @@ export async function skinMaterials(
   };
 }
 
-export async function buildCreature(look: Look, options: CreatureOptions): Promise<BuiltModel> {
+export async function buildModel(look: Look, options: ModelOptions): Promise<BuiltModel> {
+  const { kind } = options;
+  const size = SIZES[kind];
   const warnings: string[] = [];
   const color = makePalette(look.pal);
-  const assembly = assembleWithin(look, options.triangles ?? 7000);
+  const assembly = assembleWithin(look, size.triangles);
   const skeleton = buildSkeleton(assembly);
+  const alive = kind === 'creature';
+  // things without moving parts need neither joints nor clips
+  const rigged = alive || skeleton.joints.some((j) => j.bone.move);
   const lowest = Math.min(0, assembly.base);
   const space: FileSpace = { scale: 1 / (assembly.top - lowest), lift: -lowest };
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
   const clear = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
 
-  const names: Expression[] = options.trick === 'wink' ? [...EXPRESSIONS, 'wink'] : [...EXPRESSIONS];
-  const faces = bakeFace(assembly, color, 512, names);
-  const skin = bakeSkin([...solid, ...clear], color, options.texture ?? 1024, faces?.brushes);
+  const names: Expression[] = !alive ? ['open'] : options.trick === 'wink' ? [...EXPRESSIONS, 'wink'] : [...EXPRESSIONS];
+  const faces = bakeFace(assembly, color, size.face, names);
+  const skin = bakeSkin([...solid, ...clear], color, size.skin, faces?.brushes);
   if (skin.scale < 0.7) warnings.push(`too many painted parts: patterns are ${Math.round(skin.scale * 100)} % sharp`);
 
   const textures: GlbTexture[] = [];
@@ -109,8 +102,10 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
     animations: [],
   };
 
-  const jointNodes = addJoints(document, skeleton, space);
-  const addMesh = (name: string, part: MeshPart, parent?: number): number => {
+  const jointNodes = rigged ? addJoints(document, skeleton, space) : [];
+  const addMesh = (name: string, given: MeshPart, parent?: number): number => {
+    const { joints, weights, ...still } = given;
+    const part: MeshPart = rigged ? given : still;
     document.meshes.push({ name, parts: [part] });
     const node: GlbNode = { name, mesh: document.meshes.length - 1 };
     if (part.joints) node.skin = 0;
@@ -139,7 +134,7 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
   }
   const faceNodes = faces ? await addFaces(document, faces, assembly, skeleton, jointNodes, space, addMesh) : [];
 
-  const clips = sampleAll(look, assembly, skeleton, options);
+  const clips = rigged ? sampleAll(look, assembly, skeleton, options) : {};
   document.animations = animate(clips, skeleton, jointNodes, faceNodes, space);
 
   const { low, high } = boundsOf(assembly.pieces.map((p) => p.patch));
@@ -149,7 +144,7 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
     round(z * space.scale),
   ];
   const info: ModelInfo = {
-    kind: 'creature',
+    kind,
     id: options.id,
     height: options.height,
     bounds: { min: inFile(low), max: inFile(high) },
@@ -158,10 +153,9 @@ export async function buildCreature(look: Look, options: CreatureOptions): Promi
       Object.entries(attachPoints(assembly, skeleton)).map(([name, { joint, at }]) => [name, { joint, at: inFile(at) }]),
     ),
     triangles: document.meshes.reduce((n, m) => n + m.parts.reduce((k, p) => k + p.indices.length / 3, 0), 0),
-    joints: skeleton.joints.length,
+    joints: jointNodes.length,
   };
   document.extras = { ...info };
-  if (skeleton.merged.length) warnings.push(`too many moving parts, these stand still: ${skeleton.merged.join(', ')}`);
   return { document, info, warnings };
 }
 
@@ -207,20 +201,26 @@ async function addFaces(
       roughness: 0.32,
       alphaMode: 'BLEND',
     }) - 1;
-  if (sheet.decals.length) addMesh('decals', decalPart(sheet.decals, skeleton, assembly.spine, space, material));
-  if (!sheet.faces || !sheet.host) return [];
-  const joint = skeleton.indexOf(sheet.host.bone ?? 'head');
-  const [x, y, z] = skeleton.joints[joint].bone.pivot;
-  const origin = [x * space.scale, (y + space.lift) * space.scale, z * space.scale];
-  let first: MeshPart | undefined;
-  return [...sheet.faces].map(([name, decals]) => {
-    const part = facePart(decals, space, material, origin);
-    // all masks have the same shape: they share their points and differ only in the picture
-    if (first) Object.assign(part, { positions: first.positions, normals: first.normals, indices: first.indices });
-    first ??= part;
-    const node = addMesh(`face-${name}`, part, jointNodes[joint]);
-    document.nodes[node].scale = faceScale(name === 'open');
-    return { node, name };
+  const { groups } = sheet;
+  // a thing keeps its one expression, which is then just another sticker
+  const fixed = jointNodes.length && groups.some((g) => g.expressions.size > 1) ? [] : groups;
+  const decals = [...sheet.decals, ...fixed.flatMap((g) => g.expressions.get('open') ?? [])];
+  if (decals.length) addMesh('decals', decalPart(decals, skeleton, assembly.spine, space, material));
+  if (fixed.length) return [];
+  return groups.flatMap(({ bone, expressions }, group) => {
+    const joint = skeleton.indexOf(bone);
+    const [x, y, z] = skeleton.joints[joint].bone.pivot;
+    const origin = [x * space.scale, (y + space.lift) * space.scale, z * space.scale];
+    let first: MeshPart | undefined;
+    return [...expressions].map(([name, decals]) => {
+      const part = facePart(decals, space, material, origin);
+      // all masks have the same shape: they share their points and differ only in the picture
+      if (first) Object.assign(part, { positions: first.positions, normals: first.normals, indices: first.indices });
+      first ??= part;
+      const node = addMesh(`face${group ? group + 1 : ''}-${name}`, part, jointNodes[joint]);
+      document.nodes[node].scale = faceScale(name === 'open');
+      return { node, name };
+    });
   });
 }
 
@@ -228,9 +228,10 @@ function sampleAll(
   look: Look,
   assembly: Assembly,
   skeleton: Skeleton,
-  { mood, trick }: CreatureOptions,
+  { kind, mood = 'gloomy', trick = 'spin' }: ModelOptions,
 ): Record<string, SampledClip> {
-  const life = { breath: 1, sway: 1, hop: 0.34, speed: 1, float: 0, ...look.life };
+  const calm = kind === 'creature' ? 1 : 0;
+  const life = { breath: calm, sway: calm, hop: 0.34, speed: 1, float: 0, ...look.life };
   const rig: RigContext = {
     skeleton,
     middle: (assembly.top + Math.max(0, assembly.base)) / 2,
@@ -249,40 +250,6 @@ function sampleAll(
     hasFeet: has('foot'),
   };
   const clips = clipsFor(character);
-  return Object.fromEntries(CLIP_NAMES.map((name) => [name, sampleClip(clips[name], rig)]));
+  const wanted = kind === 'creature' ? CLIP_NAMES : (['idle'] as const);
+  return Object.fromEntries(wanted.map((name) => [name, sampleClip(clips[name], rig)]));
 }
-
-/** Where the app puts hats, things to hold and backpacks. */
-function attachPoints(assembly: Assembly, skeleton: Skeleton): Record<string, AttachPoint> {
-  const body = assembly.byId.get('body') ?? assembly.pieces.slice(0, 1);
-  const patches = body.map((p) => p.patch);
-  const all = assembly.pieces.filter((p) => p.finish.alpha === undefined).map((p) => p.patch);
-  const { centre } = boundsOf(patches);
-  const above = raycast(all, [centre[0], 9, centre[2]], [0, -1, 0]);
-  const back = socket(patches, { az: 180, el: 8 }).point;
-  return {
-    head: { joint: 'head', at: above?.point ?? [centre[0], assembly.top, centre[2]] },
-    hand: handOf(assembly.pieces, skeleton) ?? { joint: 'body', at: socket(patches, { az: 60, el: -5 }).point },
-    back: { joint: 'body', at: back },
-  };
-}
-
-function handOf(pieces: readonly Piece[], skeleton: Skeleton): AttachPoint | undefined {
-  const arm = skeleton.joints.find((j) => j.bone.kind === 'arm' && !j.bone.mirrored)?.bone;
-  if (!arm) return undefined;
-  let far = 0;
-  let at: Vec3 = arm.pivot;
-  for (const { bone, patch } of pieces) {
-    if (bone !== arm.name) continue;
-    const p = patch.positions;
-    for (let k = 0; k < p.length; k += 3) {
-      const d = Math.hypot(p[k] - arm.pivot[0], p[k + 1] - arm.pivot[1], p[k + 2] - arm.pivot[2]);
-      if (d > far) {
-        far = d;
-        at = [p[k], p[k + 1], p[k + 2]];
-      }
-    }
-  }
-  return { joint: arm.name, at };
-}
-

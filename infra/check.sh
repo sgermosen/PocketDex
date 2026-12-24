@@ -19,9 +19,7 @@ problem() { echo "PROBLEM  $1"; problems=$((problems + 1)); }
 
 # ---------------------------------------------------------------- containers. "backup" is unhealthy when it is late
 running=$(compose ps --format '{{.Service}} {{.Health}}')
-[ "$stage" = production ] && wanted='caddy server-1 server-2 backup' || wanted='caddy server backup'
-[ -n "$(value DB_HOST)" ] || wanted="$wanted db"
-for service in $wanted; do
+for service in $(compose config --services); do
   echo "$running" | grep -qx "$service healthy" || problem "container $service is not healthy: sh infra/stack.sh $stage logs --tail 50 $service"
 done
 

@@ -1,244 +1,41 @@
 {
- "id": "pancub",
- "name": "Pancub",
- "memory": "The first one always comes out wonky. It is also the one everybody wants.",
- "detail": 1.118,
- "pal": {
-  "a": "#edbd78",
-  "b": "#fff0cf",
-  "c": "#9a5526",
-  "d": "#ffd75e"
- },
- "mat": "matte",
- "bg": [
-  "#fdeee0",
-  "#f1b994"
- ],
- "yaw": -14,
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    0.76,
-    0.02
-   ],
-   "r": [
-    0.56,
-    0.4,
-    0.48
-   ],
-   "sq": [
-    2.2,
-    2.7
-   ],
-   "c": [
-    "a-6",
-    "a+14",
-    0.1,
-    0.9
-   ]
+  "id": "pancub",
+  "name": "Pancub",
+  "memory": "The first one always comes out wonky. It is also the one everybody wants.",
+  "detail": 1.118,
+  "pal": { "a": "#edbd78", "b": "#fff0cf", "c": "#9a5526", "d": "#ffd75e" },
+  "mat": "matte",
+  "yaw": -14,
+  "parts": [
+    {
+      "id": "body", "shape": "ball", "at": [0, 0.76, 0.02], "r": [0.56, 0.4, 0.48], "sq": [2.2, 2.7],
+      "c": ["a-6", "a+14", 0.1, 0.9]
+    },
+    {
+      "id": "low", "bone": "root", "shape": "ball", "at": [0.03, 0.35, 0], "r": [0.6, 0.15, 0.53], "sq": [2.1, 3],
+      "c": "b", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-6"]]
+    },
+    {
+      "id": "base", "bone": "root", "shape": "ball", "at": [-0.02, 0.13, 0], "r": [0.63, 0.14, 0.56], "sq": [2.1, 3],
+      "c": "b", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-6"]]
+    },
+    {
+      "id": "syrup", "shape": "lathe", "smooth": true, "at": [0, 0.98, 0.02],
+      "prof": [[0.44, 0], [0.48, 0.03], [0.42, 0.14], [0.22, 0.2], [0, 0.215]], "deform": [["drip", 0.24, 7, 4]],
+      "c": "c", "mat": "gloss", "nu": 48
+    },
+    {
+      "id": "butter", "shape": "slab", "out": "rect", "size": [0.26, 0.22], "depth": 0.1, "bevel": 0.035,
+      "at": [0.05, 1.22, 0.05], "rot": [-84, 0, 16], "c": "d", "mat": "wax"
+    },
+    { "use": "earRound", "on": { "az": 78, "el": 44, "sink": 0.05 }, "r": 0.17, "c": "a", "inner": "b" },
+    { "use": "arm", "on": { "az": 84, "y": 0.34 }, "len": 0.2, "r": 0.08, "c": "a-4" },
+    { "use": "foot", "x": 0.25, "z": 0.47, "r": [0.13, 0.1, 0.15], "c": "a-10" },
+    { "id": "nose", "shape": "ball", "at": [0, 0.77, 0.5], "r": [0.05, 0.036, 0.03], "c": "c-30", "mat": "gloss" }
+  ],
+  "face": {
+    "y": 0.84, "gap": 0.46, "eye": { "kind": "round", "size": 0.19, "ink": "#45220f", "glow": "#ffb347" },
+    "mouth": "smile", "happy": "laugh", "mouthY": -0.17, "mouthSize": 0.11, "blush": "#ff8a6b"
   },
-  {
-   "id": "low",
-   "bone": "root",
-   "shape": "ball",
-   "at": [
-    0.03,
-    0.35,
-    0
-   ],
-   "r": [
-    0.6,
-    0.15,
-    0.53
-   ],
-   "sq": [
-    2.1,
-    3
-   ],
-   "c": "b",
-   "bands": [
-    [
-     0,
-     0.3,
-     "a-10"
-    ],
-    [
-     0.7,
-     1,
-     "a-6"
-    ]
-   ]
-  },
-  {
-   "id": "base",
-   "bone": "root",
-   "shape": "ball",
-   "at": [
-    -0.02,
-    0.13,
-    0
-   ],
-   "r": [
-    0.63,
-    0.14,
-    0.56
-   ],
-   "sq": [
-    2.1,
-    3
-   ],
-   "c": "b",
-   "bands": [
-    [
-     0,
-     0.3,
-     "a-10"
-    ],
-    [
-     0.7,
-     1,
-     "a-6"
-    ]
-   ]
-  },
-  {
-   "id": "syrup",
-   "shape": "lathe",
-   "smooth": true,
-   "at": [
-    0,
-    0.98,
-    0.02
-   ],
-   "prof": [
-    [
-     0.44,
-     0
-    ],
-    [
-     0.48,
-     0.03
-    ],
-    [
-     0.42,
-     0.14
-    ],
-    [
-     0.22,
-     0.2
-    ],
-    [
-     0,
-     0.215
-    ]
-   ],
-   "deform": [
-    [
-     "drip",
-     0.24,
-     7,
-     4
-    ]
-   ],
-   "c": "c",
-   "mat": "gloss",
-   "nu": 48
-  },
-  {
-   "id": "butter",
-   "shape": "slab",
-   "out": "rect",
-   "size": [
-    0.26,
-    0.22
-   ],
-   "depth": 0.1,
-   "bevel": 0.035,
-   "at": [
-    0.05,
-    1.22,
-    0.05
-   ],
-   "rot": [
-    -84,
-    0,
-    16
-   ],
-   "c": "d",
-   "mat": "wax"
-  },
-  {
-   "use": "earRound",
-   "on": {
-    "az": 78,
-    "el": 44,
-    "sink": 0.05
-   },
-   "r": 0.17,
-   "c": "a",
-   "inner": "b"
-  },
-  {
-   "use": "arm",
-   "on": {
-    "az": 84,
-    "y": 0.34
-   },
-   "len": 0.2,
-   "r": 0.08,
-   "c": "a-4"
-  },
-  {
-   "use": "foot",
-   "x": 0.25,
-   "z": 0.47,
-   "r": [
-    0.13,
-    0.1,
-    0.15
-   ],
-   "c": "a-10"
-  },
-  {
-   "id": "nose",
-   "shape": "ball",
-   "at": [
-    0,
-    0.77,
-    0.5
-   ],
-   "r": [
-    0.05,
-    0.036,
-    0.03
-   ],
-   "c": "c-30",
-   "mat": "gloss"
-  }
- ],
- "face": {
-  "y": 0.84,
-  "gap": 0.46,
-  "eye": {
-   "kind": "round",
-   "size": 0.19,
-   "ink": "#45220f",
-   "glow": "#ffb347"
-  },
-  "mouth": "smile",
-  "happy": "laugh",
-  "mouthY": -0.17,
-  "mouthSize": 0.11,
-  "blush": "#ff8a6b"
- },
- "pose": {
-  "head": [
-   0,
-   0,
-   5
-  ]
- }
+  "pose": { "head": [0, 0, 5] }
 }

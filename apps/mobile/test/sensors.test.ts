@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Frame, Rotation } from '../src/services/shared/heading.ts';
-import { HeadingFilter, headingFromField, headingOf, meanHeading, turnBetween } from '../src/services/shared/heading.ts';
+import {
+  HeadingFilter,
+  headingFromField,
+  headingOf,
+  meanHeading,
+  turnBetween,
+} from '../src/services/shared/heading.ts';
 import { AccelerationSteps, StepMeter } from '../src/services/shared/step-meter.ts';
 
 const RAD = Math.PI / 180;
@@ -14,7 +20,11 @@ const cross = ([a, b, c]: V, [d, e, f]: V): V => [b * f - c * e, c * d - a * f, 
 function held(heading: number, lift: number): { right: V; top: V; screen: V } {
   const forward: V = [Math.sin(heading * RAD), Math.cos(heading * RAD), 0];
   const up: V = [0, 0, 1];
-  const mixed = (a: V, s: number, b: V, t: number): V => [a[0] * s + b[0] * t, a[1] * s + b[1] * t, a[2] * s + b[2] * t];
+  const mixed = (a: V, s: number, b: V, t: number): V => [
+    a[0] * s + b[0] * t,
+    a[1] * s + b[1] * t,
+    a[2] * s + b[2] * t,
+  ];
   const top = mixed(forward, Math.cos(lift * RAD), up, Math.sin(lift * RAD));
   const right = cross(forward, up);
   return { right, top, screen: cross(right, top) };
@@ -24,22 +34,29 @@ function anglesOf({ right, top, screen }: ReturnType<typeof held>, frame: Frame)
   // iOS measures in a world whose x axis looks north and whose y axis looks west
   const world = ([e, n, u]: V): V => (frame === 'top-north' ? [e, n, u] : [n, -e, u]);
   const [r, t, s] = [world(right), world(top), world(screen)];
-  return { beta: Math.asin(Math.min(1, Math.max(-1, t[2]))), alpha: Math.atan2(-t[0], t[1]), gamma: Math.atan2(-r[2], s[2]) };
+  return {
+    beta: Math.asin(Math.min(1, Math.max(-1, t[2]))),
+    alpha: Math.atan2(-t[0], t[1]),
+    gamma: Math.atan2(-r[2], s[2]),
+  };
 }
 
 describe('the compass', () => {
   const headings = [0, 37, 90, 135, 180, 222, 270, 359];
   const lifts = [0, 20, 45, 70, 85];
 
-  it.each(['top-north', 'right-north'] as const)('knows where somebody looks, however the phone is held (%s)', (frame) => {
-    for (const heading of headings) {
-      for (const lift of lifts) {
-        const found = headingOf(anglesOf(held(heading, lift), frame), frame);
-        expect(found, `${heading} at ${lift}`).not.toBeNull();
-        expect(Math.abs(turnBetween(found!, heading)), `${heading} at ${lift}`).toBeLessThan(1);
+  it.each(['top-north', 'right-north'] as const)(
+    'knows where somebody looks, however the phone is held (%s)',
+    (frame) => {
+      for (const heading of headings) {
+        for (const lift of lifts) {
+          const found = headingOf(anglesOf(held(heading, lift), frame), frame);
+          expect(found, `${heading} at ${lift}`).not.toBeNull();
+          expect(Math.abs(turnBetween(found!, heading)), `${heading} at ${lift}`).toBeLessThan(1);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('finds the same from gravity and the magnetic field', () => {
     // in Central Europe the field dips 65 degrees into the ground
@@ -94,7 +111,8 @@ describe('the step counter', () => {
   /** Walks for so many steps and returns what was counted. `at` is the time of day. */
   const walk = (counter: AccelerationSteps, steps: number, gapMs: number, at = 10_000): number => {
     let counted = 0;
-    for (let t = 0; t < steps * gapMs; t += 20) counted += counter.push(0, 0, 1 + 0.35 * Math.sin((2 * Math.PI * t) / gapMs), at + t);
+    for (let t = 0; t < steps * gapMs; t += 20)
+      counted += counter.push(0, 0, 1 + 0.35 * Math.sin((2 * Math.PI * t) / gapMs), at + t);
     return counted;
   };
 

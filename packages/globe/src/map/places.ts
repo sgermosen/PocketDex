@@ -1,13 +1,13 @@
 /** Chooses the walkable place of every map cell and the cells with a wishing well. */
 import type { SpotKind, Vec2 } from '@game/core';
-import { BALANCE, Rng, distance, hash32, ringOf, wellAt } from '@game/core';
-import type { GlobeMap, Place } from '../types.ts';
-import type { Joined } from './join.ts';
-import type { Ground } from './ground.ts';
+import { BALANCE, distance, hash32, Rng, ringOf, wellAt } from '@game/core';
 import { Buckets } from '../geometry/buckets.ts';
-import { cutLineToBox } from '../geometry/lines.ts';
-import { SlotCode, cellGrid } from '../slots.ts';
+import { cutLineToBox, hypot } from '../geometry/lines.ts';
+import { cellGrid, SlotCode } from '../slots.ts';
+import type { GlobeMap, Place } from '../types.ts';
+import type { Ground } from './ground.ts';
 import { ROAD_HALF_M } from './ground.ts';
+import type { Joined } from './join.ts';
 
 /** Free border inside every cell, so that two neighbours never stand on the same square metre. */
 const CELL_MARGIN_M = 6;
@@ -21,7 +21,16 @@ const SPOT_REACH_M = 25;
 const WELL_APART_M = BALANCE.well.spacingM / 2;
 
 /** Good places for a well first: people may stop there. */
-const WELL_RANK: Record<SpotKind, number> = { plaza: 0, fountain: 0, playground: 1, garden: 1, library: 2, museum: 2, park: 3, sport: 4 };
+const WELL_RANK: Record<SpotKind, number> = {
+  plaza: 0,
+  fountain: 0,
+  playground: 1,
+  garden: 1,
+  library: 2,
+  museum: 2,
+  park: 3,
+  sport: 4,
+};
 
 interface Candidate {
   x: number;
@@ -38,7 +47,8 @@ export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = fa
   const code = new SlotCode(salt);
   const spotCells = new Map<number, Vec2[]>();
   for (const { pos } of spots) {
-    const cell = Math.floor((pos.y - grid.origin) / grid.sizeM) * grid.across + Math.floor((pos.x - grid.origin) / grid.sizeM);
+    const cell =
+      Math.floor((pos.y - grid.origin) / grid.sizeM) * grid.across + Math.floor((pos.x - grid.origin) / grid.sizeM);
     spotCells.set(cell, [...(spotCells.get(cell) ?? []), pos]);
   }
   const places: Place[] = [];
@@ -46,26 +56,53 @@ export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = fa
     const x0 = grid.origin + (cell % grid.across) * grid.sizeM;
     const y0 = grid.origin + Math.floor(cell / grid.across) * grid.sizeM;
     const middle = grid.sizeM / 2;
-    if (Math.hypot(x0 + middle, y0 + middle) > radiusM + grid.sizeM * 0.71) continue;
-    const pos = bestIn(ground, x0, y0, grid.sizeM, new Rng(hash32(salt, 'place', cell)), spotCells.get(cell) ?? [], openLand);
+    if (hypot(x0 + middle, y0 + middle) > radiusM + grid.sizeM * 0.71) continue;
+    const pos = bestIn(
+      ground,
+      x0,
+      y0,
+      grid.sizeM,
+      new Rng(hash32(salt, 'place', cell)),
+      spotCells.get(cell) ?? [],
+      openLand,
+    );
     if (!pos) continue;
     const spot = spotAt(ground, pos, spots);
-    places.push({ slot: code.slotOf(cell), pos, ring: ringOf(Math.hypot(pos.x, pos.y), radiusM), well: false, ...(spot ? { spot } : {}) });
+    places.push({
+      slot: code.slotOf(cell),
+      pos,
+      ring: ringOf(hypot(pos.x, pos.y), radiusM),
+      well: false,
+      ...(spot ? { spot } : {}),
+    });
   }
   chooseWells(places, radiusM);
   return places;
 }
 
 /** The nicest walkable point of a cell: a public spot, then a path or park, then the side of a street. */
-function bestIn(ground: Ground, x0: number, y0: number, size: number, rng: Rng, spots: Vec2[], openLand: boolean): Vec2 | null {
-  const box = { x0: x0 + CELL_MARGIN_M, y0: y0 + CELL_MARGIN_M, x1: x0 + size - CELL_MARGIN_M, y1: y0 + size - CELL_MARGIN_M };
+function bestIn(
+  ground: Ground,
+  x0: number,
+  y0: number,
+  size: number,
+  rng: Rng,
+  spots: Vec2[],
+  openLand: boolean,
+): Vec2 | null {
+  const box = {
+    x0: x0 + CELL_MARGIN_M,
+    y0: y0 + CELL_MARGIN_M,
+    x1: x0 + size - CELL_MARGIN_M,
+    y1: y0 + size - CELL_MARGIN_M,
+  };
   // a wished point off the centre, so that the cells do not show
   const tx = x0 + size * rng.range(0.32, 0.68);
   const ty = y0 + size * rng.range(0.32, 0.68);
   const found: Candidate[] = [];
   const add = (x: number, y: number, base: number, perMetre: number): void => {
     if (x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1) return;
-    found.push({ x, y, cost: base + Math.hypot(x - tx, y - ty) * perMetre });
+    found.push({ x, y, cost: base + hypot(x - tx, y - ty) * perMetre });
   };
   for (const s of spots) add(s.x, s.y, 0, 0.1);
 
@@ -76,10 +113,12 @@ function bestIn(ground: Ground, x0: number, y0: number, size: number, rng: Rng, 
     seen.add(i);
     const c = p.cls[i]!;
     if (c === 0) return;
-    for (const [ax, ay, bx, by] of cutLineToBox([p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!], box) as Array<[number, number, number, number]>) {
+    for (const [ax, ay, bx, by] of cutLineToBox([p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!], box) as Array<
+      [number, number, number, number]
+    >) {
       const dx = bx - ax;
       const dy = by - ay;
-      const l = Math.hypot(dx, dy);
+      const l = hypot(dx, dy);
       if (l < 1) continue;
       const best = Math.min(1, Math.max(0, ((tx - ax) * dx + (ty - ay) * dy) / (l * l)));
       const off = ROAD_HALF_M.street + SIDEWALK_M;
@@ -128,7 +167,10 @@ function spotAt(ground: Ground, pos: Vec2, spots: Joined['spots']): SpotKind | u
 function chooseWells(places: Place[], radiusM: number): void {
   const size = BALANCE.well.spacingM;
   const best = new Map<string, { place: Place; rank: number }>();
-  const squareOf = (p: Place): [number, number] => [Math.floor((p.pos.x + radiusM) / size), Math.floor((p.pos.y + radiusM) / size)];
+  const squareOf = (p: Place): [number, number] => [
+    Math.floor((p.pos.x + radiusM) / size),
+    Math.floor((p.pos.y + radiusM) / size),
+  ];
   const better = (a: { place: Place; rank: number }, b: { place: Place; rank: number }): boolean =>
     a.rank !== b.rank ? a.rank < b.rank : hash32('well', a.place.slot) < hash32('well', b.place.slot);
   for (const place of places) {
@@ -144,7 +186,13 @@ function chooseWells(places: Place[], radiusM: number): void {
     for (let dj = -1; dj <= 1; dj++) {
       for (let di = -1; di <= 1; di++) {
         const other = best.get(`${i + di},${j + dj}`);
-        if (other && other !== entry && distance(other.place.pos, entry.place.pos) < WELL_APART_M && better(other, entry)) alone = false;
+        if (
+          other &&
+          other !== entry &&
+          distance(other.place.pos, entry.place.pos) < WELL_APART_M &&
+          better(other, entry)
+        )
+          alone = false;
       }
     }
     if (alone) entry.place.well = true;

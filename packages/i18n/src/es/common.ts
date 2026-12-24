@@ -149,8 +149,8 @@ export const common = {
   ageBand: {
     little: 'De 4 a 6 años',
     kid: 'De 7 a 9 años',
-    tween: 'De 10 a 12 años',
-    adult: 'Adulto',
+    tween: 'De 10 a 17 años',
+    adult: '18 años o más',
   },
   slot: {
     hat: 'Gorros',

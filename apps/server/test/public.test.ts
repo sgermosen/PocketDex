@@ -19,7 +19,10 @@ function writeManifest(version: string, files = [{ path: 'creatures/a.glb', sha2
   const manifest: AssetManifest = { version, createdAt: 1, packs: [{ id: 'core', bytes: model.length, files }] };
   const text = JSON.stringify(manifest);
   writeFileSync(join(folder, 'assets/manifest.json'), text);
-  writeFileSync(join(folder, 'assets/manifest.sig'), JSON.stringify({ signature: sign(null, Buffer.from(text), keys.privateKey).toString('base64'), keyId: 'test' }));
+  writeFileSync(
+    join(folder, 'assets/manifest.sig'),
+    JSON.stringify({ signature: sign(null, Buffer.from(text), keys.privateKey).toString('base64'), keyId: 'test' }),
+  );
 }
 
 beforeAll(async () => {
@@ -57,7 +60,10 @@ describe('live settings', () => {
     expect(first.json()).toEqual({ live: DEFAULT_LIVE });
     const again = () => world.app.inject({ url: '/v1/live', headers: { 'if-none-match': String(first.headers.etag) } });
     expect((await again()).statusCode).toBe(304);
-    await world.services.live.save({ ...world.services.live.config, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } }, 'editor@example.com');
+    await world.services.live.save(
+      { ...world.services.live.config, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } },
+      'editor@example.com',
+    );
     const changed = await again();
     expect(changed.statusCode).toBe(200);
     expect(changed.json()).toMatchObject({ live: { version: 1, multipliers: { xp: 2 } } });
@@ -72,16 +78,24 @@ describe('assets', () => {
     expect(keyId).toBe('test');
     expect(verify(null, Buffer.from(payload), keys.publicKey, Buffer.from(signature, 'base64'))).toBe(true);
     expect(JSON.parse(payload)).toMatchObject({ version: 'one' });
-    expect((await world.app.inject({ url: '/v1/assets/manifest', headers: { 'if-none-match': String(reply.headers.etag) } })).statusCode).toBe(304);
+    expect(
+      (await world.app.inject({ url: '/v1/assets/manifest', headers: { 'if-none-match': String(reply.headers.etag) } }))
+        .statusCode,
+    ).toBe(304);
     writeManifest('two');
-    expect(JSON.parse((await world.app.inject('/v1/assets/manifest')).json<SignedManifest>().payload)).toMatchObject({ version: 'two' });
+    expect(JSON.parse((await world.app.inject('/v1/assets/manifest')).json<SignedManifest>().payload)).toMatchObject({
+      version: 'two',
+    });
   });
 
   it('are files that never change, for everybody who is logged in', async () => {
     writeManifest('three');
     const parent = await world.parent();
     const get = (id: string, token?: string, more: Record<string, string> = {}) =>
-      world.app.inject({ url: `/v1/assets/files/${id}`, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...more } });
+      world.app.inject({
+        url: `/v1/assets/files/${id}`,
+        headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...more },
+      });
     const reply = await get(sha, parent.session!.token);
     expect(reply.statusCode).toBe(200);
     expect(reply.rawPayload).toEqual(model);
@@ -92,7 +106,8 @@ describe('assets', () => {
     expect(part.payload).toBe('creature');
     expect((await get(sha)).json()).toMatchObject({ error: 'session' });
     expect((await get(sha, 'x'.repeat(43))).json()).toMatchObject({ error: 'session' });
-    for (const id of ['0'.repeat(64), '..%2F..%2Fsecret.txt', 'manifest.json']) expect((await get(id, parent.session!.token)).statusCode).toBe(404);
+    for (const id of ['0'.repeat(64), '..%2F..%2Fsecret.txt', 'manifest.json'])
+      expect((await get(id, parent.session!.token)).statusCode).toBe(404);
   });
 
   it('are only those from the list that are there and complete, and never outside of the folder', async () => {
@@ -116,7 +131,8 @@ describe('assets', () => {
 });
 
 describe('region packs', () => {
-  const get = (tile: string, headers: Record<string, string> = {}) => world.app.inject({ url: `/v1/atlas/12/${tile}`, headers });
+  const get = (tile: string, headers: Record<string, string> = {}) =>
+    world.app.inject({ url: `/v1/atlas/12/${tile}`, headers });
 
   it('come compressed and only once', async () => {
     const br = await get('2200/1343', { 'accept-encoding': 'gzip, br' });
@@ -135,7 +151,8 @@ describe('region packs', () => {
   });
 
   it('exist only for real tiles of this size', async () => {
-    for (const tile of ['4096/0', '-1/0', '1.5/2', '01/2', 'x/y', '1e3/5']) expect((await get(tile)).statusCode, tile).toBe(400);
+    for (const tile of ['4096/0', '-1/0', '1.5/2', '01/2', 'x/y', '1e3/5'])
+      expect((await get(tile)).statusCode, tile).toBe(400);
     expect((await world.app.inject('/v1/atlas/14/8800/5373')).statusCode).toBe(404);
   });
 });

@@ -57,6 +57,10 @@ export function slab(s: SlabSpec, quality: number): Patch {
   patch.planar = true;
   patch.window = [size[0], size[1]];
   patch.backFrom = rows.findIndex(([, , z]) => z < h - bevel - 1e-9);
+  // the colour of the edge starts where the rounding has turned halfway to the side
+  const turned = rows.findIndex(([inset, f]) => f === 1 && inset <= bevel * 0.4);
+  const flatBack = rows.findIndex(([inset, f], j) => j > turned && (f < 1 || inset > bevel * 0.4));
+  patch.edge = [turned, flatBack];
   return patch;
 }
 

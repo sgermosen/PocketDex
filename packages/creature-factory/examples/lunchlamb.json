@@ -1,255 +1,47 @@
 {
- "id": "lunchlamb",
- "name": "Lunchlamb",
- "memory": "Somebody cut it into triangles, because triangles taste better.",
- "detail": 1.2,
- "pal": {
-  "a": "#86cbbf",
-  "b": "#fffaf0",
-  "c": "#f7a8a0",
-  "d": "#ffd15c",
-  "e": "#e9655a",
-  "k": "#5a4444"
- },
- "mat": "gloss",
- "bg": [
-  "#f7ecd9",
-  "#e9b9a2"
- ],
- "yaw": -16,
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    0.6,
-    0
-   ],
-   "r": [
-    0.6,
-    0.42,
-    0.36
-   ],
-   "sq": [
-    4.5,
-    5
-   ],
-   "c": [
-    "a-8",
-    "a+6"
-   ]
-  },
-  {
-   "id": "wool",
-   "shape": "fluff",
-   "at": [
-    0,
-    1.03,
-    0.03
-   ],
-   "r": [
-    0.52,
-    0.2,
-    0.34
-   ],
-   "bumps": 26,
-   "amp": 0.28,
-   "c": [
-    "b-6",
-    "b"
-   ],
-   "mat": "cream"
-  },
-  {
-   "id": "handle",
-   "shape": "tube",
-   "path": [
-    [
-     -0.22,
-     1.12,
-     0
-    ],
-    [
-     -0.19,
-     1.36,
-     0
-    ],
-    [
-     0.19,
-     1.36,
-     0
-    ],
-    [
-     0.22,
-     1.12,
-     0
-    ]
-   ],
-   "r": 0.05,
-   "c": "e"
-  },
-  {
-   "id": "sandwich",
-   "shape": "slab",
-   "out": [
-    [
-     0.5,
-     -0.4,
-     0.1
-    ],
-    [
-     0,
-     0.5,
-     0.1
-    ],
-    [
-     -0.5,
-     -0.4,
-     0.1
-    ]
-   ],
-   "size": [
-    0.36,
-    0.34
-   ],
-   "depth": 0.13,
-   "bevel": 0.03,
-   "at": [
-    0.38,
-    1.29,
-    0.12
-   ],
-   "rot": [
-    0,
-    8,
-    -14
-   ],
-   "c": "#f3d9a6",
-   "mat": "matte"
-  },
-  {
-   "use": "earLeaf",
-   "on": {
-    "az": 88,
-    "y": 0.8
-   },
-   "len": 0.26,
-   "w": 0.1,
-   "rot": [
-    10,
-    0,
-    -20
-   ],
-   "c": "b",
-   "inner": "c",
-   "mat": "flock"
-  },
-  {
-   "use": "foot",
-   "x": 0.34,
-   "z": 0.2,
-   "r": [
-    0.12,
-    0.12,
-    0.13
-   ],
-   "c": "k"
-  },
-  {
-   "use": "foot",
-   "id": "footB",
-   "x": 0.34,
-   "z": -0.2,
-   "r": [
-    0.12,
-    0.12,
-    0.13
-   ],
-   "c": "k"
-  },
-  {
-   "id": "tail",
-   "shape": "fluff",
-   "on": "rump",
-   "r": 0.12,
-   "bumps": 12,
-   "c": "b",
-   "mat": "cream"
-  }
- ],
- "face": {
-  "y": 0.68,
-  "gap": 0.46,
-  "eye": {
-   "kind": "oval",
-   "size": 0.19,
-   "ink": "#33252e",
-   "glow": "#7fd0c0"
-  },
-  "mouth": "cat",
-  "happy": "open",
-  "mouthY": -0.14,
-  "mouthSize": 0.11,
-  "blush": "#ff9a94"
- },
- "stickers": [
-  {
-   "at": [
-    -0.4,
-    0.4
-   ],
-   "size": [
-    0.18,
-    0.18
-   ],
-   "roll": -14,
-   "paint": [
+  "id": "lunchlamb",
+  "name": "Lunchlamb",
+  "memory": "Somebody cut it into triangles, because triangles taste better.",
+  "detail": 1.2,
+  "pal": { "a": "#86cbbf", "b": "#fffaf0", "c": "#f7a8a0", "d": "#ffd15c", "e": "#e9655a", "k": "#5a4444" },
+  "mat": "gloss",
+  "yaw": -16,
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 0.6, 0], "r": [0.6, 0.42, 0.36], "sq": [4.5, 5], "c": ["a-8", "a+6"] },
     {
-     "p": "icons",
-     "shape": "heart",
-     "c": "e",
-     "at": [
-      [
-       0.5,
-       0.5,
-       0.16
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "at": [
-    0.42,
-    0.42
-   ],
-   "size": [
-    0.18,
-    0.18
-   ],
-   "roll": 12,
-   "paint": [
+      "id": "wool", "shape": "fluff", "at": [0, 1.03, 0.03], "r": [0.52, 0.2, 0.34], "bumps": 26, "amp": 0.28,
+      "c": ["b-6", "b"], "mat": "cream"
+    },
     {
-     "p": "icons",
-     "shape": "star",
-     "c": "d",
-     "at": [
-      [
-       0.5,
-       0.5,
-       0.16
-      ]
-     ]
+      "id": "handle", "shape": "tube", "path": [[-0.22, 1.12, 0], [-0.19, 1.36, 0], [0.19, 1.36, 0], [0.22, 1.12, 0]],
+      "r": 0.05, "c": "e"
+    },
+    {
+      "id": "sandwich", "shape": "slab", "out": [[0.5, -0.4, 0.1], [0, 0.5, 0.1], [-0.5, -0.4, 0.1]],
+      "size": [0.36, 0.34], "depth": 0.13, "bevel": 0.03, "at": [0.38, 1.29, 0.12], "rot": [0, 8, -14], "c": "#f3d9a6",
+      "mat": "matte"
+    },
+    {
+      "use": "earLeaf", "on": { "az": 88, "y": 0.8 }, "len": 0.26, "w": 0.1, "rot": [10, 0, -20], "c": "b",
+      "inner": "c", "mat": "flock"
+    },
+    { "use": "foot", "x": 0.34, "z": 0.2, "r": [0.12, 0.12, 0.13], "c": "k" },
+    { "use": "foot", "id": "footB", "x": 0.34, "z": -0.2, "r": [0.12, 0.12, 0.13], "c": "k" },
+    { "id": "tail", "shape": "fluff", "on": "rump", "r": 0.12, "bumps": 12, "c": "b", "mat": "cream" }
+  ],
+  "face": {
+    "y": 0.68, "gap": 0.46, "eye": { "kind": "oval", "size": 0.19, "ink": "#33252e", "glow": "#7fd0c0" },
+    "mouth": "cat", "happy": "open", "mouthY": -0.14, "mouthSize": 0.11, "blush": "#ff9a94"
+  },
+  "stickers": [
+    {
+      "at": [-0.4, 0.4], "size": [0.18, 0.18], "roll": -14,
+      "paint": [{ "p": "icons", "shape": "heart", "c": "e", "at": [[0.5, 0.5, 0.16]] }]
+    },
+    {
+      "at": [0.42, 0.42], "size": [0.18, 0.18], "roll": 12,
+      "paint": [{ "p": "icons", "shape": "star", "c": "d", "at": [[0.5, 0.5, 0.16]] }]
     }
-   ]
-  }
- ],
- "pose": {
-  "head": [
-   0,
-   0,
-   4
-  ]
- }
+  ],
+  "pose": { "head": [0, 0, 4] }
 }

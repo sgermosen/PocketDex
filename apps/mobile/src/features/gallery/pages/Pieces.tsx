@@ -2,7 +2,8 @@ import type { MoodId } from '@game/core';
 import { ELEMENTS, MOODS, RARITIES, SEALS } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, CoachMark, ElementBadge, Hearts, KeeperMedallion, MoodFace, ParentGate, Portrait, ProgressRibbon, QrCode, RarityButton, RibbonShape, useText } from '../../../ui/index.ts';
+import { Button, Card, CoachMark, ElementBadge, Hearts, KeeperMedallion, MoodFace, Portrait, ProgressRibbon, QrCode, RarityButton, RibbonShape, useText } from '../../../ui/index.ts';
+import { askGrownUp, inviteLink } from '../../../nav/index.ts';
 import { Block } from './Block.tsx';
 import { friends, keepers } from './samples.ts';
 
@@ -12,7 +13,7 @@ export function Pieces() {
   const t = useText();
   const [asked, setAsked] = useState<MoodId | null>(null);
   const [love, setLove] = useState(2.4);
-  const [gate, setGate] = useState(0);
+  const [allowed, setAllowed] = useState<boolean | null>(null);
   return (
     <>
       <Block title="Friends: met, in the Mist, not met yet" row>
@@ -61,7 +62,7 @@ export function Pieces() {
         ))}
       </Block>
       <Block title="Invitation">
-        <QrCode value="mirabrilla://join/7KQ2-M9XW" label="Invitation code" size={200} />
+        <QrCode value={inviteLink('7KQ2M9XW')} label="Invitation code" size={200} />
       </Block>
       <Block title="Coach mark">
         <Card style={styles.coach}>
@@ -70,9 +71,7 @@ export function Pieces() {
         </Card>
       </Block>
       <Block title="Question for grown-ups">
-        <View style={styles.gate}>
-          <ParentGate title="One moment, please" reason="To open the parents’ corner." question="What is fourteen times twenty-three?" round={gate} onAnswer={() => setGate((n) => n + 1)} onCancel={() => undefined} />
-        </View>
+        <Button label={allowed === null ? 'Ask' : allowed ? 'Yes, a grown-up' : 'Not now'} icon="grown-up-gate" kind="secondary" onPress={() => void askGrownUp().then(setAllowed)} testID="ask-grown-up" />
       </Block>
     </>
   );
@@ -81,5 +80,4 @@ export function Pieces() {
 const styles = StyleSheet.create({
   faces: { flexDirection: 'row', gap: 10 },
   coach: { height: 210 },
-  gate: { minHeight: 620 },
 });

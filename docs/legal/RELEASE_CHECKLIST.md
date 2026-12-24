@@ -14,11 +14,11 @@ Release: ________ Reviewer: ________ Date: ________
 ## 1. The build
 
 - [ ] **1.1 Only permissions with a reason.** `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing. They also refuse trackers, cloud backups, and an AR library that
-      reports to its maker.
+      reports to its maker. (G5)
 - [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
 - [ ] **1.3 The app talks to nobody else.** iPhone: switch on *Settings → Privacy & Security → App Privacy Report*, play 15 minutes with AR, look at the network activity: only our
-      server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google. (G5)
-- [ ] **1.4 Google's code scanner is out, or declared.** Search the Android app for `com.google.mlkit`. (G5)
+      server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google.
+- [ ] **1.4 Google's code scanner is out, or declared.** Search the Android app for `com.google.mlkit`.
 - [ ] **1.5 No version for programmers.** `EXPO_PUBLIC_HARNESS` was empty: no test panel, no pretend store, no pretend sensors.
 - [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
 
@@ -80,7 +80,7 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **7.1 Purchases are off** in a new family.
 - [ ] **7.2 Real price next to every product,** as the store says it. No countdown, no "only today". (G9)
 - [ ] **7.3 The limit holds.** 10 at the start, never above 30, a higher one works after 24 hours.
-- [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication.
+- [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication. Two purchases within five minutes: two questions. (G29)
 - [ ] **7.5 Money back works.** Buy and refund one product in each store: it disappears, everything earned stays.
 - [ ] **7.6 Terms and "Purchases and refunds"** can be opened from the family store. (G6)
 - [ ] **7.7 The switch *Shortcuts*** in the console takes the Rainy-Day Pack out of the store within a minute.
@@ -108,10 +108,10 @@ Leave out while friends, gifts and trades are switched off.
 
 ## 10. Rights and time limits
 
-- [ ] **10.1 The export is complete.** Compare the file with [DATA_MAP.md](DATA_MAP.md), line by line. (G17)
+- [ ] **10.1 The export is complete.** Compare the file with [DATA_MAP.md](DATA_MAP.md), line by line.
 - [ ] **10.2 Deleting works.** A child: at once. A family: letter, 14 days, then no line left in any table except bills (`apps/server/test/accounts/leaving.test.ts`).
 - [ ] **10.3 Deleting works without the app.** Follow the page "Delete your account" with only an email program. (G7)
-- [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days. (G4)
+- [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days.
 - [ ] **10.5 Old backups are gone.** Nothing in the backup folder is older than 14 days.
 - [ ] **10.6 Old logs are gone.** The weekly line is in the `crontab`; the containers of the server are younger than eight days.
 - [ ] **10.7 Whoever has left stays away,** also after a restore: somebody has practised `forget` before `switch` (`infra/backup/backup.sh`, `sh infra/test.sh`).

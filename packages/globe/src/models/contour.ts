@@ -1,8 +1,9 @@
 /** Lines of equal height in a distance field, and the areas between two of them inside a square chunk. */
-import type { Field, Grid } from './grid.ts';
+
 import { simplify, simplifyRing } from '../geometry/lines.ts';
-import { LINKS, followLinks } from '../geometry/march.ts';
+import { followLinks, LINKS } from '../geometry/march.ts';
 import { contains, reversed, signedArea } from '../geometry/rings.ts';
+import type { Field, Grid } from './grid.ts';
 
 /** x, y, x, y... The higher side is always on the left. */
 export interface Contour {
@@ -50,7 +51,9 @@ export function contour(grid: Grid, field: Field, level: number, tolerance: numb
   return {
     level,
     open: lines.open.map((l) => simplify(toPoints(l), tolerance)),
-    closed: lines.closed.map((l) => simplifyRing(toPoints(l), tolerance)).filter((r) => r.length >= 6 && Math.abs(signedArea(r)) > DUST_M2),
+    closed: lines.closed
+      .map((l) => simplifyRing(toPoints(l), tolerance))
+      .filter((r) => r.length >= 6 && Math.abs(signedArea(r)) > DUST_M2),
   };
 }
 
@@ -76,11 +79,18 @@ export function between(grid: Grid, field: Field, lower: Contour, upper: Contour
     ...lower.closed.map((p) => ({ p, side: p.map(() => 0) })),
     ...(upper?.closed ?? []).map((p) => ({ p: reversed(p), side: p.map(() => 1) })),
   ];
-  const lines: Loop[] = [...lower.open.map((p) => ({ p, side: p.map(() => 0) })), ...(upper?.open ?? []).map((p) => ({ p: reversed(p), side: p.map(() => 1) }))];
+  const lines: Loop[] = [
+    ...lower.open.map((p) => ({ p, side: p.map(() => 0) })),
+    ...(upper?.open ?? []).map((p) => ({ p: reversed(p), side: p.map(() => 1) })),
+  ];
   if (lines.length) loops.push(...alongBorder(lines, x0, y0, size));
   else {
     const corner = field[grid.margin * grid.n + grid.margin]!;
-    if (corner >= lower.level && (!upper || corner < upper.level)) loops.push({ p: [x0, y0, x0 + size, y0, x0 + size, y0 + size, x0, y0 + size], side: new Array<number>(8).fill(-1) });
+    if (corner >= lower.level && (!upper || corner < upper.level))
+      loops.push({
+        p: [x0, y0, x0 + size, y0, x0 + size, y0 + size, x0, y0 + size],
+        side: new Array<number>(8).fill(-1),
+      });
   }
   return nest(loops);
 }

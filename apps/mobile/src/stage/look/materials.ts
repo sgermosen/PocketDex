@@ -68,6 +68,9 @@ export type MaterialName = keyof typeof TABLE;
 const NAMES = Object.keys(TABLE) as MaterialName[];
 export const engineName = (name: MaterialName): string => `stage-${name}`;
 
+/** Must be drawn after everything that is solid. */
+export const seeThrough = (name: MaterialName): boolean => 'writesToDepthBuffer' in TABLE[name][0] && name !== 'sky';
+
 const uses = (name: MaterialName, uniform: Uniform): boolean => Object.values(TABLE[name][1]).some((piece) => (piece as shaders.ShaderPiece).uniforms.includes(` ${uniform};`));
 const values = {} as Record<MaterialName, Map<Uniform, Vec4>>;
 const users = {} as Record<MaterialName, number>;

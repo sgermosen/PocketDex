@@ -12,6 +12,7 @@ import { z } from 'zod';
 import brand from '../../../brand.json' with { type: 'json' };
 import type { KeyRing } from './lib/crypto.ts';
 import { isWeakKey, parseKeyRing } from './lib/crypto.ts';
+import { PlainError } from './lib/plain-error.ts';
 
 export type AppEnv = 'development' | 'test' | 'staging' | 'production';
 export type IntegrityMode = 'dev' | 'monitor' | 'enforce';
@@ -100,7 +101,7 @@ export interface ServerConfig {
   limitScale: number;
 }
 
-export class ConfigError extends Error {
+export class ConfigError extends PlainError {
   readonly problems: string[];
   constructor(problems: string[]) {
     super(`The server cannot start:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
@@ -285,6 +286,8 @@ export function loadConfig(
 ): ServerConfig {
   // "NAME=" in an .env file means "not set"
   const raw = Object.fromEntries(Object.entries(environment).filter((e): e is [string, string] => !!e[1]?.trim()));
+  // the image on a real machine, and somebody forgot to say what kind of server it is: rather too strict than open
+  if (raw.NODE_ENV === 'production') raw.APP_ENV ??= 'production';
   const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
   const e = parsed.data;

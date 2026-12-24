@@ -16,7 +16,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 1. **Nobody can find out where a child is.** No position on our server, no map of other players, no common places ([ADR 003](../adr/003-position-stays-on-the-phone.md)).
 2. **Nothing waits at a dangerous place**, as far as the map knows.
 3. **Walking and playing are two things.** In the pocket the steps count. To play, we stand still.
-4. **Every outing ends by itself.** 25 minutes, 60 minutes a day, quiet hours at night.
+4. **Every outing ends by itself**, after 25 minutes. For children there are also 60 minutes a day and quiet hours at night.
 5. **Turning round costs nothing.** No countdown, no loss, and somebody waits on this side of the street, too.
 6. **Everybody can play everything:** slowly, on wheels, or from the sofa.
 7. **When the map is wrong, we repair it within days.** This does not work yet: G11.
@@ -37,7 +37,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Water** | Built: nothing waits in water, at a ford or on stepping stones | Grown-up within reach of an arm. We do not play at the edge | **G28:** right at the edge is allowed today, and ponds under 60 m² are not in the map |
 | **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
-| **Tired legs** | Built: goals fit the age, and there are never more than three a day. The globe of a small child ends after 400 m | The youngest legs decide | - |
+| **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
 | **Walking alone too early** | Built: ages 4 to 6 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
 | **Empty battery** | Designed: battery saver. Offline play works | Charged phone. Keep the rest for calling | Say it at 15 %: sentence 7 below |
 | **We lose each other** | On purpose **no** "where is my child": the position would have to leave the phone | "Stay there and wait for me" | - |
@@ -74,7 +74,7 @@ Looking at the sun can destroy the eye, and nobody feels it when it happens. Our
 |---|---|---|
 | Saturday **6 February 2027** | South America, West Africa ([source](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6)) | Before our first public test. If the app starts later, take this day out of the page for families |
 | Monday **2 August 2027** | Total in southern Spain and North Africa. Partial in Europe, Africa, the Middle East and southern Asia. In Spain between about 9:40 and 12:20, on the Canary Islands from 8:30 to 10:45 ([IGN](https://astronomia.ign.es/en/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | **Eclipse pause** ([roadmap](../ROADMAP.md#5-under-the-hood), G12): the globe sleeps while the sun is covered at this place, computed on the phone |
-| Wednesday **26 January 2028** | Spain and Portugal, from about 16:30 (Portugal 15:30) until sunset ([ESA](https://www.esa.int/ESA_Multimedia/Images/2026/05/2026_2028_solar_eclipses_crossing_Spain)) | Same |
+| Wednesday **26 January 2028** | Spain and Portugal, from about 16:30 (Portugal 15:30) until sunset ([ESA](https://www.esa.int/media/2026-2028-solar-eclipses-crossing-spain)) | Same |
 
 The hours are our own calculation; for the south of Spain it agrees with IGN to the minute. **If the exact pause is not finished by 1 July 2027,** the release of July gets the
 simple one: no outing and no camera on 2 August from 7:30 to 12:45 UTC, everywhere (in

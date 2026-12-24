@@ -26,6 +26,8 @@ const STRAIGHT = 0.85;
 const STEP_M = 100;
 /** "Only a little farther and the gate opens": then a family goes on walking. */
 const LITTLE_FARTHER_M = 350;
+/** A shorter way to the next gate is simply walked. */
+const WORTH_A_KEY_M = 500;
 /** Somebody new behind the next corner is worth a change of the route. */
 const DETOUR_M = 90;
 const { reach, spawn, well, limits } = BALANCE;
@@ -76,8 +78,17 @@ export function goOut(p: ModelPlayer, trip: Trip, { unpack, rest }: OnTheWay): v
 
   const worthAStop = (): Somebody | null => {
     const goals = p.goals();
-    const here = [...p.state.personal.map((x): Somebody => ({ from: { kind: 'personal', id: x.id }, speciesId: x.speciesId, ring: x.ring })), ...around]
-      .map((x) => ({ ...x, wish: p.interest(x.speciesId, x.ring, goals), cost: BALANCE.light.cost[p.species(x.speciesId).rarity] }))
+    const here = [
+      ...p.state.personal.map(
+        (x): Somebody => ({ from: { kind: 'personal', id: x.id }, speciesId: x.speciesId, ring: x.ring }),
+      ),
+      ...around,
+    ]
+      .map((x) => ({
+        ...x,
+        wish: p.interest(x.speciesId, x.ring, goals),
+        cost: BALANCE.light.cost[p.species(x.speciesId).rarity],
+      }))
       .filter((x) => x.cost <= p.state.light.current)
       .sort((a, b) => b.wish - a.wish);
     const best = here[0];
@@ -87,7 +98,7 @@ export function goOut(p: ModelPlayer, trip: Trip, { unpack, rest }: OnTheWay): v
     return best.wish >= 2 || spare >= plannedRest * (1 - walked / round) * 0.9 ? best : null;
   };
 
-  visitors(p, trip.sofa);
+  shortcuts(p, trip.sofa);
   let onThePath = '';
   for (;;) {
     if (onThePath !== p.nextStep()) {
@@ -135,15 +146,18 @@ function wells(p: ModelPlayer, meters: number, ring: Ring, radiusM: number, rout
   }
 }
 
-/** Cloud Rides: the free one for a rainy day, bought ones whenever they are allowed. */
-function visitors(p: ModelPlayer, sofa: boolean): void {
-  const ride = p.content.items.find((i) => i.effect.type === 'ride');
-  if (!ride || !(sofa || p.habit.orders)) return;
-  while (p.state.bag[ride.id]) {
+/** Lantern Keys and Cloud Rides: free ones are for a rainy day, bought ones are used whenever they are allowed. */
+function shortcuts(p: ModelPlayer, sofa: boolean): void {
+  if (!sofa && !p.habit.orders) return;
+  const inBag = (type: 'ride' | 'gate'): string | undefined =>
+    p.content.items.find((i) => i.effect.type === type && p.state.bag[i.id])?.id;
+  const allowed = (): boolean => (p.state.day.uses.shortcut ?? 0) < limits.shortcutsPerDay;
+  const key = inBag('gate');
+  if (key && allowed() && gateM(p) > WORTH_A_KEY_M) p.run({ type: 'item.use', item: key });
+  for (let ride = inBag('ride'); ride && allowed(); ride = inBag('ride')) {
     const guests = rideGuests(p.content, p.state, p, 2);
     const guest = guests.find((id) => !p.met(id)) ?? guests[0];
-    const called = guest && (p.state.day.uses['shortcut'] ?? 0) < limits.shortcutsPerDay && p.run({ type: 'item.use', item: ride.id, guest });
-    if (!called) return;
+    if (!guest || !p.run({ type: 'item.use', item: ride, guest })) return;
     const spawned = p.state.personal.at(-1)!;
     // a visitor in the living room is greeted standing still, not with the joystick
     help(p, { kind: 'personal', id: spawned.id }, 'steps');
@@ -171,7 +185,12 @@ function help(p: ModelPlayer, from: From, mode: WalkMode): boolean {
     const { charms } = p.state.encounter;
     const soft = charms.find((c) => charmEffect(c, s.element) === 'soft')!;
     const treat = s.rarity !== 'common' && p.state.bag[s.treat] ? s.treat : undefined;
-    p.run({ type: 'purify.round', charm: p.chance(insight) ? soft : p.dice.pick(charms), score: p.score(), ...(treat ? { treat } : {}) });
+    p.run({
+      type: 'purify.round',
+      charm: p.chance(insight) ? soft : p.dice.pick(charms),
+      score: p.score(),
+      ...(treat ? { treat } : {}),
+    });
     p.spend(SECONDS.round);
   }
   if (!p.state.encounter) return true;

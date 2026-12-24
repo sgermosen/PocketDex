@@ -16,7 +16,7 @@ import * as garden from './rules/garden.ts';
 import { itemUse } from './rules/items.ts';
 import * as outings from './rules/outings.ts';
 import * as profile from './rules/profile.ts';
-import { questClaim, questDailyBonus } from './rules/quest-board.ts';
+import { questClaim, questSwap, sysFamily } from './rules/quest-board.ts';
 import * as shop from './rules/shop.ts';
 import * as stages from './rules/stages.ts';
 import * as system from './rules/system.ts';
@@ -99,8 +99,8 @@ function run(g: Engine, cmd: Command): void {
       return itemUse(g, cmd);
     case 'quest.claim':
       return questClaim(g, cmd);
-    case 'quest.dailyBonus':
-      return questDailyBonus(g);
+    case 'quest.swap':
+      return questSwap(g, cmd);
     case 'stage.bonus':
       return stages.stageBonus(g, cmd);
     case 'realm.select':
@@ -134,7 +134,7 @@ function run(g: Engine, cmd: Command): void {
     case 'sys.match':
       return stages.sysMatch(g, cmd);
     case 'sys.family':
-      return stages.sysFamily(g, cmd);
+      return sysFamily(g, cmd);
     default:
       return fail('unknown', `Unknown command ${String((cmd as { type?: unknown }).type)}`);
   }

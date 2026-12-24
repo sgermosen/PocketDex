@@ -4,9 +4,10 @@ import { BALANCE } from '@game/core';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { decimal, distance, price } from '../../lib/format.ts';
 import { describeGrants } from '../../lib/grants.ts';
-import { title } from '../../lib/names.ts';
+import { ITEM_KINDS, title } from '../../lib/names.ts';
 import { describeObjective } from '../../lib/objectives.ts';
 import { describeLimits } from '../../lib/offers.ts';
+import { OfferContents } from '../../parts/offer-contents.tsx';
 import { RarityName } from '../../parts/rarity.tsx';
 import { Card } from '../../ui/card.tsx';
 import type { Column } from '../../ui/table.tsx';
@@ -59,7 +60,7 @@ export function describeEffect(effect: ItemEffect, raw: RawContent): string {
 export function ItemTable({ raw }: BrowserProps) {
   const columns: Array<Column<ItemDef>> = [
     { key: 'item', title: t.item, width: '34%', cell: (i) => <NameAndText name={i.name} text={i.description} /> },
-    { key: 'kind', title: t.kind, width: '11%', cell: (i) => t.itemKinds[i.kind] },
+    { key: 'kind', title: t.kind, width: '11%', cell: (i) => ITEM_KINDS[i.kind] },
     { key: 'effect', title: t.effect, cell: (i) => describeEffect(i.effect, raw) },
     { key: 'rarity', title: t.rarity, width: '12%', cell: (i) => <RarityName rarity={i.rarity} /> },
     { key: 'cap', title: t.perDay, width: '8%', number: true, cell: (i) => i.dailyCap ?? nothing },
@@ -109,7 +110,7 @@ export function OfferTable({ raw }: BrowserProps) {
   const columns: Array<Column<OfferDef>> = [
     { key: 'offer', title: t.offer, width: '32%', cell: (o) => <NameAndText name={o.name} text={o.description} /> },
     { key: 'section', title: t.section, width: '12%', cell: (o) => t.sections[o.section] },
-    { key: 'contents', title: t.contents, cell: (o) => describeGrants(o.grants) },
+    { key: 'contents', title: t.contents, cell: (o) => <OfferContents offer={o} /> },
     { key: 'price', title: t.price, width: '12%', number: true, cell: (o) => price(o.price) },
     { key: 'limits', title: t.limits, width: '16%', cell: (o) => describeLimits(o) || nothing },
   ];
@@ -128,13 +129,18 @@ export function OfferTable({ raw }: BrowserProps) {
 export function QuestTable({ raw }: BrowserProps) {
   const columns: Array<Column<QuestDef>> = [
     { key: 'quest', title: t.quest, width: '36%', cell: (q) => <NameAndText name={q.title} text={q.text} /> },
-    { key: 'tier', title: t.tier, width: '18%', cell: (q) => t.tiers[q.tier] },
+    { key: 'tier', title: t.tier, width: '14%', cell: (q) => t.tiers[q.tier] },
     { key: 'goal', title: t.goal, cell: (q) => describeObjective(q.objective) },
     { key: 'rewards', title: t.rewards, width: '22%', cell: (q) => describeGrants(q.rewards) },
   ];
   return (
-    <Card flush>
-      <Table caption={t.tabs.quests} columns={columns} rows={raw.quests} rowKey={(q) => q.id} />
-    </Card>
+    <>
+      <p className="muted">
+        {t.questsNote} <a href={hrefOf('live', ['festivals'])}>{t.questsLink}</a>.
+      </p>
+      <Card flush>
+        <Table caption={t.tabs.quests} columns={columns} rows={raw.quests} rowKey={(q) => q.id} />
+      </Card>
+    </>
   );
 }

@@ -40,6 +40,15 @@ async function search(browser, options) {
   await page.getByRole('button', { name: 'Clear' }).click();
   await page.locator('tbody tr').first().waitFor();
   await visitor.settle();
+
+  // The navigation leads back to the whole list, and the field shows that nothing is searched any more.
+  await page.getByLabel('Search').fill(first);
+  await page.waitForFunction(() => window.location.hash.includes('q='));
+  await visitor.settle();
+  assert.equal(await page.locator('tbody .row-link').first().innerText(), first);
+  await page.getByRole('link', { name: 'Players' }).click();
+  await page.getByRole('button', { name: 'Next' }).waitFor();
+  assert.equal(await page.getByLabel('Search').inputValue(), '');
   await visitor.stop();
 }
 
@@ -147,7 +156,9 @@ async function refunds(browser, options) {
   await inDialog(page).getByLabel('Why is it refunded?').fill('Bought twice by accident');
   await visitor.picture('orders-refund');
   await visitor.inspect();
-  await inDialog(page).getByRole('button', { name: /^Refund \$/ }).click();
+  await inDialog(page)
+    .getByRole('button', { name: /^Refund \$/ })
+    .click();
   await visitor.sees('is refunded.');
   await page.getByRole('radio', { name: 'Refunded' }).check({ force: true });
   await visitor.settle();

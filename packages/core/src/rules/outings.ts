@@ -8,6 +8,7 @@ import { fail, need } from '../errors.ts';
 import { MINUTE } from '../time.ts';
 import { leaveEncounter } from './encounters.ts';
 import { finite, minutesUsedUp, quietNow } from './guards.ts';
+import { putUpQuests } from './quest-board.ts';
 
 function sunset(g: Engine): void {
   const o = g.s.outing;
@@ -43,6 +44,7 @@ export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
   if (quietNow(g)) fail('quietHours', 'The globe is sleeping now');
   if (minutesUsedUp(g)) fail('sleepy', 'That was a full day. The globe is resting');
   if (s.safety.requireHandshake && !cmd.together) fail('parentOnly', 'This adventure starts with two');
+  putUpQuests(g);
   s.outing = {
     startedAt: g.now,
     seenAt: g.now,

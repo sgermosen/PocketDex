@@ -39,9 +39,18 @@ describe('POST /v1/player/sync', () => {
     const phone = await world.parent();
     const before = await load(phone);
     world.clock.advance(12 * MINUTE);
-    const commands = phone.queue([starter(), { type: 'outing.start', together: true }, walk(500), { type: 'tick', activeMs: MINUTE }]);
+    const commands = phone.queue([
+      starter(),
+      { type: 'outing.start', together: true },
+      walk(500),
+      { type: 'tick', activeMs: MINUTE },
+    ]);
     const { body } = await phone.sync(before.rev, commands);
-    expect(body).toEqual({ rev: before.rev + 1, results: commands.map(({ id }) => ({ id, ok: true })), liveVersion: world.services.live.version });
+    expect(body).toEqual({
+      rev: before.rev + 1,
+      results: commands.map(({ id }) => ({ id, ok: true })),
+      liveVersion: world.services.live.version,
+    });
     const after = await load(phone);
     expect(after.rev).toBe(body.rev);
     expect(after.state.stats).toMatchObject({ meters: 500, stepMeters: 500, together: 1 });
@@ -59,7 +68,11 @@ describe('POST /v1/player/sync', () => {
     const phone = await world.parent();
     world.clock.advance(12 * MINUTE);
     const { rev } = await load(phone);
-    const commands = phone.queue([{ type: 'outing.start', together: false }, walk(300), { type: 'outing.start', together: false }]);
+    const commands = phone.queue([
+      { type: 'outing.start', together: false },
+      walk(300),
+      { type: 'outing.start', together: false },
+    ]);
     const first = await phone.sync(rev, commands);
     expect(first.body.results.map((r) => r.error)).toEqual([undefined, undefined, 'busy']);
     // the reply was lost in a tunnel
@@ -96,8 +109,16 @@ describe('POST /v1/player/sync', () => {
     const { body } = await second.sync(rev, second.queue([walk(200, 5 * MINUTE)]));
     expect(body).toMatchObject({ rev: rev + 2, results: [{ ok: true }], state: { stats: { meters: 500 } } });
     // the first phone finds out with its next request, even without commands
-    expect((await first.sync(rev + 1, [])).body).toMatchObject({ rev: rev + 2, results: [], state: { stats: { meters: 500 } } });
-    expect((await first.sync(rev + 2, [])).body).toEqual({ rev: rev + 2, results: [], liveVersion: world.services.live.version });
+    expect((await first.sync(rev + 1, [])).body).toMatchObject({
+      rev: rev + 2,
+      results: [],
+      state: { stats: { meters: 500 } },
+    });
+    expect((await first.sync(rev + 2, [])).body).toEqual({
+      rev: rev + 2,
+      results: [],
+      liveVersion: world.services.live.version,
+    });
   });
 
   it('sends the state back when a rule says no, and goes on with the next command', async () => {
@@ -114,7 +135,9 @@ describe('POST /v1/player/sync', () => {
     const { rev, state } = await load(phone);
     const start = world.clock.now();
     // four days without network: the phone plays with the seeds it has
-    const commands = [0, 1, 2, 3, 4].flatMap((day) => phone.queue([{ type: 'tick', activeMs: 0 }], start + day * 24 * HOUR));
+    const commands = [0, 1, 2, 3, 4].flatMap((day) =>
+      phone.queue([{ type: 'tick', activeMs: 0 }], start + day * 24 * HOUR),
+    );
     world.clock.advance(4 * 24 * HOUR + MINUTE);
     const { body } = await phone.sync(rev, commands);
     expect(body.results.every((r) => r.ok)).toBe(true);
@@ -123,7 +146,10 @@ describe('POST /v1/player/sync', () => {
     expect(Object.keys(seeds).sort()[1]).toBe(today);
     // seeds that were given out once stay the same for ever
     const [day] = Object.keys(state.seeds).sort().slice(-1);
-    const [stored] = await world.db.query<{ seed: number }>('SELECT seed FROM family_seeds s JOIN players p USING (family_id) WHERE p.id = $1 AND s.day = $2', [phone.id, day]);
+    const [stored] = await world.db.query<{ seed: number }>(
+      'SELECT seed FROM family_seeds s JOIN players p USING (family_id) WHERE p.id = $1 AND s.day = $2',
+      [phone.id, day],
+    );
     expect(stored!.seed).toBe(state.seeds[day!]);
   });
 
@@ -136,7 +162,11 @@ describe('POST /v1/player/sync', () => {
     const { body } = await phone.sync(rev, phone.queue([{ type: 'outing.start', together: false }, walk(100)]));
     expect(body.liveVersion).toBe(live.version);
     // 100 metres are worth one unit of experience, today three
-    const usual = execute((await load(await world.parent())).state, { type: 'outing.start', together: false }, { now: world.clock.now(), tz: 0, content: live.content });
+    const usual = execute(
+      (await load(await world.parent())).state,
+      { type: 'outing.start', together: false },
+      { now: world.clock.now(), tz: 0, content: live.content },
+    );
     if (!usual.ok) throw new Error(usual.message);
     const walked = execute(usual.state, walk(100), { now: world.clock.now(), tz: 0, content: live.content });
     expect(body.state?.xp).toBe(walked.ok ? walked.state.xp : -1);
@@ -148,8 +178,17 @@ describe('POST /v1/player/sync', () => {
     const kid = await world.kid(parent);
     world.clock.advance(12 * MINUTE);
     await kid.play(starter(), { type: 'outing.start', together: true }, walk(600), { type: 'outing.end' });
-    const ledger = await world.db.query<{ currency: string; delta: number; reason: string }>('SELECT currency, delta, reason FROM ledger WHERE player_id = $1 ORDER BY id', [kid.id]);
-    expect(ledger).toEqual(expect.arrayContaining([expect.objectContaining({ reason: 'opening', currency: 'buttons' }), expect.objectContaining({ reason: 'starter.choose', delta: 1 }), expect.objectContaining({ reason: 'campfire', currency: 'buttons' })]));
+    const ledger = await world.db.query<{ currency: string; delta: number; reason: string }>(
+      'SELECT currency, delta, reason FROM ledger WHERE player_id = $1 ORDER BY id',
+      [kid.id],
+    );
+    expect(ledger).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ reason: 'opening', currency: 'buttons' }),
+        expect.objectContaining({ reason: 'starter.choose', delta: 1 }),
+        expect.objectContaining({ reason: 'campfire', currency: 'buttons' }),
+      ]),
+    );
     const [day] = await world.db.query('SELECT day, meters, outings FROM player_days WHERE player_id = $1', [kid.id]);
     expect(day).toMatchObject({ meters: 600, outings: 1 });
   });
@@ -157,11 +196,24 @@ describe('POST /v1/player/sync', () => {
   it('takes up to 500 commands and half a megabyte', async () => {
     const phone = await world.parent();
     const { rev } = await load(phone);
-    const flags = (n: number, more = ''): Command[] => Array.from({ length: n }, (_, i) => ({ type: 'flag', key: `seen:${i % 20}${more}`, value: 1 }));
+    const flags = (n: number, more = ''): Command[] =>
+      Array.from({ length: n }, (_, i) => ({ type: 'flag', key: `seen:${i % 20}${more}`, value: 1 }));
     expect(await phone.sync(rev, phone.queue(flags(501)))).toMatchObject({ status: 400, error: 'invalid' });
-    const big = phone.queue(flags(500, 'x'.repeat(70))).map((q) => ({ ...q, id: `${q.id}-${'y'.repeat(64 - q.id.length - 1)}` }));
+    const big = phone
+      .queue(flags(500, 'x'.repeat(70)))
+      .map((q) => ({ ...q, id: `${q.id}-${'y'.repeat(64 - q.id.length - 1)}` }));
     // more than other routes allow, and most of it is refused by the rules one by one
-    expect((await phone.sync(rev, [...big.slice(0, 480)].map((q) => ({ ...q, cmd: { ...q.cmd, padding: 'z'.repeat(400) } as unknown as Command })))).status).toBe(200);
+    expect(
+      (
+        await phone.sync(
+          rev,
+          [...big.slice(0, 480)].map((q) => ({
+            ...q,
+            cmd: { ...q.cmd, padding: 'z'.repeat(400) } as unknown as Command,
+          })),
+        )
+      ).status,
+    ).toBe(200);
     const huge = big.map((q) => ({ ...q, cmd: { ...q.cmd, padding: 'z'.repeat(1000) } as unknown as Command }));
     expect(await phone.sync(rev, huge)).toMatchObject({ status: 413, error: 'tooLarge' });
   });
@@ -170,9 +222,26 @@ describe('POST /v1/player/sync', () => {
     const phone = await world.parent();
     const { rev } = await load(phone);
     const good = { id: 'command-1', at: world.clock.now(), tz: 0, cmd: { type: 'tick', activeMs: 0 } };
-    const bad = [{ ...good, id: 'x' }, { ...good, id: 'a b c d e f g' }, { ...good, tz: 900 }, { ...good, tz: 1.5 }, { ...good, at: -1 }, { ...good, at: '1' }, { ...good, cmd: null }, { ...good, cmd: {} }, { ...good, playerId: randomUUID() }];
-    for (const command of bad) expect(await phone.send('POST', '/v1/player/sync', { rev, commands: [command] }), JSON.stringify(command)).toMatchObject({ status: 400, error: 'invalid' });
-    expect(await phone.send('POST', '/v1/player/sync', { rev, commands: [], playerId: randomUUID() })).toMatchObject({ status: 400, error: 'invalid' });
+    const bad = [
+      { ...good, id: 'x' },
+      { ...good, id: 'a b c d e f g' },
+      { ...good, tz: 900 },
+      { ...good, tz: 1.5 },
+      { ...good, at: -1 },
+      { ...good, at: '1' },
+      { ...good, cmd: null },
+      { ...good, cmd: {} },
+      { ...good, playerId: randomUUID() },
+    ];
+    for (const command of bad)
+      expect(
+        await phone.send('POST', '/v1/player/sync', { rev, commands: [command] }),
+        JSON.stringify(command),
+      ).toMatchObject({ status: 400, error: 'invalid' });
+    expect(await phone.send('POST', '/v1/player/sync', { rev, commands: [], playerId: randomUUID() })).toMatchObject({
+      status: 400,
+      error: 'invalid',
+    });
     expect((await load(phone)).rev).toBe(rev);
   });
 });

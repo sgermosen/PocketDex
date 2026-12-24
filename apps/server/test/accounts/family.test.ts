@@ -1,3 +1,4 @@
+import type { Command } from '@game/core';
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { World } from '../support/world.ts';
@@ -12,9 +13,13 @@ afterAll(() => world?.close());
 describe("children's phones", () => {
   it('join with a code that works once', async () => {
     const parent = await world.parent();
-    const member = await parent.ok('POST /v1/family/kids', { body: { ...child(), nickname: 'Swift Otter', ageBand: 'little' } });
+    const member = await parent.ok('POST /v1/family/kids', {
+      body: { ...child(), nickname: 'Swift Otter', ageBand: 'little' },
+    });
     expect(member).toMatchObject({ role: 'kid', nickname: 'Swift Otter', ageBand: 'little' });
-    const { code, expiresAt } = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id: member.playerId } });
+    const { code, expiresAt } = await parent.ok('POST /v1/family/players/:id/pair-code', {
+      params: { id: member.playerId },
+    });
     expect(expiresAt).toBe(world.clock.now() + 10 * 60_000);
 
     const phone = world.phone('android');
@@ -36,7 +41,8 @@ describe("children's phones", () => {
     const { playerId: id } = await parent.ok('POST /v1/family/kids', { body: child() });
     const first = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id } });
     const second = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id } });
-    const pair = (code: string) => world.phone().call('POST /v1/auth/pair', { body: { code, deviceId: world.phone().deviceId } });
+    const pair = (code: string) =>
+      world.phone().call('POST /v1/auth/pair', { body: { code, deviceId: world.phone().deviceId } });
     expect(await pair(first.code)).toMatchObject({ error: 'code' });
     world.clock.advance(10 * 60_000);
     expect(await pair(second.code)).toMatchObject({ error: 'code' });
@@ -63,12 +69,18 @@ describe("children's phones", () => {
   it('are at most eight', async () => {
     const parent = await world.parent();
     for (let i = 0; i < 8; i++) await parent.ok('POST /v1/family/kids', { body: child() });
-    expect(await parent.call('POST /v1/family/kids', { body: child() })).toMatchObject({ status: 409, error: 'familyFull' });
+    expect(await parent.call('POST /v1/family/kids', { body: child() })).toMatchObject({
+      status: 409,
+      error: 'familyFull',
+    });
   });
 
   it('get their place only with a name from our list', async () => {
     const parent = await world.parent();
-    expect(await parent.call('POST /v1/family/kids', { body: { ...child(), nickname: 'Emma' } })).toMatchObject({ status: 400, error: 'invalid' });
+    expect(await parent.call('POST /v1/family/kids', { body: { ...child(), nickname: 'Emma' } })).toMatchObject({
+      status: 400,
+      error: 'invalid',
+    });
   });
 });
 
@@ -84,7 +96,14 @@ describe('second grown-up', () => {
     expect(family.members.map((m) => m.playerId).sort()).toEqual([parent.id, partner.id].sort());
 
     const third = world.phone();
-    const body = { ...person(), email: 'third@example.com', password: 'a good long password', work: await third.work(), deviceId: third.deviceId, familyCode: code };
+    const body = {
+      ...person(),
+      email: 'third@example.com',
+      password: 'a good long password',
+      work: await third.work(),
+      deviceId: third.deviceId,
+      familyCode: code,
+    };
     expect(await third.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
   });
 
@@ -93,10 +112,19 @@ describe('second grown-up', () => {
     const { playerId } = await parent.ok('POST /v1/family/kids', { body: child() });
     const forKid = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id: playerId } });
     const phone = world.phone();
-    const body = { ...person(), email: 'partner@example.com', password: 'a good long password', work: await phone.work(), deviceId: phone.deviceId, familyCode: forKid.code };
+    const body = {
+      ...person(),
+      email: 'partner@example.com',
+      password: 'a good long password',
+      work: await phone.work(),
+      deviceId: phone.deviceId,
+      familyCode: forKid.code,
+    };
     expect(await phone.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
     const forAdult = await parent.ok('POST /v1/family/invite');
-    expect(await phone.call('POST /v1/auth/pair', { body: { code: forAdult.code, deviceId: phone.deviceId } })).toMatchObject({ status: 403, error: 'code' });
+    expect(
+      await phone.call('POST /v1/auth/pair', { body: { code: forAdult.code, deviceId: phone.deviceId } }),
+    ).toMatchObject({ status: 403, error: 'code' });
   });
 });
 
@@ -122,14 +150,20 @@ describe('families', () => {
     expect((await parent.ok('GET /v1/me')).family.name).toBe('Family O’Hara 🌈');
     const rows = await world.db.query<{ row: string }>('SELECT to_jsonb(f)::TEXT AS row FROM families f');
     expect(rows.map((r) => r.row).join()).not.toContain('Hara');
-    expect(await parent.call('PATCH /v1/family', { body: { name: '<script>' } })).toMatchObject({ status: 400, error: 'invalid' });
+    expect(await parent.call('PATCH /v1/family', { body: { name: '<script>' } })).toMatchObject({
+      status: 400,
+      error: 'invalid',
+    });
   });
 
   it('need a confirmed address for children, codes and invitations when the server says so', async () => {
     const strict = await startWorld({ env: { EMAIL_VERIFICATION: 'required' } });
     try {
       const parent = await strict.parent();
-      expect(await parent.call('POST /v1/family/kids', { body: child() })).toMatchObject({ status: 403, error: 'emailUnverified' });
+      expect(await parent.call('POST /v1/family/kids', { body: child() })).toMatchObject({
+        status: 403,
+        error: 'emailUnverified',
+      });
       expect(await parent.call('POST /v1/family/invite')).toMatchObject({ status: 403, error: 'emailUnverified' });
       await strict.settled();
       await parent.ok('POST /v1/auth/verify-email', { body: { token: strict.token('verify', parent.email) } });
@@ -145,14 +179,20 @@ describe('safety settings', () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     const before = await kid.ok('GET /v1/player');
-    const safety = await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 750, trading: 'off', quietFrom: 19 * 60 } });
+    const safety = await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: kid.id },
+      body: { radiusM: 750, trading: 'off', quietFrom: 19 * 60 },
+    });
     expect(safety).toMatchObject({ radiusM: 750, trading: 'off', quietFrom: 19 * 60 });
     const after = await kid.ok('GET /v1/player');
     expect(after.state.safety).toEqual(safety);
     expect(after.rev).toBeGreaterThan(before.rev);
     expect(await parent.ok('GET /v1/family/players/:id/safety', { params: { id: kid.id } })).toEqual(safety);
     // nobody can walk around the world, not even with permission
-    const wild = await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 50_000 } });
+    const wild = await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: kid.id },
+      body: { radiusM: 50_000 },
+    });
     expect(wild.radiusM).toBeLessThanOrEqual(2_000);
   });
 
@@ -160,14 +200,21 @@ describe('safety settings', () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
-    const money = async () => Promise.all([parent, kid, partner].map(async (p) => (await p.ok('GET /v1/player')).state.safety)).then((all) => all.map((s) => `${s.purchases} ${s.monthlyCapCents}`));
+    const money = async () =>
+      Promise.all([parent, kid, partner].map(async (p) => (await p.ok('GET /v1/player')).state.safety)).then((all) =>
+        all.map((s) => `${s.purchases} ${s.monthlyCapCents}`),
+      );
     const [start] = await money();
     expect(new Set(await money()).size).toBe(1);
     expect(start).toMatch(/^off /);
     const cap = Number(start!.split(' ')[1]);
 
-    const put = (body: { purchases?: 'on' | 'off'; monthlyCapCents?: number }) => parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body });
-    expect(await put({ purchases: 'on', monthlyCapCents: cap + 500 })).toMatchObject({ purchases: 'on', monthlyCapCents: cap });
+    const put = (body: { purchases?: 'on' | 'off'; monthlyCapCents?: number }) =>
+      parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body });
+    expect(await put({ purchases: 'on', monthlyCapCents: cap + 500 })).toMatchObject({
+      purchases: 'on',
+      monthlyCapCents: cap,
+    });
     expect(new Set(await money())).toEqual(new Set([`on ${cap}`]));
     world.clock.advance(DAY - 1000);
     await world.services.families.applyDueRaises();
@@ -187,10 +234,47 @@ describe('safety settings', () => {
   it('of a grown-up cannot be changed by somebody who only sends a command', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
-    expect((await kid.play({ type: 'safety.update', patch: { radiusM: 2000 } })).results).toMatchObject([{ ok: false, error: 'parentOnly' }]);
-    const answer = await parent.play({ type: 'safety.update', patch: { purchases: 'on' } }, { type: 'safety.update', patch: { radiusM: 1250 } });
+    expect((await kid.play({ type: 'safety.update', patch: { radiusM: 2000 } })).results).toMatchObject([
+      { ok: false, error: 'parentOnly' },
+    ]);
+    const answer = await parent.play(
+      { type: 'safety.update', patch: { purchases: 'on' } },
+      { type: 'safety.update', patch: { radiusM: 1250 } },
+    );
     expect(answer.results).toMatchObject([{ ok: false, error: 'forbidden' }, { ok: true }]);
     expect(answer.state.safety).toMatchObject({ purchases: 'off', radiusM: 1250 });
+  });
+});
+
+describe('the live map', () => {
+  const liveMap = (on = true) => ({ modes: { gps: on, steps: true, stroll: true } });
+
+  it('needs a grown-up with a confirmed address, however somebody asks', async () => {
+    const strict = await startWorld({ env: { EMAIL_VERIFICATION: 'required' } });
+    try {
+      const parent = await strict.parent();
+      const command: Command = { type: 'safety.update', patch: liveMap() };
+      const byRequest = () =>
+        parent.call('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: liveMap() });
+      expect((await parent.play(command)).results).toMatchObject([{ ok: false, error: 'forbidden' }]);
+      expect(await byRequest()).toMatchObject({ status: 403, error: 'emailUnverified' });
+
+      await strict.db.query('UPDATE accounts SET verified_at = $2 WHERE player_id = $1', [parent.id, strict.clock.now()]);
+      const { results, state } = await parent.play(command);
+      expect(results).toMatchObject([{ ok: true }]);
+      expect(state.safety.modes.gps).toBe(true);
+      await parent.play({ type: 'safety.update', patch: liveMap(false) });
+      expect(await byRequest()).toMatchObject({ status: 200, body: liveMap() });
+    } finally {
+      await strict.close();
+    }
+  });
+
+  it('stays closed for children, whoever opens it', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    const safety = await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: liveMap() });
+    expect(safety.modes.gps).toBe(false);
   });
 });
 
@@ -199,12 +283,18 @@ describe('family report', () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     world.clock.advance(10 * 60_000);
-    const { results } = await kid.play({ type: 'outing.start', together: true }, { type: 'walk', meters: 400, ms: 300_000, mode: 'steps', ring: 1 }, { type: 'tick', activeMs: 60_000 });
+    const { results } = await kid.play(
+      { type: 'outing.start', together: true },
+      { type: 'walk', meters: 400, ms: 300_000, mode: 'steps', ring: 1 },
+      { type: 'tick', activeMs: 60_000 },
+    );
     expect(results.map((r) => r.error)).toEqual([undefined, undefined, undefined]);
     const report = await parent.ok('GET /v1/family/report', { query: { days: '3' } });
     expect(report.days).toBe(3);
     const days = report.members.find((m) => m.playerId === kid.id)!.days;
-    expect(days.map((d) => d.dayKey)).toEqual([2, 1, 0].map((n) => new Date(world.clock.now() - n * DAY).toISOString().slice(0, 10)));
+    expect(days.map((d) => d.dayKey)).toEqual(
+      [2, 1, 0].map((n) => new Date(world.clock.now() - n * DAY).toISOString().slice(0, 10)),
+    );
     expect(days[2]).toMatchObject({ meters: 400, minutes: 1 });
     expect(days[0]).toMatchObject({ meters: 0, minutes: 0, purified: 0, talks: 0 });
     expect(Object.keys(days[2]!).sort()).toEqual(['dayKey', 'meters', 'minutes', 'purified', 'talks']);

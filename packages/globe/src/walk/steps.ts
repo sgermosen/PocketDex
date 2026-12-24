@@ -1,9 +1,11 @@
 /** Steps and compass: the figure walks through the home map while the family walks anywhere. No position needed. */
+
 import type { AgeBand, Vec2 } from '@game/core';
 import { BALANCE } from '@game/core';
-import type { GlobeMap, WalkStep } from '../types.ts';
+import { hypot } from '../geometry/lines.ts';
 import { groundOf } from '../map/ground.ts';
-import { StepMaker, kmh, turnTo, turned, vectorOf } from './common.ts';
+import type { GlobeMap, WalkStep } from '../types.ts';
+import { kmh, StepMaker, turned, turnTo, vectorOf } from './common.ts';
 import { Slider } from './slide.ts';
 
 export interface StepSample {
@@ -54,7 +56,7 @@ export class StepWalker {
   constructor(map: GlobeMap, start: Vec2, options: StepWalkerOptions = {}) {
     this.steps = new StepMaker(map);
     this.radiusM = map.radiusM;
-    const far = Math.hypot(start.x, start.y);
+    const far = hypot(start.x, start.y);
     const inside = far > map.radiusM - 1 ? (map.radiusM - 1) / far : 1;
     this.slider = new Slider(groundOf(map), { x: start.x * inside, y: start.y * inside });
     this.strideM = options.strideM ?? M.strideM[options.ageBand ?? 'kid'];
@@ -81,7 +83,13 @@ export class StepWalker {
     // steps that arrive all at once after a pause of the app count, but the figure does not race across the map
     this.walk(Math.min(meters, M.maxGapS * M.strollSpeedMs));
     const counts = !this.tooFast && kmh(meters / seconds) <= M.hurryKmh;
-    return this.steps.make(this.slider.pos, this.slider.headingDeg, counts ? meters : 0, counts ? seconds * 1000 : 0, this.tooFast);
+    return this.steps.make(
+      this.slider.pos,
+      this.slider.headingDeg,
+      counts ? meters : 0,
+      counts ? seconds * 1000 : 0,
+      this.tooFast,
+    );
   }
 
   private turnCompass(headingDeg: number, seconds: number): void {

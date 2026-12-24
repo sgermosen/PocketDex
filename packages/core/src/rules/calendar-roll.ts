@@ -7,12 +7,12 @@ import type { Ctx } from '../commands.ts';
 import type { Engine } from '../engine.ts';
 import { FREE_RIDE_FLAG } from '../flags.ts';
 import { newDay } from '../player.ts';
-import { dailyQuests, syncEventQuests, weeklyBoard } from '../quests.ts';
+import { syncEventQuests } from '../quests.ts';
 import { hash32 } from '../rng.ts';
 import type { PlayerState } from '../state.ts';
 import { clockOfDay, DAY, dayKey, daysBetween, HOUR, weekOf } from '../time.ts';
 import { finishOuting } from './outings.ts';
-import { settleBoard, settleDaily } from './quest-board.ts';
+import { nextFamilyQuest, putUpQuests, settleBoard } from './quest-board.ts';
 
 /** Same list object when nothing is dropped: screens that watch it do not have to draw again. */
 const keep = <T>(list: T[], stays: (x: T) => boolean): T[] => (list.every(stays) ? list : list.filter(stays));
@@ -77,13 +77,27 @@ function rollDay(g: Engine): void {
   const { s } = g;
   const today = dayKey(g.ctx);
   if (!isNewDay(s, today)) return;
-  settleDaily(g);
   s.day = newDay(today);
-  if (s.light.current < BALANCE.light.sunrise) g.light(BALANCE.light.sunrise - s.light.current, 'sunrise');
-  s.quests.dayKey = today;
-  s.quests.daily = dailyQuests(g.c, s, today);
-  s.quests.dailyBonusClaimed = false;
+  // only a new player has none; later ones come with a walk and not with a day
+  if (!s.quests.page) putUpQuests(g);
+  forgetHours(g);
   g.emit({ type: 'day.new', dayKey: today });
+}
+
+/** The album keeps its dates, but nobody needs to know for ever at what hour a child was playing. */
+function forgetHours(g: Engine): void {
+  const { creatures, album, realms } = g.s;
+  const before = g.now - BALANCE.limits.exactTimesDays * DAY;
+  const noon = (time: number): number => clockOfDay(dayKey({ now: time, tz: g.ctx.tz })).now;
+  // noon to the millisecond is the mark of a date that was rounded before, in whatever time zone that was
+  const isExact = (time: number | undefined): time is number =>
+    time !== undefined && time < before && time % DAY !== DAY / 2;
+  // most of the time nothing is that old, so look at the plain state first: it is much faster than a draft
+  const plain = original(g.s)!;
+  for (const { uid, metAt } of Object.values(plain.creatures)) if (isExact(metAt)) creatures[uid]!.metAt = noon(metAt);
+  for (const [id, { firstAt }] of Object.entries(plain.album)) if (isExact(firstAt)) album[id]!.firstAt = noon(firstAt);
+  for (const [id, { clearedAt }] of Object.entries(plain.realms))
+    if (isExact(clearedAt)) realms[id]!.clearedAt = noon(clearedAt);
 }
 
 /** Without an account the phone makes its own seeds. */
@@ -99,9 +113,8 @@ function rollWeek(g: Engine): void {
   const { s, c } = g;
   const week = weekOf(s.day.dayKey);
   if (s.quests.weekKey !== week) {
-    settleBoard(g, s.quests.weekly);
     s.quests.weekKey = week;
-    s.quests.weekly = weeklyBoard(c, week);
+    nextFamilyQuest(g, week);
     // one free ride a week. It does not pile up, and bought ones do not replace it
     const ride = c.items.find((i) => i.effect.type === 'ride');
     if (ride && !(s.flags[FREE_RIDE_FLAG] && s.bag[ride.id])) {

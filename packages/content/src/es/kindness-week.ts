@@ -1,0 +1,55 @@
+/**
+ * Festival 12 in Spanish.
+ *
+ * - The English says "tell nobody". We never ask a child to keep a secret, so here a good deed is done "sin firma" and whistling.
+ * - The week lasts two weeks. That is now a joke: it is that kind.
+ * - "Capa" is a cape and a ply: "doble capa" stands on toilet paper and suits a hero. "Buen ojo": a good eye, and a kind one.
+ * - Caperoll (capa, rollo) and Ascensorry (ascensor) work by themselves.
+ */
+import type { FestivalText } from '../translate.ts';
+
+export const festival: FestivalText = {
+  name: 'La Semana Amable',
+  tagline: 'Haz algo bonito y sal silbando',
+  description: 'Alguien barrió la escalera, alguien dejó galletas en la puerta y nadie confiesa. Una semana de favores sin firma, tan amable que dura dos.',
+  quests: {
+    'kw-1': { title: 'Un deseo de regalo', text: 'Visita 3 pozos de los deseos. Tú pides, y la sorpresa se la lleva otra persona.' },
+    'kw-2': { title: 'Habrá sido el viento', text: 'Ayuda a 6 Brumigos. Si preguntan quién fue, mira las nubes.' },
+    'kw-3': { title: 'Alguien lo está buscando', text: 'Sal de paseo. Si ves un guante perdido, ponlo bien alto para que lo encuentren.' },
+    'kw-4': { title: 'Dos bajo el mismo paraguas', text: 'Haz 4 cosas con alguien que quieres. Cambien de lado: los hombros se mojan por turnos.' },
+    'kw-5': { title: 'Llueve, pero encima de ti no', text: 'Ayuda a 5 Brumigos del festival. Después mira quién camina a tu lado.' },
+  },
+  creatures: {
+    // ------------------------------------------------------------ quiet favours
+    caperoll: {
+      moment: 'Nació cuando alguien cambió el rollo de papel higiénico y ni siquiera presumió. Hasta el día de hoy no sabemos quién fue.',
+      mischief: 'Corre por toda la casa con su capa blanca. Cuanto más larga la capa, más chiquito el héroe.',
+      gift: 'Aparece justo cuando una voz grita desde el baño: "¡No hay papeeel!".',
+      askTogether: '¿A quién podríamos darle hoy una sorpresa bonita?',
+      trick: 'Ventisca de doble capa',
+    },
+    kindspector: {
+      moment: 'Nació el día en que el rollo vacío se volvió telescopio y descubrió, a lo lejos, seis paquetes y solo dos manos.',
+      mischief: 'Se esconde detrás de un poste y, en cuanto ve un favor, grita: "¡Ajá!".',
+      gift: 'Ve qué paquete está a punto de caerse, y ya lo tiene bien agarrado.',
+      askTogether: '¿Qué favor te hicieron sin decírtelo, y cómo te diste cuenta?',
+      trick: '¡Qué buen ojo!',
+    },
+    // ------------------------------------------------------------ holding the door
+    ascensorry: {
+      moment: 'Nació en el ascensor, cuando alguien muy amable quiso abrirle la puerta a la vecina... y apretó el botón de cerrar.',
+      mischief: 'Se cierra leeento, leeento, mientras la vecina y tú se miran con cara de "perdón".',
+      gift: 'Vuelve a bajar, abre de par en par y dice: "¿Lo intentamos otra vez?".',
+      askTogether: '¿Cuándo quisiste ayudar y todo salió al revés?',
+      trick: 'Perdón, piso equivocado',
+    },
+    // ------------------------------------------------------------ sharing the umbrella
+    shelterella: {
+      moment: 'Nació debajo de un paraguas para una sola persona. Eran dos, con un hombro mojado cada una.',
+      mischief: 'Camina despacito a propósito, para que la lluvia dure un poco más.',
+      gift: 'Se inclina hacia la persona más pequeña y dice: "No te preocupes, que de mi lado casi no llueve".',
+      askTogether: '¿Quién más cabe bajo nuestro paraguas si nos apretamos?',
+      trick: 'Un paso grande, dos chiquitos',
+    },
+  },
+};

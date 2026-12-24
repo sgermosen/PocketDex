@@ -13,11 +13,11 @@ import { celesta, glockenspiel, kalimba, marimba, musicBox, timpani, vibraphone 
 import { clarinet, recorder } from '../instruments/winds.ts';
 import type { Effect } from './kit.ts';
 import { Canvas, effect } from './kit.ts';
-import { munch, slide } from './mini-games.ts';
+import { munch, slide } from './mini-game.ts';
 import { rustle, thump, whoosh } from './nature.ts';
 import type { Syllable } from './throat.ts';
 import { speak } from './throat.ts';
-import { HAPPY } from './voices.ts';
+import { HAPPY } from './voice.ts';
 
 /** Small creatures on the benches, none of them together: everybody starts, sings and stops in an own way. */
 export function crowd(random: Random, people: number, says: readonly Syllable[], spread: number): Mono {

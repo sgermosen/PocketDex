@@ -9,9 +9,17 @@ import { MemoryLocal } from './support/memory.ts';
 // keys and signatures come from OpenSSL, as in the build; the app checks them with its own library
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const KEY = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64');
-const seal = (payload: string, key = privateKey): SignedManifest => ({ payload, signature: sign(null, Buffer.from(payload), key).toString('base64'), keyId: 'test' });
+const seal = (payload: string, key = privateKey): SignedManifest => ({
+  payload,
+  signature: sign(null, Buffer.from(payload), key).toString('base64'),
+  keyId: 'test',
+});
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
-const file = (path: string, text: string): AssetFile => ({ path, sha256: sha256(text), bytes: Buffer.byteLength(text) });
+const file = (path: string, text: string): AssetFile => ({
+  path,
+  sha256: sha256(text),
+  bytes: Buffer.byteLength(text),
+});
 
 const CONTENT: Record<string, string> = {
   'models/pebblo.glb': 'the model of Pebblo',
@@ -21,7 +29,11 @@ const CONTENT: Record<string, string> = {
 };
 const manifest = (content = CONTENT, version = '1'): AssetManifest => {
   const files = Object.entries(content).map(([path, text]) => file(path, text));
-  return { version, createdAt: 1_000, packs: [{ id: 'puddle-harbor', bytes: files.reduce((n, f) => n + f.bytes, 0), files }] };
+  return {
+    version,
+    createdAt: 1_000,
+    packs: [{ id: 'puddle-harbor', bytes: files.reduce((n, f) => n + f.bytes, 0), files }],
+  };
 };
 
 describe('the signed list', () => {
@@ -32,23 +44,36 @@ describe('the signed list', () => {
   });
   it('is refused with a wrong signature', () => {
     const other = generateKeyPairSync('ed25519');
-    expect(() => openManifest(seal(text, other.privateKey), KEY)).toThrowError(expect.objectContaining({ code: 'signature' }));
+    expect(() => openManifest(seal(text, other.privateKey), KEY)).toThrowError(
+      expect.objectContaining({ code: 'signature' }),
+    );
   });
   it('is refused when a single letter was changed', () => {
     const signed = seal(text);
-    expect(() => openManifest({ ...signed, payload: text.replace('puddle', 'muddle') }, KEY)).toThrowError(expect.objectContaining({ code: 'signature' }));
+    expect(() => openManifest({ ...signed, payload: text.replace('puddle', 'muddle') }, KEY)).toThrowError(
+      expect.objectContaining({ code: 'signature' }),
+    );
   });
   it('is refused with a broken or empty signature, or without a key', () => {
     for (const signature of ['', 'AAAA', 'not base64!'])
-      expect(() => openManifest({ payload: text, signature, keyId: 'x' }, KEY)).toThrowError(expect.objectContaining({ code: 'signature' }));
+      expect(() => openManifest({ payload: text, signature, keyId: 'x' }, KEY)).toThrowError(
+        expect.objectContaining({ code: 'signature' }),
+      );
     expect(() => openManifest(seal(text), '')).toThrowError(expect.objectContaining({ code: 'signature' }));
   });
   it('never lets a file leave its folder, even when it is signed', () => {
     for (const path of ['../../game.db', '/etc/passwd', 'models/../../x.glb', 'models/x.exe', 'file:///x.glb', ''])
-      expect(() => openManifest(seal(JSON.stringify(manifest({ [path]: 'x' }))), KEY)).toThrowError(expect.objectContaining({ code: 'manifest' }));
+      expect(() => openManifest(seal(JSON.stringify(manifest({ [path]: 'x' }))), KEY)).toThrowError(
+        expect.objectContaining({ code: 'manifest' }),
+      );
   });
   it('is refused when it is signed but not a list', () => {
-    for (const payload of ['no json', '{}', '{"version":"1","createdAt":1}', '{"version":"1","createdAt":1,"packs":[{"id":"a"}]}'])
+    for (const payload of [
+      'no json',
+      '{}',
+      '{"version":"1","createdAt":1}',
+      '{"version":"1","createdAt":1,"packs":[{"id":"a"}]}',
+    ])
       expect(() => openManifest(seal(payload), KEY)).toThrowError(expect.objectContaining({ code: 'manifest' }));
   });
 });
@@ -60,7 +85,8 @@ class Disk implements PackFiles {
   readonly parts = new Map<string, string>();
   readonly loads: string[] = [];
   free = 1e12;
-  has = (name: string, bytes: number): boolean => Buffer.byteLength(this.ready.get(name) ?? '') === bytes && this.ready.has(name);
+  has = (name: string, bytes: number): boolean =>
+    Buffer.byteLength(this.ready.get(name) ?? '') === bytes && this.ready.has(name);
   async load({ url }: { url: string }, name: string): Promise<void> {
     this.loads.push(url);
     const text = this.web.get(url);

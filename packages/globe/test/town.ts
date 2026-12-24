@@ -1,6 +1,6 @@
 /** A hand-made town for tests and pictures: river, old centre, parks, footpaths and a few hundred to many thousand houses. */
 import type { AtlasPack, LatLng, RoadClass, SpotKind } from '@game/core';
-import { Rng, atlasPacks, project, unproject } from '@game/core';
+import { atlasPacks, project, Rng, unproject } from '@game/core';
 import type { Box } from '../src/geometry/lines.ts';
 import { cutLineToBox } from '../src/geometry/lines.ts';
 import { centreOf, contains } from '../src/geometry/rings.ts';
@@ -44,11 +44,22 @@ export function makeTown(radiusM: number, options: { seed?: number; dense?: bool
       const cy = warpY((i + 0.5) * BLOCK, (j + 0.5) * BLOCK);
       const d = Math.hypot(cx, cy);
       const roll = rng.next();
-      const what = wet(cx, cy, 34) ? 'river' : i === 0 && j === 1 ? 'square' : (i === -2 || i === -1) && j === 0 ? 'park' : roll < 0.09 ? 'park' : !options.dense && d > radiusM * 0.72 && roll < 0.5 ? 'field' : 'houses';
+      const what = wet(cx, cy, 34)
+        ? 'river'
+        : i === 0 && j === 1
+          ? 'square'
+          : (i === -2 || i === -1) && j === 0
+            ? 'park'
+            : roll < 0.09
+              ? 'park'
+              : !options.dense && d > radiusM * 0.72 && roll < 0.5
+                ? 'field'
+                : 'houses';
       kind.set(`${i},${j}`, what);
     }
   }
-  const same = (i: number, j: number, k: number, l: number, what: string): boolean => kind.get(`${i},${j}`) === what && kind.get(`${k},${l}`) === what;
+  const same = (i: number, j: number, k: number, l: number, what: string): boolean =>
+    kind.get(`${i},${j}`) === what && kind.get(`${k},${l}`) === what;
 
   // streets follow the lattice; every third one is major; inside double parks they become paths
   const line = (fixed: number, alongX: boolean): void => {
@@ -93,15 +104,30 @@ export function makeTown(radiusM: number, options: { seed?: number; dense?: bool
   // blocks
   for (const [key, what] of kind) {
     const [i, j] = key.split(',').map(Number) as [number, number];
-    const at = (s: number, t: number): [number, number] => [warpX((i + s) * BLOCK, (j + t) * BLOCK), warpY((i + s) * BLOCK, (j + t) * BLOCK)];
+    const at = (s: number, t: number): [number, number] => [
+      warpX((i + s) * BLOCK, (j + t) * BLOCK),
+      warpY((i + s) * BLOCK, (j + t) * BLOCK),
+    ];
     const [cx, cy] = at(0.5, 0.5);
     if (Math.hypot(cx, cy) > reach) continue;
     if (what === 'park') {
       const e = 0.075;
       const w = same(i, j, i - 1, j, 'park') ? 0 : e;
       const r = same(i, j, i + 1, j, 'park') ? 1 : 1 - e;
-      town.parks.push([...at(w, e), ...at(0.5, e), ...at(r, e), ...at(r, 0.5), ...at(r, 1 - e), ...at(0.5, 1 - e), ...at(w, 1 - e), ...at(w, 0.5)]);
-      town.roads.push({ c: 'path', p: [...at(0, 0), ...at(0.24, 0.3), ...at(0.4, 0.62), ...at(0.68, 0.74), ...at(1, 1)] });
+      town.parks.push([
+        ...at(w, e),
+        ...at(0.5, e),
+        ...at(r, e),
+        ...at(r, 0.5),
+        ...at(r, 1 - e),
+        ...at(0.5, 1 - e),
+        ...at(w, 1 - e),
+        ...at(w, 0.5),
+      ]);
+      town.roads.push({
+        c: 'path',
+        p: [...at(0, 0), ...at(0.24, 0.3), ...at(0.4, 0.62), ...at(0.68, 0.74), ...at(1, 1)],
+      });
       town.roads.push({ c: 'path', p: [...at(0, 1), ...at(0.2, 0.8), ...at(0.4, 0.62)] });
       town.spots.push({ x: at(0.7, 0.3)[0], y: at(0.7, 0.3)[1], k: rng.next() < 0.5 ? 'playground' : 'garden' });
       if (i === -2) {
@@ -113,11 +139,35 @@ export function makeTown(radiusM: number, options: { seed?: number; dense?: bool
         town.water.push(pond);
       }
     } else if (what === 'square') {
-      town.spots.push({ x: at(0.32, 0.4)[0], y: at(0.32, 0.4)[1], k: 'plaza' }, { x: at(0.75, 0.25)[0], y: at(0.75, 0.25)[1], k: 'library' });
-      town.buildings.push({ h: 19, p: [...at(0.58, 0.42), ...at(0.86, 0.42), ...at(0.86, 0.58), ...at(0.76, 0.58), ...at(0.76, 0.84), ...at(0.66, 0.84), ...at(0.66, 0.58), ...at(0.58, 0.58)] });
-      for (const [a, b, c, d] of [[0, 0.5, 0.5, 0.36], [0.5, 0, 0.42, 0.5], [0.42, 0.5, 0.5, 1]] as const) town.roads.push({ c: 'path', p: [...at(a, b), ...at(c, d)] });
+      town.spots.push(
+        { x: at(0.32, 0.4)[0], y: at(0.32, 0.4)[1], k: 'plaza' },
+        { x: at(0.75, 0.25)[0], y: at(0.75, 0.25)[1], k: 'library' },
+      );
+      town.buildings.push({
+        h: 19,
+        p: [
+          ...at(0.58, 0.42),
+          ...at(0.86, 0.42),
+          ...at(0.86, 0.58),
+          ...at(0.76, 0.58),
+          ...at(0.76, 0.84),
+          ...at(0.66, 0.84),
+          ...at(0.66, 0.58),
+          ...at(0.58, 0.58),
+        ],
+      });
+      for (const [a, b, c, d] of [
+        [0, 0.5, 0.5, 0.36],
+        [0.5, 0, 0.42, 0.5],
+        [0.42, 0.5, 0.5, 1],
+      ] as const)
+        town.roads.push({ c: 'path', p: [...at(a, b), ...at(c, d)] });
     } else if (what === 'field') {
-      if (rng.next() < 0.6) town.roads.push({ c: 'path', p: [...at(0, rng.next()), ...at(0.35, 0.45), ...at(0.7, 0.5), ...at(1, rng.next())] });
+      if (rng.next() < 0.6)
+        town.roads.push({
+          c: 'path',
+          p: [...at(0, rng.next()), ...at(0.35, 0.45), ...at(0.7, 0.5), ...at(1, rng.next())],
+        });
       if (rng.next() < 0.4) town.buildings.push(house(rng, at, 0.5, 0.75, 16, 11, 7));
     } else if (what === 'houses') {
       const alley = rng.next() < 0.3;
@@ -130,9 +180,18 @@ export function makeTown(radiusM: number, options: { seed?: number; dense?: bool
           if (side >= 2 && (s < 0.26 || s > 0.74)) continue;
           if (rng.next() < (inner ? 0.05 : 0.16)) continue;
           const depth = 0.135 + rng.next() * 0.015;
-          const [u, v] = side === 0 ? [s, depth] : side === 1 ? [s, 1 - depth] : side === 2 ? [depth, s] : [1 - depth, s];
+          const [u, v] =
+            side === 0 ? [s, depth] : side === 1 ? [s, 1 - depth] : side === 2 ? [depth, s] : [1 - depth, s];
           const wide = BLOCK * step * (inner ? 0.82 : 0.62);
-          const b = house(rng, at, u, v, side < 2 ? wide : 11, side < 2 ? 11 : wide, inner ? rng.range(6, 15) : rng.range(4, 8));
+          const b = house(
+            rng,
+            at,
+            u,
+            v,
+            side < 2 ? wide : 11,
+            side < 2 ? 11 : wide,
+            inner ? rng.range(6, 15) : rng.range(4, 8),
+          );
           const c = centreOf(b.p);
           if (!wet(c.x, c.y, 12)) town.buildings.push(b);
         }
@@ -143,23 +202,40 @@ export function makeTown(radiusM: number, options: { seed?: number; dense?: bool
 }
 
 /** Rectangle or L shape that follows the direction of its block. */
-function house(rng: Rng, at: (s: number, t: number) => [number, number], u: number, v: number, w: number, d: number, h: number): Town['buildings'][number] {
+function house(
+  rng: Rng,
+  at: (s: number, t: number) => [number, number],
+  u: number,
+  v: number,
+  w: number,
+  d: number,
+  h: number,
+): Town['buildings'][number] {
   const [x, y] = at(u, v);
   const [x2, y2] = at(u + 0.05, v);
   const a = Math.atan2(y2 - y, x2 - x) + rng.range(-0.03, 0.03);
   const [c, s] = [Math.cos(a), Math.sin(a)];
   const hw = (w / 2) * rng.range(0.85, 1);
   const hd = (d / 2) * rng.range(0.85, 1.05);
-  const shape = rng.next() < 0.2 ? [-hw, -hd, hw, -hd, hw, hd * 0.2, hw * 0.2, hd * 0.2, hw * 0.2, hd, -hw, hd] : [-hw, -hd, hw, -hd, hw, hd, -hw, hd];
+  const shape =
+    rng.next() < 0.2
+      ? [-hw, -hd, hw, -hd, hw, hd * 0.2, hw * 0.2, hd * 0.2, hw * 0.2, hd, -hw, hd]
+      : [-hw, -hd, hw, -hd, hw, hd, -hw, hd];
   const p: number[] = [];
-  for (let i = 0; i < shape.length; i += 2) p.push(x + shape[i]! * c - shape[i + 1]! * s, y + shape[i]! * s + shape[i + 1]! * c);
+  for (let i = 0; i < shape.length; i += 2)
+    p.push(x + shape[i]! * c - shape[i + 1]! * s, y + shape[i]! * s + shape[i + 1]! * c);
   return { h, p };
 }
 
 /** Convex cut of an outline at a box, as a map server does it. */
 function cutRing(ring: number[], box: Box): number[] {
   let p = ring;
-  for (const [axis, limit, sign] of [[0, box.x0, 1], [0, box.x1, -1], [1, box.y0, 1], [1, box.y1, -1]] as const) {
+  for (const [axis, limit, sign] of [
+    [0, box.x0, 1],
+    [0, box.x1, -1],
+    [1, box.y0, 1],
+    [1, box.y1, -1],
+  ] as const) {
     const out: number[] = [];
     for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
       const a = (p[j + axis]! - limit) * sign;
@@ -175,7 +251,8 @@ function cutRing(ring: number[], box: Box): number[] {
   return p;
 }
 
-const LATITUDE = (row: number, n: number): number => (Math.atan(Math.sinh(Math.PI * (1 - (2 * row) / n))) * 180) / Math.PI;
+const LATITUDE = (row: number, n: number): number =>
+  (Math.atan(Math.sinh(Math.PI * (1 - (2 * row) / n))) * 180) / Math.PI;
 
 /** Region packs as the server delivers them: cut at the tile borders and rounded to whole metres. */
 export function packsOf(town: Town, center: LatLng, radiusM: number, how: { whole?: boolean } = {}): AtlasPack[] {
@@ -194,8 +271,12 @@ export function packsOf(town: Town, center: LatLng, radiusM: number, how: { whol
       return out;
     };
     const round = (p: number[]): number[] => p.map(Math.round);
-    const lines = (p: number[]): number[][] => (how.whole ? [move(p)].filter((m) => cutLineToBox(m, box).length) : cutLineToBox(move(p), box));
-    const rings = (p: number[]): number[][] => (how.whole ? [move(p)].filter((m) => cutRing(m, box).length >= 6) : [cutRing(move(p), box)].filter((r) => r.length >= 6));
+    const lines = (p: number[]): number[][] =>
+      how.whole ? [move(p)].filter((m) => cutLineToBox(m, box).length) : cutLineToBox(move(p), box);
+    const rings = (p: number[]): number[][] =>
+      how.whole
+        ? [move(p)].filter((m) => cutRing(m, box).length >= 6)
+        : [cutRing(move(p), box)].filter((r) => r.length >= 6);
     return {
       id,
       origin,
@@ -205,7 +286,9 @@ export function packsOf(town: Town, center: LatLng, radiusM: number, how: { whol
       buildings: town.buildings.flatMap((b) => {
         const p = move(b.p);
         const c = centreOf(p);
-        return contains([0, 0, size.x, 0, size.x, size.y, 0, size.y], c.x, c.y) ? [{ h: Math.round(b.h), p: round(p) }] : [];
+        return contains([0, 0, size.x, 0, size.x, size.y, 0, size.y], c.x, c.y)
+          ? [{ h: Math.round(b.h), p: round(p) }]
+          : [];
       }),
       spots: town.spots.flatMap((s) => {
         const [x, y] = move([s.x, s.y]) as [number, number];

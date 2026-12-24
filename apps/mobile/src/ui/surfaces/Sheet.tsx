@@ -125,5 +125,5 @@ const styles = StyleSheet.create({
     boxShadow: `inset 0px 2px 0px ${colours.woodLight}, 0px 2px 3px rgba(74,42,18,0.3)`,
   },
   hole: { width: 5, height: 5, borderRadius: 3, backgroundColor: colours.woodDeep },
-  below: { position: 'absolute', top: '100%', left: 0, right: 0, height: 80, backgroundColor: colours.paper },
+  below: { position: 'absolute', top: '100%', marginTop: -4, left: 0, right: 0, height: 84, backgroundColor: colours.paper },
 });

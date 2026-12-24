@@ -14,7 +14,7 @@ import { gradeOf } from '../ribbon.ts';
 import { spawnWindow, wildAt, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
-import { needOuting, ringOf, share } from './guards.ts';
+import { metEnoughAtHome, needOuting, ringOf, share } from './guards.ts';
 import { putBack } from './trails.ts';
 
 const P = BALANCE.purify;
@@ -33,6 +33,7 @@ interface Met {
   mistShare: number;
   /** Paid for before, or a gift. */
   free: boolean;
+  atHome?: boolean;
   stageId?: StageId;
 }
 
@@ -55,9 +56,9 @@ function meetPersonal(g: Engine, id: string): Met {
   const p = g.s.personal.find((x) => x.id === id);
   need(p, 'notFound', 'It has moved on');
   g.s.personal = g.s.personal.filter((x) => x.id !== id);
-  const { speciesId, prismatic, size, ring, kind, stageId } = p;
+  const { speciesId, prismatic, size, ring, kind, stageId, atHome = false, mistShare = 1 } = p;
   const free = kind === 'stage' || kind === 'trail';
-  return { speciesId, prismatic, size, ring, kind, mistShare: p.mistShare ?? 1, free, ...(stageId ? { stageId } : {}) };
+  return { speciesId, prismatic, size, ring, kind, mistShare, free, atHome, ...(stageId ? { stageId } : {}) };
 }
 
 function offerCharms(g: Engine, species: Species, count: number): ElementId[] {
@@ -79,9 +80,11 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
 
   const met = cmd.from.kind === 'wild' ? meetWild(g, cmd.from) : meetPersonal(g, cmd.from.id);
   const species = g.species(met.speciesId);
-  const fromSofa = cmd.mode === 'stroll' && !s.safety.gentle && !g.ctx.sandbox && met.kind !== 'stage';
-  if (fromSofa && s.day.strollPurified >= BALANCE.limits.strollPurifyPerDay) fail('strollCap', 'The rest are waiting outside');
   if (!met.free) {
+    if (cmd.mode === 'stroll' || met.atHome) {
+      if (metEnoughAtHome(g)) fail('strollCap', 'The rest are waiting outside');
+      s.day.strollPurified++;
+    }
     const cost = BALANCE.light.cost[species.rarity];
     if (s.light.current < cost) fail('notEnoughLight', 'Your lantern needs more Light');
     g.light(-cost, 'spend');
@@ -228,7 +231,6 @@ export function purifySeal(g: Engine, cmd: CommandOf<'purify.seal'>): void {
   s.stats.purified++;
   s.stats.ribbons++;
   s.day.purified++;
-  if (e.mode === 'stroll') s.day.strollPurified++;
   if (s.outing) {
     s.outing.purified.push(species.id);
     if (isNew) s.outing.newPages++;

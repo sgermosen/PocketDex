@@ -53,10 +53,13 @@ const sha256 = (data: string | Buffer): Buffer => createHash('sha256').update(da
 const needsProof: ReadonlySet<string> = new Set(PROOF_ROUTES);
 
 export const devProof = (requestHash: Buffer, key = DEV_INTEGRITY_KEY): string =>
-  Buffer.from(JSON.stringify({ kind: 'dev', mac: createHmac('sha256', key).update(requestHash).digest('base64url') })).toString('base64url');
+  Buffer.from(
+    JSON.stringify({ kind: 'dev', mac: createHmac('sha256', key).update(requestHash).digest('base64url') }),
+  ).toString('base64url');
 
 export function solve({ challenge, difficulty }: ChallengeResponse): WorkAnswer {
-  for (let i = 0; ; i++) if (zeroBits(sha256(`${challenge}:${i}`)) >= difficulty) return { challenge, answer: String(i) };
+  for (let i = 0; ; i++)
+    if (zeroBits(sha256(`${challenge}:${i}`)) >= difficulty) return { challenge, answer: String(i) };
 }
 
 /** Phones of one test all come from different networks, unless a test wants the opposite. */
@@ -86,9 +89,17 @@ export class Phone {
   }
 
   /** Any request. Signed when somebody is logged in on this phone. */
-  async send<T = unknown>(method: string, path: string, body?: unknown, options: Tampering & { needsProof?: boolean } = {}): Promise<Answer<T>> {
+  async send<T = unknown>(
+    method: string,
+    path: string,
+    body?: unknown,
+    options: Tampering & { needsProof?: boolean } = {},
+  ): Promise<Answer<T>> {
     const text = body === undefined ? '' : JSON.stringify(body);
-    const headers: Record<string, string> = { ...(text ? { 'content-type': 'application/json' } : {}), [HEADERS.client]: `${this.platform}/1.0.0` };
+    const headers: Record<string, string> = {
+      ...(text ? { 'content-type': 'application/json' } : {}),
+      [HEADERS.client]: `${this.platform}/1.0.0`,
+    };
     const token = options.token ?? this.session?.token;
     if (token) {
       const signed = options.signedBody === undefined ? text : JSON.stringify(options.signedBody);
@@ -103,7 +114,8 @@ export class Phone {
         createHmac('sha256', options.secret ?? this.session?.secret ?? '')
           .update(request)
           .digest('base64url');
-      const proof = options.proof === undefined ? (options.needsProof ? devProof(sha256(request)) : null) : options.proof;
+      const proof =
+        options.proof === undefined ? (options.needsProof ? devProof(sha256(request)) : null) : options.proof;
       if (proof !== null) headers[HEADERS.integrity] = proof;
     }
     const reply = await this.app.inject({
@@ -115,11 +127,19 @@ export class Phone {
     });
     const json = String(reply.headers['content-type'] ?? '').startsWith('application/json');
     const answer = (json && reply.body ? JSON.parse(reply.body) : reply.body) as T;
-    return { status: reply.statusCode, body: answer, error: reply.statusCode >= 400 ? (answer as ApiError).error : undefined, headers: reply.headers };
+    return {
+      status: reply.statusCode,
+      body: answer,
+      error: reply.statusCode >= 400 ? (answer as ApiError).error : undefined,
+      headers: reply.headers,
+    };
   }
 
   /** One route of the contract. */
-  call<R extends RouteId>(route: R, { body, params, query, ...tampering }: CallOptions<R> = {}): Promise<Answer<RouteReply<R>>> {
+  call<R extends RouteId>(
+    route: R,
+    { body, params, query, ...tampering }: CallOptions<R> = {},
+  ): Promise<Answer<RouteReply<R>>> {
     const [method, path] = routeUrl(route, params, query);
     return this.send<RouteReply<R>>(method, path, body, { needsProof: needsProof.has(route), ...tampering });
   }
@@ -150,7 +170,9 @@ export class Phone {
   /** Loads, plays, and returns the state of the server. */
   async play(...cmds: Command[]): Promise<PlayerResponse & { results: SyncResponse['results'] }> {
     const before = await this.ok('GET /v1/player');
-    const { results } = await this.ok('POST /v1/player/sync', { body: { rev: before.rev, commands: this.queue(cmds) } });
+    const { results } = await this.ok('POST /v1/player/sync', {
+      body: { rev: before.rev, commands: this.queue(cmds) },
+    });
     return { ...(await this.ok('GET /v1/player')), results };
   }
 }

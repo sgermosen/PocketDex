@@ -6,12 +6,13 @@ import type { ItemEffect } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import { FREE_RIDE_FLAG } from '../flags.ts';
+import type { Ring } from '../ids.ts';
 import { targetOf } from '../objectives.ts';
 import { lightCap } from '../player.ts';
 import { currentStage, stageProgress } from '../saga.ts';
 import { rideGuests } from '../spawn.ts';
 import { MINUTE } from '../time.ts';
-import { needOuting } from './guards.ts';
+import { metEnoughAtHome, needOuting } from './guards.ts';
 
 type EffectOf<T extends ItemEffect['type']> = Extract<ItemEffect, { type: T }>;
 
@@ -83,16 +84,25 @@ function finder(g: Engine, e: EffectOf<'finder'>): void {
   g.events.push({ type: 'boost', stat: 'finder', until });
 }
 
-/** Brings the visitor that the player chose. Nothing here is left to luck: rides can be bought. */
+/** Somebody comes to the door. Refused when they would have to wait until tomorrow: the ride stays in the bag. */
+function invite(g: Engine, speciesId: string, ring: Ring): void {
+  if (metEnoughAtHome(g)) fail('strollCap', 'The rest are waiting outside');
+  if (!g.personal({ speciesId, kind: 'called', ring, stay: 'waiting', atHome: true })) {
+    fail('notReady', 'First say hello to somebody who is waiting');
+  }
+}
+
+/**
+ * Brings the visitor that the player chose. Nothing here is left to luck: rides can be bought. A visitor is a better
+ * one and not one more, because it counts like everybody who is met without walking.
+ */
 function ride(g: Engine, e: EffectOf<'ride'>, wish: string | undefined): void {
   const { s } = g;
   needOuting(g);
   const guests = rideGuests(g.c, s, g.ctx, e.ring);
   const guest = wish ?? guests[0];
   if (!guest || !guests.includes(guest)) return fail('notReady', 'This visitor is not on today’s list');
-  if (!g.personal({ speciesId: guest, kind: 'called', ring: e.ring, stay: 'waiting' })) {
-    fail('notReady', 'First say hello to somebody who is waiting');
-  }
+  invite(g, guest, e.ring);
   s.day.uses[`guest:${guest}`] = 1;
   // the free ride of the week goes first, so that a bought one is never lost
   delete s.flags[FREE_RIDE_FLAG];
@@ -105,9 +115,7 @@ function memory(g: Engine): void {
   const missing = friends.filter((x) => !g.s.album[x.id]?.purified);
   const pool = missing.length ? missing : friends;
   if (!pool.length) fail('notReady', 'No festival memories yet');
-  if (!g.personal({ speciesId: g.rng('memory').pick(pool).id, kind: 'called', ring: 1, stay: 'waiting' })) {
-    fail('notReady', 'First say hello to somebody who is waiting');
-  }
+  invite(g, g.rng('memory').pick(pool).id, 1);
 }
 
 /** Opens the walking goals of the current stage. */

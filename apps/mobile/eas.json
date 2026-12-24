@@ -1,0 +1,41 @@
+{
+  "cli": { "appVersionSource": "local", "promptToConfigurePushNotifications": false },
+  "build": {
+    "base": {
+      "env": { "EXPO_NO_TELEMETRY": "1", "EAS_PROJECT_ID": "" }
+    },
+    "development": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": { "gradleCommand": ":app:assembleDebug" },
+      "ios": { "buildConfiguration": "Debug" },
+      "env": { "APP_VARIANT": "development" }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "APP_VARIANT": "development",
+        "EXPO_PUBLIC_API_URL": "https://staging.example.com",
+        "EXPO_PUBLIC_STORE": "sandbox"
+      }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "env": {
+        "BUILD_NUMBER": "1",
+        "EXPO_PUBLIC_API_URL": "https://play.example.com",
+        "EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT": ""
+      }
+    },
+    "production-without-location": {
+      "extends": "production",
+      "env": { "LOCATION": "off" }
+    }
+  },
+  "submit": {
+    "production": { "android": { "track": "internal" } }
+  }
+}

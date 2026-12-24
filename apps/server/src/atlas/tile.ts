@@ -1,4 +1,4 @@
-/** Web-mercator tiles at zoom 12, the unit in which maps are asked for: 50 to 95 square kilometres where people live. */
+/** Web-mercator tiles at zoom 12, the unit in which maps are asked for: 95 km² at the equator, 43 in Munich, 24 in Oslo. */
 import type { LatLng } from '@game/core';
 import { M_PER_DEG, project } from '@game/core';
 import type { Box } from './geometry.ts';

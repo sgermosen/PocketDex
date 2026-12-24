@@ -43,7 +43,8 @@
   white-space: nowrap;
 }
 
-.table .cell-tight {
+.table .cell-tight,
+.table .cell-time {
   width: 1%;
   white-space: nowrap;
 }
@@ -51,10 +52,6 @@
 /* A button must not make its row taller than the others. */
 .table td .button-small {
   margin-block: -5px;
-}
-
-.table-fixed {
-  table-layout: fixed;
 }
 
 .table-top td {
@@ -119,6 +116,22 @@
 @media (max-width: 1180px) {
   .table .cell-minor {
     display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .table .cell-minor-upright {
+    display: none;
+  }
+
+  .table .cell-time {
+    width: auto;
+    white-space: normal;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 10px;
   }
 }
 

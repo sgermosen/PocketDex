@@ -77,7 +77,8 @@ export interface MatchSetup {
     playerId: string;
     name: string;
     snacks: number;
-    team: Array<{ uid: string; speciesId: SpeciesId; level: number; hearts: number; nickname?: string }>;
+    /** Without the names that children invent: a lane may belong to another family. The app adds its own by uid. */
+    team: Array<{ uid: string; speciesId: SpeciesId; level: number; hearts: number }>;
   }>;
   foes: Array<{ speciesId: SpeciesId; level: number; toughness?: number }>;
 }

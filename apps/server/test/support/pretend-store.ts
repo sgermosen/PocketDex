@@ -21,7 +21,10 @@ export class PretendStore implements StoreVerifier {
   checks = 0;
 
   /** Somebody pays in the store. */
-  pay({ orderId, productId }: Pick<CreateOrderResponse, 'orderId' | 'productId'>, { pending = false } = {}): GoogleReceipt {
+  pay(
+    { orderId, productId }: Pick<CreateOrderResponse, 'orderId' | 'productId'>,
+    { pending = false } = {},
+  ): GoogleReceipt {
     const purchaseToken = randomUUID();
     this.bills.set(purchaseToken, { orderId, productId, transactionId: `GPA.${randomUUID()}`, pending });
     return { provider: 'google', productId, purchaseToken };

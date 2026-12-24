@@ -1,7 +1,14 @@
 /** The parts of a pretend phone that only a browser needs: storage, files, touch and reminders. */
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import type { AssetSource, HapticsService, LocalStorage, NotificationService, Permission, SecureStorage } from '../../contracts/services.ts';
+import type {
+  AssetSource,
+  HapticsService,
+  LocalStorage,
+  NotificationService,
+  Permission,
+  SecureStorage,
+} from '../../contracts/services.ts';
 import type { PackFiles } from '../assets/packs.ts';
 import { diary, write } from './diary.ts';
 
@@ -46,9 +53,18 @@ export const local: LocalStorage = {
 
 const loaded = new Map<string, Uint8Array>();
 const kept = new Map<string, { bytes: number; uri: string }>();
-const TYPES: Record<string, string> = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', json: 'application/json' };
+const TYPES: Record<string, string> = {
+  glb: 'model/gltf-binary',
+  webp: 'image/webp',
+  png: 'image/png',
+  json: 'application/json',
+};
 const toUri = (bytes: Uint8Array, name: string): string =>
-  URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream' }));
+  URL.createObjectURL(
+    new Blob([bytes as Uint8Array<ArrayBuffer>], {
+      type: TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream',
+    }),
+  );
 
 export const packFiles = (fetch: (url: string, init: RequestInit) => Promise<Response>): PackFiles => ({
   has: (name, bytes) => kept.get(name)?.bytes === bytes,

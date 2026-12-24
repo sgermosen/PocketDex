@@ -2,8 +2,8 @@
 
 import type { Species } from '@game/core';
 import { ELEMENTS, MOODS, RARITIES } from '@game/core';
-import { useEffect, useMemo, useState } from 'react';
-import { setQuery, usePlace } from '../../hooks/use-route.ts';
+import { useEffect, useMemo } from 'react';
+import { setQuery, usePlace, useSearchText } from '../../hooks/use-route.ts';
 import { homeOf, title } from '../../lib/names.ts';
 import { RarityName } from '../../parts/rarity.tsx';
 import { SpeciesDot } from '../../parts/species-dot.tsx';
@@ -48,7 +48,7 @@ const orAll = (values: readonly string[]): Array<Option<string>> => [
 
 export function CreatureTable({ raw, linkTo }: BrowserProps) {
   const { query } = usePlace();
-  const [text, setText] = useState(query.q ?? '');
+  const [text, setText] = useSearchText();
   const filters = Object.fromEntries(FILTERS.map((f) => [f, query[f]]).filter(([, v]) => v)) as Filters;
   const key = JSON.stringify(filters);
   const found = useMemo(() => findCreatures(raw.species, JSON.parse(key) as Filters), [raw, key]);
@@ -66,7 +66,7 @@ export function CreatureTable({ raw, linkTo }: BrowserProps) {
     />
   );
   const columns: Array<Column<Species>> = [
-    { key: 'no', title: t.number, number: true, width: '64px', cell: (s) => <span className="muted">{s.no}</span> },
+    { key: 'no', title: t.number, number: true, tight: true, cell: (s) => <span className="muted">{s.no}</span> },
     {
       key: 'name',
       title: t.creature,
@@ -94,10 +94,7 @@ export function CreatureTable({ raw, linkTo }: BrowserProps) {
             type="search"
             placeholder={t.searchHint}
             value={text}
-            onChange={(value) => {
-              setText(value);
-              setQuery({ q: value.trim() || undefined });
-            }}
+            onChange={setText}
           />
         </div>
         {select('home', [{ value: '', label: t.all }, ...homes])}
@@ -119,12 +116,7 @@ export function CreatureTable({ raw, linkTo }: BrowserProps) {
             icon="search"
             title={t.noneFits}
             action={
-              <Button
-                onClick={() => {
-                  setText('');
-                  setQuery(Object.fromEntries(FILTERS.map((f) => [f, undefined])));
-                }}
-              >
+              <Button onClick={() => setQuery(Object.fromEntries(FILTERS.map((f) => [f, undefined])))}>
                 {t.clear}
               </Button>
             }

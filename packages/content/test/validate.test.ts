@@ -1,20 +1,7 @@
 import type { RawContent } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { rawContent, validateContent } from '../src/index.ts';
-
-/** Breaks a copy of the real data and returns what the check says about it. */
-function problemsAfter(breakIt: (raw: RawContent) => unknown, language = 'en'): string[] {
-  const raw = JSON.parse(JSON.stringify(rawContent)) as RawContent;
-  breakIt(raw);
-  return validateContent(raw, language)
-    .filter((p) => p.level === 'error')
-    .map((p) => `${p.where}: ${p.message}`);
-}
-const first = <T>(list: T[], fits: (x: T) => boolean = () => true): T => {
-  const found = list.find(fits);
-  if (!found) throw new Error('The shipped content has no example for this test');
-  return found;
-};
+import { first, problemsAfter } from './support/break.ts';
 
 describe('the shipped content', () => {
   it('has no errors', () => {
@@ -86,7 +73,8 @@ describe('the check refuses', () => {
     [
       'a festival present that no quest gives',
       (raw) => {
-        for (const quest of raw.events.flatMap((e) => e.quests)) quest.rewards = quest.rewards.filter((g) => g.type !== 'cosmetic');
+        for (const quest of raw.events.flatMap((e) => e.quests))
+          quest.rewards = quest.rewards.filter((g) => g.type !== 'cosmetic');
       },
       'is a festival present but no festival quest gives it',
     ],
@@ -137,6 +125,11 @@ describe('the shop stays kind', () => {
       'progress is never sold',
       (raw) => Object.assign(realPrice(raw), { grants: [{ type: 'buttons', amount: 500 }] }),
       'sells progress for money',
+    ],
+    [
+      'nothing in the family store runs out',
+      (raw) => Object.assign(realPrice(raw), { eventId: raw.events[0]!.id }),
+      'ends with a festival',
     ],
     [
       'random content is never sold',

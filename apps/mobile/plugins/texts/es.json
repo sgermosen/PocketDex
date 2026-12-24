@@ -1,0 +1,10 @@
+{
+  "camera": "Tus Brumigos aparecen justo delante de ti y se pueden leer los códigos de la familia. Lo que ve la cámara se queda en este teléfono.",
+  "motion": "Tus pasos te mueven por tu globo mágico. El juego solo los cuenta.",
+  "location": "Solo para adultos que activan el mapa en vivo. El lugar donde estás se queda en este teléfono.",
+  "locationNever": "Esta versión del juego nunca pregunta dónde estás.",
+  "savePhotos": "Guarda la foto que acabas de hacer con tus Brumigos.",
+  "readPhotos": "El juego nunca mira tus fotos.",
+  "microphone": "El juego nunca escucha. No necesita el micrófono.",
+  "faceId": "Muestra que es un adulto quien quiere abrir la puerta de los adultos."
+}

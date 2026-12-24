@@ -2,7 +2,8 @@ import type { AuditRow, StaffMember } from '@game/core';
 import { useClient } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { actionIcon, actionName, describeDetail, targetKind } from '../../lib/audit.ts';
-import { clockTime, date, timeZone } from '../../lib/format.ts';
+import { dateTime, timeZone } from '../../lib/format.ts';
+import { Email } from '../../parts/email.tsx';
 import { PlayerIdLink } from '../../parts/player-link.tsx';
 import { Card } from '../../ui/card.tsx';
 import { Id } from '../../ui/copy.tsx';
@@ -17,18 +18,14 @@ const columnsFor = (team: readonly StaffMember[]): ReadonlyArray<Column<AuditRow
   {
     key: 'when',
     title: t.when,
-    width: '15%',
-    cell: (row) => (
-      <span className="nowrap">
-        {date(row.at)}, <span className="nums">{clockTime(row.at)}</span>
-      </span>
-    ),
+    time: true,
+    cell: (row) => dateTime(row.at),
   },
-  { key: 'who', title: t.who, width: '19%', cell: (row) => <span className="break-word">{row.actor}</span> },
+  { key: 'who', title: t.who, width: '19%', cell: (row) => <Email address={row.actor} /> },
   {
     key: 'what',
     title: t.what,
-    width: '25%',
+    width: '23%',
     cell: (row) => (
       <span className="audit-what">
         <Icon name={actionIcon(row.action)} size={17} />
@@ -36,7 +33,7 @@ const columnsFor = (team: readonly StaffMember[]): ReadonlyArray<Column<AuditRow
       </span>
     ),
   },
-  { key: 'about', title: t.about, width: '15%', cell: (row) => <About row={row} team={team} /> },
+  { key: 'about', title: t.about, width: '17%', cell: (row) => <About row={row} team={team} /> },
   {
     key: 'detail',
     title: t.detail,
@@ -60,17 +57,19 @@ function About({ row, team }: { row: AuditRow; team: readonly StaffMember[] }) {
     case 'player':
       return (
         <>
-          {t.player} <PlayerIdLink id={target} />
+          <span className="about-kind">{t.player} </span>
+          <PlayerIdLink id={target} />
         </>
       );
     case 'order':
       return (
         <span className="nowrap">
-          {t.order} <Id value={target} />
+          <span className="about-kind">{t.order} </span>
+          <Id value={target} />
         </span>
       );
     case 'staff':
-      return <span className="break-word">{nameOf(target, team) ?? target}</span>;
+      return <Email address={nameOf(target, team) ?? target} />;
     case 'other':
       return <code className="break-word">{target}</code>;
     case undefined:

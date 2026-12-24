@@ -3,7 +3,7 @@
  * makes no difference to anybody: an afternoon outside would otherwise be thousands of them.
  */
 import type { Command, GameContent, PlayerState, QueuedCommand } from '@game/core';
-import { MINUTE, execute } from '@game/core';
+import { execute, MINUTE } from '@game/core';
 import { samePlayer } from './same.ts';
 
 export interface Entry extends QueuedCommand {
@@ -34,7 +34,8 @@ export function joined(first: Command, second: Command): Walk | Tick | null {
 }
 
 /** Metres towards the next Light depend on how a walk is cut while the lantern is full. Nobody can see that. */
-const alike = (a: PlayerState, b: PlayerState): boolean => a.light.current === b.light.current && samePlayer({ ...a, light: b.light }, b);
+const alike = (a: PlayerState, b: PlayerState): boolean =>
+  a.light.current === b.light.current && samePlayer({ ...a, light: b.light }, b);
 
 export class CommandQueue {
   private entries: Entry[];
@@ -93,14 +94,14 @@ export class CommandQueue {
 
   /**
    * Runs everything that is still waiting on another player state: the server has sent its own version. What is not
-   * possible there any more disappears, because the server would refuse it as well. parent: the session belongs to a
-   * grown-up, which is all that the server looks at.
+   * possible there any more disappears, because the server would refuse it as well. who: what the server knows about
+   * this session, a grown-up (parent) with a confirmed address.
    */
-  replay(state: PlayerState, content: GameContent, parent: boolean): PlayerState {
+  replay(state: PlayerState, content: GameContent, who: { parent: boolean; confirmed: boolean }): PlayerState {
     let player = state;
     this.beforeLast = null;
     this.entries = this.entries.filter((e) => {
-      const result = execute(player, e.cmd, { now: e.at, tz: e.tz, content, parent });
+      const result = execute(player, e.cmd, { now: e.at, tz: e.tz, content, ...who });
       if (!result.ok) return false;
       this.beforeLast = player;
       player = result.state;

@@ -211,13 +211,34 @@
   position: relative;
   align-self: end;
   height: 25px;
+  container-type: inline-size;
   color: var(--ink-3);
   font-size: 12.5px;
 }
 
-.year-months span {
+.year-months > span {
   position: absolute;
   padding-inline-start: 5px;
+}
+
+/* Three letters need about 32 pixels a month. */
+@container (max-width: 390px) {
+  .year-months > span > span {
+    display: none;
+  }
+}
+
+.year-foot {
+  min-height: 24px;
+}
+
+.year-foot .year-track span {
+  position: absolute;
+  top: 3px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  transform: translateX(-50%);
 }
 
 .year-name {
@@ -249,7 +270,7 @@
   border-radius: var(--radius);
 }
 
-.year-row:not(.year-head):hover {
+li.year-row:hover {
   background: var(--hover);
 }
 
@@ -387,15 +408,24 @@ a.chip {
 
 .bonus-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   margin-top: 12px;
 }
 
+/* Two lists above three colours. */
 .look-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 16px;
+}
+
+.look-fields > * {
+  grid-column: span 2;
+}
+
+.look-fields > :nth-child(-n + 2) {
+  grid-column: span 3;
 }
 
 .quest-path > li {
@@ -483,12 +513,6 @@ a.chip {
     grid-template-columns: minmax(180px, 0.42fr) minmax(160px, 1fr) minmax(100px, max-content) 42px;
     gap: 12px;
   }
-
-  /* One letter fits, three do not. */
-  .year-months span {
-    width: 2.1ch;
-    overflow: hidden;
-  }
 }
 
 @media (max-width: 900px) {
@@ -497,8 +521,19 @@ a.chip {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Preview and check above the form, the preview as a low strip. */
   .festival-aside {
     position: static;
+    order: -1;
+  }
+
+  .poster {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .poster > svg {
+    height: 100%;
   }
 
   .year-row {

@@ -219,6 +219,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     grants(at, o.grants);
     const real = o.price.currency === 'real';
     if (real !== (o.section === 'family')) error(at, 'real prices belong to the family store, buttons to the other shelves');
+    if (real && o.eventId) error(at, 'is sold for money and ends with a festival: nothing in the family store may run out');
     if (real && o.grants.some((g) => g.type === 'buttons' || g.type === 'thread' || g.type === 'light' || g.type === 'xp')) error(at, 'sells progress for money');
     if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'seed')) error(at, 'sells a mystery seed: random content is never sold');
     if (o.shortcut && !o.dailyCap) error(at, 'replaces walking and therefore needs a dailyCap');

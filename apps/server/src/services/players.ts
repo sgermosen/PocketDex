@@ -206,11 +206,17 @@ export class Players {
   apply(
     row: PlayerRow,
     cmd: Command,
-    when: { now?: number; tz?: number; parent?: boolean; content?: GameContent } = {},
+    when: { now?: number; tz?: number; parent?: boolean; confirmed?: boolean; content?: GameContent } = {},
   ): Result {
     const now = when.now ?? Math.max(this.base.clock.now(), row.guard.at);
     const content = when.content ?? this.live.content;
-    const result = execute(row.state, cmd, { now, tz: when.tz ?? row.guard.tz, content, parent: when.parent ?? false });
+    const result = execute(row.state, cmd, {
+      now,
+      tz: when.tz ?? row.guard.tz,
+      content,
+      parent: when.parent ?? false,
+      confirmed: when.confirmed ?? false,
+    });
     if (!result.ok) return result;
     row.booking.record(row.state, result.state, cmd, result.events);
     row.days.record(result.state, result.events);
@@ -219,9 +225,9 @@ export class Players {
     return result;
   }
 
-  /** A command of the server itself: gift, trade, purchase, refund. Throws when the rules say no. */
+  /** A command of the server itself: gift, trade, purchase, refund. The caller knows who asks. Throws when the rules say no. */
   give(row: PlayerRow, cmd: SystemCommand | Extract<Command, { type: 'safety.update' }>): GameEvent[] {
-    const result = this.apply(row, cmd, { parent: true });
+    const result = this.apply(row, cmd, { parent: true, confirmed: true });
     if (!result.ok) throw refuseGame(result.error, result.message);
     return result.events;
   }

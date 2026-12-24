@@ -1,8 +1,8 @@
 /** The game store of one phone together with a pretend server, clock and storage. */
 import type { Command, MemberRole, Result } from '@game/core';
 import { samePlayer } from '../../src/state/game/same.ts';
-import type { Game } from '../../src/state/game/store.ts';
 import { createGame } from '../../src/state/game/store.ts';
+import type { Game } from '../../src/state/game/types.ts';
 import { MemoryLocal } from './memory.ts';
 import { PretendServer } from './server.ts';
 import { ManualTime, settled } from './time.ts';
@@ -12,12 +12,19 @@ export class Phone {
   readonly server: PretendServer;
   readonly local: MemoryLocal;
   session: { playerId: string; role: MemberRole } | null = null;
+  /** The address of the account is confirmed. */
+  confirmed = false;
   testing: { sandbox: boolean } | null = null;
   game: Game;
   private ids = 0;
   private readonly name: string;
 
-  constructor({ server = new PretendServer(), time = new ManualTime(), local = new MemoryLocal(), name = 'a' }: Partial<Pick<Phone, 'server' | 'time' | 'local'>> & { name?: string } = {}) {
+  constructor({
+    server = new PretendServer(),
+    time = new ManualTime(),
+    local = new MemoryLocal(),
+    name = 'a',
+  }: Partial<Pick<Phone, 'server' | 'time' | 'local'>> & { name?: string } = {}) {
     this.server = server;
     this.time = time;
     this.local = local;
@@ -33,6 +40,7 @@ export class Phone {
       tz: () => 0,
       id: () => `${this.name}-command-${++this.ids}`,
       session: () => this.session,
+      confirmed: () => this.confirmed,
       timers: this.time,
       testing: () => this.testing,
     });

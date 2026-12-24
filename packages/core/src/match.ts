@@ -27,7 +27,7 @@ export const timingGrade = (timing: number): 'miss' | 'nice' | 'great' | 'perfec
 const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 
 export function createMatch(setup: MatchSetup, content: GameContent): Match {
-  const fighter = (key: string, speciesId: string, level: number, hearts: number, tough: number, name?: string): Fighter => {
+  const fighter = (key: string, speciesId: string, level: number, hearts: number, tough: number): Fighter => {
     const species = content.speciesById.get(speciesId);
     need(species, 'notFound', 'Unknown Brumigo');
     const s = statsOf(species, level, hearts);
@@ -35,7 +35,7 @@ export function createMatch(setup: MatchSetup, content: GameContent): Match {
     return {
       key,
       speciesId,
-      name: name ?? species.name,
+      name: species.name,
       element: species.element,
       level,
       courage,
@@ -47,11 +47,16 @@ export function createMatch(setup: MatchSetup, content: GameContent): Match {
     };
   };
   const crowd = 1 + (setup.lanes.length - 1) * B.laneToughness;
-  const foes = setup.foes.map((f, i) => fighter(String(i), f.speciesId, f.level, 0, (f.toughness ?? 1) * crowd));
+  const foes = setup.foes.map((f, i): Fighter => {
+    const { toughness = 1 } = f;
+    const foe = fighter(String(i), f.speciesId, f.level, 0, toughness * crowd);
+    // a guardian does not only sit there longer. More children on our side do not make anybody blow harder
+    return { ...foe, glow: foe.glow * toughness ** B.toughGlow };
+  });
   const lanes: Lane[] = setup.lanes.map((l) => ({
     playerId: l.playerId,
     name: l.name,
-    team: l.team.map((t) => fighter(t.uid, t.speciesId, t.level, t.hearts, 1, t.nickname)),
+    team: l.team.map((t) => fighter(t.uid, t.speciesId, t.level, t.hearts, 1)),
     active: 0,
     phase: l.team.length ? 'choose' : 'out',
     incoming: null,
@@ -212,8 +217,12 @@ export function playMatch(prev: Match, action: MatchAction): { match: Match; eve
 export const matchSeed = (state: PlayerState, stageId: string): number =>
   hash32(state.id, 'match', stageId, state.flags[matchFlag(stageId)] ?? 0);
 
-/** Setup of a solo match from the player's current team. */
+/**
+ * Setup of a solo match from the player's current team. Nothing is lost by losing: the others remember every try and
+ * sit down a little sooner.
+ */
 export function soloSetup(state: PlayerState, def: MatchDef, stageId: string): MatchSetup {
+  const patience = Math.max(B.easiest, 1 - (state.flags[matchFlag(stageId)] ?? 0) * B.easierPerTry);
   return {
     seed: matchSeed(state, stageId),
     lanes: [
@@ -223,13 +232,11 @@ export function soloSetup(state: PlayerState, def: MatchDef, stageId: string): M
         snacks: B.snacks,
         team: state.team.flatMap((uid) => {
           const c = state.creatures[uid];
-          return c
-            ? [{ uid, speciesId: c.speciesId, level: c.level, hearts: heartsOf(c.love), ...(c.nickname ? { nickname: c.nickname } : {}) }]
-            : [];
+          return c ? [{ uid, speciesId: c.speciesId, level: c.level, hearts: heartsOf(c.love) }] : [];
         }),
       },
     ],
-    foes: def.foes.map((f) => ({ speciesId: f.speciesId, level: f.level, ...(f.toughness ? { toughness: f.toughness } : {}) })),
+    foes: def.foes.map((f) => ({ speciesId: f.speciesId, level: f.level, toughness: (f.toughness ?? 1) * patience })),
   };
 }
 

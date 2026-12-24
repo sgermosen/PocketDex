@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 
+/** The files of the creature factory are all one unit high: to show something at its size, scale it by its height in metres. */
 export interface FoundModel {
   source: AssetSource;
-  /** Metres. */
+  /** Metres that it is tall in a real room. */
   height: number;
   /** Lengths of its clips in seconds. */
   clips: Record<string, number>;

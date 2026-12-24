@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { Queryable, Tx } from '../db/index.ts';
 import type { Base } from './base.ts';
 import { readCommand } from './command-schema.ts';
+import type { Families } from './families.ts';
 import { admit } from './guard.ts';
 import type { LiveStore } from './live.ts';
 import type { PlayerRow, Players } from './players.ts';
@@ -47,11 +48,13 @@ export class Sync {
   private readonly base: Base;
   private readonly players: Players;
   private readonly live: LiveStore;
+  private readonly families: Families;
 
-  constructor(base: Base, players: Players, live: LiveStore) {
+  constructor(base: Base, players: Players, live: LiveStore, families: Families) {
     this.base = base;
     this.players = players;
     this.live = live;
+    this.families = families;
   }
 
   run(session: PlayerSession, request: SyncRequest): Promise<SyncResponse> {
@@ -63,6 +66,11 @@ export class Sync {
       // the phone has to take over our state when it started from another one or calculated something else
       let replace = row.changed || request.rev !== row.rev || row.liveVersion !== this.live.version;
       let actions = 0;
+      const parent = session.role === 'adult';
+      const confirmed =
+        parent &&
+        request.commands.some((queued) => queued.cmd.type === 'safety.update') &&
+        (await this.families.isVerified(t, row.id));
 
       const results = request.commands.map((queued): Outcome => {
         const earlier = known.get(queued.id);
@@ -72,7 +80,7 @@ export class Sync {
         const tired = actions > TRUST.matchActions;
         const { refusal, corrected } = tired
           ? { refusal: { error: 'busy' } as Refusal, corrected: false }
-          : this.play(row, queued, session.role === 'adult');
+          : this.play(row, queued, { parent, confirmed });
         if (refusal?.rule) signals.set(refusal.rule, refusal.detail ?? queued.cmd.type);
         if (corrected) replace = true;
         const outcome: Outcome = refusal
@@ -99,7 +107,11 @@ export class Sync {
     });
   }
 
-  private play(row: PlayerRow, queued: QueuedCommand, parent: boolean): { refusal?: Refusal; corrected: boolean } {
+  private play(
+    row: PlayerRow,
+    queued: QueuedCommand,
+    who: { parent: boolean; confirmed: boolean },
+  ): { refusal?: Refusal; corrected: boolean } {
     const refuse = (error: GameErrorCode, rule?: SignalRule, detail?: string) => ({
       refusal: { error, ...(rule ? { rule } : {}), ...(detail ? { detail } : {}) },
       corrected: false,
@@ -117,7 +129,7 @@ export class Sync {
     const verdict = admit(row.guard, row.state, queued, cmd, this.base.clock.now());
     if (!verdict.ok) return refuse(verdict.error, verdict.rule, verdict.detail);
     try {
-      const result = this.players.apply(row, cmd, { now: verdict.now, tz: verdict.tz, parent });
+      const result = this.players.apply(row, cmd, { now: verdict.now, tz: verdict.tz, ...who });
       return result.ok ? { corrected: verdict.corrected } : refuse(result.error);
     } catch (error) {
       // the rules throw only for a mistake in our own code; one command must not block the player for ever

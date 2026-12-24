@@ -55,7 +55,10 @@ const rest = (prefix: string, value: object, known: readonly string[]): Fields =
     .filter(([key, v]) => !known.includes(key) && v !== undefined)
     .map(([key, v]) => [`${prefix}${key}`, typeof v === 'string' ? v : JSON.stringify(v)]);
 
-/** Quests are called by their title. If two share one, or it is still empty, only the id is clear. */
+/**
+ * Quests are called by their title. If two share one, or it is still empty, only the id is clear. Of several versions
+ * of a quest the last one gives the name.
+ */
 function questNames(quests: readonly QuestDef[]): (id: string) => string {
   const titles = new Map(quests.map((q) => [q.id, q.title]));
   const isClear = (text: string | undefined): boolean =>
@@ -129,7 +132,7 @@ export function compareFields(before: Fields, after: Fields): FieldChange[] {
 interface Kind<T> {
   area: Area;
   name: (entry: T) => string;
-  /** `versions` are the old and the new entry, so that both sides use the same names. */
+  /** `versions`: the new and then the old entry. Both sides use the same names, and the published ones are known. */
   fields: (entry: T, versions: readonly T[]) => Fields;
 }
 

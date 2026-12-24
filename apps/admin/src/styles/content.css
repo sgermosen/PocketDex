@@ -241,11 +241,8 @@
 
 .size-cell {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 16px;
+  grid-template-columns: 1fr 64px;
+  gap: 12px;
   align-items: center;
-}
-
-.size-cell .nums {
-  text-align: right;
+  padding-inline-start: 16px;
 }

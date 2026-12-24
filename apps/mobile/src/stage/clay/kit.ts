@@ -2,14 +2,14 @@
  * A little modelling kit for the furniture of the stage: soft, rounded, hand-made looking things out of a few numbers.
  * Everything ends up in one GLB document with vertex colours, one part per finish.
  */
-import type { GlbDocument, GlbMaterial, MeshPart } from '@game/glb';
+import type { GlbAnimation, GlbDocument, GlbMaterial, MeshPart } from '@game/glb';
 import { emptyDocument, hexToLinear } from '@game/glb';
 import type { V3 } from '../math.ts';
 import { clamp, mix, smooth } from '../math.ts';
 
-export type Finish = 'clay' | 'gloss' | 'metal' | 'cloth' | 'glow' | 'glass';
+export type Finish = 'clay' | 'gloss' | 'metal' | 'cloth' | 'ember' | 'glow' | 'glass';
 /** Everything that is neither lamp nor glass. */
-export const SOLID: readonly Finish[] = ['clay', 'gloss', 'metal', 'cloth'];
+export const SOLID: readonly Finish[] = ['clay', 'gloss', 'metal', 'cloth', 'ember'];
 /** '#rrggbb', linear light, or a colour for every point of the finished shape (position, normal). */
 export type Tint = string | V3 | ((at: V3, normal: V3) => string | V3);
 
@@ -22,6 +22,8 @@ export interface Placed {
   color: Tint;
   /** Darkens the lower part of the shape like a hand-painted shadow: 0 = not at all. */
   shade?: number;
+  /** Number of the joint that moves the whole shape, for figures with a skeleton. */
+  joint?: number;
 }
 
 const FINISHES: Record<Finish, Omit<GlbMaterial, 'name'>> = {
@@ -29,6 +31,8 @@ const FINISHES: Record<Finish, Omit<GlbMaterial, 'name'>> = {
   gloss: { roughness: 0.22, metallic: 0 },
   metal: { roughness: 0.36, metallic: 0.55 },
   cloth: { roughness: 0.95, metallic: 0 },
+  /** A warm light inside a figure that needs all of its parts in one material. */
+  ember: { roughness: 0.6, metallic: 0, emissive: [1, 0.5, 0.12] },
   glow: { roughness: 1, metallic: 0, emissive: [1, 1, 1] },
   glass: { roughness: 0.08, metallic: 0 },
 };
@@ -43,6 +47,7 @@ interface Bucket {
   normals: number[];
   colors: number[];
   indices: number[];
+  joints: number[];
 }
 
 const RAD = Math.PI / 180;
@@ -135,6 +140,15 @@ export interface Modeller {
   land(radius: number, height: (x: number, z: number) => number, look: Placed, rings?: number, segments?: number): Modeller;
   /** `only` picks finishes: things that shine or are made of glass need a material and a file of their own. */
   document(name: string, only?: readonly Finish[]): GlbDocument;
+  /** A figure: every shape hangs on its joint. */
+  figure(name: string, joints: readonly Joint[], clips: readonly GlbAnimation[]): GlbDocument;
+}
+export interface Joint {
+  name: string;
+  /** -1 = none. Parents come first. */
+  parent: number;
+  /** Where it sits in the standing figure. */
+  at: V3;
 }
 
 /** Smooth line through a few points. */
@@ -161,11 +175,11 @@ export function modeller(): Modeller {
   const buckets = new Map<Finish, Bucket>();
 
   function put(raw: Raw, look: Placed): Modeller {
-    const { at = [0, 0, 0], turn = [0, 0, 0], scale = 1, finish = 'clay', color, shade = 0.28 } = look;
+    const { at = [0, 0, 0], turn = [0, 0, 0], scale = 1, finish = 'clay', color, shade = 0.28, joint = 0 } = look;
     const size: V3 = typeof scale === 'number' ? [scale, scale, scale] : scale;
     let bucket = buckets.get(finish);
     if (!bucket) {
-      bucket = { positions: [], normals: [], colors: [], indices: [] };
+      bucket = { positions: [], normals: [], colors: [], indices: [], joints: [] };
       buckets.set(finish, bucket);
     }
     const first = bucket.positions.length / 3;
@@ -182,6 +196,7 @@ export function modeller(): Modeller {
       bucket.positions.push(...world);
       bucket.normals.push(...normal);
       bucket.colors.push(...light.map((v) => Math.round(clamp(v * dark, 0, 1) * 255)), 255);
+      bucket.joints.push(joint);
     });
     const mirrored = size[0] * size[1] * size[2] < 0;
     for (let i = 0; i < raw.indices.length; i += 3) {
@@ -322,6 +337,31 @@ export function modeller(): Modeller {
       doc.meshes.push({ name, parts });
       doc.nodes.push({ name, mesh: 0 });
       doc.roots.push(0);
+      return doc;
+    },
+
+    figure(name, joints, clips) {
+      const doc = kit.document(name);
+      [...buckets.values()].forEach((bucket, i) => {
+        const part = doc.meshes[0]!.parts[i]!;
+        part.joints = new Uint8Array(bucket.joints.length * 4);
+        part.weights = new Uint8Array(bucket.joints.length * 4);
+        bucket.joints.forEach((joint, v) => {
+          part.joints![v * 4] = joint;
+          part.weights![v * 4] = 255;
+        });
+      });
+      doc.nodes[0]!.skin = 0;
+      const inverseBind = new Float32Array(joints.length * 16);
+      joints.forEach(({ name: own, parent, at }, i) => {
+        const from = parent < 0 ? [0, 0, 0] : joints[parent]!.at;
+        const children = joints.flatMap((other, k) => (other.parent === i ? [k + 1] : []));
+        doc.nodes.push({ name: own, translation: [at[0] - from[0]!, at[1] - from[1]!, at[2] - from[2]!], ...(children.length ? { children } : {}) });
+        if (parent < 0) doc.roots.push(i + 1);
+        inverseBind.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -at[0], -at[1], -at[2], 1], i * 16);
+      });
+      doc.skins.push({ name: 'rig', joints: joints.map((_, i) => i + 1), inverseBind });
+      doc.animations.push(...clips);
       return doc;
     },
   };

@@ -116,7 +116,7 @@ async function start(): Promise<void> {
   useSession.subscribe((now, before) => {
     if (now.status !== before.status || now.problem !== before.problem) line();
   });
-  device.onMap((globe, packs) => world.useMap(globe, packs));
+  device.onMap((globe, packs) => world.setMap(globe, packs));
   // a grown-up has made the globe of this player smaller or larger
   useGame.subscribe((now, before) => {
     if (now.player.safety.radiusM === before.player.safety.radiusM || !useWorld.getState().map) return;
@@ -130,11 +130,11 @@ async function start(): Promise<void> {
     if (useDevice.getState().globe) {
       quietly(
         device.loadRegions().catch((error: unknown) => {
-          world.useMap(useDevice.getState().globe, []);
+          world.setMap(useDevice.getState().globe, []);
           throw error;
         }),
       );
-    } else world.useMap(null, []);
+    } else world.setMap(null, []);
     news();
   }, 50);
 }

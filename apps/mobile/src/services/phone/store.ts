@@ -31,7 +31,12 @@ const WAITS: ReadonlySet<string> = new Set([ErrorCode.Pending, ErrorCode.Deferre
 
 /** Apple writes the number in capitals. */
 function orderOf(purchase: Purchase): string | null {
-  const id = 'appAccountToken' in purchase ? purchase.appAccountToken : 'obfuscatedAccountIdAndroid' in purchase ? purchase.obfuscatedAccountIdAndroid : null;
+  const id =
+    'appAccountToken' in purchase
+      ? purchase.appAccountToken
+      : 'obfuscatedAccountIdAndroid' in purchase
+        ? purchase.obfuscatedAccountIdAndroid
+        : null;
   return id ? id.toLowerCase() : null;
 }
 function paidOrder(purchase: Purchase): PaidOrder | null {

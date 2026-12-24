@@ -1,6 +1,7 @@
-import type { BuiltFile } from '../page/main.ts';
 import { inherit } from '../look/inherit.ts';
-import type { Look } from '../look/types.ts';
+import type { Kind, Look } from '../look/types.ts';
+import type { ModelInfo } from '../export/info.ts';
+import type { BuiltFile } from '../page/main.ts';
 import type { PagePool } from './pages.ts';
 import { findRecipe, type Recipe, readRecipe } from './recipes.ts';
 import { type SpeciesFacts, worldHeight } from './species.ts';
@@ -9,16 +10,18 @@ import { type SpeciesFacts, worldHeight } from './species.ts';
 export const completeLook = (recipe: Recipe): Look =>
   inherit(readRecipe(recipe), (id) => readRecipe(findRecipe(id)));
 
-export async function makeCreature(
+const SINGULAR: Record<Kind, ModelInfo['kind']> = { creatures: 'creature', props: 'prop', avatar: 'avatar' };
+
+export async function makeModel(
   pool: PagePool,
   look: Look,
-  id: string,
+  { id, kind }: Pick<Recipe, 'id' | 'kind'>,
   species: SpeciesFacts | undefined,
 ): Promise<BuiltFile> {
-  return pool.run('creature', look, {
+  return pool.run('model', look, {
+    kind: SINGULAR[kind],
     id,
-    mood: species?.mood ?? 'gloomy',
-    trick: species?.trick ?? 'spin',
-    height: look.height ?? worldHeight(species),
+    height: look.height ?? (kind === 'creatures' ? worldHeight(species) : 1),
+    ...(species ? { mood: species.mood, trick: species.trick } : {}),
   });
 }

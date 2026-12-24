@@ -1,18 +1,18 @@
 /** The whole map as 3D documents: all at once, or piece by piece with pauses in between. */
 import type { PropSpec, RealmTheme, Vec2 } from '@game/core';
-import type { GlbDocument } from '@game/glb';
-import type { GlobeMap, MapChunk, MapModels, PropPlacement } from '../types.ts';
-import type { ModelLook } from './chunk.ts';
-import type { ChunkPlan, PlanOptions } from './plan.ts';
 import { distance, hash32 } from '@game/core';
+import type { GlbDocument } from '@game/glb';
 import { emptyDocument } from '@game/glb';
 import { groundOf } from '../map/ground.ts';
+import type { GlobeMap, MapChunk, MapModels, PropPlacement } from '../types.ts';
+import type { ModelLook } from './chunk.ts';
 import { chunkSteps, documentOf } from './chunk.ts';
 import { drawIsland } from './island.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
-import { Budget, LAZY_M, cellsOf } from './plan.ts';
-import { propPlacements } from './props.ts';
+import type { ChunkPlan, PlanOptions } from './plan.ts';
+import { Budget, cellsOf, LAZY_M } from './plan.ts';
+import { propSteps } from './props.ts';
 
 export interface MapModelOptions extends ModelLook, PlanOptions {
   /** Where the player is: chunks around get all details and come first. The middle of the globe if left out. */
@@ -50,10 +50,21 @@ function finish<T>(steps: Generator<unknown, T>): T {
 }
 
 /** One chunk without pauses. */
-export const buildChunk = (map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, focus?: Vec2, look?: ModelLook): MapChunk => finish(chunkSteps(map, theme, plan, focus, look));
+export const buildChunk = (
+  map: GlobeMap,
+  theme: RealmTheme,
+  plan: ChunkPlan,
+  focus?: Vec2,
+  look?: ModelLook,
+): MapChunk => finish(chunkSteps(map, theme, plan, focus, look));
 
 /** Yields finished pieces, the closest ones first, and pauses of work in between. Every step takes a few milliseconds. */
-export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): Generator<MapModelStep, MapModels> {
+export function* mapModelSteps(
+  map: GlobeMap,
+  theme: RealmTheme,
+  props: readonly PropSpec[],
+  options: MapModelOptions = {},
+): Generator<MapModelStep, MapModels> {
   const { focus = { x: 0, y: 0 }, shown } = options;
   const known = new Map(shown?.map((c) => [c.id, c]));
   const ground = known.size ? emptyDocument() : islandModel(map, theme, options);
@@ -64,9 +75,9 @@ export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly
   let placed: PropPlacement[] = [];
   for (const [i, cell] of cells.entries()) {
     const old = known.get(cell.id);
-    const plan = budget.next(cell, old?.detail);
+    const plan = budget.next(cell, old);
     const stale = old?.drawnFrom && cell.distance < STALE_NEAR_M && distance(old.drawnFrom, focus) > LAZY_M;
-    if (old && old.detail === plan.detail && old.triangles <= plan.limit && !stale) {
+    if (old && plan.keep && !stale) {
       budget.spend(old.triangles);
       continue;
     }
@@ -81,7 +92,13 @@ export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly
     yield { kind: 'chunk', chunk: step.value, left: cells.length - i - 1 };
     // the surroundings of the player are complete: now the decoration
     if (!known.size && i === Math.min(3, cells.length - 1)) {
-      placed = propPlacements(map, props);
+      const place = propSteps(map, props);
+      let next = place.next();
+      while (!next.done) {
+        yield WORK;
+        next = place.next();
+      }
+      placed = next.value;
       yield { kind: 'props', props: placed };
     }
   }
@@ -89,4 +106,9 @@ export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly
 }
 
 /** Everything at once: for tests, tools and small globes. */
-export const buildMapModels = (map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options?: MapModelOptions): MapModels => finish(mapModelSteps(map, theme, props, options));
+export const buildMapModels = (
+  map: GlobeMap,
+  theme: RealmTheme,
+  props: readonly PropSpec[],
+  options?: MapModelOptions,
+): MapModels => finish(mapModelSteps(map, theme, props, options));

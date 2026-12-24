@@ -1,4 +1,4 @@
-/** What a person cannot see on a picture: names for screen readers, headings, contrast and overflow. */
+/** What is easily missed on a picture: names for screen readers, headings, contrast, and text without enough room. */
 
 /** Runs inside the page. */
 function lookAround() {
@@ -9,6 +9,11 @@ function lookAround() {
   if (headings !== 1) problems.push(`${headings} main headings instead of one`);
   const { scrollWidth, clientWidth } = document.documentElement;
   if (scrollWidth > clientWidth) problems.push(`the page is ${scrollWidth - clientWidth} px too wide`);
+
+  for (const box of document.querySelectorAll('.table-scroll')) {
+    const more = box.scrollWidth - box.clientWidth;
+    if (more > 1) problems.push(`the table "${box.querySelector('caption')?.textContent}" is ${more} px too wide`);
+  }
 
   const numbers = (color) => {
     const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number);
@@ -32,11 +37,51 @@ function lookAround() {
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  const shorten = (element) => `"${element.textContent.trim().slice(0, 40)}"`;
+  /** Only the letters, without the empty rest of their box. */
+  const lettersOf = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+  };
+  /** Text that runs out of its table cell or card, or that something cuts off without an ellipsis. */
+  const withoutRoom = (elements) =>
+    elements.flatMap((element) => {
+      if (element.matches('textarea')) return [];
+      const letters = lettersOf(element);
+      const outside = (box) => letters.right > box.right + 1 || letters.left < box.left - 1;
+      const home = element.closest('td, th, .card, dialog');
+      if (home && outside(home.getBoundingClientRect())) return [`${shorten(element)} runs out of its place`];
+      for (let e = element; e && e !== document.body; e = e.parentElement) {
+        const style = getComputedStyle(e);
+        if (style.textOverflow === 'ellipsis' || style.overflowX === 'visible' || style.overflowX === 'auto') continue;
+        if (outside(e.getBoundingClientRect())) return [`${shorten(element)} is cut off`];
+      }
+      return [];
+    });
+  /** Labels of a chart that lie on top of each other. */
+  const labelsThatTouch = () =>
+    [...document.querySelectorAll('svg')].flatMap((svg) => {
+      const labels = [...svg.querySelectorAll('text')].filter(visible).map((text) => [text, lettersOf(text)]);
+      return labels.flatMap(([a, one], i) =>
+        labels
+          .slice(i + 1)
+          .filter(
+            ([, two]) => one.left < two.right && two.left < one.right && one.top < two.bottom && two.top < one.bottom,
+          )
+          .map(([b]) => `${shorten(a)} and ${shorten(b)} touch in a chart`),
+      );
+    });
+
   const modal = document.querySelector('dialog[open]');
-  const seen = new Set();
-  for (const element of (modal ?? document.body).querySelectorAll('*')) {
+  const texts = [...(modal ?? document.body).querySelectorAll('*')].filter((element) => {
     const own = [...element.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
-    if (!own || !visible(element) || element.closest(':disabled, [data-off], .visually-hidden, svg')) continue;
+    return own && visible(element) && !element.closest('.visually-hidden, option');
+  });
+  for (const problem of [...withoutRoom(texts), ...labelsThatTouch()]) problems.push(problem);
+  const seen = new Set();
+  for (const element of texts) {
+    if (element.closest(':disabled, [data-off], svg')) continue;
     const under = behind(element);
     if (!under) continue;
     const style = getComputedStyle(element);
@@ -58,7 +103,11 @@ async function inspectPage(page) {
   // The browser's own view for assistive technology: a control without a name has no text behind its role.
   const tree = await page.locator('body').ariaSnapshot();
   for (const line of tree.split('\n')) {
-    if (/^\s*- (button|link|textbox|searchbox|combobox|checkbox|switch|radio|tab|spinbutton|img|dialog)( \[.*\])?:?$/.test(line))
+    if (
+      /^\s*- (button|link|textbox|searchbox|combobox|checkbox|switch|radio|tab|spinbutton|img|dialog)( \[.*\])?:?$/.test(
+        line,
+      )
+    )
       problems.push(`something without a name: ${line.trim()}`);
   }
   return problems;

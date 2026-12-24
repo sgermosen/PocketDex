@@ -5,8 +5,8 @@ import type { Base } from '../services/base.ts';
 import { forgetExpiredSessions } from '../services/sessions.ts';
 import { forgetOldCommands } from '../services/sync.ts';
 
-/** How long the family report and the metrics may look back. */
-const REPORT_DAYS = 400;
+/** How far the family report looks back. Everything here is a promise of docs/legal: see DATA_MAP.md. */
+const REPORT_DAYS = 90;
 const SIGNAL_DAYS = 180;
 /** Phones without a session: long enough to register again after a holiday. */
 const DEVICE_DAYS = 60;

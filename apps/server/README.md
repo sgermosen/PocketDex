@@ -1,0 +1,141 @@
+# The game server
+
+One Node process: accounts of families, the state of every player, the family store, map packs, downloads and the API of the
+operations console. Everything important runs through the rules in `packages/core`; the server never decides a result itself.
+
+```bash
+npm run dev -w @game/server       # http://localhost:8787, embedded database in .data/, nothing to configure
+npm run cli -w @game/server       # keys, migrate, reconcile, create-admin <email>, seed-demo
+npx vitest run --project server   # tests; add a word to run only matching files
+npm run build -w @game/server     # dist/main.js and dist/cli.js with everything inside
+node infra/smoke.mjs http://localhost:8787 --register   # a whole visit against a running server
+```
+
+Settings are environment variables or lines in `/.env`; [.env.example](../../.env.example) explains all of them.
+
+## Where things are
+
+| Folder | What |
+|---|---|
+| `src/main.ts`, `src/app.ts` | The process; `buildApp(config, deps)` puts everything together and is what tests start |
+| `src/config.ts` | Reads the settings. In staging and production it refuses to start and lists the reasons |
+| `src/http/` | Route helper, signatures, limits, privacy guard, errors, log |
+| `src/routes/` | One file per area: which routes, who may call them, what a body looks like |
+| `src/services/` | What happens. `services/index.ts` puts them together |
+| `src/db/` | `query`, `tx`, `listen`, `notify` for PostgreSQL and the embedded PGlite; `migrations/` |
+| `src/jobs/` | Background work |
+| `src/integrity`, `store`, `atlas`, `mail` | Doors to Apple, Google, maps and mail behind the interfaces in `src/adapters.ts` |
+| `src/cli/` | One file per command |
+
+## Add a route
+
+A route exists in `ApiRoutes` (`packages/core/src/routes.ts`) first. The compiler then checks path, body, query and reply.
+An area is one file in `src/routes/` and one line in `AREAS` in `src/routes/index.ts`:
+
+```ts
+export const giftRoutes: Area = ({ router, services }) => {
+  const gifts = new Gifts(services.base, services.players, services.notices);
+
+  router.route('POST /v1/gifts', {
+    access: 'proof',                                          // public | player | adult | proof | a function of your own
+    body: z.strictObject({ to: uuid, emote: z.enum(EMOTES), item: z.string().max(80).optional() }),
+    limits: [{ by: 'family', max: 60, windowS: 3_600 }],      // by session, family, device or network
+    handler: ({ session, body }) => gifts.send(session, body),
+  });
+};
+```
+
+Before the handler runs, the helper has checked in this order: general limits, session, signature, nonce, role, limits of the
+route, the privacy guard, the schemas and, for all `PROOF_ROUTES`, the integrity proof.
+
+- **Say no** with `throw refuse('notFound')`; `refuseGame(error, message)` passes on a no of the rules. Codes: `API_ERROR_CODES` in core.
+- **Another family's id answers `notFound`**, never "forbidden": nobody learns that it exists.
+- Use `z.strictObject`, and a maximum for every text, list and number. Without a `params` schema `:id` must be a UUID.
+- **Whatever can be guessed**, such as a code or a password, runs inside `attempts.guess([[key, { max, windowS }]], attempt)`: wrong
+  guesses are counted in the database for all processes, and a hundred at the same moment count as a hundred.
+- **The console** brings its own session: `access` may be a function `(signed, network) => Promise<YourSession>`.
+- `reply` is there for headers and streams; return it when you have sent something yourself. `app` is there for WebSockets.
+
+## Change a player
+
+`services.players` is the only place that writes a player. State, revision, ledger and the numbers of the day always change together:
+
+```ts
+await base.db.tx(async (t) => {
+  const rows = await players.lock(t, [from, to]);             // always in the same order: nobody waits in a circle
+  players.give(rows.get(to)!, { type: 'sys.grant', grants, reason: 'gift' });   // throws when the rules say no
+  await players.save(t, rows.get(to)!, { tell: true });       // tell: the phones of this player ask for the new state
+});
+```
+
+- **Order of locks**: family (`families.lock`), then players, then everything else. `tx` tries again after a deadlock, so its function
+  must change nothing outside the database. Mails and similar things go into `t.afterCommit(() => ...)`.
+- Inside `tx` only `t` may be used; `db.query` throws there.
+- `apply()` returns the result of a command, `give()` throws. Commands of phones only arrive through `services.sync`.
+- Whatever enters or leaves a player is booked by itself. `npm run cli -w @game/server -- reconcile` proves it.
+
+## Tell phones and other processes
+
+`await notices.send(t, { topic: 'trade', players: [id] })` leaves with the commit and reaches every process; `notices.on(listener)`
+hears it. `{ ended: { session } }` means that open lines of this session have to be closed. A notice says only *that* something changed.
+
+`services.live` holds the live configuration. `live.content` is the content with all changes, `live.save(config, by)` checks it,
+gives it the next version and tells everybody. Never import `@game/content` directly for a decision.
+
+## Database
+
+- Migrations are `src/db/migrations/NNN_name.sql`: **001-009** foundation, **010-019** friends, gifts, trades, co-op, **020-029** console.
+  They run by themselves at the start, all or none. One that was released is never edited; the server notices it.
+- Times are epoch milliseconds (`BIGINT`) that come from `base.clock`, days are `'YYYY-MM-DD'`, JSON goes in through `json(value)`.
+- `ON DELETE CASCADE` to `players` or `families` for everything personal: leaving deletes the row of the family and nothing else.
+- What may name a person is sealed with `base.vault` and found through `base.lookup`.
+
+## A new area must not forget
+
+| | |
+|---|---|
+| Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
+| Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
+| Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
+| Approvals | set `services.pendingApprovals`: the number in `GET /v1/me` |
+| Console accounts | set `services.staff`: `create-admin` uses it |
+| Suspicion | `signal(t, playerId, rule, detail, now)`; rules and points in `services/signals.ts`. It never blocks anybody |
+
+## Tests
+
+`test/support/world.ts` starts the real app with a database in memory, a clock that you move and pretend stores:
+
+```ts
+const world = await startWorld({ env: { INTEGRITY_MODE: 'monitor' } });
+const parent = await world.parent();              // a phone with a registered grown-up
+const kid = await world.kid(parent);
+await kid.ok('POST /v1/player/sync', { body: { rev, commands: kid.queue([{ type: 'tick', activeMs: 0 }]) } });
+const answer = await kid.call('GET /v1/shop/orders');   // answer.status, answer.error
+await parent.call('GET /v1/me', { nonce: 'used-before' });   // everything about a request can be forged
+```
+
+`TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server --maxWorkers=2` runs the same tests on a real
+PostgreSQL, each file in a database of its own. `FAMILIES=200 npx vitest run --project server same-result` plays more random families
+and compares the server with the phone after every sync.
+
+## Downloads
+
+`ASSETS_DIR` holds what the asset build has made. The server only hands it out and has no key to sign anything.
+
+| File | Content |
+|---|---|
+| `manifest.json` | the exact text that was signed (`AssetManifest`) |
+| `manifest.sig` | `{ "signature": "<base64 of the Ed25519 signature>", "keyId": "<name>" }` |
+| `<path>` or `files/<sha256>` | the files of the list |
+
+Files are served at `/v1/assets/files/<sha256>` with `Authorization: Bearer <token>` and may be kept for ever. A new list is noticed
+without a restart. Without a folder the list is empty and the app plays with what is built in.
+
+## What the app has to know
+
+- **Queue first**: send what waits on the phone before asking for `GET /v1/player`, in parts of at most 500 commands, oldest first.
+- A `state` in the reply of a sync replaces the one on the phone; commands that were made meanwhile are played again on top of it.
+- Commands older than seven days or from the future are refused. The time that counts is in the `Date` header of every reply.
+- `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
+  counts after 24 hours; the reply shows what counts now.
+- `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds.

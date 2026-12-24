@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { fromBase64Url, keyStream, toBase64Url } from '../src/bytes.ts';
 import type { PlacedGlobe } from '../src/index.ts';
 import { decodeShare, encodeShare, flavourOf, newSalt } from '../src/index.ts';
-import { fromBase64Url, keyStream, toBase64Url } from '../src/bytes.ts';
 import { settle } from '../src/placement.ts';
 
 const bytes = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i) => (i * 37 + 11) & 255);
@@ -39,7 +39,14 @@ describe('share code', () => {
   });
 
   it('works everywhere, also on the date line and on the southern half', () => {
-    for (const [lat, lng] of [[0, 0], [-54.8, -68.3], [65.01, 25.47], [-16.8, 179.99999999], [-16.8, -180], [51.5, 190]] as const) {
+    for (const [lat, lng] of [
+      [0, 0],
+      [-54.8, -68.3],
+      [65.01, 25.47],
+      [-16.8, 179.99999999],
+      [-16.8, -180],
+      [51.5, 190],
+    ] as const) {
       const a = settle({ ...globe, center: { lat, lng } });
       expect(decodeShare(encodeShare(a))).toEqual(a);
       expect(a.center.lng).toBeGreaterThanOrEqual(-180);
@@ -58,7 +65,8 @@ describe('share code', () => {
       const wrong = code.slice(0, i) + (code[i] === 'x' ? 'y' : 'x') + code.slice(i + 1);
       expect(decodeShare(wrong)).toBeNull();
     }
-    for (const bad of ['', 'MB1:', code.slice(0, -1), `${code}A`, code.replace('MB1', 'MB2'), 'https://example.com']) expect(decodeShare(bad)).toBeNull();
+    for (const bad of ['', 'MB1:', code.slice(0, -1), `${code}A`, code.replace('MB1', 'MB2'), 'https://example.com'])
+      expect(decodeShare(bad)).toBeNull();
   });
 });
 
@@ -73,7 +81,8 @@ describe('flavour', () => {
   it('cannot be turned back into a place: every number is used equally often', () => {
     const count = new Array<number>(64).fill(0);
     const n = 64_000;
-    for (let i = 0; i < n; i++) count[flavourOf({ lat: -60 + ((i * 0.618034) % 1) * 130, lng: -180 + ((i * 0.754877) % 1) * 360 })]!++;
+    for (let i = 0; i < n; i++)
+      count[flavourOf({ lat: -60 + ((i * 0.618034) % 1) * 130, lng: -180 + ((i * 0.754877) % 1) * 360 })]!++;
     const expected = n / 64;
     const chi = count.reduce((sum, c) => sum + (c - expected) ** 2 / expected, 0);
     expect(chi).toBeLessThan(110); // 63 degrees of freedom, 99.98 %

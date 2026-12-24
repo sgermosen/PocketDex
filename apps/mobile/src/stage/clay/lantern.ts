@@ -40,14 +40,15 @@ export const lantern = (): Modeller => addLantern(modeller());
 export function wick(awake: boolean): Modeller {
   const flame: Tint = (at) => {
     const h = at[1] / 0.15;
-    return h < 0.45 ? blend('#ff8a2b', '#ffc23d', smooth(0, 0.45, h)) : blend('#ffc23d', '#fff3b8', smooth(0.45, 0.95, h));
+    return h < 0.4 ? blend('#ff6f1c', '#ffab2b', smooth(0, 0.4, h)) : blend('#ffab2b', '#ffeaa6', smooth(0.4, 0.95, h));
   };
   const kit = modeller().lathe(
     soften([[0, 0], [0.034, 0.002], [0.056, 0.03], [0.054, 0.062], [0.034, 0.1], [0.015, 0.128], [0, 0.152]]),
     { color: flame, finish: 'glow' },
     24,
   );
-  const ink = '#3a2140';
+  // very dark, because the whole flame is lifted when it shines
+  const ink = '#1a0a12';
   for (const side of [-1, 1]) {
     if (awake) {
       kit.ball([0.0088, 0.0125, 0.006], { at: [side * 0.0195, 0.062, 0.0465], turn: [-8, side * 20, 0], finish: 'glow', color: ink }, 8);

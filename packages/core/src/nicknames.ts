@@ -21,8 +21,8 @@ export function isNickname(text: unknown): text is string {
 }
 
 /**
- * Pet names are typed freely but only this family sees them: they are removed before a trade and never
- * shown in a family Cheer-Off. Returns the cleaned name, '' to remove it, or null when it is not allowed.
+ * Pet names are typed freely, so only this family sees them: neither an offered creature nor a Cheer-Off has one.
+ * Returns the cleaned name, '' to remove it, or null when it is not allowed.
  */
 export function cleanPetName(text: unknown): string | null {
   if (typeof text !== 'string') return null;

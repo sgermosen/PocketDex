@@ -71,28 +71,36 @@ function step(g: Engine, m: number, mode: WalkMode, ring: Ring): void {
     if (units > 0) g.love(buddy.uid, units * BALANCE.creature.lovePer100mBuddy);
   }
 
-  if (full) countForToday(g, m);
+  if (full) countForGoals(g, m);
   // the way home shortens the trails too; whoever is found then waits for the next outing
   for (const t of s.trails) t.metersLeft = Math.max(0, t.metersLeft - m);
   if (!o.sunset) surprises(g, m, ring);
   g.advance({ type: 'walked', meters: m, mode, ring });
 }
 
-function countForToday(g: Engine, m: number): void {
+function countForGoals(g: Engine, m: number): void {
   const { s } = g;
-  const before = s.day.meters;
   s.day.meters += m;
   for (const pot of s.pots) {
     if (!pot.seed || pot.seed.walked >= pot.seed.meters) continue;
     pot.seed.walked = Math.min(pot.seed.meters, pot.seed.walked + m);
     if (pot.seed.walked >= pot.seed.meters) g.events.push({ type: 'pot.ready', pot: pot.id });
   }
-  BALANCE.walkGoals[s.profile.ageBand].forEach((goal, i) => {
-    if (before >= goal || s.day.meters < goal) return;
-    s.day.goalsReached = i + 1;
-    g.emit({ type: 'walk.goal', index: i, meters: goal });
-    g.earn('buttons', BALANCE.reward.walkGoalButtons[i]!, 'walkGoal');
-  });
+  walkGoals(g, m);
+}
+
+/** Three goals, then the round starts again. What is left at midnight is still there next Sunday. */
+function walkGoals(g: Engine, m: number): void {
+  const { walkGoal, profile } = g.s;
+  const round = BALANCE.walkGoals[profile.ageBand];
+  walkGoal.meters += m;
+  for (let goal = round[walkGoal.reached]!; walkGoal.meters >= goal; goal = round[walkGoal.reached]!) {
+    const index = walkGoal.reached;
+    g.emit({ type: 'walk.goal', index, meters: goal });
+    g.earn('buttons', BALANCE.reward.walkGoalButtons[index]!, 'walkGoal');
+    walkGoal.reached = (index + 1) % round.length;
+    if (!walkGoal.reached) walkGoal.meters -= goal;
+  }
 }
 
 /** Creatures, wells, trails and chime calls that appear because somebody walked. */

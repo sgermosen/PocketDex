@@ -10,9 +10,11 @@ import type { Look, PartSpec } from './types.ts';
 export interface Sample {
   title: string;
   look: Look;
+  /** Turn of the model in degrees, for things on the back. */
+  yaw?: number;
 }
 
-const PALETTE = { a: '#f2d6b3', b: '#e2705c' };
+const PALETTE = { a: '#f2d6b3', b: '#e2705c', c: '#6fb7c9' };
 
 /** A plain egg, raised for parts that need room below. */
 const dummy = (up = 0, mat = 'vinyl'): PartSpec => ({
@@ -36,6 +38,11 @@ const FACES: Record<string, Look['face']> = {
   snout: { mouthY: -0.24, eye: { size: 0.13 } },
   moustache: { mouthY: -0.19 },
   eyestalk: { on: ['eyestalk', 'body'] },
+};
+/** Parts that are seen best from the side or from behind. */
+const YAW: Record<string, number> = {
+  ...{ crest: 62, tail: 128, backpack: 150, shell: 128, cape: 150, wing: -40, windkey: 140, roll: 128, slug: 48, spikes: 62 },
+  ...{ sail: -30, feather: -30, tuft: 40, mane: -12 },
 };
 /** Parts that look at the viewer need a place without a face. */
 const FACELESS = /^(knob|speaker|lens)$/;
@@ -83,7 +90,7 @@ const all = (names: Record<string, unknown>, look: (name: string) => Look): Samp
   Object.keys(names).map((title) => ({ title, look: look(title) }));
 
 export const SAMPLES: Record<string, () => Sample[]> = {
-  kit: () => all(KIT, kitLook),
+  kit: () => all(KIT, kitLook).map((sample) => ({ ...sample, yaw: YAW[sample.title] })),
   paint: () => all(PAINTS, paintLook),
   finish: () => all(FINISHES, finishLook),
   eyes: () => all(EYES, (kind) => faceLook({ eye: { kind, size: 0.17, iris: '#e2a13c' } })),

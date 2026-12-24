@@ -181,8 +181,10 @@ export interface Socket {
   stops: [number, number][];
 }
 
-export function socketOf(art: EyeArt): Socket {
-  const { rx, ry } = moodShape(art.kind, art.shape, 'open');
+export function socketOf(art: EyeArt): Socket | null {
+  const { rx, ry, shut } = moodShape(art.kind, art.shape, 'open');
+  // the shade would show around lids that are always closed
+  if (shut) return null;
   const radius = ry * 1.4;
   const from = (rx * 0.8) / radius;
   return {

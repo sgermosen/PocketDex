@@ -8,7 +8,8 @@ export const realTimers: Timers = {
   clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
 };
 
-export const sleep = (ms: number, timers: Timers = realTimers): Promise<void> => new Promise((done) => timers.set(done, ms));
+export const sleep = (ms: number, timers: Timers = realTimers): Promise<void> =>
+  new Promise((done) => timers.set(done, ms));
 
 /**
  * Waiting time before attempt number `attempt` (0 = the first repetition): doubles up to `max` and varies by a quarter,

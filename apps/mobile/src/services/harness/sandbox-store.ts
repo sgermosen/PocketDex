@@ -90,7 +90,9 @@ export function createSandboxStore(local: LocalStorage): StoreService {
   return {
     provider: 'sandbox',
     prices: async (offers) =>
-      Object.fromEntries(offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, string] => entry[1] !== null)),
+      Object.fromEntries(
+        offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, string] => entry[1] !== null),
+      ),
     async buy(order): Promise<Outcome> {
       switch (await ask(order)) {
         case 'approve':
@@ -107,7 +109,9 @@ export function createSandboxStore(local: LocalStorage): StoreService {
       }
     },
     unfinished: async () =>
-      (await payments()).filter((p) => p.state === 'paid').map(({ orderId }) => ({ orderId, ...receipt(orderId, 'approve') })),
+      (await payments())
+        .filter((p) => p.state === 'paid')
+        .map(({ orderId }) => ({ orderId, ...receipt(orderId, 'approve') })),
     onUnfinished: (listener) => arrivals.add(listener),
   };
 }

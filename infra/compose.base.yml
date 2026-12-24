@@ -28,7 +28,8 @@ services:
       - ${HTTPS_PORT:-443}:443
       - ${HTTPS_PORT:-443}:443/udp
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # the folder, not the file: only then the container sees the new file after `git checkout`
+      - ./caddy:/etc/caddy:ro
       - ./site:/srv/site:ro
       - caddy-data:/data
       - caddy-config:/config

@@ -7,7 +7,7 @@ import { director } from '../director.ts';
 import { useMade } from '../files/made.ts';
 import { LIT, SUN } from '../look/groups.ts';
 import type { MaterialName } from '../look/materials.ts';
-import { engineName, materialInUse } from '../look/materials.ts';
+import { engineName, materialInUse, seeThrough } from '../look/materials.ts';
 
 export interface ModelProps {
   source: AssetSource;
@@ -40,6 +40,8 @@ export function Model({ source, material = 'world', node, clip, shadow = true, o
       {...(animation ? { animation } : {})}
       lightReceivingBitMask={LIT}
       shadowCastingBitMask={shadow ? SUN : 0}
+      // the engine draws solid things first only when it knows that the others are not quite solid
+      opacity={seeThrough(material) ? 0.98 : 1}
       ignoreEventHandling
       onLoadEnd={() => {
         done.current?.();

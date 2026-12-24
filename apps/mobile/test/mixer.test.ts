@@ -28,7 +28,14 @@ describe('the mixing desk', () => {
   let time: ManualTime;
   let voices: PretendVoice[];
   let mixer: Mixer;
-  const FILES: Record<string, number[]> = { 'cozy-hollow': [1], 'cozy-hollow-wonder': [2], 'puddle-harbor': [3], 'ui-tap': [10, 11, 12], 'level-up': [20], 'encounter-hum': [30] };
+  const FILES: Record<string, number[]> = {
+    'cozy-hollow': [1],
+    'cozy-hollow-wonder': [2],
+    'puddle-harbor': [3],
+    'ui-tap': [10, 11, 12],
+    'level-up': [20],
+    'encounter-hum': [30],
+  };
   const live = (): PretendVoice[] => voices.filter((v) => !v.released);
   const of = (source: number): PretendVoice | undefined => live().findLast((v) => v.source === source);
   /** Ids of the sound factory may change; the desk only needs a file for whatever it is asked for. */

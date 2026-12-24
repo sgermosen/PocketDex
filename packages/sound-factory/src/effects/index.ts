@@ -4,9 +4,9 @@ import { encounterSounds } from './encounter.ts';
 import { gardenSounds } from './garden.ts';
 import { interfaceSounds } from './interface.ts';
 import type { Effect } from './kit.ts';
-import { miniGameSounds } from './mini-games.ts';
+import { miniGameSounds } from './mini-game.ts';
 import { togetherSounds } from './together.ts';
-import { voices } from './voices.ts';
+import { voiceSounds } from './voice.ts';
 import { walkingSounds } from './walking.ts';
 import { weatherSounds } from './weather.ts';
 
@@ -16,7 +16,7 @@ export const EFFECTS: Record<SoundId, Effect> = {
   ...walkingSounds,
   ...encounterSounds,
   ...miniGameSounds,
-  ...voices,
+  ...voiceSounds,
   ...gardenSounds,
   ...cheerOffSounds,
   ...togetherSounds,

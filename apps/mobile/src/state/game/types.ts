@@ -1,0 +1,44 @@
+import type { MemberRole } from '@game/core';
+import type { StoreApi } from 'zustand/vanilla';
+import type { LocalStorage, NetService } from '../../contracts/services.ts';
+import type { GameStore } from '../../contracts/state.ts';
+import type { Timers } from '../../services/shared/timing.ts';
+
+export interface GameDeps {
+  local(): LocalStorage;
+  net(): NetService;
+  now(): number;
+  tz(): number;
+  /** A new id for a command or a guest. */
+  id(): string;
+  session(): { playerId: string; role: MemberRole } | null;
+  /** The grown-up on this phone has confirmed the address of the account. */
+  confirmed(): boolean;
+  timers?: Timers;
+  /** Automated tests may use system commands and forget about quiet hours, as long as nobody is signed in. */
+  testing?(): { sandbox: boolean } | null;
+}
+
+/** What the other stores use. Screens only see GameStore. */
+export interface Game {
+  store: StoreApi<GameStore>;
+  /** Reads the phone. Afterwards the phase is 'new' or 'playing'. */
+  open(language: string): Promise<void>;
+  /** Texts of creatures and quests in another language. */
+  speak(language: string): void;
+  /**
+   * Somebody signs in on this phone. import = the guest's progress moves into the account, as far as the server
+   * accepts it. load = the account has its own. keep() stores the session in between, so that a crash loses nothing.
+   * refused = the server does not believe the guest's progress. Rejects without network; the player arrives later.
+   */
+  join(playerId: string, how: 'import' | 'load', keep: () => Promise<void>): Promise<{ refused: boolean }>;
+  /** Tells the rules how late it is. playing = the time since the last call was spent in front of the screen. */
+  beat(playing: boolean): void;
+  refreshLive(): Promise<void>;
+  /** The network is back, the line said that something is new, or the app comes back. */
+  sendSoon(ms: number): void;
+  /** The app goes to the background: save and send everything. */
+  settle(): Promise<void>;
+  /** Tells the screens again whether everything is with the server. */
+  showSync(): void;
+}

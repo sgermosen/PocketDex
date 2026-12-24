@@ -6,8 +6,7 @@ import { removeExpired, removeOld } from '../src/jobs/cleaning.ts';
 import { sealAgain } from '../src/jobs/keys.ts';
 import { rollUpMetrics } from '../src/jobs/metrics.ts';
 import { JobRunner } from '../src/jobs/runner.ts';
-import { Vault } from '../src/lib/crypto.ts';
-import { parseKeyRing } from '../src/lib/crypto.ts';
+import { parseKeyRing, Vault } from '../src/lib/crypto.ts';
 import { Outbox } from '../src/services/outbox.ts';
 import { buy, buyer, pass } from './shop/support.ts';
 import type { World } from './support/world.ts';
@@ -19,7 +18,8 @@ beforeEach(async () => {
 });
 afterEach(() => world.close());
 
-const count = async (table: string): Promise<number> => (await world.db.query<{ n: number }>(`SELECT count(*) AS n FROM ${table}`))[0]!.n;
+const count = async (table: string): Promise<number> =>
+  (await world.db.query<{ n: number }>(`SELECT count(*) AS n FROM ${table}`))[0]!.n;
 
 describe('the job runner', () => {
   it('runs every job when it is due, and only in one process', async () => {
@@ -38,7 +38,12 @@ describe('the job runner', () => {
     world.clock.advance(1);
     await Promise.all(processes.map((p) => p.runDue()));
     expect(runs).toHaveLength(2);
-    expect(await processes[0]!.status()).toContainEqual({ name: 'test', ok: true, lastRun: world.clock.now(), detail: '2 runs' });
+    expect(await processes[0]!.status()).toContainEqual({
+      name: 'test',
+      ok: true,
+      lastRun: world.clock.now(),
+      detail: '2 runs',
+    });
   });
 
   it('goes on after a job that failed or died', async () => {
@@ -52,10 +57,14 @@ describe('the job runner', () => {
     );
     await runner.runDue();
     expect(done).toEqual(['next']);
-    expect(await runner.status()).toContainEqual(expect.objectContaining({ name: 'broken', ok: false, detail: 'no luck' }));
+    expect(await runner.status()).toContainEqual(
+      expect.objectContaining({ name: 'broken', ok: false, detail: 'no luck' }),
+    );
     broken = false;
     // another process took the lease and was switched off in the middle
-    await world.db.query("UPDATE jobs SET next_run = 0, lease_until = $1 WHERE name = 'broken'", [world.clock.now() + 10 * MINUTE]);
+    await world.db.query("UPDATE jobs SET next_run = 0, lease_until = $1 WHERE name = 'broken'", [
+      world.clock.now() + 10 * MINUTE,
+    ]);
     world.clock.advance(5 * MINUTE);
     await runner.runDue();
     expect(await runner.status()).toContainEqual(expect.objectContaining({ name: 'broken', ok: false }));
@@ -63,6 +72,32 @@ describe('the job runner', () => {
     await runner.runDue();
     expect(await runner.status()).toContainEqual(expect.objectContaining({ name: 'broken', ok: true, detail: 'fine' }));
     expect(() => runner.add({ name: 'next', everyMs: 1, run: async () => '' })).toThrow('two jobs called next');
+  });
+
+  it('lets the running job finish when the server stops, and begins no other', async () => {
+    const runner = new JobRunner(world.services.base);
+    const log: string[] = [];
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let runs = 0;
+    const long = async () => {
+      if (++runs === 2) await gate;
+      return `${log.push('long')}`;
+    };
+    runner.add(
+      { name: 'long', everyMs: 0, run: long },
+      { name: 'after', everyMs: 0, run: async () => `${log.push('after')}` },
+    );
+    // the second round waits for the first one, and stop() has to know about both
+    void runner.runDue();
+    void runner.runDue();
+    await expect.poll(() => runs).toBe(2);
+    const stopped = runner.stop().then(() => log.push('stopped'));
+    release();
+    await stopped;
+    expect(log).toEqual(['long', 'after', 'long', 'stopped']);
   });
 
   it('has work for every part of the foundation, and all of it runs on an empty and on a full server', async () => {
@@ -74,7 +109,22 @@ describe('the job runner', () => {
     world.clock.advance(2 * DAY);
     await jobs.runDue();
     const status = await jobs.status();
-    expect(status.map((s) => s.name).sort()).toEqual(expect.arrayContaining(['data keys', 'deletions', 'expired', 'inactive families', 'limits', 'mail', 'metrics', 'old', 'old orders', 'orders', 'refunds', 'seeds']));
+    expect(status.map((s) => s.name).sort()).toEqual(
+      expect.arrayContaining([
+        'data keys',
+        'deletions',
+        'expired',
+        'inactive families',
+        'limits',
+        'mail',
+        'metrics',
+        'old',
+        'old orders',
+        'orders',
+        'refunds',
+        'seeds',
+      ]),
+    );
     expect(status.filter((s) => !s.ok)).toEqual([]);
     expect(status.every((s) => s.lastRun === world.clock.now() && s.detail)).toBe(true);
   });
@@ -86,7 +136,8 @@ describe('cleaning up', () => {
     await world.phone().work();
     await parent.ok('POST /v1/family/invite');
     await parent.play({ type: 'tick', activeMs: 0 });
-    for (const table of ['challenges', 'nonces', 'pair_codes', 'command_ids']) expect(await count(table), table).toBeGreaterThan(0);
+    for (const table of ['challenges', 'nonces', 'pair_codes', 'command_ids'])
+      expect(await count(table), table).toBeGreaterThan(0);
     await removeExpired(world.services.base);
     expect(await count('command_ids')).toBe(1);
     world.clock.advance(11 * MINUTE);
@@ -102,8 +153,23 @@ describe('cleaning up', () => {
     await removeExpired(world.services.base);
     expect(await count('sessions')).toBe(0);
     await removeOld(world.services.base);
-    for (const table of ['player_days', 'signals', 'family_seeds', 'devices']) expect(await count(table), table).toBe(0);
+    for (const table of ['player_days', 'signals', 'family_seeds', 'devices'])
+      expect(await count(table), table).toBe(0);
     expect(await count('families')).toBe(1);
+  });
+
+  it('keeps the days that grown-ups can still see in their report', async () => {
+    const parent = await world.parent();
+    world.clock.advance(5 * MINUTE);
+    await parent.play({ type: 'outing.start', together: false }, { type: 'tick', activeMs: MINUTE });
+    const days = async () =>
+      (await world.db.query('SELECT 1 FROM player_days WHERE player_id = $1', [parent.id])).length;
+    world.clock.advance(90 * DAY);
+    await removeOld(world.services.base);
+    expect(await days()).toBe(1);
+    world.clock.advance(DAY);
+    await removeOld(world.services.base);
+    expect(await days()).toBe(0);
   });
 });
 
@@ -119,8 +185,20 @@ describe('the numbers of the day', () => {
     await parent.play(starter, { type: 'outing.start', together: true }, walk(200));
     await buy(world, parent, pass(world).id);
     for (let i = 0; i < 2; i++) await rollUpMetrics(world.services.base);
-    const day = async () => (await world.db.query("SELECT active_players, active_families, together_families, new_families, meters, revenue_cents FROM metrics_days WHERE day = '2027-03-10'"))[0];
-    expect(await day()).toEqual({ active_players: 2, active_families: 1, together_families: 1, new_families: 2, meters: 500, revenue_cents: pass(world).cents });
+    const day = async () =>
+      (
+        await world.db.query(
+          "SELECT active_players, active_families, together_families, new_families, meters, revenue_cents FROM metrics_days WHERE day = '2027-03-10'",
+        )
+      )[0];
+    expect(await day()).toEqual({
+      active_players: 2,
+      active_families: 1,
+      together_families: 1,
+      new_families: 2,
+      meters: 500,
+      revenue_cents: pass(world).cents,
+    });
     // two days later a phone comes back from a walk without network
     const { rev } = await kid.ok('GET /v1/player');
     const later = kid.queue([walk(100)], world.clock.now() + 5 * MINUTE);
@@ -140,12 +218,16 @@ describe('a new data key', () => {
     const fresh = `new:${Buffer.alloc(32, 'n').toString('base64')}`;
     const both = parseKeyRing(`${fresh},${old.newest.id}:${old.newest.key.toString('base64')}`);
     const vault = new Vault(both);
-    expect(await sealAgain({ ...base, vault }, sealedColumns)).toMatch(/^[1-9]\d* rows sealed with the new key, 0 left$/);
+    expect(await sealAgain({ ...base, vault }, sealedColumns)).toMatch(
+      /^[1-9]\d* rows sealed with the new key, 0 left$/,
+    );
     expect(await sealAgain({ ...base, vault }, sealedColumns)).toMatch(/^0 rows/);
     // a server without the old key can read all of it
     const only = new Vault(parseKeyRing(fresh));
     for (const { table, id, column, context } of sealedColumns) {
-      for (const row of await world.db.query<{ id: string; sealed: string | null }>(`SELECT ${id} AS id, ${column} AS sealed FROM ${table}`)) {
+      for (const row of await world.db.query<{ id: string; sealed: string | null }>(
+        `SELECT ${id} AS id, ${column} AS sealed FROM ${table}`,
+      )) {
         if (row.sealed) expect(() => only.open(row.sealed!, context(row.id)), table).not.toThrow();
       }
     }
@@ -159,7 +241,8 @@ describe('the mail queue', () => {
     let down = true;
     const outbox = new Outbox(base, {
       async send(mail) {
-        if (down) throw Object.assign(new Error('connect ECONNREFUSED to somebody@example.com'), { code: 'ECONNREFUSED' });
+        if (down)
+          throw Object.assign(new Error('connect ECONNREFUSED to somebody@example.com'), { code: 'ECONNREFUSED' });
         sent.push(mail);
       },
     });

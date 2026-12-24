@@ -45,7 +45,8 @@ describe('the family account', () => {
     });
     await session.open();
   };
-  const bodyOf = (route: string): Record<string, unknown> => phone.server.requests.find((r) => r.route === route)!.body as Record<string, unknown>;
+  const bodyOf = (route: string): Record<string, unknown> =>
+    phone.server.requests.find((r) => r.route === route)!.body as Record<string, unknown>;
 
   beforeEach(async () => {
     phone = new Phone();
@@ -57,7 +58,14 @@ describe('the family account', () => {
     routes['POST /v1/auth/login'] = () => INFO;
     routes['POST /v1/auth/pair'] = () => ({ ...INFO, role: 'kid' });
     routes['POST /v1/auth/logout'] = () => ({ ok: true });
-    routes['GET /v1/me'] = () => ({ playerId: 'player-1', role: 'adult', family, friendCode: 'FERN', emailVerified: false, pendingApprovals });
+    routes['GET /v1/me'] = () => ({
+      playerId: 'player-1',
+      role: 'adult',
+      family,
+      friendCode: 'FERN',
+      emailVerified: false,
+      pendingApprovals,
+    });
     routes['GET /v1/approvals'] = () => [{ id: 'approval-1' }];
     await open();
     await phone.game.open('es');
@@ -68,7 +76,9 @@ describe('the family account', () => {
     const { nickname, avatar } = phone.player.profile;
     phone.run({ type: 'outing.start', together: true });
     phone.walk(300);
-    await session.store.getState().register({ email: 'parent@example.com', password: 'a long password', birthYear: 1985 });
+    await session.store
+      .getState()
+      .register({ email: 'parent@example.com', password: 'a long password', birthYear: 1985 });
     expect(bodyOf('POST /v1/auth/register')).toEqual({
       email: 'parent@example.com',
       password: 'a long password',
@@ -80,7 +90,14 @@ describe('the family account', () => {
       deviceId: 'device-1',
       work: { challenge: 'c', answer: 'a' },
     });
-    expect(session.store.getState()).toMatchObject({ status: 'signedIn', role: 'adult', playerId: 'player-1', family, friendCode: 'FERN', problem: null });
+    expect(session.store.getState()).toMatchObject({
+      status: 'signedIn',
+      role: 'adult',
+      playerId: 'player-1',
+      family,
+      friendCode: 'FERN',
+      problem: null,
+    });
     expect(phone.player.id).toBe('player-1');
     expect(phone.player.stats.meters).toBeCloseTo(300, 5);
   });
@@ -107,7 +124,9 @@ describe('the family account', () => {
     phone.server.routes['POST /v1/auth/login'] = () => {
       throw new NetError('wrongLogin', '', 401);
     };
-    await expect(session.store.getState().login({ email: 'parent@example.com', password: 'wrong' })).rejects.toMatchObject({ code: 'wrongLogin' });
+    await expect(
+      session.store.getState().login({ email: 'parent@example.com', password: 'wrong' }),
+    ).rejects.toMatchObject({ code: 'wrongLogin' });
     expect(session.store.getState().status).toBe('guest');
     expect(secure.items.has(SECURE.session)).toBe(false);
   });
