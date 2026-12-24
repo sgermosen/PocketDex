@@ -41,9 +41,11 @@ jobs:
         with: { name: app-assets, path: apps/mobile }
       - working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install
+      # Libraries are unpacked when this package is installed. An emulator that translates ARM code looks for libraries inside
+      # the package under its own processor, finds none and stops. Store builds keep the smaller default.
       - name: Build
         working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --build-cache --stacktrace
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -Pexpo.useLegacyPackaging=true --no-daemon --build-cache --stacktrace
       - name: Privacy check of the finished app
         run: node tools/native-privacy.mjs --apk="$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
