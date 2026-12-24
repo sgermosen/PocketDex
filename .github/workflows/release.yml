@@ -45,8 +45,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with: { cache-read-only: false }
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -82,7 +83,7 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Build
         working-directory: apps/mobile/android
-        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+        run: ./gradlew :app:bundleRelease --no-daemon --build-cache --stacktrace
       - name: Check the signature
         run: |
           BUNDLE="$(ls apps/mobile/android/app/build/outputs/bundle/release/*.aab)"
