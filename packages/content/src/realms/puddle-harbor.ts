@@ -491,7 +491,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'glowup', count: 1 }],
       bonus: [{ kind: 'walk', meters: 1800 }, { kind: 'feed', count: 5 }],
       intro: [{ speaker: 'nana', face: 'proud', text: 'Nobody grows up in one go. It is the same small jump, again and again, until it is a big one.' }],
-      rewards: [{ type: 'item', id: 'river-pearl', qty: 1 }, { type: 'thread', amount: 160 }],
+      rewards: [{ type: 'item', id: 'river-pearl', qty: 2 }, { type: 'thread', amount: 160 }],
     },
     {
       id: 'ph-10', title: 'Nineteen Verses', kind: 'match',

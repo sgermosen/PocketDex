@@ -1,0 +1,129 @@
+# Release checklist: child safety and privacy
+
+Copy this page into an issue for every release. One person ticks who did **not** build the release.
+
+| | |
+|---|---|
+| **You need** | An iPhone and an Android phone with the build from the test track, the staging server, two invented families, half a day. Section 9 needs a real street |
+| **Sections 1 to 6** | One open line **stops the release** |
+| **Sections 7 to 11** | A line may stay open, but only with a name and a date |
+| **G1, G2 ...** | Known gap in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing). On 24 December 2026 this line would fail |
+
+Release: ________ Reviewer: ________ Date: ________
+
+## 1. The build
+
+- [ ] **1.1 Only permissions with a reason.** `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing.
+- [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
+- [ ] **1.3 The AR library is quiet.** `telemetry: false` stands in `app.config.ts`. iPhone: *Settings → Privacy & Security → App Privacy Report* on, play 15 minutes with AR, look at
+      the network activity: only our server and Apple. Android: watch the names of the servers in your router or with a recorder: only ours and Google Play. (G5)
+- [ ] **1.4 Google's code scanner is out, or declared.** Search the Android app for `com.google.mlkit`. (G5)
+- [ ] **1.5 No version for programmers.** The app cannot be debugged, the harness and its shortcuts are not inside. `EXPO_PUBLIC_HARNESS` was empty.
+- [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
+
+## 2. First start as a guest
+
+- [ ] **2.1 No network needed.** Flight mode on, from the first lantern to the first campfire.
+- [ ] **2.2 Nothing about the player leaves the phone.** The server log of this phone shows only `live`, `assets`, `atlas` and `healthz`.
+- [ ] **2.3 Nothing is asked too early.** No question of the phone before the first walk. Say no to all of them: the game goes on.
+- [ ] **2.4 "Who is playing?" is neutral.** Four equal cards, none chosen before, no hint that one is better.
+- [ ] **2.5 "Privacy in eight pictures"** can be opened by a child and is read aloud. (G6)
+- [ ] **2.6 "Before the first walk"** appears before the first outing, in both languages. (G6)
+- [ ] **2.7 Remove the app and install it again (iPhone).** No login, no globe, a new device number. (G19)
+
+## 3. Grown-ups and consent
+
+- [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too. (G2)
+- [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no, and no second try on the same day.
+- [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. (G3)
+- [ ] **3.4 Without a confirmed address** nobody can add a child, a friend or a purchase.
+- [ ] **3.5 Every child has a consent.** Text on the screen = [parental-consent.md](en/parental-consent.md), the box is empty at first, the table `consents` holds its version.
+- [ ] **3.6 Only the current text counts.** An invented `consentVersion` is refused. (G20)
+- [ ] **3.7 The second email** comes about a day later and says how to take the consent back. (G3)
+- [ ] **3.8 Never confirmed = gone after 14 days.** Put the clock of staging forward, or see the test. (G3)
+
+## 4. Position
+
+- [ ] **4.1 No position in any message.** `npm test` runs `apps/mobile/test/privacy-gate.test.ts` and `apps/server/test/http/privacy.test.ts`. By hand: record ten minutes with the live map
+      in a test build and search for the first four digits of your latitude.
+- [ ] **4.2 A child has no live map.** The switch does not exist in a child's profile, and the rules refuse it (`packages/core/test/profile.test.ts`).
+- [ ] **4.3 You can see it.** While the live map runs, a sign on the screen says so. It ends with the outing.
+- [ ] **4.4 Only while you play.** Lock the phone for five minutes: the privacy page of the phone shows no use of the location in that time.
+- [ ] **4.5 No trace in the logs.** Load a new map, then search the output of the server and of Caddy for `atlas/12/` and for your internet address: nothing.
+- [ ] **4.6 No trace in a backup.** iPhone: restore a backup to another phone, the globe is not there. Android: 1.1 checks it.
+- [ ] **4.7 The code with the place of the globe** is only in the grown-ups' area, with its warning ([SAFETY_CONCEPT, section 3](SAFETY_CONCEPT.md#3-people-who-could-bother-a-child)).
+- [ ] **4.8 No real map, no live map.** Place a globe, delete the map, go offline: the app offers steps instead. (G26)
+
+## 5. A child's profile
+
+- [ ] **5.1 No prices, no family store, no way into the internet.** Open every screen of `apps/mobile/src/contracts/nav.ts` with a child's profile.
+- [ ] **5.2 It ends.** After 25 minutes, after 60 minutes of the day, and at 20:00. Only a grown-up can add 15 minutes. (G8)
+- [ ] **5.3 It does not call.** No notification can be switched on in a child's profile.
+- [ ] **5.4 The child knows who can see what.** "Your grown-ups can see how far you walked", and a sign when the live map runs.
+- [ ] **5.5 The charter holds.** `npm test` (`packages/core/test/charter.test.ts`), `npm run content:check`.
+- [ ] **5.6 A child cannot change the rules.** The rules refuse `safety.update` without a grown-up.
+
+## 6. Playing with other families
+
+Leave out while friends, gifts and trades are switched off.
+
+- [ ] **6.1 Two yeses.** A friendship exists only after a grown-up on **both** sides agreed.
+- [ ] **6.2 No names get out.** Call a creature "Zebra123" and the family "Quagga456". Trade, send a gift, play a Cheer-Off on two phones: neither word appears in the messages to the other
+      family. (G23)
+- [ ] **6.3 No free text.** Twelve pictures, nothing to type.
+- [ ] **6.4 The end is the end.** After ending a friendship nothing arrives from the other side, also nothing that was on its way.
+- [ ] **6.5 A trade needs a grown-up.** Without the yes both creatures stay where they are.
+
+## 7. Money
+
+- [ ] **7.1 Purchases are off** in a new family.
+- [ ] **7.2 Real price next to every product,** as the store says it. No countdown, no "only today". (G9)
+- [ ] **7.3 The limit holds.** 10 at the start, never above 30, a higher one works after 24 hours.
+- [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication.
+- [ ] **7.5 Money back works.** Buy and refund one product in each store: it disappears, everything earned stays.
+- [ ] **7.6 Terms and "Purchases and refunds"** can be opened from the family store. (G6)
+- [ ] **7.7 The switch *Shortcuts*** in the console takes the Rainy-Day Pack out of the store within a minute.
+
+## 8. The real room (AR)
+
+- [ ] **8.1 The two safety sentences** appear every time AR opens. (G10)
+- [ ] **8.2 The notice about Google's AR service** appears on Android before the first time, and in "Credits".
+- [ ] **8.3 No picture is kept** without a tap on "Save" and the question for the grown-up. The gallery is never read.
+- [ ] **8.4 A phone without AR** plays the whole game.
+
+## 9. Outside
+
+- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not in water, not behind a fence, not at a school.
+- [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. (G24)
+- [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.
+- [ ] **9.4 Phone in the pocket for ten minutes:** the metres arrive, on both phones. If not, change rule 1 in the page for families.
+- [ ] **9.5 "This place is not safe."** Report one on Monday: on Tuesday nothing waits there any more, also on a phone that had the map already. (G11)
+- [ ] **9.6 The sentences** of [SAFETY_CONCEPT, section 6](SAFETY_CONCEPT.md#6-sentences-for-the-app) appear at their moment, read aloud, in both languages.
+- [ ] **9.7 Battery.** One outing of 25 minutes with a two-year-old phone: write the percentage here: ____ .
+- [ ] **9.8 No flashing.** Film the true colours, the Glow-Up and the Cheer-Off in slow motion: never more than three flashes in one second. Calm mode is calm.
+- [ ] **9.9 Eclipse.** Clock of the phone on 2 August 2027, 10:45 in Spain: the globe sleeps. (G12)
+- [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
+
+## 10. Rights and time limits
+
+- [ ] **10.1 The export is complete.** Compare the file with [DATA_MAP.md](DATA_MAP.md), line by line. (G17)
+- [ ] **10.2 Deleting works.** A child: at once. A family: letter, 14 days, then no line left in any table except bills (`apps/server/test/accounts/leaving.test.ts`).
+- [ ] **10.3 Deleting works without the app.** Follow the page "Delete your account" with only an email program. (G7)
+- [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days. (G4)
+- [ ] **10.5 Old backups are gone.** Nothing in the backup folder is older than 14 days.
+- [ ] **10.6 Old logs are gone.** The weekly line is in the `crontab`; the containers of the server are younger than eight days.
+- [ ] **10.7 After a restore** the profiles of children that were removed since the backup are removed again. Ask: how do we know which ones? (G27)
+
+## 11. Texts, stores, people
+
+- [ ] **11.1 Texts approved.** `node infra/pages.mjs` works without `--draft`. Every page opens on a phone in both languages.
+- [ ] **11.2 The forms are true.** Compare [STORE_FORMS.md](STORE_FORMS.md) with this build, and Xcode's privacy report with the form.
+- [ ] **11.3 Age rating** answered for this build ([AGE_RATING.md](../store/AGE_RATING.md)).
+- [ ] **11.4 No "for kids"** in the store texts: `npx tsx docs/store/check.ts --release`. No child, real name or real home in a picture.
+- [ ] **11.5 "© OpenStreetMap contributors"** stands at the map and in "Credits", with a link.
+- [ ] **11.6 Countries.** The app is offered only where [COMPLIANCE.md, section 3](../COMPLIANCE.md#3-country-by-country) says "ready".
+- [ ] **11.7 Contracts signed** with the hosting and the mail company. Risk assessment (DPIA) signed and younger than one year.
+- [ ] **11.8 Somebody answers.** Send a letter to `{{SAFETY_EMAIL}}` on a Saturday, without warning anybody. The answer comes on the same day.
+- [ ] **11.9 The console** has one account per person, each with a one-time code and the smallest role. Who has left is gone.
+
+**Signed:** ________ (reviewer) ________ (responsible person)

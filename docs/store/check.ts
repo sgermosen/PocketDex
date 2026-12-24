@@ -131,7 +131,7 @@ for (const language of ['en', 'es']) {
   const at = `${file} both.description`;
   count(at, description, /(?:more than|más de) (\d+) Brumigos/i, raw.species.length, false);
   count(at, description, /(\w+) (?:magic globes|globos mágicos)/i, raw.realms.length, true);
-  count(at, description, /(twelve|doce) (?:festivals|fiestas)/i, raw.events.length, true);
+  count(at, description, /(twelve|doce) (?:festivals|festivales)/i, raw.events.length, true);
 
   const event = (texts.get('apple.event') ?? '').split('\n')[0]!;
   if (!raw.events.some((e) => e.name === event)) promise(`${file} apple.event`, `no festival is called "${event}"`);

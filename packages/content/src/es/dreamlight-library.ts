@@ -2,23 +2,24 @@
  * Globe 8 in Spanish, the last one. The rules of the voice are in cozy-hollow.ts.
  *
  * - "Duermevela" is the half-sleep of everybody who reads one more page. A child hears "duerme" (sleeps) and "vela" (candle).
- * - Tock says only "tock": it is his sound and his name. The answer he waits for is "tic", and in the last scene somebody says it.
+ * - Tock says only "tock": it is his sound and his name. He waits for a "tic", and in the last scene somebody says it.
  * - "¡Siguiente!" is the Count's word until the stories take it away from him: "el capítulo siguiente".
- * - His exit line breaks at the foot of the tower ("Me voy, me voy... a caminar un poco"). In the end only its reason is left:
- *   "solo me quedó la prisa".
+ * - His exit line breaks at the foot of the tower: "Me voy, me voy... a caminar un poco". In the end he knows why he was
+ *   always leaving: "solo me quedó la prisa".
+ * - Nobodear, Somebodear and Everybodear keep their names, so their tricks tell the joke: nadie, alguien, todo el mundo.
  * - The torch under the covers is a flashlight, so here "linterna" is the right word. Wick still lives in a "farol".
  */
 import type { GlobeText } from '../translate.ts';
 
 export const globe: GlobeText = {
   name: 'Biblioteca Duermevela',
-  tagline: 'La biblioteca con techo de estrellas',
+  tagline: 'Miles de libros y ningún techo',
   description: 'Las montañas son libros, los puentes son marcapáginas y la luna se pasa como una página cada vez que alguien pide una más.',
   wellName: 'Pozo del Tintero',
   intro: [
     /* nana */ 'La Biblioteca Duermevela. No le puse techo: los buenos cuentos siempre se salen por arriba.',
     /* wick */ '¡La luna tiene una esquina doblada, como una página! Pero mira los libros... ¿por qué están tan delgaditos?',
-    /* hurry */ '¡Descongelados! ¡Los seis relojes! Y ahora: ¡había una vez y colorín colorado! Acorté todos los cuentos. Nueve minutos menos por noche. Muy eficiente.',
+    /* hurry */ '¡Descongelados! ¡Los seis relojes! Y acorté todos los cuentos: "Había una vez, colorín colorado". ¡Nueve minutos menos por noche! Muy eficiente.',
     /* nana */ 'Qué curioso. A los siete años pedía otro capítulo todas las noches. Él y su relojito.',
   ],
   outro: [
@@ -39,7 +40,7 @@ export const globe: GlobeText = {
     'dl-03': {
       title: 'En el fondo del tintero',
       outro: [
-        /* narrator */ 'En el fondo del pozo, algo dice muy bajito: "Tock".',
+        /* narrator */ 'Desde el fondo del pozo, algo dice muy bajito: "Tock".',
         /* wick */ '¿El pozo dijo "tock"? Los pozos no dicen "tock". Los pozos dicen "plop".',
       ],
     },
@@ -58,7 +59,7 @@ export const globe: GlobeText = {
     },
     'dl-05': {
       title: 'Una página para guardar',
-      intro: [/* nana */ 'Mira, un dibujo en su viejo libro: un niño chiquito y un reloj con un corazón. Esta página la guardamos.'],
+      intro: [/* nana */ 'Mira, un dibujo en su viejo libro: un niño pequeño y un reloj con un corazón. Esta página la guardamos.'],
       outro: [/* wick */ '¡Un marcapáginas de estrella! Marca la mejor página. Algunos amigos necesitan uno para su Gran Brillo.'],
     },
     'dl-06': {
@@ -71,7 +72,7 @@ export const globe: GlobeText = {
       intro: [/* nana */ 'Cuando un amigo tiene su Gran Brillo, no te preocupes. El chiquito sigue ahí, en la página uno.'],
     },
     'dl-08': {
-      title: 'La lectura más rápida del mundo',
+      title: 'Récord mundial de pasar páginas',
       match: 'Duelo en la sala de lectura',
       intro: [
         /* hurry */ '¿Quién lee más rápido? ¡Página, página, página! ¡Lo que dice no importa!',
@@ -80,7 +81,7 @@ export const globe: GlobeText = {
       outro: [
         /* rushling */ '¡Leímos una página! ¡Dos veces! ¡Despacito! ¡Tenía un caracol!',
         /* hurry */ '¿Dos veces? ¿A PROPÓSITO? Yo antes... ¡No! ¡No hay tiempo! ¡Me voy, me voy, me fui!',
-        /* wick */ 'Se le olvidó una Prisita. Dice que se queda hasta el final del capítulo.',
+        /* wick */ 'Se le olvidó una Prisita. Se queda hasta el final del capítulo. Sin ninguna prisa.',
       ],
     },
     'dl-09': {
@@ -105,7 +106,7 @@ export const globe: GlobeText = {
     'dl-11': {
       title: 'Cuando era chiquito',
       intro: [
-        /* nana */ 'Tenía siete años y un reloj bajo el brazo. Estaba roto, y nunca llegaron tarde. Ni una sola vez.',
+        /* nana */ 'Tenía siete años y un reloj bajo el brazo. El reloj estaba roto, y nunca llegaron tarde. Ni una sola vez.',
         /* narrator */ 'Allá arriba, por encima de los estantes, algo contesta: "¿Tock?".',
         /* wick */ '¡Eso vino de lo más alto de la torre!',
       ],
@@ -120,7 +121,7 @@ export const globe: GlobeText = {
         /* wick */ 'Este es el último Duelo de Ánimos. No estoy tiritando. Estoy titilando.',
       ],
       outro: [
-        /* chronocle */ 'Acércate. Ya me acuerdo. Mis mejores horas fueron esas en que nadie me miraba.',
+        /* chronocle */ 'Acércate. Ya me acuerdo. Mis mejores horas fueron aquellas en que nadie me miraba.',
         /* hurry */ '¡Se me doblan las rodillas! ¡El suelo se acerca! ¿Qué me está pasando?',
         /* wick */ 'Eso se llama sentarse. ¡Tienes un talento natural!',
         /* narrator */ 'Detrás de la rueda más grande del reloj, algo pequeñito lleva años esperando. Le tiendes la mano.',
@@ -134,15 +135,15 @@ export const globe: GlobeText = {
       name: 'Leerábano',
       moment: 'Nació de un trato en la cena: tres bocados más de rábano por tres páginas más de cuento.',
       mischief: 'Dice que las páginas con dibujo grande no cuentan. Y las de dibujo chiquito, tampoco.',
-      gift: 'Te da hambre de otra página. Y hasta un poquito de hambre de rábano.',
+      gift: 'Te da hambre de otra página y, un poquito, hasta de rábano.',
       askTogether: '¿Qué darías a cambio de un capítulo más?',
       trick: 'Porfa, porfa',
     },
     pageturnip: {
-      moment: 'Nació de un "bueno, otro capítulo", dicho por una persona adulta que ya había contado las páginas a escondidas.',
+      moment: 'Nació de un "bueno, otro capítulo". Quien lo dijo ya había contado las páginas a escondidas.',
       mischief: 'Cada vez que miras el reloj, le crece otra página.',
       gift: 'Siempre encuentra una página más cuando de verdad, de verdad la necesitas.',
-      askTogether: '¿Qué cuento se te hizo cortísimo?',
+      askTogether: '¿Qué historia se te hizo cortísima?',
       trick: 'Capítulo extralargo',
     },
     artichapter: {
@@ -188,14 +189,14 @@ export const globe: GlobeText = {
     },
     somebodear: {
       moment: 'Nació en el autobús, cuando la persona al volante miró el asiento vacío y dijo: "Y buenos días a usted también".',
-      mischief: 'Siempre se sienta en la silla donde tu tío está a punto de sentarse.',
+      mischief: 'Siempre elige justo la silla donde tu tío se va a sentar.',
       gift: 'Cuando te toca ir a un lugar nuevo, camina a tu otro lado.',
       askTogether: '¿Cómo se llamaría tu amigo imaginario?',
-      trick: 'Sombrero al aire',
+      trick: 'Aquí hay alguien',
     },
     everybodear: {
       moment: 'Nació la noche en que la abuela dijo: "El mío se llamaba Capitán Sopa". Y dos amigos imaginarios se dieron la mano.',
-      mischief: 'Sube al autobús con tres sombreros y pide diecisiete boletos.',
+      mischief: 'Suben al autobús tres sombreros. Piden diecisiete boletos.',
       gift: 'Se sienta al lado de quien no tiene a nadie al lado.',
       askTogether: '¿Qué dices cuando quieres hacer un amigo nuevo?',
       trick: 'Aquí está todo el mundo',
@@ -226,7 +227,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ wishes
     staroplane: {
-      moment: 'Nació de un deseo pedido a una estrella fugaz que en realidad era un avión. Valió igual.',
+      moment: 'Nació de un deseo pedido a una estrella fugaz que en realidad era un avión. Se cumplió de todos modos.',
       mischief: 'Parpadea: rojo, verde, rojo. Y cruza las alas para que nadie mire muy de cerca.',
       gift: 'Sube tu deseo a bordo, le abrocha el cinturón y aterriza suavecito.',
       askTogether: '¿Qué deseo pequeñito podemos cumplir hoy?',
@@ -276,7 +277,7 @@ export const globe: GlobeText = {
     skipgoat: {
       moment: 'Nació cuando una voz cansada se saltó dos páginas y una vocecita dijo: "Falta la cabra".',
       mischief: 'Se come las páginas que te querías saltar. Así nadie puede probar nada.',
-      gift: 'Se encarga de que en el cuento todo el mundo vuelva a casa. La cabra también.',
+      gift: 'Se encarga de que en el cuento todo el mundo llegue bien a casa. La cabra también.',
       askTogether: '¿Qué parte de un cuento no se puede saltar nunca?',
       trick: 'Estornudo de papel',
     },
@@ -297,7 +298,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ carried to bed
     winkatato: {
-      moment: 'Nació en el asiento de atrás, justo al llegar a casa, cuando alguien, de pronto, tenía demasiado sueño para caminar.',
+      moment: 'Nació en el asiento de atrás, justo al llegar a casa, cuando alguien de pronto tenía demasiado sueño para caminar.',
       mischief: 'Tiene nueve ojos. Ocho están cerrados.',
       gift: 'Pesa cada vez más, hasta que tienes que abrazarlo con los dos brazos.',
       askTogether: '¿Cuándo fue la última vez que hiciste como que dormías?',
@@ -305,7 +306,7 @@ export const globe: GlobeText = {
     },
     sackatato: {
       moment: 'Nació a mitad de la escalera, al hombro, como un saco de papas. El saco no paraba de reírse.',
-      mischief: 'Apenas lo levantas, se vuelve de trapo. Y pesa como un sofá.',
+      mischief: 'En cuanto lo levantas, se vuelve de trapo. Y pesa como un sofá.',
       gift: 'Por una vez, te carga a ti. Puedes cerrar los ojos.',
       askTogether: '¿Adónde te gustaría que te llevaran en brazos?',
       trick: 'Saco de risas',
@@ -316,8 +317,8 @@ export const globe: GlobeText = {
       // hipo (hiccup) + helicóptero: the word has to be one that a small child really says
       name: 'Hipocóptero',
       moment: 'Nació el día en que el hermanito dijo "hipocóptero". Desde entonces, nadie en la familia lo dice bien.',
-      mischief: 'Despega, le da hipo dos veces y aterriza en la mantequilla.',
-      gift: 'Colecciona las palabras equivocadas que son mejores que las correctas.',
+      mischief: 'Despega, ¡hip!, ¡hip!, y aterriza en la mantequilla.',
+      gift: 'Colecciona palabras mal dichas. Son mucho mejores que las bien dichas.',
       askTogether: '¿Qué palabra decías mal a los tres años?',
       trick: 'Despegue con hipo',
     },
@@ -354,9 +355,9 @@ export const globe: GlobeText = {
       trick: 'Gravedad cero',
     },
     soapiter: {
-      moment: 'Nació en el borde de la bañera, cuando a una persona adulta con las mangas mojadas le preguntaron: "¿Y detrás de ESO qué hay?".',
+      moment: 'Nació en el borde de la bañera, cuando alguien con las mangas mojadas escuchó: "¿Y detrás de ESO qué hay?".',
       mischief: 'Deja un anillo en la bañera. Dice que todos los planetas importantes tienen uno.',
-      gift: 'Te sopla un planeta para ti. Es chiquito, pero el nombre se lo pones tú.',
+      gift: 'Te sopla un planeta solo para ti. Es pequeño, pero el nombre se lo pones tú.',
       askTogether: '¿Cómo se llamaría tu planeta?',
       trick: 'Planeta nuevo',
     },
@@ -364,7 +365,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ just a minute
     justaminnow: {
       moment: 'Nació de un "¡un minutito!" que alguien dijo a las tres. Ya casi es hora de dormir.',
-      mischief: 'Le da la vuelta al reloj de arena justo antes del final. Cada vez.',
+      mischief: 'Le da la vuelta al reloj de arena justo antes del final. Siempre.',
       gift: 'Te regala un minuto de verdad. Es más largo de lo que crees.',
       askTogether: '¿Qué podemos hacer tú y yo en un minuto exacto?',
       trick: 'Un minuto de verdad',
@@ -390,7 +391,7 @@ export const globe: GlobeText = {
     promisunday: {
       // promesa + domingo
       name: 'Promingo',
-      moment: 'Nació un domingo de lluvia y viento, cuando dos personas fueron igual al parque. Lo prometido es deuda.',
+      moment: 'Nació un domingo de lluvia y viento, cuando dos personas fueron al parque. Lo prometido es deuda.',
       mischief: 'A las seis de la mañana ya está junto a tu cama, con botas de lluvia: "Dijiste que el domingo".',
       gift: 'Es la única veleta que no cambia de idea: señala el parque hasta que llegan.',
       askTogether: '¿Qué hacemos tú y yo aunque llueva?',
@@ -413,7 +414,7 @@ export const globe: GlobeText = {
       trick: '¿Quién, yo?',
     },
     monotome: {
-      moment: 'Nació la noche en que ya nada funcionaba, y dos papás cansadísimos leyeron por turnos el manual de la lavadora.',
+      moment: 'Nació la noche en que el bebé no se dormía con nada, y dos papás cansadísimos le leyeron por turnos el manual de la lavadora.',
       mischief: 'Capítulo cuatro: el filtro de pelusa. Capítulo cinco: más sobre el filtro de pelusa.',
       gift: 'Es tan maravillosamente aburrido que se duermen hasta las preocupaciones de mañana.',
       askTogether: '¿Qué es lo más aburrido que se te ocurre?',
@@ -428,7 +429,7 @@ export const globe: GlobeText = {
     },
     goudanight: {
       moment: 'Nació cuando nadie encontraba un marcapáginas y hubo que improvisar. "¿Qué es eso?". "Queso".',
-      mischief: 'Con cada capítulo huele un poquito más.',
+      mischief: 'Huele un poquito más con cada capítulo. En el nueve ya hay que abrir la ventana.',
       gift: 'Te guarda la página. La encuentras a oscuras, con la nariz.',
       askTogether: '¿Qué podríamos usar ahora mismo de marcapáginas?',
       trick: 'Marcapáginas apestoso',

@@ -1,7 +1,9 @@
 # Notes for the testers at Apple and Google
 
-A tester sits at a desk, has a few minutes, and does not know the game. Most games of our kind fail here because the tester cannot walk, or because the login
-does not work.
+A tester sits at a desk, has a few minutes, and does not know the game. Two things can spoil everything: the tester cannot walk, and the login does not work.
+
+**The names of buttons and the way to them come from the [UX blueprint](../UX_BLUEPRINT.md).** On 24 December 2026 most of these screens did not exist yet. One
+person goes through boxes 2 and 3 with the finished app, word by word.
 
 ## 1. Prepare the demo family
 
@@ -72,27 +74,27 @@ To see purchases, friends and account deletion, sign in with this adult account:
 
 ## 4. Why each permission: text for the forms
 
-| Permission | What the player gets | Without it |
-|---|---|---|
-| Motion / physical activity | Steps move the figure on the map | Stroll from the sofa |
-| Location, only while in use, adults only | The figure stands where you stand. Needed to place the globe "here" | Walk with steps, choose the town from a list |
-| Camera | Creature in your kitchen (AR), scan the code of the second phone | 3D scene, type the code |
-| Add to photos | Keep a picture | Picture stays in the game |
-| Notifications, adults only, off by default | A reminder for a family walk, at the hour you chose. Made on the phone, no push service | Nothing changes |
+| Permission                                 | What the player gets                                                                    | Without it                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Motion / physical activity                 | Steps move the figure on the map                                                        | Stroll from the sofa                         |
+| Location, only while in use, adults only   | The figure stands where you stand. Needed to place the globe "here"                     | Walk with steps, choose the town from a list |
+| Camera                                     | Creature in your kitchen (AR), scan the code of the second phone                        | 3D scene, type the code                      |
+| Add to photos                              | Keep a picture                                                                          | Picture stays in the game                    |
+| Notifications, adults only, off by default | A reminder for a family walk, at the hour you chose. Made on the phone, no push service | Nothing changes                              |
 
 Google asks for more forms: health apps (_Activity and fitness_), location, data safety, families. Deadlines and answers: [research 02](../research/02-child-privacy-and-store-policy.md).
 
 ## 5. If they ask
 
-| Question | Answer |
-|---|---|
-| Is this app for children? | For families. An adult owns the account, has own gameplay (own profile, live map, family quests, Cheer-Offs on several phones) and decides everything |
-| Why no Kids category? | See the last part of box 2. We follow its spirit anyway: no ads, no tracking, purchases behind an adult gate |
+| Question                                                 | Answer                                                                                                                                                                                                                     |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Is this app for children?                                | For families. An adult owns the account, has own gameplay (own profile, live map, family quests, Cheer-Offs on several phones) and decides everything                                                                      |
+| Why no Kids category?                                    | See the last part of box 2. We follow its spirit anyway: no ads, no tracking, purchases behind an adult gate                                                                                                               |
 | Looks should be non-consumable, with "Restore purchases" | "The same look can be bought for a second family member. Ownership is stored in the family account and returns after signing in." If that is not enough: add the button, change the type, submit again. Do not argue twice |
-| What is a Cloud Ride? | A visit from a creature on a rainy day. At most two a day, one a week is free, the creature is shown before. Not random, no advantage in strength |
-| Is anything random for sale? | No. Mystery seeds are only found, never sold |
-| Do you collect location? | No. The device loads one large map region without name or account. The server refuses every message that contains a position |
-| Is it safe near traffic? | Encounters open only when the phone is held still. The map sleeps above walking speed. Creatures stand on paths and in parks, never on roads |
-| Where is account deletion? | Family tab > teacup > Account, and on the web page `{{DELETION_URL}}` |
+| What is a Cloud Ride?                                    | A visit from a creature on a rainy day. At most two a day, one a week is free, the creature is shown before. Not random, no advantage in strength                                                                          |
+| Is anything random for sale?                             | No. Mystery seeds are only found, never sold                                                                                                                                                                               |
+| Do you collect location?                                 | No. The device loads one large map region without name or account. The server refuses every message that contains a position                                                                                               |
+| Is it safe near traffic?                                 | Encounters open only when the phone is held still. The map sleeps above walking speed. Creatures stand on paths and in parks, never on roads                                                                               |
+| Where is account deletion?                               | Family tab > teacup > Account, and on the web page `{{DELETION_URL}}`                                                                                                                                                      |
 
 Answer within one day, politely, with one screenshot, in three sentences. Reply to the message in the console first; an appeal comes last.

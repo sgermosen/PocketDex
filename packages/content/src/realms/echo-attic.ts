@@ -14,7 +14,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['notes', 'Press Play'],
     },
     {
-      id: 'mixtapir', name: 'Mixtapir', tint: ['#4f3129', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
+      id: 'mixtapir', name: 'Mixtapir', tint: ['#5d3b2e', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
       moment: 'Born when the tape hung out like a long brown tongue, and only a pencil could wind it back in.',
       mischief: 'Eats the tape at the best part and hums the rest with its mouth full.',
       gift: 'Finds a song for everything that you do not dare to say.',
@@ -50,7 +50,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['shrink', 'Boing Back'], needs: { item: 'tuning-fork' },
     },
     {
-      id: 'beepsake', name: 'Beepsake', tint: ['#6f93b5', '#ff5c48'], mood: 'gloomy', seal: 'heart', treat: 'honey-toast', ring: 1, build: 'sturdy',
+      id: 'answerling', name: 'Answerling', tint: ['#6f93b5', '#ff5c48'], mood: 'gloomy', seal: 'heart', treat: 'honey-toast', ring: 1, build: 'sturdy',
       moment: 'Born from the one message that nobody ever deletes: "It is only me. Nothing important. Bye. Bye-bye. Bye."',
       mischief: 'Calls "We are not at home!" in six voices as soon as you knock.',
       gift: 'Keeps a voice you love and plays it as often as you like.',
@@ -62,7 +62,7 @@ export const species = inRealm('echo-attic', 201, [
   // ------------------------------------------------------------ player two
   ...family({ element: 'zap', mood: 'jumpy', seal: 'zigzag', treat: 'popcorn', ring: 0, build: 'zippy' }, [
     {
-      id: 'pufftridge', name: 'Pufftridge', tint: ['#7ecfb6', '#e8564d'], build: 'balanced',
+      id: 'pufftridge', name: 'Pufftridge', tint: ['#6257d6', '#ff9d93'], build: 'balanced',
       moment: 'Born when a game would not start, so somebody blew into it like a mouth organ. Nobody knows why that helps.',
       mischief: 'Blows into everything that does not work: the toaster, the lift, your homework.',
       gift: 'Takes one deep breath with you. Then you both try again.',
@@ -70,7 +70,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['puff', 'One Good Puff'],
     },
     {
-      id: 'unpluggle', name: 'Unpluggle', tint: ['#6257d6', '#7fe0c0'],
+      id: 'unpluggle', name: 'Unpluggle', tint: ['#62cdb2', '#6257d6'],
       moment: 'Born when the smallest one got a controller too. It was not plugged in. Nobody said a word.',
       mischief: 'Jumps, shouts and wins every game that it is not playing.',
       gift: 'Always finds one more controller, and this time it works.',
@@ -511,7 +511,7 @@ export const realm: RealmDef = {
       id: 'ea-10', title: 'It Is Only Me', kind: 'match',
       goals: [{ kind: 'walk', meters: 2000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'purify', count: 2, element: 'zap' }],
-      match: { id: 'ea-10-m', name: 'Ring-Ring Cheer-Off', foes: [{ speciesId: 'modemoiselle', level: 22 }, { speciesId: 'toldyousocket', level: 23 }, { speciesId: 'beepsake', level: 24 }] },
+      match: { id: 'ea-10-m', name: 'Ring-Ring Cheer-Off', foes: [{ speciesId: 'modemoiselle', level: 22 }, { speciesId: 'toldyousocket', level: 23 }, { speciesId: 'answerling', level: 24 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'That telephone has been ringing for an hour! Who calls without a reason?' },
         { speaker: 'nana', face: 'happy', text: 'It is only me. Nothing important. Have you had your soup?' },
@@ -521,7 +521,7 @@ export const realm: RealmDef = {
         { speaker: 'hurry', face: 'surprised', text: 'She did not want ANYTHING! She only wanted to hear my voice! I... I must dash.' },
         { speaker: 'wick', face: 'surprised', text: 'He forgot to hang up. Shh, listen! Count Hurry is humming!' },
       ],
-      rewards: [{ type: 'item', id: 'tuning-fork', qty: 1 }, { type: 'buttons', amount: 200 }],
+      rewards: [{ type: 'item', id: 'tuning-fork', qty: 2 }, { type: 'buttons', amount: 200 }],
     },
     {
       id: 'ea-11', title: 'It Rained. It Did Not Rain.', kind: 'together',

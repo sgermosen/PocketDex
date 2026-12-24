@@ -1,0 +1,439 @@
+/**
+ * Globe 2 in Spanish. The voice and its rules are explained in cozy-hollow.ts.
+ *
+ * - "hierba" is tall and wild, "césped" is short and proud. "Barro", "cometa", "pinza" and "calabacín" are understood everywhere.
+ * - Where Spanish has its own joke for the same moment, it stands here instead of the English one. A comment says which.
+ * - The ladybird has seven dots but no name: every country calls it something else, and the best known name is also an insult.
+ */
+import type { GlobeText } from '../translate.ts';
+
+export const globe: GlobeText = {
+  name: 'Patio Salvaje',
+  tagline: 'El jardín, según una hormiga',
+  description: 'La hierba es un bosque, una regadera es una catarata y la cuerda de la ropa es el puente más largo del mundo.',
+  wellName: 'Pozo del Barril',
+  intro: [
+    /* nana */ 'Así ve el jardín una hormiga. Cuidado con la cabeza. Eso es una margarita.',
+    /* wick */ '¿Viento? ¿Aquí adentro? ¡A mí nadie me avisó! ¡Agarra el farol con las dos manos!',
+    /* hurry */ '¡Cemento! ¡Todo liso, todo gris, todo recto! Nada que mirar. Nada que esperar. Muy eficiente. ¡Me voy, me voy, me fui!',
+    /* nana */ 'Mi nieto. Una vez quiso planchar el césped. Ven, vamos a ver qué crece en las grietas.',
+  ],
+  outro: [
+    /* mossquire */ '¡Ahora me acuerdo! Un diente de león no se guarda. Se sopla, y entonces hay cien. ¡Uno para todos!',
+    /* hurry */ '¿Flores? ¿En cada grieta? ¿Tendría que... rodearlas? ¿De puntitas? ¡Voy a tardar todo el día!',
+    /* wick */ '¡Lo hizo! ¡Las rodeó una por una, de puntitas! ¡Y yo me quedé en el viento y no me apagué!',
+    /* nana */ 'Esa huellita en la piedra vieja es suya. Una vez se quedó quieto, solo para mí. Escucha... ¡gaviotas!',
+  ],
+  stages: {
+    'bw-01': {
+      title: 'Entre la hierba alta',
+      intro: [/* wick */ '¡Aquí la hierba es más alta que un autobús! Ya conté una hoja. Solo me faltan las demás.'],
+    },
+    'bw-02': {
+      title: 'Lo que la brisa se llevó',
+      intro: [/* nana */ 'Aquí sopla el viento, y a los amigos se los lleva un poquito. Si alguien ya no está, vuelve a mirar en un rato.'],
+    },
+    'bw-03': {
+      title: 'El barril de la lluvia',
+      outro: [/* wick */ '¡Me asomé y había otra llamita adentro! ¡La saludé y me saludó al mismo tiempo! ¡Qué educada!'],
+    },
+    'bw-04': {
+      title: 'Ropa al viento',
+      match: 'Duelo en el tendedero',
+      intro: [
+        /* hurry */ '¡Camisas que saludan! ¿Sabes cuánto se tarda en devolverle el saludo a un tendedero entero? ¡Prisitas!',
+        /* wick */ 'Trajo todavía más viento. Yo animo desde aquí, desde adentro de tu manga.',
+      ],
+      outro: [
+        /* wick */ '¡Las Prisitas se columpian en la cuerda! ¡Colgaron la P a secar y ahora son risitas! Y el Conde olvidó su corbata. ¡Nos saluda!',
+      ],
+    },
+    'bw-05': {
+      title: 'Menú del día: barro',
+      intro: [/* nana */ 'Alguien cocinó para nosotros. Parece chocolate, pero se mueve. La respuesta correcta es: "¡Mmm!".'],
+      outro: [/* wick */ '¡Una corona de bellotas! ¡Mando yo hasta la hora de comer! Después, a lo mejor alguien la necesita para su Gran Brillo.'],
+    },
+    'bw-06': {
+      title: 'La vuelta larga al estanque',
+      outro: [
+        /* wick */ '¡Mira, una piedra vieja debajo de las nuevas! Y tiene una huella muy, muy chiquita. ¿De quién será?',
+        /* nana */ 'De alguien que una vez tuvo tiempo de quedarse quieto. Ven, el estanque es por aquí.',
+      ],
+    },
+    'bw-07': {
+      title: 'La gran carrera de caracoles',
+      match: 'Duelo a paso de caracol',
+      intro: [
+        /* hurry */ '¡Una carrera! ¡Por fin algo sensato! ¡Preparados, listos, ya! ... ¿Por qué no sale nadie?',
+        /* rushling */ '¡Siguiente! ¡Siguiente! Siguien... oh. Tiene ojitos en dos palitos.',
+      ],
+      outro: [
+        /* hurry */ '¡Cuatro horas para un metro! Yo tuve un caracol. Llegó en último lugar, y yo aplaudí hasta que... ¡No hay tiempo! ¡Me voy, me voy, me fui!',
+        /* wick */ '¿Acaba de decir que tuvo un caracol?',
+      ],
+    },
+    'bw-08': {
+      // hoja: a sheet of paper and a leaf
+      title: 'Una hoja llena de hojas',
+      intro: [/* nana */ 'Las hojas van en el libro más gordo. Las flores sin tallo, en la tacita del café. Así se guarda un verano.'],
+    },
+    'bw-09': {
+      title: '¡Pero cuánto creciste!',
+      intro: [/* nana */ 'Nunca se ve cuándo pasa. Miras un momento para otro lado, y el pantalón ya quedó corto.'],
+    },
+    'bw-10': {
+      title: 'Exactamente un diente de león',
+      match: 'Duelo de lunares',
+      intro: [
+        /* hurry */ '¡Un diente de león! ¡En MI camino! Queda exactamente uno, y mañana le echo cemento también. Muy eficiente.',
+        /* rushling */ '¡Siguiente! ¡Siguiente! Perdón, florecita. ¡Siguiente!',
+      ],
+      outro: [
+        /* rushling */ 'Contamos los lunares de un escarabajito rojo. ¡Siete! ¿Podemos contar los de otro?',
+        /* hurry */ '¿Contando lunares? ¿Con la barriga en la HIERBA? ¿Y mi cinta métrica? ¡No hay tiempo! ¡Me voy, me voy, me fui!',
+      ],
+    },
+    'bw-11': {
+      title: 'Respiramos hondo',
+      intro: [/* nana */ 'Toma aire, mucho. Suéltalo despacito. Así se sopla un diente de león. Y así se le habla a un caballero.'],
+    },
+    'bw-12': {
+      title: 'El último diente de león',
+      match: 'Musguetero',
+      intro: [
+        /* hurry */ '¡Ese caballero! ¡Todo el día cuidando una flor! ¡Una! Ya lo envolví en Bruma. ¡Me voy, me voy, me fui!',
+        /* mossquire */ '¡Alto ahí! ¡Por aquí no pasa nadie! Estoy cuidando... estoy cuidando... ¿algo pequeñito?',
+        /* wick */ 'Hace viento, y yo me quedo. Respiramos hondo: a la una, a las dos y a las... ¡tres!',
+      ],
+      outro: [/* mossquire */ 'Aire adentro... y afuera. Oh. Esto lo conozco. Acérquense, ustedes dos.'],
+    },
+  },
+  creatures: {
+    // ------------------------------------------------------------ skipping stones
+    pebblob: {
+      moment: 'Nació a la orilla de un estanque, de la primera piedra que iba a dar saltitos en el agua. Dijo: "Plop".',
+      mischief: 'No hace nada en todo el día, y lo hace justo donde te querías sentar.',
+      gift: 'Se sienta a tu lado. Es todo lo que hace, y hay días en que eso lo es todo.',
+      askTogether: '¿Cuál es tu lugar favorito para no hacer nada?',
+      trick: 'Plop',
+    },
+    triplop: {
+      moment: 'Nació cuando una piedra dio tres saltos en el agua. O siete, si los cuenta el abuelo.',
+      mischief: 'Da sus mejores saltos cuando nadie mira, y luego pregunta quién los contó.',
+      gift: 'Da un salto por cada cosa buena de tu día. Necesita un estanque larguísimo.',
+      askTogether: '¿Quién aguanta más saltando en un pie, tú o yo?',
+      trick: 'Triple salto',
+    },
+    keepstone: {
+      moment: 'Nació de la piedra perfecta para lanzar al agua. Tan perfecta que nadie la quiso soltar.',
+      mischief: 'Se cuela en la lavadora y la hace sonar como un helicóptero.',
+      gift: 'Vive en el bolsillo de tu abrigo. Cuando metes la mano, ya está calentito.',
+      askTogether: '¿Qué ves en el suelo y siempre tienes que recoger?',
+      trick: 'Calor de bolsillo',
+    },
+
+    // ------------------------------------------------------------ laundry in the wind
+    quacklip: {
+      moment: 'Nació cuando el cartero tocó la puerta y le abrió alguien con una pinza de la ropa en cada oreja y otra en la nariz.',
+      mischief: 'Se te sienta en la nariz hasta que hablas como un patito.',
+      gift: 'Aprieta fuerte, para que el viento no se lleve nada de lo que quieres.',
+      askTogether: '¿Cómo suenas si te tapas la nariz? ¡A ver!',
+      trick: 'Cuac y clac',
+    },
+    shirtwheel: {
+      moment: 'Nació un día de mucho viento, cuando una camisa mojada dio la vuelta completa en la cuerda y abrazó a la vecina.',
+      mischief: 'Saluda con las dos mangas a todo el que pasa, hasta que alguien le contesta.',
+      gift: 'Te seca las lágrimas con la manga limpia. Con la otra, jamás.',
+      askTogether: '¿Quién de nuestra calle siempre devuelve el saludo?',
+      trick: 'Vuelta al tendedero',
+    },
+    linenoceros: {
+      moment: 'Nació cuando dos personas intentaron doblar una sábana con elástico. Ganó la sábana. Las encontraron adentro, riéndose.',
+      // sabana (savannah) and sábana (bed sheet)
+      mischief: 'Cruza el jardín como un rinoceronte de la sabana y te cae encima como lo que es: una sábana.',
+      gift: 'Te arropa de noche, y toda la cama huele a viento y a sol.',
+      askTogether: '¿Qué cosas solo salen bien entre dos?',
+      trick: 'A toda vela',
+    },
+
+    // ------------------------------------------------------------ the first strawberry
+    shyberry: {
+      moment: 'Nació de una fresa pálida. Toda la familia la miró tanto, pero tanto, que se puso roja.',
+      mischief: 'Se tapa con una hojita y cree que lo demás no se le ve.',
+      gift: 'Cuando te sonrojas, se sonroja contigo. Así ya son dos.',
+      askTogether: '¿Cuándo te pones como un tomate?',
+      trick: 'Mejillas de fresa',
+    },
+    earlyberry: {
+      moment: 'Nació la mañana en que por fin maduró la primera fresa. Alguien con plumas madrugó más.',
+      mischief: 'Se levanta a las cinco y le cuenta a todo el mundo lo temprano que es.',
+      gift: 'Te despierta para ese minuto calladito en que el jardín entero es tuyo.',
+      askTogether: '¿Qué es lo primero que oyes al despertarte?',
+      trick: 'Concierto de las cinco',
+    },
+    strawbelly: {
+      moment: 'Nació cuando cuatro personas recogieron fresas toda la mañana y la canasta llegó a casa vacía.',
+      mischief: 'Dice que fue el pájaro. Lo dice con la boca toda roja.',
+      gift: 'Te guardó la última fresa detrás de la espalda. Está mordida, pero poquito.',
+      askTogether: '¿Qué comida nunca llega entera a nuestra casa?',
+      trick: 'Malabares con fresas',
+    },
+
+    // ------------------------------------------------------------ watering day
+    knozzle: {
+      moment: 'Nació dentro de la manguera, justo cuando alguien se asomó a ver por qué no salía agua.',
+      mischief: 'En cuanto llega el agua, baila como una serpiente loca. Y entonces baila todo el mundo.',
+      gift: 'Le hace un arcoíris pequeñito a quien no se mueva.',
+      askTogether: '¿Cuánto aguantas sin moverte? ¿Probamos?',
+      trick: 'Ducha sorpresa',
+    },
+    wateringo: {
+      moment: 'Nació el día en que la persona más pequeña de la casa regó los tomates, sus dos zapatos y a un tío que dormía la siesta.',
+      mischief: 'Te riega los pies y cada mañana revisa si ya creciste.',
+      gift: 'Sabe quién necesita una gotita y quién la regadera entera.',
+      askTogether: '¿Qué crees que hace crecer a las personas?',
+      // flamenco: the pink bird and the dance
+      trick: 'Flamenco en una pata',
+    },
+    pouradox: {
+      moment: 'Nació cuando alguien terminó de regar a mano la maceta número cuarenta... y empezó a llover.',
+      mischief: 'Espera a que el auto esté limpio, la ropa tendida y el picnic servido. Entonces, plic.',
+      gift: 'Hoy riega por ti. Ya puedes acostarte en la hierba. Está un poquito mojada, nada más.',
+      askTogether: 'Si pudieras pedir el clima de mañana, ¿qué pedirías?',
+      trick: 'Perdón de colores',
+    },
+
+    // ------------------------------------------------------------ the plant that everyone forgot
+    thirstle: {
+      moment: 'Nació en un balcón, en la maceta que nadie regó, porque todo el mundo pensó: "Seguro que ya la regó alguien".',
+      mischief: 'Está tan seco que cruje cuando se enoja. Cruje todo el día.',
+      gift: 'Te recuerda que un día con espinas también puede terminar en flor.',
+      askTogether: '¿Quién se acuerda de lo que a todos se nos olvida?',
+      trick: '¡Cof, cof!',
+    },
+    swoonflower: {
+      moment: 'Nació cuando una planta con sed se desmayó como en las telenovelas, bebió un vaso de agua y se levantó como si nada.',
+      mischief: 'Se desmaya. Abre un ojo para ver si estás mirando. Se vuelve a desmayar.',
+      gift: 'Siempre se vuelve a levantar. Y de paso te levanta a ti.',
+      askTogether: '¿Quién hace más teatro en nuestra familia?',
+      trick: '¡Ay, me desmayo!',
+    },
+    geraniumph: {
+      moment: 'Nació del geranio que sobrevivió a dos mudanzas, tres gatos y un pelotazo.',
+      mischief: 'A las plantas nuevas les enseña todas sus cicatrices. Solo la historia del segundo gato dura una tarde entera.',
+      gift: 'Dice "de esta también salimos", y le crees, porque ya salió de tres gatos.',
+      askTogether: '¿Quién o qué aguanta de todo en nuestra casa?',
+      trick: 'Aquí sigo',
+    },
+
+    // ------------------------------------------------------------ the paddling pool that leaks
+    floppool: {
+      moment: 'Nació la noche en que la piscina inflable se desinfló. El césped amaneció hecho un lago, y ya vivía ahí una rana.',
+      mischief: 'Se desinfla mientras le hablas. Pffff. Dice que sí, que te está escuchando.',
+      gift: 'Se echa a tu lado en la hierba, y ahí se quedan hasta que les vuelve el aire.',
+      askTogether: '¿Qué va desapareciendo en nuestra casa, poquito a poco?',
+      trick: 'Me desinflo',
+    },
+    patchlantic: {
+      moment: 'Nació debajo del parche número once, cuando la piscina ya era más parche que piscina.',
+      mischief: 'Quiere tapar los once parches con las manos. Tiene dos manos.',
+      gift: 'Te enseña sus parches, uno por uno. Todos dicen lo mismo: "No te cambiamos por nada".',
+      askTogether: 'Si una piscina inflable fuera un océano, ¿quién viviría ahí?',
+      // hola (hello) and ola (wave) sound the same
+      trick: '¡Hola, ola!',
+    },
+    poolligator: {
+      moment: 'Nació cuando dos mamás, un abuelo, tres primos y un cocodrilo inflable se metieron en la piscina, y el agua salió corriendo.',
+      mischief: 'Se muerde la cola para que no se salga el agua. Un solo bostezo, y adiós piscina.',
+      gift: 'Te lleva en el lomo de orilla a orilla, despacito, como un barco muy importante.',
+      askTogether: '¿Qué es demasiado grande para nuestra casa, pero lo quieres igual?',
+      trick: 'Remojo eterno',
+    },
+
+    // ------------------------------------------------------------ the kite in the tree
+    stuckite: {
+      moment: 'Nació en lo más alto del árbol más alto, donde hay una cometa sentada desde el domingo.',
+      mischief: 'Dice que no necesita ayuda, que está mirando el paisaje. Con los ojos cerrados.',
+      gift: 'Vuela todo lo alto que puede... sin soltarte la mano.',
+      askTogether: '¿Cuál es el lugar más alto donde has estado?',
+      trick: 'Vuelo bajito',
+    },
+    ladderador: {
+      // The name stays: in Spanish it sounds like "ladrador", a dog that likes to bark.
+      moment: 'Nació debajo del árbol, cuando una vecina subió por la cometa, un vecino sostuvo la escalera y otros nueve opinaron.',
+      mischief: 'Si pones un pie, mueve la cola con todo el cuerpo. Nadie puede subir por una escalera contenta.',
+      gift: 'Por ti no mueve ni un escalón. En una escalera tan contenta, eso es amor.',
+      askTogether: '¿A quién llamas cuando algo se atasca de verdad?',
+      trick: 'Un escalón más',
+    },
+    branchive: {
+      moment: 'Nació después de una tormenta, cuando bajo el viejo árbol aparecieron tres veranos: una pelota, una cometa y un zapato izquierdo.',
+      mischief: 'No suelta nada, por si acaso. Desde marzo tiene la gorra del cartero.',
+      gift: 'Te guarda una rama libre, justo a tu altura.',
+      askTogether: '¿Qué perdimos por ahí que todavía nos está esperando?',
+      trick: 'Lluvia de tesoros',
+    },
+
+    // ------------------------------------------------------------ the mud kitchen
+    mudumpling: {
+      moment: 'Nació en la cocina de barro, cuando una persona adulta probó la sopa, dijo "¡mmm!" y le sirvieron otro plato.',
+      mischief: 'Sale limpito del baño. Le dura cuatro segundos.',
+      gift: 'Cocina para ti en los días grises. Solo tienes que decir: "¡Mmm!".',
+      askTogether: '¿Qué te comiste una vez solo por cariño?',
+      trick: '¡Plaf de barro!',
+    },
+    mudame: {
+      // The name stays: it reads like "múdame" (change my clothes), just right for a cook covered in mud.
+      moment: 'Nació cuando alguien pidió una pizza en la cocina de barro y le contestaron: "Hay barro".',
+      mischief: 'Recita el menú: sopa de barro, pastel de barro y la sorpresa. La sorpresa es barro.',
+      gift: 'Siempre tiene mesa para ti. Es un tronco, y es la mejor mesa de la ciudad.',
+      askTogether: '¿Qué habría en el menú de tu restaurante?',
+      trick: 'Sopa del día',
+    },
+
+    // ------------------------------------------------------------ dandelion wishes
+    wishoosh: {
+      moment: 'Nació de un soplido demasiado fuerte. Todos los deseos cayeron en el café de la tía.',
+      mischief: 'Se agarra el pelo con las dos manos y te pide que respires para otro lado.',
+      gift: 'Lleva tu deseo a la casa de al lado, por si ahí les falta uno.',
+      askTogether: '¿Cuál de tus deseos ya se cumplió?',
+      trick: 'Estornudo de deseos',
+    },
+    dandelawn: {
+      moment: 'Nació un año después, cuando el césped perfecto del vecino amaneció con cien puntitos amarillos. Nadie vio nada.',
+      mischief: 'Cada mañana se recorta con tijeritas de uñas y cuenta los puntitos amarillos. Siempre hay uno más.',
+      gift: 'Deja un rincón salvaje, para las abejas y para los pies descalzos.',
+      askTogether: '¿Qué desorden te parece bonito?',
+      trick: 'Cien puntitos',
+    },
+
+    // ------------------------------------------------------------ zucchini season
+    zucchinini: {
+      moment: 'Nació el día en que al primer calabacín lo pesaron, lo midieron y le tomaron fotos, como a un bebé.',
+      mischief: 'Le cuenta a toda la calle que creció solito.',
+      gift: 'Aplaude todo lo que haces por primera vez, aunque sea chiquito.',
+      askTogether: '¿Qué hiciste esta semana sin ayuda de nadie?',
+      trick: 'Foto de bebé',
+    },
+    zuccolosso: {
+      moment: 'Nació después de la sopa de calabacín, el pastel de calabacín y el helado de calabacín, cuando los vecinos ya no abrían la puerta.',
+      mischief: 'Toca el timbre, se acuesta en la puerta y se hace pasar por un regalo.',
+      gift: 'Alcanza para toda la calle. Y para la calle de al lado también.',
+      askTogether: '¿Qué tenemos de sobra, y a quién le gustaría un poco?',
+      trick: '¡Llévate otro!',
+    },
+
+    // ------------------------------------------------------------ the snail race
+    escargogo: {
+      moment: 'Nació en la salida de una carrera de caracoles, cuando alguien gritó "¡ya!" y no pasó nada.',
+      mischief: 'A los diez centímetros da la vuelta, porque se le olvidó despedirse.',
+      gift: 'Te enseña todo lo que solo se ve despacito.',
+      askTogether: '¿Qué es lo más chiquito que viste hoy?',
+      trick: '¡Agárrate fuerte!',
+    },
+    slimousine: {
+      moment: 'Nació a la hora de dormir, cuando el caracol ganador cruzó la meta y todo el mundo aplaudió en pijama.',
+      mischief: 'Desenrolla su propia alfombra plateada y saluda al público. No hay público.',
+      gift: 'Cabe todo el mundo, y nadie tiene que correr.',
+      askTogether: '¿Cuál es el camino más largo y más lindo para volver a casa?',
+      trick: 'Foto en la meta',
+    },
+
+    // ------------------------------------------------------------ the tent in the garden
+    tentimid: {
+      moment: 'Nació la noche en que la familia acampó en el jardín. A las once, la tienda de campaña ya dormía sola.',
+      mischief: 'Pregunta "¿qué fue eso?" con cada ruido. Hasta con el de su propia cremallera.',
+      gift: 'Se cierra bien, para que la oscuridad se quede afuera y los secretos, adentro.',
+      askTogether: '¿En qué lugar al aire libre pasarías una noche entera?',
+      trick: 'Farolito de tela',
+    },
+    tentrum: {
+      moment: 'Nació la mañana en que hubo que meter la tienda de campaña en la fundita de donde, según dicen, salió.',
+      mischief: 'Deja que le metas tres esquinas y se sale por la cuarta.',
+      gift: 'Cuando llueve, no se moja nadie. Eso sí: ni una palabra sobre la funda.',
+      askTogether: '¿Qué te ayuda cuando estás a punto de explotar?',
+      trick: '¡Zas, abierta!',
+    },
+
+    // ------------------------------------------------------------ the cherry stone
+    pitooey: {
+      // cereza + -azo, the ending of every great shot. The English name begins with a rude word in several countries.
+      name: 'Cerezazo',
+      moment: 'Nació el día en que la abuela ganó el concurso de escupir semillas de cereza, con una mesa entera de ventaja.',
+      mischief: 'Infla los cachetes, te mira y espera a que te rías primero.',
+      gift: 'Se acuerda exactamente de dónde cayó. Ahí va a crecer algo.',
+      askTogether: '¿Qué concurso de tonterías ganarías tú?',
+      trick: 'Récord mundial',
+    },
+    cherishade: {
+      moment: 'Nació diez veranos después. Justo donde cayó la semilla ganadora había un árbol.',
+      mischief: 'Le suelta una cereza en la nariz a quien solo quería una siesta cortita.',
+      gift: 'Guarda una sombra redonda y fresquita para toda la gente que alguna vez fue chiquita.',
+      askTogether: '¿Qué podríamos plantar hoy para quien viva aquí en diez años?',
+      trick: 'Nieve de cerezo',
+    },
+
+    // ------------------------------------------------------------ singles: already exactly right
+    carrotango: {
+      moment: 'Nació cuando salió de la tierra una zanahoria con dos piernas. Le pusieron nombre, y ya nadie se la pudo comer.',
+      mischief: 'Se escapa de la ensalada bailando, un minuto antes de la cena.',
+      gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son anaranjados, los dos.',
+      askTogether: '¿Qué comida era tan linda o tan graciosa que no te la pudiste comer?',
+      trick: 'Tango de zanahoria',
+    },
+    compozart: {
+      moment: 'Nació debajo de la tapa del compost, que solo se atreve a levantar la persona más valiente de la familia.',
+      mischief: 'Dirige sus olores como una orquesta. El repollo viejo tiene un solo.',
+      gift: 'Toma las sobras de un mal día y las convierte en tierra buena y calentita.',
+      askTogether: 'Si un repollo viejo tocara en una banda, ¿cómo sonaría?',
+      trick: 'Sinfonía de olores',
+    },
+    gnomotion: {
+      // gnomo + "no me muevo" (I am not moving). The g is silent.
+      name: 'Gnomemuevo',
+      moment: 'Nació cuando el gnomo del jardín empezó a amanecer cada día en otro lugar, siempre con cara de no haber roto un plato.',
+      mischief: 'Solo se mueve cuando parpadeas. Cada vez está más cerca del pastel.',
+      gift: 'Cuida tu jardín toda la noche, aunque tu jardín sea una sola maceta.',
+      askTogether: '¿Qué crees que hacen nuestras cosas cuando nadie las mira?',
+      trick: '¿Se movió?',
+    },
+    wormbulance: {
+      // lombriz + ambulancia
+      name: 'Lombulancia',
+      moment: 'Nació de una nota para la escuela: "Perdón por llegar tarde. Había demasiadas lombrices que salvar".',
+      mischief: 'Va a cada emergencia a toda velocidad: un metro por hora, con sirena y todo.',
+      gift: 'Atiende todas las emergencias pequeñas, porque son justo de su tamaño.',
+      askTogether: '¿A quién o qué hemos rescatado tú y yo?',
+      trick: '¡Abran paso!',
+    },
+    mushrumour: {
+      // champiñón + chisme (gossip)
+      name: 'Champichisme',
+      moment: 'Nació bajo un arbusto, la noche en que alguien susurró: "Pero no se lo cuentes a nadie".',
+      mischief: 'Les cuenta a los tulipanes lo que dijeron las rosas. Las rosas no dijeron nada.',
+      gift: 'De todo lo que oye de ti, solo repite lo bonito.',
+      askTogether: '¿Qué cosa linda puedes decir de alguien que no está aquí?',
+      trick: 'Que corra la voz',
+    },
+
+    // ------------------------------------------------------------ guardian and legend
+    mossquire: {
+      // musgo + mosquetero, and so his trick is "one for all": one dandelion, and then a hundred
+      name: 'Musguetero',
+      moment: 'Nació cuando alguien, con una rama por espada, dijo: "Este diente de león no lo pisa nadie".',
+      mischief: 'Les grita "¡alto ahí!" a las abejas, a las nubes y a su propio caracol.',
+      gift: 'Cabalga despacito a tu lado y protege todo lo pequeño. A veces, lo pequeño eres tú.',
+      askTogether: '¿Qué cosa pequeña defenderías con una espada de madera?',
+      trick: 'Uno para todos',
+    },
+    firstdrop: {
+      // primera + gota
+      name: 'Primigota',
+      moment: 'Nació después de un verano larguísimo y seco, cuando alguien estiró la mano y preguntó: "¿Eso fue una gota?".',
+      mischief: 'Cae en una sola nariz y deja a todo el cielo esperando.',
+      gift: 'Trae el olor a tierra mojada, y la calle entera sale corriendo a mojarse.',
+      askTogether: '¿Qué sientes en la cara ahora mismo?',
+      trick: 'La primera lluvia',
+    },
+  },
+};

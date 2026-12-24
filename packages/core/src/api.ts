@@ -435,6 +435,10 @@ export interface AtlasPack {
   origin: { lat: number; lng: number };
   /** Coordinates are metres east/north of the origin, rounded to 1 m. Flat arrays [x0,y0,x1,y1...]. */
   roads: Array<{ c: RoadClass; p: number[] }>;
+  /**
+   * Outlines without a repeated last point. An island is part of the outline of its lake: a cut leads to it and back,
+   * and it is walked the other way round. Fill by the winding number.
+   */
   parks: number[][];
   water: number[][];
   /** Building footprints with height in metres. */

@@ -491,7 +491,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1800 }],
       bonus: [{ kind: 'purify', count: 2, mood: 'shy' }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'The best talks of my life were in queues. Stand next to somebody you like and begin with: I spy...' }],
-      rewards: [{ type: 'item', id: 'paper-ticket', qty: 1 }, { type: 'buttons', amount: 180 }],
+      rewards: [{ type: 'item', id: 'paper-ticket', qty: 2 }, { type: 'buttons', amount: 180 }],
     },
     {
       id: 'hf-10', title: 'Two Moves Before the End', kind: 'match',

@@ -493,7 +493,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'glowup', count: 1 }],
       bonus: [{ kind: 'walk', meters: 1400 }, { kind: 'feed', count: 5 }],
       intro: [{ speaker: 'nana', face: 'proud', text: 'Nobody ever sees it happen. You look away for a moment, and then the trousers are too short.' }],
-      rewards: [{ type: 'item', id: 'acorn-crown', qty: 1 }, { type: 'thread', amount: 160 }],
+      rewards: [{ type: 'item', id: 'acorn-crown', qty: 2 }, { type: 'thread', amount: 160 }],
     },
     {
       id: 'bw-10', title: 'Exactly One Dandelion', kind: 'match',
