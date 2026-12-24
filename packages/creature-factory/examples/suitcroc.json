@@ -1,0 +1,217 @@
+{
+ "id": "suitcroc",
+ "name": "Suitcroc",
+ "memory": "Packed three swimsuits. Forgot every toothbrush.",
+ "detail": 1.2,
+ "pal": {
+  "a": "#5fa868",
+  "b": "#e8714a",
+  "c": "#fffdf2",
+  "d": "#7a4a32",
+  "e": "#ffc94d"
+ },
+ "mat": "vinyl",
+ "bg": [
+  "#e9f2dd",
+  "#a9cfa4"
+ ],
+ "yaw": -20,
+ "parts": [
+  {
+   "id": "body",
+   "shape": "ball",
+   "at": [
+    0,
+    0.72,
+    0
+   ],
+   "r": [
+    0.5,
+    0.5,
+    0.34
+   ],
+   "sq": [
+    5,
+    5
+   ],
+   "c": [
+    "a-8",
+    "a+8"
+   ]
+  },
+  {
+   "id": "snout",
+   "shape": "ball",
+   "at": [
+    0,
+    0.64,
+    0.42
+   ],
+   "r": [
+    0.3,
+    0.17,
+    0.27
+   ],
+   "sq": [
+    3,
+    2.6
+   ],
+   "c": "a+6"
+  },
+  {
+   "id": "nostril",
+   "mirror": true,
+   "shape": "ball",
+   "half": true,
+   "at": [
+    0.11,
+    0.78,
+    0.56
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "r": [
+    0.03,
+    0.025,
+    0.02
+   ],
+   "c": "a-40",
+   "mat": "matte"
+  },
+  {
+   "id": "tooth",
+   "mirror": true,
+   "shape": "tube",
+   "path": [
+    [
+     0.17,
+     0.56,
+     0.62
+    ],
+    [
+     0.17,
+     0.46,
+     0.64
+    ]
+   ],
+   "r": [
+    0.035,
+    0.008
+   ],
+   "c": "c",
+   "mat": "gloss"
+  },
+  {
+   "id": "brow",
+   "mirror": true,
+   "shape": "ball",
+   "at": [
+    0.2,
+    1.2,
+    0.12
+   ],
+   "r": [
+    0.19,
+    0.17,
+    0.17
+   ],
+   "c": "a+4"
+  },
+  {
+   "id": "handle",
+   "shape": "tube",
+   "path": [
+    [
+     -0.17,
+     1.15,
+     -0.14
+    ],
+    [
+     -0.17,
+     1.5,
+     -0.14
+    ],
+    [
+     0.17,
+     1.5,
+     -0.14
+    ],
+    [
+     0.17,
+     1.15,
+     -0.14
+    ]
+   ],
+   "r": 0.036,
+   "c": "d",
+   "mat": "rubber"
+  },
+  {
+   "id": "strap",
+   "mirror": true,
+   "shape": "loop",
+   "out": "rect",
+   "radius": 0.2,
+   "size": [
+    0.7,
+    1.02
+   ],
+   "r": 0.03,
+   "asp": [
+    0.5,
+    1.6
+   ],
+   "at": [
+    0.36,
+    0.72,
+    0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "c": "d",
+   "mat": "satin"
+  },
+  {
+   "use": "wheel",
+   "x": 0.34,
+   "z": 0,
+   "r": 0.13,
+   "w": 0.12,
+   "hub": "e"
+  },
+  {
+   "use": "tail",
+   "kind": "dino",
+   "size": 0.5,
+   "c": "a-6"
+  }
+ ],
+ "face": {
+  "on": [
+   "body",
+   "browR",
+   "browL",
+   "snout"
+  ],
+  "y": 1.2,
+  "gap": 0.4,
+  "eye": {
+   "kind": "round",
+   "size": 0.17,
+   "ink": "#21352a",
+   "glow": "#8fe06a"
+  },
+  "mouth": "grin",
+  "mouthY": -0.58,
+  "mouthSize": 0.15,
+  "blush": "#ff9f7a",
+  "blushX": 0.36,
+  "blushY": -0.32
+ }
+}

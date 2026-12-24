@@ -1,0 +1,104 @@
+/**
+ * Keeps packs small enough for a phone on a bad network. Dense square kilometres give first, and in them the smallest
+ * houses and the paths beside streets.
+ */
+import { gzipSync } from 'node:zlib';
+import type { AtlasPack } from '@game/core';
+import type { Tile } from '../tile.ts';
+
+/** Preparing a city takes a second or two. The players' requests get their turn in between. */
+export const letOthersWork = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+export const MAX_COMPRESSED_BYTES = 1_500_000;
+/** Size is counted in corners. Every new line or house takes about as much as two more. */
+const cost = (p: readonly number[]): number => p.length / 2 + 2;
+const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((sum, r) => sum + cost(r.p), 0);
+/** Streets and areas may use this share before they have to give something up. */
+const SHARE_FOR_ROADS = 0.45;
+
+export interface RoughPack extends Omit<AtlasPack, 'roads'> {
+  roads: Array<AtlasPack['roads'][number] & { sidewalk: boolean }>;
+}
+
+export async function fitIntoLimit(rough: RoughPack, tile: Tile, maxBytes = MAX_COMPRESSED_BYTES): Promise<AtlasPack> {
+  let corners = costOf(rough.roads) + costOf(rough.buildings) + costOfAreas(rough);
+  let share = 1;
+  for (;;) {
+    await letOthersWork();
+    const pack = share === 1 ? plain(rough, rough.roads, rough.buildings) : thin(rough, tile, corners);
+    // the fast level is a few per cent bigger than what is sent, so the result is on the safe side
+    const bytes = gzipSync(JSON.stringify(pack), { level: 3 }).length;
+    if (bytes <= maxBytes) return pack;
+    share = Math.min(0.95, (maxBytes / bytes) * 0.97);
+    corners *= share;
+  }
+}
+
+const costOfAreas = ({ parks, water }: RoughPack): number => [...parks, ...water].reduce((sum, p) => sum + cost(p), 0);
+
+const plain = (rough: RoughPack, roads: RoughPack['roads'], buildings: AtlasPack['buildings']): AtlasPack => ({
+  ...rough,
+  roads: roads.map(({ c, p }) => ({ c, p })),
+  buildings,
+});
+
+function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
+  let { roads } = rough;
+  const length = (p: readonly number[]): number => {
+    let sum = 0;
+    for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!);
+    return sum;
+  };
+  const forRoads = corners * SHARE_FOR_ROADS;
+  if (costOf(roads) > forRoads) roads = roads.filter((r) => !r.sidewalk);
+  if (costOf(roads) > forRoads) {
+    // the shortest paths are missed least
+    const rank = (r: (typeof roads)[number]): number => (r.c === 'path' ? 0 : 1e6) + length(r.p);
+    const byLength = [...roads].sort((a, b) => rank(b) - rank(a));
+    let room = forRoads;
+    const kept = new Set(byLength.filter((r) => (room -= cost(r.p)) >= 0));
+    roads = roads.filter((r) => kept.has(r));
+  }
+  const forBuildings = corners - costOf(roads) - costOfAreas(rough);
+  return plain(rough, roads, thinBuildings(rough.buildings, tile, forBuildings));
+}
+
+function thinBuildings(buildings: AtlasPack['buildings'], tile: Tile, corners: number): AtlasPack['buildings'] {
+  const squares = new Map<number, AtlasPack['buildings']>();
+  const columns = Math.ceil(tile.width / 1000);
+  for (const building of buildings) {
+    const key = Math.floor(building.p[1]! / 1000) * columns + Math.floor(building.p[0]! / 1000);
+    const list = squares.get(key);
+    if (list) list.push(building);
+    else squares.set(key, [building]);
+  }
+  // the limit per square kilometre at which all of them together use exactly the room there is
+  let limit = Number.POSITIVE_INFINITY;
+  let room = Math.max(0, corners);
+  const sizes = [...squares.values()].map(costOf).sort((a, b) => a - b);
+  for (const [i, wanted] of sizes.entries()) {
+    const equal = room / (sizes.length - i);
+    if (wanted > equal) {
+      limit = equal;
+      break;
+    }
+    room -= wanted;
+  }
+  if (limit === Number.POSITIVE_INFINITY) return buildings;
+  const kept = new Set<AtlasPack['buildings'][number]>();
+  for (const list of squares.values()) {
+    let left = limit;
+    for (const building of [...list].sort((a, b) => footprint(b.p) - footprint(a.p))) {
+      left -= cost(building.p);
+      if (left < 0) break;
+      kept.add(building);
+    }
+  }
+  return buildings.filter((b) => kept.has(b));
+}
+
+function footprint(p: readonly number[]): number {
+  let sum = 0;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) sum += p[j]! * p[i + 1]! - p[i]! * p[j + 1]!;
+  return Math.abs(sum);
+}

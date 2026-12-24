@@ -1,0 +1,76 @@
+/** The services of the browser harness. It exists for tests only; the phone uses create.native.ts. */
+import { randomUUID } from 'expo-crypto';
+import type { Services } from '../contracts/services.ts';
+import type { Backstage } from './assemble.ts';
+import { assemble } from './assemble.ts';
+import { grownUpGate } from './grown-up/gate.ts';
+import { airplane } from './harness/airplane.ts';
+import { haptics, local, notifications, packFiles, secure, temporary } from './harness/browser.ts';
+import { write } from './harness/diary.ts';
+import { grownUpAnswer } from './harness/grown-up.ts';
+import { createSandboxStore } from './harness/sandbox-store.ts';
+import { simulation } from './harness/simulation.ts';
+import { createDevIntegrity } from './net/dev-integrity.ts';
+import { createAudio } from './phone/audio.ts';
+import { SECURE } from './shared/keys.ts';
+
+const device: Services['device'] = {
+  async id() {
+    const known = await secure.get(SECURE.deviceId);
+    if (known) return known;
+    const fresh = randomUUID();
+    await secure.set(SECURE.deviceId, fresh);
+    return fresh;
+  },
+  platform: 'web',
+  version: '0.0.0',
+  locales: () => [...navigator.languages],
+  arSupport: async () => 'none',
+  keepAwake: () => undefined,
+  confirmGrownUp: async (reason) => (grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes'),
+  shareImage: async (uri) => write('shared', uri),
+  async saveImage(uri) {
+    write('saved', uri);
+    return true;
+  },
+  openSettings: () => undefined,
+};
+
+/** The real mixer and player, plus a note of what was played. */
+function audio(sounds: Parameters<typeof createAudio>[0]): Services['audio'] {
+  const real = createAudio(sounds);
+  return {
+    ...real,
+    music(id, options) {
+      write('music', id);
+      real.music(id, options);
+    },
+    play(id, options) {
+      write('sounds', id);
+      real.play(id, options);
+    },
+  };
+}
+
+export function createServices(): { services: Services; backstage: Backstage } {
+  const { clock, steps, compass, location } = simulation;
+  return assemble({
+    clock,
+    steps,
+    compass,
+    location,
+    haptics,
+    notifications,
+    secure,
+    local,
+    device,
+    audio,
+    temporary,
+    store: createSandboxStore(local),
+    integrity: createDevIntegrity('web'),
+    packFiles: packFiles(airplane.fetch),
+    fetch: airplane.fetch,
+    socket: airplane.socket,
+    random: (bytes) => crypto.getRandomValues(new Uint8Array(bytes)),
+  });
+}

@@ -1,0 +1,244 @@
+/**
+ * The player inside the globe. Connects sensors with the walkers of @game/globe, turns their metres into commands and
+ * looks around once a second. Positions live in this memory only.
+ */
+import type { AtlasPack, PlayerState, Ring, Vec2, WalkMode } from '@game/core';
+import { BALANCE } from '@game/core';
+import type { GlobeMap, Neighbour, PlacedGlobe, WalkStep, WellPlace } from '@game/globe';
+import { buildGlobeMap, emptyGlobeMap, neighbours, wellsNear } from '@game/globe';
+import type { StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
+import type { DeviceStore, GameStore, WorldStore } from '../../contracts/state.ts';
+import type { Services } from '../../contracts/services.ts';
+import type { Timers } from '../../services/shared/timing.ts';
+import { realTimers } from '../../services/shared/timing.ts';
+import type { Guide } from './guides.ts';
+import { createGuide } from './guides.ts';
+
+export interface WorldDeps {
+  services: Pick<Services, 'clock' | 'steps' | 'location' | 'compass'>;
+  game: StoreApi<GameStore>;
+  device: StoreApi<DeviceStore>;
+  timers?: Timers;
+}
+export interface World {
+  store: StoreApi<WorldStore>;
+  /** Draws the map. Takes a moment on a phone, so it is not done at the very start. */
+  useMap(globe: PlacedGlobe | null, packs: AtlasPack[]): void;
+  /** The app goes to the background and comes back. */
+  pause(): void;
+  resume(): void;
+  /** Runs by itself all the time. Tests call it when their clock is faster than the timers of the phone. */
+  beat(): void;
+}
+
+const FLUSH_MS = 5_000;
+const LOOK_MS = 1_000;
+const LOOK_SAVING_MS = 3_000;
+/** The figure keeps its walking animation this long after the last step. */
+const STEP_LASTS_MS = 2_500;
+
+const sameNear = (a: Neighbour[], b: Neighbour[]): boolean =>
+  a.length === b.length && a.every((x, i) => x.key === b[i]!.key && x.hidden === b[i]!.hidden && x.pos === b[i]!.pos);
+const sameWells = (a: WellPlace[], b: WellPlace[]): boolean =>
+  a.length === b.length && a.every((x, i) => x.key === b[i]!.key && x.restsUntil === b[i]!.restsUntil && x.pos === b[i]!.pos);
+/** Everything in the player that decides who can be met and where water is. */
+const sameSurroundings = (a: PlayerState, b: PlayerState): boolean =>
+  a.claims === b.claims && a.personal === b.personal && a.walkWell === b.walkWell && a.seeds === b.seeds && a.realm === b.realm && a.finder === b.finder;
+
+export function createWorld({ services, game, device, timers = realTimers }: WorldDeps): World {
+  let guide: Guide | null = null;
+  let timer: unknown = null;
+  let paused = false;
+  let starts = 0;
+  let lastBeat = 0;
+  let lastLook = 0;
+  let lastFlush = 0;
+  let lastStep = Number.NEGATIVE_INFINITY;
+  let owed: { meters: number; ms: number; ring: Ring } | null = null;
+  let ring: Ring = 0;
+
+  const now = (): number => services.clock.now();
+  const show = (change: Partial<WorldStore>): void => store.setState(change);
+
+  function mapOf(globe: PlacedGlobe | null, packs: AtlasPack[]): GlobeMap {
+    if (!globe) return emptyGlobeMap();
+    // the family's rules for this phone may be stricter than the globe that a QR code has brought
+    const radiusM = Math.min(globe.radiusM, game.getState().player.safety.radiusM);
+    return packs.length ? buildGlobeMap({ ...globe, radiusM }, packs) : emptyGlobeMap({ ...globe, radiusM });
+  }
+
+  // ---------------------------------------------------------------- metres
+
+  function flush(): void {
+    const walk = owed;
+    owed = null;
+    lastFlush = now();
+    const { player, run } = game.getState();
+    // looking around on the map is always possible; metres count from the handshake to the campfire
+    if (!walk || !player.outing || !guide) return;
+    const meters = Math.round(walk.meters * 10) / 10;
+    if (meters > 0) run({ type: 'walk', meters, ms: Math.max(1, Math.round(walk.ms)), mode: guide.mode, ring: walk.ring });
+  }
+  function owe(meters: number, ms: number, where: Ring): void {
+    if (owed && owed.ring !== where) flush();
+    owed = { meters: (owed?.meters ?? 0) + meters, ms: (owed?.ms ?? 0) + ms, ring: where };
+  }
+
+  function moved(step: WalkStep): void {
+    const { pos, tooFast, outside } = store.getState();
+    ring = step.ring;
+    if (step.meters > 0) {
+      lastStep = now();
+      owe(step.meters, step.ms, step.ring);
+    }
+    if (pos.x !== step.pos.x || pos.y !== step.pos.y || tooFast !== step.tooFast || outside !== step.outside) {
+      if (Math.hypot(pos.x - step.pos.x, pos.y - step.pos.y) > 0.05) lastStep = now();
+      show({ pos: step.pos, tooFast: step.tooFast, outside: step.outside });
+    }
+  }
+
+  // ---------------------------------------------------------------- who is around
+
+  function look(): void {
+    lastLook = now();
+    const { map, pos, near, wells } = store.getState();
+    const { phase, player, content } = game.getState();
+    if (!map || phase !== 'playing') return;
+    const clock = { now: now(), tz: services.clock.tz() };
+    const nextNear = neighbours(map, player, content, clock, pos);
+    const nextWells = wellsNear(map, player, clock.now, pos);
+    const change: Partial<WorldStore> = {};
+    if (!sameNear(near, nextNear)) change.near = nextNear;
+    if (!sameWells(wells, nextWells)) change.wells = nextWells;
+    if (change.near || change.wells) show(change);
+  }
+
+  function beat(): void {
+    if (timer !== null) timers.clear(timer);
+    timer = null;
+    if (!guide || paused) return;
+    const t = now();
+    const gap = Math.max(0, t - lastBeat);
+    lastBeat = t;
+    guide.beat(t, gap);
+    if (owed && t - lastFlush >= FLUSH_MS) flush();
+    if (t - lastLook >= (device.getState().settings.batterySaver ? LOOK_SAVING_MS : LOOK_MS)) {
+      look();
+      const change: Partial<WorldStore> = {};
+      const { moving, sensors, route } = store.getState();
+      const weak = guide.weak?.(t) ?? false;
+      if ((sensors === 'weak') !== weak) change.sensors = weak ? 'weak' : 'ok';
+      const nextRoute = guide.route?.() ?? [];
+      if (nextRoute.length || route.length) change.route = nextRoute;
+      if (moving && t - lastStep >= STEP_LASTS_MS) change.moving = false;
+      if (Object.keys(change).length) show(change);
+    }
+    if (!store.getState().moving && t - lastStep < STEP_LASTS_MS) show({ moving: true });
+    schedule();
+  }
+  function schedule(): void {
+    if (timer === null && guide && !paused) timer = timers.set(beat, guide.beatMs);
+  }
+
+  // ---------------------------------------------------------------- start and stop
+
+  function begin(mode: WalkMode): void {
+    const { map, pos } = store.getState();
+    if (!map) return;
+    guide?.stop();
+    guide = createGuide(mode, map, pos, {
+      ...services,
+      ageBand: game.getState().player.profile.ageBand,
+      moved,
+      pocket: (meters, ms) => owe(meters, Math.min(ms, BALANCE.trust.pocketMs), ring),
+      heading: (headingDeg) => show({ headingDeg }),
+    });
+    lastBeat = lastFlush = now();
+    look();
+    schedule();
+  }
+  function end(): void {
+    starts++;
+    if (owed) flush();
+    guide?.stop();
+    guide = null;
+    if (timer !== null) timers.clear(timer);
+    timer = null;
+  }
+
+  const store = createStore<WorldStore>()((set, get) => ({
+    map: null,
+    mode: 'steps',
+    pos: { x: 0, y: 0 },
+    headingDeg: 0,
+    moving: false,
+    outside: false,
+    tooFast: false,
+    near: [],
+    wells: [],
+    route: [],
+    sensors: 'idle',
+    async start(mode) {
+      end();
+      const mine = starts;
+      set({ mode, moving: false, tooFast: false, outside: false, route: [], sensors: 'idle' });
+      const { safety } = game.getState().player;
+      if (!safety.modes[mode]) return set({ sensors: 'denied' });
+      if (mode !== 'stroll') {
+        const sensor = mode === 'gps' ? services.location : services.steps;
+        let permission = await sensor.status();
+        if (permission === 'unasked') {
+          if (mine === starts) set({ sensors: 'asking' });
+          permission = await sensor.request();
+        }
+        if (mine !== starts) return;
+        if (permission !== 'granted') return set({ sensors: 'denied' });
+      }
+      if (!get().map) set({ map: mapOf(device.getState().globe, []) });
+      set({ sensors: 'ok' });
+      begin(mode);
+    },
+    stop() {
+      end();
+      set({ sensors: 'idle', moving: false, route: [] });
+    },
+    strollTo(pos: Vec2) {
+      if (!guide?.goTo) return;
+      guide.goTo(pos);
+      set({ route: guide.route?.() ?? [] });
+    },
+  }));
+
+  game.subscribe((next, previous) => {
+    if (next.phase === 'playing' && store.getState().map && (next.content !== previous.content || !sameSurroundings(next.player, previous.player))) look();
+  });
+
+  return {
+    store,
+    useMap(globe, packs) {
+      const old = store.getState().map;
+      const map = mapOf(globe, packs);
+      const running = guide?.mode;
+      if (running) end();
+      const elsewhere = old?.globe.salt !== map.globe.salt;
+      show({ map, near: [], wells: [], ...(elsewhere ? { pos: { x: 0, y: 0 } } : {}) });
+      if (running) begin(running);
+      else look();
+    },
+    pause() {
+      if (paused) return;
+      paused = true;
+      if (owed) flush();
+      if (timer !== null) timers.clear(timer);
+      timer = null;
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      look();
+      schedule();
+    },
+    beat,
+  };
+}

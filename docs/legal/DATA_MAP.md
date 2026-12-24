@@ -1,0 +1,218 @@
+# Data map
+
+What the game stores, why, for how long, and who can see it. The [privacy notice](en/privacy-notice.md), the [store forms](STORE_FORMS.md) and the record of processing
+(Art. 30 GDPR) are made from this page.
+
+Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/state.ts), [`api.ts`](../../packages/core/src/api.ts), the
+[tables](../../apps/server/src/db/migrations) and the [cleaning jobs](../../apps/server/src/jobs/cleaning.ts).
+
+> **A new field, table, log line or library needs a line on this page first.** No line, no merge.
+
+## 1. The picture
+
+| On the phone | On our server | At others |
+|---|---|---|
+| Position, way, place of the globe, camera, steps | **never** | never |
+| Game of a guest | nothing | nothing |
+| Family account, after an adult opened it | Tables A to H below | Hosting and mail company, on our order only |
+| Profile of a child, **after a parent said yes** | Tables B to E and G | same |
+| Payment | Order and receipt, table F | Apple or Google, for their own part |
+
+**How to read the tables**
+
+| Column | Meaning |
+|---|---|
+| Basis | **C** contract, Art. 6(1)(b) GDPR · **P** consent of the parent, Art. 6(1)(a) and 8 · **L** legal duty, Art. 6(1)(c) · **I** legitimate interest, Art. 6(1)(f): a safe and fair game. **C / P** = C for a grown-up, P for a child. The lawyer checks this choice (L3) |
+| Kept | "Profile" = until the profile or the account is deleted, then up to 14 more days in the encrypted backups |
+| Sees | Who can see it in the app or in the console. The operator of the server could technically read everything that is not encrypted |
+| G1, L1 ... | Gap or question for the lawyer in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing) |
+
+## 2. Only on the phone
+
+| Data | Where | Kept |
+|---|---|---|
+| Position, way, speed. Only a grown-up who switched on the live map | Memory, `services/phone/location.ts` | Not kept |
+| Place, size and secret number of the globe | Keychain or Keystore. In no backup | Until the globe moves. On an iPhone it survives the removal of the app: G19 |
+| Map around the globe | Folder without backup, `state/regions.ts` | Until the globe moves to another region |
+| Steps, compass | Memory | Not kept |
+| Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
+| Game of a guest. With an account: a copy, and up to 7 days of moves that wait for the network | `game.db` | Until the app is removed |
+| Login, random device number | Keychain or Keystore | Until logout. The number: see G19 |
+| Sound, big buttons, calm mode, read aloud, left hand | `game.db` | Until the app is removed |
+
+## 3. On our server
+
+### A. The grown-up's account
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days (G3) | Own export. Staff can search for an address that they already know; the console never shows one |
+| Password | `accounts.password_hash` | Log in | C | Profile | Nobody, not even we |
+| "Is an adult" | `players.role`. The year of birth is asked, never stored | Only adults open an account | L | Profile | Family, support |
+| When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export, except `terms_at` (G17) |
+| Wish to delete the account | `delete_after` | 14 days to change one's mind | C | 14 days | Own |
+| **Consent**: which text, for which child, by whom, when | `consents` | Proof: Art. 7(1) GDPR, COPPA | L | Until the child's profile is deleted (G17) | Own export |
+| Family name, free text up to 30 characters | `families.name_enc` (encrypted) | Find each other | C | Profile | Family |
+| Codes and links | `pair_codes`, `email_tokens`, only as a hash | Connect a phone, confirm an address | C | 10 minutes, 72 hours, 60 minutes for a new password | Nobody |
+| Letters that wait to be sent | `mails` (encrypted) | Send them | C | Until sent, at most one day | Nobody |
+
+### B. Profile of a player
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| Invented name, from our word lists | `profile.nickname` | Recognise each other | C / P | Profile | Family, friends, support |
+| Figure | `profile.avatar` | Same. It can wear glasses or a hearing aid or use a wheelchair. That is a choice of a toy; we draw no conclusion from it | C / P | Profile | Family, friends, support |
+| Age group: 4-6, 7-9, 10-12, grown-up | `profile.ageBand` | Protection, texts, walking goals | C / P | Profile | Family, support |
+| Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
+| Friend code | `players.friend_code` | Friends type it | C / P | Profile | Own family |
+| First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
+| Paused | `suspended` | Fair play | I | Profile | Own, support |
+
+### C. The saved game (`players.state`)
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| Creatures: kind, level, friendship, size, where and when it joined | `creatures`, `team`, `buddy` | The game | C / P | Profile | Family report, support. A trade shows one creature |
+| **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family, support. **Must never reach another family:** G23 |
+| Level, coins, things, clothes, garden | `xp`, `level`, `wallet`, `light`, `bag`, `wardrobe`, `pots`, `seedBox` | The game | C / P | Profile | Own, support. The level: also friends |
+| Album, charms, story, quests, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `trail` | The game | C / P | Profile | Own, support |
+| What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passUntil` | Go on after a break | C / P | Minutes to days | Own, support |
+| Used map numbers | `claims`: opaque numbers with an end time | Nobody meets the same creature twice | C / P | Minutes to hours | Support, as numbers without a place |
+| "How does it feel?" answered, talks, walks together | `stats.feelingsAsked`, `feelingsRight`, `talks`, `together` | Rewards and the family report. Only counts, never an answer | C / P | Profile | Parents, support |
+| Rules of the parents: minutes, quiet hours, **size** of the globe, ways of walking, handshake, trading | `safety` | Protect the child | C | Profile | Family, support |
+| **Gentle mode** | `safety.gentle` | Children who cannot walk much play fully | C / P | Profile | Family, support. May point to an illness: L3 |
+| Flavour of the neighbourhood, 0 to 63 | `flavour` | Which creatures are more common | C / P | Profile | Support. About 300,000 areas of the Earth share each number |
+| **Exact times** of meetings, album pages, plants, changes | `metAt`, `firstAt`, `clearedAt`, `plantedAt`, `createdAt`, `updatedAt` | Order and duration | C / P | Profile. Too exact: G18 | Support |
+| Counters of the program | `flags`, `seq`, `rng`, `nextUid`, `seeds`, `schema`, `echoes` | So that phone and server agree | C / P | Profile | Support |
+
+### D. Activity
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, weekly family quest, numbers for everybody together | C / P | **90 days** promised, 400 in the code (G4) | Parents. We tell the child that they can see it |
+| Metres since the start, by steps, live map or sofa | `stats.*Meters` | Goals of the game | C / P | Profile | Parents, support |
+| Part of the globe (inner, middle, outer) with each stretch of walking | Command `walk`, `ring` | How rare a creature may be | C / P | Not stored. Only with the encounter that is running | Nobody |
+| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start | I | Overwritten all the time | Nobody |
+| Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
+| **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
+| Signs of automatic play | `signals`: rule, points, short note | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
+| Random number of the day for the family | `family_seeds` | Who waits where. The place is unknown to us | C / P | 30 days | Nobody |
+
+### E. Playing with others
+
+These tables did not exist on 24 December 2026. The rules below are the promise of the notice: build them like this.
+
+| Data | Why | Basis | Kept | Sees |
+|---|---|---|---|---|
+| Friends: which two players, state, who said yes | Only known families meet | C / P | Until somebody ends it | Both families |
+| Questions to parents and their answer | Consent for each friend and trade | C / P | 90 days after the answer | Parents |
+| Trades: two creatures without their names, state | Trade safely | C / P | 90 days after the end | Both sides, parents |
+| Gifts with one of twelve fixed pictures | Joy | C / P | 90 days | Both sides |
+| Playing on several phones, picture messages there | One Cheer-Off | C / P | Only in memory, until it ends | Members |
+
+### F. Money
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| Purchases on or off, monthly limit | `families.purchases`, `cap_cents`, `next_cap_*` | Protection | C | Profile | Parents |
+| Order: product, price, times, state, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_RETENTION}}` | Parents, support |
+| Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family | Nobody |
+| Number of the payment | `orders.transaction_id` | A receipt works only once, taxes | I, L | Like the order. Stays without a link when the family is deleted | Own export |
+
+### G. Phones and security
+
+| Data | Field | Why | Basis | Kept | Sees |
+|---|---|---|---|---|---|
+| Random device number, made by the app. No serial number, no advertising number | `devices.id` | Stay logged in, list of phones, slow down misuse | I | With the login, then up to 60 days | Support. Parents see "a phone, iOS, last used on Sunday" |
+| iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support |
+| Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
+| Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours | Nobody |
+| Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days. A setting of the hosting: G4 | Operator |
+
+### H. Without a person
+
+| Data | Kept | Sees |
+|---|---|---|
+| Numbers of all players together per day (`metrics_days`). Families are never compared | For ever | Every role in the console |
+| Encrypted backups of all tables | 14 days | Only who has the key |
+
+### I. Our own people
+
+| Data | Why | Basis | Kept | Sees |
+|---|---|---|---|---|
+| Staff account: email, role, password hash, one-time code | Safe console | C, I | While somebody works with us | Owner |
+| Who did what in the console, and why | Proof, abuse | I, L | 24 months (proposal) | Owner |
+| Letters to `{{SUPPORT_EMAIL}}`, `{{PRIVACY_EMAIL}}`, `{{SAFETY_EMAIL}}` | Answer | C, I, L | 12 months after the last letter. Safety incidents: 3 years (proposal, L17) | Support, owner |
+
+## 4. Requests without an account
+
+A guest, also a child, causes only these. None of them carries a name, a device number or a login.
+
+| Request | What it tells us | Written down |
+|---|---|---|
+| News and switches, `GET /v1/live` | That somebody, somewhere, opened the game | Time and shortened address |
+| 3D figures, `/v1/assets` | Which globe or festival somebody plays | Same, without the name of the file |
+| Map, `GET /v1/atlas/12/x/y` | One square with sides of 5 to 10 km (4 to 5 km in the far north) | **Time only.** No address and no square, neither at the front door nor in the server |
+
+**Four squares at once?** That happens near a corner of the squares and says more: the globe lies within 2 km of this corner. Even then the area is 4 x 4 km. That is
+above the 3 km² which [Google calls "approximate"](https://developer.android.com/privacy-and-security/declare-data-use).
+
+## 5. Who sees what
+
+| | Child | Parents | Other family | Support | Viewer, editor | Hosting, mail |
+|---|---|---|---|---|---|---|
+| Invented name, figure, level | Own family, friends | Yes | Friends | Yes | No | Stores it |
+| Metres and minutes | Own | **All children** | No | Totals and today | Only sums of everybody | Stores it |
+| Pet names | Own | Export | **No** (G23) | Yes | No | Stores it |
+| Family name | Yes | Yes | No | No | No | Encrypted |
+| Email | No | Own | No | No | No | Mail company |
+| Purchases | No | Yes | No | Yes | Sum of money | Stores it |
+| Position, place of the globe | On this phone | On this phone | **Never** | **Never** | **Never** | **Never** |
+
+## 6. How long: rule and proof
+
+| Rule | Where in the code | True today? |
+|---|---|---|
+| Account: 14 days to change one's mind, then gone. Child: at once | `services/farewell.ts` | Yes |
+| Backups 14 days | `BACKUP_KEEP_DAYS` | Yes |
+| 12 months without playing: letter after 11 months, then deleted | `farewell.deleteInactive` | Yes |
+| Numbers per day: 90 days | `REPORT_DAYS` in `jobs/cleaning.ts` | **No, 400** (G4) |
+| Address never confirmed: 14 days | - | **No job** (G3) |
+| Signs of automatic play: 180 days | `SIGNAL_DAYS` | Yes |
+| Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
+| Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours | `removeExpired`, `removeOld` | Yes |
+| Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
+| Friends, gifts, trades, questions: 90 days after the end | - | Not built yet |
+| Logs: 7 days | `infra/compose.base.yml` limits the size, not the days | **No** (G4) |
+
+COPPA wants a written rule like this one [inside the notice for parents](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10). It is section 2 of our privacy notice.
+
+## 7. What happens when somebody deletes
+
+| Deleted | Goes at once or after 14 days | Stays |
+|---|---|---|
+| One child | Profile, saved game, days, list of things, consent, logins | Orders, without the child |
+| One of two grown-ups | Only the own part | The family and the children. **Who is now the parent who agreed?** L17 |
+| The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
+
+The export (`GET /v1/account/export`) shows the same data to the grown-up. Missing today: time zone and the day on which the terms were accepted. New areas must register
+their data in `services.exporter`, or the export is not complete.
+
+## 8. Decisions that a reviewer will ask about
+
+| Question | Answer |
+|---|---|
+| **Is walking health data?** | We store metres and minutes per day. That is *activity* or *fitness* data and is declared in both stores. We store no pulse, weight, calories or medical facts, and we do not read Apple Health or Health Connect. Never use it for advertising, insurance or comparisons between children ([Apple 5.1.3](https://developer.apple.com/app-store/review/guidelines/#5.1.3)). Washington State has a wide definition of health data: L8 |
+| Does the server learn a place from the map numbers? | No. A number (`slot`) is mixed with a secret of 128 bits that only the family's phones know. Moves are not stored, and used numbers disappear after minutes or hours. **Do not start to store them:** a long list of numbers that follow each other could be compared with a street map |
+| Does the ring tell where a child is? | It says "inner, middle or outer part of a globe". We do not know where the globe is. The lawyer confirms that this is no location data (L1) |
+| Why the time zone? | Quiet hours and the new day have to start at the right time. It names a part of the world, never a place |
+| Why a device number for children? | Only for "support for internal operations" in the words of COPPA: keep the login, protect against misuse. Section 6 of the notice says it, as [the rule asks](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4) |
+| Profiling? | The risk score looks at impossible play only, and a person decides. No advertising, no prediction, no comparison |
+
+## 9. What we decided not to have
+
+Real names of children · birthdays · photos · voice · contacts · school · address · position · routes · free text between people · list of other players · advertising
+numbers · analytics or crash companies · ranking · answers to the talk questions.
+
+**Free text exists in two places only:** the name of the family and the names of creatures. Both stay inside the family. The app should say next to both fields: "No real
+names, please" (G15).

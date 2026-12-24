@@ -1,0 +1,91 @@
+# Front door of staging and production. The values in {$...} come from the environment file.
+#
+# SITE_ADDRESS    play.example.com   certificate from Let's Encrypt, fetched and renewed by itself
+#                 localhost          certificate of Caddy's own test authority
+#                 http://localhost   no encryption, only for a try-out on one computer
+{
+	persist_config off
+	skip_install_trust
+
+	# There is no access log: the server writes its own, with shortened addresses. Lines about problems are kept,
+	# without anything that could lead to a family.
+	log {
+		output stdout
+		exclude admin.api
+		format filter {
+			request>remote_ip delete
+			request>client_ip delete
+			request>remote_port delete
+			request>headers delete
+			request>tls delete
+			request>uri regexp "^/v1/atlas/.*" "/v1/atlas/hidden"
+		}
+	}
+}
+
+(upstream) {
+	# A server that is starting, stopping or cannot reach its database gets no requests.
+	health_uri /healthz
+	health_interval 5s
+	health_timeout 3s
+	# While one server restarts, requests wait for the other one instead of failing.
+	lb_try_duration 10s
+	lb_try_interval 250ms
+	fail_duration 5s
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header -Server
+
+	# Counts and other numbers for operators are never public.
+	respond /metrics 404
+
+	# The console, only from these networks. Everybody: 0.0.0.0/0 ::/0
+	@outside {
+		path /admin /admin/*
+		not remote_ip {$ADMIN_NETWORKS}
+	}
+	respond @outside 404
+
+	# Emergency switch for any part of the API, for example CLOSED_PATHS="/v1/trades /v1/trades/*". The app knows this
+	# answer and says "try again later". docs/DEPLOYMENT.md, section 8.
+	@closed path {$CLOSED_PATHS:/nothing-is-closed}
+	handle @closed {
+		header Retry-After 600
+		header Content-Type application/json
+		respond `{"error":"busy","message":"This part is closed for a while","retryAfter":600}` 503
+	}
+
+	# The website: privacy notice, terms, "delete your account". Made by infra/pages.mjs in the folder infra/site.
+	@page {
+		method GET HEAD
+		file {
+			root /srv/site
+			try_files {path} {path}/index.html
+		}
+	}
+	handle @page {
+		rewrite {file_match.relative}
+		header Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy no-referrer
+		header Cache-Control "public, max-age=300"
+		root /srv/site
+		file_server
+	}
+
+	# Families that play together have to meet in the same process, so all open lines go to the first healthy server.
+	@live path /v1/ws
+	reverse_proxy @live {$SERVERS} {
+		import upstream
+		lb_policy first
+		# after a new configuration, phones reconnect over a minute and not all at once
+		stream_close_delay 1m
+	}
+
+	reverse_proxy {$SERVERS} {
+		import upstream
+		lb_policy least_conn
+	}
+}

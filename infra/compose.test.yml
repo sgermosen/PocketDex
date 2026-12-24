@@ -1,0 +1,39 @@
+# The server with a real PostgreSQL 19 that lives in memory: for end-to-end tests and for trying things out.
+# Every start is empty. Needs no settings; infra/test.env.example lists what can be changed.
+#
+#   docker compose -f infra/compose.test.yml up -d --build --wait
+#   node infra/smoke.mjs http://localhost:8787
+#   docker compose -f infra/compose.test.yml down
+name: mirabrilla-test
+
+services:
+  server:
+    image: ${SERVER_IMAGE:-mirabrilla-server}
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    init: true
+    read_only: true
+    environment:
+      APP_ENV: test
+      DATABASE_URL: postgres://postgres:test@db:5432/postgres
+      DATA_DIR: /data
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+      HARNESS_ORIGINS: ${HARNESS_ORIGINS:-http://localhost:8081,http://localhost:4173}
+    tmpfs: [/tmp, "/data:uid=1000,gid=1000"]
+    ports: ["127.0.0.1:${SERVER_PORT:-8787}:8787"]
+    depends_on: { db: { condition: service_healthy } }
+
+  db:
+    image: postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    environment: { POSTGRES_PASSWORD: test }
+    # fast instead of safe: nothing here survives a restart anyway
+    command: [postgres, --fsync=off, --synchronous_commit=off, --full_page_writes=off]
+    tmpfs: [/var/lib/postgresql]
+    ports: ["127.0.0.1:${DB_PORT:-54319}:5432"]
+    healthcheck:
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=postgres]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 500ms

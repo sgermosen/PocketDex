@@ -1,0 +1,80 @@
+/** Areas with holes, and a quick answer to "is this place inside one of them?". */
+import type { Vec2 } from '@game/core';
+import type { Line } from '../geometry.ts';
+import { boxOf, Grid, insideRing, signedArea } from '../geometry.ts';
+import { closedRings } from './rings.ts';
+import type { OsmElement, OsmPoint } from './types.ts';
+
+export interface Area {
+  outer: Vec2[];
+  holes: Vec2[][];
+}
+
+export type Projector = (geometry: Array<OsmPoint | null> | undefined) => Vec2[];
+
+export const areaOf = (area: Area): number =>
+  Math.abs(signedArea(area.outer)) - area.holes.reduce((sum, hole) => sum + Math.abs(signedArea(hole)), 0);
+
+/** Outlines of a closed way or a multipolygon. Anything else has none. */
+export function areasOf(element: OsmElement, project: Projector): Area[] {
+  if (element.type === 'node') return [];
+  if (element.type === 'way') {
+    const line = project(element.geometry);
+    const [first, last] = [line[0], line[line.length - 1]];
+    const isClosed = line.length > 3 && first?.x === last?.x && first?.y === last?.y;
+    return isClosed ? [{ outer: line.slice(0, -1), holes: [] }] : [];
+  }
+  if (element.tags?.['type'] !== 'multipolygon') return [];
+  const pieces = (role: 'inner' | 'outer'): Vec2[][] =>
+    (element.members ?? [])
+      .filter((m) => m.type === 'way' && (role === 'inner') === (m.role === 'inner'))
+      .map((m) => project(m.geometry));
+  const areas: Area[] = closedRings(pieces('outer')).map((outer) => ({ outer, holes: [] }));
+  for (const hole of closedRings(pieces('inner'))) {
+    // the smallest outline around it, in case one island lies inside another area
+    const around = areas.filter((a) => insideRing(hole[0]!, a.outer));
+    around.sort((a, b) => Math.abs(signedArea(a.outer)) - Math.abs(signedArea(b.outer)))[0]?.holes.push(hole);
+  }
+  return areas;
+}
+
+export const isInside = (p: Vec2, area: Area): boolean =>
+  insideRing(p, area.outer) && !area.holes.some((hole) => insideRing(p, hole));
+
+export class AreaIndex {
+  private readonly grid = new Grid<Area>(120);
+
+  constructor(areas: readonly Area[]) {
+    for (const area of areas) this.grid.add(boxOf(area.outer), area);
+  }
+
+  at(p: Vec2): Area | undefined {
+    for (const area of this.grid.near(boxOf([p]))) if (isInside(p, area)) return area;
+    return undefined;
+  }
+}
+
+/** Pieces of lines, to ask for the nearest ones. */
+export class LineIndex {
+  private readonly grid = new Grid<readonly [Vec2, Vec2]>(40);
+
+  constructor(lines: Iterable<Line>) {
+    for (const line of lines) {
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = [line[i - 1]!, line[i]!];
+        const size = Math.hypot(b.x - a.x, b.y - a.y);
+        // long straight pieces would fill many cells of the grid
+        const count = Math.max(1, Math.ceil(size / 120));
+        const at = (k: number): Vec2 => ({ x: a.x + ((b.x - a.x) * k) / count, y: a.y + ((b.y - a.y) * k) / count });
+        for (let k = 0; k < count; k++) {
+          const piece = [k ? at(k) : a, k + 1 === count ? b : at(k + 1)] as const;
+          this.grid.add(boxOf(piece), piece);
+        }
+      }
+    }
+  }
+
+  near(p: Vec2, radius: number): Iterable<readonly [Vec2, Vec2]> {
+    return this.grid.near(boxOf([p], radius));
+  }
+}

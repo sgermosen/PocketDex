@@ -1,0 +1,103 @@
+# Builds the server image and rehearses a server's life with it: start, register a family, mail, backup, restore.
+# Needs no secret and no account. A tag such as v1.2.0 also publishes ghcr.io/OWNER/REPO/server:1.2.0 for Intel and ARM.
+# How to bring it into production: docs/DEPLOYMENT.md, section 6.
+name: Containers
+on:
+  push:
+    branches: [master, main, 'claude/**']
+    tags: ['v*']
+    paths: [apps/admin/**, apps/server/**, packages/core/**, packages/content/**, infra/**, package-lock.json, .dockerignore, .github/workflows/containers.yml]
+  pull_request:
+    paths: [apps/admin/**, apps/server/**, packages/core/**, packages/content/**, infra/**, package-lock.json, .dockerignore, .github/workflows/containers.yml]
+  schedule:
+    - cron: '23 4 * * 1' # new weaknesses become known even when nobody changes anything
+  workflow_dispatch:
+concurrency:
+  group: containers-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    name: Build and rehearse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build the server
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: infra/docker/server.Dockerfile
+          load: true
+          tags: mirabrilla-server
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build the backup tool
+        run: docker build --tag mirabrilla-backup infra/backup
+      - name: Real database in memory
+        run: |
+          docker compose -f infra/compose.test.yml up --detach --no-build --wait
+          node infra/smoke.mjs http://localhost:8787 --register
+          docker compose -f infra/compose.test.yml down
+      - name: Staging, backup, restore
+        run: sh infra/test.sh
+      - name: Known weaknesses
+        run: |
+          docker save mirabrilla-server --output server.tar
+          docker run --rm --volume "$PWD/server.tar:/server.tar:ro" \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /server.tar --scanners vuln --ignore-unfixed --severity CRITICAL --exit-code 1
+      - name: Product list in the documentation
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          npx tsx infra/store-products.ts --check
+
+  publish:
+    name: Publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: rehearse
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - id: name
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/server" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "created=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      - id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: infra/docker/server.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # list of ingredients and record of how it was built, stored next to the image
+          sbom: true
+          provenance: mode=max
+          tags: ${{ steps.name.outputs.image }}:${{ steps.name.outputs.version }}
+          build-args: |
+            VERSION=${{ steps.name.outputs.version }}
+            REVISION=${{ github.sha }}
+            CREATED=${{ steps.name.outputs.created }}
+          cache-from: type=gha
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-name: ${{ steps.name.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - run: echo "sh infra/deploy.sh ${{ steps.name.outputs.image }}:${{ steps.name.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,135 @@
+/** Puts all services together. Another area adds its own ones here: one field, one line in createServices. */
+import type { StoreProvider } from '@game/core';
+import type { Adapters, StoreVerifier } from '../adapters.ts';
+import type { ServerConfig } from '../config.ts';
+import type { Db } from '../db/index.ts';
+import { Attempts, Limiter } from '../http/limits.ts';
+import type { SealedColumn } from '../jobs/keys.ts';
+import { SEALED_COLUMNS } from '../jobs/keys.ts';
+import { JobRunner } from '../jobs/runner.ts';
+import { Background } from '../lib/background.ts';
+import type { ServerClock } from '../lib/clock.ts';
+import { Lookup, Vault } from '../lib/crypto.ts';
+import { Passwords } from '../lib/passwords.ts';
+import { Accounts } from './accounts.ts';
+import { Assets } from './assets.ts';
+import { AtlasCache } from './atlas.ts';
+import type { Base } from './base.ts';
+import { Devices } from './devices.ts';
+import { Export } from './export.ts';
+import { Families } from './families.ts';
+import { Farewell } from './farewell.ts';
+import { GuestImport } from './import.ts';
+import { LiveStore } from './live.ts';
+import { Notices } from './notices.ts';
+import { Orders } from './orders.ts';
+import { Outbox } from './outbox.ts';
+import { Players } from './players.ts';
+import type { PlayerSession } from './sessions.ts';
+import { Sessions } from './sessions.ts';
+import { Settlement } from './settlement.ts';
+import { Sync } from './sync.ts';
+
+export interface Services {
+  base: Base;
+  limiter: Limiter;
+  attempts: Attempts;
+  background: Background;
+  notices: Notices;
+  live: LiveStore;
+  passwords: Passwords;
+  devices: Devices;
+  sessions: Sessions;
+  players: Players;
+  families: Families;
+  outbox: Outbox;
+  accounts: Accounts;
+  farewell: Farewell;
+  /** Other areas register here what they store about a player: `exporter.exporters.set('friends', ...)`. */
+  exporter: Export;
+  sync: Sync;
+  guestImport: GuestImport;
+  stores: ReadonlyMap<StoreProvider, StoreVerifier>;
+  orders: Orders;
+  settlement: Settlement;
+  assets: Assets;
+  atlas: AtlasCache;
+  jobs: JobRunner;
+  /** Encrypted columns, so that a new data key reaches all of them. */
+  sealedColumns: SealedColumn[];
+  /** Questions that wait for this grown-up. The area with the approvals replaces it. */
+  pendingApprovals: (session: PlayerSession) => Promise<number>;
+}
+
+export function createServices(
+  config: ServerConfig,
+  db: Db,
+  adapters: Adapters,
+  clock: ServerClock,
+  log: Base['log'],
+): Services {
+  const base: Base = {
+    config,
+    db,
+    clock,
+    log,
+    vault: new Vault(config.keys.data),
+    lookup: new Lookup(config.keys.lookup),
+  };
+  const limiter = new Limiter(clock, config.limitScale);
+  const attempts = new Attempts(db, clock, config.limitScale);
+  const background = new Background((error) => log.error({ err: error }, 'background work failed'));
+  const notices = new Notices(db);
+  const live = new LiveStore(base, notices);
+  const passwords = new Passwords(config.keys.peppers, config.scrypt);
+  const devices = new Devices(base, adapters.integrity, limiter);
+  const sessions = new Sessions(base, notices);
+  const players = new Players(base, live, notices);
+  const families = new Families(base, players, notices);
+  const outbox = new Outbox(base, adapters.mailer);
+  const accounts = new Accounts({
+    base,
+    passwords,
+    attempts,
+    background,
+    devices,
+    sessions,
+    players,
+    families,
+    outbox,
+    notices,
+  });
+  const farewell = new Farewell(base, accounts, families, sessions, notices, outbox);
+  const exporter = new Export(base, accounts, families, sessions);
+  const stores = new Map(adapters.stores.map((s) => [s.provider, s]));
+  const settlement = new Settlement(base, live, players, background, stores);
+  const orders = new Orders(base, live, players, families, settlement, stores);
+
+  return {
+    base,
+    limiter,
+    attempts,
+    background,
+    notices,
+    live,
+    passwords,
+    devices,
+    sessions,
+    players,
+    families,
+    outbox,
+    accounts,
+    farewell,
+    exporter,
+    stores,
+    settlement,
+    orders,
+    sync: new Sync(base, players, live),
+    guestImport: new GuestImport(base, players, live),
+    assets: new Assets(base),
+    atlas: new AtlasCache(base, adapters.atlas),
+    jobs: new JobRunner(base),
+    sealedColumns: [...SEALED_COLUMNS],
+    pendingApprovals: async () => 0,
+  };
+}

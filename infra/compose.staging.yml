@@ -1,0 +1,97 @@
+# Staging: the parts of production with one server process, test payments and a catcher for mails.
+# On a small rented machine or on your laptop. Step by step: docs/DEPLOYMENT.md, section 2.
+#
+#   sh infra/setup.sh staging
+#   docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --build --wait
+name: mirabrilla-staging
+
+services:
+  caddy:
+    extends: { file: compose.base.yml, service: caddy }
+    environment: { SERVERS: "server:8787" }
+    networks: [front]
+    depends_on: [server]
+
+  server:
+    extends: { file: compose.base.yml, service: server }
+    env_file: staging.env
+    environment:
+      APP_ENV: staging
+      # every mail lands in the catcher: http://localhost:8025
+      MAIL_PROVIDER: smtp
+      SMTP_URL: smtp://mail:1025
+    secrets:
+      [
+        data_keys,
+        lookup_key,
+        password_peppers,
+        apple_api_private_key,
+        google_service_account,
+        { source: db_password, target: pgpassword },
+      ]
+    networks: [front, back]
+    depends_on: { db: { condition: service_healthy } }
+
+  db:
+    extends: { file: compose.base.yml, service: db }
+    secrets: [db_admin_password, db_password]
+    networks: [back]
+
+  backup:
+    extends: { file: compose.base.yml, service: backup }
+    volumes: ["./backups/staging:/backups"]
+    secrets: [db_password, backup_public_key]
+    networks: [back]
+    depends_on: { db: { condition: service_healthy } }
+
+  # Only for `docker compose run --rm restore ...`: has the administrator's password and the private key.
+  restore:
+    extends: { file: compose.base.yml, service: backup }
+    profiles: [tools]
+    command: list
+    environment:
+      PGUSER: postgres
+      PGPASSWORD_FILE: /run/secrets/db_admin_password
+      RESTORE_OWNER: mirabrilla
+    volumes: ["./backups/staging:/backups:ro"]
+    secrets: [db_admin_password, backup_private_key]
+    networks: [back]
+
+  # Catches every mail instead of sending it. Reachable only on the machine itself.
+  mail:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: { MP_MAX_MESSAGES: 500, MP_DISABLE_VERSION_CHECK: "true" }
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+    tmpfs: [/tmp]
+    networks: [front]
+
+  maps:
+    extends: { file: compose.base.yml, service: maps }
+    networks: [front]
+
+networks:
+  front:
+  # no way out to the internet
+  back: { internal: true }
+
+volumes:
+  caddy-data:
+  caddy-config:
+  game-data:
+  db-data:
+  maps-data:
+
+secrets:
+  data_keys: { file: ./secrets/staging/data_keys }
+  lookup_key: { file: ./secrets/staging/lookup_key }
+  password_peppers: { file: ./secrets/staging/password_peppers }
+  apple_api_private_key: { file: ./secrets/staging/apple_api_private_key }
+  google_service_account: { file: ./secrets/staging/google_service_account }
+  db_password: { file: ./secrets/staging/db_password }
+  db_admin_password: { file: ./secrets/staging/db_admin_password }
+  backup_public_key: { file: ./secrets/staging/backup_public_key }
+  backup_private_key: { file: ./secrets/staging/backup_private_key }

@@ -1,0 +1,78 @@
+import { useId, useState } from 'react';
+import type { TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { Words } from '../text/Words.tsx';
+import { colours } from '../theme/colours.ts';
+import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
+import { TYPE } from '../theme/type.ts';
+
+export interface TextFieldProps extends Pick<TextInputProps, 'value' | 'onChangeText' | 'autoCapitalize' | 'autoComplete' | 'keyboardType' | 'secureTextEntry' | 'maxLength' | 'onSubmitEditing' | 'returnKeyType' | 'textContentType' | 'autoFocus' | 'testID'> {
+  label: string;
+  hint?: string;
+  /** What is not right yet, as a friendly sentence. */
+  problem?: string | undefined;
+  icon?: IconName;
+}
+
+/**
+ * Only for grown-ups. Children never type: names are chosen from lists, codes are pictures. That is why this field
+ * looks like a form and not like a toy.
+ */
+export function TextField({ label, hint, problem, icon, ...input }: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const id = useId();
+  const note = problem ?? hint;
+  return (
+    <View style={styles.field}>
+      <Words kind="label" nativeID={id}>
+        {label}
+      </Words>
+      <View style={[styles.box, focused && styles.focused, problem ? styles.wrong : null]}>
+        {icon ? <Icon name={icon} size={24} color={colours.inkSoft} /> : null}
+        <TextInput
+          {...input}
+          accessibilityLabel={label}
+          accessibilityLabelledBy={id}
+          {...(note ? { accessibilityHint: note } : {})}
+          maxFontSizeMultiplier={1.5}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholderTextColor={colours.inkFaint}
+          selectionColor={colours.navy}
+          style={styles.input}
+        />
+      </View>
+      {note ? (
+        <View style={styles.note}>
+          {problem ? <Icon name="sign-careful" size={20} color={colours.careful} /> : null}
+          <Words kind="label" color={problem ? 'ink' : 'soft'} style={styles.grow} accessibilityLiveRegion={problem ? 'polite' : 'none'}>
+            {note}
+          </Words>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: { gap: 6, alignSelf: 'stretch' },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.small,
+    minHeight: TOUCH,
+    paddingHorizontal: SPACE.medium,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.pressedIn,
+  },
+  focused: { borderColor: colours.navy },
+  wrong: { borderColor: colours.careful },
+  input: { flex: 1, minHeight: TOUCH - 4, color: colours.ink, fontFamily: TYPE.body.fontFamily, fontSize: 18, paddingVertical: 0, outlineWidth: 0 },
+  note: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  grow: { flex: 1 },
+});

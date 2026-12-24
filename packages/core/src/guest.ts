@@ -1,0 +1,288 @@
+/**
+ * Moves the progress of a guest into a family account. A guest's save was written by a phone that nobody checked,
+ * so the account starts fresh and takes over only what can exist, cut to amounts far above honest play
+ * (BALANCE.guestLimits). Creatures become `bound`: invented ones can never be traded.
+ */
+
+import { BALANCE } from './balance.ts';
+import { activeEvents, eventRun } from './calendar.ts';
+import type { GameContent } from './content-types.ts';
+import { levelLimit, maxLove, newUid } from './creature.ts';
+import { isFlagKey, isRuleFlag } from './flags.ts';
+import type { ElementId, Ring } from './ids.ts';
+import { COSMETIC_SLOTS, ELEMENTS } from './ids.ts';
+import { cleanPetName } from './nicknames.ts';
+import { targetOf } from './objectives.ts';
+import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './player.ts';
+import { hash32 } from './rng.ts';
+import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
+import { DAY } from './time.ts';
+
+const LIMIT = BALANCE.guestLimits;
+
+type Loose = Record<string, unknown>;
+const dict = (v: unknown): Loose => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Loose) : {});
+const list = (v: unknown): Loose[] => (Array.isArray(v) ? v.map(dict) : []);
+const entries = (v: unknown): Array<[string, Loose]> => Object.entries(dict(v)).map(([k, x]) => [k, dict(x)]);
+const number = (v: unknown, max: number, min = 0): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
+const dayOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : other);
+
+/** Looks that were earned. What only the family store sells was never paid by a guest. */
+function earnedLooks(content: GameContent, owned: unknown, level: number): string[] {
+  const forMoney = new Set(
+    [...content.allOffersById.values()].flatMap((o) =>
+      o.price.currency === 'real' ? o.grants.flatMap((x) => (x.type === 'cosmetic' ? [x.id] : [])) : [],
+    ),
+  );
+  const mine = new Set(Array.isArray(owned) ? owned : []);
+  return content.cosmetics
+    .filter((c) => mine.has(c.id) && !forMoney.has(c.id) && (c.source !== 'level' || (c.unlockLevel ?? 0) <= level))
+    .map((c) => c.id);
+}
+
+function takeBag(content: GameContent, bag: unknown): PlayerState['bag'] {
+  const out: PlayerState['bag'] = {};
+  for (const [id, qty] of Object.entries(dict(bag))) {
+    const kind = content.itemById.get(id)?.kind;
+    if (!kind) continue;
+    const n = whole(qty, kind === 'ride' || kind === 'gate' ? LIMIT.shortcutsEach : LIMIT.itemEach);
+    if (n > 0) out[id] = n;
+  }
+  return out;
+}
+
+function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: number): Creature | null {
+  const species = content.speciesById.get(String(c['speciesId']));
+  if (!species) return null;
+  const name = cleanPetName(c['nickname']);
+  const origins: Array<Creature['origin']> = ['wild', 'walkby', 'trail', 'called', 'stage', 'seed', 'gift', 'starter'];
+  const sizes: SizeClass[] = ['tiny', 'normal', 'big'];
+  return {
+    uid: '',
+    speciesId: species.id,
+    level: whole(c['level'], levelLimit(keeperLevel), 1),
+    love: whole(c['love'], maxLove()),
+    prismatic: c['prismatic'] === true,
+    size: sizes.find((s) => s === c['size']) ?? 'normal',
+    ...(name ? { nickname: name } : {}),
+    ...(c['favourite'] === true ? { favourite: true } : {}),
+    metAt: whole(c['metAt'], now),
+    metRealm: content.realmById.has(String(c['metRealm'])) ? String(c['metRealm']) : content.realms[0]!.id,
+    origin: origins.find((o) => o === c['origin']) ?? 'gift',
+    buddyMeters: number(c['buddyMeters'], 1e7),
+    sinceGlowUp: number(c['sinceGlowUp'], 1e7),
+    bound: true,
+  };
+}
+
+function takeAlbum(content: GameContent, album: unknown, creatures: Creature[], now: number): PlayerState['album'] {
+  const out: PlayerState['album'] = {};
+  for (const [id, e] of entries(album)) {
+    if (!content.speciesById.has(id)) continue;
+    const purified = whole(e['purified'], 1e5);
+    const entry: AlbumEntry = { seen: whole(e['seen'], 1e5), purified, prismatic: whole(e['prismatic'], purified) };
+    if (purified > 0) entry.firstAt = whole(e['firstAt'], now);
+    if (purified > 0 && e['talked'] === true) entry.talked = true;
+    out[id] = entry;
+  }
+  for (const c of creatures) out[c.speciesId] ??= { seen: 1, purified: 1, prismatic: c.prismatic ? 1 : 0, firstAt: c.metAt };
+  return out;
+}
+
+/** Globes open one after the other, whatever the save says. */
+function takeRealms(content: GameContent, realms: unknown, now: number): PlayerState['realms'] {
+  const saved = dict(realms);
+  const out: PlayerState['realms'] = {};
+  for (const def of [...content.realms].sort((a, b) => a.order - b.order)) {
+    const from = dict(saved[def.id]);
+    const unlocked = !def.unlockAfter || !!out[def.unlockAfter]?.cleared;
+    const p: RealmProgress = newRealmProgress(unlocked);
+    out[def.id] = p;
+    if (!unlocked) continue;
+    p.stage = whole(from['stage'], def.stages.length);
+    p.introSeen = from['introSeen'] === true;
+    p.cleared = p.stage === def.stages.length;
+    if (p.cleared) p.clearedAt = whole(from['clearedAt'], now);
+    const steps = dict(from['stages']);
+    def.stages.slice(0, p.stage + 1).forEach((stage, i) => {
+      const s = dict(steps[stage.id]);
+      const cleared = i < p.stage;
+      const values = (goals: typeof stage.goals, v: unknown): number[] =>
+        goals.map((o, k) => number(Array.isArray(v) ? v[k] : 0, targetOf(o)));
+      p.stages[stage.id] = {
+        goals: cleared ? stage.goals.map(targetOf) : values(stage.goals, s['goals']),
+        bonus: values(stage.bonus ?? [], s['bonus']),
+        cleared,
+        stars: (cleared ? whole(s['stars'], 3, 1) : 0) as 0 | 1 | 2 | 3,
+        bonusClaimed: s['bonusClaimed'] === true,
+      };
+    });
+  }
+  return out;
+}
+
+/** Keeps what was done and claimed today, so that nothing is lost and nothing is given twice. */
+function takeQuests(content: GameContent, board: unknown): QuestState[] {
+  const taken = new Set<string>();
+  return list(board).flatMap((q) => {
+    const def = content.questById.get(String(q['id']));
+    if (!def || taken.has(def.id)) return [];
+    taken.add(def.id);
+    const target = targetOf(def.objective);
+    const asked = dict(q['objective']);
+    // the walking goal was fitted to the legs of the player; everything else is taken from the content
+    const meters = whole(asked['meters'], target * 2, target / 4);
+    const objective = def.objective.kind === 'walk' ? { ...def.objective, meters } : def.objective;
+    return [{ id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true }];
+  });
+}
+
+/** @param now Time of the server. Left out = the last time the guest played. */
+export function adoptGuest(save: PlayerState, id: string, content: GameContent, now?: number): PlayerState {
+  const from = dict(JSON.parse(JSON.stringify(save ?? {})));
+  const time = whole(now ?? from['updatedAt'], Date.UTC(2199, 0, 1), Date.UTC(2020, 0, 1));
+  const next = newPlayer(content, { id, now: time, profile: dict(from['profile']) });
+  const old = {
+    day: dict(from['day']),
+    quests: dict(from['quests']),
+    trail: dict(from['trail']),
+    wallet: dict(from['wallet']),
+    wardrobe: dict(from['wardrobe']),
+    charms: dict(from['charms']),
+    stats: dict(from['stats']),
+    safety: dict(from['safety']),
+  };
+
+  next.createdAt = whole(from['createdAt'], time, Date.UTC(2020, 0, 1));
+  next.flavour = whole(from['flavour'], 63);
+  next.rng = whole(from['rng'], 1e9, 1);
+  next.seq = whole(from['seq'], 1e9);
+  next.level = whole(from['level'], LIMIT.level, 1);
+  next.xp = whole(from['xp'], xpToNext(next.level) - 1);
+  next.wallet = { buttons: whole(old.wallet['buttons'], LIMIT.buttons), thread: whole(old.wallet['thread'], LIMIT.thread) };
+  next.light = { current: whole(dict(from['light'])['current'], lightCap(next, time)), carryMeters: 0 };
+  next.bag = takeBag(content, from['bag']);
+
+  next.wardrobe.owned = [...new Set([...next.wardrobe.owned, ...earnedLooks(content, old.wardrobe['owned'], next.level)])];
+  for (const slot of COSMETIC_SLOTS) {
+    const worn = String(dict(old.wardrobe['equipped'])[slot]);
+    if (next.wardrobe.owned.includes(worn) && content.cosmeticById.get(worn)?.slot === slot) next.wardrobe.equipped[slot] = worn;
+  }
+
+  const newUids = new Map<string, string>();
+  for (const [oldUid, c] of entries(from['creatures']).slice(0, LIMIT.creatures)) {
+    const creature = takeCreature(content, c, next.level, time);
+    if (!creature) continue;
+    creature.uid = newUid(next);
+    next.creatures[creature.uid] = creature;
+    newUids.set(oldUid, creature.uid);
+  }
+  const team = Array.isArray(from['team']) ? from['team'].flatMap((uid) => newUids.get(String(uid)) ?? []) : [];
+  next.team = [...new Set(team)].slice(0, BALANCE.creature.teamSize);
+  next.buddy = newUids.get(String(from['buddy'])) ?? null;
+  next.album = takeAlbum(content, from['album'], Object.values(next.creatures), time);
+  const mastered = BALANCE.mastery.thresholds.at(-1)!;
+  next.charms = Object.fromEntries(ELEMENTS.map((e) => [e, whole(old.charms[e], mastered)])) as Record<ElementId, number>;
+
+  next.realms = takeRealms(content, from['realms'], time);
+  if (next.realms[String(from['realm'])]?.unlocked) next.realm = String(from['realm']);
+  next.quests = {
+    dayKey: dayOr(old.quests['dayKey'], ''),
+    daily: takeQuests(content, old.quests['daily']).slice(0, 4),
+    dailyBonusClaimed: old.quests['dailyBonusClaimed'] === true,
+    weekKey: typeof old.quests['weekKey'] === 'string' ? old.quests['weekKey'].slice(0, 8) : '',
+    weekly: takeQuests(content, old.quests['weekly']).slice(0, 1),
+    // only the festivals of these days: a made-up run would hand out its rewards again
+    events: Object.fromEntries(
+      [-DAY, 0, DAY].flatMap((shift) => {
+        const clock = { now: time + shift, tz: 0 };
+        return activeEvents(content, clock).flatMap((e) => {
+          const run = eventRun(e, clock);
+          const board = takeQuests(content, dict(old.quests['events'])[run]).filter((q) => e.quests.some((x) => x.id === q.id));
+          return board.length ? [[run, board] as const] : [];
+        });
+      }),
+    ),
+  };
+
+  // seeds that were earned keep growing; what they contain is known to the player already
+  const isSeed = (x: Loose): boolean => {
+    const s = content.speciesById.get(String(x['speciesId']));
+    return !!s && s.rarity !== 'legendary' && s.role !== 'guardian';
+  };
+  const longest = BALANCE.garden.meters.epic;
+  next.pots = list(from['pots'])
+    .slice(0, BALANCE.garden.maxPots)
+    .map((pot, i) => {
+      const seed = dict(pot['seed']);
+      if (!isSeed(seed)) return { id: i + 1, seed: null };
+      const speciesId = String(seed['speciesId']);
+      const meters = whole(seed['meters'], longest, BALANCE.garden.meters.common);
+      const walked = number(seed['walked'], meters);
+      return { id: i + 1, seed: { speciesId, pool: [speciesId], meters, walked, plantedAt: time, bound: true } };
+    });
+  while (next.pots.length < BALANCE.garden.startPots) next.pots.push({ id: next.pots.length + 1, seed: null });
+  next.seedBox = list(from['seedBox'])
+    .filter(isSeed)
+    .slice(0, LIMIT.seeds)
+    .map((x) => ({
+      id: `s${(next.nextUid++).toString(36)}`,
+      speciesId: String(x['speciesId']),
+      meters: whole(x['meters'], longest, BALANCE.garden.meters.common),
+      bound: true,
+    }));
+
+  // guardians and festival legends that were already won keep waiting
+  const promised = new Set([
+    ...content.realms.map((r) => r.guardian),
+    ...[...content.questById.values()].flatMap((q) => q.rewards.flatMap((r) => (r.type === 'meet' ? [r.speciesId] : []))),
+  ]);
+  next.personal = list(from['personal']).flatMap((p) => {
+    const speciesId = String(p['speciesId']);
+    if (p['kind'] !== 'stage' || !promised.delete(speciesId) || next.album[speciesId]?.purified) return [];
+    const n = next.nextUid++;
+    const stageId = content.realms.flatMap((r) => r.stages).find((s) => s.id === p['stageId'])?.id;
+    return [
+      {
+        id: `p${n.toString(36)}`,
+        speciesId,
+        kind: 'stage' as const,
+        ring: whole(p['ring'], 2) as Ring,
+        prismatic: false,
+        size: 'normal' as const,
+        placeSeed: hash32(id, 'place', n),
+        bornAt: time,
+        expiresAt: time + BALANCE.spawn.waitDays * DAY,
+        mistShare: number(p['mistShare'] ?? 1, 1, BALANCE.purify.leaveMist),
+        ...(stageId ? { stageId } : {}),
+      },
+    ];
+  });
+
+  const today = dayOr(old.day['dayKey'], '');
+  next.day.dayKey = today;
+  for (const key of ['meters', 'activeMs', 'purified', 'strollPurified', 'talks', 'outings'] as const) {
+    next.day[key] = number(old.day[key], 1e8);
+  }
+  next.day.goalsReached = whole(old.day['goalsReached'], 3);
+  for (const [key, n] of Object.entries(dict(old.day['uses'])).slice(0, 200)) next.day.uses[key.slice(0, 80)] = whole(n, 1e4);
+
+  next.safety = clampSafety({ ...next.safety, ...old.safety, modes: { ...next.safety.modes, ...dict(old.safety['modes']) } });
+  if (next.profile.ageBand !== 'adult') next.safety.modes.gps = false;
+  next.safety.purchases = 'off';
+
+  const outings = whole(old.trail['outings'], LIMIT.outings);
+  next.trail = {
+    outings,
+    weekKey: next.quests.weekKey,
+    thisWeek: whole(old.trail['thisWeek'], Math.min(50, outings)),
+    lastDay: dayOr(old.trail['lastDay'], ''),
+  };
+  for (const [key, v] of Object.entries(dict(from['flags'])).slice(0, BALANCE.limits.flags)) {
+    if ((isFlagKey(key) || isRuleFlag(key, content)) && typeof v === 'number' && Number.isFinite(v)) next.flags[key] = v + 0;
+  }
+  for (const key of Object.keys(next.stats) as Array<keyof PlayerState['stats']>) next.stats[key] = number(old.stats[key], 1e9);
+  return next;
+}

@@ -115,6 +115,19 @@ export interface TraceResult {
   ok: boolean;
 }
 
+/** Drops the points of a resting finger. */
+const thin = (stroke: readonly Vec2[], step: number): Vec2[] => {
+  const out: Vec2[] = [];
+  for (const p of stroke) {
+    const last = out.at(-1);
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= step) out.push(p);
+  }
+  return out;
+};
+
+const lengthOf = (line: readonly Vec2[]): number =>
+  line.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - line[i - 1]!.x, p.y - line[i - 1]!.y) : 0), 0);
+
 const segmentDistance = (p: Vec2, a: Vec2, b: Vec2): number => {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -127,9 +140,13 @@ const segmentDistance = (p: Vec2, a: Vec2, b: Vec2): number => {
  * Compares a stroke (same 1 x 1 box) with a line. Direction does not matter.
  * @param tolerance 1 = normal, larger = more forgiving (BALANCE.purify.helper[..].tolerance)
  */
-export function scoreTrace(line: readonly Vec2[], stroke: readonly Vec2[], tolerance = 1): TraceResult {
-  const width = 0.085 * tolerance;
-  if (stroke.length < 2) return { cover: 0, close: 0, quality: 0, ok: false };
+export function scoreTrace(line: readonly Vec2[], drawn: readonly Vec2[], tolerance = 1): TraceResult {
+  const { ribbonWidth, ribbonStep, ribbonCover, ribbonClose, ribbonInk } = BALANCE.purify;
+  const width = ribbonWidth * tolerance;
+  // a touch screen may deliver nonsense when a hand rests on it
+  const real = drawn.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  const stroke = thin(real, ribbonStep);
+  if (stroke.length < 2 || !(width > 0)) return { cover: 0, close: 0, quality: 0, ok: false };
   let covered = 0;
   for (const p of line) {
     let best = Infinity;
@@ -145,7 +162,8 @@ export function scoreTrace(line: readonly Vec2[], stroke: readonly Vec2[], toler
   const cover = covered / line.length;
   const close = 1 - error / stroke.length;
   const quality = Math.max(0, Math.min(1, cover * (0.45 + 0.55 * close)));
-  return { cover, close, quality, ok: cover >= BALANCE.purify.ribbonCover && close >= 0.45 };
+  const scribble = lengthOf(stroke) > lengthOf(line) * ribbonInk;
+  return { cover, close, quality, ok: cover >= ribbonCover && close >= ribbonClose && !scribble };
 }
 
 export function gradeOf(quality: number): 'nice' | 'great' | 'perfect' {

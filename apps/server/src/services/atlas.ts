@@ -1,0 +1,99 @@
+/**
+ * Hands out region packs. Everybody around a town asks for the same few tiles, so the compressed answers stay in
+ * memory. Nothing here knows who is asking, and tiles are never written to the log.
+ */
+import { createHash } from 'node:crypto';
+import { promisify } from 'node:util';
+import { brotliCompress, constants, gunzip, gzip } from 'node:zlib';
+import type { AtlasService } from '../adapters.ts';
+import { AtlasUnavailable } from '../atlas/index.ts';
+import { refuse } from '../http/errors.ts';
+import type { Base } from './base.ts';
+
+export interface PackedTile {
+  etag: string;
+  br: Buffer;
+  gzip: Buffer;
+  until: number;
+}
+
+const KEEP_MS = 60 * 60_000;
+const MAX_BYTES = 64 * 1024 * 1024;
+
+const brotli = promisify(brotliCompress);
+const zip = promisify(gzip);
+const unzip = promisify(gunzip);
+
+export class AtlasCache {
+  private readonly base: Base;
+  private readonly source: AtlasService;
+  /** Oldest use first. */
+  private readonly tiles = new Map<string, PackedTile>();
+  private readonly loading = new Map<string, Promise<PackedTile>>();
+  private bytes = 0;
+
+  constructor(base: Base, source: AtlasService) {
+    this.base = base;
+    this.source = source;
+  }
+
+  async tile(x: number, y: number): Promise<PackedTile> {
+    const id = `${x}/${y}`;
+    const known = this.tiles.get(id);
+    if (known && known.until > this.base.clock.now()) {
+      this.tiles.delete(id);
+      this.tiles.set(id, known);
+      return known;
+    }
+    let task = this.loading.get(id);
+    if (!task) {
+      task = this.load(id, x, y).finally(() => this.loading.delete(id));
+      this.loading.set(id, task);
+    }
+    return task;
+  }
+
+  /** For the rare client that cannot unpack. */
+  plain(tile: PackedTile): Promise<Buffer> {
+    return unzip(tile.gzip);
+  }
+
+  private async load(id: string, x: number, y: number): Promise<PackedTile> {
+    let text: string;
+    try {
+      text = JSON.stringify(await this.source.pack(x, y));
+    } catch (error) {
+      // without the tile: a log line must not say which town somebody was looking at
+      this.base.log.error({ reason: (error as Error).name }, 'a region pack could not be made');
+      const wait = error instanceof AtlasUnavailable ? error.retryAfterS : undefined;
+      throw refuse('busy', 'The map is not available right now', { retryAfter: wait ?? 30 });
+    }
+    const plain = Buffer.from(text);
+    const [br, gz] = await Promise.all([
+      brotli(plain, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 6, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
+      }),
+      zip(plain, { level: 6 }),
+    ]);
+    const tile: PackedTile = {
+      etag: `"${createHash('sha256').update(plain).digest('base64url').slice(0, 27)}"`,
+      br,
+      gzip: gz,
+      until: this.base.clock.now() + KEEP_MS,
+    };
+    this.remember(id, tile);
+    return tile;
+  }
+
+  private remember(id: string, tile: PackedTile): void {
+    const size = (t: PackedTile | undefined): number => (t ? t.br.length + t.gzip.length : 0);
+    this.bytes += size(tile) - size(this.tiles.get(id));
+    this.tiles.delete(id);
+    this.tiles.set(id, tile);
+    for (const [old, t] of this.tiles) {
+      if (this.bytes <= MAX_BYTES || old === id) break;
+      this.tiles.delete(old);
+      this.bytes -= size(t);
+    }
+  }
+}

@@ -26,7 +26,7 @@ export type SpawnKind =
   | 'walkby'
   /** A creature that slipped away and can be found again by walking. */
   | 'trail'
-  /** Called with a chime or a cloud ride item. */
+  /** Called with a chime, a cloud ride or a memory lantern. */
   | 'called'
   /** Given by a stage, the tutorial or a guardian victory. */
   | 'stage';
@@ -110,6 +110,7 @@ export interface Trail {
   metersLeft: number;
   /** Mist it still had, as a share 0-1. */
   mistShare: number;
+  /** Years away: resting costs nothing. At the end of its trail it waits until there is room next to the player. */
   expiresAt: number;
 }
 
@@ -152,17 +153,29 @@ export interface NamedSeed {
   bound?: boolean;
 }
 
-export interface Boost {
-  stat: BoostStat;
-  multiplier: number;
+/**
+ * Boosts, chimes and the looking glass run until `until`. What is left at the campfire rests in `left` (milliseconds)
+ * and goes on with the next outing, so that going home never wastes anything.
+ */
+interface Lasting {
   until: number;
+  left?: number;
 }
 
-export interface Chime {
-  until: number;
+export interface Boost extends Lasting {
+  stat: BoostStat;
+  multiplier: number;
+}
+
+export interface Chime extends Lasting {
   everyMeters: number;
   metersToNext: number;
   element?: ElementId;
+}
+
+/** Looking glass: creatures are visible from farther away. */
+export interface Finder extends Lasting {
+  radiusM: number;
 }
 
 export interface QuestState {
@@ -170,7 +183,7 @@ export interface QuestState {
   /** Copied from the template so that later edits do not change running quests. */
   objective: Objective;
   progress: number;
-  /** Progress of the other family members, sent by the server. Only for the weekly quest. */
+  /** Progress of the other family members, sent by the server. Only for the weekly quest, whose goal is the same for all. */
   others?: number;
   claimed: boolean;
 }
@@ -234,7 +247,7 @@ export interface DayCounters {
   strollPurified: number;
   talks: number;
   outings: number;
-  /** Uses of capped items and offers today. */
+  /** Uses of capped items, offers and rewards today. */
   uses: Record<string, number>;
   goalsReached: number;
 }
@@ -259,6 +272,8 @@ export interface Outing {
   talks: number;
   /** Set when daylight is over; only home activities until the next outing. */
   sunset: boolean;
+  /** Last command while it was running. An outing that nobody ended ends by itself after some hours. */
+  seenAt?: number;
 }
 
 /** Family Trail: counts outings, never drops, never punishes a pause. */
@@ -357,12 +372,11 @@ export interface PlayerState {
   flags: Record<string, number>;
   /** Neighbourhood flavour 0-63: which species are more common here. Says nothing about the place. */
   flavour: number;
-  /** Looking glass: creatures are visible from farther away. */
-  finder: null | { until: number; radiusM: number };
+  finder: Finder | null;
   /** Last element purified. */
   lastElement?: ElementId;
-  /** For the "echo" realm rule: element that is favoured during this spawn window. */
-  echo?: { window: number; element: ElementId };
+  /** For the "echo" realm rule: last element purified in each of the latest spawn windows. See echoIn(). */
+  echoes?: Array<{ window: number; element: ElementId }>;
   /** Counter for creature ids. */
   nextUid: number;
   stats: LifetimeStats;

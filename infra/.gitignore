@@ -1,0 +1,5 @@
+# Real settings, secrets, encrypted backups and finished web pages stay on the machine.
+/*.env
+/secrets/
+/backups/
+/site/

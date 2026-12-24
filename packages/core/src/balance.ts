@@ -85,20 +85,37 @@ export const BALANCE = {
     regionStarFactor: 4,
     prismaticChance: 1 / 60,
     sizeChance: { tiny: 0.12, big: 0.12 },
+    /** Metres until the first walk-by of a new player: the first friend is just around the corner. */
+    firstWalkByM: 60,
     walkByEveryM: 150,
     walkByMinutes: 12,
+    /** The first visitor that a chime calls does not have far to go. */
+    chimeFirstM: 40,
+    /** Personal creatures around the player. The gifts of a stage do not count. */
     maxPersonal: 6,
+    /** So many of these places can be taken by creatures that wait. The rest stays free for new faces. */
+    maxWaiting: 4,
     trailM: 150,
-    trailHours: 24,
-    meetDays: 30,
+    /** Nobody gets here by playing: 150 m of walking bring every trail to its end. */
+    maxTrails: 12,
+    /** Trails, stage gifts and called visitors stay this long. In plain words: resting costs nothing. */
+    waitDays: 3650,
+    /** Way to the legend of a free globe, a gift of the weekly family quest. */
+    legendTrailM: 800,
   },
 
   well: {
     spacingM: 260,
     activeShare: 0.7,
     cooldownMin: 360,
+    firstWalkWellM: 220,
     walkWellEveryM: 450,
     walkWellMinutes: 20,
+    treats: 2,
+    buttons: [8, 16] as const,
+    seedChance: 0.12,
+    seedWeights: perRarity(6, 3, 1, 1, 0),
+    extraChance: 0.1,
   },
 
   purify: {
@@ -127,8 +144,22 @@ export const BALANCE = {
     },
     /** How well the ribbon follows the line only changes the sparkle, never the reward. */
     grades: { great: 0.65, perfect: 0.88 },
-    /** Share of the line that must be covered. Below it the ribbon is simply drawn again. */
+    /** Half the width of the line that a finger may use, in a 1 x 1 box. */
+    ribbonWidth: 0.085,
+    /**
+     * Share of the line that must be covered, and how close the finger must stay. Below it the ribbon is simply drawn
+     * again. The shaky line of a small child stays above 0.7, another shape below 0.65.
+     */
     ribbonCover: 0.8,
+    ribbonClose: 0.65,
+    /** Going round twice is fine, filling the whole glass with paint is not a ribbon. */
+    ribbonInk: 2.5,
+    /** A finger that moves less than this rests. Slow drawing counts the same as quick drawing. */
+    ribbonStep: 0.02,
+    /** A freed guardian has already remembered half of itself during the Cheer-Off. */
+    guardianMist: 0.5,
+    /** Who leaves an encounter early never finds it completely clear. */
+    leaveMist: 0.05,
   },
 
   mastery: { pointsPerSoft: 2, pointsPerUse: 1, thresholds: [10, 30, 70, 140, 260] },
@@ -147,7 +178,18 @@ export const BALANCE = {
     loveTalk: 20,
     loveMatch: 10,
     releaseThread: perRarity(12, 20, 40, 80, 150),
+    releasePerLevel: 4,
     teamSize: 3,
+    /** Keeper level 1 allows level 7, every further one two more. */
+    levelLimitBase: 5,
+    levelLimitPerKeeper: 2,
+    /** Level when it joins: 1 + 2 per ring + 1 per 3 keeper levels. */
+    joinPerRing: 2,
+    joinPerKeeperLevels: 3,
+    /** Friendship it brings along, for every soft spot and for the right feeling. */
+    joinLove: 10,
+    starter: { level: 3, love: 60 },
+    hatched: { level: 3, love: 40, prismaticFactor: 1.5 },
   },
 
   xp: {
@@ -177,6 +219,25 @@ export const BALANCE = {
     campfireButtons: 40,
     campfireTogetherButtons: 25,
     levelButtons: 60,
+    dailyBonus: { buttons: 40, thread: 40 },
+    /** For three stars, when the stage names nothing better. */
+    stageBonusThread: 60,
+    /** Thank-you for helping with somebody else's Cheer-Off. */
+    helpedButtons: 30,
+    /** Instead of a dream pot when the garden is full. */
+    potOverflowButtons: 100,
+  },
+
+  start: { buttons: 50, thread: 40 },
+
+  quests: {
+    /** Walking goals fit the legs. The weekly family quest is the same for everybody. */
+    walkFactor: { little: 0.5, kid: 0.8, tween: 1, adult: 1.2 } satisfies Record<AgeBand, number>,
+    walkStepM: 50,
+    /** Brumigos of a normal outing. A daily quest is only offered when one outing is likely to be enough. */
+    metPerOuting: 6,
+    /** Matching Brumigos expected in one outing for each one that is asked for. */
+    fairOdds: 0.9,
   },
 
   garden: { startPots: 1, maxPots: 4, meters: { common: 800, uncommon: 1500, rare: 2500, epic: 4000 } },
@@ -202,9 +263,23 @@ export const BALANCE = {
     /** Fastest movement that counts, metres per second. */
     maxSpeedMs: 4.2,
     campfiresPerDay: 3,
+    /** Rainy-day shortcuts (Cloud Rides and Lantern Keys together) that can be used in one day. */
+    shortcutsPerDay: 2,
+    /** Visitors to choose from when a Cloud Ride is used. They are shown before. */
+    rideGuests: 3,
+    /** An outing without a sign of life ends by itself, campfire included. */
+    forgottenOutingHours: 3,
+    globeMovesPerDay: 3,
+    /** Seeds of the day that a player keeps. */
+    seedDays: 4,
+    /** Long walks are counted in steps of this size, so that a phone in a pocket gets the same as one in the hand. */
+    walkStepM: 50,
+    /** Largest single number in a list of rewards. */
+    grantMax: 100_000,
+    flags: 2000,
     /** Smallest outing that earns the campfire thank-you. */
     campfireMinMeters: 150,
-    /** Largest distance the server accepts per day. */
+    /** Largest distance the rules accept per day. */
     metersPerDay: 25000,
     defaultDailyMinutes: 60,
     defaultOutingMinutes: 25,
@@ -216,6 +291,47 @@ export const BALANCE = {
     monthlyCapCents: 1000,
     monthlyCeilingCents: 3000,
   },
+
+  /** What the server believes when a phone sends its commands. Honest players never notice these numbers. */
+  trust: {
+    /** Commands in one sync request. */
+    batch: 500,
+    /** A phone's clock may run ahead of the server by this much. */
+    futureMs: 2 * 60_000,
+    /** Commands may wait offline for this long. */
+    maxAgeMs: 7 * 24 * 60 * 60_000,
+    /**
+     * Claimed walking or playing time may be this much longer than the time that really passed. As long as futureMs,
+     * so that a phone that corrects its clock loses nothing.
+     */
+    toleranceMs: 2 * 60_000,
+    /** Longest walk that arrives as one command, because the phone was in a pocket. */
+    pocketMs: 90 * 60_000,
+    /** Nobody meets creatures faster than one per encounterMs, averaged over encounterBurst encounters. */
+    encounterMs: 6_000,
+    encounterBurst: 8,
+    /** Actions of all Cheer-Offs in one sync request. */
+    matchActions: 3_000,
+    commandsPerDay: 8_000,
+    purifiedPerDay: 200,
+    wellsPerDay: 120,
+  },
+
+  /** Most that a guest can bring into an account. Far above honest play; everything else is cut off. */
+  guestLimits: {
+    level: 30,
+    buttons: 20_000,
+    thread: 20_000,
+    creatures: 1_500,
+    itemEach: 200,
+    /** Cloud Rides and Lantern Keys are sold for money, so a guest can only bring the free ones. */
+    shortcutsEach: 5,
+    seeds: 40,
+    outings: 2_000,
+  },
+
+  /** Bounds for the multipliers in the admin console: a slip of the finger must not break the economy. */
+  live: { min: 0.25, max: 4 },
 
   match: {
     /** Courage = heart x level factor x this. */
@@ -235,10 +351,14 @@ export const BALANCE = {
     whirlPower: 1.6,
     snackHeal: 0.4,
     snacks: 2,
+    /** The livelier one starts with this much sparkle. */
+    firstSparkle: 1,
     heartsBonus: 0.03,
     /** Every extra family member makes the foes this much more patient. */
     laneToughness: 0.8,
     maxTurns: 200,
+    /** Moves that the rules accept as one Cheer-Off. */
+    maxActions: 600,
   },
 } as const;
 

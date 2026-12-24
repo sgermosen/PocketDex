@@ -41,3 +41,12 @@ interface MapModels { ground: GlbDocument; chunks: Array<{ id: string; centre: V
 ```
 
 World axes in 3D: `x = east`, `z = -north`, `y = up`, one unit = one metre.
+
+## Details that matter when you use it
+
+- `WalkStep`: send `meters` and `ms` of every step with `meters > 0`; both are 0 while standing. `pos` is calm while the phone lies on a table.
+- `StepWalker.push({ steps })` takes the **new** steps since the last sample. For a pedometer that reports a running total pass `{ total: true }` as option.
+- `Neighbour` also has `hidden` ("snowfall" globes: draw a heap of snow, not the creature) and `windy` (it has drifted this half hour).
+- `wellsNear` returns `WellPlace[]`.
+- Every 3D document already stands at its place in the world: show it at `[0, 0, 0]`. `centre` is only for distances.
+- Parks are raised and water is sunk: `heightAt(map, pos)` tells the height for figures, creatures and wells.

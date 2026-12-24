@@ -1,0 +1,252 @@
+{
+ "id": "remotter",
+ "name": "Remotter",
+ "memory": "It was under the cushion. It is always under the cushion.",
+ "detail": 1.2,
+ "pal": {
+  "a": "#9a6d50",
+  "b": "#f4dfc4",
+  "c": "#3a3a46",
+  "d": "#ff6b5a"
+ },
+ "mat": "flock",
+ "bg": [
+  "#e4ecd9",
+  "#a9c2b0"
+ ],
+ "yaw": -16,
+ "parts": [
+  {
+   "id": "torso",
+   "shape": "ball",
+   "at": [
+    0,
+    0.42,
+    0
+   ],
+   "r": [
+    0.4,
+    0.42,
+    0.34
+   ],
+   "c": [
+    "a-8",
+    "a"
+   ],
+   "deform": [
+    [
+     "sit",
+     0.05,
+     0.06
+    ]
+   ]
+  },
+  {
+   "id": "body",
+   "shape": "ball",
+   "at": [
+    0,
+    1.02,
+    0.03
+   ],
+   "r": [
+    0.5,
+    0.4,
+    0.43
+   ],
+   "sq": [
+    2.3,
+    2.2
+   ],
+   "c": [
+    "a",
+    "a+6"
+   ]
+  },
+  {
+   "id": "muzzle",
+   "shape": "ball",
+   "at": [
+    0,
+    0.92,
+    0.4
+   ],
+   "r": [
+    0.21,
+    0.14,
+    0.11
+   ],
+   "c": "b",
+   "half": true
+  },
+  {
+   "id": "nose",
+   "shape": "ball",
+   "at": [
+    0,
+    1,
+    0.5
+   ],
+   "r": [
+    0.062,
+    0.044,
+    0.036
+   ],
+   "c": "c",
+   "mat": "gloss"
+  },
+  {
+   "use": "earRound",
+   "r": 0.1,
+   "on": {
+    "az": 86,
+    "el": 44,
+    "sink": 0.04
+   },
+   "c": "a",
+   "inner": "b"
+  },
+  {
+   "id": "tail",
+   "shape": "tube",
+   "path": [
+    [
+     0.1,
+     0.14,
+     -0.24
+    ],
+    [
+     0.42,
+     0.1,
+     -0.4
+    ],
+    [
+     0.74,
+     0.12,
+     -0.24
+    ]
+   ],
+   "r": [
+    0.15,
+    0.12,
+    0.05
+   ],
+   "c": [
+    "a",
+    "a-14"
+   ],
+   "chain": 3,
+   "wave": [
+    "sway",
+    10,
+    0.5
+   ]
+  },
+  {
+   "id": "remote",
+   "joint": true,
+   "at": [
+    0.02,
+    0.45,
+    0.42
+   ],
+   "rot": [
+    -10,
+    0,
+    -16
+   ],
+   "parts": [
+    {
+     "shape": "slab",
+     "out": "rect",
+     "radius": 0.07,
+     "size": [
+      0.27,
+      0.58
+     ],
+     "depth": 0.1,
+     "bevel": 0.04,
+     "c": "c",
+     "mat": "rubber",
+     "paint": [
+      {
+       "p": "dots",
+       "c": "b",
+       "nu": 3,
+       "nv": 5,
+       "r": 0.022,
+       "v": [
+        0.08,
+        0.66
+       ],
+       "stagger": 0
+      },
+      {
+       "p": "icons",
+       "shape": "circle",
+       "c": "d",
+       "at": [
+        [
+         0.5,
+         0.84,
+         0.08
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "use": "arm",
+   "on": {
+    "p": "torso",
+    "az": 72,
+    "y": 0.7
+   },
+   "len": 0.26,
+   "r": 0.075,
+   "up": -14,
+   "fwd": 58,
+   "c": "a-4"
+  },
+  {
+   "use": "foot",
+   "x": 0.2,
+   "z": 0.3,
+   "r": [
+    0.13,
+    0.09,
+    0.17
+   ],
+   "yaw": 18,
+   "c": "a-10"
+  }
+ ],
+ "face": {
+  "on": [
+   "body",
+   "muzzle"
+  ],
+  "y": 1.07,
+  "gap": 0.42,
+  "eye": {
+   "kind": "bean",
+   "size": 0.18,
+   "ink": "#2c1c16",
+   "glow": "#d8904e"
+  },
+  "mouth": "cat",
+  "happy": "open",
+  "mouthY": -0.17,
+  "mouthSize": 0.11,
+  "blush": "#ff8f7d"
+ },
+ "pose": {
+  "head": [
+   0,
+   0,
+   -6
+  ]
+ }
+}

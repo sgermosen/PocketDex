@@ -1,0 +1,185 @@
+/**
+ * Leaving. A family can go at any time and nothing personal stays behind, except the bills that the tax office wants
+ * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind; families who
+ * have not played for a year are asked first and then deleted.
+ */
+import { DAY } from '@game/core';
+import type { Queryable, Tx } from '../db/index.ts';
+import { refuse } from '../http/errors.ts';
+import { addDays, utcDay } from '../lib/clock.ts';
+import { deletionMail } from '../mail/index.ts';
+import type { Accounts } from './accounts.ts';
+import type { Base } from './base.ts';
+import type { Families } from './families.ts';
+import { inactivityMail, leavingMail } from './letters.ts';
+import type { Notices } from './notices.ts';
+import type { Outbox } from './outbox.ts';
+import type { PlayerSession, Sessions } from './sessions.ts';
+
+const GRACE_MS = 14 * DAY;
+const INACTIVE_DAYS = 365;
+/** The warning arrives this long before. */
+const WARNING_DAYS = 30;
+
+export class Farewell {
+  private readonly base: Base;
+  private readonly accounts: Accounts;
+  private readonly families: Families;
+  private readonly sessions: Sessions;
+  private readonly notices: Notices;
+  private readonly outbox: Outbox;
+
+  constructor(
+    base: Base,
+    accounts: Accounts,
+    families: Families,
+    sessions: Sessions,
+    notices: Notices,
+    outbox: Outbox,
+  ) {
+    this.base = base;
+    this.accounts = accounts;
+    this.families = families;
+    this.sessions = sessions;
+    this.notices = notices;
+    this.outbox = outbox;
+  }
+
+  // ---------------------------------------------------------------- a grown-up asks for it
+
+  /** The last grown-up takes the whole family along; otherwise the others stay. */
+  async askForDeletion(session: PlayerSession, password: string): Promise<{ deleteAfter: number }> {
+    await this.accounts.needPassword(session.playerId, password);
+    return this.base.db.tx(async (t) => {
+      await this.families.lock(t, session.familyId);
+      const account = await this.accounts.account(t, session.playerId);
+      if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
+      const deleteAfter = this.base.clock.now() + GRACE_MS;
+      const reader = { to: account.email, locale: account.locale };
+      const { staying } = await this.others(t, session.familyId, session.playerId);
+      await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
+      await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [session.playerId, deleteAfter]);
+      return { deleteAfter };
+    });
+  }
+
+  async keep(session: PlayerSession): Promise<void> {
+    await this.base.db.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
+  }
+
+  /** Grown-ups of the family besides this one: all of them, and those who want to stay. */
+  private async others(t: Queryable, familyId: string, playerId: string): Promise<{ all: number; staying: number }> {
+    const [row] = await t.query<{ all: number; staying: number }>(
+      `SELECT count(*) AS "all", count(*) FILTER (WHERE a.delete_after IS NULL) AS staying
+       FROM accounts a JOIN players p ON p.id = a.player_id WHERE p.family_id = $1 AND p.id <> $2`,
+      [familyId, playerId],
+    );
+    return row!;
+  }
+
+  /** A child's place, at once. Grown-ups decide about themselves. */
+  async removeKid(session: PlayerSession, kidId: string, password: string): Promise<void> {
+    await this.accounts.needPassword(session.playerId, password);
+    await this.base.db.tx(async (t) => {
+      await this.families.lock(t, session.familyId);
+      const [kid] = await t.query<{ role: string }>('SELECT role FROM players WHERE id = $1 AND family_id = $2', [
+        kidId,
+        session.familyId,
+      ]);
+      if (!kid) throw refuse('notFound');
+      if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups delete their own account themselves');
+      await this.erasePlayer(t, kidId);
+      await this.notices.send(t, { topic: 'family', family: session.familyId });
+    });
+  }
+
+  // ---------------------------------------------------------------- the end
+
+  /** The foreign keys take everything else along. */
+  private async erasePlayer(t: Tx, playerId: string): Promise<void> {
+    await t.query("SELECT set_config('game.erase', 'on', TRUE)");
+    await this.sessions.revokeAll(t, playerId);
+    await t.query('DELETE FROM players WHERE id = $1', [playerId]);
+  }
+
+  async eraseFamily(t: Tx, familyId: string): Promise<void> {
+    await t.query("SELECT set_config('game.erase', 'on', TRUE)");
+    await this.notices.send(t, { ended: { family: familyId } });
+    // receipts name the account at the store; the number of the payment is all that the books need
+    await t.query('UPDATE orders SET receipt_enc = NULL WHERE family_id = $1', [familyId]);
+    await t.query('DELETE FROM families WHERE id = $1', [familyId]);
+  }
+
+  /** Job: accounts whose 14 days are over. */
+  async deleteDue(): Promise<string> {
+    const { db, clock } = this.base;
+    const due = await db.query<{ player_id: string; family_id: string }>(
+      'SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE a.delete_after <= $1 ORDER BY a.delete_after LIMIT 200',
+      [clock.now()],
+    );
+    let families = 0;
+    let members = 0;
+    for (const who of due) {
+      await db.tx(async (t) => {
+        const [family] = await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [who.family_id]);
+        // changed their mind a second ago, or gone together with the family
+        const [still] = await t.query('SELECT 1 FROM accounts WHERE player_id = $1 AND delete_after <= $2', [
+          who.player_id,
+          clock.now(),
+        ]);
+        if (!family || !still) return;
+        const { all } = await this.others(t, who.family_id, who.player_id);
+        if (all === 0) {
+          await this.eraseFamily(t, who.family_id);
+          families++;
+        } else {
+          await this.erasePlayer(t, who.player_id);
+          await this.notices.send(t, { topic: 'family', family: who.family_id });
+          members++;
+        }
+      });
+    }
+    return `${families} families and ${members} single accounts deleted`;
+  }
+
+  /** Job: asks families who have been away for eleven months, and deletes them a month later. */
+  async deleteInactive(): Promise<string> {
+    const { db, clock } = this.base;
+    const now = clock.now();
+    const today = utcDay(now);
+    const quiet = await db.query<{ id: string }>(
+      'SELECT id FROM families WHERE warned_at IS NULL AND last_day <= $1 LIMIT 200',
+      [addDays(today, WARNING_DAYS - INACTIVE_DAYS)],
+    );
+    for (const { id } of quiet) {
+      await db.tx(async (t) => {
+        const { count } = await t.query('UPDATE families SET warned_at = $2 WHERE id = $1 AND warned_at IS NULL', [
+          id,
+          now,
+        ]);
+        if (count === 0) return;
+        const adults = await t.query<{ id: string }>(
+          'SELECT p.id FROM players p JOIN accounts a ON a.player_id = p.id WHERE p.family_id = $1',
+          [id],
+        );
+        for (const adult of adults) {
+          const { email, locale } = await this.accounts.account(t, adult.id);
+          await this.outbox.add(t, inactivityMail({ to: email, locale }, { deleteAfter: now + WARNING_DAYS * DAY }));
+        }
+      });
+    }
+    const gone = await db.query<{ id: string }>(
+      'SELECT id FROM families WHERE warned_at <= $1 AND last_day <= $2 LIMIT 200',
+      [now - WARNING_DAYS * DAY, addDays(today, -INACTIVE_DAYS)],
+    );
+    for (const { id } of gone) {
+      await db.tx(async (t) => {
+        const [still] = await t.query('SELECT 1 FROM families WHERE id = $1 AND warned_at IS NOT NULL FOR UPDATE', [
+          id,
+        ]);
+        if (still) await this.eraseFamily(t, id);
+      });
+    }
+    return `${quiet.length} families asked, ${gone.length} deleted after a year without playing`;
+  }
+}

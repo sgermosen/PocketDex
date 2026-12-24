@@ -1,0 +1,489 @@
+# From your laptop to both stores
+
+The owner's path, in the right order. Daily work after the launch (new versions, backups, keys, alarms, more players) is in
+[`infra/README.md`](../infra/README.md).
+
+| Step | Your time | Money | What you have afterwards |
+|---|---|---|---|
+| [1. Laptop](#1-everything-on-your-laptop) | 20 minutes | - | The whole game with an invented town and pretend payments |
+| [2. Staging](#2-staging-in-one-evening) | One evening | A small rented machine | A real address for your test phones |
+| [3. Accounts](#3-accounts-and-credentials) | Two days, and weeks of waiting | [99 USD a year][enroll] at Apple, [25 USD once][play-start] at Google | Everything that must belong to a person or a company |
+| [4. Apps](#4-build-and-submit-the-apps) | One day | - | Signed apps in TestFlight and on Google's internal track |
+| [5. Products](#5-products-in-the-stores) | One hour | - | The seven things that grown-ups can buy |
+| [6. Production](#6-production) | One evening | A bigger machine, a domain, a mail sender | The real server |
+| [7. Launch](#7-launch-checklist) | One day | - | A quiet launch |
+| [8. Emergency switches](#8-emergency-switches) | One minute each | - | A calm evening |
+
+**Start these today, because they take longest:**
+
+- [ ] Company account? Ask for the free **D-U-N-S number**. It [can take 30 days or more][play-types]. [Apple][enroll] and Google both want it.
+- [ ] Personal Google account, opened after 13 November 2023? Find **12 testers** who stay in a closed test for [14 days in a row][play-testers].
+      Before that, Google does not let you go to production.
+- [ ] A **business address**. The stores show the address of a seller to everybody ([Apple in the EU][apple-trader],
+      [store notes](store/README.md#4-settings-of-the-store-pages)). Do not use your home.
+- [ ] A **lawyer** for the names (task T-001), the [legal texts](legal/README.md) and the question whether you are a "trader" in the EU.
+
+## 1. Everything on your laptop
+
+You need [Node](https://nodejs.org) 22.12 or newer. For 1.2 and everything after it also [Docker](https://docs.docker.com/get-started/get-docker/).
+
+**1.1 The game, for people who work on it**
+
+```bash
+npm ci
+npm run assets      # 3D models and sounds; long the first time, quick afterwards
+npm run dev         # server, console and app in the browser; no account needed
+```
+
+**1.2 The real server with a real database, as in the tests**
+
+```bash
+docker compose -f infra/compose.test.yml up -d --build --wait
+node infra/smoke.mjs http://localhost:8787 --register
+docker compose -f infra/compose.test.yml down
+```
+
+`smoke.mjs` registers an invented family, plays the first steps, tries two attacks and deletes the family again. Everything has to say `ok`.
+
+**1.3 On your own phone**
+
+You need a Mac with Xcode (iPhone) or Android Studio (Android), a cable, and the server from 1.1 running. Phone and laptop are in the same Wi-Fi.
+
+```bash
+cd apps/mobile
+export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
+npx expo run:ios --device        # or: npx expo run:android --device
+```
+
+## 2. Staging in one evening
+
+Staging is a small production: same containers, same database, same backups. Only the payments are pretended and no mail leaves the machine.
+
+**2.1 Try it on your laptop (15 minutes)**
+
+```bash
+docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
+sh infra/setup.sh staging         # makes infra/staging.env and random secrets in infra/secrets/staging
+docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --wait
+node infra/smoke.mjs http://localhost --register --mail http://localhost:8025
+```
+
+| Address | What |
+|---|---|
+| http://localhost/healthz | The server: `{"ok":true,...}` |
+| http://localhost/admin/ | The console. First account: step 2.4 |
+| http://localhost:8025 | Every mail that the server wanted to send |
+
+Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/staging.env`. Stop everything with `… down`, delete all data with `… down --volumes`.
+
+**2.2 Put it on a rented machine**
+
+1. Rent a Linux machine with 2 processors, 4 GB of memory and 40 GB of disk. For families in the EU choose a company and a data centre in the EU, and
+   **sign its data processing agreement** (Art. 28 GDPR; a lawyer checks it).
+2. Log in with a key, not with a password. Install [Docker](https://docs.docker.com/engine/install/) and Git, and switch on automatic security updates.
+3. Open only the ports 22, 80 and 443 in the firewall **of the hosting company**. A firewall on the machine is not enough: Docker opens its ports
+   [in front of `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/). Our files publish only 80 and 443 to the outside.
+4. At the seller of your domain, add an `A` record `staging.example.com` with the address of the machine (and `AAAA` for IPv6).
+5. On the machine:
+
+   ```bash
+   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+   docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
+   sh infra/setup.sh staging
+   nano infra/staging.env
+   ```
+
+   | Line in `infra/staging.env` | Value |
+   |---|---|
+   | `DOMAIN` | `staging.example.com` |
+   | `SITE_ADDRESS` | empty. Then Caddy fetches the certificate by itself |
+   | `ADMIN_NETWORKS` | the address of your home or VPN, for example `203.0.113.7/32`. Everybody else sees "not found" at `/admin` |
+
+6. Start and test it:
+
+   ```bash
+   docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --wait
+   sh infra/check.sh staging
+   ```
+
+7. Read the mails through a tunnel: `ssh -L 8025:localhost:8025 you@staging.example.com`, then open http://localhost:8025.
+
+**2.3 A test app that talks to staging**
+
+Build the app as in 1.3 with `EXPO_PUBLIC_API_URL=https://staging.example.com`. Phones that you build yourself have no proof of Apple or Google. Staging notes that and
+lets them in (`INTEGRITY_MODE=monitor`); production would not.
+
+**2.4 The first account for the console**
+
+CONSOLE_ACCOUNT_STEPS
+
+**2.5 Real maps**
+
+Staging starts with an invented town. Real maps come from **your own** Overpass server, because the public ones do not allow this use.
+
+1. Choose a region at [download.geofabrik.de](https://download.geofabrik.de). Start small: one city or one island, not a country.
+2. In `infra/staging.env`:
+
+   ```bash
+   ATLAS_PROVIDER=overpass
+   MAPS_EXTRACT_URL=https://download.geofabrik.de/REGION-latest.osm.pbf
+   MAPS_UPDATES_URL=https://download.geofabrik.de/REGION-updates/
+   ATLAS_USER_AGENT=GameServer/1.0 (+https://example.com/contact)
+   ```
+
+3. `docker compose --env-file infra/staging.env -f infra/compose.staging.yml --profile maps up -d`
+4. Wait. `… logs -f maps` says "Overpass container ready" when it has read the file. A city takes minutes, a big country hours. Watch the disk.
+
+The server keeps every map that it has fetched once, for half a year. So the map service may be off most of the time.
+The credit "© OpenStreetMap contributors" is in the app and must stay there ([licence](https://www.openstreetmap.org/copyright)).
+
+## 3. Accounts and credentials
+
+### 3.1 Four places, and nothing anywhere else
+
+| Place | What is in it | Who can open it |
+|---|---|---|
+| **Vault** = your password manager | Everything, also what exists nowhere else: the upload key of Android, the private key of the backups, recovery codes | You and **one** person you trust. If you alone have it and something happens to you, the game is lost |
+| `infra/secrets/production/` | What the server needs. One file per secret | Whoever can log in to the machine |
+| GitHub environment `stores` | What the release workflow needs. GitHub never shows it again | The workflow, after your "yes" |
+| `brand.json`, `infra/production.env` | Names and numbers that are not secret | Public, or whoever can log in |
+
+Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
+
+### 3.2 Apple
+
+| # | What | Where to click | Put it into |
+|---|---|---|---|
+| 1 | **Developer Program**, 99 USD a year | [Enroll][enroll]. A company needs its legal name (no trade name), D-U-N-S number, website and a work address for mails. Non-profits and schools can ask for a fee waiver | - |
+| 2 | **Agreement for paid apps**, bank, tax. Without it nobody can buy | [App Store Connect → Business → Agreements → Paid Apps][apple-agreements]. Only the Account Holder can sign | - |
+| 3 | **Team ID**, 10 characters | [Developer account → Membership details][apple-team] | `APPLE_TEAM_ID` in `production.env` and in GitHub `stores` |
+| 4 | **Bundle ID** with the capability **App Attest** | [Certificates, Identifiers & Profiles → Identifiers → + or Edit][apple-capabilities]: tick App Attest, save. You can never change the ID after the first upload | `ios.bundleId` in `brand.json`, `APPLE_BUNDLE_ID` |
+| 5 | **App**, and its number | App Store Connect → Apps → +. The number is "Apple ID" under [App Information][apple-app-info] | `APPLE_APP_ID` |
+| 6 | **In-App Purchase key**, to ask for purchases and refunds | [Users and Access → Integrations → In-App Purchase → Generate][apple-iap-key]. You can download it **once** | File: `secrets/production/apple_api_private_key`. Numbers from the same page: `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` |
+| 7 | **Messages about refunds** | App → App Information → [App Store Server Notifications][apple-notifications], **Version 2** | Production: `https://play.example.com/v1/store/apple/notifications`. Sandbox: the same with `staging.` |
+| 8 | **Key for uploads** | [Users and Access → Integrations → App Store Connect API → Team Keys][apple-api-key], role **App Manager** | GitHub `stores`: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_PRIVATE_KEY` |
+| 9 | **Are you a trader?** Must be answered even without the EU | [Business → Digital Services Act][apple-trader]. Your address, phone and mail become public. **A lawyer decides** | - |
+| 10 | **15 % instead of 30 %** | [Small Business Program][apple-small], up to 1 million USD a year | - |
+
+- 6 and 8 are two different keys. The server never gets 8, GitHub never gets 6.
+- App Attest: apps from TestFlight and the App Store use Apple's [production environment][apple-attest-env]. Only for an app that you started from Xcode set
+  `APPLE_ATTEST_ENV=development` on **staging**.
+
+### 3.3 Google
+
+| # | What | Where to click | Put it into |
+|---|---|---|---|
+| 1 | **Developer account**, 25 USD once | [Play Console][play-start]. As a company if you can: no 14-day test, no private address | - |
+| 2 | **Payments profile**, bank, tax | [Play Console → Setup → Payments profile][play-billing] | - |
+| 3 | **App** and its package name. Fixed for ever with the first upload | Play Console → Create app | `android.package` in `brand.json`, `GOOGLE_PACKAGE_NAME` |
+| 4 | **Upload key** | You make it: 3.5 | Vault, and GitHub `stores`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
+| 5 | **Fingerprint of the real app** | After the first upload: [Protected with Play → Play Store distribution → Play app signing][play-signing]. Copy the SHA-256 of the **app signing key**, not of the upload key | `GOOGLE_CERT_SHA256` |
+| 6 | **Google Cloud project** with three APIs switched on: *Google Play Android Developer*, *Play Integrity*, *Cloud Pub/Sub* | [console.cloud.google.com](https://console.cloud.google.com) | Its **number** (not the name): `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT` when the app is built |
+| 7 | **Play Integrity** | [Play Console → Protected with Play → Play Integrity API → Link Cloud project][play-integrity] | - |
+| 8 | **Service account for the server** | Cloud → IAM → Service accounts → Create → Keys → JSON. Then [Play Console → Users and permissions → Invite][play-users]: only *View financial data, orders…* and *Manage orders and subscriptions* | File: `secrets/production/google_service_account` |
+| 9 | **Messages about refunds** | Five steps in 3.4 | `GOOGLE_PUBSUB_AUDIENCE`, `GOOGLE_PUBSUB_ACCOUNT` |
+| 10 | **Service account for uploads** | Like 8, but only the right *Release apps to testing tracks* | GitHub `stores`: `PLAY_SERVICE_ACCOUNT` |
+
+- After 8 it can take up to 48 hours until the rights work.
+- Play Integrity is free for [10,000 checks a day][play-integrity]. Ask for more **a week before** you need it, on the same page.
+
+### 3.4 Google's messages about refunds, step by step
+
+Google writes to a "topic", the topic calls our server and signs the call. ([Google's page][play-billing], [signed calls][pubsub-push])
+
+1. Cloud → Pub/Sub → Create topic `play-notifications`.
+2. On the topic, add the principal `google-play-developer-notifications@system.gserviceaccount.com` with the role **Pub/Sub Publisher**.
+3. Create a service account `play-push` without any rights. It is only the signature.
+4. Create a subscription on the topic: type **Push**, address `https://play.example.com/v1/store/google/notifications`, **Enable authentication**, service account
+   `play-push`, audience `https://play.example.com`.
+5. In `production.env`: `GOOGLE_PUBSUB_AUDIENCE=https://play.example.com` and `GOOGLE_PUBSUB_ACCOUNT=play-push@PROJECT.iam.gserviceaccount.com`.
+6. Play Console → Monetize with Play → Monetization setup → Real-time developer notifications: `projects/PROJECT/topics/play-notifications`, content
+   **"Subscriptions, voided purchases, and all one-time products"**, Send test notification, Save.
+
+Staging gets its own topic: Google can send the messages of licence testers somewhere else, on the same page.
+
+### 3.5 Keys that you make yourself
+
+```bash
+# The upload key of Android. Google can replace a lost one, but that takes about two days.
+keytool -genkeypair -keystore upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Upload"
+base64 -w0 upload.keystore        # this text is ANDROID_KEYSTORE_BASE64. On a Mac: base64 -i upload.keystore
+
+# The key of the backups. The private half never goes to the server.
+docker build -t mirabrilla-backup infra/backup
+docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.txt
+docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
+```
+
+`sh infra/setup.sh production` makes the others: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
+**Put these three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
+
+### 3.6 Everything else
+
+| What | Where | Put it into |
+|---|---|---|
+| **Domain** | Any registrar. One name for everything is enough: `play.example.com` | `DOMAIN`, `website` in `brand.json` |
+| **Machine** | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging | - |
+| **Mail sender** (SMTP) | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
+| **Maps** | Your own Overpass (2.5). No account | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL` |
+| **GitHub** | Settings → Environments → `stores`, with yourself as *required reviewer* | The secrets above, and the variable `API_URL` |
+| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma | `CHECK_PING_URL` |
+
+## 4. Build and submit the apps
+
+**Before the first build** change what is still an example in `brand.json`: bundle ID, package name, website, support address. Then run `npm run check`.
+
+| Way | Good for | Who has your keys |
+|---|---|---|
+| **A. GitHub workflow** (recommended) | Every release. The same clean machine every time, iPhone app without an own Mac | Only you and GitHub |
+| **B. Your own computer** | First tries, finding a mistake. iPhone needs a Mac | Only you |
+| **C. EAS**, the service of Expo | When A is broken | You and Expo |
+
+### Way A: GitHub
+
+1. Fill the environment `stores` (3.2, 3.3).
+2. Rehearse without any account: *Actions → Release to test tracks → Run workflow → rehearse*. It builds both apps and sends nothing.
+3. The same with *send*. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
+4. **The very first Android upload** may have to be made by hand: download `android-bundle` from the run and drop it into
+   *Play Console → Testing → Internal testing → Create new release*.
+5. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
+6. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
+   can buy with a test account.
+
+The step from the test track to everybody is always made by a person in the console.
+
+### Way B: your computer
+
+```bash
+npm ci && npm run assets && node tools/bundle-assets.mjs
+cd apps/mobile
+export EXPO_PUBLIC_API_URL=https://play.example.com EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT=123456789012
+npx expo prebuild --clean
+(cd android && ./gradlew :app:bundleRelease)      # result: android/app/build/outputs/bundle/release
+(cd ios && pod install) && open ios/*.xcworkspace # then Product → Archive → Distribute App
+```
+
+Gradle signs with the upload key when these lines are in `~/.gradle/gradle.properties`:
+
+```properties
+android.injected.signing.store.file=/absolute/path/upload.keystore
+android.injected.signing.store.password=...
+android.injected.signing.key.alias=upload
+android.injected.signing.key.password=...
+```
+
+### Way C: EAS
+
+EAS_STEPS
+
+### What the stores ask while you upload
+
+| Question | Answer |
+|---|---|
+| Names, texts, pictures, categories | [`docs/store`](store/README.md) |
+| Age rating | [`docs/store/AGE_RATING.md`](store/AGE_RATING.md) |
+| Privacy forms, data safety | [`docs/legal`](legal/README.md) |
+| Notes and a demo family for the testers | [`docs/store/REVIEW_NOTES.md`](store/REVIEW_NOTES.md) |
+| Address of the privacy notice, terms and "delete your account" | Section [6.4](#64-the-web-pages-that-both-stores-ask-for) |
+
+## 5. Products in the stores
+
+Made from [`packages/content/src/offers.ts`](../packages/content/src/offers.ts) by `npx tsx infra/store-products.ts --write`. Please do not change it by hand.
+
+<!-- products:start -->
+<!-- products:end -->
+
+At Google every line is a **one-time product**, also the pass: never a subscription. The descriptions for the stores, short enough for both, are in
+[LISTING_EN](store/LISTING_EN.md) and [LISTING_ES](store/LISTING_ES.md).
+
+**Apple** ([page][apple-create-iap], [limits][apple-iap-limits])
+
+1. App Store Connect → your app → Monetization → In-App Purchases → **+** → type from the table → reference name = product ID → Create.
+2. Price, availability in the countries of your launch, name and description in both languages, one screenshot of the family store.
+3. Send all products **together with the first version** of the app: the first of each type [is only reviewed with a new version][apple-submit-iap].
+4. Wait up to one hour before you test in the sandbox.
+
+**Google** ([page][play-products])
+
+1. First upload an app that contains the billing library to any track. Before that, there is no page for products.
+2. Play Console → Monetize with Play → Products → One-time products → Create, with the ID from the table → price → **Activate**.
+3. Settings → License testing: add your own account. Then you can buy without paying.
+
+A product ID can never be changed or used again, not even after deleting it. Copy, do not type.
+
+**Test it with a real phone, on staging** (`STORE_PROVIDERS=apple,google`): buy one of each kind, buy a second time for another child, buy with the family limit reached,
+ask for a refund. After the refund the thing disappears from the account.
+
+## 6. Production
+
+### 6.1 The machine
+
+4 processors, 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The map service needs more; put it on another machine or
+switch it off when the maps are there (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`.
+
+### 6.2 The version
+
+Production never builds anything. It takes a finished image that GitHub has made, tested and signed.
+
+1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow *Containers* tests it with a rehearsal and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+2. The package is private at first. Make it public (*Package settings → Change visibility*), or log in once on the machine: `docker login ghcr.io` with a token that may only
+   read packages.
+
+### 6.3 The first start
+
+```bash
+git clone --branch v1.0.0 https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+sh infra/setup.sh production       # run it again and again: it says what is still missing
+nano infra/production.env          # DOMAIN, SERVER_IMAGE and the values of section 3
+```
+
+Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Then:
+
+```bash
+docker compose --env-file infra/production.env -f infra/compose.production.yml up -d --wait
+sh infra/check.sh
+node infra/smoke.mjs https://play.example.com      # from your laptop; looks only, creates nothing
+```
+
+Does the server refuse to start? `… logs server-1` lists every missing or weak setting in plain words.
+
+Let the machine look after itself, `crontab -e`:
+
+```cron
+*/5 * * * *  sh /srv/mirabrilla/infra/check.sh  >/dev/null 2>&1
+17 4 * * 1   sh /srv/mirabrilla/infra/deploy.sh >/dev/null 2>&1
+```
+
+The first line is the alarm ([list](../infra/README.md#alarms)). The second one starts both servers anew once a week, one after the other, without a pause. With them the old logs
+go: we promise families that shortened internet addresses are gone after **7 days**.
+
+**On the same day:** vault filled, first [restore drill](../infra/README.md#backups-and-restore) done, a copy of the backups on another machine.
+
+### 6.4 The web pages that both stores ask for
+
+Privacy notice, terms, "delete your account" and the others come from [`docs/legal`](legal/README.md) and are shown by the same machine.
+
+1. A lawyer approves the texts. Then the line `status:` at the top of each file becomes `status: APPROVED`.
+2. `node infra/pages.mjs` creates `infra/operator.env`, the **only** place for your real name and address. Fill it in; Git ignores it.
+   [What each line means](legal/README.md#3-placeholders).
+3. `node infra/pages.mjs` again writes the pages to `infra/site`. No Node on the machine? Do it on your laptop and copy the folder.
+
+| Page | Address | Who asks for it |
+|---|---|---|
+| Privacy notice | `/privacy` | Both stores, and the app |
+| Delete your account | `/delete-account` | Google |
+| Terms, refunds, rules, first walk, consent | `/terms`, `/refunds`, `/rules`, `/first-walk`, `/consent/DATE` | The app |
+| Everything on one page | `/` | "Support URL" at Apple |
+
+Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` marks every page as a draft.
+
+## 7. Launch checklist
+
+**Four weeks before**
+
+- [ ] Names, legal texts, trader question: answered by a lawyer, in writing (T-001)
+- [ ] Both accounts approved, agreements signed, bank and tax forms accepted (T-003)
+- [ ] Eight families have walked for two weeks, the results are in (T-004)
+- [ ] AR tested on real phones, one of them cheap (T-005)
+- [ ] Old passwords of the public Git history are dead (T-002)
+
+**Two weeks before**
+
+- [ ] Production runs with `APP_ENV=production`, and `sh infra/check.sh` says "All well"
+- [ ] Bought, refunded and deleted once in each store with a build from the **test track**, not from your cable
+- [ ] `INTEGRITY_MODE=enforce`: a trade and a purchase work with that build, and are refused with a build from your cable
+- [ ] Restore drill done **by the second person**, with nothing but the vault
+- [ ] An alarm really reached you: stop the server for ten minutes and wait for the message
+- [ ] The console opens only from your network. Every person has an own account with a one-time code
+- [ ] Mails to Gmail, Outlook and iCloud arrive, not in spam
+- [ ] Privacy, terms and "delete your account" open on a phone in both languages, and nobody finds `{{` in them
+- [ ] Maps of the launch countries are prepared; the map service answers
+- [ ] Store pages, age rating and privacy forms as in [`docs/store`](store/README.md), sent for review **three weeks** before the day
+
+**Rules with a date** (looked up on 24 December 2026, look again before you submit)
+
+| When | What | Where |
+|---|---|---|
+| Now | Uploads need Xcode 26 and the iOS 26 SDK | [Apple][apple-upcoming] |
+| Now | Uploads need target API level 36 | [Google][play-target] |
+| 1 January 2027 | California: age signals of the operating system | [Research 02](research/02-child-privacy-and-store-policy.md). **Lawyer** |
+| 12 January 2027 | Apple asks "Shared location". Answer: no | [Age rating](store/AGE_RATING.md) |
+| 27 January 2027 | Google wants a declaration for precise location | [Research 02](research/02-child-privacy-and-store-policy.md) |
+
+**On the day**
+
+- [ ] Release by hand, in the morning, not on a Friday. Google: 10 % of the people first. Apple: phased release
+- [ ] Backup now: `… exec backup backup run`
+- [ ] One person looks at the console every hour: errors, orders, risk queue
+- [ ] The first walk of the first family: ask how it was
+
+## 8. Emergency switches
+
+Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role *editor*.
+
+| Turn off | How | What families see |
+|---|---|---|
+| **One product** | Console → Live → Shop → switch next to it | It is not in the store any more. What was bought stays |
+| **All shortcuts for money** (Cloud Rides, Lantern Keys) | Console → Live → Shop → *Shortcuts* | Same |
+| **The whole family store** | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders` | "Not available". Refunds go on |
+| **One of the two stores** | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh` | Phones of the other kind cannot buy |
+| **Trading** | `CLOSED_PATHS=/v1/trades /v1/trades/*` | "Try again later". No creature is lost, open offers wait |
+| **Gifts and picture messages** | `CLOSED_PATHS=/v1/gifts /v1/gifts/*` | Same |
+| **New accounts** | `CLOSED_PATHS=/v1/auth/register` | "Try again later". Playing without an account goes on |
+| **A creature** | Console → Live → Creatures → switch | It does not come any more. Who has it keeps it |
+| **A festival** | Console → Live → Festivals → switch | It ends. Finished quests still give their reward |
+| **One player** | Console → Players → Suspend, with a reason | "Paused". Export and deletion still work |
+| **Everybody's sessions** (a leak) | REVOKE_ALL_STEPS | Everybody has to log in again. Nothing is lost |
+| **Everything** | `CLOSED_PATHS=/v1/*` | The game goes on without the server, and saves later |
+
+`CLOSED_PATHS` stands in `infra/production.env`. It takes any part of the API, several with a space between them. It works after:
+
+```bash
+docker compose --env-file infra/production.env -f infra/compose.production.yml up -d caddy
+```
+
+**A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
+[within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).
+
+## 9. Real names and addresses
+
+They never stand in this repository.
+
+| What | Where it goes | List |
+|---|---|---|
+| Name, address, phone, representatives, companies that help us | `infra/operator.env` | [Legal texts, section 3](legal/README.md#3-placeholders) |
+| Contact and demo family for the store testers | Only in the two consoles | [Store documents, section 1](store/README.md#1-placeholders) |
+| Domain, mail sender, store numbers | `infra/production.env` | [`production.env.example`](../infra/production.env.example) |
+| Secrets | `infra/secrets/`, GitHub `stores`, vault | Section [3](#3-accounts-and-credentials) |
+
+## What could not be checked here
+
+- No account was opened for this document. The clicks come from the pages of Apple and Google, and both move their buttons often.
+- The help pages of Google (`support.google.com`, `developers.google.com`), Expo and Docker could not be opened from this computer. What stands here about them comes from
+  search results and needs one look by a person.
+
+[enroll]: https://developer.apple.com/programs/enroll/
+[apple-agreements]: https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/
+[apple-team]: https://developer.apple.com/help/glossary/team-id/
+[apple-capabilities]: https://developer.apple.com/help/account/identifiers/enable-app-capabilities/
+[apple-app-info]: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/
+[apple-iap-key]: https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/generate-keys-for-in-app-purchases/
+[apple-notifications]: https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/enter-server-urls-for-app-store-server-notifications/
+[apple-api-key]: https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/
+[apple-trader]: https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/
+[apple-small]: https://developer.apple.com/app-store/small-business-program/
+[apple-attest-env]: https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment
+[apple-create-iap]: https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-consumable-or-non-consumable-in-app-purchases/
+[apple-iap-limits]: https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/
+[apple-submit-iap]: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/
+[apple-upcoming]: https://developer.apple.com/news/upcoming-requirements/
+[play-start]: https://support.google.com/googleplay/android-developer/answer/6112435
+[play-types]: https://support.google.com/googleplay/android-developer/answer/13628312
+[play-testers]: https://support.google.com/googleplay/android-developer/answer/14151465
+[play-billing]: https://developer.android.com/google/play/billing/getting-ready
+[play-signing]: https://support.google.com/googleplay/android-developer/answer/9842756
+[play-integrity]: https://developer.android.com/google/play/integrity/setup
+[play-users]: https://support.google.com/googleplay/android-developer/answer/9844686
+[play-products]: https://support.google.com/googleplay/android-developer/answer/1153481
+[play-target]: https://support.google.com/googleplay/android-developer/answer/11926878
+[pubsub-push]: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions

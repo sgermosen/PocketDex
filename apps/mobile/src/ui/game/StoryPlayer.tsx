@@ -1,0 +1,158 @@
+import type { StoryBeat } from '@game/core';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import { uiServices } from '../bridge.ts';
+import { IconButton } from '../controls/IconButton.tsx';
+import { feel } from '../feel.ts';
+import { CAST_COLOURS } from '../icons/cast.ts';
+import { useShellText, useText } from '../text/useText.ts';
+import { Words } from '../text/Words.tsx';
+import { colours } from '../theme/colours.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SPACE } from '../theme/tokens.ts';
+import { hush, say } from '../voice.ts';
+import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
+import type { PortraitSpecies } from './Portrait.tsx';
+import { SpeechBubble } from './SpeechBubble.tsx';
+
+export interface StoryPlayerProps {
+  beats: readonly StoryBeat[];
+  /** Finds a Brumigo that speaks, for its name and picture: (id) => content.species.get(id). */
+  speciesOf?: (id: string) => PortraitSpecies | undefined;
+  /** After the last bubble. */
+  onDone: () => void;
+  /** Shows a way to leave early, for stories that were already read. */
+  onSkip?: () => void;
+  /** A new bubble is open, for example to move the camera. */
+  onBeat?: (index: number) => void;
+}
+
+/** Letters per step and time per step: slow enough to follow with a finger, fast enough for readers. */
+const PACE = { step: 45, letters: 2 };
+
+/** Where the text may stop for a moment: after whole words only, so that nothing jumps. */
+export function revealed(text: string, letters: number): number {
+  if (letters >= text.length) return text.length;
+  const end = text.indexOf(' ', letters);
+  return end < 0 ? text.length : end;
+}
+
+/** People of the story talk in big bubbles. Touch anywhere: first the whole text, then the next bubble. */
+export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryPlayerProps) {
+  const t = useText();
+  const shell = useShellText();
+  const { calm, readAloud, language } = useTheme();
+  const [index, setIndex] = useState(0);
+  const [letters, setLetters] = useState(0);
+  const [speaking, setSpeaking] = useState(false);
+  const beat = beats[Math.min(index, beats.length - 1)];
+  const text = beat?.text ?? '';
+  const shown = calm ? text.length : revealed(text, letters);
+  const complete = shown >= text.length;
+  const speaker = beat?.speaker ?? 'narrator';
+
+  const read = useCallback(() => {
+    setSpeaking(true);
+    say({ text, who: speaker, language, onDone: () => setSpeaking(false) });
+  }, [text, speaker, language]);
+
+  useEffect(() => {
+    setLetters(0);
+    onBeat?.(index);
+    if (readAloud) read();
+    // a new bubble starts the voice; a changed setting does not start it again
+    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  }, [index]);
+  useEffect(() => hush, []);
+  useEffect(() => {
+    if (complete) return;
+    let step = 0;
+    const timer = setInterval(() => {
+      step++;
+      setLetters((n) => n + PACE.letters);
+      // Wick crackles while it talks, except when the real voice is speaking
+      if (!speaking && step % 5 === 1 && (speaker === 'wick' || speaker === 'rushling')) uiServices()?.audio.play('wick-talks', { rate: speaker === 'wick' ? 1 : 1.35, volume: 0.6 });
+    }, PACE.step);
+    return () => clearInterval(timer);
+  }, [complete, speaking, speaker]);
+
+  if (!beat) return null;
+  const cast = isCast(speaker) ? speaker : null;
+  const species = cast ? undefined : speciesOf?.(speaker);
+  const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
+  const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
+  // Count Hurry and his Rushlings stand on the other side, so that a conversation has two sides
+  const side = speaker === 'hurry' || speaker === 'rushling' ? 'right' : 'left';
+
+  const forward = (): void => {
+    if (!complete) {
+      setLetters(text.length);
+      return;
+    }
+    feel.page();
+    hush();
+    setSpeaking(false);
+    if (index + 1 < beats.length) setIndex(index + 1);
+    else onDone();
+  };
+
+  return (
+    <View style={styles.scene} testID="story">
+      {/* the whole picture turns the page; the arrow is the button for screen readers */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
+      <View style={styles.box} pointerEvents="box-none">
+        <Animated.View key={`who-${speaker}`} entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)} style={[styles.speaker, { alignSelf: side === 'left' ? 'flex-start' : 'flex-end' }]}>
+          <CharacterPortrait speaker={speaker} species={species} face={beat.face} speaking={!complete || speaking} size={116} label={name} />
+        </Animated.View>
+        <Pressable onPress={forward} accessible={false}>
+          <SpeechBubble name={name} tint={tint} side={side}>
+            <Words kind="story" style={styles.text} accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
+              {text.slice(0, shown)}
+              <Words kind="story" color="transparent">
+                {text.slice(shown)}
+              </Words>
+            </Words>
+            <View style={styles.foot}>
+              <IconButton icon="sign-sound" label={shell('story.readAloud')} size={52} onPress={read} feeling={null} testID="story-read" />
+              <View style={styles.dots} aria-hidden>
+                {beats.map((one, i) => (
+                  <View key={one.text} style={[styles.dot, { backgroundColor: i <= index ? tint : colours.paperEdge }]} />
+                ))}
+              </View>
+              <Onward ready={complete} last={index + 1 >= beats.length} onPress={forward} />
+            </View>
+          </SpeechBubble>
+        </Pressable>
+        {onSkip ? <IconButton icon="sign-skip" label={t('common.button.skip')} size={48} onPress={onSkip} style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]} testID="story-skip" /> : null}
+      </View>
+    </View>
+  );
+}
+
+/** The arrow. Rocks softly when it is the reader's turn. */
+function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPress: () => void }) {
+  const { calm } = useTheme();
+  const t = useText();
+  const sway = useSharedValue(0);
+  useEffect(() => {
+    sway.value = ready && !calm ? withRepeat(withSequence(withTiming(1, { duration: 520 }), withTiming(0, { duration: 520 })), -1) : withTiming(0);
+  }, [ready, calm, sway]);
+  const move = useAnimatedStyle(() => ({ transform: [{ translateX: sway.value * 5 }] }));
+  return (
+    <Animated.View style={move}>
+      <IconButton icon={last ? 'sign-check' : 'sign-right'} label={t(last ? 'common.button.done' : 'common.button.next')} colour={colours.honey} size={52} feeling={null} onPress={onPress} testID="story-next" />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  scene: { flex: 1, justifyContent: 'flex-end' },
+  box: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: SPACE.normal, paddingBottom: SPACE.large },
+  speaker: { marginHorizontal: 6, marginBottom: 14, zIndex: 1 },
+  text: { minHeight: 84 },
+  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
+  dots: { flexDirection: 'row', gap: 7 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  skip: { position: 'absolute', top: SPACE.huge },
+});

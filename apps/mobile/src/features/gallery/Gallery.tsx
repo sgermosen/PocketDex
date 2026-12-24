@@ -1,0 +1,53 @@
+/** Every component and effect in all states. Development only: it is not part of a store build. */
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { IconName } from '../../ui/index.ts';
+import { IconButton, Page, SPACE } from '../../ui/index.ts';
+import { Controls } from './pages/Controls.tsx';
+import { Icons } from './pages/Icons.tsx';
+import { Pieces } from './pages/Pieces.tsx';
+import { Sheets } from './pages/Sheets.tsx';
+import { Shell } from './pages/Shell.tsx';
+import { Story } from './pages/Story.tsx';
+import { Surfaces } from './pages/Surfaces.tsx';
+import { Type } from './pages/Type.tsx';
+
+interface GalleryPage {
+  title: string;
+  icon: IconName;
+  component: React.ComponentType;
+  /** Uses the whole screen instead of a scrolling page. */
+  whole?: boolean;
+}
+export const PAGES = {
+  controls: { title: 'Controls', icon: 'settings', component: Controls },
+  surfaces: { title: 'Surfaces', icon: 'tab-album', component: Surfaces },
+  pieces: { title: 'Pieces', icon: 'tab-garden', component: Pieces },
+  sheets: { title: 'Sheets', icon: 'tab-album', component: Sheets, whole: true },
+  story: { title: 'Story', icon: 'story', component: Story, whole: true },
+  shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
+  icons: { title: 'Icons', icon: 'spark', component: Icons },
+  type: { title: 'Letters', icon: 'sign-text-size', component: Type },
+} as const satisfies Record<string, GalleryPage>;
+export type GalleryPageId = keyof typeof PAGES;
+const isPage = (id: string | undefined): id is GalleryPageId => id !== undefined && Object.hasOwn(PAGES, id);
+
+export function Gallery({ page: first, onBack }: { page?: string | undefined; onBack?: () => void }) {
+  const [id, setId] = useState<GalleryPageId>(isPage(first) ? first : 'controls');
+  const insets = useSafeAreaInsets();
+  const { title, icon, component: Content, ...rest }: GalleryPage = PAGES[id];
+  if (rest.whole) return <Content />;
+  return (
+    <Page title={title} icon={icon} ground="paper" onBack={onBack} testID={`gallery-${id}`}>
+      <View style={[styles.pages, { marginTop: insets.top ? 0 : SPACE.tiny }]}>
+        {(Object.keys(PAGES) as GalleryPageId[]).map((one) => (
+          <IconButton key={one} icon={PAGES[one].icon} label={PAGES[one].title} held={one === id} onPress={() => setId(one)} size={48} />
+        ))}
+      </View>
+      <Content />
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({ pages: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' } });

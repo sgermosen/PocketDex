@@ -58,11 +58,14 @@ export interface AudioService {
   unlock(): void;
   /** Cross-fades. wonder 0-1 mixes in the second layer during encounters. */
   music(id: MusicId | null, options?: { wonder?: number }): void;
-  play(id: SoundId, options?: { volume?: number; rate?: number }): void;
+  /** step: position in the row for sounds that rise (STEP_SOUND_IDS), 0 = first. Other sounds vary by themselves. */
+  play(id: SoundId, options?: { volume?: number; rate?: number; step?: number }): void;
   loop(id: SoundId, options?: { volume?: number; rate?: number }): { set(change: { volume?: number; rate?: number }): void; stop(): void };
   setVolumes(volumes: { music: number; sounds: number }): void;
 }
 export interface HapticsService {
+  /** Follows the setting of the phone's owner; useDevice does this. */
+  enable(on: boolean): void;
   play(kind: 'tick' | 'soft' | 'light' | 'medium' | 'success' | 'warning'): void;
   heartbeat(): Unsubscribe;
 }
@@ -79,6 +82,8 @@ export interface StoreService {
   buy(order: CreateOrderResponse): Promise<{ status: 'paid'; paid: PaidReceipt } | { status: 'cancelled' | 'pending' } | { status: 'failed'; message: string }>;
   /** Payments that were not finished (app closed, no network). */
   unfinished(): Promise<Array<PaidReceipt & { orderId: string }>>;
+  /** A payment arrived outside of buy(), for example because a parent agreed later. Look at unfinished(). */
+  onUnfinished(listener: () => void): Unsubscribe;
 }
 
 export interface IntegrityService {
@@ -158,11 +163,16 @@ export interface DeviceService {
   id(): Promise<string>;
   readonly platform: 'ios' | 'android' | 'web';
   readonly version: string;
+  /** Languages of the phone, the favourite first: ['es-MX', 'en-US']. */
+  locales(): string[];
   /** Can this phone show creatures in the real room? */
   arSupport(): Promise<'full' | 'none'>;
   keepAwake(on: boolean): void;
-  /** Face, finger or phone code, or our own question when the phone has none. true = a grown-up. */
-  confirmGrownUp(reason: string): Promise<boolean>;
+  /**
+   * Face, finger or phone code, or our own question when the phone has none. true = a grown-up.
+   * question: always our own question, because the code of this phone belongs to a child.
+   */
+  confirmGrownUp(reason: string, options?: { question?: boolean }): Promise<boolean>;
   shareImage(uri: string): Promise<void>;
   saveImage(uri: string): Promise<boolean>;
   openSettings(): void;

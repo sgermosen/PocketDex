@@ -1,0 +1,378 @@
+/** Accounts of grown-ups: registration, login, email address, password. Children only ever get in with a pairing code. */
+import type { DevicePlatform, LoginRequest, MemberRole, PairRequest, RegisterRequest, SessionInfo } from '@game/core';
+import { HOUR, isNickname, MINUTE } from '@game/core';
+import type { Tx } from '../db/index.ts';
+import { HttpError, refuse } from '../http/errors.ts';
+import type { Attempts } from '../http/limits.ts';
+import type { Background } from '../lib/background.ts';
+import { cleanCode } from '../lib/codes.ts';
+import { randomToken, tokenHash } from '../lib/crypto.ts';
+import type { Passwords } from '../lib/passwords.ts';
+import { passwordProblem } from '../lib/passwords.ts';
+import { resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
+import type { Base } from './base.ts';
+import type { Devices } from './devices.ts';
+import type { Families } from './families.ts';
+import { knownAddressMail } from './letters.ts';
+import type { Notices } from './notices.ts';
+import type { Outbox } from './outbox.ts';
+import type { Players } from './players.ts';
+import type { Sessions } from './sessions.ts';
+
+/** Where a request without a session comes from. */
+export interface Visitor {
+  deviceId: string;
+  platform: DevicePlatform;
+  /** Shortened network address. */
+  network: string;
+}
+
+const VERIFY_HOURS = 72;
+const RESET_MINUTES = 60;
+
+/** Failed attempts that are allowed. Counted in the database for all processes. */
+const LIMITS = {
+  /** The same address from the same network, then the same address from anywhere. */
+  login: { max: 8, windowS: 15 * 60 },
+  loginAnywhere: { max: 50, windowS: 60 * 60 },
+  password: { max: 6, windowS: 15 * 60 },
+  pairDevice: { max: 5, windowS: 10 * 60 },
+  pairNetwork: { max: 40, windowS: 10 * 60 },
+  /** Whoever fails the age gate cannot simply try another year. */
+  ageGate: { max: 2, windowS: 24 * 60 * 60 },
+  mail: { max: 4, windowS: 60 * 60 },
+  knownMail: { max: 1, windowS: 24 * 60 * 60 },
+} as const;
+
+export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
+const emailContext = (playerId: string): string => `email:${playerId}`;
+
+export interface AccountsParts {
+  base: Base;
+  passwords: Passwords;
+  attempts: Attempts;
+  background: Background;
+  devices: Devices;
+  sessions: Sessions;
+  players: Players;
+  families: Families;
+  outbox: Outbox;
+  notices: Notices;
+}
+
+export class Accounts {
+  private readonly p: AccountsParts;
+
+  constructor(parts: AccountsParts) {
+    this.p = parts;
+  }
+
+  // ---------------------------------------------------------------- getting in
+
+  async register(
+    request: RegisterRequest & { familyCode?: string | undefined },
+    visitor: Visitor,
+  ): Promise<SessionInfo> {
+    const { base, background, devices, passwords } = this.p;
+    const now = base.clock.now();
+    await devices.checkWork(visitor.deviceId, request.work);
+    await this.ageGate(request.birthYear, visitor.deviceId, now);
+    if (!isNickname(request.nickname)) throw refuse('invalid', 'nickname: choose one of the offered names');
+    const email = normalEmail(request.email);
+    const problem = passwordProblem(request.password, email);
+    if (problem) throw refuse('weakPassword', problem);
+    // before anything is looked up, so that a known address does not answer faster
+    const passwordHash = await passwords.hash(request.password);
+    const code = request.familyCode === undefined ? null : cleanCode(request.familyCode);
+    if (code !== null) await this.checkInvite(code, visitor);
+
+    try {
+      return await base.db.tx((t) => this.open(t, request, { email, passwordHash, code }, visitor));
+    } catch (error) {
+      if (error instanceof HttpError && error.code === 'emailTaken') background.run(() => this.tellOwner(email));
+      throw error;
+    }
+  }
+
+  private async open(
+    t: Tx,
+    request: RegisterRequest,
+    spec: { email: string; passwordHash: string; code: string | null },
+    visitor: Visitor,
+  ): Promise<SessionInfo> {
+    const { base, devices, players, families, sessions } = this.p;
+    const { nickname, avatar, locale } = request;
+    const { email, passwordHash, code } = spec;
+    const familyId =
+      code === null ? await families.create(t, nickname.split(' ').at(-1)!) : await this.takeInvite(t, code);
+    const family = await families.lock(t, familyId);
+    if (code !== null) await families.needRoom(t, familyId, 'adult');
+    const row = await players.create(t, {
+      familyId,
+      role: 'adult',
+      profile: { nickname, avatar, locale, ageBand: 'adult' },
+    });
+    const { count } = await t.query(
+      `INSERT INTO accounts (player_id, email_hash, email_enc, password_hash, terms_at, created_at)
+       VALUES ($1, $2, $3, $4, $5, $5) ON CONFLICT (email_hash) DO NOTHING`,
+      [
+        row.id,
+        base.lookup.hash('email', email),
+        base.vault.seal(email, emailContext(row.id)),
+        passwordHash,
+        base.clock.now(),
+      ],
+    );
+    if (count === 0) throw refuse('emailTaken');
+    if (code !== null) {
+      families.mirrorMoney(row, family);
+      await players.save(t, row);
+      await this.p.notices.send(t, { topic: 'family', family: familyId });
+    }
+    await this.sendVerification(t, { id: row.id, email, locale });
+    await devices.remember(t, visitor.deviceId, visitor.platform);
+    return sessions.create(t, { id: row.id, role: 'adult' }, visitor.deviceId);
+  }
+
+  /** Most often it is the owner, who has forgotten about the account. At most one mail per day. */
+  private async tellOwner(email: string): Promise<void> {
+    const { base, attempts, outbox } = this.p;
+    const hash = base.lookup.hash('email', email);
+    const allowed = await attempts.take(`mail:known:${hash}`, LIMITS.knownMail).then(
+      () => true,
+      () => false,
+    );
+    if (!allowed) return;
+    await base.db.tx(async (t) => {
+      const [row] = await t.query<{ player_id: string }>('SELECT player_id FROM accounts WHERE email_hash = $1', [
+        hash,
+      ]);
+      if (row)
+        await outbox.add(t, knownAddressMail({ to: email, locale: (await this.account(t, row.player_id)).locale }, {}));
+    });
+  }
+
+  /** Only "grown-up or not" is used; the year is never stored or logged. */
+  private async ageGate(birthYear: number, deviceId: string, now: number): Promise<void> {
+    const key = `age:${this.p.base.lookup.hash('age', deviceId)}`;
+    const year = new Date(now).getUTCFullYear();
+    const blocked = await this.p.attempts.check(key, LIMITS.ageGate).then(
+      () => false,
+      () => true,
+    );
+    // with only the year known, somebody counts as 18 when the birthday of this year does not matter any more
+    if (!blocked && year - birthYear > 18 && year - birthYear < 120) return;
+    if (!blocked) await this.p.attempts.fail(key, LIMITS.ageGate);
+    throw refuse('notAdult');
+  }
+
+  /** Counts wrong invitations like wrong pairing codes. */
+  private async checkInvite(code: string, visitor: Visitor): Promise<void> {
+    const { base, attempts } = this.p;
+    const device = `pair:device:${visitor.deviceId}`;
+    const network = `pair:network:${visitor.network}`;
+    await attempts.check(device, LIMITS.pairDevice);
+    await attempts.check(network, LIMITS.pairNetwork);
+    const [row] = await base.db.query(
+      "SELECT 1 FROM pair_codes WHERE code_hash = $1 AND kind = 'adult' AND expires_at > $2",
+      [base.lookup.hash('pair', code), base.clock.now()],
+    );
+    if (row) return;
+    await attempts.fail(device, LIMITS.pairDevice);
+    await attempts.fail(network, LIMITS.pairNetwork);
+    throw refuse('code');
+  }
+
+  private async takeInvite(t: Tx, code: string): Promise<string> {
+    const { base } = this.p;
+    const [row] = await t.query<{ family_id: string }>(
+      "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'adult' AND expires_at > $2 RETURNING family_id",
+      [base.lookup.hash('pair', code), base.clock.now()],
+    );
+    if (!row) throw refuse('code');
+    return row.family_id;
+  }
+
+  /** The answer and its duration are the same for an unknown address and a wrong password. */
+  async login(request: LoginRequest, visitor: Visitor): Promise<SessionInfo> {
+    const { base, attempts, devices, passwords, sessions } = this.p;
+    await devices.checkWork(visitor.deviceId, request.work);
+    const hash = base.lookup.hash('email', normalEmail(request.email));
+    const here = `login:${hash}:${visitor.network}`;
+    const anywhere = `login:${hash}`;
+    await attempts.check(here, LIMITS.login);
+    await attempts.check(anywhere, LIMITS.loginAnywhere);
+    const [account] = await base.db.query<{ player_id: string; password_hash: string }>(
+      'SELECT player_id, password_hash FROM accounts WHERE email_hash = $1',
+      [hash],
+    );
+    const { ok, outdated } = await passwords.verify(request.password, account?.password_hash ?? null);
+    if (!ok || !account) {
+      await attempts.fail(here, LIMITS.login);
+      await attempts.fail(anywhere, LIMITS.loginAnywhere);
+      throw refuse('credentials');
+    }
+    await attempts.clear(here);
+    if (outdated)
+      await base.db.query('UPDATE accounts SET password_hash = $2 WHERE player_id = $1', [
+        account.player_id,
+        await passwords.hash(request.password),
+      ]);
+    return base.db.tx(async (t) => {
+      await devices.remember(t, visitor.deviceId, visitor.platform);
+      return sessions.create(t, { id: account.player_id, role: 'adult' }, visitor.deviceId);
+    });
+  }
+
+  /** A child's phone. The code works once, for ten minutes, and guessing is limited per phone and network. */
+  async pair(request: PairRequest, visitor: Visitor): Promise<SessionInfo> {
+    const { base, attempts, devices, sessions, notices } = this.p;
+    const device = `pair:device:${visitor.deviceId}`;
+    const network = `pair:network:${visitor.network}`;
+    await attempts.check(device, LIMITS.pairDevice);
+    await attempts.check(network, LIMITS.pairNetwork);
+    const session = await base.db.tx(async (t) => {
+      const [row] = await t.query<{ player_id: string; family_id: string }>(
+        "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'kid' AND expires_at > $2 RETURNING player_id, family_id",
+        [base.lookup.hash('pair', cleanCode(request.code)), base.clock.now()],
+      );
+      if (!row) return null;
+      await devices.remember(t, visitor.deviceId, visitor.platform);
+      await notices.send(t, { topic: 'family', family: row.family_id });
+      return sessions.create(t, { id: row.player_id, role: 'kid' satisfies MemberRole }, visitor.deviceId);
+    });
+    if (session) return session;
+    await attempts.fail(device, LIMITS.pairDevice);
+    await attempts.fail(network, LIMITS.pairNetwork);
+    throw refuse('code');
+  }
+
+  // ---------------------------------------------------------------- email address
+
+  private async sendVerification(t: Tx, who: { id: string; email: string; locale: string }): Promise<void> {
+    const link = await this.newLink(t, 'verify', who.id, VERIFY_HOURS * HOUR);
+    await this.p.outbox.add(t, verifyEmailMail({ to: who.email, locale: who.locale }, { link, hours: VERIFY_HOURS }));
+  }
+
+  /** The token stands behind the #, so it never reaches a log or the address of another site. */
+  private async newLink(t: Tx, purpose: 'verify' | 'reset', playerId: string, lifetime: number): Promise<string> {
+    const token = randomToken();
+    if (purpose === 'reset')
+      await t.query("DELETE FROM email_tokens WHERE player_id = $1 AND purpose = 'reset'", [playerId]);
+    await t.query('INSERT INTO email_tokens (token_hash, purpose, player_id, expires_at) VALUES ($1, $2, $3, $4)', [
+      tokenHash(token),
+      purpose,
+      playerId,
+      this.p.base.clock.now() + lifetime,
+    ]);
+    return `${this.p.base.config.publicUrl}/link/${purpose}#${token}`;
+  }
+
+  async resendVerification(playerId: string): Promise<void> {
+    const { base, attempts } = this.p;
+    await attempts.take(`mail:verify:${playerId}`, LIMITS.mail);
+    await base.db.tx(async (t) => {
+      const account = await this.account(t, playerId);
+      if (!account.verified)
+        await this.sendVerification(t, { id: playerId, email: account.email, locale: account.locale });
+    });
+  }
+
+  /** The link works until it is too old: some mail programs open every link before the reader does. */
+  async verifyEmail(token: string): Promise<void> {
+    const { db, clock } = this.p.base;
+    const { count } = await db.query(
+      `UPDATE accounts a SET verified_at = COALESCE(a.verified_at, $2) FROM email_tokens e
+       WHERE e.token_hash = $1 AND e.purpose = 'verify' AND e.expires_at > $2 AND a.player_id = e.player_id`,
+      [tokenHash(token), clock.now()],
+    );
+    if (count === 0) throw refuse('token');
+  }
+
+  // ---------------------------------------------------------------- password
+
+  /** Returns at once and works afterwards, so nobody learns from the answer or its duration who has an account. */
+  async forgot(typed: string): Promise<void> {
+    const { base, attempts, background, outbox } = this.p;
+    const hash = base.lookup.hash('email', normalEmail(typed));
+    await attempts.take(`mail:reset:${hash}`, LIMITS.mail);
+    background.run(() =>
+      base.db.tx(async (t) => {
+        const [row] = await t.query<{ player_id: string }>('SELECT player_id FROM accounts WHERE email_hash = $1', [
+          hash,
+        ]);
+        if (!row) return;
+        const { email, locale } = await this.account(t, row.player_id);
+        const link = await this.newLink(t, 'reset', row.player_id, RESET_MINUTES * MINUTE);
+        await outbox.add(t, resetPasswordMail({ to: email, locale }, { link, minutes: RESET_MINUTES }));
+      }),
+    );
+  }
+
+  /** Everybody who was logged in with the old password is out. Whoever can read the mail owns the address. */
+  async reset(token: string, password: string): Promise<void> {
+    const { base, passwords, sessions } = this.p;
+    const now = base.clock.now();
+    const [row] = await base.db.query<{ player_id: string }>(
+      "SELECT player_id FROM email_tokens WHERE token_hash = $1 AND purpose = 'reset' AND expires_at > $2",
+      [tokenHash(token), now],
+    );
+    if (!row) throw refuse('token');
+    const { email } = await this.account(base.db, row.player_id);
+    const problem = passwordProblem(password, email);
+    if (problem) throw refuse('weakPassword', problem);
+    const passwordHash = await passwords.hash(password);
+    await base.db.tx(async (t) => {
+      const { count } = await t.query('DELETE FROM email_tokens WHERE token_hash = $1', [tokenHash(token)]);
+      if (count === 0) throw refuse('token');
+      await t.query("DELETE FROM email_tokens WHERE player_id = $1 AND purpose = 'reset'", [row.player_id]);
+      await t.query(
+        'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3) WHERE player_id = $1',
+        [row.player_id, passwordHash, now],
+      );
+      await sessions.revokeAll(t, row.player_id);
+    });
+  }
+
+  /** Asked again before something that cannot be undone. */
+  async needPassword(playerId: string, password: string): Promise<void> {
+    const { base, attempts, passwords } = this.p;
+    const key = `password:${playerId}`;
+    await attempts.check(key, LIMITS.password);
+    const [row] = await base.db.query<{ password_hash: string }>(
+      'SELECT password_hash FROM accounts WHERE player_id = $1',
+      [playerId],
+    );
+    const { ok } = await passwords.verify(password, row?.password_hash ?? null);
+    if (!ok) {
+      await attempts.fail(key, LIMITS.password);
+      throw refuse('credentials');
+    }
+    await attempts.clear(key);
+  }
+
+  /** The decrypted address. Only for mails, the export and the owner. */
+  async account(
+    db: Pick<Tx, 'query'>,
+    playerId: string,
+  ): Promise<{ email: string; locale: string; verified: boolean; deleteAfter: number | null; createdAt: number }> {
+    const [row] = await db.query<{
+      email_enc: string;
+      locale: string;
+      verified_at: number | null;
+      delete_after: number | null;
+      created_at: number;
+    }>(
+      "SELECT a.email_enc, p.state -> 'profile' ->> 'locale' AS locale, a.verified_at, a.delete_after, a.created_at FROM accounts a JOIN players p ON p.id = a.player_id WHERE a.player_id = $1",
+      [playerId],
+    );
+    if (!row) throw refuse('notFound');
+    return {
+      email: this.p.base.vault.open(row.email_enc, emailContext(playerId)),
+      locale: row.locale,
+      verified: row.verified_at !== null,
+      deleteAfter: row.delete_after,
+      createdAt: row.created_at,
+    };
+  }
+}

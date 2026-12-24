@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { create } from 'zustand';
+import type { ButtonKind } from '../controls/Button.tsx';
+import { Button } from '../controls/Button.tsx';
+import { feel } from '../feel.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { useText } from '../text/useText.ts';
+import { Words } from '../text/Words.tsx';
+import { mix } from '../theme/colour-math.ts';
+import { colours } from '../theme/colours.ts';
+import { glide } from '../theme/motion.ts';
+import { Ink, ThemeProvider, useTheme } from '../theme/theme.tsx';
+import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
+
+export interface Answer {
+  label: string;
+  icon?: IconName;
+  kind?: ButtonKind;
+}
+export interface Question {
+  title: string;
+  text?: string;
+  icon?: IconName;
+  /** Own picture instead of an icon, for example a <Portrait>. */
+  picture?: React.ReactNode;
+  /** Default: "OK" with a tick. */
+  yes?: Answer;
+  /** Left out: there is only one answer. */
+  no?: Answer | true;
+  /** For parents: calm paper and plain words. */
+  grownUp?: boolean;
+}
+interface Asked extends Question {
+  id: number;
+  settle: (yes: boolean) => void;
+}
+
+const useQuestions = create<{ waiting: Asked[] }>(() => ({ waiting: [] }));
+let nextId = 1;
+
+/** Asks something and waits for the answer. Touching the background means no. */
+export const ask = (question: Question): Promise<boolean> =>
+  new Promise((settle) => {
+    useQuestions.setState((state) => ({ waiting: [...state.waiting, { ...question, id: nextId++, settle }] }));
+  });
+/** Says something that needs one touch. */
+export const tell = async (message: Omit<Question, 'no'>): Promise<void> => void (await ask(message));
+
+/** Closes the open question with "no". true = there was one. The Android back button uses it. */
+export function dismissQuestion(): boolean {
+  const [open] = useQuestions.getState().waiting;
+  if (!open) return false;
+  answer(open, false);
+  return true;
+}
+function answer(asked: Asked, yes: boolean): void {
+  if (!useQuestions.getState().waiting.some((one) => one.id === asked.id)) return;
+  useQuestions.setState((state) => ({ waiting: state.waiting.filter((one) => one.id !== asked.id) }));
+  asked.settle(yes);
+}
+
+/** Shows the questions one after the other. Mounted once by App.tsx. */
+export function Dialogs() {
+  const asked = useQuestions((state) => state.waiting[0]);
+  const [shown, setShown] = useState<Asked | undefined>(asked);
+  useEffect(() => {
+    if (asked) setShown(asked);
+  }, [asked]);
+  if (!shown) return null;
+  return (
+    <ThemeProvider grownUp={shown.grownUp ?? false}>
+      <OneDialog key={shown.id} asked={shown} open={asked?.id === shown.id} onGone={() => setShown(useQuestions.getState().waiting[0])} />
+    </ThemeProvider>
+  );
+}
+
+function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGone: () => void }) {
+  const { calm, grownUp, accent } = useTheme();
+  const { height } = useWindowDimensions();
+  const t = useText();
+  const here = useSharedValue(0);
+  useEffect(() => {
+    here.value = open ? glide(1, calm, 'pop') : withTiming(0, { duration: 150 }, () => scheduleOnRN(onGone));
+  }, [open, calm, here, onGone]);
+  const veil = useAnimatedStyle(() => ({ opacity: Math.min(1, here.value) }));
+  const card = useAnimatedStyle(() => ({ opacity: interpolate(here.value, [0, 0.5], [0, 1], 'clamp'), transform: [{ scale: 0.8 + here.value * 0.2 }, { translateY: (1 - here.value) * 40 }] }));
+
+  const no = asked.no === true ? { label: t('common.button.notNow') } : asked.no;
+  const yes = asked.yes ?? { label: t('common.button.ok'), icon: 'sign-check' as const };
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'} accessibilityViewIsModal={open} aria-modal={open} testID="dialog">
+      <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          accessibilityLabel={no?.label ?? t('common.button.close')}
+          onPress={() => {
+            feel.close();
+            answer(asked, false);
+          }}
+        />
+      </Animated.View>
+      <View style={styles.middle} pointerEvents="box-none">
+        <Animated.View style={[styles.card, { maxHeight: height * 0.86 }, card]}>
+          {grownUp ? null : <View style={seam(colours.stitch, 7, ROUND.huge)} />}
+          <Ink value={colours.ink}>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+              {asked.picture ??
+                (asked.icon ? (
+                  <View style={[styles.patch, { backgroundColor: mix(accent.face, colours.paperLight, 0.76), borderColor: mix(accent.face, colours.paper, 0.4) }]}>
+                    <Icon name={asked.icon} size={grownUp ? 44 : 72} />
+                  </View>
+                ) : null)}
+              <Words kind="title" align="center">
+                {asked.title}
+              </Words>
+              {asked.text ? (
+                <Words kind="body" align="center" color="soft">
+                  {asked.text}
+                </Words>
+              ) : null}
+            </ScrollView>
+            <View style={styles.answers}>
+              <Button
+                label={yes.label}
+                {...(yes.icon ? { icon: yes.icon } : {})}
+                kind={yes.kind ?? 'primary'}
+                size={grownUp ? 'normal' : 'big'}
+                wide
+                onPress={() => answer(asked, true)}
+                testID="dialog-yes"
+              />
+              {no ? <Button label={no.label} {...(no.icon ? { icon: no.icon } : {})} kind={no.kind ?? 'quiet'} wide feeling="back" onPress={() => answer(asked, false)} testID="dialog-no" /> : null}
+            </View>
+          </Ink>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  veil: { backgroundColor: colours.veil },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.large },
+  card: { width: '100%', maxWidth: 420, backgroundColor: colours.paper, borderRadius: ROUND.huge, borderWidth: 3, borderBottomWidth: 7, borderColor: colours.paperEdge, boxShadow: SHADOW.float, padding: SPACE.large, gap: SPACE.normal },
+  content: { alignItems: 'center', gap: SPACE.medium },
+  patch: { width: 112, height: 112, borderRadius: 56, borderWidth: 3, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  answers: { gap: SPACE.small },
+});

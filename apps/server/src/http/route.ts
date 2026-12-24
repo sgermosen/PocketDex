@@ -1,0 +1,154 @@
+/**
+ * Registers one route of the shared contract. The compiler checks path, body, query, parameters and reply against
+ * ApiRoutes in packages/core/src/routes.ts; this file does everything that every route needs: limits, session,
+ * signature, role, privacy guard, validation and proof. See apps/server/README.md for an example.
+ */
+import type { MemberRole, RouteBody, RouteId, RouteParams, RouteQuery, RouteReply } from '@game/core';
+import { HEADERS, PROOF_ROUTES } from '@game/core';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import type { Devices } from '../services/devices.ts';
+import type { PlayerSession, Sessions } from '../services/sessions.ts';
+import { parentOnly, refuse } from './errors.ts';
+import type { Allowance, Limiter } from './limits.ts';
+import { shortAddress } from './network.ts';
+import { refusePlaces } from './privacy.ts';
+import type { SignedRequest } from './signature.ts';
+import { readSignature } from './signature.ts';
+
+/**
+ * public: no session. player: signed session of anybody. adult: signed session of a grown-up.
+ * proof: like player. All PROOF_ROUTES also need an integrity proof, whatever their access is.
+ */
+export type Access = 'public' | 'player' | 'adult' | 'proof';
+
+/** Access rule of another area, for example the admin console. Returns its own kind of session or throws. */
+export type Guard<S> = (signed: SignedRequest, network: string) => Promise<S>;
+
+export type SessionOf<A> = A extends 'public' ? null : A extends Guard<infer S> ? S : PlayerSession;
+
+export interface Limit extends Allowance {
+  /** device: the phone of the session, or `deviceId` in the body of a public route. */
+  by: 'session' | 'family' | 'device' | 'network';
+}
+
+export interface Call<R extends RouteId, A> {
+  body: RouteBody<R>;
+  query: RouteQuery<R>;
+  params: RouteParams<R>;
+  session: SessionOf<A>;
+  /** Shortened network address, for limits only. */
+  network: string;
+  request: FastifyRequest;
+  reply: FastifyReply;
+}
+
+type BodyOf<R extends RouteId> = [RouteBody<R>] extends [undefined]
+  ? { body?: undefined }
+  : { body: z.ZodType<RouteBody<R>> };
+type QueryOf<R extends RouteId> = [RouteQuery<R>] extends [undefined]
+  ? { query?: undefined }
+  : { query: z.ZodType<RouteQuery<R>> };
+
+export type RouteOptions<R extends RouteId, A extends Access | Guard<unknown>> = BodyOf<R> &
+  QueryOf<R> & {
+    access: A;
+    /** Without a schema every parameter called 'id' must be a UUID. */
+    params?: z.ZodType<RouteParams<R>>;
+    /** On top of the general limits. */
+    limits?: Limit[];
+    /** Bytes. Default 256 KB. */
+    bodyLimit?: number;
+    /** Also works for players that the support team has paused. */
+    whileSuspended?: boolean;
+    /** Return `reply` when it was already used, for example for a 304. */
+    handler: (call: Call<R, A>) => Promise<RouteReply<R> | FastifyReply> | RouteReply<R> | FastifyReply;
+  };
+
+export interface Router {
+  route<R extends RouteId, A extends Access | Guard<unknown>>(id: R, options: RouteOptions<R, A>): void;
+  /** Routes that exist so far. */
+  readonly registered: ReadonlySet<RouteId>;
+}
+
+export interface RouterParts {
+  sessions: Sessions;
+  devices: Devices;
+  limiter: Limiter;
+  /** Names of our own content that only look like places, such as a creature called "street-musician". */
+  isOurWord: (key: string) => boolean;
+}
+
+/** For everybody, besides the limits of a route. The one per network is in app.ts, because it counts every request. */
+const GENERAL = {
+  session: { max: 240, windowS: 60 },
+  family: { max: 900, windowS: 60 },
+} as const;
+
+const UUID_PARAMS = z.object({ id: z.uuid() }).partial().catchall(z.string().max(100));
+const proofRoutes: ReadonlySet<string> = new Set(PROOF_ROUTES);
+
+export function createRouter(app: FastifyInstance, { sessions, devices, limiter, isOurWord }: RouterParts): Router {
+  const registered = new Set<RouteId>();
+
+  async function openSession(access: Exclude<Access, 'public'>, signed: SignedRequest, whileSuspended: boolean) {
+    const { session, requestHash } = await sessions.authenticate(signed);
+    limiter.take(`all:session:${session.id}`, GENERAL.session);
+    limiter.take(`all:family:${session.familyId}`, GENERAL.family);
+    if (session.suspended && !whileSuspended) throw refuse('suspended');
+    if (access === 'adult' && session.role !== ('adult' satisfies MemberRole)) throw parentOnly();
+    return { session, requestHash };
+  }
+
+  return {
+    registered,
+    route<R extends RouteId, A extends Access | Guard<unknown>>(id: R, options: RouteOptions<R, A>) {
+      const [method, url] = id.split(' ') as [string, string];
+      const needsProof = proofRoutes.has(id);
+      const access: Access | Guard<unknown> = options.access;
+      if (access === 'proof' && !needsProof)
+        throw new Error(`${id} is not in PROOF_ROUTES, so the app would not send a proof`);
+      if (needsProof && access === 'public') throw new Error(`${id} needs a session`);
+      registered.add(id);
+
+      app.route({
+        method,
+        url,
+        ...(options.bodyLimit ? { bodyLimit: options.bodyLimit } : {}),
+        async handler(request, reply) {
+          const network = shortAddress(request.ip);
+          let player: Awaited<ReturnType<typeof openSession>> | null = null;
+          let session: unknown = null;
+          if (typeof access === 'function') session = await access(readSignature(request), network);
+          else if (access !== 'public') {
+            player = await openSession(access, readSignature(request), options.whileSuspended ?? false);
+            session = player.session;
+          }
+
+          for (const { by, ...allowance } of options.limits ?? []) {
+            const deviceId = (request.body as { deviceId?: unknown } | null | undefined)?.deviceId;
+            const key = {
+              network,
+              session: player?.session.id,
+              family: player?.session.familyId,
+              device: player?.session.device.id ?? (typeof deviceId === 'string' ? deviceId : undefined),
+            }[by];
+            if (key) limiter.take(`${id}:${by}:${key}`, allowance);
+          }
+
+          refusePlaces(request.body, isOurWord);
+          refusePlaces(request.query, isOurWord);
+          const body = options.body?.parse(request.body ?? undefined);
+          const query = options.query?.parse(request.query);
+          const params = (options.params ?? UUID_PARAMS).parse(request.params);
+          // last, because a proof works only once and costs a call to Apple or Google
+          if (needsProof && player)
+            await devices.checkProof(player.session, request.headers[HEADERS.integrity], player.requestHash);
+
+          const call = { body, query, params, session, network, request, reply } as unknown as Call<R, A>;
+          return options.handler(call);
+        },
+      });
+    },
+  };
+}

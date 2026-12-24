@@ -113,7 +113,10 @@ export type ItemEffect =
   | { type: 'boost'; stat: BoostStat; multiplier: number; minutes: number }
   | { type: 'glowup' }
   | { type: 'finder'; radiusM: number; minutes: number }
-  /** Brings an outer-ring creature next to the player (sick days, bad weather, low mobility). */
+  /**
+   * Brings an outer-ring creature next to the player (sick days, bad weather, low mobility). The visitors of the day
+   * are shown before and the player chooses one, see rideGuests(): never a surprise, because rides can be bought.
+   */
   | { type: 'ride'; ring: Ring }
   /** Opens the walking goal of the current stage (rainy week). */
   | { type: 'gate' }
@@ -161,7 +164,7 @@ export type Grant =
   | { type: 'cosmetic'; id: CosmeticId }
   /** A creature that joins directly (starter, stage gift). */
   | { type: 'creature'; speciesId: SpeciesId }
-  /** A creature that waits for the player: an encounter without Light cost that does not expire for 30 days. */
+  /** A creature that waits for the player: an encounter without Light cost, for as long as it takes. */
   | { type: 'meet'; speciesId: SpeciesId }
   /** A seed whose content is always shown before it is bought or planted. */
   | { type: 'seed'; speciesId: SpeciesId; meters: number }
@@ -232,7 +235,7 @@ export type Objective =
   | { kind: 'glowup'; count: number }
   | { kind: 'hatch'; count: number }
   | { kind: 'match'; count: number }
-  /** Two-person actions: handshake, talk prompt, duet ribbon, family cheer-off. */
+  /** Two-person actions: handshake, talk prompt, duet ribbon, family cheer-off, Glow-Up together. */
   | { kind: 'together'; count: number };
 
 /** Speaking characters that are not creatures. */
@@ -337,7 +340,7 @@ export interface QuestDef {
   rewards: Grant[];
   /** daily quests pick one of each tier. */
   tier: 'walk' | 'purify' | 'care' | 'together' | 'family' | 'event';
-  /** Festival quests are done in this order; the last one leads to the festival legend. */
+  /** Place on the festival's path. All of them count at the same time; the last one leads to the festival legend. */
   order?: number;
   eventId?: EventId;
 }
@@ -423,6 +426,8 @@ export interface GameContent extends RawContent {
   itemById: ReadonlyMap<ItemId, ItemDef>;
   cosmeticById: ReadonlyMap<CosmeticId, CosmeticDef>;
   offerById: ReadonlyMap<OfferId, OfferDef>;
+  /** Hidden offers too: what was paid is always delivered, even when the offer disappeared in the meantime. */
+  allOffersById: ReadonlyMap<OfferId, OfferDef>;
   eventById: ReadonlyMap<EventId, EventDef>;
   questById: ReadonlyMap<QuestId, QuestDef>;
   /** Wild creatures per realm id (guardians and gift-only creatures excluded). */

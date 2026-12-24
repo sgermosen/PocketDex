@@ -1,0 +1,23 @@
+/** All background work of the foundation. Other areas call services.jobs.add(...) in their own register function. */
+import { DAY, HOUR, MINUTE } from '@game/core';
+import type { Services } from '../services/index.ts';
+import { prepareSeeds, removeExpired, removeOld } from './cleaning.ts';
+import { sealAgain } from './keys.ts';
+import { rollUpMetrics } from './metrics.ts';
+
+export function addJobs({ base, jobs, outbox, settlement, farewell, families, sealedColumns }: Services): void {
+  jobs.add(
+    { name: 'mail', everyMs: MINUTE, run: () => outbox.flush().then(() => 'mail queue looked through') },
+    { name: 'orders', everyMs: 5 * MINUTE, run: () => settlement.repair() },
+    { name: 'refunds', everyMs: 12 * HOUR, run: () => settlement.findRefunds() },
+    { name: 'limits', everyMs: 5 * MINUTE, run: () => families.applyDueRaises() },
+    { name: 'expired', everyMs: 10 * MINUTE, run: () => removeExpired(base) },
+    { name: 'old', everyMs: DAY, run: () => removeOld(base) },
+    { name: 'old orders', everyMs: DAY, run: () => settlement.forgetOld() },
+    { name: 'seeds', everyMs: 3 * HOUR, run: () => prepareSeeds(base) },
+    { name: 'metrics', everyMs: 10 * MINUTE, run: () => rollUpMetrics(base) },
+    { name: 'deletions', everyMs: HOUR, run: () => farewell.deleteDue() },
+    { name: 'inactive families', everyMs: DAY, run: () => farewell.deleteInactive() },
+    { name: 'data keys', everyMs: HOUR, run: () => sealAgain(base, sealedColumns) },
+  );
+}

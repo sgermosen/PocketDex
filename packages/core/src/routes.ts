@@ -125,6 +125,8 @@ export interface ApiRoutes {
   'GET /v1/family/players/:id/safety': { reply: SafetySettings };
   'GET /v1/family/report': { query: { days?: string }; reply: FamilyReport };
   'GET /v1/family/quest': { reply: FamilyQuestInfo | null };
+  /** Sends the mail that confirms the address again. */
+  'POST /v1/account/verification': { reply: Ok };
   'GET /v1/account/export': { reply: Record<string, unknown> };
   'DELETE /v1/account': { body: { password: string }; reply: { deleteAfter: number } };
   'POST /v1/account/keep': { reply: Ok };

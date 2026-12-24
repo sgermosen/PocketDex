@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { feel } from '../feel.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { colours } from '../theme/colours.ts';
+import { glide } from '../theme/motion.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
+
+export interface SliderProps {
+  value: number;
+  /** Called while the finger moves, once for every step. */
+  onChange: (value: number) => void;
+  /** Called when the finger lets go. */
+  onDone?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  label: string;
+  /** What the screen reader says for a value, for example "25 minutes". */
+  spoken?: (value: number) => string;
+  less?: IconName;
+  more?: IconName;
+  colour?: string;
+  testID?: string;
+}
+
+const KNOB = 38;
+
+/** A big bead on a string. The two pictures say what less and more mean. */
+export function Slider({ value, onChange, onDone, min = 0, max = 1, step = 0.1, label, spoken = String, less, more, colour, testID }: SliderProps) {
+  const { accent, calm } = useTheme();
+  const [width, setWidth] = useState(0);
+  const last = useRef(value);
+  const at = useSharedValue((value - min) / (max - min));
+  const held = useSharedValue(0);
+
+  useEffect(() => {
+    last.current = value;
+    at.value = glide((value - min) / (max - min), calm, 'press');
+  }, [value, min, max, calm, at]);
+
+  const settle = (raw: number): number => {
+    const rounded = Math.round((min + raw * (max - min)) / step) * step;
+    // 0.1 steps leave 0.30000000000000004 behind
+    return Math.min(max, Math.max(min, Number(rounded.toFixed(4))));
+  };
+  const move = (x: number): void => {
+    const track = width - KNOB;
+    if (track <= 0) return;
+    const next = settle(Math.min(1, Math.max(0, (x - KNOB / 2) / track)));
+    if (next === last.current) return;
+    last.current = next;
+    feel.step();
+    onChange(next);
+  };
+  const nudge = (by: number): void => {
+    const next = settle((last.current - min) / (max - min) + (by * step) / (max - min));
+    if (next === last.current) return;
+    last.current = next;
+    onChange(next);
+    onDone?.(next);
+  };
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-4, 4],
+    failOffsetY: [-24, 24],
+    onActivate: () => {
+      held.value = glide(1, calm, 'pop');
+    },
+    onUpdate: (event) => move(event.x),
+    onFinalize: () => {
+      held.value = glide(0, calm, 'pop');
+    },
+    onDeactivate: () => onDone?.(last.current),
+  });
+  const tap = useTapGesture({
+    runOnJS: true,
+    onActivate: (event) => {
+      move(event.x);
+      onDone?.(last.current);
+    },
+  });
+  const both = useSimultaneousGestures(pan, tap);
+
+  const track = Math.max(0, width - KNOB);
+  const bead = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }] }));
+  const filled = useAnimatedStyle(() => ({ width: KNOB / 2 + at.value * track }));
+
+  return (
+    <View style={styles.row}>
+      {less ? <Icon name={less} size={28} /> : null}
+      <GestureDetector gesture={both}>
+        <View
+          testID={testID}
+          style={styles.touch}
+          onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ min, max, now: value, text: spoken(value) }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(event) => nudge(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        >
+          <View style={styles.groove} />
+          <Animated.View style={[styles.groove, styles.filled, { backgroundColor: colour ?? accent.face }, filled]} />
+          <Animated.View style={[styles.bead, bead]}>
+            <View style={[styles.dot, { backgroundColor: colour ?? accent.face }]} />
+          </Animated.View>
+        </View>
+      </GestureDetector>
+      {more ? <Icon name={more} size={28} /> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, alignSelf: 'stretch' },
+  touch: { flex: 1, height: TOUCH, justifyContent: 'center' },
+  groove: { position: 'absolute', left: 0, right: 0, height: 14, borderRadius: 7, backgroundColor: colours.paperEdge, borderWidth: 2, borderColor: 'rgba(43,37,64,0.22)', boxShadow: SHADOW.pressedIn },
+  filled: { right: undefined, boxShadow: 'inset 0px 2px 0px rgba(255,255,255,0.35)' },
+  bead: {
+    width: KNOB,
+    height: KNOB,
+    borderRadius: KNOB / 2,
+    backgroundColor: colours.paperLight,
+    borderWidth: 2,
+    borderColor: '#a07a48',
+    boxShadow: `inset 0px 3px 0px #ffffff, inset 0px -4px 0px ${colours.paperDeep}, 0px 3px 5px rgba(74,42,18,0.35)`,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(43,37,64,0.25)' },
+});

@@ -1,10 +1,24 @@
 /** One small language for goals. Quests, stages and family quests all use it. */
-import type { GameContent, Objective } from './content-types.ts';
 import type { GameEvent } from './commands.ts';
-import type { PlayerState } from './state.ts';
+import type { GameContent, Objective, Species } from './content-types.ts';
+import type { Ring } from './ids.ts';
 import { rarityRank } from './ids.ts';
+import type { PlayerState } from './state.ts';
 
 export const targetOf = (o: Objective): number => (o.kind === 'walk' ? o.meters : o.count);
+
+/** Does helping this creature in this ring count for the goal? */
+export function matchesPurify(o: Extract<Objective, { kind: 'purify' }>, s: Species, ring: Ring): boolean {
+  return (
+    (!o.element || s.element === o.element) &&
+    (!o.mood || s.mood === o.mood) &&
+    (!o.rarity || rarityRank(s.rarity) >= rarityRank(o.rarity)) &&
+    (o.ring === undefined || ring >= o.ring) &&
+    (!o.realm || s.realm === o.realm) &&
+    (!o.speciesId || s.id === o.speciesId) &&
+    (!o.eventId || s.eventId === o.eventId)
+  );
+}
 
 /** How much one event adds to an objective. */
 export function gainFrom(o: Objective, e: GameEvent, state: PlayerState, content: GameContent): number {
@@ -12,17 +26,8 @@ export function gainFrom(o: Objective, e: GameEvent, state: PlayerState, content
     case 'walk':
       return e.type === 'walked' && (e.mode !== 'stroll' || state.safety.gentle) ? e.meters : 0;
     case 'purify': {
-      if (e.type !== 'purified') return 0;
-      const s = content.speciesById.get(e.speciesId);
-      if (!s) return 0;
-      if (o.element && s.element !== o.element) return 0;
-      if (o.mood && s.mood !== o.mood) return 0;
-      if (o.rarity && rarityRank(s.rarity) < rarityRank(o.rarity)) return 0;
-      if (o.ring !== undefined && e.ring < o.ring) return 0;
-      if (o.realm && s.realm !== o.realm) return 0;
-      if (o.speciesId && s.id !== o.speciesId) return 0;
-      if (o.eventId && s.eventId !== o.eventId) return 0;
-      return 1;
+      const s = e.type === 'purified' ? content.speciesById.get(e.speciesId) : undefined;
+      return e.type === 'purified' && s && matchesPurify(o, s, e.ring) ? 1 : 0;
     }
     case 'discover': {
       const isNew =

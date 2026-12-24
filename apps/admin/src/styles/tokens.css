@@ -1,0 +1,113 @@
+/* Every colour, size and radius of the console. Components only use these names. Contrast is checked in test/tokens.test.ts. */
+
+:root {
+  color-scheme: light;
+
+  --plane: #f6f5f1;
+  --surface: #ffffff;
+  --sunken: #f1efe9;
+  --hover: #f7f6f2;
+  --raised: #ffffff;
+  --ink: #18212b;
+  --ink-2: #52606d;
+  --ink-3: #64707c;
+  --line: #e6e3db;
+  --line-strong: #cbc7bc;
+
+  --accent: #0a6580;
+  --accent-hover: #084f65;
+  --on-accent: #ffffff;
+  --accent-ink: #0a6580;
+  --accent-soft: #e2eff3;
+  --focus: #0081a3;
+  --lantern: #f0a32a;
+  --lantern-soft: #fdf1db;
+
+  --good-ink: #1b6e3c;
+  --good-soft: #e4f3e8;
+  --good-mark: #2f9e5b;
+  --warn-ink: #8a5300;
+  --warn-soft: #fdf0d7;
+  --warn-mark: #e79a1c;
+  --bad: #a8322b;
+  --bad-hover: #8c2621;
+  --on-bad: #ffffff;
+  --bad-ink: #a8322b;
+  --bad-soft: #fbe9e6;
+  --bad-mark: #cf453c;
+
+  --chart-1: #0081a3;
+  --chart-2: #d9741a;
+  --chart-track: #d3e6ec;
+  --chart-grid: #ebe8e1;
+  --chart-axis: #c4c0b5;
+  --rank-1: #42c0e6;
+  --rank-2: #07a0c5;
+  --rank-3: #00809e;
+  --rank-4: #006178;
+  --rank-5: #004456;
+
+  --shadow-pop: 0 1px 2px rgb(24 33 43 / 0.06), 0 8px 24px rgb(24 33 43 / 0.12);
+  --shadow-dialog: 0 2px 6px rgb(24 33 43 / 0.08), 0 24px 64px rgb(24 33 43 / 0.24);
+  --scrim: rgb(24 33 43 / 0.42);
+
+  --radius-s: 6px;
+  --radius: 9px;
+  --radius-l: 14px;
+  --gap: 20px;
+
+  --font: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --plane: #12171d;
+  --surface: #1b2027;
+  --sunken: #232a33;
+  --hover: #20262e;
+  --raised: #3a4450;
+  --ink: #e9edf0;
+  --ink-2: #aab5bf;
+  --ink-3: #909ca8;
+  --line: #2b333d;
+  --line-strong: #46515d;
+
+  --accent: #58bfdc;
+  --accent-hover: #7bd0e7;
+  --on-accent: #06222b;
+  --accent-ink: #6fcbe5;
+  --accent-soft: #14343f;
+  --focus: #58bfdc;
+  --lantern: #f5b44a;
+  --lantern-soft: #38290f;
+
+  --good-ink: #7bd39a;
+  --good-soft: #17301f;
+  --good-mark: #4db577;
+  --warn-ink: #f3c26b;
+  --warn-soft: #35270e;
+  --warn-mark: #e2a43a;
+  --bad: #ef8178;
+  --bad-hover: #f59d95;
+  --on-bad: #2b0c09;
+  --bad-ink: #ff9d92;
+  --bad-soft: #3c1c19;
+  --bad-mark: #e2675d;
+
+  --chart-1: #2b9fc4;
+  --chart-2: #dd7f2a;
+  --chart-track: #1d3d49;
+  --chart-grid: #29313a;
+  --chart-axis: #46515d;
+  --rank-1: #84e0ff;
+  --rank-2: #4bc0e4;
+  --rank-3: #1ea0c3;
+  --rank-4: #00809e;
+  --rank-5: #00627a;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 2px 6px rgb(0 0 0 / 0.3), 0 24px 64px rgb(0 0 0 / 0.6);
+  --scrim: rgb(4 7 10 / 0.62);
+}

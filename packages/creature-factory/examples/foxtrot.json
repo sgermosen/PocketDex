@@ -1,0 +1,218 @@
+{
+ "id": "foxtrot",
+ "name": "Foxtrot",
+ "memory": "Dances in the kitchen until the pasta is ready.",
+ "detail": 1.022,
+ "pal": {
+  "a": "#f08a4b",
+  "b": "#fff1dd",
+  "c": "#3b3350",
+  "d": "#e0445a",
+  "e": "#ffd15c"
+ },
+ "mat": "vinyl",
+ "bg": [
+  "#fdebd3",
+  "#f0b48a"
+ ],
+ "yaw": -18,
+ "spine": [
+  0.42,
+  0.88
+ ],
+ "parts": [
+  {
+   "id": "body",
+   "shape": "ball",
+   "at": [
+    0,
+    1.04,
+    0
+   ],
+   "r": [
+    0.54,
+    0.42,
+    0.42
+   ],
+   "sq": [
+    2.2,
+    2.3
+   ],
+   "c": [
+    "a-4",
+    "a+8"
+   ]
+  },
+  {
+   "id": "cheek",
+   "mirror": true,
+   "shape": "ball",
+   "half": true,
+   "at": [
+    0.24,
+    0.9,
+    0.3
+   ],
+   "rot": [
+    0,
+    34,
+    0
+   ],
+   "r": [
+    0.22,
+    0.17,
+    0.1
+   ],
+   "c": "b"
+  },
+  {
+   "id": "muzzle",
+   "shape": "ball",
+   "half": true,
+   "at": [
+    0,
+    0.92,
+    0.37
+   ],
+   "r": [
+    0.15,
+    0.11,
+    0.13
+   ],
+   "c": "b"
+  },
+  {
+   "id": "nose",
+   "shape": "ball",
+   "at": [
+    0,
+    0.985,
+    0.49
+   ],
+   "r": [
+    0.045,
+    0.035,
+    0.035
+   ],
+   "c": "c",
+   "mat": "gloss"
+  },
+  {
+   "id": "belly",
+   "shape": "ball",
+   "at": [
+    0,
+    0.42,
+    0
+   ],
+   "r": [
+    0.32,
+    0.34,
+    0.27
+   ],
+   "c": [
+    "a-10",
+    "a"
+   ],
+   "bone": "body"
+  },
+  {
+   "id": "shirt",
+   "shape": "ball",
+   "half": true,
+   "at": [
+    0,
+    0.4,
+    0.17
+   ],
+   "r": [
+    0.19,
+    0.23,
+    0.12
+   ],
+   "c": "b",
+   "bone": "body"
+  },
+  {
+   "use": "earCat",
+   "w": 0.32,
+   "h": 0.4,
+   "inner": "b"
+  },
+  {
+   "use": "hat",
+   "kind": "bowler",
+   "r": 0.2,
+   "c": "c",
+   "band": "d",
+   "rot": [
+    0,
+    0,
+    -12
+   ]
+  },
+  {
+   "use": "bow",
+   "at": [
+    0,
+    0.67,
+    0.28
+   ],
+   "size": 0.13,
+   "c": "d",
+   "tails": 0
+  },
+  {
+   "use": "tail",
+   "kind": "bushy",
+   "size": 0.55,
+   "c": "a",
+   "tip": "b",
+   "on": {
+    "p": "belly",
+    "az": 138,
+    "el": -16,
+    "upright": 1
+   }
+  },
+  {
+   "use": "arm",
+   "on": {
+    "p": "belly",
+    "az": 84,
+    "y": 0.76,
+    "sink": 0.04
+   },
+   "len": 0.27,
+   "up": 2,
+   "c": "a",
+   "handC": "c"
+  },
+  {
+   "use": "foot",
+   "x": 0.17,
+   "z": 0.12,
+   "c": "c"
+  }
+ ],
+ "face": {
+  "on": [
+   "body",
+   "cheekR",
+   "cheekL",
+   "muzzle"
+  ],
+  "y": 1.07,
+  "gap": 0.46,
+  "eye": {
+   "kind": "brave",
+   "size": 0.19,
+   "ink": "#2d2036",
+   "glow": "#ffb04a"
+  },
+  "mouth": "smirk",
+  "happy": "laugh",
+  "mouthY": -0.2,
+  "mouthSize": 0.1
+ }
+}

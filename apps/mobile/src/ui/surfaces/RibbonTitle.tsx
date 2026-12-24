@@ -1,0 +1,63 @@
+import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { Words } from '../text/Words.tsx';
+import { vinyl } from '../theme/colours.ts';
+import { Ink, useTheme } from '../theme/theme.tsx';
+import { SHADOW, SPACE } from '../theme/tokens.ts';
+
+const TAIL = 24;
+
+/** End of the ribbon: cut like a swallow's tail, folded behind the band. */
+function Tail({ side, colour, fold }: { side: 'left' | 'right'; colour: string; fold: string }) {
+  return (
+    <Svg
+      width={TAIL}
+      height={46}
+      viewBox="0 0 24 46"
+      style={[styles.tail, side === 'left' ? { left: 0 } : { right: 0, transform: [{ scaleX: -1 }] }]}
+      aria-hidden
+    >
+      <Path d="M24 6H1.4Q0 6 .6 7.4L8 25 .6 42.6Q0 44 1.4 44H24Z" fill={colour} />
+      <Path d="M24 6V0L14 6Z" fill={fold} />
+      <Path d="M4 10.6H24M4 39.4H24" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={1.6} strokeDasharray="4 3.4" />
+    </Svg>
+  );
+}
+
+export interface RibbonTitleProps {
+  title: string;
+  icon?: IconName;
+  colour?: string;
+}
+
+/** The name of a place on a satin ribbon. */
+export function RibbonTitle({ title, icon, colour }: RibbonTitleProps) {
+  const { accent } = useTheme();
+  const c = colour ? vinyl(colour) : accent;
+  return (
+    <View style={styles.ribbon}>
+      <Tail side="left" colour={c.lip} fold={c.rim} />
+      <Tail side="right" colour={c.lip} fold={c.rim} />
+      <View style={[styles.band, { backgroundColor: c.face, boxShadow: `${SHADOW.low}, inset 0px 3px 0px ${c.light}, inset 0px -4px 0px ${c.shade}` }]}>
+        <View style={[styles.thread, { top: 6, borderColor: c.on }]} />
+        <View style={[styles.thread, { bottom: 7, borderColor: c.on }]} />
+        <Ink value={c.on}>
+          {icon ? <Icon name={icon} size={30} /> : null}
+          <Words kind="title" lines={1} align="center" style={styles.title}>
+            {title}
+          </Words>
+        </Ink>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ribbon: { flexShrink: 1, alignSelf: 'center', paddingHorizontal: TAIL - 10, paddingBottom: 6 },
+  tail: { position: 'absolute', top: 8 },
+  band: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small, minHeight: 50, paddingHorizontal: SPACE.normal, borderRadius: 7 },
+  thread: { position: 'absolute', left: 6, right: 6, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', opacity: 0.4 },
+  title: { flexShrink: 1 },
+});

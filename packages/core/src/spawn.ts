@@ -4,15 +4,16 @@
  * so the server can check every encounter without ever knowing a place, and a modified app cannot
  * invent creatures. All functions are pure.
  */
-import type { ElementId, EventId, Rarity, RealmId, Ring, SpeciesId } from './ids.ts';
-import type { EventDef, GameContent, RealmDef, Species } from './content-types.ts';
-import type { PlayerState, SizeClass } from './state.ts';
-import type { Clock } from './time.ts';
-import { RARITIES } from './ids.ts';
+
 import { BALANCE } from './balance.ts';
 import { activeEvents } from './calendar.ts';
-import { Rng, hash01, hash32 } from './rng.ts';
-import { HOUR, MINUTE, dayKey, daypart, minuteOfDay } from './time.ts';
+import type { EventDef, GameContent, RealmDef, Species } from './content-types.ts';
+import type { ElementId, EventId, Rarity, RealmId, Ring, SpeciesId } from './ids.ts';
+import { RARITIES } from './ids.ts';
+import { hash01, hash32, Rng } from './rng.ts';
+import type { PlayerState, SizeClass } from './state.ts';
+import type { Clock } from './time.ts';
+import { clockOfDay, dayKey, daypart, HOUR, MINUTE, minuteOfDay } from './time.ts';
 
 export const WINDOW_MS = BALANCE.spawn.windowMin * MINUTE;
 export const spawnWindow = (now: number): number => Math.floor(now / WINDOW_MS);
@@ -23,7 +24,7 @@ export const windowEnd = (window: number): number => (window + 1) * WINDOW_MS;
 export const MAX_SLOTS = 4096;
 
 /** The parts of the player state that decide what appears. */
-export type SpawnView = Pick<PlayerState, 'seeds' | 'realm' | 'realms' | 'flavour' | 'echo'>;
+export type SpawnView = Pick<PlayerState, 'seeds' | 'realm' | 'realms' | 'flavour' | 'echoes'>;
 
 export interface WildSpawn {
   speciesId: SpeciesId;
@@ -36,10 +37,19 @@ export interface WildSpawn {
   eventId?: EventId;
 }
 
+const isLegend = (s: Species): boolean => s.rarity === 'legendary';
+
+/** The legend that walks the edge of a globe once its guardian is free. */
+export const legendOf = (content: GameContent, realm: RealmId): Species | undefined =>
+  content.wildByRealm.get(realm)?.find(isLegend);
+
 /** Three species of a realm that are more common in this neighbourhood. */
 export function regionStars(content: GameContent, realm: RealmId, flavour: number): SpeciesId[] {
-  const pool = (content.wildByRealm.get(realm) ?? []).filter((s) => s.rarity !== 'legendary' && s.stage === 1);
-  return new Rng(hash32('stars', realm, flavour)).shuffle(pool).slice(0, BALANCE.spawn.regionStars).map((s) => s.id);
+  const pool = (content.wildByRealm.get(realm) ?? []).filter((s) => !isLegend(s) && s.stage === 1);
+  return new Rng(hash32('stars', realm, flavour))
+    .shuffle(pool)
+    .slice(0, BALANCE.spawn.regionStars)
+    .map((s) => s.id);
 }
 
 /** Tide of the "tide" rule: true = high water. Changes every hour. */
@@ -51,16 +61,12 @@ export const carnivalHour = (dayKeyValue: string): number => 10 + Math.floor(has
 export const isCarnivalHour = (clock: Clock): boolean =>
   Math.floor(minuteOfDay(clock) / 60) === carnivalHour(dayKey(clock));
 
-const weightInPool = (s: Species, ring: Ring, clock: Clock, view: SpawnView, realm: RealmDef | undefined, stars: SpeciesId[]): number => {
-  const b = BALANCE.spawn;
-  let w: number = b.stageFactor[s.stage];
-  if (s.ring !== ring) w *= b.awayFactor;
-  if (s.daypart && s.daypart !== daypart(clock)) w *= b.offHoursFactor;
-  if (stars.includes(s.id)) w *= b.regionStarFactor;
-  if (realm?.rule === 'echo' && view.echo?.element === s.element) w *= b.echoFactor;
-  if (realm?.rule === 'tide' && HIGH_TIDE.includes(s.element) === isHighTide(clock.now)) w *= b.tideFactor;
-  return w;
-};
+/**
+ * The element that the "echo" rule favours in a window: the last one that was helped before it began. Nobody
+ * changes while a family looks at the map, and the creature of the window that just ended stays who it was.
+ */
+export const echoIn = (view: SpawnView, window: number): ElementId | undefined =>
+  view.echoes?.filter((e) => e.window < window).at(-1)?.element;
 
 export interface SpawnTableRow {
   species: Species;
@@ -72,50 +78,56 @@ export interface SpawnTableRow {
  * Exact chances for a ring. Used to pick creatures, for the "Who is around?" forecast and by the
  * simulator. Rarity is picked first, then a species of that rarity.
  */
-export function spawnTable(content: GameContent, view: SpawnView, clock: Clock, ring: Ring, pool: Species[]): SpawnTableRow[] {
-  const realm = content.realmById.get(view.realm);
-  const stars = regionStars(content, view.realm, view.flavour);
+export function spawnTable(
+  content: GameContent,
+  view: SpawnView,
+  clock: Clock,
+  ring: Ring,
+  pool: readonly Species[],
+): SpawnTableRow[] {
+  const b = BALANCE.spawn;
+  const realm: RealmDef | undefined = content.realmById.get(view.realm);
   const cleared = view.realms[view.realm]?.cleared ?? false;
-  const byRarity = new Map<Rarity, Array<{ s: Species; w: number }>>();
-  for (const s of pool) {
-    const w = weightInPool(s, ring, clock, view, realm, stars);
-    const list = byRarity.get(s.rarity) ?? [];
-    list.push({ s, w });
-    byRarity.set(s.rarity, list);
-  }
-  const night = realm?.rule === 'moonlight' && (daypart(clock) === 'night' || daypart(clock) === 'dusk');
-  const rarityWeight = (r: Rarity): number => {
-    if (!byRarity.has(r)) return 0;
-    if (r === 'legendary') return cleared ? BALANCE.spawn.legendAfterClear[ring] : 0;
-    const base = BALANCE.spawn.weights[ring][r];
-    return night && (r === 'rare' || r === 'epic') ? base * BALANCE.spawn.moonlightFactor : base;
+  const stars = regionStars(content, view.realm, view.flavour);
+  const part = daypart(clock);
+  const highTide = isHighTide(clock.now);
+  const echo = realm?.rule === 'echo' ? echoIn(view, spawnWindow(clock.now)) : undefined;
+
+  const weightOf = (s: Species): number => {
+    let w: number = b.stageFactor[s.stage];
+    if (s.ring !== ring) w *= b.awayFactor;
+    if (s.daypart && s.daypart !== part) w *= b.offHoursFactor;
+    if (stars.includes(s.id)) w *= b.regionStarFactor;
+    if (echo === s.element) w *= b.echoFactor;
+    if (realm?.rule === 'tide' && HIGH_TIDE.includes(s.element) === highTide) w *= b.tideFactor;
+    return w;
   };
-  const total = RARITIES.reduce((n, r) => n + rarityWeight(r), 0);
-  const rows: SpawnTableRow[] = [];
-  if (total <= 0) return rows;
-  for (const r of RARITIES) {
-    const list = byRarity.get(r);
-    const rw = rarityWeight(r);
-    if (!list || rw <= 0) continue;
-    const sum = list.reduce((n, x) => n + x.w, 0);
-    if (sum <= 0) continue;
-    for (const { s, w } of list) rows.push({ species: s, share: (rw / total) * (w / sum) });
-  }
-  return rows;
-}
+  const night = realm?.rule === 'moonlight' && (part === 'night' || part === 'dusk');
+  const rarityWeight = (r: Rarity): number => {
+    if (r === 'legendary') return cleared ? b.legendAfterClear[ring] : 0;
+    return b.weights[ring][r] * (night && (r === 'rare' || r === 'epic') ? b.moonlightFactor : 1);
+  };
 
-const pickFrom = (rows: SpawnTableRow[], rng: Rng): Species =>
-  rng.weighted(rows.map((r) => [r.species, r.share] as const));
-
-function festivalOf(content: GameContent, clock: Clock, rng: Rng): EventDef | null {
-  for (const event of activeEvents(content, clock)) if (rng.chance(event.spawnShare)) return event;
-  return null;
+  const groups = RARITIES.map((r) => {
+    const list = pool.filter((s) => s.rarity === r).map((species) => ({ species, w: weightOf(species) }));
+    return { list, weight: list.length ? rarityWeight(r) : 0, sum: list.reduce((n, x) => n + x.w, 0) };
+  }).filter((x) => x.weight > 0 && x.sum > 0);
+  const total = groups.reduce((n, x) => n + x.weight, 0);
+  return groups.flatMap((x) =>
+    x.list.map(({ species, w }) => ({ species, share: (x.weight / total) * (w / x.sum) })),
+  );
 }
 
 const festivalPool = (content: GameContent, event: EventDef): Species[] =>
   event.species
     .map((id) => content.speciesById.get(id))
-    .filter((s): s is Species => !!s && s.rarity !== 'legendary' && !content.live.disabledSpecies.includes(s.id));
+    .filter((s): s is Species => !!s && !isLegend(s) && !content.live.disabledSpecies.includes(s.id));
+
+/** Festivals that bring creatures right now, with who may come. */
+const festivalPools = (content: GameContent, clock: Clock): Array<{ event: EventDef; pool: Species[] }> =>
+  activeEvents(content, clock)
+    .map((event) => ({ event, pool: festivalPool(content, event) }))
+    .filter((x) => x.pool.length > 0);
 
 const rollSize = (rng: Rng): SizeClass => {
   const { tiny, big } = BALANCE.spawn.sizeChance;
@@ -123,7 +135,14 @@ const rollSize = (rng: Rng): SizeClass => {
   return roll < tiny ? 'tiny' : roll < tiny + big ? 'big' : 'normal';
 };
 
-/** Species, colours and size for one spawn of this ring. */
+export interface RolledCreature {
+  speciesId: SpeciesId;
+  prismatic: boolean;
+  size: SizeClass;
+  eventId?: EventId;
+}
+
+/** Species, colours and size for one spawn of this ring. null when nobody lives here (all switched off). */
 export function rollCreature(
   content: GameContent,
   view: SpawnView,
@@ -131,42 +150,92 @@ export function rollCreature(
   ring: Ring,
   rng: Rng,
   element?: ElementId,
-): { speciesId: SpeciesId; prismatic: boolean; size: SizeClass; eventId?: EventId } {
-  const event = element ? null : festivalOf(content, clock, rng);
-  let pool = event ? festivalPool(content, event) : (content.wildByRealm.get(view.realm) ?? []);
+): RolledCreature | null {
+  const festival = element ? undefined : festivalPools(content, clock).find((x) => rng.chance(x.event.spawnShare));
+  let pool: readonly Species[] = festival?.pool ?? content.wildByRealm.get(view.realm) ?? [];
   if (element) {
-    const only = pool.filter((s) => s.element === element);
+    const only = pool.filter((s) => s.element === element && !isLegend(s));
     if (only.length) pool = only;
   }
-  let rows = spawnTable(content, view, clock, ring, pool);
-  if (!rows.length) rows = pool.filter((s) => s.rarity !== 'legendary').map((species) => ({ species, share: 1 }));
-  const species = pickFrom(rows, rng);
+  const rows = spawnTable(content, view, clock, ring, pool);
+  if (!rows.length) return null;
+  const species = rng.weighted(rows.map((r) => [r.species, r.share] as const));
   const carnival = content.realmById.get(view.realm)?.rule === 'carnival' && isCarnivalHour(clock);
   const prismatic = rng.chance(BALANCE.spawn.prismaticChance * (carnival ? BALANCE.spawn.carnivalPrismatic : 1));
-  return { speciesId: species.id, prismatic, size: rollSize(rng), ...(event ? { eventId: event.id } : {}) };
+  return {
+    speciesId: species.id,
+    prismatic,
+    size: rollSize(rng),
+    ...(festival ? { eventId: festival.event.id } : {}),
+  };
 }
 
 /** The creature of one map cell in one half-hour window, or null when the cell is empty. */
-export function wildAt(content: GameContent, view: SpawnView, tz: number, slot: number, window: number, ring: Ring): WildSpawn | null {
-  if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS) return null;
+export function wildAt(
+  content: GameContent,
+  view: SpawnView,
+  tz: number,
+  slot: number,
+  window: number,
+  ring: Ring,
+): WildSpawn | null {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS || !Number.isInteger(window)) return null;
   const clock: Clock = { now: windowStart(window), tz };
-  const seed = view.seeds[dayKey(clock)];
-  if (seed === undefined) return null;
-  const rng = new Rng(hash32(seed, 'wild', slot, window));
+  const day = dayKey(clock);
+  if (!Object.hasOwn(view.seeds, day)) return null;
+  const rng = new Rng(hash32(view.seeds[day]!, 'wild', slot, window));
   if (!rng.chance(Math.min(0.95, BALANCE.spawn.activeShare * content.live.multipliers.spawn))) return null;
-  const echo = view.echo?.window === window ? view.echo : undefined;
-  const rolled = rollCreature(content, { ...view, ...(echo ? { echo } : { echo: undefined }) } as SpawnView, clock, ring, rng);
-  return { ...rolled, ring, slot, window, expiresAt: windowEnd(window) };
+  const rolled = rollCreature(content, view, clock, ring, rng);
+  return rolled && { ...rolled, ring, slot, window, expiresAt: windowEnd(window) };
 }
 
 /** Is there a well in this cell? Wells keep their place; only the family's globe decides. */
 export const wellAt = (slot: number): boolean => hash01('well', slot) < BALANCE.well.activeShare;
 
+/** Everybody who can turn up in a ring right now, festival guests included. The shares add up to 1. */
+export function chancesNow(content: GameContent, view: SpawnView, clock: Clock, ring: Ring): SpawnTableRow[] {
+  let left = 1;
+  const rows: SpawnTableRow[] = [];
+  const add = (pool: readonly Species[], share: number): void => {
+    for (const r of spawnTable(content, view, clock, ring, pool)) rows.push({ species: r.species, share: r.share * share });
+  };
+  for (const { event, pool } of festivalPools(content, clock)) {
+    add(pool, left * event.spawnShare);
+    left *= 1 - event.spawnShare;
+  }
+  add(content.wildByRealm.get(view.realm) ?? [], left);
+  return rows;
+}
+
 /** "Who is around?" The most likely creatures of each ring right now. */
-export function forecast(content: GameContent, view: SpawnView, clock: Clock, ring: Ring, count = 6): SpawnTableRow[] {
-  const pool = content.wildByRealm.get(view.realm) ?? [];
-  const events = activeEvents(content, clock);
-  const festival = events.flatMap((e) => festivalPool(content, e).map((species) => ({ species, share: e.spawnShare / e.species.length })));
-  const rows = spawnTable(content, view, clock, ring, pool);
-  return [...rows, ...festival].sort((a, b) => b.share - a.share).slice(0, count);
+export const forecast = (
+  content: GameContent,
+  view: SpawnView,
+  clock: Clock,
+  ring: Ring,
+  count = 6,
+): SpawnTableRow[] =>
+  chancesNow(content, view, clock, ring)
+    .sort((a, b) => b.share - a.share)
+    .slice(0, count);
+
+/**
+ * The visitors that a Cloud Ride can bring today. They are known and shown before a ride is used, and the player
+ * chooses one: something that can be bought never depends on luck. The list stays the same from morning to evening;
+ * whoever has come makes room for the next one.
+ */
+export function rideGuests(content: GameContent, state: PlayerState, clock: Clock, ring: Ring): SpeciesId[] {
+  const day = state.day.dayKey || dayKey(clock);
+  const { rideGuests: places, shortcutsPerDay } = BALANCE.limits;
+  const rng = new Rng(hash32(state.id, 'ride', day, state.realm));
+  let rows = chancesNow(content, { ...state, echoes: undefined }, clockOfDay(day), ring).filter(
+    (r) => !isLegend(r.species) && r.species.stage === 1,
+  );
+  const queue: SpeciesId[] = [];
+  while (rows.length && queue.length < places + shortcutsPerDay) {
+    const { id } = rng.weighted(rows.map((r) => [r.species, r.share] as const));
+    queue.push(id);
+    rows = rows.filter((r) => r.species.id !== id);
+  }
+  return queue.filter((id) => !state.day.uses[`guest:${id}`]).slice(0, places);
 }

@@ -1,0 +1,72 @@
+/** Nobody is lost for good: who wanders off, or is left alone, can be found again with the cleared Mist still gone. */
+
+import { BALANCE } from '../balance.ts';
+import type { Engine } from '../engine.ts';
+import { rarityRank } from '../ids.ts';
+import { legendOf } from '../spawn.ts';
+import type { Encounter, Trail } from '../state.ts';
+import { DAY } from '../time.ts';
+
+const S = BALANCE.spawn;
+
+type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring'> & { mistShare: number };
+
+function addTrail(g: Engine, who: Found, meters: number): void {
+  const { s } = g;
+  s.trails.push({
+    id: `t${(s.nextUid++).toString(36)}`,
+    speciesId: who.speciesId,
+    prismatic: who.prismatic,
+    size: who.size,
+    ring: who.ring,
+    metersLeft: meters,
+    mistShare: who.mistShare,
+    expiresAt: g.now + S.waitDays * DAY,
+  });
+  if (s.trails.length <= S.maxTrails) return;
+  const rank = (t: Trail): number => rarityRank(g.species(t.speciesId).rarity);
+  const least = s.trails.reduce((a, b) => (rank(b) < rank(a) ? b : a));
+  s.trails = s.trails.filter((t) => t.id !== least.id);
+}
+
+/** Those at the end of their trail step out as soon as there is room next to the player. */
+export function showWaitingTrails(g: Engine): void {
+  for (const t of [...g.s.trails]) {
+    if (t.metersLeft > 0) continue;
+    const { speciesId, ring, prismatic, size, mistShare } = t;
+    if (!g.personal({ speciesId, kind: 'trail', ring, stay: 'waiting', prismatic, size, mistShare })) return;
+    g.s.trails = g.s.trails.filter((x) => x.id !== t.id);
+  }
+}
+
+/**
+ * Puts the creature of an encounter back into the world. A gift of a stage stays right here for as long as it takes;
+ * everybody else is `meters` away.
+ */
+export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0): void {
+  const who = { ...e, mistShare: Math.max(leastMist, e.mist / e.mistMax) };
+  if (e.kind === 'stage') {
+    const { speciesId, ring, prismatic, size, mistShare, stageId } = who;
+    g.personal({ speciesId, kind: 'stage', ring, stay: 'waiting', prismatic, size, mistShare, ...(stageId ? { stageId } : {}) });
+    return;
+  }
+  addTrail(g, who, meters);
+  if (meters <= 0) showWaitingTrails(g);
+}
+
+/**
+ * The weekly family quest shows the way to a legend once the guardian of its globe is free: first the one of this
+ * globe, then one that is still missing in the album.
+ */
+export function legendTrail(g: Engine): void {
+  const { s, c } = g;
+  const free = c.realms.filter((r) => s.realms[r.id]?.cleared).flatMap((r) => legendOf(c, r.id) ?? []);
+  const onTheWay = new Set([...s.trails, ...s.personal].map((x) => x.speciesId));
+  const away = free.filter((x) => !onTheWay.has(x.id));
+  const missing = away.filter((x) => !s.album[x.id]?.purified);
+  const wanted = missing.length ? missing : away;
+  const legend = wanted.find((x) => x.realm === s.realm) ?? wanted[0];
+  if (!legend) return;
+  addTrail(g, { speciesId: legend.id, prismatic: false, size: 'normal', ring: 2, mistShare: 1 }, S.legendTrailM);
+  g.events.push({ type: 'trail.found', speciesId: legend.id, trailMeters: S.legendTrailM });
+}

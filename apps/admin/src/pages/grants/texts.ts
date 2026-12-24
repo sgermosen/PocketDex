@@ -1,0 +1,30 @@
+export const t = {
+  title: 'Grants',
+  text: 'Large gifts from the support team. A second person looks at each of them before the player gets it.',
+  emptyTitle: 'Nothing is waiting',
+  emptyText: 'Large gifts to players show up here until somebody else agrees or declines.',
+  toPlayers: 'Find a player',
+  for: 'For',
+  askedBy: (who: string, when: string): string => `${who} asked for this ${when}`,
+  you: 'You',
+  own: 'Somebody else has to agree, but you can still take it back.',
+  approve: 'Agree',
+  reject: 'Decline',
+  takeBack: 'Take back',
+
+  approveTitle: 'Agree to this gift?',
+  approveEffects: {
+    gives: (what: string): string => `The player gets it right away: ${what}`,
+    names: (who: string): string => `The audit log names both of you: ${who} asked, you agreed.`,
+    back: 'It cannot be taken back here.',
+  },
+  approved: 'The player has got it.',
+  rejectTitle: 'Decline this gift?',
+  takeBackTitle: 'Take this request back?',
+  rejectEffects: {
+    nothing: 'The player gets nothing and is not told about it.',
+    again: 'Anybody of the support team can ask for it again.',
+  },
+  rejected: 'The gift is declined.',
+  tookBack: 'The request is taken back.',
+} as const;

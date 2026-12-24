@@ -1,0 +1,163 @@
+/** All festivals on the calendar of one year: when they run, which ones meet, and the switch of each. */
+import type { CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
+import type { EventDef, LiveConfig } from '@game/core';
+import { rawContent } from '@game/content';
+import { go, hrefOf } from '../../hooks/use-route.ts';
+import { plural } from '../../lib/format.ts';
+import { byId, festivalsOf, putFestival, sameData, setMember } from '../../live/config.ts';
+import { windowText } from '../../live/diff.ts';
+import type { FestivalState } from '../../live/festival.ts';
+import { newFestival, stateOf } from '../../live/festival.ts';
+import type { YearRow } from '../../live/year.ts';
+import { dayInYear, daysInYear, monthStarts, overlapsOf, planYear } from '../../live/year.ts';
+import type { BadgeTone } from '../../ui/badge.tsx';
+import { Badge } from '../../ui/badge.tsx';
+import { Button, IconButton } from '../../ui/button.tsx';
+import { Card } from '../../ui/card.tsx';
+import { Switch } from '../../ui/field.tsx';
+import { Note } from '../../ui/states.tsx';
+import type { PartProps } from './live.tsx';
+import { NewFestival } from './new-festival.tsx';
+import { t } from './texts.ts';
+
+const STATE_TONES: Record<FestivalState['kind'], BadgeTone> = { running: 'good', coming: 'plain', off: 'outline', over: 'outline' };
+
+export function StateBadge({ state }: { state: FestivalState }) {
+  const text = state.kind === 'coming' ? t.startsIn(state.days) : t.states[state.kind];
+  return <Badge tone={STATE_TONES[state.kind]}>{text}</Badge>;
+}
+
+/** Where a festival comes from, compared with what the app has shipped. */
+export function OriginBadge({ festival, live }: { festival: EventDef; live: LiveConfig }) {
+  if (!byId(live.events, festival.id)) return null;
+  return <Badge tone="info">{byId(rawContent.events, festival.id) ? t.states.changed : t.states.only}</Badge>;
+}
+
+export function Festivals({ live, edit, canEdit }: PartProps & { canEdit: boolean }) {
+  const now = Date.now();
+  const thisYear = new Date(now).getFullYear();
+  const [year, setYear] = useState(thisYear);
+  const [creating, setCreating] = useState(false);
+  const festivals = festivalsOf(rawContent, live);
+  const rows = useMemo(() => planYear(festivalsOf(rawContent, live), year), [live, year]);
+  const resting = festivals.filter((f) => !rows.some((r) => r.festival.id === f.id));
+  const overlaps = overlapsOf(rows.filter((r) => !live.disabledEvents.includes(r.festival.id)));
+  const add = canEdit && (
+    <Button icon="plus" onClick={() => setCreating(true)}>
+      {t.newFestival}
+    </Button>
+  );
+  const row = (festival: EventDef, stretches: YearRow['stretches']) => (
+    <FestivalRow
+      key={festival.id}
+      festival={festival}
+      stretches={stretches}
+      year={year}
+      live={live}
+      now={now}
+      onToggle={(on) => edit((old) => ({ ...old, disabledEvents: setMember(old.disabledEvents, festival.id, !on) }))}
+    />
+  );
+  return (
+    <>
+      {overlaps.length > 0 && (
+        <Note tone="warn" title={t.overlapTitle}>
+          <ul>
+            {overlaps.map((o) => (
+              <li key={`${o.a.id}-${o.b.id}`}>{t.overlap(o.a.name, o.b.name, plural(o.days, 'day'))}</li>
+            ))}
+          </ul>
+        </Note>
+      )}
+      <Card title={t.calendar} text={t.calendarText} action={add}>
+        <div className="year">
+          <div className="year-row year-head">
+            <div className="row year-switch">
+              <IconButton icon="left" label={t.previousYear} disabled={year <= thisYear} onClick={() => setYear(year - 1)} />
+              <strong className="nums" aria-live="polite">
+                {year}
+              </strong>
+              <IconButton icon="right" label={t.nextYear} disabled={year >= thisYear + 5} onClick={() => setYear(year + 1)} />
+            </div>
+            <div className="year-months" aria-hidden="true">
+              {monthStarts(year).map((day, m) => (
+                <span key={day} style={{ left: `${(day / daysInYear(year)) * 100}%` }}>
+                  {new Date(2024, m, 1).toLocaleDateString('en', { month: 'short' })}
+                </span>
+              ))}
+            </div>
+          </div>
+          <ul>
+            {rows.map((r) => row(r.festival, r.stretches))}
+            {resting.map((f) => row(f, []))}
+          </ul>
+        </div>
+      </Card>
+      {creating && (
+        <NewFestival
+          taken={festivals.map((f) => f.id)}
+          onClose={() => setCreating(false)}
+          onCreate={(id, name) => {
+            edit((old) => putFestival(old, newFestival(id, name), rawContent));
+            go(hrefOf('live', ['festivals', id]));
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+const barColors = (festival: EventDef): CSSProperties => {
+  const [top, bottom] = festival.theme.sky ?? [festival.theme.accent ?? 'var(--chart-1)', festival.theme.accent ?? 'var(--chart-1)'];
+  return { background: `linear-gradient(90deg, ${top}, ${bottom})` };
+};
+
+function FestivalRow({ festival, stretches, year, live, now, onToggle }: {
+  festival: EventDef;
+  stretches: YearRow['stretches'];
+  year: number;
+  live: LiveConfig;
+  now: number;
+  onToggle: (on: boolean) => void;
+}) {
+  const on = !live.disabledEvents.includes(festival.id);
+  const days = daysInYear(year);
+  const today = dayInYear(now, year);
+  const percentOf = (day: number): string => `${(day / days) * 100}%`;
+  const name = festival.name || festival.id;
+  const href = hrefOf('live', ['festivals', festival.id]);
+  const last = stretches.at(-1);
+  const changed = byId(live.events, festival.id) && !sameData(byId(live.events, festival.id), byId(rawContent.events, festival.id));
+  return (
+    <li className="year-row" data-off={!on || undefined}>
+      <div className="year-name">
+        <a href={href}>{name}</a>
+        <span className="muted">{windowText(festival.window)}</span>
+      </div>
+      <div className="year-track">
+        {monthStarts(year).map((day) => (
+          <span key={day} className="year-month" style={{ left: percentOf(day) }} />
+        ))}
+        {today >= 0 && today < days && <span className="year-today" style={{ left: percentOf(today + 0.5) }} title={t.today} />}
+        {stretches.map((s) => (
+          <a
+            key={s.first}
+            className="year-bar"
+            href={href}
+            tabIndex={-1}
+            aria-hidden="true"
+            title={`${name}: ${windowText(festival.window)}`}
+            style={{ left: percentOf(s.first), width: percentOf(s.last - s.first + 1), ...barColors(festival) }}
+          />
+        ))}
+        {!last && <span className="year-none">{t.notInYear}</span>}
+      </div>
+      <div className="year-state">
+        {changed && <OriginBadge festival={festival} live={live} />}
+        <StateBadge state={stateOf(festival, live, now)} />
+      </div>
+      <Switch label={t.onOff(name)} checked={on} onChange={onToggle} />
+    </li>
+  );
+}

@@ -1,0 +1,142 @@
+/** What belongs to this phone and never leaves it: settings, the placed globe and the open door to the parent area. */
+import type { AtlasPack } from '@game/core';
+import { flavourOf } from '@game/globe';
+import type { PlacedGlobe } from '@game/globe';
+import { languageOf, pickLocale } from '@game/i18n';
+import type { StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
+import type { DeviceSettings, DeviceStore, GameStore } from '../contracts/state.ts';
+import type { Services } from '../contracts/services.ts';
+import { SECURE } from '../services/shared/keys.ts';
+import { createListeners } from '../services/shared/listeners.ts';
+import type { Regions } from './regions.ts';
+
+const SETTINGS = 'settings';
+/** Long enough to look around in the parent area, short enough that a child who gets the phone back is outside. */
+const PARENT_MS = 5 * 60_000;
+
+export const DEFAULT_SETTINGS: DeviceSettings = {
+  locale: 'auto',
+  music: 0.6,
+  sounds: 0.85,
+  haptics: true,
+  calmMotion: false,
+  bigButtons: false,
+  readAloud: false,
+  leftHanded: false,
+  arEncounters: true,
+  batterySaver: false,
+};
+
+export interface DeviceDeps {
+  services: Pick<Services, 'local' | 'secure' | 'audio' | 'haptics' | 'device' | 'clock'>;
+  game: StoreApi<GameStore>;
+  regions: Regions;
+  isKid(): boolean;
+  /** Tells everything that speaks: services and content. */
+  speak(locale: string): void;
+}
+export interface Device {
+  store: StoreApi<DeviceStore>;
+  open(): Promise<void>;
+  /** Region packs that are still missing, for example because the globe was placed without network. */
+  loadRegions(): Promise<void>;
+  /** The map of the placed globe can be drawn now, or there is another globe. */
+  onMap(listener: (globe: PlacedGlobe | null, packs: AtlasPack[]) => void): () => void;
+}
+
+const isGlobe = (v: unknown): v is PlacedGlobe => {
+  const g = v as Partial<PlacedGlobe> | null;
+  return typeof g?.salt === 'string' && typeof g.radiusM === 'number' && typeof g.center?.lat === 'number' && typeof g.center.lng === 'number';
+};
+
+export function createDeviceStore({ services, game, regions, isKid, speak }: DeviceDeps): Device {
+  const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
+  const now = (): number => services.clock.now();
+
+  function localeOf({ locale }: DeviceSettings): string {
+    return locale === 'auto' ? pickLocale(services.device.locales()) : locale;
+  }
+  function use(settings: DeviceSettings): void {
+    services.audio.setVolumes({ music: settings.music, sounds: settings.sounds });
+    services.haptics.enable(settings.haptics);
+    speak(localeOf(settings));
+  }
+
+  async function loadRegions(): Promise<void> {
+    const { globe } = store.getState();
+    if (!globe) return;
+    store.setState({ region: 'loading' });
+    try {
+      const packs = await regions.load(globe);
+      if (store.getState().globe !== globe) return;
+      store.setState({ region: 'ready' });
+      maps.emit(globe, packs);
+    } catch (error) {
+      if (store.getState().globe === globe) store.setState({ region: 'missing' });
+      throw error;
+    }
+  }
+
+  const store = createStore<DeviceStore>()((set, get) => ({
+    settings: DEFAULT_SETTINGS,
+    locale: 'en',
+    globe: null,
+    region: 'none',
+    parentUntil: 0,
+    change(patch) {
+      const settings = { ...get().settings, ...patch };
+      const locale = localeOf(settings);
+      set({ settings, locale });
+      use(settings);
+      void services.local.set(SETTINGS, settings);
+      // mails and names on the server follow the language of the player
+      const { phase, player, run } = game.getState();
+      if (patch.locale !== undefined && phase === 'playing' && languageOf(player.profile.locale) !== languageOf(locale)) {
+        run({ type: 'profile.update', patch: { locale } });
+      }
+    },
+    async placeGlobe(globe) {
+      if (now() >= get().parentUntil) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
+      await services.secure.set(SECURE.globe, JSON.stringify(globe));
+      set({ globe, region: 'loading' });
+      // a calm meadow at once; the streets come as soon as they are here
+      maps.emit(globe, []);
+      game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
+      await loadRegions();
+    },
+    async removeGlobe() {
+      set({ globe: null, region: 'none' });
+      maps.emit(null, []);
+      await services.secure.remove(SECURE.globe);
+      await regions.forget();
+    },
+    async askGrownUp(reason) {
+      if (now() < get().parentUntil) return true;
+      const sure = await services.device.confirmGrownUp(reason, { question: isKid() });
+      if (sure) set({ parentUntil: now() + PARENT_MS });
+      return sure;
+    },
+    closeParentArea: () => set({ parentUntil: 0 }),
+  }));
+
+  return {
+    store,
+    loadRegions,
+    onMap: (listener) => maps.add(listener),
+    async open() {
+      const saved = await services.local.get<Partial<DeviceSettings>>(SETTINGS);
+      const settings = { ...DEFAULT_SETTINGS, ...saved };
+      store.setState({ settings, locale: localeOf(settings) });
+      use(settings);
+      const text = await services.secure.get(SECURE.globe);
+      let globe: unknown = null;
+      try {
+        globe = text ? JSON.parse(text) : null;
+      } catch {
+        // unreadable: the grown-up places it again
+      }
+      if (isGlobe(globe)) store.setState({ globe, region: 'loading' });
+    },
+  };
+}

@@ -1,0 +1,67 @@
+/** Asset packs and pictures made on the phone, as files. */
+import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
+import type { AssetSource } from '../../contracts/services.ts';
+import type { PackFiles } from '../assets/packs.ts';
+import { hash32 } from '@game/core';
+
+/**
+ * iOS puts everything outside the cache folder into the family's cloud backup, and packs can be loaded again at any
+ * time. Android's backup rules leave packs out anyway, and there the system empties the cache folder more eagerly.
+ */
+const packs = new Directory(Platform.OS === 'ios' ? Paths.cache : Paths.document, 'packs');
+const partial = (name: string): File => new File(packs, `${name}.part`);
+const ready = (name: string): File => new File(packs, name);
+
+export const packFiles: PackFiles = {
+  has(name, bytes) {
+    const file = ready(name);
+    return file.exists && file.size === bytes;
+  },
+  async load({ url, headers }, name) {
+    packs.create({ intermediates: true, idempotent: true });
+    const file = partial(name);
+    if (file.exists) file.delete();
+    await File.downloadFileAsync(url, file, { idempotent: true, ...(headers ? { headers } : {}) });
+  },
+  hash: (name) => partial(name).digest('SHA-256'),
+  async keep(name) {
+    await partial(name).move(ready(name), { overwrite: true });
+  },
+  discard(name) {
+    const file = partial(name);
+    if (file.exists) file.delete();
+  },
+  remove(name) {
+    const file = ready(name);
+    if (file.exists) file.delete();
+  },
+  list: () => (packs.exists ? packs.list().map((entry) => entry.name) : []),
+  uri: (name) => ready(name).uri,
+  space: () => Paths.availableDiskSpace,
+};
+
+/**
+ * The 3D view remembers files by their address, so changed bytes need a new name. The older versions are deleted: what
+ * is on the screen has already been read.
+ */
+export async function temporary(name: string, bytes: Uint8Array): Promise<AssetSource> {
+  const folder = new Directory(Paths.cache, 'made');
+  folder.create({ intermediates: true, idempotent: true });
+  const [, base = name, ending = 'glb'] = /^(.*)\.([a-z0-9]+)$/i.exec(name) ?? [];
+  const safe = base.replace(/[^a-z0-9_-]+/gi, '-');
+  const file = new File(folder, `${safe}.${fingerprint(bytes)}.${ending}`);
+  if (!file.exists || file.size !== bytes.length) await file.write(bytes);
+  for (const old of folder.list()) {
+    if (old instanceof File && old.name.startsWith(`${safe}.`) && old.name !== file.name) old.delete();
+  }
+  return { uri: file.uri };
+}
+
+function fingerprint(bytes: Uint8Array): string {
+  let hash = bytes.length;
+  // a sample is enough to tell two versions apart, and map chunks have megabytes
+  const stride = Math.max(1, Math.floor(bytes.length / 4096));
+  for (let i = 0; i < bytes.length; i += stride) hash = Math.imul(hash ^ bytes[i]!, 0x01000193) >>> 0;
+  return hash32('file', hash, bytes.length).toString(36);
+}

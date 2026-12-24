@@ -1,0 +1,80 @@
+/** Ledger, devices and signals of one player. */
+import type { AdminPlayerDetail } from '@game/core';
+import { dateTime, dayOf, signed } from '../../lib/format.ts';
+import { currencyName, reasonName, ruleName } from '../../lib/ledger.ts';
+import { Badge } from '../../ui/badge.tsx';
+import { Card } from '../../ui/card.tsx';
+import { Id } from '../../ui/copy.tsx';
+import { Empty, Note } from '../../ui/states.tsx';
+import type { Column } from '../../ui/table.tsx';
+import { Pager, Table, useLocalPages } from '../../ui/table.tsx';
+import { t } from './texts.ts';
+
+type Entry = AdminPlayerDetail['ledger'][number];
+type Device = AdminPlayerDetail['devices'][number];
+type Signal = AdminPlayerDetail['signals'][number];
+
+const LEDGER: ReadonlyArray<Column<Entry>> = [
+  { key: 'when', title: t.when, tight: true, cell: (e) => dateTime(e.at) },
+  { key: 'why', title: t.why, cell: (e) => <span title={e.reason}>{reasonName(e.reason)}</span> },
+  { key: 'what', title: t.what, cell: (e) => currencyName(e.currency) },
+  { key: 'amount', title: t.amount, number: true, cell: (e) => <span data-sign={e.delta < 0 ? 'minus' : 'plus'}>{signed(e.delta)}</span> },
+];
+
+export function LedgerList({ player }: { player: AdminPlayerDetail }) {
+  const { rows, pager } = useLocalPages(player.ledger, 25);
+  return (
+    <Card flush>
+      {rows.length ? (
+        <Table caption={t.ledgerCaption} columns={LEDGER} rows={rows} rowKey={(e, i) => `${e.at}-${e.currency}-${i}`} small />
+      ) : (
+        <Empty icon="history" title={t.noLedger}>
+          {t.noLedgerText}
+        </Empty>
+      )}
+      <Pager paged={pager} />
+    </Card>
+  );
+}
+
+const DEVICES: ReadonlyArray<Column<Device>> = [
+  { key: 'platform', title: t.platform, cell: (d) => <span className="strong">{t.platforms[d.platform]}</span> },
+  { key: 'trust', title: t.trust, cell: (d) => (d.trust === 'verified' ? <Badge tone="good" icon="check">{t.trusts.verified}</Badge> : <Badge tone="warn">{t.trusts.basic}</Badge>) },
+  { key: 'last', title: t.lastDay, cell: (d) => dayOf(d.lastDay) },
+  { key: 'id', title: t.device, cell: (d) => <Id value={d.id} /> },
+];
+
+export const DeviceList = ({ player }: { player: AdminPlayerDetail }) => (
+  <Card flush>
+    {player.devices.length ? (
+      <Table caption={t.tabs.devices} columns={DEVICES} rows={player.devices} rowKey={(d) => d.id} />
+    ) : (
+      <Empty icon="phone" title={t.noDevices}>
+        {t.noDevicesText}
+      </Empty>
+    )}
+  </Card>
+);
+
+const SIGNALS: ReadonlyArray<Column<Signal>> = [
+  { key: 'when', title: t.when, tight: true, cell: (s) => dateTime(s.at) },
+  { key: 'rule', title: t.rule, cell: (s) => <span className="strong">{ruleName(s.rule)}</span> },
+  { key: 'detail', title: t.detail, cell: (s) => <span className="wrap-anywhere">{s.detail}</span> },
+  { key: 'points', title: t.points, number: true, cell: (s) => `+${s.points}` },
+];
+
+export const SignalList = ({ player }: { player: AdminPlayerDetail }) =>
+  player.signals.length ? (
+    <div className="stack">
+      <Note tone="info">{t.signalsText}</Note>
+      <Card flush>
+        <Table caption={t.tabs.signals} columns={SIGNALS} rows={player.signals} rowKey={(s, i) => `${s.at}-${i}`} />
+      </Card>
+    </div>
+  ) : (
+    <Card flush>
+      <Empty icon="shield" tone="good" title={t.noSignals}>
+        {t.noSignalsText}
+      </Empty>
+    </Card>
+  );

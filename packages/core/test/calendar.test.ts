@@ -1,0 +1,346 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activeEvents,
+  BALANCE,
+  DAY,
+  dayKey,
+  daysBetween,
+  daypart,
+  eventRun,
+  HOUR,
+  inDailyWindow,
+  inYearlyWindow,
+  isClock,
+  isDayKey,
+  MINUTE,
+  nextEvent,
+  questDone,
+  weekKey,
+  weekOf,
+} from '../src/index.ts';
+import { only, Play } from './support/play.ts';
+import { toy } from './support/toy-content.ts';
+
+const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
+/** Kiritimati, Kathmandu, London, Newfoundland, New York in winter, Baker Island. */
+const ZONES = [840, 345, 0, -210, -300, -720];
+
+describe('the clock', () => {
+  it('knows the local day everywhere', () => {
+    expect(dayKey(at('2026-12-31T23:30:00Z', 60))).toBe('2027-01-01');
+    expect(dayKey(at('2027-01-01T04:59:00Z', -300))).toBe('2026-12-31');
+    expect(dayKey(at('2026-10-14T10:00:00Z', 840))).toBe('2026-10-15');
+    expect(dayKey(at('2026-10-14T11:59:00Z', -720))).toBe('2026-10-13');
+    expect(dayKey(at('2028-02-29T12:00:00Z'))).toBe('2028-02-29');
+  });
+
+  it('counts ISO weeks across New Year', () => {
+    expect(weekOf('2026-12-27')).toBe('2026-W52');
+    expect(weekOf('2026-12-28')).toBe('2026-W53');
+    expect(weekOf('2027-01-03')).toBe('2026-W53');
+    expect(weekOf('2027-01-04')).toBe('2027-W01');
+    expect(weekOf('2024-12-30')).toBe('2025-W01');
+    expect(weekOf('2023-01-01')).toBe('2022-W52');
+    expect(weekKey(at('2027-01-03T23:30:00Z', 60))).toBe('2027-W01');
+    // every week has seven days and nobody is skipped in twelve years
+    const weeks: string[] = [];
+    for (let d = Date.parse('2024-01-01T00:00:00Z'); d < Date.parse('2036-01-07T00:00:00Z'); d += DAY) weeks.push(weekOf(dayKey({ now: d, tz: 0 })));
+    const starts = weeks.filter((w, i) => w !== weeks[i - 1]);
+    expect(new Set(starts).size).toBe(starts.length);
+    expect(weeks.length / starts.length).toBe(7);
+    expect([...starts].sort()).toEqual(starts);
+  });
+
+  it('knows windows that cross midnight and New Year', () => {
+    expect([19 * 60, 20 * 60, 0, 7 * 60 - 1, 7 * 60].map((m) => inDailyWindow(m, 1200, 420))).toEqual([false, true, true, true, false]);
+    expect(inDailyWindow(5, 0, 0)).toBe(false);
+    expect(['12-19', '12-20', '12-31', '01-01', '01-06', '01-07'].map((d) => inYearlyWindow(d, '12-20', '01-06'))).toEqual([false, true, true, true, true, false]);
+    expect([4, 5, 8, 17, 20].map((h) => daypart(at(`2026-10-14T${String(h).padStart(2, '0')}:00:00Z`)))).toEqual(['night', 'dawn', 'day', 'dusk', 'night']);
+  });
+
+  it('tells a clock from nonsense', () => {
+    expect(isClock(at('2026-10-14T10:00:00Z', 345))).toBe(true);
+    for (const bad of [{ now: Number.NaN, tz: 0 }, { now: Infinity, tz: 0 }, { now: 5, tz: 0 }, { now: 9e15, tz: 0 }, { now: Date.now(), tz: 1.5 }, { now: Date.now(), tz: 900 }, { now: Date.now(), tz: Number.NaN }])
+      expect(isClock(bad)).toBe(false);
+    expect(['2026-10-14', '2026-13-01', '2026-1-1', '__proto__', ''].map(isDayKey)).toEqual([true, false, false, false, false]);
+    expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3);
+  });
+});
+
+describe('a new day', () => {
+  it.each(ZONES)('starts at local midnight in UTC%+d minutes', (tz) => {
+    const p = new Play({ now: at('2026-10-14T12:00:00Z').now - tz * MINUTE, tz });
+    p.tick();
+    expect(p.state.day.dayKey).toBe('2026-10-14');
+    p.wait(12 * HOUR - MINUTE);
+    expect(only(p.tick(), 'day.new')).toEqual([]);
+    p.wait(MINUTE);
+    expect(only(p.tick(), 'day.new')).toEqual([{ type: 'day.new', dayKey: '2026-10-15' }]);
+    expect(p.state.quests.dayKey).toBe('2026-10-15');
+  });
+
+  it('brings four new quests, fills the lantern a little and forgets the counters', () => {
+    const p = new Play().outside();
+    p.set((s) => void (s.light.current = 1));
+    p.walk(500);
+    p.toNextDay().tick();
+    expect(p.state.day).toMatchObject({ meters: 0, activeMs: 0, uses: {}, goalsReached: 0 });
+    expect(p.state.light.current).toBeGreaterThanOrEqual(BALANCE.light.sunrise);
+    expect(p.state.quests.daily.map((q) => q.id)).toEqual(['walk', 'clear', 'feed', 'two']);
+    expect(p.state.quests.daily.every((q) => q.progress === 0 && !q.claimed)).toBe(true);
+  });
+
+  it('gives nothing for coming back every day', () => {
+    const p = new Play();
+    p.tick();
+    const { wallet, bag, xp, light } = p.state;
+    for (let i = 0; i < 5; i++) p.toNextDay().tick();
+    expect(p.state).toMatchObject({ wallet, bag, xp, light });
+  });
+
+  it('starts with any command, not only with a tick', () => {
+    const p = new Play();
+    p.run({ type: 'creature.team', uids: [] });
+    expect(p.state.day.dayKey).toBe('2026-10-14');
+  });
+
+  it('happens in the middle of an outing without breaking it', () => {
+    const p = new Play({ now: '2026-10-14T23:50:00Z' });
+    p.asParent({ type: 'safety.update', patch: { quietFrom: 0, quietTo: 0 } });
+    p.outside();
+    p.walk(1200);
+    expect(p.state.day.dayKey).toBe('2026-10-15');
+    expect(p.state.day.meters).toBe(1200);
+    p.run({ type: 'outing.end' });
+    expect(p.state.trail).toMatchObject({ outings: 1, lastDay: '2026-10-15' });
+  });
+});
+
+describe('travelling', () => {
+  it('a flight to the west makes the day longer, it does not start again', () => {
+    const p = new Play({ now: '2026-10-14T08:00:00Z', tz: 0 }).outside();
+    p.walk(1000);
+    const { quests, day } = p.state;
+    // over the date line to Honolulu: it is yesterday again
+    p.wait(HOUR).tz = -600;
+    p.tick();
+    expect(p.state.day.dayKey).toBe('2026-10-14');
+    expect(p.state.day.meters).toBe(day.meters);
+    expect(p.state.quests.daily).toEqual(quests.daily);
+    // and the next real morning comes as usual
+    p.wait(DAY + 2 * HOUR).tick();
+    expect(p.state.day.dayKey).toBe('2026-10-15');
+  });
+
+  it('turning the time zone back and forth never pays', () => {
+    const p = new Play({ now: '2026-10-14T12:00:00Z' });
+    p.tick();
+    for (let i = 0; i < 20; i++) {
+      p.tz = i % 2 ? -720 : 840;
+      p.wait(MINUTE).tick();
+    }
+    expect(p.events('day.new').map((e) => e.dayKey)).toEqual(['2026-10-14', '2026-10-15']);
+  });
+
+  it('a clock that was wrong by years can be put right', () => {
+    const p = new Play({ now: '2031-01-01T12:00:00Z' });
+    p.tick();
+    p.now = Date.parse('2026-10-14T12:00:00Z');
+    p.tick();
+    expect(p.state.day.dayKey).toBe('2026-10-14');
+    expect(p.state.quests.weekKey).toBe('2026-W42');
+  });
+
+  it('a broken clock is refused', () => {
+    const p = new Play();
+    p.now = Number.NaN;
+    expect(p.refused({ type: 'tick', activeMs: 0 })).toBe('invalid');
+    p.now = Date.now();
+    p.tz = 100000;
+    expect(p.refused({ type: 'tick', activeMs: 0 })).toBe('invalid');
+  });
+});
+
+describe('a new week', () => {
+  it.each(ZONES)('starts on Monday in UTC%+d minutes, also at New Year', (tz) => {
+    const p = new Play({ now: at('2026-12-31T12:00:00Z').now - tz * MINUTE, tz });
+    const seen: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      p.tick();
+      seen.push(p.state.quests.weekKey);
+      p.toNextDay();
+    }
+    // Thursday to Sunday belong to week 53, whatever the year says
+    expect(seen).toEqual([...Array(4).fill('2026-W53'), ...Array(4).fill('2027-W01')]);
+  });
+
+  it('brings one family quest with one goal for everybody', () => {
+    const little = new Play({ profile: { ageBand: 'little' }, id: 'a' });
+    const adult = new Play({ profile: { ageBand: 'adult' }, id: 'b' });
+    for (const p of [little, adult]) p.tick();
+    expect(little.state.quests.weekly).toEqual(adult.state.quests.weekly);
+    expect(little.state.quests.weekly).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
+    expect(little.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
+    expect(adult.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 1200 });
+  });
+
+  it('counts outings of the week from zero and keeps the Family Trail', () => {
+    const p = new Play().outside();
+    p.walk(200);
+    p.run({ type: 'outing.end' });
+    p.wait(7 * DAY).tick();
+    expect(p.state.trail).toMatchObject({ outings: 1, thisWeek: 0 });
+  });
+
+  it('brings one free Cloud Ride that does not pile up', () => {
+    const p = new Play();
+    for (let i = 0; i < 4; i++) {
+      p.tick();
+      expect(p.state.bag['ride']).toBe(1);
+      p.wait(7 * DAY);
+    }
+    // bought ones do not replace it, and it is used first
+    p.run({ type: 'sys.purchase', offer: 'rides', orderId: 'o1' });
+    expect(p.state.bag['ride']).toBe(6);
+    p.outside().run({ type: 'item.use', item: 'ride' });
+    expect(p.state.bag['ride']).toBe(5);
+    p.wait(7 * DAY).tick();
+    expect(p.state.bag['ride']).toBe(6);
+    p.wait(7 * DAY).tick();
+    expect(p.state.bag['ride']).toBe(6);
+  });
+});
+
+describe('festivals', () => {
+  const winter = toy.eventById.get('winter')!;
+
+  it('are the same run on both sides of New Year', () => {
+    expect(eventRun(winter, at('2026-12-31T12:00:00Z'))).toBe('winter:2026');
+    expect(eventRun(winter, at('2027-01-06T12:00:00Z'))).toBe('winter:2026');
+    expect(eventRun(winter, at('2027-12-20T12:00:00Z'))).toBe('winter:2027');
+    expect(activeEvents(toy, at('2027-01-06T23:59:00Z')).map((e) => e.id)).toEqual(['winter']);
+    expect(activeEvents(toy, at('2027-01-07T00:00:00Z'))).toEqual([]);
+    expect(nextEvent(toy, at('2026-10-14T12:00:00Z'))).toMatchObject({ event: { id: 'winter' }, days: 67 });
+    expect(nextEvent(toy, at('2026-12-24T12:00:00Z'))).toMatchObject({ event: { id: 'spring' } });
+  });
+
+  it.each(ZONES)('keep their progress over New Year in UTC%+d minutes', (tz) => {
+    const p = new Play({ now: at('2026-12-31T16:00:00Z').now - tz * MINUTE, tz }).outside();
+    p.walk(400);
+    expect(p.state.quests.events['winter:2026']![0]).toMatchObject({ id: 'winter-walk', progress: 400 });
+    p.run({ type: 'outing.end' });
+    p.toNextDay();
+    p.outside();
+    expect(dayKey(p)).toBe('2027-01-01');
+    p.walk(200);
+    expect(questDone(p.state.quests.events['winter:2026']![0]!)).toBe(true);
+    p.run({ type: 'quest.claim', id: 'winter-walk' });
+    p.wait(10 * DAY).tick();
+    expect(p.state.quests.events).toEqual({});
+    p.now = at('2027-12-20T12:00:00Z').now - tz * MINUTE;
+    p.tick();
+    expect(p.state.quests.events['winter:2027']!.every((q) => q.progress === 0 && !q.claimed)).toBe(true);
+  });
+
+  it('hand over what was finished but not collected, legend included', () => {
+    const p = new Play({ now: '2027-01-05T14:00:00Z' }).outside();
+    p.help('cozy');
+    p.help('play');
+    p.wait(5 * DAY).tick();
+    expect(p.events('quest.claimed').map((e) => e.id)).toContain('winter-last');
+    expect(p.state.personal.filter((x) => x.kind === 'stage').map((x) => x.speciesId)).toEqual(['winter-legend']);
+    // the festival friend waits for as long as it takes
+    p.wait(200 * DAY).tick();
+    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['winter-legend']);
+  });
+});
+
+describe('what was finished is never lost', () => {
+  it('daily quests and their bonus are handed over at midnight', () => {
+    const p = new Play().has('apple', 3).outside(true);
+    p.walk(1000);
+    p.help('cozy');
+    p.run({ type: 'creature.feed', uid: Object.keys(p.state.creatures)[0]!, item: 'apple' });
+    expect(p.state.quests.daily.filter(questDone).map((q) => q.id)).toEqual(['walk', 'clear', 'feed', 'two']);
+    p.run({ type: 'quest.claim', id: 'walk' });
+    const events = p.toNextDay().tick();
+    expect(only(events, 'quest.claimed').map((e) => e.id)).toEqual(['clear', 'feed', 'two']);
+    const bonus = only(events, 'wallet').filter((e) => e.reason === 'dailyBonus');
+    expect(bonus.map((e) => e.amount)).toEqual([BALANCE.reward.dailyBonus.buttons, BALANCE.reward.dailyBonus.thread]);
+  });
+
+  it('nothing unfinished is handed over', () => {
+    const p = new Play().outside();
+    p.walk(300);
+    expect(only(p.toNextDay().tick(), 'quest.claimed')).toEqual([]);
+  });
+
+  it('the family quest is handed over on Monday', () => {
+    const p = new Play().outside();
+    p.walk(700);
+    p.run({ type: 'sys.family', weekKey: p.state.quests.weekKey, others: 1300 });
+    expect(p.events('quest.done').map((e) => e.id)).toContain('family-walk');
+    expect(only(p.wait(7 * DAY).tick(), 'quest.claimed').map((e) => e.id)).toEqual(['family-walk']);
+  });
+});
+
+describe('a month without the game', () => {
+  it('takes nothing away', () => {
+    const p = new Play().has('apple', 2).has('chime').outside(true);
+    p.walk(1500);
+    p.help('cozy');
+    p.help('kite');
+    p.meet('comet');
+    p.run({ type: 'purify.leave' });
+    p.run({ type: 'item.use', item: 'chime' });
+    p.run({ type: 'outing.end' });
+    p.set((s) => void (s.trails = [{ id: 't', speciesId: 'pond', prismatic: false, size: 'big', ring: 1, metersLeft: 90, mistShare: 0.4, expiresAt: p.now + BALANCE.spawn.waitDays * DAY }]));
+    const before = p.state;
+    p.wait(30 * DAY).tick();
+    const after = p.state;
+    for (const key of ['creatures', 'team', 'buddy', 'album', 'charms', 'realms', 'realm', 'pots', 'seedBox', 'trails', 'xp', 'level', 'stats', 'nextWell', 'nextWalkBy', 'profile', 'safety', 'chime', 'wardrobe'] as const) {
+      expect(after[key], key).toEqual(before[key]);
+    }
+    expect(after.wallet.buttons).toBeGreaterThanOrEqual(before.wallet.buttons);
+    expect(after.wallet.thread).toBeGreaterThanOrEqual(before.wallet.thread);
+    expect(after.light.current).toBeGreaterThanOrEqual(before.light.current);
+    expect(after.trail.outings).toBe(before.trail.outings);
+    for (const [id, n] of Object.entries(before.bag)) expect(after.bag[id]).toBeGreaterThanOrEqual(n);
+    // passers-by have gone, those who wait are still there
+    expect(after.personal.map((x) => x.speciesId)).toContain('comet');
+  });
+});
+
+describe('seeds of the day', () => {
+  it('a phone without an account makes them for the days around, in every zone', () => {
+    for (const tz of ZONES) {
+      const p = new Play({ tz });
+      p.tick();
+      const today = dayKey(p);
+      expect(Object.keys(p.state.seeds).sort()).toEqual([-1, 0, 1].map((n) => dayKey({ now: p.now + n * DAY, tz })));
+      expect(p.state.seeds[today]).toBeTypeOf('number');
+      const { seeds } = p.state;
+      p.toNextDay().tick();
+      expect(p.state.seeds[today]).toBe(seeds[today]);
+    }
+  });
+
+  it('a family gets them from the server, the newest four', () => {
+    const p = new Play({ guest: false });
+    p.tick();
+    expect(p.state.seeds).toEqual({});
+    const seeds = { '2026-10-18': 6, '2026-10-14': 2, '2026-10-13': 1, '2026-10-15': 3, '2026-10-16': 4 };
+    p.run({ type: 'sys.seeds', seeds });
+    expect(Object.keys(p.state.seeds)).toEqual(['2026-10-14', '2026-10-15', '2026-10-16', '2026-10-18']);
+    expect(p.refused({ type: 'sys.seeds', seeds: { tomorrow: 1 } })).toBe('invalid');
+    expect(p.refused({ type: 'sys.seeds', seeds: { '2026-10-14': 0.5 } })).toBe('invalid');
+  });
+
+  it('a message of the server does not start the day of a sleeping player', () => {
+    const p = new Play({ guest: false });
+    p.tick();
+    p.toNextDay().run({ type: 'sys.grant', grants: [{ type: 'buttons', amount: 5 }], reason: 'gift' });
+    expect(p.state.day.dayKey).toBe('2026-10-14');
+    expect(p.state.stats.gifts).toBe(1);
+  });
+});

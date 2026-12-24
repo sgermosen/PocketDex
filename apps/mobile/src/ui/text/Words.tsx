@@ -1,0 +1,56 @@
+import { memo } from 'react';
+import type { TextProps, TextStyle } from 'react-native';
+import { Platform, Text } from 'react-native';
+import { colours } from '../theme/colours.ts';
+import { useInk, useTheme } from '../theme/theme.tsx';
+import type { TypeName } from '../theme/type.ts';
+import { TYPE } from '../theme/type.ts';
+
+export interface WordsProps extends Omit<TextProps, 'style'> {
+  kind?: TypeName;
+  /** soft = second line; accent = colour of the globe. Any '#rrggbb' works too. */
+  color?: 'ink' | 'soft' | 'cream' | 'accent' | 'good' | 'careful' | 'stop' | (string & {});
+  align?: 'left' | 'center' | 'right';
+  /** Longest number of lines. The text shrinks a little before it is cut. */
+  lines?: number;
+  style?: TextStyle | (TextStyle | undefined | false)[];
+}
+
+const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);
+
+/** All text of the app. Follows the text size of the phone and the ink of the surface it stands on. */
+export const Words = memo(function Words({ kind = 'body', color, align, lines, style, ...rest }: WordsProps) {
+  const { accent, grownUp } = useTheme();
+  const surface = useInk();
+  const { grow, ...type } = TYPE[kind];
+  const named: Record<string, string> = {
+    ink: colours.ink,
+    soft: surface === colours.ink ? colours.inkSoft : surface,
+    cream: colours.cream,
+    accent: accent.face,
+    good: colours.good,
+    careful: colours.careful,
+    stop: colours.stop,
+  };
+  return (
+    <Text
+      maxFontSizeMultiplier={grow}
+      {...(HEADERS.has(kind) ? { accessibilityRole: 'header' as const } : {})}
+      {...(lines === undefined ? {} : { numberOfLines: lines, adjustsFontSizeToFit: lines === 1, minimumFontScale: 0.78 })}
+      {...rest}
+      style={[
+        type,
+        FLAT,
+        { color: color ? (named[color] ?? color) : surface },
+        align && { textAlign: align },
+        // grown-up places read like a letter, not like a toy
+        grownUp && kind === 'body' && GROWN_UP,
+        style,
+      ]}
+    />
+  );
+});
+
+/** Android adds empty space above and below letters; without it text sits in the middle of buttons on both systems. */
+const FLAT: TextStyle = Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: 'center' } : {};
+const GROWN_UP: TextStyle = { fontSize: 16, lineHeight: 23 };

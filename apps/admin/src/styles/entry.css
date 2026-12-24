@@ -1,0 +1,206 @@
+/* Before the console opens: sign-in and the first steps. */
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 100vh;
+}
+
+.entry-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px;
+  background: radial-gradient(120% 90% at 50% 30%, #12485a, #0b2d3a 70%);
+  color: #e8f3f6;
+  text-align: center;
+}
+
+.globe-picture {
+  width: min(440px, 88%);
+  height: auto;
+}
+
+.firefly {
+  animation: blink 4.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.entry-tagline {
+  max-width: 24ch;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.entry-main {
+  display: grid;
+  place-items: center;
+  padding: 40px 32px;
+}
+
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(384px, 100%);
+}
+
+.entry-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.entry-form .entry-brand {
+  margin-bottom: 8px;
+}
+
+.entry-form > .button-primary {
+  min-height: 44px;
+}
+
+.text-button {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry-side {
+    display: none;
+  }
+}
+
+/* ---- first visit ---- */
+
+.first-visit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  min-height: 100vh;
+  padding: 48px 20px;
+}
+
+.first-visit-card {
+  width: min(560px, 100%);
+  padding: 28px 32px 32px;
+}
+
+.first-visit-card h1 {
+  outline: none;
+  font-size: 22px;
+}
+
+.first-visit-card > .muted {
+  margin-block: 4px 22px;
+}
+
+.first-visit-card > .text-button {
+  margin-top: 14px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 26px;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-weight: 550;
+}
+
+.steps [data-state="now"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.step-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sunken);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.steps [data-state="now"] .step-mark {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.steps [data-state="done"] .step-mark {
+  background: var(--good-soft);
+  color: var(--good-ink);
+}
+
+.link-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.link-app > .stack {
+  flex: 1 1 200px;
+}
+
+.qr {
+  flex: none;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.link-secret {
+  margin-block: 4px 10px;
+  overflow-wrap: anywhere;
+}
+
+.link-secret code {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--sunken);
+}
+
+.recovery-codes code {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
