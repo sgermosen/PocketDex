@@ -1,5 +1,6 @@
 /** All screens with their parameters. Features register a component per screen; nobody imports another feature. */
 import type { ItemId, OfferId, RealmId, SpeciesId, StageId } from '@game/core';
+import type { LegalId } from './legal.ts';
 
 export interface Screens {
   // first run
@@ -44,7 +45,10 @@ export interface Screens {
   joinFamily: { code?: string } | undefined;
   // small things
   settings: undefined;
+  /** Thanks, "© OpenStreetMap contributors", Google's sentence about its AR service, licences of other software. */
   credits: undefined;
+  /** One text of docs/legal: privacy notice, terms, refunds, rules, first walk. Open to everybody. */
+  legal: { text: LegalId };
   /** Every component and effect in all states. Only in development and harness builds. */
   gallery: { page?: string } | undefined;
 }
@@ -52,9 +56,13 @@ export type ScreenId = keyof Screens;
 
 export interface Nav {
   /** Slides a new screen in. */
-  push<S extends ScreenId>(...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]): void;
+  push<S extends ScreenId>(
+    ...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]
+  ): void;
   /** Replaces everything: used for the big places (globe, garden, album, saga, family). */
-  reset<S extends ScreenId>(...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]): void;
+  reset<S extends ScreenId>(
+    ...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]
+  ): void;
   back(): void;
   readonly current: ScreenId;
 }

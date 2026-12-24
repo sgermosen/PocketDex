@@ -57,7 +57,7 @@ export async function uploadBundle({
   packageName,
   bundle,
   track,
-  notes = [],
+  notes = /** @type {{ language: string, text: string }[]} */ ([]),
   api = 'https://androidpublisher.googleapis.com',
 }) {
   if (!TRACKS.includes(track)) throw new Error(`Track must be one of ${TRACKS.join(', ')}`);

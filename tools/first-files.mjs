@@ -1,6 +1,6 @@
 /**
  * Runs after `npm ci`: files that `npm run assets` writes later, but that the type checker and the app bundler need
- * from the first minute. An existing file is never touched.
+ * from the first minute. Existing 3D models and sounds are never touched.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -23,3 +23,6 @@ if (!existsSync(file)) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, ASSETS);
 }
+
+// a server image has no docs folder
+if (existsSync(new URL('../docs/legal/en', import.meta.url))) (await import('./legal-texts.mjs')).write();

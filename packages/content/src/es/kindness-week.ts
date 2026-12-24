@@ -1,7 +1,7 @@
 /**
  * Festival 12 in Spanish.
  *
- * - The English says "tell nobody". We never ask a child to keep a secret, so here a good deed is done "sin firma" and whistling.
+ * - We never ask a child to keep a secret: a good deed is done "sin firma" and whistling.
  * - The week lasts two weeks. That is now a joke: it is that kind.
  * - "Capa" is a cape and a ply: "doble capa" stands on toilet paper and suits a hero. "Buen ojo": a good eye, and a kind one.
  * - Caperoll (capa, rollo) and Ascensorry (ascensor) work by themselves.

@@ -22,6 +22,10 @@ Spanish pages have `/es` in front: `{{WEBSITE}}/es/privacy`. The web pages are m
 ([how](../DEPLOYMENT.md#64-the-web-pages-that-both-stores-ask-for)). It refuses to work until every text says `status: APPROVED`, so change this line only when the lawyer
 has said yes in writing. It understands headings, tables, lists, links and bold text, nothing more. Preview for the lawyer: `node infra/pages.mjs --draft`.
 
+The same files go into the app: `npm run legal` ([`tools/legal-texts.mjs`](../../tools/legal-texts.mjs)) writes them for the screens, `npm ci` does it for the first time.
+A text that nobody has approved says "draft" on the phone. The [release workflow](../../.github/workflows/release.yml) refuses drafts and empty values for every test track
+outside your own team. It reads the values from the secret `OPERATOR_ENV`, the content of `infra/operator.env`.
+
 ## 2. The texts for us
 
 | Document | What it is |

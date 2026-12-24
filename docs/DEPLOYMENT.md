@@ -223,7 +223,12 @@ Staging gets its own topic: Google can send the messages of licence testers some
 
 ```bash
 docker build -t mirabrilla-backup infra/backup
-umask 077 && mkdir -p ~/mirabrilla-keys && cd ~/mirabrilla-keys
+umask 077 && mkdir -p ~/mirabrilla-keys
+
+# The key that signs models and sounds. The app takes no others, and a new key needs a new version of the app
+npm run --silent cli -w @game/server -- keys | grep '^ASSET_' > ~/mirabrilla-keys/asset-key.txt
+
+cd ~/mirabrilla-keys
 
 # The upload key of Android. Google can replace a lost one, but that takes about two days
 keytool -genkeypair -keystore upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Upload"
@@ -234,7 +239,7 @@ docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.t
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-Put the whole folder into the vault, then delete it from the computer.
+Put the whole folder into the vault, then delete it from the computer. `ASSET_PRIVATE_KEY` is only for the machine that builds the models, never for the server.
 
 `sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
 **Put the last three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
@@ -248,7 +253,7 @@ Put the whole folder into the vault, then delete it from the computer.
 | **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
 | **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                    |
 | **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above                                                                         |
-|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`                                                     |
+|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `ASSET_PUBLIC_KEY`: from 3.5                       |
 | **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                          |
 
 ## 4. Build and submit the apps
@@ -382,7 +387,7 @@ ask for a refund. After the refund the thing disappears from the account.
 
 ### 6.1 The machine
 
-4 processors, 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The map service needs more; put it on another machine or
+4 processors (Intel, AMD or ARM), 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The map service needs more; put it on another machine or
 switch it off when the maps are there (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`.
 
 ### 6.2 The version

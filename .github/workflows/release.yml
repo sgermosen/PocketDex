@@ -7,6 +7,7 @@
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   the upload key
 #   PLAY_SERVICE_ACCOUNT                      JSON key that may only "release apps to testing tracks"
 #   APPLE_TEAM_ID, APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_PRIVATE_KEY   App Store Connect API key (App Manager)
+#   OPERATOR_ENV                              the content of infra/operator.env: names and addresses for the legal texts
 # Variables of the environment: API_URL. Where to get everything: docs/DEPLOYMENT.md.
 name: Release to test tracks
 on:
@@ -14,7 +15,7 @@ on:
     inputs:
       mode: { type: choice, options: [rehearse, send], default: rehearse, description: Rehearse or really send }
       platforms: { type: choice, options: [both, android, ios], default: both, description: Which stores }
-      track: { type: choice, options: [internal, alpha, beta], default: internal, description: Google Play track }
+      track: { type: choice, options: [internal, alpha, beta], default: internal, description: 'Google Play track. Anything but internal needs approved legal texts, also for TestFlight' }
   push:
     branches: ['claude/**', 'release/**']
 concurrency:
@@ -52,6 +53,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: app-assets, path: apps/mobile }
+      - name: Legal texts of the app
+        env:
+          OPERATOR: ${{ secrets.OPERATOR_ENV }}
+          # your own team may see drafts, people outside may not
+          STRICT: ${{ inputs.mode == 'send' && inputs.track != 'internal' }}
+        run: |
+          umask 077
+          [ -z "$OPERATOR" ] || echo "$OPERATOR" > infra/operator.env
+          npm run legal -- $([ "$STRICT" = "true" ] && echo --release)
+          rm -f infra/operator.env
       - name: Prepare the signing key
         env:
           SEND: ${{ inputs.mode == 'send' }}
@@ -120,6 +131,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: app-assets, path: apps/mobile }
+      - name: Legal texts of the app
+        env:
+          OPERATOR: ${{ secrets.OPERATOR_ENV }}
+          # your own team may see drafts, people outside may not
+          STRICT: ${{ inputs.mode == 'send' && inputs.track != 'internal' }}
+        run: |
+          umask 077
+          [ -z "$OPERATOR" ] || echo "$OPERATOR" > infra/operator.env
+          npm run legal -- $([ "$STRICT" = "true" ] && echo --release)
+          rm -f infra/operator.env
       - working-directory: apps/mobile
         run: npx expo prebuild --platform ios --no-install
       - working-directory: apps/mobile/ios

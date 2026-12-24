@@ -3,8 +3,8 @@
  *
  * - An ice lolly has another name in every country: paleta, polo, palito, helado de agua... So it is "helado" everywhere here, and
  *   the description makes a joke of all the others.
- * - The drinking straw is worse: ten names, and one of them is rude in several countries. So nobody asks for a straw, and the
- *   legend, who is one, lives from "sorber" (to slurp).
+ * - The drinking straw is worse: ten names, and one of them is rude in several countries. So nobody asks for a straw here,
+ *   there is rainbow soup instead, and the legend has "sorber" (to slurp) in its name.
  * - "Saber" is to taste and to know. "Echar humo" is to steam with anger, which is where a water balloon is needed most.
  */
 import type { FestivalText } from '../translate.ts';

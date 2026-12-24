@@ -4,10 +4,10 @@
  * - "Hacer buenas migas" (to make good crumbs) means to become friends: the whole globe in one name.
  * - "Sobremesa" is the time when the plates are empty and nobody gets up. The Count was its king when he was small, and
  *   that is all this globe is about.
- * - It is the globe of bread, so it speaks in the sayings of every grandparent, most of them bent a little. The saying
- *   stands beside its joke. A child must understand the sentence without it. Change the sentence and the joke is gone.
- * - Food has another name in every country. We write pan, miel, helado, pastel, papa, refrigerador. Only the peas keep all
- *   three of their names, because that is the joke.
+ * - It is the globe of bread, so it speaks in the sayings of every grandparent, most of them bent a little. The comment beside
+ *   a joke names its saying. Change the sentence and the joke is gone. A child must enjoy the sentence without the saying.
+ * - Food has another name in every country. We write pan, miel, helado, pastel, papa, banana, refrigerador. Only the peas
+ *   keep all three of their names, because that is the joke.
  * - Some innocent kitchen sentences make grown-ups laugh for the wrong reason. Read a new one twice before it stays.
  */
 import type { GlobeText } from '../translate.ts';
@@ -98,7 +98,7 @@ export const globe: GlobeText = {
       title: 'Trae tu silla',
       intro: [
         // "un pedazo de pan" (a piece of bread): the kindest soul
-        /* nana */ 'El guardián es enorme, pero es un pedazo de pan. No sube con un cronómetro: sube con compañía. Así que trae a alguien, y trae una silla.',
+        /* nana */ 'El guardián es enorme, pero es un pedazo de pan. No crece con un cronómetro: crece con compañía. Así que trae a alguien, y trae una silla.',
         /* wick */ '¡Yo traje la mía! Es un dedal.',
       ],
     },
@@ -144,11 +144,11 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ licking the spoon
     stirlock: {
-      moment: 'Nació en una cuchara de madera, entre "solo una lamidita" y la lamidita número siete.',
+      moment: 'Nació en una cuchara de madera, entre "solo una probadita" y la probadita número siete.',
       // "con las manos en la masa" (hands in the dough): red-handed. Here it is the tongue.
       mischief: 'Lo encuentras con la lengua en la masa y dice que está investigando.',
       gift: 'Siempre encuentra el último poquito de chocolate. Está en tu nariz.',
-      askTogether: '¿Qué sabe más rico en la cuchara que en el plato?',
+      askTogether: '¿Qué te comes a cucharadas, directo del frasco?',
       trick: 'Caso cerrado',
     },
     beaterix: {
@@ -162,7 +162,7 @@ export const globe: GlobeText = {
       moment: 'Nació el día en que un tazón quedó tan bien lamido que alguien lo guardó sin lavarlo.',
       mischief: 'Grita "¿hay más?" dentro de su tazón, y el eco le da la razón: "Más, más, más".',
       gift: 'Donde tú ves un tazón vacío, encuentra una última cucharada.',
-      askTogether: '¿De qué siempre quieres más?',
+      askTogether: '¿De qué quieres siempre más y más?',
       trick: 'Eco de tazón',
     },
 
@@ -245,7 +245,7 @@ export const globe: GlobeText = {
     oopsorbet: {
       // "del plato a la boca se cae la sopa": between the plate and the mouth the soup falls
       moment: 'Nació en el viaje del palito a la boca. Era el último bocado de helado. No llegó.',
-      mischief: 'Se abraza a su palito con todas sus fuerzas y se resbala igual.',
+      mischief: 'Se agarra con los dos brazos a su palito de helado y se resbala igual.',
       gift: 'Te da su último bocado cuando el tuyo está en el suelo.',
       askTogether: '¿Qué es lo más triste que se te cayó alguna vez?',
       trick: 'Del palito al piso',
@@ -377,7 +377,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the drawer full of sachets
     ketchuproar: {
       moment: 'Nació cuando el kétchup no salía, no salía, no salía... y salió. Todo. En una camisa blanca recién lavada.',
-      mischief: 'Dice "abrir aquí", pero nunca te dice dónde es "aquí".',
+      mischief: 'Dice "abrir aquí". Dónde queda "aquí", eso ya no lo dice.',
       gift: 'Tiene un chorrito listo para cada papa aburrida.',
       askTogether: '¿Cuál fue tu desastre más grande?',
       trick: 'Abre fácil',
@@ -387,7 +387,7 @@ export const globe: GlobeText = {
       name: 'Morsajón',
       moment: 'Nació el día en que el cajón de la cocina ya no cerró: cuarenta sobrecitos de kétchup, nueve elásticos y una llave que no abre nada.',
       mischief: 'Le pides las tijeras. Te da un silbato, dos corchos y una vela.',
-      gift: 'Siempre le queda una velita, justo el día en que nadie se acordó de comprarlas.',
+      gift: 'Si nadie se acordó de comprar velitas, todavía le queda una.',
       askTogether: '¿Qué cosa de nuestra cocina no tiene nombre? ¿Cómo le ponemos?',
       trick: 'Por aquí lo tenía',
     },
@@ -428,8 +428,8 @@ export const globe: GlobeText = {
     },
     zesterday: {
       moment: 'Nació en la puerta del refrigerador, del medio limón que alguien iba a usar ayer. Y la semana pasada. Y en mayo.',
-      // "media naranja" (half an orange): your better half
-      mischief: 'Cada vez que alguien corta un limón nuevo, suspira: "¿Y dónde estará mi media naranja?".',
+      // "¿y yo qué soy?": what everybody says who was overlooked. Here the answer is easy.
+      mischief: 'Cada vez que alguien corta un limón nuevo, suspira: "¿Y yo qué soy? ¿Medio limón?". Bueno, sí.',
       gift: 'Con unas gotitas suyas, el mango sabe más a mango y la sopa, más a sopa.',
       askTogether: '¿Cuándo te gusta estar a solas, y cuándo no?',
       trick: 'Guiño ácido',
@@ -440,7 +440,7 @@ export const globe: GlobeText = {
       // pan (bread), and the rest of the name stays
       name: 'Pankenstein',
       moment: 'Nació de un frasquito de masa madre. Le dieron de comer todos los días, hasta que necesitó su propia silla.',
-      mischief: 'Suspira y se hunde un poco más cada vez que alguien come de pie.',
+      mischief: 'Si alguien come de pie, suspira y se hunde un poco.',
       gift: 'Crece un poco más por cada persona que se sienta a la mesa.',
       askTogether: '¿Quién se sienta dónde en nuestra mesa, y por qué?',
       trick: 'De la masa a la mesa',
