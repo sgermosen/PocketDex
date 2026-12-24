@@ -1,0 +1,21 @@
+name: A moment that could be a Brumigo
+description: Tell us a small family moment. We turn it into a creature.
+labels: [creature]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: The moment
+      description: One or two sentences. Small, real, funny or warm. No names and no places of real people.
+      placeholder: When the last piece of cake stays on the plate because nobody dares to take it.
+    validations: { required: true }
+  - type: input
+    id: who
+    attributes: { label: What would the creature do all day? }
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Your idea
+      options:
+        - label: This is my own idea and may be used under the MIT licence.
+          required: true

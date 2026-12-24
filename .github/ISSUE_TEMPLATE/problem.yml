@@ -1,0 +1,18 @@
+name: Something is broken
+description: A bug in the app, the server or the tools
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to see it }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Phone, system version, app version. Or commit and command. }
+  - type: markdown
+    attributes:
+      value: Please add no pictures or data of children. Security problems go to the private form in SECURITY.md.
