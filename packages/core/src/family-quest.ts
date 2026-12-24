@@ -9,7 +9,10 @@ import type { PlayerState } from './state.ts';
  */
 export function familyNews(members: readonly PlayerState[]): Array<CommandOf<'sys.family'> | null> {
   const boards = members.map((m) => m.quests);
-  const ahead = boards.reduce<(typeof boards)[number] | null>((a, b) => (a && a.familyNumber >= b.familyNumber ? a : b), null);
+  const ahead = boards.reduce<(typeof boards)[number] | null>(
+    (a, b) => (a && a.familyNumber >= b.familyNumber ? a : b),
+    null,
+  );
   if (!ahead) return [];
   const { familyNumber: number, familyWeek: week } = ahead;
   const shares = boards.map((b) => (b.familyNumber === number ? b.family.reduce((sum, q) => sum + q.progress, 0) : 0));

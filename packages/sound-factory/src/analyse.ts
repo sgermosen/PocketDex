@@ -2,15 +2,15 @@
  * Nobody can listen to two hundred and fifty sounds after every change. These rules listen instead, and the build
  * fails when one of them is broken. The numbers come from recordings of real instruments and from mixes that we like.
  */
-import { gain, SAMPLE_RATE } from './dsp/basics.ts';
+import { FRAME, gain, SAMPLE_RATE } from './dsp/basics.ts';
 import { EFFECTS } from './effects/index.ts';
-import { FRAME } from './files/encode.ts';
 import type { Made } from './files/make.ts';
 import { fileName, isMusic, isWonder, variationsOf } from './files/render.ts';
 import type { AudioEntry, AudioId, MusicId, SoundId } from './ids.ts';
 import { GLOBE_MUSIC_IDS, MUSIC_IDS, SOUND_IDS, wonderOf } from './ids.ts';
 import { hasPitch } from './instruments/names.ts';
-import { WARM_CURVE } from './mix/balance.ts';
+import type { BandLevel } from './mix/balance.ts';
+import { balanceOf, together, WARM_CURVE } from './mix/balance.ts';
 import { lengthOf, MUSIC_LUFS } from './mix/mixer.ts';
 import type { Part } from './mix/piece.ts';
 import { MUSIC } from './music/index.ts';
@@ -48,10 +48,14 @@ const EFFECT_RULES = {
   sting: -20.5,
 };
 /** For everything: decibels, or edges at the seam in multiples of the edges around it. */
-const RULES = { offset: -50, seam: 25, codingNoise: -8 };
+const RULES = { offset: -50, seam: 15, codingNoise: -8 };
+/** The game goes to sleep first: the only piece without any sparkle. */
+const DARK: ReadonlySet<AudioId> = new Set<MusicId>(['lullaby']);
 
-/** Made of cracks on purpose. A search for clicks would find nothing but these. */
+/** Made of cracks, or of hard things that hit each other. A search for clicks would find nothing but these. */
 const CRACKLING: ReadonlySet<AudioId> = new Set<SoundId>([
+  'buttons-in-jar',
+  'footstep-path',
   ...(['campfire-crackle', 'wick-wakes', 'wick-talks', 'lantern-lit', 'pot-hatch', 'peek-out'] as const),
   ...(['feed-munch', 'cheer-snack', 'emote-snack', 'grumble', 'voice-grumpy'] as const),
 ]);
@@ -78,7 +82,6 @@ function* musicFaults(id: MusicId, made: Made): Generator<string> {
   const { sound } = made;
   const rules = MUSIC_RULES;
   const { piece } = MUSIC[id];
-  const wonder = isWonder(id);
   if (made.seconds < rules.shortest || made.seconds > rules.longest)
     yield `lasts ${made.seconds.toFixed(1)} s, a loop has ${rules.shortest} to ${rules.longest} s`;
   if (sound.samples !== lengthOf(piece)) yield `has ${sound.samples} samples, the score has ${lengthOf(piece)}`;
@@ -88,11 +91,15 @@ function* musicFaults(id: MusicId, made: Made): Generator<string> {
   if (sound.harshness > rules.harshness) yield `is sharp: ${sound.harshness.toFixed(1)} dB between 2 and 5 kHz`;
   if (sound.correlation < rules.correlation) yield `is too wide: correlation ${sound.correlation.toFixed(2)}`;
   if (sound.monoLoss > rules.monoLoss) yield `loses ${sound.monoLoss.toFixed(1)} dB on a single loudspeaker`;
-  for (const { hertz, level } of sound.balance) {
-    if (wonder && hertz < 1000) continue;
+  // the extra layer is never heard alone, see checkFolder
+  if (!isWonder(id)) yield* balanceFaults(id, sound.octaves);
+}
+
+function* balanceFaults(id: MusicId, octaves: readonly BandLevel[]): Generator<string> {
+  for (const { hertz, level } of balanceOf(octaves)) {
     const away = level - WARM_CURVE[hertz]!;
-    if (Math.abs(away) > rules.corridor[hertz]!)
-      yield `has ${away > 0 ? 'too much' : 'too little'} around ${hertz} Hz: ${away.toFixed(1)} dB off`;
+    if (Math.abs(away) <= MUSIC_RULES.corridor[hertz]! || (DARK.has(id) && away < 0 && hertz > 2000)) continue;
+    yield `has ${away > 0 ? 'too much' : 'too little'} around ${hertz} Hz: ${away.toFixed(1)} dB off`;
   }
 }
 
@@ -119,6 +126,7 @@ function* fileFaults(made: Made): Generator<string> {
   if (made.clicks.length && !CRACKLING.has(made.id))
     yield `clicks at ${made.clicks.slice(0, 4).map((at) => `${at.toFixed(3)} s`)}`;
   if (made.seam > RULES.seam) yield `has a seam that can be heard: ${made.seam.toFixed(0)} times the usual edge`;
+  if (!made.repeats) yield 'does not flow into its own beginning after encoding';
   // see encode.ts: what Android and players without exact trimming need
   const end = timing.editStart + timing.editLength;
   if (timing.movieScale !== SAMPLE_RATE || timing.mediaScale !== SAMPLE_RATE) yield 'has a rough time scale';
@@ -153,8 +161,11 @@ export function checkFolder(all: readonly Made[], index: readonly AudioEntry[]):
     if (!theme || !wonder) continue;
     if (theme.sound.samples !== wonder.sound.samples)
       problems.push({ id: globe, text: 'the two layers have different lengths and will drift apart' });
-    const together = gain(theme.sound.peak + theme.gainDb) + gain(wonder.sound.peak + wonder.gainDb);
-    if (together > 1) problems.push({ id: globe, text: 'both layers together can be clipped' });
+    // the peaks of both layers practically never meet, so this is a careful estimate
+    const highest = gain(theme.sound.peak + theme.gainDb) + gain(wonder.sound.peak + wonder.gainDb);
+    if (highest > 1) problems.push({ id: globe, text: 'both layers together can be clipped' });
+    const both = together(theme.sound.octaves, wonder.sound.octaves, wonder.gainDb - theme.gainDb);
+    for (const text of balanceFaults(globe, both)) problems.push({ id: globe, text: `with its extra layer ${text}` });
   }
 
   const bytes = all.reduce((sum, { bytes: size }) => sum + size, 0);

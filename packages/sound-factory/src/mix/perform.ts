@@ -18,7 +18,7 @@ export interface Feel {
 }
 
 /** When a beat happens, in seconds. The same for every part, so the players stay together. */
-export function secondsAt(beat: number, feel: Feel): number {
+function secondsAt(beat: number, feel: Feel): number {
   const whole = Math.floor(beat + 1e-9);
   const part = beat - whole;
   const s = feel.swing;

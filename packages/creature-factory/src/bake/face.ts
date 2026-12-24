@@ -82,7 +82,7 @@ class Sheet {
   }
 
   paint(largest: number): { texture: Canvas2d; window(job: number, flip?: boolean): number[] } {
-    const { width, height, places } = pack(this.#jobs, largest);
+    const { width, height, places } = pack(this.#jobs, [largest, largest]);
     const texture = makeCanvas(width, height);
     this.#jobs.forEach(({ draw }, i) => {
       const at = places[i];

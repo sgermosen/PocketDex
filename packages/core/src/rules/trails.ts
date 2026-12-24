@@ -47,7 +47,16 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
   const who = { ...e, mistShare: Math.max(leastMist, e.mist / e.mistMax) };
   if (e.kind === 'stage') {
     const { speciesId, ring, prismatic, size, mistShare, stageId } = who;
-    g.personal({ speciesId, kind: 'stage', ring, stay: 'waiting', prismatic, size, mistShare, ...(stageId ? { stageId } : {}) });
+    g.personal({
+      speciesId,
+      kind: 'stage',
+      ring,
+      stay: 'waiting',
+      prismatic,
+      size,
+      mistShare,
+      ...(stageId ? { stageId } : {}),
+    });
     return;
   }
   addTrail(g, who, meters);

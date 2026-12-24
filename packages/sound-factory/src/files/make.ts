@@ -1,18 +1,19 @@
-/** One sound from the recipe to the file, together with everything that the checks want to know about it. */
+/** One sound from the recipe to its files, together with everything that the checks want to know about them. */
+import type { Mono } from '../dsp/basics.ts';
+import { SAMPLE_RATE } from '../dsp/basics.ts';
 import type { AudioId } from '../ids.ts';
 import { decode, encode } from './encode.ts';
 import type { Measurement } from './measure.ts';
-import { clicksIn, codingNoise, measure, seamOf } from './measure.ts';
+import { clicksIn, codingNoise, measure, repeats, seamOf } from './measure.ts';
 import type { AudioTiming } from './mp4.ts';
 import { readTiming } from './mp4.ts';
-import { render, secondsOf } from './render.ts';
+import type { Rendering } from './render.ts';
+import { render } from './render.ts';
 
-export interface Task {
+export interface Made {
   id: AudioId;
+  /** Counted from 0. */
   variation: number;
-}
-
-export interface Made extends Task {
   seconds: number;
   loop: boolean;
   gainDb: number;
@@ -24,33 +25,51 @@ export interface Made extends Task {
   sound: Measurement;
   /** Found before encoding, because an encoder smears a click into something that only ears find. In seconds. */
   clicks: number[];
-  /** Loops only: how much the seam stands out, see `seamOf`. */
+  /** Loops only, also before encoding: how much the seam stands out, see `seamOf`. */
   seam: number;
+  /** Loops only: what follows the loop in the file is its own beginning, bit for bit. */
+  repeats: boolean;
   /** What the encoder added, in decibels below the sound. */
   codingNoise: number;
 }
 
-export async function make({ id, variation }: Task): Promise<{ file: Buffer; made: Made }> {
-  const rendering = render(id, variation);
-  const { channels, loop, quality, gainDb, bpm, beatsPerBar } = rendering;
+export interface Finished {
+  made: Made;
+  file: Buffer;
+}
+
+async function finish(id: AudioId, variation: number, channels: readonly Mono[], how: Rendering): Promise<Finished> {
+  const { loop, quality, gainDb, bpm, beatsPerBar } = how;
   const file = await encode(channels, { loop, quality });
-  const played = await decode(file, channels.length);
+  const timing = readTiming(file);
+  const all = await decode(file, channels.length);
+  const played = all.map((channel) => channel.slice(timing.editStart, timing.editStart + timing.editLength));
   return {
     file,
     made: {
       id,
       variation,
-      seconds: secondsOf(rendering),
+      seconds: channels[0]!.length / SAMPLE_RATE,
       loop,
       gainDb,
       ...(bpm === undefined ? {} : { bpm }),
       ...(beatsPerBar === undefined ? {} : { beatsPerBar }),
       bytes: file.length,
-      timing: readTiming(file),
+      timing,
       sound: measure(played),
       clicks: channels.flatMap((channel) => clicksIn(channel, loop)),
-      seam: loop ? Math.max(seamOf(channels), seamOf(played)) : 0,
+      seam: loop ? seamOf(channels) : 0,
+      repeats: !loop || all.every((channel) => repeats(channel, timing)),
       codingNoise: codingNoise(channels, played),
     },
   };
+}
+
+/** All variations of a sound. They are made together because they share one volume. */
+export async function make(id: AudioId): Promise<Finished[]> {
+  const rendering = render(id);
+  const out: Finished[] = [];
+  for (const [variation, channels] of rendering.sounds.entries())
+    out.push(await finish(id, variation, channels, rendering));
+  return out;
 }

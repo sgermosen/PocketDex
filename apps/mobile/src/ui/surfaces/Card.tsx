@@ -28,7 +28,20 @@ export interface CardProps {
 }
 
 /** A patch of paper, felt or vinyl with a sewn edge. */
-export function Card({ look = 'paper', colour, stitched, onPress, onLongPress, label, selected = false, disabled = false, round = ROUND.large, style, testID, children }: CardProps) {
+export function Card({
+  look = 'paper',
+  colour,
+  stitched,
+  onPress,
+  onLongPress,
+  label,
+  selected = false,
+  disabled = false,
+  round = ROUND.large,
+  style,
+  testID,
+  children,
+}: CardProps) {
   const { realm, grownUp, calm } = useTheme();
   const base = colour ?? realm.accent;
   const toy = vinyl(base);
@@ -36,7 +49,12 @@ export function Card({ look = 'paper', colour, stitched, onPress, onLongPress, l
     look === 'paper'
       ? { fill: colours.paper, edge: colours.paperEdge, thread: colours.stitch, ink: colours.ink }
       : look === 'felt'
-        ? { fill: mix(base, colours.paperLight, 0.8), edge: mix(base, colours.paper, 0.45), thread: mix(base, colours.paper, 0.4), ink: colours.ink }
+        ? {
+            fill: mix(base, colours.paperLight, 0.8),
+            edge: mix(base, colours.paper, 0.45),
+            thread: mix(base, colours.paper, 0.4),
+            ink: colours.ink,
+          }
         : { fill: toy.face, edge: toy.rim, thread: toy.light, ink: toy.on };
   const body: ViewStyle = {
     backgroundColor: skin.fill,
@@ -54,7 +72,9 @@ export function Card({ look = 'paper', colour, stitched, onPress, onLongPress, l
   );
 
   const down = useSharedValue(0);
-  const press = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.025 }, { translateY: down.value * 2 }] }));
+  const press = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - down.value * 0.025 }, { translateY: down.value * 2 }],
+  }));
   if (!onPress) {
     return (
       <View testID={testID} style={[styles.card, body, style]}>

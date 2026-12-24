@@ -1,0 +1,42 @@
+{
+  "id": "yawnder",
+  "name": "Yawnder",
+  "memory": "One yawn, once around the whole table, and suddenly it is bedtime.",
+  "pal": { "a": "#f4a3b8", "b": "#7d86d8", "c": "#fff3ea", "d": "#7a2f57", "e": "#ffd98a", "f": "#e0688c", "k": "#4a1f3c" },
+  "mat": "vinyl",
+  "yaw": -14,
+  "spine": [0.1, 0.3],
+  "parts": [
+    {
+      "id": "body", "shape": "ball", "r": [0.6, 0.66, 0.52], "sq": [2.25, 2.2], "at": [0, 0.72, 0], "c": ["a-10", "a+8"], "nu": 52, "nv": 34,
+      "deform": [["dent", [0, -0.13], [0.42, 0.42], 0.42, 0.2]]
+    },
+    { "id": "throat", "shape": "ball", "r": [0.39, 0.39, 0.16], "at": [0, 0.59, 0.2], "c": ["k", "d", 0.2, 0.9], "mat": "gloss", "ao": 0.5 },
+    { "id": "lips", "shape": "loop", "out": "circle", "size": [0.8, 0.8], "r": 0.062, "asp": [1, 1.1], "at": [0, 0.59, 0.415], "rot": [-3, 0, 0], "c": "f", "mat": "gloss" },
+    {
+      "id": "bed", "at": [0, 0.33, 0.42], "rot": [16, 0, 0],
+      "parts": [
+        { "id": "tongue", "shape": "ball", "sq": [3, 2.4], "r": [0.27, 0.085, 0.2], "at": [0, 0, 0], "c": "f", "mat": "satin" },
+        { "use": "pillow", "at": [0, 0.1, -0.12], "rot": [48, 0, 0], "size": [0.34, 0.2], "puff": 0.06, "c": "c", "pipe": "e" },
+        { "id": "duvet", "shape": "ball", "sq": [4, 2.4], "r": [0.255, 0.075, 0.13], "at": [0, 0.055, 0.1], "c": "b", "mat": "cloth", "paint": [{ "p": "dots", "c": "e", "nu": 12, "nv": 5, "r": 0.024, "shape": "star" }] },
+        { "id": "turn", "shape": "tube", "path": [[-0.2, 0.115, 0.0], [0, 0.13, 0.0], [0.2, 0.115, 0.0]], "r": 0.034, "c": "c", "mat": "cloth" }
+      ]
+    },
+    {
+      "id": "uvula", "at": [0.0, 0.94, 0.38], "move": ["dangle", 14, 0.6],
+      "parts": [
+        { "shape": "tube", "path": [[0, 0.04, 0], [0, -0.04, 0], [0, -0.09, 0]], "r": 0.012, "c": "e", "mat": "gloss", "nu": 7 },
+        { "use": "moon", "at": [0, -0.19, 0], "size": 0.2, "c": "e", "mat": "ember" }
+      ]
+    },
+    { "id": "toothR", "mirror": true, "shape": "ball", "sq": 3, "r": [0.05, 0.05, 0.03], "at": [0.13, 0.9, 0.44], "c": "c", "mat": "pearl" },
+    { "use": "arm", "on": { "az": 82, "y": 0.62, "sink": 0.05 }, "len": 0.42, "r": 0.085, "up": 56, "fwd": 4, "c": "a", "cheer": [0, 0, 14], "droop": [0, 0, -70] },
+    { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" },
+    { "use": "drop", "id": "tear", "at": [0.47, 0.93, 0.42], "rot": [0, 0, 12], "size": 0.055, "c": "#cfeeff", "loose": true }
+  ],
+  "face": {
+    "y": 1.1, "gap": 0.52, "eye": { "kind": "asleep", "size": 0.14, "ink": "#4a1f3c", "glow": "#ffd98a" }, "mouth": false, "blush": "#ff7f9c", "blushX": 0.42, "blushY": -0.11
+  },
+  "life": { "speed": 0.8, "breath": 1.6 },
+  "pose": { "head": [-6, 0, 5] }
+}

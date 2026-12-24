@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Page, Portrait, Row, Rows, Sheet, SPACE, Tag, Toggle, Words } from '../../../ui/index.ts';
 import { RoomProvider } from '../../../ui/surfaces/room.ts';
+import { Sample } from './Block.tsx';
 import { friends } from './samples.ts';
 
 const IN_SHEET = { kind: 'sheet', top: 0, bottom: 0 } as const;
@@ -24,12 +25,18 @@ export function Sheets() {
       <RoomProvider value={IN_SHEET}>
         <Sheet key={shown} open={open === shown} onClose={close}>
           {shown === 'small' ? (
-            <Page title="Snoozle" icon="tab-garden" onBack={close} backSign="close" footer={<Button label="Take a walk together" icon="steps" size="big" wide />}>
+            <Page
+              title="Snoozle"
+              icon="tab-garden"
+              onBack={close}
+              backSign="close"
+              footer={<Button label="Take a walk together" icon="steps" size="big" wide />}
+            >
               <View style={styles.friend}>
                 <Portrait species={friends[2]!} size={128} element rarity />
                 <View style={styles.words}>
                   <Tag label="Dream" icon="badge-dream" colour="#4d56a8" />
-                  <Words>It sleeps with one eye open and dreams with the other.</Words>
+                  <Sample text="It sleeps with one eye open and dreams with the other." />
                 </View>
               </View>
             </Page>
@@ -39,8 +46,17 @@ export function Sheets() {
                 <View key={group} style={styles.group}>
                   <Words kind="heading">{group}</Words>
                   <Rows>
-                    <Row icon="sign-music" title="Music" end={<Toggle label="Music" value={music} onChange={setMusic} />} />
-                    <Row icon="sign-sound" title="Sounds" text="Steps, voices, small surprises" onPress={() => undefined} />
+                    <Row
+                      icon="sign-music"
+                      title="Music"
+                      end={<Toggle label="Music" value={music} onChange={setMusic} />}
+                    />
+                    <Row
+                      icon="sign-sound"
+                      title="Sounds"
+                      text="Steps, voices, small surprises"
+                      onPress={() => undefined}
+                    />
                     <Row picture={<Icon name="parents" size={40} />} title="For grown-ups" onPress={() => undefined} />
                   </Rows>
                 </View>

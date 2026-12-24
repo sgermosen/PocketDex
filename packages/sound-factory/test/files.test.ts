@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mono } from '../src/dsp/basics.ts';
-import { SAMPLE_RATE, TAU } from '../src/dsp/basics.ts';
+import { FRAME, loopSeconds, SAMPLE_RATE, samples, TAU } from '../src/dsp/basics.ts';
 import { whiteNoise } from '../src/dsp/noise.ts';
 import { Random } from '../src/dsp/random.ts';
 import { indexOf } from '../src/files/build.ts';
-import { decode, encode, FRAME } from '../src/files/encode.ts';
-import type { Made } from '../src/files/make.ts';
+import { decode, encode } from '../src/files/encode.ts';
+import type { Finished } from '../src/files/make.ts';
 import { make } from '../src/files/make.ts';
-import { codingNoise, seamOf } from '../src/files/measure.ts';
+import { codingNoise, repeats, seamOf } from '../src/files/measure.ts';
 import { readTiming, setEdit } from '../src/files/mp4.ts';
 import { cacheKey, closureOf, recipeOf } from '../src/files/sources.ts';
 
@@ -24,30 +24,45 @@ function chordLoop(length: number): Mono[] {
 }
 
 describe('files without gaps', () => {
-  it.each([44_100, 50_000, 71_683])('play a loop of %i samples round and round', async (length) => {
-    const sound = chordLoop(length);
+  it.each([40, 57, 71])('play a loop of %i frames round and round', async (frames) => {
+    const sound = chordLoop(frames * FRAME);
     const file = await encode(sound, { loop: true, quality: 0.8 });
-    const played = await decode(file, 2);
-    expect(played.map((channel) => channel.length)).toEqual([length, length]);
+    const everything = await decode(file, 2);
+    const timing = readTiming(file);
+    // whatever a phone does at the end of the file, going on or going back sounds the same
+    for (const channel of everything) expect(repeats(channel, timing)).toBe(true);
+    // and the edit list says so to a decoder that is not ours
+    const played = await decode(file, 2, false);
+    expect(played.map((channel) => channel.length)).toEqual([frames * FRAME, frames * FRAME]);
+    expect(played[0]).toEqual(everything[0]!.slice(timing.editStart, timing.editStart + timing.editLength));
     expect(codingNoise(sound, played)).toBeLessThan(-20);
-    // the seam is no worse than any other place, although a decoder starts with an empty memory
     expect(seamOf(played)).toBeLessThan(6);
-    const edges = [0, 1].flatMap((c) => [...played[c]!.slice(0, 200)].map((x, i) => Math.abs(x - sound[c]![i]!)));
-    expect(Math.max(...edges)).toBeLessThan(0.08);
+  });
+
+  it('need loops of whole frames', async () => {
+    await expect(encode(chordLoop(44_100), { loop: true, quality: 0.8 })).rejects.toThrow(/loopSeconds/);
+    for (const seconds of [0.001, 1, 5 / 3, 52.17]) {
+      const length = samples(loopSeconds(seconds));
+      expect(length % FRAME).toBe(0);
+      expect(length).toBeGreaterThan(0);
+      expect(Math.abs(length / SAMPLE_RATE - seconds)).toBeLessThan(0.024);
+    }
+  });
+
+  it('notice a loop that does not flow into its beginning', () => {
+    const all = Float32Array.from({ length: 5 * FRAME }, (_, i) => Math.sin(i / 50));
+    expect(repeats(all, { editStart: FRAME, editLength: 2 * FRAME })).toBe(false);
+    expect(repeats(new Float32Array(2 * FRAME), { editStart: 0, editLength: 2 * FRAME })).toBe(false);
   });
 
   it('stay within what Android accepts as an edit', async () => {
-    for (const length of [44_100, 44_032, 44_033]) {
-      const timing = readTiming(await encode(chordLoop(length), { loop: true, quality: 0.5 }));
-      const end = timing.editStart + timing.editLength;
-      expect(timing.movieScale).toBe(SAMPLE_RATE);
-      expect(timing.mediaScale).toBe(SAMPLE_RATE);
-      expect(timing.editLength).toBe(length);
-      expect(timing.editStart).toBeGreaterThanOrEqual(2 * FRAME);
-      expect(timing.editStart).toBeLessThan(4 * FRAME);
-      expect(timing.mediaLength - end).toBeLessThan(3 * FRAME);
-      expect(end % FRAME).toBe(0);
-    }
+    const timing = readTiming(await encode(chordLoop(50 * FRAME), { loop: true, quality: 0.5 }));
+    const end = timing.editStart + timing.editLength;
+    expect(timing.movieScale).toBe(SAMPLE_RATE);
+    expect(timing.mediaScale).toBe(SAMPLE_RATE);
+    expect(timing.editLength).toBe(50 * FRAME);
+    expect(timing.editStart).toBe(2 * FRAME);
+    expect(timing.mediaLength - end).toBe(FRAME);
   });
 
   it('keep the length and the start of a sound that plays once', async () => {
@@ -55,22 +70,25 @@ describe('files without gaps', () => {
     whiteNoise(0.1, new Random('noise')).forEach((x, i) => {
       sound[i] = x * 0.5 * Math.exp(-i / 800);
     });
-    const [played] = await decode(await encode([sound], { loop: false, quality: 1 }), 1);
-    expect(played!.length).toBe(sound.length);
+    const file = await encode([sound], { loop: false, quality: 1 });
+    const { editStart, editLength } = readTiming(file);
+    expect(editLength).toBe(sound.length);
+    const played = (await decode(file, 1))[0]!.slice(editStart, editStart + editLength);
+    expect(played.length).toBe(sound.length);
     const heard = (from: number, to: number): number =>
-      Math.sqrt(played!.slice(from, to).reduce((sum, x) => sum + x * x, 0) / (to - from));
+      Math.sqrt(played.slice(from, to).reduce((sum, x) => sum + x * x, 0) / (to - from));
     expect(heard(0, 400)).toBeGreaterThan(0.1);
     expect(heard(8_000, 10_000)).toBeLessThan(0.005);
   });
 
   it('are the same bytes for the same sound', async () => {
-    const sound = chordLoop(30_000);
+    const sound = chordLoop(30 * FRAME);
     const [a, b] = await Promise.all([0, 1].map(() => encode(sound, { loop: true, quality: 0.6 })));
     expect(a!.equals(b!)).toBe(true);
   });
 
   it('carry no date and no program name', async () => {
-    const file = await encode(chordLoop(20_000), { loop: true, quality: 0.6 });
+    const file = await encode(chordLoop(20 * FRAME), { loop: true, quality: 0.6 });
     expect(file.toString('latin1')).not.toMatch(/Lavf|Lavc/);
     const header = file.indexOf('mvhd');
     expect(file.readUInt32BE(header + 8)).toBe(0);
@@ -100,8 +118,8 @@ describe('the cache', () => {
   const inside = (files: readonly string[]): string[] => files.map((file) => basename(file));
 
   it('knows every file that takes part in a sound', () => {
-    const files = inside(closureOf([recipeOf('cozy-hollow')]));
-    expect(files).toEqual(expect.arrayContaining(['cozy-hollow.ts', 'theme.ts', 'struck.ts', 'modes.ts', 'notes.ts']));
+    const files = inside(closureOf([recipeOf('main-theme')]));
+    expect(files).toEqual(expect.arrayContaining(['main-theme.ts', 'theme.ts', 'struck.ts', 'modes.ts', 'notes.ts']));
     expect(files).not.toContain('puddle-harbor.ts');
     expect(files).not.toContain('voice.ts');
   });
@@ -115,8 +133,7 @@ describe('the cache', () => {
 
 describe('the index', () => {
   it('describes a sound the way the app reads it', async () => {
-    const made: Made[] = [];
-    for (const variation of [0, 1]) made.push((await make({ id: 'tap-soft', variation })).made);
+    const made = (await make('tap-soft')).map((finished) => finished.made);
     const [entry] = indexOf(made);
     expect(entry).toEqual({
       id: 'tap-soft',
@@ -132,8 +149,9 @@ describe('the index', () => {
   });
 
   it('gives loops their exact length', async () => {
-    const { made } = await make({ id: 'handshake-heartbeat', variation: 0 });
+    const [{ made }] = (await make('handshake-heartbeat')) as [Finished];
     const [entry] = indexOf([made]);
+    expect(made.repeats).toBe(true);
     expect(entry!.loop).toEqual({ start: 0, end: entry!.seconds });
     expect(Math.round(entry!.seconds * SAMPLE_RATE)).toBe(made.sound.samples);
   });

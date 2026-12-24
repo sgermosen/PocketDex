@@ -7,9 +7,8 @@ import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import { matchFlag } from '../flags.ts';
 import { matchSeed, replayMatch, soloSetup } from '../match.ts';
-import { questDone } from '../quests.ts';
 import { currentStage, matchOpen, stageProgress } from '../saga.ts';
-import { finite, realmOf } from './guards.ts';
+import { realmOf } from './guards.ts';
 
 export function stageBonus(g: Engine, cmd: CommandOf<'stage.bonus'>): void {
   const realm = g.c.realms.find((r) => r.stages.some((x) => x.id === cmd.stage));

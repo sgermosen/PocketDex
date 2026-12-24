@@ -2,6 +2,7 @@
  * How particles move. Every recipe is a formula of particle number and time: nothing is remembered between two frames,
  * so an effect costs the same after an hour and looks the same on every phone.
  */
+import { spriteIndex } from './sprite-names.ts';
 
 export interface Particle {
   x: number;
@@ -38,7 +39,7 @@ export function chance(i: number, salt: number): number {
 }
 const clamp = (v: number): number => {
   'worklet';
-  return v < 0 ? 0 : v > 1 ? 1 : v;
+  return Math.min(1, Math.max(0, v));
 };
 /** Quick start, soft landing. */
 const ease = (v: number): number => {
@@ -47,8 +48,19 @@ const ease = (v: number): number => {
   return 1 - x * x * x;
 };
 
-// numbers of the pictures, see SPRITES in sprites.ts; a test compares them
-export const PICTURE = { card: 0, round: 4, button: 8, streamer: 9, heart: 10, petal: 11, spark: 12, dust: 13, puff: 14, ray: 15, ring: 16 } as const;
+/** Numbers of the pictures. Of turning pieces the first one, three more follow it. */
+const PICTURE = {
+  card: spriteIndex('card-0'),
+  round: spriteIndex('round-0'),
+  button: spriteIndex('button'),
+  streamer: spriteIndex('streamer'),
+  heart: spriteIndex('heart'),
+  spark: spriteIndex('spark'),
+  dust: spriteIndex('dust'),
+  puff: spriteIndex('puff'),
+  ray: spriteIndex('ray'),
+  ring: spriteIndex('ring'),
+};
 
 /** Two paper cannons from the lower corners, then everything sails down. */
 const confetti: Recipe = {
@@ -76,11 +88,11 @@ const confetti: Recipe = {
     out.size = 22 + chance(i, 7) * 13;
     out.alpha = clamp((life - age) / 0.4);
     const kind = i % 9;
-    if (kind === 7) out.sprite = 8;
-    else if (kind === 8) out.sprite = 9;
+    if (kind === 7) out.sprite = PICTURE.button;
+    else if (kind === 8) out.sprite = PICTURE.streamer;
     else {
       const flip = Math.abs(((age * (2.4 + chance(i, 8) * 2.6) + chance(i, 9) * 2) % 2) - 1);
-      out.sprite = (i % 3 === 0 ? 4 : 0) + Math.min(3, Math.floor(flip * 4));
+      out.sprite = (i % 3 === 0 ? PICTURE.round : PICTURE.card) + Math.min(3, Math.floor(flip * 4));
     }
   },
 };
@@ -96,18 +108,18 @@ const lightBurst: Recipe = {
     out.y = stage.y;
     out.turn = 0;
     if (i === 0) {
-      out.sprite = 14;
+      out.sprite = PICTURE.puff;
       out.size = big * (0.5 + ease(t / 0.5) * 1.05);
       out.alpha = 0.72 * clamp(t / 0.1) * clamp((1.25 - t) / 0.9);
     } else if (i === 1) {
-      out.sprite = 16;
+      out.sprite = PICTURE.ring;
       out.size = big * 1.35 * ease(t / 0.85);
       out.alpha = 0.7 * clamp((0.85 - t) / 0.6);
     } else if (i < 16) {
       const beam = i - 2;
       const angle = (beam / 14) * Math.PI * 2 + t * 0.32 * (beam % 2 ? 1 : -1);
       const length = big * (0.42 + (beam % 3) * 0.1) * ease((t - 0.04) / 0.6);
-      out.sprite = 15;
+      out.sprite = PICTURE.ray;
       out.size = length;
       // the beam stands on the centre
       out.x = stage.x + Math.sin(angle) * length * 0.46;
@@ -117,7 +129,7 @@ const lightBurst: Recipe = {
     } else {
       const angle = chance(i, 1) * Math.PI * 2;
       const far = big * (0.18 + chance(i, 2) * 0.42) * ease(t / 0.9);
-      out.sprite = i % 3 ? 12 : 13;
+      out.sprite = i % 3 ? PICTURE.spark : PICTURE.dust;
       out.x = stage.x + Math.cos(angle) * far;
       out.y = stage.y + Math.sin(angle) * far + t * t * 18;
       out.size = (11 + chance(i, 3) * 17) * clamp((1.7 - t) / 0.7);
@@ -143,14 +155,14 @@ const sparkles: Recipe = {
     out.size = (15 + chance(i, 5) * 22) * glow;
     out.turn = (now - 0.5) * 0.9;
     out.alpha = glow;
-    out.sprite = i % 4 ? 12 : 13;
+    out.sprite = i % 4 ? PICTURE.spark : PICTURE.dust;
   },
 };
 
 /** Hearts that rise from one place and sway like balloons. */
 const hearts: Recipe = {
   count: 12,
-  seconds: 2.7,
+  seconds: 2.85,
   move: (i, t, stage, out) => {
     'worklet';
     const age = t - i * 0.085;
@@ -165,7 +177,7 @@ const hearts: Recipe = {
     out.size = (26 + chance(i, 4) * 20) * ease(age / 0.22) * (1 - 0.3 * way);
     out.turn = Math.sin(age * 3.4 + i * 2) * 0.24;
     out.alpha = clamp((1 - way) / 0.35);
-    out.sprite = 10;
+    out.sprite = PICTURE.heart;
   },
 };
 
@@ -182,7 +194,7 @@ const mistPuffs: Recipe = {
     out.size = 80 + t * 76 + chance(i, 3) * 40;
     out.turn = angle;
     out.alpha = 0.75 * clamp(t / 0.12) * clamp((1.5 - t) / 1.1);
-    out.sprite = 14;
+    out.sprite = PICTURE.puff;
   },
 };
 

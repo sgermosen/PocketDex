@@ -7,20 +7,25 @@ import { FACTORY } from './paths.ts';
 /** Playwright is only published for CommonJS resolution on some machines. */
 const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('playwright');
 
-/** The program that runs inside the browser, as one script. */
-export async function bundlePage(): Promise<string> {
+/** Source files and everything they import as one script. */
+export async function bundle(entry: string): Promise<string> {
   const { outputFiles } = await build({
-    entryPoints: [`${FACTORY}src/page/main.ts`],
+    entryPoints: [entry],
     bundle: true,
     write: false,
     minify: true,
-    keepNames: false,
     format: 'iife',
     target: 'es2022',
     logLevel: 'silent',
   });
   return outputFiles[0].text;
 }
+
+/** The program that runs inside the browser. */
+export const bundlePage = (): Promise<string> => bundle(`${FACTORY}src/page/main.ts`);
+
+/** Even a busy computer needs a few seconds only; a recipe that never ends would stop everybody else. */
+const PATIENCE = 180_000;
 
 type Task = keyof Factory;
 type Arguments<T extends Task> = Parameters<Factory[T]>;
@@ -65,18 +70,38 @@ export class PagePool {
 
   async run<T extends Task>(task: T, ...given: Arguments<T>): Promise<Result<T>> {
     const page = await this.#page();
+    let stuck = false;
+    let clock: NodeJS.Timeout | undefined;
+    const late = new Promise<never>((_, fail) => {
+      clock = setTimeout(() => {
+        stuck = true;
+        fail(new Error(`This takes longer than ${PATIENCE / 1000} seconds: is a number in the recipe far too large?`));
+      }, PATIENCE);
+    });
+    const work = page.evaluate(
+      ([name, args]) => (window.factory[name as Task] as (...a: unknown[]) => unknown)(...(args as unknown[])),
+      [task, given] as const,
+    ) as Promise<Result<T>>;
     try {
-      return (await page.evaluate(
-        ([name, args]) => (window.factory[name as Task] as (...a: unknown[]) => unknown)(...(args as unknown[])),
-        [task, given] as const,
-      )) as Result<T>;
+      return await Promise.race([work, late]);
     } catch (error) {
       // only the first line is about the recipe, the rest is the stack inside the page
       const text = (error as Error).message.replace(/^page\.evaluate: (Error: )?/, '');
       throw new Error(text.split('\n')[0]);
     } finally {
-      this.#release(page);
+      clearTimeout(clock);
+      if (stuck) await this.#replace(page, work);
+      else this.#release(page);
     }
+  }
+
+  /** A page that does not answer is thrown away. */
+  async #replace(page: Page, work: Promise<unknown>): Promise<void> {
+    work.catch(() => {});
+    this.#open--;
+    void page.close({ runBeforeUnload: false }).catch(() => {});
+    const next = this.#waiting.shift();
+    if (next) next(await this.#page());
   }
 
   close(): Promise<void> {

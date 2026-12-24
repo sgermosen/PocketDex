@@ -2,7 +2,6 @@
   "id": "lunchlamb",
   "name": "Lunchlamb",
   "memory": "Somebody cut it into triangles, because triangles taste better.",
-  "detail": 1.2,
   "pal": { "a": "#86cbbf", "b": "#fffaf0", "c": "#f7a8a0", "d": "#ffd15c", "e": "#e9655a", "k": "#5a4444" },
   "mat": "gloss",
   "yaw": -16,

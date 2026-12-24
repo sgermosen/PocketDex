@@ -5,9 +5,23 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RibbonPoint } from '../../../fx/index.ts';
-import { addPoint, Confetti, HeartsFlow, LightBurst, MistPuffs, MistVeil, PageShine, RibbonPath, RibbonStroke, Sparkles, SunsetWash, TrailDust } from '../../../fx/index.ts';
+import {
+  addPoint,
+  Confetti,
+  HeartsFlow,
+  LightBurst,
+  MistPuffs,
+  MistVeil,
+  PageShine,
+  RibbonPath,
+  RibbonStroke,
+  Sparkles,
+  SunsetWash,
+  TrailDust,
+} from '../../../fx/index.ts';
 import type { IconName } from '../../../ui/index.ts';
-import { Button, Card, IconButton, Portrait, SPACE, Words } from '../../../ui/index.ts';
+import { Button, Card, IconButton, Portrait, SPACE } from '../../../ui/index.ts';
+import { Sample } from './Block.tsx';
 import { friends } from './samples.ts';
 
 const EFFECTS = {
@@ -84,7 +98,12 @@ function Demo({ id, run }: { id: EffectId; run: number }) {
         <>
           <SunsetWash amount={dusk} />
           <View style={styles.top}>
-            <Button label={`${Math.round(dusk * 100)} %`} icon="sunset" kind="secondary" onPress={() => setDusk((n) => (n >= 1 ? 0 : n + 0.2))} />
+            <Button
+              label={`${Math.round(dusk * 100)} %`}
+              icon="sunset"
+              kind="secondary"
+              onPress={() => setDusk((n) => (n >= 1 ? 0 : n + 0.2))}
+            />
           </View>
         </>
       );
@@ -92,8 +111,7 @@ function Demo({ id, run }: { id: EffectId; run: number }) {
       return (
         <View style={styles.top}>
           <Card style={styles.page}>
-            <Words kind="heading">A new page</Words>
-            <Words>It shines once and then it is simply there.</Words>
+            <Sample title="A new page" text="It shines once and then it is simply there." />
             <PageShine run={run} delay={250} round={22} />
           </Card>
         </View>
@@ -124,7 +142,10 @@ function Draw() {
 }
 
 function Star({ width, height }: { width: number; height: number }) {
-  const path = useMemo(() => SEAL_PATHS.star.map((p) => ({ x: width / 2 + (p.x - 0.5) * 280, y: height / 2 + (p.y - 0.5) * 280 })), [width, height]);
+  const path = useMemo(
+    () => SEAL_PATHS.star.map((p) => ({ x: width / 2 + (p.x - 0.5) * 280, y: height / 2 + (p.y - 0.5) * 280 })),
+    [width, height],
+  );
   return <RibbonPath path={path} colour="#e5483f" />;
 }
 
@@ -153,7 +174,15 @@ function Dust() {
 const styles = StyleSheet.create({
   scene: { flex: 1 },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  bar: { position: 'absolute', left: SPACE.small, right: SPACE.small, flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' },
+  bar: {
+    position: 'absolute',
+    left: SPACE.small,
+    right: SPACE.small,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACE.small,
+    justifyContent: 'center',
+  },
   top: { position: 'absolute', top: 70, left: SPACE.large, right: SPACE.large },
   page: { gap: SPACE.small },
 });

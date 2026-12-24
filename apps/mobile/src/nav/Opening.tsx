@@ -43,13 +43,27 @@ export function Opening({ ready }: { ready: boolean }) {
   }, [open, way]);
 
   const night = useAnimatedStyle(() => ({ opacity: 1 - Math.max(0, way.value - 0.15) / 0.85 }));
-  const globe = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, way.value / 0.7), transform: [{ scale: calm ? 1 : 1 + way.value * way.value * 1.6 }] }));
+  const globe = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, way.value / 0.7),
+    transform: [{ scale: calm ? 1 : 1 + way.value * way.value * 1.6 }],
+  }));
   if (gone) return null;
   return (
-    <View style={[StyleSheet.absoluteFill, styles.middle]} pointerEvents={open ? 'none' : 'auto'} testID="opening" aria-hidden>
+    <View
+      style={[StyleSheet.absoluteFill, styles.middle]}
+      pointerEvents={open ? 'none' : 'auto'}
+      testID="opening"
+      aria-hidden
+    >
       <Animated.View style={[StyleSheet.absoluteFill, styles.night, night]} />
       <Animated.View style={globe}>
-        <Image source={PICTURE} style={styles.picture} onLoad={() => SplashScreen.hide()} onError={() => SplashScreen.hide()} fadeDuration={0} />
+        <Image
+          source={PICTURE}
+          style={styles.picture}
+          onLoad={() => SplashScreen.hide()}
+          onError={() => SplashScreen.hide()}
+          fadeDuration={0}
+        />
       </Animated.View>
     </View>
   );

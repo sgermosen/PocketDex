@@ -191,6 +191,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the drum
     potatatam: {
+      // tambor + olla. The first half of "Potatatam" is an unpleasant word in Spain.
+      name: 'Tamborolla',
       moment: 'Nació en el suelo de la cocina, de una olla y dos cucharas. Sin ton, pero con muchísimo son.',
       mischief: 'Espera a que alguien conteste el teléfono. Y entonces, ¡el gran solo!',
       gift: 'Le encuentra el ritmo a todo: a la escalera, a la lluvia, a la lavadora.',
@@ -285,7 +287,7 @@ export const globe: GlobeText = {
     microphoenix: {
       // micrófono + fénix
       name: 'Microfénix',
-      moment: 'Nació cuando esa persona adulta que "nunca canta" pidió el micrófono para una sola canción y lo devolvió a medianoche.',
+      moment: 'Nació cuando la persona que "nunca canta" pidió el micrófono para una sola canción y lo devolvió a medianoche.',
       mischief: 'Dice "ahora sí, esta es la última" y renace. Y vuelve a renacer.',
       gift: 'Te pasa el micrófono y te hace la segunda voz. Quien canta, sus males espanta. Y a dúo, el doble.',
       askTogether: '¿Quién dice "yo no sé cantar" y luego canta más fuerte que nadie?',
@@ -314,7 +316,7 @@ export const globe: GlobeText = {
     threelegant: {
       // tres pies, one letter away from "traspiés": stumbles
       name: 'Trespiés',
-      moment: 'Nació en las carreras de la escuela, cuando dos papás corrieron con tres pies y cuatro opiniones.',
+      moment: 'Nació en las carreras de la escuela, cuando un papá y otro papá corrieron con tres pies y cuatro opiniones.',
       mischief: 'Da un traspié elegantísimo y le echa la culpa al pie de al lado.',
       gift: 'Cuenta "un, dos, un, dos" hasta que ustedes dos hablan del mismo pie.',
       askTogether: '¿Qué es más difícil entre dos? ¿Y qué es más fácil?',
@@ -337,6 +339,8 @@ export const globe: GlobeText = {
       trick: '¿Dónde está la nariz?',
     },
     hatishoo: {
+      // sombrero + ¡achís!
+      name: 'Sombrachís',
       moment: 'Nació cuando el conejo estornudó dentro del sombrero, y todo el público miró al techo con muchísima educación.',
       mischief: 'Estornuda todo lo que lleva dentro: una cuchara, una pantufla, medio almuerzo de ayer.',
       gift: 'Dice "¡ohhh!" cada vez que haces tu truco, aunque ya sabe cómo funciona.',
@@ -346,6 +350,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the toy with the button
     pushalala: {
+      // canta + botón. The first half of "Pushalala" sounds like a mild curse.
+      name: 'Cantabotón',
       moment: 'Nació cuando alguien apretó el botón amarillo sesenta veces seguidas, y sesenta veces el carrito cantó: "¡Vamos, la, la, la!".',
       mischief: 'Se sabe una sola canción. Lo bueno: es cortita. Lo malo: vuelve a empezar.',
       gift: 'La vez número cien se alegra igual que la primera.',
@@ -362,6 +368,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ bumper cars
     bumpardon: {
+      // ¡bum! + perdón
+      name: 'Bumperdón',
       moment: 'Nació cuando la persona más educada de la familia se subió a un carrito chocón y dijo "¡perdón!" cuarenta y una veces.',
       mischief: 'Te choca, se quita el sombrero, retrocede y te choca otra vez. Lo cortés no quita lo chocón.',
       gift: 'Hace que chocar con alguien sea otra forma de decir hola.',

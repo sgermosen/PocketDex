@@ -19,8 +19,6 @@ export interface FamilyResult {
   number: number;
   diary: Diary;
   state: PlayerState;
-  /** Strength of the three best friends. */
-  strength: number;
 }
 
 const monthlyOrder = (content: GameContent, orders: Habit['orders'], cap: number): OfferDef[] => {
@@ -35,7 +33,7 @@ const monthlyOrder = (content: GameContent, orders: Habit['orders'], cap: number
   return [...first, ...Array.from({ length: Math.floor(left / cents(rides)) }, () => rides)];
 };
 
-export function strengthOfTeam(content: GameContent, state: PlayerState): number {
+function strengthOfTeam(content: GameContent, state: PlayerState): number {
   return Object.values(state.creatures)
     .map((c) => strengthOf(content.speciesById.get(c.speciesId)!, c))
     .sort((a, b) => b - a)
@@ -86,16 +84,13 @@ export function playFamily(
       }
       shareFamilyQuest(children);
     }
-    for (const p of children) p.diary.pages[day + 1] = Object.values(p.state.album).filter((x) => x.purified).length;
+    for (const p of children) {
+      p.diary.pages[day + 1] = Object.values(p.state.album).filter((x) => x.purified).length;
+      if ((day + 1) % 10 === 0) p.diary.strength[day + 1] = strengthOfTeam(content, p.state);
+    }
     if (until && children.every(until)) break;
   }
-  return children.map((p) => ({
-    habit: habit.id,
-    number,
-    diary: p.diary,
-    state: p.state,
-    strength: strengthOfTeam(content, p.state),
-  }));
+  return children.map((p) => ({ habit: habit.id, number, diary: p.diary, state: p.state }));
 }
 
 /** The server gives brothers and sisters the same seeds, so they see the same creatures. */

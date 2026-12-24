@@ -105,6 +105,20 @@ describe('POST /v1/player/import', () => {
     expect(together.map((a) => a.status).sort()).toEqual([200, 409, 409]);
   });
 
+  it('is not stopped by the privacy guard when chance has written "lon" into the id of a creature', async () => {
+    const phone = await world.parent();
+    const save = copy(guest().state);
+    const [friend] = Object.values(save.creatures);
+    save.creatures['a7-17a9lon'] = { ...friend!, uid: 'a7-17a9lon' };
+    const { status, body } = await bring(phone, save);
+    expect(status).toBe(200);
+    expect(Object.keys(body.state.creatures)).toHaveLength(Object.keys(save.creatures).length);
+    expect(await bring(await world.parent(), { ...save, lon: 11.57 } as PlayerState)).toMatchObject({
+      status: 400,
+      error: 'privacy',
+    });
+  });
+
   it('refuses the save of an account and of a newer app', async () => {
     const phone = await world.parent();
     const save = copy(guest().state);

@@ -48,6 +48,8 @@ export function createGame(deps: GameDeps): Game {
   let epoch = 0;
   let failures = 0;
   let refusedImport = false;
+  /** The server has answered since the app came to the front and since the last failure: this phone knows the time. */
+  let greeted = false;
   let lastBeat = deps.now();
   let lane: Promise<unknown> = Promise.resolve();
 
@@ -67,6 +69,7 @@ export function createGame(deps: GameDeps): Game {
   const sender = createSoon(
     () => exclusive(() => talk()),
     (error) => {
+      greeted = false;
       showSync();
       if (!(error instanceof NetError)) {
         console.error('The game could not be sent', error);
@@ -212,6 +215,7 @@ export function createGame(deps: GameDeps): Game {
     if (!session) return;
     if (owner !== session.playerId) {
       await arrive();
+      greeted = true;
       failures = 0;
       return;
     }
@@ -220,7 +224,10 @@ export function createGame(deps: GameDeps): Game {
     do {
       again = false;
       const mine = epoch;
-      const batch = queue.take(size);
+      // what a phone with a wrong clock has calculated differs a little: revision 0 never fits, so the server answers
+      // with its own version
+      if (greeted && queue.noLaterThan(deps.now())) rev = 0;
+      const batch = greeted ? queue.take(size) : [];
       let reply: SyncResponse;
       try {
         reply = await deps.net().call('POST /v1/player/sync', { body: { rev, commands: batch } });
@@ -231,13 +238,20 @@ export function createGame(deps: GameDeps): Game {
         else {
           console.error('A command could not be sent', batch[0]!.cmd.type, error.code);
           queue.settle([batch[0]!.id]);
-          // revision 0 never fits, so the server answers with its own version
           rev = 0;
           again = true;
         }
         continue;
       }
       if (mine !== epoch) return;
+      if (!greeted) {
+        greeted = true;
+        // this answer may contain something that was sent before and never confirmed: the next one is clear about it
+        if (queue.length) {
+          if (reply.state) rev = 0;
+          continue;
+        }
+      }
       settle(
         batch.map((c) => c.id),
         reply,
@@ -358,6 +372,8 @@ export function createGame(deps: GameDeps): Game {
       saver.within(0);
       if (queue.length || joining) sender.within(0);
       await Promise.all([saver.flush(), sender.flush()]);
+      // somebody may change the clock of the phone meanwhile
+      greeted = false;
     },
     showSync,
   };

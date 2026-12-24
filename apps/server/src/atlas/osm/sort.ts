@@ -28,6 +28,8 @@ import type { Area, OsmElement, Tags } from './types.ts';
 
 /** Metres by which lines and outlines may move to save corners. */
 export const TOLERANCE = 2.5;
+/** A pond or a small playground has few corners anyway, and would lose its shape. */
+const SMALL = { m2: 400, tolerance: 1 } as const;
 const SMALLEST_HOLE_M2 = 120;
 /** Bigger circles are places of their own, with crossings and traffic lights. */
 const BIGGEST_ROUNDABOUT_M2 = 20_000;
@@ -53,7 +55,7 @@ export interface Found {
 
 /** The part of an area that a tile needs. */
 export const trim = (area: Area, frame: Box): Area[] => {
-  const part = trimmed(area, frame, TOLERANCE, SMALLEST_HOLE_M2);
+  const part = trimmed(area, frame, areaOf(area) < SMALL.m2 ? SMALL.tolerance : TOLERANCE, SMALLEST_HOLE_M2);
   return part ? [part] : [];
 };
 

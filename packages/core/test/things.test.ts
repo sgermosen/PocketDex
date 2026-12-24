@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CommandOf, Grant } from '../src/index.ts';
-import { BALANCE, DAY, FREE_RIDE_FLAG, lightCap, MINUTE, rideGuests } from '../src/index.ts';
+import { BALANCE, DAY, FREE_RIDE_FLAG, joinLevel, lightCap, MINUTE, rideGuests } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 import { toy, toyRaw, toyWith } from './support/toy-content.ts';
 
@@ -25,7 +25,8 @@ describe('the bag', () => {
 
   it('does not waste a chime, a boost or a looking glass at home', () => {
     const p = new Play().has('chime').has('blanket').has('glass').has('ride').has('memory');
-    for (const item of ['chime', 'blanket', 'glass', 'ride', 'memory']) expect(p.refused(use(item)), item).toBe('noOuting');
+    for (const item of ['chime', 'blanket', 'glass', 'ride', 'memory'])
+      expect(p.refused(use(item)), item).toBe('noOuting');
   });
 
   it('refuses what is used somewhere else or is not there', () => {
@@ -63,7 +64,13 @@ describe('Rainy-Day Pack', () => {
     const wish = guests[1]!;
     p.run(use('ride', { guest: wish }));
     expect(p.state.personal).toHaveLength(1);
-    expect(p.state.personal[0]).toMatchObject({ speciesId: wish, kind: 'called', ring: 2, prismatic: false, size: 'normal' });
+    expect(p.state.personal[0]).toMatchObject({
+      speciesId: wish,
+      kind: 'called',
+      ring: 2,
+      prismatic: false,
+      size: 'normal',
+    });
     // the list goes on with the others and somebody new
     const later = rideGuests(toy, p.state, p, 2);
     expect(later).toHaveLength(3);
@@ -94,9 +101,13 @@ describe('Rainy-Day Pack', () => {
       ({ type: 'purify.start', from: { kind: 'personal', id: p.state.personal.at(-1)!.id }, mode }) as const;
     p.set((s) => void (s.light.current = 20));
     p.run(use('ride'));
+    const { ring } = p.state.personal.at(-1)!;
     p.run(greet());
-    p.soothe();
+    const joined = p.soothe().find((e) => e.type === 'purified')!;
     expect(p.state.day.strollPurified).toBe(1);
+    // it counts for its ring, but whoever is carried to the door is no stronger than somebody from around the corner
+    expect(joined).toMatchObject({ ring, creature: { level: joinLevel(p.state.level, 0) } });
+    expect(joinLevel(p.state.level, ring)).toBeGreaterThan(joinLevel(p.state.level, 0));
     // leaving and coming back is still the same meeting
     p.run(use('ride'));
     p.run(greet('stroll'));
@@ -237,7 +248,11 @@ describe('the family store', () => {
     expect(p.state.wardrobe.equipped).toEqual({});
     expect(p.state.passUntil).toBe(p.now);
     expect(p.state.seedBox).toEqual([]);
-    p.run({ type: 'sys.revoke', grants: [...grants, { type: 'item', id: 'unknown', qty: Number.NaN }, { type: 'pass', days: 1e9 }], reason: 'again' });
+    p.run({
+      type: 'sys.revoke',
+      grants: [...grants, { type: 'item', id: 'unknown', qty: Number.NaN }, { type: 'pass', days: 1e9 }],
+      reason: 'again',
+    });
     expect(p.state.passUntil).toBe(0);
   });
 });
@@ -246,9 +261,17 @@ describe('gifts and support', () => {
   const grant = (...grants: Grant[]) => ({ type: 'sys.grant', grants, reason: 'support' }) as const;
   it('give real things in sensible amounts', () => {
     const p = new Play();
-    p.run(grant({ type: 'item', id: 'apple', qty: 2 }, { type: 'xp', amount: 500 }, { type: 'creature', speciesId: 'play' }));
+    p.run(
+      grant(
+        { type: 'item', id: 'apple', qty: 2 },
+        { type: 'xp', amount: 500 },
+        { type: 'light', amount: 3 },
+        { type: 'creature', speciesId: 'play' },
+      ),
+    );
     expect(p.state.bag['apple']).toBe(2);
     expect(p.state.level).toBeGreaterThan(1);
+    expect(p.state.light.current).toBe(BALANCE.light.start + 3);
     expect(Object.values(p.state.creatures).map((c) => c.speciesId)).toEqual(['play']);
     for (const bad of [
       { type: 'buttons', amount: Number.NaN },

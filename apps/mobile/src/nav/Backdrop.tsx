@@ -31,10 +31,25 @@ function Sky() {
   const { realm } = useTheme();
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <View style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(180deg, ${realm.sky[0]} 0%, ${realm.sky[1]} 62%)` }]} />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundImage: `linear-gradient(180deg, ${realm.sky[0]} 0%, ${realm.sky[1]} 62%)` },
+        ]}
+      />
       <View style={[styles.hill, { backgroundColor: realm.ground }]} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ hill: { position: 'absolute', left: '-20%', right: '-20%', top: '60%', bottom: '-10%', borderTopLeftRadius: 600, borderTopRightRadius: 600 } });
+const styles = StyleSheet.create({
+  hill: {
+    position: 'absolute',
+    left: '-20%',
+    right: '-20%',
+    top: '60%',
+    bottom: '-10%',
+    borderTopLeftRadius: 600,
+    borderTopRightRadius: 600,
+  },
+});

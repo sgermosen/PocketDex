@@ -2,7 +2,6 @@
   "id": "tumblestack",
   "name": "Tumblestack",
   "memory": "Three stones, one afternoon, and nobody breathed until it stood.",
-  "detail": 1.2,
   "pal": { "a": "#e6bfa5", "b": "#7fae55", "c": "#8f8a99", "d": "#5f7f93", "e": "#f6efe6", "f": "#ffcb45" },
   "mat": "stone",
   "yaw": -12,

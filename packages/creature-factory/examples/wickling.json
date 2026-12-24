@@ -3,7 +3,6 @@
   "name": "Wickling",
   "extends": "candelina",
   "memory": "The very first candle. You tried to eat the flame.",
-  "detail": 1.2,
   "spine": [0.2, 0.6],
   "parts": [
     { "id": "frosting", "gone": true },

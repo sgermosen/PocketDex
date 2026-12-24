@@ -1,0 +1,114 @@
+{
+  "id": "latecomet",
+  "name": "Latecomet",
+  "memory": "The bell rings when nobody expects it any more. Suddenly the room is twice as warm.",
+  "pal": { "a": "#4a6fd1", "b": "#ffe08a", "c": "#ee5f57", "d": "#2c3f86", "w": "#f6fbff", "o": "#c98b4e" },
+  "mat": "cloth",
+  "yaw": -6,
+  "spine": [0.36, 0.72],
+  "parts": [
+    {
+      "id": "body", "shape": "tube", "caps": [1, 1],
+      "path": [[-0.06, 0.95, 0], [0.12, 1.08, -0.07], [0.42, 1.27, -0.14], [0.76, 1.36, -0.18], [1.1, 1.56, -0.15]],
+      "r": [0.4, 0.36, 0.26, 0.16, 0.045], "c": ["a", "b", 0.42, 0.86], "mat": "flock", "nv": 22
+    },
+    {
+      "id": "torso", "shape": "lathe", "at": [0.02, 0, 0],
+      "prof": [[0, 0.2], [0.33, 0.2, 0.06], [0.35, 0.28, 0.05], [0.26, 0.6, 0.12], [0.18, 0.72, 0.06], [0, 0.74]],
+      "c": ["a-12", "a"], "mat": "flock", "deform": [["lean", -0.08, 0.03, 1.2]]
+    },
+    {
+      "id": "glow", "shape": "ball", "sq": 2.2, "at": [-0.13, 0.94, 0.25], "rot": [0, -8, 0], "r": [0.31, 0.295, 0.22],
+      "c": ["b-2", "b+24"], "mat": "ember"
+    },
+    {
+      "id": "trim", "shape": "ring", "at": [-0.12, 0.945, 0.25], "rot": [90, 0, -8], "R": [0.335, 0.32], "r": 0.078,
+      "c": "w", "mat": "flock", "flute": { "n": 15, "a": 0.12 }, "nu": 60
+    },
+    {
+      "id": "hem", "shape": "ring", "at": [0.02, 0.235, 0], "R": 0.33, "r": 0.06, "c": "w", "mat": "flock",
+      "flute": { "n": 16, "a": 0.1 }
+    },
+    {
+      "id": "snow", "shape": "fluff", "at": [-0.05, 1.335, -0.02], "rot": [4, 0, -16], "r": [0.24, 0.085, 0.2],
+      "bumps": 14, "amp": 0.24, "c": "w", "mat": "matte", "nu": 26, "nv": 12
+    },
+    {
+      "id": "streamA", "at": [0.2, 0.76, -0.12], "move": ["sway", 6, 0.7],
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, -0.02, 0], [0.32, 0.1, -0.05], [0.6, 0.22, -0.05], [0.9, 0.42, -0.02]],
+          "r": [0.1, 0.095, 0.066, 0.02], "c": ["a+20", "b", 0.1, 0.8], "mat": "satin"
+        }
+      ]
+    },
+    {
+      "id": "spark0", "shape": "slab", "out": "star", "size": [0.13, 0.13], "depth": 0.05, "bevel": 0.02,
+      "at": [1.06, 1.24, -0.1], "rot": [0, 0, 12], "c": "b+14", "mat": "glow", "loose": true
+    },
+    {
+      "id": "spark1", "shape": "slab", "out": "star", "size": [0.1, 0.1], "depth": 0.05, "bevel": 0.02,
+      "at": [0.82, 1.62, -0.12], "rot": [0, 0, -10], "c": "b+14", "mat": "glow", "loose": true
+    },
+    {
+      "id": "toggles",
+      "parts": [
+        {
+          "shape": "tube", "path": [[-0.09, 0.535, 0.3], [0.06, 0.54, 0.31]], "r": 0.03, "c": "o", "mat": "wood",
+          "nu": 9, "nv": 4
+        },
+        {
+          "shape": "tube", "path": [[-0.09, 0.4, 0.335], [0.06, 0.405, 0.345]], "r": 0.03, "c": "o", "mat": "wood",
+          "nu": 9, "nv": 4
+        }
+      ]
+    },
+    {
+      "use": "arm", "id": "armL", "mirror": false, "at": [-0.24, 0.58, 0.12], "rot": [30, 0, 62], "len": 0.29,
+      "r": 0.075, "c": "a", "handC": "c", "cuff": "w", "cheer": [0, 0, -40]
+    },
+    {
+      "id": "gift", "at": [0.31, 0.5, 0.27], "rot": [4, -14, -12],
+      "parts": [
+        { "shape": "ball", "sq": 7, "r": [0.175, 0.155, 0.155], "c": "c", "mat": "paper" },
+        { "shape": "ball", "sq": 7, "r": [0.038, 0.161, 0.161], "c": "b", "mat": "satin" },
+        { "use": "bow", "at": [0, 0.155, 0], "size": 0.14, "tails": 0, "c": "b" },
+        {
+          "shape": "slab", "out": "tag", "size": [0.09, 0.13], "depth": 0.016, "bevel": 0.006,
+          "at": [-0.1, 0.02, 0.165], "rot": [0, 0, 24], "c": "w", "mat": "paper"
+        }
+      ]
+    },
+    {
+      "use": "arm", "id": "armR", "mirror": false, "at": [0.24, 0.58, 0.12], "rot": [58, 0, -100], "len": 0.24,
+      "r": 0.075, "c": "a", "handC": "c", "cuff": "w"
+    },
+    {
+      "id": "bootL", "bone": "root", "at": [-0.2, 0, 0.1], "rot": [0, -28, 0],
+      "parts": [
+        {
+          "shape": "ball", "r": [0.115, 0.1, 0.17], "sq": [2.5, 2.3], "at": [0, 0.085, 0.05],
+          "deform": [["sit", 0.2, 0.1]], "c": "d", "mat": "rubber"
+        },
+        { "shape": "lathe", "prof": [[0.1, 0.06], [0.1, 0.24, 0.02], [0, 0.25]], "c": "d", "mat": "rubber", "nu": 16 }
+      ]
+    },
+    {
+      "id": "bootR", "bone": "root", "at": [0.24, 0.16, -0.12], "rot": [52, 24, 0],
+      "parts": [
+        {
+          "shape": "ball", "r": [0.115, 0.1, 0.17], "sq": [2.5, 2.3], "at": [0, 0, 0.05],
+          "deform": [["sit", 0.2, 0.1]], "c": "d", "mat": "rubber"
+        },
+        { "shape": "lathe", "prof": [[0.1, 0], [0.1, 0.18, 0.02], [0, 0.19]], "c": "d", "mat": "rubber", "nu": 16 }
+      ]
+    }
+  ],
+  "face": {
+    "on": "glow", "x": -0.14, "y": 0.965, "gap": 0.3,
+    "eye": { "kind": "round", "size": 0.18, "ink": "#27305c", "glow": "#6f8fe8" }, "mouth": "open", "happy": "laugh",
+    "mouthY": -0.115, "mouthSize": 0.09, "blush": "#ff8a6a"
+  },
+  "pose": { "head": [0, 0, 4], "body": [0, 0, 6] },
+  "life": { "speed": 1.2, "hop": 0.42 }
+}

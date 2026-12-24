@@ -1,7 +1,7 @@
 /** Weather to walk in. Loops of twenty seconds and more, quiet enough to forget about them. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { add, mix, mono, SAMPLE_RATE, samples, smooth, TAU } from '../dsp/basics.ts';
+import { add, loopSeconds, mix, mono, SAMPLE_RATE, samples, smooth, TAU } from '../dsp/basics.ts';
 import { highpass, lowpass, sweep } from '../dsp/filters.ts';
 import { drift, pinkNoise, whiteNoise } from '../dsp/noise.ts';
 import type { Random } from '../dsp/random.ts';
@@ -15,7 +15,7 @@ const SEAM = 2;
 
 /** Three winds: one in the trees, one around the corner of the house and one that whistles through the fence. */
 function wind(random: Random): Mono {
-  const seconds = 24;
+  const seconds = loopSeconds(24);
   const total = seconds + SEAM;
   const gusts = drift(random.fork('gusts'), seconds, 0.45, true);
   const flutter = drift(random.fork('flutter'), seconds, 2.6, true);
@@ -41,7 +41,7 @@ function wind(random: Random): Mono {
 
 /** Rain on a window: a soft curtain far away, and drops that hit the glass and the sill close to the ear. */
 function rain(random: Random): Mono {
-  const seconds = 24;
+  const seconds = loopSeconds(24);
   const curtain = pinkNoise(seconds + SEAM, random.fork('curtain'));
   highpass(lowpass(curtain, 9000, 0.5), 1300, 0.5);
   const slow = drift(random.fork('slow'), seconds, 0.3, true);
@@ -157,7 +157,7 @@ function sing(song: readonly Chirp[], random: Random, tune: number): Mono {
 
 /** A garden in the morning. Nobody sings at the same time for long. */
 function birds(random: Random): Mono {
-  const seconds = 28;
+  const seconds = loopSeconds(28);
   const near = mono(seconds + 4);
   const far = mono(seconds + 4);
   BIRDS.forEach((bird, b) => {
@@ -184,7 +184,7 @@ function birds(random: Random): Mono {
 
 /** Three crickets on a warm evening, each with its own pulse. Their high notes are kept soft. */
 function crickets(random: Random): Mono {
-  const seconds = 24;
+  const seconds = loopSeconds(24);
   const out = new Float32Array(samples(seconds));
   const singers = [
     { hz: 4150, pulses: 4, chirpsPerLoop: 58, level: 0.5 },
@@ -215,7 +215,7 @@ function crickets(random: Random): Mono {
 
 /** Falling snow has no sound. This is what one hears instead: everything else becoming quiet. */
 function snowHush(random: Random): Mono {
-  const seconds = 20;
+  const seconds = loopSeconds(20);
   const total = seconds + SEAM;
   const slow = drift(random.fork('slow'), seconds, 0.2, true);
   const hush = pinkNoise(total, random.fork('hush'));
@@ -229,7 +229,7 @@ function snowHush(random: Random): Mono {
 
 export const weatherSounds = {
   'weather-wind': loopEffect(-34, wind),
-  'weather-rain': loopEffect(-34, rain),
+  'weather-rain': loopEffect(-34, rain, 1.1),
   'weather-birds': loopEffect(-33, birds),
   'weather-crickets': loopEffect(-37, crickets),
   'weather-snow': loopEffect(-38, snowHush),

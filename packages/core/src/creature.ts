@@ -1,10 +1,11 @@
 /** Rules about one owned creature. */
-import type { ElementId, SpeciesId } from './ids.ts';
+
+import { BALANCE } from './balance.ts';
 import type { GameContent, GlowUp, Species } from './content-types.ts';
+import type { ElementId, SpeciesId } from './ids.ts';
+import { hash32 } from './rng.ts';
 import type { Creature, OfferedCreature, PlayerState, SizeClass, SpawnKind } from './state.ts';
 import type { Clock } from './time.ts';
-import { BALANCE } from './balance.ts';
-import { hash32 } from './rng.ts';
 import { daypart } from './time.ts';
 
 /** 0-5 full hearts from friendship points. */
@@ -50,7 +51,10 @@ export const levelCost = (level: number): { thread: number; buttons: number } =>
 
 /** Creatures cannot be more than this ahead of their keeper. */
 export const levelLimit = (keeperLevel: number): number =>
-  Math.min(BALANCE.creature.maxLevel, BALANCE.creature.levelLimitBase + keeperLevel * BALANCE.creature.levelLimitPerKeeper);
+  Math.min(
+    BALANCE.creature.maxLevel,
+    BALANCE.creature.levelLimitBase + keeperLevel * BALANCE.creature.levelLimitPerKeeper,
+  );
 
 /** Level of a creature that joins on a walk: farther out and later on they bring more along. */
 export const joinLevel = (keeperLevel: number, ring: number): number => {
@@ -93,7 +97,8 @@ export function glowUpCheck(
             : part === 'day' || part === 'dawn';
     when = { need: glowUp.when, ok };
   }
-  const ready = hearts.have >= hearts.need && thread.have >= thread.need && (!item || item.have > 0) && (!when || when.ok);
+  const ready =
+    hearts.have >= hearts.need && thread.have >= thread.need && (!item || item.have > 0) && (!when || when.ok);
   return { glowUp, hearts, thread, ...(item ? { item } : {}), ...(when ? { when } : {}), ready };
 }
 

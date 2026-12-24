@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { revealed } from '../../src/ui/game/reveal.ts';
+import { clearToasts, dropToast, stayFor, toast, useToasts } from '../../src/ui/shell/toasts.ts';
+import { titleLook } from '../../src/ui/surfaces/title-look.ts';
+import { shortNumber } from '../../src/ui/text/short-number.ts';
+
+describe('numbers in the HUD', () => {
+  it('never get longer than six characters', () => {
+    expect([0, 950, 9_999, 10_000, 12_345, 999_999, 1_000_000, 12_345_678].map((n) => shortNumber(n))).toEqual([
+      '0',
+      '950',
+      '9999',
+      '10k',
+      '12.3k',
+      '999.9k',
+      '1M',
+      '12.3M',
+    ]);
+    for (let n = 1; n < 1e9; n = n * 3 + 1) expect(shortNumber(n).length, String(n)).toBeLessThanOrEqual(6);
+  });
+  it('never promise more than there is', () => {
+    expect(shortNumber(19_999)).toBe('19.9k');
+  });
+});
+
+describe('text that is being told', () => {
+  it('stops after whole words and ends completely', () => {
+    const text = 'Look, it shines!';
+    expect(text.slice(0, revealed(text, 0))).toBe('Look,');
+    expect(text.slice(0, revealed(text, 6))).toBe('Look, it');
+    expect(revealed(text, 11)).toBe(text.length);
+    expect(revealed(text, 999)).toBe(text.length);
+    expect(revealed('', 0)).toBe(0);
+  });
+});
+
+describe('small notes', () => {
+  beforeEach(clearToasts);
+  const texts = (): string[] => useToasts.getState().waiting.map(({ text }) => text);
+
+  it('come one after the other', () => {
+    toast({ text: 'one' });
+    toast({ text: 'two' });
+    expect(texts()).toEqual(['one', 'two']);
+    dropToast(useToasts.getState().waiting[0]!.id);
+    expect(texts()).toEqual(['two']);
+  });
+  it('replace each other when they are about the same thing', () => {
+    toast({ text: 'Level 2', key: 'level' });
+    toast({ text: 'other' });
+    const { id } = useToasts.getState().waiting[0]!;
+    toast({ text: 'Level 3', key: 'level' });
+    expect(texts()).toEqual(['Level 3', 'other']);
+    expect(useToasts.getState().waiting[0]!.id).toBe(id);
+  });
+  it('do not pile up', () => {
+    for (let i = 0; i < 12; i++) toast({ text: `note ${i}` });
+    expect(texts()).toHaveLength(5);
+  });
+  it('stay long enough to be read aloud, shorter when others are waiting', () => {
+    const text = 'Your pot is ready. Somebody wants to come out!';
+    expect(stayFor(text, 1)).toBeGreaterThan(3500);
+    expect(stayFor(text, 3)).toBeLessThan(stayFor(text, 1));
+    expect(stayFor('x'.repeat(500), 1)).toBeLessThanOrEqual(6500);
+  });
+});
+
+describe('names of places', () => {
+  it('one word is big and shrinks if it must, it never breaks in the middle', () => {
+    for (const name of ['Garden', 'Drippopotamus', 'Telodijenchufe'])
+      expect(titleLook(name)).toMatchObject({ kind: 'title', lines: 1 });
+  });
+  it('a sentence gets more lines, and a very long one the room of the picture', () => {
+    expect(titleLook('Dreamlight Library')).toEqual({ kind: 'heading', lines: 3, icon: true });
+    expect(titleLook('La hora del cuento en diez segundos')).toEqual({ kind: 'heading', lines: 3, icon: false });
+  });
+  it('two short words stay big', () => {
+    expect(titleLook('Puddle Harbor').kind).toBe('title');
+  });
+});

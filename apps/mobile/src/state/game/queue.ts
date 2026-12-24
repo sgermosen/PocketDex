@@ -78,6 +78,16 @@ export class CommandQueue {
     return after;
   }
 
+  /**
+   * The clock of this phone was ahead and has been corrected: nothing that is waiting can have happened later than now,
+   * and the server refuses what comes from the future. Returns whether anything was changed.
+   */
+  noLaterThan(now: number): boolean {
+    const early = this.entries.filter((e) => e.at > now);
+    for (const entry of early) entry.at = now;
+    return early.length > 0;
+  }
+
   /** The next commands for the server. From now on they stay as they are. */
   take(max: number): QueuedCommand[] {
     const batch = this.entries.slice(0, max);

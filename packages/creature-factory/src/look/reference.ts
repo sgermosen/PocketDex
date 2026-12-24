@@ -115,7 +115,7 @@ export const REFERENCE: Record<string, () => string> = {
   kit: () => joined(DRAWERS.map(([title, parts]) => `#### ${title}\n\n${joined(Object.entries(parts).map(kitPart))}`)),
   face: () => table(FACE),
   eye: () => table(EYE),
-  eyes: () => rows('Kind of eye', Object.entries(EYES).map(([name, e]) => [name, e.about])),
+  eyes: () => rows('Kind of eye', Object.entries(EYES).map(([name, e]) => [name, e.about ?? ''])),
   mouths: () => rows('Mouth', Object.entries(MOUTHS).map(([name, m]) => [name, m.about])),
   stickers: () => table(STICKER),
   moves: () =>
@@ -127,13 +127,14 @@ export const REFERENCE: Record<string, () => string> = {
   life: () => table(LIFE),
 };
 
-const BLOCK = /(<!-- reference: (\w+) -->\n)[\s\S]*?(\n<!-- end -->)/g;
+const BLOCK = /(<!-- reference: (\w+) -->\n)[\s\S]*?(<!-- end -->)/g;
 
-/** Writes the reference between its markers and leaves everything else alone. */
-export function updateReference(readme: string): string {
+/** Writes the reference between its markers and leaves everything else alone. `example` is the recipe of the walk-through. */
+export function updateReference(readme: string, example: string): string {
   return readme.replace(BLOCK, (_all, start: string, name: string, end: string) => {
+    if (name === 'walkthrough') return `${start}\`\`\`json\n${example.trim()}\n\`\`\`\n${end}`;
     const make = REFERENCE[name];
     if (!make) throw new Error(`The README asks for an unknown reference "${name}"`);
-    return start + make() + end;
+    return `${start}${make()}\n${end}`;
   });
 }

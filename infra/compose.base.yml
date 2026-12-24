@@ -76,6 +76,8 @@ services:
       - --max_connections=100
       - --log_min_duration_statement=1000
       - --log_parameter_max_length=0
+      # stops the work of a process that is gone
+      - --client_connection_check_interval=10s
     volumes:
       - db-data:/var/lib/postgresql
       - ./postgres:/docker-entrypoint-initdb.d:ro

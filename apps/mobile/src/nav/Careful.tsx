@@ -37,7 +37,18 @@ export class Careful extends Component<CarefulProps, CarefulState> {
 }
 
 /** "I tripped. Again?" */
-export function Tripped({ code, onAgain, onHome }: { code: string; onAgain: () => void; onHome?: (() => void) | undefined }) {
+export function Tripped({
+  code,
+  unsure = false,
+  onAgain,
+  onHome,
+}: {
+  code: string;
+  /** The phone could not even be read. Then we must not promise that everything is safe. */
+  unsure?: boolean;
+  onAgain: () => void;
+  onHome?: (() => void) | undefined;
+}) {
   const t = useText();
   return (
     <Page
@@ -46,8 +57,24 @@ export function Tripped({ code, onAgain, onHome }: { code: string; onAgain: () =
       testID="tripped"
       footer={
         <>
-          <Button label={t('common.button.tryAgain')} icon="sign-again" size="big" wide onPress={onAgain} testID="tripped-again" />
-          {onHome ? <Button label={t('common.button.home')} icon="home" kind="quiet" wide onPress={onHome} testID="tripped-home" /> : null}
+          <Button
+            label={t('common.button.tryAgain')}
+            icon="sign-again"
+            size="big"
+            wide
+            onPress={onAgain}
+            testID="tripped-again"
+          />
+          {onHome ? (
+            <Button
+              label={t('common.button.home')}
+              icon="home"
+              kind="quiet"
+              wide
+              onPress={onHome}
+              testID="tripped-home"
+            />
+          ) : null}
         </>
       }
     >
@@ -56,7 +83,7 @@ export function Tripped({ code, onAgain, onHome }: { code: string; onAgain: () =
         <Words kind="title" align="center">
           {t('shell.tripped.title')}
         </Words>
-        <Words align="center">{t('shell.tripped.text')}</Words>
+        {unsure ? null : <Words align="center">{t('shell.tripped.text')}</Words>}
         <Words kind="label" color="soft" align="center" selectable testID="tripped-code">
           {t('shell.tripped.code', { code })}
         </Words>
@@ -65,4 +92,6 @@ export function Tripped({ code, onAgain, onHome }: { code: string; onAgain: () =
   );
 }
 
-const styles = StyleSheet.create({ middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium } });
+const styles = StyleSheet.create({
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+});

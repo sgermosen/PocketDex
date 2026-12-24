@@ -6,7 +6,7 @@ import type { Vec2 } from '@game/core';
 import type { Areas, Ground } from '../map/ground.ts';
 
 /** Extra nodes around the chunk, so that smoothing and slopes know what comes next. */
-const MARGIN = 5;
+const MARGIN = 6;
 /** Farther away than this from the border only "far" is known. */
 const REACH_M = 9;
 
@@ -215,9 +215,9 @@ export class Grid {
 
   /**
    * Fills up islands of only a few nodes: scraps between two streets that would only look like dirt. The margin is
-   * wider than `most` nodes, so that neighbouring chunks agree about every scrap at their border.
+   * wider than `most` nodes, also after smoothing, so that neighbouring chunks agree about every scrap at their border.
    */
-  dropScraps(f: Field, most = MARGIN - 1): Field {
+  dropScraps(f: Field, most = MARGIN - 2): Field {
     const { n } = this;
     const seen = new Uint8Array(f.length);
     const group: number[] = [];

@@ -8,8 +8,10 @@
 export const NIGHT = '#171a3a';
 export const AFTERNOON = ['#ffe3a6', '#ffbe6b', '#f28a56'];
 
-const FLAME = 'M494 92C512 178 676 262 676 420C676 536 602 612 500 612S324 536 324 420C324 332 386 302 404 224C434 240 448 260 454 286C482 234 496 170 494 92Z';
-const CORE = 'M500 262C522 320 622 362 622 458C622 532 570 576 500 576S378 532 378 458C378 406 418 386 434 340C454 352 462 364 468 380C486 346 498 308 500 262Z';
+const FLAME =
+  'M494 92C512 178 676 262 676 420C676 536 602 612 500 612S324 536 324 420C324 332 386 302 404 224C434 240 448 260 454 286C482 234 496 170 494 92Z';
+const CORE =
+  'M500 262C522 320 622 362 622 458C622 532 570 576 500 576S378 532 378 458C378 406 418 386 434 340C454 352 462 364 468 380C486 346 498 308 500 262Z';
 
 const defs = `
 <radialGradient id="night" cx=".5" cy=".6" r=".64"><stop offset="0" stop-color="#4d86b8"/><stop offset=".5" stop-color="#2c5590"/><stop offset="1" stop-color="#18285f"/></radialGradient>
@@ -30,7 +32,8 @@ const defs = `
 const spark = (x, y, r, opacity = 1) =>
   `<path d="M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z" fill="#fff6d6" opacity="${opacity}"/>`;
 
-const eye = (x) => `<ellipse cx="${x}" cy="452" rx="33" ry="43" fill="#2b2540"/><circle cx="${x - 10}" cy="434" r="13" fill="#fff"/><circle cx="${x + 11}" cy="468" r="6" fill="#fff" opacity=".85"/>`;
+const eye = (x) =>
+  `<ellipse cx="${x}" cy="452" rx="33" ry="43" fill="#2b2540"/><circle cx="${x - 10}" cy="434" r="13" fill="#fff"/><circle cx="${x + 11}" cy="468" r="6" fill="#fff" opacity=".85"/>`;
 
 /** The flame with its face. */
 const wick = `
@@ -67,7 +70,8 @@ ${wick}
 <path d="M786 520C770 590 730 650 676 692" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".45"/>`;
 
 /** @param {number} size @param {string} inner */
-const svg = (size, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024"><defs>${defs}</defs>${inner}</svg>`;
+const svg = (size, inner) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024"><defs>${defs}</defs>${inner}</svg>`;
 /** Puts the globe into the 1024 square: share = its height. */
 const placed = (share, dy = 0) => {
   const k = (1024 * share) / 876;
@@ -81,7 +85,8 @@ const light = `
 const dark = `
 <defs><radialGradient id="dark" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="#2c3470"/><stop offset="1" stop-color="${NIGHT}"/></radialGradient></defs>
 <rect width="1024" height="1024" fill="url(#dark)"/>`;
-const ground = (y, width, colour, opacity) => `<ellipse cx="520" cy="${y}" rx="${width}" ry="34" fill="${colour}" opacity="${opacity}" filter="url(#soft24)"/>`;
+const ground = (y, width, colour, opacity) =>
+  `<ellipse cx="520" cy="${y}" rx="${width}" ry="34" fill="${colour}" opacity="${opacity}" filter="url(#soft24)"/>`;
 
 /** One colour on nothing: Android's themed icons and the sign in the status bar. */
 const outline = `
@@ -92,13 +97,32 @@ const outline = `
 const k = (1024 * 0.6) / 876;
 export const PICTURES = {
   // App Store and home screen of iPhones: no transparency, the system cuts the corners
-  'icon.png': { size: 1024, opaque: true, svg: svg(1024, `${light}${ground(940, 330, '#8a3512', 0.55)}${placed(0.84, 6)}`) },
+  'icon.png': {
+    size: 1024,
+    opaque: true,
+    svg: svg(1024, `${light}${ground(940, 330, '#8a3512', 0.55)}${placed(0.84, 6)}`),
+  },
   'icon-dark.png': { size: 1024, svg: svg(1024, `${dark}${ground(940, 330, '#05060f', 0.6)}${placed(0.84, 6)}`) },
-  'icon-tinted.png': { size: 1024, opaque: true, svg: svg(1024, `<rect width="1024" height="1024" fill="#000"/><g style="filter:grayscale(1) contrast(1.12) brightness(1.12)">${placed(0.84, 6)}</g>`) },
+  'icon-tinted.png': {
+    size: 1024,
+    opaque: true,
+    svg: svg(
+      1024,
+      `<rect width="1024" height="1024" fill="#000"/><g style="filter:grayscale(1) contrast(1.12) brightness(1.12)">${placed(0.84, 6)}</g>`,
+    ),
+  },
   // Android cuts any shape out of the inner two thirds
   'adaptive-foreground.png': { size: 1024, svg: svg(1024, `${ground(772, 190, '#8a3512', 0.5)}${placed(0.55, 0)}`) },
   'adaptive-background.png': { size: 1024, opaque: true, svg: svg(1024, light) },
-  'adaptive-monochrome.png': { size: 1024, stencil: true, svg: svg(1024, `<g transform="translate(${512 - 500 * k} ${512 - 492 * k}) scale(${k})">${outline}</g>`) },
+  'adaptive-monochrome.png': {
+    size: 1024,
+    stencil: true,
+    svg: svg(1024, `<g transform="translate(${512 - 500 * k} ${512 - 492 * k}) scale(${k})">${outline}</g>`),
+  },
   'splash.png': { size: 768, svg: svg(768, placed(0.9, 0)) },
-  'notification.png': { size: 96, stencil: true, svg: svg(96, `<g transform="translate(-40 -26) scale(1.1)">${outline}</g>`) },
+  'notification.png': {
+    size: 96,
+    stencil: true,
+    svg: svg(96, `<g transform="translate(-40 -26) scale(1.1)">${outline}</g>`),
+  },
 };

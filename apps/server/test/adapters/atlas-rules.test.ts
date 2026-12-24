@@ -208,6 +208,7 @@ describe('the question for the server', () => {
               ],
             ),
       ),
+      ['waterway', 'ditch'],
       ['natural', 'wetland'],
       ['natural', 'coastline'],
       ['leisure', 'playground'],

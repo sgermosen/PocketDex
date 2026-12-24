@@ -37,7 +37,7 @@ export function recipeOf(id: AudioId): string {
 const TOOLS = ['files/encode.ts', 'mix/mixer.ts', 'dsp/loudness.ts', 'dsp/dynamics.ts'].map((file) =>
   join(SOURCES, file),
 );
-const OWN = ['files/render.ts', 'files/measure.ts'].map((file) => join(SOURCES, file));
+const OWN = ['files/render.ts', 'files/make.ts', 'files/measure.ts'].map((file) => join(SOURCES, file));
 
 const contents = new Map<string, string>();
 const contentOf = (file: string): string => {

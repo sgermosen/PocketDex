@@ -76,11 +76,27 @@ export function Toy({
       {...(onLongPress ? { onLongPress } : {})}
       style={[styles.touch, { borderRadius: round, paddingBottom: thick, opacity: disabled ? 0.55 : 1 }, style]}
     >
-      <View style={[styles.lip, { top: thick, borderRadius: round, backgroundColor: colour.lip, borderColor: colour.rim, boxShadow: disabled || thick === 0 ? 'none' : SHADOW.toy }]} />
+      <View
+        style={[
+          styles.lip,
+          {
+            top: thick,
+            borderRadius: round,
+            backgroundColor: colour.lip,
+            borderColor: colour.rim,
+            boxShadow: disabled || thick === 0 ? 'none' : SHADOW.toy,
+          },
+        ]}
+      />
       <Animated.View
         style={[
           styles.face,
-          { borderRadius: round, backgroundColor: colour.face, borderColor: colour.rim, boxShadow: `inset 0px 3px 0px ${colour.light}, inset 0px -4px 0px ${colour.shade}` },
+          {
+            borderRadius: round,
+            backgroundColor: colour.face,
+            borderColor: colour.rim,
+            boxShadow: `inset 0px 3px 0px ${colour.light}, inset 0px -4px 0px ${colour.shade}`,
+          },
           faceStyle,
           face,
         ]}

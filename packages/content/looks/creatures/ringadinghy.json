@@ -1,0 +1,54 @@
+{
+  "id": "ringadinghy",
+  "name": "Ringadinghy",
+  "memory": "One of us rowed, the other one sang, and the boat went round and round until lunch.",
+  "pal": { "a": "#3a8f63", "b": "#e8b34a", "q": "#8ed8ee", "w": "#fffdf7", "r": "#f0604f", "d": "#b98452", "k": "#14342a", "t": "#f6d9b0" },
+  "mat": "wood",
+  "yaw": -24,
+  "spine": [0.3, 0.8],
+  "life": { "speed": 1.25, "sway": 1.7, "hop": 0.26 },
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "prof": [[0, 0.02], [0.22, 0.04, 0.08], [0.46, 0.3, 0.16], [0.56, 0.62, 0.1], [0.58, 0.86, 0.015], [0.53, 0.87, 0.01], [0.5, 0.64, 0.05], [0.36, 0.5, 0.05], [0, 0.48]],
+      "stretch": [1, 1, 1.28], "c": ["a-8", "a+8"], "deform": [["lean", 0, 0.06, 2]], "bands": [[0.62, 1, "d-6"]],
+      "paint": [{ "p": "planks", "c": "a-26", "n": 9, "lying": true, "a": 0.8 }]
+    },
+    { "id": "gunwale", "shape": "ring", "R": [0.56, 0.72], "r": 0.045, "asp": [1, 0.8], "at": [0, 0.865, 0.055], "c": "b", "mat": "metal", "bone": "body" },
+    { "id": "bench", "bone": "body", "shape": "slab", "out": "rect", "radius": 0.03, "size": [1.06, 0.3], "depth": 0.06, "bevel": 0.02, "at": [0, 0.8, -0.12], "rot": [-90, 0, 0], "c": "d+10", "mat": "wood" },
+    {
+      "id": "tin", "bone": "body", "at": [0.0, 0.83, -0.12], "move": ["hopper", 0.5],
+      "parts": [
+        { "shape": "lathe", "prof": [[0, 0], [0.24, 0, 0.02], [0.24, 0.3, 0.02], [0, 0.31]], "c": "t", "mat": "gloss", "paint": [{ "p": "dots", "c": "r", "shape": "flower", "nu": 8, "nv": 1, "r": 0.045, "v": [0.45, 0.75] }] },
+        { "shape": "lathe", "prof": [[0, 0.28], [0.258, 0.28, 0.01], [0.258, 0.35, 0.03], [0, 0.39]], "c": "r", "mat": "gloss" },
+        { "shape": "ball", "r": [0.05, 0.045, 0.05], "at": [0, 0.41, 0], "c": "b", "mat": "metal" },
+        { "shape": "ring", "R": 0.3, "r": 0.085, "at": [0.0, 0.12, 0], "rot": [7, 0, -5], "c": "w", "mat": "gloss", "paint": [{ "p": "stripes", "c": "r", "n": 4, "w": 0.4, "shift": 0.05 }] }
+      ]
+    },
+    {
+      "id": "armR", "bone": "body", "at": [0.56, 0.74, 0.3], "joint": true, "move": ["sway", 12, 0.5, 0, 0], "cheer": [0, 0, 24],
+      "parts": [
+        { "shape": "tube", "path": [[-0.04, 0, 0], [0.12, 0.02, 0.05], [0.2, 0.14, 0.08]], "r": [0.075, 0.068, 0.095], "c": "a+4", "mat": "vinyl" },
+        { "id": "oar", "shape": "tube", "path": [[0.02, 0.5, 0.0], [0.22, 0.14, 0.09], [0.46, -0.3, 0.2]], "r": [0.036, 0.038, 0.036], "c": "d+16" },
+        { "id": "blade", "shape": "slab", "out": [[-0.5, -0.5, 0.2], [0.5, -0.5, 0.2], [0.42, 0.2, 0.2], [0.14, 0.5, 0.06], [-0.14, 0.5, 0.06], [-0.42, 0.2, 0.2]], "size": [0.2, 0.42], "depth": 0.05, "bevel": 0.02, "at": [0.555, -0.475, 0.245], "rot": [0, -24, 28], "c": "d+16", "bands": [[0, 0.3, "b"]] }
+      ]
+    },
+    {
+      "id": "armL", "bone": "body", "at": [-0.56, 0.72, 0.3], "joint": true, "move": ["sway", 8, 0.7, 0.3, 2], "cheer": [0, 0, -40],
+      "parts": [
+        { "shape": "tube", "path": [[0.04, 0, 0], [-0.17, -0.03, 0.08], [-0.27, 0.16, 0.16]], "r": [0.075, 0.066, 0.062], "c": "a+4", "mat": "vinyl" },
+        { "shape": "ball", "r": [0.115, 0.045, 0.1], "at": [-0.3, 0.215, 0.18], "rot": [12, 0, 16], "c": "a+10", "mat": "vinyl" },
+        { "shape": "ball", "r": [0.036, 0.065, 0.036], "at": [-0.2, 0.25, 0.2], "rot": [0, 0, -24], "c": "a+10", "mat": "vinyl" }
+      ]
+    },
+    { "id": "pond", "bone": "root", "shape": "ball", "at": [0, 0.06, 0.02], "r": [0.98, 0.06, 1.0], "c": "q-6", "mat": "jelly" },
+    { "id": "waves", "bone": "ground", "move": ["spin", 0, 0.09, 0, 1], "parts": [
+      { "shape": "ring", "R": 0.9, "r": 0.12, "asp": [0.9, 0.95], "at": [0, 0.1, 0], "flute": { "n": 9, "a": 0.42 }, "c": "q", "mat": "jelly" },
+      { "shape": "ring", "R": 0.66, "r": 0.06, "asp": [1, 0.8], "at": [0, 0.13, 0], "flute": { "n": 9, "a": 0.4 }, "c": "w", "mat": "cream" }
+    ] }
+  ],
+  "face": {
+    "y": 0.64, "gap": 0.42, "eye": { "kind": "bean", "size": 0.165, "ink": "k", "glow": "#ffcf5a" },
+    "mouth": "laugh", "mouthY": -0.21, "mouthSize": 0.14, "blush": "#ff9a7c", "blushX": 0.32, "blushY": -0.1
+  },
+  "pose": { "head": [0, 0, 6] }
+}

@@ -2,7 +2,6 @@
   "id": "puddlepup",
   "name": "Puddlepup",
   "memory": "You had new boots. There was one puddle. Nobody could have stopped you.",
-  "detail": 0.821,
   "pal": { "a": "#3fa7ea", "b": "#ffc62e", "c": "#5fb553", "d": "#1f4f86", "e": "#b6ecff" },
   "mat": "jelly",
   "yaw": -18,

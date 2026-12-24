@@ -14,6 +14,11 @@
   min-height: calc(100vh - var(--note-height));
 }
 
+/* Only there for screen readers: top bar and navigation take their own places in the page. */
+.shell-head {
+  display: contents;
+}
+
 .skip-link {
   position: fixed;
   top: 8px;
@@ -163,6 +168,10 @@
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.me-mail > a:not(:hover) {
+  text-decoration: none;
 }
 
 .me-role {
@@ -349,10 +358,16 @@
       visibility 0.18s;
   }
 
+  /* Visible at once, because the keyboard goes there at once. */
   .sidebar[data-open="true"] {
     visibility: visible;
     box-shadow: var(--shadow-dialog);
     transform: none;
+    transition: transform 0.18s ease-out;
+  }
+
+  :root:has(.sidebar-scrim) {
+    overflow: hidden;
   }
 
   .sidebar-scrim {

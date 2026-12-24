@@ -1,0 +1,123 @@
+import { content } from '@game/content';
+import type { GameEvent, PlayerState } from '@game/core';
+import { newPlayer } from '@game/core';
+import { createTranslator } from '@game/i18n';
+import { describe, expect, it, vi } from 'vitest';
+import type { ScreenId } from '../../src/contracts/nav.ts';
+import type { Scene } from '../../src/fx/reactions.ts';
+import { answerTo, REACTIONS, UNDISTURBED } from '../../src/fx/reactions.ts';
+import { isIconName } from '../../src/ui/icons/names.ts';
+
+const player = newPlayer(content, { id: 'p1', now: 0, guest: true });
+const friend = { uid: 'c1', speciesId: content.species[0]!.id, level: 3 } as PlayerState['creatures'][string];
+const scene = (screen: ScreenId = 'globe'): Scene => ({
+  content,
+  player: { ...player, creatures: { c1: friend } },
+  t: createTranslator('en'),
+  screen,
+  open: vi.fn() as Scene['open'],
+  go: vi.fn() as Scene['go'],
+});
+const stage = content.realms[0]!.stages[0]!;
+
+describe('answers to what happens in the game', () => {
+  it('rewards fly to their place and are heard', () => {
+    const { fly, sounds, touch } = answerTo(
+      [
+        { type: 'light', amount: 4, reason: 'walk' },
+        { type: 'wallet', currency: 'buttons', amount: 25, reason: 'quest' },
+        { type: 'wallet', currency: 'thread', amount: 8, reason: 'quest' },
+      ] as GameEvent[],
+      scene(),
+    );
+    expect(fly.map(({ to, amount }) => [to, amount])).toEqual([
+      ['light', 4],
+      ['buttons', 25],
+      ['thread', 8],
+    ]);
+    expect(sounds.map(({ id }) => id)).toEqual(['buttons-in-jar', 'thread-gained']);
+    expect(touch).toBe('light');
+  });
+
+  it('spending is silent: the button that was pressed has already answered', () => {
+    const { fly, sounds, notes } = answerTo(
+      [
+        { type: 'wallet', currency: 'buttons', amount: -25, reason: 'shop' },
+        { type: 'light', amount: -2, reason: 'encounter' },
+      ] as GameEvent[],
+      scene(),
+    );
+    expect([fly, sounds, notes]).toEqual([[], [], []]);
+  });
+
+  it('never more than two sounds and one tick in the hand at once', () => {
+    const events = [
+      { type: 'level.up', level: 4 },
+      { type: 'item', id: content.items[0]!.id, qty: 1 },
+      { type: 'light', amount: 4, reason: 'walk' },
+      { type: 'stage.cleared', stage: stage.id },
+      { type: 'creature.joined', creature: friend },
+    ] as GameEvent[];
+    const { sounds, touch, fx, notes } = answerTo(events, scene());
+    expect(sounds.map(({ id }) => id)).toEqual(['level-up', 'goal-reached']);
+    expect(touch).toBe('success');
+    // confetti is bigger than a burst of light
+    expect(fx).toBe('confetti');
+    expect(notes.map(({ text }) => text)).toEqual([
+      'Keeper level 4!',
+      expect.stringContaining(stage.title),
+      expect.stringContaining(content.species[0]!.name),
+    ]);
+  });
+
+  it('a note does not repeat what the screen already shows', () => {
+    const up = [{ type: 'creature.level', uid: 'c1', level: 4 }] as GameEvent[];
+    expect(answerTo(up, scene('globe')).notes).toHaveLength(1);
+    expect(answerTo(up, scene('creature')).notes).toEqual([]);
+    const ready = [{ type: 'pot.ready', pot: 0 }] as unknown as GameEvent[];
+    expect(answerTo(ready, scene('garden')).notes).toEqual([]);
+    const s = scene('globe');
+    answerTo(ready, s).notes[0]?.onPress?.();
+    expect(s.go).toHaveBeenCalledWith('garden');
+  });
+
+  it('a nickname is used when a creature has one', () => {
+    const s = scene();
+    s.player.creatures.c1!.nickname = 'Pancake';
+    expect(answerTo([{ type: 'creature.level', uid: 'c1', level: 4 }] as GameEvent[], s).notes[0]?.text).toContain(
+      'Pancake',
+    );
+    delete s.player.creatures.c1!.nickname;
+  });
+
+  it('leaves the moments of an encounter to the encounter', () => {
+    for (const type of ['purified', 'slipped', 'glowup', 'match.result', 'together', 'outing.ended'])
+      expect(REACTIONS, type).not.toHaveProperty([type]);
+    expect(Object.keys(REACTIONS).filter((type) => type.startsWith('encounter'))).toEqual([]);
+    expect(UNDISTURBED.has('encounter')).toBe(true);
+    expect(UNDISTURBED.has('globe')).toBe(false);
+  });
+
+  it('every item of the game flies with a picture of its own', () => {
+    const events = content.items.map(({ id }) => ({ type: 'item', id, qty: 1 })) as GameEvent[];
+    const { fly } = answerTo(events, scene());
+    expect(fly).toHaveLength(content.items.length);
+    fly.forEach(({ icon }, i) => {
+      expect(isIconName(icon), content.items[i]!.id).toBe(true);
+      if (content.items[i]!.icon !== 'gift') expect(icon, content.items[i]!.id).not.toBe('gift');
+    });
+  });
+
+  it('works in every language', () => {
+    const events = [
+      { type: 'level.up', level: 4 },
+      { type: 'walk.goal' },
+      { type: 'sleepy' },
+      { type: 'chime' },
+      { type: 'charm.mastery', element: 'cozy' },
+    ] as unknown as GameEvent[];
+    const { notes } = answerTo(events, { ...scene(), t: createTranslator('es') });
+    expect(notes).toHaveLength(5);
+    for (const { text } of notes) expect(text).not.toMatch(/shell\.|common\.|\{|\}/);
+  });
+});

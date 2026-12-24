@@ -2,8 +2,9 @@
  * Flat-earth geometry for a globe of at most 2 km radius.
  * World axes in metres: x grows to the east, y grows to the north.
  */
-import type { Ring } from './ids.ts';
+
 import { BALANCE } from './balance.ts';
+import type { Ring } from './ids.ts';
 
 export interface LatLng {
   lat: number;

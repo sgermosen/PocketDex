@@ -40,7 +40,7 @@ export const giggle = (times: number, top = 6): Syllable[] =>
   );
 
 /** Three takes per mood. */
-export const PHRASES: Record<(typeof SOUND_GROUPS)['voice'][number], { voice: Voice; takes: Syllable[][] }> = {
+const PHRASES: Record<(typeof SOUND_GROUPS)['voice'][number], { voice: Voice; takes: Syllable[][] }> = {
   'voice-grumpy': {
     voice: GRUMPY,
     takes: [
@@ -150,7 +150,7 @@ const LEVELS: Partial<Record<keyof typeof PHRASES, number>> = {
 };
 
 /** A voice in the garden air, not in a cupboard. */
-export const voiced = (voice: Voice, syllables: Syllable[], random: Random): Mono => {
+const voiced = (voice: Voice, syllables: Syllable[], random: Random): Mono => {
   const sound = speak(voice, syllables, random);
   return new Canvas(sound.length / 44_100 + 0.35).put(sound).room('near', 0.16).done(140);
 };

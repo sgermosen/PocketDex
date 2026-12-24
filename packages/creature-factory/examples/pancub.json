@@ -2,7 +2,6 @@
   "id": "pancub",
   "name": "Pancub",
   "memory": "The first one always comes out wonky. It is also the one everybody wants.",
-  "detail": 1.118,
   "pal": { "a": "#edbd78", "b": "#fff0cf", "c": "#9a5526", "d": "#ffd75e" },
   "mat": "matte",
   "yaw": -14,

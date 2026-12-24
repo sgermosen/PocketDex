@@ -33,21 +33,47 @@ export function Particles(props: ParticlesProps) {
       style={[StyleSheet.absoluteFill, props.style]}
       pointerEvents="none"
       aria-hidden
-      onLayout={({ nativeEvent: { layout } }) => setBox((old) => (old && old.width === layout.width && old.height === layout.height ? old : { width: layout.width, height: layout.height }))}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setBox((old) =>
+          old && old.width === layout.width && old.height === layout.height
+            ? old
+            : { width: layout.width, height: layout.height },
+        )
+      }
     >
       {box && box.width > 0 && box.height > 0 ? <Field {...props} width={box.width} height={box.height} /> : null}
     </View>
   );
 }
 
-function Field({ recipe, tints, at, share = 1, onDone, width, height }: ParticlesProps & { width: number; height: number }) {
+function Field({
+  recipe,
+  tints,
+  at,
+  share = 1,
+  onDone,
+  width,
+  height,
+}: ParticlesProps & { width: number; height: number }) {
   const { calm } = useTheme();
   const count = Math.max(1, Math.round(recipe.count * share * (calm ? 0.35 : 1)));
   const { move, seconds } = recipe;
-  const stage = useMemo((): Stage => ({ width, height, x: at?.x ?? width / 2, y: at?.y ?? height / 2 }), [width, height, at?.x, at?.y]);
-  const transforms = useSharedValue<SkRSXform[]>(useMemo(() => Array.from({ length: count }, () => Skia.RSXform(0, 0, 0, 0)), [count]));
-  const cells = useSharedValue<SkHostRect[]>(useMemo(() => Array.from({ length: count }, () => Skia.XYWHRect(0, 0, CELL, CELL)), [count]));
-  const colours = useSharedValue<SkColor[]>(useMemo(() => Array.from({ length: count }, (_, i) => Skia.Color(tints[i % tints.length] ?? '#ffffff')), [count, tints]));
+  const stage = useMemo(
+    (): Stage => ({ width, height, x: at?.x ?? width / 2, y: at?.y ?? height / 2 }),
+    [width, height, at?.x, at?.y],
+  );
+  const transforms = useSharedValue<SkRSXform[]>(
+    useMemo(() => Array.from({ length: count }, () => Skia.RSXform(0, 0, 0, 0)), [count]),
+  );
+  const cells = useSharedValue<SkHostRect[]>(
+    useMemo(() => Array.from({ length: count }, () => Skia.XYWHRect(0, 0, CELL, CELL)), [count]),
+  );
+  const colours = useSharedValue<SkColor[]>(
+    useMemo(
+      () => Array.from({ length: count }, (_, i) => Skia.Color(tints[i % tints.length] ?? '#ffffff')),
+      [count, tints],
+    ),
+  );
 
   const finished = useRef(onDone);
   finished.current = onDone;
@@ -91,7 +117,14 @@ function Field({ recipe, tints, at, share = 1, onDone, width, height }: Particle
   if (gone || !sheet) return null;
   return (
     <Canvas style={{ width, height }}>
-      <Atlas image={sheet} sprites={cells} transforms={transforms} colors={colours} colorBlendMode="modulate" sampling={SMOOTH} />
+      <Atlas
+        image={sheet}
+        sprites={cells}
+        transforms={transforms}
+        colors={colours}
+        colorBlendMode="modulate"
+        sampling={SMOOTH}
+      />
     </Canvas>
   );
 }

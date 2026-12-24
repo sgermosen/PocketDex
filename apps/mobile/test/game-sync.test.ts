@@ -126,6 +126,38 @@ describe('without network', () => {
     expect(phone.agrees).toBe(true);
   });
 
+  it.each([3, 45])('loses nothing when the clock of the phone is %s minutes ahead', async (minutes) => {
+    const phone = await family();
+    phone.server.online = false;
+    phone.ahead = minutes * 60_000;
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    phone.walk(80);
+    await phone.game.settle();
+    await phone.restart();
+    phone.walk(20);
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(10);
+    // the first letter only asks for the time
+    expect(phone.server.letters.slice(-2)).toEqual([[], expect.arrayContaining(['flag', 'walk'])]);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.server.state.stats.meters).toBeCloseTo(100, 5);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('asks for the time again when the app was in the background', async () => {
+    const phone = await family();
+    await phone.game.settle();
+    // somebody wants the presents of tomorrow
+    phone.ahead = 24 * 3_600_000;
+    phone.game.beat(false);
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.player.day.dayKey).toBe('2026-10-14');
+    expect(phone.agrees).toBe(true);
+  });
+
   it('waits as long as the server asks for', async () => {
     const phone = await family();
     phone.server.before = () => {
@@ -149,8 +181,10 @@ describe('when phone and server disagree', () => {
     phone.walk(100);
     phone.game.sendSoon(0);
     await phone.time.pass(20_000);
+    // in between the phone asks for the time with an empty letter
     const letters = ids(phone);
-    expect(letters.at(-1)).toEqual(letters.at(-2));
+    expect(letters.slice(-3)).toEqual([letters.at(-1), [], letters.at(-1)]);
+    expect(letters.at(-1)).not.toEqual([]);
     expect(phone.server.state.stats.meters).toBeCloseTo(100, 5);
     expect(phone.agrees).toBe(true);
   });

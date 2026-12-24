@@ -2,10 +2,17 @@ import type { StoryBeat } from '@game/core';
 import { Image } from 'expo-image';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { usePicture } from '../bridge.ts';
-import type { CastId, Face } from '../icons/cast.ts';
+import type { CastId } from '../icons/cast.ts';
 import { CAST_COLOURS, castDrawing } from '../icons/cast.ts';
+import type { Face } from '../icons/expression.ts';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -31,7 +38,14 @@ export interface CharacterPortraitProps {
 }
 
 /** Round felt patch with somebody from the story. */
-export function CharacterPortrait({ speaker, species, face = 'happy', speaking = false, size = 104, label }: CharacterPortraitProps) {
+export function CharacterPortrait({
+  speaker,
+  species,
+  face = 'happy',
+  speaking = false,
+  size = 104,
+  label,
+}: CharacterPortraitProps) {
   const { calm } = useTheme();
   const bob = useSharedValue(0);
   useEffect(() => {
@@ -44,7 +58,13 @@ export function CharacterPortrait({ speaker, species, face = 'happy', speaking =
       bob.value = withTiming(0, { duration: 160 });
     };
   }, [speaking, calm, bob]);
-  const move = useAnimatedStyle(() => ({ transform: [{ translateY: -bob.value * 4 }, { rotate: `${(bob.value - 0.5) * 3 * (speaking ? 1 : 0)}deg` }, { scaleY: 1 + bob.value * 0.025 }] }));
+  const move = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: -bob.value * 4 },
+      { rotate: `${(bob.value - 0.5) * 3 * (speaking ? 1 : 0)}deg` },
+      { scaleY: 1 + bob.value * 0.025 },
+    ],
+  }));
 
   const cast = isCast(speaker) ? speaker : null;
   const source = usePicture(cast ? `${cast}.${face}` : speaker);
@@ -52,7 +72,21 @@ export function CharacterPortrait({ speaker, species, face = 'happy', speaking =
   const bust = cast !== null && BUSTS.has(cast);
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
   return (
-    <View style={[styles.patch, { width: size, height: size, borderRadius: size / 2, borderColor: mix(tint, colours.ink, 0.35), backgroundColor: mix(tint, colours.paperLight, 0.45) }]} accessible accessibilityRole="image" accessibilityLabel={label}>
+    <View
+      style={[
+        styles.patch,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderColor: mix(tint, colours.ink, 0.35),
+          backgroundColor: mix(tint, colours.paperLight, 0.45),
+        },
+      ]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+    >
       <View style={[styles.seam, { borderRadius: size / 2 }]} />
       <Animated.View style={move}>
         {!cast && species ? (
@@ -71,5 +105,11 @@ export function CharacterPortrait({ speaker, species, face = 'happy', speaking =
 
 const styles = StyleSheet.create({
   patch: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 3, boxShadow: SHADOW.toy },
-  seam: { ...StyleSheet.absoluteFill, margin: 4, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.75)' },
+  seam: {
+    ...StyleSheet.absoluteFill,
+    margin: 4,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(255,255,255,0.75)',
+  },
 });

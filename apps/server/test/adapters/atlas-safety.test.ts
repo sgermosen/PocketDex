@@ -252,8 +252,44 @@ describe('a mistake in the coast line', () => {
   });
 });
 
-describe('creatures near the water', () => {
-  it('have no path over a jetty', async () => {
+describe('water', () => {
+  it('is on the map however small it is', async () => {
+    const v = village()
+      .field({ leisure: 'park' }, [1000, 1000], 300, 300)
+      .way({ highway: 'footway' }, [1000, 1150], [1300, 1150])
+      // two metres across, between the path and the playground
+      .field({ natural: 'water' }, [1099, 1153], 2, 2)
+      .way({ natural: 'water' }, ...circle(1200, 1200, 6))
+      .way({ waterway: 'ditch' }, [900, 1400], [1400, 1400])
+      .way({ waterway: 'drain', tunnel: 'culvert' }, [900, 1500], [1400, 1500])
+      .way({ natural: 'water', intermittent: 'yes' }, ...rectangle([1250, 1250], 20, 20));
+    const { water } = await convert(v);
+    expect(water).toHaveLength(3);
+    const [pond, round, ditch] = water;
+    expect(covers([pond!], 1100, 1154)).toBe(true);
+    // the app leaves out everything below 40 square metres
+    expect(filledArea(pond!)).toBeGreaterThanOrEqual(42);
+    expect(filledArea(pond!)).toBeLessThan(80);
+    // still round
+    expect(round!.length / 2).toBeGreaterThan(7);
+    expect(Math.abs(filledArea(round!) / (Math.PI * 36) - 1)).toBeLessThan(0.2);
+    expect(covers([ditch!], 1150, 1400)).toBe(true);
+    expect(filledArea(ditch!)).toBeGreaterThan(500 * 2);
+  });
+
+  it('moves a place from the edge of a pond to the path', async () => {
+    const v = village()
+      .way({ highway: 'footway' }, [600, 1090], [1000, 1090])
+      .field({ natural: 'water' }, [798, 1098], 4, 4)
+      .node({ leisure: 'playground' }, [803, 1100])
+      .node({ leisure: 'playground' }, [900, 1100]);
+    expect((await convert(v)).spots).toEqual([
+      { x: 803, y: 1090, k: 'playground' },
+      { x: 900, y: 1100, k: 'playground' },
+    ]);
+  });
+
+  it('has no path over a jetty', async () => {
     const v = village()
       .field({ natural: 'water' }, [1000, 1000], 300, 300)
       .way({ highway: 'residential' }, [900, 990], [1100, 990], [1400, 990])

@@ -1,7 +1,17 @@
 /** The question for an Overpass server: everything that osm/rules.ts can use, for one whole tile. */
 import type { Tile } from '../tile.ts';
 import { boundsOf } from '../tile.ts';
-import { BIG_ROADS, CLOSED_GROUND, GATES, PATHS, PATHS_FOR_OTHERS, SCHOOLS, STREETS, TRACKS } from './rules.ts';
+import {
+  BIG_ROADS,
+  CLOSED_GROUND,
+  GATES,
+  PATHS,
+  PATHS_FOR_OTHERS,
+  SCHOOLS,
+  STREAMS,
+  STREETS,
+  TRACKS,
+} from './rules.ts';
 
 /** So that lines and areas do not end at the border of the tile. */
 const MARGIN_M = 100;
@@ -13,7 +23,7 @@ const any = (words: string): string => words.replaceAll(' ', '|');
 const WAYS = [
   `["highway"~"^(${any([BIG_ROADS, STREETS, PATHS, PATHS_FOR_OTHERS].join(' '))})$"]`,
   `["railway"~"^(${any(TRACKS)})$"]`,
-  '["waterway"~"^(river|canal|stream)$"]',
+  `["waterway"~"^(${Object.keys(STREAMS).join('|')})$"]`,
   '["natural"="coastline"]',
 ];
 /** Closed ways and multipolygons. */

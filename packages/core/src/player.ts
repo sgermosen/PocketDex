@@ -45,7 +45,8 @@ export function defaultSafety(ageBand: AgeBand): SafetySettings {
 
 /** Keeps settings inside the product rules, whatever a client sends. */
 export function clampSafety(s: SafetySettings): SafetySettings {
-  const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(v) ? v : lo)));
+  const clamp = (v: number, lo: number, hi: number): number =>
+    Math.min(hi, Math.max(lo, Math.round(Number.isFinite(v) ? v : lo)));
   const L = BALANCE.limits;
   return {
     radiusM: clamp(s.radiusM, BALANCE.reach.minGlobeM, BALANCE.reach.maxGlobeM),
@@ -208,7 +209,18 @@ const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 type Plain = Record<string, unknown>;
 const isPlain = (v: unknown): v is Plain => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** Groups whose fields all have to exist, unlike lists and look-ups that may be empty. */
-const GROUPS = ['wallet', 'light', 'day', 'trail', 'stats', 'safety', 'quests', 'wardrobe', 'charms', 'profile'] as const;
+const GROUPS = [
+  'wallet',
+  'light',
+  'day',
+  'trail',
+  'stats',
+  'safety',
+  'quests',
+  'wardrobe',
+  'charms',
+  'profile',
+] as const;
 
 /**
  * Brings an older save to the current schema: adds what is new since then, globes included, and forgets creatures

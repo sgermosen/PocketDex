@@ -12,7 +12,9 @@ import { front, isShown } from './stack.ts';
 export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
   const stack = useStore(navStore, (state) => state.stack);
   const top = front(stack);
-  return stack.filter((entry) => entry.sheet === (kind === 'sheet')).map((entry) => <Layer key={entry.key} entry={entry} shown={isShown(stack, entry)} front={entry === top} />);
+  return stack
+    .filter((entry) => entry.sheet === (kind === 'sheet'))
+    .map((entry) => <Layer key={entry.key} entry={entry} shown={isShown(stack, entry)} front={entry === top} />);
 }
 
 /** The back button of Android phones, and the gesture that stands for it. */

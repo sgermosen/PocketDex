@@ -94,8 +94,8 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
   const mistMax = Math.round(P.mist[species.rarity] * helper.mist);
   const rng = g.rng('feelings');
   const others = rng.shuffle(MOODS.filter((m) => m !== species.mood)).slice(0, P.feelingChoices - 1);
-  const entry = (s.album[species.id] ??= { seen: 0, purified: 0, prismatic: 0 });
-  entry.seen++;
+  s.album[species.id] ??= { seen: 0, purified: 0, prismatic: 0 };
+  s.album[species.id]!.seen++;
   s.encounter = {
     id: `e${(s.nextUid++).toString(36)}`,
     speciesId: species.id,
@@ -116,6 +116,7 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
     startedAt: g.now,
     mode: cmd.mode,
     ...(met.stageId ? { stageId: met.stageId } : {}),
+    ...(met.atHome ? { atHome: true } : {}),
   };
   g.emit({ type: 'encounter.start', encounter: s.encounter });
 }
@@ -220,7 +221,7 @@ export function purifySeal(g: Engine, cmd: CommandOf<'purify.seal'>): void {
     origin: e.kind,
     realm: s.realm,
     now: g.now,
-    level: joinLevel(s.level, e.ring),
+    level: joinLevel(s.level, e.atHome ? 0 : e.ring),
     prismatic: e.prismatic,
     size: e.size,
     love: (e.softHits + (e.feeling === 'right' ? 1 : 0)) * BALANCE.creature.joinLove,

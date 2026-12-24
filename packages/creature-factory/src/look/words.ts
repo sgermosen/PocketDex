@@ -181,7 +181,7 @@ export const SURFACE: Arguments = {
   relief: maybe.number('strength of knit, cloth, wood, stone and flock, 1 = normal'),
   valley: maybe.number('darkness between ribs and folds, 1 = normal'),
   ao: maybe.number('strength of the soft contact shadows, 1 = normal'),
-  density: maybe.number('share of the texture: 2 = twice as sharp, for a finely painted part'),
+  density: maybe.number('sharpness of the paint: 1.5 = half as many pixels again, for a finely painted part'),
 };
 
 export const PLACE: Arguments = {
@@ -287,6 +287,7 @@ export const LOOK: Arguments = {
   life: maybe.data('character of the motion'),
   detail: maybe.number('1 = normal; the factory finds the finest that fits the budget'),
   yaw: maybe.number('turn in the portrait, -18 = normal'),
+  portrait: maybe.data('another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"}'),
   height: maybe.number('height in metres, when rarity and stage give the wrong one'),
 };
 
@@ -296,6 +297,7 @@ export const DEFORMER_WORDS: Record<string, { about: string; args: string; examp
   bulge: { about: 'swells or pinches it around a height', args: 'amount, height 0..1, width 0..1', example: ['bulge', 0.15, 0.4, 0.4] },
   twist: { about: 'turns the upper end against the lower one', args: 'degrees', example: ['twist', 30] },
   lump: { about: 'makes it organic: stones, dough, hand-made things', args: 'amount, frequency, seed', example: ['lump', 0.04, 2.2, 7] },
+  crumple: { about: 'straight folds all over: crumpled paper, foil, hewn stone, ice', args: 'height, how many, seed, roundness of the folds', example: ['crumple', 0.06, 14, 3, 0.05] },
   sit: { about: 'flattens the underside so that it sits on the ground', args: 'height 0..1, softness', example: ['sit', 0.15] },
   lean: { about: 'pushes the upper part sideways and forwards', args: 'x, z, power', example: ['lean', 0.1, 0.05] },
   curl: { about: 'curls a flat part along its height towards the viewer; negative = away', args: 'radius', example: ['curl', 0.5] },

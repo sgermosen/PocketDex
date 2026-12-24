@@ -5,7 +5,7 @@ import type { KeeperLook, StageCreature, StageTap } from '../../contracts/stage.
 import type { MaterialName } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
-import { place, turn } from '../place.ts';
+import { place, size, turn } from '../place.ts';
 import { useTarget } from '../targets.ts';
 import { join } from './cast.ts';
 import type { Clip } from './clips.ts';
@@ -34,22 +34,27 @@ export type FigureProps = Who & {
   material?: MaterialName;
   /** What a touch means. null = cannot be touched. */
   tap?: StageTap | null;
-  /** The set moves it itself, frame by frame, through this. */
+  /** The set gives it ideas, frame by frame: where to go, what to do. */
   drive?: (pilot: Pilot, dt: number, time: number, actor: Actor | null) => void;
+  /** Somebody else decides about every step: a real person who walks outside. */
+  lead?: (dt: number, time: number) => Readonly<Pose2 & { walking: boolean }>;
+  /** Grows and shrinks at its place: the only way to find somebody on a whole globe. */
+  grow?: () => number;
   shadow?: boolean;
+  waits?: boolean;
   onReady?: () => void;
 };
 const level = (): number => 0;
 
-export function Figure({ creature, keeper, height, at, from, raised = 0, ground = level, speed, clip, material, tap, drive, shadow, onReady }: FigureProps) {
+export function Figure({ creature, keeper, height, at, from, raised = 0, ground = level, speed, clip, material, tap, drive, lead, grow, shadow, waits = true, onReady }: FigureProps) {
   const key = creature?.key ?? KEEPER;
   const root = useRef<ViroNode>(null);
   const actor = useRef<Actor | null>(null);
   const pace = speed ?? height * 0.9;
   const [pilot] = useState(() => createPilot(from ?? at, { speed: pace, turn: 320 }));
-  const latest = useRef({ drive, ground, clip });
+  const latest = useRef({ drive, lead, grow, ground, clip });
   useEffect(() => {
-    latest.current = { drive, ground, clip };
+    latest.current = { drive, lead, grow, ground, clip };
   });
   // the loop moves the node: React must not put it back when something else changes
   const [start] = useState<{ position: V3; rotation: V3 }>(() => {
@@ -63,16 +68,22 @@ export function Figure({ creature, keeper, height, at, from, raised = 0, ground 
   const feet = (): V3 => [pilot.at.x, latest.current.ground(pilot.at.x, pilot.at.z) + raised, pilot.at.z];
   useEffect(() => {
     let walked = false;
+    let grown = 1;
     return loop.onFrame(({ dt, time }) => {
-      const { drive: steer, ground: hill, clip: base } = latest.current;
+      const { drive: steer, lead: leader, grow: tall, ground: hill, clip: base } = latest.current;
       steer?.(pilot, dt, time, actor.current);
-      const walks = pilot.step(dt);
+      const led = leader?.(dt, time);
+      if (led) pilot.jump(led);
+      const walks = led ? led.walking : pilot.step(dt);
       if (walks !== walked) {
         walked = walks;
         actor.current?.set(walks ? 'walk' : (base ?? 'idle'), true);
       }
       place(root, [pilot.at.x, hill(pilot.at.x, pilot.at.z), pilot.at.z]);
       turn(root, [0, pilot.at.yaw, 0]);
+      const now = tall?.() ?? 1;
+      if (now !== grown) size(root, [now, now, now]);
+      grown = now;
     });
   }, [pilot]);
 
@@ -83,7 +94,7 @@ export function Figure({ creature, keeper, height, at, from, raised = 0, ground 
     return { at: [fx, fy + height * 0.5, fz], radius: height * 0.55, tap: touch, onTap: () => actor.current?.hop() };
   });
 
-  const presence = { height, feet, actor, clip: clip ?? 'idle', ...(material ? { material } : {}), ...(shadow === undefined ? {} : { shadow }), ...(onReady ? { onReady } : {}) };
+  const presence = { height, feet, actor, waits, clip: clip ?? 'idle', ...(material ? { material } : {}), ...(shadow === undefined ? {} : { shadow }), ...(onReady ? { onReady } : {}) };
   return (
     <ViroNode ref={root} position={start.position} rotation={start.rotation}>
       {creature ? <Creature creature={creature} {...presence} /> : <Keeper look={keeper!} {...presence} />}

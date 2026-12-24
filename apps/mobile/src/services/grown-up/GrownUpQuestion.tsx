@@ -108,14 +108,15 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   {sum}
                 </Words>
                 <View style={styles.answer} accessibilityLiveRegion="polite">
-                  <Words
-                    kind="title"
-                    align="center"
-                    color={resting ? colours.inkFaint : 'ink'}
-                    testID="grown-up-answer"
-                  >
-                    {typed || ' '}
-                  </Words>
+                  {typed || resting || question.round === 0 ? (
+                    <Words kind="title" align="center" testID="grown-up-answer">
+                      {typed || ' '}
+                    </Words>
+                  ) : (
+                    <Words align="center" color="soft" testID="grown-up-again">
+                      {t('common.button.tryAgain')}
+                    </Words>
+                  )}
                 </View>
               </View>
               <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>

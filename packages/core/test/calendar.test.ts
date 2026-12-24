@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import type { EventDef } from '../src/index.ts';
 import {
   activeEvents,
   BALANCE,
   DAY,
   dayKey,
-  daysBetween,
   daypart,
+  daysBetween,
   eventRun,
   HOUR,
   inDailyWindow,
   inYearlyWindow,
   isClock,
   isDayKey,
+  isEventActive,
   MINUTE,
   nextEvent,
   questDone,
@@ -19,7 +21,7 @@ import {
   weekOf,
 } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
-import { toy } from './support/toy-content.ts';
+import { toy, toyWith } from './support/toy-content.ts';
 
 const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
 /** Kiritimati, Kathmandu, London, Newfoundland, New York in winter, Baker Island. */
@@ -44,7 +46,8 @@ describe('the clock', () => {
     expect(weekKey(at('2027-01-03T23:30:00Z', 60))).toBe('2027-W01');
     // every week has seven days and nobody is skipped in twelve years
     const weeks: string[] = [];
-    for (let d = Date.parse('2024-01-01T00:00:00Z'); d < Date.parse('2036-01-07T00:00:00Z'); d += DAY) weeks.push(weekOf(dayKey({ now: d, tz: 0 })));
+    for (let d = Date.parse('2024-01-01T00:00:00Z'); d < Date.parse('2036-01-07T00:00:00Z'); d += DAY)
+      weeks.push(weekOf(dayKey({ now: d, tz: 0 })));
     const starts = weeks.filter((w, i) => w !== weeks[i - 1]);
     expect(new Set(starts).size).toBe(starts.length);
     expect(weeks.length / starts.length).toBe(7);
@@ -52,17 +55,45 @@ describe('the clock', () => {
   });
 
   it('knows windows that cross midnight and New Year', () => {
-    expect([19 * 60, 20 * 60, 0, 7 * 60 - 1, 7 * 60].map((m) => inDailyWindow(m, 1200, 420))).toEqual([false, true, true, true, false]);
+    expect([19 * 60, 20 * 60, 0, 7 * 60 - 1, 7 * 60].map((m) => inDailyWindow(m, 1200, 420))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
     expect(inDailyWindow(5, 0, 0)).toBe(false);
-    expect(['12-19', '12-20', '12-31', '01-01', '01-06', '01-07'].map((d) => inYearlyWindow(d, '12-20', '01-06'))).toEqual([false, true, true, true, true, false]);
-    expect([4, 5, 8, 17, 20].map((h) => daypart(at(`2026-10-14T${String(h).padStart(2, '0')}:00:00Z`)))).toEqual(['night', 'dawn', 'day', 'dusk', 'night']);
+    expect(
+      ['12-19', '12-20', '12-31', '01-01', '01-06', '01-07'].map((d) => inYearlyWindow(d, '12-20', '01-06')),
+    ).toEqual([false, true, true, true, true, false]);
+    expect([4, 5, 8, 17, 20].map((h) => daypart(at(`2026-10-14T${String(h).padStart(2, '0')}:00:00Z`)))).toEqual([
+      'night',
+      'dawn',
+      'day',
+      'dusk',
+      'night',
+    ]);
   });
 
   it('tells a clock from nonsense', () => {
     expect(isClock(at('2026-10-14T10:00:00Z', 345))).toBe(true);
-    for (const bad of [{ now: Number.NaN, tz: 0 }, { now: Infinity, tz: 0 }, { now: 5, tz: 0 }, { now: 9e15, tz: 0 }, { now: Date.now(), tz: 1.5 }, { now: Date.now(), tz: 900 }, { now: Date.now(), tz: Number.NaN }])
+    for (const bad of [
+      { now: Number.NaN, tz: 0 },
+      { now: Infinity, tz: 0 },
+      { now: 5, tz: 0 },
+      { now: 9e15, tz: 0 },
+      { now: Date.now(), tz: 1.5 },
+      { now: Date.now(), tz: 900 },
+      { now: Date.now(), tz: Number.NaN },
+    ])
       expect(isClock(bad)).toBe(false);
-    expect(['2026-10-14', '2026-13-01', '2026-1-1', '__proto__', ''].map(isDayKey)).toEqual([true, false, false, false, false]);
+    expect(['2026-10-14', '2026-13-01', '2026-1-1', '__proto__', ''].map(isDayKey)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
     expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3);
   });
 });
@@ -85,7 +116,12 @@ describe('a new day', () => {
     p.toNextDay().tick();
     expect(p.state.day).toMatchObject({ meters: 0, activeMs: 0, uses: {} });
     expect(p.state.walkGoal).toEqual({ meters: 500, reached: 0 });
-    expect(p.state.quests.walk.map((q) => [q.id, q.progress])).toEqual([['walk', 500], ['clear', 0], ['feed', 0], ['two', 0]]);
+    expect(p.state.quests.walk.map((q) => [q.id, q.progress])).toEqual([
+      ['walk', 500],
+      ['clear', 0],
+      ['feed', 0],
+      ['two', 0],
+    ]);
   });
 
   it('gives nothing for coming back every day, not even with an empty lantern', () => {
@@ -178,7 +214,9 @@ describe('a new week', () => {
     const adult = new Play({ profile: { ageBand: 'adult' }, id: 'b' });
     for (const p of [little, adult]) p.tick();
     expect(little.state.quests.family).toEqual(adult.state.quests.family);
-    expect(little.state.quests.family).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
+    expect(little.state.quests.family).toMatchObject([
+      { id: 'family-walk', objective: { kind: 'walk', meters: 2000 } },
+    ]);
     expect(little.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
     expect(adult.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 1200 });
   });
@@ -221,6 +259,18 @@ describe('festivals', () => {
     expect(activeEvents(toy, at('2027-01-07T00:00:00Z'))).toEqual([]);
     expect(nextEvent(toy, at('2026-10-14T12:00:00Z'))).toMatchObject({ event: { id: 'winter' }, days: 67 });
     expect(nextEvent(toy, at('2026-12-24T12:00:00Z'))).toMatchObject({ event: { id: 'spring' } });
+  });
+
+  it('with fixed dates happen once and never again', () => {
+    const once: EventDef = { ...winter, id: 'street-party', window: { from: '2026-06-01', to: '2026-06-03' } };
+    const content = toyWith({}, { events: [once] });
+    const days = (from: string, n: number) =>
+      Array.from({ length: n }, (_, i) => isEventActive(once, { now: at(`${from}T12:00:00Z`).now + i * DAY, tz: 0 }));
+    expect(days('2026-05-31', 5)).toEqual([false, true, true, true, false]);
+    expect(days('2027-05-31', 5)).toEqual([false, false, false, false, false]);
+    expect(eventRun(once, at('2026-06-02T12:00:00Z'))).toBe('street-party:2026-06-01');
+    expect(nextEvent(content, at('2026-05-30T12:00:00Z'))).toMatchObject({ event: { id: 'street-party' }, days: 2 });
+    expect(nextEvent(content, at('2026-07-01T12:00:00Z'))).toBeNull();
   });
 
   it.each(ZONES)('keep their progress over New Year in UTC%+d minutes', (tz) => {
@@ -295,11 +345,45 @@ describe('a month without the game', () => {
     p.run({ type: 'purify.leave' });
     p.run({ type: 'item.use', item: 'chime' });
     p.run({ type: 'outing.end' });
-    p.set((s) => void (s.trails = [{ id: 't', speciesId: 'pond', prismatic: false, size: 'big', ring: 1, metersLeft: 90, mistShare: 0.4, expiresAt: p.now + BALANCE.spawn.waitDays * DAY }]));
+    p.set(
+      (s) =>
+        void (s.trails = [
+          {
+            id: 't',
+            speciesId: 'pond',
+            prismatic: false,
+            size: 'big',
+            ring: 1,
+            metersLeft: 90,
+            mistShare: 0.4,
+            expiresAt: p.now + BALANCE.spawn.waitDays * DAY,
+          },
+        ]),
+    );
     const before = p.state;
     p.wait(30 * DAY).tick();
     const after = p.state;
-    for (const key of ['creatures', 'team', 'buddy', 'album', 'charms', 'realms', 'realm', 'pots', 'seedBox', 'trails', 'xp', 'level', 'stats', 'nextWell', 'nextWalkBy', 'profile', 'safety', 'chime', 'wardrobe'] as const) {
+    for (const key of [
+      'creatures',
+      'team',
+      'buddy',
+      'album',
+      'charms',
+      'realms',
+      'realm',
+      'pots',
+      'seedBox',
+      'trails',
+      'xp',
+      'level',
+      'stats',
+      'nextWell',
+      'nextWalkBy',
+      'profile',
+      'safety',
+      'chime',
+      'wardrobe',
+    ] as const) {
       expect(after[key], key).toEqual(before[key]);
     }
     expect(after.wallet.buttons).toBeGreaterThanOrEqual(before.wallet.buttons);
@@ -319,7 +403,11 @@ describe('dates in the album', () => {
     const day = dayKey({ now: p.now, tz });
     const [uid] = p.state.team as [string];
     p.set((s) => void (s.realms['meadow']!.clearedAt = p.now));
-    const dates = () => [p.state.creatures[uid]!.metAt, p.state.album['cozy']!.firstAt!, p.state.realms['meadow']!.clearedAt!];
+    const dates = () => [
+      p.state.creatures[uid]!.metAt,
+      p.state.album['cozy']!.firstAt!,
+      p.state.realms['meadow']!.clearedAt!,
+    ];
     const exact = p.now;
     p.wait((BALANCE.limits.exactTimesDays - 1) * DAY).tick();
     expect(dates()).toEqual([exact, exact, exact]);

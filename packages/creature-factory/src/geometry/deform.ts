@@ -1,4 +1,4 @@
-import { clamp, lerp, radians, smooth, vec3, wobble } from './math.ts';
+import { clamp, lerp, radians, randomFrom, range, smooth, vec3, wobble } from './math.ts';
 import type { Patch } from './patch.ts';
 
 /**
@@ -77,6 +77,31 @@ export const DEFORMERS = {
       out[1] = y * k;
       out[2] = z * k;
     });
+  },
+  /** straight folds all over, like crumpled paper or foil: height, how many, seed, roundness of the folds */
+  crumple(p: Patch, amount = 0.06, folds = 14, seed = 1, softness = 0.05) {
+    const b = p.computeNormals().bounds();
+    const half = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 || 1;
+    const random = randomFrom(seed);
+    const lines = range(folds).map((i) => {
+      const up = 1 - (2 * (i + 0.5)) / folds;
+      const turn = i * 2.39996 + random() * 2;
+      const flat = Math.sqrt(1 - up * up);
+      return [Math.cos(turn) * flat, up, Math.sin(turn) * flat, (random() - 0.5) * 1.1, i % 2 ? 1 : -1];
+    });
+    const { positions, normals } = p;
+    const valley = p.valley ?? new Float32Array(p.count);
+    const share = amount / Math.sqrt(folds) / 0.3;
+    for (let k = 0; k < positions.length; k += 3) {
+      let height = 0;
+      for (const [x, y, z, from, direction] of lines) {
+        const far = [x, y, z].reduce((sum, n, axis) => sum + (n * (positions[k + axis] - (b[axis] + b[axis + 3]) / 2)) / half, -from);
+        height += direction * (Math.hypot(far, softness) - 0.45);
+        if (direction > 0) valley[k / 3] = Math.max(valley[k / 3], Math.exp(-((far / softness / 1.6) ** 2)));
+      }
+      for (let axis = 0; axis < 3; axis++) positions[k + axis] += normals[k + axis] * height * share;
+    }
+    p.valley = valley;
   },
   /** flatten everything below a height (0..1 of the part) so that it sits on the ground */
   sit(p: Patch, at = 0.15, softness = 0.12) {

@@ -11,19 +11,22 @@ export interface Shot {
   /** Turn of the model in degrees. */
   yaw?: number;
   pitch?: number;
+  /** Space around the model for jumps, 1 = just enough for the standing model. */
+  room?: number;
 }
 
 /** Looks at the middle of the model from far enough away that it fills the picture. */
 export function photograph({ renderer, scene, camera }: Studio, model: LoadedModel, shot: Shot): HTMLCanvasElement {
-  const { size, clip, at = 0, face, yaw = 0, pitch = 8 } = shot;
+  const { size, clip, at = 0, face, yaw = 0, pitch = 8, room = 1 } = shot;
   renderer.setSize(size, size, false);
   model.pose(clip, at, face);
   scene.add(model.root);
   model.root.rotation.y = (yaw * Math.PI) / 180;
   const { min, max } = model.info.bounds;
   const wide = Math.max(max[0], -min[0], (max[2] - min[2]) / 2) * 2;
-  const middle = (max[1] + min[1]) / 2;
-  const half = Math.max(max[1] - min[1], wide * 0.94) / 2 + 0.07;
+  // jumps need the room above
+  const half = (Math.max(max[1] - min[1], wide * 0.94) / 2 + 0.07) * room;
+  const middle = (max[1] + min[1]) / 2 + (half * (room - 1)) / room;
   const distance = half / Math.tan((camera.fov * Math.PI) / 360) + wide * 0.3;
   const up = (pitch * Math.PI) / 180;
   camera.position.set(0, middle + Math.sin(up) * distance, Math.cos(up) * distance);
@@ -31,6 +34,40 @@ export function photograph({ renderer, scene, camera }: Studio, model: LoadedMod
   renderer.render(scene, camera);
   model.root.removeFromParent();
   return renderer.domElement;
+}
+
+const MARGIN = 0.035;
+
+/** Cuts the empty border away: every sticker fills its place in the album and stands on the same line. */
+export function cropped(drawn: HTMLCanvasElement, size: number): HTMLCanvasElement {
+  const { width, height } = drawn;
+  const copy = document.createElement('canvas');
+  copy.width = width;
+  copy.height = height;
+  const c = copy.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+  c.drawImage(drawn, 0, 0);
+  const { data } = c.getImageData(0, 0, width, height);
+  let [left, right, top, bottom] = [width, 0, height, 0];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] < 12) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  const out = document.createElement('canvas');
+  out.width = size;
+  out.height = size;
+  if (right <= left) return out;
+  const inside = size * (1 - 2 * MARGIN);
+  const scale = Math.min(inside / (right - left), inside / (bottom - top));
+  const [w, h] = [(right - left) * scale, (bottom - top) * scale];
+  const picture = out.getContext('2d') as CanvasRenderingContext2D;
+  picture.imageSmoothingQuality = 'high';
+  picture.drawImage(copy, left, top, right - left, bottom - top, (size - w) / 2, size * (1 - MARGIN) - h, w, h);
+  return out;
 }
 
 /**

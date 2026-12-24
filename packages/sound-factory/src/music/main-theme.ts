@@ -81,7 +81,12 @@ export const mainTheme: Piece = {
       sings: true,
       level: -1,
       room: 0.4,
-      notes: [...shift(melody(THEME_ASK), 0, 12), ...sparks, ...shift(melody(THEME_HOME, 25), 0, 12)],
+      notes: [
+        ...shift(melody(THEME_ASK), 0, 12),
+        ...sparks,
+        // the box leads everybody home with the two notes that the violins have left out
+        ...shift(melody(`G4:.5 A4 | ${THEME_HOME}`, 25, 1), 0, 12),
+      ],
     },
     flute: {
       play: flute,

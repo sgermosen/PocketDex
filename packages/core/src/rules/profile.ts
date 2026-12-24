@@ -74,7 +74,15 @@ export function starterChoose(g: Engine, cmd: CommandOf<'starter.choose'>): void
   s.flags[STARTER_FLAG] = g.now;
   const { level, love } = BALANCE.creature.starter;
   const { id: speciesId } = g.species(cmd.speciesId);
-  const creature = addCreature(s, { speciesId, origin: 'starter', realm: s.realm, now: g.now, level, love, bound: true });
+  const creature = addCreature(s, {
+    speciesId,
+    origin: 'starter',
+    realm: s.realm,
+    now: g.now,
+    level,
+    love,
+    bound: true,
+  });
   s.buddy = creature.uid;
   const isNew = markAlbum(s, speciesId, g.now, false);
   g.emit({ type: 'creature.joined', creature: { ...creature }, isNew, reason: 'starter' });
@@ -88,7 +96,8 @@ export function setFlag(g: Engine, cmd: CommandOf<'flag'>): void {
   if (typeof key !== 'string' || !isFlagKey(key)) fail('forbidden', 'Reserved marker');
   // the end of the introduction also ends the free choice of the age
   if (key === ONBOARDED_FLAG && flags[key] && value <= 0) fail('forbidden', 'The introduction is over');
-  if (flags[key] === undefined && Object.keys(flags).length >= BALANCE.limits.flags) fail('invalid', 'Too many markers');
+  if (flags[key] === undefined && Object.keys(flags).length >= BALANCE.limits.flags)
+    fail('invalid', 'Too many markers');
   flags[key] = value;
 }
 

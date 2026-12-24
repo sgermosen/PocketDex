@@ -2,7 +2,7 @@
 import type { Price } from '@game/core';
 
 /** Store prices are set in this currency; families may pay in their own. */
-const CURRENCY = (import.meta.env.VITE_CURRENCY as string | undefined) ?? 'USD';
+const CURRENCY = (import.meta.env.VITE_CURRENCY as string | undefined) || 'USD';
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const oneDigit = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });

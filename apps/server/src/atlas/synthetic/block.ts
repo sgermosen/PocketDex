@@ -56,12 +56,15 @@ export class Block {
   readonly east: Side;
   readonly north: Side;
   readonly west: Side;
+  /** South-west, south-east, north-east, north-west. */
+  private readonly corners: readonly [Vec2, Vec2, Vec2, Vec2];
 
   constructor(south: Side, east: Side, north: Side, west: Side) {
     this.south = south;
     this.east = east;
     this.north = north;
     this.west = west;
+    this.corners = [south.at(0), east.at(0), north.at(0), west.at(0)];
   }
 
   get sides(): readonly [Side, Side, Side, Side] {
@@ -76,16 +79,16 @@ export class Block {
 
   /** Place inside the block, 0 to 1 eastwards and northwards (a Coons patch: it follows the bends of all four sides). */
   at(u: number, v: number): Vec2 {
-    const [s, n] = [this.south.at(u), this.north.at(1 - u)];
-    const [w, e] = [this.west.at(1 - v), this.east.at(v)];
-    const [sw, se, ne, nw] = [this.south.at(0), this.east.at(0), this.north.at(0), this.west.at(0)];
-    const mix = (axis: 'x' | 'y'): number =>
-      (1 - v) * s[axis] +
-      v * n[axis] +
-      (1 - u) * w[axis] +
-      u * e[axis] -
-      ((1 - u) * (1 - v) * sw[axis] + u * (1 - v) * se[axis] + u * v * ne[axis] + (1 - u) * v * nw[axis]);
-    return { x: mix('x'), y: mix('y') };
+    const s = this.south.at(u);
+    const n = this.north.at(1 - u);
+    const w = this.west.at(1 - v);
+    const e = this.east.at(v);
+    const [sw, se, ne, nw] = this.corners;
+    const [a, b, c, d] = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v];
+    return {
+      x: (1 - v) * s.x + v * n.x + (1 - u) * w.x + u * e.x - (a * sw.x + b * se.x + c * ne.x + d * nw.x),
+      y: (1 - v) * s.y + v * n.y + (1 - u) * w.y + u * e.y - (a * sw.y + b * se.y + c * ne.y + d * nw.y),
+    };
   }
 
   /** New street from the south side to the north side. The shares count eastwards. */

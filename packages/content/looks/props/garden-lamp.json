@@ -1,0 +1,46 @@
+{
+  "id": "garden-lamp",
+  "name": "Garden lamp",
+  "memory": "A flower that learned to glow.",
+  "pal": { "a": "#5f9f6e", "b": "#ff9dc0", "c": "#fff0b0", "d": "#ffd45c", "g": "#6faf68" },
+  "mat": "vinyl",
+  "yaw": -16,
+  "parts": [
+    {
+      "id": "base", "shape": "lathe",
+      "prof": [[0, 0], [0.24, 0, 0.04], [0.22, 0.08, 0.05], [0.08, 0.14, 0.04], [0, 0.15]], "c": ["a-10", "a+4"]
+    },
+    {
+      "id": "stem", "shape": "tube",
+      "path": [[0, 0.1, 0], [-0.06, 0.6, 0], [-0.02, 1.18, 0], [0.16, 1.5, 0.02], [0.4, 1.52, 0.05], [0.5, 1.36, 0.06]],
+      "r": [0.055, 0.046, 0.042, 0.038, 0.034, 0.03], "c": ["a-6", "a+8"], "mat": "satin", "nu": 10
+    },
+    {
+      "id": "leafL", "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.24, 0.62], "depth": 0.05, "bevel": 0.02,
+      "puff": 0.012, "at": [-0.24, 0.42, 0.03], "rot": [-8, 0, 38], "c": ["a", "a+14"], "mat": "satin",
+      "paint": [{ "p": "veins", "c": "a+30", "n": 4 }], "deform": [["curl", 0.7]]
+    },
+    {
+      "id": "leafR", "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.2, 0.5], "depth": 0.05, "bevel": 0.02,
+      "puff": 0.012, "at": [0.17, 0.34, 0.03], "rot": [-8, 0, -42], "c": ["a", "a+14"], "mat": "satin",
+      "paint": [{ "p": "veins", "c": "a+30", "n": 4 }], "deform": [["curl", 0.7]]
+    },
+    {
+      "id": "blossom", "at": [0.5, 1.38, 0.06], "rot": [-6, 0, 5], "move": ["dangle", 5, 0.4],
+      "parts": [
+        { "id": "glow", "shape": "ball", "r": [0.13, 0.16, 0.13], "at": [0, -0.27, 0], "c": ["c", "d"], "mat": "glow" },
+        {
+          "use": "funnel", "on": null, "at": [0, 0, 0], "rot": [180, 0, 0], "r": 0.29, "len": 0.4, "neck": 0.09,
+          "n": 6, "c": "b", "inside": "b+24", "mat": "satin"
+        },
+        {
+          "shape": "slab", "out": "star", "points": 6, "inner": 0.5, "blunt": 0.3, "size": [0.36, 0.36], "depth": 0.05,
+          "bevel": 0.02, "at": [0, -0.03, 0], "rot": [-90, 0, 0], "c": "a", "mat": "satin",
+          "deform": [["curl", -0.24], ["wrap", -0.24]]
+        },
+        { "shape": "ball", "r": [0.08, 0.06, 0.08], "at": [0, 0, 0], "c": "a", "mat": "satin", "nu": 12, "nv": 8 }
+      ]
+    },
+    { "use": "flower", "at": [0.24, 0.02, 0.18], "size": 0.12, "stem": 0.08, "stemC": "g", "c": "#fff6ea" }
+  ]
+}

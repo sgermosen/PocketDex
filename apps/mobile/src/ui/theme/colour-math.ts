@@ -20,7 +20,13 @@ export function toRgb(hex: string): Rgb {
 }
 
 export const toHex = ([r, g, b]: Rgb): string =>
-  `#${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`;
+  `#${[r, g, b]
+    .map((v) =>
+      Math.round(Math.min(255, Math.max(0, v)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 
 /** 0 = a, 1 = b. */
 export function mix(a: string, b: string, share: number): string {
@@ -52,7 +58,18 @@ export function fromHsl({ h, s, l }: Hsl): string {
   const hue = (((h % 360) + 360) % 360) / 60;
   const x = c * (1 - Math.abs((hue % 2) - 1));
   const m = clamp01(l) - c / 2;
-  const rgb: Rgb = hue < 1 ? [c, x, 0] : hue < 2 ? [x, c, 0] : hue < 3 ? [0, c, x] : hue < 4 ? [0, x, c] : hue < 5 ? [x, 0, c] : [c, 0, x];
+  const rgb: Rgb =
+    hue < 1
+      ? [c, x, 0]
+      : hue < 2
+        ? [x, c, 0]
+        : hue < 3
+          ? [0, c, x]
+          : hue < 4
+            ? [0, x, c]
+            : hue < 5
+              ? [x, 0, c]
+              : [c, 0, x];
   return toHex(rgb.map((v) => (v + m) * 255) as Rgb);
 }
 
@@ -93,6 +110,7 @@ export function readableUnder(background: string, text: string, ratio: number): 
   const { h, s, l } = toHsl(background);
   const strength = (1 - Math.abs(2 * l - 1)) * s;
   let out = background;
-  for (let at = l; at > 0.05 && contrast(out, text) < ratio; at -= 0.01) out = fromHsl({ h, s: Math.min(Math.max(s, 0.6), (strength * 0.97) / (1 - Math.abs(2 * at - 1))), l: at });
+  for (let at = l; at > 0.05 && contrast(out, text) < ratio; at -= 0.01)
+    out = fromHsl({ h, s: Math.min(Math.max(s, 0.6), (strength * 0.97) / (1 - Math.abs(2 * at - 1))), l: at });
   return out;
 }

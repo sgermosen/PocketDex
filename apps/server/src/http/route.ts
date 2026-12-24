@@ -12,6 +12,7 @@ import type { PlayerSession, Sessions } from '../services/sessions.ts';
 import { parentOnly, refuse } from './errors.ts';
 import type { Allowance, Limiter } from './limits.ts';
 import { shortAddress } from './network.ts';
+import type { KnownWord } from './privacy.ts';
 import { refusePlaces } from './privacy.ts';
 import type { SignedRequest } from './signature.ts';
 import { readSignature } from './signature.ts';
@@ -76,7 +77,7 @@ export interface RouterParts {
   devices: Devices;
   limiter: Limiter;
   /** Names of our own content that only look like places, such as a creature called "street-musician". */
-  isOurWord: (key: string) => boolean;
+  isOurWord: KnownWord;
 }
 
 /** For everybody, besides the limits of a route. The one per network is in app.ts, because it counts every request. */

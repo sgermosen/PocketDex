@@ -26,7 +26,8 @@ export const albumFull = (state: PlayerState, content: GameContent, realm: Realm
 export const peekStage = (state: PlayerState, realm: RealmDef, def: StageDef): StageProgress =>
   state.realms[realm.id]?.stages[def.id] ?? newStageProgress(def.goals.length, def.bonus?.length ?? 0);
 
-export const goalMet = (def: StageDef, p: StageProgress, i: number): boolean => (p.goals[i] ?? 0) >= targetOf(def.goals[i]!);
+export const goalMet = (def: StageDef, p: StageProgress, i: number): boolean =>
+  (p.goals[i] ?? 0) >= targetOf(def.goals[i]!);
 
 /** Everything except the match itself must be done before a Cheer-Off can start. */
 export const readyForMatch = (def: StageDef, p: StageProgress): boolean =>

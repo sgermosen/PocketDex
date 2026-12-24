@@ -69,6 +69,24 @@ export function tent(main: string, trim: string): Modeller {
   return kit.lathe([[half * 1.02, 0], [0, tall]], { at: [0, 0, -deep / 2 + 0.03], scale: [1, 1, 0.03], turn: [0, 0, 0], color: blend(main, '#2a2246', 0.35), finish: 'cloth' }, 4);
 }
 
+/** Paper flags between two posts. */
+export function bunting(from: V3, to: V3, colors: readonly string[]): Modeller {
+  const kit = modeller();
+  const count = 15;
+  const at = (t: number): V3 => [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * 0.45, from[2] + (to[2] - from[2]) * t];
+  kit.tube(Array.from({ length: 31 }, (_, i) => at(i / 30)), 0.012, { color: '#fff3df' }, 5);
+  for (const end of [from, to]) {
+    kit.tube([[end[0], 0, end[2]], [end[0], end[1] + 0.08, end[2]]], 0.036, { color: '#c98a55', finish: 'gloss' }, 10);
+    kit.ball(0.07, { at: [end[0], end[1] + 0.12, end[2]], color: '#ffd166', finish: 'gloss' }, 10);
+  }
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = at((i + 0.5) / count);
+    // a triangle is a cone with three sides that somebody sat on
+    kit.lathe([[0.155, 0], [0, 0.27]], { at: [x, y, z], turn: [180, 0, 0], scale: [1, 1, 0.09], color: colors[i % colors.length]!, finish: 'cloth', shade: 0.1 }, 4);
+  }
+  return kit;
+}
+
 /** Little lamps between two posts; `only` the lamps or only the string. */
 export function lightString(from: V3, to: V3, colors: readonly string[]): Modeller {
   const kit = modeller();

@@ -22,7 +22,8 @@ export function shopBuy(g: Engine, cmd: CommandOf<'shop.buy'>): void {
   need(offer, 'notFound', 'Not on the shelf');
   if (offer.price.currency !== 'buttons') fail('parentOnly', 'Only in the family store');
   if (offer.minLevel && s.level < offer.minLevel) fail('locked', `From keeper level ${offer.minLevel}`);
-  if (offer.eventId && !activeEvents(c, g.ctx).some((e) => e.id === offer.eventId)) fail('notReady', 'Only during the festival');
+  if (offer.eventId && !activeEvents(c, g.ctx).some((e) => e.id === offer.eventId))
+    fail('notReady', 'Only during the festival');
   const key = boughtFlag(offer.id);
   const bought = s.flags[key] ?? 0;
   if (offer.lifetimeCap !== undefined && bought >= offer.lifetimeCap) fail('lifetimeCap', 'You already have it');

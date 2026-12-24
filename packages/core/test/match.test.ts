@@ -7,8 +7,8 @@ import {
   ELEMENTS,
   legalActions,
   playMatch,
-  replayMatch,
   Rng,
+  replayMatch,
   soloSetup,
   timingGrade,
 } from '../src/index.ts';
@@ -17,7 +17,11 @@ import { toy } from './support/toy-content.ts';
 
 const B = BALANCE.match;
 const side = (speciesId: string, level = 5, hearts = 1) => ({ uid: `${speciesId}-${level}`, speciesId, level, hearts });
-const setupOf = (teams: string[][], foes: string[], more: { level?: number; foeLevel?: number; tough?: number; seed?: number } = {}): MatchSetup => ({
+const setupOf = (
+  teams: string[][],
+  foes: string[],
+  more: { level?: number; foeLevel?: number; tough?: number; seed?: number } = {},
+): MatchSetup => ({
   seed: more.seed ?? 1,
   lanes: teams.map((team, i) => ({
     playerId: `p${i}`,
@@ -25,7 +29,11 @@ const setupOf = (teams: string[][], foes: string[], more: { level?: number; foeL
     snacks: B.snacks,
     team: team.map((s, k) => ({ ...side(s, more.level ?? 5), uid: `${i}-${k}` })),
   })),
-  foes: foes.map((speciesId) => ({ speciesId, level: more.foeLevel ?? 5, ...(more.tough ? { toughness: more.tough } : {}) })),
+  foes: foes.map((speciesId) => ({
+    speciesId,
+    level: more.foeLevel ?? 5,
+    ...(more.tough ? { toughness: more.tough } : {}),
+  })),
 });
 
 /** Plays to the end; every lane takes its turn. */
@@ -34,7 +42,9 @@ const playOut = (setup: MatchSetup, skill: number): { match: Match; actions: Mat
   const actions: MatchAction[] = [];
   const events: MatchEvent[] = [];
   for (let turn = 0; match.status === 'running'; turn++) {
-    const lane = [...match.lanes.keys()].map((i) => (i + turn) % match.lanes.length).find((i) => match.lanes[i]!.phase !== 'out')!;
+    const lane = [...match.lanes.keys()]
+      .map((i) => (i + turn) % match.lanes.length)
+      .find((i) => match.lanes[i]!.phase !== 'out')!;
     const action = autoAction(match, lane, skill)!;
     const step = playMatch(match, action)!;
     actions.push(action);
@@ -53,7 +63,9 @@ describe('a Cheer-Off', () => {
       const setup = setupOf(seed % 3 ? [three()] : [three(), three()], three(), { seed });
       const played = playOut(setup, rng.next());
       expect(replayMatch(setup, played.actions, toy)).toEqual(played.match);
-      expect(replayMatch(JSON.parse(JSON.stringify(setup)), JSON.parse(JSON.stringify(played.actions)), toy)).toEqual(played.match);
+      expect(replayMatch(JSON.parse(JSON.stringify(setup)), JSON.parse(JSON.stringify(played.actions)), toy)).toEqual(
+        played.match,
+      );
     }
   });
 
@@ -77,7 +89,7 @@ describe('a Cheer-Off', () => {
   });
 
   it('every third gust is a strong one, and can be seen coming', () => {
-    let match = createMatch(setupOf([['cozy', 'play']], ['tune'], { tough: 50 }), toy);
+    let match = createMatch(setupOf([['cozy', 'play']], ['tune'], { tough: 9, level: 30, foeLevel: 1 }), toy);
     const moves: string[] = [];
     while (moves.length < 7) {
       match = playMatch(match, cheer)!.match;
@@ -85,6 +97,37 @@ describe('a Cheer-Off', () => {
       match = playMatch(match, { lane: 0, do: 'guard', timing: 1 })!.match;
     }
     expect(moves).toEqual(['puff', 'puff', 'whirl', 'puff', 'puff', 'whirl', 'puff']);
+  });
+
+  it('a guardian sits there longer and blows harder, for one child as for four', () => {
+    const foe = (tough?: number, lanes = 1) =>
+      createMatch(
+        setupOf(
+          Array.from({ length: lanes }, () => ['cozy']),
+          ['tune'],
+          tough ? { tough } : {},
+        ),
+        toy,
+      ).foes[0]!;
+    expect(foe(2).courage / foe().courage).toBeCloseTo(2, 1);
+    expect(foe(2).glow).toBeGreaterThan(foe().glow * 1.2);
+    expect(foe(2).glow).toBeLessThan(foe().glow * 2);
+    expect(foe(2, 4).glow).toBe(foe(2).glow);
+    expect(foe(2).zip).toBe(foe().zip);
+  });
+
+  it('ends some day, even when nobody can move the other side', () => {
+    let match = createMatch(setupOf([['cozy']], ['tune'], { level: 30, foeLevel: 1, tough: 1 }), toy);
+    const calmRock = { ...match.foes[0]!, courage: 1e9, courageMax: 1e9, glow: 0 };
+    match = { ...match, foes: [calmRock] };
+    let cheers = 0;
+    for (; match.status === 'running'; cheers++) {
+      match = playMatch(match, { lane: 0, do: 'cheer', timing: 0 })!.match;
+      if (match.lanes[0]!.incoming) match = playMatch(match, { lane: 0, do: 'guard', timing: 1 })!.match;
+    }
+    expect(match.status).toBe('lost');
+    expect(cheers).toBe(B.maxTurns);
+    expect(legalActions(match, 0)).toEqual([]);
   });
 
   it('a livelier friend swaps in without a gust', () => {
@@ -132,7 +175,10 @@ describe('a Cheer-Off', () => {
   });
 
   it('nobody is ever beaten: whoever has no courage left sits down, and the next friend steps in', () => {
-    const { events, match } = playOut(setupOf([['cozy', 'zap', 'play']], ['tune', 'dream', 'sweet'], { foeLevel: 14 }), 0);
+    const { events, match } = playOut(
+      setupOf([['cozy', 'zap', 'play']], ['tune', 'dream', 'sweet'], { foeLevel: 14 }),
+      0,
+    );
     expect(match.status).toBe('lost');
     expect(events.filter((e) => e.type === 'rest' && e.who === 'team')).toHaveLength(3);
     expect(events.at(-1)).toEqual({ type: 'end', won: false });

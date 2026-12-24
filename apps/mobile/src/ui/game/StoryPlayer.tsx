@@ -1,12 +1,20 @@
 import type { StoryBeat } from '@game/core';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
 import { uiServices } from '../bridge.ts';
 import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
-import { useShellText, useText } from '../text/useText.ts';
+import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -14,6 +22,7 @@ import { SPACE } from '../theme/tokens.ts';
 import { hush, say } from '../voice.ts';
 import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
+import { revealed } from './reveal.ts';
 import { SpeechBubble } from './SpeechBubble.tsx';
 
 export interface StoryPlayerProps {
@@ -31,17 +40,9 @@ export interface StoryPlayerProps {
 /** Letters per step and time per step: slow enough to follow with a finger, fast enough for readers. */
 const PACE = { step: 45, letters: 2 };
 
-/** Where the text may stop for a moment: after whole words only, so that nothing jumps. */
-export function revealed(text: string, letters: number): number {
-  if (letters >= text.length) return text.length;
-  const end = text.indexOf(' ', letters);
-  return end < 0 ? text.length : end;
-}
-
 /** People of the story talk in big bubbles. Touch anywhere: first the whole text, then the next bubble. */
 export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryPlayerProps) {
   const t = useText();
-  const shell = useShellText();
   const { calm, readAloud, language } = useTheme();
   const [index, setIndex] = useState(0);
   const [letters, setLetters] = useState(0);
@@ -57,12 +58,13 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryP
     say({ text, who: speaker, language, onDone: () => setSpeaking(false) });
   }, [text, speaker, language]);
 
+  // a new bubble starts the voice; a changed setting does not start it again
+  const latest = useRef({ onBeat, read, readAloud });
+  latest.current = { onBeat, read, readAloud };
   useEffect(() => {
     setLetters(0);
-    onBeat?.(index);
-    if (readAloud) read();
-    // a new bubble starts the voice; a changed setting does not start it again
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+    latest.current.onBeat?.(index);
+    if (latest.current.readAloud) latest.current.read();
   }, [index]);
   useEffect(() => hush, []);
   useEffect(() => {
@@ -72,7 +74,8 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryP
       step++;
       setLetters((n) => n + PACE.letters);
       // Wick crackles while it talks, except when the real voice is speaking
-      if (!speaking && step % 5 === 1 && (speaker === 'wick' || speaker === 'rushling')) uiServices()?.audio.play('wick-talks', { rate: speaker === 'wick' ? 1 : 1.35, volume: 0.6 });
+      if (!speaking && step % 5 === 1 && (speaker === 'wick' || speaker === 'rushling'))
+        uiServices()?.audio.play('wick-talks', { rate: speaker === 'wick' ? 1 : 1.35, volume: 0.6 });
     }, PACE.step);
     return () => clearInterval(timer);
   }, [complete, speaking, speaker]);
@@ -102,29 +105,64 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryP
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
       <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
       <View style={styles.box} pointerEvents="box-none">
-        <Animated.View key={`who-${speaker}`} entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)} style={[styles.speaker, { alignSelf: side === 'left' ? 'flex-start' : 'flex-end' }]}>
-          <CharacterPortrait speaker={speaker} species={species} face={beat.face} speaking={!complete || speaking} size={116} label={name} />
+        <Animated.View
+          key={`who-${speaker}`}
+          entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)}
+          style={[styles.speaker, { alignSelf: side === 'left' ? 'flex-start' : 'flex-end' }]}
+        >
+          <CharacterPortrait
+            speaker={speaker}
+            species={species}
+            face={beat.face}
+            speaking={!complete || speaking}
+            size={116}
+            label={name}
+          />
         </Animated.View>
         <Pressable onPress={forward} accessible={false}>
           <SpeechBubble name={name} tint={tint} side={side}>
-            <Words kind="story" style={styles.text} accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
+            <Words
+              kind="story"
+              style={styles.text}
+              accessibilityLabel={`${name}. ${text}`}
+              accessibilityLiveRegion="polite"
+            >
               {text.slice(0, shown)}
               <Words kind="story" color="transparent">
                 {text.slice(shown)}
               </Words>
             </Words>
             <View style={styles.foot}>
-              <IconButton icon="sign-sound" label={shell('story.readAloud')} size={52} onPress={read} feeling={null} testID="story-read" />
+              <IconButton
+                icon="sign-sound"
+                label={t('shell.story.readAloud')}
+                size={52}
+                onPress={read}
+                feeling={null}
+                testID="story-read"
+              />
               <View style={styles.dots} aria-hidden>
                 {beats.map((one, i) => (
-                  <View key={one.text} style={[styles.dot, { backgroundColor: i <= index ? tint : colours.paperEdge }]} />
+                  <View
+                    key={`${i} ${one.text}`}
+                    style={[styles.dot, { backgroundColor: i <= index ? tint : colours.paperEdge }]}
+                  />
                 ))}
               </View>
               <Onward ready={complete} last={index + 1 >= beats.length} onPress={forward} />
             </View>
           </SpeechBubble>
         </Pressable>
-        {onSkip ? <IconButton icon="sign-skip" label={t('common.button.skip')} size={48} onPress={onSkip} style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]} testID="story-skip" /> : null}
+        {onSkip ? (
+          <IconButton
+            icon="sign-skip"
+            label={t('common.button.skip')}
+            size={48}
+            onPress={onSkip}
+            style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]}
+            testID="story-skip"
+          />
+        ) : null}
       </View>
     </View>
   );
@@ -136,12 +174,23 @@ function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPre
   const t = useText();
   const sway = useSharedValue(0);
   useEffect(() => {
-    sway.value = ready && !calm ? withRepeat(withSequence(withTiming(1, { duration: 520 }), withTiming(0, { duration: 520 })), -1) : withTiming(0);
+    sway.value =
+      ready && !calm
+        ? withRepeat(withSequence(withTiming(1, { duration: 520 }), withTiming(0, { duration: 520 })), -1)
+        : withTiming(0);
   }, [ready, calm, sway]);
   const move = useAnimatedStyle(() => ({ transform: [{ translateX: sway.value * 5 }] }));
   return (
     <Animated.View style={move}>
-      <IconButton icon={last ? 'sign-check' : 'sign-right'} label={t(last ? 'common.button.done' : 'common.button.next')} colour={colours.honey} size={52} feeling={null} onPress={onPress} testID="story-next" />
+      <IconButton
+        icon={last ? 'sign-check' : 'sign-right'}
+        label={t(last ? 'common.button.done' : 'common.button.next')}
+        colour={colours.honey}
+        size={52}
+        feeling={null}
+        onPress={onPress}
+        testID="story-next"
+      />
     </Animated.View>
   );
 }

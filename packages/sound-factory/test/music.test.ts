@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkNotes } from '../src/analyse.ts';
-import { decibels, SAMPLE_RATE } from '../src/dsp/basics.ts';
+import { decibels, FRAME, SAMPLE_RATE } from '../src/dsp/basics.ts';
 import { levelOf } from '../src/dsp/dynamics.ts';
 import { loudnessOf } from '../src/dsp/loudness.ts';
 import { clicksIn, seamOf } from '../src/files/measure.ts';
@@ -14,18 +14,21 @@ import { glockenspiel, musicBox } from '../src/instruments/struck.ts';
 import { lengthOf, MUSIC_LUFS, renderLayer } from '../src/mix/mixer.ts';
 import type { Part, Piece } from '../src/mix/piece.ts';
 import { MUSIC } from '../src/music/index.ts';
+import { MOTIF } from '../src/music/theme.ts';
 import { chart } from '../src/score/chords.ts';
+import { line } from '../src/score/notes.ts';
 import { bass, figure } from '../src/score/patterns.ts';
 import { sheet } from '../src/score/sheet.ts';
 
 const themes = MUSIC_IDS.filter((id) => MUSIC[id].layer === 'theme');
 
-/** "Mi-ra-bril-la": up a step, up a fifth, down a step. In whatever key. */
-const MOTIF = [2, 7, -2];
+/** "Mi-ra-bril-la": up a step, up a fifth, down a step. In whatever key, and also across the end of the loop. */
+const STEPS = line(MOTIF, 3, -1).flatMap((note, i, all) => (i ? [note.midi - all[i - 1]!.midi] : []));
 const singsMotif = (part: Part): boolean => {
   if (!hasPitch(part.play)) return false;
   const pitches = [...part.notes].sort((a, b) => a.at - b.at).map((note) => note.midi);
-  return pitches.some((_, i) => MOTIF.every((step, k) => pitches[i + k + 1]! - pitches[i + k]! === step));
+  const round = (i: number): number => pitches[i % pitches.length]!;
+  return pitches.some((_, i) => STEPS.every((step, k) => round(i + k + 1) - round(i + k) === step));
 };
 
 describe('the compositions', () => {
@@ -45,6 +48,10 @@ describe('the compositions', () => {
         expect(note.at, `${name} starts too late`).toBeLessThan(beats);
         expect(note.at, `${name} starts too early`).toBeGreaterThanOrEqual(-piece.beatsPerBar);
       }
+  });
+
+  it('begin with a motif of four notes', () => {
+    expect(STEPS).toEqual([2, 7, -2]);
   });
 
   it.each(themes)('%s remembers the melody of the game', (id: MusicId) => {
@@ -115,7 +122,8 @@ describe('the mixing desk', () => {
   });
 
   it('makes both layers equally long, to the sample', () => {
-    expect(theme.left.length).toBe(8 * SAMPLE_RATE);
+    expect(theme.left.length % FRAME).toBe(0);
+    expect(Math.abs(theme.left.length / SAMPLE_RATE - 8)).toBeLessThan(0.012);
     expect(wonder.left.length).toBe(theme.left.length);
   });
 

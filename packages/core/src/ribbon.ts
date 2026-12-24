@@ -2,9 +2,10 @@
  * Ribbon shapes and how a finger drawing is judged. The drawing happens on the glass, over a creature
  * that sits still, without a timer. Accuracy only changes the sparkle: a wobbly ribbon is drawn again.
  */
-import type { SealId } from './ids.ts';
-import type { Vec2 } from './geo.ts';
+
 import { BALANCE } from './balance.ts';
+import type { Vec2 } from './geo.ts';
+import type { SealId } from './ids.ts';
 
 const TAU = Math.PI * 2;
 const curve = (f: (t: number) => Vec2, n = 72): Vec2[] => Array.from({ length: n + 1 }, (_, i) => f(i / n));
@@ -150,7 +151,8 @@ export function scoreTrace(line: readonly Vec2[], drawn: readonly Vec2[], tolera
   let covered = 0;
   for (const p of line) {
     let best = Infinity;
-    for (let i = 1; i < stroke.length && best > width; i++) best = Math.min(best, segmentDistance(p, stroke[i - 1]!, stroke[i]!));
+    for (let i = 1; i < stroke.length && best > width; i++)
+      best = Math.min(best, segmentDistance(p, stroke[i - 1]!, stroke[i]!));
     if (best <= width) covered++;
   }
   let error = 0;

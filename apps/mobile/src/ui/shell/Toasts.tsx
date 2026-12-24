@@ -88,9 +88,15 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
             note.onPress?.();
           }}
         >
-          <View style={[styles.patch, { backgroundColor: mix(tint, colours.paperLight, 0.7) }]}>{note.species ? <Portrait species={note.species} size={44} bare /> : <Icon name={note.icon ?? 'spark'} size={36} />}</View>
+          <View style={[styles.patch, { backgroundColor: mix(tint, colours.paperLight, 0.7) }]}>
+            {note.species ? (
+              <Portrait species={note.species} size={44} bare />
+            ) : (
+              <Icon name={note.icon ?? 'spark'} size={36} />
+            )}
+          </View>
           <Ink value={colours.ink}>
-            <Words kind="strong" lines={2} style={styles.text}>
+            <Words kind="strong" lines={3} style={styles.text}>
               {note.text}
             </Words>
           </Ink>
@@ -102,8 +108,22 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
 
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: SPACE.medium, right: SPACE.medium, alignItems: 'center' },
-  note: { maxWidth: 440, borderRadius: 24, borderWidth: 2.5, backgroundColor: colours.paperLight, boxShadow: SHADOW.float },
-  press: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, minHeight: 60, paddingVertical: 8, paddingLeft: 9, paddingRight: SPACE.large },
+  note: {
+    maxWidth: 440,
+    borderRadius: 24,
+    borderWidth: 2.5,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.float,
+  },
+  press: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.medium,
+    minHeight: 60,
+    paddingVertical: 8,
+    paddingLeft: 9,
+    paddingRight: SPACE.large,
+  },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   text: { flexShrink: 1 },
 });

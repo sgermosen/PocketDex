@@ -15,6 +15,8 @@ export class Phone {
   /** The address of the account is confirmed. */
   confirmed = false;
   testing: { sandbox: boolean } | null = null;
+  /** The clock of this phone is wrong by so many milliseconds, until the server answers. */
+  ahead = 0;
   game: Game;
   private ids = 0;
   private readonly name: string;
@@ -29,6 +31,10 @@ export class Phone {
     this.time = time;
     this.local = local;
     this.name = name;
+    this.server.clock = () => time.now;
+    this.server.tellTime = () => {
+      this.ahead = 0;
+    };
     this.game = this.start();
   }
 
@@ -36,7 +42,7 @@ export class Phone {
     return createGame({
       local: () => this.local,
       net: () => this.server.net,
-      now: () => this.time.now,
+      now: () => this.time.now + this.ahead,
       tz: () => 0,
       id: () => `${this.name}-command-${++this.ids}`,
       session: () => this.session,

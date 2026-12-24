@@ -2,7 +2,6 @@
   "id": "buttonbee",
   "name": "Buttonbee",
   "memory": "Every family has a biscuit tin with no biscuits in it.",
-  "detail": 1.051,
   "pal": { "a": "#ffbe3c", "b": "#5a3324", "c": "#e2505d", "d": "#fff3dc", "e": "#eafaf6" },
   "mat": "vinyl",
   "yaw": -16,

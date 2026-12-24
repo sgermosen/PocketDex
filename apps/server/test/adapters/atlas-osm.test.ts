@@ -1,10 +1,8 @@
-import { gzipSync } from 'node:zlib';
 import type { AtlasPack, Vec2 } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { distanceToSegment, insideRing } from '../../src/atlas/geometry.ts';
 import { convertOsm, OSM_ATTRIBUTION } from '../../src/atlas/osm/convert.ts';
 import { buildingHeight } from '../../src/atlas/osm/rules.ts';
-import { inventTown } from '../../src/atlas/synthetic/town.ts';
 import { tileAt } from '../../src/atlas/tile.ts';
 import { filledArea, networks, points } from './maps.ts';
 import { rectangle, Village } from './osm-village.ts';
@@ -12,8 +10,7 @@ import { rectangle, Village } from './osm-village.ts';
 /** Somewhere in the sea near the equator, so that nobody looks for the village. */
 const tile = tileAt(2040, 2050);
 const [W, H] = [Math.round(tile.width), Math.round(tile.height)];
-const convert = (village: Village, maxBytes?: number): Promise<AtlasPack> =>
-  convertOsm(tile, village.elements, { now: 5, ...(maxBytes ? { maxBytes } : {}) });
+const convert = (village: Village): Promise<AtlasPack> => convertOsm(tile, village.elements, { now: 5 });
 const village = (): Village => new Village(tile);
 /** Is a place in one of the areas, as the app fills them? */
 const covers = (rings: number[][], x: number, y: number): boolean => rings.some((p) => insideRing({ x, y }, points(p)));
@@ -228,77 +225,5 @@ describe('a lake that is much bigger than the tile', () => {
     const land = here.length * Math.PI * 60 ** 2;
     expect(Math.abs(filledArea(water[0]!) / (tile.areaKm2 * 1e6 - land) - 1)).toBeLessThan(0.001);
     expect(water[0]!.length / 2).toBeLessThan(here.length * 26 + 100);
-  });
-});
-
-describe('a dense city', () => {
-  /** The invented town as OpenStreetMap data, with twice as many houses and a path beside every street. */
-  const metropolis = async (): Promise<Village> => {
-    const source = await inventTown(tile);
-    const v = village();
-    const spread = [
-      [0, 0],
-      [9, 13],
-    ] as const;
-    const path = (p: number[], dx = 0, dy = 0): Array<[number, number]> => points(p).map((q) => [q.x + dx, q.y + dy]);
-    for (const [dx, dy] of spread) {
-      for (const { p, h } of source.buildings) {
-        const ring = path(p, dx, dy);
-        v.way({ building: 'yes', height: String(h) }, ...ring, ring[0]!);
-      }
-    }
-    const highway = { major: 'primary', street: 'residential', path: 'footway' } as const;
-    for (const { c, p } of source.roads) v.way({ highway: highway[c] }, ...path(p));
-    for (const { c, p } of source.roads)
-      if (c === 'street') v.way({ highway: 'footway', footway: 'sidewalk' }, ...path(p, 4, 4));
-    return v;
-  };
-
-  it('stays below the size limit and gives up the smallest houses first', async () => {
-    const v = await metropolis();
-    const pack = await convert(v);
-    const bytes = gzipSync(JSON.stringify(pack)).length;
-    expect(bytes).toBeLessThanOrEqual(1_500_000);
-    expect(bytes).toBeGreaterThan(1_200_000);
-    const all = v.elements.flatMap((e) => (e.type === 'way' && e.tags?.building ? 1 : [])).length;
-    expect(pack.buildings.length).toBeLessThan(all);
-    expect(pack.buildings.length).toBeGreaterThan(20_000);
-    const smallest = Math.min(...pack.buildings.map((b) => filledArea(b.p)));
-    expect(smallest).toBeGreaterThan(20);
-    // streets stay complete
-    expect(networks(pack)[0]!.roads.length).toBeGreaterThan(5_000);
-
-    const tiny = await convert(v, 200_000);
-    expect(gzipSync(JSON.stringify(tiny)).length).toBeLessThanOrEqual(200_000);
-    expect(tiny.roads.some((r) => r.c === 'street')).toBe(true);
-  }, 60_000);
-
-  it('gives up paths before streets, and streets before big roads', async () => {
-    const v = village();
-    for (let i = 0; i < 120; i++) {
-      const highway = (['primary', 'residential', 'footway'] as const)[i % 3]!;
-      // all of them cross one street, so that everybody can get there
-      v.way({ highway }, [100 + 20 * i, 90], [100 + 20 * i, 100], [103 + 20 * i, 300 + i], [97 + 20 * i, 600 + 7 * i]);
-    }
-    v.way({ highway: 'residential' }, ...Array.from({ length: 120 }, (_, i): [number, number] => [100 + 20 * i, 100]));
-    const count = (pack: AtlasPack, c: string): number => pack.roads.filter((r) => r.c === c).length;
-    const all = await convert(v);
-    const full = gzipSync(JSON.stringify(all)).length;
-    const some = await convert(v, Math.round(full * 0.6));
-    expect(count(some, 'major')).toBe(count(all, 'major'));
-    expect(count(some, 'path')).toBe(0);
-    expect(count(some, 'street')).toBeGreaterThan(0);
-  });
-
-  it('gives up houses and streets, but never the lake and the park', async () => {
-    const v = village()
-      .field({ natural: 'water' }, [500, 500], 300, 300)
-      .field({ leisure: 'park' }, [2000, 500], 300, 300);
-    for (let i = 0; i < 400; i++)
-      v.field({ building: 'yes' }, [100 + 20 * (i % 40), 2000 + 20 * Math.floor(i / 40)], 12, 12);
-    v.way({ highway: 'residential' }, [100, 100], [3000, 100]);
-    const pack = await convert(v, 10);
-    expect(pack).toMatchObject({ roads: [], buildings: [] });
-    expect([pack.water.length, pack.parks.length]).toEqual([1, 1]);
   });
 });

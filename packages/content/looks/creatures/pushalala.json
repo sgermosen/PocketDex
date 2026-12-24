@@ -1,0 +1,17 @@
+{
+  "id": "pushalala",
+  "name": "Pushalala",
+  "memory": "The toy that sang. Nobody ever said who took the batteries out.",
+  "pal": {"a": "#ffd02e", "b": "#7a55c7", "c": "#fff4e0", "d": "#ff5d5d", "s": "#c9ced6"},
+  "mat": "gloss",
+  "yaw": -14,
+  "parts": [
+    {"id": "body", "shape": "lathe", "c": ["b-6", "b+6"], "prof": [[0, 0.17], [0.36, 0.17, 0.05], [0.4, 0.23, 0.04], [0.375, 0.29, 0.03], [0.375, 0.66, 0.03], [0.4, 0.71, 0.04], [0.36, 0.78, 0.05], [0, 0.79]], "bands": [[0.255, 0.325, "c"], [0.62, 0.695, "c"]]},
+    {"use": "foot", "r": [0.15, 0.1, 0.19], "c": "b-22"},
+    {"id": "coil", "at": [0, 0.77, 0], "rot": [2, 0, -3], "move": ["pulse", 0.05, 0.9], "parts": [{"use": "spring", "r": 0.2, "h": 0.42, "turns": 3, "wire": 0.042, "c": "s"}, {"id": "cap", "at": [0, 0.52, 0], "rot": [16, 0, -6], "parts": [{"id": "top", "shape": "slab", "out": "circle", "size": [1.24, 1.2], "depth": 0.27, "bevel": 0.125, "puff": [0.03, 0], "nu": 40, "rings": 9, "rot": [-90, 0, 0], "c": "a", "side": "a-7", "deform": [["dent", [0.05, 0.02], [0.2, 0.29], 0.085]]}, {"shape": "lathe", "prof": [[0, -0.18], [0.27, -0.17, 0.03], [0.33, -0.1, 0.03], [0.33, -0.02]], "c": "b-8", "nu": 26}]}]},
+    {"use": "arm", "len": 0.36, "r": 0.07, "up": 38, "handC": "c", "cuff": "c", "c": "b", "cheer": [10, 0, 16], "droop": [0, 0, -62], "on": {"az": 84, "y": 0.72, "sink": 0.02}}
+  ],
+  "face": {"y": 0.535, "gap": 0.36, "eye": {"kind": "smiling", "size": 0.135, "ink": "#2b1a52"}, "mouth": "laugh", "happy": "laugh", "sad": "wobble", "mouthY": -0.095, "mouthSize": 0.125, "blush": "#ff7fb0", "blushX": 0.27, "blushY": -0.07},
+  "pose": {"head": [-4, 0, 6]},
+  "life": {"speed": 1.2, "hop": 0.42}
+}

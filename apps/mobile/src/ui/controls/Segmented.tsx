@@ -39,10 +39,25 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
   const tile = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * part }] }));
 
   return (
-    <View testID={testID} style={styles.slot} accessibilityRole="tablist" accessibilityLabel={label} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View
+      testID={testID}
+      style={styles.slot}
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
       {part ? (
         <Animated.View
-          style={[styles.tile, { width: part, backgroundColor: accent.face, borderColor: accent.rim, boxShadow: `inset 0px 3px 0px ${accent.light}, inset 0px -4px 0px ${accent.shade}, ${SHADOW.low}` }, tile]}
+          style={[
+            styles.tile,
+            {
+              width: part,
+              backgroundColor: accent.face,
+              borderColor: accent.rim,
+              boxShadow: `inset 0px 3px 0px ${accent.light}, inset 0px -4px 0px ${accent.shade}, ${SHADOW.low}`,
+            },
+            tile,
+          ]}
         />
       ) : null}
       {choices.map((choice, i) => (
@@ -59,7 +74,13 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
           style={styles.choice}
         >
           {choice.icon ? <Icon name={choice.icon} size={28} color={i === chosen ? accent.on : colours.ink} /> : null}
-          <Words kind="label" lines={1} align="center" color={i === chosen ? accent.on : colours.ink} style={styles.label}>
+          <Words
+            kind="label"
+            lines={1}
+            align="center"
+            color={i === chosen ? accent.on : colours.ink}
+            style={styles.label}
+          >
             {choice.label}
           </Words>
         </Pressable>
@@ -80,6 +101,13 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.pressedIn,
   },
   tile: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 19, borderWidth: 2 },
-  choice: { flex: 1, minHeight: TOUCH - 4, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.tiny, paddingVertical: SPACE.tiny },
+  choice: {
+    flex: 1,
+    minHeight: TOUCH - 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACE.tiny,
+    paddingVertical: SPACE.tiny,
+  },
   label: { maxWidth: '100%' },
 });

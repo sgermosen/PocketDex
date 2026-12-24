@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colours, Icon, Words } from '../../../ui/index.ts';
 import { ICON_NAMES } from '../../../ui/icons/names.ts';
+import { colours, Icon, Words } from '../../../ui/index.ts';
 
 export const Icons = () => (
   <View style={styles.grid}>

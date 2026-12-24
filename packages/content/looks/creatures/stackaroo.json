@@ -1,0 +1,31 @@
+{
+  "id": "stackaroo", "name": "Stackaroo",
+  "memory": "Just one more. And one more. And then a very long Sunday.",
+  "pal": { "a": "#e5a24c", "b": "#a8522f", "c": "#fff0cf", "d": "#ffd34f", "e": "#d9574c", "k": "#4a2a1c" },
+  "mat": "vinyl", "yaw": -20, "spine": [0.5, 0.95],
+  "parts": [
+    { "id": "torso", "parts": [
+        { "id": "stackA", "shape": "ball", "at": [0, 0.32, 0], "r": [0.5, 0.13, 0.43], "sq": [2.1, 3], "c": "c", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-4"]] },
+        { "id": "stackB", "shape": "ball", "at": [0.03, 0.52, 0.01], "r": [0.46, 0.13, 0.4], "sq": [2.1, 3], "c": "c", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-4"]] },
+        { "id": "stackC", "shape": "ball", "at": [-0.03, 0.72, 0], "r": [0.4, 0.13, 0.35], "sq": [2.1, 3], "c": "c", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-4"]] },
+        { "id": "stackD", "shape": "ball", "at": [0.01, 0.9, 0.01], "r": [0.32, 0.11, 0.28], "sq": [2.1, 3], "c": "c", "bands": [[0, 0.3, "a-10"], [0.7, 1, "a-4"]] } ] },
+    { "id": "body", "shape": "ball", "at": [0, 1.22, 0.05], "r": [0.4, 0.33, 0.36], "sq": [2.2, 2.3], "c": ["a-6", "a+8"] },
+    { "id": "snout", "shape": "ball", "at": [0, 1.12, 0.36], "r": [0.21, 0.155, 0.18], "c": "c", "sq": [2.3, 2.2] },
+    { "id": "nose", "shape": "ball", "at": [0, 1.21, 0.5], "r": [0.07, 0.05, 0.045], "c": "k", "mat": "gloss", "nu": 16, "nv": 9 },
+    { "use": "earBunny", "on": { "az": 74, "el": 58, "sink": 0.05 }, "len": 0.46, "w": 0.11, "c": "a", "inner": "c" },
+    { "use": "icing", "c": "b", "down": 0.26, "drip": 0.12, "n": 7, "mat": "gloss" },
+    { "id": "butter", "shape": "ball", "sq": 5, "r": [0.13, 0.055, 0.11], "at": [0.02, 1.6, 0.04], "rot": [6, 24, -6], "c": "d", "mat": "gloss", "move": ["hopper", 0.6] },
+    { "id": "haunch", "mirror": true, "bone": "body", "shape": "ball", "at": [0.42, 0.33, 0.04], "r": [0.17, 0.23, 0.25], "c": "a" },
+    { "use": "foot", "x": 0.36, "z": 0.34, "r": [0.12, 0.09, 0.32], "yaw": 10, "c": "a-8", "toes": "b" },
+    { "id": "tail", "shape": "tube", "path": [[0.1, 0.34, -0.3], [0.42, 0.18, -0.56], [0.86, 0.13, -0.5], [1.12, 0.26, -0.34]], "r": [0.2, 0.15, 0.1, 0.06], "c": ["a-8", "b"], "chain": 3, "wave": ["sway", 9, 0.5] },
+    { "id": "pouch", "at": [0, 0.5, 0.42], "parts": [
+        { "shape": "ball", "half": true, "r": [0.28, 0.22, 0.14], "at": [0, -0.02, 0], "c": "c", "mat": "cloth", "paint": [{ "p": "gingham", "c": "e", "nu": 8, "nv": 7, "a": 0.6 }] },
+        { "shape": "tube", "path": [[-0.27, 0.06, 0.02], [0, 0.08, 0.17], [0.27, 0.06, 0.02]], "r": 0.04, "c": "e", "mat": "cloth", "nu": 10 } ] },
+    { "id": "baby", "shape": "slab", "at": [0.02, 0.71, 0.49], "rot": [-8, 0, 8], "out": [[0.02, -0.5, 0.3], [0.4, -0.42, 0.2], [0.42, 0, 0.3], [0.5, 0.4, 0.12], [0.2, 0.36, 0.2], [-0.2, 0.5, 0.3], [-0.5, 0.2, 0.3], [-0.42, -0.36, 0.25]],
+      "size": [0.36, 0.34], "depth": 0.11, "bevel": 0.045, "puff": 0.015, "c": "a+16", "side": "c" },
+    { "use": "arm", "on": { "p": "torso", "az": 78, "y": 0.86, "sink": 0.05 }, "len": 0.26, "r": 0.065, "up": -30, "fwd": 40, "c": "a" }
+  ],
+  "face": { "on": ["body", "snout"], "y": 1.27, "gap": 0.42, "eye": { "kind": "round", "size": 0.16, "ink": "#4a2412", "glow": "#ff9a3c" }, "mouth": "smile", "happy": "laugh", "mouthY": -0.19, "mouthSize": 0.085, "blush": "#ff9a78", "blushX": 0.3 },
+  "faces": [{ "on": "baby", "x": 0.02, "y": 0.74, "gap": 0.14, "eye": { "kind": "round", "size": 0.055, "ink": "#4a2412", "glow": "#e08a3a" }, "mouth": "tongue", "happy": "laugh", "mouthY": -0.045, "mouthSize": 0.04, "blush": false }],
+  "pose": { "head": [0, 0, 5] }
+}

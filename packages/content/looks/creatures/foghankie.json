@@ -1,0 +1,60 @@
+{
+  "id": "foghankie",
+  "name": "Foghankie",
+  "memory": "Grandpa blew his nose, and two ships far out at sea answered politely.",
+  "pal": { "a": "#cf3f4f", "b": "#d6a943", "w": "#fff8ee", "k": "#33181f", "d": "#4d2a14" },
+  "mat": "cloth",
+  "yaw": -17,
+  "spine": [0.35, 1.1],
+  "life": { "speed": 0.95, "breath": 1.6, "sway": 1.1 },
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "prof": [[0, 0.12], [0.5, 0.1, 0.03], [0.485, 0.3, 0.1], [0.4, 0.76, 0.2], [0.33, 1.16, 0.2], [0.17, 1.4, 0.12], [0, 1.43]],
+      "sec": [4.2, 2.3], "flute": { "n": 12, "a": 0.035, "from": 0, "to": 0.5, "fade": 1 }, "c": "w",
+      "deform": [["lean", 0, -0.24, 1.5]],
+      "paint": [{ "p": "gingham", "c": "a", "nu": 16, "nv": 9, "a": 0.66 }]
+    },
+    {
+      "id": "horn", "bone": "head", "at": [0, 0.8, 0.27], "rot": [84, 0, 0], "move": ["pulse", 0.05, 0.6],
+      "parts": [
+        {
+          "shape": "lathe", "prof": [[0, 0], [0.13, 0, 0.03], [0.1, 0.1, 0.03], [0.12, 0.24, 0.1], [0.2, 0.36, 0.08], [0.3, 0.42, 0.015], [0.31, 0.445, 0.012], [0.285, 0.44, 0.01], [0.17, 0.34, 0.08], [0.09, 0.2, 0.05], [0, 0.18]],
+          "c": "b", "mat": "metal", "bands": [[0.88, 1, "d"]]
+        },
+        { "shape": "ring", "R": 0.115, "r": 0.03, "at": [0, 0.13, 0], "c": "b+14", "mat": "metal" }
+      ]
+    },
+    {
+      "id": "knot", "mirror": true, "bone": "root", "at": [0.33, 0.1, 0.3], "rot": [0, 24, 0],
+      "parts": [
+        { "shape": "ball", "r": [0.13, 0.11, 0.13], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 6, "nv": 4, "a": 0.66 }] },
+        { "shape": "ring", "R": 0.085, "r": 0.036, "at": [0, 0.04, -0.03], "rot": [30, 0, 0], "c": "a" },
+        { "shape": "slab", "out": "petal", "size": [0.17, 0.2], "depth": 0.05, "bevel": 0.02, "at": [0.02, -0.03, 0.1], "rot": [78, 0, 0], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 4, "nv": 4, "a": 0.66 }] }
+      ]
+    },
+    {
+      "id": "armL", "at": [-0.37, 0.88, 0.0], "joint": true, "move": ["sway", 5, 0.6, 0.2, 2], "cheer": [0, 0, -46], "bone": "body",
+      "parts": [
+        { "shape": "tube", "path": [[0.06, -0.02, 0], [-0.16, 0.02, -0.02], [-0.32, 0.14, -0.04]], "r": [0.15, 0.09, 0.055], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 6, "nv": 5, "a": 0.66 }] },
+        { "shape": "ball", "r": [0.1, 0.1, 0.09], "at": [-0.35, 0.17, -0.04], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 6, "nv": 4, "a": 0.66 }] },
+        { "shape": "ring", "R": 0.062, "r": 0.03, "at": [-0.29, 0.12, -0.035], "rot": [0, 0, 50], "c": "a" },
+        { "shape": "slab", "out": "petal", "size": [0.13, 0.17], "depth": 0.045, "bevel": 0.018, "at": [-0.41, 0.24, -0.04], "rot": [0, 0, 32], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 4, "nv": 4, "a": 0.66 }] }
+      ]
+    },
+    {
+      "id": "armR", "at": [0.38, 0.76, 0.1], "joint": true, "move": ["sway", 4, 0.5, 0, 0], "cheer": [-30, 0, 20], "bone": "body",
+      "parts": [
+        { "shape": "tube", "path": [[-0.06, 0, -0.04], [0.14, -0.04, 0.12], [0.3, -0.02, 0.3]], "r": [0.15, 0.085, 0.06], "c": "w", "paint": [{ "p": "gingham", "c": "a", "nu": 6, "nv": 5, "a": 0.66 }] },
+        {
+          "id": "dry", "shape": "slab", "out": [[-0.5, -0.5, 0.02], [0.5, -0.5, 0.02], [0.5, 0.5, 0.02], [-0.5, 0.5, 0.02]], "size": [0.33, 0.33], "depth": 0.028, "bevel": 0.008, "at": [0.36, 0.13, 0.38], "rot": [-8, 8, 45], "c": "#ffffff", "mat": "satin",
+          "paint": [{ "p": "border", "c": "a", "w": 0.03, "inset": 0.035 }, { "p": "stripes", "c": "#dfe6f2", "n": 1, "w": 0.025, "shift": 0.488 }, { "p": "bands", "c": "#dfe6f2", "at": [[0.488, 0.512]] }]
+        }
+      ]
+    },
+    { "use": "drop", "bone": "head", "at": [0.0, 0.42, 0.63], "size": 0.045, "c": "#bfe9ff", "mat": "jelly", "loose": true, "move": ["bob", 0.03, 0.6] }
+  ],
+  "face": {
+    "y": 1.13, "gap": 0.35, "eye": { "kind": "puppy", "size": 0.165, "ink": "k", "glow": "#7fc6f0", "shape": { "lid": 0.16 } },
+    "mouth": false, "blush": "#ff7f86", "blushX": 0.29, "blushY": -0.13, "blushSize": 0.085
+  }
+}

@@ -1,6 +1,22 @@
 import { StyleSheet, View } from 'react-native';
-import { ask, Button, Card, colours, EmptyState, Icon, Loading, RibbonTitle, Row, Rows, Tag, tell, toast, Words } from '../../../ui/index.ts';
-import { Block } from './Block.tsx';
+import {
+  ask,
+  Button,
+  Card,
+  colours,
+  EmptyState,
+  Icon,
+  IconButton,
+  Loading,
+  RibbonTitle,
+  Row,
+  Rows,
+  ScreenHeader,
+  Tag,
+  tell,
+  toast,
+} from '../../../ui/index.ts';
+import { Block, Sample } from './Block.tsx';
 import { friends } from './samples.ts';
 
 export function Surfaces() {
@@ -8,31 +24,35 @@ export function Surfaces() {
     <>
       <Block title="Paper, felt, vinyl">
         <Card>
-          <Words kind="heading">Cream paper</Words>
-          <Words>Everything that is read lies on paper with a sewn edge.</Words>
+          <Sample title="Cream paper" text="Everything that is read lies on paper with a sewn edge." />
         </Card>
         <Card look="felt">
-          <Words kind="heading">Felt</Words>
-          <Words>A soft patch in the colour of the globe.</Words>
+          <Sample title="Felt" text="A soft patch in the colour of the globe." />
         </Card>
         <Card look="vinyl">
-          <Words kind="heading">Vinyl</Words>
-          <Words>One important thing. Never two on a screen.</Words>
+          <Sample title="Vinyl" text="One important thing. Never two on a screen." />
         </Card>
         <View style={styles.pair}>
           <Card style={styles.half} onPress={() => undefined} label="Choose" selected>
             <Icon name="steps" size={56} />
-            <Words kind="strong">Chosen</Words>
+            <Sample text="Chosen" />
           </Card>
           <Card style={styles.half} onPress={() => undefined} label="Choose">
             <Icon name="sofa" size={56} />
-            <Words kind="strong">Can be chosen</Words>
+            <Sample text="Can be chosen" />
           </Card>
         </View>
       </Block>
       <Block title="Ribbon headers">
         <RibbonTitle title="Family" icon="tab-family" />
         <RibbonTitle title="Puddle Harbor" colour="#23909a" />
+        <ScreenHeader
+          title="Drippopotamus"
+          onBack={() => undefined}
+          action={<IconButton icon="photo" label="Photo" />}
+        />
+        <ScreenHeader title="Biblioteca Duermevela" icon="story" onBack={() => undefined} />
+        <ScreenHeader title="La hora del cuento en diez segundos" icon="story" onBack={() => undefined} />
       </Block>
       <Block title="Rows">
         <Rows>
@@ -51,13 +71,56 @@ export function Surfaces() {
         <Button
           label="Question"
           kind="secondary"
-          onPress={() => void ask({ title: 'Walk home?', text: 'The sun is getting low.', icon: 'sunset', yes: { label: 'Yes, home', icon: 'home' }, no: { label: 'A little longer' } })}
+          onPress={() =>
+            void ask({
+              title: 'Walk home?',
+              text: 'The sun is getting low.',
+              icon: 'sunset',
+              yes: { label: 'Yes, home', icon: 'home' },
+              no: { label: 'A little longer' },
+            })
+          }
           testID="ask"
         />
-        <Button label="Grown-ups" kind="secondary" onPress={() => void ask({ title: 'Remove this phone?', text: 'It can be paired again at any time.', icon: 'sign-phone', yes: { label: 'Remove', kind: 'danger' }, no: { label: 'Cancel' }, grownUp: true })} testID="ask-grown-up" />
-        <Button label="Message" kind="secondary" onPress={() => void tell({ title: 'A new page!', icon: 'tab-album' })} />
-        <Button label="Note" kind="secondary" icon="quests" onPress={() => toast({ text: 'Done: Name three feelings', icon: 'quests' })} testID="toast" />
-        <Button label="Friend" kind="secondary" icon="heart" onPress={() => toast({ text: `${friends[0]!.name} likes you a little more`, species: friends[0]!, colour: friends[0]!.tint[0] })} />
+        <Button
+          label="Grown-ups"
+          kind="secondary"
+          onPress={() =>
+            void ask({
+              title: 'Remove this phone?',
+              text: 'It can be paired again at any time.',
+              icon: 'sign-phone',
+              yes: { label: 'Remove', kind: 'danger' },
+              no: { label: 'Cancel' },
+              grownUp: true,
+            })
+          }
+          testID="ask-grown-up"
+        />
+        <Button
+          label="Message"
+          kind="secondary"
+          onPress={() => void tell({ title: 'A new page!', icon: 'tab-album' })}
+        />
+        <Button
+          label="Note"
+          kind="secondary"
+          icon="quests"
+          onPress={() => toast({ text: 'Done: Name three feelings', icon: 'quests' })}
+          testID="toast"
+        />
+        <Button
+          label="Friend"
+          kind="secondary"
+          icon="heart"
+          onPress={() =>
+            toast({
+              text: `${friends[0]!.name} likes you a little more`,
+              species: friends[0]!,
+              colour: friends[0]!.tint[0],
+            })
+          }
+        />
       </Block>
       <Block title="Waiting and empty">
         <Card>
@@ -65,7 +128,12 @@ export function Surfaces() {
           <Loading text="Unpacking the harbour" share={0.62} size={64} />
         </Card>
         <Card>
-          <EmptyState icon="pot" title="Your garden is still quiet" text="The first Brumigo you help moves in here." action={{ label: 'Out we go', icon: 'steps' }} />
+          <EmptyState
+            icon="pot"
+            title="Your garden is still quiet"
+            text="The first Brumigo you help moves in here."
+            action={{ label: 'Out we go', icon: 'steps' }}
+          />
         </Card>
       </Block>
     </>

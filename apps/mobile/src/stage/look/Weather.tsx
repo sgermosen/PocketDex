@@ -1,5 +1,6 @@
 /** Sky, fog, sun and the light from all sides. A new mood of the same set blends in softly. */
 import { ViroDirectionalLight, ViroLightingEnvironment, ViroNode, ViroSphere } from '@reactvision/react-viro';
+import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { cameraNow } from '../camera/now.ts';
@@ -44,9 +45,11 @@ export interface WeatherProps {
   shadowAt?: V3;
   shadowWidth: number;
   shadowMap: number;
+  /** Where the fog begins and ends right now, for a camera that flies far away. */
+  fogAt?: RefObject<readonly [from: number, to: number] | null>;
 }
 
-export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: WeatherProps) {
+export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap, fogAt }: WeatherProps) {
   const sky = useRef<ViroNode>(null);
   const shown = useRef<Values | null>(null);
   const studio = useMade(`studio-${mood.name.replace(/[^a-z0-9-]/gi, '')}.hdr`, () => paintStudio(mood.studio));
@@ -66,7 +69,8 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: 
       const now: Values = !from || t >= 1 ? to : { fog: mixAll(from.fog, to.fog, t), shape: mixAll(from.shape, to.shape, t), top: mixAll(from.top, to.top, t), low: mixAll(from.low, to.low, t), sun: mixAll(from.sun, to.sun, t), sunColor: mixAll(from.sunColor, to.sunColor, t) };
       shown.current = now;
       paintAll('stage_fog', now.fog);
-      paintAll('stage_fog_shape', [...now.shape, time % 3600]);
+      const [begins, ends] = fogAt?.current ?? now.shape;
+      paintAll('stage_fog_shape', [begins, ends, now.shape[2], time % 3600]);
       paint('sky', 'stage_sky_top', now.top);
       paint('sky', 'stage_sky_low', now.low);
       paint('sky', 'stage_sun', now.sun);
@@ -76,7 +80,7 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: 
       stop();
       leave();
     };
-  }, [mood]);
+  }, [mood, fogAt]);
 
   const { key } = mood;
   const far = shadowWidth * 1.6;

@@ -1,8 +1,9 @@
 /** The eight soothing games, one per feeling. Rules and difficulty are data; the app draws them. */
-import type { MoodId, Rarity } from './ids.ts';
-import type { Profile } from './state.ts';
-import { rarityRank } from './ids.ts';
+
 import { BALANCE } from './balance.ts';
+import type { MoodId, Rarity } from './ids.ts';
+import { rarityRank } from './ids.ts';
+import type { Profile } from './state.ts';
 
 export const MINI_GAMES = {
   /** Hold while the circle grows, let go while it shrinks. steps = breaths. */

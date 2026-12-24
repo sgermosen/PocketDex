@@ -2,7 +2,6 @@
   "id": "umbrellow",
   "name": "Umbrellow",
   "memory": "Nobody ever comes home with the umbrella they left with.",
-  "detail": 1.2,
   "pal": { "a": "#ffd84f", "b": "#fff3c8", "c": "#ef6a5b", "d": "#5aa9d6", "w": "#b8794a" },
   "mat": "satin",
   "yaw": -16,

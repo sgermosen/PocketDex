@@ -1,0 +1,44 @@
+{
+  "id": "tuckatoo",
+  "name": "Tuckatoo",
+  "memory": "Tuck me in again. But properly this time.",
+  "pal": { "a": "#f7f2e8", "b": "#f2954a", "c": "#ffd27a", "d": "#d96f2c", "e": "#5b6fa8", "k": "#3f3a4a", "s": "#d5dbe6" },
+  "mat": "flock",
+  "yaw": -16,
+  "spine": [0.35, 0.75],
+  "parts": [
+    { "id": "body", "shape": "lathe", "smooth": true, "c": ["a-4", "a"], "prof": [[0, 0.08], [0.32, 0.08], [0.44, 0.3], [0.44, 0.62], [0.4, 0.92], [0.3, 1.16], [0.12, 1.27], [0, 1.28]] },
+    {
+      "id": "sack", "shape": "lathe", "c": ["b-8", "b+4"], "mat": "cloth", "sec": [2.8, 2.1],
+      "prof": [[0, 0.015], [0.4, 0.015, 0.06], [0.52, 0.1, 0.1], [0.535, 0.36, 0.2], [0.49, 0.6, 0.02], [0.44, 0.61, 0.01], [0.42, 0.5]],
+      "paint": [{ "p": "grid", "c": "c", "slant": true, "dash": true, "nu": 10, "nv": 4, "w": 0.016 }]
+    },
+    { "id": "fold", "shape": "lathe", "c": "a", "mat": "cloth", "sec": 2.15, "prof": [[0.43, 0.46], [0.535, 0.44, 0.03], [0.55, 0.53, 0.04], [0.515, 0.655, 0.04], [0.45, 0.665, 0.03], [0.42, 0.6]], "bands": [[0.3, 0.42, "e"], [0.52, 0.58, "e"]] },
+    { "id": "lapR", "mirror": true, "shape": "slab", "half": true, "out": [[-0.5, 0.5, 0.05], [0.5, 0.42, 0.05], [0.42, -0.5, 0.08]], "size": [0.48, 0.4], "depth": 0.04, "bevel": 0.018, "at": [0.2, 0.22, 0.485], "rot": [4, 24, 0], "c": "b+8", "mat": "cloth", "deform": [["wrap", 0.5]] },
+    {
+      "id": "crest", "at": [0, 1.2, -0.03], "move": ["sway", 6, 0.6, 0, 0], "cheer": [18, 0, 0], "droop": [-34, 0, 0],
+      "parts": [
+        { "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.2, 0.62], "depth": 0.05, "bevel": 0.022, "at": [0, 0.26, 0], "rot": [0, 0, 0], "c": ["b", "c"], "mat": "cloth", "deform": [["curl", 0.8]] },
+        { "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.19, 0.56], "depth": 0.05, "bevel": 0.022, "at": [0.13, 0.22, -0.02], "rot": [0, 0, -27], "c": "b", "mat": "cloth", "deform": [["curl", 0.8]] },
+        { "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.19, 0.56], "depth": 0.05, "bevel": 0.022, "at": [-0.13, 0.22, -0.02], "rot": [0, 0, 27], "c": "b", "mat": "cloth", "deform": [["curl", 0.8]] },
+        { "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.17, 0.46], "depth": 0.05, "bevel": 0.022, "at": [0.22, 0.13, -0.04], "rot": [0, 0, -56], "c": "d", "mat": "cloth", "deform": [["curl", 0.8]] },
+        { "shape": "slab", "out": "leaf", "belly": 0.1, "size": [0.17, 0.46], "depth": 0.05, "bevel": 0.022, "at": [-0.22, 0.13, -0.04], "rot": [0, 0, 56], "c": "d", "mat": "cloth", "deform": [["curl", 0.8]] }
+      ]
+    },
+    { "use": "beak", "size": 0.22, "long": 0.17, "c": "k", "jaw": "k+10" },
+    {
+      "id": "armR", "at": [0.4, 0.86, 0.08], "rot": [0, 0, 0], "move": ["flap", 5, 1.1], "cheer": [0, 0, 78], "droop": [0, 0, -4],
+      "parts": [{ "shape": "slab", "out": "drop", "size": [0.26, 0.5], "depth": 0.1, "bevel": 0.045, "at": [0.09, -0.2, 0.1], "rot": [-22, 24, 24], "c": "a", "paint": [{ "p": "spray", "c": "b", "at": [0.5, 0.9], "r": 0.12, "a": 0.7 }] }]
+    },
+    {
+      "id": "armL", "at": [-0.4, 0.86, 0.08], "rot": [0, 0, 0], "move": ["flap", 5, 1.1, 0.5], "cheer": [0, 0, -78], "droop": [0, 0, 4],
+      "parts": [{ "shape": "slab", "out": "drop", "size": [0.26, 0.5], "depth": 0.1, "bevel": 0.045, "at": [-0.09, -0.2, 0.1], "rot": [-22, -24, -24], "c": "a", "paint": [{ "p": "spray", "c": "b", "at": [0.5, 0.9], "r": 0.12, "a": 0.7 }] }]
+    },
+    { "use": "tool", "kind": "spoon", "id": "spoon", "at": [0.3, 0.5, 0.42], "rot": [-10, 14, -12], "size": 0.42, "c": "s", "c2": "s", "mat": "steel" }
+  ],
+  "face": {
+    "y": 0.98, "gap": 0.38, "eye": { "kind": "round", "size": 0.15, "ink": "#2f2a3d", "glow": "#ff9f4a" }, "mouth": false, "blush": "#ff9a4a", "blushX": 0.27, "blushY": -0.13, "blushSize": 0.085
+  },
+  "life": { "speed": 1.2, "hop": 0.4 },
+  "pose": { "head": [0, 0, -6] }
+}

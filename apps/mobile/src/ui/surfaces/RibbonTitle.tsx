@@ -8,6 +8,7 @@ import { Words } from '../text/Words.tsx';
 import { vinyl } from '../theme/colours.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
+import { titleLook } from './title-look.ts';
 
 const TAIL = 24;
 
@@ -40,16 +41,32 @@ export interface RibbonTitleProps {
 export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { accent } = useTheme();
   const c = colour ? vinyl(colour) : accent;
+  const look = titleLook(title);
   return (
     <View style={styles.ribbon}>
       <Tail side="left" colour={c.lip} fold={c.rim} />
       <Tail side="right" colour={c.lip} fold={c.rim} />
-      <View style={[styles.band, { backgroundColor: c.face, boxShadow: `${SHADOW.low}, inset 0px 3px 0px ${c.light}, inset 0px -4px 0px ${c.shade}` }]}>
+      <View
+        style={[
+          styles.band,
+          {
+            backgroundColor: c.face,
+            boxShadow: `${SHADOW.low}, inset 0px 3px 0px ${c.light}, inset 0px -4px 0px ${c.shade}`,
+          },
+        ]}
+      >
         <View style={[styles.thread, { top: 6, borderColor: c.on }]} />
         <View style={[styles.thread, { bottom: 7, borderColor: c.on }]} />
         <Ink value={c.on}>
-          {icon ? <Icon name={icon} size={30} /> : null}
-          <Words ref={ref} kind="title" lines={1} align="center" style={styles.title}>
+          {icon && look.icon ? <Icon name={icon} size={30} /> : null}
+          <Words
+            ref={ref}
+            kind={look.kind}
+            lines={look.lines}
+            minimumFontScale={0.6}
+            align="center"
+            style={styles.title}
+          >
             {title}
           </Words>
         </Ink>
@@ -59,9 +76,27 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
 }
 
 const styles = StyleSheet.create({
-  ribbon: { flexShrink: 1, alignSelf: 'center', paddingHorizontal: TAIL - 10, paddingBottom: 6 },
-  tail: { position: 'absolute', top: 8 },
-  band: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small, minHeight: 50, paddingHorizontal: SPACE.normal, borderRadius: 7 },
-  thread: { position: 'absolute', left: 6, right: 6, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', opacity: 0.4 },
+  ribbon: { flexShrink: 1, maxWidth: '100%', alignSelf: 'center', paddingHorizontal: TAIL - 10, paddingBottom: 6 },
+  // at the lower edge, also of a ribbon with two lines
+  tail: { position: 'absolute', bottom: 2 },
+  band: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.small,
+    minHeight: 50,
+    paddingHorizontal: SPACE.normal,
+    paddingVertical: SPACE.small,
+    borderRadius: 7,
+  },
+  thread: {
+    position: 'absolute',
+    left: 6,
+    right: 6,
+    height: 0,
+    borderTopWidth: 1.5,
+    borderStyle: 'dashed',
+    opacity: 0.4,
+  },
   title: { flexShrink: 1 },
 });

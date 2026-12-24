@@ -6,11 +6,13 @@ export interface FreshKeys {
   DATA_KEYS: string;
   LOOKUP_KEY: string;
   PASSWORD_PEPPERS: string;
-  /** Signs the list of 3D models and sounds. PKCS #8 in base64. */
-  ASSET_PRIVATE_KEY: string;
+  /** Signs the list of 3D models and sounds: the 32 secret bytes in base64, as `npm run assets` reads them. */
+  ASSET_SIGNING_KEY: string;
   /** Checks it: the 32 raw bytes in base64, as the app and the console expect them. */
   ASSET_PUBLIC_KEY: string;
 }
+
+const base64 = (base64url: string): string => Buffer.from(base64url, 'base64url').toString('base64');
 
 /** The date in the names tells later which key is the newest. */
 export function freshKeys(now = new Date()): FreshKeys {
@@ -21,8 +23,8 @@ export function freshKeys(now = new Date()): FreshKeys {
     DATA_KEYS: `d${day}:${random()}`,
     LOOKUP_KEY: random(),
     PASSWORD_PEPPERS: `p${day}:${random()}`,
-    ASSET_PRIVATE_KEY: privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'),
-    ASSET_PUBLIC_KEY: Buffer.from(publicKey.export({ format: 'jwk' }).x!, 'base64url').toString('base64'),
+    ASSET_SIGNING_KEY: base64(privateKey.export({ format: 'jwk' }).d!),
+    ASSET_PUBLIC_KEY: base64(publicKey.export({ format: 'jwk' }).x!),
   };
 }
 
@@ -37,9 +39,9 @@ DATA_KEYS=${fresh.DATA_KEYS}
 LOOKUP_KEY=${fresh.LOOKUP_KEY}
 PASSWORD_PEPPERS=${fresh.PASSWORD_PEPPERS}
 
-# Key pair for 3D models and sounds. The private half belongs to the machine that builds them, never to the server.
+# Key pair for 3D models and sounds. The signing key belongs to the machine that builds them, never to the server.
 # The public half is built into the app and the console.
-ASSET_PRIVATE_KEY=${fresh.ASSET_PRIVATE_KEY}
+ASSET_SIGNING_KEY=${fresh.ASSET_SIGNING_KEY}
 ASSET_PUBLIC_KEY=${fresh.ASSET_PUBLIC_KEY}`,
     );
     return 0;

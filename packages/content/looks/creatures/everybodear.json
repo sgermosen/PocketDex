@@ -1,0 +1,134 @@
+{
+  "id": "everybodear",
+  "name": "Everybodear",
+  "memory": "Three invisible friends, one scarf. It had to be a long one.",
+  "pal": { "a": "#d4dcf7", "b": "#d9476f", "c": "#f7c93c", "d": "#3d68ad", "s": "#c3cad6", "k": "#24456f" },
+  "mat": "gel",
+  "yaw": -10,
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "smooth": true, "at": [0, 0, -0.06], "c": "a", "mat": "gel",
+      "prof": [[0, 0.28], [0.22, 0.3], [0.31, 0.5], [0.28, 0.86], [0.31, 1.12], [0.27, 1.34], [0.12, 1.45], [0, 1.46]]
+    },
+    { "id": "round", "shape": "ball", "at": [-0.5, 0.71, 0.05], "r": [0.4, 0.42, 0.38], "c": "a", "mat": "gel" },
+    {
+      "id": "wide", "shape": "ball", "at": [0.53, 0.65, 0.05], "r": [0.48, 0.37, 0.38], "sq": 2.4, "c": "a",
+      "mat": "gel"
+    },
+    {
+      "id": "scarfA", "shape": "ring", "R": [0.9, 0.44], "plan": 2.6, "r": 0.085, "asp": [0.8, 1.1],
+      "at": [0.02, 0.47, 0.02], "rot": [0, 0, 2], "c": "b", "mat": "knit", "nu": 44, "nv": 12, "loose": true
+    },
+    {
+      "id": "scarfB", "shape": "ring", "R": [0.86, 0.42], "plan": 2.6, "r": 0.08, "asp": [0.8, 1.1],
+      "at": [0.02, 0.36, 0.02], "rot": [0, 0, -3], "c": "b-8", "mat": "knit", "nu": 44, "nv": 12, "loose": true
+    },
+    {
+      "id": "scarfEnd", "at": [-0.12, 0.5, 0.5], "move": ["dangle", 8, 0.6], "loose": true,
+      "parts": [
+        { "shape": "ball", "r": [0.1, 0.09, 0.07], "c": "b", "mat": "knit" },
+        {
+          "shape": "sheet", "at": [-0.03, -0.02, 0.01], "rot": [-6, 0, -8], "w": [0.13, 0.19], "len": 0.36, "t": 0.05,
+          "c": "b", "mat": "knit", "bands": [[0.06, 0.14, "#fff3e2"], [0.2, 0.26, "#fff3e2"]]
+        }
+      ]
+    },
+    {
+      "id": "boot0", "use": "boot", "mirror": false, "size": 1, "x": -0.56, "z": 0.12, "yaw": -8, "c": "c",
+      "sole": "c-26", "lip": "c+20", "loose": true
+    },
+    {
+      "id": "boot1", "use": "boot", "mirror": false, "size": 1, "x": -0.16, "z": 0.2, "yaw": 4, "c": "c",
+      "sole": "c-26", "lip": "c+20", "loose": true
+    },
+    {
+      "id": "boot2", "use": "boot", "mirror": false, "size": 1, "x": 0.24, "z": 0.2, "yaw": -4, "c": "c",
+      "sole": "c-26", "lip": "c+20", "loose": true
+    },
+    {
+      "id": "boot3", "use": "boot", "mirror": false, "size": 1, "x": 0.64, "z": 0.12, "yaw": 8, "c": "c",
+      "sole": "c-26", "lip": "c+20", "loose": true
+    },
+    {
+      "id": "armOne", "at": [-0.8, 0.78, 0.05], "joint": true, "move": ["sway", 12, 0.8, 0, 2], "cheer": [0, 0, -14],
+      "loose": true,
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, 0, 0], [-0.14, 0.06, 0.02], [-0.2, 0.22, 0.05], [-0.18, 0.36, 0.06]],
+          "r": [0.075, 0.062, 0.062, 0.088], "c": "a+20", "mat": "gel"
+        }
+      ]
+    },
+    {
+      "id": "armTwo", "at": [0.24, 1, -0.04], "joint": true, "move": ["sway", 12, 0.8, 0.33, 2], "cheer": [0, 0, 14],
+      "loose": true,
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, 0, 0], [0.16, 0.08, 0.04], [0.24, 0.24, 0.06], [0.22, 0.38, 0.06]],
+          "r": [0.075, 0.062, 0.062, 0.088], "c": "a+20", "mat": "gel"
+        }
+      ]
+    },
+    {
+      "id": "armThree", "at": [0.9, 0.62, 0.05], "joint": true, "move": ["sway", 12, 0.8, 0.66, 2],
+      "cheer": [0, 0, 14], "loose": true,
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, 0, 0], [0.13, 0.08, 0.02], [0.18, 0.24, 0.05], [0.15, 0.4, 0.06]],
+          "r": [0.075, 0.062, 0.062, 0.088], "c": "a+20", "mat": "gel"
+        }
+      ]
+    },
+    {
+      "id": "hatOne", "at": [-0.52, 1.21, 0.05], "rot": [4, 0, 12], "loose": true,
+      "parts": [{ "use": "hat", "kind": "bowler", "r": 0.22, "at": [0, 0, 0], "c": "d", "band": "k", "mat": "flock" }]
+    },
+    {
+      "id": "hatTwo", "at": [0.02, 1.52, -0.06], "rot": [4, 0, -8], "loose": true,
+      "parts": [{ "use": "hat", "kind": "crown", "r": 0.17, "at": [0, 0, 0], "c": "c", "band": "b", "mat": "paper" }]
+    },
+    {
+      "id": "hatThree", "at": [0.56, 1.1, 0.05], "rot": [3, 0, -9], "move": ["bob", 0.02, 0.45, 0.66], "loose": true,
+      "parts": [
+        {
+          "shape": "lathe",
+          "prof": [
+            [0.235, 0.02], [0.27, 0, 0.012], [0.27, 0.03, 0.012], [0.245, 0.05, 0.02], [0.235, 0.27, 0.06], [0, 0.28]
+          ],
+          "c": "s", "mat": "steel", "nu": 28
+        },
+        {
+          "shape": "tube", "path": [[0.23, 0.16, 0.02], [0.34, 0.17, 0.03], [0.35, 0.11, 0.03], [0.24, 0.1, 0.02]],
+          "r": 0.02, "c": "s-20", "mat": "steel"
+        },
+        {
+          "at": [-0.18, 0.12, 0.12], "rot": [0, 0, 20],
+          "parts": [
+            {
+              "shape": "tube", "path": [[0, 0, 0], [0.01, 0.2, 0], [0, 0.42, 0]], "r": 0.02, "c": "c-30",
+              "mat": "wood"
+            },
+            { "shape": "ball", "half": true, "r": [0.1, 0.085, 0.07], "at": [0, 0.46, 0], "c": "s", "mat": "steel" }
+          ]
+        }
+      ]
+    }
+  ],
+  "face": {
+    "on": "body", "y": 1.14, "gap": 0.34, "eye": { "kind": "oval", "size": 0.17, "ink": "#2b3366", "glow": "#a9b8ff" },
+    "mouth": "open", "mouthSize": 0.07, "blush": "#ff9db4", "blushX": 0.25, "blushY": -0.13, "skin": "a-8"
+  },
+  "faces": [
+    {
+      "on": "round", "x": -0.5, "y": 0.85, "gap": 0.36,
+      "eye": { "kind": "bean", "size": 0.17, "ink": "#2b3366", "glow": "#a9b8ff" }, "mouth": "tongue",
+      "mouthSize": 0.08, "blush": "#ff9db4", "blushX": 0.27, "blushY": -0.12, "skin": "a-8"
+    },
+    {
+      "on": "wide", "x": 0.53, "y": 0.8, "gap": 0.38,
+      "eye": { "kind": "brave", "size": 0.16, "ink": "#2b3366", "glow": "#a9b8ff" }, "mouth": "grin",
+      "mouthSize": 0.09, "blush": "#ff9db4", "blushX": 0.29, "blushY": -0.1, "skin": "a-8"
+    }
+  ],
+  "life": { "breath": 1.2, "hop": 0.24 }
+}

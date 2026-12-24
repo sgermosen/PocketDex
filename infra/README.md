@@ -60,20 +60,22 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 
 3. Way back: the same with the old number. `deploy.sh` prints the command.
 
-`deploy.sh` makes a backup, then changes one server after the other. When the new version does not become healthy, it shows why and brings back the old one by itself.
+`deploy.sh` makes a backup, brings the database up to date, then changes one server after the other. A wrong setting or a bad change of the database stops it before any server is touched.
+When a new server does not become healthy, it shows why and brings back the old version by itself.
 
-| Measured with the real server, five families playing all the time | Requests | Failed | Slowest answer |
-| ----------------------------------------------------------------- | -------- | ------ | -------------- |
-| New version, 6 seconds of work                                    | 2,857    | 0      | 4.4 s          |
-| Broken version, came back by itself after 15 seconds              | 1,856    | 0      | 2.5 s          |
+| Measured with two real servers and five families that never stop, on a very busy test machine | Requests | "Try again" | Slowest answer |
+| --------------------------------------------------------------------------------------------- | -------- | ----------- | -------------- |
+| Three new versions, one after the other, 20 seconds each                                      | 4,305    | 3           | 5.3 s          |
+| A version that crashes. After 34 seconds the old one was back by itself                       | 1,594    | 3           | 3.3 s          |
+| A change of the database that takes 200 seconds                                               | 235      | 0           | 0.3 s          |
 
 Now and then a single request hears "try again". The app does that by itself.
 Did the release notes name a `compose.*.yml` file? Then also run `sh infra/stack.sh production up -d --wait` (a pause of some seconds).
 
 ## Changes of the database
 
-The first server that starts brings the database up to date: all new files of `apps/server/src/db/migrations` in one step, **all or nothing**. If one fails, nothing
-has changed and the old version goes on.
+`deploy.sh` brings the database up to date before it touches a server: all new files of `apps/server/src/db/migrations` in one step, **all or nothing**. If one fails, nothing
+has changed and the old version goes on. (Without `deploy.sh`, the first server that starts does it.)
 
 For people who write migrations:
 
@@ -86,7 +88,8 @@ For people who write migrations:
   | Rename something | Add the new one, write both, copy the old values | Delete the old one  |
 
 - Never change a migration that was released. The server compares checksums and refuses to start.
-- One statement may take 20 seconds and wait 10 seconds for a lock. Copying millions of rows is work for a job (`apps/server/src/jobs`), not for a migration.
+- It may take its time, but a table that it changes is locked until the end, and families wait. When it cannot get a table within 10 seconds, it gives up.
+  Copying millions of rows is work for a job (`apps/server/src/jobs`), not for a migration.
 - There is no "down". A bad migration is repaired by the next one, or by the backup that `deploy.sh` made a minute before. Then everything since that minute is lost.
 
 ## Backups and restore

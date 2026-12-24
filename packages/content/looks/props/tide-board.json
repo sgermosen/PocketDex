@@ -1,0 +1,39 @@
+{
+  "id": "tide-board",
+  "name": "Tide board",
+  "memory": "Count Hurry wrote the sea a timetable. The sea has read it, all over.",
+  "pal": { "a": "#a8764a", "b": "#ec5233", "p": "#fdf1d3", "q": "#4fb0c0", "n": "#2f5f86", "y": "#f0b64a", "s": "#c9b6d8", "w": "#ffffff" },
+  "mat": "wood",
+  "yaw": -20,
+  "height": 1.7,
+  "parts": [
+    { "id": "body", "shape": "slab", "out": "rect", "radius": 0.05, "size": [1.62, 1.02], "depth": 0.11, "bevel": 0.03, "at": [0, 1.12, 0], "rot": [0, 0, -5], "c": "a", "paint": [{ "p": "planks", "c": "a-26", "n": 5, "lying": true, "nails": "#d9dee6" }] },
+    { "id": "postL", "shape": "tube", "path": [[-0.58, 0, -0.09], [-0.6, 0.8, -0.09], [-0.57, 1.84, -0.09]], "r": [0.075, 0.065, 0.06], "c": "a-12", "nu": 10 },
+    { "id": "postR", "shape": "tube", "path": [[0.6, 0, -0.09], [0.57, 0.8, -0.09], [0.6, 1.72, -0.09]], "r": [0.075, 0.065, 0.06], "c": "a-12", "nu": 10 },
+    { "id": "roof", "shape": "slab", "out": "rect", "radius": 0.03, "size": [1.84, 0.4], "depth": 0.07, "bevel": 0.02, "at": [0, 1.77, 0.02], "rot": [-66, 0, -5], "c": "b", "mat": "gloss" },
+    {
+      "id": "clocks", "at": [0, 1.12, 0.06], "rot": [0, 0, -5],
+      "parts": [
+        { "shape": "slab", "out": "circle", "size": [0.4, 0.4], "depth": 0.06, "bevel": 0.02, "at": [-0.5, 0.24, 0], "c": "w", "side": "b", "mat": "gloss", "paint": [{ "p": "border", "c": "b", "out": "circle", "w": 0.04 }, { "p": "dial", "c": "n" }] },
+        { "shape": "slab", "out": "circle", "size": [0.4, 0.4], "depth": 0.06, "bevel": 0.02, "at": [0, 0.24, 0], "c": "w", "side": "y", "mat": "gloss", "paint": [{ "p": "border", "c": "y", "out": "circle", "w": 0.04 }, { "p": "dial", "c": "n" }] },
+        { "shape": "slab", "out": "circle", "size": [0.4, 0.4], "depth": 0.06, "bevel": 0.02, "at": [0.5, 0.24, 0], "c": "w", "side": "q", "mat": "gloss", "paint": [{ "p": "border", "c": "q", "out": "circle", "w": 0.04 }, { "p": "dial", "c": "n" }] },
+        { "shape": "tube", "path": [[-0.5, 0.24, 0.045], [-0.4, 0.3, 0.045]], "r": 0.014, "c": "n", "mat": "gloss", "nu": 7, "nv": 2 },
+        { "shape": "tube", "path": [[-0.5, 0.24, 0.045], [-0.54, 0.36, 0.045]], "r": 0.011, "c": "n", "mat": "gloss", "nu": 7, "nv": 2 },
+        { "shape": "tube", "path": [[0.5, 0.24, 0.045], [0.5, 0.13, 0.045]], "r": 0.014, "c": "n", "mat": "gloss", "nu": 7, "nv": 2 },
+        { "shape": "tube", "path": [[0.5, 0.24, 0.045], [0.62, 0.22, 0.045]], "r": 0.011, "c": "n", "mat": "gloss", "nu": 7, "nv": 2 },
+        { "id": "fish", "at": [0, 0.24, 0.07], "move": ["sway", 46, 0.16, 0, 2], "parts": [{ "shape": "slab", "out": "fish", "size": [0.33, 0.17], "depth": 0.05, "bevel": 0.018, "at": [-0.05, 0, 0], "rot": [0, 0, -34], "c": "b", "mat": "gloss", "paint": [{ "p": "icons", "c": "n", "shape": "circle", "at": [[0.2, 0.58, 0.03]] }] }] }
+      ]
+    },
+    {
+      "id": "sheet", "shape": "slab", "out": [[-0.5, -0.46, 0.04], [0.2, -0.5, 0.1], [0.46, -0.42, 0.1], [0.5, 0.5, 0.03], [-0.5, 0.5, 0.03]], "size": [1.36, 0.46], "depth": 0.035, "bevel": 0.012, "rings": 7, "puff": 0.02, "at": [0.02, 0.86, 0.1], "rot": [0, 0, -9], "c": "p", "mat": "paper",
+      "deform": [["lump", 0.022, 3, 4]],
+      "paint": [{ "p": "waves", "c": "q-8", "n": 5, "w": 0.028, "count": 11, "amp": 0.028, "v": [0.1, 0.92] }, { "p": "spray", "c": "#cfe6e6", "at": [0.9, 0.05], "r": 0.3, "a": 0.8 }]
+    },
+    { "id": "flap", "shape": "slab", "out": [[-0.5, -0.5, 0.06], [0.5, -0.36, 0.1], [0.36, 0.5, 0.05], [-0.36, 0.4, 0.05]], "size": [0.36, 0.3], "depth": 0.03, "bevel": 0.012, "rings": 5, "at": [0.64, 0.53, 0.19], "rot": [38, 14, -16], "c": "p-4", "mat": "paper", "deform": [["wrap", 0.4]] },
+    {
+      "id": "limpet", "shape": "lathe", "prof": [[0, 0], [0.15, 0, 0.02], [0.1, 0.09, 0.04], [0.03, 0.14, 0.03], [0, 0.145]], "at": [-0.06, 0.87, 0.115], "rot": [90, 0, 0], "flute": { "n": 11, "a": 0.09 }, "c": ["s-10", "s+30"], "mat": "stone",
+      "paint": [{ "p": "stripes", "c": "s-26", "n": 11, "w": 0.2 }]
+    },
+    { "use": "drop", "at": [0.76, 0.24, 0.24], "size": 0.045, "c": "q+30", "mat": "jelly", "loose": true, "move": ["bob", 0.05, 0.6] }
+  ]
+}

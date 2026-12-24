@@ -200,6 +200,11 @@ export class Ground {
     });
   }
 
+  /** The invented meadow: nobody owns the ground, everybody may walk everywhere. */
+  get openLand(): boolean {
+    return !this.map.attribution;
+  }
+
   /** Where the wishing wells stand. Not known before the places of the map are chosen, so ask only afterwards. */
   get wells(): readonly Vec2[] {
     this.wellsOfMap ??= this.map.places.filter((p) => p.well).map((p) => p.pos);

@@ -1,0 +1,19 @@
+{
+  "id": "halloon",
+  "name": "Halloon",
+  "memory": "Three days after the party something was floating in the hallway. It said sorry.",
+  "pal": {"a": "#b7a9d6", "b": "#f59ac0", "c": "#fff1dc", "d": "#54b8b0", "e": "#ffcf5e"},
+  "mat": "pearl",
+  "yaw": -16,
+  "spine": [0.35, 0.9],
+  "parts": [
+    {"id": "body", "shape": "lathe", "at": [0, 0.98, 0], "rot": [90, 0, 0], "c": "a", "rough": 0.26, "prof": [[0, -0.31], [0.3, -0.27, 0.2], [0.56, -0.12, 0.12], [0.67, 0, 0.012], [0.56, 0.12, 0.12], [0.3, 0.27, 0.2], [0, 0.31]], "flute": {"n": 22, "a": 0.05, "from": 0.28, "to": 0.72, "edge": 0.12}, "nu": 88, "nv": 22, "deform": [["lump", 0.02, 2.2, 4]]},
+    {"id": "neck", "shape": "lathe", "at": [0.02, 0.31, 0], "prof": [[0, -0.08], [0.09, -0.08, 0.02], [0.05, 0, 0.02], [0.08, 0.07]], "flute": {"n": 7, "a": 0.12}, "c": "b", "nu": 21},
+    {"use": "hat", "id": "hat", "kind": "party", "r": 0.25, "c": "c", "band": "e", "paint": [{"p": "stripes", "c": "d", "n": 7, "slant": 0.5}], "at": [0.24, 1.44, 0.12], "rot": [14, 0, -30], "move": ["hopper", 0.5]},
+    {"id": "ribbon", "shape": "tube", "at": [0.02, 0.27, 0], "path": [[0, 0.02, 0], [0.04, -0.12, 0.06], [-0.02, -0.21, 0.2], [0.18, -0.245, 0.36], [0.46, -0.24, 0.24], [0.66, -0.245, 0.34], [0.86, -0.22, 0.3]], "r": 0.03, "asp": [1.5, 0.6], "c": "b", "mat": "satin", "nu": 8, "nv": 36, "bone": "ground"},
+    {"id": "sock", "bone": "ground", "at": [0.95, 0.03, 0.3], "rot": [0, 24, 0], "parts": [{"shape": "tube", "path": [[-0.04, 0.33, 0], [-0.02, 0.2, 0], [0, 0.09, 0.02], [0.1, 0.06, 0.05], [0.22, 0.05, 0.08]], "r": [0.09, 0.082, 0.08, 0.082, 0.07], "caps": [0.2, 1], "c": "d", "bands": [[0, 0.13, "c"], [0.3, 0.42, "c"], [0.84, 1, "c"]], "mat": "knit", "nu": 14, "nv": 16}]}
+  ],
+  "face": {"y": 1, "gap": 0.5, "eye": {"kind": "wise", "size": 0.175, "ink": "#3d2f63", "glow": "#ff9ccf", "shape": {"lid": 0.42}}, "mouth": "tiny", "happy": "smile", "sad": "wobble", "mouthY": -0.17, "mouthSize": 0.09, "blush": "#f06aa4", "blushX": 0.36, "blushY": -0.13},
+  "pose": {"head": [4, 0, 6]},
+  "life": {"speed": 0.7, "hop": 0.2, "breath": 1.3}
+}

@@ -132,7 +132,7 @@ class Diffuser {
 }
 
 /** Reads between the samples of a buffer, in circles when `loop` is set. */
-export function readAt(buffer: Mono, position: number, loop: boolean): number {
+function readAt(buffer: Mono, position: number, loop: boolean): number {
   const n = buffer.length;
   const i = Math.floor(position);
   const f = position - i;

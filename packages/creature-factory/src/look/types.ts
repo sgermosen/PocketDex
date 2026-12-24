@@ -182,8 +182,9 @@ export interface Look {
   life?: LifeSpec;
   /** Geometry detail, 1 = normal. */
   detail?: number;
-  /** Portrait: turn of the model. */
+  /** Portrait: turn of the model, and another moment than the usual one. */
   yaw?: number;
+  portrait?: { clip?: string; at?: number; face?: string };
   /** Height in metres in the world, overrides the size that follows from rarity and stage. */
   height?: number;
 }

@@ -59,5 +59,14 @@ export const HABITS = [
 
 export type HabitId = (typeof HABITS)[number]['id'];
 
+/** Children who go out every day until all globes are free. Nobody pays anything. */
+export const LONG_ROADS = [
+  { ...child, id: 'road-kid', title: 'A child of eight', weekdays: EVERY_DAY },
+  { ...HABITS[5], id: 'road-little', title: 'A four-year-old', weekdays: EVERY_DAY },
+  { ...HABITS[6], id: 'road-gentle', title: 'Gentle mode, joystick', weekdays: EVERY_DAY },
+] as const satisfies readonly Habit[];
+
 /** Families that pay are compared with a free family that has the same luck, the same days and the same weather. */
 export const FREE_TWIN: Partial<Record<HabitId, HabitId>> = { pass: 'three', rides: 'three', 'rainy-rides': 'rainy' };
+/** Shortcuts replace the rain and nothing else: whoever pays must not get past a free family with the same days and dry weather. */
+export const DRY_TWIN: HabitId = 'three';

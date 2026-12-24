@@ -283,13 +283,15 @@ export const handlers: Handlers = {
       store.orders.find((o) => o.id === params.id),
       'This order',
     );
+    // The store may have been faster: then the content is already gone.
+    if (order.status === 'refunded') return { ...order };
     if (order.status !== 'granted' && order.status !== 'paid')
-      throw new Refusal(409, 'conflict', 'Only delivered orders can be refunded.');
+      throw new Refusal(409, 'conflict', 'This order was not paid');
     const offer = need(
       rawContent.offers.find((o) => o.id === order.offerId),
       'This offer',
     );
-    if (order.status === 'granted')
+    if (order.status === 'granted' && order.forPlayerId)
       applyCommand(
         playerOf(store, order.forPlayerId),
         { type: 'sys.revoke', grants: offer.grants, reason: `refund:${order.id}` },

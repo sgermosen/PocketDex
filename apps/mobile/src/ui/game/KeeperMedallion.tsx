@@ -26,7 +26,13 @@ export interface KeeperMedallionProps {
 }
 
 /** Head of a keeper on enamel, with the way to the next level as a honey-coloured ring. */
-export const KeeperMedallion = memo(function KeeperMedallion({ avatar, level, share = 0, size = 72, label }: KeeperMedallionProps) {
+export const KeeperMedallion = memo(function KeeperMedallion({
+  avatar,
+  level,
+  share = 0,
+  size = 72,
+  label,
+}: KeeperMedallionProps) {
   const { calm } = useTheme();
   const drawing = useMemo(() => keeperDrawing(avatar), [avatar]);
   const way = useSharedValue(share);
@@ -42,10 +48,31 @@ export const KeeperMedallion = memo(function KeeperMedallion({ avatar, level, sh
       <View style={[styles.plate, { width: size, height: size, borderRadius: size / 2 }]}>
         <Svg width={size} height={size} viewBox="0 0 100 100" style={styles.ring} aria-hidden>
           <Circle cx={50} cy={50} r={R} fill="none" stroke={colours.paperEdge} strokeWidth={8} />
-          <Ring cx={50} cy={50} r={R} fill="none" stroke={colours.honeyDeep} strokeWidth={8} strokeLinecap="round" strokeDasharray={[AROUND, AROUND]} animatedProps={ring} transform="rotate(-90 50 50)" />
+          <Ring
+            cx={50}
+            cy={50}
+            r={R}
+            fill="none"
+            stroke={colours.honeyDeep}
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeDasharray={[AROUND, AROUND]}
+            animatedProps={ring}
+            transform="rotate(-90 50 50)"
+          />
           <Circle cx={50} cy={50} r={R + 1.6} fill="none" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={1.8} />
         </Svg>
-        <View style={[styles.head, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: mix(avatar.color, colours.paperLight, 0.6) }]}>
+        <View
+          style={[
+            styles.head,
+            {
+              width: inner,
+              height: inner,
+              borderRadius: inner / 2,
+              backgroundColor: mix(avatar.color, colours.paperLight, 0.6),
+            },
+          ]}
+        >
           <Drawn drawing={drawing} size={inner * 0.98} />
         </View>
       </View>
@@ -61,9 +88,28 @@ export const KeeperMedallion = memo(function KeeperMedallion({ avatar, level, sh
 });
 
 const styles = StyleSheet.create({
-  plate: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight, boxShadow: SHADOW.float },
+  plate: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.float,
+  },
   ring: { position: 'absolute' },
   head: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
-  level: { position: 'absolute', bottom: -5, right: -5, minWidth: 28, height: 28, paddingHorizontal: 5, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colours.honey, borderWidth: 2.5, borderColor: colours.paperLight, boxShadow: SHADOW.low },
+  level: {
+    position: 'absolute',
+    bottom: -5,
+    right: -5,
+    minWidth: 28,
+    height: 28,
+    paddingHorizontal: 5,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colours.honey,
+    borderWidth: 2.5,
+    borderColor: colours.paperLight,
+    boxShadow: SHADOW.low,
+  },
   number: { lineHeight: 19 },
 });

@@ -1,0 +1,39 @@
+{
+  "id": "cushion-pile",
+  "name": "Cushion pile",
+  "memory": "The softest mountain in the world.",
+  "pal": { "a": "#e2604a", "b": "#fff1dc", "c": "#f2b84b", "d": "#5a8fc2", "e": "#7a5fb0", "f": "#6fae8f" },
+  "mat": "cloth",
+  "yaw": -20,
+  "parts": [
+    {
+      "use": "pillow", "id": "first", "on": null, "at": [0, 0.17, 0], "rot": [0, 0, 0], "size": [1.3, 1.1],
+      "puff": 0.19, "c": "a", "pipe": "c", "paint": [{ "p": "stripes", "c": "b", "n": 5, "w": 0.3, "a": 0.6 }]
+    },
+    {
+      "use": "pillow", "id": "second", "on": null, "at": [0.03, 0.48, 0], "rot": [2, 22, 1.2], "size": [1.12, 0.96],
+      "puff": 0.19, "c": "d", "pipe": "b", "paint": [{ "p": "dots", "c": "b", "nu": 7, "nv": 6, "r": 0.03 }]
+    },
+    {
+      "use": "pillow", "id": "third", "on": null, "at": [-0.04, 0.79, 0], "rot": [-3, -14, -1.7999999999999998],
+      "size": [0.98, 0.84], "puff": 0.18, "c": "c", "pipe": "a",
+      "paint": [{ "p": "gingham", "c": "a", "nu": 8, "nv": 7, "a": 0.45 }]
+    },
+    {
+      "use": "pillow", "id": "fourth", "on": null, "at": [0.03, 1.07, 0], "rot": [3, 30, 1.7999999999999998],
+      "size": [0.8, 0.7], "puff": 0.16, "c": "f", "pipe": "b",
+      "paint": [{ "p": "icons", "c": "b", "shape": "heart", "at": [[0.5, 0.5, 0.2]] }]
+    },
+    {
+      "id": "last", "shape": "lathe", "at": [0, 1.2, 0], "rot": [0, 0, 5],
+      "prof": [[0, 0], [0.22, 0.01, 0.08], [0.3, 0.13, 0.12], [0.2, 0.25, 0.1], [0, 0.26]],
+      "flute": { "n": 8, "a": 0.06 }, "c": ["e-6", "e+8"], "mat": "flock"
+    },
+    { "use": "button", "on": null, "at": [-0.02, 1.465, 0], "rot": [-88, 0, 5], "size": 0.1, "c": "c" },
+    { "use": "tassel", "at": [0.62, 0.3, 0.5], "rot": [0, 0, 30], "size": 0.17, "cord": 0.02, "c": "c", "c2": "b" },
+    {
+      "use": "feather", "on": null, "at": [-0.4, 0.95, 0.3], "rot": [0, 0, 68], "size": 0.3, "c": "b", "quill": "c",
+      "move": null, "loose": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import type { ModelInfo } from '../export/info.ts';
+import { type Kind, KINDS } from '../look/types.ts';
+import { sha256 } from './hash.ts';
+import { OUTPUT } from './paths.ts';
+import { type AssetKey, assetKey } from './signing.ts';
+
+export interface FileEntry {
+  /** Below build/assets. */
+  file: string;
+  sha256: string;
+  bytes: number;
+}
+
+/** One line of index.json: everything about a finished model. */
+export interface AssetEntry extends FileEntry {
+  id: string;
+  kind: Kind;
+  height: number;
+  bounds: ModelInfo['bounds'];
+  clips: ModelInfo['clips'];
+  attach: ModelInfo['attach'];
+  triangles: number;
+  joints: number;
+  /** Transparent studio portrait and, for creatures, its shape in the Mist. */
+  picture?: FileEntry;
+  mist?: FileEntry;
+  /** Hash of everything the files were made from. */
+  key: string;
+}
+
+export interface AssetIndex {
+  /** Public key of manifest.json: 32 bytes in base64. */
+  key: string;
+  assets: AssetEntry[];
+}
+
+const INDEX = `${OUTPUT}index.json`;
+
+/** What the last build has left, without entries whose files are gone or damaged. */
+export function readIndex(): Map<string, AssetEntry> {
+  if (!existsSync(INDEX)) return new Map();
+  const { assets } = JSON.parse(readFileSync(INDEX, 'utf8')) as AssetIndex;
+  const there = ({ file, bytes }: FileEntry) => existsSync(OUTPUT + file) && statSync(OUTPUT + file).size === bytes;
+  return new Map(
+    assets
+      .filter(there)
+      .map(({ picture, mist, ...entry }) => ({
+        ...entry,
+        ...(picture && there(picture) ? { picture } : {}),
+        ...(mist && there(mist) ? { mist } : {}),
+      }))
+      .map((entry) => [nameOf(entry), entry]),
+  );
+}
+
+export const nameOf = ({ id, kind }: { id: string; kind: Kind }): string => `${kind}/${id}`;
+
+export function writeOutput(file: string, data: string | Uint8Array): FileEntry {
+  mkdirSync(dirname(OUTPUT + file), { recursive: true });
+  writeFileSync(OUTPUT + file, data);
+  return { file, sha256: sha256(data), bytes: Buffer.byteLength(data) };
+}
+
+export function writeIndex(entries: Iterable<AssetEntry>, { publicKey }: Pick<AssetKey, 'publicKey'> = assetKey()): AssetEntry[] {
+  const order = (e: AssetEntry) => `${KINDS.indexOf(e.kind)} ${e.id}`;
+  const assets = [...entries].sort((a, b) => (order(a) < order(b) ? -1 : 1));
+  writeOutput('index.json', `${JSON.stringify({ key: publicKey, assets } satisfies AssetIndex, null, 1)}\n`);
+  return assets;
+}
+
+/** Removes models whose recipe does not exist any more. */
+export function tidyOutput(entries: readonly AssetEntry[]): void {
+  const wanted = new Set(entries.flatMap(({ file, picture, mist }) => [file, picture?.file, mist?.file]));
+  for (const kind of KINDS) {
+    if (!existsSync(OUTPUT + kind)) continue;
+    for (const name of readdirSync(OUTPUT + kind)) if (!wanted.has(`${kind}/${name}`)) rmSync(`${OUTPUT}${kind}/${name}`);
+  }
+}

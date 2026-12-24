@@ -6,8 +6,8 @@ import {
   ELEMENTS,
   GRUMBLES,
   MINI_GAMES,
-  miniGameFor,
   MOODS,
+  miniGameFor,
   neededBy,
   RARITIES,
   SOFT_SPOTS,
@@ -45,7 +45,9 @@ describe('the soft-spot chart is fair', () => {
       }
     }
     const { soft, prickly } = BALANCE.purify;
-    expect(new Set(ELEMENTS.flatMap((t) => ELEMENTS.map((c) => charmMultiplier(c, t))))).toEqual(new Set([1, soft, prickly]));
+    expect(new Set(ELEMENTS.flatMap((t) => ELEMENTS.map((c) => charmMultiplier(c, t))))).toEqual(
+      new Set([1, soft, prickly]),
+    );
   });
 
   it('leads everywhere: following what somebody needs visits many others', () => {
@@ -62,7 +64,9 @@ describe('the eight soothing games', () => {
     expect(new Set(MOODS.map((m) => MINI_GAMES[m])).size).toBe(8);
     for (const mood of MOODS) {
       for (const rarity of RARITIES) {
-        const [little, classic, explorer] = (['little', 'classic', 'explorer'] as const).map((h) => miniGameFor(mood, h, rarity));
+        const [little, classic, explorer] = (['little', 'classic', 'explorer'] as const).map((h) =>
+          miniGameFor(mood, h, rarity),
+        );
         expect(little!.steps).toBeLessThanOrEqual(classic!.steps);
         expect(classic!.steps).toBeLessThanOrEqual(explorer!.steps);
         expect(little!.speed).toBeLessThan(classic!.speed);

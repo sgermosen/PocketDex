@@ -89,7 +89,8 @@ function takeAlbum(content: GameContent, album: unknown, creatures: Creature[], 
     if (purified > 0 && e['talked'] === true) entry.talked = true;
     out[id] = entry;
   }
-  for (const c of creatures) out[c.speciesId] ??= { seen: 1, purified: 1, prismatic: c.prismatic ? 1 : 0, firstAt: c.metAt };
+  for (const c of creatures)
+    out[c.speciesId] ??= { seen: 1, purified: 1, prismatic: c.prismatic ? 1 : 0, firstAt: c.metAt };
   return out;
 }
 
@@ -137,7 +138,9 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
     // the walking goal was fitted to the legs of the player; everything else is taken from the content
     const meters = whole(asked['meters'], target * 2, target / 4);
     const objective = def.objective.kind === 'walk' ? { ...def.objective, meters } : def.objective;
-    return [{ id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true }];
+    return [
+      { id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true },
+    ];
   });
 }
 
@@ -164,14 +167,20 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   next.seq = whole(from['seq'], 1e9);
   next.level = whole(from['level'], LIMIT.level, 1);
   next.xp = whole(from['xp'], xpToNext(next.level) - 1);
-  next.wallet = { buttons: whole(old.wallet['buttons'], LIMIT.buttons), thread: whole(old.wallet['thread'], LIMIT.thread) };
+  next.wallet = {
+    buttons: whole(old.wallet['buttons'], LIMIT.buttons),
+    thread: whole(old.wallet['thread'], LIMIT.thread),
+  };
   next.light = { current: whole(dict(from['light'])['current'], lightCap(next, time)), carryMeters: 0 };
   next.bag = takeBag(content, from['bag']);
 
-  next.wardrobe.owned = [...new Set([...next.wardrobe.owned, ...earnedLooks(content, old.wardrobe['owned'], next.level)])];
+  next.wardrobe.owned = [
+    ...new Set([...next.wardrobe.owned, ...earnedLooks(content, old.wardrobe['owned'], next.level)]),
+  ];
   for (const slot of COSMETIC_SLOTS) {
     const worn = String(dict(old.wardrobe['equipped'])[slot]);
-    if (next.wardrobe.owned.includes(worn) && content.cosmeticById.get(worn)?.slot === slot) next.wardrobe.equipped[slot] = worn;
+    if (next.wardrobe.owned.includes(worn) && content.cosmeticById.get(worn)?.slot === slot)
+      next.wardrobe.equipped[slot] = worn;
   }
 
   const newUids = new Map<string, string>();
@@ -187,7 +196,10 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   next.buddy = newUids.get(String(from['buddy'])) ?? null;
   next.album = takeAlbum(content, from['album'], Object.values(next.creatures), time);
   const mastered = BALANCE.mastery.thresholds.at(-1)!;
-  next.charms = Object.fromEntries(ELEMENTS.map((e) => [e, whole(old.charms[e], mastered)])) as Record<ElementId, number>;
+  next.charms = Object.fromEntries(ELEMENTS.map((e) => [e, whole(old.charms[e], mastered)])) as Record<
+    ElementId,
+    number
+  >;
 
   next.realms = takeRealms(content, from['realms'], time);
   if (next.realms[String(from['realm'])]?.unlocked) next.realm = String(from['realm']);
@@ -205,7 +217,9 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
         const clock = { now: time + shift, tz: 0 };
         return activeEvents(content, clock).flatMap((e) => {
           const run = eventRun(e, clock);
-          const board = takeQuests(content, dict(old.quests['events'])[run], ['event']).filter((q) => e.quests.some((x) => x.id === q.id));
+          const board = takeQuests(content, dict(old.quests['events'])[run], ['event']).filter((q) =>
+            e.quests.some((x) => x.id === q.id),
+          );
           return board.length ? [[run, board] as const] : [];
         });
       }),
@@ -242,7 +256,9 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   // guardians and festival legends that were already won keep waiting
   const promised = new Set([
     ...content.realms.map((r) => r.guardian),
-    ...[...content.questById.values()].flatMap((q) => q.rewards.flatMap((r) => (r.type === 'meet' ? [r.speciesId] : []))),
+    ...[...content.questById.values()].flatMap((q) =>
+      q.rewards.flatMap((r) => (r.type === 'meet' ? [r.speciesId] : [])),
+    ),
   ]);
   next.personal = list(from['personal']).flatMap((p) => {
     const speciesId = String(p['speciesId']);
@@ -273,10 +289,18 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   }
   const round = BALANCE.walkGoals[next.profile.ageBand];
   const reached = whole(old.walkGoal['reached'], round.length - 1);
-  next.walkGoal = { reached, meters: number(old.walkGoal['meters'], round[reached]! - 1, reached ? round[reached - 1]! : 0) };
-  for (const [key, n] of Object.entries(dict(old.day['uses'])).slice(0, 200)) next.day.uses[key.slice(0, 80)] = whole(n, 1e4);
+  next.walkGoal = {
+    reached,
+    meters: number(old.walkGoal['meters'], round[reached]! - 1, reached ? round[reached - 1]! : 0),
+  };
+  for (const [key, n] of Object.entries(dict(old.day['uses'])).slice(0, 200))
+    next.day.uses[key.slice(0, 80)] = whole(n, 1e4);
 
-  next.safety = clampSafety({ ...next.safety, ...old.safety, modes: { ...next.safety.modes, ...dict(old.safety['modes']) } });
+  next.safety = clampSafety({
+    ...next.safety,
+    ...old.safety,
+    modes: { ...next.safety.modes, ...dict(old.safety['modes']) },
+  });
   // a guest never had the live map; the account asks again
   next.safety.modes.gps = false;
   next.safety.purchases = 'off';
@@ -289,8 +313,10 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     lastDay: dayOr(old.trail['lastDay'], ''),
   };
   for (const [key, v] of Object.entries(dict(from['flags'])).slice(0, BALANCE.limits.flags)) {
-    if ((isFlagKey(key) || isRuleFlag(key, content)) && typeof v === 'number' && Number.isFinite(v)) next.flags[key] = v + 0;
+    if ((isFlagKey(key) || isRuleFlag(key, content)) && typeof v === 'number' && Number.isFinite(v))
+      next.flags[key] = v + 0;
   }
-  for (const key of Object.keys(next.stats) as Array<keyof PlayerState['stats']>) next.stats[key] = number(old.stats[key], 1e9);
+  for (const key of Object.keys(next.stats) as Array<keyof PlayerState['stats']>)
+    next.stats[key] = number(old.stats[key], 1e9);
   return next;
 }

@@ -180,7 +180,10 @@ export function playMatch(prev: Match, action: MatchAction): { match: Match; eve
     case 'guard': {
       const gust = lane.incoming!;
       const t = clamp01(action.timing);
-      const amount = Math.max(1, Math.round(gust.power * elementFactor(gust.element, me.element) * (1 - t * B.guardBest)));
+      const amount = Math.max(
+        1,
+        Math.round(gust.power * elementFactor(gust.element, me.element) * (1 - t * B.guardBest)),
+      );
       me.courage = Math.max(0, me.courage - amount);
       lane.incoming = null;
       lane.phase = 'choose';
@@ -261,7 +264,9 @@ export function autoAction(match: Match, laneIndex: number, skill = 0.7): MatchA
   const me = lane.team[lane.active]!;
   const foe = match.foes[match.foe]!;
   if (legal.includes('swap') && elementFactor(me.element, foe.element) < B.soft) {
-    const to = lane.team.findIndex((f, i) => i !== lane.active && !f.resting && charmEffect(f.element, foe.element) === 'soft');
+    const to = lane.team.findIndex(
+      (f, i) => i !== lane.active && !f.resting && charmEffect(f.element, foe.element) === 'soft',
+    );
     if (to >= 0) return { lane: laneIndex, do: 'swap', to };
   }
   if (legal.includes('snack') && me.courage < me.courageMax * 0.35) return { lane: laneIndex, do: 'snack' };

@@ -1,0 +1,48 @@
+{
+  "id": "lampadour",
+  "name": "Lampadour",
+  "memory": "Nobody likes it, nobody may throw it away, and the evening looks wrong without it.",
+  "pal": { "a": "#e8b04a", "b": "#3d3a78", "c": "#fff1d6", "d": "#e0637a", "e": "#c98a2f", "g": "#ffe7a0" },
+  "mat": "ceramic",
+  "yaw": -14,
+  "spine": [0.3, 0.6],
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "c": ["b-8", "b+10"], "smooth": true,
+      "prof": [[0, 0.13], [0.24, 0.13], [0.29, 0.19], [0.2, 0.28], [0.3, 0.38], [0.43, 0.54], [0.45, 0.72], [0.34, 0.92], [0.18, 1.05], [0.15, 1.15], [0, 1.16]]
+    },
+    { "id": "collar", "shape": "ring", "R": 0.2, "r": 0.04, "at": [0, 0.275, 0], "c": "a", "mat": "metal", "bone": "body" },
+    { "id": "sole", "shape": "ring", "R": 0.27, "r": 0.035, "at": [0, 0.17, 0], "c": "a", "mat": "metal", "bone": "body" },
+    { "use": "foot", "x": 0.17, "z": 0.12, "r": [0.11, 0.09, 0.15], "c": "a", "mat": "metal" },
+    {
+      "id": "hair", "at": [0, 0.98, -0.02], "rot": [-4, 0, 7], "move": ["sway", 2.5, 0.4],
+      "parts": [
+        {
+          "id": "shade", "shape": "lathe", "smooth": true, "mat": "cloth", "c": ["a-10", "a+14"],
+          "prof": [[0.1, 0.06], [0.56, 0.02], [0.64, 0.02], [0.66, 0.08], [0.56, 0.26], [0.5, 0.44], [0.56, 0.62], [0.62, 0.78], [0.52, 0.94], [0.28, 1.02], [0, 1.03]],
+          "flute": { "n": 22, "a": 0.035, "from": 0.2, "to": 1 }
+        },
+        { "id": "hem", "shape": "ring", "R": 0.655, "r": 0.035, "at": [0, 0.055, 0], "c": "b", "mat": "satin" },
+        { "id": "curlR", "mirror": true, "at": [0.6, 0.27, 0.12], "rot": [0, 26, 0], "parts": [
+          { "use": "roll", "at": [0, 0, 0], "R": 0.115, "r": 0.036, "turns": 1.8, "wide": 3.4, "cone": 0.03, "c": "a+8", "mat": "cloth" }
+        ] },
+        { "use": "bow", "at": [0.1, 0.5, 0.5], "rot": [-8, 8, -8], "size": 0.2, "c": "d", "tails": 0.7 }
+      ]
+    },
+    { "use": "fringe", "kind": "tassel", "y": 1.0, "R": 0.64, "n": 18, "len": 0.13, "c": "b", "c2": "c" },
+    { "use": "arm", "id": "armR", "mirror": false, "on": { "az": 86, "y": 0.6, "sink": 0.04 }, "len": 0.36, "r": 0.056, "up": 62, "fwd": 14, "c": "b", "handC": "a", "cuff": "a", "cuffMat": "metal", "cheer": [0, 0, 20] },
+    {
+      "id": "armL", "at": [-0.42, 0.66, 0.08], "rot": [30, 0, 62], "cheer": [0, 0, -30], "droop": [0, 0, 20], "move": ["sway", 4, 0.36],
+      "parts": [
+        { "shape": "tube", "path": [[0, -0.02, 0], [-0.03, 0.12, 0], [-0.03, 0.24, 0.02], [0, 0.34, 0.03]], "r": [0.06, 0.05, 0.053, 0.07], "c": "b", "bands": [[0.58, 1, "a"]] },
+        { "use": "tool", "kind": "glass", "at": [0, 0.34, 0.05], "rot": [0, 0, -52], "size": 0.42, "c": "a", "c2": "a" }
+      ]
+    }
+  ],
+  "face": {
+    "y": 0.67, "gap": 0.38, "eye": { "kind": "dreamy", "size": 0.155, "ink": "#1d1a45", "glow": "#ffc85a" }, "mouth": "lips", "happy": "laugh", "tongue": "#e0506c",
+    "mouthY": -0.15, "mouthSize": 0.075, "blush": "#e0637a", "blushX": 0.29, "blushY": -0.11
+  },
+  "stickers": [{ "at": [0.2, 0.52], "size": [0.05, 0.05], "paint": [{ "p": "icons", "shape": "star", "c": "a", "at": [[0.5, 0.5, 0.04]] }] }],
+  "pose": { "head": [-2, 0, -5] }
+}

@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { createTransport } from 'nodemailer';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../../src/adapters.ts';
 import { approvalMail, createMailer, deletionMail, resetPasswordMail, verifyEmailMail } from '../../src/mail/index.ts';
 import { startMailCatcher } from './mail-catcher.ts';
@@ -32,9 +34,39 @@ describe('the words of our mails', () => {
       // no pictures, no trackers, no other address than the one that we were given
       expect(mail.html).not.toMatch(/<img|<link|<script|url\(|@import/i);
       const addresses = [...mail.html!.matchAll(/https?:\/\/[^\s"<]+/g)].map(([a]) => a.replace('&amp;', '&'));
-      expect(new Set(addresses), name).toEqual(new Set(hasLink ? [LINK] : []));
+      const notice = `${brand.website}${language === 'es' ? '/es' : ''}/privacy`;
+      expect(new Set(addresses), name).toEqual(
+        new Set([...(name === 'verify' ? [notice] : []), ...(hasLink ? [LINK] : [])]),
+      );
       for (const line of mail.text.split('\n')) expect(line.length).toBeLessThanOrEqual(72);
     }
+  });
+
+  it.each(['en', 'es'])('tell parents everything before they say yes (%s)', (language) => {
+    // the words that the lawyer checks
+    const read = (path: string): string =>
+      readFileSync(new URL(`../../../../docs/legal/${path}`, import.meta.url), 'utf8');
+    const document = read(`${language}/parental-consent.md`).replace(/\s+/g, ' ');
+    const first = document.slice(document.search(/## (Text|Texto) 1/), document.search(/## (Text|Texto) 2/));
+    const who = { to: 'a@example.com', locale: language };
+    const facts = { link: LINK, hours: 72, forgetAfterDays: 14, operator: 'Example Games, Mill Lane 1, 555 0100' };
+    const { subject, text, html } = verifyEmailMail(who, facts);
+    expect(first).toContain(subject);
+    const flat = text.replace(/\s+/g, ' ');
+    const items = [...text.matchAll(/^- .*?(?=\n\n)/gms)].map(([item]) => item.replace(/\s+/g, ' '));
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      const [label, ...rest] = item.slice(2).split(': ');
+      expect(first).toContain(`**${label}:** ${rest.join(': ')}`);
+      expect(html).toContain(`<b>${label}:</b>`);
+    }
+    expect(first).toContain(flat.match(/(?:Before you can add|Antes de añadir).*?(?= - )/)![0]);
+    expect(first).toContain(/(If you do nothing|Si no haces nada)[^.]*\./.exec(flat)![0]);
+    expect(flat).toContain(facts.operator);
+    // nobody deletes the address yet and nobody has said who runs the game: then the mail does not claim it
+    const now = verifyEmailMail(who, { link: LINK, hours: 72 }).text;
+    expect(now).not.toMatch(/If you do nothing|Si no haces nada|undefined/);
+    expect(now).toMatch(/did not make an account|No creaste ninguna cuenta/i);
   });
 
   it('follow the language of the family', () => {

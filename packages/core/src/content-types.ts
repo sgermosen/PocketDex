@@ -103,7 +103,8 @@ export type TrickId = (typeof TRICKS)[number];
 
 // ---------------------------------------------------------------- items, shop, wardrobe
 
-export type ItemKind = 'treat' | 'light' | 'chime' | 'seed' | 'boost' | 'glowup' | 'finder' | 'ride' | 'gate' | 'memory';
+export type ItemKind =
+  'treat' | 'light' | 'chime' | 'seed' | 'boost' | 'glowup' | 'finder' | 'ride' | 'gate' | 'memory';
 
 export type ItemEffect =
   | { type: 'treat'; power: number }

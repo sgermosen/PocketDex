@@ -36,7 +36,13 @@ export interface ButtonProps {
   testID?: string;
 }
 
-const PAPER_TOY: Vinyl = { ...vinyl(colours.paper), light: '#ffffff', shade: colours.paperDeep, lip: colours.paperEdge, rim: '#b08a55' };
+const PAPER_TOY: Vinyl = {
+  ...vinyl(colours.paper),
+  light: '#ffffff',
+  shade: colours.paperDeep,
+  lip: colours.paperEdge,
+  rim: '#b08a55',
+};
 export const toyColour = (kind: ButtonKind, accent: Vinyl, own?: string): Vinyl =>
   own ? vinyl(own) : kind === 'primary' ? accent : kind === 'danger' ? vinyl(colours.stop) : PAPER_TOY;
 
@@ -66,7 +72,19 @@ export function Button({
       label={price ? `${label}, ${price.text}` : label}
       hint={hint}
       onPress={onPress}
-      colour={flat ? { ...made, face: 'transparent', light: 'transparent', shade: 'transparent', lip: 'transparent', rim: 'transparent', on: colours.ink } : made}
+      colour={
+        flat
+          ? {
+              ...made,
+              face: 'transparent',
+              light: 'transparent',
+              shade: 'transparent',
+              lip: 'transparent',
+              rim: 'transparent',
+              on: colours.ink,
+            }
+          : made
+      }
       round={big ? 28 : 22}
       thick={flat ? 0 : big ? 8 : 6}
       disabled={disabled || busy}
@@ -74,10 +92,18 @@ export function Button({
       feeling={feeling}
       testID={testID}
       style={[{ minHeight: height }, wide ? styles.wide : styles.hug, style]}
-      faceStyle={[styles.face, { minHeight: height - (flat ? 0 : big ? 8 : 6), paddingHorizontal: big ? SPACE.large : SPACE.normal }]}
+      faceStyle={[
+        styles.face,
+        { minHeight: height - (flat ? 0 : big ? 8 : 6), paddingHorizontal: big ? SPACE.large : SPACE.normal },
+      ]}
     >
       {busy ? <ActivityIndicator color={made.on} /> : icon ? <Icon name={icon} size={big ? 40 : 30} /> : null}
-      <Words kind={big ? 'buttonBig' : 'button'} lines={flat ? 2 : 1} align="center" style={[styles.label, flat && styles.underlined]}>
+      <Words
+        kind={big ? 'buttonBig' : 'button'}
+        lines={2}
+        align="center"
+        style={[styles.label, flat && styles.underlined]}
+      >
         {label}
       </Words>
       {price ? (
@@ -95,7 +121,7 @@ export function Button({
 const styles = StyleSheet.create({
   wide: { alignSelf: 'stretch' },
   hug: { alignSelf: 'center' },
-  face: { flexDirection: 'row', gap: SPACE.small },
+  face: { flexDirection: 'row', gap: SPACE.small, paddingVertical: 6 },
   label: { flexShrink: 1 },
   underlined: { textDecorationLine: 'underline', textDecorationColor: colours.inkFaint },
   price: {

@@ -75,11 +75,12 @@ export const t = {
   quiet: 'Quiet hours',
   quietText: (from: string, to: string): string => `${from} to ${to}`,
   /** The game stores "none" as an equal start and end. */
-  quietNone: 'None',
+  quietNone: 'none',
   minutes: 'Play time a day',
   minutesText: (n: number): string => (n ? `${n} minutes` : 'no limit'),
   modes: 'Ways to move',
-  modeNames: { gps: 'location', steps: 'steps', stroll: 'joystick' } as const,
+  /** Called as in the app, because families write about them. */
+  modeNames: { gps: 'live map', steps: 'steps', stroll: 'from the sofa' } as const,
   purchases: 'Purchases',
   purchasesOff: 'switched off',
   purchasesOn: (cap: string): string => `up to ${cap} a month`,

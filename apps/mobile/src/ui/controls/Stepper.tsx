@@ -19,20 +19,43 @@ export interface StepperProps {
 }
 
 /** Less, a number, more. */
-export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, lessLabel, moreLabel, format = String, testID }: StepperProps) {
+export function Stepper({
+  value,
+  onChange,
+  min = 0,
+  max = 99,
+  step = 1,
+  label,
+  lessLabel,
+  moreLabel,
+  format = String,
+  testID,
+}: StepperProps) {
   const to = (next: number): void => {
     feel.step();
     onChange(Math.min(max, Math.max(min, next)));
   };
   return (
     <View testID={testID} style={styles.row} accessibilityLabel={label}>
-      <IconButton icon="sign-minus" label={lessLabel} disabled={value <= min} feeling={null} onPress={() => to(value - step)} />
+      <IconButton
+        icon="sign-minus"
+        label={lessLabel}
+        disabled={value <= min}
+        feeling={null}
+        onPress={() => to(value - step)}
+      />
       <View style={styles.value} accessibilityLiveRegion="polite">
         <Words kind="heading" lines={1} align="center">
           {format(value)}
         </Words>
       </View>
-      <IconButton icon="sign-plus" label={moreLabel} disabled={value >= max} feeling={null} onPress={() => to(value + step)} />
+      <IconButton
+        icon="sign-plus"
+        label={moreLabel}
+        disabled={value >= max}
+        feeling={null}
+        onPress={() => to(value + step)}
+      />
     </View>
   );
 }

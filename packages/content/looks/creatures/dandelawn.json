@@ -1,0 +1,75 @@
+{
+  "id": "dandelawn",
+  "name": "Dandelawn",
+  "memory": "A hundred yellow dots in the neighbour's perfect lawn, and nobody had seen a thing.",
+  "pal": { "a": "#57a844", "b": "#ffd02e", "e": "#7a5236", "k": "#4a3226", "s": "#cdd5de", "o": "#f39c1f" },
+  "mat": "flock",
+  "yaw": -16,
+  "life": { "breath": 0.6, "sway": 0.6 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab", "out": "rect", "radius": 0.09, "at": [0, 0.76, 0.06], "size": [1.18, 1.08], "depth": 0.3, "bevel": 0.07, "puff": 0.02, "c": "a", "side": "a-10",
+      "paint": [{ "p": "stripes", "c": "a+24", "n": 4, "w": 0.5, "shift": 0.25 }]
+    },
+    {
+      "id": "soil", "shape": "slab", "out": "rect", "radius": 0.08, "at": [0, 0.755, -0.17], "size": [1.14, 1.04], "depth": 0.26, "bevel": 0.05, "c": "e", "mat": "stone",
+      "deform": [["lump", 0.02, 6, 3]], "paint": [{ "p": "speckle", "cs": ["e+28", "e-24"], "n": 90, "r": [0.01, 0.026] }]
+    },
+    { "id": "ridge", "shape": "tube", "path": [[-0.52, 1.26, 0.06], [0.52, 1.26, 0.06]], "r": 0.08, "c": "a+6", "nv": 3 },
+    {
+      "id": "hairL", "shape": "row", "host": "ridge", "n": 10, "path": [[0.25, 0.0], [0.25, 0.63]], "sink": 0.02,
+      "item": { "shape": "tube", "path": [[0, 0, 0.02], [0, 0.1, 0], [0, 0.17, -0.1]], "r": [0.055, 0.045, 0.008], "c": ["a+4", "a+26"], "nu": 7, "nv": 5 }
+    },
+    {
+      "id": "hairR", "shape": "row", "host": "ridge", "n": 5, "path": [[0.25, 0.7], [0.25, 1]], "sink": 0.02,
+      "item": { "shape": "tube", "path": [[0, 0, -0.02], [0, 0.1, 0], [0, 0.17, 0.1]], "r": [0.055, 0.045, 0.008], "c": ["a+4", "a+26"], "nu": 7, "nv": 5 }
+    },
+    {
+      "id": "hairF", "shape": "row", "host": "ridge", "n": 9, "path": [[0.38, 0.02], [0.38, 0.6]], "sink": 0.02,
+      "item": { "shape": "tube", "path": [[0, 0, 0.02], [0, 0.07, 0], [0, 0.11, -0.09]], "r": [0.05, 0.04, 0.008], "c": ["a+2", "a+18"], "nu": 7, "nv": 5 }
+    },
+    { "id": "dotA", "at": [-0.35, 0.42, 0.21], "parts": [{ "shape": "slab", "out": "burst", "points": 14, "inner": 0.76, "size": [0.32, 0.32], "depth": 0.07, "bevel": 0.03, "puff": 0.03, "half": true, "c": "b", "mat": "satin", "nu": 28, "paint": [{ "p": "rays", "c": "o", "n": 14, "w": 0.3, "a": 0.7 }, { "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.17, 0.17] }] }] },
+    { "id": "dotB", "at": [-0.05, 1.09, 0.22], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.2, 0.2], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    { "id": "dotC", "at": [-0.43, 1.03, 0.22], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.22, 0.22], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    { "id": "dotD", "at": [0.45, 1.0, 0.22], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.19, 0.19], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    { "id": "dotE", "at": [0.44, 0.52, 0.22], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.22, 0.22], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    { "id": "dotF", "at": [0.12, 0.37, 0.22], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.18, 0.18], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    { "id": "dotG", "at": [0.6, 0.86, 0.05], "rot": [0, 90, 0], "parts": [{ "shape": "slab", "out": "burst", "points": 12, "inner": 0.76, "size": [0.2, 0.2], "depth": 0.06, "bevel": 0.025, "puff": 0.02, "half": true, "c": "b", "mat": "satin", "nu": 24, "paint": [{ "p": "oval", "c": "o", "at": [0.5, 0.5], "r": [0.2, 0.2] }] }] },
+    {
+      "id": "armL", "at": [-0.55, 0.72, 0.08], "joint": true, "move": ["sway", 3, 0.4], "cheer": [0, 0, -60], "droop": [0, 0, 6],
+      "parts": [
+        { "shape": "tube", "path": [[0.03, 0, 0], [-0.16, -0.14, 0.14], [-0.06, -0.26, 0.3], [0.13, -0.27, 0.27]], "r": [0.075, 0.066, 0.066, 0.092], "c": "a-12" },
+        { "shape": "ball", "r": [0.036, 0.055, 0.036], "at": [0.13, -0.17, 0.29], "rot": [0, 0, -20], "c": "a-12" }
+      ]
+    },
+    {
+      "id": "armR", "at": [0.55, 0.7, 0.08], "joint": true, "move": ["sway", 3, 0.4, 0.5], "cheer": [0, 0, 16], "droop": [0, 0, -16],
+      "parts": [
+        { "shape": "tube", "path": [[-0.03, 0, 0], [0.15, -0.12, 0.08], [0.28, -0.04, 0.2], [0.29, 0.1, 0.24]], "r": [0.075, 0.066, 0.066, 0.09], "c": "a-12" },
+        {
+          "id": "scissors", "at": [0.3, 0.16, 0.29], "rot": [0, -10, -22], "scale": 1.15, "mat": "steel",
+          "parts": [
+            { "mirror": true, "shape": "loop", "out": "circle", "size": [0.12, 0.14], "r": 0.02, "at": [0.068, -0.04, 0], "rot": [0, 0, 20], "c": "s", "nu": 16, "nv": 6 },
+            { "mirror": true, "shape": "tube", "path": [[0.035, 0.02, 0], [-0.005, 0.13, 0], [-0.03, 0.27, 0]], "r": [0.022, 0.024, 0.006], "asp": [1, 0.5], "c": "s", "nu": 8, "nv": 4 },
+            { "shape": "ball", "r": [0.02, 0.02, 0.018], "at": [0, 0.11, 0.012], "c": "o", "mat": "gloss", "nu": 8, "nv": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bee", "at": [0.4, 1.4, 0.1], "rot": [0, -8, 7], "move": ["pulse", 0.05, 0.4],
+      "parts": [
+        { "id": "beeBody", "shape": "ball", "r": [0.115, 0.17, 0.115], "rot": [0, 0, 90], "c": "b", "bands": [[0.1, 0.24, "k"], [0.4, 0.55, "k"]] },
+        { "id": "beeWing", "mirror": true, "shape": "ball", "at": [0.02, 0.11, -0.03], "rot": [-34, 30, -30], "r": [0.05, 0.1, 0.018], "c": "#ffffff", "mat": "gauze", "nu": 12, "nv": 7 },
+        { "mirror": true, "shape": "tube", "path": [[0.1, 0.08, 0.05], [0.13, 0.15, 0.06], [0.17, 0.17, 0.08]], "r": 0.01, "c": "k", "nu": 6, "nv": 4, "gone": true }
+      ]
+    },
+    { "use": "foot", "x": 0.27, "z": 0.08, "r": [0.17, 0.13, 0.2], "c": "e-6", "mat": "stone", "paint": [{ "p": "speckle", "cs": ["e+28", "e-24"], "n": 30, "r": [0.008, 0.02] }] }
+  ],
+  "face": {
+    "y": 0.76, "gap": 0.5, "eye": { "kind": "puppy", "size": 0.17, "ink": "#1f3320", "glow": "#b6e06a", "shape": { "lid": 0.24 } }, "mouth": "frown", "happy": "smile",
+    "mouthY": -0.17, "mouthSize": 0.075, "blush": false
+  },
+  "faces": [{ "on": "beeBody", "x": 0.33, "y": 1.4, "gap": 0.1, "eye": { "kind": "asleep", "size": 0.04, "ink": "#3a2618" }, "mouth": "tiny", "mouthY": -0.04, "mouthSize": 0.03, "blush": "#ff9a5c" }],
+  "pose": { "head": [0, 0, 2] }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "wasagna", "name": "Wasagna",
+  "memory": "It was somebody's favourite, once. It has made itself pretty in case they come back.",
+  "pal": { "a": "#8fbf7a", "b": "#e8743b", "c": "#ffe9b8", "d": "#cfe6e2", "e": "#c3cbd0", "g": "#c9dc9a", "k": "#5a2c1c" },
+  "mat": "matte", "yaw": -16, "spine": [0.2, 0.6],
+  "parts": [
+    { "id": "body", "shape": "lathe", "sec": 5, "stretch": [1, 1, 0.76], "c": "b", "mat": "satin",
+      "prof": [[0, 0.13], [0.44, 0.13, 0.05], [0.45, 0.67, 0.05], [0, 0.68]],
+      "paint": [{ "p": "layers", "cs": ["b", "c", "b", "b+14"], "at": [0.17, 0.38, 0.86], "wave": [9, 0.02] }, { "p": "spray", "c": "a", "at": [0.5, 1], "r": 0.2, "a": 0.5 }] },
+    { "id": "box", "shape": "lathe", "sec": 5, "stretch": [1, 1, 0.8], "c": "#e2f4f4", "mat": "glass", "alpha": 0.2,
+      "prof": [[0, 0.07], [0.5, 0.07, 0.06], [0.53, 0.72, 0.02], [0.5, 0.74, 0.02]] },
+    { "id": "rim", "shape": "ring", "R": [0.52, 0.415], "plan": 5, "r": 0.034, "asp": [1, 0.8], "at": [0, 0.73, 0], "c": "d", "mat": "gloss" },
+    { "id": "hair", "shape": "fluff", "r": [0.5, 0.3, 0.4], "bumps": 26, "amp": 0.24, "seed": 4, "at": [-0.02, 0.92, 0.02], "c": ["a-16", "a+8"], "mat": "flock" },
+    { "id": "quiff", "shape": "fluff", "r": [0.3, 0.22, 0.26], "bumps": 14, "amp": 0.24, "seed": 7, "at": [-0.32, 1.13, 0.16], "rot": [0, 0, 24], "c": ["a-6", "a+14"], "mat": "flock" },
+    { "id": "curl", "shape": "fluff", "r": [0.15, 0.13, 0.14], "bumps": 9, "amp": 0.24, "seed": 2, "at": [-0.55, 1.16, 0.22], "c": ["a", "a+16"], "mat": "flock" },
+    { "id": "lid", "at": [0.2, 1.2, -0.02], "rot": [-6, 4, -26], "move": ["hopper", 0.2], "parts": [
+      { "shape": "slab", "out": "rect", "radius": 0.16, "size": [0.98, 0.8], "depth": 0.1, "bevel": 0.035, "rot": [-90, 0, 0], "c": "d", "side": "d-10", "mat": "gloss" },
+      { "shape": "slab", "out": "rect", "radius": 0.12, "size": [0.74, 0.56], "depth": 0.06, "bevel": 0.025, "at": [0, 0.06, 0], "rot": [-90, 0, 0], "c": "d+16", "side": "d", "mat": "gloss" } ] },
+    { "id": "comb", "at": [-0.5, 0.5, 0.16], "joint": true, "move": ["sway", 7, 0.5], "cheer": [0, 0, -30], "droop": [0, 0, 20], "parts": [
+      { "shape": "tube", "path": [[0.03, 0, 0], [-0.16, 0.02, 0.08], [-0.27, 0.16, 0.14], [-0.28, 0.32, 0.16]], "r": [0.07, 0.062, 0.06, 0.088], "c": "b" },
+      { "at": [-0.28, 0.36, 0.2], "rot": [0, 0, -34], "mat": "steel", "c": "e", "parts": [
+        { "shape": "tube", "path": [[0, -0.2, 0], [0, 0.1, 0.01], [0, 0.26, 0]], "r": [0.032, 0.026, 0.024], "asp": [1.2, 0.7], "c": "e", "mat": "steel" },
+        { "shape": "slab", "out": "arch", "size": [0.17, 0.16], "depth": 0.04, "bevel": 0.018, "at": [0, 0.33, 0], "rot": [0, 0, 180], "c": "e", "mat": "steel" },
+        { "shape": "tube", "path": [[-0.065, 0.38, 0], [-0.065, 0.55, 0.02]], "r": [0.02, 0.013], "c": "e", "mat": "steel" },
+        { "shape": "tube", "path": [[0, 0.38, 0], [0, 0.56, 0.02]], "r": [0.02, 0.013], "c": "e", "mat": "steel" },
+        { "shape": "tube", "path": [[0.065, 0.38, 0], [0.065, 0.55, 0.02]], "r": [0.02, 0.013], "c": "e", "mat": "steel" } ] } ] },
+    { "id": "armR", "at": [0.5, 0.44, 0.16], "joint": true, "move": ["sway", 4, 0.4], "cheer": [0, 0, 80], "droop": [0, 0, -8],
+      "parts": [{ "shape": "tube", "path": [[-0.03, 0, 0], [0.12, -0.04, 0.06], [0.16, -0.16, 0.14], [0.06, -0.24, 0.24]], "r": [0.07, 0.062, 0.06, 0.088], "c": "b" }] },
+    { "use": "foot", "x": 0.24, "z": 0.16, "r": [0.12, 0.08, 0.16], "c": "b-14" },
+    { "id": "smell", "at": [0.8, 0.62, -0.26], "loose": true, "move": ["bob", 0.05, 0.3], "parts": [
+      { "shape": "ball", "r": [0.12, 0.1, 0.1], "c": "g", "mat": "cream" },
+      { "shape": "ball", "r": [0.08, 0.07, 0.07], "at": [-0.12, -0.03, 0.01], "c": "g", "mat": "cream" },
+      { "shape": "ball", "r": [0.09, 0.075, 0.08], "at": [0.12, -0.02, 0], "c": "g", "mat": "cream" },
+      { "shape": "ball", "r": [0.05, 0.04, 0.045], "at": [0.23, -0.05, 0], "c": "g", "mat": "cream" } ] }
+  ],
+  "face": { "y": 0.42, "gap": 0.4, "eye": { "kind": "puppy", "size": 0.165, "ink": "#4a2418", "glow": "#ffb347" }, "mouth": "shy", "happy": "open",
+    "mouthY": -0.13, "mouthSize": 0.08, "blush": "#ff8f7a", "blushX": 0.32, "blushY": -0.1 }
+}

@@ -47,7 +47,9 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       {body}
     </ScrollView>
   ) : (
-    <View style={[styles.fill, styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom }]}>{body}</View>
+    <View style={[styles.fill, styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom }]}>
+      {body}
+    </View>
   );
   return (
     <View testID={testID} style={[sheet ? styles.shrink : styles.fill, ground === 'paper' && !sheet && styles.paper]}>
@@ -65,5 +67,12 @@ const styles = StyleSheet.create({
   paper: { backgroundColor: colours.paper },
   content: { paddingHorizontal: SPACE.normal, alignItems: 'center' },
   column: { width: '100%', maxWidth: READING_WIDTH, gap: SPACE.normal },
-  footer: { width: '100%', maxWidth: READING_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.normal, paddingTop: SPACE.small, gap: SPACE.small },
+  footer: {
+    width: '100%',
+    maxWidth: READING_WIDTH,
+    alignSelf: 'center',
+    paddingHorizontal: SPACE.normal,
+    paddingTop: SPACE.small,
+    gap: SPACE.small,
+  },
 });

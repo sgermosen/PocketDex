@@ -11,6 +11,10 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "tsx src/cli.ts build"
+    "build": "tsx src/cli.ts build",
+    "listen": "tsx src/cli.ts listen",
+    "notes": "tsx src/cli.ts notes",
+    "score": "tsx src/cli.ts score",
+    "midi": "tsx src/cli.ts midi"
   }
 }

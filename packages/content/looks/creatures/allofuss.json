@@ -1,0 +1,630 @@
+{
+  "id": "allofuss",
+  "name": "Allofuss",
+  "memory": "The crooked one, with a thumb in the corner. It is the only one with all of us.",
+  "pal": {
+    "a": "#cf9a3f",
+    "b": "#8e3b62",
+    "c": "#f2715a",
+    "w": "#fff3e2",
+    "t": "#57c4c4",
+    "s": "#cdd3dc",
+    "k": "#3b2230"
+  },
+  "mat": "satin",
+  "yaw": -14,
+  "life": {
+    "hop": 0.2,
+    "speed": 0.8,
+    "breath": 0.5
+  },
+  "parts": [
+    {
+      "id": "frame",
+      "at": [
+        -0.08,
+        0.88,
+        0
+      ],
+      "rot": [
+        -4,
+        0,
+        11
+      ],
+      "bone": "body",
+      "soft": false,
+      "parts": [
+        {
+          "id": "body",
+          "shape": "slab",
+          "out": "rect",
+          "radius": 0.05,
+          "size": [
+            1.2,
+            1
+          ],
+          "depth": 0.12,
+          "bevel": 0.02,
+          "at": [
+            0,
+            0,
+            -0.02
+          ],
+          "c": [
+            "c-10",
+            "c+14"
+          ],
+          "soft": false,
+          "paint": [
+            {
+              "p": "spray",
+              "c": "c+34",
+              "at": [
+                0.4,
+                0.62
+              ],
+              "r": 0.5,
+              "a": 0.55
+            }
+          ]
+        },
+        {
+          "shape": "loop",
+          "out": "rect",
+          "radius": 0.06,
+          "size": [
+            1.26,
+            1.06
+          ],
+          "r": 0.145,
+          "asp": [
+            1,
+            0.85
+          ],
+          "c": "a",
+          "mat": "metal",
+          "nu": 40
+        },
+        {
+          "shape": "loop",
+          "out": "rect",
+          "radius": 0.04,
+          "size": [
+            0.985,
+            0.785
+          ],
+          "r": 0.043,
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "c": "a+22",
+          "mat": "metal",
+          "nu": 36
+        },
+        {
+          "at": [
+            -0.62,
+            0.52,
+            0.045
+          ],
+          "rot": [
+            0,
+            0,
+            45
+          ],
+          "parts": [
+            {
+              "shape": "slab",
+              "half": true,
+              "out": "shell",
+              "petals": 5,
+              "size": [
+                0.27,
+                0.25
+              ],
+              "depth": 0.09,
+              "bevel": 0.035,
+              "puff": [
+                0.02,
+                0
+              ],
+              "at": [
+                0,
+                0.03,
+                0.03
+              ],
+              "c": "a+12",
+              "mat": "metal",
+              "nu": 24
+            }
+          ]
+        },
+        {
+          "at": [
+            0.62,
+            0.52,
+            0.045
+          ],
+          "rot": [
+            0,
+            0,
+            -45
+          ],
+          "parts": [
+            {
+              "shape": "slab",
+              "half": true,
+              "out": "shell",
+              "petals": 5,
+              "size": [
+                0.27,
+                0.25
+              ],
+              "depth": 0.09,
+              "bevel": 0.035,
+              "puff": [
+                0.02,
+                0
+              ],
+              "at": [
+                0,
+                0.03,
+                0.03
+              ],
+              "c": "a+12",
+              "mat": "metal",
+              "nu": 24
+            }
+          ]
+        },
+        {
+          "at": [
+            -0.62,
+            -0.52,
+            0.045
+          ],
+          "rot": [
+            0,
+            0,
+            135
+          ],
+          "parts": [
+            {
+              "shape": "slab",
+              "half": true,
+              "out": "shell",
+              "petals": 5,
+              "size": [
+                0.27,
+                0.25
+              ],
+              "depth": 0.09,
+              "bevel": 0.035,
+              "puff": [
+                0.02,
+                0
+              ],
+              "at": [
+                0,
+                0.03,
+                0.03
+              ],
+              "c": "a+12",
+              "mat": "metal",
+              "nu": 24
+            }
+          ]
+        },
+        {
+          "at": [
+            0.62,
+            -0.52,
+            0.045
+          ],
+          "rot": [
+            0,
+            0,
+            -135
+          ],
+          "parts": [
+            {
+              "shape": "slab",
+              "half": true,
+              "out": "shell",
+              "petals": 5,
+              "size": [
+                0.27,
+                0.25
+              ],
+              "depth": 0.09,
+              "bevel": 0.035,
+              "puff": [
+                0.02,
+                0
+              ],
+              "at": [
+                0,
+                0.03,
+                0.03
+              ],
+              "c": "a+12",
+              "mat": "metal",
+              "nu": 24
+            }
+          ]
+        },
+        {
+          "use": "lens",
+          "at": [
+            0,
+            0,
+            0.05
+          ],
+          "r": 0.12,
+          "long": 0.09,
+          "c": "w-6",
+          "rim": "w",
+          "glass": "t"
+        },
+        {
+          "id": "thumb",
+          "shape": "ball",
+          "r": [
+            0.17,
+            0.3,
+            0.05
+          ],
+          "at": [
+            0.44,
+            0.36,
+            0.09
+          ],
+          "rot": [
+            0,
+            0,
+            138
+          ],
+          "c": [
+            "b+16",
+            "b"
+          ],
+          "mat": "gauze",
+          "bone": "body",
+          "soft": false
+        },
+        {
+          "id": "string",
+          "shape": "tube",
+          "path": [
+            [
+              -0.46,
+              0.6,
+              -0.02
+            ],
+            [
+              0.17,
+              0.98,
+              -0.02
+            ],
+            [
+              0.5,
+              0.6,
+              -0.02
+            ]
+          ],
+          "r": 0.018,
+          "c": "a-34",
+          "mat": "cloth",
+          "nu": 7,
+          "bone": "body",
+          "soft": false
+        },
+        {
+          "id": "nail",
+          "at": [
+            0.17,
+            0.975,
+            -0.03
+          ],
+          "rot": [
+            70,
+            0,
+            -8
+          ],
+          "bone": "body",
+          "soft": false,
+          "parts": [
+            {
+              "shape": "tube",
+              "path": [
+                [
+                  0,
+                  -0.14,
+                  0
+                ],
+                [
+                  0,
+                  0.1,
+                  0
+                ]
+              ],
+              "r": [
+                0.008,
+                0.024
+              ],
+              "c": "s",
+              "mat": "steel",
+              "nu": 9
+            },
+            {
+              "shape": "ball",
+              "r": [
+                0.062,
+                0.02,
+                0.062
+              ],
+              "at": [
+                0,
+                0.11,
+                0
+              ],
+              "c": "s+6",
+              "mat": "steel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oval",
+      "at": [
+        0.74,
+        0.34,
+        0.24
+      ],
+      "rot": [
+        -9,
+        -14,
+        -12
+      ],
+      "move": [
+        "sway",
+        3,
+        0.35,
+        0
+      ],
+      "pivot": [
+        0,
+        -0.27,
+        0
+      ],
+      "parts": [
+        {
+          "id": "ovalPic",
+          "shape": "slab",
+          "out": "circle",
+          "size": [
+            0.34,
+            0.44
+          ],
+          "depth": 0.05,
+          "bevel": 0.015,
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "c": [
+            "c-4",
+            "c+18"
+          ],
+          "mat": "satin"
+        },
+        {
+          "shape": "loop",
+          "out": "circle",
+          "size": [
+            0.39,
+            0.49
+          ],
+          "r": 0.05,
+          "asp": [
+            1,
+            0.9
+          ],
+          "c": "a+6",
+          "mat": "metal",
+          "nu": 30
+        }
+      ]
+    },
+    {
+      "id": "round",
+      "at": [
+        0.42,
+        0.235,
+        0.44
+      ],
+      "rot": [
+        -8,
+        4,
+        9
+      ],
+      "move": [
+        "sway",
+        3,
+        0.35,
+        0.35
+      ],
+      "pivot": [
+        0,
+        -0.2,
+        0
+      ],
+      "parts": [
+        {
+          "id": "roundPic",
+          "shape": "slab",
+          "out": "circle",
+          "size": [
+            0.3,
+            0.3
+          ],
+          "depth": 0.05,
+          "bevel": 0.015,
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "c": [
+            "w-6",
+            "w"
+          ],
+          "mat": "satin"
+        },
+        {
+          "shape": "loop",
+          "out": "circle",
+          "size": [
+            0.35,
+            0.35
+          ],
+          "r": 0.05,
+          "asp": [
+            1,
+            0.9
+          ],
+          "c": "a+6",
+          "mat": "metal",
+          "nu": 30
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "at": [
+        1,
+        0.2,
+        0.4
+      ],
+      "rot": [
+        -9,
+        -24,
+        -5
+      ],
+      "move": [
+        "sway",
+        3,
+        0.35,
+        0.7
+      ],
+      "pivot": [
+        0,
+        -0.183,
+        0
+      ],
+      "parts": [
+        {
+          "id": "squarePic",
+          "shape": "slab",
+          "out": "rect",
+          "size": [
+            0.27,
+            0.27
+          ],
+          "depth": 0.05,
+          "bevel": 0.015,
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "c": [
+            "b-22",
+            "b-8"
+          ],
+          "mat": "satin"
+        },
+        {
+          "shape": "loop",
+          "out": "rect",
+          "size": [
+            0.318,
+            0.318
+          ],
+          "r": 0.048,
+          "asp": [
+            1,
+            0.9
+          ],
+          "c": "a+6",
+          "mat": "metal",
+          "nu": 30
+        }
+      ]
+    }
+  ],
+  "face": {
+    "x": -0.1,
+    "y": 0.92,
+    "gap": 0.56,
+    "roll": 11,
+    "eye": {
+      "kind": "asleep",
+      "size": 0.26,
+      "ink": "k",
+      "glow": "#57c4c4"
+    },
+    "mouth": "smile",
+    "happy": "open",
+    "mouthY": -0.24,
+    "mouthSize": 0.16,
+    "blush": "#ff9c8c",
+    "blushX": 0.33,
+    "blushY": -0.13
+  },
+  "faces": [
+    {
+      "on": "ovalPic",
+      "x": 0.74,
+      "y": 0.36,
+      "gap": 0.16,
+      "roll": -12,
+      "eye": {
+        "kind": "asleep",
+        "size": 0.1,
+        "ink": "k"
+      },
+      "mouth": "tiny",
+      "mouthY": -0.075,
+      "mouthSize": 0.06,
+      "blush": "#ff9c8c"
+    },
+    {
+      "on": "roundPic",
+      "x": 0.42,
+      "y": 0.255,
+      "gap": 0.14,
+      "roll": 9,
+      "eye": {
+        "kind": "asleep",
+        "size": 0.092,
+        "ink": "k"
+      },
+      "mouth": "o",
+      "mouthY": -0.065,
+      "mouthSize": 0.05,
+      "blush": "#ff9c8c"
+    }
+  ],
+  "pose": {
+    "head": [
+      0,
+      0,
+      0
+    ]
+  }
+}

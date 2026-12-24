@@ -15,10 +15,11 @@ export const leaf = definePart({
     wrap: arg.maybe.number('radius of the bend across'),
     stalk: arg.flag(true, 'with a stalk'),
     stalkC: arg.maybe.color('colour of the stalk'),
+    stem: arg.maybe.points('own curve of the stalk'),
     mat: arg.finish('satin', 'finish'),
   },
   example: {},
-  make({ size, c, veins, curl, wrap, stalk, stalkC, mat, free }, fit) {
+  make({ size, c, veins, curl, wrap, stalk, stalkC, stem, mat, free }, fit) {
     const [w, l] = size ?? (free ? [fit.hatSize * 2, fit.hatSize * 2.7] : [0.5, 0.7]);
     const bend = free ? clamp(fit.dome, 0.25, 1.5) : 1;
     const parts = [
@@ -44,7 +45,7 @@ export const leaf = definePart({
         ? [
             {
               shape: 'tube',
-              path: [
+              path: stem ?? [
                 [0, l * 0.44, -0.04],
                 [0.01, l * 0.56, -0.09],
                 [0.05, l * 0.66, -0.08],

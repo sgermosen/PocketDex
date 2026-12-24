@@ -90,7 +90,7 @@ export function Empty({
       <span className="empty-mark" data-tone={tone}>
         <Icon name={icon} size={22} />
       </span>
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {children && <p>{children}</p>}
       {action}
     </div>

@@ -2,7 +2,6 @@
   "id": "toastowl",
   "name": "Toastowl",
   "memory": "Sunday. Nobody is in a hurry and the whole house smells of toast.",
-  "detail": 1.2,
   "pal": { "a": "#e8694f", "b": "#fbe9cf", "c": "#d99a55", "d": "#ffc94a", "k": "#4b2b2b", "s": "#c9d2da" },
   "mat": "gloss",
   "yaw": -14,

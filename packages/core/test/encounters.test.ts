@@ -60,7 +60,8 @@ describe('meeting somebody', () => {
           expect(new Set(charms).size).toBe(P.helper[helper].charms);
           expect(p.charm('soft')).toBeDefined();
           if (p.state.encounter.phase === 'feel') p.run({ type: 'purify.feeling', guess: e.feelings[0]! });
-          if (p.state.encounter?.phase === 'soothe') p.run({ type: 'purify.round', charm: p.charm('plain') ?? p.charm('soft')!, score: 0 });
+          if (p.state.encounter?.phase === 'soothe')
+            p.run({ type: 'purify.round', charm: p.charm('plain') ?? p.charm('soft')!, score: 0 });
         }
       }
     }
@@ -128,7 +129,12 @@ describe('what does it feel?', () => {
 
 describe('soothing', () => {
   /** Mist that one round clears for a legend (dream: needs cozy and tune, grumbles at play). */
-  const round = (effect: 'soft' | 'plain' | 'prickly', score: number, prepare: (p: Play) => void = () => {}, treat?: string) => {
+  const round = (
+    effect: 'soft' | 'plain' | 'prickly',
+    score: number,
+    prepare: (p: Play) => void = () => {},
+    treat?: string,
+  ) => {
     const p = outside({ helper: 'explorer' });
     p.run({ type: 'creature.buddy', uid: null });
     prepare(p);
@@ -137,7 +143,10 @@ describe('soothing', () => {
     p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
     p.set((s) => void (s.encounter!.charms = ['cozy', 'tune', 'play', 'zap', 'frost']));
     const before = p.state.encounter!.mist;
-    const [event] = only(p.run({ type: 'purify.round', charm: p.charm(effect)!, score, ...(treat ? { treat } : {}) }), 'encounter.round');
+    const [event] = only(
+      p.run({ type: 'purify.round', charm: p.charm(effect)!, score, ...(treat ? { treat } : {}) }),
+      'encounter.round',
+    );
     return { cleared: before - event!.mist, event: event!, p };
   };
   const level = P.charmPower + P.perKeeperLevel;
@@ -167,7 +176,9 @@ describe('soothing', () => {
     const plain = round('plain', 0.5).cleared;
     const buddy = round('plain', 0.5, (p) => p.run({ type: 'creature.buddy', uid: p.friend('tune') })).cleared;
     expect(buddy - plain).toBeCloseTo(P.buddyPower, 0);
-    const trained = round('soft', 0.5, (p) => p.set((s) => void Object.keys(s.charms).forEach((e) => (s.charms[e as 'cozy'] = 30)))).cleared;
+    const trained = round('soft', 0.5, (p) =>
+      p.set((s) => void Object.keys(s.charms).forEach((e) => (s.charms[e as 'cozy'] = 30))),
+    ).cleared;
     expect(trained - round('soft', 0.5).cleared).toBeCloseTo(2 * P.perMasteryLevel * 2, 0);
   });
 
@@ -234,7 +245,13 @@ describe('nobody is lost for good', () => {
   );
 
   it('one that feels understood needs one round when it is common, at most three when it is a legend', () => {
-    for (const [rarity, most] of [['common', 1], ['uncommon', 2], ['rare', 2], ['epic', 2], ['legendary', 3]] as const) {
+    for (const [rarity, most] of [
+      ['common', 1],
+      ['uncommon', 2],
+      ['rare', 2],
+      ['epic', 2],
+      ['legendary', 3],
+    ] as const) {
       const p = outside();
       p.set((s) => void (s.light.current = 10));
       p.meet(BY_RARITY[rarity]);
@@ -354,7 +371,8 @@ describe('the ribbon', () => {
 describe('on the sofa', () => {
   it('six visitors a day, unless the child cannot walk much', () => {
     const p = outside();
-    const sofa = (q: Play) => ({ type: 'purify.start', from: { kind: 'personal', id: q.visitor('cozy') }, mode: 'stroll' }) as const;
+    const sofa = (q: Play) =>
+      ({ type: 'purify.start', from: { kind: 'personal', id: q.visitor('cozy') }, mode: 'stroll' }) as const;
     for (let i = 0; i < BALANCE.limits.strollPurifyPerDay; i++) {
       p.set((s) => void (s.light.current = 10));
       p.run(sofa(p));

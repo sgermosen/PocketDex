@@ -1,0 +1,17 @@
+{
+  "id": "nosewhere",
+  "name": "Nosewhere",
+  "memory": "Got your nose! And you ran through the whole house to get it back.",
+  "pal": {"a": "#e5433b", "b": "#ffd9a0", "c": "#fff3e2", "d": "#2b3350", "e": "#2a9d8f", "w": "#b07a45"},
+  "mat": "vinyl",
+  "yaw": -30,
+  "parts": [
+    {"id": "body", "shape": "ball", "r": [0.56, 0.52, 0.54], "at": [0, 0.93, 0.14], "c": ["a-10", "a+5"], "mat": "matte", "rough": 0.62, "paint": [{"p": "speckle", "cs": ["a-20", "a-14"], "n": 130, "r": [0.008, 0.02], "a": 0.55}, {"p": "oval", "c": "a-48", "at": [0.03, 0.42], "r": [0.045, 0.2], "blur": 0.02}], "deform": [["lump", 0.018, 1.8, 3]]},
+    {"id": "leg", "mirror": true, "bone": "root", "at": [0.2, 0, -0.06], "rot": [0, 12, 0], "parts": [{"shape": "tube", "path": [[-0.03, 0.54, 0.04], [0, 0.36, -0.07], [0, 0.24, -0.06]], "r": [0.085, 0.066, 0.06], "c": "b", "nu": 12, "nv": 8}, {"shape": "ball", "r": [0.09, 0.165, 0.07], "at": [0, 0.15, 0], "rot": [-34, 0, 0], "c": "b", "nu": 14, "nv": 10}, {"shape": "ball", "r": [0.05, 0.042, 0.056], "at": [-0.045, 0.04, 0.12], "c": "b", "nu": 10, "nv": 7}, {"shape": "ball", "r": [0.036, 0.034, 0.044], "at": [0.025, 0.036, 0.13], "c": "b", "nu": 9, "nv": 6}, {"shape": "ball", "r": [0.033, 0.031, 0.04], "at": [0.08, 0.034, 0.105], "c": "b", "nu": 9, "nv": 6}]},
+    {"use": "glasses", "c": "d", "t": 0.026, "r": 0.235, "back": 0.12},
+    {"id": "arm", "at": [0.48, 0.78, 0.24], "joint": true, "cheer": [-14, 0, 8], "droop": [10, 0, -8], "parts": [{"shape": "tube", "path": [[-0.08, -0.02, -0.04], [0.08, -0.07, 0.1], [0.13, 0.05, 0.22]], "r": [0.07, 0.06, 0.07], "c": "b", "nu": 12, "nv": 9}, {"shape": "ball", "r": [0.088, 0.08, 0.085], "at": [0.135, 0.07, 0.23], "c": "b", "nu": 13, "nv": 9}, {"id": "stick", "shape": "tube", "path": [[0.14, -0.05, 0.36], [0.15, 0.36, -0.1], [0.17, 0.72, -0.56]], "r": [0.026, 0.028, 0.026], "c": "w", "mat": "wood", "nu": 9, "nv": 10}, {"id": "bundle", "at": [0.17, 0.68, -0.52], "move": ["dangle", 7, 0.5], "parts": [{"shape": "ball", "r": [0.21, 0.19, 0.2], "at": [0, -0.17, 0], "c": "c", "mat": "cloth", "paint": [{"p": "gingham", "c": "e", "nu": 9, "nv": 6, "a": 0.62}], "deform": [["taper", 0.75], ["lump", 0.02, 3, 5]], "nu": 22, "nv": 15}, {"shape": "ball", "r": [0.06, 0.05, 0.06], "at": [0, 0.02, 0], "c": "e", "mat": "cloth", "nu": 11, "nv": 7}, {"shape": "slab", "out": "leaf", "belly": 0.3, "size": [0.13, 0.24], "depth": 0.05, "bevel": 0.02, "at": [0.1, 0.09, 0], "rot": [0, 0, -52], "c": "c", "paint": [{"p": "gingham", "c": "e", "nu": 3, "nv": 5, "a": 0.62}], "mat": "cloth", "nu": 18}, {"shape": "slab", "out": "leaf", "belly": 0.3, "size": [0.13, 0.24], "depth": 0.05, "bevel": 0.02, "at": [-0.1, 0.09, 0], "rot": [0, 0, 52], "c": "c", "paint": [{"p": "gingham", "c": "e", "nu": 3, "nv": 5, "a": 0.62}], "mat": "cloth", "nu": 18}]}]}
+  ],
+  "face": {"y": 0.98, "gap": 0.5, "eye": {"kind": "round", "size": 0.185, "ink": "#43171c", "glow": "#ff9a5e"}, "mouth": "o", "happy": "laugh", "sad": "wobble", "mouthY": -0.225, "mouthSize": 0.12, "blush": "#b91f2c", "blushX": 0.36, "blushY": -0.17},
+  "pose": {"head": [10, 0, 5]},
+  "life": {"speed": 1.15}
+}

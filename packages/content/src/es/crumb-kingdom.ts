@@ -127,7 +127,9 @@ export const globe: GlobeText = {
       trick: '¡Tin!',
     },
     scorchibald: {
-      moment: 'Nació de un pan quemado, mientras una persona adulta lo raspaba y decía: "Listo. Como nuevo".',
+      // chamuscado + Ricardo
+      name: 'Chamuscardo',
+      moment: 'Nació de un pan quemado, mientras alguien lo raspaba y decía: "Listo. Como nuevo".',
       // "al pan, pan": to call things by their name
       mischief: 'Al pan le dice pan. Al pan quemado le dice "muy doradito".',
       gift: 'Te enseña a raspar un mal comienzo: debajo siempre queda algo bueno.',
@@ -135,6 +137,8 @@ export const globe: GlobeText = {
       trick: 'Señal de humo',
     },
     toastuvius: {
+      // tostar + Vesubio
+      name: 'Tostubio',
       moment: 'Nació la mañana en que trece primos pidieron pan tostado y en la tostadora solo cabían dos. Dos panes, no dos primos.',
       mischief: 'Entra en erupción cada tres minutos. Se ruega traer plato.',
       gift: 'Tiene tan buena puntería que el desayuno te llega volando hasta la cama.',
@@ -184,7 +188,7 @@ export const globe: GlobeText = {
       trick: 'Soy un tomate',
     },
     refillippa: {
-      moment: 'Nació cuando alguien dijo "gracias, ya no puedo más" y le sirvieron tres más.',
+      moment: 'Nació cuando alguien dijo "gracias, ya no puedo más" y en su plato aparecieron otras tres cucharadas.',
       mischief: 'Dice: "¡Mira, un colibrí!". Cuando vuelves a mirar, tu plato está lleno otra vez.',
       gift: 'Sabe que "¿ya comiste?" es otra forma de decir "te quiero".',
       askTogether: '¿Quién cocina algo que a nadie más le sale igual?',
@@ -233,6 +237,8 @@ export const globe: GlobeText = {
       trick: 'Mitad y mitad',
     },
     picnicolas: {
+      // The same name, with the accent of San Nicolás.
+      name: 'Picnicolás',
       moment: 'Nació cuando la comida para todo el viaje se terminó antes de llegar a la esquina.',
       mischief: 'Pregunta "¿ya comemos?" antes de que el cinturón haga clic.',
       gift: 'A su lado, un estacionamiento bajo la lluvia es el mejor lugar del mundo para un picnic.',
@@ -244,13 +250,15 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ something cold on a hot day
     oopsorbet: {
       // "del plato a la boca se cae la sopa": between the plate and the mouth the soup falls
-      moment: 'Nació en el viaje del palito a la boca. Era el último bocado de helado. No llegó.',
-      mischief: 'Se agarra con los dos brazos a su palito de helado y se resbala igual.',
+      moment: 'Nació en el viaje de la mano a la boca. Era el último bocado de helado. No llegó.',
+      mischief: 'Se agarra fuerte con los dos brazos, dice "esta vez no me caigo" y se resbala igual.',
       gift: 'Te da su último bocado cuando el tuyo está en el suelo.',
       askTogether: '¿Qué es lo más triste que se te cayó alguna vez?',
-      trick: 'Del palito al piso',
+      trick: 'Resbalón y plof',
     },
     drippopotamus: {
+      // hipopótamo + gota
+      name: 'Hipogótamo',
       moment: 'Nació el día de más calor, cuando el helado llegó antes al codo que a la boca.',
       mischief: 'Te reta a lamerte el codo. Nadie puede. Anda, haz la prueba.',
       gift: 'Deja un charco fresquito donde caben los pies de toda la familia.',
@@ -258,7 +266,7 @@ export const globe: GlobeText = {
       trick: 'Panzazo al charco',
     },
     scoopberg: {
-      moment: 'Nació la noche de más calor, cuando toda la familia se sentó en el piso de la cocina con un solo helado y cinco cucharas.',
+      moment: 'Nació la noche de más calor, cuando toda la familia se sentó en el suelo de la cocina con un solo helado y cinco cucharas.',
       mischief: 'Se come todo el chocolate y le echa la culpa a la vainilla.',
       gift: 'Guarda una cuchara para quien no pueda dormir.',
       askTogether: 'Si inventaras un sabor de helado, ¿cuál sería?',
@@ -277,7 +285,7 @@ export const globe: GlobeText = {
     tablittle: {
       moment: 'Nació en la mesa chiquita, porque en la grande ya no cabía nadie. Era más baja, más ruidosa y mucho más divertida.',
       mischief: 'Cuenta su mejor chiste justo cuando estás tomando leche.',
-      gift: 'Guarda una sillita para cualquier persona adulta que prefiera sentarse aquí.',
+      gift: 'Guarda una sillita para cualquier adulto que prefiera sentarse aquí.',
       askTogether: '¿Qué chiste te hace reír siempre, aunque ya te lo sepas?',
       trick: '¡No me hagas reír!',
     },
@@ -292,14 +300,14 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ before and after the first coffee
     grumpresso: {
-      moment: 'Nació a las 6:58, de una persona adulta que antes del café solo sabía decir "mmf".',
+      moment: 'Nació a las 6:58, de alguien que antes del café solo sabía decir "mmf".',
       mischief: 'Contesta "mmf" a todo. Hasta a "¿cómo te llamas?".',
       gift: 'Por la mañana se queda a tu lado y no te pregunta absolutamente nada.',
       askTogether: '¿En qué se nota que todavía no te despiertas del todo?',
       trick: 'Mmf',
     },
     cappucheery: {
-      moment: 'Nació con el segundo sorbo de café, cuando una persona adulta levantó la vista y dijo: "¡Buenos días! ¿Hace mucho que me hablas?".',
+      moment: 'Nació con el segundo sorbo de café, cuando alguien levantó la vista de la taza y dijo: "¡Buenos días! ¿Hace mucho que me hablas?".',
       mischief: 'Habla tan rápido que ya contestó tu próxima pregunta.',
       gift: 'Le dibuja un corazón en la espuma a quien tiene más cara de sueño.',
       askTogether: '¿Cuál fue la primera cosa bonita de hoy?',
@@ -318,7 +326,7 @@ export const globe: GlobeText = {
     },
     tiltoria: {
       moment: 'Nació a medianoche, antes de un cumpleaños, cuando a un pastel torcido le pusieron otra estrella para disimular.',
-      mischief: 'Se va de lado y jura que la torcida es la mesa.',
+      mischief: 'Se va de lado y dice que la torcida es la mesa.',
       gift: 'Te recuerda que alguien se desveló, solo por ti.',
       askTogether: '¿Quién te hizo una vez algo torcido y maravilloso?',
       // "la cereza del pastel": the icing on the cake
@@ -334,6 +342,8 @@ export const globe: GlobeText = {
       trick: 'Siesta en el frutero',
     },
     bananagain: {
+      // re- (again) + banana, and nearly a rebanada (a slice)
+      name: 'Rebanana',
       moment: 'Nació un domingo, cuando tres bananas que ya eran pura peca se convirtieron en el mejor pastel del año.',
       mischief: 'Dice que ese era el plan desde el principio.',
       gift: 'A lo que casi termina en la basura le inventa una segunda parte, mejor que la primera.',
@@ -366,9 +376,11 @@ export const globe: GlobeText = {
       trick: 'Consumir antes de ayer',
     },
     leftoverlord: {
+      // sobras + soberano
+      name: 'Sobrano',
       // "juntos pero no revueltos": together, but not scrambled
       moment: 'Nació la noche en que seis sobras chiquitas se sentaron a la mesa, juntas pero no revueltas. ¡Qué banquete!',
-      mischief: 'Invita a una papa, a medio huevo y al arroz de ayer a una cena de gala.',
+      mischief: 'Invita a una papa, a dos aceitunas y al arroz de ayer a una cena de gala.',
       gift: 'Demuestra que un poquito de todo es muchísimo.',
       askTogether: 'Si mezclaras dos cenas en un solo plato, ¿cuáles serían?',
       trick: '¡Buen provecho!',
@@ -378,7 +390,7 @@ export const globe: GlobeText = {
     ketchuproar: {
       moment: 'Nació cuando el kétchup no salía, no salía, no salía... y salió. Todo. En una camisa blanca recién lavada.',
       mischief: 'Dice "abrir aquí". Dónde queda "aquí", eso ya no lo dice.',
-      gift: 'Tiene un chorrito listo para cada papa aburrida.',
+      gift: 'Le pinta una sonrisa a cada papa aburrida.',
       askTogether: '¿Cuál fue tu desastre más grande?',
       trick: 'Abre fácil',
     },
@@ -414,7 +426,7 @@ export const globe: GlobeText = {
       // three names for one pea, from Argentina to Spain to Mexico
       moment: 'Nació de un paquete congelado de arvejas. O guisantes. O chícharos. Da igual: nadie lo cocina, porque vive curando rodillas.',
       mischief: 'Dice "¡ay!" antes que tú.',
-      gift: 'Se sienta en el chichón hasta que el chichón se aburre.',
+      gift: 'Se sienta en el golpe hasta que el golpe se aburre.',
       askTogether: '¿Cuál de tus raspones tiene la mejor historia?',
       // the rhyme for every bump: "Sana, sana, colita de rana"
       trick: 'Sana, sana',

@@ -2,7 +2,6 @@
 import type { GameEvent } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useEffect } from 'react';
-import type { ScreenId } from '../contracts/nav.ts';
 import { nav, navStore } from '../nav/nav.ts';
 import { services } from '../services/index.ts';
 import { useDevice, useGame } from '../state/index.ts';
@@ -10,10 +9,8 @@ import { flyRewards } from '../ui/shell/flights.ts';
 import { toast } from '../ui/shell/toasts.ts';
 import { playFx } from './FxHost.tsx';
 import type { Scene } from './reactions.ts';
-import { answerTo } from './reactions.ts';
+import { answerTo, UNDISTURBED } from './reactions.ts';
 
-/** Here the picture tells everything, second by second. What else has happened is told when they are over. */
-export const UNDISTURBED: ReadonlySet<ScreenId> = new Set(['welcome', 'handshake', 'encounter', 'campfire', 'glowUp', 'match', 'coop', 'story', 'photo']);
 /** Another picture first, then the news. */
 const LATER_MS = 700;
 const SECOND_SOUND_MS = 170;
@@ -22,7 +19,14 @@ const ROW_MS = 5_000;
 
 const scene = (): Scene => {
   const { content, player } = useGame.getState();
-  return { content, player, t: createTranslator(useDevice.getState().locale), screen: nav.current, open: nav.push, go: nav.reset };
+  return {
+    content,
+    player,
+    t: createTranslator(useDevice.getState().locale),
+    screen: nav.current,
+    open: nav.push,
+    go: nav.reset,
+  };
 };
 
 let row = { at: 0, step: 0 };

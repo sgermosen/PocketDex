@@ -20,7 +20,8 @@ export function wellOpen(g: Engine, cmd: CommandOf<'well.open'>): void {
     s.walkWell = null;
   } else {
     const { slot } = cmd.at;
-    if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS || !wellAt(slot)) fail('notFound', 'There is no well here');
+    if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS || !wellAt(slot))
+      fail('notFound', 'There is no well here');
     const key = `w:${slot}`;
     if (s.claims[key]) fail('notReady', 'This well is filling up again');
     s.claims[key] = g.now + W.cooldownMin * MINUTE;
@@ -33,7 +34,8 @@ export function wellOpen(g: Engine, cmd: CommandOf<'well.open'>): void {
   for (let i = 0; i < W.treats && treats.length; i++) add(rng.pick(treats).id);
   grants.push({ type: 'buttons', amount: rng.int(...W.buttons) });
   const seeds = c.items.filter((i) => i.kind === 'seed' && W.seedWeights[i.rarity] > 0);
-  if (seeds.length && rng.chance(W.seedChance)) add(rng.weighted(seeds.map((i) => [i, W.seedWeights[i.rarity]] as const)).id);
+  if (seeds.length && rng.chance(W.seedChance))
+    add(rng.weighted(seeds.map((i) => [i, W.seedWeights[i.rarity]] as const)).id);
   // Only keepsakes that somebody in this globe waits for: anything else would lie in the bag unused.
   const keepsakes = new Set(c.species.filter((x) => x.realm === s.realm).map((x) => x.glowUp?.item));
   const extras = c.items.filter((i) => i.kind === 'light' || i.kind === 'chime' || keepsakes.has(i.id));

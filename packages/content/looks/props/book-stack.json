@@ -1,0 +1,120 @@
+{
+  "id": "book-stack",
+  "name": "Book stack",
+  "memory": "One more chapter. And one more. And one more.",
+  "pal": { "a": "#c8473f", "b": "#3f7f8f", "c": "#eeb04c", "d": "#7a5fb0", "e": "#6fae8f", "p": "#fff1d4" },
+  "mat": "cloth",
+  "yaw": -24,
+  "parts": [
+    {
+      "id": "one", "at": [0, 0, 0], "rot": [0, 0, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [1.1, 0.24], "depth": 0.8, "bevel": 0.022,
+          "at": [0, 0.12, 0], "c": "a", "mat": "cloth", "nu": 14,
+          "paint": [
+            { "p": "icons", "shape": "star", "c": "p", "at": [[0.5, 0.5, 0.132]] },
+            { "p": "icons", "shape": "rect", "c": "p", "at": [[0.12, 0.5, 0.086], [0.88, 0.5, 0.086]] }
+          ]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.01, "size": [1.056, 0.17279999999999998], "depth": 0.784,
+          "bevel": 0.008, "at": [-0.02, 0.12, -0.035], "c": "p", "mat": "paper", "nu": 12,
+          "paint": [{ "p": "lines", "c": "p-14", "kind": "rule", "n": 5, "u": [0, 1] }]
+        }
+      ]
+    },
+    {
+      "id": "two", "at": [0.03, 0.24, 0], "rot": [0, 9, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.98, 0.18], "depth": 0.72, "bevel": 0.022,
+          "at": [0, 0.09, 0], "c": "b", "mat": "cloth", "nu": 14,
+          "paint": [
+            { "p": "icons", "shape": "moon", "c": "p", "at": [[0.5, 0.5, 0.099]] },
+            { "p": "icons", "shape": "rect", "c": "p", "at": [[0.12, 0.5, 0.065], [0.88, 0.5, 0.065]] }
+          ]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.01, "size": [0.9408, 0.1296], "depth": 0.7056, "bevel": 0.008,
+          "at": [-0.02, 0.09, -0.035], "c": "p", "mat": "paper", "nu": 12,
+          "paint": [{ "p": "lines", "c": "p-14", "kind": "rule", "n": 5, "u": [0, 1] }]
+        }
+      ]
+    },
+    {
+      "id": "three", "at": [-0.03, 0.42, 0], "rot": [0, -7, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [1.02, 0.22], "depth": 0.7, "bevel": 0.022,
+          "at": [0, 0.11, 0], "c": "c", "mat": "cloth", "nu": 14,
+          "paint": [
+            { "p": "icons", "shape": "heart", "c": "p", "at": [[0.5, 0.5, 0.121]] },
+            { "p": "icons", "shape": "rect", "c": "p", "at": [[0.12, 0.5, 0.079], [0.88, 0.5, 0.079]] }
+          ]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.01, "size": [0.9792, 0.15839999999999999],
+          "depth": 0.6859999999999999, "bevel": 0.008, "at": [0.02, 0.11, -0.035], "c": "p", "mat": "paper", "nu": 12,
+          "paint": [{ "p": "lines", "c": "p-14", "kind": "rule", "n": 5, "u": [0, 1] }]
+        }
+      ]
+    },
+    {
+      "id": "four", "at": [0.02, 0.64, 0], "rot": [0, 12, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.84, 0.16], "depth": 0.64, "bevel": 0.022,
+          "at": [0, 0.08, 0], "c": "d", "mat": "cloth", "nu": 14,
+          "paint": [
+            { "p": "icons", "shape": "leaf", "c": "p", "at": [[0.5, 0.5, 0.088]] },
+            { "p": "icons", "shape": "rect", "c": "p", "at": [[0.12, 0.5, 0.058], [0.88, 0.5, 0.058]] }
+          ]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.01, "size": [0.8063999999999999, 0.1152], "depth": 0.6272,
+          "bevel": 0.008, "at": [-0.02, 0.08, -0.035], "c": "p", "mat": "paper", "nu": 12,
+          "paint": [{ "p": "lines", "c": "p-14", "kind": "rule", "n": 5, "u": [0, 1] }]
+        }
+      ]
+    },
+    {
+      "id": "five", "at": [0, 0.8, 0], "rot": [0, -10, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.76, 0.2], "depth": 0.58, "bevel": 0.022,
+          "at": [0, 0.1, 0], "c": "e", "mat": "cloth", "nu": 14,
+          "paint": [
+            { "p": "icons", "shape": "spark", "c": "p", "at": [[0.5, 0.5, 0.11]] },
+            { "p": "icons", "shape": "rect", "c": "p", "at": [[0.12, 0.5, 0.072], [0.88, 0.5, 0.072]] }
+          ]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.01, "size": [0.7296, 0.144], "depth": 0.5683999999999999,
+          "bevel": 0.008, "at": [0.02, 0.1, -0.035], "c": "p", "mat": "paper", "nu": 12,
+          "paint": [{ "p": "lines", "c": "p-14", "kind": "rule", "n": 5, "u": [0, 1] }]
+        }
+      ]
+    },
+    {
+      "id": "ribbon", "shape": "sheet", "w": 0.07, "len": 0.26, "folds": [1, 0.01], "at": [-0.2, 0.5, 0.36],
+      "rot": [-4, -7, 3], "c": "a", "mat": "satin"
+    },
+    {
+      "id": "cup", "at": [0.08, 1, 0.02],
+      "parts": [
+        {
+          "shape": "lathe",
+          "prof": [[0, 0], [0.13, 0, 0.03], [0.17, 0.22, 0.03], [0.15, 0.225, 0.01], [0.14, 0.17], [0, 0.17]],
+          "c": "p", "mat": "ceramic", "bands": [[0.42, 0.52, "b"]]
+        },
+        { "shape": "lathe", "prof": [[0, 0.19], [0.145, 0.185]], "c": "#8a5136", "mat": "gloss" },
+        {
+          "shape": "tube", "path": [[0.15, 0.18, 0], [0.25, 0.17, 0], [0.25, 0.07, 0], [0.14, 0.05, 0]], "r": 0.024,
+          "c": "p", "mat": "ceramic", "nu": 8
+        }
+      ]
+    },
+    { "use": "steam", "on": null, "at": [0.08, 1.2, 0.02], "size": 0.24, "r": 0.026, "gap": 0.1 }
+  ]
+}

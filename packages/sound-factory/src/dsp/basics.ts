@@ -10,6 +10,11 @@ export interface Stereo {
 }
 
 export const samples = (seconds: number): number => Math.max(0, Math.round(seconds * SAMPLE_RATE));
+/** Samples per frame of an AAC file. Loops are a whole number of frames long, see files/encode.ts for the reason. */
+export const FRAME = 1024;
+/** The nearest number of seconds that a loop may last. */
+export const loopSeconds = (seconds: number): number =>
+  (Math.max(1, Math.round((seconds * SAMPLE_RATE) / FRAME)) * FRAME) / SAMPLE_RATE;
 /** Decibels to a factor. */
 export const gain = (decibels: number): number => 10 ** (decibels / 20);
 /** A factor to decibels. */

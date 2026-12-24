@@ -35,5 +35,13 @@ export const QrCode = memo(function QrCode({ value, size = 240, label }: QrCodeP
 });
 
 const styles = StyleSheet.create({
-  patch: { alignSelf: 'center', padding: SPACE.medium, borderRadius: ROUND.large, borderWidth: 2.5, borderColor: colours.paperEdge, backgroundColor: colours.paperLight, boxShadow: SHADOW.toy },
+  patch: {
+    alignSelf: 'center',
+    padding: SPACE.medium,
+    borderRadius: ROUND.large,
+    borderWidth: 2.5,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.toy,
+  },
 });

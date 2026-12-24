@@ -2,7 +2,6 @@
   "id": "foxtrot",
   "name": "Foxtrot",
   "memory": "Dances in the kitchen until the pasta is ready.",
-  "detail": 1.022,
   "pal": { "a": "#f08a4b", "b": "#fff1dd", "c": "#3b3350", "d": "#e0445a", "e": "#ffd15c" },
   "mat": "vinyl",
   "yaw": -18,

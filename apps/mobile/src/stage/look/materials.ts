@@ -17,7 +17,8 @@ export type Uniform =
   | 'stage_sky_top'
   | 'stage_sky_low'
   | 'stage_sun'
-  | 'stage_sun_color';
+  | 'stage_sun_color'
+  | 'stage_hole';
 
 const FIRST: Record<Uniform, Vec4> = {
   stage_fog: [0.6, 0.6, 0.6, 0],
@@ -33,6 +34,7 @@ const FIRST: Record<Uniform, Vec4> = {
   stage_sky_low: [1, 0.8, 0.6, 1],
   stage_sun: [0, 0.5, -0.86, 0.5],
   stage_sun_color: [1, 0.9, 0.7, 1],
+  stage_hole: [0, 0, 0, 0],
 };
 
 type Definition = Record<string, unknown>;
@@ -45,7 +47,7 @@ const HERO_LOOK: Definition = { ...PBR, bloomThreshold: 1.5 };
 
 /** Two heroes can be on stage at once (own friend and guest): each needs uniforms of its own. */
 const TABLE = {
-  world: [PBR, { fragment: shaders.fogFragment }],
+  world: [PBR, { surface: shaders.holeSurface, fragment: shaders.landFragment }],
   creature: [PBR, { fragment: shaders.creatureFragment }],
   prismatic: [{ ...PBR, bloomThreshold: 1.5 }, { surface: shaders.prismaticSurface, fragment: shaders.prismaticFragment }],
   veiled: [PBR, { surface: shaders.veiledSurface, fragment: shaders.veiledFragment }],

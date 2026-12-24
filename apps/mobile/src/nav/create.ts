@@ -35,7 +35,11 @@ export const HOME: ScreenId = 'globe';
 /** From here the phone's back button leaves the app. */
 const ENDS: ReadonlySet<ScreenId> = new Set([HOME, 'welcome']);
 
-export function createNav({ table, allow, missing }: NavDeps): { nav: Navigator; store: StoreApi<NavState>; moves: Moves } {
+export function createNav({ table, allow, missing }: NavDeps): {
+  nav: Navigator;
+  store: StoreApi<NavState>;
+  moves: Moves;
+} {
   const store = createStore<NavState>(() => ({ stack: [], opaque: [], settled: null }));
   const guards = new Map<number, LeaveGuard>();
   let nextKey = 1;
@@ -57,17 +61,29 @@ export function createNav({ table, allow, missing }: NavDeps): { nav: Navigator;
   async function open(id: ScreenId, params: unknown, put: (stack: Stack, entry: Entry) => Stack): Promise<void> {
     const def = defOf(id);
     if (!def) return missing?.(id);
-    const entry: Entry = { key: nextKey++, id, params, sheet: def.presentation === 'sheet', grownUp: def.grownUp ?? false, leaving: false };
+    const entry: Entry = {
+      key: nextKey++,
+      id,
+      params,
+      sheet: def.presentation === 'sheet',
+      grownUp: def.grownUp ?? false,
+      leaving: false,
+    };
     if (entry.grownUp && !(await allow(id))) return;
     change((stack) => put(stack, entry));
   }
 
+  /** The last open screen gives way to the globe: there is always a way home. */
+  function close({ key, id }: Entry): void {
+    if (pile.alive(store.getState().stack).length > 1) change((stack) => pile.pop(stack, key));
+    else if (id !== HOME) nav.reset(HOME);
+  }
   /** One question at a time: a second "back" while the first one is still being answered does nothing. */
-  async function leave(key: number, guard: LeaveGuard): Promise<void> {
+  async function leave(top: Entry, guard: LeaveGuard): Promise<void> {
     if (asking) return;
     asking = true;
     try {
-      if (await guard()) change((stack) => pile.pop(stack, key));
+      if (await guard()) close(top);
     } finally {
       asking = false;
     }
@@ -77,13 +93,11 @@ export function createNav({ table, allow, missing }: NavDeps): { nav: Navigator;
     push: (id: ScreenId, params?: unknown) => void open(id, params, pile.push),
     reset: (id: ScreenId, params?: unknown) => void open(id, params, pile.reset),
     back() {
-      const { stack } = store.getState();
-      const top = pile.front(stack);
+      const top = pile.front(store.getState().stack);
       if (!top) return;
       const guard = guards.get(top.key);
-      if (guard) void leave(top.key, guard);
-      else if (pile.alive(stack).length > 1) change((now) => pile.pop(now, top.key));
-      else if (top.id !== HOME) nav.reset(HOME);
+      if (guard) void leave(top, guard);
+      else close(top);
     },
     systemBack() {
       const { stack } = store.getState();
@@ -114,7 +128,10 @@ export function createNav({ table, allow, missing }: NavDeps): { nav: Navigator;
     settle: (key) => {
       if (pile.floor(store.getState().stack)?.key === key) store.setState({ settled: key });
     },
-    cover: (key, on) => store.setState(({ opaque }) => ({ opaque: on ? [...opaque.filter((one) => one !== key), key] : opaque.filter((one) => one !== key) })),
+    cover: (key, on) =>
+      store.setState(({ opaque }) => ({
+        opaque: on ? [...opaque.filter((one) => one !== key), key] : opaque.filter((one) => one !== key),
+      })),
   };
   return { nav, store, moves };
 }

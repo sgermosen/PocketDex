@@ -32,7 +32,21 @@ export interface IconButtonProps {
 }
 
 /** Round toy with a picture. */
-export function IconButton({ icon, label, onPress, kind = 'secondary', colour, size = TOUCH, caption = false, badge, disabled = false, held = false, feeling = 'tap', style, testID }: IconButtonProps) {
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  kind = 'secondary',
+  colour,
+  size = TOUCH,
+  caption = false,
+  badge,
+  disabled = false,
+  held = false,
+  feeling = 'tap',
+  style,
+  testID,
+}: IconButtonProps) {
   const { accent } = useTheme();
   const thick = size >= 72 ? 7 : 5;
   return (
@@ -71,6 +85,16 @@ export function IconButton({ icon, label, onPress, kind = 'secondary', colour, s
 
 const styles = StyleSheet.create({
   column: { alignItems: 'center', gap: 2 },
-  badge: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 13, backgroundColor: colours.honey, borderWidth: 2, borderColor: colours.paperLight },
+  badge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 13,
+    backgroundColor: colours.honey,
+    borderWidth: 2,
+    borderColor: colours.paperLight,
+  },
   numbered: { minWidth: 26, height: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
 });

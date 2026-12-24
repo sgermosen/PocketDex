@@ -78,7 +78,34 @@ function lookAround() {
     const own = [...element.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
     return own && visible(element) && !element.closest('.visually-hidden, option');
   });
-  for (const problem of [...withoutRoom(texts), ...labelsThatTouch()]) problems.push(problem);
+  /** What people who use a screen reader or cannot tell colours apart need in order to find their way. */
+  const withoutGuidance = (root) => {
+    const inside = (selector) => [...root.querySelectorAll(selector)].filter(visible);
+    // The titles of the navigation stand before the main heading, and dialogs start with the second level.
+    let level = modal ? 1 : 0;
+    const skipped = inside('h1, h2, h3, h4').filter((heading) => {
+      if (heading.closest('nav')) return false;
+      const before = level;
+      level = Number(heading.tagName[1]);
+      return level > before + 1;
+    });
+    const unnamed = inside('th').filter((cell) => !cell.textContent.trim());
+    const homeless = texts.filter(
+      (e) => !e.closest('header, nav, main, aside, footer, dialog, .skip-link, [role="status"], [role="alert"]'),
+    );
+    const hidden = inside('p > a').filter((link) => {
+      const inSentence = link.parentElement.textContent.trim() !== link.textContent.trim();
+      return inSentence && !getComputedStyle(link).textDecorationLine.includes('underline');
+    });
+    return [
+      ...skipped.map((heading) => `the heading ${shorten(heading)} leaves out a level`),
+      ...unnamed.map((cell) => `column ${cell.cellIndex + 1} of a table has no name`),
+      ...homeless.map((element) => `${shorten(element)} is in no landmark`),
+      ...hidden.map((link) => `only its colour shows that ${shorten(link)} is a link`),
+    ];
+  };
+  for (const problem of [...withoutRoom(texts), ...labelsThatTouch(), ...withoutGuidance(modal ?? document.body)])
+    problems.push(problem);
   const seen = new Set();
   for (const element of texts) {
     if (element.closest(':disabled, [data-off], svg')) continue;

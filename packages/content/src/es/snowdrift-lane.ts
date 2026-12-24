@@ -127,7 +127,7 @@ export const globe: GlobeText = {
       trick: '¡Que nieve, que nieve!',
     },
     yaybell: {
-      moment: 'Nació en el desayuno, de un "¡hoy no hay clases!". La calle entera gritó: "¡Yupi!". Y una persona adulta dijo: "Uy".',
+      moment: 'Nació en el desayuno, de un "¡hoy no hay clases!". La calle entera gritó: "¡Yupi!". Y alguien, con la corbata a medio poner, dijo: "Uy".',
       mischief: 'Toca para salir al recreo. Después del recreo, toca para salir al recreo.',
       gift: 'Te entrega un día entero, nuevecito, y dice: "Toma. Este es tuyo".',
       askTogether: '¿Qué es lo mejor que podrías oír en el desayuno?',
@@ -178,7 +178,7 @@ export const globe: GlobeText = {
     sledward: {
       // trineo + Teodoro
       name: 'Trineodoro',
-      moment: 'Nació en la bajada más rápida del día. Primero llegó el trineo, luego una persona adulta y, al ratito, su gorro.',
+      moment: 'Nació en la bajada más rápida del día. Primero llegó el trineo, luego quien iba encima y, al ratito, su gorro.',
       mischief: 'Te espera abajo y pregunta, muy elegante: "¿Y usted dónde andaba?".',
       gift: 'Conoce a todos los baches por su nombre y te los presenta en la bajada.',
       askTogether: '¿Qué es lo más rápido a lo que te has subido?',
@@ -196,7 +196,7 @@ export const globe: GlobeText = {
     notyettle: {
       // ya casi + tetera
       name: 'Yacasitera',
-      moment: 'Nació mientras dos papás, un bebé y un gato miraban fijamente una tetera. Y la tetera, como si nada.',
+      moment: 'Nació mientras un papá, otro papá, un bebé y un gato miraban fijamente una tetera. Y la tetera, muda.',
       mischief: 'Dice "¡ya casi!" y se vuelve a callar. Lleva así desde el desayuno.',
       gift: 'Silba cuando llega su momento, ni un segundo antes. Y espera contigo hasta que llegue el tuyo.',
       askTogether: '¿De qué hablamos mientras hierve el agua?',
@@ -226,6 +226,8 @@ export const globe: GlobeText = {
       trick: 'Un ratito más',
     },
     goosebye: {
+      // ganso, gansada (something silly) + adiós
+      name: 'Gansadiós',
       moment: 'Nació en una puerta, donde siete personas con el abrigo puesto llevaban cuarenta minutos diciendo: "Ahora sí, adiós".',
       mischief: 'Te cuenta una última gansada. Lleva contándola desde las cuatro y media.',
       gift: 'Te guarda en cajitas lo que sobró de la cena. Siempre es más de lo que hubo.',
@@ -233,6 +235,8 @@ export const globe: GlobeText = {
       trick: 'Vals de la puerta',
     },
     byelong: {
+      // the very, very longest adiós
+      name: 'Adiosísimo',
       moment: 'Nació en una ventana, de una mano que dijo adiós hasta que el auto ya no se veía. Y un ratito más.',
       mischief: 'Le dice adiós a cada auto que pasa, por si acaso.',
       gift: 'Te acompaña hasta la esquina, aunque sea con la mirada.',
@@ -267,6 +271,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ "in my day the snow came up to here"
     smallegend: {
+      // a small leyenda. It grows up into Leyendota.
+      name: 'Leyendita',
       moment: 'Nació en la cena, cuando el abuelo dijo: "En mis tiempos, la nieve llegaba hasta AQUÍ". Y se señaló la rodilla.',
       mischief: 'Todo lo agranda. Dos granos de arroz en el plato son "una montaña".',
       gift: 'De un día chiquitito saca un cuento grandote.',
@@ -283,6 +289,8 @@ export const globe: GlobeText = {
       trick: 'Hasta las orejas',
     },
     tallegend: {
+      // a leyenda as big as the chimney
+      name: 'Leyendota',
       moment: 'Nació cuando la hermana mayor de los dos dejó la sopa en la mesa y dijo: "Chimenea. Y los saqué yo, con este cucharón".',
       mischief: 'Se duerme en la mejor parte, se despierta y dice: "Y es la pura verdad".',
       gift: 'Al final te dice qué parte era verdad: que se rieron todo el invierno.',

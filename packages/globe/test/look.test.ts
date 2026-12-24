@@ -1,12 +1,14 @@
 import { rawContent } from '@game/content';
-import type { PropSpec } from '@game/core';
+import type { PropSpec, Vec2 } from '@game/core';
 import { distance } from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { buildGlobeMap, buildMapModels, heightAt, placesNear, propPlacements } from '../src/index.ts';
+import type { PropPlacement } from '../src/index.ts';
+import { buildGlobeMap, buildMapModels, emptyGlobeMap, heightAt, placesNear, propPlacements } from '../src/index.ts';
 import { groundOf, ROAD_HALF_M } from '../src/map/ground.ts';
 import { colour, difference, lightness } from '../src/models/colour.ts';
 import { treesIn } from '../src/models/garden.ts';
 import { paletteOf } from '../src/models/palette.ts';
+import type { ChunkCell } from '../src/models/plan.ts';
 import { cellsOf } from '../src/models/plan.ts';
 import { crossOver, triangulate } from '../src/models/triangulate.ts';
 import { patient } from './clock.ts';
@@ -87,6 +89,14 @@ describe('triangles', () => {
   });
 });
 
+function treesOf(land: typeof ground, cell: ChunkCell): Vec2[] {
+  const steps = treesIn(land, { ...cell, detail: 0, limit: 0 });
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
 describe('decoration', () => {
   const specs: PropSpec[] = [
     { id: 'lantern', on: 'pavement', weight: 3, size: [2, 3] },
@@ -128,13 +138,7 @@ describe('decoration', () => {
   });
 
   it('never stands in the way: free space around every place, every tree and every other piece', () => {
-    const trees = cellsOf(town).flatMap((cell) => {
-      const steps = treesIn(ground, { ...cell, detail: 0, limit: 0 });
-      for (;;) {
-        const step = steps.next();
-        if (step.done) return step.value;
-      }
-    });
+    const trees = cellsOf(town).flatMap((cell) => treesOf(ground, cell));
     expect(trees.length).toBeGreaterThan(300);
     let room = Number.POSITIVE_INFINITY;
     expect(all.filter((p) => placesNear(town, p.pos, 4).length)).toEqual([]);
@@ -158,6 +162,27 @@ describe('decoration', () => {
     expect(propPlacements(village, specs)).toHaveLength(59);
     expect(buildMapModels(town, rawContent.realms[0]!.theme, specs, { maxTriangles: 20_000 }).props).toEqual(few);
     expect(propPlacements(town, [])).toEqual([]);
+  });
+
+  it('is everywhere in the invented meadow: on the open land, and lanterns beside the paths', () => {
+    const meadow = emptyGlobeMap(GLOBE);
+    const land = groundOf(meadow);
+    const placed = propPlacements(meadow, specs, 10_000);
+    const lanterns = placed.filter((p) => p.id === 'lantern');
+    const toPath = lanterns.map((p) => land.nearestRoad(p.pos.x, p.pos.y, 20)?.distance ?? 20);
+    expect(lanterns.length).toBeGreaterThan(20);
+    expect(Math.min(...toPath)).toBeGreaterThan(ROAD_HALF_M.path + 0.6);
+    expect(Math.max(...toPath)).toBeLessThan(ROAD_HALF_M.path + 2.5);
+    const mushrooms = placed.filter((p) => p.id === 'mushroom');
+    const open = mushrooms.filter((p) => !land.parks.inside(p.pos.x, p.pos.y));
+    expect(open.length / mushrooms.length).toBeGreaterThan(0.5);
+    const inTheWay = (p: PropPlacement): boolean =>
+      land.onRoad(p.pos.x, p.pos.y, 0, () => true) || (p.id !== 'boat' && land.water.inside(p.pos.x, p.pos.y));
+    expect(placed.filter(inTheWay)).toEqual([]);
+    // trees as well, in all parts of the globe
+    const trees = cellsOf(meadow).map((cell) => treesOf(land, cell).length);
+    expect(trees.reduce((a, b) => a + b, 0)).toBeGreaterThan(2000);
+    expect(trees.slice(0, 9).every((n) => n > 40)).toBe(true);
   });
 
   it('every globe of the game gets some', () => {

@@ -142,6 +142,29 @@ export function campNight(theme: RealmTheme | null): Mood {
   };
 }
 
+/** No walk today yet: the globe sleeps under a blanket of stars, and only windows and lanterns shine. */
+export function asleep(theme: RealmTheme, options: { near?: number; far?: number; id: string }): Mood {
+  const top = mixHex(theme.sky[0], '#161c4e', 0.74);
+  const low = mixHex(mixHex(theme.sky[0], theme.sky[1], 0.35), '#3d4796', 0.62);
+  const fog = mixHex(mixHex(theme.fog, low, 0.6), '#39427f', 0.55);
+  return {
+    name: `sleep-${options.id}`,
+    sky: { top, low, stars: 1, reach: 0.3, glass: 1, sun: lampAt(196, 9), sunColor: '#dfe8ff', sunGlow: 0.85 },
+    fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: 1 },
+    key: { color: '#aebfff', intensity: 330, from: lampAt(-148, 48), shadow: 0.55 },
+    studio: {
+      top: light('#5563b8', 0.6),
+      horizon: light(mixHex(fog, '#8a93d6', 0.4), 0.62),
+      floor: light(mixHex(theme.ground, '#4a4f92', 0.6), 0.4),
+      boxes: [
+        { azimuth: 200, elevation: 46, width: 60, height: 24, soft: 6, light: light('#c4d2ff', 1.5) },
+        { azimuth: 40, elevation: 30, width: 40, height: 30, soft: 8, light: light('#8d9be6', 0.8) },
+      ],
+    },
+    air: 'fireflies',
+  };
+}
+
 /** Nana's attic. The lantern is the only warm light. */
 export function attic(lit: boolean): Mood {
   const warm = lit ? 1 : 0.12;

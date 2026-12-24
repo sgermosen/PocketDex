@@ -4,7 +4,7 @@ import { buildModel, type ModelOptions } from '../export/model.ts';
 import type { Look } from '../look/types.ts';
 import { fromBase64, toBase64 } from './bytes.ts';
 import { loadModel } from './model.ts';
-import { photograph, type Shot, silhouette } from './portrait.ts';
+import { cropped, photograph, type Shot, silhouette } from './portrait.ts';
 import { drawSheet, type SheetPlan } from './sheet.ts';
 import { openStudio, type Studio } from './studio.ts';
 
@@ -34,7 +34,8 @@ const factory = {
     studio ??= openStudio();
     const model = await loadModel(fromBase64(glb).buffer);
     try {
-      const canvas = photograph(studio, model, shot);
+      // drawn larger than needed, for smooth edges and because the border is cut away
+      const canvas = cropped(photograph(studio, model, { ...shot, size: shot.size * 2.5 }), shot.size);
       return {
         picture: await encoded(canvas, 'image/webp', 0.9),
         ...(mist ? { mist: await encoded(silhouette(canvas), 'image/webp', 0.86) } : {}),
@@ -44,9 +45,10 @@ const factory = {
     }
   },
 
-  async sheet(plan: SheetPlan): Promise<string> {
+  async sheet(plan: SheetPlan, small = false): Promise<string> {
     studio ??= openStudio();
-    return encoded(await drawSheet(studio, plan), 'image/png');
+    const sheet = await drawSheet(studio, plan);
+    return small ? encoded(sheet, 'image/webp', 0.8) : encoded(sheet, 'image/png');
   },
 };
 

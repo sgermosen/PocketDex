@@ -27,7 +27,7 @@ export const globe: GlobeText = {
     /* hurry */ '...¿Tic? ¡Eres tú! Salí corriendo a buscarte. Luego se me olvidó por qué, y solo me quedó la prisa.',
     /* nana */ 'Quítate los relojes, mi niño. La sopa está calentita, y tu silla sigue siendo tu silla.',
     /* wick */ '¡Fuera los seis relojes! Y entonces pidió un segundo... ¡un segundo plato de SOPA! Ahora pasea con Tock. Despacito. Si te los encuentras, ¡salúdalos!',
-    /* nana */ 'El domingo usamos aquel boleto viejo. "Pasan dos, alguien grande y alguien pequeño". Todavía discutimos quién era el pequeño.',
+    /* nana */ 'El domingo usamos por fin aquel boleto. "Pasan dos, alguien grande y alguien pequeño". Dimos tres vueltas, y todavía discutimos quién era quién.',
   ],
   stages: {
     'dl-01': {
@@ -189,7 +189,7 @@ export const globe: GlobeText = {
       trick: 'Aquí no hay nadie',
     },
     somebodear: {
-      moment: 'Nació en el autobús, cuando la persona al volante miró el asiento vacío y dijo: "Y buenos días a usted también".',
+      moment: 'Nació en el autobús, cuando quien manejaba miró el asiento vacío y dijo: "Y buenos días a usted también".',
       mischief: 'Siempre elige la silla donde tu tío se está sentando.',
       gift: 'Cuando te toca ir a un lugar nuevo, camina a tu otro lado.',
       askTogether: '¿Cómo se llamaría tu amigo imaginario?',
@@ -251,6 +251,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ why?
     whyvern: {
+      // pregunta + dragón (and tragón: it is never full)
+      name: 'Preguntragón',
       moment: 'Nació del "¿por qué?" número treinta y uno, dos segundos después de la respuesta al número treinta.',
       mischief: 'Echa preguntas en vez de fuego. "¿Y por qué no fuego?", pregunta.',
       gift: 'Espera la respuesta contigo, aunque llegue el día en que cumplas cuarenta.',
@@ -350,6 +352,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ space in the bath
     prunaut: {
+      // arruga + astronauta
+      name: 'Arruganauta',
       moment: 'Nació en la bañera, con el agua ya fría, porque alguien se quedó pensando dónde termina el espacio.',
       mischief: 'Dice que sus arrugas son por la velocidad de la luz. Son por el baño.',
       gift: 'Te explica el universo entero con una esponja y mucha espuma.',
@@ -416,7 +420,7 @@ export const globe: GlobeText = {
       trick: '¿Quién, yo?',
     },
     monotome: {
-      moment: 'Nació la noche en que el bebé no se dormía con nada, y dos papás cansadísimos le leyeron por turnos el manual de la lavadora.',
+      moment: 'Nació la noche en que el bebé no se dormía con nada, y papá y papi, cansadísimos, le leyeron por turnos el manual de la lavadora.',
       mischief: 'Capítulo cuatro: el filtro de pelusa. Capítulo cinco: más sobre el filtro de pelusa.',
       gift: 'Aburre tan bien que se duermen hasta las preocupaciones de mañana.',
       askTogether: '¿Qué es lo más aburrido que se te ocurre?',
@@ -430,6 +434,8 @@ export const globe: GlobeText = {
       trick: 'Bebé bebé',
     },
     goudanight: {
+      // queso + sueño: what everybody says with a yawn, "¡qué sueño!"
+      name: 'Quesueño',
       moment: 'Nació cuando nadie encontraba un marcapáginas y hubo que improvisar. "¿Qué es eso?". "Queso".',
       mischief: 'Huele un poquito más con cada capítulo. En el nueve ya hay que abrir la ventana.',
       gift: 'Te guarda la página. La encuentras a oscuras, con la nariz.',

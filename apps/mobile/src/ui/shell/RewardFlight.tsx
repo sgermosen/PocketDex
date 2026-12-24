@@ -33,7 +33,11 @@ const Flying = memo(function Flying({ thing }: { thing: FlyingThing }) {
   const { x: startX, y: startY } = thing.from;
   const style = useAnimatedStyle(() => {
     const t = way.value;
-    if (calm) return { opacity: Math.sin(Math.PI * t), transform: [{ translateX: startX - SIZE / 2 }, { translateY: startY - SIZE / 2 - 30 * t }, { scale: 1 }] };
+    if (calm)
+      return {
+        opacity: Math.sin(Math.PI * t),
+        transform: [{ translateX: startX - SIZE / 2 }, { translateY: startY - SIZE / 2 - 30 * t }, { scale: 1 }],
+      };
     const out = Math.min(1, t / 0.32);
     const pop = 1 - (1 - out) ** 3;
     const dive = Math.max(0, (t - 0.32) / 0.68);
@@ -73,4 +77,6 @@ export function RewardFlights() {
   );
 }
 
-const styles = StyleSheet.create({ thing: { position: 'absolute', left: 0, top: 0, width: SIZE, height: SIZE, opacity: 0 } });
+const styles = StyleSheet.create({
+  thing: { position: 'absolute', left: 0, top: 0, width: SIZE, height: SIZE, opacity: 0 },
+});

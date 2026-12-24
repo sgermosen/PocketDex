@@ -1,0 +1,574 @@
+{
+ "id": "pufftridge",
+ "name": "Pufftridge",
+ "memory": "Nobody ever found out why blowing into it helped. Everybody still does it.",
+ "pal": {
+  "a": "#6257d6",
+  "p": "#ff9d93",
+  "c": "#fff1d8",
+  "g": "#f2b83c",
+  "r": "#f0443e",
+  "d": "#362c94",
+  "u": "#b7b0c6"
+ },
+ "mat": "gloss",
+ "yaw": -16,
+ "spine": [
+  0.16,
+  0.4
+ ],
+ "parts": [
+  {
+   "id": "body",
+   "shape": "slab",
+   "out": [
+    [
+     -0.5,
+     -0.5,
+     0.08
+    ],
+    [
+     0.5,
+     -0.5,
+     0.08
+    ],
+    [
+     0.5,
+     0.3,
+     0.05
+    ],
+    [
+     0.44,
+     0.36,
+     0.05
+    ],
+    [
+     0.44,
+     0.5,
+     0.1
+    ],
+    [
+     -0.44,
+     0.5,
+     0.1
+    ],
+    [
+     -0.44,
+     0.36,
+     0.05
+    ],
+    [
+     -0.5,
+     0.3,
+     0.05
+    ]
+   ],
+   "size": [
+    1.08,
+    1.2
+   ],
+   "depth": 0.42,
+   "bevel": 0.09,
+   "at": [
+    0,
+    0.75,
+    0
+   ],
+   "c": [
+    "a-8",
+    "a+6"
+   ]
+  },
+  {
+   "id": "groove",
+   "mirror": true,
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.02,
+   "size": [
+    0.05,
+    0.56
+   ],
+   "depth": 0.03,
+   "bevel": 0.01,
+   "half": true,
+   "at": [
+    0.43,
+    0.8,
+    0.208
+   ],
+   "c": "d"
+  },
+  {
+   "id": "sticker",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.06,
+   "size": [
+    0.68,
+    0.26
+   ],
+   "depth": 0.04,
+   "bevel": 0.014,
+   "half": true,
+   "at": [
+    0,
+    1.145,
+    0.214
+   ],
+   "c": "c",
+   "mat": "paper",
+   "paint": [
+    {
+     "p": "bands",
+     "c": "p",
+     "at": [
+      [
+       0.1,
+       0.22
+      ]
+     ]
+    },
+    {
+     "p": "bands",
+     "c": "g",
+     "at": [
+      [
+       0.28,
+       0.34
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cheek",
+   "mirror": true,
+   "shape": "ball",
+   "at": [
+    0.29,
+    0.46,
+    0.2
+   ],
+   "r": [
+    0.35,
+    0.31,
+    0.28
+   ],
+   "c": [
+    "p-4",
+    "p+6"
+   ],
+   "move": [
+    "pulse",
+    0.045,
+    0.9
+   ]
+  },
+  {
+   "id": "lips",
+   "shape": "ball",
+   "at": [
+    0,
+    0.46,
+    0.4
+   ],
+   "r": [
+    0.11,
+    0.1,
+    0.08
+   ],
+   "c": "p-10"
+  },
+  {
+   "id": "nose",
+   "at": [
+    0,
+    0.72,
+    0.2
+   ],
+   "rot": [
+    84,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "lathe",
+     "prof": [
+      [
+       0.13,
+       0
+      ],
+      [
+       0.135,
+       0.03,
+       0.015
+      ],
+      [
+       0.105,
+       0.045,
+       0.01
+      ]
+     ],
+     "c": "d"
+    },
+    {
+     "shape": "lathe",
+     "prof": [
+      [
+       0.1,
+       0
+      ],
+      [
+       0.102,
+       0.11,
+       0.045
+      ],
+      [
+       0,
+       0.125
+      ]
+     ],
+     "c": "r"
+    }
+   ]
+  },
+  {
+   "id": "pin0",
+   "bone": "root",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.04,
+   "size": [
+    0.13,
+    0.26
+   ],
+   "depth": 0.24,
+   "bevel": 0.05,
+   "at": [
+    -0.38,
+    0.13,
+    0
+   ],
+   "c": "g",
+   "mat": "metal"
+  },
+  {
+   "id": "pin1",
+   "bone": "root",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.04,
+   "size": [
+    0.13,
+    0.26
+   ],
+   "depth": 0.24,
+   "bevel": 0.05,
+   "at": [
+    -0.19,
+    0.13,
+    0
+   ],
+   "c": "g",
+   "mat": "metal"
+  },
+  {
+   "id": "pin2",
+   "bone": "root",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.04,
+   "size": [
+    0.13,
+    0.26
+   ],
+   "depth": 0.24,
+   "bevel": 0.05,
+   "at": [
+    0,
+    0.13,
+    0
+   ],
+   "c": "g",
+   "mat": "metal"
+  },
+  {
+   "id": "pin3",
+   "bone": "root",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.04,
+   "size": [
+    0.13,
+    0.26
+   ],
+   "depth": 0.24,
+   "bevel": 0.05,
+   "at": [
+    0.19,
+    0.13,
+    0
+   ],
+   "c": "g",
+   "mat": "metal"
+  },
+  {
+   "id": "pin4",
+   "bone": "root",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.04,
+   "size": [
+    0.13,
+    0.26
+   ],
+   "depth": 0.24,
+   "bevel": 0.05,
+   "at": [
+    0.38,
+    0.13,
+    0
+   ],
+   "c": "g",
+   "mat": "metal"
+  },
+  {
+   "use": "arm",
+   "on": {
+    "az": 90,
+    "y": 0.2,
+    "sink": 0.05
+   },
+   "len": 0.2,
+   "r": 0.066,
+   "up": -28,
+   "fwd": 30,
+   "c": "a-4",
+   "cheer": [
+    10,
+    0,
+    86
+   ]
+  },
+  {
+   "id": "dust",
+   "loose": true,
+   "at": [
+    0.06,
+    1.66,
+    0.02
+   ],
+   "rot": [
+    0,
+    0,
+    -10
+   ],
+   "move": [
+    [
+     "bob",
+     0.05,
+     0.7
+    ],
+    [
+     "hopper",
+     0.9
+    ]
+   ],
+   "parts": [
+    {
+     "id": "lint",
+     "shape": "fluff",
+     "r": [
+      0.24,
+      0.2,
+      0.2
+     ],
+     "bumps": 18,
+     "amp": 0.3,
+     "c": [
+      "u-10",
+      "u+12"
+     ],
+     "mat": "flock"
+    },
+    {
+     "id": "lop",
+     "mirror": false,
+     "shape": "tube",
+     "path": [
+      [
+       -0.08,
+       0.14,
+       0
+      ],
+      [
+       -0.13,
+       0.3,
+       -0.01
+      ],
+      [
+       -0.11,
+       0.38,
+       0
+      ]
+     ],
+     "r": [
+      0.06,
+      0.07,
+      0.045
+     ],
+     "c": "u+4",
+     "mat": "flock"
+    },
+    {
+     "id": "lop2",
+     "shape": "tube",
+     "path": [
+      [
+       0.08,
+       0.14,
+       0
+      ],
+      [
+       0.15,
+       0.28,
+       0
+      ],
+      [
+       0.27,
+       0.26,
+       0.04
+      ]
+     ],
+     "r": [
+      0.06,
+      0.07,
+      0.045
+     ],
+     "c": "u+4",
+     "mat": "flock"
+    }
+   ]
+  },
+  {
+   "id": "puff",
+   "loose": true,
+   "shape": "fluff",
+   "r": 0.055,
+   "bumps": 10,
+   "amp": 0.3,
+   "at": [
+    -0.16,
+    1.47,
+    0.04
+   ],
+   "c": "u",
+   "mat": "flock"
+  },
+  {
+   "id": "puff2",
+   "loose": true,
+   "shape": "fluff",
+   "r": 0.04,
+   "bumps": 10,
+   "amp": 0.3,
+   "at": [
+    0.2,
+    1.42,
+    0
+   ],
+   "c": "u",
+   "mat": "flock"
+  }
+ ],
+ "face": {
+  "on": [
+   "body",
+   "cheekR",
+   "cheekL",
+   "lips"
+  ],
+  "x": -0.235,
+  "y": 0.82,
+  "eyes": 1,
+  "gap": 0.4,
+  "eye": {
+   "kind": "wide",
+   "size": 0.33,
+   "iris": "#6cc0ff",
+   "ink": "#1d1846",
+   "glow": "#6cc0ff",
+   "shape": {
+    "look": [
+     0.42,
+     0.16
+    ]
+   }
+  },
+  "mouth": "whistle",
+  "blush": false,
+  "happy": "o",
+  "sad": "pout",
+  "mouthX": 0.235,
+  "mouthY": -0.36,
+  "mouthSize": 0.16
+ },
+ "faces": [
+  {
+   "on": [
+    "body"
+   ],
+   "x": 0.235,
+   "y": 0.82,
+   "eyes": 1,
+   "gap": 0.4,
+   "eye": {
+    "kind": "wide",
+    "size": 0.33,
+    "iris": "#6cc0ff",
+    "ink": "#1d1846",
+    "glow": "#6cc0ff",
+    "shape": {
+     "look": [
+      -0.42,
+      0.16
+     ]
+    }
+   },
+   "mouth": false,
+   "blush": false
+  },
+  {
+   "on": "lint",
+   "x": 0.06,
+   "y": 1.65,
+   "gap": 0.17,
+   "eye": {
+    "kind": "bead",
+    "size": 0.1,
+    "ink": "#3a3350"
+   },
+   "mouth": "o",
+   "mouthY": -0.06,
+   "mouthSize": 0.06,
+   "blush": "#ff9d93",
+   "blushX": 0.14,
+   "blushY": -0.05,
+   "blushSize": 0.035
+  }
+ ],
+ "pose": {
+  "head": [
+   0,
+   0,
+   3
+  ]
+ },
+ "life": {
+  "speed": 1.15,
+  "hop": 0.4,
+  "breath": 1.6
+ }
+}

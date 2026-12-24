@@ -1,0 +1,35 @@
+{
+  "id": "blockle",
+  "name": "Blockle",
+  "memory": "Two in the morning, no light, one bare foot. It was there first.",
+  "pal": { "a": "#f2c14e", "b": "#3a78b5", "c": "#efd5a4", "d": "#e0543f", "e": "#fff3dc", "k": "#3d2616" },
+  "mat": "wood",
+  "yaw": -27,
+  "life": { "breath": 0.3, "hop": 0.26 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab", "out": "rect", "radius": 0.09, "size": [0.92, 0.92], "depth": 0.76, "bevel": 0.06,
+      "at": [0, 0.72, 0], "rot": [0, 0, 45], "c": "a", "side": "c", "relief": 0.6,
+      "paint": [{ "p": "border", "c": "b", "w": 0.075, "inset": 0.035, "radius": 0.07 }]
+    },
+    {
+      "id": "print", "at": [0.329, 1.048, 0.02], "rot": [0, 0, -45], "mat": "matte",
+      "parts": [
+        { "shape": "ball", "r": [0.085, 0.02, 0.07], "at": [0, 0, 0.17], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.07, 0.02, 0.11], "at": [0.03, 0, 0.07], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.115, 0.022, 0.085], "at": [0, 0, -0.06], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.046, 0.022, 0.056], "at": [-0.088, 0, -0.185], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.033, 0.022, 0.042], "at": [-0.02, 0, -0.205], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.03, 0.022, 0.038], "at": [0.04, 0, -0.192], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.027, 0.022, 0.034], "at": [0.092, 0, -0.168], "c": "d", "mat": "matte" },
+        { "shape": "ball", "r": [0.024, 0.022, 0.03], "at": [0.135, 0, -0.132], "c": "d", "mat": "matte" }
+      ]
+    },
+    { "use": "leg", "kind": "plain", "x": 0.2, "z": 0.08, "r": 0.062, "c": "c", "footC": "b", "size": 1.15, "mat": "wood" }
+  ],
+  "face": {
+    "y": 0.75, "gap": 0.44, "eye": { "kind": "stern", "size": 0.17, "ink": "#3d2210", "glow": "#e8862a" }, "mouth": "flat", "happy": "grin",
+    "mouthY": -0.16, "mouthSize": 0.1, "blush": "#f08a5c", "blushX": 0.34, "blushY": -0.14
+  },
+  "pose": { "head": [0, 0, -5] }
+}

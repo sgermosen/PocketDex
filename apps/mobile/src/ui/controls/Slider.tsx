@@ -31,7 +31,20 @@ export interface SliderProps {
 const KNOB = 38;
 
 /** A big bead on a string. The two pictures say what less and more mean. */
-export function Slider({ value, onChange, onDone, min = 0, max = 1, step = 0.1, label, spoken = String, less, more, colour, testID }: SliderProps) {
+export function Slider({
+  value,
+  onChange,
+  onDone,
+  min = 0,
+  max = 1,
+  step = 0.1,
+  label,
+  spoken = String,
+  less,
+  more,
+  colour,
+  testID,
+}: SliderProps) {
   const { accent, calm } = useTheme();
   const [width, setWidth] = useState(0);
   const last = useRef(value);
@@ -88,7 +101,9 @@ export function Slider({ value, onChange, onDone, min = 0, max = 1, step = 0.1, 
   const both = useSimultaneousGestures(pan, tap);
 
   const track = Math.max(0, width - KNOB);
-  const bead = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }] }));
+  const bead = useAnimatedStyle(() => ({
+    transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }],
+  }));
   const filled = useAnimatedStyle(() => ({ width: KNOB / 2 + at.value * track }));
 
   return (
@@ -121,7 +136,17 @@ export function Slider({ value, onChange, onDone, min = 0, max = 1, step = 0.1, 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, alignSelf: 'stretch' },
   touch: { flex: 1, height: TOUCH, justifyContent: 'center' },
-  groove: { position: 'absolute', left: 0, right: 0, height: 14, borderRadius: 7, backgroundColor: colours.paperEdge, borderWidth: 2, borderColor: 'rgba(43,37,64,0.22)', boxShadow: SHADOW.pressedIn },
+  groove: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colours.paperEdge,
+    borderWidth: 2,
+    borderColor: 'rgba(43,37,64,0.22)',
+    boxShadow: SHADOW.pressedIn,
+  },
   filled: { right: undefined, boxShadow: 'inset 0px 2px 0px rgba(255,255,255,0.35)' },
   bead: {
     width: KNOB,

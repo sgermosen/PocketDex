@@ -16,6 +16,8 @@ export interface Effect {
   loop?: boolean;
   /** How loud it is in the game: loudest 125 ms in LUFS. Music plays at -18. */
   level: number;
+  /** Encoder quality, if the usual one is not enough. Rain is as hard for an encoder as a whole orchestra. */
+  quality?: number;
   render(random: Random, variation: number): Mono;
 }
 
@@ -24,10 +26,12 @@ export const effect = (variations: number, level: number, render: Effect['render
   level,
   render,
 });
-export const loopEffect = (level: number, render: Effect['render']): Effect => ({
+/** The length of a loop has to come from `loopSeconds`. */
+export const loopEffect = (level: number, render: Effect['render'], quality?: number): Effect => ({
   variations: 1,
   loop: true,
   level,
+  ...(quality === undefined ? {} : { quality }),
   render,
 });
 
@@ -50,7 +54,7 @@ export function readNotes(text: string): PlayedNote[] {
 }
 
 /** Plays a few notes, dry and in one channel. */
-export const playNotes = (instrument: Instrument, text: string, seconds: number, random: Random): Mono =>
+const playNotes = (instrument: Instrument, text: string, seconds: number, random: Random): Mono =>
   toMono(instrument(readNotes(text), seconds, random.fork(text)));
 
 /** Rooms for effects. Small enough to stay close to the player, except for the sky. */
@@ -75,7 +79,11 @@ export class Canvas {
   /** Adds a sound; `level` is the loudness of its loudest moment. */
   put(sound: Mono, level = 0, at = 0): this {
     const loudness = loudestMoment(sound);
-    if (loudness > -90) add(this.out, sound, samples(at), gain(REFERENCE + level - loudness));
+    if (loudness < -90) return this;
+    const start = samples(at);
+    // a sound that stops while others go on must not stop with a step
+    const clean = start + sound.length < this.out.length ? fade(sound.slice(), 0, 0.006) : sound;
+    add(this.out, clean, start, gain(REFERENCE + level - loudness));
     return this;
   }
 

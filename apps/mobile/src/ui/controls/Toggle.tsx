@@ -23,7 +23,9 @@ export function Toggle({ value, onChange, label, disabled = false, testID }: Tog
   useEffect(() => {
     at.value = glide(value ? 1 : 0, calm, 'pop');
   }, [value, calm, at]);
-  const slot = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(at.value, [0, 1], [colours.paperEdge, colours.good]) }));
+  const slot = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(at.value, [0, 1], [colours.paperEdge, colours.good]),
+  }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * 30 }] }));
   const tick = useAnimatedStyle(() => ({ opacity: at.value }));
 
@@ -56,7 +58,15 @@ export function Toggle({ value, onChange, label, disabled = false, testID }: Tog
 const styles = StyleSheet.create({
   touch: { width: 72, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.5 },
-  slot: { width: 70, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'rgba(43,37,64,0.28)', boxShadow: SHADOW.pressedIn, justifyContent: 'center' },
+  slot: {
+    width: 70,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: 'rgba(43,37,64,0.28)',
+    boxShadow: SHADOW.pressedIn,
+    justifyContent: 'center',
+  },
   tick: { position: 'absolute', left: 9 },
   knob: {
     width: 34,

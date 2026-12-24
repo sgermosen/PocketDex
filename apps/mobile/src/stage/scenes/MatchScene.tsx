@@ -10,6 +10,7 @@ import { Figure } from '../actors/Figure.tsx';
 import { Made } from '../actors/Model.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
 import { rig } from '../camera/rig.ts';
+import { bunting } from '../clay/camp.ts';
 import { cushion, rug } from '../clay/podium.ts';
 import { burst } from '../effects/Effects.tsx';
 import { createHeroLight } from '../effects/hero-light.ts';
@@ -34,15 +35,15 @@ import { useFit, useShot } from './use-shot.ts';
 
 type Side = 'own' | 'foe';
 const GROUND = { radius: 10, flat: 2.6 };
-const OWN: Pose2 = { x: -0.66, z: 1.0, yaw: 98 };
+const OWN: Pose2 = { x: -0.66, z: 1.0, yaw: 74 };
 const FOE: Pose2 = { x: 0.78, z: -1.15, yaw: -30 };
 /** Guests come and go here. */
 const DOOR: Pose2 = { x: 3.6, z: -4.6, yaw: -40 };
 /** Friends who watch: behind their team, on cushions. */
 const BENCH: Pose2[] = [
-  { x: -1.02, z: -1.5, yaw: 40 },
-  { x: -1.62, z: -0.7, yaw: 55 },
-  { x: -1.7, z: -2.3, yaw: 35 },
+  { x: -1.12, z: -1.95, yaw: 34 },
+  { x: -1.86, z: -1.1, yaw: 50 },
+  { x: -2.1, z: -2.4, yaw: 36 },
 ];
 const SMALL = 0.7;
 const RUG_M = 0.05;
@@ -140,6 +141,7 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
       <ViroNode position={[FOE.x, 0, FOE.z]}>
         <Made name={`rug-${cool.slice(1)}`} build={() => writeGlb(rug(cool, '#fff3df').document('rug'))} />
       </ViroNode>
+      <Made name={`bunting-${warm.slice(1)}-${cool.slice(1)}`} build={() => writeGlb(bunting([-2.5, 2.5, -3.6], [2.7, 2.35, -3.9], [warm, '#fff3df', cool, '#ffd166']).document('bunting'))} />
       {own.slice(1).map((friend, i) => (
         <ViroNode key={friend.key} position={[BENCH[i % BENCH.length]!.x, 0, BENCH[i % BENCH.length]!.z]}>
           <Made name={`cushion-${warm.slice(1)}`} build={() => writeGlb(cushion(warm, '#fff3df').document('cushion'))} />

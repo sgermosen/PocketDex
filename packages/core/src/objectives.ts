@@ -51,11 +51,18 @@ export function gainFrom(o: Objective, e: GameEvent, state: PlayerState, content
     }
     case 'discover': {
       const isNew =
-        (e.type === 'purified' || e.type === 'hatched' || e.type === 'glowup' || e.type === 'creature.joined') && e.isNew;
+        (e.type === 'purified' || e.type === 'hatched' || e.type === 'glowup' || e.type === 'creature.joined') &&
+        e.isNew;
       if (!isNew) return 0;
       if (!o.realm) return 1;
       const id =
-        e.type === 'purified' ? e.speciesId : e.type === 'glowup' ? e.to : e.type === 'hatched' || e.type === 'creature.joined' ? e.creature.speciesId : '';
+        e.type === 'purified'
+          ? e.speciesId
+          : e.type === 'glowup'
+            ? e.to
+            : e.type === 'hatched' || e.type === 'creature.joined'
+              ? e.creature.speciesId
+              : '';
       return content.speciesById.get(id)?.realm === o.realm ? 1 : 0;
     }
     case 'softspot':

@@ -70,6 +70,32 @@ describe('StrollWalker', () => {
     expect(here.tick(100)).toBeNull();
   });
 
+  it('goes round a house without any road, and gives up at a moat without a bridge', () => {
+    const circle = (r: number): number[] =>
+      Array.from({ length: 48 }, (_, i) => r * (i % 2 ? Math.sin : Math.cos)((Math.floor(i / 2) / 24) * Math.PI * 2));
+    const inner = circle(60);
+    const hole = Array.from({ length: 24 }, (_, i) => [inner[46 - i * 2]!, inner[47 - i * 2]!]).flat();
+    const wild = {
+      ...map,
+      roads: [],
+      parks: [],
+      water: [],
+      buildings: [{ h: 6, p: [-120, -20, -80, -20, -80, 20, -120, 20] }],
+    };
+    const around = new StrollWalker(wild, { x: -200, y: 0 });
+    around.goTo({ x: 0, y: 0 });
+    const way = run(around);
+    expect(distance(way[way.length - 1]!.pos, { x: 0, y: 0 })).toBeLessThan(2);
+    expect(way.every((s) => walkable(wild, s.pos))).toBe(true);
+    const moated = new StrollWalker({ ...wild, water: [circle(75), hole] }, { x: 200, y: 0 });
+    moated.goTo({ x: 0, y: 0 });
+    const steps = run(moated);
+    const end = steps[steps.length - 1]!;
+    expect(distance(end.pos, { x: 0, y: 0 })).toBeGreaterThan(74);
+    expect(steps.reduce((n, s) => n + s.meters, 0)).toBeLessThan(300);
+    expect(moated.route).toEqual([]);
+  });
+
   it('changes its mind at once and can be stopped', () => {
     const walker = new StrollWalker(map, { x: 0, y: 0 });
     walker.goTo({ x: 300, y: 0 });

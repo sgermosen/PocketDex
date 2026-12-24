@@ -259,7 +259,10 @@ describe('the live map', () => {
       expect((await parent.play(command)).results).toMatchObject([{ ok: false, error: 'forbidden' }]);
       expect(await byRequest()).toMatchObject({ status: 403, error: 'emailUnverified' });
 
-      await strict.db.query('UPDATE accounts SET verified_at = $2 WHERE player_id = $1', [parent.id, strict.clock.now()]);
+      await strict.db.query('UPDATE accounts SET verified_at = $2 WHERE player_id = $1', [
+        parent.id,
+        strict.clock.now(),
+      ]);
       const { results, state } = await parent.play(command);
       expect(results).toMatchObject([{ ok: true }]);
       expect(state.safety.modes.gps).toBe(true);

@@ -2,7 +2,6 @@
   "id": "sockrates",
   "name": "Sockrates",
   "memory": "Two went into the wash. One came back with questions.",
-  "detail": 1.2,
   "pal": { "a": "#f3e6d2", "b": "#d8623c", "c": "#2c5a6e", "d": "#e4dfe9", "w": "#d9a566" },
   "mat": "knit",
   "yaw": -16,

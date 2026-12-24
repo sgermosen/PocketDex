@@ -101,7 +101,13 @@ export const oval = (cx: number, cy: number, rx: number, ry = rx, turn = 0): str
 };
 
 /** Rounded rectangle; one radius or [top, bottom]. */
-export const box = (x: number, y: number, w: number, h: number, r: number | [top: number, bottom: number] = 0): string => {
+export const box = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number | [top: number, bottom: number] = 0,
+): string => {
   const [t, b] = typeof r === 'number' ? [r, r] : r;
   return `M${p(x + t, y)}H${n(x + w - t)}Q${p(x + w, y)} ${p(x + w, y + t)}V${n(y + h - b)}Q${p(x + w, y + h)} ${p(x + w - b, y + h)}H${n(x + b)}Q${p(x, y + h)} ${p(x, y + h - b)}V${n(y + t)}Q${p(x, y)} ${p(x + t, y)}Z`;
 };
@@ -126,7 +132,8 @@ export function poly(points: readonly Point[], round = 2): string {
 /** Smooth line through points. */
 export function curve(points: readonly Point[], closed = false, bend = 1): string {
   const count = points.length;
-  const at = (i: number): Point => (closed ? points[(i + count) % count]! : points[Math.min(count - 1, Math.max(0, i))]!);
+  const at = (i: number): Point =>
+    closed ? points[(i + count) % count]! : points[Math.min(count - 1, Math.max(0, i))]!;
   let d = `M${p(...points[0]!)}`;
   const steps = closed ? count : count - 1;
   for (let i = 0; i < steps; i++) {
@@ -193,7 +200,8 @@ export const line = (...points: Point[]): string => points.map(([x, y], i) => `$
 
 /** Part of a circle, degrees clockwise from the right. */
 export const arc = (cx: number, cy: number, r: number, from: number, to: number): string => {
-  const at = (deg: number): string => p(cx + Math.cos((deg * Math.PI) / 180) * r, cy + Math.sin((deg * Math.PI) / 180) * r);
+  const at = (deg: number): string =>
+    p(cx + Math.cos((deg * Math.PI) / 180) * r, cy + Math.sin((deg * Math.PI) / 180) * r);
   const large = Math.abs(to - from) > 180 ? 1 : 0;
   return `M${at(from)}A${n(r)} ${n(r)} 0 ${large} ${to > from ? 1 : 0} ${at(to)}`;
 };
@@ -216,16 +224,21 @@ export interface SolidOptions {
 export function solid(d: string, c: Tone, { rim = RIM, depth = 2.6, flat = false }: SolidOptions = {}): Drawing {
   return [
     { d, fill: c.base },
-    ...(flat ? [] : [{ d: EVERYWHERE + d, holes: true, fill: c.light, clip: d, move: [depth * 0.42, depth * 0.5] as Point }]),
+    ...(flat
+      ? []
+      : [{ d: EVERYWHERE + d, holes: true, fill: c.light, clip: d, move: [depth * 0.42, depth * 0.5] as Point }]),
     { d: EVERYWHERE + d, holes: true, fill: c.shade, clip: d, move: [-depth * 0.75, -depth] as Point },
     ...(rim ? [{ d, stroke: c.rim, width: rim }] : []),
   ];
 }
 
 /** Marks that only show inside a shape: stripes, patches, labels. */
-export const inside = (clip: string, marks: Drawing): Drawing => marks.map((m) => (m.clip ? { ...m, within: clip } : { ...m, clip }));
+export const inside = (clip: string, marks: Drawing): Drawing =>
+  marks.map((m) => (m.clip ? { ...m, within: clip } : { ...m, clip }));
 
-export const fill = (d: string, colour: string, opacity?: number): Drawing => [{ d, fill: colour, ...(opacity === undefined ? {} : { opacity }) }];
+export const fill = (d: string, colour: string, opacity?: number): Drawing => [
+  { d, fill: colour, ...(opacity === undefined ? {} : { opacity }) },
+];
 export const stroke = (d: string, colour: string, width: number, opacity?: number): Drawing => [
   { d, stroke: colour, width, ...(opacity === undefined ? {} : { opacity }) },
 ];
@@ -246,7 +259,11 @@ export const shine = (x: number, y: number, rx = 2.4, ry = 1.3, turn = -35, opac
 export const face = (cx: number, cy: number, w: number, ink = '#2b2540'): Drawing => [
   ...fill(oval(cx - w, cy, w * 0.24, w * 0.32), ink),
   ...fill(oval(cx + w, cy, w * 0.24, w * 0.32), ink),
-  ...stroke(`M${p(cx - w * 0.42, cy + w * 0.42)}Q${p(cx, cy + w * 1.02)} ${p(cx + w * 0.42, cy + w * 0.42)}`, ink, w * 0.26),
+  ...stroke(
+    `M${p(cx - w * 0.42, cy + w * 0.42)}Q${p(cx, cy + w * 1.02)} ${p(cx + w * 0.42, cy + w * 0.42)}`,
+    ink,
+    w * 0.26,
+  ),
 ];
 
 const multiply = (m: Matrix, k: Matrix): Matrix => [

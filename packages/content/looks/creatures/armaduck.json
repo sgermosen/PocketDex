@@ -1,0 +1,115 @@
+{
+  "id": "armaduck",
+  "name": "Armaduck",
+  "memory": "The first time you saw the sea, you asked who had left the tap on.",
+  "pal": {
+    "a": "#f0a91f", "b": "#ff7f32", "n": "#28558f", "w": "#fffdf7", "s": "#c3e4f0", "d": "#b98452", "t": "#ccd6df",
+    "k": "#43260f", "g": "#ffe9a8", "q": "#9fdcf5"
+  },
+  "mat": "rubber",
+  "yaw": -14,
+  "spine": [0.6, 0.95],
+  "life": { "sway": 1.4 },
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [-0.48, 1.22, 0.14], "r": [0.4, 0.37, 0.37], "c": ["a-4", "a+10"] },
+    {
+      "id": "torso", "bone": "body", "shape": "tube",
+      "path": [[-0.5, 0.6, 0.08], [-0.1, 0.47, 0.03], [0.34, 0.45, -0.02], [0.7, 0.66, -0.06], [0.92, 1, -0.08]],
+      "r": [0.36, 0.45, 0.41, 0.25, 0.05], "c": "a", "deform": [["sit", 0.06, 0.08]],
+      "paint": [{ "p": "spray", "c": "a-22", "at": [0.0, 0.4], "r": 0.5, "a": 0.5 }]
+    },
+    { "use": "beak", "size": 0.27, "long": 0.17, "c": "b" },
+    {
+      "id": "wing", "mirror": false, "bone": "body", "shape": "tube", "at": [-0.2, 0.86, 0.42],
+      "path": [[0, 0, 0], [0.06, -0.12, 0.08], [0.02, -0.28, 0.08]], "r": [0.06, 0.11, 0.05], "asp": [1.1, 0.6],
+      "up": [0, 0, 1], "c": "a+6", "cheer": [0, 0, 120], "droop": [0, 0, -10], "move": ["sway", 5, 0.5]
+    },
+    {
+      "id": "ship", "bone": "body",
+      "parts": [
+        {
+          "id": "deck", "shape": "slab", "out": "circle", "size": [0.84, 0.54], "depth": 0.12, "bevel": 0.03,
+          "at": [0.3, 0.86, -0.02], "rot": [-90, 0, 0], "c": "d", "mat": "wood",
+          "paint": [{ "p": "planks", "c": "d-26", "n": 7, "lying": true }]
+        },
+        {
+          "id": "rail", "shape": "ring", "R": [0.4, 0.25], "r": 0.027, "at": [0.3, 1.06, -0.02], "c": "d+12",
+          "mat": "wood"
+        },
+        { "id": "post", "shape": "tube", "path": [[0.7, 0.9, -0.02], [0.7, 1.06, -0.02]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "post", "shape": "tube", "path": [[0.54, 0.9, 0.18], [0.54, 1.06, 0.18]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "post", "shape": "tube", "path": [[0.3, 0.9, 0.23], [0.3, 1.06, 0.23]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "post", "shape": "tube", "path": [[0.06, 0.9, 0.18], [0.06, 1.06, 0.18]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "post", "shape": "tube", "path": [[0.54, 0.9, -0.22], [0.54, 1.06, -0.22]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "post", "shape": "tube", "path": [[0.06, 0.9, -0.22], [0.06, 1.06, -0.22]], "r": 0.02, "c": "d+12", "mat": "wood", "nu": 8, "nv": 2 },
+        { "id": "mast", "shape": "tube", "path": [[0.34, 0.86, -0.04], [0.34, 1.96, -0.04]], "r": [0.04, 0.034], "c": "d", "mat": "wood" },
+        { "id": "yard", "shape": "tube", "path": [[-0.04, 1.8, -0.02], [0.74, 1.8, -0.02]], "r": 0.026, "c": "d+12", "mat": "wood", "nu": 8 },
+        {
+          "id": "brush", "at": [0.34, 2.1, -0.04],
+          "parts": [
+            { "shape": "slab", "out": "circle", "size": [0.25, 0.42], "depth": 0.09, "bevel": 0.04, "c": "d", "mat": "wood" },
+            {
+              "shape": "slab", "out": "circle", "size": [0.2, 0.36], "depth": 0.13, "bevel": 0.02, "at": [0, 0, 0.09],
+              "c": "w", "side": "#e9dcc0", "mat": "matte", "paint": [{ "p": "dots", "c": "#dcc9a2", "nu": 5, "nv": 8, "r": 0.011 }]
+            }
+          ]
+        },
+        {
+          "id": "sail", "at": [0.34, 1.8, 0.02], "move": ["sway", 6, 0.45, 0, 1],
+          "parts": [
+            {
+              "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.76, 0.64], "depth": 0.045, "bevel": 0.018,
+              "rings": 6, "at": [0, -0.31, 0.02], "c": "n", "mat": "cloth",
+              "paint": [{ "p": "bands", "c": "w", "at": [[0.1, 0.17], [0.21, 0.24]] }],
+              "deform": [["wrap", 0.62], ["wave", 0.03, 1.2, 0.5]]
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "holeA", "bone": "body", "at": [0.12, 0.5, 0.455], "rot": [0, 4, 0], "parts": [
+      { "shape": "loop", "out": "circle", "size": [0.18, 0.18], "r": 0.028, "c": "n", "mat": "gloss" },
+      { "shape": "ball", "r": [0.08, 0.08, 0.03], "half": true, "at": [0, 0, -0.012], "c": "g", "mat": "ember" } ] },
+    { "id": "holeB", "bone": "body", "at": [0.4, 0.51, 0.395], "rot": [0, 12, 0], "parts": [
+      { "shape": "loop", "out": "circle", "size": [0.18, 0.18], "r": 0.028, "c": "n", "mat": "gloss" },
+      { "shape": "ball", "r": [0.08, 0.08, 0.03], "half": true, "at": [0, 0, -0.012], "c": "g", "mat": "ember" } ] },
+    { "id": "holeC", "bone": "body", "at": [0.65, 0.62, 0.215], "rot": [0, 30, 0], "parts": [
+      { "shape": "loop", "out": "circle", "size": [0.15, 0.15], "r": 0.026, "c": "n", "mat": "gloss" },
+      { "shape": "ball", "r": [0.066, 0.066, 0.03], "half": true, "at": [0, 0, -0.012], "c": "g", "mat": "ember" } ] },
+    {
+      "id": "beard", "at": [-0.5, 1.04, 0.44], "bone": "head",
+      "parts": [
+        {
+          "shape": "fluff", "at": [0, -0.12, 0.02], "r": [0.24, 0.18, 0.14], "bumps": 22, "amp": 0.3, "seed": 4,
+          "c": "w", "mat": "cream", "deform": [["taper", 1.3]]
+        }
+      ]
+    },
+    {
+      "id": "wave", "bone": "root",
+      "parts": [
+        { "shape": "fluff", "at": [-0.6, 0.3, 0.36], "r": [0.38, 0.3, 0.24], "bumps": 26, "amp": 0.28, "seed": 5, "c": ["s", "w", 0.1, 0.7], "mat": "cream", "deform": [["sit", 0.06, 0.08]] },
+        { "shape": "fluff", "at": [-0.84, 0.17, 0.02], "r": [0.22, 0.18, 0.26], "bumps": 18, "amp": 0.28, "seed": 8, "c": ["s", "w", 0.1, 0.7], "mat": "cream", "deform": [["sit", 0.08, 0.08]] },
+        { "shape": "fluff", "at": [-0.2, 0.13, 0.46], "r": [0.24, 0.14, 0.17], "bumps": 16, "amp": 0.28, "seed": 3, "c": ["s", "w", 0.1, 0.7], "mat": "cream", "deform": [["sit", 0.08, 0.08]] },
+        { "shape": "fluff", "at": [0.2, 0.09, 0.42], "r": [0.24, 0.1, 0.14], "bumps": 14, "amp": 0.28, "seed": 6, "c": ["s", "w", 0.1, 0.7], "mat": "cream", "deform": [["sit", 0.08, 0.08]] }
+      ]
+    },
+    {
+      "id": "plug", "bone": "body", "at": [-0.06, 0.62, 0.5], "move": ["dangle", 12, 0.5],
+      "parts": [
+        { "shape": "ball", "r": 0.028, "at": [0, 0, 0], "c": "t", "mat": "steel", "nu": 8, "nv": 6 },
+        { "shape": "ball", "r": 0.028, "at": [0.005, -0.06, 0.012], "c": "t", "mat": "steel", "nu": 8, "nv": 6 },
+        { "shape": "ball", "r": 0.028, "at": [0, -0.12, 0.02], "c": "t", "mat": "steel", "nu": 8, "nv": 6 },
+        { "shape": "lathe", "prof": [[0, -0.27], [0.075, -0.27, 0.02], [0.105, -0.16, 0.02], [0.03, -0.155], [0, -0.13]], "at": [0, 0, 0.03], "c": "#2c3148", "mat": "rubber" }
+      ]
+    },
+    { "use": "spout", "id": "tap", "bone": "body", "kind": "tap", "side": 1, "size": 0.3, "at": [0.82, 0.56, -0.05], "c": "t", "c2": "#e2483d", "mat": "steel" },
+    { "use": "drop", "at": [1.108, 0.3, -0.05], "size": 0.055, "c": "q", "mat": "jelly", "move": ["bob", 0.05, 0.7], "loose": true, "bone": "body" }
+  ],
+  "face": {
+    "x": -0.48, "y": 1.26, "gap": 0.43,
+    "eye": { "kind": "round", "size": 0.225, "ink": "k", "glow": "#ff9a3c", "shape": { "look": [0.1, -0.35], "worry": true } },
+    "mouth": false, "blush": "#ff8a4a", "blushX": 0.31, "blushY": -0.15
+  },
+  "pose": { "head": [-6, 0, 3] }
+}

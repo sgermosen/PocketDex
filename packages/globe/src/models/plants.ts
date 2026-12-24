@@ -209,9 +209,9 @@ export function flowers(
 ): void {
   const petal = tone(c, 0.05);
   for (let i = rng.int(4, 6); i > 0; i--) {
-    const [a, far] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * 1.5];
+    const [a, far] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * 1.9];
     const [fx, fy] = [x + Math.cos(a) * far, y + Math.sin(a) * far];
-    const r = rng.range(0.19, 0.31);
+    const r = rng.range(0.24, 0.4);
     const z = height(fx, fy);
     const top = mesh.vertex(fx, fy, z + r * 1.6, 0, 0, 1, petal);
     const rim = [0, 1, 2, 3].map((k) => {
@@ -229,10 +229,10 @@ export function tuft(mesh: Mesh, x: number, y: number, z: number, rng: Rng, c: C
   for (let k = 0; k < 3; k++) {
     const a = first + k * 2.1;
     const [ux, uy] = [Math.cos(a), Math.sin(a)];
-    const [half, high] = [0.16, rng.range(0.5, 0.85)];
+    const [half, high] = [0.2, rng.range(0.65, 1.1)];
     const l = mesh.vertex(x - uy * half, y + ux * half, z - 0.05, ux, uy, 0.8, foot);
     const r = mesh.vertex(x + uy * half, y - ux * half, z - 0.05, ux, uy, 0.8, foot);
-    mesh.triangle(r, l, mesh.vertex(x + ux * 0.4, y + uy * 0.4, z + high, ux, uy, 0.8, c));
+    mesh.triangle(r, l, mesh.vertex(x + ux * 0.5, y + uy * 0.5, z + high, ux, uy, 0.8, c));
   }
 }
 

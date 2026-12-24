@@ -2,7 +2,6 @@
   "id": "kettledrake",
   "name": "Kettledrake",
   "memory": "Sunday tea. Always about to say something.",
-  "detail": 1.2,
   "pal": { "a": "#e4574c", "b": "#fff0dc", "c": "#3f3a52", "d": "#f4b942", "e": "#ffffff" },
   "mat": "ceramic",
   "yaw": -18,

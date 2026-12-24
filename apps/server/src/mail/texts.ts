@@ -9,9 +9,23 @@ export interface MailText {
   title: string;
   /** Paragraphs before the button. */
   body: string[];
+  /** A list below them. */
+  facts?: ReadonlyArray<readonly [label: string, text: string]>;
+  /** Where to read more. */
+  more?: { label: string; address: string };
   button?: string;
   /** Paragraphs after the button, smaller. */
   notes: string[];
+}
+
+export interface VerifyFacts {
+  game: string;
+  website: string;
+  hours: number;
+  /** Only when the server really does it. */
+  forgetAfterDays?: number;
+  /** Name, address, phone and email of whoever runs the game. */
+  operator?: string;
 }
 
 export interface MailWords {
@@ -21,7 +35,7 @@ export interface MailWords {
   goodbye: string;
   signature: (game: string) => string;
   questions: (address: string) => string;
-  verifyEmail: (d: { game: string; hours: number }) => MailText;
+  verifyEmail: (d: VerifyFacts) => MailText;
   resetPassword: (d: { minutes: number }) => MailText;
   approval: (d: { nickname: string; kind: ApprovalKind }) => MailText;
   deletion: (d: { date: string }) => MailText;
@@ -34,17 +48,30 @@ const en: MailWords = {
   signature: (game) => `the people behind ${game}`,
   questions: (address) => `Questions? Just write to ${address}.`,
 
-  verifyEmail: ({ game, hours }) => ({
-    subject: `Welcome to ${game}: please confirm your address`,
+  // the law wants parents to read this before we store anything about a child: docs/legal/en/parental-consent.md, text 1
+  verifyEmail: ({ game, website, hours, forgetAfterDays, operator }) => ({
+    subject: "Your yes or no for your child's game",
     title: 'Nice to meet you!',
     body: [
-      `Somebody, hopefully you, made a ${game} family account with this email address.`,
-      'Please confirm that it is yours. Then you can add your children, and everything you find together is kept safe.',
+      `Somebody, hopefully you, made a ${game} family account with this email address. Before you can add a child, we need your permission. Without it we store nothing about your child, and your child can still play on the phone.`,
     ],
-    button: 'Yes, this is my address',
+    facts: [
+      [
+        'What we would like to store',
+        'an invented name, a figure, the age group, the language, the saved game, metres walked and minutes played. Gifts and trades inside your family. Friends outside your family only if you say yes to each one.',
+      ],
+      ['What for', 'to run the game and to keep it safe. For nothing else.'],
+      ['Who gets it', 'nobody, except the companies that run our server and send our emails for us.'],
+      ['Never', 'the real name, the birthday, photos, contacts, or where your child is.'],
+    ],
+    more: { label: 'The whole notice', address: `${website}/privacy` },
+    button: 'This is my address. I want to add a child',
     notes: [
-      `The button works for ${hours} hours. You can always ask for a new one in the game.`,
-      'You did not make an account? Then please ignore this message. We will not write again.',
+      `The link works for ${hours} hours. You can always ask for a new one in the game.`,
+      ...(forgetAfterDays
+        ? [`If you do nothing, we delete this email address after ${forgetAfterDays} days and do not write again.`]
+        : ['You did not make an account? Then please ignore this message.']),
+      ...(operator ? [operator] : []),
     ],
   }),
 
@@ -53,11 +80,11 @@ const en: MailWords = {
     title: 'A new password',
     body: [
       'Forgetting a password happens to the best of us.',
-      'With this button you choose a new one. Your family, your friends and your album stay exactly as they are.',
+      'Here you can choose a new one. Your family, your friends and your album stay exactly as they are.',
     ],
     button: 'Choose a new password',
     notes: [
-      `The button works once, within the next ${minutes} minutes.`,
+      `The link works once, within the next ${minutes} minutes.`,
       'You did not ask for this? Then you do not have to do anything. Your old password still works.',
     ],
   }),
@@ -103,17 +130,35 @@ const es: MailWords = {
   signature: (game) => `el equipo de ${game}`,
   questions: (address) => `¿Preguntas? Escríbenos a ${address}.`,
 
-  verifyEmail: ({ game, hours }) => ({
-    subject: `Te damos la bienvenida a ${game}: confirma tu dirección`,
+  // docs/legal/es/parental-consent.md, text 1
+  verifyEmail: ({ game, website, hours, forgetAfterDays, operator }) => ({
+    subject: 'Tu sí o tu no para que juegue tu hijo o hija',
     title: '¡Mucho gusto!',
     body: [
-      `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo.`,
-      'Confirma que es tuya. Después podrás añadir a tu familia, y todo lo que encuentren en sus paseos quedará bien guardado.',
+      `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo. Antes de añadir a un menor necesitamos tu permiso. Sin él no guardamos nada sobre tu hijo o hija, y puede seguir jugando en el teléfono.`,
     ],
-    button: 'Sí, es mi dirección',
+    facts: [
+      [
+        'Qué nos gustaría guardar',
+        'un nombre inventado, una figura, el grupo de edad, el idioma, la partida, los metros caminados y los minutos de juego. Regalos e intercambios dentro de tu familia. Amistades de fuera solo si dices que sí a cada una.',
+      ],
+      ['Para qué', 'para que el juego funcione y sea seguro. Para nada más.'],
+      [
+        'Quién lo recibe',
+        'nadie, salvo las empresas que hacen funcionar nuestro servidor y envían nuestros correos por encargo nuestro.',
+      ],
+      ['Nunca', 'el nombre real, el cumpleaños, fotos, contactos ni dónde está el menor.'],
+    ],
+    more: { label: 'El aviso completo', address: `${website}/es/privacy` },
+    button: 'Es mi dirección. Quiero añadir a un menor',
     notes: [
-      `El botón funciona durante ${hours} horas. Siempre puedes pedir otro en el juego.`,
-      '¿No creaste ninguna cuenta? Entonces ignora este mensaje. No volveremos a escribirte.',
+      `El enlace funciona durante ${hours} horas. Siempre puedes pedir otro en el juego.`,
+      ...(forgetAfterDays
+        ? [
+            `Si no haces nada, borramos esta dirección de correo a los ${forgetAfterDays} días y no volvemos a escribirte.`,
+          ]
+        : ['¿No creaste ninguna cuenta? Entonces ignora este mensaje.']),
+      ...(operator ? [operator] : []),
     ],
   }),
 
@@ -122,11 +167,11 @@ const es: MailWords = {
     title: 'Una contraseña nueva',
     body: [
       'Olvidar una contraseña le pasa a cualquiera.',
-      'Con este botón eliges otra. Tu familia, tus amistades y tu álbum se quedan exactamente como están.',
+      'Aquí puedes elegir otra. Tu familia, tus amistades y tu álbum se quedan exactamente como están.',
     ],
     button: 'Elegir otra contraseña',
     notes: [
-      `El botón funciona una sola vez, durante los próximos ${minutes} minutos.`,
+      `El enlace funciona una sola vez, durante los próximos ${minutes} minutos.`,
       '¿No lo pediste tú? Entonces no tienes que hacer nada. Tu contraseña de siempre sigue funcionando.',
     ],
   }),

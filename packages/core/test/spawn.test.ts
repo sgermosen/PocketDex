@@ -8,9 +8,9 @@ import {
   forecast,
   HOUR,
   legendOf,
+  Rng,
   regionStars,
   rideGuests,
-  Rng,
   rollCreature,
   spawnWindow,
   wellAt,
@@ -22,7 +22,12 @@ import { toy, toyRaw, toyWith } from './support/toy-content.ts';
 
 const RINGS: Ring[] = [0, 1, 2];
 const noon = { now: WEDNESDAY, tz: 0 };
-const view = (change: Partial<SpawnView> = {}): SpawnView => ({ ...new Play().state, seeds: { '2026-10-14': 7 }, flavour: 5, ...change });
+const view = (change: Partial<SpawnView> = {}): SpawnView => ({
+  ...new Play().state,
+  seeds: { '2026-10-14': 7 },
+  flavour: 5,
+  ...change,
+});
 const cleared = { meadow: { unlocked: true, stage: 4, stages: {}, cleared: true, introSeen: true } };
 const shareOf = (c: GameContent, v: SpawnView, ring: Ring, id: string, clock = noon): number =>
   chancesNow(c, v, clock, ring).find((r) => r.species.id === id)?.share ?? 0;
@@ -39,7 +44,9 @@ describe('who can turn up', () => {
 
   it('rarer friends live farther out', () => {
     const rare = RINGS.map((ring) =>
-      chancesNow(toy, view(), noon, ring).filter((r) => ['rare', 'epic'].includes(r.species.rarity)).reduce((n, r) => n + r.share, 0),
+      chancesNow(toy, view(), noon, ring)
+        .filter((r) => ['rare', 'epic'].includes(r.species.rarity))
+        .reduce((n, r) => n + r.share, 0),
     );
     expect(rare[0]!).toBeLessThan(rare[1]!);
     expect(rare[1]!).toBeLessThan(rare[2]!);
@@ -62,8 +69,12 @@ describe('who can turn up', () => {
     expect(shareOf(toy, view(), 0, 'dream', night)).toBeGreaterThan(shareOf(toy, view(), 0, 'dream') * 3);
     const stars = regionStars(toy, 'meadow', 5);
     expect(stars).toHaveLength(BALANCE.spawn.regionStars);
-    const other = Array.from({ length: 64 }, (_, i) => i).find((f) => !regionStars(toy, 'meadow', f).includes(stars[0]!))!;
-    expect(shareOf(toy, view(), 0, stars[0]!)).toBeGreaterThan(shareOf(toy, view({ flavour: other }), 0, stars[0]!) * 2);
+    const other = Array.from({ length: 64 }, (_, i) => i).find(
+      (f) => !regionStars(toy, 'meadow', f).includes(stars[0]!),
+    )!;
+    expect(shareOf(toy, view(), 0, stars[0]!)).toBeGreaterThan(
+      shareOf(toy, view({ flavour: other }), 0, stars[0]!) * 2,
+    );
 
     const harbor = view({ realm: 'harbor' });
     const high = { now: Math.floor(WEDNESDAY / (2 * HOUR)) * 2 * HOUR, tz: 0 };
@@ -80,7 +91,8 @@ describe('who can turn up', () => {
       const { speciesId } = rollCreature(toy, v, noon, 1, rng)!;
       seen.set(speciesId, (seen.get(speciesId) ?? 0) + 1);
     }
-    for (const row of forecast(toy, v, noon, 1)) expect((seen.get(row.species.id) ?? 0) / 20_000).toBeCloseTo(row.share, 1.7);
+    for (const row of forecast(toy, v, noon, 1))
+      expect((seen.get(row.species.id) ?? 0) / 20_000).toBeCloseTo(row.share, 1.7);
   });
 
   it('festival guests come as often as promised, their legend never by chance', () => {
@@ -110,7 +122,8 @@ describe('who can turn up', () => {
   it('a creature that was switched off does not come, not even with a chime', () => {
     const without = toyWith({ disabledSpecies: ['cozy'] });
     const rng = new Rng(5);
-    for (let i = 0; i < 500; i++) expect(rollCreature(without, view(), noon, 0, rng, 'cozy')!.speciesId).not.toBe('cozy');
+    for (let i = 0; i < 500; i++)
+      expect(rollCreature(without, view(), noon, 0, rng, 'cozy')!.speciesId).not.toBe('cozy');
   });
 });
 
@@ -139,7 +152,9 @@ describe('a cell of the map', () => {
     const v = view({ seeds: { '2026-10-14': 1, '2026-10-15': 2 } });
     const only15 = view({ seeds: { '2026-10-15': 2 } });
     const slots = Array.from({ length: 60 }, (_, i) => i);
-    expect(slots.map((s) => wildAt(toy, v, 0, s, midnight, 0))).toEqual(slots.map((s) => wildAt(toy, only15, 0, s, midnight, 0)));
+    expect(slots.map((s) => wildAt(toy, v, 0, s, midnight, 0))).toEqual(
+      slots.map((s) => wildAt(toy, only15, 0, s, midnight, 0)),
+    );
     expect(slots.every((s) => wildAt(toy, only15, 0, s, midnight - 1, 0) === null)).toBe(true);
   });
 
@@ -155,7 +170,8 @@ describe('the echo globe', () => {
   it('repeats the last element from the next half hour on, and nobody changes under the finger', () => {
     const p = new Play({ content: echo }).outside();
     const window = spawnWindow(p.now);
-    const people = (w: number) => Array.from({ length: 150 }, (_, slot) => wildAt(echo, p.state, 0, slot, w, 0)?.speciesId);
+    const people = (w: number) =>
+      Array.from({ length: 150 }, (_, slot) => wildAt(echo, p.state, 0, slot, w, 0)?.speciesId);
     const before = people(window);
     p.help('zap');
     expect(echoIn(p.state, window)).toBeUndefined();
@@ -167,7 +183,9 @@ describe('the echo globe', () => {
     const next = people(window + 1);
     p.help('frost');
     expect(people(window + 1)).toEqual(next);
-    expect(shareOf(echo, p.state, 0, 'zap', { now: p.now, tz: 0 })).toBeGreaterThan(shareOf(echo, { ...p.state, echoes: [] }, 0, 'zap', { now: p.now, tz: 0 }) * 1.5);
+    expect(shareOf(echo, p.state, 0, 'zap', { now: p.now, tz: 0 })).toBeGreaterThan(
+      shareOf(echo, { ...p.state, echoes: [] }, 0, 'zap', { now: p.now, tz: 0 }) * 1.5,
+    );
     // whoever stood on the screen when the half hour ended is still the same one
     expect(people(window)).toEqual(before);
   });

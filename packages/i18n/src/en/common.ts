@@ -229,7 +229,7 @@ export const common = {
     quietHours: 'The globe is sleeping now. Good night!',
     sleepy: 'The Brumigos have gone to bed. Time for the campfire.',
     noOuting: 'First we go for a walk. Ready?',
-    strollCap: 'That is plenty of sofa walking for today. The rest is for your real feet.',
+    strollCap: 'That is plenty for the sofa today. The others will come another day.',
     parentOnly: 'This one is for your grown-up. Call them over!',
     forbidden: 'This is switched off. A grown-up can change it in the settings.',
   },

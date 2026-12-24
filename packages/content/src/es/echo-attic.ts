@@ -35,7 +35,7 @@ export const globe: GlobeText = {
   stages: {
     'ea-01': {
       title: 'Cuidado con la cabeza',
-      intro: [/* wick */ '¡Pum! Eso era una viga. ¿A las llamitas nos salen chichones? Despacito, por favor. Necesito un momento.'],
+      intro: [/* wick */ '¡Pum! Eso era una viga. ¿A las llamitas nos salen moretones? Despacito, por favor. Necesito un momento.'],
     },
     'ea-02': {
       // the echo of "hola" loses a letter each time
@@ -181,6 +181,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ player two
     pufftridge: {
+      // soplo + cartucho
+      name: 'Soplucho',
       moment: 'Nació cuando un videojuego no arrancaba y alguien sopló el cartucho como una armónica. Nadie sabe por qué, pero funcionó.',
       mischief: 'Sopla todo lo que no funciona: la tostadora, el ascensor, tu tarea.',
       gift: 'Respira hondo contigo. Y después lo intentan otra vez.',
@@ -369,6 +371,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the jumper
     outgrowl: {
+      // encogió (shrank, as it will never admit) + gruñón
+      name: 'Encogruñón',
       moment: 'Nació dentro del suéter favorito, que ayer quedaba perfecto y hoy no pasa de las orejas.',
       mischief: 'Gruñe que no encogió. Ni un punto. Quien creció fuiste TÚ.',
       gift: 'Te abraza tan fuerte que hacen falta dos personas para sacarte.',
@@ -376,6 +380,8 @@ export const globe: GlobeText = {
       trick: '¿Y mi cabeza?',
     },
     heirloomy: {
+      // herencia (inheritance), and it sounds like the name of a great-uncle
+      name: 'Herencio',
       moment: 'Nació cuando el suéter le llegó a la prima número cinco, con cinco nombres en el cuello y cuatro pañuelos viejos en la manga.',
       mischief: 'Comenta, como quien no quiere la cosa, que el primo número dos nunca se manchaba.',
       gift: 'Todavía guarda un poquito de calor de cada persona que lo usó antes que tú.',
@@ -426,7 +432,7 @@ export const globe: GlobeText = {
       trick: 'Clic... ¡y clic!',
     },
     capsoon: {
-      moment: 'Nació de una cápsula del tiempo: "¡No abrir en cien años!". La abrieron el viernes, por culpa del sándwich de huevo.',
+      moment: 'Nació de una cápsula del tiempo: "¡No abrir en cien años!". La abrieron el viernes, por culpa del sándwich de atún.',
       mischief: 'Entierra las tijeras buenas para las generaciones futuras.',
       gift: 'Guarda una cosita de hoy hasta que se vuelve un tesoro.',
       askTogether: '¿Qué guardarías de hoy para dentro de cien años?',

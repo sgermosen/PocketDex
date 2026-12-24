@@ -50,6 +50,9 @@ const PAIR = /-?\d{1,3}\.\d{3,20}\s{0,3}[,;/\s]\s{0,3}-?\d{1,3}\.\d{3,20}|\bgeo:
 
 const MAX_DEPTH = 40;
 
+/** Names that only look like a place. path: where the name was found, such as "state.creatures". */
+export type KnownWord = (key: string, path: string) => boolean;
+
 function isPlaceName(key: string): boolean {
   const words = key
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -70,7 +73,7 @@ const isPointLike = (list: unknown[]): boolean =>
  */
 export function findPlace(
   value: unknown,
-  known: (key: string) => boolean = () => false,
+  known: KnownWord = () => false,
   path = '',
   depth = 0,
 ): string | null {
@@ -87,14 +90,14 @@ export function findPlace(
   }
   for (const [key, inner] of Object.entries(value)) {
     const here = path ? `${path}.${key}` : key;
-    if (isPlaceName(key) && !known(key)) return here;
+    if (isPlaceName(key) && !known(key, path)) return here;
     const found = findPlace(inner, known, here, depth + 1);
     if (found) return found;
   }
   return null;
 }
 
-export function refusePlaces(value: unknown, known?: (key: string) => boolean): void {
+export function refusePlaces(value: unknown, known?: KnownWord): void {
   const found = findPlace(value, known);
   if (found) throw refuse('privacy', `"${found.slice(0, 80)}" looks like a place. Places never leave the phone`);
 }

@@ -2,6 +2,7 @@ import type { AdminSession } from '@game/core';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useClient, useSessions } from '../../api/context.tsx';
+import type { Failure, FailureKind } from '../../api/failure.ts';
 import { canSign } from '../../api/sign.ts';
 import { brand } from '../../brand.ts';
 import { ROLE_NAMES } from '../../lib/names.ts';
@@ -68,14 +69,7 @@ export function SignInPage({ onSession }: { onSession: (session: AdminSession, p
               <p>{t.insecureText}</p>
             </Note>
           )}
-          {failure &&
-            (failure.kind === 'session' || failure.kind === 'refused' ? (
-              <Note tone="bad" title={t.wrong}>
-                <p>{t.wrongText}</p>
-              </Note>
-            ) : (
-              <FailureNote failure={failure} />
-            ))}
+          {failure && <Refused failure={failure} />}
           <TextField
             label={t.email}
             type="email"
@@ -146,3 +140,20 @@ const DemoAccounts = ({ onPick }: { onPick: (email: string) => void }) => (
     </div>
   </Note>
 );
+
+/** What the usual answers of the server mean on this page. */
+const MEANING: Partial<Record<FailureKind, { title: string; text: string }>> = {
+  session: t.wrong,
+  refused: t.wrong,
+  notFound: t.noConsole,
+};
+
+function Refused({ failure }: { failure: Failure }) {
+  const words = MEANING[failure.kind];
+  if (!words) return <FailureNote failure={failure} />;
+  return (
+    <Note tone="bad" title={words.title}>
+      <p>{words.text}</p>
+    </Note>
+  );
+}

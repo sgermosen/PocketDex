@@ -93,5 +93,8 @@ export const allQuests = (state: PlayerState): QuestState[] => [
 ];
 
 /** Festival boards that are open now, with their quests. */
-export const openFestivals = (_state: PlayerState, ctx: Clock & { content: GameContent }): Array<{ eventId: string; run: string }> =>
+export const openFestivals = (
+  _state: PlayerState,
+  ctx: Clock & { content: GameContent },
+): Array<{ eventId: string; run: string }> =>
   activeEvents(ctx.content, ctx).map((e) => ({ eventId: e.id, run: eventRun(e, ctx) }));

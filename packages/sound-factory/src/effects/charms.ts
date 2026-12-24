@@ -26,7 +26,7 @@ import { crackle, droplet, pop, rustle, thump, whoosh } from './nature.ts';
 const LEVEL = -18;
 
 /** A tiny friendly spark, not a shock. */
-export function spark(seconds: number, random: Random): Mono {
+function spark(seconds: number, random: Random): Mono {
   const out = crackle(seconds, (t) => 900 * (1 - t / seconds), random, 2400, 8000, 0.0012);
   const hiss = highpass(whiteNoise(seconds, random), 4500, 0.7);
   for (let i = 0; i < out.length; i++) {
@@ -177,7 +177,7 @@ export const charmSounds = {
 };
 
 /** Plays a sound from its end to its beginning. */
-export function backwards(sound: Mono): Mono {
+function backwards(sound: Mono): Mono {
   const out = sound.slice().reverse();
   const n = Math.min(400, out.length);
   for (let i = 0; i < n; i++) out[i]! *= i / n;

@@ -1,0 +1,38 @@
+{
+  "id": "compozart",
+  "name": "Compozart",
+  "memory": "Only the bravest of us ever lifted that lid. Underneath, somebody was conducting.",
+  "pal": { "a": "#6b4a2f", "b": "#f2c53d", "w": "#c99a62", "c": "#fff6e2", "r": "#d8412f", "g": "#a9cf78", "k": "#6b2433" },
+  "mat": "matte",
+  "yaw": -14,
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 1.0, 0.02], "r": [0.43, 0.42, 0.4], "sq": 2.2, "c": ["a-10", "a+4"], "mat": "stone", "deform": [["lump", 0.03, 5, 4]], "paint": [{ "p": "speckle", "cs": ["a+34", "b-10", "g-10", "a-24"], "n": 110, "r": [0.008, 0.022] }] },
+    { "id": "torso", "shape": "lathe", "at": [0, 0.08, 0], "sec": 7, "prof": [[0, 0], [0.44, 0, 0.02], [0.48, 0.6, 0.02], [0.43, 0.61, 0.01], [0, 0.55]], "c": ["w-8", "w+4"], "mat": "wood", "paint": [{ "p": "planks", "c": "w-34", "n": 4, "lying": true, "nails": "#dfe5ee" }] },
+    { "id": "post", "mirror": true, "bone": "root", "shape": "ball", "sq": 6, "r": [0.06, 0.4, 0.06], "at": [0.42, 0.4, 0.42], "c": "w-10", "mat": "wood", "nu": 16, "nv": 8 },
+    {
+      "id": "lid", "at": [0, 0.72, -0.44], "rot": [-10, 0, 0], "joint": true, "cheer": [-10, 0, 0],
+      "parts": [{ "shape": "slab", "out": [[-0.5, -0.5, 0.03], [0.5, -0.5, 0.03], [0.5, 0.42, 0.08], [0.2, 0.5, 0.2], [-0.12, 0.34, 0.25], [-0.5, 0.3, 0.08]], "size": [1.24, 1.12], "depth": 0.08, "bevel": 0.025, "at": [0, 0.54, 0], "rot": [0, 0, 0], "c": "w-4", "side": "w-24", "mat": "wood", "paint": [{ "p": "planks", "c": "w-34", "n": 5, "lying": true }] }]
+    },
+    { "use": "petals", "y": 0.71, "n": 5, "size": [0.36, 0.42], "out": "leaf", "tilt": 52, "curl": 0.7, "c": ["b+8", "b-6"], "mat": "satin", "paint": [{ "p": "speckle", "c": "#8a5a2a", "n": 16, "r": [0.008, 0.02] }] },
+    { "id": "wigTop", "at": [0, 1.36, 0.02], "move": ["hopper", 0.25], "parts": [
+      { "shape": "tube", "path": [[-0.3, -0.05, 0.12], [0, 0.03, 0.18], [0.3, -0.05, 0.12]], "r": [0.13, 0.16, 0.13], "c": "c", "mat": "satin", "paint": [{ "p": "stripes", "c": "r", "n": 1, "w": 0.16, "slant": 5 }] },
+      { "shape": "tube", "path": [[-0.24, 0.1, -0.1], [0, 0.18, -0.08], [0.24, 0.1, -0.1]], "r": [0.13, 0.17, 0.13], "c": "c", "mat": "satin", "paint": [{ "p": "stripes", "c": "r", "n": 1, "w": 0.16, "slant": 5 }] }
+    ] },
+    { "id": "curlA", "mirror": true, "at": [0.45, 1.24, 0.0], "rot": [90, 0, 0], "parts": [{ "shape": "lathe", "prof": [[0, -0.1], [0.12, -0.1, 0.04], [0.12, 0.17, 0.04], [0, 0.18]], "c": "c", "mat": "satin", "paint": [{ "p": "stripes", "c": "r", "n": 1, "w": 0.18, "slant": 6 }] }] },
+    { "id": "curlB", "mirror": true, "at": [0.5, 1.03, 0.0], "rot": [90, 0, 0], "parts": [{ "shape": "lathe", "prof": [[0, -0.1], [0.11, -0.1, 0.04], [0.11, 0.17, 0.04], [0, 0.18]], "c": "c", "mat": "satin", "paint": [{ "p": "stripes", "c": "r", "n": 1, "w": 0.18, "slant": 6 }] }] },
+    { "id": "curlC", "mirror": true, "at": [0.5, 0.84, 0.0], "rot": [90, 0, 0], "parts": [{ "shape": "lathe", "prof": [[0, -0.1], [0.1, -0.1, 0.04], [0.1, 0.17, 0.04], [0, 0.18]], "c": "c", "mat": "satin", "paint": [{ "p": "stripes", "c": "r", "n": 1, "w": 0.18, "slant": 6 }] }] },
+    { "use": "arm", "id": "arm", "mirror": false, "len": 0.42, "r": 0.07, "up": 34, "fwd": 34, "c": "a+6", "cuff": "c", "cuffAt": 0.72, "holds": [{ "use": "twig", "len": 0.42, "r": 0.02, "at": [0, 0.36, 0.05], "rot": [0, 0, 30], "c": "w-20", "leaf": "g-6" }] },
+    { "id": "armLeft", "at": [-0.45, 0.6, 0.12], "joint": true, "move": ["sway", 10, 0.5, 0.3], "parts": [{ "shape": "tube", "path": [[0.03, 0, 0], [-0.24, 0.06, 0.14], [-0.36, 0.28, 0.24]], "r": [0.07, 0.062, 0.085], "c": "a+6", "bands": [[0.66, 0.78, "c"]] }] },
+    {
+      "id": "cabbage", "at": [-0.3, 1.16, 0.26], "rot": [0, -14, 34], "move": ["sway", 9, 0.7],
+      "parts": [
+        { "shape": "slab", "out": "flower", "petals": 9, "notch": 0.1, "size": [0.4, 0.46], "depth": 0.035, "bevel": 0.014, "puff": [0.03, -0.02], "at": [0, 0.24, 0], "deform": [["curl", 0.7]], "c": ["g+14", "g-4"], "mat": "satin", "nu": 36, "paint": [{ "p": "veins", "c": "#eef7cf", "n": 4, "w": 0.026 }, { "p": "oval", "c": "k", "at": [0.5, 0.56], "r": [0.15, 0.17] }] }
+      ]
+    }
+  ],
+  "face": {
+    "y": 1.04, "gap": 0.37, "eye": { "kind": "smiling", "size": 0.15, "ink": "#2a170e", "glow": "#ffcf5a", "shape": { "brow": true } }, "mouth": "smile", "happy": "open",
+    "mouthY": -0.14, "mouthSize": 0.085, "blush": "#d9764e"
+  },
+  "pose": { "head": [-8, 0, 7] }
+}

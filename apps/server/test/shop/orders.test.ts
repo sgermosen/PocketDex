@@ -3,7 +3,7 @@ import { DAY, HOUR, storeProductId } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { buy, buyer, confirm, order, outfit, pack, pass, realOffer } from './support.ts';
+import { buy, buyer, confirm, order, outfit, pack, pass, realOffer, sellShortcuts } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -72,33 +72,34 @@ describe('an order', () => {
     // this server does not sell through this store
     expect(await order(parent, outfit(world).id, parent.id, 'apple')).toMatchObject(unavailable);
 
+    const expert = { ...pass(world), id: 'expert-pass', minLevel: 20 };
+    await live.save({ ...live.config, offers: [expert] }, 'editor@example.com');
+    expect(await order(parent, expert.id)).toMatchObject(unavailable);
+    await live.save({ ...live.config, offers: [] }, 'editor@example.com');
+    expect(await order(parent, expert.id)).toMatchObject(unavailable);
+  });
+
+  it('for something that replaces walking is only possible when the operators sell such things', async () => {
+    const parent = await buyer(world);
     const shortcut = realOffer(world, (o) => !!o.shortcut);
-    const [festival] = live.content.events;
-    await live.save(
-      {
-        ...live.config,
-        flags: { ...live.config.flags, sellShortcuts: false },
-        offers: [
-          { ...pass(world), id: 'festival-pass', eventId: festival!.id },
-          { ...pass(world), id: 'expert-pass', minLevel: 20 },
-        ],
-      },
-      'editor@example.com',
-    );
-    for (const id of [shortcut.id, 'expert-pass']) expect(await order(parent, id)).toMatchObject(unavailable);
-    const { window } = festival!;
-    const inside = Date.parse(`${'start' in window ? `2028-${window.start}` : window.from}T12:00:00Z`);
-    const now = world.clock.now();
-    expect(await order(parent, 'festival-pass')).toMatchObject(unavailable);
-    await live.save(
-      { ...live.config, flags: { ...live.config.flags, sellShortcuts: true }, offers: [] },
-      'editor@example.com',
-    );
+    await sellShortcuts(world, false);
+    expect(await order(parent, shortcut.id)).toMatchObject({ status: 409, error: 'offerUnavailable' });
+    await sellShortcuts(world, true);
     expect((await order(parent, shortcut.id)).status).toBe(200);
-    expect(inside).toBeGreaterThan(now);
+  });
+
+  it('never has to hurry: nobody can publish an offer for money that ends with a festival', async () => {
+    const { live } = world.services;
+    const hurry = { ...pass(world), id: 'festival-pass', eventId: live.content.events[0]!.id };
+    await expect(live.save({ ...live.config, offers: [hurry] }, 'editor@example.com')).rejects.toMatchObject({
+      status: 400,
+      code: 'invalid',
+    });
+    expect(live.content.offerById.has(hurry.id)).toBe(false);
   });
 
   it('respects the limits per day and for ever, also of orders that are still open', async () => {
+    await sellShortcuts(world, true);
     const parent = await buyer(world);
     const daily = pack(world);
     expect((await buy(world, parent, daily.id)).answer.status).toBe(200);

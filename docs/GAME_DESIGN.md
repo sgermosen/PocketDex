@@ -42,9 +42,13 @@ explains *why* and *how they connect*. If the two disagree, the code wins and th
 |---|---|---|---|
 | `steps` | **Default for every child** | Pedometer + compass, no location permission | 100 % |
 | `gps` | Verified adult profile, opt-in | Position computed on the phone, never sent | 100 % |
-| `stroll` | Rain, illness, indoors | Tap where to go on the map | half Light; not for goals, pots or stages; 6 creatures a day |
+| `stroll` | Rain, illness, indoors | Tap where to go on the map | half Light, up to 600 m a day; not for goals, pots or stages |
 
-With the **gentle** setting (for children who cannot walk much) `stroll` counts fully up to 3 km a day. No questions asked.
+**Six new faces a day without walking.** Whoever is met with the joystick counts, and so do the visitors that a Cloud Ride or a Memory
+Lantern brings to the door. Trails and the gifts of a stage are always welcome on top.
+
+With the **gentle** setting (for children who cannot walk much) `stroll` counts fully up to 3 km a day and there is no limit of six. No
+questions asked.
 
 ## 4. Outing
 
@@ -52,7 +56,8 @@ With the **gentle** setting (for children who cannot walk much) `stroll` counts 
 2. **Daylight.** 25 active minutes by default (parents: 15-60). The sky of the globe moves with it. Five minutes before the end the
    sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once.
 3. **Sunset.** Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
-4. **Campfire.** Recap with pictures, one question to talk about, a small thank-you, and a big **Home** button.
+4. **Campfire.** Recap with pictures, one question to talk about, a small thank-you, and a big **Home** button. An outing that was
+   forgotten ends by itself after three hours, campfire included.
 5. The **Family Trail** adds one stone for every outing. It never goes backwards and says nothing about days without one.
 
 For children, outdoor play sleeps during quiet hours (20:00-07:00 by default; grown-ups start without them) and after the daily minutes (60 by default).
@@ -82,7 +87,7 @@ Mist to clear: 100 / 130 / 170 / 220 / 300 by rarity, times 0.7 (little), 1 (cla
 soft spot and an average game a common one needs one round, a legendary three.
 
 **It never runs away for good.** After 4, 4, 3, 3 or 4 rounds the creature wanders off and leaves a **trail**: walk 150 m and it is
-back, with all the Mist you already cleared still gone.
+back, with all the Mist you already cleared still gone. A trail waits as long as it takes, and the way home shortens it too.
 
 **Eight feelings, eight mini games**
 
@@ -112,8 +117,8 @@ Using a charm trains it (mastery 0-5). The chart is in [`chart.ts`](../packages/
 - **Hearts 0-5** from treats (3 useful ones a day), walking as buddy, talking, Cheer-Offs. They never go down.
 - **Levels 1-30** with thread and buttons.
 - **Glow-Up** when it has enough hearts and thread, and sometimes one more thing that is always shown: an item, daytime or night,
-  1 km walked together, or doing it *with* someone. 56 families have two Glow-Ups, 60 have one, and 72 Brumigos have none,
-  because they are already exactly right.
+  1 km walked together, or doing it *with* someone. 56 families have two Glow-Ups, 60 have one, and 80 Brumigos (the eight guardians
+  among them) have none, because they are already exactly right.
 - **Prismatic** colours: about 1 in 60. Only pretty, never stronger.
 - **Buddy** walks next to you and helps with its element.
 - **Letting one go** ("send home to the garden of memories") gives thread. The album page stays for ever.
@@ -121,12 +126,14 @@ Using a charm trains it (mastery 0-5). The chart is in [`chart.ts`](../packages/
 ## 8. Garden, dream pots, wells, wind chime
 
 - **Garden:** your Brumigos live in a 3D garden; tap, feed, photograph, show in AR.
-- **Dream pots:** plant a dream seed, walk 0.8-4 km, it opens. The species is decided and **shown** when it comes from a shop; mystery
-  seeds are only found, never sold, and list what they may contain.
-- **Wells:** touch to receive treats, buttons, sometimes a seed. Six hours of rest per well. While walking, a walk-by well appears
-  every 450 m, so places without parks work too.
+- **Dream pots:** plant a dream seed, walk 0.8-4 km, it opens. A seed with a name on it always **shows** who sleeps inside. Mystery
+  seeds are only found, never sold for buttons or money, and list what they may contain.
+- **Wells:** touch to receive treats, buttons, sometimes a seed or a keepsake that somebody in this globe needs for a Glow-Up. Six
+  hours of rest per well. While walking, a walk-by well appears every 450 m, so places without parks work too.
 - **Walk-by creatures:** one every 150 m, anywhere.
-- **Wind chime:** calls one more every 75-100 m for 30 minutes. Only works while moving.
+- **Wind chime:** calls one more every 90-100 m for 30 minutes. Only works while moving.
+- **Helpers rest too.** Chime, picnic blanket, story lamp, thimble and looking glass work in the daylight of an outing. What is left at
+  the campfire is still there next time, and the same one twice lasts twice as long.
 
 ## 9. Stages: the path of each globe
 
@@ -135,7 +142,11 @@ has goals (first star) and up to two bonus goals (second and third star). Diffic
 a bit harder, **easy again**. Target: 85 % of stages feel done at the first serious try. Clearing the guardian stage ends in a calm
 encounter with the guardian and unlocks the next globe.
 
-**The lantern gate.** The next stage opens when its walking goal is done. Rainy week? A *Cloud Ride* opens it from home (section 13).
+**The lantern gate.** The next stage opens when its walking goal is done. Rainy week? A **Lantern Key** opens this one goal from home
+(section 13). It turns a lock and adds no metres anywhere.
+
+**The legend.** Every globe has one legendary Brumigo. It only shows itself when the guardian is free: seldom in the meadow and at the
+edge, and for certain at the end of the 800 m trail that comes with a finished family quest.
 
 ## 10. Cheer-Offs
 
@@ -145,7 +156,9 @@ A turn-based contest where both teams cheer until the other side is so moved tha
   **Snack** (twice).
 - The other side answers: tap in time to **hug the wind** and take up to 65 % less.
 - Soft spots double, grumbles halve. Bringing the right friends matters more than level.
-- Losing costs nothing. Wick suggests a friend whose element would help.
+- Losing costs nothing. Wick suggests a friend whose element would help, and every try leaves the others a little more moved: 10 % per
+  try, at most half. Nobody is stuck for ever.
+- A guardian is tougher than its level says. It listens two to three times as long and blows about half as hard again.
 - **Family Cheer-Off:** up to four phones, each with its own lane, against one guardian. Joined with an invite code. Starts when the
   host says so.
 
@@ -154,7 +167,7 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 | Feature | How | Safety |
 |---|---|---|
 | Handshake, duet ribbon, talk prompts | On one phone | - |
-| Family quest | Everybody's metres and creatures add up, one per week | No ranking between members |
+| Family quest | Everybody's metres and creatures add up, one after the other | No ranking between members |
 | Family Cheer-Off | Invite code | Only friends and family |
 | Gifts | One a day per friend: a treat and a picture message | No free text anywhere |
 | **Trades** | Both show, both confirm, a grown-up approves | Only friends approved by a grown-up. Starters, guest and shop creatures cannot be traded |
@@ -175,9 +188,9 @@ Festivals bring five quests of their own, and the same festival returns every ye
 
 | Currency | Earned by | Used for | For money? |
 |---|---|---|---|
-| **Light** | Walking (100 m = 1), handshake. Never for a new day | Encounters | see *Cloud Ride* |
-| **Buttons** | Encounters, quests, goals, talking, campfire | Supplies, seeds, most outfits, level-ups | **Never** |
-| **Thread** | Encounters, letting creatures go | Levels, Glow-Ups | **Never** |
+| **Light** | Walking (100 m = 1), handshake, a firefly jar. Never for a new day | Encounters | **Never**. The Keeper Pass only makes more room for it |
+| **Buttons** | Encounters, quests, goals, talking, campfire | Supplies, dream pots, most outfits, level-ups | **Never** |
+| **Thread** | Encounters, stages, quests, letting creatures go | Levels, Glow-Ups | **Never** |
 
 **The family store** (real money) is only in the parent area, off until a grown-up switches it on, with a real price on every item, a
 monthly cap (10, at most 30) and no random content.
@@ -186,15 +199,26 @@ monthly cap (10, at most 30) and no random content.
 |---|---|---|
 | Four special looks (two outfits, a lantern, a backpack) | 1.99-2.99 | Only looks. All other clothes cost buttons or are found |
 | Keeper Pass, 30 days, **does not renew by itself** | 4.99 | Ten more Light fit into the lantern, golden album pages, a golden lantern to keep. The Light still comes from walking |
-| **Rainy-Day Cloud Rides** | 1.99 | The "walk **or** pay" option: brings outer-ring creatures home and opens a walking gate. At most 2 a day, adds no metres to goals or Family Trail. One ride a week is free |
+| **Rainy-Day Pack** | 1.99 | The "walk **or** pay" option: five *Cloud Rides* and two *Lantern Keys*. See below |
 | Supporter pack | 9.99 | Thanks for keeping the project open source |
 
-`Cloud Rides` follow the live flag `sellShortcuts`. It can be switched off in the admin console without a release, for example per law
+**The two rainy-day shortcuts** replace the rain and nothing else:
+
+- A **Cloud Ride** brings a visitor from the edge of the globe to the door. The child chooses among three who are shown before, so nothing
+  is left to luck, and greets it for Light like everybody else. It is a *better* visitor and not *one more*: it counts among the six new
+  faces a day without walking (section 3), and it joins as small as somebody from around the corner.
+- A **Lantern Key** opens the walking goal of the current stage (section 9).
+- Rides and keys share one allowance of **two a day**. Neither adds metres to goals, dream pots or the Family Trail. One ride a week is a
+  gift for everybody, and a family quest gives a key.
+
+The pack follows the live flag `sellShortcuts`. It can be switched off in the admin console without a release, for example per law
 changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reasons in [`ENGAGEMENT.md`](ENGAGEMENT.md).
 
 ## 14. Accounts
 
-- **Guest:** everything offline on one phone. Progress can be moved into a family account once.
+- **Guest:** everything offline on one phone. Progress can be moved into a family account once: album, friends, stages, quests, bag and
+  looks. Nobody checked that phone, so amounts are cut far above honest play, things that are sold for money only come along in the
+  number that is given for free, and friends of a guest can never be traded. Trails and passers-by stay behind.
 - **Family account:** created by a grown-up. Children join with a pairing code, without email. Settings per child: minutes, radius, quiet
   hours, modes, trading, purchases, gentle.
 
@@ -207,12 +231,21 @@ skipped.
 
 ## 16. Balance targets (checked by `npm run simulate`)
 
-| Measure | Target |
-|---|---|
-| Creatures per 25-minute outing of 1.2 km | 5-8 |
-| New album pages in week 1 | 14-20 |
-| Days for globe 1, three outings a week | 18-26 |
-| First Glow-Up | outing 2 or 3 |
-| Buttons left after a typical week | 10-25 % of income |
-| Free player finishes everything that is not a costume | yes |
-| Advantage of a paying player after 30 days | at most 10 % more encounters, 0 % stronger |
+Two hundred model families play for 60 days with the real rules and the real content: three outings a week, every day, weekends only,
+rainy weeks, two children, a four-year-old, gentle mode, and three kinds that pay as much as the usual monthly cap allows. They live in
+`packages/content/test/family`, are not very clever and not very lucky, and start on any day of the year.
+
+| Measure | Target | Who is asked |
+|---|---|---|
+| Creatures per 25-minute outing of 1.2 km | 5-8 | A child of eight, three outings a week, the middle outing |
+| New album pages in week 1 | 14-20 | The same child, the middle family |
+| Days for globe 1, three outings a week | 18-26 | The same |
+| First Glow-Up | outing 2 or 3 | The same, at least three of four families |
+| Buttons left after a typical week | 10-25 % of income | The same, from week 2 on: what remains for clothes and pots after levels, treats and helpers |
+| Cheer-Offs won at the first try | at least 85 % | The same (section 9) |
+| Free player finishes everything that is not a costume | yes | Three children walk every day until all globes are free, and every album page must have a way without money |
+| Advantage of a paying family after 30 days: encounters | at most 10 % more | Against a free family with the same luck, days and weather |
+| Advantage of a paying family after 30 days: strength | 0 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
+
+A family that buys its way through weeks of rain has a team about 4 % stronger than a free one in the same rain, because it is a few
+stages further and has their gifts. It still does not get as far as a free family in dry weather.

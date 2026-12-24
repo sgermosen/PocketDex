@@ -1,0 +1,24 @@
+{
+  "id": "undabed", "name": "Undabed",
+  "memory": "You jumped into bed from very far away. It jumped, too.",
+  "pal": { "a": "#4b4f86", "b": "#ffe27a", "c": "#2b2d5c", "w": "#c08a58", "d": "#fff1dc", "e": "#ff8fa4", "f": "#6fc2b8" },
+  "mat": "cloth", "yaw": -18, "spine": [0.3, 0.42],
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 0.47, 0.03], "r": [0.56, 0.36, 0.44], "sq": [2.3, 2.3], "c": ["c-6", "c+12"], "mat": "flock" },
+    { "id": "mattress", "shape": "ball", "at": [0, 0.84, 0], "r": [0.66, 0.11, 0.42], "sq": [6, 4], "c": "d" },
+    { "id": "blanket", "shape": "ball", "at": [0.08, 0.92, 0], "r": [0.6, 0.13, 0.46], "sq": [6, 3.4], "c": "a", "paint": [{ "p": "dots", "c": "b", "shape": "star", "nu": 12, "nv": 5, "r": 0.045 }] },
+    { "id": "hang", "shape": "sheet", "w": [1.18, 1.22], "len": 0.34, "t": 0.04, "folds": [4, 0.03], "hem": 0.12, "hemN": 1, "at": [0.08, 0.95, 0.46], "c": "a", "paint": [{ "p": "dots", "c": "b", "shape": "star", "nu": 9, "nv": 3, "r": 0.045 }] },
+    { "id": "headboard", "shape": "slab", "out": "arch", "size": [0.86, 0.82], "depth": 0.1, "bevel": 0.04, "at": [-0.68, 0.93, 0], "rot": [0, 90, 0], "c": ["w-10", "w+8"], "mat": "wood" },
+    { "id": "footboard", "shape": "slab", "out": "arch", "size": [0.86, 0.56], "depth": 0.1, "bevel": 0.04, "at": [0.71, 0.8, 0], "rot": [0, 90, 0], "c": ["w-10", "w+8"], "mat": "wood", "paint": [{ "p": "icons", "c": "b", "shape": "moon", "at": [[0.5, 0.55, 0.26, 0]] }] },
+    { "id": "post", "parts": [
+        { "shape": "lathe", "at": [-0.68, 0.34, 0.42], "prof": [[0, 0], [0.05, 0, 0.02], [0.06, 0.8, 0.02], [0.04, 0.82], [0.085, 0.9, 0.05], [0, 0.98]], "c": "w-6", "mat": "wood", "nu": 14 },
+        { "shape": "lathe", "at": [-0.68, 0.34, -0.42], "prof": [[0, 0], [0.05, 0, 0.02], [0.06, 0.8, 0.02], [0.04, 0.82], [0.085, 0.9, 0.05], [0, 0.98]], "c": "w-6", "mat": "wood", "nu": 14 },
+        { "shape": "lathe", "at": [0.71, 0.34, 0.42], "prof": [[0, 0], [0.05, 0, 0.02], [0.06, 0.52, 0.02], [0.04, 0.54], [0.085, 0.62, 0.05], [0, 0.7]], "c": "w-6", "mat": "wood", "nu": 14 },
+        { "shape": "lathe", "at": [0.71, 0.34, -0.42], "prof": [[0, 0], [0.05, 0, 0.02], [0.06, 0.52, 0.02], [0.04, 0.54], [0.085, 0.62, 0.05], [0, 0.7]], "c": "w-6", "mat": "wood", "nu": 14 } ] },
+    { "use": "pillow", "at": [-0.42, 1.08, 0], "rot": [0, 90, 12], "size": [0.66, 0.42], "puff": 0.1, "c": "d", "pipe": "b" },
+    { "id": "hand", "mirror": true, "at": [0.44, 0.62, 0.45], "joint": true, "parts": [{ "shape": "ball", "r": [0.075, 0.095, 0.065], "c": "c+22", "mat": "flock" }] },
+    { "use": "shoe", "kind": "slipper", "mirror": false, "x": 0.24, "z": 0.24, "size": 1, "c": "e", "c2": "d" },
+    { "use": "shoe", "id": "shoeB", "kind": "slipper", "mirror": false, "x": -0.24, "z": 0.24, "size": 1, "yaw": -14, "c": "f", "c2": "b" }
+  ],
+  "face": { "y": 0.5, "gap": 0.48, "eye": { "kind": "owl", "size": 0.2, "ink": "#1b1c3a", "iris": "#ffe27a", "glow": "#ffb03a" }, "mouth": "wobble", "happy": "open", "mouthY": -0.165, "mouthSize": 0.1, "blush": "#b06fae" }
+}

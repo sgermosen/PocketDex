@@ -2,7 +2,6 @@
   "id": "toothimble",
   "name": "Toothimble",
   "memory": "It fell out during breakfast. It went under the pillow like a hero.",
-  "detail": 1.091,
   "pal": { "a": "#fffaf2", "b": "#d9374a", "c": "#c9d2de", "d": "#f3b93e", "w": "#dca765" },
   "mat": "pearl",
   "yaw": -15,
@@ -26,7 +25,7 @@
             [0.44, -0.03], [0.48, -0.03, 0.02], [0.485, 0.012, 0.02], [0.458, 0.032, 0.015], [0.4, 0.46, 0.12],
             [0.29, 0.6, 0.1], [0, 0.625]
           ],
-          "nv": 14, "c": "c", "mat": "steel", "density": 260,
+          "nv": 14, "c": "c", "mat": "steel",
           "paint": [
             { "p": "dimples", "c": "c", "nu": 32, "nv": 12, "r": 0.0175, "v": [0.22, 0.985] },
             { "p": "bands", "c": "d", "at": [[-0.1, 0.095]] }

@@ -1,6 +1,6 @@
+import type { MusicId } from '@game/sound-factory/ids';
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
-import type { MusicId } from '@game/sound-factory/ids';
 import type { ScreenId } from '../contracts/nav.ts';
 import type { LeaveGuard } from './create.ts';
 import { HOME, hidesStage } from './create.ts';
@@ -44,5 +44,6 @@ export function useMusic(id: MusicId | null, wonder = 0): void {
       wish.current = null;
     };
   }, [id]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another piece of music starts without the second layer
   useEffect(() => wish.current?.wonder(wonder), [wonder, id]);
 }
