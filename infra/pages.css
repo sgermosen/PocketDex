@@ -1,0 +1,106 @@
+/* Look of the web pages that infra/pages.mjs makes. Same colours as the pages behind the links in our mails. */
+:root {
+  color-scheme: light dark;
+  --page: #fdf6e9;
+  --card: #fff;
+  --ink: #3b2f4a;
+  --soft: #6d6080;
+  --line: #e4d9c6;
+  --accent: #5b3fa8;
+  --alarm: #a3263c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #211a2c;
+    --card: #2e2540;
+    --ink: #f6efe2;
+    --soft: #c5bad6;
+    --line: #493d60;
+    --accent: #c3aef8;
+    --alarm: #ffa3b1;
+  }
+}
+body {
+  margin: 0;
+  padding: 20px 16px 60px;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    18px / 1.6 "Trebuchet MS",
+    "Segoe UI",
+    Verdana,
+    sans-serif;
+}
+a {
+  color: var(--accent);
+}
+header,
+main,
+.draft {
+  max-width: 760px;
+  margin: 0 auto;
+}
+header {
+  padding: 4px 28px 14px;
+  font-weight: bold;
+}
+header a {
+  color: var(--soft);
+  text-decoration: none;
+}
+main {
+  box-sizing: border-box;
+  padding: 12px 28px 28px;
+  border-radius: 22px;
+  background: var(--card);
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.25;
+}
+h2 {
+  margin-top: 1.8em;
+  font-size: 22px;
+  line-height: 1.3;
+}
+li {
+  margin: 0.3em 0;
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.45;
+}
+th,
+td {
+  padding: 9px 12px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.draft {
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  padding: 10px 28px;
+  border: 2px solid var(--alarm);
+  border-radius: 14px;
+  color: var(--alarm);
+  font-weight: bold;
+}
+@media (max-width: 560px) {
+  main {
+    padding: 6px 18px 20px;
+  }
+  header,
+  .draft {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  td {
+    min-width: 120px;
+  }
+}

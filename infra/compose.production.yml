@@ -1,0 +1,94 @@
+# Production on one machine: Caddy in front of two server processes, PostgreSQL, encrypted backups.
+# Step by step: docs/DEPLOYMENT.md, section 6.
+#
+#   sh infra/setup.sh production
+#   docker compose --env-file infra/production.env -f infra/compose.production.yml up -d --wait
+#   sh infra/deploy.sh IMAGE        a new version without a pause
+name: mirabrilla
+
+x-server: &server
+  extends: { file: compose.base.yml, service: server }
+  env_file: production.env
+  environment:
+    APP_ENV: production
+    INTEGRITY_MODE: enforce
+    MAIL_PROVIDER: smtp
+  secrets:
+    [
+      data_keys,
+      lookup_key,
+      password_peppers,
+      smtp_url,
+      apple_api_private_key,
+      google_service_account,
+      { source: db_password, target: pgpassword },
+    ]
+  networks: [front, back]
+
+services:
+  caddy:
+    extends: { file: compose.base.yml, service: caddy }
+    environment: { SERVERS: "server-1:8787 server-2:8787" }
+    networks: [front]
+    depends_on: [server-1, server-2]
+
+  # Two processes on purpose: one can restart or fail while the other one goes on. The first one updates the database.
+  server-1:
+    <<: *server
+    depends_on: { db: { condition: service_healthy } }
+  server-2:
+    <<: *server
+    depends_on: { server-1: { condition: service_healthy } }
+
+  db:
+    extends: { file: compose.base.yml, service: db }
+    secrets: [db_admin_password, db_password]
+    networks: [back]
+
+  backup:
+    extends: { file: compose.base.yml, service: backup }
+    volumes: ["./backups/production:/backups"]
+    secrets: [db_password, backup_public_key]
+    networks: [back]
+    depends_on: { db: { condition: service_healthy } }
+
+  # Only for `docker compose run --rm restore ...`. The private key is brought along for the restore and taken away again.
+  restore:
+    extends: { file: compose.base.yml, service: backup }
+    profiles: [tools]
+    command: list
+    environment:
+      PGUSER: postgres
+      PGPASSWORD_FILE: /run/secrets/db_admin_password
+      RESTORE_OWNER: mirabrilla
+    volumes: ["./backups/production:/backups:ro"]
+    secrets: [db_admin_password, backup_private_key]
+    networks: [back]
+
+  maps:
+    extends: { file: compose.base.yml, service: maps }
+    networks: [front]
+
+networks:
+  front:
+  # no way out to the internet
+  back: { internal: true }
+
+volumes:
+  caddy-data:
+  caddy-config:
+  game-data:
+  db-data:
+  maps-data:
+
+secrets:
+  data_keys: { file: ./secrets/production/data_keys }
+  lookup_key: { file: ./secrets/production/lookup_key }
+  password_peppers: { file: ./secrets/production/password_peppers }
+  smtp_url: { file: ./secrets/production/smtp_url }
+  apple_api_private_key: { file: ./secrets/production/apple_api_private_key }
+  google_service_account: { file: ./secrets/production/google_service_account }
+  db_password: { file: ./secrets/production/db_password }
+  db_admin_password: { file: ./secrets/production/db_admin_password }
+  backup_public_key: { file: ./secrets/production/backup_public_key }
+  backup_private_key: { file: ./secrets/production/backup_private_key }

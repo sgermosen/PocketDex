@@ -1,0 +1,34 @@
+# What `docker build` may see. Everything is left out except this list, so that no secret, database or phone
+# project ends up in an image by accident. A new folder that the server needs has to be added here.
+*
+
+!package.json
+!package-lock.json
+!brand.json
+!tsconfig.base.json
+!LICENSE
+!apps/*/package.json
+!packages/*/package.json
+
+!apps/server
+!apps/admin
+!packages/core
+!packages/content
+!infra/docker
+
+# built with `npm run assets`: models and pictures that the server hands out
+!build/assets
+
+# never, wherever they are
+**/node_modules
+**/dist
+**/test
+**/.data
+**/.env*
+**/*.pem
+**/*.key
+**/*.p8
+**/*.p12
+**/*.log
+**/*.tsbuildinfo
+packages/content/looks

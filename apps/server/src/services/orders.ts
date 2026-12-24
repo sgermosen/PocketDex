@@ -1,0 +1,207 @@
+/**
+ * Family store, first half: may this grown-up buy this now? The server decides price, product and content from the id
+ * of the offer; the phone never sends a price. What happens after the payment is in settlement.ts.
+ */
+import type {
+  ConfirmOrderRequest,
+  CreateOrderRequest,
+  CreateOrderResponse,
+  OfferDef,
+  OrderInfo,
+  StoreProvider,
+} from '@game/core';
+import { activeEvents, HOUR, storeProductId } from '@game/core';
+import type { StoreVerdict, StoreVerifier } from '../adapters.ts';
+import type { Queryable, Tx } from '../db/index.ts';
+import { json } from '../db/index.ts';
+import { refuse } from '../http/errors.ts';
+import { monthStart, utcDay } from '../lib/clock.ts';
+import { newId } from '../lib/ids.ts';
+import type { Base } from './base.ts';
+import type { Families } from './families.ts';
+import type { LiveStore } from './live.ts';
+import type { PlayerRow, Players } from './players.ts';
+import type { PlayerSession } from './sessions.ts';
+import type { Settlement } from './settlement.ts';
+import { signal } from './signals.ts';
+
+export type OrderStatus = OrderInfo['status'];
+export interface OrderRow {
+  id: string;
+  family_id: string | null;
+  player_id: string | null;
+  offer_id: string;
+  offer: OfferDef;
+  price_cents: number;
+  provider: StoreProvider;
+  status: OrderStatus;
+  transaction_id: string | null;
+  created_at: number;
+  finished_at: number | null;
+}
+export const ORDER_COLUMNS =
+  'id, family_id, player_id, offer_id, offer, price_cents, provider, status, transaction_id, created_at, finished_at';
+
+export const orderInfo = (r: OrderRow): OrderInfo => ({
+  id: r.id,
+  offerId: r.offer_id,
+  forPlayerId: r.player_id ?? '',
+  price: { currency: 'real', cents: r.price_cents },
+  status: r.status,
+  createdAt: r.created_at,
+  provider: r.provider,
+});
+
+/** An order that nobody paid stops counting after this time. A late receipt is still honoured. */
+export const ORDER_OPEN_MS = HOUR;
+/** Bought today or ever, or about to be bought. */
+const COUNTS = "(status IN ('paid', 'granted') OR (status = 'created' AND created_at > $OPEN))";
+
+export class Orders {
+  private readonly base: Base;
+  private readonly live: LiveStore;
+  private readonly players: Players;
+  private readonly families: Families;
+  private readonly settlement: Settlement;
+  private readonly stores: ReadonlyMap<StoreProvider, StoreVerifier>;
+
+  constructor(
+    base: Base,
+    live: LiveStore,
+    players: Players,
+    families: Families,
+    settlement: Settlement,
+    stores: ReadonlyMap<StoreProvider, StoreVerifier>,
+  ) {
+    this.base = base;
+    this.live = live;
+    this.players = players;
+    this.families = families;
+    this.settlement = settlement;
+    this.stores = stores;
+  }
+
+  async list(session: PlayerSession): Promise<OrderInfo[]> {
+    const rows = await this.base.db.query<OrderRow>(
+      `SELECT ${ORDER_COLUMNS} FROM orders WHERE family_id = $1 ORDER BY created_at DESC, id LIMIT 200`,
+      [session.familyId],
+    );
+    return rows.map(orderInfo);
+  }
+
+  // ---------------------------------------------------------------- step 1: the order
+
+  async create(session: PlayerSession, request: CreateOrderRequest): Promise<CreateOrderResponse> {
+    if (!this.stores.has(request.provider))
+      throw refuse('offerUnavailable', 'This server does not sell through this store');
+    const now = this.base.clock.now();
+    return this.base.db.tx(async (t) => {
+      const family = await this.families.lock(t, session.familyId);
+      await this.families.needVerified(t, session.playerId);
+      if (family.purchases !== 'on') throw refuse('purchasesOff');
+      const target = await this.players.lockOne(t, request.forPlayerId);
+      if (target.familyId !== session.familyId) throw refuse('notFound');
+      // asking again for the same thing replaces the order that was not paid
+      await t.query(
+        "UPDATE orders SET status = 'expired' WHERE family_id = $1 AND player_id = $2 AND offer_id = $3 AND status = 'created'",
+        [session.familyId, target.id, request.offerId],
+      );
+      const { offer, cents } = await this.findOffer(t, request.offerId, target, now);
+      const [spent] = await t.query<{ cents: number }>(
+        `SELECT COALESCE(sum(price_cents), 0) AS cents FROM orders WHERE family_id = $1 AND created_at >= $2 AND ${COUNTS.replace('$OPEN', '$3')}`,
+        [session.familyId, monthStart(now), now - ORDER_OPEN_MS],
+      );
+      if (spent!.cents + cents > family.monthlyCapCents) throw refuse('monthlyCap');
+      const id = newId();
+      await t.query(
+        `INSERT INTO orders (id, family_id, player_id, ordered_by, offer_id, offer, price_cents, provider, status, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'created', $9)`,
+        [id, session.familyId, target.id, session.playerId, offer.id, json(offer), cents, request.provider, now],
+      );
+      return { orderId: id, productId: storeProductId(offer.id), provider: request.provider };
+    });
+  }
+
+  /** The offer, when this player can have it right now. Throws 'offerUnavailable' otherwise. */
+  private async findOffer(
+    t: Tx,
+    offerId: string,
+    target: PlayerRow,
+    now: number,
+  ): Promise<{ offer: OfferDef; cents: number }> {
+    const { content, config } = this.live;
+    const offer = content.offerById.get(offerId);
+    if (offer?.price.currency !== 'real') throw refuse('offerUnavailable');
+    const { state, guard } = target;
+    const { cents } = offer.price;
+    if (offer.minLevel && state.level < offer.minLevel)
+      throw refuse('offerUnavailable', `From keeper level ${offer.minLevel}`);
+    if (offer.shortcut && !config.flags.sellShortcuts) throw refuse('offerUnavailable');
+    if (offer.eventId && !activeEvents(content, { now, tz: guard.tz }).some((e) => e.id === offer.eventId))
+      throw refuse('offerUnavailable', 'Only during the festival');
+    const cosmetics = offer.grants.filter((g) => g.type === 'cosmetic');
+    if (cosmetics.length === offer.grants.length && cosmetics.every((g) => state.wardrobe.owned.includes(g.id)))
+      throw refuse('offerUnavailable', 'Already owned');
+
+    const [bought] = await t.query<{ today: number; ever: number }>(
+      `SELECT count(*) AS ever, count(*) FILTER (WHERE created_at >= $4) AS today FROM orders
+       WHERE player_id = $1 AND offer_id = $2 AND ${COUNTS.replace('$OPEN', '$3')}`,
+      [target.id, offer.id, now - ORDER_OPEN_MS, Date.parse(`${utcDay(now)}T00:00:00Z`)],
+    );
+    if (offer.dailyCap !== undefined && bought!.today >= offer.dailyCap)
+      throw refuse('offerUnavailable', 'Bought often enough today');
+    // the flag also knows purchases of a save that was imported
+    const ever = Math.max(bought!.ever, state.flags[`bought:${offer.id}`] ?? 0);
+    if (offer.lifetimeCap !== undefined && ever >= offer.lifetimeCap)
+      throw refuse('offerUnavailable', 'Bought often enough');
+    return { offer, cents };
+  }
+
+  // ---------------------------------------------------------------- step 3: the receipt
+
+  /** May be repeated as often as the phone likes; the content is granted once. */
+  async confirm(session: PlayerSession, orderId: string, { receipt }: ConfirmOrderRequest): Promise<OrderInfo> {
+    const { db, clock, log } = this.base;
+    const [order] = await db.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM orders WHERE id = $1 AND family_id = $2`, [
+      orderId,
+      session.familyId,
+    ]);
+    if (!order) throw refuse('notFound');
+    const store = this.stores.get(order.provider);
+    if (!store || receipt.provider !== order.provider)
+      throw refuse('receiptRefused', 'This order belongs to another store');
+    const settled = order.status === 'granted' || order.status === 'refunded';
+    if (settled && order.finished_at !== null) return orderInfo(order);
+
+    let verdict: StoreVerdict;
+    try {
+      verdict = await store.verify(receipt, {
+        orderId: order.id,
+        productId: storeProductId(order.offer_id),
+        priceCents: order.price_cents,
+      });
+    } catch (error) {
+      log.error({ err: error, provider: order.provider }, 'store is not reachable');
+      throw refuse('receiptPending', undefined, { retryAfter: 15 });
+    }
+    if (!verdict.ok) {
+      await this.note(db, order.id, verdict.reason);
+      if (settled) return orderInfo(order);
+      if (verdict.retry) throw refuse('receiptPending', undefined, { retryAfter: 30 });
+      await db.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'created'", [order.id]);
+      // a declined payment is nobody's fault; a bill of somebody else is
+      if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());
+      throw refuse('receiptRefused', `The store does not confirm this receipt: ${verdict.reason}`);
+    }
+    return this.settlement.paid(order.id, {
+      transactionId: verdict.transactionId,
+      environment: verdict.environment,
+      receipt,
+      by: session.playerId,
+    });
+  }
+
+  private note(db: Queryable, orderId: string, text: string): Promise<unknown> {
+    return db.query('UPDATE orders SET note = $2 WHERE id = $1', [orderId, text.slice(0, 200)]);
+  }
+}

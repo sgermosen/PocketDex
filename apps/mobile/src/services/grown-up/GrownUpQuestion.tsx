@@ -1,0 +1,158 @@
+/** Shows the question of the grown-up gate over everything else. Mounted once by Root.tsx. */
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { BackHandler, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { languageOf } from '@game/i18n';
+import { useDevice } from '../../state/index.ts';
+import { Button } from '../../ui/controls/Button.tsx';
+import { Toy } from '../../ui/controls/Toy.tsx';
+import { feel } from '../../ui/feel.ts';
+import { Icon } from '../../ui/icons/Icon.tsx';
+import { useText } from '../../ui/text/useText.ts';
+import { Words } from '../../ui/text/Words.tsx';
+import { colours, vinyl } from '../../ui/theme/colours.ts';
+import { Ink, ThemeProvider, useTheme } from '../../ui/theme/theme.tsx';
+import { ROUND, SHADOW, SPACE } from '../../ui/theme/tokens.ts';
+import type { OpenQuestion } from './gate.ts';
+import { grownUpGate } from './gate.ts';
+import { numberWord } from './number-words.ts';
+
+/** 29 x 19 = 551: no answer is longer. */
+const DIGITS = 3;
+const ROWS = ['123', '456', '789'];
+const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
+
+export function GrownUpQuestion() {
+  const question = useSyncExternalStore(grownUpGate.onChange, grownUpGate.current, grownUpGate.current);
+  const { calmMotion } = useDevice((d) => d.settings);
+  const language = useDevice((d) => d.locale);
+  if (!question) return null;
+  return (
+    <ThemeProvider grownUp language={language} calmMotion={calmMotion}>
+      <Sheet question={question} />
+    </ThemeProvider>
+  );
+}
+
+function Sheet({ question }: { question: OpenQuestion }) {
+  const t = useText();
+  const { calm, language } = useTheme();
+  const { height } = useWindowDimensions();
+  const [typed, setTyped] = useState('');
+  const resting = useResting(question.restUntil);
+  const nudge = useSharedValue(0);
+  const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      grownUpGate.cancel();
+      return true;
+    });
+    return () => back.remove();
+  }, []);
+  // the numbers change after a wrong answer, so what was typed is worth nothing
+  useEffect(() => {
+    setTyped('');
+    if (question.round === 0) return;
+    const move = (to: number) => withTiming(to, { duration: 55 });
+    if (!calm) nudge.value = withSequence(move(-9), move(8), move(-6), move(4), move(0));
+  }, [question.round, calm, nudge]);
+
+  const [a, b] = question.factors.map((n) => numberWord(n, languageOf(language)));
+  const press = (key: string): void => setTyped((old) => (old.length < DIGITS ? old + key : old).replace(/^0+/, ''));
+  function check(): void {
+    if (grownUpGate.answer(Number(typed))) feel.success();
+    else feel.softNo();
+  }
+
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.front]} accessibilityViewIsModal aria-modal testID="grown-up-question">
+      <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, styles.veil]} />
+      <View style={styles.middle}>
+        <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
+          <Ink value={colours.ink}>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Icon name="grown-up-gate" size={height < 700 ? 40 : 56} />
+              <Words kind="heading" align="center">
+                {t('common.button.askGrownUp')}
+              </Words>
+              {question.reason ? (
+                <Words align="center" color="soft">
+                  {question.reason}
+                </Words>
+              ) : null}
+              <View style={styles.sum} accessible accessibilityLabel={`${a} × ${b}`}>
+                <Words kind="title" align="center" testID="grown-up-sum">
+                  {a} × {b}
+                </Words>
+                <View style={styles.answer} accessibilityLiveRegion="polite">
+                  <Words kind="title" align="center" color={resting ? colours.inkFaint : 'ink'} testID="grown-up-answer">
+                    {typed || ' '}
+                  </Words>
+                </View>
+              </View>
+              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
+                {ROWS.map((row) => (
+                  <View key={row} style={styles.row}>
+                    {[...row].map((key) => (
+                      <Key key={key} label={key} onPress={() => press(key)} />
+                    ))}
+                  </View>
+                ))}
+                <View style={styles.row}>
+                  <Key label={t('common.button.remove')} sign="sign-back" onPress={() => setTyped((old) => old.slice(0, -1))} />
+                  <Key label="0" onPress={() => press('0')} />
+                  <Key label={t('common.button.ok')} sign="sign-check" strong disabled={!typed} onPress={check} />
+                </View>
+              </View>
+              <Button label={t('common.button.cancel')} kind="quiet" feeling="back" onPress={() => grownUpGate.cancel()} testID="grown-up-cancel" />
+            </ScrollView>
+          </Ink>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+interface KeyProps {
+  label: string;
+  sign?: 'sign-back' | 'sign-check';
+  strong?: boolean;
+  disabled?: boolean;
+  onPress(): void;
+}
+function Key({ label, sign, strong = false, disabled = false, onPress }: KeyProps) {
+  const { accent } = useTheme();
+  return (
+    <Toy label={label} onPress={onPress} colour={strong ? accent : PAPER_KEY} round={ROUND.medium} thick={4} feeling="step" disabled={disabled} style={styles.key} testID={`grown-up-key-${sign ?? label}`}>
+      {sign ? <Icon name={sign} size={26} /> : <Words kind="title">{label}</Words>}
+    </Toy>
+  );
+}
+
+/** true while the keys rest. Without a number: nobody should wait for a countdown. */
+function useResting(until: number): boolean {
+  const [, wake] = useState(0);
+  const left = until - Date.now();
+  useEffect(() => {
+    if (left <= 0) return;
+    const timer = setTimeout(() => wake((n) => n + 1), left + 50);
+    return () => clearTimeout(timer);
+  }, [left]);
+  return left > 0;
+}
+
+const styles = StyleSheet.create({
+  front: { zIndex: 1000 },
+  veil: { backgroundColor: colours.veil },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.normal },
+  card: { width: '100%', maxWidth: 380, backgroundColor: colours.paper, borderRadius: ROUND.large, borderWidth: 2, borderColor: colours.paperEdge, boxShadow: SHADOW.float },
+  content: { alignItems: 'center', gap: SPACE.small, padding: SPACE.normal },
+  sum: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
+  answer: { minWidth: 148, minHeight: 48, justifyContent: 'center', paddingHorizontal: SPACE.normal, borderRadius: ROUND.small, borderWidth: 2, borderColor: colours.paperEdge, backgroundColor: colours.paperLight, boxShadow: SHADOW.pressedIn },
+  keys: { alignSelf: 'stretch', gap: SPACE.small },
+  resting: { opacity: 0.35 },
+  row: { flexDirection: 'row', gap: SPACE.small },
+  key: { flex: 1, height: 56 },
+});

@@ -1,0 +1,207 @@
+/**
+ * globalThis.__game: everything an automated test needs to play. Only part of bundles with EXPO_PUBLIC_HARNESS=1.
+ * Positions are allowed here because the phone and its place are invented.
+ */
+import type { Command, Grant, PlayerState, Result, WalkMode } from '@game/core';
+import { BALANCE, DAY, MINUTE, clockOfDay, distance, isEventActive } from '@game/core';
+import { newSalt } from '@game/globe';
+import type { Nav } from '../contracts/nav.ts';
+import type { Permission } from '../contracts/services.ts';
+import { airplane } from '../services/harness/airplane.ts';
+import { diary } from '../services/harness/diary.ts';
+import type { Decision } from '../services/harness/sandbox-store.ts';
+import { sandboxTill } from '../services/harness/sandbox-store.ts';
+import type { WalkOptions } from '../services/harness/simulation.ts';
+import { simulation } from '../services/harness/simulation.ts';
+import { grownUpAnswer } from '../services/harness/grown-up.ts';
+import { grownUpGate } from '../services/grown-up/gate.ts';
+import { backstage, services } from '../services/index.ts';
+import { engine, useDevice, useGame, useSession, useWorld } from '../state/index.ts';
+import { testing } from '../state/testing.ts';
+import type { Air } from './registry.ts';
+import { debugTargets, useDebugWeather } from './registry.ts';
+
+const pause = (ms = 0): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const clock = simulation.clock;
+const localTime = (): string => new Date(clock.now() + clock.tz() * MINUTE).toISOString().slice(0, 16);
+
+/** Moves the clock in small steps, so that nothing that happens on the way is left out. */
+async function passTime(ms: number): Promise<void> {
+  const step = MINUTE / 2;
+  for (let left = ms, i = 1; left > 0; left -= step, i++) {
+    simulation.skip(Math.min(step, left));
+    engine.game.beat(true);
+    engine.world.beat();
+    if (i % 20 === 0) await pause();
+  }
+  await pause();
+}
+
+async function setTime(time: string): Promise<void> {
+  simulation.setTime(time);
+  engine.game.beat(false);
+  engine.world.beat();
+  await pause();
+}
+
+export const controls = {
+  /** The first screen can be chosen: the phone was read. */
+  ready: (): boolean => useGame.getState().phase !== 'loading',
+
+  // ---------------------------------------------------------------- moving
+
+  /** Walks with steps, compass and satellites, much faster than in reality. heading: 0 = north, 90 = east. */
+  async walk(metres: number, heading?: number, options?: WalkOptions): Promise<void> {
+    if (useWorld.getState().mode === 'stroll') return controls.stroll(metres, heading ?? simulation.heading());
+    simulation.stride(BALANCE.movement.strideM[useGame.getState().player.profile.ageBand]);
+    await simulation.walk(metres, heading, options);
+    // the last steps leave with the next beat
+    simulation.skip(1_000);
+    engine.world.beat();
+    await pause();
+  },
+  async stroll(metres: number, heading = 0): Promise<void> {
+    const { pos } = useWorld.getState();
+    const rad = (heading * Math.PI) / 180;
+    await controls.strollTo(pos.x + Math.sin(rad) * metres, pos.y + Math.cos(rad) * metres);
+  },
+  /** Stroll mode: goes to a place of the map and waits for the arrival. */
+  async strollTo(x: number, y: number): Promise<void> {
+    useWorld.getState().strollTo({ x, y });
+    for (let i = 1; i < 4_000; i++) {
+      simulation.skip(500);
+      engine.world.beat();
+      if (i % 20 === 0) await pause();
+      if (i > 4 && !useWorld.getState().moving) break;
+    }
+  },
+  stop: (): void => simulation.stop(),
+  turn: (heading: number): void => simulation.turn(heading),
+  move: (mode: WalkMode): Promise<void> => useWorld.getState().start(mode),
+  /** Places a globe where the pretend phone is. With the development server around it is a whole invented town. */
+  async place(radiusM: number = BALANCE.reach.defaultGlobeM): Promise<void> {
+    controls.parent(true);
+    await useDevice.getState().placeGlobe({ center: simulation.whereabouts(), radiusM, salt: newSalt((n) => backstage.random(n)) });
+  },
+
+  // ---------------------------------------------------------------- time
+
+  time: localTime,
+  /** Local time of the pretend phone: '16:30' (the next one) or '2026-10-31T17:00'. Not playing time. */
+  setTime,
+  /** Playing time passes. 600000 = ten minutes. */
+  passTime,
+  /** Jumps to the first day of a festival. */
+  async festival(id: string): Promise<string> {
+    const event = useGame.getState().content.events.find((e) => e.id === id);
+    if (!event) throw new Error(`Unknown festival ${id}: ${useGame.getState().content.events.map((e) => e.id).join(', ')}`);
+    const today = Date.parse(`${localTime().slice(0, 10)}T12:00:00Z`);
+    for (let days = 0; days <= 366; days++) {
+      const day = new Date(today + days * DAY).toISOString().slice(0, 10);
+      if (isEventActive(event, clockOfDay(day))) {
+        await setTime(`${day}T15:00`);
+        return day;
+      }
+    }
+    throw new Error(`${id} does not take place in the next year`);
+  },
+
+  // ---------------------------------------------------------------- the phone
+
+  /** true = no network. */
+  offline: (on: boolean): void => airplane.switch(on),
+  permit: (which: 'steps' | 'location', permission: Permission): void => simulation.setPermission(which, permission),
+  /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
+  grownUp(answer: 'ask' | 'yes' | 'no'): void {
+    grownUpAnswer.current = answer;
+  },
+  /** Asks for a grown-up like any screen does. */
+  ask: (reason: string): Promise<boolean> => services.device.confirmGrownUp(reason),
+  /** The open question with its two factors, for a test that answers it by hand. */
+  question: () => grownUpGate.current(),
+  /** Opens or closes the parent area without any question. */
+  parent(open: boolean): void {
+    useDevice.setState({ parentUntil: open ? clock.now() + DAY * 365 : 0 });
+  },
+  /** Answers payment questions by itself. null = ask with a sheet again. */
+  pay: (decision: Decision | null): void => sandboxTill.always(decision),
+  agreeLater: (): Promise<void> => sandboxTill.agreeLater(),
+  /** Sounds, music, haptics, reminders and pictures since the start. */
+  diary: () => diary,
+
+  // ---------------------------------------------------------------- the game
+
+  /** Starts as a guest who has seen the introduction. */
+  guest(profile: Partial<PlayerState['profile']> = {}): void {
+    useGame.getState().startGuest({ ageBand: 'adult', ...profile });
+    controls.run({ type: 'flag', key: 'onboarded', value: 1 });
+    simulation.stride(BALANCE.movement.strideM[useGame.getState().player.profile.ageBand]);
+  },
+  run: (command: Command, options?: { parent?: boolean }): Result => useGame.getState().run(command, options),
+  /** Guests only: families get everything from the server. */
+  give: (grants: Grant[]): Result => useGame.getState().run({ type: 'sys.grant', grants, reason: 'test' }),
+  /** No quiet hours, no daily minutes, no caps. Guests only. */
+  sandbox(on: boolean): void {
+    testing.sandbox = on;
+  },
+  /** Everything a test may want to look at, as plain data. */
+  state() {
+    const { phase, player, sync } = useGame.getState();
+    const { mode, pos, headingDeg, moving, outside, tooFast, near, wells, sensors, map } = useWorld.getState();
+    const { status, role, playerId, problem, family, approvals } = useSession.getState();
+    const { settings, region, locale, parentUntil } = useDevice.getState();
+    const metresTo = (to: { x: number; y: number }): number => Math.round(distance(pos, to));
+    return {
+      phase,
+      sync,
+      player,
+      time: localTime(),
+      online: !airplane.isOff(),
+      device: { settings, region, locale, parentOpen: parentUntil > clock.now() },
+      session: { status, role, playerId, problem, family, approvals },
+      world: {
+        mode,
+        sensors,
+        pos,
+        headingDeg,
+        moving,
+        outside,
+        tooFast,
+        map: map ? { radiusM: map.radiusM, places: map.places.length, roads: map.roads.length, attribution: map.attribution } : null,
+        near: near.map((n) => ({ key: n.key, pos: n.pos, ring: n.ring, from: n.from, speciesId: n.spawn.speciesId, hidden: n.hidden, metres: metresTo(n.pos) })),
+        wells: wells.map((w) => ({ key: w.key, pos: w.pos, at: w.at, restsUntil: w.restsUntil, metres: metresTo(w.pos) })),
+      },
+      screen: debugTargets.nav?.current ?? null,
+      stageReady: debugTargets.stage?.ready() ?? false,
+    };
+  },
+  /** Opens screens directly: __game.nav.push('album'). */
+  get nav(): Nav {
+    if (!debugTargets.nav) throw new Error('The navigation is not there yet');
+    return debugTargets.nav;
+  },
+  /** Waits until everything of the current scene is visible. */
+  async stage(timeoutMs = 30_000): Promise<boolean> {
+    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) if (debugTargets.stage?.ready()) return true;
+    return false;
+  },
+  /** What floats in the air of all scenes. null = what belongs to the globe. */
+  weather: (air: Air | null): void => useDebugWeather.setState({ air }),
+  /** For everything that has no shortcut above. */
+  services,
+};
+export type GameControls = typeof controls;
+
+declare global {
+  var __game: GameControls | undefined;
+}
+
+export function installControls(): void {
+  // real timers cannot follow a walk that takes a second instead of ten minutes
+  let seconds = 0;
+  simulation.onSecond(() => {
+    engine.world.beat();
+    if (++seconds % 30 === 0) engine.game.beat(true);
+  });
+  globalThis.__game = controls;
+}

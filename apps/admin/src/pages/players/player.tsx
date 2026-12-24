@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import type { AdminPlayerDetail } from '@game/core';
+import { useClient, useMay } from '../../api/context.tsx';
+import { useLoad } from '../../hooks/use-load.ts';
+import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
+import { OrderTable } from '../../parts/order-table.tsx';
+import { Badge } from '../../ui/badge.tsx';
+import { Button } from '../../ui/button.tsx';
+import { Card } from '../../ui/card.tsx';
+import { PageHead } from '../../ui/page.tsx';
+import { RiskMark } from '../../ui/risk-mark.tsx';
+import { Empty, LoadView, Note } from '../../ui/states.tsx';
+import { Tabs } from '../../ui/tabs.tsx';
+import { CreatureList } from './creatures.tsx';
+import { GiveDialog, PauseDialog } from './dialogs.tsx';
+import { DeviceList, LedgerList, SignalList } from './lists.tsx';
+import { Profile } from './profile.tsx';
+import { t } from './texts.ts';
+
+type TabName = keyof typeof t.tabs;
+
+export function PlayerPage({ id }: { id: string }) {
+  const client = useClient();
+  const load = useLoad(`player-${id}`, (signal) => client.call('GET /admin/api/players/:id', { params: { id }, signal }));
+  if (!load.data) {
+    return (
+      <>
+        <PageHead title={t.title} back={{ href: hrefOf('players'), label: t.back }} />
+        <Card flush>
+          <LoadView load={load}>{() => null}</LoadView>
+        </Card>
+      </>
+    );
+  }
+  return <PlayerView player={load.data} onChanged={load.reload} refreshing={load.loading} />;
+}
+
+function PlayerView({ player, onChanged, refreshing }: { player: AdminPlayerDetail; onChanged: () => void; refreshing: boolean }) {
+  const may = useMay();
+  const { query } = usePlace();
+  const [dialog, setDialog] = useState<'give' | 'pause' | null>(null);
+  const tab = (query.tab && query.tab in t.tabs ? query.tab : 'profile') as TabName;
+  const counts: Partial<Record<TabName, number>> = {
+    creatures: Object.keys(player.state.creatures).length,
+    orders: player.orders.length,
+    devices: player.devices.length,
+    signals: player.signals.length,
+  };
+  const close = (): void => setDialog(null);
+  return (
+    <>
+      <PageHead
+        title={player.nickname}
+        back={{ href: hrefOf('players'), label: t.back }}
+        text={
+          <span className="row row-wrap player-line">
+            <Badge tone="outline">{t.roles[player.role]}</Badge>
+            <span>
+              {t.level} {player.level}
+            </span>
+            <span className="row" style={{ gap: 8 }}>
+              {t.risk} <RiskMark risk={player.risk} />
+            </span>
+            {player.suspended && <Badge tone="bad">{t.suspended}</Badge>}
+          </span>
+        }
+      >
+        {may('POST /admin/api/players/:id/suspend') && (
+          <Button icon={player.suspended ? 'undo' : 'stop'} onClick={() => setDialog('pause')}>
+            {player.suspended ? t.resume : t.pause}
+          </Button>
+        )}
+        {may('POST /admin/api/players/:id/grant') && (
+          <Button kind="primary" icon="gift" onClick={() => setDialog('give')}>
+            {t.give}
+          </Button>
+        )}
+      </PageHead>
+      {player.suspended && (
+        <div style={{ marginBottom: 20 }}>
+          <Note tone="bad" title={t.pausedNote}>
+            <p>{t.pausedText}</p>
+          </Note>
+        </div>
+      )}
+      <Tabs<TabName>
+        label={t.tabsLabel}
+        value={tab}
+        onChange={(value) => setQuery({ tab: value === 'profile' ? undefined : value })}
+        tabs={(Object.keys(t.tabs) as TabName[]).map((value) => ({ value, label: t.tabs[value], ...(counts[value] === undefined ? {} : { count: counts[value] }) }))}
+      >
+        <div className={refreshing ? 'refreshing' : undefined}>
+          {tab === 'profile' && <Profile player={player} />}
+          {tab === 'creatures' && <CreatureList state={player.state} />}
+          {tab === 'ledger' && <LedgerList player={player} />}
+          {tab === 'orders' && (
+            <Card flush>
+              {player.orders.length ? (
+                <OrderTable orders={player.orders} onChanged={onChanged} />
+              ) : (
+                <Empty icon="receipt" title={t.noOrders}>
+                  {t.noOrdersText}
+                </Empty>
+              )}
+            </Card>
+          )}
+          {tab === 'devices' && <DeviceList player={player} />}
+          {tab === 'signals' && <SignalList player={player} />}
+        </div>
+      </Tabs>
+      {dialog === 'give' && <GiveDialog player={player} onClose={close} onDone={onChanged} />}
+      {dialog === 'pause' && <PauseDialog player={player} onClose={close} onDone={onChanged} />}
+    </>
+  );
+}

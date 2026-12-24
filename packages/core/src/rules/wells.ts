@@ -1,0 +1,45 @@
+/** Wishing wells: a small surprise that is only ever found on a walk. */
+
+import { BALANCE } from '../balance.ts';
+import type { CommandOf } from '../commands.ts';
+import type { Grant } from '../content-types.ts';
+import type { Engine } from '../engine.ts';
+import { fail, need } from '../errors.ts';
+import { MAX_SLOTS, wellAt } from '../spawn.ts';
+import { MINUTE } from '../time.ts';
+import { needOuting } from './guards.ts';
+
+const W = BALANCE.well;
+
+export function wellOpen(g: Engine, cmd: CommandOf<'well.open'>): void {
+  const { s, c } = g;
+  const o = needOuting(g);
+  const walkBy = cmd.at.kind === 'walkby';
+  if (cmd.at.kind === 'walkby') {
+    need(s.walkWell, 'notFound', 'The little well has gone');
+    s.walkWell = null;
+  } else {
+    const { slot } = cmd.at;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SLOTS || !wellAt(slot)) fail('notFound', 'There is no well here');
+    const key = `w:${slot}`;
+    if (s.claims[key]) fail('notReady', 'This well is filling up again');
+    s.claims[key] = g.now + W.cooldownMin * MINUTE;
+  }
+
+  const rng = g.rng('well');
+  const grants: Grant[] = [];
+  const add = (id: string): void => void grants.push({ type: 'item', id, qty: 1 });
+  const treats = c.items.filter((i) => i.kind === 'treat');
+  for (let i = 0; i < W.treats && treats.length; i++) add(rng.pick(treats).id);
+  grants.push({ type: 'buttons', amount: rng.int(...W.buttons) });
+  const seeds = c.items.filter((i) => i.kind === 'seed' && W.seedWeights[i.rarity] > 0);
+  if (seeds.length && rng.chance(W.seedChance)) add(rng.weighted(seeds.map((i) => [i, W.seedWeights[i.rarity]] as const)).id);
+  const extras = c.items.filter((i) => i.kind === 'light' || i.kind === 'glowup' || i.kind === 'chime');
+  if (extras.length && rng.chance(W.extraChance)) add(rng.pick(extras).id);
+
+  g.grant(grants, 'well');
+  g.xp(BALANCE.xp.well);
+  s.stats.wells++;
+  o.wells++;
+  g.emit({ type: 'well', walkBy, grants });
+}

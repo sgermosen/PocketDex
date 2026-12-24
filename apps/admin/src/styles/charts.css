@@ -1,0 +1,257 @@
+.chart {
+  position: relative;
+  border-radius: var(--radius-s);
+  touch-action: pan-y;
+}
+
+.chart:has(.chart-keys:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Carries the keyboard and the screen reader; the pointer works on the chart itself. */
+.chart-keys {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart-grid {
+  stroke: var(--chart-grid);
+}
+
+.chart-base {
+  stroke: var(--chart-axis);
+}
+
+.chart-tick {
+  fill: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart-cross {
+  stroke: var(--line-strong);
+}
+
+.chart-column {
+  transition: opacity 0.1s;
+}
+
+.chart-column[data-dim="true"] {
+  opacity: 0.42;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 4px;
+  z-index: 5;
+  min-width: 128px;
+  padding: 8px 12px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip-place {
+  margin-bottom: 2px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-key {
+  flex: none;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-card .card-head {
+  min-height: 34px;
+  margin-bottom: 8px;
+}
+
+.chart-card .card-head .icon-button {
+  margin: -4px -8px 0 0;
+}
+
+.chart-figure {
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.chart-figure small {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.chart-table {
+  max-height: 260px;
+  margin-inline: -22px;
+  overflow-y: auto;
+}
+
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+/* ---- small figures ---- */
+
+.sparkline {
+  flex: none;
+}
+
+.sparkline path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
+
+.sparkline circle {
+  fill: var(--chart-1);
+}
+
+.meter {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--chart-track);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.parts-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.parts-bar span {
+  flex-basis: 0;
+  min-width: 3px;
+  border-radius: 4px;
+  transition: opacity 0.1s;
+}
+
+.parts-bar span[data-dim="true"] {
+  opacity: 0.42;
+}
+
+.parts-list {
+  margin-top: 12px;
+}
+
+.parts-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline: -8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-s);
+}
+
+.parts-list li[data-active="true"] {
+  background: var(--hover);
+}
+
+.parts-key {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.ranked {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(60px, 1fr) max-content;
+  gap: 10px 12px;
+  align-items: center;
+}
+
+.ranked li {
+  display: contents;
+}
+
+.ranked-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranked-label a {
+  color: var(--ink);
+}
+
+.ranked-bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-1);
+}
+
+.ranked-value {
+  color: var(--ink-2);
+  text-align: end;
+}

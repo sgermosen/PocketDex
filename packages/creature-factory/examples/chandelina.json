@@ -1,0 +1,181 @@
+{
+ "id": "chandelina",
+ "name": "Chandelina",
+ "extends": "candelina",
+ "memory": "All the candles, all the voices, one big breath.",
+ "detail": 0.602,
+ "pal": {
+  "g": "#ffcf5a"
+ },
+ "parts": [
+  {
+   "id": "wing",
+   "size": [
+    0.66,
+    1.12
+   ],
+   "rot": [
+    -6,
+    -16,
+    -50
+   ],
+   "alpha": 0.5
+  },
+  {
+   "id": "flame",
+   "size": 0.86,
+   "w": 0.62,
+   "at": [
+    0,
+    1.42,
+    0
+   ]
+  },
+  {
+   "use": "hat",
+   "kind": "crown",
+   "id": "crown",
+   "at": [
+    0,
+    1.4,
+    -0.01
+   ],
+   "r": 0.27,
+   "c": "g",
+   "band": "b"
+  },
+  {
+   "id": "arm",
+   "up": 2,
+   "len": 0.27
+  },
+  {
+   "id": "candleR",
+   "mirror": true,
+   "at": [
+    0.42,
+    0.44,
+    0.16
+   ],
+   "rot": [
+    6,
+    0,
+    -9
+   ],
+   "bone": "body",
+   "parts": [
+    {
+     "shape": "lathe",
+     "prof": [
+      [
+       0.056,
+       0
+      ],
+      [
+       0.056,
+       0.27,
+       0.03
+      ],
+      [
+       0,
+       0.28
+      ]
+     ],
+     "c": "f",
+     "bands": [
+      [
+       0.3,
+       0.45,
+       "c"
+      ],
+      [
+       0.6,
+       0.75,
+       "c"
+      ]
+     ],
+     "mat": "wax",
+     "nu": 14
+    },
+    {
+     "use": "flame",
+     "at": [
+      0,
+      0.27,
+      0
+     ],
+     "size": 0.22,
+     "w": 0.4,
+     "c": "#ff5a36",
+     "tip": "#ffc64a",
+     "licks": []
+    }
+   ]
+  },
+  {
+   "id": "candleM",
+   "mirror": true,
+   "at": [
+    0.17,
+    0.42,
+    0.43
+   ],
+   "rot": [
+    11,
+    0,
+    -4
+   ],
+   "bone": "body",
+   "parts": [
+    {
+     "shape": "lathe",
+     "prof": [
+      [
+       0.056,
+       0
+      ],
+      [
+       0.056,
+       0.2,
+       0.03
+      ],
+      [
+       0,
+       0.21
+      ]
+     ],
+     "c": "f",
+     "bands": [
+      [
+       0.35,
+       0.6,
+       "b"
+      ]
+     ],
+     "mat": "wax",
+     "nu": 14
+    },
+    {
+     "use": "flame",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": 0.22,
+     "w": 0.4,
+     "c": "#ff5a36",
+     "tip": "#ffc64a",
+     "licks": []
+    }
+   ]
+  }
+ ],
+ "face": {
+  "eye": {
+   "kind": "dreamy",
+   "size": 0.2
+  },
+  "mouth": "grin"
+ }
+}

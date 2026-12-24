@@ -36,6 +36,12 @@ export interface GameStore {
   /** guest = this phone only; synced; waiting = commands not sent yet; offline. */
   sync: 'guest' | 'synced' | 'waiting' | 'offline';
   syncNow(): Promise<void>;
+  /**
+   * For every call that changes the player on the server (gifts, trades, orders): sends the waiting commands first and
+   * takes over the player afterwards. Resolves with the reply, rejects with a NetError.
+   *   await useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } }));
+   */
+  onServer<T>(call: () => Promise<T>): Promise<T>;
   /** Erases the player from this phone. */
   forget(): Promise<void>;
 }
@@ -58,10 +64,17 @@ export interface DeviceSettings {
 /** useDevice: what belongs to this phone and never leaves it. */
 export interface DeviceStore {
   settings: DeviceSettings;
+  /** The language that is really used, as a tag such as 'es-MX': the setting, or the best one for this phone. */
+  locale: string;
   change(patch: Partial<DeviceSettings>): void;
   /** Where the grown-up placed the globe. null = the invented meadow. */
   globe: PlacedGlobe | null;
-  /** Saves the place, loads its region packs and tells the engine the flavour. Grown-ups only. */
+  /** The map around the globe. missing = no network yet, it comes by itself; until then there is a meadow. */
+  region: 'none' | 'loading' | 'ready' | 'missing';
+  /**
+   * Saves the place, loads its region packs and tells the engine the flavour. Grown-ups only: throws while the parent
+   * area is closed. Rejects with a NetError when the map could not be loaded; the globe is placed all the same.
+   */
   placeGlobe(globe: PlacedGlobe): Promise<void>;
   removeGlobe(): Promise<void>;
   /** Until this time the parent area stays open. */
@@ -74,15 +87,24 @@ export interface DeviceStore {
 /** useSession: the family account. A guest has none. */
 export interface SessionStore {
   status: 'guest' | 'signedIn';
+  /**
+   * expired = the server does not know this session any more: sign in again, everything on the phone is kept.
+   * suspended = paused by the support team. importRefused = the account could not take over the guest's progress.
+   */
+  problem: null | 'expired' | 'suspended' | 'importRefused';
   role: MemberRole | null;
   playerId: string | null;
   family: FamilyInfo | null;
   friendCode: string | null;
   emailVerified: boolean;
+  /** Set while the account waits for its deletion. */
+  deleteAfter: number | null;
   approvals: ApprovalInfo[];
-  /** Creates the family and moves the guest's progress into it. */
-  register(input: Omit<RegisterRequest, 'work' | 'avatar' | 'locale' | 'nickname' | 'acceptTerms'>): Promise<void>;
+  /** Creates the family and moves the guest's progress into it. familyCode = as second grown-up of an existing family. */
+  register(input: Omit<RegisterRequest, 'work' | 'avatar' | 'locale' | 'nickname' | 'acceptTerms'> & { familyCode?: string }): Promise<void>;
+  /** The player of the account replaces the guest on this phone. */
   login(input: { email: string; password: string }): Promise<void>;
+  /** A child's phone. A guest's progress moves into the child's player if that one is still new. */
   pair(code: string): Promise<void>;
   refresh(): Promise<void>;
   logout(): Promise<void>;
@@ -100,7 +122,9 @@ export interface WorldStore {
   tooFast: boolean;
   near: Neighbour[];
   wells: WellPlace[];
-  /** ok = sensors work; asking or denied = explain and offer another mode. */
+  /** Stroll mode: the way that is still ahead, for a dotted line: x, y, x, y... Empty while standing. */
+  route: number[];
+  /** ok = sensors work; asking or denied = explain and offer another mode. weak = no good satellite signal right now. */
   sensors: 'idle' | 'ok' | 'asking' | 'denied' | 'weak';
   start(mode: WalkMode): Promise<void>;
   stop(): void;
@@ -111,6 +135,8 @@ export interface WorldStore {
 /** useParty: realtime with family and approved friends. */
 export interface PartyStore {
   code: string | null;
+  /** Code of the last refusal, for example 'code' when nobody knows this party. null again after the next success. */
+  problem: string | null;
   members: PartyMember[];
   emotes: Array<{ from: string; id: EmoteId; at: number }>;
   coop: null | { stage: StageId; ready: string[]; lane: number; match: Match | null; events: MatchEvent[]; result: null | { won: boolean } };

@@ -12,6 +12,14 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
+/** Local times on Earth lie between UTC-12 and UTC+14. */
+const MAX_TZ = 14 * 60;
+const EARLIEST = Date.UTC(2000, 0, 1);
+const LATEST = Date.UTC(2200, 0, 1);
+
+export const isClock = (c: Clock): boolean =>
+  Number.isFinite(c.now) && c.now >= EARLIEST && c.now < LATEST && Number.isInteger(c.tz) && Math.abs(c.tz) <= MAX_TZ;
+
 const local = (c: Clock): Date => new Date(c.now + c.tz * MINUTE);
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -21,19 +29,27 @@ export function dayKey(c: Clock): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
+export const isDayKey = (text: string): boolean =>
+  /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`));
+
 /** 'MM-DD' in local time. */
 export const monthDay = (c: Clock): string => dayKey(c).slice(5);
 
-/** ISO week, 'YYYY-Www', in local time. Weeks start on Monday. */
-export function weekKey(c: Clock): string {
-  const d = local(c);
-  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - day);
+/** Noon of a day key. For everything that depends on the day only. */
+export const clockOfDay = (day: string): Clock => ({ now: Date.parse(`${day}T12:00:00Z`), tz: 0 });
+
+/** ISO week of a day key, 'YYYY-Www'. Weeks start on Monday. */
+export function weekOf(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  // the Thursday of a week decides which year the week belongs to
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
   const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
   const week = Math.ceil(((date.getTime() - yearStart) / DAY + 1) / 7);
   return `${date.getUTCFullYear()}-W${pad(week)}`;
 }
+
+/** ISO week in local time. */
+export const weekKey = (c: Clock): string => weekOf(dayKey(c));
 
 export function minuteOfDay(c: Clock): number {
   const d = local(c);

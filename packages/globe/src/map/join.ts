@@ -1,0 +1,172 @@
+/** Puts region packs together: one flat plane in metres around the centre of the globe. */
+import type { AtlasPack, RoadClass, SpotKind, Vec2 } from '@game/core';
+import { project } from '@game/core';
+import type { Box } from '../geometry/lines.ts';
+import type { PlacedGlobe } from '../types.ts';
+import { cutLineToBox, cutLineToDisc, lengthOf } from '../geometry/lines.ts';
+import { centreOf, convexHull, isSimple, signedArea, reversed, tidyRing } from '../geometry/rings.ts';
+import { uniteRings } from '../geometry/union.ts';
+
+export interface Joined {
+  roads: Array<{ c: RoadClass; p: number[] }>;
+  parks: number[][];
+  water: number[][];
+  buildings: Array<{ h: number; p: number[] }>;
+  spots: Array<{ pos: Vec2; k: SpotKind }>;
+  attribution: string;
+}
+
+const ROAD_CLASSES: readonly string[] = ['major', 'street', 'path'] satisfies RoadClass[];
+/** Coordinates are rounded to 1 m in every pack on its own: the same point may differ by this much. */
+const SEAM_M = 3;
+const MIN_ROAD_M = 3;
+const MIN_HOUSE_M2 = 14;
+const RAD = Math.PI / 180;
+
+/** Moves a list of coordinates from the plane of a pack to the plane of the globe. */
+const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly number[]) => number[]) => {
+  const at = project(globe.center, origin);
+  const scale = Math.cos(globe.center.lat * RAD) / Math.cos(origin.lat * RAD);
+  return (p) => p.map((v, i) => (i % 2 ? v + at.y : v * scale + at.x));
+};
+
+/** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
+function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
+  const match = /^(\d+)\/(\d+)\/(\d+)$/.exec(pack.id);
+  if (!match) return null;
+  const [z, x, y] = match.slice(1).map(Number) as [number, number, number];
+  const n = 2 ** z;
+  const latOf = (row: number): number => Math.atan(Math.sinh(Math.PI * (1 - (2 * row) / n))) / RAD;
+  const west = (x / n) * 360 - 180;
+  const south = latOf(y + 1);
+  const off = Math.abs(((pack.origin.lng - west + 540) % 360) - 180) + Math.abs(pack.origin.lat - south);
+  if (off > 0.01) return null;
+  const a = project(globe.center, { lat: south, lng: west });
+  const width = (360 / n) * (project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x);
+  return { x0: a.x, y0: a.y, x1: a.x + width, y1: project(globe.center, { lat: latOf(y), lng: west }).y };
+}
+
+const usable = (p: unknown, points: number): p is number[] =>
+  Array.isArray(p) && p.length >= points * 2 && p.length % 2 === 0 && p.every((v) => Number.isFinite(v));
+
+interface CutRoad {
+  c: RoadClass;
+  p: number[];
+  pack: number;
+}
+
+/** Connects roads that two packs have cut at their common border. */
+function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
+  const onBorder = (x: number, y: number): boolean =>
+    boxes.some((b) => b !== null && (Math.min(Math.abs(x - b.x0), Math.abs(x - b.x1)) < SEAM_M || Math.min(Math.abs(y - b.y0), Math.abs(y - b.y1)) < SEAM_M));
+  const loose: Array<{ road: CutRoad; last: boolean; x: number; y: number }> = [];
+  for (const road of roads) {
+    const { p } = road;
+    if (onBorder(p[0]!, p[1]!)) loose.push({ road, last: false, x: p[0]!, y: p[1]! });
+    if (onBorder(p[p.length - 2]!, p[p.length - 1]!)) loose.push({ road, last: true, x: p[p.length - 2]!, y: p[p.length - 1]! });
+  }
+  const pairs: Array<{ a: (typeof loose)[number]; b: (typeof loose)[number]; d: number }> = [];
+  for (let i = 0; i < loose.length; i++) {
+    for (let k = i + 1; k < loose.length; k++) {
+      const a = loose[i]!;
+      const b = loose[k]!;
+      if (a.road.pack === b.road.pack || a.road.c !== b.road.c) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d <= SEAM_M) pairs.push({ a, b, d });
+    }
+  }
+  pairs.sort((p, q) => p.d - q.d);
+  const used = new Set<object>();
+  const gone = new Set<CutRoad>();
+  for (const { a, b } of pairs) {
+    if (used.has(a) || used.has(b) || a.road === b.road) continue;
+    used.add(a);
+    used.add(b);
+    const head = a.last ? a.road.p : reversed(a.road.p);
+    const tail = b.last ? reversed(b.road.p) : b.road.p;
+    const middle = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+    const merged: CutRoad = { ...a.road, p: [...head.slice(0, -2), ...middle, ...tail.slice(2)] };
+    gone.add(a.road);
+    gone.add(b.road);
+    roads.push(merged);
+    // the far ends of both lines now belong to the merged one
+    for (const end of loose) {
+      if (used.has(end) || (end.road !== a.road && end.road !== b.road)) continue;
+      end.last = end.road === b.road;
+      end.road = merged;
+    }
+  }
+  return roads.filter((r) => !gone.has(r));
+}
+
+function joinBuildings(globe: PlacedGlobe, packs: readonly AtlasPack[], boxes: ReadonlyArray<Box | null>): Joined['buildings'] {
+  const out: Joined['buildings'] = [];
+  const seen = new Map<string, Array<{ x: number; y: number; area: number }>>();
+  packs.forEach((pack, k) => {
+    const move = mover(globe, pack.origin);
+    const box = packs.length > 1 ? boxes[k] : null;
+    for (const b of pack.buildings ?? []) {
+      if (!usable(b.p, 3)) continue;
+      let ring = tidyRing(move(b.p), 0.2);
+      if (ring.length >= 6 && !isSimple(ring)) ring = tidyRing(convexHull(ring), 0.2);
+      if (ring.length < 6) continue;
+      const area = signedArea(ring);
+      if (Math.abs(area) < MIN_HOUSE_M2) continue;
+      const { x, y } = centreOf(ring);
+      let reach = 0;
+      for (let i = 0; i < ring.length; i += 2) reach = Math.max(reach, Math.hypot(ring[i]!, ring[i + 1]!));
+      if (reach > globe.radiusM - 3) continue;
+      if (box && (x < box.x0 - SEAM_M || x > box.x1 + SEAM_M || y < box.y0 - SEAM_M || y > box.y1 + SEAM_M)) continue;
+      // the same house in two packs, or twice in one
+      const [i, j] = [Math.round(x / 8), Math.round(y / 8)];
+      let twin = false;
+      for (let dj = -1; dj <= 1 && !twin; dj++) {
+        for (let di = -1; di <= 1 && !twin; di++) {
+          twin = (seen.get(`${i + di},${j + dj}`) ?? []).some((s) => Math.hypot(s.x - x, s.y - y) < SEAM_M && Math.abs(s.area / area) > 0.8 && Math.abs(s.area / area) < 1.25);
+        }
+      }
+      if (twin) continue;
+      const key = `${i},${j}`;
+      seen.set(key, [...(seen.get(key) ?? []), { x, y, area }]);
+      out.push({ h: Number.isFinite(b.h) ? Math.min(150, Math.max(2.5, b.h)) : 6, p: area > 0 ? ring : reversed(ring) });
+    }
+  });
+  return out;
+}
+
+export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Joined {
+  const { radiusM } = globe;
+  const boxes = packs.map((p) => tileBox(globe, p));
+  const several = packs.length > 1;
+  let roads: CutRoad[] = [];
+  const parks: number[][] = [];
+  const water: number[][] = [];
+  const spots: Joined['spots'] = [];
+  packs.forEach((pack, k) => {
+    const move = mover(globe, pack.origin);
+    const box = several ? boxes[k] : null;
+    for (const r of pack.roads ?? []) {
+      if (!ROAD_CLASSES.includes(r.c) || !usable(r.p, 2)) continue;
+      const p = move(r.p);
+      for (const part of box ? cutLineToBox(p, box) : [p]) roads.push({ c: r.c, p: part, pack: k });
+    }
+    for (const ring of pack.parks ?? []) if (usable(ring, 3)) parks.push(move(ring));
+    for (const ring of pack.water ?? []) if (usable(ring, 3)) water.push(move(ring));
+    for (const s of pack.spots ?? []) {
+      if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+      const [x, y] = move([s.x, s.y]) as [number, number];
+      if (Math.hypot(x, y) > radiusM) continue;
+      if (!spots.some((o) => o.k === s.k && Math.hypot(o.pos.x - x, o.pos.y - y) < SEAM_M)) spots.push({ pos: { x, y }, k: s.k });
+    }
+  });
+  if (several) roads = stitch(roads, boxes);
+  const unite = { radiusM, stepM: radiusM > 1400 ? 3 : 2, closeM: SEAM_M, minAreaM2: 40 };
+  return {
+    roads: roads.flatMap((r) => cutLineToDisc(r.p, radiusM).filter((p) => lengthOf(p) >= MIN_ROAD_M).map((p) => ({ c: r.c, p }))),
+    parks: uniteRings(parks, unite),
+    water: uniteRings(water, unite),
+    buildings: joinBuildings(globe, packs, boxes),
+    spots,
+    attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),
+  };
+}

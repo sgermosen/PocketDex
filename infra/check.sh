@@ -1,0 +1,50 @@
+#!/bin/sh
+# Is this server well? One line per problem, and code 1 when there is any. Let the machine run it every five minutes:
+#
+#   */5 * * * * sh /srv/mirabrilla/infra/check.sh >/dev/null 2>&1
+#
+# Set CHECK_PING_URL in the .env file: the script calls it only when everything is fine. A dead man's switch such as
+# healthchecks.io or your own Uptime Kuma writes to you when the call stays away, so you also hear about a dead machine.
+#
+#   sh infra/check.sh            production
+#   sh infra/check.sh staging
+set -u
+cd "$(dirname "$0")" || exit 2
+stage=${1:-production}
+[ -f "$stage.env" ] || { echo "There is no infra/$stage.env" >&2; exit 2; }
+value() { sed -n "s/^$1=//p" "$stage.env" | tail -n 1; }
+compose() { docker compose --env-file "$stage.env" -f "compose.$stage.yml" "$@"; }
+problems=0
+problem() { echo "PROBLEM  $1"; problems=$((problems + 1)); }
+
+# ---------------------------------------------------------------- containers. "backup" is unhealthy when it is late
+running=$(compose ps --format '{{.Service}} {{.Health}}')
+[ "$stage" = production ] && wanted='caddy server-1 server-2 db backup' || wanted='caddy server db backup'
+for service in $wanted; do
+  echo "$running" | grep -qx "$service healthy" || problem "container $service is not healthy: docker compose logs $service"
+done
+
+# ---------------------------------------------------------------- from outside, the way the phones go
+domain=$(value DOMAIN)
+site=$(value SITE_ADDRESS)
+case $site in
+  http://*) url=$site:$(value HTTP_PORT) ;;
+  *) url=https://$domain:$(value HTTPS_PORT) ;;
+esac
+url=${url%:}
+curl --fail --silent --show-error --max-time 10 --output /dev/null "$url/healthz" || problem "$url/healthz does not answer"
+case $url in
+  https://*)
+    echo | openssl s_client -connect "${url#https://}$([ -n "$(value HTTPS_PORT)" ] || echo :443)" -servername "$domain" 2>/dev/null |
+      openssl x509 -noout -checkend $((14 * 86400)) >/dev/null 2>&1 || problem 'the certificate ends in less than 14 days'
+    ;;
+esac
+
+# ---------------------------------------------------------------- the machine
+full=$(df -P . | awk 'NR == 2 { print $5 + 0 }')
+[ "$full" -lt 85 ] || problem "the disk is $full % full"
+
+[ "$problems" = 0 ] || exit 1
+echo 'All well'
+ping=$(value CHECK_PING_URL)
+[ -z "$ping" ] || curl --fail --silent --max-time 10 --output /dev/null "$ping" || exit 1

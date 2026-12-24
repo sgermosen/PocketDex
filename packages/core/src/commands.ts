@@ -90,7 +90,8 @@ export type Command =
   | { type: 'pot.plant'; pot: number; item?: ItemId; seedId?: string }
   | { type: 'pot.open'; pot: number }
   // --- items
-  | { type: 'item.use'; item: ItemId }
+  /** guest: who comes with a Cloud Ride, one of rideGuests(). Left out = the first of them. */
+  | { type: 'item.use'; item: ItemId; guest?: SpeciesId }
   // --- quests, gifts, stages, realms
   | { type: 'quest.claim'; id: QuestId }
   | { type: 'quest.dailyBonus' }
@@ -125,9 +126,11 @@ export type Command =
   | { type: 'sys.revoke'; grants: Grant[]; reason: string };
 
 export type CommandType = Command['type'];
+export type CommandOf<T extends CommandType> = Extract<Command, { type: T }>;
 export const isSystemCommand = (c: { type: string }): boolean => c.type.startsWith('sys.');
 
 export type GameErrorCode =
+  /** Not a command of this version, or a mistake of ours. The state did not change. */
   | 'unknown'
   | 'notFound'
   | 'notEnoughLight'
@@ -156,7 +159,8 @@ export type GameEvent =
   /** Fired once when daylight is nearly over (5 minutes left). */
   | { type: 'outing.dusk'; msLeft: number }
   | { type: 'outing.sunset' }
-  | { type: 'outing.ended'; outing: Outing; grants: Grant[] }
+  /** forgotten: nobody went to the campfire, it ended by itself hours later. */
+  | { type: 'outing.ended'; outing: Outing; grants: Grant[]; forgotten?: true }
   | { type: 'walked'; meters: number; mode: WalkMode; ring: Ring }
   | { type: 'walk.goal'; index: number; meters: number }
   | { type: 'light'; amount: number; reason: 'walk' | 'item' | 'sunrise' | 'spend' | 'grant' | 'handshake' }
@@ -197,6 +201,8 @@ export type GameEvent =
       kind: SpawnKind;
     }
   | { type: 'slipped'; speciesId: SpeciesId; trailMeters: number }
+  /** The family quest showed the way to a legend. */
+  | { type: 'trail.found'; speciesId: SpeciesId; trailMeters: number }
   | { type: 'well'; walkBy: boolean; grants: Grant[] }
   | { type: 'fed'; uid: string; item: ItemId; favourite: boolean }
   | { type: 'love'; uid: string; amount: number; hearts: number; heartUp: boolean }
@@ -217,7 +223,7 @@ export type GameEvent =
   | { type: 'realm.cleared'; realm: RealmId; next?: RealmId }
   | { type: 'realm.selected'; realm: RealmId }
   | { type: 'match.result'; stage: StageId; won: boolean }
-  | { type: 'together'; what: 'handshake' | 'talk' | 'duet' | 'match' }
+  | { type: 'together'; what: 'handshake' | 'talk' | 'duet' | 'match' | 'glowup' }
   | { type: 'bought'; offer: OfferId; grants: Grant[] }
   | { type: 'boost'; stat: string; until: number }
   | { type: 'chime'; until: number }

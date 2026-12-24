@@ -1,0 +1,55 @@
+/** Pedometers count from the moment when listening began. The game wants the new steps only. */
+export class StepMeter {
+  private last = 0;
+
+  /** `total` steps since listening began. Returns the steps since the previous call. */
+  push(total: number): number {
+    if (!Number.isFinite(total) || total < 0) return 0;
+    // the count starts again after a restart of the phone or the sensor
+    const fresh = total >= this.last ? total - this.last : total;
+    this.last = total;
+    return Math.round(fresh);
+  }
+}
+
+/**
+ * Counts steps in the acceleration of phones that have no step counter (cheap Android phones and tablets).
+ * A step is a clear swing around gravity that comes 0.28-2 s after the previous one. Counting starts after four regular
+ * steps, so that shaking the phone or putting it on the table gives nothing.
+ */
+export class AccelerationSteps {
+  private smooth = 1;
+  private above = false;
+  private lastStep = 0;
+  private pending = 0;
+  private walking = false;
+
+  /** Acceleration in units of gravity. Returns the steps that are now certain. */
+  push(x: number, y: number, z: number, t: number): number {
+    const size = Math.hypot(x, y, z);
+    this.smooth += (size - this.smooth) * 0.3;
+    const swing = this.smooth - 1;
+    if (!this.above && swing > 0.09) {
+      this.above = true;
+      return this.step(t);
+    }
+    if (this.above && swing < 0.02) this.above = false;
+    return 0;
+  }
+
+  private step(t: number): number {
+    const gap = t - this.lastStep;
+    if (gap < 280) return 0;
+    this.lastStep = t;
+    if (gap > 2_000) {
+      this.walking = false;
+      this.pending = 1;
+      return 0;
+    }
+    if (this.walking) return 1;
+    this.pending++;
+    if (this.pending < 4) return 0;
+    this.walking = true;
+    return this.pending;
+  }
+}

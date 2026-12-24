@@ -72,6 +72,30 @@ export const DEFAULT_AVATAR: AvatarLook = {
   color: '#f2784b',
 };
 
+const COLOR = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Takes over the parts of a look that exist. Other players see the figure, so nothing else gets through: no
+ * unknown parts and no text. Returns null when a given part is not on offer.
+ */
+export function dressedAs(current: AvatarLook, change: Partial<Record<keyof AvatarLook, unknown>>): AvatarLook | null {
+  const allowed: Record<keyof AvatarLook, (v: unknown) => boolean> = {
+    body: (v) => BODY_SIZES.includes(v as BodySize),
+    skin: (v) => Object.hasOwn(SKIN_TONES, String(v)),
+    hair: (v) => HAIR_STYLES.includes(v as HairStyle),
+    hairColor: (v) => Object.hasOwn(HAIR_COLORS, String(v)),
+    aid: (v) => AIDS.includes(v as Aid),
+    color: (v) => typeof v === 'string' && COLOR.test(v),
+  };
+  const next: Record<keyof AvatarLook, unknown> = { ...current };
+  for (const key of Object.keys(allowed) as Array<keyof AvatarLook>) {
+    if (change[key] === undefined) continue;
+    if (!allowed[key](change[key])) return null;
+    next[key] = change[key];
+  }
+  return next as unknown as AvatarLook;
+}
+
 /** Decoration that a globe scatters on its map. The model is looks/props/<id>.json. */
 export interface PropSpec {
   id: string;

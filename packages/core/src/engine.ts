@@ -1,17 +1,24 @@
 /** Shared helpers for the command handlers: money, items, xp, events and quest progress. */
-import type { ElementId, ItemId, Ring, SpeciesId } from './ids.ts';
-import type { BoostStat, GameContent, Grant, ItemDef, Species } from './content-types.ts';
-import type { Ctx, GameEvent } from './commands.ts';
-import type { PersonalSpawn, PlayerState, SpawnKind } from './state.ts';
+
 import { BALANCE } from './balance.ts';
-import { addCreature, heartsOf, markAlbum } from './creature.ts';
+import { activeEvents } from './calendar.ts';
+import type { Ctx, GameEvent } from './commands.ts';
+import type { BoostStat, EventDef, GameContent, Grant, ItemDef, Objective, RealmDef, Species } from './content-types.ts';
+import { addCreature, heartsOf, markAlbum, maxLove } from './creature.ts';
 import { fail, need } from './errors.ts';
+import type { ElementId, ItemId, RealmId, Ring, SpeciesId } from './ids.ts';
 import { gainFrom, targetOf } from './objectives.ts';
-import { lightCap, xpToNext } from './player.ts';
-import { questDone } from './quests.ts';
-import { Rng, hash32 } from './rng.ts';
-import { stageProgress } from './saga.ts';
-import { DAY } from './time.ts';
+import { lightCap, newRealmProgress, xpToNext } from './player.ts';
+import { allQuests, questDone } from './quests.ts';
+import { hash32, Rng } from './rng.ts';
+import { albumFull, stageProgress } from './saga.ts';
+import type { PersonalSpawn, PlayerState, SpawnKind } from './state.ts';
+import { DAY, MINUTE } from './time.ts';
+
+export const masteryLevel = (points: number): number => BALANCE.mastery.thresholds.filter((x) => points >= x).length;
+
+/** Creatures that stay until the player has time for them, unlike those that just pass by. */
+export const isWaiting = (p: PersonalSpawn): boolean => p.expiresAt - p.bornAt > DAY;
 
 export class Engine {
   /** Draft of the player. Handlers change it freely. */
@@ -19,11 +26,13 @@ export class Engine {
   readonly c: GameContent;
   readonly ctx: Ctx;
   readonly events: GameEvent[] = [];
+  private readonly festivals: EventDef[];
 
   constructor(state: PlayerState, ctx: Ctx) {
     this.s = state;
     this.c = ctx.content;
     this.ctx = ctx;
+    this.festivals = activeEvents(ctx.content, ctx);
   }
 
   get now(): number {
@@ -39,29 +48,29 @@ export class Engine {
 
   species(id: SpeciesId): Species {
     const s = this.c.speciesById.get(id);
-    need(s, 'notFound', `Unknown species ${id}`);
+    need(s, 'notFound', 'Unknown Brumigo');
     return s;
   }
 
   item(id: ItemId): ItemDef {
     const i = this.c.itemById.get(id);
-    need(i, 'notFound', `Unknown item ${id}`);
+    need(i, 'notFound', 'Unknown item');
     return i;
   }
 
   // -------------------------------------------------------------- events and goals
 
-  /** Records a fact and moves every goal that cares about it. */
-  emit(e: GameEvent): void {
+  /** Records a fact and moves every goal that cares about it. Stages belong to the globe that is placed, or to `realm`. */
+  emit(e: GameEvent, realm: RealmId = this.s.realm): void {
     this.events.push(e);
-    this.advance(e);
+    this.advance(e, realm);
   }
 
-  private advance(e: GameEvent): void {
-    const s = this.s;
-    for (const q of [...s.quests.daily, ...s.quests.weekly, ...Object.values(s.quests.events).flat()]) {
+  /** Moves quests and stages without telling anybody about the fact itself. */
+  advance(e: GameEvent, realm: RealmId = this.s.realm): void {
+    for (const q of allQuests(this.s)) {
       if (q.claimed) continue;
-      const gain = gainFrom(q.objective, e, s, this.c);
+      const gain = gainFrom(q.objective, e, this.s, this.c);
       if (gain <= 0) continue;
       const before = questDone(q);
       const target = targetOf(q.objective);
@@ -69,41 +78,45 @@ export class Engine {
       this.events.push({ type: 'quest.progress', id: q.id, progress: q.progress, target });
       if (!before && questDone(q)) this.events.push({ type: 'quest.done', id: q.id });
     }
-    this.advanceStages(e);
+    this.advanceStages(e, realm);
   }
 
-  private advanceStages(e: GameEvent): void {
-    const realm = this.c.realmById.get(this.s.realm);
-    const progress = this.s.realms[this.s.realm];
+  private advanceStages(e: GameEvent, realmId: RealmId): void {
+    const realm = this.c.realmById.get(realmId);
+    const progress = this.s.realms[realmId];
     if (!realm || !progress) return;
-    for (let i = 0; i <= progress.stage && i < realm.stages.length; i++) {
-      const def = realm.stages[i]!;
-      const p = stageProgress(progress, def);
+    const push = (list: readonly Objective[], values: number[]): boolean => {
       let moved = false;
-      const push = (list: typeof def.goals, values: number[]): void => {
-        list.forEach((o, k) => {
-          const target = targetOf(o);
-          const gain = (values[k] ?? 0) < target ? gainFrom(o, e, this.s, this.c) : 0;
-          if (gain > 0) {
-            values[k] = Math.min(target, (values[k] ?? 0) + gain);
-            moved = true;
-          }
-        });
-      };
-      if (!p.cleared) push(def.goals, p.goals);
-      if (def.bonus && p.stars < 3) push(def.bonus, p.bonus);
-      if (moved) {
-        this.events.push({ type: 'stage.progress', stage: def.id });
-        this.settleStage(i);
-      }
+      list.forEach((o, k) => {
+        const target = targetOf(o);
+        const have = values[k] ?? 0;
+        if (have >= target) return;
+        const full = o.kind === 'discover' && albumFull(this.s, this.c, o.realm ?? realm.id);
+        const next = full ? target : Math.min(target, have + gainFrom(o, e, this.s, this.c));
+        if (next === have) return;
+        values[k] = next;
+        moved = true;
+      });
+      return moved;
+    };
+    // the last stage is fixed before the loop: one fact never counts for a stage that it has just opened
+    const open = Math.min(progress.stage, realm.stages.length - 1);
+    for (let i = 0; i <= open; i++) {
+      const def = realm.stages[i]!;
+      const known = progress.stages[def.id];
+      if (known && known.cleared && (known.stars === 3 || !def.bonus)) continue;
+      const p = known ?? stageProgress(progress, def);
+      const goals = !p.cleared && push(def.goals, p.goals);
+      const bonus = !!def.bonus && push(def.bonus, p.bonus);
+      if (!goals && !bonus) continue;
+      this.events.push({ type: 'stage.progress', stage: def.id });
+      this.settleStage(realm, i);
     }
   }
 
   /** Clears a stage when all goals are met and hands out stars. */
-  settleStage(index: number): void {
-    const s = this.s;
-    const realm = this.c.realmById.get(s.realm)!;
-    const progress = s.realms[s.realm]!;
+  settleStage(realm: RealmDef, index: number): void {
+    const progress = this.s.realms[realm.id]!;
     const def = realm.stages[index]!;
     const p = stageProgress(progress, def);
     if (!p.cleared && index === progress.stage && def.goals.every((o, k) => (p.goals[k] ?? 0) >= targetOf(o))) {
@@ -112,39 +125,39 @@ export class Engine {
       this.events.push({ type: 'stage.cleared', stage: def.id, realm: realm.id, grants: def.rewards });
       this.grant(def.rewards, `stage:${def.id}`);
       this.xp(def.kind === 'guardian' ? BALANCE.xp.guardian : BALANCE.xp.stage);
-      if (progress.stage >= realm.stages.length && !progress.cleared) this.clearRealm();
+      if (progress.stage >= realm.stages.length && !progress.cleared) this.clearRealm(realm.id);
     }
-    if (p.cleared) {
-      const bonus = def.bonus ?? [];
-      const stars = (1 + bonus.filter((o, k) => (p.bonus[k] ?? 0) >= targetOf(o)).length) as 1 | 2 | 3;
-      // stages without bonus goals give all stars at once
-      const total = (bonus.length === 0 ? 3 : bonus.length === 1 && stars === 2 ? 3 : stars) as 1 | 2 | 3;
-      if (total > p.stars) {
-        p.stars = total;
-        this.events.push({ type: 'stage.star', stage: def.id, stars: total });
-      }
-    }
+    if (!p.cleared) return;
+    const bonus = def.bonus ?? [];
+    const met = bonus.filter((o, k) => (p.bonus[k] ?? 0) >= targetOf(o)).length;
+    // a stage with fewer than two bonus goals gives the missing stars as well
+    const stars = met === bonus.length ? 3 : ((1 + met) as 1 | 2);
+    if (stars <= p.stars) return;
+    p.stars = stars;
+    this.events.push({ type: 'stage.star', stage: def.id, stars });
   }
 
-  private clearRealm(): void {
-    const s = this.s;
-    const progress = s.realms[s.realm]!;
-    progress.cleared = true;
-    progress.clearedAt = this.now;
-    const next = this.c.realms.find((r) => r.unlockAfter === s.realm);
-    if (next) (s.realms[next.id] ??= { unlocked: false, stage: 0, stages: {}, cleared: false, introSeen: false }).unlocked = true;
-    this.events.push({ type: 'realm.cleared', realm: s.realm, ...(next ? { next: next.id } : {}) });
+  private clearRealm(realm: RealmId): void {
+    const { realms } = this.s;
+    realms[realm]!.cleared = true;
+    realms[realm]!.clearedAt = this.now;
+    const next = this.c.realms.filter((r) => r.unlockAfter === realm);
+    for (const r of next) {
+      realms[r.id] ??= newRealmProgress(false);
+      realms[r.id]!.unlocked = true;
+    }
+    this.events.push({ type: 'realm.cleared', realm, ...(next[0] ? { next: next[0].id } : {}) });
   }
 
   // -------------------------------------------------------------- wallet, bag, light, xp
 
-  boost(stat: BoostStat): number {
-    let m = 1;
-    for (const b of this.s.boosts) if (b.stat === stat && b.until > this.now) m = Math.max(m, b.multiplier);
-    const live = this.c.live.multipliers;
-    if (stat === 'light') m *= live.light;
-    if (stat === 'xp') m *= live.xp;
-    return m;
+  /** Everything that multiplies: the best running item, festivals and the live settings. */
+  boost(stat: BoostStat | 'buttons'): number {
+    let item = 1;
+    for (const b of this.s.boosts) if (b.stat === stat && b.until > this.now) item = Math.max(item, b.multiplier);
+    const festival = this.festivals.reduce((best, e) => Math.max(best, e.bonus?.[stat] ?? 1), 1);
+    const live: Partial<Record<BoostStat | 'buttons', number>> = this.c.live.multipliers;
+    return item * festival * (live[stat] ?? 1);
   }
 
   /** Earned (positive) or spent (negative) coins. Buttons and thread can never be bought. */
@@ -157,8 +170,7 @@ export class Engine {
   }
 
   earn(currency: 'buttons' | 'thread', amount: number, reason: string): void {
-    const m = currency === 'thread' ? this.boost('thread') : this.c.live.multipliers.buttons;
-    this.wallet(currency, amount * m, reason);
+    this.wallet(currency, amount * this.boost(currency), reason);
   }
 
   give(id: ItemId, qty: number): void {
@@ -169,18 +181,23 @@ export class Engine {
 
   take(id: ItemId, qty = 1): void {
     const have = this.s.bag[id] ?? 0;
-    if (have < qty) fail('notEnoughItems', `Not enough ${id}`);
+    if (have < qty) fail('notEnoughItems', 'Not enough of this in your bag');
     if (have === qty) delete this.s.bag[id];
     else this.s.bag[id] = have - qty;
     this.events.push({ type: 'item', id, qty: -qty });
   }
 
-  /** Counts a use against a daily cap. */
-  useDaily(key: string, cap: number | undefined): void {
-    if (cap === undefined) return;
+  /** Is there something left of a daily allowance? Counts the use when there is. */
+  allowed(key: string, cap: number): boolean {
     const used = this.s.day.uses[key] ?? 0;
-    if (used >= cap) fail('dailyCap', 'That is enough for today');
+    if (used >= cap) return false;
     this.s.day.uses[key] = used + 1;
+    return true;
+  }
+
+  /** The same as a rule: refuses when the allowance is used up. */
+  useDaily(key: string, cap: number | undefined): void {
+    if (cap !== undefined && !this.allowed(key, cap)) fail('dailyCap', 'That is enough for today');
   }
 
   light(amount: number, reason: Extract<GameEvent, { type: 'light' }>['reason']): void {
@@ -201,11 +218,10 @@ export class Engine {
     while (s.level < BALANCE.xp.maxLevel && s.xp >= xpToNext(s.level)) {
       s.xp -= xpToNext(s.level);
       s.level++;
+      const looks = this.c.cosmetics.filter((x) => x.source === 'level' && x.unlockLevel === s.level);
       const grants: Grant[] = [
         { type: 'buttons', amount: BALANCE.reward.levelButtons },
-        ...this.c.cosmetics
-          .filter((x) => x.source === 'level' && x.unlockLevel === s.level)
-          .map((x): Grant => ({ type: 'cosmetic', id: x.id })),
+        ...looks.map((x): Grant => ({ type: 'cosmetic', id: x.id })),
       ];
       this.events.push({ type: 'level.up', level: s.level, grants });
       this.grant(grants, `level:${s.level}`);
@@ -217,11 +233,19 @@ export class Engine {
   love(uid: string, amount: number): void {
     const c = this.s.creatures[uid];
     if (!c) return;
-    const before = heartsOf(c.love);
-    const gain = Math.round(amount * this.boost('hearts'));
-    c.love = Math.min(BALANCE.creature.hearts[BALANCE.creature.hearts.length - 1]!, c.love + gain);
+    const before = c.love;
+    c.love = Math.min(maxLove(), before + Math.round(amount * this.boost('hearts')));
+    if (c.love === before) return;
     const hearts = heartsOf(c.love);
-    this.emit({ type: 'love', uid, amount: gain, hearts, heartUp: hearts > before });
+    this.emit({ type: 'love', uid, amount: c.love - before, hearts, heartUp: hearts > heartsOf(before) });
+  }
+
+  /** Mastery points of a charm; announces a new level. */
+  practise(element: ElementId, points: number): void {
+    const before = masteryLevel(this.s.charms[element]);
+    this.s.charms[element] += points;
+    const level = masteryLevel(this.s.charms[element]);
+    if (level > before) this.events.push({ type: 'charm.mastery', element, level });
   }
 
   // -------------------------------------------------------------- rewards
@@ -234,10 +258,8 @@ export class Engine {
           this.give(g.id, g.qty);
           break;
         case 'buttons':
-          this.wallet('buttons', g.amount, reason);
-          break;
         case 'thread':
-          this.wallet('thread', g.amount, reason);
+          this.wallet(g.type, g.amount, reason);
           break;
         case 'light':
           this.light(g.amount, 'grant');
@@ -252,19 +274,14 @@ export class Engine {
           }
           break;
         case 'creature': {
-          const creature = addCreature(this.s, {
-            speciesId: this.species(g.speciesId).id,
-            origin: 'gift',
-            realm: this.s.realm,
-            now: this.now,
-            bound,
-          });
-          const isNew = markAlbum(this.s, g.speciesId, this.now, false);
+          const { id: speciesId } = this.species(g.speciesId);
+          const creature = addCreature(this.s, { speciesId, origin: 'gift', realm: this.s.realm, now: this.now, bound });
+          const isNew = markAlbum(this.s, speciesId, this.now, false);
           this.emit({ type: 'creature.joined', creature: { ...creature }, isNew, reason });
           break;
         }
         case 'meet':
-          this.personal({ speciesId: this.species(g.speciesId).id, kind: 'stage', ring: 2, minutes: BALANCE.spawn.meetDays * 24 * 60 });
+          this.personal({ speciesId: this.species(g.speciesId).id, kind: 'stage', ring: 2, stay: 'waiting' });
           break;
         case 'seed':
           this.s.seedBox.push({
@@ -276,7 +293,7 @@ export class Engine {
           break;
         case 'pot':
           if (this.s.pots.length < BALANCE.garden.maxPots) this.s.pots.push({ id: this.s.pots.length + 1, seed: null });
-          else this.wallet('buttons', 100, reason);
+          else this.wallet('buttons', BALANCE.reward.potOverflowButtons, reason);
           break;
         case 'pass':
           this.s.passUntil = Math.max(this.s.passUntil, this.now) + g.days * DAY;
@@ -287,21 +304,37 @@ export class Engine {
 
   // -------------------------------------------------------------- personal spawns
 
+  /** Is there a place next to the player for somebody who wants to wait? */
+  hasWaitingRoom(): boolean {
+    return this.s.personal.filter((p) => p.kind !== 'stage' && isWaiting(p)).length < BALANCE.spawn.maxWaiting;
+  }
+
+  /**
+   * Places a creature next to the player. Those who pass by make room for others, those who wait never have to.
+   * Returns null when there is no room. Gifts of a stage always find a place.
+   */
   personal(spec: {
     speciesId: SpeciesId;
     kind: SpawnKind;
     ring: Ring;
-    minutes: number;
+    /** passing = some minutes, waiting = as long as it takes. */
+    stay: 'passing' | 'waiting';
     prismatic?: boolean;
     size?: PersonalSpawn['size'];
     mistShare?: number;
     stageId?: string;
-  }): PersonalSpawn {
+  }): PersonalSpawn | null {
     const s = this.s;
-    const waiting = s.personal.filter((p) => p.kind !== 'stage');
-    if (spec.kind !== 'stage' && waiting.length >= BALANCE.spawn.maxPersonal) {
-      const oldest = waiting.reduce((a, b) => (a.bornAt <= b.bornAt ? a : b));
-      s.personal = s.personal.filter((p) => p.id !== oldest.id);
+    const waits = spec.stay === 'waiting';
+    if (spec.kind !== 'stage') {
+      if (waits && !this.hasWaitingRoom()) return null;
+      const here = s.personal.filter((p) => p.kind !== 'stage');
+      if (here.length >= BALANCE.spawn.maxPersonal) {
+        const passing = here.filter((p) => !isWaiting(p));
+        if (!passing.length) return null;
+        const oldest = passing.reduce((a, b) => (a.bornAt <= b.bornAt ? a : b));
+        s.personal = s.personal.filter((p) => p.id !== oldest.id);
+      }
     }
     const n = s.nextUid++;
     const spawn: PersonalSpawn = {
@@ -313,7 +346,7 @@ export class Engine {
       size: spec.size ?? 'normal',
       placeSeed: hash32(s.id, 'place', n),
       bornAt: this.now,
-      expiresAt: this.now + spec.minutes * 60_000,
+      expiresAt: this.now + (waits ? BALANCE.spawn.waitDays * DAY : BALANCE.spawn.walkByMinutes * MINUTE),
       ...(spec.mistShare !== undefined ? { mistShare: spec.mistShare } : {}),
       ...(spec.stageId ? { stageId: spec.stageId } : {}),
     };
@@ -321,16 +354,4 @@ export class Engine {
     this.events.push({ type: 'personal.spawn', id: spawn.id, speciesId: spawn.speciesId, kind: spawn.kind });
     return spawn;
   }
-
-  /** Mastery points of a charm; announces a new level. */
-  practise(element: ElementId, points: number): void {
-    const t = BALANCE.mastery.thresholds;
-    const levelOf = (p: number): number => t.filter((x) => p >= x).length;
-    const before = levelOf(this.s.charms[element]);
-    this.s.charms[element] += points;
-    const after = levelOf(this.s.charms[element]);
-    if (after > before) this.events.push({ type: 'charm.mastery', element, level: after });
-  }
 }
-
-export const masteryLevel = (points: number): number => BALANCE.mastery.thresholds.filter((x) => points >= x).length;

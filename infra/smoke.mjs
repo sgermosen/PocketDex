@@ -1,0 +1,184 @@
+/**
+ * Does this server work? Asks it the same way as the app does. Needs only Node 22 or newer, no installation.
+ *
+ *   node infra/smoke.mjs https://play.example.com                      looks only, safe for production
+ *   node infra/smoke.mjs http://localhost:8787 --register              also creates a test family and deletes it again
+ *   node infra/smoke.mjs http://localhost --register --mail http://localhost:8025    also follows the link in the mail
+ *
+ * Ends with code 1 when something is wrong.
+ */
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { parseArgs } from 'node:util';
+
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { register: { type: 'boolean' }, mail: { type: 'string' } },
+});
+const server = positionals[0]?.replace(/\/+$/, '');
+if (!server) {
+  console.error(
+    'Which server? node infra/smoke.mjs https://play.example.com [--register] [--mail http://localhost:8025]',
+  );
+  process.exit(2);
+}
+
+// ---------------------------------------------------------------- talking to the server (packages/core/src/api.ts)
+
+const sha256 = (data) => createHash('sha256').update(data).digest();
+
+/** Signs like the app when there is a session. `again` sends an earlier request a second time. */
+async function call(method, path, { body, session, proof, again } = {}) {
+  const text = body === undefined ? '' : JSON.stringify(body);
+  const headers = { ...(text ? { 'content-type': 'application/json' } : {}), ...again };
+  if (session && !again) {
+    const timestamp = String(Date.now());
+    const nonce = randomBytes(16).toString('hex');
+    const request = [method, path, timestamp, nonce, text ? sha256(text).toString('hex') : ''].join('\n');
+    headers.authorization = `Bearer ${session.token}`;
+    headers['x-game-timestamp'] = timestamp;
+    headers['x-game-nonce'] = nonce;
+    headers['x-game-signature'] = createHmac('sha256', session.secret).update(request).digest('base64url');
+    if (proof) headers['x-game-integrity'] = devProof(sha256(request));
+  }
+  const reply = await fetch(server + path, { method, headers, ...(text ? { body: text } : {}) });
+  const answer = await reply.json().catch(() => null);
+  return { status: reply.status, answer, headers };
+}
+/** Accepted by test servers, noted but allowed by staging, refused by production. */
+const devProof = (hash) =>
+  Buffer.from(
+    JSON.stringify({
+      kind: 'dev',
+      mac: createHmac('sha256', 'mirabrilla-development-only').update(hash).digest('base64url'),
+    }),
+  ).toString('base64url');
+
+function solve({ challenge, difficulty }) {
+  for (let i = 0; ; i++) {
+    const hash = sha256(`${challenge}:${i}`);
+    let bits = 0;
+    while (bits < 256 && !(hash[bits >> 3] & (128 >> (bits & 7)))) bits++;
+    if (bits >= difficulty) return { challenge, answer: String(i) };
+  }
+}
+
+// ---------------------------------------------------------------- the checks
+
+let failures = 0;
+async function check(title, run) {
+  const start = Date.now();
+  try {
+    const detail = await run();
+    console.log(`ok      ${title}${detail ? `: ${detail}` : ''} (${Date.now() - start} ms)`);
+  } catch (error) {
+    failures++;
+    console.log(`FAILED  ${title}: ${error.cause?.message ?? error.message}`);
+  }
+}
+/** The answer when the status is the expected one. */
+function expect({ status, answer }, wanted, code) {
+  if (status !== wanted || (code && answer?.error !== code)) {
+    throw new Error(
+      `expected ${wanted}${code ? ` "${code}"` : ''}, got ${status} ${JSON.stringify(answer)?.slice(0, 200)}`,
+    );
+  }
+  return answer;
+}
+
+await check('server and database are well', async () => {
+  const health = expect(await call('GET', '/healthz'), 200);
+  if (!health.ok || !health.db) throw new Error(JSON.stringify(health));
+  return `version ${health.version}, running for ${health.uptimeS} s`;
+});
+await check('live settings', async () => `version ${expect(await call('GET', '/v1/live'), 200).live.version}`);
+await check('list of models and pictures', async () => {
+  const { packs } = JSON.parse(expect(await call('GET', '/v1/assets/manifest'), 200).payload);
+  return `${packs.length} packs, ${packs.reduce((sum, p) => sum + p.files.length, 0)} files`;
+});
+await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));
+await check('a position is refused', async () => {
+  const body = {
+    email: 'smoke@example.com',
+    password: 'x'.repeat(12),
+    deviceId: randomUUID(),
+    lat: 1.23456,
+    lng: 6.54321,
+  };
+  expect(await call('POST', '/v1/auth/login', { body }), 400, 'privacy');
+});
+
+if (options.register) {
+  const deviceId = randomUUID();
+  const email = `smoke-${randomBytes(6).toString('hex')}@example.com`;
+  const password = `smoke ${randomBytes(12).toString('hex')}`;
+  let session;
+
+  await check('a grown-up registers', async () => {
+    const challenge = expect(await call('POST', '/v1/device/challenge', { body: { deviceId } }), 200);
+    const avatar = { body: 'tall', skin: 's5', hair: 'curly', hairColor: 'black', aid: 'glasses', color: '#5c8ee6' };
+    const person = {
+      email,
+      password,
+      nickname: 'Sunny Otter',
+      avatar,
+      locale: 'en',
+      birthYear: 1985,
+      acceptTerms: true,
+    };
+    session = expect(
+      await call('POST', '/v1/auth/register', { body: { ...person, deviceId, work: solve(challenge) } }),
+      200,
+    );
+    return `${challenge.difficulty} bits of work`;
+  });
+  if (session) {
+    let first;
+    await check('a signed request works', async () => {
+      first = await call('GET', '/v1/me', { session });
+      return expect(first, 200).me.nickname;
+    });
+    await check(
+      'the same request again is refused',
+      async () => void expect(await call('GET', '/v1/me', { again: first.headers }), 401, 'replay'),
+    );
+    await check('the game state arrives', async () => {
+      const { rev } = expect(await call('GET', '/v1/player', { session }), 200);
+      const synced = expect(await call('POST', '/v1/player/sync', { session, body: { rev, commands: [] } }), 200);
+      return `revision ${synced.rev}`;
+    });
+    if (options.mail) {
+      await check('the mail arrives and its link works', async () => {
+        const token = await tokenFromMail(email);
+        expect(await call('POST', '/v1/auth/verify-email', { body: { token } }), 200);
+        const me = expect(await call('GET', '/v1/me', { session }), 200);
+        if (!me.emailVerified) throw new Error('the address is still not confirmed');
+      });
+    }
+    await check('the family is deleted again', async () => {
+      const { deleteAfter } = expect(
+        await call('DELETE', '/v1/account', { session, proof: true, body: { password } }),
+        200,
+      );
+      return `final on ${new Date(deleteAfter).toISOString().slice(0, 10)}`;
+    });
+  }
+}
+
+/** Reads the link from the mail catcher (https://mailpit.axllent.org/docs/api-v1/). */
+async function tokenFromMail(to) {
+  const catcher = options.mail.replace(/\/+$/, '');
+  for (let i = 0; i < 40; i++) {
+    const found = await (await fetch(`${catcher}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json();
+    if (found.messages?.length) {
+      const mail = await (await fetch(`${catcher}/api/v1/message/${found.messages[0].ID}`)).json();
+      const token = /[?&#/](?:token=)?([A-Za-z0-9_-]{40,})/.exec(mail.Text)?.[1];
+      if (!token) throw new Error(`no link in the mail "${mail.Subject}"`);
+      return token;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error('no mail within 20 seconds');
+}
+
+console.log(failures ? `\n${failures} checks failed` : '\nAll well');
+process.exit(failures ? 1 : 0);

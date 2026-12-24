@@ -1,0 +1,114 @@
+/** Sky, fog, sun and the light from all sides. A new mood of the same set blends in softly. */
+import { ViroDirectionalLight, ViroLightingEnvironment, ViroNode, ViroSphere } from '@reactvision/react-viro';
+import { useEffect, useRef, useState } from 'react';
+import type { AssetSource } from '../../contracts/services.ts';
+import { cameraNow } from '../camera/now.ts';
+import { director } from '../director.ts';
+import { useMade } from '../files/made.ts';
+import { loop } from '../loop.ts';
+import type { V3 } from '../math.ts';
+import { mix } from '../math.ts';
+import { place } from '../place.ts';
+import type { Vec4 } from './materials.ts';
+import { engineName, materialInUse, paint, paintAll } from './materials.ts';
+import type { Mood } from './moods.ts';
+import { paintStudio } from './studio.ts';
+import { sceneLight } from './tone.ts';
+
+const SKY_RADIUS = 420;
+const BLEND_S = 2.5;
+
+interface Values {
+  fog: Vec4;
+  shape: [from: number, to: number];
+  top: Vec4;
+  low: Vec4;
+  sun: Vec4;
+  sunColor: Vec4;
+}
+const light = (hex: string, a: number): Vec4 => [...sceneLight(hex), a];
+const valuesOf = (mood: Mood): Values => ({
+  fog: light(mood.fog.color, mood.fog.most),
+  shape: [mood.fog.from, mood.fog.to],
+  top: light(mood.sky.top, mood.sky.stars),
+  low: light(mood.sky.low, mood.sky.glass),
+  sun: [...mood.sky.sun, mood.sky.sunGlow],
+  sunColor: light(mood.sky.sunColor, 1),
+});
+const mixAll = <T extends number[]>(a: T, b: T, t: number): T => a.map((v, i) => mix(v, b[i]!, t)) as T;
+
+export interface WeatherProps {
+  mood: Mood;
+  /** Middle and width of the place that gets crisp shadows. */
+  shadowAt?: V3;
+  shadowWidth: number;
+  shadowMap: number;
+}
+
+export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: WeatherProps) {
+  const sky = useRef<ViroNode>(null);
+  const shown = useRef<Values | null>(null);
+  const studio = useMade(`studio-${mood.name.replace(/[^a-z0-9-]/gi, '')}.hdr`, () => paintStudio(mood.studio));
+  // the old light stays until the new one is there
+  const [environment, setEnvironment] = useState<AssetSource | null>(null);
+  useEffect(() => {
+    if (studio) setEnvironment(studio);
+  }, [studio]);
+
+  useEffect(() => {
+    const [from, to] = [shown.current, valuesOf(mood)];
+    let t = from ? 0 : 1;
+    const leave = materialInUse('sky');
+    const stop = loop.onFrame(({ dt, time }) => {
+      place(sky, cameraNow.position);
+      t = Math.min(1, t + dt / BLEND_S);
+      const now: Values = !from || t >= 1 ? to : { fog: mixAll(from.fog, to.fog, t), shape: mixAll(from.shape, to.shape, t), top: mixAll(from.top, to.top, t), low: mixAll(from.low, to.low, t), sun: mixAll(from.sun, to.sun, t), sunColor: mixAll(from.sunColor, to.sunColor, t) };
+      shown.current = now;
+      paintAll('stage_fog', now.fog);
+      paintAll('stage_fog_shape', [...now.shape, 0, time % 3600]);
+      paint('sky', 'stage_sky_top', now.top);
+      paint('sky', 'stage_sky_low', now.low);
+      paint('sky', 'stage_sun', now.sun);
+      paint('sky', 'stage_sun_color', now.sunColor);
+    });
+    return () => {
+      stop();
+      leave();
+    };
+  }, [mood]);
+
+  const { key } = mood;
+  const far = shadowWidth * 1.6;
+  const from: V3 = [shadowAt[0] + key.from[0] * far, shadowAt[1] + key.from[1] * far, shadowAt[2] + key.from[2] * far];
+  return (
+    <>
+      {environment ? <ViroLightingEnvironment source={environment as { uri: string }} /> : null}
+      <ViroDirectionalLight
+        color={key.color}
+        intensity={key.intensity}
+        direction={[-key.from[0], -key.from[1], -key.from[2]]}
+        castsShadow={shadowMap > 0}
+        shadowMapSize={Math.max(512, shadowMap)}
+        shadowOpacity={key.shadow}
+        shadowOrthographicSize={shadowWidth}
+        shadowOrthographicPosition={from}
+        shadowNearZ={far * 0.2}
+        shadowFarZ={far * 2.4}
+        shadowBias={0.004}
+      />
+      <ViroNode ref={sky}>
+        <ViroSphere
+          radius={SKY_RADIUS}
+          facesOutward={false}
+          widthSegmentCount={32}
+          heightSegmentCount={20}
+          materials={[engineName('sky')]}
+          renderingOrder={-1000}
+          shadowCastingBitMask={0}
+          lightReceivingBitMask={0}
+          ignoreEventHandling
+        />
+      </ViroNode>
+    </>
+  );
+}

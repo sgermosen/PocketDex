@@ -14,6 +14,9 @@ export function heartsOf(love: number): number {
   return hearts;
 }
 
+/** Friendship points of somebody with five full hearts. More never fit in. */
+export const maxLove = (): number => BALANCE.creature.hearts.at(-1)!;
+
 /** Friendship towards the next heart, 0-1. 1 when all hearts are full. */
 export function heartProgress(love: number): number {
   const steps = BALANCE.creature.hearts;
@@ -46,7 +49,14 @@ export const levelCost = (level: number): { thread: number; buttons: number } =>
 });
 
 /** Creatures cannot be more than this ahead of their keeper. */
-export const levelLimit = (keeperLevel: number): number => Math.min(BALANCE.creature.maxLevel, 5 + keeperLevel * 2);
+export const levelLimit = (keeperLevel: number): number =>
+  Math.min(BALANCE.creature.maxLevel, BALANCE.creature.levelLimitBase + keeperLevel * BALANCE.creature.levelLimitPerKeeper);
+
+/** Level of a creature that joins on a walk: farther out and later on they bring more along. */
+export const joinLevel = (keeperLevel: number, ring: number): number => {
+  const { joinPerRing, joinPerKeeperLevels } = BALANCE.creature;
+  return Math.min(levelLimit(keeperLevel), 1 + ring * joinPerRing + Math.floor(keeperLevel / joinPerKeeperLevels));
+};
 
 export interface GlowUpCheck {
   glowUp: GlowUp;
@@ -99,10 +109,15 @@ export interface NewCreature {
   bound?: boolean;
 }
 
+/** Short, and different for every creature of every player. */
+export function newUid(state: PlayerState): string {
+  const n = state.nextUid++;
+  return `${n.toString(36)}-${hash32(state.id, 'uid', n).toString(36)}`;
+}
+
 /** Adds a creature to the (draft) state and returns it. */
 export function addCreature(state: PlayerState, spec: NewCreature): Creature {
-  const n = state.nextUid++;
-  const uid = `${n.toString(36)}-${hash32(state.id, 'uid', n).toString(36)}`;
+  const uid = newUid(state);
   const creature: Creature = {
     uid,
     speciesId: spec.speciesId,

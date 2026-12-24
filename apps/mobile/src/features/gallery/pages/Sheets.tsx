@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Button, Icon, Page, Portrait, Row, Rows, Sheet, SPACE, Tag, Toggle, Words } from '../../../ui/index.ts';
+import { RoomProvider } from '../../../ui/surfaces/room.ts';
+import { friends } from './samples.ts';
+
+const IN_SHEET = { kind: 'sheet', top: 0, bottom: 0 } as const;
+
+export function Sheets() {
+  const [open, setOpen] = useState<'small' | 'long' | null>('small');
+  const [shown, setShown] = useState<'small' | 'long'>('small');
+  const [music, setMusic] = useState(true);
+  const show = (which: 'small' | 'long'): void => {
+    setShown(which);
+    setOpen(which);
+  };
+  const close = (): void => setOpen(null);
+  return (
+    <View style={styles.scene}>
+      <View style={styles.middle}>
+        <Button label="A friend" icon="heart" onPress={() => show('small')} testID="sheet-small" />
+        <Button label="A long list" icon="settings" kind="secondary" onPress={() => show('long')} testID="sheet-long" />
+      </View>
+      <RoomProvider value={IN_SHEET}>
+        <Sheet key={shown} open={open === shown} onClose={close}>
+          {shown === 'small' ? (
+            <Page title="Snoozle" icon="tab-garden" onBack={close} backSign="close" footer={<Button label="Take a walk together" icon="steps" size="big" wide />}>
+              <View style={styles.friend}>
+                <Portrait species={friends[2]!} size={128} element rarity />
+                <View style={styles.words}>
+                  <Tag label="Dream" icon="badge-dream" colour="#4d56a8" />
+                  <Words>It sleeps with one eye open and dreams with the other.</Words>
+                </View>
+              </View>
+            </Page>
+          ) : (
+            <Page title="Settings" icon="settings" onBack={close} backSign="close">
+              {['Sound', 'Comfort', 'This phone', 'About'].map((group) => (
+                <View key={group} style={styles.group}>
+                  <Words kind="heading">{group}</Words>
+                  <Rows>
+                    <Row icon="sign-music" title="Music" end={<Toggle label="Music" value={music} onChange={setMusic} />} />
+                    <Row icon="sign-sound" title="Sounds" text="Steps, voices, small surprises" onPress={() => undefined} />
+                    <Row picture={<Icon name="parents" size={40} />} title="For grown-ups" onPress={() => undefined} />
+                  </Rows>
+                </View>
+              ))}
+            </Page>
+          )}
+        </Sheet>
+      </RoomProvider>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  scene: { flex: 1 },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  friend: { flexDirection: 'row', gap: SPACE.normal, alignItems: 'center' },
+  words: { flex: 1, gap: SPACE.small },
+  group: { gap: SPACE.small },
+});

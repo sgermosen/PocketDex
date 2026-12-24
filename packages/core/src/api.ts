@@ -17,6 +17,80 @@ export interface ApiError {
   problems?: Array<{ level: 'error' | 'warning'; where: string; message: string }>;
 }
 
+/** Values of ApiError.error that a client can react to. A refused game command carries its GameErrorCode instead. */
+export const API_ERROR_CODES = [
+  // --- the request itself
+  /** 400: does not have the expected form. */
+  'invalid',
+  /** 400: contains something that looks like a position. */
+  'privacy',
+  /** 413 */
+  'tooLarge',
+  /** 404 */
+  'notFound',
+  /** 409: something changed in the meantime, load it again. */
+  'conflict',
+  /** 429: wait `retryAfter` seconds. */
+  'slowDown',
+  /** 503: try again in a moment. */
+  'busy',
+  /** 500: our mistake. The message contains a reference for the log. */
+  'internal',
+  // --- session and device
+  /** 401: log in again. */
+  'session',
+  /** 401: the clock of the phone is wrong. Take the time from the Date header of this reply and sign again. */
+  'clock',
+  /** 401 */
+  'signature',
+  /** 401: this nonce was used before. */
+  'replay',
+  /** 403: needs a proof of the genuine app on a genuine device. */
+  'integrity',
+  /** 403: the challenge is unknown, used or too old. Ask for a new one. */
+  'challenge',
+  /** 403: a solved work challenge is missing or wrong. */
+  'work',
+  /** 403: paused by the support team. Export and deletion still work. */
+  'suspended',
+  // --- accounts (adult-only routes answer 'parentOnly')
+  /** 401: address or password is wrong. */
+  'credentials',
+  /** 403: the age gate said no. */
+  'notAdult',
+  /** 409: this address cannot be used for a new account. */
+  'emailTaken',
+  /** 400: too short or too common. */
+  'weakPassword',
+  /** 403: the grown-up has to confirm the email address first. */
+  'emailUnverified',
+  /** 400: the link from the email is wrong, used or too old. */
+  'token',
+  /** 403: the pairing code or invitation is wrong, used or too old. */
+  'code',
+  /** 409 */
+  'familyFull',
+  // --- guest progress
+  /** 409: only once per player. */
+  'alreadyImported',
+  /** 422: this save cannot be from the real game. */
+  'importRefused',
+  // --- family store
+  /** 403: purchases are switched off for this family. */
+  'purchasesOff',
+  /** 403: would go over the monthly limit. */
+  'monthlyCap',
+  /** 409: not on sale, already owned or bought often enough. */
+  'offerUnavailable',
+  /** 422: the store says that this receipt is not valid for this order. */
+  'receiptRefused',
+  /** 409: this receipt already paid for something else. */
+  'receiptUsed',
+  /** 503: the store is not reachable or the payment is still pending. Try again after `retryAfter` seconds. */
+  'receiptPending',
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+
 // ---------------------------------------------------------------- request signing and device integrity
 
 /**
@@ -66,6 +140,12 @@ export type IntegrityProof =
    * Only accepted while the server runs with INTEGRITY_MODE=dev (containers, tests, web harness).
    */
   | { kind: 'dev'; mac: string };
+
+/**
+ * Key of the 'dev' proof as long as INTEGRITY_DEV_KEY is not set, so that app, tests and server agree without setup.
+ * It protects nothing: the server refuses to start in staging and production while dev proofs are accepted.
+ */
+export const DEV_INTEGRITY_KEY = 'mirabrilla-development-only';
 
 /** verified = proven by Apple or Google. basic = solved a work challenge only. */
 export type DeviceTrust = 'verified' | 'basic';
@@ -126,6 +206,9 @@ export interface SessionInfo {
   role: MemberRole;
 }
 
+/** Characters of a password. Longer is better than complicated. */
+export const PASSWORD_LENGTH = { min: 10, max: 128 } as const;
+
 /** Only grown-ups register. Kids never give an email. */
 export interface RegisterRequest {
   email: string;
@@ -167,6 +250,8 @@ export interface MeResponse {
   /** Code that friends can type; approved by a grown-up. */
   friendCode: string;
   pendingApprovals: number;
+  /** Set while the account waits for its deletion. 'POST /v1/account/keep' takes it back. */
+  deleteAfter?: number;
 }
 
 // ---------------------------------------------------------------- game state

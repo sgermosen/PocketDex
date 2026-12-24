@@ -1,0 +1,52 @@
+/** Throws away what nobody needs any more. Data that is not there cannot be stolen. */
+import { DAY } from '@game/core';
+import { addDays, utcDay } from '../lib/clock.ts';
+import type { Base } from '../services/base.ts';
+import { forgetExpiredSessions } from '../services/sessions.ts';
+import { forgetOldCommands } from '../services/sync.ts';
+
+/** How long the family report and the metrics may look back. */
+const REPORT_DAYS = 400;
+const SIGNAL_DAYS = 180;
+/** Phones without a session: long enough to register again after a holiday. */
+const DEVICE_DAYS = 60;
+
+/** Every few minutes: things with a time of their own. */
+export async function removeExpired({ db, clock }: Base): Promise<string> {
+  const now = clock.now();
+  let rows = 0;
+  for (const table of ['challenges', 'nonces', 'pair_codes', 'email_tokens'])
+    rows += (await db.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [now])).count;
+  rows += (await db.query('DELETE FROM attempts WHERE reset_at <= $1', [now])).count;
+  rows += (await forgetExpiredSessions(db, now)).count;
+  rows += (await forgetOldCommands(db, now)).count;
+  return `${rows} expired rows removed`;
+}
+
+/** Once a day: things that were useful for some months. */
+export async function removeOld({ db, clock }: Base): Promise<string> {
+  const now = clock.now();
+  const today = utcDay(now);
+  const { count: days } = await db.query('DELETE FROM player_days WHERE day < $1', [addDays(today, -REPORT_DAYS)]);
+  const { count: signals } = await db.query('DELETE FROM signals WHERE at < $1', [now - SIGNAL_DAYS * DAY]);
+  const { count: seeds } = await db.query('DELETE FROM family_seeds WHERE day < $1', [addDays(today, -30)]);
+  const { count: devices } = await db.query(
+    'DELETE FROM devices d WHERE last_day < $1 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.device_id = d.id)',
+    [addDays(today, -DEVICE_DAYS)],
+  );
+  return `${days} days, ${signals} signals, ${seeds} seeds and ${devices} devices removed`;
+}
+
+/** Seeds of the next days for everybody who has played lately, so that the first request of a morning is quick. */
+export async function prepareSeeds({ db, clock }: Base): Promise<string> {
+  const today = utcDay(clock.now());
+  // the first 32 bits of a random UUID are random bits of the operating system
+  const { count } = await db.query(
+    `INSERT INTO family_seeds (family_id, day, seed)
+     SELECT f.id, d.day, ('x' || left(gen_random_uuid()::TEXT, 8))::BIT(32)::BIGINT
+     FROM families f CROSS JOIN unnest($1::DATE[]) AS d (day) WHERE f.last_day >= $2
+     ON CONFLICT DO NOTHING`,
+    [[0, 1, 2, 3].map((n) => addDays(today, n)), addDays(today, -14)],
+  );
+  return `${count} seeds prepared`;
+}

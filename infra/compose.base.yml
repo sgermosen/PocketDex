@@ -1,0 +1,123 @@
+# Building blocks of compose.staging.yml and compose.production.yml. This file is not started by itself.
+#
+# Every container runs without extra rights and with a read-only file system; only the named places can be written.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-locked: &locked
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+
+services:
+  # Front door: certificate, compression, load balancing.
+  caddy:
+    <<: *locked
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN}}
+      ADMIN_NETWORKS: ${ADMIN_NETWORKS:-0.0.0.0/0 ::/0}
+      CLOSED_PATHS: ${CLOSED_PATHS:-/nothing-is-closed}
+    ports:
+      - ${HTTP_PORT:-80}:80
+      - ${HTTPS_PORT:-443}:443
+      - ${HTTPS_PORT:-443}:443/udp
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    deploy: { resources: { limits: { cpus: "1", memory: 256M } } }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 1s
+
+  # The game server. Settings come from the .env file, secrets from files (infra/docker/game.sh reads them).
+  server:
+    <<: *locked
+    image: ${SERVER_IMAGE:-mirabrilla-server}
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    init: true
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      ADMIN_ORIGIN: https://${DOMAIN}
+      # the password is a secret of its own, see "pgpassword"
+      DATABASE_URL: ${DATABASE_URL:-postgres://mirabrilla@db:5432/mirabrilla}
+      DATA_DIR: /data
+      TRUST_PROXY: "1"
+    volumes: [game-data:/data]
+    tmpfs: [/tmp]
+    deploy: { resources: { limits: { cpus: "1", memory: 768M } } }
+    stop_grace_period: 30s
+
+  # PostgreSQL. The builtin locale does not depend on the operating system, so the image can change without
+  # rebuilding indexes. Values of queries are never written to the log.
+  db:
+    <<: *locked
+    image: postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8
+    command:
+      - postgres
+      - --shared_buffers=${DB_SHARED_BUFFERS:-256MB}
+      - --max_connections=100
+      - --log_min_duration_statement=1000
+      - --log_parameter_max_length=0
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    tmpfs: [/run/postgresql, /tmp]
+    shm_size: 256m
+    deploy: { resources: { limits: { cpus: "2", memory: "${DB_MEMORY:-1G}" } } }
+    stop_grace_period: 60s
+    healthcheck:
+      # over TCP: during the very first start PostgreSQL only listens on a local socket
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=mirabrilla, --dbname=mirabrilla]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  # Encrypted backups, see infra/backup/backup.sh.
+  backup:
+    <<: *locked
+    image: mirabrilla-backup
+    build: ./backup
+    environment:
+      PGPASSWORD_FILE: /run/secrets/db_password
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-6}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    tmpfs: [/tmp]
+    deploy: { resources: { limits: { cpus: "1", memory: 256M } } }
+
+  # Your own copy of a piece of OpenStreetMap, only with `--profile maps`. The first start takes hours.
+  maps:
+    image: wiktorn/overpass-api:v0.7.62.11@sha256:aa5f8e2a62ab89fc866ae0b6911166757551a5d2c9d072faa235a71781fd2ec9
+    profiles: [maps]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      OVERPASS_MODE: init
+      OVERPASS_META: "no"
+      OVERPASS_PLANET_URL: ${MAPS_EXTRACT_URL:-}
+      OVERPASS_DIFF_URL: ${MAPS_UPDATES_URL:-}
+      # Geofabrik delivers .pbf, Overpass reads .bz2
+      OVERPASS_PLANET_PREPROCESS: mv /db/planet.osm.bz2 /db/planet.osm.pbf && osmium cat -o /db/planet.osm.bz2 /db/planet.osm.pbf && rm /db/planet.osm.pbf
+      OVERPASS_USE_AREAS: "false"
+      OVERPASS_UPDATE_SLEEP: "86400"
+      OVERPASS_STOP_AFTER_INIT: "false"
+      # both game servers may ask the same question at the same time
+      OVERPASS_ALLOW_DUPLICATE_QUERIES: "yes"
+    volumes: [maps-data:/db]

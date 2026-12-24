@@ -1,0 +1,39 @@
+/**
+ * All areas of the API. Another area adds one line to AREAS:
+ *
+ *   export const friendRoutes: Area = ({ app, router, services }) => { router.route('GET /v1/friends', { ... }); };
+ */
+import type { FastifyInstance } from 'fastify';
+import type { Router } from '../http/route.ts';
+import type { Services } from '../services/index.ts';
+import { accountRoutes } from './account.ts';
+import { authRoutes } from './auth.ts';
+import { deviceRoutes } from './device.ts';
+import { familyRoutes } from './family.ts';
+import { linkPages } from './links.ts';
+import { playerRoutes } from './player.ts';
+import { publicRoutes } from './public.ts';
+import { shopRoutes } from './shop.ts';
+
+export interface AreaParts {
+  app: FastifyInstance;
+  router: Router;
+  services: Services;
+}
+/** Registers the routes, jobs and exporters of one area. May wait for something, for example a plugin. */
+export type Area = (parts: AreaParts) => void | Promise<void>;
+
+const AREAS: readonly Area[] = [
+  publicRoutes,
+  linkPages,
+  deviceRoutes,
+  authRoutes,
+  familyRoutes,
+  accountRoutes,
+  playerRoutes,
+  shopRoutes,
+];
+
+export async function registerAreas(parts: AreaParts): Promise<void> {
+  for (const area of AREAS) await area(parts);
+}

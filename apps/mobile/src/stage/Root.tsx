@@ -1,0 +1,83 @@
+/** What the engine shows: one camera, one clock and the set that the director asks for. */
+import { ViroCamera, ViroGameLoop, ViroNode, ViroScene } from '@reactvision/react-viro';
+import { useEffect, useRef, useState } from 'react';
+import { useStore } from 'zustand';
+import type { StageScene } from '../contracts/stage.ts';
+import { cameraNow } from './camera/now.ts';
+import { rig } from './camera/rig.ts';
+import { poseOf } from './camera/shots.ts';
+import { director } from './director.ts';
+import { burst, Effects } from './effects/Effects.tsx';
+import { CONFETTI } from './effects/recipes.ts';
+import { loop } from './loop.ts';
+import { place, turn } from './place.ts';
+import { EncounterScene } from './scenes/EncounterScene.tsx';
+import { TitleScene } from './scenes/TitleScene.tsx';
+
+function StageSet({ scene }: { scene: StageScene }) {
+  switch (scene.kind) {
+    case 'title':
+      return <TitleScene scene={scene} />;
+    case 'encounter':
+      return <EncounterScene scene={scene} />;
+    default:
+      return null;
+  }
+}
+
+/** Runs only while somebody can see the stage; scene changes go on so that the next set is ready. */
+const everyFrame = ({ dt }: { dt: number }): void => {
+  if (!Number.isFinite(dt)) return;
+  director.step(dt * 1000);
+  if (!director.store.getState().covered) loop.run(dt);
+};
+
+export function Root() {
+  const scene = useStore(director.store, (state) => state.scene);
+  const visit = useStore(director.store, (state) => state.visit);
+  const covered = useStore(director.store, (state) => state.covered);
+  const away = useStore(director.store, (state) => state.away);
+  const camera = useRef<ViroCamera>(null);
+  const [fov, setFov] = useState(cameraNow.fov);
+
+  useEffect(
+    () =>
+      loop.onFrame(({ dt }) => {
+        const shot = rig.step(dt);
+        const pose = poseOf(shot, cameraNow.screen, director.store.getState().margins);
+        cameraNow.position = pose.position;
+        cameraNow.rotation = pose.rotation;
+        place(camera, pose.position);
+        turn(camera, pose.rotation);
+        if (Math.abs(cameraNow.fov - pose.fov) > 0.05) {
+          cameraNow.fov = pose.fov;
+          setFov(pose.fov);
+        }
+      }),
+    [],
+  );
+  useEffect(
+    () =>
+      director.onCue((cue) => {
+        if (cue.cue === 'shake') rig.shake(cue.strength);
+        else if (cue.cue === 'confetti') {
+          const { target, distance } = rig.shot;
+          burst({ recipe: CONFETTI, at: [target[0], target[1] - distance * 0.28, target[2]], height: distance * 0.24 });
+        }
+      }),
+    [],
+  );
+
+  return (
+    <ViroScene>
+      <ViroGameLoop onUpdate={everyFrame} />
+      <ViroCamera ref={camera} active fieldOfView={fov} />
+      {away ? null : (
+        <ViroNode key={visit} visible={!covered}>
+          <StageSet scene={scene} />
+          <Effects />
+        </ViroNode>
+      )}
+    </ViroScene>
+  );
+}

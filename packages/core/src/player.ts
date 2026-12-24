@@ -1,12 +1,14 @@
 /** Creating, migrating and levelling a player. */
-import type { AgeBand, ElementId, RealmId } from './ids.ts';
-import type { GameContent, RealmDef } from './content-types.ts';
-import type { DayCounters, PlayerState, Profile, RealmProgress, SafetySettings, StageProgress } from './state.ts';
-import { ELEMENTS } from './ids.ts';
-import { DEFAULT_AVATAR } from './look.ts';
-import { SCHEMA_VERSION } from './state.ts';
+
 import { BALANCE, KID_BANDS } from './balance.ts';
+import type { GameContent, RealmDef } from './content-types.ts';
+import type { AgeBand, ElementId, RealmId } from './ids.ts';
+import { AGE_BANDS, ELEMENTS } from './ids.ts';
+import { DEFAULT_AVATAR, dressedAs } from './look.ts';
+import { isNickname, nickname } from './nicknames.ts';
 import { hash32 } from './rng.ts';
+import type { DayCounters, PlayerState, Profile, RealmProgress, SafetySettings, StageProgress } from './state.ts';
+import { SCHEMA_VERSION } from './state.ts';
 
 /** Keeper XP needed to go from `level` to `level + 1`. */
 export const xpToNext = (level: number): number => BALANCE.xp.forLevel(level);
@@ -90,15 +92,25 @@ export const firstRealm = (content: GameContent): RealmDef => {
   return realm;
 };
 
-/** Profile fields that a grown-up fills in; everything else has a default. */
-export function newProfile(patch: Partial<Profile> = {}): Profile {
-  const ageBand = patch.ageBand ?? 'kid';
+export const HELPERS = ['little', 'classic', 'explorer'] as const;
+export const helperFor = (ageBand: AgeBand): Profile['helper'] =>
+  ageBand === 'little' ? 'little' : ageBand === 'kid' ? 'classic' : 'explorer';
+
+export const isLocale = (text: unknown): text is string =>
+  typeof text === 'string' && /^[a-z]{2}(-[A-Z]{2})?$/.test(text);
+
+/**
+ * Profile fields that a grown-up fills in; everything else has a default. Whatever is not on offer is left out:
+ * the nickname and the figure are seen by other families.
+ */
+export function newProfile(patch: Partial<Profile> = {}, seed = 0): Profile {
+  const ageBand = AGE_BANDS.includes(patch.ageBand!) ? patch.ageBand! : 'kid';
+  const wanted = Object.entries({ ...patch.avatar }).filter(([part, v]) => dressedAs(DEFAULT_AVATAR, { [part]: v }));
   return {
-    nickname: 'Little Lantern',
-    avatar: DEFAULT_AVATAR,
-    locale: 'en',
-    helper: ageBand === 'little' ? 'little' : ageBand === 'kid' ? 'classic' : 'explorer',
-    ...patch,
+    nickname: isNickname(patch.nickname) ? patch.nickname : nickname(seed),
+    avatar: { ...DEFAULT_AVATAR, ...dressedAs(DEFAULT_AVATAR, Object.fromEntries(wanted)) },
+    locale: isLocale(patch.locale) ? patch.locale : 'en',
+    helper: HELPERS.includes(patch.helper!) ? patch.helper! : helperFor(ageBand),
     ageBand,
   };
 }
@@ -113,7 +125,7 @@ export interface NewPlayer {
 
 /** A fresh player. The first 'tick' fills in the day, quests and seeds. */
 export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
-  const profile = newProfile(spec.profile);
+  const profile = newProfile(spec.profile, hash32(spec.id, 'nickname'));
   const first = firstRealm(content);
   const realms: Record<RealmId, RealmProgress> = {};
   for (const r of content.realms) realms[r.id] = newRealmProgress(r.id === first.id);
@@ -132,7 +144,7 @@ export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
     profile,
     xp: 0,
     level: 1,
-    wallet: { buttons: 50, thread: 40 },
+    wallet: { ...BALANCE.start },
     light: { current: BALANCE.light.start, carryMeters: 0 },
     bag: {},
     wardrobe: { owned: content.cosmetics.filter((c) => c.source === 'starter').map((c) => c.id), equipped: {} },
@@ -149,8 +161,8 @@ export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
     encounter: null,
     trails: [],
     personal: [],
-    nextWalkBy: 60,
-    nextWell: 220,
+    nextWalkBy: BALANCE.spawn.firstWalkByM,
+    nextWell: BALANCE.well.firstWalkWellM,
     walkWell: null,
     chime: null,
     boosts: [],
@@ -186,39 +198,44 @@ export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
   };
 }
 
+/** Hermes has no structuredClone; the state is plain JSON by design. */
+const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+type Plain = Record<string, unknown>;
+const isPlain = (v: unknown): v is Plain => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Groups whose fields all have to exist, unlike lists and look-ups that may be empty. */
+const GROUPS = ['wallet', 'light', 'day', 'trail', 'stats', 'safety', 'quests', 'wardrobe', 'charms', 'profile'] as const;
+
 /**
- * Brings an older save to the current schema and adds realms that were released since.
- * Never removes anything a player owns.
+ * Brings an older save to the current schema: adds what is new since then, globes included, and forgets creatures
+ * on the map that do not exist any more. Never removes anything a player owns.
  */
 export function migrate(state: PlayerState, content: GameContent): PlayerState {
-  const next = structuredCloneSafe(state);
-  next.schema = SCHEMA_VERSION;
-  const cleared = new Set(Object.entries(next.realms).filter(([, p]) => p.cleared).map(([id]) => id));
+  const old = copyOf(state);
+  const { ageBand } = newProfile(old.profile);
+  const blank = newPlayer(content, { id: old.id, now: old.createdAt, guest: !!old.guest, profile: { ageBand } });
+  const next: PlayerState = { ...blank, ...old, schema: SCHEMA_VERSION };
+  for (const group of GROUPS) {
+    Object.assign(next, { [group]: { ...(blank[group] as object), ...(isPlain(old[group]) ? old[group] : {}) } });
+  }
+
+  const cleared = new Set(
+    Object.entries(next.realms)
+      .filter(([, p]) => p.cleared)
+      .map(([id]) => id),
+  );
   const first = firstRealm(content);
   for (const r of content.realms) {
     next.realms[r.id] ??= newRealmProgress(false);
     if (r.id === first.id || (r.unlockAfter && cleared.has(r.unlockAfter))) next.realms[r.id]!.unlocked = true;
   }
   if (!content.realmById.has(next.realm)) next.realm = first.id;
-  return next;
-}
 
-/** Hermes has no structuredClone; the state is plain JSON by design. */
-const structuredCloneSafe = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
-/**
- * Turns guest progress into account progress. Creatures become `bound`, so invented ones can never be traded.
- */
-export function adoptGuest(state: PlayerState, id: string, content: GameContent): PlayerState {
-  const next = migrate(state, content);
-  next.id = id;
-  next.guest = false;
-  next.seeds = {};
-  next.encounter = null;
-  next.personal = [];
-  next.trails = [];
-  next.outing = null;
-  next.passUntil = 0;
-  for (const c of Object.values(next.creatures)) c.bound = true;
+  const exists = (x: { speciesId: string }): boolean => content.speciesById.has(x.speciesId);
+  if (next.encounter && !exists(next.encounter)) next.encounter = null;
+  next.personal = next.personal.filter(exists);
+  next.trails = next.trails.filter(exists);
+  next.seedBox = next.seedBox.filter(exists);
+  for (const pot of next.pots) if (pot.seed && !exists(pot.seed)) pot.seed = null;
   return next;
 }

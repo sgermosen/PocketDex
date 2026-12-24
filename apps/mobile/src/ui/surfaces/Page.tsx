@@ -1,0 +1,68 @@
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { IconName } from '../icons/names.ts';
+import { colours } from '../theme/colours.ts';
+import { Ink } from '../theme/theme.tsx';
+import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
+import { useRoom } from './room.ts';
+import type { ScreenHeaderProps } from './ScreenHeader.tsx';
+import { ScreenHeader } from './ScreenHeader.tsx';
+
+export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
+  icon?: IconName;
+  /** clear = the 3D picture stays visible behind the content; paper = a calm page (album, settings, grown-ups). */
+  ground?: 'clear' | 'paper';
+  /** false for pages with their own list or gestures. */
+  scroll?: boolean;
+  /** The one big next step. Stays at the bottom while the page scrolls. */
+  footer?: React.ReactNode;
+  testID?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Frame of a full screen or of a sheet: safe edges, header, scrolling content, next step at the bottom. In a sheet it
+ * takes only the height it needs. The space for HUD and tab bar is added by itself.
+ */
+export function Page({ title, icon, ground = 'clear', scroll = true, footer, testID, children, ...header }: PageProps) {
+  const insets = useSafeAreaInsets();
+  const room = useRoom();
+  const sheet = room.kind === 'sheet';
+  const top = sheet ? 0 : insets.top + room.top + SPACE.small;
+  const bottom = (sheet ? 0 : room.bottom || insets.bottom) + SPACE.normal;
+  const body = (
+    <View style={[styles.column, !scroll && styles.fill]}>
+      {title ? <ScreenHeader title={title} {...(icon ? { icon } : {})} {...header} /> : null}
+      {children}
+    </View>
+  );
+  const content = scroll ? (
+    <ScrollView
+      style={sheet ? styles.shrink : styles.fill}
+      contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom }]}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {body}
+    </ScrollView>
+  ) : (
+    <View style={[styles.fill, styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom }]}>{body}</View>
+  );
+  return (
+    <View testID={testID} style={[sheet ? styles.shrink : styles.fill, ground === 'paper' && !sheet && styles.paper]}>
+      <Ink value={colours.ink}>
+        {content}
+        {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
+      </Ink>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  paper: { backgroundColor: colours.paper },
+  content: { paddingHorizontal: SPACE.normal, alignItems: 'center' },
+  column: { width: '100%', maxWidth: READING_WIDTH, gap: SPACE.normal },
+  footer: { width: '100%', maxWidth: READING_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.normal, paddingTop: SPACE.small, gap: SPACE.small },
+});

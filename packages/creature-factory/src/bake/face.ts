@@ -1,0 +1,254 @@
+import type { Assembly, Piece } from '../assemble.ts';
+import type { Patch } from '../geometry/patch.ts';
+import type { FaceSpec, StickerSpec } from '../look/types.ts';
+import type { ColorLookup, Rgb } from '../paint/color.ts';
+import { css } from '../paint/color.ts';
+import { drawEye, type EyeArt, type EyeFrame, socketOf } from '../paint/eyes.ts';
+import { CHEEK, drawCheekMarks, drawMouth } from '../paint/mouths.ts';
+import { paintLayers } from '../paint/patterns.ts';
+import { type Canvas2d, Pen } from '../paint/pen.ts';
+import { type Airbrush, airbrush } from './airbrush.ts';
+import { makeCanvas } from './image.ts';
+import { PADDING, type Placed, pack } from './packing.ts';
+
+/** Thin painted layers on the skin: the exchangeable faces and free stickers. */
+export const EXPRESSIONS = ['open', 'blink', 'happy', 'sad', 'grumpy', 'asleep', 'wow', 'talk'] as const;
+/** "wink" is only made for creatures whose trick needs it. */
+export type Expression = (typeof EXPRESSIONS)[number] | 'wink';
+
+/** A patch with its window on the sticker texture: [u0, v0, u1, v1], v grows downwards. */
+export interface Decal {
+  patch: Patch;
+  host: Piece;
+  window: number[];
+}
+
+export interface FaceSheet {
+  texture: Canvas2d;
+  /** The pieces of every expression; positions are the same, only the windows differ. */
+  faces?: Map<Expression, Decal[]>;
+  /** Always visible: freckles and free stickers. */
+  decals: Decal[];
+  /** Soft paint for the skin: blush and the shade around the eyes. */
+  brushes: Airbrush[];
+  /** The part that carries the face. */
+  host?: Piece;
+}
+
+const EYES_OF: Record<Expression, EyeFrame> = {
+  open: 'open',
+  blink: 'closed',
+  happy: 'happy',
+  sad: 'sad',
+  grumpy: 'grumpy',
+  asleep: 'closed',
+  wow: 'wow',
+  talk: 'open',
+  wink: 'open',
+};
+const INK = '#33202c';
+const GLOW = '#c98a5a';
+const EYE_PIXELS = 148;
+const MOUTH_PIXELS = 100;
+const MIRRORED: readonly EyeFrame[] = ['closed', 'happy'];
+
+interface Job {
+  w: number;
+  h: number;
+  draw(ctx: Canvas2d, w: number, h: number): void;
+}
+
+/** Collects pictures, packs them once at the end and hands out their windows. */
+class Sheet {
+  readonly #jobs: Job[] = [];
+  readonly #known = new Map<string, number>();
+
+  add(key: string, w: number, h: number, draw: Job['draw']): number {
+    const known = this.#known.get(key);
+    if (known !== undefined) return known;
+    this.#jobs.push({ w, h, draw });
+    this.#known.set(key, this.#jobs.length - 1);
+    return this.#jobs.length - 1;
+  }
+
+  paint(largest: number): { texture: Canvas2d; window(job: number, flip?: boolean): number[] } {
+    const { width, height, places } = pack(this.#jobs, largest);
+    const texture = makeCanvas(width, height);
+    this.#jobs.forEach(({ draw }, i) => {
+      const at = places[i];
+      texture.save();
+      texture.beginPath();
+      texture.rect(at.x - PADDING / 2, at.y - PADDING / 2, at.w + PADDING, at.h + PADDING);
+      texture.clip();
+      texture.translate(at.x, at.y);
+      draw(texture, at.w, at.h);
+      texture.restore();
+    });
+    const window = (job: number, flip = false): number[] => {
+      const at: Placed = places[job];
+      const [left, right] = [at.x / width, (at.x + at.w) / width];
+      return [flip ? right : left, at.y / height, flip ? left : right, (at.y + at.h) / height];
+    };
+    return { texture, window };
+  }
+}
+
+function eyeArt(assembly: Assembly, face: FaceSpec, color: ColorLookup): EyeArt & { size: number; dy: number } {
+  const eye = { kind: 'oval', size: 0.2, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
+  const hostId = Array.isArray(face.on) ? face.on[0] : (face.on ?? 'body');
+  const hostColour = assembly.byId.get(hostId)?.[0].spec.c ?? 'a';
+  const skin = face.skin ?? (Array.isArray(hostColour) ? hostColour[1] : hostColour);
+  return {
+    kind: eye.kind,
+    shape: eye.shape,
+    size: eye.size,
+    dy: eye.dy ?? 0,
+    ink: color(eye.ink ?? INK),
+    glow: color(eye.glow ?? GLOW),
+    ...(eye.iris ? { iris: color(eye.iris) } : {}),
+    skin: color(skin),
+  };
+}
+
+type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean };
+
+/** Eyes sit at x = +-gap/2 and are projected onto the skin, then lifted into shallow glass domes. */
+function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet: Sheet, names: readonly Expression[]) {
+  const ids = Array.isArray(face.on) ? face.on : [face.on ?? 'body'];
+  const art = eyeArt(assembly, face, color);
+  const { size } = art;
+  const given = typeof face.eye === 'object' ? face.eye : {};
+  const gap = face.gap ?? 0.4;
+  const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
+  const tongue: Rgb = color(face.tongue ?? '#f0838c');
+  const at = (dx: number, dy: number, options: Parameters<Assembly['sticker']>[3]) =>
+    assembly.sticker(ids, (face.x ?? 0) + dx, face.y + dy, { yaw: face.yaw, pitch: face.pitch, ...options });
+
+  const mouthY = face.mouthY ?? -size * 0.62;
+  const idle = face.mouth || 'smile';
+  const mouths: Record<Expression, string> = {
+    open: idle,
+    blink: idle,
+    happy: face.happy ?? 'open',
+    sad: 'pout',
+    grumpy: face.sad ?? 'frown',
+    asleep: face.calm ?? 'tiny',
+    wow: 'o',
+    talk: idle === 'o' ? 'smile' : 'open',
+    wink: 'smirk',
+  };
+  const sides = face.eyes === 1 ? [0] : [-1, 1];
+  const eyes = sides.map((side) => ({
+    side: side || 1,
+    ...at((side * gap) / 2, art.dy * side, {
+      w: span,
+      h: span,
+      roll: (given.roll ?? 0) * side,
+      dome: (given.dome ?? 0.16) * size,
+      lift: 0.006,
+      res: 8,
+      hug: given.hug,
+    }),
+  }));
+  const mouthSize = face.mouthSize ?? 0.13;
+  const mouth =
+    face.mouth === false
+      ? undefined
+      : at(face.mouthX ?? 0, mouthY, {
+          w: mouthSize * 2,
+          h: mouthSize * 2,
+          roll: face.mouthRoll ?? 0,
+          lift: 0.007,
+          res: 5,
+          hug: 0.9,
+        });
+  const faces = new Map(
+    names.map((name) => {
+      const parts: Pending[] = eyes.map(({ side, patch, host }) => {
+        const frame = name === 'wink' && side > 0 ? 'happy' : EYES_OF[name];
+        // strokes without highlights are painted once and mirrored
+        const shared = MIRRORED.includes(frame);
+        const drawn = shared ? 1 : side;
+        const job = sheet.add(`eye ${frame} ${drawn}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
+          drawEye(c, w, h, frame, drawn, art),
+        );
+        return { patch, host, job, flip: shared && side < 0 };
+      });
+      if (mouth) {
+        const job = sheet.add(`mouth ${mouths[name]}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
+          drawMouth(c, w, h, mouths[name], { ink: art.ink, tongue, line: face.line }),
+        );
+        parts.push({ ...mouth, job });
+      }
+      return [name, parts] as const;
+    }),
+  );
+
+  const hosts = ids.flatMap((id) => assembly.byId.get(id) ?? []);
+  const socket = socketOf(art);
+  const reach = (socket.radius * span) / 2;
+  const brushes = eyes.map(({ patch }) =>
+    airbrush(patch, { hosts, rx: reach, ry: reach, color: socket.color, stops: socket.stops }),
+  );
+  const marks: Pending[] = [];
+  if (face.blush !== false) {
+    const tint = color(face.blush ?? '#ff9d92');
+    const kind = face.blushKind ?? 'soft';
+    const cheek = face.blushSize ?? size * 0.62;
+    const x = face.blushX ?? gap / 2 + size * 0.72;
+    const [w, h] = [cheek * 2.3, cheek * 1.6];
+    for (const side of [-1, 1]) {
+      const place = at(side * x, face.blushY ?? -size * 0.62, { w, h, lift: 0.004, res: 5, hug: 0.8 });
+      brushes.push(airbrush(place.patch, { hosts, rx: w / 2, ry: h / 2, color: tint, stops: CHEEK }));
+      if (kind === 'soft') continue;
+      const job = sheet.add('cheek', 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
+      marks.push({ ...place, job, flip: side < 0 });
+    }
+  }
+  return { faces, marks, brushes, host: (assembly.byId.get(ids[0]) as Piece[])[0] };
+}
+
+function planSticker(assembly: Assembly, s: StickerSpec, color: ColorLookup, sheet: Sheet, index: number): Pending {
+  const [w, h] = s.size;
+  const place = assembly.sticker([s.on ?? 'body'], s.at[0], s.at[1], {
+    w,
+    h,
+    yaw: s.yaw,
+    pitch: s.pitch,
+    roll: s.roll,
+    lift: s.lift ?? 0.005,
+    res: s.res ?? 8,
+    hug: s.hug,
+  });
+  const pixels = (size: number) => Math.min(360, Math.max(48, Math.round(size * 230)));
+  const job = sheet.add(`sticker ${index}`, pixels(w), pixels(h), (c, width, height) => {
+    if (s.c) {
+      c.fillStyle = css(color(s.c));
+      c.fillRect(-8, -8, width + 16, height + 16);
+    }
+    paintLayers(new Pen(c, width, height, w, h, color), undefined, s.paint);
+  });
+  return { ...place, job };
+}
+
+export function bakeFace(
+  assembly: Assembly,
+  color: ColorLookup,
+  largest: number,
+  names: readonly Expression[] = EXPRESSIONS,
+): FaceSheet | null {
+  const { face, stickers = [] } = assembly.look;
+  if (!face && !stickers.length) return null;
+  const sheet = new Sheet();
+  const plan = face ? planFace(assembly, face, color, sheet, names) : undefined;
+  const always = [...(plan?.marks ?? []), ...stickers.map((s, i) => planSticker(assembly, s, color, sheet, i))];
+  const { texture, window } = sheet.paint(largest);
+  const finished = ({ patch, host, job, flip }: Pending): Decal => ({ patch, host, window: window(job, flip) });
+  return {
+    texture,
+    host: plan?.host,
+    brushes: plan?.brushes ?? [],
+    decals: always.map(finished),
+    ...(plan ? { faces: new Map([...plan.faces].map(([name, parts]) => [name, parts.map(finished)])) } : {}),
+  };
+}

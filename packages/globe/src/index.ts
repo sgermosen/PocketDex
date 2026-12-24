@@ -1,0 +1,11 @@
+export type * from './types.ts';
+export { decodeShare, encodeShare, flavourOf, newSalt } from './placement.ts';
+export { buildGlobeMap, emptyGlobeMap, packsFor, walkable } from './map/build.ts';
+export { placesNear } from './map/places.ts';
+export { personalPlace } from './map/personal.ts';
+export { neighbours, wellsNear } from './around.ts';
+export { GpsWalker } from './walk/gps.ts';
+export { StepWalker } from './walk/steps.ts';
+export { StrollWalker } from './walk/stroll.ts';
+export type { GpsFix, GpsWalkerOptions } from './walk/gps.ts';
+export type { StepSample, StepWalkerOptions } from './walk/steps.ts';

@@ -1,0 +1,98 @@
+import type { AccessibilityRole, AccessibilityState, StyleProp, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import type { Feeling } from '../feel.ts';
+import { feel } from '../feel.ts';
+import type { Vinyl } from '../theme/colours.ts';
+import { glide } from '../theme/motion.ts';
+import { Ink, useTheme } from '../theme/theme.tsx';
+import { SHADOW, TOUCH } from '../theme/tokens.ts';
+
+export interface ToyProps {
+  /** Needed for screen readers, also when there is text inside. */
+  label: string;
+  hint?: string | undefined;
+  onPress?: (() => void) | undefined;
+  onLongPress?: (() => void) | undefined;
+  colour: Vinyl;
+  round: number;
+  /** Height of the moulded edge below the face. */
+  thick?: number;
+  disabled?: boolean | undefined;
+  /** Stays down, for example a chosen tab. */
+  held?: boolean;
+  feeling?: Feeling | null;
+  role?: AccessibilityRole;
+  state?: AccessibilityState;
+  /** Outer box: place and size. */
+  style?: StyleProp<ViewStyle>;
+  /** The face: padding and direction. */
+  faceStyle?: StyleProp<ViewStyle>;
+  testID?: string | undefined;
+  children?: React.ReactNode;
+}
+
+/** A piece of moulded vinyl that goes down under the finger. All buttons are made of it. */
+export function Toy({
+  label,
+  hint,
+  onPress,
+  onLongPress,
+  colour,
+  round,
+  thick = 6,
+  disabled = false,
+  held = false,
+  feeling = 'tap',
+  role = 'button',
+  state,
+  style,
+  faceStyle,
+  testID,
+  children,
+}: ToyProps) {
+  const { calm } = useTheme();
+  const down = useSharedValue(held ? 1 : 0);
+  const face = useAnimatedStyle(() => ({ transform: [{ translateY: down.value * (thick - 1) }] }));
+
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole={role}
+      accessibilityLabel={label}
+      {...(hint ? { accessibilityHint: hint } : {})}
+      accessibilityState={{ disabled, ...state }}
+      disabled={disabled}
+      onPressIn={() => {
+        down.value = glide(1, calm, 'press');
+      }}
+      onPressOut={() => {
+        down.value = glide(held ? 1 : 0, calm, 'pop');
+      }}
+      onPress={() => {
+        if (feeling) feel[feeling]();
+        onPress?.();
+      }}
+      {...(onLongPress ? { onLongPress } : {})}
+      style={[styles.touch, { borderRadius: round, paddingBottom: thick, opacity: disabled ? 0.55 : 1 }, style]}
+    >
+      <View style={[styles.lip, { top: thick, borderRadius: round, backgroundColor: colour.lip, borderColor: colour.rim, boxShadow: disabled || thick === 0 ? 'none' : SHADOW.toy }]} />
+      <Animated.View
+        style={[
+          styles.face,
+          { borderRadius: round, backgroundColor: colour.face, borderColor: colour.rim, boxShadow: `inset 0px 3px 0px ${colour.light}, inset 0px -4px 0px ${colour.shade}` },
+          faceStyle,
+          face,
+        ]}
+      >
+        <Ink value={colour.on}>{children}</Ink>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  touch: { minHeight: TOUCH, minWidth: TOUCH, justifyContent: 'center' },
+  lip: { position: 'absolute', left: 0, right: 0, bottom: 0, borderWidth: 2 },
+  face: { flexGrow: 1, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+});

@@ -1,4 +1,6 @@
 /** Builds the indexed, immutable content that the engine works with. */
+
+import { BALANCE } from './balance.ts';
 import type { GameContent, LiveConfig, RawContent, Species } from './content-types.ts';
 import { DEFAULT_LIVE } from './content-types.ts';
 
@@ -17,10 +19,26 @@ const override = <T extends { id: string }>(base: readonly T[], extra: readonly 
   return [...byId.values()];
 };
 
-export function createContent(raw: RawContent, live: LiveConfig = DEFAULT_LIVE): GameContent {
+/** Fills what an older or partial configuration does not know, and keeps the multipliers believable. */
+function completeLive(live: Partial<LiveConfig>): LiveConfig {
+  const { min, max } = BALANCE.live;
+  const fit = (v: number | undefined): number =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 1;
+  const m: Partial<LiveConfig['multipliers']> = live.multipliers ?? {};
+  return {
+    ...DEFAULT_LIVE,
+    ...live,
+    multipliers: { light: fit(m.light), buttons: fit(m.buttons), xp: fit(m.xp), spawn: fit(m.spawn) },
+  };
+}
+
+export function createContent(raw: RawContent, changes: Partial<LiveConfig> = DEFAULT_LIVE): GameContent {
+  const live = completeLive(changes);
   const offDuty = new Set(live.disabledSpecies);
-  const offers = override(raw.offers, live.offers).filter((o) => !live.hiddenOffers.includes(o.id));
-  const events = override(raw.events, live.events).filter((e) => !live.disabledEvents.includes(e.id));
+  const allOffers = override(raw.offers, live.offers);
+  const offers = allOffers.filter((o) => !live.hiddenOffers.includes(o.id));
+  const allEvents = override(raw.events, live.events);
+  const events = allEvents.filter((e) => !live.disabledEvents.includes(e.id));
 
   const wildByRealm = new Map<string, Species[]>();
   const lines = new Map<string, Species[]>();
@@ -40,14 +58,17 @@ export function createContent(raw: RawContent, live: LiveConfig = DEFAULT_LIVE):
     ...raw,
     offers,
     events,
+    seedPools: raw.seedPools.map((p) => ({ ...p, species: p.species.filter((id) => !offDuty.has(id)) })),
     live,
     speciesById: index(raw.species, 'species'),
     realmById: index(raw.realms, 'realm'),
     itemById: index(raw.items, 'item'),
     cosmeticById: index(raw.cosmetics, 'cosmetic'),
     offerById: index(offers, 'offer'),
+    allOffersById: index(allOffers, 'offer'),
     eventById: index(events, 'event'),
-    questById: index([...raw.quests, ...events.flatMap((e) => e.quests)], 'quest'),
+    // a festival that was switched off still owes the rewards of its finished quests
+    questById: index([...raw.quests, ...allEvents.flatMap((e) => e.quests)], 'quest'),
     wildByRealm,
     lines,
   };

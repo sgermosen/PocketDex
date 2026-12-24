@@ -1,0 +1,49 @@
+/** How screens talk to the stage. */
+import { useEffect, useRef } from 'react';
+import type { StageApi, StageScene } from '../contracts/stage.ts';
+import type { Margins } from './camera/shots.ts';
+import { NO_MARGINS } from './camera/shots.ts';
+import { director } from './director.ts';
+import { takePicture } from './picture';
+
+export interface StageOptions {
+  /**
+   * Points at the edges that are covered by buttons and panels. The camera puts its subject into the middle of what is left.
+   * Without it the whole screen counts.
+   */
+  covers?: Partial<Margins>;
+}
+
+/** The scene that belongs to this screen. The newest screen decides; when it goes, the one below is shown again. null = no wish. */
+export function useStage(scene: StageScene | null, options: StageOptions = {}): void {
+  const wish = useRef<ReturnType<typeof director.wish> | null>(null);
+  const { top = 0, bottom = 0, left = 0, right = 0 } = options.covers ?? {};
+  // screens write their scene as an object literal: only a real change may reach the stage
+  const text = scene ? JSON.stringify(scene) : null;
+  useEffect(() => {
+    const margins: Margins = top || bottom || left || right ? { top, bottom, left, right } : NO_MARGINS;
+    if (!text) {
+      wish.current?.end();
+      wish.current = null;
+      return;
+    }
+    const next = JSON.parse(text) as StageScene;
+    if (wish.current) wish.current.change(next, margins);
+    else wish.current = director.wish(next, margins);
+  }, [text, top, bottom, left, right]);
+  useEffect(
+    () => () => {
+      wish.current?.end();
+      wish.current = null;
+    },
+    [],
+  );
+}
+
+const api: StageApi = {
+  cue: director.cue,
+  onTap: director.onTap,
+  ready: director.ready,
+  snapshot: takePicture,
+};
+export const useStageApi = (): StageApi => api;

@@ -1,0 +1,64 @@
+/** One GLB file on stage, painted with one material of the stage. The scene change waits until it is there. */
+import { Viro3DObject } from '@reactvision/react-viro';
+import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { AssetSource } from '../../contracts/services.ts';
+import { director } from '../director.ts';
+import { useMade } from '../files/made.ts';
+import type { MaterialName } from '../look/materials.ts';
+import { engineName, materialInUse } from '../look/materials.ts';
+
+export interface ModelProps {
+  source: AssetSource;
+  material?: MaterialName;
+  node?: RefObject<Viro3DObject | null>;
+  /** First clip. Later ones are played by command, because a new prop would start it again. */
+  clip?: string;
+  shadow?: boolean;
+  onReady?: () => void;
+  onFail?: () => void;
+}
+const LOOP = { run: true, loop: true } as const;
+
+export function Model({ source, material = 'world', node, clip, shadow = true, onReady, onFail }: ModelProps) {
+  const [loaded, setLoaded] = useState(false);
+  const done = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    done.current = director.loading();
+    return () => done.current?.();
+  }, []);
+  useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
+  // the engine starts a clip again when it gets a new object, even with the same content
+  const [animation] = useState(() => (clip ? { ...LOOP, name: clip } : undefined));
+  return (
+    <Viro3DObject
+      {...(node ? { ref: node } : {})}
+      source={source as { uri: string }}
+      type="GLB"
+      shaderOverrides={[engineName(material)]}
+      {...(animation ? { animation } : {})}
+      {...(shadow ? {} : { shadowCastingBitMask: 0 })}
+      ignoreEventHandling
+      onLoadEnd={() => {
+        done.current?.();
+        setLoaded(true);
+        onReady?.();
+      }}
+      onError={() => {
+        done.current?.();
+        onFail?.();
+      }}
+    />
+  );
+}
+
+export interface MadeProps extends Omit<ModelProps, 'source'> {
+  /** Stands for the content: see files/made.ts. */
+  name: string;
+  build(): Uint8Array;
+}
+/** Furniture that is modelled by code on the phone. */
+export function Made({ name, build, ...model }: MadeProps) {
+  const source = useMade(`${name}.glb`, build);
+  return source ? <Model key={name} source={source} {...model} /> : null;
+}

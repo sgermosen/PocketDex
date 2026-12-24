@@ -1,0 +1,117 @@
+/**
+ * The live configuration: changes to the running game that an editor makes in the admin console. Every process keeps
+ * the current version in memory; saving tells all of them. Old versions stay in the table, nothing is overwritten.
+ */
+import type { ContentProblem } from '@game/content';
+import { contentWith, content as shipped, validateContent } from '@game/content';
+import type { GameContent, LiveConfig } from '@game/core';
+import { DEFAULT_LIVE } from '@game/core';
+import { isUniqueViolation, json } from '../db/index.ts';
+import { HttpError, refuse } from '../http/errors.ts';
+import type { Base } from './base.ts';
+import type { Notices } from './notices.ts';
+
+const CHANNEL = 'live_config';
+
+export class LiveStore {
+  private readonly base: Base;
+  private readonly notices: Notices;
+  private current: { config: LiveConfig; content: GameContent } = { config: DEFAULT_LIVE, content: shipped };
+  private stop: (() => Promise<void>) | undefined;
+
+  constructor(base: Base, notices: Notices) {
+    this.base = base;
+    this.notices = notices;
+  }
+
+  /** What is switched on right now. */
+  get config(): LiveConfig {
+    return this.current.config;
+  }
+
+  get version(): number {
+    return this.current.config.version;
+  }
+
+  /** The content that the rules of this server work with: shipped data plus live changes. */
+  get content(): GameContent {
+    return this.current.content;
+  }
+
+  async start(): Promise<void> {
+    await this.load();
+    const reload = (): void => {
+      this.load().catch((error: unknown) => this.base.log.error({ err: error }, 'live configuration was not loaded'));
+    };
+    this.stop = await this.base.db.listen(CHANNEL, reload, reload);
+  }
+
+  async close(): Promise<void> {
+    await this.stop?.();
+  }
+
+  private async load(): Promise<void> {
+    const [row] = await this.base.db.query<{ config: LiveConfig }>(
+      'SELECT config FROM live_config ORDER BY version DESC LIMIT 1',
+    );
+    if (row) this.use(row.config);
+  }
+
+  private use(saved: LiveConfig): void {
+    // fields that were added after this version had been saved get their defaults
+    const config: LiveConfig = {
+      ...DEFAULT_LIVE,
+      ...saved,
+      multipliers: { ...DEFAULT_LIVE.multipliers, ...saved.multipliers },
+    };
+    if (config.version <= this.version) return;
+    this.current = { config, content: contentWith(config) };
+    this.base.log.info({ version: config.version }, 'live configuration loaded');
+  }
+
+  /** Mistakes that this configuration would add to the shipped content. Errors make save() refuse it. */
+  check(config: LiveConfig): ContentProblem[] {
+    let merged: GameContent;
+    try {
+      merged = contentWith(config);
+    } catch (error) {
+      return [{ level: 'error', where: 'live', message: (error as Error).message }];
+    }
+    const text = (p: ContentProblem): string => `${p.level} ${p.where} ${p.message}`;
+    const known = new Set(validateContent(shipped).map(text));
+    return validateContent(merged).filter((p) => !known.has(text(p)));
+  }
+
+  /**
+   * config.version is the version that the editor started from. The new one is one higher. Throws 'conflict' when
+   * somebody else was faster and 'invalid' with a list of problems when the content check fails.
+   */
+  async save(config: LiveConfig, savedBy: string): Promise<LiveConfig> {
+    const problems = this.check(config);
+    if (problems.some((p) => p.level === 'error'))
+      throw new HttpError(400, 'invalid', 'The content check found problems', { problems });
+    const next: LiveConfig = { ...config, version: config.version + 1 };
+    try {
+      await this.base.db.tx(async (t) => {
+        const [newest] = await t.query<{ version: number }>(
+          'SELECT COALESCE(max(version), 0) AS version FROM live_config',
+        );
+        if (newest!.version !== config.version)
+          throw refuse('conflict', `Version ${newest!.version} was saved in the meantime`);
+        await t.query('INSERT INTO live_config (version, config, saved_at, saved_by) VALUES ($1, $2, $3, $4)', [
+          next.version,
+          json(next),
+          this.base.clock.now(),
+          savedBy,
+        ]);
+        await t.notify(CHANNEL, next.version);
+        await this.notices.send(t, { topic: 'live' });
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw refuse('conflict');
+      throw error;
+    }
+    this.use(next);
+    return next;
+  }
+}

@@ -1,0 +1,134 @@
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 22px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-inline-end: 22px;
+}
+
+.table thead th {
+  padding-block: 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .cell-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .cell-tight {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* A button must not make its row taller than the others. */
+.table td .button-small {
+  margin-block: -5px;
+}
+
+.table-fixed {
+  table-layout: fixed;
+}
+
+.table-top td {
+  vertical-align: top;
+}
+
+.table tbody tr[data-link] {
+  cursor: pointer;
+}
+
+.table tbody tr[data-link]:hover {
+  background: var(--hover);
+}
+
+.table .row-link {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.table tbody tr[data-off] td {
+  color: var(--ink-3);
+}
+
+.table-small th,
+.table-small td {
+  padding-block: 7px;
+}
+
+.table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* There the distance comes from the stack. */
+.stack > .toolbar {
+  margin-bottom: 0;
+}
+
+.toolbar .grow {
+  flex: 1 1 260px;
+}
+
+.two-lines > :last-child {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+@media (max-width: 1180px) {
+  .table .cell-minor {
+    display: none;
+  }
+}
+
+.id-copy .icon-button {
+  width: 26px;
+  height: 26px;
+  margin-block: -3px;
+}
+
+.id-copy .icon-button svg {
+  width: 14px;
+  height: 14px;
+}

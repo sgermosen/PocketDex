@@ -1,0 +1,94 @@
+import type { StyleProp, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { feel } from '../feel.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { Words } from '../text/Words.tsx';
+import { colours } from '../theme/colours.ts';
+import { ROUND, SPACE, TOUCH } from '../theme/tokens.ts';
+
+export interface RowProps {
+  title: string;
+  /** One honest sentence about what it does. */
+  text?: string | undefined;
+  icon?: IconName;
+  /** Instead of an icon: a portrait or a keeper medallion. */
+  picture?: React.ReactNode;
+  /** Right side: a toggle, a value, a button. */
+  end?: React.ReactNode;
+  onPress?: (() => void) | undefined;
+  selected?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+/** One line of a list. With onPress it shows an arrow and the whole line can be touched. */
+export function Row({ title, text, icon, picture, end, onPress, selected = false, disabled = false, style, testID }: RowProps) {
+  const inside = (
+    <>
+      {picture ?? (icon ? <Icon name={icon} size={40} /> : null)}
+      <View style={styles.words}>
+        <Words kind="strong">{title}</Words>
+        {text ? (
+          <Words kind="label" color="soft">
+            {text}
+          </Words>
+        ) : null}
+      </View>
+      {end ? <View style={styles.end}>{end}</View> : onPress ? <Icon name="sign-next" size={22} color={colours.inkSoft} /> : null}
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View testID={testID} style={[styles.row, style]}>
+        {inside}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={text ? `${title}. ${text}` : title}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={() => {
+        feel.tap();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.row, styles.touch, selected && styles.selected, pressed && styles.pressed, disabled && styles.off, style]}
+    >
+      {inside}
+    </Pressable>
+  );
+}
+
+/** Rows in one card, with a seam between them. */
+export function Rows({ children }: { children: React.ReactNode }) {
+  const items = (Array.isArray(children) ? children.flat() : [children]).filter(Boolean);
+  return (
+    <View style={styles.list}>
+      {items.map((child, i) => (
+        // rows of a settings list never change their order
+        // biome-ignore lint/suspicious/noArrayIndexKey: see above
+        <View key={i}>
+          {i ? <View style={styles.between} /> : null}
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, minHeight: TOUCH + 8, paddingVertical: SPACE.small, paddingHorizontal: SPACE.medium },
+  touch: { borderRadius: ROUND.medium },
+  pressed: { backgroundColor: colours.paperDeep },
+  selected: { backgroundColor: colours.paperDeep },
+  off: { opacity: 0.5 },
+  words: { flex: 1, gap: 2 },
+  end: { flexDirection: 'row', alignItems: 'center' },
+  list: { borderRadius: ROUND.large, borderWidth: 2, borderBottomWidth: 4, borderColor: colours.paperEdge, backgroundColor: colours.paperLight, paddingVertical: SPACE.tiny },
+  between: { height: 0, marginHorizontal: SPACE.normal, borderTopWidth: 2, borderStyle: 'dashed', borderColor: colours.paperEdge },
+});

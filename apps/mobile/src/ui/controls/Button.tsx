@@ -1,0 +1,113 @@
+import type { StyleProp, ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import type { Feeling } from '../feel.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/names.ts';
+import { Words } from '../text/Words.tsx';
+import type { Vinyl } from '../theme/colours.ts';
+import { colours, vinyl } from '../theme/colours.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SPACE, TOUCH, TOUCH_BIG } from '../theme/tokens.ts';
+import { Toy } from './Toy.tsx';
+
+/** primary = the one next step; secondary = other good choices; quiet = "not now"; danger = cannot be undone. */
+export type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger';
+
+export interface ButtonProps {
+  label: string;
+  /** Every action has a picture. Only plain dialogs for grown-ups may leave it out. */
+  icon?: IconName;
+  kind?: ButtonKind;
+  /** big = the next step of the screen, 72 dp high. */
+  size?: 'normal' | 'big';
+  /** Already formatted: "120" with the buttons icon, or the price text of the app store. */
+  price?: { text: string; icon?: IconName };
+  /** Another toy colour, for example the element of a charm. */
+  colour?: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  /** Turns a wheel and ignores touches until the answer is there. */
+  busy?: boolean;
+  /** Fills the width of its place. */
+  wide?: boolean;
+  feeling?: Feeling | null;
+  hint?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+const PAPER_TOY: Vinyl = { ...vinyl(colours.paper), light: '#ffffff', shade: colours.paperDeep, lip: colours.paperEdge, rim: '#b08a55' };
+export const toyColour = (kind: ButtonKind, accent: Vinyl, own?: string): Vinyl =>
+  own ? vinyl(own) : kind === 'primary' ? accent : kind === 'danger' ? vinyl(colours.stop) : PAPER_TOY;
+
+export function Button({
+  label,
+  icon,
+  kind = 'primary',
+  size = 'normal',
+  price,
+  colour,
+  onPress,
+  disabled = false,
+  busy = false,
+  wide = false,
+  feeling = 'tap',
+  hint,
+  style,
+  testID,
+}: ButtonProps) {
+  const { accent } = useTheme();
+  const big = size === 'big';
+  const flat = kind === 'quiet';
+  const made = toyColour(kind, accent, colour);
+  const height = big ? TOUCH_BIG : TOUCH;
+  return (
+    <Toy
+      label={price ? `${label}, ${price.text}` : label}
+      hint={hint}
+      onPress={onPress}
+      colour={flat ? { ...made, face: 'transparent', light: 'transparent', shade: 'transparent', lip: 'transparent', rim: 'transparent', on: colours.ink } : made}
+      round={big ? 28 : 22}
+      thick={flat ? 0 : big ? 8 : 6}
+      disabled={disabled || busy}
+      state={{ busy }}
+      feeling={feeling}
+      testID={testID}
+      style={[{ minHeight: height }, wide ? styles.wide : styles.hug, style]}
+      faceStyle={[styles.face, { minHeight: height - (flat ? 0 : big ? 8 : 6), paddingHorizontal: big ? SPACE.large : SPACE.normal }]}
+    >
+      {busy ? <ActivityIndicator color={made.on} /> : icon ? <Icon name={icon} size={big ? 40 : 30} /> : null}
+      <Words kind={big ? 'buttonBig' : 'button'} lines={flat ? 2 : 1} align="center" style={[styles.label, flat && styles.underlined]}>
+        {label}
+      </Words>
+      {price ? (
+        <View style={styles.price}>
+          {price.icon ? <Icon name={price.icon} size={22} /> : null}
+          <Words kind="number" color={colours.ink} lines={1}>
+            {price.text}
+          </Words>
+        </View>
+      ) : null}
+    </Toy>
+  );
+}
+
+const styles = StyleSheet.create({
+  wide: { alignSelf: 'stretch' },
+  hug: { alignSelf: 'center' },
+  face: { flexDirection: 'row', gap: SPACE.small },
+  label: { flexShrink: 1 },
+  underlined: { textDecorationLine: 'underline', textDecorationColor: colours.inkFaint },
+  price: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.tiny,
+    marginLeft: SPACE.tiny,
+    paddingHorizontal: SPACE.small,
+    minHeight: 32,
+    borderRadius: 16,
+    backgroundColor: colours.paperLight,
+    borderWidth: 2,
+    borderColor: 'rgba(43,37,64,0.25)',
+  },
+});

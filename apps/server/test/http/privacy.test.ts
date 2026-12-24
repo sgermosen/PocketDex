@@ -1,0 +1,84 @@
+import { content } from '@game/content';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ourWords } from '../../src/http/our-words.ts';
+import { findPlace } from '../../src/http/privacy.ts';
+import type { World } from '../support/world.ts';
+import { startWorld } from '../support/world.ts';
+
+describe('findPlace', () => {
+  it.each([
+    [{ lat: 52.52 }, 'lat'],
+    [{ a: { b: [{ c: 1 }, { homeLatitude: 1 }] } }, 'a.b[1].homeLatitude'],
+    [{ meta: { geo_hash: 'u33db' } }, 'meta.geo_hash'],
+    [{ LNG: 1 }, 'LNG'],
+    [{ 'user-position': 1 }, 'user-position'],
+    [{ homestreetaddress: 1, lastlatitude: 2 }, 'lastlatitude'],
+    [{ shippingAddress: 'x' }, 'shippingAddress'],
+    [{ note: 'we are at 52.52000, 13.40495' }, 'note'],
+    [{ link: 'geo:52.5,13.4' }, 'link'],
+    [{ p: [52.52001, 13.40495] }, 'p'],
+    [[[{ x: { coords: {} } }]], '[0][0].x.coords'],
+  ])('finds the place in %j', (value, path) => {
+    expect(findPlace(value)).toBe(path);
+  });
+
+  it.each([
+    [{ meters: 400, ms: 300_000, ring: 1, timing: 0.123456 }],
+    [{ email: 'lat@example.com', latest: 1, platform: 'ios', relation: 2, translation: 'x', location_free: undefined }.latest],
+    [{ quality: 0.98765, scores: [0.12345, 0.98765] }],
+    [{ version: '1.2.3', text: 'level 3.5, 4.5 stars' }],
+    [null],
+    ['hello'],
+  ])('lets %j pass', (value) => {
+    expect(findPlace(value)).toBeNull();
+  });
+
+  it('gives up on nesting that nobody needs', () => {
+    let deep: unknown = 1;
+    for (let i = 0; i < 60; i++) deep = [deep];
+    expect(() => findPlace(deep)).toThrow(/nested/);
+  });
+
+  it('knows the names of our own content', () => {
+    const known = ourWords(() => content);
+    for (const id of [...content.speciesById.keys(), ...content.itemById.keys(), ...content.allOffersById.keys()]) {
+      expect(findPlace({ album: { [id]: 1 }, flags: { [`bought:${id}`]: 1 } }, known)).toBeNull();
+    }
+    expect(findPlace({ 'street-of-nowhere': 1 }, known)).toBe('street-of-nowhere');
+  });
+});
+
+describe('every route', () => {
+  let world: World;
+  beforeAll(async () => {
+    world = await startWorld();
+  });
+  afterAll(() => world?.close());
+
+  it('refuses positions in body and query, whoever sends them', async () => {
+    const parent = await world.parent();
+    const answers = await Promise.all([
+      world.phone().send('POST', '/v1/auth/login', { email: 'a@example.com', password: 'x', deviceId: 'x', lat: 1.5, lng: 2.5 }),
+      parent.send('POST', '/v1/player/sync', { rev: 1, commands: [{ id: 'cmd-00001', at: 1, tz: 0, cmd: { type: 'walk', coords: [1.23456, 2.34567] } }] }),
+      parent.send('PATCH', '/v1/family', { name: 'Home', address: 'Main Street 1' }),
+      parent.send('GET', '/v1/family/report?lat=52.52&days=3'),
+      parent.send('GET', '/v1/me?where=52.52000,13.40495'),
+      world.phone().send('POST', '/v1/store/google/notifications', { nested: { deeply: { longitude: 1 } } }),
+    ]);
+    for (const answer of answers) expect(answer).toMatchObject({ status: 400, error: 'privacy' });
+  });
+
+  it('never writes a place, a token or a body into the log', async () => {
+    const parent = await world.parent();
+    await parent.send('PATCH', '/v1/family', { name: 'Secret Garden', lat: 52.520008 });
+    await parent.call('GET /v1/atlas/12/:x/:y', { params: { x: '2200', y: '1343' } });
+    await parent.send('GET', '/v1/unknown/52.520008?x=Hauptstrasse');
+    const log = world.log.join('\n');
+    expect(log).toContain('/v1/atlas/12/:x/:y');
+    for (const secret of ['Secret Garden', '52.520008', 'Hauptstrasse', '2200', '1343', parent.session!.token, parent.session!.secret, parent.address]) expect(log).not.toContain(secret);
+    const lines = world.log.map((l) => JSON.parse(l) as { route?: string; network?: string; reqId?: string });
+    // a region pack is not even connected with a network or a request
+    for (const line of lines.filter((l) => l.route?.startsWith('/v1/atlas'))) expect(line).not.toHaveProperty('network');
+    expect(lines.find((l) => l.route === '/v1/family')?.network).toMatch(/\.0\/24$/);
+  });
+});

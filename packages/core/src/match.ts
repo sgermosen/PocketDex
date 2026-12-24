@@ -2,14 +2,17 @@
  * Cheer-Off engine. Deterministic: the same setup and the same actions always give the same result, so the
  * server can replay a whole match, and a family match runs only on the server.
  */
-import type { ElementId } from './ids.ts';
-import type { GameContent, MatchDef } from './content-types.ts';
-import type { Fighter, Lane, Match, MatchAction, MatchEvent, MatchSetup } from './match-types.ts';
-import type { PlayerState } from './state.ts';
+
 import { BALANCE } from './balance.ts';
 import { charmEffect } from './chart.ts';
+import type { GameContent, MatchDef } from './content-types.ts';
 import { heartsOf, statsOf } from './creature.ts';
+import { need } from './errors.ts';
+import { matchFlag } from './flags.ts';
+import type { ElementId } from './ids.ts';
+import type { Fighter, Lane, Match, MatchAction, MatchEvent, MatchSetup } from './match-types.ts';
 import { hash01, hash32 } from './rng.ts';
+import type { PlayerState } from './state.ts';
 
 const B = BALANCE.match;
 
@@ -26,9 +29,9 @@ const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.ma
 export function createMatch(setup: MatchSetup, content: GameContent): Match {
   const fighter = (key: string, speciesId: string, level: number, hearts: number, tough: number, name?: string): Fighter => {
     const species = content.speciesById.get(speciesId);
-    if (!species) throw new Error(`Unknown species ${speciesId}`);
+    need(species, 'notFound', 'Unknown Brumigo');
     const s = statsOf(species, level, hearts);
-    const courage = Math.round(s.heart * B.courage * tough);
+    const courage = Math.max(1, Math.round(s.heart * B.courage * tough));
     return {
       key,
       speciesId,
@@ -50,16 +53,18 @@ export function createMatch(setup: MatchSetup, content: GameContent): Match {
     name: l.name,
     team: l.team.map((t) => fighter(t.uid, t.speciesId, t.level, t.hearts, 1, t.nickname)),
     active: 0,
-    phase: 'choose',
+    phase: l.team.length ? 'choose' : 'out',
     incoming: null,
     snacksLeft: l.snacks,
     turns: 0,
   }));
-  const match: Match = { seed: setup.seed, draws: 0, lanes, foes, foe: 0, status: 'running', log: 0 };
+  // without foes there is nothing to win against, without a team nobody can cheer
+  const status = !foes.length ? 'won' : lanes.every((l) => l.phase === 'out') ? 'lost' : 'running';
+  const match: Match = { seed: setup.seed, draws: 0, lanes, foes, foe: 0, status, log: 0 };
   // the livelier one starts with a spark
   for (const lane of lanes) {
     const a = lane.team[0];
-    if (a && foes[0] && a.zip > foes[0].zip) a.sparkle = 1;
+    if (a && foes[0] && a.zip > foes[0].zip) a.sparkle = B.firstSparkle;
   }
   return match;
 }
@@ -205,7 +210,7 @@ export function playMatch(prev: Match, action: MatchAction): { match: Match; eve
 
 /** Seed of the next try of a stage. Known to both sides, not chosen by the client. */
 export const matchSeed = (state: PlayerState, stageId: string): number =>
-  hash32(state.id, 'match', stageId, state.flags[`match:${stageId}`] ?? 0);
+  hash32(state.id, 'match', stageId, state.flags[matchFlag(stageId)] ?? 0);
 
 /** Setup of a solo match from the player's current team. */
 export function soloSetup(state: PlayerState, def: MatchDef, stageId: string): MatchSetup {

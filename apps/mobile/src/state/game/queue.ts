@@ -1,0 +1,113 @@
+/**
+ * Commands that the server has not confirmed yet. Neighbouring walks and ticks become one command, as long as that
+ * makes no difference to anybody: an afternoon outside would otherwise be thousands of them.
+ */
+import type { Command, GameContent, PlayerState, QueuedCommand } from '@game/core';
+import { MINUTE, execute } from '@game/core';
+import { samePlayer } from './same.ts';
+
+export interface Entry extends QueuedCommand {
+  /** Has been part of a request: the server may already know it, so it must stay as it is. */
+  sent?: boolean;
+}
+
+type Walk = Extract<Command, { type: 'walk' }>;
+type Tick = Extract<Command, { type: 'tick' }>;
+
+/** The rules never count more than this per tick, so longer ones would lose time. */
+const LONGEST_TICK = 2 * MINUTE;
+const LONGEST_WALK = 10 * MINUTE;
+
+/** One command that means both, or null. */
+export function joined(first: Command, second: Command): Walk | Tick | null {
+  if (first.type === 'walk' && second.type === 'walk') {
+    if (first.mode !== second.mode || first.ring !== second.ring || first.ms + second.ms > LONGEST_WALK) return null;
+    // rounded, or the sum would carry a tail of digits that nobody has walked
+    const meters = Math.round((first.meters + second.meters) * 1000) / 1000;
+    return { ...second, meters, ms: first.ms + second.ms };
+  }
+  if (first.type === 'tick' && second.type === 'tick') {
+    const activeMs = first.activeMs + second.activeMs;
+    return activeMs <= LONGEST_TICK ? { type: 'tick', activeMs } : null;
+  }
+  return null;
+}
+
+export class CommandQueue {
+  private entries: Entry[];
+  /** The player before the last entry, needed to run it again together with the next one. */
+  private beforeLast: PlayerState | null = null;
+
+  constructor(entries: readonly QueuedCommand[] = []) {
+    this.entries = entries.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+  }
+
+  get length(): number {
+    return this.entries.length;
+  }
+  get last(): Entry | undefined {
+    return this.entries.at(-1);
+  }
+
+  /** Exactly what the server gets, in the order in which it happened. */
+  plain(): QueuedCommand[] {
+    return this.entries.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+  }
+
+  /**
+   * Adds a command that has just led from `before` to `after`. Returns the player to go on with: after joining two
+   * commands this is the result of the joined one, so that phone and server calculate the same to the last digit.
+   */
+  add(entry: QueuedCommand, before: PlayerState, after: PlayerState, content: GameContent): PlayerState {
+    const { last, beforeLast } = this;
+    const cmd = last && !last.sent && beforeLast && last.tz === entry.tz ? joined(last.cmd, entry.cmd) : null;
+    if (last && beforeLast && cmd) {
+      const result = execute(beforeLast, cmd, { now: entry.at, tz: entry.tz, content });
+      if (result.ok && samePlayer(result.state, after)) {
+        last.cmd = cmd;
+        last.at = entry.at;
+        return result.state;
+      }
+    }
+    this.entries.push({ ...entry });
+    this.beforeLast = before;
+    return after;
+  }
+
+  /** The next commands for the server. From now on they stay as they are. */
+  take(max: number): QueuedCommand[] {
+    const batch = this.entries.slice(0, max);
+    for (const entry of batch) entry.sent = true;
+    return batch.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+  }
+
+  /** The server has answered these, whatever the answer was. */
+  settle(ids: Iterable<string>): void {
+    const done = new Set(ids);
+    this.entries = this.entries.filter((e) => !done.has(e.id));
+    if (!this.entries.length) this.beforeLast = null;
+  }
+
+  /**
+   * Runs everything that is still waiting on another player state: the server has sent its own version. What is not
+   * possible there any more disappears, because the server would refuse it as well. parent: the session belongs to a
+   * grown-up, which is all that the server looks at.
+   */
+  replay(state: PlayerState, content: GameContent, parent: boolean): PlayerState {
+    let player = state;
+    this.beforeLast = null;
+    this.entries = this.entries.filter((e) => {
+      const result = execute(player, e.cmd, { now: e.at, tz: e.tz, content, parent });
+      if (!result.ok) return false;
+      this.beforeLast = player;
+      player = result.state;
+      return true;
+    });
+    return player;
+  }
+
+  clear(): void {
+    this.entries = [];
+    this.beforeLast = null;
+  }
+}
