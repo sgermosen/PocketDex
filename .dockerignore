@@ -23,6 +23,8 @@
 **/node_modules
 **/dist
 **/test
+# except the pretend server of the console: its vite.config.ts needs the folder also for a real build
+!apps/admin/test/fake
 **/.data
 **/.env*
 **/*.pem

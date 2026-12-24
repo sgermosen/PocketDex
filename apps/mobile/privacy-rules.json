@@ -18,6 +18,9 @@
       "com.android.vending.CHECK_LICENSE": "genuine app check"
     },
     "ownPermissions": ["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"],
+    "mustBeOff": {
+      "com.reactvision.ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
+    },
     "forbiddenCode": [
       "com.google.android.gms.ads",
       "com.google.android.gms.measurement",
@@ -41,6 +44,9 @@
       "NSPhotoLibraryAddUsageDescription": "saves a photo when a grown-up wants it"
     },
     "backgroundModes": [],
+    "mustBeOff": {
+      "ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
+    },
     "forbiddenFrameworks": [
       "GoogleAppMeasurement",
       "FirebaseAnalytics",
