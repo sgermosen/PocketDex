@@ -14,7 +14,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 
 | # | Must be true for the build | Why | Test |
 |---|---|---|---|
-| 1 | The usage ping of the AR library is off | It is on by default. It sends a random number of the phone, the model and the scene | [Checklist 1.3](RELEASE_CHECKLIST.md#1-the-build) |
+| 1 | The usage ping of the AR library is off | It is on by default. It sends a random number of the phone, the model and the scene | `node tools/native-privacy.mjs` looks for the switch. [Checklist 1.3](RELEASE_CHECKLIST.md#1-the-build) looks at the network |
 | 2 | Google's code scanner (ML Kit) is not in the Android app. `expo-camera` brings it along | [It sends numbers of the installation and technical data to Google](https://developers.google.com/ml-kit/android-data-disclosure). If it stays, see section 3 | Checklist 1.4 |
 | 3 | No microphone, no reading of the gallery, no advertising number, no Firebase file, no crash company | They would need more answers, and nobody needs them | `node tools/native-privacy.mjs` |
 | 4 | Neither the server nor the front door writes down a map square or a full internet address | Then "approximate location" is only used for a moment and never kept | Checklist 4.5 |

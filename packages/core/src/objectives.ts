@@ -1,9 +1,29 @@
 /** One small language for goals. Quests, stages and family quests all use it. */
-import type { GameEvent } from './commands.ts';
+import type { GameEvent, GameEventType } from './commands.ts';
 import type { GameContent, Objective, Species } from './content-types.ts';
 import type { Ring } from './ids.ts';
 import { rarityRank } from './ids.ts';
 import type { PlayerState } from './state.ts';
+
+/** The facts that can move a goal. Everything else does not have to be looked at. */
+const MOVED_BY: Record<Objective['kind'], readonly GameEventType[]> = {
+  walk: ['walked'],
+  purify: ['purified'],
+  // a full album counts as well, and that is noticed with the next step
+  discover: ['purified', 'hatched', 'glowup', 'creature.joined', 'walked'],
+  softspot: ['encounter.round'],
+  ribbon: ['purified'],
+  feeling: ['encounter.feeling'],
+  well: ['well'],
+  feed: ['fed'],
+  hearts: ['love'],
+  levelup: ['creature.level'],
+  glowup: ['glowup'],
+  hatch: ['hatched'],
+  match: ['match.result'],
+  together: ['together'],
+};
+export const caresAbout = (o: Objective, e: GameEvent): boolean => MOVED_BY[o.kind].includes(e.type);
 
 export const targetOf = (o: Objective): number => (o.kind === 'walk' ? o.meters : o.count);
 

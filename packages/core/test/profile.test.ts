@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgeBand, Profile, SafetySettings } from '../src/index.ts';
-import { AGE_BANDS, BALANCE, clampSafety, DEFAULT_AVATAR, defaultSafety, isNickname, newPlayer, newProfile, nickname } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, clampSafety, DEFAULT_AVATAR, defaultSafety, inDailyWindow, isNickname, newPlayer, newProfile, nickname } from '../src/index.ts';
 import { Play } from './support/play.ts';
 import { toy } from './support/toy-content.ts';
 
@@ -78,6 +78,20 @@ describe('how old', () => {
     expect(p.state.safety).toMatchObject({ radiusM: 300, dailyMinutes: 30, outingMinutes: 15, trading: 'off', gentle: true, quietFrom: 18 * 60 });
     p.asParent(update({ ageBand: 'little' }));
     expect(p.state.safety).toMatchObject({ radiusM: 300, requireHandshake: true, trading: 'off' });
+  });
+
+  it('the globe sleeps at night for children, not for grown-ups', () => {
+    const night = 21 * 60;
+    const asleep = (age: AgeBand): boolean => {
+      const { quietFrom, quietTo } = defaultSafety(age);
+      return inDailyWindow(night, quietFrom, quietTo);
+    };
+    expect(AGE_BANDS.map(asleep)).toEqual([true, true, true, false]);
+    const p = new Play();
+    p.run(update({ ageBand: 'adult' }));
+    p.run(onboarded);
+    p.asParent(update({ ageBand: 'kid' }));
+    expect(p.state.safety).toMatchObject({ quietFrom: BALANCE.limits.quietFrom, quietTo: BALANCE.limits.quietTo });
   });
 
   it('walking goals of the day follow the new legs, as long as nobody has started', () => {

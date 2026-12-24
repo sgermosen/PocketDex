@@ -113,7 +113,7 @@ The twelve elements are what children already know from home. The chart is in
 ## 6. The eight globes
 
 Each globe has 40 Brumigos: 7 families of three, 6 families of two, 5 singles, 1 guardian and 1 legendary. Album numbers
-run from `(order - 1) * 40 + 1`. The four listed elements get about 10 species each. All eight moods appear about 5 times.
+run from `(order - 1) * 40 + 1` for globes 1 to 8; 321 to 368 belong to the festivals, so globe 9 starts at 369. The four listed elements get about 10 species each. All eight moods appear about 5 times.
 
 ### 1 · Cozy Hollow (`cozy-hollow`) · cozy, dream, play, sweet
 - **Place:** the inside-out living room. Hills are cushions, trees are floor lamps and standing coats, the river is a

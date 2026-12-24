@@ -1,11 +1,11 @@
 /** Turns a distance field into a soft relief: a flat top and sloping bands around it. */
-import earcut from 'earcut';
 import type { Colour } from './colour.ts';
 import type { Contour } from './contour.ts';
 import type { Field, Grid } from './grid.ts';
 import type { Mesh } from './mesh.ts';
 import { mix } from './colour.ts';
 import { between, contour } from './contour.ts';
+import { crossOver, triangulate } from './triangulate.ts';
 
 /** One line around the area. The first one is the outermost. */
 export interface Edge {
@@ -62,7 +62,9 @@ function band(mesh: Mesh, grid: Grid, field: Field, edges: readonly Edge[], i: n
       if (o.tint) c = o.tint(x, y, c);
       mesh.vertex(x, y, z, (-gx / l) * slope, (-gy / l) * slope, 1, c);
     }
-    fill(mesh, points, holes, first);
+    const t = triangulate(points, holes);
+    crossOver(t, points, side);
+    for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
   }
 }
 
@@ -74,17 +76,7 @@ function flat(mesh: Mesh, grid: Grid, field: Field, edge: Edge, line: Contour, i
       const [x, y] = [points[k * 2]!, points[k * 2 + 1]!];
       mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.tint ? o.tint(x, y, c) : c);
     }
-    fill(mesh, points, holes, first);
-  }
-}
-
-function fill(mesh: Mesh, points: number[], holes: number[], first: number): void {
-  const t = earcut(points, holes, 2);
-  // earcut keeps no direction: every triangle is turned to the sky here
-  for (let k = 0; k < t.length; k += 3) {
-    const [a, b, c] = [t[k]!, t[k + 1]!, t[k + 2]!];
-    const up = (points[b * 2]! - points[a * 2]!) * (points[c * 2 + 1]! - points[a * 2 + 1]!) - (points[b * 2 + 1]! - points[a * 2 + 1]!) * (points[c * 2]! - points[a * 2]!);
-    if (up > 0) mesh.triangle(first + a, first + b, first + c);
-    else if (up < 0) mesh.triangle(first + a, first + c, first + b);
+    const t = triangulate(points, holes);
+    for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
   }
 }

@@ -91,7 +91,7 @@ function nextToGlow(p: ModelPlayer): Creature | undefined {
 function feed(p: ModelPlayer): void {
   const next = nextToGlow(p);
   const asked = p.goals().some((o) => o.kind === 'feed');
-  const guests = [...(next ? [next] : []), ...strongest(p).slice(0, asked ? 8 : 4)];
+  const guests = [...(next ? [next] : []), ...strongest(p).slice(0, asked ? 6 : 2)];
   for (const { uid, speciesId } of guests) {
     for (let i = 0; i < C.feedPerDay; i++) {
       const c = p.state.creatures[uid]!;
@@ -116,8 +116,10 @@ function grow(p: ModelPlayer): void {
   // whoever is about to grow gets its thread first
   const soon = glow && !p.met(glow.to) && heartsOf(next.love) >= glow.hearts - 1 && daypart(p) !== 'night';
   const reserve = soon ? glow.thread : 0;
-  const team = strongest(p).slice(0, C.teamSize).map((c) => c.uid);
-  for (;;) {
+  // the three strongest first, then the next three
+  const friends = strongest(p).filter((c) => c.level < levelLimit(p.state.level));
+  const team = friends.slice(0, C.teamSize).map((c) => c.uid);
+  while (team.length) {
     const c = team.map((uid) => p.state.creatures[uid]!).sort((a, b) => a.level - b.level)[0]!;
     const cost = levelCost(c.level);
     const { thread, buttons } = p.state.wallet;
@@ -146,13 +148,18 @@ function teamFor(p: ModelPlayer, def: MatchDef): string[] {
     .map((c) => c.uid);
 }
 
-/** Plays the Cheer-Off of the open stage. After a lost one the family tries once more, then goes for a walk first. */
+/**
+ * Plays the Cheer-Off of the open stage. Many children bring their favourites first; after a lost one they listen to
+ * Wick, try once more, and then go for a walk before the next try.
+ */
 function cheer(p: ModelPlayer): boolean {
   for (let i = 0; i < 2; i++) {
     const stage = p.stage();
     if (!stage?.def.match || !matchOpen(p.state, stage.def, stage.progress)) return i > 0;
     const { def } = stage;
-    p.run({ type: 'creature.team', uids: teamFor(p, def.match!) });
+    const listens = !!p.diary.tries[def.id] || p.chance(p.habit.insight);
+    const team = listens ? teamFor(p, def.match!) : strongest(p).slice(0, C.teamSize).map((c) => c.uid);
+    p.run({ type: 'creature.team', uids: team });
     const setup = soloSetup(p.state, def.match!, def.id);
     let match = createMatch(setup, p.content);
     const actions: MatchAction[] = [];

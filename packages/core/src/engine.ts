@@ -7,7 +7,7 @@ import type { BoostStat, EventDef, GameContent, Grant, ItemDef, Objective, Realm
 import { addCreature, heartsOf, markAlbum, maxLove } from './creature.ts';
 import { fail, need } from './errors.ts';
 import type { ElementId, ItemId, RealmId, Ring, SpeciesId } from './ids.ts';
-import { gainFrom, targetOf } from './objectives.ts';
+import { caresAbout, gainFrom, targetOf } from './objectives.ts';
 import { lightCap, newRealmProgress, xpToNext } from './player.ts';
 import { allQuests, questDone } from './quests.ts';
 import { hash32, Rng } from './rng.ts';
@@ -26,13 +26,12 @@ export class Engine {
   readonly c: GameContent;
   readonly ctx: Ctx;
   readonly events: GameEvent[] = [];
-  private readonly festivals: EventDef[];
+  private festivals: EventDef[] | null = null;
 
   constructor(state: PlayerState, ctx: Ctx) {
     this.s = state;
     this.c = ctx.content;
     this.ctx = ctx;
-    this.festivals = activeEvents(ctx.content, ctx);
   }
 
   get now(): number {
@@ -69,7 +68,7 @@ export class Engine {
   /** Moves quests and stages without telling anybody about the fact itself. */
   advance(e: GameEvent, realm: RealmId = this.s.realm): void {
     for (const q of allQuests(this.s)) {
-      if (q.claimed) continue;
+      if (q.claimed || !caresAbout(q.objective, e)) continue;
       const gain = gainFrom(q.objective, e, this.s, this.c);
       if (gain <= 0) continue;
       const before = questDone(q);
@@ -103,6 +102,7 @@ export class Engine {
     const open = Math.min(progress.stage, realm.stages.length - 1);
     for (let i = 0; i <= open; i++) {
       const def = realm.stages[i]!;
+      if (![...def.goals, ...(def.bonus ?? [])].some((o) => caresAbout(o, e))) continue;
       const known = progress.stages[def.id];
       if (known && known.cleared && (known.stars === 3 || !def.bonus)) continue;
       const p = known ?? stageProgress(progress, def);
@@ -155,6 +155,7 @@ export class Engine {
   boost(stat: BoostStat | 'buttons'): number {
     let item = 1;
     for (const b of this.s.boosts) if (b.stat === stat && b.until > this.now) item = Math.max(item, b.multiplier);
+    this.festivals ??= activeEvents(this.c, this.ctx);
     const festival = this.festivals.reduce((best, e) => Math.max(best, e.bonus?.[stat] ?? 1), 1);
     const live: Partial<Record<BoostStat | 'buttons', number>> = this.c.live.multipliers;
     return item * festival * (live[stat] ?? 1);

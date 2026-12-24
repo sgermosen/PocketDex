@@ -1,5 +1,4 @@
 /** Large or odd buildings: the real outline, a sloping roof edge and a flat top, sometimes with a garden on it. */
-import earcut from 'earcut';
 import type { Rng } from '@game/core';
 import type { Detail } from '../types.ts';
 import type { Colour } from './colour.ts';
@@ -10,11 +9,13 @@ import { contains, isSimple, signedArea } from '../geometry/rings.ts';
 import { tone } from './colour.ts';
 import { puff } from './plants.ts';
 import { chimney, door, toyHeight, window } from './toy.ts';
+import { triangulate } from './triangulate.ts';
 
 const FLOOR_M = 2.7;
-const MOST_WINDOWS = 80;
 /** Metres around the building. */
 const LARGE_M = 130;
+/** The most windows for a building with this many metres around. */
+export const windowsFor = (around: number): number => Math.min(80, Math.round(26 + around / 4.5));
 
 interface Side {
   x: number;
@@ -97,7 +98,7 @@ function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, 
   const floor = high / rows;
   const front = sides.reduce((best, s) => (toStreet(s, site) > toStreet(best, site) ? s : best));
   const perRow = (every: number): number => sides.reduce((sum, s) => sum + Math.max(0, Math.floor((s.length - 1) / every)), 0);
-  const most = Math.min(MOST_WINDOWS, 26 + around / 4.5);
+  const most = windowsFor(around);
   let every = 3.1;
   while (perRow(every) * rows > most) every *= 1.1;
   const [wide, tall] = [Math.min(3.6, Math.max(1.05, every * 0.44)), Math.min(1.9, floor * 0.5)];
@@ -120,13 +121,8 @@ const toStreet = (s: Side, { toStreet: [x, y] }: HouseSite): number => (s.uy * x
 function lid(mesh: Mesh, ring: number[], z: number, c: Colour): void {
   const first = mesh.vertices;
   for (let i = 0; i < ring.length; i += 2) mesh.vertex(ring[i]!, ring[i + 1]!, z, 0, 0, 1, c);
-  const t = earcut(ring, [], 2);
-  for (let k = 0; k < t.length; k += 3) {
-    const [a, b, d] = [t[k]!, t[k + 1]!, t[k + 2]!];
-    const up = (ring[b * 2]! - ring[a * 2]!) * (ring[d * 2 + 1]! - ring[a * 2 + 1]!) - (ring[b * 2 + 1]! - ring[a * 2 + 1]!) * (ring[d * 2]! - ring[a * 2]!);
-    if (up > 0) mesh.triangle(first + a, first + b, first + d);
-    else mesh.triangle(first + a, first + d, first + b);
-  }
+  const t = triangulate(ring);
+  for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
 }
 
 /** The outline moved inwards with the same number of points, or null where the building is too narrow for that. */

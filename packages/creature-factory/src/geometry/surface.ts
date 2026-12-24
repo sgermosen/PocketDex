@@ -11,7 +11,7 @@ export function raycast(
   patches: readonly Patch[],
   origin: readonly number[],
   direction: readonly number[],
-): (SurfacePoint & { distance: number }) | null {
+): (SurfacePoint & { distance: number; patch: Patch }) | null {
   const [ox, oy, oz] = origin;
   const [dx, dy, dz] = direction;
   let best = Infinity;
@@ -56,6 +56,7 @@ export function raycast(
     point: add(origin, direction, best),
     normal: blendNormal(patch.normals, a, b, c, u, v),
     distance: best,
+    patch,
   };
 }
 

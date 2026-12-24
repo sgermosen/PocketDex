@@ -55,7 +55,7 @@ With the **gentle** setting (for children who cannot walk much) `stroll` counts 
 4. **Campfire.** Recap with pictures, one question to talk about, a small thank-you, and a big **Home** button.
 5. The **Family Trail** adds one stone for every outing. It never goes backwards and says nothing about days without one.
 
-Outdoor play sleeps during quiet hours (20:00-07:00 by default) and after the daily minutes (60 by default).
+For children, outdoor play sleeps during quiet hours (20:00-07:00 by default; grown-ups start without them) and after the daily minutes (60 by default).
 
 ## 5. Encounter: clearing the Mist
 

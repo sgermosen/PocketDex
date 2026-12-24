@@ -372,3 +372,48 @@ export const tuft = definePart({
     });
   },
 });
+
+export const eyestalk = definePart({
+  about: 'eyes on stalks (snail, crab) or as bumps on the head ("h": 0, frog). Write "on": ["eyestalk", "body"] in the face',
+  place: { id: 'eyestalk', mirror: true, bone: 'head' },
+  args: {
+    h: arg.number(0.24, 'length of the stalk, 0 = bumps on the head'),
+    r: arg.number(0.13, 'radius of the eyeball'),
+    gap: arg.maybe.number('distance between the eyeballs'),
+    spread: arg.number(0.2, 'how far the stalks lean outwards'),
+    c: arg.fade('a', 'colour of the stalk'),
+    ball: arg.maybe.color('colour of the eyeball'),
+    mat: finish,
+  },
+  example: { h: 0.2 },
+  make({ h, r, gap, spread, c, ball, mat }, fit) {
+    const head = fit.section(fit.top - 0.12, fit.head);
+    const x = (gap ?? Math.max(r * 2.3, head.w * 1.05)) / 2;
+    const z = head.z + head.d * 0.42;
+    const foot = Math.max(0.02, x - h * spread);
+    const top = fit.top + (h ? h : -r * 0.1);
+    const skin = Array.isArray(c) ? c[1] : c;
+    return {
+      at: [head.x, 0, 0],
+      parts: [
+        ...(h
+          ? [
+              {
+                shape: 'tube',
+                path: [
+                  [foot, fit.top - 0.14, z - 0.06],
+                  [foot + (x - foot) * 0.4, fit.top + h * 0.4, z - 0.02],
+                  [x, top, z],
+                ],
+                r: [r * 0.5, r * 0.4, r * 0.46],
+                c,
+                mat,
+                nu: 12,
+              },
+            ]
+          : []),
+        { shape: 'ball', r: [r, r, r * 0.94], at: [x, top + r * (h ? 0.7 : 0.2), z], c: ball ?? skin, mat },
+      ],
+    };
+  },
+});

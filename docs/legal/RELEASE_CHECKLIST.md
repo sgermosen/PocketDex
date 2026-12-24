@@ -30,7 +30,7 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **2.4 "Who is playing?" is neutral.** Four equal cards, none chosen before, no hint that one is better.
 - [ ] **2.5 "Privacy in eight pictures"** can be opened by a child and is read aloud. (G6)
 - [ ] **2.6 "Before the first walk"** appears before the first outing, in both languages. (G6)
-- [ ] **2.7 Remove the app and install it again (iPhone).** No login, no globe, a new device number. (G19)
+- [ ] **2.7 Remove the app and install it again (iPhone).** No login, no globe, a new device number.
 
 ## 3. Grown-ups and consent
 
@@ -94,7 +94,8 @@ Leave out while friends, gifts and trades are switched off.
 
 ## 9. Outside
 
-- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not in water, not behind a fence, not at a school.
+- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, not behind a fence, not at a
+      school. (G28)
 - [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. (G24)
 - [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.
 - [ ] **9.4 Phone in the pocket for ten minutes:** the metres arrive, on both phones. If not, change rule 1 in the page for families.

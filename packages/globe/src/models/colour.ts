@@ -49,3 +49,21 @@ export const lightness = (c: Colour): number => toLab(c)[0];
 
 /** The same hue at a wished lightness. */
 export const atLightness = (c: Colour, light: number, vivid = 1): Colour => tone(c, light - lightness(c), vivid);
+
+/** How different two colours look: 0.02 = hardly at all, 0.1 = clearly. */
+export function difference(a: Colour, b: Colour): number {
+  const [p, q] = [toLab(a), toLab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
+/** The same colour, made as much lighter or darker as it takes to stand out from all the others. */
+export function apartFrom(c: Colour, others: readonly Colour[], least: number): Colour {
+  const clear = (v: Colour): boolean => others.every((o) => difference(v, o) >= least);
+  for (let step = 0; step <= 0.4; step += 0.01) {
+    for (const light of [step, -step]) {
+      const v = tone(c, light);
+      if (clear(v)) return v;
+    }
+  }
+  return c;
+}

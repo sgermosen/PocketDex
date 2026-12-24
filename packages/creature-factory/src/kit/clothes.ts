@@ -232,6 +232,7 @@ export const pocket = definePart({
 export const medal = definePart({
   about: 'medal or badge on a ribbon, on the chest unless it gets a place',
   place: { id: 'medal', move: ['dangle', 5, 0.7] },
+  hangs: 0.02,
   args: {
     size: arg.number(0.13, 'width'),
     c: arg.color('#f2b83c', 'colour of the disc'),
@@ -342,6 +343,7 @@ export const fringe = definePart({
 export const tassel = definePart({
   about: 'single tassel or pom-pom on a cord, hangs from the tip of a hat, a tail, a zipper',
   place: { id: 'tassel', move: ['dangle', 12, 0.7] },
+  hangs: 0.04,
   args: {
     kind: arg.choice('tassel', ['tassel', 'pompom'], 'tassel or pompom'),
     size: arg.number(0.16, 'length'),
@@ -350,7 +352,7 @@ export const tassel = definePart({
     c2: arg.maybe.color('colour of cord and knot'),
     mat: arg.maybe.finish('finish'),
   },
-  example: { on: { at: 'ear' } },
+  example: { on: { at: 'temple' } },
   make({ kind, size: s, cord, c, c2, mat }) {
     const second = c2 ?? c;
     const string = rod([0, 0.01, 0], [0, -cord - s * 0.1, 0], s * 0.055, second, 'satin', { nu: 7 });

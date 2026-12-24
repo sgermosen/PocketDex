@@ -64,7 +64,7 @@ export function* chunkSteps(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, f
   yield;
   // houses first, but a park never loses all of its trees
   const kept = detail === 0 ? limit * TRIFLES_SHARE : 0;
-  yield* drawTown(to, plan, sites, p, layers, room() - kept - Math.min(least, room() * 0.4), focus);
+  const complete = yield* drawTown(to, plan, sites, p, layers, room() - kept - Math.min(least, room() * 0.4), focus);
   yield;
   yield* drawTrees(to.mesh, ground, plan, trees, p, seed, Math.min(most, room() - kept), focus);
   yield;
@@ -74,6 +74,7 @@ export function* chunkSteps(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, f
   const triangles = limit - room();
   const [solid, glow] = [to.mesh.part(0), to.glow.part(0)];
   const chunk: MapChunk = { id: plan.id, centre: plan.centre, detail, triangles, doc: documentOf(`chunk-${plan.id}`, solid, look.splitGlow ? null : glow, look) };
+  if (detail === 0 && !complete) chunk.drawnFrom = { x: focus.x, y: focus.y };
   if (look.splitGlow && glow) chunk.glow = documentOf(`glow-${plan.id}`, null, glow, look);
   return chunk;
 }

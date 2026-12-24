@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { preview } from './node/preview.ts';
+import { drawVocabulary } from './node/vocabulary.ts';
 
 const HELP = `The creature factory turns recipes (JSON) into animated 3D models.
 
@@ -8,6 +9,9 @@ const HELP = `The creature factory turns recipes (JSON) into animated 3D models.
     --angles              front, left, side, back and from above
     --clips               key poses of all animations
     --size 384            size of one picture in pixels
+
+  vocabulary <topic> [name,name,...]   pictures of the words recipes are made of
+    topics: kit, paint, finish, eyes, mouths, outlines
 `;
 
 const { positionals, values } = parseArgs({
@@ -28,6 +32,10 @@ async function run(): Promise<number> {
   if (command === 'preview' && names.length) {
     const size = Math.min(1024, Math.max(96, Number(values.size) || 384));
     return preview(names, { out: values.out, angles: values.angles, clips: values.clips, size });
+  }
+  if (command === 'vocabulary' && names.length) {
+    const size = Math.min(512, Math.max(96, Number(values.size) || 256));
+    return drawVocabulary(names[0], names.slice(1), values.out, size);
   }
   console.log(HELP);
   return command && !values.help ? 1 : 0;

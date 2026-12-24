@@ -1,7 +1,7 @@
 /** Everything on the map gets its colour from the theme of the globe. */
 import type { RealmTheme } from '@game/core';
 import type { Colour } from './colour.ts';
-import { atLightness, colour, lightness, mix, tone } from './colour.ts';
+import { apartFrom, atLightness, colour, lightness, mix, tone } from './colour.ts';
 
 export interface Palette {
   ground: Colour;
@@ -38,6 +38,7 @@ export interface Palette {
 const LEAF = colour('#7fbf6a');
 const CREAM = colour('#fff4e0');
 const LAMP = colour('#ffd98a');
+const SNOW = colour('#fbfdff');
 /** Painted plaster: cream, butter, rose, sky, mint. */
 const PLASTER = ['#fff0d6', '#ffdf9e', '#f9bfae', '#b9d8f2', '#cbe6b8'].map(colour);
 
@@ -46,11 +47,15 @@ export function paletteOf(theme: RealmTheme): Palette {
   const [skyTop, skyLow] = theme.sky.map(colour) as [Colour, Colour];
   // dark globes need light paths, light globes need darker streets: the way must always be easy to see
   const dark = lightness(ground) < 0.62;
-  const green = mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24);
-  const wallLight = dark ? 0.84 : 0.93;
-  const street = dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34);
-  const kerb = tone(mix(path, CREAM, 0.5), 0.02);
   const patch = mix(ground, alt, 0.55);
+  const land = [ground, patch];
+  // where snow falls it also lies on parks, trees, roofs and hills
+  const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
+  const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24), 0.62), land, 0.085);
+  const wallLight = dark ? 0.84 : 0.93;
+  const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
+  const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
+  const stone = tone(mix(path, CREAM, 0.45), 0.02);
   return {
     ground,
     farGround: mix(ground, patch, 0.35),
@@ -61,8 +66,8 @@ export function paletteOf(theme: RealmTheme): Palette {
     kerb,
     kerbSide: mix(path, alt, 0.6),
     dash: tone(mix(path, CREAM, 0.7), 0.03),
-    trail: dark ? mix(path, ground, 0.45) : mix(path, alt, 0.5),
-    stone: tone(mix(path, CREAM, 0.45), 0.02),
+    trail: apartFrom(dark ? mix(path, ground, 0.45) : mix(path, alt, 0.5), [...land, green, stone], 0.065),
+    stone,
     green,
     greenRim: tone(green, -0.13, 1.1),
     shoreTop: tone(mix(path, CREAM, 0.4), 0.02),
@@ -77,7 +82,7 @@ export function paletteOf(theme: RealmTheme): Palette {
       tone(mix(water, skyTop, 0.35), 0.02, 1.1),
       mix(mix(accent, water, 0.45), skyTop, 0.12),
       mix(green, skyTop, 0.25),
-    ],
+    ].map((c) => apartFrom(snowy(c, 0.3), land, 0.1)),
     door: mix(skyTop, accent, 0.3),
     frame: tone(CREAM, 0.01),
     glow: LAMP,

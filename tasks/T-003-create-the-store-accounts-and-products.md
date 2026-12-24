@@ -15,7 +15,7 @@ Payments, genuine-app proofs and releases need accounts that belong to a legal p
 
 ## Steps
 1. Follow `docs/DEPLOYMENT.md`, chapter accounts, from top to bottom.
-2. Create one product per family offer in `offers.ts`, with exactly the same id.
+2. Create one product per family offer in `offers.ts`. The ids of the stores use underscores: `npx tsx infra/store-products.ts` prints them.
 3. Put the credentials into the secret store of the server, never into git.
 
 ## Done when

@@ -7,7 +7,7 @@ import type { Palette } from './palette.ts';
 import type { ChunkPlan } from './plan.ts';
 import type { Site, Spot } from './scatter.ts';
 import { Rng, hash32 } from '@game/core';
-import { STREET, TRAIL, WATER_Z, WELL_PLAZA_M, heightOn } from '../map/relief.ts';
+import { RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M, heightOn } from '../map/relief.ts';
 import { mix, tone } from './colour.ts';
 import { greenShade } from './layers.ts';
 import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
@@ -85,12 +85,13 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   }
   yield;
   let k = 0;
-  const wells = ground.map.places.filter((w) => w.well && w.pos.x > plan.x0 && w.pos.x < plan.x0 + CHUNK_M && w.pos.y > plan.y0 && w.pos.y < plan.y0 + CHUNK_M);
+  const wells = ground.wells.filter((w) => w.x > plan.x0 - WELL_PLAZA_M && w.x < plan.x0 + CHUNK_M + WELL_PLAZA_M && w.y > plan.y0 - WELL_PLAZA_M && w.y < plan.y0 + CHUNK_M + WELL_PLAZA_M);
   // paths often run side by side: their stones must not lie on top of each other
   const laid = new Map<number, number[]>();
   const cell = (x: number, y: number): number => Math.round(x / STONE_APART_M) * 65536 + Math.round(y / STONE_APART_M);
   const put = (x: number, y: number, r: number): void => {
-    if (grid.sample(l.trail, x, y) <= 0.7) return;
+    // the ridge of a narrow path lies between the nodes of the grid: only its edges can be asked exactly
+    if (grid.sample(l.trail, x, y) < 0.2 || grid.sample(l.street, x, y) > -0.95 || grid.sample(l.rim, x, y) < RIM_M + 2.4) return;
     for (const dx of [-1, 0, 1]) {
       for (const dy of [-1, 0, 1]) {
         const other = laid.get(cell(x + dx * STONE_APART_M, y + dy * STONE_APART_M));
@@ -101,14 +102,15 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
     stone(mesh, x, y, TRAIL[1]![1], r, ++k * 1.7, p.stone);
   };
   for (const [x, y] of alongRoads(ground, plan, 'path', STONE_EVERY_M)) {
-    if (wells.some((w) => Math.hypot(w.pos.x - x, w.pos.y - y) < WELL_PLAZA_M)) continue;
+    if (wells.some((w) => Math.hypot(w.x - x, w.y - y) < WELL_PLAZA_M)) continue;
     const wobble = ((k * 7919) % 13) / 13 - 0.5;
     put(x + wobble * 0.3, y - wobble * 0.3, 0.88 + wobble * 0.16);
     if (k % 60 === 0) yield;
   }
   // a ring of stones around every wishing well
-  for (const { pos } of wells) {
-    for (let i = 0; i < 10; i++) put(pos.x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.8), pos.y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.8), 0.66);
+  for (const { x, y } of wells) {
+    if (x < plan.x0 || x >= plan.x0 + CHUNK_M || y < plan.y0 || y >= plan.y0 + CHUNK_M) continue;
+    for (let i = 0; i < 10; i++) put(x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.8), y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.8), 0.66);
   }
 }
 

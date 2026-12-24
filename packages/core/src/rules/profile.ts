@@ -54,8 +54,11 @@ function changeAge(g: Engine, ageBand: AgeBand): void {
 function safetyForAge(old: SafetySettings, ageBand: AgeBand): SafetySettings {
   const usual = defaultSafety(ageBand);
   const kid = KID_BANDS.includes(ageBand);
+  const { quietFrom, quietTo } = kid && old.quietFrom === old.quietTo ? usual : old;
   return {
     ...old,
+    quietFrom,
+    quietTo,
     radiusM: Math.min(old.radiusM, usual.radiusM),
     dailyMinutes: kid ? old.dailyMinutes || usual.dailyMinutes : usual.dailyMinutes,
     modes: { ...old.modes, gps: false },

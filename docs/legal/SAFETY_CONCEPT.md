@@ -29,12 +29,12 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture | "The map is a picture, not a guide. Take any safe path" | **G26:** the live map also runs while the real map is missing. Then creatures stand on an invented meadow, and real feet follow |
 | **Eyes on the screen** | Built: steps count with the phone in the pocket. Designed: the game asks to stand still first | Eyes up, no headphones. One plays, one looks around | **G24:** the number exists (`playBelowKmh`), nobody uses it yet |
 | **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride does not count as walking | The phone stays away. The game waits | - |
-| **Darkness** | Built: no outing from 20:00 to 07:00, and a sign 5 minutes before the end. Designed: the sky turns orange | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
+| **Darkness** | Built: no outing for children from 20:00 to 07:00, and a sign 5 minutes before the end. Designed: the sky turns orange | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
 | **Heat, sun, cold** | Built: the whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | **G16:** the game knows no weather |
 | **Thunder** | - | Go inside, wait 30 minutes after the last thunder | G16 |
 | **Strangers** | See section 3 | Come to the grown-up. Do not go along, do not show the phone | - |
 | **Dogs, wild animals** | - | Stand still, do not run. Ask the human before you touch | - |
-| **Water** | Built: nothing waits in water, at a ford or on stepping stones. A path beside a canal is allowed | Grown-up within reach of an arm | G11: a dangerous bank can only be taken out by hand |
+| **Water** | Built: nothing waits in water, at a ford or on stepping stones | Grown-up within reach of an arm. We do not play at the edge | **G28:** right at the edge is allowed today, and ponds under 60 m² are not in the map |
 | **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age, and there are never more than three a day. The globe of a small child ends after 400 m | The youngest legs decide | - |
@@ -92,7 +92,8 @@ Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society]
 | Stand still to play | Below 3 km/h | `movement.playBelowKmh`, **not used yet** |
 | Outing | 25 minutes (15 to 60), once 15 more | `limits.defaultOutingMinutes`, `outingExtendMinutes` |
 | A child's day | 60 minutes | `limits.defaultDailyMinutes` |
-| Quiet hours | 20:00 to 07:00 | `limits.quietFrom`, `quietTo` |
+| Quiet hours | 20:00 to 07:00 for children, none for grown-ups | `limits.quietFrom`, `quietTo` |
+| Distance to water | 0 m, **should be 5** (G28) | `standable` in `packages/globe/src/map/ground.ts` |
 | Distance to big roads | 10 m, public places 15 m | `packages/globe/src/map/places.ts`, `apps/server/src/atlas/osm/spots.ts` |
 | Which ground is closed | List | `isClosedGround` in `apps/server/src/atlas/osm/rules.ts` |
 

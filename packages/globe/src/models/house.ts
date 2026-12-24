@@ -6,13 +6,16 @@ import type { Palette } from './palette.ts';
 import type { HouseColours, HouseMeshes, HouseSite, Plan } from './toy.ts';
 import type { OrientedBox } from '../geometry/rings.ts';
 import { Rng } from '@game/core';
-import { drawBlock } from './block.ts';
+import { lengthOf } from '../geometry/lines.ts';
+import { drawBlock, windowsFor } from './block.ts';
 import { tone } from './colour.ts';
 import { chimney, door, panel, toyHeight, window } from './toy.ts';
 
 const EAVES_M = 0.5;
 const ROOF_EDGE_M = 0.26;
-const MOST_WINDOWS = 10;
+/** On the two long sides together, and one in every gable. */
+const MOST_WINDOWS = 18;
+const GABLE_WINDOWS = 2;
 
 export const isCottage = (box: OrientedBox, areaM2: number): boolean => areaM2 / (4 * box.halfU * box.halfV) > 0.8 && box.halfV < 8.5 && box.halfU < 17;
 
@@ -31,9 +34,9 @@ export function drawHouse(to: HouseMeshes, site: HouseSite, p: Palette, detail: 
 /** The most triangles that `drawHouse` can need. */
 export function costOf(site: HouseSite, detail: Detail): number {
   const n = site.p.length / 2;
-  if (site.cottage) return [64 + 2 * n + 4 * (MOST_WINDOWS + 1), 18, 6][detail]!;
+  if (site.cottage) return [72 + 4 * (MOST_WINDOWS + GABLE_WINDOWS), 18, 6][detail]!;
   // windows on all sides, a door, a garden with bushes or chimneys on the roof
-  return [4 * Math.min(80, 26 + (site.box.halfU + site.box.halfV) * 0.9 + n) + 84 + 8 * n, 6 * n, 3 * n][detail]!;
+  return [4 * windowsFor(lengthOf([...site.p, site.p[0]!, site.p[1]!])) + 88 + 6 * n, 6 * n, 3 * n][detail]!;
 }
 
 function cottage(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {
@@ -60,19 +63,21 @@ function cottage(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, de
     panel(to.glow, x, y, fx * doorSide, fy * doorSide, site.z + 1.2, A * 1.1, 1.1, 0.12, c.p.glow);
     return;
   }
-  const n = Math.max(1, Math.min(4, Math.floor((2 * A - 1.4) / 2.7)));
   const rows = top - site.z > 5.6 ? 2 : 1;
-  let left = MOST_WINDOWS;
+  const long = 2 * A - 1.4;
+  const n = Math.max(1, Math.min(Math.floor(MOST_WINDOWS / 2 / rows), Math.floor(long / 2.7)));
+  const wide = Math.min(1.9, Math.max(0.95, (long / n) * 0.33));
   for (const side of [doorSide, -doorSide]) {
     const [nx, ny] = [fx * side, fy * side];
     for (let row = 0; row < rows; row++) {
       for (let i = 0; i < n; i++) {
-        const [x, y] = at(((i + 0.5) / n - 0.5) * (2 * A - 1.4), side * B);
+        const [x, y] = at(((i + 0.5) / n - 0.5) * long, side * B);
         if (side === doorSide && !row && i === Math.floor(n / 2)) door(mesh, x, y, nx, ny, site.z, c.p);
-        else if (left-- > 0) window(to, x, y, nx, ny, site.z + 1.05 + row * 2.6, 0.95, 1.2, c.p);
+        else window(to, x, y, nx, ny, site.z + 1.05 + row * 2.6, wide, 1.2, c.p);
       }
     }
   }
+  if (!hip) for (const side of [-1, 1]) window(to, ...at(side * A, 0), ...turn(side, 0), top - 0.5, 0.95, 1.05, c.p);
   chimney(mesh, at, turn, A * rng.range(0.3, 0.6) * (rng.chance(0.5) ? 1 : -1), B * 0.36 * -doorSide, 0.42, top + rise * 0.35, top + rise + rng.range(0.35, 0.8), c.p.chimney);
 }
 

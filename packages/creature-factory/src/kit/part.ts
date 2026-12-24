@@ -39,11 +39,13 @@ type Given = Placement & { free: boolean };
 export function definePart<A extends Arguments>(definition: {
   about: string;
   place?: Placement;
+  /** For things that hang down from a socket: their distance from the skin. */
+  hangs?: number;
   args: A;
   example?: Record<string, unknown>;
   make(args: Values<A> & Given, fit: Fit): PartSpec | PartSpec[];
 }): KitPart {
-  const { about, place = {}, args, example = {}, make } = definition;
+  const { about, place = {}, hangs, args, example = {}, make } = definition;
   return {
     about,
     place,
@@ -58,7 +60,8 @@ export function definePart<A extends Arguments>(definition: {
       }
       // a place in the recipe replaces the whole default place, not half of it
       if (!free) {
-        node.on = given.on;
+        const on = typeof given.on === 'string' ? { at: given.on } : given.on;
+        node.on = on && hangs !== undefined ? { upright: 1, out: hangs, ...on } : on;
         node.at = given.at;
       }
       return node;

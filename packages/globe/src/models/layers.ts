@@ -8,7 +8,7 @@ import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
 import type { Edge, ReliefOptions } from './relief.ts';
 import { ROAD_HALF_M } from '../map/ground.ts';
-import { GREEN, RIM_M, SHORE, STREET, STREET_GAP_M, TRAIL, TRAIL_GAP_M, TRAIL_HALF_M, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
+import { GREEN, RIM_M, SHORE, STREET, STREET_GAP_M, TRAIL, TRAIL_GAP_M, TRAIL_HALF_M, WATER_GAP_M, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
 import { tone } from './colour.ts';
 import { Grid, least, shift } from './grid.ts';
 import { Noise } from './noise.ts';
@@ -67,13 +67,13 @@ export function* layersOf(ground: Ground, x0: number, y0: number, size: number, 
   const major = least(grid.roads(ground, [look.major, 0, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
   const ways = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
-  if (detail < 2) grid.addDiscs(ways, ground.map.places.filter((w) => w.well).map((w) => w.pos), WELL_PLAZA_M);
+  if (detail < 2) grid.addDiscs(ways, ground.wells, WELL_PLAZA_M);
   const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
   yield;
   // a footpath crosses the water on a little dam, a street on a bridge
   const water = least(soft(grid.areas(ground.water)), move(rim, -RIM_M - 1), outside(trail, 0.9));
   yield;
-  const green = grid.dropScraps(least(soft(grid.areas(ground.parks)), move(rim, -RIM_M), outside(street, STREET_GAP_M), outside(trail, TRAIL_GAP_M), outside(water, 1.4)));
+  const green = grid.dropScraps(least(soft(grid.areas(ground.parks)), move(rim, -RIM_M), outside(street, STREET_GAP_M), outside(trail, TRAIL_GAP_M), outside(water, WATER_GAP_M)));
   yield;
   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
   const patch = grid.make(-3);
@@ -124,7 +124,8 @@ export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, se
   yield;
 
   draw(l.water, edgesOf(detail ? [SHORE[1]!, SHORE[3]!] : SHORE, detail ? [p.shoreTop, p.shoreIn] : [p.shoreIn, p.shoreTop, p.shoreTop, p.shoreIn]), { hollow: true });
-  draw(l.water, [{ at: 0.75, z: WATER_Z, out: p.shallow }, { at: 3.4, z: WATER_Z, out: p.deep }]);
+  // round shapes in the water; its edge lies hidden in the sand
+  draw(grid.blur(l.water, detail ? 1 : 3), [{ at: 0, z: WATER_Z, out: p.shallow }, { at: 3.4, z: WATER_Z, out: p.deep }]);
 }
 
 /** Far away streets are only gaps between the pieces of land: a plate below shows through in their colour. */

@@ -69,8 +69,11 @@ function clearOfStreets(p: number[], cx: number, cy: number, l: Layers): number[
   return null;
 }
 
-/** Draws as many houses as fit into `room` triangles: the largest ones always, the closest ones with all details. */
-export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], p: Palette, l: Layers, room: number, focus: Vec2): Generator<void> {
+/**
+ * Draws as many houses as fit into `room` triangles: the largest ones always, the closest ones with all details.
+ * Returns whether all of them got their details.
+ */
+export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], p: Palette, l: Layers, room: number, focus: Vec2): Generator<void, boolean> {
   const { detail } = plan;
   const plain: Detail = detail === 0 ? 1 : detail;
   let left = room;
@@ -84,6 +87,7 @@ export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], 
   const away = (s: HouseSite): number => Math.hypot(s.box.cx - focus.x, s.box.cy - focus.y);
   drawn.sort((a, b) => away(a) - away(b));
   let done = 0;
+  let complete = drawn.length === sites.length;
   for (const site of drawn) {
     const more = costOf(site, detail) - costOf(site, plain);
     const rich = detail === 0 && more <= left;
@@ -91,9 +95,11 @@ export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], 
       left -= more;
       contactShadow(to.mesh, site, l, l.grid.sample(l.patch, site.box.cx, site.box.cy) > 0 ? p.patch : p.ground);
     }
+    if (detail === 0 && !rich) complete = false;
     drawHouse(to, site, p, rich ? 0 : plain);
     if (++done % HOUSES_PER_STEP[detail] === 0) yield;
   }
+  return complete;
 }
 
 /** A soft dark hem around the foot of a house. The same on all sides: the sun of the scene moves. */

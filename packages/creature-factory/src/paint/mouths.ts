@@ -59,6 +59,32 @@ const laughing = (c: Canvas2d, x: number, y: number, lip: number, low: number) =
   c.closePath();
 };
 
+/** Rounded strip of teeth, w and h are half sizes. */
+function row(c: Canvas2d, art: MouthArt, [w, h]: number[], gaps: number): void {
+  c.beginPath();
+  c.moveTo(-w, -h);
+  c.quadraticCurveTo(0, -h * 0.5, w, -h);
+  c.quadraticCurveTo(w * 1.02, h * 0.9, 0, h * 1.25);
+  c.quadraticCurveTo(-w * 1.02, h * 0.9, -w, -h);
+  c.closePath();
+  c.fillStyle = '#fffdf6';
+  c.fill();
+  c.strokeStyle = css(art.ink);
+  c.lineWidth = 0.045;
+  for (let i = 1; i <= gaps; i++) {
+    const x = -w + (2 * w * i) / (gaps + 1);
+    curve(c, [x, -h * 0.76, x, 0, x * 0.98, h * 0.98]);
+  }
+  c.lineWidth = 0.1;
+  c.beginPath();
+  c.moveTo(-w, -h);
+  c.quadraticCurveTo(0, -h * 0.5, w, -h);
+  c.quadraticCurveTo(w * 1.02, h * 0.9, 0, h * 1.25);
+  c.quadraticCurveTo(-w * 1.02, h * 0.9, -w, -h);
+  c.closePath();
+  c.stroke();
+}
+
 const tooth = (c: Canvas2d, points: readonly number[][]) => {
   c.beginPath();
   points.forEach(([x, y], i) => {
@@ -120,6 +146,108 @@ export const MOUTHS: Record<string, Mouth> = {
         else c.moveTo(x, y);
       });
       c.stroke();
+    },
+  },
+  whistle: {
+    about: 'tiny round o, pursed to one side',
+    draw(c, a) {
+      open(c, a, () => ellipse(c, 0.06, 0.02, 0.12, 0.13), 0.3);
+      curve(c, [-0.2, -0.12, -0.27, 0.02, -0.2, 0.16]);
+    },
+  },
+  kiss: {
+    about: 'pursed lips like a small 3',
+    draw(c) {
+      curve(c, [-0.06, -0.26, 0.24, -0.24, 0.02, 0]);
+      curve(c, [0.02, 0, 0.24, 0.24, -0.06, 0.26]);
+    },
+  },
+  tongue: {
+    about: 'smile with the tip of the tongue out',
+    draw(c, a) {
+      c.save();
+      c.fillStyle = css(a.tongue);
+      c.beginPath();
+      c.roundRect(-0.02, 0.05, 0.3, 0.38, [0, 0, 0.15, 0.15]);
+      c.fill();
+      c.lineWidth = 0.075;
+      c.stroke();
+      c.restore();
+      curve(c, [-0.44, -0.12, 0, 0.36, 0.44, -0.12]);
+    },
+  },
+  teeth: {
+    about: 'proud grin with a full row of teeth',
+    draw: (c, a) => row(c, a, [0.56, 0.24], 5),
+  },
+  chatter: {
+    about: 'clenched, chattering teeth: cold or very scared',
+    draw(c, a) {
+      row(c, a, [0.44, 0.2], 0);
+      c.lineWidth = 0.055;
+      c.beginPath();
+      for (let i = 0; i <= 8; i++) c.lineTo(-0.44 + i * 0.11, i % 2 ? 0.06 : -0.05);
+      c.stroke();
+    },
+  },
+  gap: {
+    about: 'laughing mouth with a tooth missing',
+    draw(c, a) {
+      const mouth = laughing(c, 0.58, -0.26, -0.14, 0.56);
+      open(c, a, mouth, 0.56);
+      c.save();
+      mouth();
+      c.clip();
+      c.fillStyle = '#fffdf6';
+      c.beginPath();
+      c.roundRect(-0.36, -0.34, 0.22, 0.36, 0.05);
+      c.roundRect(0.12, -0.34, 0.24, 0.38, 0.05);
+      c.fill();
+      c.restore();
+      c.lineWidth = 0.1;
+      mouth();
+      c.stroke();
+    },
+  },
+  lips: {
+    about: 'full painted lips in the colour of "tongue": divas, dolls',
+    draw(c, a) {
+      c.fillStyle = css(a.tongue);
+      c.beginPath();
+      c.moveTo(-0.44, 0);
+      c.bezierCurveTo(-0.28, -0.26, -0.1, -0.3, 0, -0.16);
+      c.bezierCurveTo(0.1, -0.3, 0.28, -0.26, 0.44, 0);
+      c.bezierCurveTo(0.24, 0.36, -0.24, 0.36, -0.44, 0);
+      c.fill();
+      c.strokeStyle = css(shade(a.tongue, -0.5));
+      c.lineWidth = 0.06;
+      curve(c, [-0.44, 0, -0.16, 0.12, 0.16, 0.12, 0.44, 0]);
+    },
+  },
+  stitch: {
+    about: 'sewn smile with small stitches: plush toys, scarecrows, patched things',
+    draw(c) {
+      c.lineWidth = 0.09;
+      curve(c, [-0.5, -0.12, 0, 0.42, 0.5, -0.12]);
+      for (const [x, y, lean] of [
+        [-0.34, 0.03, -0.12],
+        [-0.12, 0.14, -0.04],
+        [0.12, 0.14, 0.04],
+        [0.34, 0.03, 0.12],
+      ]) {
+        curve(c, [x + lean, y - 0.13, x, y, x - lean, y + 0.13]);
+      }
+    },
+  },
+  bars: {
+    about: 'sound bars in the colour of "tongue": robots, radios, consoles',
+    draw(c, a) {
+      c.strokeStyle = css(a.tongue);
+      c.lineWidth = 0.13;
+      [0.08, 0.22, 0.3, 0.16, 0.24, 0.1].forEach((tall, i) => {
+        const x = (i - 2.5) * 0.19;
+        curve(c, [x, -tall, x, 0, x, tall]);
+      });
     },
   },
   o: { about: 'small surprised o', draw: (c, a) => open(c, a, () => ellipse(c, 0, 0, 0.22, 0.28), 0.3) },
