@@ -1,0 +1,5 @@
+# written by tools/bundle-assets.mjs
+/src/generated/
+# copied from node_modules by scripts/harness-files.cjs
+/public/viro/
+/public/canvaskit.wasm
