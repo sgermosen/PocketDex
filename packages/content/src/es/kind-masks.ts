@@ -1,8 +1,10 @@
 /**
- * Festival 11 in Spanish. These are also the days of the dead, and for some families the loss is recent. So we "extrañar" (to miss)
- * and "recordar", and nobody says more than that. Nothing is scary, and the soup is always warm.
+ * Festival 11 in Spanish. These are also the days of the dead, and for some families the loss is recent. So there are people "we
+ * miss" and stories to tell again, and nobody says more than that. Nothing is scary, and the soup is always warm.
  *
  * - The marigold is "cempasúchil", its name where the paths of petals come from. Elsewhere it is called after the dead: not here.
+ * - Green card ("cartulina") at ten at night, because school wants it tomorrow: every Spanish-speaking family has been there. So it
+ *   is not felt, as in English. The old hat is a beret in the picture, so it is "la boina".
  * - "Otra vez sopa" is soup again, and what people sigh when anything comes back once too often.
  * - Costumato and Tomanorak keep their names: a child hears "costura" (sewing), "tomate" and "anorak".
  */

@@ -45,7 +45,7 @@ export const species = inFestival('kindness-week', 365, [
 export const festival: EventDef = {
   id: 'kindness-week',
   name: 'Kindness Week',
-  tagline: 'Do something nice and tell nobody',
+  tagline: 'Do something nice and walk away whistling',
   description: 'Somebody has swept the stairs, somebody has left biscuits on the mat, and nobody admits anything. Two weeks for good deeds without a name on them.',
   window: { start: '11-10', end: '11-24' },
   theme: { icon: 'umbrella', sky: ['#4c62a8', '#ffd9b0'], accent: '#f2545b', particles: 'rain' },
@@ -53,7 +53,7 @@ export const festival: EventDef = {
   spawnShare: 0.3,
   quests: [
     { id: 'kw-1', tier: 'event', order: 1, eventId: 'kindness-week', title: 'A Wish for Somebody Else', text: 'Visit 3 wishing wells. Wish for somebody else. They will wonder.', objective: { kind: 'well', count: 3 }, rewards: [{ type: 'buttons', amount: 60 }, { type: 'item', id: 'marshmallow', qty: 3 }] },
-    { id: 'kw-2', tier: 'event', order: 2, eventId: 'kindness-week', title: 'It Was Probably the Wind', text: 'Help 6 Brumigos. Nobody has to know that it was you.', objective: { kind: 'purify', count: 6 }, rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'chime-breeze', qty: 1 }] },
+    { id: 'kw-2', tier: 'event', order: 2, eventId: 'kindness-week', title: 'It Was Probably the Wind', text: 'Help 6 Brumigos. If somebody asks who it was, look at the clouds.', objective: { kind: 'purify', count: 6 }, rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'chime-breeze', qty: 1 }] },
     { id: 'kw-3', tier: 'event', order: 3, eventId: 'kindness-week', title: 'Somebody Is Looking for This', text: 'Go for a walk. If you see a lost mitten, hang it on a fence.', objective: { kind: 'walk', meters: 900 }, rewards: [{ type: 'thread', amount: 100 }, { type: 'item', id: 'lone-mitten', qty: 1 }] },
     { id: 'kw-4', tier: 'event', order: 4, eventId: 'kindness-week', title: 'Two Under One Umbrella', text: 'Do 4 things together. Swap sides, so that it is fair for the shoulders.', objective: { kind: 'together', count: 4 }, rewards: [{ type: 'buttons', amount: 120 }, { type: 'cosmetic', id: 'ribbon-hearts' }] },
     { id: 'kw-5', tier: 'event', order: 5, eventId: 'kindness-week', title: 'It Rains, but Not on You', text: 'Help 5 festival Brumigos. Then look who is standing next to you.', objective: { kind: 'purify', count: 5, eventId: 'kindness-week' }, rewards: [{ type: 'buttons', amount: 200 }, { type: 'meet', speciesId: 'shelterella' }] },

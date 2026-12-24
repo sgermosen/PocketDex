@@ -27,6 +27,7 @@ export const globe: GlobeText = {
     /* hurry */ '...¿Tic? ¡Eres tú! Salí corriendo a buscarte. Luego se me olvidó por qué, y solo me quedó la prisa.',
     /* nana */ 'Quítate los relojes, mi niño. La sopa está calentita, y tu silla sigue siendo tu silla.',
     /* wick */ '¡Fuera los seis relojes! Y entonces pidió un segundo... ¡un segundo plato de SOPA! Ahora pasea con Tock. Despacito. Si te los encuentras, ¡salúdalos!',
+    /* nana */ 'El domingo usamos aquel boleto viejo. "Pasan dos, alguien grande y alguien pequeño". Todavía discutimos quién era el pequeño.',
   ],
   stages: {
     'dl-01': {
