@@ -28,6 +28,12 @@ const LANGUAGES: Record<string, { forbidden: RegExp; room: number }> = {
 /** Endings and names of other franchises. */
 const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
 
+/** "800 metres", "1,2 kilómetros". The way to the moon is allowed: nobody has to walk it. */
+const namesDistance = (text: string): boolean => {
+  const found = /(\d+(?:[.,]\d+)?)\s*(k|m)/i.exec(text);
+  return !!found && !(found[2]?.toLowerCase() === 'k' && Number(found[1]?.replace(',', '.')) > 50);
+};
+
 export function validateContent(raw: RawContent, language = 'en'): ContentProblem[] {
   const { forbidden, room } = LANGUAGES[language] ?? LANGUAGES.en!;
   const problems: ContentProblem[] = [];
@@ -127,6 +133,10 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const at = `globe ${r.id}`;
     const mine = raw.species.filter((s) => s.realm === r.id);
     const roles = (role: Species['role']): number => mine.filter((s) => s.role === role).length;
+    text(`${at} name`, r.name, 28);
+    text(`${at} tagline`, r.tagline, 90);
+    text(`${at} description`, r.description, 260);
+    text(`${at} well`, r.wellName, 32);
     if (mine.length !== 40) error(at, `has ${mine.length} creatures instead of 40`);
     if (roles('guardian') !== 1) error(at, 'needs exactly one guardian');
     if (mine.filter((s) => s.rarity === 'legendary').length !== 1) error(at, 'needs exactly one legend');
@@ -154,6 +164,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
       if ((s.bonus?.length ?? 0) > 2) error(here, 'has more than two bonus goals');
       for (const o of [...s.goals, ...(s.bonus ?? [])]) objective(here, o, r.id);
       grants(here, [...s.rewards, ...(s.bonusRewards ?? [])]);
+      if (s.match) text(`${here} Cheer-Off name`, s.match.name, 40);
       const hasMatchGoal = s.goals.some((g) => g.kind === 'match');
       if (!!s.match !== hasMatchGoal) error(here, 'a Cheer-Off needs both a match and a match goal');
       for (const f of s.match?.foes ?? []) if (!species.has(f.speciesId)) error(here, `unknown Cheer-Off guest "${f.speciesId}"`);
@@ -201,6 +212,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   }
   for (const q of [...raw.quests, ...raw.events.flatMap((e) => e.quests)]) {
     const at = `quest ${q.id}`;
+    if (q.objective.kind === 'walk' && q.tier !== 'family' && namesDistance(q.text))
+      error(at, 'names a distance, but walking goals are fitted to the age of the player');
     text(`${at} title`, q.title, 34);
     text(`${at} text`, q.text, 90);
     objective(at, q.objective);

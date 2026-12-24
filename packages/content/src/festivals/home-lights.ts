@@ -49,7 +49,7 @@ export const festival: EventDef = {
   species: species.map((s) => s.id),
   spawnShare: 0.3,
   quests: [
-    { id: 'hl-1', tier: 'event', order: 1, eventId: 'home-lights', title: 'Light in the Window', text: 'Walk 800 metres and look for lights.', objective: { kind: 'walk', meters: 800 }, rewards: [{ type: 'buttons', amount: 60 }, { type: 'item', id: 'cinnamon-star', qty: 3 }] },
+    { id: 'hl-1', tier: 'event', order: 1, eventId: 'home-lights', title: 'Light in the Window', text: 'Go for a walk and look for lights in windows.', objective: { kind: 'walk', meters: 800 }, rewards: [{ type: 'buttons', amount: 60 }, { type: 'item', id: 'cinnamon-star', qty: 3 }] },
     { id: 'hl-2', tier: 'event', order: 2, eventId: 'home-lights', title: 'Patience, Please', text: 'Help 2 festival Brumigos.', objective: { kind: 'purify', count: 2, eventId: 'home-lights' }, rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'wind-chime', qty: 1 }] },
     { id: 'hl-3', tier: 'event', order: 3, eventId: 'home-lights', title: 'Set the Table', text: 'Give 6 treats.', objective: { kind: 'feed', count: 6 }, rewards: [{ type: 'thread', amount: 100 }, { type: 'item', id: 'picnic-blanket', qty: 1 }] },
     { id: 'hl-4', tier: 'event', order: 4, eventId: 'home-lights', title: 'Many Hands', text: 'Do 4 things together.', objective: { kind: 'together', count: 4 }, rewards: [{ type: 'buttons', amount: 120 }, { type: 'cosmetic', id: 'ribbon-candlelight' }] },

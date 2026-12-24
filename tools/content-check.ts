@@ -57,6 +57,7 @@ const words = only
       only,
       ...raw.species.filter((s) => s.realm === only || s.eventId === only).map((s) => s.id),
       ...raw.realms.filter((r) => r.id === only).flatMap((r) => r.stages.map((s) => s.id)),
+      ...raw.events.filter((e) => e.id === only).flatMap((e) => e.quests.map((q) => q.id)),
     ]
   : [];
 const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s/:]/).includes(w))) : problems;
