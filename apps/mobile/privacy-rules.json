@@ -1,0 +1,59 @@
+{
+  "about": "What the finished apps may ask for and contain. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
+  "android": {
+    "permissions": {
+      "android.permission.INTERNET": "server",
+      "android.permission.ACCESS_NETWORK_STATE": "offline notice",
+      "android.permission.ACCESS_COARSE_LOCATION": "globe around home, stays on the phone",
+      "android.permission.ACCESS_FINE_LOCATION": "walking on the live map, stays on the phone",
+      "android.permission.ACTIVITY_RECOGNITION": "steps",
+      "android.permission.CAMERA": "creatures in the room, never recorded by us",
+      "android.permission.VIBRATE": "haptics",
+      "android.permission.WAKE_LOCK": "screen stays on during an outing",
+      "android.permission.POST_NOTIFICATIONS": "weekly summary for grown-ups, off by default",
+      "android.permission.RECEIVE_BOOT_COMPLETED": "keeps the weekly summary after a restart",
+      "android.permission.USE_BIOMETRIC": "door to the grown-up area",
+      "android.permission.USE_FINGERPRINT": "door to the grown-up area, older phones",
+      "com.android.vending.BILLING": "family store",
+      "com.android.vending.CHECK_LICENSE": "genuine app check"
+    },
+    "ownPermissions": ["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"],
+    "forbiddenCode": [
+      "com.google.android.gms.ads",
+      "com.google.android.gms.measurement",
+      "com.google.firebase.analytics",
+      "com.google.firebase.crashlytics",
+      "com.facebook.ads",
+      "com.facebook.appevents",
+      "com.appsflyer",
+      "com.adjust.sdk",
+      "com.unity3d.ads",
+      "com.applovin",
+      "io.sentry"
+    ]
+  },
+  "ios": {
+    "usageDescriptions": {
+      "NSCameraUsageDescription": "creatures in the room, never recorded by us",
+      "NSLocationWhenInUseUsageDescription": "globe around home, stays on the phone",
+      "NSMotionUsageDescription": "steps",
+      "NSFaceIDUsageDescription": "door to the grown-up area",
+      "NSPhotoLibraryAddUsageDescription": "saves a photo when a grown-up wants it"
+    },
+    "backgroundModes": [],
+    "forbiddenFrameworks": [
+      "GoogleAppMeasurement",
+      "FirebaseAnalytics",
+      "FirebaseCrashlytics",
+      "FBSDKCoreKit",
+      "FBAudienceNetwork",
+      "AppsFlyerLib",
+      "AdjustSdk",
+      "UnityAds",
+      "AppLovinSDK",
+      "Sentry",
+      "AdSupport",
+      "AppTrackingTransparency"
+    ]
+  }
+}
