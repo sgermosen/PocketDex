@@ -26,7 +26,7 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
 - About 10 creatures per element, about 5 per mood; half the creatures at home in ring 0, the rest further out.
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
 - `realm.stages`: 12, in the rhythm easy, easy, a bit harder, easy again. The fourth, the eighth and the last are special. Every stage needs a walking goal somewhere
-  close to it; no stage needs more than 2 km in one day.
+  close to it: 3 km at most for a guardian, less before. Goals wait: a family may take as many outings as it likes.
 - Story: at most 6 bubbles per scene, at most 140 characters each.
 - `unlockAfter`: the globe before it.
 

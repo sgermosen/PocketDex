@@ -5,6 +5,14 @@ mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
 adb install -r "$apk"
 package=$(adb shell pm list packages -3 | tr -d '\r' | sed 's/package://' | grep -i mirabrilla | head -1)
+echo "--- graphics of the emulator"
+adb shell getprop | grep -iE "egl|angle|vulkan" || true
+adb shell ls /vendor/lib64/egl /system/lib64/egl 2>/dev/null | head -20 || true
+adb shell dumpsys SurfaceFlinger | grep -iE "^GLES:|gl_colorspace" | cut -c1-900 | head -6 || true
+if [ -n "${APP_DRIVER:-}" ]; then
+  adb shell settings put global angle_gl_driver_selection_pkgs "$package"
+  adb shell settings put global angle_gl_driver_selection_values "$APP_DRIVER"
+fi
 adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 sleep 25 && adb exec-out screencap -p > smoke/1-start.png
