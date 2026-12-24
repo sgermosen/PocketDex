@@ -1,0 +1,39 @@
+/** Texts around all screens: tab bar, HUD, story bubbles, small notes, the page after a stumble. Same keys in src/es/shell.ts. */
+export const shell = {
+  tabs: {
+    garden: 'Garden',
+    album: 'Album',
+    globe: 'Globe',
+    saga: 'Journey',
+    family: 'Family',
+  },
+  hud: {
+    keeper: '{name}, Keeper level {level}',
+    light: 'Light: {have} of {need}',
+  },
+  story: {
+    readAloud: 'Read it to me',
+  },
+  /** Something in the app went wrong. Nothing the player did. */
+  tripped: {
+    title: 'I tripped. Again?',
+    text: 'Everything you found is safe.',
+    code: 'For your grown-up: code {code}',
+  },
+  /** Small notes that drop in from above. One short sentence. */
+  note: {
+    levelUp: 'Keeper level {level}!',
+    creatureLevel: '{name}: level {level}',
+    heart: '{name} likes you a little more',
+    joined: '{name} moves into your garden',
+    potReady: 'Something is moving in the dream pot',
+    walkGoal: 'Your feet have earned a little present',
+    questDone: 'Done: {quest}',
+    stageDone: 'Done: {stage}',
+    stageStar: 'A new star for {stage}',
+    charm: 'Your {element} charm has grown',
+    chime: 'The wind chime is singing',
+    dusk: 'The sun is getting low. Time for the way home.',
+    sleepy: 'Good night, little globe',
+  },
+} as const;

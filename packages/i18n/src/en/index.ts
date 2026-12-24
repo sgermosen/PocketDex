@@ -1,0 +1,54 @@
+/** All English texts, one file per area of the app. Complete: new texts only change the area files. */
+import { account } from './account.ts';
+import { album } from './album.ts';
+import { ar } from './ar.ts';
+import { bag } from './bag.ts';
+import { common } from './common.ts';
+import { encounter } from './encounter.ts';
+import { family } from './family.ts';
+import { friends } from './friends.ts';
+import { games } from './games.ts';
+import { garden } from './garden.ts';
+import { gifts } from './gifts.ts';
+import { harness } from './harness.ts';
+import { home } from './home.ts';
+import { match } from './match.ts';
+import { onboarding } from './onboarding.ts';
+import { outing } from './outing.ts';
+import { parents } from './parents.ts';
+import { saga } from './saga.ts';
+import { settings } from './settings.ts';
+import { shell } from './shell.ts';
+import { shop } from './shop.ts';
+import { story } from './story.ts';
+import { together } from './together.ts';
+import { trade } from './trade.ts';
+import { wardrobe } from './wardrobe.ts';
+
+export const en = {
+  account,
+  album,
+  ar,
+  bag,
+  common,
+  encounter,
+  family,
+  friends,
+  games,
+  garden,
+  gifts,
+  harness,
+  home,
+  match,
+  onboarding,
+  outing,
+  parents,
+  saga,
+  settings,
+  shell,
+  shop,
+  story,
+  together,
+  trade,
+  wardrobe,
+} as const;
