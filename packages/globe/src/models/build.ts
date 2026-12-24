@@ -4,23 +4,24 @@ import type { GlbDocument } from '@game/glb';
 import type { GlobeMap, MapChunk, MapModels, PropPlacement } from '../types.ts';
 import type { ModelLook } from './chunk.ts';
 import type { ChunkPlan, PlanOptions } from './plan.ts';
-import { hash32 } from '@game/core';
+import { distance, hash32 } from '@game/core';
+import { emptyDocument } from '@game/glb';
 import { groundOf } from '../map/ground.ts';
 import { chunkSteps, documentOf } from './chunk.ts';
 import { drawIsland } from './island.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
-import { Budget, cellsOf } from './plan.ts';
+import { Budget, LAZY_M, cellsOf } from './plan.ts';
 import { propPlacements } from './props.ts';
 
 export interface MapModelOptions extends ModelLook, PlanOptions {
   /** Where the player is: chunks around get all details and come first. The middle of the globe if left out. */
   focus?: Vec2;
   /**
-   * What is on the screen already. When the player has walked on, only the chunks that need another level of detail
-   * are drawn again, and neither the island nor the props.
+   * What is on the screen already. When the player has walked on, only the chunks that need more or fewer details are
+   * drawn again, and neither the island nor the props.
    */
-  shown?: ReadonlyArray<Pick<MapChunk, 'id' | 'detail' | 'triangles'>>;
+  shown?: ReadonlyArray<Pick<MapChunk, 'id' | 'detail' | 'triangles' | 'drawnFrom'>>;
 }
 
 export type MapModelStep =
@@ -31,6 +32,8 @@ export type MapModelStep =
   | { kind: 'chunk'; chunk: MapChunk; left: number };
 
 const WORK: MapModelStep = { kind: 'work' };
+/** A chunk that did not get all of its details is only drawn again when the player comes this close to it. */
+const STALE_NEAR_M = 60;
 
 /** The island below the chunks, its raised edge and the hills outside. */
 export function islandModel(map: GlobeMap, theme: RealmTheme, look: ModelLook = {}): GlbDocument {
@@ -53,7 +56,7 @@ export const buildChunk = (map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, fo
 export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): Generator<MapModelStep, MapModels> {
   const { focus = { x: 0, y: 0 }, shown } = options;
   const known = new Map(shown?.map((c) => [c.id, c]));
-  const ground = islandModel(map, theme, options);
+  const ground = known.size ? emptyDocument() : islandModel(map, theme, options);
   if (!known.size) yield { kind: 'ground', doc: ground };
   const cells = cellsOf(map, focus);
   const budget = new Budget(cells.length, options);
@@ -62,7 +65,8 @@ export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly
   for (const [i, cell] of cells.entries()) {
     const old = known.get(cell.id);
     const plan = budget.next(cell, old?.detail);
-    if (old && old.detail === plan.detail && old.triangles <= plan.limit) {
+    const stale = old?.drawnFrom && cell.distance < STALE_NEAR_M && distance(old.drawnFrom, focus) > LAZY_M;
+    if (old && old.detail === plan.detail && old.triangles <= plan.limit && !stale) {
       budget.spend(old.triangles);
       continue;
     }

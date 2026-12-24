@@ -3,16 +3,16 @@
 The owner's path, in the right order. Daily work after the launch (new versions, backups, keys, alarms, more players) is in
 [`infra/README.md`](../infra/README.md).
 
-| Step | Your time | Money | What you have afterwards |
-|---|---|---|---|
-| [1. Laptop](#1-everything-on-your-laptop) | 20 minutes | - | The whole game with an invented town and pretend payments |
-| [2. Staging](#2-staging-in-one-evening) | One evening | A small rented machine | A real address for your test phones |
-| [3. Accounts](#3-accounts-and-credentials) | Two days, and weeks of waiting | [99 USD a year][enroll] at Apple, [25 USD once][play-start] at Google | Everything that must belong to a person or a company |
-| [4. Apps](#4-build-and-submit-the-apps) | One day | - | Signed apps in TestFlight and on Google's internal track |
-| [5. Products](#5-products-in-the-stores) | One hour | - | The seven things that grown-ups can buy |
-| [6. Production](#6-production) | One evening | A bigger machine, a domain, a mail sender | The real server |
-| [7. Launch](#7-launch-checklist) | One day | - | A quiet launch |
-| [8. Emergency switches](#8-emergency-switches) | One minute each | - | A calm evening |
+| Step                                           | Your time                      | Money                                                                 | What you have afterwards                                  |
+| ---------------------------------------------- | ------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------- |
+| [1. Laptop](#1-everything-on-your-laptop)      | 20 minutes                     | -                                                                     | The whole game with an invented town and pretend payments |
+| [2. Staging](#2-staging-in-one-evening)        | One evening                    | A small rented machine                                                | A real address for your test phones                       |
+| [3. Accounts](#3-accounts-and-credentials)     | Two days, and weeks of waiting | [99 USD a year][enroll] at Apple, [25 USD once][play-start] at Google | Everything that must belong to a person or a company      |
+| [4. Apps](#4-build-and-submit-the-apps)        | One day                        | -                                                                     | Signed apps in TestFlight and on Google's internal track  |
+| [5. Products](#5-products-in-the-stores)       | One hour                       | -                                                                     | The seven things that grown-ups can buy                   |
+| [6. Production](#6-production)                 | One evening                    | A bigger machine, a domain, a mail sender                             | The real server                                           |
+| [7. Launch](#7-launch-checklist)               | One day                        | -                                                                     | A quiet launch                                            |
+| [8. Emergency switches](#8-emergency-switches) | One minute each                | -                                                                     | A calm evening                                            |
 
 **Start these today, because they take longest:**
 
@@ -69,11 +69,11 @@ sh infra/stack.sh staging up -d --wait
 node infra/smoke.mjs http://localhost --register --mail http://localhost:8025
 ```
 
-| Address | What |
-|---|---|
-| http://localhost/healthz | The server: `{"ok":true,...}` |
-| http://localhost/admin/ | The console. First account: step 2.4 |
-| http://localhost:8025 | Every mail that the server wanted to send. Their links begin with `https`: on your laptop change that to `http` |
+| Address                  | What                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| http://localhost/healthz | The server: `{"ok":true,...}`                                                                                   |
+| http://localhost/admin/  | The console. First account: step 2.4                                                                            |
+| http://localhost:8025    | Every mail that the server wanted to send. Their links begin with `https`: on your laptop change that to `http` |
 
 Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/staging.env`. Stop everything with `sh infra/stack.sh staging down`, delete all data with
 `sh infra/stack.sh staging down --volumes`. A family with some days of play behind it, to look at: `sh infra/stack.sh staging exec server game seed-demo`.
@@ -95,11 +95,11 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
    nano infra/staging.env
    ```
 
-   | Line in `infra/staging.env` | Value |
-   |---|---|
-   | `DOMAIN` | `staging.example.com` |
-   | `SITE_ADDRESS` | empty. Then Caddy fetches the certificate by itself |
-   | `ADMIN_NETWORKS` | the address of your home or VPN, for example `203.0.113.7/32`. Everybody else sees "not found" at `/admin` |
+   | Line in `infra/staging.env` | Value                                                                                                      |
+   | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+   | `DOMAIN`                    | `staging.example.com`                                                                                      |
+   | `SITE_ADDRESS`              | empty. Then Caddy fetches the certificate by itself                                                        |
+   | `ADMIN_NETWORKS`            | the address of your home or VPN, for example `203.0.113.7/32`. Everybody else sees "not found" at `/admin` |
 
 6. Start and test it:
 
@@ -127,7 +127,7 @@ sh infra/stack.sh staging exec server game create-admin you@example.com         
 ```
 
 It prints a password that works once. Log in at `/admin/`, choose a new password and scan the code with an authenticator app. Everybody else is invited in the console,
-page *Staff*, each with the smallest role that is enough. The same command lets you in again when nobody can log in any more.
+page _Staff_, each with the smallest role that is enough. The same command lets you in again when nobody can log in any more.
 
 **2.5 Real maps**
 
@@ -153,29 +153,29 @@ The credit "© OpenStreetMap contributors" is in the app and must stay there ([l
 
 ### 3.1 Four places, and nothing anywhere else
 
-| Place | What is in it | Who can open it |
-|---|---|---|
-| **Vault** = your password manager | Everything, also what exists nowhere else: the upload key of Android, the private key of the backups, recovery codes | You and **one** person you trust. If you alone have it and something happens to you, the game is lost |
-| `infra/secrets/production/` | What the server needs. One file per secret | Whoever can log in to the machine |
-| GitHub environment `stores` | What the release workflow needs. GitHub never shows it again | The workflow, after your "yes" |
-| `brand.json`, `infra/production.env` | Names and numbers that are not secret | Public, or whoever can log in |
+| Place                                | What is in it                                                                                                        | Who can open it                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Vault** = your password manager    | Everything, also what exists nowhere else: the upload key of Android, the private key of the backups, recovery codes | You and **one** person you trust. If you alone have it and something happens to you, the game is lost |
+| `infra/secrets/production/`          | What the server needs. One file per secret                                                                           | Whoever can log in to the machine                                                                     |
+| GitHub environment `stores`          | What the release workflow needs. GitHub never shows it again                                                         | The workflow, after your "yes"                                                                        |
+| `brand.json`, `infra/production.env` | Names and numbers that are not secret                                                                                | Public, or whoever can log in                                                                         |
 
 Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
 
 ### 3.2 Apple
 
-| # | What | Where to click | Put it into |
-|---|---|---|---|
-| 1 | **Developer Program**, 99 USD a year | [Enroll][enroll]. A company needs its legal name (no trade name), D-U-N-S number, website and a work address for mails. Non-profits and schools can ask for a fee waiver | - |
-| 2 | **Agreement for paid apps**, bank, tax. Without it nobody can buy | [App Store Connect → Business → Agreements → Paid Apps][apple-agreements]. Only the Account Holder can sign | - |
-| 3 | **Team ID**, 10 characters | [Developer account → Membership details][apple-team] | `APPLE_TEAM_ID` in `production.env` and in GitHub `stores` |
-| 4 | **Bundle ID** with the capability **App Attest** | [Certificates, Identifiers & Profiles → Identifiers → + or Edit][apple-capabilities]: tick App Attest, save. You can never change the ID after the first upload | `ios.bundleId` in `brand.json`, `APPLE_BUNDLE_ID` |
-| 5 | **App**, and its number | App Store Connect → Apps → +. The number is "Apple ID" under [App Information][apple-app-info] | `APPLE_APP_ID` |
-| 6 | **In-App Purchase key**, to ask for purchases and refunds | [Users and Access → Integrations → In-App Purchase → Generate][apple-iap-key]. You can download it **once** | File: `secrets/production/apple_api_private_key`. Numbers from the same page: `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` |
-| 7 | **Messages about refunds** | App → App Information → [App Store Server Notifications][apple-notifications], **Version 2** | Production: `https://play.example.com/v1/store/apple/notifications`. Sandbox: the same with `staging.` |
-| 8 | **Key for uploads** | [Users and Access → Integrations → App Store Connect API → Team Keys][apple-api-key], role **App Manager** | GitHub `stores`: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_PRIVATE_KEY` |
-| 9 | **Are you a trader?** Must be answered even without the EU | [Business → Digital Services Act][apple-trader]. Your address, phone and mail become public. **A lawyer decides** | - |
-| 10 | **15 % instead of 30 %** | [Small Business Program][apple-small], up to 1 million USD a year | - |
+| #   | What                                                              | Where to click                                                                                                                                                           | Put it into                                                                                                             |
+| --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Developer Program**, 99 USD a year                              | [Enroll][enroll]. A company needs its legal name (no trade name), D-U-N-S number, website and a work address for mails. Non-profits and schools can ask for a fee waiver | -                                                                                                                       |
+| 2   | **Agreement for paid apps**, bank, tax. Without it nobody can buy | [App Store Connect → Business → Agreements → Paid Apps][apple-agreements]. Only the Account Holder can sign                                                              | -                                                                                                                       |
+| 3   | **Team ID**, 10 characters                                        | [Developer account → Membership details][apple-team]                                                                                                                     | `APPLE_TEAM_ID` in `production.env` and in GitHub `stores`                                                              |
+| 4   | **Bundle ID** with the capability **App Attest**                  | [Certificates, Identifiers & Profiles → Identifiers → + or Edit][apple-capabilities]: tick App Attest, save. You can never change the ID after the first upload          | `ios.bundleId` in `brand.json`, `APPLE_BUNDLE_ID`                                                                       |
+| 5   | **App**, and its number                                           | App Store Connect → Apps → +. The number is "Apple ID" under [App Information][apple-app-info]                                                                           | `APPLE_APP_ID`                                                                                                          |
+| 6   | **In-App Purchase key**, to ask for purchases and refunds         | [Users and Access → Integrations → In-App Purchase → Generate][apple-iap-key]. You can download it **once**                                                              | File: `secrets/production/apple_api_private_key`. Numbers from the same page: `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` |
+| 7   | **Messages about refunds**                                        | App → App Information → [App Store Server Notifications][apple-notifications], **Version 2**                                                                             | Production: `https://play.example.com/v1/store/apple/notifications`. Sandbox: the same with `staging.`                  |
+| 8   | **Key for uploads**                                               | [Users and Access → Integrations → App Store Connect API → Team Keys][apple-api-key], role **App Manager**                                                               | GitHub `stores`: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_PRIVATE_KEY`                                     |
+| 9   | **Are you a trader?** Must be answered even without the EU        | [Business → Digital Services Act][apple-trader]. Your address, phone and mail become public. **A lawyer decides**                                                        | -                                                                                                                       |
+| 10  | **15 % instead of 30 %**                                          | [Small Business Program][apple-small], up to 1 million USD a year                                                                                                        | -                                                                                                                       |
 
 - 6 and 8 are two different keys. The server never gets 8, GitHub never gets 6.
 - App Attest: apps from TestFlight and the App Store use Apple's [production environment][apple-attest-env]. Only apps built with `APP_VARIANT=development` use the other one.
@@ -183,18 +183,18 @@ Never in Git, mail or chat. One key for one purpose. When a person leaves: remov
 
 ### 3.3 Google
 
-| # | What | Where to click | Put it into |
-|---|---|---|---|
-| 1 | **Developer account**, 25 USD once | [Play Console][play-start]. As a company if you can: no 14-day test, no private address | - |
-| 2 | **Payments profile**, bank, tax | [Play Console → Setup → Payments profile][play-billing] | - |
-| 3 | **App** and its package name. Fixed for ever with the first upload | Play Console → Create app | `android.package` in `brand.json`, `GOOGLE_PACKAGE_NAME` |
-| 4 | **Upload key** | You make it: 3.5 | Vault, and GitHub `stores`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
-| 5 | **Fingerprint of the real app** | After the first upload: [Protected with Play → Play Store distribution → Play app signing][play-signing]. Copy the SHA-256 of the **app signing key**, not of the upload key | `GOOGLE_CERT_SHA256` |
-| 6 | **Google Cloud project** with three APIs switched on: *Google Play Android Developer*, *Play Integrity*, *Cloud Pub/Sub* | [console.cloud.google.com](https://console.cloud.google.com) | Its **number** (not the name): `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT` when the app is built |
-| 7 | **Play Integrity** | [Play Console → Protected with Play → Play Integrity API → Link Cloud project][play-integrity] | - |
-| 8 | **Service account for the server** | Cloud → IAM → Service accounts → Create → Keys → JSON. Then [Play Console → Users and permissions → Invite][play-users]: only *View financial data, orders…* and *Manage orders and subscriptions* | File: `secrets/production/google_service_account` |
-| 9 | **Messages about refunds** | Five steps in 3.4 | `GOOGLE_PUBSUB_AUDIENCE`, `GOOGLE_PUBSUB_ACCOUNT` |
-| 10 | **Service account for uploads** | Like 8, but only the right *Release apps to testing tracks* | GitHub `stores`: `PLAY_SERVICE_ACCOUNT` |
+| #   | What                                                                                                                     | Where to click                                                                                                                                                                                     | Put it into                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Developer account**, 25 USD once                                                                                       | [Play Console][play-start]. As a company if you can: no 14-day test, no private address                                                                                                            | -                                                                                                                               |
+| 2   | **Payments profile**, bank, tax                                                                                          | [Play Console → Setup → Payments profile][play-billing]                                                                                                                                            | -                                                                                                                               |
+| 3   | **App** and its package name. Fixed for ever with the first upload                                                       | Play Console → Create app                                                                                                                                                                          | `android.package` in `brand.json`, `GOOGLE_PACKAGE_NAME`                                                                        |
+| 4   | **Upload key**                                                                                                           | You make it: 3.5                                                                                                                                                                                   | Vault, and GitHub `stores`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
+| 5   | **Fingerprint of the real app**                                                                                          | After the first upload: [Protected with Play → Play Store distribution → Play app signing][play-signing]. Copy the SHA-256 of the **app signing key**, not of the upload key                       | `GOOGLE_CERT_SHA256`                                                                                                            |
+| 6   | **Google Cloud project** with three APIs switched on: _Google Play Android Developer_, _Play Integrity_, _Cloud Pub/Sub_ | [console.cloud.google.com](https://console.cloud.google.com)                                                                                                                                       | Its **number** (not the name): `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT` when the app is built                                         |
+| 7   | **Play Integrity**                                                                                                       | [Play Console → Protected with Play → Play Integrity API → Link Cloud project][play-integrity]                                                                                                     | -                                                                                                                               |
+| 8   | **Service account for the server**                                                                                       | Cloud → IAM → Service accounts → Create → Keys → JSON. Then [Play Console → Users and permissions → Invite][play-users]: only _View financial data, orders…_ and _Manage orders and subscriptions_ | File: `secrets/production/google_service_account`                                                                               |
+| 9   | **Messages about refunds**                                                                                               | Five steps in 3.4                                                                                                                                                                                  | `GOOGLE_PUBSUB_AUDIENCE`, `GOOGLE_PUBSUB_ACCOUNT`                                                                               |
+| 10  | **Service account for uploads**                                                                                          | Like 8, but only the right _Release apps to testing tracks_                                                                                                                                        | GitHub `stores`: `PLAY_SERVICE_ACCOUNT`                                                                                         |
 
 - After 8 it can take up to 48 hours until the rights work.
 - Play Integrity is free for [10,000 checks a day][play-integrity]. Ask for more **a week before** you need it, on the same page.
@@ -216,49 +216,55 @@ Staging gets its own topic: Google can send the messages of licence testers some
 
 ### 3.5 Keys that you make yourself
 
+**Outside the project folder**, so that Git and the app builders never see them:
+
 ```bash
-# The upload key of Android. Google can replace a lost one, but that takes about two days.
+docker build -t mirabrilla-backup infra/backup
+umask 077 && mkdir -p ~/mirabrilla-keys && cd ~/mirabrilla-keys
+
+# The upload key of Android. Google can replace a lost one, but that takes about two days
 keytool -genkeypair -keystore upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Upload"
 base64 -w0 upload.keystore        # this text is ANDROID_KEYSTORE_BASE64. On a Mac: base64 -i upload.keystore
 
-# The key of the backups. The private half never goes to the server.
-docker build -t mirabrilla-backup infra/backup
+# The key of the backups. The private half never goes to the server
 docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.txt
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-`sh infra/setup.sh production` makes the others: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
-**Put these three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
+Put the whole folder into the vault, then delete it from the computer.
+
+`sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
+**Put the last three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
 
 ### 3.6 Everything else
 
-| What | Where | Put it into |
-|---|---|---|
-| **Domain** | Any registrar. One name for everything is enough: `play.example.com` | `DOMAIN`, `website` in `brand.json` |
-| **Machine** | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging | - |
-| **Mail sender** (SMTP) | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
-| **Maps** | Your own Overpass (2.5). No account | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL` |
-| **GitHub** | Settings → Environments → `stores`, with yourself as *required reviewer* | The secrets above |
-| | Settings → Secrets and variables → Actions → *Variables* | `API_URL`: `https://play.example.com` |
-| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma | `CHECK_PING_URL` |
+| What                               | Where                                                                                                                             | Put it into                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                       |
+| **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                         |
+| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
+| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                    |
+| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above                                                                         |
+|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`                                                     |
+| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                          |
 
 ## 4. Build and submit the apps
 
 **Before the first build** change what is still an example in `brand.json`: bundle ID, package name, website, support address. Then run `npm run check`.
 
-| Way | Good for | Who has your keys |
-|---|---|---|
+| Way                                  | Good for                                                                        | Who has your keys   |
+| ------------------------------------ | ------------------------------------------------------------------------------- | ------------------- |
 | **A. GitHub workflow** (recommended) | Every release. The same clean machine every time, iPhone app without an own Mac | Only you and GitHub |
-| **B. Your own computer** | First tries, finding a mistake. iPhone needs a Mac | Only you |
-| **C. EAS**, the service of Expo | When A is broken | You and Expo |
+| **B. Your own computer**             | First tries, finding a mistake. iPhone needs a Mac                              | Only you            |
+| **C. EAS**, the service of Expo      | When A is broken                                                                | You and Expo        |
 
 ### Way A: GitHub
 
 1. Fill the environment `stores` (3.2, 3.3).
-2. Rehearse without any account: *Actions → Release to test tracks → Run workflow → rehearse*. It builds both apps and sends nothing.
-3. The same with *send*. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
+2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps and sends nothing.
+3. The same with _send_. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
 4. **The very first Android upload** may have to be made by hand: download `android-bundle` from the run and drop it into
-   *Play Console → Testing → Internal testing → Create new release*.
+   _Play Console → Testing → Internal testing → Create new release_.
 5. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
 6. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
    can buy with a test account.
@@ -331,12 +337,12 @@ Nothing in this repository needs it, so it is not set up. One hour of work, and 
 
 ### What the stores ask while you upload
 
-| Question | Answer |
-|---|---|
-| Names, texts, pictures, categories | [`docs/store`](store/README.md) |
-| Age rating | [`docs/store/AGE_RATING.md`](store/AGE_RATING.md) |
-| Privacy forms, data safety | [`docs/legal`](legal/README.md) |
-| Notes and a demo family for the testers | [`docs/store/REVIEW_NOTES.md`](store/REVIEW_NOTES.md) |
+| Question                                                       | Answer                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------- |
+| Names, texts, pictures, categories                             | [`docs/store`](store/README.md)                           |
+| Age rating                                                     | [`docs/store/AGE_RATING.md`](store/AGE_RATING.md)         |
+| Privacy forms, data safety                                     | [`docs/legal`](legal/README.md)                           |
+| Notes and a demo family for the testers                        | [`docs/store/REVIEW_NOTES.md`](store/REVIEW_NOTES.md)     |
 | Address of the privacy notice, terms and "delete your account" | Section [6.4](#64-the-web-pages-that-both-stores-ask-for) |
 
 ## 5. Products in the stores
@@ -344,15 +350,15 @@ Nothing in this repository needs it, so it is not set up. One hour of work, and 
 Made from [`packages/content/src/offers.ts`](../packages/content/src/offers.ts) by `npx tsx infra/store-products.ts --write`. Please do not change it by hand.
 
 <!-- products:start -->
-| Product ID | USD | Type at Apple | Name (English) | Name (Spanish) |
-| --- | --- | --- | --- | --- |
-| `family_outfit_dragon` | 2.99 | Consumable | Dragon Onesie | Pijama de dragón |
-| `family_outfit_bee` | 2.99 | Consumable | Bumblebee Suit | Traje de abejorro |
-| `family_lantern_toast` | 1.99 | Consumable | Toaster Lantern | Farol tostadora |
-| `family_pack_cloud` | 1.99 | Consumable | Cloud Backpack | Mochila de nube |
-| `keeper_pass_30` | 4.99 | Non-renewing subscription | Keeper Pass, 30 days | Pase Guardafarol, 30 días |
-| `cloud_rides_5` | 1.99 | Consumable | Rainy-Day Pack | Paquete para días de lluvia |
-| `supporter_pack` | 9.99 | Consumable | Friend of the Project | Apoyo al proyecto |
+| Product ID             | USD  | Type at Apple             | Name (English)        | Name (Spanish)              |
+| ---------------------- | ---- | ------------------------- | --------------------- | --------------------------- |
+| `family_outfit_dragon` | 2.99 | Consumable                | Dragon Onesie         | Pijama de dragón            |
+| `family_outfit_bee`    | 2.99 | Consumable                | Bumblebee Suit        | Traje de abejorro           |
+| `family_lantern_toast` | 1.99 | Consumable                | Toaster Lantern       | Farol tostadora             |
+| `family_pack_cloud`    | 1.99 | Consumable                | Cloud Backpack        | Mochila de nube             |
+| `keeper_pass_30`       | 4.99 | Non-renewing subscription | Keeper Pass, 30 days  | Pase Guardafarol, 30 días   |
+| `cloud_rides_5`        | 1.99 | Consumable                | Rainy-Day Pack        | Paquete para días de lluvia |
+| `supporter_pack`       | 9.99 | Consumable                | Friend of the Project | Apoyo al proyecto           |
 <!-- products:end -->
 
 At Google every line is a **one-time product**, also the pass: never a subscription. The descriptions for the stores, short enough for both, are in
@@ -387,8 +393,8 @@ switch it off when the maps are there (2.5). Prepare the machine like in 2.2, st
 
 Production never builds anything. It takes a finished image that GitHub has made, tested and signed.
 
-1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow *Containers* tests it with a rehearsal and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
-2. The package is private at first. Make it public (*Package settings → Change visibility*), or log in once on the machine: `docker login ghcr.io` with a token that may only
+1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow _Containers_ tests it with a rehearsal and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+2. The package is private at first. Make it public (_Package settings → Change visibility_), or log in once on the machine: `docker login ghcr.io` with a token that may only
    read packages.
 
 ### 6.3 The first start
@@ -402,6 +408,7 @@ nano infra/production.env          # DOMAIN, SERVER_IMAGE and the values of sect
 Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Then:
 
 ```bash
+sh infra/setup.sh production       # now it must say: nothing, you can start it
 sh infra/stack.sh production up -d --wait
 sh infra/check.sh
 node infra/smoke.mjs https://play.example.com      # from your laptop; looks only, creates nothing
@@ -430,12 +437,12 @@ Privacy notice, terms, "delete your account" and the others come from [`docs/leg
    [What each line means](legal/README.md#3-placeholders).
 3. `node infra/pages.mjs` again writes the pages to `infra/site`. No Node on the machine? Do it on your laptop and copy the folder.
 
-| Page | Address | Who asks for it |
-|---|---|---|
-| Privacy notice | `/privacy` | Both stores, and the app |
-| Delete your account | `/delete-account` | Google |
-| Terms, refunds, rules, first walk, consent | `/terms`, `/refunds`, `/rules`, `/first-walk`, `/consent/DATE` | The app |
-| Everything on one page | `/` | "Support URL" at Apple |
+| Page                                       | Address                                                        | Who asks for it          |
+| ------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
+| Privacy notice                             | `/privacy`                                                     | Both stores, and the app |
+| Delete your account                        | `/delete-account`                                              | Google                   |
+| Terms, refunds, rules, first walk, consent | `/terms`, `/refunds`, `/rules`, `/first-walk`, `/consent/DATE` | The app                  |
+| Everything on one page                     | `/`                                                            | "Support URL" at Apple   |
 
 Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` marks every page as a draft.
 
@@ -464,13 +471,13 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 **Rules with a date** (looked up on 24 December 2026, look again before you submit)
 
-| When | What | Where |
-|---|---|---|
-| Now | Uploads need Xcode 26 and the iOS 26 SDK | [Apple][apple-upcoming] |
-| Now | Uploads need target API level 36 | [Google][play-target] |
-| 1 January 2027 | California: age signals of the operating system | [Research 02](research/02-child-privacy-and-store-policy.md). **Lawyer** |
-| 12 January 2027 | Apple asks "Shared location". Answer: no | [Age rating](store/AGE_RATING.md) |
-| 27 January 2027 | Google wants a declaration for precise location | [Research 02](research/02-child-privacy-and-store-policy.md) |
+| When            | What                                            | Where                                                                    |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| Now             | Uploads need Xcode 26 and the iOS 26 SDK        | [Apple][apple-upcoming]                                                  |
+| Now             | Uploads need target API level 36                | [Google][play-target]                                                    |
+| 1 January 2027  | California: age signals of the operating system | [Research 02](research/02-child-privacy-and-store-policy.md). **Lawyer** |
+| 12 January 2027 | Apple asks "Shared location". Answer: no        | [Age rating](store/AGE_RATING.md)                                        |
+| 27 January 2027 | Google wants a declaration for precise location | [Research 02](research/02-child-privacy-and-store-policy.md)             |
 
 **On the day**
 
@@ -482,22 +489,22 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 ## 8. Emergency switches
 
-Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role *editor*.
+Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role _editor_.
 
-| Turn off | How | What families see |
-|---|---|---|
-| **One product** | Console → Live → Shop → switch next to it | It is not in the store any more. What was bought stays |
-| **All shortcuts for money** (Cloud Rides, Lantern Keys) | Console → Live → Shop → *Shortcuts* | Same |
-| **The whole family store** | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders` | "Not available". Refunds go on |
-| **One of the two stores** | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh` | Phones of the other kind cannot buy |
-| **Trading** | `CLOSED_PATHS=/v1/trades /v1/trades/*` | "Try again later". No creature is lost, open offers wait |
-| **Gifts and picture messages** | `CLOSED_PATHS=/v1/gifts /v1/gifts/*` | Same |
-| **New accounts** | `CLOSED_PATHS=/v1/auth/register` | "Try again later". Playing without an account goes on |
-| **A creature** | Console → Live → Creatures → switch | It does not come any more. Who has it keeps it |
-| **A festival** | Console → Live → Festivals → switch | It ends. Finished quests still give their reward |
-| **One player** | Console → Players → Suspend, with a reason | "Paused". Export and deletion still work |
-| **Everybody's sessions** (a leak) | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys) | Everybody has to log in again. Nothing is lost |
-| **Everything** | `CLOSED_PATHS=/v1/*` | The game goes on without the server, and saves later |
+| Turn off                                                | How                                                                                            | What families see                                        |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **One product**                                         | Console → Live → Shop → switch next to it                                                      | It is not in the store any more. What was bought stays   |
+| **All shortcuts for money** (Cloud Rides, Lantern Keys) | Console → Live → Shop → _Shortcuts_                                                            | Same                                                     |
+| **The whole family store**                              | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders` | "Not available". Refunds go on                           |
+| **One of the two stores**                               | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh`           | Phones of the other kind cannot buy                      |
+| **Trading**                                             | `CLOSED_PATHS=/v1/trades /v1/trades/*`                                                         | "Try again later". No creature is lost, open offers wait |
+| **Gifts and picture messages**                          | `CLOSED_PATHS=/v1/gifts /v1/gifts/*`                                                           | Same                                                     |
+| **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                               | "Try again later". Playing without an account goes on    |
+| **A creature**                                          | Console → Live → Creatures → switch                                                            | It does not come any more. Who has it keeps it           |
+| **A festival**                                          | Console → Live → Festivals → switch                                                            | It ends. Finished quests still give their reward         |
+| **One player**                                          | Console → Players → Suspend, with a reason                                                     | "Paused". Export and deletion still work                 |
+| **Everybody's sessions** (a leak)                       | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys)                             | Everybody has to log in again. Nothing is lost           |
+| **Everything**                                          | `CLOSED_PATHS=/v1/*`                                                                           | The game goes on without the server, and saves later     |
 
 `CLOSED_PATHS` stands in `infra/production.env`. It takes any part of the API, several with a space between them. It works after:
 
@@ -512,12 +519,12 @@ sh infra/stack.sh production up -d caddy
 
 They never stand in this repository.
 
-| What | Where it goes | List |
-|---|---|---|
-| Name, address, phone, representatives, companies that help us | `infra/operator.env` | [Legal texts, section 3](legal/README.md#3-placeholders) |
-| Contact and demo family for the store testers | Only in the two consoles | [Store documents, section 1](store/README.md#1-placeholders) |
-| Domain, mail sender, store numbers | `infra/production.env` | [`production.env.example`](../infra/production.env.example) |
-| Secrets | `infra/secrets/`, GitHub `stores`, vault | Section [3](#3-accounts-and-credentials) |
+| What                                                          | Where it goes                            | List                                                         |
+| ------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| Name, address, phone, representatives, companies that help us | `infra/operator.env`                     | [Legal texts, section 3](legal/README.md#3-placeholders)     |
+| Contact and demo family for the store testers                 | Only in the two consoles                 | [Store documents, section 1](store/README.md#1-placeholders) |
+| Domain, mail sender, store numbers                            | `infra/production.env`                   | [`production.env.example`](../infra/production.env.example)  |
+| Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault | Section [3](#3-accounts-and-credentials)                     |
 
 ## What could not be checked here
 

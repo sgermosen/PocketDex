@@ -90,8 +90,8 @@ export const crest = definePart({
   args: {
     kind: arg.choice('plate', CRESTS, 'plate, spike, bump, or one sail'),
     n: arg.number(5, 'how many'),
-    size: arg.number(0.2, 'height of the largest'),
-    from: arg.number(66, 'where the row starts: 0 = face, 90 = top of the head, 180 = middle of the back'),
+    size: arg.number(0.24, 'height of the largest'),
+    from: arg.number(52, 'where the row starts: 0 = face, 90 = top of the head, 180 = middle of the back'),
     to: arg.number(196, 'where it ends'),
     turn: arg.number(0, 'turns the row sideways in degrees, so that it shows from the front'),
     c: arg.fade('b', 'colour'),
@@ -150,7 +150,7 @@ export const comb = definePart({
   args: {
     size: arg.number(0.24, 'width'),
     n: arg.number(3, 'lobes'),
-    turn: arg.number(34, 'turned to the side in degrees, so that all lobes show from the front'),
+    turn: arg.number(58, 'turned to the side in degrees, so that all lobes show from the front'),
     c: arg.color('#e5484d', 'colour'),
     mat: finish,
   },
@@ -162,11 +162,11 @@ export const comb = definePart({
       return {
         shape: 'tube',
         path: [
-          [0, -0.02, k * s * 0.2],
-          [0, h * 0.55, k * s * 0.34],
-          [0, h, k * s * 0.44 - s * 0.05],
+          [0, -0.03, k * s * 0.24],
+          [0, h * 0.55, k * s * 0.42],
+          [0, h, k * s * 0.56 - s * 0.04],
         ],
-        r: [s * 0.13, s * 0.17, s * 0.19],
+        r: [s * 0.15, s * 0.165, s * 0.18],
         c,
         mat,
         nu: 13,
@@ -291,8 +291,8 @@ export const tusk = definePart({
   about: 'pair of tusks beside the mouth: walrus, elephant, warthog',
   place: { id: 'tusk', mirror: true },
   args: {
-    len: arg.number(0.24, 'length'),
-    r: arg.number(0.036, 'thickness'),
+    len: arg.number(0.17, 'length'),
+    r: arg.number(0.032, 'thickness'),
     x: arg.maybe.number('distance from the middle'),
     up: arg.number(-1, '-1 points down like a walrus, 1 curves up like an elephant'),
     c: arg.fade('#fff6e2', 'colour'),
@@ -301,7 +301,7 @@ export const tusk = definePart({
   example: {},
   make({ len: l, r, x, up, c, mat }, fit) {
     const { face } = fit;
-    const aside = x ?? face.size * 0.42;
+    const aside = x ?? face.size * 0.5;
     const y = face.y - face.size * 0.78;
     const z = fit.front(face.x + aside, y) ?? fit.section(y).front;
     return {
@@ -358,7 +358,7 @@ export const beard = definePart({
     const kinds: Record<string, () => PartSpec[]> = {
       wool: () => [
         { shape: 'fluff', r: [s * 0.5, s * 0.36 * len, s * 0.2], bumps: 26, amp: 0.3, at: [0, -s * 0.24 * len, 0], c, mat },
-        ...[-1, 1].map((k) => bead([k * s * 0.5, s * 0.04, -s * 0.1], [s * 0.15, s * 0.2, s * 0.13], c, mat)),
+        ...[-1, 1].map((k): PartSpec => ({ shape: 'fluff', r: [s * 0.13, s * 0.2, s * 0.12], bumps: 9, amp: 0.28, seed: 3, at: [k * s * 0.46, -s * 0.06, -s * 0.12], c, mat, nu: 13, nv: 10 })),
       ],
       locks: () =>
         [-0.84, -0.42, 0, 0.42, 0.84].map((k) => lock(k * s * 0.44, s * len * (0.86 - 0.36 * Math.abs(k)), s * 0.155)),
@@ -411,8 +411,8 @@ export const whiskers = definePart({
   about: 'three fine whiskers on each cheek',
   place: { id: 'whiskers', mirror: true, move: ['dangle', 3, 1.1] },
   args: {
-    len: arg.number(0.24, 'length'),
-    r: arg.number(0.008, 'thickness'),
+    len: arg.number(0.19, 'length'),
+    r: arg.number(0.0075, 'thickness'),
     c: arg.color('#ffffff', 'colour'),
   },
   example: { c: '#5a4046' },
@@ -598,6 +598,48 @@ export const shell = definePart({
           mat,
           paint: paint ?? [{ p: 'rays', c: rim ?? `${base}-12`, n: 11, at: [0.5, 0.06], from: 14, to: 166 }],
           nu: 66,
+        },
+      ],
+    };
+  },
+});
+
+export const brows = definePart({
+  about: 'thick eyebrows above the eyes: grandfathers, strict teachers, surprised potatoes',
+  place: { id: 'brows', mirror: true },
+  args: {
+    size: arg.maybe.number('length; follows the eyes when left out'),
+    r: arg.maybe.number('thickness'),
+    up: arg.maybe.number('distance above the middle of the eyes'),
+    angle: arg.number(10, 'positive = worried, negative = angry, in degrees'),
+    c: arg.color('#6b4636', 'colour'),
+    mat: arg.finish('flock', 'finish'),
+  },
+  example: { c: '#fff6ea', angle: 12 },
+  make({ size, r, up, angle, c, mat }, fit) {
+    const { face } = fit;
+    const s = size ?? face.size * 0.92;
+    const thick = r ?? s * 0.17;
+    const x = face.x + face.gap / 2;
+    const y = face.y + (up ?? face.size * 0.84);
+    const z = (at: number) => (fit.front(at, y, fit.faceSkin) ?? fit.section(y).front) + thick * 0.35;
+    const [inner, middle, outer] = [x - s / 2, x, x + s / 2].map(z);
+    const tilt = (Math.tan((angle * Math.PI) / 180) * s) / 2;
+    return {
+      at: [0, y, 0],
+      parts: [
+        {
+          shape: 'tube',
+          path: [
+            [x - s / 2, tilt, inner],
+            [x, thick * 0.9, middle],
+            [x + s / 2, -tilt, outer],
+          ],
+          r: [thick * 0.8, thick, thick * 0.42],
+          c,
+          mat,
+          nu: 11,
+          nv: 8,
         },
       ],
     };

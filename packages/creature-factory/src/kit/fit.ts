@@ -17,6 +17,19 @@ export interface Cut {
   plan: number;
 }
 
+/** Eyes and mouth as the recipe has them, or where they suit the head best. */
+export interface FaceMeasures {
+  x: number;
+  y: number;
+  gap: number;
+  size: number;
+  /** Relative to the eyes. */
+  mouthY: number;
+  mouthSize: number;
+  chin: number;
+  w: number;
+}
+
 type Hosts = ReadonlyMap<string, readonly { patch: Patch }[]>;
 
 const most = (cuts: readonly Cut[], of: (cut: Cut) => number): number => Math.max(...cuts.map(of));
@@ -34,6 +47,8 @@ export class Fit {
   readonly trunk: 'torso' | 'body';
   readonly faceSkin: Patch[];
   readonly #faceHost: string[];
+  /** The right one of two parts that carry one eye each: stalks, bumps, headlights. */
+  readonly #eyeball?: Patch;
   readonly #cuts = new Map<string, Cut | null>();
 
   constructor(look: Look, byId: Hosts, pieces: readonly { patch: Patch }[]) {
@@ -42,8 +57,15 @@ export class Fit {
     this.head = patches('body') ?? pieces.slice(0, 1).map((p) => p.patch);
     this.figure = [...this.head, ...(patches('torso') ?? [])];
     this.trunk = byId.has('torso') ? 'torso' : 'body';
-    this.#faceHost = [look.face?.on ?? 'body'].flat().filter((id) => byId.has(id));
+    const wanted = [look.face?.on ?? 'body'].flat();
+    this.#eyeball = byId.has(wanted[0]) ? undefined : patches(`${wanted[0]}R`)?.at(-1);
+    this.#faceHost = wanted.filter((id) => byId.has(id));
     this.faceSkin = this.#faceHost.length ? this.#faceHost.flatMap((id) => patches(id) ?? []) : this.head;
+  }
+
+  /** Every eye sits on a part of its own. */
+  get eyesApart(): boolean {
+    return this.#eyeball !== undefined;
   }
 
   #range(patches: readonly Patch[]): [number, number] {
@@ -82,14 +104,24 @@ export class Fit {
   }
 
   /** Eyes and mouth as the recipe has them, or where they suit the head best. */
-  get face(): { x: number; y: number; gap: number; size: number; chin: number; w: number } {
+  get face(): FaceMeasures {
     const f = this.look.face;
     const [low, high] = this.#range(this.faceSkin);
+    const given = typeof f?.eye === 'object' ? f.eye.size : undefined;
+    if (this.#eyeball) {
+      const [x0, y0, , x1, y1] = this.#eyeball.bounds();
+      const y = f?.y ?? (y0 + y1) / 2;
+      const mouthY = f?.mouthY ?? lerp(low, high, 0.5) - y;
+      const { w } = this.section(y + mouthY, this.faceSkin);
+      const size = given ?? Math.min(x1 - x0, y1 - y0) * 0.42;
+      return { x: f?.x ?? 0, y, gap: f?.gap ?? x0 + x1, size, mouthY, mouthSize: 0.05 + 0.2 * w, chin: y + mouthY - 0.07, w };
+    }
     const y = f?.y ?? lerp(low, high, 0.53);
     const { w } = this.section(y, this.faceSkin);
-    const size = (typeof f?.eye === 'object' ? f.eye.size : undefined) ?? 0.04 + 0.3 * w;
-    const chin = y + (f?.mouth === false ? -size * 0.9 : (f?.mouthY ?? -size * 0.62) - 0.07);
-    return { x: f?.x ?? 0, y, gap: f?.gap ?? 0.84 * w, size, chin, w };
+    const size = given ?? 0.04 + 0.3 * w;
+    const mouthY = f?.mouthY ?? -size * 0.62;
+    const chin = y + (f?.mouth === false ? -size * 0.9 : mouthY - 0.07);
+    return { x: f?.x ?? 0, y, gap: f?.gap ?? 0.84 * w, size, mouthY, mouthSize: size * 0.65, chin, w };
   }
 
   /** The lowest part of the figure, just above things of a given height that stand on the floor. */

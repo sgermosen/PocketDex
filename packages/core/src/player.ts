@@ -20,14 +20,17 @@ export function lightCap(state: PlayerState, now: number): number {
   return l.cap + Math.floor(state.level / 5) * l.capPer5Levels + (hasPass(state, now) ? l.passCapBonus : 0);
 }
 
-/** Age-appropriate starting rules. Every child starts without GPS and with purchases and friends' trades off. */
+/**
+ * Age-appropriate starting rules. Every child starts without GPS, with quiet hours and with purchases and friends' trades
+ * off. A grown-up may look into the globe at any time of day: equal start and end mean "no quiet hours".
+ */
 export function defaultSafety(ageBand: AgeBand): SafetySettings {
   const kid = KID_BANDS.includes(ageBand);
   const L = BALANCE.limits;
   return {
     radiusM: ageBand === 'little' ? 400 : BALANCE.reach.defaultGlobeM,
-    quietFrom: L.quietFrom,
-    quietTo: L.quietTo,
+    quietFrom: kid ? L.quietFrom : 0,
+    quietTo: kid ? L.quietTo : 0,
     dailyMinutes: kid ? L.defaultDailyMinutes : 0,
     outingMinutes: L.defaultOutingMinutes,
     modes: { steps: true, stroll: true, gps: false },

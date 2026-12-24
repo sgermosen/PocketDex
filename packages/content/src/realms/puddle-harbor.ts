@@ -347,7 +347,7 @@ export const species = inRealm('puddle-harbor', 81, [
   ...single({ element: 'breeze', mood: 'sleepy', seal: 'zigzag', treat: 'popcorn', ring: 2, build: 'zippy' }, {
     id: 'wheezebra', name: 'Wheezebra', tint: ['#eef1f8', '#353a63'], rarity: 'epic',
     moment: 'Born after four hundred breaths, when a grown-up saw stars and the zebra still had no legs.',
-    mischief: 'Pulls out its own plug and flies through the room with a very rude noise.',
+    mischief: 'Pulls out its own plug and flies through the room with a very silly noise.',
     gift: 'Breathes in and out with you until nobody is dizzy any more.',
     askTogether: 'What is worth getting completely out of breath for?',
     trick: ['puff', 'Very Rude Noise'],

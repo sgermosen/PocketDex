@@ -80,6 +80,14 @@ function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells
   return { cells, columns };
 }
 
+/** Paths are relative to the folder in which the command was typed. */
+export function savePicture(name: string, base64: string): string {
+  const out = resolve(process.env.INIT_CWD ?? process.cwd(), name);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, Buffer.from(base64, 'base64'));
+  return out;
+}
+
 /** Builds the recipes and draws the exported files on one sheet. Returns the number of broken recipes. */
 export async function preview(names: readonly string[], options: PreviewOptions): Promise<number> {
   if (names.length > MOST) throw new Error(`At most ${MOST} recipes fit on one sheet`);
@@ -99,9 +107,7 @@ export async function preview(names: readonly string[], options: PreviewOptions)
       }),
     );
     const sheet = await pool.run('sheet', { ...plan(made, options), size: options.size });
-    const out = resolve(process.env.INIT_CWD ?? process.cwd(), options.out);
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, Buffer.from(sheet, 'base64'));
+    const out = savePicture(options.out, sheet);
     for (const { id, file, error } of made) {
       if (!file) console.log(`ERROR   ${id}: ${error}`);
       else {

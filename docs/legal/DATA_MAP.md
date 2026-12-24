@@ -32,12 +32,12 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Data | Where | Kept |
 |---|---|---|
 | Position, way, speed. Only a grown-up who switched on the live map | Memory, `services/phone/location.ts` | Not kept |
-| Place, size and secret number of the globe | Keychain or Keystore. In no backup | Until the globe moves. On an iPhone it survives the removal of the app: G19 |
+| Place, size and secret number of the globe | Keychain or Keystore. In no backup | Until the globe moves. An iPhone keeps it when the app is removed; a new installation deletes it first (`state/start.ts`) |
 | Map around the globe | Folder without backup, `state/regions.ts` | Until the globe moves to another region |
 | Steps, compass | Memory | Not kept |
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
 | Game of a guest. With an account: a copy, and up to 7 days of moves that wait for the network | `game.db` | Until the app is removed |
-| Login, random device number | Keychain or Keystore | Until logout. The number: see G19 |
+| Login, random device number | Keychain or Keystore | Until logout. The number: until a new installation |
 | Sound, big buttons, calm mode, read aloud, left hand | `game.db` | Until the app is removed |
 
 ## 3. On our server

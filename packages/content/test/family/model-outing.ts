@@ -23,7 +23,7 @@ const ENCOUNTER = SECONDS.greet + SECONDS.feel + SECONDS.round + SECONDS.ribbon 
 const SPEED = { little: 0.75, kid: 1.15, tween: 1.25, adult: 1.3 };
 /** Streets are not straight: so much of a way leads away from home. */
 const STRAIGHT = 0.85;
-const STEP_M = 60;
+const STEP_M = 100;
 /** "Only a little farther and the gate opens": then a family goes on walking. */
 const LITTLE_FARTHER_M = 350;
 /** Somebody new behind the next corner is worth a change of the route. */

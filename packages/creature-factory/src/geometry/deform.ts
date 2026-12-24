@@ -165,7 +165,7 @@ function tongue(angle: number, n: number, seed: number): number {
     const w = (Math.PI / n) * (0.62 + 0.22 * Math.sin(seed + i * 4.1));
     let e = Math.abs(angle - centre);
     if (e > Math.PI) e = Math.PI * 2 - e;
-    const long = 0.55 + 0.45 * Math.sin(seed * 3.1 + i * 5.3);
+    const long = 0.66 + 0.34 * Math.sin(seed * 3.1 + i * 5.3);
     if (e < w) d = Math.max(d, 0.25 + long * Math.cos(((e / w) * Math.PI) / 2) ** 0.8);
   }
   return d;

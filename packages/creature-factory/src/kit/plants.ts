@@ -35,7 +35,7 @@ export const petals = definePart({
         [at.w * 0.97, at.d * 0.97],
         height + row * l * 0.22,
         (i) => ({
-          rot: [tilt - 180 + row * 7, 0, 0],
+          rot: [-(tilt + row * 14), 0, 180],
           parts: [
             {
               shape: 'slab',
@@ -48,7 +48,7 @@ export const petals = definePart({
               c: c2 && i % 2 ? c2 : c,
               paint,
               mat,
-              deform: [['curl', -curl]],
+              deform: [['curl', curl]],
               nu: 22,
             },
           ],
@@ -228,7 +228,7 @@ export const vine = definePart({
       const { x, y, z } = place(i / steps);
       return [x, y, z];
     });
-    return { at: [0, 0, 0], parts: [{ shape: 'tube', path, r, c, mat: 'satin', nu: 7, nv: steps * 2 }, ...hung] };
+    return { at: [0, 0, 0], parts: [{ shape: 'tube', path, r: [r * 0.3, r, r, r, r, r, r * 0.3], c, mat: 'satin', nu: 7, nv: steps * 2 }, ...hung] };
   },
 });
 

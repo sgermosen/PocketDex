@@ -64,7 +64,7 @@ export const star = definePart({
         out: 'star',
         points,
         inner,
-        soft: 0.14,
+        blunt: 0.14,
         size: [s, s],
         depth: s * 0.2,
         bevel: s * 0.085,
@@ -150,7 +150,7 @@ export const steam = definePart({
     return range(n).map((i): PartSpec => {
       const k = i - (n - 1) / 2;
       const s = size * (1 - Math.abs(k) * 0.22);
-      const bend = i % 2 ? -1 : 1;
+      const bend = 1 - (i % 2) * 0.3;
       return {
         id: `steam${i}`,
         at: [k * gap, 0, 0],
@@ -158,15 +158,17 @@ export const steam = definePart({
         shape: 'tube',
         path: [
           [0, 0, 0],
-          [bend * s * 0.16, s * 0.28, 0],
-          [-bend * s * 0.13, s * 0.62, 0],
-          [bend * s * 0.1, s, 0],
+          [bend * s * 0.17, s * 0.26, 0],
+          [-bend * s * 0.1, s * 0.56, 0],
+          [bend * s * 0.1, s * 0.86, 0],
+          [bend * s * 0.27, s * 0.84, 0],
+          [bend * s * 0.24, s * 0.7, 0],
         ],
-        r: [r * 0.5, r, r * 0.92, r * 0.16],
+        r: [r * 0.45, r, r * 1.08, r * 0.86, r * 0.6, r * 0.3],
         c,
         mat,
         nu: 11,
-        nv: 14,
+        nv: 18,
       };
     });
   },
@@ -179,7 +181,7 @@ export const bubbles = definePart({
     n: arg.number(4, 'how many'),
     r: arg.number(0.07, 'radius of the largest'),
     side: arg.number(1, "1 = the viewer's right, -1 = left, 0 = both sides"),
-    c: arg.color('#d9f2ff', 'colour'),
+    c: arg.color('#bfe4ff', 'colour'),
     mat: arg.finish('glass', 'finish'),
   },
   example: {},
@@ -193,9 +195,9 @@ export const bubbles = definePart({
         const [out, up] = places[i % places.length];
         const k = side || (i % 2 ? -1 : 1);
         const size = r * (1 - (i % 3) * 0.24);
-        const y = up * 1.1 + Math.floor(i / places.length) * 0.2;
-        const reach = fit.reach([face.x, face.y, depth], 20 + up * 40);
-        return bead([k * (reach + size * 1.4 + out), y, (i % 2) * 0.1], size, c, mat, { nu: 16, nv: 11 });
+        const y = up + Math.floor(i / places.length) * 0.2;
+        const beside = fit.cut(face.y + y)?.w ?? 0;
+        return bead([k * (beside + size * 1.2 + out * 0.7), y, (i % 2) * 0.1], size, c, mat, { nu: 16, nv: 11 });
       }),
     };
   },

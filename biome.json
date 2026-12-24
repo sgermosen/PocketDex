@@ -14,7 +14,8 @@
       "!apps/mobile/public",
       "!packages/content/looks",
       "!**/*.svg",
-      "!docs/research"
+      "!docs/research",
+      "!**/*.md"
     ]
   },
   "formatter": {

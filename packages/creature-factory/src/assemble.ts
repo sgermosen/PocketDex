@@ -130,10 +130,15 @@ export class Assembly {
     return this.pieces.reduce((sum, p) => sum + p.patch.triangles, 0);
   }
 
+  /** All pieces of a part; a mirrored part may be named without its side. */
+  piecesOf(id: string): Piece[] {
+    const list = this.byId.get(id) ?? ['R', 'L'].flatMap((side) => this.byId.get(id + side) ?? []);
+    if (!list.length) throw new Error(`There is no part called "${id}"`);
+    return list;
+  }
+
   patchesOf(id: string): Patch[] {
-    const list = this.byId.get(id);
-    if (!list) throw new Error(`There is no part called "${id}"`);
-    return list.map((p) => p.patch);
+    return this.piecesOf(id).map((p) => p.patch);
   }
 
   #bone(bone: Omit<Bone, 'axes'> & { axes?: Vec3[] }): Bone {
@@ -159,8 +164,8 @@ export class Assembly {
     const { face } = this.look;
     if (face) {
       // the face is a stiff mask, so the skin below it must not bend
-      const { y, size } = this.fit.face;
-      const chin = y + Math.min(0, face.mouthY ?? -size * 0.62) - (face.mouthSize ?? size * 0.65) * 0.6;
+      const { y, mouthY, mouthSize } = this.fit.face;
+      const chin = y + Math.min(0, mouthY) - (face.mouthSize ?? mouthSize) * 0.6;
       y1 = Math.max(low + 0.05, Math.min(y1, chin));
       y0 = Math.min(y0, y1 - Math.min(0.3, (y1 - low) * 0.8));
     }
@@ -186,7 +191,8 @@ export class Assembly {
     const hit = on.uv ? hosts[0].at(on.uv[0], on.uv[1]) : socket(hosts, on as SocketPlace);
     const upright = on.upright ?? 0;
     const up = normalize(add([0, upright, 0], hit.normal, 1 - upright));
-    return multiplyFrames(frameFromUp(up, add(hit.point, up, -(on.sink ?? 0))), local);
+    const from = add(add(hit.point, up, -(on.sink ?? 0)), hit.normal, on.out ?? 0);
+    return multiplyFrames(frameFromUp(up, from), local);
   }
 
   /** anchor: height of the skin a part is attached to; free parts use the middle of their own geometry. */
@@ -399,18 +405,20 @@ export class Assembly {
 
   /** Flat patch on the skin, seen from the front (or from yaw/pitch) at face coordinates x, y. */
   sticker(ids: readonly string[], x: number, y: number, options: StickerOptions): Sticker {
-    const patches = ids.flatMap((id) => this.patchesOf(id));
+    const pieces = ids.flatMap((id) => this.piecesOf(id));
+    const patches = pieces.map((p) => p.patch);
     const view = makeFrame([0, 0, 0], [-(options.pitch ?? 0), options.yaw ?? 0, 0]);
     const direction: Vec3 = [view[6], view[7], view[8]];
     const origin = add([view[0] * x, y, view[2] * x], direction, 6);
     const hit = raycast(patches, origin, [-direction[0], -direction[1], -direction[2]]) ?? {
       point: [x, y, 0],
       normal: direction,
+      patch: patches[0],
     };
     const hug = options.hug ?? 0.72;
     const facing = normalize(add(direction.map((d) => d * (1 - hug)) as Vec3, hit.normal, hug));
     const patch = sticker(patches, { ...options, at: hit.point, direction: facing, up: [view[3], view[4], view[5]] });
-    return { patch, host: (this.byId.get(ids[0]) as Piece[])[0] };
+    return { patch, host: pieces.find((p) => p.patch === hit.patch) ?? pieces[0] };
   }
 }
 

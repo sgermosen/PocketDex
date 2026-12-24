@@ -347,17 +347,18 @@ export const tentacles = definePart({
         path: [
           [0, 0.16, -r],
           [0, r * 1.15, long * 0.24],
-          [0, r * 0.9, long * 0.62],
-          [0, r * (0.9 + curl * 0.75), long * 0.92],
-          [0, r * (0.9 + curl * 2.05), long * 0.86],
-          [0, r * (0.9 + curl * 1.95), long * 0.7],
+          [0, r * 0.9, long * 0.6],
+          [0, r * (0.9 + curl * 0.7), long * 0.95],
+          [0, r * (0.9 + curl * 1.9), long * 1.0],
+          [0, r * (0.9 + curl * 2.5), long * 0.8],
+          [0, r * (0.9 + curl * 1.9), long * 0.68],
         ],
-        r: [r * 1.15, r, r * 0.8, r * 0.58, r * 0.4, r * 0.24],
+        r: [r * 1.15, r, r * 0.82, r * 0.64, r * 0.5, r * 0.4, r * 0.26],
         c,
         ...(tip ? { bands: [[0.66, 1, tip]] as PartSpec['bands'] } : {}),
         mat,
         nu: 12,
-        nv: 13,
+        nv: 18,
       };
     };
     const all = circle(n, [base.w * 0.62, base.d * 0.62], 0, one, 180 / n);

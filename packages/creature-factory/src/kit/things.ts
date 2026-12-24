@@ -6,6 +6,7 @@ import { definePart } from './part.ts';
 export const jingle = definePart({
   about: 'round jingle bell that hangs from its ring',
   place: { id: 'jingle', move: ['dangle', 10, 0.6] },
+  hangs: 0.05,
   args: { size: arg.number(0.08, 'radius'), c: arg.color('#f2b83c', 'colour') },
   example: { size: 0.12 },
   make({ size: s, c, free }, fit) {

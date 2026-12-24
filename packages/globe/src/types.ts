@@ -100,7 +100,7 @@ export interface MapChunk {
   detail: Detail;
   triangles: number;
   doc: GlbDocument;
-  /** Only when not everything did fit into the limit: the player stood here, and got the best details close by. */
+  /** Only when the triangles were not enough for all details: the player stood here and got the best ones close by. */
   drawnFrom?: Vec2;
   /** Only with the option `splitGlow`: the lit windows, everything that shines by itself. */
   glow?: GlbDocument;

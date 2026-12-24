@@ -39,6 +39,14 @@ export interface EyeShape {
   white?: boolean;
   /** Simple bead without lids and lashes. */
   bead?: boolean;
+  /** Shape of the pupil of an iris: round, slit (dragon) or bar (goat, frog). */
+  pupil?: 'round' | 'slit' | 'bar';
+  /** Sewn-on button with a cross of thread. */
+  button?: boolean;
+  /** Glowing display instead of an eye. */
+  led?: boolean;
+  /** Stays shut while the creature is calm. */
+  shut?: 'happy' | 'closed';
 }
 
 export const EYES: Record<string, EyeShape> = {
@@ -103,6 +111,14 @@ export const EYES: Record<string, EyeShape> = {
     lash: 0,
   },
   wide: { about: 'white eyeball with a coloured iris: puppets, frogs, robots', rx: 0.56, ry: 0.58, egg: 0.02, white: true, iris: true, lash: 0 },
+  puppy: { about: 'round and drooping, asks for a biscuit', rx: 0.52, ry: 0.54, egg: 0.08, lid: 0.1, tilt: 0.3, arch: 0.16, worry: true, lash: 0, look: [0, -0.1] },
+  owl: { about: 'very round, a wide coloured ring ("iris") around the pupil', rx: 0.56, ry: 0.56, egg: 0, iris: true, lash: 0 },
+  dragon: { about: 'coloured iris with an upright slit', rx: 0.52, ry: 0.56, egg: 0.02, iris: true, pupil: 'slit', lid: 0.14, tilt: -0.18, arch: 0.12, lash: 0 },
+  frog: { about: 'coloured iris with a lying pupil: frogs, goats', rx: 0.56, ry: 0.53, egg: 0, iris: true, pupil: 'bar', lash: 0 },
+  button: { about: 'sewn-on button, colour in "iris": dolls, socks, teddy bears', rx: 0.5, ry: 0.5, egg: 0, button: true, bead: true, lash: 0 },
+  led: { about: 'glowing pill on a display, colour in "glow": robots, clocks, consoles', rx: 0.27, ry: 0.5, egg: 0, led: true, bead: true, lash: 0 },
+  smiling: { about: 'closed in a happy arch, opens only in surprise', rx: 0.5, ry: 0.55, egg: 0.04, shut: 'happy', lash: 0 },
+  asleep: { about: 'closed, for creatures that sleep through everything', rx: 0.5, ry: 0.55, egg: 0.04, shut: 'closed' },
   bead: { about: 'small shiny bead without lashes, for minimal faces: use a small "size"', rx: 0.5, ry: 0.54, egg: 0, bead: true, lash: 0 },
 };
 
@@ -206,13 +222,20 @@ function irisEye(c: Canvas2d, s: Shape, ink: Rgb, iris: Rgb, wide: boolean): voi
   }
   c.fill();
   const open = wide ? 0.46 : 0.62;
-  const pupil = c.createRadialGradient(cx, cy + 0.02, rx * 0.2, cx, cy + 0.02, rx * (open + 0.12));
-  pupil.addColorStop(0, css(shade(ink, -0.4)));
-  pupil.addColorStop(0.8, css(ink));
-  pupil.addColorStop(1, css(ink, 0));
-  c.fillStyle = pupil;
-  ellipse(c, cx, cy + 0.02, rx * open, ry * open * 1.34);
-  c.fill();
+  if (s.pupil && s.pupil !== 'round') {
+    const [w, h] = s.pupil === 'slit' ? [rx * (wide ? 0.3 : 0.2), ry * 0.76] : [rx * 0.66, ry * (wide ? 0.34 : 0.25)];
+    c.fillStyle = css(shade(ink, -0.3));
+    ellipse(c, cx, cy, w, h);
+    c.fill();
+  } else {
+    const pupil = c.createRadialGradient(cx, cy + 0.02, rx * 0.2, cx, cy + 0.02, rx * (open + 0.12));
+    pupil.addColorStop(0, css(shade(ink, -0.4)));
+    pupil.addColorStop(0.8, css(ink));
+    pupil.addColorStop(1, css(ink, 0));
+    c.fillStyle = pupil;
+    ellipse(c, cx, cy + 0.02, rx * open, ry * open * 1.34);
+    c.fill();
+  }
   c.strokeStyle = css(ink);
   c.lineWidth = s.white ? 0.06 : 0.15;
   if (s.white) ellipse(c, cx, cy, rx, ry);
@@ -250,6 +273,48 @@ function berryEye(c: Canvas2d, s: Shape, ink: Rgb, light: Rgb): void {
   c.beginPath();
   c.ellipse(0, 0, s.rx * 0.9, s.ry * 0.91, 0, Math.PI * 0.18, Math.PI * 0.82);
   c.stroke();
+}
+
+function buttonEye(c: Canvas2d, s: Shape, ink: Rgb, color: Rgb): void {
+  const face = c.createLinearGradient(0, -s.ry, 0, s.ry);
+  face.addColorStop(0, css(shade(color, 0.16)));
+  face.addColorStop(1, css(shade(color, -0.2)));
+  c.fillStyle = face;
+  ellipse(c, 0, 0, s.rx, s.ry);
+  c.fill();
+  c.strokeStyle = css(shade(color, -0.42));
+  c.lineWidth = 0.05;
+  ellipse(c, 0, 0, s.rx - 0.03, s.ry - 0.03);
+  c.stroke();
+  c.strokeStyle = css(shade(color, 0.34), 0.8);
+  ellipse(c, 0, 0.012, s.rx * 0.74, s.ry * 0.74);
+  c.stroke();
+  c.strokeStyle = css(ink);
+  c.lineWidth = 0.085;
+  c.beginPath();
+  for (const k of [-1, 1]) {
+    c.moveTo(-0.13, -0.13 * k);
+    c.lineTo(0.13, 0.13 * k);
+  }
+  c.stroke();
+}
+
+/** A lit pill, brighter in the middle, with a faint glow around it. */
+function ledEye(c: Canvas2d, s: Shape, light: Rgb, frame: EyeFrame): void {
+  const tall = frame === 'wow' ? 1.12 : frame === 'grumpy' || frame === 'sad' ? 0.6 : 1;
+  const pill = (grow: number) => {
+    c.beginPath();
+    c.roundRect(-s.rx - grow, -s.ry * tall - grow, (s.rx + grow) * 2, (s.ry * tall + grow) * 2, s.rx + grow);
+  };
+  c.fillStyle = css(shade(light, -0.45));
+  pill(0.09);
+  c.fill();
+  const glow = c.createLinearGradient(0, -s.ry, 0, s.ry);
+  glow.addColorStop(0, css(mix(light, WHITE, 0.6)));
+  glow.addColorStop(1, css(light));
+  c.fillStyle = glow;
+  pill(0);
+  c.fill();
 }
 
 function highlights(c: Canvas2d, s: Shape, frame: EyeFrame): void {
@@ -366,7 +431,9 @@ function moodShape(kind: string, own: Partial<EyeShape> | undefined, frame: EyeF
 }
 
 /** side: -1 viewer's left, 1 viewer's right. */
-export function drawEye(c: Canvas2d, w: number, h: number, frame: EyeFrame, side: number, art: EyeArt): void {
+export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, side: number, art: EyeArt): void {
+  const base = moodShape(art.kind, art.shape, 'open');
+  const frame = wanted === 'open' && base.shut ? base.shut : wanted;
   const s = moodShape(art.kind, art.shape, frame);
   const { ink, skin } = art;
   const lash = shade(ink, -0.25);
@@ -376,8 +443,17 @@ export function drawEye(c: Canvas2d, w: number, h: number, frame: EyeFrame, side
   c.lineCap = 'round';
   c.lineJoin = 'round';
   if (frame === 'happy' || frame === 'closed') {
-    c.fillStyle = css(lash);
-    closedLine(c, s, side, frame, lashes > 0);
+    c.fillStyle = css(s.led ? art.glow : lash);
+    closedLine(c, s.led ? { ...s, rx: 0.42 } : s, side, frame, lashes > 0);
+    return;
+  }
+  if (s.led) {
+    ledEye(c, s, art.glow, frame);
+    return;
+  }
+  if (s.button) {
+    buttonEye(c, s, ink, art.iris ?? art.glow);
+    wrinklesAndBrows(c, s, side, skin, frame);
     return;
   }
   c.save();

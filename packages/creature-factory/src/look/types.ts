@@ -27,6 +27,8 @@ export interface Socket {
   uv?: [number, number];
   /** How deep the part sits in the skin. */
   sink?: number;
+  /** Distance from the skin, for things that hang beside it. */
+  out?: number;
   /** 0 = along the skin normal, 1 = straight up. */
   upright?: number;
 }
@@ -90,6 +92,8 @@ export interface EyeSpec {
   glow?: ColorRef;
   iris?: ColorRef;
   dy?: number;
+  /** Size of the right eye compared to the left one. */
+  odd?: number;
   roll?: number;
   dome?: number;
   hug?: number;
@@ -104,6 +108,10 @@ export interface FaceSpec {
   gap?: number;
   /** 1 = a single eye in the middle. */
   eyes?: number;
+  /** Side of an eye that stays closed: -1 the viewer's left, 1 right. */
+  wink?: number;
+  /** Turns the whole face in degrees; 180 = upside down. */
+  roll?: number;
   yaw?: number;
   pitch?: number;
   eye?: string | EyeSpec;

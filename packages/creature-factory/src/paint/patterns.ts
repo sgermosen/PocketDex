@@ -2,10 +2,12 @@ import type { PaintLayer } from '../look/types.ts';
 import * as basic from './patterns-basic.ts';
 import * as craft from './patterns-craft.ts';
 import * as nature from './patterns-nature.ts';
+import * as surface from './patterns-surface.ts';
+import * as textile from './patterns-textile.ts';
 import type { Paint, Pen } from './pen.ts';
 
 /** Everything that can stand in "p" of a paint layer. */
-export const PAINTS: Record<string, Paint> = { ...basic, ...craft, ...nature };
+export const PAINTS: Record<string, Paint> = { ...basic, ...textile, ...surface, ...nature, ...craft };
 
 export function paintLayers(pen: Pen, base: string | undefined, layers: readonly PaintLayer[]): void {
   if (base) {

@@ -1,5 +1,5 @@
 /** Fast answers about one spot of the map: water, house, park, road? Built once per map and kept with it. */
-import type { RoadClass } from '@game/core';
+import type { RoadClass, Vec2 } from '@game/core';
 import type { GlobeMap } from '../types.ts';
 import { Buckets } from '../geometry/buckets.ts';
 import { distanceToSegment, shareOnSegment } from '../geometry/lines.ts';
@@ -153,6 +153,7 @@ export class Ground {
   readonly houses: Buckets;
   /** x0, y0, x1, y1 of every building. */
   readonly houseBoxes: Float64Array;
+  private wellsOfMap?: Vec2[];
 
   constructor(map: GlobeMap) {
     this.map = map;
@@ -186,6 +187,12 @@ export class Ground {
       box.x1 = boxes[i * 4 + 2]!;
       box.y1 = boxes[i * 4 + 3]!;
     });
+  }
+
+  /** Where the wishing wells stand. Not known before the places of the map are chosen, so ask only afterwards. */
+  get wells(): readonly Vec2[] {
+    this.wellsOfMap ??= this.map.places.filter((p) => p.well).map((p) => p.pos);
+    return this.wellsOfMap;
   }
 
   /** The closest road whose centre line is at most `max` metres away. */

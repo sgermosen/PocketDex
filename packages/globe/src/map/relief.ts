@@ -27,15 +27,19 @@ export const GREEN: Profile = [
   [5.2, 0.96],
 ];
 export const SHORE: Profile = [
-  [-1, -0.12],
-  [-0.4, 0.1],
+  [-1.4, -0.16],
+  [-0.5, 0.1],
   [0.2, 0.02],
   [1.3, -0.55],
 ];
 export const WATER_Z = -0.34;
-/** Free ground between the kerb and a cushion, and between a path and a cushion. */
-export const STREET_GAP_M = 0.9;
-export const TRAIL_GAP_M = 0.45;
+/**
+ * How far a cushion stays away from the kerb, from a path and from the water. So narrow that the two slopes meet above
+ * the flat land: a thin strip of it would show as crumbs.
+ */
+export const STREET_GAP_M = 0.5;
+export const TRAIL_GAP_M = 0.3;
+export const WATER_GAP_M = 0.8;
 export const TRAIL_HALF_M = ROAD_HALF_M.path + 0.1;
 /** Every wishing well stands in the middle of a little round place. */
 export const WELL_PLAZA_M = 3.7;
@@ -57,9 +61,9 @@ export function profileAt(profile: Profile, at: number): number {
 /** Height of the ground at a point in metres, for figures, creatures, wells and props. */
 export const heightAt = (map: GlobeMap, pos: Vec2): number => heightOn(groundOf(map), pos.x, pos.y);
 
-function wellDistance({ map }: Ground, x: number, y: number): number {
+function wellDistance({ wells }: Ground, x: number, y: number): number {
   let best = 9 + WELL_PLAZA_M;
-  for (const w of map.places) if (w.well) best = Math.min(best, Math.hypot(w.pos.x - x, w.pos.y - y));
+  for (const w of wells) best = Math.min(best, Math.hypot(w.x - x, w.y - y));
   return best;
 }
 
@@ -74,6 +78,6 @@ export function heightOn(ground: Ground, x: number, y: number): number {
   const { water, parks } = ground;
   if (water.inside(x, y)) return Math.max(WATER_Z, profileAt(SHORE, water.borderDistance(x, y, 3)));
   if (!parks.inside(x, y)) return 0;
-  const inside = Math.min(parks.borderDistance(x, y, 6), -street - STREET_GAP_M, -trail - TRAIL_GAP_M, water.borderDistance(x, y, 8) - 1.4);
+  const inside = Math.min(parks.borderDistance(x, y, 6), -street - STREET_GAP_M, -trail - TRAIL_GAP_M, water.borderDistance(x, y, 8) - WATER_GAP_M);
   return Math.max(0, profileAt(GREEN, inside));
 }

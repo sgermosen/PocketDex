@@ -101,8 +101,7 @@ class Sheet {
 function eyeArt(assembly: Assembly, face: FaceSpec, color: ColorLookup): EyeArt & { size: number; dy: number } {
   const { size } = assembly.fit.face;
   const eye = { kind: 'oval', size, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
-  const hostId = Array.isArray(face.on) ? face.on[0] : (face.on ?? 'body');
-  const hostColour = assembly.byId.get(hostId)?.[0].spec.c ?? 'a';
+  const hostColour = assembly.piecesOf([face.on ?? 'body'].flat()[0]).at(-1)?.spec.c ?? 'a';
   const skin = face.skin ?? (Array.isArray(hostColour) ? hostColour[1] : hostColour);
   return {
     kind: eye.kind,
@@ -120,17 +119,24 @@ type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean };
 
 /** Eyes sit at x = +-gap/2 and are projected onto the skin, then lifted into shallow glass domes. */
 function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet: Sheet, names: readonly Expression[]) {
-  const ids = Array.isArray(face.on) ? face.on : [face.on ?? 'body'];
+  const ids = [face.on ?? 'body'].flat();
+  const { eyesApart } = assembly.fit;
+  const eyeHosts = eyesApart ? ids.slice(0, 1) : ids;
+  const skinHosts = eyesApart ? (ids.length > 1 ? ids.slice(1) : ['body']) : ids;
   const art = eyeArt(assembly, face, color);
   const { size } = art;
   const given = typeof face.eye === 'object' ? face.eye : {};
-  const { x: middle, y: height, gap } = assembly.fit.face;
+  const { x: middle, y: height, gap, mouthY, mouthSize: natural } = assembly.fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
   const tongue: Rgb = color(face.tongue ?? '#f0838c');
-  const at = (dx: number, dy: number, options: Parameters<Assembly['sticker']>[3]) =>
-    assembly.sticker(ids, middle + dx, height + dy, { yaw: face.yaw, pitch: face.pitch, ...options });
+  const turned = ((face.roll ?? 0) * Math.PI) / 180;
+  const at = (hosts: string[], dx: number, dy: number, options: Parameters<Assembly['sticker']>[3]) => {
+    const x = middle + dx * Math.cos(turned) - dy * Math.sin(turned);
+    const y = height + dx * Math.sin(turned) + dy * Math.cos(turned);
+    const roll = (options.roll ?? 0) + (face.roll ?? 0);
+    return assembly.sticker(hosts, x, y, { yaw: face.yaw, pitch: face.pitch, ...options, roll });
+  };
 
-  const mouthY = face.mouthY ?? -size * 0.62;
   const idle = face.mouth || 'smile';
   const mouths: Record<Expression, string> = {
     open: idle,
@@ -146,9 +152,9 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const sides = face.eyes === 1 ? [0] : [-1, 1];
   const eyes = sides.map((side) => ({
     side: side || 1,
-    ...at((side * gap) / 2, art.dy * side, {
-      w: span,
-      h: span,
+    ...at(eyeHosts, (side * gap) / 2, art.dy * side, {
+      w: span * (side > 0 ? (given.odd ?? 1) : 1),
+      h: span * (side > 0 ? (given.odd ?? 1) : 1),
       roll: (given.roll ?? 0) * side,
       dome: (given.dome ?? 0.16) * size,
       lift: 0.006,
@@ -156,11 +162,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       hug: given.hug,
     }),
   }));
-  const mouthSize = face.mouthSize ?? size * 0.65;
+  const mouthSize = face.mouthSize ?? natural;
   const mouth =
     face.mouth === false
       ? undefined
-      : at(face.mouthX ?? 0, mouthY, {
+      : at(skinHosts, face.mouthX ?? 0, mouthY, {
           w: mouthSize * 2,
           h: mouthSize * 2,
           roll: face.mouthRoll ?? 0,
@@ -171,7 +177,8 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const faces = new Map(
     names.map((name) => {
       const parts: Pending[] = eyes.map(({ side, patch, host }) => {
-        const frame = name === 'wink' && side > 0 ? 'happy' : EYES_OF[name];
+        const shut = (name === 'wink' && side > 0) || (face.wink === side && EYES_OF[name] === 'open');
+        const frame = shut ? 'happy' : EYES_OF[name];
         // strokes without highlights are painted once and mirrored
         const shared = MIRRORED.includes(frame);
         const drawn = shared ? 1 : side;
@@ -190,7 +197,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
     }),
   );
 
-  const hosts = ids.flatMap((id) => assembly.byId.get(id) ?? []);
+  const hosts = [...new Set([...eyeHosts, ...skinHosts])].flatMap((id) => assembly.piecesOf(id));
   const socket = socketOf(art);
   const reach = (socket.radius * span) / 2;
   const brushes = eyes.map(({ patch }) =>
@@ -200,18 +207,19 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   if (face.blush !== false) {
     const tint = color(face.blush ?? '#ff9d92');
     const kind = face.blushKind ?? 'soft';
-    const cheek = face.blushSize ?? size * 0.62;
-    const x = face.blushX ?? gap / 2 + size * 0.72;
+    const cheek = face.blushSize ?? (eyesApart ? mouthSize : size * 0.62);
+    const x = face.blushX ?? (eyesApart ? mouthSize * 2.1 : gap / 2 + size * 0.72);
+    const low = face.blushY ?? (eyesApart ? mouthY : -size * 0.62);
     const [w, h] = [cheek * 2.3, cheek * 1.6];
     for (const side of [-1, 1]) {
-      const place = at(side * x, face.blushY ?? -size * 0.62, { w, h, lift: 0.004, res: 5, hug: 0.8 });
+      const place = at(skinHosts, side * x, low, { w, h, lift: 0.004, res: 5, hug: 0.8 });
       brushes.push(airbrush(place.patch, { hosts, rx: w / 2, ry: h / 2, color: tint, stops: CHEEK }));
       if (kind === 'soft') continue;
       const job = sheet.add('cheek', 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
       marks.push({ ...place, job, flip: side < 0 });
     }
   }
-  return { faces, marks, brushes, host: (assembly.byId.get(ids[0]) as Piece[])[0] };
+  return { faces, marks, brushes, host: assembly.piecesOf(skinHosts[0])[0] };
 }
 
 function planSticker(assembly: Assembly, s: StickerSpec, color: ColorLookup, sheet: Sheet, index: number): Pending {

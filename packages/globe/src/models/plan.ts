@@ -8,7 +8,7 @@ export const MAX_TRIANGLES = 150_000;
 /** Chunks closer to the player than this get all details. */
 const DETAIL_M = 170;
 /** Somebody who walks along the border of two chunks must not make them change all the time. */
-const LAZY_M = 50;
+export const LAZY_M = 50;
 /** Kept free for the island and its hills. */
 const ISLAND_TRIANGLES = 4_800;
 /** More than this never makes a chunk look better. */

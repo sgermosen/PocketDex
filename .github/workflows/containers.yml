@@ -6,9 +6,20 @@ on:
   push:
     branches: [master, main, 'claude/**']
     tags: ['v*']
-    paths: [apps/admin/**, apps/server/**, packages/core/**, packages/content/**, infra/**, package-lock.json, .dockerignore, .github/workflows/containers.yml]
+    paths: &paths
+      - apps/admin/**
+      - apps/server/**
+      - packages/core/**
+      - packages/content/**
+      - infra/**
+      - docs/legal/**
+      - docs/DEPLOYMENT.md
+      - brand.json
+      - package-lock.json
+      - .dockerignore
+      - .github/workflows/containers.yml
   pull_request:
-    paths: [apps/admin/**, apps/server/**, packages/core/**, packages/content/**, infra/**, package-lock.json, .dockerignore, .github/workflows/containers.yml]
+    paths: *paths
   schedule:
     - cron: '23 4 * * 1' # new weaknesses become known even when nobody changes anything
   workflow_dispatch:
@@ -52,8 +63,9 @@ jobs:
           docker run --rm --volume "$PWD/server.tar:/server.tar:ro" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /server.tar --scanners vuln --ignore-unfixed --severity CRITICAL --exit-code 1
-      - name: Product list in the documentation
+      - name: Web pages for the stores, product list in the documentation
         run: |
+          node infra/pages.mjs --draft
           npm ci --no-audit --no-fund --ignore-scripts
           npx tsx infra/store-products.ts --check
 
@@ -94,6 +106,7 @@ jobs:
             VERSION=${{ steps.name.outputs.version }}
             REVISION=${{ github.sha }}
             CREATED=${{ steps.name.outputs.created }}
+            ASSET_PUBLIC_KEY=${{ vars.ASSET_PUBLIC_KEY }}
           cache-from: type=gha
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:

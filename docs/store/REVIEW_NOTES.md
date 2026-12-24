@@ -36,7 +36,7 @@ TRY IT AT YOUR DESK, WITHOUT AN ACCOUNT (5 minutes)
 3. Small button next to your figure: "From the sofa". Tap the map to move. No walking and no permission needed.
 4. Tap a creature close to you, then "Say hello".
 Without a placed globe the map is an invented meadow. This is intended.
-TESTING IN THE EVENING? From 20:00 to 07:00 (time of the device) the outdoor game sleeps. This is a feature for families, not an error. Use the demo family, where it is switched off, or change it: Family tab > teacup > Rules > Quiet hours.
+TESTING IN THE EVENING? From 20:00 to 07:00 (time of the device) the outdoor game sleeps for players who are children. This is a feature for families, not an error. Use the demo family, where it is switched off, or change it: Family tab > teacup > Rules > Quiet hours.
 
 DEMO FAMILY
 Use the sign-in information of this page. It is an adult account with one child profile. Family tab > teacup in the corner > confirm that you are an adult (device passcode, or a multiplication if the device has none) > Account > Sign in.
