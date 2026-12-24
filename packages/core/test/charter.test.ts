@@ -1,0 +1,245 @@
+/**
+ * docs/ENGAGEMENT.md as tests. They fail when somebody adds luck to encounters, sells something random, counts
+ * days in a row or starts a countdown. Do not repair this file to get green: talk about the charter first.
+ */
+import { describe, expect, it } from 'vitest';
+import type { Command, GameContent, PlayerState } from '../src/index.ts';
+import { addCreature, BALANCE, DAY, execute, lightCap, rideGuests, statsOf } from '../src/index.ts';
+import { cheerOff, only, Play } from './support/play.ts';
+import { toy, toyWith } from './support/toy-content.ts';
+
+const sources = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+const files = Object.keys(sources).map((path) => path.replace('../src/', ''));
+/** Code without comments: comments may say what we do not do. */
+const code = (file: string): string =>
+  sources[`../src/${file}`]!.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+const uses = (pattern: RegExp, list = files.filter((f) => f !== 'nicknames.ts')): string[] =>
+  list.flatMap((f) => [...code(f).matchAll(pattern)].map((m) => `${f}: ${m[0].trim()}`));
+
+/** Every name of a field in a value, however deep. Ids of things are not names of fields. */
+function fieldsOf(value: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const x of value) fieldsOf(x, found);
+  else if (typeof value === 'object' && value !== null) {
+    for (const [k, v] of Object.entries(value)) {
+      found.add(k);
+      fieldsOf(v, found);
+    }
+  }
+  return found;
+}
+
+it('reads the real rules', () => {
+  expect(files.length).toBeGreaterThan(35);
+  expect(code('rules/encounters.ts')).toContain('purifySeal');
+});
+
+describe('E1 and E2: no luck where it matters, and money never buys strength', () => {
+  it('there is no such thing as a catch rate', () => {
+    expect(uses(/\b\w*(catch|capture|flee|escape|miss|fail|success|crit)\w*(rate|chance|odds|probability)\w*\b/gi)).toEqual([]);
+    expect(uses(/\b\w*(luck|jackpot|gacha|lootbox|loot|mysteryBox|pity)\w*\b/gi)).toEqual([]);
+  });
+
+  it('an encounter draws lots only for the charms and faces on the table', () => {
+    const labels = [...code('rules/encounters.ts').matchAll(/\brng\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(labels.sort()).toEqual(["'charms'", "'feelings'"]);
+    expect(uses(/\.(chance|weighted|int|range|next)\(/g, ['rules/encounters.ts'])).toEqual([]);
+    expect(uses(/Math\.random|Date\.now|new Date\(\)/g)).toEqual([]);
+  });
+
+  it('the same choices give the same result, whoever plays and whatever the dice say', () => {
+    const outcome = (id: string, luck: number): unknown => {
+      const p = new Play({ id });
+      p.outside();
+      p.run({ type: 'creature.buddy', uid: null });
+      p.set((s) => void (s.rng = luck));
+      p.meet('kite');
+      const { mood } = toy.speciesById.get('kite')!;
+      p.run({ type: 'purify.feeling', guess: mood });
+      const steps: number[] = [];
+      while (p.state.encounter!.phase === 'soothe') {
+        p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 0.6 });
+        steps.push(p.state.encounter!.mist);
+      }
+      const events = p.run({ type: 'purify.seal', quality: 0.1 });
+      return { steps, purified: only(events, 'purified').length, wallet: only(events, 'wallet'), xp: only(events, 'xp') };
+    };
+    const first = outcome('a', 1);
+    for (let i = 0; i < 25; i++) expect(outcome(`somebody-${i}`, i * 77 + 3)).toEqual(first);
+  });
+
+  it('an encounter always ends well: helped, or waiting on a trail', () => {
+    const p = new Play();
+    p.outside();
+    p.set((s) => void (s.light.current = 10));
+    p.meet('meadow-legend');
+    p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
+    while (p.state.encounter) {
+      p.set((s) => void (s.encounter!.mist = s.encounter!.mistMax));
+      p.run({ type: 'purify.round', charm: p.state.encounter.charms[0]!, score: 0 });
+    }
+    expect(p.state.trails.map((t) => t.speciesId)).toEqual(['meadow-legend']);
+  });
+
+  it('whoever comes with a Cloud Ride is known before', () => {
+    const p = new Play().has('ride', 2).outside();
+    const promised = rideGuests(toy, p.state, p, 2);
+    p.run({ type: 'item.use', item: 'ride', guest: promised[2]! });
+    expect(p.state.personal.map((x) => x.speciesId)).toEqual([promised[2]]);
+    const body = code('rules/items.ts');
+    const ride = body.slice(body.indexOf('function ride('), body.indexOf('function memory('));
+    expect(ride).toContain('rideGuests(');
+    expect(ride).not.toMatch(/rng|hash|roll/);
+  });
+
+  it('what can be bought is a look, room for Light, or less rain', () => {
+    // the pass and the supporter's things must not change a single number of a friend or a Cheer-Off
+    const strength = (s: PlayerState, c: GameContent): unknown =>
+      Object.values(s.creatures).map((x) => statsOf(c.speciesById.get(x.speciesId)!, x.level));
+    const p = new Play().outside();
+    const before = strength(p.state, toy);
+    const { wallet, xp, level } = p.state;
+    for (const o of toy.offers.filter((x) => x.price.currency === 'real')) p.run({ type: 'sys.purchase', offer: o.id, orderId: o.id });
+    expect(strength(p.state, toy)).toEqual(before);
+    expect(p.state).toMatchObject({ wallet, xp, level });
+    expect(lightCap(p.state, p.now) - lightCap(new Play().state, p.now)).toBe(BALANCE.light.passCapBonus);
+  });
+
+  it('two shortcuts a day are the end, whatever is in the bag', () => {
+    const p = new Play().has('ride', 50).has('key', 50).outside();
+    let used = 0;
+    for (let i = 0; i < 40; i++) {
+      const item = i % 2 ? 'ride' : 'key';
+      if (p.refused({ type: 'item.use', item }) !== 'accepted') continue;
+      p.run({ type: 'item.use', item });
+      used++;
+    }
+    expect(used).toBe(BALANCE.limits.shortcutsPerDay);
+    expect(BALANCE.limits.shortcutsPerDay).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
+  const rich = (): Play => {
+    const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small').outside(true);
+    p.run({ type: 'item.use', item: 'chime' });
+    p.run({ type: 'item.use', item: 'blanket' });
+    p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
+    p.walk(900);
+    p.help('play');
+    p.meet('comet');
+    p.run({ type: 'purify.leave' });
+    p.meet('kite');
+    return p;
+  };
+
+  it('no field of the state counts days in a row or remembers an absence', () => {
+    const fields = [...fieldsOf(rich().state)];
+    expect(fields.length).toBeGreaterThan(100);
+    const forbidden = /streak|consecutive|inarow|combo|missed|absen|inactive|lastlogin|lastseen|lastvisit|loginday|daysaway|energy|lives|hunger|sad|decay|countdown|deadline/i;
+    expect(fields.filter((f) => forbidden.test(f))).toEqual([]);
+    expect(uses(/\b\w*(streak|consecutiveDay|loginBonus|loginReward|comeBack|daysMissed)\w*\b/gi)).toEqual([]);
+  });
+
+  it('the Family Trail only ever grows', () => {
+    const p = new Play();
+    let last = 0;
+    for (const pause of [1, 1, 3, 9, 40, 200, 1]) {
+      p.wait(pause * DAY).tick();
+      expect(p.state.trail.outings).toBe(last);
+      p.outside();
+      p.walk(200);
+      p.run({ type: 'outing.end' });
+      expect(p.state.trail.outings).toBe(last + 1);
+      last++;
+    }
+  });
+
+  it('opening the game every day for a month gives nothing', () => {
+    const daily = new Play({ id: 'x' });
+    const once = new Play({ id: 'x' });
+    daily.tick();
+    once.tick();
+    for (let i = 0; i < 6; i++) daily.wait(DAY).tick();
+    once.wait(6 * DAY).tick();
+    for (const p of [daily, once]) p.tick();
+    const { wallet, bag, light, xp, trail, seedBox, wardrobe } = once.state;
+    expect(daily.state).toMatchObject({ wallet, bag, light, xp, trail, seedBox, wardrobe });
+  });
+
+  it('after a month away every friend, every heart and every goal is as it was', () => {
+    const p = rich();
+    p.run({ type: 'purify.leave' });
+    p.run({ type: 'outing.end' });
+    const { creatures, album, realms, xp, level, trails, pots, chime, boosts } = p.state;
+    const waiting = p.state.personal.filter((x) => x.expiresAt > p.now + DAY);
+    p.wait(30 * DAY).tick();
+    expect(p.state).toMatchObject({ creatures, album, realms, xp, level, trails, pots, chime, boosts, personal: waiting });
+  });
+});
+
+describe('E4 and E10: every outing ends, and nothing hurries anybody', () => {
+  it('nothing on a shelf or a quest board has an end that somebody could count down', () => {
+    expect(uses(/\b\w*(countdown|endsAt|endsIn|expiresIn|timeLeft|hoursLeft|lastChance|limitedTime|flashSale|onlyToday|discount)\w*\b/gi)).toEqual([]);
+    const types = code('content-types.ts');
+    for (const name of ['OfferDef', 'QuestDef', 'EventDef', 'StageDef']) {
+      const start = types.indexOf(`interface ${name} {`);
+      expect(start, name).toBeGreaterThan(-1);
+      expect(types.slice(start, types.indexOf('\n}', start)), name).not.toMatch(/until|expires|ends|deadline|timer|hours|minutes|seconds/i);
+    }
+  });
+
+  it('a festival has days, not hours, and comes back every year', () => {
+    for (const e of toy.events) expect(e.window).toEqual({ start: expect.stringMatching(/^\d\d-\d\d$/), end: expect.stringMatching(/^\d\d-\d\d$/) });
+    const p = new Play({ now: '2026-12-24T10:00:00Z' });
+    const boards: string[] = [];
+    for (let year = 0; year < 3; year++) {
+      p.tick();
+      boards.push(...Object.keys(p.state.quests.events));
+      p.now = Date.UTC(2027 + year, 11, 24, 10);
+    }
+    expect(boards).toEqual(['winter:2026', 'winter:2027', 'winter:2028']);
+  });
+
+  it('sunset cannot be bought away or tapped away', () => {
+    const p = new Play({ now: '2026-10-14T08:00:00Z' });
+    for (const { id } of toy.items) p.has(id, 9);
+    p.set((s) => void (s.wallet = { buttons: 9999, thread: 9999 }));
+    p.outside();
+    for (let i = 0; i < 80; i++) {
+      p.wait(60_000);
+      if (p.state.outing!.sunset) break;
+      p.tick(60_000);
+    }
+    const attempts: Command[] = [
+      ...toy.items.map(({ id }): Command => ({ type: 'item.use', item: id })),
+      ...toy.offers.map(({ id }): Command => ({ type: 'shop.buy', offer: id })),
+      ...toy.offers.map(({ id }): Command => ({ type: 'sys.purchase', offer: id, orderId: 'o' })),
+    ];
+    for (const cmd of attempts) {
+      const r = execute(p.state, cmd, p.ctx);
+      if (r.ok) expect(r.state.outing).toMatchObject({ sunset: true });
+    }
+  });
+});
+
+describe('losing is only a word', () => {
+  it('a Cheer-Off that did not work out costs nothing and offers nothing', () => {
+    const p = new Play();
+    p.outside();
+    p.set((s) => {
+      s.realms['meadow']!.stage = 2;
+      s.team = [addCreature(s, { speciesId: 'cozy', origin: 'wild', realm: 'meadow', now: p.now }).uid];
+      s.realms['meadow']!.stages['m-match'] = { goals: [100, 0], bonus: [], cleared: false, stars: 0, bonusClaimed: false };
+    });
+    const before = p.state;
+    const events = p.run({ ...cheerOff(p, 'm-match'), actions: [] });
+    expect(events.map((e) => e.type)).toEqual(['match.result']);
+    const { wallet, bag, creatures, light, xp } = before;
+    expect(p.state).toMatchObject({ wallet, bag, creatures, light, xp });
+  });
+});
+
+it('the live settings cannot make the game forget its manners', () => {
+  const wild = toyWith({ multipliers: { light: 1e9, buttons: 0, xp: -5, spawn: 1e9 } });
+  expect(wild.live.multipliers).toEqual({ light: BALANCE.live.max, buttons: BALANCE.live.min, xp: BALANCE.live.min, spawn: BALANCE.live.max });
+});

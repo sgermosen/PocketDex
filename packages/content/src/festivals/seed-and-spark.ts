@@ -24,7 +24,7 @@ export const species = inFestival('seed-and-spark', 333, [
   ]),
   // ------------------------------------------------------------ mending
   ...single({ element: 'zap', mood: 'grumpy', seal: 'zigzag', treat: 'honey-toast', ring: 1, build: 'zippy' }, {
-    id: 'oddbolt', name: 'Oddbolt', tint: ['#e5b13a', '#33466e'],
+    id: 'wobbolt', name: 'Wobbolt', tint: ['#e5b13a', '#33466e'],
     moment: 'Born the minute the toaster worked again, and there was still one screw on the table.',
     mischief: 'Rolls off the table and says: "I am not left over. You forgot me."',
     gift: 'Turns up years later, exactly when something wobbles.',

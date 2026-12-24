@@ -81,8 +81,7 @@ export function starterChoose(g: Engine, cmd: CommandOf<'starter.choose'>): void
 export function setFlag(g: Engine, cmd: CommandOf<'flag'>): void {
   const { flags } = g.s;
   const { key } = cmd;
-  // adding zero turns -0 into 0, which survives a trip through JSON
-  const value = finite(cmd.value, 'value') + 0;
+  const value = finite(cmd.value, 'value');
   if (typeof key !== 'string' || !isFlagKey(key)) fail('forbidden', 'Reserved marker');
   // the end of the introduction also ends the free choice of the age
   if (key === ONBOARDED_FLAG && flags[key] && value <= 0) fail('forbidden', 'The introduction is over');

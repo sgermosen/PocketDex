@@ -1,0 +1,200 @@
+/** Saves from other places: a guest's phone, and older versions of the game. */
+import { describe, expect, it } from 'vitest';
+import type { PlayerState } from '../src/index.ts';
+import { adoptGuest, BALANCE, DAY, execute, migrate, newPlayer, SCHEMA_VERSION, xpToNext } from '../src/index.ts';
+import { Play, WEDNESDAY } from './support/play.ts';
+import { toy, toyRaw, toyWith } from './support/toy-content.ts';
+import { brokenPromises } from './support/valid.ts';
+
+const LIMIT = BALANCE.guestLimits;
+
+/** Somebody who has played for some days without an account. */
+function played(): Play {
+  const p = new Play({ id: 'phone', profile: { ageBand: 'tween', locale: 'es' } }).has('apple', 4).has('seed-small', 2);
+  p.outside(true);
+  p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
+  p.walk(700);
+  for (const id of ['play', 'kite', 'zap']) p.set((s) => void (s.light.current = 9)).help(id);
+  p.run({ type: 'creature.rename', uid: p.state.buddy!, nickname: 'Bob' });
+  p.run({ type: 'wardrobe.equip', slot: 'hat', id: 'hat-first' });
+  p.run({ type: 'quest.claim', id: 'clear' });
+  p.run({ type: 'outing.end' });
+  p.toNextDay().tick();
+  return p;
+}
+const adopt = (save: unknown, now?: number): PlayerState => adoptGuest(save as PlayerState, 'child', toy, now);
+
+describe('moving a guest into a family account', () => {
+  it('keeps everything that was reached', () => {
+    const p = played();
+    const old = p.state;
+    const next = adopt(old, p.now);
+    expect(next).toMatchObject({ id: 'child', guest: false, level: old.level, xp: old.xp, wallet: old.wallet, bag: old.bag, realm: old.realm, charms: old.charms, flavour: old.flavour });
+    for (const key of ['profile', 'safety', 'trail', 'stats', 'album', 'quests', 'day', 'wardrobe', 'flags', 'createdAt'] as const) expect(next[key], key).toEqual(old[key]);
+    const look = (s: PlayerState) => Object.values(s.creatures).map(({ uid: _, bound: __, ...c }) => c);
+    expect(look(next)).toEqual(look(old));
+    expect(next.creatures[next.buddy!]!.nickname).toBe('Bob');
+    expect(next.team.map((uid) => next.creatures[uid]!.speciesId)).toEqual(old.team.map((uid) => old.creatures[uid]!.speciesId));
+    expect(next.realms['meadow']!.stage).toBe(old.realms['meadow']!.stage);
+    expect(next.realms['meadow']!.stages['m-clear']!.goals).toEqual(old.realms['meadow']!.stages['m-clear']!.goals);
+    expect(next.pots[0]!.seed).toMatchObject({ speciesId: old.pots[0]!.seed!.speciesId, walked: 700, meters: 800 });
+    expect(brokenPromises(next, toy, p.now)).toEqual([]);
+  });
+
+  it('goes on on the same day, without a second set of rewards', () => {
+    const p = played();
+    const next = adopt(p.state, p.now);
+    const r = execute(next, { type: 'tick', activeMs: 0 }, p.ctx);
+    expect(r.ok && r.events.filter((e) => e.type === 'day.new' || e.type === 'wallet' || e.type === 'item')).toEqual([]);
+  });
+
+  it('binds everybody to the family: invented creatures can never be traded', () => {
+    const next = adopt(played().state);
+    expect(Object.values(next.creatures).every((c) => c.bound)).toBe(true);
+    expect(next.pots[0]!.seed!.bound).toBe(true);
+  });
+
+  it('cuts off what nobody can have', () => {
+    const p = played();
+    p.set((s) => {
+      s.level = 40;
+      s.xp = 1e12;
+      s.wallet = { buttons: 1e12, thread: 1e12 };
+      s.light.current = 1e6;
+      s.bag = { ride: 500, key: 500, apple: 1e9, fake: 5, __proto: 1 };
+      s.wardrobe.owned = ['lantern-gold', 'hat-level', 'hat-shop', 'fake'];
+      s.wardrobe.equipped = { lantern: 'lantern-gold', hat: 'hat-shop' };
+      s.passUntil = p.now + 1e12;
+      s.realms['harbor'] = { unlocked: true, cleared: true, stage: 99, stages: {}, introSeen: true };
+      s.creatures['x'] = { ...Object.values(s.creatures)[0]!, uid: 'x', speciesId: 'fake' };
+      s.creatures['y'] = { ...Object.values(s.creatures)[0]!, uid: 'y', level: 999, love: 1e9, nickname: 'www.bad.example/x' };
+      s.trails = [{ id: 't', speciesId: 'meadow-legend', prismatic: true, size: 'big', ring: 2, metersLeft: 0, mistShare: 0.1, expiresAt: 1e15 }];
+      s.personal = [{ ...stageGift('comet'), kind: 'stage' }, { ...stageGift('meadow-legend'), kind: 'called' }];
+      s.safety = { ...s.safety, purchases: 'on', radiusM: 50_000, modes: { gps: true, steps: true, stroll: true } };
+      s.pots = Array.from({ length: 50 }, (_, i) => ({ id: i, seed: { speciesId: 'meadow-legend', pool: [], meters: 1, walked: 1, plantedAt: 1 } }));
+      s.stats.meters = 1e300;
+    });
+    const next = adopt(p.state, p.now);
+    expect(next.level).toBe(LIMIT.level);
+    expect(next.xp).toBe(xpToNext(LIMIT.level) - 1);
+    expect(next.wallet).toEqual({ buttons: LIMIT.buttons, thread: LIMIT.thread });
+    expect(next.bag).toEqual({ ride: LIMIT.shortcutsEach, key: LIMIT.shortcutsEach, apple: LIMIT.itemEach });
+    expect(next.wardrobe).toEqual({ owned: ['hat-first', 'hat-shop', 'hat-level'], equipped: { hat: 'hat-shop' } });
+    expect(next.passUntil).toBe(0);
+    expect(next.realms['harbor']).toMatchObject({ unlocked: false, stage: 0, cleared: false });
+    expect(Object.values(next.creatures).map((c) => c.speciesId)).not.toContain('fake');
+    expect(Object.values(next.creatures).every((c) => !c.nickname?.includes('www'))).toBe(true);
+    expect(next.trails).toEqual([]);
+    expect(next.personal).toEqual([]);
+    expect(next.safety).toMatchObject({ purchases: 'off', radiusM: BALANCE.reach.maxGlobeM, modes: { gps: false } });
+    expect(next.pots).toHaveLength(BALANCE.garden.maxPots);
+    expect(next.pots.every((x) => x.seed === null)).toBe(true);
+    expect(brokenPromises(next, toy, p.now)).toEqual([]);
+  });
+
+  it('a guardian that was cheered up keeps waiting, a freed one does not come again', () => {
+    const p = played();
+    const guardian = { ...stageGift('meadow-guardian'), kind: 'stage' as const, stageId: 'm-guardian', mistShare: 0.3 };
+    p.set((s) => void (s.personal = [guardian, { ...guardian, id: 'again' }]));
+    expect(adopt(p.state).personal).toMatchObject([{ speciesId: 'meadow-guardian', stageId: 'm-guardian', mistShare: 0.3, prismatic: false }]);
+    p.friend('meadow-guardian');
+    p.set((s) => void (s.personal = [guardian]));
+    expect(adopt(p.state).personal).toEqual([]);
+  });
+
+  it('takes the board of a running festival, never of an invented one', () => {
+    const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
+    p.walk(300);
+    const board = p.state.quests.events['winter:2026']!;
+    p.set((s) => void (s.quests.events = { 'winter:2026': board, 'winter:2099': board, 'spring:2026': board, __x: board }));
+    expect(Object.keys(adopt(p.state, p.now).quests.events)).toEqual(['winter:2026']);
+  });
+
+  it('survives any kind of rubbish', () => {
+    const rubbish: unknown[] = [null, undefined, 5, 'save', [], {}, { creatures: 7, realms: [], bag: 'x', quests: null }, { creatures: { a: null }, album: { cozy: 5 }, personal: [null, 3] }];
+    for (const save of rubbish) {
+      const next = adopt(save, WEDNESDAY);
+      expect(brokenPromises(next, toy, WEDNESDAY), JSON.stringify(save)).toEqual([]);
+      expect(next).toMatchObject({ id: 'child', guest: false });
+      expect(execute(next, { type: 'tick', activeMs: 0 }, { now: WEDNESDAY, tz: 0, content: toy }).ok).toBe(true);
+    }
+    const evil = JSON.parse('{"__proto__":{"level":99},"bag":{"__proto__":5,"constructor":3},"flags":{"__proto__":1}}');
+    expect(adopt(evil, WEDNESDAY)).toMatchObject({ level: 1, bag: {}, flags: {} });
+    expect(({} as Record<string, unknown>)['level']).toBeUndefined();
+  });
+});
+
+const stageGift = (speciesId: string) => ({
+  id: `g-${speciesId}`,
+  speciesId,
+  kind: 'stage' as const,
+  ring: 2 as const,
+  prismatic: true,
+  size: 'big' as const,
+  placeSeed: 1,
+  bornAt: 0,
+  expiresAt: 1e15,
+});
+
+describe('an older save', () => {
+  it('gets what is new and loses nothing', () => {
+    const p = played();
+    const old = JSON.parse(JSON.stringify(p.state)) as Record<string, any>;
+    delete old['trail'];
+    delete old['finder'];
+    delete old['trails'];
+    delete old['stats'].gifts;
+    delete old['safety'].gentle;
+    delete old['realms'].harbor;
+    delete old['quests'].events;
+    old['schema'] = 0;
+    const next = migrate(old as PlayerState, toy);
+    expect(next.schema).toBe(SCHEMA_VERSION);
+    expect(next).toMatchObject({ trail: { outings: 0 }, finder: null, trails: [], stats: { gifts: 0, meters: 700 }, safety: { gentle: false }, quests: { events: {} } });
+    expect(next.realms['harbor']).toMatchObject({ unlocked: false, stage: 0 });
+    for (const key of ['creatures', 'album', 'wallet', 'bag', 'level', 'xp', 'wardrobe', 'profile', 'flags'] as const) expect(next[key], key).toEqual(p.state[key]);
+    expect(brokenPromises(next, toy, p.now)).toEqual([]);
+  });
+
+  it('is left alone when it is current, and the original is never changed', () => {
+    const p = played();
+    const before = JSON.stringify(p.state);
+    expect(migrate(p.state, toy)).toEqual(p.state);
+    expect(JSON.stringify(p.state)).toBe(before);
+  });
+
+  it('opens a new globe for somebody who has already freed the one before', () => {
+    const onlyMeadow = toyWith({}, { realms: toyRaw.realms.filter((r) => r.id === 'meadow') });
+    const save = newPlayer(onlyMeadow, { id: 'a', now: WEDNESDAY });
+    save.realms['meadow'] = { unlocked: true, stage: 4, cleared: true, stages: {}, introSeen: true };
+    expect(migrate(save, toy).realms['harbor']).toMatchObject({ unlocked: true, stage: 0 });
+  });
+
+  it('forgets creatures of the map that do not exist any more, never a friend', () => {
+    const p = played();
+    p.set((s) => {
+      s.personal = [stageGift('gone')];
+      s.trails = [{ id: 't', speciesId: 'gone', prismatic: false, size: 'big', ring: 2, metersLeft: 0, mistShare: 1, expiresAt: 1e15 }];
+      s.realm = 'gone';
+      s.creatures['old'] = { ...Object.values(s.creatures)[0]!, uid: 'old', speciesId: 'gone' };
+      s.album['gone'] = { seen: 1, purified: 1, prismatic: 0 };
+    });
+    const next = migrate(p.state, toy);
+    expect(next).toMatchObject({ personal: [], trails: [], realm: 'meadow' });
+    expect(next.creatures['old']).toBeDefined();
+    // and life goes on with somebody whom the album does not know
+    let state = next;
+    const ctx = { now: p.now + DAY, tz: 0, content: toy };
+    for (const cmd of [
+      { type: 'tick', activeMs: 0 },
+      { type: 'creature.team', uids: ['old'] },
+      { type: 'creature.buddy', uid: 'old' },
+      { type: 'outing.start', together: false },
+      { type: 'walk', meters: 500, ms: 400_000, mode: 'steps', ring: 0 },
+    ] as const) {
+      const r = execute(state, cmd as never, ctx);
+      expect(r, cmd.type).toMatchObject({ ok: true });
+      if (r.ok) state = r.state;
+    }
+  });
+});
