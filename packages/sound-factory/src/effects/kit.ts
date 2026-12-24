@@ -1,6 +1,6 @@
 /** Tools for short sounds: place notes in seconds, layer sounds by loudness, put them into a room. */
 import type { Mono } from '../dsp/basics.ts';
-import { add, fade, gain, mono, peakOf, SAMPLE_RATE, samples, scale, toMono } from '../dsp/basics.ts';
+import { add, fade, gain, mono, peakOf, SAMPLE_RATE, samples, toMono } from '../dsp/basics.ts';
 import { highpass } from '../dsp/filters.ts';
 import { loudestMoment } from '../dsp/loudness.ts';
 import type { Random } from '../dsp/random.ts';
@@ -128,9 +128,6 @@ export function wrapLoop(buffer: Mono, seconds: number): Mono {
   for (let i = 0; i < buffer.length; i++) out[i % length]! += buffer[i]!;
   return out;
 }
-
-export const silence = (seconds: number): Mono => mono(seconds);
-export const louder = (buffer: Mono, decibels: number): Mono => scale(buffer, gain(decibels));
 
 /** Shapes a sound with a curve over its length in seconds. */
 export function shaped(buffer: Mono, curve: (seconds: number) => number): Mono {

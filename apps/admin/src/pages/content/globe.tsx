@@ -111,7 +111,12 @@ function Facts({ globe, linkTo }: { globe: RealmDef; linkTo: BrowserProps['linkT
         list={[
           [t.elements, globe.elements.map(title).join(', ')],
           [t.rule, t.rules[globe.rule]],
-          [t.guardian, <a key="guardian" href={linkTo(['creatures', globe.guardian])}>{speciesName(globe.guardian)}</a>],
+          [
+            t.guardian,
+            <a key="guardian" href={linkTo(['creatures', globe.guardian])}>
+              {speciesName(globe.guardian)}
+            </a>,
+          ],
           [t.opensAfter, globe.unlockAfter ? globeName(globe.unlockAfter) : t.fromStart],
           [t.well, globe.wellName],
           [t.id, <Id key="id" value={globe.id} />],

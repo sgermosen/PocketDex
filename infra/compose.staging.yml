@@ -2,7 +2,7 @@
 # On a small rented machine or on your laptop. Step by step: docs/DEPLOYMENT.md, section 2.
 #
 #   sh infra/setup.sh staging
-#   docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --build --wait
+#   sh infra/stack.sh staging up -d --build --wait
 name: mirabrilla-staging
 
 services:
@@ -44,7 +44,7 @@ services:
     networks: [back]
     depends_on: { db: { condition: service_healthy } }
 
-  # Only for `docker compose run --rm restore ...`: has the administrator's password and the private key.
+  # Only for `sh infra/stack.sh staging run --rm restore ...`: has the administrator's password and the private key.
   restore:
     extends: { file: compose.base.yml, service: backup }
     profiles: [tools]

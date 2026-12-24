@@ -10,12 +10,17 @@ import { chunkSteps, documentOf } from './chunk.ts';
 import { drawIsland } from './island.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
-import { planChunks } from './plan.ts';
+import { Budget, cellsOf } from './plan.ts';
 import { propPlacements } from './props.ts';
 
 export interface MapModelOptions extends ModelLook, PlanOptions {
   /** Where the player is: chunks around get all details and come first. The middle of the globe if left out. */
   focus?: Vec2;
+  /**
+   * What is on the screen already. When the player has walked on, only the chunks that need another level of detail
+   * are drawn again, and neither the island nor the props.
+   */
+  shown?: ReadonlyArray<Pick<MapChunk, 'id' | 'detail' | 'triangles'>>;
 }
 
 export type MapModelStep =
@@ -34,34 +39,44 @@ export function islandModel(map: GlobeMap, theme: RealmTheme, look: ModelLook = 
   return documentOf('island', mesh.part(0), null, look);
 }
 
-/** One chunk without pauses. */
-export function buildChunk(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, focus?: Vec2, look?: ModelLook): MapChunk {
-  const steps = chunkSteps(map, theme, plan, focus, look);
+function finish<T>(steps: Generator<unknown, T>): T {
   for (;;) {
     const { done, value } = steps.next();
-    if (done) return value;
+    if (done) return value as T;
   }
 }
 
+/** One chunk without pauses. */
+export const buildChunk = (map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, focus?: Vec2, look?: ModelLook): MapChunk => finish(chunkSteps(map, theme, plan, focus, look));
+
 /** Yields finished pieces, the closest ones first, and pauses of work in between. Every step takes a few milliseconds. */
 export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): Generator<MapModelStep, MapModels> {
-  const focus = options.focus ?? { x: 0, y: 0 };
+  const { focus = { x: 0, y: 0 }, shown } = options;
+  const known = new Map(shown?.map((c) => [c.id, c]));
   const ground = islandModel(map, theme, options);
-  yield { kind: 'ground', doc: ground };
-  const plans = planChunks(map, focus, options);
+  if (!known.size) yield { kind: 'ground', doc: ground };
+  const cells = cellsOf(map, focus);
+  const budget = new Budget(cells.length, options);
   const chunks: MapChunk[] = [];
   let placed: PropPlacement[] = [];
-  for (const plan of plans) {
+  for (const [i, cell] of cells.entries()) {
+    const old = known.get(cell.id);
+    const plan = budget.next(cell, old?.detail);
+    if (old && old.detail === plan.detail && old.triangles <= plan.limit) {
+      budget.spend(old.triangles);
+      continue;
+    }
     const steps = chunkSteps(map, theme, plan, focus, options);
     let step = steps.next();
     while (!step.done) {
       yield WORK;
       step = steps.next();
     }
+    budget.spend(step.value.triangles);
     chunks.push(step.value);
-    yield { kind: 'chunk', chunk: step.value, left: plans.length - chunks.length };
+    yield { kind: 'chunk', chunk: step.value, left: cells.length - i - 1 };
     // the surroundings of the player are complete: now the decoration
-    if (chunks.length === Math.min(4, plans.length)) {
+    if (!known.size && i === Math.min(3, cells.length - 1)) {
       placed = propPlacements(map, props);
       yield { kind: 'props', props: placed };
     }
@@ -70,10 +85,4 @@ export function* mapModelSteps(map: GlobeMap, theme: RealmTheme, props: readonly
 }
 
 /** Everything at once: for tests, tools and small globes. */
-export function buildMapModels(map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options: MapModelOptions = {}): MapModels {
-  const steps = mapModelSteps(map, theme, props, options);
-  for (;;) {
-    const { done, value } = steps.next();
-    if (done) return value;
-  }
-}
+export const buildMapModels = (map: GlobeMap, theme: RealmTheme, props: readonly PropSpec[], options?: MapModelOptions): MapModels => finish(mapModelSteps(map, theme, props, options));

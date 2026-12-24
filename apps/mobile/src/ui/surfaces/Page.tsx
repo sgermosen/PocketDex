@@ -4,7 +4,7 @@ import type { IconName } from '../icons/names.ts';
 import { colours } from '../theme/colours.ts';
 import { Ink } from '../theme/theme.tsx';
 import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
-import { useRoom } from './room.ts';
+import { useCoversStage, useRoom } from './room.ts';
 import type { ScreenHeaderProps } from './ScreenHeader.tsx';
 import { ScreenHeader } from './ScreenHeader.tsx';
 
@@ -28,6 +28,7 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   const insets = useSafeAreaInsets();
   const room = useRoom();
   const sheet = room.kind === 'sheet';
+  useCoversStage(ground === 'paper');
   const top = sheet ? 0 : insets.top + room.top + SPACE.small;
   const bottom = (sheet ? 0 : room.bottom || insets.bottom) + SPACE.normal;
   const body = (

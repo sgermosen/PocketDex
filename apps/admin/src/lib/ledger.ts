@@ -1,8 +1,9 @@
-/** The codes of ledger, risk signals and audit log in words. Codes that are not known here stay readable as they are. */
+/** The codes of ledger and risk signals in words. Codes that are not known here stay readable as they are. */
 import { content, rawContent } from '@game/content';
 import { cosmeticName, itemName, offerName, speciesName, title } from './names.ts';
 
-const spaced = (code: string): string => title(code.replaceAll(/[-_.:]+/g, ' ').trim());
+/** 'store-refunds' -> 'Store refunds' */
+export const spaced = (code: string): string => title(code.replaceAll(/[-_.:]+/g, ' ').trim());
 
 /** 'item:firefly-jar' -> 'Firefly Jar' */
 export function currencyName(currency: string): string {
@@ -67,7 +68,8 @@ const REASONS: Record<string, string> = {
 
 const questTitle = (id: string): string =>
   content.questById.get(id)?.title ?? rawContent.events.flatMap((e) => e.quests).find((q) => q.id === id)?.title ?? id;
-const stageTitle = (id: string): string => rawContent.realms.flatMap((r) => r.stages).find((s) => s.id === id)?.title ?? id;
+const stageTitle = (id: string): string =>
+  rawContent.realms.flatMap((r) => r.stages).find((s) => s.id === id)?.title ?? id;
 
 /** 'shop:wind-chime' -> 'Bought: Wind Chime' */
 export function reasonName(reason: string): string {
@@ -110,10 +112,3 @@ const RULES: Record<string, string> = {
   receipt: 'Receipt of somebody else',
 };
 export const ruleName = (rule: string): string => RULES[rule] ?? spaced(rule);
-
-const ACTIONS: Record<string, string> = {
-  login: 'Signed in',
-  'login.failed': 'Failed to sign in',
-  logout: 'Signed out',
-};
-export const actionName = (action: string): string => ACTIONS[action] ?? spaced(action);

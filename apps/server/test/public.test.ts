@@ -1,0 +1,170 @@
+import { createHash, generateKeyPairSync, sign, verify } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
+import type { AssetManifest, AtlasPack, SignedManifest } from '@game/core';
+import { DEFAULT_LIVE } from '@game/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { World } from './support/world.ts';
+import { startWorld } from './support/world.ts';
+
+let world: World;
+let folder: string;
+const keys = generateKeyPairSync('ed25519');
+const model = Buffer.from('a creature model');
+const sha = createHash('sha256').update(model).digest('hex');
+
+function writeManifest(version: string, files = [{ path: 'creatures/a.glb', sha256: sha, bytes: model.length }]): void {
+  const manifest: AssetManifest = { version, createdAt: 1, packs: [{ id: 'core', bytes: model.length, files }] };
+  const text = JSON.stringify(manifest);
+  writeFileSync(join(folder, 'assets/manifest.json'), text);
+  writeFileSync(join(folder, 'assets/manifest.sig'), JSON.stringify({ signature: sign(null, Buffer.from(text), keys.privateKey).toString('base64'), keyId: 'test' }));
+}
+
+beforeAll(async () => {
+  folder = mkdtempSync(join(tmpdir(), 'game-public-'));
+  mkdirSync(join(folder, 'assets/creatures'), { recursive: true });
+  mkdirSync(join(folder, 'console/assets'), { recursive: true });
+  writeFileSync(join(folder, 'assets/creatures/a.glb'), model);
+  writeFileSync(join(folder, 'secret.txt'), 'not for everybody');
+  writeFileSync(join(folder, 'console/index.html'), '<!doctype html><title>Console</title>');
+  writeFileSync(join(folder, 'console/assets/app-1234.js'), 'console.log(1)');
+  world = await startWorld({ env: { ASSETS_DIR: join(folder, 'assets'), ADMIN_DIR: join(folder, 'console') } });
+});
+afterAll(async () => {
+  await world?.close();
+  rmSync(folder, { recursive: true, force: true });
+});
+
+describe('health', () => {
+  it('says that everything works, and 503 when the database does not answer', async () => {
+    const good = await world.app.inject('/healthz');
+    expect(good.statusCode).toBe(200);
+    expect(good.json()).toEqual({ ok: true, db: true, version: expect.any(String), uptimeS: expect.any(Number) });
+    const { query } = world.db;
+    world.db.query = async () => Promise.reject(new Error('gone'));
+    const bad = await world.app.inject('/healthz');
+    world.db.query = query;
+    expect(bad.statusCode).toBe(503);
+    expect(bad.json()).toMatchObject({ ok: false, db: false });
+  });
+});
+
+describe('live settings', () => {
+  it('can be kept by the phone until they change', async () => {
+    const first = await world.app.inject('/v1/live');
+    expect(first.json()).toEqual({ live: DEFAULT_LIVE });
+    const again = () => world.app.inject({ url: '/v1/live', headers: { 'if-none-match': String(first.headers.etag) } });
+    expect((await again()).statusCode).toBe(304);
+    await world.services.live.save({ ...world.services.live.config, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } }, 'editor@example.com');
+    const changed = await again();
+    expect(changed.statusCode).toBe(200);
+    expect(changed.json()).toMatchObject({ live: { version: 1, multipliers: { xp: 2 } } });
+  });
+});
+
+describe('assets', () => {
+  it('arrive with a signature over exactly the text that is sent', async () => {
+    writeManifest('one');
+    const reply = await world.app.inject('/v1/assets/manifest');
+    const { payload, signature, keyId } = reply.json<SignedManifest>();
+    expect(keyId).toBe('test');
+    expect(verify(null, Buffer.from(payload), keys.publicKey, Buffer.from(signature, 'base64'))).toBe(true);
+    expect(JSON.parse(payload)).toMatchObject({ version: 'one' });
+    expect((await world.app.inject({ url: '/v1/assets/manifest', headers: { 'if-none-match': String(reply.headers.etag) } })).statusCode).toBe(304);
+    writeManifest('two');
+    expect(JSON.parse((await world.app.inject('/v1/assets/manifest')).json<SignedManifest>().payload)).toMatchObject({ version: 'two' });
+  });
+
+  it('are files that never change, for everybody who is logged in', async () => {
+    writeManifest('three');
+    const parent = await world.parent();
+    const get = (id: string, token?: string, more: Record<string, string> = {}) =>
+      world.app.inject({ url: `/v1/assets/files/${id}`, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...more } });
+    const reply = await get(sha, parent.session!.token);
+    expect(reply.statusCode).toBe(200);
+    expect(reply.rawPayload).toEqual(model);
+    expect(reply.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    // a download that broke off can go on
+    const part = await get(sha, parent.session!.token, { range: 'bytes=2-9' });
+    expect(part.statusCode).toBe(206);
+    expect(part.payload).toBe('creature');
+    expect((await get(sha)).json()).toMatchObject({ error: 'session' });
+    expect((await get(sha, 'x'.repeat(43))).json()).toMatchObject({ error: 'session' });
+    for (const id of ['0'.repeat(64), '..%2F..%2Fsecret.txt', 'manifest.json']) expect((await get(id, parent.session!.token)).statusCode).toBe(404);
+  });
+
+  it('are only those from the list that are there and complete, and never outside of the folder', async () => {
+    const other = createHash('sha256').update('not for everybody').digest('hex');
+    writeManifest('four', [
+      { path: '../secret.txt', sha256: other, bytes: 17 },
+      { path: 'creatures/a.glb', sha256: sha, bytes: model.length + 1 },
+    ]);
+    expect((await world.services.assets.open()).files.size).toBe(0);
+  });
+
+  it('are an empty list before the first build', async () => {
+    const empty = await startWorld();
+    try {
+      const { payload } = (await empty.app.inject('/v1/assets/manifest')).json<SignedManifest>();
+      expect(JSON.parse(payload)).toMatchObject({ packs: [] });
+    } finally {
+      await empty.close();
+    }
+  });
+});
+
+describe('region packs', () => {
+  const get = (tile: string, headers: Record<string, string> = {}) => world.app.inject({ url: `/v1/atlas/12/${tile}`, headers });
+
+  it('come compressed and only once', async () => {
+    const br = await get('2200/1343', { 'accept-encoding': 'gzip, br' });
+    expect(br.headers['content-encoding']).toBe('br');
+    const pack = JSON.parse(brotliDecompressSync(br.rawPayload).toString()) as AtlasPack;
+    expect(pack).toMatchObject({ id: '12/2200/1343', attribution: expect.any(String) });
+    expect(pack.roads.length).toBeGreaterThan(0);
+    const gz = await get('2200/1343', { 'accept-encoding': 'gzip' });
+    expect(JSON.parse(gunzipSync(gz.rawPayload).toString())).toEqual(pack);
+    const plain = await get('2200/1343');
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.json()).toEqual(pack);
+    const again = await get('2200/1343', { 'if-none-match': String(br.headers.etag) });
+    expect(again.statusCode).toBe(304);
+    expect(again.rawPayload).toHaveLength(0);
+  });
+
+  it('exist only for real tiles of this size', async () => {
+    for (const tile of ['4096/0', '-1/0', '1.5/2', '01/2', 'x/y', '1e3/5']) expect((await get(tile)).statusCode, tile).toBe(400);
+    expect((await world.app.inject('/v1/atlas/14/8800/5373')).statusCode).toBe(404);
+  });
+});
+
+describe('web pages', () => {
+  it('behind the links in mails keep the token to themselves', async () => {
+    for (const kind of ['verify', 'reset']) {
+      const page = await world.app.inject(`/link/${kind}`);
+      expect(page.statusCode).toBe(200);
+      expect(page.headers['content-type']).toContain('text/html');
+      expect(page.headers['content-security-policy']).toContain("script-src 'self'");
+      expect(page.headers['content-security-policy']).not.toContain('unsafe');
+      expect(page.headers['referrer-policy']).toBe('no-referrer');
+      expect(page.payload).toContain('/link/page.js');
+    }
+    const script = await world.app.inject('/link/page.js');
+    expect(script.headers['content-type']).toContain('javascript');
+    expect(() => new Function(`async () => {${script.payload}}`)).not.toThrow();
+  });
+
+  it('of the console are served under /admin/', async () => {
+    const page = await world.app.inject('/admin/');
+    expect(page.payload).toContain('Console');
+    expect(page.headers['content-security-policy']).toContain("script-src 'self'");
+    expect(page.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(page.headers['cache-control']).toBe('no-cache');
+    expect((await world.app.inject('/admin')).headers.location).toBe('/admin/');
+    expect((await world.app.inject('/admin/assets/app-1234.js')).headers['cache-control']).toContain('immutable');
+    expect((await world.app.inject('/admin/..%2F..%2Fsecret.txt')).statusCode).toBeGreaterThanOrEqual(400);
+    expect((await world.app.inject('/admin/api/me')).json()).toHaveProperty('error');
+  });
+});

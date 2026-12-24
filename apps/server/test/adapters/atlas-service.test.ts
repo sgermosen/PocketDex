@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AtlasPack } from '@game/core';
@@ -21,7 +20,8 @@ class FakeServer {
   readonly waits: number[] = [];
   readonly reports: string[] = [];
   answers: Array<() => Response | Promise<Response>> = [];
-  usual = (): Response | Promise<Response> => reply(new Village(tileAt(X, Y)).way({ highway: 'residential' }, [10, 10], [90, 10]).elements);
+  usual = (): Response | Promise<Response> =>
+    reply(new Village(tileAt(X, Y)).way({ highway: 'residential' }, [10, 10], [90, 10]).elements);
   /** The most questions that were open at the same time. */
   together = 0;
   private open = 0;
@@ -47,7 +47,10 @@ class FakeServer {
   };
 }
 const reply = (elements: unknown[], more = {}): Response => Response.json({ version: 0.6, elements, ...more });
-const status = (code: number, headers = {}) => (): Response => new Response('busy', { status: code, headers });
+const status =
+  (code: number, headers = {}) =>
+  (): Response =>
+    new Response('busy', { status: code, headers });
 
 let folder: string;
 let server: FakeServer;
@@ -70,7 +73,10 @@ const options = (atlas: Partial<AtlasOptions['atlas']> = {}): AtlasOptions => ({
 
 describe('the Overpass client', () => {
   const client = (): OverpassClient =>
-    new OverpassClient({ url: URL_OF_SERVER, userAgent: 'GameServer/1.0 (+https://game.example/contact)' }, server.tools);
+    new OverpassClient(
+      { url: URL_OF_SERVER, userAgent: 'GameServer/1.0 (+https://game.example/contact)' },
+      server.tools,
+    );
 
   it('says who is asking and sends the question as a form', async () => {
     await client().ask('[out:json];node(1);out;');
@@ -105,7 +111,9 @@ describe('the Overpass client', () => {
 
   it('gives up after four attempts', async () => {
     server.usual = status(503);
-    const failure = await client().ask('a').catch((e: unknown) => e);
+    const failure = await client()
+      .ask('a')
+      .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(AtlasUnavailable);
     expect((failure as AtlasUnavailable).retryAfterS).toBe(3600);
     expect(server.asked).toHaveLength(4);
@@ -119,7 +127,9 @@ describe('the Overpass client', () => {
     expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
     await expect(c.ask('c')).rejects.toBeInstanceOf(AtlasUnavailable);
     expect(server.asked).toHaveLength(1);
-    expect(server.reports).toEqual([expect.stringContaining(`error: The Overpass server refuses to answer us (${code})`)]);
+    expect(server.reports).toEqual([
+      expect.stringContaining(`error: The Overpass server refuses to answer us (${code})`),
+    ]);
   });
 
   it('does not repeat questions that are wrong or lead nowhere', async () => {
@@ -137,7 +147,9 @@ describe('the Overpass client', () => {
   });
 
   it('does not take half an answer for a whole one', async () => {
-    server.answers = [() => reply([], { remark: 'runtime error: Query timed out in "query" at line 3 after 60 seconds.' })];
+    server.answers = [
+      () => reply([], { remark: 'runtime error: Query timed out in "query" at line 3 after 60 seconds.' }),
+    ];
     expect(await client().ask('a')).toHaveLength(1);
     expect(server.asked).toHaveLength(2);
   });
@@ -173,7 +185,9 @@ describe('real maps', () => {
 
   it('ask for whole tiles only', async () => {
     await createAtlasService(options(), server.tools).pack(X, Y);
-    expect(new URLSearchParams(server.asked[0]!.body).get('data')).toContain('[bbox:-0.26457,-0.70402,-0.17488,-0.61434]');
+    expect(new URLSearchParams(server.asked[0]!.body).get('data')).toContain(
+      '[bbox:-0.26457,-0.70402,-0.17488,-0.61434]',
+    );
   });
 
   it('are renewed after 180 days without anybody waiting', async () => {
@@ -185,7 +199,9 @@ describe('real maps', () => {
     server.now += 2 * DAY;
     const atlas = createAtlasService(options(), server.tools);
     expect((await atlas.pack(X, Y)).fetchedAt).toBe(first.fetchedAt);
-    await until(async () => ((await packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`))?.fetchedAt ?? 0) > first.fetchedAt);
+    await until(
+      async () => ((await packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`))?.fetchedAt ?? 0) > first.fetchedAt,
+    );
     expect(server.asked).toHaveLength(2);
     expect((await createAtlasService(options(), server.tools).pack(X, Y)).fetchedAt).toBeGreaterThan(first.fetchedAt);
   });
@@ -232,9 +248,13 @@ describe('real maps', () => {
 
   it('leave no trace of the tile in messages for the operator', async () => {
     server.usual = status(400);
-    await createAtlasService(options(), server.tools).pack(X, Y).catch(() => {});
+    await createAtlasService(options(), server.tools)
+      .pack(X, Y)
+      .catch(() => {});
     server.usual = () => reply([{ type: 'way', id: 1, tags: { highway: 'residential' }, geometry: 7 }]);
-    await createAtlasService(options(), server.tools).pack(X + 1, Y).catch(() => {});
+    await createAtlasService(options(), server.tools)
+      .pack(X + 1, Y)
+      .catch(() => {});
     expect(server.reports.length).toBeGreaterThanOrEqual(2);
     for (const text of server.reports) expect(text).not.toMatch(/20\d\d|12\/|-0\./);
   });

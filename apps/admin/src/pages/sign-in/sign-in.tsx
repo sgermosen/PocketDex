@@ -1,6 +1,6 @@
+import type { AdminSession } from '@game/core';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import type { AdminSession } from '@game/core';
 import { useClient, useSessions } from '../../api/context.tsx';
 import { canSign } from '../../api/sign.ts';
 import { brand } from '../../brand.ts';
@@ -34,7 +34,9 @@ export function SignInPage({ onSession }: { onSession: (session: AdminSession, p
     if (emailError || passwordError) return;
     const otp = recovery ? code.trim() : code.replace(/\s/g, '');
     void run(async () => {
-      const session = await client.call('POST /admin/api/login', { body: { email: email.trim(), password, ...(otp ? { otp } : {}) } });
+      const session = await client.call('POST /admin/api/login', {
+        body: { email: email.trim(), password, ...(otp ? { otp } : {}) },
+      });
       onSession(session, password);
     });
   };
@@ -51,14 +53,16 @@ export function SignInPage({ onSession }: { onSession: (session: AdminSession, p
             <BrandMark size={40} />
             <div>
               <p className="brand-name">{brand.game}</p>
-              <p className="brand-sub">Console</p>
+              <p className="brand-sub">{t.console}</p>
             </div>
           </div>
           <div>
             <h1>{t.title}</h1>
             <p className="muted">{t.intro}</p>
           </div>
-          {sessions.farewell && <Note tone={sessions.farewell === 'expired' ? 'warn' : 'good'}>{t[sessions.farewell]}</Note>}
+          {sessions.farewell && (
+            <Note tone={sessions.farewell === 'expired' ? 'warn' : 'good'}>{t[sessions.farewell]}</Note>
+          )}
           {!canSign() && (
             <Note tone="bad" title={t.insecure}>
               <p>{t.insecureText}</p>
@@ -72,8 +76,22 @@ export function SignInPage({ onSession }: { onSession: (session: AdminSession, p
             ) : (
               <FailureNote failure={failure} />
             ))}
-          <TextField label={t.email} type="email" autoComplete="username" value={email} onChange={setEmail} error={tried ? emailError : undefined} autoFocus />
-          <PasswordField label={t.password} autoComplete="current-password" value={password} onChange={setPassword} error={tried ? passwordError : undefined} />
+          <TextField
+            label={t.email}
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={setEmail}
+            error={tried ? emailError : undefined}
+            autoFocus
+          />
+          <PasswordField
+            label={t.password}
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+            error={tried ? passwordError : undefined}
+          />
           <div className="stack" style={{ gap: 6 }}>
             <TextField
               key={String(recovery)}
@@ -122,7 +140,7 @@ const DemoAccounts = ({ onPick }: { onPick: (email: string) => void }) => (
     <div className="row row-wrap" style={{ gap: 8, marginTop: 8 }}>
       {DEMO_ACCOUNTS.map((a) => (
         <Button key={a.email} small onClick={() => onPick(a.email)}>
-          {a.fresh ? 'First visit' : ROLE_NAMES[a.role]}
+          {a.fresh ? t.demoFresh : ROLE_NAMES[a.role]}
         </Button>
       ))}
     </div>

@@ -15,8 +15,10 @@ export const number = (value: number): string => whole.format(value);
 /** At most two digits behind the point: 1.25 */
 export const decimal = (value: number): string => twoDigits.format(value);
 /** 12.9K, 4.2M; small numbers stay as they are. */
-export const short = (value: number): string => (Math.abs(value) < 10_000 ? whole.format(value) : compact.format(value));
-export const signed = (value: number): string => (value > 0 ? `+${whole.format(value)}` : whole.format(value).replace('-', '−'));
+export const short = (value: number): string =>
+  Math.abs(value) < 10_000 ? whole.format(value) : compact.format(value);
+export const signed = (value: number): string =>
+  value > 0 ? `+${whole.format(value)}` : whole.format(value).replace('-', '−');
 
 export const money = (cents: number): string => cash.format(cents / 100);
 /** Without cents where they say nothing: big sums and round numbers on an axis. */
@@ -32,13 +34,24 @@ export const distance = (metres: number): string =>
   metres < 1000 ? `${whole.format(metres)} m` : `${twoDigits.format(metres / 1000)} km`;
 
 export const percent = (share: number, digits = 0): string =>
-  new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: digits }).format(share);
+  new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+  }).format(share);
 
+const SIZES = ['B', 'KB', 'MB', 'GB'] as const;
+/** 640 B, 76.0 KB, 412 KB, 1.3 MB: always about three digits, so that a column of sizes is easy to compare. */
 export function bytes(size: number): string {
-  if (size < 1000) return `${whole.format(size)} B`;
-  if (size < 1_000_000) return `${oneDigit.format(size / 1000)} KB`;
-  if (size < 1_000_000_000) return `${oneDigit.format(size / 1_000_000)} MB`;
-  return `${twoDigits.format(size / 1_000_000_000)} GB`;
+  let value = size;
+  let unit = 0;
+  // 999.5 would be written as 1000 of the smaller unit
+  while (value >= 999.5 && unit < SIZES.length - 1) {
+    value /= 1000;
+    unit++;
+  }
+  const digits = unit > 0 && value < 99.95 ? 1 : 0;
+  return `${value.toFixed(digits)} ${SIZES[unit]}`;
 }
 
 export function duration(seconds: number): string {
@@ -50,7 +63,8 @@ export function duration(seconds: number): string {
   return `${Math.floor(hours / 24)} days`;
 }
 
-export const plural = (count: number, one: string, many = `${one}s`): string => `${number(count)} ${count === 1 ? one : many}`;
+export const plural = (count: number, one: string, many = `${one}s`): string =>
+  `${number(count)} ${count === 1 ? one : many}`;
 
 // ---------------------------------------------------------------- dates
 
@@ -58,7 +72,12 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 const dayUtc = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const dayShortUtc = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const weekdayUtc = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const weekdayUtc = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
 
 export const date = (at: number): string => day.format(at);
 export const dateTime = (at: number): string => `${day.format(at)}, ${time.format(at)}`;

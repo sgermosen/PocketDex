@@ -2,17 +2,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type PageName =
-  | 'overview'
-  | 'players'
-  | 'grants'
-  | 'risk'
-  | 'orders'
-  | 'live'
-  | 'content'
-  | 'assets'
-  | 'audit'
-  | 'staff'
-  | 'account';
+  'overview' | 'players' | 'grants' | 'risk' | 'orders' | 'live' | 'content' | 'assets' | 'audit' | 'staff' | 'account';
 
 export interface Place {
   page: string;
@@ -27,7 +17,11 @@ export function parsePlace(hash: string): Place {
   return { page: page || 'overview', parts, query: Object.fromEntries(new URLSearchParams(search)) };
 }
 
-export function hrefOf(page: PageName, parts: readonly string[] = [], query: Record<string, string | undefined> = {}): string {
+export function hrefOf(
+  page: PageName,
+  parts: readonly string[] = [],
+  query: Record<string, string | undefined> = {},
+): string {
   const path = [page, ...parts].map(encodeURIComponent).join('/');
   const search = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => !!e[1])).toString();
   return `#/${path}${search ? `?${search}` : ''}`;

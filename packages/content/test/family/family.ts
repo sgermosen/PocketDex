@@ -71,7 +71,6 @@ export function playFamily(content: GameContent, habit: Habit, number: number, d
         goOut(p, { meters, sofa: rain, route: new Rng(number * 31 + day) }, unpack);
         p.now += 5 * MINUTE;
         p.run({ type: 'outing.end' });
-        if (rain) p.diary.outings.at(-1)!.onSofa = true;
         atHome(p);
         greetWaiting(p);
         nextGlobe(p);

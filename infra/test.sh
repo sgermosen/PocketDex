@@ -42,11 +42,22 @@ compose exec -T backup backup run
 file=$(basename "$(ls backups/staging/*.dump.age | tail -n 1)")
 sh "$source/backup/drill.sh" "backups/staging/$file" secrets/staging/backup_private_key
 
-step 'The restored database takes over'
+step 'After the backup the family is gone. The restored database takes over and forgets it as well'
+sql() { compose exec -T db psql --username=postgres --dbname="$1" --quiet --tuples-only --no-align --command="$2"; }
+sql mirabrilla "SET game.erase = 'on'; DELETE FROM families"
 compose run --rm restore restore "$file" mirabrilla_restored
 compose stop server
+compose run --rm restore forget mirabrilla_restored
+compose run --rm restore forget mirabrilla_restored yes
+sql mirabrilla_restored "UPDATE jobs SET next_run = 0 WHERE name = 'deletions'"
 compose run --rm restore switch mirabrilla_restored
 compose up --detach --no-build --wait server
+tries=0
+until [ "$(sql mirabrilla 'SELECT count(*) FROM families')" = 0 ]; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 30 ] || { echo 'The family is still there' >&2; exit 1; }
+  sleep 1
+done
 smoke --register
 
 step 'All well'

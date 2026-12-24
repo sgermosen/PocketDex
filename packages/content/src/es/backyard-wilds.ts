@@ -1,8 +1,9 @@
 /**
  * Globe 2 in Spanish. The voice and its rules are explained in cozy-hollow.ts.
  *
- * - "hierba" is tall and wild, "césped" is short and proud. "Barro", "cometa", "pinza" and "calabacín" are understood everywhere.
- * - Where Spanish has its own joke for the same moment, it stands here instead of the English one. A comment says which.
+ * - Words that every country understands: "barro", "cometa" (kite), "pinza" (peg), "cremallera" (zip), "calabacín".
+ *   "Hierba" is tall and wild, "césped" is short and proud.
+ * - Where Spanish has its own joke about the same moment, it replaces the English one. The comment beside it says which.
  * - The ladybird has seven dots but no name: every country calls it something else, and the best known name is also an insult.
  */
 import type { GlobeText } from '../translate.ts';
@@ -31,7 +32,7 @@ export const globe: GlobeText = {
     },
     'bw-02': {
       title: 'Lo que la brisa se llevó',
-      intro: [/* nana */ 'Aquí sopla el viento, y a los amigos se los lleva un poquito. Si alguien ya no está, vuelve a mirar en un rato.'],
+      intro: [/* nana */ 'Aquí la brisa se lleva a los amigos, pero solo unos pasitos. Si alguien ya no está, vuelve a mirar en un rato.'],
     },
     'bw-03': {
       title: 'El barril de la lluvia',
@@ -42,10 +43,10 @@ export const globe: GlobeText = {
       match: 'Duelo en el tendedero',
       intro: [
         /* hurry */ '¡Camisas que saludan! ¿Sabes cuánto se tarda en devolverle el saludo a un tendedero entero? ¡Prisitas!',
-        /* wick */ 'Trajo todavía más viento. Yo animo desde aquí, desde adentro de tu manga.',
+        /* wick */ 'Trajo todavía más viento. Yo animo desde aquí. Desde adentro de tu manga.',
       ],
       outro: [
-        /* wick */ '¡Las Prisitas se columpian en la cuerda! ¡Colgaron la P a secar y ahora son risitas! Y el Conde olvidó su corbata. ¡Nos saluda!',
+        /* wick */ '¡Las Prisitas se columpian en la cuerda! ¡Colgaron la P a secar y ahora son risitas! Y la corbata que olvidó el Conde nos está saludando.',
       ],
     },
     'bw-05': {
@@ -69,7 +70,7 @@ export const globe: GlobeText = {
       ],
       outro: [
         /* hurry */ '¡Cuatro horas para un metro! Yo tuve un caracol. Llegó en último lugar, y yo aplaudí hasta que... ¡No hay tiempo! ¡Me voy, me voy, me fui!',
-        /* wick */ '¿Acaba de decir que tuvo un caracol?',
+        /* wick */ '¿Oíste eso? ¿El Conde... tuvo un caracol?',
       ],
     },
     'bw-08': {
@@ -89,13 +90,13 @@ export const globe: GlobeText = {
         /* rushling */ '¡Siguiente! ¡Siguiente! Perdón, florecita. ¡Siguiente!',
       ],
       outro: [
-        /* rushling */ 'Contamos los lunares de un escarabajito rojo. ¡Siete! ¿Podemos contar los de otro?',
+        /* rushling */ '¡Contamos los lunares de un escarabajito rojo! ¡Siete! ¿Podemos contar los de otro?',
         /* hurry */ '¿Contando lunares? ¿Con la barriga en la HIERBA? ¿Y mi cinta métrica? ¡No hay tiempo! ¡Me voy, me voy, me fui!',
       ],
     },
     'bw-11': {
       title: 'Respiramos hondo',
-      intro: [/* nana */ 'Toma aire, mucho. Suéltalo despacito. Así se sopla un diente de león. Y así se le habla a un caballero.'],
+      intro: [/* nana */ 'Toma mucho aire. Suéltalo despacito. Así se sopla un diente de león. Y así se le habla a un caballero.'],
     },
     'bw-12': {
       title: 'El último diente de león',
@@ -125,8 +126,8 @@ export const globe: GlobeText = {
       trick: 'Triple salto',
     },
     keepstone: {
-      moment: 'Nació de la piedra perfecta para lanzar al agua. Tan perfecta que nadie la quiso soltar.',
-      mischief: 'Se cuela en la lavadora y la hace sonar como un helicóptero.',
+      moment: 'Nació de la piedra perfecta para lanzar al agua. Tan perfecta que se fue a casa en un bolsillo.',
+      mischief: 'Se cuela en la lavadora y la hace despegar como un helicóptero.',
       gift: 'Vive en el bolsillo de tu abrigo. Cuando metes la mano, ya está calentito.',
       askTogether: '¿Qué ves en el suelo y siempre tienes que recoger?',
       trick: 'Calor de bolsillo',
@@ -134,15 +135,15 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ laundry in the wind
     quacklip: {
-      moment: 'Nació cuando el cartero tocó la puerta y le abrió alguien con una pinza de la ropa en cada oreja y otra en la nariz.',
+      moment: 'Nació cuando el cartero tocó el timbre y le abrió alguien con una pinza de la ropa en cada oreja y otra en la nariz.',
       mischief: 'Se te sienta en la nariz hasta que hablas como un patito.',
       gift: 'Aprieta fuerte, para que el viento no se lleve nada de lo que quieres.',
       askTogether: '¿Cómo suenas si te tapas la nariz? ¡A ver!',
       trick: 'Cuac y clac',
     },
     shirtwheel: {
-      moment: 'Nació un día de mucho viento, cuando una camisa mojada dio la vuelta completa en la cuerda y abrazó a la vecina.',
-      mischief: 'Saluda con las dos mangas a todo el que pasa, hasta que alguien le contesta.',
+      moment: 'Nació un día de mucho viento, cuando una camisa mojada dio una voltereta en la cuerda y terminó abrazando a la vecina.',
+      mischief: 'Saluda con las dos mangas a quien pasa, hasta que alguien le contesta.',
       gift: 'Te seca las lágrimas con la manga limpia. Con la otra, jamás.',
       askTogether: '¿Quién de nuestra calle siempre devuelve el saludo?',
       trick: 'Vuelta al tendedero',
@@ -183,7 +184,7 @@ export const globe: GlobeText = {
     knozzle: {
       moment: 'Nació dentro de la manguera, justo cuando alguien se asomó a ver por qué no salía agua.',
       mischief: 'En cuanto llega el agua, baila como una serpiente loca. Y entonces baila todo el mundo.',
-      gift: 'Le hace un arcoíris pequeñito a quien no se mueva.',
+      gift: 'Te regala un arcoíris pequeñito. ¡Pero no te muevas!',
       askTogether: '¿Cuánto aguantas sin moverte? ¿Probamos?',
       trick: 'Ducha sorpresa',
     },
@@ -200,7 +201,7 @@ export const globe: GlobeText = {
       mischief: 'Espera a que el auto esté limpio, la ropa tendida y el picnic servido. Entonces, plic.',
       gift: 'Hoy riega por ti. Ya puedes acostarte en la hierba. Está un poquito mojada, nada más.',
       askTogether: 'Si pudieras pedir el clima de mañana, ¿qué pedirías?',
-      trick: 'Perdón de colores',
+      trick: 'Perdón con arcoíris',
     },
 
     // ------------------------------------------------------------ the plant that everyone forgot
@@ -208,7 +209,7 @@ export const globe: GlobeText = {
       moment: 'Nació en un balcón, en la maceta que nadie regó, porque todo el mundo pensó: "Seguro que ya la regó alguien".',
       mischief: 'Está tan seco que cruje cuando se enoja. Cruje todo el día.',
       gift: 'Te recuerda que un día con espinas también puede terminar en flor.',
-      askTogether: '¿Quién se acuerda de lo que a todos se nos olvida?',
+      askTogether: '¿Quién se acuerda de lo que a todo el mundo se le olvida?',
       trick: '¡Cof, cof!',
     },
     swoonflower: {
@@ -220,15 +221,15 @@ export const globe: GlobeText = {
     },
     geraniumph: {
       moment: 'Nació del geranio que sobrevivió a dos mudanzas, tres gatos y un pelotazo.',
-      mischief: 'A las plantas nuevas les enseña todas sus cicatrices. Solo la historia del segundo gato dura una tarde entera.',
-      gift: 'Dice "de esta también salimos", y le crees, porque ya salió de tres gatos.',
+      mischief: 'Les enseña sus cicatrices a las plantas nuevas. La historia del segundo gato dura toda la tarde.',
+      gift: 'Dice "de esta también salimos", y le crees: ya salió de tres gatos y un pelotazo.',
       askTogether: '¿Quién o qué aguanta de todo en nuestra casa?',
       trick: 'Aquí sigo',
     },
 
     // ------------------------------------------------------------ the paddling pool that leaks
     floppool: {
-      moment: 'Nació la noche en que la piscina inflable se desinfló. El césped amaneció hecho un lago, y ya vivía ahí una rana.',
+      moment: 'Nació la noche en que la piscina inflable se desinfló. El césped amaneció hecho un lago. Y el lago ya tenía rana.',
       mischief: 'Se desinfla mientras le hablas. Pffff. Dice que sí, que te está escuchando.',
       gift: 'Se echa a tu lado en la hierba, y ahí se quedan hasta que les vuelve el aire.',
       askTogether: '¿Qué va desapareciendo en nuestra casa, poquito a poco?',
@@ -261,7 +262,7 @@ export const globe: GlobeText = {
     ladderador: {
       // The name stays: in Spanish it sounds like "ladrador", a dog that likes to bark.
       moment: 'Nació debajo del árbol, cuando una vecina subió por la cometa, un vecino sostuvo la escalera y otros nueve opinaron.',
-      mischief: 'Si pones un pie, mueve la cola con todo el cuerpo. Nadie puede subir por una escalera contenta.',
+      mischief: 'En cuanto pones un pie, mueve la cola con todo el cuerpo. Nadie puede subir por una escalera contenta.',
       gift: 'Por ti no mueve ni un escalón. En una escalera tan contenta, eso es amor.',
       askTogether: '¿A quién llamas cuando algo se atasca de verdad?',
       trick: 'Un escalón más',
@@ -286,7 +287,7 @@ export const globe: GlobeText = {
       // The name stays: it reads like "múdame" (change my clothes), just right for a cook covered in mud.
       moment: 'Nació cuando alguien pidió una pizza en la cocina de barro y le contestaron: "Hay barro".',
       mischief: 'Recita el menú: sopa de barro, pastel de barro y la sorpresa. La sorpresa es barro.',
-      gift: 'Siempre tiene mesa para ti. Es un tronco, y es la mejor mesa de la ciudad.',
+      gift: 'Siempre tiene mesa para ti. Es un tronco. Es la mejor mesa de la ciudad.',
       askTogether: '¿Qué habría en el menú de tu restaurante?',
       trick: 'Sopa del día',
     },
@@ -310,14 +311,14 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ zucchini season
     zucchinini: {
       moment: 'Nació el día en que al primer calabacín lo pesaron, lo midieron y le tomaron fotos, como a un bebé.',
-      mischief: 'Le cuenta a toda la calle que creció solito.',
-      gift: 'Aplaude todo lo que haces por primera vez, aunque sea chiquito.',
+      mischief: 'Le cuenta a toda la calle que creció solito. Se le olvida contar quién lo regó.',
+      gift: 'Aplaude todo lo que haces por primera vez, aunque sea algo chiquito.',
       askTogether: '¿Qué hiciste esta semana sin ayuda de nadie?',
       trick: 'Foto de bebé',
     },
     zuccolosso: {
-      moment: 'Nació después de la sopa de calabacín, el pastel de calabacín y el helado de calabacín, cuando los vecinos ya no abrían la puerta.',
-      mischief: 'Toca el timbre, se acuesta en la puerta y se hace pasar por un regalo.',
+      moment: 'Nació después de la sopa de calabacín, el pastel de calabacín y el helado de calabacín, cuando los vecinos se escondieron detrás del sofá.',
+      mischief: 'Toca el timbre, se pone un lazo y jura que es un regalo.',
       gift: 'Alcanza para toda la calle. Y para la calle de al lado también.',
       askTogether: '¿Qué tenemos de sobra, y a quién le gustaría un poco?',
       trick: '¡Llévate otro!',
@@ -332,7 +333,7 @@ export const globe: GlobeText = {
       trick: '¡Agárrate fuerte!',
     },
     slimousine: {
-      moment: 'Nació a la hora de dormir, cuando el caracol ganador cruzó la meta y todo el mundo aplaudió en pijama.',
+      moment: 'Nació a la hora de dormir, cuando el caracol ganador cruzó por fin la meta y todo el mundo aplaudió en pijama.',
       mischief: 'Desenrolla su propia alfombra plateada y saluda al público. No hay público.',
       gift: 'Cabe todo el mundo, y nadie tiene que correr.',
       askTogether: '¿Cuál es el camino más largo y más lindo para volver a casa?',
@@ -342,7 +343,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the tent in the garden
     tentimid: {
       moment: 'Nació la noche en que la familia acampó en el jardín. A las once, la tienda de campaña ya dormía sola.',
-      mischief: 'Pregunta "¿qué fue eso?" con cada ruido. Hasta con el de su propia cremallera.',
+      mischief: 'Con cada ruido pregunta: "¿Qué fue eso?". Casi siempre fue su propia cremallera.',
       gift: 'Se cierra bien, para que la oscuridad se quede afuera y los secretos, adentro.',
       askTogether: '¿En qué lugar al aire libre pasarías una noche entera?',
       trick: 'Farolito de tela',
@@ -359,8 +360,8 @@ export const globe: GlobeText = {
     pitooey: {
       // cereza + -azo, the ending of every great shot. The English name begins with a rude word in several countries.
       name: 'Cerezazo',
-      moment: 'Nació el día en que la abuela ganó el concurso de escupir semillas de cereza, con una mesa entera de ventaja.',
-      mischief: 'Infla los cachetes, te mira y espera a que te rías primero.',
+      moment: 'Nació el día en que la abuela ganó el concurso de escupir semillas de cereza. La suya llegó una mesa más lejos.',
+      mischief: 'Infla las mejillas, te mira y espera a que te rías primero.',
       gift: 'Se acuerda exactamente de dónde cayó. Ahí va a crecer algo.',
       askTogether: '¿Qué concurso de tonterías ganarías tú?',
       trick: 'Récord mundial',
@@ -377,7 +378,7 @@ export const globe: GlobeText = {
     carrotango: {
       moment: 'Nació cuando salió de la tierra una zanahoria con dos piernas. Le pusieron nombre, y ya nadie se la pudo comer.',
       mischief: 'Se escapa de la ensalada bailando, un minuto antes de la cena.',
-      gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son anaranjados, los dos.',
+      gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son los dos anaranjados, y nadie se queja.',
       askTogether: '¿Qué comida era tan linda o tan graciosa que no te la pudiste comer?',
       trick: 'Tango de zanahoria',
     },
@@ -403,7 +404,7 @@ export const globe: GlobeText = {
       moment: 'Nació de una nota para la escuela: "Perdón por llegar tarde. Había demasiadas lombrices que salvar".',
       mischief: 'Va a cada emergencia a toda velocidad: un metro por hora, con sirena y todo.',
       gift: 'Atiende todas las emergencias pequeñas, porque son justo de su tamaño.',
-      askTogether: '¿A quién o qué hemos rescatado tú y yo?',
+      askTogether: '¿Qué o a quién hemos rescatado tú y yo?',
       trick: '¡Abran paso!',
     },
     mushrumour: {

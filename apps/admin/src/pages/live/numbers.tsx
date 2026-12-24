@@ -1,7 +1,8 @@
 /** Multipliers of the economy and switches of the app. */
+
+import type { LiveConfig } from '@game/core';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import type { LiveConfig } from '@game/core';
 import { percent } from '../../lib/format.ts';
 import { title } from '../../lib/names.ts';
 import { MULTIPLIER_LIMITS } from '../../live/check.ts';
@@ -38,7 +39,15 @@ function meaning(value: number): string {
   return value > 1 ? t.more(percent(value - 1)) : t.less(percent(1 - value));
 }
 
-function MultiplierRow({ name, value, onChange }: { name: Multiplier; value: number; onChange: (value: number) => void }) {
+function MultiplierRow({
+  name,
+  value,
+  onChange,
+}: {
+  name: Multiplier;
+  value: number;
+  onChange: (value: number) => void;
+}) {
   const { min, max, calm } = MULTIPLIER_LIMITS;
   const allowed = value >= min && value <= max;
   const far = allowed && (value < calm[0] || value > calm[1]);
@@ -53,7 +62,16 @@ function MultiplierRow({ name, value, onChange }: { name: Multiplier; value: num
         <span className={value === 1 ? 'muted' : 'strong'}>{meaning(value)}</span>
       </span>
       <div className="multiplier-field">
-        <NumberField label={t.factor(MULTIPLIER_NAMES[name])} hideLabel min={min} max={max} step={0.05} value={value} onChange={onChange} error={allowed ? undefined : `${min} to ${max}`} />
+        <NumberField
+          label={t.factor(MULTIPLIER_NAMES[name])}
+          hideLabel
+          min={min}
+          max={max}
+          step={0.05}
+          value={value}
+          onChange={onChange}
+          error={allowed ? undefined : `${min} to ${max}`}
+        />
       </div>
     </div>
   );
@@ -64,7 +82,8 @@ const readable = (key: string): string => title(key.replace(/([A-Z])/g, (letter)
 
 function Switches({ live, edit, canEdit }: PartProps & { canEdit: boolean }) {
   const setFlag = (key: string, on: boolean): void => edit((old) => ({ ...old, flags: { ...old.flags, [key]: on } }));
-  const dropFlag = (key: string): void => edit((old) => ({ ...old, flags: Object.fromEntries(Object.entries(old.flags).filter(([k]) => k !== key)) }));
+  const dropFlag = (key: string): void =>
+    edit((old) => ({ ...old, flags: Object.fromEntries(Object.entries(old.flags).filter(([k]) => k !== key)) }));
   const keys = [...new Set([...Object.keys(t.known), ...Object.keys(live.flags)])];
   return (
     <Card title={t.switches} text={t.switchesText}>
@@ -108,7 +127,16 @@ function AddSwitch({ taken, onAdd }: { taken: readonly string[]; onAdd: (key: st
   }
   return (
     <form className="add-switch" onSubmit={add} noValidate>
-      <TextField label={t.addName} hint={t.addHint} value={key} onChange={setKey} spellCheck={false} autoCapitalize="none" autoFocus error={tried ? problem : undefined} />
+      <TextField
+        label={t.addName}
+        hint={t.addHint}
+        value={key}
+        onChange={setKey}
+        spellCheck={false}
+        autoCapitalize="none"
+        autoFocus
+        error={tried ? problem : undefined}
+      />
       <Button type="submit">{t.addConfirm}</Button>
     </form>
   );

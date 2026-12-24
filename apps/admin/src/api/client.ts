@@ -1,6 +1,6 @@
 /** The only place that talks to the server. Routes, bodies and replies come from the shared contract. */
 import type { AdminRouteId, ApiError, RouteBody, RouteId, RouteParams, RouteQuery, RouteReply } from '@game/core';
-import { HEADERS, SIGNATURE_WINDOW_MS, routeUrl } from '@game/core';
+import { HEADERS, routeUrl, SIGNATURE_WINDOW_MS } from '@game/core';
 import { Failure, isAbort } from './failure.ts';
 import type { SessionStore } from './session.ts';
 import { signedHeaders } from './sign.ts';
@@ -8,7 +8,9 @@ import { signedHeaders } from './sign.ts';
 /** The console only ever needs its own routes and the public asset manifest. */
 export type ConsoleRoute = AdminRouteId | 'GET /v1/assets/manifest';
 
-type Part<Name extends string, Value> = [Value] extends [undefined] ? { [K in Name]?: undefined } : { [K in Name]: Value };
+type Part<Name extends string, Value> = [Value] extends [undefined]
+  ? { [K in Name]?: undefined }
+  : { [K in Name]: Value };
 
 export type CallOptions<R extends RouteId> = Part<'body', RouteBody<R>> &
   ([keyof RouteParams<R>] extends [never] ? { params?: undefined } : { params: RouteParams<R> }) & {
@@ -17,10 +19,13 @@ export type CallOptions<R extends RouteId> = Part<'body', RouteBody<R>> &
   };
 
 /** Options may be left out when the route needs neither body nor parameters. */
-type Args<R extends RouteId> = Record<string, never> extends Omit<CallOptions<R>, 'query' | 'signal'>
-  ? [options?: CallOptions<R>]
-  : [options: CallOptions<R>];
+type Args<R extends RouteId> =
+  Record<string, never> extends Omit<CallOptions<R>, 'query' | 'signal'>
+    ? [options?: CallOptions<R>]
+    : [options: CallOptions<R>];
 
+/** Time for a laptop to finish changing its network before a request is repeated. */
+const PAUSE_MS = 400;
 const UNSIGNED: readonly RouteId[] = ['POST /admin/api/login', 'GET /v1/assets/manifest'];
 const CLIENT_NAME = 'console/1';
 
@@ -41,7 +46,7 @@ export class Client {
   }
 
   async call<R extends ConsoleRoute>(route: R, ...[options]: Args<R>): Promise<RouteReply<R>> {
-    const first = await this.send(route, options);
+    const first = await this.sendSafely(route, options);
     // One more try when the clock was the reason: the answer has told us the right time.
     const response = first.clockWasWrong ? await this.send(route, options) : first;
     if (response.status >= 200 && response.status < 300) return response.body as RouteReply<R>;
@@ -50,8 +55,24 @@ export class Client {
     throw failure;
   }
 
+  /** A lost connection is worth a second try, but only where asking twice changes nothing. */
+  private async sendSafely<R extends ConsoleRoute>(route: R, options: CallOptions<R> | undefined) {
+    try {
+      return await this.send(route, options);
+    } catch (error) {
+      const lost = error instanceof Failure && error.kind === 'offline';
+      if (!lost || !route.startsWith('GET ')) throw error;
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+      return this.send(route, options);
+    }
+  }
+
   private async send<R extends ConsoleRoute>(route: R, options: CallOptions<R> | undefined) {
-    const [method, url] = routeUrl(route, options?.params as Partial<RouteParams<R>>, options?.query as Record<string, string | undefined>);
+    const [method, url] = routeUrl(
+      route,
+      options?.params as Partial<RouteParams<R>>,
+      options?.query as Record<string, string | undefined>,
+    );
     const body = options?.body === undefined ? '' : JSON.stringify(options.body);
     const signed = !UNSIGNED.includes(route);
     const session = this.sessions.get();
@@ -60,7 +81,9 @@ export class Client {
       accept: 'application/json',
       [HEADERS.client]: CLIENT_NAME,
       ...(body ? { 'content-type': 'application/json' } : {}),
-      ...(signed && session ? await signedHeaders(session, method, url, body, { now: Date.now() + this.clockOffset }) : {}),
+      ...(signed && session
+        ? await signedHeaders(session, method, url, body, { now: Date.now() + this.clockOffset })
+        : {}),
     };
     let response: Response;
     try {

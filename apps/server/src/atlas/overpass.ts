@@ -30,7 +30,8 @@ const RETRY_MS = [30_000, 120_000, 600_000] as const;
 const BUSY: readonly number[] = [429, 502, 503, 504];
 const REFUSED: readonly number[] = [403, 406];
 const ANSWER_MS = 120_000;
-const MAX_ANSWER_BYTES = 400 * 1024 * 1024;
+/** The densest cities on earth stay well below this. More would only fill up the memory of the server. */
+const MAX_ANSWER_BYTES = 250 * 1024 * 1024;
 const MAX_WAITING = 40;
 
 export class OverpassClient {
@@ -43,7 +44,8 @@ export class OverpassClient {
 
   constructor(options: OverpassOptions, tools: OverpassTools = {}) {
     if (!/^https?:\/\//.test(options.url)) throw new Error('The address of the Overpass server is not a web address');
-    if (options.userAgent.trim().length < 5) throw new Error('Overpass servers need to know who is asking (ATLAS_USER_AGENT)');
+    if (options.userAgent.trim().length < 5)
+      throw new Error('Overpass servers need to know who is asking (ATLAS_USER_AGENT)');
     this.options = options;
     this.tools = {
       fetch: tools.fetch ?? ((url, init) => fetch(url, init)),

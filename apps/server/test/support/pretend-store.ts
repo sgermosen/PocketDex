@@ -21,15 +21,19 @@ export class PretendStore implements StoreVerifier {
   checks = 0;
 
   /** Somebody pays in the store. */
-  pay({ orderId, productId }: Pick<CreateOrderResponse, 'orderId' | 'productId'>, { pending = false } = {}): GoogleReceipt & { transactionId: string } {
+  pay({ orderId, productId }: Pick<CreateOrderResponse, 'orderId' | 'productId'>, { pending = false } = {}): GoogleReceipt {
     const purchaseToken = randomUUID();
-    const transactionId = `GPA.${randomUUID()}`;
-    this.bills.set(purchaseToken, { orderId, productId, transactionId, pending });
-    return { provider: 'google', productId, purchaseToken, transactionId };
+    this.bills.set(purchaseToken, { orderId, productId, transactionId: `GPA.${randomUUID()}`, pending });
+    return { provider: 'google', productId, purchaseToken };
   }
 
-  settle(purchaseToken: string): void {
-    this.bills.get(purchaseToken)!.pending = false;
+  /** Number of the bill, which only the store and the server know. */
+  transactionOf(receipt: GoogleReceipt): string {
+    return this.bills.get(receipt.purchaseToken)!.transactionId;
+  }
+
+  settle(receipt: GoogleReceipt): void {
+    this.bills.get(receipt.purchaseToken)!.pending = false;
   }
 
   async verify(receipt: StoreReceipt, expected: ExpectedPurchase): Promise<StoreVerdict> {

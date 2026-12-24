@@ -1,0 +1,113 @@
+/** A family plays without an account first and takes its friends along later. */
+import type { PlayerState } from '@game/core';
+import { BALANCE, DAY, MINUTE } from '@game/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Play } from '../../../../packages/core/test/support/play.ts';
+import { compareLedger } from '../../src/services/ledger.ts';
+import type { Phone } from '../support/phone.ts';
+import type { World } from '../support/world.ts';
+import { startWorld } from '../support/world.ts';
+
+const LIMIT = BALANCE.guestLimits;
+let world: World;
+beforeAll(async () => {
+  world = await startWorld();
+});
+afterAll(() => world?.close());
+
+const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const bring = (phone: Phone, state: PlayerState) => phone.call('POST /v1/player/import', { body: { state } });
+const signals = (phone: Phone) => world.db.query<{ rule: string; detail: string }>('SELECT rule, detail FROM signals WHERE player_id = $1', [phone.id]);
+
+/** Somebody who has played a little on a phone without an account. */
+function guest(): Play {
+  const { content } = world.services.live;
+  const p = new Play({ content, now: world.clock.now() - DAY, guest: true, id: 'guest-phone', profile: { ageBand: 'tween', nickname: 'Quiet Fox' } });
+  p.outside(true);
+  p.walk(900);
+  p.run({ type: 'outing.end' });
+  return p;
+}
+
+describe('POST /v1/player/import', () => {
+  it('takes over what was played, and what the grown-up has decided stays', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 300, dailyMinutes: 45 } });
+    const before = await kid.ok('GET /v1/player');
+    const p = guest();
+    const { status, body } = await bring(kid, copy(p.state));
+    expect(status).toBe(200);
+    expect(body.state).toMatchObject({
+      id: kid.id,
+      guest: false,
+      wallet: p.state.wallet,
+      stats: p.state.stats,
+      profile: { nickname: 'Brave Marmot', ageBand: 'kid' },
+      safety: { radiusM: 300, dailyMinutes: 45, purchases: 'off' },
+      seeds: before.state.seeds,
+    });
+    const friends = Object.values(body.state.creatures);
+    expect(friends.map((c) => c.speciesId)).toEqual(Object.values(p.state.creatures).map((c) => c.speciesId));
+    expect(friends.every((c) => c.bound)).toBe(true);
+    expect(await compareLedger(world.db, kid.id, body.state)).toEqual([]);
+    expect(await signals(kid)).toEqual([]);
+    // and the game goes on
+    world.clock.advance(10 * MINUTE);
+    const { results } = await kid.play({ type: 'outing.start', together: true }, { type: 'walk', meters: 200, ms: 5 * MINUTE, mode: 'steps', ring: 0 });
+    expect(results.every((r) => r.ok)).toBe(true);
+  });
+
+  it('works once, and only for somebody who has not played yet', async () => {
+    const phone = await world.parent();
+    const save = copy(guest().state);
+    expect((await bring(phone, save)).status).toBe(200);
+    expect(await bring(phone, save)).toMatchObject({ status: 409, error: 'alreadyImported' });
+
+    const other = await world.parent();
+    await other.play({ type: 'starter.choose', speciesId: world.services.live.content.starters[0]! });
+    expect(await bring(other, save)).toMatchObject({ status: 422, error: 'importRefused' });
+
+    const twice = await world.parent();
+    const together = await Promise.all([bring(twice, save), bring(twice, save), bring(twice, save)]);
+    expect(together.map((a) => a.status).sort()).toEqual([200, 409, 409]);
+  });
+
+  it('refuses the save of an account and of a newer app', async () => {
+    const phone = await world.parent();
+    const save = copy(guest().state);
+    expect(await bring(phone, { ...save, guest: false })).toMatchObject({ status: 422, error: 'importRefused' });
+    expect(await bring(phone, { ...save, schema: save.schema + 1 })).toMatchObject({ status: 422, error: 'importRefused' });
+    expect(await bring(phone, null as unknown as PlayerState)).toMatchObject({ status: 400, error: 'invalid' });
+  });
+
+  it('cuts off what nobody can have, and remembers it', async () => {
+    const phone = await world.parent();
+    const save = copy(guest().state);
+    const [friend] = Object.values(save.creatures);
+    Object.assign(save, { level: 50, wallet: { buttons: 9_999_999, thread: 9_999_999 }, passUntil: world.clock.now() + 900 * DAY });
+    Object.assign(save.safety, { purchases: 'on', monthlyCapCents: 99_999_999, modes: { gps: true, steps: true, stroll: true } });
+    Object.assign(save.day, { meters: 1e9, activeMs: 1e12, purified: 1e6, dayKey: '2027-03-10' });
+    save.creatures['forged'] = { ...friend!, uid: 'forged', bound: false, level: 99 };
+    const { status, body } = await bring(phone, save);
+    expect(status).toBe(200);
+    expect(body.state).toMatchObject({ level: LIMIT.level, wallet: { buttons: LIMIT.buttons, thread: LIMIT.thread }, passUntil: 0, safety: { purchases: 'off', monthlyCapCents: BALANCE.limits.monthlyCapCents } });
+    expect(Object.values(body.state.creatures).every((c) => c.bound)).toBe(true);
+    expect(await signals(phone)).toEqual([{ rule: 'save', detail: 'level of the save' }]);
+    const [day] = await world.db.query<{ meters: number }>('SELECT max(meters) AS meters FROM player_days WHERE player_id = $1', [phone.id]);
+    expect(day!.meters ?? 0).toBeLessThanOrEqual(BALANCE.limits.metersPerDay);
+    expect(await compareLedger(world.db, phone.id, body.state)).toEqual([]);
+  });
+
+  it('survives any kind of rubbish', async () => {
+    const rubbish: unknown[] = [{}, { creatures: 7, realms: [], bag: 'x', quests: null }, { creatures: { a: null }, album: { x: 5 }, personal: [null, 3], day: null, safety: 5, profile: [], stats: 'x', wallet: null }];
+    for (const more of rubbish) {
+      const phone = await world.parent();
+      const { status, body } = await bring(phone, { schema: 1, guest: true, id: 'x', ...(more as object) } as PlayerState);
+      expect(status, JSON.stringify(more)).toBe(200);
+      expect(body.state).toMatchObject({ id: phone.id, guest: false });
+      expect(await compareLedger(world.db, phone.id, body.state)).toEqual([]);
+    }
+    expect(world.log.filter((l) => l.includes('unexpected error'))).toEqual([]);
+  });
+});

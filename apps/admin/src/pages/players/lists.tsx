@@ -18,7 +18,12 @@ const LEDGER: ReadonlyArray<Column<Entry>> = [
   { key: 'when', title: t.when, tight: true, cell: (e) => dateTime(e.at) },
   { key: 'why', title: t.why, cell: (e) => <span title={e.reason}>{reasonName(e.reason)}</span> },
   { key: 'what', title: t.what, cell: (e) => currencyName(e.currency) },
-  { key: 'amount', title: t.amount, number: true, cell: (e) => <span data-sign={e.delta < 0 ? 'minus' : 'plus'}>{signed(e.delta)}</span> },
+  {
+    key: 'amount',
+    title: t.amount,
+    number: true,
+    cell: (e) => <span data-sign={e.delta < 0 ? 'minus' : 'plus'}>{signed(e.delta)}</span>,
+  },
 ];
 
 export function LedgerList({ player }: { player: AdminPlayerDetail }) {
@@ -26,7 +31,13 @@ export function LedgerList({ player }: { player: AdminPlayerDetail }) {
   return (
     <Card flush>
       {rows.length ? (
-        <Table caption={t.ledgerCaption} columns={LEDGER} rows={rows} rowKey={(e, i) => `${e.at}-${e.currency}-${i}`} small />
+        <Table
+          caption={t.ledgerCaption}
+          columns={LEDGER}
+          rows={rows}
+          rowKey={(e, i) => `${e.at}-${e.currency}-${i}`}
+          small
+        />
       ) : (
         <Empty icon="history" title={t.noLedger}>
           {t.noLedgerText}
@@ -39,7 +50,18 @@ export function LedgerList({ player }: { player: AdminPlayerDetail }) {
 
 const DEVICES: ReadonlyArray<Column<Device>> = [
   { key: 'platform', title: t.platform, cell: (d) => <span className="strong">{t.platforms[d.platform]}</span> },
-  { key: 'trust', title: t.trust, cell: (d) => (d.trust === 'verified' ? <Badge tone="good" icon="check">{t.trusts.verified}</Badge> : <Badge tone="warn">{t.trusts.basic}</Badge>) },
+  {
+    key: 'trust',
+    title: t.trust,
+    cell: (d) =>
+      d.trust === 'verified' ? (
+        <Badge tone="good" icon="check">
+          {t.trusts.verified}
+        </Badge>
+      ) : (
+        <Badge tone="warn">{t.trusts.basic}</Badge>
+      ),
+  },
   { key: 'last', title: t.lastDay, cell: (d) => dayOf(d.lastDay) },
   { key: 'id', title: t.device, cell: (d) => <Id value={d.id} /> },
 ];

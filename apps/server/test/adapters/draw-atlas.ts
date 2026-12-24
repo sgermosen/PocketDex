@@ -44,7 +44,8 @@ export interface View {
 export function drawPack(pack: AtlasPack, view: View): string {
   const line = (p: number[]): string => {
     let text = '';
-    for (let i = 0; i < p.length; i += 2) text += `${i ? 'L' : 'M'}${p[i]! - view.left} ${view.width - (p[i + 1]! - view.bottom)}`;
+    for (let i = 0; i < p.length; i += 2)
+      text += `${i ? 'L' : 'M'}${p[i]! - view.left} ${view.width - (p[i + 1]! - view.bottom)}`;
     return text;
   };
   const seen = (p: number[]): boolean => {
@@ -56,18 +57,28 @@ export function drawPack(pack: AtlasPack, view: View): string {
     return r >= view.left && l <= view.left + view.width && t >= view.bottom && b <= view.bottom + view.width;
   };
   const areas = (rings: number[][], fill: string): string =>
-    `<path fill="${fill}" d="${rings.filter(seen).map((p) => `${line(p)}Z`).join('')}"/>`;
+    `<path fill="${fill}" d="${rings
+      .filter(seen)
+      .map((p) => `${line(p)}Z`)
+      .join('')}"/>`;
   const roads = (c: keyof typeof WIDTH, extra: number, colour: string): string =>
     `<path fill="none" stroke="${colour}" stroke-width="${WIDTH[c] + extra}" stroke-linecap="round" stroke-linejoin="round" d="${pack.roads
       .filter((r) => r.c === c && seen(r.p))
       .map((r) => line(r.p))
       .join('')}"/>`;
   const houses = pack.buildings.filter((b) => seen(b.p));
-  const group = (list: typeof houses, fill: string): string => areas(list.map((b) => b.p), fill);
+  const group = (list: typeof houses, fill: string): string =>
+    areas(
+      list.map((b) => b.p),
+      fill,
+    );
   const dot = Math.max(4, view.width / 220);
   const spots = pack.spots
     .filter((s) => seen([s.x, s.y]))
-    .map((s) => `<circle cx="${s.x - view.left}" cy="${view.width - (s.y - view.bottom)}" r="${dot}" fill="${SPOTS[s.k]}" stroke="#fff" stroke-width="${dot / 3}"/>`)
+    .map(
+      (s) =>
+        `<circle cx="${s.x - view.left}" cy="${view.width - (s.y - view.bottom)}" r="${dot}" fill="${SPOTS[s.k]}" stroke="#fff" stroke-width="${dot / 3}"/>`,
+    )
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.width} ${view.width}" width="1200" height="1200">
 <rect width="100%" height="100%" fill="${COLOURS.ground}"/>
@@ -76,9 +87,18 @@ ${areas(pack.water, COLOURS.water)}
 ${roads('path', 0, COLOURS.path)}
 ${roads('street', 2.4, '#d8cdb4')}${roads('major', 2.4, '#d9a650')}
 ${roads('street', 0, COLOURS.street)}${roads('major', 0, COLOURS.major)}
-${group(houses.filter((b) => b.h >= 4 && b.h < 12), COLOURS.house)}
-${group(houses.filter((b) => b.h >= 12), COLOURS.tall)}
-${group(houses.filter((b) => b.h < 4), COLOURS.small)}
+${group(
+  houses.filter((b) => b.h >= 4 && b.h < 12),
+  COLOURS.house,
+)}
+${group(
+  houses.filter((b) => b.h >= 12),
+  COLOURS.tall,
+)}
+${group(
+  houses.filter((b) => b.h < 4),
+  COLOURS.small,
+)}
 ${spots}
 </svg>
 `;
@@ -91,7 +111,7 @@ async function main([out, source = '12/2046/1361', left, bottom, width]: string[
     const bytes = readFileSync(source);
     return JSON.parse((source.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString('utf8')) as AtlasPack;
   };
-  const pack = numbers ? inventTown(tileAt(Number(numbers[1]), Number(numbers[2])), Date.now()) : read();
+  const pack = numbers ? await inventTown(tileAt(Number(numbers[1]), Number(numbers[2]))) : read();
   const size = Math.ceil(tileAt(...(pack.id.split('/').slice(1).map(Number) as [number, number])).width);
   const svg = drawPack(pack, { left: Number(left ?? 0), bottom: Number(bottom ?? 0), width: Number(width ?? size) });
   if (!out.endsWith('.png')) return writeFileSync(out, svg);

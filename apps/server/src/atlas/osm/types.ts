@@ -1,3 +1,10 @@
+import type { Vec2 } from '@game/core';
+
+export interface Area {
+  outer: Vec2[];
+  holes: Vec2[][];
+}
+
 /** The parts of an Overpass reply ("out geom") that are used here. */
 export type Tags = Readonly<Record<string, string | undefined>>;
 

@@ -12,7 +12,9 @@ import { puff } from './plants.ts';
 import { chimney, door, toyHeight, window } from './toy.ts';
 
 const FLOOR_M = 2.7;
-const MOST_WINDOWS = 40;
+const MOST_WINDOWS = 80;
+/** Metres around the building. */
+const LARGE_M = 130;
 
 interface Side {
   x: number;
@@ -60,7 +62,7 @@ export function drawBlock(to: HouseMeshes, site: HouseSite, c: HouseColours, rng
   openings(to, sides, site, top, c);
   const at = (s: number, t: number): [number, number] => [b.cx + b.ux * s - b.uy * t, b.cy + b.uy * s + b.ux * t];
   const turn = (s: number, t: number): [number, number] => [b.ux * s - b.uy * t, b.uy * s + b.ux * t];
-  const garden = !small && inner && rng.chance(0.45) ? inset(inner, 1.6) : null;
+  const garden = !small && inner && rng.chance(0.45) ? inset(inner, 2.3) : null;
   if (garden) lid(mesh, garden, high + 0.12, c.p.green);
   for (let i = 0; i < (small ? 1 : 4); i++) {
     const [s, t] = [b.halfU * rng.range(-0.7, 0.7), b.halfV * rng.range(-0.6, 0.6)];
@@ -88,12 +90,17 @@ function roofSlope(mesh: Mesh, ring: number[], inner: number[], sides: Side[], z
 
 /** Windows in even rows on all sides, and a door to the street. */
 function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, c: HouseColours): void {
-  const rows = Math.max(1, Math.floor((top - site.z - 0.9) / FLOOR_M));
+  const around = sides.reduce((sum, s) => sum + s.length, 0);
+  const high = top - site.z - 0.75;
+  // large buildings get fewer but larger windows
+  const rows = Math.min(around > LARGE_M ? 2 : 9, Math.max(1, Math.floor(high / FLOOR_M)));
+  const floor = high / rows;
   const front = sides.reduce((best, s) => (toStreet(s, site) > toStreet(best, site) ? s : best));
   const perRow = (every: number): number => sides.reduce((sum, s) => sum + Math.max(0, Math.floor((s.length - 1) / every)), 0);
+  const most = Math.min(MOST_WINDOWS, 26 + around / 4.5);
   let every = 3.1;
-  while (perRow(every) * rows > MOST_WINDOWS) every *= 1.12;
-  const wide = Math.min(1.9, 1.05 + (every - 3.1) * 0.16);
+  while (perRow(every) * rows > most) every *= 1.1;
+  const [wide, tall] = [Math.min(3.6, Math.max(1.05, every * 0.44)), Math.min(1.9, floor * 0.5)];
   for (const s of sides) {
     const count = Math.floor((s.length - 1) / every);
     const hasDoor = s === front && s.length > 3;
@@ -101,8 +108,8 @@ function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, 
     for (let k = 0; k < count; k++) {
       const along = ((k + 0.5) / count) * s.length;
       for (let row = 0; row < rows; row++) {
-        if (hasDoor && !row && Math.abs(along - s.length / 2) < 1.8) continue;
-        window(to, s.x + s.ux * along, s.y + s.uy * along, s.uy, -s.ux, site.z + 0.98 + row * FLOOR_M, wide, 1.25, c.p);
+        if (hasDoor && !row && Math.abs(along - s.length / 2) < 1.1 + wide / 2) continue;
+        window(to, s.x + s.ux * along, s.y + s.uy * along, s.uy, -s.ux, site.z + 0.55 + row * floor + (floor - tall) * 0.45, wide, tall, c.p);
       }
     }
   }

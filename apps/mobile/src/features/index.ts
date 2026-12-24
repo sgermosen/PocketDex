@@ -1,0 +1,28 @@
+/**
+ * All screens of the app. Every folder in src/features exports `screens` from its index.ts:
+ *
+ *   export const screens = {
+ *     album: { component: AlbumScreen, presentation: 'full', tab: 'album' },
+ *     species: { component: SpeciesScreen, presentation: 'sheet' },
+ *   } satisfies ScreenTable;
+ *
+ * A new feature adds one import and one name to the list below. Features never import each other: nav.push('species', { id }).
+ */
+import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
+
+const FEATURES: readonly ScreenTable[] = [];
+
+function merge(tables: readonly ScreenTable[]): ScreenTable {
+  const all: ScreenTable = {};
+  for (const table of tables) {
+    for (const id of Object.keys(table) as ScreenId[]) if (__DEV__ && all[id]) throw new Error(`Two features have a screen "${id}"`);
+    Object.assign(all, table);
+  }
+  return all;
+}
+
+/** The gallery is not part of a store build: both conditions are constants there and the import disappears. */
+const workshop: readonly ScreenTable[] =
+  __DEV__ || process.env.EXPO_PUBLIC_HARNESS === '1' ? [(require('./gallery/index.ts') as typeof import('./gallery/index.ts')).screens] : [];
+
+export const screens: ScreenTable = merge([...FEATURES, ...workshop]);

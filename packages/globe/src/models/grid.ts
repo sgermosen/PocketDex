@@ -72,20 +72,41 @@ export class Grid {
     return [Math.max(0, Math.ceil((from - origin) / this.step) + MARGIN), Math.min(this.n - 1, Math.floor((to - origin) / this.step) + MARGIN)];
   }
 
-  /** Distance to the edge of all roads whose half width is not 0. */
-  roads(ground: Ground, halves: readonly [major: number, street: number, path: number]): Field {
+  /**
+   * Distance to the edge of all roads whose half width is not 0. Where two roads meet, the corner between them is
+   * filled softly: straight borders stay exactly straight, junctions get round ones.
+   */
+  roads(ground: Ground, halves: readonly [major: number, street: number, path: number], soft: number): Field {
     const f = this.make(-REACH_M);
     const p = ground.pieces;
     const m = MARGIN * this.step + REACH_M;
-    const seen = new Set<number>();
+    const byRoad = new Map<number, Set<number>>();
     ground.roads.near(this.x0 - m, this.y0 - m, this.x0 + this.size + m, this.y0 + this.size + m, (i) => {
-      const half = halves[p.cls[i]!]!;
-      if (!half || seen.has(i)) return;
-      seen.add(i);
-      this.stamp(p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!, half + REACH_M, (k, d) => {
-        if (half - d > f[k]!) f[k] = half - d;
-      });
+      if (!halves[p.cls[i]!]) return;
+      const pieces = byRoad.get(p.road[i]!);
+      if (pieces) pieces.add(i);
+      else byRoad.set(p.road[i]!, new Set([i]));
     });
+    const own = this.make(-REACH_M);
+    const touched: number[] = [];
+    // always in the same order: the soft corners of neighbouring chunks have to be the same
+    for (const road of [...byRoad.keys()].sort((a, b) => a - b)) {
+      for (const i of byRoad.get(road)!) {
+        const half = halves[p.cls[i]!]!;
+        this.stamp(p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!, half + REACH_M, (k, d) => {
+          if (half - d <= own[k]!) return;
+          if (own[k] === -REACH_M) touched.push(k);
+          own[k] = half - d;
+        });
+      }
+      for (const k of touched) {
+        const [a, b] = [f[k]!, own[k]!];
+        const close = Math.max(0, 1 - Math.abs(a - b) / soft);
+        f[k] = Math.max(a, b) + (a > -REACH_M ? (close * close * soft) / 4 : 0);
+        own[k] = -REACH_M;
+      }
+      touched.length = 0;
+    }
     return f;
   }
 
@@ -173,6 +194,33 @@ export class Grid {
       [from, to] = [to, from === f ? new Float32Array(n * n) : from];
     }
     return from;
+  }
+
+  /**
+   * Fills up islands of only a few nodes: scraps between two streets that would only look like dirt. The margin is
+   * wider than `most` nodes, so that neighbouring chunks agree about every scrap at their border.
+   */
+  dropScraps(f: Field, most = MARGIN - 1): Field {
+    const { n } = this;
+    const seen = new Uint8Array(f.length);
+    const group: number[] = [];
+    for (let start = 0; start < f.length; start++) {
+      if (seen[start] || f[start]! <= 0) continue;
+      group.length = 0;
+      group.push(start);
+      seen[start] = 1;
+      for (let at = 0; at < group.length; at++) {
+        const k = group[at]!;
+        const i = k % n;
+        for (const next of [i > 0 ? k - 1 : -1, i < n - 1 ? k + 1 : -1, k - n, k + n]) {
+          if (next < 0 || next >= f.length || seen[next] || f[next]! <= 0) continue;
+          seen[next] = 1;
+          group.push(next);
+        }
+      }
+      if (group.length <= most) for (const k of group) f[k] = -0.5;
+    }
+    return f;
   }
 
   /** Value between the nodes. */

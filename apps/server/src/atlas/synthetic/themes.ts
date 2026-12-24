@@ -28,7 +28,13 @@ function around(plan: Plan, block: Block, width: number, depth: number, rng: Rng
   const wide = (u * block.width) / rest.width;
   const [centre, east] = rest.cutNorthwards(plan, wide, wide, street);
   // the three columns are cut one after the other, each from the corner where the last cut ended
-  const cutColumn = (column: Block, low: number, high: number, endLow: number, endHigh: number): [Block, Block, Block] => {
+  const cutColumn = (
+    column: Block,
+    low: number,
+    high: number,
+    endLow: number,
+    endHigh: number,
+  ): [Block, Block, Block] => {
     const [south, above] = column.cutEastwards(plan, low, endLow, street);
     const next = (from: number, to: number): number => (to - from) / (1 - from);
     const [middle, north] = above.cutEastwards(plan, next(low, high), next(endLow, endHigh), street);
@@ -49,12 +55,20 @@ function divide(plan: Plan, block: Block, long: number, short: number, rng: Rng,
   const other = share + rng.range(-0.05, 0.05);
   const alongWidth = width >= depth ? width > long || depth <= short : width > short && depth <= long;
   if (width <= long && depth <= long && Math.min(width, depth) <= short) return [block];
-  const [a, b] = alongWidth ? block.cutNorthwards(plan, share, other, cut) : block.cutEastwards(plan, share, other, cut);
+  const [a, b] = alongWidth
+    ? block.cutNorthwards(plan, share, other, cut)
+    : block.cutEastwards(plan, share, other, cut);
   return [...divide(plan, a, long, short, rng, soft), ...divide(plan, b, long, short, rng, soft)];
 }
 
 /** Houses all around a block. Some blocks have something in their middle: a short street that ends in a circle, or a green yard. */
-function homes(plan: Plan, block: Block, style: HomeStyle, rng: Rng, extra?: { side: Side; kind: keyof typeof LANDMARKS }): void {
+function homes(
+  plan: Plan,
+  block: Block,
+  style: HomeStyle,
+  rng: Rng,
+  extra?: { side: Side; kind: keyof typeof LANDMARKS },
+): void {
   const wide = block.width >= block.depth;
   const [long, short] = wide ? [block.width, block.depth] : [block.depth, block.width];
   const roll = rng.next();
@@ -86,8 +100,14 @@ function close(plan: Plan, block: Block, wide: boolean, style: HomeStyle, rng: R
   const street = plan.street('street', roundCorner(start, bow, end));
   const plots = new Plots(plan, block, [street, circle]);
   const { curve, half } = street;
-  for (const left of [true, false]) buildAlong(plots, { curve, half, from: 22, to: curve.length + 3, left }, style, rng);
-  buildAlong(plots, { curve: circle.curve, half, from: 0, to: circle.curve.length, left: false }, { ...style, garden: [3, 6] }, rng);
+  for (const left of [true, false])
+    buildAlong(plots, { curve, half, from: 22, to: curve.length + 3, left }, style, rng);
+  buildAlong(
+    plots,
+    { curve: circle.curve, half, from: 0, to: circle.curve.length, left: false },
+    { ...style, garden: [3, 6] },
+    rng,
+  );
   buildAround(plots, block.sides, style, rng);
 }
 
@@ -134,7 +154,9 @@ function centre(plan: Plan, block: Block, rng: Rng): void {
     const share = top ? rng.range(0.6, 0.68) : rng.range(0.32, 0.4);
     const vertical = i === 1 || i === 3;
     const cut: Cut = { c: 'street' };
-    const [first, second] = vertical ? long.cutNorthwards(plan, share, share, cut) : long.cutEastwards(plan, share, share, cut);
+    const [first, second] = vertical
+      ? long.cutNorthwards(plan, share, share, cut)
+      : long.cutEastwards(plan, share, share, cut);
     const [near, far] = top ? [second, first] : [first, second];
     homes(plan, near, HOMES.shop, rng, { side: side(near), kind: kinds[i]! });
     for (const b of divide(plan, far, 130, 92, rng)) homes(plan, b, HOMES.terrace, rng);
@@ -144,7 +166,7 @@ function centre(plan: Plan, block: Block, rng: Rng): void {
   corners.forEach((corner, i) => {
     const pieces = divide(plan, corner, 165, 112, rng);
     pieces.forEach((b, k) => {
-      if (i === green && k === (pieces.length >> 1)) park(plan, b, rng, { playground: true });
+      if (i === green && k === pieces.length >> 1) park(plan, b, rng, { playground: true });
       else homes(plan, b, rng.chance(0.7) ? HOMES.terrace : HOMES.apartment, rng);
     });
   });
@@ -164,7 +186,12 @@ function crescent(plan: Plan, block: Block, rng: Rng): void {
   });
   const plots = new Plots(plan, middle, [round, ...spokes]);
   // the ring runs counter-clockwise, so its outside is on the right
-  buildAlong(plots, { curve: round.curve, half: round.half, from: 0, to: round.curve.length, left: false }, HOMES.terrace, rng);
+  buildAlong(
+    plots,
+    { curve: round.curve, half: round.half, from: 0, to: round.curve.length, left: false },
+    HOMES.terrace,
+    rng,
+  );
   buildAround(plots, middle.sides, HOMES.detached, rng);
   // the green itself
   plan.parks.push(polygon(heart, radius - round.half - 3, 28));
@@ -179,7 +206,15 @@ function crescent(plan: Plan, block: Block, rng: Rng): void {
   const playground = { x: heart.x + step.x * radius * 0.42, y: heart.y + step.y * radius * 0.42 };
   plan.street('path', [heart, playground]);
   plan.spot('playground', playground);
-  plan.water.push(blob({ x: heart.x - step.x * radius * 0.45, y: heart.y - step.y * radius * 0.45 }, step, radius * 0.17, radius * 0.3, rng));
+  plan.water.push(
+    blob(
+      { x: heart.x - step.x * radius * 0.45, y: heart.y - step.y * radius * 0.45 },
+      step,
+      radius * 0.17,
+      radius * 0.3,
+      rng,
+    ),
+  );
 
   const garden = rng.int(0, 3) * 2;
   const lawn = (garden + rng.pick([2, 4, 6])) % 8;
@@ -203,7 +238,13 @@ function parkQuarter(plan: Plan, block: Block, rng: Rng): void {
     pieces.forEach((b, k) => {
       const museum = i === cafe && k === 0;
       const side = [b.north, b.west, b.south, b.east][(i - 1) / 2] ?? b.south;
-      homes(plan, b, rng.chance(0.55) ? HOMES.villa : HOMES.apartment, rng, museum ? { side, kind: 'museum' } : undefined);
+      homes(
+        plan,
+        b,
+        rng.chance(0.55) ? HOMES.villa : HOMES.apartment,
+        rng,
+        museum ? { side, kind: 'museum' } : undefined,
+      );
     });
   });
 }

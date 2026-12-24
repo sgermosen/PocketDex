@@ -1,6 +1,7 @@
 /** What is on sale. Prices and contents come with the app; here offers are only shown or hidden. */
-import type { OfferDef } from '@game/core';
+
 import { rawContent } from '@game/content';
+import type { OfferDef } from '@game/core';
 import { price } from '../../lib/format.ts';
 import { describeGrants } from '../../lib/grants.ts';
 import { describeLimits } from '../../lib/offers.ts';
@@ -38,9 +39,20 @@ export function Shop({ live, edit }: PartProps) {
         </span>
       ),
     },
-    { key: 'contents', title: t.contents, minor: true, width: '29%', cell: (o) => contentsOf(o) ?? <span className="muted">{t.sameAsName}</span> },
+    {
+      key: 'contents',
+      title: t.contents,
+      minor: true,
+      width: '29%',
+      cell: (o) => contentsOf(o) ?? <span className="muted">{t.sameAsName}</span>,
+    },
     { key: 'price', title: t.price, number: true, width: '12%', cell: (o) => price(o.price) },
-    { key: 'limits', title: t.limits, width: '17%', cell: (o) => describeLimits(o) || <span className="muted">–</span> },
+    {
+      key: 'limits',
+      title: t.limits,
+      width: '17%',
+      cell: (o) => describeLimits(o) || <span className="muted">–</span>,
+    },
     {
       key: 'shown',
       title: t.shown,
@@ -69,7 +81,11 @@ export function Shop({ live, edit }: PartProps) {
             <h2>{t.shortcuts}</h2>
             <p>{t.shortcutsText}</p>
           </div>
-          <Switch label={t.shortcuts} checked={sells} onChange={(on) => edit((old) => ({ ...old, flags: { ...old.flags, sellShortcuts: on } }))} />
+          <Switch
+            label={t.shortcuts}
+            checked={sells}
+            onChange={(on) => edit((old) => ({ ...old, flags: { ...old.flags, sellShortcuts: on } }))}
+          />
         </div>
       </Card>
       {(Object.keys(t.sections) as Section[]).map((section) => {

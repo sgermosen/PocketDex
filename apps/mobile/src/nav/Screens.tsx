@@ -1,0 +1,58 @@
+import { useEffect } from 'react';
+import { BackHandler, Linking, Platform } from 'react-native';
+import { useStore } from 'zustand';
+import { useDevice } from '../state/index.ts';
+import { dismissQuestion } from '../ui/surfaces/Dialog.tsx';
+import { codeFromLink } from './invite.ts';
+import { Layer } from './Layer.tsx';
+import { askGrownUp, moves, nav, navStore } from './nav.ts';
+import { front, isShown } from './stack.ts';
+
+/** All open screens of one kind. App.tsx puts HUD and tab bar between the two kinds. */
+export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
+  const stack = useStore(navStore, (state) => state.stack);
+  const top = front(stack);
+  return stack.filter((entry) => entry.sheet === (kind === 'sheet')).map((entry) => <Layer key={entry.key} entry={entry} shown={isShown(stack, entry)} front={entry === top} />);
+}
+
+/** The back button of Android phones, and the gesture that stands for it. */
+export function useSystemBack(): void {
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => dismissQuestion() || nav.systemBack());
+    return () => listener.remove();
+  }, []);
+}
+
+/** Whoever gets the phone back finds no open page of the grown-ups. */
+export function useGrownUpDoor(): void {
+  useEffect(
+    () =>
+      useDevice.subscribe((now, before) => {
+        if (before.parentUntil > 0 && now.parentUntil === 0) moves.dropGrownUp();
+      }),
+    [],
+  );
+}
+
+/**
+ * Invitations into a family. A link can come from anybody, so a grown-up is asked first and the page shows what is about to
+ * happen. ready = the first screen is there.
+ */
+export function useInvitations(ready: boolean): void {
+  useEffect(() => {
+    if (!ready) return;
+    let on = true;
+    const open = async (url: string | null | undefined): Promise<void> => {
+      const code = url && codeFromLink(url);
+      if (!code) return;
+      if ((await askGrownUp()) && on) nav.push('joinFamily', { code });
+    };
+    void Linking.getInitialURL().then(open);
+    const listener = Linking.addEventListener('url', ({ url }) => void open(url));
+    return () => {
+      on = false;
+      listener.remove();
+    };
+  }, [ready]);
+}

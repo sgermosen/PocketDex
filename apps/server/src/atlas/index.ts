@@ -57,7 +57,7 @@ export function createAtlasService(options: AtlasOptions, tools: AtlasTools = {}
   const report: Report = tools.report ?? ((level, message) => process.stderr.write(`atlas ${level}: ${message}\n`));
   const kept = join(cacheDir, CACHE_VERSION);
 
-  if (provider === 'synthetic') return remembering(async (tile) => inventTown(tile, now()));
+  if (provider === 'synthetic') return remembering(inventTown);
   if (provider === 'files') {
     const store = tools.store ?? packFolder(filesDir ?? kept);
     return remembering(async (tile) => {

@@ -30,7 +30,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     },
     [close],
   );
-  const toaster = useMemo<Toaster>(() => ({ good: (text) => show('good', text), bad: (text) => show('bad', text) }), [show]);
+  const toaster = useMemo<Toaster>(
+    () => ({ good: (text) => show('good', text), bad: (text) => show('bad', text) }),
+    [show],
+  );
   return (
     <ToastContext value={toaster}>
       {children}

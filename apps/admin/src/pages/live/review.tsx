@@ -1,8 +1,9 @@
 /** Shows every change next to the published state, the result of the checks, and then publishes. */
+
+import type { ContentProblem } from '@game/content';
+import { rawContent } from '@game/content';
 import type { FormEvent } from 'react';
 import { useMemo, useState } from 'react';
-import { rawContent } from '@game/content';
-import type { ContentProblem } from '@game/content';
 import { useClient } from '../../api/context.tsx';
 import { checkDraft } from '../../live/check.ts';
 import { festivalsOf } from '../../live/config.ts';
@@ -18,6 +19,7 @@ import { Dialog, DialogBody, DialogFoot, useAction } from '../../ui/dialog.tsx';
 import { Checkbox } from '../../ui/field.tsx';
 import { Icon } from '../../ui/icon.tsx';
 import { FailureNote, Note } from '../../ui/states.tsx';
+import { t as shared } from '../../ui/texts.ts';
 import { useToast } from '../../ui/toast.tsx';
 import { t } from './texts.ts';
 
@@ -58,7 +60,9 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
       <form className="dialog-form" onSubmit={publish}>
         <DialogBody>
           {errors.length > 0 && <ProblemNote tone="bad" title={t.errorsTitle(errors.length)} problems={errors} />}
-          {warnings.length > 0 && <ProblemNote tone="warn" title={t.warningsTitle(warnings.length)} problems={warnings} />}
+          {warnings.length > 0 && (
+            <ProblemNote tone="warn" title={t.warningsTitle(warnings.length)} problems={warnings} />
+          )}
           {!errors.length && !warnings.length && <Note tone="good">{t.checkFine}</Note>}
           {!errors.length && warnings.length > 0 && (
             <Checkbox checked={understood} onChange={setUnderstood}>
@@ -91,8 +95,13 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
           )}
         </DialogBody>
         <DialogFoot>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button kind="primary" type="submit" busy={busy || load.loading} disabled={!changes.length || errors.length > 0 || (warnings.length > 0 && !understood) || conflict}>
+          <Button onClick={onClose}>{shared.cancel}</Button>
+          <Button
+            kind="primary"
+            type="submit"
+            busy={busy || load.loading}
+            disabled={!changes.length || errors.length > 0 || (warnings.length > 0 && !understood) || conflict}
+          >
             {t.publish(changes.length)}
           </Button>
         </DialogFoot>
@@ -101,7 +110,15 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function ProblemNote({ tone, title, problems }: { tone: 'warn' | 'bad'; title: string; problems: readonly NamedProblem[] }) {
+export function ProblemNote({
+  tone,
+  title,
+  problems,
+}: {
+  tone: 'warn' | 'bad';
+  title: string;
+  problems: readonly NamedProblem[];
+}) {
   return (
     <Note tone={tone} title={title}>
       <ul>
@@ -141,7 +158,8 @@ function ChangeList({ changes }: { changes: readonly Change[] }) {
   );
 }
 
-const Side = ({ text }: { text: string | undefined }) => (text ? <span>{text}</span> : <span className="muted">{t.nothing}</span>);
+const Side = ({ text }: { text: string | undefined }) =>
+  text ? <span>{text}</span> : <span className="muted">{t.nothing}</span>;
 
 /** Before and after side by side. A new entry has no "before". */
 function FieldChanges({ fields, added }: { fields: readonly FieldChange[]; added: boolean }) {
@@ -149,7 +167,7 @@ function FieldChanges({ fields, added }: { fields: readonly FieldChange[]; added
     <table className="field-changes">
       <thead className="visually-hidden">
         <tr>
-          <th scope="col">Field</th>
+          <th scope="col">{t.field}</th>
           {!added && <th scope="col">{t.before}</th>}
           <th scope="col">{t.after}</th>
         </tr>

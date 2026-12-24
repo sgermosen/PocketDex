@@ -47,31 +47,35 @@ function crown(mesh: Mesh, x: number, y: number, z: number, r: number, flat: num
   }
 }
 
-/** size = height of the tree in metres. */
-export function tree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette, simple: boolean): void {
+export type TreeLook = 'round' | 'simple' | 'ball';
+
+/** size = height of the tree in metres. round = up to 76 triangles, simple = 26, ball = 20. */
+export function tree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette, look: TreeLook): void {
   const leaf = tone(p.leaves[Math.min(p.leaves.length - 1, Math.floor(rng.next() ** 1.4 * p.leaves.length))]!, rng.range(-0.02, 0.03));
   const r = size * rng.range(0.3, 0.36);
   const turn = rng.range(0, 6.28);
-  if (simple) {
-    puff(mesh, x, y, z + size - r * 1.05, r * 1.12, 1.05, turn, leaf);
+  if (look !== 'ball') trunk(mesh, x, y, z, size - r * 1.5, size * 0.045, look === 'round' ? 4 : 3, turn, p.trunk);
+  if (look !== 'round') {
+    puff(mesh, x, y, z + size - r * 1.05, r * 1.12, 1, turn, leaf);
     return;
   }
-  const stem = size - r * 1.5;
-  const foot = tone(p.trunk, -0.08);
-  const half = size * 0.045;
-  const ring = [0, 1, 2, 3].map((k) => {
-    const a = turn + (k * Math.PI) / 2;
+  crown(mesh, x, y, z + size - r, r, 0.95, turn, leaf);
+  if (rng.chance(0.3)) return;
+  const a = turn + rng.range(1, 2);
+  puff(mesh, x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75, z + size - r * 1.55, r * rng.range(0.6, 0.72), 0.92, turn + 1, tone(leaf, -0.02));
+}
+
+function trunk(mesh: Mesh, x: number, y: number, z: number, high: number, half: number, sides: number, turn: number, c: Colour): void {
+  const foot = tone(c, -0.08);
+  const ring = Array.from({ length: sides }, (_, k) => {
+    const a = turn + (k * 2 * Math.PI) / sides;
     const [nx, ny] = [Math.cos(a), Math.sin(a)];
-    return [mesh.vertex(x + nx * half * 1.5, y + ny * half * 1.5, z - 0.15, nx, ny, 0, foot), mesh.vertex(x + nx * half, y + ny * half, z + stem, nx, ny, 0, p.trunk)] as const;
+    return [mesh.vertex(x + nx * half * 1.5, y + ny * half * 1.5, z - 0.15, nx, ny, 0, foot), mesh.vertex(x + nx * half, y + ny * half, z + high, nx, ny, 0, c)] as const;
   });
   ring.forEach((a, k) => {
-    const b = ring[(k + 1) % 4]!;
+    const b = ring[(k + 1) % sides]!;
     mesh.quad(a[0], b[0], b[1], a[1]);
   });
-  crown(mesh, x, y, z + size - r, r, 0.95, turn, leaf);
-  const a = turn + rng.range(1, 2);
-  const s = r * rng.range(0.6, 0.72);
-  puff(mesh, x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75, z + size - r * 1.55, s, 0.92, turn + 1, tone(leaf, -0.02));
 }
 
 export const bush = (mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette): void => puff(mesh, x, y, z + r * 0.45, r, 0.75, rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!);
@@ -105,7 +109,7 @@ export function flowers(mesh: Mesh, x: number, y: number, height: (x: number, y:
   for (let i = rng.int(4, 6); i > 0; i--) {
     const [a, far] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * 1.5];
     const [fx, fy] = [x + Math.cos(a) * far, y + Math.sin(a) * far];
-    const r = rng.range(0.17, 0.27);
+    const r = rng.range(0.19, 0.31);
     const z = height(fx, fy);
     const top = mesh.vertex(fx, fy, z + r * 1.6, 0, 0, 1, petal);
     const rim = [0, 1, 2, 3].map((k) => {
@@ -113,6 +117,20 @@ export function flowers(mesh: Mesh, x: number, y: number, height: (x: number, y:
       return mesh.vertex(fx + nx * r, fy + ny * r, z + r * 0.7, nx, ny, 0.8, c);
     });
     for (let k = 0; k < 4; k++) mesh.triangle(rim[k]!, rim[(k + 1) % 4]!, top);
+  }
+}
+
+/** Three blades of grass. */
+export function tuft(mesh: Mesh, x: number, y: number, z: number, rng: Rng, c: Colour): void {
+  const foot = tone(c, -0.06);
+  const first = rng.range(0, 6.28);
+  for (let k = 0; k < 3; k++) {
+    const a = first + k * 2.1;
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    const [half, high] = [0.16, rng.range(0.5, 0.85)];
+    const l = mesh.vertex(x - uy * half, y + ux * half, z - 0.05, ux, uy, 0.8, foot);
+    const r = mesh.vertex(x + uy * half, y - ux * half, z - 0.05, ux, uy, 0.8, foot);
+    mesh.triangle(r, l, mesh.vertex(x + ux * 0.4, y + uy * 0.4, z + high, ux, uy, 0.8, c));
   }
 }
 

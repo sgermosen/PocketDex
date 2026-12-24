@@ -13,12 +13,13 @@ Release: ________ Reviewer: ________ Date: ________
 
 ## 1. The build
 
-- [ ] **1.1 Only permissions with a reason.** `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing.
+- [ ] **1.1 Only permissions with a reason.** `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing. They also refuse trackers, cloud backups, and an AR library that
+      reports to its maker.
 - [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
-- [ ] **1.3 The AR library is quiet.** `telemetry: false` stands in `app.config.ts`. iPhone: *Settings → Privacy & Security → App Privacy Report* on, play 15 minutes with AR, look at
-      the network activity: only our server and Apple. Android: watch the names of the servers in your router or with a recorder: only ours and Google Play. (G5)
+- [ ] **1.3 The app talks to nobody else.** iPhone: switch on *Settings → Privacy & Security → App Privacy Report*, play 15 minutes with AR, look at the network activity: only our
+      server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google. (G5)
 - [ ] **1.4 Google's code scanner is out, or declared.** Search the Android app for `com.google.mlkit`. (G5)
-- [ ] **1.5 No version for programmers.** The app cannot be debugged, the harness and its shortcuts are not inside. `EXPO_PUBLIC_HARNESS` was empty.
+- [ ] **1.5 No version for programmers.** `EXPO_PUBLIC_HARNESS` was empty: no test panel, no pretend store, no pretend sensors.
 - [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
 
 ## 2. First start as a guest
@@ -34,7 +35,7 @@ Release: ________ Reviewer: ________ Date: ________
 ## 3. Grown-ups and consent
 
 - [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too. (G2)
-- [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no, and no second try on the same day.
+- [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no. After two tries the phone has to wait a day.
 - [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. (G3)
 - [ ] **3.4 Without a confirmed address** nobody can add a child, a friend or a purchase.
 - [ ] **3.5 Every child has a consent.** Text on the screen = [parental-consent.md](en/parental-consent.md), the box is empty at first, the table `consents` holds its version.
@@ -47,7 +48,7 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **4.1 No position in any message.** `npm test` runs `apps/mobile/test/privacy-gate.test.ts` and `apps/server/test/http/privacy.test.ts`. By hand: record ten minutes with the live map
       in a test build and search for the first four digits of your latitude.
 - [ ] **4.2 A child has no live map.** The switch does not exist in a child's profile, and the rules refuse it (`packages/core/test/profile.test.ts`).
-- [ ] **4.3 You can see it.** While the live map runs, a sign on the screen says so. It ends with the outing.
+- [ ] **4.3 You can see it.** While the live map runs, a sign on the screen says so. It ends with the outing. (G27)
 - [ ] **4.4 Only while you play.** Lock the phone for five minutes: the privacy page of the phone shows no use of the location in that time.
 - [ ] **4.5 No trace in the logs.** Load a new map, then search the output of the server and of Caddy for `atlas/12/` and for your internet address: nothing.
 - [ ] **4.6 No trace in a backup.** iPhone: restore a backup to another phone, the globe is not there. Android: 1.1 checks it.
@@ -59,7 +60,7 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **5.1 No prices, no family store, no way into the internet.** Open every screen of `apps/mobile/src/contracts/nav.ts` with a child's profile.
 - [ ] **5.2 It ends.** After 25 minutes, after 60 minutes of the day, and at 20:00. Only a grown-up can add 15 minutes. (G8)
 - [ ] **5.3 It does not call.** No notification can be switched on in a child's profile.
-- [ ] **5.4 The child knows who can see what.** "Your grown-ups can see how far you walked", and a sign when the live map runs.
+- [ ] **5.4 The child knows who can see what.** "Your grown-ups can see how far you walked" stands on the child's own page, not only in the notice. (G27)
 - [ ] **5.5 The charter holds.** `npm test` (`packages/core/test/charter.test.ts`), `npm run content:check`.
 - [ ] **5.6 A child cannot change the rules.** The rules refuse `safety.update` without a grown-up.
 
@@ -112,7 +113,7 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days. (G4)
 - [ ] **10.5 Old backups are gone.** Nothing in the backup folder is older than 14 days.
 - [ ] **10.6 Old logs are gone.** The weekly line is in the `crontab`; the containers of the server are younger than eight days.
-- [ ] **10.7 After a restore** the profiles of children that were removed since the backup are removed again. Ask: how do we know which ones? (G27)
+- [ ] **10.7 Whoever has left stays away,** also after a restore: somebody has practised `forget` before `switch` (`infra/backup/backup.sh`, `sh infra/test.sh`).
 
 ## 11. Texts, stores, people
 

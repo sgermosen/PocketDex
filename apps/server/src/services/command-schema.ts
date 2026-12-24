@@ -3,6 +3,7 @@ import type { Command, SafetySettings } from '@game/core';
 import {
   AGE_BANDS,
   AIDS,
+  BALANCE,
   BODY_SIZES,
   COSMETIC_SLOTS,
   ELEMENTS,
@@ -105,8 +106,8 @@ const schemas = {
   'realm.introSeen': object('realm.introSeen', { realm: id }),
   'match.finish': object('match.finish', {
     stage: id,
-    seed: count.max(2 ** 32),
-    actions: z.array(matchAction).max(1_000),
+    seed: z.number().int().min(0).max(0xffffffff),
+    actions: z.array(matchAction).max(BALANCE.match.maxActions),
   }),
   talk: object('talk', { speciesId: id }),
   'shop.buy': object('shop.buy', { offer: id }),

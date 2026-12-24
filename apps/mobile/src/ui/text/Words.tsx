@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { memo } from 'react';
 import type { TextProps, TextStyle } from 'react-native';
 import { Platform, Text } from 'react-native';
@@ -14,6 +15,7 @@ export interface WordsProps extends Omit<TextProps, 'style'> {
   /** Longest number of lines. The text shrinks a little before it is cut. */
   lines?: number;
   style?: TextStyle | (TextStyle | undefined | false)[];
+  ref?: Ref<ComponentRef<typeof Text>> | undefined;
 }
 
 const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);

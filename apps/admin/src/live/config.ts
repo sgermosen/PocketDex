@@ -43,7 +43,8 @@ export const contentWithDraft = (raw: RawContent, live: LiveConfig): RawContent 
 /** Saves a festival. A copy that equals the shipped one is not kept, so that later app versions can improve it. */
 export function putFestival(live: LiveConfig, festival: EventDef, raw: RawContent): LiveConfig {
   const shipped = byId(raw.events, festival.id);
-  const events = shipped && sameData(shipped, festival) ? dropById(live.events, festival.id) : putById(live.events, festival);
+  const events =
+    shipped && sameData(shipped, festival) ? dropById(live.events, festival.id) : putById(live.events, festival);
   return { ...live, events };
 }
 
@@ -56,7 +57,11 @@ export const dropFestival = (live: LiveConfig, id: string, raw: RawContent): Liv
 
 // ---------------------------------------------------------------- somebody else has published
 
-const mergeRecord = <T>(old: Record<string, T>, mine: Record<string, T>, theirs: Record<string, T>): Record<string, T> => {
+const mergeRecord = <T>(
+  old: Record<string, T>,
+  mine: Record<string, T>,
+  theirs: Record<string, T>,
+): Record<string, T> => {
   const out: Record<string, T> = {};
   for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
     const value = sameData(old[key], mine[key]) ? theirs[key] : mine[key];

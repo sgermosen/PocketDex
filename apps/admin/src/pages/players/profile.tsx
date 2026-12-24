@@ -1,7 +1,8 @@
 /** The first tab of a player: what they own, what they have done, and the rules of their grown-up. */
-import type { ReactNode } from 'react';
-import type { AdminPlayerDetail, AdminPlayerRow, PlayerState } from '@game/core';
+
 import { content, rawContent } from '@game/content';
+import type { AdminPlayerDetail, AdminPlayerRow, PlayerState } from '@game/core';
+import type { ReactNode } from 'react';
 import { useClient } from '../../api/context.tsx';
 import { Meter } from '../../charts/small.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
@@ -95,7 +96,10 @@ const Adventures = ({ state: { stats } }: { state: PlayerState }) => (
 function Album({ state }: { state: PlayerState }) {
   const has = (id: string): boolean => (state.album[id]?.purified ?? 0) > 0;
   const chapters = [
-    ...rawContent.realms.map((r) => ({ name: r.name, species: rawContent.species.filter((s) => !s.eventId && s.realm === r.id) })),
+    ...rawContent.realms.map((r) => ({
+      name: r.name,
+      species: rawContent.species.filter((s) => !s.eventId && s.realm === r.id),
+    })),
     { name: t.festivals, species: rawContent.species.filter((s) => s.eventId) },
   ].map(({ name, species }) => ({ name, all: species.length, have: species.filter((s) => has(s.id)).length }));
   const have = chapters.reduce((n, c) => n + c.have, 0);
@@ -130,7 +134,11 @@ function About({ player }: { player: AdminPlayerDetail }) {
           [t.since, date(player.createdAt)],
           [t.lastDay, player.lastDay ? dayOf(player.lastDay) : '–'],
           [t.age, AGE_NAMES[state.profile.ageBand]],
-          [t.language, new Intl.DisplayNames('en', { type: 'language', fallback: 'code' }).of(state.profile.locale) ?? state.profile.locale],
+          [
+            t.language,
+            new Intl.DisplayNames('en', { type: 'language', fallback: 'code' }).of(state.profile.locale) ??
+              state.profile.locale,
+          ],
           [t.progress, `${globeName(state.realm)}, ${t.stage(stage, globe?.stages.length ?? 0)}`],
           [t.playerId, <Id key="player" value={player.playerId} />],
           [t.familyId, <Id key="family" value={player.familyId} />],
@@ -143,7 +151,9 @@ function About({ player }: { player: AdminPlayerDetail }) {
 /** The search finds everybody of a family by its id. */
 function Family({ player }: { player: AdminPlayerDetail }) {
   const client = useClient();
-  const load = useLoad(`family-${player.familyId}`, (signal) => client.call('GET /admin/api/players', { query: { query: player.familyId }, signal }));
+  const load = useLoad(`family-${player.familyId}`, (signal) =>
+    client.call('GET /admin/api/players', { query: { query: player.familyId }, signal }),
+  );
   return (
     <Card title={t.members}>
       <LoadView load={load} waiting={<Skeleton height={34} />}>
@@ -183,7 +193,9 @@ const Member = ({ player }: { player: AdminPlayerRow }) => (
 );
 
 function Rules({ state: { safety } }: { state: PlayerState }) {
-  const modes = (Object.keys(t.modeNames) as Array<keyof typeof t.modeNames>).filter((m) => safety.modes[m]).map((m) => t.modeNames[m]);
+  const modes = (Object.keys(t.modeNames) as Array<keyof typeof t.modeNames>)
+    .filter((m) => safety.modes[m])
+    .map((m) => t.modeNames[m]);
   return (
     <Card title={t.rules}>
       <Pairs

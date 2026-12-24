@@ -113,7 +113,10 @@ export function bridgeReach(c: Corner): number {
  * River from a corner to the next one in the north. The four crossing streets are needed for the ends of the paths:
  * south and north, each to the west and to the east of the corner.
  */
-export function river(c: Corner, crossing: Record<'southWest' | 'southEast' | 'northWest' | 'northEast', Street>): River {
+export function river(
+  c: Corner,
+  crossing: Record<'southWest' | 'southEast' | 'northWest' | 'northEast', Street>,
+): River {
   const next = neighbour(c, 0, -1);
   const middle = new Curve(northPoints(c));
   const [startW, endW] = [riverWidth(c), riverWidth(next)];
@@ -155,13 +158,21 @@ export function river(c: Corner, crossing: Record<'southWest' | 'southEast' | 'n
   ];
   const banks = [bank(1), bank(-1)];
   // a lawn around the spring
-  for (const [low, high] of [from > 0 ? [22, from + 30] : [], to < middle.length ? [to - 30, middle.length - 22] : []]) {
-    if (low !== undefined && high !== undefined) banks.push([...line(-1, 1, low, high, 3), ...line(1, 1, low, high, 3).reverse()]);
+  for (const [low, high] of [
+    from > 0 ? [22, from + 30] : [],
+    to < middle.length ? [to - 30, middle.length - 22] : [],
+  ]) {
+    if (low !== undefined && high !== undefined)
+      banks.push([...line(-1, 1, low, high, 3), ...line(1, 1, low, high, 3).reverse()]);
   }
   return {
     water: [...shore(-1), ...shore(1).reverse()],
     banks,
-    west: path(1, plus(atWest(crossing.southWest, c), { x: -CELL, y: 0 }), plus(atWest(crossing.northWest, next), { x: -CELL, y: CELL })),
+    west: path(
+      1,
+      plus(atWest(crossing.southWest, c), { x: -CELL, y: 0 }),
+      plus(atWest(crossing.northWest, next), { x: -CELL, y: CELL }),
+    ),
     east: path(-1, atEast(crossing.southEast, c), plus(atEast(crossing.northEast, next), { x: 0, y: CELL })),
   };
 }

@@ -5,18 +5,33 @@ import type { Failure } from '../api/failure.ts';
 import { asFailure } from '../api/failure.ts';
 import type { ButtonKind } from './button.tsx';
 import { Button, IconButton } from './button.tsx';
-import { FailureNote } from './states.tsx';
+import { TextArea } from './field.tsx';
 import type { IconName } from './icon.tsx';
 import { Icon } from './icon.tsx';
-import { TextArea } from './field.tsx';
+import { FailureNote } from './states.tsx';
 import { t } from './texts.ts';
 
-export function Dialog({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
+const FIRST_FIELD =
+  '.dialog-body :is(select, textarea, input:not([type="checkbox"], [type="radio"]), input[type="radio"]:checked)';
+
+export function Dialog({
+  title,
+  wide,
+  onClose,
+  children,
+}: {
+  title: string;
+  wide?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useLayoutEffect(() => {
     const element = ref.current;
     element?.showModal();
+    // The browser chooses the button that closes. Whoever has to write something starts there instead.
+    element?.querySelector<HTMLElement>(FIRST_FIELD)?.focus();
     return () => element?.close();
   }, []);
   return (
@@ -42,7 +57,12 @@ export const DialogBody = ({ children }: { children: ReactNode }) => <div classN
 export const DialogFoot = ({ children }: { children: ReactNode }) => <div className="dialog-foot">{children}</div>;
 
 /** Runs one action, remembers that it is running and what went wrong. */
-export function useAction(): { busy: boolean; failure: Failure | undefined; run: (action: () => Promise<void>) => Promise<boolean>; clear: () => void } {
+export function useAction(): {
+  busy: boolean;
+  failure: Failure | undefined;
+  run: (action: () => Promise<void>) => Promise<boolean>;
+  clear: () => void;
+} {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>();
   const run = async (action: () => Promise<void>): Promise<boolean> => {
@@ -80,10 +100,20 @@ export const Effects = ({ list }: { list: readonly Effect[] }) => (
 );
 
 export const MIN_REASON = 5;
-export const reasonProblem = (reason: string): string | undefined => (reason.trim().length < MIN_REASON ? t.reasonShort : undefined);
+export const reasonProblem = (reason: string): string | undefined =>
+  reason.trim().length < MIN_REASON ? t.reasonShort : undefined;
 
 /** Asks before something happens, says exactly what will happen and, where it matters, asks for the reason. */
-export function ConfirmDialog({ title, effects, children, confirm, kind = 'primary', reason, onConfirm, onClose }: {
+export function ConfirmDialog({
+  title,
+  effects,
+  children,
+  confirm,
+  kind = 'primary',
+  reason,
+  onConfirm,
+  onClose,
+}: {
   title: string;
   effects: readonly Effect[];
   children?: ReactNode;

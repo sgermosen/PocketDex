@@ -1,6 +1,6 @@
+import type { LiveConfig } from '@game/core';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { LiveConfig } from '@game/core';
 import { useMay } from '../../api/context.tsx';
 import { go, hrefOf, usePlace } from '../../hooks/use-route.ts';
 import { useDraft } from '../../live/draft-context.tsx';

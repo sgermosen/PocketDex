@@ -1,7 +1,8 @@
 /** A believable first half year: slow growth, livelier weekends, a holiday, a dip when something broke. */
+
+import { content } from '@game/content';
 import type { AdminMetrics, Rarity } from '@game/core';
 import { DAY, dayKey, RARITIES, Rng } from '@game/core';
-import { content } from '@game/content';
 
 type Day = AdminMetrics['days'][number];
 const HISTORY_DAYS = 200;
@@ -35,7 +36,10 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
       purified,
       talks: Math.round(activePlayers * rng.range(1.3, 1.9)),
       trades: Math.round(activeFamilies * rng.range(0.03, 0.07)),
-      revenueCents: Array.from({ length: sales }, () => rng.pick([199, 199, 299, 299, 499, 499, 999])).reduce((n, v) => n + v, 0),
+      revenueCents: Array.from({ length: sales }, () => rng.pick([199, 199, 299, 299, 499, 499, 999])).reduce(
+        (n, v) => n + v,
+        0,
+      ),
     };
   });
   const total = (pick: (d: Day) => number): number => history.reduce((n, d) => n + pick(d), 0);
@@ -43,9 +47,16 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
   const purified = total((d) => d.purified);
 
   const share: Record<Rarity, number> = { common: 0.585, uncommon: 0.271, rare: 0.113, epic: 0.028, legendary: 0.003 };
-  const rarity = Object.fromEntries(RARITIES.map((r) => [r, Math.round(purified * share[r])])) as Record<Rarity, number>;
-  const loved = rng.shuffle(content.species.filter((s) => s.rarity === 'common' || s.rarity === 'uncommon')).slice(0, 10);
-  const topSpecies = loved.map((s, i) => ({ speciesId: s.id, count: Math.round(purified * 0.052 * 0.89 ** i * rng.range(0.96, 1.04)) })).sort((a, b) => b.count - a.count);
+  const rarity = Object.fromEntries(RARITIES.map((r) => [r, Math.round(purified * share[r])])) as Record<
+    Rarity,
+    number
+  >;
+  const loved = rng
+    .shuffle(content.species.filter((s) => s.rarity === 'common' || s.rarity === 'uncommon'))
+    .slice(0, 10);
+  const topSpecies = loved
+    .map((s, i) => ({ speciesId: s.id, count: Math.round(purified * 0.052 * 0.89 ** i * rng.range(0.96, 1.04)) }))
+    .sort((a, b) => b.count - a.count);
 
   return {
     history,

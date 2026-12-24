@@ -149,7 +149,7 @@ a.button:hover {
 
 .field-optional,
 .field-count {
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-weight: 450;
   font-size: 12.5px;
 }
@@ -204,7 +204,8 @@ select.input {
   padding-inline-end: 32px;
   appearance: none;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
   background-position:
     calc(100% - 17px) 52%,
     calc(100% - 12px) 52%;
@@ -460,6 +461,23 @@ select.input {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 19px;
+}
+
+/* The browser's own cross is blue and has no hover. */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 8px;
+  background: var(--ink-3);
+  cursor: pointer;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+input[type="search"]::-webkit-search-cancel-button:hover {
+  background: var(--ink);
 }
 
 /* ---- search field with a list ---- */

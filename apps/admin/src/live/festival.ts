@@ -21,7 +21,8 @@ export function newFestival(id: string, name: string): EventDef {
 }
 
 /** The place in the list is the place on the path. */
-export const orderedQuests = (festival: EventDef): QuestDef[] => [...festival.quests].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+export const orderedQuests = (festival: EventDef): QuestDef[] =>
+  [...festival.quests].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 export const withQuests = (festival: EventDef, quests: readonly QuestDef[]): EventDef => ({
   ...festival,
@@ -87,7 +88,9 @@ export function stateOf(festival: EventDef, live: LiveConfig, now: number): Fest
   if (isEventActive(festival, { now, tz })) return { kind: 'running' };
   const year = new Date(now).getFullYear();
   const today = Math.floor((now + tz * 60_000 - Date.UTC(year, 0, 1)) / DAY);
-  const days = [year, year + 1].flatMap((y) => stretchesOf(festival, y).map((s) => s.first + (Date.UTC(y, 0, 1) - Date.UTC(year, 0, 1)) / DAY - today));
+  const days = [year, year + 1].flatMap((y) =>
+    stretchesOf(festival, y).map((s) => s.first + (Date.UTC(y, 0, 1) - Date.UTC(year, 0, 1)) / DAY - today),
+  );
   const next = Math.min(...days.filter((d) => d > 0));
   if (Number.isFinite(next)) return { kind: 'coming', days: next };
   return 'from' in festival.window && Date.parse(festival.window.from) > now

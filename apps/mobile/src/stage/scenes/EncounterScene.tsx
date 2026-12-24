@@ -29,7 +29,7 @@ import { useFit, useShot } from './use-shot.ts';
 
 const HOME: Pose2 = { x: 0, z: 0, yaw: 0 };
 const AWAY: Pose2 = { x: 2.6, z: -8, yaw: 160 };
-const GROUND = { radius: 10, flat: 1.5, path: 1.1 };
+const GROUND = { radius: 10, flat: 1.5, stones: 6 };
 const RIBBON_S = 1.35;
 
 export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: 'encounter' }> }) {
@@ -40,7 +40,7 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
   const mood = useMemo(() => miniature(theme, scene.realm), [theme, scene.realm]);
   const height = stageHeight(creature);
   useShot(
-    { target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance: useFit(1.5, 1.5, 36, 0.8), fov: 36 },
+    { target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance: useFit(1.35 * height, 1.45 * height, 36, 0.8), fov: 36 },
     { yaw: 40, pitch: [4, 30], zoom: [0.72, 1.25] },
   );
 
@@ -123,17 +123,17 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
   return (
     <>
       <Weather mood={mood} shadowWidth={7} shadowMap={quality.shadowMap} />
-      <Island theme={theme} id={scene.realm} shape={GROUND} />
+      <Island theme={theme} id={scene.realm} shape={GROUND} horizon={9.5} />
       {realm ? <Scenery realm={realm} layout="encounter" /> : null}
       {gone ? null : (
         <ViroNode>
           <Figure creature={creature} height={height} at={HOME} speed={1.15} material="heroA" clip={creature.clip ?? (mist > 0.02 && !free.current ? 'misted' : 'idle')} />
-          <Mist state={veil} height={height} shell="mistA" hero="heroA" />
+          <Mist state={veil} height={height} shell="mistA" hero="heroA" covered={mist > 0.3 && !free.current} />
         </ViroNode>
       )}
       <Ribbon run={ribbon} height={height} />
       {charm ? <GroundRing color={elementLight(charm).main} width={height * 2.2} pushed={pushed} /> : null}
-      <Air kind={mood.air} room={[2.6, 1.5, 2.2]} at={[0, 1.3, -0.4]} size={0.05} amount={42} />
+      <Air kind={mood.air} room={[2.4, 1.5, 2]} at={[0, 1.3, -0.4]} size={0.055} amount={80} />
     </>
   );
 }

@@ -18,7 +18,16 @@ interface ButtonProps extends Look, Omit<ButtonHTMLAttributes<HTMLButtonElement>
   busy?: boolean;
 }
 
-export function Button({ kind = 'secondary', small, icon, busy, children, onClick, type = 'button', ...rest }: ButtonProps) {
+export function Button({
+  kind = 'secondary',
+  small,
+  icon,
+  busy,
+  children,
+  onClick,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
   const click = (event: MouseEvent<HTMLButtonElement>): void => {
     if (busy) event.preventDefault();
     else onClick?.(event);

@@ -13,10 +13,10 @@ import { Icon } from '../ui/icon.tsx';
 import type { NavPage } from './nav.ts';
 import { NAV } from './nav.ts';
 import { t } from './texts.ts';
-import { WaitingContext, useCounts } from './use-counts.ts';
+import { useCounts, WaitingContext } from './use-counts.ts';
 
 export const Brand = () => (
-  <a className="brand" href={hrefOf('overview')}>
+  <a className="brand" href={hrefOf('overview')} aria-label={`${brand.game} ${t.console}`}>
     <BrandMark />
     <span className="brand-text">
       <span className="brand-name">{brand.game}</span>
@@ -46,16 +46,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <WaitingContext value={waiting}>
-      <a
-        className="skip-link"
-        href="#main"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById('main')?.focus();
-        }}
-      >
+      <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         {t.skip}
-      </a>
+      </button>
       {import.meta.env.MODE === 'demo' && (
         <div className="demo-note">
           <Icon name="info" size={15} />
@@ -67,7 +60,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <Brand />
       </div>
       <div className="shell">
-        {open && <button type="button" className="sidebar-scrim" aria-label={t.closeMenu} onClick={() => setOpen(false)} />}
+        {open && (
+          <button type="button" className="sidebar-scrim" aria-label={t.closeMenu} onClick={() => setOpen(false)} />
+        )}
         <Sidebar open={open} current={place.page as PageName} counts={{ grants: waiting.grants, risk: waiting.risk }} />
         <main className="main" id="main" tabIndex={-1}>
           <div className="page">{children}</div>
@@ -77,7 +72,15 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-function Sidebar({ open, current, counts }: { open: boolean; current: PageName; counts: Partial<Record<PageName, number>> }) {
+function Sidebar({
+  open,
+  current,
+  counts,
+}: {
+  open: boolean;
+  current: PageName;
+  counts: Partial<Record<PageName, number>>;
+}) {
   const may = useMay();
   const session = useSession();
   const client = useClient();

@@ -2,7 +2,12 @@ import { createHash, createHmac } from 'node:crypto';
 import { DEV_INTEGRITY_KEY } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { IntegrityOptions, IntegrityTools } from '../../src/integrity/index.ts';
-import { createDevProof, createIntegrityVerifier, createPlayIntegrity, GoogleApiError } from '../../src/integrity/index.ts';
+import {
+  createDevProof,
+  createIntegrityVerifier,
+  createPlayIntegrity,
+  GoogleApiError,
+} from '../../src/integrity/index.ts';
 import { FakeGoogle, serviceAccount } from './fake-google.ts';
 
 const PACKAGE = 'org.example.walk';
@@ -73,15 +78,39 @@ describe('Play Integrity', () => {
     ['no request hash', 'token was made for another request', (p) => (p.requestDetails.requestHash = '')],
     ['another app', 'token was made for another app', (p) => (p.requestDetails.requestPackageName = 'org.other')],
     ['an old token', 'token is too old', (p) => (p.requestDetails.timestampMillis = String(google.now - 6 * 60_000))],
-    ['a token from the future', 'token is too old', (p) => (p.requestDetails.timestampMillis = String(google.now + 120_000))],
+    [
+      'a token from the future',
+      'token is too old',
+      (p) => (p.requestDetails.timestampMillis = String(google.now + 120_000)),
+    ],
     ['a token without a time', 'token is too old', (p) => (p.requestDetails.timestampMillis = 'soon')],
-    ['a changed app', 'app is UNRECOGNIZED_VERSION', (p) => (p.appIntegrity.appRecognitionVerdict = 'UNRECOGNIZED_VERSION')],
+    [
+      'a changed app',
+      'app is UNRECOGNIZED_VERSION',
+      (p) => (p.appIntegrity.appRecognitionVerdict = 'UNRECOGNIZED_VERSION'),
+    ],
     ['another package', 'app has another package name', (p) => (p.appIntegrity.packageName = 'org.other')],
-    ['another signature', 'app is signed with another certificate', (p) => (p.appIntegrity.certificateSha256Digest = ['cd'.repeat(32)])],
-    ['two signatures', 'app is signed with another certificate', (p) => p.appIntegrity.certificateSha256Digest.push('cd'.repeat(32))],
+    [
+      'another signature',
+      'app is signed with another certificate',
+      (p) => (p.appIntegrity.certificateSha256Digest = ['cd'.repeat(32)]),
+    ],
+    [
+      'two signatures',
+      'app is signed with another certificate',
+      (p) => p.appIntegrity.certificateSha256Digest.push('cd'.repeat(32)),
+    ],
     ['no signature', 'app is signed with another certificate', (p) => (p.appIntegrity.certificateSha256Digest = [])],
-    ['an emulator', 'device does not reach MEETS_DEVICE_INTEGRITY', (p) => (p.deviceIntegrity.deviceRecognitionVerdict = ['MEETS_VIRTUAL_INTEGRITY'])],
-    ['an unlocked device', 'device does not reach MEETS_DEVICE_INTEGRITY', (p) => (p.deviceIntegrity.deviceRecognitionVerdict = [])],
+    [
+      'an emulator',
+      'device does not reach MEETS_DEVICE_INTEGRITY',
+      (p) => (p.deviceIntegrity.deviceRecognitionVerdict = ['MEETS_VIRTUAL_INTEGRITY']),
+    ],
+    [
+      'an unlocked device',
+      'device does not reach MEETS_DEVICE_INTEGRITY',
+      (p) => (p.deviceIntegrity.deviceRecognitionVerdict = []),
+    ],
     ['a copied app', 'licence is UNLICENSED', (p) => (p.accountDetails.appLicensingVerdict = 'UNLICENSED')],
     ['a canned test answer', 'token holds a test answer', (p) => (p.testingDetails.isTestingResponse = true)],
   ];
@@ -177,7 +206,12 @@ describe('the verifier of the server', () => {
   const create = (options: Partial<IntegrityOptions> = {}, tools: IntegrityTools = {}) =>
     createIntegrityVerifier(
       { integrity: { mode: 'enforce', devKey: DEV_INTEGRITY_KEY }, ...options },
-      { fetch: google.fetch, now: () => google.now, refused: (what, reason) => said.push(`${what}: ${reason}`), ...tools },
+      {
+        fetch: google.fetch,
+        now: () => google.now,
+        refused: (what, reason) => said.push(`${what}: ${reason}`),
+        ...tools,
+      },
     );
   const android = { google: { packageName: PACKAGE, certificates: [CERTIFICATE], serviceAccount } };
   beforeEach(() => said.splice(0));
@@ -185,7 +219,12 @@ describe('the verifier of the server', () => {
   it('never accepts development proofs outside of development', async () => {
     const proof = createDevProof({ mode: 'dev', devKey: DEV_INTEGRITY_KEY });
     const request = { kind: 'dev', mac: proof.make(hash) } as const;
-    const registration = { deviceId: 'd', platform: 'web', challenge: 'c', token: proof.makeForChallenge('c') } as const;
+    const registration = {
+      deviceId: 'd',
+      platform: 'web',
+      challenge: 'c',
+      token: proof.makeForChallenge('c'),
+    } as const;
     for (const mode of ['monitor', 'enforce'] as const) {
       const verifier = create({ integrity: { mode, devKey: DEV_INTEGRITY_KEY } });
       expect(await verifier.check(request, hash, { platform: 'web' })).toEqual({
@@ -218,7 +257,9 @@ describe('the verifier of the server', () => {
     const verifier = create();
     const input = { deviceId: 'd', challenge: 'c' };
     expect(await verifier.register({ ...input, platform: 'android', token: 't' })).toEqual({ trust: 'basic' });
-    expect(await verifier.register({ ...input, platform: 'ios', keyId: 'k', attestation: 'a' })).toEqual({ trust: 'basic' });
+    expect(await verifier.register({ ...input, platform: 'ios', keyId: 'k', attestation: 'a' })).toEqual({
+      trust: 'basic',
+    });
     expect(await verifier.register({ ...input, platform: 'web' })).toEqual({ trust: 'basic' });
     const proofs = [
       { kind: 'playintegrity', token: 't' },
@@ -231,8 +272,17 @@ describe('the verifier of the server', () => {
   it('needs a registered key before it looks at an assertion', async () => {
     const verifier = create({ apple: { teamId: 'ABCDE12345', bundleId: PACKAGE, attestEnvironment: 'production' } });
     const proof = { kind: 'appattest', keyId: 'k', assertion: 'a' } as const;
-    expect(await verifier.check(proof, hash, { platform: 'ios' })).toEqual({ ok: false, reason: 'device has not registered a key' });
-    const answer = await verifier.register({ deviceId: 'd', challenge: 'c', platform: 'ios', keyId: 'k', attestation: 'rubbish' });
+    expect(await verifier.check(proof, hash, { platform: 'ios' })).toEqual({
+      ok: false,
+      reason: 'device has not registered a key',
+    });
+    const answer = await verifier.register({
+      deviceId: 'd',
+      challenge: 'c',
+      platform: 'ios',
+      keyId: 'k',
+      attestation: 'rubbish',
+    });
     expect(answer).toEqual({ trust: 'basic' });
   });
 

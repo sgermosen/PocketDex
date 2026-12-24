@@ -118,19 +118,19 @@ export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons,
   const threadNow = useAfterFlight('thread', thread);
   const short = useCallback((value: number) => shortNumber(value, t.number), [t]);
 
-  // thread appears by itself while it is being earned
+  // thread appears by itself while it is being earned, and stays long enough to read the number
+  const coming = useFlights((state) => (state.onTheWay.thread ?? 0) > 0);
   const [peek, setPeek] = useState(false);
   const before = useRef(thread);
   useEffect(() => {
-    if (thread <= before.current) {
-      before.current = thread;
-      return;
-    }
+    if (coming) return;
+    const earned = thread > before.current;
     before.current = thread;
+    if (!earned) return;
     setPeek(true);
-    const timer = setTimeout(() => setPeek(false), 3600);
+    const timer = setTimeout(() => setPeek(false), 2600);
     return () => clearTimeout(timer);
-  }, [thread]);
+  }, [thread, coming]);
 
   return (
     <View style={[styles.hud, { top: insets.top + 6 }, leftHanded && styles.mirrored]} pointerEvents="box-none" testID="hud">
@@ -151,7 +151,7 @@ export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons,
           <Pill target="light" icon="light" value={lightNow} format={t.number} share={lightCap > 0 ? lightNow / lightCap : 0} label={shell('hud.light', { have: light, need: lightCap })} onPress={onLight} />
           <Pill target="buttons" icon="buttons" value={buttonsNow} format={short} label={t('common.count.buttons', { count: buttons })} onPress={onButtons} />
         </View>
-        {showThread || peek ? (
+        {showThread || peek || coming ? (
           <Animated.View entering={FadeIn.duration(calm ? 0 : 160)} exiting={FadeOut.duration(260)} style={{ alignSelf: leftHanded ? 'flex-start' : 'flex-end' }}>
             <Pill target="thread" icon="thread" value={threadNow} format={short} label={t('common.count.thread', { count: thread })} onPress={onButtons} />
           </Animated.View>

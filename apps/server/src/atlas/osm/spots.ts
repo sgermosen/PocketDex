@@ -1,8 +1,9 @@
 /** Finds the place where a child can really stand: next to a path, away from big roads, water and closed ground. */
 import type { SpotKind, Vec2 } from '@game/core';
 import { distanceBetween, distanceToSegment, Grid, nearestOnSegment } from '../geometry.ts';
-import type { Area, AreaIndex, LineIndex } from './areas.ts';
+import type { AreaIndex, LineIndex } from './areas.ts';
 import { isInside } from './areas.ts';
+import type { Area } from './types.ts';
 
 export interface Candidate {
   k: SpotKind;

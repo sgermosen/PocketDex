@@ -1,5 +1,5 @@
 /** Checks the signature of the asset list exactly like the app does, so that a bad upload is seen before families see it. */
-import type { AssetManifest, SignedManifest } from '@game/core';
+import type { AssetManifest, AssetPack, SignedManifest, Species } from '@game/core';
 
 export type SignatureState =
   | 'valid'
@@ -25,7 +25,12 @@ export async function checkSignature(signed: SignedManifest, publicKey: string |
     return 'invalid';
   }
   try {
-    const good = await crypto.subtle.verify({ name: 'Ed25519' }, key, fromBase64(signed.signature), new TextEncoder().encode(signed.payload));
+    const good = await crypto.subtle.verify(
+      { name: 'Ed25519' },
+      key,
+      fromBase64(signed.signature),
+      new TextEncoder().encode(signed.payload),
+    );
     return good ? 'valid' : 'invalid';
   } catch {
     return 'invalid';
@@ -43,5 +48,36 @@ export function sameList(signed: SignedManifest, listed: AssetManifest): boolean
 }
 
 export type AssetKind = 'models' | 'pictures' | 'sounds' | 'other';
-const KINDS: Record<string, AssetKind> = { glb: 'models', webp: 'pictures', png: 'pictures', jpg: 'pictures', m4a: 'sounds', mp3: 'sounds', ogg: 'sounds', wav: 'sounds' };
+const KINDS: Record<string, AssetKind> = {
+  glb: 'models',
+  webp: 'pictures',
+  png: 'pictures',
+  jpg: 'pictures',
+  m4a: 'sounds',
+  mp3: 'sounds',
+  ogg: 'sounds',
+  wav: 'sounds',
+};
 export const kindOfFile = (path: string): AssetKind => KINDS[path.split('.').at(-1)?.toLowerCase() ?? ''] ?? 'other';
+
+/** What the app needs to show a creature. It looks files up by their name, whatever folder they are in. */
+const NEEDED = { model: '.glb', picture: '.webp', silhouette: '.mist.webp' } as const;
+export type CreatureFile = keyof typeof NEEDED;
+export interface Incomplete {
+  species: Species;
+  missing: CreatureFile[];
+}
+
+/** Festival creatures travel with their festival, all others with their globe. */
+export const packOf = (species: Pick<Species, 'realm' | 'eventId'>): string => species.eventId ?? species.realm;
+
+export function incompleteCreatures(pack: AssetPack, species: readonly Species[]): Incomplete[] {
+  const names = new Set(pack.files.map((f) => f.path.slice(f.path.lastIndexOf('/') + 1)));
+  return species
+    .filter((s) => packOf(s) === pack.id)
+    .map((s) => ({
+      species: s,
+      missing: (Object.keys(NEEDED) as CreatureFile[]).filter((kind) => !names.has(`${s.id}${NEEDED[kind]}`)),
+    }))
+    .filter((s) => s.missing.length > 0);
+}

@@ -14,6 +14,8 @@ export interface Mood {
     top: string;
     low: string;
     stars: number;
+    /** How high the lower colour climbs: 1 = a wide real sky, 0.4 = a small painted one, seen from below. */
+    reach: number;
     /** Reflections of the big glass that we live under, 0-1. */
     glass: number;
     /** Where the sun or the moon stands. */
@@ -69,7 +71,7 @@ function studioOf(top: string, horizon: string, floor: string, base: number, win
 const NIGHT = '#1b2350';
 
 /** Outdoors. daylight 1 = the walk has just begun, 0 = the sun has set. */
-export function outdoors(theme: RealmTheme, daylight: number, options: { near?: number; far?: number; most?: number; id: string }): Mood {
+export function outdoors(theme: RealmTheme, daylight: number, options: { near?: number; far?: number; most?: number; reach?: number; id: string }): Mood {
   // steps, so that the light is computed only a few times during a walk
   const day = Math.round(clamp(daylight, 0, 1) * 8) / 8;
   const evening = 1 - smooth(0.1, 0.55, day);
@@ -84,7 +86,7 @@ export function outdoors(theme: RealmTheme, daylight: number, options: { near?: 
   const brightness = mix(0.62, 0.86, 1 - evening);
   return {
     name: `out-${options.id}-${Math.round(day * 8)}`,
-    sky: { top: skyTop, low: skyLow, stars: smooth(0.25, 0, day), glass: 1, sun: lampAt(azimuth + 180, mix(4, 34, day)), sunColor, sunGlow: mix(0.5, 1, evening) },
+    sky: { top: skyTop, low: skyLow, stars: smooth(0.25, 0, day), reach: options.reach ?? 1, glass: 1, sun: lampAt(azimuth + 180, mix(4, 34, day)), sunColor, sunGlow: mix(0.5, 1, evening) },
     fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: options.most ?? 1 },
     key: { color: sunColor, intensity: mix(430, 560, 1 - evening), from: lampAt(azimuth, height), shadow: 0.62 },
     studio: studioOf(mixHex(skyTop, '#ffffff', 0.35), mixHex(fog, '#ffffff', 0.2), mixHex(theme.ground, '#ffffff', 0.1), brightness, { color: '#fff1da', strength: mix(1.7, 2.4, 1 - evening), azimuth }),
@@ -94,7 +96,7 @@ export function outdoors(theme: RealmTheme, daylight: number, options: { near?: 
 
 /** A small stage with the colours of a globe: encounter, showcase, match. */
 export function miniature(theme: RealmTheme, id: string, options: { dim?: number; far?: number } = {}): Mood {
-  const mood = outdoors(theme, 0.7, { id: `mini-${id}`, near: 5, far: options.far ?? 17, most: 0.94 });
+  const mood = outdoors(theme, 0.7, { id: `mini-${id}`, near: 5.5, far: options.far ?? 19, most: 0.94, reach: 0.22 });
   const dim = options.dim ?? 0;
   if (dim === 0) return mood;
   const dark = (hex: string, amount: number): string => mixHex(hex, NIGHT, amount * dim);
@@ -120,7 +122,7 @@ export function campNight(theme: RealmTheme | null): Mood {
   const low = mixHex(theme?.sky[1] ?? '#f2a65a', '#3a3f86', 0.72);
   return {
     name: `camp-${top}-${low}`,
-    sky: { top, low, stars: 1, glass: 0.7, sun: lampAt(205, 30), sunColor: '#dfe8ff', sunGlow: 0.75 },
+    sky: { top, low, stars: 1, reach: 0.6, glass: 0.7, sun: lampAt(205, 30), sunColor: '#dfe8ff', sunGlow: 0.75 },
     fog: { color: mixHex(low, '#232a63', 0.35), from: 7, to: 26, most: 0.96 },
     key: { color: '#9fb4ff', intensity: 190, from: lampAt(-150, 46), shadow: 0.5 },
     studio: {
@@ -141,7 +143,7 @@ export function attic(lit: boolean): Mood {
   const warm = lit ? 1 : 0.12;
   return {
     name: `attic-${lit ? 'lit' : 'dark'}`,
-    sky: { top: '#131834', low: '#1d2145', stars: 0, glass: 0, sun: lampAt(150, 40), sunColor: '#9db4ff', sunGlow: 0 },
+    sky: { top: '#131834', low: '#1d2145', stars: 0, reach: 1, glass: 0, sun: lampAt(150, 40), sunColor: '#9db4ff', sunGlow: 0 },
     fog: { color: lit ? '#2a2246' : '#171a3a', from: 3.2, to: 9, most: 0.92 },
     key: { color: '#aebfff', intensity: lit ? 150 : 210, from: lampAt(128, 44), shadow: 0.72 },
     studio: {

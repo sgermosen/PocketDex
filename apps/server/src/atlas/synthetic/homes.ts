@@ -221,21 +221,64 @@ function outlineOf(plot: Plot, shape: Shape, rng: Rng): Vec2[] {
   const deep = plot.depth * rng.range(0.32, 0.42);
   const mirrored = rng.chance(0.5) ? -1 : 1;
   const corners: Array<[number, number]> = {
-    box: (): Array<[number, number]> => [[-x, -y], [x, -y], [x, y], [-x, y]],
-    ell: (): Array<[number, number]> => [[-x, -y], [x, -y], [x, y - deep], [x - wide, y - deep], [x - wide, y], [-x, y]],
+    box: (): Array<[number, number]> => [
+      [-x, -y],
+      [x, -y],
+      [x, y],
+      [-x, y],
+    ],
+    ell: (): Array<[number, number]> => [
+      [-x, -y],
+      [x, -y],
+      [x, y - deep],
+      [x - wide, y - deep],
+      [x - wide, y],
+      [-x, y],
+    ],
     tee: (): Array<[number, number]> => {
       const a = wide * 0.5;
-      return [[-x, -y + deep], [-a, -y + deep], [-a, -y], [a, -y], [a, -y + deep], [x, -y + deep], [x, y], [-x, y]];
+      return [
+        [-x, -y + deep],
+        [-a, -y + deep],
+        [-a, -y],
+        [a, -y],
+        [a, -y + deep],
+        [x, -y + deep],
+        [x, y],
+        [-x, y],
+      ];
     },
     court: (): Array<[number, number]> => {
       const a = x - Math.min(11, plot.front * 0.3);
       const b = y - plot.depth * 0.45;
-      return [[-x, -y], [x, -y], [x, y], [a, y], [a, b], [-a, b], [-a, y], [-x, y]];
+      return [
+        [-x, -y],
+        [x, -y],
+        [x, y],
+        [a, y],
+        [a, b],
+        [-a, b],
+        [-a, y],
+        [-x, y],
+      ];
     },
     cross: (): Array<[number, number]> => {
       const [a, b] = [plot.front * 0.14, plot.depth * 0.24];
       const c = a + plot.front * 0.2;
-      return [[-x, -b], [a, -b], [a, -y], [c, -y], [c, -b], [x, -b], [x, b], [c, b], [c, y], [a, y], [a, b], [-x, b]];
+      return [
+        [-x, -b],
+        [a, -b],
+        [a, -y],
+        [c, -y],
+        [c, -b],
+        [x, -b],
+        [x, b],
+        [c, b],
+        [c, y],
+        [a, y],
+        [a, b],
+        [-x, b],
+      ];
     },
   }[shape]();
   if (mirrored < 0) corners.reverse();

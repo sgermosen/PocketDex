@@ -1,0 +1,83 @@
+.audit-what {
+  display: flex;
+  gap: 10px;
+}
+
+.audit-what svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ink-3);
+}
+
+.role-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.role-choice legend {
+  margin-bottom: 6px;
+}
+
+.role-choice label {
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.role-choice label:hover {
+  background: var(--hover);
+}
+
+.role-choice label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.role-choice label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.role-choice input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.role-choice input:focus-visible {
+  outline: none;
+}
+
+.role-choice label > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-choice .muted {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.one-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.one-time code {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  user-select: all;
+}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { AdminPlayerDetail } from '@game/core';
+import { useState } from 'react';
 import { useClient, useMay } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
@@ -21,7 +21,9 @@ type TabName = keyof typeof t.tabs;
 
 export function PlayerPage({ id }: { id: string }) {
   const client = useClient();
-  const load = useLoad(`player-${id}`, (signal) => client.call('GET /admin/api/players/:id', { params: { id }, signal }));
+  const load = useLoad(`player-${id}`, (signal) =>
+    client.call('GET /admin/api/players/:id', { params: { id }, signal }),
+  );
   if (!load.data) {
     return (
       <>
@@ -35,7 +37,15 @@ export function PlayerPage({ id }: { id: string }) {
   return <PlayerView player={load.data} onChanged={load.reload} refreshing={load.loading} />;
 }
 
-function PlayerView({ player, onChanged, refreshing }: { player: AdminPlayerDetail; onChanged: () => void; refreshing: boolean }) {
+function PlayerView({
+  player,
+  onChanged,
+  refreshing,
+}: {
+  player: AdminPlayerDetail;
+  onChanged: () => void;
+  refreshing: boolean;
+}) {
   const may = useMay();
   const { query } = usePlace();
   const [dialog, setDialog] = useState<'give' | 'pause' | null>(null);
@@ -87,7 +97,11 @@ function PlayerView({ player, onChanged, refreshing }: { player: AdminPlayerDeta
         label={t.tabsLabel}
         value={tab}
         onChange={(value) => setQuery({ tab: value === 'profile' ? undefined : value })}
-        tabs={(Object.keys(t.tabs) as TabName[]).map((value) => ({ value, label: t.tabs[value], ...(counts[value] === undefined ? {} : { count: counts[value] }) }))}
+        tabs={(Object.keys(t.tabs) as TabName[]).map((value) => ({
+          value,
+          label: t.tabs[value],
+          ...(counts[value] === undefined ? {} : { count: counts[value] }),
+        }))}
       >
         <div className={refreshing ? 'refreshing' : undefined}>
           {tab === 'profile' && <Profile player={player} />}

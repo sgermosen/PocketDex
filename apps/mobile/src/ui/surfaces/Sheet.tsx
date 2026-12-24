@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -41,9 +41,15 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
 
+  const latest = useRef(open);
+  latest.current = open;
   const close = (): void => {
     feel.close();
     onClose();
+    // somebody still asks "really?": the sheet waits at its place, not half way down
+    setTimeout(() => {
+      if (latest.current) away.value = glide(0, calm, 'settle');
+    }, 120);
   };
   const drag = usePanGesture({
     activeOffsetY: [-8, 8],

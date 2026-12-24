@@ -4,10 +4,12 @@ import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 import type { MaterialName } from '../look/materials.ts';
 import { engineName, materialInUse, paint } from '../look/materials.ts';
-import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import { ease, mix } from '../math.ts';
 import { place, size } from '../place.ts';
+import { Particles } from './Effects.tsx';
+import type { Layer } from './recipes.ts';
 
 export interface MistState {
   /** 0-1, how much of the creature is covered. */
@@ -19,7 +21,7 @@ export interface MistState {
 }
 export const NO_MIST: MistState = { amount: 0, colours: 1.3, burst: 0 };
 
-const PUFFS = Array.from({ length: 7 }, (_, i) => ({ angle: (i / 7) * Math.PI * 2, away: 0.62 + (i % 3) * 0.17, speed: 0.1 + (i % 2) * 0.05, width: 0.95 + (i % 3) * 0.28, up: 0.13 + (i % 2) * 0.07 }));
+const PUFFS = Array.from({ length: 7 }, (_, i) => ({ angle: (i / 7) * Math.PI * 2, away: 0.62 + (i % 3) * 0.17, speed: 0.1 + (i % 2) * 0.05, width: 0.95 + (i % 3) * 0.28 }));
 
 interface MistProps {
   /** Read in every frame. */
@@ -27,17 +29,22 @@ interface MistProps {
   height: number;
   shell: Extract<MaterialName, 'mistA' | 'mistB'>;
   hero: Extract<MaterialName, 'heroA' | 'heroB'>;
+  /** Little lights drift in it. */
+  covered: boolean;
 }
+/** Silver in the Mist: somebody lovely is in there. */
+const GLINTS: Layer = { sprite: 'spark', colors: ['#ffffff', '#cfe0ff'], count: 9, over: 2, life: [0.8, 1.6], size: [0.11, 0.02], room: [0.45, 0.4, 0.3], height: 0.55, speed: [[-0.05, 0.02, -0.05], [0.05, 0.14, 0.05]], shine: true };
 
-export function Mist({ state, height, shell, hero }: MistProps) {
+
+export function Mist({ state, height, shell, hero, covered }: MistProps) {
   const shells = useRef<ViroNode>(null);
   const clouds = useRef(PUFFS.map(() => ({ current: null as ViroNode | null })));
-  const sprites = useSprites(['puff']);
-  const soft = sprites && spriteMaterial('puff', '#d5e1fb', 'cover');
+  const sprites = useSprites(['spark']);
+  const glints = covered && sprites?.spark;
 
   useEffect(() => {
     let shown = state.current.amount;
-    const leave = materialInUse(shell);
+    const leaving = [materialInUse(shell), materialInUse('cloud')];
     const stop = loop.onFrame(({ dt, time }) => {
       const { amount, colours, burst } = state.current;
       shown = mix(shown, amount, ease(0.22, dt));
@@ -51,14 +58,14 @@ export function Mist({ state, height, shell, hero }: MistProps) {
         const node = clouds.current[i]!;
         const angle = puff.angle + time * puff.speed * (i % 2 ? 1 : -1);
         const away = height * puff.away * (1 + burst * 2.2);
-        place(node, [Math.sin(angle) * away, height * puff.up * (1 + burst), Math.cos(angle) * away]);
+        place(node, [Math.sin(angle) * away, height * puff.width * 0.25 * (1 + burst), Math.cos(angle) * away]);
         const grown = Math.max(0.0001, Math.min(1, shown * 1.7 - (i % 3) * 0.22)) * (1 - burst * 0.7);
         size(node, [grown, grown * (0.9 + 0.1 * Math.sin(time * 0.8 + i)), grown]);
       });
     });
     return () => {
       stop();
-      leave();
+      for (const leave of leaving) leave();
     };
   }, [state, height, shell, hero]);
 
@@ -69,13 +76,12 @@ export function Mist({ state, height, shell, hero }: MistProps) {
         <ViroSphere {...common} position={[0, height * 0.52, 0]} radius={0.5} scale={[height * 1.75, height * 1.55, height * 1.7]} renderingOrder={20} />
         <ViroSphere {...common} position={[0, height * 0.46, 0]} radius={0.5} scale={[height * 1.35, height * 1.2, height * 1.35]} rotation={[20, 60, 0]} renderingOrder={19} />
       </ViroNode>
-      {soft
-        ? PUFFS.map((puff, i) => (
-            <ViroNode key={puff.angle} ref={clouds.current[i] as RefObject<ViroNode>}>
-              <ViroQuad width={height * puff.width} height={height * puff.width * 0.62} opacity={0.62} transformBehaviors={['billboard']} materials={[soft]} shadowCastingBitMask={0} renderingOrder={18} ignoreEventHandling />
-            </ViroNode>
-          ))
-        : null}
+      {PUFFS.map((puff, i) => (
+        <ViroNode key={puff.angle} ref={clouds.current[i] as RefObject<ViroNode>}>
+          <ViroQuad width={height * puff.width} height={height * puff.width * 0.62} transformBehaviors={['billboard']} materials={[engineName('cloud')]} shadowCastingBitMask={0} renderingOrder={18} ignoreEventHandling />
+        </ViroNode>
+      ))}
+      {glints ? <Particles layer={GLINTS} file={glints} height={height} grow={1} endless /> : null}
     </>
   );
 }

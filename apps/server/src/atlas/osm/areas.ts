@@ -1,41 +1,57 @@
 /** Areas with holes, and a quick answer to "is this place inside one of them?". */
 import type { Vec2 } from '@game/core';
-import type { Line } from '../geometry.ts';
-import { boxOf, Grid, insideRing, signedArea } from '../geometry.ts';
+import type { Box, Line } from '../geometry.ts';
+import { boxOf, clipRing, Grid, insideRing, sharedBox, signedArea, simplifyRing } from '../geometry.ts';
 import { closedRings } from './rings.ts';
-import type { OsmElement, OsmPoint } from './types.ts';
-
-export interface Area {
-  outer: Vec2[];
-  holes: Vec2[][];
-}
+import type { Area, OsmElement, OsmPoint } from './types.ts';
 
 export type Projector = (geometry: Array<OsmPoint | null> | undefined) => Vec2[];
 
 export const areaOf = (area: Area): number =>
   Math.abs(signedArea(area.outer)) - area.holes.reduce((sum, hole) => sum + Math.abs(signedArea(hole)), 0);
 
-/** Outlines of a closed way or a multipolygon. Anything else has none. */
-export function areasOf(element: OsmElement, project: Projector): Area[] {
+const smallestFirst = (a: Area, b: Area): number => Math.abs(signedArea(a.outer)) - Math.abs(signedArea(b.outer));
+
+/**
+ * Outlines of a closed way or a multipolygon; anything else has none. Parts outside of the frame are left out at once:
+ * a lake or a national park comes complete, with thousands of islands a hundred kilometres away.
+ */
+export function areasOf(element: OsmElement, project: Projector, frame: Box): Area[] {
   if (element.type === 'node') return [];
+  const isNear = (ring: Line): boolean => sharedBox(boxOf(ring), frame) !== undefined;
   if (element.type === 'way') {
     const line = project(element.geometry);
     const [first, last] = [line[0], line[line.length - 1]];
     const isClosed = line.length > 3 && first?.x === last?.x && first?.y === last?.y;
-    return isClosed ? [{ outer: line.slice(0, -1), holes: [] }] : [];
+    return isClosed && isNear(line) ? [{ outer: line.slice(0, -1), holes: [] }] : [];
   }
-  if (element.tags?.['type'] !== 'multipolygon') return [];
-  const pieces = (role: 'inner' | 'outer'): Vec2[][] =>
-    (element.members ?? [])
-      .filter((m) => m.type === 'way' && (role === 'inner') === (m.role === 'inner'))
-      .map((m) => project(m.geometry));
-  const areas: Area[] = closedRings(pieces('outer')).map((outer) => ({ outer, holes: [] }));
-  for (const hole of closedRings(pieces('inner'))) {
+  if (element.tags?.type !== 'multipolygon') return [];
+  const rings = (role: 'inner' | 'outer'): Vec2[][] =>
+    closedRings(
+      (element.members ?? [])
+        .filter((m) => m.type === 'way' && (role === 'inner') === (m.role === 'inner'))
+        .map((m) => project(m.geometry)),
+    ).filter(isNear);
+  const areas: Area[] = rings('outer').map((outer) => ({ outer, holes: [] }));
+  if (areas.length > 1) areas.sort(smallestFirst);
+  for (const hole of rings('inner')) {
     // the smallest outline around it, in case one island lies inside another area
-    const around = areas.filter((a) => insideRing(hole[0]!, a.outer));
-    around.sort((a, b) => Math.abs(signedArea(a.outer)) - Math.abs(signedArea(b.outer)))[0]?.holes.push(hole);
+    const around = areas.length > 1 ? areas.find((a) => insideRing(hole[0]!, a.outer)) : areas[0];
+    around?.holes.push(hole);
   }
   return areas;
+}
+
+/**
+ * The part of an area that a tile needs, with as few corners as possible. Simplified as a whole and cut afterwards, so
+ * that the neighbours of a tile see the same line.
+ */
+export function trimmed(area: Area, frame: Box, tolerance: number, smallestHole: number): Area | undefined {
+  const trim = (ring: Line): Vec2[] => clipRing(simplifyRing(ring, tolerance), frame);
+  const outer = trim(area.outer);
+  if (outer.length < 3) return undefined;
+  const isBigEnough = (hole: Line): boolean => hole.length >= 3 && Math.abs(signedArea(hole)) >= smallestHole;
+  return { outer, holes: area.holes.map(trim).filter(isBigEnough) };
 }
 
 export const isInside = (p: Vec2, area: Area): boolean =>

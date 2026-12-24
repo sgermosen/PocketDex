@@ -1,8 +1,9 @@
 /** All creatures that live with one player. */
-import { useMemo, useState } from 'react';
+
+import { content } from '@game/content';
 import type { Creature, PlayerState } from '@game/core';
 import { heartsOf } from '@game/core';
-import { content } from '@game/content';
+import { useMemo, useState } from 'react';
 import { date, number } from '../../lib/format.ts';
 import { globeName, homeOf, speciesName } from '../../lib/names.ts';
 import { RarityName } from '../../parts/rarity.tsx';
@@ -57,10 +58,14 @@ function columnsFor(state: PlayerState): ReadonlyArray<Column<Creature>> {
         );
       },
     },
-    { key: 'rarity', title: t.rarity, cell: (c) => {
+    {
+      key: 'rarity',
+      title: t.rarity,
+      cell: (c) => {
         const species = content.speciesById.get(c.speciesId);
         return species ? <RarityName rarity={species.rarity} /> : '–';
-      } },
+      },
+    },
     { key: 'level', title: t.level, number: true, cell: (c) => c.level },
     { key: 'hearts', title: t.hearts, cell: (c) => <Hearts love={c.love} /> },
     {
@@ -100,7 +105,9 @@ export function CreatureList({ state }: { state: PlayerState }) {
   const [sort, setSort] = useState<SortName>('newest');
   const found = useMemo(() => {
     const word = search.trim().toLowerCase();
-    const all = Object.values(state.creatures).filter((c) => !word || `${speciesName(c.speciesId)} ${c.speciesId}`.toLowerCase().includes(word));
+    const all = Object.values(state.creatures).filter(
+      (c) => !word || `${speciesName(c.speciesId)} ${c.speciesId}`.toLowerCase().includes(word),
+    );
     return all.sort(SORTS[sort]);
   }, [state.creatures, search, sort]);
   const { rows, pager } = useLocalPages(found, 20, `${search}|${sort}`);
@@ -119,7 +126,12 @@ export function CreatureList({ state }: { state: PlayerState }) {
         <div className="toolbar-search">
           <TextField label={t.findCreature} icon="search" type="search" value={search} onChange={setSearch} />
         </div>
-        <SelectField label={t.sort} value={sort} onChange={setSort} options={(Object.keys(t.sorts) as SortName[]).map((value) => ({ value, label: t.sorts[value] }))} />
+        <SelectField
+          label={t.sort}
+          value={sort}
+          onChange={setSort}
+          options={(Object.keys(t.sorts) as SortName[]).map((value) => ({ value, label: t.sorts[value] }))}
+        />
       </div>
       <Card flush>
         {rows.length ? (

@@ -11,7 +11,13 @@ import { failureTexts, t } from './texts.ts';
 export type Tone = 'plain' | 'info' | 'good' | 'warn' | 'bad';
 const NOTE_ICONS: Record<Tone, IconName> = { plain: 'info', info: 'info', good: 'done', warn: 'warning', bad: 'stop' };
 
-export function Note({ tone = 'plain', icon, title, children, action }: {
+export function Note({
+  tone = 'plain',
+  icon,
+  title,
+  children,
+  action,
+}: {
   tone?: Tone;
   icon?: IconName;
   title?: string;
@@ -66,7 +72,13 @@ export function FailureNote({ failure, onRetry }: { failure: Failure; onRetry?: 
   );
 }
 
-export function Empty({ icon, title, tone, children, action }: {
+export function Empty({
+  icon,
+  title,
+  tone,
+  children,
+  action,
+}: {
   icon: IconName;
   title: string;
   tone?: 'good' | 'bad';
@@ -102,7 +114,15 @@ export const SkeletonRows = ({ rows = 6, height = 20 }: { rows?: number; height?
  * Shows loaded data. The first load shows `waiting`, later loads keep the old data in place, and an error
  * always comes with a way to try again.
  */
-export function LoadView<T>({ load, waiting, children }: { load: Loaded<T>; waiting?: ReactNode; children: (data: T) => ReactNode }) {
+export function LoadView<T>({
+  load,
+  waiting,
+  children,
+}: {
+  load: Loaded<T>;
+  waiting?: ReactNode;
+  children: (data: T) => ReactNode;
+}) {
   if (load.data === undefined) {
     if (load.failure) {
       const words = failureWords(load.failure);

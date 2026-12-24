@@ -31,7 +31,14 @@ export function findChoices(choices: readonly Choice[], search: string): Choice[
     .map((x) => x.choice);
 }
 
-export function ComboField({ choices, value, onPick, placeholder, small, ...base }: FieldBase & {
+export function ComboField({
+  choices,
+  value,
+  onPick,
+  placeholder,
+  small,
+  ...base
+}: FieldBase & {
   choices: readonly Choice[];
   /** Id of the picked choice. Empty: the field works as "add another one". */
   value: string;
@@ -67,9 +74,9 @@ export function ComboField({ choices, value, onPick, placeholder, small, ...base
   const keys = (event: KeyboardEvent): void => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (!open) return show('');
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setActive((i) => (found.length ? (i + step + found.length) % found.length : 0));
+      if (open) setActive((i) => (found.length ? (i + step + found.length) % found.length : 0));
+      else show('');
     } else if (event.key === 'Enter' && open) {
       event.preventDefault();
       pick(found[active]);

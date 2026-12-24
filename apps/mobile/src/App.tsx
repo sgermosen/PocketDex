@@ -1,14 +1,101 @@
-import { StyleSheet, Text, View } from 'react-native';
+/** Puts the layers of the app on top of each other. Root.tsx starts the stores and adds the question for grown-ups. */
+import { ONBOARDED_FLAG } from '@game/core';
+import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { debugTargets } from './debug/registry.ts';
+import { screens } from './features/index.ts';
+import { FxHost } from './fx/FxHost.tsx';
+import { useReactions } from './fx/useReactions.ts';
+import { Backdrop } from './nav/Backdrop.tsx';
+import { Careful } from './nav/Careful.tsx';
+import { useStageHidden } from './nav/hooks.ts';
+import { connectScreens, nav } from './nav/nav.ts';
+import { Opening, SPLASH } from './nav/Opening.tsx';
+import { Screens, useGrownUpDoor, useInvitations, useSystemBack } from './nav/Screens.tsx';
+import { HudBar, Tabs } from './nav/ShellBars.tsx';
+import { services } from './services/index.ts';
+import { useDevice, useGame } from './state/index.ts';
+import { connectUi } from './ui/bridge.ts';
+import { HUD_HEIGHT } from './ui/shell/Hud.tsx';
+import { RewardFlights } from './ui/shell/RewardFlight.tsx';
+import { Toasts } from './ui/shell/Toasts.tsx';
+import { Dialogs } from './ui/surfaces/Dialog.tsx';
+import { luminance } from './ui/theme/colour-math.ts';
+import { realmColours } from './ui/theme/colours.ts';
+import { ThemeProvider, useTheme } from './ui/theme/theme.tsx';
+import { FONTS } from './ui/theme/type.ts';
+
+connectUi(services);
+connectScreens(screens);
+debugTargets.nav = nav;
 
 export function App() {
+  // without our letters the game is still better than without the game
+  const [loaded, problem] = useFonts(FONTS);
+  const phase = useGame((g) => g.phase);
+  const ready = (loaded || problem !== null) && phase !== 'loading';
   return (
-    <View style={styles.screen}>
-      <Text style={styles.text}>Mirabrilla</Text>
-    </View>
+    <GestureHandlerRootView style={styles.app}>
+      <Look>
+        <Careful where="app">
+          <Backdrop />
+          {ready ? <Game /> : null}
+        </Careful>
+        <Opening ready={ready} />
+      </Look>
+    </GestureHandlerRootView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1d1633' },
-  text: { color: '#ffd98a', fontSize: 32 },
-});
+/** Colours of the globe and the wishes of the person who holds the phone. */
+function Look({ children }: { children: React.ReactNode }) {
+  const theme = useGame((g) => g.content.realmById.get(g.player.realm)?.theme);
+  const realm = useMemo(() => realmColours(theme), [theme]);
+  const language = useDevice((d) => d.locale);
+  const { calmMotion, leftHanded, bigButtons, readAloud } = useDevice((d) => d.settings);
+  return (
+    <ThemeProvider realm={realm} language={language} calmMotion={calmMotion} leftHanded={leftHanded} bigButtons={bigButtons} readAloud={readAloud}>
+      {children}
+    </ThemeProvider>
+  );
+}
+
+/** The first screen. The welcome ends with a flag, so whoever closed the app in the middle of it sees it again. */
+function useFirstScreen(): boolean {
+  const met = useGame((g) => g.phase === 'playing' && (g.player.flags[ONBOARDED_FLAG] ?? 0) > 0);
+  useEffect(() => nav.reset(met || !nav.has('welcome') ? 'globe' : 'welcome'), [met]);
+  return met;
+}
+
+function Game() {
+  const met = useFirstScreen();
+  useSystemBack();
+  useGrownUpDoor();
+  useInvitations(met);
+  useReactions();
+  return (
+    <>
+      <SystemBar />
+      <Screens kind="full" />
+      <HudBar />
+      <Tabs />
+      <Screens kind="sheet" />
+      <FxHost />
+      <RewardFlights />
+      <Toasts top={HUD_HEIGHT} />
+      <Dialogs />
+    </>
+  );
+}
+
+/** Clock and battery of the phone: dark on paper and bright skies, light at night. */
+function SystemBar() {
+  const { realm } = useTheme();
+  const paper = useStageHidden();
+  return <StatusBar style={paper || luminance(realm.sky[0]) > 0.36 ? 'dark' : 'light'} />;
+}
+
+const styles = StyleSheet.create({ app: { flex: 1, backgroundColor: SPLASH.background } });

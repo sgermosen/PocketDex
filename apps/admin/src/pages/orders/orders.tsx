@@ -19,9 +19,13 @@ export default function OrdersPage() {
   const { query } = usePlace();
   const status = FILTERS.includes(query.status as Filter) ? (query.status as Filter) : 'all';
   const paged = usePaged(`orders|${status}`, (cursor, signal) =>
-    client.call('GET /admin/api/orders', { query: { ...(status === 'all' ? {} : { status }), ...(cursor ? { cursor } : {}) }, signal }),
+    client.call('GET /admin/api/orders', {
+      query: { ...(status === 'all' ? {} : { status }), ...(cursor ? { cursor } : {}) },
+      signal,
+    }),
   );
-  const changed = (order: OrderInfo): void => paged.replace((page) => ({ ...page, rows: page.rows.map((o) => (o.id === order.id ? order : o)) }));
+  const changed = (order: OrderInfo): void =>
+    paged.replace((page) => ({ ...page, rows: page.rows.map((o) => (o.id === order.id ? order : o)) }));
   return (
     <>
       <PageHead title={t.title} text={t.text} />

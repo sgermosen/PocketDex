@@ -1,0 +1,69 @@
+/** The game store of one phone together with a pretend server, clock and storage. */
+import type { Command, MemberRole, Result } from '@game/core';
+import { samePlayer } from '../../src/state/game/same.ts';
+import type { Game } from '../../src/state/game/store.ts';
+import { createGame } from '../../src/state/game/store.ts';
+import { MemoryLocal } from './memory.ts';
+import { PretendServer } from './server.ts';
+import { ManualTime, settled } from './time.ts';
+
+export class Phone {
+  readonly time: ManualTime;
+  readonly server: PretendServer;
+  readonly local: MemoryLocal;
+  session: { playerId: string; role: MemberRole } | null = null;
+  testing: { sandbox: boolean } | null = null;
+  game: Game;
+  private ids = 0;
+  private readonly name: string;
+
+  constructor({ server = new PretendServer(), time = new ManualTime(), local = new MemoryLocal(), name = 'a' }: Partial<Pick<Phone, 'server' | 'time' | 'local'>> & { name?: string } = {}) {
+    this.server = server;
+    this.time = time;
+    this.local = local;
+    this.name = name;
+    this.game = this.start();
+  }
+
+  private start(): Game {
+    return createGame({
+      local: () => this.local,
+      net: () => this.server.net,
+      now: () => this.time.now,
+      tz: () => 0,
+      id: () => `${this.name}-command-${++this.ids}`,
+      session: () => this.session,
+      timers: this.time,
+      testing: () => this.testing,
+    });
+  }
+  /** Signed in as the player of the server. */
+  async signIn(role: MemberRole = 'adult'): Promise<void> {
+    this.session = { playerId: this.server.state.id, role };
+    await this.game.open('en');
+    await this.time.pass(1);
+  }
+  /** The app is closed and opened again. Only what was saved is still there. */
+  async restart(): Promise<void> {
+    this.game = this.start();
+    await this.game.open('en');
+  }
+
+  get store() {
+    return this.game.store.getState();
+  }
+  get player() {
+    return this.store.player;
+  }
+  run(command: Command, options?: { parent?: boolean }): Result {
+    return this.store.run(command, options);
+  }
+  walk(meters: number): Result {
+    return this.run({ type: 'walk', meters, ms: Math.round(meters * 800), mode: 'steps', ring: 0 });
+  }
+  /** Phone and server have the same player. */
+  get agrees(): boolean {
+    return samePlayer(this.player, JSON.parse(JSON.stringify(this.server.state)) as object);
+  }
+  settled = settled;
+}

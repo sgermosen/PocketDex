@@ -1,8 +1,37 @@
 /** Invented families with real game states, built with the engine and the shipped content. The same seed gives the same world. */
-import type { AdminPlayerRow, AgeBand, Command, DevicePlatform, GameContent, LiveConfig, OrderInfo, PlayerState, RiskSignal, StoreProvider } from '@game/core';
-import { addCreature, BALANCE, DAY, dayKey, execute, HAIR_COLORS, HAIR_STYLES, HOUR, levelLimit, markAlbum, newPlayer, nickname, Rng, SKIN_TONES, xpToNext } from '@game/core';
-import type { ItemDef, Species } from '@game/core';
-import { content as shipped, contentWith } from '@game/content';
+
+import { contentWith, content as shipped } from '@game/content';
+import type {
+  AdminPlayerRow,
+  AgeBand,
+  Command,
+  DevicePlatform,
+  GameContent,
+  ItemDef,
+  LiveConfig,
+  OrderInfo,
+  PlayerState,
+  RiskSignal,
+  Species,
+  StoreProvider,
+} from '@game/core';
+import {
+  addCreature,
+  BALANCE,
+  DAY,
+  dayKey,
+  execute,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  HOUR,
+  levelLimit,
+  markAlbum,
+  newPlayer,
+  nickname,
+  Rng,
+  SKIN_TONES,
+  xpToNext,
+} from '@game/core';
 import type { LedgerRow } from './ledger.ts';
 import { inventedLedger, rowsOf } from './ledger.ts';
 
@@ -32,7 +61,9 @@ export interface World {
 const TZ = -300;
 
 export function uuid(rng: Rng): string {
-  const hex = Array.from({ length: 32 }, (_, i) => (i === 12 ? 4 : i === 16 ? 8 + rng.int(0, 3) : rng.int(0, 15)).toString(16)).join('');
+  const hex = Array.from({ length: 32 }, (_, i) =>
+    (i === 12 ? 4 : i === 16 ? 8 + rng.int(0, 3) : rng.int(0, 15)).toString(16),
+  ).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
@@ -66,10 +97,25 @@ const LINES: ReadonlyArray<readonly [rarity: Species['rarity'], weight: number]>
   ['legendary', 1],
 ];
 
-function giveCreatures(rng: Rng, state: PlayerState, content: GameContent, count: number, from: number, now: number): void {
+function giveCreatures(
+  rng: Rng,
+  state: PlayerState,
+  content: GameContent,
+  count: number,
+  from: number,
+  now: number,
+): void {
   const byRarity = new Map(LINES.map(([r]) => [r, content.species.filter((s) => s.rarity === r)]));
   const starter = content.speciesById.get(rng.pick(content.starters))!;
-  const first = addCreature(state, { speciesId: starter.id, origin: 'starter', realm: state.realm, now: from, level: 3, love: 60 + count * 9, bound: true });
+  const first = addCreature(state, {
+    speciesId: starter.id,
+    origin: 'starter',
+    realm: state.realm,
+    now: from,
+    level: 3,
+    love: 60 + count * 9,
+    bound: true,
+  });
   first.buddyMeters = count * 420;
   state.buddy = first.uid;
   markAlbum(state, starter.id, from, false);
@@ -81,13 +127,24 @@ function giveCreatures(rng: Rng, state: PlayerState, content: GameContent, count
     const prismatic = rng.chance(BALANCE.spawn.prismaticChance * 2);
     const creature = addCreature(state, {
       speciesId: species.id,
-      origin: rng.weighted([['wild', 62], ['walkby', 24], ['trail', 5], ['called', 4], ['seed', 4], ['trade', 1]]),
+      origin: rng.weighted([
+        ['wild', 62],
+        ['walkby', 24],
+        ['trail', 5],
+        ['called', 4],
+        ['seed', 4],
+        ['trade', 1],
+      ]),
       realm: species.realm === 'festival' ? state.realm : species.realm,
       now: at,
       level: Math.min(levelLimit(state.level), rng.int(1, 4) + Math.floor(rng.next() ** 3 * state.level * 1.6)),
       love: Math.round(rng.next() ** 3 * 900),
       prismatic,
-      size: rng.weighted([['tiny', 12], ['normal', 76], ['big', 12]]),
+      size: rng.weighted([
+        ['tiny', 12],
+        ['normal', 76],
+        ['big', 12],
+      ]),
     });
     if (rng.chance(0.1)) creature.nickname = 'Hidden';
     if (rng.chance(0.14)) creature.favourite = true;
@@ -109,13 +166,20 @@ const SIGNALS: ReadonlyArray<{ rule: string; points: number; detail: string }> =
 function addSignals(rng: Rng, player: FakePlayer, count: number, now: number): void {
   for (const s of rng.shuffle(SIGNALS).slice(0, count)) {
     player.signals.push({ ...s, at: now - Math.round(rng.range(0.2, 9) * DAY) });
-    if (s.rule === DEVICE_RULE) player.devices.push({ id: uuid(rng), platform: 'android', trust: 'basic', lastDay: player.lastDay });
+    if (s.rule === DEVICE_RULE)
+      player.devices.push({ id: uuid(rng), platform: 'android', trust: 'basic', lastDay: player.lastDay });
   }
   player.signals.sort((a, b) => b.at - a.at);
-  player.risk = Math.min(100, player.signals.reduce((n, s) => n + s.points, 0));
+  player.risk = Math.min(
+    100,
+    player.signals.reduce((n, s) => n + s.points, 0),
+  );
 }
 
-function makePlayer(rng: Rng, spec: { familyId: string; email: string; role: 'adult' | 'kid'; ageBand: AgeBand; createdAt: number; now: number }): FakePlayer {
+function makePlayer(
+  rng: Rng,
+  spec: { familyId: string; email: string; role: 'adult' | 'kid'; ageBand: AgeBand; createdAt: number; now: number },
+): FakePlayer {
   const { now, createdAt } = spec;
   const id = uuid(rng);
   const ageDays = Math.max(1, (now - createdAt) / DAY);
@@ -126,13 +190,22 @@ function makePlayer(rng: Rng, spec: { familyId: string; email: string; role: 'ad
     profile: {
       nickname: nickname(rng.int(1, 1e9)),
       ageBand: spec.ageBand,
-      locale: rng.weighted([['en', 6], ['es', 3], ['pt', 1]]),
+      locale: rng.weighted([
+        ['en', 6],
+        ['es', 3],
+        ['pt', 1],
+      ]),
       avatar: {
         body: spec.role === 'adult' ? 'tall' : spec.ageBand === 'little' ? 'small' : 'medium',
         skin: rng.pick(Object.keys(SKIN_TONES) as Array<keyof typeof SKIN_TONES>),
         hair: rng.pick(HAIR_STYLES),
         hairColor: rng.pick(Object.keys(HAIR_COLORS) as Array<keyof typeof HAIR_COLORS>),
-        aid: rng.weighted([['none', 8], ['glasses', 3], ['hearing-aid', 1], ['wheelchair', 1]]),
+        aid: rng.weighted([
+          ['none', 8],
+          ['glasses', 3],
+          ['hearing-aid', 1],
+          ['wheelchair', 1],
+        ]),
         color: rng.pick(['#f2784b', '#4d9de0', '#7fb069', '#e15554', '#8e6bbf', '#f0a32a']),
       },
     },
@@ -161,8 +234,18 @@ function makePlayer(rng: Rng, spec: { familyId: string; email: string; role: 'ad
     trades: rng.chance(0.3) ? rng.int(1, 6) : 0,
   });
   state.trail.outings = outings;
-  if (spec.role === 'adult') state.safety = { ...state.safety, purchases: rng.chance(0.4) ? 'on' : 'off', modes: { steps: true, stroll: true, gps: rng.chance(0.6) } };
-  const idle = rng.weighted([[0, 46], [1, 20], [rng.int(2, 6), 18], [rng.int(7, 60), 16]]);
+  if (spec.role === 'adult')
+    state.safety = {
+      ...state.safety,
+      purchases: rng.chance(0.4) ? 'on' : 'off',
+      modes: { steps: true, stroll: true, gps: rng.chance(0.6) },
+    };
+  const idle = rng.weighted([
+    [0, 46],
+    [1, 20],
+    [rng.int(2, 6), 18],
+    [rng.int(7, 60), 16],
+  ]);
   const lastSeen = Math.max(createdAt, now - idle * DAY);
   const lastDay = dayKey({ now: lastSeen, tz: TZ });
   return {
@@ -177,7 +260,14 @@ function makePlayer(rng: Rng, spec: { familyId: string; email: string; role: 'ad
     state,
     ledger: inventedLedger(rng, state, createdAt, now),
     signals: [],
-    devices: [{ id: uuid(rng), platform: rng.pick(['ios', 'android']), trust: rng.chance(0.93) ? 'verified' : 'basic', lastDay }],
+    devices: [
+      {
+        id: uuid(rng),
+        platform: rng.pick(['ios', 'android']),
+        trust: rng.chance(0.93) ? 'verified' : 'basic',
+        lastDay,
+      },
+    ],
   };
 }
 
@@ -189,9 +279,23 @@ function makeOrders(rng: Rng, players: readonly FakePlayer[], now: number): Orde
     const offer = rng.pick(family);
     const createdAt = Math.round(now - rng.next() ** 1.4 * Math.min(75 * DAY, now - buyer.createdAt));
     const old = now - createdAt > 2 * DAY;
-    const status = rng.weighted<OrderInfo['status']>([['granted', 80], ['refunded', 5], ['failed', 4], [old ? 'expired' : 'created', 9], [old ? 'granted' : 'paid', 2]]);
+    const status = rng.weighted<OrderInfo['status']>([
+      ['granted', 80],
+      ['refunded', 5],
+      ['failed', 4],
+      [old ? 'expired' : 'created', 9],
+      [old ? 'granted' : 'paid', 2],
+    ]);
     const provider: StoreProvider = buyer.devices[0]!.platform === 'ios' ? 'apple' : 'google';
-    return { id: uuid(rng), offerId: offer.id, forPlayerId: buyer.state.id, price: offer.price, status, createdAt, provider };
+    return {
+      id: uuid(rng),
+      offerId: offer.id,
+      forPlayerId: buyer.state.id,
+      price: offer.price,
+      status,
+      createdAt,
+      provider,
+    };
   }).sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -204,11 +308,26 @@ export function makeWorld(now: number, families = 58, seed = 20): World {
     const email = `parent${f + 1}@example.com`;
     const people: Array<['adult' | 'kid', AgeBand]> = [['adult', 'adult']];
     if (rng.chance(0.35)) people.push(['adult', 'adult']);
-    for (let k = rng.weighted([[1, 5], [2, 4], [3, 1]]); k > 0; k--) people.push(['kid', rng.pick(['little', 'kid', 'kid', 'tween'])]);
-    for (const [role, ageBand] of people) players.push(makePlayer(rng, { familyId, email, role, ageBand, createdAt, now }));
+    for (
+      let k = rng.weighted([
+        [1, 5],
+        [2, 4],
+        [3, 1],
+      ]);
+      k > 0;
+      k--
+    )
+      people.push(['kid', rng.pick(['little', 'kid', 'kid', 'tween'])]);
+    for (const [role, ageBand] of people)
+      players.push(makePlayer(rng, { familyId, email, role, ageBand, createdAt, now }));
   }
   const adults = players.filter((p) => p.role === 'adult');
-  rng.shuffle(adults).slice(0, 7).forEach((p, i) => addSignals(rng, p, i < 4 ? 3 : 2, now));
+  rng
+    .shuffle(adults)
+    .slice(0, 7)
+    .forEach((p, i) => {
+      addSignals(rng, p, i < 4 ? 3 : 2, now);
+    });
   for (const p of players) if (!p.signals.length && rng.chance(0.12)) addSignals(rng, p, 1, now);
   adults.at(-2)!.suspended = true;
   players.sort((a, b) => b.createdAt - a.createdAt);

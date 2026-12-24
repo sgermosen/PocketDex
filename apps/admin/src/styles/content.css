@@ -134,7 +134,9 @@
   overflow: hidden;
   padding: 0;
   color: var(--ink);
-  transition: box-shadow 0.15s, transform 0.15s;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .globe-card:hover {
@@ -228,4 +230,22 @@
 
 .card > ol + .story {
   margin-block: 16px 0;
+}
+
+/* ---- assets ---- */
+
+.asset-figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.size-cell {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.size-cell .nums {
+  text-align: right;
 }

@@ -7,15 +7,18 @@ import { hash32, Rng } from '@game/core';
 import type { Line } from '../geometry.ts';
 import { centroid, clipLine, clipRing, flat, flatRing, simplifyLine, simplifyRing } from '../geometry.ts';
 import type { Tile } from '../tile.ts';
-import { TILES } from '../tile.ts';
+import { frameOf, TILES } from '../tile.ts';
+import { letOthersWork } from '../turns.ts';
 import { Block, Side } from './block.ts';
 import type { Corner, River } from './lattice.ts';
 import { bridgeReach, CELL, cellsPerTile, eastLine, isRiver, northLine, river } from './lattice.ts';
-import { Plan } from './plan.ts';
 import type { Street } from './plan.ts';
+import { Plan } from './plan.ts';
 import { furnish, THEMES } from './themes.ts';
 
 export const TOWN_ATTRIBUTION = 'An invented town, not a real map';
+/** When the rules of the town changed last. The same tile is the same pack until then, so phones need it only once. */
+export const TOWN_DATE = Date.UTC(2026, 11, 24);
 
 const TOLERANCE = 0.8;
 
@@ -25,7 +28,7 @@ interface Placed<T> {
   what: T;
 }
 
-export function inventTown(tile: Tile, now: number): AtlasPack {
+export async function inventTown(tile: Tile): Promise<AtlasPack> {
   const n = cellsPerTile(tile.y);
   const west = tile.x * n;
   const north = tile.y * n;
@@ -38,6 +41,7 @@ export function inventTown(tile: Tile, now: number): AtlasPack {
   const firstLine = fits(tile.y - 1) ? north - 1 : north;
   const lastLine = fits(tile.y + 1) ? north + n : north + n - 1;
   for (let line = firstLine; line <= lastLine; line++) {
+    await letOthersWork();
     for (let column = west - 1; column <= west + n; column++) {
       const plan = new Plan();
       const corner = { n, column, line: line + 1 };
@@ -55,8 +59,11 @@ export function inventTown(tile: Tile, now: number): AtlasPack {
     pack.water(placeOf(corner), r.water);
     for (const bank of r.banks) pack.park(placeOf(corner), bank);
   }
-  for (const { at, what } of plans) pack.plan(at, what);
-  return { id: tile.id, origin: tile.origin, ...pack.out, attribution: TOWN_ATTRIBUTION, fetchedAt: now };
+  for (const [i, { at, what }] of plans.entries()) {
+    if (i % n === 0) await letOthersWork();
+    pack.plan(at, what);
+  }
+  return { id: tile.id, origin: tile.origin, ...pack.out, attribution: TOWN_ATTRIBUTION, fetchedAt: TOWN_DATE };
 }
 
 /** Main streets and rivers, each made once and shared by the neighbourhoods on both sides. */
@@ -73,7 +80,10 @@ class Net {
   /** The land between four main streets. corner is the one in the south-west. */
   block(corner: Corner): Block {
     const { n, column, line } = corner;
-    const [se, nw] = [{ n, column: column + 1, line }, { n, column, line: line - 1 }];
+    const [se, nw] = [
+      { n, column: column + 1, line },
+      { n, column, line: line - 1 },
+    ];
     const ne = { n, column: column + 1, line: line - 1 };
     const [south, north] = [this.east(corner), this.east(nw)];
     const [riverWest, riverEast] = [isRiver(corner), isRiver(se)];
@@ -175,7 +185,11 @@ class Packer {
       places.push({ walked, p });
     });
     places.sort((a, b) => a.walked - b.walked);
-    const line = simplifyLine(places.map((k) => k.p), TOLERANCE, (p) => fixed.has(p));
+    const line = simplifyLine(
+      places.map((k) => k.p),
+      TOLERANCE,
+      (p) => fixed.has(p),
+    );
     for (const part of clipLine(this.place(at, line), width, height)) {
       const p = flat(part);
       if (p.length >= 4) this.out.roads.push({ c, p });
@@ -206,7 +220,7 @@ class Packer {
 
   private area(list: number[][], at: Vec2, ring: Line): void {
     const placed = this.place(at, simplifyRing(ring, TOLERANCE));
-    const p = flatRing(clipRing(placed, this.tile.width, this.tile.height));
+    const p = flatRing(clipRing(placed, frameOf(this.tile)));
     if (p.length >= 6) list.push(p);
   }
 

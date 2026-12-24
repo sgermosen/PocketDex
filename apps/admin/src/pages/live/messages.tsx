@@ -1,8 +1,9 @@
 /** Announcements: the list, and the dialog that writes one. */
-import type { FormEvent } from 'react';
-import { useState } from 'react';
+
 import type { Announcement } from '@game/core';
 import { DAY } from '@game/core';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
 import { dateTime, timeZone } from '../../lib/format.ts';
 import { freeId, slug } from '../../lib/slug.ts';
 import { ANNOUNCEMENT_LIMITS } from '../../live/check.ts';
@@ -14,6 +15,7 @@ import { Card } from '../../ui/card.tsx';
 import { Dialog, DialogBody, DialogFoot } from '../../ui/dialog.tsx';
 import { TextArea, TextField } from '../../ui/field.tsx';
 import { Empty } from '../../ui/states.tsx';
+import { t as shared } from '../../ui/texts.ts';
 import type { PartProps } from './live.tsx';
 import { messageTexts as t } from './texts.ts';
 
@@ -48,7 +50,11 @@ export function Messages({ live, edit, canEdit }: PartProps & { canEdit: boolean
                 {canEdit && (
                   <div className="row" style={{ gap: 4 }}>
                     <IconButton icon="edit" label={`${t.edit}: ${a.title}`} onClick={() => setOpen(a)} />
-                    <IconButton icon="trash" label={`${t.remove}: ${a.title}`} onClick={() => edit((old) => ({ ...old, announcements: dropById(old.announcements, a.id) }))} />
+                    <IconButton
+                      icon="trash"
+                      label={`${t.remove}: ${a.title}`}
+                      onClick={() => edit((old) => ({ ...old, announcements: dropById(old.announcements, a.id) }))}
+                    />
                   </div>
                 )}
               </li>
@@ -80,9 +86,15 @@ const toField = (at: number): string => {
 };
 const fromField = (text: string): number => new Date(text).getTime();
 
-const lengthProblem = (text: string, max: number): string | undefined => (!text.trim() ? t.empty1 : text.length > max ? t.tooLong(max) : undefined);
+const lengthProblem = (text: string, max: number): string | undefined =>
+  !text.trim() ? t.empty1 : text.length > max ? t.tooLong(max) : undefined;
 
-function MessageDialog({ message, taken, onClose, onSave }: {
+function MessageDialog({
+  message,
+  taken,
+  onClose,
+  onSave,
+}: {
   message: Announcement | null;
   taken: readonly string[];
   onClose: () => void;
@@ -115,8 +127,21 @@ function MessageDialog({ message, taken, onClose, onSave }: {
         <DialogBody>
           <div className="message-form">
             <div className="stack">
-              <TextField label={t.fieldTitle} value={title} onChange={setTitle} max={ANNOUNCEMENT_LIMITS.title} error={shown.title} autoFocus />
-              <TextArea label={t.fieldBody} value={body} onChange={setBody} max={ANNOUNCEMENT_LIMITS.body} rows={5} error={shown.body} />
+              <TextField
+                label={t.fieldTitle}
+                value={title}
+                onChange={setTitle}
+                max={ANNOUNCEMENT_LIMITS.title}
+                error={shown.title}
+              />
+              <TextArea
+                label={t.fieldBody}
+                value={body}
+                onChange={setBody}
+                max={ANNOUNCEMENT_LIMITS.body}
+                rows={5}
+                error={shown.body}
+              />
               <div className="form-pair">
                 <TextField label={t.from} type="datetime-local" value={from} onChange={setFrom} error={shown.from} />
                 <TextField label={t.to} type="datetime-local" value={to} onChange={setTo} error={shown.to} />
@@ -133,7 +158,7 @@ function MessageDialog({ message, taken, onClose, onSave }: {
           </div>
         </DialogBody>
         <DialogFoot>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{shared.cancel}</Button>
           <Button kind="primary" type="submit">
             {t.save}
           </Button>

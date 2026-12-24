@@ -2,6 +2,7 @@ import { PASSWORD_LENGTH } from '@game/core';
 
 export const t = {
   title: 'Sign in',
+  console: 'Console',
   intro: 'For the people who look after the game.',
   email: 'Email',
   password: 'Password',
@@ -21,6 +22,7 @@ export const t = {
   need: 'Please fill this in.',
   badEmail: 'This does not look like an email address.',
   demoTitle: 'Demo accounts',
+  demoFresh: 'First visit',
   demoText: (code: string) => `Every role has one. The one-time code is always ${code}.`,
 
   welcome: 'Welcome',

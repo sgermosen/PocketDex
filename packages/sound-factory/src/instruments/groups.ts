@@ -135,7 +135,8 @@ export const softViolins: Instrument = (notes, seconds, random) => {
 function choir(vowel: Vowel, size: number, group: Group, breath: number): Instrument {
   return (notes, seconds, random) => {
     const voices = together(group, notes, seconds, random);
-    const air = pinkNoise(seconds, random.fork('air'));
+    // what one hears of the breath is up between the teeth, not down where the notes are
+    const air = highpass(pinkNoise(seconds, random.fork('air')), 900, 0.6);
     return both(voices, (side) => {
       // breath follows the loudness of the singers
       let level = 0;
@@ -162,7 +163,7 @@ const singers: Group = {
 export const choirOo = choir('oo', 1.18, singers, 0.9);
 export const choirAh = choir('ah', 1.15, singers, 0.7);
 /** Closed mouths, close to a sleeping child. */
-export const humming = choir('mm', 1.05, { ...singers, people: 4, attack: 0.28, letGo: 0.45 }, 0.35);
+export const humming = choir('mm', 1.05, { ...singers, people: 4, attack: 0.28, letGo: 0.45 }, 0.15);
 
 /** Wet fingers on the rims of glasses: slow, pure and slightly unsteady. */
 export const singingGlasses: Instrument = (notes, seconds, random) => {

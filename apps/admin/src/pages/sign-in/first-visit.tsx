@@ -16,7 +16,10 @@ const STEPS: readonly Step[] = ['password', 'app', 'codes'];
 export const needsFirstSteps = (session: { needsOtpSetup: boolean; needsPasswordChange?: boolean }): boolean =>
   session.needsOtpSetup || session.needsPasswordChange === true;
 
-export function FirstVisit({ password, onDone }: {
+export function FirstVisit({
+  password,
+  onDone,
+}: {
   /** Typed on the sign-in page a moment ago. Not known after a reload. */
   password: string | undefined;
   onDone: () => void;
@@ -58,7 +61,9 @@ export function FirstVisit({ password, onDone }: {
           const state = s === step ? 'now' : STEPS.indexOf(step) > i ? 'done' : 'later';
           return (
             <li key={s} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
-              <span className="step-mark">{state === 'done' ? <Icon name="check" size={14} weight={2.6} /> : i + 1}</span>
+              <span className="step-mark">
+                {state === 'done' ? <Icon name="check" size={14} weight={2.6} /> : i + 1}
+              </span>
               {t.steps[i]}
             </li>
           );

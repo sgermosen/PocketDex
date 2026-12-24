@@ -113,7 +113,14 @@ describe('what a child may walk on', () => {
 describe('the conversion', () => {
   it('makes an empty but valid pack from nothing', async () => {
     const pack = await convert(village());
-    expect(pack).toMatchObject({ id: tile.id, origin: tile.origin, roads: [], buildings: [], attribution: OSM_ATTRIBUTION, fetchedAt: 5 });
+    expect(pack).toMatchObject({
+      id: tile.id,
+      origin: tile.origin,
+      roads: [],
+      buildings: [],
+      attribution: OSM_ATTRIBUTION,
+      fetchedAt: 5,
+    });
     expect(pack.attribution).toContain('© OpenStreetMap contributors');
     expect(pack.attribution).toContain('openstreetmap.org/copyright');
   });
@@ -157,12 +164,35 @@ describe('the conversion', () => {
   it('puts parks together from pieces and leaves holes open', async () => {
     const v = village()
       .multipolygon({ leisure: 'park' }, [
-        { role: 'outer', points: [[0, 1000], [300, 1000], [300, 1300]] },
-        { role: 'outer', points: [[0, 1000], [0, 1300], [300, 1300]] },
+        {
+          role: 'outer',
+          points: [
+            [0, 1000],
+            [300, 1000],
+            [300, 1300],
+          ],
+        },
+        {
+          role: 'outer',
+          points: [
+            [0, 1000],
+            [0, 1300],
+            [300, 1300],
+          ],
+        },
         { role: 'inner', points: rectangle([100, 1100], 100, 100) },
       ])
       // not closed: a piece is missing
-      .multipolygon({ leisure: 'park' }, [{ role: 'outer', points: [[600, 1000], [900, 1000], [900, 1300]] }])
+      .multipolygon({ leisure: 'park' }, [
+        {
+          role: 'outer',
+          points: [
+            [600, 1000],
+            [900, 1000],
+            [900, 1300],
+          ],
+        },
+      ])
       .field({ leisure: 'garden' }, [2000, 2000], 30, 30)
       .field({ leisure: 'park', access: 'private' }, [2500, 2000], 300, 300);
     const { parks } = await convert(v);
@@ -203,12 +233,16 @@ describe('the conversion', () => {
     expect(covers(water, 100, 3500)).toBe(false);
     expect(covers(water, 4200, 1200)).toBe(false);
 
-    const { water: west } = await convert(village().way({ natural: 'coastline' }, [2000, H + 300], [2100, 4000], [2000, -300]));
+    const { water: west } = await convert(
+      village().way({ natural: 'coastline' }, [2000, H + 300], [2100, 4000], [2000, -300]),
+    );
     expect(covers(west, 100, 100)).toBe(true);
     expect(covers(west, 100, H - 100)).toBe(true);
     expect(covers(west, 3000, 4000)).toBe(false);
 
-    const { water: onlyIsland } = await convert(village().way({ natural: 'coastline' }, ...rectangle([4000, 1000], 500, 500)));
+    const { water: onlyIsland } = await convert(
+      village().way({ natural: 'coastline' }, ...rectangle([4000, 1000], 500, 500)),
+    );
     expect(filledArea(onlyIsland[0]!)).toBeCloseTo(W * H - 500 * 500, -3);
     // two bays that touch opposite borders
     const { water: bays } = await convert(
@@ -282,10 +316,38 @@ describe('the conversion', () => {
   });
 });
 
+describe('a lake that is much bigger than the tile', () => {
+  it('is cut out quickly, with the islands that are here and without those far away', async () => {
+    const circle = (x: number, y: number, radius: number, corners: number): Array<[number, number]> =>
+      Array.from({ length: corners + 1 }, (_, i) => {
+        const turn = ((i % corners) / corners) * 2 * Math.PI;
+        return [x + radius * Math.cos(turn), y + radius * Math.sin(turn)];
+      });
+    const islands: Array<{ role: 'inner'; points: Array<[number, number]> }> = [];
+    for (let i = 0; i < 40; i++) {
+      for (let k = 0; k < 40; k++)
+        islands.push({ role: 'inner', points: circle(-30_000 + 1800 * i, -30_000 + 1800 * k, 60, 24) });
+    }
+    const v = village().multipolygon({ natural: 'water' }, [
+      { role: 'outer', points: circle(5000, 5000, 40_000, 3000) },
+      ...islands,
+    ]);
+    const { water } = await convert(v);
+    expect(water).toHaveLength(1);
+    const here = islands.filter(
+      ({ points: [p] }) => p![0] > 0 && p![0] < tile.width && p![1] > 0 && p![1] < tile.height,
+    );
+    expect(here.length).toBeGreaterThan(20);
+    const land = here.length * Math.PI * 60 ** 2;
+    expect(Math.abs(filledArea(water[0]!) / (tile.areaKm2 * 1e6 - land) - 1)).toBeLessThan(0.001);
+    expect(water[0]!.length / 2).toBeLessThan(here.length * 26 + 100);
+  });
+});
+
 describe('a dense city', () => {
   /** The invented town as OpenStreetMap data, with twice as many houses and a path beside every street. */
-  const metropolis = (): Village => {
-    const source = inventTown(tile, 0);
+  const metropolis = async (): Promise<Village> => {
+    const source = await inventTown(tile);
     const v = village();
     const spread = [
       [0, 0],
@@ -300,17 +362,18 @@ describe('a dense city', () => {
     }
     const highway = { major: 'primary', street: 'residential', path: 'footway' } as const;
     for (const { c, p } of source.roads) v.way({ highway: highway[c] }, ...path(p));
-    for (const { c, p } of source.roads) if (c === 'street') v.way({ highway: 'footway', footway: 'sidewalk' }, ...path(p, 4, 4));
+    for (const { c, p } of source.roads)
+      if (c === 'street') v.way({ highway: 'footway', footway: 'sidewalk' }, ...path(p, 4, 4));
     return v;
   };
 
   it('stays below the size limit and gives up the smallest houses first', async () => {
-    const v = metropolis();
+    const v = await metropolis();
     const pack = await convert(v);
     const bytes = gzipSync(JSON.stringify(pack)).length;
     expect(bytes).toBeLessThanOrEqual(1_500_000);
     expect(bytes).toBeGreaterThan(1_200_000);
-    const all = v.elements.flatMap((e) => (e.type === 'way' && e.tags?.['building'] ? 1 : [])).length;
+    const all = v.elements.flatMap((e) => (e.type === 'way' && e.tags?.building ? 1 : [])).length;
     expect(pack.buildings.length).toBeLessThan(all);
     expect(pack.buildings.length).toBeGreaterThan(20_000);
     const smallest = Math.min(...pack.buildings.map((b) => filledArea(b.p)));
@@ -322,13 +385,30 @@ describe('a dense city', () => {
     expect(gzipSync(JSON.stringify(tiny)).length).toBeLessThanOrEqual(200_000);
     expect(tiny.roads.some((r) => r.c === 'street')).toBe(true);
   }, 60_000);
+
+  it('gives up houses and streets, but never the lake and the park', async () => {
+    const v = village()
+      .field({ natural: 'water' }, [500, 500], 300, 300)
+      .field({ leisure: 'park' }, [2000, 500], 300, 300);
+    for (let i = 0; i < 400; i++)
+      v.field({ building: 'yes' }, [100 + 20 * (i % 40), 2000 + 20 * Math.floor(i / 40)], 12, 12);
+    v.way({ highway: 'residential' }, [100, 100], [3000, 100]);
+    const pack = await convert(v, 10);
+    expect(pack).toMatchObject({ roads: [], buildings: [] });
+    expect([pack.water.length, pack.parks.length]).toEqual([1, 1]);
+  });
 });
 
 describe('the question for the server', () => {
   it('asks for a whole tile with a margin and never for a place inside', () => {
     const query = overpassQuery(tile);
     expect(query).toMatch(/^\[out:json]\[timeout:60]\[bbox:(-?\d+\.\d{5},?){4}];/);
-    const [south, west, north, east] = /bbox:([^\]]+)/.exec(query)![1]!.split(',').map(Number) as [number, number, number, number];
+    const [south, west, north, east] = /bbox:([^\]]+)/.exec(query)![1]!.split(',').map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
     expect(south).toBeLessThan(tile.origin.lat);
     expect(tile.origin.lat - south).toBeCloseTo(100 / 111_320, 4);
     expect(west).toBeLessThan(tile.origin.lng);

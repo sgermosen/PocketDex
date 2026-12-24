@@ -123,6 +123,15 @@ export function createMixer(deps: MixerDeps): Mixer {
 
   // ---------------------------------------------------------------- music
 
+  /** Families who play without music do not pay for it with their battery. */
+  function playMusic(d: Deck): void {
+    const on = !paused && volumes.music > 0;
+    for (const voice of [d.base, d.layer]) {
+      if (!voice || voice.playing() === on) continue;
+      if (on) voice.play();
+      else voice.pause();
+    }
+  }
   function startDeck(id: MusicId, wonder: number): void {
     const source = deps.sounds(id)[0];
     if (!source) return;
@@ -137,8 +146,7 @@ export function createMixer(deps: MixerDeps): Mixer {
       wonderTarget: second ? wonder : 0,
     };
     applyMusic(deck);
-    deck.base.play();
-    deck.layer?.play();
+    playMusic(deck);
     decks.push(deck);
   }
 
@@ -246,7 +254,10 @@ export function createMixer(deps: MixerDeps): Mixer {
     },
     setVolumes(next) {
       volumes = { music: clamp(next.music), sounds: clamp(next.sounds) };
-      for (const d of decks) applyMusic(d);
+      for (const d of decks) {
+        applyMusic(d);
+        playMusic(d);
+      }
       for (const l of loops) l.voice.volume(clamp(l.volume * volumes.sounds * deps.gain(l.id)));
     },
     pause() {
@@ -254,19 +265,13 @@ export function createMixer(deps: MixerDeps): Mixer {
       paused = true;
       if (frame !== null) timers.clear(frame);
       frame = null;
-      for (const d of decks) {
-        d.base.pause();
-        d.layer?.pause();
-      }
+      for (const d of decks) playMusic(d);
       for (const l of loops) l.voice.pause();
     },
     resume() {
       // also repairs music that the system has stopped, for example during a call
       paused = false;
-      for (const d of decks) {
-        if (!d.base.playing()) d.base.play();
-        if (d.layer && !d.layer.playing()) d.layer.play();
-      }
+      for (const d of decks) playMusic(d);
       if (unlocked) for (const l of loops) if (!l.voice.playing()) l.voice.play();
       arrange();
     },

@@ -3,7 +3,13 @@ export const t = {
   text: 'Change the running game without an app update. Nothing reaches the families until you publish it.',
   textReadOnly: 'What is switched on in the running game right now. Editors can change it.',
   tabsLabel: 'Parts of the live configuration',
-  tabs: { festivals: 'Festivals', messages: 'Announcements', shop: 'Shop', creatures: 'Creatures', numbers: 'Numbers and switches' } as const,
+  tabs: {
+    festivals: 'Festivals',
+    messages: 'Announcements',
+    shop: 'Shop',
+    creatures: 'Creatures',
+    numbers: 'Numbers and switches',
+  } as const,
   version: (n: number): string => (n ? `Version ${n} is live` : 'Nothing has been changed so far'),
 
   // ---- the bar with unpublished changes
@@ -12,17 +18,23 @@ export const t = {
   discard: 'Discard',
   review: 'Review and publish',
   discardTitle: 'Discard your changes?',
-  discardEffects: { lost: (n: number): string => (n === 1 ? 'Your unpublished change is lost.' : `Your ${n} unpublished changes are lost.`), stays: 'The running game stays as it is.' },
+  discardEffects: {
+    lost: (n: number): string =>
+      n === 1 ? 'Your unpublished change is lost.' : `Your ${n} unpublished changes are lost.`,
+    stays: 'The running game stays as it is.',
+  },
   discardConfirm: 'Discard them',
   discarded: 'Your changes are gone. Everything is as published.',
 
   // ---- review
   reviewTitle: 'What changes in the running game',
   kinds: { added: 'New', removed: 'Removed', changed: 'Changed' } as const,
+  field: 'What',
   before: 'Now',
   after: 'Then',
   nothing: 'nothing',
-  errorsTitle: (n: number): string => (n === 1 ? 'One thing has to be solved first' : `${n} things have to be solved first`),
+  errorsTitle: (n: number): string =>
+    n === 1 ? 'One thing has to be solved first' : `${n} things have to be solved first`,
   warningsTitle: (n: number): string => (n === 1 ? 'Worth a second look' : `${n} things are worth a second look`),
   warningsRead: 'I have read this and want to publish anyway.',
   checkFine: 'The content check has found nothing wrong.',
@@ -45,7 +57,8 @@ export const t = {
   states: { running: 'Now', off: 'Switched off', over: 'Over', changed: 'Changed here', only: 'Only here' } as const,
   startsIn: (days: number): string => (days === 1 ? 'Tomorrow' : `In ${days} days`),
   notInYear: 'Not in this year',
-  overlap: (a: string, b: string, days: string): string => `"${a}" and "${b}" share ${days}. Wild creatures are then split between them.`,
+  overlap: (a: string, b: string, days: string): string =>
+    `"${a}" and "${b}" share ${days}. Wild creatures are then split between them.`,
   overlapTitle: 'Two festivals at the same time',
 
   // ---- a new festival
@@ -64,10 +77,16 @@ export const t = {
   goneText: 'It may have been deleted, or the address is wrong.',
   reset: 'Back to the shipped version',
   resetTitle: (name: string): string => `Reset "${name}"?`,
-  resetEffects: { goes: 'All live changes of this festival go into your list of unpublished changes as removed.', then: 'After publishing, families get the festival as it came with the app.' },
+  resetEffects: {
+    goes: 'All live changes of this festival go into your list of unpublished changes as removed.',
+    comes: 'After publishing, families get the festival as it came with the app.',
+  },
   delete: 'Delete',
   deleteTitle: (name: string): string => `Delete "${name}"?`,
-  deleteEffects: { goes: 'The festival disappears from the calendar when you publish.', rewards: 'What families have already earned stays with them.' },
+  deleteEffects: {
+    goes: 'The festival disappears from the calendar when you publish.',
+    rewards: 'What families have already earned stays with them.',
+  },
 
   words: 'Words',
   name: 'Name',
@@ -90,7 +109,8 @@ export const t = {
   creatures: 'Creatures and bonus',
   share: 'Share of wild creatures that belong to the festival',
   shareHint: 'The others are the usual creatures of the globe.',
-  shareNone: 'This festival has no creatures of its own. They always come with an app update, so its share stays at zero.',
+  shareNone:
+    'This festival has no creatures of its own. They always come with an app update, so its share stays at zero.',
   festivalCreatures: 'Its creatures',
   bonus: 'Bonus while it runs',
   bonusHint: '1 is as always, 1.5 gives half as much again.',
@@ -103,7 +123,18 @@ export const t = {
   accent: 'Accent colour',
   particles: 'In the air',
   asGlobe: 'as in the globe',
-  particleNames: { petals: 'Petals', snow: 'Snow', fireflies: 'Fireflies', bubbles: 'Bubbles', crumbs: 'Crumbs', confetti: 'Confetti', dust: 'Dust', stars: 'Stars', leaves: 'Leaves', rain: 'Rain' } as const,
+  particleNames: {
+    petals: 'Petals',
+    snow: 'Snow',
+    fireflies: 'Fireflies',
+    bubbles: 'Bubbles',
+    crumbs: 'Crumbs',
+    confetti: 'Confetti',
+    dust: 'Dust',
+    stars: 'Stars',
+    leaves: 'Leaves',
+    rain: 'Rain',
+  } as const,
 
   path: 'Path of quests',
   pathText: 'Families can do them in any order. The last one leads to the legend of the festival, if it has one.',
@@ -166,7 +197,8 @@ export const messageTexts = {
 
 export const shopTexts = {
   shortcuts: 'Sell rainy-day shortcuts',
-  shortcutsText: 'Cloud Rides and Lantern Keys for real money in the family store. Switch it off where the law does not allow paying to get further.',
+  shortcutsText:
+    'Cloud Rides and Lantern Keys for real money in the family store. Switch it off where the law does not allow paying to get further.',
   sections: {
     family: { title: 'Family store', text: 'Real money, only behind the parent gate.' },
     supplies: { title: 'Supplies', text: 'For buttons that families have earned.' },

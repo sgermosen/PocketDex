@@ -2,9 +2,9 @@
 import type { Rng, Vec2 } from '@game/core';
 import { distanceBetween } from '../geometry.ts';
 import type { Block, Side } from './block.ts';
+import { bend, roundTrip } from './curve.ts';
 import type { Plot } from './homes.ts';
 import { HOMES, Plots } from './homes.ts';
-import { bend, roundTrip } from './curve.ts';
 import type { Plan, Street } from './plan.ts';
 
 /** Soft outline around a middle, like a pond or a flower bed. */
@@ -91,7 +91,10 @@ export function park(plan: Plan, block: Block, rng: Rng, wishes: ParkWishes): vo
     plan.spot('park', round.curve.at(round.curve.length * rng.range(0.1, 0.4)));
   } else {
     // a meadow with a path straight through it
-    const [from, to] = [0.12, 0.6].map((share) => ({ street: round, walked: round.curve.length * share })) as [Joint, Joint];
+    const [from, to] = [0.12, 0.6].map((share) => ({ street: round, walked: round.curve.length * share })) as [
+      Joint,
+      Joint,
+    ];
     link(plan, from, to, rng);
     plan.spot('park', block.at(middle.x, middle.y));
   }
@@ -134,7 +137,8 @@ function bigPark(plan: Plan, block: Block, rng: Rng): void {
   link(plan, near(shore, 0.5, 0.35), near(pondPath, 0.58, 0.38), rng);
   link(plan, near(pondPath, 0.76, 0.24), near(walk, 0.8, 0.15), rng);
   for (const side of block.sides) {
-    const doors = side.length > 260 ? [rng.range(0.17, 0.27), rng.range(0.45, 0.55), rng.range(0.74, 0.83)] : [0.3, 0.7];
+    const doors =
+      side.length > 260 ? [rng.range(0.17, 0.27), rng.range(0.45, 0.55), rng.range(0.74, 0.83)] : [0.3, 0.7];
     for (const share of doors) doorOn(plan, side, share, walk, rng);
   }
   plan.spot('park', shore.curve.at(near(shore, 0.62, 0.66).walked));

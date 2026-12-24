@@ -15,3 +15,11 @@
    which rebuilds the page bundle when a file in src/ changed; `preview` uses it when it answers and falls back to its own browser otherwise.
    16 artists together then never use more than 2 pages. Draw previews cheaper where nobody sees a difference (1.5x instead of 2x, fewer shadow samples).
    Start it yourself when it works (detached, log in the scratchpad) and write the command here.
+
+## Note from the lead, 18:31 UTC
+
+Point 3 above is done, you need not build it: a warm shared engine runs on 127.0.0.1:8095 (outside the repository, it uses your `preview()` and `PagePool`
+with two pages and restarts itself a few seconds after a change in `packages/creature-factory/src` or `packages/glb/src`).
+Command for artists and for you: `/tmp/claude-0/s/876553793617/scratchpad/preview/look <id,id,...> <absolute picture.png> [--angles] [--clips] [--size 384]`.
+Name this command in `packages/content/looks/README.md` under "in this session", next to the normal `cli.ts preview`.
+What everybody waits for is still that README. Better a complete README now and three more kit parts later than the other way round.

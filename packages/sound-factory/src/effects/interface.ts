@@ -1,13 +1,13 @@
 /** Buttons, pages, rewards: the things that are heard a thousand times. Short, wooden, never in the way. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { mono, SAMPLE_RATE, samples, smooth } from '../dsp/basics.ts';
+import { mono, SAMPLE_RATE, smooth } from '../dsp/basics.ts';
 import { highpass, lowpass } from '../dsp/filters.ts';
 import { ring } from '../dsp/modes.ts';
 import type { Random } from '../dsp/random.ts';
 import type { SOUND_GROUPS } from '../ids.ts';
 import { choirAh, softViolins, strings } from '../instruments/groups.ts';
-import { claps, fingerSnap, triangle } from '../instruments/percussion.ts';
+import { claps, triangle } from '../instruments/percussion.ts';
 import { harp, pizzicato } from '../instruments/plucked.ts';
 import { celesta, glockenspiel, kalimba, marimba, musicBox, timpani } from '../instruments/struck.ts';
 import { clarinet, flute } from '../instruments/winds.ts';
@@ -256,9 +256,3 @@ export const interfaceSounds = {
       .done(160),
   ),
 } satisfies Record<(typeof SOUND_GROUPS)['interface'][number], Effect>;
-
-/** Used by other sounds that need a small dry snap of the fingers. */
-export const snap = (random: Random): Mono => {
-  const sound = fingerSnap([{ at: 0, length: 0.1, midi: 60, force: 0.6 }], 0.25, random);
-  return sound.left.slice(0, samples(0.2));
-};

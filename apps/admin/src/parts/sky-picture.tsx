@@ -1,7 +1,8 @@
 /** A little scene in the colours of a festival or a globe, so that nobody has to imagine them. */
+
+import type { RealmTheme } from '@game/core';
 import type { ReactElement } from 'react';
 import { useId } from 'react';
-import type { RealmTheme } from '@game/core';
 
 type Particles = RealmTheme['particles'];
 
@@ -52,7 +53,11 @@ function shape(kind: Particles, i: number): ReactElement {
   }
 }
 
-export function SkyPicture({ sky, particles, ground = NIGHT }: {
+export function SkyPicture({
+  sky,
+  particles,
+  ground = NIGHT,
+}: {
   sky: readonly [top: string, bottom: string];
   particles?: Particles | undefined;
   /** Left out: a silhouette against the evening sky. */
@@ -60,7 +65,12 @@ export function SkyPicture({ sky, particles, ground = NIGHT }: {
 }) {
   const skyId = useId();
   return (
-    <svg className="sky-picture" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg
+      className="sky-picture"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={sky[0]} />
@@ -70,7 +80,11 @@ export function SkyPicture({ sky, particles, ground = NIGHT }: {
       <rect width={WIDTH} height={HEIGHT} fill={`url(#${skyId})`} />
       {particles &&
         PLACES.map((p, i) => (
-          <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${particles === 'rain' ? 12 : p.turn}) scale(${p.size})`} opacity={0.9}>
+          <g
+            key={i}
+            transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${particles === 'rain' ? 12 : p.turn}) scale(${p.size})`}
+            opacity={0.9}
+          >
             {shape(particles, i)}
           </g>
         ))}

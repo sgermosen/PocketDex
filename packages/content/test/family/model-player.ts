@@ -32,7 +32,8 @@ export interface OutingNote {
   minutes: number;
   helped: number;
   newPages: number;
-  onSofa: boolean;
+  /** A round outside, an afternoon on the sofa, or a short visit to somebody who waits at home. */
+  kind: 'walk' | 'sofa' | 'visit';
 }
 
 export interface Diary {
@@ -66,6 +67,7 @@ export class ModelPlayer {
   now: number;
   /** 1 = first day. */
   day = 0;
+  outside: OutingNote['kind'] = 'walk';
   readonly diary: Diary = {
     outings: [], firstGlowUp: null, globes: {}, tries: {}, won: {}, earned: [], upkeep: [], wishes: [], pages: [], refused: {},
   };
@@ -106,7 +108,7 @@ export class ModelPlayer {
       if (e.amount > 0) add(d.earned, day, e.amount);
       else add(e.reason.startsWith('shop:') && this.isWish(e.reason.slice(5)) ? d.wishes : d.upkeep, day, -e.amount);
     }
-    if (e.type === 'glowup') d.firstGlowUp ??= Math.max(1, d.outings.length + (this.state.outing ? 1 : 0));
+    if (e.type === 'glowup') d.firstGlowUp ??= d.outings.filter((o) => o.kind !== 'visit').length;
     if (e.type === 'realm.cleared') d.globes[e.realm] = day;
     if (e.type === 'match.result') {
       d.tries[e.stage] = (d.tries[e.stage] ?? 0) + 1;
@@ -114,7 +116,7 @@ export class ModelPlayer {
     }
     if (e.type !== 'outing.ended') return;
     const { meters, activeMs, purified, newPages } = e.outing;
-    d.outings.push({ day, meters, minutes: activeMs / MINUTE, helped: purified.length, newPages, onSofa: false });
+    d.outings.push({ day, meters, minutes: activeMs / MINUTE, helped: purified.length, newPages, kind: this.outside });
   }
 
   /** Looks and dream pots are wishes that a family saves for. Treats and helpers belong to a normal week. */

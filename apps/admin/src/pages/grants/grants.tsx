@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { PendingGrant } from '@game/core';
+import { useState } from 'react';
 import { useClient, useSession } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf } from '../../hooks/use-route.ts';
@@ -39,25 +39,49 @@ export default function GrantsPage() {
             <ul className="stack">
               {grants.map((grant) => (
                 <li key={grant.id}>
-                  <GrantCard grant={grant} own={grant.requestedBy === email} onDecide={(approve) => setDecision({ grant, approve })} />
+                  <GrantCard
+                    grant={grant}
+                    own={grant.requestedBy === email}
+                    onDecide={(approve) => setDecision({ grant, approve })}
+                  />
                 </li>
               ))}
             </ul>
           ) : (
             <Card flush>
-              <Empty icon="gift" tone="good" title={t.emptyTitle} action={<ButtonLink href={hrefOf('players')}>{t.toPlayers}</ButtonLink>}>
+              <Empty
+                icon="gift"
+                tone="good"
+                title={t.emptyTitle}
+                action={<ButtonLink href={hrefOf('players')}>{t.toPlayers}</ButtonLink>}
+              >
                 {t.emptyText}
               </Empty>
             </Card>
           )
         }
       </LoadView>
-      {decision && <DecisionDialog {...decision} own={decision.grant.requestedBy === email} onClose={() => setDecision(null)} onDone={decided} />}
+      {decision && (
+        <DecisionDialog
+          {...decision}
+          own={decision.grant.requestedBy === email}
+          onClose={() => setDecision(null)}
+          onDone={decided}
+        />
+      )}
     </>
   );
 }
 
-function GrantCard({ grant, own, onDecide }: { grant: PendingGrant; own: boolean; onDecide: (approve: boolean) => void }) {
+function GrantCard({
+  grant,
+  own,
+  onDecide,
+}: {
+  grant: PendingGrant;
+  own: boolean;
+  onDecide: (approve: boolean) => void;
+}) {
   return (
     <article className="card request">
       <div className="grow stack" style={{ gap: 12 }}>
@@ -89,7 +113,13 @@ function GrantCard({ grant, own, onDecide }: { grant: PendingGrant; own: boolean
   );
 }
 
-function DecisionDialog({ grant, approve, own, onClose, onDone }: Decision & { own: boolean; onClose: () => void; onDone: () => void }) {
+function DecisionDialog({
+  grant,
+  approve,
+  own,
+  onClose,
+  onDone,
+}: Decision & { own: boolean; onClose: () => void; onDone: () => void }) {
   const client = useClient();
   const toast = useToast();
   return (

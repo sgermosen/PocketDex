@@ -1,7 +1,8 @@
 /** The path of quests of a festival: a list that opens one quest at a time for editing. */
-import { useState } from 'react';
-import type { EventDef, LiveConfig, QuestDef } from '@game/core';
+
 import { rawContent } from '@game/content';
+import type { EventDef, LiveConfig, QuestDef } from '@game/core';
+import { useState } from 'react';
 import { describeGrants } from '../../lib/grants.ts';
 import { describeObjective } from '../../lib/objectives.ts';
 import { festivalsOf } from '../../live/config.ts';
@@ -16,7 +17,12 @@ import { t } from './texts.ts';
 
 const ROOM = { title: 34, text: 90 } as const;
 
-export function QuestPath({ festival, live, onChange, canEdit }: {
+export function QuestPath({
+  festival,
+  live,
+  onChange,
+  canEdit,
+}: {
   festival: EventDef;
   live: LiveConfig;
   onChange: (festival: EventDef) => void;
@@ -24,7 +30,13 @@ export function QuestPath({ festival, live, onChange, canEdit }: {
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const quests = orderedQuests(festival);
-  const put = (quest: QuestDef): void => onChange(withQuests(festival, quests.map((q) => (q.id === quest.id ? quest : q))));
+  const put = (quest: QuestDef): void =>
+    onChange(
+      withQuests(
+        festival,
+        quests.map((q) => (q.id === quest.id ? quest : q)),
+      ),
+    );
   const add = (): void => {
     const taken = [...rawContent.quests, ...festivalsOf(rawContent, live).flatMap((e) => e.quests)].map((q) => q.id);
     const next = addQuest(festival, taken);
@@ -55,10 +67,36 @@ export function QuestPath({ festival, live, onChange, canEdit }: {
                   </div>
                   {canEdit && (
                     <div className="row" style={{ gap: 0 }}>
-                      <IconButton icon="up" label={`${t.moveUp}: ${quest.title}`} disabled={i === 0} onClick={() => onChange(moveQuest(festival, i, -1))} />
-                      <IconButton icon="down" label={`${t.moveDown}: ${quest.title}`} disabled={i === quests.length - 1} onClick={() => onChange(moveQuest(festival, i, 1))} />
-                      <IconButton icon="trash" label={`${t.removeQuest}: ${quest.title}`} onClick={() => onChange(withQuests(festival, quests.filter((q) => q !== quest)))} />
-                      <Button kind="quiet" small aria-expanded={open === quest.id} onClick={() => setOpen(open === quest.id ? null : quest.id)}>
+                      <IconButton
+                        icon="up"
+                        label={`${t.moveUp}: ${quest.title}`}
+                        disabled={i === 0}
+                        onClick={() => onChange(moveQuest(festival, i, -1))}
+                      />
+                      <IconButton
+                        icon="down"
+                        label={`${t.moveDown}: ${quest.title}`}
+                        disabled={i === quests.length - 1}
+                        onClick={() => onChange(moveQuest(festival, i, 1))}
+                      />
+                      <IconButton
+                        icon="trash"
+                        label={`${t.removeQuest}: ${quest.title}`}
+                        onClick={() =>
+                          onChange(
+                            withQuests(
+                              festival,
+                              quests.filter((q) => q !== quest),
+                            ),
+                          )
+                        }
+                      />
+                      <Button
+                        kind="quiet"
+                        small
+                        aria-expanded={open === quest.id}
+                        onClick={() => setOpen(open === quest.id ? null : quest.id)}
+                      >
                         {open === quest.id ? t.closeQuest : t.editQuest}
                       </Button>
                     </div>
@@ -76,11 +114,35 @@ export function QuestPath({ festival, live, onChange, canEdit }: {
   );
 }
 
-const QuestForm = ({ quest, festival, onChange }: { quest: QuestDef; festival: EventDef; onChange: (quest: QuestDef) => void }) => (
+const QuestForm = ({
+  quest,
+  festival,
+  onChange,
+}: {
+  quest: QuestDef;
+  festival: EventDef;
+  onChange: (quest: QuestDef) => void;
+}) => (
   <div className="quest-form stack">
-    <TextField label={t.questTitle} value={quest.title} max={ROOM.title} onChange={(title) => onChange({ ...quest, title })} autoFocus />
-    <TextArea label={t.questText} value={quest.text} max={ROOM.text} rows={2} onChange={(text) => onChange({ ...quest, text })} />
-    <ObjectiveEditor objective={quest.objective} festival={festival} onChange={(objective) => onChange({ ...quest, objective })} />
+    <TextField
+      label={t.questTitle}
+      value={quest.title}
+      max={ROOM.title}
+      onChange={(title) => onChange({ ...quest, title })}
+      autoFocus
+    />
+    <TextArea
+      label={t.questText}
+      value={quest.text}
+      max={ROOM.text}
+      rows={2}
+      onChange={(text) => onChange({ ...quest, text })}
+    />
+    <ObjectiveEditor
+      objective={quest.objective}
+      festival={festival}
+      onChange={(objective) => onChange({ ...quest, objective })}
+    />
     <fieldset>
       <legend className="field-label" style={{ marginBottom: 8 }}>
         {t.rewards}

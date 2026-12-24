@@ -1,11 +1,26 @@
 /** A quiet evening inside a glass globe: the picture next to the sign-in form. Drawn by hand, no image file. */
 
 const STARS: ReadonlyArray<[x: number, y: number, r: number]> = [
-  [150, 118, 1.8], [196, 82, 1.3], [248, 104, 2.1], [300, 74, 1.4], [336, 128, 1.8], [118, 176, 1.3],
-  [284, 150, 1.2], [372, 178, 1.5], [214, 142, 1.1], [168, 196, 1.2], [346, 208, 1.1], [240, 60, 1.1],
+  [150, 118, 1.8],
+  [196, 82, 1.3],
+  [248, 104, 2.1],
+  [300, 74, 1.4],
+  [336, 128, 1.8],
+  [118, 176, 1.3],
+  [284, 150, 1.2],
+  [372, 178, 1.5],
+  [214, 142, 1.1],
+  [168, 196, 1.2],
+  [346, 208, 1.1],
+  [240, 60, 1.1],
 ];
 const FIREFLIES: ReadonlyArray<[x: number, y: number]> = [
-  [142, 262], [188, 236], [318, 246], [356, 282], [226, 268], [286, 228],
+  [142, 262],
+  [188, 236],
+  [318, 246],
+  [356, 282],
+  [226, 268],
+  [286, 228],
 ];
 
 export function GlobePicture() {
@@ -54,13 +69,35 @@ export function GlobePicture() {
         <path d="M196 408c10-46 26-74 44-96 18 22 34 50 44 96z" fill="#f0d9a8" opacity="0.16" />
         <Walkers />
         {FIREFLIES.map(([x, y], i) => (
-          <circle key={`${x}-${y}`} className="firefly" style={{ animationDelay: `${i * 0.7}s` }} cx={x} cy={y} r="2.6" fill="#ffe2a0" />
+          <circle
+            key={`${x}-${y}`}
+            className="firefly"
+            style={{ animationDelay: `${i * 0.7}s` }}
+            cx={x}
+            cy={y}
+            r="2.6"
+            fill="#ffe2a0"
+          />
         ))}
       </g>
 
       <circle cx="240" cy="206" r="168" fill="none" stroke="#bfe6f0" strokeOpacity="0.5" strokeWidth="2.5" />
-      <path d="M112 168a136 136 0 0 1 74-84" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="7" strokeLinecap="round" fill="none" />
-      <path d="M104 196a138 138 0 0 1 2-10" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path
+        d="M112 168a136 136 0 0 1 74-84"
+        stroke="#ffffff"
+        strokeOpacity="0.55"
+        strokeWidth="7"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M104 196a138 138 0 0 1 2-10"
+        stroke="#ffffff"
+        strokeOpacity="0.55"
+        strokeWidth="7"
+        strokeLinecap="round"
+        fill="none"
+      />
     </svg>
   );
 }

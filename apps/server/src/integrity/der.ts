@@ -46,7 +46,8 @@ export function encodeOid(oid: string): Buffer {
   const bytes = [a * 40 + b];
   for (const part of rest) {
     const digits = [part % 128];
-    for (let left = Math.floor(part / 128); left > 0; left = Math.floor(left / 128)) digits.unshift((left % 128) | 0x80);
+    for (let left = Math.floor(part / 128); left > 0; left = Math.floor(left / 128))
+      digits.unshift((left % 128) | 0x80);
     bytes.push(...digits);
   }
   return Buffer.from(bytes);

@@ -73,7 +73,7 @@ if [ "$stage" = production ]; then
   [ -n "$(value APPLE_TEAM_ID)$(value GOOGLE_CERT_SHA256)" ] || note "APPLE_... and GOOGLE_... in infra/production.env"
   [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect"
   [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud"
-  [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section \"Backups and restore\""
+  [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"
 fi
 [ "$missing" = 1 ] || echo '  nothing, you can start it'
 echo

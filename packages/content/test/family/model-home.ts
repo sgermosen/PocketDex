@@ -26,9 +26,13 @@ const NEST_EGG = 100;
 export function atHome(p: ModelPlayer): void {
   collect(p);
   garden(p);
-  feed(p);
-  grow(p);
-  cheer(p);
+  // whoever has just opened a new stage has a look at what it asks for
+  for (let before = ''; before !== p.stage()?.def.id; ) {
+    before = p.stage()?.def.id ?? '';
+    feed(p);
+    grow(p);
+    cheer(p);
+  }
   shop(p);
   collect(p);
   p.run({ type: 'creature.buddy', uid: nextToGlow(p)?.uid ?? strongest(p)[0]?.uid ?? null });
@@ -73,7 +77,8 @@ function nextToGlow(p: ModelPlayer): Creature | undefined {
 
 function feed(p: ModelPlayer): void {
   const next = nextToGlow(p);
-  const guests = [...(next ? [next] : []), ...strongest(p).slice(0, 4)];
+  const asked = p.goals().some((o) => o.kind === 'feed');
+  const guests = [...(next ? [next] : []), ...strongest(p).slice(0, asked ? 8 : 4)];
   for (const { uid, speciesId } of guests) {
     for (let i = 0; i < C.feedPerDay; i++) {
       const c = p.state.creatures[uid]!;

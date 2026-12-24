@@ -94,7 +94,11 @@ export function simplifyLine<P extends Vec2>(line: readonly P[], tolerance: numb
   const stays = new Uint8Array(line.length);
   stays[0] = 1;
   stays[line.length - 1] = 1;
-  if (keep) line.forEach((p, i) => keep(p) && (stays[i] = 1));
+  if (keep) {
+    line.forEach((p, i) => {
+      if (keep(p)) stays[i] = 1;
+    });
+  }
   const open: Array<[number, number]> = [];
   let start = 0;
   for (let i = 1; i < line.length; i++) {
@@ -165,14 +169,14 @@ export function clipLine(line: Line, width: number, height: number): Vec2[][] {
   return parts;
 }
 
-/** Part of a ring inside the rectangle (Sutherland-Hodgman). Several parts stay connected along the border. */
-export function clipRing(ring: Line, width: number, height: number): Vec2[] {
-  if (ring.every((p) => p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height)) return [...ring];
+/** Part of a ring inside a box (Sutherland-Hodgman). Several parts stay connected along the border. */
+export function clipRing(ring: Line, { left, bottom, right, top }: Box): Vec2[] {
+  if (ring.every((p) => p.x >= left && p.y >= bottom && p.x <= right && p.y <= top)) return [...ring];
   const borders: Array<[inside: (p: Vec2) => number, axis: 'x' | 'y', at: number]> = [
-    [(p) => p.x, 'x', 0],
-    [(p) => width - p.x, 'x', width],
-    [(p) => p.y, 'y', 0],
-    [(p) => height - p.y, 'y', height],
+    [(p) => p.x - left, 'x', left],
+    [(p) => right - p.x, 'x', right],
+    [(p) => p.y - bottom, 'y', bottom],
+    [(p) => top - p.y, 'y', top],
   ];
   let out: Vec2[] = [...ring];
   for (const [inside, axis, at] of borders) {
@@ -198,9 +202,7 @@ export function clipRing(ring: Line, width: number, height: number): Vec2[] {
 
 /** A point well inside a ring, also for crescents and rings with a cut: the middle of the widest gap of a few rows. */
 export function innerPoint(ring: Line): Vec2 {
-  const ys = ring.map((p) => p.y);
-  const low = Math.min(...ys);
-  const high = Math.max(...ys);
+  const { bottom: low, top: high } = boxOf(ring);
   const middle = centroid(ring);
   let best = middle;
   let widest = 0;
@@ -220,7 +222,9 @@ export function innerPoint(ring: Line): Vec2 {
       best = { x: (crossings[i]! + crossings[i - 1]!) / 2, y };
     }
   }
-  return insideRing(middle, ring) && Math.min(high - low, widest) > 0 && distanceToRing(middle, ring) >= distanceToRing(best, ring)
+  return insideRing(middle, ring) &&
+    Math.min(high - low, widest) > 0 &&
+    distanceToRing(middle, ring) >= distanceToRing(best, ring)
     ? middle
     : best;
 }
@@ -243,6 +247,17 @@ export function boxOf(points: Line, margin = 0): Box {
     box.top = Math.max(box.top, p.y);
   }
   return { left: box.left - margin, bottom: box.bottom - margin, right: box.right + margin, top: box.top + margin };
+}
+
+/** The box that two boxes share, if there is one. */
+export function sharedBox(a: Box, b: Box): Box | undefined {
+  const box = {
+    left: Math.max(a.left, b.left),
+    bottom: Math.max(a.bottom, b.bottom),
+    right: Math.min(a.right, b.right),
+    top: Math.min(a.top, b.top),
+  };
+  return box.left <= box.right && box.bottom <= box.top ? box : undefined;
 }
 
 /** Finds things near a place without looking at all of them. */

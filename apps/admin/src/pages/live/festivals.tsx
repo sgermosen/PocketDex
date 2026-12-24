@@ -1,8 +1,9 @@
 /** All festivals on the calendar of one year: when they run, which ones meet, and the switch of each. */
+
+import { rawContent } from '@game/content';
+import type { EventDef, LiveConfig } from '@game/core';
 import type { CSSProperties } from 'react';
 import { useMemo, useState } from 'react';
-import type { EventDef, LiveConfig } from '@game/core';
-import { rawContent } from '@game/content';
 import { go, hrefOf } from '../../hooks/use-route.ts';
 import { plural } from '../../lib/format.ts';
 import { byId, festivalsOf, putFestival, sameData, setMember } from '../../live/config.ts';
@@ -21,7 +22,12 @@ import type { PartProps } from './live.tsx';
 import { NewFestival } from './new-festival.tsx';
 import { t } from './texts.ts';
 
-const STATE_TONES: Record<FestivalState['kind'], BadgeTone> = { running: 'good', coming: 'plain', off: 'outline', over: 'outline' };
+const STATE_TONES: Record<FestivalState['kind'], BadgeTone> = {
+  running: 'good',
+  coming: 'plain',
+  off: 'outline',
+  over: 'outline',
+};
 
 export function StateBadge({ state }: { state: FestivalState }) {
   const text = state.kind === 'coming' ? t.startsIn(state.days) : t.states[state.kind];
@@ -74,11 +80,21 @@ export function Festivals({ live, edit, canEdit }: PartProps & { canEdit: boolea
         <div className="year">
           <div className="year-row year-head">
             <div className="row year-switch">
-              <IconButton icon="left" label={t.previousYear} disabled={year <= thisYear} onClick={() => setYear(year - 1)} />
+              <IconButton
+                icon="left"
+                label={t.previousYear}
+                disabled={year <= thisYear}
+                onClick={() => setYear(year - 1)}
+              />
               <strong className="nums" aria-live="polite">
                 {year}
               </strong>
-              <IconButton icon="right" label={t.nextYear} disabled={year >= thisYear + 5} onClick={() => setYear(year + 1)} />
+              <IconButton
+                icon="right"
+                label={t.nextYear}
+                disabled={year >= thisYear + 5}
+                onClick={() => setYear(year + 1)}
+              />
             </div>
             <div className="year-months" aria-hidden="true">
               {monthStarts(year).map((day, m) => (
@@ -109,11 +125,21 @@ export function Festivals({ live, edit, canEdit }: PartProps & { canEdit: boolea
 }
 
 const barColors = (festival: EventDef): CSSProperties => {
-  const [top, bottom] = festival.theme.sky ?? [festival.theme.accent ?? 'var(--chart-1)', festival.theme.accent ?? 'var(--chart-1)'];
+  const [top, bottom] = festival.theme.sky ?? [
+    festival.theme.accent ?? 'var(--chart-1)',
+    festival.theme.accent ?? 'var(--chart-1)',
+  ];
   return { background: `linear-gradient(90deg, ${top}, ${bottom})` };
 };
 
-function FestivalRow({ festival, stretches, year, live, now, onToggle }: {
+function FestivalRow({
+  festival,
+  stretches,
+  year,
+  live,
+  now,
+  onToggle,
+}: {
   festival: EventDef;
   stretches: YearRow['stretches'];
   year: number;
@@ -126,28 +152,26 @@ function FestivalRow({ festival, stretches, year, live, now, onToggle }: {
   const today = dayInYear(now, year);
   const percentOf = (day: number): string => `${(day / days) * 100}%`;
   const name = festival.name || festival.id;
-  const href = hrefOf('live', ['festivals', festival.id]);
   const last = stretches.at(-1);
-  const changed = byId(live.events, festival.id) && !sameData(byId(live.events, festival.id), byId(rawContent.events, festival.id));
+  const changed =
+    byId(live.events, festival.id) && !sameData(byId(live.events, festival.id), byId(rawContent.events, festival.id));
   return (
     <li className="year-row" data-off={!on || undefined}>
       <div className="year-name">
-        <a href={href}>{name}</a>
+        <a href={hrefOf('live', ['festivals', festival.id])}>{name}</a>
         <span className="muted">{windowText(festival.window)}</span>
       </div>
       <div className="year-track">
         {monthStarts(year).map((day) => (
           <span key={day} className="year-month" style={{ left: percentOf(day) }} />
         ))}
-        {today >= 0 && today < days && <span className="year-today" style={{ left: percentOf(today + 0.5) }} title={t.today} />}
+        {today >= 0 && today < days && (
+          <span className="year-today" style={{ left: percentOf(today + 0.5) }} title={t.today} />
+        )}
         {stretches.map((s) => (
-          <a
+          <span
             key={s.first}
             className="year-bar"
-            href={href}
-            tabIndex={-1}
-            aria-hidden="true"
-            title={`${name}: ${windowText(festival.window)}`}
             style={{ left: percentOf(s.first), width: percentOf(s.last - s.first + 1), ...barColors(festival) }}
           />
         ))}

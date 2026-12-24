@@ -13,7 +13,7 @@ RUN --mount=type=secret,id=ca_bundle,required=false \
 FROM postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
 COPY --from=age /go/bin/age /go/bin/age-keygen /usr/local/bin/
 COPY --chmod=0755 backup.sh /usr/local/bin/backup
-COPY fingerprint.sql /usr/local/share/backup/fingerprint.sql
+COPY fingerprint.sql forget.sql /usr/local/share/backup/
 # Everything runs as user "postgres", so the tool that changes users is not needed.
 RUN rm /usr/local/bin/gosu && install -d -o postgres -g postgres /backups
 USER postgres

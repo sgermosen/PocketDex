@@ -63,7 +63,10 @@ function newPhone(bend: Bend = {}): { keyId: string; attestation: string; key: I
   const certificate = certify(key, nonce, bend);
   const statement: CborInput = {
     fmt: bend.fmt ?? 'apple-appattest',
-    attStmt: { x5c: (bend.chain ?? ((leaf) => [leaf, intermediate.certificate]))(certificate), receipt: Buffer.from('receipt') },
+    attStmt: {
+      x5c: (bend.chain ?? ((leaf) => [leaf, intermediate.certificate]))(certificate),
+      receipt: Buffer.from('receipt'),
+    },
     authData,
   };
   return { keyId: keyId.toString('base64'), attestation: cbor(statement).toString('base64'), key };
@@ -98,8 +101,14 @@ describe('App Attest: a new key', () => {
   it('may come from a development build only where that is allowed', () => {
     const bend = { aaguid: 'appattestdevelop' };
     expect(register(bend)).toEqual({ ok: false, reason: 'keys of development builds are not accepted' });
-    expect(register(bend, { environment: 'development' })).toMatchObject({ ok: true, key: { environment: 'development' } });
-    expect(register({}, { environment: 'development' })).toMatchObject({ ok: true, key: { environment: 'production' } });
+    expect(register(bend, { environment: 'development' })).toMatchObject({
+      ok: true,
+      key: { environment: 'development' },
+    });
+    expect(register({}, { environment: 'development' })).toMatchObject({
+      ok: true,
+      key: { environment: 'production' },
+    });
   });
 
   it('may carry extra data behind the key, as newer systems send it', () => {
@@ -118,15 +127,39 @@ describe('App Attest: a new key', () => {
     ['no nonce', 'certificate has no nonce', { nonce: null }],
     ['a wrong nonce', 'statement was made for another challenge', { nonce: Buffer.alloc(32) }],
     ['a nonce in another form', 'nonce has an unknown form', { nonceForm: (n) => der(0x30, octets(n)) }],
-    ['a number as nonce', 'nonce has an unknown form', { nonceForm: () => der(0x30, der(0xa1, der(0x02, Buffer.from([1])))) }],
+    [
+      'a number as nonce',
+      'nonce has an unknown form',
+      { nonceForm: () => der(0x30, der(0xa1, der(0x02, Buffer.from([1])))) },
+    ],
     ['a format of somebody else', 'not an App Attest statement', { fmt: 'packed' }],
     ['one certificate', 'certificate chain must have two entries', { chain: (leaf) => [leaf] }],
-    ['three certificates', 'certificate chain must have two entries', { chain: (leaf) => [leaf, intermediate.certificate, root.certificate] }],
-    ['a foreign root with the same name', 'certificate chain does not end at the trusted root', { leaf: { issuer: strangerCa }, chain: (leaf) => [leaf, strangerCa.certificate] }],
-    ['a certificate that somebody else signed', 'key certificate is not signed by the intermediate', { leaf: { issuer: strangerCa } }],
+    [
+      'three certificates',
+      'certificate chain must have two entries',
+      { chain: (leaf) => [leaf, intermediate.certificate, root.certificate] },
+    ],
+    [
+      'a foreign root with the same name',
+      'certificate chain does not end at the trusted root',
+      { leaf: { issuer: strangerCa }, chain: (leaf) => [leaf, strangerCa.certificate] },
+    ],
+    [
+      'a certificate that somebody else signed',
+      'key certificate is not signed by the intermediate',
+      { leaf: { issuer: strangerCa } },
+    ],
     ['a leaf that may sign others', 'certificate chain is not built correctly', { leaf: { ca: true } }],
-    ['a chain in the wrong order', 'certificate chain is not built correctly', { chain: (leaf) => [intermediate.certificate, leaf] }],
-    ['an expired certificate', 'certificate is not valid at this time', { leaf: { notBefore: NOW - 2 * YEAR, notAfter: NOW - YEAR } }],
+    [
+      'a chain in the wrong order',
+      'certificate chain is not built correctly',
+      { chain: (leaf) => [intermediate.certificate, leaf] },
+    ],
+    [
+      'an expired certificate',
+      'certificate is not valid at this time',
+      { leaf: { notBefore: NOW - 2 * YEAR, notAfter: NOW - YEAR } },
+    ],
     ['a certificate from the future', 'certificate is not valid at this time', { leaf: { notBefore: NOW + YEAR / 2 } }],
     ['another kind of key', 'unexpected key type', { leaf: { curve: 'P-384' } }],
     ['too little data', 'authenticator data is too short', { authData: (data) => data.subarray(0, 50) }],
@@ -146,7 +179,13 @@ describe('App Attest: a new key', () => {
   it('never makes the server stumble over rubbish', () => {
     const { keyId, attestation } = newPhone();
     const whole = Buffer.from(attestation, 'base64');
-    const rubbish = ['', '!!!', 'AAAA', cbor([1, 2]).toString('base64'), cbor({ fmt: 'apple-appattest' }).toString('base64')];
+    const rubbish = [
+      '',
+      '!!!',
+      'AAAA',
+      cbor([1, 2]).toString('base64'),
+      cbor({ fmt: 'apple-appattest' }).toString('base64'),
+    ];
     for (let i = 0; i < whole.length; i += 97) rubbish.push(whole.subarray(0, i).toString('base64'));
     for (const text of rubbish) {
       expect(attest().attestation({ keyId, attestation: text, challenge: CHALLENGE }).ok).toBe(false);
@@ -168,7 +207,11 @@ describe('App Attest: a signed request', () => {
   const { key } = registered;
   const requestHash = sha256('POST /v1/purchase');
 
-  const assertion = (counter: number, clientDataHash: Buffer, { appId = `${app.teamId}.${app.bundleId}`, signer = phone.key } = {}): string => {
+  const assertion = (
+    counter: number,
+    clientDataHash: Buffer,
+    { appId = `${app.teamId}.${app.bundleId}`, signer = phone.key } = {},
+  ): string => {
     const tail = Buffer.alloc(5);
     tail.writeUInt32BE(counter, 1);
     const authenticatorData = Buffer.concat([sha256(appId), tail]);
@@ -215,7 +258,12 @@ describe('App Attest: a signed request', () => {
       key,
     });
     expect(foreign).toEqual({ ok: false, reason: 'device registered another key' });
-    for (const text of ['', 'AAAA', cbor({ signature: Buffer.alloc(70) }).toString('base64'), cbor({ authenticatorData: Buffer.alloc(37) }).toString('base64')]) {
+    for (const text of [
+      '',
+      'AAAA',
+      cbor({ signature: Buffer.alloc(70) }).toString('base64'),
+      cbor({ authenticatorData: Buffer.alloc(37) }).toString('base64'),
+    ]) {
       expect(check(text).ok).toBe(false);
     }
     const short = cbor({ signature: Buffer.alloc(70), authenticatorData: Buffer.alloc(20) }).toString('base64');
@@ -236,7 +284,13 @@ describe('the pinned App Attest root', () => {
 describe('the CBOR reader', () => {
   it('reads what App Attest uses', () => {
     const value = decodeCbor(cbor({ a: 1, b: [2, 300, 'x'], c: Buffer.from('raw') }));
-    expect(value).toEqual(new Map<string, unknown>([['a', 1], ['b', [2, 300, 'x']], ['c', Buffer.from('raw')]]));
+    expect(value).toEqual(
+      new Map<string, unknown>([
+        ['a', 1],
+        ['b', [2, 300, 'x']],
+        ['c', Buffer.from('raw')],
+      ]),
+    );
   });
 
   it('refuses everything that is unclear', () => {
@@ -250,6 +304,7 @@ describe('the CBOR reader', () => {
       'a number in quotes': 'fb3ff0000000000000',
       'boxes in boxes in boxes': '81'.repeat(40),
     };
-    for (const [what, hex] of Object.entries(unclear)) expect(() => decodeCbor(Buffer.from(hex, 'hex')), what).toThrow();
+    for (const [what, hex] of Object.entries(unclear))
+      expect(() => decodeCbor(Buffer.from(hex, 'hex')), what).toThrow();
   });
 });
