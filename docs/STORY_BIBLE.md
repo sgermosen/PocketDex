@@ -205,7 +205,7 @@ hemispheres and in every culture.
 | 5 | `together-days` | 8 - 22 May | Together Days | Grandparents, big hugs, photo where someone blinks | 337-340 |
 | 6 | `long-light` | 14 - 30 Jun | Long Light | The longest and the shortest day, bonfires, late games in the street | 341-344 |
 | 7 | `moon-journey` | 10 - 27 Jul | The Moon's Journey | Cardboard rockets, courage, looking up | 345-348 |
-| 8 | `popsicle-parade` | 1 - 18 Aug | Popsicle Parade | Heat, water fights, melted things that still taste good | 349-352 |
+| 8 | `ice-pop-parade` | 1 - 18 Aug | Ice Pop Parade | Heat, water fights, melted things that still taste good | 349-352 |
 | 9 | `first-day-brave` | 25 Aug - 8 Sep | First-Day Brave | New shoes, new school, holding hands until the gate | 353-356 |
 | 10 | `harvest-thanks` | 12 - 28 Sep | Harvest of Thanks | Round moon, full tables, thank-you notes | 357-360 |
 | 11 | `kind-masks` | 20 Oct - 3 Nov | Night of Kind Masks | Costumes, remembering those who are gone, marigolds, soup | 361-364 |

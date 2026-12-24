@@ -19,7 +19,7 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the cardboard rocket
     boxtimist: {
-      moment: 'Nació diez minutos después de abrir el regalo grande, cuando todo el mundo estaba jugando con la caja.',
+      moment: 'Nació diez minutos después de abrir el regalo grande. El regalo, en un rincón. Y todo el mundo, jugando con la caja.',
       mischief: 'Se sienta en el pasillo, dice "soy un cohete" y espera el despegue.',
       gift: 'Dice que querer es volar. Y con eso ya tienes medio cohete.',
       askTogether: '¿En qué se puede convertir una caja vacía?',
@@ -44,7 +44,7 @@ export const festival: FestivalText = {
     moonalong: {
       // luna + al lado
       name: 'Lunalado',
-      moment: 'Nació en el asiento de atrás, cuando alguien miró por la ventana y dijo: "¡La luna viene a casa con nosotros!".',
+      moment: 'Nació de regreso a casa, cuando alguien gritó desde el asiento de atrás: "¡La luna nos está siguiendo!".',
       mischief: 'Sigue a todos los autos al mismo tiempo y se marea en las curvas.',
       gift: 'Te acompaña hasta la puerta, vayas por donde vayas.',
       askTogether: '¿Qué ve la luna cuando nos mira desde allá arriba?',

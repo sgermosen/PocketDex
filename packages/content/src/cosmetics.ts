@@ -58,7 +58,7 @@ export const cosmetics: CosmeticDef[] = [
   wear('pack', 'pack-jamjar', 'Jam Jar Backpack', 'Strawberry. Do not run.', 'shop'),
   wear('pack', 'pack-cloud', 'Cloud Backpack', 'Weighs less than nothing.', 'shop'),
   wear('pack', 'pack-suitcase', 'Attic Suitcase', 'Stickers from places nobody can find.', 'stage'),
-  wear('pack', 'pack-cooler', 'Popsicle Cooler', 'Everybody walks next to you in August.', 'event'),
+  wear('pack', 'pack-cooler', 'Ice Pop Cooler', 'Everybody walks next to you in August.', 'event'),
   wear('pack', 'pack-first-day', 'First-Day Satchel', 'Bigger than you. That is normal.', 'event'),
 
   // ---------------------------------------------------------------- lanterns

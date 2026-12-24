@@ -91,6 +91,11 @@ describe('the check refuses', () => {
       'is a festival present but no festival quest gives it',
     ],
     [
+      'a question about secrets',
+      (raw) => Object.assign(firstOf(raw), { askTogether: 'Which secret will you tell only me?' }),
+      'speaks about secrets',
+    ],
+    [
       'a favourite treat that is no treat',
       (raw) => Object.assign(firstOf(raw), { treat: 'wind-chime' }),
       'is not a treat',

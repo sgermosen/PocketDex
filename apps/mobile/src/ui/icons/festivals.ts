@@ -29,7 +29,7 @@ const palm = blob([[13, 41], [10.4, 33], [6.4, 27.4], [3.6, 23.4], [6.6, 20.8], 
 const palmTone = tone('#fb8fb4', { rim: '#8f2b62' });
 const rocketBody = 'M24 2.6C31.4 8.4 35 16.4 35 25.4C35 30 34 34 32.4 37H15.6C14 34 13 30 13 25.4C13 16.4 16.6 8.4 24 2.6Z';
 const satchel = box(6.4, 13, 35.2, 29, [6, 7]);
-const popsicle = 'M12 18C12 9.4 16.8 4.4 24 4.4S36 9.4 36 18V31Q36 35 32 35H16Q12 35 12 31Z';
+const icePop = 'M12 18C12 9.4 16.8 4.4 24 4.4S36 9.4 36 18V31Q36 35 32 35H16Q12 35 12 31Z';
 const mask = twin(24, [[24, 13.4], [32, 10.4], [43.4, 11.4], [44, 22], [38, 31.6], [29.6, 31.4], [24, 26.6]], 0.9);
 const umbrella = 'M3.4 26.4C3.4 13.4 12.6 5.4 24 5.4S44.6 13.4 44.6 26.4Q41 22.4 37.4 26.2Q34 22.4 30.8 26.2Q27.4 22.4 24 26.2Q20.6 22.4 17.2 26.2Q14 22.4 10.6 26.2Q7 22.4 3.4 26.4Z';
 
@@ -118,11 +118,11 @@ export const festivalIcons = {
     ...shine(22, 19.4, 1.4, 0.9),
     ...stroke('M17.4 32.4H30.6', T.coral.base, 2.6),
   ],
-  popsicle: [
+  'ice-pop': [
     ...solid(box(20.6, 33, 6.8, 13, 3), T.sand, { rim: 1.9, depth: 1.4 }),
-    ...solid(popsicle, T.pink, { depth: 3 }),
-    ...inside(popsicle, [...fill('M8 24Q14 21 20 24T32 24T44 24V40H8Z', '#ffd34f'), ...fill('M8 30.6Q14 27.6 20 30.6T32 30.6T44 30.6V40H8Z', '#8fce58')]),
-    ...stroke(popsicle, T.pink.rim, 2.1),
+    ...solid(icePop, T.pink, { depth: 3 }),
+    ...inside(icePop, [...fill('M8 24Q14 21 20 24T32 24T44 24V40H8Z', '#ffd34f'), ...fill('M8 30.6Q14 27.6 20 30.6T32 30.6T44 30.6V40H8Z', '#8fce58')]),
+    ...stroke(icePop, T.pink.rim, 2.1),
     ...stroke('M19.4 11.4V20M28.6 11.4V20', '#ffffff', 2.6, 0.8),
   ],
   satchel: [

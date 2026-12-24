@@ -175,7 +175,7 @@ export const globe: GlobeText = {
       moment: 'Nació la noche en que la linterna alumbró más que nunca. Alguien que siempre lo supo le había puesto baterías nuevas.',
       mischief: 'Vigila el pasillo en pantuflas de metal. Clanc. Clanc. Shhh. Clanc.',
       gift: 'Lo sabe todo, no dice nada y deja la puerta un poquito abierta.',
-      askTogether: '¿Qué secreto tuyo crees que yo ya sé?',
+      askTogether: '¿Qué crees que ya noté de ti, sin decir nada?',
       trick: 'Batería llena',
     },
 
