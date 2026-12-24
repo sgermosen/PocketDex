@@ -1,0 +1,25 @@
+# Add a festival
+
+A festival is a yearly window with four creatures that only come then and a path of five tasks. Reference:
+[`festivals/home-lights.ts`](../../packages/content/src/festivals/home-lights.ts).
+
+## Rules
+
+- About a *feeling* or the *sky*, never about a religion or one country, and right for both halves of the Earth.
+- Two to four weeks long. Finishable in three walks. Comes back every year, so nobody misses anything forever.
+- Four creatures: a family of two, a single, a legend. Five quests with `order` 1 to 5; the fifth one ends with `{ type: 'meet', speciesId: '<legend>' }`.
+- Rewards are things to wear, treats or story. Nothing that makes stronger.
+- Texts name the end date. No countdown, no "last chance".
+
+## Steps
+
+1. Copy the reference file to `festivals/<id>.ts`. Album numbers continue after the last one (`npm run content:check` prints it).
+2. Set `window: { start: 'MM-DD', end: 'MM-DD' }` for every year, or `{ from, to }` with full dates for a single time.
+3. Add it to `festivalModules` in [`festivals/index.ts`](../../packages/content/src/festivals/index.ts).
+4. Four toy recipes in `looks/creatures/`, see [ADD_A_CREATURE](ADD_A_CREATURE.md).
+5. Test it at any date: `npm run simulate -- --festival <id>`, or in the harness with the clock in the debug panel.
+
+## Without a release
+
+Operators can also create a festival in the admin console (*Live → Festivals*) with creatures that are already in the app. It is stored as live configuration, needs a
+second person's approval and reaches the phones within minutes.

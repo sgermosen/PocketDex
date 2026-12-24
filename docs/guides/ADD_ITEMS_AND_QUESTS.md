@@ -1,0 +1,14 @@
+# Add an item, a quest, clothes or an offer
+
+All of these are lists in `packages/content/src`. Copy a line, change it, run `npm run content:check`.
+
+| What | File | Watch out |
+|---|---|---|
+| Treat or helper | `items.ts` | `effect` must be one of the existing types. New kinds of effects are code in `packages/core` (`opus`) |
+| Daily, together or family quest | `quests.ts` | Something people can do in one walk. Never a time limit |
+| Hat, outfit, backpack, lantern | `cosmetics.ts` + `looks/avatar/<id>.json` | Needs a source: `shop`, `level`, `stage`, `event` or `pass` |
+| Ribbon, footprints, globe glass | `cosmetics.ts` | Only colours and an effect name that already exists |
+| Shelf for buttons | `offers.ts` | Buttons are earned only |
+| Family store (real money) | `offers.ts`, `section: 'family'` | Only looks, passes that end, or a `shortcut` with a daily limit. Read [ADR 006](../adr/006-honest-money.md). New product ids must also be created at Apple and Google, see [DEPLOYMENT](../DEPLOYMENT.md) |
+
+The checker refuses: random content for money, progress for money, shortcuts without a daily limit, words that push or shame.

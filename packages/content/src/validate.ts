@@ -195,6 +195,8 @@ export function validateContent(raw: RawContent): ContentProblem[] {
     objective(at, q.objective);
     grants(at, q.rewards);
   }
+  const sold = new Set(raw.offers.flatMap((o) => o.grants.flatMap((g) => (g.type === 'cosmetic' ? [g.id] : []))));
+  for (const c of raw.cosmetics) if ((c.source === 'shop' || c.source === 'pass') && !sold.has(c.id)) error(`cosmetic ${c.id}`, 'is a shop item but no offer contains it');
   for (const pool of raw.seedPools) if (!pool.species.length) error(`seed pool ${pool.id}`, 'is empty');
   for (const id of raw.starters) if (species.get(id)?.stage !== 1) error(`starter ${id}`, 'must be the first form of a family');
   return problems;

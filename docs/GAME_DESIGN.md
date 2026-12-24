@@ -178,8 +178,8 @@ monthly cap (10, at most 30) and no random content.
 
 | Offer | Price | Why it is fair |
 |---|---|---|
-| Outfits, lanterns, ribbons, globe skins | 1.99-4.99 | Only looks |
-| Keeper Pass, 30 days, **does not renew by itself** | 4.99 | Extra lantern room, one more pot, album themes |
+| Four special looks (two outfits, a lantern, a backpack) | 1.99-2.99 | Only looks. All other clothes cost buttons or are found |
+| Keeper Pass, 30 days, **does not renew by itself** | 4.99 | Ten more Light fit into the lantern, golden album pages, a golden lantern to keep. The Light still comes from walking |
 | **Rainy-Day Cloud Rides** | 1.99 | The "walk **or** pay" option: brings outer-ring creatures home and opens a walking gate. At most 2 a day, adds no metres to goals or Family Trail. One ride a week is free |
 | Supporter pack | 9.99 | Thanks for keeping the project open source |
 
