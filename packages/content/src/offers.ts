@@ -43,7 +43,7 @@ export const offers: OfferDef[] = [
 
   // --- family store (real money)
   ...Object.entries(FAMILY_LOOKS).map(([id, cents]) => look(id, 'family', { currency: 'real', cents })),
-  { id: 'keeper-pass-30', section: 'family', name: 'Keeper Pass, 30 days', description: 'Ten more Light in the lantern and golden album pages for 30 days. Ends by itself, never renews.', icon: 'keeper-pass', price: { currency: 'real', cents: 499 }, grants: [{ type: 'pass', days: 30 }, { type: 'cosmetic', id: 'lantern-golden' }] },
+  { id: 'keeper-pass-30', section: 'family', name: 'Keeper Pass, 30 days', description: 'For 30 days, the lantern has room for 10 more Light and the album has golden pages. Ends by itself, never renews.', icon: 'keeper-pass', price: { currency: 'real', cents: 499 }, grants: [{ type: 'pass', days: 30 }, { type: 'cosmetic', id: 'lantern-golden' }] },
   { id: 'cloud-rides-5', section: 'family', name: 'Rainy-Day Pack', description: 'Five Cloud Rides and two Lantern Keys for days when you cannot go out. At most two rides a day.', icon: 'cloud-ride', price: { currency: 'real', cents: 199 }, grants: [{ type: 'item', id: 'cloud-ride', qty: 5 }, { type: 'item', id: 'lantern-key', qty: 2 }], dailyCap: 1, shortcut: true },
   { id: 'supporter-pack', section: 'family', name: 'Friend of the Project', description: 'Thank you for keeping Mirabrilla open source. A knitted hat, a rainbow ribbon and a starry globe.', icon: 'supporter', price: { currency: 'real', cents: 999 }, grants: [{ type: 'cosmetic', id: 'hat-supporter' }, { type: 'cosmetic', id: 'ribbon-rainbow' }, { type: 'cosmetic', id: 'globe-starry' }], lifetimeCap: 1 },
 ];

@@ -16,3 +16,21 @@ npm run typecheck && npm test -- --project i18n && npm run content:check -- --la
 ```
 
 Good size for one task: one globe (40 creatures, five short texts each).
+
+## Words that are fixed in Spanish
+
+Neutral Latin American Spanish with "tú", understood on both sides of the ocean. No word that is rude somewhere.
+
+| English | Spanish | English | Spanish |
+|---|---|---|---|
+| Brumigo, Brumigos | Brumigo, Brumigos | lantern | farol (a "linterna" is a flashlight) |
+| the Mist, clear the Mist | la Bruma, despejar la Bruma | Keeper | Guardafarol |
+| charm, soft spot | encanto, debilidad | Light | Luz |
+| ribbon, duet ribbon | lazo, lazo a dúo | buttons, thread | botones, hilo |
+| magic globe, wishing well | globo mágico, pozo de los deseos | hearts, treat | corazones, golosina |
+| dream seed, dream pot | semilla de sueño, maceta de sueños | Glow-Up | Gran Brillo |
+| outing, cloud ride | paseo, viaje en nube | Cheer-Off | Duelo de Ánimos |
+| handshake | apretón de manos | stage, festival | etapa, festival |
+| wind chime | campanilla | do something together | con alguien que quieres |
+| Count Hurry, Rushlings | el Conde Prisas, Prisitas | Wick, Nana Mira, Tock | the same |
+| your grown-up | tu adulto | album | álbum |
