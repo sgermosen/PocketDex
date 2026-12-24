@@ -1,6 +1,6 @@
 import type { GltfAccessor, GltfBufferView, GltfJson, GltfMaterial, GltfTextureRef } from './json.ts';
 import type { GlbDocument, GlbMaterial, MeshPart } from './types.ts';
-import { CHUNK_BIN, CHUNK_JSON, FLOAT, MAGIC, U16, U32, U8 } from './json.ts';
+import { CHUNK_BIN, CHUNK_JSON, FLOAT, I16, MAGIC, U16, U32, U8 } from './json.ts';
 
 const VERTEX = 34962;
 const ELEMENT = 34963;
@@ -12,6 +12,9 @@ class Binary {
   private length = 0;
   readonly views: GltfBufferView[] = [];
   readonly accessors: GltfAccessor[] = [];
+  /** The same array used twice is stored once: masks of one face share their points, clips their time lines. */
+  private readonly known = new Map<ArrayBufferView, Map<string, number>>();
+  private stream: number | undefined;
 
   view(data: ArrayBufferView, target?: number): number {
     const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
@@ -23,10 +26,43 @@ class Binary {
     return this.views.length - 1;
   }
 
-  accessor(data: Float32Array | Uint8Array | Uint16Array | Uint32Array, type: GltfAccessor['type'], opts: { target?: number; normalized?: boolean; range?: boolean } = {}): number {
+  /** Appends to one common view: hundreds of small key frame tracks would cost more JSON than data. */
+  private append(data: ArrayBufferView): { bufferView: number; byteOffset: number } {
+    if (this.stream === undefined || this.stream !== this.views.length - 1) {
+      this.views.push({ buffer: 0, byteOffset: this.length, byteLength: 0 });
+      this.stream = this.views.length - 1;
+    }
+    const view = this.views[this.stream]!;
+    const byteOffset = this.length - view.byteOffset!;
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    const rest = (4 - (bytes.length % 4)) % 4;
+    this.chunks.push(bytes);
+    if (rest) this.chunks.push(new Uint8Array(rest));
+    this.length += bytes.length + rest;
+    view.byteLength = byteOffset + bytes.length;
+    return { bufferView: this.stream, byteOffset };
+  }
+
+  accessor(
+    data: Float32Array | Uint8Array | Uint16Array | Uint32Array | Int16Array,
+    type: GltfAccessor['type'],
+    opts: { target?: number; normalized?: boolean; range?: boolean; stream?: boolean } = {},
+  ): number {
+    const kinds = this.known.get(data) ?? new Map<string, number>();
+    this.known.set(data, kinds);
+    const kind = `${type} ${opts.target} ${opts.normalized}`;
+    const same = kinds.get(kind);
+    if (same !== undefined) return same;
+    kinds.set(kind, this.accessors.length);
     const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[type];
-    const componentType = data instanceof Float32Array ? FLOAT : data instanceof Uint32Array ? U32 : data instanceof Uint16Array ? U16 : U8;
-    const a: GltfAccessor = { bufferView: this.view(data, opts.target), componentType, count: data.length / size, type };
+    const componentType =
+      data instanceof Float32Array ? FLOAT
+      : data instanceof Uint32Array ? U32
+      : data instanceof Uint16Array ? U16
+      : data instanceof Int16Array ? I16
+      : U8;
+    const place = opts.stream ? this.append(data) : { bufferView: this.view(data, opts.target) };
+    const a: GltfAccessor = { ...place, componentType, count: data.length / size, type };
     if (!Number.isInteger(a.count)) throw new Error(`Accessor of type ${type} has ${data.length} values`);
     if (opts.normalized) a.normalized = true;
     if (opts.range) {
@@ -55,6 +91,9 @@ class Binary {
     return out;
   }
 }
+
+/** Turns need no more than 16 bits: the error is below a hundredth of a degree, the clips are half as big. */
+const shorts = (turns: Float32Array): Int16Array => Int16Array.from(turns, (v) => Math.round(Math.min(1, Math.max(-1, v)) * 32767));
 
 const ref = (index: number | undefined): GltfTextureRef | undefined => (index === undefined ? undefined : { index });
 
@@ -141,14 +180,15 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
     })),
     ...optional(doc.animations.length > 0, () => ({
       animations: doc.animations.map((a) => {
-        const times = new Map<Float32Array, number>(); // clips often share one time line
         return {
           name: a.name,
-          samplers: a.channels.map((c) => {
-            if (!times.has(c.times)) times.set(c.times, bin.accessor(c.times, 'SCALAR', { range: true }));
-            const type = c.path === 'rotation' ? 'VEC4' : c.path === 'weights' ? 'SCALAR' : 'VEC3';
-            return { input: times.get(c.times)!, output: bin.accessor(c.values, type), interpolation: c.interpolation ?? ('LINEAR' as const) };
-          }),
+          samplers: a.channels.map((c) => ({
+            input: bin.accessor(c.times, 'SCALAR', { range: true, stream: true }),
+            output:
+              c.path === 'rotation' ? bin.accessor(shorts(c.values), 'VEC4', { normalized: true, stream: true })
+              : bin.accessor(c.values, c.path === 'weights' ? 'SCALAR' : 'VEC3', { stream: true }),
+            interpolation: c.interpolation ?? ('LINEAR' as const),
+          })),
           channels: a.channels.map((c, i) => ({ sampler: i, target: { node: c.node, path: c.path } })),
         };
       }),

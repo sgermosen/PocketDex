@@ -18,7 +18,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born at breakfast, from the words "No school today!" A whole street cheered, and one grown-up said: "Oh."',
       mischief: 'Rings for break. After break it rings for break.',
       gift: 'Hands you a whole empty day and says: "Here. This one is yours."',
-      askTogether: 'What would we do with a whole day that nobody had planned?',
+      askTogether: 'What is the best thing you could hear at breakfast?',
       trick: ['fireworks', 'Long Break'],
     },
     {
@@ -26,7 +26,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born the day even the school bus stayed in bed, with a white duvet pulled up to its windows.',
       mischief: 'Snores with its windscreen wipers. Squeak, flop. Squeak, flop.',
       gift: 'Takes the long way past all the good hills, and waits until the last boot has been found.',
-      askTogether: 'If a bus could take us anywhere today, where would we get off?',
+      askTogether: 'Which seat do you always want on the bus, and why?',
       trick: ['snowfall', 'Shake the Duvet'],
     },
   ]),
@@ -36,9 +36,9 @@ export const species = inRealm('snowdrift-lane', 241, [
     {
       id: 'mittsing', name: 'Mittsing', tint: ['#d8433f', '#fff3e2'], mood: 'gloomy',
       moment: 'Born on a fence post, where somebody kind had put the lost mitten so that it could be found again.',
-      mischief: 'Waves at everyone. Most people wave back before they notice that it is a mitten.',
+      mischief: 'Asks every hand in the street: "Excuse me, are you the other one?"',
       gift: 'Warms one hand very well and tells the other one all about it.',
-      askTogether: 'If a lost mitten could talk, what would it say about its day?',
+      askTogether: 'Where do you think the other mitten is right now?',
       trick: ['dance', 'Fence Wave'],
     },
     {
@@ -71,11 +71,11 @@ export const species = inRealm('snowdrift-lane', 241, [
     },
     {
       id: 'sledward', name: 'Sledward', tint: ['#a86b3c', '#c9403a'],
-      moment: 'Born when the grown-up who had only come to watch sat down on the old sledge and said: "Just once."',
-      mischief: 'Has said "Just once" seventeen times today. It is ten in the morning.',
-      gift: 'Bows, says "After you", and knows every bump by name.',
-      askTogether: 'What do you always want to do "just once" more?',
-      trick: ['backflip', 'Just Once More'], needs: { when: 'walked1km' },
+      moment: 'Born on the fastest run of the day. First the sledge arrived, then the grown-up, and last of all the hat.',
+      mischief: 'Waits for you at the bottom and asks, very politely, where you have been.',
+      gift: 'Knows every bump by name and introduces you on the way down.',
+      askTogether: 'What was the fastest thing you were ever on?',
+      trick: ['backflip', 'Off Without You'], needs: { when: 'walked1km' },
     },
     {
       id: 'tobogganza', name: 'Tobogganza', tint: ['#e2593c', '#ffd05a'], daypart: 'day',
@@ -102,7 +102,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born the morning somebody ran out with the tea cosy on their head, and the teapot got the bobble hat.',
       mischief: 'Asks every guest whether the hat suits it. There is only one right answer.',
       gift: 'Pours so grandly that plain water feels like a party.',
-      askTogether: 'What is the strangest thing you ever wore on your head?',
+      askTogether: 'Which hat would suit you best: a crown, a saucepan or a tea cosy?',
       trick: ['splash', 'Grand Pour'],
     },
     {
@@ -118,9 +118,9 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ the long goodbye
   ...family({ element: 'cozy', mood: 'gloomy', seal: 'infinity', treat: 'rice-ball', ring: 1, daypart: 'dusk', build: 'sturdy' }, [
     {
-      id: 'gottagoose', name: 'Gottagoose', tint: ['#5d7f4e', '#d8c6ae'], rarity: 'uncommon',
+      id: 'coatinue', name: 'Coatinue', tint: ['#5d7f4e', '#d8c6ae'], rarity: 'uncommon',
       moment: 'Born on a sofa, when somebody slapped both knees, said "Right, we really must go", and nobody got up.',
-      mischief: 'Puts on its coat, tells one more story and takes the coat off again.',
+      mischief: 'Puts itself on, tells one more story and takes itself off again.',
       gift: 'Is always ready to leave and always glad to stay.',
       askTogether: 'How long does it take our family to say goodbye?',
       trick: ['shrink', 'Sit Down Again'],
@@ -148,7 +148,7 @@ export const species = inRealm('snowdrift-lane', 241, [
     {
       id: 'snowkay', name: 'Snowkay', tint: ['#8db255', '#f2f7ee'], mood: 'silly',
       moment: 'Born the day nine children shared three handfuls of snow, so the snowman was mostly lawn.',
-      mischief: 'Loses an arm, shrugs with the other one and says: "Snow-kay."',
+      mischief: 'Falls apart, says "Snow-kay!" and puts itself back together. Differently.',
       gift: 'Makes a whole winter out of three handfuls.',
       askTogether: 'What could a snowman have for a nose if there is no carrot?',
       trick: ['sneeze', 'Grass Sneeze'],
@@ -157,15 +157,15 @@ export const species = inRealm('snowdrift-lane', 241, [
       id: 'snowrious', name: 'Snowrious', tint: ['#eaf3fb', '#2f3a56'],
       moment: 'Born when everybody agreed on the carrot and nobody on the hat, so the snowman had to wear all four.',
       mischief: 'Does not laugh. Not even when a pigeon sits down on the top hat.',
-      gift: 'Stands guard in the dark, so that the garden is not alone.',
-      askTogether: 'Can you keep a straight face for ten seconds while I try to make you laugh?',
+      gift: 'Takes you completely seriously, even when it is about an invisible horse.',
+      askTogether: 'Can you keep a straight face while I try to make you laugh?',
       trick: ['wink', 'Secret Smile'], needs: { item: 'lone-mitten' },
     },
     {
       id: 'stubberg', name: 'Stubberg', tint: ['#98a1ab', '#e8743b'], ring: 1,
       moment: 'Born behind the supermarket, from the last grey heap of snow. It was still there when the ice-cream van came.',
       mischief: 'Refuses to melt. It has plans for the summer.',
-      gift: 'Keeps one cool, quiet corner for everybody who is too hot.',
+      gift: 'Is still there when all the others have gone. You can lean on it. Bring gloves.',
       askTogether: 'What are you really stubborn about?',
       trick: ['shrink', 'Not Melting'],
     },
@@ -243,16 +243,16 @@ export const species = inRealm('snowdrift-lane', 241, [
   ...family({ element: 'play', mood: 'jumpy', seal: 'zigzag', treat: 'jam-sandwich', ring: 0, build: 'sturdy' }, [
     {
       id: 'zipsqueak', name: 'Zipsqueak', tint: ['#1fa6a0', '#ffd23f'],
-      moment: 'Born when the snowsuit was finally zipped up to the chin, and somebody inside said: "I need the toilet."',
-      mischief: 'Cannot put its arms down and has to go through every door sideways.',
+      moment: 'Born when the snowsuit was finally zipped up to the chin, and somebody inside said: "My nose itches."',
+      mischief: 'Cannot reach its own nose. Please scratch it. A bit higher. No, to the left.',
       gift: 'Opens in two seconds when it really matters.',
-      askTogether: 'What did you remember exactly one minute too late?',
+      askTogether: 'Where does it always itch when your hands are full?',
       trick: ['sparks', 'Zip Zip Zip'],
     },
     {
-      id: 'pulloverload', name: 'Pulloverload', tint: ['#b5568f', '#f0c36b'], mood: 'grumpy',
+      id: 'woolcano', name: 'Woolcano', tint: ['#a94c86', '#ff9a4d'], mood: 'grumpy',
       moment: 'Born on the coldest morning of the year, when the thick jumper was gone and somebody wore all seven thin ones.',
-      mischief: 'Is much too warm and will not admit it. Tips over. Rolls home.',
+      mischief: 'Is boiling hot, itches in seven places and says: "I am fine."',
       gift: 'Always has one jumper too many, and it is always your size.',
       askTogether: 'How many jumpers could you wear at once? Shall we find out?',
       trick: ['split', 'Seven Layers'],
@@ -266,7 +266,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born in the washing machine, when one forgotten tissue made it snow on all the black trousers.',
       mischief: 'Falls into four hundred pieces and sits down on everything dark.',
       gift: 'Is there when your nose needs it, even if it has been through a lot.',
-      askTogether: 'What is in your pocket right now?',
+      askTogether: 'What went through our washing machine by mistake?',
       trick: ['snowfall', 'Pocket Blizzard'],
     },
     {
@@ -294,7 +294,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born at Grandma’s in the middle of winter, where everybody sat in T-shirts and she asked: "Is anybody cold?"',
       mischief: 'Feels a bit chilly, so YOU have to put on a cardigan.',
       gift: 'Dries your gloves, warms your plate and has already cut you an apple.',
-      askTogether: 'How can you tell that somebody loves you, without any words?',
+      askTogether: 'What does somebody do for you that feels like a hug?',
       trick: ['glow', 'Full Heat'],
     },
   ]),
@@ -302,9 +302,9 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ the first snowball
   ...family({ element: 'play', mood: 'silly', seal: 'circle', treat: 'marshmallow', ring: 1, build: 'zippy' }, [
     {
-      id: 'snowbody', name: 'Snowbody', tint: ['#e4effa', '#7b6fd0'],
+      id: 'splatrick', name: 'Splatrick', tint: ['#cbd6f7', '#6f5fc8'],
       moment: 'Born when the first snowball of the winter came from behind, and everybody looked at Grandma.',
-      mischief: 'Looks at the sky and whistles. Who threw that? Snowbody.',
+      mischief: 'Looks up at the sky, whistles, and hides two very wet mittens behind its back.',
       gift: 'Gets the whole family outside in one minute, even the one in slippers.',
       askTogether: 'Who in our family looks innocent and never is?',
       trick: ['peekaboo', 'Who Was That?'],
@@ -356,8 +356,8 @@ export const species = inRealm('snowdrift-lane', 241, [
     id: 'palmitten', name: 'Palmitten', tint: ['#3fa35b', '#ff7d5c'], rarity: 'epic',
     moment: 'Born in a town without winter, the day it snowed for one hour and everybody wore socks on their hands.',
     mischief: 'Shivers whenever somebody opens the fridge.',
-    gift: 'Gives you shade in summer and a spare mitten in winter.',
-    askTogether: 'What would you like to see again for the very first time?',
+    gift: 'Has a spare mitten for everybody who did not see the winter coming.',
+    askTogether: 'What could we wear on our hands if we had no gloves?',
     trick: ['confetti', 'Mitten Applause'],
   }),
 
@@ -372,7 +372,7 @@ export const species = inRealm('snowdrift-lane', 241, [
   }),
   ...legend({ element: 'frost', mood: 'scared', seal: 'star', treat: 'marshmallow', build: 'bright' }, {
     id: 'snowsolo', name: 'Snowsolo', tint: ['#9fd8ff', '#ffe08a'],
-    moment: 'Born high above a school, when one small flake let go, all alone, and a whole class ran to the window.',
+    moment: 'Born high above a school, when one small flake jumped, all alone, and a whole class ran to the window.',
     mischief: 'Falls as slowly as it can and keeps looking back to see if anybody is coming.',
     gift: 'Goes first. Then it turns round and waits for you.',
     askTogether: 'When did you go first, although nobody else dared?',
@@ -419,15 +419,15 @@ export const realm: RealmDef = {
       id: 'sl-01', title: 'Listen to the Snow', kind: 'walk',
       goals: [{ kind: 'walk', meters: 1300 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
-      intro: [{ speaker: 'wick', face: 'surprised', text: 'Snow eats every noise. I can hear my own flame! I sound like popcorn.' }],
-      rewards: [{ type: 'buttons', amount: 120 }, { type: 'item', id: 'cinnamon-star', qty: 3 }],
+      intro: [{ speaker: 'wick', face: 'surprised', text: 'Snow eats every noise. I can hear my own flame! It goes fff. I always thought it was more of a roar.' }],
+      rewards: [{ type: 'buttons', amount: 110 }, { type: 'item', id: 'cinnamon-star', qty: 3 }],
     },
     {
       id: 'sl-02', title: 'Knock on Every Heap', kind: 'purify',
       goals: [{ kind: 'purify', count: 3 }],
       bonus: [{ kind: 'feeling', count: 2 }, { kind: 'softspot', count: 3 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Here they hide in the snow until you are close. Say hello to every heap. Some heaps are just heaps.' }],
-      rewards: [{ type: 'thread', amount: 120 }, { type: 'item', id: 'cocoa-drop', qty: 3 }],
+      rewards: [{ type: 'thread', amount: 110 }, { type: 'item', id: 'cocoa-drop', qty: 3 }],
     },
     {
       id: 'sl-03', title: 'The Soup Pot Well', kind: 'well',
@@ -435,9 +435,9 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'walk', meters: 1500 }, { kind: 'feed', count: 3 }],
       intro: [
         { speaker: 'wick', face: 'surprised', text: 'A well that smells of soup! Who cooked it?' },
-        { speaker: 'nana', face: 'laughing', text: 'Everybody who walks past puts one carrot in. That is the whole recipe.' },
+        { speaker: 'nana', face: 'laughing', text: 'Everybody who walks past puts one carrot in. Nobody has ever seen the bottom.' },
       ],
-      rewards: [{ type: 'item', id: 'seed-bright', qty: 1 }, { type: 'buttons', amount: 120 }],
+      rewards: [{ type: 'item', id: 'seed-bright', qty: 1 }, { type: 'buttons', amount: 110 }],
     },
     {
       id: 'sl-04', title: 'Snow Goes in a Folder', kind: 'match',
@@ -453,7 +453,7 @@ export const realm: RealmDef = {
         { speaker: 'wick', face: 'laughing', text: 'He forgot his shovel! It is tiny, and there is a duck on it.' },
         { speaker: 'nana', face: 'calm', text: 'That was his when he was five. So he kept it. All these years.' },
       ],
-      rewards: [{ type: 'buttons', amount: 180 }, { type: 'thread', amount: 160 }, { type: 'item', id: 'lone-mitten', qty: 1 }],
+      rewards: [{ type: 'buttons', amount: 150 }, { type: 'thread', amount: 130 }, { type: 'item', id: 'lone-mitten', qty: 1 }],
     },
     {
       id: 'sl-05', title: 'Something Warm Inside', kind: 'care',
@@ -463,7 +463,7 @@ export const realm: RealmDef = {
         { speaker: 'wick', face: 'worried', text: 'Can a flame have cold feet? I am asking for a friend. The friend is me.' },
         { speaker: 'nana', face: 'calm', text: 'Do keep that single mitten, dear. Some friends need exactly one for their Glow-Up.' },
       ],
-      rewards: [{ type: 'item', id: 'picnic-blanket', qty: 1 }, { type: 'thread', amount: 160 }],
+      rewards: [{ type: 'item', id: 'picnic-blanket', qty: 1 }, { type: 'thread', amount: 130 }],
     },
     {
       id: 'sl-06', title: 'The Long Way Up', kind: 'walk',
@@ -478,7 +478,7 @@ export const realm: RealmDef = {
       goals: [{ kind: 'discover', count: 5 }],
       bonus: [{ kind: 'purify', count: 2, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'Every gold window is somebody’s kitchen. That one has pancakes. I am not looking. I am only glowing.' }],
-      rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 200 }],
+      rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],
     },
     {
       id: 'sl-08', title: 'The Twenty-Minute Winter', kind: 'match',
@@ -496,14 +496,14 @@ export const realm: RealmDef = {
         { speaker: 'rushling', face: 'happy', text: 'Sir, we have used up the fun. May we have another minute?' },
         { speaker: 'hurry', face: 'surprised', text: 'Two of my watches are frozen! Only four left! Must dash, while I still know how late I am!' },
       ],
-      rewards: [{ type: 'buttons', amount: 220 }, { type: 'item', id: 'seed-bright', qty: 1 }],
+      rewards: [{ type: 'buttons', amount: 190 }, { type: 'item', id: 'seed-bright', qty: 1 }],
     },
     {
       id: 'sl-09', title: 'Up to the Knee, Up to the Ears', kind: 'care',
       goals: [{ kind: 'glowup', count: 1 }],
       bonus: [{ kind: 'walk', meters: 1800 }, { kind: 'feed', count: 5 }],
       intro: [{ speaker: 'nana', face: 'proud', text: 'A small moment grows when you tell it again. Ask any grandpa about the snow in his day.' }],
-      rewards: [{ type: 'thread', amount: 300 }, { type: 'item', id: 'lone-mitten', qty: 2 }, { type: 'item', id: 'story-lamp', qty: 1 }],
+      rewards: [{ type: 'thread', amount: 210 }, { type: 'item', id: 'lone-mitten', qty: 2 }, { type: 'item', id: 'story-lamp', qty: 1 }],
     },
     {
       id: 'sl-10', title: 'One-Way Hill', kind: 'match',
@@ -522,14 +522,14 @@ export const realm: RealmDef = {
         { speaker: 'wick', face: 'happy', text: 'Quiet? Nice? A bit like a snow day?' },
         { speaker: 'hurry', face: 'sad', text: 'Must... dash. In a moment.' },
       ],
-      rewards: [{ type: 'buttons', amount: 260 }, { type: 'item', id: 'silver-thimble', qty: 1 }],
+      rewards: [{ type: 'buttons', amount: 210 }, { type: 'item', id: 'silver-thimble', qty: 1 }],
     },
     {
       id: 'sl-11', title: 'One Bag Each', kind: 'together',
       goals: [{ kind: 'together', count: 4 }, { kind: 'walk', meters: 2200 }],
       bonus: [{ kind: 'purify', count: 5 }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'She always brings twelve bags and never lets anybody help. So do not ask. Just take one.' }],
-      rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 260 }],
+      rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 210 }],
     },
     {
       id: 'sl-12', title: 'The Aunt at the Door', kind: 'guardian',
@@ -545,8 +545,8 @@ export const realm: RealmDef = {
         { speaker: 'wick', face: 'worried', text: 'She does not dare to ring. HER! Quick, everybody, louder than a doorbell!' },
       ],
       outro: [{ speaker: 'avalaunt', face: 'calm', text: 'Oh, my dears, your hands are like ice. Come here. Closer. I think I know that nose...' }],
-      rewards: [{ type: 'cosmetic', id: 'lantern-snowglobe' }, { type: 'buttons', amount: 500 }, { type: 'item', id: 'seed-grand', qty: 1 }],
-      bonusRewards: [{ type: 'thread', amount: 350 }, { type: 'item', id: 'sun-bottle', qty: 1 }],
+      rewards: [{ type: 'cosmetic', id: 'lantern-snowglobe' }, { type: 'buttons', amount: 440 }, { type: 'item', id: 'seed-grand', qty: 1 }],
+      bonusRewards: [{ type: 'thread', amount: 290 }, { type: 'item', id: 'sun-bottle', qty: 1 }],
     },
   ],
   props: [

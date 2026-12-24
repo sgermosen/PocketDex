@@ -14,10 +14,10 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['dance', 'Big Wobble'],
     },
     {
-      id: 'letgoose', name: 'Letgoose', tint: ['#f6f3ea', '#f28c3c'],
+      id: 'letgorilla', name: 'Letgorilla', tint: ['#85749c', '#ff9a5c'],
       moment: 'Born from the words "Yes, I am still holding you!", shouted from the far end of the street.',
-      mischief: 'Promises that it is holding on, and waves with both wings.',
-      gift: 'Runs along behind you with open wings, long after you need it.',
+      mischief: 'Promises that it is holding on, and waves with both arms.',
+      gift: 'Runs along behind you with open arms, long after you need it.',
       askTogether: 'What can you do today that you could not do last year?',
       trick: ['wink', 'Still Holding'], needs: { when: 'day' },
     },
@@ -26,7 +26,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       moment: 'Born when a small bicycle rode around the corner and did not look back. Somebody big waved anyway.',
       mischief: 'Rings its bell at parked cars, ducks and people who have already jumped aside.',
       gift: 'Rides ahead, looks around the corner, and comes back to tell you what is there.',
-      askTogether: 'If you could ride anywhere from our front door, where would you go?',
+      askTogether: 'What do you think is waiting around the next corner?',
       trick: ['float', 'No Hands!'], needs: { hearts: 4, when: 'walked1km' },
     },
   ]),
@@ -36,31 +36,31 @@ export const species = inRealm('hullabaloo-fair', 161, [
     {
       id: 'cardbeep', name: 'Cardbeep', tint: ['#c99a5f', '#ff5a4d'],
       moment: 'Born from one shoebox, two egg cartons, a whole roll of tape and the word "Beep".',
-      mischief: 'Answers every question with "Beep", especially "Did you brush your teeth?"',
+      mischief: 'Is asked to tidy up, blinks twice and says: "Does not compute."',
       gift: 'Understands you perfectly, even on days when you only want to say "Beep".',
       askTogether: 'If we built a robot, which job should it do first?',
       trick: ['sparks', 'Beep Beep Boop'],
     },
     {
       id: 'robstacle', name: 'Robstacle', tint: ['#b3834b', '#8fc7d9'], mood: 'grumpy',
-      moment: 'Born when the robot had to go to the toilet, and the costume had no door.',
-      mischief: 'Stands in the doorway with both arms out and has to be carried through sideways, like a wardrobe.',
-      gift: 'Has thought of everything now: a door, a window and a pocket for snacks.',
-      askTogether: 'Where did you once get stuck?',
-      trick: ['shrink', 'Squeeze Through'],
+      moment: 'Born at the school gate, when the robot wanted a goodbye hug and its arms did not bend.',
+      mischief: 'Stands in the hall with both arms out and lets nobody past without a hug.',
+      gift: 'Hugs you with all eight corners.',
+      askTogether: 'How does a robot hug? Can you show me?',
+      trick: ['hearts', 'Square Hug'],
     },
     {
-      id: 'boomerobot', name: 'Boomerobot', tint: ['#d8ae74', '#3f6fb5'], mood: 'sleepy', ring: 1,
+      id: 'stayborg', name: 'Stayborg', tint: ['#d8ae74', '#3f6fb5'], mood: 'sleepy', ring: 1,
       moment: 'Born on recycling day, when the old robot was carried out and, ten minutes later, carried back in.',
       mischief: 'Climbs out of the recycling at night, lies down in the hall and beeps in its sleep.',
       gift: 'Knows that nothing you made yourself is ever rubbish.',
-      askTogether: 'What did you make that we must never, ever throw away?',
+      askTogether: 'What always comes back, whatever we do?',
       trick: ['spin', 'There and Back'], needs: { hearts: 4, when: 'together' },
     },
   ]),
 
   // ------------------------------------------------------------ the school play
-  ...family({ element: 'shine', mood: 'shy', seal: 'star', treat: 'lemon-drop', ring: 1, build: 'bright' }, [
+  ...family({ element: 'shine', mood: 'shy', seal: 'star', treat: 'lemon-drop', ring: 0, build: 'bright' }, [
     {
       id: 'dramatree', name: 'Dramatree', tint: ['#5a9e4b', '#c98f52'], rarity: 'uncommon',
       moment: 'Born at the school play, when the third tree from the left saw its grandma and waved.',
@@ -70,12 +70,12 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['petals', 'Secret Wave'],
     },
     {
-      id: 'blankespeare', name: 'Blankespeare', tint: ['#d9d24f', '#fdfaf0'], rarity: 'rare', mood: 'scared',
+      id: 'blankespeare', name: 'Blankespeare', tint: ['#d9d24f', '#fdfaf0'], rarity: 'rare', mood: 'scared', ring: 1,
       moment: 'Born in the long silence after "O mighty king, I...", when the whole front row moved its lips.',
       mischief: 'Steps into the light, opens its mouth, and thinks about lunch.',
       gift: 'Whispers the word you are looking for, exactly when you need it.',
-      askTogether: 'What do you know completely by heart?',
-      trick: ['glow', 'Dramatic Pause'],
+      askTogether: 'What do you do when everybody is looking at you?',
+      trick: ['shrink', 'Stage Fright'],
     },
     {
       id: 'flopera', name: 'Flopera', tint: ['#b3263a', '#f3c14e'], rarity: 'epic', mood: 'gloomy', ring: 2,
@@ -128,7 +128,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
     {
       id: 'paragraffe', name: 'Paragraffe', tint: ['#f0c96a', '#3f8f7f'], ring: 1,
       moment: 'Born the day somebody finally read the rules, after six years, and we had all been playing it wrong.',
-      mischief: 'Reads the rules aloud in fourteen languages before anybody may start.',
+      mischief: 'Reads the rules aloud in twenty-three languages before anybody may start.',
       gift: 'Knows every rule, and also knows when it is kinder to forget one.',
       askTogether: 'Which rule would you change for one day?',
       trick: ['grow', 'Small Print'],
@@ -146,12 +146,12 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ the kitchen disco
   ...family({ element: 'shine', mood: 'silly', seal: 'spiral', treat: 'popcorn', ring: 0, build: 'bright' }, [
     {
-      id: 'foamtrot', name: 'Foamtrot', tint: ['#f3f8ff', '#ffd23f'], rarity: 'uncommon',
-      moment: 'Born at the kitchen sink, when the good song came on and the last seven plates had to wait.',
-      mischief: 'Asks the broom for one dance. The broom has not been seen since Friday.',
+      id: 'mopolka', name: 'Mopolka', tint: ['#ffd23f', '#7cc8ea'], rarity: 'uncommon',
+      moment: 'Born when somebody was sent to mop the kitchen floor and asked the mop to dance.',
+      mischief: 'Dances the floor clean, and then dances it dirty again, because it was so nice.',
       gift: 'Makes every boring job exactly three songs long.',
       askTogether: 'Which song makes your feet move, even in the kitchen?',
-      trick: ['bubbles', 'Soapy Shuffle'],
+      trick: ['bubbles', 'Soapsuds Swirl'],
     },
     {
       id: 'discolander', name: 'Discolander', tint: ['#b9c3cf', '#ffb36b'], rarity: 'rare', ring: 1, daypart: 'dusk',
@@ -182,12 +182,12 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['spin', 'Towel Toss'],
     },
     {
-      id: 'wrongalong', name: 'Wrongalong', tint: ['#ffd84a', '#7a5bc0'], rarity: 'rare', mood: 'silly',
-      moment: 'Born from the song we all sing by heart, very loudly, in a language that none of us speaks.',
-      mischief: 'Sings "la la something banana" and looks at you as if you should know it.',
-      gift: 'Likes your words much better than the real ones.',
-      askTogether: 'Can we sing a song we know, but with all the wrong words?',
-      trick: ['notes', 'Banana Chorus'], needs: { when: 'together' },
+      id: 'fantenor', name: 'Fantenor', tint: ['#5fc7c9', '#ffe27a'], rarity: 'rare', mood: 'silly',
+      moment: 'Born on a hot afternoon, when somebody sang into the fan and a robot sang back.',
+      mischief: 'Turns its head from left to right, so that everybody gets one word of the song.',
+      gift: 'Makes even a small voice sound like a very important robot.',
+      askTogether: 'Where does your voice sound funniest: in a bucket, in a tunnel, in the bath?',
+      trick: ['notes', 'Breezy Aria'], needs: { when: 'together' },
     },
     {
       id: 'microphoenix', name: 'Microphoenix', tint: ['#ff7a2e', '#dfe4ea'], rarity: 'epic', mood: 'jumpy', ring: 2,
@@ -240,7 +240,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
   ]),
 
   // ------------------------------------------------------------ magic tricks that nearly work
-  ...family({ element: 'shine', mood: 'curious', seal: 'moon', treat: 'blueberry', ring: 2, build: 'zippy' }, [
+  ...family({ element: 'shine', mood: 'curious', seal: 'moon', treat: 'blueberry', ring: 1, build: 'zippy' }, [
     {
       id: 'nosewhere', name: 'Nosewhere', tint: ['#e5433b', '#ffd9a0'],
       moment: 'Born when an uncle said "I have got your nose!" and somebody small ran to the mirror to check.',
@@ -250,7 +250,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['peekaboo', 'Got Your Nose'],
     },
     {
-      id: 'hatishoo', name: 'Hatishoo', tint: ['#2a2f63', '#f6c7d4'], mood: 'shy',
+      id: 'hatishoo', name: 'Hatishoo', tint: ['#2a2f63', '#f6c7d4'], mood: 'shy', ring: 2,
       moment: 'Born when the rabbit sneezed inside the hat, and the whole audience pretended not to hear.',
       mischief: 'Sneezes out whatever is inside: a spoon, a slipper, half of yesterday’s lunch.',
       gift: 'Gasps at your trick every time, even though it knows how it works.',
@@ -259,15 +259,15 @@ export const species = inRealm('hullabaloo-fair', 161, [
     },
   ]),
 
-  // ------------------------------------------------------------ the battery drawer
-  ...family({ element: 'zap', mood: 'gloomy', seal: 'zigzag', treat: 'cocoa-drop', ring: 0, build: 'bright' }, [
+  // ------------------------------------------------------------ the toy with the button
+  ...family({ element: 'zap', mood: 'jumpy', seal: 'zigzag', treat: 'cocoa-drop', ring: 0, build: 'bright' }, [
     {
-      id: 'amperella', name: 'Amperella', tint: ['#f7c62f', '#24365f'],
-      moment: 'Born at the battery drawer, where nine batteries were waiting and not one of them fitted.',
-      mischief: 'Tries every toy in the house. Too big. Too small. Too much singing.',
-      gift: 'Gives its very last spark to the toy you need tonight.',
-      askTogether: 'What do we always run out of at the worst moment?',
-      trick: ['sparks', 'Last Spark'],
+      id: 'pushalala', name: 'Pushalala', tint: ['#ffd02e', '#7a55c7'],
+      moment: 'Born when somebody pressed the yellow button for the sixtieth time and the little car sang: "Let’s go!"',
+      mischief: 'Knows only one song. Luckily it is very short. Unluckily it is very loud.',
+      gift: 'Is just as happy the hundredth time as the first.',
+      askTogether: 'Which button would you love to press, just to see what happens?',
+      trick: ['sparks', 'Press Me'],
     },
     {
       id: 'gigglitch', name: 'Gigglitch', tint: ['#2f6fd0', '#ff5d5d'], mood: 'sleepy', daypart: 'night',
@@ -283,18 +283,18 @@ export const species = inRealm('hullabaloo-fair', 161, [
   ...family({ element: 'zap', mood: 'silly', seal: 'circle', treat: 'jam-sandwich', ring: 0, build: 'zippy' }, [
     {
       id: 'bumpardon', name: 'Bumpardon', tint: ['#8a4fd0', '#ffd447'],
-      moment: 'Born when somebody said "I will just watch" and then bumped into absolutely everybody.',
-      mischief: 'Bumps into you, says "Pardon!", backs up politely, and does it again.',
+      moment: 'Born when the politest person in the family got into a bumper car and said "Pardon!" forty-one times.',
+      mischief: 'Bumps into you, lifts its hat, backs up politely, and does it again.',
       gift: 'Makes bumping into somebody feel like saying hello.',
       askTogether: 'Who would you be happy to bump into today?',
       trick: ['backflip', 'Bump and Bow'],
     },
     {
       id: 'jamboreep', name: 'Jamboreep', tint: ['#ff5c7a', '#37c2c9'], mood: 'jumpy', ring: 1,
-      moment: 'Born in the middle of the bumper cars, where six cousins were stuck and none of them wanted to get out.',
+      moment: 'Born when the bumper cars were switched off, and six cousins drove on with their mouths: "Brrrm! Boing!"',
       mischief: 'Blocks the hallway and shouts "After you!" until nobody can move.',
-      gift: 'Knows that being stuck is only boring when you are stuck alone.',
-      askTogether: 'Who would you like to be stuck in a lift with?',
+      gift: 'Needs no battery and no track. One good "Brrrm" is enough, and you are on your way.',
+      askTogether: 'Which noises can you make with your mouth? A car? A drum? A door?',
       trick: ['confetti', 'Happy Honking'], needs: { when: 'walked1km' },
     },
   ]),
@@ -314,7 +314,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       moment: 'Born the evening grandpa came to dinner in the pink feather boa and only said: "What? It is Thursday."',
       mischief: 'Drops pink feathers into the soup and calls it decoration.',
       gift: 'Makes everybody at the table feel a little fabulous.',
-      askTogether: 'What is the fanciest thing you ever wore?',
+      askTogether: 'What should we all wear to dinner tomorrow?',
       trick: ['petals', 'Feather Flourish'],
     },
   ]),
@@ -325,18 +325,18 @@ export const species = inRealm('hullabaloo-fair', 161, [
     moment: 'Born in the school concert, from the child with the triangle, who waited eleven minutes for one ting.',
     mischief: 'Counts very quietly, all day long, and jumps when you say "now".',
     gift: 'Waits with you as long as it takes, and then: ting!',
-    askTogether: 'Can we both be quiet for ten whole seconds and then say "ting"?',
+    askTogether: 'If we are both quiet now, how many sounds can we hear?',
     trick: ['notes', 'One Ting'],
   }),
   ...single({ element: 'zap', mood: 'curious', seal: 'wave', treat: 'mint-leaf', ring: 0, build: 'zippy' }, {
     id: 'tallmost', name: 'Tallmost', tint: ['#8fdcbb', '#ff7a52'],
-    moment: 'Born on tiptoe, one finger below the line that says: "You must be this tall."',
-    mischief: 'Eats one carrot and measures itself again. Still one finger.',
-    gift: 'Notices how much you have grown, even the parts that nobody can measure.',
-    askTogether: 'What are you big enough for now, and what are you still small enough for?',
-    trick: ['grow', 'On Tiptoe'],
+    moment: 'Born at the big ride, one finger below the line that says: "You must be this tall."',
+    mischief: 'Lies down beside the sign and says: "There. Long enough."',
+    gift: 'Keeps your place in the queue until next summer. Then you will both be tall enough.',
+    askTogether: 'What do you want to do as soon as you are big enough?',
+    trick: ['grow', 'One More Finger'],
   }),
-  ...single({ element: 'play', mood: 'sleepy', seal: 'moon', treat: 'warm-milk', ring: 0, daypart: 'dusk', build: 'sturdy' }, {
+  ...single({ element: 'play', mood: 'sleepy', seal: 'moon', treat: 'warm-milk', ring: 0, build: 'sturdy' }, {
     id: 'halloon', name: 'Halloon', tint: ['#b7a9d6', '#f59ac0'],
     moment: 'Born three days after the party, when a tired balloon floated down the dark hall at face height.',
     mischief: 'Comes around the corner very slowly. It only wants to say good night.',
@@ -374,8 +374,8 @@ export const species = inRealm('hullabaloo-fair', 161, [
     id: 'encora', name: 'Encora', tint: ['#e0304a', '#ffd45c'],
     moment: 'Born in the quiet second after the applause, when one small voice shouted "Again!" and then everybody did.',
     mischief: 'Bows, says goodbye, and peeks out from behind the curtain seven more times.',
-    gift: 'Keeps the best minute of your day ready, in case you want it once more.',
-    askTogether: 'What would you like to do again, exactly the same way?',
+    gift: 'Claps for the big things, and stands up and cheers for the small ones.',
+    askTogether: 'What did you do today that deserves applause?',
     trick: ['confetti', 'One More Time'],
   }),
 ]);
@@ -388,8 +388,8 @@ export const realm: RealmDef = {
   description: 'Carousel hills, popcorn clouds, a mountain you can slide down, and a queue in front of all of it.',
   theme: {
     sky: ['#35206e', '#ff9560'],
-    ground: '#9c4674',
-    groundAlt: '#843a66',
+    ground: '#b3486a',
+    groundAlt: '#983a5a',
     path: '#ffe7b0',
     water: '#3f9fd8',
     accent: '#17ad99',
@@ -438,11 +438,11 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-04', title: 'The Kitchen Disco', kind: 'match',
-      goals: [{ kind: 'purify', count: 2, element: 'shine' }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'purify', count: 1, element: 'shine' }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'together', count: 2 }],
-      match: { id: 'hf-04-m', name: 'Kitchen Disco Cheer-Off', foes: [{ speciesId: 'foamtrot', level: 15 }, { speciesId: 'potatatam', level: 15 }] },
+      match: { id: 'hf-04-m', name: 'Kitchen Disco Cheer-Off', foes: [{ speciesId: 'mopolka', level: 15 }, { speciesId: 'potatatam', level: 15 }] },
       intro: [
-        { speaker: 'hurry', face: 'grumpy', text: 'Dancing at the sink? Not without a number! One dancer at a time! Next, please!' },
+        { speaker: 'hurry', face: 'grumpy', text: 'Dancing with a mop? Not without a number! One dancer at a time! Next, please!' },
         { speaker: 'wick', face: 'happy', text: 'One at a time? But then who turns you round? This calls for a Cheer-Off!' },
       ],
       outro: [
@@ -452,11 +452,11 @@ export const realm: RealmDef = {
       rewards: [{ type: 'buttons', amount: 130 }, { type: 'thread', amount: 120 }],
     },
     {
-      id: 'hf-05', title: 'Nine Batteries, None Fits', kind: 'care',
+      id: 'hf-05', title: 'Two Hands in One Popcorn', kind: 'care',
       goals: [{ kind: 'feed', count: 4 }, { kind: 'levelup', count: 2 }],
       bonus: [{ kind: 'hearts', count: 1 }, { kind: 'walk', meters: 1600 }],
-      intro: [{ speaker: 'nana', face: 'laughing', text: 'Every home has that drawer. The right one is always at the bottom. Shall we have a snack while we look?' }],
-      outro: [{ speaker: 'wick', face: 'surprised', text: 'A golden ticket stub! One big, one small, it says. Some friends need one for their Glow-Up.' }],
+      intro: [{ speaker: 'nana', face: 'laughing', text: 'Nobody can sing, dance and queue on an empty stomach. One bag of popcorn, two hands. That is the rule.' }],
+      outro: [{ speaker: 'wick', face: 'surprised', text: 'A golden ticket stub, right at the bottom! "One big, one small." Some friends need one for their Glow-Up.' }],
       rewards: [{ type: 'item', id: 'paper-ticket', qty: 1 }, { type: 'thread', amount: 120 }],
     },
     {
@@ -471,12 +471,12 @@ export const realm: RealmDef = {
       id: 'hf-07', title: 'Bumpers and Pardons', kind: 'match',
       goals: [{ kind: 'walk', meters: 1400 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 3 }, { kind: 'levelup', count: 2 }],
-      match: { id: 'hf-07-m', name: 'Bumper Car Cheer-Off', foes: [{ speciesId: 'bumpardon', level: 17 }, { speciesId: 'amperella', level: 17 }, { speciesId: 'clawmost', level: 18 }] },
+      match: { id: 'hf-07-m', name: 'Bumper Car Cheer-Off', foes: [{ speciesId: 'bumpardon', level: 17 }, { speciesId: 'pushalala', level: 17 }, { speciesId: 'conicorn', level: 18 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Bumper cars? One behind the other, please! And no bumping! Next, next, next!' },
         { speaker: 'rushling', face: 'happy', text: 'Next! Next! Next! ...May I bump? Just once? Just softly?' },
       ],
-      outro: [{ speaker: 'wick', face: 'laughing', text: 'It bumped into Count Hurry, said "Pardon!" and did it again. He nearly smiled!' }],
+      outro: [{ speaker: 'wick', face: 'laughing', text: 'The Rushling bumped into Count Hurry, said "Pardon!" and did it again. He nearly smiled!' }],
       rewards: [{ type: 'buttons', amount: 170 }, { type: 'item', id: 'seed-bright', qty: 1 }],
     },
     {
@@ -497,7 +497,7 @@ export const realm: RealmDef = {
       id: 'hf-10', title: 'Two Moves Before the End', kind: 'match',
       goals: [{ kind: 'purify', count: 2, element: 'play' }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'walk', meters: 2000 }],
-      match: { id: 'hf-10-m', name: 'Board Game Cheer-Off', foes: [{ speciesId: 'rerollo', level: 19 }, { speciesId: 'threelegant', level: 19 }, { speciesId: 'tantadrum', level: 20 }] },
+      match: { id: 'hf-10-m', name: 'Board Game Cheer-Off', foes: [{ speciesId: 'rerollo', level: 19 }, { speciesId: 'paragraffe', level: 19 }, { speciesId: 'boardquake', level: 20 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'A board game? How long does that take? Two hours? I declare myself the winner! Next!' },
         { speaker: 'nana', face: 'calm', text: 'He always jumped up two moves before the end. I think he could not bear that it was nearly over.' },
@@ -505,7 +505,6 @@ export const realm: RealmDef = {
       outro: [
         { speaker: 'hurry', face: 'surprised', text: 'Over already? I was just beginning to... Nonsense! No time! Must dash!' },
         { speaker: 'wick', face: 'laughing', text: 'He took the little red pawn with him. He thinks that nobody saw it.' },
-        { speaker: 'rushling', face: 'happy', text: 'Next! Next! Next... game?' },
       ],
       rewards: [{ type: 'buttons', amount: 190 }, { type: 'item', id: 'story-lamp', qty: 1 }],
     },
@@ -514,7 +513,10 @@ export const realm: RealmDef = {
       goals: [{ kind: 'glowup', count: 1 }, { kind: 'walk', meters: 1600 }],
       bonus: [{ kind: 'levelup', count: 3 }, { kind: 'ribbon', count: 3 }],
       intro: [{ speaker: 'nana', face: 'proud', text: 'First somebody sings in the bathroom. Then in the kitchen. And one day the whole street claps.' }],
-      outro: [{ speaker: 'wick', face: 'laughing', text: 'Somebody in the queue hummed. Somebody danced. Now the whole queue is dancing! Nana calls it a parade!' }],
+      outro: [
+        { speaker: 'wick', face: 'laughing', text: 'Somebody in the queue hummed. Somebody danced. Now the whole queue is dancing! Nana calls it a parade!' },
+        { speaker: 'rushling', face: 'happy', text: 'Next, next, left, right! Next, next, left, right!' },
+      ],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 200 }],
     },
     {
@@ -523,7 +525,7 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'softspot', count: 5 }, { kind: 'together', count: 3 }],
       match: {
         id: 'hf-12-m', name: 'Carouselle', guardian: true,
-        foes: [{ speciesId: 'wrongalong', level: 20 }, { speciesId: 'boardquake', level: 21 }, { speciesId: 'carouselle', level: 22, toughness: 2.5 }],
+        foes: [{ speciesId: 'halfalion', level: 20 }, { speciesId: 'jamboreep', level: 21 }, { speciesId: 'carouselle', level: 22, toughness: 2.2 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'That horse runs all day and never arrives! So: Mist! And the longest queue of them all!' },

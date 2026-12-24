@@ -33,5 +33,10 @@ Finished things in the simple past, as in Latin America: "Me tropecé", not "He 
 | outing, cloud ride | paseo, viaje en nube | Cheer-Off | Duelo de Ánimos |
 | handshake | apretón de manos | stage, festival | etapa, festival |
 | wind chime | campanilla | do something together | con alguien que quieres |
-| Count Hurry, Rushlings | el Conde Prisas, Prisitas | Wick, Nana Mira, Tock | the same |
+| Count Hurry, Rushlings | el Conde Prisas, las Prisitas | Wick, Nana Mira, Tock | the same |
 | your grown-up | tu adulto | album | álbum |
+
+- "Persona grande" means an elderly person in some countries: say "un adulto", "una persona adulta" or turn the sentence.
+- Count Hurry says "¡No hay tiempo!" and "Muy eficiente." and always leaves with "¡Me voy, me voy, me fui!". When his Prisitas play, the P falls
+  off and only "risitas" are left.
+- The reference for the voice is `packages/content/src/es/cozy-hollow.ts`. Read it before you write a line.
