@@ -16,10 +16,20 @@ const LIMITS = { name: 14, moment: 130, mischief: 110, gift: 110, askTogether: 9
 /** Words that belong to other games, to hunting or to pressure. See docs/STORY_BIBLE.md, section 3. */
 const FORBIDDEN =
   /\b(catch(?:es|ing)?|caught|captur\w*|monsters?|fight\w*|attack\w*|damag\w*|enem(?:y|ies)|kill\w*|\w*dex|evol\w*|trainers?|gyms?|raids?|lures?|shiny|stardust|hurry up|last chance|don.t miss|buy now|misses you|purif\w*)\b/i;
+/** The same list for other languages, and how much longer their texts may be. */
+const LANGUAGES: Record<string, { forbidden: RegExp; room: number }> = {
+  en: { forbidden: FORBIDDEN, room: 1 },
+  es: {
+    forbidden:
+      /(?<![\p{L}])(captur\p{L}*|atrap\p{L}*|caz(?:a|ar|ador|adora|adores)|monstruos?|pele(?:a|as|ar|ando)|atac\p{L}*|ataques?|dañ(?:o|os|ar|a)|enemig\p{L}*|mat(?:ar|a|an)|evoluci\p{L}*|entrenador\p{L}*|gimnasios?|purific\p{L}*|última oportunidad|no te lo pierdas|compra (?:ya|ahora)|te extraña|date prisa)(?![\p{L}])/iu,
+    room: 1.3,
+  },
+};
 /** Endings and names of other franchises. */
 const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
 
-export function validateContent(raw: RawContent): ContentProblem[] {
+export function validateContent(raw: RawContent, language = 'en'): ContentProblem[] {
+  const { forbidden, room } = LANGUAGES[language] ?? LANGUAGES.en!;
   const problems: ContentProblem[] = [];
   const add = (level: ContentProblem['level'], where: string, message: string): void => void problems.push({ level, where, message });
   const error = (where: string, message: string): void => add('error', where, message);
@@ -32,8 +42,9 @@ export function validateContent(raw: RawContent): ContentProblem[] {
 
   const text = (where: string, value: string, max: number): void => {
     if (!value.trim()) error(where, 'is empty');
-    if (value.length > max) error(where, `has ${value.length} characters, at most ${max} are allowed`);
-    const bad = FORBIDDEN.exec(value);
+    const limit = Math.round(max * room);
+    if (value.length > limit) error(where, `has ${value.length} characters, at most ${limit} are allowed`);
+    const bad = forbidden.exec(value);
     if (bad) error(where, `uses "${bad[0]}", which is on the list of forbidden words`);
   };
   const unique = (what: string, ids: string[]): void => {

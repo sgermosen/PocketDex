@@ -3,11 +3,12 @@
  *   --texts-only      do not ask for look recipes
  *   --all-files       also read globe and festival files that are not listed in an index.ts yet
  *   --only=<word>     show only problems whose place contains this word
+ *   --language=es     check the texts of another language: nothing missing, lengths, words
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { FestivalModule, RealmModule } from '@game/content';
-import { assemble, rawContent, validateContent } from '@game/content';
+import { assemble, missingTexts, rawContent, translateContent, translations, validateContent } from '@game/content';
 
 const root = fileURLToPath(new URL('../packages/content/', import.meta.url));
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
@@ -23,17 +24,23 @@ async function load<T>(folder: string): Promise<T[]> {
   }
   return out;
 }
-const raw = process.argv.includes('--all-files')
+const authored = process.argv.includes('--all-files')
   ? assemble(await load<RealmModule>('realms'), await load<FestivalModule>('festivals'))
   : rawContent;
 
-const problems = validateContent(raw);
+const language = process.argv.find((a) => a.startsWith('--language='))?.slice(11) ?? 'en';
+const texts = translations[language];
+const raw = texts ? translateContent(authored, texts) : authored;
+const problems = validateContent(raw, language);
+if (texts)
+  for (const where of missingTexts(authored, texts))
+    problems.push({ level: 'error', where: `${language} ${where}`, message: 'has no translation' });
 const missing = (kind: string, ids: string[]): void => {
   for (const id of ids)
     if (!existsSync(`${root}looks/${kind}/${id}.json`))
       problems.push({ level: 'error', where: `look ${kind}/${id}`, message: 'has no recipe yet' });
 };
-if (!process.argv.includes('--texts-only')) {
+if (!process.argv.includes('--texts-only') && !texts) {
   missing(
     'creatures',
     raw.species.map((s) => s.id),
@@ -52,7 +59,7 @@ const words = only
       ...raw.realms.filter((r) => r.id === only).flatMap((r) => r.stages.map((s) => s.id)),
     ]
   : [];
-const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s/]/).includes(w))) : problems;
+const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s/:]/).includes(w))) : problems;
 for (const p of shown) console.log(`${p.level === 'error' ? 'ERROR  ' : 'warning'} ${p.where}: ${p.message}`);
 const errors = shown.filter((p) => p.level === 'error').length;
 console.log(

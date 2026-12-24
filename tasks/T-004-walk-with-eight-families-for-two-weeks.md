@@ -1,0 +1,24 @@
+---
+id: T-004
+title: Walk with eight families for two weeks
+tier: human
+size: L
+area: docs
+status: open
+needs: []
+files: [docs/MASTER_PLAN.md, docs/ENGAGEMENT.md]
+verify: node tools/tasks.mjs check
+---
+
+## Goal
+Numbers marked as our own choice (daylight, distances, difficulty) must be checked with real children and real pavements.
+
+## Steps
+1. Choose eight families with children from 5 to 11, in a town, a suburb and a village.
+2. First walk together with an observer who says nothing. Note where they stop, laugh, argue, look at the phone near a road.
+3. After two weeks: 20 minutes of conversation with the child and with the grown-up, separately.
+4. Write the results and the changed numbers into `docs/research/07-playtest.md`.
+
+## Done when
+- [ ] Report with at least ten concrete changes, each one a task
+- [ ] 70 % of the families went out again without being asked
