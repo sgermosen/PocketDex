@@ -64,7 +64,6 @@ jobs:
       matrix:
         include:
           - { runner: macos-26, architecture: arm64 }
-          - { runner: macos-26-intel, architecture: x86_64 }
     name: ios ${{ matrix.architecture }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
@@ -87,3 +86,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=${{ matrix.architecture }} \
             -quiet build > build.log 2>&1 || (grep -E "error:|❌|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
       - run: find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app'
+      - run: node tools/native-privacy.mjs --app="$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)" || true
+      - run: bash .github/scripts/ios-smoke.sh
+      - if: always()
+        run: python3 -m venv .pictures && .pictures/bin/pip install --quiet pillow && .pictures/bin/python .github/scripts/pictures-to-log.py; tail -c 6000 smoke/console.txt; ls ~/Library/Logs/DiagnosticReports 2>/dev/null && tail -c 9000 "$(ls -t ~/Library/Logs/DiagnosticReports/*.ips | head -1)"

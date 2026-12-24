@@ -73,7 +73,8 @@ jobs:
   ios:
     name: iOS simulator
     needs: assets
-    runs-on: macos-latest
+    # When Apple silicon machines are fully booked, set the repository variable IOS_RUNNER to macos-26-intel.
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -93,7 +94,8 @@ jobs:
           set -o pipefail
           xcodebuild -workspace *.xcworkspace -scheme "$(ls -d *.xcworkspace | sed 's/.xcworkspace//')" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -quiet build 2>&1 | tail -150
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" -quiet build > build.log 2>&1 \
+            || (grep -E "error:|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
       - name: Privacy check of the finished app
         run: node tools/native-privacy.mjs --app="$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)"
       - name: Start it once
