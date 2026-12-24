@@ -29,3 +29,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run content:check
+      # what every library of the app would send home, and what it asks the phone for
+      - run: npm run privacy:check

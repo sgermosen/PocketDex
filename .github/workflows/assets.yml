@@ -2,6 +2,9 @@
 name: Models and sounds
 on:
   workflow_call:
+    inputs:
+      # "stores" for a real release: models are then signed with the key of your server (secret ASSET_SIGNING_KEY)
+      environment: { type: string, default: '' }
 permissions:
   contents: read
 jobs:
@@ -9,6 +12,7 @@ jobs:
     name: Create
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -21,7 +25,9 @@ jobs:
           restore-keys: assets-
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y ffmpeg
+      # without the secret a key is made up for this run
       - run: npm run assets
+        env: { ASSET_SIGNING_KEY: '${{ secrets.ASSET_SIGNING_KEY }}' }
       - run: node tools/bundle-assets.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -30,3 +36,7 @@ jobs:
             apps/mobile/assets/generated
             apps/mobile/src/generated
           retention-days: 3
+      # later globes and festivals are downloaded from your server: these files belong there (docs/DEPLOYMENT.md)
+      - if: inputs.environment != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: asset-packs, path: build/assets, retention-days: 14 }
