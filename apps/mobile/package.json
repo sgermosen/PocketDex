@@ -14,6 +14,8 @@
     "doctor": "expo-doctor"
   },
   "dependencies": {
+    "@expo-google-fonts/baloo-2": "0.4.2",
+    "@expo-google-fonts/nunito": "0.4.2",
     "@expo/app-integrity": "58.0.2",
     "@expo/metro-runtime": "~58.0.19",
     "@game/content": "0.1.0",
@@ -21,8 +23,7 @@
     "@game/glb": "0.1.0",
     "@game/globe": "0.1.0",
     "@game/i18n": "0.1.0",
-    "@expo-google-fonts/baloo-2": "0.4.2",
-    "@expo-google-fonts/nunito": "0.4.2",
+    "@game/sound-factory": "0.1.0",
     "@noble/ed25519": "3.3.0",
     "@noble/hashes": "2.5.1",
     "@reactvision/react-viro": "3.6.0",

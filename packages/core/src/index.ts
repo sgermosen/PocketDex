@@ -1,4 +1,5 @@
 export * from './api.ts';
+export * from './routes.ts';
 export * from './balance.ts';
 export * from './chart.ts';
 export * from './commands.ts';

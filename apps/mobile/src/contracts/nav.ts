@@ -1,0 +1,69 @@
+/** All screens with their parameters. Features register a component per screen; nobody imports another feature. */
+import type { ItemId, OfferId, RealmId, SpeciesId, StageId } from '@game/core';
+
+export interface Screens {
+  // first run
+  welcome: undefined;
+  // play
+  globe: undefined;
+  handshake: undefined;
+  encounter: undefined;
+  campfire: undefined;
+  quests: undefined;
+  // collection
+  album: { realm?: RealmId } | undefined;
+  species: { id: SpeciesId };
+  creature: { uid: string };
+  glowUp: { uid: string };
+  garden: undefined;
+  bag: { item?: ItemId } | undefined;
+  shop: { shelf?: 'supplies' | 'seeds' | 'wardrobe' } | undefined;
+  wardrobe: undefined;
+  photo: { uids?: string[] } | undefined;
+  // saga
+  saga: { realm?: RealmId } | undefined;
+  stage: { id: StageId };
+  match: { stage: StageId };
+  coop: { stage?: StageId } | undefined;
+  story: { beats: 'intro' | 'outro'; realm?: RealmId; stage?: StageId };
+  festival: undefined;
+  // together
+  family: undefined;
+  friends: undefined;
+  trades: { id?: string } | undefined;
+  gifts: undefined;
+  // grown-ups (behind the parent gate)
+  parents: undefined;
+  placeGlobe: undefined;
+  safety: { playerId?: string } | undefined;
+  report: undefined;
+  approvals: undefined;
+  familyStore: { offer?: OfferId } | undefined;
+  account: { step?: 'register' | 'login' | 'manage' } | undefined;
+  pairPhone: { kid?: string } | undefined;
+  joinFamily: undefined;
+  // small things
+  settings: undefined;
+  credits: undefined;
+}
+export type ScreenId = keyof Screens;
+
+export interface Nav {
+  /** Slides a new screen in. */
+  push<S extends ScreenId>(...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]): void;
+  /** Replaces everything: used for the big places (globe, garden, album, saga, family). */
+  reset<S extends ScreenId>(...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]): void;
+  back(): void;
+  readonly current: ScreenId;
+}
+
+export interface ScreenDef<S extends ScreenId = ScreenId> {
+  component: React.ComponentType<{ params: Screens[S] }>;
+  /** full = own scene; sheet = slides over the previous screen, which stays visible. */
+  presentation: 'full' | 'sheet';
+  /** Opens only for a grown-up. */
+  grownUp?: boolean;
+  /** Tab bar visible (globe, garden, album, saga, family). */
+  tab?: 'globe' | 'garden' | 'album' | 'saga' | 'family';
+}
+export type ScreenTable = { [S in ScreenId]?: ScreenDef<S> };

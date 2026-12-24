@@ -14,7 +14,7 @@
 
 | Mechanism | What it does to the player, evidence | For children | Our version: DO |
 |---|---|---|---|
-| **Juicy feedback** | Almost every tap gets a cheerful reply [7]. With 3,018 players, medium and high effects beat none and extreme [8]. | Healthy, with a ceiling | Mist burst 1.5 s◆, max 3 flashes/s [9], chime, haptic. Praise the skill: "You noticed it was shy." No effects in the shop. |
+| **Juicy feedback** | Almost every tap gets a cheerful reply [7]. With 3,018 players, medium and high effects beat none and extreme, by a small margin [8]. | Healthy, with a ceiling | Mist burst 1.5 s◆, max 3 flashes/s [9], chime, haptic. Praise the skill: "You noticed it was shy." No effects in the shop. |
 | **Saga map** | 1–2 minute levels on a visible path [10] show mastery. | Healthy if finite | 12 stages + guardian per world◆, 2–3 per outing, so about 3 weeks. Show the next 3 only. No friend ranking. |
 | **Difficulty, relief levels** | King alternates hard and easy levels, balancing frustration and mastery [7] and estimates difficulty with bots [11]. | Healthy if it never sells | 85% first-try success◆ (heuristic [12]). One hard stage (70%), then two easy (95%). Two misses → wider ribbon. Creatures never flee. |
 | **Near-miss** | 60 players: the most frustrating result, yet the strongest urge to continue [13]. | Unacceptable if engineered | Seal ≥ 90% traced succeeds◆. A miss keeps cleared mist. Never say "So close!". Alert if > 10% of failures land within 5 points of passing◆. |
@@ -23,7 +23,7 @@
 | **Lives** | Five lives, one back per 30 min, or pay [19]. King's Sebastian Knutsson: "It gives you a natural pause" [20]. Yet 3.4% of daily players pass 3 hours [21]. | Pause: healthy. Paid skip: unacceptable | No lives. The dome's sun sets after 3 encounters or 25 min◆, never for sale. A parent can add 15 min once◆. |
 | **Boosters, loss aversion** | Extra moves are sold right after failure (fan wiki [22]). Children overvalue what they hold, like adults [23]. | Unacceptable at failure | Helpers are earned walking, chosen *before* an encounter, never expire, never sold. |
 | **Social gifting** | King's patent asks players to return each gifted life [24]. UK regulators flagged games implying you let other players or characters down by not buying [25]. | Family: healthy. Growth: unacceptable | One gift a day to approved friends◆. No requests, invite rewards or contact import. Trades: parent approval, 24 h undo◆. |
-| **Streaks** | Of 50 families with a child (6–12) on a streak app, 41 reported trouble leaving and 37 wanted guilt-free pauses [26]. Duolingo's weekend pause made learners 4% likelier to return [27]. PEGI 7 for return rewards, 12 if absence is punished [28]. | Daily: unacceptable. Cumulative: healthy | "Family Trail" counts outings and never drops. Weekly goal 2 (parent sets 1–4)◆. A missed week is silent. |
+| **Streaks** | Of 50 families with a child (6–12) on a streak app, 41 reported trouble leaving, and families asked for pauses that do not feel like losing [26]. Duolingo's weekend pause made learners 4% likelier to return [27]. PEGI 7 for return rewards, 12 if absence is punished [28]. | Daily: unacceptable. Cumulative: healthy | "Family Trail" counts outings and never drops. Weekly goal 2 (parent sets 1–4)◆, paid with a message, not an item: the EU proposal also targets rewards for regular play [5]. A missed week is silent. |
 | **Timed events** | Fortnite's 24-hour timers misled children, part of €1.125M fines upheld in January 2026 [29]. PEGI 12 for time-limited offers [28]. | Free season: healthy. Offers: unacceptable | 28 days, finishable in 3 outings◆. Exclusives return yearly, plus 30 days of catch-up◆. A date, never a countdown. |
 | **Goal gradient** | People speed up near a goal: 20% less time between coffees [30]. | Healthy if the goal ends play | One visible goal; its lantern brightens over the last 100 m◆. The next appears next outing. |
 | **Endowed progress** | Same effort, two stamps pre-filled: 34% finished vs 19% [31]. | Healthy if true | Count real steps: "Your walk here lit 2 of 10 lanterns." |
@@ -61,12 +61,12 @@ Every rule is a release gate. Review new features with UNICEF's free RITEC cards
 | E14 | Measure outings with an adult, metres per screen-minute, % ended at campfire. | Experiments adding screen time without metres are rejected. |
 
 **Why**
-- E1, E8: researchers who interviewed 22 children aged 7–14 concluded that paid random rewards and virtual currencies do not belong in children's games [37]. EU authorities want real-currency prices [38]. This departs from the brief. If a paid currency stays: off until a parent approves, real price beside it, exact amounts, refundable.
+- E1, E8: researchers who interviewed 22 children aged 7–14 concluded that paid random rewards and virtual currencies do not belong in children's games [37]. EU authorities want real-currency prices; currency that can only be earned is outside their principles [38]. This departs from the brief. If a paid currency stays: off until a parent approves, real price beside it, exact amounts, refundable.
 - E3: the UK children's code suggests pause and save tools [39].
 - E4, E13: Pokémon GO families reported dead batteries cutting contact, and traffic risk [40].
 - E5: autoplay weakened self-regulation in 24 homes [41].
 - E6: the KIDS Act text wants push off by default, silent in school and sleep hours [5].
-- E9: Apple's Kids rule [42]. Purchases off by default may also turn PEGI 12 into 7 (trade press [43]).
+- E9: Apple's Kids Category rule [42]. PEGI rates limited offers 12, or 7 if built-in controls keep spending off by default [28][43].
 - E10: "Buy now" prompts to children were fined [29].
 
 ## 5. Playing together

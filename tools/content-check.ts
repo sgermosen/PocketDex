@@ -1,24 +1,61 @@
-/** `npm run content:check`: validates all authored data and the clay recipes that belong to it. */
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { rawContent, validateContent } from '@game/content';
+/**
+ * `npm run content:check`: validates all authored data and the look recipes that belong to it.
+ *   --texts-only      do not ask for look recipes
+ *   --all-files       also read globe and festival files that are not listed in an index.ts yet
+ *   --only=<word>     show only problems whose place contains this word
+ */
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import type { FestivalModule, RealmModule } from '@game/content';
+import { assemble, rawContent, validateContent } from '@game/content';
 
-const looks = (kind: string, id: string): string => fileURLToPath(new URL(`../packages/content/looks/${kind}/${id}.json`, import.meta.url));
-const problems = validateContent(rawContent);
+const root = fileURLToPath(new URL('../packages/content/', import.meta.url));
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 
+async function load<T>(folder: string): Promise<T[]> {
+  const out: T[] = [];
+  for (const file of readdirSync(`${root}src/${folder}`).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
+    try {
+      out.push((await import(pathToFileURL(`${root}src/${folder}/${file}`).href)) as T);
+    } catch (e) {
+      console.log(`ERROR   ${folder}/${file}: ${(e as Error).message}`);
+    }
+  }
+  return out;
+}
+const raw = process.argv.includes('--all-files')
+  ? assemble(await load<RealmModule>('realms'), await load<FestivalModule>('festivals'))
+  : rawContent;
+
+const problems = validateContent(raw);
 const missing = (kind: string, ids: string[]): void => {
-  const gone = ids.filter((id) => !existsSync(looks(kind, id)));
-  for (const id of gone) problems.push({ level: 'error', where: `look ${kind}/${id}`, message: 'has no recipe yet' });
+  for (const id of ids)
+    if (!existsSync(`${root}looks/${kind}/${id}.json`))
+      problems.push({ level: 'error', where: `look ${kind}/${id}`, message: 'has no recipe yet' });
 };
 if (!process.argv.includes('--texts-only')) {
-  missing('creatures', rawContent.species.map((s) => s.id));
-  missing('props', [...new Set(rawContent.realms.flatMap((r) => r.props.map((p) => p.id)))]);
-  missing('avatar', rawContent.cosmetics.flatMap((c) => (c.style.model ? [c.style.model] : [])));
+  missing(
+    'creatures',
+    raw.species.map((s) => s.id),
+  );
+  missing('props', [...new Set(raw.realms.flatMap((r) => r.props.map((p) => p.id)))]);
+  missing(
+    'avatar',
+    raw.cosmetics.flatMap((c) => (c.style.model ? [c.style.model] : [])),
+  );
 }
 
-const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
-const shown = only ? problems.filter((p) => p.where.includes(only)) : problems;
+const words = only
+  ? [
+      only,
+      ...raw.species.filter((s) => s.realm === only || s.eventId === only).map((s) => s.id),
+      ...raw.realms.filter((r) => r.id === only).flatMap((r) => r.stages.map((s) => s.id)),
+    ]
+  : [];
+const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s/]/).includes(w))) : problems;
 for (const p of shown) console.log(`${p.level === 'error' ? 'ERROR  ' : 'warning'} ${p.where}: ${p.message}`);
 const errors = shown.filter((p) => p.level === 'error').length;
-console.log(`${rawContent.species.length} creatures, ${rawContent.realms.length} globes, ${rawContent.events.length} festivals, ${rawContent.quests.length} quests, ${rawContent.items.length} items, ${rawContent.cosmetics.length} cosmetics: ${errors} errors, ${shown.length - errors} warnings`);
+console.log(
+  `${raw.species.length} creatures, ${raw.realms.length} globes, ${raw.events.length} festivals, ${raw.quests.length} quests, ${raw.items.length} items, ${raw.cosmetics.length} cosmetics: ${errors} errors, ${shown.length - errors} warnings`,
+);
 process.exit(errors ? 1 : 0);

@@ -4,10 +4,18 @@
   "private": true,
   "type": "module",
   "description": "Operations console: metrics, players, live events, store, refunds, risk queue and audit log.",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "scripts": {
+    "dev": "vite",
+    "dev:demo": "vite --mode demo",
+    "build": "vite build",
+    "preview": "vite preview",
+    "walk": "node test/walk-through.cjs"
+  },
   "dependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
     "@game/content": "0.1.0",
     "@game/core": "0.1.0",
+    "qr": "0.7.2",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

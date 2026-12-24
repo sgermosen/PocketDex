@@ -1,0 +1,187 @@
+/**
+ * Native capabilities behind plain interfaces. Every service has a native version and a harness version
+ * (EXPO_PUBLIC_HARNESS=1), so that screens and tests never touch sensors, stores or the network directly.
+ */
+import type {
+  AttestDeviceRequest,
+  ClientMessage,
+  ConfirmOrderRequest,
+  CreateOrderResponse,
+  IntegrityProof,
+  LatLng,
+  OfferId,
+  RouteBody,
+  RouteId,
+  RouteParams,
+  RouteQuery,
+  RouteReply,
+  ServerMessage,
+  StoreProvider,
+} from '@game/core';
+import type { MusicId, SoundId } from '@game/sound-factory/ids';
+
+export type Unsubscribe = () => void;
+export type Permission = 'granted' | 'denied' | 'unasked' | 'unavailable';
+
+export interface ClockService {
+  now(): number;
+  /** Minutes to add to UTC to get local time. */
+  tz(): number;
+}
+
+export interface GpsFix extends LatLng {
+  accuracyM: number;
+  speed?: number;
+  t: number;
+}
+/** Positions go into @game/globe and nowhere else: never into a store, a log, a command or a request. */
+export interface LocationService {
+  /** false in builds without location (LOCATION=off): the permission is not even in the manifest. */
+  readonly supported: boolean;
+  status(): Promise<Permission>;
+  request(): Promise<Permission>;
+  watch(onFix: (fix: GpsFix) => void): Unsubscribe;
+  /** One position, only for the grown-up who places the globe. */
+  once(): Promise<LatLng | null>;
+}
+export interface StepService {
+  status(): Promise<Permission>;
+  request(): Promise<Permission>;
+  watch(onSteps: (sample: { steps: number; t: number }) => void): Unsubscribe;
+}
+export interface CompassService {
+  watch(onHeading: (headingDeg: number) => void): Unsubscribe;
+}
+
+export interface AudioService {
+  /** Must be called from the first tap. */
+  unlock(): void;
+  /** Cross-fades. wonder 0-1 mixes in the second layer during encounters. */
+  music(id: MusicId | null, options?: { wonder?: number }): void;
+  play(id: SoundId, options?: { volume?: number; rate?: number }): void;
+  loop(id: SoundId, options?: { volume?: number; rate?: number }): { set(change: { volume?: number; rate?: number }): void; stop(): void };
+  setVolumes(volumes: { music: number; sounds: number }): void;
+}
+export interface HapticsService {
+  play(kind: 'tick' | 'soft' | 'light' | 'medium' | 'success' | 'warning'): void;
+  heartbeat(): Unsubscribe;
+}
+
+export interface PaidReceipt {
+  receipt: ConfirmOrderRequest['receipt'];
+  /** Tell the store that the content was delivered. Only after the server has granted it. */
+  finish(): Promise<void>;
+}
+export interface StoreService {
+  readonly provider: StoreProvider;
+  /** Local prices as the store shows them, by offer id. Offers the store does not know are missing. */
+  prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
+  buy(order: CreateOrderResponse): Promise<{ status: 'paid'; paid: PaidReceipt } | { status: 'cancelled' | 'pending' } | { status: 'failed'; message: string }>;
+  /** Payments that were not finished (app closed, no network). */
+  unfinished(): Promise<Array<PaidReceipt & { orderId: string }>>;
+}
+
+export interface IntegrityService {
+  /** Answers the server's challenge once per installation. */
+  attest(challenge: string): Promise<AttestDeviceRequest>;
+  /** Proof for one sensitive request. hash = SHA-256 of canonicalRequest(). */
+  prove(hash: Uint8Array): Promise<IntegrityProof | null>;
+}
+
+export interface NotificationService {
+  status(): Promise<Permission>;
+  request(): Promise<Permission>;
+  /** Local notifications only; ids replace each other. */
+  schedule(note: { id: string; title: string; body: string; at: number }): Promise<void>;
+  cancel(id: string): Promise<void>;
+}
+
+/** Keychain / Keystore. For session secrets and the placed globe. Excluded from backups. */
+export interface SecureStorage {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  remove(key: string): Promise<void>;
+}
+/** Local database for game state, command queue and region packs. */
+export interface LocalStorage {
+  get<T>(key: string): Promise<T | null>;
+  set(key: string, value: unknown): Promise<void>;
+  remove(key: string): Promise<void>;
+}
+
+/** What a 3D view or an Image accepts as source. */
+export type AssetSource = number | { uri: string };
+export interface AssetService {
+  /** Model by id: a species, prop, avatar part or character. null while its pack is not on the phone. */
+  model(id: string): AssetSource | null;
+  /** '<species>' portrait, '<species>.mist' silhouette, '<character>.<face>'. */
+  image(id: string): AssetSource | null;
+  info(id: string): { height: number; clips: Record<string, number> } | null;
+  pack(id: string): { state: 'missing' | 'loading' | 'ready'; progress: number };
+  /** Downloads, checks signature and hashes, and stores a pack. Safe to call again. */
+  ensure(id: string): Promise<void>;
+  onChange(listener: () => void): Unsubscribe;
+  /** Writes bytes made on the phone (map chunks, dressed keeper) to a file that the 3D view can open. */
+  temporary(name: string, bytes: Uint8Array): Promise<AssetSource>;
+}
+
+export type CallOptions<R extends RouteId> = (RouteBody<R> extends undefined ? { body?: undefined } : { body: RouteBody<R> }) &
+  (keyof RouteParams<R> extends never ? { params?: undefined } : { params: RouteParams<R> }) &
+  (RouteQuery<R> extends undefined ? { query?: undefined } : { query?: RouteQuery<R> });
+
+export class NetError extends Error {
+  readonly code: string;
+  readonly status: number;
+  readonly retryAfter: number | undefined;
+  constructor(code: string, message: string, status = 0, retryAfter?: number) {
+    super(message);
+    this.code = code;
+    this.status = status;
+    this.retryAfter = retryAfter;
+  }
+}
+/** The only door to the network. Signs requests, adds proofs, refuses bodies with coordinates. */
+export interface NetService {
+  call<R extends RouteId>(route: R, ...options: {} extends CallOptions<R> ? [CallOptions<R>?] : [CallOptions<R>]): Promise<RouteReply<R>>;
+  online(): boolean;
+  onOnline(listener: (online: boolean) => void): Unsubscribe;
+}
+export interface RealtimeService {
+  connect(): void;
+  close(): void;
+  send(message: ClientMessage): void;
+  listen(listener: (message: ServerMessage) => void): Unsubscribe;
+  state(): 'closed' | 'connecting' | 'open';
+}
+
+export interface DeviceService {
+  id(): Promise<string>;
+  readonly platform: 'ios' | 'android' | 'web';
+  readonly version: string;
+  /** Can this phone show creatures in the real room? */
+  arSupport(): Promise<'full' | 'none'>;
+  keepAwake(on: boolean): void;
+  /** Face, finger or phone code, or our own question when the phone has none. true = a grown-up. */
+  confirmGrownUp(reason: string): Promise<boolean>;
+  shareImage(uri: string): Promise<void>;
+  saveImage(uri: string): Promise<boolean>;
+  openSettings(): void;
+}
+
+export interface Services {
+  clock: ClockService;
+  location: LocationService;
+  steps: StepService;
+  compass: CompassService;
+  audio: AudioService;
+  haptics: HapticsService;
+  store: StoreService;
+  integrity: IntegrityService;
+  notifications: NotificationService;
+  secure: SecureStorage;
+  local: LocalStorage;
+  assets: AssetService;
+  net: NetService;
+  realtime: RealtimeService;
+  device: DeviceService;
+}

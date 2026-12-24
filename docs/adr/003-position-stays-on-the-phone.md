@@ -1,0 +1,10 @@
+# 003 · The position never leaves the phone
+
+**Decision.** No server, log, command, analytics event or other player ever receives a coordinate or anything that leads to one. Map packs cover 50 to 95 km².
+Creature places are opaque slot numbers mixed with a secret that only the family's phones know.
+
+**Why.** The players are children. Data that does not exist cannot be stolen, sold or demanded. It also keeps the store and privacy forms simple.
+
+**Price we pay.** Faked GPS cannot be detected. We accept it: there is no ranking and no market, so it hurts nobody. Meeting strangers "at the same place" is
+impossible, which is exactly what we want. Distance walked per day *is* sent as part of the game state and must be declared as activity data
+([COMPLIANCE.md](../COMPLIANCE.md)).
