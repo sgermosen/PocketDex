@@ -3,7 +3,7 @@
  *
  * - Sayings that are meant twice: "entre algodones" (the bean of every school, and somebody pampered), "irse por las ramas"
  *   (to ramble), "le falta un tornillo" (has a screw loose), "otra vuelta de tuerca" (one more twist). The crack bends
- *   "no hay mal que por bien no venga".
+ *   "no hay mal que por bien no venga", and what comes out of it is "un diente" (a new tooth!) "de león" (a dandelion).
  * - Never name the bean: frijol, poroto, habichuela, caraota, judía... every country has its own word.
  */
 import type { FestivalText } from '../translate.ts';
@@ -37,7 +37,7 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ mending
     wobbolt: {
-      moment: 'Nació justo cuando la tostadora volvió a funcionar... y en la mesa todavía quedaba un tornillo.',
+      moment: 'Nació cuando la tostadora por fin volvió a funcionar... y en la mesa todavía quedaba un tornillo.',
       mischief: 'Rueda por la mesa, se cae y dice: "Yo no sobro. A alguien le falta un tornillo".',
       gift: 'Aparece años después, justo cuando una silla empieza a bailar.',
       askTogether: '¿Qué desarmaste una vez solo para ver cómo era por dentro?',
@@ -47,8 +47,8 @@ export const festival: FestivalText = {
     mendelion: {
       moment: 'Nació cuando la taza buena se rompió y alguien la pegó con paciencia. Goteaba, así que se hizo maceta.',
       mischief: 'Dice que las grietas son un diseño. Muy moderno. Y las pone mirando a la pared.',
-      gift: 'No hay grieta que por bien no venga: por ahí le sale su mejor flor.',
-      askTogether: '¿Qué hay roto en casa y en qué se podría convertir?',
+      gift: 'No hay grieta que por bien no venga: por ahí le salió un diente... ¡de león!',
+      askTogether: '¿Qué se rompió en casa, y en qué lo podríamos convertir?',
       trick: 'Sopla y pide un deseo',
     },
   },

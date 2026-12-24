@@ -232,7 +232,7 @@ export const globe: GlobeText = {
       moment: 'Nació la noche en que la piscina inflable se desinfló. El césped amaneció hecho un lago. Y el lago ya tenía rana.',
       mischief: 'Se desinfla mientras le hablas. Pffff. Dice que sí, que te está escuchando.',
       gift: 'Se echa a tu lado en la hierba, y ahí se quedan hasta que les vuelve el aire.',
-      askTogether: '¿Qué va desapareciendo en nuestra casa, poquito a poco?',
+      askTogether: '¿Qué desaparece siempre en nuestra casa, y nadie sabe cómo?',
       trick: 'Me desinflo',
     },
     patchlantic: {
@@ -247,7 +247,7 @@ export const globe: GlobeText = {
       moment: 'Nació cuando dos mamás, un abuelo, tres primos y un cocodrilo inflable se metieron en la piscina, y el agua salió corriendo.',
       mischief: 'Se muerde la cola para que no se salga el agua. Un solo bostezo, y adiós piscina.',
       gift: 'Te lleva en el lomo de orilla a orilla, despacito, como un barco muy importante.',
-      askTogether: '¿Qué es demasiado grande para nuestra casa, pero lo quieres igual?',
+      askTogether: '¿Qué cosa no cabe en nuestra casa, pero la quieres igual?',
       trick: 'Remojo eterno',
     },
 
@@ -305,7 +305,7 @@ export const globe: GlobeText = {
       mischief: 'Cada mañana se recorta con tijeritas de uñas y cuenta los puntitos amarillos. Siempre hay uno más.',
       gift: 'Deja un rincón salvaje, para las abejas y para los pies descalzos.',
       askTogether: '¿Qué desorden te parece bonito?',
-      trick: 'Cien puntitos',
+      trick: 'Cien solecitos',
     },
 
     // ------------------------------------------------------------ zucchini season
@@ -337,15 +337,15 @@ export const globe: GlobeText = {
       mischief: 'Desenrolla su propia alfombra plateada y saluda al público. No hay público.',
       gift: 'Cabe todo el mundo, y nadie tiene que correr.',
       askTogether: '¿Cuál es el camino más largo y más lindo para volver a casa?',
-      trick: 'Foto en la meta',
+      trick: 'Final de foto',
     },
 
     // ------------------------------------------------------------ the tent in the garden
     tentimid: {
       moment: 'Nació la noche en que la familia acampó en el jardín. A las once, la tienda de campaña ya dormía sola.',
       mischief: 'Con cada ruido pregunta: "¿Qué fue eso?". Casi siempre fue su propia cremallera.',
-      gift: 'Se cierra bien, para que la oscuridad se quede afuera y los secretos, adentro.',
-      askTogether: '¿En qué lugar al aire libre pasarías una noche entera?',
+      gift: 'Se cierra bien, para que la oscuridad se quede afuera y los cuentos, adentro.',
+      askTogether: '¿Dónde te gustaría pasar una noche entera bajo las estrellas?',
       trick: 'Farolito de tela',
     },
     tentrum: {
@@ -378,7 +378,7 @@ export const globe: GlobeText = {
     carrotango: {
       moment: 'Nació cuando salió de la tierra una zanahoria con dos piernas. Le pusieron nombre, y ya nadie se la pudo comer.',
       mischief: 'Se escapa de la ensalada bailando, un minuto antes de la cena.',
-      gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son los dos anaranjados, y nadie se queja.',
+      gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son los dos anaranjados.',
       askTogether: '¿Qué comida era tan linda o tan graciosa que no te la pudiste comer?',
       trick: 'Tango de zanahoria',
     },

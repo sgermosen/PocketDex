@@ -29,7 +29,7 @@ export const festival: FestivalText = {
     handprince: {
       moment: 'Nació el día en que volvieron a pintar la pared de blanco. Toda, menos una manita.',
       mischief: 'Lleva los cinco dedos de corona y choca los cinco con todo el mundo. Con el cactus, solo una vez.',
-      gift: 'Se queda del tamaño exacto que tenía tu mano aquel día.',
+      gift: 'Se queda así de pequeñito, como tu mano aquel día.',
       askTogether: '¿Qué hacen mejor las manos pequeñas que las grandes?',
       trick: 'A manos llenas',
     },

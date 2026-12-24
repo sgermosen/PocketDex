@@ -10,7 +10,7 @@ import type { FestivalText } from '../translate.ts';
 export const festival: FestivalText = {
   name: 'Días de Estar Juntos',
   tagline: 'Aquí cabe toda tu gente',
-  description: 'Mesas largas, historias viejas y otra foto, por si acaso. Dos semanas para abuelas, hermanitos, tíos, vecinas y toda la gente a la que llamas familia.',
+  description: 'Mesas largas, historias viejas y la última foto. Bueno, una más. Dos semanas para abuelas, hermanitos, tíos, vecinas y toda la gente a la que llamas familia.',
   quests: {
     'td-1': { title: '¡Júntense más, que no caben!', text: 'Haz 2 cosas con alguien que quieres. Siempre hay quien cierra los ojos, y no pasa nada.' },
     'td-2': { title: 'Manda quien va más despacio', text: 'Sal de paseo, bien despacito. Hay tiempo para cada caracol.' },

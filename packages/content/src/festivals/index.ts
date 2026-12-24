@@ -7,7 +7,7 @@ import * as seedAndSpark from './seed-and-spark.ts';
 import * as togetherDays from './together-days.ts';
 import * as longLight from './long-light.ts';
 import * as moonJourney from './moon-journey.ts';
-import * as popsicleParade from './popsicle-parade.ts';
+import * as icePopParade from './ice-pop-parade.ts';
 import * as firstDayBrave from './first-day-brave.ts';
 import * as harvestThanks from './harvest-thanks.ts';
 import * as kindMasks from './kind-masks.ts';
@@ -26,7 +26,7 @@ export const festivalModules: FestivalModule[] = [
   togetherDays,
   longLight,
   moonJourney,
-  popsicleParade,
+  icePopParade,
   firstDayBrave,
   harvestThanks,
   kindMasks,

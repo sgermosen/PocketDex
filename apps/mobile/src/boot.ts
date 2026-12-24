@@ -4,6 +4,7 @@ import { registerRootComponent } from 'expo';
 /** Test harness: Skia's WebAssembly must be loaded before the first module that imports Skia. */
 export async function start(): Promise<void> {
   await LoadSkiaWeb({ locateFile: (file: string) => `/${file}` });
-  const { Root } = await import('./Root.tsx');
+  // `require` keeps everything in one bundle. A second one makes development exports look for Metro and reload for ever.
+  const { Root } = require('./Root.tsx') as typeof import('./Root.tsx');
   registerRootComponent(Root);
 }

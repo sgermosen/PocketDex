@@ -25,6 +25,8 @@ const LANGUAGES: Record<string, { forbidden: RegExp; room: number }> = {
     room: 1.3,
   },
 };
+/** Child safety: nobody asks a child for secrets or praises keeping them. Surprises are fine. */
+const SECRETS = /(?<!\p{L})(secrets?|secretly|secret[oa]s?|a escondidas)(?!\p{L})/iu;
 /** Endings and names of other franchises. */
 const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
 
@@ -107,6 +109,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     text(`${at} askTogether`, s.askTogether, LIMITS.askTogether);
     text(`${at} trick`, s.trick.name, LIMITS.trick);
     if (!s.askTogether.trim().endsWith('?') && !s.askTogether.includes('?')) error(`${at} askTogether`, 'must be a question');
+    for (const part of ['askTogether', 'gift'] as const)
+      if (SECRETS.test(s[part])) error(`${at} ${part}`, 'speaks about secrets: children should not be asked for them, talk about surprises instead');
     if (FOREIGN_NAME.test(s.name)) error(`${at} name`, 'sounds like another franchise');
     const other = names.get(s.name.toLowerCase());
     if (other) error(`${at} name`, `is already used by ${other}`);

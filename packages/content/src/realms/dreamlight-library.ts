@@ -54,7 +54,7 @@ export const species = inRealm('dreamlight-library', 281, [
       moment: 'Born the night somebody who had always known about the torch quietly put new batteries in it.',
       mischief: 'Guards the corridor in metal slippers. Clank. Clank. Shh. Clank.',
       gift: 'Knows everything, says nothing, and leaves the door open a crack.',
-      askTogether: 'Which secret of yours do you think I already know?',
+      askTogether: 'What do you think I have noticed about you without saying so?',
       trick: ['sparks', 'Full Battery'], needs: { hearts: 4, when: 'night' },
     },
   ]),

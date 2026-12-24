@@ -40,7 +40,7 @@ export const globe: GlobeText = {
       title: 'El Pozo de la Sopa',
       intro: [
         /* wick */ '¡Un pozo que huele a sopa! ¿Quién cocinó?',
-        /* nana */ 'Toda la calle. Quien pasa, echa una zanahoria. El fondo no lo ha visto nadie.',
+        /* nana */ 'Toda la calle. Quien pasa por aquí echa una zanahoria. El fondo no lo ha visto nadie.',
       ],
     },
     'sl-04': {
@@ -143,7 +143,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ one mitten
     mittsing: {
-      moment: 'Nació en la punta de un poste, donde alguien de buen corazón puso un guante perdido, para que lo encontraran.',
+      moment: 'Nació en la punta de un poste, donde alguien de buen corazón puso un guante perdido para que lo encontraran.',
       mischief: 'Le pregunta a cada mano que pasa: "Perdone, ¿no será usted el otro?".',
       gift: 'Calienta una mano de maravilla. A la otra se lo cuenta con lujo de detalles.',
       askTogether: '¿Por dónde crees que anda ahora el otro guante?',
@@ -226,7 +226,7 @@ export const globe: GlobeText = {
       trick: 'Un ratito más',
     },
     goosebye: {
-      moment: 'Nació en la puerta de una casa, donde siete personas con el abrigo puesto llevaban cuarenta minutos diciendo: "Ahora sí, adiós".',
+      moment: 'Nació en una puerta, donde siete personas con el abrigo puesto llevaban cuarenta minutos diciendo: "Ahora sí, adiós".',
       mischief: 'Te cuenta una última gansada. Lleva contándola desde las cuatro y media.',
       gift: 'Te guarda en cajitas lo que sobró de la cena. Siempre es más de lo que hubo.',
       askTogether: '¿Qué decimos en nuestra familia cuando alguien se va?',
@@ -260,7 +260,7 @@ export const globe: GlobeText = {
     stubberg: {
       moment: 'Nació detrás del supermercado, del último montón de nieve gris. Cuando llegó el carrito de los helados, ahí seguía.',
       mischief: 'Se niega a derretirse. Tiene planes para el verano.',
-      gift: 'Sigue ahí cuando ya no queda nadie. Te puedes apoyar en él. Con guantes.',
+      gift: 'Sigue ahí cuando ya no queda nadie. Apóyate todo lo que quieras. Con guantes.',
       askTogether: '¿A qué cosa le dices siempre "no, no y no"?',
       trick: 'No me derrito',
     },
@@ -293,7 +293,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ drawing on a cold window
     windoodle: {
       moment: 'Nació en una ventana fría, de un soplo tibio, un dedo y un gato al que le sobró una pata.',
-      mischief: 'Desaparece justo cuando lo quieres enseñar. Vuelve cuando ya no hay nadie.',
+      mischief: 'Desaparece justo cuando dices "¡mira, mira!". Vuelve cuando ya no mira nadie.',
       gift: 'Reaparece cada vez que hierve la sopa, y siempre con sus cinco patas.',
       askTogether: '¿Qué me dibujarías con el dedo en una ventana empañada?',
       // "buscarle la quinta pata al gato": to look for trouble where there is none
@@ -318,14 +318,14 @@ export const globe: GlobeText = {
     slosheep: {
       moment: 'Nació la noche siguiente, cuando las piernas calentitas llegaron con refuerzos: una bolsa de agua caliente.',
       mischief: 'Cuenta ovejas. Solo hay una. Vuelve a empezar.',
-      gift: 'Hace glu, glu bajito para que siempre encuentres el lado calentito de la cama.',
+      gift: 'Hace gluglú bajito, para que siempre encuentres el lado calentito de la cama.',
       askTogether: '¿Qué podríamos contar en vez de ovejas?',
-      trick: 'Glu, glu, beee',
+      trick: 'Gluglú, beee',
     },
 
     // ------------------------------------------------------------ dressed for the snow
     zipsqueak: {
-      moment: 'Nació cuando el traje de nieve quedó por fin cerrado hasta la barbilla y, desde adentro, una vocecita dijo: "Me pica la nariz".',
+      moment: 'Nació cuando por fin el traje de nieve quedó cerrado hasta la barbilla y una vocecita dijo desde adentro: "Me pica la nariz".',
       mischief: 'No se alcanza la nariz. ¿Se la rascas? Más arriba. No, a la izquierda.',
       gift: 'Se abre en dos segundos cuando de verdad urge.',
       askTogether: '¿Dónde te pica siempre que tienes las manos ocupadas?',
@@ -398,8 +398,8 @@ export const globe: GlobeText = {
     },
     angeloops: {
       moment: 'Nació cuando alguien se acostó en la nieve, movió los brazos y dejó un ángel perfecto. Solo faltaba levantarse. Ups.',
-      mischief: 'Se acuesta en las tiendas, en el ascensor y en la fila. Para levantarlo hacen falta tres personas.',
-      gift: 'Se acuesta a tu lado en la nieve y deja que el cielo te haga cosquillas en la nariz.',
+      mischief: 'Se echa en las tiendas, en el ascensor y en la fila. Hacen falta tres personas para que se levante.',
+      gift: 'Se queda a tu lado en la nieve y deja que el cielo te haga cosquillas en la nariz.',
       askTogether: '¿Qué ves cuando te acuestas boca arriba y miras un buen rato?',
       trick: 'De espaldas, ¡plof!',
     },

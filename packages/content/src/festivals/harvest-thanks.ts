@@ -19,11 +19,11 @@ export const species = inFestival('harvest-thanks', 357, [
       mischief: 'Thanks everybody for everything: the bus, the rain, the sock, the other sock.',
       gift: 'Finds the small thing you did today that nobody noticed, and says thank you for it.',
       askTogether: 'Who would be really surprised to get a thank-you from us?',
-      trick: ['stars', 'Thanks a Million'], needs: { hearts: 3, thread: 200 },
+      trick: ['stars', 'Thank You, Other Sock'], needs: { hearts: 3, thread: 200 },
     },
   ]),
   // ------------------------------------------------------------ the round moon
-  ...single({ element: 'shine', mood: 'shy', seal: 'moon', treat: 'cheese-moon', ring: 2, daypart: 'dusk', build: 'bright' }, {
+  ...single({ element: 'shine', mood: 'shy', seal: 'moon', treat: 'cheese-moon', ring: 1, daypart: 'dusk', build: 'bright' }, {
     id: 'moondesto', name: 'Moondesto', tint: ['#f9a95e', '#fff1cf'], rarity: 'rare',
     moment: 'Born when the biggest moon of the year rose over the roofs and was a tiny white dot in every photo.',
     mischief: 'Hides from every phone behind a chimney that is much too thin for it.',

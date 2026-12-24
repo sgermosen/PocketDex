@@ -77,7 +77,7 @@ export const globe: GlobeText = {
     },
     'ph-09': {
       title: 'El mismo salto, pero más grande',
-      intro: [/* nana */ 'Nadie crece de un solo salto. Es el mismo saltito, y otra vez, y otra vez, hasta que un día sale grande.'],
+      intro: [/* nana */ 'Nadie crece de un solo salto. Es el mismo saltito, una y otra vez, hasta que un día sale grande.'],
     },
     'ph-10': {
       title: 'Diecinueve estrofas',
@@ -86,7 +86,7 @@ export const globe: GlobeText = {
         /* hurry */ '¿Diecinueve estrofas? ¿Para una sola canción? ¡Con una basta! ¡La! ¡Listo! ¡Siguiente!',
         /* rushling */ '¡Siguiente! ¡Siguiente! ¡Siguiente! ...¿Y qué pasa en la segunda estrofa?',
       ],
-      outro: [/* wick */ '¡Las Prisitas se doblaron en barquitos de papel! ¡La P se fue flotando! Las risitas ya van por la estrofa once.'],
+      outro: [/* wick */ '¡Las Prisitas se doblaron como barquitos de papel! ¡La P se fue flotando! Las risitas ya van por la estrofa once.'],
     },
     'ph-11': {
       title: 'Al mismo paso',
@@ -97,7 +97,7 @@ export const globe: GlobeText = {
       match: 'Botallena',
       intro: [
         /* hurry */ '"¿Cuál es la prisa?", decía el capitán. ¡La prisa SOY YO! Así que lo cubrí de Bruma. ¡Y la marea, puntual! Muy eficiente.',
-        /* bootswain */ 'Toco la bocina, y la vuelvo a tocar... y no me acuerdo de a quién esperamos.',
+        /* bootswain */ 'Toco la bocina, y la vuelvo a tocar... ¿A quién esperamos? Ya no me acuerdo.',
         /* wick */ '¡Entonces nos espera a TI y a MÍ! ¡Vamos! ¡Fuerte, con cariño y salpicando un poquito!',
       ],
       outro: [/* bootswain */ 'Qué cosquillas, hasta la punta de la bota. Acércate. Creo que esta canción me la sé...'],
@@ -137,8 +137,8 @@ export const globe: GlobeText = {
       askTogether: '¿Cuál fue la caminata más larga de tu vida?',
       trick: '¿Por dónde?',
     },
-    mucholongo: {
-      // ¿falta mucho? The English name holds "longo", an insult in Ecuador.
+    muchlonger: {
+      // ¿falta mucho?
       name: 'Faltamucho',
       moment: 'Nació en un embotellamiento, cuando ya no quedaban uvas, ni canciones, ni buenas ideas.',
       mischief: 'Si preguntas "¿falta mucho?", contesta: "Sí, soy yo".',
@@ -206,7 +206,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ one pair of swimming shorts and its long day
     brrmuda: {
       moment: 'Nació en el mar, en el segundo exacto en que el agua fría llegó a la bermuda.',
-      mischief: 'Grita "¡el agua está d-d-deliciosa!" y le bailan los dientes.',
+      mischief: 'Grita "¡el agua está d-d-deliciosa!" y los dientes le hacen taca-taca-taca.',
       gift: 'Entra primero y grita por dos.',
       askTogether: '¿Cómo entras al agua fría: de un salto o dedito por dedito?',
       trick: 'Piel de gallina',
@@ -283,7 +283,7 @@ export const globe: GlobeText = {
       trick: 'Barba de espuma',
     },
     armaduck: {
-      moment: 'Nació el día en que el patito de la bañera vio el mar por primera vez y preguntó quién había dejado la llave abierta.',
+      moment: 'Nació el día en que el patito de la bañera vio el mar por primera vez y preguntó: "¿Quién dejó el agua corriendo?".',
       mischief: 'Dice que es una flota. Es uno solo, pero flotar, flota.',
       gift: 'Cuando algo es muy grande y muy nuevo, va nadando delante de ti.',
       askTogether: '¿Qué resultó ser mucho más grande de lo que esperabas?',
@@ -309,13 +309,13 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the very deep hole
     spadoodle: {
       moment: 'Nació de dos palitas iguales como dos gotas de agua. Solo que una era roja.',
-      mischief: 'Cava siempre justo donde alguien está estirando su toalla.',
+      mischief: 'Cava siempre justo donde alguien acaba de estirar su toalla.',
       gift: 'Cuenta hasta veinte y te presta la roja. De verdad.',
       askTogether: '¿Qué color quieres siempre, y por qué?',
       trick: 'Cava, cava, cava',
     },
     holedini: {
-      moment: 'Nació cuando un adulto dijo "te ayudo un minuto" y, dos horas después, solo se le veía el sombrero.',
+      moment: 'Nació cuando una persona adulta dijo "te ayudo un minuto" y, dos horas después, solo se le veía el sombrero.',
       mischief: 'Desaparece todas las noches y dice que es magia. Es la marea.',
       gift: 'Te guarda un lugar fresquito y callado donde nadie te pide nada.',
       askTogether: 'Si caváramos hasta el otro lado del mundo, ¿quién nos saludaría?',
@@ -367,7 +367,7 @@ export const globe: GlobeText = {
     cargoat: {
       moment: 'Nació camino a la playa, cuando una sola persona cargó con todo. Hacer dos viajes es de principiantes.',
       mischief: 'Dice "yo cargo, yo cargo" y pierde una toalla cada diez pasos.',
-      gift: 'Se lleva lo más pesado y nunca dice cuánto pesa.',
+      gift: 'Agarra lo más pesado y nunca dice cuánto pesa.',
       askTogether: '¿Qué podríamos dejar en casa la próxima vez?',
       trick: 'Todo en un solo viaje',
     },
@@ -397,7 +397,7 @@ export const globe: GlobeText = {
     wheezebra: {
       moment: 'Nació después de cuatrocientos soplidos, cuando quien soplaba ya veía estrellas y la cebra todavía no tenía patas.',
       mischief: 'Se quita el tapón y sale volando por el cuarto con un ruido muy maleducado.',
-      gift: 'Respira contigo, adentro y afuera, hasta que nada da vueltas.',
+      gift: 'Respira contigo, adentro y afuera, hasta que el mundo deja de dar vueltas.',
       askTogether: '¿Por qué cosa vale la pena quedarse sin aliento?',
       trick: 'Ruido maleducado',
     },

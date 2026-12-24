@@ -42,7 +42,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['spin', 'Which Way?'],
     },
     {
-      id: 'mucholongo', name: 'Mucholongo', tint: ['#b8707c', '#f0e2c6'], mood: 'gloomy', ring: 1,
+      id: 'muchlonger', name: 'Muchlonger', tint: ['#b8707c', '#f0e2c6'], mood: 'gloomy', ring: 1,
       moment: 'Born in a traffic jam, after the last grape, the last song and the last good idea.',
       mischief: 'Answers "How much longer?" with "Yes."',
       gift: 'Knows a game for each kilometre, even for the grey ones.',
@@ -497,7 +497,7 @@ export const realm: RealmDef = {
       id: 'ph-10', title: 'Nineteen Verses', kind: 'match',
       goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'purify', count: 2, element: 'tune' }],
-      match: { id: 'ph-10-m', name: 'Shanty Cheer-Off', foes: [{ speciesId: 'hummit', level: 12 }, { speciesId: 'mucholongo', level: 12 }, { speciesId: 'crabaret', level: 13 }] },
+      match: { id: 'ph-10-m', name: 'Shanty Cheer-Off', foes: [{ speciesId: 'hummit', level: 12 }, { speciesId: 'muchlonger', level: 12 }, { speciesId: 'crabaret', level: 13 }] },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Nineteen verses? For one song? One verse is enough! La! Finished! Next!' },
         { speaker: 'rushling', face: 'happy', text: 'Next! Next! Next! ...What happens in verse two?' },

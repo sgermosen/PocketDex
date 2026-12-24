@@ -12,7 +12,7 @@ export const festival: FestivalText = {
   description: 'En una mitad del mundo el sol no quiere irse a la cama. En la otra se va tempranito. Y en todas partes alguien enciende una fogata y alguien más se acerca un poquito.',
   quests: {
     'll-1': { title: '¡Pero si todavía es de día!', text: 'Sal de paseo. Se puede ir en pijama.' },
-    'll-2': { title: 'Agua, por si acaso', text: 'Visita 2 pozos de los deseos. Una buena fogata siempre tiene agua al lado.' },
+    'll-2': { title: 'Fogata con vista al pozo', text: 'Visita 2 pozos de los deseos. Una buena fogata siempre tiene agua al lado.' },
     'll-3': { title: 'Había una vez una fogata', text: 'Haz 3 cosas con alguien que quieres. Contarse la vida también cuenta.' },
     'll-4': { title: 'Una más y nos vamos', text: 'Ayuda a 6 Brumigos. Y después, ahora sí, a casa.' },
     'll-5': { title: 'Viene alguien de piernas larguísimas', text: 'Ayuda a 5 Brumigos del festival. Guarda un lugar junto al fuego.' },
@@ -26,7 +26,7 @@ export const festival: FestivalText = {
       mischief: 'Se sienta a tu lado. Te mueves. Se mueve. Cree que están jugando.',
       gift: 'Por el humo se sabe a quién quiere más. Es todo un honor. Cof, cof.',
       askTogether: '¿Qué te pasa siempre a ti y nunca a los demás?',
-      trick: 'Estornudo de humo',
+      trick: '¡Achís! Es el humo',
     },
     smellover: {
       moment: 'Nació tres días después de la fogata, de un suéter con tanto olor a humo que se quedaba de pie solito.',
@@ -43,7 +43,7 @@ export const festival: FestivalText = {
       mischief: 'Se tapa la luz con las dos manos y susurra: "Más vale tarde que ahora".',
       gift: 'Te regala una ronda más. Después te alumbra el camino a casa.',
       askTogether: '¿A qué jugarías hasta que se haga de noche?',
-      trick: 'Todavía no es de noche',
+      trick: '¿Encendido? ¿Yo?',
     },
     // ------------------------------------------------------------ the longest and the shortest day
     solstilts: {
@@ -51,7 +51,7 @@ export const festival: FestivalText = {
       mischief: 'Se asoma a tu ventana y dice: "¿A dormir? ¡Pero si todavía es de día!".',
       gift: 'El día más corto se baja de los zancos, se sienta junto al fuego y te hace compañía.',
       askTogether: '¿Qué harías si hoy te regalaran una hora?',
-      trick: 'Malabares con las horas',
+      trick: '¡Cómo vuelan las horas!',
     },
   },
 };

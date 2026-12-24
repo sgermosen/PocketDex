@@ -51,6 +51,7 @@ You need a Mac with Xcode (iPhone) or Android Studio (Android), a cable, and the
 
 ```bash
 cd apps/mobile
+export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
 npx expo run:ios --device        # or: npx expo run:android --device
 ```
@@ -64,7 +65,7 @@ Staging is a small production: same containers, same database, same backups. Onl
 ```bash
 docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
 sh infra/setup.sh staging         # makes infra/staging.env and random secrets in infra/secrets/staging
-docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --wait
+sh infra/stack.sh staging up -d --wait
 node infra/smoke.mjs http://localhost --register --mail http://localhost:8025
 ```
 
@@ -72,9 +73,10 @@ node infra/smoke.mjs http://localhost --register --mail http://localhost:8025
 |---|---|
 | http://localhost/healthz | The server: `{"ok":true,...}` |
 | http://localhost/admin/ | The console. First account: step 2.4 |
-| http://localhost:8025 | Every mail that the server wanted to send |
+| http://localhost:8025 | Every mail that the server wanted to send. Their links begin with `https`: on your laptop change that to `http` |
 
-Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/staging.env`. Stop everything with `… down`, delete all data with `… down --volumes`.
+Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/staging.env`. Stop everything with `sh infra/stack.sh staging down`, delete all data with
+`sh infra/stack.sh staging down --volumes`. A family with some days of play behind it, to look at: `sh infra/stack.sh staging exec server game seed-demo`.
 
 **2.2 Put it on a rented machine**
 
@@ -102,7 +104,7 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 6. Start and test it:
 
    ```bash
-   docker compose --env-file infra/staging.env -f infra/compose.staging.yml up -d --wait
+   sh infra/stack.sh staging up -d --wait
    sh infra/check.sh staging
    ```
 
@@ -110,12 +112,22 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 
 **2.3 A test app that talks to staging**
 
-Build the app as in 1.3 with `EXPO_PUBLIC_API_URL=https://staging.example.com`. Phones that you build yourself have no proof of Apple or Google. Staging notes that and
-lets them in (`INTEGRITY_MODE=monitor`); production would not.
+```bash
+cd apps/mobile
+export APP_VARIANT=development EXPO_PUBLIC_API_URL=https://staging.example.com EXPO_PUBLIC_STORE=sandbox
+npx expo run:ios --device --configuration Release      # or: npx expo run:android --device --variant release
+```
+
+Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
 **2.4 The first account for the console**
 
-CONSOLE_ACCOUNT_STEPS
+```bash
+sh infra/stack.sh staging exec server game create-admin you@example.com          # production: exec server-1
+```
+
+It prints a password that works once. Log in at `/admin/`, choose a new password and scan the code with an authenticator app. Everybody else is invited in the console,
+page *Staff*, each with the smallest role that is enough. The same command lets you in again when nobody can log in any more.
 
 **2.5 Real maps**
 
@@ -131,8 +143,8 @@ Staging starts with an invented town. Real maps come from **your own** Overpass 
    ATLAS_USER_AGENT=GameServer/1.0 (+https://example.com/contact)
    ```
 
-3. `docker compose --env-file infra/staging.env -f infra/compose.staging.yml --profile maps up -d`
-4. Wait. `… logs -f maps` says "Overpass container ready" when it has read the file. A city takes minutes, a big country hours. Watch the disk.
+3. `sh infra/stack.sh staging --profile maps up -d`
+4. Wait. `sh infra/stack.sh staging logs -f maps` says "Overpass container ready" when it has read the file. A city takes minutes, a big country hours. Watch the disk.
 
 The server keeps every map that it has fetched once, for half a year. So the map service may be off most of the time.
 The credit "© OpenStreetMap contributors" is in the app and must stay there ([licence](https://www.openstreetmap.org/copyright)).
@@ -166,8 +178,8 @@ Never in Git, mail or chat. One key for one purpose. When a person leaves: remov
 | 10 | **15 % instead of 30 %** | [Small Business Program][apple-small], up to 1 million USD a year | - |
 
 - 6 and 8 are two different keys. The server never gets 8, GitHub never gets 6.
-- App Attest: apps from TestFlight and the App Store use Apple's [production environment][apple-attest-env]. Only for an app that you started from Xcode set
-  `APPLE_ATTEST_ENV=development` on **staging**.
+- App Attest: apps from TestFlight and the App Store use Apple's [production environment][apple-attest-env]. Only apps built with `APP_VARIANT=development` use the other one.
+  To see their proof succeed on **staging**, set `APPLE_ATTEST_ENV=development` and `APPLE_BUNDLE_ID` with `.dev` at the end.
 
 ### 3.3 Google
 
@@ -226,7 +238,8 @@ docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private
 | **Machine** | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging | - |
 | **Mail sender** (SMTP) | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
 | **Maps** | Your own Overpass (2.5). No account | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL` |
-| **GitHub** | Settings → Environments → `stores`, with yourself as *required reviewer* | The secrets above, and the variable `API_URL` |
+| **GitHub** | Settings → Environments → `stores`, with yourself as *required reviewer* | The secrets above |
+| | Settings → Secrets and variables → Actions → *Variables* | `API_URL`: `https://play.example.com` |
 | **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma | `CHECK_PING_URL` |
 
 ## 4. Build and submit the apps
@@ -257,6 +270,7 @@ The step from the test track to everybody is always made by a person in the cons
 ```bash
 npm ci && npm run assets && node tools/bundle-assets.mjs
 cd apps/mobile
+export BUILD_NUMBER=2                                      # higher every time: the stores never take a number twice
 export EXPO_PUBLIC_API_URL=https://play.example.com EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT=123456789012
 npx expo prebuild --clean
 (cd android && ./gradlew :app:bundleRelease)      # result: android/app/build/outputs/bundle/release
@@ -274,7 +288,46 @@ android.injected.signing.key.password=...
 
 ### Way C: EAS
 
-EAS_STEPS
+Nothing in this repository needs it, so it is not set up. One hour of work, and Expo then keeps your signing keys. ([Monorepo][eas-monorepo], [Android][eas-android], [iOS][eas-ios])
+
+1. `npm install --global eas-cli && eas login`, then in `apps/mobile`: `eas init`. It shows the project ID.
+2. Create `apps/mobile/eas.json`:
+
+   ```json
+   {
+     "cli": { "appVersionSource": "local" },
+     "build": {
+       "production": {
+         "env": {
+           "EAS_PROJECT_ID": "the ID from step 1",
+           "BUILD_NUMBER": "2",
+           "EXPO_NO_TELEMETRY": "1",
+           "EXPO_PUBLIC_API_URL": "https://play.example.com",
+           "EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT": "123456789012"
+         }
+       }
+     },
+     "submit": {
+       "production": { "android": { "track": "internal" }, "ios": { "ascAppId": "1234567890" } }
+     }
+   }
+   ```
+
+3. EAS uploads what Git knows, and Git does not know our models and sounds. A file `.easignore` changes that. **It replaces every `.gitignore`: without the last lines
+   your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
+
+   ```bash
+   npm run assets && node tools/bundle-assets.mjs
+   grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
+   printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' >> .easignore
+   cd apps/mobile
+   eas build:inspect --platform android --stage archive --output /tmp/eas --profile production
+   ls -a /tmp/eas/infra                                    # no "secrets" and no "….env" may be here
+   ```
+
+4. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
+
+`eas build --local` does the same on your own computer, one platform at a time.
 
 ### What the stores ask while you upload
 
@@ -349,12 +402,12 @@ nano infra/production.env          # DOMAIN, SERVER_IMAGE and the values of sect
 Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Then:
 
 ```bash
-docker compose --env-file infra/production.env -f infra/compose.production.yml up -d --wait
+sh infra/stack.sh production up -d --wait
 sh infra/check.sh
 node infra/smoke.mjs https://play.example.com      # from your laptop; looks only, creates nothing
 ```
 
-Does the server refuse to start? `… logs server-1` lists every missing or weak setting in plain words.
+Does the server refuse to start? `sh infra/stack.sh production logs server-1` names what is missing or weak. First account of the console: [2.4](#2-staging-in-one-evening).
 
 Let the machine look after itself, `crontab -e`:
 
@@ -421,8 +474,9 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 **On the day**
 
-- [ ] Release by hand, in the morning, not on a Friday. Google: 10 % of the people first. Apple: phased release
-- [ ] Backup now: `… exec backup backup run`
+- [ ] Release by hand, in the morning, not on a Friday. The **first** version cannot be given to a part of the people in either store ([Google][play-staged], [Apple][apple-phased]).
+      So begin with the [two test countries](store/README.md#4-settings-of-the-store-pages). Later versions go out in steps
+- [ ] Backup now: `sh infra/stack.sh production exec backup backup run`
 - [ ] One person looks at the console every hour: errors, orders, risk queue
 - [ ] The first walk of the first family: ask how it was
 
@@ -442,13 +496,13 @@ Everything in the console works within a minute, without a new app, and is writt
 | **A creature** | Console → Live → Creatures → switch | It does not come any more. Who has it keeps it |
 | **A festival** | Console → Live → Festivals → switch | It ends. Finished quests still give their reward |
 | **One player** | Console → Players → Suspend, with a reason | "Paused". Export and deletion still work |
-| **Everybody's sessions** (a leak) | REVOKE_ALL_STEPS | Everybody has to log in again. Nothing is lost |
+| **Everybody's sessions** (a leak) | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys) | Everybody has to log in again. Nothing is lost |
 | **Everything** | `CLOSED_PATHS=/v1/*` | The game goes on without the server, and saves later |
 
 `CLOSED_PATHS` stands in `infra/production.env`. It takes any part of the API, several with a space between them. It works after:
 
 ```bash
-docker compose --env-file infra/production.env -f infra/compose.production.yml up -d caddy
+sh infra/stack.sh production up -d caddy
 ```
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
@@ -468,8 +522,9 @@ They never stand in this repository.
 ## What could not be checked here
 
 - No account was opened for this document. The clicks come from the pages of Apple and Google, and both move their buttons often.
-- The help pages of Google (`support.google.com`, `developers.google.com`), Expo and Docker could not be opened from this computer. What stands here about them comes from
-  search results and needs one look by a person.
+- The help pages of Google (`support.google.com`, `developers.google.com`) could not be opened from this computer. What stands here about them comes from search results and
+  needs one look by a person.
+- No app was built or sent here, and nothing was uploaded to Expo. Sections 1.3, 2.3 and 4 follow the files of the app and the documentation.
 
 [enroll]: https://developer.apple.com/programs/enroll/
 [apple-agreements]: https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/
@@ -495,4 +550,10 @@ They never stand in this repository.
 [play-users]: https://support.google.com/googleplay/android-developer/answer/9844686
 [play-products]: https://support.google.com/googleplay/android-developer/answer/1153481
 [play-target]: https://support.google.com/googleplay/android-developer/answer/11926878
+[play-staged]: https://support.google.com/googleplay/android-developer/answer/6346149
+[apple-phased]: https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/
+[eas-monorepo]: https://docs.expo.dev/build-reference/build-with-monorepos/
+[eas-android]: https://docs.expo.dev/submit/android/
+[eas-ios]: https://docs.expo.dev/submit/ios/
+[eas-archive]: https://github.com/expo/fyi/blob/main/eas-build-archive.md
 [pubsub-push]: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions
