@@ -64,12 +64,12 @@ The magic circle and signing the card are (unverified). We found no "purify" ste
 | JP 7545191, JP 7493117 | Throw an item at a creature; a hit starts a success check; a sign shows the odds; or the throw releases a fighter | Asserted against Palworld since September 2024 [11] |
 | JP 7528390; US 12,246,255; 12,409,387 | Riding creatures | JP: same case, amended July 2025; US: granted 2025 [12] |
 | JP 2026-019762 | Touch-screen capture | Refused July 2026; appeal of 3 September pending [13] |
-| US 12,179,111; 12,220,638 | US versions of the first row | Granted December 2024, February 2025 [14] |
+| US 12,179,111; 12,220,638 | US versions of the first row; in the second, the item only has to come near the creature | Granted December 2024, February 2025 [14] |
 | US 12,403,397 | Summoned creature fights on command or by itself | Re-examined: all 26 claims rejected 25 March 2026, not final; since narrowed [15] |
 | US 9,545,571 (Nintendo) | Trace a symbol with a motion device; accuracy and speed set the power | Listed active to November 2032 [16] |
 | US 11,007,429; 12,090,408 (Niantic) | Background task copies fitness-app data to the game | Granted 2021, 2024 [17] |
 | US 10,737,178; 11,229,846 (Niantic) | Players near a map spot join a lobby with a start time | Granted 2020, 2022 [18] |
-| US 12,151,173; 9,604,131 (Niantic) | Bluetooth or a short-lived on-screen code proves players are together | Granted 2024, 2017 [19] |
+| US 12,151,173; 9,604,131 (Niantic) | Bluetooth, or a short-lived on-screen code (such as a QR) that the other phone photographs, proves players are together | Granted 2024, 2017 [19] |
 | US 11,167,205; 12,377,346 (Niantic) | Spawns placed from real-world data; local events that start themselves | Granted [20] |
 
 For Niantic we saw summaries, not claims (the sentences that define protection), nor current status. Scopely bought its games business in May 2025 [21]; patent ownership is unclear.
@@ -84,7 +84,7 @@ For Niantic we saw summaries, not claims (the sentences that define protection),
 | Sending creatures to fight on the map; riding or gliding on them | Friendly contests start from a menu in their own scene; companions walk beside you |
 | Symbols traced in the air; power from accuracy; loops around a moving creature | One ribbon on the glass over a still creature, no timer |
 | Background import from Apple Health or Google Fit | Our own count; ask the lawyer before any "app closed" goal |
-| Map lobbies with countdowns; Bluetooth or scan-to-prove-together trades | Invite codes for co-op; parent-approved trades between family friends |
+| Map lobbies with countdowns; Bluetooth or scan-to-prove-together trades | Invite codes for co-op, typed or as a QR read on the phone itself; the code never holds a place and never proves being together; parent-approved trades between family friends |
 | Self-starting local events; spawns from crowd data | Calendar or parent-started events; our own seeded spawns in safe public places |
 | Drag joystick (part of the Nintendo suit COLOPL settled for ¥3.3 billion [25]) | Tap to move indoors |
 
@@ -93,7 +93,7 @@ For Niantic we saw summaries, not claims (the sentences that define protection),
 | Patent element | Our flow |
 |---|---|
 | A character aims in the field | Nobody aims; the meeting is its own scene |
-| An item is launched and hits | Nothing is launched; the element glows around the creature |
+| An item is launched and reaches the creature | Nothing is launched; the element glows around the creature |
 | Success check with an odds sign | Neither exists |
 | The same throw can release a fighter | No fighters in a meeting |
 | Traced symbol scored for speed and accuracy | Finger on glass, no timer, helper line |
@@ -112,7 +112,7 @@ Checked: web, trademark index sites, game stores, npm, PyPI. **Not checked:** of
 | Lumiglobe | Avoid | Several lamp and gift products [28] |
 | Wonderglobe | Avoid | Replogle globes, US application 98852817 [29] |
 | Everglimmer | Minor use | Music act; game streamer [30] |
-| Globekeepers | Avoid | GlobeKeeper, tracking app for security forces [31] |
+| Globekeepers | Avoid | GlobeKeeper, live-location app for emergency and tactical teams [31] |
 | Glimmerdome | Minor use | One paperweight [32] |
 | Lumidomo | Avoid | lumidomo.com, smart-home shop [33] |
 | **Mirabrilla** (ours) | **Clear** | No exact hit; nearest is Mirabella [44] |
@@ -126,18 +126,18 @@ Checked: web, trademark index sites, game stores, npm, PyPI. **Not checked:** of
 | Lumikins | Avoid | LUMIKIN, US application 99462648, children's learning software [37] |
 | Wispkins | Avoid | Wispkin desktop companion; Minecraft mod [38] |
 | Glowkins | Avoid | Glowkin glowing plush, UK [39] |
-| Lumelings | Avoid | Creature in Tales of Tanorio; LUMLINGS game, where you purify enemies [40] |
+| Lumelings | Avoid | Creature in Tales of Tanorio; LUMLINGS game, where you purify enemies (seen once, not found again) [40] |
 | Wishlings | Avoid | Star Darlings; Alekon creature [41] |
 | Moodlings | Avoid | Collectible mood toys; creature game [42] |
 | Twinkins | Avoid | Contains "twink", adult slang [43] |
-| Glimmies | Avoid | US registration 5488849, light-up dolls [35] |
+| Glimmies | Avoid | US registration 5488849 (2018; current status not confirmed), light-up dolls [35] |
 | **Brumigos** (ours) | **Clear** | No exact hit; nearest is Bromigos, a music duo [44] |
 | Sentimis (ours) | Clear | No brand found; less playful |
 
 **Recommendation.** *Mirabrilla* is Spanish "mira, brilla" (look, it shines) and echoes "maravilla" and "brilliant". Reveal line: "Look… it shines!" / "¡Mira… brilla!". *Brumigos* is "bruma" (mist) + "amigos": friends from the mist.
 
 **DO**
-- Rename now: the scaffold uses `glimlings`, `@glim/…` and `Glimling`. Use neutral code names, and keep the public names in one config file.
+- Keep code names neutral (`@game/…`; the old `glimlings` names are gone) and the public names in one file, `brand.json`, so that a refused trademark costs one edit and not a search through item and quest texts.
 - Before launch, a lawyer searches classes 9 (software), 28 (toys) and 41 (entertainment) in the US, EU, UK and Latin America, then registers.
 
 ## Sources
@@ -160,7 +160,7 @@ Checked: web, trademark index sites, game stores, npm, PyPI. **Not checked:** of
 - [11] [Pocketpair's list of patents](https://nintendolife.com/news/2024/11/palworld-developer-details-patent-infringement-claims-from-nintendos-lawsuit), [JP 7493117](https://patents.google.com/patent/JP7493117B2/en), [JP 7545191](https://patents.google.com/patent/JP7545191B1/en), [explanation](https://automaton-media.com/en/news/nintendo-may-have-reinforced-patents-specifically-to-target-palworlds-game-mechanics-expert-suggests/)
 - [12] [JP 7528390 amended](https://tribune.com.pk/story/2556896/nintendo-edits-key-patent-amid-ongoing-palworld-copyright-lawsuit), [US riding patents](https://www.womblebonddickinson.com/us/insights/ip/102ngga/gotta-catch-em-all-in-court-nintendo-bolsters-u-s-patent-portfolio-in-w), [filing overview](https://thisweekinvideogames.com/news/nintendo-pokemon-company-us-patent-filings-creature-summoning-riding/)
 - [13] [Refusal](https://gamesfray.com/japan-patent-office-rejects-nintendos-touchscreen-monster-capture-patent-and-its-attack-on-use-of-indie-gameplay-video-as-prior-art/), [appeal (Japanese)](https://www.gamebusiness.jp/article/2026/09/12/28021.html)
-- [14] [US 12,179,111](https://patents.google.com/patent/US12179111B2/en), [US 12,220,638](https://patents.google.com/patent/US12220638B2/en)
+- [14] [US 12,179,111](https://patents.google.com/patent/US12179111B2/en), [US 12,220,638](https://patents.google.com/patent/US12220638B2/en), [its claim 1](https://patentsgazette.uspto.gov/week06/OG/html/1531-2/US12220638-20250211.html)
 - [15] [First decision](https://www.mbhb.com/intelligence/snippets/pokemon-reexam-receives-first-action-from-uspto/), [narrowing](https://www.bomcip.com/blog/nintendo-and-pokemon-continue-prosecution-of-video-game-patent-in-director-initiated-ex-parte-reexamination/), [patent](https://patents.google.com/patent/US12403397B2/en)
 - [16] [US 9,545,571](https://patents.google.com/patent/US9545571B2/en)
 - [17] [US 11,007,429](https://patents.google.com/patent/US11007429B2/en), [US 12,090,408](https://patents.justia.com/inventor/joshua-y-tang)

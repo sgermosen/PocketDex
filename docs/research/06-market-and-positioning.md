@@ -13,8 +13,8 @@ Date: 2026-12-24. Network policy blocked websites, so cited facts[n] come from s
 
 | Game | Worked | Failed | Money | We do |
 |---|---|---|---|---|
-| Pokémon GO | 800M+ players, 100B+ km[6]; first free global festival, best month since June 2022[7] | Common Sense: 13+, privacy and safety issues[8] | $7.99 monthly pass[9], $4.99 event extras[10] | Every event free; built for ages 5-12 |
-| Pikmin Bloom | Gentle pace; $100M lifetime[11]; daily players +80% (publisher)[12] | Over half of peak spending was Taiwan[13] | Coins, $0.99-19.99[14] | Walks count with screen off |
+| Pokémon GO | 800M+ players, 100B+ km[6]; first free global festival, best month since June 2022[7] | Common Sense: 13+, privacy and safety issues[8]; PEGI rating rose from 7 to 16 in October 2026 for paid random items[2] | $7.99 monthly pass[9], $4.99 event extras[10] | Every event free; built for ages 5-12 |
+| Pikmin Bloom | Gentle pace; $100M lifetime[11]; daily players +80% (publisher)[12] | Over half of peak spending was Taiwan[13] | Coins, $0.99-19.99[14] | Walks count with the screen dimmed, once a grown-up starts one |
 | Monster Hunter Now | 75-second hunts[15] | $219.7M, $67.3M, $49.9M in years 1-3[16] | ~90-day passes[16] | Encounters under 90 s; no season treadmill |
 | Peridot | 675k downloads in five days[17] | Battery-hungry AR, criticised breeding fees[17]; servers closed 31 Aug 2026[4] | ~$2.9M lifetime[4] | AR optional; emotional moments never cost money |
 | Wizards Unite | $12M first month[18] | $39.4M lifetime, closed Jan 2022; CEO: players reject "a mediocre game"[18] | In-app purchases | Original world; loop learned in 60 seconds |
@@ -33,7 +33,7 @@ Other Teenieping apps: hidden-picture puzzle, island decorator[22]. Newcomers: M
 | Incense | Free daily, 15 min, only while moving[26] | One free 15-minute "lantern walk" a day |
 | Buddy | Candy every 1/3/5/20 km[27] | Friendship every 0.3/0.8/1.5 km |
 | Eggs | 2-12 km; extra incubators sold[28] | "Sleeping charms", 1-3 km; no paid speed-up |
-| Weekly goal | 5/25/50 km, app closed[29] | Family goal 3/6/10 km, app closed |
+| Weekly goal | 5/25/50 km, app closed[29] | Family goal 3/6/10 km, counted in walks a grown-up starts; ask the lawyer before any app-closed goal (file 01) |
 | Routes | Paths between two stops, exclusive reward[30] | Parent-approved loops under 2 km |
 | Community Day | 2-5 pm[10]; ~4 km each (2021)[31] | Monthly "Dome Day": any two hours, under 3 km |
 | Raids | Weekly hour[32]; remote passes repriced and capped[33] | Guardian beatable by adult plus child |
@@ -44,17 +44,17 @@ Other Teenieping apps: hidden-picture puzzle, island decorator[22]. Newcomers: M
 
 **Benchmarks:** Apple Arcade $6.99/month or $49.99/year, family-shared[35]; Nintendo family $34.99/year for eight[36]; Piknik $11.99/month[37]; Strava family $139.99/year for four[38].
 
-**What parents accept:** 72% of European parents say their children buy nothing in games (2025). Spenders averaged €31/month; 73% spend €1-20 (2024)[39]. So the free game must be complete.
+**What parents accept:** 71-72% of European parents say their children buy nothing in games (2025). Spenders averaged €31 a month in 2024, and 13% less in 2025; 73% spent €1-20 (2024)[39]. So the free game must be complete.
 
 | Tier | Price | Contents |
 |---|---|---|
 | Free | $0 | Every world, creature, event, trade, co-op |
-| Paid currency | 100/300/500/1,000 for $0.99/$2.99/$4.99/$9.99 | Cosmetics only; no bulk bonus |
+| Paid currency, only if the owner wants one (files 02 and 03 advise none) | 100/300/500/1,000 for $0.99/$2.99/$4.99/$9.99 | Cosmetics only; no bulk bonus |
 | Cosmetic set | $2.99 once | Direct purchase |
 | Family Pass | $4.99/month or $34.99/year, six people | Album themes, ribbon styles, printable journal |
 | Supporter pack | $9.99 once, never limited | Funds open source |
 
-**Cap:** purchases off by default. Once a parent enables them: **$10/month per family**. Raising it takes 24 hours; **$30 is everyone's ceiling**. Only adults buy the yearly pass, outside the cap. Compare Japan, ¥5,000 (~$32) a month at 15 and under[40], and China, ¥200 a month at 8-16[41].
+**Cap:** purchases off by default. Once a parent enables them: **$10/month per family**. Raising it takes 24 hours; **$30 is everyone's ceiling**. Only adults buy the yearly pass, outside the cap. Compare one large Japanese publisher, ¥5,000 (~$32) a month at 15 and under (the industry guideline names no amount)[40], and China, 200 yuan a month at 8-16[41].
 
 **Build in:** money price beside every item[3]; 14-day refund of unused currency[42]; currency never expires[43]; never tell children "Buy now" or "ask a parent to buy"[44]. Brazil already bans paid loot boxes for minors[45].
 
@@ -73,7 +73,7 @@ Other Teenieping apps: hidden-picture puzzle, island decorator[22]. Newcomers: M
 | 24 Dec-1 Jan | Invite-only web preview; open store accounts | No payments, no public sign-up |
 | By 8 Jan | Apple featuring nomination (minimum 3 weeks, ideally 3 months)[50] | Trailer ready |
 | 2-10 Jan | Event 1 rehearsal: pocket mode for 5 Jan parades, gifts on 6 Jan[52] | Spanish copy reviewed |
-| 11-25 Jan | Google closed test (new personal accounts): 12+ testers, 14 straight days[53]; recruit 25 | No blocking bugs |
+| 11-25 Jan | Google closed test (new personal accounts): 12+ testers, 14 straight days[53]; recruit 25 | No blocking bugs; location and health declarations filed (file 02) |
 | 6-21 Feb | Event 2 beta, ~200 families. 9 Feb, Safer Internet Day[54]: publish safety promise | Safety review passed |
 | 22 Feb-12 Mar | Store submission, age rating, press and school kits | Builds approved |
 | **Sat 20 Mar** | **Public launch on the equinox** | |
@@ -89,7 +89,7 @@ No store launch this Christmas; target 2027 (family-game installs: 29-41% above 
 
 ### Store listing[59]
 
-- **Title (30):** `{GAME}: Family Walks`. Google bars "free" or "no ads" here. Never name other brands.
+- **Title (30):** `{GAME}: Family Walks`. Google bars "free" or "no ads" here; Apple bars prices, and outside its Kids Category nothing in the listing may imply that children are the main audience[43]. Never name other brands.
 - **Subtitle (30):** Family walks full of magic
 - **Short (80):** Walk together, soothe misty creatures and bring colour back to your streets.
 - **Long:**
@@ -99,7 +99,7 @@ No store launch this Christmas; target 2027 (family-game installs: 29-41% above 
 > • WALK a small dome of magic around your own home
 > • LISTEN to how a creature feels and choose the element that calms it
 > • PLAY a one-minute game, then draw a ribbon of light
-> • KEEP its true colours in your card album and watch it grow
+> • KEEP its true colours in your charm album and watch it grow
 > • TEAM UP: one adult and one child can finish every world
 >
 > For grown-ups: purchases stay off until you turn them on. No loot boxes, no ads, no strangers. When the lantern dims, it is time to go home. Open source, so anyone can check.
@@ -138,14 +138,14 @@ No store launch this Christmas; target 2027 (family-game installs: 29-41% above 
 - Theme by sky and feelings, not weather. Store only a north/south/tropics flag for artwork; rewards are identical.
 - Event creatures return yearly; a free "Memory Lantern" recovers missed ones. No tickets.
 - One short walk completes a day. Event 2 overlaps Ramadan (expected from 8 Feb)[69], so avoid food goals.
-- **Eclipse safety:** on 6 Feb (much of South America)[70] and 2 Aug (Europe, Africa, Middle East, southern Asia)[65], even where partial, disable camera and spawns and show "phones down; never look at the Sun without certified glasses".
+- **Eclipse safety:** on 6 Feb (South America except the north; West Africa just before sunset, with the ring over Abidjan, Accra and Lagos)[70] and 2 Aug (Europe, Africa, Middle East, southern Asia)[65], even where partial, disable camera and spawns and show "phones down; never look at the Sun without certified glasses". Compute local times on the phone with astronomy-engine (MIT, makes no network calls)[70], not from a country list.
 - Gaps between events are deliberate rest.
 
 ## Sources
 
 **Rules and stores**
 - [1] [Google Play Families policy](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)
-- [2] [PEGI interactive risk categories](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories), [Osborne Clarke summary](https://www.osborneclarke.com/insights/games-loot-boxes-get-16-plus-age-rating-europe-under-pegi-overhaul)
+- [2] [PEGI interactive risk categories](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories), [Osborne Clarke summary](https://www.osborneclarke.com/insights/games-loot-boxes-get-16-plus-age-rating-europe-under-pegi-overhaul), [Pokémon GO now 16](https://www.videogameschronicle.com/news/ea-sports-fc-and-pokemon-go-age-ratings-bumped-to-16-in-pegi-loot-box-crackdown/)
 - [3] [EU Digital Fairness Act proposal, COM(2026) 1100](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A52026PC1100), [Commission Q&A](https://ec.europa.eu/commission/presscorner/api/files/document/print/en/qanda_26_2408/QANDA_26_2408_EN.pdf), [Pinsent Masons analysis](https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus). Proposal only, not yet law.
 - [42] [EU principles on in-game currency, Reed Smith](https://www.reedsmith.com/articles/qas-on-the-eu-consumer-protection-authorities-joint-guidance-paper/)
 - [43] [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
@@ -201,8 +201,8 @@ No store launch this Christmas; target 2027 (family-game installs: 29-41% above 
 - [36] [Nintendo Switch Online](https://www.nintendo.com/us/switch-online/)
 - [37] [Piknik](https://account.playpiknik.com)
 - [38] [Strava](https://www.strava.com/pricing)
-- [39] [GameTrack 2024 survey](https://videogameseurope.eu/wp-content/uploads/2024/09/In-game-spending-by-children-parental-control-tools-2024-GameTrack-Survey.pdf), [2025 summary](https://gamedevreports.substack.com/p/video-games-europe-and-egdf-the-european)
-- [40] [Konami age limits, Japan, 2026](https://www.konami.com/efootball/en-us/topic/news/4796)
+- [39] [GameTrack 2024 survey](https://videogameseurope.eu/wp-content/uploads/2024/09/In-game-spending-by-children-parental-control-tools-2024-GameTrack-Survey.pdf), [2025 summary](https://gamedevreports.substack.com/p/video-games-europe-and-egdf-the-european), [2025 Key Facts (72%, -13%)](https://videogameseurope.eu/payload-api/media/file/All%20About%20Games%20-%202025%20Key%20Facts%20report%20final-1.pdf), [2025 survey release (71%)](https://videogameseurope.eu/news/new-survey-on-childrens-purchases-of-game-content-shows-parents-more-involved-than-ever)
+- [40] [Konami age limits, Japan, 2026](https://www.konami.com/efootball/en-us/topic/news/4796), [industry guideline (Japanese)](https://www.cesa.or.jp/uploads/guideline/guideline20220401.pdf)
 - [41] [China limits for minors, 2019 rules, current status not checked](https://www.gamedeveloper.com/console/china-details-new-play-time-and-spending-restrictions-for-minors-playing-online-games)
 - [55] [Adjust holiday trends](https://www.adjust.com/blog/2025-holiday-app-trends/)
 
@@ -221,4 +221,4 @@ No store launch this Christmas; target 2027 (family-game installs: 29-41% above 
 - [67] [European Mobility Week](https://transport.ec.europa.eu/transport-themes/urban-transport/european-mobility-week_en)
 - [68] [Diwali 2027](https://www.officeholidays.com/byday/diwali/2027)
 - [69] [Ramadan 2027, expected](https://www.thenationalnews.com/news/uae/2026/10/06/ramadan-2027-uae-dates-eid-al-fitr-holiday/)
-- [70] [Annular eclipse, 6 February](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6)
+- [70] [Annular eclipse, 6 February](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6), [path](https://www.spaceweathertracker.com/eclipse/solar/2027-february-6), city values computed with [astronomy-engine](https://www.npmjs.com/package/astronomy-engine)

@@ -1,0 +1,31 @@
+# Fast checks on every push. Needs no secret and no account.
+name: CI
+on:
+  push:
+    branches: [master, main, 'claude/**']
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+  CI: 1
+
+jobs:
+  check:
+    name: Types, lint, tests, content
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run content:check

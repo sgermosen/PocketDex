@@ -74,16 +74,16 @@ Stroll fits the default 25-minute outing (file 03), Walk a longer one, Adventure
 | Rule | Threshold | Why |
 |---|---|---|
 | Stand still to play | Opens after 3 s without steps, or below 0.5 m/s by GPS. Walking pauses it; nothing is lost ◇ | In a street simulator, phone calls caused more close calls at ages 10–11 [29]. One children's hospital saw 12+ hurt players [30] |
-| Eyes up | Screen dims after 5 s of moving; sound and vibration guide ◇ | Phone alerts changed little overall; full-screen blocks helped the most distracted [31] |
+| Eyes up | Screen dims after 5 s of moving; sound and vibration guide ◇ | Phone alerts changed little overall; full-screen blocks helped only the most distracted [31] |
 | Vehicles | Step Mode counts steps, not travel. Map Mode locks after 10 s above 20 km/h and reopens after 60 s below 7; no "I'm a passenger" button ◇ | Pokémon GO counts to about 10.5 km/h [32]. Crashes rose near PokéStops in one US county [33]; Japan saw no clear change [34] |
-| Roads (Map Mode) | No spawn within 15 m of a road above 30 km/h, or that needs crossing one; unknown speed counts as fast. No safe spot? Offer a loop round the home block ◇ | Children misjudge cars above roughly 32–40 km/h [35] |
+| Roads (Map Mode) | No spawn within 15 m of a road above 30 km/h, or that needs crossing one; unknown speed counts as fast. No safe spot? Offer a loop round the home block ◇ | Children did not reliably detect cars coming faster than about 40 km/h; a UK road-safety summary advises 32 km/h [35] |
 | Adult present | Under 10: an adult PIN starts each outing. Ages 10–12: an adult sets the area ◇ | US paediatricians want an adult with most under-10s [36] |
 | One screen awake | While the child plays, the adult's phone says "You're the lookout" | Parents already hold the phone and take turns [37] |
-| Daylight | 30 min after sunrise to 30 min before sunset, or hours a parent sets ◇ | 45% of US child pedestrian deaths were in the dark [38] |
+| Daylight | 30 min after sunrise to 30 min before sunset, or hours a parent sets ◇ | In 2024, 40% of US child pedestrian deaths were in the dark and 51% in daylight; in 2023, 55% came between 3 and 9 pm [38]. Daylight is not enough: no rush-style events in those hours |
 | Weather | Home World above heat index 32 °C or below wind chill −9 °C; hat from UV 3, no midday play from UV 8 | Child-care and WHO guidance [39][40] |
 | Stopping | 25 min an outing (parents set 15–45), 60 a day (file 03); off 60 min before bedtime | Paediatricians: screens off before sleep [41]; engagement-first design can displace sleep [42] |
 
-**Engineering:** compute sunset on the phone with SunCalc [43]. Self-host Open-Meteo: the free service is non-commercial and data needs credit [44]. Request weather by map region, never by dome centre (the family's home).
+**Engineering:** compute sunset on the phone with SunCalc [43]. Self-host Open-Meteo (AGPL, commercial use allowed): its free hosted service is non-commercial, and the CC BY data needs a visible credit [44]. Its GFS and CAMS data include the UV index. Request weather by map region, never by dome centre (the family's home).
 
 ## 4. Everyone can play
 
@@ -91,7 +91,7 @@ About 1 in 10 children has a disability [45].
 
 | Need | What to build |
 |---|---|
-| Wheelchair, low mobility | Ask "How do you move?" and keep the answer on the phone. Count active minutes (motion sensors or the adult's GPS), not steps. Later, read wheelchair pushes from Apple Health or Health Connect [46] |
+| Wheelchair, low mobility | Ask "How do you move?" and keep the answer on the phone. Count active minutes (motion sensors or the adult's GPS), not steps. Later, and only while the game is open, read wheelchair pushes from Apple Health or Health Connect [46], after the lawyer check in file 01 |
 | Blocked places | 80 m reach, 150 m on request ◇; Pokémon GO restored 80 m after disabled players objected [47] |
 | Cannot go outside | Home World, never sold: from a window, garden or hospital bed |
 | Colour blindness | Colour plus shape, pattern and spoken name. One US school screening: 6% of boys [48] |
@@ -150,18 +150,18 @@ Two links on one line support the same point. "Summary" means the figure came fr
 30. [McMaster Children's Hospital, 2016](https://www.hamiltonhealthsciences.ca/share/pokemon-go-injuries/)
 31. [StreetBit phone-alert trial](https://pubmed.ncbi.nlm.nih.gov/34126275/)
 32. [Pokémon GO speed limit, player tests, not official](https://www.slashgear.com/walking-distance-in-pokemon-go-the-latest-updated-tweak-28476695)
-33. [Crashes near PokéStops, working paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3073723)
+33. [Crashes near PokéStops, Journal of Risk and Insurance, 2020](https://onlinelibrary.wiley.com/doi/abs/10.1111/jori.12301); [working paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3073723)
 34. [Japan traffic deaths study](https://injuryprevention.bmj.com/content/24/6/448.full.pdf)
-35. [Children and vehicle speed, evidence summary](https://travelwest.info/essential-evidence/no-171-visual-looming-child-pedestrian-safety/)
+35. [Children and vehicle speed, 2011 study](https://journals.sagepub.com/doi/10.1177/0956797611400917); [UK evidence summary](https://travelwest.info/essential-evidence/no-171-visual-looming-child-pedestrian-safety/)
 36. [AAP child pedestrian safety, 2023](https://publications.aap.org/pediatrics/article/152/1/e2023062506/191562/Child-Pedestrian-Safety)
 37. [Parents playing Pokémon GO with children, CHI 2017](https://dl.acm.org/doi/abs/10.1145/3025453.3025761)
-38. [NHTSA child traffic data, 2023](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813712)
+38. [NHTSA child traffic data, 2024](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813811); [2023, with times of day](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813712)
 39. [Heat index, King County](https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/childrens-health/child-care-health-resources/outdoor-safety/weather); [wind chill, Massachusetts](https://www.mass.gov/doc/protecting-children-from-extreme-weather-0/download)
 40. [WHO UV index](https://www.who.int/news-room/q-a-detail/radiation-the-ultraviolet-%28uv%29-index)
 41. [AAP healthy sleep habits](https://www.healthychildren.org/English/healthy-living/sleep/Pages/healthy-sleep-habits-how-many-hours-does-your-child-need.aspx)
 42. [AAP digital ecosystems policy, 2026](https://publications.aap.org/pediatrics/article/157/2/e2025075320/206129/Digital-Ecosystems-Children-and-Adolescents-Policy)
 43. [SunCalc](https://github.com/mourner/suncalc)
-44. [Open-Meteo pricing and licence](https://open-meteo.com/en/pricing)
+44. [Open-Meteo pricing and licence](https://open-meteo.com/en/pricing); [self-hosting guide](https://github.com/open-meteo/open-meteo/blob/main/docs/getting-started.md)
 45. [UNICEF children with disabilities](https://www.unicef.org/press-releases/nearly-240-million-children-disabilities-around-world-unicefs-most-comprehensive)
 46. [Health Connect wheelchair pushes](https://developer.android.com/reference/android/health/connect/datatypes/WheelchairPushesRecord); [Apple HealthKit data types](https://developer.apple.com/documentation/healthkit/data-types)
 47. [Pokémon GO restores 80 m reach, 2021](https://techcrunch.com/2021/08/26/after-community-backlash-pokemon-go-reinstates-a-covid-safety-and-accessibility-feature/)

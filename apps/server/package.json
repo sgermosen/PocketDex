@@ -11,6 +11,7 @@
     "cli": "tsx src/cli.ts"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "4.0.0",
     "@electric-sql/pglite": "0.6.4",
     "@fastify/cors": "11.4.3",
     "@fastify/helmet": "13.2.1",
@@ -20,6 +21,7 @@
     "@game/content": "0.1.0",
     "@game/core": "0.1.0",
     "fastify": "5.12.10",
+    "nodemailer": "11.1.0",
     "pg": "8.23.1",
     "ws": "8.23.4",
     "zod": "4.6.7"

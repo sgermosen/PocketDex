@@ -180,7 +180,6 @@ monthly cap (10, at most 30) and no random content.
 |---|---|---|
 | Outfits, lanterns, ribbons, globe skins | 1.99-4.99 | Only looks |
 | Keeper Pass, 30 days, **does not renew by itself** | 4.99 | Extra lantern room, one more pot, album themes |
-| Named dream seed bundle | 2.99 | Shows exactly who is inside; the same ones can be met by walking |
 | **Rainy-Day Cloud Rides** | 1.99 | The "walk **or** pay" option: brings outer-ring creatures home and opens a walking gate. At most 2 a day, adds no metres to goals or Family Trail. One ride a week is free |
 | Supporter pack | 9.99 | Thanks for keeping the project open source |
 

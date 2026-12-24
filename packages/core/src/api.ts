@@ -13,6 +13,8 @@ export interface ApiError {
   message: string;
   /** Seconds to wait, for rate limits. */
   retryAfter?: number;
+  /** What the content check found, when 'PUT /admin/api/live' is refused. Same shape as ContentProblem in @game/content. */
+  problems?: Array<{ level: 'error' | 'warning'; where: string; message: string }>;
 }
 
 // ---------------------------------------------------------------- request signing and device integrity
@@ -23,6 +25,9 @@ export interface ApiError {
  * that they come from the genuine app on a genuine device.
  *
  * signature = base64url(HMAC-SHA256(secret, canonicalRequest(...)))
+ *
+ * The session token travels as 'authorization: Bearer <token>', the timestamp is epoch milliseconds as decimal text
+ * and the secret is used as it is (UTF-8 text, not decoded).
  */
 export const HEADERS = {
   timestamp: 'x-game-timestamp',
@@ -46,13 +51,20 @@ export const SIGNATURE_WINDOW_MS = 5 * 60_000;
 
 export type DevicePlatform = 'ios' | 'android' | 'web';
 
-/** Sent base64url(JSON) in HEADERS.integrity. The proof covers sha256(canonicalRequest). */
+/**
+ * Sent base64url(JSON) in HEADERS.integrity. The proof covers hash = sha256(canonicalRequest). Where the system wants a
+ * text, the 32 bytes are written as base64url without padding: this is what @expo/app-integrity gets in
+ * generateAssertionAsync(keyId, text) and requestIntegrityCheckAsync(text).
+ */
 export type IntegrityProof =
   /** iOS App Attest assertion made with a registered key. */
   | { kind: 'appattest'; keyId: string; assertion: string }
   /** Google Play Integrity standard token whose requestHash is the hash above. */
   | { kind: 'playintegrity'; token: string }
-  /** Only accepted while the server runs with INTEGRITY_MODE=dev (containers, tests, web harness). */
+  /**
+   * mac = base64url(HMAC-SHA256(development key, hash)).
+   * Only accepted while the server runs with INTEGRITY_MODE=dev (containers, tests, web harness).
+   */
   | { kind: 'dev'; mac: string };
 
 /** verified = proven by Apple or Google. basic = solved a work challenge only. */
@@ -74,7 +86,10 @@ export interface AttestDeviceRequest {
   /** iOS App Attest key id and attestation object. */
   keyId?: string;
   attestation?: string;
-  /** Android Play Integrity token with the challenge as request hash. */
+  /**
+   * Android: Play Integrity token with the challenge itself as request hash.
+   * Development (INTEGRITY_MODE=dev): base64url(HMAC-SHA256(development key, sha256(challenge))).
+   */
   token?: string;
 }
 export interface AttestDeviceResponse {
@@ -400,6 +415,8 @@ export interface AdminSession {
   role: AdminRole;
   /** true until a one-time-code app is linked. */
   needsOtpSetup: boolean;
+  /** true until the one-time password from the owner was replaced with an own one. */
+  needsPasswordChange?: boolean;
 }
 export interface AdminMetrics {
   days: Array<{

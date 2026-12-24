@@ -1,0 +1,74 @@
+/**
+ * The stage is one 3D view that stays mounted behind all screens. A screen describes what it wants to see;
+ * the stage loads models, moves the camera and plays clips. AR replaces it while it is open.
+ */
+import type { AvatarLook, CosmeticSlot, ElementId, RealmId, SizeClass, SpeciesId, TrickId, Vec2 } from '@game/core';
+import type { Unsubscribe } from './services.ts';
+
+export type Clip = 'idle' | 'happy' | 'misted' | 'trick' | 'walk' | 'sleep' | 'talk' | 'wave';
+export interface KeeperLook {
+  avatar: AvatarLook;
+  equipped: Partial<Record<CosmeticSlot, string>>;
+}
+export interface StageCreature {
+  /** Creature uid, or any key that is stable while it is on stage. */
+  key: string;
+  speciesId: SpeciesId;
+  prismatic?: boolean;
+  size?: SizeClass;
+  clip?: Clip;
+}
+
+export type StageScene =
+  | { kind: 'empty' }
+  /** Dark room, a lantern, dust in the light. lit = Wick is awake. */
+  | { kind: 'title'; lit: boolean }
+  /** The map around the player. Position, creatures and wells come from useWorld. */
+  | { kind: 'globe'; view: 'follow' | 'overview' }
+  /** One creature face to face in the scenery of its globe. mist 1 = completely covered. */
+  | { kind: 'encounter'; creature: StageCreature; mist: number; realm: RealmId; charm?: ElementId }
+  /** All friends in the garden with the dream pots. */
+  | { kind: 'garden'; focus?: string }
+  /** One thing on a small podium. Turn it with a finger. */
+  | { kind: 'showcase'; subject: { creature: StageCreature } | { keeper: KeeperLook } | { model: string }; realm?: RealmId }
+  | { kind: 'glowup'; from: StageCreature; to: SpeciesId; step: 'before' | 'glow' | 'after' }
+  /** Cheer-Off: own friend in front on the left, guest at the back on the right. */
+  | { kind: 'match'; realm: RealmId; own: StageCreature[]; ownActive: number; foe: StageCreature | null; resting: string[] }
+  | { kind: 'campfire'; friends: StageCreature[]; keeper: KeeperLook };
+
+/** One-off effects and moves. Colours come from the creature's tint or the element. */
+export type StageCue =
+  | { cue: 'charm'; element: ElementId; effect: 'soft' | 'plain' | 'prickly' }
+  | { cue: 'mistPuff' }
+  /** The big moment: ribbon light spirals around it, the Mist bursts, colours come back. */
+  | { cue: 'trueColours'; tint: [string, string] }
+  | { cue: 'trick'; key: string; trick: TrickId }
+  | { cue: 'clip'; key: string; clip: Clip }
+  | { cue: 'hearts'; key: string }
+  | { cue: 'leave'; key: string }
+  | { cue: 'cheer'; side: 'own' | 'foe'; power: number; element: ElementId }
+  | { cue: 'confetti' }
+  | { cue: 'shake'; strength: number };
+
+export type StageTap =
+  | { on: 'creature'; key: string }
+  | { on: 'well'; key: string }
+  | { on: 'home' }
+  | { on: 'pot'; id: number }
+  | { on: 'keeper' }
+  | { on: 'ground'; pos: Vec2 };
+
+export interface StageApi {
+  cue(cue: StageCue): void;
+  onTap(listener: (tap: StageTap) => void): Unsubscribe;
+  /** true when everything of the current scene is loaded and visible. */
+  ready(): boolean;
+  /** Picture of the stage without the UI, for the album. */
+  snapshot(): Promise<string | null>;
+}
+
+/** What the AR view shows. It only opens while standing still and after the safety note. */
+export type ArMode =
+  | { mode: 'encounter'; creature: StageCreature; mist: number }
+  | { mode: 'photo'; creatures: StageCreature[] }
+  | { mode: 'tabletop' };
