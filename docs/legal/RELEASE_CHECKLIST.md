@@ -121,7 +121,7 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **11.1 Texts approved.** `node infra/pages.mjs` works without `--draft`. Every page opens on a phone in both languages.
 - [ ] **11.2 The forms are true.** Compare [STORE_FORMS.md](STORE_FORMS.md) with this build, and Xcode's privacy report with the form.
 - [ ] **11.3 Age rating** answered for this build ([AGE_RATING.md](../store/AGE_RATING.md)).
-- [ ] **11.4 No "for kids"** in the store texts: `npx tsx docs/store/check.ts --release`. No child, real name or real home in a picture.
+- [ ] **11.4 No "for kids"** in the store texts: `npm run store:check -- --release`. No child, real name or real home in a picture.
 - [ ] **11.5 "© OpenStreetMap contributors"** stands at the map and in "Credits", with a link.
 - [ ] **11.6 Countries.** The app is offered only where [COMPLIANCE.md, section 3](../COMPLIANCE.md#3-country-by-country) says "ready".
 - [ ] **11.7 Contracts signed** with the hosting and the mail company. Risk assessment (DPIA) signed and younger than one year.

@@ -34,9 +34,22 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
     uses: ./.github/workflows/assets.yml
 
+  texts:
+    name: Store texts
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      # every number in the listing has to be true for this build
+      - run: npm run store:check -- --release
+
   android:
     name: Google Play
-    needs: assets
+    needs: [assets, texts]
     if: inputs.platforms != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -119,7 +132,7 @@ jobs:
 
   ios:
     name: App Store
-    needs: assets
+    needs: [assets, texts]
     if: inputs.platforms != 'android'
     runs-on: macos-latest
     timeout-minutes: 120

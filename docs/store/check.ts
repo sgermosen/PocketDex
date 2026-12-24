@@ -1,5 +1,5 @@
 /**
- * Checks the store texts before somebody pastes them into a console: `npx tsx docs/store/check.ts`.
+ * Checks the store texts before somebody pastes them into a console: `npm run store:check`.
  * With `--release` every number in the texts must also be true for the content of this build.
  * A box is a code block that starts with ```text <field>. The limits and their sources are in README.md.
  */

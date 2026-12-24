@@ -10,7 +10,7 @@ submit.
 | [AGE_RATING.md](AGE_RATING.md)                                 | Answers for the two questionnaires                                                                                             |
 | [REVIEW_NOTES.md](REVIEW_NOTES.md)                             | Texts for the testers at Apple and Google, demo family                                                                         |
 | `notes/<language>.txt`                                         | Release notes of the test tracks. `release.yml` sends them to Google Play                                                      |
-| [check.ts](check.ts)                                           | `npx tsx docs/store/check.ts` measures every box. With `--release` it also compares the promises with the content of the build |
+| [check.ts](check.ts)                                           | `npm run store:check` measures every box. With `--release` it also compares the promises with the content of the build |
 
 ## 1. Placeholders
 
@@ -102,7 +102,7 @@ A store text is a promise. One wrong line can stop the review, or worse, disappo
 
 | We say                                                                           | Proof                                                                                                                       | Last look |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------- |
-| More than 360 Brumigos, eight globes, twelve festivals                           | `npx tsx docs/store/check.ts --release`                                                                                     | [ ]       |
+| More than 360 Brumigos, eight globes, twelve festivals                           | `npm run store:check -- --release`                                                                                     | [ ]       |
 | Names of the products are the names in the game                                  | Same command                                                                                                                | [ ]       |
 | Walk ends after about 25 minutes, biggest button says Home                       | [Charter E4, E5](../ENGAGEMENT.md), end-to-end test                                                                         | [ ]       |
 | No ads, no tracking companies                                                    | List of libraries in `apps/mobile/package.json`, privacy forms of both stores                                               | [ ]       |
@@ -119,7 +119,7 @@ A store text is a promise. One wrong line can stop the review, or worse, disappo
 1. [ ] Accounts, agreements, tax and bank forms in both consoles ([DEPLOYMENT](../DEPLOYMENT.md#3-accounts-and-credentials), [T-003](../../tasks/T-003-create-the-store-accounts-and-products.md)).
 2. [ ] Lawyer has looked at the name, the age rating and the trader question ([T-001](../../tasks/T-001-search-and-register-the-names.md)).
 3. [ ] Texts read by one native speaker from Spain and one from Latin America.
-4. [ ] `npx tsx docs/store/check.ts --release` says "Everything fits."
+4. [ ] `npm run store:check -- --release` says "Everything fits."
 5. [ ] Eight pictures, video and graphic made as in [PICTURES](PICTURES.md).
 6. [ ] Products created, each with price, text and picture.
 7. [ ] Age rating and privacy forms filled in.

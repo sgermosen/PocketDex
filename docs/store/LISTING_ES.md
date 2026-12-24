@@ -1,6 +1,6 @@
 # Store listing · Spanish
 
-Every box is ready to paste. Limits, sources and words that are never used: [README](README.md). After each change: `npx tsx docs/store/check.ts`.
+Every box is ready to paste. Limits, sources and words that are never used: [README](README.md). After each change: `npm run store:check`.
 
 **One text for both sides of the ocean:** we say _tú_, avoid words of one country, and never call anybody _niño_ or _niña_. Creature names stay out of the
 texts, because a translator may still change a pun. Words and jokes are the ones of the game: [TRANSLATE](../guides/TRANSLATE.md) and `packages/content/src/es`.
