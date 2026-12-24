@@ -1,0 +1,55 @@
+# Temporary: finds problems of the native toolchain early, before the app is complete. Removed once native.yml is green.
+name: Native probe
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+  CI: 1
+jobs:
+  android:
+    if: contains(github.event.head_commit.message, '[native-probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost && df -h /
+      - run: npm ci --no-audit --no-fund
+      - run: node .github/scripts/probe-config.mjs
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install && cat android/gradle.properties && cat android/app/src/main/AndroidManifest.xml
+      - working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --stacktrace
+      - run: ls -la apps/mobile/android/app/build/outputs/apk/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: probe-android, path: apps/mobile/android/app/build/outputs/apk/release/*.apk }
+  ios:
+    if: contains(github.event.head_commit.message, '[native-probe]')
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: xcodebuild -version && xcrun simctl list devices available | head -30
+      - run: npm ci --no-audit --no-fund
+      - run: node .github/scripts/probe-config.mjs
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install && cat ios/Podfile
+      - working-directory: apps/mobile/ios
+        run: pod install
+      - working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          scheme=$(ls -d *.xcworkspace | sed 's/.xcworkspace//')
+          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            -quiet build > build.log 2>&1 || (grep -E "error:|❌|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
+      - run: find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app'
