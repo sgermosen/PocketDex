@@ -15,27 +15,27 @@ People decide in about three pictures. So the order is: laugh (1), understand (2
 
 ## 2. The eight pictures
 
-| # | Screen | Set it up like this | Line (English) | Why here |
-|---|---|---|---|---|
-| 1 | `encounter`, true colours | Soxolo, a sock with a lot of self-confidence, in the first second after the burst. Its moment is readable on the card | Born from one lost sock | The joke says everything: small, familiar, for both |
-| 2 | `globe` | Late afternoon light, keeper from behind, two Brumigos looking out from behind hedges, one well. Dome visible at the edge | Your own streets, inside a magic globe | Explains the game |
-| 3 | `campfire` | Night, four friends around the fire, the **Home** button fully visible | The biggest button says Home | No other game shows this. It is why a parent installs it |
-| 4 | `encounter`, step _Feel_ | Creakle between three big faces, some Mist | How does it feel? Ask each other. | What the two of you do |
-| 5 | `encounter`, ribbon as a duet | Two lines of light that meet, one from a big point, one from a small point | One ribbon, two fingers: one big, one small | Together, in one look |
-| 6 | `encounter` in the real room | Flipjack, a pancake that escaped, on a real kitchen table. Real phone, daylight, tidy room, nothing private or branded in view | In your real kitchen, if you like | Augmented reality, and not a duty |
-| 7 | `festival` | Poster of Home Lights with its four Brumigos, the dates and "Comes back every year" | Twelve festivals. They all come back. | Reason to stay, without pressure |
-| 8 | `safety` | Minutes, quiet hours, and purchases switched **off** | You set the minutes, not the game | Last doubt gone |
+| #   | Screen                        | Set it up like this                                                                                                            | Line (English)                              | Why here                                                 |
+| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | -------------------------------------------------------- |
+| 1   | `encounter`, true colours     | Soxolo, a sock with a lot of self-confidence, in the first second after the burst. Its moment is readable on the card          | Born from one lost sock                     | The joke says everything: small, familiar, for both      |
+| 2   | `globe`                       | Late afternoon light, keeper from behind, two Brumigos looking out from behind hedges, one well. Dome visible at the edge      | Your own streets, inside a magic globe      | Explains the game                                        |
+| 3   | `campfire`                    | Night, four friends around the fire, the **Home** button fully visible                                                         | The biggest button says Home                | No other game shows this. It is why a parent installs it |
+| 4   | `encounter`, step _Feel_      | Creakle between three big faces, some Mist                                                                                     | How does it feel? Ask each other.           | What the two of you do                                   |
+| 5   | `encounter`, ribbon as a duet | Two lines of light that meet, one from a big point, one from a small point                                                     | One ribbon, two fingers: one big, one small | Together, in one look                                    |
+| 6   | `encounter` in the real room  | Flipjack, a pancake that escaped, on a real kitchen table. Real phone, daylight, tidy room, nothing private or branded in view | In your real kitchen, if you like           | Augmented reality, and not a duty                        |
+| 7   | `festival`                    | Poster of Home Lights with its four Brumigos, the dates and "Comes back every year"                                            | Twelve festivals. They all come back.       | Reason to stay, without pressure                         |
+| 8   | `safety`                      | Minutes, quiet hours, and purchases switched **off**                                                                           | You set the minutes, not the game           | Last doubt gone                                          |
 
 If only three pictures are seen: 1, 2, 3. For a Christmas or summer campaign, move picture 7 to place 2.
 
 ### Sizes
 
-| Store | Files | Notes |
-|---|---|---|
-| App Store, iPhone | 8 × **1320 × 2868** (6.9 inch) [P1] | JPG or PNG, no transparency. Smaller iPhones use the same files |
-| App Store, iPad | 8 × 2064 × 2752, only if the app runs on iPad [P1] | Today it does not |
-| Google Play, phone | 8 × **1080 × 1920** (9 : 16) [P2] | JPG or 24-bit PNG. The iPhone files would be accepted too, but Google recommends games only with at least three pictures of exactly this shape |
-| Google Play, foldable | From **April 2027** at least three: 1 × 1 : 1 and 1 × 4 : 3 of the open phone, 1 × 10 : 16 of the closed one [P3] | Pictures 2, 4 and 3. An emulator is fine. **The app must first work on large screens**, see [ROADMAP](../ROADMAP.md#5-under-the-hood) |
+| Store                 | Files                                                                                                             | Notes                                                                                                                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App Store, iPhone     | 8 × **1320 × 2868** (6.9 inch) [P1]                                                                               | JPG or PNG, no transparency. Smaller iPhones use the same files                                                                                                                    |
+| App Store, iPad       | 8 × 2064 × 2752, only if the app runs on iPad [P1]                                                                | Today it does not                                                                                                                                                                  |
+| Google Play, phone    | 8 × **1080 × 1920** (9 : 16) [P2]                                                                                 | JPG or 24-bit PNG. The iPhone files would be accepted too, but Google recommends games only with at least three pictures of exactly this shape                                     |
+| Google Play, foldable | From **April 2027** at least three: 1 × 1 : 1 and 1 × 3 : 4 of the open phone, 1 × 10 : 16 of the closed one [P3] | Pictures 2, 4 and 3. Upright, because our game is played upright. An emulator is fine. **The app must first work on large screens**, see [ROADMAP](../ROADMAP.md#5-under-the-hood) |
 
 **How:** iPhone simulator and Android emulator for 1 to 5, 7 and 8, with a prepared save. A real phone for 6. Work for `sonnet` with a short script; a person chooses
 the final ones.
@@ -44,20 +44,20 @@ the final ones.
 
 Works without sound, recorded on a real phone, soft cross-fades only. Lines: box `both.overlays`. Music: our own, so there is nothing to pay or to clear.
 
-| Seconds | Picture | Line | Sound |
-|---|---|---|---|
-| 0 - 2.5 | Silver-blue Mist. Two eyes open, blink, disappear | Who is in there? | Silence, one giggle |
-| 2.5 - 6 | `globe`: the keeper walks down the street, something small runs from hedge to hedge | It lives on your street. | Steps, music of Cozy Hollow begins |
-| 6 - 9.5 | _Feel_: Creakle and three faces, the right one is touched | Notice how it feels. | A stair creaks |
-| 9.5 - 13 | _Soothe_: a cocoa mug meets a marshmallow, Mist rolls away | Give it what it needs. | Plop |
-| 13 - 16 | Ribbon: two lights come from both sides and meet | Tie the ribbon together. | Two notes become a chord |
-| 16 - 19.5 | One second of silence, then true colours: Soxolo. Its moment is readable. **Still picture for the store: second 17** | Look... it shines! | Burst, music opens up |
-| 19.5 - 22 | Kitchen in AR: Soxolo looks for the second sock behind a toaster | Some follow you home. | Small feet |
-| 22 - 25 | Campfire, thumb of light on **Home**, the lantern goes dark | Good night, phone. | Crickets, one yawn |
+| Seconds   | Picture                                                                                                              | Line                     | Sound                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------- |
+| 0 - 2.5   | Silver-blue Mist. Two eyes open, blink, disappear                                                                    | Who is in there?         | Silence, one giggle                |
+| 2.5 - 6   | `globe`: the keeper walks down the street, something small runs from hedge to hedge                                  | It lives on your street. | Steps, music of Cozy Hollow begins |
+| 6 - 9.5   | _Feel_: Creakle and three faces, the right one is touched                                                            | Notice how it feels.     | A stair creaks                     |
+| 9.5 - 13  | _Soothe_: a cocoa mug meets a marshmallow, Mist rolls away                                                           | Give it what it needs.   | Plop                               |
+| 13 - 16   | Ribbon: two lights come from both sides and meet                                                                     | Tie the ribbon together. | Two notes become a chord           |
+| 16 - 19.5 | One second of silence, then true colours: Soxolo. Its moment is readable. **Still picture for the store: second 17** | Look... it shines!       | Burst, music opens up              |
+| 19.5 - 22 | Kitchen in AR: Soxolo looks for the second sock behind a toaster                                                     | Some follow you home.    | Small feet                         |
+| 22 - 25   | Campfire, thumb of light on **Home**, the lantern goes dark                                                          | Good night, phone.       | Crickets, one yawn                 |
 
-| Store | File |
-|---|---|
-| App Store | 886 × 1920, 15-30 s, at most 30 pictures per second and 500 MB, stereo sound [P4]. Only the app itself: no people, no prices, no dates [P5] |
+| Store       | File                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App Store   | 886 × 1920, 15-30 s, at most 30 pictures per second and 500 MB, stereo sound [P4]. Only the app itself: no people, no prices, no dates [P5]                        |
 | Google Play | YouTube link, public or unlisted, ads off, embedding allowed, not age-restricted [P2]. A 16 : 9 version with the app in the middle and a calm globe left and right |
 
 YouTube asks whether a video is "made for kids". Ours speaks to grown-ups; ask the lawyer once and always answer the same.

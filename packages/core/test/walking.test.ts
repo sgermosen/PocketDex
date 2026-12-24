@@ -232,6 +232,22 @@ describe('wishing wells', () => {
     expect(seeds / 400).toBeGreaterThan(BALANCE.well.seedChance * 0.5);
     expect(seeds / 400).toBeLessThan(BALANCE.well.seedChance * 1.7);
   });
+
+  it('holds only keepsakes that somebody in this globe waits for', () => {
+    const p = new Play().outside();
+    const found = (realm: string): string[] => {
+      const ids = new Set<string>();
+      for (let i = 0; i < 400; i++) {
+        p.set((s) => Object.assign(s, { claims: {}, realm }));
+        for (const x of only(p.run(open(slot)), 'well')[0]!.grants) if (x.type === 'item') ids.add(x.id);
+      }
+      return [...ids].sort();
+    };
+    expect(found('meadow')).toContain('moon-button');
+    const harbor = found('harbor');
+    expect(harbor).not.toContain('moon-button');
+    expect(harbor).toEqual(expect.arrayContaining(['fireflies', 'chime']));
+  });
 });
 
 describe('the globe', () => {

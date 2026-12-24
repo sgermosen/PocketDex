@@ -18,15 +18,15 @@ What makes it different: half of the jokes are for grown-ups, it takes one big a
 
 ## 2. Three families
 
-| | Carmen and Iván (7) | Grandpa Tom with Ada (10) and Ben (5) | Nora and Inés with Vega (11) and Teo (6) |
-|---|---|---|---|
-| **When** | Tuesday, 17:40, after school | Saturday morning, while the others sleep | A Sunday in October. It rains |
-| **Life** | One grown-up, one phone, forty minutes until dinner | An old phone without AR. No wish to open an account anywhere | Vega uses a wheelchair. Teo does not walk, he runs |
-| **They want** | Forty minutes that are not a negotiation | One thing that is right for ten **and** for five | A game in which nobody is the exception |
-| **They doubt** | "One more screen?" | "I am not good with apps" | "It will only count steps" |
-| **Our answer** | After 25 minutes the sun goes down and the biggest button says _Home_ | Works without an account and without AR. Ben's thumb, Tom's thumb, and Ada reads aloud | _From the sofa_ counts in full with the gentle setting. Outside, the live map on a grown-up's phone counts metres, not steps |
-| **Their Brumigo** | Snoozle, born on a Monday at 7:02 | Tinpostor, the biscuit tin with only buttons in it | Bedgehog, who lies across the bed like the letter X |
-| **First line they see** | "The biggest button says Home." | "Which of these lives in your kitchen?" | "Slowly counts. The sofa counts." |
+|                         | Carmen and Iván (7)                                                   | Grandpa Tom with Ada (10) and Ben (5)                                                  | Nora and Inés with Vega (11) and Teo (6)                                                                                     |
+| ----------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **When**                | Tuesday, 17:40, after school                                          | Saturday morning, while the others sleep                                               | A Sunday in October. It rains                                                                                                |
+| **Life**                | One grown-up, one phone, forty minutes until dinner                   | An old phone without AR. No wish to open an account anywhere                           | Vega uses a wheelchair. Teo does not walk, he runs                                                                           |
+| **They want**           | Forty minutes that are not a negotiation                              | One thing that is right for ten **and** for five                                       | A game in which nobody is the exception                                                                                      |
+| **They doubt**          | "One more screen?"                                                    | "I am not good with apps"                                                              | "It will only count steps"                                                                                                   |
+| **Our answer**          | After 25 minutes the sun goes down and the biggest button says _Home_ | Works without an account and without AR. Ben's thumb, Tom's thumb, and Ada reads aloud | _From the sofa_ counts in full with the gentle setting. Outside, the live map on a grown-up's phone counts metres, not steps |
+| **Their Brumigo**       | Snoozle, born on a Monday at 7:02                                     | Tinpostor, the biscuit tin with only buttons in it                                     | Bedgehog, who lies across the bed like the letter X                                                                          |
+| **First line they see** | "The biggest button says Home."                                       | "Which of these lives in your kitchen?"                                                | "Slowly counts. The sofa counts."                                                                                            |
 
 If somebody asks: the step counter of a phone does not count the pushes of a wheelchair. We say so, and it is on the [roadmap](ROADMAP.md#3-features).
 
@@ -37,61 +37,61 @@ at them.
 
 **The roof: the walk you both want to take.** Three walls carry it. Every text, film and poster uses one wall, not three.
 
-| | You both laugh | You both go out | It is on your side |
-|---|---|---|---|
-| Promise | Often about different things, and that is the best part | Twenty-five minutes, and it was everybody's idea | It wants you home for dinner |
-| Proof | Every creature was born from a real family moment: the lost sock, the third stair, the thumb in the photo | Your own streets, at most 2 km around home | A sunset, a campfire, and _Home_ as the biggest button |
-| Proof | One question that a six-year-old and a grown-up can both answer | The ribbon is drawn with two fingers, one big and one small | No ads, no chat, no streaks, nothing random for money. The position stays on the phone |
-| Proof | Creatures that are boring, late or grumpy, and allowed to be | Rain, fever, tired legs: from the sofa | Open source. Everybody can look |
-| Show it with | Somebody reads one moment aloud | Two pairs of boots at the door, one big, one small | The screen with the campfire |
+|              | You both laugh                                                                                            | You both go out                                             | It is on your side                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Promise      | Often about different things, and that is the best part                                                   | Twenty-five minutes, and it was everybody's idea            | It wants you home for dinner                                                           |
+| Proof        | Every creature was born from a real family moment: the lost sock, the third stair, the thumb in the photo | Your own streets, at most 2 km around home                  | A sunset, a campfire, and _Home_ as the biggest button                                 |
+| Proof        | One question that a six-year-old and a grown-up can both answer                                           | The ribbon is drawn with two fingers, one big and one small | No ads, no chat, no streaks, nothing random for money. The position stays on the phone |
+| Proof        | Creatures that are boring, late or grumpy, and allowed to be                                              | Rain, fever, tired legs: from the sofa                      | Open source. Everybody can look                                                        |
+| Show it with | Somebody reads one moment aloud                                                                           | Two pairs of boots at the door, one big, one small          | The screen with the campfire                                                           |
 
 **Claims that have to wait**
 
-| We would love to say | Only when |
-|---|---|
+| We would love to say                  | Only when                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | "An album that no company can delete" | Families can save the album as a file, **and** a stranger has set up an own server with our guide |
-| "x % of our families play together" | Measured for eight weeks with at least 500 families, and we say how |
-| "Recommended by teachers" | Google shows its badge on our page [M1], or a school lets us quote it by name |
-| "Made with wheelchair users" | They have tested it, and they choose the words |
+| "x % of our families play together"   | Measured for eight weeks with at least 500 families, and we say how                               |
+| "Recommended by teachers"             | Google shows its badge on our page [M1], or a school lets us quote it by name                     |
+| "Made with wheelchair users"          | They have tested it, and they choose the words                                                    |
 
 ## 4. How we sound
 
 Warm and dry, like an aunt at the kitchen table who has seen everything and still laughs.
 
-| Rule | Like this | Not like this |
-|---|---|---|
-| One small true thing | "Born from the third stair, the one that always tells on you." | "Unforgettable family moments" |
-| Never a lesson | "How does it feel? Ask each other." | "Strengthens emotional skills" |
-| Never shame, above all not about screens | "One phone, two thumbs, 25 minutes." | "Finally off the tablet!" |
-| We laugh about things, Mondays and ourselves | "Our first poster was crooked. So was the second." | Jokes about bodies, diets, money, housework or "typical dads" |
-| Every kind of family | "your grown-up", "someone you love" | "mum and dad" |
-| No pressure | "It comes back next year." | "Only until Sunday!" |
+| Rule                                         | Like this                                                      | Not like this                                                 |
+| -------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| One small true thing                         | "Born from the third stair, the one that always tells on you." | "Unforgettable family moments"                                |
+| Never a lesson                               | "How does it feel? Ask each other."                            | "Strengthens emotional skills"                                |
+| Never shame, above all not about screens     | "One phone, two thumbs, 25 minutes."                           | "Finally off the tablet!"                                     |
+| We laugh about things, Mondays and ourselves | "Our first poster was crooked. So was the second."             | Jokes about bodies, diets, money, housework or "typical dads" |
+| Every kind of family                         | "your grown-up", "someone you love"                            | "mum and dad"                                                 |
+| No pressure                                  | "It comes back next year."                                     | "Only until Sunday!"                                          |
 
 **Spanish** is written new, not translated: _tú_, words that work on both sides of the ocean, nobody is called _niño_ or _niña_. The jokes and names are the
 ones of the game (`packages/content/src/es`): _Ouchitect_ is _Ayquitecto_ there.
 
 ## 5. What we never say
 
-| Never | Why | Instead |
-|---|---|---|
-| Healthy, fit, calm, better sleep, "doctors recommend" | Health claims need trials with people [M2]. The extra steps of a famous walking game were gone after six weeks [M3] | "A reason to go out and talk" |
-| "Educational", "learning through play" | Not proven, and it kills every joke | "You will be asked what a left foot is" |
-| "For kids", "your kids will love it" | Apple keeps "For Kids" for its Kids category, and elsewhere nothing may say that children are the main audience [M4]. Also, grown-ups stop reading | "For one big hand and one small hand" |
-| Names of other games, shows and toys. Also not "like X, but nicer", not as a hashtag, not to the press | [House rule 8](../AGENTS.md), and their lawyers | Describe the sock |
-| "Free", just like that | In the EU only when everything paid is really optional and nobody is misled about costs [M5] | "The whole adventure can be played without paying. Extras are off until a grown-up turns them on" |
-| "Safe", "100 %", "guaranteed" | Nobody can promise that about a street | Say what we do: "No chat. No strangers. You stand still to play" |
-| Last chance, only today, "it misses you" | [Charter E10 and E11](ENGAGEMENT.md) | "Every Brumigo is still where you left it" |
+| Never                                                                                                  | Why                                                                                                                                                | Instead                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Healthy, fit, calm, better sleep, "doctors recommend"                                                  | Health claims need trials with people [M2]. The extra steps of a famous walking game were gone after six weeks [M3]                                | "A reason to go out and talk"                                                                     |
+| "Educational", "learning through play"                                                                 | Not proven, and it kills every joke                                                                                                                | "You will be asked what a left foot is"                                                           |
+| "For kids", "your kids will love it"                                                                   | Apple keeps "For Kids" for its Kids category, and elsewhere nothing may say that children are the main audience [M4]. Also, grown-ups stop reading | "For one big hand and one small hand"                                                             |
+| Names of other games, shows and toys. Also not "like X, but nicer", not as a hashtag, not to the press | [House rule 8](../AGENTS.md), and their lawyers                                                                                                    | Describe the sock                                                                                 |
+| "Free", just like that                                                                                 | In the EU only when everything paid is really optional and nobody is misled about costs [M5]                                                       | "The whole adventure can be played without paying. Extras are off until a grown-up turns them on" |
+| "Safe", "100 %", "guaranteed"                                                                          | Nobody can promise that about a street                                                                                                             | Say what we do: "No chat. No strangers. You stand still to play"                                  |
+| Last chance, only today, "it misses you"                                                               | [Charter E10 and E11](ENGAGEMENT.md)                                                                                                               | "Every Brumigo is still where you left it"                                                        |
 
 ## 6. Launch in four waves
 
 **Gates decide, not dates.** When a gate is missed, the date moves, never the gate.
 
-| Wave | When ◇ | Who | What happens | Gate to go on |
-|---|---|---|---|---|
-| **1 Friends and playtest families** | 18 Jan - 14 Mar 2027 | 8 families from 8 different kitchens, two weeks ([T-004](../tasks/T-004-walk-with-eight-families-for-two-weeks.md)). Then 25 to 60 testers | We walk along once, then we leave them alone. Google's closed test: at least 12 testers, 14 days without a break, if the account is a new personal one [M6] | 70 % go out again without being asked. No safety incident. In 6 of 8 families a grown-up can name a Brumigo that made them laugh |
-| **2 Two towns** | 22 Mar - 8 May | About 100 families: one Spanish-speaking, one English-speaking town | The store pages open in these two countries only. In each town one library, one school, one park. We are there on two weekends | Crash-free 99.5 %. Played together above 60 %. In week 6 families walk at least half of what they walked in week 2 |
-| **3 Press and creators** | 17 Apr - 30 May. Launch on **Saturday 15 May 2027** | Local paper and radio, family magazines, games and open-source press, 5 to 12 adult creators who have children | Store pages with pre-order in the other countries. Press pack. A walk with both libraries on launch day | Every family gets an answer within two working days. Played together stays above 60 % |
-| **4 Seasons** | From June 2027 | Those who stayed, and whoever they tell | A festival every month, a globe every quarter, one honest letter from the workshop every month | [Section 11](#11-numbers-we-look-at) |
+| Wave                                | When ◇                                              | Who                                                                                                                                        | What happens                                                                                                                                                | Gate to go on                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **1 Friends and playtest families** | 18 Jan - 14 Mar 2027                                | 8 families from 8 different kitchens, two weeks ([T-004](../tasks/T-004-walk-with-eight-families-for-two-weeks.md)). Then 25 to 60 testers | We walk along once, then we leave them alone. Google's closed test: at least 12 testers, 14 days without a break, if the account is a new personal one [M6] | 70 % go out again without being asked. No safety incident. In 6 of 8 families a grown-up can name a Brumigo that made them laugh |
+| **2 Two towns**                     | 22 Mar - 8 May                                      | About 100 families: one Spanish-speaking, one English-speaking town                                                                        | The store pages open in these two countries only. In each town one library, one school, one park. We are there on two weekends                              | Crash-free 99.5 %. Played together above 60 %. In week 6 families walk at least half of what they walked in week 2               |
+| **3 Press and creators**            | 17 Apr - 30 May. Launch on **Saturday 15 May 2027** | Local paper and radio, family magazines, games and open-source press, 5 to 12 adult creators who have children                             | Store pages with pre-order in the other countries. Press pack. A walk with both libraries on launch day                                                     | Every family gets an answer within two working days. Played together stays above 60 %                                            |
+| **4 Seasons**                       | From June 2027                                      | Those who stayed, and whoever they tell                                                                                                    | A festival every month, a globe every quarter, one honest letter from the workshop every month                                                              | [Section 11](#11-numbers-we-look-at)                                                                                             |
 
 - **Why 15 May?** It is the International Day of Families [M7]. It lies in our festival Together Days (8 to 22 May), with grandparents, hugs and photos in which
   somebody blinks. Schools are open and the evenings are long. **Second choice:** Saturday 18 September, Harvest of Thanks and European Mobility Week.
@@ -104,14 +104,14 @@ ones of the game (`packages/content/src/es`): _Ouchitect_ is _Ayquitecto_ there.
 
 ### Which two towns?
 
-| Give points | Points |
-|---|---|
-| One of us can be there on two weekends, or has a friend there | 3 |
-| Pavements, and a park within 500 m of most homes. At most 100,000 people | 2 |
-| A library or a school has already said yes | 2 |
-| Paths and parks are well drawn in OpenStreetMap | 2 |
-| The town already cares about children on foot | 1 |
-| There is a local paper or radio | 1 |
+| Give points                                                              | Points |
+| ------------------------------------------------------------------------ | ------ |
+| One of us can be there on two weekends, or has a friend there            | 3      |
+| Pavements, and a park within 500 m of most homes. At most 100,000 people | 2      |
+| A library or a school has already said yes                               | 2      |
+| Paths and parks are well drawn in OpenStreetMap                          | 2      |
+| The town already cares about children on foot                            | 1      |
+| There is a local paper or radio                                          | 1      |
 
 - **Spain:** Pontevedra says that 81 % of its children between 7 and 12 walk to school (its own figure, without a date) [M9]. About 300 places carry UNICEF's
   child-friendly seal and therefore have a group in which children are heard [M10]. Ask that group.
@@ -142,14 +142,14 @@ somebody's kitchen, bed or washing machine. It is open source, it knows no adver
 
 ## 7. Partners
 
-| Partner | What they get | What we ask for | First step |
-|---|---|---|---|
-| Libraries | One Saturday hour that fills the room | Eight places on the wall | Story trail on paper with 8 creatures |
-| Schools, parents' associations | A week in which a class walks together | One class, ten minutes a day | Class path with paper stones |
-| Parks, nature centres | Signs that make people stand still | "Which corners need peace?" | Eight wooden signs |
-| Paediatricians | A waiting room with less boredom | Their criticism | Poster "How does it feel?" |
-| Family hotels, campsites | An answer to "What now?" | They pay the printing | Door hanger with a walk |
-| City tourism | A walk for families, even without us | Two hours with somebody who knows the stories | Paper trail with 8 stops |
+| Partner                        | What they get                          | What we ask for                               | First step                            |
+| ------------------------------ | -------------------------------------- | --------------------------------------------- | ------------------------------------- |
+| Libraries                      | One Saturday hour that fills the room  | Eight places on the wall                      | Story trail on paper with 8 creatures |
+| Schools, parents' associations | A week in which a class walks together | One class, ten minutes a day                  | Class path with paper stones          |
+| Parks, nature centres          | Signs that make people stand still     | "Which corners need peace?"                   | Eight wooden signs                    |
+| Paediatricians                 | A waiting room with less boredom       | Their criticism                               | Poster "How does it feel?"            |
+| Family hotels, campsites       | An answer to "What now?"               | They pay the printing                         | Door hanger with a walk               |
+| City tourism                   | A walk for families, even without us   | Two hours with somebody who knows the stories | Paper trail with 8 stops              |
 
 **Rules for all of them**
 
@@ -169,20 +169,20 @@ somebody's kitchen, bed or washing machine. It is open source, it knows no adver
 One idea a week: one film of 20 to 30 seconds, one picture, one question. Two hours of work. **Only grown-ups and things in the picture.** The film shows a
 grown-up who laughs at a creature, because it is their own Monday. The app is seen for three seconds at most.
 
-| Week from | Idea | Brumigo | What people see | Question for the comments |
-|---|---|---|---|---|
-| 5 Apr | **Which Brumigo is your Monday?** | Snoozle, Duvetta, Sockrates, Grandoze | Four stickers. An office votes, very seriously | "Which one are you, and since when?" |
-| 12 Apr | **The great sock census** | Soxolo, "one sock of the pair decided to see the world" | All single socks of one home in a row, like a family photo | "How many are waiting at your place?" |
-| 19 Apr | **The first pancake** | Flaplet, "the one that never looks right" | An exhibition of ugly first pancakes, with frames and titles | "What did not work the first time, but works now?" |
-| 26 Apr | **The tin that lied** | Tinpostor. "It is never biscuits" | Grown-ups open their grandmother's biscuit tin. We film only the faces | "What was in yours?" |
-| 3 May | **One second before a bare foot found it** | Blockle, and then Ouchitect | Slow motion, opera, a grown-up on one leg who says nothing at all | "What did you NOT say?" |
-| 10 May **launch** | **Two thumbs** | Hugloo. "Asks first. Then it hugs" | Two pairs of boots at the door, one big, one small. Then the door closes | "Who are you taking along?" |
-| 17 May | **Grandpa's ear** | Grandear, born when "Grandpa put the video call to his ear" | Grandparents explain video calls to us | "What do you see first in every call home?" |
-| 24 May | **Everybody blinked** | Snapshut and Allofuss | Grown-up brothers and sisters take the crookedest photo of their childhood again | "Which photo is the only one with all of you?" |
-| 31 May | **The third stair** | Creakle, "the one that always tells on you" | Black picture, only the sounds of a house at night | "Which noises does your home make at night?" |
-| 7 Jun | **The password** (Day of Play, 11 June [M7]) | Blanketeer. "It has forgotten the password" | A fort in a meeting room. Nobody gets out, because nobody knows the word | "What is a good password? Please do not tell us" |
-| 14 Jun | **Sorry, thirty years late** | Sorrito: "three excuses, two sighs and one 'But you started it!'" | Grown-ups apologise for something small from their childhood | "To whom, and for which chocolate?" |
-| 21 Jun | **Letter from the workshop** | Latecomet: "Almost there!" | What came late, what broke, what you told us. With real numbers | "What should we make less of?" |
+| Week from         | Idea                                         | Brumigo                                                           | What people see                                                                  | Question for the comments                          |
+| ----------------- | -------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 5 Apr             | **Which Brumigo is your Monday?**            | Snoozle, Duvetta, Sockrates, Grandoze                             | Four stickers. An office votes, very seriously                                   | "Which one are you, and since when?"               |
+| 12 Apr            | **The great sock census**                    | Soxolo, "one sock of the pair decided to see the world"           | All single socks of one home in a row, like a family photo                       | "How many are waiting at your place?"              |
+| 19 Apr            | **The first pancake**                        | Flaplet, "the one that never looks right"                         | An exhibition of ugly first pancakes, with frames and titles                     | "What did not work the first time, but works now?" |
+| 26 Apr            | **The tin that lied**                        | Tinpostor. "It is never biscuits"                                 | Grown-ups open their grandmother's biscuit tin. We film only the faces           | "What was in yours?"                               |
+| 3 May             | **One second before a bare foot found it**   | Blockle, and then Ouchitect                                       | Slow motion, opera, a grown-up on one leg who says nothing at all                | "What did you NOT say?"                            |
+| 10 May **launch** | **Two thumbs**                               | Hugloo. "Asks first. Then it hugs"                                | Two pairs of boots at the door, one big, one small. Then the door closes         | "Who are you taking along?"                        |
+| 17 May            | **Grandpa's ear**                            | Grandear, born when "Grandpa put the video call to his ear"       | Grandparents explain video calls to us                                           | "What do you see first in every call home?"        |
+| 24 May            | **Everybody blinked**                        | Snapshut and Allofuss                                             | Grown-up brothers and sisters take the crookedest photo of their childhood again | "Which photo is the only one with all of you?"     |
+| 31 May            | **The third stair**                          | Creakle, "the one that always tells on you"                       | Black picture, only the sounds of a house at night                               | "Which noises does your home make at night?"       |
+| 7 Jun             | **The password** (Day of Play, 11 June [M7]) | Blanketeer. "It has forgotten the password"                       | A fort in a meeting room. Nobody gets out, because nobody knows the word         | "What is a good password? Please do not tell us"   |
+| 14 Jun            | **Sorry, thirty years late**                 | Sorrito: "three excuses, two sighs and one 'But you started it!'" | Grown-ups apologise for something small from their childhood                     | "To whom, and for which chocolate?"                |
+| 21 Jun            | **Letter from the workshop**                 | Latecomet: "Almost there!"                                        | What came late, what broke, what you told us. With real numbers                  | "What should we make less of?"                     |
 
 - After that: one letter a month, one idea per festival. The words of the creatures are the script, `packages/content/src` has 368 of them.
 - **Where people land:** the album website, made with `npm run album`. It is plain pages without cookies or counters and shows who is waiting outside.
@@ -191,16 +191,17 @@ grown-up who laughs at a creature, because it is their own Monday. The app is se
 
 ## 9. Posters to print at home
 
-A4, also good in black and white. Made from the stickers in `build/assets/creatures`. Tier `haiku`, one evening; a person looks at them before they are printed.
+A4, also good in black and white. Made from the stickers in `build/assets/creatures` (`npm run assets` makes them). Tier `haiku`, one evening; a person looks at
+them before they are printed.
 
-| # | Poster | Words | Where |
-|---|---|---|---|
-| 1 | One sad photo of a sock, strips to tear off | **LOST: ONE SOCK.** Left. Blue. A bit of a philosopher. Last seen behind the washing machine. If you meet it, please do not try to answer its questions. · **SE BUSCA CALCETÍN.** Izquierdo. Azul. Un poco filósofo. Visto por última vez detrás de la lavadora. Si lo encuentras, no intentes contestar a sus preguntas. | Launderettes, bakeries, bus stops with permission. On the strips: "But what IS a left foot?" |
-| 2 | Nine stickers in a grid, with boxes to tick | **WHICH BRUMIGO IS YOUR MONDAY?** · **¿QUÉ BRUMIGO ES TU LUNES?** | Office kitchens, staff rooms |
-| 3 | A hedge with two eyes | **STAND STILL. SOMETHING IS LOOKING AT YOU.** Count to five. What moves? · **NO TE MUEVAS. ALGO TE ESTÁ MIRANDO.** Cuenta hasta cinco. ¿Qué se mueve? | Parks |
-| 4 | Eight faces | **HOW DOES IT FEEL? HOW CAN YOU TELL?** · **¿CÓMO SE SIENTE? ¿EN QUÉ LO NOTAS?** | Waiting rooms |
-| 5 | A path with sixty stones and six creatures | **HOW FAR DOES A CLASS GET ON FOOT?** · **¿HASTA DÓNDE LLEGA UNA CLASE A PIE?** | Classrooms. Without our name |
-| 6 | Two pairs of boots at a door | **BACK FOR DINNER.** · **VOLVEMOS PARA CENAR.** | Libraries, launch week |
+| #   | Poster                                      | Words                                                                                                                                                                                                                                                                                                                     | Where                                                                                        |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1   | One sad photo of a sock, strips to tear off | **LOST: ONE SOCK.** Left. Blue. A bit of a philosopher. Last seen behind the washing machine. If you meet it, please do not try to answer its questions. · **SE BUSCA CALCETÍN.** Izquierdo. Azul. Un poco filósofo. Visto por última vez detrás de la lavadora. Si lo encuentras, no intentes contestar a sus preguntas. | Launderettes, bakeries, bus stops with permission. On the strips: "But what IS a left foot?" |
+| 2   | Nine stickers in a grid, with boxes to tick | **WHICH BRUMIGO IS YOUR MONDAY?** · **¿QUÉ BRUMIGO ES TU LUNES?**                                                                                                                                                                                                                                                         | Office kitchens, staff rooms                                                                 |
+| 3   | A hedge with two eyes                       | **STAND STILL. SOMETHING IS LOOKING AT YOU.** Count to five. What moves? · **NO TE MUEVAS. ALGO TE ESTÁ MIRANDO.** Cuenta hasta cinco. ¿Qué se mueve?                                                                                                                                                                     | Parks                                                                                        |
+| 4   | Eight faces                                 | **HOW DOES IT FEEL? HOW CAN YOU TELL?** · **¿CÓMO SE SIENTE? ¿EN QUÉ LO NOTAS?**                                                                                                                                                                                                                                          | Waiting rooms                                                                                |
+| 5   | A path with sixty stones and six creatures  | **HOW FAR DOES A CLASS GET ON FOOT?** · **¿HASTA DÓNDE LLEGA UNA CLASE A PIE?**                                                                                                                                                                                                                                           | Classrooms. Without our name                                                                 |
+| 6   | Two pairs of boots at a door                | **BACK FOR DINNER.** · **VOLVEMOS PARA CENAR.**                                                                                                                                                                                                                                                                           | Libraries, launch week                                                                       |
 
 - [ ] The address on the poster is `{{WEBSITE}}` in plain letters. A square code may lead to the same page, never to a counter
 - [ ] Posters outside say at the bottom: "Look up. The street comes first." · "Levanta la vista. Primero, la calle."
@@ -219,27 +220,29 @@ can look at it every day. The rules inside the game are in [community rules](leg
 6. Criticism stays. Insults go. We answer every honest complaint within two working days, also with "we do not know yet".
 7. An idea for a creature may become part of the game under our open licence. Whoever sends one says yes to that first.
 
-| It happens | We answer | And we do |
-|---|---|---|
-| A child writes | "Hello! This place is for grown-ups. Please ask yours to write to us. We have removed your message so that nobody else sees it. It was a good one." · "¡Hola! Este lugar es para personas adultas. Pide a la tuya que nos escriba. Quitamos tu mensaje para que nadie más lo vea. Era muy bueno." | Hide it at once, delete it, keep nothing |
-| A parent posts a child's photo | "What a day! We hid the picture, because we never show children. Would you send us the boots instead?" · "¡Qué día! Ocultamos la foto, porque nunca mostramos menores. ¿Nos mandas mejor una de las botas?" | Hide first, then write |
-| "One more screen for children" | "Fair. It ends after 25 minutes, and you can make that 15. The biggest button says Home. Here is the code: `{{SOURCE_CODE_URL}}`." | Never argue. Never explain education |
-| Somebody was hurt or in danger | A person calls or writes on the same day, from `{{SAFETY_EMAIL}}` | Stop all campaigns until we know what happened |
+| It happens                     | We answer                                                                                                                                                                                                                                                                                         | And we do                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| A child writes                 | "Hello! This place is for grown-ups. Please ask yours to write to us. We have removed your message so that nobody else sees it. It was a good one." · "¡Hola! Este lugar es para personas adultas. Pide a la tuya que nos escriba. Quitamos tu mensaje para que nadie más lo vea. Era muy bueno." | Hide it at once, delete it, keep nothing                                                                           |
+| A parent posts a child's photo | "What a day! We hid the picture, because we never show children. Would you send us the boots instead?" · "¡Qué día! Ocultamos la foto, porque nunca mostramos menores. ¿Nos mandas mejor una de las botas?"                                                                                       | Hide first, then write                                                                                             |
+| "One more screen for children" | "Fair. It ends after 25 minutes, and you can make that 15. The biggest button says Home. Here is the code: `{{SOURCE_CODE_URL}}`."                                                                                                                                                                | Never argue. Never explain education                                                                               |
+| Somebody was hurt or in danger | A person calls or writes on the same day, from `{{SAFETY_EMAIL}}`                                                                                                                                                                                                                                 | [The first hour](legal/SAFETY_CONCEPT.md#7-when-something-happens). Stop all campaigns until we know what happened |
 
 ## 11. Numbers we look at
 
 Together, outside, and home again. The same things as in the [charter, E14](ENGAGEMENT.md).
 
-| Number | Good ◇ | Where it comes from |
-|---|---|---|
-| **Families in which a grown-up and a child play on the same day** | 60 %, later 80 % | Admin console: `playedTogetherShare` |
-| Kilometres per active family and week | 4 or more | Admin console: kilometres divided by active families |
-| Outings that end at the campfire | 70 % | **Missing.** The rules engine knows it (`outing.ended`), the daily numbers do not count it yet |
-| Metres per screen minute | Goes up | **Missing in the console.** The table `player_days` has both |
-| Kilometres in week 6, compared with week 2 | Half or more | **Missing.** Needs families grouped by the week in which they started |
-| Families above their monthly limit | 0 | Orders |
-| Letters answered within two working days | All | Mailbox |
-| "Which one made you laugh?" | Everybody can name one | Ask it: playtest, libraries, mailbox |
+| Number                                                            | Good ◇                 | Where it comes from                                                                            |
+| ----------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| **Families in which a grown-up and a child play on the same day** | 60 %, later 80 %       | Admin console: `playedTogetherShare`                                                           |
+| Kilometres per active family and week                             | 4 or more              | Admin console: kilometres divided by active families                                           |
+| Outings that end at the campfire                                  | 70 %                   | **Missing.** The rules engine knows it (`outing.ended`), the daily numbers do not count it yet |
+| Metres per screen minute                                          | Goes up                | **Missing in the console.** The table `player_days` has both                                   |
+| Kilometres in week 6, compared with week 2                        | Half or more           | **Missing.** Needs families grouped by the week in which they started                          |
+| Families above their monthly limit                                | 0                      | Orders                                                                                         |
+| Letters answered within two working days                          | All                    | Mailbox                                                                                        |
+| "Which one made you laugh?"                                       | Everybody can name one | Ask it: playtest, libraries, mailbox                                                           |
+
+The three missing numbers are on the [roadmap](ROADMAP.md#5-under-the-hood), before the launch: the gates of section 6 need them.
 
 **Never a goal:** minutes on the screen, log-ins, days in a row, money per child, number of downloads alone.
 
@@ -252,17 +255,17 @@ Guests without an account are counted nowhere, and that stays so. Our numbers ar
 
 ◇ Euros, once, from January to June 2027. Time of the team is not included.
 
-| | S | M | L |
-|---|---|---|---|
-| Printing and stickers | 400 | 900 | 4,000 |
-| Thank-you for playtest families and testers | 200 | 600 | 1,000 |
-| Travel to the two towns, afternoons in libraries | 400 | 2,000 | 5,000 |
-| Native readers for all public texts, in both languages | 300 | 600 | 2,500 |
-| Video: sound, cut, subtitles | Own work | 1,400 | 4,000 |
-| Creators, paid fairly and marked as advertising | - | 1,500 (5 people) | 6,000 (12 people) |
-| Somebody for the community, half-time for six months | - | - | 9,000 |
-| Reserve | 200 | 1,000 | 3,500 |
-| **Sum** | **1,500** | **8,000** | **35,000** |
+|                                                        | S         | M                | L                 |
+| ------------------------------------------------------ | --------- | ---------------- | ----------------- |
+| Printing and stickers                                  | 400       | 900              | 4,000             |
+| Thank-you for playtest families and testers            | 200       | 600              | 1,000             |
+| Travel to the two towns, afternoons in libraries       | 400       | 2,000            | 5,000             |
+| Native readers for all public texts, in both languages | 300       | 600              | 2,500             |
+| Video: sound, cut, subtitles                           | Own work  | 1,400            | 4,000             |
+| Creators, paid fairly and marked as advertising        | -         | 1,500 (5 people) | 6,000 (12 people) |
+| Somebody for the community, half-time for six months   | -         | -                | 9,000             |
+| Reserve                                                | 200       | 1,000            | 3,500             |
+| **Sum**                                                | **1,500** | **8,000**        | **35,000**        |
 
 - **Start with S.** Go to M when the gate of wave 2 is passed, to L only with money that is not needed for servers.
 - **No paid advertising in any size.** Advertising networks want to know who is looking, and sometimes that is a child. First we find out whether families tell
@@ -274,21 +277,21 @@ Guests without an account are counted nowhere, and that stays so. Our numbers ar
 
 Honest answer: **it can pay for its servers. It will probably not pay a salary.**
 
-| ◇ One year, in euros | Careful | Normal | Optimistic |
-|---|---|---|---|
-| Families that finish a first walk | 3,000 | 25,000 | 200,000 |
-| Downloads for that, if 40 % take a walk | 7,500 | 62,500 | 500,000 |
-| Families that buy something | 1 % | 2.5 % | 4 % |
-| What such a family spends in a year | 8 | 12 | 15 |
-| **Paid in the stores** | **240** | **7,500** | **120,000** |
-| Arrives here: without VAT (÷ 1.2), without the store's 15 % [M24], without 3 % refunds | 165 | 5,150 | 82,450 |
-| Servers, e-mail, safety copies | -600 | -1,800 | -9,600 |
-| Bookkeeping, yearly look by a lawyer | -600 | -1,200 | -6,000 |
-| Store accounts and domain | -120 | -120 | -120 |
-| People who answer families | own time | -4,800 | -45,000 |
-| **Left after one year** | **-1,155** | **-2,770** | **+21,730** |
-| Marketing S, M or L (section 12) | -1,500 | -8,000 | -35,000 |
-| **With marketing** | **-2,655** | **-10,770** | **-13,270** |
+| ◇ One year, in euros                                                                   | Careful    | Normal      | Optimistic  |
+| -------------------------------------------------------------------------------------- | ---------- | ----------- | ----------- |
+| Families that finish a first walk                                                      | 3,000      | 25,000      | 200,000     |
+| Downloads for that, if 40 % take a walk                                                | 7,500      | 62,500      | 500,000     |
+| Families that buy something                                                            | 1 %        | 2.5 %       | 4 %         |
+| What such a family spends in a year                                                    | 8          | 12          | 15          |
+| **Paid in the stores**                                                                 | **240**    | **7,500**   | **120,000** |
+| Arrives here: without VAT (÷ 1.2), without the store's 15 % [M24], without 3 % refunds | 165        | 5,150       | 82,450      |
+| Servers, e-mail, safety copies                                                         | -600       | -1,800      | -9,600      |
+| Bookkeeping, yearly look by a lawyer                                                   | -600       | -1,200      | -6,000      |
+| Store accounts and domain                                                              | -120       | -120        | -120        |
+| People who answer families                                                             | own time   | -4,800      | -45,000     |
+| **Left after one year**                                                                | **-1,155** | **-2,770**  | **+21,730** |
+| Marketing S, M or L (section 12)                                                       | -1,500     | -8,000      | -35,000     |
+| **With marketing**                                                                     | **-2,655** | **-10,770** | **-13,270** |
 
 **Reality checks**
 
@@ -301,12 +304,12 @@ Honest answer: **it can pay for its servers. It will probably not pay a salary.*
 
 **So where can a salary come from?** From people who know what they pay for:
 
-| Source ◇ | Who pays | Size | Limit that we keep |
-|---|---|---|---|
-| Grants | EU, regions, foundations | EU call for video games: up to €200,000 and 60 % of the costs. Closes on **2 February 2027**, only for companies that have already published a work since 2024 [M26] | We promise nothing that we cannot do |
-| Paper trails and workshops | Towns, libraries, hotels | €300 to €600 a day | The trail works without the app |
-| An own server with help | A city, a school authority, a hospital | €1,000 to €3,000 a year | No data about children |
-| Supporters | Grown-ups, inside the app or for the open-source project | Small and steady | A thank-you, never an advantage |
+| Source ◇                   | Who pays                                                 | Size                                                                                                                                                                 | Limit that we keep                   |
+| -------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Grants                     | EU, regions, foundations                                 | EU call for video games: up to €200,000 and 60 % of the costs. Closes on **2 February 2027**, only for companies that have already published a work since 2024 [M26] | We promise nothing that we cannot do |
+| Paper trails and workshops | Towns, libraries, hotels                                 | €300 to €600 a day                                                                                                                                                   | The trail works without the app      |
+| An own server with help    | A city, a school authority, a hospital                   | €1,000 to €3,000 a year                                                                                                                                              | No data about children               |
+| Supporters                 | Grown-ups, inside the app or for the open-source project | Small and steady                                                                                                                                                     | A thank-you, never an advantage      |
 
 **What we do not do when money is short:** advertising, paid luck, more daylight for money, selling data, bothering families who left. We make fewer globes.
 
@@ -316,19 +319,19 @@ complete.
 
 ## 14. Risks
 
-| Risk | First sign | What we do |
-|---|---|---|
-| A child is hurt outside | One message | Same day: a person answers, campaigns stop, we look at the place and the rule. Nothing we publish ever shows playing near a road |
-| Grown-ups give away the phone and stay at home | Played together below 60 % | Stop inviting new families. Repair the game, not the campaign |
-| The charm of the new is gone | Week 6 below half of week 2 | Talk to five families before writing one more post |
-| The press calls us "X for children" | First headline | One sentence is ready: "Ours takes two players, and it knows when it is bedtime." No comparison from our side |
-| Names collide with somebody's trademark | Letter from a lawyer | No printing before T-001. The name stands in one file, `brand.json` |
-| **Somebody sells our creatures** | A shirt with our sock | Today the MIT licence covers everything in the repository, also the figures. Decide **before the repository becomes known**: figures and names under another licence, or accept it. ⚖ |
-| PEGI writes "Pressure to Play" next to our promise | Result of the questionnaire | [Decision 4 in AGE_RATING](store/AGE_RATING.md) before the form is filled in |
-| The owner's home address stands in both stores | The page of the store | Company or business address before anything is sold ([store/README](store/README.md#4-settings-of-the-store-pages)) |
-| A creator shows a child | One film | Ask to take it down within a day. End of the cooperation, without a public quarrel |
-| Too many families in one week | Slow answers | Open country by country. A guest can play offline without our server |
-| It rains on launch day | The window | Sunday. And a poster: "It is raining. The snails are delighted." |
+| Risk                                               | First sign                  | What we do                                                                                                                                                                            |
+| -------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A child is hurt outside                            | One message                 | Same day: a person answers, campaigns stop, we look at the place and the rule. Nothing we publish ever shows playing near a road                                                      |
+| Grown-ups give away the phone and stay at home     | Played together below 60 %  | Stop inviting new families. Repair the game, not the campaign                                                                                                                         |
+| The charm of the new is gone                       | Week 6 below half of week 2 | Talk to five families before writing one more post                                                                                                                                    |
+| The press calls us "X for children"                | First headline              | One sentence is ready: "Ours takes two players, and it knows when it is bedtime." No comparison from our side                                                                         |
+| Names collide with somebody's trademark            | Letter from a lawyer        | No printing before T-001. The name stands in one file, `brand.json`                                                                                                                   |
+| **Somebody sells our creatures**                   | A shirt with our sock       | Today the MIT licence covers everything in the repository, also the figures. Decide **before the repository becomes known**: figures and names under another licence, or accept it. ⚖ |
+| PEGI writes "Pressure to Play" next to our promise | Result of the questionnaire | [Decision 4 in AGE_RATING](store/AGE_RATING.md) before the form is filled in                                                                                                          |
+| The owner's home address stands in both stores     | The page of the store       | Company or business address before anything is sold ([store/README](store/README.md#4-settings-of-the-store-pages))                                                                   |
+| A creator shows a child                            | One film                    | Ask to take it down within a day. End of the cooperation, without a public quarrel                                                                                                    |
+| Too many families in one week                      | Slow answers                | Open country by country. A guest can play offline without our server                                                                                                                  |
+| It rains on launch day                             | The window                  | Sunday. And a poster: "It is raining. The snails are delighted."                                                                                                                      |
 
 ## 15. For the lawyer, and sources
 
@@ -336,31 +339,31 @@ complete.
 "free" and paid extras · age of consent in both countries · licence for figures, names and paper trails · may a school hang up the class path without permission
 from above.
 
-| | |
-|---|---|
-| M1 | [Google: teacher approved apps](https://support.google.com/googleplay/android-developer/answer/10075896?hl=en) |
-| M2 | [FTC: health products](https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance), more in [research 05](research/05-health-learning-value.md#5-proving-it) |
-| M3 | [BMJ 2016](https://doi.org/10.1136/bmj.i6270) |
-| M4 | [Apple: App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), 2.3.8 and 5.1.4 |
-| M5 | [European Commission, 2014](https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_14_847/IP_14_847_EN.pdf) |
-| M6 | [Google: closed test](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) |
-| M7 | [United Nations: list of days](https://www.un.org/en/observances/list-days-weeks) |
-| M8 | [Apple: pre-order](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order), [Google: pre-registration](https://support.google.com/googleplay/android-developer/answer/9084187?hl=en) |
-| M9 | [City of Pontevedra](https://ok.pontevedra.gal/en/children/). A [newspaper](https://www.elsaltodiario.com/educacion/pontevedra-faro-mira-revuelta-escolar) wrote 80 % in 2021 |
-| M10 | [Ciudades Amigas de la Infancia, November 2025](https://ciudadesamigas.org/wp-content/uploads/2025/11/UNICEF_Espana_Nuevas_Ciudades_Amigas_de_la_Infancia.pdf) |
-| M11 | [National Transport Authority, report for 2025](https://www.nationaltransport.ie/news/safe-routes-to-school-2025-annual-report-safer-healthier-journeys-now-possible-for-children-at-60-additional-schools/) |
-| M12 | [Data Protection Commission, Ireland](https://www.dataprotection.ie/sites/default/files/uploads/2023-04/DPC_ChildrensData_ParentalConsent.pdf), [Ministry of Justice, Spain](https://www.mjusticia.gob.es/w/el-gobierno-aprueba-el-anteproyecto-de-ley-org%C3%A1nica-para-la-protecci%C3%B3n-de-las-personas-menores-de-edad-en-los-entornos-digitales) |
-| M13 | [Apple: getting featured](https://developer.apple.com/app-store/getting-featured/) |
+|               |                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1            | [Google: teacher approved apps](https://support.google.com/googleplay/android-developer/answer/10075896?hl=en)                                                                                                                                                                                                                                                                                            |
+| M2            | [FTC: health products](https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance), more in [research 05](research/05-health-learning-value.md#5-proving-it)                                                                                                                                                                                                                     |
+| M3            | [BMJ 2016](https://doi.org/10.1136/bmj.i6270)                                                                                                                                                                                                                                                                                                                                                             |
+| M4            | [Apple: App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), 2.3.8 and 5.1.4                                                                                                                                                                                                                                                                                                 |
+| M5            | [European Commission, 2014](https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_14_847/IP_14_847_EN.pdf)                                                                                                                                                                                                                                                                           |
+| M6            | [Google: closed test](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)                                                                                                                                                                                                                                                                                                      |
+| M7            | [United Nations: list of days](https://www.un.org/en/observances/list-days-weeks)                                                                                                                                                                                                                                                                                                                         |
+| M8            | [Apple: pre-order](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order), [Google: pre-registration](https://support.google.com/googleplay/android-developer/answer/9084187?hl=en)                                                                                                                                                                      |
+| M9            | [City of Pontevedra](https://ok.pontevedra.gal/en/children/). A [newspaper](https://www.elsaltodiario.com/educacion/pontevedra-faro-mira-revuelta-escolar) wrote 80 % in 2021                                                                                                                                                                                                                             |
+| M10           | [Ciudades Amigas de la Infancia, November 2025](https://ciudadesamigas.org/wp-content/uploads/2025/11/UNICEF_Espana_Nuevas_Ciudades_Amigas_de_la_Infancia.pdf)                                                                                                                                                                                                                                            |
+| M11           | [National Transport Authority, report for 2025](https://www.nationaltransport.ie/news/safe-routes-to-school-2025-annual-report-safer-healthier-journeys-now-possible-for-children-at-60-additional-schools/)                                                                                                                                                                                              |
+| M12           | [Data Protection Commission, Ireland](https://www.dataprotection.ie/sites/default/files/uploads/2023-04/DPC_ChildrensData_ParentalConsent.pdf), [Ministry of Justice, Spain](https://www.mjusticia.gob.es/w/el-gobierno-aprueba-el-anteproyecto-de-ley-org%C3%A1nica-para-la-protecci%C3%B3n-de-las-personas-menores-de-edad-en-los-entornos-digitales)                                                   |
+| M13           | [Apple: getting featured](https://developer.apple.com/app-store/getting-featured/)                                                                                                                                                                                                                                                                                                                        |
 | M14, M15, M16 | [FTC: disclosures 101](https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers), [CCPC and ASAI, Ireland](https://www.ccpc.ie/business/guidance-on-social-media-advertising-for-influencers/), [Spanish code since October 2025](https://www.cuatrecasas.com/es/spain/propiedad-intelectual/art/nuevo-codigo-conducta-publicidad-influencers-contenido-claves-practicas) |
-| M17 | [LSSI article 21, data protection agency](https://www.aepd.es/documento/a-00255-2015.pdf) |
-| M18 | [Data Protection Commission, Ireland](https://www.dataprotection.ie/en/dpc-guidance/faq-consent-electronic-direct-marketing). We found no clear word about addresses of companies |
-| M19 | [Sello de Turismo Familiar](https://www.hosteltur.com/161310_nace-sello-turismo-familiar.html) |
-| M20, M21 | [Apple: campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/), [Google: acquisition reports](https://support.google.com/googleplay/android-developer/answer/6263332) |
-| M22 | [EUIPO: fees](https://www.euipo.europa.eu/en/trade-marks/before-applying/fees-payments) |
-| M23 | [Apple Developer Program](https://developer.apple.com/programs/) |
-| M24 | [Apple: small business program](https://developer.apple.com/app-store/small-business-program/), you have to apply for it. [Google: fees since June 2026](https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play) |
-| M25 | [PocketGamer.biz, 2025](https://www.pocketgamer.biz/report-only-2500-of-190000-mobile-games-released-in-2025-surpassed-500000-downloads/) |
-| M26 | [Creative Europe, call for video games 2027](https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-devvgim_en.pdf) |
+| M17           | [LSSI article 21, data protection agency](https://www.aepd.es/documento/a-00255-2015.pdf)                                                                                                                                                                                                                                                                                                                 |
+| M18           | [Data Protection Commission, Ireland](https://www.dataprotection.ie/en/dpc-guidance/faq-consent-electronic-direct-marketing). We found no clear word about addresses of companies                                                                                                                                                                                                                         |
+| M19           | [Sello de Turismo Familiar](https://www.hosteltur.com/161310_nace-sello-turismo-familiar.html)                                                                                                                                                                                                                                                                                                            |
+| M20, M21      | [Apple: campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/), [Google: acquisition reports](https://support.google.com/googleplay/android-developer/answer/6263332)                                                                                                                                                                                  |
+| M22           | [EUIPO: fees](https://www.euipo.europa.eu/en/trade-marks/before-applying/fees-payments)                                                                                                                                                                                                                                                                                                                   |
+| M23           | [Apple Developer Program](https://developer.apple.com/programs/)                                                                                                                                                                                                                                                                                                                                          |
+| M24           | [Apple: small business program](https://developer.apple.com/app-store/small-business-program/), you have to apply for it. [Google: fees since June 2026](https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play)                                                                                                                                                  |
+| M25           | [PocketGamer.biz, 2025](https://www.pocketgamer.biz/report-only-2500-of-190000-mobile-games-released-in-2025-surpassed-500000-downloads/)                                                                                                                                                                                                                                                                 |
+| M26           | [Creative Europe, call for video games 2027](https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-devvgim_en.pdf)                                                                                                                                                                                                                          |
 
 Looked at on 24 December 2026. Pages of Apple and the Android developer site were opened. All others were blocked on this computer: their facts come from search
 results, so open them once before you rely on them.

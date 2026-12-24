@@ -1,0 +1,51 @@
+/** Festival 7 in Spanish. */
+import type { FestivalText } from '../translate.ts';
+
+export const festival: FestivalText = {
+  name: 'El Viaje de la Luna',
+  tagline: 'Todos los cohetes salen de la sala de una casa',
+  description: 'Las cajas se vuelven cohetes, las rodillas tiemblan un poquito y todo el mundo mira hacia arriba. Algunas noches, casi parece que la luna también nos mira.',
+  quests: {
+    'mj-1': { title: 'Caja busca tripulación', text: 'Ayuda a 2 Brumigos del festival. ¡Cascos puestos!' },
+    // The number in words: 384.400 here is 384,400 there
+    'mj-2': { title: 'Un pequeño paso, y luego otro', text: 'Sal de paseo. La luna está aquí al lado, a casi cuatrocientos mil kilómetros.' },
+    'mj-3': { title: 'Se aceptan rodillas temblorosas', text: 'Reconoce 3 emociones a la primera. Hasta los astronautas las tienen.' },
+    'mj-4': { title: 'Nadie vuela sin copiloto', text: 'Haz 3 cosas con alguien que quieres. ¿Y quién cuida las galletas?' },
+    'mj-5': { title: 'Mira quién vino con nosotros', text: 'Ayuda a 5 Brumigos del festival. Después, asómate a la ventana.' },
+  },
+  creatures: {
+    // ------------------------------------------------------------ the cardboard rocket
+    boxtimist: {
+      moment: 'Nació diez minutos después de abrir el regalo grande, cuando todo el mundo estaba jugando con la caja.',
+      mischief: 'Se sienta en el pasillo, dice "soy un cohete" y espera el despegue.',
+      gift: 'Dice que va a funcionar. Y con eso ya tienes medio cohete.',
+      askTogether: '¿En qué se puede convertir una caja vacía?',
+      trick: 'Vuelo de prueba',
+    },
+    cartonaut: {
+      moment: 'Nació en el "tres, dos, uno... ¡cero!", cuando el colador era un casco y el sofá quedaba lejos, lejísimos, allá abajo.',
+      mischief: 'Llama a la Tierra cada dos minutos. Y la Tierra tiene que llevarle galletas.',
+      gift: 'Tiene un segundo asiento para una persona adulta. Las rodillas van junto a las orejas.',
+      askTogether: '¿Dónde aterriza primero nuestro cohete?',
+      trick: 'Del sofá a la luna',
+    },
+    // ------------------------------------------------------------ courage
+    bravelly: {
+      moment: 'Nació en la escalera del tobogán grande, de dos rodillas de gelatina que subieron de todos modos.',
+      mischief: 'Se queda arriba y deja pasar a todo el mundo: a los gemelos, al bebé, a una hormiga.',
+      gift: 'Sube temblando a tu lado. Temblor más temblor, igual a valor.',
+      askTogether: '¿Qué hiciste aunque te temblaban las rodillas?',
+      trick: 'Tembleque valiente',
+    },
+    // ------------------------------------------------------------ looking up
+    moonalong: {
+      // luna + al lado
+      name: 'Lunalado',
+      moment: 'Nació en el asiento de atrás, cuando alguien miró por la ventana y dijo: "¡La luna viene a casa con nosotros!".',
+      mischief: 'Sigue a todos los autos al mismo tiempo y se marea en las curvas.',
+      gift: 'Te acompaña hasta la puerta, vayas por donde vayas.',
+      askTogether: '¿Qué ve la luna cuando nos mira desde allá arriba?',
+      trick: 'Contigo a casa',
+    },
+  },
+};

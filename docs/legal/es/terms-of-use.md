@@ -42,7 +42,7 @@ buen motivo, por ejemplo la seguridad, la ley o un fallo. Nunca cambiamos en tu 
 
 - Acompaña a tu hijo o hija, o decide tú qué puede hacer sin compañía.
 - Las normas de tráfico, los terrenos privados, los horarios y las señales van siempre antes que el juego.
-- Nadie juega al volante, en bicicleta ni sobre otras ruedas.
+- Nadie juega al conducir ni en bicicleta o patinete.
 - El mapa lo hacen personas voluntarias. Puede tener errores o no estar al día. Si un sitio parece peligroso, mejor no ir.
 - Para leer en familia: [Antes del primer paseo](before-the-first-walk.md).
 

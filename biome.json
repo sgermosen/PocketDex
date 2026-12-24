@@ -33,35 +33,58 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "style": {
         "noNonNullAssertion": "off",
         "useTemplate": "off"
       },
       "suspicious": {
         "noExplicitAny": "warn",
-        "noArrayIndexKey": "off"
+        "noArrayIndexKey": "off",
+        "useIterableCallbackReturn": {
+          "level": "error",
+          "options": {
+            "checkForEach": false
+          }
+        }
       },
       "a11y": {
-        "recommended": true
+        "preset": "recommended"
       },
       "complexity": {
         "noForEach": "off"
       },
       "correctness": {
         "noUnusedImports": "error",
-        "noUnusedVariables": "warn"
+        "noUnusedVariables": "warn",
+        "noVoidTypeReturn": "off"
       }
     }
   },
   "overrides": [
     {
-      "includes": ["packages/content/src/**"],
+      "includes": [
+        "packages/content/src/**"
+      ],
       "formatter": {
         "enabled": false
       },
       "assist": {
         "enabled": false
+      }
+    },
+    {
+      "includes": [
+        "**/test/**",
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noAssignInExpressions": "off"
+          }
+        }
       }
     }
   ]

@@ -3,7 +3,7 @@
 Every box is ready to paste. Limits, sources and words that are never used: [README](README.md). After each change: `npx tsx docs/store/check.ts`.
 
 **One text for both sides of the ocean:** we say _tú_, avoid words of one country, and never call anybody _niño_ or _niña_. Creature names stay out of the
-texts, because a translator may still change a pun. The jokes are the ones of the game (`packages/content/src/es`), where a festival is a _fiesta_.
+texts, because a translator may still change a pun. Words and jokes are the ones of the game: [TRANSLATE](../guides/TRANSLATE.md) and `packages/content/src/es`.
 **Languages:** App Store _Spanish (Spain)_ and _Spanish (Mexico)_. Google Play _es-ES_, _es-419_ and _es-US_. Paste the same text everywhere.
 
 ## Name
@@ -51,9 +51,9 @@ ASÍ ES UN PASEO
 • A los 25 minutos, más o menos, se pone el sol del juego, arde la fogata y el botón más grande dice: A casa.
 
 LO QUE VAS A ENCONTRAR
-• Más de 360 Brumigos: un calcetín filósofo que pregunta "¿pero qué ES un pie izquierdo?" hasta que llegamos tarde, o la lámpara más fea de la casa, esa que nadie tiene permiso de sacar
+• Más de 360 Brumigos: un calcetín filósofo que pregunta "¿pero qué ES un pie izquierdo?" hasta que llegamos tarde, o la lámpara más fea de la casa, esa que está prohibido regalar
 • Ocho globos mágicos sobre las mismas calles: una sala de estar puesta al revés, un puerto en un charco, un reino de cocina a las siete de la mañana
-• Doce fiestas. Todas vuelven cada año
+• Doce festivales. Todos vuelven cada año
 • Un jardín para tus nuevos amigos y semillas de sueño que se abren mientras caminas
 • Duelos de Ánimos: concursos amistosos en los que nadie sale herido y el equipo cansado simplemente se sienta
 • Realidad aumentada en los teléfonos compatibles. Sin ella no falta nada
@@ -123,7 +123,7 @@ El botón más grande dice: A casa
 ¿Cómo se siente? Mírale la cara.
 Un lazo, dos dedos: uno grande, uno pequeño
 En tu cocina de verdad, si quieres
-Doce fiestas. Y todas vuelven.
+Doce festivales. Y todos vuelven.
 Los minutos los pones tú, no el juego
 ```
 
@@ -142,11 +142,11 @@ Buenas noches, teléfono.
 
 ## Meaning in English, for the lead
 
-| Field | In English |
-|---|---|
-| Subtitle | AR adventure, hand in hand |
-| Short description | A family walk, very odd creatures, lots of laughter, and home for dinner |
-| Promotional text | Behind the washing machine, a sock has been thinking for eleven weeks: "I know that I do not know where the other one is." Go out and meet it. This game also tells you when to go home |
-| Rest | Same content as [the English text](LISTING_EN.md), line by line |
+| Field             | In English                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Subtitle          | AR adventure, hand in hand                                                                                                                                                              |
+| Short description | A family walk, very odd creatures, lots of laughter, and home for dinner                                                                                                                |
+| Promotional text  | Behind the washing machine, a sock has been thinking for eleven weeks: "I know that I do not know where the other one is." Go out and meet it. This game also tells you when to go home |
+| Rest              | Same content as [the English text](LISTING_EN.md), line by line                                                                                                                         |
 
 A native speaker from each side of the ocean must read this file once before the launch.
