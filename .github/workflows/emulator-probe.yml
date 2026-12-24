@@ -1,0 +1,47 @@
+# Temporary: which emulator settings can draw the 3D view? The AR library asks for an sRGB surface (EGL_KHR_gl_colorspace),
+# which the plain translator of the emulator does not have. Uses the finished probe app of an earlier run.
+name: Emulator probe
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  try:
+    if: contains(github.event.head_commit.message, '[emulator-probe]')
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: angle in the guest, api: 35, options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature GuestAngle', app: '' }
+          - { name: angle for this app, api: 35, options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim', app: angle }
+          - { name: newer image, api: 36, options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature GuestAngle', app: '' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: probe-android-arm64
+          path: apps/mobile/android/app/build/outputs/apk/release
+          run-id: 51651672076
+          github-token: ${{ github.token }}
+      - name: Allow the emulator to use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env: { APP_DRIVER: '${{ matrix.app }}' }
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: ${{ matrix.options }}
+          script: bash .github/scripts/android-smoke.sh
+      - if: always()
+        run: python3 -m pip install --quiet --break-system-packages pillow && python3 .github/scripts/pictures-to-log.py
