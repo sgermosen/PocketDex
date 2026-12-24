@@ -8,13 +8,13 @@ const item = (id: string, qty = 1): Grant => ({ type: 'item', id, qty });
 
 export const quests: QuestDef[] = [
   // --- walk
-  q('walk-round-the-block', 'walk', 'Round the Block', 'Walk 600 metres.', { kind: 'walk', meters: 600 }, [buttons(40), item('firefly-jar')]),
-  q('walk-long-way-home', 'walk', 'The Long Way Home', 'Walk 1 kilometre.', { kind: 'walk', meters: 1000 }, [buttons(60), item('wind-chime')]),
-  q('walk-snail-tour', 'walk', 'Snail Tour', 'Walk 500 metres. No hurry at all.', { kind: 'walk', meters: 500 }, [buttons(35), thread(20)]),
-  q('walk-lamp-posts', 'walk', 'Counting Lamp Posts', 'Walk 800 metres. How many lamp posts?', { kind: 'walk', meters: 800 }, [buttons(50), thread(25)]),
+  q('walk-round-the-block', 'walk', 'Round the Block', 'Once around the block. Greet your own front door.', { kind: 'walk', meters: 600 }, [buttons(40), item('firefly-jar')]),
+  q('walk-long-way-home', 'walk', 'The Long Way Home', 'Go home, but take the long way.', { kind: 'walk', meters: 1000 }, [buttons(60), item('wind-chime')]),
+  q('walk-snail-tour', 'walk', 'Snail Tour', 'A small walk at snail speed. No hurry at all.', { kind: 'walk', meters: 500 }, [buttons(35), thread(20)]),
+  q('walk-lamp-posts', 'walk', 'Counting Lamp Posts', 'Go for a walk. How many lamp posts?', { kind: 'walk', meters: 800 }, [buttons(50), thread(25)]),
   q('walk-two-wells', 'walk', 'Thirsty Shoes', 'Visit 2 wishing wells.', { kind: 'well', count: 2 }, [buttons(45), item('seed-small')]),
   q('walk-well-keeper', 'walk', 'Well Keeper', 'Visit 3 wishing wells.', { kind: 'well', count: 3 }, [buttons(60), item('looking-glass')]),
-  q('walk-postman', 'walk', 'Like the Postman', 'Walk 1.2 kilometres.', { kind: 'walk', meters: 1200 }, [buttons(70), item('seed-small')]),
+  q('walk-postman', 'walk', 'Like the Postman', 'A good long round, like a postman with a full bag.', { kind: 'walk', meters: 1200 }, [buttons(70), item('seed-small')]),
 
   // --- clear the Mist
   q('clear-three', 'purify', 'Three Hellos', 'Help 3 Brumigos remember.', { kind: 'purify', count: 3 }, [buttons(45), thread(30)]),

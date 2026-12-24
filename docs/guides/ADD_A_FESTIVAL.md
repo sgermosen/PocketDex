@@ -9,7 +9,8 @@ A festival is a yearly window with four creatures that only come then and a path
 - Two to four weeks long. Finishable in three walks. Comes back every year, so nobody misses anything forever.
 - Four creatures: a family of two, a single, a legend. Five quests with `order` 1 to 5; the fifth one ends with `{ type: 'meet', speciesId: '<legend>' }`.
 - Rewards are things to wear, treats or story. Nothing that makes stronger.
-- Texts name the end date. No countdown, no "last chance".
+- The app shows the dates in words. Your texts never hurry anybody: no countdown, no "last chance".
+- Walking quests name no distance: the goal is fitted to the age of the player and the app shows it.
 
 ## Steps
 

@@ -1,0 +1,150 @@
+import type { RawContent } from '@game/core';
+import { describe, expect, it } from 'vitest';
+import { rawContent, validateContent } from '../src/index.ts';
+
+/** Breaks a copy of the real data and returns what the check says about it. */
+function problemsAfter(breakIt: (raw: RawContent) => unknown, language = 'en'): string[] {
+  const raw = JSON.parse(JSON.stringify(rawContent)) as RawContent;
+  breakIt(raw);
+  return validateContent(raw, language)
+    .filter((p) => p.level === 'error')
+    .map((p) => `${p.where}: ${p.message}`);
+}
+const first = <T>(list: T[], fits: (x: T) => boolean = () => true): T => {
+  const found = list.find(fits);
+  if (!found) throw new Error('The shipped content has no example for this test');
+  return found;
+};
+
+describe('the shipped content', () => {
+  it('has no errors', () => {
+    expect(validateContent(rawContent).filter((p) => p.level === 'error')).toEqual([]);
+  });
+});
+
+type Mistake = [name: string, breakIt: (raw: RawContent) => unknown, message: string];
+const firstOf = (raw: RawContent) => raw.species[0]!;
+const finale = (raw: RawContent) => raw.events[0]!.quests.at(-1)!;
+const realPrice = (raw: RawContent) => first(raw.offers, (o) => o.price.currency === 'real');
+
+describe('the check refuses', () => {
+  const mistakes: Mistake[] = [
+    [
+      'words of hunting games',
+      (raw) => Object.assign(firstOf(raw), { mischief: 'You must catch it.' }),
+      'forbidden words',
+    ],
+    [
+      'pressure in a festival',
+      (raw) => Object.assign(raw.events[0]!, { tagline: 'Last chance to see it!' }),
+      'forbidden words',
+    ],
+    [
+      'names like in another franchise',
+      (raw) => Object.assign(firstOf(raw), { name: 'Blanketmon' }),
+      'sounds like another franchise',
+    ],
+    [
+      'two creatures with one name',
+      (raw) => Object.assign(raw.species[1]!, { name: firstOf(raw).name.toUpperCase() }),
+      'is already used by',
+    ],
+    [
+      'a text that does not fit on the page',
+      (raw) => Object.assign(firstOf(raw), { moment: 'x'.repeat(200) }),
+      'at most 130 are allowed',
+    ],
+    [
+      'a conversation starter that is no question',
+      (raw) => Object.assign(firstOf(raw), { askTogether: 'Talk.' }),
+      'must be a question',
+    ],
+    [
+      'a favourite treat that is no treat',
+      (raw) => Object.assign(firstOf(raw), { treat: 'wind-chime' }),
+      'is not a treat',
+    ],
+    [
+      'a Glow-Up into somebody else',
+      (raw) => Object.assign(first(raw.species, (s) => !!s.glowUp).glowUp!, { to: raw.species.at(-1)!.id }),
+      'not the next form of the same family',
+    ],
+    ['a globe without its forty creatures', (raw) => raw.species.shift(), 'creatures instead of 40'],
+    [
+      'a promised creature that nobody made',
+      (raw) => Object.assign(finale(raw), { rewards: [{ type: 'meet', speciesId: 'nobody' }] }),
+      'unknown creature',
+    ],
+    [
+      'a festival that never leads to its legend',
+      (raw) => Object.assign(finale(raw), { rewards: [{ type: 'buttons', amount: 5 }] }),
+      'must lead to the festival legend',
+    ],
+    [
+      'a walking goal that is the same for every age',
+      (raw) =>
+        Object.assign(
+          first(raw.quests, (q) => q.objective.kind === 'walk' && q.tier === 'walk'),
+          { text: 'Walk 800 metres.' },
+        ),
+      'names a distance',
+    ],
+  ];
+  it.each(mistakes)('%s', (_, breakIt, message) => {
+    expect(problemsAfter(breakIt).join('\n')).toContain(message);
+  });
+});
+
+describe('the shop stays kind', () => {
+  const mistakes: Mistake[] = [
+    [
+      'progress is never sold',
+      (raw) => Object.assign(realPrice(raw), { grants: [{ type: 'buttons', amount: 500 }] }),
+      'sells progress for money',
+    ],
+    [
+      'random content is never sold',
+      (raw) =>
+        Object.assign(realPrice(raw), {
+          grants: [{ type: 'item', id: first(raw.items, (i) => i.kind === 'seed').id, qty: 1 }],
+        }),
+      'random content is never sold',
+    ],
+    [
+      'help that replaces walking has a daily limit',
+      (raw) =>
+        Object.assign(
+          first(raw.offers, (o) => !!o.shortcut),
+          { dailyCap: undefined },
+        ),
+      'needs a dailyCap',
+    ],
+    [
+      'and says what it is',
+      (raw) =>
+        Object.assign(
+          first(raw.offers, (o) => !!o.shortcut && o.price.currency === 'real'),
+          { shortcut: false },
+        ),
+      'must be marked as shortcut',
+    ],
+    [
+      'nothing in the wardrobe is a dead end',
+      (raw) => Object.assign(raw, { offers: raw.offers.filter((o) => !o.grants.some((g) => g.type === 'cosmetic')) }),
+      'no offer contains it',
+    ],
+  ];
+  it.each(mistakes)('%s', (_, breakIt, message) => {
+    expect(problemsAfter(breakIt).join('\n')).toContain(message);
+  });
+});
+
+describe('the joke about the moon', () => {
+  it('may name a distance that nobody has to walk', () => {
+    const problems = problemsAfter((raw) => {
+      first(raw.quests, (q) => q.objective.kind === 'walk' && q.tier === 'walk').text =
+        'The moon is only 384,400 kilometres away.';
+    });
+    expect(problems).toEqual([]);
+  });
+});
