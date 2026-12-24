@@ -1,0 +1,117 @@
+# Builds the real iOS and Android apps, starts them once and keeps a picture as proof. No accounts needed: the Android
+# package is signed with a debug key and the iOS build is for the simulator. Store builds: docs/DEPLOYMENT.md.
+# Runs on the default branch, by hand, or when the commit message contains [native].
+name: Native apps
+on:
+  push:
+    branches: [master, main, 'claude/**']
+  workflow_dispatch:
+concurrency:
+  group: native-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[native]') }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+  CI: 1
+
+jobs:
+  assets:
+    name: Models and sounds
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(github.event.head_commit.message, '[native]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: build/assets
+          key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
+          restore-keys: assets-
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg
+      - run: npm run assets
+      - run: node tools/bundle-assets.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: app-assets
+          path: |
+            apps/mobile/assets/generated
+            apps/mobile/src/generated
+          retention-days: 3
+
+  android:
+    name: Android
+    needs: assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - name: Make room on the disk
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost && df -h /
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: app-assets, path: apps/mobile }
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --stacktrace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mirabrilla-android
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
+      - name: Allow the emulator to use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start it once
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: false
+          script: bash .github/scripts/android-smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: android-smoke, path: smoke, if-no-files-found: ignore }
+
+  ios:
+    name: iOS simulator
+    needs: assets
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: xcodebuild -version && xcrun simctl list devices available | head -40
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: app-assets, path: apps/mobile }
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install
+      - working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace *.xcworkspace -scheme "$(ls -d *.xcworkspace | sed 's/.xcworkspace//')" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -quiet build 2>&1 | tail -150
+      - name: Start it once
+        run: bash .github/scripts/ios-smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: ios-smoke, path: smoke, if-no-files-found: ignore }
