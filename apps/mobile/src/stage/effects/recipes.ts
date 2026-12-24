@@ -26,7 +26,7 @@ export interface Layer {
   fall?: number;
   /** Degrees they turn while they live. */
   spin?: number;
-  /** Shines (adds light) instead of covering. */
+  /** Shines (adds light) instead of covering. Only light can fade out softly; soft pictures (puff, glow) must shine. */
   shine?: boolean;
 }
 export type Recipe = Layer[];
@@ -50,15 +50,18 @@ export const HEARTS: Recipe = [
   { sprite: 'heart', colors: ['#ff7a9c', '#ffb3c4'], count: 9, over: 0.9, life: [1.1, 1.7], size: [0.1, 0.2], room: [0.28, 0.1, 0.2], height: 0.95, speed: up(0.35, 0.7, 0.14), spin: 14 },
   { sprite: 'spark', colors: ['#fff1c9', '#ffd1dd'], count: 6, over: 0.8, life: [0.5, 0.9], size: [0.12, 0.02], room: [0.35, 0.2, 0.2], height: 0.9, speed: up(0.1, 0.4, 0.2), shine: true },
 ];
-export const POOF: Recipe = [{ sprite: 'puff', colors: ['#dfe9ff', '#ffffff'], count: 12, life: [0.45, 0.8], size: [0.22, 0.6], room: [0.2, 0.2, 0.2], height: 0.4, speed: drift(0.5), burst: 0.8 }];
+/** Soft clouds add only a little light each, otherwise many of them would end in plain white. */
+const CLOUD: [string, string] = ['#6f7ea3', '#8d9ab8'];
+const DUST: [string, string] = ['#8c8068', '#a39880'];
+export const POOF: Recipe = [{ sprite: 'puff', colors: CLOUD, count: 12, life: [0.45, 0.8], size: [0.22, 0.6], room: [0.2, 0.2, 0.2], height: 0.4, speed: drift(0.5), burst: 0.8, shine: true }];
 export const MIST_PUFF: Recipe = [
-  { sprite: 'puff', colors: ['#b9ccf2', '#e8f0ff'], count: 18, over: 0.5, life: [0.9, 1.6], size: [0.3, 0.85], room: [0.35, 0.3, 0.35], height: 0.5, speed: up(0.05, 0.5, 0.35), burst: 0.5 },
+  { sprite: 'puff', colors: ['#5c6f9e', '#7f92c0'], count: 18, over: 0.5, life: [0.9, 1.6], size: [0.3, 0.85], room: [0.35, 0.3, 0.35], height: 0.5, speed: up(0.05, 0.5, 0.35), burst: 0.5, shine: true },
 ];
 /** The big moment: the Mist bursts into light. */
 export const TRUE_COLOURS: Recipe = [
   { sprite: 'spark', colors: ['#ffffff', '#fff0bf'], count: 46, life: [0.8, 1.7], size: [0.2, 0.02], room: [0.3, 0.4, 0.3], height: 0.55, speed: drift(0.9), burst: 2.4, fall: 0.9, shine: true },
   { sprite: 'glow', colors: ['main', 'accent'], count: 30, life: [1, 2], size: [0.24, 0.05], room: [0.3, 0.4, 0.3], height: 0.55, speed: up(-0.2, 0.9, 0.9), burst: 1.7, fall: 0.3, shine: true },
-  { sprite: 'puff', colors: ['#c9d8f7', '#ffffff'], count: 16, life: [0.7, 1.2], size: [0.4, 1.1], room: [0.3, 0.3, 0.3], height: 0.5, speed: drift(1.1), burst: 1.6 },
+  { sprite: 'puff', colors: ['#5f72a0', '#8193bd'], count: 16, life: [0.7, 1.2], size: [0.4, 1.1], room: [0.3, 0.3, 0.3], height: 0.5, speed: drift(1.1), burst: 1.6, shine: true },
 ];
 export const CONFETTI: Recipe = inAllColours({ sprite: 'paper', count: 110, over: 0.7, life: [2.2, 3.6], size: [0.075, 0.07], room: [1.1, 0.1, 0.5], height: 2.4, speed: up(-0.5, 0.6, 0.7), fall: 0.75, spin: 700 });
 export const GLOW_UP: Recipe = [
@@ -104,8 +107,8 @@ const twinkle = (count: number): Layer => ({ sprite: 'spark', colors: ['#ffffff'
 /** The 24 tricks. The clip "trick" moves the body, these things fly around it. */
 export const TRICK_EFFECTS: Record<TrickId, Recipe> = {
   spin: [{ sprite: 'streak', colors: ['main', '#ffffff'], count: 14, over: 0.8, life: [0.4, 0.7], size: [0.2, 0.34], room: [0.42, 0.3, 0.42], height: 0.4, speed: up(0.1, 0.5, 0.2), shine: true }, twinkle(8)],
-  backflip: [{ sprite: 'puff', colors: ['#f3ead9', '#ffffff'], count: 10, life: [0.5, 0.8], size: [0.12, 0.34], room: [0.2, 0.02, 0.2], height: 0.03, speed: up(0, 0.2, 0.8) }, stars(6)],
-  bubbles: [{ sprite: 'bubble', colors: ['#dff6ff', '#ffffff'], count: 24, over: 1.8, life: [1.6, 2.6], size: [0.08, 0.2], room: [0.3, 0.1, 0.25], height: 0.7, speed: up(0.25, 0.65, 0.25) }],
+  backflip: [{ sprite: 'puff', colors: DUST, count: 10, life: [0.5, 0.8], size: [0.12, 0.34], room: [0.2, 0.02, 0.2], height: 0.03, speed: up(0, 0.2, 0.8), shine: true }, stars(6)],
+  bubbles: [{ sprite: 'bubble', colors: ['#dff6ff', '#ffffff'], count: 24, over: 1.8, life: [1.6, 2.6], size: [0.08, 0.2], room: [0.3, 0.1, 0.25], height: 0.7, speed: up(0.25, 0.65, 0.25), shine: true }],
   hearts: HEARTS,
   fireworks: [
     { sprite: 'spark', colors: ['#ffd166', '#ffffff'], count: 34, life: [0.8, 1.3], size: [0.2, 0.02], height: 1.75, speed: drift(0.2), burst: 1.7, fall: 0.6, shine: true },
@@ -120,14 +123,14 @@ export const TRICK_EFFECTS: Record<TrickId, Recipe> = {
   ],
   stars: [stars(16), twinkle(10)],
   puff: POOF,
-  split: [{ sprite: 'puff', colors: ['main', '#ffffff'], count: 9, life: [0.5, 0.9], size: [0.14, 0.42], room: [0.55, 0.15, 0.1], height: 0.4, speed: up(0, 0.2, 0.6) }, stars(8)],
+  split: [{ sprite: 'puff', colors: ['main', '#8d9ab8'], count: 9, life: [0.5, 0.9], size: [0.14, 0.42], room: [0.55, 0.15, 0.1], height: 0.4, speed: up(0, 0.2, 0.6), shine: true }, stars(8)],
   grow: [{ sprite: 'ring', colors: ['#fff3c9', 'accent'], count: 3, over: 0.7, life: [0.7, 0.9], size: [0.5, 1.9], height: 0.5, speed: drift(0), shine: true }, twinkle(8)],
   shrink: [{ sprite: 'ring', colors: ['#ffffff', 'main'], count: 3, over: 0.7, life: [0.7, 0.9], size: [1.6, 0.3], height: 0.4, speed: drift(0), shine: true }, twinkle(8)],
   rainbow: inAllColours({ sprite: 'glow', count: 60, over: 1.4, life: [0.9, 1.4], size: [0.26, 0.12], room: [0.75, 0.05, 0.05], height: 1.15, speed: up(0.1, 0.4, 0.1), shine: true }),
-  float: [{ sprite: 'puff', colors: ['#ffffff', '#e7f0ff'], count: 14, over: 1.8, life: [1, 1.6], size: [0.2, 0.5], room: [0.35, 0.02, 0.35], height: 0.02, speed: up(-0.05, 0.08, 0.2) }],
+  float: [{ sprite: 'puff', colors: CLOUD, count: 14, over: 1.8, life: [1, 1.6], size: [0.2, 0.5], room: [0.35, 0.02, 0.35], height: 0.02, speed: up(-0.05, 0.08, 0.2), shine: true }],
   dance: [{ sprite: 'note', colors: ['accent', '#ffffff'], count: 8, over: 1.8, life: [1, 1.5], size: [0.12, 0.17], room: [0.4, 0.1, 0.2], height: 0.95, speed: up(0.25, 0.5, 0.2), spin: 30 }, twinkle(8)],
   wink: [{ sprite: 'spark', colors: ['#ffffff', '#fff2b8'], count: 3, over: 0.4, life: [0.4, 0.6], size: [0.34, 0.04], room: [0.14, 0.05, 0.02], height: 0.82, speed: drift(0), spin: 40, shine: true }],
-  sneeze: [{ sprite: 'puff', colors: ['#ffffff', '#dff4ff'], count: 14, life: [0.5, 0.9], size: [0.08, 0.34], room: [0.05, 0.05, 0.05], height: 0.68, speed: [[-0.4, -0.2, 0.9], [0.4, 0.3, 1.9]] }, stars(4)],
+  sneeze: [{ sprite: 'puff', colors: CLOUD, count: 14, life: [0.5, 0.9], size: [0.08, 0.34], room: [0.05, 0.05, 0.05], height: 0.68, speed: [[-0.4, -0.2, 0.9], [0.4, 0.3, 1.9]], shine: true }, stars(4)],
   juggle: inAllColours({ sprite: 'dot', count: 15, over: 1.6, life: [0.9, 1.1], size: [0.1, 0.1], room: [0.3, 0.02, 0.05], height: 0.75, speed: up(1.6, 2, 0.2), fall: 3.9 }),
   peekaboo: [{ sprite: 'leaf', colors: ['#8fcf6b', '#d6e07a'], count: 16, life: [0.8, 1.3], size: [0.14, 0.12], room: [0.2, 0.25, 0.1], height: 0.5, speed: up(0.2, 1, 0.9), burst: 0.8, fall: 1.4, spin: 300 }],
   glow: [

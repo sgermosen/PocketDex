@@ -1,0 +1,48 @@
+import { createContext, useContext, useEffect, useRef } from 'react';
+import { useStore } from 'zustand';
+import type { MusicId } from '@game/sound-factory/ids';
+import type { ScreenId } from '../contracts/nav.ts';
+import type { LeaveGuard } from './create.ts';
+import { HOME, hidesStage } from './create.ts';
+import { jukebox } from './music.ts';
+import { nav, navStore } from './nav.ts';
+import { front } from './stack.ts';
+
+/** The screen around a component. */
+export const ScreenContext = createContext<{ key: number; front: boolean }>({ key: 0, front: true });
+
+/** Which screen is on top. For components of the shell; a screen knows its own name. */
+export const useCurrentScreen = (): ScreenId => useStore(navStore, ({ stack }) => front(stack)?.id ?? HOME);
+export const useStageHidden = (): boolean => useStore(navStore, hidesStage);
+
+/** false while another screen or a sheet lies above this one. Screens that are not seen at all sleep by themselves. */
+export const useInFront = (): boolean => useContext(ScreenContext).front;
+
+/**
+ * Asks before the screen is left with "back", for example in the middle of a Cheer-Off. true = it may be left.
+ *   useLeaveGuard(() => ask({ title: t('match.leave'), no: true }));
+ * null = no question now. nav.reset() never asks.
+ */
+export function useLeaveGuard(guard: LeaveGuard | null): void {
+  const { key } = useContext(ScreenContext);
+  const latest = useRef(guard);
+  latest.current = guard;
+  const on = guard !== null;
+  useEffect(() => {
+    if (on) return nav.guard(key, () => latest.current?.() ?? true);
+  }, [key, on]);
+}
+
+/** The music of this screen, for as long as it is seen. wonder 0-1 mixes in the second layer of a globe theme. */
+export function useMusic(id: MusicId | null, wonder = 0): void {
+  const wish = useRef<ReturnType<typeof jukebox.wish> | null>(null);
+  useEffect(() => {
+    if (!id) return;
+    wish.current = jukebox.wish(id);
+    return () => {
+      wish.current?.end();
+      wish.current = null;
+    };
+  }, [id]);
+  useEffect(() => wish.current?.wonder(wonder), [wonder, id]);
+}

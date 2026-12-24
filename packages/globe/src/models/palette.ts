@@ -69,7 +69,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     shoreIn: mix(path, water, 0.45),
     shallow: tone(mix(water, CREAM, 0.42), 0.02),
     deep: tone(water, -0.02, 1.15),
-    walls: PLASTER.map((c, i) => atLightness(mix(c, path, 0.18), wallLight - (i ? 0.045 : 0), 1.12)),
+    walls: PLASTER.map((c, i) => atLightness(mix(c, path, 0.18), wallLight - (i ? 0.025 : 0), 1.12)),
     roofs: [
       accent,
       mix(accent, skyLow, 0.38),
@@ -85,7 +85,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     trunk: mix(alt, colour('#6b4a35'), 0.6),
     leaves: [tone(green, 0.03, 1.15), tone(green, -0.05, 1.2), mix(green, accent, 0.22), mix(green, skyLow, 0.35)],
     flowers: [accent, CREAM, LAMP, mix(accent, CREAM, 0.5), tone(mix(skyTop, CREAM, 0.35), 0.08, 1.2)],
-    hills: [mix(ground, green, 0.55), mix(green, skyLow, 0.25), mix(green, fog, 0.5), mix(ground, fog, 0.6)],
+    hills: [tone(mix(ground, green, 0.72), -0.01, 1.08), mix(green, skyLow, 0.2), mix(mix(green, fog, 0.42), skyTop, 0.06), mix(alt, skyTop, 0.22)],
     mist: fog,
   };
 }

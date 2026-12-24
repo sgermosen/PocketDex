@@ -8,11 +8,11 @@ import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
 import { kilometres, money, moneyShort, number, percent, plural, short } from '../../lib/format.ts';
 import { RARITY_COLORS, speciesName, title } from '../../lib/names.ts';
 import { IconButton } from '../../ui/button.tsx';
+import { Card } from '../../ui/card.tsx';
 import { Segmented } from '../../ui/field.tsx';
 import { Icon } from '../../ui/icon.tsx';
 import { PageHead } from '../../ui/page.tsx';
 import { LoadView, Skeleton } from '../../ui/states.tsx';
-import { Card } from '../../ui/card.tsx';
 import { HealthCard } from './health.tsx';
 import type { DayNumber, Figure, Period } from './numbers.ts';
 import { columnsOf, dayPlaces, figureOf, splitDays } from './numbers.ts';
@@ -27,7 +27,9 @@ export default function OverviewPage() {
   const length: Length = query.days && query.days in t.periods ? (query.days as Length) : '30';
   const days = Number(length);
   // One more for the running day and as many again to compare with.
-  const metrics = useLoad(`metrics-${length}`, (signal) => client.call('GET /admin/api/metrics', { query: { days: String(2 * days + 1) }, signal }));
+  const metrics = useLoad(`metrics-${length}`, (signal) =>
+    client.call('GET /admin/api/metrics', { query: { days: String(2 * days + 1) }, signal }),
+  );
   const health = useLoad('health', (signal) => client.call('GET /admin/api/health', { signal }));
   return (
     <>
@@ -83,9 +85,7 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
       {period.today && (
         <p className="today-line">
           <strong>{t.today}</strong>
-          <span>
-            {plural(period.today.activeFamilies, 'family', 'families')}
-          </span>
+          <span>{plural(period.today.activeFamilies, 'family', 'families')}</span>
           <span>{kilometres(period.today.kilometres)}</span>
           <span>
             {number(period.today.purified)} {t.helpedToday}
@@ -172,8 +172,11 @@ function Together({ share }: { share: number }) {
       <p className="together-value">{percent(share)}</p>
       <div className="houses" role="img" aria-label={t.togetherPicture(lit)}>
         {Array.from({ length: 10 }, (_, i) => (
-          <svg key={i} viewBox="0 0 32 32" data-lit={i < lit}>
-            <path className="house" d="M16 3.5 2.8 14.6a1 1 0 0 0 .6 1.8H6v11a1.6 1.6 0 0 0 1.6 1.6h16.8a1.6 1.6 0 0 0 1.6-1.6v-11h2.6a1 1 0 0 0 .6-1.8z" />
+          <svg key={i} viewBox="0 0 32 32" data-lit={i < lit} aria-hidden="true">
+            <path
+              className="house"
+              d="M16 3.5 2.8 14.6a1 1 0 0 0 .6 1.8H6v11a1.6 1.6 0 0 0 1.6 1.6h16.8a1.6 1.6 0 0 0 1.6-1.6v-11h2.6a1 1 0 0 0 .6-1.8z"
+            />
             <path className="window" d="M11 17h4v4h-4zM17 17h4v4h-4zM11 22.6h4v3.4h-4zM17 22.6h4v3.4h-4z" />
           </svg>
         ))}
@@ -183,7 +186,13 @@ function Together({ share }: { share: number }) {
   );
 }
 
-function ColumnCard({ period, name, title: heading, format, axis }: {
+function ColumnCard({
+  period,
+  name,
+  title: heading,
+  format,
+  axis,
+}: {
   period: Period;
   name: DayNumber;
   title: string;
@@ -237,7 +246,8 @@ const RarityCard = ({ rarity }: { rarity: Record<Rarity, number> }) => (
     <PartsBar
       label={t.rarityTitle}
       parts={RARITIES.map((r) => ({ label: title(r), value: rarity[r], color: RARITY_COLORS[r] }))}
-      format={(value, share) => `${number(value)} · ${percent(share, share < 0.1 ? 1 : 0)}`}
+      digits={1}
+      format={(value, share) => `${number(value)} · ${share}`}
     />
   </ChartCard>
 );

@@ -2,12 +2,13 @@
  * Keeps packs small enough for a phone on a bad network. Dense square kilometres give first, and in them the smallest
  * houses and the paths beside streets.
  */
-import { gzipSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import type { AtlasPack } from '@game/core';
 import type { Tile } from '../tile.ts';
+import { letOthersWork } from '../turns.ts';
 
-/** Preparing a city takes a second or two. The players' requests get their turn in between. */
-export const letOthersWork = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+const compress = promisify(gzip);
 
 export const MAX_COMPRESSED_BYTES = 1_500_000;
 /** Size is counted in corners. Every new line or house takes about as much as two more. */
@@ -15,6 +16,8 @@ const cost = (p: readonly number[]): number => p.length / 2 + 2;
 const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((sum, r) => sum + cost(r.p), 0);
 /** Streets and areas may use this share before they have to give something up. */
 const SHARE_FOR_ROADS = 0.45;
+/** Below this only parks and water are left, which are never given up. */
+const NOTHING_LEFT = 500;
 
 export interface RoughPack extends Omit<AtlasPack, 'roads'> {
   roads: Array<AtlasPack['roads'][number] & { sidewalk: boolean }>;
@@ -27,8 +30,8 @@ export async function fitIntoLimit(rough: RoughPack, tile: Tile, maxBytes = MAX_
     await letOthersWork();
     const pack = share === 1 ? plain(rough, rough.roads, rough.buildings) : thin(rough, tile, corners);
     // the fast level is a few per cent bigger than what is sent, so the result is on the safe side
-    const bytes = gzipSync(JSON.stringify(pack), { level: 3 }).length;
-    if (bytes <= maxBytes) return pack;
+    const bytes = (await compress(JSON.stringify(pack), { level: 3 })).length;
+    if (bytes <= maxBytes || corners < NOTHING_LEFT) return pack;
     share = Math.min(0.95, (maxBytes / bytes) * 0.97);
     corners *= share;
   }
@@ -56,7 +59,12 @@ function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
     const rank = (r: (typeof roads)[number]): number => (r.c === 'path' ? 0 : 1e6) + length(r.p);
     const byLength = [...roads].sort((a, b) => rank(b) - rank(a));
     let room = forRoads;
-    const kept = new Set(byLength.filter((r) => (room -= cost(r.p)) >= 0));
+    const kept = new Set(
+      byLength.filter((r) => {
+        room -= cost(r.p);
+        return room >= 0;
+      }),
+    );
     roads = roads.filter((r) => kept.has(r));
   }
   const forBuildings = corners - costOf(roads) - costOfAreas(rough);

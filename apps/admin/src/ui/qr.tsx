@@ -23,7 +23,15 @@ export const qrRows = (text: string): boolean[][] => encodeQR(text, 'raw', { ecc
 export function QrCode({ text, label, size = 196 }: { text: string; label: string; size?: number }) {
   const rows = qrRows(text);
   return (
-    <svg className="qr" width={size} height={size} viewBox={`0 0 ${rows.length} ${rows.length}`} role="img" aria-label={label} shapeRendering="crispEdges">
+    <svg
+      className="qr"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${rows.length} ${rows.length}`}
+      role="img"
+      aria-label={label}
+      shapeRendering="crispEdges"
+    >
       <rect width={rows.length} height={rows.length} fill="#ffffff" />
       <path d={qrPath(rows)} fill="#10181f" />
     </svg>

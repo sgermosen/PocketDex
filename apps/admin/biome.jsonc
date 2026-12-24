@@ -1,0 +1,12 @@
+{
+  "root": false,
+  "extends": "//",
+  "linter": {
+    "rules": {
+      "style": {
+        // One file holds the styles of many independent components, so their order says nothing.
+        "noDescendingSpecificity": "off"
+      }
+    }
+  }
+}

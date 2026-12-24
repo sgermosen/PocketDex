@@ -24,11 +24,12 @@ export interface MailOptions {
 export interface MailTools {
   print?: (text: string) => void;
   now?: () => number;
+  createTransport?: typeof createTransport;
 }
 
 export function createMailer(options: MailOptions, tools: MailTools = {}): Mailer {
   const { provider, from, outboxDir, smtp } = options.mail;
-  const send = provider === 'smtp' ? overSmtp(smtp, from) : intoOutbox(outboxDir, from, options.env, tools);
+  const send = provider === 'smtp' ? overSmtp(smtp, from, tools) : intoOutbox(outboxDir, from, options.env, tools);
   return {
     async send(mail) {
       // one address per mail: a list would let somebody read the links of somebody else
@@ -39,11 +40,10 @@ export function createMailer(options: MailOptions, tools: MailTools = {}): Maile
   };
 }
 
-function overSmtp(smtp: SmtpOptions | undefined, from: string): (mail: Mail) => Promise<void> {
+function overSmtp(smtp: SmtpOptions | undefined, from: string, tools: MailTools): (mail: Mail) => Promise<void> {
   if (!smtp) throw new Error('Mail is switched to SMTP, but no server is configured (SMTP_URL)');
-  const transport = createTransport({
-    pool: true,
-    maxConnections: 2,
+  // one connection per mail: mails are rare, and an idle connection would hold up the shutdown of the server
+  const transport = (tools.createTransport ?? createTransport)({
     host: smtp.host,
     port: smtp.port,
     secure: smtp.secure,

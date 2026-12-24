@@ -149,7 +149,7 @@ async function serveFiles(app: FastifyInstance, config: ServerConfig): Promise<v
   if (!existsSync(config.adminDir)) return;
   await app.register(files, {
     root: config.adminDir,
-    prefix: '/admin/',
+    prefix: '/admin',
     decorateReply: false,
     redirect: true,
     cacheControl: false,

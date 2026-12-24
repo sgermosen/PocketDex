@@ -80,7 +80,10 @@ export function bend(a: Vec2, leave: Vec2, b: Vec2, arrive: Vec2, steps: number)
       ? a
       : i === steps
         ? b
-        : { x: a.x * pa + leave.x * pl + b.x * pb + arrive.x * pr, y: a.y * pa + leave.y * pl + b.y * pb + arrive.y * pr };
+        : {
+            x: a.x * pa + leave.x * pl + b.x * pb + arrive.x * pr,
+            y: a.y * pa + leave.y * pl + b.y * pb + arrive.y * pr,
+          };
   });
 }
 

@@ -52,6 +52,7 @@ function gateM(p: ModelPlayer): number {
 
 /** `unpack` hangs up a helper from the bag before the first step. */
 export function goOut(p: ModelPlayer, trip: Trip, unpack: (p: ModelPlayer) => void): void {
+  p.outside = trip.sofa ? 'sofa' : 'walk';
   if (!p.run({ type: 'outing.start', together: true })) return;
   unpack(p);
   const joystick = trip.sofa || !!p.habit.gentle;
@@ -141,6 +142,7 @@ function visitors(p: ModelPlayer, sofa: boolean): void {
 /** Whoever waits because of a stage, like a freed guardian, is greeted before anybody goes to bed. */
 export function greetWaiting(p: ModelPlayer): void {
   const waiting = p.state.personal.find((x) => x.kind === 'stage');
+  p.outside = 'visit';
   if (!waiting || !p.run({ type: 'outing.start', together: true })) return;
   help(p, { kind: 'personal', id: waiting.id }, 'steps');
   p.report();

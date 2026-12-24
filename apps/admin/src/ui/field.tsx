@@ -21,12 +21,22 @@ export interface FieldBase {
   hideLabel?: boolean;
 }
 
-export function Field({ label, hint, error, optional, hideLabel, count, children }: FieldBase & {
+export function Field({
+  label,
+  hint,
+  error,
+  optional,
+  hideLabel,
+  count,
+  children,
+}: FieldBase & {
   count?: { used: number; max: number };
   children: (control: Control) => ReactNode;
 }) {
   const id = useId();
-  const described = [error ? `${id}-error` : '', hint ? `${id}-hint` : '', count ? `${id}-count` : ''].filter(Boolean).join(' ');
+  const described = [error ? `${id}-error` : '', hint ? `${id}-hint` : '', count ? `${id}-count` : '']
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="field">
       <div className={hideLabel ? 'visually-hidden' : 'field-top'}>
@@ -61,14 +71,31 @@ export function Field({ label, hint, error, optional, hideLabel, count, children
 
 type Plain = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'id' | 'className'>;
 
-export function TextField({ label, hint, error, optional, value, onChange, max, icon, className = '', ...input }: FieldBase &
+export function TextField({
+  label,
+  hint,
+  error,
+  optional,
+  value,
+  onChange,
+  max,
+  icon,
+  className = '',
+  ...input
+}: FieldBase &
   Plain & { value: string; onChange: (value: string) => void; max?: number; icon?: IconName; className?: string }) {
   const count = max ? { count: { used: value.length, max } } : {};
   return (
     <Field label={label} hint={hint} error={error} optional={optional ?? false} {...count}>
       {(control) => (
         <WithIcon icon={icon}>
-          <input {...input} {...control} className={`input ${className}`} value={value} onChange={(e) => onChange(e.target.value)} />
+          <input
+            {...input}
+            {...control}
+            className={`input ${className}`}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
         </WithIcon>
       )}
     </Field>
@@ -85,7 +112,12 @@ const WithIcon = ({ icon, children }: { icon: IconName | undefined; children: Re
     children
   );
 
-export function PasswordField({ value, onChange, autoComplete, ...base }: FieldBase & {
+export function PasswordField({
+  value,
+  onChange,
+  autoComplete,
+  ...base
+}: FieldBase & {
   value: string;
   onChange: (value: string) => void;
   autoComplete: 'current-password' | 'new-password';
@@ -105,14 +137,28 @@ export function PasswordField({ value, onChange, autoComplete, ...base }: FieldB
             required
             onChange={(e) => onChange(e.target.value)}
           />
-          <IconButton icon={shown ? 'eyeOff' : 'eye'} label={shown ? t.hidePassword : t.showPassword} onClick={() => setShown(!shown)} />
+          <IconButton
+            icon={shown ? 'eyeOff' : 'eye'}
+            label={shown ? t.hidePassword : t.showPassword}
+            onClick={() => setShown(!shown)}
+          />
         </div>
       )}
     </Field>
   );
 }
 
-export function TextArea({ label, hint, error, optional, value, onChange, max, rows = 3, placeholder }: FieldBase & {
+export function TextArea({
+  label,
+  hint,
+  error,
+  optional,
+  value,
+  onChange,
+  max,
+  rows = 3,
+  placeholder,
+}: FieldBase & {
   value: string;
   onChange: (value: string) => void;
   max?: number;
@@ -123,7 +169,14 @@ export function TextArea({ label, hint, error, optional, value, onChange, max, r
   return (
     <Field label={label} hint={hint} error={error} optional={optional ?? false} {...count}>
       {(control) => (
-        <textarea {...control} className="input" rows={rows} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+        <textarea
+          {...control}
+          className="input"
+          rows={rows}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
       )}
     </Field>
   );
@@ -132,7 +185,15 @@ export function TextArea({ label, hint, error, optional, value, onChange, max, r
 const asText = (value: number): string => (Number.isNaN(value) ? '' : String(value));
 
 /** An empty or unreadable field gives NaN, so that validation can say so. */
-export function NumberField({ value, onChange, min, max, step = 1, small, ...base }: FieldBase & {
+export function NumberField({
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  small,
+  ...base
+}: FieldBase & {
   value: number;
   onChange: (value: number) => void;
   min?: number;
@@ -171,7 +232,14 @@ export interface Option<V extends string> {
   label: string;
 }
 
-export function SelectField<V extends string>({ value, onChange, options, small, disabled, ...base }: FieldBase & {
+export function SelectField<V extends string>({
+  value,
+  onChange,
+  options,
+  small,
+  disabled,
+  ...base
+}: FieldBase & {
   value: V;
   onChange: (value: V) => void;
   options: ReadonlyArray<Option<V>>;
@@ -199,7 +267,15 @@ export function SelectField<V extends string>({ value, onChange, options, small,
   );
 }
 
-export function Checkbox({ checked, onChange, children }: { checked: boolean; onChange: (on: boolean) => void; children: ReactNode }) {
+export function Checkbox({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+  children: ReactNode;
+}) {
   return (
     <label className="check">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
@@ -208,19 +284,37 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
   );
 }
 
-export function Switch({ label, checked, onChange, disabled }: {
+export function Switch({
+  label,
+  checked,
+  onChange,
+  disabled,
+}: {
   label: string;
   checked: boolean;
   onChange: (on: boolean) => void;
   disabled?: boolean;
 }) {
   return (
-    <button type="button" role="switch" className="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)} />
+    <button
+      type="button"
+      role="switch"
+      className="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+    />
   );
 }
 
 /** One of a few choices, all visible at once. */
-export function Segmented<V extends string>({ label, value, options, onChange }: {
+export function Segmented<V extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
   label: string;
   value: V;
   options: ReadonlyArray<Option<V> & { icon?: IconName }>;
@@ -232,7 +326,13 @@ export function Segmented<V extends string>({ label, value, options, onChange }:
       <legend className="visually-hidden">{label}</legend>
       {options.map((o) => (
         <label key={o.value}>
-          <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} />
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={o.value === value}
+            onChange={() => onChange(o.value)}
+          />
           {o.icon && <Icon name={o.icon} size={16} />}
           {o.label}
         </label>

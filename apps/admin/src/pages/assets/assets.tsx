@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import type { AssetFile, AssetManifest, AssetPack, SignedManifest } from '@game/core';
 import { content, rawContent } from '@game/content';
+import type { AssetFile, AssetManifest, AssetPack, SignedManifest } from '@game/core';
+import { useMemo, useState } from 'react';
 import { useClient } from '../../api/context.tsx';
 import type { Part } from '../../charts/small.tsx';
 import { Meter, PartsBar } from '../../charts/small.tsx';
@@ -8,14 +8,15 @@ import type { Loaded } from '../../hooks/use-load.ts';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf, usePlace } from '../../hooks/use-route.ts';
 import type { AssetKind } from '../../lib/asset-check.ts';
-import { checkSignature, kindOfFile, sameList } from '../../lib/asset-check.ts';
-import { bytes, dateTime, fromNow, number, percent } from '../../lib/format.ts';
+import { checkSignature, incompleteCreatures, kindOfFile, packOf, sameList } from '../../lib/asset-check.ts';
+import { bytes, dateTime, fromNow, number } from '../../lib/format.ts';
+import { Badge } from '../../ui/badge.tsx';
 import { ButtonLink } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
 import { Id } from '../../ui/copy.tsx';
 import { TextField } from '../../ui/field.tsx';
 import { PageHead } from '../../ui/page.tsx';
-import type { NoteTone } from '../../ui/states.tsx';
+import type { Tone } from '../../ui/states.tsx';
 import { Empty, FailureNote, LoadView, Note, Skeleton } from '../../ui/states.tsx';
 import type { Column } from '../../ui/table.tsx';
 import { Pager, RowLink, Table, useLocalPages } from '../../ui/table.tsx';
@@ -62,7 +63,13 @@ function nameOf(id: string): { name: string; what: string } {
   return festival ? { name: festival.name, what: t.festival } : { name: id, what: t.unknown };
 }
 
-const TONES: Record<keyof typeof t.states, NoteTone> = { valid: 'good', invalid: 'bad', unsigned: 'bad', noKey: 'info', notSupported: 'info' };
+const TONES: Record<keyof typeof t.states, Tone> = {
+  valid: 'good',
+  invalid: 'bad',
+  unsigned: 'bad',
+  noKey: 'info',
+  notSupported: 'info',
+};
 
 function Signature({ manifest }: { manifest: AssetManifest }) {
   const client = useClient();
@@ -71,7 +78,7 @@ function Signature({ manifest }: { manifest: AssetManifest }) {
     return { state: await checkSignature(signed, ASSET_KEY), same: sameList(signed, manifest), keyId: signed.keyId };
   });
   if (load.failure) return <FailureNote failure={load.failure} onRetry={load.reload} />;
-  if (!load.data) return <Skeleton height={64} label={t.checking} />;
+  if (!load.data) return <Skeleton height={64} />;
   const { state, same, keyId } = load.data;
   const tone = same ? TONES[state] : 'warn';
   return (
@@ -84,13 +91,24 @@ function Signature({ manifest }: { manifest: AssetManifest }) {
   );
 }
 
-const KIND_COLORS: Record<AssetKind, string> = { models: 'var(--rank-4)', pictures: 'var(--rank-2)', sounds: 'var(--chart-2)', other: 'var(--line-strong)' };
+const KIND_COLORS: Record<AssetKind, string> = {
+  models: 'var(--rank-4)',
+  pictures: 'var(--rank-2)',
+  sounds: 'var(--chart-2)',
+  other: 'var(--line-strong)',
+};
 
 function Summary({ manifest }: { manifest: AssetManifest }) {
   const files = manifest.packs.flatMap((p) => p.files);
   const total = files.reduce((n, f) => n + f.bytes, 0);
   const parts = (Object.keys(t.kinds) as AssetKind[])
-    .map((kind): Part => ({ label: t.kinds[kind], color: KIND_COLORS[kind], value: files.filter((f) => kindOfFile(f.path) === kind).reduce((n, f) => n + f.bytes, 0) }))
+    .map(
+      (kind): Part => ({
+        label: t.kinds[kind],
+        color: KIND_COLORS[kind],
+        value: files.filter((f) => kindOfFile(f.path) === kind).reduce((n, f) => n + f.bytes, 0),
+      }),
+    )
     .filter((p) => p.value > 0);
   const figures: Array<[string, string, string?]> = [
     [t.version, manifest.version],
@@ -100,7 +118,7 @@ function Summary({ manifest }: { manifest: AssetManifest }) {
   ];
   return (
     <div className="grid columns-2">
-      <Card>
+      <Card title={t.current}>
         <dl className="figures asset-figures">
           {figures.map(([name, value, title]) => (
             <div key={name}>
@@ -111,7 +129,7 @@ function Summary({ manifest }: { manifest: AssetManifest }) {
         </dl>
       </Card>
       <Card title={t.spaceTitle}>
-        <PartsBar label={t.spaceTitle} parts={parts} format={(value, share) => `${bytes(value)} (${percent(share)})`} />
+        <PartsBar label={t.spaceTitle} parts={parts} format={(value, share) => `${bytes(value)} · ${share}`} />
       </Card>
     </div>
   );
@@ -131,14 +149,54 @@ function Packs({ packs }: { packs: readonly AssetPack[] }) {
         </span>
       ),
     },
-    { key: 'files', title: t.files, number: true, width: '14%', cell: (p) => number(p.files.length) },
-    { key: 'size', title: t.packSize, number: true, width: '14%', cell: (p) => bytes(p.bytes) },
-    { key: 'share', title: '', width: '34%', minor: true, cell: (p) => <Meter value={p.bytes / largest} label={bytes(p.bytes)} /> },
+    { key: 'creatures', title: t.creatures, width: '19%', cell: (p) => <Creatures pack={p} /> },
+    { key: 'files', title: t.files, number: true, width: '9%', cell: (p) => number(p.files.length) },
+    {
+      key: 'size',
+      title: t.packSize,
+      width: '30%',
+      cell: (p) => (
+        <span className="size-cell">
+          <span className="nums">{bytes(p.bytes)}</span>
+          <Meter value={p.bytes / largest} label={bytes(p.bytes)} />
+        </span>
+      ),
+    },
   ];
   return (
     <Card flush title={t.packs} text={t.packsText}>
-      <Table caption={t.packs} columns={columns} rows={packs} rowKey={(p) => p.id} href={(p) => hrefOf('assets', [p.id])} />
+      <Table
+        caption={t.packs}
+        columns={columns}
+        rows={packs}
+        rowKey={(p) => p.id}
+        href={(p) => hrefOf('assets', [p.id])}
+      />
     </Card>
+  );
+}
+
+function Creatures({ pack }: { pack: AssetPack }) {
+  const all = rawContent.species.filter((s) => packOf(s) === pack.id).length;
+  if (!all) return <span className="muted">–</span>;
+  const missing = incompleteCreatures(pack, rawContent.species).length;
+  return missing ? <Badge tone="bad">{t.incomplete(number(missing), number(all))}</Badge> : t.complete(number(all));
+}
+
+const NAMED = 12;
+function IncompleteNote({ pack }: { pack: AssetPack }) {
+  const list = incompleteCreatures(pack, rawContent.species);
+  if (!list.length) return null;
+  return (
+    <Note tone="bad" title={t.incompleteTitle}>
+      <p>{t.incompleteText}</p>
+      <ul>
+        {list.slice(0, NAMED).map(({ species, missing }) => (
+          <li key={species.id}>{t.lacks(species.name, missing.map((m) => t.parts[m]).join(', '))}</li>
+        ))}
+        {list.length > NAMED && <li>{t.andMore(number(list.length - NAMED))}</li>}
+      </ul>
+    </Note>
   );
 }
 
@@ -152,7 +210,10 @@ function PackPage({ id, load }: { id: string; load: Loaded<AssetManifest> }) {
         {({ packs }) => {
           const pack = packs.find((p) => p.id === id);
           return pack ? (
-            <Files files={pack.files} />
+            <div className="stack">
+              <IncompleteNote pack={pack} />
+              <Files files={pack.files} />
+            </div>
           ) : (
             <Card flush>
               <Empty icon="package" title={t.gone} action={<ButtonLink href={back.href}>{t.back}</ButtonLink>}>

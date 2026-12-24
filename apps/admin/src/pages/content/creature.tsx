@@ -1,6 +1,7 @@
 /** One creature: its texts, its facts, its Glow-Up family and everywhere it is used. */
 import type { Species } from '@game/core';
 import { SOFT_SPOTS } from '@game/core';
+import { Meter } from '../../charts/small.tsx';
 import { go, hrefOf } from '../../hooks/use-route.ts';
 import { appearancesOf } from '../../lib/appearances.ts';
 import { number } from '../../lib/format.ts';
@@ -8,7 +9,6 @@ import { homeOf, itemName, title } from '../../lib/names.ts';
 import { useDraft } from '../../live/draft-context.tsx';
 import { RarityName } from '../../parts/rarity.tsx';
 import { SpeciesDot } from '../../parts/species-dot.tsx';
-import { Meter } from '../../charts/small.tsx';
 import { ButtonLink, IconButton } from '../../ui/button.tsx';
 import { Card, Pairs } from '../../ui/card.tsx';
 import { Id } from '../../ui/copy.tsx';

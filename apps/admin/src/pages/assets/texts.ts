@@ -6,14 +6,26 @@ export const t = {
 
   states: {
     valid: { title: 'The signature is right', text: 'Phones accept these packs.' },
-    invalid: { title: 'The signature is wrong', text: 'Phones refuse these packs and keep the old ones. Build and upload them again.' },
-    unsigned: { title: 'The packs are not signed', text: 'Phones refuse them. Build them with the signing key and upload them again.' },
-    noKey: { title: 'Signed, but not checked here', text: 'This console was built without the public key. Set VITE_ASSET_KEY to let it check the signature.' },
-    notSupported: { title: 'Signed, but not checked here', text: 'This browser cannot check such signatures. A newer one can.' },
+    invalid: {
+      title: 'The signature is wrong',
+      text: 'Phones refuse these packs and keep the old ones. Build and upload them again.',
+    },
+    unsigned: {
+      title: 'The packs are not signed',
+      text: 'Phones refuse them. Build them with the signing key and upload them again.',
+    },
+    noKey: {
+      title: 'Signed, but not checked here',
+      text: 'This console was built without the public key. Set VITE_ASSET_KEY to let it check the signature.',
+    },
+    notSupported: {
+      title: 'Signed, but not checked here',
+      text: 'This browser cannot check such signatures. A newer one can.',
+    },
   } as const,
   differs: 'Phones get another list than the one below. Reload the page in a few minutes.',
-  checking: 'Checking the signature',
 
+  current: 'What phones get now',
   version: 'Version',
   built: 'Built',
   signedWith: 'Signed with',
@@ -31,6 +43,14 @@ export const t = {
   festival: 'Festival',
   unknown: 'Not in this version of the game',
   packSize: 'Size',
+  creatures: 'Creatures',
+  complete: (count: string): string => `${count} complete`,
+  incomplete: (missing: string, all: string): string => `${missing} of ${all} incomplete`,
+  incompleteTitle: 'Some creatures are incomplete',
+  incompleteText: 'Phones cannot show them as they should be. Build the assets again.',
+  parts: { model: 'model', picture: 'picture', silhouette: 'silhouette' } as const,
+  lacks: (name: string, parts: string): string => `${name}: no ${parts}`,
+  andMore: (count: string): string => `and ${count} more`,
 
   back: 'All packs',
   gone: 'There is no such pack',

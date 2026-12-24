@@ -1,6 +1,7 @@
 /** Read-only view of what the app was shipped with. The data is part of the console itself, so this page asks no server. */
-import type { RawContent } from '@game/core';
+
 import { rawContentIn, translations } from '@game/content';
+import type { RawContent } from '@game/core';
 import { go, hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
 import { SelectField } from '../../ui/field.tsx';
 import { PageHead } from '../../ui/page.tsx';
@@ -21,7 +22,10 @@ export interface BrowserProps {
 type TabName = keyof typeof t.tabs;
 
 const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
-const LANGUAGES = ['en', ...Object.keys(translations)].map((value) => ({ value, label: languageNames.of(value) ?? value }));
+const LANGUAGES = ['en', ...Object.keys(translations)].map((value) => ({
+  value,
+  label: languageNames.of(value) ?? value,
+}));
 
 export default function ContentPage() {
   const { parts, query } = usePlace();
@@ -40,7 +44,12 @@ export default function ContentPage() {
       <PageHead title={t.title} text={t.text}>
         {LANGUAGES.length > 1 && (
           <div className="language-choice">
-            <SelectField label={t.language} value={language} options={LANGUAGES} onChange={(value) => setQuery({ lang: value === 'en' ? undefined : value })} />
+            <SelectField
+              label={t.language}
+              value={language}
+              options={LANGUAGES}
+              onChange={(value) => setQuery({ lang: value === 'en' ? undefined : value })}
+            />
           </div>
         )}
       </PageHead>

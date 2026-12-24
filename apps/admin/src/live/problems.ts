@@ -25,7 +25,8 @@ export function nameProblem(problem: ContentProblem, festivals: readonly EventDe
     if (part !== undefined) return { festival, where: part ? title(part) : 'The festival', message };
     for (const [i, quest] of orderedQuests(festival).entries()) {
       const questPart = restAfter(where, `quest ${quest.id}`);
-      if (questPart !== undefined) return { festival, where: `Quest ${i + 1}${questPart && `, ${questPart}`}`, message };
+      if (questPart !== undefined)
+        return { festival, where: `Quest ${i + 1}${questPart && `, ${questPart}`}`, message };
     }
   }
   return { where: title(where), message };

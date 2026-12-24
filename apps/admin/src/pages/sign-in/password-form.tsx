@@ -1,7 +1,8 @@
 /** Changes the password. Used on the first visit and on the account page. */
+
+import { PASSWORD_LENGTH } from '@game/core';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { PASSWORD_LENGTH } from '@game/core';
 import { useClient } from '../../api/context.tsx';
 import { Button } from '../../ui/button.tsx';
 import { useAction } from '../../ui/dialog.tsx';
@@ -26,7 +27,11 @@ export function passwordProblems(entry: PasswordEntry): Partial<Record<keyof Pas
   return problems;
 }
 
-export function PasswordForm({ known, onDone, labels }: {
+export function PasswordForm({
+  known,
+  onDone,
+  labels,
+}: {
   /** The password that was typed a moment ago; then it is not asked for again. */
   known?: string;
   onDone: () => void;
@@ -54,9 +59,31 @@ export function PasswordForm({ known, onDone, labels }: {
 
   return (
     <form className="stack" onSubmit={submit} noValidate>
-      {!known && <PasswordField label={labels.current} hint={labels.currentHint} autoComplete="current-password" value={entry.current} onChange={set('current')} error={problems.current} />}
-      <PasswordField label={t.next} hint={t.nextHint} autoComplete="new-password" value={entry.next} onChange={set('next')} error={problems.next} />
-      <PasswordField label={t.repeat} autoComplete="new-password" value={entry.repeat} onChange={set('repeat')} error={problems.repeat} />
+      {!known && (
+        <PasswordField
+          label={labels.current}
+          hint={labels.currentHint}
+          autoComplete="current-password"
+          value={entry.current}
+          onChange={set('current')}
+          error={problems.current}
+        />
+      )}
+      <PasswordField
+        label={t.next}
+        hint={t.nextHint}
+        autoComplete="new-password"
+        value={entry.next}
+        onChange={set('next')}
+        error={problems.next}
+      />
+      <PasswordField
+        label={t.repeat}
+        autoComplete="new-password"
+        value={entry.repeat}
+        onChange={set('repeat')}
+        error={problems.repeat}
+      />
       {failure && <FailureNote failure={failure} />}
       <div>
         <Button kind="primary" type="submit" busy={busy}>

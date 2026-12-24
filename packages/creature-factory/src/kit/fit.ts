@@ -161,6 +161,11 @@ export class Fit {
     return raycast(patches, [x, y, 6], [0, 0, -1])?.point[2];
   }
 
+  /** Height of the underside of the figure above a place on the floor, or undefined beside the figure. */
+  under(x: number, z: number): number | undefined {
+    return raycast(this.figure, [x, -6, z], [0, 1, 0])?.point[1];
+  }
+
   /** Distance from a point inside the head to its skin, in the plane that faces the viewer; 0 = right, 90 = up. */
   reach(from: readonly number[], degrees: number): number {
     const a = (degrees * Math.PI) / 180;

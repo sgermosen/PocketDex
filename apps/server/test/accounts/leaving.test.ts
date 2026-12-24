@@ -62,7 +62,7 @@ describe('deleting an account', () => {
     await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { purchases: 'on' } });
     const offer = world.services.live.content.offers.find((o) => o.price.currency === 'real' && !o.minLevel && !o.eventId && !o.shortcut)!;
     const order = await parent.ok('POST /v1/shop/orders', { body: { offerId: offer.id, forPlayerId: kid.id, provider: 'google' } });
-    await parent.ok('POST /v1/shop/orders/:id/confirm', { params: { id: order.orderId }, body: { receipt: strip(world.store.pay(order)) } });
+    await parent.ok('POST /v1/shop/orders/:id/confirm', { params: { id: order.orderId }, body: { receipt: world.store.pay(order) } });
     const familyId = (await parent.ok('GET /v1/me')).family.id;
 
     await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
@@ -133,8 +133,3 @@ describe('families who do not play any more', () => {
     expect(left).not.toContain(quiet.id);
   });
 });
-
-/** The app does not know the number of the payment. */
-function strip<T extends { transactionId: string }>({ transactionId: _, ...receipt }: T): Omit<T, 'transactionId'> {
-  return receipt;
-}

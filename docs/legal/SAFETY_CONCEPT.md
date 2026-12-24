@@ -9,7 +9,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 |---|---|
 | **Responsible** | {{OPERATOR_NAME}}, and a deputy. Both names are in the vault, not in this file |
 | **Read again** | Before every release, every spring, and after every incident of class S1 |
-| **Words in the tables** | **Built** = in the code, with a test. **Designed** = in the [UX blueprint](../UX_BLUEPRINT.md), the screen did not exist yet. **G** = gap in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing) |
+| **Words in the tables** | **Built** = in the code, with a test. **Designed** = in the [UX blueprint](../UX_BLUEPRINT.md), there is no screen yet. **G** = gap in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing) |
 
 ## 1. Seven basic decisions
 
@@ -28,8 +28,8 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Streets** | Built: nothing waits on a street, on a crossing, in a tunnel, or within 10 m of the middle of a big road (public places: 15 m). Roads above 50 km/h, and through roads without a pavement, count as big. A visitor never appears on the other side of a big road. "Say hello" works from 45 m, so nobody has to cross | Hand in hand, phone away. Cross at the lights, or turn round | - |
 | **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture | "The map is a picture, not a guide. Take any safe path" | **G26:** the live map also runs while the real map is missing. Then creatures stand on an invented meadow, and real feet follow |
 | **Eyes on the screen** | Built: steps count with the phone in the pocket. Designed: the game asks to stand still first | Eyes up, no headphones. One plays, one looks around | **G24:** the number exists (`playBelowKmh`), nobody uses it yet |
-| **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride brings no steps and no metres | The phone stays away. The game waits | - |
-| **Darkness** | Built: no outing from 20:00 to 07:00. The sky turns orange 5 minutes before the end | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
+| **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride does not count as walking | The phone stays away. The game waits | - |
+| **Darkness** | Built: no outing from 20:00 to 07:00, and a sign 5 minutes before the end. Designed: the sky turns orange | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
 | **Heat, sun, cold** | Built: the whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | **G16:** the game knows no weather |
 | **Thunder** | - | Go inside, wait 30 minutes after the last thunder | G16 |
 | **Strangers** | See section 3 | Come to the grown-up. Do not go along, do not show the phone | - |
@@ -73,10 +73,11 @@ Looking at the sun can destroy the eye, and nobody feels it when it happens. Our
 | Day | Where | What we do |
 |---|---|---|
 | Saturday **6 February 2027** | South America, West Africa ([source](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6)) | Before our first public test. If the app starts later, take this day out of the page for families |
-| Monday **2 August 2027** | Total in southern Spain and North Africa. Partial in Europe, Africa, the Middle East and southern Asia. In mainland Spain between about 9:30 and 12:10 ([IGN](https://astronomia.ign.es/en/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | **Eclipse pause** ([roadmap](../ROADMAP.md#5-under-the-hood), G12): the globe sleeps while the sun is covered at this place, computed on the phone |
-| Wednesday **26 January 2028** | Spain and Portugal at sunset ([ESA](https://www.esa.int/ESA_Multimedia/Images/2026/05/2026_2028_solar_eclipses_crossing_Spain)) | Same |
+| Monday **2 August 2027** | Total in southern Spain and North Africa. Partial in Europe, Africa, the Middle East and southern Asia. In Spain between about 9:40 and 12:20, on the Canary Islands from 8:30 to 10:45 ([IGN](https://astronomia.ign.es/en/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | **Eclipse pause** ([roadmap](../ROADMAP.md#5-under-the-hood), G12): the globe sleeps while the sun is covered at this place, computed on the phone |
+| Wednesday **26 January 2028** | Spain and Portugal, from about 16:30 (Portugal 15:30) until sunset ([ESA](https://www.esa.int/ESA_Multimedia/Images/2026/05/2026_2028_solar_eclipses_crossing_Spain)) | Same |
 
-**If the exact pause is not finished by 1 July 2027,** the release of July gets the simple one: no outing and no camera on 2 August from 7:30 to 12:45 UTC, everywhere (in
+The hours are our own calculation; for the south of Spain it agrees with IGN to the minute. **If the exact pause is not finished by 1 July 2027,** the release of July gets the
+simple one: no outing and no camera on 2 August from 7:30 to 12:45 UTC, everywhere (in
 mainland Spain from 9:30 to 14:45). That is the whole time in which the shadow touches the Earth. It has to be inside the app, because phones also play without our server.
 
 Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society](https://eclipse.aas.org/eye-safety/iso12312-2)). Sunglasses are not.
@@ -125,7 +126,7 @@ Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FO
 | Families, about their data | `{{PRIVACY_EMAIL}}` | Every working day |
 | Everybody, about everything else | `{{SUPPORT_EMAIL}}` | Every working day |
 | People who find a security hole | [Security policy](../../SECURITY.md), private report | Every working day |
-| Our own server | [Alarms](../../infra/README.md#alarms) | At once |
+| Our own server | [Alarm every five minutes](../DEPLOYMENT.md#63-the-first-start) | At once |
 
 ### Four classes
 
@@ -133,7 +134,7 @@ Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FO
 |---|---|---|---|
 | **S1 Child in danger** | A child was hurt or approached because of the game. Somebody else sees data of a child. An account was taken over | **Within 4 hours in the daytime, at the latest the same day** | At once. Contact stopped, function switched off, lawyer called the same day |
 | **S2 Hole** | A security hole without known harm. Wrong payments. Creatures in a place that is dangerous for everybody (lake, motorway) | Within 24 hours | Function off within 24 hours, repaired within 7 days. A plan for the finder within 10 days |
-| **S3 Not right** | One unsafe or wrong place. A text or a figure that frightens or hurts. An unkind name | Within 2 working days | Within 7 days |
+| **S3 Not right** | One unsafe or wrong place. A text or a figure that frightens or hurts | Within 2 working days | Within 7 days |
 | **S4 Question** | Data, deletion, refund, complaint | Within 3 working days | Privacy: within one month. Refund: 3 working days |
 
 **When in doubt, take the higher class.** The texts for families promise the times in this table. Whoever changes one changes both.
@@ -164,7 +165,7 @@ Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FO
 | What | How fast it works |
 |---|---|
 | A creature, a festival, a product, trades, gifts, new accounts, one player, everything on the server | [A minute](../DEPLOYMENT.md#8-emergency-switches). Phones that are online take it over |
-| A place on the map | **Not possible today** (G11). Correct it [in OpenStreetMap](https://www.openstreetmap.org/fixthemap), delete the square in the server's map folder, restart. **Phones that already have the square never ask for it again** (`apps/mobile/src/state/regions.ts`) |
+| A place on the map | **Not possible today** (G11). Correct it [in OpenStreetMap](https://www.openstreetmap.org/fixthemap) and delete the square in the server's map folder: after an hour the server makes a new one. **Phones that already have the square never ask for it again** (`apps/mobile/src/state/regions.ts`) |
 | Something in the app itself | New version in the stores: 1 to 3 days |
 
 ### The record

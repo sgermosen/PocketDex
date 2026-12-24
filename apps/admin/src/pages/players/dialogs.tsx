@@ -1,6 +1,6 @@
+import type { AdminPlayerDetail, Grant } from '@game/core';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import type { AdminPlayerDetail, Grant } from '@game/core';
 import { useClient } from '../../api/context.tsx';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { describeGrants, emptyGrant, grantProblem } from '../../lib/grants.ts';
@@ -11,6 +11,7 @@ import { ConfirmDialog, Dialog, DialogBody, DialogFoot, Effects, reasonProblem, 
 import { TextArea } from '../../ui/field.tsx';
 import { FailureNote } from '../../ui/states.tsx';
 import { useToast } from '../../ui/toast.tsx';
+import { t as shared } from '../../ui/texts.ts';
 import { t } from './texts.ts';
 
 interface DialogProps {
@@ -35,7 +36,10 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
     setTried(true);
     if (!complete || reasonProblem(reason)) return;
     const done = await run(async () => {
-      const { status } = await client.call('POST /admin/api/players/:id/grant', { params: { id: player.playerId }, body: { grants, reason: reason.trim() } });
+      const { status } = await client.call('POST /admin/api/players/:id/grant', {
+        params: { id: player.playerId },
+        body: { grants, reason: reason.trim() },
+      });
       if (status === 'granted') toast.good(t.given(player.nickname, what));
       else {
         waiting.refresh();
@@ -56,7 +60,14 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
       <form className="dialog-form" onSubmit={submit} noValidate>
         <DialogBody>
           <GrantEditor grants={grants} onChange={setGrants} showProblems={tried} />
-          <TextArea label={t.reasonGive} placeholder={t.reasonGivePlaceholder} rows={2} value={reason} onChange={setReason} error={tried ? reasonProblem(reason) : undefined} />
+          <TextArea
+            label={t.reasonGive}
+            placeholder={t.reasonGivePlaceholder}
+            rows={2}
+            value={reason}
+            onChange={setReason}
+            error={tried ? reasonProblem(reason) : undefined}
+          />
           <Effects
             list={[
               { icon: 'gift', text: what ? t.gives(what) : t.givesNothing },
@@ -67,7 +78,7 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
           {failure && <FailureNote failure={failure} />}
         </DialogBody>
         <DialogFoot>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{shared.cancel}</Button>
           <Button kind="primary" type="submit" busy={busy}>
             {t.confirmGive}
           </Button>
@@ -84,7 +95,10 @@ export function PauseDialog({ player, onClose, onDone }: DialogProps) {
   const suspended = !player.suspended;
   const { nickname } = player;
   const change = async (reason: string): Promise<void> => {
-    await client.call('POST /admin/api/players/:id/suspend', { params: { id: player.playerId }, body: { suspended, reason } });
+    await client.call('POST /admin/api/players/:id/suspend', {
+      params: { id: player.playerId },
+      body: { suspended, reason },
+    });
     toast.good(suspended ? t.paused(nickname) : t.resumed(nickname));
     onDone();
   };

@@ -33,7 +33,8 @@ function matchRoute(method: string, path: string): { route: AdminRouteId; params
     if (wanted !== method) continue;
     const names = [...pattern.matchAll(/:(\w+)/g)].map((m) => m[1]!);
     const found = new RegExp(`^${pattern.replace(/:\w+/g, '([^/]+)')}$`).exec(path);
-    if (found) return { route, params: Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(found[i + 1]!)])) };
+    if (found)
+      return { route, params: Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(found[i + 1]!)])) };
   }
   return undefined;
 }
@@ -55,11 +56,17 @@ function answer(store: Store, request: PlainRequest): unknown {
   } as unknown as Call<AdminRouteId>);
 }
 
-export function createFakeServer(options: { accounts?: readonly Account[]; password?: string; now?: () => number; families?: number } = {}): FakeServer {
+export function createFakeServer(
+  options: { accounts?: readonly Account[]; password?: string; now?: () => number; families?: number } = {},
+): FakeServer {
   const { accounts = DEMO_ACCOUNTS, password = DEMO_PASSWORD, now = Date.now } = options;
   const store = makeStore({ accounts, password, now, ...(options.families ? { families: options.families } : {}) });
   const handle = (request: PlainRequest): PlainResponse => {
-    const headers = { 'content-type': 'application/json', 'cache-control': 'no-store', date: new Date(now()).toUTCString() };
+    const headers = {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+      date: new Date(now()).toUTCString(),
+    };
     try {
       return { status: 200, headers, body: JSON.stringify(answer(store, request)) };
     } catch (error) {
@@ -70,7 +77,12 @@ export function createFakeServer(options: { accounts?: readonly Account[]; passw
   const fakeFetch = async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     init.signal?.throwIfAborted();
     const headers = Object.fromEntries(new Headers(init.headers));
-    const reply = handle({ method: init.method ?? 'GET', url: String(input), headers, body: (init.body as string | undefined) ?? '' });
+    const reply = handle({
+      method: init.method ?? 'GET',
+      url: String(input),
+      headers,
+      body: (init.body as string | undefined) ?? '',
+    });
     return new Response(reply.body, { status: reply.status, headers: reply.headers });
   };
   return { store, handle, fetch: fakeFetch };
@@ -86,8 +98,15 @@ const readBody = async (request: IncomingMessage): Promise<string> => {
 export function createDemoHandler(): (request: IncomingMessage, response: ServerResponse) => Promise<void> {
   const server = createFakeServer();
   return async (request, response) => {
-    const headers = Object.fromEntries(Object.entries(request.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : v]));
-    const reply = server.handle({ method: request.method ?? 'GET', url: request.url ?? '/', headers, body: await readBody(request) });
+    const headers = Object.fromEntries(
+      Object.entries(request.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : v]),
+    );
+    const reply = server.handle({
+      method: request.method ?? 'GET',
+      url: request.url ?? '/',
+      headers,
+      body: await readBody(request),
+    });
     await new Promise((resolve) => setTimeout(resolve, 60));
     response.writeHead(reply.status, reply.headers).end(reply.body);
   };

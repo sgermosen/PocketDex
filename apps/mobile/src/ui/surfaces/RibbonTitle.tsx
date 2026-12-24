@@ -1,3 +1,5 @@
+import type { ComponentRef, Ref } from 'react';
+import type { Text } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon } from '../icons/Icon.tsx';
@@ -30,10 +32,12 @@ export interface RibbonTitleProps {
   title: string;
   icon?: IconName;
   colour?: string;
+  /** The words. Screen readers start there. */
+  ref?: Ref<ComponentRef<typeof Text>> | undefined;
 }
 
 /** The name of a place on a satin ribbon. */
-export function RibbonTitle({ title, icon, colour }: RibbonTitleProps) {
+export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { accent } = useTheme();
   const c = colour ? vinyl(colour) : accent;
   return (
@@ -45,7 +49,7 @@ export function RibbonTitle({ title, icon, colour }: RibbonTitleProps) {
         <View style={[styles.thread, { bottom: 7, borderColor: c.on }]} />
         <Ink value={c.on}>
           {icon ? <Icon name={icon} size={30} /> : null}
-          <Words kind="title" lines={1} align="center" style={styles.title}>
+          <Words ref={ref} kind="title" lines={1} align="center" style={styles.title}>
             {title}
           </Words>
         </Ink>

@@ -1,13 +1,14 @@
 /** OpenStreetMap elements in, region pack out. The same input always gives the same pack. */
 import type { AtlasPack, Vec2 } from '@game/core';
-import type { Line } from '../geometry.ts';
+import type { Box, Line } from '../geometry.ts';
 import { centroid, clipRing, flat, flatRing, innerPoint, signedArea, simplifyLine, simplifyRing } from '../geometry.ts';
 import type { Tile } from '../tile.ts';
-import { toMetres } from '../tile.ts';
-import type { Area, Projector } from './areas.ts';
-import { AreaIndex, areaOf, areasOf, LineIndex } from './areas.ts';
+import { frameOf, toMetres } from '../tile.ts';
+import { letOthersWork } from '../turns.ts';
+import type { Projector } from './areas.ts';
+import { AreaIndex, areaOf, areasOf, LineIndex, trimmed } from './areas.ts';
 import type { RoughPack } from './limits.ts';
-import { fitIntoLimit, letOthersWork } from './limits.ts';
+import { fitIntoLimit } from './limits.ts';
 import { seaFrom, withHoles } from './rings.ts';
 import type { Road } from './roads.ts';
 import { band, cleanRoads } from './roads.ts';
@@ -25,7 +26,7 @@ import {
 } from './rules.ts';
 import type { Candidate } from './spots.ts';
 import { placeSpots } from './spots.ts';
-import type { OsmElement } from './types.ts';
+import type { Area, OsmElement } from './types.ts';
 
 /** The licence asks for this line wherever the map is shown. */
 export const OSM_ATTRIBUTION = '© OpenStreetMap contributors (ODbL), openstreetmap.org/copyright';
@@ -34,19 +35,21 @@ const TOLERANCE = 2.5;
 /** Houses are small: the same tolerance would turn them into triangles. */
 const HOUSE_TOLERANCE = 1.2;
 const SMALLEST = { green: 150, parkWithSpot: 1000, water: 60, hole: 120, house: 14 } as const;
+/** Things just outside of the tile still count, for example closed ground beside a path. */
+const MARGIN = 100;
 
 export async function convertOsm(
   tile: Tile,
   elements: readonly OsmElement[],
   { now, maxBytes }: { now: number; maxBytes?: number },
 ): Promise<AtlasPack> {
-  const found = await sortOut(elements, projectorFor(tile));
+  const found = await sortOut(elements, projectorFor(tile), frameOf(tile, MARGIN));
   const closed = new AreaIndex(found.closed);
   await letOthersWork();
   const roads = cleanRoads(found.roads, closed, found.rails, tile, TOLERANCE);
   await letOthersWork();
-  const sea = seaFrom(found.coast, tile.width, tile.height);
-  const water: Area[] = [...found.water, ...sea.map((outer) => ({ outer, holes: [] }))];
+  const sea = seaFrom(found.coast, tile.width, tile.height).flatMap((a) => trim(a, frameOf(tile)));
+  const water = [...found.water, ...sea];
   const lakes = new AreaIndex(water);
   const greens = found.greens.filter((a) => areaOf(a) >= SMALLEST.green && !closed.at(innerPoint(a.outer)));
 
@@ -110,7 +113,7 @@ const projectorFor =
     return line;
   };
 
-async function sortOut(elements: readonly OsmElement[], project: Projector): Promise<Found> {
+async function sortOut(elements: readonly OsmElement[], project: Projector, frame: Box): Promise<Found> {
   const found: Found = {
     roads: [],
     rails: [],
@@ -137,25 +140,38 @@ async function sortOut(elements: readonly OsmElement[], project: Projector): Pro
       const c = roadClass(tags);
       if (c) found.roads.push({ c, sidewalk: isSidewalk(tags), line });
       if (isRailway(tags)) found.rails.push(line);
-      if (tags['natural'] === 'coastline') found.coast.push(line);
+      if (tags.natural === 'coastline') found.coast.push(line);
       const width = streamWidth(tags);
       if (width) found.streams.push({ line, width });
     }
-    for (const area of areasOf(element, project)) {
+    for (const whole of areasOf(element, project, frame)) {
+      if (isBuilding(tags)) {
+        found.houses.push({ area: whole, h: buildingHeight(tags, areaOf(whole)) });
+        if (isClosedGround(tags)) found.closed.push(whole);
+        if (spotKind(tags, true)) found.places.push({ tags, p: innerPoint(whole.outer), area: whole });
+        continue;
+      }
+      const [area] = trim(whole, frame);
+      if (!area) continue;
       if (isClosedGround(tags)) found.closed.push(area);
       if (isWater(tags)) found.water.push(area);
       else if (isPublicGreen(tags)) found.greens.push(area);
-      if (isBuilding(tags)) found.houses.push({ area, h: buildingHeight(tags, areaOf(area)) });
       if (spotKind(tags, true)) found.places.push({ tags, p: innerPoint(area.outer), area });
     }
   }
   return found;
 }
 
-function outline(area: Area, tile: Tile): number[][] {
-  const holes = area.holes.filter((h) => Math.abs(signedArea(h)) >= SMALLEST.hole).map((h) => simplifyRing(h, TOLERANCE));
-  const ring = withHoles(simplifyRing(area.outer, TOLERANCE), holes);
-  const p = flatRing(clipRing(ring, tile.width, tile.height));
+const trim = (area: Area, frame: Box): Area[] => {
+  const part = trimmed(area, frame, TOLERANCE, SMALLEST.hole);
+  return part ? [part] : [];
+};
+
+function outline({ outer, holes }: Area, tile: Tile): number[][] {
+  const cut = (ring: Line): Vec2[] => clipRing(ring, frameOf(tile));
+  const shore = cut(outer);
+  if (shore.length < 3) return [];
+  const p = flatRing(withHoles({ outer: shore, holes: holes.map(cut).filter((hole) => hole.length >= 3) }));
   return p.length >= 6 ? [p] : [];
 }
 
@@ -167,7 +183,10 @@ function streamBands(line: Line, width: number, lakes: AreaIndex, tile: Tile): n
     const [a, b] = [line[i - 1]!, line[i]!];
     if (lakes.at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })) part = undefined;
     else if (part) part.push(b);
-    else parts.push((part = [a, b]));
+    else {
+      part = [a, b];
+      parts.push(part);
+    }
   }
   return parts.flatMap((p) => outline({ outer: band(simplifyLine(p, TOLERANCE), width), holes: [] }, tile));
 }

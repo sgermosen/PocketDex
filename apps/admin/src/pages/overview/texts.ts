@@ -38,7 +38,8 @@ export const t = {
   revenue: 'Revenue',
 
   together: 'Played together',
-  togetherText: 'Families in which a grown-up and a child were both out on the same day, during the last 7 days. The number that matters most to us.',
+  togetherText:
+    'Families in which a grown-up and a child were both out on the same day, during the last 7 days. The number that matters most to us.',
   togetherPicture: (lit: number): string => `${lit} of 10 houses have light in the window`,
 
   activeTitle: 'Active every day',

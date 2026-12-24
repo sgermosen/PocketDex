@@ -13,7 +13,9 @@ export function Globes({ raw, linkTo }: BrowserProps) {
               <span className="muted small">{t.globe(globe.order)}</span>
               <span className="globe-name">{globe.name}</span>
               <span>{globe.tagline}</span>
-              <span className="muted small">{t.globeCounts(raw.species.filter((s) => s.realm === globe.id).length, globe.stages.length)}</span>
+              <span className="muted small">
+                {t.globeCounts(raw.species.filter((s) => s.realm === globe.id).length, globe.stages.length)}
+              </span>
             </span>
           </a>
         </li>

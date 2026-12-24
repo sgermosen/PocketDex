@@ -191,7 +191,7 @@ export const togetherSounds = {
   'emote-cheer': effect(1, -17, (random) =>
     new Canvas(2.2)
       .put(crowd(random, 6, [{ say: 'y:eh-ah', seconds: 0.5, tune: [2, 9, 7, 5], force: 0.8 }], 0.1), -1)
-      .put(applause(random, 1.7, 6), -3, 0.1)
+      .put(applause(random, 1.9, 80), -3, 0.1)
       .play(glockenspiel, 'D6@.1:.3 A6@.22:.7', random, -9)
       .room('cosy', 0.18)
       .done(100),

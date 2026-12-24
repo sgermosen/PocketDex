@@ -66,7 +66,8 @@ function outsideOf(road: Road, closed: AreaIndex, tracks: LineIndex): Road[] {
 }
 
 function isNearTracks(p: Vec2, tracks: LineIndex): boolean {
-  for (const [a, b] of tracks.near(p, RAIL_DISTANCE)) if (distanceToSegment(p.x, p.y, a, b) < RAIL_DISTANCE) return true;
+  for (const [a, b] of tracks.near(p, RAIL_DISTANCE))
+    if (distanceToSegment(p.x, p.y, a, b) < RAIL_DISTANCE) return true;
   return false;
 }
 

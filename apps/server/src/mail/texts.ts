@@ -95,10 +95,11 @@ const en: MailWords = {
   }),
 };
 
+/** Neutral Latin American Spanish, as everywhere in the game: see docs/guides/TRANSLATE.md. */
 const es: MailWords = {
   greeting: '¡Hola!',
   copyLink: 'Si el botón no funciona, copia esta dirección en tu navegador:',
-  goodbye: 'Nos vemos fuera,',
+  goodbye: 'Nos vemos afuera,',
   signature: (game) => `el equipo de ${game}`,
   questions: (address) => `¿Preguntas? Escríbenos a ${address}.`,
 
@@ -106,13 +107,13 @@ const es: MailWords = {
     subject: `Te damos la bienvenida a ${game}: confirma tu dirección`,
     title: '¡Mucho gusto!',
     body: [
-      `Alguien, esperamos que tú, ha creado una cuenta familiar de ${game} con esta dirección de correo.`,
-      'Confirma que es tuya. Después podrás añadir a tus hijos, y todo lo que encontréis juntos quedará bien guardado.',
+      `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo.`,
+      'Confirma que es tuya. Después podrás añadir a tu familia, y todo lo que encuentren en sus paseos quedará bien guardado.',
     ],
-    button: 'Sí, esta es mi dirección',
+    button: 'Sí, es mi dirección',
     notes: [
       `El botón funciona durante ${hours} horas. Siempre puedes pedir otro en el juego.`,
-      '¿No has creado ninguna cuenta? Entonces ignora este mensaje. No volveremos a escribirte.',
+      '¿No creaste ninguna cuenta? Entonces ignora este mensaje. No volveremos a escribirte.',
     ],
   }),
 
@@ -121,18 +122,18 @@ const es: MailWords = {
     title: 'Una contraseña nueva',
     body: [
       'Olvidar una contraseña le pasa a cualquiera.',
-      'Con este botón eliges otra. Tu familia, tus amigos y tu álbum se quedan exactamente como están.',
+      'Con este botón eliges otra. Tu familia, tus amistades y tu álbum se quedan exactamente como están.',
     ],
-    button: 'Elegir una contraseña nueva',
+    button: 'Elegir otra contraseña',
     notes: [
       `El botón funciona una sola vez, durante los próximos ${minutes} minutos.`,
-      '¿No lo has pedido tú? Entonces no tienes que hacer nada. Tu contraseña de siempre sigue funcionando.',
+      '¿No lo pediste tú? Entonces no tienes que hacer nada. Tu contraseña de siempre sigue funcionando.',
     ],
   }),
 
   approval: ({ nickname, kind }) => {
     const wish = {
-      friend: `${nickname} quiere añadir una nueva amistad.`,
+      friend: `${nickname} quiere hacer una nueva amistad.`,
       trade: `${nickname} quiere intercambiar una criatura con una amistad.`,
       purchase: `${nickname} quiere algo de la tienda familiar.`,
     }[kind];
@@ -141,7 +142,7 @@ const es: MailWords = {
       title: 'Una pregunta para ti',
       body: [
         wish,
-        'Encontrarás la pregunta en el juego, en la zona para personas adultas. Quizá os apetezca verla juntos.',
+        'Encontrarás la pregunta en el juego, en el espacio para los adultos de la familia. Quizá quieran verla juntos.',
       ],
       button: 'Abrir la pregunta',
       notes: ['No pasa nada hasta que tú decidas. No hay prisa, y un no también está bien.'],
@@ -152,13 +153,13 @@ const es: MailWords = {
     subject: `Tu cuenta familiar se borrará el ${date}`,
     title: 'Adiós, si tú quieres',
     body: [
-      'Nos has pedido borrar tu cuenta familiar: todos los perfiles, criaturas, álbumes y esta dirección de correo.',
+      'Nos pediste borrar tu cuenta familiar: todos los perfiles, criaturas, álbumes y esta dirección de correo.',
       `Lo haremos el ${date}. Hasta entonces puedes cambiar de idea: entra y elige «Conservar mi cuenta».`,
     ],
     button: 'Conservar mi cuenta',
     notes: [
       'Después de ese día todo desaparece para siempre y no podremos recuperarlo.',
-      '¿No has sido tú? Entonces entra, conserva la cuenta y cambia tu contraseña.',
+      '¿No fuiste tú? Entonces entra, conserva la cuenta y cambia tu contraseña.',
     ],
   }),
 };
@@ -166,5 +167,4 @@ const es: MailWords = {
 export const MAIL_WORDS: Record<MailLanguage, MailWords> = { en, es };
 
 /** 'es-MX' -> 'es'. Languages without own texts get English. */
-export const mailLanguage = (locale: string | undefined): MailLanguage =>
-  /^es\b/i.test(locale ?? '') ? 'es' : 'en';
+export const mailLanguage = (locale: string | undefined): MailLanguage => (/^es\b/i.test(locale ?? '') ? 'es' : 'en');

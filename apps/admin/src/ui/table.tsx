@@ -1,7 +1,8 @@
 /** Tables with real links in their rows, and paging through lists whose length only the server knows. */
+
+import type { Page } from '@game/core';
 import type { MouseEvent, ReactNode } from 'react';
 import { useState } from 'react';
-import type { Page } from '@game/core';
 import type { Loaded } from '../hooks/use-load.ts';
 import { useLoad } from '../hooks/use-load.ts';
 import { go } from '../hooks/use-route.ts';
@@ -23,15 +24,25 @@ export interface Column<T> {
 }
 
 const cellClass = <T,>(c: Column<T>): string | undefined =>
-  [c.number ? 'cell-number' : '', c.tight ? 'cell-tight' : '', c.minor ? 'cell-minor' : ''].filter(Boolean).join(' ') || undefined;
+  [c.number ? 'cell-number' : '', c.tight ? 'cell-tight' : '', c.minor ? 'cell-minor' : ''].filter(Boolean).join(' ') ||
+  undefined;
 
-export function Table<T>({ caption, columns, rows, rowKey, href, off, small, top }: {
+export function Table<T>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  href,
+  off,
+  small,
+  top,
+}: {
   /** Says what the table lists; only read aloud. */
   caption: string;
   columns: ReadonlyArray<Column<T>>;
   rows: readonly T[];
   rowKey: (row: T, index: number) => string;
-  /** Makes the whole row a link. The first cell should contain the real <RowLink>. */
+  /** Lets the mouse open a row anywhere. The keyboard uses the real <RowLink> that the first cell should contain. */
   href?: (row: T) => string;
   /** Rows that are switched off are drawn in grey. */
   off?: (row: T) => boolean;
@@ -45,7 +56,9 @@ export function Table<T>({ caption, columns, rows, rowKey, href, off, small, top
   };
   return (
     <div className="table-scroll">
-      <table className={`table${small ? ' table-small' : ''}${top ? ' table-top' : ''}${columns.some((c) => c.width) ? ' table-fixed' : ''}`}>
+      <table
+        className={`table${small ? ' table-small' : ''}${top ? ' table-top' : ''}${columns.some((c) => c.width) ? ' table-fixed' : ''}`}
+      >
         <caption className="visually-hidden">{caption}</caption>
         <thead>
           <tr>
@@ -58,8 +71,12 @@ export function Table<T>({ caption, columns, rows, rowKey, href, off, small, top
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            // biome-ignore lint/a11y/useKeyWithClickEvents: a shortcut for the mouse, the keyboard uses the link in the first cell
-            <tr key={rowKey(row, i)} data-link={href ? true : undefined} data-off={off?.(row) || undefined} onClick={(e) => open(e, row)}>
+            <tr
+              key={rowKey(row, i)}
+              data-link={href ? true : undefined}
+              data-off={off?.(row) || undefined}
+              onClick={(e) => open(e, row)}
+            >
               {columns.map((c) => (
                 <td key={c.key} className={cellClass(c)}>
                   {c.cell(row)}
@@ -90,7 +107,10 @@ export interface Paged<T> extends Loaded<Page<T>> {
 }
 
 /** Remembers the cursors of the pages that were already seen, so that "Previous" works. */
-export function usePaged<T>(key: string, load: (cursor: string | undefined, signal: AbortSignal) => Promise<Page<T>>): Paged<T> {
+export function usePaged<T>(
+  key: string,
+  load: (cursor: string | undefined, signal: AbortSignal) => Promise<Page<T>>,
+): Paged<T> {
   const [seen, setSeen] = useState<{ key: string; cursors: string[] }>({ key, cursors: [] });
   const cursors = seen.key === key ? seen.cursors : [];
   const cursor = cursors.at(-1);
@@ -106,7 +126,13 @@ export function usePaged<T>(key: string, load: (cursor: string | undefined, sign
   };
 }
 
-export function Pager({ paged, note }: { paged: Pick<Paged<unknown>, 'number' | 'hasPrevious' | 'hasNext' | 'previous' | 'next' | 'loading'>; note?: ReactNode }) {
+export function Pager({
+  paged,
+  note,
+}: {
+  paged: Pick<Paged<unknown>, 'number' | 'hasPrevious' | 'hasNext' | 'previous' | 'next' | 'loading'>;
+  note?: ReactNode;
+}) {
   if (!paged.hasPrevious && !paged.hasNext && !note) return null;
   return (
     <nav className="table-foot" aria-label={t.page(paged.number)}>
@@ -129,13 +155,27 @@ export function Pager({ paged, note }: { paged: Pick<Paged<unknown>, 'number' | 
 }
 
 /** Pages through a list that is already here completely. */
-export function useLocalPages<T>(rows: readonly T[], size: number, resetOn = ''): { rows: readonly T[]; pager: Pick<Paged<T>, 'number' | 'hasPrevious' | 'hasNext' | 'previous' | 'next' | 'loading'> } {
+export function useLocalPages<T>(
+  rows: readonly T[],
+  size: number,
+  resetOn = '',
+): {
+  rows: readonly T[];
+  pager: Pick<Paged<T>, 'number' | 'hasPrevious' | 'hasNext' | 'previous' | 'next' | 'loading'>;
+} {
   const [state, setState] = useState({ key: resetOn, page: 0 });
   const last = Math.max(0, Math.ceil(rows.length / size) - 1);
   const page = Math.min(state.key === resetOn ? state.page : 0, last);
   const move = (to: number) => () => setState({ key: resetOn, page: to });
   return {
     rows: rows.slice(page * size, (page + 1) * size),
-    pager: { number: page + 1, hasPrevious: page > 0, hasNext: page < last, previous: move(page - 1), next: move(page + 1), loading: false },
+    pager: {
+      number: page + 1,
+      hasPrevious: page > 0,
+      hasNext: page < last,
+      previous: move(page - 1),
+      next: move(page + 1),
+      loading: false,
+    },
   };
 }

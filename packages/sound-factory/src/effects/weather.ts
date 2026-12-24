@@ -234,7 +234,3 @@ export const weatherSounds = {
   'weather-crickets': loopEffect(-37, crickets),
   'weather-snow': loopEffect(-38, snowHush),
 } satisfies Record<(typeof SOUND_GROUPS)['weather'][number], Effect>;
-
-/** One bird on its own, for other sounds. */
-export const oneBird = (random: Random, which = 1): Mono =>
-  new Canvas(1.4).put(sing(BIRDS[which]!.song, random, 1)).room('hall', 0.4).out;

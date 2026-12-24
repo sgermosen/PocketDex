@@ -1,7 +1,8 @@
 /** Rewards in words, and the rules for typing them into a form. */
+
+import { content } from '@game/content';
 import type { Grant } from '@game/core';
 import { BALANCE } from '@game/core';
-import { content } from '@game/content';
 import { distance, number, plural } from './format.ts';
 import { cosmeticName, itemName, speciesName } from './names.ts';
 

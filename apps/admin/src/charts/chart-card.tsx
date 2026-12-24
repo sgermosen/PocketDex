@@ -6,7 +6,14 @@ import { t } from '../ui/texts.ts';
 import type { DayChartProps } from './day-chart.tsx';
 import { DayChart } from './day-chart.tsx';
 
-export function ChartCard({ title, text, figure, legend, table, children }: {
+export function ChartCard({
+  title,
+  text,
+  figure,
+  legend,
+  table,
+  children,
+}: {
   title: string;
   text?: string;
   figure?: ReactNode;
@@ -33,7 +40,14 @@ export function ChartCard({ title, text, figure, legend, table, children }: {
             ))}
           </ul>
         )}
-        {table && <IconButton icon={asTable ? 'overview' : 'table'} label={asTable ? t.showChart : t.showTable} aria-pressed={asTable} onClick={() => setAsTable(!asTable)} />}
+        {table && (
+          <IconButton
+            icon={asTable ? 'overview' : 'table'}
+            label={asTable ? t.showChart : t.showTable}
+            aria-pressed={asTable}
+            onClick={() => setAsTable(!asTable)}
+          />
+        )}
       </div>
       {figure && <p className="chart-figure">{figure}</p>}
       {asTable ? <div className="chart-table">{table}</div> : children}
@@ -42,7 +56,13 @@ export function ChartCard({ title, text, figure, legend, table, children }: {
 }
 
 /** Numbers of a day chart, newest first. */
-export function DayTable({ label, series, places, format, first }: Pick<DayChartProps, 'label' | 'series' | 'places' | 'format'> & { first: string }) {
+export function DayTable({
+  label,
+  series,
+  places,
+  format,
+  first,
+}: Pick<DayChartProps, 'label' | 'series' | 'places' | 'format'> & { first: string }) {
   return (
     <table className="table table-small">
       <caption className="visually-hidden">{label}</caption>
@@ -75,7 +95,13 @@ export function DayTable({ label, series, places, format, first }: Pick<DayChart
 }
 
 /** Chart and table twin in one card. */
-export function DayChartCard({ title, text, figure, firstColumn, ...chart }: DayChartProps & {
+export function DayChartCard({
+  title,
+  text,
+  figure,
+  firstColumn,
+  ...chart
+}: DayChartProps & {
   title: string;
   text?: string;
   figure?: ReactNode;
@@ -87,7 +113,15 @@ export function DayChartCard({ title, text, figure, firstColumn, ...chart }: Day
       {...(text ? { text } : {})}
       figure={figure}
       {...(chart.series.length > 1 ? { legend: chart.series } : {})}
-      table={<DayTable label={chart.label} series={chart.series} places={chart.places} format={chart.format} first={firstColumn} />}
+      table={
+        <DayTable
+          label={chart.label}
+          series={chart.series}
+          places={chart.places}
+          format={chart.format}
+          first={firstColumn}
+        />
+      }
     >
       <DayChart {...chart} />
     </ChartCard>

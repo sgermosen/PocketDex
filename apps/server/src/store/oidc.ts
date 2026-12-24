@@ -49,8 +49,8 @@ export function createOidcVerifier(options: OidcOptions): (authorization: string
     const body = (await response.json()) as { keys?: Array<Record<string, unknown>> };
     const next = new Map<string, KeyObject>();
     for (const jwk of body.keys ?? []) {
-      if (jwk['kty'] === 'RSA' && typeof jwk['kid'] === 'string') {
-        next.set(jwk['kid'], createPublicKey({ key: jwk, format: 'jwk' }));
+      if (jwk.kty === 'RSA' && typeof jwk.kid === 'string') {
+        next.set(jwk.kid, createPublicKey({ key: jwk, format: 'jwk' }));
       }
     }
     if (!next.size) throw new Error("Google's key list is empty");

@@ -58,7 +58,8 @@ const rest = (prefix: string, value: object, known: readonly string[]): Fields =
 /** Quests are called by their title. If two share one, or it is still empty, only the id is clear. */
 function questNames(quests: readonly QuestDef[]): (id: string) => string {
   const titles = new Map(quests.map((q) => [q.id, q.title]));
-  const isClear = (text: string | undefined): boolean => !!text && [...titles.values()].filter((other) => other === text).length === 1;
+  const isClear = (text: string | undefined): boolean =>
+    !!text && [...titles.values()].filter((other) => other === text).length === 1;
   return (id) => (isClear(titles.get(id)) ? `Quest "${titles.get(id)}"` : `Quest ${id}`);
 }
 
@@ -71,7 +72,10 @@ function festivalFields(e: EventDef, nameOfQuest: (id: string) => string): Field
     ['Share of wild creatures', percent(e.spawnShare)],
     ['Bonus', bonusText(e.bonus)],
     ['Creatures', e.species.map(speciesName).join(', ')],
-    ...Object.entries(e.theme).map(([key, v]): [string, string] => [`Look: ${key}`, Array.isArray(v) ? v.join(' to ') : String(v)]),
+    ...Object.entries(e.theme).map(([key, v]): [string, string] => [
+      `Look: ${key}`,
+      Array.isArray(v) ? v.join(' to ') : String(v),
+    ]),
     ...e.quests.flatMap((q): Fields => {
       const at = nameOfQuest(q.id);
       return [
@@ -83,7 +87,18 @@ function festivalFields(e: EventDef, nameOfQuest: (id: string) => string): Field
         ...rest(`${at}: `, q, ['id', 'title', 'text', 'objective', 'rewards', 'eventId', 'tier', 'order']),
       ];
     }),
-    ...rest('', e, ['id', 'name', 'tagline', 'description', 'window', 'spawnShare', 'bonus', 'species', 'theme', 'quests']),
+    ...rest('', e, [
+      'id',
+      'name',
+      'tagline',
+      'description',
+      'window',
+      'spawnShare',
+      'bonus',
+      'species',
+      'theme',
+      'quests',
+    ]),
   ];
 }
 
@@ -119,7 +134,12 @@ interface Kind<T> {
 }
 
 /** Entries with an id: added, removed or changed. `shipped` is what the app falls back to. */
-function compareEntries<T extends { id: string }>(kind: Kind<T>, before: readonly T[], after: readonly T[], shipped: readonly T[]): Change[] {
+function compareEntries<T extends { id: string }>(
+  kind: Kind<T>,
+  before: readonly T[],
+  after: readonly T[],
+  shipped: readonly T[],
+): Change[] {
   const ids = [...new Set([...before, ...after].map((x) => x.id))];
   return ids.flatMap((id): Change[] => {
     const old = byId(before, id) ?? byId(shipped, id);
@@ -130,14 +150,26 @@ function compareEntries<T extends { id: string }>(kind: Kind<T>, before: readonl
     const textsOf = (entry: T | undefined): Fields => (entry ? kind.fields(entry, versions) : []);
     const fields = change === 'removed' ? [] : compareFields(textsOf(old), textsOf(now));
     // Two different entries can read the same. Then the stored data says what is different.
-    if (change === 'changed' && !fields.length) fields.push({ field: 'Data', before: JSON.stringify(old), after: JSON.stringify(now) });
+    if (change === 'changed' && !fields.length)
+      fields.push({ field: 'Data', before: JSON.stringify(old), after: JSON.stringify(now) });
     return [{ area: kind.area, kind: change, title: kind.name((now ?? old)!), fields }];
   });
 }
 
 /** Ids that were added to a list or removed from it. */
-function compareIds(area: Area, before: readonly string[], after: readonly string[], added: (id: string) => string, removed: (id: string) => string): Change[] {
-  const make = (id: string, titleOf: (id: string) => string): Change => ({ area, kind: 'changed', title: titleOf(id), fields: [] });
+function compareIds(
+  area: Area,
+  before: readonly string[],
+  after: readonly string[],
+  added: (id: string) => string,
+  removed: (id: string) => string,
+): Change[] {
+  const make = (id: string, titleOf: (id: string) => string): Change => ({
+    area,
+    kind: 'changed',
+    title: titleOf(id),
+    fields: [],
+  });
   return [
     ...after.filter((id) => !before.includes(id)).map((id) => make(id, added)),
     ...before.filter((id) => !after.includes(id)).map((id) => make(id, removed)),
@@ -150,7 +182,11 @@ export function describeChanges(before: LiveConfig, after: LiveConfig, raw: RawC
   const multipliers = (Object.keys(MULTIPLIER_NAMES) as Array<keyof LiveConfig['multipliers']>)
     .filter((key) => before.multipliers[key] !== after.multipliers[key])
     .map((key): Change => {
-      const field = { field: 'Factor', before: decimal(before.multipliers[key]), after: decimal(after.multipliers[key]) };
+      const field = {
+        field: 'Factor',
+        before: decimal(before.multipliers[key]),
+        after: decimal(after.multipliers[key]),
+      };
       return { area: 'multipliers', kind: 'changed', title: MULTIPLIER_NAMES[key], fields: [field] };
     });
   const flags = [...new Set([...Object.keys(before.flags), ...Object.keys(after.flags)])]
@@ -160,15 +196,53 @@ export function describeChanges(before: LiveConfig, after: LiveConfig, raw: RawC
       return { area: 'flags', kind: 'changed', title: key, fields: [field] };
     });
   const nameOf = (id: string): string => (byId(after.events, id) ?? byId(before.events, id))?.name ?? festivalName(id);
-  const offerNameOf = (id: string): string => (byId(after.offers, id) ?? byId(before.offers, id))?.name ?? offerName(id);
+  const offerNameOf = (id: string): string =>
+    (byId(after.offers, id) ?? byId(before.offers, id))?.name ?? offerName(id);
   return [
     ...multipliers,
     ...flags,
-    ...compareIds('shop', before.hiddenOffers, after.hiddenOffers, (id) => `Hide "${offerNameOf(id)}"`, (id) => `Show "${offerNameOf(id)}" again`),
-    ...compareEntries({ area: 'shop', name: (o) => o.name, fields: offerFields }, before.offers, after.offers, raw.offers),
-    ...compareIds('creatures', before.disabledSpecies, after.disabledSpecies, (id) => `${speciesName(id)} stops appearing`, (id) => `${speciesName(id)} appears again`),
-    ...compareEntries({ area: 'announcements', name: (a) => a.title, fields: announcementFields }, before.announcements, after.announcements, []),
-    ...compareIds('festivals', before.disabledEvents, after.disabledEvents, (id) => `Switch off "${nameOf(id)}"`, (id) => `Switch on "${nameOf(id)}"`),
-    ...compareEntries({ area: 'festivals', name: (e) => e.name, fields: (e, versions) => festivalFields(e, questNames(versions.flatMap((v) => v.quests))) }, before.events, after.events, raw.events),
+    ...compareIds(
+      'shop',
+      before.hiddenOffers,
+      after.hiddenOffers,
+      (id) => `Hide "${offerNameOf(id)}"`,
+      (id) => `Show "${offerNameOf(id)}" again`,
+    ),
+    ...compareEntries(
+      { area: 'shop', name: (o) => o.name, fields: offerFields },
+      before.offers,
+      after.offers,
+      raw.offers,
+    ),
+    ...compareIds(
+      'creatures',
+      before.disabledSpecies,
+      after.disabledSpecies,
+      (id) => `${speciesName(id)} stops appearing`,
+      (id) => `${speciesName(id)} appears again`,
+    ),
+    ...compareEntries(
+      { area: 'announcements', name: (a) => a.title, fields: announcementFields },
+      before.announcements,
+      after.announcements,
+      [],
+    ),
+    ...compareIds(
+      'festivals',
+      before.disabledEvents,
+      after.disabledEvents,
+      (id) => `Switch off "${nameOf(id)}"`,
+      (id) => `Switch on "${nameOf(id)}"`,
+    ),
+    ...compareEntries(
+      {
+        area: 'festivals',
+        name: (e) => e.name,
+        fields: (e, versions) => festivalFields(e, questNames(versions.flatMap((v) => v.quests))),
+      },
+      before.events,
+      after.events,
+      raw.events,
+    ),
   ];
 }

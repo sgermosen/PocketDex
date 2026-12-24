@@ -27,13 +27,22 @@ export const t = {
 
 /** What went wrong, in plain words, and what helps. */
 export const failureTexts: Record<FailureKind, { title: string; text: string }> = {
-  offline: { title: 'The server does not answer', text: 'Check your connection. If it is fine, the game server may be restarting.' },
+  offline: {
+    title: 'The server does not answer',
+    text: 'Check your connection. If it is fine, the game server may be restarting.',
+  },
   session: { title: 'Your session has ended', text: 'Please sign in again.' },
   forbidden: { title: 'Your role does not allow this', text: 'Ask an owner if you need it for your work.' },
   notFound: { title: 'This does not exist any more', text: 'It may have been deleted, or the address is wrong.' },
   conflict: { title: 'Somebody else was faster', text: 'Load the page again to see what has changed.' },
   tooMany: { title: 'Too many requests', text: 'Please wait a moment and try again.' },
   refused: { title: 'The server did not accept this', text: 'Check what you have entered.' },
-  bug: { title: 'Something in this console is broken', text: 'Reload the page. If it happens again, please report it.' },
-  server: { title: 'The server had a problem', text: 'Try again in a moment. If you were changing something, check first whether it has arrived.' },
+  bug: {
+    title: 'Something in this console is broken',
+    text: 'Reload the page. If it happens again, please report it.',
+  },
+  server: {
+    title: 'The server had a problem',
+    text: 'Try again in a moment. If you were changing something, check first whether it has arrived.',
+  },
 };

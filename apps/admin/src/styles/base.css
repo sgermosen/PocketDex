@@ -197,6 +197,7 @@ code,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: this wish of a person wins over every component */
   *,
   *::before,
   *::after {
@@ -205,4 +206,9 @@ code,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+  /* biome-ignore-end lint/complexity/noImportantStyles: from here on nothing needs it */
+}
+
+.break-word {
+  overflow-wrap: anywhere;
 }

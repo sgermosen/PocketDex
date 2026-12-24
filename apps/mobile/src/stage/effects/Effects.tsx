@@ -90,10 +90,13 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   const f = height * grow;
   const count = Math.max(1, Math.round(layer.count * Math.min(1, 0.25 + quality.particles)));
   const over = (layer.over ?? 0) * 1000;
-  const life: [number, number] = [layer.life[0] * 1000, layer.life[1] * 1000];
+  // the engine turns a fading picture dark instead of clear: only light fades, everything else grows, shrinks and is gone
+  const middle = (layer.life[0] + layer.life[1]) * 500;
+  const life: [number, number] = layer.shine ? [layer.life[0] * 1000, layer.life[1] * 1000] : [middle, middle];
   const longest = life[1];
   const [from, to] = [layer.size[0] * f, layer.size[1] * f];
   const width = Math.max(from, to);
+  const flat = (metres: number): V3 => [Math.max(0.001, metres / width), Math.max(0.001, metres / width), 1];
   const spin = layer.spin ?? 0;
   const bang = layer.burst ? { position: [0, 0, 0] as V3, impulse: layer.burst * f, decelerationPeriod: longest * 0.8 } : undefined;
   return (
@@ -113,19 +116,29 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
         ...(layer.room ? { spawnVolume: { shape: 'box', params: scale3(layer.room, 2 * f), spawnOnSurface: false } } : {}),
       }}
       particleAppearance={{
-        opacity: {
-          initialRange: [0, 0],
-          factor: 'time',
-          interpolation: [
-            { endValue: 1, interval: [0, life[0] * 0.15] },
-            { endValue: 0, interval: [life[0] * 0.6, longest] },
-          ],
-        },
-        scale: {
-          initialRange: [[from / width, from / width, 1], [from / width, from / width, 1]],
-          factor: 'time',
-          interpolation: [{ endValue: [to / width, to / width, 1], interval: [0, longest] }],
-        },
+        ...(layer.shine
+          ? {
+              opacity: {
+                initialRange: [0, 0],
+                factor: 'time',
+                interpolation: [
+                  { endValue: 1, interval: [0, life[0] * 0.15] },
+                  { endValue: 0, interval: [life[0] * 0.6, longest] },
+                ],
+              },
+              scale: { initialRange: [flat(from), flat(from)], factor: 'time', interpolation: [{ endValue: flat(to), interval: [0, longest] }] },
+            }
+          : {
+              scale: {
+                initialRange: [flat(0), flat(0)],
+                factor: 'time',
+                interpolation: [
+                  { endValue: flat(from), interval: [0, longest * 0.12] },
+                  { endValue: flat(to), interval: [longest * 0.12, longest * 0.72] },
+                  { endValue: flat(0), interval: [longest * 0.72, longest] },
+                ],
+              },
+            }),
         ...(spin ? { rotation: { initialRange: [-spin, spin], factor: 'time', interpolation: [{ endValue: spin, interval: [0, longest] }] } } : {}),
         color: { initialRange: [colorOf(layer.colors[0]), colorOf(layer.colors[1])] },
       }}

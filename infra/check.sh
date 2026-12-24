@@ -13,15 +13,16 @@ cd "$(dirname "$0")" || exit 2
 stage=${1:-production}
 [ -f "$stage.env" ] || { echo "There is no infra/$stage.env" >&2; exit 2; }
 value() { sed -n "s/^$1=//p" "$stage.env" | tail -n 1; }
-compose() { docker compose --env-file "$stage.env" -f "compose.$stage.yml" "$@"; }
+compose() { sh stack.sh "$stage" "$@"; }
 problems=0
 problem() { echo "PROBLEM  $1"; problems=$((problems + 1)); }
 
 # ---------------------------------------------------------------- containers. "backup" is unhealthy when it is late
 running=$(compose ps --format '{{.Service}} {{.Health}}')
-[ "$stage" = production ] && wanted='caddy server-1 server-2 db backup' || wanted='caddy server db backup'
+[ "$stage" = production ] && wanted='caddy server-1 server-2 backup' || wanted='caddy server backup'
+[ -n "$(value DB_HOST)" ] || wanted="$wanted db"
 for service in $wanted; do
-  echo "$running" | grep -qx "$service healthy" || problem "container $service is not healthy: docker compose logs $service"
+  echo "$running" | grep -qx "$service healthy" || problem "container $service is not healthy: sh infra/stack.sh $stage logs --tail 50 $service"
 done
 
 # ---------------------------------------------------------------- from outside, the way the phones go
@@ -36,7 +37,7 @@ curl --fail --silent --show-error --max-time 10 --output /dev/null "$url/healthz
 case $url in
   https://*)
     echo | openssl s_client -connect "${url#https://}$([ -n "$(value HTTPS_PORT)" ] || echo :443)" -servername "$domain" 2>/dev/null |
-      openssl x509 -noout -checkend $((14 * 86400)) >/dev/null 2>&1 || problem 'the certificate ends in less than 14 days'
+      openssl x509 -noout -checkend $((10 * 86400)) >/dev/null 2>&1 || problem 'the certificate ends in less than 10 days'
     ;;
 esac
 

@@ -1,5 +1,5 @@
 /** Signs every request exactly as described in packages/core/src/api.ts, with the browser's own WebCrypto. */
-import { HEADERS, canonicalRequest } from '@game/core';
+import { canonicalRequest, HEADERS } from '@game/core';
 
 export interface SigningKey {
   token: string;

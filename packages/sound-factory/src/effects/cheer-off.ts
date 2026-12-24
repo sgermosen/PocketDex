@@ -1,43 +1,71 @@
 /** The stage: hits are cheers, the wind is hugged, and nobody is ever beaten, only tired. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { add, mono, samples, smooth } from '../dsp/basics.ts';
+import { add, mono, SAMPLE_RATE, samples, smooth } from '../dsp/basics.ts';
+import { bandpass, highpass } from '../dsp/filters.ts';
+import { whiteNoise } from '../dsp/noise.ts';
 import type { Random } from '../dsp/random.ts';
 import type { SOUND_GROUPS } from '../ids.ts';
-import { choirAh, choirOo, softViolins, strings } from '../instruments/groups.ts';
-import { clap, claps, handDrum, softKick, tambourine, triangle, woodBlock } from '../instruments/percussion.ts';
+import { choirOo, softViolins, strings } from '../instruments/groups.ts';
+import { claps, handDrum, softKick, tambourine, triangle } from '../instruments/percussion.ts';
 import { harp, pizzicato, uprightBass } from '../instruments/plucked.ts';
 import { celesta, glockenspiel, kalimba, marimba, musicBox, timpani, vibraphone } from '../instruments/struck.ts';
-import { clarinet, flute, recorder } from '../instruments/winds.ts';
+import { clarinet, recorder } from '../instruments/winds.ts';
 import type { Effect } from './kit.ts';
 import { Canvas, effect } from './kit.ts';
 import { munch, slide } from './mini-games.ts';
-import { pop, rustle, thump, whoosh } from './nature.ts';
+import { rustle, thump, whoosh } from './nature.ts';
 import type { Syllable } from './throat.ts';
 import { speak } from './throat.ts';
 import { HAPPY } from './voices.ts';
 
-/** A handful of small creatures on the benches, none of them together. */
+/** Small creatures on the benches, none of them together: everybody starts, sings and stops in an own way. */
 export function crowd(random: Random, people: number, says: readonly Syllable[], spread: number): Mono {
-  const seconds = says.reduce((sum, s) => sum + s.seconds + (s.rest ?? 0), 0) + spread + 0.3;
+  const seconds = says.reduce((sum, s) => sum + s.seconds + (s.rest ?? 0), 0) * 1.35 + spread + 0.3;
   const out = mono(seconds);
   for (let p = 0; p < people; p++) {
     const who = random.fork(`fan${p}`);
-    const voice = { ...HAPPY, midi: HAPPY.midi + who.between(-7, 6), small: who.between(1.15, 1.6), breath: 0.25 };
-    add(out, speak(voice, says, who), samples(who.next() * spread), who.between(0.5, 1));
+    const voice = {
+      ...HAPPY,
+      midi: HAPPY.midi + who.between(-7, 6),
+      small: who.between(1.15, 1.6),
+      breath: who.between(0.15, 0.4),
+      bright: who.between(0.5, 0.8),
+    };
+    const pace = who.between(0.75, 1.3);
+    const own = says.map((s) => ({
+      ...s,
+      seconds: s.seconds * pace,
+      tune: s.tune.map((x) => x * who.between(0.6, 1.2)),
+    }));
+    add(out, speak(voice, own, who), samples(who.next() * spread), who.between(0.5, 1));
   }
   return out;
 }
 
-/** Friendly applause: every pair of hands has its own idea of the rhythm. */
+/** The two palms of one pair of hands, heard from across the lawn. */
+function palms(random: Random): Mono {
+  const out = whiteNoise(0.05, random);
+  const slap = highpass(out.slice(), 3000, 0.6);
+  bandpass(out, 900 * 2 ** random.between(-0.4, 0.9), random.between(0.9, 1.8));
+  const long = 0.008 * random.between(0.7, 1.4);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SAMPLE_RATE;
+    out[i] = (out[i]! + slap[i]! * 0.1) * smooth(t / 0.0012) * Math.exp(-t / long);
+  }
+  return out;
+}
+
+/** Friendly applause: many hands, and every pair has its own idea of the rhythm. */
 export function applause(random: Random, seconds: number, hands: number): Mono {
   const out = mono(seconds);
   for (let h = 0; h < hands; h++) {
     const who = random.fork(`hands${h}`);
-    const gap = who.between(0.17, 0.27);
-    for (let t = who.next() * 0.3; t < seconds - 0.3; t += gap * who.between(0.92, 1.08)) {
-      const fade = smooth(t / 0.25) * smooth((seconds - 0.3 - t) / (seconds * 0.5));
-      add(out, clap(who, 0.5), samples(t), fade * who.between(0.4, 1));
+    const gap = who.between(0.19, 0.29);
+    const near = who.between(0.5, 1);
+    for (let t = who.next() * 0.35; t < seconds - 0.06; t += gap * who.between(0.9, 1.1)) {
+      const fade = smooth(t / 0.3 + 0.2) * smooth((seconds - 0.06 - t) / (seconds * 0.6));
+      add(out, palms(who), samples(t), near * fade * who.between(0.7, 1));
     }
   }
   return out;
@@ -101,7 +129,7 @@ export const cheerOffSounds = {
       .play(strings, 'D4+A4+E5@.74:1.2!', random, -5)
       .play(musicBox, 'G5@.74:.12 A5@.86:.12 E6@.98:.4! D6@1.36:.8!', random)
       .put(crowd(random, 6, [{ say: 'w:oo-ah', seconds: 0.75, tune: [0, 7, 9, 5], force: 0.75 }], 0.12), -4, 0.78)
-      .put(applause(random, 1.5, 5), -10, 1)
+      .put(applause(random, 1.7, 50), -10, 1)
       .play(glockenspiel, 'A6@1.4:.6? D7@1.52:.7?', random, -10)
       .room('cosy', 0.28)
       .done(60),
@@ -192,7 +220,7 @@ export const cheerOffSounds = {
       .play(glockenspiel, 'D6@1.62:.6! F#6@1.72:.6 A6@1.82:.6 D7@1.92:1!', random, -7)
       .play(timpani, 'D3@1.62:1!', random, -7)
       .put(crowd(random, 7, YEAH, 0.2), -7, 1.12)
-      .put(applause(random, 3, 7), -9, 1.6)
+      .put(applause(random, 3, 80), -12, 1.6)
       .room('hall', 0.2)
       .done(60),
   ),
@@ -212,11 +240,3 @@ export const cheerOffSounds = {
       .done(80),
   ),
 } satisfies Record<(typeof SOUND_GROUPS)['cheer-off'][number], Effect>;
-
-/** Used by the emotes. */
-export const cheeringChoir = (random: Random): Mono =>
-  new Canvas(1.2)
-    .play(choirAh, 'D5+A5@0:.8', random)
-    .put(pop(400, 900, 0.06, random), -10)
-    .play(woodBlock, 'D5@0', random, -10)
-    .play(flute, 'D6@0:.6', random, -8).out;

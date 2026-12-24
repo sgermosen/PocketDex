@@ -30,7 +30,10 @@ export function useCounts(): Waiting {
     const ask = (): void => {
       if (document.hidden) return;
       const { signal } = control;
-      Promise.all([client.call('GET /admin/api/grants', { signal }), client.call('GET /admin/api/risk', { signal })]).then(
+      Promise.all([
+        client.call('GET /admin/api/grants', { signal }),
+        client.call('GET /admin/api/risk', { signal }),
+      ]).then(
         ([grants, risk]) => setCounts({ grants: grants.length, risk: risk.length }),
         // The pages themselves explain errors; the numbers simply stay as they were.
         () => undefined,

@@ -9,6 +9,7 @@ import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { mix } from '../math.ts';
 import { place } from '../place.ts';
+import { SUN } from './groups.ts';
 import type { Vec4 } from './materials.ts';
 import { engineName, materialInUse, paint, paintAll } from './materials.ts';
 import type { Mood } from './moods.ts';
@@ -20,7 +21,7 @@ const BLEND_S = 2.5;
 
 interface Values {
   fog: Vec4;
-  shape: [from: number, to: number];
+  shape: [from: number, to: number, reach: number];
   top: Vec4;
   low: Vec4;
   sun: Vec4;
@@ -29,7 +30,7 @@ interface Values {
 const light = (hex: string, a: number): Vec4 => [...sceneLight(hex), a];
 const valuesOf = (mood: Mood): Values => ({
   fog: light(mood.fog.color, mood.fog.most),
-  shape: [mood.fog.from, mood.fog.to],
+  shape: [mood.fog.from, mood.fog.to, mood.sky.reach],
   top: light(mood.sky.top, mood.sky.stars),
   low: light(mood.sky.low, mood.sky.glass),
   sun: [...mood.sky.sun, mood.sky.sunGlow],
@@ -65,7 +66,7 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: 
       const now: Values = !from || t >= 1 ? to : { fog: mixAll(from.fog, to.fog, t), shape: mixAll(from.shape, to.shape, t), top: mixAll(from.top, to.top, t), low: mixAll(from.low, to.low, t), sun: mixAll(from.sun, to.sun, t), sunColor: mixAll(from.sunColor, to.sunColor, t) };
       shown.current = now;
       paintAll('stage_fog', now.fog);
-      paintAll('stage_fog_shape', [...now.shape, 0, time % 3600]);
+      paintAll('stage_fog_shape', [...now.shape, time % 3600]);
       paint('sky', 'stage_sky_top', now.top);
       paint('sky', 'stage_sky_low', now.low);
       paint('sky', 'stage_sun', now.sun);
@@ -87,6 +88,7 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap }: 
         color={key.color}
         intensity={key.intensity}
         direction={[-key.from[0], -key.from[1], -key.from[2]]}
+        influenceBitMask={SUN}
         castsShadow={shadowMap > 0}
         shadowMapSize={Math.max(512, shadowMap)}
         shadowOpacity={key.shadow}

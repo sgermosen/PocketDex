@@ -1,0 +1,183 @@
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { createTransport } from 'nodemailer';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Mail } from '../../src/adapters.ts';
+import { approvalMail, createMailer, deletionMail, resetPasswordMail, verifyEmailMail } from '../../src/mail/index.ts';
+import { startMailCatcher } from './mail-catcher.ts';
+
+const LINK = 'https://play.example/account#token=abc_DEF-123&x=1';
+const all = (locale?: string): Record<string, Mail> => {
+  const who = { to: 'parent@example.com', ...(locale ? { locale } : {}) };
+  return {
+    verify: verifyEmailMail(who, { link: LINK, hours: 48 }),
+    reset: resetPasswordMail(who, { link: LINK, minutes: 30 }),
+    friend: approvalMail(who, { nickname: 'BraveOtter', kind: 'friend', link: LINK }),
+    trade: approvalMail(who, { nickname: 'BraveOtter', kind: 'trade' }),
+    purchase: approvalMail(who, { nickname: 'BraveOtter', kind: 'purchase', link: LINK }),
+    deletion: deletionMail(who, { deleteAfter: Date.UTC(2027, 0, 7), link: LINK }),
+  };
+};
+
+describe('the words of our mails', () => {
+  it.each(['en', 'es'])('are complete in "%s"', (language) => {
+    for (const [name, mail] of Object.entries(all(language))) {
+      expect(mail.to).toBe('parent@example.com');
+      expect(`${mail.subject}${mail.text}${mail.html}`, name).not.toMatch(/undefined|\[object|\$\{|NaN/);
+      expect(mail.html).toContain(`<html lang="${language}">`);
+      const hasLink = name !== 'trade';
+      expect(mail.text.includes(LINK), name).toBe(hasLink);
+      expect(mail.html!.includes(`href="${LINK.replace('&', '&amp;')}"`), name).toBe(hasLink);
+      // no pictures, no trackers, no other address than the one that we were given
+      expect(mail.html).not.toMatch(/<img|<link|<script|url\(|@import/i);
+      const addresses = [...mail.html!.matchAll(/https?:\/\/[^\s"<]+/g)].map(([a]) => a.replace('&amp;', '&'));
+      expect(new Set(addresses), name).toEqual(new Set(hasLink ? [LINK] : []));
+      for (const line of mail.text.split('\n')) expect(line.length).toBeLessThanOrEqual(72);
+    }
+  });
+
+  it('follow the language of the family', () => {
+    expect(all('es-MX').reset!.subject).toBe('Elige una contraseña nueva');
+    for (const locale of [undefined, 'en-GB', 'de-DE', 'est', '']) {
+      expect(all(locale).reset!.subject).toBe('Choose a new password');
+    }
+    expect(all('en').deletion!.subject).toContain('January 7, 2027');
+    expect(all('es').deletion!.subject).toContain('7 de enero de 2027');
+  });
+
+  it('never let a name or a link change the mail', () => {
+    const nickname = '<b onclick="x()">Eve & \'Bob\'</b>';
+    const mail = approvalMail({ to: 'a@example.com' }, { nickname, kind: 'friend' });
+    expect(mail.html).not.toContain('<b ');
+    expect(mail.html).toContain('&lt;b onclick=&quot;x()&quot;&gt;Eve &amp; &#39;Bob&#39;&lt;/b&gt;');
+    for (const link of ['javascript:alert(1)', 'https://a.example/"><script>', 'https://a.example/ b', '']) {
+      expect(() => verifyEmailMail({ to: 'a@example.com' }, { link, hours: 1 })).toThrow('web address');
+    }
+  });
+});
+
+describe('the mail server', () => {
+  const settings = (port: number, more = {}) => ({
+    mail: {
+      provider: 'smtp' as const,
+      from: 'Mirabrilla <hello@example.com>',
+      outboxDir: '/nowhere',
+      smtp: { host: '127.0.0.1', port, secure: false, ...more },
+    },
+  });
+
+  it('gets the mail in both forms', async () => {
+    const catcher = await startMailCatcher();
+    try {
+      const mailer = createMailer(settings(catcher.port, { user: 'game', password: 'secret' }));
+      await mailer.send(all('es').verify!);
+      await mailer.send({ to: 'second@example.com', subject: 'Plain', text: 'Only text' });
+      expect(catcher.mails.map((m) => [m.from, m.to, m.login])).toEqual([
+        ['hello@example.com', ['parent@example.com'], 'game secret'],
+        ['hello@example.com', ['second@example.com'], 'game secret'],
+      ]);
+      const [first, second] = catcher.mails;
+      expect(first!.raw).toMatch(/^From: Mirabrilla <hello@example\.com>$/m);
+      expect(first!.raw).toMatch(/^Auto-Submitted: auto-generated$/m);
+      expect(first!.raw).toMatch(/^Content-Type: multipart\/alternative;/m);
+      expect(first!.raw).toContain('Content-Type: text/plain; charset=utf-8');
+      expect(first!.raw).toContain('Content-Type: text/html; charset=utf-8');
+      expect(first!.raw).toMatch(/^Subject: =\?UTF-8\?/m);
+      expect(second!.raw).toMatch(/^Subject: Plain$/m);
+      expect(second!.raw).not.toContain('text/html');
+      // an idle connection would hold up the shutdown of the server
+      await expect.poll(() => catcher.openConnections()).toBe(0);
+    } finally {
+      await catcher.close();
+    }
+  });
+
+  it('may refuse a mail, which is an error for the queue', async () => {
+    const catcher = await startMailCatcher();
+    try {
+      const mailer = createMailer(settings(catcher.port));
+      catcher.refuseNext('550 no such mailbox');
+      await expect(mailer.send(all().reset!)).rejects.toThrow('550');
+      await mailer.send(all().reset!);
+      expect(catcher.mails).toHaveLength(1);
+    } finally {
+      await catcher.close();
+    }
+    await expect(createMailer(settings(catcher.port)).send(all().reset!)).rejects.toThrow();
+  });
+
+  it('must encrypt unless it runs on the same machine or in the same container network', () => {
+    const encrypted = (host: string, secure = false): unknown => {
+      let options: { requireTLS?: boolean; secure?: boolean } = {};
+      const capture = ((o: object) => {
+        options = o;
+        return {};
+      }) as unknown as typeof createTransport;
+      createMailer(settings(587, { host, secure }), { createTransport: capture });
+      return options.requireTLS || options.secure;
+    };
+    for (const host of ['smtp.example.com', 'mail.internal.example', '10.0.0.4'])
+      expect(encrypted(host), host).toBe(true);
+    expect(encrypted('smtp.example.com', true)).toBe(true);
+    for (const host of ['localhost', 'mailpit', '127.0.0.1', '::1']) expect(encrypted(host), host).toBe(false);
+  });
+
+  it('must be configured', () => {
+    const { smtp: _, ...mail } = settings(25).mail;
+    expect(() => createMailer({ mail })).toThrow('SMTP_URL');
+  });
+});
+
+describe('the outbox of developers', () => {
+  let folder: string;
+  beforeEach(async () => {
+    folder = await mkdtemp(join(tmpdir(), 'outbox-'));
+  });
+  afterEach(() => rm(folder, { recursive: true, force: true }));
+  const printed: string[] = [];
+  const mailer = (env?: string) =>
+    createMailer(
+      {
+        mail: { provider: 'console', from: 'Game <game@example.com>', outboxDir: join(folder, 'mail') },
+        ...(env ? { env } : {}),
+      },
+      { now: () => Date.UTC(2026, 11, 24, 10, 5), ...(env ? {} : { print: (text: string) => printed.push(text) }) },
+    );
+
+  it('keeps every mail as one readable file', async () => {
+    const outbox = mailer();
+    const mail = all('es').reset!;
+    await Promise.all([outbox.send(mail), outbox.send(mail)]);
+    const files = (await readdir(join(folder, 'mail'))).sort();
+    expect(files).toEqual([
+      '2026-12-24T10-05-00-000Z-0001-elige-una-contrasena-nueva.txt',
+      '2026-12-24T10-05-00-000Z-0002-elige-una-contrasena-nueva.txt',
+    ]);
+    const path = join(folder, 'mail', files[0]!);
+    expect(await readFile(path, 'utf8')).toBe(
+      `To: parent@example.com\nFrom: Game <game@example.com>\nDate: 2026-12-24T10:05:00.000Z\nSubject: ${mail.subject}\n\n${mail.text}`,
+    );
+    expect((await stat(path)).mode & 0o777).toBe(0o600);
+    expect(printed[0]).toContain(path);
+  });
+
+  it('stays inside of its folder, whatever the subject says', async () => {
+    await mailer('test').send({ to: 'a@example.com', subject: '../../etc/passwd ñandú ✨', text: 'x' });
+    expect(await readdir(join(folder, 'mail'))).toEqual(['2026-12-24T10-05-00-000Z-0001-etcpasswd-nandu.txt']);
+  });
+
+  it('refuses lists of addresses and hidden headers', async () => {
+    const mail = all().reset!;
+    for (const to of [
+      'a@example.com, b@example.com',
+      'a@example.com\nBcc: b@example.com',
+      'Name <a@example.com>',
+      'nobody',
+      '',
+    ]) {
+      await expect(mailer().send({ ...mail, to })).rejects.toThrow('Not a single email address');
+    }
+    await expect(mailer().send({ ...mail, subject: 'Hi\r\nBcc: b@example.com' })).rejects.toThrow('one line');
+  });
+});

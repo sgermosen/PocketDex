@@ -1,9 +1,9 @@
 /** Gives every component the client and the signed-in person. */
+
+import type { ADMIN_ACCESS, AdminSession } from '@game/core';
+import { adminMay } from '@game/core';
 import type { ReactNode } from 'react';
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import type { AdminSession } from '@game/core';
-import { adminMay } from '@game/core';
-import type { ADMIN_ACCESS } from '@game/core';
 import type { Client } from './client.ts';
 import type { SessionStore } from './session.ts';
 
@@ -14,7 +14,9 @@ export interface Api {
 
 const ApiContext = createContext<Api | null>(null);
 
-export const ApiProvider = ({ api, children }: { api: Api; children: ReactNode }) => <ApiContext value={api}>{children}</ApiContext>;
+export const ApiProvider = ({ api, children }: { api: Api; children: ReactNode }) => (
+  <ApiContext value={api}>{children}</ApiContext>
+);
 
 function useApi(): Api {
   const api = useContext(ApiContext);

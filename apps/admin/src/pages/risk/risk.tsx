@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { RiskRow } from '@game/core';
+import { useState } from 'react';
 import { useClient } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf } from '../../hooks/use-route.ts';
@@ -10,9 +10,9 @@ import { Button } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
 import { ConfirmDialog } from '../../ui/dialog.tsx';
 import { PageHead } from '../../ui/page.tsx';
+import { riskTone } from '../../ui/risk-mark.tsx';
 import { Empty, LoadView } from '../../ui/states.tsx';
 import { useToast } from '../../ui/toast.tsx';
-import { riskTone } from '../../ui/risk-mark.tsx';
 import { t } from './texts.ts';
 
 type Decision = { player: RiskRow; decision: 'clear' | 'suspend' };
@@ -125,7 +125,10 @@ function DecisionDialog({ player, decision, onClose, onDone }: Decision & { onCl
               { icon: 'undo', text: t.pauseEffects.back },
             ]
       }
-      reason={{ label: clear ? t.clearNote : t.pauseNote, placeholder: clear ? t.clearPlaceholder : t.pausePlaceholder }}
+      reason={{
+        label: clear ? t.clearNote : t.pauseNote,
+        placeholder: clear ? t.clearPlaceholder : t.pausePlaceholder,
+      }}
       onConfirm={async (note) => {
         await client.call('POST /admin/api/risk/:id', { params: { id: player.playerId }, body: { decision, note } });
         toast.good(clear ? t.cleared(nickname) : t.paused(nickname));

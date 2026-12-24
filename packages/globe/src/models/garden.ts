@@ -10,21 +10,23 @@ import { Rng, hash32 } from '@game/core';
 import { STREET, TRAIL, WATER_Z, WELL_PLAZA_M, heightOn } from '../map/relief.ts';
 import { mix, tone } from './colour.ts';
 import { greenShade } from './layers.ts';
-import { bush, dash, farTree, flowers, spot, stone, tree, wave } from './plants.ts';
+import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
 import { CHUNK_M } from './plan.ts';
 import { spotsIn } from './scatter.ts';
 
 /** Share of the spots with a tree. Props use the other end of the roll. */
-export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.3, garden: 0.36 };
+export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.32, garden: 0.44 };
 /** Up to here a garden spot has a real tree, then a bush. */
-const GARDEN_TREES = 0.13;
+const GARDEN_TREES = 0.2;
 const FULL_TREE = 85;
-const SIMPLE_TREE = 20;
-const FAR_TREE = 4;
+/** Triangles of one tree in the three levels of detail; close ones are simple when there are too many. */
+const PLAIN_TREE = { 0: 26, 1: 20, 2: 4 } as const;
 const STONE_EVERY_M = 2.6;
+const STONE_APART_M = 1.75;
 const DASH_EVERY_M = 7;
 const FLOWER_CELL_M = 8;
 const WAVE_CELL_M = 13;
+const TUFT_CELL_M = 11;
 const PER_STEP = 24;
 
 export function* treesIn(ground: Ground, plan: ChunkPlan): Generator<void, Spot[]> {
@@ -42,14 +44,13 @@ export function* treesIn(ground: Ground, plan: ChunkPlan): Generator<void, Spot[
 
 /** Triangles that the trees would like to have, at least and at most. */
 export const treeCost = (trees: Spot[], plan: ChunkPlan): [least: number, most: number] => {
-  const each = plan.detail === 2 ? FAR_TREE : SIMPLE_TREE;
+  const each = PLAIN_TREE[plan.detail];
   return [trees.length * each, trees.length * (plan.detail ? each : FULL_TREE)];
 };
 
 /** Trees close to the player get trunks and shadows; when there are too many of them the forest gets thinner. */
 export function* drawTrees(mesh: Mesh, ground: Ground, plan: ChunkPlan, trees: Spot[], p: Palette, seed: number, room: number, focus: Vec2): Generator<void> {
-  const [each] = treeCost([trees[0]!].filter(Boolean), plan);
-  if (!each) return;
+  const each = PLAIN_TREE[plan.detail];
   const most = Math.floor(room / each);
   // the roll is random: the smallest ones are spread evenly over the chunk
   const kept = most < trees.length ? [...trees].sort((a, b) => a.roll - b.roll).slice(0, most) : trees;
@@ -70,7 +71,7 @@ export function* drawTrees(mesh: Mesh, ground: Ground, plan: ChunkPlan, trees: S
         const soil = s.site === 'green' ? shade(s.x, s.y) : p.ground;
         if (s.site === 'green') spot(mesh, s.x, s.y, size * 0.33, height, tone(soil, -0.07, 1.05));
       }
-      tree(mesh, s.x, s.y, z, size, rng, p, !rich);
+      tree(mesh, s.x, s.y, z, size, rng, p, rich ? 'round' : plan.detail ? 'ball' : 'simple');
     }
     if (++done % PER_STEP === 0) yield;
   }
@@ -85,8 +86,19 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   yield;
   let k = 0;
   const wells = ground.map.places.filter((w) => w.well && w.pos.x > plan.x0 && w.pos.x < plan.x0 + CHUNK_M && w.pos.y > plan.y0 && w.pos.y < plan.y0 + CHUNK_M);
+  // paths often run side by side: their stones must not lie on top of each other
+  const laid = new Map<number, number[]>();
+  const cell = (x: number, y: number): number => Math.round(x / STONE_APART_M) * 65536 + Math.round(y / STONE_APART_M);
   const put = (x: number, y: number, r: number): void => {
-    if (grid.sample(l.trail, x, y) > 0.7) stone(mesh, x, y, TRAIL[1]![1], r, ++k * 1.7, p.stone);
+    if (grid.sample(l.trail, x, y) <= 0.7) return;
+    for (const dx of [-1, 0, 1]) {
+      for (const dy of [-1, 0, 1]) {
+        const other = laid.get(cell(x + dx * STONE_APART_M, y + dy * STONE_APART_M));
+        for (let i = 0; other && i < other.length; i += 2) if (Math.hypot(other[i]! - x, other[i + 1]! - y) < STONE_APART_M) return;
+      }
+    }
+    laid.set(cell(x, y), [...(laid.get(cell(x, y)) ?? []), x, y]);
+    stone(mesh, x, y, TRAIL[1]![1], r, ++k * 1.7, p.stone);
   };
   for (const [x, y] of alongRoads(ground, plan, 'path', STONE_EVERY_M)) {
     if (wells.some((w) => Math.hypot(w.pos.x - x, w.pos.y - y) < WELL_PLAZA_M)) continue;
@@ -96,7 +108,7 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   }
   // a ring of stones around every wishing well
   for (const { pos } of wells) {
-    for (let i = 0; i < 10; i++) put(pos.x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.85), pos.y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.85), 0.62);
+    for (let i = 0; i < 10; i++) put(pos.x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.8), pos.y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.8), 0.66);
   }
 }
 
@@ -119,6 +131,16 @@ export function* drawTrifles(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Lay
     // waves lie along the closest shore
     const [ux, uy] = g > 0.5 ? [-gy / g, gx / g] : [1, 0];
     wave(mesh, x, y, WATER_Z + 0.05, ux, uy, rng.range(1.8, 3.6), foam);
+  }
+  yield;
+  // open land is never bare: grass and wild flowers grow in small groups
+  const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.patch, 0.25), -0.04)] as const;
+  for (const [x, y, rng] of cells(plan, hash32(seed, 'tuft'), TUFT_CELL_M)) {
+    if (full()) return;
+    if (grid.sample(l.land, x, y) < 1.8 || ground.inHouse(x, y, 1.6)) continue;
+    const kind = rng.next();
+    if (kind < 0.16) flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
+    else if (kind < 0.62) for (let i = rng.int(2, 4); i > 0; i--) tuft(mesh, x + rng.range(-1.4, 1.4), y + rng.range(-1.4, 1.4), 0, rng, grass[rng.int(0, 1)]!);
   }
 }
 

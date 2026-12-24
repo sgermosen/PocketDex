@@ -7,11 +7,10 @@ import { pinkNoise } from '../dsp/noise.ts';
 import type { Random } from '../dsp/random.ts';
 import type { SOUND_GROUPS } from '../ids.ts';
 import { humming } from '../instruments/groups.ts';
-import { brushTap, claps, woodBlock } from '../instruments/percussion.ts';
+import { claps, woodBlock } from '../instruments/percussion.ts';
 import { harp, pizzicato } from '../instruments/plucked.ts';
 import {
   celesta,
-  crockery,
   glass,
   glockenspiel,
   handbell,
@@ -58,7 +57,7 @@ function rub(seconds: number, random: Random): Mono {
 }
 
 /** A slide whistle that has never been in an orchestra. */
-function slide(from: number, to: number, seconds: number): Mono {
+export function slide(from: number, to: number, seconds: number): Mono {
   const out = mono(seconds);
   let phase = 0;
   for (let i = 0; i < out.length; i++) {
@@ -250,7 +249,3 @@ export function munch(random: Random, bites: number, crisp: number): Mono {
   }
   return canvas.out;
 }
-
-export { slide };
-export const tick = (random: Random, note: string): Mono =>
-  new Canvas(0.3).play(crockery, `${note}@0?`, random).play(brushTap, 'C4@0?', random, -8).out;

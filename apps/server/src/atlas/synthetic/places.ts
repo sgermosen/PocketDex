@@ -40,7 +40,14 @@ export const LANDMARKS = {
 } as const satisfies Record<string, Landmark>;
 
 /** Puts a big house into the middle of a block side, with a small forecourt that a short path leads to. */
-export function landmark(plan: Plan, plots: Plots, side: Side, share: number, kind: keyof typeof LANDMARKS, rng: Rng): boolean {
+export function landmark(
+  plan: Plan,
+  plots: Plots,
+  side: Side,
+  share: number,
+  kind: keyof typeof LANDMARKS,
+  rng: Rng,
+): boolean {
   const what: Landmark = LANDMARKS[kind];
   const forecourt = 13;
   const walked = side.walked(share);

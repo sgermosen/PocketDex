@@ -1,6 +1,6 @@
 /** A piece of land between four streets, and how to cut it into smaller ones with new streets. */
 import type { RoadClass, Vec2 } from '@game/core';
-import { Curve } from './curve.ts';
+import type { Curve } from './curve.ts';
 import type { Plan, Street } from './plan.ts';
 
 /** The part of a street that borders a block, walked so that the block is on the left. from > to means backwards. */
@@ -91,7 +91,9 @@ export class Block {
   /** New street from the south side to the north side. The shares count eastwards. */
   cutNorthwards(plan: Plan, south: number, north: number, cut: Cut): [west: Block, east: Block, street: Street] {
     const middle = (t: number): number => south + (north - south) * t;
-    const street = this.newStreet(plan, cut, this.south.join(south), this.north.join(1 - north), (t) => this.at(middle(t), t));
+    const street = this.newStreet(plan, cut, this.south.join(south), this.north.join(1 - north), (t) =>
+      this.at(middle(t), t),
+    );
     const line = new Side(street);
     return [
       new Block(this.south.part(0, south), line, this.north.part(1 - north, 1), this.west),
@@ -103,7 +105,9 @@ export class Block {
   /** New street from the west side to the east side. The shares count northwards. */
   cutEastwards(plan: Plan, west: number, east: number, cut: Cut): [south: Block, north: Block, street: Street] {
     const middle = (t: number): number => west + (east - west) * t;
-    const street = this.newStreet(plan, cut, this.west.join(1 - west), this.east.join(east), (t) => this.at(t, middle(t)));
+    const street = this.newStreet(plan, cut, this.west.join(1 - west), this.east.join(east), (t) =>
+      this.at(t, middle(t)),
+    );
     const line = new Side(street);
     return [
       new Block(this.south, this.east.part(0, east), line.backwards(), this.west.part(1 - west, 1)),
@@ -149,7 +153,9 @@ export class Block {
       const end = corners[(i + 1) % 4]!;
       const size = Math.hypot(end.x - start.x, end.y - start.y);
       const r = Math.min(radius, size * 0.45);
-      const inner = line.filter((p) => distance(p, start) > r * 1.05 && distance(p, end) > r * 1.05 && between(p, start, end));
+      const inner = line.filter(
+        (p) => distance(p, start) > r * 1.05 && distance(p, end) > r * 1.05 && between(p, start, end),
+      );
       const first = towards(start, inner[0] ?? end, r);
       const last = towards(end, inner[inner.length - 1] ?? start, r);
       const before = lines[(i + 3) % 4]!;

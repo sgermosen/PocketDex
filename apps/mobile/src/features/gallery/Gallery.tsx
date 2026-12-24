@@ -2,9 +2,12 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Screens } from '../../contracts/nav.ts';
+import { nav } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { IconButton, Page, SPACE } from '../../ui/index.ts';
 import { Controls } from './pages/Controls.tsx';
+import { Effects } from './pages/Effects.tsx';
 import { Icons } from './pages/Icons.tsx';
 import { Pieces } from './pages/Pieces.tsx';
 import { Sheets } from './pages/Sheets.tsx';
@@ -16,7 +19,7 @@ import { Type } from './pages/Type.tsx';
 interface GalleryPage {
   title: string;
   icon: IconName;
-  component: React.ComponentType;
+  component: React.ComponentType<{ first?: string | undefined }>;
   /** Uses the whole screen instead of a scrolling page. */
   whole?: boolean;
 }
@@ -26,6 +29,7 @@ export const PAGES = {
   pieces: { title: 'Pieces', icon: 'tab-garden', component: Pieces },
   sheets: { title: 'Sheets', icon: 'tab-album', component: Sheets, whole: true },
   story: { title: 'Story', icon: 'story', component: Story, whole: true },
+  effects: { title: 'Effects', icon: 'mist', component: Effects, whole: true },
   shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
   icons: { title: 'Icons', icon: 'spark', component: Icons },
   type: { title: 'Letters', icon: 'sign-text-size', component: Type },
@@ -33,11 +37,13 @@ export const PAGES = {
 export type GalleryPageId = keyof typeof PAGES;
 const isPage = (id: string | undefined): id is GalleryPageId => id !== undefined && Object.hasOwn(PAGES, id);
 
-export function Gallery({ page: first, onBack }: { page?: string | undefined; onBack?: () => void }) {
-  const [id, setId] = useState<GalleryPageId>(isPage(first) ? first : 'controls');
+/** page: 'pieces', or 'effects/mist' for one thing on a page. */
+export function Gallery({ page, onBack }: { page?: string | undefined; onBack?: () => void }) {
+  const [wanted, detail] = (page ?? '').split('/');
+  const [id, setId] = useState<GalleryPageId>(isPage(wanted) ? wanted : 'controls');
   const insets = useSafeAreaInsets();
   const { title, icon, component: Content, ...rest }: GalleryPage = PAGES[id];
-  if (rest.whole) return <Content />;
+  if (rest.whole) return <Content first={detail} />;
   return (
     <Page title={title} icon={icon} ground="paper" onBack={onBack} testID={`gallery-${id}`}>
       <View style={[styles.pages, { marginTop: insets.top ? 0 : SPACE.tiny }]}>
@@ -45,9 +51,13 @@ export function Gallery({ page: first, onBack }: { page?: string | undefined; on
           <IconButton key={one} icon={PAGES[one].icon} label={PAGES[one].title} held={one === id} onPress={() => setId(one)} size={48} />
         ))}
       </View>
-      <Content />
+      <Content first={detail} />
     </Page>
   );
 }
 
 const styles = StyleSheet.create({ pages: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' } });
+
+export function GalleryScreen({ params }: { params: Screens['gallery'] }) {
+  return <Gallery page={params?.page} onBack={nav.back} />;
+}

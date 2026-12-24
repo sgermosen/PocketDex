@@ -25,7 +25,8 @@ export const t = {
   ordersCaption: 'Orders, newest first',
   refundTitle: (offer: string): string => `Refund "${offer}"?`,
   refundEffects: {
-    takeBack: (what: string): string => `The game takes back what is still there: ${what}. Nothing ever goes below zero.`,
+    takeBack: (what: string): string =>
+      `The game takes back what is still there: ${what}. Nothing ever goes below zero.`,
     mark: 'The order is marked as refunded and leaves the revenue.',
     money: {
       apple: 'This does not move money. Apple pays back only what the family asks for at reportaproblem.apple.com.',

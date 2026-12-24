@@ -36,10 +36,11 @@ TRY IT AT YOUR DESK, WITHOUT AN ACCOUNT (5 minutes)
 3. Small button next to your figure: "From the sofa". Tap the map to move. No walking and no permission needed.
 4. Tap a creature close to you, then "Say hello".
 Without a placed globe the map is an invented meadow. This is intended.
+TESTING IN THE EVENING? From 20:00 to 07:00 (time of the device) the outdoor game sleeps. This is a feature for families, not an error. Use the demo family, where it is switched off, or change it: Family tab > teacup > Rules > Quiet hours.
 
 DEMO FAMILY
 Use the sign-in information of this page. It is an adult account with one child profile. Family tab > teacup in the corner > confirm that you are an adult (device passcode, or a multiplication if the device has none) > Account > Sign in.
-For normal families the outdoor game sleeps from 20:00 to 07:00 and after 60 minutes a day. This is a feature. It is switched off for the demo family.
+Quiet hours and the daily limit of 60 minutes for children are switched off for the demo family.
 
 PURCHASES
 Family tab > teacup > Family store. Only adults can open it. Purchases are on for the demo family, with a monthly limit. Seven products, no renewing subscription, nothing random, nothing that makes a player stronger.
@@ -69,7 +70,7 @@ In English. The console has its own fields for user name and password. We stay u
 
 ```text google.access
 No login is needed: the whole game works as a guest. To move without walking, tap the small button next to the figure and choose "From the sofa".
-To see purchases, friends and account deletion, sign in with this adult account: Family tab > teacup > confirm you are an adult > Account > Sign in. The password never expires, there is no code, and it works from any country. Location is optional and for adults only.
+To see purchases, friends and account deletion, sign in with this adult account: Family tab > teacup > confirm you are an adult > Account > Sign in. The password never expires, there is no code, and it works from any country. From 20:00 to 07:00 the outdoor game sleeps for guests, not for this account. Location is optional and for adults only.
 ```
 
 ## 4. Why each permission: text for the forms

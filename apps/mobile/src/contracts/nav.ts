@@ -41,10 +41,12 @@ export interface Screens {
   familyStore: { offer?: OfferId } | undefined;
   account: { step?: 'register' | 'login' | 'manage' } | undefined;
   pairPhone: { kid?: string } | undefined;
-  joinFamily: undefined;
+  joinFamily: { code?: string } | undefined;
   // small things
   settings: undefined;
   credits: undefined;
+  /** Every component and effect in all states. Only in development and harness builds. */
+  gallery: { page?: string } | undefined;
 }
 export type ScreenId = keyof Screens;
 
@@ -65,5 +67,7 @@ export interface ScreenDef<S extends ScreenId = ScreenId> {
   grownUp?: boolean;
   /** Tab bar visible (globe, garden, album, saga, family). */
   tab?: 'globe' | 'garden' | 'album' | 'saga' | 'family';
+  /** Keeper, Light and buttons at the top. Default: only on screens with a tab bar. 'thread' = the thread as well (garden, shop). */
+  hud?: boolean | 'thread';
 }
 export type ScreenTable = { [S in ScreenId]?: ScreenDef<S> };

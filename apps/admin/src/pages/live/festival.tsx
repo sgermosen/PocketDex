@@ -1,8 +1,9 @@
 /** One festival: the form on the left, how it looks and what the check says on the right. */
-import { useDeferredValue, useMemo, useState } from 'react';
-import type { EventDef, LiveConfig } from '@game/core';
-import { rawContent } from '@game/content';
+
 import type { ContentProblem } from '@game/content';
+import { rawContent } from '@game/content';
+import type { EventDef, LiveConfig } from '@game/core';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useMay } from '../../api/context.tsx';
 import { go, hrefOf } from '../../hooks/use-route.ts';
 import { checkDraft } from '../../live/check.ts';
@@ -10,7 +11,7 @@ import { byId, dropFestival, festivalsOf, putFestival } from '../../live/config.
 import { stateOf } from '../../live/festival.ts';
 import type { NamedProblem } from '../../live/problems.ts';
 import { nameProblem } from '../../live/problems.ts';
-import { ButtonLink, Button } from '../../ui/button.tsx';
+import { Button, ButtonLink } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
 import { ConfirmDialog } from '../../ui/dialog.tsx';
 import { PageHead } from '../../ui/page.tsx';
@@ -79,7 +80,7 @@ export function FestivalPage({ id, live, edit }: PartProps & { id: string }) {
           confirm={shipped ? t.reset : t.delete}
           effects={[
             { icon: shipped ? 'undo' : 'trash', text: shipped ? t.resetEffects.goes : t.deleteEffects.goes },
-            { icon: 'live', text: shipped ? t.resetEffects.then : t.deleteEffects.rewards },
+            { icon: 'live', text: shipped ? t.resetEffects.comes : t.deleteEffects.rewards },
           ]}
           onConfirm={async () => {
             edit((old) => dropFestival(old, id, rawContent));
@@ -95,7 +96,8 @@ export function FestivalPage({ id, live, edit }: PartProps & { id: string }) {
 /** Only what the check says about this festival. */
 function problemsOf(live: LiveConfig, id: string): { errors: NamedProblem[]; warnings: NamedProblem[] } {
   const festivals = festivalsOf(rawContent, live);
-  const mine = (problems: readonly ContentProblem[]): NamedProblem[] => problems.map((p) => nameProblem(p, festivals)).filter((p) => p.festival?.id === id);
+  const mine = (problems: readonly ContentProblem[]): NamedProblem[] =>
+    problems.map((p) => nameProblem(p, festivals)).filter((p) => p.festival?.id === id);
   const all = checkDraft(live, rawContent, Date.now());
   return { errors: mine(all.errors), warnings: mine(all.warnings) };
 }
@@ -113,7 +115,9 @@ function Aside({ festival, live }: { festival: EventDef; live: LiveConfig }) {
       <section aria-live="polite">
         <h2 className="preview-title">{t.checks}</h2>
         {errors.length > 0 && <ProblemNote tone="bad" title={t.errorsTitle(errors.length)} problems={errors} />}
-        {warnings.length > 0 && <ProblemNote tone="warn" title={t.warningsTitle(warnings.length)} problems={warnings} />}
+        {warnings.length > 0 && (
+          <ProblemNote tone="warn" title={t.warningsTitle(warnings.length)} problems={warnings} />
+        )}
         {!errors.length && !warnings.length && <Note tone="good">{t.checksFine}</Note>}
       </section>
     </aside>

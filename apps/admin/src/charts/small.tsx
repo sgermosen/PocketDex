@@ -1,9 +1,19 @@
 /** Small figures that are not full charts: sparkline, meter, segmented bar, ranked bars. */
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { percent } from '../lib/format.ts';
+import { evenShares } from './scale.ts';
 
 /** The shape of a development without numbers. The value next to it says how much. */
-export function Sparkline({ values, width = 96, height = 30 }: { values: readonly number[]; width?: number; height?: number }) {
+export function Sparkline({
+  values,
+  width = 96,
+  height = 30,
+}: {
+  values: readonly number[];
+  width?: number;
+  height?: number;
+}) {
   if (values.length < 2) return null;
   const low = Math.min(...values);
   const span = Math.max(...values) - low || 1;
@@ -31,20 +41,44 @@ export interface Part {
   color: string;
 }
 
-/** One whole split into a few ordered parts, with a list that names them. */
-export function PartsBar({ label, parts, format }: { label: string; parts: readonly Part[]; format: (value: number, share: number) => string }) {
+/** One whole split into a few ordered parts, with a list that names them. `digits` belong to the percentages. */
+export function PartsBar({
+  label,
+  parts,
+  format,
+  digits = 0,
+}: {
+  label: string;
+  parts: readonly Part[];
+  format: (value: number, share: string) => string;
+  digits?: number;
+}) {
   const [active, setActive] = useState<number | null>(null);
-  const total = parts.reduce((n, p) => n + p.value, 0);
-  const share = (p: Part): number => (total ? p.value / total : 0);
+  const shares = evenShares(
+    parts.map((p) => p.value),
+    digits,
+  );
+  const text = (p: Part, i: number): string => {
+    const share = shares[i]!;
+    // Something that is there must not read as nothing.
+    return format(
+      p.value,
+      p.value > 0 && share === 0 ? `<${percent(0.01 / 10 ** digits, digits)}` : percent(share, digits),
+    );
+  };
   return (
     <div className="parts">
-      <div className="parts-bar" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${format(p.value, share(p))}`).join(', ')}`}>
+      <div
+        className="parts-bar"
+        role="img"
+        aria-label={`${label}: ${parts.map((p, i) => `${p.label} ${text(p, i)}`).join(', ')}`}
+      >
         {parts.map(
           (p, i) =>
             p.value > 0 && (
               <span
                 key={p.label}
-                style={{ flexGrow: share(p), background: p.color }}
+                style={{ flexGrow: p.value, background: p.color }}
                 data-dim={active !== null && active !== i}
                 onPointerEnter={() => setActive(i)}
                 onPointerLeave={() => setActive(null)}
@@ -54,10 +88,15 @@ export function PartsBar({ label, parts, format }: { label: string; parts: reado
       </div>
       <ul className="parts-list">
         {parts.map((p, i) => (
-          <li key={p.label} data-active={active === i} onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)}>
+          <li
+            key={p.label}
+            data-active={active === i}
+            onPointerEnter={() => setActive(i)}
+            onPointerLeave={() => setActive(null)}
+          >
             <span className="parts-key" style={{ background: p.color }} />
             <span className="grow">{p.label}</span>
-            <span className="nums">{format(p.value, share(p))}</span>
+            <span className="nums">{text(p, i)}</span>
           </li>
         ))}
       </ul>

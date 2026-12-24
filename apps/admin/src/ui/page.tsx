@@ -4,7 +4,12 @@ import { brand } from '../brand.ts';
 import { Icon } from './icon.tsx';
 
 /** Title, one sentence about the page, and its main actions. Also names the browser tab. */
-export function PageHead({ title, text, back, children }: {
+export function PageHead({
+  title,
+  text,
+  back,
+  children,
+}: {
   title: string;
   text?: ReactNode;
   back?: { href: string; label: string };

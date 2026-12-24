@@ -61,34 +61,77 @@ const measured = (view: Place): Promise<Spot | null> =>
 
 export const piecesFor = (amount: number): number => Math.max(1, Math.min(HANDFUL, Math.round(amount <= 5 ? amount : 4 + Math.log2(amount / 5))));
 
-const count = (targets: Iterable<FlightTarget>, by: 1 | -1): void =>
+/** by: 1 = these groups have taken off, -1 = they will never arrive. */
+const count = (groups: readonly Reward[], by: 1 | -1): void => {
+  if (!groups.length) return;
   useFlights.setState((state) => {
     const onTheWay = { ...state.onTheWay };
-    for (const target of targets) onTheWay[target] = Math.max(0, (onTheWay[target] ?? 0) + by);
+    for (const { to } of groups) onTheWay[to] = Math.max(0, (onTheWay[to] ?? 0) + by);
     return { onTheWay };
   });
+};
+
+const kindOf = (reward: Reward): string => `${reward.to}:${reward.icon}`;
+/** Same kinds become one group. Large sums would otherwise fill the sky. */
+export function together(rewards: readonly Reward[]): Reward[] {
+  const groups = new Map<string, Reward>();
+  for (const reward of rewards) {
+    if (reward.amount <= 0) continue;
+    const known = groups.get(kindOf(reward));
+    groups.set(kindOf(reward), known ? { ...known, amount: known.amount + reward.amount } : reward);
+  }
+  return [...groups.values()];
+}
+
+let hudThere = true;
+let kept: Reward[] = [];
+
+/**
+ * The HUD has come in or gone. What is earned while it is away (in an encounter, in a Cheer-Off) waits and flies as soon as
+ * it is back. Until then the HUD keeps its old numbers.
+ */
+export function setHudThere(there: boolean): void {
+  hudThere = there;
+  if (!there || !kept.length) return;
+  const waiting = kept;
+  kept = [];
+  void takeOff(waiting);
+}
 
 /** from: place on the screen, default a little above the middle. Rewards without a visible place are left out. */
 export async function flyRewards(rewards: readonly Reward[], from?: Spot): Promise<void> {
-  const start = from ?? { x: screen.width / 2, y: screen.height * 0.46 };
-  const wanted = rewards.filter((reward) => reward.amount > 0 && places.has(reward.to));
-  // at once, not after measuring: otherwise the number in the HUD runs before its reward has taken off
+  const groups = together(rewards);
+  if (hudThere) {
+    // at once, not after measuring: otherwise the number in the HUD runs before its reward has taken off
+    count(groups, 1);
+    return takeOff(groups, from);
+  }
+  const known = new Set(kept.map(kindOf));
   count(
-    wanted.map((reward) => reward.to),
+    groups.filter((group) => !known.has(kindOf(group))),
     1,
   );
-  const spots = await Promise.all(wanted.map((reward) => measured(places.get(reward.to)!)));
-  const flying: FlyingThing[] = [];
-  wanted.forEach((reward, group) => {
-    const at = spots[group];
-    if (!at) return;
-    const pieces = piecesFor(reward.amount);
-    for (let turn = 0; turn < pieces; turn++) {
-      flying.push({ id: nextId++, icon: reward.icon, to: reward.to, from: start, at, turn: turn + group * 2, first: turn === 0 });
-    }
+  kept = together([...kept, ...groups]);
+}
+
+/** Some places only appear when something is on its way to them, for example the thread. */
+async function spotOf(target: FlightTarget): Promise<Spot | null> {
+  if (!places.has(target)) await new Promise((done) => setTimeout(done, 90));
+  // no bag in sight: the keeper puts it in
+  const place = places.get(target) ?? (target === 'bag' ? places.get('keeper') : undefined);
+  return place ? measured(place) : null;
+}
+
+async function takeOff(groups: readonly Reward[], from?: Spot): Promise<void> {
+  const start = from ?? { x: screen.width / 2, y: screen.height * 0.46 };
+  const spots = await Promise.all(groups.map((group) => spotOf(group.to)));
+  const flying = groups.flatMap((group, order): FlyingThing[] => {
+    const at = spots[order];
+    if (!at) return [];
+    return Array.from({ length: piecesFor(group.amount) }, (_, turn) => ({ id: nextId++, icon: group.icon, to: group.to, from: start, at, turn: turn + order * 2, first: turn === 0 }));
   });
   count(
-    wanted.filter((_, group) => !spots[group]).map((reward) => reward.to),
+    groups.filter((_, order) => !spots[order]),
     -1,
   );
   if (flying.length) useFlights.setState((state) => ({ flying: [...state.flying, ...flying] }));

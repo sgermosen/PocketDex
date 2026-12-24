@@ -39,7 +39,8 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
   const plotWidth = Math.max(0, width - left - RIGHT);
   const plotHeight = height - TOP - BOTTOM;
   const band = count ? plotWidth / count : 0;
-  const x = (i: number): number => left + (kind === 'columns' ? band * (i + 0.5) : count > 1 ? (plotWidth * i) / (count - 1) : plotWidth / 2);
+  const x = (i: number): number =>
+    left + (kind === 'columns' ? band * (i + 0.5) : count > 1 ? (plotWidth * i) / (count - 1) : plotWidth / 2);
   const y = (v: number): number => TOP + plotHeight * (1 - v / ticks.at(-1)!);
   const shown = active !== null && active < count ? active : null;
 
@@ -48,16 +49,30 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
     const i = kind === 'columns' ? Math.floor(at / band) : Math.round((at / plotWidth) * (count - 1));
     setActive(i >= 0 && i < count && at >= -8 ? i : null);
   };
-  const reading = (i: number): string => `${places[i]!.long}: ${series.map((s) => `${format(s.values[i]!)} ${s.label}`).join(', ')}`;
+  const reading = (i: number): string =>
+    `${places[i]!.long}: ${series.map((s) => `${format(s.values[i]!)} ${s.label}`).join(', ')}`;
 
   return (
-    <div className="chart" ref={ref} style={{ height }} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setActive(null)}>
+    <div
+      className="chart"
+      ref={ref}
+      style={{ height }}
+      onPointerMove={point}
+      onPointerDown={point}
+      onPointerLeave={() => setActive(null)}
+    >
       {width > 0 && count > 0 && (
         <>
           <svg width={width} height={height} aria-hidden="true">
             {ticks.map((v) => (
               <g key={v}>
-                <line className={v === 0 ? 'chart-base' : 'chart-grid'} x1={left} x2={width - RIGHT} y1={y(v)} y2={y(v)} />
+                <line
+                  className={v === 0 ? 'chart-base' : 'chart-grid'}
+                  x1={left}
+                  x2={width - RIGHT}
+                  y1={y(v)}
+                  y2={y(v)}
+                />
                 <text className="chart-tick" x={left - 8} y={y(v)} dy="0.32em" textAnchor="end">
                   {formatAxis(v)}
                 </text>
@@ -86,7 +101,16 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
             onFocus={() => setActive((i) => i ?? count - 1)}
             onBlur={() => setActive(null)}
           />
-          {shown !== null && <Tooltip place={places[shown]!.long} series={series} index={shown} format={format} x={x(shown)} width={width} />}
+          {shown !== null && (
+            <Tooltip
+              place={places[shown]!.long}
+              series={series}
+              index={shown}
+              format={format}
+              x={x(shown)}
+              width={width}
+            />
+          )}
         </>
       )}
     </div>
@@ -141,7 +165,14 @@ function Lines({ series, x, y, active, top, base }: Plot & { series: readonly Se
   );
 }
 
-function Tooltip({ place, series, index, format, x, width }: {
+function Tooltip({
+  place,
+  series,
+  index,
+  format,
+  x,
+  width,
+}: {
   place: string;
   series: readonly Series[];
   index: number;
@@ -151,7 +182,10 @@ function Tooltip({ place, series, index, format, x, width }: {
 }) {
   const leftSide = x > width / 2;
   return (
-    <div className="chart-tip" style={{ left: x, transform: `translateX(${leftSide ? 'calc(-100% - 12px)' : '12px'})` }}>
+    <div
+      className="chart-tip"
+      style={{ left: x, transform: `translateX(${leftSide ? 'calc(-100% - 12px)' : '12px'})` }}
+    >
       <p className="chart-tip-place">{place}</p>
       {series.map((s) => (
         <p key={s.label} className="chart-tip-row">

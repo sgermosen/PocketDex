@@ -1,0 +1,68 @@
+import { Component, Fragment } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { services } from '../services/index.ts';
+import { Button, Page, SPACE, useText, Wick, Words } from '../ui/index.ts';
+import { codeOf, remember } from './stumbles.ts';
+
+interface CarefulProps {
+  /** Name of the screen, for the note on this phone. */
+  where: string;
+  /** Another way out than trying again. */
+  onHome?: (() => void) | undefined;
+  children: React.ReactNode;
+}
+interface CarefulState {
+  code: string | null;
+  round: number;
+}
+
+/** Catches a mistake of ours, so that one broken page never takes the game away. */
+export class Careful extends Component<CarefulProps, CarefulState> {
+  override state: CarefulState = { code: null, round: 0 };
+
+  static getDerivedStateFromError(error: unknown): Partial<CarefulState> {
+    return { code: codeOf(error) };
+  }
+  override componentDidCatch(error: unknown): void {
+    void remember(services.local, error, { where: this.props.where, version: services.device.version, at: Date.now() });
+  }
+  /** A new round builds the page from scratch instead of going on with broken pieces. */
+  again = (): void => this.setState(({ round }) => ({ code: null, round: round + 1 }));
+
+  override render(): React.ReactNode {
+    const { code, round } = this.state;
+    if (code === null) return <Fragment key={round}>{this.props.children}</Fragment>;
+    return <Tripped code={code} onAgain={this.again} onHome={this.props.onHome} />;
+  }
+}
+
+/** "I tripped. Again?" */
+export function Tripped({ code, onAgain, onHome }: { code: string; onAgain: () => void; onHome?: (() => void) | undefined }) {
+  const t = useText();
+  return (
+    <Page
+      ground="paper"
+      scroll={false}
+      testID="tripped"
+      footer={
+        <>
+          <Button label={t('common.button.tryAgain')} icon="sign-again" size="big" wide onPress={onAgain} testID="tripped-again" />
+          {onHome ? <Button label={t('common.button.home')} icon="home" kind="quiet" wide onPress={onHome} testID="tripped-home" /> : null}
+        </>
+      }
+    >
+      <View style={styles.middle}>
+        <Wick size={190} hurt />
+        <Words kind="title" align="center">
+          {t('shell.tripped.title')}
+        </Words>
+        <Words align="center">{t('shell.tripped.text')}</Words>
+        <Words kind="label" color="soft" align="center" selectable testID="tripped-code">
+          {t('shell.tripped.code', { code })}
+        </Words>
+      </View>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({ middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium } });

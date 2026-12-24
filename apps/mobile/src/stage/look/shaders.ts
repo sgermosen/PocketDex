@@ -4,7 +4,7 @@
  *
  * Uniforms (all vec4):
  *   stage_fog        rgb = light of the fog, a = strongest amount
- *   stage_fog_shape  x = begins at (m), y = strongest at (m), w = time (s)
+ *   stage_fog_shape  x = begins at (m), y = strongest at (m), z = how high the lower colour of the sky reaches (1 = far up), w = time (s)
  *   stage_mist       x = amount, y = height of the feet (m), z = height of the creature (m), w = how far the colours are back, -0.2 to 1.3
  *   stage_glow       rgb = light, a = how much of the surface it covers
  *   stage_rim        rgb = light on the outline, a = prismatic 0-1
@@ -142,15 +142,27 @@ export const mistFragment: ShaderPiece = {
     swirl('_surface.position * 2.2 / max(stage_mist.z, 0.2) + vec3(0.0, -stage_fog_shape.w * 0.10, 0.0)', 'stage_fog_shape.w * 0.45'),
     'highp float stage_middle = clamp(abs(dot(normalize(_surface.normal), _surface.view)), 0.0, 1.0);',
     'stage_middle = stage_middle * stage_middle * stage_middle;',
-    'highp float stage_thick = smoothstep(0.62 - 0.55 * stage_mist.x, 1.15 - 0.55 * stage_mist.x, stage_swirl + 0.25 * stage_mist.x);',
-    '_output_color.rgb = mix(vec3(0.40, 0.51, 0.78), vec3(0.86, 0.93, 1.10), stage_swirl);',
+    'highp float stage_thick = 0.25 * stage_mist.x + 0.75 * smoothstep(0.60 - 0.60 * stage_mist.x, 1.10 - 0.52 * stage_mist.x, stage_swirl + 0.18 * stage_mist.x);',
+    '_output_color.rgb = mix(vec3(0.27, 0.38, 0.70), vec3(0.98, 1.04, 1.18), smoothstep(0.12, 0.88, stage_swirl));',
     '_output_color.a = stage_middle * stage_thick * clamp(stage_mist.x * 1.4, 0.0, 1.0) * 0.78;',
+  ),
+};
+
+/** A low cloud of Mist on a flat sign that always looks at us. Drawn by numbers, because the engine darkens soft edges of pictures. */
+export const cloudFragment: ShaderPiece = {
+  uniforms: vec4('stage_fog_shape'),
+  body: lines(
+    'highp vec2 stage_q = _surface.diffuse_texcoord * 2.0 - 1.0;',
+    swirl('vec3(stage_q * 1.5, 0.0) + _surface.position * 0.7', 'stage_fog_shape.w * 0.5'),
+    '_output_color.rgb = mix(vec3(0.34, 0.45, 0.76), vec3(0.98, 1.03, 1.16), smoothstep(0.15, 0.85, stage_swirl));',
+    '_output_color.a = smoothstep(1.0, 0.05, length(stage_q) + 0.45 * (0.6 - stage_swirl)) * 0.72;',
   ),
 };
 
 /**
  * Ribbon of light that runs up around somebody: a white tip and a long tail. It is a surface piece because the engine measures
- * how much something blooms before the fragment pieces run.
+ * how much something blooms before the fragment pieces run. What cannot be seen is thrown away: the engine makes black light
+ * of an opaque model visible as a pale veil.
  */
 export const ribbonSurface: ShaderPiece = {
   uniforms: vec4('stage_ribbon', 'stage_glow'),
@@ -158,7 +170,9 @@ export const ribbonSurface: ShaderPiece = {
     'highp float stage_way = (_surface.position.y - stage_ribbon.x) / max(stage_ribbon.y, 0.01);',
     'highp float stage_seen = (1.0 - smoothstep(stage_ribbon.z - 0.03, stage_ribbon.z, stage_way)) * smoothstep(stage_ribbon.w, stage_ribbon.w + 0.45, stage_way);',
     'highp float stage_tip = smoothstep(stage_ribbon.z - 0.22, stage_ribbon.z, stage_way);',
-    '_surface.diffuse_color = vec4(step(0.5, stage_ribbon.y) * 4.0, step(0.02, stage_way) * 4.0, step(0.02, stage_seen) * 4.0, 1.0);',
+    'if (stage_seen < 0.01) discard;',
+    '_surface.diffuse_color = vec4(mix(stage_glow.rgb * 1.6, vec3(3.2, 3.0, 2.6), stage_tip), 1.0);',
+    '_surface.alpha = stage_seen;',
   ),
 };
 
@@ -208,8 +222,8 @@ export const skyFragment: ShaderPiece = {
   body: lines(
     'highp vec3 stage_dir = -normalize(_surface.view);',
     'highp float stage_up = stage_dir.y;',
-    'highp vec3 stage_air = mix(stage_fog.rgb, stage_sky_low.rgb, smoothstep(-0.02, 0.20, stage_up));',
-    'stage_air = mix(stage_air, stage_sky_top.rgb, smoothstep(0.08, 0.80, stage_up));',
+    'highp vec3 stage_air = mix(stage_fog.rgb, stage_sky_low.rgb, smoothstep(-0.02, 0.24 * stage_fog_shape.z, stage_up));',
+    'stage_air = mix(stage_air, stage_sky_top.rgb, smoothstep(0.10 * stage_fog_shape.z, 0.80 * stage_fog_shape.z, stage_up));',
     'highp float stage_sunny = max(dot(stage_dir, stage_sun.xyz), 0.0);',
     'stage_air += stage_sun_color.rgb * stage_sun.w * (0.22 * pow(stage_sunny, 5.0) + 0.45 * pow(stage_sunny, 40.0) + 2.2 * smoothstep(0.9975, 0.9990, stage_sunny));',
     // a few long soft clouds

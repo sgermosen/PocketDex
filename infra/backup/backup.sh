@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Encrypted backups of the game database. How to use it: docs/DEPLOYMENT.md, section "Backups and restore".
+# Encrypted backups of the game database. How to use it: infra/README.md, "Backups and restore".
 #
 #   backup loop                 one backup every BACKUP_EVERY_HOURS hours, then the rotation (the container does this)
 #   backup run                  one backup now
@@ -7,6 +7,7 @@
 #   backup list                 show what is there
 #   backup check                fail when the newest backup is too old (health check)
 #   backup restore FILE NEW_DB  restore into a new or empty database and compare it with the backup's own list
+#   backup forget NEW_DB [yes]  before the switch: who has left PGDATABASE since the backup, leaves NEW_DB too
 #   backup switch NEW_DB        put NEW_DB in the place of PGDATABASE; the old one is kept under another name
 #   backup fingerprint          rows and checksum of every table of PGDATABASE
 #
@@ -14,6 +15,7 @@
 # server cannot read older backups. Settings: PGHOST, PGUSER, PGDATABASE, PGPASSWORD_FILE, BACKUP_PUBLIC_KEY_FILE,
 # BACKUP_EVERY_HOURS, BACKUP_KEEP_DAYS, and only for a restore BACKUP_PRIVATE_KEY_FILE.
 set -euo pipefail
+umask 022 # `docker exec` may start programs without one, then everybody could change the files
 
 BACKUP_DIR=${BACKUP_DIR:-/backups}
 BACKUP_EVERY_HOURS=${BACKUP_EVERY_HOURS:-6}
@@ -151,13 +153,29 @@ restore() {
   age --decrypt --identity "$BACKUP_PRIVATE_KEY_FILE" "$file" |
     pg_restore --dbname="$target" --no-owner --no-privileges ${RESTORE_OWNER:+--role="$RESTORE_OWNER"} \
       --single-transaction --exit-on-error
-  sql --dbname="$target" --command='ANALYZE'
+  # without a hint for every system table that only an administrator may look at
+  sql --dbname="$target" --command='SET client_min_messages = error' --command='ANALYZE'
 
   if diff <(grep -v '^#' "$expected") <(PGDATABASE=$target fingerprint) >&2; then
     log info "$target is identical to the backup: $(grep -vc '^#' "$expected") tables, $(awk -F'\t' '!/^#/ { n += $2 } END { print n + 0 }' "$expected") rows"
   else
     die "$target is different from the backup"
   fi
+}
+
+# A backup brings back people who have left since then. As long as the live database is there, it knows who is gone.
+forget() {
+  local target=${1:?which restored database?} sure=${2:-}
+  {
+    echo 'BEGIN;'
+    echo 'CREATE TEMP TABLE here (player_id UUID PRIMARY KEY, delete_after BIGINT);'
+    echo 'COPY here FROM STDIN;'
+    sql --command='COPY (SELECT p.id, a.delete_after FROM players p LEFT JOIN accounts a ON a.player_id = p.id) TO STDOUT'
+    echo '\.'
+    cat "$SQL_DIR/forget.sql"
+    if [[ $sure == yes ]]; then echo 'COMMIT;'; else echo 'ROLLBACK;'; fi
+  } | sql --dbname="$target"
+  if [[ $sure == yes ]]; then echo "Done in $target."; else echo "Nothing is changed yet. When these numbers can be true: forget $target yes"; fi
 }
 
 switch() {
@@ -174,6 +192,6 @@ SQL
 fingerprint() { sql --file="$SQL_DIR/fingerprint.sql"; }
 
 case ${1:-} in
-  loop | run | dump | rotate | list | check | fingerprint | restore | switch) "$@" ;;
+  loop | run | dump | rotate | list | check | fingerprint | restore | forget | switch) "$@" ;;
   *) sed -n '2,/^set -euo/ { /^set/d; s/^# \{0,1\}//; p }' "$0"; exit 2 ;;
 esac

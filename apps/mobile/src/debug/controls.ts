@@ -77,7 +77,12 @@ export const controls = {
   },
   stop: (): void => simulation.stop(),
   turn: (heading: number): void => simulation.turn(heading),
-  move: (mode: WalkMode): Promise<void> => useWorld.getState().start(mode),
+  /** Changes the way to walk. For guests it is allowed first, as a grown-up would do in the parent area. */
+  move(mode: WalkMode): Promise<void> {
+    const { modes } = useGame.getState().player.safety;
+    if (!modes[mode]) controls.run({ type: 'safety.update', patch: { modes: { ...modes, [mode]: true } } }, { parent: true });
+    return useWorld.getState().start(mode);
+  },
   /** Places a globe where the pretend phone is. With the development server around it is a whole invented town. */
   async place(radiusM: number = BALANCE.reach.defaultGlobeM): Promise<void> {
     controls.parent(true);

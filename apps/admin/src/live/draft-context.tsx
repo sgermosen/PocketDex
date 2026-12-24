@@ -2,10 +2,11 @@
  * The unpublished changes to the running game. They survive a change of the page and a reload of the tab,
  * and they are put on top of whatever somebody else publishes meanwhile.
  */
+
+import { rawContent } from '@game/content';
+import type { LiveConfig } from '@game/core';
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { LiveConfig } from '@game/core';
-import { rawContent } from '@game/content';
 import { useClient, useSession } from '../api/context.tsx';
 import type { Loaded } from '../hooks/use-load.ts';
 import { useLoad } from '../hooks/use-load.ts';
@@ -71,7 +72,10 @@ export function DraftProvider({ children }: { children: ReactNode }) {
     else sessionStorage.removeItem(key);
   }, [draft, key, unsaved]);
 
-  const edit = useCallback((change: (old: LiveConfig) => LiveConfig) => setDraft((old) => old && { ...old, mine: change(old.mine) }), []);
+  const edit = useCallback(
+    (change: (old: LiveConfig) => LiveConfig) => setDraft((old) => old && { ...old, mine: change(old.mine) }),
+    [],
+  );
   const discard = useCallback(() => setDraft((old) => old && { ...old, mine: old.base }), []);
   const api = useMemo<DraftApi>(
     () => ({ load, draft: draft?.mine, published: draft?.base, changes, edit, discard, accept }),

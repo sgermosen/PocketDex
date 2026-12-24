@@ -32,7 +32,8 @@ export function drawHouse(to: HouseMeshes, site: HouseSite, p: Palette, detail: 
 export function costOf(site: HouseSite, detail: Detail): number {
   const n = site.p.length / 2;
   if (site.cottage) return [64 + 2 * n + 4 * (MOST_WINDOWS + 1), 18, 6][detail]!;
-  return [290 + 8 * n, 6 * n, 3 * n][detail]!;
+  // windows on all sides, a door, a garden with bushes or chimneys on the roof
+  return [4 * Math.min(80, 26 + (site.box.halfU + site.box.halfV) * 0.9 + n) + 84 + 8 * n, 6 * n, 3 * n][detail]!;
 }
 
 function cottage(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {

@@ -1,7 +1,8 @@
 /** All creatures with filters. The filters are part of the address, so a list can be shared as a link. */
-import { useEffect, useMemo, useState } from 'react';
+
 import type { Species } from '@game/core';
 import { ELEMENTS, MOODS, RARITIES } from '@game/core';
+import { useEffect, useMemo, useState } from 'react';
 import { setQuery, usePlace } from '../../hooks/use-route.ts';
 import { homeOf, title } from '../../lib/names.ts';
 import { RarityName } from '../../parts/rarity.tsx';
@@ -25,7 +26,8 @@ let lastList: string | undefined;
 export const lastCreatureList = (): string | undefined => lastList;
 
 const homeId = (s: Species): string => s.eventId ?? s.realm;
-const wordsOf = (s: Species): string => [s.name, s.id, s.no, s.moment, s.mischief, s.gift, s.askTogether, s.trick.name].join(' ').toLowerCase();
+const wordsOf = (s: Species): string =>
+  [s.name, s.id, s.no, s.moment, s.mischief, s.gift, s.askTogether, s.trick.name].join(' ').toLowerCase();
 
 export function findCreatures(species: readonly Species[], filters: Filters): Species[] {
   const words = (filters.q ?? '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -39,7 +41,10 @@ export function findCreatures(species: readonly Species[], filters: Filters): Sp
   );
 }
 
-const orAll = (values: readonly string[]): Array<Option<string>> => [{ value: '', label: t.all }, ...values.map((value) => ({ value, label: title(value) }))];
+const orAll = (values: readonly string[]): Array<Option<string>> => [
+  { value: '', label: t.all },
+  ...values.map((value) => ({ value, label: title(value) })),
+];
 
 export function CreatureTable({ raw, linkTo }: BrowserProps) {
   const { query } = usePlace();
@@ -53,7 +58,12 @@ export function CreatureTable({ raw, linkTo }: BrowserProps) {
   });
   const homes = [...raw.realms, ...raw.events].map((h) => ({ value: h.id, label: h.name }));
   const select = (filter: 'home' | 'element' | 'mood' | 'rarity', options: Array<Option<string>>) => (
-    <SelectField label={t[filter]} value={filters[filter] ?? ''} options={options} onChange={(value) => setQuery({ [filter]: value || undefined })} />
+    <SelectField
+      label={t[filter]}
+      value={filters[filter] ?? ''}
+      options={options}
+      onChange={(value) => setQuery({ [filter]: value || undefined })}
+    />
   );
   const columns: Array<Column<Species>> = [
     { key: 'no', title: t.number, number: true, width: '64px', cell: (s) => <span className="muted">{s.no}</span> },
@@ -97,7 +107,13 @@ export function CreatureTable({ raw, linkTo }: BrowserProps) {
       </div>
       <Card flush>
         {rows.length ? (
-          <Table caption={t.tabs.creatures} columns={columns} rows={rows} rowKey={(s) => s.id} href={(s) => linkTo(['creatures', s.id])} />
+          <Table
+            caption={t.tabs.creatures}
+            columns={columns}
+            rows={rows}
+            rowKey={(s) => s.id}
+            href={(s) => linkTo(['creatures', s.id])}
+          />
         ) : (
           <Empty
             icon="search"

@@ -94,15 +94,19 @@ export class Accounts {
     }
   }
 
-  private async open(
+  /**
+   * A new grown-up, in a new family or with the invitation `code` in an existing one. `confirmed` is only for accounts
+   * that we make ourselves (cli/seed-demo.ts): everybody else gets a mail with a link.
+   */
+  async open(
     t: Tx,
-    request: RegisterRequest,
-    spec: { email: string; passwordHash: string; code: string | null },
+    { nickname, avatar, locale }: Pick<RegisterRequest, 'nickname' | 'avatar' | 'locale'>,
+    spec: { email: string; passwordHash: string; code: string | null; confirmed?: boolean },
     visitor: Visitor,
   ): Promise<SessionInfo> {
     const { base, devices, players, families, sessions } = this.p;
-    const { nickname, avatar, locale } = request;
-    const { email, passwordHash, code } = spec;
+    const { email, passwordHash, code, confirmed = false } = spec;
+    const now = base.clock.now();
     const familyId =
       code === null ? await families.create(t, nickname.split(' ').at(-1)!) : await this.takeInvite(t, code);
     const family = await families.lock(t, familyId);
@@ -113,14 +117,15 @@ export class Accounts {
       profile: { nickname, avatar, locale, ageBand: 'adult' },
     });
     const { count } = await t.query(
-      `INSERT INTO accounts (player_id, email_hash, email_enc, password_hash, terms_at, created_at)
-       VALUES ($1, $2, $3, $4, $5, $5) ON CONFLICT (email_hash) DO NOTHING`,
+      `INSERT INTO accounts (player_id, email_hash, email_enc, password_hash, verified_at, terms_at, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $6) ON CONFLICT (email_hash) DO NOTHING`,
       [
         row.id,
         base.lookup.hash('email', email),
         base.vault.seal(email, emailContext(row.id)),
         passwordHash,
-        base.clock.now(),
+        confirmed ? now : null,
+        now,
       ],
     );
     if (count === 0) throw refuse('emailTaken');
@@ -129,7 +134,7 @@ export class Accounts {
       await players.save(t, row);
       await this.p.notices.send(t, { topic: 'family', family: familyId });
     }
-    await this.sendVerification(t, { id: row.id, email, locale });
+    if (!confirmed) await this.sendVerification(t, { id: row.id, email, locale });
     await devices.remember(t, visitor.deviceId, visitor.platform);
     return sessions.create(t, { id: row.id, role: 'adult' }, visitor.deviceId);
   }

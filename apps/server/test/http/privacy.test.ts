@@ -24,7 +24,7 @@ describe('findPlace', () => {
 
   it.each([
     [{ meters: 400, ms: 300_000, ring: 1, timing: 0.123456 }],
-    [{ email: 'lat@example.com', latest: 1, platform: 'ios', relation: 2, translation: 'x', location_free: undefined }.latest],
+    [{ email: 'lat@example.com', latest: 1, platform: 'ios', relation: 2, translation: 'x', capacity: 3 }],
     [{ quality: 0.98765, scores: [0.12345, 0.98765] }],
     [{ version: '1.2.3', text: 'level 3.5, 4.5 stars' }],
     [null],
@@ -73,10 +73,11 @@ describe('every route', () => {
     await parent.send('PATCH', '/v1/family', { name: 'Secret Garden', lat: 52.520008 });
     await parent.call('GET /v1/atlas/12/:x/:y', { params: { x: '2200', y: '1343' } });
     await parent.send('GET', '/v1/unknown/52.520008?x=Hauptstrasse');
-    const log = world.log.join('\n');
+    const lines = world.log.map((l) => JSON.parse(l) as { route?: string; network?: string; time?: number });
+    // the time could contain the number of the tile by chance
+    const log = lines.map(({ time: _, ...line }) => JSON.stringify(line)).join('\n');
     expect(log).toContain('/v1/atlas/12/:x/:y');
     for (const secret of ['Secret Garden', '52.520008', 'Hauptstrasse', '2200', '1343', parent.session!.token, parent.session!.secret, parent.address]) expect(log).not.toContain(secret);
-    const lines = world.log.map((l) => JSON.parse(l) as { route?: string; network?: string; reqId?: string });
     // a region pack is not even connected with a network or a request
     for (const line of lines.filter((l) => l.route?.startsWith('/v1/atlas'))) expect(line).not.toHaveProperty('network');
     expect(lines.find((l) => l.route === '/v1/family')?.network).toMatch(/\.0\/24$/);

@@ -5,8 +5,6 @@
  */
 import type { JWSTransactionDecodedPayload } from '@apple/app-store-server-library';
 import {
-  AppStoreServerAPIClient,
-  Environment,
   InAppOwnershipType,
   NotificationTypeV2,
   SignedDataVerifier,
@@ -15,11 +13,12 @@ import {
   VerificationStatus,
 } from '@apple/app-store-server-library';
 import type { ExpectedPurchase, StoreNotice, StoreVerdict, StoreVerifier } from '../adapters.ts';
+import type { Fetch } from '../integrity/google-api.ts';
+import type { AppleApiKey, StoreEnvironment } from './apple-api.ts';
+import { createAppleApi, ENVIRONMENT } from './apple-api.ts';
 import { APPLE_ROOTS } from './apple-roots.ts';
 import type { Refused } from './verdicts.ts';
 import { later, refuse, sameId } from './verdicts.ts';
-
-export type StoreEnvironment = 'production' | 'sandbox';
 
 export interface AppleStoreOptions {
   bundleId: string;
@@ -28,17 +27,18 @@ export interface AppleStoreOptions {
   /** Accepted environments. App Review buys in the sandbox, with the same app that families get. */
   storeEnvironments: StoreEnvironment[];
   /** Key of the App Store Server API. With it, a purchase is also looked up, which shows refunds since it was signed. */
-  api?: { issuerId: string; keyId: string; privateKey: string };
+  api?: AppleApiKey;
 }
 
 /** Replaced in tests. */
 export interface AppleStoreTools {
   /** PEM texts of other trusted roots. */
   roots?: string[];
-  /** Ask Apple whether its signing certificates were withdrawn, and use today's date for their validity. */
+  /** Ask Apple whether it still stands behind the certificates that signed a receipt. */
   onlineChecks?: boolean;
-  /** Returns the transaction as signed by Apple now, or undefined when there is none. */
-  lookUp?: (transactionId: string, environment: StoreEnvironment) => Promise<string | undefined>;
+  /** For the App Store Server API. */
+  fetch?: Fetch;
+  now?: () => number;
 }
 
 export interface AppleStore extends StoreVerifier {
@@ -57,44 +57,50 @@ export interface AppleTransaction {
   revokedAt?: number;
 }
 
-const ENVIRONMENT = { production: Environment.PRODUCTION, sandbox: Environment.SANDBOX } as const;
 const ONE_TIME: readonly unknown[] = [Type.CONSUMABLE, Type.NON_CONSUMABLE, Type.NON_RENEWING_SUBSCRIPTION];
-
 /** Content must be taken back. */
 const TAKE_BACK: readonly unknown[] = [NotificationTypeV2.REFUND, NotificationTypeV2.REVOKE];
 /** Content must be there: a payment, or a refund that Apple took back. */
 const GIVE: readonly unknown[] = [NotificationTypeV2.ONE_TIME_CHARGE, NotificationTypeV2.REFUND_REVERSED];
-
-const derOf = (pem: string): Buffer => Buffer.from(pem.replace(/-----[A-Z ]+-----|\s/g, ''), 'base64');
-
 /** The text was signed by Apple, but for another environment (sandbox data carries no app id). */
 const TRY_NEXT: readonly VerificationStatus[] = [
   VerificationStatus.INVALID_ENVIRONMENT,
   VerificationStatus.INVALID_APP_IDENTIFIER,
 ];
+/** A grown-up is waiting in front of the shop. */
+const LOOK_UP_PATIENCE_MS = 4_000;
+
+/** The signature is good, but Apple's certificate service does not (or not now) stand behind the certificate. */
+class Unconfirmed extends Error {}
+
+const derOf = (pem: string): Buffer => Buffer.from(pem.replace(/-----[A-Z ]+-----|\s/g, ''), 'base64');
 
 export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTools = {}): AppleStore {
-  if (!options.storeEnvironments.length) throw new Error('No App Store environment is accepted (APPLE_STORE_ENVS)');
-  if (options.storeEnvironments.includes('production') && !options.appId) {
+  const { bundleId, appId, storeEnvironments } = options;
+  if (!storeEnvironments.length) throw new Error('No App Store environment is accepted (APPLE_STORE_ENVS)');
+  if (storeEnvironments.includes('production') && !appId) {
     throw new Error('The numeric App Store id of the app is needed to check production purchases (APPLE_APP_ID)');
   }
   const roots = (tools.roots ?? APPLE_ROOTS.map((r) => r.pem)).map(derOf);
-  const verifiers = new Map(
-    options.storeEnvironments.map((e) => [
-      e,
-      new SignedDataVerifier(roots, tools.onlineChecks ?? true, ENVIRONMENT[e], options.bundleId, options.appId),
-    ]),
-  );
-  const lookUpSigned = tools.lookUp ?? (options.api ? createLookUp(options, options.api) : undefined);
+  const verifiers = (online: boolean) =>
+    new Map(storeEnvironments.map((e) => [e, new SignedDataVerifier(roots, online, ENVIRONMENT[e], bundleId, appId)]));
+  const signature = verifiers(false);
+  const certificates = tools.onlineChecks === false ? undefined : verifiers(true);
+  const shared = { ...(tools.fetch ? { fetch: tools.fetch } : {}), ...(tools.now ? { now: tools.now } : {}) };
+  const api = options.api ? createAppleApi({ bundleId, key: options.api, ...shared }) : undefined;
 
   /** Tries the accepted environments one after the other; the signed text itself says which one is right. */
   async function decode<T>(
     read: (verifier: SignedDataVerifier) => Promise<T>,
-  ): Promise<{ value: T; verifier: SignedDataVerifier; environment: StoreEnvironment }> {
+  ): Promise<{ value: T; environment: StoreEnvironment }> {
     let last: unknown;
-    for (const [environment, verifier] of verifiers) {
+    for (const [environment, verifier] of signature) {
       try {
-        return { value: await read(verifier), verifier, environment };
+        const value = await read(verifier);
+        // asked separately, so that a hiccup of Apple's certificate service never looks like a forged receipt
+        const online = certificates?.get(environment);
+        if (online) await read(online).catch((cause: unknown) => Promise.reject(new Unconfirmed('', { cause })));
+        return { value, environment };
       } catch (error) {
         if (!(error instanceof VerificationException) || !TRY_NEXT.includes(error.status)) throw error;
         last = error;
@@ -115,10 +121,42 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
     return null;
   }
 
-  async function lookUpNow(id: string, environment: StoreEnvironment): Promise<JWSTransactionDecodedPayload | null> {
-    const jws = await lookUpSigned?.(id, environment);
-    const verifier = verifiers.get(environment);
-    return jws && verifier ? verifier.verifyAndDecodeTransaction(jws) : null;
+  /** The transaction as Apple knows it now. */
+  async function current(id: string, environment: StoreEnvironment): Promise<JWSTransactionDecodedPayload | null> {
+    const jws = await api?.transaction(id, environment);
+    return jws ? ((await signature.get(environment)?.verifyAndDecodeTransaction(jws)) ?? null) : null;
+  }
+
+  async function read(signedPayload: string): Promise<StoreNotice[]> {
+    const { value: message, environment } = await decode((v) => v.verifyAndDecodeNotification(signedPayload));
+    const type = message.notificationType;
+    const kind = TAKE_BACK.includes(type) ? 'refund' : GIVE.includes(type) ? 'purchase' : undefined;
+    const inner = message.data?.signedTransactionInfo;
+    if (!kind || !inner) return [];
+    const t = await signature.get(environment)?.verifyAndDecodeTransaction(inner);
+    if (!t?.transactionId || (kind === 'purchase' && t.revocationDate !== undefined)) return [];
+    return [
+      {
+        kind,
+        transactionId: t.transactionId,
+        ...(t.appAccountToken ? { orderId: t.appAccountToken.toLowerCase() } : {}),
+        ...(t.productId ? { productId: t.productId } : {}),
+      },
+    ];
+  }
+
+  async function refundsSince(since: number): Promise<StoreNotice[]> {
+    const refunds = new Map<string, StoreNotice>();
+    for (const environment of storeEnvironments) {
+      for (const signed of (await api?.refunds(since, environment)) ?? []) {
+        for (const notice of await read(signed)) {
+          // Apple may have taken the refund back since then; that must not cost the family its content again
+          const now = await current(notice.transactionId, environment);
+          if (now?.revocationDate !== undefined) refunds.set(notice.transactionId, notice);
+        }
+      }
+    }
+    return [...refunds.values()];
   }
 
   return {
@@ -132,10 +170,9 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
         if (wrong) return wrong;
         const transactionId = transaction.transactionId ?? '';
         // the text from the phone may be older than a refund; a store that does not answer must not stop a paid order
-        const fresh = await lookUpNow(transactionId, environment).catch(() => null);
+        const fresh = await within(LOOK_UP_PATIENCE_MS, current(transactionId, environment));
         if (fresh?.revocationDate !== undefined) return refuse('purchase was refunded');
-        const purchasedAt = transaction.purchaseDate ?? 0;
-        return { ok: true, transactionId, environment, purchasedAt };
+        return { ok: true, transactionId, environment, purchasedAt: transaction.purchaseDate ?? 0 };
       } catch (error) {
         return explain(error);
       }
@@ -144,30 +181,19 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
     async notification({ body }): Promise<StoreNotice[]> {
       const signed = (body as { signedPayload?: unknown } | null)?.signedPayload;
       if (typeof signed !== 'string') throw new Error('App Store notification without signedPayload');
-      const { value: message, verifier } = await decode((v) => v.verifyAndDecodeNotification(signed));
-      const kind = TAKE_BACK.includes(message.notificationType)
-        ? 'refund'
-        : GIVE.includes(message.notificationType)
-          ? 'purchase'
-          : undefined;
-      const inner = message.data?.signedTransactionInfo;
-      if (!kind || !inner) return [];
-      const t = await verifier.verifyAndDecodeTransaction(inner);
-      if (!t.transactionId || (kind === 'purchase' && t.revocationDate !== undefined)) return [];
-      return [
-        {
-          kind,
-          transactionId: t.transactionId,
-          ...(t.appAccountToken ? { orderId: t.appAccountToken.toLowerCase() } : {}),
-          ...(t.productId ? { productId: t.productId } : {}),
-        },
-      ];
+      try {
+        return await read(signed);
+      } catch (error) {
+        throw new Error(`App Store notification refused: ${explain(error).reason}`, { cause: error });
+      }
     },
 
+    ...(api ? { refundsSince } : {}),
+
     async lookUp(transactionId) {
-      if (!lookUpSigned) throw new Error('Looking up purchases needs the App Store Server API key (APPLE_API_*)');
-      for (const environment of options.storeEnvironments) {
-        const t = await lookUpNow(transactionId, environment);
+      if (!api) throw new Error('Looking up purchases needs the App Store Server API key (APPLE_API_*)');
+      for (const environment of storeEnvironments) {
+        const t = await current(transactionId, environment);
         if (!t?.transactionId || !t.productId) continue;
         return {
           transactionId: t.transactionId,
@@ -183,11 +209,19 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
   };
 }
 
+/** null when the work fails or takes too long. */
+async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(resolve, ms, null);
+  });
+  return Promise.race([work.catch(() => null), late]).finally(() => clearTimeout(timer));
+}
+
 function explain(error: unknown): Refused {
+  if (error instanceof Unconfirmed) return later('Apple does not confirm its certificate right now');
   if (error instanceof VerificationException) {
     switch (error.status) {
-      case VerificationStatus.RETRYABLE_VERIFICATION_FAILURE:
-        return later('Apple cannot be reached to check its certificates');
       case VerificationStatus.INVALID_APP_IDENTIFIER:
         return refuse('receipt belongs to another app');
       case VerificationStatus.INVALID_ENVIRONMENT:
@@ -197,24 +231,4 @@ function explain(error: unknown): Refused {
     }
   }
   return refuse('receipt cannot be read');
-}
-
-/** Transaction not found, or an id that this environment does not know. */
-const UNKNOWN_TRANSACTION = [400, 404];
-
-function createLookUp(options: AppleStoreOptions, api: NonNullable<AppleStoreOptions['api']>) {
-  const clients = new Map(
-    options.storeEnvironments.map((e) => [
-      e,
-      new AppStoreServerAPIClient(api.privateKey, api.keyId, api.issuerId, options.bundleId, ENVIRONMENT[e]),
-    ]),
-  );
-  return async (transactionId: string, environment: StoreEnvironment): Promise<string | undefined> => {
-    try {
-      return (await clients.get(environment)?.getTransactionInfo(transactionId))?.signedTransactionInfo;
-    } catch (error) {
-      if (UNKNOWN_TRANSACTION.includes((error as { httpStatusCode?: number }).httpStatusCode ?? 0)) return undefined;
-      throw error;
-    }
-  };
 }

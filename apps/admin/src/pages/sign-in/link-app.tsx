@@ -1,7 +1,10 @@
 /** Links an authenticator app and shows the recovery codes once. Used on the first visit and on the account page. */
+
+import type { RouteReply } from '@game/core';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useClient, useSession } from '../../api/context.tsx';
+import type { Loaded } from '../../hooks/use-load.ts';
 import { useLoad } from '../../hooks/use-load.ts';
 import { Button } from '../../ui/button.tsx';
 import { CopyButton } from '../../ui/copy.tsx';
@@ -14,10 +17,24 @@ import { t } from './texts.ts';
 /** 'JBSWY3DPEHPK3PXP' -> 'JBSW Y3DP EHPK 3PXP' */
 const inGroups = (secret: string): string => secret.replace(/(.{4})(?=.)/g, '$1 ');
 
-export function LinkApp({ onLinked }: { onLinked: (recoveryCodes: string[]) => void }) {
+type NewKey = RouteReply<'POST /admin/api/otp/setup'>;
+
+/** Every request makes another key and the last one counts, so there must be only one, however often React asks. */
+function useNewKey(): Loaded<NewKey> {
   const client = useClient();
-  // Every call makes a new key, so it is asked for only once per visit of this step.
-  const setup = useLoad('otp-setup', () => client.call('POST /admin/api/otp/setup'));
+  const request = useRef<Promise<NewKey>>(undefined);
+  return useLoad('otp-setup', () => {
+    request.current ??= client.call('POST /admin/api/otp/setup').catch((error: unknown) => {
+      request.current = undefined;
+      throw error;
+    });
+    return request.current;
+  });
+}
+
+export function LinkApp({ onLinked }: { onLinked: (recoveryCodes: string[]) => void }) {
+  const setup = useNewKey();
+  const client = useClient();
   const [code, setCode] = useState('');
   const { busy, failure, run } = useAction();
   const digits = code.replace(/\s/g, '');
@@ -94,7 +111,11 @@ export function RecoveryCodes({ codes, done, onDone }: { codes: readonly string[
         ))}
       </ol>
       <div className="row row-wrap">
-        <Button small icon="download" onClick={() => download('recovery-codes.txt', t.codesFile(email) + codes.join('\n') + '\n')}>
+        <Button
+          small
+          icon="download"
+          onClick={() => download('recovery-codes.txt', t.codesFile(email) + codes.join('\n') + '\n')}
+        >
           {t.codesDownload}
         </Button>
         <CopyButton text={codes.join('\n')} label={t.codesCopy} />

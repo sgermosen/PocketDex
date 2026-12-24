@@ -61,7 +61,8 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
   const now = (): number => realNow() + offset;
   // The globe sleeps at night, and tests run at any hour. So it is three in the afternoon where this phone lives.
   let tz = Math.round((15 * HOUR - (realNow() % (24 * HOUR))) / 900_000) * 15;
-  if (tz <= -12 * 60) tz += 24 * 60;
+  // no place on Earth is further away than this, and the server knows it
+  if (tz > 12 * 60) tz -= 24 * 60;
 
   function sendFix(speed: number): void {
     fixListeners.emit({ ...place, accuracyM: 6, speed, t: now() });

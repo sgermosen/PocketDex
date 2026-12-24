@@ -6,6 +6,7 @@ import { Words } from '../text/Words.tsx';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { RibbonTitle } from './RibbonTitle.tsx';
+import { useRoom } from './room.ts';
 
 export interface ScreenHeaderProps {
   title: string;
@@ -21,6 +22,7 @@ export interface ScreenHeaderProps {
 /** Way back, name of the place, one action. */
 export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }: ScreenHeaderProps) {
   const { grownUp } = useTheme();
+  const { heading } = useRoom();
   const t = useText();
   return (
     <View style={styles.row}>
@@ -28,11 +30,11 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
         {onBack ? <IconButton icon={backSign === 'back' ? 'sign-back' : 'sign-close'} label={t(backSign === 'back' ? 'common.button.back' : 'common.button.close')} onPress={onBack} feeling="back" testID="back" /> : null}
       </View>
       {grownUp ? (
-        <Words kind="title" lines={1} align="center" style={styles.plain}>
+        <Words ref={heading} kind="title" lines={1} align="center" style={styles.plain}>
           {title}
         </Words>
       ) : (
-        <RibbonTitle title={title} {...(icon ? { icon } : {})} />
+        <RibbonTitle ref={heading} title={title} {...(icon ? { icon } : {})} />
       )}
       <View style={[styles.side, styles.right]}>{action}</View>
     </View>

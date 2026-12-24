@@ -1,0 +1,279 @@
+import type { SyncRequest } from '@game/core';
+import { DEFAULT_LIVE } from '@game/core';
+import { describe, expect, it, vi } from 'vitest';
+import { NetError } from '../src/contracts/services.ts';
+import { Phone } from './support/phone.ts';
+import { settled } from './support/time.ts';
+
+const sync = 'POST /v1/player/sync';
+const family = async (): Promise<Phone> => {
+  const phone = new Phone();
+  await phone.signIn();
+  phone.run({ type: 'outing.start', together: true });
+  await phone.time.pass(5_000);
+  return phone;
+};
+/** Ids of all commands, letter by letter. */
+const ids = (phone: Phone): string[][] => phone.server.requests.filter((r) => r.route === sync).map((r) => (r.body as SyncRequest).commands.map((c) => c.id));
+
+describe('sending what was played', () => {
+  it('plays at once and tells the server a moment later', async () => {
+    const phone = await family();
+    const before = phone.server.count(sync);
+    expect(phone.run({ type: 'flag', key: 'onboarded', value: 1 }).ok).toBe(true);
+    expect(phone.player.flags.onboarded).toBe(1);
+    expect(phone.server.state.flags.onboarded).toBeUndefined();
+    expect(phone.store.sync).toBe('waiting');
+    await phone.time.pass(2_000);
+    expect(phone.server.count(sync)).toBe(before + 1);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.store.sync).toBe('synced');
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('collects a walk and sends it in one letter', async () => {
+    const phone = await family();
+    const before = phone.server.count(sync);
+    for (let i = 0; i < 11; i++) {
+      phone.walk(6);
+      await phone.time.pass(5_000);
+    }
+    expect(phone.server.count(sync)).toBe(before);
+    await phone.time.pass(10_000);
+    expect(phone.server.count(sync)).toBe(before + 1);
+    expect(phone.server.state.stats.meters).toBeCloseTo(66, 5);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('keeps the order, also when a letter is under way', async () => {
+    const phone = await family();
+    let answer = (): void => undefined;
+    phone.server.before = () => new Promise<void>((go) => (answer = go));
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    phone.run({ type: 'outing.end' });
+    phone.run({ type: 'outing.start', together: false });
+    phone.server.before = () => undefined;
+    answer();
+    await phone.time.pass(5_000);
+    expect(phone.server.letters.flat().filter((type) => type !== 'tick')).toEqual(['outing.start', 'flag', 'outing.end', 'outing.start']);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('puts at most 500 commands into a letter', async () => {
+    const phone = await family();
+    phone.server.online = false;
+    for (let i = 0; i < 620; i++) phone.run({ type: 'flag', key: 'onboarded', value: i });
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(100);
+    expect(phone.server.letters.slice(-2).map((l) => l.length)).toEqual([500, 120]);
+    expect(phone.server.state.flags.onboarded).toBe(619);
+    expect(phone.agrees).toBe(true);
+  });
+});
+
+describe('without network', () => {
+  it('plays on, tries again more and more rarely and sends everything in the end', async () => {
+    const phone = await family();
+    phone.server.online = false;
+    phone.game.showSync();
+    expect(phone.store.sync).toBe('offline');
+    let attempts = 0;
+    phone.server.net.call = ((call) =>
+      ((...args: Parameters<typeof call>) => {
+        attempts++;
+        return call(...args);
+      }) as typeof call)(phone.server.net.call);
+
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    phone.walk(50);
+    await phone.time.pass(60_000);
+    const inTheFirstMinute = attempts;
+    expect(inTheFirstMinute).toBeGreaterThan(2);
+    expect(inTheFirstMinute).toBeLessThan(6);
+    await phone.time.pass(30 * 60_000);
+    expect(attempts).toBeLessThan(20);
+    expect(phone.player.stats.meters).toBeCloseTo(50, 5);
+
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(10);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.store.sync).toBe('synced');
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('remembers what was not sent when the app is closed', async () => {
+    const phone = await family();
+    phone.server.online = false;
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    phone.walk(80);
+    await phone.game.settle();
+    await phone.restart();
+    expect(phone.store.phase).toBe('playing');
+    expect(phone.player.stats.meters).toBeCloseTo(80, 5);
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(10);
+    expect(phone.server.state.stats.meters).toBeCloseTo(80, 5);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('waits as long as the server asks for', async () => {
+    const phone = await family();
+    phone.server.before = () => {
+      throw new NetError('busy', 'Later please', 429, 90);
+    };
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    const before = phone.server.count(sync);
+    await phone.time.pass(89_000);
+    expect(phone.server.count(sync)).toBe(before);
+    phone.server.before = () => undefined;
+    await phone.time.pass(2_000);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+  });
+});
+
+describe('when phone and server disagree', () => {
+  it('never lets a command count twice when an answer gets lost', async () => {
+    const phone = await family();
+    phone.server.loseReplies = 1;
+    phone.walk(100);
+    phone.game.sendSoon(0);
+    await phone.time.pass(20_000);
+    const letters = ids(phone);
+    expect(letters.at(-1)).toEqual(letters.at(-2));
+    expect(phone.server.state.stats.meters).toBeCloseTo(100, 5);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('takes over the version of the server and runs what is still waiting on top', async () => {
+    const phone = await family();
+    // a grown-up has sent a present, seen by nobody here
+    phone.server.change((state) => ({ ...state, wallet: { ...state.wallet, buttons: 900 } }));
+    let answer = (): void => undefined;
+    phone.server.before = () => new Promise<void>((go) => (answer = go));
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    // played while the letter was under way
+    phone.walk(60);
+    phone.server.before = () => undefined;
+    answer();
+    await settled();
+    expect(phone.player.wallet.buttons).toBe(900);
+    expect(phone.player.flags.onboarded).toBe(1);
+    expect(phone.player.stats.meters).toBeCloseTo(60, 5);
+    await phone.time.pass(60_000);
+    expect(phone.server.state.stats.meters).toBeCloseTo(60, 5);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('gives way when the server refuses a command', async () => {
+    const phone = await family();
+    // the outing was ended on another phone
+    phone.server.change((state) => ({ ...state, outing: null }));
+    phone.walk(500);
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(3_000);
+    expect(phone.player.outing).toBeNull();
+    expect(phone.player.stats.meters).toBe(0);
+    expect(phone.player.flags.onboarded).toBe(1);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('finds the one command that spoils a letter and saves all others', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const phone = await family();
+    phone.server.before = (_, body) => {
+      const commands = (body as SyncRequest | undefined)?.commands ?? [];
+      if (commands.some((c) => c.cmd.type === 'flag' && c.cmd.value === 13)) throw new NetError('invalid', 'cannot be read', 400);
+    };
+    phone.server.online = false;
+    for (let i = 0; i < 40; i++) phone.run({ type: 'flag', key: i === 13 ? 'onboarded' : 'tip:map', value: i });
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(100);
+    expect(phone.server.state.flags['tip:map']).toBe(39);
+    expect(phone.server.state.flags.onboarded).toBeUndefined();
+    expect(phone.store.sync).toBe('synced');
+    expect(phone.agrees).toBe(true);
+    expect(quiet).toHaveBeenCalledOnce();
+    quiet.mockRestore();
+  });
+
+  it('stops asking when the session is not valid any more, and goes on after signing in again', async () => {
+    const phone = await family();
+    phone.server.before = () => {
+      throw new NetError('session', 'unknown session', 401);
+    };
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    const before = phone.server.count(sync);
+    await phone.time.pass(60 * 60_000);
+    expect(phone.server.count(sync)).toBe(before);
+    phone.server.before = () => undefined;
+    await phone.game.join(phone.server.state.id, 'load', async () => undefined);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('follows new settings of the game', async () => {
+    const phone = await family();
+    phone.server.live = { ...DEFAULT_LIVE, version: 4, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } };
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    expect(phone.store.content.live.version).toBe(4);
+    // also after a restart without network
+    await phone.game.settle();
+    phone.server.online = false;
+    await phone.restart();
+    expect(phone.store.content.live.multipliers.xp).toBe(2);
+  });
+});
+
+describe('things that only the server can do', () => {
+  it('sends what is waiting first and shows the result at once', async () => {
+    const phone = await family();
+    phone.server.routes['POST /v1/gifts'] = () => {
+      phone.server.change((state) => ({ ...state, wallet: { ...state.wallet, buttons: state.wallet.buttons - 10 } }));
+      return { ok: true };
+    };
+    const { buttons } = phone.player.wallet;
+    phone.walk(30);
+    await phone.store.onServer(() => phone.server.net.call('POST /v1/gifts', { body: {} } as never));
+    expect(phone.server.state.stats.meters).toBeCloseTo(30, 5);
+    expect(phone.player.wallet.buttons).toBe(buttons - 10);
+    expect(phone.agrees).toBe(true);
+  });
+
+  it('takes over a player that comes with the answer', async () => {
+    const phone = await family();
+    phone.server.routes['POST /v1/shop/orders/:id/confirm'] = () => {
+      phone.server.change((state) => ({ ...state, wallet: { ...state.wallet, thread: 555 } }));
+      return { order: { status: 'granted' }, player: phone.server.view() };
+    };
+    const before = phone.server.requests.length;
+    await phone.store.onServer(() => phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never));
+    expect(phone.player.wallet.thread).toBe(555);
+    expect(phone.server.requests.length).toBe(before + 1);
+  });
+
+  it('leaves this player alone when the answer is about somebody else', async () => {
+    const phone = await family();
+    const mine = phone.player.id;
+    phone.server.routes['POST /v1/shop/orders/:id/confirm'] = () => ({ player: { ...phone.server.view(), state: { ...phone.server.state, id: 'a-child', wallet: { buttons: 1, thread: 1 } } } });
+    await phone.store.onServer(() => phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never));
+    expect(phone.player.id).toBe(mine);
+    expect(phone.player.wallet.buttons).not.toBe(1);
+  });
+
+  it('fails with the reason when there is no network, and nothing is lost', async () => {
+    const phone = await family();
+    phone.walk(30);
+    phone.server.online = false;
+    await expect(phone.store.onServer(async () => 'never')).rejects.toMatchObject({ code: 'offline' });
+    expect(phone.player.stats.meters).toBeCloseTo(30, 5);
+  });
+});

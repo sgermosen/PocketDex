@@ -16,18 +16,24 @@ export const spriteFile = (name: SpriteName): Promise<AssetSource> =>
     return source;
   });
 
-/** null until the picture is there, which takes a few milliseconds once in the life of the app. */
-export function useSprites(names: readonly SpriteName[]): Partial<Record<SpriteName, AssetSource>> | null {
+type Files = Partial<Record<SpriteName, AssetSource>>;
+const read = (names: readonly SpriteName[]): Files | null => (names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null);
+
+/** null until the pictures are there, which takes a few milliseconds once in the life of the app. */
+export function useSprites(names: readonly SpriteName[]): Files | null {
   const key = names.join();
-  const ready = (): Partial<Record<SpriteName, AssetSource>> | null => (names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null);
-  const [, again] = useState(0);
+  const [files, setFiles] = useState(() => ({ key, files: read(names) }));
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the list of names
   useEffect(() => {
-    if (ready()) return;
+    const now = read(names);
+    if (now) {
+      setFiles((old) => (old.key === key && old.files ? old : { key, files: now }));
+      return;
+    }
     let wanted = true;
     const done = director.loading();
     Promise.all(names.map(spriteFile))
-      .then(() => wanted && again((n) => n + 1))
+      .then(() => wanted && setFiles({ key, files: read(names) }))
       .catch((error: unknown) => console.warn('The stage could not draw a sprite', error))
       .finally(done);
     return () => {
@@ -35,7 +41,7 @@ export function useSprites(names: readonly SpriteName[]): Partial<Record<SpriteN
       done();
     };
   }, [key]);
-  return ready();
+  return files.key === key ? files.files : null;
 }
 
 const created = new Set<string>();

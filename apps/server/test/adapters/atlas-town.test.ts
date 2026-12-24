@@ -9,21 +9,21 @@ import type { Tile } from '../../src/atlas/tile.ts';
 import { tileAt } from '../../src/atlas/tile.ts';
 import { gapToRing, networks, points, roadGrid } from './maps.ts';
 
-const town = (x: number, y: number): { tile: Tile; pack: AtlasPack } => {
+const town = async (x: number, y: number): Promise<{ tile: Tile; pack: AtlasPack }> => {
   const tile = tileAt(x, y);
-  return { tile, pack: inventTown(tile, 1_000) };
+  return { tile, pack: await inventTown(tile) };
 };
-const London = town(2046, 1361);
-const [Madrid, North] = [town(2005, 1543), town(2200, 1100)];
+const London = await town(2046, 1361);
+const [Madrid, North] = [await town(2005, 1543), await town(2200, 1100)];
 
 /** Does this road leave the tile? Then it goes on in the next one. */
 const touchesBorder = (p: number[], { width, height }: Tile): boolean =>
   points(p).some((q) => q.x <= 0 || q.y <= 0 || q.x >= Math.round(width) || q.y >= Math.round(height));
 
 describe('the invented town', () => {
-  it('is the same town every time, and another one next door', () => {
-    expect(inventTown(London.tile, 1_000)).toEqual(London.pack);
-    const next = town(2047, 1361).pack;
+  it('is the same town every time, and another one next door', async () => {
+    expect(await inventTown(London.tile)).toEqual(London.pack);
+    const { pack: next } = await town(2047, 1361);
     expect(next.buildings.slice(0, 50)).not.toEqual(London.pack.buildings.slice(0, 50));
   });
 
@@ -37,7 +37,9 @@ describe('the invented town', () => {
         const isInside = p.every((v, i) => Number.isInteger(v) && !Object.is(v, -0) && v >= 0 && v <= (i % 2 ? h : w));
         if (!isInside) expect.fail(`outside of the tile: ${p.join(' ')}`);
       }
-      expect(pack.buildings.every((b) => b.p.length >= 8 && b.p.every(Number.isInteger) && b.h >= 2 && b.h <= 30)).toBe(true);
+      expect(pack.buildings.every((b) => b.p.length >= 8 && b.p.every(Number.isInteger) && b.h >= 2 && b.h <= 30)).toBe(
+        true,
+      );
     }
   });
 
@@ -45,7 +47,16 @@ describe('the invented town', () => {
     const { pack, tile } = London;
     for (const c of ['major', 'street', 'path'] as const) expect(pack.roads.some((r) => r.c === c)).toBe(true);
     const kinds = new Set(pack.spots.map((s) => s.k));
-    expect([...kinds].sort()).toEqual(['fountain', 'garden', 'library', 'museum', 'park', 'playground', 'plaza', 'sport']);
+    expect([...kinds].sort()).toEqual([
+      'fountain',
+      'garden',
+      'library',
+      'museum',
+      'park',
+      'playground',
+      'plaza',
+      'sport',
+    ]);
     expect(pack.buildings.length / tile.areaKm2).toBeGreaterThan(400);
     expect(pack.parks.length / tile.areaKm2).toBeGreaterThan(5);
     // the smallest globe has a radius of 400 m: there is somewhere to go from every front door
@@ -78,7 +89,8 @@ describe('the invented town', () => {
       const box = boxOf([spot], 13);
       const near = [...roads.near(box)].filter((s) => distanceToSegment(spot.x, spot.y, s.a, s.b) <= 13);
       if (!near.some((s) => s.c !== 'major')) expect.fail(`no way to the ${spot.k} at ${spot.x}, ${spot.y}`);
-      if (near.some((s) => s.c === 'major')) expect.fail(`the ${spot.k} at ${spot.x}, ${spot.y} is too close to a big road`);
+      if (near.some((s) => s.c === 'major'))
+        expect.fail(`the ${spot.k} at ${spot.x}, ${spot.y} is too close to a big road`);
     }
   });
 
@@ -99,7 +111,8 @@ describe('the invented town', () => {
         if (gap < room[c]) expect.fail(`house ${ring[0]!.x}, ${ring[0]!.y} is only ${gap.toFixed(1)} m from a ${c}`);
       }
       for (const lake of water.near(boxOf(ring))) {
-        if (ring.some((p) => insideRing(p, lake))) expect.fail(`house ${ring[0]!.x}, ${ring[0]!.y} stands in the water`);
+        if (ring.some((p) => insideRing(p, lake)))
+          expect.fail(`house ${ring[0]!.x}, ${ring[0]!.y} stands in the water`);
       }
       for (const other of houses.near(boxOf(ring))) {
         const touches = ring.some((p, i) => gapToRing(p, ring[(i + 1) % ring.length]!, other.ring) < 0.1);
@@ -116,7 +129,7 @@ describe('the invented town', () => {
     }
   });
 
-  it('goes on in the next tile, in all directions and where the net changes', () => {
+  it('goes on in the next tile, in all directions and where the net changes', async () => {
     /** Where roads cross the border, as shares of its length. */
     const crossings = ({ pack, tile }: typeof London, side: 'west' | 'east' | 'south' | 'north'): number[] => {
       const [w, h] = [Math.round(tile.width), Math.round(tile.height)];
@@ -129,29 +142,30 @@ describe('the invented town', () => {
       return ends.map((q) => q[along] / (along === 'y' ? h : w)).sort((a, b) => a - b);
     };
     const pairs = [
-      [crossings(London, 'east'), crossings(town(2047, 1361), 'west')],
-      [crossings(London, 'north'), crossings(town(2046, 1360), 'south')],
-      [crossings(town(4095, 1361), 'east'), crossings(town(0, 1361), 'west')],
+      [crossings(London, 'east'), crossings(await town(2047, 1361), 'west')],
+      [crossings(London, 'north'), crossings(await town(2046, 1360), 'south')],
+      [crossings(await town(4095, 1361), 'east'), crossings(await town(0, 1361), 'west')],
     ] as const;
     for (const [here, there] of pairs) {
       expect(here.length).toBeGreaterThan(15);
       for (const place of here) {
         const gap = Math.min(...there.map((other) => Math.abs(other - place)));
-        if (gap * London.tile.width > 2) expect.fail(`a street ends at the border of the tile (${gap * London.tile.width} m)`);
+        if (gap * London.tile.width > 2)
+          expect.fail(`a street ends at the border of the tile (${gap * London.tile.width} m)`);
       }
     }
     // a town further south has more neighbourhoods per tile: both sides share one straight street there
     expect(cellsPerTile(1563)).not.toBe(cellsPerTile(1564));
     const border = (pack: AtlasPack, y: number): number =>
       pack.roads.filter(({ p }) => points(p).every((q) => Math.abs(q.y - y) <= 1)).length;
-    const [upper, lower] = [town(1501, 1563), town(1501, 1564)];
+    const [upper, lower] = [await town(1501, 1563), await town(1501, 1564)];
     expect(border(upper.pack, 0)).toBeGreaterThan(5);
     expect(border(lower.pack, Math.round(lower.tile.height))).toBeGreaterThan(5);
   });
 
-  it('works for every latitude and stays small enough for a phone', () => {
+  it('works for every latitude and stays small enough for a phone', async () => {
     for (const y of [0, 1, 300, 1109, 1110, 1700, 2048, 2500, 4095]) {
-      const { pack } = town(1300, y);
+      const { pack } = await town(1300, y);
       expect(pack.buildings.length).toBeGreaterThan(50);
       expect(gzipSync(JSON.stringify(pack)).length).toBeLessThan(1_500_000);
     }
@@ -164,6 +178,12 @@ describe('the invented town', () => {
     expect(tiles.map((t) => t.id)).toEqual(ids);
     const holds = tiles.some(({ origin }) => origin.lat <= center.lat && origin.lng <= center.lng);
     expect(holds).toBe(true);
-    for (const [x, y] of [[-1, 0], [0, 4096], [1.5, 3], [Number.NaN, 1]] as const) expect(() => tileAt(x, y)).toThrow(RangeError);
+    for (const [x, y] of [
+      [-1, 0],
+      [0, 4096],
+      [1.5, 3],
+      [Number.NaN, 1],
+    ] as const)
+      expect(() => tileAt(x, y)).toThrow(RangeError);
   });
 });

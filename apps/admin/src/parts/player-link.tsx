@@ -17,7 +17,9 @@ export const PlayerIdLink = ({ id }: { id: string }) =>
 /** Link with the name in the game, looked up through the search. For short lists. */
 export function PlayerNameLink({ id }: { id: string }) {
   const client = useClient();
-  const { data } = useLoad(`player-row-${id}`, (signal) => client.call('GET /admin/api/players', { query: { query: id }, signal }));
+  const { data } = useLoad(`player-row-${id}`, (signal) =>
+    client.call('GET /admin/api/players', { query: { query: id }, signal }),
+  );
   const player = data?.rows.find((p) => p.playerId === id);
   return player ? (
     <a className="strong" href={hrefOf('players', [id])}>

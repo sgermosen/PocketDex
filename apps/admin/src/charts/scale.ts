@@ -47,5 +47,20 @@ export function groupDays(days: readonly string[], values: readonly number[], si
 
 export const sum = (values: readonly number[]): number => values.reduce((total, v) => total + v, 0);
 
+/** Shares of a whole, rounded to percent with `digits` behind the point so that they still add up to one. */
+export function evenShares(values: readonly number[], digits = 0): number[] {
+  const total = sum(values);
+  if (!(total > 0)) return values.map(() => 0);
+  const units = 100 * 10 ** digits;
+  const exact = values.map((v) => (v / total) * units);
+  const shares = exact.map(Math.floor);
+  const byRemainder = exact
+    .map((v, i) => ({ i, remainder: v - Math.floor(v) }))
+    .sort((a, b) => b.remainder - a.remainder);
+  for (const { i } of byRemainder.slice(0, Math.round(units - sum(shares)))) shares[i]!++;
+  return shares.map((s) => s / units);
+}
+
 /** Change from `before` to `now` as a share, or undefined when there is nothing to compare with. */
-export const change = (now: number, before: number): number | undefined => (before > 0 ? (now - before) / before : undefined);
+export const change = (now: number, before: number): number | undefined =>
+  before > 0 ? (now - before) / before : undefined;

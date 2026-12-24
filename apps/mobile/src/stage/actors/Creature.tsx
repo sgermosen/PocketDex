@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Clip, StageCreature } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
+import { findModel, useModel } from '../files/models.ts';
 import { burst } from '../effects/Effects.tsx';
 import { HEARTS, TRICK_EFFECTS } from '../effects/recipes.ts';
 import type { MaterialName } from '../look/materials.ts';
@@ -14,6 +15,7 @@ import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { size } from '../place.ts';
+import { createSpring } from '../spring.ts';
 import type { ClipPlayer } from './clips.ts';
 import { createClipPlayer } from './clips.ts';
 import { egg } from './egg.ts';
@@ -29,7 +31,7 @@ export function speciesOf(id: string): Species | undefined {
 }
 /** Height in metres when it stands in a real room. */
 export function trueHeight(creature: StageCreature): number {
-  return (services.assets.info(creature.speciesId)?.height ?? EGG_HEIGHT) * SIZES[creature.size ?? 'normal'];
+  return (findModel(creature.speciesId)?.height ?? EGG_HEIGHT) * SIZES[creature.size ?? 'normal'];
 }
 
 /** What a set can ask of a creature. */
@@ -58,13 +60,11 @@ export interface CreatureProps {
 
 export function Creature({ creature, height, feet, actor, material, clip = 'idle', shadow = true, onReady }: CreatureProps) {
   const { speciesId, prismatic } = creature;
-  const [, look] = useState(0);
-  const source = services.assets.model(speciesId);
-  const info = services.assets.info(speciesId);
+  const found = useModel(speciesId);
   const [broken, setBroken] = useState(false);
   const body = useRef<ViroNode>(null);
   const model = useRef<Viro3DObject>(null);
-  const spring = useRef({ squash: 0, speed: 0 });
+  const [spring] = useState(() => createSpring(190, 13));
   const where = useRef(feet);
   useEffect(() => {
     where.current = feet;
@@ -72,21 +72,18 @@ export function Creature({ creature, height, feet, actor, material, clip = 'idle
 
   // the pack of a later globe may still be on its way
   useEffect(() => {
-    if (source) return;
+    if (found) return;
     const species = speciesOf(speciesId);
     if (species) services.assets.ensure(species.eventId ?? species.realm).catch(() => undefined);
-    return services.assets.onChange(() => look((n) => n + 1));
-  }, [source, speciesId]);
+  }, [found, speciesId]);
 
   const player = useMemo<ClipPlayer>(
     () =>
-      createClipPlayer(info?.clips ?? USUAL, {
+      createClipPlayer(found?.clips ?? USUAL, {
         play: (name, repeat) => ViroGameLoopUtils.playAnimation(model, name, { loop: repeat }),
-        squash: () => {
-          spring.current.speed = -3.2;
-        },
+        squash: () => spring.push(-3.2),
       }),
-    [info],
+    [found?.clips, spring],
   );
   const [awake, setAwake] = useState(false);
   useEffect(() => {
@@ -105,38 +102,33 @@ export function Creature({ creature, height, feet, actor, material, clip = 'idle
         show(TRICK_EFFECTS[trick]);
       },
       hearts: () => show(HEARTS),
-      hop: () => {
-        spring.current.speed = 4.5;
-      },
+      hop: () => spring.push(4.5),
     };
     return () => {
       actor.current = null;
     };
-  }, [actor, player, height, tint]);
+  }, [actor, player, spring, height, tint]);
 
-  const grow = height / (source && !broken ? (info?.height ?? EGG_HEIGHT) : EGG_HEIGHT);
+  const grow = height / (found && !broken ? found.height : EGG_HEIGHT);
   useEffect(
     () =>
       loop.onFrame(({ dt, time }) => {
         player.step(time);
-        const s = spring.current;
-        if (s.squash === 0 && s.speed === 0) return;
-        s.speed += (-190 * s.squash - 13 * s.speed) * dt;
-        s.squash += s.speed * dt;
-        if (Math.abs(s.squash) < 0.002 && Math.abs(s.speed) < 0.02) s.squash = s.speed = 0;
-        size(body, [grow * (1 - s.squash * 0.45), grow * (1 + s.squash), grow * (1 - s.squash * 0.45)]);
+        if (spring.quiet) return;
+        const squash = spring.step(dt);
+        size(body, [grow * (1 - squash * 0.45), grow * (1 + squash), grow * (1 - squash * 0.45)]);
       }),
-    [player, grow],
+    [player, spring, grow],
   );
 
   const skin = material ?? (prismatic ? 'prismatic' : 'creature');
   return (
     <>
       <ViroNode ref={body} scale={[grow, grow, grow]}>
-        {source && !broken ? (
+        {found && !broken ? (
           <Model
-            key={JSON.stringify(source)}
-            source={source}
+            key={speciesId}
+            source={found.source}
             node={model}
             material={skin}
             clip="idle"

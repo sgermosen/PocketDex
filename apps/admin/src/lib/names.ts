@@ -1,7 +1,8 @@
 /** Turns ids into the names that people know. Unknown ids stay visible as they are. */
+
+import { content, rawContent } from '@game/content';
 import type { AdminRole, AgeBand, OrderInfo, Rarity, Species } from '@game/core';
 import { RARITIES } from '@game/core';
-import { content, rawContent } from '@game/content';
 import type { Choice } from '../ui/combo.tsx';
 
 /** 'cozy' -> 'Cozy' */
@@ -31,7 +32,20 @@ export const AGE_NAMES: Record<AgeBand, string> = {
   adult: 'Grown-up',
 };
 
-export const ROLE_NAMES: Record<AdminRole, string> = { viewer: 'Viewer', support: 'Support', editor: 'Editor', owner: 'Owner' };
+export const ROLE_NAMES: Record<AdminRole, string> = {
+  viewer: 'Viewer',
+  support: 'Support',
+  editor: 'Editor',
+  owner: 'Owner',
+};
+
+/** What a role may do, in one line. The rules themselves are ADMIN_ACCESS in packages/core/src/routes.ts. */
+export const ROLE_TEXTS: Record<AdminRole, string> = {
+  viewer: 'Sees the numbers, the live settings and the content, but no families.',
+  support: 'Also helps families: looks up players, gives lost things back, refunds orders and works on the risk queue.',
+  editor: 'Also changes the running game: festivals, announcements, the shop and the numbers.',
+  owner: 'Also looks after the team and reads the audit log.',
+};
 
 export const ORDER_NAMES: Record<OrderInfo['status'], string> = {
   created: 'Started',
@@ -42,12 +56,18 @@ export const ORDER_NAMES: Record<OrderInfo['status'], string> = {
   expired: 'Expired',
 };
 
-export const STORE_NAMES: Record<OrderInfo['provider'], string> = { apple: 'App Store', google: 'Google Play', sandbox: 'Sandbox' };
+export const STORE_NAMES: Record<OrderInfo['provider'], string> = {
+  apple: 'App Store',
+  google: 'Google Play',
+  sandbox: 'Sandbox',
+};
 
 // ---------------------------------------------------------------- choices for search fields
 
 export const speciesChoices = (filter: (s: Species) => boolean = () => true): Choice[] =>
   rawContent.species.filter(filter).map((s) => ({ id: s.id, label: s.name, note: `${s.no} · ${homeOf(s)}` }));
 
-export const itemChoices = (): Choice[] => rawContent.items.map((i) => ({ id: i.id, label: i.name, note: title(i.kind) }));
-export const cosmeticChoices = (): Choice[] => rawContent.cosmetics.map((c) => ({ id: c.id, label: c.name, note: title(c.slot) }));
+export const itemChoices = (): Choice[] =>
+  rawContent.items.map((i) => ({ id: i.id, label: i.name, note: title(i.kind) }));
+export const cosmeticChoices = (): Choice[] =>
+  rawContent.cosmetics.map((c) => ({ id: c.id, label: c.name, note: title(c.slot) }));

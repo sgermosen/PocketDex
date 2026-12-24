@@ -79,14 +79,13 @@ YouTube asks whether a video is "made for kids". Ours speaks to grown-ups; ask t
 
 ## 5. Icon
 
-Not made yet. Apple 1024 × 1024 without transparency and round corners, Google 512 × 512.
+First version: [`apps/mobile/assets/icon.png`](../../apps/mobile/assets/icon.png), 1024 × 1024, drawn by the scripts in `apps/mobile/assets/draw`. Wick, the small
+flame, looks out of a glass globe. Apple takes it from the app. Google wants the same picture once more as 512 × 512 PNG [P2].
 
-> Wick, the small flame, looks out of a glass globe. Two eyes, one spark. Dark blue behind it, warm light in front.
-
-- [ ] Recognisable at 48 pixels and in grey
-- [ ] No letters, no baby face, no toy look: the icon may not say "for small children" either
-- [ ] Does not look like the icon of another creature game: put it into a screen full of them
-- [ ] Try three versions with ten grown-ups: "What is this app about?"
+- [ ] Show it to ten grown-ups: "What is this app about, and who is it for?" If three of them say "for small children", make the eyes smaller and take away the
+      pink cheeks. The icon may not say it either.
+- [ ] Put it into a screen full of other icons, at 48 pixels and in grey. A flame with a face is not a rare idea: does it look like somebody else's?
+- [ ] Ask the lawyer to look at it together with the name ([T-001](../../tasks/T-001-search-and-register-the-names.md)). ⚖
 
 ## 6. Sources
 

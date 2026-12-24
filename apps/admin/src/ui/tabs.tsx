@@ -11,7 +11,13 @@ export interface Tab<V extends string> {
 }
 
 /** Tabs for parts of one page. Arrow keys move between them. */
-export function Tabs<V extends string>({ label, value, tabs, onChange, children }: {
+export function Tabs<V extends string>({
+  label,
+  value,
+  tabs,
+  onChange,
+  children,
+}: {
   label: string;
   value: V;
   tabs: ReadonlyArray<Tab<V>>;

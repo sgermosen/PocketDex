@@ -1,7 +1,8 @@
 /** Puts together outlines that OpenStreetMap keeps in pieces: multipolygons and the coast. */
 import type { Vec2 } from '@game/core';
 import type { Line } from '../geometry.ts';
-import { clipLine, distanceBetween, insideRing, signedArea } from '../geometry.ts';
+import { clipLine, insideRing, signedArea } from '../geometry.ts';
+import type { Area } from './types.ts';
 
 /** Two points of the source are the same place exactly when they are equal. */
 export const keyOf = (p: Vec2): string => `${p.x}|${p.y}`;
@@ -75,31 +76,41 @@ export const closedRings = (pieces: readonly Line[]): Vec2[][] =>
  * AtlasPack knows only plain outlines. A hole is therefore connected with its outline by a cut that is walked once in
  * each direction, so it does not count when the area is filled.
  */
-export function withHoles(outer: Line, holes: readonly Line[]): Vec2[] {
+export function withHoles({ outer, holes }: Area): Vec2[] {
   let ring = signedArea(outer) < 0 ? [...outer].reverse() : [...outer];
   for (const hole of holes) {
     const inner = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
-    let best = { distance: Number.POSITIVE_INFINITY, i: 0, k: 0 };
-    ring.forEach((p, i) => {
-      inner.forEach((q, k) => {
-        const distance = distanceBetween(p, q);
-        if (distance < best.distance) best = { distance, i, k };
-      });
-    });
-    const { i, k } = best;
-    ring = [...ring.slice(0, i + 1), ...inner.slice(k), ...inner.slice(0, k + 1), ...ring.slice(i)];
+    // a short cut is enough: looking for the shortest one takes very long in an archipelago
+    const i = nearestTo(inner[0]!, ring);
+    const k = nearestTo(ring[i]!, inner);
+    ring = ring.slice(0, i + 1).concat(inner.slice(k), inner.slice(0, k + 1), ring.slice(i));
   }
   return ring;
+}
+
+function nearestTo(p: Vec2, line: Line): number {
+  let best = 0;
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < line.length; i++) {
+    const dx = line[i]!.x - p.x;
+    const dy = line[i]!.y - p.y;
+    const squared = dx * dx + dy * dy;
+    if (squared < least) {
+      best = i;
+      least = squared;
+    }
+  }
+  return best;
 }
 
 /**
  * Sea inside the tile. Coast lines have the land on their left and the water on their right, so the outline follows
  * them and returns along the border of the tile, clockwise.
  */
-export function seaFrom(coast: readonly Line[], width: number, height: number): Vec2[][] {
+export function seaFrom(coast: readonly Line[], width: number, height: number): Area[] {
   if (!coast.length) return [];
   const lines = joinLines(coast, { directed: true });
-  const islands: Line[] = [];
+  const islands: Vec2[][] = [];
   const seas: Vec2[][] = [];
   const parts: Line[] = [];
   for (const line of lines) {
@@ -129,11 +140,12 @@ export function seaFrom(coast: readonly Line[], width: number, height: number): 
       { x: width, y: 0 },
     ]);
   }
-  return seas.map((sea) => withHoles(sea, islands.filter((island) => insideRing(island[0]!, sea))));
+  return seas.map((outer) => ({ outer, holes: islands.filter((island) => insideRing(island[0]!, outer)) }));
 }
 
 const EDGE = 0.001;
-const onBorder = (p: Vec2, w: number, h: number): boolean => p.x < EDGE || p.y < EDGE || p.x > w - EDGE || p.y > h - EDGE;
+const onBorder = (p: Vec2, w: number, h: number): boolean =>
+  p.x < EDGE || p.y < EDGE || p.x > w - EDGE || p.y > h - EDGE;
 
 /** Way along the border from the south-west corner, clockwise. */
 function borderPlace(p: Vec2, w: number, h: number): number {
@@ -159,7 +171,7 @@ function alongBorder(parts: readonly Line[], w: number, h: number): Vec2[][] {
     let part: Line | undefined = first;
     while (part) {
       open.delete(part);
-      sea.push(...part);
+      for (const p of part) sea.push(p);
       const from = borderPlace(part[part.length - 1]!, w, h);
       const ahead = (at: number): number => (at - from + round) % round;
       let next: Line = first;

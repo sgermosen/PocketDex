@@ -12,10 +12,10 @@ export const der = (tag: number, ...content: Buffer[]): Buffer => {
   const body = Buffer.concat(content);
   return Buffer.concat([Buffer.from([tag]), lengthOf(body.length), body]);
 };
-const sequence = (...content: Buffer[]): Buffer => der(0x30, ...content);
+export const sequence = (...content: Buffer[]): Buffer => der(0x30, ...content);
 export const octets = (body: Buffer): Buffer => der(0x04, body);
 
-function oid(text: string): Buffer {
+export function oid(text: string): Buffer {
   const [first = 0, second = 0, ...rest] = text.split('.').map(Number);
   const bytes = [first * 40 + second];
   for (const part of rest) {
@@ -27,7 +27,8 @@ function oid(text: string): Buffer {
 }
 
 const name = (text: string): Buffer => sequence(der(0x31, sequence(oid('2.5.4.3'), der(0x0c, Buffer.from(text)))));
-const time = (ms: number): Buffer => der(0x18, Buffer.from(`${new Date(ms).toISOString().replace(/[-:T]|\.\d+/g, '')}`));
+export const time = (ms: number): Buffer =>
+  der(0x18, Buffer.from(`${new Date(ms).toISOString().replace(/[-:T]|\.\d+/g, '')}`));
 
 export interface Extension {
   oid: string;

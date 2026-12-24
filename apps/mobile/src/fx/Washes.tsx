@@ -1,0 +1,76 @@
+/** Light that lies over a whole picture. Only gradients that are moved or faded: no canvas, nothing to draw again. */
+import { useEffect, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { useTheme } from '../ui/theme/theme.tsx';
+
+export interface SunsetWashProps {
+  /** 0 = day, 1 = the sun is down. Changes slowly, whatever happens. */
+  amount: number;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** The light of the globe turns golden and then blue when an outing comes to its end. No clock, no countdown. */
+export function SunsetWash({ amount, style }: SunsetWashProps) {
+  const now = useSharedValue(amount);
+  useEffect(() => {
+    now.value = withTiming(amount, { duration: 2600, easing: Easing.inOut(Easing.quad) });
+  }, [amount, now]);
+  const gold = useAnimatedStyle(() => ({ opacity: Math.min(1, now.value / 0.6) * (1 - Math.max(0, now.value - 0.75) * 1.8) }));
+  const night = useAnimatedStyle(() => ({ opacity: Math.max(0, now.value - 0.72) / 0.28 }));
+  return (
+    <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" aria-hidden>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.gold, gold]} />
+      <Animated.View style={[StyleSheet.absoluteFill, styles.night, night]} />
+    </View>
+  );
+}
+
+export interface PageShineProps {
+  /** Every new number lets the light run over once. */
+  run: number;
+  delay?: number;
+  onDone?: () => void;
+  /** Corners of the thing below it. */
+  round?: number;
+}
+
+/** A band of light glides over a page or a sticker. Put it as last child into the thing that shall shine. */
+export function PageShine({ run, delay = 0, onDone, round = 0 }: PageShineProps) {
+  const { calm } = useTheme();
+  const [width, setWidth] = useState(0);
+  const way = useSharedValue(0);
+  useEffect(() => {
+    if (!run || !width) return;
+    const done = (): void => onDone?.();
+    way.value = 0;
+    way.value = withDelay(
+      delay,
+      withTiming(1, { duration: calm ? 1400 : 850, easing: Easing.inOut(Easing.cubic) }, (finished) => {
+        'worklet';
+        if (finished) scheduleOnRN(done);
+      }),
+    );
+    // a new function of the parent is no reason to shine again
+    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  }, [run, width, delay, calm]);
+  const band = width * 0.6;
+  const move = useAnimatedStyle(() => ({
+    opacity: way.value > 0 && way.value < 1 ? (calm ? 0.5 : 1) : 0,
+    transform: [{ translateX: -band * 1.5 + way.value * (width + band * 2) }, { skewX: '-18deg' }],
+  }));
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.window, { borderRadius: round }]} pointerEvents="none" aria-hidden onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.band, { width: band }, move]} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  gold: { backgroundImage: 'linear-gradient(180deg, rgba(255,116,96,0.34) 0%, rgba(255,176,66,0.42) 48%, rgba(255,140,48,0.30) 100%)' },
+  night: { backgroundImage: 'linear-gradient(180deg, rgba(24,34,92,0.66) 0%, rgba(44,58,122,0.50) 50%, rgba(36,44,96,0.44) 100%)' },
+  window: { overflow: 'hidden' },
+  band: { position: 'absolute', top: -20, bottom: -20, left: 0, backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,246,214,0.55) 38%, rgba(255,255,255,0.78) 52%, rgba(255,246,214,0.4) 64%, rgba(255,255,255,0) 100%)' },
+});

@@ -1,7 +1,8 @@
 /** Orders of the family store with their refund button. Shared by the orders page and the player page. */
-import { useState } from 'react';
-import type { OrderInfo } from '@game/core';
+
 import { rawContent } from '@game/content';
+import type { OrderInfo } from '@game/core';
+import { useState } from 'react';
 import { useClient, useMay } from '../api/context.tsx';
 import { dateTime, price } from '../lib/format.ts';
 import { describeGrants } from '../lib/grants.ts';
@@ -17,10 +18,21 @@ import { useToast } from '../ui/toast.tsx';
 import { PlayerIdLink } from './player-link.tsx';
 import { t } from './texts.ts';
 
-const TONES: Record<OrderInfo['status'], BadgeTone> = { created: 'plain', paid: 'info', granted: 'good', refunded: 'warn', failed: 'bad', expired: 'plain' };
+const TONES: Record<OrderInfo['status'], BadgeTone> = {
+  created: 'plain',
+  paid: 'info',
+  granted: 'good',
+  refunded: 'warn',
+  failed: 'bad',
+  expired: 'plain',
+};
 const canRefund = (o: OrderInfo): boolean => o.status === 'granted' || o.status === 'paid';
 
-export function OrderTable({ orders, withPlayer, onChanged }: {
+export function OrderTable({
+  orders,
+  withPlayer,
+  onChanged,
+}: {
   orders: readonly OrderInfo[];
   /** Links to the player; not needed on the page of the player. */
   withPlayer?: boolean;
@@ -31,24 +43,57 @@ export function OrderTable({ orders, withPlayer, onChanged }: {
   const columns: Array<Column<OrderInfo>> = [
     { key: 'when', title: t.when, tight: true, cell: (o) => dateTime(o.createdAt) },
     { key: 'offer', title: t.offer, cell: (o) => <span className="strong">{offerName(o.offerId)}</span> },
-    ...(withPlayer ? [{ key: 'player', title: t.player, cell: (o: OrderInfo) => <PlayerIdLink id={o.forPlayerId} /> }] : []),
+    ...(withPlayer
+      ? [{ key: 'player', title: t.player, cell: (o: OrderInfo) => <PlayerIdLink id={o.forPlayerId} /> }]
+      : []),
     { key: 'price', title: t.price, number: true, cell: (o) => price(o.price) },
     { key: 'store', title: t.store, minor: true, cell: (o) => STORE_NAMES[o.provider] },
-    { key: 'status', title: t.status, tight: true, cell: (o) => <Badge tone={TONES[o.status]}>{ORDER_NAMES[o.status]}</Badge> },
+    {
+      key: 'status',
+      title: t.status,
+      tight: true,
+      cell: (o) => <Badge tone={TONES[o.status]}>{ORDER_NAMES[o.status]}</Badge>,
+    },
     { key: 'id', title: t.order, minor: true, cell: (o) => <Id value={o.id} /> },
     ...(may('POST /admin/api/orders/:id/refund')
-      ? [{ key: 'refund', title: <span className="visually-hidden">{t.refund}</span>, tight: true, cell: (o: OrderInfo) => canRefund(o) && <Button kind="quiet" small icon="undo" onClick={() => setRefund(o)}>{t.refund}</Button> }]
+      ? [
+          {
+            key: 'refund',
+            title: <span className="visually-hidden">{t.refund}</span>,
+            tight: true,
+            cell: (o: OrderInfo) =>
+              canRefund(o) && (
+                <Button kind="quiet" small icon="undo" onClick={() => setRefund(o)}>
+                  {t.refund}
+                </Button>
+              ),
+          },
+        ]
       : []),
   ];
   return (
     <>
-      <Table caption={t.ordersCaption} columns={columns} rows={orders} rowKey={(o) => o.id} off={(o) => o.status === 'expired' || o.status === 'failed'} />
+      <Table
+        caption={t.ordersCaption}
+        columns={columns}
+        rows={orders}
+        rowKey={(o) => o.id}
+        off={(o) => o.status === 'expired' || o.status === 'failed'}
+      />
       {refund && <RefundDialog order={refund} onClose={() => setRefund(null)} onDone={onChanged} />}
     </>
   );
 }
 
-function RefundDialog({ order, onClose, onDone }: { order: OrderInfo; onClose: () => void; onDone: (order: OrderInfo) => void }) {
+function RefundDialog({
+  order,
+  onClose,
+  onDone,
+}: {
+  order: OrderInfo;
+  onClose: () => void;
+  onDone: (order: OrderInfo) => void;
+}) {
   const client = useClient();
   const toast = useToast();
   const name = offerName(order.offerId);

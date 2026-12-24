@@ -50,7 +50,7 @@ export const globe: GlobeText = {
       intro: [
         /* hurry */ '¡Siéntense, escuchen, fin! La hora del cuento ahora dura diez segundos. ¡Prisitas, repartan los finales!',
         /* rushling */ '¡Siguiente! ¡Siguiente! Sigui... Un momento. ¿Qué pasó con la cabra?',
-        /* wick */ '¡Vamos a animar hasta que alguien pida otro capítulo!',
+        /* wick */ '¡Vamos a animar hasta que pidan a gritos otro capítulo!',
       ],
       outro: [
         /* hurry */ '¿Que quieren oír el capítulo SIGUIENTE? ¡Esa palabra es MÍA! ¡Me voy, me voy, me fui!',
@@ -76,7 +76,7 @@ export const globe: GlobeText = {
       match: 'Duelo en la sala de lectura',
       intro: [
         /* hurry */ '¿Quién lee más rápido? ¡Página, página, página! ¡Lo que dice no importa!',
-        /* nana */ 'Una vez se quedó mirando la misma página una tarde entera. Había un caracol.',
+        /* nana */ 'Una vez él se quedó mirando la misma página una tarde entera. Había un caracol.',
       ],
       outro: [
         /* rushling */ '¡Leímos una página! ¡Dos veces! ¡Despacito! ¡Tenía un caracol!',
@@ -142,7 +142,7 @@ export const globe: GlobeText = {
     pageturnip: {
       moment: 'Nació de un "bueno, otro capítulo". Quien lo dijo ya había contado las páginas a escondidas.',
       mischief: 'Cada vez que miras el reloj, le crece otra página.',
-      gift: 'Siempre encuentra una página más cuando de verdad, de verdad la necesitas.',
+      gift: 'Siempre tiene escondida una página más, para cuando de verdad, de verdad la necesitas.',
       askTogether: '¿Qué historia se te hizo cortísima?',
       trick: 'Capítulo extralargo',
     },
@@ -183,7 +183,7 @@ export const globe: GlobeText = {
     nobodear: {
       moment: 'Nació de una pregunta: "¿Con quién hablas?". "¡Con nadie!". Y Nadie saludó con el sombrero.',
       mischief: 'Está justo detrás de ti. No, del otro lado. No, del OTRO otro lado.',
-      gift: 'Siempre quiere jugar exactamente a lo mismo que tú.',
+      gift: 'Siempre quiere jugar justo a lo mismo que tú. ¡Qué casualidad!',
       askTogether: '¿Con quién hablas cuando no hay nadie?',
       trick: 'Aquí no hay nadie',
     },
@@ -298,7 +298,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ carried to bed
     winkatato: {
-      moment: 'Nació en el asiento de atrás, justo al llegar a casa, cuando alguien de pronto tenía demasiado sueño para caminar.',
+      moment: 'Nació en el asiento de atrás: alguien venía cantando y de pronto, justo al llegar a casa, tenía demasiado sueño para caminar.',
       mischief: 'Tiene nueve ojos. Ocho están cerrados.',
       gift: 'Pesa cada vez más, hasta que tienes que abrazarlo con los dos brazos.',
       askTogether: '¿Cuándo fue la última vez que hiciste como que dormías?',
@@ -441,7 +441,7 @@ export const globe: GlobeText = {
       mischief: 'Da las veintisiete en pleno desayuno y dice que llegas tarde a todas.',
       gift: 'Por ti se queda quieto justo el tiempo que hace falta.',
       askTogether: '¿Qué momento de hoy no querías que terminara?',
-      trick: 'La hora larga',
+      trick: 'La hora sin fin',
     },
     tock: {
       moment: 'Nació el día en que un niño de siete años le pintó un corazón a un reloj roto y dijo: "Ahora siempre es hora de jugar".',

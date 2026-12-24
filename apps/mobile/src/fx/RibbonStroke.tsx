@@ -1,0 +1,172 @@
+import type { SkPath, SkPathBuilder } from '@shopify/react-native-skia';
+import { Canvas, Group, Path, Skia } from '@shopify/react-native-skia';
+import { useEffect, useMemo } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { highlight, mix, shadow } from '../ui/theme/colour-math.ts';
+import { useTheme } from '../ui/theme/theme.tsx';
+import type { RibbonPoint, RibbonRun } from './ribbon.ts';
+import { band, evenly, partOf, smooth } from './ribbon.ts';
+import { star } from './star.ts';
+
+export interface RibbonStrokeProps {
+  /** Points of the finger, newest last: fill it with addPoint() from a gesture. */
+  points: SharedValue<RibbonPoint[]>;
+  /** Satin colour, for example the main colour of the element. */
+  colour?: string;
+  width?: number;
+  /** 0-1, for example to let it fade after the drawing. */
+  opacity?: SharedValue<number> | number;
+  /** Little lights around the ribbon. */
+  sparkles?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+const STEP = 7;
+const SPARKS = 16;
+const chance = (i: number): number => {
+  'worklet';
+  const v = Math.sin(i * 91.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+interface Drawing {
+  front: SkPath;
+  back: SkPath;
+  /** Darker lower edge and lit upper edge of the shiny side. */
+  shade: SkPath;
+  shine: SkPath;
+  middle: SkPath;
+  sparks: SkPath;
+}
+const EMPTY = (): Drawing => {
+  const none = Skia.PathBuilder.Make().build();
+  return { front: none, back: none, shade: none, shine: none, middle: none, sparks: none };
+};
+
+/** A strip of a run between two shares of its width: 0 = left edge, 1 = right edge. */
+function strip(path: SkPathBuilder, run: RibbonRun, from: number, to: number): void {
+  'worklet';
+  const { left, right } = run;
+  const n = left.length;
+  if (n < 2) return;
+  for (let i = 0; i < n; i++) {
+    const x = left[i]!.x + (right[i]!.x - left[i]!.x) * from;
+    const y = left[i]!.y + (right[i]!.y - left[i]!.y) * from;
+    if (i === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  }
+  for (let i = n - 1; i >= 0; i--) path.lineTo(left[i]!.x + (right[i]!.x - left[i]!.x) * to, left[i]!.y + (right[i]!.y - left[i]!.y) * to);
+  path.close();
+}
+
+/** Four soft strokes on top of each other look like a blur and cost almost nothing. */
+const GLOW = [
+  { width: 3, share: 0.07 },
+  { width: 2.45, share: 0.09 },
+  { width: 1.95, share: 0.12 },
+  { width: 1.5, share: 0.16 },
+] as const;
+
+/** A glowing satin ribbon with real turns. Drawn completely on the UI thread. */
+export function RibbonStroke({ points, colour = '#ffb02e', width = 26, opacity = 1, sparkles = true, style }: RibbonStrokeProps) {
+  const { calm } = useTheme();
+  const time = useSharedValue(0);
+  useFrameCallback(({ timeSinceFirstFrame }) => {
+    'worklet';
+    if (points.value.length > 1) time.value = timeSinceFirstFrame / 1000;
+  });
+  const glitter = sparkles && !calm;
+  const nothing = useMemo(EMPTY, []);
+
+  const drawing = useDerivedValue((): Drawing => {
+    const line = evenly(smooth(points.value), STEP);
+    if (line.length < 2) return nothing;
+    const now = time.value;
+    const front = Skia.PathBuilder.Make();
+    const back = Skia.PathBuilder.Make();
+    const shade = Skia.PathBuilder.Make();
+    const shine = Skia.PathBuilder.Make();
+    const middle = Skia.PathBuilder.Make();
+    const sparks = Skia.PathBuilder.Make();
+    for (const run of band(line, STEP, { width, turnEvery: width * 5, phase: calm ? 0 : now * 0.8 })) {
+      strip(run.front ? front : back, run, 0, 1);
+      if (run.front) {
+        strip(shine, run, 0.1, 0.27);
+        strip(shade, run, 0.8, 1);
+      }
+    }
+    line.forEach((p, i) => {
+      if (i === 0) middle.moveTo(p.x, p.y);
+      else middle.lineTo(p.x, p.y);
+    });
+    if (glitter) {
+      for (let i = 0; i < SPARKS; i++) {
+        const clock = now * (0.7 + chance(i) * 0.6) + chance(i + 40);
+        const beat = clock - Math.floor(clock);
+        // most of them follow the finger, some stay behind
+        const behind = Math.floor(chance(i + Math.floor(clock) * 17) ** 2 * 0.98 * (line.length - 1));
+        const p = line[line.length - 1 - behind]!;
+        const angle = chance(i + 7) * 6.283;
+        const far = width * (0.5 + beat * 1.1);
+        star(sparks, p.x + Math.cos(angle) * far, p.y + Math.sin(angle) * far, (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI));
+      }
+    }
+    return { front: front.build(), back: back.build(), shade: shade.build(), shine: shine.build(), middle: middle.build(), sparks: sparks.build() };
+  });
+  const front = useDerivedValue(() => drawing.value.front);
+  const back = useDerivedValue(() => drawing.value.back);
+  const shade = useDerivedValue(() => drawing.value.shade);
+  const shine = useDerivedValue(() => drawing.value.shine);
+  const middle = useDerivedValue(() => drawing.value.middle);
+  const sparks = useDerivedValue(() => drawing.value.sparks);
+  const look = useMemo(() => ({ glow: mix(colour, '#ffe9b0', 0.5), back: shadow(colour, 0.2), shade: shadow(colour, 0.1), shine: highlight(colour, 0.62) }), [colour]);
+
+  return (
+    <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" aria-hidden>
+      <Canvas style={styles.fill}>
+        <Group opacity={opacity}>
+          {GLOW.map((one) => (
+            <Path key={one.width} path={middle} style="stroke" strokeWidth={width * one.width} strokeCap="round" strokeJoin="round" color={look.glow} opacity={one.share} />
+          ))}
+          <Path path={back} color={look.back} />
+          <Path path={front} color={colour} />
+          <Path path={shade} color={look.shade} />
+          <Path path={shine} color={look.shine} />
+          <Path path={sparks} color="#fffdf2" />
+        </Group>
+      </Canvas>
+    </View>
+  );
+}
+
+export interface RibbonPathProps extends Omit<RibbonStrokeProps, 'points'> {
+  /** The line in points of the parent view, for example a shape from SEAL_PATHS scaled up. */
+  path: readonly RibbonPoint[];
+  /** Seconds for the whole way. */
+  seconds?: number;
+  onDone?: () => void;
+}
+
+/** A ribbon that draws a given line by itself: shows a child what to draw, or celebrates. */
+export function RibbonPath({ path, seconds = 1.8, onDone, ...ribbon }: RibbonPathProps) {
+  const way = useSharedValue(0);
+  const line = useMemo(() => evenly(path, 4), [path]);
+  const points = useDerivedValue(() => partOf(line, way.value));
+  useEffect(() => {
+    const done = (): void => onDone?.();
+    way.value = 0;
+    way.value = withTiming(1, { duration: seconds * 1000, easing: Easing.inOut(Easing.quad) }, (finished) => {
+      'worklet';
+      if (finished) scheduleOnRN(done);
+    });
+    // the drawing starts again only for another line
+    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  }, [line, seconds]);
+  return <RibbonStroke points={points as unknown as SharedValue<RibbonPoint[]>} {...ribbon} />;
+}
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

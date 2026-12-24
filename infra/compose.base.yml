@@ -49,10 +49,10 @@ services:
       dockerfile: infra/docker/server.Dockerfile
     init: true
     environment:
-      PUBLIC_URL: https://${DOMAIN}
+      PUBLIC_URL: https://${DOMAIN:?start it with infra/stack.sh, which reads the right .env file}
       ADMIN_ORIGIN: https://${DOMAIN}
       # the password is a secret of its own, see "pgpassword"
-      DATABASE_URL: ${DATABASE_URL:-postgres://mirabrilla@db:5432/mirabrilla}
+      DATABASE_URL: postgres://mirabrilla@db:5432/mirabrilla
       DATA_DIR: /data
       TRUST_PROXY: "1"
     volumes: [game-data:/data]

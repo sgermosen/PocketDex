@@ -38,16 +38,18 @@ interface Look {
   street: number;
   major: number;
   trail: number;
-  /** How corners are rounded, and what the rounding takes away from the width of a street. */
-  passes: number;
+  /** Weight of the neighbours when the borders of parks and water are rounded. */
   side: number;
-  lost: number;
 }
 
+/** How far from a junction the borders of two streets or paths begin to melt together. */
+const SOFT_STREET_M = 7;
+const SOFT_PATH_M = 3;
+
 const LOOKS: Record<Detail, Look> = {
-  0: { step: 2, tolerance: 0.13, street: ROAD_HALF_M.street, major: ROAD_HALF_M.major, trail: TRAIL_HALF_M, passes: 3, side: 1 / 3, lost: 0.25 },
-  1: { step: 4, tolerance: 0.4, street: ROAD_HALF_M.street + 0.3, major: ROAD_HALF_M.major + 0.4, trail: 2.4, passes: 1, side: 0.12, lost: 0.5 },
-  2: { step: 4, tolerance: 1.3, street: ROAD_HALF_M.street + 0.8, major: ROAD_HALF_M.major + 1.4, trail: 0, passes: 1, side: 0.12, lost: 0.5 },
+  0: { step: 2, tolerance: 0.13, street: ROAD_HALF_M.street, major: ROAD_HALF_M.major, trail: TRAIL_HALF_M, side: 1 / 3 },
+  1: { step: 4, tolerance: 0.4, street: ROAD_HALF_M.street + 0.3, major: ROAD_HALF_M.major + 0.4, trail: 2.4, side: 0.12 },
+  2: { step: 4, tolerance: 1.3, street: ROAD_HALF_M.street + 0.8, major: ROAD_HALF_M.major + 1.4, trail: 0, side: 0.12 },
 };
 
 const move = (f: Field, by: number): Field => shift(f, by);
@@ -59,25 +61,24 @@ export function* layersOf(ground: Ground, x0: number, y0: number, size: number, 
   const look = LOOKS[detail];
   const grid = new Grid(x0, y0, size, look.step);
   const rim = grid.disc(ground.radiusM);
-  const round = (f: Field): Field => move(grid.blur(f, look.passes, look.side), look.lost);
   const soft = (f: Field): Field => grid.blur(f, 1, look.side);
-  const street = least(round(grid.roads(ground, [look.major, look.street, 0])), move(rim, -RIM_M - 1));
+  const street = least(grid.roads(ground, [look.major, look.street, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
-  const major = least(round(grid.roads(ground, [look.major, 0, 0])), move(rim, -RIM_M - 1));
+  const major = least(grid.roads(ground, [look.major, 0, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
-  const ways = grid.roads(ground, [0, 0, look.trail]);
+  const ways = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
   if (detail < 2) grid.addDiscs(ways, ground.map.places.filter((w) => w.well).map((w) => w.pos), WELL_PLAZA_M);
-  const trail = least(ways, move(rim, -RIM_M - 1.5), outside(street));
+  const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
   yield;
   // a footpath crosses the water on a little dam, a street on a bridge
   const water = least(soft(grid.areas(ground.water)), move(rim, -RIM_M - 1), outside(trail, 0.9));
   yield;
-  const green = least(soft(grid.areas(ground.parks)), move(rim, -RIM_M), outside(street, STREET_GAP_M), outside(trail, TRAIL_GAP_M), outside(water, 1.4));
+  const green = grid.dropScraps(least(soft(grid.areas(ground.parks)), move(rim, -RIM_M), outside(street, STREET_GAP_M), outside(trail, TRAIL_GAP_M), outside(water, 1.4)));
   yield;
   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
   const patch = grid.make(-3);
-  new Noise(seed, 74).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 18);
-  new Noise(seed + 1, 31).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 8);
+  new Noise(seed, 88).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 21);
+  new Noise(seed + 1, 40).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 5);
   yield;
   return { grid, rim, street, major, trail, green, water, land, patch };
 }

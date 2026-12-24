@@ -52,7 +52,11 @@ export function findPlace(value: unknown, known: KnownWord = () => false, path =
     return null;
   }
   for (const [key, child] of Object.entries(value)) {
-    if ((isPlaceName(key) && !known(key)) || TEXTS.some((r) => r.test(key))) return `${path}.${key}`;
+    // the name itself is the place, so it must not get into the message
+    if (TEXTS.some((r) => r.test(key))) return `${path}.*`;
+    // yes and no are never a place: "modes.gps" says that a child may walk with satellites
+    if (typeof child === 'boolean') continue;
+    if (isPlaceName(key) && !known(key)) return `${path}.${key}`;
     const found = findPlace(child, known, `${path}.${key}`, depth + 1);
     if (found) return found;
   }

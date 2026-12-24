@@ -33,6 +33,9 @@ export function joined(first: Command, second: Command): Walk | Tick | null {
   return null;
 }
 
+/** Metres towards the next Light depend on how a walk is cut while the lantern is full. Nobody can see that. */
+const alike = (a: PlayerState, b: PlayerState): boolean => a.light.current === b.light.current && samePlayer({ ...a, light: b.light }, b);
+
 export class CommandQueue {
   private entries: Entry[];
   /** The player before the last entry, needed to run it again together with the next one. */
@@ -63,7 +66,7 @@ export class CommandQueue {
     const cmd = last && !last.sent && beforeLast && last.tz === entry.tz ? joined(last.cmd, entry.cmd) : null;
     if (last && beforeLast && cmd) {
       const result = execute(beforeLast, cmd, { now: entry.at, tz: entry.tz, content });
-      if (result.ok && samePlayer(result.state, after)) {
+      if (result.ok && alike(result.state, after)) {
         last.cmd = cmd;
         last.at = entry.at;
         return result.state;

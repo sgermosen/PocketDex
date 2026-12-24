@@ -5,8 +5,8 @@ import { hrefOf } from '../../hooks/use-route.ts';
 import { decimal, distance, price } from '../../lib/format.ts';
 import { describeGrants } from '../../lib/grants.ts';
 import { title } from '../../lib/names.ts';
-import { describeLimits } from '../../lib/offers.ts';
 import { describeObjective } from '../../lib/objectives.ts';
+import { describeLimits } from '../../lib/offers.ts';
 import { RarityName } from '../../parts/rarity.tsx';
 import { Card } from '../../ui/card.tsx';
 import type { Column } from '../../ui/table.tsx';
@@ -24,7 +24,12 @@ const NameAndText = ({ name, text }: { name: string; text: string }) => (
 );
 const nothing = <span className="muted">–</span>;
 
-const STATS: Record<Extract<ItemEffect, { type: 'boost' }>['stat'], string> = { light: 'Light', thread: 'Thread', hearts: 'Friendship', xp: 'Experience' };
+const STATS: Record<Extract<ItemEffect, { type: 'boost' }>['stat'], string> = {
+  light: 'Light',
+  thread: 'Thread',
+  hearts: 'Friendship',
+  xp: 'Experience',
+};
 
 export function describeEffect(effect: ItemEffect, raw: RawContent): string {
   switch (effect.type) {
@@ -35,7 +40,10 @@ export function describeEffect(effect: ItemEffect, raw: RawContent): string {
     case 'chime':
       return effectTexts.chime(distance(effect.everyMeters), effect.minutes, effect.element ?? '');
     case 'seed':
-      return effectTexts.seed(raw.seedPools.find((p) => p.id === effect.pool)?.name ?? effect.pool, distance(effect.meters));
+      return effectTexts.seed(
+        raw.seedPools.find((p) => p.id === effect.pool)?.name ?? effect.pool,
+        distance(effect.meters),
+      );
     case 'boost':
       return effectTexts.boost(STATS[effect.stat], decimal(effect.multiplier), effect.minutes);
     case 'finder':
@@ -67,7 +75,11 @@ export function LookTable({ raw }: BrowserProps) {
   const columns: Array<Column<CosmeticDef>> = [
     { key: 'look', title: t.look, width: '34%', cell: (c) => <NameAndText name={c.name} text={c.description} /> },
     { key: 'slot', title: t.slot, width: '11%', cell: (c) => title(c.slot) },
-    { key: 'source', title: t.source, cell: (c) => (c.unlockLevel ? `${t.sources[c.source]} ${c.unlockLevel}` : t.sources[c.source]) },
+    {
+      key: 'source',
+      title: t.source,
+      cell: (c) => (c.unlockLevel ? `${t.sources[c.source]} ${c.unlockLevel}` : t.sources[c.source]),
+    },
     { key: 'rarity', title: t.rarity, width: '12%', cell: (c) => <RarityName rarity={c.rarity} /> },
     {
       key: 'colours',

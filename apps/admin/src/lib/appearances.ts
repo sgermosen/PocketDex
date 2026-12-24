@@ -9,8 +9,10 @@ export interface Appearance {
   link: [page: PageName, ...parts: string[]];
 }
 
-const givesIt = (grants: readonly Grant[] | undefined, id: string): boolean => !!grants?.some((g) => 'speciesId' in g && g.speciesId === id);
-const wantsIt = (goals: readonly Objective[] | undefined, id: string): boolean => !!goals?.some((o) => o.kind === 'purify' && o.speciesId === id);
+const givesIt = (grants: readonly Grant[] | undefined, id: string): boolean =>
+  !!grants?.some((g) => 'speciesId' in g && g.speciesId === id);
+const wantsIt = (goals: readonly Objective[] | undefined, id: string): boolean =>
+  !!goals?.some((o) => o.kind === 'purify' && o.speciesId === id);
 
 function inStage(stage: StageDef, id: string): string[] {
   return [
@@ -24,9 +26,15 @@ function inStage(stage: StageDef, id: string): string[] {
 export function appearancesOf(id: string, raw: RawContent): Appearance[] {
   const found: Appearance[] = [];
   for (const realm of raw.realms) {
-    if (realm.guardian === id) found.push({ where: realm.name, as: 'is the guardian', link: ['content', 'globes', realm.id] });
+    if (realm.guardian === id)
+      found.push({ where: realm.name, as: 'is the guardian', link: ['content', 'globes', realm.id] });
     realm.stages.forEach((stage, i) => {
-      for (const as of inStage(stage, id)) found.push({ where: `${realm.name}, stage ${i + 1}: ${stage.title}`, as, link: ['content', 'globes', realm.id] });
+      for (const as of inStage(stage, id))
+        found.push({
+          where: `${realm.name}, stage ${i + 1}: ${stage.title}`,
+          as,
+          link: ['content', 'globes', realm.id],
+        });
     });
   }
   for (const festival of raw.events) {
@@ -40,11 +48,18 @@ export function appearancesOf(id: string, raw: RawContent): Appearance[] {
     if (as) found.push({ where: `Quest: ${quest.title}`, as, link: ['content', 'quests'] });
   }
   for (const offer of raw.offers) {
-    if (givesIt(offer.grants, id)) found.push({ where: `Offer: ${offer.name}`, as: 'is inside', link: ['content', 'offers'] });
+    if (givesIt(offer.grants, id))
+      found.push({ where: `Offer: ${offer.name}`, as: 'is inside', link: ['content', 'offers'] });
   }
   for (const pool of raw.seedPools) {
-    if (pool.species.includes(id)) found.push({ where: `Dream seed: ${pool.name}`, as: 'can grow out of it', link: ['content', 'items'] });
+    if (pool.species.includes(id))
+      found.push({ where: `Dream seed: ${pool.name}`, as: 'can grow out of it', link: ['content', 'items'] });
   }
-  if (raw.starters.includes(id)) found.push({ where: 'Beginning of the game', as: 'can be chosen as the first friend', link: ['content', 'creatures', id] });
+  if (raw.starters.includes(id))
+    found.push({
+      where: 'Beginning of the game',
+      as: 'can be chosen as the first friend',
+      link: ['content', 'creatures', id],
+    });
   return found;
 }

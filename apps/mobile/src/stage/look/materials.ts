@@ -21,7 +21,7 @@ export type Uniform =
 
 const FIRST: Record<Uniform, Vec4> = {
   stage_fog: [0.6, 0.6, 0.6, 0],
-  stage_fog_shape: [20, 60, 0, 0],
+  stage_fog_shape: [20, 60, 1, 0],
   stage_mist: [0, 0, 1, -0.2],
   stage_glow: [1, 1, 1, 0],
   stage_rim: [0.16, 0.18, 0.24, 0],
@@ -53,6 +53,7 @@ const TABLE = {
   heroB: [HERO_LOOK, HERO],
   mistA: [THROUGH, MIST],
   mistB: [THROUGH, MIST],
+  cloud: [{ ...THROUGH, cullMode: 'None' }, { fragment: shaders.cloudFragment }],
   /** Shines and blooms. */
   lamp: [{ lightingModel: 'Constant', bloomThreshold: 0.36 }, LAMP],
   /** Shows its colours as they are, whatever the light does: pictures, far windows, painted scenery. */

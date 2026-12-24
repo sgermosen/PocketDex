@@ -17,7 +17,8 @@ export const daysInYear = (year: number): number => (Date.UTC(year + 1, 0, 1) - 
 export const dayInYear = (at: number, year: number): number => Math.floor((at - Date.UTC(year, 0, 1)) / DAY);
 export const dateInYear = (day: number, year: number): number => Date.UTC(year, 0, 1) + day * DAY;
 /** First day of each month, counted from 0. */
-export const monthStarts = (year: number): number[] => Array.from({ length: 12 }, (_, m) => dayInYear(Date.UTC(year, m, 1), year));
+export const monthStarts = (year: number): number[] =>
+  Array.from({ length: 12 }, (_, m) => dayInYear(Date.UTC(year, m, 1), year));
 
 /** Asks the same function as the game, day by day, so that the preview can never disagree with it. */
 export function stretchesOf(festival: EventDef, year: number): Stretch[] {

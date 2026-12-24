@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { director } from '../director.ts';
 import { useMade } from '../files/made.ts';
+import { LIT, SUN } from '../look/groups.ts';
 import type { MaterialName } from '../look/materials.ts';
 import { engineName, materialInUse } from '../look/materials.ts';
 
@@ -37,7 +38,8 @@ export function Model({ source, material = 'world', node, clip, shadow = true, o
       type="GLB"
       shaderOverrides={[engineName(material)]}
       {...(animation ? { animation } : {})}
-      {...(shadow ? {} : { shadowCastingBitMask: 0 })}
+      lightReceivingBitMask={LIT}
+      shadowCastingBitMask={shadow ? SUN : 0}
       ignoreEventHandling
       onLoadEnd={() => {
         done.current?.();

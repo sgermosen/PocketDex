@@ -1,0 +1,211 @@
+import type { AtlasPack } from '@game/core';
+import type { PlacedGlobe } from '@game/globe';
+import { packsFor } from '@game/globe';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Services } from '../src/contracts/services.ts';
+import { NetError } from '../src/contracts/services.ts';
+import { SECURE } from '../src/services/shared/keys.ts';
+import type { Device } from '../src/state/device.ts';
+import { createDeviceStore, DEFAULT_SETTINGS } from '../src/state/device.ts';
+import { createRegions } from '../src/state/regions.ts';
+import { MemorySecure } from './support/memory.ts';
+import { Phone } from './support/phone.ts';
+
+const GLOBE: PlacedGlobe = { center: { lat: 48.2, lng: 11.6 }, radiusM: 800, salt: 'c2FsdHNhbHRzYWx0c2FsdA' };
+const ELSEWHERE: PlacedGlobe = { ...GLOBE, center: { lat: 40.4, lng: -3.7 } };
+const ATLAS = 'GET /v1/atlas/12/:x/:y';
+
+describe('what belongs to this phone', () => {
+  let phone: Phone;
+  let secure: MemorySecure;
+  let device: Device;
+  let volumes: unknown;
+  let vibrates: boolean | null;
+  let spoken: string[];
+  let grownUpSays: boolean;
+  let questions: Array<{ reason: string; question: boolean | undefined }>;
+  let kid: boolean;
+  let maps: Array<{ globe: PlacedGlobe | null; packs: number }>;
+  const now = () => device.store.getState();
+
+  const open = async (): Promise<void> => {
+    device = createDeviceStore({
+      services: {
+        local: phone.local,
+        secure,
+        clock: { now: () => phone.time.now, tz: () => 0 },
+        audio: { setVolumes: (v: unknown) => void (volumes = v) } as Services['audio'],
+        haptics: { enable: (on: boolean) => void (vibrates = on) } as Services['haptics'],
+        device: {
+          locales: () => ['fr-CH', 'es-MX', 'en-GB'],
+          async confirmGrownUp(reason: string, options?: { question?: boolean }) {
+            questions.push({ reason, question: options?.question });
+            return grownUpSays;
+          },
+        } as Services['device'],
+      },
+      game: phone.game.store,
+      regions: createRegions(
+        () => phone.local,
+        () => phone.server.net,
+      ),
+      isKid: () => kid,
+      speak: (locale) => spoken.push(locale),
+    });
+    device.onMap((globe, packs) => maps.push({ globe, packs: packs.length }));
+    await device.open();
+  };
+
+  beforeEach(async () => {
+    phone = new Phone();
+    phone.server.routes[ATLAS] = ({ params }): AtlasPack => ({
+      id: `12/${params!.x}/${params!.y}`,
+      origin: { lat: 0, lng: 0 },
+      roads: [],
+      parks: [],
+      water: [],
+      buildings: [],
+      spots: [],
+      attribution: 'OpenStreetMap',
+      fetchedAt: 1,
+    });
+    secure = new MemorySecure();
+    spoken = [];
+    questions = [];
+    maps = [];
+    grownUpSays = true;
+    kid = false;
+    vibrates = null;
+    await phone.game.open('en');
+    phone.store.startGuest({ ageBand: 'adult' });
+    await open();
+  });
+
+  describe('settings', () => {
+    it('start with the first language of the phone that the game speaks', () => {
+      expect(now().settings).toEqual(DEFAULT_SETTINGS);
+      expect(now().locale).toBe('es-MX');
+      expect(spoken).toEqual(['es-MX']);
+      expect(volumes).toEqual({ music: 0.6, sounds: 0.85 });
+    });
+
+    it('work at once and are still there after a restart', async () => {
+      now().change({ music: 0, haptics: false, locale: 'en' });
+      expect(volumes).toEqual({ music: 0, sounds: 0.85 });
+      expect(vibrates).toBe(false);
+      expect(now().locale).toBe('en');
+      expect(phone.player.profile.locale).toBe('en');
+      await phone.time.pass(1);
+      await open();
+      expect(now().settings).toEqual({ ...DEFAULT_SETTINGS, music: 0, haptics: false, locale: 'en' });
+      expect(now().locale).toBe('en');
+    });
+
+    it('get new ones from an update of the app', async () => {
+      await phone.local.set('settings', { music: 0.1 });
+      await open();
+      expect(now().settings).toEqual({ ...DEFAULT_SETTINGS, music: 0.1 });
+    });
+  });
+
+  describe('the door to the parent area', () => {
+    it('stays open for a while and then asks again', async () => {
+      expect(await now().askGrownUp('Settings')).toBe(true);
+      expect(await now().askGrownUp('Settings')).toBe(true);
+      expect(questions).toHaveLength(1);
+      phone.time.now += 6 * 60_000;
+      await now().askGrownUp('Settings');
+      expect(questions).toHaveLength(2);
+      now().closeParentArea();
+      await now().askGrownUp('Settings');
+      expect(questions).toHaveLength(3);
+    });
+
+    it('stays closed for everybody else', async () => {
+      grownUpSays = false;
+      expect(await now().askGrownUp('Settings')).toBe(false);
+      expect(now().parentUntil).toBe(0);
+    });
+
+    it('does not trust the finger of a child on the phone of the child', async () => {
+      kid = true;
+      await now().askGrownUp('Settings');
+      expect(questions[0]!.question).toBe(true);
+    });
+  });
+
+  describe('the globe', () => {
+    it('is placed by grown-ups only', async () => {
+      await expect(now().placeGlobe(GLOBE)).rejects.toThrow(/grown-up/);
+      expect(now().globe).toBeNull();
+      expect(secure.items.has(SECURE.globe)).toBe(false);
+    });
+
+    it('is kept in secure storage, and its map is loaded once', async () => {
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      const needed = packsFor(GLOBE).length;
+      expect(now()).toMatchObject({ globe: GLOBE, region: 'ready' });
+      // first a meadow, then the streets
+      expect(maps).toEqual([
+        { globe: GLOBE, packs: 0 },
+        { globe: GLOBE, packs: needed },
+      ]);
+      expect(JSON.parse(secure.items.get(SECURE.globe)!)).toEqual(GLOBE);
+      expect(phone.player.flavour).toBeGreaterThanOrEqual(0);
+      const saved = [...phone.local.items].filter(([key]) => !key.startsWith('region/')).map(([, value]) => value);
+      expect(saved.join()).not.toContain(GLOBE.salt);
+
+      await open();
+      expect(now()).toMatchObject({ globe: GLOBE, region: 'loading' });
+      await device.loadRegions();
+      expect(phone.server.count(ATLAS)).toBe(needed);
+    });
+
+    it('never asks the server for more than the number of a region', async () => {
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      expect(phone.server.requests.every((r) => r.body === undefined)).toBe(true);
+    });
+
+    it('gets its streets later when there is no network now', async () => {
+      await now().askGrownUp('Place the globe');
+      phone.server.online = false;
+      await expect(now().placeGlobe(GLOBE)).rejects.toBeInstanceOf(NetError);
+      expect(now()).toMatchObject({ globe: GLOBE, region: 'missing' });
+      phone.server.online = true;
+      await device.loadRegions();
+      expect(now().region).toBe('ready');
+      expect(maps.at(-1)!.packs).toBeGreaterThan(0);
+    });
+
+    it('leaves no trace of the old place', async () => {
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      const old = [...phone.local.items.keys()].filter((key) => key.startsWith('region/') && key !== 'region/list');
+      await now().placeGlobe(ELSEWHERE);
+      expect(old.some((key) => phone.local.items.has(key))).toBe(false);
+      await now().removeGlobe();
+      expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
+      expect(secure.items.has(SECURE.globe)).toBe(false);
+      expect(now()).toMatchObject({ globe: null, region: 'none' });
+    });
+
+    it('refuses a map of another place', async () => {
+      const answer = phone.server.routes[ATLAS]!;
+      phone.server.routes[ATLAS] = (options) => ({ ...(answer(options) as AtlasPack), id: '12/1/1' });
+      await now().askGrownUp('Place the globe');
+      await expect(now().placeGlobe(GLOBE)).rejects.toThrow(/another region/);
+      expect(now().region).toBe('missing');
+    });
+
+    it('can be placed again when the saved one cannot be read', async () => {
+      secure.items.set(SECURE.globe, '{"center":{}}');
+      await open();
+      expect(now().globe).toBeNull();
+      secure.items.set(SECURE.globe, 'nonsense');
+      await open();
+      expect(now().globe).toBeNull();
+    });
+  });
+});

@@ -2,7 +2,7 @@
 
 import type { Mono } from '../dsp/basics.ts';
 import { cents, clamp, gain, mono, SAMPLE_RATE, scale, TAU } from '../dsp/basics.ts';
-import { bandpass, highpass, lowpass } from '../dsp/filters.ts';
+import { bandpass, lowpass } from '../dsp/filters.ts';
 import type { Mode } from '../dsp/modes.ts';
 import { contactLoss, ring } from '../dsp/modes.ts';
 import { whiteNoise } from '../dsp/noise.ts';
@@ -307,6 +307,3 @@ export const timpani = struck({
     [420, 0.8, -20, 14],
   ],
 });
-
-/** Removes the rumble below an instrument that has no business there. */
-export const cleanLow = (buffer: Mono, hertz: number): Mono => highpass(buffer, hertz, 0.7);

@@ -184,6 +184,7 @@
 /* ---- calendar of the year ---- */
 
 .year-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(196px, 0.36fr) minmax(200px, 1fr) minmax(112px, max-content) 42px;
   gap: 16px;
@@ -230,6 +231,32 @@
   font-weight: 600;
 }
 
+/* The link covers the whole row, so that a click on the bar in the calendar opens the festival, too. */
+.year-name a::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+
+.year-name a:focus-visible {
+  outline: none;
+}
+
+.year-name a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
+.year-row:not(.year-head):hover {
+  background: var(--hover);
+}
+
+.year-row > .switch {
+  z-index: 4;
+}
+
 .year-name span {
   font-size: 12.5px;
 }
@@ -266,10 +293,6 @@
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
   transform: translateY(-50%);
-}
-
-.year-bar:hover {
-  filter: brightness(1.07);
 }
 
 :root[data-theme="dark"] .year-bar {

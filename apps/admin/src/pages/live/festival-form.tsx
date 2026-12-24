@@ -1,7 +1,8 @@
 /** Words, time, bonus and look of a festival. Every change goes into the draft right away. */
-import { useState } from 'react';
-import type { EventDef, RealmTheme } from '@game/core';
+
 import { content, rawContent } from '@game/content';
+import type { EventDef, RealmTheme } from '@game/core';
+import { useState } from 'react';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { speciesName, title } from '../../lib/names.ts';
 import { BONUS_LIMITS } from '../../live/check.ts';
@@ -26,8 +27,19 @@ export function FestivalForm({ festival, onChange }: FormProps) {
       <Card title={t.words} text={t.toneHint}>
         <div className="stack">
           <TextField label={t.name} value={festival.name} onChange={(name) => set({ name })} max={FESTIVAL_ROOM.name} />
-          <TextField label={t.tagline} value={festival.tagline} onChange={(tagline) => set({ tagline })} max={FESTIVAL_ROOM.tagline} />
-          <TextArea label={t.description} value={festival.description} onChange={(description) => set({ description })} max={FESTIVAL_ROOM.description} rows={3} />
+          <TextField
+            label={t.tagline}
+            value={festival.tagline}
+            onChange={(tagline) => set({ tagline })}
+            max={FESTIVAL_ROOM.tagline}
+          />
+          <TextArea
+            label={t.description}
+            value={festival.description}
+            onChange={(description) => set({ description })}
+            max={FESTIVAL_ROOM.description}
+            rows={3}
+          />
         </div>
       </Card>
       <TimeCard festival={festival} onChange={onChange} />
@@ -44,19 +56,37 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => ({
 }));
 
 /** Day and month without a year, as 'MM-DD'. */
-function MonthDayField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function MonthDayField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const [month = '01', day = '01'] = value.split('-');
   return (
     <fieldset className="month-day">
       <legend className="field-label">{label}</legend>
-      <select className="input" aria-label={`${label}: ${t.day}`} value={day} onChange={(e) => onChange(`${month}-${e.target.value}`)}>
+      <select
+        className="input"
+        aria-label={`${label}: ${t.day}`}
+        value={day}
+        onChange={(e) => onChange(`${month}-${e.target.value}`)}
+      >
         {DAYS.map((d) => (
           <option key={d} value={d}>
             {Number(d)}
           </option>
         ))}
       </select>
-      <select className="input" aria-label={`${label}: ${t.month}`} value={month} onChange={(e) => onChange(`${e.target.value}-${day}`)}>
+      <select
+        className="input"
+        aria-label={`${label}: ${t.month}`}
+        value={month}
+        onChange={(e) => onChange(`${e.target.value}-${day}`)}
+      >
         {MONTHS.map((m) => (
           <option key={m.value} value={m.value}>
             {m.label}
@@ -93,7 +123,12 @@ function TimeCard({ festival, onChange }: FormProps) {
             </>
           ) : (
             <>
-              <TextField label={t.firstDay} type="date" value={window.from} onChange={(from) => set({ ...window, from })} />
+              <TextField
+                label={t.firstDay}
+                type="date"
+                value={window.from}
+                onChange={(from) => set({ ...window, from })}
+              />
               <TextField label={t.lastDay} type="date" value={window.to} onChange={(to) => set({ ...window, to })} />
             </>
           )}
@@ -133,7 +168,15 @@ function CreatureCard({ festival, onChange }: FormProps) {
             <Field label={t.share} hint={t.shareHint}>
               {(control) => (
                 <div className="range">
-                  <input {...control} type="range" min={0} max={60} step={5} value={share} onChange={(e) => onChange({ ...festival, spawnShare: Number(e.target.value) / 100 })} />
+                  <input
+                    {...control}
+                    type="range"
+                    min={0}
+                    max={60}
+                    step={5}
+                    value={share}
+                    onChange={(e) => onChange({ ...festival, spawnShare: Number(e.target.value) / 100 })}
+                  />
                   <output className="nums strong">{share} %</output>
                 </div>
               )}
@@ -179,13 +222,19 @@ function LookCard({ festival, onChange }: FormProps) {
         <SelectField
           label={t.icon}
           value={theme.icon}
-          options={(icons.includes(theme.icon) ? icons : [theme.icon, ...icons]).map((value) => ({ value, label: title(value) }))}
+          options={(icons.includes(theme.icon) ? icons : [theme.icon, ...icons]).map((value) => ({
+            value,
+            label: title(value),
+          }))}
           onChange={(icon) => set({ icon })}
         />
         <SelectField<RealmTheme['particles'] | ''>
           label={t.particles}
           value={theme.particles ?? ''}
-          options={[{ value: '', label: t.asGlobe }, ...particles.map((value) => ({ value, label: t.particleNames[value] }))]}
+          options={[
+            { value: '', label: t.asGlobe },
+            ...particles.map((value) => ({ value, label: t.particleNames[value] })),
+          ]}
           onChange={(value) => {
             const { particles: _old, ...rest } = theme;
             onChange({ ...festival, theme: value ? { ...rest, particles: value } : rest });
@@ -193,7 +242,11 @@ function LookCard({ festival, onChange }: FormProps) {
         />
         <ColorField label={t.skyTop} value={sky[0]} onChange={(top) => set({ sky: [top, sky[1]] })} />
         <ColorField label={t.skyBottom} value={sky[1]} onChange={(bottom) => set({ sky: [sky[0], bottom] })} />
-        <ColorField label={t.accent} value={theme.accent ?? usual?.accent ?? '#ffb648'} onChange={(accent) => set({ accent })} />
+        <ColorField
+          label={t.accent}
+          value={theme.accent ?? usual?.accent ?? '#ffb648'}
+          onChange={(accent) => set({ accent })}
+        />
       </div>
     </Card>
   );

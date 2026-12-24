@@ -44,10 +44,15 @@ export interface Place {
   long: string;
 }
 
-export const dayPlaces = (days: readonly Day[]): Place[] => days.map((d) => ({ short: dayOfShort(d.dayKey), long: dayOfWeek(d.dayKey) }));
+export const dayPlaces = (days: readonly Day[]): Place[] =>
+  days.map((d) => ({ short: dayOfShort(d.dayKey), long: dayOfWeek(d.dayKey) }));
 
 /** Columns for single days, or for whole weeks when there would be too many of them. */
-export function columnsOf(days: readonly Day[], key: DayNumber, weekText: (from: string, to: string) => string): { places: Place[]; values: number[]; weekly: boolean } {
+export function columnsOf(
+  days: readonly Day[],
+  key: DayNumber,
+  weekText: (from: string, to: string) => string,
+): { places: Place[]; values: number[]; weekly: boolean } {
   const values = days.map((d) => d[key]);
   if (days.length <= 45) return { places: dayPlaces(days), values, weekly: false };
   const keys = days.map((d) => d.dayKey);

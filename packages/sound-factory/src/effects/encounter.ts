@@ -1,7 +1,7 @@
 /** Meeting a creature: the Mist, the right word, the ribbon and the moment when the colours come back. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { add, mix, mono, SAMPLE_RATE, samples, smooth, TAU } from '../dsp/basics.ts';
+import { add, mix, mono, SAMPLE_RATE, samples, TAU } from '../dsp/basics.ts';
 import { bandpass, highpass, lowpass, sweep } from '../dsp/filters.ts';
 import { pinkNoise, whiteNoise } from '../dsp/noise.ts';
 import type { Random } from '../dsp/random.ts';
@@ -27,7 +27,7 @@ import { Canvas, closeLoop, effect, loopEffect } from './kit.ts';
 import { paper, rustle, thump, whoosh } from './nature.ts';
 import type { Voice } from './throat.ts';
 import { speak } from './throat.ts';
-import { GIGGLING, giggle, HAPPY, TEAPOT } from './voices.ts';
+import { GIGGLING, giggle, HAPPY } from './voices.ts';
 
 /** The Mist does not threaten anybody. It is what a bad mood sounds like from outside: a hush, a hum, a slow turn. */
 function mist(seconds: number, random: Random): Mono {
@@ -280,12 +280,3 @@ export const encounterSounds = {
       .done(120),
   ),
 } satisfies Record<(typeof SOUND_GROUPS)['encounter'][number], Effect>;
-
-/** One soft creature sound, for other files. */
-export const softly = (say: string, seconds: number, tune: number[], random: Random): Mono =>
-  speak(TEAPOT, [{ say, seconds, tune, force: 0.6 }], random);
-/** Slow fade for long tails. */
-export const calmDown = (sound: Mono, from: number, to: number): Mono => {
-  for (let i = samples(from); i < sound.length; i++) sound[i]! *= 1 - smooth((i / SAMPLE_RATE - from) / (to - from));
-  return sound;
-};

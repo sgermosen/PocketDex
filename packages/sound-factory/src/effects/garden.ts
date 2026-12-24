@@ -1,7 +1,7 @@
 /** At home: feeding, planting, waiting and the big moment when a creature grows. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { mono, SAMPLE_RATE, smooth, TAU } from '../dsp/basics.ts';
+import { smooth, TAU } from '../dsp/basics.ts';
 import type { Random } from '../dsp/random.ts';
 import type { SOUND_GROUPS } from '../ids.ts';
 import { choirAh, softViolins, strings } from '../instruments/groups.ts';
@@ -180,8 +180,3 @@ export const gardenSounds = {
       .done(60),
   ),
 } satisfies Record<(typeof SOUND_GROUPS)['garden'][number], Effect>;
-
-/** Seconds of the build-up, for whoever starts the burst at its end. */
-export const BUILD_SECONDS = 3.5;
-export const samplesOf = (seconds: number): number => Math.round(seconds * SAMPLE_RATE);
-export const nothing = (): Mono => mono(0.01);

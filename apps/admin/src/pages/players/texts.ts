@@ -21,13 +21,21 @@ export const t = {
   noPlayersText: 'The first family shows up here as soon as it has made an account.',
 
   back: 'All players',
-  tabs: { profile: 'Profile', creatures: 'Creatures', ledger: 'Ledger', orders: 'Orders', devices: 'Devices', signals: 'Signals' } as const,
+  tabs: {
+    profile: 'Profile',
+    creatures: 'Creatures',
+    ledger: 'Ledger',
+    orders: 'Orders',
+    devices: 'Devices',
+    signals: 'Signals',
+  } as const,
   tabsLabel: 'Parts of this player',
   give: 'Give something',
   pause: 'Pause the account',
   resume: 'Take the pause back',
   pausedNote: 'This account is paused',
-  pausedText: 'Progress is not saved on the server, and trades, gifts and purchases are refused. Export and deletion still work.',
+  pausedText:
+    'Progress is not saved on the server, and trades, gifts and purchases are refused. Export and deletion still work.',
 
   belongings: 'Belongings',
   buttons: 'Buttons',
@@ -131,8 +139,10 @@ export const t = {
   rule: 'What was noticed',
   detail: 'Detail',
   noSignals: 'Nothing unusual',
-  noSignalsText: 'Signals appear when something happens that the genuine app never does. They never block anybody by themselves.',
-  signalsText: 'Signals never block anybody by themselves. Shared phones, siblings and wrong clocks explain most of them.',
+  noSignalsText:
+    'Signals appear when something happens that the genuine app never does. They never block anybody by themselves.',
+  signalsText:
+    'Signals never block anybody by themselves. Shared phones, siblings and wrong clocks explain most of them.',
 
   giveTitle: (name: string): string => `Give something to ${name}`,
   addLine: 'Add another',

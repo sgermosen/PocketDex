@@ -1,0 +1,40 @@
+# The database of a provider instead of our own container. infra/stack.sh adds this file to production as soon as
+# DB_HOST is set in infra/production.env. How to move there: infra/README.md, "More players".
+#
+# The connection is always encrypted, and the certificate of the provider is checked against infra/secrets/production/db_ca.
+services:
+  server-1:
+    depends_on: !reset {}
+    environment: &address
+      DATABASE_URL: postgres://mirabrilla@${DB_HOST}:${DB_PORT:-5432}/mirabrilla?sslmode=verify-full&sslrootcert=/run/secrets/db_ca
+    secrets: [db_ca]
+  server-2:
+    environment: *address
+    secrets: [db_ca]
+
+  db: !reset null
+
+  # A second copy that does not belong to the provider.
+  backup:
+    depends_on: !reset {}
+    environment: &tool
+      PGHOST: ${DB_HOST}
+      PGPORT: ${DB_PORT:-5432}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/secrets/db_ca
+    secrets: [db_ca]
+    networks: [front]
+
+  # Fills the empty database of the provider. It works as the owner of the database, not as an administrator.
+  restore:
+    environment:
+      <<: *tool
+      PGUSER: mirabrilla
+      PGPASSWORD_FILE: /run/secrets/db_password
+      PGDATABASE: postgres
+      RESTORE_OWNER: ""
+    secrets: [db_ca, db_password]
+    networks: [front]
+
+secrets:
+  db_ca: { file: ./secrets/production/db_ca }

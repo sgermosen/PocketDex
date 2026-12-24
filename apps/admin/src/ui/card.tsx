@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 
 /** `flush` lets a table touch the edges. */
-export function Card({ title, text, action, flush, children }: {
+export function Card({
+  title,
+  text,
+  action,
+  flush,
+  children,
+}: {
   title?: ReactNode;
   text?: ReactNode;
   action?: ReactNode;

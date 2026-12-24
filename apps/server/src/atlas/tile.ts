@@ -1,6 +1,7 @@
 /** Web-mercator tiles at zoom 12, the unit in which maps are asked for: 50 to 95 square kilometres where people live. */
 import type { LatLng } from '@game/core';
 import { M_PER_DEG, project } from '@game/core';
+import type { Box } from './geometry.ts';
 
 export const ZOOM = 12;
 /** Tiles around the world, and from pole to pole. */
@@ -43,5 +44,13 @@ export function boundsOf(tile: Tile, marginM: number): [south: number, west: num
     Math.min(180, origin.lng + 360 / TILES + lng),
   ];
 }
+
+/** The tile in its own metres. */
+export const frameOf = (tile: Tile, margin = 0): Box => ({
+  left: -margin,
+  bottom: -margin,
+  right: tile.width + margin,
+  top: tile.height + margin,
+});
 
 export const toMetres = (tile: Tile, p: LatLng): { x: number; y: number } => project(tile.origin, p);
