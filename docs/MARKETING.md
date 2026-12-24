@@ -117,7 +117,7 @@ ones of the game (`packages/content/src/es`): _Ouchitect_ is _Ayquitecto_ there.
   child-friendly seal and therefore have a group in which children are heard [M10]. Ask that group.
 - **Ireland:** a town with a school in _Safe Routes to School_, 526 schools [M11].
 - **Why these countries:** both use the euro, PEGI ratings and EU data protection law. Different is the age up to which a grown-up has to consent: 16 in
-  Ireland, 14 in Spain, with a bill that makes it 16 [M12]. We ask a grown-up for every child, so both fit. ⚖
+  Ireland, 14 in Spain, and the bill that would have made it 16 lapsed in October 2026 ([COMPLIANCE.md](COMPLIANCE.md)) [M12]. We ask a grown-up for every child, so both fit. ⚖
 
 ### Before the first poster is printed
 

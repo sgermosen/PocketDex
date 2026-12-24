@@ -9,10 +9,16 @@ adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 sleep 25 && adb exec-out screencap -p > smoke/1-start.png
 adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-after-tap.png
+# the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
+sleep 45 && adb exec-out screencap -p > smoke/3-later.png
+pid=$(adb shell pidof "$package" | tr -d '\r' || true)
 adb logcat -d > smoke/logcat.txt
 adb logcat -d -b crash > smoke/crash.txt
+adb shell dumpsys activity top > smoke/views.txt || true
+echo "--- where the 3D view is"
+grep -iE "viro|vrt|texture|surface" smoke/views.txt | cut -c1-200 | head -40 || true
 echo "--- what the app said"
-grep -E "ReactNativeJS|ReactNative|Viro|SoLoader|Expo" smoke/logcat.txt | tail -60 || true
+if [ -n "$pid" ]; then grep -E " +$pid +" smoke/logcat.txt | grep -vE "TrustedTime|ziparchive|nativeloader" | cut -c1-260 | head -260 || true; fi
 if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant)" smoke/logcat.txt; then
   echo "--- the app crashed or logged an error"
   tail -150 smoke/crash.txt
