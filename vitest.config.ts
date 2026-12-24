@@ -17,6 +17,7 @@ export default defineConfig({
       node('mobile', 'apps/mobile'),
       node('admin', 'apps/admin'),
       node('server', 'apps/server', { testTimeout: 20_000, hookTimeout: 40_000 }),
+      node('tools', 'tools'),
     ],
   },
 });

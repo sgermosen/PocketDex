@@ -1,0 +1,160 @@
+# Signed packages for the stores' test tracks. The step to everybody is always made by a person in the store console.
+#
+# Rehearsal: a commit message with [rehearse-release], or starting this workflow by hand with "rehearse". Needs no account:
+# Android is signed with a key that is thrown away, iOS is archived for real devices without a signature, nothing is sent.
+#
+# For real: create the environment "stores" in the repository settings with yourself as required reviewer and these secrets.
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   the upload key
+#   PLAY_SERVICE_ACCOUNT                      JSON key that may only "release apps to testing tracks"
+#   APPLE_TEAM_ID, APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_PRIVATE_KEY   App Store Connect API key (App Manager)
+# Variables of the environment: API_URL. Where to get everything: docs/DEPLOYMENT.md.
+name: Release to test tracks
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { type: choice, options: [rehearse, send], default: rehearse, description: Rehearse or really send }
+      platforms: { type: choice, options: [both, android, ios], default: both, description: Which stores }
+      track: { type: choice, options: [internal, alpha, beta], default: internal, description: Google Play track }
+  push:
+    branches: ['claude/**', 'release/**']
+concurrency:
+  group: release-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[rehearse-release]') }}
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+  CI: 1
+  BUILD_NUMBER: ${{ github.run_number }}
+  EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+
+jobs:
+  assets:
+    name: Models and sounds
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
+    uses: ./.github/workflows/assets.yml
+
+  android:
+    name: Google Play
+    needs: assets
+    if: inputs.platforms != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: app-assets, path: apps/mobile }
+      - name: Prepare the signing key
+        env:
+          SEND: ${{ inputs.mode == 'send' }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          FILE="$RUNNER_TEMP/upload.keystore"
+          if [ "$SEND" = "true" ]; then
+            [ -n "$KEYSTORE" ] || { echo "::error::The environment 'stores' has no ANDROID_KEYSTORE_BASE64"; exit 1; }
+            echo "$KEYSTORE" | base64 --decode > "$FILE"
+          else
+            STORE_PASSWORD="$(openssl rand -hex 16)"; KEY_PASSWORD="$STORE_PASSWORD"; KEY_ALIAS=rehearsal
+            echo "::add-mask::$STORE_PASSWORD"
+            keytool -genkeypair -keystore "$FILE" -storetype PKCS12 -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 2 -dname "CN=Rehearsal"
+          fi
+          mkdir -p ~/.gradle
+          {
+            echo "android.injected.signing.store.file=$FILE"
+            echo "android.injected.signing.store.password=$STORE_PASSWORD"
+            echo "android.injected.signing.key.alias=$KEY_ALIAS"
+            echo "android.injected.signing.key.password=$KEY_PASSWORD"
+          } >> ~/.gradle/gradle.properties
+          keytool -list -v -keystore "$FILE" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" | grep 'SHA256:' | head -1 | tee "$RUNNER_TEMP/expected.txt"
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+      - name: Check the signature
+        run: |
+          BUNDLE="$(ls apps/mobile/android/app/build/outputs/bundle/release/*.aab)"
+          keytool -printcert -jarfile "$BUNDLE" | grep 'SHA256:' | head -1 | tee actual.txt
+          diff -w "$RUNNER_TEMP/expected.txt" actual.txt
+          ls -la "$BUNDLE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: android-bundle, path: apps/mobile/android/app/build/outputs/bundle/release/*.aab, retention-days: 7 }
+      - name: Send to the test track
+        if: inputs.mode == 'send'
+        env:
+          KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          umask 077
+          echo "$KEY" > "$RUNNER_TEMP/play.json"
+          PLAY_SERVICE_ACCOUNT="$RUNNER_TEMP/play.json" node tools/release/play-upload.mjs \
+            --package="$(node -p "require('./brand.json').android.package")" \
+            --bundle="$(ls apps/mobile/android/app/build/outputs/bundle/release/*.aab)" --track="$TRACK" --notes=docs/store/notes
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore" "$RUNNER_TEMP/play.json" ~/.gradle/gradle.properties
+
+  ios:
+    name: App Store
+    needs: assets
+    if: inputs.platforms != 'android'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: app-assets, path: apps/mobile }
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install
+      - working-directory: apps/mobile/ios
+        run: pod install
+      - name: Archive for real devices
+        working-directory: apps/mobile/ios
+        env:
+          SEND: ${{ inputs.mode == 'send' }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
+          KEY: ${{ secrets.APP_STORE_PRIVATE_KEY }}
+        run: |
+          set -o pipefail
+          umask 077
+          SIGNING=(CODE_SIGNING_ALLOWED=NO)
+          if [ "$SEND" = "true" ]; then
+            [ -n "$KEY" ] || { echo "::error::The environment 'stores' has no APP_STORE_PRIVATE_KEY"; exit 1; }
+            echo "$KEY" > "$RUNNER_TEMP/store.p8"
+            SIGNING=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/store.p8" -authenticationKeyID "$KEY_ID"
+              -authenticationKeyIssuerID "$ISSUER" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic)
+          fi
+          xcodebuild -workspace *.xcworkspace -scheme "$(ls -d *.xcworkspace | sed 's/.xcworkspace//')" -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" "${SIGNING[@]}" -quiet archive 2>&1 | tail -150
+          ls -la "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+      - name: Send to TestFlight
+        if: inputs.mode == 'send'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
+        run: |
+          OPTIONS="$RUNNER_TEMP/export.plist"
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
+            -c "Add :teamID string $TEAM" -c "Add :signingStyle string automatic" -c "Add :uploadSymbols bool true" "$OPTIONS"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportOptionsPlist "$OPTIONS" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/store.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/store.p8"
