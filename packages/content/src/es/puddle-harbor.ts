@@ -16,7 +16,7 @@ export const globe: GlobeText = {
   description: 'Barquitos de papel en el muelle, faros que antes eran botas de lluvia y gaviotas que opinan de todo.',
   wellName: 'Pozo de la Botella Mensajera',
   intro: [
-    /* nana */ 'Esto era un charquito de nada. Un día alguien saltó adentro. Al día siguiente, alguien trajo un barco.',
+    /* nana */ 'Esto era un charquito de nada. Un día alguien saltó adentro. Luego alguien trajo un barco. Así empiezan los puertos.',
     /* wick */ '¡Botes! ¡Botas! ¡Gaviotas! Pero... ¿por qué el mar está leyendo un horario?',
     /* hurry */ '¡El mar siempre llegaba antes de tiempo! ¡Pues ya no! ¡Marea alta a las nueve! ¡Marea baja a las diez! ¡En punto!',
     /* nana */ 'Pobre mar, con lo que le gusta ir y venir. Ponte las botas. El capitán nos necesita.',
@@ -96,7 +96,7 @@ export const globe: GlobeText = {
       title: 'El capitán de la bota',
       match: 'Botallena',
       intro: [
-        /* hurry */ '"¿Cuál es la prisa?", preguntaba siempre. ¡La prisa SOY YO! Así que lo cubrí de Bruma. ¡Y la marea, puntual! Muy eficiente.',
+        /* hurry */ '"¿Cuál es la prisa?", decía el capitán. ¡La prisa SOY YO! Así que lo cubrí de Bruma. ¡Y la marea, puntual! Muy eficiente.',
         /* bootswain */ 'Toco la bocina, y la vuelvo a tocar... y no me acuerdo de a quién esperamos.',
         /* wick */ '¡Entonces nos espera a TI y a MÍ! ¡Vamos! ¡Fuerte, con cariño y salpicando un poquito!',
       ],
@@ -132,8 +132,8 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ are we there yet?
     yetyet: {
       moment: 'Nació en el primer semáforo, a dos minutos de casa: "¿Ya llegamos?".',
-      mischief: 'Lo pregunta otra vez en el siguiente poste, y en el siguiente, y una vez más en la bañera.',
-      gift: 'En la parte más aburrida del camino siempre encuentra algo. Un perro con suéter, por ejemplo.',
+      mischief: 'Lo pregunta otra vez en el siguiente poste. Y en el siguiente. Y de noche, en la bañera.',
+      gift: 'Hasta en la parte más aburrida del camino encuentra un perro con suéter.',
       askTogether: '¿Cuál fue la caminata más larga de tu vida?',
       trick: '¿Por dónde?',
     },
@@ -142,12 +142,12 @@ export const globe: GlobeText = {
       name: 'Faltamucho',
       moment: 'Nació en un embotellamiento, cuando ya no quedaban uvas, ni canciones, ni buenas ideas.',
       mischief: 'Si preguntas "¿falta mucho?", contesta: "Sí, soy yo".',
-      gift: 'Se sabe un juego para cada kilómetro, hasta para los grises.',
+      gift: 'Se sabe un juego para cada kilómetro, hasta para esos donde no hay nada de nada.',
       askTogether: '¿Qué juego hace más corto un camino largo?',
       trick: 'Más largo todavía',
     },
     seahoy: {
-      moment: 'Nació en la última colina: "¡El mar! ¡Yo lo vi primero!". Quien maneja ese autobús lo ve primero todos los días. No dijo nada.',
+      moment: 'Nació en la última colina: "¡El mar! ¡Yo lo vi primero!". La persona al volante del autobús lo ve primero todos los días. No dijo nada.',
       mischief: 'Grita "¡el mar!" cada vez que ve un charco, un lavamanos o un vaso de agua.',
       gift: 'Te sube bien alto para que, esta vez, de verdad lo veas tú primero.',
       askTogether: '¿Qué te hizo gritar "¡mira!" hoy?',
@@ -167,7 +167,7 @@ export const globe: GlobeText = {
       mischief: 'Grita "¡más hondo, más hondo!" desde la torre más alta. La palita, ni la toca.',
       gift: 'No deja pasar ni una ola hasta que terminas la frase.',
       askTogether: '¿Qué quieres tanto que le harías un foso alrededor?',
-      trick: 'Baño en el foso',
+      trick: 'Burbujas en el foso',
     },
     castleaway: {
       moment: 'Nació cuando la marea se llevó el castillo y alguien, en vez de llorar, le dijo adiós con la mano.',
@@ -181,14 +181,14 @@ export const globe: GlobeText = {
     hummit: {
       moment: 'Nació un lunes, cuando alguien tarareó en el autobús. El viernes ya tarareaba todo el autobús.',
       mischief: 'Se muda a tu oreja y no paga alquiler.',
-      gift: 'Si no hay nadie contigo, tararea a tu lado. Y ya son dos.',
+      gift: 'Cuando no hay nadie más, te hace la segunda voz.',
       askTogether: '¿Qué canción no se te sale de la cabeza?',
       trick: 'Canción pegajosa',
     },
     crabaret: {
       moment: 'Nació con el "¡otra vez!" número veintitrés, cuando a quien manejaba le empezó a gustar la canción. En secreto.',
       mischief: 'Aprieta "otra vez" con la pinza grande. El botón ya se rindió.',
-      gift: 'Encuentra la única canción que no molesta a nadie en el auto.',
+      gift: 'Encuentra la única canción del mundo que le gusta a todo el auto.',
       askTogether: '¿Qué te gusta que nadie adivinaría?',
       // cancán + cangrejo
       trick: 'Cancangrejo',
@@ -206,7 +206,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ one pair of swimming shorts and its long day
     brrmuda: {
       moment: 'Nació en el mar, en el segundo exacto en que el agua fría llegó a la bermuda.',
-      mischief: 'Grita "¡el agua está d-d-deliciosa!" y le castañetean los dientes.',
+      mischief: 'Grita "¡el agua está d-d-deliciosa!" y le bailan los dientes.',
       gift: 'Entra primero y grita por dos.',
       askTogether: '¿Cómo entras al agua fría: de un salto o dedito por dedito?',
       trick: 'Piel de gallina',
@@ -220,7 +220,7 @@ export const globe: GlobeText = {
     },
     soggabond: {
       moment: 'Nació en la mochila de natación que se quedó en el pasillo de un jueves al siguiente.',
-      mischief: 'Abre el cierre un centímetro, y la familia se va a vivir a la cocina.',
+      mischief: 'Abre la cremallera un centímetro, y la familia se va a vivir a la cocina.',
       gift: 'Se cuelga al sol hasta que vuelve a oler a vacaciones.',
       askTogether: '¿Qué es lo más apestoso de nuestra casa ahora mismo?',
       trick: 'Aliento de jueves',
@@ -310,7 +310,7 @@ export const globe: GlobeText = {
     spadoodle: {
       moment: 'Nació de dos palitas iguales como dos gotas de agua. Solo que una era roja.',
       mischief: 'Cava siempre justo donde alguien está estirando su toalla.',
-      gift: 'Cuenta hasta veinte y, de verdad, te pasa la roja.',
+      gift: 'Cuenta hasta veinte y te presta la roja. De verdad.',
       askTogether: '¿Qué color quieres siempre, y por qué?',
       trick: 'Cava, cava, cava',
     },
@@ -324,7 +324,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the bucket with a hole
     leakaboo: {
-      moment: 'Nació a medio camino entre el mar y el castillo de arena, cuando de repente el balde ya no pesaba.',
+      moment: 'Nació a medio camino entre el mar y el castillo de arena, cuando de repente el balde ya no pesaba nada.',
       mischief: 'Viene corriendo desde el mar, llega con tres gotas y susurra: "Tarán".',
       gift: 'Deja un hilito de agua en el camino para que siempre sepas volver.',
       askTogether: '¿Qué cosa tiene un agujero y la quieres igual?',
@@ -332,7 +332,7 @@ export const globe: GlobeText = {
     },
     pailgrim: {
       moment: 'Nació en el viaje número treinta con el balde, porque el hoyo de la arena todavía tenía sed.',
-      mischief: 'Sube el mar por la playa, balde por balde. Y el mar, cada vez, se vuelve a bajar.',
+      mischief: 'Sube el mar a la playa, balde por balde. El mar se vuelve a bajar solito.',
       gift: 'Sabe que basta con un balde a la vez, y que ningún viaje es en balde.',
       askTogether: '¿Qué camino se saben tus pies de memoria?',
       trick: 'Camino de flores',
@@ -376,7 +376,7 @@ export const globe: GlobeText = {
     critigull: {
       moment: 'Nació cuando alguien agitó una papa frita en el aire para explicar algo muy importante. Nunca supimos qué.',
       mischief: 'Le pone dos estrellas a tu almuerzo y se lo come igual.',
-      gift: 'Grita por todo el puerto las cosas buenas que tienes.',
+      gift: 'Grita por todo el puerto lo bueno que hay en ti.',
       askTogether: '¿Qué merece cinco estrellas hoy?',
       trick: 'Cinco estrellas',
     },
@@ -414,8 +414,8 @@ export const globe: GlobeText = {
     bootswain: {
       // bota + ballena: a boot full to the brim, "bota llena"
       name: 'Botallena',
-      moment: 'Nació de una bota vieja que salió del agua en vez de un pez. El cuento creció cada verano, hasta que en la bota apareció una ballena.',
-      mischief: 'Cada cinco minutos toca la bocina: "¡Nos vamos!". Y no se va nunca.',
+      moment: 'Nació de una bota vieja que salió del agua en vez de un pez. El cuento crece cada verano: ahora la bota trae una ballena.',
+      mischief: 'Cada cinco minutos toca la bocina y grita: "¡Zarpamos!". No zarpa nunca.',
       gift: 'Hace esperar a todo el puerto hasta que la persona más pequeña encuentra sus dos zapatos.',
       askTogether: '¿A quién esperamos siempre, y por qué?',
       trick: 'La fuente del capitán',

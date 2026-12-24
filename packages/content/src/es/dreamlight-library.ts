@@ -14,7 +14,7 @@ import type { GlobeText } from '../translate.ts';
 export const globe: GlobeText = {
   name: 'Biblioteca Duermevela',
   tagline: 'Miles de libros y ningún techo',
-  description: 'Las montañas son libros, los puentes son marcapáginas y la luna se pasa como una página cada vez que alguien pide una más.',
+  description: 'Las montañas son libros, los puentes son marcapáginas y la luna pasa como una página cuando alguien pide una más.',
   wellName: 'Pozo del Tintero',
   intro: [
     /* nana */ 'La Biblioteca Duermevela. No le puse techo: los buenos cuentos siempre se salen por arriba.',
@@ -64,7 +64,7 @@ export const globe: GlobeText = {
     },
     'dl-06': {
       title: 'El puente marcapáginas',
-      intro: [/* wick */ '¡Una cinta sobre un precipicio de libros! Cerraría los ojos, pero entonces nos quedamos a oscuras tú y yo.'],
+      intro: [/* wick */ '¡Una cinta sobre un precipicio de libros! Quiero cerrar los ojos, pero entonces nos quedamos a oscuras tú y yo.'],
       outro: [/* nana */ 'Qué bien te queda esa bata. Tiene veinte bolsillos, todos para guardar preguntas.'],
     },
     'dl-07': {
@@ -136,7 +136,7 @@ export const globe: GlobeText = {
       moment: 'Nació de un trato en la cena: tres bocados más de rábano por tres páginas más de cuento.',
       mischief: 'Dice que las páginas con dibujo grande no cuentan. Y las de dibujo chiquito, tampoco.',
       gift: 'Te da hambre de otra página y, un poquito, hasta de rábano.',
-      askTogether: '¿Qué darías a cambio de un capítulo más?',
+      askTogether: '¿Qué darías por un capítulo más?',
       trick: 'Porfa, porfa',
     },
     pageturnip: {
@@ -147,7 +147,7 @@ export const globe: GlobeText = {
       trick: 'Capítulo extralargo',
     },
     artichapter: {
-      moment: 'Nació a las once y media de la noche, porque no tenía ningún sentido cerrar el libro a diez páginas del final.',
+      moment: 'Nació a las once y media de la noche, porque un libro no se cierra a diez páginas del final. Es casi una ley.',
       mischief: 'Dice "solo diez páginas más". Lo viene diciendo desde las nueve.',
       gift: 'Se abre hoja por hoja hasta llegar al corazón. Esa parte es para dos.',
       askTogether: '¿Qué cuento le regalarías a alguien que quieres?',
@@ -172,7 +172,7 @@ export const globe: GlobeText = {
     wattaknight: {
       // valiente + linterna
       name: 'Valienterna',
-      moment: 'Nació la noche en que alguien, que siempre supo lo de la linterna, le puso baterías nuevas sin decir nada.',
+      moment: 'Nació la noche en que la linterna alumbró más que nunca. Alguien que siempre lo supo le había puesto baterías nuevas.',
       mischief: 'Vigila el pasillo en pantuflas de metal. Clanc. Clanc. Shhh. Clanc.',
       gift: 'Lo sabe todo, no dice nada y deja la puerta un poquito abierta.',
       askTogether: '¿Qué secreto tuyo crees que yo ya sé?',
@@ -183,13 +183,13 @@ export const globe: GlobeText = {
     nobodear: {
       moment: 'Nació de una pregunta: "¿Con quién hablas?". "¡Con nadie!". Y Nadie saludó con el sombrero.',
       mischief: 'Está justo detrás de ti. No, del otro lado. No, del OTRO otro lado.',
-      gift: 'Siempre quiere jugar justo a lo mismo que tú. ¡Qué casualidad!',
+      gift: 'Siempre quiere jugar a lo mismo que tú. ¡Qué casualidad!',
       askTogether: '¿Con quién hablas cuando no hay nadie?',
       trick: 'Aquí no hay nadie',
     },
     somebodear: {
       moment: 'Nació en el autobús, cuando la persona al volante miró el asiento vacío y dijo: "Y buenos días a usted también".',
-      mischief: 'Siempre elige justo la silla donde tu tío se va a sentar.',
+      mischief: 'Siempre elige la silla donde tu tío se está sentando.',
       gift: 'Cuando te toca ir a un lugar nuevo, camina a tu otro lado.',
       askTogether: '¿Cómo se llamaría tu amigo imaginario?',
       trick: 'Aquí hay alguien',
@@ -198,7 +198,7 @@ export const globe: GlobeText = {
       moment: 'Nació la noche en que la abuela dijo: "El mío se llamaba Capitán Sopa". Y dos amigos imaginarios se dieron la mano.',
       mischief: 'Suben al autobús tres sombreros. Piden diecisiete boletos.',
       gift: 'Se sienta al lado de quien no tiene a nadie al lado.',
-      askTogether: '¿Qué dices cuando quieres hacer un amigo nuevo?',
+      askTogether: '¿Qué dices tú para hacer amigos nuevos?',
       trick: 'Aquí está todo el mundo',
     },
 
@@ -219,7 +219,7 @@ export const globe: GlobeText = {
     },
     libroar: {
       moment: 'Nació la noche en que el libro cambió de manos: quien siempre escuchaba leyó, y quien siempre leía escuchó.',
-      mischief: 'Ruge las palabras emocionantes. También la "y". Está orgullosísimo de la "y".',
+      mischief: 'Ruge las palabras emocionantes. También la "y". La "y" es su gran orgullo.',
       gift: 'Te presta su vozarrón mientras tu voz todavía es vocecita.',
       askTogether: '¿A quién te gustaría leerle un cuento?',
       trick: 'Rugido de orgullo',
@@ -238,10 +238,10 @@ export const globe: GlobeText = {
       mischief: 'Tiene una lista. La lista tiene una lista.',
       gift: 'Te ayuda a descubrir cuál de tus cien deseos es el de verdad.',
       askTogether: 'Si tuvieras tres deseos, ¿qué harías con el último?',
-      trick: 'Cien deseos',
+      trick: 'Cien deseos más',
     },
     generostar: {
-      moment: 'Nació cuando alguien tenía un solo deseo y lo gastó en el gato perdido de los vecinos. El gato volvió para desayunar.',
+      moment: 'Nació cuando alguien gastó su único deseo en el gato perdido de los vecinos. El gato volvió para desayunar.',
       mischief: 'Lo regala todo: su bufanda, su almuerzo, tu paraguas.',
       gift: 'Te da una punta de su estrella y dice que con cuatro le sobra.',
       askTogether: '¿Qué puedes regalar y seguir teniendo?',
@@ -252,7 +252,7 @@ export const globe: GlobeText = {
     whyvern: {
       moment: 'Nació del "¿por qué?" número treinta y uno, dos segundos después de la respuesta al número treinta.',
       mischief: 'Echa preguntas en vez de fuego. "¿Y por qué no fuego?", pregunta.',
-      gift: 'Espera la respuesta contigo, aunque tarde hasta que cumplas cuarenta.',
+      gift: 'Espera la respuesta contigo, aunque llegue el día en que cumplas cuarenta.',
       askTogether: '¿Qué es lo que siempre quisiste saber?',
       trick: '¿Y por qué? ¿Y por qué?',
     },
@@ -260,7 +260,7 @@ export const globe: GlobeText = {
       moment: 'Nació en un semáforo en rojo: "¿Y si los gatos pudieran manejar? ¿Y si ya manejan?".',
       mischief: 'Le pone alas a todo, a ver qué pasa. La tostadora sigue allá arriba.',
       gift: 'Convierte un "eso nunca va a funcionar" en un "¿y si funciona?".',
-      askTogether: 'Si los animales hablaran por un día, ¿a quién le preguntarías primero?',
+      askTogether: 'Si los animales hablaran por un día, ¿con quién hablarías primero?',
       trick: '¿Y si...?',
     },
     idunnocorn: {
@@ -268,7 +268,7 @@ export const globe: GlobeText = {
       name: 'Nosecornio',
       moment: 'Nació el día en que la hermana mayor que lo sabe todo dijo: "No sé. Vamos a averiguarlo".',
       mischief: 'Se encoge de hombros con cada pregunta. Ya tiene unos hombros fortísimos.',
-      gift: 'Sale contigo a buscar la respuesta. Esa es la mejor parte.',
+      gift: 'Sale contigo a buscar la respuesta. Buscarla es la mejor parte.',
       askTogether: '¿Qué sabes tú que yo no sepa?',
       trick: 'Ni idea',
     },
@@ -283,17 +283,18 @@ export const globe: GlobeText = {
     },
     lullawolf: {
       moment: 'Nació de un "¡haz las voces!", la noche en que el lobo feroz sonó igualito al abuelo.',
-      mischief: 'Sopla, sopla y luego le pide perdón a la casa.',
+      mischief: 'Sopla y sopla, y a la casa... le pide perdón.',
       gift: 'Tiene una voz para cada personaje, y una muy suavecita solo para ti.',
       askTogether: '¿Qué voz imitas mejor? ¡A ver, a ver!',
       trick: 'Todas las voces',
     },
     siestory: {
       moment: 'Nació cuando a quien leía le ganó el sueño. Siguió hablando, y de pronto el dragón tuvo que pagar el estacionamiento.',
-      mischief: 'En la página tres te cae en la nariz. Siempre de punta.',
-      gift: 'Te sigue contando el cuento en sueños, justo desde donde iban.',
+      mischief: 'En la página tres se te cae en la nariz. Siempre de punta.',
+      gift: 'Te sigue contando el cuento en sueños, desde la misma página.',
       askTogether: 'Cuando leemos tú y yo, ¿quién se duerme primero?',
-      trick: 'Hojas que caen',
+      // caerse de sueño: to be so sleepy that one falls over
+      trick: 'Hojas que caen de sueño',
     },
 
     // ------------------------------------------------------------ carried to bed
@@ -339,7 +340,7 @@ export const globe: GlobeText = {
       trick: 'Paseo por la pared',
     },
     elephands: {
-      moment: 'Nació después de practicar el invierno entero, cuando todo el mundo gritó a la vez: "¡Un elefante!".',
+      moment: 'Nació después de todo un invierno de práctica, cuando la familia por fin gritó: "¡Un elefante!".',
       mischief: 'Se acerca y se acerca a la lámpara, hasta que el cuarto entero es elefante.',
       gift: 'Te enseña lo grande que eres cuando la luz está de tu lado.',
       askTogether: '¿Qué tuviste que practicar muchísimo hasta que te salió?',
@@ -348,7 +349,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ space in the bath
     prunaut: {
-      moment: 'Nació en la bañera, cuando el agua ya estaba fría porque alguien seguía pensando dónde termina el espacio.',
+      moment: 'Nació en la bañera, con el agua ya fría, porque alguien se quedó pensando dónde termina el espacio.',
       mischief: 'Dice que sus arrugas son por la velocidad de la luz. Son por el baño.',
       gift: 'Te explica el universo entero con una esponja y mucha espuma.',
       askTogether: '¿Qué crees que hay detrás de la última estrella?',
@@ -357,9 +358,9 @@ export const globe: GlobeText = {
     soapiter: {
       moment: 'Nació en el borde de la bañera, cuando alguien con las mangas mojadas escuchó: "¿Y detrás de ESO qué hay?".',
       mischief: 'Deja un anillo en la bañera. Dice que todos los planetas importantes tienen uno.',
-      gift: 'Te sopla un planeta solo para ti. Es pequeño, pero el nombre se lo pones tú.',
+      gift: 'Te sopla un planeta entero para ti. Es pequeño, pero el nombre se lo pones tú.',
       askTogether: '¿Cómo se llamaría tu planeta?',
-      trick: 'Planeta nuevo',
+      trick: 'Planeta recién soplado',
     },
 
     // ------------------------------------------------------------ just a minute
@@ -375,7 +376,7 @@ export const globe: GlobeText = {
       name: 'Yarval',
       moment: 'Nació cuando alguien puso el teléfono boca abajo en la mesa y dijo: "Ya. Cuéntamelo todo".',
       mischief: 'Les da toquecitos a los relojes hasta que marcan la única hora que le gusta: ya.',
-      gift: 'Sale justo cuando lo llamas. No en un minutito. Ya.',
+      gift: 'Sale en cuanto lo llamas. No en un minutito. Ya.',
       askTogether: '¿Qué me quieres contar ahora mismo?',
       trick: '¡Ya, pero ya!',
     },
@@ -391,7 +392,7 @@ export const globe: GlobeText = {
     promisunday: {
       // promesa + domingo
       name: 'Promingo',
-      moment: 'Nació un domingo de lluvia y viento, cuando dos personas fueron al parque. Lo prometido es deuda.',
+      moment: 'Nació un domingo de lluvia y viento. En todo el parque había solo dos personas. Lo prometido es deuda.',
       mischief: 'A las seis de la mañana ya está junto a tu cama, con botas de lluvia: "Dijiste que el domingo".',
       gift: 'Es la única veleta que no cambia de idea: señala el parque hasta que llegan.',
       askTogether: '¿Qué hacemos tú y yo aunque llueva?',
@@ -416,7 +417,7 @@ export const globe: GlobeText = {
     monotome: {
       moment: 'Nació la noche en que el bebé no se dormía con nada, y dos papás cansadísimos le leyeron por turnos el manual de la lavadora.',
       mischief: 'Capítulo cuatro: el filtro de pelusa. Capítulo cinco: más sobre el filtro de pelusa.',
-      gift: 'Es tan maravillosamente aburrido que se duermen hasta las preocupaciones de mañana.',
+      gift: 'Aburre tan bien que se duermen hasta las preocupaciones de mañana.',
       askTogether: '¿Qué es lo más aburrido que se te ocurre?',
       trick: 'Una sola nota',
     },
@@ -439,7 +440,7 @@ export const globe: GlobeText = {
     chronocle: {
       moment: 'Nació en lo alto de la torre, de todas las horas que alguien deseó que no terminaran nunca.',
       mischief: 'Da las veintisiete en pleno desayuno y dice que llegas tarde a todas.',
-      gift: 'Por ti se queda quieto justo el tiempo que hace falta.',
+      gift: 'Por ti se detiene justo el ratito que hace falta.',
       askTogether: '¿Qué momento de hoy no querías que terminara?',
       trick: 'La hora sin fin',
     },

@@ -50,8 +50,14 @@ function gateM(p: ModelPlayer): number {
   return stage && i >= 0 ? targetOf(stage.def.goals[i]!) - (stage.progress.goals[i] ?? 0) : 0;
 }
 
-/** `unpack` hangs up a helper from the bag before the first step. */
-export function goOut(p: ModelPlayer, trip: Trip, unpack: (p: ModelPlayer) => void): void {
+export interface OnTheWay {
+  /** Before the first step: hang up a helper from the bag. */
+  unpack(p: ModelPlayer): void;
+  /** A new stage has opened: sit down on a bench and do what can be done anywhere. */
+  rest(p: ModelPlayer): void;
+}
+
+export function goOut(p: ModelPlayer, trip: Trip, { unpack, rest }: OnTheWay): void {
   p.outside = trip.sofa ? 'sofa' : 'walk';
   if (!p.run({ type: 'outing.start', together: true })) return;
   unpack(p);
@@ -75,14 +81,19 @@ export function goOut(p: ModelPlayer, trip: Trip, unpack: (p: ModelPlayer) => vo
       .filter((x) => x.cost <= p.state.light.current)
       .sort((a, b) => b.wish - a.wish);
     const best = here[0];
-    const rest = daylight() - (round - walked) / speed - ENCOUNTER;
-    if (!best || rest < 0) return null;
+    const spare = daylight() - (round - walked) / speed - ENCOUNTER;
+    if (!best || spare < 0) return null;
     // new faces are always worth a stop, the others when there is time to spare
-    return best.wish >= 2 || rest >= plannedRest * (1 - walked / round) * 0.9 ? best : null;
+    return best.wish >= 2 || spare >= plannedRest * (1 - walked / round) * 0.9 ? best : null;
   };
 
   visitors(p, trip.sofa);
+  let onThePath = '';
   for (;;) {
+    if (onThePath !== p.nextStep()) {
+      rest(p);
+      onThePath = p.nextStep();
+    }
     for (let next = worthAStop(); next; next = worthAStop()) {
       const { from } = next;
       if (trip.sofa && !p.habit.gentle && p.state.day.strollPurified >= limits.strollPurifyPerDay) break;

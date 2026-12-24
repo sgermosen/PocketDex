@@ -20,6 +20,7 @@ import {
 import type { ModelPlayer } from './model-player.ts';
 
 const C = BALANCE.creature;
+const SECONDS = { care: 45, cheer: 130 };
 /** Buttons that a family likes to keep in the jar when it buys something nice. */
 const NEST_EGG = 100;
 
@@ -27,15 +28,27 @@ export function atHome(p: ModelPlayer): void {
   collect(p);
   garden(p);
   // whoever has just opened a new stage has a look at what it asks for
-  for (let before = ''; before !== p.stage()?.def.id; ) {
-    before = p.stage()?.def.id ?? '';
+  let looked: string | undefined;
+  do {
+    looked = p.stage()?.def.id;
     feed(p);
     grow(p);
     cheer(p);
-  }
+  } while (looked !== p.stage()?.def.id);
   shop(p);
   collect(p);
   p.run({ type: 'creature.buddy', uid: nextToGlow(p)?.uid ?? strongest(p)[0]?.uid ?? null });
+}
+
+/** On a bench: feeding, growing and Cheer-Offs do not need a garden. */
+export function rest(p: ModelPlayer): void {
+  const wanted = p.stage()?.def.goals ?? [];
+  if (wanted.some((o) => o.kind === 'feed' || o.kind === 'levelup' || o.kind === 'glowup')) {
+    feed(p);
+    grow(p);
+    p.spend(SECONDS.care);
+  }
+  if (p.chance(0.6) && cheer(p)) p.spend(SECONDS.cheer);
 }
 
 export function collect(p: ModelPlayer): void {
@@ -134,10 +147,10 @@ function teamFor(p: ModelPlayer, def: MatchDef): string[] {
 }
 
 /** Plays the Cheer-Off of the open stage. After a lost one the family tries once more, then goes for a walk first. */
-export function cheer(p: ModelPlayer): void {
+function cheer(p: ModelPlayer): boolean {
   for (let i = 0; i < 2; i++) {
     const stage = p.stage();
-    if (!stage?.def.match || !matchOpen(p.state, stage.def, stage.progress)) return;
+    if (!stage?.def.match || !matchOpen(p.state, stage.def, stage.progress)) return i > 0;
     const { def } = stage;
     p.run({ type: 'creature.team', uids: teamFor(p, def.match!) });
     const setup = soloSetup(p.state, def.match!, def.id);
@@ -149,8 +162,9 @@ export function cheer(p: ModelPlayer): void {
       match = playMatch(match, action)!.match;
     }
     p.run({ type: 'match.finish', stage: def.id, seed: setup.seed, actions });
-    if (match.status === 'won') return;
+    if (match.status === 'won') return true;
   }
+  return true;
 }
 
 const count = (p: ModelPlayer, kinds: readonly string[]): number =>

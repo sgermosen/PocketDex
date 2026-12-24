@@ -1,4 +1,9 @@
-/** Festival 3 in Spanish. */
+/**
+ * Festival 3 in Spanish.
+ *
+ * - Sayings that are meant twice: "para gustos, los colores", "dejar huella", "a manos llenas", "como el día y la noche".
+ * - "marrón", not "café": understood everywhere, and nobody thinks of a cup.
+ */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
@@ -7,7 +12,7 @@ export const festival: FestivalText = {
   description: 'El día y la noche miden exactamente lo mismo, y en medio caben todos los colores. Vuelan puñados de color, las manos aterrizan en la pared y la ropa limpia dura dos minutos.',
   quests: {
     'cd-1': { title: 'Yo no fui', text: 'Ayuda a 2 Brumigos del festival. Hoy no se regaña a nadie.' },
-    'cd-2': { title: 'Uno de cada color', text: 'Sal de paseo. ¿Encuentras algo de cada color?' },
+    'cd-2': { title: 'Para gustos, los colores', text: 'Sal de paseo. ¿Encuentras algo de cada color?' },
     'cd-3': { title: 'A lavar los pinceles', text: 'Visita 3 pozos de los deseos. Si el agua se pone verde, es normal.' },
     'cd-4': { title: 'Un color en cada dedo', text: 'Dibuja 4 lazos, con el dedo que más te guste.' },
     'cd-5': { title: 'Nos vemos a mitad de camino', text: 'Ayuda a 5 Brumigos del festival. El día viene de un lado y la noche, del otro.' },
@@ -26,10 +31,9 @@ export const festival: FestivalText = {
       mischief: 'Lleva los cinco dedos de corona y choca los cinco con todo el mundo. Con el cactus, solo una vez.',
       gift: 'Se queda del tamaño exacto que tenía tu mano aquel día.',
       askTogether: '¿Qué hacen mejor las manos pequeñas que las grandes?',
-      trick: 'Mil manitas',
+      trick: 'A manos llenas',
     },
     // ------------------------------------------------------------ one more colour
-    // "marrón", not "café": understood everywhere, and nobody thinks of a cup
     brownbow: {
       moment: 'Nació cuando alguien mezcló todos los colores para hacer el más bonito del mundo. Salió marrón.',
       mischief: 'Mira tu dibujo un buen rato y dice: "Le falta un colorcito".',
@@ -40,9 +44,9 @@ export const festival: FestivalText = {
     // ------------------------------------------------------------ day equals night
     noonight: {
       moment: 'Nació el día en que la luz y la oscuridad comparten el cielo como una manta y, por una vez, nadie se queda con los pies al aire.',
-      mischief: 'Una mitad duerme y la otra canta. Después cambian de turno.',
+      mischief: 'Una mitad duerme y la otra canta. Luego cambian. Son como el día y la noche.',
       gift: 'Guarda todos los colores en la rayita donde el día le da la mano a la noche.',
-      askTogether: '¿Quién es el gallo madrugador de nuestra familia y quién, el búho trasnochador?',
+      askTogether: '¿Quién es el gallo madrugador de la familia? ¿Y el búho trasnochador?',
       trick: 'Con un ojo abierto',
     },
   },

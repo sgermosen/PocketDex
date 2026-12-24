@@ -7,7 +7,7 @@ export const species = inFestival('harvest-thanks', 357, [
   ...family({ element: 'bloom', mood: 'silly', seal: 'circle', treat: 'strawberry', ring: 0, build: 'zippy' }, [
     {
       id: 'pleasket', name: 'Pleasket', tint: ['#dcae72', '#d5283f'], rarity: 'uncommon',
-      moment: 'Born at the market, from a free cherry. "What do we say?" asked a grown-up. "More!" said a small voice.',
+      moment: 'Born at the market, from a free cherry. "And what do we say?" asked a grown-up. The answer was: "More!"',
       mischief: 'Holds itself out at every stall and looks very, very empty.',
       gift: 'Asks for you when you are too shy to ask. It even says please.',
       askTogether: 'Which words work like magic at our home?',
@@ -56,7 +56,7 @@ export const festival: EventDef = {
     { id: 'ht-2', tier: 'event', order: 2, eventId: 'harvest-thanks', title: 'The Children’s Table', text: 'Give 6 treats. The small table is always the loudest.', objective: { kind: 'feed', count: 6 }, rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'seed-small', qty: 1 }] },
     { id: 'ht-3', tier: 'event', order: 3, eventId: 'harvest-thanks', title: 'Thank You for the Lovely... Er', text: 'Open 1 dream seed. Then say thank you, whatever it is.', objective: { kind: 'hatch', count: 1 }, rewards: [{ type: 'thread', amount: 100 }, { type: 'item', id: 'picnic-blanket', qty: 1 }] },
     { id: 'ht-4', tier: 'event', order: 4, eventId: 'harvest-thanks', title: 'Take the Dish Back', text: 'Go for a walk. Bring somebody something. It may be small.', objective: { kind: 'walk', meters: 1000 }, rewards: [{ type: 'buttons', amount: 120 }, { type: 'cosmetic', id: 'hat-leaf-wreath' }] },
-    { id: 'ht-5', tier: 'event', order: 5, eventId: 'harvest-thanks', title: 'It Rings at Both Doors', text: 'Help 5 festival Brumigos. Then open the door. It smells of pie.', objective: { kind: 'purify', count: 5, eventId: 'harvest-thanks' }, rewards: [{ type: 'buttons', amount: 200 }, { type: 'meet', speciesId: 'casserondo' }] },
+    { id: 'ht-5', tier: 'event', order: 5, eventId: 'harvest-thanks', title: 'Something Warm on the Stairs', text: 'Help 5 festival Brumigos. It smells of pie, and it is coming closer.', objective: { kind: 'purify', count: 5, eventId: 'harvest-thanks' }, rewards: [{ type: 'buttons', amount: 200 }, { type: 'meet', speciesId: 'casserondo' }] },
   ],
   bonus: { buttons: 1.5 },
 };

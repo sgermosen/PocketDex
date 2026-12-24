@@ -86,14 +86,14 @@ export const globe: GlobeText = {
     },
     'sl-09': {
       title: 'Hasta la rodilla, hasta las orejas',
-      intro: [/* nana */ 'Los momentitos crecen cada vez que se cuentan. Pregúntale a cualquier abuelo cómo nevaba en sus tiempos.'],
+      intro: [/* nana */ 'Un momentito crece cada vez que alguien lo cuenta. Si no me crees, pregúntale a un abuelo por la nieve de sus tiempos.'],
     },
     'sl-10': {
       title: 'Solo para bajar',
       match: 'Duelo en la cima',
       intro: [
         /* hurry */ '¡Esta colina ahora es de un solo sentido! ¡Solo para bajar! ¡Subir a pie toma demasiado tiempo!',
-        /* wick */ 'Pero si subiendo es cuando nos contamos las cosas.',
+        /* wick */ '¡Pero si la subida es para contarnos cosas!',
       ],
       outro: [
         /* hurry */ '¡Cuatro relojes congelados! ¡Ya no sé ni lo tarde que es! ¿Saben lo que se siente?',
@@ -145,7 +145,7 @@ export const globe: GlobeText = {
     mittsing: {
       moment: 'Nació en la punta de un poste, donde alguien de buen corazón puso un guante perdido, para que lo encontraran.',
       mischief: 'Le pregunta a cada mano que pasa: "Perdone, ¿no será usted el otro?".',
-      gift: 'Calienta una mano de maravilla y se lo cuenta todo a la otra.',
+      gift: 'Calienta una mano de maravilla. A la otra se lo cuenta con lujo de detalles.',
       askTogether: '¿Por dónde crees que anda ahora el otro guante?',
       trick: 'Saludo desde el poste',
     },
@@ -161,7 +161,7 @@ export const globe: GlobeText = {
       // pulpo + perdido
       name: 'Pulperdido',
       moment: 'Nació en la canasta de cosas perdidas de la escuela, debajo de veinte guantes izquierdos, un zapato y medio sándwich.',
-      mischief: 'Se prueba todo a la vez y te dice: "¿Me sostienes el zapato?".',
+      mischief: 'Se prueba todo a la vez. Y a ti te toca sostener el zapato.',
       gift: 'Encuentra lo que perdiste y, de paso, algo que ni sabías que te faltaba.',
       askTogether: '¿Cómo vuelve alguien a casa con un solo zapato? ¡Cuéntame la historia!',
       trick: 'Ocho guantes al aire',
@@ -187,7 +187,7 @@ export const globe: GlobeText = {
     tobogganza: {
       moment: 'Nació a la hora del almuerzo, cuando la dentista, el cartero y un señor de corbata bajaron la colina en un solo trineo.',
       mischief: 'Siempre termina en el mismo arbusto. El arbusto ya ni se sorprende.',
-      gift: 'Le pone la misma cara a la familia entera: ojos cerrados y boca abierta.',
+      gift: 'Le pone la misma cara a todo el trineo: ojos cerrados y boca abierta.',
       askTogether: '¿A quién sentarías adelante en nuestro trineo, y por qué?',
       trick: 'Hola otra vez, arbusto',
     },
@@ -220,13 +220,13 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the long goodbye
     coatinue: {
       moment: 'Nació en un sofá, cuando alguien se dio una palmada en las rodillas, dijo "bueno, ya nos vamos" y nadie se levantó.',
-      mischief: 'Se pone solito, cuenta otra historia y se quita solito.',
+      mischief: 'Se abrocha, cuenta otra historia y se desabrocha.',
       gift: 'Siempre está a punto de irse. Y siempre feliz de quedarse.',
       askTogether: '¿Cuánto tarda nuestra familia en despedirse?',
       trick: 'Un ratito más',
     },
     goosebye: {
-      moment: 'Nació en la puerta de una casa, donde siete personas con abrigo llevaban cuarenta minutos diciendo: "Ahora sí, adiós".',
+      moment: 'Nació en la puerta de una casa, donde siete personas con el abrigo puesto llevaban cuarenta minutos diciendo: "Ahora sí, adiós".',
       mischief: 'Te cuenta una última gansada. Lleva contándola desde las cuatro y media.',
       gift: 'Te guarda en cajitas lo que sobró de la cena. Siempre es más de lo que hubo.',
       askTogether: '¿Qué decimos en nuestra familia cuando alguien se va?',
@@ -244,7 +244,7 @@ export const globe: GlobeText = {
     snowkay: {
       moment: 'Nació el día en que nueve pares de manos hicieron un muñeco con tres puñados de nieve. Salió casi todo de césped. ¡Pero salió!',
       mischief: 'Se desarma, dice "¡todo snowkay!" y se vuelve a armar. Más o menos.',
-      gift: 'Con tres puñados de nieve hace un invierno entero.',
+      gift: 'Con tres puñados de nieve te arma un invierno entero.',
       askTogether: 'Si no hay zanahoria, ¿qué nariz le ponemos al muñeco de nieve?',
       trick: 'Estornudo verde',
     },
@@ -292,7 +292,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ drawing on a cold window
     windoodle: {
-      moment: 'Nació en una ventana fría, de un soplo tibio, un dedo y un gato con cinco patas.',
+      moment: 'Nació en una ventana fría, de un soplo tibio, un dedo y un gato al que le sobró una pata.',
       mischief: 'Desaparece justo cuando lo quieres enseñar. Vuelve cuando ya no hay nadie.',
       gift: 'Reaparece cada vez que hierve la sopa, y siempre con sus cinco patas.',
       askTogether: '¿Qué me dibujarías con el dedo en una ventana empañada?',
@@ -302,7 +302,7 @@ export const globe: GlobeText = {
     panepal: {
       moment: 'Nació al día siguiente, cuando otro dedo, desde afuera, le dibujó un sombrero al gato.',
       mischief: 'Dibuja un bigote en el vidrio y espera a que pase la cara perfecta.',
-      gift: 'Encuentra amigos en todas las ventanas, hasta en la del autobús que va para el otro lado.',
+      gift: 'Hace amigos de ventana a ventana, hasta con el autobús que va para el otro lado.',
       askTogether: '¿Por qué ventana del mundo te gustaría asomarte ahora mismo?',
       trick: 'Un bigote para ti',
     },
@@ -311,7 +311,7 @@ export const globe: GlobeText = {
     toesicle: {
       moment: 'Nació a medianoche, debajo de la misma manta, cuando dos pies de hielo fueron a visitar a unas piernas calentitas.',
       mischief: 'Te sube por la espalda en puntitas y pregunta: "¿Ya te dormiste?". Ya no.',
-      gift: 'Se descongela en un minuto, en cuanto encuentra a su persona.',
+      gift: 'Se descongela en un minuto, apenas encuentra a su persona.',
       askTogether: '¿Quién tiene los pies más fríos de la familia? ¿Hacemos la prueba?',
       trick: 'Baile en puntitas',
     },
@@ -359,7 +359,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ boots off
     bootquet: {
       moment: 'Nació dentro de una bota, después de un día entero en la nieve, cuando alguien preguntó: "¿Quién abrió el queso?".',
-      mischief: 'Se pone una flor encima y espera que nadie se dé cuenta.',
+      mischief: 'Se pone una flor y confía en que nadie haga preguntas.',
       gift: 'Huele a día que valió la pena.',
       askTogether: '¿Qué te gustaría encontrar mañana en tu zapato?',
       trick: 'Nube de queso',
@@ -376,7 +376,7 @@ export const globe: GlobeText = {
     splatrick: {
       moment: 'Nació cuando la primera bola de nieve del invierno llegó por la espalda, y todo el mundo miró a la abuela.',
       mischief: 'Mira al cielo, silba y esconde dos guantes muy mojados.',
-      gift: 'Saca a la familia entera a la calle en un minuto, pantuflas incluidas.',
+      gift: 'Saca a la casa entera a la calle en un minuto, pantuflas incluidas.',
       askTogether: '¿Quién de la familia pone cara de "yo no fui" y siempre fue?',
       trick: '¿Quién fue?',
     },

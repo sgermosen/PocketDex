@@ -1,4 +1,7 @@
-/** Festival 2 in Spanish. */
+/**
+ * Festival 2 in Spanish. Two jokes hang on one word each, so do not smooth them: "papelón" is a big piece of paper and a
+ * big embarrassment, and "lo siento" (I am sorry) sits right next to "siéntate" (sit down), which saves the "sit a bit".
+ */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
@@ -19,7 +22,6 @@ export const festival: FestivalText = {
       mischief: 'Se alisa, se lee, se sonroja y... ¡zas! Otra vez hecho bolita.',
       gift: 'Te da valor para entregar la notita, con arrugas y todo.',
       askTogether: '¿Cómo se hacen los amigos?',
-      // papel, and "hacer un papelón": to die of embarrassment
       trick: '¡Qué papelón!',
     },
     glowrinkle: {
@@ -34,7 +36,7 @@ export const festival: FestivalText = {
       // lo siento + taco. "Sorrito" is heard as "zorrito", a little fox.
       name: 'Losientaco',
       moment: 'Nació de un "lo siento" envuelto en tres excusas, dos suspiros y un "¡pero tú empezaste!".',
-      mischief: 'Le pide perdón al piso, a la puerta y al refrigerador. A todo el mundo menos a ti.',
+      mischief: 'Le pide perdón al suelo, a la puerta y al refrigerador. A todo el mundo menos a ti.',
       gift: 'Se va desenrollando hasta que solo queda la palabrita calentita del centro.',
       askTogether: '¿Cómo se pide perdón sin palabras?',
       trick: 'Echar humito',
@@ -43,7 +45,6 @@ export const festival: FestivalText = {
     sitabit: {
       moment: 'Nació en un banco frío del parque, cuando alguien que seguía de mal humor se hizo a un ladito. Un ladito nada más. Fue suficiente.',
       mischief: 'Se sienta al sol con escarcha en las rodillas y dice que está mejor a solas.',
-      // "sit a bit" is lost in the name, so the pun lives here: lo siento, siéntate
       gift: 'No le sale decir "lo siento", pero dice "siéntate". Caben dos. El enojo se queda de pie.',
       askTogether: '¿Dónde hablamos mejor tú y yo?',
       trick: 'Rompehielos',

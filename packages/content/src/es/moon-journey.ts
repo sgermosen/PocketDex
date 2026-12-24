@@ -1,4 +1,7 @@
-/** Festival 7 in Spanish. */
+/**
+ * Festival 7 in Spanish. "Querer es poder" (where there is a will, there is a way) learned to fly here, and "pedir la luna" (to
+ * ask for the impossible) is exactly what an astronaut with biscuits does not do.
+ */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
@@ -18,13 +21,13 @@ export const festival: FestivalText = {
     boxtimist: {
       moment: 'Nació diez minutos después de abrir el regalo grande, cuando todo el mundo estaba jugando con la caja.',
       mischief: 'Se sienta en el pasillo, dice "soy un cohete" y espera el despegue.',
-      gift: 'Dice que va a funcionar. Y con eso ya tienes medio cohete.',
+      gift: 'Dice que querer es volar. Y con eso ya tienes medio cohete.',
       askTogether: '¿En qué se puede convertir una caja vacía?',
       trick: 'Vuelo de prueba',
     },
     cartonaut: {
       moment: 'Nació en el "tres, dos, uno... ¡cero!", cuando el colador era un casco y el sofá quedaba lejos, lejísimos, allá abajo.',
-      mischief: 'Llama a la Tierra cada dos minutos. Y la Tierra tiene que llevarle galletas.',
+      mischief: 'Llama a la Tierra cada dos minutos. No pide la luna: pide galletas.',
       gift: 'Tiene un segundo asiento para una persona adulta. Las rodillas van junto a las orejas.',
       askTogether: '¿Dónde aterriza primero nuestro cohete?',
       trick: 'Del sofá a la luna',
