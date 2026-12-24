@@ -51,7 +51,7 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 - **Top left:** keeper medallion with level ring. **Top right:** Light (lantern that fills) and buttons. Nothing else.
 - **Right edge:** quests (scroll with a ribbon), festival (only while there is one), bag.
 - **Outing ribbon** under the top row: a little sun moves from left to right, with the metres of today's walk. No countdown digits.
-- **Creatures** peek out within 60 m; a name bubble shows only "?" and its feeling. Within reach (30 m, or anywhere for personal ones) it waves, and a big
+- **Creatures** peek out within 60 m; a name bubble shows only "?" and its feeling. Within reach (45 m, or anywhere for personal ones) it waves, and a big
   round **Say hello** button appears. The game asks to stand still first when the phone is moving.
 - **Wells** glow when they are awake. Touch: the bucket comes up, things fly into the bag.
 - **Modes** (small button at the keeper): walk with steps, walk with position (grown-ups), stroll from the sofa. Each with one honest sentence.
