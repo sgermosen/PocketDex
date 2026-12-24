@@ -1,0 +1,96 @@
+# Security and data protection
+
+Scope: protect children's data, money, assets and the value of what families earn. **Out of scope on purpose:** stopping people who
+fake their GPS position. It hurts nobody, and fighting it would need the location data that we refuse to collect.
+
+## 1. What we protect
+
+| Asset | Worst case | Main protection |
+|---|---|---|
+| Children's data | A stranger learns who or where a child is | We do not have it: no real names, no birth dates, no places, no photos, no free text |
+| Purchases | Fake receipts, replayed receipts, a child buying | Server checks the signed receipt with Apple/Google, unique transaction ids, order binding, grown-up gate, monthly cap |
+| Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
+| 3D models, music, code | Repackaged clone with ads | Attestation: the API serves the genuine app only; signed packs; trademark and licence |
+| Accounts | Password guessing, stolen sessions | Argon2id-class hashing, rate limits, work challenge, signed requests, session list, revoke |
+| Admin console | One stolen password | Separate accounts, mandatory one-time codes, roles, audit log, four-eyes rule for large grants |
+
+## 2. Anti-automation, in layers
+
+1. **Genuine app, genuine device.** iOS *App Attest* and Android *Play Integrity*, verified on the server. Every sensitive request (order,
+   receipt, trade, gift, import, account change) carries a fresh proof bound to the hash of that exact request.
+2. **Signed requests.** After login, each request has a timestamp, a nonce and an HMAC-SHA256 with a per-session secret from the
+   phone's secure storage. Wrong time, reused nonce or changed body: rejected.
+3. **Authoritative economy.** The client sends *intentions*, never results. The server runs the same rules with its own clock. A client
+   cannot say "give me", only "I met slot 812"; who waits there follows from the server's seed.
+4. **Physics of play.** Per command type: minimum duration of an encounter, maximum speed, daily maximums, light cost, cool-downs, monotonic
+   clock with small tolerance.
+5. **Rate limits** by session, device, account and network, plus a **work challenge** (proof of work) for registration and login from
+   devices that are not verified.
+6. **Atomic transfers.** Trades lock both rows in a fixed order, re-check ownership and approvals inside the transaction and write both sides or
+   none. Every order, trade and gift has an idempotency key.
+7. **Append-only ledger** of every coin, item and creature that enters or leaves an account, with the reason. It can be reconciled with the
+   state (`npm run cli -w @game/server -- reconcile`).
+8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
+   device, refund loops. It *never blocks alone*: a person sees the reasons in the admin console and decides. Children get the benefit of the doubt.
+
+Even a perfect bot gains little: no market, no gifts of value to strangers, trades only between approved families, bound starters and store
+creatures, no leaderboards.
+
+### Policies
+
+| Setting | dev | staging | production |
+|---|---|---|---|
+| `INTEGRITY_MODE` | `dev` (HMAC with a dev key) | `monitor` (check, log, allow) | `enforce` |
+| Sensitive routes without valid proof | allowed with dev proof | allowed, flagged | refused (403 `integrity`) |
+| `STORE_PROVIDERS` | `sandbox` | `sandbox,apple,google` (store sandboxes) | `apple,google` |
+
+## 3. Purchases
+
+```
+parent gate ─► POST /v1/shop/orders ─► caps, role, purchases on? ─► order id (UUID)
+            ─► App Store / Google Play dialog with the order id inside (appAccountToken / obfuscatedAccountId)
+            ─► POST /v1/shop/orders/:id/confirm with the signed receipt
+server: signature chain ─► bundle/package ─► product = offer ─► order id matches ─► transaction id never seen ─► not refunded
+      ─► one database transaction: order paid, ledger, state, audit ─► granted once
+Apple Server Notifications v2 / Google real-time notifications ─► refunds and chargebacks take the content back
+```
+
+- Prices, products and grants are decided by the server from the offer id. The client never sends a price.
+- Google purchases are acknowledged only after the grant; unfinished ones are retried at start-up.
+- Family cap per calendar month, default 10, ceiling 30. Raising it takes effect after 24 hours.
+
+## 4. Data protection by design
+
+| Data | Stored | How | Kept |
+|---|---|---|---|
+| Grown-up's email | server | AES-256-GCM, plus a keyed hash (HMAC) for look-up | until deletion |
+| Password | server | scrypt/Argon2id with a unique salt and a pepper from the environment | until deletion |
+| Child | server | generated nickname, age band, figure, progress | until deletion; inactive families 12 months |
+| Position, route, home | **device only**, secure storage, excluded from backups | never sent, blocked by schema and test | until the globe is moved |
+| Camera, photos, microphone | device only | AR frames are never saved unless a grown-up taps "save" | - |
+| IP address | server logs | truncated | 7 days |
+| Payments | receipt and transaction id, no card data | encrypted at rest | legal period |
+
+- The **privacy gate**: one network module in the app; its request types cannot hold coordinates; the server rejects bodies with keys such as
+  `lat`, `lng`, `coords`; a test sends them on purpose.
+- **No third-party analytics, ads or crash SDK.** ViroReact's own telemetry is switched off at build time and checked in CI.
+- **Rights:** export and delete from the app, by the grown-up, without writing to anybody. Deletion runs within 30 days including backups.
+- **Consent:** children play offline as guests without any data leaving the phone. An account needs a verified grown-up and a consent version is stored.
+- **Encryption keys** come from the environment (`DATA_KEYS`, newest first) and can be rotated without downtime.
+
+## 5. Secrets
+
+No secret is ever committed. `.env.example` lists every variable with a harmless example and says where to get the real one. In production use
+the secret store of your platform. Generate all own keys with `npm run cli -w @game/server -- keys`.
+
+> **Legacy note.** Old commits of this public repository (the 2018 demo) contain a database connection string and a signing certificate.
+> Treat them as leaked: change the password, delete the database user and never reuse the certificate.
+
+## 6. Children online
+
+No chat, no free text to others, no search for people, no profile pages, no photos, no map of other players, no contact upload. Friends need two
+grown-ups. A child's phone shows a small sign whenever location mode is on and when a grown-up looks at the report.
+
+## 7. Reporting a problem
+
+Write to the address in [`brand.json`](../brand.json) (`supportEmail`). Please do not open public issues for vulnerabilities.

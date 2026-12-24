@@ -1,0 +1,11 @@
+{
+  "name": "@game/glb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small GLB (binary glTF) writer, reader and merger in pure TypeScript. Works in Node and on the phone.",
+  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": false
+}

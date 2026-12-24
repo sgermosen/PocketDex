@@ -1,0 +1,12 @@
+{
+  "name": "@game/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "All authored data: creatures, globes, items, festivals, quests and the clay recipes of every 3D model.",
+  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": false,
+  "dependencies": { "@game/core": "0.1.0" }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@game/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Family accounts, authoritative game state, trades, co-op, store receipts, map packs and admin API.",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/main.ts",
+    "start": "node dist/main.js",
+    "build": "node build.mjs",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@fastify/cors": "11.4.3",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.1",
+    "@fastify/static": "11.0.0",
+    "@fastify/websocket": "11.3.8",
+    "@game/content": "0.1.0",
+    "@game/core": "0.1.0",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2"
+  }
+}

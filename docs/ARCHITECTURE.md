@@ -1,0 +1,131 @@
+# Architecture
+
+## 1. The system on one page
+
+```
+                         build time                                    run time
+ packages/content ──┐
+   species, globes  │   creature-factory ──► GLB models + thumbnails ──► signed asset packs ─┐
+   looks/*.json ────┘   sound-factory ─────► music + effects (m4a) ───► bundled in the app   │
+                                                                                             ▼
+ ┌────────────────────────────── phone ─────────────────────────────┐      ┌──────────── server ────────────┐
+ │ apps/mobile (React Native + Expo, native iOS and Android)         │      │ apps/server (Node + Fastify)   │
+ │  screens ─► store ─► @game/core execute() ─► instant result       │      │  sessions, families, devices   │
+ │  ViroReact scenes: globe, encounter, AR (ARKit / ARCore), garden  │ HTTPS│  @game/core execute() again    │
+ │  @game/globe: placement, slots, walking filter, map meshes        │◄────►│  = the result that counts      │
+ │  position NEVER leaves this box                                   │  WSS │  trades, co-op, receipts, live │
+ └───────────────────────────────────────────────────────────────────┘      └───────┬───────────────┬────────┘
+                                                                                    │ Postgres      │ Apple, Google
+                                                            apps/admin (web console)┘               └ receipts, attestation
+```
+
+**One rule makes everything else simple:** the only way to change a player is `execute(state, command, ctx)` from
+[`packages/core`](../packages/core/src/execute.ts). It is pure and deterministic. The app calls it for an instant, offline
+result and queues the command; the server calls the same function on its own copy, and the server's result counts.
+
+## 2. Packages
+
+| Path | Name | Runs on | Responsibility |
+|---|---|---|---|
+| `packages/core` | `@game/core` | everywhere | Rules, numbers, contracts. No DOM, Node, React or clock |
+| `packages/content` | `@game/content` | everywhere | Data: 368 creatures, 8 globes, items, festivals, quests. Clay recipes in `looks/` (build time only) |
+| `packages/glb` | `@game/glb` | everywhere | GLB writer, reader, merge, recolour |
+| `packages/globe` | `@game/globe` | device | Placement, slots, walkable places, movement filter, map to 3D meshes |
+| `packages/i18n` | `@game/i18n` | app, admin | Typed texts. English is the source, Spanish included |
+| `packages/creature-factory` | `@game/creature-factory` | build | Clay recipe → rigged, animated GLB + thumbnail + signed pack |
+| `packages/sound-factory` | `@game/sound-factory` | build | Music and effects from code |
+| `apps/mobile` | `@game/mobile` | iOS, Android | The game |
+| `apps/server` | `@game/server` | Node 22+ | API, WebSocket, jobs |
+| `apps/admin` | `@game/admin` | browser | Operations console |
+
+Dependencies point downwards only: apps → globe/i18n → content → core. `core` depends on nothing but `immer`.
+
+## 3. Technology and why
+
+| Area | Choice | Reason |
+|---|---|---|
+| App | React Native 0.88 + Expo SDK 58, TypeScript | Really native UI, one code base, shares the rules engine with the server, huge long-term community, MIT |
+| 3D and AR | ViroReact 3.6 (ARKit, ARCore, own C++ renderer, MIT) | The maintained open-source AR engine for React Native; same scene code for AR and 3D |
+| 2D effects | Skia + Reanimated + Gesture Handler | 60-120 fps on the UI thread, shaders for Mist and ribbons |
+| Server | Node 22 + Fastify 5 + zod | Same language and same engine as the app |
+| Data | PostgreSQL 16+; embedded PGlite for tests and first run | Transactions and row locks for money and trades; no second database to learn |
+| Admin | React + Vite | Internal web tool, not the product |
+| Models | Own clay (signed distance field) mesher → standard GLB | 368 original, consistent characters from small text recipes; no artist licences; engine-independent |
+
+Decisions with alternatives: [`docs/adr`](adr). The web target of the app is **only a test harness**: it runs the same screens and the
+same C++ 3D engine (compiled to WebAssembly) in headless Chromium, so that every change can be checked without a phone.
+
+## 4. The app
+
+```
+apps/mobile/
+  index.ts, App.tsx        providers, fonts, splash
+  src/config.ts            build-time settings (EXPO_PUBLIC_*)
+  src/state/               game store (engine + queue), device store (placement, settings), session
+  src/services/            one folder per native capability, each with an interface, a native and a harness version
+  src/stage/               the one persistent 3D view and its scenes; the AR view
+  src/ui/                  design system: colours, type, buttons, sheets, icons, sparkles
+  src/nav/                 tiny screen stack (typed routes)
+  src/features/<name>/     one folder per feature: screens + parts; features never import each other
+  src/debug/               harness controls, hidden in production builds
+```
+
+- **One stage.** A single Viro view stays mounted behind the UI. Features ask for a scene (`useStage`), the UI floats above it.
+  AR is a second view that replaces the stage while it is open.
+- **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
+  `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
+- **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with
+  the new revision, or with a corrected state when something did not match.
+
+## 5. Movement and places (all on the device)
+
+1. The grown-up places the globe. The phone downloads the region pack (zoom 12 tile, 50-95 km²) and keeps it.
+2. `@game/globe` cuts the map around the centre, lists cells every 70 m and gives each cell a **slot** number with a permutation that
+   depends on the family's **salt**. Only numbers without geography ever reach the engine.
+3. `wildAt(seed of the day, slot, window, ring)` says who waits there. The server owns the seed, so it can verify "slot 812 in this
+   half hour is a rare Quiltimoth" without knowing where slot 812 is.
+4. Other phones of the family receive centre, radius and salt by QR code from phone to phone, never through the server.
+5. The walking filter turns GPS fixes or steps + compass into accepted metres → `walk` commands.
+
+## 6. Server
+
+- **Layers:** `routes/` (HTTP, validation) → `services/` (use cases, transactions) → `db/` (SQL). No ORM. SQL is written once and runs
+  on PostgreSQL and PGlite.
+- **Player state** is one JSONB document per player with a revision number, plus tables that need queries or guarantees: families,
+  members, sessions, devices, orders, ledger, trades, gifts, friends, approvals, audit, metrics per day.
+- **Sync:** `POST /v1/player/sync` locks the player row, replays the commands with the server clock, writes state, ledger and metrics in
+  one transaction. Command ids make retries harmless.
+- **Realtime:** `/v1/ws` for family parties, picture messages and Cheer-Offs. The match runs on the server.
+- **Jobs:** seeds of the day, expiries, inactivity deletion, risk scoring, metrics.
+- **Scaling:** stateless processes behind a load balancer. Rooms are pinned by family id; notifications travel over Postgres
+  `LISTEN/NOTIFY`. Tens of thousands of daily families fit on small machines because the phone does the heavy work.
+
+## 7. Asset pipeline
+
+`npm run assets` reads `packages/content/looks/**.json` and writes, only for changed recipes (content hash cache):
+
+| Output | Use |
+|---|---|
+| `<id>.glb` | Rigged model with named clips `idle, happy, misted, trick, walk, sleep, talk, wave` and face states |
+| `<id>.webp` | Album sticker, 384 px, transparent |
+| `<id>.mist.webp` | Silhouette for creatures not met yet |
+| `manifest.json` + signature | Packs `core`, one per globe, one per festival; SHA-256 per file; Ed25519 signature |
+
+Globe 1 and the core pack ship inside the app. Other packs download when a globe unlocks and are verified before use.
+
+## 8. Environments
+
+| Name | Start with | Payments | Attestation | Data |
+|---|---|---|---|---|
+| dev | `npm run dev` | sandbox | dev proof | embedded, `.data/` |
+| test | `npm test`, `npm run e2e` | sandbox | dev proof | in memory |
+| staging | `docker compose -f infra/compose.staging.yml up` | sandbox or store sandbox | monitor | PostgreSQL |
+| production | see [`DEPLOYMENT.md`](DEPLOYMENT.md) | Apple, Google | enforced | PostgreSQL with backups |
+
+The server refuses to start in production mode with a dev secret, the sandbox payment provider or dev attestation.
+
+## 9. Quality gates
+
+`npm run check` = types + lint + unit tests + content check. `npm run e2e` = the real app in the harness against a real server.
+`npm run simulate` = thousands of simulated families against the balance targets. CI also builds the Android app and the iOS app
+for the simulator. A change is done when all are green and the matching document is updated.

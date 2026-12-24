@@ -1,0 +1,12 @@
+{
+  "name": "@game/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure TypeScript rules engine and contracts shared by app, server and tools. No DOM, no Node, no React.",
+  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": false,
+  "dependencies": { "immer": "11.2.26" }
+}
