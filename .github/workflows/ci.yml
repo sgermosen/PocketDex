@@ -31,3 +31,5 @@ jobs:
       - run: npm run content:check
       # what every library of the app would send home, and what it asks the phone for
       - run: npm run privacy:check
+      # nothing with a licence that we may not ship, and docs/THIRD_PARTY.md is up to date
+      - run: npm run licences -- --check
