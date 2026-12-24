@@ -1,0 +1,21 @@
+{
+  "id": "insomnibat", "name": "Insomnibat",
+  "memory": "Beep. Then nothing. Then, when you are nearly asleep: beep.",
+  "pal": { "a": "#f4f4f1", "b": "#e5483d", "c": "#6d7690", "d": "#d3d8dc", "k": "#4a5068", "p": "#ffb9b0" },
+  "mat": "vinyl", "yaw": -14, "spine": [0.5, 0.95],
+  "parts": [
+    { "id": "body", "at": [0, 0.78, 0], "rot": [90, 0, 0], "shape": "lathe", "c": "a", "nu": 52,
+      "prof": [[0, -0.16], [0.42, -0.16, 0.03], [0.5, -0.12, 0.04], [0.5, 0, 0.04], [0.45, 0.03, 0.02], [0.43, 0.06, 0.02], [0.42, 0.14, 0.09], [0, 0.19]],
+      "paint": [{ "p": "checks", "c": "k", "nu": 46, "nv": 1, "v": [0.565, 0.605] }] },
+    { "use": "earCat", "at": [0.27, 0.42, 0.02], "rot": [0, 0, -148], "w": 0.3, "h": 0.32, "c": "a", "inner": "p" },
+    { "id": "legR", "mirror": true, "shape": "tube", "path": [[0.13, 1.2, 0], [0.14, 1.34, 0.02], [0.14, 1.42, 0.03]], "r": [0.05, 0.042, 0.05], "c": "c" },
+    { "id": "toe", "mirror": true, "at": [0.14, 1.41, 0.05], "parts": [
+      { "shape": "ball", "r": [0.034, 0.05, 0.05], "at": [-0.05, 0, 0.03], "c": "c" }, { "shape": "ball", "r": [0.034, 0.05, 0.05], "at": [0, 0, 0.04], "c": "c" }, { "shape": "ball", "r": [0.034, 0.05, 0.05], "at": [0.05, 0, 0.03], "c": "c" }] },
+    { "id": "ceiling", "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.92, 0.62], "depth": 0.12, "bevel": 0.03, "at": [0, 1.5, 0], "rot": [-90, 0, 0], "c": "d", "side": "a", "mat": "matte" },
+    { "id": "wingR", "mirror": true, "at": [0.5, 0.95, 0.0], "move": ["sway", 3, 0.3, 0, 1], "cheer": [0, 60, 0], "droop": [0, -4, 0],
+      "parts": [{ "shape": "slab", "out": [[0.5, -0.38, 0.1], [0.46, 0.36, 0.2], [0, 0.5, 0.2], [-0.5, 0.3, 0.16], [-0.42, -0.12, 0.1], [-0.2, -0.02, 0.12], [-0.02, -0.42, 0.08], [0.2, -0.18, 0.12]], "size": [0.62, 0.6], "depth": 0.07, "bevel": 0.03, "at": [-0.24, 0.05, 0.22], "rot": [0, 0, 0], "deform": [["wrap", 0.6]], "c": ["c-6", "c+10"], "mat": "flock" }] },
+    { "id": "light", "shape": "ball", "half": true, "at": [0, 0.72, 0.185], "r": [0.062, 0.062, 0.05], "c": "b", "mat": "glow", "move": ["pulse", 0.12, 0.4] }
+  ],
+  "face": { "y": 0.66, "gap": 0.46, "roll": 180, "eye": { "kind": "wide", "size": 0.17, "iris": "#e8a33c", "ink": "#2f3348", "glow": "#ffd06a" }, "mouth": "whistle", "happy": "o", "mouthY": -0.2, "mouthSize": 0.07, "blush": "#ff9a8f", "blushX": 0.33, "blushY": -0.16, "blushSize": 0.12 },
+  "life": { "float": 0.03, "speed": 1.2 }
+}

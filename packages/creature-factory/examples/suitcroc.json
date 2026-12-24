@@ -2,7 +2,6 @@
   "id": "suitcroc",
   "name": "Suitcroc",
   "memory": "Packed three swimsuits. Forgot every toothbrush.",
-  "detail": 1.2,
   "pal": { "a": "#5fa868", "b": "#e8714a", "c": "#fffdf2", "d": "#7a4a32", "e": "#ffc94d" },
   "mat": "vinyl",
   "yaw": -20,

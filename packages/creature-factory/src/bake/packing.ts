@@ -45,14 +45,13 @@ function shelves(boxes: readonly Box[], order: readonly number[], scale: number,
 }
 
 /** Smallest texture (sides are powers of two) that holds all boxes; shrinks them when the largest is too small. */
-export function pack(boxes: readonly Box[], largest: number): Packing {
+export function pack(boxes: readonly Box[], [widest, highest]: readonly [number, number]): Packing {
   const order = boxes.map((_, i) => i).sort((a, b) => boxes[b].h - boxes[a].h || boxes[b].w - boxes[a].w || a - b);
   for (let scale = 1; scale > 0.05; scale *= 0.94) {
-    for (let side = 64; side <= largest; side *= 2) {
-      for (const [width, height] of [
-        [side, side / 2],
-        [side, side],
-      ]) {
+    for (let side = 64; side <= widest; side *= 2) {
+      for (const height of [side / 2, side]) {
+        const width = side;
+        if (height > highest) continue;
         const places = shelves(boxes, order, scale, width, height);
         if (places) return { width, height, scale, places };
       }

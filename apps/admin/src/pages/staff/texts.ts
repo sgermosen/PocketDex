@@ -13,6 +13,7 @@ export const t = {
   off: 'Switched off',
   you: 'You',
   edit: 'Edit',
+  change: 'Change',
   editLabel: (email: string): string => `Edit ${email}`,
 
   // ---- adding

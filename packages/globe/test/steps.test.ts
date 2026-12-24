@@ -56,6 +56,7 @@ describe('StepWalker', () => {
 
   it('never enters a house, the river or the world outside, wherever the family really walks', () => {
     const rng = new Rng(11);
+    let inside = 0;
     for (let run = 0; run < 10; run++) {
       const start = map.places[rng.int(0, map.places.length - 1)]!.pos;
       const base = rng.range(0, 360);
@@ -70,9 +71,28 @@ describe('StepWalker', () => {
         last = pos;
       }
       expect(far).toBeLessThanOrEqual(800);
-      // slipping out of a closed courtyard may take a few seconds
-      expect(wet).toBeLessThan(60);
       expect(stuck).toBeLessThan(10);
+      inside += wet;
+    }
+    // seven hours: once or twice it may slip out of a closed courtyard, that takes some seconds
+    expect(inside).toBeLessThan(40);
+  });
+
+  it('does not cut the corners of a house, however short its steps are', () => {
+    const house = { ...emptyGlobeMap(), water: [], places: [], roads: [], parks: [] };
+    house.buildings = [{ h: 6, p: [-20, -20, 20, -20, 20, 20, -20, 20] }];
+    for (const strideM of [0.1, 0.35, 0.7, 1.3]) {
+      for (const [y, wish] of [
+        [0, 90],
+        [9, 96],
+        [-13, 80],
+        [18, 92],
+      ] as const) {
+        const walker = new StepWalker(house, { x: -45, y }, { strideM });
+        const steps = walk(walker, Math.ceil(110 / strideM), () => wish, 1);
+        expect(steps.every((s) => walkable(house, s.pos))).toBe(true);
+        expect(steps[steps.length - 1]!.pos.x).toBeGreaterThan(20);
+      }
     }
   });
 

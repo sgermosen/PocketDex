@@ -14,6 +14,8 @@ export interface Track {
   /** Does the phone measure its speed? */
   doppler?: boolean;
   every?: number;
+  /** The system keeps quiet until the position has changed by so many metres, as the app asks it to. */
+  filterM?: number;
   /** Turns of 90 degrees every minute instead of gentle bends. */
   corners?: boolean;
 }
@@ -30,6 +32,7 @@ export function walkWithPhone(
   let [ex, ey, x, y, truth] = [o.sigma * gauss(), o.sigma * gauss(), 0, 0, 0];
   let direction = rng.range(0, 6.28);
   const steps: WalkStep[] = [];
+  let told = { x: Number.POSITIVE_INFINITY, y: 0 };
   for (let t = 0; t < o.seconds; t++) {
     const v = o.speed(t);
     if (t % 60 === 0) direction += o.corners ? (rng.chance(0.5) ? 1 : -1) * (Math.PI / 2) : rng.range(-1, 1);
@@ -45,9 +48,12 @@ export function walkWithPhone(
       if (rng.chance(0.7)) accuracyM = 90;
     }
     if (t % (o.every ?? 1)) continue;
+    const seen = { x: x + ex + wx, y: y + ey + wy };
+    if (o.filterM && Math.hypot(seen.x - told.x, seen.y - told.y) < o.filterM) continue;
+    told = seen;
     const speed = o.doppler ? Math.max(0, v + 0.25 * gauss()) * (v ? 1 : 0.3) : undefined;
     const step = walker.push({
-      ...unproject(center, { x: x + ex + wx, y: y + ey + wy }),
+      ...unproject(center, seen),
       accuracyM,
       speed,
       t: t * 1000,

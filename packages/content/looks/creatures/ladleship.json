@@ -1,0 +1,26 @@
+{
+  "id": "ladleship",
+  "name": "Ladleship",
+  "memory": "Day four of the pumpkin soup. She calls herself Golden Surprise now.",
+  "pal": { "a": "#ee8a27", "b": "#e2a93b", "c": "#fbf0d6", "v": "#8a56c9", "g": "#8cc152", "l": "#b8455a" },
+  "mat": "satin",
+  "yaw": -12,
+  "spine": [0.8, 1.2],
+  "parts": [
+    { "id": "body", "shape": "lathe", "at": [0.08, 1.44, 0.1], "rot": [-12, 0, -7], "prof": [[0, -0.44], [0.24, -0.4, 0.2], [0.42, -0.14, 0.26], [0.41, 0.04, 0.05], [0.46, 0.08, 0.02], [0.45, 0.12, 0.02], [0.38, 0.1, 0.02], [0.36, -0.04], [0, -0.06]], "c": ["b-8", "b+6"], "mat": "metal" },
+    { "id": "torso", "bone": "body", "shape": "lathe", "prof": [[0, 0.06], [0.44, 0.06, 0.12], [0.68, 0.32, 0.26], [0.62, 0.62, 0.24], [0.3, 0.8, 0.14], [0, 0.7]], "flute": { "n": 10, "a": 0.1, "crest": true }, "c": ["a-12", "a+8"] },
+    { "id": "hem", "shape": "ring", "bone": "body", "R": 0.56, "r": 0.125, "asp": [1.1, 0.9], "at": [0, 0.11, 0], "flute": { "n": 14, "a": 0.16, "crest": true }, "c": "c", "mat": "cream" },
+    { "id": "neck", "shape": "tube", "soft": true, "path": [[0.0, 0.7, 0], [-0.14, 0.9, -0.03], [-0.42, 1.04, -0.05], [-0.56, 1.32, -0.05], [-0.46, 1.6, -0.02], [-0.26, 1.56, 0.04]], "r": [0.07, 0.058, 0.052, 0.05, 0.05, 0.06], "c": "b", "mat": "metal" },
+    { "id": "soup", "shape": "ball", "at": [0.09, 1.51, 0.085], "rot": [-12, 0, -7], "r": [0.38, 0.07, 0.38], "c": "a", "mat": "jelly" },
+    { "use": "swirl", "at": [0.12, 1.54, 0.06], "rot": [-10, 0, -10], "r": 0.22, "h": 1.15, "c": "c" },
+    { "id": "ribbon", "shape": "ring", "bone": "body", "R": 0.645, "r": 0.05, "asp": [0.4, 1.35], "at": [0, 0.56, 0], "rot": [3, 0, 2], "c": "v" },
+    { "use": "bow", "bone": "body", "at": [0.16, 0.57, 0.67], "rot": [-8, 12, -8], "size": 0.21, "c": "v" },
+    { "id": "pea", "shape": "ball", "r": 0.045, "at": [0.33, 1.23, 0.43], "c": "g", "mat": "gloss" }
+  ],
+  "face": {
+    "x": 0.08, "y": 1.36, "gap": 0.38, "eye": { "kind": "sleepy", "size": 0.155, "ink": "#3d2119", "glow": "#ff9a5c" }, "mouth": "lips", "tongue": "l", "happy": "smile", "sad": "flat", "calm": "lips",
+    "mouthY": -0.18, "mouthSize": 0.1, "blush": "#ff8a5c"
+  },
+  "life": { "speed": 0.85, "hop": 0.22 },
+  "pose": { "head": [-3, 0, 3] }
+}

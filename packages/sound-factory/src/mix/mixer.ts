@@ -1,6 +1,6 @@
 /** Mixes the parts of a piece by loudness instead of by faders, adds the room and finishes the loop. */
 import type { Stereo } from '../dsp/basics.ts';
-import { gain, panGains, SAMPLE_RATE, scale, stereoOf } from '../dsp/basics.ts';
+import { gain, loopSeconds, panGains, SAMPLE_RATE, samples, scale, stereoOf } from '../dsp/basics.ts';
 import { compress, levelOf, limit, warm } from '../dsp/dynamics.ts';
 import { applyFilter, around, highpass, highShelf, lowpass } from '../dsp/filters.ts';
 import { loudnessOf } from '../dsp/loudness.ts';
@@ -19,8 +19,10 @@ const LEAD_LUFS = -24;
 /** Longest tail of a single note. */
 const TAIL = 7;
 
-export const beatsOf = (piece: Piece): number => piece.bars * piece.beatsPerBar;
-export const lengthOf = (piece: Piece): number => Math.round(((beatsOf(piece) * 60) / piece.bpm) * SAMPLE_RATE);
+const beatsOf = (piece: Piece): number => piece.bars * piece.beatsPerBar;
+/** Samples of one loop. The tempo gives way by some milliseconds per loop, so that it has whole frames. */
+export const lengthOf = (piece: Piece): number => samples(loopSeconds((beatsOf(piece) * 60) / piece.bpm));
+export const exactBpm = (piece: Piece): number => (beatsOf(piece) * 60 * SAMPLE_RATE) / lengthOf(piece);
 
 function feelOf(piece: Piece): Feel {
   return {
@@ -34,7 +36,7 @@ function feelOf(piece: Piece): Feel {
 }
 
 /** One part, dry, exactly one loop long: what rings beyond the end is added to the beginning. */
-export function renderPart(piece: Piece, name: string, part: Part): Stereo {
+function renderPart(piece: Piece, name: string, part: Part): Stereo {
   const length = lengthOf(piece);
   const random = new Random(`${piece.title}/${name}`);
   const notes = perform(
@@ -89,7 +91,7 @@ export function renderLayer(piece: Piece, layer: 'theme' | 'wonder'): Stereo {
   }
   if (echoes) {
     const { beats, feedback } = piece.echo ?? { beats: 0.75, feedback: 0.35 };
-    const repeats = echo(toEcho, (beats * 60) / piece.bpm, feedback, true);
+    const repeats = echo(toEcho, (beats * 60) / exactBpm(piece), feedback, true);
     addScaled(dry, repeats, 1);
     addScaled(toRoom, repeats, 0.4);
   }

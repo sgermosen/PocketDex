@@ -246,10 +246,17 @@ const realms: RealmDef[] = [
       bonusRewards: [{ type: 'thread', amount: 77 }],
     }),
     stage('m-clear', [{ kind: 'purify', count: 2 }], { bonus: [{ kind: 'together', count: 1 }] }),
-    stage('m-match', [{ kind: 'walk', meters: 100 }, { kind: 'match', count: 1 }], {
-      kind: 'match',
-      match: cheer('m-match', ['cozy']),
-    }),
+    stage(
+      'm-match',
+      [
+        { kind: 'walk', meters: 100 },
+        { kind: 'match', count: 1 },
+      ],
+      {
+        kind: 'match',
+        match: cheer('m-match', ['cozy']),
+      },
+    ),
     stage(
       'm-guardian',
       [

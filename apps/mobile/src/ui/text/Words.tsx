@@ -1,11 +1,13 @@
 import type { ComponentRef, Ref } from 'react';
 import { memo } from 'react';
 import type { TextProps, TextStyle } from 'react-native';
-import { Platform, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 import { colours } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
+// a phone has another file for this, so the import has no ending
+import { useShrink } from './shrink';
 
 export interface WordsProps extends Omit<TextProps, 'style'> {
   kind?: TypeName;
@@ -18,10 +20,12 @@ export interface WordsProps extends Omit<TextProps, 'style'> {
   ref?: Ref<ComponentRef<typeof Text>> | undefined;
 }
 
+/** One line may shrink to this share before it is cut. */
+const LEAST = 0.78;
 const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);
 
 /** All text of the app. Follows the text size of the phone and the ink of the surface it stands on. */
-export const Words = memo(function Words({ kind = 'body', color, align, lines, style, ...rest }: WordsProps) {
+export const Words = memo(function Words({ kind = 'body', color, align, lines, style, ref, ...rest }: WordsProps) {
   const { accent, grownUp } = useTheme();
   const surface = useInk();
   const { grow, ...type } = TYPE[kind];
@@ -34,11 +38,19 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     careful: colours.careful,
     stop: colours.stop,
   };
+  const text = useShrink(
+    ref,
+    StyleSheet.flatten(style)?.fontSize ?? type.fontSize,
+    lines === 1 ? (rest.minimumFontScale ?? LEAST) : null,
+  );
   return (
     <Text
+      ref={text}
       maxFontSizeMultiplier={grow}
       {...(HEADERS.has(kind) ? { accessibilityRole: 'header' as const } : {})}
-      {...(lines === undefined ? {} : { numberOfLines: lines, adjustsFontSizeToFit: lines === 1, minimumFontScale: 0.78 })}
+      {...(lines === undefined
+        ? {}
+        : { numberOfLines: lines, adjustsFontSizeToFit: lines === 1, minimumFontScale: LEAST })}
       {...rest}
       style={[
         type,

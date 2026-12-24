@@ -1,0 +1,32 @@
+{
+  "id": "zippato",
+  "name": "Zippato",
+  "memory": "To the door of the shoe shop and back. Nobody has ever been so fast.",
+  "pal": { "a": "#ffd21f", "b": "#1f3a78", "w": "#fff6e4", "p": "#ff7d8f", "c": "#5fd3f0", "r": "#ff5b4a" },
+  "mat": "vinyl",
+  "yaw": -34,
+  "parts": [
+    { "id": "shoe", "at": [0.1, 0.06, 0], "rot": [0, 0, -15], "parts": [
+      { "id": "sole", "shape": "slab", "out": [[0.24, -0.5, 0.24], [0.5, -0.24, 0.24], [0.44, 0.06, 0.2], [0.36, 0.28, 0.2], [0.34, 0.5, 0.2], [-0.34, 0.5, 0.2], [-0.36, 0.28, 0.2], [-0.44, 0.06, 0.2], [-0.5, -0.24, 0.24], [-0.24, -0.5, 0.24]], "size": [1.06, 1.62], "depth": 0.24, "bevel": 0.09, "at": [0, 0.13, 0.02], "rot": [-90, 0, 0], "c": "b", "mat": "rubber" },
+      { "id": "body", "shape": "ball", "r": [0.5, 0.42, 0.52], "sq": [2.4, 2.3], "at": [0, 0.5, 0.29], "c": ["a-6", "a+6"] },
+      { "id": "heel", "shape": "lathe", "smooth": true, "stretch": [1, 1.16], "prof": [[0, 0.2], [0.38, 0.2], [0.43, 0.42], [0.37, 0.78], [0.35, 0.98]], "at": [0, 0, -0.3], "c": ["a-6", "a+4"] },
+      { "id": "collar", "shape": "ring", "R": [0.33, 0.38], "r": 0.075, "at": [0, 0.98, -0.3], "rot": [-8, 0, 0], "c": "b", "mat": "cloth" },
+      { "id": "lining", "shape": "ball", "r": [0.32, 0.05, 0.37], "at": [0, 0.93, -0.3], "c": "b-16" },
+      { "id": "tongueFlap", "shape": "slab", "out": "petal", "size": [0.44, 0.5], "depth": 0.09, "bevel": 0.04, "at": [0, 1.0, 0.06], "rot": [-24, 0, 0], "c": "a+22" },
+      { "id": "lace1", "shape": "tube", "path": [[-0.3, 0.76, 0.24], [0, 0.93, 0.32], [0.3, 0.76, 0.24]], "r": 0.036, "c": "w", "mat": "cloth" },
+      { "id": "lace2", "shape": "tube", "path": [[-0.3, 0.84, 0.08], [0, 1.03, 0.17], [0.3, 0.84, 0.08]], "r": 0.036, "c": "w", "mat": "cloth" },
+      { "id": "knot", "shape": "ball", "r": [0.085, 0.07, 0.07], "at": [0, 1.09, 0.17], "c": "w", "mat": "cloth" },
+      { "id": "loop", "mirror": true, "at": [0.04, 1.1, 0.16], "rot": [-34, 0, -20], "move": ["sway", 10, 1.2], "cheer": [18, 0, -8], "parts": [
+        { "shape": "loop", "out": "petal", "size": [0.26, 0.66], "r": 0.042, "asp": [1, 1.2], "at": [0, 0.33, 0], "c": "w", "mat": "cloth", "deform": [["curl", -0.8]] }
+      ] },
+      { "id": "paper", "shape": "fluff", "r": [0.2, 0.19, 0.18], "bumps": 14, "amp": 0.34, "seed": 5, "at": [0.06, 0.98, -0.72], "c": "#fdfbf6", "mat": "paper", "move": ["wag", 10, 2] },
+      { "id": "light", "mirror": true, "at": [0.415, 0.15, -0.42], "parts": [
+        { "shape": "ball", "r": [0.03, 0.045, 0.06], "c": "c", "mat": "glow" },
+        { "shape": "ball", "r": [0.03, 0.045, 0.06], "at": [-0.01, 0, -0.17], "c": "r", "mat": "glow" }
+      ] },
+      { "id": "blep", "shape": "tube", "path": [[0.18, 0.35, 0.72], [0.23, 0.3, 0.8], [0.27, 0.2, 0.8]], "r": [0.07, 0.085, 0.08], "asp": [1, 0.42], "c": ["p-6", "p+6"], "mat": "gloss", "move": ["dangle", 9, 1.2] }
+    ] }
+  ],
+  "face": { "y": 0.62, "gap": 0.42, "roll": -15, "eye": { "kind": "wide", "size": 0.15, "iris": "#2f6fd0", "ink": "#14213f", "shape": { "look": [-0.8, 0.05] } }, "mouth": "grin", "mouthSize": 0.2, "happy": "laugh", "blush": "#ff9d3c" },
+  "life": { "speed": 1.35, "hop": 0.44, "sway": 1.2 }
+}

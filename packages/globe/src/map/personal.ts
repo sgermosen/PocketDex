@@ -51,7 +51,7 @@ function bestAround(
     const [x, y] = [player.x + Math.cos(angle) * d, player.y + Math.sin(angle) * d];
     for (const c of [
       toPublicGround(ground, x, y),
-      { x, y, cost: ground.parks.inside(x, y) || !ground.map.attribution ? 1 : 6 },
+      { x, y, cost: ground.openLand || ground.parks.inside(x, y) ? 1 : 6 },
     ]) {
       if (!c) continue;
       const away = hypot(c.x - player.x, c.y - player.y);

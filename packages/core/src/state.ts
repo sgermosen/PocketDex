@@ -1,4 +1,6 @@
 /** Everything that is saved for one player. Plain JSON, versioned, never contains coordinates. */
+
+import type { BoostStat, Objective } from './content-types.ts';
 import type {
   AgeBand,
   CosmeticId,
@@ -14,7 +16,6 @@ import type {
   StageId,
   WalkMode,
 } from './ids.ts';
-import type { BoostStat, Objective } from './content-types.ts';
 import type { AvatarLook } from './look.ts';
 
 export const SCHEMA_VERSION = 1;
@@ -100,6 +101,8 @@ export interface Encounter {
   startedAt: number;
   /** Set for guardian encounters and stage gifts. */
   stageId?: StageId;
+  /** Came to the door. It counts for its ring, but joins as small as somebody from around the corner. */
+  atHome?: true;
   mode: WalkMode;
 }
 

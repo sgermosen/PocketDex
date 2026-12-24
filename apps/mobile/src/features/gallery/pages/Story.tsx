@@ -16,7 +16,13 @@ export function Story() {
   const [round, setRound] = useState(0);
   return (
     <View style={styles.scene}>
-      <StoryPlayer key={round} beats={BEATS} speciesOf={(id) => friends.find((one) => one.id === id)} onDone={() => setRound((n) => n + 1)} onSkip={() => setRound((n) => n + 1)} />
+      <StoryPlayer
+        key={round}
+        beats={BEATS}
+        speciesOf={(id) => friends.find((one) => one.id === id)}
+        onDone={() => setRound((n) => n + 1)}
+        onSkip={() => setRound((n) => n + 1)}
+      />
     </View>
   );
 }

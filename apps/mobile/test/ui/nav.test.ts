@@ -1,0 +1,222 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ScreenDef, ScreenId, ScreenTable } from '../../src/contracts/nav.ts';
+import type { Moves, Navigator, NavState } from '../../src/nav/create.ts';
+import { createNav, hidesStage } from '../../src/nav/create.ts';
+import * as pile from '../../src/nav/stack.ts';
+
+const page = (rest: Partial<ScreenDef> = {}): ScreenDef => ({ component: () => null, presentation: 'full', ...rest });
+const TABLE = {
+  globe: page({ tab: 'globe' }),
+  garden: page({ tab: 'garden' }),
+  album: page({ tab: 'album' }),
+  welcome: page(),
+  creature: page(),
+  species: page({ presentation: 'sheet' }),
+  bag: page({ presentation: 'sheet' }),
+  settings: page(),
+  parents: page({ grownUp: true }),
+} as ScreenTable;
+const later = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
+
+let answer: boolean;
+let missing: ReturnType<typeof vi.fn<(id: ScreenId) => void>>;
+let nav: Navigator;
+let moves: Moves;
+let state: () => NavState;
+const open = (): string[] => pile.alive(state().stack).map((one) => one.id);
+const all = (): string[] => state().stack.map((one) => `${one.leaving ? '-' : ''}${one.id}`);
+/** What the frame of the screens does when an animation is over. */
+const finish = (): void => {
+  for (const one of state().stack) if (one.leaving) moves.gone(one.key);
+};
+
+beforeEach(() => {
+  answer = true;
+  missing = vi.fn();
+  const made = createNav({ table: () => TABLE, allow: async () => answer, missing });
+  nav = made.nav;
+  moves = made.moves;
+  state = made.store.getState;
+  nav.reset('globe');
+});
+
+describe('opening and closing', () => {
+  it('starts at home', () => {
+    expect(nav.current).toBe('globe');
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('puts screens on top of each other and takes them away again', () => {
+    nav.push('settings');
+    nav.push('species', { id: 'fortling' });
+    expect(open()).toEqual(['globe', 'settings', 'species']);
+    nav.back();
+    expect(all()).toEqual(['globe', 'settings', '-species']);
+    finish();
+    nav.back();
+    finish();
+    expect(all()).toEqual(['globe']);
+    nav.back();
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('ignores the second tap of a double tap, but not another creature', () => {
+    nav.push('species', { id: 'fortling' });
+    nav.push('species', { id: 'fortling' });
+    expect(open()).toEqual(['globe', 'species']);
+    nav.push('species', { id: 'plumpo' });
+    expect(open()).toEqual(['globe', 'species', 'species']);
+  });
+
+  it('shows the last full screen and its sheets only', () => {
+    nav.push('settings');
+    nav.push('species', { id: 'fortling' });
+    const shown = state().stack.filter((one) => pile.isShown(state().stack, one));
+    expect(shown.map((one) => one.id)).toEqual(['settings', 'species']);
+    expect(pile.floor(state().stack)?.id).toBe('settings');
+  });
+
+  it('forgets screens far below, but never the way home', () => {
+    for (let i = 0; i < pile.DEEPEST + 5; i++) nav.push('species', { id: `friend-${i}` });
+    expect(open()).toHaveLength(pile.DEEPEST);
+    expect(open()[0]).toBe('globe');
+    expect(pile.front(state().stack)?.params).toEqual({ id: `friend-${pile.DEEPEST + 4}` });
+  });
+
+  it('changes the big place with one screen left, and closes what lies on it', () => {
+    nav.push('species', { id: 'fortling' });
+    nav.reset('garden');
+    expect(open()).toEqual(['garden']);
+    // what can be seen plays its way out
+    expect(all()).toEqual(['-globe', '-species', 'garden']);
+    finish();
+    nav.push('bag');
+    nav.reset('garden');
+    expect(all()).toEqual(['garden', '-bag']);
+  });
+
+  it('says so when a screen does not exist yet', () => {
+    nav.push('shop');
+    expect(missing).toHaveBeenCalledWith('shop');
+    expect(open()).toEqual(['globe']);
+    expect(nav.has('shop')).toBe(false);
+    expect(nav.has('album')).toBe(true);
+  });
+});
+
+describe('the way back of the phone', () => {
+  it('closes the front screen, then goes home, then leaves the app', () => {
+    nav.reset('garden');
+    finish();
+    nav.push('species', { id: 'fortling' });
+    expect(nav.systemBack()).toBe(true);
+    finish();
+    expect(nav.systemBack()).toBe(true);
+    finish();
+    expect(open()).toEqual(['globe']);
+    expect(nav.systemBack()).toBe(false);
+  });
+
+  it('does not lead out of the welcome into the game', () => {
+    nav.reset('welcome');
+    finish();
+    expect(nav.systemBack()).toBe(false);
+    expect(open()).toEqual(['welcome']);
+  });
+});
+
+describe('leave guards', () => {
+  const keyOf = (id: ScreenId): number => state().stack.find((one) => one.id === id)!.key;
+
+  it('keep a screen until the person agrees', async () => {
+    nav.push('creature', { uid: 'c1' });
+    let leave = false;
+    nav.guard(keyOf('creature'), () => leave);
+    nav.back();
+    await later();
+    expect(open()).toEqual(['globe', 'creature']);
+    leave = true;
+    nav.back();
+    await later();
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('ask only once at a time', async () => {
+    nav.push('creature', { uid: 'c1' });
+    let settle: (yes: boolean) => void = () => undefined;
+    const guard = vi.fn(() => new Promise<boolean>((done) => (settle = done)));
+    nav.guard(keyOf('creature'), guard);
+    nav.back();
+    nav.back();
+    expect(guard).toHaveBeenCalledTimes(1);
+    settle(true);
+    await later();
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('lead home from the only screen', async () => {
+    nav.reset('creature', { uid: 'c1' });
+    finish();
+    nav.guard(keyOf('creature'), () => true);
+    expect(nav.systemBack()).toBe(true);
+    await later();
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('end with their screen', async () => {
+    nav.push('creature', { uid: 'c1' });
+    const release = nav.guard(keyOf('creature'), () => false);
+    release();
+    nav.back();
+    expect(open()).toEqual(['globe']);
+  });
+});
+
+describe('screens for grown-ups', () => {
+  it('open only when a grown-up has agreed', async () => {
+    answer = false;
+    nav.push('parents');
+    await later();
+    expect(open()).toEqual(['globe']);
+    answer = true;
+    nav.push('parents');
+    await later();
+    expect(open()).toEqual(['globe', 'parents']);
+    expect(state().stack.at(-1)?.grownUp).toBe(true);
+  });
+
+  it('close when the phone is given back', async () => {
+    nav.push('settings');
+    nav.push('parents');
+    await later();
+    moves.dropGrownUp();
+    expect(open()).toEqual(['globe', 'settings']);
+    const before = state().stack;
+    moves.dropGrownUp();
+    expect(state().stack).toBe(before);
+  });
+});
+
+describe('the stage behind the screens', () => {
+  const key = (): number => pile.floor(state().stack)!.key;
+
+  it('rests when a finished paper page covers it, and wakes up at once', () => {
+    nav.reset('album');
+    moves.cover(key(), true);
+    // still fading in: the picture below is visible
+    expect(hidesStage(state())).toBe(false);
+    moves.settle(key());
+    expect(hidesStage(state())).toBe(true);
+    nav.push('species', { id: 'fortling' });
+    expect(hidesStage(state())).toBe(true);
+    nav.push('creature', { uid: 'c1' });
+    expect(hidesStage(state())).toBe(false);
+  });
+
+  it('does not count a page that is no longer in front', () => {
+    const globe = key();
+    nav.push('settings');
+    moves.settle(globe);
+    expect(state().settled).toBeNull();
+  });
+});

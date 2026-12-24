@@ -3,7 +3,12 @@ import { create } from 'zustand';
 import type { EffectProps } from './Celebrations.tsx';
 import { Confetti, HeartsFlow, LightBurst, MistPuffs } from './Celebrations.tsx';
 
-const EFFECTS = { confetti: Confetti, burst: LightBurst, hearts: HeartsFlow, puffs: MistPuffs } as const satisfies Record<string, React.ComponentType<EffectProps>>;
+const EFFECTS = {
+  confetti: Confetti,
+  burst: LightBurst,
+  hearts: HeartsFlow,
+  puffs: MistPuffs,
+} as const satisfies Record<string, React.ComponentType<EffectProps>>;
 export type FxKind = keyof typeof EFFECTS;
 interface Playing extends Pick<EffectProps, 'at' | 'tints'> {
   id: number;
@@ -27,7 +32,13 @@ export function FxHost() {
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
       {playing.map(({ id, kind, ...options }) => {
         const Effect = EFFECTS[kind];
-        return <Effect key={id} {...options} onDone={() => useStage.setState((state) => ({ playing: state.playing.filter((one) => one.id !== id) }))} />;
+        return (
+          <Effect
+            key={id}
+            {...options}
+            onDone={() => useStage.setState((state) => ({ playing: state.playing.filter((one) => one.id !== id) }))}
+          />
+        );
       })}
     </View>
   );

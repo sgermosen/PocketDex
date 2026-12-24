@@ -140,7 +140,9 @@ export function MistVeil({ amount, wipe = false, reach = 92, onWipe, tint = SILV
     if (far < reach * 0.32) return;
     const slot = next.value * 3;
     next.value = (next.value + 1) % HOLES;
-    holes.value = holes.value.map((v, i) => (i === slot ? x / COARSE : i === slot + 1 ? y / COARSE : i === slot + 2 ? 1 : v));
+    holes.value = holes.value.map((v, i) =>
+      i === slot ? x / COARSE : i === slot + 1 ? y / COARSE : i === slot + 2 ? 1 : v,
+    );
     const tell = onWipe !== undefined && clock - last.value.told > 0.25;
     last.value = { x, y, told: tell ? clock : last.value.told };
     if (tell) scheduleOnRN(onWipe, { x, y });
@@ -167,7 +169,15 @@ export function MistVeil({ amount, wipe = false, reach = 92, onWipe, tint = SILV
       onLayout={({ nativeEvent: { layout } }) => setBox({ width: layout.width, height: layout.height })}
     >
       {effect && size.width > 0 ? (
-        <View style={{ width: size.width, height: size.height, transform: [{ scale: COARSE }], transformOrigin: 'top left' }} pointerEvents="none">
+        <View
+          style={{
+            width: size.width,
+            height: size.height,
+            transform: [{ scale: COARSE }],
+            transformOrigin: 'top left',
+          }}
+          pointerEvents="none"
+        >
           <Canvas style={styles.canvas}>
             <Fill>
               <Shader source={effect} uniforms={uniforms} />

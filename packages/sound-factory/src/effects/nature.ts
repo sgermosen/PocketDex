@@ -33,7 +33,7 @@ export function droplet(hertz: number, random: Random, seconds = 0.14, rise = 0.
   }
   const tick = highpass(whiteNoise(0.004, random), 2500);
   add(out, tick, 0, 0.05);
-  return out;
+  return fade(out, 0, seconds * 0.15);
 }
 
 /** Many small drops, as when something small falls into water. */

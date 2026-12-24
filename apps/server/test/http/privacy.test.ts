@@ -46,6 +46,18 @@ describe('findPlace', () => {
     }
     expect(findPlace({ 'street-of-nowhere': 1 }, known)).toBe('street-of-nowhere');
   });
+
+  it('is not afraid of the ids that chance has given to the creatures of a save', () => {
+    const known = ourWords(() => content);
+    // all of them have really come out of newUid()
+    for (const id of ['242-qo8lng', '386-17a9lon', '142-4plz87', 'geo-1x2y3z']) {
+      expect(findPlace({ state: { creatures: { [id]: { uid: id, level: 3 } } } }, known)).toBeNull();
+      expect(findPlace({ state: { [id]: 1 } }, known)).toBe(`state.${id}`);
+      expect(findPlace({ state: { creatures: { [id]: { lat: 52.52 } } } }, known)).toBe(`state.creatures.${id}.lat`);
+    }
+    for (const key of ['lat', 'homeLat', 'lat-', '52.52-lat', 'Geo-1'])
+      expect(findPlace({ state: { creatures: { [key]: {} } } }, known), key).toBe(`state.creatures.${key}`);
+  });
 });
 
 describe('every route', () => {

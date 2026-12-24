@@ -5,6 +5,7 @@ export { placesNear } from './map/places.ts';
 export { heightAt } from './map/relief.ts';
 export type { MapModelOptions, MapModelStep } from './models/build.ts';
 export { buildMapModels, mapModelSteps } from './models/build.ts';
+export { hillsWidth } from './models/island.ts';
 export { CHUNK_M, MAX_CHUNK_TRIANGLES, MAX_TRIANGLES } from './models/plan.ts';
 export { propPlacements } from './models/props.ts';
 export { decodeShare, encodeShare, flavourOf, newSalt } from './placement.ts';

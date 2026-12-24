@@ -24,18 +24,20 @@ const percent = (share: number): string => `${Math.round(share * 100)} %`;
 const nameOf = (p: Piece): string =>
   p.name && p.group && p.group !== p.name ? `${p.group}/${p.name}` : p.name || p.group || p.spec.shape || 'a part';
 
-function camera(patches: readonly Patch[], size: number, yaw: number): DepthView {
+function camera(patches: readonly Patch[], size: number, yaw: number, pitch = 0): DepthView {
   const { centre, low, high } = boundsOf(patches);
   const extent = Math.max(high[1] - low[1], Math.hypot(high[0] - low[0], high[2] - low[2])) * 1.04;
-  return new DepthView(size, centre, extent, yaw);
+  return new DepthView(size, centre, extent, yaw, pitch);
 }
 
 /** Parts that are swallowed by others from every side. */
 function hidden(solid: readonly Piece[]): Problem[] {
   const seen = new Map(solid.map((p) => [nameOf(p), 0]));
   const patches = solid.map((p) => p.patch);
-  for (let yaw = 0; yaw < 360; yaw += 60) {
-    const view = camera(patches, 180, yaw);
+  const around = Array.from({ length: 6 }, (_, i): [number, number] => [i * 60, 0]);
+  // from above one can look into cups and wells
+  for (const [yaw, pitch] of [...around, [0, 50], [180, 50]]) {
+    const view = camera(patches, 180, yaw, pitch);
     patches.forEach((patch, i) => view.add(patch, i));
     for (const i of view.nearest) if (i >= 0) seen.set(nameOf(solid[i]), (seen.get(nameOf(solid[i])) ?? 0) + 1);
   }

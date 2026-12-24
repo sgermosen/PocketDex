@@ -1,0 +1,34 @@
+{
+  "id": "kimcheeky", "name": "Kimcheeky",
+  "memory": "\"No, no, not hot at all.\"",
+  "pal": { "a": "#e2472f", "b": "#dfe8b0", "c": "#fbf7e0", "d": "#a9c96a", "e": "#fff6ec", "f": "#bfe4f6", "k": "#4a2418" },
+  "mat": "satin", "yaw": -16, "spine": [0.35, 0.7],
+  "parts": [
+    { "id": "torso", "shape": "lathe", "c": ["a-10", "a", 0, 0.6], "prof": [[0, 0.03], [0.46, 0.03, 0.06], [0.44, 0.3, 0.2], [0.3, 0.62, 0.15], [0.2, 0.74, 0.08], [0, 0.75]],
+      "paint": [{ "p": "grad", "from": "a", "to": "b", "v": [0.56, 0.86] }] },
+    { "id": "coat", "at": [0, 0, 0], "parts": [
+      { "use": "petals", "id": "coatLow", "y": 0.36, "n": 7, "size": [0.44, 0.4], "tilt": 16, "out": "petal", "curl": -0.7, "c": ["a", "a-8"], "c2": ["a+8", "a"], "paint": [{ "p": "veins", "c": "b", "n": 3, "w": 0.024, "a": 0.8 }] },
+      { "use": "petals", "id": "coatTop", "y": 0.62, "n": 6, "size": [0.4, 0.4], "tilt": 24, "out": "petal", "curl": -0.7, "c": ["b", "a", 0.2, 0.75], "paint": [{ "p": "veins", "c": "c", "n": 3, "w": 0.026, "a": 0.9 }] } ] },
+    { "id": "body", "shape": "ball", "r": [0.4, 0.37, 0.37], "sq": 2.2, "at": [0, 0.98, 0.02], "c": ["c", "b", 0.3, 1], "paint": [{ "p": "stripes", "c": "c+20", "n": 9, "w": 0.18, "a": 0.7 }] },
+    { "id": "frill", "at": [0, 0.7, -0.08], "parts": [
+      { "id": "leafBack", "at": [0, 0, -0.16], "rot": [-10, 0, 4], "parts": [{ "shape": "slab", "out": "shell", "petals": 7, "size": [0.96, 0.86], "depth": 0.05, "bevel": 0.022, "at": [0, 0.42, 0], "deform": [["wave", 0.03, 2, 0.2]], "c": ["b", "d", 0.35, 1], "paint": [{ "p": "veins", "c": "c", "n": 4, "w": 0.03 }] }] },
+      { "id": "leafR", "at": [0.24, 0, -0.02], "rot": [-4, 30, -34], "parts": [{ "shape": "slab", "out": "shell", "petals": 6, "size": [0.62, 0.66], "depth": 0.05, "bevel": 0.022, "at": [0, 0.3, 0], "deform": [["curl", -0.7]], "c": ["b", "d+6", 0.3, 1], "paint": [{ "p": "veins", "c": "c", "n": 3, "w": 0.03 }] }] },
+      { "id": "leafL", "at": [-0.24, 0, -0.02], "rot": [-4, -30, 34], "parts": [{ "shape": "slab", "out": "shell", "petals": 6, "size": [0.62, 0.66], "depth": 0.05, "bevel": 0.022, "at": [0, 0.3, 0], "deform": [["curl", -0.7]], "c": ["b", "d+6", 0.3, 1], "paint": [{ "p": "veins", "c": "c", "n": 3, "w": 0.03 }] }] } ] },
+    { "id": "heartleaf", "at": [0.02, 1.32, 0.06], "rot": [-8, 0, -12], "move": ["dangle", 6, 0.6], "parts": [
+      { "shape": "slab", "out": "leaf", "size": [0.2, 0.3], "depth": 0.04, "bevel": 0.018, "at": [0, 0.11, 0], "deform": [["curl", 0.3]], "c": "d+10" },
+      { "at": [-0.08, 0, -0.02], "rot": [0, 0, 30], "parts": [{ "shape": "slab", "out": "leaf", "size": [0.15, 0.22], "depth": 0.04, "bevel": 0.018, "at": [0, 0.08, 0], "deform": [["curl", 0.3]], "c": "b" }] } ] },
+    { "id": "jet", "mirror": true, "at": [0.38, 1.02, 0.1], "joint": true, "move": ["pulse", 0.08, 2.2], "parts": [
+      { "shape": "tube", "path": [[-0.04, 0, 0], [0.16, 0.02, 0.02], [0.36, 0.06, 0.03]], "r": [0.026, 0.06, 0.085], "c": "e", "mat": "cream" },
+      { "shape": "ball", "r": [0.12, 0.11, 0.1], "at": [0.42, 0.08, 0.03], "c": "e", "mat": "cream" },
+      { "shape": "ball", "r": [0.085, 0.08, 0.08], "at": [0.5, 0.17, 0.02], "c": "e", "mat": "cream" },
+      { "shape": "ball", "r": [0.075, 0.07, 0.07], "at": [0.54, 0.03, 0.02], "c": "e", "mat": "cream" } ] },
+    { "id": "arms", "at": [0, 0.52, 0.3], "joint": true, "move": ["sway", 2, 0.5, 0, 0], "cheer": [-30, 0, 0], "parts": [
+      { "shape": "tube", "path": [[0.32, 0.06, -0.08], [0.3, -0.06, 0.08], [0.16, -0.1, 0.17], [0.03, -0.08, 0.19]], "r": [0.075, 0.07, 0.062, 0.08], "c": "b" },
+      { "shape": "tube", "path": [[-0.32, 0.06, -0.08], [-0.3, -0.06, 0.08], [-0.16, -0.1, 0.17], [-0.03, -0.06, 0.21]], "r": [0.075, 0.07, 0.062, 0.08], "c": "b" } ] },
+    { "use": "drop", "at": [0.27, 1.02, 0.35], "rot": [0, 0, 6], "size": 0.075, "c": "f" },
+    { "use": "foot", "x": 0.17, "z": 0.2, "r": [0.13, 0.07, 0.17], "c": "a-20" }
+  ],
+  "face": { "y": 0.96, "gap": 0.36, "eye": { "kind": "round", "size": 0.145, "ink": "#4a2418", "glow": "#f08a3e" }, "mouth": "grin", "happy": "laugh",
+    "mouthY": -0.13, "mouthSize": 0.11, "blush": "#ff6f55", "blushX": 0.27, "blushY": -0.1, "blushSize": 0.12 },
+  "life": { "speed": 1.15, "hop": 0.36 }
+}

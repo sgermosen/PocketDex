@@ -29,8 +29,10 @@ export function toast(note: Toast): void {
     return waiting.length >= MOST ? { waiting } : { waiting: [...waiting, { ...note, id: nextId++ }] };
   });
 }
-export const dropToast = (id: number): void => useToasts.setState(({ waiting }) => ({ waiting: waiting.filter((one) => one.id !== id) }));
+export const dropToast = (id: number): void =>
+  useToasts.setState(({ waiting }) => ({ waiting: waiting.filter((one) => one.id !== id) }));
 export const clearToasts = (): void => useToasts.setState({ waiting: [] });
 
 /** Long enough to read it aloud together, shorter when others are waiting. */
-export const stayFor = (text: string, waiting: number): number => Math.min(6500, (1500 + text.length * 62) * (waiting > 1 ? 0.7 : 1));
+export const stayFor = (text: string, waiting: number): number =>
+  Math.min(6500, (1500 + text.length * 62) * (waiting > 1 ? 0.7 : 1));

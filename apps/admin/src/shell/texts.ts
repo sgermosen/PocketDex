@@ -3,6 +3,7 @@ import { plural } from '../lib/format.ts';
 export const t = {
   console: 'Console',
   skip: 'Skip to the content',
+  demoTitle: 'About this demo',
   demo: 'Demo: all families, numbers and orders are made up, and changes are forgotten when the server restarts.',
   menu: 'Open the menu',
   closeMenu: 'Close the menu',

@@ -124,7 +124,7 @@ export function GlowupScene({ scene }: { scene: Extract<StageScene, { kind: 'glo
   });
 
   const [first] = useState(step);
-  const before = useRef(step);
+  const before = useRef<typeof step>(step === 'glow' ? 'before' : step);
   useEffect(() => {
     wanted.current = step;
     if (step === before.current) return;

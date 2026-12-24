@@ -47,7 +47,7 @@ export function documentOf(name: string, solid: MeshPart | null, glow: MeshPart 
 }
 
 /** Kept free for flowers and waves. */
-const TRIFLES_SHARE = 0.04;
+const TRIFLES_SHARE = 0.06;
 
 export function* chunkSteps(
   map: GlobeMap,
@@ -78,9 +78,9 @@ export function* chunkSteps(
   const kept = detail === 0 ? limit * TRIFLES_SHARE : 0;
   const complete = yield* drawTown(to, plan, sites, p, layers, room() - kept - Math.min(least, room() * 0.4), focus);
   yield;
-  yield* drawTrees(to.mesh, ground, plan, trees, p, seed, Math.min(most, room() - kept), focus);
+  yield* drawTrees(to.mesh, ground, plan, trees, layers, p, seed, Math.min(most, room() - kept), focus);
   yield;
-  if (detail === 0) yield* drawTrifles(to.mesh, ground, plan, layers, p, seed, limit - to.glow.triangles);
+  const all = !detail && (yield* drawTrifles(to.mesh, ground, plan, layers, p, seed, limit - to.glow.triangles, focus));
   yield;
 
   const triangles = limit - room();
@@ -92,7 +92,7 @@ export function* chunkSteps(
     triangles,
     doc: documentOf(`chunk-${plan.id}`, solid, look.splitGlow ? null : glow, look),
   };
-  if (detail === 0 && !complete) chunk.drawnFrom = { x: focus.x, y: focus.y };
+  if (detail === 0 && !(complete && all)) chunk.drawnFrom = { x: focus.x, y: focus.y };
   if (look.splitGlow && glow) chunk.glow = documentOf(`glow-${plan.id}`, null, glow, look);
   return chunk;
 }

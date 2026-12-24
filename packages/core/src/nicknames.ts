@@ -2,10 +2,88 @@
 import { Rng } from './rng.ts';
 
 const FIRST = [
-  'Little', 'Brave', 'Sunny', 'Cosy', 'Quiet', 'Merry', 'Swift', 'Gentle', 'Lucky', 'Clever', 'Bouncy', 'Kind', 'Starry', 'Mossy', 'Golden', 'Silver', 'Jolly', 'Curious', 'Windy', 'Snowy', 'Honey', 'Minty', 'Velvet', 'Pepper', 'Coral', 'Breezy', 'Marble', 'Twinkly', 'Peachy', 'Rainy', 'Wandering', 'Dancing', 'Humming', 'Smiling', 'Giggling', 'Whistling', 'Hopping', 'Dreamy', 'Toasty', 'Crunchy',
+  'Little',
+  'Brave',
+  'Sunny',
+  'Cosy',
+  'Quiet',
+  'Merry',
+  'Swift',
+  'Gentle',
+  'Lucky',
+  'Clever',
+  'Bouncy',
+  'Kind',
+  'Starry',
+  'Mossy',
+  'Golden',
+  'Silver',
+  'Jolly',
+  'Curious',
+  'Windy',
+  'Snowy',
+  'Honey',
+  'Minty',
+  'Velvet',
+  'Pepper',
+  'Coral',
+  'Breezy',
+  'Marble',
+  'Twinkly',
+  'Peachy',
+  'Rainy',
+  'Wandering',
+  'Dancing',
+  'Humming',
+  'Smiling',
+  'Giggling',
+  'Whistling',
+  'Hopping',
+  'Dreamy',
+  'Toasty',
+  'Crunchy',
 ] as const;
 const SECOND = [
-  'Lantern', 'Acorn', 'Comet', 'Pancake', 'Otter', 'Pebble', 'Teapot', 'Kite', 'Button', 'Muffin', 'Robin', 'Clover', 'Marmot', 'Biscuit', 'Fern', 'Puddle', 'Beetle', 'Cricket', 'Walnut', 'Heron', 'Mitten', 'Noodle', 'Badger', 'Sparrow', 'Mushroom', 'Drum', 'Lemon', 'Compass', 'Hedgehog', 'Cloud', 'Pumpkin', 'Ladybird', 'Snail', 'Turnip', 'Moth', 'Raindrop', 'Boot', 'Whistle', 'Tortoise', 'Radish',
+  'Lantern',
+  'Acorn',
+  'Comet',
+  'Pancake',
+  'Otter',
+  'Pebble',
+  'Teapot',
+  'Kite',
+  'Button',
+  'Muffin',
+  'Robin',
+  'Clover',
+  'Marmot',
+  'Biscuit',
+  'Fern',
+  'Puddle',
+  'Beetle',
+  'Cricket',
+  'Walnut',
+  'Heron',
+  'Mitten',
+  'Noodle',
+  'Badger',
+  'Sparrow',
+  'Mushroom',
+  'Drum',
+  'Lemon',
+  'Compass',
+  'Hedgehog',
+  'Cloud',
+  'Pumpkin',
+  'Ladybird',
+  'Snail',
+  'Turnip',
+  'Moth',
+  'Raindrop',
+  'Boot',
+  'Whistle',
+  'Tortoise',
+  'Radish',
 ] as const;
 
 /** 1600 combinations; players only need to recognise their own family. */
@@ -17,7 +95,11 @@ export function nickname(seed: number): string {
 export function isNickname(text: unknown): text is string {
   if (typeof text !== 'string') return false;
   const [a, b, ...rest] = text.split(' ');
-  return rest.length === 0 && (FIRST as readonly string[]).includes(a ?? '') && (SECOND as readonly string[]).includes(b ?? '');
+  return (
+    rest.length === 0 &&
+    (FIRST as readonly string[]).includes(a ?? '') &&
+    (SECOND as readonly string[]).includes(b ?? '')
+  );
 }
 
 /**

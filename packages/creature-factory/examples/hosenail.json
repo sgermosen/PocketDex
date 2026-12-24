@@ -2,7 +2,6 @@
   "id": "hosenail",
   "name": "Hosenail",
   "memory": "Water the plants, they said. We watered everyone.",
-  "detail": 1.2,
   "pal": { "a": "#ffd9a8", "b": "#4fae5b", "c": "#f2c14a", "d": "#6fc8e8", "e": "#e8604c" },
   "mat": "vinyl",
   "yaw": -24,

@@ -40,6 +40,7 @@ export const campfire: Piece = {
   rubato: 0.04,
   room: { tail: 0.9, size: 0.6, damping: 3200, delay: 0.01 },
   warmth: 0.35,
+  shine: 1.5,
   parts: {
     humming: { play: humming, sings: true, level: 0, room: 0.35, notes: shift(hum, 0, 12) },
     whistling: { play: whistling, sings: true, level: -1.5, pan: -0.15, room: 0.4, notes: shift(whistle, 0, 12) },

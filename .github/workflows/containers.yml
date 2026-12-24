@@ -31,8 +31,15 @@ permissions:
 
 jobs:
   rehearse:
-    name: Build and rehearse
-    runs-on: ubuntu-latest
+    # the published image is for both, so both have to prove that they work
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { processor: Intel, machine: ubuntu-latest }
+          - { processor: ARM, machine: ubuntu-24.04-arm }
+    name: Build and rehearse (${{ matrix.processor }})
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -46,8 +53,8 @@ jobs:
           file: infra/docker/server.Dockerfile
           load: true
           tags: mirabrilla-server
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.processor }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.processor }}
       - name: Build the backup tool
         run: docker build --tag mirabrilla-backup infra/backup
       - name: Real database in memory
@@ -84,7 +91,6 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
@@ -109,7 +115,7 @@ jobs:
             REVISION=${{ github.sha }}
             CREATED=${{ steps.name.outputs.created }}
             ASSET_PUBLIC_KEY=${{ vars.ASSET_PUBLIC_KEY }}
-          cache-from: type=gha
+          cache-from: type=gha,scope=Intel
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-name: ${{ steps.name.outputs.image }}

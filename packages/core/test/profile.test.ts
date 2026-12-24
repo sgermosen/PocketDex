@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { AgeBand, Profile, SafetySettings } from '../src/index.ts';
-import { AGE_BANDS, BALANCE, clampSafety, DEFAULT_AVATAR, defaultSafety, inDailyWindow, isNickname, newPlayer, newProfile, nickname } from '../src/index.ts';
+import {
+  AGE_BANDS,
+  BALANCE,
+  clampSafety,
+  DEFAULT_AVATAR,
+  defaultSafety,
+  inDailyWindow,
+  isNickname,
+  newPlayer,
+  newProfile,
+  nickname,
+} from '../src/index.ts';
 import { Play } from './support/play.ts';
 import { toy } from './support/toy-content.ts';
 
@@ -14,7 +25,8 @@ describe('who plays', () => {
     expect(isNickname(p.state.profile.nickname)).toBe(true);
     p.run(update({ nickname: nickname(7) }));
     expect(p.state.profile.nickname).toBe(nickname(7));
-    for (const bad of ['Bob', '', 'Brave Lantern 12', 'Brave  Lantern', 'http://a.b', '__proto__']) expect(p.refused(update({ nickname: bad }))).toBe('invalid');
+    for (const bad of ['Bob', '', 'Brave Lantern 12', 'Brave  Lantern', 'http://a.b', '__proto__'])
+      expect(p.refused(update({ nickname: bad }))).toBe('invalid');
     const names = new Set(Array.from({ length: 300 }, (_, i) => nickname(i)));
     expect(names.size).toBeGreaterThan(250);
   });
@@ -26,8 +38,17 @@ describe('who plays', () => {
     // a single part is enough
     p.run(update({ avatar: { hair: 'bun' } as never }));
     expect(p.state.profile.avatar).toMatchObject({ aid: 'wheelchair', hair: 'bun' });
-    for (const bad of [{ skin: 'green' }, { skin: '__proto__' }, { hair: 'crown' }, { color: 'red' }, { color: '#fff' }, { body: 'giant' }]) {
-      expect(p.refused(update({ avatar: { ...DEFAULT_AVATAR, ...bad } as never })), JSON.stringify(bad)).toBe('invalid');
+    for (const bad of [
+      { skin: 'green' },
+      { skin: '__proto__' },
+      { hair: 'crown' },
+      { color: 'red' },
+      { color: '#fff' },
+      { body: 'giant' },
+    ]) {
+      expect(p.refused(update({ avatar: { ...DEFAULT_AVATAR, ...bad } as never })), JSON.stringify(bad)).toBe(
+        'invalid',
+      );
     }
     p.run(update({ avatar: { ...DEFAULT_AVATAR, title: 'Call 555' } as never }));
     expect(Object.keys(p.state.profile.avatar).sort()).toEqual(Object.keys(DEFAULT_AVATAR).sort());
@@ -43,9 +64,29 @@ describe('who plays', () => {
   });
 
   it('starts sensibly, whatever a phone or a server hands in', () => {
-    const odd = newProfile({ nickname: 'Bob', ageBand: 'baby' as AgeBand, locale: '???', helper: 'x' as 'little', avatar: { hair: 'crown', skin: 's8' } as never }, 5);
-    expect(odd).toEqual({ nickname: nickname(5), ageBand: 'kid', locale: 'en', helper: 'classic', avatar: { ...DEFAULT_AVATAR, skin: 's8' } });
-    expect(AGE_BANDS.map((ageBand) => newProfile({ ageBand }).helper)).toEqual(['little', 'classic', 'explorer', 'explorer']);
+    const odd = newProfile(
+      {
+        nickname: 'Bob',
+        ageBand: 'baby' as AgeBand,
+        locale: '???',
+        helper: 'x' as 'little',
+        avatar: { hair: 'crown', skin: 's8' } as never,
+      },
+      5,
+    );
+    expect(odd).toEqual({
+      nickname: nickname(5),
+      ageBand: 'kid',
+      locale: 'en',
+      helper: 'classic',
+      avatar: { ...DEFAULT_AVATAR, skin: 's8' },
+    });
+    expect(AGE_BANDS.map((ageBand) => newProfile({ ageBand }).helper)).toEqual([
+      'little',
+      'classic',
+      'explorer',
+      'explorer',
+    ]);
   });
 });
 
@@ -73,9 +114,18 @@ describe('how old', () => {
 
   it('what a grown-up has chosen stays, and nothing gets looser by itself', () => {
     const p = new Play({ guest: false });
-    p.asParent(safety({ radiusM: 300, dailyMinutes: 30, outingMinutes: 15, trading: 'off', gentle: true, quietFrom: 18 * 60 }));
+    p.asParent(
+      safety({ radiusM: 300, dailyMinutes: 30, outingMinutes: 15, trading: 'off', gentle: true, quietFrom: 18 * 60 }),
+    );
     p.asParent(update({ ageBand: 'tween' }));
-    expect(p.state.safety).toMatchObject({ radiusM: 300, dailyMinutes: 30, outingMinutes: 15, trading: 'off', gentle: true, quietFrom: 18 * 60 });
+    expect(p.state.safety).toMatchObject({
+      radiusM: 300,
+      dailyMinutes: 30,
+      outingMinutes: 15,
+      trading: 'off',
+      gentle: true,
+      quietFrom: 18 * 60,
+    });
     p.asParent(update({ ageBand: 'little' }));
     expect(p.state.safety).toMatchObject({ radiusM: 300, requireHandshake: true, trading: 'off' });
   });
@@ -110,7 +160,13 @@ describe('how old', () => {
 describe('the rules of the family', () => {
   it('every child starts without GPS, purchases or strangers', () => {
     for (const age of ['little', 'kid', 'tween'] as const) {
-      expect(defaultSafety(age)).toMatchObject({ modes: { gps: false }, purchases: 'off', trading: 'family', dailyMinutes: 60, outingMinutes: 25 });
+      expect(defaultSafety(age)).toMatchObject({
+        modes: { gps: false },
+        purchases: 'off',
+        trading: 'family',
+        dailyMinutes: 60,
+        outingMinutes: 25,
+      });
     }
     expect(newPlayer(toy, { id: 'x', now: 1 }).safety).toEqual(defaultSafety('kid'));
   });
@@ -124,16 +180,39 @@ describe('the rules of the family', () => {
 
   it('stay inside the promises of the product', () => {
     const p = new Play();
-    p.asParent(safety({ radiusM: 1e6, monthlyCapCents: 1e9, outingMinutes: 1e6, dailyMinutes: 1e6, quietFrom: 99999, quietTo: -5 }));
+    p.asParent(
+      safety({
+        radiusM: 1e6,
+        monthlyCapCents: 1e9,
+        outingMinutes: 1e6,
+        dailyMinutes: 1e6,
+        quietFrom: 99999,
+        quietTo: -5,
+      }),
+    );
     const { maxGlobeM } = BALANCE.reach;
-    expect(p.state.safety).toMatchObject({ radiusM: maxGlobeM, monthlyCapCents: BALANCE.limits.monthlyCeilingCents, outingMinutes: 60, dailyMinutes: 240, quietFrom: 1439, quietTo: 0 });
+    expect(p.state.safety).toMatchObject({
+      radiusM: maxGlobeM,
+      monthlyCapCents: BALANCE.limits.monthlyCeilingCents,
+      outingMinutes: 60,
+      dailyMinutes: 240,
+      quietFrom: 1439,
+      quietTo: 0,
+    });
     expect(maxGlobeM).toBe(2000);
     p.asParent(safety({ radiusM: 1, outingMinutes: 1, dailyMinutes: 1, monthlyCapCents: -1 }));
-    expect(p.state.safety).toMatchObject({ radiusM: BALANCE.reach.minGlobeM, outingMinutes: 15, dailyMinutes: 15, monthlyCapCents: 0 });
+    expect(p.state.safety).toMatchObject({
+      radiusM: BALANCE.reach.minGlobeM,
+      outingMinutes: 15,
+      dailyMinutes: 15,
+      monthlyCapCents: 0,
+    });
     p.parent = true;
     expect(p.refused(safety({ dailyMinutes: Number.NaN }))).toBe('invalid');
     expect(p.refused(safety({ radiusM: Infinity }))).toBe('invalid');
-    expect(clampSafety({ ...defaultSafety('kid'), purchases: 'yes' as 'on', trading: 'everybody' as 'family' })).toMatchObject({ purchases: 'off', trading: 'family' });
+    expect(
+      clampSafety({ ...defaultSafety('kid'), purchases: 'yes' as 'on', trading: 'everybody' as 'family' }),
+    ).toMatchObject({ purchases: 'off', trading: 'family' });
   });
 
   it('live GPS is for grown-ups, and there is always a way to move', () => {
@@ -169,7 +248,16 @@ describe('markers of the screens', () => {
     const p = new Play();
     for (const key of ['seen:intro', 'tip.wells', 'ui-map', 'seen']) p.run({ type: 'flag', key, value: 3 });
     expect(p.state.flags['seen:intro']).toBe(3);
-    for (const key of ['starter', 'freeRide', 'bought:rides', 'match:m-match', '__proto__', 'constructor', '', `seen:${'x'.repeat(100)}`]) {
+    for (const key of [
+      'starter',
+      'freeRide',
+      'bought:rides',
+      'match:m-match',
+      '__proto__',
+      'constructor',
+      '',
+      `seen:${'x'.repeat(100)}`,
+    ]) {
       expect(p.refused({ type: 'flag', key, value: 1 }), key).toBe('forbidden');
     }
     expect(p.refused({ type: 'flag', key: 'seen:x', value: Number.NaN })).toBe('invalid');

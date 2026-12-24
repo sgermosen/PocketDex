@@ -9,6 +9,7 @@ import { mix, tone } from './colour.ts';
 import type { Layers } from './layers.ts';
 import { greenShade } from './layers.ts';
 import type { Mesh } from './mesh.ts';
+import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
 import type { ChunkPlan } from './plan.ts';
 import { CHUNK_M } from './plan.ts';
@@ -16,7 +17,7 @@ import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './p
 import type { Site, Spot } from './scatter.ts';
 import { spotsIn } from './scatter.ts';
 
-/** Share of the spots with a tree. Props use the other end of the roll. */
+/** Share of the spots with a tree. The next ones on the roll are for props. */
 export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.32, garden: 0.44 };
 /** Up to here a garden spot has a real tree, then a bush. */
 const GARDEN_TREES = 0.2;
@@ -26,9 +27,13 @@ const PLAIN_TREE = { 0: 26, 1: 20, 2: 4 } as const;
 const STONE_EVERY_M = 2.6;
 const STONE_APART_M = 1.75;
 const DASH_EVERY_M = 7;
-const FLOWER_CELL_M = 8;
+const FLOWER_CELL_M = 6.5;
 const WAVE_CELL_M = 13;
 const TUFT_CELL_M = 11;
+/** Six flowers. */
+const MOST_PER_TRIFLE = 24;
+/** Farther away than this nobody misses a flower, also after a few more steps. */
+const UNSEEN_M = 110;
 const PER_STEP = 24;
 
 export function* treesIn(ground: Ground, plan: ChunkPlan): Generator<void, Spot[]> {
@@ -56,6 +61,7 @@ export function* drawTrees(
   ground: Ground,
   plan: ChunkPlan,
   trees: Spot[],
+  l: Layers,
   p: Palette,
   seed: number,
   room: number,
@@ -72,15 +78,19 @@ export function* drawTrees(
   for (const s of [...kept].sort((a, b) => hypot(a.x - focus.x, a.y - focus.y) - hypot(b.x - focus.x, b.y - focus.y))) {
     const rng = new Rng(s.seed);
     const z = height(s.x, s.y);
+    const lawn = s.site === 'green' && ground.parks.inside(s.x, s.y);
     const size = s.site === 'green' ? rng.range(4.6, 7) : rng.range(3.6, 4.8);
+    const low = s.site === 'garden' ? s.roll > GARDEN_TREES : s.site === 'green' && !lawn && rng.chance(0.3);
     const rich = plan.detail === 0 && left >= FULL_TREE - each;
     if (plan.detail === 2) farTree(mesh, s.x, s.y, z, size, rng, p);
-    else if (s.site === 'garden' && s.roll > GARDEN_TREES) bush(mesh, s.x, s.y, z, rng.range(0.8, 1.35), rng, p);
+    else if (low) bush(mesh, s.x, s.y, z, rng.range(0.8, 1.35), rng, p);
     else {
       if (rich) {
         left -= FULL_TREE - each;
-        const soil = s.site === 'green' ? shade(s.x, s.y) : p.ground;
-        if (s.site === 'green') spot(mesh, s.x, s.y, size * 0.33, height, tone(soil, -0.07, 1.05));
+        const land = l.grid.sample(l.patch, s.x, s.y) > 0 ? p.patch : p.ground;
+        // beside a street the shadow would lie on the kerb
+        if (s.site !== 'pavement')
+          spot(mesh, s.x, s.y, size * 0.33, height, tone(lawn ? shade(s.x, s.y) : land, -0.07, 1.05));
       }
       tree(mesh, s.x, s.y, z, size, rng, p, rich ? 'round' : plan.detail ? 'ball' : 'simple');
     }
@@ -138,7 +148,15 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   }
 }
 
-/** Flowers and waves, only for the closest chunks. Stops when `limit` is reached. */
+interface Trifle extends Vec2 {
+  rng: Rng;
+  draw: (x: number, y: number, rng: Rng) => void;
+}
+
+/**
+ * Flowers, grass and waves, only for the closest chunks: the ones next to the player first, until `limit` is reached.
+ * Returns whether there was room for all of them that the player can see.
+ */
 export function* drawTrifles(
   mesh: Mesh,
   ground: Ground,
@@ -147,20 +165,27 @@ export function* drawTrifles(
   p: Palette,
   seed: number,
   limit: number,
-): Generator<void> {
-  const full = (): boolean => mesh.triangles >= limit - 24;
+  focus: Vec2,
+): Generator<void, boolean> {
   const { grid } = l;
   const height = (x: number, y: number): number => heightOn(ground, x, y);
+  const wild = (x: number, y: number): boolean => grid.sample(l.land, x, y) > 1.8 && !ground.inHouse(x, y, 1.6);
+  const all: Trifle[] = [];
+
+  // wild flowers grow together: fields in one colour, and only a few between them
+  const [field, hue] = [new Noise(seed + 5, 34), new Noise(seed + 6, 60)];
+  const bloom = (x: number, y: number, rng: Rng): void => {
+    const c = Math.floor(Math.abs(hue.at(x, y)) * 13) % p.flowers.length;
+    flowers(mesh, x, y, height, rng, p.flowers[c]!);
+  };
   for (const [x, y, rng] of cells(plan, hash32(seed, 'flower'), FLOWER_CELL_M)) {
-    if (full()) return;
-    if (grid.sample(l.green, x, y) > 2.2 && rng.chance(0.3))
-      flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
+    if (rng.chance(field.at(x, y) > 0.4 ? 0.85 : 0.08) && (grid.sample(l.green, x, y) > 2.2 || wild(x, y)))
+      all.push({ x, y, rng, draw: bloom });
   }
   yield;
+
   const foam = mix(p.deep, p.shallow, 0.55);
-  for (const [x, y, rng] of cells(plan, hash32(seed, 'wave'), WAVE_CELL_M)) {
-    if (full()) return;
-    if (grid.sample(l.water, x, y) < 3.8) continue;
+  const ripple = (x: number, y: number, rng: Rng): void => {
     const [gx, gy] = [
       grid.sample(l.water, x + 4, y) - grid.sample(l.water, x - 4, y),
       grid.sample(l.water, x, y + 4) - grid.sample(l.water, x, y - 4),
@@ -169,19 +194,27 @@ export function* drawTrifles(
     // waves lie along the closest shore
     const [ux, uy] = g > 0.5 ? [-gy / g, gx / g] : [1, 0];
     wave(mesh, x, y, WATER_Z + 0.05, ux, uy, rng.range(1.8, 3.6), foam);
-  }
-  yield;
-  // open land is never bare: grass and wild flowers grow in small groups
+  };
+  for (const [x, y, rng] of cells(plan, hash32(seed, 'wave'), WAVE_CELL_M))
+    if (grid.sample(l.water, x, y) > 3.8) all.push({ x, y, rng, draw: ripple });
+
   const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.patch, 0.25), -0.04)] as const;
-  for (const [x, y, rng] of cells(plan, hash32(seed, 'tuft'), TUFT_CELL_M)) {
-    if (full()) return;
-    if (grid.sample(l.land, x, y) < 1.8 || ground.inHouse(x, y, 1.6)) continue;
-    const kind = rng.next();
-    if (kind < 0.16) flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
-    else if (kind < 0.62)
-      for (let i = rng.int(2, 4); i > 0; i--)
-        tuft(mesh, x + rng.range(-1.4, 1.4), y + rng.range(-1.4, 1.4), 0, rng, grass[rng.int(0, 1)]!);
+  const blades = (x: number, y: number, rng: Rng): void => {
+    for (let i = rng.int(2, 4); i > 0; i--)
+      tuft(mesh, x + rng.range(-1.6, 1.6), y + rng.range(-1.6, 1.6), 0, rng, grass[rng.int(0, 1)]!);
+  };
+  for (const [x, y, rng] of cells(plan, hash32(seed, 'tuft'), TUFT_CELL_M))
+    if (rng.chance(0.5) && wild(x, y)) all.push({ x, y, rng, draw: blades });
+  yield;
+
+  all.sort((a, b) => hypot(a.x - focus.x, a.y - focus.y) - hypot(b.x - focus.x, b.y - focus.y));
+  let done = 0;
+  for (const t of all) {
+    if (mesh.triangles > limit - MOST_PER_TRIFLE) return hypot(t.x - focus.x, t.y - focus.y) > UNSEEN_M;
+    t.draw(t.x, t.y, t.rng);
+    if (++done % PER_STEP === 0) yield;
   }
+  return true;
 }
 
 function* cells(plan: ChunkPlan, seed: number, cell: number): Generator<[x: number, y: number, rng: Rng]> {

@@ -31,7 +31,11 @@ export const flame = (cx: number, top: number, r: number, bottom: number): Drawi
   ...fill(drop(cx, top + (bottom - top) * 0.4, r * 0.56, bottom - r * 0.22), '#fff0a8'),
 ];
 export const spark = (cx: number, cy: number, r: number, colour = '#fff6cf', rim = '#d9810f'): Drawing =>
-  solid(star(cx, cy, r, r * 0.42, 4, r * 0.18), { base: colour, shade: colour, light: colour, rim }, { rim: 1.4, flat: true, depth: 0 });
+  solid(
+    star(cx, cy, r, r * 0.42, 4, r * 0.18),
+    { base: colour, shade: colour, light: colour, rim },
+    { rim: 1.4, flat: true, depth: 0 },
+  );
 
 /** Wooden peg doll: head, body, a bit of hair. */
 export const peg = (x: number, foot: number, h: number, body: Tone, skin: Tone, hair: Tone): Drawing => {
@@ -43,28 +47,64 @@ export const peg = (x: number, foot: number, h: number, body: Tone, skin: Tone, 
   return [
     ...solid(torso, body, { depth: 2.4 }),
     ...solid(head, skin, { depth: 1.8 }),
-    ...inside(head, fill(`M${x - r * 1.2} ${headY - r * 1.3}H${x + r * 1.2}V${headY - r * 0.1}Q${x + r * 0.5} ${headY - r * 0.62} ${x - r * 0.1} ${headY - r * 0.42}Q${x - r * 0.8} ${headY - r * 0.36} ${x - r * 1.2} ${headY + r * 0.1}Z`, hair.base)),
+    ...inside(
+      head,
+      fill(
+        `M${x - r * 1.2} ${headY - r * 1.3}H${x + r * 1.2}V${headY - r * 0.1}Q${x + r * 0.5} ${headY - r * 0.62} ${x - r * 0.1} ${headY - r * 0.42}Q${x - r * 0.8} ${headY - r * 0.36} ${x - r * 1.2} ${headY + r * 0.1}Z`,
+        hair.base,
+      ),
+    ),
     ...stroke(head, skin.rim, 2),
     ...fill(oval(x - r * 0.36, headY + r * 0.2, r * 0.13, r * 0.18), INK),
     ...fill(oval(x + r * 0.36, headY + r * 0.2, r * 0.13, r * 0.18), INK),
-    ...stroke(`M${x - r * 0.26} ${headY + r * 0.52}Q${x} ${headY + r * 0.76} ${x + r * 0.26} ${headY + r * 0.52}`, INK, Math.max(1.1, r * 0.14)),
+    ...stroke(
+      `M${x - r * 0.26} ${headY + r * 0.52}Q${x} ${headY + r * 0.76} ${x + r * 0.26} ${headY + r * 0.52}`,
+      INK,
+      Math.max(1.1, r * 0.14),
+    ),
   ];
 };
 
 const dome = 'M8.4 33.4C5.2 30 3.8 26 3.8 21.8C3.8 11.4 12.8 3.4 24 3.4S44.2 11.4 44.2 21.8C44.2 26 42.8 30 39.6 33.4Z';
 const potBody = 'M10.6 28H37.4L34.4 42.4Q34 44.6 31.6 44.6H16.4Q14 44.6 13.6 42.4Z';
 const bookCover = box(7, 5, 34, 38.6, 5);
-const boot = 'M12 6.4Q12 4.4 14 4.4H25.6Q27.6 4.4 27.6 6.4V19.6C29.6 25 35.4 24.6 39.8 26.4C43.6 28 44.4 31.4 44.2 36.4H9.6C9 30 12.4 25 12 17Z';
-export const mistCloud = blob([[6.4, 28], [9.4, 19], [18, 17.4], [24.6, 10.4], [34.6, 13.4], [37.6, 20.4], [44, 25.4], [42.4, 34.4], [33, 38.4], [24, 36.4], [14, 38.6], [7, 35.4]]);
+const boot =
+  'M12 6.4Q12 4.4 14 4.4H25.6Q27.6 4.4 27.6 6.4V19.6C29.6 25 35.4 24.6 39.8 26.4C43.6 28 44.4 31.4 44.2 36.4H9.6C9 30 12.4 25 12 17Z';
+export const mistCloud = blob([
+  [6.4, 28],
+  [9.4, 19],
+  [18, 17.4],
+  [24.6, 10.4],
+  [34.6, 13.4],
+  [37.6, 20.4],
+  [44, 25.4],
+  [42.4, 34.4],
+  [33, 38.4],
+  [24, 36.4],
+  [14, 38.6],
+  [7, 35.4],
+]);
 const hill = 'M3.6 43.6C3.6 30 12.6 20.6 24 20.6S44.4 30 44.4 43.6Q24 46 3.6 43.6Z';
 const mega = 'M8.6 20.4L31.8 9.4Q35 8 35.6 11.4L39.8 32.4Q40.4 35.8 37 35.8L12.6 32.8Z';
 
 export const tabIcons = {
   'tab-garden': [
-    ...cord(curve([[24, 29], [23.4, 22], [24.4, 16]]), T.leaf, 3.2),
+    ...cord(
+      curve([
+        [24, 29],
+        [23.4, 22],
+        [24.4, 16],
+      ]),
+      T.leaf,
+      3.2,
+    ),
     ...solid(leaf(24, 24, 8.4, 15.4, 6.4), T.leaf, { rim: 1.9 }),
     ...solid(leaf(24.4, 22, 40.6, 14.4, 6), T.leaf, { rim: 1.9 }),
-    ...joined([oval(24, 6.3, 3.7), oval(29.4, 10.2, 3.7), oval(27.4, 16, 3.7), oval(20.6, 16, 3.7), oval(18.6, 10.2, 3.7)], T.pink, { depth: 1.4, rim: 1.8 }),
+    ...joined(
+      [oval(24, 6.3, 3.7), oval(29.4, 10.2, 3.7), oval(27.4, 16, 3.7), oval(20.6, 16, 3.7), oval(18.6, 10.2, 3.7)],
+      T.pink,
+      { depth: 1.4, rim: 1.8 },
+    ),
     ...solid(oval(24, 11.6, 3.4), T.lemon, { rim: 1.5, depth: 1 }),
     ...solid(potBody, T.coral, { depth: 3.4 }),
     ...solid(box(7.6, 25, 32.8, 7.4, 3), T.coral, { depth: 2.2 }),
@@ -90,8 +130,32 @@ export const tabIcons = {
       ...fill(oval(12, 14, 4.4, 1.9), '#ffffff', 0.9),
       ...fill(oval(16, 12.6, 3.6, 2.2), '#ffffff', 0.9),
       ...fill('M-2 27Q8 17.4 21 23.4T50 22V40H-2Z', '#7cc35c'),
-      ...solid(poly([[13.6, 27], [13.6, 19.4], [20.8, 13.4], [28, 19.4], [28, 27]], 1.4), T.cream, { rim: 1.6, depth: 1.4 }),
-      ...solid(poly([[10.4, 20.4], [20.8, 10.4], [31.2, 20.4]], 1.6), T.coral, { rim: 1.6, depth: 1.2 }),
+      ...solid(
+        poly(
+          [
+            [13.6, 27],
+            [13.6, 19.4],
+            [20.8, 13.4],
+            [28, 19.4],
+            [28, 27],
+          ],
+          1.4,
+        ),
+        T.cream,
+        { rim: 1.6, depth: 1.4 },
+      ),
+      ...solid(
+        poly(
+          [
+            [10.4, 20.4],
+            [20.8, 10.4],
+            [31.2, 20.4],
+          ],
+          1.6,
+        ),
+        T.coral,
+        { rim: 1.6, depth: 1.2 },
+      ),
       ...fill(box(18.6, 21, 4.6, 7, 1.8), '#8a5236'),
       ...cord(line([35.6, 28], [35.6, 22]), T.wood, 1.7),
       ...solid(oval(35.6, 19.6, 4.4, 4.8), T.leaf, { rim: 1.5, depth: 1.4 }),
@@ -124,22 +188,37 @@ export const currencyIcons = {
     ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.rim, 4.6),
     ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.base, 1.9),
     ...solid('M13 14.4Q13.4 9.6 24 9.6T35 14.4V16.4H13Z', T.brass, { depth: 1.8 }),
-    ...solid('M12.6 16H35.4Q41 27 35.4 38H12.6Q7 27 12.6 16Z', tone('#ffe9a6', { shade: '#ffcf62', light: '#ffffff', rim: '#83500f' }), { depth: 2.4 }),
+    ...solid(
+      'M12.6 16H35.4Q41 27 35.4 38H12.6Q7 27 12.6 16Z',
+      tone('#ffe9a6', { shade: '#ffcf62', light: '#ffffff', rim: '#83500f' }),
+      { depth: 2.4 },
+    ),
     ...flame(24, 16.6, 7, 36.6),
     ...stroke('M14.4 20.4Q12.4 27 14.4 33.6', '#ffffff', 2.4),
     ...solid('M12 37H36L38 42.2Q38.6 45 36 45H12Q9.4 45 10 42.2Z', T.brass, { depth: 1.8 }),
   ],
   buttons: [
     ...solid(oval(24, 24.6, 20), T.teal, { depth: 3.6 }),
-    ...solid(oval(24, 24, 13.4), tone('#1f9c91', { light: '#167b74', shade: '#4cc9bb', rim: '#0f6f6c' }), { rim: 1.5, depth: 2 }),
-    ...[[18.6, 18.6], [29.4, 18.6], [18.6, 29.4], [29.4, 29.4]].flatMap(([x, y]) => fill(oval(x!, y!, 2.7), '#0d4e53')),
+    ...solid(oval(24, 24, 13.4), tone('#1f9c91', { light: '#167b74', shade: '#4cc9bb', rim: '#0f6f6c' }), {
+      rim: 1.5,
+      depth: 2,
+    }),
+    ...[
+      [18.6, 18.6],
+      [29.4, 18.6],
+      [18.6, 29.4],
+      [29.4, 29.4],
+    ].flatMap(([x, y]) => fill(oval(x!, y!, 2.7), '#0d4e53')),
     ...stroke(line([18.6, 18.6], [29.4, 29.4]) + line([29.4, 18.6], [18.6, 29.4]), '#ffe9c0', 2.4),
     ...stroke(arc(24, 24.6, 16.8, 196, 244), '#ffffff', 2.4, 0.75),
   ],
   thread: [
     ...cord('M36 31C43 32 44.6 36.6 41 39.4S33 42.6 34.4 45.4', T.berry, 1.5, 1.2),
     ...solid(box(12.4, 12, 23.2, 25, 3), T.berry, { depth: 3 }),
-    ...inside(box(12.4, 12, 23.2, 25, 3), stroke('M10 18.4L38 15.4M10 23L38 20M10 27.6L38 24.6M10 32.2L38 29.2M10 36.8L38 33.8', '#8f2358', 1.5, 0.7)),
+    ...inside(
+      box(12.4, 12, 23.2, 25, 3),
+      stroke('M10 18.4L38 15.4M10 23L38 20M10 27.6L38 24.6M10 32.2L38 29.2M10 36.8L38 33.8', '#8f2358', 1.5, 0.7),
+    ),
     ...stroke(box(12.4, 12, 23.2, 25, 3), T.berry.rim, 2.1),
     ...solid(box(8, 4, 32, 9, 4), T.sand, { depth: 2 }),
     ...solid(box(8, 35.4, 32, 9, 4), T.sand, { depth: 2 }),
@@ -154,7 +233,11 @@ const kinds = {
     ...stroke(boot, T.coral.rim, 2.1),
     ...solid(box(6.6, 34.6, 38.6, 8.4, 3.6), T.cream, { depth: 2 }),
     ...solid(box(10, 3.6, 19.4, 7, 3.2), T.cream, { depth: 1.6 }),
-    ...stroke(line([22.4, 16.6], [28.4, 15.6]) + line([23.4, 21], [29.6, 19.6]) + line([26, 25], [31.4, 22.8]), '#fff3d9', 2.3),
+    ...stroke(
+      line([22.4, 16.6], [28.4, 15.6]) + line([23.4, 21], [29.6, 19.6]) + line([26, 25], [31.4, 22.8]),
+      '#fff3d9',
+      2.3,
+    ),
     ...shine(15.6, 16.4, 1.2, 3, 4, 0.6),
   ],
   purify: [
@@ -168,18 +251,46 @@ const kinds = {
     ...cord(line([11.4, 31], [11.4, 16]), T.wood, 3),
     ...cord(line([36.6, 31], [36.6, 16]), T.wood, 3),
     ...stroke(line([24, 14], [24, 22]), T.wood.rim, 1.6),
-    ...solid(poly([[18.6, 20.4], [29.4, 20.4], [27.8, 28.4], [20.2, 28.4]], 1.4), T.brass, { rim: 1.7, depth: 1.2 }),
-    ...solid(poly([[2.8, 18.6], [24, 3], [45.2, 18.6]], 3), T.coral, { depth: 2.6 }),
+    ...solid(
+      poly(
+        [
+          [18.6, 20.4],
+          [29.4, 20.4],
+          [27.8, 28.4],
+          [20.2, 28.4],
+        ],
+        1.4,
+      ),
+      T.brass,
+      { rim: 1.7, depth: 1.2 },
+    ),
+    ...solid(
+      poly(
+        [
+          [2.8, 18.6],
+          [24, 3],
+          [45.2, 18.6],
+        ],
+        3,
+      ),
+      T.coral,
+      { depth: 2.6 },
+    ),
     ...stroke('M12.4 12.8L15.4 17.6M24 5.6V17.6M35.6 12.8L32.6 17.6', T.coral.rim, 1.4, 0.55),
     ...solid('M7 29.6H41L39 42Q38.6 44.6 36 44.6H12Q9.4 44.6 9 42Z', T.stone, { depth: 3 }),
-    ...inside('M7 29.6H41L39 42Q38.6 44.6 36 44.6H12Q9.4 44.6 9 42Z', stroke('M4 37.2H44M17 30V37M29 30V37M12 37.4V46M23 37.4V46M34 37.4V46', T.stone.rim, 1.4, 0.6)),
+    ...inside(
+      'M7 29.6H41L39 42Q38.6 44.6 36 44.6H12Q9.4 44.6 9 42Z',
+      stroke('M4 37.2H44M17 30V37M29 30V37M12 37.4V46M23 37.4V46M34 37.4V46', T.stone.rim, 1.4, 0.6),
+    ),
     ...solid(box(5.4, 26.6, 37.2, 6.4, 2.8), T.stone, { depth: 1.6 }),
   ],
   care: [
     ...solid(heart(28, 14.4, 21, 19.6), T.red, { depth: 2.8 }),
     ...shine(21.4, 10, 2.2, 1.3),
     ...cord(line([10.6, 6.4], [15.4, 24]), T.wood, 3),
-    ...solid('M4.4 24.4H43.6C43.6 36 36.4 42.6 28.6 43.2V44.6H19.4V43.2C11.6 42.6 4.4 36 4.4 24.4Z', T.sky, { depth: 3.4 }),
+    ...solid('M4.4 24.4H43.6C43.6 36 36.4 42.6 28.6 43.2V44.6H19.4V43.2C11.6 42.6 4.4 36 4.4 24.4Z', T.sky, {
+      depth: 3.4,
+    }),
     ...stroke('M9.4 31.4Q24 36 38.6 31.4', '#ffffff', 2.4, 0.9),
     ...solid(box(3, 21.4, 42, 6, 2.8), T.sky, { depth: 1.4 }),
   ],
@@ -194,9 +305,51 @@ const kinds = {
     ...solid('M34.4 5.4H40.6V15.4L37.5 12.8L34.4 15.4Z', T.berry, { rim: 1.6, depth: 1.2 }),
   ],
   together: [
-    ...solid(blob([[6.4, 44], [5.8, 30], [8, 17.6], [11.4, 18], [12.4, 9.4], [16, 8.6], [17.4, 5.8], [20.8, 6.4], [23, 9.4], [25.4, 11.6], [26, 26], [22.6, 34], [23.4, 44]], 0.8), T.skin, { depth: 2.8 }),
+    ...solid(
+      blob(
+        [
+          [6.4, 44],
+          [5.8, 30],
+          [8, 17.6],
+          [11.4, 18],
+          [12.4, 9.4],
+          [16, 8.6],
+          [17.4, 5.8],
+          [20.8, 6.4],
+          [23, 9.4],
+          [25.4, 11.6],
+          [26, 26],
+          [22.6, 34],
+          [23.4, 44],
+        ],
+        0.8,
+      ),
+      T.skin,
+      { depth: 2.8 },
+    ),
     ...stroke('M12.6 18.6V25M17.4 17V24.4M22 18V24.6', T.skin.rim, 1.6, 0.6),
-    ...solid(blob([[42, 45], [43, 34], [41, 24.6], [38.6, 24.4], [37.6, 18.8], [35, 18.4], [33.6, 16.6], [31.2, 17.6], [29.6, 20.4], [27.4, 22.6], [28, 32.4], [31, 37.6], [30.8, 45]], 0.8), tone('#a5694a', { rim: '#54301c' }), { depth: 2.2 }),
+    ...solid(
+      blob(
+        [
+          [42, 45],
+          [43, 34],
+          [41, 24.6],
+          [38.6, 24.4],
+          [37.6, 18.8],
+          [35, 18.4],
+          [33.6, 16.6],
+          [31.2, 17.6],
+          [29.6, 20.4],
+          [27.4, 22.6],
+          [28, 32.4],
+          [31, 37.6],
+          [30.8, 45],
+        ],
+        0.8,
+      ),
+      tone('#a5694a', { rim: '#54301c' }),
+      { depth: 2.2 },
+    ),
     ...stroke('M37.4 26V30M33.6 25.6V30', '#54301c', 1.4, 0.6),
     ...spark(27.6, 7, 6.2, '#ffe58a'),
     ...spark(38.6, 10, 4, '#ffe58a'),
@@ -209,7 +362,18 @@ const kinds = {
     ...stroke('M42.6 10.6L45.6 7.4M44.8 18L48 17M36.6 5.8L37 2.4', '#d9810f', 2.6),
   ],
   guardian: [
-    ...solid(twin(24, [[24, 13.4], [35, 15.6], [43.4, 26], [43.8, 38], [38, 44], [24, 44.8]]), tone('#8fa3cf', { rim: '#3f4d85' }), { depth: 3.8 }),
+    ...solid(
+      twin(24, [
+        [24, 13.4],
+        [35, 15.6],
+        [43.4, 26],
+        [43.8, 38],
+        [38, 44],
+        [24, 44.8],
+      ]),
+      tone('#8fa3cf', { rim: '#3f4d85' }),
+      { depth: 3.8 },
+    ),
     ...stroke('M12.6 28.6Q16.4 32.4 20.2 28.6M27.8 28.6Q31.6 32.4 35.4 28.6', INK, 2.6),
     ...stroke('M21 36Q24 38.6 27 36', INK, 2.2),
     ...fill(oval(11.4, 34, 3, 1.9), '#f7a6c4', 0.85),
@@ -221,4 +385,7 @@ const kinds = {
   ],
 } satisfies Record<StageKind, Drawing>;
 
-export const stageIcons = Object.fromEntries(Object.entries(kinds).map(([k, d]) => [`stage-${k}`, d])) as Record<`stage-${StageKind}`, Drawing>;
+export const stageIcons = Object.fromEntries(Object.entries(kinds).map(([k, d]) => [`stage-${k}`, d])) as Record<
+  `stage-${StageKind}`,
+  Drawing
+>;

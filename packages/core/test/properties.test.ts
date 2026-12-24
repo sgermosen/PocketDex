@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameContent, PlayerState } from '../src/index.ts';
 import { AGE_BANDS, DAY, execute, migrate, newPlayer, Rng } from '../src/index.ts';
 import { Play } from './support/play.ts';
-import { likelyCommand, later, spoiled } from './support/random-play.ts';
+import { later, likelyCommand, spoiled } from './support/random-play.ts';
 import { toy } from './support/toy-content.ts';
 import { brokenPromises } from './support/valid.ts';
 
@@ -65,22 +65,68 @@ describe('random families', () => {
   const report: Report = { accepted: new Map(), refused: new Map() };
   const families: Play[] = [];
 
-  it('never break a promise of the state', () => {
-    for (let seed = 1; seed <= 14; seed++) families.push(wildFamily(seed, 450, toy, report));
-    expect(families.reduce((n, p) => n + p.tape.length, 0)).toBeGreaterThan(2000);
-  }, SLOW);
+  it(
+    'never break a promise of the state',
+    () => {
+      for (let seed = 1; seed <= 14; seed++) families.push(wildFamily(seed, 450, toy, report));
+      expect(families.reduce((n, p) => n + p.tape.length, 0)).toBeGreaterThan(2000);
+    },
+    SLOW,
+  );
 
   it('really try everything', () => {
     const { accepted, refused } = report;
     for (const type of [
-      'tick', 'walk', 'outing.start', 'outing.end', 'outing.extend', 'purify.start', 'purify.feeling', 'purify.round', 'purify.seal', 'well.open',
-      'creature.buddy', 'creature.team', 'creature.feed', 'creature.level', 'creature.glowup', 'creature.release', 'pot.plant', 'pot.open',
-      'item.use', 'quest.claim', 'quest.swap', 'stage.bonus', 'match.finish', 'shop.buy', 'wardrobe.equip', 'talk', 'sys.grant',
-      'sys.match', 'sys.family', 'sys.purchase', 'sys.trade', 'starter.choose', 'profile.update', 'safety.update', 'realm.select',
+      'tick',
+      'walk',
+      'outing.start',
+      'outing.end',
+      'outing.extend',
+      'purify.start',
+      'purify.feeling',
+      'purify.round',
+      'purify.seal',
+      'well.open',
+      'creature.buddy',
+      'creature.team',
+      'creature.feed',
+      'creature.level',
+      'creature.glowup',
+      'creature.release',
+      'pot.plant',
+      'pot.open',
+      'item.use',
+      'quest.claim',
+      'quest.swap',
+      'stage.bonus',
+      'match.finish',
+      'shop.buy',
+      'wardrobe.equip',
+      'talk',
+      'sys.grant',
+      'sys.match',
+      'sys.family',
+      'sys.purchase',
+      'sys.trade',
+      'starter.choose',
+      'profile.update',
+      'safety.update',
+      'realm.select',
     ]) {
       expect(accepted.get(type) ?? 0, type).toBeGreaterThan(0);
     }
-    for (const code of ['notEnoughMoney', 'notEnoughItems', 'dailyCap', 'notReady', 'invalid', 'notFound', 'noOuting', 'quietHours', 'alreadyClaimed', 'busy']) {
+    for (const code of [
+      'notEnoughMoney',
+      'notEnoughItems',
+      'dailyCap',
+      'notReady',
+      'invalid',
+      'notFound',
+      'noOuting',
+      'quietHours',
+      'alreadyClaimed',
+      'busy',
+    ]) {
       expect(refused.get(code) ?? 0, code).toBeGreaterThan(0);
     }
   });
@@ -92,18 +138,22 @@ describe('random families', () => {
     }
   });
 
-  it('give the same state when the server plays the tape again', () => {
-    for (const [i, p] of families.entries()) {
-      const { id, createdAt: now, guest } = p.state;
-      let state: PlayerState = newPlayer(toy, { id, now, guest, profile: { ageBand: startOf(i + 1).ageBand } });
-      for (const { cmd, ctx } of p.tape) {
-        const r = execute(state, cmd, { ...ctx, content: toy });
-        if (!r.ok) throw new Error(`${cmd.type} was accepted by the phone, the server says ${r.error}`);
-        state = r.state;
-        // the server loads the state from its database now and then
-        if (state.seq % 25 === 0) state = clone(state);
+  it(
+    'give the same state when the server plays the tape again',
+    () => {
+      for (const [i, p] of families.entries()) {
+        const { id, createdAt: now, guest } = p.state;
+        let state: PlayerState = newPlayer(toy, { id, now, guest, profile: { ageBand: startOf(i + 1).ageBand } });
+        for (const { cmd, ctx } of p.tape) {
+          const r = execute(state, cmd, { ...ctx, content: toy });
+          if (!r.ok) throw new Error(`${cmd.type} was accepted by the phone, the server says ${r.error}`);
+          state = r.state;
+          // the server loads the state from its database now and then
+          if (state.seq % 25 === 0) state = clone(state);
+        }
+        expect(state).toEqual(p.state);
       }
-      expect(state).toEqual(p.state);
-    }
-  }, SLOW);
+    },
+    SLOW,
+  );
 });

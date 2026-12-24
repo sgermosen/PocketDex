@@ -13,6 +13,26 @@ function counterClockwise(points: Point2[]): Point2[] {
   return area < 0 ? [...points].reverse() : points;
 }
 
+type Arms = Pick<OutlineOptions, 'points' | 'petals' | 'puffs'>;
+
+/** Points per arm of the outlines that consist of many arms. */
+const ARMS: Record<string, [number, (o: Arms) => number]> = {
+  star: [4, (o) => o.points ?? 5],
+  gear: [4, (o) => o.points ?? 8],
+  burst: [2, (o) => o.points ?? 12],
+  flower: [5, (o) => o.petals ?? 5],
+  shell: [3, (o) => (o.petals ?? 5) + 2],
+  cloud: [4, (o) => o.puffs ?? 5],
+};
+const DETAILED = new Set(['spark', 'plus', 'bolt', 'fish', 'fluke', 'butterfly', 'bat', 'mitten', 'heart', 'feather']);
+
+/** Fewer points would turn a star into a pentagon, however small it is. */
+export function leastPoints(name: string | readonly Point2[], options: Arms): number {
+  if (typeof name !== 'string') return Math.min(30, name.length * 2);
+  const [each, count] = ARMS[name] ?? [0, () => 0];
+  return Math.min(48, each ? each * count(options) : DETAILED.has(name) ? 16 : 10);
+}
+
 /** Outline as n points, spaced by arc length but denser where it turns. */
 export function outline(name: string | readonly Point2[], options: OutlineOptions, n: number): Point2[] {
   let dense: Point2[];

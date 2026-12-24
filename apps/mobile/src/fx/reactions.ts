@@ -36,6 +36,19 @@ export interface Scene {
   /** To one of the five big places. */
   go: Nav['reset'];
 }
+/** Here the picture tells everything, second by second. What else has happened is told when they are over. */
+export const UNDISTURBED: ReadonlySet<ScreenId> = new Set([
+  'welcome',
+  'handshake',
+  'encounter',
+  'campfire',
+  'glowUp',
+  'match',
+  'coop',
+  'story',
+  'photo',
+]);
+
 type Table = { [T in GameEventType]?: (event: Extract<GameEvent, { type: T }>, scene: Scene) => Reaction | null };
 
 /** The one who is meant, by the name that the family gave it. */
@@ -53,15 +66,33 @@ const stageTitle = ({ content }: Scene, id: string): string => {
 };
 const itemIcon = ({ content }: Scene, id: string): IconName => iconOr(content.itemById.get(id)?.icon ?? id, 'gift');
 
-const unless = (scene: Scene, screen: ScreenId, note: Toast): Pick<Reaction, 'note'> => (scene.screen === screen ? {} : { note });
+const unless = (scene: Scene, screen: ScreenId, note: Toast): Pick<Reaction, 'note'> =>
+  scene.screen === screen ? {} : { note };
 
 export const REACTIONS: Table = {
   // ---------------------------------------------------------------- walking
   'outing.started': () => ({ sound: 'lantern-gate', touch: 'success' }),
-  'outing.dusk': (_, s) => ({ sound: 'sunset-bell', volume: 0.5, touch: 'soft', note: { text: s.t('shell.note.dusk'), icon: 'sunset', key: 'sun' } }),
+  'outing.dusk': (_, s) => ({
+    sound: 'sunset-bell',
+    volume: 0.5,
+    touch: 'soft',
+    note: { text: s.t('shell.note.dusk'), icon: 'sunset', key: 'sun' },
+  }),
   'outing.sunset': () => ({ sound: 'sunset-bell', touch: 'soft' }),
-  'walk.goal': (_, s) => ({ sound: 'goal-reached', touch: 'success', note: { text: s.t('shell.note.walkGoal'), icon: 'steps', key: 'goal' } }),
-  light: ({ amount, reason }) => (amount > 0 ? { sound: 'light-gained', ...(reason === 'walk' ? { volume: 0.6 } : {}), touch: 'tick', fly: [{ icon: 'light', amount, to: 'light' }] } : null),
+  'walk.goal': (_, s) => ({
+    sound: 'goal-reached',
+    touch: 'success',
+    note: { text: s.t('shell.note.walkGoal'), icon: 'steps', key: 'goal' },
+  }),
+  light: ({ amount, reason }) =>
+    amount > 0
+      ? {
+          sound: 'light-gained',
+          ...(reason === 'walk' ? { volume: 0.6 } : {}),
+          touch: 'tick',
+          fly: [{ icon: 'light', amount, to: 'light' }],
+        }
+      : null,
   'personal.spawn': ({ kind }) => (kind === 'stage' ? null : { sound: 'creature-near', touch: 'soft' }),
   'walkwell.spawn': () => ({ sound: 'well-near', touch: 'soft' }),
   well: () => ({ sound: 'well-gives', touch: 'light' }),
@@ -72,44 +103,137 @@ export const REACTIONS: Table = {
   // ---------------------------------------------------------------- goods
   wallet: ({ currency, amount }) => {
     if (amount <= 0) return null;
-    return { sound: currency === 'buttons' ? 'buttons-in-jar' : 'thread-gained', touch: 'light', fly: [{ icon: currency, amount, to: currency }] };
+    return {
+      sound: currency === 'buttons' ? 'buttons-in-jar' : 'thread-gained',
+      touch: 'light',
+      fly: [{ icon: currency, amount, to: currency }],
+    };
   },
-  item: ({ id, qty }, s) => (qty > 0 ? { sound: 'reward', touch: 'light', fly: [{ icon: itemIcon(s, id), amount: qty, to: 'bag' }] } : null),
+  item: ({ id, qty }, s) =>
+    qty > 0 ? { sound: 'reward', touch: 'light', fly: [{ icon: itemIcon(s, id), amount: qty, to: 'bag' }] } : null,
   cosmetic: () => ({ sound: 'reward', touch: 'light', fly: [{ icon: 'slot-outfit', amount: 1, to: 'keeper' }] }),
   bought: () => ({ sound: 'reward', touch: 'success' }),
 
   // ---------------------------------------------------------------- growing
-  'level.up': ({ level }, s) => ({ sound: 'level-up', touch: 'success', fx: 'burst', note: { text: s.t('shell.note.levelUp', { level }), icon: 'medal', key: 'level' } }),
-  'charm.mastery': ({ element }, s) => ({ sound: 'ui-success', touch: 'light', note: { text: s.t('shell.note.charm', { element: s.t(`common.element.${element}`) }), icon: `element-${element}`, key: `charm:${element}` } }),
-  'creature.level': ({ uid, level }, s) => ({ touch: 'light', ...unless(s, 'creature', { text: s.t('shell.note.creatureLevel', { name: nameOf(s, uid), level }), key: `level:${uid}`, ...speciesOf(s, uid) }) }),
+  'level.up': ({ level }, s) => ({
+    sound: 'level-up',
+    touch: 'success',
+    fx: 'burst',
+    note: { text: s.t('shell.note.levelUp', { level }), icon: 'medal', key: 'level' },
+  }),
+  'charm.mastery': ({ element }, s) => ({
+    sound: 'ui-success',
+    touch: 'light',
+    note: {
+      text: s.t('shell.note.charm', { element: s.t(`common.element.${element}`) }),
+      icon: `element-${element}`,
+      key: `charm:${element}`,
+    },
+  }),
+  'creature.level': ({ uid, level }, s) => ({
+    touch: 'light',
+    ...unless(s, 'creature', {
+      text: s.t('shell.note.creatureLevel', { name: nameOf(s, uid), level }),
+      key: `level:${uid}`,
+      ...speciesOf(s, uid),
+    }),
+  }),
 
   // ---------------------------------------------------------------- friends
   fed: () => ({ sound: 'feed-munch', touch: 'soft' }),
-  love: ({ uid, heartUp }, s) => (heartUp ? { sound: 'heart-up', touch: 'success', ...unless(s, 'creature', { text: s.t('shell.note.heart', { name: nameOf(s, uid) }), key: `heart:${uid}`, ...speciesOf(s, uid) }) } : null),
-  'creature.joined': ({ creature }, s) => ({ sound: 'new-page', touch: 'success', note: { text: s.t('shell.note.joined', { name: nameOf(s, creature.uid) }), key: `joined:${creature.uid}`, ...speciesOf(s, creature.uid) } }),
+  love: ({ uid, heartUp }, s) =>
+    heartUp
+      ? {
+          sound: 'heart-up',
+          touch: 'success',
+          ...unless(s, 'creature', {
+            text: s.t('shell.note.heart', { name: nameOf(s, uid) }),
+            key: `heart:${uid}`,
+            ...speciesOf(s, uid),
+          }),
+        }
+      : null,
+  'creature.joined': ({ creature }, s) => ({
+    sound: 'new-page',
+    touch: 'success',
+    note: {
+      text: s.t('shell.note.joined', { name: nameOf(s, creature.uid) }),
+      key: `joined:${creature.uid}`,
+      ...speciesOf(s, creature.uid),
+    },
+  }),
   'pot.planted': () => ({ sound: 'pot-plant', touch: 'light' }),
-  'pot.ready': (_, s) => ({ sound: 'pot-ready', touch: 'success', ...unless(s, 'garden', { text: s.t('shell.note.potReady'), icon: 'pot', key: 'pot', onPress: () => s.go('garden') }) }),
+  'pot.ready': (_, s) => ({
+    sound: 'pot-ready',
+    touch: 'success',
+    ...unless(s, 'garden', {
+      text: s.t('shell.note.potReady'),
+      icon: 'pot',
+      key: 'pot',
+      onPress: () => s.go('garden'),
+    }),
+  }),
   hatched: () => ({ sound: 'pot-hatch', touch: 'success' }),
   'trade.done': () => ({ sound: 'trade-done', touch: 'success' }),
 
   // ---------------------------------------------------------------- quests and journey
   'quest.done': ({ id }, s) => {
     const quest = s.content.questById.get(id)?.title;
-    return quest ? { sound: 'goal-reached', touch: 'success', ...unless(s, 'quests', { text: s.t('shell.note.questDone', { quest }), icon: 'quests', key: `quest:${id}`, onPress: () => s.open('quests') }) } : null;
+    return quest
+      ? {
+          sound: 'goal-reached',
+          touch: 'success',
+          ...unless(s, 'quests', {
+            text: s.t('shell.note.questDone', { quest }),
+            icon: 'quests',
+            key: `quest:${id}`,
+            onPress: () => s.open('quests'),
+          }),
+        }
+      : null;
   },
   'quest.claimed': () => ({ sound: 'reward', touch: 'success' }),
-  'stage.star': ({ stage }, s) => ({ sound: 'ui-success', touch: 'light', note: { text: s.t('shell.note.stageStar', { stage: stageTitle(s, stage) }), icon: 'star-button', key: `stage:${stage}`, onPress: () => s.open('stage', { id: stage }) } }),
+  'stage.star': ({ stage }, s) => ({
+    sound: 'ui-success',
+    touch: 'light',
+    note: {
+      text: s.t('shell.note.stageStar', { stage: stageTitle(s, stage) }),
+      icon: 'star-button',
+      key: `stage:${stage}`,
+      onPress: () => s.open('stage', { id: stage }),
+    },
+  }),
   'stage.cleared': ({ stage }, s) => ({
     sound: 'goal-reached',
     touch: 'success',
     fx: 'confetti',
-    note: { text: s.t('shell.note.stageDone', { stage: stageTitle(s, stage) }), icon: 'tab-saga', key: `stage:${stage}`, onPress: () => s.go('saga') },
+    note: {
+      text: s.t('shell.note.stageDone', { stage: stageTitle(s, stage) }),
+      icon: 'tab-saga',
+      key: `stage:${stage}`,
+      onPress: () => s.go('saga'),
+    },
   }),
   'realm.cleared': () => ({ sound: 'level-up', touch: 'success', fx: 'confetti' }),
 };
 
 /** A long list of rewards must not become noise: the most important sounds win, in this order. */
-const LOUDEST: SoundId[] = ['level-up', 'goal-reached', 'new-page', 'pot-hatch', 'pot-ready', 'lantern-gate', 'sunset-bell', 'heart-up', 'trade-done', 'well-gives', 'reward', 'buttons-in-jar', 'thread-gained', 'light-gained'];
+const LOUDEST: SoundId[] = [
+  'level-up',
+  'goal-reached',
+  'new-page',
+  'pot-hatch',
+  'pot-ready',
+  'lantern-gate',
+  'sunset-bell',
+  'heart-up',
+  'trade-done',
+  'well-gives',
+  'reward',
+  'buttons-in-jar',
+  'thread-gained',
+  'light-gained',
+];
 const rank = (id: SoundId): number => {
   const at = LOUDEST.indexOf(id);
   return at < 0 ? LOUDEST.length : at;
@@ -136,7 +260,10 @@ export function answerTo(events: readonly GameEvent[], scene: Scene): Answer {
   for (const { sound, volume = 1 } of all) if (sound) sounds.set(sound, Math.max(volume, sounds.get(sound) ?? 0));
   const touches = all.flatMap(({ touch }) => (touch ? [touch] : []));
   return {
-    sounds: [...sounds].map(([id, volume]) => ({ id, volume })).sort((a, b) => rank(a.id) - rank(b.id)).slice(0, 2),
+    sounds: [...sounds]
+      .map(([id, volume]) => ({ id, volume }))
+      .sort((a, b) => rank(a.id) - rank(b.id))
+      .slice(0, 2),
     touch: TOUCHES.find((one) => touches.includes(one)) ?? null,
     notes: all.flatMap(({ note }) => (note ? [note] : [])),
     fly: all.flatMap(({ fly }) => fly ?? []),

@@ -1,4 +1,4 @@
-import { Assembly } from '../assemble.ts';
+import { Assembly, TRIANGLES } from '../assemble.ts';
 import { facePatches } from '../bake/face.ts';
 import { inherit } from '../look/inherit.ts';
 import type { Kind, Look } from '../look/types.ts';
@@ -25,9 +25,8 @@ export interface Examination {
   silhouette?: Silhouette;
 }
 
-/** Geometry for a check is built coarsely; a finished model has this many triangles without its face. */
+/** Geometry for a check is built coarsely. */
 const SKETCH = 0.6;
-const BUDGET = 7000;
 const TOO_SIMILAR = 0.93;
 
 /** Everything a recipe can be told without a browser. Never throws. */
@@ -54,16 +53,21 @@ export function examineLook(json: unknown, id: string, options: CheckOptions = {
     problems.push(...inspect(assembly, facePatches(assembly, makePalette(look.pal))), ...budgets(assembly, kind));
     if (tint) problems.push(...colours(look, tint));
     const outline = silhouette(assembly);
-    for (const [other, its] of others ?? []) {
-      const alike = other === id ? 0 : likeness(outline, its);
-      if (alike > TOO_SIMILAR) {
-        problems.push(warning(`its outline is ${Math.round(alike * 100)} % the same as "${other}": change the body`));
-      }
-    }
+    if (others) problems.push(...twins(id, outline, others));
     return { problems, silhouette: outline };
   } catch (problem) {
     return { problems: [...problems, error((problem as Error).message)] };
   }
+}
+
+/** Recipes with nearly the same outline: a family album in which everybody looks alike is boring. */
+export function twins(id: string, outline: Silhouette, others: ReadonlyMap<string, Silhouette>): Problem[] {
+  return [...others].flatMap(([other, its]) => {
+    const alike = other === id ? 0 : likeness(outline, its);
+    return alike > TOO_SIMILAR
+      ? [warning(`its outline is ${Math.round(alike * 100)} % the same as "${other}": change the body`)]
+      : [];
+  });
 }
 
 /** Messages for one recipe, for the content check, the preview and the build. */
@@ -74,10 +78,11 @@ function budgets(assembly: Assembly, kind: Kind): Problem[] {
   const problems: Problem[] = [];
   // a grid of half the detail has about a quarter to a third of the triangles
   const full = assembly.triangles / SKETCH ** 1.7;
-  if (full > BUDGET * 5) {
-    problems.push(error(`far too many parts (about ${Math.round(full / 1000)},000 triangles): the limit is 12,000`));
-  } else if (full > BUDGET * 2.6) {
-    problems.push(warning('very many parts: all of them are built coarsely to fit into 9,000 triangles'));
+  const wanted = TRIANGLES[kind];
+  if (full > wanted * 6) {
+    problems.push(error(`far too many parts: about ${Math.round(full / 1000)},000 triangles instead of ${wanted}`));
+  } else if (full > wanted * 3.2) {
+    problems.push(warning(`very many parts: all of them are built coarsely to fit into ${wanted} triangles`));
   }
   if (assembly.pieces.length > 160) problems.push(error(`${assembly.pieces.length} parts: 160 is the limit`));
   if (kind !== 'creatures') return problems;

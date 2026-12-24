@@ -1,9 +1,10 @@
-import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+import { createPublicKey, verify } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AdminRole } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readKey, signed } from '../../../packages/creature-factory/src/node/signing.ts';
 import type { Setting } from '../src/cli/command.ts';
 import { UsageError } from '../src/cli/command.ts';
 import { addOwner, readEmail } from '../src/cli/create-admin.ts';
@@ -63,14 +64,13 @@ describe('the command line', () => {
     expect(new Set(Object.values(again)).size).toBe(5);
   });
 
-  it('keys prints a pair that fits together, in the form that the app expects', () => {
-    const { ASSET_PRIVATE_KEY, ASSET_PUBLIC_KEY } = freshKeys();
+  it('keys prints a pair: the asset build signs with one half, the app checks with the 32 bytes of the other', () => {
+    const { ASSET_SIGNING_KEY, ASSET_PUBLIC_KEY } = freshKeys();
+    const { payload, signature } = signed('a list of files', readKey(ASSET_SIGNING_KEY));
     const raw = Buffer.from(ASSET_PUBLIC_KEY, 'base64');
     expect(raw).toHaveLength(32);
-    const secret = createPrivateKey({ key: Buffer.from(ASSET_PRIVATE_KEY, 'base64'), format: 'der', type: 'pkcs8' });
     const known = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: raw.toString('base64url') }, format: 'jwk' });
-    const text = Buffer.from('a list of files');
-    expect(verify(null, text, known, sign(null, text, secret))).toBe(true);
+    expect(verify(null, Buffer.from(payload), known, Buffer.from(signature, 'base64'))).toBe(true);
   });
 
   it('works on the database of this machine from start to end', { timeout: 90_000 }, async () => {

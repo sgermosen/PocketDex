@@ -96,7 +96,7 @@ function cellOf(piece: Piece, sprays: Airbrush[]): Cell {
     return { kind: strip ? 'strip' : 'plain', w: 8 + extra, h, piece, girth: 1, length: 1, sprays, split: false, edge };
   }
   const { girth, length } = patch.size();
-  const density = spec.density ?? (drawn ? PIXELS_PER_UNIT : SPRAYED_PIXELS_PER_UNIT);
+  const density = (spec.density ?? 1) * (drawn ? PIXELS_PER_UNIT : SPRAYED_PIXELS_PER_UNIT);
   const fit = (size: number, most: number) => clamp(Math.round(size * density), 40, most);
   const split = sprays.length > 0 && patch.backFrom !== undefined;
   const w = fit(girth, 720);
@@ -218,7 +218,7 @@ function surfaceCells(ctx: Canvas2d, cells: readonly Cell[], packing: Packing, v
 export function bakeSkin(
   pieces: readonly Piece[],
   color: ColorLookup,
-  largest: number,
+  largest: readonly [width: number, height: number],
   brushes: readonly Airbrush[] = [],
 ): Skin {
   const cells: Cell[] = [];

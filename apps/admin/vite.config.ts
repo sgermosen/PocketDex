@@ -2,7 +2,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
-import { demoAssetKey } from './test/fake/asset-key.ts';
 
 /** Nothing but our own files may run or be loaded. Only for builds: the dev server needs inline scripts. */
 const POLICY = [
@@ -29,6 +28,12 @@ type Handler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 /** `npm run dev:demo`: answers the admin API from memory, see test/fake-server.ts. */
 const demoServer = (): Plugin => ({
   name: 'demo-server',
+  async config() {
+    // Not a normal import, because a real build has to work without the folder of the tests.
+    const file = new URL('./test/fake/asset-key.ts', import.meta.url).href;
+    const { demoAssetKey } = (await import(file)) as typeof import('./test/fake/asset-key.ts');
+    return { define: { 'import.meta.env.VITE_ASSET_KEY': JSON.stringify(demoAssetKey().publicKey) } };
+  },
   configureServer(server) {
     let handler: Promise<Handler> | undefined;
     const load = async (): Promise<Handler> => {
@@ -50,7 +55,6 @@ export default defineConfig(({ mode }) => {
     // Works under any address, for example https://play.example.com/admin/
     base: './',
     plugins: [react(), contentPolicy(), ...(demo ? [demoServer()] : [])],
-    ...(demo ? { define: { 'import.meta.env.VITE_ASSET_KEY': JSON.stringify(demoAssetKey().publicKey) } } : {}),
     server: {
       ...(demo ? {} : { proxy: { '/admin/api': api, '/v1': api } }),
       // The walk-through must not be interrupted when somebody saves a file.

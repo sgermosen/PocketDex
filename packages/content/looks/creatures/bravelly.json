@@ -1,0 +1,24 @@
+{
+  "id": "bravelly",
+  "name": "Bravelly",
+  "memory": "Knees like jelly, and up the ladder all the same. That is what brave looks like from below.",
+  "pal": { "a": "#ea4a7a", "b": "#9fe0e6", "c": "#ffc2d2", "s": "#e0263a", "g": "#5fae4c", "y": "#ffe08a" },
+  "mat": "jelly",
+  "yaw": -16,
+  "parts": [
+    { "id": "body", "shape": "lathe", "prof": [[0, 0.32], [0.5, 0.3, 0.1], [0.56, 0.42, 0.1], [0.5, 0.72, 0.2], [0.4, 1.06, 0.16], [0.22, 1.16, 0.1], [0, 1.15]], "flute": { "n": 8, "a": 0.1, "crest": true, "to": 0.94 }, "c": ["a-10", "a+8"], "paint": [{ "p": "spray", "c": "c", "at": [0.5, 0.42], "r": 0.24, "a": 0.95 }], "deform": [["bend", 9, "z"], ["lean", 0.06, 0.03, 1.4]] },
+    { "id": "berry", "at": [-0.015, 0.52, 0.5], "rot": [-8, 0, 12], "bone": "body", "parts": [
+      { "shape": "lathe", "smooth": true, "prof": [[0, -0.13], [0.05, -0.115], [0.115, -0.01], [0.125, 0.06], [0.07, 0.11], [0, 0.11]], "stretch": [1, 0.8], "c": ["s", "s+8"], "mat": "gloss", "paint": [{ "p": "dots", "c": "y", "nu": 9, "nv": 5, "r": 0.011 }] },
+      { "shape": "slab", "out": "star", "points": 6, "inner": 0.4, "size": [0.17, 0.17], "depth": 0.03, "bevel": 0.012, "at": [0, 0.115, 0], "rot": [-78, 0, 0], "c": "g", "mat": "satin" }
+    ] },
+    { "id": "leg", "mirror": true, "bone": "root", "shape": "tube", "path": [[0.23, 0.42, 0.0], [0.15, 0.32, 0.08], [0.105, 0.23, 0.14], [0.17, 0.13, 0.1], [0.23, 0.07, 0.07]], "r": [0.09, 0.095, 0.115, 0.075, 0.07], "c": "a+2" },
+    { "id": "foot", "mirror": true, "bone": "root", "shape": "ball", "r": [0.12, 0.08, 0.15], "sq": [2.3, 2.3], "at": [0.24, 0.078, 0.11], "rot": [0, 16, 0], "c": "a-6" },
+    { "id": "helmet", "on": { "at": "top", "sink": 0.2 }, "rot": [2, 0, 9], "move": ["hopper", 0.35], "parts": [
+      { "shape": "lathe", "prof": [[0.4, 0, 0.02], [0.45, 0.0, 0.02], [0.44, 0.08, 0.08], [0.33, 0.24, 0.16], [0.07, 0.3, 0.05], [0.05, 0.38, 0.05], [0.07, 0.42, 0.03], [0.22, 0.45, 0.02], [0.21, 0.48, 0.02], [0, 0.47]], "flute": { "n": 12, "a": 0.045, "crest": true, "to": 0.6 }, "c": ["b", "b+12"], "mat": "jelly" }
+    ] },
+    { "use": "arm", "len": 0.22, "r": 0.075, "up": -46, "fwd": 40, "hand": 1.4, "c": "a+2" }
+  ],
+  "face": { "y": 0.84, "gap": 0.42, "eye": { "kind": "puppy", "size": 0.14, "ink": "#5a1030", "glow": "#ff9db8" }, "mouth": "flat", "mouthSize": 0.075, "sad": "wobble", "blush": "#ff86a6" },
+  "pose": { "head": [2, 0, -5] },
+  "life": { "breath": 1.6, "sway": 1.4, "hop": 0.26 }
+}

@@ -1,8 +1,9 @@
 /** Puts the layers of the app on top of each other. Root.tsx starts the stores and adds the question for grown-ups. */
 import { ONBOARDED_FLAG } from '@game/core';
+import { reloadAppAsync } from 'expo';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { debugTargets } from './debug/registry.ts';
@@ -10,14 +11,16 @@ import { screens } from './features/index.ts';
 import { FxHost } from './fx/FxHost.tsx';
 import { useReactions } from './fx/useReactions.ts';
 import { Backdrop } from './nav/Backdrop.tsx';
-import { Careful } from './nav/Careful.tsx';
+import { Careful, Tripped } from './nav/Careful.tsx';
 import { useStageHidden } from './nav/hooks.ts';
 import { connectScreens, nav } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
 import { Screens, useGrownUpDoor, useInvitations, useSystemBack } from './nav/Screens.tsx';
 import { HudBar, Tabs } from './nav/ShellBars.tsx';
+import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
 import { useDevice, useGame } from './state/index.ts';
+import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
 import { HUD_HEIGHT } from './ui/shell/Hud.tsx';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
@@ -36,6 +39,7 @@ export function App() {
   // without our letters the game is still better than without the game
   const [loaded, problem] = useFonts(FONTS);
   const phase = useGame((g) => g.phase);
+  const tripped = useStart();
   const ready = (loaded || problem !== null) && phase !== 'loading';
   return (
     <GestureHandlerRootView style={styles.app}>
@@ -44,10 +48,23 @@ export function App() {
           <Backdrop />
           {ready ? <Game /> : null}
         </Careful>
-        <Opening ready={ready} />
+        {tripped && !ready ? <Tripped code={tripped} unsure onAgain={() => void reloadAppAsync()} /> : null}
+        <Opening ready={ready || tripped !== null} />
       </Look>
     </GestureHandlerRootView>
   );
+}
+
+/** The stores read the phone first. When that fails, nobody shall look at the opening picture for ever. */
+function useStart(): string | null {
+  const [tripped, setTripped] = useState<string | null>(null);
+  useEffect(() => {
+    startStores().catch((error: unknown) => {
+      setTripped(codeOf(error));
+      void remember(services.local, error, { where: 'start', version: services.device.version, at: Date.now() });
+    });
+  }, []);
+  return tripped;
 }
 
 /** Colours of the globe and the wishes of the person who holds the phone. */
@@ -57,7 +74,14 @@ function Look({ children }: { children: React.ReactNode }) {
   const language = useDevice((d) => d.locale);
   const { calmMotion, leftHanded, bigButtons, readAloud } = useDevice((d) => d.settings);
   return (
-    <ThemeProvider realm={realm} language={language} calmMotion={calmMotion} leftHanded={leftHanded} bigButtons={bigButtons} readAloud={readAloud}>
+    <ThemeProvider
+      realm={realm}
+      language={language}
+      calmMotion={calmMotion}
+      leftHanded={leftHanded}
+      bigButtons={bigButtons}
+      readAloud={readAloud}
+    >
       {children}
     </ThemeProvider>
   );

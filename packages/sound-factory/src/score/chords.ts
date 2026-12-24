@@ -50,7 +50,7 @@ const QUALITIES: Record<string, number[]> = {
   m11: [3, 10, 5, 7, 0],
 };
 
-export function chordOf(symbol: string): Chord {
+function chordOf(symbol: string): Chord {
   const match = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(symbol);
   const quality = match && QUALITIES[match[2]!];
   if (!match || !quality) throw new Error(`Unknown chord "${symbol}"`);

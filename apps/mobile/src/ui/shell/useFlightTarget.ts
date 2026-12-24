@@ -15,7 +15,8 @@ export function useFlightTarget(target: FlightTarget) {
   const count = useFlights((state) => state.arrived[target] ?? 0);
   const seen = useRef(count);
   useEffect(() => {
-    if (count !== seen.current && !calm) hop.value = withSequence(withTiming(1.16, { duration: 60 }), glide(1, calm, 'pop'));
+    if (count !== seen.current && !calm)
+      hop.value = withSequence(withTiming(1.16, { duration: 60 }), glide(1, calm, 'pop'));
     seen.current = count;
   }, [count, calm, hop]);
   const place = useCallback((view: Place | null) => registerTarget(target, view), [target]);

@@ -1,0 +1,37 @@
+{
+  "id": "shelterella",
+  "name": "Shelterella",
+  "memory": "Two people, one umbrella, one wet shoulder each.",
+  "pal": { "a": "#ffc52e", "b": "#e2473d", "c": "#fff3cf", "d": "#8fd3f0", "w": "#a5683a", "g": "#ffe08a" },
+  "mat": "satin",
+  "yaw": -12,
+  "spine": [0.3, 0.7],
+  "parts": [
+    { "id": "dome", "at": [0, 0.76, 0], "rot": [0, 0, -9],
+      "parts": [
+        { "id": "body", "shape": "lathe", "prof": [[0.7, 0.02], [0.8, -0.02, 0.03], [0.82, 0.03, 0.04], [0.76, 0.34, 0.3], [0.54, 0.62, 0.3], [0.24, 0.78, 0.2], [0, 0.82]], "flute": { "n": 8, "a": 0.05, "crest": true, "fade": 0.5 }, "c": ["a-6", "a+6"] },
+        { "id": "lamp", "shape": "ball", "r": [0.72, 0.14, 0.72], "at": [0, 0.02, 0], "c": "g", "mat": "glow" },
+        { "use": "petals", "on": null, "y": 0.8, "n": 16, "size": [0.32, 0.17], "tilt": 6, "out": "circle", "curl": 3, "c": "a", "c2": "c" },
+        { "id": "tip", "shape": "tube", "path": [[0, 0.78, 0], [0, 0.96, 0]], "r": [0.05, 0.03], "c": "w", "mat": "wood" },
+        { "id": "knob", "shape": "ball", "r": 0.055, "at": [0, 0.99, 0], "c": "b", "mat": "gloss" }
+      ]
+    },
+    { "id": "legBig", "bone": "root", "at": [-0.27, 0, 0.06],
+      "parts": [
+        { "shape": "tube", "path": [[0.02, 0.92, -0.05], [0, 0.4, -0.04]], "r": [0.085, 0.08], "c": "c" },
+        { "use": "boot", "x": 0, "z": 0, "size": 1.45, "yaw": -6, "mirror": false, "bone": null, "c": "b", "sole": "b-28", "lip": "b+20" }
+      ] },
+    { "id": "legSmall", "bone": "root", "at": [0.27, 0, 0.1],
+      "parts": [
+        { "shape": "tube", "path": [[-0.02, 0.74, -0.06], [0, 0.2, -0.02]], "r": [0.065, 0.06], "c": "c" },
+        { "use": "boot", "x": 0, "z": 0, "size": 0.85, "yaw": 14, "mirror": false, "bone": null, "c": "b", "sole": "b-28", "lip": "b+20" }
+      ] },
+    { "id": "rain", "shape": "sheet", "w": [0.34, 0.44], "len": 0.84, "t": 0.03, "folds": [3, 0.03], "wrap": 0.8, "at": [-0.8, 0.9, 0.1], "rot": [0, -78, 0], "c": "d", "mat": "jelly", "loose": true },
+    { "id": "puddle", "use": "puddle", "at": [-0.82, 0.0, 0.1], "r": [0.26, 0.2], "c": "d", "ripple": "d+30" }
+  ],
+  "face": {
+    "y": 1.02, "gap": 0.5, "eye": { "kind": "sleepy", "size": 0.18, "ink": "#4a2a1c", "glow": "#ff9f4a" }, "mouth": "smile", "happy": "open", "sad": "pout",
+    "mouthY": -0.14, "mouthSize": 0.1, "blush": "#ff8a5a"
+  },
+  "life": { "speed": 0.8, "hop": 0.2 }
+}

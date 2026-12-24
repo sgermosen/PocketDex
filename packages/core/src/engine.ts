@@ -3,7 +3,16 @@
 import { BALANCE } from './balance.ts';
 import { activeEvents } from './calendar.ts';
 import type { Ctx, GameEvent } from './commands.ts';
-import type { BoostStat, EventDef, GameContent, Grant, ItemDef, Objective, RealmDef, Species } from './content-types.ts';
+import type {
+  BoostStat,
+  EventDef,
+  GameContent,
+  Grant,
+  ItemDef,
+  Objective,
+  RealmDef,
+  Species,
+} from './content-types.ts';
 import { addCreature, heartsOf, markAlbum, maxLove } from './creature.ts';
 import { fail, need } from './errors.ts';
 import type { ElementId, ItemId, RealmId, Ring, SpeciesId } from './ids.ts';
@@ -104,7 +113,7 @@ export class Engine {
       const def = realm.stages[i]!;
       if (![...def.goals, ...(def.bonus ?? [])].some((o) => caresAbout(o, e))) continue;
       const known = progress.stages[def.id];
-      if (known && known.cleared && (known.stars === 3 || !def.bonus)) continue;
+      if (known?.cleared && (known.stars === 3 || !def.bonus)) continue;
       const p = known ?? stageProgress(progress, def);
       const goals = !p.cleared && push(def.goals, p.goals);
       const bonus = !!def.bonus && push(def.bonus, p.bonus);
@@ -276,7 +285,13 @@ export class Engine {
           break;
         case 'creature': {
           const { id: speciesId } = this.species(g.speciesId);
-          const creature = addCreature(this.s, { speciesId, origin: 'gift', realm: this.s.realm, now: this.now, bound });
+          const creature = addCreature(this.s, {
+            speciesId,
+            origin: 'gift',
+            realm: this.s.realm,
+            now: this.now,
+            bound,
+          });
           const isNew = markAlbum(this.s, speciesId, this.now, false);
           this.emit({ type: 'creature.joined', creature: { ...creature }, isNew, reason });
           break;

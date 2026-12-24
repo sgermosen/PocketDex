@@ -1,6 +1,6 @@
 import type { SkPath, SkPathBuilder } from '@shopify/react-native-skia';
 import { Canvas, Group, Path, Skia } from '@shopify/react-native-skia';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -59,7 +59,8 @@ function strip(path: SkPathBuilder, run: RibbonRun, from: number, to: number): v
     if (i === 0) path.moveTo(x, y);
     else path.lineTo(x, y);
   }
-  for (let i = n - 1; i >= 0; i--) path.lineTo(left[i]!.x + (right[i]!.x - left[i]!.x) * to, left[i]!.y + (right[i]!.y - left[i]!.y) * to);
+  for (let i = n - 1; i >= 0; i--)
+    path.lineTo(left[i]!.x + (right[i]!.x - left[i]!.x) * to, left[i]!.y + (right[i]!.y - left[i]!.y) * to);
   path.close();
 }
 
@@ -72,7 +73,14 @@ const GLOW = [
 ] as const;
 
 /** A glowing satin ribbon with real turns. Drawn completely on the UI thread. */
-export function RibbonStroke({ points, colour = '#ffb02e', width = 26, opacity = 1, sparkles = true, style }: RibbonStrokeProps) {
+export function RibbonStroke({
+  points,
+  colour = '#ffb02e',
+  width = 26,
+  opacity = 1,
+  sparkles = true,
+  style,
+}: RibbonStrokeProps) {
   const { calm } = useTheme();
   const time = useSharedValue(0);
   useFrameCallback(({ timeSinceFirstFrame }) => {
@@ -112,10 +120,22 @@ export function RibbonStroke({ points, colour = '#ffb02e', width = 26, opacity =
         const p = line[line.length - 1 - behind]!;
         const angle = chance(i + 7) * 6.283;
         const far = width * (0.5 + beat * 1.1);
-        star(sparks, p.x + Math.cos(angle) * far, p.y + Math.sin(angle) * far, (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI));
+        star(
+          sparks,
+          p.x + Math.cos(angle) * far,
+          p.y + Math.sin(angle) * far,
+          (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI),
+        );
       }
     }
-    return { front: front.build(), back: back.build(), shade: shade.build(), shine: shine.build(), middle: middle.build(), sparks: sparks.build() };
+    return {
+      front: front.build(),
+      back: back.build(),
+      shade: shade.build(),
+      shine: shine.build(),
+      middle: middle.build(),
+      sparks: sparks.build(),
+    };
   });
   const front = useDerivedValue(() => drawing.value.front);
   const back = useDerivedValue(() => drawing.value.back);
@@ -123,14 +143,31 @@ export function RibbonStroke({ points, colour = '#ffb02e', width = 26, opacity =
   const shine = useDerivedValue(() => drawing.value.shine);
   const middle = useDerivedValue(() => drawing.value.middle);
   const sparks = useDerivedValue(() => drawing.value.sparks);
-  const look = useMemo(() => ({ glow: mix(colour, '#ffe9b0', 0.5), back: shadow(colour, 0.2), shade: shadow(colour, 0.1), shine: highlight(colour, 0.62) }), [colour]);
+  const look = useMemo(
+    () => ({
+      glow: mix(colour, '#ffe9b0', 0.5),
+      back: shadow(colour, 0.2),
+      shade: shadow(colour, 0.1),
+      shine: highlight(colour, 0.62),
+    }),
+    [colour],
+  );
 
   return (
     <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" aria-hidden>
       <Canvas style={styles.fill}>
         <Group opacity={opacity}>
           {GLOW.map((one) => (
-            <Path key={one.width} path={middle} style="stroke" strokeWidth={width * one.width} strokeCap="round" strokeJoin="round" color={look.glow} opacity={one.share} />
+            <Path
+              key={one.width}
+              path={middle}
+              style="stroke"
+              strokeWidth={width * one.width}
+              strokeCap="round"
+              strokeJoin="round"
+              color={look.glow}
+              opacity={one.share}
+            />
           ))}
           <Path path={back} color={look.back} />
           <Path path={front} color={colour} />
@@ -156,16 +193,18 @@ export function RibbonPath({ path, seconds = 1.8, onDone, ...ribbon }: RibbonPat
   const way = useSharedValue(0);
   const line = useMemo(() => evenly(path, 4), [path]);
   const points = useDerivedValue(() => partOf(line, way.value));
+  // a new function of the parent is no reason to draw again
+  const after = useRef(onDone);
+  after.current = onDone;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another line is drawn from its beginning
   useEffect(() => {
-    const done = (): void => onDone?.();
+    const done = (): void => after.current?.();
     way.value = 0;
     way.value = withTiming(1, { duration: seconds * 1000, easing: Easing.inOut(Easing.quad) }, (finished) => {
       'worklet';
       if (finished) scheduleOnRN(done);
     });
-    // the drawing starts again only for another line
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  }, [line, seconds]);
+  }, [line, seconds, way]);
   return <RibbonStroke points={points as unknown as SharedValue<RibbonPoint[]>} {...ribbon} />;
 }
 

@@ -4,10 +4,10 @@ import type { BuiltFile } from '../page/main.ts';
 import type { Cell } from '../page/sheet.ts';
 import { error, type Problem } from '../check/problem.ts';
 import { Examiner } from './examine.ts';
-import { completeLook, makeModel } from './make.ts';
+import { completeLook, optionsFor } from './make.ts';
 import { PagePool } from './pages.ts';
 import { findRecipe } from './recipes.ts';
-import { loadSpecies, type SpeciesFacts } from './species.ts';
+import { loadWorld, type World } from './species.ts';
 
 export interface PreviewOptions {
   out: string;
@@ -59,6 +59,8 @@ const MOMENTS: [string, number][] = [
   ['wave', 0.95],
 ];
 
+const JUMPS: ReadonlySet<string> = new Set(['happy', 'misted', 'trick']);
+
 function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells: Cell[]; columns: number } {
   const cells: Cell[] = [];
   for (const { id, file, yaw, problems } of made) {
@@ -75,7 +77,8 @@ function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells
     }
     if (clips) {
       for (const [clip, at] of MOMENTS) {
-        cells.push({ ...common, title: `${id}: ${clip} ${at} s`, shot: { clip, at, yaw } });
+        const room = JUMPS.has(clip) ? 1.35 : 1.1;
+        cells.push({ ...common, title: `${id}: ${clip} ${at} s`, shot: { clip, at, yaw, room } });
       }
     }
     if (!angles && !clips) cells.push({ ...common, title: id, shot: { clip: 'idle', at: 0, yaw }, ...remarks });
@@ -95,7 +98,7 @@ export function savePicture(name: string, base64: string): string {
 async function make(
   name: string,
   pool: PagePool,
-  species: ReadonlyMap<string, SpeciesFacts>,
+  world: World,
   examiner: Examiner,
 ): Promise<Made> {
   try {
@@ -103,7 +106,7 @@ async function make(
     const problems = examiner.examine(recipe);
     if (problems.some((p) => p.level === 'error')) return { id: recipe.id, yaw: 0, problems };
     const look = completeLook(recipe);
-    const file = await makeModel(pool, look, recipe, species.get(recipe.id));
+    const file = await pool.run('model', look, optionsFor(recipe, world));
     return { id: recipe.id, file, yaw: look.yaw ?? -18, problems };
   } catch (problem) {
     return { id: name, yaw: 0, problems: [error((problem as Error).message)] };
@@ -114,10 +117,11 @@ async function make(
 export async function preview(names: readonly string[], options: PreviewOptions): Promise<number> {
   if (names.length > MOST) throw new Error(`At most ${MOST} recipes fit on one sheet`);
   const started = Date.now();
-  const [species, pool] = await Promise.all([loadSpecies(), PagePool.open(3)]);
+  const [world, pool] = await Promise.all([loadWorld(), PagePool.open(3)]);
   try {
-    const examiner = new Examiner(species);
-    const made = await Promise.all(names.map((name) => make(name, pool, species, examiner)));
+    const examiner = await Examiner.open(world);
+    const made = await Promise.all(names.map((name) => make(name, pool, world, examiner)));
+    examiner.save();
     const sheet = await pool.run('sheet', { ...plan(made, options), size: options.size });
     const out = savePicture(options.out, sheet);
     for (const { id, file, problems } of made) {

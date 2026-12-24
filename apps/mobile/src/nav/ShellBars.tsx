@@ -32,7 +32,10 @@ function useSlide(shown: boolean, away: number) {
   useEffect(() => {
     out.value = glide(shown ? 0 : 1, calm, 'settle');
   }, [shown, calm, out]);
-  return useAnimatedStyle(() => ({ transform: [{ translateY: calm ? 0 : out.value * away }], opacity: 1 - Math.min(1, Math.max(0, out.value)) }));
+  return useAnimatedStyle(() => ({
+    transform: [{ translateY: calm ? 0 : out.value * away }],
+    opacity: 1 - Math.min(1, Math.max(0, out.value)),
+  }));
 }
 
 /** An open sheet has the attention. Screen readers must not find the bars behind it. */
@@ -76,7 +79,11 @@ export function HudBar() {
   const cap = useGame((g) => lightCap(g.player, services.clock.now()));
   const { buttons, thread } = useGame((g) => g.player.wallet);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!shown || behind}>
+    <Animated.View
+      style={[StyleSheet.absoluteFill, style]}
+      pointerEvents={shown ? 'box-none' : 'none'}
+      aria-hidden={!shown || behind}
+    >
       <Hud
         name={nickname}
         avatar={avatar}
@@ -111,7 +118,11 @@ export function Tabs() {
   if (tab && tab !== last) setLast(tab);
   const news = useNews();
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents={tab ? 'box-none' : 'none'} aria-hidden={!tab || behind}>
+    <Animated.View
+      style={[StyleSheet.absoluteFill, style]}
+      pointerEvents={tab ? 'box-none' : 'none'}
+      aria-hidden={!tab || behind}
+    >
       <TabBar current={tab ?? last} onSelect={(next) => nav.reset(next)} news={news} />
     </Animated.View>
   );

@@ -40,11 +40,14 @@ export function createClipPlayer(lengths: Record<string, number>, orders: ClipOr
     orders.play(clip, loop);
   };
   return {
+    /** The model is there. Orders that came earlier were remembered, not played. */
+    wake(): void {
+      if (playing === null) start(base, true);
+    },
     /** What it does as long as nothing else happens. */
     set(clip: Clip, hurry = false): void {
       base = known(clip);
-      if (playing === null) start(base, true);
-      if (until !== null || playing === base) return;
+      if (playing === null || until !== null || playing === base) return;
       const length = lengths[playing!] ?? 0;
       const left = length > 0 ? length - ((now - began) % length) : 0;
       if (hurry || left > PATIENCE) {
@@ -57,7 +60,8 @@ export function createClipPlayer(lengths: Record<string, number>, orders: ClipOr
     /** Once, right now; then back to what it did before. */
     once(clip: Clip): number {
       const name = known(clip);
-      if (playing !== null) orders.squash();
+      if (playing === null) return 0;
+      orders.squash();
       start(name, false);
       return lengths[name] ?? 1;
     },

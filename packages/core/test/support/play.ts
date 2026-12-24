@@ -1,5 +1,14 @@
 /** Plays with the real engine: a clock, a player and short words for long commands. */
-import type { Command, Ctx, GameContent, GameErrorCode, GameEvent, MatchAction, PlayerState, Profile } from '../../src/index.ts';
+import type {
+  Command,
+  Ctx,
+  GameContent,
+  GameErrorCode,
+  GameEvent,
+  MatchAction,
+  PlayerState,
+  Profile,
+} from '../../src/index.ts';
 import {
   addCreature,
   autoAction,
@@ -179,7 +188,8 @@ export class Play {
     const start = this.log.length;
     const { mood } = this.content.speciesById.get(this.state.encounter!.speciesId)!;
     if (this.state.encounter!.phase === 'feel') this.run({ type: 'purify.feeling', guess: mood });
-    while (this.state.encounter?.phase === 'soothe') this.run({ type: 'purify.round', charm: this.charm('soft')!, score });
+    while (this.state.encounter?.phase === 'soothe')
+      this.run({ type: 'purify.round', charm: this.charm('soft')!, score });
     this.run({ type: 'purify.seal', quality: 0.8, ...(duet ? { duet } : {}) });
     return this.log.slice(start);
   }

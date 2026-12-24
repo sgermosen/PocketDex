@@ -7,6 +7,7 @@ import { useTheme } from '../theme/theme.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { RibbonTitle } from './RibbonTitle.tsx';
 import { useRoom } from './room.ts';
+import { titleLook } from './title-look.ts';
 
 export interface ScreenHeaderProps {
   title: string;
@@ -24,26 +25,46 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
   const { grownUp } = useTheme();
   const { heading } = useRoom();
   const t = useText();
+  const look = titleLook(title);
+  // empty corners keep a short title in the middle; a long one needs their room
+  const corners = look.lines === 1;
   return (
     <View style={styles.row}>
-      <View style={styles.side}>
-        {onBack ? <IconButton icon={backSign === 'back' ? 'sign-back' : 'sign-close'} label={t(backSign === 'back' ? 'common.button.back' : 'common.button.close')} onPress={onBack} feeling="back" testID="back" /> : null}
+      {onBack || corners ? (
+        <View style={styles.side}>
+          {onBack ? (
+            <IconButton
+              icon={backSign === 'back' ? 'sign-back' : 'sign-close'}
+              label={t(backSign === 'back' ? 'common.button.back' : 'common.button.close')}
+              onPress={onBack}
+              feeling="back"
+              testID="back"
+            />
+          ) : null}
+        </View>
+      ) : null}
+      <View style={styles.name}>
+        {grownUp ? (
+          <Words ref={heading} kind={look.kind} lines={look.lines} align="center">
+            {title}
+          </Words>
+        ) : (
+          <RibbonTitle ref={heading} title={title} {...(icon ? { icon } : {})} />
+        )}
       </View>
-      {grownUp ? (
-        <Words ref={heading} kind="title" lines={1} align="center" style={styles.plain}>
-          {title}
-        </Words>
-      ) : (
-        <RibbonTitle ref={heading} title={title} {...(icon ? { icon } : {})} />
-      )}
-      <View style={[styles.side, styles.right]}>{action}</View>
+      {action || corners ? <View style={[styles.side, styles.right]}>{action}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.tiny, minHeight: TOUCH + 8 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.tiny,
+    minHeight: TOUCH + 8,
+  },
   side: { width: TOUCH, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  plain: { flexShrink: 1 },
+  name: { flex: 1, alignItems: 'center' },
 });

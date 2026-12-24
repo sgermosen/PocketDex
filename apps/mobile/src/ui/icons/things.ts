@@ -1,4 +1,6 @@
 /** Buttons and doors of the game: quests, bag, stall, campfire, stories, creatures. */
+
+import { paw, shoe } from './clothes.ts';
 import type { Drawing, Tone } from './draw.ts';
 import {
   arc,
@@ -23,8 +25,8 @@ import {
   tone,
   twin,
 } from './draw.ts';
+import { emoteIcons } from './emotes.ts';
 import { festivalIcons } from './festivals.ts';
-import { emoteIcons, paw, shoe } from './marks.ts';
 import { currencyIcons, flame, mistCloud, spark } from './places.ts';
 
 const INK = '#2b2540';
@@ -39,9 +41,17 @@ const gear = (cx: number, cy: number, r: number, teeth: number, depth: number): 
     }),
     2,
   );
-const cloth = 'M4.4 14.4L8.4 4.4H39.6L43.6 14.4V19Q41 22.6 38.4 19Q35.6 22.6 32.8 19Q30 22.6 27 19Q24 22.6 21 19Q18 22.6 15.2 19Q12.4 22.6 9.6 19Q7 22.6 4.4 19Z';
+const cloth =
+  'M4.4 14.4L8.4 4.4H39.6L43.6 14.4V19Q41 22.6 38.4 19Q35.6 22.6 32.8 19Q30 22.6 27 19Q24 22.6 21 19Q18 22.6 15.2 19Q12.4 22.6 9.6 19Q7 22.6 4.4 19Z';
 const room = box(12, 3.4, 24, 41, 5);
-const creature = twin(24, [[24, 9.4], [32.4, 11.4], [39.6, 21], [40.4, 33], [35, 42], [24, 43.6]]);
+const creature = twin(24, [
+  [24, 9.4],
+  [32.4, 11.4],
+  [39.6, 21],
+  [40.4, 33],
+  [35, 42],
+  [24, 43.6],
+]);
 const shell = 'M24 4C33 4 39 13.6 39 25.4C39 37 33 44.4 24 44.4S9 37 9 25.4C9 13.6 15 4 24 4Z';
 
 const ears = (c: Tone): Drawing => [
@@ -79,9 +89,20 @@ export const thingIcons = {
   ],
   bag: [
     ...solid(bag, T.tan, { depth: 3.6 }),
-    ...solid('M14.6 15.4C11 11 11.4 5.6 15.4 5C19 4.4 20 7.4 24 7.4S29 4.4 32.6 5C36.6 5.6 37 11 33.4 15.4Z', T.tan, { depth: 2 }),
+    ...solid('M14.6 15.4C11 11 11.4 5.6 15.4 5C19 4.4 20 7.4 24 7.4S29 4.4 32.6 5C36.6 5.6 37 11 33.4 15.4Z', T.tan, {
+      depth: 2,
+    }),
     ...cord('M14 16.4Q24 19.6 34 16.4', T.berry, 2.8),
-    ...cord(curve([[31, 17.4], [35, 21], [33.6, 25.6]]), T.berry, 1.8, 1.1),
+    ...cord(
+      curve([
+        [31, 17.4],
+        [35, 21],
+        [33.6, 25.6],
+      ]),
+      T.berry,
+      1.8,
+      1.1,
+    ),
     ...solid(heart(22.4, 31.6, 13.4, 12.4), T.coral, { rim: 1.8, depth: 1.8 }),
     ...stroke('M10.4 28Q11.6 24.6 14 22', '#ffffff', 2.4, 0.55),
   ],
@@ -94,18 +115,32 @@ export const thingIcons = {
     ...solid(oval(32, 25.4, 4), T.honey, { rim: 1.7, depth: 1.2 }),
     ...solid(box(4, 26.4, 40, 6, 2.4), T.sand, { rim: 1.9, depth: 1.4 }),
     ...solid(cloth, T.white, { depth: 2 }),
-    ...inside(cloth, fill('M4 0H10L9.6 24H2ZM17.4 0H21L20.8 24H15.2ZM27.4 0H31L33 24H27ZM38 0H46V24H38.6Z', T.coral.base)),
+    ...inside(
+      cloth,
+      fill('M4 0H10L9.6 24H2ZM17.4 0H21L20.8 24H15.2ZM27.4 0H31L33 24H27ZM38 0H46V24H38.6Z', T.coral.base),
+    ),
     ...stroke(cloth, T.coral.rim, 2.1),
   ],
   settings: [
     ...solid(gear(24, 24, 21.4, 8, 5.4), T.wood, { depth: 3.2 }),
-    ...solid(oval(24, 24, 8), tone('#fff3d9', { light: '#c99a63', shade: '#ffffff', rim: '#653519' }), { rim: 1.9, depth: 1.6 }),
+    ...solid(oval(24, 24, 8), tone('#fff3d9', { light: '#c99a63', shade: '#ffffff', rim: '#653519' }), {
+      rim: 1.9,
+      depth: 1.6,
+    }),
     ...stroke(arc(24, 24, 11.6, 196, 250), '#ffffff', 2, 0.5),
   ],
   campfire: [
     ...fill(oval(24, 25, 20), '#ffe58a', 0.45),
-    ...solid('M24 3C28 9.4 37 15 37 25.6C37 33.4 31.4 38 24 38S11 33.4 11 25.6C11 19.4 15 17.4 16 12.4C19 14 20.4 15.6 21 17.6C23 13.4 24.4 8.6 24 3Z', T.orange, { depth: 3 }),
-    ...solid('M24.4 17.4C27 21.4 31 24 31 29.6C31 34 28 36.6 24 36.6S17 34 17 29.6C17 26.4 19.4 25 20 22.4C21.4 23.4 22 24 22.4 25C23.6 22.6 24.4 20.4 24.4 17.4Z', T.lemon, { rim: 0, depth: 1.4 }),
+    ...solid(
+      'M24 3C28 9.4 37 15 37 25.6C37 33.4 31.4 38 24 38S11 33.4 11 25.6C11 19.4 15 17.4 16 12.4C19 14 20.4 15.6 21 17.6C23 13.4 24.4 8.6 24 3Z',
+      T.orange,
+      { depth: 3 },
+    ),
+    ...solid(
+      'M24.4 17.4C27 21.4 31 24 31 29.6C31 34 28 36.6 24 36.6S17 34 17 29.6C17 26.4 19.4 25 20 22.4C21.4 23.4 22 24 22.4 25C23.6 22.6 24.4 20.4 24.4 17.4Z',
+      T.lemon,
+      { rim: 0, depth: 1.4 },
+    ),
     ...cord(line([8.4, 36], [39.6, 44]), T.wood, 4.6),
     ...cord(line([39.6, 36], [8.4, 44]), T.wood, 4.6),
   ],
@@ -119,7 +154,9 @@ export const thingIcons = {
     ...solid(box(8.4, 38.6, 31.2, 5.6, 2.6), T.berry, { rim: 1.8, depth: 1 }),
   ],
   moon: [
-    ...solid('M29.4 4.4C17 3.4 6.4 12.4 6.4 24S17 44.6 29.4 43.6C21 39 17.4 32 17.4 24S21 9 29.4 4.4Z', T.lemon, { depth: 3 }),
+    ...solid('M29.4 4.4C17 3.4 6.4 12.4 6.4 24S17 44.6 29.4 43.6C21 39 17.4 32 17.4 24S21 9 29.4 4.4Z', T.lemon, {
+      depth: 3,
+    }),
     ...solid(star(35.4, 15, 6, 2.9, 5, 1.2), T.lemon, { rim: 1.7, depth: 0.8 }),
     ...solid(star(39.4, 32, 4.6, 2.2, 5, 1), T.lemon, { rim: 1.6, depth: 0.6 }),
   ],
@@ -132,18 +169,34 @@ export const thingIcons = {
     ...spark(27, 5.4, 3.4, '#ffe58a'),
   ],
   talk: [
-    ...solid('M20 5H38.4Q45 5 45 11.6V19Q45 25.6 38.4 25.6H37.6L37 32L29.6 25.6H20Q13.4 25.6 13.4 19V11.6Q13.4 5 20 5Z', T.sky, { depth: 2.4 }),
-    ...solid('M9.4 17.4H26Q32.6 17.4 32.6 24V30.4Q32.6 37 26 37H18.6L11.4 44L11 37H9.4Q2.8 37 2.8 30.4V24Q2.8 17.4 9.4 17.4Z', T.cream, { depth: 2.6 }),
+    ...solid(
+      'M20 5H38.4Q45 5 45 11.6V19Q45 25.6 38.4 25.6H37.6L37 32L29.6 25.6H20Q13.4 25.6 13.4 19V11.6Q13.4 5 20 5Z',
+      T.sky,
+      { depth: 2.4 },
+    ),
+    ...solid(
+      'M9.4 17.4H26Q32.6 17.4 32.6 24V30.4Q32.6 37 26 37H18.6L11.4 44L11 37H9.4Q2.8 37 2.8 30.4V24Q2.8 17.4 9.4 17.4Z',
+      T.cream,
+      { depth: 2.6 },
+    ),
     ...solid(heart(17.6, 27.4, 11.4, 10.4), T.coral, { rim: 1.6, depth: 1.4 }),
   ],
   question: [
-    ...solid('M11 5H37Q44.6 5 44.6 12.6V29Q44.6 36.6 37 36.6H28L18 45L17.4 36.6H11Q3.4 36.6 3.4 29V12.6Q3.4 5 11 5Z', T.honey, { depth: 3 }),
+    ...solid(
+      'M11 5H37Q44.6 5 44.6 12.6V29Q44.6 36.6 37 36.6H28L18 45L17.4 36.6H11Q3.4 36.6 3.4 29V12.6Q3.4 5 11 5Z',
+      T.honey,
+      { depth: 3 },
+    ),
     ...stroke('M18.4 15.4C18.6 11.6 21 10 24 10S29.8 12 29.8 15.4C29.8 19.4 24 19.4 24 24.4', '#ffffff', 4.6),
     ...fill(oval(24, 30.6, 2.7), '#ffffff'),
   ],
   hint: [
     ...stroke('M24 2.4V6M6.4 9.4L9.4 12M41.6 9.4L38.6 12M2.6 25H6.4M45.4 25H41.6', '#d9810f', 2.6),
-    ...solid('M24 9C15.4 9 10 14.6 10 22C10 28.4 15 30.4 16.6 35.4H31.4C33 30.4 38 28.4 38 22C38 14.6 32.6 9 24 9Z', T.lemon, { depth: 3 }),
+    ...solid(
+      'M24 9C15.4 9 10 14.6 10 22C10 28.4 15 30.4 16.6 35.4H31.4C33 30.4 38 28.4 38 22C38 14.6 32.6 9 24 9Z',
+      T.lemon,
+      { depth: 3 },
+    ),
     ...stroke('M20 34V26L24 28.6L28 26V34', T.lemon.rim, 1.9),
     ...solid(box(16.6, 34.4, 14.8, 9.6, [2, 5]), T.steel, { depth: 1.6 }),
     ...stroke('M17 39.2H31', T.steel.rim, 1.4),
@@ -170,7 +223,19 @@ export const thingIcons = {
   ],
   dice: [
     ...place(solid(box(6, 6, 36, 36, 8), T.white, { depth: 4 }), 24, 24, 49, -12),
-    ...place([[15.4, 15.4], [32.6, 15.4], [24, 24], [15.4, 32.6], [32.6, 32.6]].flatMap(([x, y], i) => fill(oval(x!, y!, 3.4), i === 2 ? '#ea4b45' : INK)), 24, 24, 49, -12),
+    ...place(
+      [
+        [15.4, 15.4],
+        [32.6, 15.4],
+        [24, 24],
+        [15.4, 32.6],
+        [32.6, 32.6],
+      ].flatMap(([x, y], i) => fill(oval(x!, y!, 3.4), i === 2 ? '#ea4b45' : INK)),
+      24,
+      24,
+      49,
+      -12,
+    ),
   ],
   brumigo: brumigo(),
   unknown: [
@@ -186,7 +251,10 @@ export const thingIcons = {
   ],
   buddy: [
     ...place(brumigo(T.sky), 24, 24, 46),
-    ...solid('M9.6 35Q24 41.6 38.4 35L37.6 40Q31.4 43.4 27.4 43.6L24 47L20.6 43.6Q16 43.4 10.4 40Z', T.coral, { rim: 1.8, depth: 1.4 }),
+    ...solid('M9.6 35Q24 41.6 38.4 35L37.6 40Q31.4 43.4 27.4 43.6L24 47L20.6 43.6Q16 43.4 10.4 40Z', T.coral, {
+      rim: 1.8,
+      depth: 1.4,
+    }),
     ...solid(heart(24, 41.6, 5, 4.6), T.white, { rim: 0, depth: 0 }),
   ],
   mist: [
@@ -232,14 +300,30 @@ export const thingIcons = {
   treats: emoteIcons['emote-snack'],
   gift: festivalIcons.parcel,
   friends: [
-    ...solid('M13 45C4.6 45 2.6 41 3.4 36.4C4.4 31 8.4 28.4 14 28.4S24.4 31 25 36.4Q25.6 45 13 45Z', T.teal, { depth: 2.4 }),
-    ...solid('M35 45C26.6 45 24.6 41 25.4 36.4C26.4 31 29.4 28.4 35 28.4S44.4 31 45 36.4Q45.6 45 35 45Z', T.coral, { depth: 2.4 }),
+    ...solid('M13 45C4.6 45 2.6 41 3.4 36.4C4.4 31 8.4 28.4 14 28.4S24.4 31 25 36.4Q25.6 45 13 45Z', T.teal, {
+      depth: 2.4,
+    }),
+    ...solid('M35 45C26.6 45 24.6 41 25.4 36.4C26.4 31 29.4 28.4 35 28.4S44.4 31 45 36.4Q45.6 45 35 45Z', T.coral, {
+      depth: 2.4,
+    }),
     ...solid(oval(14, 18.6, 9.4), T.skin, { depth: 2 }),
-    ...solid('M4.6 18.6C4 9 9 5.6 15 6C21 6.4 24 10.6 23.4 18C20 17 18.4 15 17.4 12.6C15 16 9.6 18.4 4.6 18.6Z', T.brown, { rim: 1.8, depth: 1.4 }),
+    ...solid(
+      'M4.6 18.6C4 9 9 5.6 15 6C21 6.4 24 10.6 23.4 18C20 17 18.4 15 17.4 12.6C15 16 9.6 18.4 4.6 18.6Z',
+      T.brown,
+      { rim: 1.8, depth: 1.4 },
+    ),
     ...solid(oval(35, 18.6, 9.4), tone('#a5694a', { rim: '#54301c' }), { depth: 2 }),
-    ...solid('M25.6 17.4C24.6 10 29 5 35 5S45.4 10 44.4 17.4C41 13.6 29 13.6 25.6 17.4Z', T.ink, { rim: 1.8, depth: 1.4 }),
+    ...solid('M25.6 17.4C24.6 10 29 5 35 5S45.4 10 44.4 17.4C41 13.6 29 13.6 25.6 17.4Z', T.ink, {
+      rim: 1.8,
+      depth: 1.4,
+    }),
     ...solid(oval(35, 4.4, 4), T.ink, { rim: 1.7, depth: 1.2 }),
-    ...[[11, 20.4], [17, 20.4], [32, 20.4], [38, 20.4]].flatMap(([x, y]) => fill(oval(x!, y!, 1.3, 1.7), INK)),
+    ...[
+      [11, 20.4],
+      [17, 20.4],
+      [32, 20.4],
+      [38, 20.4],
+    ].flatMap(([x, y]) => fill(oval(x!, y!, 1.3, 1.7), INK)),
     ...stroke('M11.6 23.6Q14 25.6 16.4 23.6M32.6 23.6Q35 25.6 37.4 23.6', INK, 1.6),
   ],
   trade: [
@@ -266,7 +350,11 @@ export const thingIcons = {
   walk: shoe(),
   paw: paw(T.coral),
   jar: [
-    ...solid(box(8.4, 11.4, 31.2, 33, [7, 9]), tone('#d9f1f7', { shade: '#b3dfeb', light: '#ffffff', rim: '#3f7f99' }), { depth: 2.6 }),
+    ...solid(
+      box(8.4, 11.4, 31.2, 33, [7, 9]),
+      tone('#d9f1f7', { shade: '#b3dfeb', light: '#ffffff', rim: '#3f7f99' }),
+      { depth: 2.6 },
+    ),
     ...solid(heart(17, 36.4, 11, 10), T.coral, { rim: 1.5, depth: 1.2 }),
     ...solid(heart(30, 37, 11, 10), T.honey, { rim: 1.5, depth: 1.2 }),
     ...solid(heart(24, 27.4, 11, 10), T.teal, { rim: 1.5, depth: 1.2 }),
@@ -279,7 +367,23 @@ export const thingIcons = {
   flame: flame(24, 3, 14, 45),
   spark: [...spark(21, 26, 19, '#ffe58a'), ...spark(39, 9.4, 7, '#ffe58a')],
   drop: solid(drop(24, 3, 15, 45), T.sky, { depth: 3.4 }),
-  cloud: solid(blob([[4.6, 33], [6.6, 24], [14, 22.6], [18.4, 13.6], [29, 13], [34.4, 20], [41, 21.4], [44.4, 30], [40.6, 38], [24, 39.6], [8, 38.8]]), T.white, { depth: 3.6 }),
+  cloud: solid(
+    blob([
+      [4.6, 33],
+      [6.6, 24],
+      [14, 22.6],
+      [18.4, 13.6],
+      [29, 13],
+      [34.4, 20],
+      [41, 21.4],
+      [44.4, 30],
+      [40.6, 38],
+      [24, 39.6],
+      [8, 38.8],
+    ]),
+    T.white,
+    { depth: 3.6 },
+  ),
 } satisfies Record<string, Drawing>;
 
 function medalDrawing(): Drawing {
@@ -293,7 +397,17 @@ function medalDrawing(): Drawing {
 
 function footprint(): Drawing {
   return [
-    ...solid(twin(24, [[24, 3], [33.6, 6.4], [36, 16], [32, 27], [24, 28.6]]), T.teal, { rim: 3.4, depth: 3 }),
+    ...solid(
+      twin(24, [
+        [24, 3],
+        [33.6, 6.4],
+        [36, 16],
+        [32, 27],
+        [24, 28.6],
+      ]),
+      T.teal,
+      { rim: 3.4, depth: 3 },
+    ),
     ...solid(oval(24, 38.6, 8.4, 7), T.teal, { rim: 3.4, depth: 2.4 }),
     ...stroke('M17.4 13.4H30.6M18.4 20H29.6', '#0d5a5e', 2.4, 0.5),
   ];

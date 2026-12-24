@@ -28,7 +28,13 @@ describe('the first friend', () => {
     expect(p.refused({ type: 'starter.choose', speciesId: 'comet' })).toBe('invalid');
     p.run({ type: 'starter.choose', speciesId: 'cozy' });
     const [friend] = Object.values(p.state.creatures);
-    expect(friend).toMatchObject({ speciesId: 'cozy', bound: true, origin: 'starter', level: C.starter.level, love: C.starter.love });
+    expect(friend).toMatchObject({
+      speciesId: 'cozy',
+      bound: true,
+      origin: 'starter',
+      level: C.starter.level,
+      love: C.starter.love,
+    });
     expect(p.state.buddy).toBe(friend!.uid);
     expect(p.state.team).toEqual([friend!.uid]);
     expect(p.refused({ type: 'starter.choose', speciesId: 'sprout' })).toBe('alreadyClaimed');
@@ -131,7 +137,12 @@ describe('Glow-Up', () => {
     p.run({ type: 'creature.rename', uid, nickname: 'Leafy' });
     const [event] = only(p.run(glow), 'glowup');
     expect(event).toMatchObject({ from: 'sprout', to: 'sapling', isNew: true });
-    expect(p.state.creatures[uid]).toMatchObject({ speciesId: 'sapling', nickname: 'Leafy', love: C.hearts[0], sinceGlowUp: 0 });
+    expect(p.state.creatures[uid]).toMatchObject({
+      speciesId: 'sapling',
+      nickname: 'Leafy',
+      love: C.hearts[0],
+      sinceGlowUp: 0,
+    });
     expect(p.state.wallet.thread).toBe(0);
     expect(p.state.album['sapling']!.purified).toBe(1);
     expect(p.state.stats.glowUps).toBe(1);
@@ -141,7 +152,11 @@ describe('Glow-Up', () => {
     const { p, uid } = ready('sapling', maxLove());
     const glow = { type: 'creature.glowup', uid, together: true } as const;
     const check = glowUpCheck(p.state, p.state.creatures[uid]!, toy, p.ctx)!;
-    expect(check).toMatchObject({ ready: false, item: { id: 'moon-button', have: 0 }, when: { need: 'together', ok: false } });
+    expect(check).toMatchObject({
+      ready: false,
+      item: { id: 'moon-button', have: 0 },
+      when: { need: 'together', ok: false },
+    });
     expect(p.refused(glow)).toBe('notReady');
     p.has('moon-button');
     expect(p.refused({ ...glow, together: false })).toBe('notReady');
@@ -154,14 +169,23 @@ describe('Glow-Up', () => {
   it('knows day, night and a kilometre together', () => {
     const species = (when: 'day' | 'night' | 'walked1km') => ({
       ...toy,
-      speciesById: new Map([...toy.speciesById, ['sprout', { ...toy.speciesById.get('sprout')!, glowUp: { to: 'sapling', hearts: 0, thread: 0, when } }]]),
+      speciesById: new Map([
+        ...toy.speciesById,
+        ['sprout', { ...toy.speciesById.get('sprout')!, glowUp: { to: 'sapling', hearts: 0, thread: 0, when } }],
+      ]),
     });
     const { p, uid } = ready('sprout', 0);
     const ok = (when: 'day' | 'night' | 'walked1km', time: string, meters = 0) =>
-      glowUpCheck(p.state, { ...(p.state.creatures[uid] as Creature), sinceGlowUp: meters }, species(when), { now: Date.parse(time), tz: 0 })!.ready;
+      glowUpCheck(p.state, { ...(p.state.creatures[uid] as Creature), sinceGlowUp: meters }, species(when), {
+        now: Date.parse(time),
+        tz: 0,
+      })!.ready;
     expect([ok('day', '2026-10-14T12:00:00Z'), ok('day', '2026-10-14T19:00:00Z')]).toEqual([true, false]);
     expect([ok('night', '2026-10-14T18:00:00Z'), ok('night', '2026-10-14T12:00:00Z')]).toEqual([true, false]);
-    expect([ok('walked1km', '2026-10-14T12:00:00Z', 1000), ok('walked1km', '2026-10-14T12:00:00Z', 999)]).toEqual([true, false]);
+    expect([ok('walked1km', '2026-10-14T12:00:00Z', 1000), ok('walked1km', '2026-10-14T12:00:00Z', 999)]).toEqual([
+      true,
+      false,
+    ]);
   });
 });
 
@@ -187,7 +211,8 @@ describe('buddy, team, names', () => {
       p.run(name(`  ${good}  `));
       expect(p.state.creatures[uid]!.nickname).toBe(good);
     }
-    for (const bad of ['a'.repeat(15), 'http://x.y', '<b>', 'me@home', '5+5']) expect(p.refused(name(bad))).toBe('invalid');
+    for (const bad of ['a'.repeat(15), 'http://x.y', '<b>', 'me@home', '5+5'])
+      expect(p.refused(name(bad))).toBe('invalid');
     p.run(name('   '));
     expect(p.state.creatures[uid]!.nickname).toBeUndefined();
   });
@@ -225,7 +250,8 @@ describe('talking', () => {
     const ids = ['play', 'zap', 'tune', 'frost', 'sweet', 'shine', 'bloom'];
     for (const id of ids) p.friend(id);
     expect(p.refused({ type: 'talk', speciesId: 'comet' })).toBe('notFound');
-    const thanks = (speciesId: string) => only(p.run({ type: 'talk', speciesId }), 'wallet').filter((e) => e.reason === 'talk');
+    const thanks = (speciesId: string) =>
+      only(p.run({ type: 'talk', speciesId }), 'wallet').filter((e) => e.reason === 'talk');
     const earned = ids.map((id) => thanks(id).length);
     expect(earned).toEqual([1, 1, 1, 1, 1, 0, 0]);
     expect(p.state.stats.together).toBe(7);
@@ -271,7 +297,16 @@ describe('a trade', () => {
     expect(p.state.buddy).toBeNull();
     expect(p.state.team).not.toContain(uid);
     const got = Object.values(p.state.creatures).find((c) => c.speciesId === 'comet')!;
-    expect(got).toMatchObject({ level: levelLimit(1), love: C.hearts[0], prismatic: true, size: 'tiny', origin: 'trade', metAt: p.now, metRealm: 'harbor', buddyMeters: 0 });
+    expect(got).toMatchObject({
+      level: levelLimit(1),
+      love: C.hearts[0],
+      prismatic: true,
+      size: 'tiny',
+      origin: 'trade',
+      metAt: p.now,
+      metRealm: 'harbor',
+      buddyMeters: 0,
+    });
     expect(got.nickname).toBeUndefined();
     expect(got.uid).not.toBe('theirs');
     expect(p.state.album['comet']!.purified).toBe(1);
@@ -283,7 +318,9 @@ describe('a trade', () => {
     const uid = p.friend('play');
     expect(p.refused({ type: 'sys.trade', giveUid: p.state.buddy!, receive })).toBe('forbidden');
     expect(p.refused({ type: 'sys.trade', giveUid: 'nobody', receive })).toBe('notFound');
-    expect(p.refused({ type: 'sys.trade', giveUid: uid, receive: { ...receive, speciesId: 'nobody' } })).toBe('notFound');
+    expect(p.refused({ type: 'sys.trade', giveUid: uid, receive: { ...receive, speciesId: 'nobody' } })).toBe(
+      'notFound',
+    );
     expect(p.refused({ type: 'sys.trade', giveUid: uid, receive: { ...receive, level: Number.NaN } })).toBe('invalid');
     const helper = p.state.creatures[uid]!;
     expect(canTrade(p.state, helper)).toBe(false);
@@ -311,7 +348,12 @@ describe('the garden', () => {
     expect(p.events('pot.ready')).toHaveLength(1);
     const inside = p.state.pots[0]!.seed!.speciesId;
     const [event] = only(p.run({ type: 'pot.open', pot: 1 }), 'hatched');
-    expect(event!.creature).toMatchObject({ speciesId: inside, origin: 'seed', level: C.hatched.level, love: C.hatched.love });
+    expect(event!.creature).toMatchObject({
+      speciesId: inside,
+      origin: 'seed',
+      level: C.hatched.level,
+      love: C.hatched.love,
+    });
     expect(['cozy', 'play']).toContain(inside);
     expect(p.state.pots[0]!.seed).toBeNull();
     expect(p.refused({ type: 'pot.open', pot: 1 })).toBe('notReady');

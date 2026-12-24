@@ -1,0 +1,71 @@
+{
+  "id": "ouchitect",
+  "name": "Ouchitect",
+  "memory": "You hop, you do not say the word, and then you help to build the tower.",
+  "pal": { "a": "#d9573f", "b": "#f4d9a6", "c": "#3a78b5", "d": "#f2c14e", "e": "#fff6ea", "k": "#40231a" },
+  "mat": "wood",
+  "yaw": -18,
+  "spine": [0.62, 0.8],
+  "life": { "breath": 0.4, "hop": 0.3 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab", "out": "rect", "radius": 0.07, "size": [0.92, 0.78], "depth": 0.66, "bevel": 0.05,
+      "at": [0, 1.06, 0], "rot": [0, 0, -3], "c": "b", "side": "a", "relief": 0.6,
+      "paint": [{ "p": "border", "c": "a", "w": 0.09, "inset": 0, "radius": 0.06 }]
+    },
+    {
+      "id": "torso", "shape": "slab", "out": "rect", "radius": 0.05, "size": [1.06, 0.2], "depth": 0.6, "bevel": 0.045,
+      "at": [0.02, 0.585, 0], "rot": [0, 7, 2.5], "c": "c", "relief": 0.6
+    },
+    {
+      "id": "foot", "bone": "root", "at": [-0.16, 0, 0.02],
+      "parts": [
+        { "shape": "lathe", "prof": [[0, 0.1], [0.13, 0.1, 0.02], [0.13, 0.52, 0.02], [0, 0.53]], "c": "b" },
+        { "shape": "ball", "sq": [3.4, 2.6], "r": [0.17, 0.1, 0.25], "at": [0, 0.075, 0.07], "c": "a", "deform": [["sit", 0.2, 0.1]] }
+      ]
+    },
+    {
+      "id": "sore", "at": [0.3, 0.5, 0.12], "move": ["sway", 5, 1.1, 0, 0], "cheer": [-14, 0, 0],
+      "parts": [
+        { "shape": "tube", "path": [[0, 0, 0], [0.03, -0.12, 0.2], [0.02, -0.1, 0.4]], "r": [0.11, 0.1, 0.09], "c": "b" },
+        { "shape": "ball", "sq": [3.2, 2.6], "r": [0.15, 0.22, 0.095], "at": [0.02, 0.03, 0.5], "rot": [-8, 0, -6], "c": "a" },
+        { "shape": "ball", "r": [0.075, 0.08, 0.075], "at": [-0.035, 0.25, 0.51], "c": "#ff7a5c", "mat": "gloss" },
+        { "shape": "slab", "out": "rect", "radius": 0.035, "size": [0.24, 0.085], "depth": 0.03, "bevel": 0.012, "at": [0.02, 0.05, 0.595], "rot": [-8, 0, 38], "c": "e", "mat": "cloth" },
+        { "shape": "slab", "out": "rect", "radius": 0.035, "size": [0.24, 0.085], "depth": 0.03, "bevel": 0.012, "at": [0.02, 0.05, 0.605], "rot": [-8, 0, -44], "c": "e", "mat": "cloth" }
+      ]
+    },
+    {
+      "id": "armR", "at": [0.46, 0.96, 0.12], "move": ["sway", 3, 0.4], "cheer": [0, 0, 60], "droop": [0, 0, -4],
+      "parts": [
+        { "shape": "tube", "path": [[-0.03, 0.01, 0], [0.13, -0.06, 0.12], [0.1, -0.24, 0.36], [-0.03, -0.32, 0.47]], "r": [0.06, 0.055, 0.055, 0.075], "c": "a", "mat": "wood" }
+      ]
+    },
+    {
+      "id": "armL", "at": [-0.46, 1.0, 0.06], "move": ["sway", 8, 0.8], "cheer": [0, 0, -20], "droop": [0, 0, 24],
+      "parts": [
+        { "shape": "tube", "path": [[0.03, 0, 0], [-0.13, 0.02, 0.04], [-0.24, 0.12, 0.08]], "r": [0.06, 0.055, 0.075], "c": "a", "mat": "wood" },
+        { "use": "tool", "kind": "pencil", "at": [-0.25, 0.02, 0.12], "rot": [0, 0, 18], "size": 0.42, "c": "d", "c2": "b" }
+      ]
+    },
+    {
+      "id": "roof", "at": [0.01, 1.43, 0], "rot": [0, -6, 4], "move": ["hopper", 0.6],
+      "parts": [
+        { "shape": "slab", "out": [[-0.5, -0.5, 0.08], [0.5, -0.5, 0.08], [0, 0.5, 0.1]], "size": [1.12, 0.5], "depth": 0.62, "bevel": 0.045, "at": [0, 0.235, 0], "c": "a", "relief": 0.6 },
+        { "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.17, 0.17], "depth": 0.1, "bevel": 0.02, "at": [0, 0.19, 0.3], "rot": [0, 0, 45], "c": "d", "side": "b", "paint": [{ "p": "border", "c": "c", "w": 0.03 }] }
+      ]
+    },
+    {
+      "id": "stars", "at": [0, 1.74, 0], "rot": [8, 0, -8], "loose": true, "move": ["spin", 0, 0.22, 0, 1],
+      "parts": [
+        { "use": "star", "at": [0.52, 0, 0.3], "size": 0.17, "c": "d" },
+        { "use": "star", "at": [-0.56, 0.03, 0.22], "size": 0.14, "c": "d" },
+        { "use": "star", "at": [0.02, 0.05, -0.6], "size": 0.16, "c": "d" }
+      ]
+    }
+  ],
+  "face": {
+    "y": 1.1, "gap": 0.42, "eye": { "kind": "stern", "size": 0.16, "ink": "#3d1a12", "glow": "#ff8a4a" }, "mouth": "zigzag", "happy": "grin", "sad": "chatter",
+    "mouthY": -0.16, "mouthSize": 0.11, "blush": "#f0785c", "blushX": 0.31, "blushY": -0.13
+  },
+  "pose": { "head": [0, 0, 5], "body": [0, 0, 3] }
+}

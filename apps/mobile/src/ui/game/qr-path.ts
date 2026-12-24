@@ -18,7 +18,8 @@ export function qrShape(text: string): QrShape {
     .map((row) => row.slice(1, -1));
   const size = rows.length;
   const far = size - EYE;
-  const inEye = (x: number, y: number): boolean => (x < EYE && y < EYE) || (x >= far && y < EYE) || (x < EYE && y >= far);
+  const inEye = (x: number, y: number): boolean =>
+    (x < EYE && y < EYE) || (x >= far && y < EYE) || (x < EYE && y >= far);
   let modules = '';
   rows.forEach((row, y) => {
     for (let x = 0; x < size; x++) {
@@ -29,5 +30,13 @@ export function qrShape(text: string): QrShape {
       modules += `M${start} ${y}h${x - start + 1}v1.02h${start - x - 1}z`;
     }
   });
-  return { size, modules, eyes: [{ x: 0, y: 0 }, { x: far, y: 0 }, { x: 0, y: far }] };
+  return {
+    size,
+    modules,
+    eyes: [
+      { x: 0, y: 0 },
+      { x: far, y: 0 },
+      { x: 0, y: far },
+    ],
+  };
 }

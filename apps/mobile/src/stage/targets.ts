@@ -16,7 +16,9 @@ const targets = new Set<() => Target | null>();
 let ground: ((at: V3) => StageTap | null) | null = null;
 
 export function tapAt(x: number, y: number): void {
-  if (!director.ready()) return;
+  // on the globe somebody is always just arriving, so a tap does not wait until everything is loaded
+  const { phase } = director.store.getState();
+  if (phase === 'closing' || phase === 'building') return;
   const things = [...targets].map((read) => read()).filter((target) => target !== null);
   const hit = pick(x, y, things, cameraNow, cameraNow.screen);
   if (hit) {

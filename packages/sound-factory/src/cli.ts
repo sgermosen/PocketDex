@@ -19,7 +19,7 @@ const HELP = `sound-factory: all music and sounds of the game, made from code
   build                    make everything that has changed, check it, write build/assets/audio
   listen <ids…>            make some sounds and pictures of them in packages/sound-factory/out/listen
   notes [ids…]             check the harmony of the scores, takes a second
-  score <music id>         print a piece as text
+  score <music id>         print a piece as text, with --parts flute,bass only some of its parts
   midi <music id> [file]   write a piece as a MIDI file for any music program
 
   --threads <n>            how many processor cores to use
@@ -30,6 +30,7 @@ const { positionals, values } = parseArgs({
   options: {
     threads: { type: 'string' },
     fresh: { type: 'boolean', default: false },
+    parts: { type: 'string' },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -106,7 +107,7 @@ switch (command) {
     break;
   }
   case 'score':
-    say(textScore(MUSIC[musicFrom(rest[0])].piece));
+    say(textScore(MUSIC[musicFrom(rest[0])].piece, values.parts ? { parts: values.parts.split(',') } : {}));
     break;
   case 'midi': {
     const id = musicFrom(rest[0]);

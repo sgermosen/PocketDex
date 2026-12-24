@@ -1,0 +1,31 @@
+{
+  "id": "firstdrop",
+  "name": "Firstdrop",
+  "memory": "After a long dry summer, somebody held out a hand and asked: Was that a drop?",
+  "pal": { "a": "#6fd0ee", "b": "#ffe2a0", "s": "#e9b96a", "y": "#ffd23f", "l": "#b9763c", "p": "#ff9fb4" },
+  "mat": "jelly",
+  "yaw": -14,
+  "life": { "speed": 0.9, "hop": 0.4, "breath": 1.4 },
+  "parts": [
+    { "id": "sand", "shape": "ball", "at": [-0.06, 0.4, -0.02], "r": [0.46, 0.2, 0.4], "c": ["s-6", "b+4"], "mat": "matte", "paint": [{ "p": "waves", "c": "s-4", "n": 7, "w": 0.018, "count": 5, "amp": 0.03, "a": 0.8 }] },
+    { "id": "dune", "shape": "ball", "at": [0.2, 0.5, -0.2], "r": [0.32, 0.22, 0.24], "c": ["s-12", "b-8"], "mat": "matte" },
+    { "id": "sun", "shape": "ball", "at": [0.17, 0.98, -0.12], "r": 0.17, "c": ["#ffb52e", "y"], "mat": "glow", "move": ["pulse", 0.06, 0.35] },
+    { "id": "body", "shape": "lathe", "smooth": true, "mat": "gel", "alpha": 0.42, "nu": 48, "prof": [[0, 0.04], [0.34, 0.08], [0.58, 0.3], [0.63, 0.58], [0.5, 0.9], [0.28, 1.22], [0.09, 1.52], [0, 1.6]], "c": ["a-4", "#c9f3ff"] },
+    { "id": "handR", "at": [0.42, 0.42, 0.36], "joint": true, "cheer": [0, 0, 60], "parts": [{ "shape": "tube", "path": [[0.03, 0, -0.02], [0.0, -0.06, 0.18], [-0.2, 0.02, 0.32]], "r": [0.085, 0.075, 0.095], "c": "a+6" }] },
+    { "id": "handL", "at": [-0.42, 0.42, 0.36], "joint": true, "cheer": [0, 0, -60], "parts": [{ "shape": "tube", "path": [[-0.03, 0, -0.02], [0.0, -0.06, 0.18], [0.2, 0.02, 0.32]], "r": [0.085, 0.075, 0.095], "c": "a+6" }] },
+    { "use": "foot", "x": 0.18, "z": 0.42, "r": [0.12, 0.09, 0.15], "c": "a" },
+    { "use": "splash", "n": 9, "h": 0.22, "R": 0.66, "c": "a+16", "drop": "#dff7ff" },
+    {
+      "id": "leaf", "at": [0.02, 1.52, 0.02], "rot": [0, 0, 7], "move": ["sway", 4, 0.4],
+      "parts": [
+        { "shape": "slab", "out": "leaf", "size": [0.86, 1.3], "depth": 0.045, "bevel": 0.018, "puff": [0.02, -0.01], "rot": [-96, 0, 90], "deform": [["curl", -0.85], ["wave", 0.02, 4]], "c": "l", "side": "l-14", "mat": "satin", "paint": [{ "p": "veins", "c": "l-20", "n": 5, "w": 0.022 }, { "p": "speckle", "c": "l-26", "n": 40, "r": [0.008, 0.024], "a": 0.5 }] },
+        { "shape": "tube", "path": [[0.6, -0.14, 0], [0.74, -0.2, 0.01], [0.86, -0.16, 0.02]], "r": [0.026, 0.022, 0.03], "c": "l-16", "mat": "wood" }
+      ]
+    }
+  ],
+  "face": {
+    "y": 0.7, "gap": 0.43, "eye": { "kind": "shy", "size": 0.17, "ink": "#123a5c", "glow": "#ffd98a" }, "mouth": "shy", "happy": "laugh",
+    "mouthY": -0.135, "mouthSize": 0.09, "blush": "p"
+  },
+  "pose": { "head": [2, 0, 4] }
+}

@@ -9,9 +9,13 @@ import type { Tile } from '../../src/atlas/tile.ts';
 import { tileAt } from '../../src/atlas/tile.ts';
 import { gapToRing, networks, points, roadGrid } from './maps.ts';
 
-const town = async (x: number, y: number): Promise<{ tile: Tile; pack: AtlasPack }> => {
+/** Every town is made once, because each takes a second. */
+const towns = new Map<string, Promise<{ tile: Tile; pack: AtlasPack }>>();
+const town = (x: number, y: number): Promise<{ tile: Tile; pack: AtlasPack }> => {
   const tile = tileAt(x, y);
-  return { tile, pack: await inventTown(tile) };
+  const known = towns.get(tile.id) ?? inventTown(tile).then((pack) => ({ tile, pack }));
+  towns.set(tile.id, known);
+  return known;
 };
 const London = await town(2046, 1361);
 const [Madrid, North] = [await town(2005, 1543), await town(2200, 1100)];
@@ -22,10 +26,10 @@ const touchesBorder = (p: number[], { width, height }: Tile): boolean =>
 
 describe('the invented town', () => {
   it('is the same town every time, and another one next door', async () => {
-    expect(await inventTown(London.tile)).toEqual(London.pack);
+    expect(JSON.stringify(await inventTown(London.tile)) === JSON.stringify(London.pack)).toBe(true);
     const { pack: next } = await town(2047, 1361);
     expect(next.buildings.slice(0, 50)).not.toEqual(London.pack.buildings.slice(0, 50));
-  });
+  }, 60_000);
 
   it('is a valid pack in whole metres that says it is invented', () => {
     for (const { tile, pack } of [London, Madrid, North]) {
@@ -161,7 +165,7 @@ describe('the invented town', () => {
     const [upper, lower] = [await town(1501, 1563), await town(1501, 1564)];
     expect(border(upper.pack, 0)).toBeGreaterThan(5);
     expect(border(lower.pack, Math.round(lower.tile.height))).toBeGreaterThan(5);
-  });
+  }, 60_000);
 
   it('works for every latitude and stays small enough for a phone', async () => {
     for (const y of [0, 1, 300, 1109, 1110, 1700, 2048, 2500, 4095]) {

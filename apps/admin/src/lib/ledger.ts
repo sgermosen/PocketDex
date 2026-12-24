@@ -115,3 +115,16 @@ const RULES: Record<string, string> = {
   save: 'More in the save than anybody can have',
 };
 export const ruleName = (rule: string): string => RULES[rule] ?? spaced(rule);
+
+/** What the server has noted next to the rule. Some notes are only a code or a single word. */
+export function signalText({ rule, detail }: { rule: string; detail: string }): string {
+  switch (rule) {
+    case 'forged':
+    case 'malformed':
+      return `Command "${detail}"`;
+    case 'daily':
+      return `Too many ${detail}`;
+    default:
+      return title(detail);
+  }
+}

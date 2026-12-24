@@ -2,7 +2,6 @@
   "id": "grandmoth",
   "name": "Grandmoth",
   "memory": "Finds every lost thing except its own glasses.",
-  "detail": 1.115,
   "pal": { "a": "#cdb7a0", "b": "#8d6e97", "c": "#f3e4c8", "d": "#d98e73", "e": "#5c4a63" },
   "mat": "flock",
   "yaw": -16,

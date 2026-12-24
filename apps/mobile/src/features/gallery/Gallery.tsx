@@ -48,7 +48,14 @@ export function Gallery({ page, onBack }: { page?: string | undefined; onBack?: 
     <Page title={title} icon={icon} ground="paper" onBack={onBack} testID={`gallery-${id}`}>
       <View style={[styles.pages, { marginTop: insets.top ? 0 : SPACE.tiny }]}>
         {(Object.keys(PAGES) as GalleryPageId[]).map((one) => (
-          <IconButton key={one} icon={PAGES[one].icon} label={PAGES[one].title} held={one === id} onPress={() => setId(one)} size={48} />
+          <IconButton
+            key={one}
+            icon={PAGES[one].icon}
+            label={PAGES[one].title}
+            held={one === id}
+            onPress={() => setId(one)}
+            size={48}
+          />
         ))}
       </View>
       <Content first={detail} />
@@ -56,7 +63,9 @@ export function Gallery({ page, onBack }: { page?: string | undefined; onBack?: 
   );
 }
 
-const styles = StyleSheet.create({ pages: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' } });
+const styles = StyleSheet.create({
+  pages: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' },
+});
 
 export function GalleryScreen({ params }: { params: Screens['gallery'] }) {
   return <Gallery page={params?.page} onBack={nav.back} />;

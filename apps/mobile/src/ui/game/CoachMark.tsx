@@ -1,6 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { TIP } from '../icons/gestures.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Words } from '../text/Words.tsx';
@@ -20,7 +27,7 @@ export type Gesture =
 
 export interface CoachMarkProps {
   gesture: Gesture;
-  /** Where the finger starts, on the parent view. */
+  /** Where the finger starts, on a parent that is as wide as the screen. */
   at: { x: number; y: number };
   /** One short sentence below the hand. */
   text?: string;
@@ -41,7 +48,10 @@ export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProp
   const ms = (gesture.kind === 'path' ? gesture.ms : undefined) ?? LENGTH[gesture.kind];
   useEffect(() => {
     clock.value = 0;
-    clock.value = withDelay(250, withRepeat(withTiming(1, { duration: calm ? ms * 1.6 : ms, easing: Easing.linear }), -1));
+    clock.value = withDelay(
+      250,
+      withRepeat(withTiming(1, { duration: calm ? ms * 1.6 : ms, easing: Easing.linear }), -1),
+    );
   }, [ms, calm, clock]);
 
   // plain numbers for the UI thread
@@ -96,14 +106,24 @@ export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProp
     const edge = Math.min(1, t / 0.1, (1 - t) / 0.1);
     return {
       opacity: edge,
-      transform: [{ translateX: p.x - tip.x }, { translateY: p.y - tip.y + (press ? 0 : 10) }, { rotate: '-8deg' }, { scale: press ? 0.93 : 1 }],
+      transform: [
+        { translateX: p.x - tip.x },
+        { translateY: p.y - tip.y + (press ? 0 : 10) },
+        { rotate: '-8deg' },
+        { scale: press ? 0.93 : 1 },
+      ],
     };
   });
   const ring = useAnimatedStyle(() => {
     const t = clock.value;
     const p = place(t);
     const press = pressed(t);
-    const grow = kind === 'tap' ? Math.min(1, Math.max(0, (t - 0.3) / 0.35)) : kind === 'hold' ? Math.min(1, Math.max(0, (t - 0.16) / 0.68)) : 0.35;
+    const grow =
+      kind === 'tap'
+        ? Math.min(1, Math.max(0, (t - 0.3) / 0.35))
+        : kind === 'hold'
+          ? Math.min(1, Math.max(0, (t - 0.16) / 0.68))
+          : 0.35;
     return {
       opacity: kind === 'tap' ? (t > 0.3 ? 0.85 * (1 - grow) : 0) : press * 0.7,
       transform: [{ translateX: p.x - 34 }, { translateY: p.y - 34 }, { scale: 0.35 + grow * 0.9 }],
@@ -111,14 +131,24 @@ export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProp
   });
 
   return (
-    <View style={[styles.anchor, { left: at.x, top: at.y }]} pointerEvents="none" accessible accessibilityLabel={text ?? label ?? ''}>
+    <View
+      style={[styles.anchor, { left: at.x, top: at.y }]}
+      pointerEvents="none"
+      accessible
+      accessibilityLabel={text ?? label ?? ''}
+    >
       <Animated.View style={[styles.ring, ring]} />
       <Animated.View style={[styles.hand, hand]}>
         <Icon name="pointing-hand" size={size} />
       </Animated.View>
       {text ? (
         // the note stays on the screen, also when the hand is near the edge
-        <View style={[styles.note, { top: size, left: Math.min(width - EDGE - NOTE - at.x, Math.max(EDGE - at.x, -NOTE / 2)) }]}>
+        <View
+          style={[
+            styles.note,
+            { top: size, left: Math.min(width - EDGE - NOTE - at.x, Math.max(EDGE - at.x, -NOTE / 2)) },
+          ]}
+        >
           <Ink value={colours.ink}>
             <Words kind="strong" align="center">
               {text}
@@ -133,6 +163,26 @@ export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProp
 const styles = StyleSheet.create({
   anchor: { position: 'absolute', width: 0, height: 0 },
   hand: { position: 'absolute', left: 0, top: 0 },
-  ring: { position: 'absolute', left: 0, top: 0, width: 68, height: 68, borderRadius: 34, borderWidth: 5, borderColor: colours.honey, backgroundColor: 'rgba(255,214,120,0.35)' },
-  note: { position: 'absolute', width: NOTE, paddingHorizontal: SPACE.normal, paddingVertical: SPACE.small, borderRadius: 18, backgroundColor: colours.paperLight, borderWidth: 2, borderColor: colours.paperEdge, boxShadow: SHADOW.float },
+  ring: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 5,
+    borderColor: colours.honey,
+    backgroundColor: 'rgba(255,214,120,0.35)',
+  },
+  note: {
+    position: 'absolute',
+    width: NOTE,
+    paddingHorizontal: SPACE.normal,
+    paddingVertical: SPACE.small,
+    borderRadius: 18,
+    backgroundColor: colours.paperLight,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.float,
+  },
 });

@@ -35,7 +35,9 @@ it('reads the real rules', () => {
 
 describe('E1 and E2: no luck where it matters, and money never buys strength', () => {
   it('there is no such thing as a catch rate', () => {
-    expect(uses(/\b\w*(catch|capture|flee|escape|miss|fail|success|crit)\w*(rate|chance|odds|probability)\w*\b/gi)).toEqual([]);
+    expect(
+      uses(/\b\w*(catch|capture|flee|escape|miss|fail|success|crit)\w*(rate|chance|odds|probability)\w*\b/gi),
+    ).toEqual([]);
     expect(uses(/\b\w*(luck|jackpot|gacha|lootbox|loot|mysteryBox|pity)\w*\b/gi)).toEqual([]);
   });
 
@@ -61,7 +63,12 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
         steps.push(p.state.encounter!.mist);
       }
       const events = p.run({ type: 'purify.seal', quality: 0.1 });
-      return { steps, purified: only(events, 'purified').length, wallet: only(events, 'wallet'), xp: only(events, 'xp') };
+      return {
+        steps,
+        purified: only(events, 'purified').length,
+        wallet: only(events, 'wallet'),
+        xp: only(events, 'xp'),
+      };
     };
     const first = outcome('a', 1);
     for (let i = 0; i < 25; i++) expect(outcome(`somebody-${i}`, i * 77 + 3)).toEqual(first);
@@ -98,7 +105,8 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
     const p = new Play().outside();
     const before = strength(p.state, toy);
     const { wallet, xp, level } = p.state;
-    for (const o of toy.offers.filter((x) => x.price.currency === 'real')) p.run({ type: 'sys.purchase', offer: o.id, orderId: o.id });
+    for (const o of toy.offers.filter((x) => x.price.currency === 'real'))
+      p.run({ type: 'sys.purchase', offer: o.id, orderId: o.id });
     expect(strength(p.state, toy)).toEqual(before);
     expect(p.state).toMatchObject({ wallet, xp, level });
     expect(lightCap(p.state, p.now) - lightCap(new Play().state, p.now)).toBe(BALANCE.light.passCapBonus);
@@ -135,7 +143,8 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
   it('no field of the state counts days in a row or remembers an absence', () => {
     const fields = [...fieldsOf(rich().state)];
     expect(fields.length).toBeGreaterThan(100);
-    const forbidden = /streak|consecutive|inarow|combo|missed|absen|inactive|lastlogin|lastseen|lastvisit|loginday|daysaway|energy|lives|hunger|sad|decay|countdown|deadline/i;
+    const forbidden =
+      /streak|consecutive|inarow|combo|missed|absen|inactive|lastlogin|lastseen|lastvisit|loginday|daysaway|energy|lives|hunger|sad|decay|countdown|deadline/i;
     expect(fields.filter((f) => forbidden.test(f))).toEqual([]);
     expect(uses(/\b\w*(streak|consecutiveDay|loginBonus|loginReward|comeBack|daysMissed)\w*\b/gi)).toEqual([]);
   });
@@ -173,23 +182,44 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
     const { creatures, album, realms, xp, level, trails, pots, chime, boosts } = p.state;
     const waiting = p.state.personal.filter((x) => x.expiresAt > p.now + DAY);
     p.wait(30 * DAY).tick();
-    expect(p.state).toMatchObject({ creatures, album, realms, xp, level, trails, pots, chime, boosts, personal: waiting });
+    expect(p.state).toMatchObject({
+      creatures,
+      album,
+      realms,
+      xp,
+      level,
+      trails,
+      pots,
+      chime,
+      boosts,
+      personal: waiting,
+    });
   });
 });
 
 describe('E4 and E10: every outing ends, and nothing hurries anybody', () => {
   it('nothing on a shelf or a quest board has an end that somebody could count down', () => {
-    expect(uses(/\b\w*(countdown|endsAt|endsIn|expiresIn|timeLeft|hoursLeft|lastChance|limitedTime|flashSale|onlyToday|discount)\w*\b/gi)).toEqual([]);
+    expect(
+      uses(
+        /\b\w*(countdown|endsAt|endsIn|expiresIn|timeLeft|hoursLeft|lastChance|limitedTime|flashSale|onlyToday|discount)\w*\b/gi,
+      ),
+    ).toEqual([]);
     const types = code('content-types.ts');
     for (const name of ['OfferDef', 'QuestDef', 'EventDef', 'StageDef']) {
       const start = types.indexOf(`interface ${name} {`);
       expect(start, name).toBeGreaterThan(-1);
-      expect(types.slice(start, types.indexOf('\n}', start)), name).not.toMatch(/until|expires|ends|deadline|timer|hours|minutes|seconds/i);
+      expect(types.slice(start, types.indexOf('\n}', start)), name).not.toMatch(
+        /until|expires|ends|deadline|timer|hours|minutes|seconds/i,
+      );
     }
   });
 
   it('a festival has days, not hours, and comes back every year', () => {
-    for (const e of toy.events) expect(e.window).toEqual({ start: expect.stringMatching(/^\d\d-\d\d$/), end: expect.stringMatching(/^\d\d-\d\d$/) });
+    for (const e of toy.events)
+      expect(e.window).toEqual({
+        start: expect.stringMatching(/^\d\d-\d\d$/),
+        end: expect.stringMatching(/^\d\d-\d\d$/),
+      });
     const p = new Play({ now: '2026-12-24T10:00:00Z' });
     const boards: string[] = [];
     for (let year = 0; year < 3; year++) {
@@ -229,7 +259,13 @@ describe('losing is only a word', () => {
     p.set((s) => {
       s.realms['meadow']!.stage = 2;
       s.team = [addCreature(s, { speciesId: 'cozy', origin: 'wild', realm: 'meadow', now: p.now }).uid];
-      s.realms['meadow']!.stages['m-match'] = { goals: [100, 0], bonus: [], cleared: false, stars: 0, bonusClaimed: false };
+      s.realms['meadow']!.stages['m-match'] = {
+        goals: [100, 0],
+        bonus: [],
+        cleared: false,
+        stars: 0,
+        bonusClaimed: false,
+      };
     });
     const before = p.state;
     const events = p.run({ ...cheerOff(p, 'm-match'), actions: [] });
@@ -241,5 +277,10 @@ describe('losing is only a word', () => {
 
 it('the live settings cannot make the game forget its manners', () => {
   const wild = toyWith({ multipliers: { light: 1e9, buttons: 0, xp: -5, spawn: 1e9 } });
-  expect(wild.live.multipliers).toEqual({ light: BALANCE.live.max, buttons: BALANCE.live.min, xp: BALANCE.live.min, spawn: BALANCE.live.max });
+  expect(wild.live.multipliers).toEqual({
+    light: BALANCE.live.max,
+    buttons: BALANCE.live.min,
+    xp: BALANCE.live.min,
+    spawn: BALANCE.live.max,
+  });
 });

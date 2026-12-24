@@ -7,13 +7,17 @@ import { castMember } from './actors/cast.ts';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
 import { poseOf } from './camera/shots.ts';
+import { scaleFor, scaleWorlds } from './camera/world.ts';
 import { director } from './director.ts';
 import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
 import { loop } from './loop.ts';
+import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
 import { CampfireScene } from './scenes/CampfireScene.tsx';
 import { EncounterScene } from './scenes/EncounterScene.tsx';
+import { GlobeMapLayer } from './globe/MapLayer.tsx';
+import { GlobeScene } from './globe/GlobeScene.tsx';
 import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
@@ -23,6 +27,8 @@ function StageSet({ scene }: { scene: StageScene }) {
   switch (scene.kind) {
     case 'title':
       return <TitleScene scene={scene} />;
+    case 'globe':
+      return <GlobeScene scene={scene} />;
     case 'encounter':
       return <EncounterScene scene={scene} />;
     case 'showcase':
@@ -45,7 +51,8 @@ function answer(cue: StageCue): void {
       rig.shake(cue.strength);
       break;
     case 'confetti': {
-      const { target, distance } = rig.shot;
+      const { scale } = cameraNow;
+      const [target, distance] = [scaled(rig.shot.target, scale), rig.shot.distance * scale];
       burst({ recipe: CONFETTI, at: [target[0], target[1] - distance * 0.28, target[2]], height: distance * 0.24 });
       break;
     }
@@ -80,7 +87,10 @@ export function Root() {
     () =>
       loop.onFrame(({ dt }) => {
         const shot = rig.step(dt);
-        const pose = poseOf(shot, cameraNow.screen, director.store.getState().margins);
+        const scale = scaleFor(shot.distance);
+        cameraNow.scale = scale;
+        scaleWorlds(scale);
+        const pose = poseOf({ ...shot, target: scaled(shot.target, scale), distance: shot.distance * scale }, cameraNow.screen, director.store.getState().margins);
         cameraNow.position = pose.position;
         cameraNow.rotation = pose.rotation;
         place(camera, pose.position);
@@ -98,6 +108,7 @@ export function Root() {
     <ViroScene>
       <ViroGameLoop onUpdate={everyFrame} />
       <ViroCamera ref={camera} active fieldOfView={fov} />
+      {away ? null : <GlobeMapLayer visible={!covered && scene.kind === 'globe'} />}
       {away ? null : (
         <ViroNode key={visit} visible={!covered}>
           <StageSet scene={scene} />

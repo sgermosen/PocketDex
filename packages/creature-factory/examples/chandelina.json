@@ -3,7 +3,6 @@
   "name": "Chandelina",
   "extends": "candelina",
   "memory": "All the candles, all the voices, one big breath.",
-  "detail": 0.602,
   "pal": { "g": "#ffcf5a" },
   "parts": [
     { "id": "wing", "size": [0.66, 1.12], "rot": [-6, -16, -50] },

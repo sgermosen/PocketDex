@@ -46,7 +46,7 @@ export const globe: GlobeText = {
         /* wick */ 'Trajo todavía más viento. Yo animo desde aquí. Desde adentro de tu manga.',
       ],
       outro: [
-        /* wick */ '¡Las Prisitas se columpian en la cuerda! ¡Colgaron la P a secar y ahora son risitas! Y la corbata que olvidó el Conde nos está saludando.',
+        /* wick */ '¡Las Prisitas se columpian en la cuerda! ¡Colgaron la P a secar y ahora son risitas! Y el Conde olvidó la corbata. ¡Nos está saludando!',
       ],
     },
     'bw-05': {
@@ -66,7 +66,7 @@ export const globe: GlobeText = {
       match: 'Duelo a paso de caracol',
       intro: [
         /* hurry */ '¡Una carrera! ¡Por fin algo sensato! ¡Preparados, listos, ya!... ¿Por qué no sale nadie?',
-        /* rushling */ '¡Siguiente! ¡Siguiente! Sigui... oh. Tiene ojitos en dos palitos.',
+        /* rushling */ '¡Siguiente! ¡Siguiente! Sigui... oh. Tiene los ojitos en las antenas.',
       ],
       outro: [
         /* hurry */ '¡Cuatro horas para un metro! Yo tuve un caracol. Llegó en último lugar, y yo aplaudí hasta que... ¡No hay tiempo! ¡Me voy, me voy, me fui!',
@@ -142,6 +142,8 @@ export const globe: GlobeText = {
       trick: 'Cuac y clac',
     },
     shirtwheel: {
+      // camisa + salto (mortal)
+      name: 'Camisalto',
       moment: 'Nació un día de mucho viento, cuando una camisa mojada dio una voltereta en la cuerda y terminó abrazando a la vecina.',
       mischief: 'Saluda con las dos mangas a quien pasa, hasta que alguien le contesta.',
       gift: 'Te seca las lágrimas con la manga limpia. Con la otra, jamás.',
@@ -149,6 +151,8 @@ export const globe: GlobeText = {
       trick: 'Vuelta al tendedero',
     },
     linenoceros: {
+      // sábana, sabana + rinoceronte
+      name: 'Sabanoceronte',
       moment: 'Nació cuando dos personas intentaron doblar una sábana con elástico. Ganó la sábana. Las encontraron adentro, riéndose.',
       // sabana (savannah) and sábana (bed sheet)
       mischief: 'Cruza el jardín como un rinoceronte de la sabana y te cae encima como lo que es: una sábana.',
@@ -189,6 +193,8 @@ export const globe: GlobeText = {
       trick: 'Ducha sorpresa',
     },
     wateringo: {
+      // regar + flamenco. The first half of "Wateringo" is a toilet in Spain.
+      name: 'Regamenco',
       moment: 'Nació el día en que la persona más pequeña de la casa regó los tomates, sus dos zapatos y a un tío que dormía la siesta.',
       mischief: 'Te riega los pies y cada mañana revisa si ya creciste.',
       gift: 'Sabe quién necesita una gotita y quién la regadera entera.',
@@ -277,7 +283,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the mud kitchen
     mudumpling: {
-      moment: 'Nació en la cocina de barro, cuando una persona adulta probó la sopa, dijo "¡mmm!" y le sirvieron otro plato.',
+      moment: 'Nació en la cocina de barro, cuando alguien probó la sopa por educación, dijo "¡mmm!" y le sirvieron otro plato.',
       mischief: 'Sale limpito del baño. Le dura cuatro segundos.',
       gift: 'Cocina para ti en los días grises. Solo tienes que decir: "¡Mmm!".',
       askTogether: '¿Qué te comiste una vez solo por cariño?',
@@ -318,7 +324,7 @@ export const globe: GlobeText = {
     },
     zuccolosso: {
       moment: 'Nació después de la sopa de calabacín, el pastel de calabacín y el helado de calabacín, cuando los vecinos se escondieron detrás del sofá.',
-      mischief: 'Se pone un lazo, toca el timbre y jura que es un regalo.',
+      mischief: 'Se pone un lazo, toca el timbre y se hace pasar por regalo.',
       gift: 'Alcanza para toda la calle. Y para la calle de al lado también.',
       askTogether: '¿Qué tenemos de sobra, y a quién le gustaría un poco?',
       trick: '¡Llévate otro!',
@@ -376,6 +382,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     carrotango: {
+      // zanahoria + tango. In "Carrotango" a child hears a car that dances.
+      name: 'Zanatango',
       moment: 'Nació cuando salió de la tierra una zanahoria con dos piernas. Le pusieron nombre, y ya nadie se la pudo comer.',
       mischief: 'Se escapa de la ensalada bailando, un minuto antes de la cena.',
       gift: 'Baila contigo aunque tengas dos pies izquierdos. Los suyos son los dos anaranjados.',

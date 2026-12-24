@@ -86,7 +86,7 @@ export interface Formant {
 const f = (hertz: number, width: number, decibels: number): Formant => ({ hertz, width, level: 10 ** (decibels / 20) });
 
 /** Resonances of a grown-up throat for soft vowels. Smaller creatures multiply the frequencies. */
-export const VOWELS = {
+const VOWELS = {
   oo: [f(320, 70, 0), f(760, 90, -7), f(2400, 150, -20), f(3300, 200, -24)],
   oh: [f(430, 80, 0), f(830, 100, -5), f(2500, 150, -16), f(3350, 200, -19)],
   ah: [f(740, 100, 0), f(1180, 110, -3), f(2700, 160, -8), f(3500, 200, -10)],

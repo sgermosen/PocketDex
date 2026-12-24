@@ -78,7 +78,10 @@ export const controls = {
   },
   stop: (): void => simulation.stop(),
   turn: (heading: number): void => simulation.turn(heading),
-  /** Changes the way to walk. For guests it is allowed first, as a grown-up would do in the parent area. */
+  /**
+   * Changes the way to walk. For guests it is allowed first, as a grown-up would do in the parent area. 'gps' also
+   * needs a globe with its map: await place() before.
+   */
   move(mode: WalkMode): Promise<void> {
     const { modes } = useGame.getState().player.safety;
     if (!modes[mode])
@@ -172,7 +175,7 @@ export const controls = {
   /** Everything a test may want to look at, as plain data. */
   state() {
     const { phase, player, sync } = useGame.getState();
-    const { mode, pos, headingDeg, moving, outside, tooFast, near, wells, sensors, map } = useWorld.getState();
+    const { mode, pos, headingDeg, moving, outside, tooFast, calm, near, wells, sensors, map } = useWorld.getState();
     const { status, role, playerId, problem, family, approvals } = useSession.getState();
     const { settings, region, locale, parentUntil } = useDevice.getState();
     const metresTo = (to: { x: number; y: number }): number => Math.round(distance(pos, to));
@@ -192,6 +195,7 @@ export const controls = {
         moving,
         outside,
         tooFast,
+        calm,
         map: map
           ? { radiusM: map.radiusM, places: map.places.length, roads: map.roads.length, attribution: map.attribution }
           : null,

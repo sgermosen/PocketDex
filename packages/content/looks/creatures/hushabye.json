@@ -1,0 +1,46 @@
+{
+  "id": "hushabye",
+  "name": "Hushabye",
+  "memory": "The very first lullaby. Nobody remembers the words, everybody remembers the voice.",
+  "pal": { "a": "#2f3580", "b": "#ffe9a8", "c": "#6a5fc0", "d": "#f4c45c", "e": "#9fb7f2" },
+  "mat": "vinyl",
+  "yaw": -12,
+  "life": { "float": 0.16, "speed": 0.75, "hop": 0.2, "breath": 1.4 },
+  "parts": [
+    {
+      "use": "moon", "id": "cradle", "bone": "root", "at": [0, 0.56, 0], "size": 1.34, "fat": 1.1, "turn": 90,
+      "c": ["d", "b"], "mat": "ember"
+    },
+    {
+      "use": "cloud", "id": "pillow", "bone": "root", "at": [0.02, -0.16, 0.02], "size": [0.56, 0.2, 0.4], "n": 8,
+      "c": ["e", "e+50", 0.1, 0.8]
+    },
+    {
+      "id": "torso", "shape": "ball", "r": [0.36, 0.38, 0.32], "at": [0, 0.56, 0.04], "c": ["a", "a+8"],
+      "paint": [{ "p": "stars", "c": "b", "haze": "c", "n": 70, "size": 1.25 }]
+    },
+    {
+      "id": "body", "shape": "ball", "r": [0.46, 0.4, 0.4], "sq": [2.2, 2.2], "at": [0, 1.08, 0.06],
+      "c": ["a", "a+10"], "paint": [{ "p": "stars", "c": "b", "haze": "c", "n": 80, "v": [0.42, 1], "size": 1.25 }]
+    },
+    { "use": "earRound", "r": 0.16, "c": "a+4", "inner": "c+20" },
+    { "use": "snout", "size": 0.29, "c": "e+30", "nose": "a-10" },
+    {
+      "use": "arm", "on": { "at": "shoulder", "p": "torso" }, "len": 0.26, "r": 0.085, "c": "a+4", "up": -24,
+      "fwd": 46
+    },
+    { "use": "paw", "x": 0.25, "y": 0.34, "z": 0.4, "r": [0.14, 0.15, 0.1], "c": "a+6", "pad": "e" },
+    {
+      "id": "mobile", "at": [0.7, 1, 0.06], "move": ["dangle", 8, 0.4],
+      "parts": [
+        { "shape": "tube", "path": [[0, 0, 0], [0.02, -0.16, 0.01], [0, -0.3, 0.02]], "r": 0.01, "c": "b" },
+        { "use": "star", "at": [0, -0.4, 0.02], "rot": [0, 0, 8], "size": 0.22, "c": "b" }
+      ]
+    }
+  ],
+  "face": {
+    "on": ["body", "snout"], "y": 1.1, "eye": { "kind": "sleepy", "size": 0.145, "ink": "#1a1a45", "glow": "#9f8bff" },
+    "skin": "a+6", "mouth": "tiny", "mouthY": -0.22, "happy": "yawn", "blush": "#c77fd0"
+  },
+  "pose": { "head": [2, 0, 7] }
+}

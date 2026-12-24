@@ -19,6 +19,9 @@ const POINT_M = 6;
 const ROUND_M = 2;
 const ARRIVED_M = 1.5;
 const MAX_TICK_MS = 1000;
+/** A figure that has not come closer after a way this long is caught somewhere: it stands still. */
+const PATIENCE_M = 150;
+const CLOSER_M = 5;
 
 export class StrollWalker {
   private readonly ground: Ground;
@@ -26,7 +29,8 @@ export class StrollWalker {
   private pos: Vec2;
   private headingDeg = 0;
   private track: Track | null = null;
-  private slider: { slider: Slider; to: Vec2; left: number } | null = null;
+  /** Where no road leads. `best` = how close it has come, `left` = metres before it gives up. */
+  private slider: { slider: Slider; to: Vec2; best: number; left: number } | null = null;
 
   constructor(map: GlobeMap, start: Vec2) {
     this.ground = groundOf(map);
@@ -49,10 +53,10 @@ export class StrollWalker {
     const line: Route = { p: [this.pos.x, this.pos.y, to.x, to.y], cls: [OFF_ROAD] };
     const open = this.isOpen(this.pos, to);
     const route = open && d < STRAIGHT_M ? null : routeBetween(this.ground, this.pos, to);
-    if (route && !(open && this.isMeadow() && lengthOf(route.p) > d * 1.35))
+    if (route && !(open && this.ground.openLand && lengthOf(route.p) > d * 1.35))
       this.track = new Track(pavement(this.ground, route));
     else if (open) this.track = new Track(line.p);
-    else this.slider = { slider: new Slider(this.ground, this.pos), to, left: d * 3 + 40 };
+    else this.slider = { slider: new Slider(this.ground, this.pos), to, best: d, left: PATIENCE_M };
   }
 
   stop(): void {
@@ -74,16 +78,15 @@ export class StrollWalker {
       const { slider, to } = this.slider;
       slider.move(headingOf(to.x - this.pos.x, to.y - this.pos.y), Math.min(way, distance(this.pos, to)), false);
       this.pos = { ...slider.pos };
-      this.slider.left -= way;
-      if (this.slider.left <= 0 || distance(this.pos, to) < ARRIVED_M) this.slider = null;
+      const away = distance(this.pos, to);
+      const closer = away < this.slider.best - CLOSER_M;
+      if (closer) this.slider.best = away;
+      this.slider.left = closer ? PATIENCE_M : this.slider.left - way;
+      if (this.slider.left <= 0 || away < ARRIVED_M) this.slider = null;
     }
     const meters = distance(before, this.pos);
     if (meters > 0.01) this.headingDeg = headingOf(this.pos.x - before.x, this.pos.y - before.y);
     return this.steps.make(this.pos, this.headingDeg, meters, ms, false);
-  }
-
-  private isMeadow(): boolean {
-    return !this.ground.map.attribution;
   }
 
   /** No house, water or road for cars in between. */

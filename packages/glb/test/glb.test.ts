@@ -53,6 +53,32 @@ describe('glb', () => {
     expect(json.accessors![0]!.max).toEqual([1, 2, 0]);
   });
 
+  it('stores an array that is used twice only once and writes only the samplers that are used', () => {
+    const doc = sample();
+    const part = doc.meshes[0]!.parts[0]!;
+    doc.meshes.push({ name: 'mask', parts: [{ ...part, uvs: new Float32Array([0, 0, 0.5, 0, 0, 0.5]) }] });
+    const { json } = splitGlb(writeGlb(doc));
+    const [first, second] = json.meshes!.map((m) => m.primitives[0]!);
+    expect(second!.attributes.POSITION).toBe(first!.attributes.POSITION);
+    expect(second!.indices).toBe(first!.indices);
+    expect(second!.attributes.TEXCOORD_0).not.toBe(first!.attributes.TEXCOORD_0);
+    expect(json.samplers).toHaveLength(1);
+    doc.textures.push({ name: 'tiles', mime: 'image/png', data: new Uint8Array([9]), wrap: 'repeat' });
+    expect(readGlb(writeGlb(doc)).textures.map((t) => t.wrap)).toEqual(['clamp', 'repeat']);
+  });
+
+  it('keeps turns precise although they take only half the space', () => {
+    const doc = sample();
+    const turn = [0.1, -0.2, 0.3, Math.sqrt(1 - 0.14)];
+    doc.animations[0]!.channels[0]!.values.set(turn);
+    const { json } = splitGlb(writeGlb(doc));
+    expect(json.accessors![json.animations![0]!.samplers[0]!.output]).toMatchObject({ componentType: 5122, normalized: true });
+    const again = readGlb(writeGlb(doc)).animations[0]!.channels[0]!.values;
+    turn.forEach((v, i) => {
+      expect(again[i]).toBeCloseTo(v, 4);
+    });
+  });
+
   it('recolours by material name', () => {
     const red = recolour(sample(), { skin: '#ff0000', hair: '#00ff00' });
     expect(red.materials[0]!.baseColor).toEqual([1, 0, 0, 1]);

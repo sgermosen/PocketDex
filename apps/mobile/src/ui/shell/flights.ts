@@ -59,7 +59,8 @@ const measured = (view: Place): Promise<Spot | null> =>
     view.measureInWindow((x, y, width, height) => done(width > 0 ? { x: x + width / 2, y: y + height / 2 } : null));
   });
 
-export const piecesFor = (amount: number): number => Math.max(1, Math.min(HANDFUL, Math.round(amount <= 5 ? amount : 4 + Math.log2(amount / 5))));
+export const piecesFor = (amount: number): number =>
+  Math.max(1, Math.min(HANDFUL, Math.round(amount <= 5 ? amount : 4 + Math.log2(amount / 5))));
 
 /** by: 1 = these groups have taken off, -1 = they will never arrive. */
 const count = (groups: readonly Reward[], by: 1 | -1): void => {
@@ -128,7 +129,15 @@ async function takeOff(groups: readonly Reward[], from?: Spot): Promise<void> {
   const flying = groups.flatMap((group, order): FlyingThing[] => {
     const at = spots[order];
     if (!at) return [];
-    return Array.from({ length: piecesFor(group.amount) }, (_, turn) => ({ id: nextId++, icon: group.icon, to: group.to, from: start, at, turn: turn + order * 2, first: turn === 0 }));
+    return Array.from({ length: piecesFor(group.amount) }, (_, turn) => ({
+      id: nextId++,
+      icon: group.icon,
+      to: group.to,
+      from: start,
+      at,
+      turn: turn + order * 2,
+      first: turn === 0,
+    }));
   });
   count(
     groups.filter((_, order) => !spots[order]),
@@ -141,6 +150,8 @@ export function landed(thing: FlyingThing): void {
   useFlights.setState((state) => ({
     flying: state.flying.filter((one) => one.id !== thing.id),
     arrived: { ...state.arrived, [thing.to]: (state.arrived[thing.to] ?? 0) + 1 },
-    ...(thing.first ? { onTheWay: { ...state.onTheWay, [thing.to]: Math.max(0, (state.onTheWay[thing.to] ?? 1) - 1) } } : {}),
+    ...(thing.first
+      ? { onTheWay: { ...state.onTheWay, [thing.to]: Math.max(0, (state.onTheWay[thing.to] ?? 1) - 1) } }
+      : {}),
   }));
 }

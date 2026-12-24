@@ -2,6 +2,7 @@
  * The stand-in for the server has to be as strict as the contract. Otherwise a console that works in front of it would
  * say nothing about the real one.
  */
+import { content } from '@game/content';
 import type { AdminRole, Grant, Page } from '@game/core';
 import { ADMIN_ACCESS, ADMIN_ROLES, adminMay, DAY, HEADERS, MINUTE } from '@game/core';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +10,7 @@ import type { GuardedRoute } from '../src/api/context.tsx';
 import type { Failure } from '../src/api/failure.ts';
 import { signedHeaders } from '../src/api/sign.ts';
 import { oneTimeCode } from './fake/totp.ts';
+import { applyCommand } from './fake/world.ts';
 import { createFakeServer } from './fake-server.ts';
 import type { Console } from './support/console.ts';
 import { CODE, emailOf, failureOf, openConsole, PASSWORD } from './support/console.ts';
@@ -177,16 +179,33 @@ describe('gifts and refunds', () => {
     expect(await failureOf(approve())).toMatchObject({ kind: 'notFound' });
   });
 
-  it('a refund works once and only for orders that were paid', async () => {
+  it('a refund takes the content back once and works only for orders that were paid', async () => {
     const { client, server, signIn } = openConsole();
     await signIn('support');
     const refund = (id: string) =>
       client.call('POST /admin/api/orders/:id/refund', { params: { id }, body: { reason: 'Bought twice' } });
-    const { id } = server.store.orders.find((o) => o.status === 'granted')!;
-    expect(await refund(id)).toMatchObject({ id, status: 'refunded' });
-    expect(await failureOf(refund(id))).toMatchObject({ kind: 'conflict' });
+    const order = server.store.orders.find((o) => o.status === 'granted')!;
+    const player = server.store.players.find((p) => p.state.id === order.forPlayerId)!;
+    const { grants } = content.allOffersById.get(order.offerId)!;
+    // Made-up players do not always still have what they have bought.
+    applyCommand(player, { type: 'sys.grant', grants, reason: 'test' }, server.store.now(), server.store.live);
+    const before = player.state;
+    expect(await refund(order.id)).toMatchObject({ id: order.id, status: 'refunded' });
+    const after = player.state;
+    expect(after).not.toEqual(before);
+    expect(await refund(order.id)).toMatchObject({ id: order.id, status: 'refunded' });
+    expect(player.state).toBe(after);
     const failed = server.store.orders.find((o) => o.status === 'failed')!;
     expect(await failureOf(refund(failed.id))).toMatchObject({ kind: 'conflict' });
+  });
+
+  it('a refund also works when the player has left the game', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const order = server.store.orders.find((o) => o.status === 'granted')!;
+    order.forPlayerId = '';
+    const request = { params: { id: order.id }, body: { reason: 'Account deleted' } };
+    expect(await client.call('POST /admin/api/orders/:id/refund', request)).toMatchObject({ status: 'refunded' });
   });
 });
 
@@ -231,6 +250,22 @@ describe('data', () => {
       client.call('GET /admin/api/risk'),
     ]);
     expect(JSON.stringify(replies)).not.toMatch(/"(lat|lng|lon|latitude|longitude|position|coords|street|address)"/i);
+  });
+
+  it('makes sense: nothing happens before an account exists or in the future', () => {
+    const { store } = createFakeServer();
+    const now = store.now();
+    for (const p of store.players) {
+      const times = [...p.signals, ...p.ledger, ...Object.values(p.state.creatures).map((c) => ({ at: c.metAt }))];
+      for (const { at } of times) {
+        expect(at).toBeGreaterThanOrEqual(p.createdAt);
+        expect(at).toBeLessThanOrEqual(now);
+      }
+    }
+    for (const order of store.orders) {
+      const { createdAt } = store.players.find((p) => p.state.id === order.forPlayerId)!;
+      expect(order.createdAt).toBeGreaterThanOrEqual(createdAt);
+    }
   });
 
   it('is the same every time, so that pictures can be compared', () => {

@@ -1,7 +1,7 @@
 /** Ledger, devices and signals of one player. */
 import type { AdminPlayerDetail } from '@game/core';
 import { dateTime, dayOf, signed } from '../../lib/format.ts';
-import { currencyName, reasonName, ruleName } from '../../lib/ledger.ts';
+import { currencyName, reasonName, ruleName, signalText } from '../../lib/ledger.ts';
 import { Badge } from '../../ui/badge.tsx';
 import { Card } from '../../ui/card.tsx';
 import { Id } from '../../ui/copy.tsx';
@@ -81,7 +81,7 @@ export const DeviceList = ({ player }: { player: AdminPlayerDetail }) => (
 const SIGNALS: ReadonlyArray<Column<Signal>> = [
   { key: 'when', title: t.when, time: true, cell: (s) => dateTime(s.at) },
   { key: 'rule', title: t.rule, cell: (s) => <span className="strong">{ruleName(s.rule)}</span> },
-  { key: 'detail', title: t.detail, cell: (s) => <span className="wrap-anywhere">{s.detail}</span> },
+  { key: 'detail', title: t.detail, cell: (s) => <span className="wrap-anywhere">{signalText(s)}</span> },
   { key: 'points', title: t.points, number: true, cell: (s) => `+${s.points}` },
 ];
 

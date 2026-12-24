@@ -23,14 +23,18 @@ ARG ASSET_PUBLIC_KEY=
 RUN VITE_ASSET_KEY=$ASSET_PUBLIC_KEY npm run build && mkdir -p build/assets
 
 # ---------------------------------------------------------------- Node without npm and yarn: smaller, fewer security alarms
-FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS slim
-RUN rm -rf /opt/yarn-* /usr/local/lib/node_modules /usr/local/include /usr/local/share \
-      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
- && install -d -o node -g node /data
+# Nothing runs here on the processor of the image, so an Intel machine can build for ARM without pretending to be one.
+FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS node
+FROM --platform=$BUILDPLATFORM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS slim
+COPY --from=node / /image
+RUN cd /image \
+ && rm -rf opt/yarn-* usr/local/lib/node_modules usr/local/include usr/local/share \
+      usr/local/bin/npm usr/local/bin/npx usr/local/bin/corepack usr/local/bin/yarn usr/local/bin/yarnpkg \
+ && install -d -o node -g node data
 
 # ---------------------------------------------------------------- the image
 FROM scratch
-COPY --from=slim / /
+COPY --from=slim /image /
 WORKDIR /app
 COPY --from=build /app/package.json /app/brand.json /app/LICENSE ./
 COPY --from=build /app/build/assets build/assets

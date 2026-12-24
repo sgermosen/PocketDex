@@ -7,7 +7,9 @@
  *   grammar is in a hurry. When he is sad, the line breaks off.
  * - His helpers are "las Prisitas". When they play, the P falls off and only "risitas" (giggles) are left.
  * - Quotes: a capital letter after a colon, a small one inside the sentence, the full stop after the closing mark.
- * - A new name only where a child would miss the joke or could not say the old one. At most one in six, with the pun beside it.
+ * - A new name only where a child would miss the joke or could not say the old one. At most one in four, with the pun beside it.
+ * - "Una persona adulta" sounds like a form to fill in. Say what is seen: "alguien de pies grandes", "quien leía el cuento".
+ * - Words with a rude cousin somewhere stay out, however innocent they look: palito, bolita (except for rice), pija-, chorrito.
  */
 import type { GlobeText } from '../translate.ts';
 
@@ -42,7 +44,7 @@ export const globe: GlobeText = {
       outro: [/* wick */ '¡Una semilla de sueño! Para abrirse tiene que caminar. Como no tiene pies... ¡usa los tuyos!'],
     },
     'ch-04': {
-      title: 'Pijamigos',
+      title: '¡Pijamada!',
       match: 'Duelo en pijama',
       intro: [
         /* hurry */ '¿En pijama a estas horas? ¡Prisitas! ¡Enséñenles lo que es tener prisa!',
@@ -112,7 +114,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the odd sock
     soxolo: {
       moment: 'Nació la mañana en que el calcetín izquierdo se fue solito a ver el mundo.',
-      mischief: 'Esconde un calcetín de cada par y pone cara de "yo no fui".',
+      mischief: 'Esconde un calcetín de cada par y luego te ayuda a buscarlo.',
       gift: 'Te calienta el pie izquierdo, luego el derecho, y luego grita: "¡Cambio!".',
       askTogether: '¿Qué es lo más gracioso que has perdido?',
       trick: 'Patín de calcetín',
@@ -127,7 +129,7 @@ export const globe: GlobeText = {
     pairadise: {
       moment: 'Nació en el fondo de la canasta de la ropa, cuando un calcetín perdido encontró a su media naranja.',
       mischief: 'Te ata un zapato con el otro para que nunca se separen.',
-      gift: 'Enrolla a dos personas en una sola bolita, bien calentita.',
+      gift: 'Enrolla a dos personas en un solo ovillo, bien calentito.',
       askTogether: '¿A quién te alegra siempre volver a ver?',
       trick: '¡Por fin juntos!',
     },
@@ -161,7 +163,7 @@ export const globe: GlobeText = {
       mischief: 'Manda a dormir a los despertadores. Hasta a los de la casa de al lado.',
       gift: 'Tararea bajito hasta que la mañana se pone suavecita.',
       askTogether: '¿Cuál es tu truco para despertarte de buen humor?',
-      trick: 'Hacerse bolita',
+      trick: 'Hacerse un ovillo',
     },
     duvetta: {
       moment: 'Nació cuando alguien llegó a desayunar arrastrando el edredón entero, como una reina con su capa.',
@@ -180,11 +182,13 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ under the bed
     undabed: {
+      // submarino + cama
+      name: 'Subcamarino',
       moment: 'Nació debajo de una cama, la noche en que un pie que colgaba se escondió a toda velocidad.',
       mischief: 'Colecciona pantuflas, porque dan menos miedo que los pies.',
       gift: 'Mira debajo de la cama antes que tú y levanta el pulgar.',
       askTogether: '¿Qué te ayuda cuando está oscuro?',
-      trick: 'Dos ojitos',
+      trick: 'Ojitos de periscopio',
     },
     creakle: {
       moment: 'Nació del tercer escalón, el chismoso, ese que siempre te delata.',
@@ -196,7 +200,7 @@ export const globe: GlobeText = {
     boogentle: {
       moment: 'Nació cuando alguien de cinco años le dijo a la cosa del armario: "Te puedes quedar, pero pórtate bien".',
       mischief: 'Dice "¡bu!" y enseguida: "Perdón, ¿fue muy fuerte?".',
-      gift: 'Se sienta junto a tu cama y te acompaña a tener miedo, hasta que a nadie le queda.',
+      gift: 'Se sienta junto a tu cama y tiene miedo contigo, hasta que a nadie le queda.',
       askTogether: '¿Qué te daba miedo antes y ahora ya no?',
       trick: 'Bu con cariño',
     },
@@ -233,7 +237,7 @@ export const globe: GlobeText = {
       trick: 'Nube de plumas',
     },
     pillowallop: {
-      moment: 'Nació cuando la persona más pequeña ganó la fiesta de almohadas. Nadie más podía parar de reír.',
+      moment: 'Nació cuando ganó la persona más pequeña, porque el resto ya no podía levantarse de la risa.',
       mischief: 'Ensaya su gran almohadazo justo al lado del jarrón bueno.',
       gift: 'Te enseña a reír con toda la barriga.',
       askTogether: '¿Cuándo fue la última vez que lloraste de risa?',
@@ -285,7 +289,7 @@ export const globe: GlobeText = {
     lampkin: {
       moment: 'Nació de una pregunta bajita: "¿Me dejas la luz encendida? ¿Solo un poquito?".',
       mischief: 'Se enciende a las 3 de la mañana para ver si falta alguien.',
-      gift: 'Hace la oscuridad un pasito más pequeña.',
+      gift: 'Encoge la oscuridad. Solo un pasito, pero se nota.',
       askTogether: '¿Cuál es tu luz favorita de la casa?',
       trick: 'Lucecita',
     },
@@ -308,7 +312,7 @@ export const globe: GlobeText = {
     ouchitect: {
       // ¡ay! + arquitecto
       name: 'Ayquitecto',
-      moment: 'Nació cuando una persona adulta pisó un bloque, saltó en un pie, no dijo ni "ay" y se sentó a ayudar con la torre.',
+      moment: 'Nació cuando alguien de pies grandes pisó un bloque, saltó en un pie, no dijo ni "ay" y se sentó a ayudar con la torre.',
       mischief: 'Solo construye por donde pasa la gente.',
       gift: 'Diseña torres tan buenas que nadie quiere desarmarlas.',
       askTogether: 'Si pudieras hacernos un cuarto nuevo, ¿qué habría dentro?',
@@ -344,6 +348,8 @@ export const globe: GlobeText = {
       trick: 'Mordisquito',
     },
     midnibble: {
+      // medianoche + ñam
+      name: 'Medianoñam',
       moment: 'Nació cuando dos personas se encontraron a medianoche frente al refrigerador y las dos dijeron que solo querían agua.',
       mischief: 'Abre el refrigerador solo para mirar la lucecita.',
       gift: 'Convierte una noche sin sueño en un pequeño picnic.',
@@ -353,6 +359,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     couchameleon: {
+      // sofá + camaleón
+      name: 'Sofamaleón',
       moment: 'Nació entre los cojines del sofá, al lado de una moneda, una miga y el control remoto.',
       mischief: 'Es igualito al sofá, hasta que te sientas encima.',
       gift: 'Devuelve lo que perdiste. Hoy no, pero algún día.',

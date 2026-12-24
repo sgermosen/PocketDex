@@ -246,15 +246,15 @@ Put the whole folder into the vault, then delete it from the computer. `ASSET_PR
 
 ### 3.6 Everything else
 
-| What                               | Where                                                                                                                             | Put it into                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                       |
-| **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                         |
-| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM` |
-| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                    |
-| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above                                                                         |
-|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `ASSET_PUBLIC_KEY`: from 3.5                       |
-| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                          |
+| What                               | Where                                                                                                                             | Put it into                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                         |
+| **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
+| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
+| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                      |
+| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
+|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
+| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                            |
 
 ## 4. Build and submit the apps
 
@@ -268,9 +268,10 @@ Put the whole folder into the vault, then delete it from the computer. `ASSET_PR
 
 ### Way A: GitHub
 
-1. Fill the environment `stores` (3.2, 3.3).
+1. Fill the environment `stores` (3.2, 3.3, 3.6).
 2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps and sends nothing.
 3. The same with _send_. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
+   Your own team may see drafts of the legal texts. For every other track, and for people outside in TestFlight, they have to be approved (6.4).
 4. **The very first Android upload** may have to be made by hand: download `android-bundle` from the run and drop it into
    _Play Console → Testing → Internal testing → Create new release_.
 5. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
@@ -283,6 +284,7 @@ The step from the test track to everybody is always made by a person in the cons
 
 ```bash
 npm ci && npm run assets && node tools/bundle-assets.mjs
+npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
 export BUILD_NUMBER=2                                      # higher every time: the stores never take a number twice
 export EXPO_PUBLIC_API_URL=https://play.example.com EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT=123456789012
@@ -317,7 +319,7 @@ android.injected.signing.key.password=...
    your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
 
    ```bash
-   npm run assets && node tools/bundle-assets.mjs
+   npm run assets && node tools/bundle-assets.mjs && npm run legal -- --release
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
    printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' >> .easignore
    cd apps/mobile
@@ -437,6 +439,7 @@ Privacy notice, terms, "delete your account" and the others come from [`docs/leg
 2. `node infra/pages.mjs` creates `infra/operator.env`, the **only** place for your real name and address. Fill it in; Git ignores it.
    [What each line means](legal/README.md#3-placeholders).
 3. `node infra/pages.mjs` again writes the pages to `infra/site`. No Node on the machine? Do it on your laptop and copy the folder.
+4. The app shows the same texts. They are built into it (section 4), so a changed text also needs a new version of the app.
 
 | Page                                       | Address                                                        | Who asks for it          |
 | ------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
@@ -470,7 +473,7 @@ For the first launch. What has to be true for **every** version is in the [relea
 - [ ] The console opens only from your network. Every person has an own account with a one-time code
 - [ ] Mails to Gmail, Outlook and iCloud arrive, not in spam
 - [ ] Privacy, terms and "delete your account" open on a phone in both languages, and nobody finds `{{` in them
-- [ ] Maps of the launch countries are prepared; the map service answers
+- [ ] The map service has read the launch countries: a globe in two towns of each shows the real streets. `ATLAS_PROVIDER` is **not** `synthetic`
 - [ ] Store pages, age rating and privacy forms as in [`docs/store`](store/README.md), sent for review **three weeks** before the day
 
 **Rules with a date** (looked up on 24 December 2026, look again before you submit)
@@ -525,12 +528,12 @@ sh infra/stack.sh production up -d --no-deps caddy
 
 They never stand in this repository.
 
-| What                                                          | Where it goes                            | List                                                         |
-| ------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
-| Name, address, phone, representatives, companies that help us | `infra/operator.env`                     | [Legal texts, section 3](legal/README.md#3-placeholders)     |
-| Contact and demo family for the store testers                 | Only in the two consoles                 | [Store documents, section 1](store/README.md#1-placeholders) |
-| Domain, mail sender, store numbers                            | `infra/production.env`                   | [`production.env.example`](../infra/production.env.example)  |
-| Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault | Section [3](#3-accounts-and-credentials)                     |
+| What                                                          | Where it goes                                             | List                                                         |
+| ------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
+| Name, address, phone, representatives, companies that help us | `infra/operator.env`, and GitHub `stores`: `OPERATOR_ENV` | [Legal texts, section 3](legal/README.md#3-placeholders)     |
+| Contact and demo family for the store testers                 | Only in the two consoles                                  | [Store documents, section 1](store/README.md#1-placeholders) |
+| Domain, mail sender, store numbers                            | `infra/production.env`                                    | [`production.env.example`](../infra/production.env.example)  |
+| Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault                  | Section [3](#3-accounts-and-credentials)                     |
 
 ## What could not be checked here
 

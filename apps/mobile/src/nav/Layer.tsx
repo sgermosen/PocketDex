@@ -26,7 +26,8 @@ export interface LayerProps {
   front: boolean;
 }
 
-export const showsHud = (def: ScreenDef | undefined): boolean => def !== undefined && (def.hud ?? def.tab !== undefined) !== false;
+export const showsHud = (def: ScreenDef | undefined): boolean =>
+  def !== undefined && (def.hud ?? def.tab !== undefined) !== false;
 
 const goHome = (): void => nav.reset(HOME);
 
@@ -61,10 +62,14 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       else if (!sheet) moves.gone(key);
     };
     // the old screen goes quickly, the new one comes a blink later: two pages of text never lie on each other
-    const way = withTiming(shown || (sheet && leaving) ? 1 : 0, { duration: shown ? 300 : 190, easing: Easing.out(Easing.quad) }, (finished) => {
-      'worklet';
-      if (finished) scheduleOnRN(arrived);
-    });
+    const way = withTiming(
+      shown || (sheet && leaving) ? 1 : 0,
+      { duration: shown ? 300 : 190, easing: Easing.out(Easing.quad) },
+      (finished) => {
+        'worklet';
+        if (finished) scheduleOnRN(arrived);
+      },
+    );
     here.value = shown && !sheet ? withDelay(70, way) : way;
   }, [shown, leaving, sheet, key, here]);
 
@@ -74,13 +79,22 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
     return () => clearTimeout(timer);
   }, [front]);
 
-  const style = useAnimatedStyle(() => ({ opacity: here.value, transform: [{ translateY: calm || sheet ? 0 : (1 - here.value) * 20 }] }));
+  const style = useAnimatedStyle(() => ({
+    opacity: here.value,
+    transform: [{ translateY: calm || sheet ? 0 : (1 - here.value) * 20 }],
+  }));
 
   const hud = showsHud(def);
   const tab = def?.tab !== undefined;
   const onCover = useCallback((covers: boolean) => moves.cover(key, covers), [key]);
   const room = useMemo(
-    (): Room => ({ kind: sheet ? 'sheet' : 'full', top: hud && !sheet ? HUD_HEIGHT : 0, bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0, heading, onCover }),
+    (): Room => ({
+      kind: sheet ? 'sheet' : 'full',
+      top: hud && !sheet ? HUD_HEIGHT : 0,
+      bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0,
+      heading,
+      onCover,
+    }),
     [sheet, hud, tab, insets.bottom, onCover],
   );
   const around = useMemo(() => ({ key, front }), [key, front]);
@@ -94,7 +108,14 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
     </Careful>
   );
   return (
-    <Animated.View ref={box} style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!front} onAccessibilityEscape={nav.back} testID={`screen-${id}`}>
+    <Animated.View
+      ref={box}
+      style={[StyleSheet.absoluteFill, style]}
+      pointerEvents={shown ? 'box-none' : 'none'}
+      aria-hidden={!front}
+      onAccessibilityEscape={nav.back}
+      testID={`screen-${id}`}
+    >
       <Activity mode={asleep ? 'hidden' : 'visible'}>
         <ScreenContext.Provider value={around}>
           <RoomProvider value={room}>

@@ -9,6 +9,7 @@
  *   stage_glow       rgb = light, a = how much of the surface it covers
  *   stage_rim        rgb = light on the outline, a = prismatic 0-1
  *   stage_ribbon     x = height of the feet (m), y = height of the band (m), z = where the light has arrived, w = where it ends, 0 to 1.3
+ *   stage_hole       see holeSurface
  *   stage_lamp       x = brightness (0.4 looks like the colour itself, 1 glows), y = flicker
  */
 export interface ShaderPiece {
@@ -35,7 +36,40 @@ const fogBody = lines(
   'stage_far = stage_far * stage_far * (3.0 - 2.0 * stage_far) * stage_fog.a;',
   '_output_color.rgb = mix(_output_color.rgb, stage_fog.rgb, stage_far);',
 );
+/**
+ * Houses between the camera and the keeper get a round window with a soft, dotted edge: whoever walks behind a house is
+ * always seen. stage_hole: xyz = the keeper, w = radius of the window in metres, 0 = none.
+ */
+export const holeSurface: ShaderPiece = {
+  uniforms: vec4('stage_hole'),
+  body: lines(
+    'if (stage_hole.w > 0.0) {',
+    '  highp vec3 stage_line = stage_hole.xyz - camera_position;',
+    '  highp float stage_long = length(stage_line);',
+    '  stage_line /= stage_long;',
+    '  highp vec3 stage_from = _surface.position - camera_position;',
+    '  highp float stage_along = dot(stage_from, stage_line);',
+    '  highp float stage_off = length(stage_from - stage_line * stage_along) / (stage_hole.w * (0.35 + 0.65 * clamp(stage_along / stage_long, 0.0, 1.0)));',
+    '  highp float stage_before = 1.0 - smoothstep(stage_long - 3.2, stage_long - 1.6, stage_along);',
+    '  highp float stage_open = stage_before * (1.0 - smoothstep(0.55, 1.0, stage_off));',
+    '  highp float stage_grain = fract(52.9829189 * fract(0.06711056 * floor(gl_FragCoord.x) + 0.00583715 * floor(gl_FragCoord.y)));',
+    '  if (stage_open > stage_grain) discard;',
+    '}',
+  ),
+};
+
 export const fogFragment: ShaderPiece = { uniforms: vec4('stage_fog', 'stage_fog_shape'), body: fogBody };
+/** Land under the open sky: the haze lies low, far hills rise out of it. */
+export const landFragment: ShaderPiece = {
+  uniforms: vec4('stage_fog', 'stage_fog_shape'),
+  body: lines(
+    'highp float stage_range = distance(camera_position, _surface.position);',
+    'highp float stage_far = clamp((stage_range - stage_fog_shape.x) / (stage_fog_shape.y - stage_fog_shape.x), 0.0, 1.0);',
+    'stage_far = stage_far * stage_far * (3.0 - 2.0 * stage_far) * stage_fog.a;',
+    'stage_far *= 1.0 - 0.5 * smoothstep(6.0, 58.0, _surface.position.y) * smoothstep(stage_fog_shape.y * 1.1, stage_fog_shape.y * 1.8, stage_range);',
+    '_output_color.rgb = mix(_output_color.rgb, stage_fog.rgb, stage_far);',
+  ),
+};
 
 /** A soft swirl without a texture: layered waves that bend each other. Writes stage_swirl, 0 to 1. */
 const swirl = (point: string, speed: string): string =>
@@ -178,8 +212,9 @@ export const ribbonSurface: ShaderPiece = {
 
 /** Things that shine by themselves: the vertex colour is the colour of the light. */
 export const lampSurface: ShaderPiece = {
-  uniforms: vec4('stage_lamp', 'stage_fog_shape'),
+  uniforms: vec4('stage_lamp', 'stage_fog_shape', 'stage_hole'),
   body: lines(
+    holeSurface.body,
     'highp float stage_flicker = 1.0 + stage_lamp.y * (0.6 * sin(stage_fog_shape.w * 9.0 + _surface.position.x * 3.0) + 0.4 * sin(stage_fog_shape.w * 15.7 + _surface.position.y * 5.0));',
     '_surface.diffuse_color.rgb *= stage_lamp.x * stage_flicker;',
   ),
@@ -192,10 +227,16 @@ export const glassFragment: ShaderPiece = {
     'highp vec3 stage_out = normalize(_surface.normal);',
     'highp float stage_edge = pow(1.0 - clamp(abs(dot(stage_out, _surface.view)), 0.0, 1.0), 2.6);',
     'highp vec3 stage_mirror = reflect(-_surface.view, stage_out);',
-    'highp float stage_window = smoothstep(0.80, 0.90, dot(stage_mirror, normalize(vec3(-0.55, 0.62, 0.56))));',
-    'stage_window *= 0.55 + 0.45 * smoothstep(0.02, 0.05, abs(fract(stage_mirror.x * 2.2) - 0.5));',
-    '_output_color.rgb = stage_glass.rgb * (0.7 + 0.8 * stage_edge) + vec3(1.2) * stage_window;',
-    '_output_color.a = clamp((0.06 + 0.72 * stage_edge + 0.55 * stage_window) * stage_glass.a, 0.0, 1.0);',
+    'highp vec3 stage_window_at = normalize(vec3(-0.55, 0.62, 0.56));',
+    // a tall window with round corners and a cross in it, soft like everything here
+    'highp vec3 stage_lamp_side = normalize(cross(vec3(0.0, 1.0, 0.0), stage_window_at));',
+    'highp vec3 stage_lamp_up = cross(stage_window_at, stage_lamp_side);',
+    'highp vec2 stage_pane = vec2(dot(stage_mirror, stage_lamp_side), dot(stage_mirror, stage_lamp_up));',
+    'highp vec2 stage_frame = abs(stage_pane) / vec2(0.30, 0.42);',
+    'highp float stage_window = (1.0 - smoothstep(0.72, 1.12, pow(pow(stage_frame.x, 5.0) + pow(stage_frame.y, 5.0), 0.2))) * step(0.0, dot(stage_mirror, stage_window_at));',
+    'stage_window *= smoothstep(0.012, 0.045, abs(stage_pane.x)) * smoothstep(0.012, 0.045, abs(stage_pane.y - 0.04)) * (0.65 + 0.35 * smoothstep(-0.4, 0.4, stage_pane.y));',
+    '_output_color.rgb = stage_glass.rgb * (0.7 + 0.8 * stage_edge) + vec3(0.9) * stage_window;',
+    '_output_color.a = clamp((0.05 + 0.66 * stage_edge + 0.42 * stage_window) * stage_glass.a, 0.0, 1.0);',
   ),
 };
 

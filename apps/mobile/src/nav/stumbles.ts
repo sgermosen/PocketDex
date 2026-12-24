@@ -37,10 +37,20 @@ export function codeOf(error: unknown): string {
 }
 
 /** Keeps the last ten. Never throws: this runs when something is already broken. */
-export async function remember(local: Pick<LocalStorage, 'get' | 'set'>, error: unknown, note: { where: string; version: string; at: number }): Promise<void> {
+export async function remember(
+  local: Pick<LocalStorage, 'get' | 'set'>,
+  error: unknown,
+  note: { where: string; version: string; at: number },
+): Promise<void> {
   try {
     const known = (await local.get<Stumble[]>(STUMBLES)) ?? [];
-    await local.set(STUMBLES, [{ code: codeOf(error), what: withoutDetails(textOf(error)), ...note }, ...(Array.isArray(known) ? known : [])].slice(0, KEEP));
+    await local.set(
+      STUMBLES,
+      [
+        { code: codeOf(error), what: withoutDetails(textOf(error)), ...note },
+        ...(Array.isArray(known) ? known : []),
+      ].slice(0, KEEP),
+    );
   } catch {
     // the note is lost, the page with the code is shown all the same
   }

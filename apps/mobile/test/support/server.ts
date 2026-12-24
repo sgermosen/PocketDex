@@ -12,7 +12,7 @@ import type {
   SyncRequest,
   SyncResponse,
 } from '@game/core';
-import { DEFAULT_LIVE, execute, isSystemCommand, newPlayer } from '@game/core';
+import { BALANCE, DEFAULT_LIVE, execute, isSystemCommand, newPlayer } from '@game/core';
 import type { NetService } from '../../src/contracts/services.ts';
 import { NetError } from '../../src/contracts/services.ts';
 import { createListeners } from '../../src/services/shared/listeners.ts';
@@ -33,6 +33,9 @@ export class PretendServer {
   readonly requests: Array<{ route: RouteId; body: unknown }> = [];
   /** Runs before a request is answered: a test can throw a NetError or wait. */
   before: (route: RouteId, body: unknown) => void | Promise<void> = () => undefined;
+  clock: () => number = () => Number.POSITIVE_INFINITY;
+  /** Every signed answer has the time in it. */
+  tellTime: () => void = () => undefined;
   /** The work is done, but the phone never hears about it. */
   loseReplies = 0;
   readonly routes: Partial<Record<RouteId, (options: Options) => unknown>> = {};
@@ -89,6 +92,7 @@ export class PretendServer {
       this.loseReplies--;
       throw new NetError('timeout', 'The server did not answer in time');
     }
+    if (route !== 'GET /v1/live') this.tellTime();
     return reply === undefined ? undefined : JSON.parse(JSON.stringify(reply));
   }
 
@@ -138,6 +142,7 @@ export class PretendServer {
       fresh = true;
       let error: GameErrorCode | null = null;
       if (isSystemCommand(cmd)) error = 'forbidden';
+      else if (at > this.clock() + BALANCE.trust.futureMs) error = 'invalid';
       else {
         const result = execute(this.state, cmd, { now: at, tz, content, parent: this.parent });
         if (result.ok) this.state = result.state;

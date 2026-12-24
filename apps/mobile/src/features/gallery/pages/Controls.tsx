@@ -55,8 +55,20 @@ export function Controls() {
         <Stepper label="Minutes" value={count} onChange={setCount} min={1} max={9} lessLabel="Less" moreLabel="More" />
       </Block>
       <Block title="Grown-ups only">
-        <TextField label="E-mail" value={mail} onChangeText={setMail} icon="sign-mail" hint="We only write when it matters." />
-        <TextField label="Password" value="short" onChangeText={() => undefined} icon="sign-lock" problem="At least 12 characters." />
+        <TextField
+          label="E-mail"
+          value={mail}
+          onChangeText={setMail}
+          icon="sign-mail"
+          hint="We only write when it matters."
+        />
+        <TextField
+          label="Password"
+          value="short"
+          onChangeText={() => undefined}
+          icon="sign-lock"
+          problem="At least 12 characters."
+        />
       </Block>
     </>
   );

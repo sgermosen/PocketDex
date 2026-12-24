@@ -1,0 +1,50 @@
+{
+  "id": "splatrick",
+  "name": "Splatrick",
+  "memory": "The first snowball of the year hit you from behind. Everybody was looking at Grandma, and Grandma was looking at the sky.",
+  "pal": { "a": "#cbd6f7", "b": "#6f5fc8", "w": "#f4f6ff", "l": "#9a8be6", "k": "#332a6e" },
+  "mat": "matte",
+  "yaw": -20,
+  "spine": [0.5, 1.4],
+  "parts": [
+    {
+      "id": "body", "shape": "ball", "r": [0.52, 0.51, 0.51], "at": [0, 0.94, 0], "c": ["a-6", "w", 0.05, 0.75], "deform": [["lump", 0.018, 5, 3]],
+      "paint": [{ "p": "speckle", "cs": ["w", "a-10"], "n": 70, "r": [0.006, 0.016], "a": 0.8 }]
+    },
+    { "id": "powder", "shape": "fluff", "r": [0.27, 0.1, 0.25], "bumps": 14, "amp": 0.3, "at": [-0.07, 1.43, 0], "rot": [0, 0, 8], "c": ["a", "w", 0.1, 0.7] },
+    { "id": "crumb1", "shape": "ball", "r": [0.055, 0.045, 0.05], "at": [0.2, 1.42, 0.08], "c": "w", "nu": 10, "nv": 7 },
+    {
+      "id": "legR", "bone": "root", "shape": "tube", "path": [[0.15, 0.52, 0.02], [0.08, 0.32, 0.08], [-0.13, 0.1, 0.12]], "r": [0.042, 0.038, 0.042], "c": "b"
+    },
+    { "id": "footR", "bone": "root", "shape": "ball", "r": [0.1, 0.075, 0.15], "at": [-0.15, 0.075, 0.18], "rot": [0, -22, 0], "c": "b", "mat": "rubber", "deform": [["sit", 0.2]] },
+    {
+      "id": "legL", "bone": "root", "shape": "tube", "path": [[-0.15, 0.52, 0], [-0.08, 0.32, -0.02], [0.14, 0.1, -0.02]], "r": [0.042, 0.038, 0.042], "c": "b-10"
+    },
+    { "id": "footL", "bone": "root", "shape": "ball", "r": [0.1, 0.075, 0.15], "at": [0.17, 0.075, 0.03], "rot": [0, 26, 0], "c": "b-10", "mat": "rubber", "deform": [["sit", 0.2]] },
+    {
+      "id": "armR", "at": [0.47, 0.94, -0.02], "joint": true, "cheer": [0, 0, 40], "droop": [0, 0, -8],
+      "parts": [
+        { "shape": "tube", "path": [[0, 0, 0], [0.13, -0.08, -0.1], [0.1, -0.2, -0.3], [-0.04, -0.24, -0.46]], "r": [0.052, 0.048, 0.05, 0.05], "c": "b" },
+        { "shape": "ball", "r": [0.085, 0.1, 0.075], "at": [-0.02, -0.25, -0.5], "c": "l", "mat": "knit" },
+        { "shape": "ring", "R": 0.056, "r": 0.024, "at": [0.06, -0.225, -0.36], "rot": [70, 24, 0], "c": "w", "mat": "knit", "nv": 7 }
+      ]
+    },
+    {
+      "id": "armL", "at": [-0.47, 0.94, -0.02], "joint": true, "cheer": [0, 0, -40], "droop": [0, 0, 8],
+      "parts": [
+        { "shape": "tube", "path": [[0, 0, 0], [-0.13, -0.08, -0.1], [-0.08, -0.2, -0.34], [0.12, -0.26, -0.55]], "r": [0.052, 0.048, 0.05, 0.05], "c": "b" },
+        { "shape": "ball", "r": [0.085, 0.1, 0.075], "at": [0.17, -0.28, -0.6], "c": "l", "mat": "knit" },
+        { "shape": "ring", "R": 0.056, "r": 0.024, "at": [0.04, -0.235, -0.46], "rot": [70, -34, 0], "c": "w", "mat": "knit", "nv": 7 }
+      ]
+    },
+    { "id": "ammo", "shape": "ball", "r": 0.21, "at": [0.36, 0.55, -0.58], "c": ["a", "w", 0.1, 0.7], "deform": [["lump", 0.02, 5, 9]], "move": ["bob", 0.02, 0.7], "loose": true }
+  ],
+  "stickers": [
+    { "at": [0.26, 1.08], "size": [0.34, 0.42], "yaw": 34, "roll": -18, "paint": [{ "p": "icons", "shape": "mitten", "c": "a-20", "at": [[0.5, 0.5, 0.34]] }] }
+  ],
+  "face": {
+    "x": -0.06, "y": 0.92, "gap": 0.42, "eye": { "kind": "round", "size": 0.165, "ink": "#332a6e", "glow": "#a99bff", "shape": { "look": [0.3, -0.5] } }, "mouth": "whistle", "mouthSize": 0.07, "mouthY": -0.19,
+    "happy": "laugh", "blush": "#f7a3c0", "blushY": -0.14, "blushX": 0.31
+  },
+  "pose": { "head": [-4, 0, 7] }
+}

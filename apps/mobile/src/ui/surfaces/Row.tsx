@@ -1,5 +1,5 @@
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
@@ -24,11 +24,25 @@ export interface RowProps {
 }
 
 /** One line of a list. With onPress it shows an arrow and the whole line can be touched. */
-export function Row({ title, text, icon, picture, end, onPress, selected = false, disabled = false, style, testID }: RowProps) {
+export function Row({
+  title,
+  text,
+  icon,
+  picture,
+  end,
+  onPress,
+  selected = false,
+  disabled = false,
+  style,
+  testID,
+}: RowProps) {
+  const { fontScale } = useWindowDimensions();
+  // room for the longest words; with large letters the right side moves below them
+  const words = { flexBasis: Math.round(100 * Math.min(fontScale, 1.7)) };
   const inside = (
     <>
       {picture ?? (icon ? <Icon name={icon} size={40} /> : null)}
-      <View style={styles.words}>
+      <View style={[styles.words, words]}>
         <Words kind="strong">{title}</Words>
         {text ? (
           <Words kind="label" color="soft">
@@ -36,7 +50,11 @@ export function Row({ title, text, icon, picture, end, onPress, selected = false
           </Words>
         ) : null}
       </View>
-      {end ? <View style={styles.end}>{end}</View> : onPress ? <Icon name="sign-next" size={22} color={colours.inkSoft} /> : null}
+      {end ? (
+        <View style={styles.end}>{end}</View>
+      ) : onPress ? (
+        <Icon name="sign-next" size={22} color={colours.inkSoft} />
+      ) : null}
     </>
   );
   if (!onPress) {
@@ -57,7 +75,14 @@ export function Row({ title, text, icon, picture, end, onPress, selected = false
         feel.tap();
         onPress();
       }}
-      style={({ pressed }) => [styles.row, styles.touch, selected && styles.selected, pressed && styles.pressed, disabled && styles.off, style]}
+      style={({ pressed }) => [
+        styles.row,
+        styles.touch,
+        selected && styles.selected,
+        pressed && styles.pressed,
+        disabled && styles.off,
+        style,
+      ]}
     >
       {inside}
     </Pressable>
@@ -70,8 +95,6 @@ export function Rows({ children }: { children: React.ReactNode }) {
   return (
     <View style={styles.list}>
       {items.map((child, i) => (
-        // rows of a settings list never change their order
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above
         <View key={i}>
           {i ? <View style={styles.between} /> : null}
           {child}
@@ -82,13 +105,34 @@ export function Rows({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, minHeight: TOUCH + 8, paddingVertical: SPACE.small, paddingHorizontal: SPACE.medium },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: SPACE.medium,
+    minHeight: TOUCH + 8,
+    paddingVertical: SPACE.small,
+    paddingHorizontal: SPACE.medium,
+  },
   touch: { borderRadius: ROUND.medium },
   pressed: { backgroundColor: colours.paperDeep },
   selected: { backgroundColor: colours.paperDeep },
   off: { opacity: 0.5 },
-  words: { flex: 1, gap: 2 },
-  end: { flexDirection: 'row', alignItems: 'center' },
-  list: { borderRadius: ROUND.large, borderWidth: 2, borderBottomWidth: 4, borderColor: colours.paperEdge, backgroundColor: colours.paperLight, paddingVertical: SPACE.tiny },
-  between: { height: 0, marginHorizontal: SPACE.normal, borderTopWidth: 2, borderStyle: 'dashed', borderColor: colours.paperEdge },
+  words: { flexGrow: 1, flexShrink: 1, gap: 2 },
+  end: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
+  list: {
+    borderRadius: ROUND.large,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paperLight,
+    paddingVertical: SPACE.tiny,
+  },
+  between: {
+    height: 0,
+    marginHorizontal: SPACE.normal,
+    borderTopWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colours.paperEdge,
+  },
 });

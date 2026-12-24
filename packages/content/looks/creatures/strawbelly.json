@@ -1,0 +1,45 @@
+{
+  "id": "strawbelly",
+  "name": "Strawbelly",
+  "memory": "We picked for an hour. The basket has no idea where they all went.",
+  "pal": { "a": "#c98b4e", "b": "#e8404f", "g": "#79b558", "e": "#ffe7b0" },
+  "mat": "matte",
+  "yaw": -18,
+  "life": { "hop": 0.24, "speed": 0.95 },
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "prof": [[0, 0.1], [0.4, 0.1, 0.12], [0.66, 0.5, 0.34], [0.58, 0.95, 0.1], [0, 0.97]], "c": ["a-10", "a+8"],
+      "paint": [{ "p": "weave", "c": "a-24", "nu": 22, "nv": 9, "a": 0.85 }], "stretch": [1, 0.92]
+    },
+    { "id": "rim", "shape": "ring", "at": [0, 0.95, 0], "R": [0.57, 0.525], "r": 0.075, "flute": { "n": 26, "a": 0.16, "twist": 0 }, "c": ["a-6", "a+12"], "bone": "head" },
+    { "use": "petals", "y": 0.98, "n": 7, "size": [0.44, 0.5], "tilt": 66, "out": "leaf", "curl": 0.42, "c": ["g-8", "g+10"], "mat": "satin", "bone": "head" },
+    {
+      "id": "handle", "shape": "tube", "path": [[-0.56, 0.95, 0], [-0.55, 1.22, 0], [-0.36, 1.47, 0], [0, 1.56, 0], [0.36, 1.47, 0], [0.55, 1.22, 0], [0.56, 0.95, 0]],
+      "r": 0.062, "flute": { "n": 3, "a": 0.16, "twist": 1500 }, "c": "a+6", "bone": "head"
+    },
+    {
+      "id": "smear", "shape": "slab", "half": true, "out": "scrap", "seed": 5, "at": [0, 0.42, 0.585], "rot": [14, 0, 0], "size": [0.62, 0.36], "depth": 0.05, "bevel": 0.045,
+      "puff": 0.03, "c": "b", "mat": "jelly", "deform": [["wrap", 0.6]], "bone": "head"
+    },
+    {
+      "id": "arm", "mirror": true, "at": [0.56, 0.62, -0.02], "joint": true, "cheer": [0, 0, 20], "droop": [0, 0, -6],
+      "parts": [{ "shape": "tube", "path": [[0, 0, 0], [0.18, -0.1, -0.12], [0.12, -0.2, -0.4], [-0.14, -0.2, -0.6], [-0.34, -0.16, -0.64]], "r": [0.075, 0.075, 0.07, 0.075, 0.085], "c": "a-2" }]
+    },
+    {
+      "id": "loot", "at": [0.06, 0.52, -0.72], "rot": [-10, 180, 14], "bone": "body",
+      "parts": [
+        {
+          "shape": "lathe", "smooth": true, "prof": [[0, -0.2], [0.07, -0.18], [0.18, 0.02], [0.17, 0.13], [0.06, 0.17], [0, 0.16]], "c": ["b-6", "b+8"], "mat": "gloss",
+          "paint": [{ "p": "dots", "c": "e", "shape": "drop", "nu": 9, "nv": 4, "r": 0.016, "roll": 0 }]
+        },
+        { "use": "stalk", "kind": "tomato", "at": [0, 0.15, 0], "size": 0.13, "c": "g" }
+      ]
+    },
+    { "use": "foot", "r": [0.16, 0.1, 0.2], "x": 0.24, "z": 0.2, "c": "a-16" }
+  ],
+  "face": {
+    "on": ["body", "smear"], "y": 0.63, "gap": 0.52, "eye": { "kind": "puppy", "size": 0.23, "ink": "#3d2013", "glow": "#ffb067", "shape": { "look": [0.05, 0.26] } },
+    "mouth": "tongue", "happy": "laugh", "mouthY": -0.2, "mouthSize": 0.16, "blush": "#ff8f7a", "blushX": 0.42, "blushY": -0.08
+  },
+  "pose": { "head": [-3, 0, -3] }
+}

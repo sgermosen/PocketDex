@@ -13,8 +13,14 @@ export const t = {
   useRecovery: 'I do not have my phone',
   useCode: 'Use the authenticator app',
   submit: 'Sign in',
-  wrong: 'Email, password or code is not right.',
-  wrongText: 'After several wrong tries the account is locked for a while.',
+  wrong: {
+    title: 'Email, password or code is not right.',
+    text: 'After several wrong tries the account is locked for a while.',
+  },
+  noConsole: {
+    title: 'This server has no console',
+    text: 'It answers, but nobody can sign in there. The address may be wrong, or the server is older than this page.',
+  },
   expired: 'Your session has ended. Please sign in again.',
   signedOut: 'You are signed out. See you soon!',
   insecure: 'This console needs a secure connection',

@@ -10,7 +10,7 @@ import type {
   OrderInfo,
   StoreProvider,
 } from '@game/core';
-import { activeEvents, HOUR, storeProductId } from '@game/core';
+import { HOUR, storeProductId } from '@game/core';
 import type { StoreVerdict, StoreVerifier } from '../adapters.ts';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
@@ -122,7 +122,10 @@ export class Orders {
     });
   }
 
-  /** The offer, when this player can have it right now. Throws 'offerUnavailable' otherwise. */
+  /**
+   * The offer, when this player can have it right now. Throws 'offerUnavailable' otherwise. There is no question about
+   * festivals here: the content check refuses everything that is sold for money and ends with one.
+   */
   private async findOffer(
     t: Tx,
     offerId: string,
@@ -132,13 +135,11 @@ export class Orders {
     const { content, config } = this.live;
     const offer = content.offerById.get(offerId);
     if (offer?.price.currency !== 'real') throw refuse('offerUnavailable');
-    const { state, guard } = target;
+    const { state } = target;
     const { cents } = offer.price;
     if (offer.minLevel && state.level < offer.minLevel)
       throw refuse('offerUnavailable', `From keeper level ${offer.minLevel}`);
     if (offer.shortcut && !config.flags.sellShortcuts) throw refuse('offerUnavailable');
-    if (offer.eventId && !activeEvents(content, { now, tz: guard.tz }).some((e) => e.id === offer.eventId))
-      throw refuse('offerUnavailable', 'Only during the festival');
     const cosmetics = offer.grants.filter((g) => g.type === 'cosmetic');
     if (cosmetics.length === offer.grants.length && cosmetics.every((g) => state.wardrobe.owned.includes(g.id)))
       throw refuse('offerUnavailable', 'Already owned');

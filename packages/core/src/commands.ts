@@ -3,6 +3,8 @@
  * The same reducer runs on the device (instantly, offline) and on the server (authoritative).
  * Commands never contain coordinates.
  */
+
+import type { GameContent, Grant } from './content-types.ts';
 import type {
   CosmeticId,
   CosmeticSlot,
@@ -19,18 +21,8 @@ import type {
   StageId,
   WalkMode,
 } from './ids.ts';
-import type { AvatarLook } from './look.ts';
-import type { GameContent, Grant } from './content-types.ts';
-import type {
-  Encounter,
-  Creature,
-  Outing,
-  PlayerState,
-  Profile,
-  SafetySettings,
-  SpawnKind,
-} from './state.ts';
 import type { MatchAction } from './match-types.ts';
+import type { Creature, Encounter, Outing, PlayerState, Profile, SafetySettings, SpawnKind } from './state.ts';
 
 export type Command =
   // --- time and movement
@@ -249,5 +241,4 @@ export interface Ctx {
 }
 
 export type Result =
-  | { ok: true; state: PlayerState; events: GameEvent[] }
-  | { ok: false; error: GameErrorCode; message: string };
+  { ok: true; state: PlayerState; events: GameEvent[] } | { ok: false; error: GameErrorCode; message: string };

@@ -8,16 +8,23 @@ export class DepthView {
   readonly nearest: Int16Array;
   readonly #cos: number;
   readonly #sin: number;
+  readonly #up: number;
+  readonly #down: number;
   readonly #middle: readonly number[];
   readonly #zoom: number;
 
-  /** middle: point in the centre of the picture, extent: its height in creature units, yaw: turn of the model. */
-  constructor(size: number, middle: readonly number[], extent: number, yaw: number) {
+  /**
+   * middle: point in the centre of the picture, extent: its height in creature units, yaw: turn of the model,
+   * pitch: how far the camera looks down.
+   */
+  constructor(size: number, middle: readonly number[], extent: number, yaw: number, pitch = 0) {
     this.size = size;
     this.depth = new Float32Array(size * size).fill(-99);
     this.nearest = new Int16Array(size * size).fill(-1);
     this.#cos = Math.cos((yaw * Math.PI) / 180);
     this.#sin = Math.sin((yaw * Math.PI) / 180);
+    this.#up = Math.cos((pitch * Math.PI) / 180);
+    this.#down = Math.sin((pitch * Math.PI) / 180);
     this.#middle = middle;
     this.#zoom = size / extent;
   }
@@ -31,10 +38,12 @@ export class DepthView {
     const pz = new Float32Array(count);
     for (let i = 0; i < count; i++) {
       const x = positions[i * 3] - this.#middle[0];
+      const y = positions[i * 3 + 1] - this.#middle[1];
       const z = positions[i * 3 + 2] - this.#middle[2];
+      const near = z * this.#cos - x * this.#sin;
       px[i] = (x * this.#cos + z * this.#sin) * this.#zoom + size / 2;
-      py[i] = (positions[i * 3 + 1] - this.#middle[1]) * this.#zoom + size / 2;
-      pz[i] = z * this.#cos - x * this.#sin;
+      py[i] = (y * this.#up - near * this.#down) * this.#zoom + size / 2;
+      pz[i] = near * this.#up + y * this.#down;
     }
     patch.eachTriangle((a, b, c) => {
       if (keep && !(keep(a) && keep(b) && keep(c))) return;

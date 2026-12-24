@@ -2,7 +2,6 @@
   "id": "lettergull",
   "name": "Lettergull",
   "memory": "A real letter, with a stamp. Somebody walked to a box for you.",
-  "detail": 1.2,
   "pal": { "a": "#fbf6ea", "b": "#e4564a", "c": "#4f86c6", "d": "#ffb238", "k": "#33405c" },
   "mat": "vinyl",
   "yaw": -16,

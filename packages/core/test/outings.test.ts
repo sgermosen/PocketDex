@@ -181,7 +181,10 @@ describe('the campfire', () => {
     p.meet('comet');
     p.wait(3 * HOUR + MINUTE).tick();
     const [end] = p.events('outing.ended');
-    expect(end).toMatchObject({ forgotten: true, grants: [{ type: 'buttons', amount: BALANCE.reward.campfireButtons }] });
+    expect(end).toMatchObject({
+      forgotten: true,
+      grants: [{ type: 'buttons', amount: BALANCE.reward.campfireButtons }],
+    });
     expect(p.state.outing).toBeNull();
     // the one that was in front of the child waits, paid and all
     expect(p.state.encounter).toBeNull();

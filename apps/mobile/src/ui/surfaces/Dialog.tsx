@@ -76,7 +76,12 @@ export function Dialogs() {
   if (!shown) return null;
   return (
     <ThemeProvider grownUp={shown.grownUp ?? false}>
-      <OneDialog key={shown.id} asked={shown} open={asked?.id === shown.id} onGone={() => setShown(useQuestions.getState().waiting[0])} />
+      <OneDialog
+        key={shown.id}
+        asked={shown}
+        open={asked?.id === shown.id}
+        onGone={() => setShown(useQuestions.getState().waiting[0])}
+      />
     </ThemeProvider>
   );
 }
@@ -90,12 +95,21 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
     here.value = open ? glide(1, calm, 'pop') : withTiming(0, { duration: 150 }, () => scheduleOnRN(onGone));
   }, [open, calm, here, onGone]);
   const veil = useAnimatedStyle(() => ({ opacity: Math.min(1, here.value) }));
-  const card = useAnimatedStyle(() => ({ opacity: interpolate(here.value, [0, 0.5], [0, 1], 'clamp'), transform: [{ scale: 0.8 + here.value * 0.2 }, { translateY: (1 - here.value) * 40 }] }));
+  const card = useAnimatedStyle(() => ({
+    opacity: interpolate(here.value, [0, 0.5], [0, 1], 'clamp'),
+    transform: [{ scale: 0.8 + here.value * 0.2 }, { translateY: (1 - here.value) * 40 }],
+  }));
 
   const no = asked.no === true ? { label: t('common.button.notNow') } : asked.no;
   const yes = asked.yes ?? { label: t('common.button.ok'), icon: 'sign-check' as const };
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'} accessibilityViewIsModal={open} aria-modal={open} testID="dialog">
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents={open ? 'auto' : 'none'}
+      accessibilityViewIsModal={open}
+      aria-modal={open}
+      testID="dialog"
+    >
       <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -114,7 +128,15 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               {asked.picture ??
                 (asked.icon ? (
-                  <View style={[styles.patch, { backgroundColor: mix(accent.face, colours.paperLight, 0.76), borderColor: mix(accent.face, colours.paper, 0.4) }]}>
+                  <View
+                    style={[
+                      styles.patch,
+                      {
+                        backgroundColor: mix(accent.face, colours.paperLight, 0.76),
+                        borderColor: mix(accent.face, colours.paper, 0.4),
+                      },
+                    ]}
+                  >
                     <Icon name={asked.icon} size={grownUp ? 44 : 72} />
                   </View>
                 ) : null)}
@@ -137,7 +159,17 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                 onPress={() => answer(asked, true)}
                 testID="dialog-yes"
               />
-              {no ? <Button label={no.label} {...(no.icon ? { icon: no.icon } : {})} kind={no.kind ?? 'quiet'} wide feeling="back" onPress={() => answer(asked, false)} testID="dialog-no" /> : null}
+              {no ? (
+                <Button
+                  label={no.label}
+                  {...(no.icon ? { icon: no.icon } : {})}
+                  kind={no.kind ?? 'quiet'}
+                  wide
+                  feeling="back"
+                  onPress={() => answer(asked, false)}
+                  testID="dialog-no"
+                />
+              ) : null}
             </View>
           </Ink>
         </Animated.View>
@@ -149,8 +181,27 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
 const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.large },
-  card: { width: '100%', maxWidth: 420, backgroundColor: colours.paper, borderRadius: ROUND.huge, borderWidth: 3, borderBottomWidth: 7, borderColor: colours.paperEdge, boxShadow: SHADOW.float, padding: SPACE.large, gap: SPACE.normal },
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: colours.paper,
+    borderRadius: ROUND.huge,
+    borderWidth: 3,
+    borderBottomWidth: 7,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.float,
+    padding: SPACE.large,
+    gap: SPACE.normal,
+  },
   content: { alignItems: 'center', gap: SPACE.medium },
-  patch: { width: 112, height: 112, borderRadius: 56, borderWidth: 3, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  patch: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    borderWidth: 3,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   answers: { gap: SPACE.small },
 });

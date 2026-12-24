@@ -6,7 +6,6 @@ import { averagePower, bandPower } from '../dsp/fourier.ts';
 
 export interface BandLevel {
   hertz: number;
-  /** Decibels against the average of the middle bands. */
   level: number;
 }
 
@@ -39,13 +38,26 @@ export function spectrumOf(sound: Stereo, overlap = true): Float64Array {
   return power;
 }
 
-export function octaveBalance(power: Float64Array): BandLevel[] {
-  const levels = OCTAVES.map(
-    (hertz) => 10 * Math.log10(bandPower(power, hertz / Math.SQRT2, hertz * Math.SQRT2) + 1e-20),
-  );
-  const middle = OCTAVES.reduce((sum, hertz, i) => sum + (MIDDLE.includes(hertz) ? levels[i]! : 0), 0) / MIDDLE.length;
-  return OCTAVES.map((hertz, i) => ({ hertz, level: levels[i]! - middle }));
+/** Energy of every octave in decibels. */
+export const octaves = (power: Float64Array): BandLevel[] =>
+  OCTAVES.map((hertz) => ({
+    hertz,
+    level: 10 * Math.log10(bandPower(power, hertz / Math.SQRT2, hertz * Math.SQRT2) + 1e-20),
+  }));
+
+/** The same against the average of the middle octaves: how a mix sounds, no matter how loud it is. */
+export function balanceOf(bands: readonly BandLevel[]): BandLevel[] {
+  const middle = bands.filter(({ hertz }) => MIDDLE.includes(hertz));
+  const average = middle.reduce((sum, { level }) => sum + level, 0) / middle.length;
+  return bands.map(({ hertz, level }) => ({ hertz, level: level - average }));
 }
+
+/** Two sounds at the same time, the second one `gainDb` louder. */
+export const together = (one: readonly BandLevel[], two: readonly BandLevel[], gainDb: number): BandLevel[] =>
+  one.map(({ hertz, level }, i) => ({
+    hertz,
+    level: 10 * Math.log10(10 ** (level / 10) + 10 ** ((two[i]!.level + gainDb) / 10)),
+  }));
 
 /**
  * Moves a mix part of the way towards the curve. It never does more than a few decibels: a dark piece stays darker than
@@ -56,7 +68,7 @@ export function towardsWarm(
   from: number,
   filter: (buffer: Mono, k: ReturnType<typeof design.bell>) => void,
 ): void {
-  for (const { hertz, level } of octaveBalance(spectrumOf(sound))) {
+  for (const { hertz, level } of balanceOf(octaves(spectrumOf(sound)))) {
     if (hertz < from) continue;
     const change = clamp((WARM_CURVE[hertz]! - level) * 0.6, -3.5, hertz >= 2000 ? 5 : 4);
     if (Math.abs(change) < 0.3) continue;

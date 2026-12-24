@@ -2,7 +2,6 @@
   "id": "snoozle",
   "name": "Snoozle",
   "memory": "Five more minutes.",
-  "detail": 0.883,
   "pal": { "a": "#8d9bd8", "b": "#f3ead9", "c": "#eab448", "d": "#5a3f7d", "e": "#ff7c6b", "k": "#46365f" },
   "mat": "flock",
   "yaw": -14,
@@ -13,7 +12,7 @@
       "c": ["a-12", "a+8"], "deform": [["taper", 0.9], ["sit", 0.035, 0.05]]
     },
     {
-      "id": "clock", "at": [0, 0.372, 0.6], "rot": [-7, 0, 3], "joint": true,
+      "id": "clock", "at": [0, 0.372, 0.6], "rot": [-7, 0, 3],
       "parts": [
         {
           "shape": "lathe", "rot": [90, 0, 0],
@@ -27,7 +26,7 @@
           "c": "b", "mat": "paper", "nu": 36, "paint": [{ "p": "dial", "c": "k", "accent": "e", "bg": "b" }]
         },
         {
-          "id": "hour", "move": ["spin", 0, -0.012], "at": [0, 0, 0.066],
+          "id": "hour", "at": [0, 0, 0.066],
           "parts": [
             {
               "shape": "tube", "path": [[0, -0.03, 0], [-0.1, 0.09, 0]], "r": [0.017, 0.013], "c": "k", "mat": "vinyl",
@@ -36,7 +35,7 @@
           ]
         },
         {
-          "id": "minute", "move": ["spin", 0, -0.09], "at": [0, 0, 0.08],
+          "id": "minute", "at": [0, 0, 0.08],
           "parts": [
             {
               "shape": "tube", "path": [[-0.02, -0.035, 0], [0.1, 0.17, 0]], "r": [0.013, 0.01], "c": "k",
@@ -47,7 +46,7 @@
         { "shape": "ball", "r": [0.03, 0.03, 0.02], "at": [0, 0, 0.092], "c": "e", "mat": "gloss", "nu": 12, "nv": 8 }
       ]
     },
-    { "use": "bell", "id": "bell", "mirror": true, "at": [0.47, 1.1, 0], "rot": [0, 0, -44], "r": 0.25, "c": "c" },
+    { "use": "bell", "id": "bell", "mirror": true, "at": [0.47, 1.1, 0], "rot": [0, 0, -44], "r": 0.25, "c": "c", "move": null },
     {
       "use": "nightcap", "at": [0, 1.27, -0.04], "rot": [-8, 0, 2], "R": 0.27, "dir": 1, "c": "d", "trim": "#fff7ee",
       "pom": 0.09,

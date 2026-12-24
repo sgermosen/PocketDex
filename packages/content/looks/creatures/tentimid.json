@@ -1,0 +1,54 @@
+{
+  "id": "tentimid",
+  "name": "Tentimid",
+  "memory": "By eleven o'clock the tent was sleeping alone in the garden, and it only asked twice what that noise was.",
+  "pal": { "a": "#ff9f45", "b": "#3d4d8c", "n": "#26315f", "c": "#fff0d2", "m": "#dbe2ea", "w": "#b98452" },
+  "mat": "cloth",
+  "yaw": -18,
+  "life": { "speed": 1.2, "sway": 0.7 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab", "at": [0, 0.67, 0], "size": [1.5, 1.24], "depth": 0.92, "bevel": 0.05, "c": ["#ffbd62", "a-3", 0.1, 0.8], "side": "a-7",
+      "out": [[0, 0.5, 0.07], [-0.265, 0.03, 0.3], [-0.5, -0.5, 0.06], [0.5, -0.5, 0.06], [0.265, 0.03, 0.3]]
+    },
+    { "id": "ridge", "shape": "tube", "path": [[0, 1.27, 0.5], [0, 1.24, 0], [0, 1.27, -0.5]], "r": 0.034, "c": "w", "mat": "wood" },
+    {
+      "id": "gap", "shape": "slab", "at": [0, 0.72, 0.47], "size": [1.0, 0.76], "depth": 0.05, "bevel": 0.012, "half": true, "c": ["n+6", "n-6"], "mat": "matte",
+      "out": [[0, 0.5, 0.06], [-0.5, -0.5, 0.06], [0.5, -0.5, 0.06]]
+    },
+    { "id": "piping", "shape": "loop", "at": [0, 0.72, 0.485], "size": [1.02, 0.78], "r": 0.026, "c": "c", "out": [[0, 0.5, 0.06], [-0.5, -0.5, 0.06], [0.5, -0.5, 0.06]] },
+    { "id": "tape", "shape": "tube", "path": [[-0.53, 0.34, 0.49], [0, 0.31, 0.5], [0.53, 0.34, 0.49]], "r": 0.06, "asp": [1, 0.5], "up": [0, 0, 1], "c": "b" },
+    { "id": "zipL", "shape": "row", "host": "tape", "n": 6, "path": [[0.5, 0.04], [0.5, 0.33]], "sink": 0.005, "item": { "shape": "ball", "r": [0.036, 0.02, 0.018], "sq": 5, "c": "m", "mat": "steel", "nu": 8, "nv": 5 } },
+    { "id": "zipR", "shape": "row", "host": "tape", "n": 6, "path": [[0.5, 0.67], [0.5, 0.96]], "sink": 0.005, "item": { "shape": "ball", "r": [0.036, 0.02, 0.018], "sq": 5, "c": "m", "mat": "steel", "nu": 8, "nv": 5 } },
+    {
+      "id": "slider", "at": [0.21, 0.31, 0.54], "move": ["dangle", 12, 0.9],
+      "parts": [
+        { "shape": "ball", "r": [0.045, 0.055, 0.03], "sq": 3, "c": "m", "mat": "steel", "nu": 12, "nv": 8 },
+        { "shape": "slab", "out": "drop", "size": [0.075, 0.13], "depth": 0.025, "bevel": 0.01, "at": [0.0, -0.1, 0.012], "c": "m-10", "mat": "steel", "nu": 14 }
+      ]
+    },
+    {
+      "id": "ropeR", "bone": "root", "at": [0.34, 0.72, 0.42], "move": ["sway", 2, 2.4],
+      "parts": [
+        { "shape": "tube", "path": [[-0.02, 0.02, 0], [0.24, -0.06, 0.04], [0.5, -0.32, 0.06]], "r": 0.036, "c": "c", "mat": "cloth", "flute": { "n": 3, "a": 0.14, "twist": 1500 } },
+        { "shape": "ball", "r": [0.085, 0.1, 0.085], "at": [0.54, -0.38, 0.07], "rot": [0, 0, 30], "c": "c" },
+        { "shape": "ball", "r": [0.035, 0.055, 0.035], "at": [0.48, -0.36, 0.14], "rot": [0, 0, 40], "c": "c" }
+      ]
+    },
+    {
+      "id": "ropeL", "bone": "root", "at": [-0.34, 0.72, 0.42], "move": ["sway", 2, 2.4, 0.5],
+      "parts": [
+        { "shape": "tube", "path": [[0.02, 0.02, 0], [-0.24, -0.06, 0.04], [-0.5, -0.32, 0.06]], "r": 0.036, "c": "c", "mat": "cloth", "flute": { "n": 3, "a": 0.14, "twist": 1500 } },
+        { "shape": "ball", "r": [0.085, 0.1, 0.085], "at": [-0.54, -0.38, 0.07], "rot": [0, 0, -30], "c": "c" },
+        { "shape": "ball", "r": [0.035, 0.055, 0.035], "at": [-0.48, -0.36, 0.14], "rot": [0, 0, -40], "c": "c" }
+      ]
+    },
+    { "id": "peg", "mirror": true, "bone": "ground", "shape": "tube", "path": [[0.8, 0.0, 0.49], [0.87, 0.28, 0.49], [0.93, 0.5, 0.49], [1.0, 0.47, 0.49]], "r": [0.018, 0.036, 0.038, 0.034], "c": "w", "mat": "wood" },
+    { "use": "shoe", "kind": "slipper", "x": 0.22, "z": 0.58, "size": 1.05, "yaw": 12, "c": "b", "c2": "c" }
+  ],
+  "face": {
+    "on": ["gap", "body", "tape"], "y": 0.585, "gap": 0.35, "eye": { "kind": "wide", "size": 0.15, "iris": "#6f86d8", "ink": "#1a2148", "glow": "#ffd98a", "shape": { "worry": true, "look": [0.22, 0.05] } },
+    "skin": "#5063ab", "mouth": "chatter", "happy": "laugh", "sad": "wobble", "mouthY": -0.262, "mouthSize": 0.13, "blush": false
+  },
+  "pose": { "head": [0, 0, 3] }
+}

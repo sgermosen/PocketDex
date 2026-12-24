@@ -2,12 +2,14 @@
 import type { ElementId, MoodId } from '@game/core';
 import { badgeIcons } from './badges.ts';
 import { chimeIcons } from './chimes.ts';
+import { slotIcons } from './clothes.ts';
 import type { Drawing } from './draw.ts';
 import { elementIcons } from './elements.ts';
+import { emoteIcons } from './emotes.ts';
 import { festivalIcons } from './festivals.ts';
 import { gestureIcons } from './gestures.ts';
 import { householdIcons } from './household.ts';
-import { emoteIcons, rarityIcons, ribbonIcons, slotIcons, starIcons } from './marks.ts';
+import { rarityIcons, ribbonIcons, starIcons } from './marks.ts';
 import { moodIcons } from './moods.ts';
 import { currencyIcons, stageIcons, tabIcons } from './places.ts';
 import { signIcons } from './signs.ts';
@@ -15,8 +17,14 @@ import { thingIcons } from './things.ts';
 import { toolIcons } from './tools.ts';
 import { treatIcons } from './treats.ts';
 
-const named = <P extends string, K extends string>(prefix: P, icons: Record<K, Drawing>): Record<`${P}-${K}`, Drawing> =>
-  Object.fromEntries(Object.entries<Drawing>(icons).map(([key, drawing]) => [`${prefix}-${key}`, drawing])) as Record<`${P}-${K}`, Drawing>;
+const named = <P extends string, K extends string>(
+  prefix: P,
+  icons: Record<K, Drawing>,
+): Record<`${P}-${K}`, Drawing> =>
+  Object.fromEntries(Object.entries<Drawing>(icons).map(([key, drawing]) => [`${prefix}-${key}`, drawing])) as Record<
+    `${P}-${K}`,
+    Drawing
+  >;
 
 /** Icons in several colours, and one-colour signs (sign-...). Later groups win when a name exists twice. */
 export const DRAWINGS = {
@@ -56,6 +64,7 @@ export const ICON_NAMES = Object.keys(DRAWINGS) as IconName[];
 
 export const isIconName = (name: string): name is IconName => Object.hasOwn(DRAWINGS, name);
 /** For names that come from content. An unknown name shows a small light instead of a hole. */
-export const iconOr = (name: string | undefined, instead: IconName = 'spark'): IconName => (name !== undefined && isIconName(name) ? name : instead);
+export const iconOr = (name: string | undefined, instead: IconName = 'spark'): IconName =>
+  name !== undefined && isIconName(name) ? name : instead;
 /** One-colour signs follow the text colour, all others bring their own colours. */
 export const isSign = (name: IconName): boolean => name.startsWith('sign-');

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { AudioEntry, AudioId } from '../ids.ts';
 import { MUSIC_IDS, SOUND_IDS } from '../ids.ts';
 import { ffmpegVersion } from './ffmpeg.ts';
-import type { Made, Task } from './make.ts';
+import type { Finished, Made } from './make.ts';
 import { makeAll } from './pool.ts';
 import { fileName, groupOf, variationsOf } from './render.ts';
 import { cacheKey } from './sources.ts';
@@ -18,8 +18,6 @@ const CACHE = join(SCRATCH, 'cache');
 
 /** Music first: the long jobs must not be the last ones. */
 export const ALL_IDS: readonly AudioId[] = [...MUSIC_IDS, ...SOUND_IDS];
-export const tasksOf = (ids: readonly AudioId[]): Task[] =>
-  ids.flatMap((id) => Array.from({ length: variationsOf(id) }, (_, variation) => ({ id, variation })));
 
 const round = (value: number, digits: number): number => Number(value.toFixed(digits));
 
@@ -34,44 +32,42 @@ export function indexOf(all: readonly Made[]): AudioEntry[] {
       id,
       file: variations[0]!,
       seconds,
-      // the edit list of the file has already removed everything around the loop
+      // the edit list of the file already leaves out everything around the loop
       loop: first.loop ? { start: 0, end: seconds } : null,
       group: groupOf(id),
       variations,
-      gainDb: round(Math.min(...own.map((made) => made.gainDb)), 1),
-      ...(first.bpm === undefined ? {} : { bpm: first.bpm }),
+      gainDb: round(first.gainDb, 1),
+      ...(first.bpm === undefined ? {} : { bpm: round(first.bpm, 3) }),
       ...(first.beatsPerBar === undefined ? {} : { beatsPerBar: first.beatsPerBar }),
     };
   });
 }
 
-interface Stored {
-  file: string;
-  facts: string;
-}
-
-function openCache(encoder: string, fresh: boolean) {
+function openCache(ids: readonly AudioId[], encoder: string, fresh: boolean) {
   mkdirSync(CACHE, { recursive: true });
   const known = new Set(fresh ? [] : readdirSync(CACHE));
-  const place = ({ id, variation }: Task): Stored => {
-    const base = `${id}.${variation + 1}.${cacheKey(id, encoder)}`;
+  // all keys at once: who edits a recipe during a build must not get the old sound under the new key
+  const keys = new Map(ids.map((id) => [id, cacheKey(id, encoder)]));
+  const place = (id: AudioId, variation: number): { file: string; facts: string } => {
+    const base = `${id}.${variation + 1}.${keys.get(id)}`;
     return { file: `${base}.m4a`, facts: `${base}.json` };
   };
   return {
-    read(task: Task): { made: Made; file: Buffer } | null {
-      const { file, facts } = place(task);
-      if (!known.has(file) || !known.has(facts)) return null;
-      return {
+    read(id: AudioId): Finished[] | null {
+      const places = Array.from({ length: variationsOf(id) }, (_, variation) => place(id, variation));
+      if (!places.every(({ file, facts }) => known.has(file) && known.has(facts))) return null;
+      return places.map(({ file, facts }) => ({
         made: JSON.parse(readFileSync(join(CACHE, facts), 'utf8')) as Made,
         file: readFileSync(join(CACHE, file)),
-      };
+      }));
     },
-    write(made: Made, content: Buffer): void {
-      const { file, facts } = place(made);
-      const older = `${made.id}.${made.variation + 1}.`;
-      for (const name of readdirSync(CACHE)) if (name.startsWith(older)) rmSync(join(CACHE, name));
-      writeFileSync(join(CACHE, file), content);
-      writeFileSync(join(CACHE, facts), JSON.stringify(made));
+    write(id: AudioId, finished: readonly Finished[]): void {
+      for (const name of readdirSync(CACHE)) if (name.startsWith(`${id}.`)) rmSync(join(CACHE, name));
+      for (const { made, file } of finished) {
+        const { file: sound, facts } = place(id, made.variation);
+        writeFileSync(join(CACHE, sound), file);
+        writeFileSync(join(CACHE, facts), JSON.stringify(made));
+      }
     },
   };
 }
@@ -83,40 +79,40 @@ export interface BuildOptions {
   say?: (line: string) => void;
 }
 
-/** Renders what is needed and returns all sounds of `ids` with their files. */
+/** Makes what is needed and returns all files of `ids` by name. */
 export async function makeSounds(
   ids: readonly AudioId[],
   { threads, fresh = false, say = () => undefined }: BuildOptions,
-): Promise<Map<string, { made: Made; file: Buffer }>> {
-  const cache = openCache(await ffmpegVersion(), fresh);
-  const all = new Map<string, { made: Made; file: Buffer }>();
-  const missing: Task[] = [];
-  for (const task of tasksOf(ids)) {
-    const stored = cache.read(task);
-    if (stored) all.set(fileName(task.id, task.variation), stored);
-    else missing.push(task);
-  }
-  say(`${all.size} sounds are up to date, ${missing.length} have to be made in ${threads} threads`);
+): Promise<Map<string, Finished>> {
+  const cache = openCache(ids, await ffmpegVersion(), fresh);
+  const all = new Map<string, Finished>();
+  const keep = (finished: readonly Finished[]): void => {
+    for (const one of finished) all.set(fileName(one.made.id, one.made.variation), one);
+  };
+  const missing = ids.filter((id) => {
+    const stored = cache.read(id);
+    if (stored) keep(stored);
+    return !stored;
+  });
+  say(`${ids.length - missing.length} sounds are up to date, ${missing.length} have to be made in ${threads} threads`);
   let count = 0;
-  await makeAll(missing, threads, (made, file) => {
-    cache.write(made, file);
-    all.set(fileName(made.id, made.variation), { made, file });
+  await makeAll(missing, threads, (id, finished) => {
+    cache.write(id, finished);
+    keep(finished);
     count++;
-    if (groupOf(made.id) === 'music' || count % 50 === 0 || count === missing.length)
-      say(`${String(count).padStart(4)} / ${missing.length}  ${made.id}`);
+    if (groupOf(id) === 'music' || count % 25 === 0 || count === missing.length)
+      say(`${String(count).padStart(4)} / ${missing.length}  ${id}`);
   });
   return all;
 }
 
 /** Writes the folder that the app bundles. Files that nobody needs any more disappear. */
-export function writeFolder(sounds: ReadonlyMap<string, { made: Made; file: Buffer }>): AudioEntry[] {
+export function writeFolder(sounds: ReadonlyMap<string, Finished>): AudioEntry[] {
   mkdirSync(OUTPUT, { recursive: true });
   for (const name of readdirSync(OUTPUT)) if (name.endsWith('.m4a') && !sounds.has(name)) rmSync(join(OUTPUT, name));
   for (const [name, { file }] of sounds) writeFileSync(join(OUTPUT, name), file);
   const index = indexOf([...sounds.values()].map(({ made }) => made));
-  writeFileSync(
-    join(OUTPUT, 'index.json'),
-    `[\n${index.map((entry) => `  ${JSON.stringify(entry)}`).join(',\n')}\n]\n`,
-  );
+  const lines = index.map((entry) => `  ${JSON.stringify(entry)}`);
+  writeFileSync(join(OUTPUT, 'index.json'), `[\n${lines.join(',\n')}\n]\n`);
   return index;
 }

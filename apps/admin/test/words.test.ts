@@ -5,7 +5,7 @@ import { BALANCE } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { actionIcon, actionName, describeDetail, targetKind } from '../src/lib/audit.ts';
 import { describeGrant, describeGrants, emptyGrant, GRANT_TYPES, grantProblem } from '../src/lib/grants.ts';
-import { currencyName, reasonName, ruleName, spaced } from '../src/lib/ledger.ts';
+import { currencyName, reasonName, ruleName, signalText, spaced } from '../src/lib/ledger.ts';
 import { ITEM_KINDS, itemName, speciesName, title } from '../src/lib/names.ts';
 import { changeKind, describeObjective, kindName, OBJECTIVE_KINDS } from '../src/lib/objectives.ts';
 import { contentsOf, describeLimits } from '../src/lib/offers.ts';
@@ -46,6 +46,18 @@ describe('the ledger', () => {
     expect(reasonName('moon-dance:3')).toBe('Moon dance: 3');
     expect(currencyName('item:gone')).toBe('gone');
     expect(ruleName('too-tall')).toBe('Too tall');
+  });
+});
+
+describe('signals', () => {
+  it('say what the server has noted, also when it is only a code or a word', () => {
+    expect(signalText({ rule: 'forged', detail: 'sys.grant' })).toBe('Command "sys.grant"');
+    expect(signalText({ rule: 'malformed', detail: 'purify.round' })).toBe('Command "purify.round"');
+    expect(signalText({ rule: 'daily', detail: 'wells' })).toBe('Too many wells');
+    expect(signalText({ rule: 'time', detail: '47 minutes of walking too many' })).toBe(
+      '47 minutes of walking too many',
+    );
+    expect(signalText({ rule: 'integrity', detail: 'no proof' })).toBe('No proof');
   });
 });
 

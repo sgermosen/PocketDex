@@ -1,5 +1,5 @@
 import type { GlbDocument, GlbMaterial, GlbNode, GlbTexture, MeshPart } from '@game/glb';
-import { type Assembly, assembleWithin } from '../assemble.ts';
+import { type Assembly, assembleWithin, TRIANGLES } from '../assemble.ts';
 import { bakeFace, EXPRESSIONS, type Expression, type FaceSheet } from '../bake/face.ts';
 import { asJpeg, asPng, type EncodedImage, smallest } from '../bake/image.ts';
 import { clearPart, decalPart, type FileSpace, facePart, solidPart } from '../bake/mesh.ts';
@@ -27,11 +27,11 @@ export interface ModelOptions {
   trick?: string;
 }
 
-/** Wanted triangles without the face, largest side of the skin and of the face texture. */
-const SIZES: Record<ModelInfo['kind'], { triangles: number; skin: number; face: number }> = {
-  creature: { triangles: 7000, skin: 1024, face: 512 },
-  prop: { triangles: 3000, skin: 512, face: 256 },
-  avatar: { triangles: 2200, skin: 512, face: 256 },
+/** Wanted triangles without the face, largest [width, height] of the skin, side of the face texture. */
+const SIZES: Record<ModelInfo['kind'], { triangles: number; skin: [number, number]; face: number }> = {
+  creature: { triangles: TRIANGLES.creatures, skin: [1024, 1024], face: 512 },
+  prop: { triangles: TRIANGLES.props, skin: [1024, 512], face: 256 },
+  avatar: { triangles: TRIANGLES.avatar, skin: [512, 512], face: 256 },
 };
 
 export interface BuiltModel {
@@ -40,8 +40,9 @@ export interface BuiltModel {
   warnings: string[];
 }
 
-const NORMAL_QUALITY = 0.9;
-const PHOTO_QUALITY = 0.86;
+/** Finely painted skins would be half of the file, so they are pressed a little harder: [qualities, bytes]. */
+const PHOTO: [number[], number] = [[0.86, 0.8, 0.74, 0.68], 88_000];
+const RELIEF: [number[], number] = [[0.9, 0.84, 0.78, 0.72], 48_000];
 
 const imageOf = (name: string, { mime, data }: EncodedImage): GlbTexture => ({ name, mime, data, wrap: 'clamp' });
 
@@ -52,9 +53,9 @@ export async function skinMaterials(
   hasClear: boolean,
 ): Promise<{ solid: GlbMaterial; clear?: GlbMaterial }> {
   const add = (name: string, image: EncodedImage) => textures.push(imageOf(name, image)) - 1;
-  const base = add('color', await smallest(skin.color, PHOTO_QUALITY));
+  const base = add('color', await smallest(skin.color, ...PHOTO));
   const surface = add('surface', await asPng(skin.surface));
-  const relief = skin.relief ? add('relief', await asJpeg(skin.relief, NORMAL_QUALITY)) : undefined;
+  const relief = skin.relief ? add('relief', await asJpeg(skin.relief, ...RELIEF)) : undefined;
   const glow = skin.glow ? add('glow', await asPng(skin.glow)) : undefined;
   const shared: Omit<GlbMaterial, 'name'> = {
     baseColorTexture: base,
@@ -146,7 +147,7 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
   const info: ModelInfo = {
     kind,
     id: options.id,
-    height: options.height,
+    height: look.height ?? (alive ? heightFor(options.height, (high[0] - low[0]) * space.scale) : options.height),
     bounds: { min: inFile(low), max: inFile(high) },
     clips: Object.fromEntries(Object.entries(clips).map(([name, clip]) => [name, round(clip.seconds)])),
     attach: Object.fromEntries(
@@ -158,6 +159,10 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
   document.extras = { ...info };
   return { document, info, warnings };
 }
+
+/** Wide figures are a little lower, so that they do not fill the screen. `wide` is measured in heights. */
+const heightFor = (height: number, wide: number): number =>
+  Math.round(Math.max(0.35, height * Math.min(1, 1.3 / wide) ** 0.8) * 100) / 100;
 
 const round = (v: number): number => Math.round(v * 10000) / 10000;
 

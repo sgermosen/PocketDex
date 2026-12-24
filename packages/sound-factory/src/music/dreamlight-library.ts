@@ -51,7 +51,7 @@ export const dreamlightLibrary: Piece = {
   rubato: 0.05,
   room: { tail: 3, size: 1.2, damping: 4600, delay: 0.03 },
   warmth: 0.2,
-  shine: 1,
+  shine: 2.5,
   parts: {
     celesta: { play: celesta, sings: true, level: 0, pan: 0.08, room: 0.45, notes: [...chapter, ...margin] },
     flute: { play: flute, sings: true, level: -1, pan: -0.15, room: 0.5, notes: stars },
@@ -81,7 +81,7 @@ export const dreamlightLibrary: Piece = {
       ]),
     },
     vibraphone: { play: vibraphone, level: -10, room: 0.45, notes: bars(pad(chords, 3, 62, 78, 0.42, 0.2), 9, 16) },
-    bass: { play: uprightBass, level: -7, room: 0.12, notes: bass(chords, 'r _ _ . | r _ . 5', 4, 1, 40, 0.5) },
+    bass: { play: uprightBass, level: -4.5, room: 0.12, notes: bass(chords, 'r _ _ . | r _ . 5', 4, 1, 40, 0.5) },
     clockwork: { play: clockwork, level: -19, room: 0.5, notes: tickTock },
   },
   wonder: {

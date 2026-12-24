@@ -23,11 +23,26 @@ export const isClock = (c: Clock): boolean =>
 const local = (c: Clock): Date => new Date(c.now + c.tz * MINUTE);
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** 'YYYY-MM-DD' in local time. */
-export function dayKey(c: Clock): string {
-  const d = local(c);
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+/** Every command asks for the same few days and weeks again and again, and writing them down is slow. */
+function remember<K, V>(work: (key: K) => V): (key: K) => V {
+  const known = new Map<K, V>();
+  return (key) => {
+    const old = known.get(key);
+    if (old !== undefined) return old;
+    if (known.size >= 400) known.clear();
+    const made = work(key);
+    known.set(key, made);
+    return made;
+  };
 }
+
+const nameOfDay = remember((day: number): string => {
+  const d = new Date(day * DAY);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+});
+
+/** 'YYYY-MM-DD' in local time. */
+export const dayKey = (c: Clock): string => nameOfDay(Math.floor((c.now + c.tz * MINUTE) / DAY));
 
 export const isDayKey = (text: string): boolean =>
   /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`));
@@ -39,14 +54,14 @@ export const monthDay = (c: Clock): string => dayKey(c).slice(5);
 export const clockOfDay = (day: string): Clock => ({ now: Date.parse(`${day}T12:00:00Z`), tz: 0 });
 
 /** ISO week of a day key, 'YYYY-Www'. Weeks start on Monday. */
-export function weekOf(day: string): string {
+export const weekOf = remember((day: string): string => {
   const date = new Date(`${day}T00:00:00Z`);
   // the Thursday of a week decides which year the week belongs to
   date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
   const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
   const week = Math.ceil(((date.getTime() - yearStart) / DAY + 1) / 7);
   return `${date.getUTCFullYear()}-W${pad(week)}`;
-}
+});
 
 /** ISO week in local time. */
 export const weekKey = (c: Clock): string => weekOf(dayKey(c));

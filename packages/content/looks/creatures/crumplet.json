@@ -1,0 +1,64 @@
+{
+  "id": "crumplet",
+  "name": "Crumplet",
+  "memory": "The fourth try of a very short note. The first three were just as good.",
+  "pal": { "a": "#f5ecd9", "b": "#f0788c", "c": "#7f88ab" },
+  "mat": "paper",
+  "yaw": -16,
+  "parts": [
+    {
+      "id": "body", "shape": "ball", "at": [0, 0.5, 0], "r": [0.6, 0.45, 0.5], "sq": 2.2, "nu": 46, "nv": 28,
+      "c": ["a-16", "a+4"], "deform": [["crumple", 0.075, 15, 5, 0.05], ["sit", 0.05, 0.06]]
+    },
+    {
+      "id": "smooth", "shape": "ball", "sq": [2.5, 2.6], "at": [-0.05, 0.5, 0.36], "rot": [-4, -5, 2],
+      "r": [0.43, 0.325, 0.255], "c": "a+40"
+    },
+    {
+      "id": "corner", "at": [0.1, 0.9, 0], "rot": [6, 26, -16], "move": ["sway", 7, 0.6],
+      "parts": [
+        {
+          "shape": "slab", "out": [[-0.5, -0.5, 0.05], [0.46, -0.5, 0.05], [0.5, 0.42, 0.05], [0.3, 0.5, 0.05]],
+          "size": [0.34, 0.36], "depth": 0.035, "bevel": 0.014, "at": [0, 0.14, 0], "c": "a+10", "side": "a-16",
+          "deform": [["curl", 0.42]], "rings": 3
+        }
+      ]
+    },
+    {
+      "id": "footR", "bone": "root", "at": [0.3, 0, 0.26], "rot": [0, 34, 0],
+      "parts": [
+        {
+          "shape": "slab",
+          "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.08], [0.46, -0.26, 0.06], [-0.1, 0.46, 0.06], [-0.44, 0.5, 0.06]],
+          "size": [0.32, 0.17], "depth": 0.2, "bevel": 0.03, "at": [0, 0.085, 0.06], "rot": [0, -90, 0], "c": "a-8",
+          "side": "a+10"
+        }
+      ]
+    },
+    {
+      "id": "footL", "bone": "root", "at": [-0.1, 0, 0.4], "rot": [0, 34, 0],
+      "parts": [
+        {
+          "shape": "slab",
+          "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.08], [0.46, -0.26, 0.06], [-0.1, 0.46, 0.06], [-0.44, 0.5, 0.06]],
+          "size": [0.32, 0.17], "depth": 0.2, "bevel": 0.03, "at": [0, 0.085, 0.06], "rot": [0, -90, 0], "c": "a-8",
+          "side": "a+10"
+        }
+      ]
+    }
+  ],
+  "stickers": [
+    {
+      "on": "smooth", "at": [-0.05, 0.745], "size": [0.36, 0.1],
+      "paint": [{ "p": "lines", "c": "c", "kind": "hand", "n": 2, "v": [0.25, 0.75], "w": 0.05 }]
+    }
+  ],
+  "face": {
+    "on": "smooth", "x": -0.05, "y": 0.54, "gap": 0.39,
+    "eye": { "kind": "shy", "size": 0.24, "ink": "#3d2a3a", "glow": "#f0788c" }, "mouth": "wobble", "happy": "smile",
+    "sad": "wobble", "mouthY": -0.16, "mouthSize": 0.1, "blush": "#f0788c", "blushSize": 0.15, "blushX": 0.3,
+    "blushY": -0.13
+  },
+  "pose": { "head": [4, 0, -6] },
+  "life": { "speed": 1.15, "hop": 0.3 }
+}

@@ -21,7 +21,16 @@ export interface Theme {
   readAloud: boolean;
 }
 
-const plain: Theme = { realm: HOME_REALM, accent: vinyl(HOME_REALM.accent), calm: false, leftHanded: false, bigButtons: false, grownUp: false, language: 'en', readAloud: false };
+const plain: Theme = {
+  realm: HOME_REALM,
+  accent: vinyl(HOME_REALM.accent),
+  calm: false,
+  leftHanded: false,
+  bigButtons: false,
+  grownUp: false,
+  language: 'en',
+  readAloud: false,
+};
 const ThemeContext = createContext<Theme>(plain);
 
 export interface ThemeProviderProps {
@@ -36,7 +45,16 @@ export interface ThemeProviderProps {
 }
 
 /** Values that are left out are taken from the provider around it. */
-export function ThemeProvider({ realm, calmMotion, leftHanded, bigButtons, grownUp, language, readAloud, children }: ThemeProviderProps) {
+export function ThemeProvider({
+  realm,
+  calmMotion,
+  leftHanded,
+  bigButtons,
+  grownUp,
+  language,
+  readAloud,
+  children,
+}: ThemeProviderProps) {
   const outer = useContext(ThemeContext);
   const reduced = useReducedMotion();
   const theme = useMemo((): Theme => {

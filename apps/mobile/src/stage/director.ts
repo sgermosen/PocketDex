@@ -74,7 +74,8 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
   let nextId = 1;
   let inPhase = 0;
   let clock = 0;
-  const loading = new Set<symbol>();
+  /** What is still on its way, and since when. */
+  const loading = new Map<symbol, number>();
   const cueListeners = new Set<Listener<StageCue>>();
   const tapListeners = new Set<Listener<StageTap>>();
   let waiting: Array<{ cue: StageCue; at: number }> = [];
@@ -141,12 +142,14 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     step(ms: number): void {
       clock += ms;
       inPhase += ms;
+      // a file that never answers must not lock the stage for ever
+      for (const [mark, since] of loading) if (clock - since > PATIENCE_MS) loading.delete(mark);
       const { phase } = store.getState();
       if (phase === 'closing' && inPhase >= CLOSE_MS) {
         const wish = wanted();
         if (wish) build(wish);
         else enter('opening', { next: null });
-      } else if (phase === 'building' && inPhase >= SETTLE_MS && (loading.size === 0 || inPhase >= PATIENCE_MS)) {
+      } else if (phase === 'building' && inPhase >= SETTLE_MS && (loading.size === 0 || inPhase >= PATIENCE_MS * 2)) {
         enter('opening');
       } else if (phase === 'opening' && inPhase >= OPEN_MS) {
         enter('open');
@@ -161,7 +164,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     /** Something of the set is still being loaded. Call the result when it is there. */
     loading(): () => void {
       const mark = Symbol('loading');
-      loading.add(mark);
+      loading.set(mark, clock);
       return () => {
         loading.delete(mark);
       };

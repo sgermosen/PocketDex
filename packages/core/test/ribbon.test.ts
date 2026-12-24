@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SealId, Vec2 } from '../src/index.ts';
-import { BALANCE, duetHalves, gradeOf, Rng, scoreTrace, SEAL_PATHS, SEALS } from '../src/index.ts';
+import { BALANCE, duetHalves, gradeOf, Rng, SEAL_PATHS, SEALS, scoreTrace } from '../src/index.ts';
 
 const { helper, ribbonWidth } = BALANCE.purify;
 
@@ -33,8 +33,9 @@ function childStroke(line: readonly Vec2[], seed: number, wobble: number): Vec2[
   return out;
 }
 const accepted = (seal: SealId, wobble: number, tolerance: number, tries = 40): number =>
-  Array.from({ length: tries }, (_, i) => scoreTrace(SEAL_PATHS[seal], childStroke(SEAL_PATHS[seal], i + 1, wobble), tolerance)).filter((r) => r.ok)
-    .length / tries;
+  Array.from({ length: tries }, (_, i) =>
+    scoreTrace(SEAL_PATHS[seal], childStroke(SEAL_PATHS[seal], i + 1, wobble), tolerance),
+  ).filter((r) => r.ok).length / tries;
 
 describe('the ten ribbons', () => {
   it('fit into the box and start where the dot glows', () => {
@@ -49,7 +50,8 @@ describe('the ten ribbons', () => {
         expect(p.y, seal).toBeLessThanOrEqual(1);
       }
       // no jumps: a finger can follow it without lifting
-      for (let i = 1; i < path.length; i++) expect(Math.hypot(path[i]!.x - path[i - 1]!.x, path[i]!.y - path[i - 1]!.y), seal).toBeLessThan(0.08);
+      for (let i = 1; i < path.length; i++)
+        expect(Math.hypot(path[i]!.x - path[i - 1]!.x, path[i]!.y - path[i - 1]!.y), seal).toBeLessThan(0.08);
     }
   });
 
@@ -72,7 +74,12 @@ describe('the ten ribbons', () => {
   it.each(SEALS)('%s: a scribble, a half line or another shape is drawn again', (seal) => {
     const path = SEAL_PATHS[seal];
     expect(scoreTrace(path, path.slice(0, Math.floor(path.length * 0.6))).ok).toBe(false);
-    expect(scoreTrace(path, [{ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.9 }]).ok).toBe(false);
+    expect(
+      scoreTrace(path, [
+        { x: 0.1, y: 0.1 },
+        { x: 0.9, y: 0.9 },
+      ]).ok,
+    ).toBe(false);
     const rng = new Rng(3);
     const scribble = Array.from({ length: 150 }, () => ({ x: rng.next(), y: rng.next() }));
     for (const { tolerance } of Object.values(helper)) expect(scoreTrace(path, scribble, tolerance).ok).toBe(false);
@@ -87,7 +94,9 @@ describe('the ten ribbons', () => {
       const quick = childStroke(path, 4, 0.03);
       const rng = new Rng(8);
       // it rests again and again, and the glass reports every tremble
-      const slow = quick.flatMap((p) => Array.from({ length: 25 }, () => ({ x: p.x + rng.range(-0.006, 0.006), y: p.y + rng.range(-0.006, 0.006) })));
+      const slow = quick.flatMap((p) =>
+        Array.from({ length: 25 }, () => ({ x: p.x + rng.range(-0.006, 0.006), y: p.y + rng.range(-0.006, 0.006) })),
+      );
       const [a, b] = [scoreTrace(path, quick), scoreTrace(path, slow)];
       expect(b.ok).toBe(true);
       expect(b.quality).toBeCloseTo(a.quality, 1);
@@ -110,7 +119,13 @@ describe('the ten ribbons', () => {
     const path = SEAL_PATHS.heart;
     expect(scoreTrace(path, [])).toEqual(none);
     expect(scoreTrace(path, [{ x: 0.5, y: 0.5 }])).toEqual(none);
-    expect(scoreTrace(path, [{ x: Number.NaN, y: 0 }, { x: Infinity, y: 1 }, { x: 0, y: 0 }])).toEqual(none);
+    expect(
+      scoreTrace(path, [
+        { x: Number.NaN, y: 0 },
+        { x: Infinity, y: 1 },
+        { x: 0, y: 0 },
+      ]),
+    ).toEqual(none);
     expect(scoreTrace(path, path, 0)).toEqual(none);
     const resting = path.flatMap((p, i) => (i % 9 ? [p] : [p, { x: Number.NaN, y: p.y }]));
     expect(scoreTrace(path, resting).ok).toBe(true);

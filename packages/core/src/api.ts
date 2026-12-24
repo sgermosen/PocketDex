@@ -1,10 +1,11 @@
 /** HTTP and WebSocket contracts shared by the server, the native app and the admin console. */
+
+import type { Command, GameErrorCode } from './commands.ts';
+import type { Grant, LiveConfig, Objective, Price } from './content-types.ts';
 import type { AgeBand, OfferId, Rarity, SpeciesId, StageId } from './ids.ts';
 import type { AvatarLook } from './look.ts';
-import type { Grant, LiveConfig, Objective, Price } from './content-types.ts';
-import type { Command, GameErrorCode } from './commands.ts';
-import type { OfferedCreature, PlayerState, SafetySettings } from './state.ts';
 import type { Match, MatchAction, MatchEvent } from './match-types.ts';
+import type { OfferedCreature, PlayerState, SafetySettings } from './state.ts';
 
 export const API_VERSION = 'v1';
 
@@ -311,7 +312,20 @@ export interface CreateTradeRequest {
 }
 
 /** Fixed picture messages. There is no free text between players anywhere. */
-export const EMOTES = ['hi', 'heart', 'laugh', 'wow', 'lets-go', 'wait', 'thanks', 'hug', 'dance', 'snack', 'home', 'cheer'] as const;
+export const EMOTES = [
+  'hi',
+  'heart',
+  'laugh',
+  'wow',
+  'lets-go',
+  'wait',
+  'thanks',
+  'hug',
+  'dance',
+  'snack',
+  'home',
+  'cheer',
+] as const;
 export type EmoteId = (typeof EMOTES)[number];
 
 export interface GiftInfo {

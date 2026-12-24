@@ -8,7 +8,22 @@ import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
 
-export interface TextFieldProps extends Pick<TextInputProps, 'value' | 'onChangeText' | 'autoCapitalize' | 'autoComplete' | 'keyboardType' | 'secureTextEntry' | 'maxLength' | 'onSubmitEditing' | 'returnKeyType' | 'textContentType' | 'autoFocus' | 'testID'> {
+export interface TextFieldProps
+  extends Pick<
+    TextInputProps,
+    | 'value'
+    | 'onChangeText'
+    | 'autoCapitalize'
+    | 'autoComplete'
+    | 'keyboardType'
+    | 'secureTextEntry'
+    | 'maxLength'
+    | 'onSubmitEditing'
+    | 'returnKeyType'
+    | 'textContentType'
+    | 'autoFocus'
+    | 'testID'
+  > {
   label: string;
   hint?: string;
   /** What is not right yet, as a friendly sentence. */
@@ -47,7 +62,12 @@ export function TextField({ label, hint, problem, icon, ...input }: TextFieldPro
       {note ? (
         <View style={styles.note}>
           {problem ? <Icon name="sign-careful" size={20} color={colours.careful} /> : null}
-          <Words kind="label" color={problem ? 'ink' : 'soft'} style={styles.grow} accessibilityLiveRegion={problem ? 'polite' : 'none'}>
+          <Words
+            kind="label"
+            color={problem ? 'ink' : 'soft'}
+            style={styles.grow}
+            accessibilityLiveRegion={problem ? 'polite' : 'none'}
+          >
             {note}
           </Words>
         </View>
@@ -72,7 +92,15 @@ const styles = StyleSheet.create({
   },
   focused: { borderColor: colours.navy },
   wrong: { borderColor: colours.careful },
-  input: { flex: 1, minHeight: TOUCH - 4, color: colours.ink, fontFamily: TYPE.body.fontFamily, fontSize: 18, paddingVertical: 0, outlineWidth: 0 },
+  input: {
+    flex: 1,
+    minHeight: TOUCH - 4,
+    color: colours.ink,
+    fontFamily: TYPE.body.fontFamily,
+    fontSize: 18,
+    paddingVertical: 0,
+    outlineWidth: 0,
+  },
   note: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   grow: { flex: 1 },
 });

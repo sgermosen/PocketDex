@@ -1,7 +1,7 @@
 /** Meeting a creature: the Mist, the right word, the ribbon and the moment when the colours come back. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { add, mix, mono, SAMPLE_RATE, samples, TAU } from '../dsp/basics.ts';
+import { add, loopSeconds, mix, mono, SAMPLE_RATE, samples, TAU } from '../dsp/basics.ts';
 import { bandpass, highpass, lowpass, sweep } from '../dsp/filters.ts';
 import { pinkNoise, whiteNoise } from '../dsp/noise.ts';
 import type { Random } from '../dsp/random.ts';
@@ -62,7 +62,7 @@ function mist(seconds: number, random: Random): Mono {
 
 /** Silk that is drawn through a hand, on exactly one pitch: D5. The app raises it while the ribbon grows. */
 function silk(random: Random): Mono {
-  const seconds = 2;
+  const seconds = loopSeconds(2);
   const out = new Float32Array(samples(seconds));
   const hz = Math.round(587.33 * seconds) / seconds;
   for (let i = 0; i < out.length; i++) {
@@ -115,7 +115,7 @@ export function patter(random: Random, steps: number, gap: number, growing: bool
 }
 
 export const encounterSounds = {
-  'mist-loop': loopEffect(-31, (random) => mist(16, random)),
+  'mist-loop': loopEffect(-31, (random) => mist(loopSeconds(16), random), 1),
   'mist-thins': effect(3, -21, (random, i) =>
     new Canvas(1.9)
       .put(whoosh(0.75, 420, 1900, random, 0.55, 1.1), -2)

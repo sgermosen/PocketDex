@@ -1,7 +1,7 @@
 /** Two people, one adventure: the handshake, gifts, trades and twelve small ways to say something without words. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { mono, SAMPLE_RATE, samples, smooth, TAU } from '../dsp/basics.ts';
+import { loopSeconds, mono, SAMPLE_RATE, samples, smooth, TAU } from '../dsp/basics.ts';
 import type { Random } from '../dsp/random.ts';
 import type { SOUND_GROUPS } from '../ids.ts';
 import { choirAh, choirOo, softViolins } from '../instruments/groups.ts';
@@ -20,7 +20,7 @@ import { GIGGLING, giggle, HAPPY } from './voice.ts';
 
 /** Two beats at 72 per minute, with a warm hum that ties them together. */
 function heartbeat(random: Random): Mono {
-  const seconds = 60 / 36;
+  const seconds = loopSeconds(60 / 36);
   const canvas = new Canvas(seconds + 1.2);
   for (const beat of [0, seconds / 2])
     canvas.put(thump(62, 0.3, random, 0.35), 0, beat + 0.01).put(thump(78, 0.24, random, 0.3), -4, beat + 0.2);

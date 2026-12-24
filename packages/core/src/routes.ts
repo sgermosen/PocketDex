@@ -36,8 +36,8 @@ import type {
   HealthResponse,
   ImportRequest,
   LoginRequest,
-  MeResponse,
   MemberInfo,
+  MeResponse,
   OrderInfo,
   PairCode,
   PairRequest,
@@ -157,14 +157,19 @@ export interface ApiRoutes {
   // ---------------------------------------------------------------- family store
   'GET /v1/shop/orders': { reply: OrderInfo[] };
   'POST /v1/shop/orders': { body: CreateOrderRequest; reply: CreateOrderResponse };
-  'POST /v1/shop/orders/:id/confirm': { body: ConfirmOrderRequest; reply: { order: OrderInfo; player?: PlayerResponse } };
+  'POST /v1/shop/orders/:id/confirm': {
+    body: ConfirmOrderRequest;
+    reply: { order: OrderInfo; player?: PlayerResponse };
+  };
   'POST /v1/store/apple/notifications': { body: { signedPayload: string }; reply: Ok };
   'POST /v1/store/google/notifications': { body: Record<string, unknown>; reply: Ok };
 
   // ---------------------------------------------------------------- admin console
   'POST /admin/api/login': { body: AdminLoginRequest; reply: AdminSession };
   'POST /admin/api/logout': { reply: Ok };
-  'GET /admin/api/me': { reply: { email: string; role: AdminRole; needsOtpSetup: boolean; needsPasswordChange?: boolean } };
+  'GET /admin/api/me': {
+    reply: { email: string; role: AdminRole; needsOtpSetup: boolean; needsPasswordChange?: boolean };
+  };
   /** uri is an otpauth:// address for an authenticator app. */
   'POST /admin/api/otp/setup': { reply: { secret: string; uri: string } };
   'POST /admin/api/otp/confirm': { body: { otp: string }; reply: { recoveryCodes: string[] } };
@@ -185,11 +190,23 @@ export interface ApiRoutes {
   'GET /admin/api/audit': { query: { cursor?: string }; reply: Page<AuditRow> };
   'GET /admin/api/staff': { reply: StaffMember[] };
   /** The new member gets a one-time password that must be changed at the first login. */
-  'POST /admin/api/staff': { body: { email: string; role: AdminRole }; reply: { member: StaffMember; oneTimePassword: string } };
-  'PATCH /admin/api/staff/:id': { body: { role?: AdminRole; disabled?: boolean; resetOtp?: boolean }; reply: StaffMember };
+  'POST /admin/api/staff': {
+    body: { email: string; role: AdminRole };
+    reply: { member: StaffMember; oneTimePassword: string };
+  };
+  'PATCH /admin/api/staff/:id': {
+    body: { role?: AdminRole; disabled?: boolean; resetOtp?: boolean };
+    reply: StaffMember;
+  };
   'POST /admin/api/password': { body: { current: string; next: string }; reply: Ok };
   'GET /admin/api/assets': { reply: AssetManifest };
-  'GET /admin/api/health': { reply: HealthResponse & { jobs: Array<{ name: string; lastRun?: number; ok: boolean; detail?: string }>; integrityMode: string; storeProviders: string[] } };
+  'GET /admin/api/health': {
+    reply: HealthResponse & {
+      jobs: Array<{ name: string; lastRun?: number; ok: boolean; detail?: string }>;
+      integrityMode: string;
+      storeProviders: string[];
+    };
+  };
 }
 
 export type RouteId = keyof ApiRoutes;
@@ -205,7 +222,11 @@ type ParamsOf<Path extends string> = Path extends `${string}:${infer Name}/${inf
 export type RouteParams<R extends RouteId> = Record<ParamsOf<R>, string>;
 
 /** Fills ':name' parameters and the query: ['POST', '/v1/gifts/abc/open']. */
-export function routeUrl<R extends RouteId>(route: R, params?: Partial<RouteParams<R>>, query?: Record<string, string | undefined>): [method: string, url: string] {
+export function routeUrl<R extends RouteId>(
+  route: R,
+  params?: Partial<RouteParams<R>>,
+  query?: Record<string, string | undefined>,
+): [method: string, url: string] {
   const [method, path] = route.split(' ') as [string, string];
   const filled = path.replace(/:(\w+)/g, (_, name: string) => {
     const value = (params as Record<string, string> | undefined)?.[name];

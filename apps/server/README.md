@@ -131,12 +131,11 @@ and compares the server with the phone after every sync.
 
 ## Downloads
 
-`ASSETS_DIR` holds what the asset build has made. The server only hands it out and has no key to sign anything.
+`ASSETS_DIR` holds what `npm run assets` has made. The server only hands it out and has no key to sign anything.
 
 | File | Content |
 |---|---|
-| `manifest.json` | the exact text that was signed (`AssetManifest`) |
-| `manifest.sig` | `{ "signature": "<base64 of the Ed25519 signature>", "keyId": "<name>" }` |
+| `manifest.json` | the signed list of all files (`SignedManifest`): the app checks the Ed25519 signature |
 | `<path>` or `files/<sha256>` | the files of the list |
 
 Files are served at `/v1/assets/files/<sha256>` with `Authorization: Bearer <token>` and may be kept for ever. A new list is noticed

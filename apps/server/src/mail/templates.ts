@@ -5,7 +5,7 @@
 import type { ApprovalKind } from '@game/core';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../adapters.ts';
-import type { MailText } from './texts.ts';
+import type { MailText, VerifyFacts } from './texts.ts';
 import { MAIL_WORDS, mailLanguage } from './texts.ts';
 
 export interface Recipient {
@@ -14,8 +14,11 @@ export interface Recipient {
   locale?: string;
 }
 
-export const verifyEmailMail = (who: Recipient, d: { link: string; hours: number }): Mail =>
-  build(who, wordsFor(who).verifyEmail({ game: brand.game, hours: d.hours }), d.link);
+/** Also the first notice to a parent. The optional facts belong in it as soon as the server knows them. */
+export const verifyEmailMail = (
+  who: Recipient,
+  { link, ...facts }: { link: string } & Omit<VerifyFacts, 'game' | 'website'>,
+): Mail => build(who, wordsFor(who).verifyEmail({ game: brand.game, website: brand.website, ...facts }), link);
 
 export const resetPasswordMail = (who: Recipient, d: { link: string; minutes: number }): Mail =>
   build(who, wordsFor(who).resetPassword({ minutes: d.minutes }), d.link);
@@ -43,6 +46,8 @@ function plain(who: Recipient, mail: MailText, link: string | undefined): string
   const parts = [
     words.greeting,
     ...mail.body,
+    ...(mail.facts ?? []).map(([label, text]) => `- ${label}: ${text}`),
+    ...(mail.more ? [`${mail.more.label}: ${mail.more.address}`] : []),
     ...action,
     ...mail.notes,
     words.questions(brand.supportEmail),
@@ -51,17 +56,18 @@ function plain(who: Recipient, mail: MailText, link: string | undefined): string
   return `${parts.map((p) => wrap(p)).join('\n\n')}\n`;
 }
 
-/** Breaks lines at 72 characters. Addresses stay in one piece. */
+/** Breaks lines at 72 characters. Addresses stay in one piece, and the items of a list keep their left edge. */
 function wrap(text: string, width = 72): string {
   return text
     .split('\n')
     .map((line) => {
+      const edge = line.startsWith('- ') ? '  ' : '';
       const rows: string[] = [];
       let row = '';
       for (const word of line.split(' ')) {
         if (row && row.length + 1 + word.length > width) {
           rows.push(row);
-          row = word;
+          row = edge + word;
         } else row = row ? `${row} ${word}` : word;
       }
       return [...rows, row].join('\n');
@@ -74,6 +80,20 @@ export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c)
 
 const COLOUR = { page: '#fdf6e9', card: '#ffffff', ink: '#3b2f4a', soft: '#6d6080', accent: '#5b3fa8' } as const;
 const FONT = "'Trebuchet MS', 'Segoe UI', Verdana, Arial, sans-serif";
+
+function details({ facts, more }: MailText): string[] {
+  const item = ([label, text]: readonly [string, string]): string =>
+    `<li style="margin:0 0 8px"><b>${escapeHtml(label)}:</b> ${escapeHtml(text)}</li>`;
+  const address = more && escapeHtml(more.address);
+  return [
+    ...(facts ? [`<ul style="margin:0 0 16px;padding-left:20px">\n${facts.map(item).join('\n')}\n</ul>`] : []),
+    ...(more
+      ? [
+          `<p style="margin:0 0 16px">${escapeHtml(more.label)}: <a href="${address}" style="color:${COLOUR.accent}">${address}</a></p>`,
+        ]
+      : []),
+  ];
+}
 
 function html(who: Recipient, mail: MailText, link: string | undefined): string {
   const words = wordsFor(who);
@@ -97,9 +117,7 @@ ${small(`${escapeHtml(words.copyLink)}<br><span style="word-break:break-all">${e
 <p style="margin:0 0 14px;padding-left:6px;font-weight:bold;color:${COLOUR.accent}">${escapeHtml(brand.game)}</p>
 <div style="padding:30px 28px 20px;border-radius:22px;background:${COLOUR.card}">
 <h1 style="margin:0 0 18px;font-size:25px;line-height:1.25">${escapeHtml(mail.title)}</h1>
-${mail.body.map(paragraph).join('\n')}
-${button}
-${mail.notes.map((n) => small(escapeHtml(n))).join('\n')}
+${[...mail.body.map(paragraph), ...details(mail), button, ...mail.notes.map((n) => small(escapeHtml(n)))].join('\n')}
 </div>
 <p style="margin:18px 6px;font-size:14px;line-height:1.5;color:${COLOUR.soft}">${escapeHtml(words.goodbye)}<br>${escapeHtml(words.signature(brand.game))}</p>
 <p style="margin:0 6px;font-size:13px;color:${COLOUR.soft}">${escapeHtml(words.questions(brand.supportEmail))}</p>

@@ -52,6 +52,8 @@ export interface Diary {
   wishes: number[];
   /** Album pages at the end of each day. */
   pages: number[];
+  /** Strength of the three best friends, every tenth day. */
+  strength: Record<number, number>;
   refused: Partial<Record<GameErrorCode, number>>;
 }
 
@@ -79,6 +81,7 @@ export class ModelPlayer {
     upkeep: [],
     wishes: [],
     pages: [],
+    strength: {},
     refused: {},
   };
   /** Decides what this child does. The game has its own dice. */
@@ -147,7 +150,7 @@ export class ModelPlayer {
   spend(seconds: number): void {
     this.now += seconds * 1000;
     this.idleMs += seconds * 1000;
-    if (this.idleMs >= 90_000) this.report();
+    if (this.idleMs >= 2 * MINUTE) this.report();
   }
 
   report(): void {

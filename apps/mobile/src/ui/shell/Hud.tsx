@@ -8,7 +8,8 @@ import { KeeperMedallion } from '../game/KeeperMedallion.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { Countless } from '../text/Countless.tsx';
-import { useShellText, useText } from '../text/useText.ts';
+import { shortNumber } from '../text/short-number.ts';
+import { useText } from '../text/useText.ts';
 import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -36,10 +37,6 @@ export interface HudProps {
   onLight?: () => void;
   onButtons?: () => void;
 }
-
-/** 12 345 becomes 12.3k: the pill never grows over the medallion. */
-export const shortNumber = (value: number, format: (value: number) => string = String): string =>
-  value < 10_000 ? format(value) : value < 1_000_000 ? `${format(Math.floor(value / 100) / 10)}k` : `${format(Math.floor(value / 100_000) / 10)}M`;
 
 /** Keeps the old number while its reward is still in the air. */
 function useAfterFlight(target: FlightTarget, value: number): number {
@@ -80,6 +77,7 @@ function Pill({ target, icon, value, label, format, onPress, share }: PillProps)
         onPress?.();
       }}
       hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+      testID={`hud-${target}`}
     >
       <Animated.View style={[styles.pill, style]}>
         <View style={styles.window}>{share === undefined ? null : <Animated.View style={[styles.fill, fill]} />}</View>
@@ -93,10 +91,22 @@ function Pill({ target, icon, value, label, format, onPress, share }: PillProps)
 }
 
 /** Who I am on the left, my Light and my buttons on the right. Nothing else. */
-export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons, thread, showThread = false, onKeeper, onLight, onButtons }: HudProps) {
+export function Hud({
+  name,
+  avatar,
+  level,
+  levelShare,
+  light,
+  lightCap,
+  buttons,
+  thread,
+  showThread = false,
+  onKeeper,
+  onLight,
+  onButtons,
+}: HudProps) {
   const { leftHanded, calm } = useTheme();
   const t = useText();
-  const shell = useShellText();
   const insets = useSafeAreaInsets();
   const { place, style: hop } = useFlightTarget('keeper');
   const lightNow = useAfterFlight('light', light);
@@ -120,19 +130,40 @@ export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons,
   }, [thread, coming]);
 
   const lightPill = (
-    <Pill target="light" icon="light" value={lightNow} format={t.number} share={lightCap > 0 ? lightNow / lightCap : 0} label={shell('hud.light', { have: light, need: lightCap })} onPress={onLight} />
+    <Pill
+      target="light"
+      icon="light"
+      value={lightNow}
+      format={t.number}
+      share={lightCap > 0 ? lightNow / lightCap : 0}
+      label={t('shell.hud.light', { have: light, need: lightCap })}
+      onPress={onLight}
+    />
   );
-  const threadPill = <Pill target="thread" icon="thread" value={threadNow} format={short} label={t('common.count.thread', { count: thread })} />;
+  const threadPill = (
+    <Pill
+      target="thread"
+      icon="thread"
+      value={threadNow}
+      format={short}
+      label={t('common.count.thread', { count: thread })}
+    />
+  );
   const visitor = showThread ? lightComing && lightPill : (peek || coming) && threadPill;
   return (
-    <View style={[styles.hud, { top: insets.top + 6 }, leftHanded && styles.mirrored]} pointerEvents="box-none" testID="hud">
+    <View
+      style={[styles.hud, { top: insets.top + 6 }, leftHanded && styles.mirrored]}
+      pointerEvents="box-none"
+      testID="hud"
+    >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={shell('hud.keeper', { name, level })}
+        accessibilityLabel={t('shell.hud.keeper', { name, level })}
         onPress={() => {
           feel.tap();
           onKeeper?.();
         }}
+        testID="hud-keeper"
       >
         <Animated.View ref={place} collapsable={false} style={hop}>
           <KeeperMedallion avatar={avatar} level={level} share={levelShare} size={68} label="" />
@@ -143,10 +174,21 @@ export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons,
           <Animated.View key={showThread ? 'thread' : 'light'} entering={FadeIn.duration(calm ? 0 : 200)}>
             {showThread ? threadPill : lightPill}
           </Animated.View>
-          <Pill target="buttons" icon="buttons" value={buttonsNow} format={short} label={t('common.count.buttons', { count: buttons })} onPress={onButtons} />
+          <Pill
+            target="buttons"
+            icon="buttons"
+            value={buttonsNow}
+            format={short}
+            label={t('common.count.buttons', { count: buttons })}
+            onPress={onButtons}
+          />
         </View>
         {visitor ? (
-          <Animated.View entering={FadeIn.duration(calm ? 0 : 160)} exiting={FadeOut.duration(260)} style={{ alignSelf: leftHanded ? 'flex-start' : 'flex-end' }}>
+          <Animated.View
+            entering={FadeIn.duration(calm ? 0 : 160)}
+            exiting={FadeOut.duration(260)}
+            style={{ alignSelf: leftHanded ? 'flex-start' : 'flex-end' }}
+          >
             {visitor}
           </Animated.View>
         ) : null}
@@ -156,11 +198,31 @@ export function Hud({ name, avatar, level, levelShare, light, lightCap, buttons,
 }
 
 const styles = StyleSheet.create({
-  hud: { position: 'absolute', left: 0, right: 0, paddingHorizontal: SPACE.medium, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  hud: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    paddingHorizontal: SPACE.medium,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
   mirrored: { flexDirection: 'row-reverse' },
   pills: { gap: SPACE.small, paddingTop: 6 },
   line: { flexDirection: 'row', gap: SPACE.small },
-  pill: { flexDirection: 'row', alignItems: 'center', height: 44, minWidth: 92, borderRadius: 22, paddingLeft: 2, paddingRight: SPACE.medium, backgroundColor: colours.paperLight, borderWidth: 2.5, borderColor: colours.paperEdge, boxShadow: SHADOW.float },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 44,
+    minWidth: 92,
+    borderRadius: 22,
+    paddingLeft: 2,
+    paddingRight: SPACE.medium,
+    backgroundColor: colours.paperLight,
+    borderWidth: 2.5,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.float,
+  },
   window: { ...StyleSheet.absoluteFill, borderRadius: 20, overflow: 'hidden' },
   fill: { ...StyleSheet.absoluteFill, backgroundColor: '#ffdf8f', transformOrigin: 'left' },
   sign: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },

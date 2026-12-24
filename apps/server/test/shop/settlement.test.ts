@@ -6,13 +6,12 @@ import { compareLedger } from '../../src/services/ledger.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { buy, buyer, confirm, order, outfit, pack, pass } from './support.ts';
+import { buy, buyer, confirm, order, outfit, pack, pass, sellShortcuts } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
   world = await startWorld();
-  const { live } = world.services;
-  await live.save({ ...live.config, flags: { ...live.config.flags, sellShortcuts: true } }, 'editor@example.com');
+  await sellShortcuts(world, true);
 });
 afterAll(() => world?.close());
 

@@ -1,0 +1,79 @@
+{
+  "id": "skippaper",
+  "name": "Skippaper",
+  "memory": "The shopping list went to sea. Nobody remembered the milk, everybody remembers the boat.",
+  "pal": { "a": "#fbf3e0", "b": "#6795da", "l": "#9dc0ee", "r": "#f0705c", "q": "#7fd0ee", "k": "#2b2f4e" },
+  "mat": "paper",
+  "yaw": -16,
+  "spine": [0.55, 0.72],
+  "life": { "speed": 1.2, "breath": 0.8 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab",
+      "out": [[-0.27, -0.5, 0.04], [0.27, -0.5, 0.04], [0.5, 0.5, 0.02], [0.2, 0.24, 0.1], [-0.2, 0.24, 0.1], [-0.5, 0.5, 0.02]],
+      "size": [1.78, 0.78], "depth": 0.07, "bevel": 0.022, "rings": 9, "nu": 72, "at": [0, 0.94, 0.37], "rot": [12, 0, 0],
+      "c": "a", "deform": [["wrap", 0.74]],
+      "paint": [
+        { "p": "lines", "c": "l", "kind": "rule", "n": 7, "u": [0, 1], "v": [0.08, 0.92], "w": 0.014, "a": 0.95 },
+        { "p": "stripes", "c": "r", "n": 1, "w": 0.01, "shift": 0.17, "a": 0.8 }
+      ]
+    },
+    {
+      "id": "stern", "shape": "slab",
+      "out": [[-0.27, -0.5, 0.04], [0.27, -0.5, 0.04], [0.5, 0.5, 0.02], [0.2, 0.24, 0.1], [-0.2, 0.24, 0.1], [-0.5, 0.5, 0.02]],
+      "size": [1.78, 0.78], "depth": 0.07, "bevel": 0.022, "rings": 9, "nu": 60, "at": [0, 0.94, -0.37], "rot": [12, 180, 0],
+      "c": "a-5", "deform": [["wrap", 0.74]],
+      "paint": [{ "p": "lines", "c": "l", "kind": "rule", "n": 7, "u": [0, 1], "v": [0.08, 0.92], "w": 0.014, "a": 0.95 }]
+    },
+    {
+      "id": "floor", "shape": "ball", "at": [0, 0.68, 0], "r": [0.42, 0.1, 0.32], "c": "a-14"
+    },
+    {
+      "id": "sail", "at": [0, 0.86, 0], "move": ["sway", 3, 0.7],
+      "parts": [
+        {
+          "shape": "slab", "out": [[-0.5, -0.5, 0.02], [0.5, -0.5, 0.02], [0, 0.5, 0.025]], "size": [0.92, 1], "depth": 0.1,
+          "bevel": 0.03, "puff": 0.03, "at": [0, 0.42, 0], "c": "a",
+          "paint": [
+            { "p": "lines", "c": "l", "kind": "rule", "n": 9, "u": [0, 1], "v": [0.05, 0.95], "w": 0.014, "a": 0.95 },
+            { "p": "stripes", "c": "a-18", "n": 1, "w": 0.018, "shift": 0.491 }
+          ],
+          "deform": [["bend", -9, "z", 0.4, 1]]
+        }
+      ]
+    },
+    {
+      "id": "ring", "shape": "ring", "R": [0.49, 0.43], "r": 0.105, "at": [0, 0.66, 0.01], "c": "#fffdf7", "mat": "gloss",
+      "paint": [{ "p": "stripes", "c": "b-8", "n": 4, "w": 0.5, "shift": 0.12 }]
+    },
+    {
+      "id": "leg", "mirror": true, "bone": "root", "joint": true, "at": [0.19, 0.6, 0],
+      "parts": [
+        {
+          "shape": "tube", "up": [1, 0, 0], "asp": [1.15, 0.36], "caps": [0.2, 0.2], "nv": 24,
+          "path": [[0, 0, 0], [0.055, -0.08, 0], [-0.045, -0.16, 0], [0.055, -0.24, 0], [-0.045, -0.32, 0], [0.05, -0.4, 0], [0, -0.52, 0]],
+          "r": 0.085, "c": "a-4"
+        },
+        { "shape": "ball", "r": [0.1, 0.06, 0.16], "sq": [2.6, 2.4], "at": [0, -0.545, 0.06], "rot": [0, -8, 0], "c": "b", "mat": "paper", "deform": [["sit", 0.2, 0.1]] }
+      ]
+    },
+    {
+      "use": "arm", "at": [0.55, 0.98, 0.16], "rot": [14, 0, -168], "len": 0.27, "r": 0.062, "hand": 1.4, "c": "a", "mat": "paper",
+      "cheer": [0, 0, 128], "droop": [0, 0, -8]
+    },
+    {
+      "id": "puddle", "bone": "ground", "at": [0.66, 0, 0.3],
+      "parts": [
+        { "use": "drop", "at": [0, 0.13, 0], "size": 0.13, "c": "q", "mat": "jelly" },
+        { "shape": "ball", "r": [0.15, 0.02, 0.11], "at": [0, 0.016, 0], "c": "q", "mat": "jelly" }
+      ],
+      "loose": true
+    }
+  ],
+  "face": {
+    "y": 0.93, "gap": 0.42,
+    "eye": { "kind": "round", "size": 0.2, "ink": "k", "glow": "#5fa4ee", "shape": { "look": [0.34, 0.3], "worry": true } },
+    "mouth": "wobble", "sad": "wobble", "mouthY": -0.13, "mouthSize": 0.085, "blush": "#ffab98", "blushX": 0.36, "blushY": -0.09
+  },
+  "pose": { "head": [0, 0, -4], "legR": [0, 0, 0] }
+}

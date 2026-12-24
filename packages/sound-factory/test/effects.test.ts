@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { decibels, peakOf, SAMPLE_RATE } from '../src/dsp/basics.ts';
+import { decibels, FRAME, peakOf, SAMPLE_RATE, samples } from '../src/dsp/basics.ts';
 import { loudestMoment, truePeakOf } from '../src/dsp/loudness.ts';
 import { Random } from '../src/dsp/random.ts';
 import { EFFECTS } from '../src/effects/index.ts';
-import { readNotes, trim, wrapLoop } from '../src/effects/kit.ts';
+import { Canvas, readNotes, trim, wrapLoop } from '../src/effects/kit.ts';
 import { clicksIn, seamOf } from '../src/files/measure.ts';
 import { render } from '../src/files/render.ts';
 import type { SoundId } from '../src/ids.ts';
@@ -42,14 +42,21 @@ describe('sound effects', () => {
     }
   });
 
-  it.each(['ui-tap', 'true-colours', 'weather-wind', 'emote-wait'] as const)('%s fits into its file', (id) => {
-    const { channels, gainDb, loop } = render(id, 0);
-    expect(channels).toHaveLength(1);
-    expect(loop).toBe(EFFECTS[id].loop ?? false);
-    expect(decibels(truePeakOf(channels[0]!))).toBeLessThan(-1);
-    expect(gainDb).toBeLessThanOrEqual(0);
-    expect(loudestMoment(channels[0]!) + gainDb).toBeCloseTo(EFFECTS[id].level, 0);
-  });
+  it.each(['ui-tap', 'true-colours', 'lantern-lit', 'weather-snow', 'emote-wait'] as const)(
+    '%s fits into its files',
+    (id) => {
+      const { sounds, gainDb, loop } = render(id);
+      expect(sounds).toHaveLength(EFFECTS[id].variations);
+      expect(loop).toBe(EFFECTS[id].loop ?? false);
+      expect(gainDb).toBeLessThanOrEqual(0);
+      for (const channels of sounds) {
+        expect(channels).toHaveLength(1);
+        expect(decibels(truePeakOf(channels[0]!))).toBeLessThan(-1);
+        // one volume has to be right for every variation
+        expect(Math.abs(loudestMoment(channels[0]!) + gainDb - EFFECTS[id].level)).toBeLessThan(0.3);
+      }
+    },
+  );
 
   it('have a place in the mix: small things are quiet, big moments are loud, nothing shouts', () => {
     for (const id of SOUND_IDS) {
@@ -74,6 +81,7 @@ describe('loops', () => {
 
   it.each(LOOPS)('%s closes without a seam', (id) => {
     const sound = EFFECTS[id].render(new Random(`${id}/0`), 0);
+    expect(sound.length % FRAME).toBe(0);
     expect(seamOf([sound])).toBeLessThan(10);
     if (id !== 'campfire-crackle') expect(clicksIn(sound, true)).toEqual([]);
   });
@@ -87,6 +95,13 @@ describe('the toolkit', () => {
       { at: 0.12, length: 0.3, midi: 76, force: 0.85 },
     ]);
     expect(() => readNotes('G4')).toThrow(/Cannot read/);
+  });
+
+  it('lets no sound stop with a step while others go on', () => {
+    const steady = Float32Array.from({ length: samples(0.2) }, (_, i) => 0.4 * Math.sin(i / 12));
+    const low = Float32Array.from({ length: samples(1) }, (_, i) => 0.2 * Math.sin(i / 70));
+    const canvas = new Canvas(1).put(low).put(steady, 0, 0.3);
+    expect(clicksIn(canvas.out.slice(samples(0.4)), false)).toEqual([]);
   });
 
   it('cuts silence at both ends', () => {

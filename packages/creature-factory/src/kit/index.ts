@@ -1,3 +1,4 @@
+import { byName } from '../look/arguments.ts';
 import type { PartSpec } from '../look/types.ts';
 import * as animals from './animals.ts';
 import * as buildings from './buildings.ts';
@@ -19,21 +20,21 @@ import * as wear from './wear.ts';
 
 /** The toy box by drawer, for the reference. */
 export const DRAWERS: [title: string, parts: Record<string, KitPart>][] = [
-  ['Arms, feet, wings and fins', limbs],
-  ['Legs and other ways to get around', legs],
-  ['Ears and antennas', ears],
-  ['Noses, horns, tails and shells', animals],
-  ['Hair and fur', hair],
-  ['Hats', hats],
-  ['Worn on the head', headgear],
-  ['Worn on the body', wear],
-  ['Clothes', clothes],
-  ['Leaves, drops and food', nature],
-  ['Plants', plants],
-  ['Sky, water and fire', sky],
-  ['Little things', things],
-  ['Tools and parts of machines', tools],
-  ['Parts of buildings', buildings],
+  ['Arms, feet, wings and fins', byName(limbs)],
+  ['Legs and other ways to get around', byName(legs)],
+  ['Ears and antennas', byName(ears)],
+  ['Noses, horns, tails and shells', byName(animals)],
+  ['Hair and fur', byName(hair)],
+  ['Hats', byName(hats)],
+  ['Worn on the head', byName(headgear)],
+  ['Worn on the body', byName(wear)],
+  ['Clothes', byName(clothes)],
+  ['Leaves, drops and food', byName(nature)],
+  ['Plants', byName(plants)],
+  ['Sky, water and fire', byName(sky)],
+  ['Little things', byName(things)],
+  ['Tools and parts of machines', byName(tools)],
+  ['Parts of buildings', byName(buildings)],
 ];
 
 /** Named accessories a writer can drop on any body with {"use": name, ...}. */

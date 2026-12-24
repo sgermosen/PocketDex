@@ -1,0 +1,63 @@
+{
+  "id": "dream-pot-bloom",
+  "name": "Dream pot in bloom",
+  "memory": "A dream, freshly picked.",
+  "pal": { "a": "#6a5fc0", "b": "#ffe6a0", "c": "#8fd07a", "d": "#ff9dc0", "e": "#6b4636" },
+  "mat": "vinyl",
+  "yaw": -14,
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "c": ["a-8", "a+6"], "mat": "ceramic",
+      "prof": [
+        [0, 0], [0.3, 0, 0.05], [0.4, 0.42, 0.08], [0.46, 0.44, 0.03], [0.47, 0.56, 0.04], [0.4, 0.58, 0.03],
+        [0.38, 0.47], [0, 0.47]
+      ],
+      "paint": [
+        { "p": "bands", "c": "b", "at": [[0.52, 0.72]] },
+        { "p": "icons", "c": "b", "shape": "moon", "at": [[0.5, 0.32, 0.22, -20]] },
+        {
+          "p": "icons", "c": "b", "shape": "star",
+          "at": [[0.33, 0.36, 0.13, 10], [0.68, 0.3, 0.13, -12], [0.12, 0.33, 0.12], [0.88, 0.33, 0.12]]
+        }
+      ]
+    },
+    {
+      "id": "soil", "shape": "lathe", "at": [0, 0.45, 0], "prof": [[0.4, 0, 0.02], [0.34, 0.06, 0.05], [0, 0.09]],
+      "c": "e", "mat": "flock", "deform": [["lump", 0.03, 5, 2]]
+    },
+    {
+      "id": "plant", "at": [0, 0.52, 0], "move": ["sway", 4, 0.35],
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, 0, 0], [0.05, 0.26, 0], [0, 0.58, 0.03]], "r": [0.045, 0.038, 0.034],
+          "c": ["c-10", "c"], "mat": "satin", "nu": 9
+        },
+        {
+          "shape": "slab", "out": "leaf", "belly": 0.15, "size": [0.2, 0.4], "depth": 0.045, "bevel": 0.02,
+          "puff": 0.012, "at": [0.2, 0.2, 0.03], "rot": [-12, 0, -62], "c": ["c", "c+14"], "mat": "satin",
+          "paint": [{ "p": "veins", "c": "c+30", "n": 3 }], "deform": [["curl", 0.5]]
+        },
+        {
+          "shape": "slab", "out": "leaf", "belly": 0.15, "size": [0.18, 0.34], "depth": 0.045, "bevel": 0.02,
+          "puff": 0.012, "at": [-0.12, 0.26, 0.03], "rot": [-12, 0, 60], "c": ["c", "c+14"], "mat": "satin",
+          "paint": [{ "p": "veins", "c": "c+30", "n": 3 }], "deform": [["curl", 0.5]]
+        },
+        {
+          "id": "blossom", "at": [0, 0.76, 0.05], "rot": [-10, 0, 4],
+          "parts": [
+            {
+              "shape": "slab", "out": "flower", "petals": 6, "notch": 0.3, "size": [0.8, 0.8], "depth": 0.07,
+              "bevel": 0.03, "puff": 0.03, "at": [0, 0, -0.05], "rot": [0, 0, 30], "c": "d-10", "mat": "satin"
+            },
+            {
+              "shape": "slab", "out": "flower", "petals": 6, "notch": 0.3, "size": [0.66, 0.66], "depth": 0.07,
+              "bevel": 0.03, "puff": 0.04, "c": "d+8", "mat": "satin",
+              "paint": [{ "p": "spray", "c": "#ffffff", "at": [0.5, 0.5], "r": 0.26, "a": 0.7 }]
+            },
+            { "use": "star", "on": null, "at": [0, 0, 0.07], "size": 0.3, "c": "b", "puff": 1.2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

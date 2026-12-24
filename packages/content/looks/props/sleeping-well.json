@@ -1,0 +1,24 @@
+{
+  "id": "sleeping-well",
+  "extends": "wishing-well",
+  "name": "Sleeping well",
+  "memory": "It gives wishes again tomorrow. Shh.",
+  "pal": { "a": "#a9b0c6", "b": "#7a7fb8", "d": "#d8c79a" },
+  "parts": [
+    { "id": "water", "gone": true },
+    { "id": "star", "gone": true },
+    { "id": "line", "gone": true },
+    { "id": "flower", "gone": true },
+    {
+      "id": "quilt", "shape": "lathe", "at": [0.02, 0.59, 0.03], "rot": [4, 10, -3],
+      "prof": [[0.58, -0.17, 0.02], [0.61, -0.03, 0.05], [0.48, 0.07, 0.06], [0, 0.09]],
+      "flute": { "n": 9, "a": 0.05, "from": 0, "to": 0.5 }, "c": "#f3dcb4", "mat": "cloth",
+      "paint": [{ "p": "quilt", "cs": ["b", "#f3dcb4", "#c65b7c", "#6fae8f"], "nu": 12, "nv": 4, "seam": "#fff3e0" }]
+    },
+    { "id": "bucket", "at": [0.05, 0.8, 0.05], "rot": [180, 0, 0], "move": null, "pivot": null },
+    {
+      "use": "nightcap", "id": "cap", "on": null, "at": [0.02, 1.6, 0], "rot": [-6, 0, -4], "R": 0.2, "c": "b-12",
+      "trim": "#fff6ea", "pom": 0.07, "bands": [[0.2, 0.3, "#f3dcb4"], [0.5, 0.6, "#f3dcb4"]]
+    }
+  ]
+}

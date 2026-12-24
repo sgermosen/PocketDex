@@ -7,7 +7,19 @@ import { toy } from './support/toy-content.ts';
 import { brokenPromises } from './support/valid.ts';
 
 const NUMBERS = [Number.NaN, Infinity, -Infinity, -1, -0, 0, 0.5, 1e6, 2 ** 31, 2 ** 53, 1e308, 5e-324];
-const TEXTS = ['', ' ', '__proto__', 'constructor', 'toString', 'hasOwnProperty', 'length', '0', 'x'.repeat(10_000), '\u0000', '😀'];
+const TEXTS = [
+  '',
+  ' ',
+  '__proto__',
+  'constructor',
+  'toString',
+  'hasOwnProperty',
+  'length',
+  '0',
+  'x'.repeat(10_000),
+  '\u0000',
+  '😀',
+];
 
 /** A child in the middle of a walk, with a bit of everything. */
 function busy(): Play {
@@ -23,8 +35,15 @@ function busy(): Play {
     s.light.current = 15;
     s.walkWell = { id: 'w', placeSeed: 1, bornAt: p.now, expiresAt: p.now + 1e6 };
     s.realms['meadow']!.stage = 2;
-    for (const id of ['m-walk', 'm-clear']) s.realms['meadow']!.stages[id] = { goals: [9999], bonus: [9, 9], cleared: true, stars: 3, bonusClaimed: false };
-    s.realms['meadow']!.stages['m-match'] = { goals: [100, 0], bonus: [], cleared: false, stars: 0, bonusClaimed: false };
+    for (const id of ['m-walk', 'm-clear'])
+      s.realms['meadow']!.stages[id] = { goals: [9999], bonus: [9, 9], cleared: true, stars: 3, bonusClaimed: false };
+    s.realms['meadow']!.stages['m-match'] = {
+      goals: [100, 0],
+      bonus: [],
+      cleared: false,
+      stars: 0,
+      bonusClaimed: false,
+    };
   });
   return p;
 }
@@ -33,7 +52,8 @@ const during = (phase: 'feel' | 'soothe' | 'ribbon'): Play => {
   p.meet('zap');
   if (phase === 'feel') return p;
   p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
-  while (phase === 'ribbon' && p.state.encounter!.phase === 'soothe') p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 1 });
+  while (phase === 'ribbon' && p.state.encounter!.phase === 'soothe')
+    p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 1 });
   return p;
 };
 
@@ -53,10 +73,17 @@ function examples(): Array<[Play, Command]> {
     at({ type: 'outing.extend' }),
     at({ type: 'walk', meters: 40, ms: 30_000, mode: 'steps', ring: 1 }),
     at({ type: 'globe.place', flavour: 9 }),
-    at({ type: 'purify.start', from: { kind: 'wild', slot: wildSlot(p), window: spawnWindow(p.now), ring: 0 }, mode: 'steps' }),
+    at({
+      type: 'purify.start',
+      from: { kind: 'wild', slot: wildSlot(p), window: spawnWindow(p.now), ring: 0 },
+      mode: 'steps',
+    }),
     at({ type: 'purify.start', from: { kind: 'personal', id: p.state.personal[0]!.id }, mode: 'steps' }),
     [during('feel'), { type: 'purify.feeling', guess: during('feel').state.encounter!.feelings[0]! }],
-    [during('soothe'), { type: 'purify.round', charm: during('soothe').state.encounter!.charms[0]!, treat: 'apple', score: 0.5 }],
+    [
+      during('soothe'),
+      { type: 'purify.round', charm: during('soothe').state.encounter!.charms[0]!, treat: 'apple', score: 0.5 },
+    ],
     [during('ribbon'), { type: 'purify.seal', quality: 0.5, duet: true }],
     [during('feel'), { type: 'purify.leave' }],
     at({ type: 'well.open', at: { kind: 'map', slot: Array.from({ length: 99 }, (_, i) => i).find(wellAt)! } }),
@@ -65,7 +92,11 @@ function examples(): Array<[Play, Command]> {
     at({ type: 'creature.team', uids: [other] }),
     at({ type: 'creature.feed', uid, item: 'apple' }),
     at({ type: 'creature.level', uid }),
-    at({ type: 'creature.glowup', uid: Object.values(p.state.creatures).find((c) => c.speciesId === 'sprout')!.uid, together: true }),
+    at({
+      type: 'creature.glowup',
+      uid: Object.values(p.state.creatures).find((c) => c.speciesId === 'sprout')!.uid,
+      together: true,
+    }),
     at({ type: 'creature.release', uids: [Object.values(p.state.creatures).at(-1)!.uid] }),
     at({ type: 'creature.rename', uid, nickname: 'Bob' }),
     at({ type: 'creature.favourite', uid, on: true }),
@@ -83,22 +114,49 @@ function examples(): Array<[Play, Command]> {
     at({ type: 'talk', speciesId: 'play' }),
     at({ type: 'shop.buy', offer: 'hat' }),
     at({ type: 'wardrobe.equip', slot: 'hat', id: 'hat-first' }),
-    at({ type: 'profile.update', patch: { nickname: 'Brave Lantern', locale: 'es', helper: 'little', ageBand: 'tween' } }),
+    at({
+      type: 'profile.update',
+      patch: { nickname: 'Brave Lantern', locale: 'es', helper: 'little', ageBand: 'tween' },
+    }),
     [new Play(), { type: 'starter.choose', speciesId: 'cozy' }],
     at({ type: 'flag', key: 'seen:x', value: 1 }),
-    at({ type: 'safety.update', patch: { radiusM: 500, quietFrom: 0, quietTo: 0, dailyMinutes: 30, outingMinutes: 30, monthlyCapCents: 5 } }),
+    at({
+      type: 'safety.update',
+      patch: { radiusM: 500, quietFrom: 0, quietTo: 0, dailyMinutes: 30, outingMinutes: 30, monthlyCapCents: 5 },
+    }),
     at({ type: 'sys.match', stage: 'm-match' }),
     at({ type: 'sys.family', number: 1, week: p.state.quests.familyWeek, others: 100 }),
     at({ type: 'sys.seeds', seeds: { '2026-12-24': 4 } }),
-    at({ type: 'sys.grant', grants: [{ type: 'item', id: 'apple', qty: 1 }, { type: 'xp', amount: 5 }, { type: 'pass', days: 1 }, { type: 'seed', speciesId: 'comet', meters: 900 }], reason: 'gift' }),
+    at({
+      type: 'sys.grant',
+      grants: [
+        { type: 'item', id: 'apple', qty: 1 },
+        { type: 'xp', amount: 5 },
+        { type: 'pass', days: 1 },
+        { type: 'seed', speciesId: 'comet', meters: 900 },
+      ],
+      reason: 'gift',
+    }),
     at({ type: 'sys.trade', giveUid: other, receive }),
     at({ type: 'sys.purchase', offer: 'rides', orderId: 'o' }),
-    at({ type: 'sys.revoke', grants: [{ type: 'item', id: 'apple', qty: 1 }, { type: 'pass', days: 3 }], reason: 'refund' }),
+    at({
+      type: 'sys.revoke',
+      grants: [
+        { type: 'item', id: 'apple', qty: 1 },
+        { type: 'pass', days: 3 },
+      ],
+      reason: 'refund',
+    }),
   ];
 }
 const wildSlot = (p: Play): number =>
   Array.from({ length: 300 }, (_, i) => i).find(
-    (slot) => execute(p.state, { type: 'purify.start', from: { kind: 'wild', slot, window: spawnWindow(p.now), ring: 0 }, mode: 'steps' }, p.ctx).ok,
+    (slot) =>
+      execute(
+        p.state,
+        { type: 'purify.start', from: { kind: 'wild', slot, window: spawnWindow(p.now), ring: 0 }, mode: 'steps' },
+        p.ctx,
+      ).ok,
   )!;
 
 type Loose = Record<string, unknown>;
@@ -153,7 +211,11 @@ describe('strange input', () => {
     for (const [p, cmd] of all) {
       for (const variant of variants(cmd)) {
         tried++;
-        const what = () => JSON.stringify(variant, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v)).slice(0, 300);
+        const what = () =>
+          JSON.stringify(variant, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v)).slice(
+            0,
+            300,
+          );
         const r = execute(p.state, variant, parentCtx(p));
         if (!r.ok) {
           expect(r.error, `${what()}: ${r.message}`).not.toBe('unknown');
@@ -172,7 +234,18 @@ describe('strange input', () => {
       const r = execute(p.state, { type: cmd.type } as Command, parentCtx(p));
       if (r.ok) expect(checked(r.state, p), cmd.type).toEqual([]);
     }
-    for (const rubbish of [{}, { type: '__proto__' }, { type: 'constructor' }, { type: 5 }, { type: 'sys.' }, null, undefined, [], 'tick', 7]) {
+    for (const rubbish of [
+      {},
+      { type: '__proto__' },
+      { type: 'constructor' },
+      { type: 5 },
+      { type: 'sys.' },
+      null,
+      undefined,
+      [],
+      'tick',
+      7,
+    ]) {
       expect(execute(p.state, rubbish as unknown as Command, p.ctx)).toMatchObject({ ok: false, error: 'unknown' });
     }
     expect(JSON.stringify(p.state)).toBe(before);

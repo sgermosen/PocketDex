@@ -1,0 +1,24 @@
+{
+  "id": "tutuboot",
+  "name": "Tutuboot",
+  "memory": "Dragon, ballerina, rubber boots. That is how you went shopping, and nobody was surprised.",
+  "pal": {"a": "#5fb35f", "b": "#ff9ecb", "c": "#ffcf3a", "p": "#ffd9bd", "e": "#fff1d8", "w": "#c98f4e"},
+  "mat": "knit",
+  "yaw": -18,
+  "parts": [
+    {"id": "body", "shape": "lathe", "c": ["a-8", "a+4"], "prof": [[0, 0.42], [0.3, 0.42, 0.1], [0.36, 0.62, 0.2], [0.5, 0.86, 0.25], [0.53, 1.12, 0.25], [0.4, 1.42, 0.25], [0, 1.52]]},
+    {"id": "skin", "shape": "ball", "r": [0.39, 0.34, 0.2], "at": [0, 1, 0.36], "c": "p", "mat": "vinyl"},
+    {"id": "hem", "shape": "loop", "out": "circle", "size": [0.78, 0.68], "r": 0.055, "at": [0, 1, 0.44], "c": "a+12", "nu": 40, "nv": 9, "deform": [["wrap", 0.6]]},
+    {"id": "snout", "shape": "ball", "r": [0.27, 0.12, 0.2], "sq": [2.6, 2.2], "at": [0, 1.4, 0.36], "rot": [14, 0, 0], "c": "a+6"},
+    {"id": "nostril", "mirror": true, "shape": "ball", "r": [0.05, 0.04, 0.045], "at": [0.12, 1.49, 0.47], "c": "a-22", "nu": 11, "nv": 7},
+    {"use": "crest", "kind": "spike", "n": 3, "size": 0.34, "from": 84, "to": 150, "turn": 26, "c": "c", "mat": "flock"},
+    {"use": "skirt", "id": "tutu", "y": 0.6, "len": 0.13, "flare": 2.5, "folds": 16, "depth": 0.12, "c": "b", "hem": "b+24", "mat": "satin", "move": ["sway", 3, 0.7]},
+    {"use": "boot", "size": 1.42, "x": 0.2, "c": "c", "sole": "c-22", "lip": "c+14"},
+    {"id": "mitt", "mirror": true, "at": [0.27, 0.74, 0.42], "joint": true, "cheer": [0, 0, 26], "parts": [{"shape": "tube", "path": [[0.14, -0.08, -0.16], [0.08, -0.05, 0], [0, 0, 0.06]], "r": [0.075, 0.07, 0.08], "c": "a", "nu": 12}, {"shape": "ball", "r": [0.09, 0.08, 0.075], "at": [-0.02, 0.02, 0.08], "c": "a+6", "nu": 13, "nv": 9}]},
+    {"id": "tail", "at": [0.22, 0.66, -0.3], "chain": 2, "wave": ["sway", 6, 0.5], "shape": "tube", "path": [[0, 0, 0], [0.28, -0.22, -0.12], [0.6, -0.3, -0.02], [0.86, -0.08, 0.1], [0.9, 0.22, 0.16]], "r": [0.23, 0.2, 0.155, 0.115, 0.075], "c": ["a-4", "a+4"], "nu": 16, "nv": 20},
+    {"id": "basket", "at": [1.13, 0.86, -0.13], "move": ["dangle", 8, 0.6], "parts": [{"shape": "tube", "path": [[-0.17, -0.2, 0], [-0.12, -0.02, 0], [0, 0.04, 0], [0.12, -0.02, 0], [0.17, -0.2, 0]], "r": 0.024, "c": "w", "mat": "wood", "nu": 8}, {"use": "crate", "kind": "basket", "r": 0.19, "h": 0.19, "at": [0, -0.38, 0], "c": "#dba968"}, {"shape": "ball", "r": [0.24, 0.095, 0.1], "sq": [2.6, 2.2], "at": [0.01, -0.185, 0], "rot": [0, 10, 12], "c": ["#e0a04c", "#c67b34"], "mat": "matte", "nu": 20, "nv": 12}]}
+  ],
+  "face": {"on": ["skin"], "y": 1, "gap": 0.38, "eye": {"kind": "shy", "size": 0.165, "ink": "#3b2430", "glow": "#7fd08a"}, "mouth": false, "blush": "#ff7f96", "blushX": 0.25, "blushY": -0.17, "blushSize": 0.085},
+  "pose": {"head": [5, 0, 6]},
+  "life": {"speed": 0.95}
+}

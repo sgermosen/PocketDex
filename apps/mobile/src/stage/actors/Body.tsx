@@ -40,6 +40,8 @@ export interface Presence {
   material?: MaterialName;
   clip?: Clip;
   shadow?: boolean;
+  /** false: the curtain may open before the model is there. */
+  waits?: boolean;
   onReady?: () => void;
 }
 export interface BodyProps extends Presence {
@@ -54,7 +56,7 @@ export interface BodyProps extends Presence {
   placeholder: ReactElement | null;
 }
 
-export function Body({ source, name, clips, height, feet, actor, skin, clip = 'idle', shadow = true, tint, placeholder, onReady }: BodyProps) {
+export function Body({ source, name, clips, height, feet, actor, skin, clip = 'idle', shadow = true, waits = true, tint, placeholder, onReady }: BodyProps) {
   const [broken, setBroken] = useState(false);
   const body = useRef<ViroNode>(null);
   const model = useRef<Viro3DObject>(null);
@@ -74,9 +76,10 @@ export function Body({ source, name, clips, height, feet, actor, skin, clip = 'i
     [clips, spring],
   );
   const [awake, setAwake] = useState<string | null>(null);
+  useEffect(() => player.set(clip), [clip, player]);
   useEffect(() => {
-    if (awake === name) player.set(clip);
-  }, [awake, name, clip, player]);
+    if (awake === name) player.wake();
+  }, [awake, name, player]);
 
   useEffect(() => {
     if (!actor) return;
@@ -119,6 +122,7 @@ export function Body({ source, name, clips, height, feet, actor, skin, clip = 'i
             node={model}
             material={skin}
             clip="idle"
+            waits={waits}
             onReady={() => {
               setAwake(name);
               onReady?.();

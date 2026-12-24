@@ -76,8 +76,8 @@ export async function drawSheet(studio: Studio, { cells, columns, size }: SheetP
     backdrop(c, x, y, size, heights[row]);
     if (cell.glb) {
       const model = await loadModel(fromBase64(cell.glb).buffer);
-      // drawn at double size for smooth edges
-      const picture = photograph(studio, model, { ...cell.shot, size: size * 2 });
+      // drawn larger for smooth edges
+      const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * 1.5) });
       c.imageSmoothingQuality = 'high';
       c.drawImage(picture, x, y, size, size);
       model.dispose();

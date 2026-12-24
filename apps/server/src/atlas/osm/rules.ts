@@ -167,9 +167,11 @@ export const isWater = (tags: Tags): boolean =>
   tags.intermittent !== 'yes' &&
   !isUnderground(tags);
 
-/** Width in metres of a river that is only drawn as a line. */
+/** Usual width in metres of water that is only drawn as a line. */
+export const STREAMS = { river: 14, canal: 10, stream: 3, ditch: 3, drain: 3 } as const;
+
 export function streamWidth(tags: Tags): number | undefined {
-  const usual = { river: 14, canal: 10, stream: 3 }[tags.waterway ?? ''];
+  const usual = STREAMS[tags.waterway as keyof typeof STREAMS];
   if (!usual || isUnderground(tags) || tags.intermittent === 'yes') return undefined;
   const known = Number.parseFloat(tags.width ?? '');
   return known >= 1 && known <= 300 ? Math.max(3, known) : usual;

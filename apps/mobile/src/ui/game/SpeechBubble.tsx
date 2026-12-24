@@ -24,23 +24,49 @@ export interface SpeechBubbleProps {
 const TAIL = 'M6 24.7C12 17 11 8 5 3C19 6 32 14 37 24.7';
 
 /** A patch of paper with a sewn edge and a tail. */
-export function SpeechBubble({ name, tint = colours.honey, side = 'left', tail = 'up', style, children }: SpeechBubbleProps) {
+export function SpeechBubble({
+  name,
+  tint = colours.honey,
+  side = 'left',
+  tail = 'up',
+  style,
+  children,
+}: SpeechBubbleProps) {
   const tag = vinyl(tint);
   const place = side === 'left' ? { left: 42 } : { right: 42 };
   return (
     <View style={[styles.bubble, style]}>
       <View style={seam(mix(tint, colours.paper, 0.45), 6, ROUND.large)} />
       {tail === 'none' ? null : (
-        <Svg width={44} height={30} viewBox="0 0 44 30" style={[styles.tail, place, tail === 'up' ? { top: -26 } : { bottom: -26, transform: [{ scaleY: -1 }] }]} aria-hidden>
+        <Svg
+          width={44}
+          height={30}
+          viewBox="0 0 44 30"
+          style={[styles.tail, place, tail === 'up' ? { top: -26 } : { bottom: -26, transform: [{ scaleY: -1 }] }]}
+          aria-hidden
+        >
           <G transform={side === 'left' ? [1, 0, 0, 1, 0, 0] : [-1, 0, 0, 1, 44, 0]}>
             {/* first the paper over the edge of the bubble, then the two sides that run into that edge */}
             <Path d={`${TAIL}V29H6Z`} fill={colours.paperLight} />
-            <Path d={TAIL} fill="none" stroke={colours.paperEdge} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            <Path
+              d={TAIL}
+              fill="none"
+              stroke={colours.paperEdge}
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
           </G>
         </Svg>
       )}
       {name ? (
-        <View style={[styles.name, side === 'left' ? { right: 18 } : { left: 18 }, { backgroundColor: tag.face, borderColor: tag.rim, boxShadow: `inset 0px 2px 0px ${tag.light}` }]}>
+        <View
+          style={[
+            styles.name,
+            side === 'left' ? { right: 18 } : { left: 18 },
+            { backgroundColor: tag.face, borderColor: tag.rim, boxShadow: `inset 0px 2px 0px ${tag.light}` },
+          ]}
+        >
           <Words kind="label" color={tag.on} lines={1}>
             {name}
           </Words>
@@ -52,7 +78,22 @@ export function SpeechBubble({ name, tint = colours.honey, side = 'left', tail =
 }
 
 const styles = StyleSheet.create({
-  bubble: { padding: SPACE.normal, backgroundColor: colours.paperLight, borderRadius: ROUND.large, borderWidth: 2.5, borderColor: colours.paperEdge, boxShadow: SHADOW.float },
+  bubble: {
+    padding: SPACE.normal,
+    backgroundColor: colours.paperLight,
+    borderRadius: ROUND.large,
+    borderWidth: 2.5,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.float,
+  },
   tail: { position: 'absolute' },
-  name: { position: 'absolute', top: -17, minHeight: 32, justifyContent: 'center', paddingHorizontal: SPACE.medium, borderRadius: 11, borderWidth: 2 },
+  name: {
+    position: 'absolute',
+    top: -17,
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: SPACE.medium,
+    borderRadius: 11,
+    borderWidth: 2,
+  },
 });

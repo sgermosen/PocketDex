@@ -87,6 +87,10 @@ export const maybe = {
   data: optional('data'),
 };
 
+/** Loaders list the exports of a file in different orders; the guide for artists needs one. */
+export const byName = <T>(words: Record<string, T>): Record<string, T> =>
+  Object.fromEntries(Object.entries(words).sort(([a], [b]) => (a < b ? -1 : 1)));
+
 export function withDefaults<A extends Arguments>(declared: A, given: Record<string, unknown>): Values<A> {
   const out: Record<string, unknown> = { ...given };
   for (const [name, argument] of Object.entries(declared)) {

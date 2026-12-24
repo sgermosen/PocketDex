@@ -48,7 +48,7 @@ export default function StaffPage() {
     { key: 'status', title: t.status, cell: (s) => (s.disabled ? <Badge tone="outline">{t.off}</Badge> : t.active) },
     {
       key: 'edit',
-      title: '',
+      title: <span className="visually-hidden">{t.change}</span>,
       tight: true,
       cell: (s) => (
         <Button small aria-label={t.editLabel(s.email)} onClick={() => setEditing(s.id)}>

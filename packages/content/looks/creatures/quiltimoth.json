@@ -1,0 +1,82 @@
+{
+  "id": "quiltimoth",
+  "name": "Quiltimoth",
+  "memory": "All the T-shirts that had become too small, sewn into one big quilt.",
+  "pal": {
+    "a": "#c65b7c", "b": "#5a8fc2", "c": "#f3dcb4", "d": "#e9a23f", "e": "#6fae8f", "f": "#fff3e0", "k": "#5b3550"
+  },
+  "mat": "cloth",
+  "yaw": -8,
+  "parts": [
+    {
+      "id": "torso", "shape": "lathe", "c": ["a-8", "a+4"], "mat": "knit",
+      "prof": [[0, 0.1], [0.26, 0.12, 0.12], [0.36, 0.36, 0.18], [0.28, 0.72, 0.14], [0, 0.8]],
+      "bands": [[0.3, 0.38, "f"], [0.5, 0.58, "f"]]
+    },
+    {
+      "id": "wing", "mirror": true, "at": [0.16, 0.74, -0.16], "rot": [0, 14, 0], "move": ["flap", 9, 0.5, 0, 1],
+      "cheer": [0, -16, 6],
+      "parts": [
+        {
+          "shape": "slab", "at": [0.6, 0.36, 0], "rot": [0, 0, -4], "size": [1.16, 1.06], "depth": 0.09, "bevel": 0.04,
+          "puff": 0.035,
+          "out": [
+            [-0.5, -0.36, 0.08], [-0.42, 0.14, 0.2], [-0.2, 0.42, 0.14], [0.1, 0.44, 0.1], [0.42, 0.5, 0.14],
+            [0.5, 0.2, 0.1], [0.45, -0.12, 0.1], [0.36, -0.44, 0.14], [0.02, -0.42, 0.1], [-0.3, -0.5, 0.08]
+          ],
+          "c": "c", "side": "f",
+          "paint": [
+            {
+              "p": "quilt", "cs": ["a", "b", "c", "e", "d"], "nu": 4, "nv": 4, "icons": ["star", "heart"], "seam": "f",
+              "seed": 4
+            }
+          ]
+        },
+        {
+          "shape": "slab", "at": [0.44, -0.38, -0.04], "rot": [0, 0, 8], "size": [0.84, 0.78], "depth": 0.08,
+          "bevel": 0.035, "puff": 0.03,
+          "out": [
+            [-0.5, 0.3, 0.1], [-0.1, 0.5, 0.1], [0.4, 0.42, 0.14], [0.5, 0.02, 0.12], [0.34, -0.3, 0.12],
+            [0.1, -0.5, 0.14], [-0.14, -0.3, 0.1], [-0.36, -0.16, 0.12]
+          ],
+          "c": "b", "side": "f",
+          "paint": [
+            {
+              "p": "quilt", "cs": ["b", "d", "a", "f"], "nu": 3, "nv": 3, "icons": ["flower", "moon"], "seam": "f",
+              "seed": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body", "shape": "ball", "r": [0.39, 0.35, 0.35], "sq": [2.2, 2.2], "at": [0, 1.02, 0.04],
+      "c": ["b-6", "b+10"], "mat": "flock"
+    },
+    {
+      "id": "ruff", "shape": "fluff", "r": [0.44, 0.18, 0.38], "bumps": 26, "amp": 0.3, "at": [0, 0.72, 0.05],
+      "c": ["f-6", "f"], "mat": "flock"
+    },
+    {
+      "id": "feeler", "mirror": true, "on": { "az": 30, "el": 62, "upright": 0.7 }, "rot": [0, 0, -30],
+      "move": ["sway", 7, 0.5],
+      "parts": [
+        {
+          "use": "feather", "at": [0, 0, 0], "rot": [0, 0, 0], "size": 0.5, "w": 0.36, "bend": 34, "c": "d",
+          "quill": "k", "move": null
+        }
+      ]
+    },
+    {
+      "use": "arm", "on": { "at": "shoulder", "p": "torso" }, "len": 0.22, "r": 0.062, "c": "a", "handC": "b",
+      "up": -26, "fwd": 40
+    },
+    { "use": "foot", "c": "k", "r": [0.12, 0.08, 0.15] },
+    { "use": "button", "at": [0, 0.66, 0.44], "size": 0.17, "c": "d" }
+  ],
+  "face": {
+    "y": 1.02, "eye": { "kind": "wise", "size": 0.15, "ink": "#26304f", "glow": "#ffcf6e" }, "mouth": "pout",
+    "happy": "smile", "blush": "#f08aa8"
+  },
+  "life": { "speed": 0.75, "hop": 0.2, "breath": 1.4 }
+}

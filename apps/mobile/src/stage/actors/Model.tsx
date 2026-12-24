@@ -16,18 +16,22 @@ export interface ModelProps {
   /** First clip. Later ones are played by command, because a new prop would start it again. */
   clip?: string;
   shadow?: boolean;
+  /** false: may arrive later, nobody has to wait for it behind the curtain. */
+  waits?: boolean;
   onReady?: () => void;
   onFail?: () => void;
 }
 const LOOP = { run: true, loop: true } as const;
 
-export function Model({ source, material = 'world', node, clip, shadow = true, onReady, onFail }: ModelProps) {
+export function Model({ source, material = 'world', node, clip, shadow = true, waits = true, onReady, onFail }: ModelProps) {
   const [loaded, setLoaded] = useState(false);
   const done = useRef<(() => void) | null>(null);
+  const finished = useRef(false);
   useEffect(() => {
-    done.current = director.loading();
+    // the engine remembers files: a second copy may be there before this effect runs
+    if (waits && !finished.current) done.current = director.loading();
     return () => done.current?.();
-  }, []);
+  }, [waits]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
   // the engine starts a clip again when it gets a new object, even with the same content
   const [animation] = useState(() => (clip ? { ...LOOP, name: clip } : undefined));
@@ -44,11 +48,13 @@ export function Model({ source, material = 'world', node, clip, shadow = true, o
       opacity={seeThrough(material) ? 0.98 : 1}
       ignoreEventHandling
       onLoadEnd={() => {
+        finished.current = true;
         done.current?.();
         setLoaded(true);
         onReady?.();
       }}
       onError={() => {
+        finished.current = true;
         done.current?.();
         onFail?.();
       }}

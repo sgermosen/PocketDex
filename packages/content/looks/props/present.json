@@ -1,0 +1,30 @@
+{
+  "id": "present",
+  "name": "Present",
+  "memory": "Shake it once. Only once.",
+  "pal": { "a": "#5ab0a6", "b": "#ffd45c", "c": "#e4574c", "d": "#fff1dc" },
+  "mat": "paper",
+  "yaw": -26,
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "sec": 9, "prof": [[0, 0], [0.42, 0, 0.04], [0.43, 0.56, 0.04], [0, 0.56]],
+      "c": ["a-6", "a+4"], "paint": [{ "p": "dots", "c": "d", "nu": 16, "nv": 4, "r": 0.036 }], "mat": "satin"
+    },
+    {
+      "id": "lid", "shape": "lathe", "sec": 9, "at": [0, 0.52, 0], "rot": [0, 0, 2], "move": ["hopper", 0.4],
+      "prof": [[0.44, 0, 0.02], [0.475, 0.02, 0.02], [0.475, 0.17, 0.04], [0, 0.19]], "c": ["c-4", "c+6"]
+    },
+    {
+      "id": "band1", "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.14, 0.76], "depth": 0.955,
+      "bevel": 0.012, "at": [0, 0.355, 0], "rot": [0, 0, 1], "c": "b", "mat": "satin"
+    },
+    {
+      "id": "band2", "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.14, 0.755], "depth": 0.955,
+      "bevel": 0.012, "at": [0, 0.355, 0], "rot": [0, 90, 0], "c": "b", "mat": "satin"
+    },
+    {
+      "use": "bow", "on": null, "at": [0, 0.86, 0.06], "rot": [-16, 0, 4], "size": 0.4, "c": "b", "dark": "b-12",
+      "tails": 0.7
+    }
+  ]
+}

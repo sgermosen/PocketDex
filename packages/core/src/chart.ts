@@ -2,9 +2,10 @@
  * The soft-spot chart. It is not "what hurts it" but "what does it need?".
  * Every element needs exactly two others, is needed by exactly two, and grumbles at exactly one.
  */
+
+import { BALANCE } from './balance.ts';
 import type { ElementId } from './ids.ts';
 import { ELEMENTS } from './ids.ts';
-import { BALANCE } from './balance.ts';
 
 export interface SoftSpot {
   needs: ElementId;
@@ -97,5 +98,4 @@ export const softSpotsOf = (element: ElementId): [ElementId, ElementId] => [
 ];
 
 /** Elements whose soft spot is this charm. */
-export const neededBy = (charm: ElementId): ElementId[] =>
-  ELEMENTS.filter((e) => charmEffect(charm, e) === 'soft');
+export const neededBy = (charm: ElementId): ElementId[] => ELEMENTS.filter((e) => charmEffect(charm, e) === 'soft');

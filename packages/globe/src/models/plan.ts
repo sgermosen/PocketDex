@@ -12,7 +12,7 @@ const DETAIL_M = 170;
 /** Somebody who walks along the border of two chunks must not make them change all the time. */
 export const LAZY_M = 50;
 /** Kept free for the island and its hills. */
-const ISLAND_TRIANGLES = 4_800;
+const ISLAND_TRIANGLES = 6_300;
 /** More than this never makes a chunk look better. */
 const ENOUGH: Record<Detail, number> = { 0: 17_000, 1: 3_800, 2: 560 };
 /** With less than this the next simpler way of drawing looks better. */

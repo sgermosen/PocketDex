@@ -42,7 +42,7 @@ export class Slider {
     for (let left = meters; left > 1e-6; left -= STEP_M) {
       const step = Math.min(left, STEP_M);
       const wish = followPaths ? wishDeg + this.pull(wishDeg) : wishDeg;
-      const heading = this.freeDirection(wish);
+      const heading = this.freeDirection(wish, step);
       if (heading !== null) {
         const v = vectorOf(heading);
         this.pos.x += v.x * step;
@@ -64,8 +64,10 @@ export class Slider {
   }
 
   /** The direction closest to the wish that is free; goes on round the same side of an obstacle. */
-  private freeDirection(wish: number): number | null {
-    const free = (deg: number): boolean => this.open(deg, STEP_M) && this.open(deg, LOOK_M);
+  private freeDirection(wish: number, step: number): number | null {
+    // a short step may end in the corner of a house although everything ahead is free
+    const next = (deg: number): boolean => this.open(deg, step) && this.open(deg, STEP_M);
+    const free = (deg: number): boolean => next(deg) && this.open(deg, LOOK_M);
     if (free(wish)) {
       this.freeM += STEP_M;
       if (this.freeM > FORGET_M) this.side = 0;
@@ -81,8 +83,7 @@ export class Slider {
     }
     this.side = -this.side;
     // no room to look ahead: one careful step
-    for (const turn of TURNS)
-      for (const side of [1, -1]) if (this.open(wish + side * turn, STEP_M)) return wish + side * turn;
+    for (const turn of TURNS) for (const side of [1, -1]) if (next(wish + side * turn)) return wish + side * turn;
     return null;
   }
 

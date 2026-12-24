@@ -61,7 +61,7 @@ function buttonInJar(random: Random, loud: number): Mono {
 }
 
 /** The voice of Wick: a flame that has learnt to talk, one crackly syllable at a time. */
-export const WICK: Voice = { midi: 66, small: 1.5, breath: 0.75, bright: 0.85, growl: 0.3, sway: 0 };
+const WICK: Voice = { midi: 66, small: 1.5, breath: 0.75, bright: 0.85, growl: 0.3, sway: 0 };
 const WICK_SAYS = ['b:oo-eh', 'w:ah', 'm:ee', 'k:eh', 'y:oh', 'b:ee-oo'];
 const WICK_TUNES = [
   [0, 3],

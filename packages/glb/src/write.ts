@@ -1,5 +1,5 @@
 import type { GltfAccessor, GltfBufferView, GltfJson, GltfMaterial, GltfTextureRef } from './json.ts';
-import type { GlbDocument, GlbMaterial, MeshPart } from './types.ts';
+import type { GlbDocument, GlbMaterial, GlbTexture, MeshPart } from './types.ts';
 import { CHUNK_BIN, CHUNK_JSON, FLOAT, I16, MAGIC, U16, U32, U8 } from './json.ts';
 
 const VERTEX = 34962;
@@ -122,9 +122,12 @@ function material(m: GlbMaterial): GltfMaterial {
   };
 }
 
+const wrapOf = ({ wrap }: GlbTexture): number => (wrap === 'repeat' ? 10497 : 33071);
+
 /** Turns a document into the bytes of a .glb file. */
 export function writeGlb(doc: GlbDocument): Uint8Array {
   const bin = new Binary();
+  const wraps = [...new Set(doc.textures.map(wrapOf))];
   const optional = <T extends object>(on: boolean, value: () => T): T | Record<string, never> => (on ? value() : {});
 
   const primitive = (p: MeshPart) => ({
@@ -174,9 +177,9 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
     })),
     ...optional(doc.materials.length > 0, () => ({ materials: doc.materials.map(material) })),
     ...optional(doc.textures.length > 0, () => ({
-      textures: doc.textures.map((t, i) => ({ name: t.name, source: i, sampler: t.wrap === 'repeat' ? 1 : 0 })),
+      textures: doc.textures.map((t, i) => ({ name: t.name, source: i, sampler: wraps.indexOf(wrapOf(t)) })),
       images: doc.textures.map((t) => ({ name: t.name, mimeType: t.mime, bufferView: bin.view(t.data) })),
-      samplers: [33071, 10497].map((wrap) => ({ magFilter: 9729, minFilter: 9987, wrapS: wrap, wrapT: wrap })),
+      samplers: wraps.map((wrap) => ({ magFilter: 9729, minFilter: 9987, wrapS: wrap, wrapT: wrap })),
     })),
     ...optional(doc.animations.length > 0, () => ({
       animations: doc.animations.map((a) => {

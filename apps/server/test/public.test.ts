@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import type { AssetManifest, AtlasPack, SignedManifest } from '@game/core';
-import { DEFAULT_LIVE } from '@game/core';
+import { DEFAULT_LIVE, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { World } from './support/world.ts';
 import { startWorld } from './support/world.ts';
@@ -17,12 +17,10 @@ const sha = createHash('sha256').update(model).digest('hex');
 
 function writeManifest(version: string, files = [{ path: 'creatures/a.glb', sha256: sha, bytes: model.length }]): void {
   const manifest: AssetManifest = { version, createdAt: 1, packs: [{ id: 'core', bytes: model.length, files }] };
-  const text = JSON.stringify(manifest);
-  writeFileSync(join(folder, 'assets/manifest.json'), text);
-  writeFileSync(
-    join(folder, 'assets/manifest.sig'),
-    JSON.stringify({ signature: sign(null, Buffer.from(text), keys.privateKey).toString('base64'), keyId: 'test' }),
-  );
+  const payload = JSON.stringify(manifest);
+  const signature = sign(null, Buffer.from(payload), keys.privateKey).toString('base64');
+  const list: SignedManifest = { payload, signature, keyId: 'test' };
+  writeFileSync(join(folder, 'assets/manifest.json'), JSON.stringify(list));
 }
 
 beforeAll(async () => {
@@ -116,7 +114,31 @@ describe('assets', () => {
       { path: '../secret.txt', sha256: other, bytes: 17 },
       { path: 'creatures/a.glb', sha256: sha, bytes: model.length + 1 },
     ]);
-    expect((await world.services.assets.open()).files.size).toBe(0);
+    expect(await world.services.assets.open()).toMatchObject({ files: new Map(), missing: 2 });
+  });
+
+  it('may be copied to the server after the list', async () => {
+    const late = Buffer.from('a file that is still on its way');
+    const id = createHash('sha256').update(late).digest('hex');
+    const parent = await world.parent();
+    const get = async () =>
+      world.app.inject({
+        url: `/v1/assets/files/${id}`,
+        headers: { authorization: `Bearer ${parent.session!.token}` },
+      });
+    writeManifest('five', [{ path: 'creatures/late.glb', sha256: id, bytes: late.length }]);
+    expect((await get()).statusCode).toBe(404);
+    writeFileSync(join(folder, 'assets/creatures/late.glb'), late);
+    world.clock.advance(MINUTE);
+    expect((await get()).rawPayload).toEqual(late);
+  });
+
+  it('are an empty list while the list itself cannot be read', async () => {
+    writeFileSync(join(folder, 'assets/manifest.json'), '{"payload":"{\\"version');
+    const { payload } = (await world.app.inject('/v1/assets/manifest')).json<SignedManifest>();
+    expect(JSON.parse(payload)).toMatchObject({ packs: [] });
+    writeManifest('six');
+    expect((await world.services.assets.open()).files.size).toBe(1);
   });
 
   it('are an empty list before the first build', async () => {

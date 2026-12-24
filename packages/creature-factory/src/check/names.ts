@@ -28,6 +28,18 @@ const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.is
 const isNumbers = (x: unknown): x is number[] => Array.isArray(x) && x.every(isNumber);
 const isText = (x: unknown): x is string => typeof x === 'string';
 
+/** What people look for who know other 3D programs. */
+const ELSEWHERE: Record<string, string> = {
+  sphere: 'take "ball"',
+  cube: 'take a "ball" with "sq": 5, or a "slab"',
+  box: 'take a "ball" with "sq": 5, a "slab", or the kit part "box"',
+  cylinder: 'take a "lathe" with the profile [[0, 0], [0.3, 0, 0.05], [0.3, 1, 0.05], [0, 1]]',
+  cone: 'take a "lathe" with the profile [[0, 0], [0.3, 0, 0.05], [0, 0.6]]',
+  capsule: 'take a "tube" with a path of two points',
+  torus: 'take "ring"',
+  plane: 'take "sheet"',
+};
+
 /** Finds misspelt and missing words without building anything, and reports all of them at once. */
 export class NameCheck {
   readonly problems: Problem[] = [];
@@ -47,7 +59,7 @@ export class NameCheck {
     this.#palette();
     if (!Array.isArray(look.parts) || !look.parts.length) this.#error('The recipe needs "parts", the body first');
     else this.#parts(look.parts, '', true);
-    if (creature && this.#ids.size && !this.#ids.has('body')) {
+    if (creature && Array.isArray(look.parts) && look.parts.length && !this.#ids.has('body')) {
       this.#error('One part needs "id": "body": arms, hats and the face find their places on it');
     }
     if (isObject(look.face)) this.#face(look.face, 'face');
@@ -209,7 +221,8 @@ export class NameCheck {
     if (!says.length) this.#error(`${where}: needs "use" (kit part), "shape" or "parts"`);
     else if (part.use !== undefined && !kit) this.#error(`${where}: ${unknown('kit part', part.use, Object.keys(KIT))}`);
     else if (part.shape !== undefined && !SHAPE_WORDS[part.shape]) {
-      this.#error(`${where}: ${unknown('shape', String(part.shape), Object.keys(SHAPE_WORDS))}`);
+      const other = ELSEWHERE[String(part.shape)];
+      this.#error(`${where}: ${other ? `there is no "${part.shape}", ${other}` : unknown('shape', String(part.shape), Object.keys(SHAPE_WORDS))}`);
     } else {
       const { use: _use, shape: _shape, ...rest } = part;
       if (kit) this.#options(where, rest, kit.args, PLACE);

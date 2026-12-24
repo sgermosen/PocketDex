@@ -1,0 +1,42 @@
+{
+  "id": "rememberet",
+  "name": "Rememberet",
+  "memory": "Somebody small puts on the old hat, and for a moment everybody is at the table.",
+  "pal": { "a": "#35594a", "b": "#ffab1f", "c": "#8fb39a", "w": "#d9d4d6", "r": "#d8323f", "i": "#fff4e6", "p": "#a8443c", "t": "#efd9b0" },
+  "mat": "flock",
+  "yaw": -14,
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 0.6, 0], "r": [0.56, 0.42, 0.5], "sq": [2.2, 2.4], "c": ["c-10", "c+4"] },
+    { "id": "cap", "at": [0.05, 1.04, -0.02], "rot": [4, 0, -8],
+      "parts": [
+        { "shape": "ball", "rot": [-90, 0, 0], "r": [0.9, 0.76, 0.3], "sq": [2.1, 2.2], "c": "a", "deform": [["dent", [-0.18, -0.34], [0.34, 0.28], 0.15, 0.9], ["lump", 0.04, 1.8, 3]] },
+        { "id": "band", "shape": "ring", "R": [0.6, 0.54], "r": 0.1, "asp": [0.9, 0.9], "at": [-0.04, -0.21, 0.02], "c": "a-14" }
+      ]
+    },
+    { "id": "marigold", "at": [0.12, 1.3, 0.02], "rot": [14, 0, -10], "move": ["dangle", 6, 0.5],
+      "parts": [
+        { "shape": "lathe", "prof": [[0, 0], [0.16, 0, 0.03], [0.3, 0.07, 0.03], [0.31, 0.11, 0.02], [0.21, 0.12, 0.02], [0.25, 0.18, 0.02], [0.24, 0.22, 0.02], [0.14, 0.21, 0.02], [0.17, 0.28, 0.02], [0.13, 0.32, 0.03], [0, 0.3]], "flute": { "n": 12, "a": 0.15, "crest": true, "twist": 25 }, "c": ["b-16", "b+14"], "mat": "satin" }
+      ]
+    },
+    { "id": "candy", "at": [0.46, 0.92, 0.44], "rot": [-14, 40, -14],
+      "parts": [
+        { "shape": "slab", "out": "circle", "size": [0.26, 0.26], "depth": 0.08, "bevel": 0.035, "puff": 0.015, "c": "i", "mat": "gloss", "paint": [{ "p": "rays", "c": "r", "n": 6, "w": 0.5, "a": 1 }] }
+      ]
+    },
+    { "id": "browR", "mirror": true, "shape": "fluff", "at": [0.215, 0.79, 0.44], "rot": [-6, 16, -14], "r": [0.14, 0.055, 0.05], "bumps": 11, "amp": 0.32, "c": "w" },
+    { "id": "foot", "mirror": true, "bone": "root", "at": [0.24, 0, 0.18], "rot": [0, 10, 0],
+      "parts": [
+        { "shape": "tube", "path": [[-0.02, 0.32, -0.1], [0, 0.12, -0.08]], "r": 0.06, "c": "c-10" },
+        { "shape": "slab", "out": "circle", "size": [0.32, 0.54], "depth": 0.06, "bevel": 0.024, "at": [0, 0.03, 0.03], "rot": [-90, 0, 0], "c": "t-20", "mat": "matte" },
+        { "shape": "ball", "r": [0.15, 0.12, 0.17], "sq": [2.4, 2.1], "at": [0, 0.08, 0.1], "c": "t", "mat": "cloth", "paint": [{ "p": "gingham", "c": "p", "nu": 9, "nv": 6, "a": 0.6 }] },
+        { "shape": "ring", "R": [0.12, 0.12], "r": 0.035, "at": [0, 0.12, -0.06], "rot": [-10, 0, 0], "c": "p", "mat": "cloth" }
+      ]
+    }
+  ],
+  "face": {
+    "y": 0.6, "gap": 0.44, "eye": { "kind": "wise", "size": 0.17, "ink": "#1d2b28", "glow": "#cfeef0" }, "mouth": "smirk", "happy": "open", "sad": "wobble",
+    "mouthY": -0.14, "mouthSize": 0.11, "blush": "#e8917a"
+  },
+  "life": { "speed": 0.8, "hop": 0.2 },
+  "pose": { "body": [5, 0, 0], "head": [2, 0, -3] }
+}

@@ -20,7 +20,12 @@ const line = (mark: Mark, key: number, sign: string) => (
     fill={paint(mark.fill, sign) ?? 'none'}
     {...(mark.holes ? { fillRule: 'evenodd' as const } : {})}
     {...(mark.stroke
-      ? { stroke: paint(mark.stroke, sign)!, strokeWidth: mark.width ?? 1, strokeLinecap: mark.cap ?? ('round' as const), strokeLinejoin: 'round' as const }
+      ? {
+          stroke: paint(mark.stroke, sign)!,
+          strokeWidth: mark.width ?? 1,
+          strokeLinecap: mark.cap ?? ('round' as const),
+          strokeLinejoin: 'round' as const,
+        }
       : {})}
     {...(mark.opacity === undefined ? {} : { opacity: mark.opacity })}
     {...(mark.move ? { transform: [1, 0, 0, 1, mark.move[0], mark.move[1]] as const } : {})}
@@ -28,7 +33,11 @@ const line = (mark: Mark, key: number, sign: string) => (
 );
 
 /** A drawing as react-native-svg elements. Every cut shape is defined once, neighbours with the same cut share a group. */
-export function drawingToSvg(drawing: Drawing, scope: string, sign: string): { cuts: React.ReactNode[]; body: React.ReactNode[] } {
+export function drawingToSvg(
+  drawing: Drawing,
+  scope: string,
+  sign: string,
+): { cuts: React.ReactNode[]; body: React.ReactNode[] } {
   const ids = new Map<string, string>();
   const cuts: React.ReactNode[] = [];
   const cutId = (d: string): string => {
@@ -47,12 +56,21 @@ export function drawingToSvg(drawing: Drawing, scope: string, sign: string): { c
   for (let i = 0; i < drawing.length; ) {
     const first = drawing[i]!;
     let end = i + 1;
-    while (end < drawing.length && drawing[end]!.clip === first.clip && drawing[end]!.within === first.within && samePlace(drawing[end]!, first)) end++;
+    while (
+      end < drawing.length &&
+      drawing[end]!.clip === first.clip &&
+      drawing[end]!.within === first.within &&
+      samePlace(drawing[end]!, first)
+    )
+      end++;
     let part: React.ReactNode = drawing.slice(i, end).map((mark, k) => line(mark, k, sign));
     if (first.clip) part = <G clipPath={`url(#${cutId(first.clip)})`}>{part}</G>;
     if (first.within) part = <G clipPath={`url(#${cutId(first.within)})`}>{part}</G>;
     body.push(
-      <G key={i} {...(first.place ? { transform: [...first.place] as [number, number, number, number, number, number] } : {})}>
+      <G
+        key={i}
+        {...(first.place ? { transform: [...first.place] as [number, number, number, number, number, number] } : {})}
+      >
         {part}
       </G>,
     );
@@ -78,7 +96,13 @@ export const Icon = memo(function Icon({ name, size = 32, color, label, style }:
   const sign = color ?? ink;
   const { cuts, body } = useMemo(() => drawingToSvg(DRAWINGS[name], scope, sign), [name, scope, sign]);
   const picture = (
-    <Svg width={size} height={size} viewBox="0 0 48 48" style={[{ overflow: 'visible' }, label ? undefined : style]} aria-hidden>
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      style={[{ overflow: 'visible' }, label ? undefined : style]}
+      aria-hidden
+    >
       {cuts.length ? <Defs>{cuts}</Defs> : null}
       {body}
     </Svg>

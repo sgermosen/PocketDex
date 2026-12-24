@@ -22,7 +22,8 @@ export const OSM_ATTRIBUTION = '© OpenStreetMap contributors (ODbL), openstreet
 /** Houses are small: the usual tolerance would turn them into triangles. */
 const HOUSE_TOLERANCE = 1.2;
 const SMALLEST_HOUSE_M2 = 14;
-const SMALLEST_WATER_M2 = 60;
+/** Water is dangerous for small children, however small it is. On the map it is at least this big, so everybody sees it. */
+const SMALLEST_POND_M2 = 50;
 /** Things just outside of the tile still count, for example closed ground beside a path. */
 const MARGIN = 100;
 
@@ -44,7 +45,7 @@ export async function convertOsm(
     TOLERANCE,
   );
   await letOthersWork();
-  const lakes = [...found.water, ...seaIn(tile, found)];
+  const lakes = [...found.water.flatMap(visible), ...seaIn(tile, found)];
   const water = new AreaIndex(lakes);
   const spots = spotsIn(tile, found, openPark, { roads, parks, water, closed });
 
@@ -58,7 +59,7 @@ export async function convertOsm(
     }),
     parks: [...openPark.values()].flatMap((area) => outline(area, tile)),
     water: [
-      ...lakes.filter((area) => areaOf(area) >= SMALLEST_WATER_M2).flatMap((area) => outline(area, tile)),
+      ...lakes.flatMap((area) => outline(area, tile)),
       ...found.streams.flatMap(({ line, width }) => streamBands(line, width, water, tile)),
     ],
     buildings: found.houses.flatMap(({ area, h }) => house(area, h, tile)),
@@ -84,6 +85,20 @@ function outline({ outer, holes }: Area, tile: Tile): number[][] {
   if (shore.length < 3) return [];
   const p = flatRing(withHoles({ outer: shore, holes: holes.map(cut).filter((hole) => hole.length >= 3) }));
   return p.length >= 6 ? [p] : [];
+}
+
+/** Makes a small pond grow around its middle. */
+function visible(pond: Area): Area[] {
+  const size = areaOf(pond);
+  if (size >= SMALLEST_POND_M2) return [pond];
+  if (size < 1) return [];
+  const middle = centroid(pond.outer);
+  const grow = Math.sqrt(SMALLEST_POND_M2 / size);
+  const further = (p: Vec2): Vec2 => ({
+    x: middle.x + (p.x - middle.x) * grow,
+    y: middle.y + (p.y - middle.y) * grow,
+  });
+  return [{ outer: pond.outer.map(further), holes: [] }];
 }
 
 /** The parts of a river line that do not run through a lake or a river that has its own outline. */

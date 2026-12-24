@@ -53,7 +53,11 @@ describe('the walk through the globe', () => {
         return result;
       },
     });
-    device = createStore<Pick<DeviceStore, 'globe' | 'region' | 'settings'>>(() => ({ globe: null, region: 'none', settings: DEFAULT_SETTINGS }));
+    device = createStore<Pick<DeviceStore, 'globe' | 'region' | 'settings'>>(() => ({
+      globe: null,
+      region: 'none',
+      settings: DEFAULT_SETTINGS,
+    }));
     const sensor = (which: 'steps' | 'location') => ({
       status: async () => sensors.allowed[which],
       async request() {

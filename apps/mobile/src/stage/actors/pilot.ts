@@ -24,9 +24,9 @@ export function createPilot(start: Pose2, pace: { speed: number; turn: number })
     face(at: V3): void {
       if (!walking) goal = { ...goal, yaw: (Math.atan2(at[0] - now.x, at[2] - now.z) * 180) / Math.PI };
     },
-    jump(to: Pose2): void {
-      now = { ...to };
-      goal = { ...to };
+    jump({ x, z, yaw }: Pose2): void {
+      now = { x, z, yaw };
+      goal = { x, z, yaw };
       speed = 0;
       walking = false;
     },

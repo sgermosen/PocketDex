@@ -1,0 +1,290 @@
+{
+ "id": "boogentle",
+ "name": "Boogentle",
+ "memory": "You may stay in the wardrobe. But you have to be nice. It has been nice ever since.",
+ "pal": {
+  "a": "#6e5aa8",
+  "b": "#ffb7c9",
+  "c": "#c3a8ea",
+  "d": "#3a2c63",
+  "e": "#ffd86a",
+  "f": "#fff1e2",
+  "g": "#6fc2b8"
+ },
+ "mat": "wood",
+ "yaw": -14,
+ "spine": [
+  0.3,
+  0.5
+ ],
+ "parts": [
+  {
+   "id": "case",
+   "bone": "body",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.08,
+   "size": [
+    1.1,
+    1.3
+   ],
+   "depth": 0.5,
+   "bevel": 0.05,
+   "at": [
+    0,
+    0.78,
+    -0.16
+   ],
+   "c": [
+    "a-8",
+    "a+4"
+   ]
+  },
+  {
+   "id": "cornice",
+   "bone": "body",
+   "shape": "slab",
+   "out": [
+    [
+     -0.5,
+     -0.5,
+     0.06
+    ],
+    [
+     0.5,
+     -0.5,
+     0.06
+    ],
+    [
+     0.46,
+     0.0,
+     0.1
+    ],
+    [
+     0.2,
+     0.2,
+     0.2
+    ],
+    [
+     0,
+     0.5,
+     0.25
+    ],
+    [
+     -0.2,
+     0.2,
+     0.2
+    ],
+    [
+     -0.46,
+     0.0,
+     0.1
+    ]
+   ],
+   "size": [
+    1.26,
+    0.28
+   ],
+   "depth": 0.6,
+   "bevel": 0.05,
+   "at": [
+    0,
+    1.5,
+    -0.14
+   ],
+   "c": "a+14"
+  },
+  {
+   "id": "inside",
+   "bone": "body",
+   "shape": "slab",
+   "out": "rect",
+   "radius": 0.06,
+   "size": [
+    0.94,
+    1.14
+   ],
+   "depth": 0.04,
+   "bevel": 0.01,
+   "at": [
+    0,
+    0.78,
+    0.09
+   ],
+   "c": "d",
+   "mat": "matte"
+  },
+  {
+   "id": "body",
+   "shape": "fluff",
+   "at": [
+    0,
+    0.76,
+    0.14
+   ],
+   "r": [
+    0.44,
+    0.5,
+    0.3
+   ],
+   "bumps": 60,
+   "amp": 0.14,
+   "c": [
+    "c-14",
+    "c+8"
+   ],
+   "mat": "flock"
+  },
+  {
+   "id": "door",
+   "mirror": true,
+   "at": [
+    0.52,
+    0.78,
+    0.1
+   ],
+   "rot": [
+    0,
+    58,
+    0
+   ],
+   "joint": true,
+   "cheer": [
+    0,
+    26,
+    0
+   ],
+   "droop": [
+    0,
+    -70,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "slab",
+     "out": "rect",
+     "radius": 0.05,
+     "size": [
+      0.5,
+      1.16
+     ],
+     "depth": 0.07,
+     "bevel": 0.03,
+     "at": [
+      0.25,
+      0,
+      0.03
+     ],
+     "c": "a+8",
+     "paint": [
+      {
+       "p": "border",
+       "c": "a-16",
+       "w": 0.03,
+       "inset": 0.06
+      }
+     ]
+    },
+    {
+     "shape": "slab",
+     "out": "rect",
+     "radius": 0.04,
+     "size": [
+      0.4,
+      1.04
+     ],
+     "depth": 0.02,
+     "bevel": 0.006,
+     "at": [
+      0.25,
+      0,
+      0.07
+     ],
+     "c": "b",
+     "mat": "paper",
+     "paint": [
+      {
+       "p": "dots",
+       "c": "f",
+       "nu": 5,
+       "nv": 12,
+       "r": 0.02
+      }
+     ]
+    },
+    {
+     "use": "moon",
+     "at": [
+      0.44,
+      0.0,
+      -0.05
+     ],
+     "size": 0.13,
+     "turn": -30,
+     "c": "e"
+    }
+   ]
+  },
+  {
+   "use": "horn",
+   "at": [
+    0.24,
+    1.2,
+    0.14
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ],
+   "r": 0.07,
+   "h": 0.2,
+   "c": "b"
+  },
+  {
+   "use": "bow",
+   "at": [
+    0,
+    0.42,
+    0.44
+   ],
+   "size": 0.17,
+   "c": "b",
+   "tails": 0
+  },
+  {
+   "use": "foot",
+   "x": 0.22,
+   "z": 0.26,
+   "r": [
+    0.17,
+    0.11,
+    0.22
+   ],
+   "c": "c-6",
+   "toes": "d",
+   "mat": "flock"
+  }
+ ],
+ "face": {
+  "y": 0.86,
+  "gap": 0.42,
+  "eye": {
+   "kind": "puppy",
+   "size": 0.18,
+   "ink": "#2a1c48",
+   "glow": "#ff9dc0"
+  },
+  "mouth": "fangs",
+  "happy": "open",
+  "mouthSize": 0.11,
+  "blush": "#ff9dc0"
+ },
+ "pose": {
+  "head": [
+   0,
+   0,
+   5
+  ]
+ }
+}

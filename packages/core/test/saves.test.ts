@@ -29,12 +29,36 @@ describe('moving a guest into a family account', () => {
     const p = played();
     const old = p.state;
     const next = adopt(old, p.now);
-    expect(next).toMatchObject({ id: 'child', guest: false, level: old.level, xp: old.xp, wallet: old.wallet, bag: old.bag, realm: old.realm, charms: old.charms, flavour: old.flavour });
-    for (const key of ['profile', 'safety', 'trail', 'stats', 'album', 'quests', 'day', 'wardrobe', 'flags', 'createdAt'] as const) expect(next[key], key).toEqual(old[key]);
+    expect(next).toMatchObject({
+      id: 'child',
+      guest: false,
+      level: old.level,
+      xp: old.xp,
+      wallet: old.wallet,
+      bag: old.bag,
+      realm: old.realm,
+      charms: old.charms,
+      flavour: old.flavour,
+    });
+    for (const key of [
+      'profile',
+      'safety',
+      'trail',
+      'stats',
+      'album',
+      'quests',
+      'day',
+      'wardrobe',
+      'flags',
+      'createdAt',
+    ] as const)
+      expect(next[key], key).toEqual(old[key]);
     const look = (s: PlayerState) => Object.values(s.creatures).map(({ uid: _, bound: __, ...c }) => c);
     expect(look(next)).toEqual(look(old));
     expect(next.creatures[next.buddy!]!.nickname).toBe('Bob');
-    expect(next.team.map((uid) => next.creatures[uid]!.speciesId)).toEqual(old.team.map((uid) => old.creatures[uid]!.speciesId));
+    expect(next.team.map((uid) => next.creatures[uid]!.speciesId)).toEqual(
+      old.team.map((uid) => old.creatures[uid]!.speciesId),
+    );
     expect(next.realms['meadow']!.stage).toBe(old.realms['meadow']!.stage);
     expect(next.realms['meadow']!.stages['m-clear']!.goals).toEqual(old.realms['meadow']!.stages['m-clear']!.goals);
     expect(next.pots[0]!.seed).toMatchObject({ speciesId: old.pots[0]!.seed!.speciesId, walked: 700, meters: 800 });
@@ -45,7 +69,9 @@ describe('moving a guest into a family account', () => {
     const p = played();
     const next = adopt(p.state, p.now);
     const r = execute(next, { type: 'tick', activeMs: 0 }, p.ctx);
-    expect(r.ok && r.events.filter((e) => e.type === 'day.new' || e.type === 'wallet' || e.type === 'item')).toEqual([]);
+    expect(r.ok && r.events.filter((e) => e.type === 'day.new' || e.type === 'wallet' || e.type === 'item')).toEqual(
+      [],
+    );
   });
 
   it('binds everybody to the family: invented creatures can never be traded', () => {
@@ -67,11 +93,34 @@ describe('moving a guest into a family account', () => {
       s.passUntil = p.now + 1e12;
       s.realms['harbor'] = { unlocked: true, cleared: true, stage: 99, stages: {}, introSeen: true };
       s.creatures['x'] = { ...Object.values(s.creatures)[0]!, uid: 'x', speciesId: 'fake' };
-      s.creatures['y'] = { ...Object.values(s.creatures)[0]!, uid: 'y', level: 999, love: 1e9, nickname: 'www.bad.example/x' };
-      s.trails = [{ id: 't', speciesId: 'meadow-legend', prismatic: true, size: 'big', ring: 2, metersLeft: 0, mistShare: 0.1, expiresAt: 1e15 }];
-      s.personal = [{ ...stageGift('comet'), kind: 'stage' }, { ...stageGift('meadow-legend'), kind: 'called' }];
+      s.creatures['y'] = {
+        ...Object.values(s.creatures)[0]!,
+        uid: 'y',
+        level: 999,
+        love: 1e9,
+        nickname: 'www.bad.example/x',
+      };
+      s.trails = [
+        {
+          id: 't',
+          speciesId: 'meadow-legend',
+          prismatic: true,
+          size: 'big',
+          ring: 2,
+          metersLeft: 0,
+          mistShare: 0.1,
+          expiresAt: 1e15,
+        },
+      ];
+      s.personal = [
+        { ...stageGift('comet'), kind: 'stage' },
+        { ...stageGift('meadow-legend'), kind: 'called' },
+      ];
       s.safety = { ...s.safety, purchases: 'on', radiusM: 50_000, modes: { gps: true, steps: true, stroll: true } };
-      s.pots = Array.from({ length: 50 }, (_, i) => ({ id: i, seed: { speciesId: 'meadow-legend', pool: [], meters: 1, walked: 1, plantedAt: 1 } }));
+      s.pots = Array.from({ length: 50 }, (_, i) => ({
+        id: i,
+        seed: { speciesId: 'meadow-legend', pool: [], meters: 1, walked: 1, plantedAt: 1 },
+      }));
       s.stats.meters = 1e300;
     });
     const next = adopt(p.state, p.now);
@@ -96,7 +145,9 @@ describe('moving a guest into a family account', () => {
     const p = played();
     const guardian = { ...stageGift('meadow-guardian'), kind: 'stage' as const, stageId: 'm-guardian', mistShare: 0.3 };
     p.set((s) => void (s.personal = [guardian, { ...guardian, id: 'again' }]));
-    expect(adopt(p.state).personal).toMatchObject([{ speciesId: 'meadow-guardian', stageId: 'm-guardian', mistShare: 0.3, prismatic: false }]);
+    expect(adopt(p.state).personal).toMatchObject([
+      { speciesId: 'meadow-guardian', stageId: 'm-guardian', mistShare: 0.3, prismatic: false },
+    ]);
     p.friend('meadow-guardian');
     p.set((s) => void (s.personal = [guardian]));
     expect(adopt(p.state).personal).toEqual([]);
@@ -106,12 +157,23 @@ describe('moving a guest into a family account', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(300);
     const board = p.state.quests.events['winter:2026']!;
-    p.set((s) => void (s.quests.events = { 'winter:2026': board, 'winter:2099': board, 'spring:2026': board, __x: board }));
+    p.set(
+      (s) => void (s.quests.events = { 'winter:2026': board, 'winter:2099': board, 'spring:2026': board, __x: board }),
+    );
     expect(Object.keys(adopt(p.state, p.now).quests.events)).toEqual(['winter:2026']);
   });
 
   it('survives any kind of rubbish', () => {
-    const rubbish: unknown[] = [null, undefined, 5, 'save', [], {}, { creatures: 7, realms: [], bag: 'x', quests: null }, { creatures: { a: null }, album: { cozy: 5 }, personal: [null, 3] }];
+    const rubbish: unknown[] = [
+      null,
+      undefined,
+      5,
+      'save',
+      [],
+      {},
+      { creatures: 7, realms: [], bag: 'x', quests: null },
+      { creatures: { a: null }, album: { cozy: 5 }, personal: [null, 3] },
+    ];
     for (const save of rubbish) {
       const next = adopt(save, WEDNESDAY);
       expect(brokenPromises(next, toy, WEDNESDAY), JSON.stringify(save)).toEqual([]);
@@ -139,20 +201,29 @@ const stageGift = (speciesId: string) => ({
 describe('an older save', () => {
   it('gets what is new and loses nothing', () => {
     const p = played();
-    const old = JSON.parse(JSON.stringify(p.state)) as Record<string, any>;
-    delete old['trail'];
-    delete old['finder'];
-    delete old['trails'];
-    delete old['stats'].gifts;
-    delete old['safety'].gentle;
-    delete old['realms'].harbor;
-    delete old['quests'].events;
+    const old = JSON.parse(JSON.stringify(p.state)) as Record<string, unknown>;
+    for (const field of ['trail', 'finder', 'trails']) delete old[field];
+    for (const [part, field] of [
+      ['stats', 'gifts'],
+      ['safety', 'gentle'],
+      ['realms', 'harbor'],
+      ['quests', 'events'],
+    ] as const)
+      delete (old[part] as Record<string, unknown>)[field];
     old['schema'] = 0;
-    const next = migrate(old as PlayerState, toy);
+    const next = migrate(old as unknown as PlayerState, toy);
     expect(next.schema).toBe(SCHEMA_VERSION);
-    expect(next).toMatchObject({ trail: { outings: 0 }, finder: null, trails: [], stats: { gifts: 0, meters: 700 }, safety: { gentle: false }, quests: { events: {} } });
+    expect(next).toMatchObject({
+      trail: { outings: 0 },
+      finder: null,
+      trails: [],
+      stats: { gifts: 0, meters: 700 },
+      safety: { gentle: false },
+      quests: { events: {} },
+    });
     expect(next.realms['harbor']).toMatchObject({ unlocked: false, stage: 0 });
-    for (const key of ['creatures', 'album', 'wallet', 'bag', 'level', 'xp', 'wardrobe', 'profile', 'flags'] as const) expect(next[key], key).toEqual(p.state[key]);
+    for (const key of ['creatures', 'album', 'wallet', 'bag', 'level', 'xp', 'wardrobe', 'profile', 'flags'] as const)
+      expect(next[key], key).toEqual(p.state[key]);
     expect(brokenPromises(next, toy, p.now)).toEqual([]);
   });
 
@@ -174,7 +245,18 @@ describe('an older save', () => {
     const p = played();
     p.set((s) => {
       s.personal = [stageGift('gone')];
-      s.trails = [{ id: 't', speciesId: 'gone', prismatic: false, size: 'big', ring: 2, metersLeft: 0, mistShare: 1, expiresAt: 1e15 }];
+      s.trails = [
+        {
+          id: 't',
+          speciesId: 'gone',
+          prismatic: false,
+          size: 'big',
+          ring: 2,
+          metersLeft: 0,
+          mistShare: 1,
+          expiresAt: 1e15,
+        },
+      ];
       s.realm = 'gone';
       s.creatures['old'] = { ...Object.values(s.creatures)[0]!, uid: 'old', speciesId: 'gone' };
       s.album['gone'] = { seen: 1, purified: 1, prismatic: 0 };

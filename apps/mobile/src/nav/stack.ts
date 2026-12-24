@@ -20,7 +20,8 @@ export const alive = (stack: Stack): Entry[] => stack.filter((one) => !one.leavi
 export const front = (stack: Stack): Entry | undefined => alive(stack).at(-1);
 /** The full screen that is seen right now, below its sheets. */
 export const floor = (stack: Stack): Entry | undefined => alive(stack).findLast((one) => !one.sheet);
-const same = (a: Entry, b: Entry): boolean => a.id === b.id && JSON.stringify(a.params ?? null) === JSON.stringify(b.params ?? null);
+const same = (a: Entry, b: Entry): boolean =>
+  a.id === b.id && JSON.stringify(a.params ?? null) === JSON.stringify(b.params ?? null);
 
 /** Is it part of what can be seen: the last full screen and everything above it. */
 export function isShown(stack: Stack, entry: Entry): boolean {
@@ -63,6 +64,7 @@ export function pop(stack: Stack, key = front(stack)?.key): Stack {
 }
 
 /** The grown-up has given the phone back. */
-export const dropGrownUp = (stack: Stack): Stack => (alive(stack).some((one) => one.grownUp) ? close(stack, (one) => one.grownUp) : stack);
+export const dropGrownUp = (stack: Stack): Stack =>
+  alive(stack).some((one) => one.grownUp) ? close(stack, (one) => one.grownUp) : stack;
 
 export const gone = (stack: Stack, key: number): Stack => stack.filter((one) => one.key !== key || !one.leaving);

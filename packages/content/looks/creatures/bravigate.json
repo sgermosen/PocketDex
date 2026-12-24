@@ -1,0 +1,36 @@
+{
+  "id": "bravigate",
+  "name": "Bravigate",
+  "memory": "Be brave, says the small one to the big one. I will be back at three.",
+  "pal": { "a": "#2f7d63", "b": "#f0b93a", "c": "#7db98f", "d": "#1c4f40", "w": "#f6efd8", "s": "#c9a878", "k": "#12342b", "r": "#c4533a", "p": "#f2a38f" },
+  "mat": "wood",
+  "yaw": -14,
+  "parts": [
+    { "id": "body", "shape": "slab", "out": "arch", "size": [0.8, 1.4], "depth": 0.22, "bevel": 0.075, "puff": 0.02, "at": [-0.42, 0.86, 0.02], "rot": [0, 6, 0], "c": ["a-6", "a+4"], "side": "a-10", "paint": [{ "p": "planks", "c": "d", "n": 4 }, { "p": "vein", "c": "s", "v": 0.17, "w": 0.022, "amp": 0.012, "seed": 3, "a": 0.8 }, { "p": "vein", "c": "s", "v": 0.205, "w": 0.012, "amp": 0.01, "seed": 9, "a": 0.7 }] },
+    { "id": "small", "bone": "body", "at": [0.44, 0.13, 0.06], "rot": [0, -10, -2], "move": ["sway", 3, 0.8], "parts": [
+      { "id": "smallWing", "shape": "slab", "out": "arch", "size": [0.62, 0.74], "depth": 0.2, "bevel": 0.07, "puff": 0.02, "at": [0, 0.37, 0], "c": ["c-8", "c+4"], "side": "c-14", "paint": [{ "p": "planks", "c": "c-26", "n": 3 }, { "p": "icons", "shape": "circle", "c": "w", "at": [[0.3, 0.6, 0.1], [0.68, 0.6, 0.1]] }, { "p": "icons", "shape": "arch", "c": "w", "at": [[0.49, 0.36, 0.26, 180]] }, { "p": "icons", "shape": "circle", "c": "p", "at": [[0.17, 0.45, 0.09], [0.82, 0.45, 0.09]] }, { "p": "vein", "c": "s", "v": 0.12, "w": 0.02, "amp": 0.012, "seed": 5, "a": 0.8 }] }
+    ] },
+    { "id": "post", "mirror": true, "bone": "root", "shape": "lathe", "prof": [[0, 0], [0.11, 0, 0.03], [0.1, 0.12, 0.03], [0.07, 0.18, 0.03], [0.065, 1.62, 0.02], [0.09, 1.66, 0.02], [0.09, 1.72, 0.02], [0, 1.74]], "at": [0.86, 0, -0.06], "c": ["d-4", "d+6"], "mat": "gloss" },
+    { "id": "archTop", "bone": "root", "shape": "tube", "path": [[-0.86, 1.68, -0.06], [-0.72, 1.98, -0.06], [-0.36, 2.17, -0.06], [0, 2.22, -0.06], [0.36, 2.17, -0.06], [0.72, 1.98, -0.06], [0.86, 1.68, -0.06]], "r": 0.04, "c": "d", "mat": "gloss" },
+    { "id": "bell", "at": [0.2, 2.2, -0.06], "bone": "root", "move": ["dangle", 14, 0.7], "parts": [
+      { "shape": "loop", "out": "circle", "size": [0.1, 0.1], "r": 0.016, "at": [0, -0.06, 0], "c": "b-10", "mat": "metal" },
+      { "shape": "lathe", "prof": [[0.18, -0.38, 0.01], [0.2, -0.375, 0.015], [0.15, -0.28, 0.08], [0.12, -0.16, 0.08], [0, -0.1]], "c": "b", "mat": "metal" },
+      { "shape": "ball", "r": 0.045, "at": [0, -0.39, 0], "c": "b-20", "mat": "metal" }
+    ] },
+    { "id": "armBig", "bone": "body", "shape": "tube", "path": [[-0.08, 0.74, 0.08], [0.06, 0.62, 0.22], [0.08, 0.5, 0.31]], "r": [0.075, 0.07, 0.08], "c": "a-6", "mat": "vinyl" },
+    { "id": "handBig", "bone": "body", "shape": "ball", "r": [0.1, 0.09, 0.09], "at": [0.08, 0.47, 0.33], "c": "w", "mat": "vinyl" },
+    { "id": "armSmall", "bone": "body", "shape": "tube", "path": [[0.24, 0.42, 0.16], [0.18, 0.4, 0.28], [0.13, 0.43, 0.38]], "r": [0.055, 0.05, 0.06], "c": "c-6", "mat": "vinyl" },
+    { "id": "handSmall", "bone": "body", "shape": "ball", "r": [0.075, 0.065, 0.06], "at": [0.12, 0.44, 0.41], "c": "w-6", "mat": "vinyl" },
+    { "id": "pat", "at": [0.3, 0.6, 0.16], "bone": "body", "move": ["flap", 12, 1.2, 0, 2], "parts": [
+      { "shape": "tube", "path": [[0, 0, 0], [-0.08, 0.06, 0.1], [-0.18, 0.02, 0.17]], "r": [0.055, 0.05, 0.05], "c": "c-6", "mat": "vinyl" },
+      { "shape": "ball", "r": [0.075, 0.05, 0.065], "at": [-0.21, 0.0, 0.18], "c": "w-6", "mat": "vinyl" }
+    ] },
+    { "id": "bigShoe", "bone": "root", "shape": "ball", "sq": [2.6, 2.4], "r": [0.15, 0.11, 0.22], "at": [-0.6, 0.11, 0.08], "rot": [0, -10, 0], "c": "r", "mat": "gloss" },
+    { "id": "bigShoe2", "bone": "root", "shape": "ball", "sq": [2.6, 2.4], "r": [0.15, 0.11, 0.22], "at": [-0.24, 0.11, 0.08], "rot": [0, 8, 0], "c": "r", "mat": "gloss" },
+    { "id": "smallShoe", "bone": "root", "shape": "ball", "sq": [2.6, 2.4], "r": [0.1, 0.075, 0.14], "at": [0.32, 0.075, 0.12], "rot": [0, -8, 0], "c": "b", "mat": "gloss" },
+    { "id": "smallShoe2", "bone": "root", "shape": "ball", "sq": [2.6, 2.4], "r": [0.1, 0.075, 0.14], "at": [0.57, 0.075, 0.1], "rot": [0, 10, 0], "c": "b", "mat": "gloss" }
+  ],
+  "face": { "x": -0.42, "y": 1.14, "gap": 0.36, "eye": { "kind": "puppy", "size": 0.14, "ink": "#12342b", "glow": "#8fe0d0" }, "mouth": "wobble", "mouthSize": 0.09, "blush": "#e88f6a" },
+  "pose": { "head": [2, 0, -2] },
+  "life": { "speed": 0.9, "hop": 0.18, "sway": 0.6 }
+}

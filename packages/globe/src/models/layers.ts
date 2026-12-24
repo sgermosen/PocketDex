@@ -117,15 +117,15 @@ export function* layersOf(
   // a footpath crosses the water on a little dam, a street on a bridge
   const water = least(soft(grid.areas(ground.water)), move(rim, -RIM_M - 1), outside(trail, 0.9));
   yield;
-  const green = grid.dropScraps(
-    least(
-      soft(grid.areas(ground.parks)),
-      move(rim, -RIM_M),
-      outside(street, STREET_GAP_M),
-      outside(trail, TRAIL_GAP_M),
-      outside(water, WATER_GAP_M),
-    ),
+  const free = least(
+    move(rim, -RIM_M),
+    outside(street, STREET_GAP_M),
+    outside(trail, TRAIL_GAP_M),
+    outside(water, WATER_GAP_M),
   );
+  const cushions = least(soft(grid.areas(ground.parks)), free);
+  // pointed ends between two paths become round; the paths keep their width
+  const green = grid.dropScraps(detail ? cushions : least(grid.blur(cushions, 1), free));
   yield;
   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
   const patch = grid.make(-3);

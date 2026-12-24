@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Kind, KINDS, type Look } from '../look/types.ts';
+import { tidy } from '../look/tidy.ts';
 import { EXAMPLES, LOOKS } from './paths.ts';
 
 export interface Recipe {
@@ -44,4 +45,10 @@ export function readRecipe(recipe: Recipe): Look {
   } catch (error) {
     throw new Error(`This is not valid JSON: ${(error as Error).message}`);
   }
+}
+
+/** Writes a recipe again with one part per line. */
+export function tidyRecipe(name: string): void {
+  const recipe = findRecipe(name);
+  writeFileSync(recipe.file, `${tidy(readRecipe(recipe))}\n`);
 }

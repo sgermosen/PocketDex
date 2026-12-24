@@ -225,7 +225,7 @@ export const common = {
     quietHours: 'El globo está durmiendo. ¡Buenas noches!',
     sleepy: 'Los Brumigos se han ido a la cama. Es hora de la fogata.',
     noOuting: 'Primero salimos de paseo. ¿Vamos?',
-    strollCap: 'Por hoy ya paseaste mucho desde el sofá. El resto es para tus pies de verdad.',
+    strollCap: 'Por hoy ya es bastante desde el sofá. Los demás vendrán otro día.',
     parentOnly: 'Esto es para tu adulto. ¡Llámalo!',
     forbidden: 'Esto está apagado. Un adulto puede cambiarlo en los ajustes.',
   },

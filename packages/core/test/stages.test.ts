@@ -13,7 +13,13 @@ const at = (stage: number): Play => {
     const realm = s.realms['meadow']!;
     realm.stage = stage;
     for (const def of meadow.stages.slice(0, stage)) {
-      realm.stages[def.id] = { goals: def.goals.map(() => 9999), bonus: [], cleared: true, stars: 1, bonusClaimed: false };
+      realm.stages[def.id] = {
+        goals: def.goals.map(() => 9999),
+        bonus: [],
+        cleared: true,
+        stars: 1,
+        bonusClaimed: false,
+      };
     }
     s.nextWalkBy = 1e9;
     s.nextWell = 1e9;
@@ -77,7 +83,9 @@ describe('a stage of the map', () => {
 describe('a Cheer-Off', () => {
   const ready = (level = 9): Play => {
     const p = at(2);
-    const uids = ['bloom', 'tide', 'splash'].flatMap((id) => (toy.speciesById.has(id) ? [p.friend(id, { level })] : []));
+    const uids = ['bloom', 'tide', 'splash'].flatMap((id) =>
+      toy.speciesById.has(id) ? [p.friend(id, { level })] : [],
+    );
     p.run({ type: 'creature.team', uids });
     p.walk(100);
     return p;
@@ -93,12 +101,16 @@ describe('a Cheer-Off', () => {
 
   it('is won with the same rules on the phone and on the server, and makes friends closer', () => {
     const p = ready();
-    const love = Object.values(p.state.creatures).filter((c) => p.state.team.includes(c.uid)).map((c) => c.love);
+    const love = Object.values(p.state.creatures)
+      .filter((c) => p.state.team.includes(c.uid))
+      .map((c) => c.love);
     const events = p.run(cheerOff(p, 'm-match'));
     expect(only(events, 'match.result')).toEqual([{ type: 'match.result', stage: 'm-match', won: true }]);
     expect(only(events, 'stage.cleared')).toHaveLength(1);
     expect(p.state.stats.matchesWon).toBe(1);
-    const after = Object.values(p.state.creatures).filter((c) => p.state.team.includes(c.uid)).map((c) => c.love);
+    const after = Object.values(p.state.creatures)
+      .filter((c) => p.state.team.includes(c.uid))
+      .map((c) => c.love);
     expect(after).toEqual(love.map((n) => n + BALANCE.creature.loveMatch));
   });
 
@@ -106,8 +118,15 @@ describe('a Cheer-Off', () => {
     const p = ready();
     const { wallet, bag, xp, creatures } = p.state;
     for (let i = 0; i < 3; i++) {
-      const giveUp = { type: 'match.finish', stage: 'm-match', seed: matchSeed(p.state, 'm-match'), actions: [] } as const;
-      expect(only(p.run({ ...giveUp, actions: [] }), 'match.result')).toEqual([{ type: 'match.result', stage: 'm-match', won: false }]);
+      const giveUp = {
+        type: 'match.finish',
+        stage: 'm-match',
+        seed: matchSeed(p.state, 'm-match'),
+        actions: [],
+      } as const;
+      expect(only(p.run({ ...giveUp, actions: [] }), 'match.result')).toEqual([
+        { type: 'match.result', stage: 'm-match', won: false },
+      ]);
     }
     expect(p.state).toMatchObject({ wallet, bag, xp, creatures });
     expect(only(p.run(cheerOff(p, 'm-match')), 'match.result')[0]!.won).toBe(true);
@@ -120,7 +139,9 @@ describe('a Cheer-Off', () => {
     expect(p.refused({ ...played, stage: 'nowhere' })).toBe('notReady');
     // a seed of one's own choice would allow to look for a lucky one
     expect(p.refused({ ...played, seed: played.seed + 1 })).toBe('invalid');
-    expect(p.refused({ ...played, actions: Array(BALANCE.match.maxActions + 1).fill(played.actions[0]) })).toBe('invalid');
+    expect(p.refused({ ...played, actions: Array(BALANCE.match.maxActions + 1).fill(played.actions[0]) })).toBe(
+      'invalid',
+    );
     expect(p.refused({ ...played, actions: [null as never] })).toBe('invalid');
     p.run({ ...played, actions: played.actions.slice(0, 1) });
     expect(p.state.stats.matchesWon).toBe(0);
@@ -134,7 +155,13 @@ describe('a Cheer-Off', () => {
     const p = at(2);
     p.run({ type: 'creature.team', uids: [p.friend('cozy', { level: 9 })] });
     p.set((s) => {
-      s.realms['meadow']!.stages['m-match'] = { goals: [100, 1], bonus: [], cleared: false, stars: 0, bonusClaimed: false };
+      s.realms['meadow']!.stages['m-match'] = {
+        goals: [100, 1],
+        bonus: [],
+        cleared: false,
+        stars: 0,
+        bonusClaimed: false,
+      };
     });
     expect(matchOpen(p.state, matchStage!, progress(p, 'm-match'))).toBe(false);
     expect(p.refused(cheerOff(p, 'm-match'))).toBe('notReady');
@@ -150,11 +177,16 @@ describe('the guardian', () => {
     return p;
   };
   const guardian = (p: Play) => p.state.personal.find((x) => x.stageId === 'm-guardian');
-  const greet = (p: Play) => p.run({ type: 'purify.start', from: { kind: 'personal', id: guardian(p)!.id }, mode: 'steps' });
+  const greet = (p: Play) =>
+    p.run({ type: 'purify.start', from: { kind: 'personal', id: guardian(p)!.id }, mode: 'steps' });
 
   it('comes when the Cheer-Off is won, with half of its Mist, and costs no Light', () => {
     const p = cheered();
-    expect(guardian(p)).toMatchObject({ speciesId: 'meadow-guardian', kind: 'stage', mistShare: BALANCE.purify.guardianMist });
+    expect(guardian(p)).toMatchObject({
+      speciesId: 'meadow-guardian',
+      kind: 'stage',
+      mistShare: BALANCE.purify.guardianMist,
+    });
     p.set((s) => void (s.light.current = 0));
     greet(p);
     expect(p.state.encounter!.mist).toBe(Math.round(p.state.encounter!.mistMax * BALANCE.purify.guardianMist));
@@ -227,7 +259,9 @@ describe('a Cheer-Off of the family', () => {
   it('thanks a helper who is somewhere else, five times a day', () => {
     const p = at(0);
     const thanks = Array.from({ length: BALANCE.limits.togetherPerDay + 2 }, () =>
-      only(p.run({ type: 'sys.match', stage: 'm-match' }), 'wallet').filter((e) => e.reason === 'helped').map((e) => e.amount),
+      only(p.run({ type: 'sys.match', stage: 'm-match' }), 'wallet')
+        .filter((e) => e.reason === 'helped')
+        .map((e) => e.amount),
     );
     expect(thanks).toEqual([...Array(BALANCE.limits.togetherPerDay).fill([BALANCE.reward.helpedButtons]), [], []]);
     expect(p.state.realms['meadow']!.stage).toBe(0);
@@ -253,8 +287,16 @@ describe('the globe shelf', () => {
 
 describe('a full album', () => {
   it('never locks a goal that asks for new friends', () => {
-    const find = { id: 'm-find', title: 'Find', kind: 'walk', goals: [{ kind: 'discover', count: 3 }], rewards: [] } as const;
-    const realms = toyRaw.realms.map((r) => (r.id === 'meadow' ? { ...r, stages: [{ ...find, goals: [...find.goals], rewards: [] }] } : r));
+    const find = {
+      id: 'm-find',
+      title: 'Find',
+      kind: 'walk',
+      goals: [{ kind: 'discover', count: 3 }],
+      rewards: [],
+    } as const;
+    const realms = toyRaw.realms.map((r) =>
+      r.id === 'meadow' ? { ...r, stages: [{ ...find, goals: [...find.goals], rewards: [] }] } : r,
+    );
     const content = toyWith({}, { realms });
     const p = new Play({ content }).outside();
     for (const s of content.species) if (s.realm === 'meadow' && s.rarity !== 'legendary') p.friend(s.id);
@@ -264,7 +306,11 @@ describe('a full album', () => {
 
     // the first friend is a new page as well; meeting somebody again is not
     const half = new Play({ content }).outside();
-    for (const [friend, pages] of [['play', 2], ['play', 2], ['zap', 3]] as const) {
+    for (const [friend, pages] of [
+      ['play', 2],
+      ['play', 2],
+      ['zap', 3],
+    ] as const) {
       half.help(friend);
       expect(half.state.realms['meadow']!.stages['m-find']!.goals).toEqual([pages]);
     }

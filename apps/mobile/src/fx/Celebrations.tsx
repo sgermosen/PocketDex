@@ -20,16 +20,24 @@ const MIST = ['#dce8f7', '#c6d6ee', '#eef4fc'] as const;
 const LOVE = ['#f0566f', '#ff8fa8', '#e4574c'] as const;
 
 /** Paper, buttons and streamers. For a finished stage or a festival, not for everyday things. */
-export const Confetti = ({ tints = PARTY, ...rest }: EffectProps) => <Particles recipe={RECIPES.confetti} tints={tints} {...rest} />;
+export const Confetti = ({ tints = PARTY, ...rest }: EffectProps) => (
+  <Particles recipe={RECIPES.confetti} tints={tints} {...rest} />
+);
 
 /** One warm bloom of light: true colours, a Glow-Up, a new level. */
-export const LightBurst = ({ tints = LAMP, ...rest }: EffectProps) => <Particles recipe={RECIPES.lightBurst} tints={tints} {...rest} />;
+export const LightBurst = ({ tints = LAMP, ...rest }: EffectProps) => (
+  <Particles recipe={RECIPES.lightBurst} tints={tints} {...rest} />
+);
 
 /** Hearts rise from one place. */
-export const HeartsFlow = ({ tints = LOVE, ...rest }: EffectProps) => <Particles recipe={RECIPES.hearts} tints={tints} {...rest} />;
+export const HeartsFlow = ({ tints = LOVE, ...rest }: EffectProps) => (
+  <Particles recipe={RECIPES.hearts} tints={tints} {...rest} />
+);
 
 /** A cloud of Mist is blown apart. */
-export const MistPuffs = ({ tints = MIST, ...rest }: EffectProps) => <Particles recipe={RECIPES.mistPuffs} tints={tints} {...rest} />;
+export const MistPuffs = ({ tints = MIST, ...rest }: EffectProps) => (
+  <Particles recipe={RECIPES.mistPuffs} tints={tints} {...rest} />
+);
 
 /** Quiet lights that come and go until it is unmounted. share = how many, 0-1. */
 export function Sparkles({ tints, share = 0.6, ...rest }: EffectProps & { share?: number }) {

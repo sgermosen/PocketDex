@@ -1,9 +1,10 @@
 /** Listens with numbers: everything about one finished file that can be said without knowing what it should be. */
 import type { Mono, Stereo } from '../dsp/basics.ts';
-import { decibels, rmsOf, SAMPLE_RATE, samples } from '../dsp/basics.ts';
+import { decibels, FRAME, rmsOf, SAMPLE_RATE, samples } from '../dsp/basics.ts';
 import { loudestMoment, loudnessOf, truePeakOf } from '../dsp/loudness.ts';
 import type { BandLevel } from '../mix/balance.ts';
-import { harshness, octaveBalance, spectrumOf } from '../mix/balance.ts';
+import { harshness, octaves, spectrumOf } from '../mix/balance.ts';
+import type { AudioTiming } from './mp4.ts';
 
 export interface Measurement {
   samples: number;
@@ -19,7 +20,8 @@ export interface Measurement {
   quietEnd: number;
   /** Longest silence in between, in seconds. */
   gap: number;
-  balance: BandLevel[];
+  /** Energy of every octave in decibels. */
+  octaves: BandLevel[];
   /** Share of 2 to 5 kHz in the energy, in decibels. */
   harshness: number;
   /** 1 = mono, 0 = wide, below 0 = parts vanish on a phone with one loudspeaker. */
@@ -85,6 +87,15 @@ export function seamOf(channels: readonly Mono[]): number {
   );
 }
 
+/** True when the decoded frame behind a loop is the first frame of the loop: players then never hear where it closes. */
+export function repeats(all: Mono, { editStart, editLength }: Pick<AudioTiming, 'editStart' | 'editLength'>): boolean {
+  for (let i = editStart; i < editStart + FRAME; i++) {
+    const again = all[i + editLength];
+    if (again === undefined || Math.abs(again - all[i]!) > 1e-6) return false;
+  }
+  return true;
+}
+
 /** Loudness in steps of 10 ms, loud enough to notice = within 38 dB of the loudest step. */
 function silences(buffer: Mono): Pick<Measurement, 'quietStart' | 'quietEnd' | 'gap'> {
   const step = samples(0.01);
@@ -134,7 +145,7 @@ export function measure(channels: readonly Mono[]): Measurement {
     peak: decibels(Math.max(...channels.map(truePeakOf))),
     offset: decibels(Math.max(...channels.map((channel) => Math.abs(mean(channel))))),
     ...silences(sound.left),
-    balance: octaveBalance(spectrum),
+    octaves: octaves(spectrum),
     harshness: harshness(spectrum),
     ...widthOf(sound),
   };

@@ -1,0 +1,128 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import type { HabitId } from '../../packages/content/test/family/index.ts';
+import { HABITS, LONG_ROADS } from '../../packages/content/test/family/index.ts';
+import type { Played } from '../simulate/family-worker.ts';
+import { play } from '../simulate/family-worker.ts';
+import { quantile } from '../simulate/numbers.ts';
+import { table } from '../simulate/table.ts';
+import type { Report } from '../simulate/targets.ts';
+import { targets } from '../simulate/targets.ts';
+
+type Diary = Played['diary'];
+
+/** Ten outings in 30 days, exactly as the design wants them. */
+const child = (habit: string, number: number): Played => ({
+  habit,
+  number,
+  level: 12,
+  diary: {
+    outings: Array.from({ length: 10 }, (_, i) => ({
+      day: 1 + i * 3,
+      meters: 1200,
+      minutes: 25,
+      helped: 6,
+      newPages: 2,
+      kind: 'walk' as const,
+    })),
+    firstGlowUp: 2,
+    globes: { one: 22, two: 50 },
+    tries: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 2 },
+    won: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 },
+    earned: Array.from({ length: 31 }, () => 100),
+    upkeep: Array.from({ length: 31 }, () => 80),
+    wishes: [],
+    pages: Array.from({ length: 31 }, (_, day) => Math.min(60, day * 2 + 3)),
+    strength: { 10: 100, 20: 150, 30: 200 },
+    refused: {},
+  },
+});
+
+function report(
+  changes: Partial<Record<HabitId | 'roads', (d: Diary) => void>> = {},
+  other: Partial<Report> = {},
+): Report {
+  const group = (habit: string, change?: (d: Diary) => void): Played[] =>
+    [0, 1, 2, 3].map((n) => {
+      const c = child(habit, n);
+      change?.(c.diary);
+      return c;
+    });
+  return {
+    families: HABITS.flatMap((h) => group(h.id, changes[h.id])),
+    roads: LONG_ROADS.flatMap((h) => group(h.id, changes.roads)),
+    days: 30,
+    globes: ['one', 'two'],
+    lostPages: [],
+    ...other,
+  };
+}
+const missed = (r: Report): string[] => targets(r).flatMap((t) => (t.met ? [] : [t.measure]));
+const helped = (n: number) => (d: Diary) => void d.outings.forEach((o) => (o.helped = n));
+
+describe('the targets of the simulator', () => {
+  it('are met by families as the design wants them', () => {
+    expect(targets(report()).filter((t) => !t.met)).toEqual([]);
+  });
+
+  it.each<[string, Report]>([
+    ['Creatures per 25-minute outing of 1.2 km', report({ three: helped(4), pass: helped(4), rides: helped(4) })],
+    ['New album pages in week 1', report({ three: (d) => void (d.pages[7] = 30) })],
+    ['Days for globe 1, three outings a week', report({ three: (d) => void (d.globes['one'] = 40) })],
+    ['Days for globe 1, three outings a week', report({ three: (d) => void delete d.globes['one'] })],
+    ['First Glow-Up', report({ three: (d) => void (d.firstGlowUp = 5) })],
+    ['First Glow-Up', report({ three: (d) => void (d.firstGlowUp = null) })],
+    ['Buttons left after a typical week', report({ three: (d) => void d.upkeep.fill(99) })],
+    ['Buttons left after a typical week', report({ three: (d) => void d.upkeep.fill(40) })],
+    ['Cheer-Offs won at the first try', report({ three: (d) => void (d.tries = { a: 3, b: 2, c: 1 }) })],
+    ['Cheer-Offs won at the first try', report({ three: (d) => void (d.won = {}) })],
+    ['A free player finishes all 2 globes', report({ roads: (d) => void delete d.globes['two'] })],
+    ['Album pages that need money', report({}, { lostPages: ['somebody'] })],
+    ['Paying family after 30 days, encounters: same days and weather', report({ 'rainy-rides': helped(7) })],
+    ['Paying family after 30 days, team: same days, dry weather', report({ pass: (d) => void (d.strength[30] = 220) })],
+  ])('%s: a miss is seen, and only this one', (measure, broken) => {
+    expect(missed(broken)).toEqual([measure]);
+  });
+
+  it('do not look at the first week for the buttons, and count weeks as a whole', () => {
+    const spendsEarly = report({ three: (d) => void d.upkeep.fill(500, 0, 8) });
+    const spendsLate = report({ three: (d) => void d.upkeep.fill(500, 29) });
+    expect([...missed(spendsEarly), ...missed(spendsLate)]).toEqual([]);
+  });
+});
+
+describe('the simulator', () => {
+  it('plays the same family twice in the same way', () => {
+    const job = { habit: HABITS[0], number: 3, days: 6 };
+    const [first] = play(job);
+    expect(first!.diary.outings.length).toBeGreaterThan(1);
+    expect(play(job)).toEqual([first]);
+  });
+
+  it('knows its numbers', () => {
+    expect(quantile([4, 1, 3, 2], 0.5)).toBe(2.5);
+    expect(quantile([1, 2, 3], 1)).toBe(3);
+    expect(quantile([], 0.5)).toBeNaN();
+    expect(quantile([1, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY], 0.5)).not.toBeLessThan(1e9);
+  });
+
+  it('writes a table that people can read', () => {
+    expect(
+      table(
+        ['Who', 'How many'],
+        [
+          ['Mira', '3'],
+          ['Somebody else', '12'],
+        ],
+      ).split('\n'),
+    ).toEqual(['Who            How many', '-------------  --------', 'Mira           3', 'Somebody else  12']);
+  });
+
+  it('refuses options that make no sense', () => {
+    const cli = fileURLToPath(new URL('../simulate.ts', import.meta.url));
+    const run = spawnSync(process.execPath, [cli, '--families=many'], { encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('--families must be a whole number from 1');
+  });
+});

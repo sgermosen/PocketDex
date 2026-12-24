@@ -15,7 +15,8 @@ const FEATURES: readonly ScreenTable[] = [];
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};
   for (const table of tables) {
-    for (const id of Object.keys(table) as ScreenId[]) if (__DEV__ && all[id]) throw new Error(`Two features have a screen "${id}"`);
+    for (const id of Object.keys(table) as ScreenId[])
+      if (__DEV__ && all[id]) throw new Error(`Two features have a screen "${id}"`);
     Object.assign(all, table);
   }
   return all;
@@ -23,6 +24,8 @@ function merge(tables: readonly ScreenTable[]): ScreenTable {
 
 /** The gallery is not part of a store build: both conditions are constants there and the import disappears. */
 const workshop: readonly ScreenTable[] =
-  __DEV__ || process.env.EXPO_PUBLIC_HARNESS === '1' ? [(require('./gallery/index.ts') as typeof import('./gallery/index.ts')).screens] : [];
+  __DEV__ || process.env.EXPO_PUBLIC_HARNESS === '1'
+    ? [(require('./gallery/index.ts') as typeof import('./gallery/index.ts')).screens]
+    : [];
 
 export const screens: ScreenTable = merge([...FEATURES, ...workshop]);

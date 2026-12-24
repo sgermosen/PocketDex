@@ -1,8 +1,8 @@
 export const t = {
   title: 'Risk queue',
-  text: 'Accounts that look automated. Points never block anybody by themselves: look at the reasons and decide. Children get the benefit of the doubt.',
+  text: 'Accounts whose app did something that ours never does. Points never block anybody by themselves: look at the reasons and decide. Children get the benefit of the doubt.',
   emptyTitle: 'Nobody looks suspicious',
-  emptyText: 'Accounts show up here when the genuine app would never do what they did.',
+  emptyText: 'Accounts show up here when their app does things that ours never does.',
   roles: { adult: 'Grown-up', kid: 'Child' } as const,
   level: (n: number): string => `level ${n}`,
   since: (day: string): string => `since ${day}`,

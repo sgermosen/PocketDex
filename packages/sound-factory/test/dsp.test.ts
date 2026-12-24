@@ -5,10 +5,11 @@ import { compress, levelOf, limit, warm } from '../src/dsp/dynamics.ts';
 import { around, highpass, lowpass } from '../src/dsp/filters.ts';
 import { averagePower, bandPower } from '../src/dsp/fourier.ts';
 import { loudestMoment, loudnessOf, truePeakOf } from '../src/dsp/loudness.ts';
-import { whiteNoise } from '../src/dsp/noise.ts';
+import { pinkNoise, whiteNoise } from '../src/dsp/noise.ts';
 import { pluck } from '../src/dsp/plucked.ts';
 import { Random } from '../src/dsp/random.ts';
 import { chorus, echo, reverb, wobble } from '../src/dsp/space.ts';
+import { ffmpeg } from '../src/files/ffmpeg.ts';
 import { clicksIn, seamOf } from '../src/files/measure.ts';
 
 const sine = (hz: number, seconds: number, level = 1, phase = 0): Mono => {
@@ -38,6 +39,28 @@ describe('loudness', () => {
     expect(loudnessOf(both(sine(997, 4)))).toBeCloseTo(0, 1);
     expect(loudnessOf({ left: sine(997, 4), right: mono(4) })).toBeCloseTo(-3.01, 1);
     expect(loudnessOf(both(sine(997, 4, gain(-23))))).toBeCloseTo(-23, 1);
+  });
+
+  it('agrees with the meter of ffmpeg', async () => {
+    const random = new Random('meter');
+    const left = pinkNoise(6, random);
+    for (let i = 0; i < left.length; i++) left[i]! *= 0.2 + 0.15 * Math.sin((TAU * i) / SAMPLE_RATE / 3);
+    const sound = { left, right: sine(330, 6, 0.1) };
+    const pcm = new Float32Array(2 * left.length);
+    left.forEach((x, i) => {
+      pcm[2 * i] = x;
+      pcm[2 * i + 1] = sound.right[i]!;
+    });
+    const printed = await ffmpeg(
+      [
+        ...['-f', 'f32le', '-ar', String(SAMPLE_RATE), '-ac', '2', '-i', 'pipe:0'],
+        ...['-af', 'ebur128=metadata=1,ametadata=print:key=lavfi.r128.I:file=-', '-f', 'null', '-'],
+      ],
+      Buffer.from(pcm.buffer),
+    );
+    const theirs = Number(printed.toString().trim().split('lavfi.r128.I=').at(-1));
+    expect(theirs).toBeLessThan(-10);
+    expect(loudnessOf(sound)).toBeCloseTo(theirs, 0);
   });
 
   it('does not let pauses hide a loud sound', () => {

@@ -147,7 +147,7 @@ export const globe: GlobeText = {
       trick: 'Más largo todavía',
     },
     seahoy: {
-      moment: 'Nació en la última colina: "¡El mar! ¡Yo lo vi primero!". La persona al volante del autobús lo ve primero todos los días. No dijo nada.',
+      moment: 'Nació en la última colina: "¡El mar! ¡Yo lo vi primero!". Quien manejaba el autobús, que lo ve primero todos los días, no dijo nada.',
       mischief: 'Grita "¡el mar!" cada vez que ve un charco, un lavamanos o un vaso de agua.',
       gift: 'Te sube bien alto para que, esta vez, de verdad lo veas tú primero.',
       askTogether: '¿Qué te hizo gritar "¡mira!" hoy?',
@@ -186,7 +186,7 @@ export const globe: GlobeText = {
       trick: 'Canción pegajosa',
     },
     crabaret: {
-      moment: 'Nació con el "¡otra vez!" número veintitrés, cuando a quien manejaba le empezó a gustar la canción. En secreto.',
+      moment: 'Nació con el "¡otra vez!" número veintitrés, cuando quien manejaba se dio cuenta de que también estaba cantando.',
       mischief: 'Aprieta "otra vez" con la pinza grande. El botón ya se rindió.',
       gift: 'Encuentra la única canción del mundo que le gusta a todo el auto.',
       askTogether: '¿Qué te gusta que nadie adivinaría?',
@@ -212,7 +212,9 @@ export const globe: GlobeText = {
       trick: 'Piel de gallina',
     },
     modestowel: {
-      moment: 'Nació detrás de una toalla, donde una persona adulta se cambiaba en un solo pie. El viento quería ayudar.',
+      // modesto + toalla
+      name: 'Modestoalla',
+      moment: 'Nació detrás de una toalla, donde alguien se cambiaba en un solo pie. El viento quería ayudar.',
       mischief: 'Se esconde detrás de sí mismo y pregunta si hay alguien mirando.',
       gift: 'Te hace una pared de toalla y mira para otro lado.',
       askTogether: '¿Qué sabes hacer en un solo pie?',
@@ -251,6 +253,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the call from the beach
     helloyster: {
+      // hola + ostra
+      name: 'Holostra',
       moment: 'Nació de una mano pequeña, una caracola y tres palabras: "Es para ti".',
       mischief: 'Suena a la hora de la cena. Es la luna otra vez, y otra vez se equivocó de número.',
       gift: 'Te comunica con dinosaurios, nubes y bisabuelas.',
@@ -315,7 +319,9 @@ export const globe: GlobeText = {
       trick: 'Cava, cava, cava',
     },
     holedini: {
-      moment: 'Nació cuando una persona adulta dijo "te ayudo un minuto" y, dos horas después, solo se le veía el sombrero.',
+      // hoyo + the famous escape artist
+      name: 'Hoyudini',
+      moment: 'Nació cuando alguien grande dijo "te ayudo un minuto" y, dos horas después, solo se le veía el sombrero.',
       mischief: 'Desaparece todas las noches y dice que es magia. Es la marea.',
       gift: 'Te guarda un lugar fresquito y callado donde nadie te pide nada.',
       askTogether: 'Si caváramos hasta el otro lado del mundo, ¿quién nos saludaría?',
@@ -359,7 +365,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ carrying everything
     portakid: {
       moment: 'Nació de un "¡yo llevo la maleta!". Cincuenta pasos después, alguien llevaba la maleta... y a ti.',
-      mischief: 'Empaca un palito, tres piedras y media galleta "para el camino".',
+      mischief: 'Empaca una ramita, tres piedras y media galleta "para el camino".',
       gift: 'Lleva la cosa más pequeña del mundo como si fuera de oro.',
       askTogether: '¿Qué es lo más pesado que has cargado en tu vida?',
       trick: '¡Qué fuerza!',
@@ -374,6 +380,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     critigull: {
+      // gaviota + opina
+      name: 'Gaviopina',
       moment: 'Nació cuando alguien agitó una papa frita en el aire para explicar algo muy importante. Nunca supimos qué.',
       mischief: 'Le pone dos estrellas a tu almuerzo y se lo come igual.',
       gift: 'Grita por todo el puerto lo bueno que hay en ti.',
@@ -389,17 +397,17 @@ export const globe: GlobeText = {
     },
     foghankie: {
       moment: 'Nació el día en que el abuelo se sonó la nariz en el puerto y dos barcos le contestaron.',
-      mischief: 'Suena como un barco en el momento más callado, y luego se dobla como si nada.',
+      mischief: 'Suena como un barco en el momento más callado, y después se dobla con toda elegancia.',
       gift: 'El mundo es un pañuelo, y te guarda la esquinita seca.',
       askTogether: '¿Quién hace el ruido más fuerte de nuestra familia? ¿Y cómo suena?',
       trick: 'Contestan dos barcos',
     },
     wheezebra: {
       moment: 'Nació después de cuatrocientos soplidos, cuando quien soplaba ya veía estrellas y la cebra todavía no tenía patas.',
-      mischief: 'Se quita el tapón y sale volando por el cuarto con un ruido muy maleducado.',
+      mischief: 'Se quita el tapón y sale volando por el cuarto con un ruido tontísimo.',
       gift: 'Respira contigo, adentro y afuera, hasta que el mundo deja de dar vueltas.',
       askTogether: '¿Por qué cosa vale la pena quedarse sin aliento?',
-      trick: 'Ruido maleducado',
+      trick: 'Perdón, fue el tapón',
     },
     ringadinghy: {
       moment: 'Nació en un bote que solo daba vueltas: alguien remaba, alguien cantaba y alguien cuidaba las galletas.',

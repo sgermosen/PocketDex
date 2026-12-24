@@ -48,7 +48,18 @@ export interface PortraitProps {
 }
 
 /** Sticker of a Brumigo. Shows the rendered picture, or a drawn one until its pack is on the phone. */
-export const Portrait = memo(function Portrait({ species, size = 88, look = 'friend', prismatic = false, element = false, rarity = false, named = false, nickname, bare = false, style }: PortraitProps) {
+export const Portrait = memo(function Portrait({
+  species,
+  size = 88,
+  look = 'friend',
+  prismatic = false,
+  element = false,
+  rarity = false,
+  named = false,
+  nickname,
+  bare = false,
+  style,
+}: PortraitProps) {
   const source = usePicture(look === 'friend' ? species.id : `${species.id}.mist`);
   const drawing = useMemo(() => (source ? null : creatureDrawing(species, look)), [source, species, look]);
   const [main, accent] = species.tint;
@@ -60,11 +71,25 @@ export const Portrait = memo(function Portrait({ species, size = 88, look = 'fri
 
   return (
     <View style={[styles.column, style]} accessible accessibilityRole="image" accessibilityLabel={name}>
-      <View style={[styles.sticker, { width: size, height: size, borderRadius: size / 2, padding: edge, boxShadow: bare ? 'none' : SHADOW.low }, bare && styles.bare]}>
+      <View
+        style={[
+          styles.sticker,
+          { width: size, height: size, borderRadius: size / 2, padding: edge, boxShadow: bare ? 'none' : SHADOW.low },
+          bare && styles.bare,
+        ]}
+      >
         <View
           style={[
             styles.ground,
-            { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: met ? mix(main, colours.paperLight, 0.68) : '#dfe8f4', backgroundImage: met ? `linear-gradient(160deg, ${mix(main, '#ffffff', 0.82)}, ${mix(main, colours.paperLight, 0.45)})` : 'linear-gradient(160deg, #f2f6fc, #c6d4e8)' },
+            {
+              width: inner,
+              height: inner,
+              borderRadius: inner / 2,
+              backgroundColor: met ? mix(main, colours.paperLight, 0.68) : '#dfe8f4',
+              backgroundImage: met
+                ? `linear-gradient(160deg, ${mix(main, '#ffffff', 0.82)}, ${mix(main, colours.paperLight, 0.45)})`
+                : 'linear-gradient(160deg, #f2f6fc, #c6d4e8)',
+            },
           ]}
         >
           {source ? (
@@ -72,7 +97,16 @@ export const Portrait = memo(function Portrait({ species, size = 88, look = 'fri
           ) : (
             <Drawn drawing={drawing!} size={Math.round(inner * 0.8)} />
           )}
-          {prismatic && met ? <View style={[styles.shimmer, { backgroundImage: `linear-gradient(115deg, transparent 20%, ${mix(accent, '#ffffff', 0.5)}88 38%, transparent 50%, #ffffffaa 62%, transparent 76%)` }]} /> : null}
+          {prismatic && met ? (
+            <View
+              style={[
+                styles.shimmer,
+                {
+                  backgroundImage: `linear-gradient(115deg, transparent 20%, ${mix(accent, '#ffffff', 0.5)}88 38%, transparent 50%, #ffffffaa 62%, transparent 76%)`,
+                },
+              ]}
+            />
+          ) : null}
         </View>
       </View>
       {element && met ? (
@@ -91,7 +125,7 @@ export const Portrait = memo(function Portrait({ species, size = 88, look = 'fri
         </View>
       ) : null}
       {named ? (
-        <Words kind="label" align="center" lines={1} style={{ maxWidth: size + SPACE.normal }}>
+        <Words kind="label" align="center" lines={/\s/.test(name) ? 2 : 1} style={{ maxWidth: size + SPACE.normal }}>
           {name}
         </Words>
       ) : null}

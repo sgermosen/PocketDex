@@ -124,8 +124,21 @@ async function sessions(browser, options) {
 }
 
 async function withoutConnection(browser, options) {
-  const visitor = await Visitor.start(browser, { ...options, role: 'support' });
+  const visitor = await Visitor.start(browser, options);
   const { page } = visitor;
+  await page.route('**/admin/api/login', (route) =>
+    route.fulfill({ status: 404, json: { error: 'notFound', message: 'Not found' } }),
+  );
+  await visitor.expecting([404], async () => {
+    await page.getByLabel('Email').fill('sami@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('whatever it is');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await visitor.sees('This server has no console');
+  });
+  await visitor.inspect();
+  await page.unroute('**/admin/api/login');
+  await visitor.signIn('support');
+
   await page.route('**/admin/api/orders**', (route) => route.fulfill({ status: 502, body: '<h1>Bad gateway</h1>' }));
   await visitor.expecting([502], async () => {
     await page.getByRole('link', { name: 'Orders' }).click();
@@ -183,14 +196,36 @@ async function smallScreen(browser, options) {
   const { page } = visitor;
   await visitor.picture('tablet-overview', { full: true });
   await visitor.inspect();
-  await page.getByRole('button', { name: 'Open the menu' }).click();
+
+  const menu = page.getByRole('button', { name: 'Open the menu' });
+  const focusIn = (selector) => page.evaluate((s) => Boolean(document.activeElement?.closest(s)), selector);
+  await menu.click();
   await visitor.picture('tablet-menu');
   await visitor.inspect();
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Overview');
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await focusIn('#main, .topbar'), false, 'The keyboard does not reach the page behind the menu');
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await focusIn('.topbar button'), true, 'The keyboard is back at the button');
+
+  await menu.click();
   await page.getByRole('link', { name: 'Players' }).click();
   await visitor.settle();
+  assert.equal(await focusIn('#main'), true, 'The keyboard goes on in the page that was chosen');
   await visitor.picture('tablet-players');
   await visitor.inspect();
   assert.equal(await page.getByRole('link', { name: 'Grants' }).isVisible(), false);
+
+  // The page that is already open closes the menu, too, and so does a tablet that is turned.
+  await menu.click();
+  await page.getByRole('link', { name: 'Players' }).click();
+  await page.getByRole('link', { name: 'Grants' }).waitFor({ state: 'hidden' });
+  await menu.click();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.locator('#main:not([inert])').waitFor();
+  await page.setViewportSize({ width: 768, height: 1024 });
 
   await visitor.open('account');
   await page.getByRole('radio', { name: 'Dark' }).check({ force: true });

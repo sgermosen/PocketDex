@@ -1,0 +1,47 @@
+{
+  "id": "lollipost",
+  "name": "Lollipost",
+  "memory": "Do not lick the railing! Every winter somebody says it. Every winter somebody has to know.",
+  "pal": { "a": "#ff8fa9", "b": "#3b4657", "c": "#fff1dc", "i": "#cfe6f7", "w": "#fbfdff", "k": "#4a1f33" },
+  "mat": "gloss",
+  "yaw": -16,
+  "spine": [0.4, 1.7],
+  "life": { "speed": 0.85, "hop": 0.18, "sway": 0.4 },
+  "parts": [
+    {
+      "id": "body", "shape": "slab", "out": "circle", "size": [1.12, 1.12], "depth": 0.36, "bevel": 0.16, "puff": 0.07, "rings": 8, "at": [0, 1.42, 0], "c": "a", "side": "a-6", "mat": "gloss", "density": 150,
+      "paint": [{ "p": "rings", "c": "c", "n": 3, "spiral": true, "w": 0.4 }, { "p": "oval", "c": "a+6", "at": [0.5, 0.47], "r": [0.31, 0.25], "blur": 0.02 }]
+    },
+    { "id": "neck", "shape": "lathe", "prof": [[0, 0.76], [0.1, 0.76, 0.02], [0.13, 0.82, 0.03], [0.17, 0.92, 0.05], [0.1, 1.0, 0.03], [0, 1.0]], "c": "b", "mat": "metal", "nu": 22 },
+    { "id": "torso", "bone": "body", "shape": "lathe", "sec": 4, "prof": [[0, 0.1], [0.095, 0.1, 0.02], [0.085, 0.8, 0.02], [0, 0.82]], "c": ["b-10", "b+6"], "mat": "metal" },
+    { "id": "knuckle", "shape": "ball", "r": [0.125, 0.07, 0.125], "sq": [2, 2.4], "at": [0, 0.42, 0], "c": "b", "mat": "metal" },
+    {
+      "id": "step", "bone": "root", "shape": "ball", "r": [0.5, 0.1, 0.36], "sq": [5, 5], "at": [0.04, 0.1, 0.04], "c": ["i-14", "i+6"], "mat": "ceramic",
+      "paint": [{ "p": "cracks", "c": "w", "at": [[0.42, 0.75]], "len": 0.3, "dir": -60, "w": 0.012 }]
+    },
+    { "id": "drift", "bone": "root", "shape": "fluff", "r": [0.3, 0.09, 0.24], "bumps": 12, "amp": 0.26, "width": 1.9, "at": [-0.12, 0.19, -0.02], "c": ["i", "w", 0.1, 0.7], "mat": "matte" },
+    {
+      "id": "armR", "at": [0.09, 0.72, 0.04], "joint": true, "cheer": [0, 0, 62], "droop": [0, 0, -4],
+      "parts": [
+        { "shape": "tube", "path": [[-0.04, 0, 0], [0.16, 0, 0], [0.31, -0.06, 0.05], [0.27, -0.17, 0.17], [0.02, -0.12, 0.25], [-0.24, -0.04, 0.22]], "r": [0.052, 0.05, 0.05, 0.05, 0.052, 0.062], "c": "b+4", "mat": "metal", "nu": 12 },
+        { "shape": "ball", "r": [0.075, 0.075, 0.065], "at": [-0.27, -0.03, 0.22], "c": "b+4", "mat": "metal", "nu": 14, "nv": 9 }
+      ]
+    },
+    {
+      "id": "armL", "at": [-0.09, 0.72, 0.04], "joint": true, "cheer": [0, 0, -62], "droop": [0, 0, 4],
+      "parts": [
+        { "shape": "tube", "path": [[0.04, 0, 0], [-0.16, 0, 0], [-0.31, -0.06, 0.05], [-0.27, -0.18, 0.15], [-0.02, -0.18, 0.17], [0.24, -0.1, 0.13]], "r": [0.052, 0.05, 0.05, 0.05, 0.052, 0.062], "c": "b+4", "mat": "metal", "nu": 12 },
+        { "shape": "ball", "r": [0.075, 0.075, 0.065], "at": [0.27, -0.09, 0.12], "c": "b+4", "mat": "metal", "nu": 14, "nv": 9 }
+      ]
+    },
+    { "id": "cream", "shape": "fluff", "r": [0.36, 0.15, 0.25], "bumps": 13, "amp": 0.3, "width": 1.9, "seed": 4, "at": [0.05, 1.99, 0], "rot": [0, 0, -7], "c": ["i-4", "w", 0.05, 0.6], "mat": "matte" },
+    { "id": "cream2", "shape": "fluff", "r": [0.19, 0.12, 0.17], "bumps": 10, "amp": 0.3, "seed": 9, "at": [0.02, 2.12, 0], "c": ["i", "w"], "mat": "matte" },
+    { "id": "slip", "shape": "tube", "path": [[0.28, 1.97, 0.1], [0.36, 1.9, 0.15], [0.42, 1.8, 0.14]], "r": [0.07, 0.065, 0.06], "c": "w", "mat": "matte" },
+    { "use": "brows", "c": "b", "angle": -16, "mat": "flock", "r": 0.034 }
+  ],
+  "face": {
+    "y": 1.42, "gap": 0.4, "eye": { "kind": "stern", "size": 0.142, "ink": "#4a1f33", "glow": "#ffb3a0" }, "mouth": "flat", "mouthSize": 0.1, "mouthY": -0.19,
+    "happy": "smirk", "blush": "#ff5f86", "blushY": -0.12, "blushX": 0.3
+  },
+  "pose": { "head": [0, 0, 2] }
+}

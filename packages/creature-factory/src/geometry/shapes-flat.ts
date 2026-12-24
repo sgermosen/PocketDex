@@ -1,5 +1,5 @@
 import { clamp, cross, lerp, normalize, range, smooth, splineAt, steps, subtract, type Vec3 } from './math.ts';
-import { outline } from './outlines.ts';
+import { leastPoints, outline } from './outlines.ts';
 import { Patch } from './patch.ts';
 import { type Row, segments, segmentsAround, tuneQuality } from './profile.ts';
 
@@ -11,6 +11,9 @@ export interface SlabSpec {
   puff?: number | number[];
   rings?: number;
   half?: boolean;
+  points?: number;
+  petals?: number;
+  puffs?: number;
   nu?: number;
   [option: string]: unknown;
 }
@@ -30,7 +33,8 @@ export function slab(s: SlabSpec, quality: number): Patch {
   const bevel = Math.min(s.bevel ?? 0.04, h);
   const [front, back] = Array.isArray(s.puff) ? s.puff : [s.puff ?? 0, s.puff ?? 0];
   const crowd = s.out === 'circle' ? 1.1 : 1.6;
-  const n = segments(s.nu, Math.round(clamp(segmentsAround(half, q) * crowd, 10, 72)), q, 8);
+  const least = leastPoints(s.out, s);
+  const n = segments(s.nu, Math.round(clamp(segmentsAround(half, q) * crowd, least, 72)), q, least > 10 ? least : 8);
   const points = outline(s.out, { ...s, size }, n)
     .map(([x, y]) => [x * size[0], y * size[1]])
     .reverse();
@@ -38,6 +42,8 @@ export function slab(s: SlabSpec, quality: number): Patch {
   // the ellipse in the direction of a point, relative to it
   const oval = (x: number, y: number) => 1 / (Math.hypot(x / size[0], y / size[1]) || 1);
   const inner = Math.min(...points.map(([x, y]) => 1 / oval(x, y)));
+  // a stuffed cushion is a dome with four thin corners
+  const roundness = s.out === 'cushion' ? 4 : 1.6;
   const patch = new Patch(
     steps(n + 1),
     rows.map((_, j) => j / (rows.length - 1)),
@@ -47,7 +53,7 @@ export function slab(s: SlabSpec, quality: number): Patch {
     for (let i = 0; i <= n; i++) {
       const [x, y] = points[i % n];
       const rim = Math.max(0, 1 - inset / (Math.hypot(x, y) || 1));
-      const k = (rim + (Math.min(rim, inner * oval(x, y)) - rim) * (1 - f ** 1.6)) * f;
+      const k = (rim + (Math.min(rim, inner * oval(x, y)) - rim) * (1 - f ** roundness)) * f;
       patch.set(i, j, x * k, y * k, z);
       const t = (j * (n + 1) + i) * 2;
       patch.uvs[t] = 0.5 + (x * k) / size[0];

@@ -26,7 +26,13 @@ export function Loading({ text, share, size = 96 }: LoadingProps) {
   const t = useText();
   const words = text ?? t('common.network.loading');
   return (
-    <View style={styles.middle} accessible accessibilityRole="progressbar" accessibilityLabel={words} accessibilityLiveRegion="polite">
+    <View
+      style={styles.middle}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={words}
+      accessibilityLiveRegion="polite"
+    >
       <Wick size={size} />
       <Words kind="strong" align="center">
         {words}
@@ -56,7 +62,15 @@ export function EmptyState({ icon = 'spark', picture, title, text, action }: Emp
   return (
     <View style={styles.middle}>
       {picture ?? (
-        <View style={[styles.patch, { backgroundColor: mix(realm.accent, colours.paperLight, 0.8), borderColor: mix(realm.accent, colours.paper, 0.4) }]}>
+        <View
+          style={[
+            styles.patch,
+            {
+              backgroundColor: mix(realm.accent, colours.paperLight, 0.8),
+              borderColor: mix(realm.accent, colours.paper, 0.4),
+            },
+          ]}
+        >
           <Icon name={icon} size={84} />
         </View>
       )}
@@ -76,6 +90,14 @@ export function EmptyState({ icon = 'spark', picture, title, text, action }: Emp
 const styles = StyleSheet.create({
   middle: { alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
   ribbon: { width: 220 },
-  patch: { width: 132, height: 132, borderRadius: 66, borderWidth: 3, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  patch: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    borderWidth: 3,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   text: { maxWidth: 340 },
 });

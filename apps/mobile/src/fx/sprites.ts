@@ -4,33 +4,13 @@
  */
 import type { SkCanvas, SkImage } from '@shopify/react-native-skia';
 import { BlurStyle, PaintStyle, Skia, StrokeCap } from '@shopify/react-native-skia';
+import type { SpriteName } from './sprite-names.ts';
+import { SPRITES } from './sprite-names.ts';
 
 /** Pixels of one picture on the sheet. */
 export const CELL = 96;
 const COLUMNS = 8;
 
-export const SPRITES = [
-  // confetti turns in the air: four widths of the same piece
-  'card-0',
-  'card-1',
-  'card-2',
-  'card-3',
-  'round-0',
-  'round-1',
-  'round-2',
-  'round-3',
-  'button',
-  'streamer',
-  'heart',
-  'petal',
-  'spark',
-  'dust',
-  'puff',
-  'ray',
-  'ring',
-] as const;
-export type SpriteName = (typeof SPRITES)[number];
-export const spriteIndex = (name: SpriteName): number => SPRITES.indexOf(name);
 /** Upper left corner of a picture on the sheet. */
 export function cellOf(index: number): { x: number; y: number } {
   'worklet';
@@ -48,10 +28,20 @@ const TURNS = [
 const DRAW: Record<SpriteName, (canvas: SkCanvas) => void> = {
   ...(Object.fromEntries(
     TURNS.flatMap(({ width, light }, i) => [
-      [`card-${i}`, (canvas: SkCanvas) => canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(48 - 25 * width, 18, 50 * width, 60), 8 * width, 9), ink(light))],
-      [`round-${i}`, (canvas: SkCanvas) => canvas.drawOval(Skia.XYWHRect(48 - 28 * width, 20, 56 * width, 56), ink(light))],
+      [
+        `card-${i}`,
+        (canvas: SkCanvas) =>
+          canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(48 - 25 * width, 18, 50 * width, 60), 8 * width, 9), ink(light)),
+      ],
+      [
+        `round-${i}`,
+        (canvas: SkCanvas) => canvas.drawOval(Skia.XYWHRect(48 - 28 * width, 20, 56 * width, 56), ink(light)),
+      ],
     ]),
-  ) as Record<'card-0' | 'card-1' | 'card-2' | 'card-3' | 'round-0' | 'round-1' | 'round-2' | 'round-3', (canvas: SkCanvas) => void>),
+  ) as Record<
+    'card-0' | 'card-1' | 'card-2' | 'card-3' | 'round-0' | 'round-1' | 'round-2' | 'round-3',
+    (canvas: SkCanvas) => void
+  >),
   button: (canvas) => {
     canvas.drawCircle(48, 48, 33, ink('#c9c3d3'));
     canvas.drawCircle(48, 46, 33, ink('#ffffff'));
@@ -66,17 +56,34 @@ const DRAW: Record<SpriteName, (canvas: SkCanvas) => void> = {
   },
   streamer: (canvas) => line(canvas, 'M22 74C34 78 40 66 32 58S30 42 44 44S62 40 56 28S66 14 76 22', 9, '#ffffff'),
   heart: (canvas) => {
-    shape(canvas, 'M48 82C20 62 11 48 11 34C11 22 20 14 31 14C38 14 44 18 48 24C52 18 58 14 65 14C76 14 85 22 85 34C85 48 76 62 48 82Z', '#dedae6');
-    shape(canvas, 'M48 77C24 60 16 47 16 34C16 25 23 19 31 19C39 19 45 25 48 31C51 25 57 19 65 19C73 19 80 25 80 34C80 47 72 60 48 77Z', '#ffffff');
+    shape(
+      canvas,
+      'M48 82C20 62 11 48 11 34C11 22 20 14 31 14C38 14 44 18 48 24C52 18 58 14 65 14C76 14 85 22 85 34C85 48 76 62 48 82Z',
+      '#dedae6',
+    );
+    shape(
+      canvas,
+      'M48 77C24 60 16 47 16 34C16 25 23 19 31 19C39 19 45 25 48 31C51 25 57 19 65 19C73 19 80 25 80 34C80 47 72 60 48 77Z',
+      '#ffffff',
+    );
   },
   petal: (canvas) => shape(canvas, 'M48 12C70 28 74 58 48 84C22 58 26 28 48 12Z', '#ffffff'),
-  spark: (canvas) => shape(canvas, 'M48 6C51 34 62 45 90 48C62 51 51 62 48 90C45 62 34 51 6 48C34 45 45 34 48 6Z', '#ffffff'),
+  spark: (canvas) =>
+    shape(canvas, 'M48 6C51 34 62 45 90 48C62 51 51 62 48 90C45 62 34 51 6 48C34 45 45 34 48 6Z', '#ffffff'),
   dust: (canvas) => canvas.drawCircle(48, 48, 15, soft('#ffffff', 9)),
   puff: (canvas) => canvas.drawCircle(48, 48, 24, soft('#ffffff', 15)),
   ray: (canvas) => {
     // a beam that starts in the lower middle and gets wide and soft
     const paint = soft('#ffffff', 2.4);
-    paint.setShader(Skia.Shader.MakeLinearGradient(Skia.Point(48, 92), Skia.Point(48, 4), [Skia.Color('rgba(255,255,255,0.95)'), Skia.Color('rgba(255,255,255,0.4)'), Skia.Color('rgba(255,255,255,0)')], [0, 0.45, 1], 0));
+    paint.setShader(
+      Skia.Shader.MakeLinearGradient(
+        Skia.Point(48, 92),
+        Skia.Point(48, 4),
+        [Skia.Color('rgba(255,255,255,0.95)'), Skia.Color('rgba(255,255,255,0.4)'), Skia.Color('rgba(255,255,255,0)')],
+        [0, 0.45, 1],
+        0,
+      ),
+    );
     const path = Skia.Path.MakeFromSVGString('M46 94L30 4H66L50 94Z');
     if (path) canvas.drawPath(path, paint);
   },

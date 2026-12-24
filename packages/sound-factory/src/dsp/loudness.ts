@@ -13,7 +13,7 @@ const PRE = {
 const RLB = { b0: 1, b1: -2, b2: 1, a1: -1.9891696736297957, a2: 0.9891990357870394 };
 
 /** The ear hears bass less and presence more. These two filters copy that (coefficients for 44.1 kHz). */
-export const weighted = (channel: Mono): Mono => applyFilter(applyFilter(channel.slice(), PRE), RLB);
+const weighted = (channel: Mono): Mono => applyFilter(applyFilter(channel.slice(), PRE), RLB);
 
 const toLufs = (meanSquare: number): number => -0.691 + 10 * Math.log10(Math.max(meanSquare, 1e-12));
 
@@ -50,10 +50,6 @@ export function loudnessOf(sound: Stereo | Mono): number {
 /** Loudest 125 ms: how loud a tap, a pop or a bell feels. Same scale as LUFS. */
 export const loudestMoment = (sound: Stereo | Mono): number =>
   toLufs(Math.max(...blocks(channelsOf(sound).map(weighted), 0.125, 0.01)));
-
-/** Loudness over time, one value every 100 ms, for checks and pictures. */
-export const loudnessCurve = (sound: Stereo | Mono, window = 0.4): number[] =>
-  blocks(channelsOf(sound).map(weighted), window, 0.1).map(toLufs);
 
 /** Highest point of the curve between the samples (4 times oversampled), as a factor. */
 export function truePeakOf(buffer: Mono): number {

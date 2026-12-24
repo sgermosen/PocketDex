@@ -35,6 +35,16 @@ const SURE_RADII = 3.3;
 const SURE_M = 20;
 /** With a measured walking speed much less is enough. */
 const SURE_MOVING_M = 8;
+/** And this many fixes in a row must say so: a single wild one is not a walk. */
+const SURE_FIXES = 3;
+/**
+ * Indoors a phone hops between radio masts. From one fix to the next a resting player gets this far at most, plus some
+ * metres per second and half of the accuracy. Phones keep quiet while nothing changes, so a long silence means rest:
+ * after SILENCE_S it does not make a longer way any more believable.
+ */
+const HOP_M = 8;
+const HOP_MS = 1.5;
+const SILENCE_S = 5;
 /** The resting point follows the slow drift of the satellites with this time constant. */
 const DRIFT_S = 60;
 /** The way is measured in pieces at least this long: shorter ones measure the noise. */
@@ -74,7 +84,11 @@ export class GpsWalker {
   private readonly hurry = new HurryWatch();
   private filter: Smoother | null = null;
   private last = Number.NEGATIVE_INFINITY;
+  /** The last fix that was believed, as it came. */
+  private raw: Vec2 = { x: 0, y: 0 };
   private walking = false;
+  /** Resting: so many fixes in a row were far away. */
+  private farFixes = 0;
   /** Resting: the middle of the cloud of fixes. Walking: end of the last piece of the way. */
   private anchor: Point = { x: 0, y: 0, t: 0 };
   /** Pieces that are measured, but the player might still have turned round and come back. */
@@ -113,13 +127,15 @@ export class GpsWalker {
     if (!this.filter || gap > M.maxGapS) {
       // first fix, or the first one after a tunnel: a new start
       this.hurry.forget();
-      return this.startAt([at], variance);
+      const trail = this.suspects.filter((p) => t - p.t <= M.maxGapS * 1000);
+      return this.startAt([...trail, at], accuracy, variance);
     }
-    if (!this.filter.believes(at.x, at.y, variance, gap)) {
+    if (!this.filter.believes(at.x, at.y, variance, gap) || this.hops(at, accuracy, gap)) {
       this.suspects.push(at);
-      return this.suspects.length < SUSPECTS ? null : this.startAt(this.suspects, variance);
+      return this.suspects.length < SUSPECTS ? null : this.startAt(this.suspects, accuracy, variance);
     }
     this.last = t;
+    this.raw = at;
     this.suspects = [];
     this.filter.push(at.x, at.y, variance, gap);
     this.noteSpeed(fix.speed, t, gap);
@@ -134,19 +150,30 @@ export class GpsWalker {
     return this.steps.make(this.shown, this.headingDeg, counts ? piece.d : 0, counts ? piece.ms : 0, tooFast);
   }
 
-  /** We are somewhere else now, nobody knows on which way: no metres. */
-  private startAt(trail: Point[], variance: number): WalkStep {
+  private hops(at: Vec2, accuracy: number, gap: number): boolean {
+    return !this.walking && apart(at, this.raw) > HOP_M + HOP_MS * Math.min(gap, SILENCE_S) + accuracy / 2;
+  }
+
+  /** We are somewhere else now, nobody knows on which way: no metres up to the first point of the trail. */
+  private startAt(trail: Point[], accuracy: number, variance: number): WalkStep {
+    const first = trail[0]!;
     const at = trail[trail.length - 1]!;
+    // farther and farther away from the last good place: a phone that speaks rarely, in the hand of somebody who walks
+    this.walking = apart(at, this.raw) - apart(first, this.raw) >= Math.max(PIECE_M, accuracy);
     let tooFast = false;
     for (const p of trail) tooFast = this.hurry.push(p.t, p.x, p.y);
     this.filter = new Smoother(at.x, at.y, variance);
     this.last = at.t;
-    this.walking = false;
-    this.anchor = { ...at };
+    this.raw = at;
+    this.farFixes = 0;
+    this.anchor = { ...first };
     this.open = [];
     this.recent = [at];
     this.speeds = [];
+    this.rolled = { m: 0, s: 0 };
     this.suspects = [];
+    if (this.walking) this.measure(at);
+    else this.anchor = { ...at };
     this.shown = { x: at.x, y: at.y };
     this.turnedAt = this.shown;
     return this.steps.make(at, this.headingDeg, 0, 0, tooFast);
@@ -178,8 +205,10 @@ export class GpsWalker {
     const { anchor } = this;
     const d = apart(here, anchor);
     const sure = this.sure(accuracy);
-    if (d >= sure) {
+    this.farFixes = d >= sure ? this.farFixes + 1 : 0;
+    if (this.farFixes >= SURE_FIXES) {
       this.walking = true;
+      this.farFixes = 0;
       this.rolled = { m: 0, s: 0 };
       this.recent = [here];
       this.measure(here);

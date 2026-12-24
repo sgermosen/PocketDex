@@ -167,14 +167,17 @@ export const BALANCE = {
     maxLevel: 30,
     statPerLevel: 0.055,
     /**
-     * A straight line: a team of three grows by about four levels per globe, a little faster than the guests of the
-     * Cheer-Offs. With a curve the first globes were too easy and the last levels out of reach.
+     * A straight line, so that a team of three stays close to the guests of the Cheer-Offs in all eight globes. With a
+     * curve the first globes were far too easy and the last levels out of reach. One outing pays for about one level.
      */
-    levelThread: (level: number): number => 20 + 18 * (level - 1),
-    /** The main thing that a normal week is spent on. A fifth of the income is left for wishes. */
-    levelButtons: (level: number): number => 28 + 25 * (level - 1),
-    /** Love points needed for each full heart. The second one takes two outings, and with it comes the first Glow-Up. */
-    hearts: [60, 240, 450, 720, 1050],
+    levelThread: (level: number): number => 20 + 30 * (level - 1),
+    /** The main thing that a normal week is spent on. About a fifth of the income is left for wishes. */
+    levelButtons: (level: number): number => 30 + 42 * (level - 1),
+    /**
+     * Love points needed for each full heart. A first friend that is fed and taken along has the second one in the
+     * second outing, and with it the first Glow-Up.
+     */
+    hearts: [60, 300, 520, 780, 1100],
     lovePer100mBuddy: 6,
     loveFeed: 12,
     loveFavourite: 25,
@@ -357,10 +360,13 @@ export const BALANCE = {
     prickly: 0.5,
     /** Best share of a gust that a perfect hug takes away. */
     guardBest: 0.65,
-    /** A child with a little rhythm wins eight times out of ten against equals, and most guardians at the first try. */
+    /** A child with a little rhythm wins eight times out of ten against equals. */
     foePower: 0.76,
-    /** Toughness of a guest counts fully for courage and with this exponent for its gusts. */
-    toughGlow: 0.35,
+    /**
+     * Toughness of a guest counts fully for its courage and with this exponent for its gusts. Three of four guardians
+     * are won at the first try, all other Cheer-Offs nearly always.
+     */
+    toughGlow: 0.5,
     /** Every try leaves the others a little more moved, so that nobody is stuck at a Cheer-Off for ever. */
     easierPerTry: 0.1,
     easiest: 0.5,

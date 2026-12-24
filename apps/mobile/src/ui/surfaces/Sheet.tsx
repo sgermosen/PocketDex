@@ -69,9 +69,19 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
   const veil = useAnimatedStyle(() => ({ opacity: interpolate(away.value, [0, own.value], [1, 0], 'clamp') }));
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'} accessibilityViewIsModal={open} aria-modal={open}>
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents={open ? 'auto' : 'none'}
+      accessibilityViewIsModal={open}
+      aria-modal={open}
+    >
       <Animated.View style={[StyleSheet.absoluteFill, !clear && styles.veil, veil]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={closeLabel} accessibilityRole="button" />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={close}
+          accessibilityLabel={closeLabel}
+          accessibilityRole="button"
+        />
       </Animated.View>
       <Animated.View
         style={[styles.panel, { maxHeight: most, paddingBottom: insets.bottom }, tall && { height: most }, panel]}
@@ -80,7 +90,13 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
         }}
       >
         <GestureDetector gesture={drag}>
-          <View style={styles.grip} accessibilityLabel={closeLabel} accessibilityRole="button" accessible onAccessibilityTap={close}>
+          <View
+            style={styles.grip}
+            accessibilityLabel={closeLabel}
+            accessibilityRole="button"
+            accessible
+            onAccessibilityTap={close}
+          >
             <View style={styles.toggle}>
               <View style={styles.hole} />
               <View style={styles.hole} />
@@ -125,5 +141,13 @@ const styles = StyleSheet.create({
     boxShadow: `inset 0px 2px 0px ${colours.woodLight}, 0px 2px 3px rgba(74,42,18,0.3)`,
   },
   hole: { width: 5, height: 5, borderRadius: 3, backgroundColor: colours.woodDeep },
-  below: { position: 'absolute', top: '100%', marginTop: -4, left: 0, right: 0, height: 84, backgroundColor: colours.paper },
+  below: {
+    position: 'absolute',
+    top: '100%',
+    marginTop: -4,
+    left: 0,
+    right: 0,
+    height: 84,
+    backgroundColor: colours.paper,
+  },
 });

@@ -10,7 +10,11 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "tsx src/cli.ts build"
+    "build": "tsx src/cli.ts build",
+    "preview": "tsx src/cli.ts preview",
+    "vocabulary": "tsx src/cli.ts vocabulary",
+    "tidy": "tsx src/cli.ts tidy",
+    "reference": "tsx src/cli.ts reference"
   },
   "dependencies": {
     "@game/content": "0.1.0",

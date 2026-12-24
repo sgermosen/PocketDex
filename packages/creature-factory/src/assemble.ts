@@ -22,7 +22,7 @@ import { raycast, type SocketPlace, type SurfacePoint, socket, sticker } from '.
 import { Fit } from './kit/fit.ts';
 import { buildKitPart } from './kit/index.ts';
 import { SOCKETS } from './look/sockets.ts';
-import type { ColorSpec, FaceSpec, Look, Move, PartSpec } from './look/types.ts';
+import type { ColorSpec, FaceSpec, Kind, Look, Move, PartSpec } from './look/types.ts';
 import { type Finish, finishOf } from './paint/finishes.ts';
 
 /** One surface with its colours, its finish and the bone it rides on. */
@@ -444,6 +444,9 @@ interface RowSpec extends CopySpec {
   path: number[][];
   closed?: boolean;
 }
+
+/** Triangles of a finished model without its face. */
+export const TRIANGLES: Record<Kind, number> = { creatures: 7000, props: 3600, avatar: 2200 };
 
 /** Simple figures may be finer than normal. */
 const RICH = 1.4;

@@ -22,6 +22,11 @@ export const pack = (world: World) => realOffer(world, (o) => !!o.dailyCap && o.
 /** Can be bought again and again. */
 export const pass = (world: World) => realOffer(world, (o) => !o.dailyCap && !o.lifetimeCap);
 
+/** Cloud Rides and the like are for sale only when the operators say so. A server starts without them. */
+export async function sellShortcuts({ services: { live } }: World, yes: boolean): Promise<void> {
+  await live.save({ ...live.config, flags: { ...live.config.flags, sellShortcuts: yes } }, 'editor@example.com');
+}
+
 /** A verified grown-up who has switched purchases on. */
 export async function buyer(world: World): Promise<Phone> {
   const parent = await world.parent();

@@ -46,7 +46,9 @@ export function possibleOn(content: GameContent, state: PlayerState, day: string
       case 'walk':
         return state.safety.modes.steps || state.safety.modes.gps || state.safety.gentle;
       case 'purify':
-        return canReach(o.ring ?? 0) && enough(o.count, o.ring ? [o.ring] : NEAR, (s, ring) => matchesPurify(o, s, ring));
+        return (
+          canReach(o.ring ?? 0) && enough(o.count, o.ring ? [o.ring] : NEAR, (s, ring) => matchesPurify(o, s, ring))
+        );
       case 'ribbon':
         return enough(o.count, NEAR, (s) => !o.seal || s.seal === o.seal);
       case 'feeling':

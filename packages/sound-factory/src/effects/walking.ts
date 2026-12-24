@@ -1,7 +1,7 @@
 /** Outside: footsteps, wells, bells and what rustles in the hedge. Good enough to be followed without looking. */
 
 import type { Mono } from '../dsp/basics.ts';
-import { add, mix, mono, SAMPLE_RATE, samples, smooth } from '../dsp/basics.ts';
+import { add, loopSeconds, mix, mono, SAMPLE_RATE, samples, smooth } from '../dsp/basics.ts';
 import { bandpass, highpass, lowpass } from '../dsp/filters.ts';
 import { ring } from '../dsp/modes.ts';
 import { pinkNoise, whiteNoise } from '../dsp/noise.ts';
@@ -193,7 +193,7 @@ export const walkingSounds = {
       .done(80),
   ),
   'campfire-crackle': loopEffect(-31, (random) => {
-    const seconds = 14;
+    const seconds = loopSeconds(14);
     const bed = new Canvas(seconds + 0.6);
     const dust = random.fork('snaps');
     bed.put(

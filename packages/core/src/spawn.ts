@@ -113,9 +113,7 @@ export function spawnTable(
     return { list, weight: list.length ? rarityWeight(r) : 0, sum: list.reduce((n, x) => n + x.w, 0) };
   }).filter((x) => x.weight > 0 && x.sum > 0);
   const total = groups.reduce((n, x) => n + x.weight, 0);
-  return groups.flatMap((x) =>
-    x.list.map(({ species, w }) => ({ species, share: (x.weight / total) * (w / x.sum) })),
-  );
+  return groups.flatMap((x) => x.list.map(({ species, w }) => ({ species, share: (x.weight / total) * (w / x.sum) })));
 }
 
 const festivalPool = (content: GameContent, event: EventDef): Species[] =>
@@ -197,7 +195,8 @@ export function chancesNow(content: GameContent, view: SpawnView, clock: Clock, 
   let left = 1;
   const rows: SpawnTableRow[] = [];
   const add = (pool: readonly Species[], share: number): void => {
-    for (const r of spawnTable(content, view, clock, ring, pool)) rows.push({ species: r.species, share: r.share * share });
+    for (const r of spawnTable(content, view, clock, ring, pool))
+      rows.push({ species: r.species, share: r.share * share });
   };
   for (const { event, pool } of festivalPools(content, clock)) {
     add(pool, left * event.spawnShare);
@@ -208,13 +207,7 @@ export function chancesNow(content: GameContent, view: SpawnView, clock: Clock, 
 }
 
 /** "Who is around?" The most likely creatures of each ring right now. */
-export const forecast = (
-  content: GameContent,
-  view: SpawnView,
-  clock: Clock,
-  ring: Ring,
-  count = 6,
-): SpawnTableRow[] =>
+export const forecast = (content: GameContent, view: SpawnView, clock: Clock, ring: Ring, count = 6): SpawnTableRow[] =>
   chancesNow(content, view, clock, ring)
     .sort((a, b) => b.share - a.share)
     .slice(0, count);

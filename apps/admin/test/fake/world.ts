@@ -165,8 +165,9 @@ const SIGNALS: ReadonlyArray<{ rule: string; points: number; detail: string }> =
 ];
 
 function addSignals(rng: Rng, player: FakePlayer, count: number, now: number): void {
+  const since = Math.min(9 * DAY, now - player.createdAt);
   for (const s of rng.shuffle(SIGNALS).slice(0, count)) {
-    player.signals.push({ ...s, at: now - Math.round(rng.range(0.2, 9) * DAY) });
+    player.signals.push({ ...s, at: now - Math.round(rng.range(0.03, 1) * since) });
     if (s.rule === 'integrity')
       player.devices.push({ id: uuid(rng), platform: 'android', trust: 'basic', lastDay: player.lastDay });
   }

@@ -2,9 +2,11 @@
 import type { V3 } from '../math.ts';
 import type { Pose, Screen } from './shots.ts';
 
-export const cameraNow: Pose & { screen: Screen } = {
+/** `scale` = size of the world: see world.ts. */
+export const cameraNow: Pose & { screen: Screen; scale: number } = {
   position: [0, 1, 4] as V3,
   rotation: [0, 0, 0] as V3,
   fov: 40,
   screen: { width: 390, height: 844 },
+  scale: 1,
 };

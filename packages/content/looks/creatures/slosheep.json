@@ -1,0 +1,54 @@
+{
+  "id": "slosheep",
+  "name": "Slosheep",
+  "memory": "The warm legs came to bed and brought a hot-water bottle. It glugged once, and then everybody was asleep.",
+  "pal": { "a": "#f6ead6", "b": "#b5483f", "f": "#e9c4a6", "p": "#f28f9c", "r": "#e2566a", "c": "#fff3e2", "k": "#4a2a2c" },
+  "mat": "flock",
+  "yaw": -16,
+  "spine": [0.3, 1.2],
+  "life": { "speed": 0.7, "breath": 1.6, "hop": 0.22 },
+  "parts": [
+    { "id": "body", "shape": "ball", "r": [0.37, 0.32, 0.3], "sq": [2.3, 2.4], "at": [0.04, 1.12, 0.1], "c": ["f-6", "f+8"], "mat": "flock" },
+    {
+      "id": "torso", "shape": "fluff", "r": [0.6, 0.47, 0.3], "bumps": 90, "amp": 0.13, "width": 1.35, "seed": 3, "at": [0, 0.47, 0], "c": ["a-10", "a+6"], "mat": "flock",
+      "deform": [["sit", 0.12, 0.2], ["bend", 8, "z"]]
+    },
+    {
+      "id": "neck", "shape": "lathe", "at": [0.02, 0.8, 0.03], "rot": [6, 0, -4], "stretch": [1, 1, 0.8],
+      "prof": [[0.22, 0], [0.3, 0.02, 0.04], [0.31, 0.07, 0.03], [0.22, 0.1, 0.04], [0.21, 0.15, 0.04], [0.29, 0.21, 0.03], [0.27, 0.25, 0.03], [0.1, 0.24]], "c": "b", "mat": "rubber"
+    },
+    { "id": "fleece", "shape": "fluff", "r": [0.33, 0.19, 0.27], "bumps": 34, "amp": 0.2, "width": 1.5, "seed": 8, "at": [0.04, 1.36, 0.04], "rot": [-8, 0, 0], "c": ["a-6", "a+8"], "mat": "flock" },
+    {
+      "id": "stopper", "at": [0.09, 1.5, 0.04], "rot": [4, 24, -12], "move": ["dangle", 5, 0.6],
+      "parts": [
+        { "shape": "lathe", "prof": [[0, 0], [0.13, 0, 0.02], [0.15, 0.03, 0.02], [0.15, 0.08, 0.02], [0.07, 0.1, 0.03], [0, 0.11]], "c": "b", "mat": "rubber", "nu": 22 },
+        { "shape": "loop", "out": "circle", "size": [0.17, 0.13], "r": 0.034, "at": [0, 0.155, 0], "c": "b", "mat": "rubber", "nu": 20, "nv": 8 }
+      ]
+    },
+    { "use": "earFloppy", "len": 0.42, "w": 0.18, "c": "f-14", "mat": "flock" },
+    {
+      "id": "armR", "at": [0.5, 0.74, 0.08], "joint": true, "cheer": [0, 0, 70], "droop": [0, 0, -10], "move": ["dangle", 5, 0.4],
+      "shape": "tube", "path": [[0, 0, 0], [0.13, -0.09, 0.05], [0.15, -0.25, 0.1]], "r": [0.075, 0.07, 0.085], "bands": [[0.72, 1, "b-16"]], "c": "b", "mat": "rubber"
+    },
+    {
+      "id": "armL", "at": [-0.52, 0.7, 0.08], "joint": true, "cheer": [0, 0, -70], "droop": [0, 0, 10], "move": ["dangle", 5, 0.4, 0.3],
+      "shape": "tube", "path": [[0, 0, 0], [-0.13, -0.09, 0.05], [-0.15, -0.25, 0.1]], "r": [0.075, 0.07, 0.085], "bands": [[0.72, 1, "b-16"]], "c": "b", "mat": "rubber"
+    },
+    { "id": "footL", "bone": "root", "shape": "tube", "path": [[-0.34, 0.17, 0.14], [-0.42, 0.13, 0.32], [-0.45, 0.12, 0.46]], "r": [0.09, 0.09, 0.115], "bands": [[0.66, 1, "b-16"]], "c": "b", "mat": "rubber" },
+    {
+      "id": "footR", "bone": "root",
+      "parts": [
+        { "shape": "tube", "path": [[0.34, 0.17, 0.14], [0.4, 0.13, 0.28]], "r": [0.09, 0.09], "c": "b", "mat": "rubber" },
+        {
+          "shape": "tube", "path": [[0.39, 0.14, 0.24], [0.44, 0.135, 0.42], [0.47, 0.15, 0.57], [0.49, 0.25, 0.64]], "r": [0.118, 0.128, 0.13, 0.115], "caps": [0.2, 1], "c": "r",
+          "bands": [[0.12, 0.24, "c"], [0.38, 0.5, "c"], [0.64, 0.76, "c"]], "mat": "knit"
+        }
+      ]
+    }
+  ],
+  "face": {
+    "y": 1.1, "gap": 0.35, "eye": { "kind": "sleepy", "size": 0.135, "ink": "#4a2a2c", "glow": "#e08a6a" }, "mouth": "cat", "mouthSize": 0.075, "mouthY": -0.125,
+    "happy": "open", "blush": "#f4708a", "blushY": -0.1, "blushX": 0.26, "blushSize": 0.075
+  },
+  "pose": { "head": [4, 0, -13] }
+}

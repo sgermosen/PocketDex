@@ -4,7 +4,7 @@ import { useClient } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { date, dateTime, fromNow } from '../../lib/format.ts';
-import { ruleName } from '../../lib/ledger.ts';
+import { ruleName, signalText } from '../../lib/ledger.ts';
 import { useWaiting } from '../../shell/use-counts.ts';
 import { Button } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
@@ -81,7 +81,7 @@ function RiskCard({ player, onDecide }: { player: RiskRow; onDecide: (decision: 
               <span>
                 <span className="strong">{ruleName(s.rule)}</span>
                 <br />
-                <span className="muted">{s.detail}</span>
+                <span className="muted">{signalText(s)}</span>
               </span>
               <time className="muted small nowrap" dateTime={new Date(s.at).toISOString()} title={dateTime(s.at)}>
                 {fromNow(s.at)}

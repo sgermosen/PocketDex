@@ -2,8 +2,22 @@ import type { MoodId } from '@game/core';
 import { ELEMENTS, MOODS, RARITIES, SEALS } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, CoachMark, ElementBadge, Hearts, KeeperMedallion, MoodFace, Portrait, ProgressRibbon, QrCode, RarityButton, RibbonShape, useText } from '../../../ui/index.ts';
 import { askGrownUp, inviteLink } from '../../../nav/index.ts';
+import {
+  Button,
+  Card,
+  CoachMark,
+  ElementBadge,
+  Hearts,
+  KeeperMedallion,
+  MoodFace,
+  Portrait,
+  ProgressRibbon,
+  QrCode,
+  RarityButton,
+  RibbonShape,
+  useText,
+} from '../../../ui/index.ts';
 import { Block } from './Block.tsx';
 import { friends, keepers } from './samples.ts';
 
@@ -28,7 +42,14 @@ export function Pieces() {
       <Block title="How does it feel?">
         <View style={styles.faces}>
           {QUESTION.map((mood, turn) => (
-            <MoodFace key={mood} mood={mood} label={t(`common.mood.${mood}`)} turn={turn} onPress={() => setAsked(mood)} state={asked === null ? 'open' : mood === 'shy' ? 'right' : asked === mood ? 'resting' : 'open'} />
+            <MoodFace
+              key={mood}
+              mood={mood}
+              label={t(`common.mood.${mood}`)}
+              turn={turn}
+              onPress={() => setAsked(mood)}
+              state={asked === null ? 'open' : mood === 'shy' ? 'right' : asked === mood ? 'resting' : 'open'}
+            />
           ))}
         </View>
       </Block>
@@ -58,7 +79,14 @@ export function Pieces() {
       </Block>
       <Block title="Keepers" row>
         {keepers.map((avatar, i) => (
-          <KeeperMedallion key={avatar.color} avatar={avatar} level={i * 7 + 1} share={0.2 + i * 0.22} size={84} label="Keeper" />
+          <KeeperMedallion
+            key={avatar.color}
+            avatar={avatar}
+            level={i * 7 + 1}
+            share={0.2 + i * 0.22}
+            size={84}
+            label="Keeper"
+          />
         ))}
       </Block>
       <Block title="Invitation">
@@ -71,7 +99,13 @@ export function Pieces() {
         </Card>
       </Block>
       <Block title="Question for grown-ups">
-        <Button label={allowed === null ? 'Ask' : allowed ? 'Yes, a grown-up' : 'Not now'} icon="grown-up-gate" kind="secondary" onPress={() => void askGrownUp().then(setAllowed)} testID="ask-grown-up" />
+        <Button
+          label={allowed === null ? 'Ask' : allowed ? 'Yes, a grown-up' : 'Not now'}
+          icon="grown-up-gate"
+          kind="secondary"
+          onPress={() => void askGrownUp().then(setAllowed)}
+          testID="ask-grown-up"
+        />
       </Block>
     </>
   );

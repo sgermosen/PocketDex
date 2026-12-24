@@ -101,9 +101,19 @@ describe('walking', () => {
       // nothing is lost in a week without a walk
       p.wait(7 * DAY).outside(true);
       p.walk(goals[2] - goals[0] - 100 + goals[0]);
-      expect(p.events('walk.goal').map((e) => [e.index, e.meters])).toEqual([[0, goals[0]], [1, goals[1]], [2, goals[2]], [0, goals[0]]]);
+      expect(p.events('walk.goal').map((e) => [e.index, e.meters])).toEqual([
+        [0, goals[0]],
+        [1, goals[1]],
+        [2, goals[2]],
+        [0, goals[0]],
+      ]);
       const [easy, good, great] = BALANCE.reward.walkGoalButtons;
-      expect(p.events('wallet').filter((e) => e.reason === 'walkGoal').map((e) => e.amount)).toEqual([easy, good, great, easy]);
+      expect(
+        p
+          .events('wallet')
+          .filter((e) => e.reason === 'walkGoal')
+          .map((e) => e.amount),
+      ).toEqual([easy, good, great, easy]);
       expect(p.state.walkGoal).toEqual({ meters: goals[0], reached: 1 });
     }
   });
@@ -148,7 +158,10 @@ describe('surprises on the way', () => {
     const p = new Play().outside();
     p.walk(BALANCE.spawn.firstWalkByM);
     expect(p.state.personal).toHaveLength(1);
-    expect(p.state.personal[0]).toMatchObject({ kind: 'walkby', expiresAt: p.now + BALANCE.spawn.walkByMinutes * MINUTE });
+    expect(p.state.personal[0]).toMatchObject({
+      kind: 'walkby',
+      expiresAt: p.now + BALANCE.spawn.walkByMinutes * MINUTE,
+    });
     p.walk(BALANCE.spawn.walkByEveryM * 1.15);
     expect(p.events('personal.spawn')).toHaveLength(2);
   });
@@ -263,6 +276,7 @@ describe('the globe', () => {
     for (const flavour of [1, 2, 3]) p.run({ type: 'globe.place', flavour });
     p.run({ type: 'globe.place', flavour: 3 });
     expect(p.refused({ type: 'globe.place', flavour: 4 })).toBe('dailyCap');
-    for (const flavour of [-1, 64, 1.5, Number.NaN]) expect(p.refused({ type: 'globe.place', flavour })).toBe('invalid');
+    for (const flavour of [-1, 64, 1.5, Number.NaN])
+      expect(p.refused({ type: 'globe.place', flavour })).toBe('invalid');
   });
 });

@@ -76,6 +76,15 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+/* Inside a sentence, colour alone is not enough to find a link. */
+p > a {
+  text-decoration: underline;
+}
+
+a:hover,
+p > a {
   text-underline-offset: 2px;
 }
 

@@ -1,17 +1,17 @@
-/** Runs in a worker thread: takes tasks one by one and sends back finished files. */
+/** Runs in a worker thread: takes the names of sounds one by one and sends back their finished files. */
 import { parentPort } from 'node:worker_threads';
-import type { Made, Task } from './make.ts';
+import type { AudioId } from '../ids.ts';
+import type { Finished } from './make.ts';
 import { make } from './make.ts';
 
-export type Answer = { task: Task; file: Uint8Array; made: Made } | { task: Task; error: string };
+export type Answer = { id: AudioId; finished: Finished[] } | { id: AudioId; error: string };
 
-parentPort?.on('message', (task: Task) => {
-  make(task).then(
-    ({ file, made }) => parentPort!.postMessage({ task, file, made } satisfies Answer),
-    (error: unknown) =>
-      parentPort!.postMessage({
-        task,
-        error: error instanceof Error ? (error.stack ?? error.message) : String(error),
-      } satisfies Answer),
+parentPort?.on('message', (id: AudioId) => {
+  make(id).then(
+    (finished) => parentPort!.postMessage({ id, finished } satisfies Answer),
+    (error: unknown) => {
+      const text = error instanceof Error ? (error.stack ?? error.message) : String(error);
+      parentPort!.postMessage({ id, error: text } satisfies Answer);
+    },
   );
 });

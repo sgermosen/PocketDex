@@ -2,7 +2,6 @@
   "id": "crayonaut",
   "name": "Crayonaut",
   "memory": "The rocket was a box, the moon was a wall, and yes, we drew on the wall.",
-  "detail": 1.076,
   "pal": { "a": "#f0503c", "b": "#ff8f6b", "c": "#2b2f54", "d": "#f8f3ea", "e": "#3b93d8", "f": "#ffc83d" },
   "mat": "wax",
   "yaw": -16,

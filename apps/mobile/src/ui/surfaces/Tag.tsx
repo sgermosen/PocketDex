@@ -38,6 +38,15 @@ export function Tag({ label, icon, colour, strong = false }: TagProps) {
 }
 
 const styles = StyleSheet.create({
-  tag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, minHeight: 32, paddingHorizontal: SPACE.small + 2, borderRadius: 11, borderWidth: 2 },
+  tag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    minHeight: 32,
+    paddingHorizontal: SPACE.small + 2,
+    borderRadius: 11,
+    borderWidth: 2,
+  },
   label: { flexShrink: 1 },
 });

@@ -1,8 +1,9 @@
 /** One whole afternoon with the real content: the fastest check that the rules fit together. */
-import { describe, expect, it } from 'vitest';
+
 import { content } from '@game/content';
+import { describe, expect, it } from 'vitest';
 import type { Command, GameEvent, PlayerState } from '../src/index.ts';
-import { ELEMENTS, SEALS, charmEffect, execute, newPlayer, spawnWindow, wildAt } from '../src/index.ts';
+import { charmEffect, ELEMENTS, execute, newPlayer, SEALS, spawnWindow, wildAt } from '../src/index.ts';
 
 const START = Date.parse('2026-12-24T14:00:00Z');
 
@@ -17,7 +18,19 @@ function play(ageBand: 'kid' | 'adult' = 'kid') {
     log.push(...r.events);
     return r.events;
   };
-  return { run, log, get state() { return state; }, get now() { return now; }, wait: (ms: number) => { now += ms; } };
+  return {
+    run,
+    log,
+    get state() {
+      return state;
+    },
+    get now() {
+      return now;
+    },
+    wait: (ms: number) => {
+      now += ms;
+    },
+  };
 }
 
 function clearTheMist(g: ReturnType<typeof play>): void {
@@ -69,7 +82,10 @@ describe('an afternoon', () => {
     for (const g of [a, b]) {
       g.run({ type: 'tick', activeMs: 0 });
       g.run({ type: 'outing.start', together: true });
-      for (let i = 0; i < 20; i++) { g.wait(30_000); g.run({ type: 'walk', meters: 35, ms: 30_000, mode: 'steps', ring: 1 }); }
+      for (let i = 0; i < 20; i++) {
+        g.wait(30_000);
+        g.run({ type: 'walk', meters: 35, ms: 30_000, mode: 'steps', ring: 1 });
+      }
     }
     expect(a.state).toEqual(b.state);
   });

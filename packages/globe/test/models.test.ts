@@ -10,12 +10,13 @@ import {
   CHUNK_M,
   emptyGlobeMap,
   heightAt,
+  hillsWidth,
   MAX_CHUNK_TRIANGLES,
   MAX_TRIANGLES,
   mapModelSteps,
 } from '../src/index.ts';
 import { groundOf } from '../src/map/ground.ts';
-import { buildChunk } from '../src/models/build.ts';
+import { buildChunk, islandModel } from '../src/models/build.ts';
 import { cellsOf } from '../src/models/plan.ts';
 import { patient, workedMs } from './clock.ts';
 import { partsOf, Surface, trianglesOf } from './surface.ts';
@@ -240,7 +241,8 @@ describe('the ground', () => {
   });
 
   it('lies on an island that closes every gap, with a raised edge', () => {
-    const surface = new Surface([buildMapModels(town, theme, [], { maxTriangles: 20_000 }).ground]);
+    const island = buildMapModels(town, theme, [], { maxTriangles: 20_000 }).ground;
+    const surface = new Surface([island]);
     const rng = new Rng(8);
     const open = Array.from({ length: 400 }, () => {
       const [a, r] = [rng.range(0, 6.28), Math.sqrt(rng.next()) * (town.radiusM + 60)];
@@ -252,6 +254,38 @@ describe('the ground', () => {
       expect(at(town.radiusM - 30)).toBeLessThan(-1);
       expect(at(town.radiusM + 2)).toBeGreaterThan(1.8);
       expect(at(town.radiusM + 2)).toBeLessThan(2.6);
+    }
+    // the hills end in a wavy coast without a jump, also where the circle begins
+    const wide = hillsWidth(town.radiusM);
+    const coast = new Array<number>(100).fill(0);
+    for (const { positions: p } of partsOf(island)) {
+      for (let i = 0; i < p.length; i += 3) {
+        const k = Math.round((Math.atan2(-p[i + 2]!, p[i]!) / (2 * Math.PI) + 1) * 100) % 100;
+        coast[k] = Math.max(coast[k]!, Math.hypot(p[i]!, p[i + 2]!) - town.radiusM);
+      }
+    }
+    expect(Math.min(...coast)).toBeGreaterThan(wide * 0.85);
+    expect(Math.max(...coast)).toBeLessThan(wide * 1.1);
+    expect(Math.max(...coast) - Math.min(...coast)).toBeGreaterThan(wide * 0.03);
+    expect(Math.max(...coast.map((r, k) => Math.abs(r - coast[(k + 1) % 100]!)))).toBeLessThan(wide * 0.05);
+  });
+});
+
+describe('the hills outside', () => {
+  it.each([200, 215, 240, 800, 2000])('fit to a globe of %i m, whatever its salt is', (radiusM) => {
+    const small = emptyGlobeMap({ ...GLOBE, radiusM });
+    const reach = radiusM + hillsWidth(radiusM) * 1.1;
+    for (let seed = 0; seed < 25; seed++) {
+      const map = { ...small, globe: { ...small.globe, salt: `salt ${seed}` } };
+      const [away, height]: number[][] = [[], []];
+      for (const { positions: p } of partsOf(islandModel(map, theme))) {
+        for (let i = 0; i < p.length; i += 3) {
+          away!.push(Math.hypot(p[i]!, p[i + 2]!));
+          height!.push(p[i + 1]!);
+        }
+      }
+      expect(away!.every((m) => m <= reach)).toBe(true);
+      expect(height!.every((m) => m >= -71 && m < 20 + hillsWidth(radiusM) * 0.35)).toBe(true);
     }
   });
 });

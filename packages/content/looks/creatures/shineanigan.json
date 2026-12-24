@@ -1,0 +1,108 @@
+{
+  "id": "shineanigan",
+  "name": "Shineanigan",
+  "memory": "He is fast asleep. Listen how he snores. And turns the page.",
+  "pal": { "a": "#4a5fb5", "b": "#3c4f9a", "c": "#ffdf8a", "d": "#f2b632", "e": "#e2523f", "p": "#fff3d8" },
+  "mat": "cloth",
+  "yaw": -16,
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "at": [0, 0.01, -0.05], "c": ["a-12", "a+6"], "nu": 48,
+      "prof": [
+        [0, 0.03], [0.86, 0, 0.03], [0.92, 0.06, 0.05], [0.74, 0.26, 0.18], [0.55, 0.6, 0.25], [0.4, 0.98, 0.06],
+        [0, 1]
+      ],
+      "flute": { "n": 9, "a": 0.075, "from": 0.04, "to": 1, "fade": 1.5, "phase": 3.1 },
+      "deform": [["taper", [1, 0.13], 1.5], ["lump", 0.05, 2.2, 5]],
+      "paint": [
+        { "p": "spray", "c": "#ffb765", "at": [0.5, 0.26], "r": 0.62, "a": 0.75 },
+        { "p": "spray", "c": "#ffd28a", "at": [0.5, 0.2], "r": 0.34, "a": 0.8 },
+        { "p": "grid", "c": "a+38", "nu": 14, "nv": 6, "w": 0.014, "slant": true, "dash": true, "a": 0.8 }
+      ]
+    },
+    {
+      "id": "roofCorner", "mirror": true, "shape": "ball", "r": [0.09, 0.075, 0.06], "at": [0.33, 1, -0.05],
+      "rot": [0, 0, -26], "c": "a+6"
+    },
+    {
+      "id": "cave", "shape": "slab", "out": "arch", "size": [1, 0.34], "depth": 0.24, "bevel": 0.06,
+      "at": [0, 0.15, 0.68], "c": "c", "mat": "glow"
+    },
+    {
+      "id": "hem", "shape": "tube",
+      "path": [
+        [-0.8, 0.06, 0.5], [-0.52, 0.22, 0.76], [-0.18, 0.35, 0.84], [0.18, 0.35, 0.84], [0.52, 0.22, 0.76],
+        [0.8, 0.06, 0.5]
+      ],
+      "r": [0.05, 0.075, 0.085, 0.085, 0.075, 0.05], "c": "a+18", "mat": "satin"
+    },
+    {
+      "id": "story", "at": [-0.1, 0.05, 1.06], "rot": [10, 6, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.8, 0.48], "depth": 0.04, "bevel": 0.014,
+          "rot": [-90, 0, 0], "c": "e"
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.36, 0.42], "depth": 0.06, "bevel": 0.016,
+          "rot": [-90, 0, 5], "at": [-0.18, 0.045, 0], "c": "p", "mat": "paper",
+          "paint": [{ "p": "lines", "c": "b", "kind": "print", "n": 5, "a": 0.6 }]
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.36, 0.42], "depth": 0.06, "bevel": 0.016,
+          "rot": [-90, 0, -5], "at": [0.18, 0.045, 0], "c": "p", "mat": "paper",
+          "paint": [{ "p": "icons", "c": "d", "shape": "star", "at": [[0.5, 0.5, 0.24, 0]] }]
+        },
+        {
+          "id": "leafing", "at": [0, 0.07, 0], "rot": [0, 0, -40], "move": ["flap", 12, 0.35, 0, 2],
+          "parts": [
+            {
+              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.34, 0.42], "depth": 0.024, "bevel": 0.008,
+              "rot": [-90, 0, 0], "at": [-0.17, 0, 0], "c": "p", "mat": "paper"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pawL", "at": [-0.46, 0.13, 0.86], "joint": true, "move": ["sway", 5, 0.35],
+      "parts": [
+        { "shape": "ball", "r": [0.13, 0.12, 0.2], "rot": [-14, 26, 0], "c": "d", "mat": "flock" },
+        {
+          "shape": "ball", "r": [0.045, 0.045, 0.08], "at": [0.12, 0.08, 0.1], "rot": [-20, 40, 0], "c": "d",
+          "mat": "flock", "nu": 12, "nv": 8
+        }
+      ]
+    },
+    {
+      "id": "pawR", "at": [0.52, 0.15, 0.86], "joint": true, "move": ["sway", 4, 0.4, 0.4],
+      "parts": [
+        { "shape": "ball", "r": [0.14, 0.13, 0.18], "rot": [0, -24, 0], "c": "d", "mat": "flock" },
+        {
+          "at": [0, 0.1, 0.08], "rot": [0, 18, 68],
+          "parts": [
+            {
+              "shape": "lathe",
+              "prof": [
+                [0, -0.28], [0.07, -0.28, 0.015], [0.07, 0.1, 0.01], [0.13, 0.2, 0.02], [0.13, 0.29, 0.01],
+                [0.1, 0.29]
+              ],
+              "c": "d-6", "mat": "gloss", "bands": [[0.33, 0.42, "b"]], "nu": 20
+            },
+            {
+              "shape": "ball", "r": [0.105, 0.04, 0.105], "at": [0, 0.29, 0], "c": "c", "mat": "glow", "nu": 16,
+              "nv": 6
+            }
+          ]
+        }
+      ]
+    },
+    { "use": "brows", "up": 0.13, "angle": -16, "size": 0.18, "r": 0.03, "c": "b-24" }
+  ],
+  "face": {
+    "y": 0.66, "gap": 0.44, "eye": { "kind": "asleep", "size": 0.21, "ink": "#1c2350", "glow": "#ffcf6a" },
+    "mouth": "yawn", "mouthSize": 0.13, "mouthY": -0.17, "happy": "laugh", "blush": "#ff8fa8", "blushX": 0.35,
+    "blushY": -0.1
+  },
+  "life": { "breath": 1.6, "hop": 0.2, "speed": 0.9 }
+}

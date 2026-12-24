@@ -2,7 +2,6 @@
   "id": "remotter",
   "name": "Remotter",
   "memory": "It was under the cushion. It is always under the cushion.",
-  "detail": 1.2,
   "pal": { "a": "#9a6d50", "b": "#f4dfc4", "c": "#3a3a46", "d": "#ff6b5a" },
   "mat": "flock",
   "yaw": -16,

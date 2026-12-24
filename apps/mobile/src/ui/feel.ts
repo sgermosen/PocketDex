@@ -2,7 +2,11 @@
 import type { SoundId } from '@game/sound-factory/ids';
 import { uiServices } from './bridge.ts';
 
-const answer = (sound: SoundId, touch: 'tick' | 'soft' | 'light' | 'medium' | 'success' | 'warning', volume?: number): void => {
+const answer = (
+  sound: SoundId,
+  touch: 'tick' | 'soft' | 'light' | 'medium' | 'success' | 'warning',
+  volume?: number,
+): void => {
   const services = uiServices();
   if (!services) return;
   services.audio.unlock();

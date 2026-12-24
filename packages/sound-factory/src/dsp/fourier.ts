@@ -15,7 +15,7 @@ function waveOf(n: number): Float64Array {
 }
 
 /** In place, length must be a power of two. */
-export function fft(re: Float64Array, im: Float64Array): void {
+function fft(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   const wave = waveOf(n);
   const quarter = n / 4;
@@ -52,7 +52,7 @@ export function fft(re: Float64Array, im: Float64Array): void {
 }
 
 /** Power per bin of one Hann window that starts at `from`. Samples outside of the buffer count as silence. */
-export function powerAt(buffer: Mono, from: number, size: number): Float64Array {
+function powerAt(buffer: Mono, from: number, size: number): Float64Array {
   const re = new Float64Array(size);
   const im = new Float64Array(size);
   const wave = waveOf(size);
