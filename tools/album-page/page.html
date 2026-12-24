@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{about}}">
+<meta name="description" content="{{about}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#2b2540;--paper:#fff8ec;--night:#231c4a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--night);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+header{position:relative;color:#fff;background:radial-gradient(90% 120% at 50% 105%,#ffb56b 0,#d9668a 28%,#5b3f9c 58%,#231c4a 100%);overflow:hidden;text-align:center;padding:52px 20px 0}
+header h1{font-size:clamp(34px,7vw,64px);max-width:16ch;margin:0 auto;text-shadow:0 3px 0 #0003}
+header p{font-size:clamp(16px,2.2vw,19px);max-width:52ch;margin:14px auto 0}
+.globe{position:relative;width:min(92vw,820px);aspect-ratio:2/1;margin:22px auto -1px}
+.globe::before{content:'';position:absolute;inset:6% 4% -92%;border-radius:50%;background:radial-gradient(circle at 32% 22%,#ffffff8c 0,#ffffff1f 14%,#ffffff0d 45%,#ffe7b733 100%);box-shadow:inset 0 0 60px #fff6,0 0 80px #ffcf8a88}
+.globe img{position:absolute;bottom:0;width:25%;filter:drop-shadow(0 10px 8px #2314)}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#231c4af2;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:9px 16px;border-radius:99px;background:var(--c);text-shadow:0 1px 2px #0007}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ffcf5a;outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 16px 26px;background:var(--night)}
+.tools input,.tools select{height:48px;border:0;border-radius:16px;background:var(--paper);padding:0 16px;font-weight:700}
+.tools input{width:min(100%,360px)}
+section{padding:46px 16px 60px;background:linear-gradient(var(--a),var(--b))}
+section>div{max-width:1180px;margin:auto}
+.title{color:#fff;text-shadow:0 2px 6px #0006;display:grid;gap:6px;max-width:62ch}
+.title h2{font-size:clamp(30px,5vw,50px)}
+.title p{margin:0;font-weight:700}
+.page{margin-top:22px;background:var(--paper);border-radius:28px;padding:22px 14px 26px;box-shadow:0 14px 0 #0002,0 26px 40px #0004;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:18px 8px}
+.sticker{border:0;background:none;padding:0;cursor:pointer;display:grid;justify-items:center;gap:6px}
+.sticker span{display:grid;place-items:center;width:min(100%,124px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff9,transparent 55%),var(--t);border:6px solid #fff;box-shadow:0 5px 12px #2b254040;transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+.sticker:nth-child(3n) span{transform:rotate(3deg)}.sticker:nth-child(4n+1) span{transform:rotate(-3deg)}
+.sticker:hover span,.sticker:focus-visible span{transform:scale(1.07)}
+.sticker img{width:106%;height:106%;object-fit:contain}
+.sticker b{font:800 16px/1.1 'Baloo 2',sans-serif;overflow-wrap:anywhere}
+.sticker i{font-style:normal;font-size:13px;font-weight:700;opacity:.75}
+.sticker.role span{border-color:#ffd257}
+dialog{border:0;padding:0;border-radius:30px;width:min(94vw,880px);max-height:92vh;color:var(--ink);background:var(--paper);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#140f30cc}
+.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.photo{background:radial-gradient(circle at 40% 30%,#fff8,transparent 60%),linear-gradient(var(--a),var(--b));display:grid;place-items:center;padding:18px;position:relative;min-height:300px}
+.photo img{width:min(100%,380px);filter:drop-shadow(0 16px 12px #2b254055)}
+.photo em{position:absolute;left:18px;top:14px;font-style:normal;font-weight:800;color:#fff;text-shadow:0 1px 4px #0009}
+.facts{padding:24px 24px 20px;overflow:auto;display:grid;gap:12px;align-content:start}
+.facts h3{font-size:38px}
+.facts p{margin:0}.facts p b{display:block;font-size:14px;color:#8a4a2f}
+.facts .moment{font-size:18px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 2px #2b254018}
+.ask{background:#ffe7b0;border-radius:18px;padding:12px 16px;font-weight:700}
+.grow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grow button{border:0;background:#fff;border-radius:16px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;min-height:48px;box-shadow:inset 0 0 0 2px #2b254018}
+.grow button[aria-current]{background:#ffe7b0}
+.grow img{width:44px;height:44px}
+.bar{display:flex;gap:8px;justify-content:flex-end;padding:0 24px 20px;background:var(--paper)}
+.bar button{border:0;border-radius:16px;min-height:48px;padding:0 20px;font-weight:800;background:#ece2f7;cursor:pointer}
+.bar button:last-child{background:#5b3f9c;color:#fff}
+.none{color:#fff;text-align:center;padding:40px 20px 80px;margin:0;font-weight:700}
+@media(max-width:680px){.card{grid-template-columns:minmax(0,1fr)}.photo{min-height:0;padding:10px}.photo img{width:min(64vw,250px)}.facts{padding:16px 18px;overflow:visible}.facts h3{font-size:32px}dialog{overflow:auto}.bar{position:sticky;bottom:0;padding:10px 18px 14px}.page{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 8px}.sticker b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>{{headline}}</h1>
+  <p>{{lead}}</p>
+  <div class="globe" id="globe"></div>
+</header>
+<nav id="nav" aria-label="{{title}}"></nav>
+<div class="tools">
+  <input id="find" type="search" placeholder="{{find}}" aria-label="{{find}}">
+  <select id="element" aria-label="{{all}}"><option value="">{{all}}</option></select>
+</div>
+<main id="album"></main>
+<p class="none" id="none" hidden>{{nobody}}</p>
+<dialog id="card" aria-labelledby="name"></dialog>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c !== null));
+  return node;
+};
+const picture = (c, size) => (c.picture ? el('img', { src: `stickers/${c.id}.webp`, alt: '', loading: 'lazy', width: size, height: size }) : el('span', { textContent: '?' }));
+
+fetch('album.json').then((r) => r.json()).then((album) => {
+  const w = album.words;
+  const everyone = album.chapters.flatMap((chapter) => chapter.creatures.map((c) => Object.assign(c, { chapter })));
+  const byId = new Map(everyone.map((c) => [c.id, c]));
+  let shown = everyone;
+
+  const stars = ['snoozle', 'cocoamoo', 'sockrates', 'fortling', 'plumpo'].map((id) => byId.get(id)).filter((c) => c?.picture);
+  stars.forEach((c, i) => {
+    const img = picture(c, 240);
+    img.style.left = `${6 + i * 16}%`;
+    img.style.bottom = `${[0, 9, 2, 10, 0][i]}%`;
+    $('globe').append(img);
+  });
+
+  for (const [id, name] of new Map(everyone.map((c) => [c.element, c.elementName]))) $('element').append(el('option', { value: id, textContent: name }));
+
+  for (const chapter of album.chapters) {
+    const link = el('a', { href: `#${chapter.id}`, textContent: chapter.name });
+    link.style.setProperty('--c', chapter.sky[0]);
+    $('nav').append(link);
+    const page = el('div', { className: 'page' });
+    for (const c of chapter.creatures) {
+      const face = el('span', {}, picture(c, 124));
+      face.style.setProperty('--t', `${c.tint[1]}66`);
+      c.button = el('button', { className: `sticker${c.role ? ' role' : ''}`, type: 'button' }, face, el('b', { textContent: c.name }), el('i', { textContent: c.role ? w[c.role] : `${c.no}` }));
+      c.button.addEventListener('click', () => open(c));
+      page.append(c.button);
+    }
+    const title = el('div', { className: 'title' }, el('h2', { textContent: chapter.name }), el('p', { textContent: `${chapter.festival ? `${w.festival}. ` : ''}${chapter.tagline}` }), el('p', { textContent: chapter.text }));
+    chapter.node = el('section', { id: chapter.id }, el('div', {}, title, page));
+    chapter.node.style.setProperty('--a', chapter.sky[0]);
+    chapter.node.style.setProperty('--b', chapter.sky[1]);
+    $('album').append(chapter.node);
+  }
+
+  const plain = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const filter = () => {
+    const word = plain($('find').value.trim());
+    const element = $('element').value;
+    shown = everyone.filter((c) => (!element || c.element === element) && (!word || plain(`${c.name} ${c.mood} ${c.elementName} ${c.rarity} ${c.moment}`).includes(word)));
+    const keep = new Set(shown);
+    for (const c of everyone) c.button.hidden = !keep.has(c);
+    for (const chapter of album.chapters) chapter.node.hidden = !chapter.creatures.some((c) => keep.has(c));
+    $('none').hidden = shown.length > 0;
+  };
+  $('find').addEventListener('input', filter);
+  $('element').addEventListener('change', filter);
+
+  const line = (label, text) => (text ? el('p', {}, el('b', { textContent: label }), text) : null);
+  const open = (c) => {
+    const family = [];
+    let first = c;
+    while (byId.get(first.from)) first = byId.get(first.from);
+    for (let s = first; s; s = byId.get(s.to)) family.push(s);
+    const grow = el('div', { className: 'grow' }, ...family.map((s) => {
+      const b = el('button', { type: 'button' }, picture(s, 44), s.name);
+      if (s === c) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => open(s));
+      return b;
+    }));
+    const chips = el('div', { className: 'chips' }, ...[c.elementName, `${w.feels}: ${c.mood}`, `${w.ribbon}: ${c.ribbon}`, `${w.treat}: ${c.treat}`, c.when ? `${w.when}: ${c.when}` : '', c.rarity].filter(Boolean).map((x) => el('span', { textContent: x })));
+    const photo = el('div', { className: 'photo' }, el('em', { textContent: `${c.no} · ${c.chapter.name}` }), picture(c, 380));
+    photo.style.setProperty('--a', c.tint[1]);
+    photo.style.setProperty('--b', c.tint[0]);
+    const facts = el('div', { className: 'facts' },
+      el('h3', { id: 'name', textContent: c.name }),
+      el('p', { className: 'moment', textContent: c.moment }),
+      chips,
+      line(w.needs, c.needs.map((n) => n.name).join(' · ')),
+      line(w.mischief, c.mischief),
+      line(w.gift, c.gift),
+      line(w.trick, c.trick),
+      el('div', { className: 'ask', textContent: c.ask }),
+      family.length > 1 ? line(w.family, '') ?? el('p', {}, el('b', { textContent: w.family })) : null,
+      family.length > 1 ? grow : null);
+    const step = (by) => {
+      const list = shown.length ? shown : everyone;
+      return () => open(list[(list.indexOf(c) + by + list.length) % list.length]);
+    };
+    const bar = el('div', { className: 'bar' }, ...[[w.before, step(-1)], [w.after, step(1)], [w.close, () => $('card').close()]].map(([text, act]) => {
+      const b = el('button', { type: 'button', textContent: text });
+      b.addEventListener('click', act);
+      return b;
+    }));
+    $('card').replaceChildren(el('div', { className: 'card' }, photo, facts), bar);
+    if (!$('card').open) $('card').showModal();
+    $('card').scrollTop = 0;
+  };
+  $('card').addEventListener('click', (e) => { if (e.target === $('card')) $('card').close(); });
+});
+}
+</script>
+</body>
+</html>
