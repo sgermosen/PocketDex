@@ -1,8 +1,16 @@
 /** Shows the question of the grown-up gate over everything else. Mounted once by Root.tsx. */
+
+import { languageOf } from '@game/i18n';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BackHandler, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { languageOf } from '@game/i18n';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useDevice } from '../../state/index.ts';
 import { Button } from '../../ui/controls/Button.tsx';
 import { Toy } from '../../ui/controls/Toy.tsx';
@@ -59,7 +67,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
     if (!calm) nudge.value = withSequence(move(-9), move(8), move(-6), move(4), move(0));
   }, [question.round, calm, nudge]);
 
-  const [a, b] = question.factors.map((n) => numberWord(n, languageOf(language)));
+  const sum = question.factors.map((n) => numberWord(n, languageOf(language))).join(' × ');
   const press = (key: string): void => setTyped((old) => (old.length < DIGITS ? old + key : old).replace(/^0+/, ''));
   function check(): void {
     if (grownUpGate.answer(Number(typed))) feel.success();
@@ -67,12 +75,25 @@ function Sheet({ question }: { question: OpenQuestion }) {
   }
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.front]} accessibilityViewIsModal aria-modal testID="grown-up-question">
-      <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, styles.veil]} />
+    <View
+      style={[StyleSheet.absoluteFill, styles.front]}
+      accessibilityViewIsModal
+      aria-modal
+      testID="grown-up-question"
+    >
+      <Animated.View
+        entering={FadeIn.duration(160)}
+        exiting={FadeOut.duration(120)}
+        style={[StyleSheet.absoluteFill, styles.veil]}
+      />
       <View style={styles.middle}>
         <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
           <Ink value={colours.ink}>
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              contentContainerStyle={styles.content}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
               <Icon name="grown-up-gate" size={height < 700 ? 40 : 56} />
               <Words kind="heading" align="center">
                 {t('common.button.askGrownUp')}
@@ -82,12 +103,17 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   {question.reason}
                 </Words>
               ) : null}
-              <View style={styles.sum} accessible accessibilityLabel={`${a} × ${b}`}>
+              <View style={styles.sum} accessible accessibilityLabel={sum}>
                 <Words kind="title" align="center" testID="grown-up-sum">
-                  {a} × {b}
+                  {sum}
                 </Words>
                 <View style={styles.answer} accessibilityLiveRegion="polite">
-                  <Words kind="title" align="center" color={resting ? colours.inkFaint : 'ink'} testID="grown-up-answer">
+                  <Words
+                    kind="title"
+                    align="center"
+                    color={resting ? colours.inkFaint : 'ink'}
+                    testID="grown-up-answer"
+                  >
                     {typed || ' '}
                   </Words>
                 </View>
@@ -101,12 +127,22 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   </View>
                 ))}
                 <View style={styles.row}>
-                  <Key label={t('common.button.remove')} sign="sign-back" onPress={() => setTyped((old) => old.slice(0, -1))} />
+                  <Key
+                    label={t('common.button.remove')}
+                    sign="sign-back"
+                    onPress={() => setTyped((old) => old.slice(0, -1))}
+                  />
                   <Key label="0" onPress={() => press('0')} />
                   <Key label={t('common.button.ok')} sign="sign-check" strong disabled={!typed} onPress={check} />
                 </View>
               </View>
-              <Button label={t('common.button.cancel')} kind="quiet" feeling="back" onPress={() => grownUpGate.cancel()} testID="grown-up-cancel" />
+              <Button
+                label={t('common.button.cancel')}
+                kind="quiet"
+                feeling="back"
+                onPress={() => grownUpGate.cancel()}
+                testID="grown-up-cancel"
+              />
             </ScrollView>
           </Ink>
         </Animated.View>
@@ -125,7 +161,17 @@ interface KeyProps {
 function Key({ label, sign, strong = false, disabled = false, onPress }: KeyProps) {
   const { accent } = useTheme();
   return (
-    <Toy label={label} onPress={onPress} colour={strong ? accent : PAPER_KEY} round={ROUND.medium} thick={4} feeling="step" disabled={disabled} style={styles.key} testID={`grown-up-key-${sign ?? label}`}>
+    <Toy
+      label={label}
+      onPress={onPress}
+      colour={strong ? accent : PAPER_KEY}
+      round={ROUND.medium}
+      thick={4}
+      feeling="step"
+      disabled={disabled}
+      style={styles.key}
+      testID={`grown-up-key-${sign ?? label}`}
+    >
       {sign ? <Icon name={sign} size={26} /> : <Words kind="title">{label}</Words>}
     </Toy>
   );
@@ -147,10 +193,28 @@ const styles = StyleSheet.create({
   front: { zIndex: 1000 },
   veil: { backgroundColor: colours.veil },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.normal },
-  card: { width: '100%', maxWidth: 380, backgroundColor: colours.paper, borderRadius: ROUND.large, borderWidth: 2, borderColor: colours.paperEdge, boxShadow: SHADOW.float },
+  card: {
+    width: '100%',
+    maxWidth: 380,
+    backgroundColor: colours.paper,
+    borderRadius: ROUND.large,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.float,
+  },
   content: { alignItems: 'center', gap: SPACE.small, padding: SPACE.normal },
   sum: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
-  answer: { minWidth: 148, minHeight: 48, justifyContent: 'center', paddingHorizontal: SPACE.normal, borderRadius: ROUND.small, borderWidth: 2, borderColor: colours.paperEdge, backgroundColor: colours.paperLight, boxShadow: SHADOW.pressedIn },
+  answer: {
+    minWidth: 148,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: SPACE.normal,
+    borderRadius: ROUND.small,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.pressedIn,
+  },
   keys: { alignSelf: 'stretch', gap: SPACE.small },
   resting: { opacity: 0.35 },
   row: { flexDirection: 'row', gap: SPACE.small },

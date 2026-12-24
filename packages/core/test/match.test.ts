@@ -164,13 +164,46 @@ describe('a Cheer-Off', () => {
     expect(legalActions(match, 0)).toEqual([]);
   });
 
-  it('takes the team of the player, with hearts and names', () => {
+  it('takes the team of the player with its hearts, but not the names that a child has invented', () => {
     const p = new Play();
     p.run({ type: 'starter.choose', speciesId: 'cozy' });
     p.run({ type: 'creature.rename', uid: p.state.team[0]!, nickname: 'Bob' });
     const setup = soloSetup(p.state, toy.realmById.get('meadow')!.stages[2]!.match!, 'm-match');
-    expect(setup.lanes[0]!.team).toEqual([{ uid: p.state.team[0], speciesId: 'cozy', level: 3, hearts: 1, nickname: 'Bob' }]);
-    expect(createMatch(setup, toy).lanes[0]!.team[0]!.name).toBe('Bob');
+    expect(setup.lanes[0]!.team).toEqual([{ uid: p.state.team[0], speciesId: 'cozy', level: 3, hearts: 1 }]);
+    expect(JSON.stringify(createMatch(setup, toy))).not.toContain('Bob');
+  });
+});
+
+describe('trying again', () => {
+  const guardian = toy.realmById.get('meadow')!.stages.find((s) => s.match?.guardian)!;
+  const after = (tries: number) => {
+    const p = new Play();
+    p.set((s) => void (s.flags[`match:${guardian.id}`] = tries));
+    return createMatch(soloSetup(p.state, guardian.match!, guardian.id), toy).foes.map((f) => f.courage);
+  };
+
+  it('gets a little easier every time, but never too easy', () => {
+    const totals = [0, 1, 2, 3, 4, 5, 50].map((n) => after(n).reduce((sum, x) => sum + x, 0));
+    for (let i = 1; i < 6; i++) expect(totals[i]).toBeLessThan(totals[i - 1]!);
+    expect(totals[6]).toBe(totals[5]);
+    expect(totals[6]! / totals[0]!).toBeCloseTo(B.easiest, 1);
+  });
+
+  it('nobody has to train before the next try: a team that is far too small gets through one day', () => {
+    // three friends of level 24 against the last guardian of the game
+    const three = ['cozy', 'tune', 'frost'];
+    const wins = (tries: number): number => {
+      const tough = Math.max(B.easiest, 1 - tries * B.easierPerTry);
+      let won = 0;
+      for (let seed = 0; seed < 60; seed++) {
+        const setup = setupOf([three], ['zap', 'play'], { level: 24, foeLevel: 31, seed });
+        setup.foes = setup.foes.map((f, i) => ({ ...f, toughness: (i ? 2 : 1) * tough }));
+        if (playOut(setup, 0.45).match.status === 'won') won++;
+      }
+      return won / 60;
+    };
+    expect(wins(0)).toBeLessThan(0.5);
+    expect(wins(5)).toBeGreaterThan(wins(0) + 0.3);
   });
 });
 

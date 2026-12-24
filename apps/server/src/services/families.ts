@@ -135,14 +135,18 @@ export class Families {
 
   // ---------------------------------------------------------------- members and codes
 
-  /** Children and purchases need a grown-up whose address was confirmed. */
-  async needVerified(db: Queryable, playerId: string): Promise<void> {
-    if (this.base.config.emailVerification === 'optional') return;
+  /** Has this grown-up confirmed the address? A child has no address. */
+  async isVerified(db: Queryable, playerId: string): Promise<boolean> {
     const [row] = await db.query<{ verified: boolean }>(
       'SELECT verified_at IS NOT NULL AS verified FROM accounts WHERE player_id = $1',
       [playerId],
     );
-    if (!row?.verified) throw refuse('emailUnverified');
+    return !!row && (row.verified || this.base.config.emailVerification === 'optional');
+  }
+
+  /** Children, purchases and the live map need a grown-up whose address was confirmed. */
+  async needVerified(db: Queryable, playerId: string): Promise<void> {
+    if (!(await this.isVerified(db, playerId))) throw refuse('emailUnverified');
   }
 
   /** Throws when there is no free place for another member with this role. */
@@ -253,6 +257,7 @@ export class Families {
       const rows = await this.players.lockFamily(t, session.familyId);
       const target = rows.find((r) => r.id === playerId);
       if (!target) throw refuse('notFound');
+      if (own.modes?.gps && !target.state.safety.modes.gps) await this.needVerified(t, session.playerId);
       if (Object.keys(own).length) this.players.give(target, { type: 'safety.update', patch: own });
       await this.saveMirrored(t, rows, family);
       return target.state.safety;

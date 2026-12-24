@@ -117,7 +117,7 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 - `trades`: two hands with a creature each. Both see the same screen. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
 - `friends`: code of six characters, picture of who asks, waiting for the grown-ups. No search, no list of strangers.
 - `festival`: a poster with its little story, a path of five tasks, its four creatures, the dates and *"Comes back every year"*.
-- `quests`: today's three, one for two, the family one. Done ones ring like a small bell.
+- `quests`: three that wait, one for two, the button card with its three stitches, the family one. A small arrow swaps one that does not fit. Done ones ring like a small bell. No clock and no word like "today".
 
 ## 11. Grown-ups · `parents` and everything behind it
 

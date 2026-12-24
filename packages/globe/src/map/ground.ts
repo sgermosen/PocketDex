@@ -1,9 +1,9 @@
 /** Fast answers about one spot of the map: water, house, park, road? Built once per map and kept with it. */
 import type { RoadClass, Vec2 } from '@game/core';
-import type { GlobeMap } from '../types.ts';
 import { Buckets } from '../geometry/buckets.ts';
-import { distanceToSegment, shareOnSegment } from '../geometry/lines.ts';
+import { distanceToSegment, hypot, shareOnSegment } from '../geometry/lines.ts';
 import { contains } from '../geometry/rings.ts';
+import type { GlobeMap } from '../types.ts';
 
 /** Half the width of the carriageway or path as the map shows it. */
 export const ROAD_HALF_M: Record<RoadClass, number> = { major: 5, street: 3.4, path: 1.4 };
@@ -42,15 +42,25 @@ function piecesOf(map: GlobeMap): RoadPieces {
   map.roads.forEach((r, road) => {
     for (let i = 2; i < r.p.length; i += 2) {
       const [ax, ay, bx, by] = [r.p[i - 2]!, r.p[i - 1]!, r.p[i]!, r.p[i + 1]!];
-      const parts = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / (BUCKET_M * 1.5)));
+      const parts = Math.max(1, Math.ceil(hypot(bx - ax, by - ay) / (BUCKET_M * 1.5)));
       for (let k = 0; k < parts; k++) {
         const [s, t] = [k / parts, (k + 1) / parts];
-        list.push(ax + (bx - ax) * s, ay + (by - ay) * s, ax + (bx - ax) * t, ay + (by - ay) * t, CLASSES.indexOf(r.c), road);
+        list.push(
+          ax + (bx - ax) * s,
+          ay + (by - ay) * s,
+          ax + (bx - ax) * t,
+          ay + (by - ay) * t,
+          CLASSES.indexOf(r.c),
+          road,
+        );
       }
     }
   });
   const count = list.length / 6;
-  const pick = (k: number) => (_: unknown, i: number): number => list[i * 6 + k]!;
+  const pick =
+    (k: number) =>
+    (_: unknown, i: number): number =>
+      list[i * 6 + k]!;
   const size = { length: count };
   return {
     count,
@@ -75,7 +85,8 @@ export class Areas {
 
   constructor(rings: readonly number[][], half: number) {
     const list: number[] = [];
-    for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) list.push(r[j]!, r[j + 1]!, r[i]!, r[i + 1]!);
+    for (const r of rings)
+      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) list.push(r[j]!, r[j + 1]!, r[i]!, r[i + 1]!);
     const e = Float64Array.from(list);
     this.edges = e;
     this.count = e.length / 4;
@@ -204,7 +215,7 @@ export class Ground {
     this.roads.near(x - max, y - max, x + max, y + max, (i) => {
       if (!wanted(CLASSES[p.cls[i]!]!)) return;
       const t = shareOnSegment(x, y, p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!);
-      const d = Math.hypot(x - p.ax[i]! - t * (p.bx[i]! - p.ax[i]!), y - p.ay[i]! - t * (p.by[i]! - p.ay[i]!));
+      const d = hypot(x - p.ax[i]! - t * (p.bx[i]! - p.ax[i]!), y - p.ay[i]! - t * (p.by[i]! - p.ay[i]!));
       if (d < best || (d === best && at < 0)) {
         best = d;
         at = i;
@@ -214,8 +225,16 @@ export class Ground {
     if (at < 0) return null;
     const dx = p.bx[at]! - p.ax[at]!;
     const dy = p.by[at]! - p.ay[at]!;
-    const l = Math.hypot(dx, dy) || 1;
-    return { c: CLASSES[p.cls[at]!]!, road: p.road[at]!, x: p.ax[at]! + dx * share, y: p.ay[at]! + dy * share, ux: dx / l, uy: dy / l, distance: best };
+    const l = hypot(dx, dy) || 1;
+    return {
+      c: CLASSES[p.cls[at]!]!,
+      road: p.road[at]!,
+      x: p.ax[at]! + dx * share,
+      y: p.ay[at]! + dy * share,
+      ux: dx / l,
+      uy: dy / l,
+      distance: best,
+    };
   }
 
   /** Is this on the carriageway of a street or major road, or closer to it than `margin`? */
@@ -235,7 +254,13 @@ export class Ground {
     const b = this.houseBoxes;
     let hit = false;
     this.houses.near(x - margin, y - margin, x + margin, y + margin, (i) => {
-      if (x < b[i * 4]! - margin || y < b[i * 4 + 1]! - margin || x > b[i * 4 + 2]! + margin || y > b[i * 4 + 3]! + margin) return false;
+      if (
+        x < b[i * 4]! - margin ||
+        y < b[i * 4 + 1]! - margin ||
+        x > b[i * 4 + 2]! + margin ||
+        y > b[i * 4 + 3]! + margin
+      )
+        return false;
       const ring = this.map.buildings[i]!.p;
       hit = contains(ring, x, y);
       for (let k = 0, j = ring.length - 2; margin > 0 && !hit && k < ring.length; j = k, k += 2) {
@@ -248,14 +273,14 @@ export class Ground {
 
   /** A figure may be here: inside the globe, not in a house, not in the water unless on a bridge. */
   walkable(x: number, y: number): boolean {
-    if (Math.hypot(x, y) > this.radiusM || this.inHouse(x, y, 0)) return false;
+    if (hypot(x, y) > this.radiusM || this.inHouse(x, y, 0)) return false;
     return !this.water.inside(x, y) || this.onRoad(x, y, 0.6, () => true);
   }
 
   /** A creature or a well may stand here: walkable, dry, and not on a street. */
   standable(x: number, y: number, houseMargin = 1): boolean {
     return (
-      Math.hypot(x, y) <= this.radiusM - 4 &&
+      hypot(x, y) <= this.radiusM - 4 &&
       !this.inHouse(x, y, houseMargin) &&
       !this.water.inside(x, y) &&
       !this.onRoad(x, y, 0.8)
@@ -264,7 +289,7 @@ export class Ground {
 
   /** Does the straight way cross a road that children must not cross alone? */
   crossesMajor(ax: number, ay: number, bx: number, by: number): boolean {
-    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+    const steps = Math.max(1, Math.ceil(hypot(bx - ax, by - ay) / 3));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       if (this.onRoad(ax + (bx - ax) * t, ay + (by - ay) * t, -1.5, (c) => c === 'major')) return true;

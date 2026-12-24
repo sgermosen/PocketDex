@@ -338,7 +338,7 @@ export interface QuestDef {
   text: string;
   objective: Objective;
   rewards: Grant[];
-  /** daily quests pick one of each tier. */
+  /** The board for the next walk has one of each of the first four. Family quests come one after the other, in this order. */
   tier: 'walk' | 'purify' | 'care' | 'together' | 'family' | 'event';
   /** Place on the festival's path. All of them count at the same time; the last one leads to the festival legend. */
   order?: number;

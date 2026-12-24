@@ -134,7 +134,7 @@ restriction, data portability and objection (Art. 15 to 21 GDPR).
 You are not happy with our answer? You can complain to a data protection authority:
 
 - our authority: {{SUPERVISORY_AUTHORITY}}
-- European Union: the authority of your country ([list](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en))
+- European Union: the authority of your country ([list](https://www.edpb.europa.eu/about-edpb/our-members_en))
 - United Kingdom: [ICO](https://ico.org.uk/make-a-complaint/). Please write to us first: we confirm every complaint within 30 days and tell you the result
 - United States: [FTC](https://reportfraud.ftc.gov/)
 

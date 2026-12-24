@@ -12,7 +12,8 @@ type Tools = Array<React.ComponentType>;
 function testTools(): Tools {
   const tools: Tools = [];
   if (__DEV__ || process.env.EXPO_PUBLIC_HARNESS === '1' || process.env.EXPO_PUBLIC_STORE === 'sandbox') {
-    if (config.store === 'sandbox') tools.push((require('./debug/SandboxSheet.tsx') as typeof import('./debug/SandboxSheet.tsx')).SandboxSheet);
+    if (config.store === 'sandbox')
+      tools.push((require('./debug/SandboxSheet.tsx') as typeof import('./debug/SandboxSheet.tsx')).SandboxSheet);
   }
   if (process.env.EXPO_PUBLIC_HARNESS === '1') {
     (require('./debug/controls.ts') as typeof import('./debug/controls.ts')).installControls();

@@ -61,10 +61,11 @@ export class JobRunner {
     const round = (this.round ?? Promise.resolve()).then(async () => {
       for (const job of this.jobs) if (!this.stopping) await this.runWhenDue(job);
     });
-    this.round = round.finally(() => {
-      this.round = undefined;
+    const mine: Promise<void> = round.finally(() => {
+      if (this.round === mine) this.round = undefined;
     });
-    return this.round;
+    this.round = mine;
+    return mine;
   }
 
   private async runWhenDue(job: Job): Promise<void> {

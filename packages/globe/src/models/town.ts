@@ -1,19 +1,21 @@
 /** The buildings of one chunk and their soft shadows. */
-import type { Detail } from '../types.ts';
+
+import type { Vec2 } from '@game/core';
+import { hash32 } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
+import { centreOf, orientedBox, signedArea } from '../geometry/rings.ts';
 import type { Ground } from '../map/ground.ts';
+import { heightOn } from '../map/relief.ts';
+import type { Detail } from '../types.ts';
 import type { Colour } from './colour.ts';
+import { tone } from './colour.ts';
+import { costOf, drawHouse, isCottage } from './house.ts';
 import type { Layers } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
 import type { ChunkPlan } from './plan.ts';
-import type { HouseMeshes, HouseSite } from './toy.ts';
-import type { Vec2 } from '@game/core';
-import { hash32 } from '@game/core';
-import { centreOf, orientedBox, signedArea } from '../geometry/rings.ts';
-import { heightOn } from '../map/relief.ts';
-import { tone } from './colour.ts';
-import { costOf, drawHouse, isCottage } from './house.ts';
 import { CHUNK_M } from './plan.ts';
+import type { HouseMeshes, HouseSite } from './toy.ts';
 
 /** So many houses in one step of the generator. */
 const HOUSES_PER_STEP: Record<Detail, number> = { 0: 6, 1: 16, 2: 40 };
@@ -60,7 +62,12 @@ function clearOfStreets(p: number[], cx: number, cy: number, l: Layers): number[
     for (let i = 0; i < q.length; i += 2) {
       const [x, y] = [q[i]!, q[i + 1]!];
       const [mx, my] = [(x + q[(i + 2) % q.length]!) / 2, (y + q[(i + 3) % q.length]!) / 2];
-      worst = Math.max(worst, l.grid.sample(l.street, x, y), l.grid.sample(l.street, mx, my), l.grid.sample(l.trail, x, y) - 0.3);
+      worst = Math.max(
+        worst,
+        l.grid.sample(l.street, x, y),
+        l.grid.sample(l.street, mx, my),
+        l.grid.sample(l.trail, x, y) - 0.3,
+      );
     }
     if (worst < -0.7) return q;
     // a long building beside a widened street only loses its shadow
@@ -73,7 +80,15 @@ function clearOfStreets(p: number[], cx: number, cy: number, l: Layers): number[
  * Draws as many houses as fit into `room` triangles: the largest ones always, the closest ones with all details.
  * Returns whether all of them got their details.
  */
-export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], p: Palette, l: Layers, room: number, focus: Vec2): Generator<void, boolean> {
+export function* drawTown(
+  to: HouseMeshes,
+  plan: ChunkPlan,
+  sites: HouseSite[],
+  p: Palette,
+  l: Layers,
+  room: number,
+  focus: Vec2,
+): Generator<void, boolean> {
   const { detail } = plan;
   const plain: Detail = detail === 0 ? 1 : detail;
   let left = room;
@@ -84,7 +99,7 @@ export function* drawTown(to: HouseMeshes, plan: ChunkPlan, sites: HouseSite[], 
     left -= cost;
     drawn.push(site);
   }
-  const away = (s: HouseSite): number => Math.hypot(s.box.cx - focus.x, s.box.cy - focus.y);
+  const away = (s: HouseSite): number => hypot(s.box.cx - focus.x, s.box.cy - focus.y);
   drawn.sort((a, b) => away(a) - away(b));
   let done = 0;
   let complete = drawn.length === sites.length;
@@ -112,17 +127,25 @@ function contactShadow(mesh: Mesh, site: HouseSite, l: Layers, soil: Colour): vo
     const [j, k] = [(i + n - 1) % n, (i + 1) % n];
     const [bx, by] = [p[i * 2]!, p[i * 2 + 1]!];
     const [ax, ay, dx, dy] = [bx - p[j * 2]!, by - p[j * 2 + 1]!, p[k * 2]! - bx, p[k * 2 + 1]! - by];
-    const [l1, l2] = [Math.hypot(ax, ay) || 1, Math.hypot(dx, dy) || 1];
+    const [l1, l2] = [hypot(ax, ay) || 1, hypot(dx, dy) || 1];
     const [ox, oy] = [ay / l1 + dy / l2, -ax / l1 - dx / l2];
-    const o = Math.hypot(ox, oy) || 1;
+    const o = hypot(ox, oy) || 1;
     const far = 2.3;
     // the hem must stay on the land: it would cut through streets and cushions
-    const reach = [far, far * 0.5, far * 0.2].find((r) => l.grid.sample(l.land, bx + (ox / o) * r, by + (oy / o) * r) > 0.15);
+    const reach = [far, far * 0.5, far * 0.2].find(
+      (r) => l.grid.sample(l.land, bx + (ox / o) * r, by + (oy / o) * r) > 0.15,
+    );
     if (reach === undefined) return;
     ring.push([bx + (ox / o) * reach, by + (oy / o) * reach]);
   }
   const dark = tone(soil, -0.17, 1.1);
-  const v = ring.map(([x, y], i) => [mesh.vertex(p[i * 2]!, p[i * 2 + 1]!, site.z + 0.14, 0, 0, 1, dark), mesh.vertex(x, y, site.z - 0.05, 0, 0, 1, soil)] as const);
+  const v = ring.map(
+    ([x, y], i) =>
+      [
+        mesh.vertex(p[i * 2]!, p[i * 2 + 1]!, site.z + 0.14, 0, 0, 1, dark),
+        mesh.vertex(x, y, site.z - 0.05, 0, 0, 1, soil),
+      ] as const,
+  );
   for (let i = 0; i < n; i++) {
     const [a, b] = [v[i]!, v[(i + 1) % n]!];
     mesh.quad(a[0], a[1], b[1], b[0]);

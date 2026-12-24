@@ -34,27 +34,28 @@ function woodTap(hertz: number, random: Random): Mono {
   return out;
 }
 
-/** Buttons are the coins of the game. They live in a jam jar. */
+/** Buttons are the coins of the game. They live in a jam jar: thick glass, half full, so it clinks more than it rings. */
 function buttonInJar(random: Random, loud: number): Mono {
   const out = mono(0.6);
-  const jar = random.between(2150, 2500);
+  const jar = random.between(1540, 1860);
   ring(
     out,
     [
-      { hertz: jar, level: 0.2 * loud, ring: 0.32 },
-      { hertz: jar * 1.93, level: 0.13 * loud, ring: 0.2 },
-      { hertz: jar * 2.87, level: 0.07 * loud, ring: 0.12 },
+      { hertz: jar, level: 0.15 * loud, ring: 0.24 },
+      { hertz: jar * 1.93, level: 0.06 * loud, ring: 0.13 },
+      { hertz: jar * 2.87, level: 0.03 * loud, ring: 0.08 },
+    ],
+    0.0005,
+  );
+  const button = random.between(780, 1250);
+  ring(
+    out,
+    [
+      { hertz: button, level: 0.36 * loud, ring: 0.04 },
+      { hertz: button * 2.4, level: 0.1 * loud, ring: 0.02 },
+      { hertz: 420, level: 0.2 * loud, ring: 0.03 },
     ],
     0.0004,
-  );
-  const button = random.between(1050, 1700);
-  ring(
-    out,
-    [
-      { hertz: button, level: 0.24 * loud, ring: 0.035 },
-      { hertz: button * 2.4, level: 0.12 * loud, ring: 0.02 },
-    ],
-    0.0003,
   );
   return out;
 }
@@ -174,8 +175,8 @@ export const interfaceSounds = {
       );
     return canvas
       .put(
-        crackle(0.4, (t) => 120 * Math.exp(-t / 0.1), random, 2500, 6500, 0.008),
-        -10,
+        crackle(0.4, (t) => 120 * Math.exp(-t / 0.1), random, 1800, 5200, 0.008),
+        -13,
         0.05,
       )
       .room('near', 0.2)

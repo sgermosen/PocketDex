@@ -9,6 +9,13 @@
   color: var(--ink-3);
 }
 
+/* What was done says already whether it was a player or an order. */
+@media (max-width: 860px) {
+  .about-kind {
+    display: none;
+  }
+}
+
 .role-choice {
   display: flex;
   flex-direction: column;

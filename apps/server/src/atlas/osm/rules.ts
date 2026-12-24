@@ -7,15 +7,12 @@ import type { RoadClass, SpotKind } from '@game/core';
 import type { Tags } from './types.ts';
 
 const lists = new Map<string, ReadonlySet<string>>();
-/** Is the value one of the words in the list? */
+/** Is one of the values ("a;b" means both) one of the words in the list? */
 function oneOf(value: string | undefined, words: string): boolean {
-  if (value === undefined) return false;
-  let list = lists.get(words);
-  if (!list) {
-    list = new Set(words.split(' '));
-    lists.set(words, list);
-  }
-  return list.has(value);
+  if (!value) return false;
+  const list = lists.get(words) ?? new Set(words.split(' '));
+  lists.set(words, list);
+  return list.has(value) || (value.includes(';') && value.split(';').some((v) => list.has(v.trim())));
 }
 
 const OPEN = 'yes designated permissive public official';
@@ -27,8 +24,17 @@ const isOpen = (tags: Tags): boolean =>
   oneOf(tags.foot, OPEN) || (!oneOf(tags.access, CLOSED) && !oneOf(tags.foot, `${CLOSED} discouraged`));
 const isInvited = (tags: Tags): boolean => oneOf(tags.access, OPEN) || oneOf(tags.foot, OPEN);
 
-const BIG_ROADS =
+const isUnderground = (tags: Tags): boolean =>
+  oneOf(tags.tunnel, 'yes culvert flooded') || tags.location === 'underground' || Boolean(tags.level?.startsWith('-'));
+
+// The question for the server (query.ts) is made from the same lists as the rules.
+export const BIG_ROADS =
   'motorway motorway_link trunk trunk_link primary primary_link secondary secondary_link busway bus_guideway raceway';
+export const STREETS = 'tertiary tertiary_link unclassified residential living_street service road';
+export const PATHS = 'footway pedestrian path steps track';
+/** Made for somebody else: a child may only use them when the map says so. */
+export const PATHS_FOR_OTHERS = 'cycleway bridleway';
+export const TRACKS = 'rail light_rail narrow_gauge subway tram funicular';
 const SIDEWALK = 'both left right yes separate';
 
 /** Speed limit in km/h, as far as the map knows it. */
@@ -51,19 +57,21 @@ export function speedLimit(tags: Tags): number | undefined {
  */
 export function roadClass(tags: Tags): RoadClass | undefined {
   const { highway } = tags;
-  if (!highway || oneOf(tags.tunnel, 'yes culvert') || oneOf(tags.indoor, 'yes corridor room')) return undefined;
-  if (oneOf(highway, BIG_ROADS)) return 'major';
-  const isStreet = oneOf(highway, 'tertiary tertiary_link unclassified residential living_street service road');
-  if (isStreet) return streetClass(highway, tags);
-  return isPath(highway, tags) ? 'path' : undefined;
+  if (isUnderground(tags) || oneOf(tags.indoor, 'yes corridor room')) return undefined;
+  // railways and trams as well: nobody waits near them, and nobody calls a child from the other side
+  if (oneOf(highway, BIG_ROADS) || oneOf(tags.railway, TRACKS)) return 'major';
+  if (highway && oneOf(highway, STREETS)) return streetClass(highway, tags);
+  return highway && isPath(highway, tags) ? 'path' : undefined;
 }
 
 function streetClass(highway: string, tags: Tags): RoadClass | undefined {
-  if (highway === 'service' && oneOf(tags.service, 'driveway parking_aisle drive-through emergency_access bus')) {
-    return undefined;
+  if (highway === 'service') {
+    if (oneOf(tags.service, 'driveway parking_aisle drive-through emergency_access bus')) return undefined;
+    // most of these lead over somebody's yard, so there must be a sign that everybody may come
+    if (tags.service !== 'alley' && !tags.name && !isInvited(tags)) return undefined;
   }
   if (!isOpen(tags)) return oneOf(tags.foot, 'no discouraged') && !oneOf(tags.access, CLOSED) ? 'major' : undefined;
-  if (tags.motorroad === 'yes') return 'major';
+  if (tags.motorroad === 'yes' || isRoundabout(tags)) return 'major';
   const speed = speedLimit(tags);
   if (speed !== undefined && speed > 50) return 'major';
   if (oneOf(highway, 'residential living_street service')) return 'street';
@@ -78,33 +86,77 @@ function isPath(highway: string, tags: Tags): boolean {
   if (!isOpen(tags) || oneOf(tags.ford, 'yes stepping_stones') || tags.informal === 'yes') return false;
   if (tags.conveying && tags.conveying !== 'no') return false;
   // a zebra crossing is a way, but nothing should wait for a child in the middle of the road
-  if ([tags.footway, tags.path, tags.cycleway].includes('crossing')) return false;
-  if (tags.sac_scale && tags.sac_scale !== 'hiking') return false;
+  if ([tags.footway, tags.path, tags.cycleway].some((kind) => oneOf(kind, 'crossing traffic_island'))) return false;
+  if (tags.crossing && tags.crossing !== 'no') return false;
+  // narrow, and water on both sides
+  if (tags.man_made === 'pier' || tags.floating === 'yes') return false;
+  if (tags.hazard || (tags.sac_scale && tags.sac_scale !== 'hiking')) return false;
   if (oneOf(tags.trail_visibility, 'bad horrible no')) return false;
-  if (oneOf(highway, 'footway pedestrian path steps track')) return true;
-  return oneOf(highway, 'cycleway bridleway') && oneOf(tags.foot, OPEN);
+  return oneOf(highway, PATHS) || (oneOf(highway, PATHS_FOR_OTHERS) && oneOf(tags.foot, OPEN));
 }
+
+/**
+ * The map only says that the street is not an important one. Between houses such a street is quiet; outside of towns it
+ * is fast and has no sidewalk.
+ */
+export const isUnclear = (tags: Tags): boolean =>
+  tags.highway === 'unclassified' &&
+  tags.sidewalk !== 'no' &&
+  speedLimit(tags) === undefined &&
+  roadClass(tags) === 'major' &&
+  roadClass({ ...tags, lit: 'yes' }) === 'street';
+
+/** A road or path that is there, but not for everybody. */
+export const isPrivateWay = (tags: Tags): boolean => Boolean(tags.highway) && !isOpen(tags);
+
+export const GATES = 'gate lift_gate swing_gate sliding_gate wicket_gate kissing_gate turnstile door entrance';
+export const isLockedGate = (tags: Tags): boolean =>
+  oneOf(tags.barrier, GATES) && (tags.locked === 'yes' || !isOpen(tags));
 
 /** The least important lines go first when a pack gets too big. */
 export const isSidewalk = (tags: Tags): boolean => tags.footway === 'sidewalk' || tags.path === 'sidewalk';
 
-export const isRailway = (tags: Tags): boolean =>
-  oneOf(tags.railway, 'rail light_rail narrow_gauge subway') && !oneOf(tags.tunnel, 'yes');
+/** Nothing waits on the island in the middle. A round path in a park is no danger. */
+export const isRoundabout = (tags: Tags): boolean =>
+  oneOf(tags.junction, 'roundabout circular') && (oneOf(tags.highway, BIG_ROADS) || oneOf(tags.highway, STREETS));
 
-/** Ground where nobody should look for creatures: closed, dangerous, or a place for quiet. */
+/** Ground where nobody should look for creatures: closed, dangerous, or a place for quiet. true = any value. */
+export const CLOSED_GROUND: Readonly<Record<string, string | true>> = {
+  aeroway: 'aerodrome heliport helipad runway taxiway apron',
+  amenity:
+    'school kindergarten childcare prison police fire_station embassy grave_yard hospital clinic nursing_home social_facility parking bus_station fuel animal_shelter animal_boarding',
+  attraction: 'animal',
+  landuse:
+    'military industrial railway port harbour garages depot construction brownfield quarry landfill cemetery farmyard',
+  leisure: 'sports_centre stadium water_park marina golf_course shooting_ground horse_riding dog_park',
+  man_made: 'works wastewater_plant',
+  military: true,
+  office: 'diplomatic',
+  power: 'plant substation',
+  tourism: 'zoo theme_park camp_site caravan_site',
+  zoo: true,
+};
+const closedGround = Object.entries(CLOSED_GROUND);
+
 export function isClosedGround(tags: Tags): boolean {
-  if (tags.military || tags.aeroway === 'aerodrome') return true;
-  if (oneOf(tags.landuse, 'military industrial railway construction quarry landfill cemetery farmyard depot'))
-    return true;
-  if (oneOf(tags.amenity, 'school kindergarten childcare prison grave_yard hospital clinic police fire_station'))
-    return true;
-  if (oneOf(tags.power, 'plant substation') || oneOf(tags.man_made, 'works wastewater_plant')) return true;
-  return oneOf(tags.leisure, 'golf_course shooting_ground');
+  // the park above an underground car park is as good as any other
+  if (tags.amenity === 'parking' && (tags.parking ?? 'surface') !== 'surface') return false;
+  return closedGround.some(([key, words]) => (words === true ? Boolean(tags[key]) : oneOf(tags[key], words)));
 }
+
+/**
+ * Often the map knows only the place of a school or a kindergarten, not its ground. Their playground is then on the map
+ * like any other one.
+ */
+export const SCHOOLS = 'school kindergarten childcare';
+export const isSchool = (tags: Tags): boolean => oneOf(tags.amenity, SCHOOLS);
+
+/** Only the paths through it are good to walk on. */
+export const isMarsh = (tags: Tags): boolean => oneOf(tags.natural, 'wetland mud');
 
 /** Green that everybody may enter. Gardens need a name or an invitation, because most of them are private. */
 export function isPublicGreen(tags: Tags): boolean {
-  if (!isOpen(tags) || tags.fee === 'yes' || tags['garden:type'] === 'residential') return false;
+  if (!isOpen(tags) || tags.fee === 'yes' || oneOf(tags['garden:type'], 'residential community')) return false;
   if (oneOf(tags.leisure, 'park common recreation_ground playground')) return true;
   if (oneOf(tags.landuse, 'recreation_ground village_green')) return true;
   return tags.leisure === 'garden' && (isInvited(tags) || Boolean(tags.name));
@@ -112,19 +164,19 @@ export function isPublicGreen(tags: Tags): boolean {
 
 export const isWater = (tags: Tags): boolean =>
   (tags.natural === 'water' || oneOf(tags.landuse, 'reservoir basin') || oneOf(tags.waterway, 'riverbank dock')) &&
-  !oneOf(tags.intermittent, 'yes') &&
-  !oneOf(tags.location, 'underground');
+  tags.intermittent !== 'yes' &&
+  !isUnderground(tags);
 
 /** Width in metres of a river that is only drawn as a line. */
 export function streamWidth(tags: Tags): number | undefined {
   const usual = { river: 14, canal: 10, stream: 3 }[tags.waterway ?? ''];
-  if (!usual || oneOf(tags.tunnel, 'yes culvert') || oneOf(tags.intermittent, 'yes')) return undefined;
+  if (!usual || isUnderground(tags) || tags.intermittent === 'yes') return undefined;
   const known = Number.parseFloat(tags.width ?? '');
   return known >= 1 && known <= 300 ? Math.max(3, known) : usual;
 }
 
 export const isBuilding = (tags: Tags): boolean =>
-  Boolean(tags.building) && !oneOf(tags.building, 'no roof ruins') && !oneOf(tags.location, 'underground');
+  Boolean(tags.building) && !oneOf(tags.building, 'no roof ruins') && !isUnderground(tags);
 
 const USUAL_HEIGHT: Readonly<Record<string, number>> = {
   garage: 3,

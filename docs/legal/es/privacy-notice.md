@@ -136,7 +136,7 @@ supresión, limitación, portabilidad y oposición (art. 15 a 21 del RGPD).
 ¿No te convence nuestra respuesta? Puedes reclamar ante una autoridad de protección de datos:
 
 - nuestra autoridad: {{SUPERVISORY_AUTHORITY}}
-- Unión Europea: la autoridad de tu país ([lista](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en)); en España, la [AEPD](https://www.aepd.es)
+- Unión Europea: la autoridad de tu país ([lista](https://www.edpb.europa.eu/about-edpb/our-members_en)); en España, la [AEPD](https://www.aepd.es)
 - Reino Unido: [ICO](https://ico.org.uk/make-a-complaint/). Escríbenos antes a nosotros: confirmamos cada queja en 30 días y te contamos el resultado
 - Estados Unidos: [FTC](https://reportfraud.ftc.gov/)
 

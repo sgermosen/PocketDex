@@ -82,7 +82,7 @@ export function latticeCells(origin: LatLng, center: Vec2, radiusM: number, spac
 }
 
 /**
- * Region packs that cover a globe: web-mercator tiles at zoom 12 (50-95 km2). They are this big on
+ * Region packs that cover a globe: web-mercator tiles at zoom 12 (95 km2 at the equator, 43 in Munich, 24 in Oslo). They are this big on
  * purpose, so that downloading one never tells the server where the family is.
  */
 export function atlasPacks(center: LatLng, radiusM: number, zoom = 12): string[] {

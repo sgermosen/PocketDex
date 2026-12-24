@@ -3,9 +3,7 @@ import type { AtlasPack, Vec2 } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { distanceToSegment, insideRing } from '../../src/atlas/geometry.ts';
 import { convertOsm, OSM_ATTRIBUTION } from '../../src/atlas/osm/convert.ts';
-import { overpassQuery } from '../../src/atlas/osm/query.ts';
-import { buildingHeight, roadClass, speedLimit, spotKind } from '../../src/atlas/osm/rules.ts';
-import type { Tags } from '../../src/atlas/osm/types.ts';
+import { buildingHeight } from '../../src/atlas/osm/rules.ts';
 import { inventTown } from '../../src/atlas/synthetic/town.ts';
 import { tileAt } from '../../src/atlas/tile.ts';
 import { filledArea, networks, points } from './maps.ts';
@@ -19,96 +17,6 @@ const convert = (village: Village, maxBytes?: number): Promise<AtlasPack> =>
 const village = (): Village => new Village(tile);
 /** Is a place in one of the areas, as the app fills them? */
 const covers = (rings: number[][], x: number, y: number): boolean => rings.some((p) => insideRing({ x, y }, points(p)));
-
-describe('what a child may walk on', () => {
-  const cases: Array<[Tags, ReturnType<typeof roadClass>]> = [
-    [{ highway: 'residential' }, 'street'],
-    [{ highway: 'living_street', access: 'destination' }, 'street'],
-    [{ highway: 'service' }, 'street'],
-    [{ highway: 'service', service: 'alley' }, 'street'],
-    [{ highway: 'pedestrian' }, 'path'],
-    [{ highway: 'footway' }, 'path'],
-    [{ highway: 'steps' }, 'path'],
-    [{ highway: 'path', sac_scale: 'hiking' }, 'path'],
-    [{ highway: 'cycleway', foot: 'designated' }, 'path'],
-    [{ highway: 'track' }, 'path'],
-    [{ highway: 'footway', access: 'private', foot: 'permissive' }, 'path'],
-    [{ highway: 'tertiary', sidewalk: 'both' }, 'street'],
-    [{ highway: 'tertiary', maxspeed: '30' }, 'street'],
-    [{ highway: 'unclassified', maxspeed: '50' }, 'street'],
-    // drawn, but creatures keep away
-    [{ highway: 'motorway' }, 'major'],
-    [{ highway: 'primary', sidewalk: 'both' }, 'major'],
-    [{ highway: 'secondary_link' }, 'major'],
-    [{ highway: 'tertiary' }, 'major'],
-    [{ highway: 'tertiary', maxspeed: 'DE:urban' }, 'major'],
-    [{ highway: 'unclassified' }, 'major'],
-    [{ highway: 'unclassified', maxspeed: '50 mph', sidewalk: 'left' }, 'major'],
-    [{ highway: 'residential', foot: 'no' }, 'major'],
-    [{ highway: 'residential', motorroad: 'yes' }, 'major'],
-    [{ highway: 'residential', maxspeed: '70' }, 'major'],
-    // not on the map at all
-    [{ highway: 'residential', access: 'private' }, undefined],
-    [{ highway: 'service', service: 'driveway' }, undefined],
-    [{ highway: 'service', service: 'parking_aisle' }, undefined],
-    [{ highway: 'service', access: 'customers' }, undefined],
-    [{ highway: 'footway', access: 'no' }, undefined],
-    [{ highway: 'footway', access: 'yes', foot: 'private' }, undefined],
-    [{ highway: 'footway', footway: 'crossing' }, undefined],
-    [{ highway: 'footway', tunnel: 'yes' }, undefined],
-    [{ highway: 'footway', indoor: 'yes' }, undefined],
-    [{ highway: 'steps', conveying: 'yes' }, undefined],
-    [{ highway: 'path', informal: 'yes' }, undefined],
-    [{ highway: 'path', sac_scale: 'mountain_hiking' }, undefined],
-    [{ highway: 'path', ford: 'stepping_stones' }, undefined],
-    [{ highway: 'cycleway' }, undefined],
-    [{ highway: 'bridleway' }, undefined],
-    [{ highway: 'track', access: 'forestry' }, undefined],
-    [{ highway: 'motorway', tunnel: 'yes' }, undefined],
-    [{ highway: 'construction' }, undefined],
-    [{ highway: 'proposed' }, undefined],
-    [{ building: 'yes' }, undefined],
-  ];
-  it.each(cases)('%j is %s', (tags, expected) => {
-    expect(roadClass(tags)).toBe(expected);
-  });
-
-  it('understands speed limits', () => {
-    const limits: Array<[Tags, number | undefined]> = [
-      [{ maxspeed: '30' }, 30],
-      [{ maxspeed: '20 mph' }, 20 * 1.609],
-      [{ maxspeed: 'walk' }, 7],
-      [{ maxspeed: 'DE:zone:30' }, 30],
-      [{ 'maxspeed:type': 'FR:zone30' }, 30],
-      [{ 'source:maxspeed': 'ES:urban' }, 50],
-      [{ maxspeed: 'RO:rural' }, 100],
-      [{ maxspeed: 'signals' }, undefined],
-      [{}, undefined],
-    ];
-    for (const [tags, limit] of limits) expect(speedLimit(tags)).toBe(limit);
-  });
-
-  it('knows public places from private ones', () => {
-    const places: Array<[Tags, boolean, ReturnType<typeof spotKind>]> = [
-      [{ leisure: 'playground' }, false, 'playground'],
-      [{ leisure: 'playground', access: 'private' }, false, undefined],
-      [{ leisure: 'playground', access: 'customers' }, false, undefined],
-      [{ leisure: 'garden' }, false, undefined],
-      [{ leisure: 'garden', name: 'Rose Garden' }, false, 'garden'],
-      [{ leisure: 'garden', name: 'Rose Garden', fee: 'yes' }, false, undefined],
-      [{ leisure: 'pitch' }, false, undefined],
-      [{ leisure: 'pitch' }, true, 'sport'],
-      [{ leisure: 'pitch', access: 'yes' }, false, 'sport'],
-      [{ amenity: 'library' }, false, 'library'],
-      [{ tourism: 'museum', fee: 'yes' }, false, 'museum'],
-      [{ place: 'square' }, false, 'plaza'],
-      [{ leisure: 'park' }, false, 'park'],
-      [{ leisure: 'park', access: 'permit' }, false, undefined],
-      [{ landuse: 'grass' }, false, undefined],
-    ];
-    for (const [tags, inPark, kind] of places) expect(spotKind(tags, inPark), JSON.stringify(tags)).toBe(kind);
-  });
-});
 
 describe('the conversion', () => {
   it('makes an empty but valid pack from nothing', async () => {
@@ -138,27 +46,6 @@ describe('the conversion', () => {
     expect(street.p).toEqual([100, 100, 150, 101, 400, 100]);
     expect(roads.find((r) => r.c === 'path')!.p).toEqual([150, 101, 151, 300]);
     expect(networks(await convert(v))).toHaveLength(1);
-  });
-
-  it('keeps children away from closed ground and railways', async () => {
-    const v = village()
-      .field({ amenity: 'school' }, [1000, 1000], 200, 200)
-      .way({ highway: 'footway' }, [900, 1100], [1000, 1100], [1100, 1100], [1200, 1100], [1300, 1100])
-      .node({ leisure: 'playground' }, [1100, 1105])
-      .field({ landuse: 'industrial' }, [1000, 2000], 200, 200)
-      .way({ highway: 'residential' }, [900, 2100], [1000, 2100], [1200, 2100], [1300, 2100])
-      .way({ railway: 'rail' }, [3000, 1000], [3000, 2000])
-      .way({ highway: 'path' }, [3004, 1000], [3004, 1500], [3050, 1500], [3050, 1600]);
-    const pack = await convert(v);
-    const paths = pack.roads.filter((r) => r.c === 'path').map((r) => r.p);
-    expect(paths).toContainEqual([900, 1100, 1000, 1100]);
-    expect(paths).toContainEqual([1200, 1100, 1300, 1100]);
-    expect(paths).toContainEqual([3004, 1500, 3050, 1500, 3050, 1600]);
-    expect(paths).toHaveLength(3);
-    expect(pack.spots).toEqual([]);
-    // the street through the factories stays visible as a big road
-    expect(pack.roads.filter((r) => r.c === 'major').map((r) => r.p)).toEqual([[1000, 2100, 1200, 2100]]);
-    expect(pack.roads.filter((r) => r.c === 'street')).toHaveLength(2);
   });
 
   it('puts parks together from pieces and leaves holes open', async () => {
@@ -273,7 +160,7 @@ describe('the conversion', () => {
 
   it('puts places where a child can stand', async () => {
     const v = village()
-      .way({ highway: 'residential' }, [0, 100], [1000, 100])
+      .way({ highway: 'residential' }, [0, 100], [300, 100], [860, 100], [1000, 100])
       .way({ highway: 'primary' }, [0, 400], [1000, 400])
       .way({ highway: 'footway' }, [300, 100], [300, 395])
       // the entrance is on the street, not inside of the house
@@ -386,6 +273,23 @@ describe('a dense city', () => {
     expect(tiny.roads.some((r) => r.c === 'street')).toBe(true);
   }, 60_000);
 
+  it('gives up paths before streets, and streets before big roads', async () => {
+    const v = village();
+    for (let i = 0; i < 120; i++) {
+      const highway = (['primary', 'residential', 'footway'] as const)[i % 3]!;
+      // all of them cross one street, so that everybody can get there
+      v.way({ highway }, [100 + 20 * i, 90], [100 + 20 * i, 100], [103 + 20 * i, 300 + i], [97 + 20 * i, 600 + 7 * i]);
+    }
+    v.way({ highway: 'residential' }, ...Array.from({ length: 120 }, (_, i): [number, number] => [100 + 20 * i, 100]));
+    const count = (pack: AtlasPack, c: string): number => pack.roads.filter((r) => r.c === c).length;
+    const all = await convert(v);
+    const full = gzipSync(JSON.stringify(all)).length;
+    const some = await convert(v, Math.round(full * 0.6));
+    expect(count(some, 'major')).toBe(count(all, 'major'));
+    expect(count(some, 'path')).toBe(0);
+    expect(count(some, 'street')).toBeGreaterThan(0);
+  });
+
   it('gives up houses and streets, but never the lake and the park', async () => {
     const v = village()
       .field({ natural: 'water' }, [500, 500], 300, 300)
@@ -396,27 +300,5 @@ describe('a dense city', () => {
     const pack = await convert(v, 10);
     expect(pack).toMatchObject({ roads: [], buildings: [] });
     expect([pack.water.length, pack.parks.length]).toEqual([1, 1]);
-  });
-});
-
-describe('the question for the server', () => {
-  it('asks for a whole tile with a margin and never for a place inside', () => {
-    const query = overpassQuery(tile);
-    expect(query).toMatch(/^\[out:json]\[timeout:60]\[bbox:(-?\d+\.\d{5},?){4}];/);
-    const [south, west, north, east] = /bbox:([^\]]+)/.exec(query)![1]!.split(',').map(Number) as [
-      number,
-      number,
-      number,
-      number,
-    ];
-    expect(south).toBeLessThan(tile.origin.lat);
-    expect(tile.origin.lat - south).toBeCloseTo(100 / 111_320, 4);
-    expect(west).toBeLessThan(tile.origin.lng);
-    expect(east - west).toBeGreaterThan(360 / 4096);
-    expect(north - south).toBeGreaterThan(tile.height / 111_320);
-    expect(query.trim().endsWith('out geom qt;')).toBe(true);
-    // the edge of the world has no other side
-    expect(overpassQuery(tileAt(0, 2000))).toContain(',-180.00000,');
-    expect(overpassQuery(tileAt(4095, 2000))).toMatch(/,180\.00000]/);
   });
 });

@@ -3,7 +3,7 @@ import type { DevicePlatform, LoginRequest, MemberRole, PairRequest, RegisterReq
 import { HOUR, isNickname, MINUTE } from '@game/core';
 import type { Tx } from '../db/index.ts';
 import { HttpError, refuse } from '../http/errors.ts';
-import type { Attempts } from '../http/limits.ts';
+import type { Attempts, Counted } from '../http/limits.ts';
 import type { Background } from '../lib/background.ts';
 import { cleanCode } from '../lib/codes.ts';
 import { randomToken, tokenHash } from '../lib/crypto.ts';
@@ -43,6 +43,12 @@ const LIMITS = {
   mail: { max: 4, windowS: 60 * 60 },
   knownMail: { max: 1, windowS: 24 * 60 * 60 },
 } as const;
+
+/** Pairing codes and invitations are counted together, per phone and per network. */
+const codeLimits = ({ deviceId, network }: Visitor): Counted[] => [
+  [`pair:device:${deviceId}`, LIMITS.pairDevice],
+  [`pair:network:${network}`, LIMITS.pairNetwork],
+];
 
 export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
 const emailContext = (playerId: string): string => `email:${playerId}`;
@@ -160,32 +166,27 @@ export class Accounts {
   /** Only "grown-up or not" is used; the year is never stored or logged. */
   private async ageGate(birthYear: number, deviceId: string, now: number): Promise<void> {
     const key = `age:${this.p.base.lookup.hash('age', deviceId)}`;
-    const year = new Date(now).getUTCFullYear();
-    const blocked = await this.p.attempts.check(key, LIMITS.ageGate).then(
-      () => false,
-      () => true,
-    );
-    // with only the year known, somebody counts as 18 when the birthday of this year does not matter any more
-    if (!blocked && year - birthYear > 18 && year - birthYear < 120) return;
-    if (!blocked) await this.p.attempts.fail(key, LIMITS.ageGate);
-    throw refuse('notAdult');
+    const age = new Date(now).getUTCFullYear() - birthYear;
+    const adult = await this.p.attempts
+      // with only the year known, somebody counts as 18 when the birthday of this year does not matter any more
+      .guess([[key, LIMITS.ageGate]], async () => (age > 18 && age < 120) || null)
+      .catch((error: unknown) => {
+        if (error instanceof HttpError && error.code === 'slowDown') return null;
+        throw error;
+      });
+    if (!adult) throw refuse('notAdult');
   }
 
-  /** Counts wrong invitations like wrong pairing codes. */
   private async checkInvite(code: string, visitor: Visitor): Promise<void> {
     const { base, attempts } = this.p;
-    const device = `pair:device:${visitor.deviceId}`;
-    const network = `pair:network:${visitor.network}`;
-    await attempts.check(device, LIMITS.pairDevice);
-    await attempts.check(network, LIMITS.pairNetwork);
-    const [row] = await base.db.query(
-      "SELECT 1 FROM pair_codes WHERE code_hash = $1 AND kind = 'adult' AND expires_at > $2",
-      [base.lookup.hash('pair', code), base.clock.now()],
-    );
-    if (row) return;
-    await attempts.fail(device, LIMITS.pairDevice);
-    await attempts.fail(network, LIMITS.pairNetwork);
-    throw refuse('code');
+    const found = await attempts.guess(codeLimits(visitor), async () => {
+      const [row] = await base.db.query(
+        "SELECT 1 FROM pair_codes WHERE code_hash = $1 AND kind = 'adult' AND expires_at > $2",
+        [base.lookup.hash('pair', code), base.clock.now()],
+      );
+      return row ?? null;
+    });
+    if (!found) throw refuse('code');
   }
 
   private async takeInvite(t: Tx, code: string): Promise<string> {
@@ -204,52 +205,48 @@ export class Accounts {
     await devices.checkWork(visitor.deviceId, request.work);
     const hash = base.lookup.hash('email', normalEmail(request.email));
     const here = `login:${hash}:${visitor.network}`;
-    const anywhere = `login:${hash}`;
-    await attempts.check(here, LIMITS.login);
-    await attempts.check(anywhere, LIMITS.loginAnywhere);
-    const [account] = await base.db.query<{ player_id: string; password_hash: string }>(
-      'SELECT player_id, password_hash FROM accounts WHERE email_hash = $1',
-      [hash],
-    );
-    const { ok, outdated } = await passwords.verify(request.password, account?.password_hash ?? null);
-    if (!ok || !account) {
-      await attempts.fail(here, LIMITS.login);
-      await attempts.fail(anywhere, LIMITS.loginAnywhere);
-      throw refuse('credentials');
-    }
+    const limits: Counted[] = [
+      [here, LIMITS.login],
+      [`login:${hash}`, LIMITS.loginAnywhere],
+    ];
+    const account = await attempts.guess(limits, async () => {
+      const [row] = await base.db.query<{ player_id: string; password_hash: string }>(
+        'SELECT player_id, password_hash FROM accounts WHERE email_hash = $1',
+        [hash],
+      );
+      const { ok, outdated } = await passwords.verify(request.password, row?.password_hash ?? null);
+      return row && ok ? { id: row.player_id, outdated } : null;
+    });
+    if (!account) throw refuse('credentials');
     await attempts.clear(here);
-    if (outdated)
+    if (account.outdated)
       await base.db.query('UPDATE accounts SET password_hash = $2 WHERE player_id = $1', [
-        account.player_id,
+        account.id,
         await passwords.hash(request.password),
       ]);
     return base.db.tx(async (t) => {
       await devices.remember(t, visitor.deviceId, visitor.platform);
-      return sessions.create(t, { id: account.player_id, role: 'adult' }, visitor.deviceId);
+      return sessions.create(t, { id: account.id, role: 'adult' }, visitor.deviceId);
     });
   }
 
   /** A child's phone. The code works once, for ten minutes, and guessing is limited per phone and network. */
   async pair(request: PairRequest, visitor: Visitor): Promise<SessionInfo> {
     const { base, attempts, devices, sessions, notices } = this.p;
-    const device = `pair:device:${visitor.deviceId}`;
-    const network = `pair:network:${visitor.network}`;
-    await attempts.check(device, LIMITS.pairDevice);
-    await attempts.check(network, LIMITS.pairNetwork);
-    const session = await base.db.tx(async (t) => {
-      const [row] = await t.query<{ player_id: string; family_id: string }>(
-        "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'kid' AND expires_at > $2 RETURNING player_id, family_id",
-        [base.lookup.hash('pair', cleanCode(request.code)), base.clock.now()],
-      );
-      if (!row) return null;
-      await devices.remember(t, visitor.deviceId, visitor.platform);
-      await notices.send(t, { topic: 'family', family: row.family_id });
-      return sessions.create(t, { id: row.player_id, role: 'kid' satisfies MemberRole }, visitor.deviceId);
-    });
-    if (session) return session;
-    await attempts.fail(device, LIMITS.pairDevice);
-    await attempts.fail(network, LIMITS.pairNetwork);
-    throw refuse('code');
+    const session = await attempts.guess(codeLimits(visitor), () =>
+      base.db.tx(async (t) => {
+        const [row] = await t.query<{ player_id: string; family_id: string }>(
+          "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'kid' AND expires_at > $2 RETURNING player_id, family_id",
+          [base.lookup.hash('pair', cleanCode(request.code)), base.clock.now()],
+        );
+        if (!row) return null;
+        await devices.remember(t, visitor.deviceId, visitor.platform);
+        await notices.send(t, { topic: 'family', family: row.family_id });
+        return sessions.create(t, { id: row.player_id, role: 'kid' satisfies MemberRole }, visitor.deviceId);
+      }),
+    );
+    if (!session) throw refuse('code');
+    return session;
   }
 
   // ---------------------------------------------------------------- email address
@@ -343,16 +340,15 @@ export class Accounts {
   async needPassword(playerId: string, password: string): Promise<void> {
     const { base, attempts, passwords } = this.p;
     const key = `password:${playerId}`;
-    await attempts.check(key, LIMITS.password);
-    const [row] = await base.db.query<{ password_hash: string }>(
-      'SELECT password_hash FROM accounts WHERE player_id = $1',
-      [playerId],
-    );
-    const { ok } = await passwords.verify(password, row?.password_hash ?? null);
-    if (!ok) {
-      await attempts.fail(key, LIMITS.password);
-      throw refuse('credentials');
-    }
+    const right = await attempts.guess([[key, LIMITS.password]], async () => {
+      const [row] = await base.db.query<{ password_hash: string }>(
+        'SELECT password_hash FROM accounts WHERE player_id = $1',
+        [playerId],
+      );
+      const { ok } = await passwords.verify(password, row?.password_hash ?? null);
+      return ok || null;
+    });
+    if (!right) throw refuse('credentials');
     await attempts.clear(key);
   }
 

@@ -2,9 +2,9 @@
  * The mixing desk: music that fades from one place to the next, a second layer for encounters, a small pool of effect
  * players, and music that steps back when something important sounds. Plays nothing itself, so that it can be tested.
  */
-import { STEP_SOUND_IDS, wonderOf } from '@game/sound-factory/ids';
+
 import type { GlobeMusicId, MusicId, SoundId } from '@game/sound-factory/ids';
-import { GLOBE_MUSIC_IDS } from '@game/sound-factory/ids';
+import { GLOBE_MUSIC_IDS, STEP_SOUND_IDS, wonderOf } from '@game/sound-factory/ids';
 import type { AssetSource, AudioService } from '../../contracts/services.ts';
 import type { Timers } from './timing.ts';
 import { realTimers } from './timing.ts';

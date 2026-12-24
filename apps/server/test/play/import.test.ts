@@ -17,12 +17,19 @@ afterAll(() => world?.close());
 
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const bring = (phone: Phone, state: PlayerState) => phone.call('POST /v1/player/import', { body: { state } });
-const signals = (phone: Phone) => world.db.query<{ rule: string; detail: string }>('SELECT rule, detail FROM signals WHERE player_id = $1', [phone.id]);
+const signals = (phone: Phone) =>
+  world.db.query<{ rule: string; detail: string }>('SELECT rule, detail FROM signals WHERE player_id = $1', [phone.id]);
 
 /** Somebody who has played a little on a phone without an account. */
 function guest(): Play {
   const { content } = world.services.live;
-  const p = new Play({ content, now: world.clock.now() - DAY, guest: true, id: 'guest-phone', profile: { ageBand: 'tween', nickname: 'Quiet Fox' } });
+  const p = new Play({
+    content,
+    now: world.clock.now() - DAY,
+    guest: true,
+    id: 'guest-phone',
+    profile: { ageBand: 'tween', nickname: 'Quiet Fox' },
+  });
   p.outside(true);
   p.walk(900);
   p.run({ type: 'outing.end' });
@@ -33,7 +40,10 @@ describe('POST /v1/player/import', () => {
   it('takes over what was played, and what the grown-up has decided stays', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
-    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 300, dailyMinutes: 45 } });
+    await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: kid.id },
+      body: { radiusM: 300, dailyMinutes: 45 },
+    });
     const before = await kid.ok('GET /v1/player');
     const p = guest();
     const { status, body } = await bring(kid, copy(p.state));
@@ -54,8 +64,30 @@ describe('POST /v1/player/import', () => {
     expect(await signals(kid)).toEqual([]);
     // and the game goes on
     world.clock.advance(10 * MINUTE);
-    const { results } = await kid.play({ type: 'outing.start', together: true }, { type: 'walk', meters: 200, ms: 5 * MINUTE, mode: 'steps', ring: 0 });
+    const { results } = await kid.play(
+      { type: 'outing.start', together: true },
+      { type: 'walk', meters: 200, ms: 5 * MINUTE, mode: 'steps', ring: 0 },
+    );
     expect(results.every((r) => r.ok)).toBe(true);
+  });
+
+  it('joins the quest that the family is working on, and leaves the live map to the account', async () => {
+    const phone = await world.parent();
+    await phone.play({ type: 'tick', activeMs: 0 });
+    const { state: before } = await phone.ok('GET /v1/player');
+    expect(before.quests.family.length).toBeGreaterThan(0);
+    const p = guest();
+    p.set((s) => {
+      s.profile.ageBand = 'adult';
+      s.safety.modes.gps = true;
+      s.quests.familyNumber = 99;
+      s.quests.familyWeek = '2020-W01';
+    });
+    const { body } = await bring(phone, copy(p.state));
+    const { family, familyNumber, familyWeek } = before.quests;
+    expect(body.state.quests).toMatchObject({ family, familyNumber, familyWeek });
+    expect(body.state.quests.walk).toHaveLength(p.state.quests.walk.length);
+    expect(body.state.safety.modes.gps).toBe(false);
   });
 
   it('works once, and only for somebody who has not played yet', async () => {
@@ -77,7 +109,10 @@ describe('POST /v1/player/import', () => {
     const phone = await world.parent();
     const save = copy(guest().state);
     expect(await bring(phone, { ...save, guest: false })).toMatchObject({ status: 422, error: 'importRefused' });
-    expect(await bring(phone, { ...save, schema: save.schema + 1 })).toMatchObject({ status: 422, error: 'importRefused' });
+    expect(await bring(phone, { ...save, schema: save.schema + 1 })).toMatchObject({
+      status: 422,
+      error: 'importRefused',
+    });
     expect(await bring(phone, null as unknown as PlayerState)).toMatchObject({ status: 400, error: 'invalid' });
   });
 
@@ -85,25 +120,59 @@ describe('POST /v1/player/import', () => {
     const phone = await world.parent();
     const save = copy(guest().state);
     const [friend] = Object.values(save.creatures);
-    Object.assign(save, { level: 50, wallet: { buttons: 9_999_999, thread: 9_999_999 }, passUntil: world.clock.now() + 900 * DAY });
-    Object.assign(save.safety, { purchases: 'on', monthlyCapCents: 99_999_999, modes: { gps: true, steps: true, stroll: true } });
+    Object.assign(save, {
+      level: 50,
+      wallet: { buttons: 9_999_999, thread: 9_999_999 },
+      passUntil: world.clock.now() + 900 * DAY,
+    });
+    Object.assign(save.safety, {
+      purchases: 'on',
+      monthlyCapCents: 99_999_999,
+      modes: { gps: true, steps: true, stroll: true },
+    });
     Object.assign(save.day, { meters: 1e9, activeMs: 1e12, purified: 1e6, dayKey: '2027-03-10' });
-    save.creatures['forged'] = { ...friend!, uid: 'forged', bound: false, level: 99 };
+    save.creatures.forged = { ...friend!, uid: 'forged', bound: false, level: 99 };
     const { status, body } = await bring(phone, save);
     expect(status).toBe(200);
-    expect(body.state).toMatchObject({ level: LIMIT.level, wallet: { buttons: LIMIT.buttons, thread: LIMIT.thread }, passUntil: 0, safety: { purchases: 'off', monthlyCapCents: BALANCE.limits.monthlyCapCents } });
+    expect(body.state).toMatchObject({
+      level: LIMIT.level,
+      wallet: { buttons: LIMIT.buttons, thread: LIMIT.thread },
+      passUntil: 0,
+      safety: { purchases: 'off', monthlyCapCents: BALANCE.limits.monthlyCapCents },
+    });
     expect(Object.values(body.state.creatures).every((c) => c.bound)).toBe(true);
     expect(await signals(phone)).toEqual([{ rule: 'save', detail: 'level of the save' }]);
-    const [day] = await world.db.query<{ meters: number }>('SELECT max(meters) AS meters FROM player_days WHERE player_id = $1', [phone.id]);
+    const [day] = await world.db.query<{ meters: number }>(
+      'SELECT max(meters) AS meters FROM player_days WHERE player_id = $1',
+      [phone.id],
+    );
     expect(day!.meters ?? 0).toBeLessThanOrEqual(BALANCE.limits.metersPerDay);
     expect(await compareLedger(world.db, phone.id, body.state)).toEqual([]);
   });
 
   it('survives any kind of rubbish', async () => {
-    const rubbish: unknown[] = [{}, { creatures: 7, realms: [], bag: 'x', quests: null }, { creatures: { a: null }, album: { x: 5 }, personal: [null, 3], day: null, safety: 5, profile: [], stats: 'x', wallet: null }];
+    const rubbish: unknown[] = [
+      {},
+      { creatures: 7, realms: [], bag: 'x', quests: null },
+      {
+        creatures: { a: null },
+        album: { x: 5 },
+        personal: [null, 3],
+        day: null,
+        safety: 5,
+        profile: [],
+        stats: 'x',
+        wallet: null,
+      },
+    ];
     for (const more of rubbish) {
       const phone = await world.parent();
-      const { status, body } = await bring(phone, { schema: 1, guest: true, id: 'x', ...(more as object) } as PlayerState);
+      const { status, body } = await bring(phone, {
+        schema: 1,
+        guest: true,
+        id: 'x',
+        ...(more as object),
+      } as PlayerState);
       expect(status, JSON.stringify(more)).toBe(200);
       expect(body.state).toMatchObject({ id: phone.id, guest: false });
       expect(await compareLedger(world.db, phone.id, body.state)).toEqual([]);

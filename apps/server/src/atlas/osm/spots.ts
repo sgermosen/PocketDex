@@ -1,18 +1,22 @@
 /** Finds the place where a child can really stand: next to a path, away from big roads, water and closed ground. */
-import type { SpotKind, Vec2 } from '@game/core';
-import { distanceBetween, distanceToSegment, Grid, nearestOnSegment } from '../geometry.ts';
-import type { AreaIndex, LineIndex } from './areas.ts';
-import { isInside } from './areas.ts';
+import type { AtlasPack, SpotKind, Vec2 } from '@game/core';
+import { distanceBetween, distanceToSegment, Grid, innerPoint, nearestOnSegment } from '../geometry.ts';
+import type { Tile } from '../tile.ts';
+import { AreaIndex, areaOf, isInside, LineIndex, PointIndex } from './areas.ts';
+import { withHoles } from './rings.ts';
+import type { Road } from './roads.ts';
+import { spotKind } from './rules.ts';
+import type { Found } from './sort.ts';
 import type { Area } from './types.ts';
 
-export interface Candidate {
+interface Candidate {
   k: SpotKind;
   p: Vec2;
   /** Outline of the park or the building, if it has one. */
-  area?: Area;
+  area: Area | undefined;
 }
 
-export interface Surroundings {
+interface Surroundings {
   walkways: LineIndex;
   bigRoads: LineIndex;
   water: AreaIndex;
@@ -24,15 +28,50 @@ export interface Surroundings {
 const ORDER: readonly SpotKind[] = ['playground', 'library', 'museum', 'fountain', 'plaza', 'garden', 'sport', 'park'];
 /** People walk everywhere on them, not only on paths. */
 const OPEN_AIR: readonly SpotKind[] = ['plaza', 'playground'];
+const SMALLEST_PARK_M2 = 1000;
 const NEXT_TO_PATH = 12;
 /** How far the way to an entrance may be, for places without an outline and for big parks. */
 const REACH = 45;
 const REACH_INSIDE = 260;
 const BIG_ROAD_DISTANCE = 15;
+/** A playground or a sports field this close to a school is probably theirs. */
+const SCHOOL_DISTANCE = 60;
 const APART = 25;
 const APART_SAME_KIND = 70;
 
-export function placeSpots(candidates: readonly Candidate[], around: Surroundings): Array<Vec2 & { k: SpotKind }> {
+export function spotsIn(
+  tile: Tile,
+  { places, greens, houses, schools }: Found,
+  openPark: ReadonlyMap<Area, Area>,
+  { roads, parks, ...around }: { roads: readonly Road[]; parks: AreaIndex; water: AreaIndex; closed: AreaIndex },
+): AtlasPack['spots'] {
+  const isPark = new Set(greens);
+  const schoolsNear = new PointIndex(schools, SCHOOL_DISTANCE);
+  const candidates = places.flatMap(({ tags, at }): Candidate[] => {
+    const area = 'outer' in at ? (isPark.has(at) ? openPark.get(at) : at) : undefined;
+    // a park of which nothing is left
+    if ('outer' in at && !area) return [];
+    const p = 'outer' in at ? innerPoint(withHoles(area!)) : at;
+    const k = spotKind(tags, parks.at(p) !== undefined);
+    if (!k || (k === 'park' && area && areaOf(area) < SMALLEST_PARK_M2)) return [];
+    if ((k === 'playground' || k === 'sport') && schoolsNear.count(p)) return [];
+    return [{ k, p, area }];
+  });
+  const linesOf = (wanted: (road: Road) => boolean): LineIndex =>
+    new LineIndex(roads.filter(wanted).map((r) => r.line));
+  const spots = placeSpots(candidates, {
+    ...around,
+    walkways: linesOf((r) => r.c !== 'major'),
+    bigRoads: linesOf((r) => r.c === 'major'),
+    buildings: new AreaIndex(houses.map((b) => b.area)),
+  });
+  // every place belongs to exactly one tile
+  return spots
+    .filter(({ x, y }) => x >= 0 && y >= 0 && x < tile.width && y < tile.height)
+    .map(({ x, y, k }) => ({ x: Math.round(x), y: Math.round(y), k }));
+}
+
+function placeSpots(candidates: readonly Candidate[], around: Surroundings): Array<Vec2 & { k: SpotKind }> {
   const placed: Array<Vec2 & { k: SpotKind }> = [];
   const taken = new Grid<Vec2 & { k: SpotKind }>(APART_SAME_KIND);
   const sorted = [...candidates].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));

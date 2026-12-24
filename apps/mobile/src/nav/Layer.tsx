@@ -94,7 +94,7 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
     </Careful>
   );
   return (
-    <Animated.View ref={box} style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!front} testID={`screen-${id}`}>
+    <Animated.View ref={box} style={[StyleSheet.absoluteFill, style]} pointerEvents={shown ? 'box-none' : 'none'} aria-hidden={!front} onAccessibilityEscape={nav.back} testID={`screen-${id}`}>
       <Activity mode={asleep ? 'hidden' : 'visible'}>
         <ScreenContext.Provider value={around}>
           <RoomProvider value={room}>

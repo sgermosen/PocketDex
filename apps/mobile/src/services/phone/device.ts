@@ -11,8 +11,9 @@ import { Linking, Platform } from 'react-native';
 import type { DeviceService, SecureStorage } from '../../contracts/services.ts';
 import { grownUpGate } from '../grown-up/gate.ts';
 import { texts } from '../language.ts';
-import { sleep } from '../shared/timing.ts';
 import { SECURE } from '../shared/keys.ts';
+import { sleep } from '../shared/timing.ts';
+import { copyToChosenFolder, pictureType } from './files.ts';
 
 const AWAKE = 'game';
 
@@ -29,8 +30,8 @@ async function askForAr(): Promise<'full' | 'none'> {
   return 'none';
 }
 
-/** Saving an own picture needs no permission since Android 11. */
-const mustAskToSave = Platform.OS === 'ios' || (Platform.OS === 'android' && Platform.Version < 30);
+/** Android 11 and newer let an app add its own pictures. Before, that needed the right to change all files of the phone. */
+const canAddPictures = Platform.OS === 'ios' || Number(Platform.Version) >= 30;
 
 export function createDevice(secure: SecureStorage): DeviceService {
   let id: Promise<string> | null = null;
@@ -62,7 +63,9 @@ export function createDevice(secure: SecureStorage): DeviceService {
       (on ? activateKeepAwakeAsync(AWAKE) : deactivateKeepAwake(AWAKE)).catch(() => undefined);
     },
     async confirmGrownUp(reason, options) {
-      const level = options?.question ? SecurityLevel.NONE : await getEnrolledLevelAsync().catch(() => SecurityLevel.NONE);
+      const level = options?.question
+        ? SecurityLevel.NONE
+        : await getEnrolledLevelAsync().catch(() => SecurityLevel.NONE);
       if (level === SecurityLevel.NONE) return grownUpGate.ask(reason);
       const answer = await authenticateAsync({
         promptMessage: reason,
@@ -70,15 +73,20 @@ export function createDevice(secure: SecureStorage): DeviceService {
         disableDeviceFallback: false,
       });
       // no lock after all, or the sensor is broken: ask ourselves instead of locking the family out
-      if (!answer.success && ['not_enrolled', 'not_available', 'passcode_not_set'].includes(answer.error)) return grownUpGate.ask(reason);
+      if (!answer.success && ['not_enrolled', 'not_available', 'passcode_not_set'].includes(answer.error))
+        return grownUpGate.ask(reason);
       return answer.success;
     },
     async shareImage(uri) {
-      if (await isAvailableAsync()) await shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });
+      if (!(await isAvailableAsync())) return;
+      // iPhones look at the ending of the file, and would add a second one if they were told
+      await shareAsync(uri, Platform.OS === 'android' ? { mimeType: pictureType(uri) } : {});
     },
     async saveImage(uri) {
-      if (mustAskToSave && !(await requestPermissionsAsync(true)).granted) return false;
       try {
+        if (!canAddPictures) return await copyToChosenFolder(uri);
+        // "true": only to add pictures, never to look at the others
+        if (Platform.OS === 'ios' && !(await requestPermissionsAsync(true)).granted) return false;
         await Asset.create(uri);
         return true;
       } catch (error) {

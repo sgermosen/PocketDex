@@ -15,7 +15,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | # | Must be true for the build | Why | Test |
 |---|---|---|---|
 | 1 | The usage ping of the AR library is off | It is on by default. It sends a random number of the phone, the model and the scene | `node tools/native-privacy.mjs` looks for the switch. [Checklist 1.3](RELEASE_CHECKLIST.md#1-the-build) looks at the network |
-| 2 | Google's code scanner (ML Kit) is not in the Android app. `expo-camera` brings it along | [It sends numbers of the installation and technical data to Google](https://developers.google.com/ml-kit/android-data-disclosure). If it stays, see section 3 | Checklist 1.4 |
+| 2 | Google's code scanner (ML Kit) is not in the Android app. `expo-camera` brings it along, `app.config.ts` leaves it out | [It sends numbers of the installation and technical data to Google](https://developers.google.com/ml-kit/android-data-disclosure). If it stays, see section 3 | Checklist 1.4 |
 | 3 | No microphone, no reading of the gallery, no advertising number, no Firebase file, no crash company | They would need more answers, and nobody needs them | `node tools/native-privacy.mjs` |
 | 4 | Neither the server nor the front door writes down a map square or a full internet address | Then "approximate location" is only used for a moment and never kept | Checklist 4.5 |
 
@@ -63,7 +63,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 
 | Step | How |
 |---|---|
-| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. Choose the names from Xcode's list, do not type them from memory |
+| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. **Change both together** |
 | Check it | Xcode → *Product → Archive* → Control-click → [*Generate Privacy Report*](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests) |
 | **Three lines that we did not write** | The AR library declares *Device ID*, *Product Interaction* and *Other Diagnostic Data* for analytics. They stay in the report even when its ping is off. The form still says what the app really does. Keep the network recording of checklist 1.3 as proof |
 
@@ -161,7 +161,7 @@ The answers are in [AGE_RATING.md](../store/AGE_RATING.md). Google's form gives 
 |---|---|---|---|
 | Apple | **4+**. If Apple sees a "wellness topic": 9+ | Nothing frightening, no violence, no contest | |
 | Apple in Brazil | **A12** | Picture messages count as messaging | |
-| PEGI, Europe | **7**, *In-game purchases*, *Pressure to Play* | [Daily quests mean 7 since June 2026](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories). Without quests of the *day*: 3 | |
+| PEGI, Europe | **7**, *In-game purchases*, *Pressure to Play* | [Since June 2026](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories) every reason to come back means 7. Our quests wait for the next walk now, but PEGI also names ["seasonal moments"](https://www.gamereactor.eu/pegi-explains-its-biggest-update-yet-from-interaction-risks-to-why-steam-and-apple-are-missing-1710673/), and we have festivals. 3 is possible, not certain | |
 | ESRB, USA | **Everyone**, *In-Game Purchases*, probably *Users Interact* | [ESRB's list](https://www.esrb.org/ratings-guide/). Our estimate | |
 | USK, Germany · ClassInd, Brazil | 0 or 6 · L or 10 | Our estimate, no source for our case | |
 

@@ -54,7 +54,9 @@ export function openManifest(signed: SignedManifest, key: string): AssetManifest
   } catch {
     throw new AssetError('manifest', 'The list of asset packs cannot be read');
   }
-  if (typeof manifest.version !== 'string' || typeof manifest.createdAt !== 'number') throw new AssetError('manifest', 'The list of asset packs has no version');
-  if (!Array.isArray(manifest.packs) || !manifest.packs.every(isPack)) throw new AssetError('manifest', 'The list of asset packs contains a broken entry');
+  if (typeof manifest.version !== 'string' || typeof manifest.createdAt !== 'number')
+    throw new AssetError('manifest', 'The list of asset packs has no version');
+  if (!Array.isArray(manifest.packs) || !manifest.packs.every(isPack))
+    throw new AssetError('manifest', 'The list of asset packs contains a broken entry');
   return manifest as AssetManifest;
 }

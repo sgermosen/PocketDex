@@ -49,12 +49,13 @@
 	respond @outside 404
 
 	# Emergency switch for any part of the API, for example CLOSED_PATHS="/v1/trades /v1/trades/*". The app knows this
-	# answer and says "try again later". docs/DEPLOYMENT.md, section 8.
+	# answer and says "try again later". docs/DEPLOYMENT.md, section 8. Without "retryAfter" on purpose: the app would
+	# wait that long before it says anything.
 	@closed path {$CLOSED_PATHS:/nothing-is-closed}
 	handle @closed {
-		header Retry-After 600
 		header Content-Type application/json
-		respond `{"error":"busy","message":"This part is closed for a while","retryAfter":600}` 503
+		header Cache-Control no-store
+		respond `{"error":"busy","message":"This part is closed for a while"}` 503
 	}
 
 	# The website: privacy notice, terms, "delete your account". Made by infra/pages.mjs in the folder infra/site.

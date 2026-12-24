@@ -1,6 +1,6 @@
 /** The ear of a mastering engineer in numbers: compares the bass, middle and treble of a mix with a pleasant curve. */
 import type { Mono, Stereo } from '../dsp/basics.ts';
-import { clamp, decibels, SAMPLE_RATE } from '../dsp/basics.ts';
+import { clamp, SAMPLE_RATE } from '../dsp/basics.ts';
 import { design } from '../dsp/filters.ts';
 import { averagePower, bandPower } from '../dsp/fourier.ts';
 
@@ -12,6 +12,7 @@ export interface BandLevel {
 
 const OCTAVES = [63, 125, 250, 500, 1000, 2000, 4000, 8000] as const;
 const MIDDLE = [250, 500, 1000];
+const SPECTRUM_SIZE = 8192;
 
 /**
  * Warm film music, played softly: full below, open in the middle, silky and never sharp above. Between a felt piano
@@ -28,11 +29,17 @@ export const WARM_CURVE: Record<number, number> = {
   8000: -20,
 };
 
-export function octaveBalance(sound: Stereo): BandLevel[] {
-  const size = 8192;
-  const power = averagePower(sound.left, size);
-  const right = averagePower(sound.right, size);
-  for (let i = 0; i < power.length; i++) power[i]! += right[i]!;
+/** Average power of both channels together, as long as it takes to read a spectrum from it. */
+export function spectrumOf(sound: Stereo, overlap = true): Float64Array {
+  const power = averagePower(sound.left, SPECTRUM_SIZE, overlap);
+  if (sound.right !== sound.left) {
+    const right = averagePower(sound.right, SPECTRUM_SIZE, overlap);
+    for (let i = 0; i < power.length; i++) power[i]! += right[i]!;
+  }
+  return power;
+}
+
+export function octaveBalance(power: Float64Array): BandLevel[] {
   const levels = OCTAVES.map(
     (hertz) => 10 * Math.log10(bandPower(power, hertz / Math.SQRT2, hertz * Math.SQRT2) + 1e-20),
   );
@@ -49,7 +56,7 @@ export function towardsWarm(
   from: number,
   filter: (buffer: Mono, k: ReturnType<typeof design.bell>) => void,
 ): void {
-  for (const { hertz, level } of octaveBalance(sound)) {
+  for (const { hertz, level } of octaveBalance(spectrumOf(sound))) {
     if (hertz < from) continue;
     const change = clamp((WARM_CURVE[hertz]! - level) * 0.6, -3.5, hertz >= 2000 ? 5 : 4);
     if (Math.abs(change) < 0.3) continue;
@@ -65,9 +72,5 @@ export function towardsWarm(
 }
 
 /** Share of the energy between 2 and 5 kHz, in decibels: too much of it tires the ear. */
-export function harshness(sound: Stereo): number {
-  const power = averagePower(sound.left, 8192);
-  const right = averagePower(sound.right, 8192);
-  for (let i = 0; i < power.length; i++) power[i]! += right[i]!;
-  return decibels(Math.sqrt(bandPower(power, 2000, 5000) / Math.max(1e-20, bandPower(power, 100, SAMPLE_RATE / 2))));
-}
+export const harshness = (power: Float64Array): number =>
+  10 * Math.log10((bandPower(power, 2000, 5000) + 1e-20) / (bandPower(power, 100, SAMPLE_RATE / 2) + 1e-20));

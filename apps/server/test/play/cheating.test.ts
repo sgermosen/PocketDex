@@ -15,7 +15,12 @@ afterAll(() => world?.close());
 
 const walk = (meters: number, ms: number): Command => ({ type: 'walk', meters, ms, mode: 'steps', ring: 0 });
 const load = (phone: Phone) => phone.ok('GET /v1/player');
-const signals = async (phone: Phone) => (await world.db.query<{ rule: string }>('SELECT DISTINCT rule FROM signals WHERE player_id = $1 ORDER BY rule', [phone.id])).map((s) => s.rule);
+const signals = async (phone: Phone) =>
+  (
+    await world.db.query<{ rule: string }>('SELECT DISTINCT rule FROM signals WHERE player_id = $1 ORDER BY rule', [
+      phone.id,
+    ])
+  ).map((s) => s.rule);
 
 /** Sends commands and returns the errors in the same order. */
 async function send(phone: Phone, commands: QueuedCommand[]): Promise<Array<string | undefined>> {
@@ -28,7 +33,10 @@ async function send(phone: Phone, commands: QueuedCommand[]): Promise<Array<stri
 /** Somebody who is outside and has walked nothing yet. */
 async function walker(): Promise<Phone> {
   const phone = await world.parent();
-  await phone.play({ type: 'starter.choose', speciesId: world.services.live.content.starters[0]! }, { type: 'outing.start', together: false });
+  await phone.play(
+    { type: 'starter.choose', speciesId: world.services.live.content.starters[0]! },
+    { type: 'outing.start', together: false },
+  );
   return phone;
 }
 
@@ -66,7 +74,13 @@ describe('commands of the server', () => {
       { type: 'profile.update', patch: { nickname: 'Brave Marmot', level: 99 } },
       { type: 'flag', key: 'bought:vip', value: 1 },
     ] as unknown as Command[];
-    expect(await send(phone, phone.queue(strange))).toEqual(['unknown', 'unknown', 'unknown', ...Array<string>(7).fill('invalid'), 'forbidden']);
+    expect(await send(phone, phone.queue(strange))).toEqual([
+      'unknown',
+      'unknown',
+      'unknown',
+      ...Array<string>(7).fill('invalid'),
+      'forbidden',
+    ]);
     expect(await signals(phone)).toEqual(['malformed']);
   });
 
@@ -74,13 +88,24 @@ describe('commands of the server', () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     const relax: Command = { type: 'safety.update', patch: { dailyMinutes: 0, quietFrom: 0, quietTo: 0 } };
-    expect(await send(kid, kid.queue([relax, { type: 'profile.update', patch: { ageBand: 'adult' } }]))).toEqual(['parentOnly', 'parentOnly']);
+    expect(await send(kid, kid.queue([relax, { type: 'profile.update', patch: { ageBand: 'adult' } }]))).toEqual([
+      'parentOnly',
+      'parentOnly',
+    ]);
     expect(await send(parent, parent.queue([relax]))).toEqual([undefined]);
   });
 
   it('cannot switch on purchases, not even for a grown-up', async () => {
     const parent = await world.parent();
-    expect(await send(parent, parent.queue([{ type: 'safety.update', patch: { purchases: 'on' } }, { type: 'safety.update', patch: { monthlyCapCents: 10_000 } }]))).toEqual(['forbidden', 'forbidden']);
+    expect(
+      await send(
+        parent,
+        parent.queue([
+          { type: 'safety.update', patch: { purchases: 'on' } },
+          { type: 'safety.update', patch: { monthlyCapCents: 10_000 } },
+        ]),
+      ),
+    ).toEqual(['forbidden', 'forbidden']);
     expect((await load(parent)).state.safety.purchases).toBe('off');
   });
 });
@@ -90,7 +115,12 @@ describe('time', () => {
     const phone = await world.parent();
     const now = world.clock.now();
     const tick: Command = { type: 'tick', activeMs: 0 };
-    expect(await send(phone, [...phone.queue([tick], now + TRUST.futureMs + 1), ...phone.queue([tick], now + TRUST.futureMs)])).toEqual(['invalid', undefined]);
+    expect(
+      await send(phone, [
+        ...phone.queue([tick], now + TRUST.futureMs + 1),
+        ...phone.queue([tick], now + TRUST.futureMs),
+      ]),
+    ).toEqual(['invalid', undefined]);
   });
 
   it('may be a week old, not more', async () => {
@@ -98,7 +128,12 @@ describe('time', () => {
     world.clock.advance(8 * DAY);
     const tick: Command = { type: 'tick', activeMs: 0 };
     const now = world.clock.now();
-    expect(await send(phone, [...phone.queue([tick], now - TRUST.maxAgeMs - 1), ...phone.queue([tick], now - TRUST.maxAgeMs)])).toEqual(['invalid', undefined]);
+    expect(
+      await send(phone, [
+        ...phone.queue([tick], now - TRUST.maxAgeMs - 1),
+        ...phone.queue([tick], now - TRUST.maxAgeMs),
+      ]),
+    ).toEqual(['invalid', undefined]);
   });
 
   it('never runs backwards', async () => {
@@ -108,7 +143,11 @@ describe('time', () => {
     const { rev } = await load(phone);
     const tick: Command = { type: 'tick', activeMs: 0 };
     // yesterday again, to get the gifts of the day a second time
-    const { body } = await phone.sync(rev, [...phone.queue([tick], now), ...phone.queue([tick], now - 2 * DAY), ...phone.queue([tick], now)]);
+    const { body } = await phone.sync(rev, [
+      ...phone.queue([tick], now),
+      ...phone.queue([tick], now - 2 * DAY),
+      ...phone.queue([tick], now),
+    ]);
     expect(body.results.every((r) => r.ok)).toBe(true);
     // the phone has calculated with another time, so it gets the right state
     expect(body.state?.updatedAt).toBe(now);
@@ -119,7 +158,9 @@ describe('time', () => {
     const phone = await walker();
     world.clock.advance(10 * MINUTE);
     const long = walk(3000, HOUR);
-    expect(await send(phone, phone.queue([long, walk(600, 10 * MINUTE), walk(100, TRUST.toleranceMs), walk(1, 1000)]))).toEqual(['invalid', undefined, undefined, 'invalid']);
+    expect(
+      await send(phone, phone.queue([long, walk(600, 10 * MINUTE), walk(100, TRUST.toleranceMs), walk(1, 1000)])),
+    ).toEqual(['invalid', undefined, undefined, 'invalid']);
     expect(await signals(phone)).toEqual(['time']);
     expect((await load(phone)).state.stats.meters).toBe(700);
   });
@@ -129,7 +170,9 @@ describe('time', () => {
     await phone.play({ type: 'outing.end' });
     world.clock.advance(2 * HOUR);
     const start = phone.queue([{ type: 'outing.start', together: false }]);
-    expect(await send(phone, [...start, ...phone.queue([walk(5000, TRUST.pocketMs), walk(5000, TRUST.pocketMs)])])).toEqual([undefined, undefined, 'invalid']);
+    expect(
+      await send(phone, [...start, ...phone.queue([walk(5000, TRUST.pocketMs), walk(5000, TRUST.pocketMs)])]),
+    ).toEqual([undefined, undefined, 'invalid']);
   });
 
   it('of play is never longer than the time that has passed', async () => {
@@ -155,14 +198,20 @@ describe('speed and daily maximums', () => {
 
   it('nobody does more in a day than a day can hold', async () => {
     const phone = await walker();
-    const set = (guard: object) => world.db.query('UPDATE players SET guard = guard || $2 WHERE id = $1', [phone.id, JSON.stringify(guard)]);
+    const set = (guard: object) =>
+      world.db.query('UPDATE players SET guard = guard || $2 WHERE id = $1', [phone.id, JSON.stringify(guard)]);
     await set({ wells: TRUST.wellsPerDay });
     expect(await send(phone, phone.queue([{ type: 'well.open', at: { kind: 'map', slot: 1 } }]))).toEqual(['dailyCap']);
     await set({ commands: TRUST.commandsPerDay - 1 });
     const tick: Command = { type: 'tick', activeMs: 0 };
     expect(await send(phone, phone.queue([tick, tick]))).toEqual([undefined, 'dailyCap']);
-    await world.db.query("UPDATE players SET guard = guard || '{\"commands\": 0}', state = jsonb_set(state, '{day,purified}', $2) WHERE id = $1", [phone.id, String(TRUST.purifiedPerDay)]);
-    expect(await send(phone, phone.queue([{ type: 'purify.start', from: { kind: 'personal', id: 'x' }, mode: 'steps' }]))).toEqual(['dailyCap']);
+    await world.db.query(
+      "UPDATE players SET guard = guard || '{\"commands\": 0}', state = jsonb_set(state, '{day,purified}', $2) WHERE id = $1",
+      [phone.id, String(TRUST.purifiedPerDay)],
+    );
+    expect(
+      await send(phone, phone.queue([{ type: 'purify.start', from: { kind: 'personal', id: 'x' }, mode: 'steps' }])),
+    ).toEqual(['dailyCap']);
     expect(await signals(phone)).toEqual(['daily']);
     // the next morning everything starts again, but not for somebody who only pretends to have flown west
     world.clock.advance(DAY);

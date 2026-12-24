@@ -3,8 +3,9 @@
  * packs or cut apart at their seam. Works on the exact crossings with a fine grid of lines instead of on the corners,
  * so there is no special case that can break it.
  */
-import { LINKS, followLinks } from './march.ts';
-import { simplifyRing } from './lines.ts';
+
+import { hypot, simplifyRing } from './lines.ts';
+import { followLinks, LINKS } from './march.ts';
 import { signedArea, tidyRing } from './rings.ts';
 
 export interface UniteOptions {
@@ -91,9 +92,9 @@ function squareCorners(ring: number[], reach: number): number[] {
     const [bx, by] = at(1);
     const [cx, cy] = at(2);
     const [dx, dy] = at(3);
-    const short = Math.hypot(cx - bx, cy - by);
-    const before = Math.hypot(bx - ax, by - ay);
-    const after = Math.hypot(dx - cx, dy - cy);
+    const short = hypot(cx - bx, cy - by);
+    const before = hypot(bx - ax, by - ay);
+    const after = hypot(dx - cx, dy - cy);
     if (short > reach || before < short || after < short) continue;
     const ux = (bx - ax) / before;
     const uy = (by - ay) / before;
@@ -161,13 +162,14 @@ export function uniteRings(rings: readonly number[][], o: UniteOptions): number[
       const x = first + i * step;
       const y = first + j * step;
       const inside = mask[node] === 1;
-      if (edge % 2 === 0) ring.push(inside ? borderBetween(rows[j]!, x, x + step) : borderBetween(rows[j]!, x + step, x), y);
+      if (edge % 2 === 0)
+        ring.push(inside ? borderBetween(rows[j]!, x, x + step) : borderBetween(rows[j]!, x + step, x), y);
       else ring.push(x, inside ? borderBetween(columns[i]!, y, y + step) : borderBetween(columns[i]!, y + step, y));
     }
     const clean = tidyRing(squareCorners(simplifyRing(ring, 0.3), step * 1.6));
     // a corner at the rim may have been given back a few centimetres outside
     for (let i = 0; i < clean.length; i += 2) {
-      const over = Math.hypot(clean[i]!, clean[i + 1]!) / o.radiusM;
+      const over = hypot(clean[i]!, clean[i + 1]!) / o.radiusM;
       if (over > 1) {
         clean[i]! /= over;
         clean[i + 1]! /= over;

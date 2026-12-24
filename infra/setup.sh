@@ -49,6 +49,7 @@ shift
 for name in apple_api_private_key google_service_account backup_public_key backup_private_key "$@"; do
   [ -e "$secrets/$name" ] || : >"$secrets/$name"
 done
+chmod a+r "$secrets"/* # copied files are often readable for their owner only
 
 # ---------------------------------------------------------------- backups
 docker image inspect mirabrilla-backup >/dev/null 2>&1 || docker build --quiet --tag mirabrilla-backup backup >/dev/null
@@ -70,10 +71,17 @@ echo "Still to do for $stage:"
 if [ "$stage" = production ]; then
   case $(value DOMAIN) in *example.com) note "DOMAIN in infra/production.env is still the example" ;; esac
   [ -s "$secrets/smtp_url" ] || note "infra/$secrets/smtp_url: smtps://user:password@mail.example.com"
-  [ -n "$(value APPLE_TEAM_ID)$(value GOOGLE_CERT_SHA256)" ] || note "APPLE_... and GOOGLE_... in infra/production.env"
-  [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect"
-  [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud"
+  case $(value STORE_PROVIDERS) in *apple*)
+    [ -n "$(value APPLE_TEAM_ID)" ] && [ -n "$(value APPLE_APP_ID)" ] || note "APPLE_... in infra/production.env"
+    [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect" ;;
+  esac
+  case $(value STORE_PROVIDERS) in *google*)
+    [ -n "$(value GOOGLE_CERT_SHA256)" ] || note "GOOGLE_... in infra/production.env"
+    [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud" ;;
+  esac
   [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"
+  # its streets are not where the real ones are
+  [ "$(value ATLAS_PROVIDER)" != synthetic ] || note "ATLAS_PROVIDER=synthetic is an invented town: dangerous together with the live map"
 fi
 [ "$missing" = 1 ] || echo '  nothing, you can start it'
 echo

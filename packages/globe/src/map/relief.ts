@@ -3,10 +3,12 @@
  * [distance to the border of the area (positive = inside), height], from outside to inside. All of them begin a little
  * below the flat ground, which is cut out under them: nothing ever lies in the same plane.
  */
+
+import type { Vec2 } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { GlobeMap } from '../types.ts';
 import type { Ground } from './ground.ts';
-import type { Vec2 } from '@game/core';
-import { ROAD_HALF_M, groundOf } from './ground.ts';
+import { groundOf, ROAD_HALF_M } from './ground.ts';
 
 export type Profile = ReadonlyArray<readonly [at: number, z: number]>;
 
@@ -63,14 +65,17 @@ export const heightAt = (map: GlobeMap, pos: Vec2): number => heightOn(groundOf(
 
 function wellDistance({ wells }: Ground, x: number, y: number): number {
   let best = 9 + WELL_PLAZA_M;
-  for (const w of wells) best = Math.min(best, Math.hypot(w.x - x, w.y - y));
+  for (const w of wells) best = Math.min(best, hypot(w.x - x, w.y - y));
   return best;
 }
 
 export function heightOn(ground: Ground, x: number, y: number): number {
   const road = ground.nearestRoad(x, y, 12, (c) => c !== 'path');
   const major = ground.nearestRoad(x, y, 12, (c) => c === 'major');
-  const street = Math.max(road ? ROAD_HALF_M[road.c] - road.distance : -9, major ? ROAD_HALF_M.major - major.distance : -9);
+  const street = Math.max(
+    road ? ROAD_HALF_M[road.c] - road.distance : -9,
+    major ? ROAD_HALF_M.major - major.distance : -9,
+  );
   if (street > -0.3) return Math.max(0, profileAt(STREET, street));
   const path = ground.nearestRoad(x, y, 9, (c) => c === 'path');
   const trail = Math.max(path ? TRAIL_HALF_M - path.distance : -9, WELL_PLAZA_M - wellDistance(ground, x, y));
@@ -78,6 +83,11 @@ export function heightOn(ground: Ground, x: number, y: number): number {
   const { water, parks } = ground;
   if (water.inside(x, y)) return Math.max(WATER_Z, profileAt(SHORE, water.borderDistance(x, y, 3)));
   if (!parks.inside(x, y)) return 0;
-  const inside = Math.min(parks.borderDistance(x, y, 6), -street - STREET_GAP_M, -trail - TRAIL_GAP_M, water.borderDistance(x, y, 8) - WATER_GAP_M);
+  const inside = Math.min(
+    parks.borderDistance(x, y, 6),
+    -street - STREET_GAP_M,
+    -trail - TRAIL_GAP_M,
+    water.borderDistance(x, y, 8) - WATER_GAP_M,
+  );
   return Math.max(0, profileAt(GREEN, inside));
 }

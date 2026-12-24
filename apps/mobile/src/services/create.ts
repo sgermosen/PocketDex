@@ -27,7 +27,8 @@ const device: Services['device'] = {
   locales: () => [...navigator.languages],
   arSupport: async () => 'none',
   keepAwake: () => undefined,
-  confirmGrownUp: async (reason) => (grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes'),
+  confirmGrownUp: async (reason) =>
+    grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes',
   shareImage: async (uri) => write('shared', uri),
   async saveImage(uri) {
     write('saved', uri);
@@ -53,12 +54,13 @@ function audio(sounds: Parameters<typeof createAudio>[0]): Services['audio'] {
 }
 
 export function createServices(): { services: Services; backstage: Backstage } {
-  const { clock, steps, compass, location } = simulation;
+  const { clock, steps, compass, location, camera } = simulation;
   return assemble({
     clock,
     steps,
     compass,
     location,
+    camera,
     haptics,
     notifications,
     secure,

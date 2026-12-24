@@ -17,7 +17,7 @@ explains *why* and *how they connect*. If the two disagree, the code wins and th
 |---|---|---|
 | Encounter | 60-90 s | meet → feel → soothe → ribbon → true colours → talk |
 | Outing | 25 min | handshake → walk → 3-8 encounters, wells, a stage → sunset → campfire |
-| Day | 1-2 outings | three small quests, a walking goal, creatures in the garden |
+| Outing | 25 minutes | three small quests that wait until they are done, walking goals in endless rounds, creatures in the garden |
 | Week | 2-3 outings | one family quest, a new page spread, a guardian getting closer |
 | Globe | 3-4 weeks | 12 stages, 40 Brumigos, one guardian, one legendary |
 | Year | 12 festivals | 48 festival Brumigos, each back every year |
@@ -48,7 +48,7 @@ With the **gentle** setting (for children who cannot walk much) `stroll` counts 
 
 ## 4. Outing
 
-1. **Handshake.** Two thumbs on the screen, one big, one small. Together: +4 Light. Can be made compulsory by the grown-up.
+1. **Handshake.** Two thumbs on the screen, one big, one small. Together: +6 Light. Under ten years this starts every outing, until a grown-up allows the child to go alone.
 2. **Daylight.** 25 active minutes by default (parents: 15-60). The sky of the globe moves with it. Five minutes before the end the
    sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once.
 3. **Sunset.** Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
@@ -162,14 +162,20 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 
 ## 12. Quests
 
-Three a day (walk, clear, care) plus one *together* quest, one family quest a week, and festival quests. Progress of a claimed day is
-never lost. Skipping days has no effect at all.
+**Quests wait for the family, not the other way round.** Three are always there (walk, clear, care) plus one for *two*. Each one stays until it is done;
+fresh ones appear when the next walk begins, never at midnight. One that does not fit can be swapped, three times a day. Every third finished quest sews a
+button on the **button card**: 40 buttons and 40 thread.
+
+**The family quest** has one goal for everybody: all metres or all helped creatures add up, however long it takes. The next one comes in the week after the
+old one was finished. **Walking goals** are three rings that fill again and again; what was walked today still counts tomorrow.
+
+Festivals bring five quests of their own, and the same festival returns every year. Skipping a day, a week or a whole festival has no effect at all.
 
 ## 13. Economy
 
 | Currency | Earned by | Used for | For money? |
 |---|---|---|---|
-| **Light** | Walking (100 m = 1), handshake, morning minimum of 6 | Encounters | see *Cloud Ride* |
+| **Light** | Walking (100 m = 1), handshake. Never for a new day | Encounters | see *Cloud Ride* |
 | **Buttons** | Encounters, quests, goals, talking, campfire | Supplies, seeds, most outfits, level-ups | **Never** |
 | **Thread** | Encounters, letting creatures go | Levels, Glow-Ups | **Never** |
 

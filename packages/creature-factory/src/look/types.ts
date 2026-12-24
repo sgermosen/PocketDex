@@ -2,6 +2,10 @@ import type { DeformStep } from '../geometry/deform.ts';
 
 /** The recipe of one model as written in packages/content/looks. See the README there for the vocabulary. */
 
+/** Folders of recipes. */
+export const KINDS = ['creatures', 'props', 'avatar'] as const;
+export type Kind = (typeof KINDS)[number];
+
 /** "a" (palette letter), "#ffaa00", "a+20" (lighter), "a-15" (darker) or "a*b30" (30 % of b mixed into a). */
 export type ColorRef = string;
 /** One colour, or an airbrushed fade along the part: [low, high, from, to]. */
@@ -169,6 +173,8 @@ export interface Look {
   mat?: string;
   parts: PartSpec[];
   face?: FaceSpec;
+  /** More faces, for things with several characters: they change their expressions together. */
+  faces?: FaceSpec[];
   stickers?: StickerSpec[];
   /** Heights between which the body bends. */
   spine?: [number, number];
@@ -176,9 +182,8 @@ export interface Look {
   life?: LifeSpec;
   /** Geometry detail, 1 = normal. */
   detail?: number;
-  /** Portrait: turn of the model and background tints. */
+  /** Portrait: turn of the model. */
   yaw?: number;
-  bg?: [string, string];
   /** Height in metres in the world, overrides the size that follows from rarity and stage. */
   height?: number;
 }

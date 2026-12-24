@@ -1,6 +1,6 @@
 /** A whole family over many days: which days, what weather, who comes along, what grown-ups order. */
 import type { GameContent, OfferDef, PlayerState } from '@game/core';
-import { BALANCE, DAY, dayKey, HOUR, MINUTE, Rng, statsOf, strengthOf } from '@game/core';
+import { BALANCE, DAY, dayKey, familyNews, HOUR, MINUTE, Rng, strengthOf } from '@game/core';
 import type { Habit } from './habits.ts';
 import { atHome, collect, rest, unpack } from './model-home.ts';
 import { goOut, greetWaiting } from './model-outing.ts';
@@ -10,6 +10,8 @@ import { ModelPlayer } from './model-player.ts';
 const ZONES = [-480, -300, -180, 0, 60, 330, 540];
 /** A Monday. Families start on any day of the following year, so every festival is part of the average. */
 const FIRST_DAY = Date.UTC(2026, 9, 5);
+/** How much children differ from the average of their habit. */
+const SPREAD = 0.2;
 
 export interface FamilyResult {
   habit: string;
@@ -41,15 +43,22 @@ export function strengthOfTeam(content: GameContent, state: PlayerState): number
     .reduce((n, x) => n + x, 0);
 }
 
-export function playFamily(content: GameContent, habit: Habit, number: number, days: number, until?: (p: ModelPlayer) => boolean): FamilyResult[] {
+export function playFamily(
+  content: GameContent,
+  habit: Habit,
+  number: number,
+  days: number,
+  until?: (p: ModelPlayer) => boolean,
+): FamilyResult[] {
   const luck = new Rng(number * 7919 + 1);
   const tz = luck.pick(ZONES);
   const firstDay = FIRST_DAY + ((number * 37) % 364) * DAY;
   const guest = habit.children === 1;
-  const children = Array.from(
-    { length: habit.children },
-    (_, i) => new ModelPlayer(content, habit, `family-${number}-${i}`, firstDay + 9 * HOUR - tz * MINUTE, tz, guest),
-  );
+  const children = Array.from({ length: habit.children }, (_, i) => {
+    const differs = (average: number): number => average + luck.range(-SPREAD, SPREAD);
+    const who = { ...habit, skill: differs(habit.skill), insight: differs(habit.insight) };
+    return new ModelPlayer(content, who, `family-${number}-${i}`, firstDay + 9 * HOUR - tz * MINUTE, tz, guest);
+  });
   let orders: OfferDef[] = [];
 
   for (let day = 0; day < days; day++) {
@@ -80,7 +89,13 @@ export function playFamily(content: GameContent, habit: Habit, number: number, d
     for (const p of children) p.diary.pages[day + 1] = Object.values(p.state.album).filter((x) => x.purified).length;
     if (until && children.every(until)) break;
   }
-  return children.map((p) => ({ habit: habit.id, number, diary: p.diary, state: p.state, strength: strengthOfTeam(content, p.state) }));
+  return children.map((p) => ({
+    habit: habit.id,
+    number,
+    diary: p.diary,
+    state: p.state,
+    strength: strengthOfTeam(content, p.state),
+  }));
 }
 
 /** The server gives brothers and sisters the same seeds, so they see the same creatures. */
@@ -90,13 +105,8 @@ function familySeeds(number: number, p: ModelPlayer): Record<string, number> {
 }
 
 function shareFamilyQuest(children: readonly ModelPlayer[]): void {
-  if (children.length < 2) return;
-  const done = children.map((p) => p.state.quests.weekly.reduce((n, q) => n + q.progress, 0));
-  children.forEach((p, i) => {
-    const others = done.reduce((n, x, k) => n + (k === i ? 0 : x), 0);
-    p.run({ type: 'sys.family', weekKey: p.state.quests.weekKey, others });
-    collect(p);
-  });
+  familyNews(children.map((p) => p.state)).forEach((news, i) => news && children[i]!.run(news));
+  for (const p of children) collect(p);
 }
 
 function nextGlobe(p: ModelPlayer): void {
@@ -105,7 +115,3 @@ function nextGlobe(p: ModelPlayer): void {
   const next = p.content.realms.find((r) => realms[r.id]!.unlocked && !realms[r.id]!.cleared);
   if (next) p.run({ type: 'realm.select', realm: next.id });
 }
-
-/** Courage, glow and zip of one friend at one level: the numbers that money must never touch. */
-export const numbersOf = (content: GameContent, speciesId: string, level: number) =>
-  statsOf(content.speciesById.get(speciesId)!, level);

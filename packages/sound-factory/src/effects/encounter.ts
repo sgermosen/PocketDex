@@ -27,7 +27,7 @@ import { Canvas, closeLoop, effect, loopEffect } from './kit.ts';
 import { paper, rustle, thump, whoosh } from './nature.ts';
 import type { Voice } from './throat.ts';
 import { speak } from './throat.ts';
-import { GIGGLING, giggle, HAPPY } from './voices.ts';
+import { GIGGLING, giggle, HAPPY } from './voice.ts';
 
 /** The Mist does not threaten anybody. It is what a bad mood sounds like from outside: a hush, a hum, a slow turn. */
 function mist(seconds: number, random: Random): Mono {

@@ -14,7 +14,7 @@ export const connectScreens = (table: ScreenTable): void => {
 /** true = a grown-up has just agreed, or the parent area is still open. */
 export function askGrownUp(): Promise<boolean> {
   const device = useDevice.getState();
-  return device.askGrownUp(createTranslator(device.locale)('common.button.askGrownUp'));
+  return device.askGrownUp(createTranslator(device.locale)('common.error.parentOnly'));
 }
 
 const made = createNav({

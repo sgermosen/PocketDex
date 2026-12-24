@@ -79,7 +79,7 @@ apps/mobile/
 
 ## 5. Movement and places (all on the device)
 
-1. The grown-up places the globe. The phone downloads the region pack (zoom 12 tile, 50-95 km²) and keeps it.
+1. The grown-up places the globe. The phone downloads the region pack (zoom 12 tile: 95 km² at the equator, 43 in Munich, 24 in Oslo) and keeps it.
 2. `@game/globe` cuts the map around the centre, lists cells every 70 m and gives each cell a **slot** number with a permutation that
    depends on the family's **salt**. Only numbers without geography ever reach the engine.
 3. `wildAt(seed of the day, slot, window, ring)` says who waits there. The server owns the seed, so it can verify "slot 812 in this

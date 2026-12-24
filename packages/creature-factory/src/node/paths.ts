@@ -7,4 +7,6 @@ export const FACTORY = fromHere('../../');
 export const LOOKS = `${REPOSITORY}packages/content/looks/`;
 export const EXAMPLES = `${FACTORY}examples/`;
 export const OUTPUT = `${REPOSITORY}build/assets/`;
+/** Things that can be made again: finished files by the hash of what they were made from. */
+export const CACHE = `${REPOSITORY}build/cache/looks/`;
 export const DATA = `${REPOSITORY}.data/`;

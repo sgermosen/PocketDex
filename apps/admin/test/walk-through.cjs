@@ -26,6 +26,7 @@ const LOOKS = [
   { name: 'wide-dark', size: [1440, 900], theme: 'dark' },
   { name: 'tablet-light', size: [1024, 768], theme: 'light' },
   { name: 'tablet-dark', size: [1024, 768], theme: 'dark' },
+  { name: 'portrait-light', size: [768, 1024], theme: 'light' },
 ];
 
 const tours = Object.fromEntries(

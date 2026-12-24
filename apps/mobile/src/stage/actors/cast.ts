@@ -1,5 +1,5 @@
 /** Everybody who is on stage right now, by key. Cues find their creature here. */
-import type { Actor } from './Creature.tsx';
+import type { Actor } from './Body.tsx';
 import type { Pilot } from './pilot.ts';
 
 export interface Member {

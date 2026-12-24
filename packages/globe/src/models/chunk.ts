@@ -1,18 +1,18 @@
 /** Draws one chunk of the map, step by step: ground, houses, trees, small things. */
 import type { RealmTheme, Vec2 } from '@game/core';
-import type { GlbDocument, MeshPart } from '@game/glb';
-import type { GlobeMap, MapChunk } from '../types.ts';
-import type { ChunkPlan } from './plan.ts';
-import type { HouseMeshes } from './toy.ts';
 import { hash32 } from '@game/core';
+import type { GlbDocument, MeshPart } from '@game/glb';
 import { emptyDocument } from '@game/glb';
 import { groundOf } from '../map/ground.ts';
+import type { GlobeMap, MapChunk } from '../types.ts';
 import { drawSigns, drawTrees, drawTrifles, treeCost, treesIn } from './garden.ts';
 import { drawFarLayers, drawLayers, layersOf } from './layers.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
+import type { ChunkPlan } from './plan.ts';
 import { CHUNK_M } from './plan.ts';
 import { drawTown, sitesIn } from './town.ts';
+import type { HouseMeshes } from './toy.ts';
 
 export interface ModelLook {
   /** Puts sunlight into the colours and marks the material as unlit: the cheapest way to show the map. */
@@ -26,7 +26,13 @@ export function documentOf(name: string, solid: MeshPart | null, glow: MeshPart 
   const doc = emptyDocument();
   const parts: MeshPart[] = [];
   if (solid) {
-    doc.materials.push({ name: 'map', baseColor: [1, 1, 1, 1], metallic: 0, roughness: 0.95, ...(look.unlit ? { unlit: true } : {}) });
+    doc.materials.push({
+      name: 'map',
+      baseColor: [1, 1, 1, 1],
+      metallic: 0,
+      roughness: 0.95,
+      ...(look.unlit ? { unlit: true } : {}),
+    });
     parts.push({ ...solid, material: 0 });
   }
   if (glow) {
@@ -43,7 +49,13 @@ export function documentOf(name: string, solid: MeshPart | null, glow: MeshPart 
 /** Kept free for flowers and waves. */
 const TRIFLES_SHARE = 0.04;
 
-export function* chunkSteps(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, focus: Vec2 = plan.centre, look: ModelLook = {}): Generator<void, MapChunk> {
+export function* chunkSteps(
+  map: GlobeMap,
+  theme: RealmTheme,
+  plan: ChunkPlan,
+  focus: Vec2 = plan.centre,
+  look: ModelLook = {},
+): Generator<void, MapChunk> {
   const ground = groundOf(map);
   const seed = hash32(map.globe.salt, 'look');
   const p = paletteOf(theme);
@@ -73,7 +85,13 @@ export function* chunkSteps(map: GlobeMap, theme: RealmTheme, plan: ChunkPlan, f
 
   const triangles = limit - room();
   const [solid, glow] = [to.mesh.part(0), to.glow.part(0)];
-  const chunk: MapChunk = { id: plan.id, centre: plan.centre, detail, triangles, doc: documentOf(`chunk-${plan.id}`, solid, look.splitGlow ? null : glow, look) };
+  const chunk: MapChunk = {
+    id: plan.id,
+    centre: plan.centre,
+    detail,
+    triangles,
+    doc: documentOf(`chunk-${plan.id}`, solid, look.splitGlow ? null : glow, look),
+  };
   if (detail === 0 && !complete) chunk.drawnFrom = { x: focus.x, y: focus.y };
   if (look.splitGlow && glow) chunk.glow = documentOf(`glow-${plan.id}`, null, glow, look);
   return chunk;

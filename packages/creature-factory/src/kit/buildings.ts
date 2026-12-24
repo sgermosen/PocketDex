@@ -242,7 +242,9 @@ export const door = definePart({
     ];
     if (!free) return parts;
     const y = fit.bottom + 0.05;
-    return { at: [fit.section(y).x, fit.bottom, fit.section(y + h * 0.4).front - 0.01], parts };
+    // the belly must not swallow the upper half of the door
+    const front = Math.max(...[0.1, 0.4, 0.7, 1].map((k) => fit.section(fit.bottom + h * k).front));
+    return { at: [fit.section(y).x, fit.bottom, front - 0.01], parts };
   },
 });
 

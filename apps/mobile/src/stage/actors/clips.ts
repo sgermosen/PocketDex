@@ -3,7 +3,10 @@
  * all loops start and end in the same pose. When that takes too long, or when somebody was tapped, the change is hidden
  * behind a quick squash of the whole body.
  */
-import type { Clip } from '../../contracts/stage.ts';
+import type { Clip as SceneClip } from '../../contracts/stage.ts';
+
+/** The keeper knows one clip more than the creatures: sitting by the fire. */
+export type Clip = SceneClip | 'sit';
 
 export interface ClipOrders {
   play(name: string, loop: boolean): void;
@@ -12,7 +15,7 @@ export interface ClipOrders {
 }
 /** Longest wait for the end of a loop, in seconds. */
 const PATIENCE = 0.9;
-const LIKE: Partial<Record<Clip, Clip>> = { talk: 'happy', wave: 'happy', trick: 'happy', walk: 'idle', sleep: 'idle', misted: 'idle', happy: 'idle' };
+const LIKE: Partial<Record<Clip, Clip>> = { talk: 'happy', wave: 'happy', trick: 'happy', walk: 'idle', sleep: 'idle', misted: 'idle', happy: 'idle', sit: 'idle' };
 
 export function createClipPlayer(lengths: Record<string, number>, orders: ClipOrders) {
   /** A model that lacks a clip shows the nearest one. */

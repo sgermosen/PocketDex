@@ -6,10 +6,10 @@ import type { ClientMessage, ServerMessage } from '@game/core';
 import { canonicalRequest } from '@game/core';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import type { RealtimeService } from '../../contracts/services.ts';
-import { createListeners } from '../shared/listeners.ts';
 import { refusePlaces } from '../net/privacy-gate.ts';
 import type { SessionKeys } from '../net/signing.ts';
 import { sign } from '../net/signing.ts';
+import { createListeners } from '../shared/listeners.ts';
 import type { Timers } from '../shared/timing.ts';
 import { backoff, realTimers } from '../shared/timing.ts';
 

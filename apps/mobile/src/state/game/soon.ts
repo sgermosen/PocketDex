@@ -12,7 +12,12 @@ export interface Soon {
 }
 
 /** failed: how long to wait before the next attempt, null = not again by itself. */
-export function createSoon(run: () => Promise<void>, failed: (error: unknown) => number | null, timers: Timers = realTimers, now: () => number = Date.now): Soon {
+export function createSoon(
+  run: () => Promise<void>,
+  failed: (error: unknown) => number | null,
+  timers: Timers = realTimers,
+  now: () => number = Date.now,
+): Soon {
   let timer: unknown = null;
   let due = Number.POSITIVE_INFINITY;
   let running: Promise<void> = Promise.resolve();

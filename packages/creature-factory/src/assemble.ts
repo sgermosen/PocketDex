@@ -22,7 +22,7 @@ import { raycast, type SocketPlace, type SurfacePoint, socket, sticker } from '.
 import { Fit } from './kit/fit.ts';
 import { buildKitPart } from './kit/index.ts';
 import { SOCKETS } from './look/sockets.ts';
-import type { ColorSpec, Look, Move, PartSpec } from './look/types.ts';
+import type { ColorSpec, FaceSpec, Look, Move, PartSpec } from './look/types.ts';
 import { type Finish, finishOf } from './paint/finishes.ts';
 
 /** One surface with its colours, its finish and the bone it rides on. */
@@ -124,6 +124,11 @@ export class Assembly {
   get fit(): Fit {
     this.#fit ??= new Fit(this.look, this.byId, this.pieces);
     return this.#fit;
+  }
+
+  /** Measures for one of several faces. */
+  fitOf(face: FaceSpec): Fit {
+    return new Fit({ ...this.look, face }, this.byId, this.pieces);
   }
 
   get triangles(): number {
@@ -440,12 +445,15 @@ interface RowSpec extends CopySpec {
   closed?: boolean;
 }
 
+/** Simple figures may be finer than normal. */
+const RICH = 1.4;
+
 /**
  * Writers never count triangles: a busy design is simply built a little coarser until it fits. The search is
  * a handful of cheap geometry builds.
  */
 export function assembleWithin(look: Look, budget: number): Assembly {
-  let quality = look.detail ?? 1;
+  let quality = look.detail ?? RICH;
   let fits: Assembly | undefined;
   let over: Assembly | undefined;
   for (let i = 0; i < 6; i++) {

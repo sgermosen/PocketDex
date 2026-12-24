@@ -10,16 +10,16 @@ export interface Habit {
   meters: number;
   ageBand: AgeBand;
   children: 1 | 2;
-  /** Mini games and rhythm, 0-1. */
+  /** Mini games and rhythm, 0-1. The average: every child is a little better or worse. */
   skill: number;
-  /** How often the right face and the right charm are found at once, 0-1. */
+  /** How often the right face and the right charm are found at once, 0-1. The average as well. */
   insight: number;
   /** Every so many weeks it rains all week and the globe is played on the sofa. */
   rainEvery?: number;
   /** The joystick counts fully, for a child who cannot walk much. */
   gentle?: boolean;
   radiusM?: number;
-  /** What the grown-ups order each month. `all` = as many Rainy-Day packs as the default monthly cap allows. */
+  /** What the grown-ups order each month: the pass first, and as many Rainy-Day packs as the usual monthly cap allows. */
   orders?: 'pass-and-rides' | 'all-rides';
 }
 
@@ -33,11 +33,28 @@ export const HABITS = [
   { ...child, id: 'daily', title: 'An outing every day', weekdays: EVERY_DAY },
   { ...child, id: 'weekend', title: 'Weekends only', weekdays: [5, 6] },
   { ...child, id: 'rainy', title: 'Every other week it rains', weekdays: TUE_THU_SAT, rainEvery: 2 },
-  { ...child, id: 'little', title: 'A four-year-old', weekdays: TUE_THU_SAT, ageBand: 'little', skill: 0.4, insight: 0.45, meters: 700, radiusM: 400 },
+  {
+    ...child,
+    id: 'little',
+    title: 'A four-year-old',
+    weekdays: TUE_THU_SAT,
+    ageBand: 'little',
+    skill: 0.4,
+    insight: 0.45,
+    meters: 700,
+    radiusM: 400,
+  },
   { ...child, id: 'gentle', title: 'Gentle mode, joystick', weekdays: TUE_THU_SAT, gentle: true, meters: 1000 },
   { ...child, id: 'pass', title: 'Pays: pass and rides', weekdays: TUE_THU_SAT, orders: 'pass-and-rides' },
   { ...child, id: 'rides', title: 'Pays: only rides', weekdays: TUE_THU_SAT, orders: 'all-rides' },
-  { ...child, id: 'rainy-rides', title: 'Pays: rides, and it rains', weekdays: TUE_THU_SAT, rainEvery: 2, orders: 'all-rides' },
+  {
+    ...child,
+    id: 'rainy-rides',
+    title: 'Pays: rides, and it rains',
+    weekdays: TUE_THU_SAT,
+    rainEvery: 2,
+    orders: 'all-rides',
+  },
 ] as const satisfies readonly Habit[];
 
 export type HabitId = (typeof HABITS)[number]['id'];

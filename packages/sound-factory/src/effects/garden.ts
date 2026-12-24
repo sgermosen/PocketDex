@@ -20,10 +20,10 @@ import {
 import { clarinet, flute } from '../instruments/winds.ts';
 import type { Effect } from './kit.ts';
 import { Canvas, effect, shaped } from './kit.ts';
-import { munch } from './mini-games.ts';
+import { munch } from './mini-game.ts';
 import { crackle, droplet, grit, pop, rustle, thump, whoosh } from './nature.ts';
 import { speak } from './throat.ts';
-import { HAPPY, TEAPOT } from './voices.ts';
+import { HAPPY, TEAPOT } from './voice.ts';
 
 /** Light that gathers: many quick quiet notes, closer and closer. */
 function gathering(seconds: number, random: Random): Mono {

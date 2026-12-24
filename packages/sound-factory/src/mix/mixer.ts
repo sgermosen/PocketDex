@@ -1,8 +1,8 @@
 /** Mixes the parts of a piece by loudness instead of by faders, adds the room and finishes the loop. */
-import type { Mono, Stereo } from '../dsp/basics.ts';
-import { gain, panGains, SAMPLE_RATE, samples, scale, stereoOf } from '../dsp/basics.ts';
+import type { Stereo } from '../dsp/basics.ts';
+import { gain, panGains, SAMPLE_RATE, scale, stereoOf } from '../dsp/basics.ts';
 import { compress, levelOf, limit, warm } from '../dsp/dynamics.ts';
-import { applyFilter, highpass, highShelf, lowpass } from '../dsp/filters.ts';
+import { applyFilter, around, highpass, highShelf, lowpass } from '../dsp/filters.ts';
 import { loudnessOf } from '../dsp/loudness.ts';
 import { Random } from '../dsp/random.ts';
 import { chorus, echo, reverb, widen, wobble } from '../dsp/space.ts';
@@ -31,16 +31,6 @@ function feelOf(piece: Piece): Feel {
     rubato: piece.rubato ?? 0,
     phrase: piece.phrase,
   };
-}
-
-/** Runs a filter as if the loop had already been playing. */
-export function around(buffer: Mono, change: (extended: Mono) => Mono, seconds = 0.4): Mono {
-  const before = Math.min(buffer.length, samples(seconds));
-  const extended = new Float32Array(before + buffer.length);
-  extended.set(buffer.subarray(buffer.length - before), 0);
-  extended.set(buffer, before);
-  buffer.set(change(extended).subarray(before, before + buffer.length));
-  return buffer;
 }
 
 /** One part, dry, exactly one loop long: what rings beyond the end is added to the beginning. */

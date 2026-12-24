@@ -94,7 +94,8 @@ export type Command =
   | { type: 'item.use'; item: ItemId; guest?: SpeciesId }
   // --- quests, gifts, stages, realms
   | { type: 'quest.claim'; id: QuestId }
-  | { type: 'quest.dailyBonus' }
+  /** Another quest of the same kind, please. Only from the board for the next walk. */
+  | { type: 'quest.swap'; id: QuestId }
   | { type: 'stage.bonus'; stage: StageId }
   | { type: 'realm.select'; realm: RealmId }
   | { type: 'realm.introSeen'; realm: RealmId }
@@ -114,8 +115,8 @@ export type Command =
   // --- system: refused when it comes from a client
   /** Won a family Cheer-Off that the server ran. */
   | { type: 'sys.match'; stage: StageId }
-  /** Weekly quest progress of the other family members. */
-  | { type: 'sys.family'; weekKey: string; others: number }
+  /** Which quest the family is working on and what the other members have done for it. Made by familyNews(). */
+  | { type: 'sys.family'; number: number; week: string; others: number }
   /** Seeds of the day (local day key -> seed), issued per family by the server. */
   | { type: 'sys.seeds'; seeds: Record<string, number> }
   | { type: 'sys.grant'; grants: Grant[]; reason: string }
@@ -163,7 +164,7 @@ export type GameEvent =
   | { type: 'outing.ended'; outing: Outing; grants: Grant[]; forgotten?: true }
   | { type: 'walked'; meters: number; mode: WalkMode; ring: Ring }
   | { type: 'walk.goal'; index: number; meters: number }
-  | { type: 'light'; amount: number; reason: 'walk' | 'item' | 'sunrise' | 'spend' | 'grant' | 'handshake' }
+  | { type: 'light'; amount: number; reason: 'walk' | 'item' | 'spend' | 'grant' | 'handshake' }
   | { type: 'xp'; amount: number }
   | { type: 'level.up'; level: number; grants: Grant[] }
   | { type: 'wallet'; currency: 'buttons' | 'thread'; amount: number; reason: string }
@@ -216,7 +217,8 @@ export type GameEvent =
   | { type: 'hatched'; creature: Creature; isNew: boolean }
   | { type: 'quest.progress'; id: QuestId; progress: number; target: number }
   | { type: 'quest.done'; id: QuestId }
-  | { type: 'quest.claimed'; id: QuestId; grants: Grant[] }
+  /** bonus: this quest filled the button card. */
+  | { type: 'quest.claimed'; id: QuestId; grants: Grant[]; bonus?: Grant[] }
   | { type: 'stage.progress'; stage: StageId }
   | { type: 'stage.star'; stage: StageId; stars: number }
   | { type: 'stage.cleared'; stage: StageId; realm: RealmId; grants: Grant[] }
@@ -240,6 +242,8 @@ export interface Ctx {
   content: GameContent;
   /** The command comes from a verified grown-up (parent gate on the device, adult session on the server). */
   parent?: boolean;
+  /** This grown-up has a family account with a confirmed address. Only then the live map can be switched on. */
+  confirmed?: boolean;
   /** Skips stroll caps, quiet hours and minutes. Only for automated tests. */
   sandbox?: boolean;
 }

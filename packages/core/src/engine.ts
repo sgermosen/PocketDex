@@ -324,6 +324,7 @@ export class Engine {
     size?: PersonalSpawn['size'];
     mistShare?: number;
     stageId?: string;
+    atHome?: true;
   }): PersonalSpawn | null {
     const s = this.s;
     const waits = spec.stay === 'waiting';
@@ -350,6 +351,7 @@ export class Engine {
       expiresAt: this.now + (waits ? BALANCE.spawn.waitDays * DAY : BALANCE.spawn.walkByMinutes * MINUTE),
       ...(spec.mistShare !== undefined ? { mistShare: spec.mistShare } : {}),
       ...(spec.stageId ? { stageId: spec.stageId } : {}),
+      ...(spec.atHome ? { atHome: true } : {}),
     };
     s.personal.push(spawn);
     this.events.push({ type: 'personal.spawn', id: spawn.id, speciesId: spawn.speciesId, kind: spawn.kind });

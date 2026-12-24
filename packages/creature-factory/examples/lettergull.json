@@ -1,382 +1,72 @@
 {
- "id": "lettergull",
- "name": "Lettergull",
- "memory": "A real letter, with a stamp. Somebody walked to a box for you.",
- "detail": 1.2,
- "pal": {
-  "a": "#fbf6ea",
-  "b": "#e4564a",
-  "c": "#4f86c6",
-  "d": "#ffb238",
-  "k": "#33405c"
- },
- "mat": "vinyl",
- "bg": [
-  "#dbeaf4",
-  "#f3cfb8"
- ],
- "yaw": -16,
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    1.06,
-    0.04
-   ],
-   "r": [
-    0.43,
-    0.38,
-    0.39
-   ],
-   "c": [
-    "a-4",
-    "a"
-   ]
-  },
-  {
-   "id": "letter",
-   "joint": true,
-   "at": [
-    0,
-    0.5,
-    0.02
-   ],
-   "rot": [
-    -6,
-    0,
-    0
-   ],
-   "parts": [
+  "id": "lettergull",
+  "name": "Lettergull",
+  "memory": "A real letter, with a stamp. Somebody walked to a box for you.",
+  "detail": 1.2,
+  "pal": { "a": "#fbf6ea", "b": "#e4564a", "c": "#4f86c6", "d": "#ffb238", "k": "#33405c" },
+  "mat": "vinyl",
+  "yaw": -16,
+  "parts": [
+    { "id": "body", "shape": "ball", "at": [0, 1.06, 0.04], "r": [0.43, 0.38, 0.39], "c": ["a-4", "a"] },
     {
-     "id": "envelope",
-     "shape": "slab",
-     "out": "rect",
-     "radius": 0.06,
-     "size": [
-      0.94,
-      0.64
-     ],
-     "depth": 0.18,
-     "bevel": 0.06,
-     "puff": 0.03,
-     "c": "a-3",
-     "mat": "paper",
-     "paint": [
-      {
-       "p": "hem",
-       "c": "c",
-       "inset": 0.045,
-       "w": 0.03,
-       "dash": 0.08,
-       "gap": 0.07,
-       "radius": 0.06
-      }
-     ]
+      "id": "letter", "joint": true, "at": [0, 0.5, 0.02], "rot": [-6, 0, 0],
+      "parts": [
+        {
+          "id": "envelope", "shape": "slab", "out": "rect", "radius": 0.06, "size": [0.94, 0.64], "depth": 0.18,
+          "bevel": 0.06, "puff": 0.03, "c": "a-3", "mat": "paper",
+          "paint": [{ "p": "hem", "c": "c", "inset": 0.045, "w": 0.03, "dash": 0.08, "gap": 0.07, "radius": 0.06 }]
+        },
+        {
+          "id": "flap", "shape": "slab", "out": [[0.5, 0.5, 0.06], [-0.5, 0.5, 0.06], [0, -0.5, 0.12]],
+          "size": [0.88, 0.38], "depth": 0.05, "bevel": 0.02, "at": [0, 0.13, 0.115], "c": "a-10", "mat": "paper"
+        },
+        {
+          "id": "seal", "shape": "slab", "out": "heart", "size": [0.18, 0.17], "depth": 0.07, "bevel": 0.03,
+          "puff": 0.02, "at": [0, -0.02, 0.14], "c": "b", "mat": "gloss"
+        }
+      ]
     },
     {
-     "id": "flap",
-     "shape": "slab",
-     "out": [
-      [
-       0.5,
-       0.5,
-       0.06
-      ],
-      [
-       -0.5,
-       0.5,
-       0.06
-      ],
-      [
-       0,
-       -0.5,
-       0.12
-      ]
-     ],
-     "size": [
-      0.88,
-      0.38
-     ],
-     "depth": 0.05,
-     "bevel": 0.02,
-     "at": [
-      0,
-      0.13,
-      0.115
-     ],
-     "c": "a-10",
-     "mat": "paper"
+      "id": "beak", "shape": "tube", "path": [[0, 1.01, 0.3], [0, 1, 0.42], [0, 0.98, 0.52]], "r": [0.1, 0.08, 0.045],
+      "asp": [1.1, 0.62], "up": [0, 1, 0], "c": "d", "mat": "gloss"
     },
     {
-     "id": "seal",
-     "shape": "slab",
-     "out": "heart",
-     "size": [
-      0.18,
-      0.17
-     ],
-     "depth": 0.07,
-     "bevel": 0.03,
-     "puff": 0.02,
-     "at": [
-      0,
-      -0.02,
-      0.14
-     ],
-     "c": "b",
-     "mat": "gloss"
-    }
-   ]
-  },
-  {
-   "id": "beak",
-   "shape": "tube",
-   "path": [
-    [
-     0,
-     1.01,
-     0.3
-    ],
-    [
-     0,
-     1,
-     0.42
-    ],
-    [
-     0,
-     0.98,
-     0.52
-    ]
-   ],
-   "r": [
-    0.1,
-    0.08,
-    0.045
-   ],
-   "asp": [
-    1.1,
-    0.62
-   ],
-   "up": [
-    0,
-    1,
-    0
-   ],
-   "c": "d",
-   "mat": "gloss"
-  },
-  {
-   "id": "cap",
-   "on": "top",
-   "rot": [
-    0,
-    0,
-    10
-   ],
-   "parts": [
-    {
-     "shape": "lathe",
-     "prof": [
-      [
-       0.26,
-       -0.08
-      ],
-      [
-       0.27,
-       0.04,
-       0.02
-      ],
-      [
-       0.33,
-       0.14,
-       0.06
-      ],
-      [
-       0.2,
-       0.2,
-       0.08
-      ],
-      [
-       0,
-       0.21
+      "id": "cap", "on": "top", "rot": [0, 0, 10],
+      "parts": [
+        {
+          "shape": "lathe",
+          "prof": [[0.26, -0.08], [0.27, 0.04, 0.02], [0.33, 0.14, 0.06], [0.2, 0.2, 0.08], [0, 0.21]], "c": "c",
+          "mat": "cloth", "bands": [[0.05, 0.3, "k"]]
+        },
+        {
+          "shape": "slab", "out": "circle", "size": [0.44, 0.3], "depth": 0.03, "bevel": 0.012, "at": [0, -0.03, 0.24],
+          "rot": [-66, 0, 0], "c": "k", "mat": "gloss"
+        },
+        {
+          "shape": "slab", "out": "spark", "size": [0.11, 0.11], "depth": 0.03, "bevel": 0.012, "at": [0, 0.04, 0.29],
+          "c": "d", "mat": "metal"
+        }
       ]
-     ],
-     "c": "c",
-     "mat": "cloth",
-     "bands": [
-      [
-       0.05,
-       0.3,
-       "k"
-      ]
-     ]
     },
     {
-     "shape": "slab",
-     "out": "circle",
-     "size": [
-      0.44,
-      0.3
-     ],
-     "depth": 0.03,
-     "bevel": 0.012,
-     "at": [
-      0,
-      -0.03,
-      0.24
-     ],
-     "rot": [
-      -66,
-      0,
-      0
-     ],
-     "c": "k",
-     "mat": "gloss"
+      "id": "wing", "mirror": true, "on": { "p": "envelope", "az": 90, "el": 24, "sink": 0.04 }, "rot": [10, 0, -20],
+      "move": ["flap", 16, 0.8, 0, 2], "cheer": [0, 0, 50],
+      "parts": [
+        {
+          "shape": "tube", "path": [[0, -0.02, 0], [0.03, 0.2, 0], [0.12, 0.4, 0]], "r": [0.1, 0.12, 0.05],
+          "asp": [1, 0.4], "up": [0, 0, 1], "c": "a", "bands": [[0.72, 1, "k"]]
+        }
+      ]
     },
     {
-     "shape": "slab",
-     "out": "spark",
-     "size": [
-      0.11,
-      0.11
-     ],
-     "depth": 0.03,
-     "bevel": 0.012,
-     "at": [
-      0,
-      0.04,
-      0.29
-     ],
-     "c": "d",
-     "mat": "metal"
-    }
-   ]
+      "id": "legR", "mirror": true, "bone": "root", "shape": "tube", "path": [[0.16, 0.24, 0], [0.16, 0.06, 0.02]],
+      "r": 0.03, "c": "d"
+    },
+    { "use": "foot", "x": 0.17, "z": 0.08, "r": [0.11, 0.05, 0.14], "c": "d" }
+  ],
+  "face": {
+    "y": 1.1, "gap": 0.42, "eye": { "kind": "wise", "size": 0.18, "ink": "#25304a", "glow": "#6fb4ff" },
+    "mouth": "tiny", "happy": "open", "mouthY": -0.24, "mouthSize": 0.09, "blush": "#ffa08c"
   },
-  {
-   "id": "wing",
-   "mirror": true,
-   "on": {
-    "p": "envelope",
-    "az": 90,
-    "el": 24,
-    "sink": 0.04
-   },
-   "rot": [
-    10,
-    0,
-    -20
-   ],
-   "move": [
-    "flap",
-    16,
-    0.8,
-    0,
-    2
-   ],
-   "cheer": [
-    0,
-    0,
-    50
-   ],
-   "parts": [
-    {
-     "shape": "tube",
-     "path": [
-      [
-       0,
-       -0.02,
-       0
-      ],
-      [
-       0.03,
-       0.2,
-       0
-      ],
-      [
-       0.12,
-       0.4,
-       0
-      ]
-     ],
-     "r": [
-      0.1,
-      0.12,
-      0.05
-     ],
-     "asp": [
-      1,
-      0.4
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "c": "a",
-     "bands": [
-      [
-       0.72,
-       1,
-       "k"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "legR",
-   "mirror": true,
-   "bone": "root",
-   "shape": "tube",
-   "path": [
-    [
-     0.16,
-     0.24,
-     0
-    ],
-    [
-     0.16,
-     0.06,
-     0.02
-    ]
-   ],
-   "r": 0.03,
-   "c": "d"
-  },
-  {
-   "use": "foot",
-   "x": 0.17,
-   "z": 0.08,
-   "r": [
-    0.11,
-    0.05,
-    0.14
-   ],
-   "c": "d"
-  }
- ],
- "face": {
-  "y": 1.1,
-  "gap": 0.42,
-  "eye": {
-   "kind": "wise",
-   "size": 0.18,
-   "ink": "#25304a",
-   "glow": "#6fb4ff"
-  },
-  "mouth": "tiny",
-  "happy": "open",
-  "mouthY": -0.24,
-  "mouthSize": 0.09,
-  "blush": "#ffa08c"
- },
- "pose": {
-  "head": [
-   0,
-   0,
-   -5
-  ]
- }
+  "pose": { "head": [0, 0, -5] }
 }

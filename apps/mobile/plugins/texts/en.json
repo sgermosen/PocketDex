@@ -1,0 +1,10 @@
+{
+  "camera": "Your Brumigos stand right in front of you, and family codes can be read. What the camera sees stays on this phone.",
+  "motion": "Your steps move you through your globe. The game only counts them.",
+  "location": "Only for grown-ups who switch on the live map. Where you are stays on this phone.",
+  "locationNever": "This version of the game never asks where you are.",
+  "savePhotos": "Keeps the picture that you have just taken with your Brumigos.",
+  "readPhotos": "The game never looks at your photos.",
+  "microphone": "The game never listens. It has no use for the microphone.",
+  "faceId": "Shows that a grown-up wants to open the door for grown-ups."
+}

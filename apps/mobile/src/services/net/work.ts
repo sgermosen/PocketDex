@@ -15,7 +15,11 @@ export function zeroBits(hash: Uint8Array): number {
 }
 
 /** Works in slices of a few milliseconds, so that the screen stays alive. */
-export async function solveWork(challenge: string, difficulty: number, pause = () => new Promise<void>((r) => setTimeout(r, 0))): Promise<string> {
+export async function solveWork(
+  challenge: string,
+  difficulty: number,
+  pause = () => new Promise<void>((r) => setTimeout(r, 0)),
+): Promise<string> {
   let slice = Date.now();
   for (let i = 0; ; i++) {
     const answer = i.toString(36);

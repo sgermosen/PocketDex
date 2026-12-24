@@ -10,9 +10,10 @@
   --raised: #ffffff;
   --ink: #18212b;
   --ink-2: #52606d;
-  --ink-3: #64707c;
+  --ink-3: #616d79;
   --line: #e6e3db;
   --line-strong: #cbc7bc;
+  --control-line: #85898c;
 
   --accent: #0a6580;
   --accent-hover: #084f65;
@@ -73,6 +74,7 @@
   --ink-3: #909ca8;
   --line: #2b333d;
   --line-strong: #46515d;
+  --control-line: #6b7784;
 
   --accent: #58bfdc;
   --accent-hover: #7bd0e7;

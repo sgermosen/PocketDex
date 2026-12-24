@@ -5,7 +5,7 @@ import { type OutlineOptions, type Point2, roundPolygon } from './outline-shapes
 export { OUTLINES, type OutlineOptions, type Point2 };
 
 /** Artists may list the corners in either direction. */
-function counterClockwise(points: readonly Point2[]): readonly Point2[] {
+function counterClockwise(points: Point2[]): Point2[] {
   const area = points.reduce((sum, [x, y], i) => {
     const [nx, ny] = points[(i + 1) % points.length];
     return sum + x * ny - nx * y;
@@ -20,7 +20,8 @@ export function outline(name: string | readonly Point2[], options: OutlineOption
     const make = OUTLINES[name];
     if (!make) throw new Error(`Unknown outline "${name}"`);
     dense = make(options);
-  } else dense = roundPolygon(counterClockwise(name), options.radius ?? 0.06);
+  } else dense = roundPolygon(name, options.radius ?? 0.06);
+  dense = counterClockwise(dense);
   const m = dense.length;
   const cost = [0];
   for (let i = 0; i < m; i++) {

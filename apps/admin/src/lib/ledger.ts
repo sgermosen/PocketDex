@@ -33,6 +33,7 @@ const REASONS: Record<string, string> = {
   import: 'Progress from before the account',
   walk: 'Walking',
   walkGoal: 'Reached a walking goal',
+  'outing.start': 'Started an outing',
   campfire: 'Campfire',
   'outing.end': 'Campfire',
   well: 'Wishing well',
@@ -51,11 +52,12 @@ const REASONS: Record<string, string> = {
   release: 'Let a Brumigo go',
   'creature.release': 'Let a Brumigo go',
   talk: 'Family talk',
-  dailyBonus: 'All quests of the day',
-  'quest.dailyBonus': 'All quests of the day',
+  buttonCard: 'Full button card',
   'quest.claim': 'Finished a quest',
+  'sys.family': 'Finished a quest of the family',
   'stage.bonus': 'Bonus of a stage',
   'match.finish': 'Cheer-Off',
+  'sys.match': 'Cheer-Off with the family',
   'item.use': 'Used an item',
   'pot.plant': 'Planted a dream seed',
   'pot.open': 'Opened a dream seed',
@@ -101,7 +103,7 @@ export function reasonName(reason: string): string {
   }
 }
 
-/** Rules of services/signals.ts and of the risk job on the server, see docs/SECURITY.md. */
+/** Rules of apps/server/src/services/signals.ts. */
 const RULES: Record<string, string> = {
   forged: 'Tried a command that only the server may use',
   integrity: 'No proof of the genuine app',
@@ -110,5 +112,6 @@ const RULES: Record<string, string> = {
   daily: 'More than one day allows',
   malformed: 'Commands that our app cannot write',
   receipt: 'Receipt of somebody else',
+  save: 'More in the save than anybody can have',
 };
 export const ruleName = (rule: string): string => RULES[rule] ?? spaced(rule);

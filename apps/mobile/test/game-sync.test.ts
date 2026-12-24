@@ -14,7 +14,8 @@ const family = async (): Promise<Phone> => {
   return phone;
 };
 /** Ids of all commands, letter by letter. */
-const ids = (phone: Phone): string[][] => phone.server.requests.filter((r) => r.route === sync).map((r) => (r.body as SyncRequest).commands.map((c) => c.id));
+const ids = (phone: Phone): string[][] =>
+  phone.server.requests.filter((r) => r.route === sync).map((r) => (r.body as SyncRequest).commands.map((c) => c.id));
 
 describe('sending what was played', () => {
   it('plays at once and tells the server a moment later', async () => {
@@ -52,11 +53,16 @@ describe('sending what was played', () => {
     phone.run({ type: 'flag', key: 'onboarded', value: 1 });
     await phone.time.pass(2_000);
     phone.run({ type: 'outing.end' });
-    phone.run({ type: 'outing.start', together: false });
+    phone.run({ type: 'outing.start', together: true });
     phone.server.before = () => undefined;
     answer();
     await phone.time.pass(5_000);
-    expect(phone.server.letters.flat().filter((type) => type !== 'tick')).toEqual(['outing.start', 'flag', 'outing.end', 'outing.start']);
+    expect(phone.server.letters.flat().filter((type) => type !== 'tick')).toEqual([
+      'outing.start',
+      'flag',
+      'outing.end',
+      'outing.start',
+    ]);
     expect(phone.agrees).toBe(true);
   });
 
@@ -188,7 +194,8 @@ describe('when phone and server disagree', () => {
     const phone = await family();
     phone.server.before = (_, body) => {
       const commands = (body as SyncRequest | undefined)?.commands ?? [];
-      if (commands.some((c) => c.cmd.type === 'flag' && c.cmd.value === 13)) throw new NetError('invalid', 'cannot be read', 400);
+      if (commands.some((c) => c.cmd.type === 'flag' && c.cmd.value === 13))
+        throw new NetError('invalid', 'cannot be read', 400);
     };
     phone.server.online = false;
     for (let i = 0; i < 40; i++) phone.run({ type: 'flag', key: i === 13 ? 'onboarded' : 'tip:map', value: i });
@@ -255,7 +262,9 @@ describe('things that only the server can do', () => {
       return { order: { status: 'granted' }, player: phone.server.view() };
     };
     const before = phone.server.requests.length;
-    await phone.store.onServer(() => phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never));
+    await phone.store.onServer(() =>
+      phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never),
+    );
     expect(phone.player.wallet.thread).toBe(555);
     expect(phone.server.requests.length).toBe(before + 1);
   });
@@ -263,8 +272,15 @@ describe('things that only the server can do', () => {
   it('leaves this player alone when the answer is about somebody else', async () => {
     const phone = await family();
     const mine = phone.player.id;
-    phone.server.routes['POST /v1/shop/orders/:id/confirm'] = () => ({ player: { ...phone.server.view(), state: { ...phone.server.state, id: 'a-child', wallet: { buttons: 1, thread: 1 } } } });
-    await phone.store.onServer(() => phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never));
+    phone.server.routes['POST /v1/shop/orders/:id/confirm'] = () => ({
+      player: {
+        ...phone.server.view(),
+        state: { ...phone.server.state, id: 'a-child', wallet: { buttons: 1, thread: 1 } },
+      },
+    });
+    await phone.store.onServer(() =>
+      phone.server.net.call('POST /v1/shop/orders/:id/confirm', { params: { id: 'x' }, body: {} } as never),
+    );
     expect(phone.player.id).toBe(mine);
     expect(phone.player.wallet.buttons).not.toBe(1);
   });

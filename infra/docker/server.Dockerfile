@@ -4,11 +4,13 @@
 #   docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
 #
 # In a network that inspects TLS add: --secret id=ca_bundle,src=ca.pem --build-arg HTTPS_PROXY=http://...
-# Neither of them ends up in the image.
+# Neither of them ends up in the image. (Only a build record, --provenance, would name the proxy.)
 
 # ---------------------------------------------------------------- build console and server
 # Runs on the processor of the building machine, whatever the image is for: the result is the same for all.
 FROM --platform=$BUILDPLATFORM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
+# The npm packages are inside the bundle, so the list of ingredients (--sbom) has to look at this stage as well.
+ARG BUILDKIT_SBOM_SCAN_STAGE=true
 WORKDIR /app
 COPY --parents package.json package-lock.json apps/*/package.json packages/*/package.json ./
 RUN --mount=type=secret,id=ca_bundle,required=false --mount=type=cache,target=/root/.npm \
@@ -16,7 +18,9 @@ RUN --mount=type=secret,id=ca_bundle,required=false --mount=type=cache,target=/r
     npm ci --workspace=@game/server --workspace=@game/admin --include-workspace-root --ignore-scripts --no-audit --no-fund
 COPY . .
 # Models and sounds are optional: without `npm run assets` before the build the folder is empty.
-RUN npm run build && mkdir -p build/assets
+# The console checks their signature with the public half of the key (`game keys` makes a pair).
+ARG ASSET_PUBLIC_KEY=
+RUN VITE_ASSET_KEY=$ASSET_PUBLIC_KEY npm run build && mkdir -p build/assets
 
 # ---------------------------------------------------------------- Node without npm and yarn: smaller, fewer security alarms
 FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS slim

@@ -22,9 +22,12 @@ function guest(): PlayerState {
   run({ type: 'globe.place', flavour: 12 });
   for (let i = 0; i < 700; i++) run({ type: 'walk', meters: 6, ms: 5_000, mode: 'steps', ring: 1 });
   run({ type: 'well.open', at: { kind: 'map', slot: 12 } });
-  for (const { id } of Object.values(state.personal)) run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
-  for (const item of content.items) run({ type: 'sys.grant', grants: [{ type: 'item', id: item.id, qty: 1 }], reason: 'test' });
-  for (const species of content.species) run({ type: 'sys.grant', grants: [{ type: 'creature', speciesId: species.id }], reason: 'test' });
+  for (const { id } of Object.values(state.personal))
+    run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+  for (const item of content.items)
+    run({ type: 'sys.grant', grants: [{ type: 'item', id: item.id, qty: 1 }], reason: 'test' });
+  for (const species of content.species)
+    run({ type: 'sys.grant', grants: [{ type: 'creature', speciesId: species.id }], reason: 'test' });
   return state;
 }
 
@@ -32,12 +35,31 @@ function guest(): PlayerState {
 type AppRoute = Exclude<RouteId, `${string} /admin/${string}` | `${string} /v1/store/${string}`>;
 type WithBody = { [R in AppRoute]: [RouteBody<R>] extends [undefined] ? never : R }[AppRoute];
 const { avatar } = newProfile();
-const visitor = { deviceId: '0a4d6b1e-5a2c-4a52-9d0f-6f3a1c2b7e88', work: { challenge: 'c'.repeat(40), answer: '1zz' } };
+const visitor = {
+  deviceId: '0a4d6b1e-5a2c-4a52-9d0f-6f3a1c2b7e88',
+  work: { challenge: 'c'.repeat(40), answer: '1zz' },
+};
 const uuid = '6e1f2b1c-8c1d-4b7e-9f3a-2d4c5b6a7e81';
 const BODIES: { [R in WithBody]: RouteBody<R> } = {
   'POST /v1/device/challenge': { deviceId: visitor.deviceId },
-  'POST /v1/device/attest': { deviceId: visitor.deviceId, platform: 'ios', challenge: 'c', keyId: 'k', attestation: 'o2Zmb3Jt' },
-  'POST /v1/auth/register': { ...visitor, email: 'long.street@example.com', password: 'a long password', nickname: 'Moss', avatar, locale: 'es-MX', birthYear: 1985, acceptTerms: true, familyCode: 'ABCD-EFGH' },
+  'POST /v1/device/attest': {
+    deviceId: visitor.deviceId,
+    platform: 'ios',
+    challenge: 'c',
+    keyId: 'k',
+    attestation: 'o2Zmb3Jt',
+  },
+  'POST /v1/auth/register': {
+    ...visitor,
+    email: 'long.street@example.com',
+    password: 'a long password',
+    nickname: 'Moss',
+    avatar,
+    locale: 'es-MX',
+    birthYear: 1985,
+    acceptTerms: true,
+    familyCode: 'ABCD-EFGH',
+  },
   'POST /v1/auth/login': { ...visitor, email: 'a@example.com', password: 'a long password' },
   'POST /v1/auth/pair': { deviceId: visitor.deviceId, code: 'ABCD-EFGH' },
   'POST /v1/auth/forgot': { email: 'a@example.com' },
@@ -65,7 +87,9 @@ const BODIES: { [R in WithBody]: RouteBody<R> } = {
   'POST /v1/trades/:id/answer': { giveUid: 'c12' },
   'POST /v1/approvals/:id': { approve: true },
   'POST /v1/shop/orders': { offerId: 'keeper-pass-30', forPlayerId: uuid, provider: 'google' },
-  'POST /v1/shop/orders/:id/confirm': { receipt: { provider: 'google', productId: 'keeper_pass_30', purchaseToken: 'abc.def' } },
+  'POST /v1/shop/orders/:id/confirm': {
+    receipt: { provider: 'google', productId: 'keeper_pass_30', purchaseToken: 'abc.def' },
+  },
 };
 
 describe('the privacy gate', () => {
@@ -91,7 +115,11 @@ describe('the privacy gate', () => {
   });
 
   it('refuses the text of the globe sticker', () => {
-    const share = encodeShare({ center: { lat: 48.137_43, lng: 11.575_49 }, radiusM: 800, salt: 'c2FsdHNhbHRzYWx0c2FsdA' });
+    const share = encodeShare({
+      center: { lat: 48.137_43, lng: 11.575_49 },
+      radiusM: 800,
+      salt: 'c2FsdHNhbHRzYWx0c2FsdA',
+    });
     expect(findPlace({ code: share })).toBe('body.code');
   });
 
@@ -117,15 +145,40 @@ describe('the privacy gate', () => {
     expect(findPlace(JSON.parse(JSON.stringify(body)), isOurWord)).toBeNull();
   });
 
+  it('lets creatures pass whose made-up id happens to spell a place', () => {
+    const creatures = { '75-148po6s': { level: 1 }, '3-4lat9z': { level: 2 } };
+    expect(findPlace({ state: { creatures } }, isOurWord)).toBeNull();
+    expect(findPlace({ state: { somethingElse: creatures } }, isOurWord)).not.toBeNull();
+    expect(findPlace({ state: { creatures: { '75-148po6s': { lat: 1 } } } }, isOurWord)).toBe(
+      'body.state.creatures.75-148po6s.lat',
+    );
+  });
+
   it('lets harmless words and numbers pass', () => {
-    expect(findPlace({ slot: 12, along: 1, platform: 'ios', relations: [0.5, 0.25], sizes: [1.2, 0.8], colour: '#aabbcc', latest: 3, longest: 4, 'long-light': 1 })).toBeNull();
+    expect(
+      findPlace({
+        slot: 12,
+        along: 1,
+        platform: 'ios',
+        relations: [0.5, 0.25],
+        sizes: [1.2, 0.8],
+        colour: '#aabbcc',
+        latest: 3,
+        longest: 4,
+        'long-light': 1,
+      }),
+    ).toBeNull();
   });
 
   it('lets our own names pass, also those of a festival that has just arrived', () => {
     const save = { album: { 'street-musician': { found: 1 } }, flags: { 'bought:city-lights': 1 } };
     expect(findPlace(save, isOurWord)).not.toBeNull();
     const [species] = content.species;
-    learnWords({ ...content, speciesById: new Map([...content.speciesById, ['street-musician', species!]]), allOffersById: new Map([...content.allOffersById, ['city-lights', content.offers[0]!]]) });
+    learnWords({
+      ...content,
+      speciesById: new Map([...content.speciesById, ['street-musician', species!]]),
+      allOffersById: new Map([...content.allOffersById, ['city-lights', content.offers[0]!]]),
+    });
     expect(findPlace(save, isOurWord)).toBeNull();
     expect(findPlace({ album: { 'street-musician': { lat: 1 } } }, isOurWord)).toBe('body.album.street-musician.lat');
     learnWords(content);

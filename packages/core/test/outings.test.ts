@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE, DAY, HOUR, MINUTE } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, DAY, HOUR, MINUTE } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -91,7 +91,7 @@ describe('every day has an end', () => {
   });
 
   it('quiet hours follow the local clock, across midnight', () => {
-    const at = (time: string, tz = 0) => new Play({ now: time, tz }).refused({ type: 'outing.start', together: false });
+    const at = (time: string, tz = 0) => new Play({ now: time, tz }).refused({ type: 'outing.start', together: true });
     expect(at('2026-10-14T19:59:00Z')).toBe('accepted');
     expect(at('2026-10-14T20:00:00Z')).toBe('quietHours');
     expect(at('2026-10-14T23:59:00Z')).toBe('quietHours');
@@ -117,10 +117,10 @@ describe('every day has an end', () => {
   it('a family may switch quiet hours off or move them', () => {
     const p = new Play({ now: '2026-10-14T21:00:00Z' });
     p.asParent({ type: 'safety.update', patch: { quietFrom: 0, quietTo: 0 } });
-    expect(p.refused({ type: 'outing.start', together: false })).toBe('accepted');
+    expect(p.refused({ type: 'outing.start', together: true })).toBe('accepted');
     p.asParent({ type: 'safety.update', patch: { quietFrom: 22 * 60, quietTo: 6 * 60 } });
-    expect(p.refused({ type: 'outing.start', together: false })).toBe('accepted');
-    expect(p.wait(HOUR).refused({ type: 'outing.start', together: false })).toBe('quietHours');
+    expect(p.refused({ type: 'outing.start', together: true })).toBe('accepted');
+    expect(p.wait(HOUR).refused({ type: 'outing.start', together: true })).toBe('quietHours');
   });
 });
 
@@ -141,11 +141,17 @@ describe('the handshake', () => {
     expect(p.events('together')).toHaveLength(L.campfiresPerDay);
   });
 
-  it('can be made compulsory, and is for the youngest', () => {
-    const p = new Play({ profile: { ageBand: 'little' } });
-    expect(p.refused({ type: 'outing.start', together: false })).toBe('parentOnly');
-    p.outside(true);
+  it('is needed under ten, until a grown-up allows a child to go alone', () => {
+    const alone = { type: 'outing.start', together: false } as const;
+    const allowed = { little: 'parentOnly', kid: 'parentOnly', tween: 'accepted', adult: 'accepted' } as const;
+    for (const ageBand of AGE_BANDS) {
+      expect(new Play({ profile: { ageBand } }).refused(alone), ageBand).toBe(allowed[ageBand]);
+    }
+    const p = new Play({ profile: { ageBand: 'kid' } }).outside(true);
     expect(p.refused({ type: 'outing.start', together: true })).toBe('busy');
+    p.run({ type: 'outing.end' });
+    p.asParent({ type: 'safety.update', patch: { requireHandshake: false } });
+    expect(p.refused(alone)).toBe('accepted');
   });
 });
 

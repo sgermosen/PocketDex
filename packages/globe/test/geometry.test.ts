@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import { Rng } from '@game/core';
+import { describe, expect, it } from 'vitest';
 import { cutLineToBox, cutLineToDisc, lengthOf, simplify } from '../src/geometry/lines.ts';
 import { centreOf, contains, convexHull, isSimple, orientedBox, signedArea, tidyRing } from '../src/geometry/rings.ts';
 import { uniteRings } from '../src/geometry/union.ts';
+import { patient } from './clock.ts';
+
+patient();
 
 const box = (x: number, y: number, w: number, h: number): number[] => [x, y, x + w, y, x + w, y + h, x, y + h];
 const options = { radiusM: 400, stepM: 2, closeM: 2.5, minAreaM2: 30 };
@@ -23,7 +26,8 @@ describe('lines', () => {
     const zigzag = [0, 0, 80, 0, 0, 40, 0, 20];
     const parts = cutLineToDisc(zigzag, 50);
     expect(parts).toHaveLength(2);
-    for (const p of parts) for (let i = 0; i < p.length; i += 2) expect(Math.hypot(p[i]!, p[i + 1]!)).toBeLessThanOrEqual(50.0001);
+    for (const p of parts)
+      for (let i = 0; i < p.length; i += 2) expect(Math.hypot(p[i]!, p[i + 1]!)).toBeLessThanOrEqual(50.0001);
     expect(cutLineToBox(line, { x0: 0, y0: -5, x1: 30, y1: 5 })).toEqual([[0, 0, 30, 0]]);
     expect(cutLineToBox(line, { x0: 0, y0: 5, x1: 30, y1: 15 })).toEqual([]);
     expect(lengthOf(line)).toBe(200);
@@ -48,7 +52,9 @@ describe('outlines', () => {
 
   it('have a smallest rectangle around them', () => {
     const a = 0.4;
-    const turned = box(-15, -5, 30, 10).flatMap((_, i, p) => (i % 2 ? [] : [p[i]! * Math.cos(a) - p[i + 1]! * Math.sin(a) + 7, p[i]! * Math.sin(a) + p[i + 1]! * Math.cos(a)]));
+    const turned = box(-15, -5, 30, 10).flatMap((_, i, p) =>
+      i % 2 ? [] : [p[i]! * Math.cos(a) - p[i + 1]! * Math.sin(a) + 7, p[i]! * Math.sin(a) + p[i + 1]! * Math.cos(a)],
+    );
     const b = orientedBox(turned);
     expect(b.halfU).toBeCloseTo(15, 6);
     expect(b.halfV).toBeCloseTo(5, 6);
@@ -81,6 +87,19 @@ describe('uniting outlines', () => {
     near(areaOf(ring), 6400, 0.01);
   });
 
+  it('finds the island in a lake: a cut leads to it, and it is walked the other way round', () => {
+    const shore = [-50, -40, 50, -40, 50, 40, -50, 40, -50, -40];
+    const island = [-20, -10, -20, 15, 20, 15, 20, -10, -20, -10];
+    // another tool walks along the shore clockwise
+    const backwards = (p: number[]): number[] => p.map((_, i) => p[p.length - 2 - i + 2 * (i % 2)]!);
+    for (const lake of [[...shore, ...island], backwards([...shore, ...island])]) {
+      const rings = unite(lake);
+      expect(rings).toHaveLength(2);
+      near(areaOf(rings), 7000, 0.01);
+      near(-signedArea(rings.find((r) => signedArea(r) < 0)!), 1000, 0.03);
+    }
+  });
+
   it('repairs outlines that cross themselves', () => {
     const bow = unite([0, 0, 60, 60, 60, 0, 0, 60]);
     near(areaOf(bow), 1800, 0.03);
@@ -103,7 +122,9 @@ describe('uniting outlines', () => {
   it('never returns a broken outline for random rubbish', () => {
     const rng = new Rng(77);
     for (let round = 0; round < 40; round++) {
-      const rings = Array.from({ length: 4 }, () => Array.from({ length: 2 * rng.int(3, 12) }, () => rng.range(-120, 120)));
+      const rings = Array.from({ length: 4 }, () =>
+        Array.from({ length: 2 * rng.int(3, 12) }, () => rng.range(-120, 120)),
+      );
       const out = unite(...rings);
       for (const r of out) expect(isSimple(r)).toBe(true);
       // the same area as counting points

@@ -1,14 +1,14 @@
 /**
- * Game state and command queue in SQLite. This database is the only thing that a phone backup may contain, so nothing
- * that tells a place may be stored here: region packs go to the cache folder, which no backup touches.
+ * Game state and command queue in SQLite. An iPhone copies this database into the backup of its owner (Android copies
+ * nothing, see plugins/backup-rules.ts), so nothing that tells a place may be stored here: region packs go to the cache
+ * folder, which no backup touches.
  */
 import { Directory, File, Paths } from 'expo-file-system';
-import { openDatabaseAsync } from 'expo-sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { openDatabaseAsync } from 'expo-sqlite';
 import type { LocalStorage } from '../../contracts/services.ts';
 import { isPlaceKey } from '../shared/keys.ts';
 
-/** Also named in plugins/backup-rules.cjs. */
 const DATABASE = 'game.db';
 
 let database: Promise<SQLiteDatabase> | null = null;

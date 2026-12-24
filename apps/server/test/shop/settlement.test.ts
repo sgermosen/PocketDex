@@ -17,9 +17,15 @@ beforeAll(async () => {
 afterAll(() => world?.close());
 
 const stateOf = async (phone: Phone) => (await phone.ok('GET /v1/player')).state;
-const booked = (phone: Phone, orderId: string) => world.db.query<{ currency: string; delta: number }>('SELECT currency, delta FROM ledger WHERE player_id = $1 AND reason = $2 ORDER BY currency', [phone.id, `store:${orderId}`]);
-const statusOf = async (orderId: string) => (await world.db.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [orderId]))[0]!.status;
-const fromTheStore = (notices: StoreNotice[], authorization = 'Bearer from-the-store') => world.phone().send('POST', '/v1/store/google/notifications', { notices }, { headers: { authorization } });
+const booked = (phone: Phone, orderId: string) =>
+  world.db.query<{ currency: string; delta: number }>(
+    'SELECT currency, delta FROM ledger WHERE player_id = $1 AND reason = $2 ORDER BY currency',
+    [phone.id, `store:${orderId}`],
+  );
+const statusOf = async (orderId: string) =>
+  (await world.db.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [orderId]))[0]!.status;
+const fromTheStore = (notices: StoreNotice[], authorization = 'Bearer from-the-store') =>
+  world.phone().send('POST', '/v1/store/google/notifications', { notices }, { headers: { authorization } });
 
 describe('a paid order', () => {
   it('is delivered, written into the ledger and reported to the store', async () => {
@@ -30,7 +36,9 @@ describe('a paid order', () => {
     const { id, receipt, answer } = await buy(world, parent, offer.id);
     expect(answer.body.order).toMatchObject({ id, status: 'granted', forPlayerId: parent.id });
     expect(answer.body.player?.state.bag[item.id]).toBe((before.bag[item.id] ?? 0) + item.qty);
-    expect(await booked(parent, id)).toEqual(expect.arrayContaining([{ currency: `item:${item.id}`, delta: item.qty }]));
+    expect(await booked(parent, id)).toEqual(
+      expect.arrayContaining([{ currency: `item:${item.id}`, delta: item.qty }]),
+    );
     await world.settled();
     expect(world.store.finished).toContain(receipt.purchaseToken);
     expect(await compareLedger(world.db, parent.id, await stateOf(parent))).toEqual([]);
@@ -51,7 +59,8 @@ describe('a paid order', () => {
     const parent = await buyer(world);
     const { id, receipt } = await buy(world, parent, pack(world).id);
     const first = await stateOf(parent);
-    for (let i = 0; i < 3; i++) expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
+    for (let i = 0; i < 3; i++)
+      expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
     expect((await stateOf(parent)).bag).toEqual(first.bag);
   });
 
@@ -75,7 +84,10 @@ describe('a paid order', () => {
     const offer = pack(world);
     const item = offer.grants.find((g) => g.type === 'item')!;
     const { body } = await order(parent, offer.id);
-    await live.save({ ...live.config, offers: [{ ...offer, grants: [{ type: 'item', id: item.id, qty: 1 }] }] }, 'editor@example.com');
+    await live.save(
+      { ...live.config, offers: [{ ...offer, grants: [{ type: 'item', id: item.id, qty: 1 }] }] },
+      'editor@example.com',
+    );
     const { bag } = await stateOf(parent);
     await confirm(parent, body.orderId, world.store.pay(body));
     expect((await stateOf(parent)).bag[item.id]).toBe((bag[item.id] ?? 0) + item.qty);
@@ -89,7 +101,10 @@ describe('a paid order', () => {
     world.clock.advance(2 * DAY);
     await world.services.settlement.repair();
     expect(await statusOf(body.orderId)).toBe('expired');
-    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
+    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({
+      status: 200,
+      body: { order: { status: 'granted' } },
+    });
   });
 });
 
@@ -99,10 +114,15 @@ describe('a receipt', () => {
     const cheap = await order(parent, outfit(world).id);
     const expensive = await order(parent, pass(world).id);
     const receipt = world.store.pay(cheap.body);
-    expect(await confirm(parent, expensive.body.orderId, receipt)).toMatchObject({ status: 422, error: 'receiptRefused' });
+    expect(await confirm(parent, expensive.body.orderId, receipt)).toMatchObject({
+      status: 422,
+      error: 'receiptRefused',
+    });
     expect((await confirm(parent, cheap.body.orderId, receipt)).status).toBe(200);
     expect((await stateOf(parent)).passUntil).toBe(0);
-    expect(await world.db.query('SELECT rule, detail FROM signals WHERE player_id = $1', [parent.id])).toEqual([{ rule: 'receipt', detail: 'receipt of another order' }]);
+    expect(await world.db.query('SELECT rule, detail FROM signals WHERE player_id = $1', [parent.id])).toEqual([
+      { rule: 'receipt', detail: 'receipt of another order' },
+    ]);
   });
 
   it('counts for one order only, even if the store does not know our orders', async () => {
@@ -110,19 +130,34 @@ describe('a receipt', () => {
     const [first, second] = [await order(parent, outfit(world).id), await order(parent, pass(world).id)];
     const { settlement } = world.services;
     await settlement.paid(first.body.orderId, { transactionId: 'bill-1' });
-    await expect(settlement.paid(second.body.orderId, { transactionId: 'bill-1', by: parent.id })).rejects.toMatchObject({ code: 'receiptUsed', status: 409 });
-    await expect(settlement.paid(first.body.orderId, { transactionId: 'bill-2' })).rejects.toMatchObject({ code: 'receiptUsed' });
+    await expect(
+      settlement.paid(second.body.orderId, { transactionId: 'bill-1', by: parent.id }),
+    ).rejects.toMatchObject({ code: 'receiptUsed', status: 409 });
+    await expect(settlement.paid(first.body.orderId, { transactionId: 'bill-2' })).rejects.toMatchObject({
+      code: 'receiptUsed',
+    });
     expect(await statusOf(second.body.orderId)).toBe('created');
   });
 
   it('that somebody made up, or that is for the order of another family, changes nothing', async () => {
     const parent = await buyer(world);
     const { body } = await order(parent, outfit(world).id);
-    expect(await confirm(parent, body.orderId, { provider: 'google', productId: 'x', purchaseToken: 'made-up' })).toMatchObject({ status: 422, error: 'receiptRefused' });
-    expect(await confirm(parent, body.orderId, { provider: 'sandbox', decision: 'approve' })).toMatchObject({ status: 422, error: 'receiptRefused' });
-    expect(await confirm(parent, body.orderId, { provider: 'apple', jws: 'x' })).toMatchObject({ status: 422, error: 'receiptRefused' });
+    expect(
+      await confirm(parent, body.orderId, { provider: 'google', productId: 'x', purchaseToken: 'made-up' }),
+    ).toMatchObject({ status: 422, error: 'receiptRefused' });
+    expect(await confirm(parent, body.orderId, { provider: 'sandbox', decision: 'approve' })).toMatchObject({
+      status: 422,
+      error: 'receiptRefused',
+    });
+    expect(await confirm(parent, body.orderId, { provider: 'apple', jws: 'x' })).toMatchObject({
+      status: 422,
+      error: 'receiptRefused',
+    });
     const stranger = await buyer(world);
-    expect(await confirm(stranger, body.orderId, world.store.pay(body))).toMatchObject({ status: 404, error: 'notFound' });
+    expect(await confirm(stranger, body.orderId, world.store.pay(body))).toMatchObject({
+      status: 404,
+      error: 'notFound',
+    });
     expect(await booked(parent, body.orderId)).toEqual([]);
   });
 
@@ -144,7 +179,9 @@ describe('a receipt', () => {
 describe('messages from the store', () => {
   it('need the signature of the store', async () => {
     expect(await fromTheStore([], 'Bearer somebody-else')).toMatchObject({ status: 400, error: 'invalid' });
-    expect(await world.phone().send('POST', '/v1/store/apple/notifications', { signedPayload: 'x' })).toMatchObject({ status: 404 });
+    expect(await world.phone().send('POST', '/v1/store/apple/notifications', { signedPayload: 'x' })).toMatchObject({
+      status: 404,
+    });
     expect((await fromTheStore([{ kind: 'refund', transactionId: 'unknown' }])).status).toBe(200);
   });
 
@@ -153,13 +190,20 @@ describe('messages from the store', () => {
     const offer = pack(world);
     const { body } = await order(parent, offer.id);
     const receipt = world.store.pay(body);
-    const notice: StoreNotice = { kind: 'purchase', transactionId: world.store.transactionOf(receipt), productId: storeProductId(offer.id), orderId: body.orderId };
+    const notice: StoreNotice = {
+      kind: 'purchase',
+      transactionId: world.store.transactionOf(receipt),
+      productId: storeProductId(offer.id),
+      orderId: body.orderId,
+    };
     expect((await fromTheStore([{ ...notice, productId: 'something.else' }])).status).toBe(200);
     expect(await statusOf(body.orderId)).toBe('created');
     // the store repeats itself, and the phone arrives in the middle
     await Promise.all([fromTheStore([notice]), confirm(parent, body.orderId, receipt), fromTheStore([notice, notice])]);
     const item = offer.grants.find((g) => g.type === 'item')!;
-    expect(await booked(parent, body.orderId)).toEqual(expect.arrayContaining([{ currency: `item:${item.id}`, delta: item.qty }]));
+    expect(await booked(parent, body.orderId)).toEqual(
+      expect.arrayContaining([{ currency: `item:${item.id}`, delta: item.qty }]),
+    );
     expect((await confirm(parent, body.orderId, receipt)).status).toBe(200);
     await world.settled();
     expect(world.store.finished).toContain(receipt.purchaseToken);
@@ -171,13 +215,20 @@ describe('messages from the store', () => {
     const { id, receipt } = await buy(world, parent, offer.id);
     const item = offer.grants.find((g) => g.type === 'item')!;
     // one of them has been used in the meantime
-    await world.db.query('UPDATE players SET state = jsonb_set(state, $2, $3) WHERE id = $1', [parent.id, ['bag', item.id], String(item.qty - 1)]);
+    await world.db.query('UPDATE players SET state = jsonb_set(state, $2, $3) WHERE id = $1', [
+      parent.id,
+      ['bag', item.id],
+      String(item.qty - 1),
+    ]);
     const notice: StoreNotice = { kind: 'refund', transactionId: world.store.transactionOf(receipt) };
     await Promise.all([fromTheStore([notice]), fromTheStore([notice])]);
     const state = await stateOf(parent);
     expect(state.bag[item.id] ?? 0).toBe(0);
     expect(await statusOf(id)).toBe('refunded');
-    const [taken] = await world.db.query<{ delta: number }>('SELECT delta FROM ledger WHERE player_id = $1 AND reason = $2 AND currency = $3', [parent.id, `refund:${id}`, `item:${item.id}`]);
+    const [taken] = await world.db.query<{ delta: number }>(
+      'SELECT delta FROM ledger WHERE player_id = $1 AND reason = $2 AND currency = $3',
+      [parent.id, `refund:${id}`, `item:${item.id}`],
+    );
     expect(taken!.delta).toBe(-(item.qty - 1));
     // the old receipt does not bring it back
     expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'refunded' } } });
@@ -214,8 +265,14 @@ describe('the repair job', () => {
     // a broken offer in the order stands for any mistake of ours
     const [row] = await world.db.query<{ offer: object }>('SELECT offer FROM orders WHERE id = $1', [body.orderId]);
     const sold = row!.offer;
-    await world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [body.orderId, JSON.stringify({ ...sold, grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] })]);
-    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({ status: 200, body: { order: { status: 'paid' } } });
+    await world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [
+      body.orderId,
+      JSON.stringify({ ...sold, grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] }),
+    ]);
+    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({
+      status: 200,
+      body: { order: { status: 'paid' } },
+    });
     expect(world.log.some((l) => l.includes('could not be delivered') && l.includes(body.orderId))).toBe(true);
     await world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [body.orderId, JSON.stringify(sold)]);
     await world.services.settlement.repair();

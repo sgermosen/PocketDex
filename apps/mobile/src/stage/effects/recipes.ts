@@ -101,6 +101,23 @@ export function charmRecipe(element: ElementId, effect: 'soft' | 'plain' | 'pric
   ];
 }
 
+/** What a cheering friend sends out: its element, a few notes and its good mood. power 0-1. */
+export function cheerRecipe(element: ElementId, power: number): Recipe {
+  const { main, light, sprite } = elementLight(element);
+  return [
+    { sprite: 'note', colors: [main, light], count: 4 + Math.round(power * 6), over: 0.6, life: [0.9, 1.4], size: [0.11, 0.19], room: [0.3, 0.12, 0.2], height: 0.9, speed: up(0.35, 0.8, 0.3), spin: 24 },
+    { sprite, colors: [main, light], count: 5 + Math.round(power * 9), over: 0.5, life: [0.8, 1.2], size: [0.09, 0.14], room: [0.35, 0.25, 0.3], height: 0.6, speed: up(0.2, 0.9, 0.5), burst: 0.7, spin: 90, shine: sprite === 'spark' },
+  ];
+}
+/** The same cheer when it arrives: a warm wind that ruffles everybody. */
+export function gustRecipe(element: ElementId, power: number): Recipe {
+  const { main, light, sprite } = elementLight(element);
+  return [
+    { sprite: 'streak', colors: ['#ffffff', light], count: 6 + Math.round(power * 8), over: 0.35, life: [0.3, 0.55], size: [0.35, 0.6], room: [0.5, 0.4, 0.4], height: 0.55, speed: up(0.5, 1.4, 0.3), shine: true },
+    { sprite, colors: [main, light], count: 6 + Math.round(power * 12), life: [0.7, 1.2], size: [0.1, 0.07], room: [0.25, 0.3, 0.25], height: 0.5, speed: up(0.1, 0.9, 0.7), burst: 1.1, fall: 0.8, spin: 180, shine: sprite === 'spark' },
+  ];
+}
+
 const stars = (count: number, colors: [string, string] = ['#fff3b0', '#ffd34d']): Layer => ({ sprite: 'star', colors, count, life: [0.8, 1.4], size: [0.13, 0.05], room: [0.25, 0.25, 0.25], height: 0.7, speed: up(0.2, 1.2, 0.8), burst: 1, fall: 1.1, spin: 160 });
 const twinkle = (count: number): Layer => ({ sprite: 'spark', colors: ['#ffffff', 'accent'], count, over: 1, life: [0.4, 0.8], size: [0.17, 0.02], room: [0.45, 0.5, 0.45], height: 0.55, speed: drift(0.1), shine: true });
 

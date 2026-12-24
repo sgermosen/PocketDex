@@ -33,6 +33,8 @@ export class Play {
   now: number;
   tz: number;
   parent = false;
+  /** Has a family account with a confirmed address. */
+  confirmed = false;
   state: PlayerState;
   /** Everything that happened since the last look at it. */
   log: GameEvent[] = [];
@@ -52,7 +54,8 @@ export class Play {
   }
 
   get ctx(): Ctx {
-    return { now: this.now, tz: this.tz, content: this.content, ...(this.parent ? { parent: true } : {}) };
+    const { now, tz, content, parent, confirmed } = this;
+    return { now, tz, content, ...(parent ? { parent } : {}), ...(confirmed ? { confirmed } : {}) };
   }
 
   /** Runs a command that has to work. */
@@ -84,6 +87,11 @@ export class Play {
     }
   }
 
+  /** The server tells what the others did for the family quest. */
+  family(others: number, number = this.state.quests.familyNumber): GameEvent[] {
+    return this.run({ type: 'sys.family', number, week: this.state.quests.familyWeek, others });
+  }
+
   wait(ms: number): this {
     this.now += ms;
     return this;
@@ -96,6 +104,10 @@ export class Play {
   /** Ready to walk: first friend chosen, outing started. */
   outside(together = false): this {
     if (!this.state.flags.starter) this.run({ type: 'starter.choose', speciesId: this.content.starters[0]! });
+    // most stories are about something else: here a grown-up has allowed the child to start alone
+    if (!together && this.state.safety.requireHandshake) {
+      this.asParent({ type: 'safety.update', patch: { requireHandshake: false } });
+    }
     this.run({ type: 'outing.start', together });
     return this;
   }

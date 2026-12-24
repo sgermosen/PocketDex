@@ -1,12 +1,13 @@
 /** The island itself: ground below everything, a soft raised edge and gentle hills outside that fall into the sky. */
+
+import { hash32, Rng } from '@game/core';
 import type { Ground } from '../map/ground.ts';
-import type { Colour } from './colour.ts';
-import type { Mesh } from './mesh.ts';
-import type { Palette } from './palette.ts';
-import { Rng, hash32 } from '@game/core';
 import { RIM_M } from '../map/relief.ts';
+import type { Colour } from './colour.ts';
 import { mix, tone } from './colour.ts';
+import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
+import type { Palette } from './palette.ts';
 import { tree } from './plants.ts';
 
 /** Below all chunks: seen only through the finest gaps, therefore in the colour of the ground. */

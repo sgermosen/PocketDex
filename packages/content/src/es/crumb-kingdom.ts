@@ -1,0 +1,456 @@
+/**
+ * Globe 4 in Spanish. The rules of the voice are in cozy-hollow.ts.
+ *
+ * - "Hacer buenas migas" (to make good crumbs) means to become friends: the whole globe in one name.
+ * - "Sobremesa" is the time when the plates are empty and nobody gets up. The Count was its king when he was small, and
+ *   that is all this globe is about.
+ * - It is the globe of bread, so it speaks in the sayings of every grandparent, most of them bent a little. The saying
+ *   stands beside its joke. A child must understand the sentence without it. Change the sentence and the joke is gone.
+ * - Food has another name in every country. We write pan, miel, helado, pastel, papa, refrigerador. Only the peas keep all
+ *   three of their names, because that is the joke.
+ * - Some innocent kitchen sentences make grown-ups laugh for the wrong reason. Read a new one twice before it stays.
+ */
+import type { GlobeText } from '../translate.ts';
+
+export const globe: GlobeText = {
+  name: 'Reino de las Buenas Migas',
+  tagline: 'La cocina a las siete de la mañana',
+  description: 'Los castillos son de pan, el volcán es una tostadora y el río es de miel. Por eso los barcos siempre llegan un poquito tarde.',
+  wellName: 'Pozo del Galletero',
+  intro: [
+    /* nana */ '¡El Reino de las Buenas Migas! Aquí siempre son las siete de la mañana, y siempre huele a algo rico.',
+    /* wick */ '¡Un castillo de pan! Pero... ¿por qué todo el mundo mastica corriendo?',
+    /* hurry */ '¿Sillas? ¡Prohibidas! ¡Inventé comer de pie! Así se ahorra... se ahorra... ¡una silla! Muy eficiente. ¡Me voy, me voy, me fui!',
+    /* nana */ 'Y pensar que de chiquito era el rey de la sobremesa. Siempre le quedaba una pregunta más. Ven, busquemos con quién sentarnos.',
+  ],
+  outro: [
+    // certeza (certainty) + corteza (crust)
+    /* loafenstein */ '¡Se sentaron! Lo sé con toda corteza. Y tú, el de los relojes: ¿cómo te fue hoy?',
+    /* hurry */ '¿A mí? Eso no me lo pregunta nadie desde... ¡Ja! ¡No me senté! ¡Solo me ataba el zapato izquierdo! ¡Me voy, me voy, me fui!',
+    /* wick */ '¡Pero si su zapato izquierdo lo tiene el río! Y toca esta silla. ¡Está CALENTITA!',
+    // every baby is said to arrive with a loaf under its arm
+    /* nana */ 'Un segundo entero en una silla. Por algo se empieza. Llévense un pan debajo del brazo, ustedes dos. Creo que oigo un carrusel.',
+  ],
+  stages: {
+    'ck-01': {
+      title: 'La nariz sabe el camino',
+      intro: [/* wick */ '¡Ese río es de miel! ¿Ves al patito? Empezó a aterrizar el martes.'],
+    },
+    'ck-02': {
+      title: 'Buenos días, más o menos',
+      intro: [/* nana */ 'Algunos siguen sin desayunar. Tú da los buenos días y no esperes respuesta.'],
+    },
+    'ck-03': {
+      title: 'El Pozo del Galletero',
+      outro: [/* wick */ '¡Este sí tiene galletas de verdad! Ya revisé. Dos veces. Mejor reviso otra vez, por si acaso.'],
+    },
+    'ck-04': {
+      title: 'Desayuno a la carrera',
+      match: 'Duelo del desayuno',
+      intro: [
+        // "pan comido" (eaten bread): child's play
+        /* hurry */ '¡Zapatos nuevos! ¡No hay tiempo! ¡Pan en una mano, zapato en la otra! ¡Desayunar es pan comido! ¡Mastiquen más rápido!',
+        // "quien tiene boca se equivoca": whoever has a mouth makes mistakes
+        /* wick */ 'Ay. Quien tiene boca se equivoca. Mordió el zapato.',
+      ],
+      outro: [
+        // salgo (I am leaving) begins with sal (salt)
+        /* hurry */ 'Se están sentando. ¡Con platos! ¡Y con SERVILLETAS! ¡Yo sal... sal... salgo corriendo! ¡Me voy, me voy, me fui!',
+        /* wick */ '¿Sal? ¿Quería sal? ¡Pero si está en la mesa!',
+      ],
+    },
+    'ck-05': {
+      title: '¿Quién comió de mi plato?',
+      // probar (to taste) + pruebas (evidence)
+      intro: [/* stirlock */ '¡Aquí comió alguien! Calma. Ya probé todas las pruebas. Estaban riquísimas.'],
+      outro: [/* wick */ '¡Una velita de cumpleaños! Te sonríen, te cantan y luego te SOPLAN. ¿A quién se le ocurre?'],
+    },
+    'ck-06': {
+      title: 'Despacito por el río de miel',
+      intro: [/* nana */ 'En este río nadie corre. Mi nieto lo intentó esta mañana. Ahora el río tiene su zapato izquierdo.'],
+    },
+    'ck-07': {
+      title: 'Un asunto pegajoso',
+      match: 'Duelo con mermelada',
+      intro: [/* rushling */ '¡Siguiente bocado! ¡Siguiente bocado! Sigui... Mmm. ¿Eso es mermelada?'],
+      outro: [/* wick */ '¡Las Prisitas se quedaron pegadas a la mesa! ¡Y la P, a la mermelada! Dicen las risitas que es la mejor reunión de su vida.'],
+    },
+    'ck-08': {
+      title: '¿Se apaga la luz?',
+      intro: [/* wick */ 'Cuando se cierra el refrigerador, ¿la luz sigue encendida? Necesito saberlo. Puede ser prima mía.'],
+    },
+    'ck-09': {
+      title: 'Dejar reposar en lugar tibio',
+      intro: [/* nana */ 'La masa crece igual que tú: con calorcito, con algo rico y sin nadie que grite "¿ya está?".'],
+      outro: [/* wick */ '¿Más velitas? Bueno. Algunos amigos necesitan una para su Gran Brillo. ¡Pero aquí nadie sopla! ¿Prometido?'],
+    },
+    'ck-10': {
+      title: 'Treinta segundos enteros',
+      match: 'Duelo del microondas',
+      intro: [/* hurry */ '¿Treinta segundos en el microondas? ¿TREINTA? ¡En treinta segundos puedo llegar tarde tres veces!'],
+      outro: [
+        // "vísteme despacio, que tengo prisa": dress me slowly, I am in a hurry
+        /* wick */ '¡Se le olvidó el sándwich! Trae una notita: "Come despacio, que tienes prisa. Te quiere, Nana".',
+        /* nana */ 'Le preparo uno todas las mañanas. Un día de estos va a leer la nota sentado.',
+      ],
+    },
+    'ck-11': {
+      title: 'Trae tu silla',
+      intro: [
+        // "un pedazo de pan" (a piece of bread): the kindest soul
+        /* nana */ 'El guardián es enorme, pero es un pedazo de pan. No sube con un cronómetro: sube con compañía. Así que trae a alguien, y trae una silla.',
+        /* wick */ '¡Yo traje la mía! Es un dedal.',
+      ],
+    },
+    'ck-12': {
+      // like the boy in the old story who would not grow up
+      title: 'El pan que no quería crecer',
+      match: 'Pankenstein',
+      intro: [
+        /* hurry */ '¡El pan tarda un DÍA entero en crecer! ¿Y quién tiene un día? Así que... ¡Bruma! ¡Ni sillas, ni mesa, ni esperas! Muy eficiente.',
+        /* loafenstein */ 'Yo antes era más alto. Antes la gente se sentaba.',
+        /* wick */ '¡Está plano como una pizza! ¡Rápido, a sentarse! No, perdón. ¡DESPACITO, a sentarse!',
+      ],
+      outro: [/* loafenstein */ 'Ah. Alguien se sentó. ¿Les molesta si crezco un poquito?'],
+    },
+  },
+  creatures: {
+    // ------------------------------------------------------------ toast
+    hoptoast: {
+      // salto + tostada
+      name: 'Saltostada',
+      moment: 'Nació cuando el pan saltó de la tostadora. ¡Tin! Y la familia entera, medio dormida, saltó también.',
+      mischief: 'Espera en la tostadora, sin hacer ruido, hasta que asomas la nariz.',
+      // "las penas con pan son menos": sorrows are smaller with bread
+      gift: 'Se levanta contigo, porque los lunes con pan son menos lunes.',
+      askTogether: '¿Qué te hace saltar del susto, aunque sepas que ya viene?',
+      trick: '¡Tin!',
+    },
+    scorchibald: {
+      moment: 'Nació de un pan quemado, mientras una persona adulta lo raspaba y decía: "Listo. Como nuevo".',
+      // "al pan, pan": to call things by their name
+      mischief: 'Al pan le dice pan. Al pan quemado le dice "muy doradito".',
+      gift: 'Te enseña a raspar un mal comienzo: debajo siempre queda algo bueno.',
+      askTogether: '¿Qué salió mal hoy? ¿Y qué salió bien de todos modos?',
+      trick: 'Señal de humo',
+    },
+    toastuvius: {
+      moment: 'Nació la mañana en que trece primos pidieron pan tostado y en la tostadora solo cabían dos. Dos panes, no dos primos.',
+      mischief: 'Entra en erupción cada tres minutos. Se ruega traer plato.',
+      gift: 'Tiene tan buena puntería que el desayuno te llega volando hasta la cama.',
+      askTogether: '¿Cuánta gente cabe en nuestra cocina?',
+      trick: 'Erupción de migas',
+    },
+
+    // ------------------------------------------------------------ licking the spoon
+    stirlock: {
+      moment: 'Nació en una cuchara de madera, entre "solo una lamidita" y la lamidita número siete.',
+      // "con las manos en la masa" (hands in the dough): red-handed. Here it is the tongue.
+      mischief: 'Lo encuentras con la lengua en la masa y dice que está investigando.',
+      gift: 'Siempre encuentra el último poquito de chocolate. Está en tu nariz.',
+      askTogether: '¿Qué sabe más rico en la cuchara que en el plato?',
+      trick: 'Caso cerrado',
+    },
+    beaterix: {
+      moment: 'Nació cuando dos personas se repartieron las varillas de la batidora, y cada una juraba que la otra tenía más chocolate.',
+      mischief: 'Tiene dos cabezas, y las dos gritan al mismo tiempo: "¡No es justo!".',
+      gift: 'Reparte por los dos lados a la vez, hasta que dos narices se encuentran en el medio.',
+      askTogether: '¿Qué queremos siempre tú y yo al mismo tiempo?',
+      trick: 'Nariz con nariz',
+    },
+    bowliver: {
+      moment: 'Nació el día en que un tazón quedó tan bien lamido que alguien lo guardó sin lavarlo.',
+      mischief: 'Grita "¿hay más?" dentro de su tazón, y el eco le da la razón: "Más, más, más".',
+      gift: 'Donde tú ves un tazón vacío, encuentra una última cucharada.',
+      askTogether: '¿De qué siempre quieres más?',
+      trick: 'Eco de tazón',
+    },
+
+    // ------------------------------------------------------------ from "noodles with nothing" to "just a little more"
+    nothinoodle: {
+      // fideo + nada
+      name: 'Fideonada',
+      moment: 'Nació de estas palabras: "Fideos sin nada, por favor. No, eso tampoco".',
+      mischief: 'Saca todo lo verde de la comida, puntito por puntito. Hasta de la ensalada.',
+      gift: 'Con nada es feliz. Los domingos, con un poco de mantequilla.',
+      askTogether: '¿Qué comerías todos los días sin cansarte?',
+      trick: 'Sin salsa, por favor',
+    },
+    undercarrot: {
+      moment: 'Nació en la salsa de tomate: una zanahoria chiquita, de incógnito. Nadie se dio cuenta. Yo no te dije nada.',
+      mischief: 'Se pone un fideo de bigote y pregunta: "¿Zanahoria? ¿Qué zanahoria?".',
+      gift: 'Con el último bocado se quita el bigote. ¡Sorpresa! Te gusta la zanahoria.',
+      askTogether: '¿Qué te gusta ahora que antes no te gustaba?',
+      trick: 'Soy un tomate',
+    },
+    refillippa: {
+      moment: 'Nació cuando alguien dijo "gracias, ya no puedo más" y le sirvieron tres más.',
+      mischief: 'Dice: "¡Mira, un colibrí!". Cuando vuelves a mirar, tu plato está lleno otra vez.',
+      gift: 'Sabe que "¿ya comiste?" es otra forma de decir "te quiero".',
+      askTogether: '¿Quién cocina algo que a nadie más le sale igual?',
+      trick: 'Un poquito más',
+    },
+
+    // ------------------------------------------------------------ the fridge
+    skidget: {
+      moment: 'Nació de un cubito de hielo que se cayó y de un pie que lo mandó debajo del refrigerador. Silbando.',
+      mischief: 'Se derrite justo donde vas a pisar en calcetines.',
+      gift: 'Te presta su frío cuando se te calienta la cabeza.',
+      askTogether: '¿Qué hiciste una vez y luego silbaste como si nada?',
+      trick: 'Calcetín mojado',
+    },
+    unlabella: {
+      moment: 'Nació en el congelador, en la caja sin etiqueta. Es sopa. O es salsa. O es el pastel de cumpleaños de alguien.',
+      // the saying about tastes: "nothing has been written". Now it is true.
+      mischief: 'Les quita la etiqueta a las demás cajas y dice: "Sobre gustos no hay nada escrito".',
+      gift: 'Es una caja de sorpresas: de un martes cualquiera saca una cena de fiesta.',
+      askTogether: '¿Qué sorpresa no vas a olvidar nunca?',
+      trick: 'Brisa polar',
+    },
+    fridgerald: {
+      // refrigerador + Geraldo
+      name: 'Refrigeraldo',
+      moment: 'Nació cuando el refrigerador tenía tantos dibujos que ya nadie se acordaba de su color.',
+      mischief: 'No te deja ni acercarte a la leche hasta explicarte todos los dibujos, uno por uno.',
+      gift: 'Guarda tu primer garabato en el mejor lugar: bien arriba.',
+      askTogether: '¿Qué dibujo ponemos hoy en nuestro refrigerador?',
+      trick: 'Puertas abiertas',
+    },
+
+    // ------------------------------------------------------------ the packed lunch
+    sandwish: {
+      moment: 'Nació en la cajita del almuerzo, de una nota debajo del sándwich: un corazón, un beso y una huella de mantequilla.',
+      mischief: 'Lee tu notita antes que tú y se la cuenta a la manzana.',
+      gift: 'Viaja en tu mochila, para que al mediodía tengas un pedacito de casa.',
+      askTogether: '¿Qué me escribirías en una notita para el almuerzo?',
+      trick: 'Huella de mantequilla',
+    },
+    swapwich: {
+      moment: 'Nació en el recreo, cuando un sándwich de queso se cambió por dos empanadas. De los dos lados pensaron lo mismo: "¡Gané!".',
+      mischief: 'Cambia almuerzos, gorros y, los viernes, la izquierda por la derecha.',
+      gift: 'Con un solo bocado te lleva de visita a otra casa.',
+      askTogether: '¿Con quién cambiarías el almuerzo, y qué le darías tú?',
+      trick: 'Mitad y mitad',
+    },
+    picnicolas: {
+      moment: 'Nació cuando la comida para todo el viaje se terminó antes de llegar a la esquina.',
+      mischief: 'Pregunta "¿ya comemos?" antes de que el cinturón haga clic.',
+      gift: 'A su lado, un estacionamiento bajo la lluvia es el mejor lugar del mundo para un picnic.',
+      askTogether: '¿Qué cosa rica viaja siempre con nosotros?',
+      // "la hora en punto" (o'clock) + ñam
+      trick: 'Las ñam en punto',
+    },
+
+    // ------------------------------------------------------------ something cold on a hot day
+    oopsorbet: {
+      // "del plato a la boca se cae la sopa": between the plate and the mouth the soup falls
+      moment: 'Nació en el viaje del palito a la boca. Era el último bocado de helado. No llegó.',
+      mischief: 'Se abraza a su palito con todas sus fuerzas y se resbala igual.',
+      gift: 'Te da su último bocado cuando el tuyo está en el suelo.',
+      askTogether: '¿Qué es lo más triste que se te cayó alguna vez?',
+      trick: 'Del palito al piso',
+    },
+    drippopotamus: {
+      moment: 'Nació el día de más calor, cuando el helado llegó antes al codo que a la boca.',
+      mischief: 'Te reta a lamerte el codo. Nadie puede. Anda, haz la prueba.',
+      gift: 'Deja un charco fresquito donde caben los pies de toda la familia.',
+      askTogether: '¿Cómo te refrescas cuando hace demasiado calor?',
+      trick: 'Panzazo al charco',
+    },
+    scoopberg: {
+      moment: 'Nació la noche de más calor, cuando toda la familia se sentó en el piso de la cocina con un solo helado y cinco cucharas.',
+      mischief: 'Se come todo el chocolate y le echa la culpa a la vainilla.',
+      gift: 'Guarda una cuchara para quien no pueda dormir.',
+      askTogether: 'Si inventaras un sabor de helado, ¿cuál sería?',
+      trick: 'A cucharada limpia',
+    },
+
+    // ------------------------------------------------------------ the table
+    napkindly: {
+      moment: 'Nació debajo de la pata corta de la mesa: una servilleta doblada, solo por esa noche. De eso hace nueve años.',
+      mischief: 'Se toma el día libre, y toda la sopa se va para un lado.',
+      // to know "de qué pata cojea" somebody (which leg is lame): to know their weak spot
+      gift: 'Sabe de qué pata cojea la mesa, y la sostiene sin pedir aplausos.',
+      askTogether: '¿Qué arreglamos en casa "solo por hoy" y así se quedó?',
+      trick: 'Estornudo de nueve años',
+    },
+    tablittle: {
+      moment: 'Nació en la mesa chiquita, porque en la grande ya no cabía nadie. Era más baja, más ruidosa y mucho más divertida.',
+      mischief: 'Cuenta su mejor chiste justo cuando estás tomando leche.',
+      gift: 'Guarda una sillita para cualquier persona adulta que prefiera sentarse aquí.',
+      askTogether: '¿Qué chiste te hace reír siempre, aunque ya te lo sepas?',
+      trick: '¡No me hagas reír!',
+    },
+    sitadel: {
+      moment: 'Nació cuando doce personas se sentaron a una mesa para seis: en sillas de jardín, en un banquito y en una maleta.',
+      mischief: 'Juega a las sillas musicales sin nadie más. Y pierde.',
+      // more guests than soup? Add water.
+      gift: 'Si llega más gente, le echa más agua a la sopa. Codo con codo, y nadie se queja.',
+      askTogether: 'Si vinieran veinte personas a cenar, ¿en qué se sentarían?',
+      trick: '¡Siéntense, que caben!',
+    },
+
+    // ------------------------------------------------------------ before and after the first coffee
+    grumpresso: {
+      moment: 'Nació a las 6:58, de una persona adulta que antes del café solo sabía decir "mmf".',
+      mischief: 'Contesta "mmf" a todo. Hasta a "¿cómo te llamas?".',
+      gift: 'Por la mañana se queda a tu lado y no te pregunta absolutamente nada.',
+      askTogether: '¿En qué se nota que todavía no te despiertas del todo?',
+      trick: 'Mmf',
+    },
+    cappucheery: {
+      moment: 'Nació con el segundo sorbo de café, cuando una persona adulta levantó la vista y dijo: "¡Buenos días! ¿Hace mucho que me hablas?".',
+      mischief: 'Habla tan rápido que ya contestó tu próxima pregunta.',
+      gift: 'Le dibuja un corazón en la espuma a quien tiene más cara de sueño.',
+      askTogether: '¿Cuál fue la primera cosa bonita de hoy?',
+      trick: 'Corazón de espuma',
+    },
+
+    // ------------------------------------------------------------ the birthday cake
+    slicely: {
+      // nobody dares to take "el de la vergüenza", the piece of shame
+      moment: 'Nació del último pedazo de pastel, el de la vergüenza: "Cómetelo tú". "No, tú". "No, no, tú".',
+      // "quien parte y reparte se queda con la mejor parte": who cuts the cake keeps the best piece. Not this one.
+      mischief: 'Se parte y se reparte, para no ser nunca el último pedazo.',
+      gift: 'Te da un empujoncito y susurra: "Anda, es para ti".',
+      askTogether: '¿Para quién es el último pedazo, y por qué?',
+      trick: 'Cada vez más chiquito',
+    },
+    tiltoria: {
+      moment: 'Nació a medianoche, antes de un cumpleaños, cuando a un pastel torcido le pusieron otra estrella para disimular.',
+      mischief: 'Se va de lado y jura que la torcida es la mesa.',
+      gift: 'Te recuerda que alguien se desveló, solo por ti.',
+      askTogether: '¿Quién te hizo una vez algo torcido y maravilloso?',
+      // "la cereza del pastel": the icing on the cake
+      trick: 'La estrella del pastel',
+    },
+
+    // ------------------------------------------------------------ the brown banana
+    bananope: {
+      moment: 'Nació en el frutero, de una banana. El lunes todo el mundo dijo: "Todavía no". El martes todo el mundo dijo: "Ya no".',
+      mischief: 'Le sale otra peca cada vez que alguien dice "mañana".',
+      gift: 'Se pone más dulce cada día, y solo de descansar.',
+      askTogether: '¿Cuándo está más rica una banana: verde, amarilla o con pecas?',
+      trick: 'Siesta en el frutero',
+    },
+    bananagain: {
+      moment: 'Nació un domingo, cuando tres bananas que ya eran pura peca se convirtieron en el mejor pastel del año.',
+      mischief: 'Dice que ese era el plan desde el principio.',
+      gift: 'A lo que casi termina en la basura le inventa una segunda parte, mejor que la primera.',
+      askTogether: '¿Qué horneamos tú y yo el próximo domingo?',
+      trick: 'Banana, el regreso',
+    },
+
+    // ------------------------------------------------------------ the smoke alarm at three in the morning
+    insomnibat: {
+      moment: 'Nació en el techo, en plena noche, de un "bip" chiquitito. Luego, nada. Luego, "bip".',
+      mischief: 'Hace "bip" una sola vez y aguanta la respiración, para que nadie sepa de qué techo salió.',
+      gift: 'Pasa toda la noche en vela para que tú puedas dormir.',
+      askTogether: '¿Qué ruidito no te deja dormir? ¿Lo puedes imitar?',
+      trick: '¿Qué techo fue?',
+    },
+    falsalarma: {
+      moment: 'Nació en un desayuno, cuando el pan hizo sonar la alarma y un padrastro, una bisabuela y un perro bailaron debajo con trapos de cocina.',
+      mischief: 'Les grita "¡FUEGO!" al pan tostado, a las velitas y a un tomate muy rojo.',
+      gift: 'Prefiere equivocarse cien veces antes que callarse la única vez que importa.',
+      askTogether: '¿Qué te dio un susto enorme y al final no era nada?',
+      trick: 'Flamenco con trapos',
+    },
+
+    // ------------------------------------------------------------ leftovers
+    wasagna: {
+      moment: 'Nació al fondo del refrigerador, en esa cajita que abrimos, olemos y volvemos a guardar. Alguna vez fue lasaña.',
+      mischief: 'Jura que está fresca como una lechuga. Fresca, no. Verde, sí.',
+      gift: 'Nunca se queja si alguien más huele un poco raro.',
+      askTogether: '¿Qué huele horrible y aun así te encanta?',
+      trick: 'Consumir antes de ayer',
+    },
+    leftoverlord: {
+      // "juntos pero no revueltos": together, but not scrambled
+      moment: 'Nació la noche en que seis sobras chiquitas se sentaron a la mesa, juntas pero no revueltas. ¡Qué banquete!',
+      mischief: 'Invita a una papa, a medio huevo y al arroz de ayer a una cena de gala.',
+      gift: 'Demuestra que un poquito de todo es muchísimo.',
+      askTogether: 'Si mezclaras dos cenas en un solo plato, ¿cuáles serían?',
+      trick: '¡Buen provecho!',
+    },
+
+    // ------------------------------------------------------------ the drawer full of sachets
+    ketchuproar: {
+      moment: 'Nació cuando el kétchup no salía, no salía, no salía... y salió. Todo. En una camisa blanca recién lavada.',
+      mischief: 'Dice "abrir aquí", pero nunca te dice dónde es "aquí".',
+      gift: 'Tiene un chorrito listo para cada papa aburrida.',
+      askTogether: '¿Cuál fue tu desastre más grande?',
+      trick: 'Abre fácil',
+    },
+    drawlrus: {
+      // morsa + cajón
+      name: 'Morsajón',
+      moment: 'Nació el día en que el cajón de la cocina ya no cerró: cuarenta sobrecitos de kétchup, nueve elásticos y una llave que no abre nada.',
+      mischief: 'Le pides las tijeras. Te da un silbato, dos corchos y una vela.',
+      gift: 'Siempre le queda una velita, justo el día en que nadie se acordó de comprarlas.',
+      askTogether: '¿Qué cosa de nuestra cocina no tiene nombre? ¿Cómo le ponemos?',
+      trick: 'Por aquí lo tenía',
+    },
+
+    // ------------------------------------------------------------ singles: already exactly right
+    tortillow: {
+      moment: 'Nació entre las tortillas de maíz, en su servilleta tibia, cuando una mano entró por una y salió con tres.',
+      mischief: 'Envuelve todo lo que tiene cerca: queso, arroz, un primo pequeño.',
+      // "a falta de pan, tortillas": when there is no bread
+      gift: 'A falta de pan, tortilla: es plato, cuchara y manta a la vez.',
+      askTogether: '¿En qué te envolverías ahora mismo?',
+      trick: 'Tortilla voladora',
+    },
+    jamuscle: {
+      // mermelada + músculo, and it sounds like "minúsculo": the smallest one opened it
+      name: 'Mermúsculo',
+      moment: 'Nació de un frasco de mermelada que nadie podía abrir. La persona más pequeña pudo. Y todo el mundo: "Es que yo ya lo había aflojado".',
+      mischief: 'Se agarra la tapa con las dos manos y se pone color fresa.',
+      gift: 'Se abre solito en cuanto alguien se lo pide por favor.',
+      askTogether: '¿Dónde tienes tu músculo más fuerte? ¡A ver!',
+      trick: '¡Pop! Adiós, tapa',
+    },
+    kneezer: {
+      // three names for one pea, from Argentina to Spain to Mexico
+      moment: 'Nació de un paquete congelado de arvejas. O guisantes. O chícharos. Da igual: nadie lo cocina, porque vive curando rodillas.',
+      mischief: 'Dice "¡ay!" antes que tú.',
+      gift: 'Se sienta en el chichón hasta que el chichón se aburre.',
+      askTogether: '¿Cuál de tus raspones tiene la mejor historia?',
+      // the rhyme for every bump: "Sana, sana, colita de rana"
+      trick: 'Sana, sana',
+    },
+    kimcheeky: {
+      moment: 'Nació un segundo después de un "no pica nada", cuando tres personas corrieron por la leche.',
+      mischief: 'Promete que casi no pica. Le sale humo por las orejas.',
+      gift: 'Te da calorcito por dentro, hasta el meñique del pie.',
+      askTogether: '¿Qué comida te hizo poner la cara más graciosa?',
+      trick: 'Casi no pica',
+    },
+    zesterday: {
+      moment: 'Nació en la puerta del refrigerador, del medio limón que alguien iba a usar ayer. Y la semana pasada. Y en mayo.',
+      // "media naranja" (half an orange): your better half
+      mischief: 'Cada vez que alguien corta un limón nuevo, suspira: "¿Y dónde estará mi media naranja?".',
+      gift: 'Con unas gotitas suyas, el mango sabe más a mango y la sopa, más a sopa.',
+      askTogether: '¿Cuándo te gusta estar a solas, y cuándo no?',
+      trick: 'Guiño ácido',
+    },
+
+    // ------------------------------------------------------------ guardian and legend
+    loafenstein: {
+      // pan (bread), and the rest of the name stays
+      name: 'Pankenstein',
+      moment: 'Nació de un frasquito de masa madre. Le dieron de comer todos los días, hasta que necesitó su propia silla.',
+      mischief: 'Suspira y se hunde un poco más cada vez que alguien come de pie.',
+      gift: 'Crece un poco más por cada persona que se sienta a la mesa.',
+      askTogether: '¿Quién se sienta dónde en nuestra mesa, y por qué?',
+      trick: 'De la masa a la mesa',
+    },
+    wishember: {
+      moment: 'Nació del primer deseo de cumpleaños del mundo. Se apagaron todas las velitas, menos una. Esa se quedó a escuchar.',
+      mischief: 'Sabe lo que pediste y casi, casi lo dice en voz alta.',
+      gift: 'Te guarda el deseo calentito hasta que esté en su punto.',
+      askTogether: '¿Qué es lo mejor de los cumpleaños, además del pastel?',
+      trick: 'Sigue encendida',
+    },
+  },
+};

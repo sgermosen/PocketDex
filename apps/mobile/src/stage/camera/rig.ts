@@ -9,6 +9,8 @@ export interface Limits {
   pitch: [low: number, high: number];
   /** Factors of the wished distance. */
   zoom: [near: number, far: number];
+  /** Fingers turn the thing on the table instead of walking around it: light and background stay where they are. */
+  table?: boolean;
 }
 export const STILL: Limits = { yaw: 0, pitch: [0, 0], zoom: [1, 1] };
 
@@ -27,6 +29,7 @@ export function createRig() {
   let time = 0;
   let calm = false;
   let untouched = 0;
+  let table = 0;
 
   const bounded = (): void => {
     hand = {
@@ -49,6 +52,7 @@ export function createRig() {
       limits = next;
       hand = { yaw: 0, pitch: 0, zoom: 1 };
       spin = 0;
+      table = 0;
     },
     /** Stands there at once. */
     jump(shot: Shot): void {
@@ -86,6 +90,10 @@ export function createRig() {
       goal = { ...goal, yaw };
       hand = { ...hand, yaw: 0 };
     },
+    /** Angle of the thing on the table in degrees. */
+    get table(): number {
+      return table;
+    },
     /** Seconds since somebody touched the picture. */
     get untouched(): number {
       return untouched;
@@ -109,7 +117,12 @@ export function createRig() {
         bounded();
       }
       const share = ease(touching ? Math.min(halfLife, 0.05) : halfLife, dt);
-      const wish: Shot = { ...goal, yaw: goal.yaw + hand.yaw, pitch: goal.pitch + hand.pitch, distance: goal.distance * hand.zoom };
+      if (limits.table) {
+        // left alone, it slowly shows its face again
+        if (untouched > 5) hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * ease(0.5, dt) };
+        table = mix(table, -hand.yaw, ease(0.05, dt));
+      }
+      const wish: Shot = { ...goal, yaw: goal.yaw + (limits.table ? 0 : hand.yaw), pitch: goal.pitch + hand.pitch, distance: goal.distance * hand.zoom };
       now = {
         target: mix3(now.target, wish.target, share),
         yaw: easeAngle(now.yaw, wish.yaw, share),

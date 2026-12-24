@@ -2,10 +2,10 @@
 import type { AtlasPack, RoadClass, SpotKind, Vec2 } from '@game/core';
 import { project } from '@game/core';
 import type { Box } from '../geometry/lines.ts';
-import type { PlacedGlobe } from '../types.ts';
-import { cutLineToBox, cutLineToDisc, lengthOf } from '../geometry/lines.ts';
-import { centreOf, convexHull, isSimple, signedArea, reversed, tidyRing } from '../geometry/rings.ts';
+import { cutLineToBox, cutLineToDisc, exact, hypot, lengthOf } from '../geometry/lines.ts';
+import { centreOf, convexHull, isSimple, reversed, signedArea, tidyRing } from '../geometry/rings.ts';
 import { uniteRings } from '../geometry/union.ts';
+import type { PlacedGlobe } from '../types.ts';
 
 export interface Joined {
   roads: Array<{ c: RoadClass; p: number[] }>;
@@ -27,7 +27,7 @@ const RAD = Math.PI / 180;
 const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly number[]) => number[]) => {
   const at = project(globe.center, origin);
   const scale = Math.cos(globe.center.lat * RAD) / Math.cos(origin.lat * RAD);
-  return (p) => p.map((v, i) => (i % 2 ? v + at.y : v * scale + at.x));
+  return (p) => p.map((v, i) => exact(i % 2 ? v + at.y : v * scale + at.x));
 };
 
 /** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
@@ -42,8 +42,9 @@ function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
   const off = Math.abs(((pack.origin.lng - west + 540) % 360) - 180) + Math.abs(pack.origin.lat - south);
   if (off > 0.01) return null;
   const a = project(globe.center, { lat: south, lng: west });
-  const width = (360 / n) * (project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x);
-  return { x0: a.x, y0: a.y, x1: a.x + width, y1: project(globe.center, { lat: latOf(y), lng: west }).y };
+  const width = (360 / n) * project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x;
+  const north = project(globe.center, { lat: latOf(y), lng: west }).y;
+  return { x0: exact(a.x), y0: exact(a.y), x1: exact(a.x + width), y1: exact(north) };
 }
 
 const usable = (p: unknown, points: number): p is number[] =>
@@ -58,12 +59,18 @@ interface CutRoad {
 /** Connects roads that two packs have cut at their common border. */
 function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
   const onBorder = (x: number, y: number): boolean =>
-    boxes.some((b) => b !== null && (Math.min(Math.abs(x - b.x0), Math.abs(x - b.x1)) < SEAM_M || Math.min(Math.abs(y - b.y0), Math.abs(y - b.y1)) < SEAM_M));
+    boxes.some(
+      (b) =>
+        b !== null &&
+        (Math.min(Math.abs(x - b.x0), Math.abs(x - b.x1)) < SEAM_M ||
+          Math.min(Math.abs(y - b.y0), Math.abs(y - b.y1)) < SEAM_M),
+    );
   const loose: Array<{ road: CutRoad; last: boolean; x: number; y: number }> = [];
   for (const road of roads) {
     const { p } = road;
     if (onBorder(p[0]!, p[1]!)) loose.push({ road, last: false, x: p[0]!, y: p[1]! });
-    if (onBorder(p[p.length - 2]!, p[p.length - 1]!)) loose.push({ road, last: true, x: p[p.length - 2]!, y: p[p.length - 1]! });
+    if (onBorder(p[p.length - 2]!, p[p.length - 1]!))
+      loose.push({ road, last: true, x: p[p.length - 2]!, y: p[p.length - 1]! });
   }
   const pairs: Array<{ a: (typeof loose)[number]; b: (typeof loose)[number]; d: number }> = [];
   for (let i = 0; i < loose.length; i++) {
@@ -71,7 +78,7 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
       const a = loose[i]!;
       const b = loose[k]!;
       if (a.road.pack === b.road.pack || a.road.c !== b.road.c) continue;
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const d = hypot(a.x - b.x, a.y - b.y);
       if (d <= SEAM_M) pairs.push({ a, b, d });
     }
   }
@@ -99,7 +106,11 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
   return roads.filter((r) => !gone.has(r));
 }
 
-function joinBuildings(globe: PlacedGlobe, packs: readonly AtlasPack[], boxes: ReadonlyArray<Box | null>): Joined['buildings'] {
+function joinBuildings(
+  globe: PlacedGlobe,
+  packs: readonly AtlasPack[],
+  boxes: ReadonlyArray<Box | null>,
+): Joined['buildings'] {
   const out: Joined['buildings'] = [];
   const seen = new Map<string, Array<{ x: number; y: number; area: number }>>();
   packs.forEach((pack, k) => {
@@ -114,7 +125,7 @@ function joinBuildings(globe: PlacedGlobe, packs: readonly AtlasPack[], boxes: R
       if (Math.abs(area) < MIN_HOUSE_M2) continue;
       const { x, y } = centreOf(ring);
       let reach = 0;
-      for (let i = 0; i < ring.length; i += 2) reach = Math.max(reach, Math.hypot(ring[i]!, ring[i + 1]!));
+      for (let i = 0; i < ring.length; i += 2) reach = Math.max(reach, hypot(ring[i]!, ring[i + 1]!));
       if (reach > globe.radiusM - 3) continue;
       if (box && (x < box.x0 - SEAM_M || x > box.x1 + SEAM_M || y < box.y0 - SEAM_M || y > box.y1 + SEAM_M)) continue;
       // the same house in two packs, or twice in one
@@ -122,13 +133,18 @@ function joinBuildings(globe: PlacedGlobe, packs: readonly AtlasPack[], boxes: R
       let twin = false;
       for (let dj = -1; dj <= 1 && !twin; dj++) {
         for (let di = -1; di <= 1 && !twin; di++) {
-          twin = (seen.get(`${i + di},${j + dj}`) ?? []).some((s) => Math.hypot(s.x - x, s.y - y) < SEAM_M && Math.abs(s.area / area) > 0.8 && Math.abs(s.area / area) < 1.25);
+          twin = (seen.get(`${i + di},${j + dj}`) ?? []).some(
+            (s) => hypot(s.x - x, s.y - y) < SEAM_M && Math.abs(s.area / area) > 0.8 && Math.abs(s.area / area) < 1.25,
+          );
         }
       }
       if (twin) continue;
       const key = `${i},${j}`;
       seen.set(key, [...(seen.get(key) ?? []), { x, y, area }]);
-      out.push({ h: Number.isFinite(b.h) ? Math.min(150, Math.max(2.5, b.h)) : 6, p: area > 0 ? ring : reversed(ring) });
+      out.push({
+        h: Number.isFinite(b.h) ? Math.min(150, Math.max(2.5, b.h)) : 6,
+        p: area > 0 ? ring : reversed(ring),
+      });
     }
   });
   return out;
@@ -155,14 +171,19 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
     for (const s of pack.spots ?? []) {
       if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
       const [x, y] = move([s.x, s.y]) as [number, number];
-      if (Math.hypot(x, y) > radiusM) continue;
-      if (!spots.some((o) => o.k === s.k && Math.hypot(o.pos.x - x, o.pos.y - y) < SEAM_M)) spots.push({ pos: { x, y }, k: s.k });
+      if (hypot(x, y) > radiusM) continue;
+      if (!spots.some((o) => o.k === s.k && hypot(o.pos.x - x, o.pos.y - y) < SEAM_M))
+        spots.push({ pos: { x, y }, k: s.k });
     }
   });
   if (several) roads = stitch(roads, boxes);
   const unite = { radiusM, stepM: radiusM > 1400 ? 3 : 2, closeM: SEAM_M, minAreaM2: 40 };
   return {
-    roads: roads.flatMap((r) => cutLineToDisc(r.p, radiusM).filter((p) => lengthOf(p) >= MIN_ROAD_M).map((p) => ({ c: r.c, p }))),
+    roads: roads.flatMap((r) =>
+      cutLineToDisc(r.p, radiusM)
+        .filter((p) => lengthOf(p) >= MIN_ROAD_M)
+        .map((p) => ({ c: r.c, p })),
+    ),
     parks: uniteRings(parks, unite),
     water: uniteRings(water, unite),
     buildings: joinBuildings(globe, packs, boxes),

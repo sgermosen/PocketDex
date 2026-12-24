@@ -2,7 +2,8 @@
 import { ViroCamera, ViroGameLoop, ViroNode, ViroScene } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import type { StageScene } from '../contracts/stage.ts';
+import type { StageCue, StageScene } from '../contracts/stage.ts';
+import { castMember } from './actors/cast.ts';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
 import { poseOf } from './camera/shots.ts';
@@ -11,7 +12,11 @@ import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
 import { loop } from './loop.ts';
 import { place, turn } from './place.ts';
+import { CampfireScene } from './scenes/CampfireScene.tsx';
 import { EncounterScene } from './scenes/EncounterScene.tsx';
+import { GlowupScene } from './scenes/GlowupScene.tsx';
+import { MatchScene } from './scenes/MatchScene.tsx';
+import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
 import { TitleScene } from './scenes/TitleScene.tsx';
 
 function StageSet({ scene }: { scene: StageScene }) {
@@ -20,8 +25,39 @@ function StageSet({ scene }: { scene: StageScene }) {
       return <TitleScene scene={scene} />;
     case 'encounter':
       return <EncounterScene scene={scene} />;
+    case 'showcase':
+      return <ShowcaseScene scene={scene} />;
+    case 'glowup':
+      return <GlowupScene scene={scene} />;
+    case 'match':
+      return <MatchScene scene={scene} />;
+    case 'campfire':
+      return <CampfireScene scene={scene} />;
     default:
       return null;
+  }
+}
+
+/** Calls that mean the same in every set. The sets themselves answer to the rest. */
+function answer(cue: StageCue): void {
+  switch (cue.cue) {
+    case 'shake':
+      rig.shake(cue.strength);
+      break;
+    case 'confetti': {
+      const { target, distance } = rig.shot;
+      burst({ recipe: CONFETTI, at: [target[0], target[1] - distance * 0.28, target[2]], height: distance * 0.24 });
+      break;
+    }
+    case 'trick':
+      castMember(cue.key)?.actor()?.trick(cue.trick);
+      break;
+    case 'clip':
+      castMember(cue.key)?.actor()?.once(cue.clip);
+      break;
+    case 'hearts':
+      castMember(cue.key)?.actor()?.hearts();
+      break;
   }
 }
 
@@ -56,17 +92,7 @@ export function Root() {
       }),
     [],
   );
-  useEffect(
-    () =>
-      director.onCue((cue) => {
-        if (cue.cue === 'shake') rig.shake(cue.strength);
-        else if (cue.cue === 'confetti') {
-          const { target, distance } = rig.shot;
-          burst({ recipe: CONFETTI, at: [target[0], target[1] - distance * 0.28, target[2]], height: distance * 0.24 });
-        }
-      }),
-    [],
-  );
+  useEffect(() => director.onCue(answer), []);
 
   return (
     <ViroScene>

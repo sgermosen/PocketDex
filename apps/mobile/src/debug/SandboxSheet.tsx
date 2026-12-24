@@ -21,11 +21,16 @@ export function SandboxSheet() {
   if (!question) return null;
   return (
     <ThemeProvider grownUp>
-      <View style={[StyleSheet.absoluteFill, styles.front]} accessibilityViewIsModal aria-modal testID="sandbox-payment">
+      <View
+        style={[StyleSheet.absoluteFill, styles.front]}
+        accessibilityViewIsModal
+        aria-modal
+        testID="sandbox-payment"
+      >
         <View style={styles.sheet}>
           <Ink value={colours.ink}>
             <Words kind="label" color="careful" align="center">
-              Development store. No money moves.
+              {NOTE}
             </Words>
             <View style={styles.line}>
               <Words kind="heading" style={styles.name}>
@@ -34,7 +39,14 @@ export function SandboxSheet() {
               <Words kind="heading">{question.price}</Words>
             </View>
             {ANSWERS.map(({ decision, label, kind }) => (
-              <Button key={decision} label={label} kind={kind} wide onPress={() => sandboxTill.decide(decision)} testID={`sandbox-${decision}`} />
+              <Button
+                key={decision}
+                label={label}
+                kind={kind}
+                wide
+                onPress={() => sandboxTill.decide(decision)}
+                testID={`sandbox-${decision}`}
+              />
             ))}
           </Ink>
         </View>
@@ -42,6 +54,8 @@ export function SandboxSheet() {
     </ThemeProvider>
   );
 }
+
+const NOTE = 'Development store. No money moves.';
 
 const styles = StyleSheet.create({
   front: { zIndex: 1100, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: colours.veil },

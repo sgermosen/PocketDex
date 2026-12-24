@@ -1,102 +1,23 @@
 {
- "id": "wickling",
- "name": "Wickling",
- "extends": "candelina",
- "memory": "The very first candle. You tried to eat the flame.",
- "detail": 1.2,
- "spine": [
-  0.2,
-  0.6
- ],
- "parts": [
-  {
-   "id": "frosting",
-   "gone": true
-  },
-  {
-   "id": "sprinkles",
-   "gone": true
-  },
-  {
-   "id": "wing",
-   "gone": true
-  },
-  {
-   "id": "wrapper",
-   "shape": "slab",
-   "out": "flower",
-   "petals": 7,
-   "size": [
-    1.05,
-    1.05
-   ],
-   "depth": 0.12,
-   "bevel": 0.05,
-   "puff": 0.03,
-   "at": [
-    0,
-    0.07,
-    0
-   ],
-   "rot": [
-    -90,
-    0,
-    0
-   ],
-   "c": "c",
-   "mat": "gloss",
-   "bone": "root"
-  },
-  {
-   "id": "body",
-   "at": [
-    0,
-    -0.44,
-    0
-   ]
-  },
-  {
-   "id": "wax",
-   "at": [
-    0,
-    -0.5,
-    0
-   ]
-  },
-  {
-   "id": "melt",
-   "at": [
-    0,
-    -0.488,
-    -0.012
-   ]
-  },
-  {
-   "id": "flame",
-   "at": [
-    0,
-    0.91,
-    0
-   ],
-   "size": 0.46,
-   "w": 0.34,
-   "licks": []
-  },
-  {
-   "id": "arm",
-   "len": 0.17,
-   "r": 0.05,
-   "up": 6
-  }
- ],
- "face": {
-  "y": 0.66,
-  "gap": 0.35,
-  "eye": {
-   "kind": "round",
-   "size": 0.2
-  },
-  "mouth": "o",
-  "mouthSize": 0.09
- }
+  "id": "wickling",
+  "name": "Wickling",
+  "extends": "candelina",
+  "memory": "The very first candle. You tried to eat the flame.",
+  "detail": 1.2,
+  "spine": [0.2, 0.6],
+  "parts": [
+    { "id": "frosting", "gone": true },
+    { "id": "sprinkles", "gone": true },
+    { "id": "wing", "gone": true },
+    {
+      "id": "wrapper", "shape": "slab", "out": "flower", "petals": 7, "size": [1.05, 1.05], "depth": 0.12,
+      "bevel": 0.05, "puff": 0.03, "at": [0, 0.07, 0], "rot": [-90, 0, 0], "c": "c", "mat": "gloss", "bone": "root"
+    },
+    { "id": "body", "at": [0, -0.44, 0] },
+    { "id": "wax", "at": [0, -0.5, 0] },
+    { "id": "melt", "at": [0, -0.488, -0.012] },
+    { "id": "flame", "at": [0, 0.91, 0], "size": 0.46, "w": 0.34, "licks": [] },
+    { "id": "arm", "len": 0.17, "r": 0.05, "up": 6 }
+  ],
+  "face": { "y": 0.66, "gap": 0.35, "eye": { "kind": "round", "size": 0.2 }, "mouth": "o", "mouthSize": 0.09 }
 }

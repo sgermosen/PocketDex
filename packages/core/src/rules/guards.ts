@@ -43,6 +43,10 @@ export const quietNow = (g: Engine): boolean =>
 export const minutesUsedUp = (g: Engine): boolean =>
   !g.ctx.sandbox && g.s.safety.dailyMinutes > 0 && g.s.day.activeMs >= g.s.safety.dailyMinutes * MINUTE;
 
+/** New faces without walking have a limit per day, whatever brings them. Not for a child who cannot walk much. */
+export const metEnoughAtHome = (g: Engine): boolean =>
+  !g.ctx.sandbox && !g.s.safety.gentle && g.s.day.strollPurified >= BALANCE.limits.strollPurifyPerDay;
+
 /** A running outing before its sunset. */
 export function needOuting(g: Engine): Outing {
   const o = g.s.outing;

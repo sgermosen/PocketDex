@@ -1,0 +1,242 @@
+/**
+ * The stand-in for the server has to be as strict as the contract. Otherwise a console that works in front of it would
+ * say nothing about the real one.
+ */
+import type { AdminRole, Grant, Page } from '@game/core';
+import { ADMIN_ACCESS, ADMIN_ROLES, adminMay, DAY, HEADERS, MINUTE } from '@game/core';
+import { describe, expect, it } from 'vitest';
+import type { GuardedRoute } from '../src/api/context.tsx';
+import type { Failure } from '../src/api/failure.ts';
+import { signedHeaders } from '../src/api/sign.ts';
+import { oneTimeCode } from './fake/totp.ts';
+import { createFakeServer } from './fake-server.ts';
+import type { Console } from './support/console.ts';
+import { CODE, emailOf, failureOf, openConsole, PASSWORD } from './support/console.ts';
+
+type AnyCall = (route: GuardedRoute, options?: object) => Promise<unknown>;
+
+describe('roles', () => {
+  /** A request that succeeds for everybody who may send it. */
+  const requestFor = ({ server: { store } }: Console, role: AdminRole): Partial<Record<GuardedRoute, object>> => {
+    const player = { params: { id: store.players[0]!.state.id } };
+    const theirGrant = store.pending.find((g) => g.requestedBy !== emailOf(role))!;
+    const paid = store.orders.find((o) => o.status === 'granted')!;
+    return {
+      'POST /admin/api/otp/confirm': { body: { otp: CODE } },
+      'POST /admin/api/password': { body: { current: PASSWORD, next: PASSWORD } },
+      'GET /admin/api/players/:id': player,
+      'POST /admin/api/players/:id/grant': {
+        ...player,
+        body: { grants: [{ type: 'buttons', amount: 5 }], reason: 'Lost a reward' },
+      },
+      'POST /admin/api/players/:id/suspend': { ...player, body: { suspended: true, reason: 'Three in turns' } },
+      'POST /admin/api/grants/:id': { params: { id: theirGrant.id }, body: { approve: true } },
+      'POST /admin/api/risk/:id': { ...player, body: { decision: 'clear', note: 'Shared phone' } },
+      'POST /admin/api/orders/:id/refund': { params: { id: paid.id }, body: { reason: 'Bought twice' } },
+      'PUT /admin/api/live': { body: store.live },
+      'POST /admin/api/staff': { body: { email: 'new@example.com', role: 'viewer' } },
+      'PATCH /admin/api/staff/:id': { params: { id: store.staff[0]!.id }, body: { role: 'viewer' } },
+    };
+  };
+
+  it.each(ADMIN_ROLES)('%s may do what the contract says, and nothing else', async (role) => {
+    const opened = openConsole();
+    await opened.signIn(role);
+    const call = opened.client.call.bind(opened.client) as unknown as AnyCall;
+    const requests = requestFor(opened, role);
+    const last: GuardedRoute = 'POST /admin/api/logout';
+    const others = (Object.keys(ADMIN_ACCESS) as GuardedRoute[]).filter((route) => route !== last);
+    for (const route of [...others, last]) {
+      const allowed = adminMay(role, route);
+      const result = await call(route, requests[route] ?? {}).then(
+        () => 'done',
+        (failure: Failure) => failure.kind,
+      );
+      expect([route, result]).toEqual([route, allowed ? 'done' : 'forbidden']);
+    }
+  });
+});
+
+describe('signatures', () => {
+  const start = async () => {
+    const opened = openConsole();
+    const session = await opened.signIn('viewer');
+    const url = '/admin/api/me';
+    const send = async (headers: Record<string, string>, body = ''): Promise<unknown> => {
+      const reply = opened.server.handle({ method: 'GET', url, headers, body });
+      return reply.status === 200 ? 'fine' : (JSON.parse(reply.body) as { error: string }).error;
+    };
+    return { session, send, sign: (options = {}) => signedHeaders(session, 'GET', url, '', options) };
+  };
+
+  it('are good for exactly one request', async () => {
+    const { send, sign } = await start();
+    const headers = await sign();
+    expect(await send(headers)).toBe('fine');
+    expect(await send(headers)).toBe('replay');
+  });
+
+  it('do not fit to another body, another secret or another session', async () => {
+    const { session, send, sign } = await start();
+    expect(await send(await sign(), '{"extra":1}')).toBe('signature');
+    const guessed = await signedHeaders({ ...session, secret: 'guessed' }, 'GET', '/admin/api/me', '');
+    expect(await send(guessed)).toBe('signature');
+    expect(await send({ ...(await sign()), authorization: 'Bearer somebody' })).toBe('session');
+    expect(await send({})).toBe('session');
+  });
+
+  it('get old', async () => {
+    const { send, sign } = await start();
+    expect(await send(await sign({ now: Date.now() - 6 * MINUTE }))).toBe('clock');
+    expect(await send({ ...(await sign()), [HEADERS.timestamp]: 'now' })).toBe('clock');
+  });
+
+  it('need a nonce that is hard to guess', async () => {
+    const { send, sign } = await start();
+    expect(await send(await sign({ nonce: '1' }))).toBe('replay');
+  });
+});
+
+describe('the first visit', () => {
+  it('has to change the password and link an app before anything else', async () => {
+    const server = createFakeServer({
+      accounts: [
+        { email: emailOf('support'), role: 'support', fresh: true },
+        { email: emailOf('owner'), role: 'owner' },
+        { email: emailOf('editor'), role: 'editor' },
+      ],
+      password: PASSWORD,
+      families: 6,
+    });
+    const opened = openConsole({ answer: () => undefined });
+    const { client, sessions } = opened;
+    // The same console, but in front of a server where the account is new.
+    Object.assign(opened.server, { fetch: server.fetch });
+    const email = emailOf('support');
+    const login = (password: string, otp?: string) =>
+      client.call('POST /admin/api/login', { body: { email, password, ...(otp ? { otp } : {}) } });
+
+    const session = await login(PASSWORD);
+    expect(session).toMatchObject({ needsOtpSetup: true, needsPasswordChange: true });
+    sessions.start(session);
+    expect(await failureOf(client.call('GET /admin/api/players'))).toMatchObject({ kind: 'forbidden' });
+
+    const next = 'the kite is in the tree';
+    await client.call('POST /admin/api/password', { body: { current: PASSWORD, next } });
+    const { secret, uri } = await client.call('POST /admin/api/otp/setup');
+    expect(new URL(uri).searchParams.get('secret')).toBe(secret);
+    const wrong = client.call('POST /admin/api/otp/confirm', { body: { otp: '000000' } });
+    expect(await failureOf(wrong)).toMatchObject({ kind: 'refused', code: 'code' });
+    const otp = oneTimeCode(secret, Date.now());
+    const { recoveryCodes } = await client.call('POST /admin/api/otp/confirm', { body: { otp } });
+    expect(new Set(recoveryCodes).size).toBe(10);
+    expect(await client.call('GET /admin/api/me')).toMatchObject({ needsOtpSetup: false, needsPasswordChange: false });
+    await client.call('GET /admin/api/players');
+
+    expect(await failureOf(login(PASSWORD, otp))).toMatchObject({ code: 'credentials' });
+    expect(await failureOf(login(next))).toMatchObject({ code: 'credentials' });
+    expect(await login(next, recoveryCodes[0]!)).toMatchObject({ needsOtpSetup: false });
+    expect(await failureOf(login(next, recoveryCodes[0]!))).toMatchObject({ code: 'credentials' });
+  });
+});
+
+describe('gifts and refunds', () => {
+  it('small gifts arrive at once and are written into the ledger', async () => {
+    const { client, signIn } = openConsole();
+    await signIn('support');
+    const { rows } = await client.call('GET /admin/api/players');
+    const params = { id: rows[0]!.playerId };
+    const before = await client.call('GET /admin/api/players/:id', { params });
+    const grants: Grant[] = [{ type: 'buttons', amount: 50 }];
+    const reason = 'Lost a reward';
+    expect(await client.call('POST /admin/api/players/:id/grant', { params, body: { grants, reason } })).toEqual({
+      status: 'granted',
+    });
+    const after = await client.call('GET /admin/api/players/:id', { params });
+    expect(after.state.wallet.buttons).toBe(before.state.wallet.buttons + 50);
+    expect(after.ledger[0]).toMatchObject({ currency: 'buttons', delta: 50, reason: `support:${reason}` });
+  });
+
+  it('large gifts need a second person', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const player = server.store.players[0]!;
+    const { buttons } = player.state.wallet;
+    const body = { grants: [{ type: 'buttons' as const, amount: 5000 }], reason: 'Lost a whole album' };
+    const params = { id: player.state.id };
+    expect(await client.call('POST /admin/api/players/:id/grant', { params, body })).toEqual({ status: 'pending' });
+    const [waiting] = await client.call('GET /admin/api/grants');
+    expect(waiting).toMatchObject({ ...body, playerId: params.id, requestedBy: emailOf('support') });
+    const approve = () =>
+      client.call('POST /admin/api/grants/:id', { params: { id: waiting!.id }, body: { approve: true } });
+    expect(await failureOf(approve())).toMatchObject({ kind: 'forbidden' });
+    expect(player.state.wallet.buttons).toBe(buttons);
+    await signIn('editor');
+    await approve();
+    expect(player.state.wallet.buttons).toBe(buttons + 5000);
+    expect(await failureOf(approve())).toMatchObject({ kind: 'notFound' });
+  });
+
+  it('a refund works once and only for orders that were paid', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const refund = (id: string) =>
+      client.call('POST /admin/api/orders/:id/refund', { params: { id }, body: { reason: 'Bought twice' } });
+    const { id } = server.store.orders.find((o) => o.status === 'granted')!;
+    expect(await refund(id)).toMatchObject({ id, status: 'refunded' });
+    expect(await failureOf(refund(id))).toMatchObject({ kind: 'conflict' });
+    const failed = server.store.orders.find((o) => o.status === 'failed')!;
+    expect(await failureOf(refund(failed.id))).toMatchObject({ kind: 'conflict' });
+  });
+});
+
+describe('data', () => {
+  it('comes in pages without gaps and without doubles', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('owner');
+    const collect = async <T>(load: (cursor?: string) => Promise<Page<T>>): Promise<T[]> => {
+      const all: T[] = [];
+      for (let cursor: string | undefined, first = true; first || cursor; first = false) {
+        const page = await load(cursor);
+        all.push(...page.rows);
+        cursor = page.next;
+      }
+      return all;
+    };
+    const next = (cursor?: string) => ({ query: cursor ? { cursor } : {} });
+    const audit = await collect((cursor) => client.call('GET /admin/api/audit', next(cursor)));
+    expect(new Set(audit.map((r) => r.id)).size).toBe(server.store.audit.length);
+    const orders = await collect((cursor) => client.call('GET /admin/api/orders', next(cursor)));
+    expect(orders).toEqual(server.store.orders);
+  });
+
+  it('is published live only on top of the newest version', async () => {
+    const { client, signIn } = openConsole();
+    await signIn('editor');
+    const live = await client.call('GET /admin/api/live');
+    const body = { ...live, flags: { ...live.flags, night: true } };
+    expect(await client.call('PUT /admin/api/live', { body })).toEqual({ ...body, version: live.version + 1 });
+    expect(await failureOf(client.call('PUT /admin/api/live', { body }))).toMatchObject({ kind: 'conflict' });
+  });
+
+  it('never says where somebody is', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('owner');
+    const { id } = server.store.players[0]!.state;
+    const replies = await Promise.all([
+      client.call('GET /admin/api/players'),
+      client.call('GET /admin/api/players/:id', { params: { id } }),
+      client.call('GET /admin/api/metrics', { query: { days: '90' } }),
+      client.call('GET /admin/api/audit'),
+      client.call('GET /admin/api/risk'),
+    ]);
+    expect(JSON.stringify(replies)).not.toMatch(/"(lat|lng|lon|latitude|longitude|position|coords|street|address)"/i);
+  });
+
+  it('is the same every time, so that pictures can be compared', () => {
+    const now = (): number => 60 * 365 * DAY;
+    const [a, b] = [createFakeServer({ now, families: 6 }), createFakeServer({ now, families: 6 })];
+    expect(a.store.players).toEqual(b.store.players);
+    expect(a.store.orders).toEqual(b.store.orders);
+  });
+});

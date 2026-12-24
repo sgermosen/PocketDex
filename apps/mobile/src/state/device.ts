@@ -1,12 +1,12 @@
 /** What belongs to this phone and never leaves it: settings, the placed globe and the open door to the parent area. */
 import type { AtlasPack } from '@game/core';
-import { flavourOf } from '@game/globe';
 import type { PlacedGlobe } from '@game/globe';
+import { flavourOf } from '@game/globe';
 import { languageOf, pickLocale } from '@game/i18n';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
-import type { DeviceSettings, DeviceStore, GameStore } from '../contracts/state.ts';
 import type { Services } from '../contracts/services.ts';
+import type { DeviceSettings, DeviceStore, GameStore } from '../contracts/state.ts';
 import { SECURE } from '../services/shared/keys.ts';
 import { createListeners } from '../services/shared/listeners.ts';
 import type { Regions } from './regions.ts';
@@ -47,7 +47,12 @@ export interface Device {
 
 const isGlobe = (v: unknown): v is PlacedGlobe => {
   const g = v as Partial<PlacedGlobe> | null;
-  return typeof g?.salt === 'string' && typeof g.radiusM === 'number' && typeof g.center?.lat === 'number' && typeof g.center.lng === 'number';
+  return (
+    typeof g?.salt === 'string' &&
+    typeof g.radiusM === 'number' &&
+    typeof g.center?.lat === 'number' &&
+    typeof g.center.lng === 'number'
+  );
 };
 
 export function createDeviceStore({ services, game, regions, isKid, speak }: DeviceDeps): Device {
@@ -92,7 +97,11 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
       void services.local.set(SETTINGS, settings);
       // mails and names on the server follow the language of the player
       const { phase, player, run } = game.getState();
-      if (patch.locale !== undefined && phase === 'playing' && languageOf(player.profile.locale) !== languageOf(locale)) {
+      if (
+        patch.locale !== undefined &&
+        phase === 'playing' &&
+        languageOf(player.profile.locale) !== languageOf(locale)
+      ) {
         run({ type: 'profile.update', patch: { locale } });
       }
     },

@@ -8,8 +8,8 @@ import type { GlobeMap, Neighbour, PlacedGlobe, WalkStep, WellPlace } from '@gam
 import { buildGlobeMap, emptyGlobeMap, neighbours, wellsNear } from '@game/globe';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
-import type { DeviceStore, GameStore, WorldStore } from '../../contracts/state.ts';
 import type { Services } from '../../contracts/services.ts';
+import type { DeviceStore, GameStore, WorldStore } from '../../contracts/state.ts';
 import type { Timers } from '../../services/shared/timing.ts';
 import { realTimers } from '../../services/shared/timing.ts';
 import type { Guide } from './guides.ts';
@@ -24,7 +24,7 @@ export interface WorldDeps {
 export interface World {
   store: StoreApi<WorldStore>;
   /** Draws the map. Takes a moment on a phone, so it is not done at the very start. */
-  useMap(globe: PlacedGlobe | null, packs: AtlasPack[]): void;
+  setMap(globe: PlacedGlobe | null, packs: AtlasPack[]): void;
   /** The app goes to the background and comes back. */
   pause(): void;
   resume(): void;
@@ -37,14 +37,22 @@ const LOOK_MS = 1_000;
 const LOOK_SAVING_MS = 3_000;
 /** The figure keeps its walking animation this long after the last step. */
 const STEP_LASTS_MS = 2_500;
+/** Standing still is measured over this time. Step counters of phones answer with a delay. */
+const CALM_MS = 4_000;
 
 const sameNear = (a: Neighbour[], b: Neighbour[]): boolean =>
   a.length === b.length && a.every((x, i) => x.key === b[i]!.key && x.hidden === b[i]!.hidden && x.pos === b[i]!.pos);
 const sameWells = (a: WellPlace[], b: WellPlace[]): boolean =>
-  a.length === b.length && a.every((x, i) => x.key === b[i]!.key && x.restsUntil === b[i]!.restsUntil && x.pos === b[i]!.pos);
+  a.length === b.length &&
+  a.every((x, i) => x.key === b[i]!.key && x.restsUntil === b[i]!.restsUntil && x.pos === b[i]!.pos);
 /** Everything in the player that decides who can be met and where water is. */
 const sameSurroundings = (a: PlayerState, b: PlayerState): boolean =>
-  a.claims === b.claims && a.personal === b.personal && a.walkWell === b.walkWell && a.seeds === b.seeds && a.realm === b.realm && a.finder === b.finder;
+  a.claims === b.claims &&
+  a.personal === b.personal &&
+  a.walkWell === b.walkWell &&
+  a.seeds === b.seeds &&
+  a.realm === b.realm &&
+  a.finder === b.finder;
 
 export function createWorld({ services, game, device, timers = realTimers }: WorldDeps): World {
   let guide: Guide | null = null;
@@ -57,6 +65,8 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   let lastStep = Number.NEGATIVE_INFINITY;
   let owed: { meters: number; ms: number; ring: Ring } | null = null;
   let ring: Ring = 0;
+  /** The last few steps, to tell walking from standing. */
+  let lately: Array<{ t: number; meters: number }> = [];
 
   const now = (): number => services.clock.now();
   const show = (change: Partial<WorldStore>): void => store.setState(change);
@@ -78,7 +88,8 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     // looking around on the map is always possible; metres count from the handshake to the campfire
     if (!walk || !player.outing || !guide) return;
     const meters = Math.round(walk.meters * 10) / 10;
-    if (meters > 0) run({ type: 'walk', meters, ms: Math.max(1, Math.round(walk.ms)), mode: guide.mode, ring: walk.ring });
+    if (meters > 0)
+      run({ type: 'walk', meters, ms: Math.max(1, Math.round(walk.ms)), mode: guide.mode, ring: walk.ring });
   }
   function owe(meters: number, ms: number, where: Ring): void {
     if (owed && owed.ring !== where) flush();
@@ -90,12 +101,22 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     ring = step.ring;
     if (step.meters > 0) {
       lastStep = now();
+      lately.push({ t: lastStep, meters: step.meters });
       owe(step.meters, step.ms, step.ring);
     }
     if (pos.x !== step.pos.x || pos.y !== step.pos.y || tooFast !== step.tooFast || outside !== step.outside) {
       if (Math.hypot(pos.x - step.pos.x, pos.y - step.pos.y) > 0.05) lastStep = now();
       show({ pos: step.pos, tooFast: step.tooFast, outside: step.outside });
     }
+  }
+
+  /** On the sofa everybody is calm. */
+  function isCalm(t: number): boolean {
+    if (guide?.mode === 'stroll') return true;
+    if (store.getState().tooFast) return false;
+    lately = lately.filter((x) => t - x.t < CALM_MS);
+    const meters = lately.reduce((sum, x) => sum + x.meters, 0);
+    return meters / (CALM_MS / 1_000) < BALANCE.movement.playBelowKmh / 3.6;
   }
 
   // ---------------------------------------------------------------- who is around
@@ -135,6 +156,8 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       if (Object.keys(change).length) show(change);
     }
     if (!store.getState().moving && t - lastStep < STEP_LASTS_MS) show({ moving: true });
+    const calm = isCalm(t);
+    if (calm !== store.getState().calm) show({ calm });
     schedule();
   }
   function schedule(): void {
@@ -175,6 +198,7 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     moving: false,
     outside: false,
     tooFast: false,
+    calm: true,
     near: [],
     wells: [],
     route: [],
@@ -182,9 +206,11 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     async start(mode) {
       end();
       const mine = starts;
-      set({ mode, moving: false, tooFast: false, outside: false, route: [], sensors: 'idle' });
+      lately = [];
+      set({ mode, moving: false, tooFast: false, calm: true, outside: false, route: [], sensors: 'idle' });
       const { safety } = game.getState().player;
       if (!safety.modes[mode]) return set({ sensors: 'denied' });
+      if (mode === 'gps' && device.getState().region !== 'ready') return set({ sensors: 'noMap' });
       if (mode !== 'stroll') {
         const sensor = mode === 'gps' ? services.location : services.steps;
         let permission = await sensor.status();
@@ -201,7 +227,7 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     },
     stop() {
       end();
-      set({ sensors: 'idle', moving: false, route: [] });
+      set({ sensors: 'idle', moving: false, calm: true, route: [] });
     },
     strollTo(pos: Vec2) {
       if (!guide?.goTo) return;
@@ -211,12 +237,17 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   }));
 
   game.subscribe((next, previous) => {
-    if (next.phase === 'playing' && store.getState().map && (next.content !== previous.content || !sameSurroundings(next.player, previous.player))) look();
+    if (
+      next.phase === 'playing' &&
+      store.getState().map &&
+      (next.content !== previous.content || !sameSurroundings(next.player, previous.player))
+    )
+      look();
   });
 
   return {
     store,
-    useMap(globe, packs) {
+    setMap(globe, packs) {
       const old = store.getState().map;
       const map = mapOf(globe, packs);
       const running = guide?.mode;

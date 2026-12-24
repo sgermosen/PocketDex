@@ -102,7 +102,7 @@ describe('who can turn up', () => {
     expect(rollCreature(nobody, view(), noon, 0, new Rng(1))).toBeNull();
     expect(chancesNow(nobody, view(), noon, 0)).toEqual([]);
     const p = new Play({ content: nobody, now: '2026-12-24T10:00:00Z' });
-    p.run({ type: 'outing.start', together: false });
+    p.outside();
     p.walk(1000);
     expect(p.state.personal).toEqual([]);
   });

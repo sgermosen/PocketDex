@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import { MAX_SLOTS } from '@game/core';
+import { describe, expect, it } from 'vitest';
 import { newSalt } from '../src/index.ts';
-import { SlotCode, cellGrid } from '../src/slots.ts';
+import { cellGrid, SlotCode } from '../src/slots.ts';
 
-const saltOf = (seed: number): string => newSalt((n) => Uint8Array.from({ length: n }, (_, i) => Math.imul(seed + 1, 2654435761 + i * 40503) >>> 24));
+const saltOf = (seed: number): string =>
+  newSalt((n) => Uint8Array.from({ length: n }, (_, i) => Math.imul(seed + 1, 2654435761 + i * 40503) >>> 24));
 
 describe('slot numbers', () => {
   it('are a permutation of 0-4095 that the family can turn back', () => {

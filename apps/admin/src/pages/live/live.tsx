@@ -94,7 +94,7 @@ function WithDraftBar({ canEdit, children }: { canEdit: boolean; children: React
         <div className="draft-bar" role="status">
           <Icon name="edit" />
           <p className="grow">
-            <strong>{t.waiting(count)}</strong> <span className="muted">{t.waitingText}</span>
+            <strong>{t.waiting(count)}</strong> <span className="muted">{t.waitingText(count)}</span>
           </p>
           <Button kind="quiet" onClick={() => setDialog('discard')}>
             {t.discard}

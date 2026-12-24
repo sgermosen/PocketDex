@@ -22,5 +22,10 @@ let ids = idsOf(shipped);
 export function learnWords(content: GameContent): void {
   ids = idsOf(content);
 }
+/** Creatures are kept under made-up ids like "75-148po6s", and sooner or later chance writes "lat" or "pos". */
+const isCreature = (key: string, path: string): boolean =>
+  path.endsWith('.creatures') && /^[0-9a-z]+-[0-9a-z]+$/.test(key);
+
 /** Knows plain ids and those with a group in front or a year behind: "bought:street-lamp", "city-lights:2026". */
-export const isOurWord = (key: string): boolean => ids.has(key) || key.split(':').some((part) => ids.has(part));
+export const isOurWord = (key: string, path = ''): boolean =>
+  ids.has(key) || key.split(':').some((part) => ids.has(part)) || isCreature(key, path);

@@ -6,7 +6,7 @@
 
 import { BALANCE } from './balance.ts';
 import { activeEvents, eventRun } from './calendar.ts';
-import type { GameContent } from './content-types.ts';
+import type { GameContent, QuestDef } from './content-types.ts';
 import { levelLimit, maxLove, newUid } from './creature.ts';
 import { isFlagKey, isRuleFlag } from './flags.ts';
 import type { ElementId, Ring } from './ids.ts';
@@ -14,6 +14,7 @@ import { COSMETIC_SLOTS, ELEMENTS } from './ids.ts';
 import { cleanPetName } from './nicknames.ts';
 import { targetOf } from './objectives.ts';
 import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './player.ts';
+import { OWN_TIERS } from './quests.ts';
 import { hash32 } from './rng.ts';
 import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
 import { DAY } from './time.ts';
@@ -28,6 +29,7 @@ const number = (v: unknown, max: number, min = 0): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
 const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
 const dayOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : other);
+const weekOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-W\d\d$/.test(v) ? v : other);
 
 /** Looks that were earned. What only the family store sells was never paid by a guest. */
 function earnedLooks(content: GameContent, owned: unknown, level: number): string[] {
@@ -123,12 +125,12 @@ function takeRealms(content: GameContent, realms: unknown, now: number): PlayerS
   return out;
 }
 
-/** Keeps what was done and claimed today, so that nothing is lost and nothing is given twice. */
-function takeQuests(content: GameContent, board: unknown): QuestState[] {
+/** Keeps what was done and claimed, so that nothing is lost and nothing is given twice. */
+function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<QuestDef['tier']>): QuestState[] {
   const taken = new Set<string>();
   return list(board).flatMap((q) => {
     const def = content.questById.get(String(q['id']));
-    if (!def || taken.has(def.id)) return [];
+    if (!def || !tiers.includes(def.tier) || taken.has(def.id)) return [];
     taken.add(def.id);
     const target = targetOf(def.objective);
     const asked = dict(q['objective']);
@@ -147,6 +149,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   const old = {
     day: dict(from['day']),
     quests: dict(from['quests']),
+    walkGoal: dict(from['walkGoal']),
     trail: dict(from['trail']),
     wallet: dict(from['wallet']),
     wardrobe: dict(from['wardrobe']),
@@ -189,18 +192,20 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   next.realms = takeRealms(content, from['realms'], time);
   if (next.realms[String(from['realm'])]?.unlocked) next.realm = String(from['realm']);
   next.quests = {
-    dayKey: dayOr(old.quests['dayKey'], ''),
-    daily: takeQuests(content, old.quests['daily']).slice(0, 4),
-    dailyBonusClaimed: old.quests['dailyBonusClaimed'] === true,
-    weekKey: typeof old.quests['weekKey'] === 'string' ? old.quests['weekKey'].slice(0, 8) : '',
-    weekly: takeQuests(content, old.quests['weekly']).slice(0, 1),
+    walk: takeQuests(content, old.quests['walk'], [...OWN_TIERS, 'together']).slice(0, OWN_TIERS.length + 1),
+    page: whole(old.quests['page'], 1e9),
+    stitches: whole(old.quests['stitches'], BALANCE.quests.stitchesPerCard - 1),
+    family: takeQuests(content, old.quests['family'], ['family']).slice(0, 1),
+    familyNumber: whole(old.quests['familyNumber'], 1e4),
+    familyWeek: weekOr(old.quests['familyWeek'], ''),
+    weekKey: weekOr(old.quests['weekKey'], ''),
     // only the festivals of these days: a made-up run would hand out its rewards again
     events: Object.fromEntries(
       [-DAY, 0, DAY].flatMap((shift) => {
         const clock = { now: time + shift, tz: 0 };
         return activeEvents(content, clock).flatMap((e) => {
           const run = eventRun(e, clock);
-          const board = takeQuests(content, dict(old.quests['events'])[run]).filter((q) => e.quests.some((x) => x.id === q.id));
+          const board = takeQuests(content, dict(old.quests['events'])[run], ['event']).filter((q) => e.quests.some((x) => x.id === q.id));
           return board.length ? [[run, board] as const] : [];
         });
       }),
@@ -266,11 +271,14 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   for (const key of ['meters', 'activeMs', 'purified', 'strollPurified', 'talks', 'outings'] as const) {
     next.day[key] = number(old.day[key], 1e8);
   }
-  next.day.goalsReached = whole(old.day['goalsReached'], 3);
+  const round = BALANCE.walkGoals[next.profile.ageBand];
+  const reached = whole(old.walkGoal['reached'], round.length - 1);
+  next.walkGoal = { reached, meters: number(old.walkGoal['meters'], round[reached]! - 1, reached ? round[reached - 1]! : 0) };
   for (const [key, n] of Object.entries(dict(old.day['uses'])).slice(0, 200)) next.day.uses[key.slice(0, 80)] = whole(n, 1e4);
 
   next.safety = clampSafety({ ...next.safety, ...old.safety, modes: { ...next.safety.modes, ...dict(old.safety['modes']) } });
-  if (next.profile.ageBand !== 'adult') next.safety.modes.gps = false;
+  // a guest never had the live map; the account asks again
+  next.safety.modes.gps = false;
   next.safety.purchases = 'off';
 
   const outings = whole(old.trail['outings'], LIMIT.outings);

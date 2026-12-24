@@ -9,12 +9,29 @@ describe('numbers as words', () => {
     for (const { id: language } of LANGUAGES) {
       const words = Array.from({ length: 100 }, (_, n) => numberWord(n, language));
       expect(new Set(words).size, language).toBe(100);
-      expect(words.filter((w) => /\d/.test(w)), language).toEqual([]);
+      expect(
+        words.filter((w) => /\d/.test(w)),
+        language,
+      ).toEqual([]);
     }
   });
   it('are written correctly', () => {
-    expect([12, 20, 29, 41, 99].map((n) => numberWord(n, 'en'))).toEqual(['twelve', 'twenty', 'twenty-nine', 'forty-one', 'ninety-nine']);
-    expect([12, 16, 22, 26, 29, 30, 41].map((n) => numberWord(n, 'es'))).toEqual(['doce', 'dieciséis', 'veintidós', 'veintiséis', 'veintinueve', 'treinta', 'cuarenta y uno']);
+    expect([12, 20, 29, 41, 99].map((n) => numberWord(n, 'en'))).toEqual([
+      'twelve',
+      'twenty',
+      'twenty-nine',
+      'forty-one',
+      'ninety-nine',
+    ]);
+    expect([12, 16, 22, 26, 29, 30, 41].map((n) => numberWord(n, 'es'))).toEqual([
+      'doce',
+      'dieciséis',
+      'veintidós',
+      'veintiséis',
+      'veintinueve',
+      'treinta',
+      'cuarenta y uno',
+    ]);
     expect(numberWord(100, 'en')).toBe('100');
     expect(numberWord(5, 'fr' as never)).toBe('5');
   });

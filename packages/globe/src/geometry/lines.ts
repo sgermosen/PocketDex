@@ -7,6 +7,14 @@ export interface Box {
   y1: number;
 }
 
+/**
+ * Two phones may calculate the last digits of a sine or of Math.hypot differently. Coordinates that are rounded to
+ * 1/256 m are the same on both, and with plain arithmetic and square roots everything that is made of them as well.
+ */
+export const exact = (v: number): number => Math.round(v * 256) / 256 || 0;
+
+export const hypot = (x: number, y: number): number => Math.sqrt(x * x + y * y);
+
 /** Share 0-1 along a→b that is closest to the point. */
 export function shareOnSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
   const dx = bx - ax;
@@ -14,7 +22,8 @@ export function shareOnSegment(px: number, py: number, ax: number, ay: number, b
   const l2 = dx * dx + dy * dy;
   if (l2 === 0) return 0;
   const t = ((px - ax) * dx + (py - ay) * dy) / l2;
-  return t < 0 ? 0 : t > 1 ? 1 : t;
+  if (t < 0) return 0;
+  return Math.min(t, 1);
 }
 
 export function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
@@ -25,7 +34,16 @@ export function distanceToSegment(px: number, py: number, ax: number, ay: number
 }
 
 /** Do the segments a-b and c-d cross in their interiors? Returns the share along a-b, or -1. */
-export function crossing(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): number {
+export function crossing(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): number {
   const rx = bx - ax;
   const ry = by - ay;
   const sx = dx - cx;
@@ -39,7 +57,7 @@ export function crossing(ax: number, ay: number, bx: number, by: number, cx: num
 
 export function lengthOf(p: readonly number[]): number {
   let sum = 0;
-  for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!);
+  for (let i = 2; i < p.length; i += 2) sum += hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!);
   return sum;
 }
 
@@ -91,7 +109,7 @@ export function simplifyRing(ring: readonly number[], tolerance: number): number
   let far = 1;
   let best = -1;
   for (let i = 1; i < n; i++) {
-    const d = Math.hypot(p[i * 2]! - p[0]!, p[i * 2 + 1]! - p[1]!);
+    const d = hypot(p[i * 2]! - p[0]!, p[i * 2 + 1]! - p[1]!);
     if (d > best) {
       best = d;
       far = i;
@@ -108,7 +126,10 @@ export function simplifyRing(ring: readonly number[], tolerance: number): number
 }
 
 /** Cuts a line into the pieces for which `share` returns a range of every segment. */
-function cut(p: readonly number[], range: (ax: number, ay: number, bx: number, by: number) => readonly [number, number] | null): number[][] {
+function cut(
+  p: readonly number[],
+  range: (ax: number, ay: number, bx: number, by: number) => readonly [number, number] | null,
+): number[][] {
   const out: number[][] = [];
   let run: number[] = [];
   const finish = (): void => {
@@ -165,5 +186,7 @@ export const cutLineToBox = (p: readonly number[], box: Box): number[][] =>
     };
     const dx = bx - ax;
     const dy = by - ay;
-    return side(-dx, ax - box.x0) && side(dx, box.x1 - ax) && side(-dy, ay - box.y0) && side(dy, box.y1 - ay) ? [from, to] : null;
+    return side(-dx, ax - box.x0) && side(dx, box.x1 - ax) && side(-dy, ay - box.y0) && side(dy, box.y1 - ay)
+      ? [from, to]
+      : null;
   });

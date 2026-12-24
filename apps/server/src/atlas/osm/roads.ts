@@ -1,74 +1,121 @@
 /** Turns ways into the lines of a pack: only where a child may walk, joined, simplified, still meeting each other. */
 import type { RoadClass, Vec2 } from '@game/core';
 import type { Line } from '../geometry.ts';
-import { clipLine, distanceToSegment, simplifyLine } from '../geometry.ts';
+import { boxOf, clipLine, simplifyLine } from '../geometry.ts';
+import { letOthersWork } from '../turns.ts';
 import type { AreaIndex } from './areas.ts';
-import { LineIndex } from './areas.ts';
+import { isInside } from './areas.ts';
+import type { Doors } from './network.ts';
+import { reachable } from './network.ts';
 import { joinLines, keyOf } from './rings.ts';
+import type { Area } from './types.ts';
 
 export interface Road {
   c: RoadClass;
   /** Path beside a street: the first to go when there is too much. */
   sidewalk: boolean;
+  /** Streets and sidewalks, where a walk can begin. Not the tracks of a railway. */
+  isStreet: boolean;
+  /** The map does not say whether it is a quiet street in a town or a fast road outside of it. */
+  isUnclear: boolean;
   line: Vec2[];
 }
 
-/** Metres that paths keep away from railway tracks. */
-const RAIL_DISTANCE = 7;
+export interface RoadSurroundings extends Doors {
+  closed: AreaIndex;
+  parks: AreaIndex;
+  /** Are there houses everywhere around? */
+  isTown(p: Vec2): boolean;
+}
 
-export function cleanRoads(
+export async function cleanRoads(
   roads: readonly Road[],
-  closed: AreaIndex,
-  rails: readonly Line[],
-  size: { width: number; height: number },
+  around: RoadSurroundings,
+  { width, height }: { width: number; height: number },
   tolerance: number,
-): Road[] {
-  const tracks = new LineIndex(rails);
-  const parts: Road[] = [];
-  for (const road of roads) {
-    for (const part of outsideOf(road, closed, tracks)) {
-      for (const line of clipLine(part.line, size.width, size.height)) parts.push({ ...part, line });
-    }
+): Promise<Road[]> {
+  const cut: Road[] = [];
+  const yards = new Set(around.yards);
+  for (const [i, road] of roads.entries()) {
+    if (i % 2000 === 1999) await letOthersWork();
+    cut.push(...outsideOf(road, around, (fence) => yards.add(keyOf(fence))));
   }
+  await letOthersWork();
+  const open = reachable(
+    cut,
+    { gates: around.gates, yards },
+    {
+      isPark: (p) => around.parks.at(p) !== undefined,
+      isElsewhere: (p) => p.x < 0 || p.y < 0 || p.x > width || p.y > height,
+    },
+  );
+  await letOthersWork();
+  const parts = open.flatMap((part) => clipLine(part.line, width, height).map((line) => ({ ...part, line })));
   const visits = countVisits(parts.map((p) => p.line));
   const out: Road[] = [];
   for (const c of ['major', 'street', 'path'] as const) {
+    await letOthersWork();
     for (const sidewalk of [false, true]) {
-      const same = parts.filter((p) => p.c === c && p.sidewalk === sidewalk).map((p) => p.line);
-      for (const line of joinLines(same, { mayJoin: (key) => visits.get(key) === 2 })) {
+      const same = parts.filter((p) => p.c === c && p.sidewalk === sidewalk);
+      const lines = same.map((p) => p.line);
+      for (const line of joinLines(lines, { mayJoin: (key) => visits.get(key) === 2 })) {
         const simple = simplifyLine(line, tolerance, (p) => visits.get(keyOf(p))! > 2);
-        if (simple.length >= 2) out.push({ c, sidewalk, line: simple });
+        if (simple.length >= 2) out.push({ ...same[0]!, line: simple });
       }
     }
   }
   return out;
 }
 
-/** Cuts a way where it enters closed ground or comes close to a railway. */
-function outsideOf(road: Road, closed: AreaIndex, tracks: LineIndex): Road[] {
-  if (road.c === 'major') return [road];
+/**
+ * Cuts a way where it enters or leaves closed ground. Inside, a path is gone. A street stays on the map as a big road,
+ * so nothing waits beside it. Unclear streets are streets only where people live.
+ */
+function outsideOf(road: Road, { closed, isTown }: RoadSurroundings, atFence: (p: Vec2) => void): Road[] {
+  if (road.c === 'major' && !road.isUnclear) return [road];
   const parts: Road[] = [];
   let current: Road | undefined;
   for (let i = 1; i < road.line.length; i++) {
     const [a, b] = [road.line[i - 1]!, road.line[i]!];
-    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    const isClosed = closed.at(middle) !== undefined || (road.c === 'path' && isNearTracks(middle, tracks));
-    // a street through closed ground stays on the map, but nothing waits beside it
-    const c = isClosed ? (road.c === 'street' ? 'major' : undefined) : road.c;
-    if (!c) current = undefined;
-    else if (current?.c === c) current.line.push(b);
-    else {
-      current = { ...road, c, line: [a, b] };
-      parts.push(current);
+    const grounds = [...closed.near(boxOf([a, b]))];
+    const stops = grounds.length ? [a, ...crossings(a, b, grounds), b] : [a, b];
+    for (let k = 1; k < stops.length; k++) {
+      const [from, to] = [stops[k - 1]!, stops[k]!];
+      const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+      const isClosed = grounds.some((ground) => isInside(middle, ground));
+      const open = road.isUnclear && isTown(middle) ? 'street' : road.c;
+      const c = isClosed ? (open === 'path' ? undefined : 'major') : open;
+      if (!c) {
+        atFence(from);
+        atFence(to);
+        current = undefined;
+      } else if (current?.c === c) current.line.push(to);
+      else {
+        current = { ...road, c, line: [from, to] };
+        parts.push(current);
+      }
     }
   }
   return parts;
 }
 
-function isNearTracks(p: Vec2, tracks: LineIndex): boolean {
-  for (const [a, b] of tracks.near(p, RAIL_DISTANCE))
-    if (distanceToSegment(p.x, p.y, a, b) < RAIL_DISTANCE) return true;
-  return false;
+/** Where the piece a-b crosses the outlines, in the order of the walk. */
+function crossings(a: Vec2, b: Vec2, grounds: readonly Area[]): Vec2[] {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const shares: number[] = [];
+  for (const ring of grounds.flatMap(({ outer, holes }) => [outer, ...holes])) {
+    let c = ring[ring.length - 1]!;
+    for (const d of ring) {
+      const [ex, ey] = [d.x - c.x, d.y - c.y];
+      const size = dx * ey - dy * ex;
+      const share = ((c.x - a.x) * ey - (c.y - a.y) * ex) / size;
+      const along = ((c.x - a.x) * dy - (c.y - a.y) * dx) / size;
+      // false as well when both lines are parallel
+      if (share > 0 && share < 1 && along >= 0 && along <= 1) shares.push(share);
+      c = d;
+    }
+  }
+  return shares.sort((p, q) => p - q).map((share) => ({ x: a.x + dx * share, y: a.y + dy * share }));
 }
 
 /** How many line ends meet at a place. A line that passes through counts as two. */

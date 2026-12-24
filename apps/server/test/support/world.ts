@@ -98,7 +98,16 @@ export async function startWorld({ env = {}, adapters = {}, db }: WorldOptions =
     async parent(more = {}, p = phone()) {
       p.email = more.email ?? `parent-${randomBytes(5).toString('hex')}@example.com`;
       p.password = more.password ?? `walk ${randomBytes(6).toString('hex')}`;
-      p.session = await p.ok('POST /v1/auth/register', { body: { ...person(), ...more, email: p.email, password: p.password, work: await p.work(), deviceId: p.deviceId } });
+      p.session = await p.ok('POST /v1/auth/register', {
+        body: {
+          ...person(),
+          ...more,
+          email: p.email,
+          password: p.password,
+          work: await p.work(),
+          deviceId: p.deviceId,
+        },
+      });
       return p;
     },
     async kid(parent, more = {}) {
@@ -136,4 +145,9 @@ export const person = (): Omit<RegisterRequest, 'email' | 'password' | 'work'> =
   acceptTerms: true,
 });
 
-export const child = (): CreateKidRequest => ({ nickname: 'Brave Marmot', ageBand: 'kid', avatar: AVATAR, consentVersion: '2027-01' });
+export const child = (): CreateKidRequest => ({
+  nickname: 'Brave Marmot',
+  ageBand: 'kid',
+  avatar: AVATAR,
+  consentVersion: '2027-01',
+});

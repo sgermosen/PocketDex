@@ -20,6 +20,8 @@ export interface ArgumentTypes {
   bands: Band[];
   move: Move | Move[];
   parts: PartSpec[];
+  /** Something with a structure of its own. */
+  data: unknown;
 }
 export type ArgumentKind = keyof ArgumentTypes;
 
@@ -82,6 +84,7 @@ export const maybe = {
   move: optional('move'),
   parts: optional('parts'),
   flag: optional('flag'),
+  data: optional('data'),
 };
 
 export function withDefaults<A extends Arguments>(declared: A, given: Record<string, unknown>): Values<A> {

@@ -15,7 +15,7 @@ type Device = AdminPlayerDetail['devices'][number];
 type Signal = AdminPlayerDetail['signals'][number];
 
 const LEDGER: ReadonlyArray<Column<Entry>> = [
-  { key: 'when', title: t.when, tight: true, cell: (e) => dateTime(e.at) },
+  { key: 'when', title: t.when, time: true, cell: (e) => dateTime(e.at) },
   { key: 'why', title: t.why, cell: (e) => <span title={e.reason}>{reasonName(e.reason)}</span> },
   { key: 'what', title: t.what, cell: (e) => currencyName(e.currency) },
   {
@@ -79,7 +79,7 @@ export const DeviceList = ({ player }: { player: AdminPlayerDetail }) => (
 );
 
 const SIGNALS: ReadonlyArray<Column<Signal>> = [
-  { key: 'when', title: t.when, tight: true, cell: (s) => dateTime(s.at) },
+  { key: 'when', title: t.when, time: true, cell: (s) => dateTime(s.at) },
   { key: 'rule', title: t.rule, cell: (s) => <span className="strong">{ruleName(s.rule)}</span> },
   { key: 'detail', title: t.detail, cell: (s) => <span className="wrap-anywhere">{s.detail}</span> },
   { key: 'points', title: t.points, number: true, cell: (s) => `+${s.points}` },

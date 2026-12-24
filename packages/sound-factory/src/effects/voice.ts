@@ -155,7 +155,7 @@ export const voiced = (voice: Voice, syllables: Syllable[], random: Random): Mon
   return new Canvas(sound.length / 44_100 + 0.35).put(sound).room('near', 0.16).done(140);
 };
 
-export const voices = Object.fromEntries(
+export const voiceSounds = Object.fromEntries(
   Object.entries(PHRASES).map(([id, { voice, takes }]) => [
     id,
     effect(takes.length, LEVELS[id as keyof typeof PHRASES] ?? -18.5, (random, i) => voiced(voice, takes[i]!, random)),

@@ -69,6 +69,7 @@ export function chart(text: string, beatsPerBar: number): ChordSpan[] {
   let lastBar: string[] = [];
   text
     .trim()
+    .replace(/\|$/, '')
     .split('|')
     .forEach((bar, index) => {
       let names = bar.trim().split(/\s+/);

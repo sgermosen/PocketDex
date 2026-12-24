@@ -43,7 +43,7 @@ export function rowsOf(
   return [...money, ...things];
 }
 
-const EARNED = ['walkGoal', 'campfire', 'talk', 'helped', 'dailyBonus'];
+const EARNED = ['walkGoal', 'campfire', 'talk', 'helped', 'buttonCard'];
 
 /** A past that fits to what the player owns. Newest first, as far back as the server would show it. */
 export function inventedLedger(rng: Rng, state: PlayerState, createdAt: number, now: number, most = 120): LedgerRow[] {

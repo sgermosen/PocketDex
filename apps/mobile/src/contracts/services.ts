@@ -53,6 +53,15 @@ export interface CompassService {
   watch(onHeading: (headingDeg: number) => void): Unsubscribe;
 }
 
+/**
+ * Only the question whether the camera may be used. Ask before AR or <CodeScanner> opens, with a reason on the screen.
+ * What the camera sees is shown by those two and never leaves the phone.
+ */
+export interface CameraService {
+  status(): Promise<Permission>;
+  request(): Promise<Permission>;
+}
+
 export interface AudioService {
   /** Must be called from the first tap. */
   unlock(): void;
@@ -60,7 +69,10 @@ export interface AudioService {
   music(id: MusicId | null, options?: { wonder?: number }): void;
   /** step: position in the row for sounds that rise (STEP_SOUND_IDS), 0 = first. Other sounds vary by themselves. */
   play(id: SoundId, options?: { volume?: number; rate?: number; step?: number }): void;
-  loop(id: SoundId, options?: { volume?: number; rate?: number }): { set(change: { volume?: number; rate?: number }): void; stop(): void };
+  loop(
+    id: SoundId,
+    options?: { volume?: number; rate?: number },
+  ): { set(change: { volume?: number; rate?: number }): void; stop(): void };
   setVolumes(volumes: { music: number; sounds: number }): void;
 }
 export interface HapticsService {
@@ -79,7 +91,11 @@ export interface StoreService {
   readonly provider: StoreProvider;
   /** Local prices as the store shows them, by offer id. Offers the store does not know are missing. */
   prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
-  buy(order: CreateOrderResponse): Promise<{ status: 'paid'; paid: PaidReceipt } | { status: 'cancelled' | 'pending' } | { status: 'failed'; message: string }>;
+  buy(
+    order: CreateOrderResponse,
+  ): Promise<
+    { status: 'paid'; paid: PaidReceipt } | { status: 'cancelled' | 'pending' } | { status: 'failed'; message: string }
+  >;
   /** Payments that were not finished (app closed, no network). */
   unfinished(): Promise<Array<PaidReceipt & { orderId: string }>>;
   /** A payment arrived outside of buy(), for example because a parent agreed later. Look at unfinished(). */
@@ -130,7 +146,9 @@ export interface AssetService {
   temporary(name: string, bytes: Uint8Array): Promise<AssetSource>;
 }
 
-export type CallOptions<R extends RouteId> = (RouteBody<R> extends undefined ? { body?: undefined } : { body: RouteBody<R> }) &
+export type CallOptions<R extends RouteId> = (RouteBody<R> extends undefined
+  ? { body?: undefined }
+  : { body: RouteBody<R> }) &
   (keyof RouteParams<R> extends never ? { params?: undefined } : { params: RouteParams<R> }) &
   (RouteQuery<R> extends undefined ? { query?: undefined } : { query?: RouteQuery<R> });
 
@@ -147,7 +165,10 @@ export class NetError extends Error {
 }
 /** The only door to the network. Signs requests, adds proofs, refuses bodies with coordinates. */
 export interface NetService {
-  call<R extends RouteId>(route: R, ...options: {} extends CallOptions<R> ? [CallOptions<R>?] : [CallOptions<R>]): Promise<RouteReply<R>>;
+  call<R extends RouteId>(
+    route: R,
+    ...options: {} extends CallOptions<R> ? [CallOptions<R>?] : [CallOptions<R>]
+  ): Promise<RouteReply<R>>;
   online(): boolean;
   onOnline(listener: (online: boolean) => void): Unsubscribe;
 }
@@ -183,6 +204,7 @@ export interface Services {
   location: LocationService;
   steps: StepService;
   compass: CompassService;
+  camera: CameraService;
   audio: AudioService;
   haptics: HapticsService;
   store: StoreService;

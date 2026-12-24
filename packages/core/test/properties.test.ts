@@ -75,7 +75,7 @@ describe('random families', () => {
     for (const type of [
       'tick', 'walk', 'outing.start', 'outing.end', 'outing.extend', 'purify.start', 'purify.feeling', 'purify.round', 'purify.seal', 'well.open',
       'creature.buddy', 'creature.team', 'creature.feed', 'creature.level', 'creature.glowup', 'creature.release', 'pot.plant', 'pot.open',
-      'item.use', 'quest.claim', 'quest.dailyBonus', 'stage.bonus', 'match.finish', 'shop.buy', 'wardrobe.equip', 'talk', 'sys.grant',
+      'item.use', 'quest.claim', 'quest.swap', 'stage.bonus', 'match.finish', 'shop.buy', 'wardrobe.equip', 'talk', 'sys.grant',
       'sys.match', 'sys.family', 'sys.purchase', 'sys.trade', 'starter.choose', 'profile.update', 'safety.update', 'realm.select',
     ]) {
       expect(accepted.get(type) ?? 0, type).toBeGreaterThan(0);

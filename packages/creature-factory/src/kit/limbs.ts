@@ -103,11 +103,13 @@ export const foot = definePart({
     bands: arg.maybe.bands('rings'),
   },
   example: { toes: 'a-30' },
-  make({ r: [w, h, l], sq, x, z, yaw, c, toes, mat, paint, bands }, fit) {
+  make({ r: [w, low, l], sq, x, z, yaw, c, toes, mat, paint, bands }, fit) {
     const [flat, tall] = Array.isArray(sq) ? sq : [sq, sq];
     const depth = (a: number, b: number) =>
       l * Math.max(0, 1 - Math.abs(a) ** flat - Math.abs(b) ** tall) ** (1 / flat);
-    const place = footing(fit, h, w * 0.98, x, z);
+    const place = footing(fit, low, w * 0.98, x, z);
+    // no daylight between a foot and the body it carries
+    const h = clamp(((fit.under(place[0], place[1]) ?? 0) + 0.03) / 1.58, low, low * 1.8);
     const parts: PartSpec[] = [
       { shape: 'ball', r: [w, h, l], sq: [flat, tall], deform: [['sit', 0.22, 0.12]], c, mat, paint, bands },
     ];

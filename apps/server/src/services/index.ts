@@ -1,5 +1,5 @@
 /** Puts all services together. Another area adds its own ones here: one field, one line in createServices. */
-import type { StoreProvider } from '@game/core';
+import type { AdminRole, StoreProvider } from '@game/core';
 import type { Adapters, StoreVerifier } from '../adapters.ts';
 import type { ServerConfig } from '../config.ts';
 import type { Db } from '../db/index.ts';
@@ -30,6 +30,15 @@ import { Sessions } from './sessions.ts';
 import { Settlement } from './settlement.ts';
 import { Sync } from './sync.ts';
 
+/** What the area of the operations console offers to others. */
+export interface StaffAccounts {
+  /**
+   * Creates an account. For a colleague who is known it sets a new one-time password and forgets the authenticator app.
+   * `by` is written into the audit log.
+   */
+  add(person: { email: string; role: AdminRole }, by: string): Promise<{ oneTimePassword: string }>;
+}
+
 export interface Services {
   base: Base;
   limiter: Limiter;
@@ -59,6 +68,8 @@ export interface Services {
   sealedColumns: SealedColumn[];
   /** Questions that wait for this grown-up. The area with the approvals replaces it. */
   pendingApprovals: (session: PlayerSession) => Promise<number>;
+  /** Set by the area of the operations console. The command create-admin uses it. */
+  staff?: StaffAccounts;
 }
 
 export function createServices(
@@ -124,7 +135,7 @@ export function createServices(
     stores,
     settlement,
     orders,
-    sync: new Sync(base, players, live),
+    sync: new Sync(base, players, live, families),
     guestImport: new GuestImport(base, players, live),
     assets: new Assets(base),
     atlas: new AtlasCache(base, adapters.atlas),

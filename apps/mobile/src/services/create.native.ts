@@ -1,10 +1,11 @@
 /** The services of a real phone. Metro takes this file for iOS and Android, create.ts for the browser harness. */
 import { getRandomBytes } from 'expo-crypto';
 import { config, HARNESS } from '../config.ts';
+import type { Services } from '../contracts/services.ts';
 import type { Backstage, Parts } from './assemble.ts';
 import { assemble } from './assemble.ts';
-import type { Services } from '../contracts/services.ts';
 import { createAudio } from './phone/audio.ts';
+import { camera } from './phone/camera.ts';
 import { compass } from './phone/compass.ts';
 import { createDevice } from './phone/device.ts';
 import { packFiles, temporary } from './phone/files.ts';
@@ -34,7 +35,8 @@ function simulated(): Partial<Parts> {
 function store(): Services['store'] {
   if (__DEV__ || process.env.EXPO_PUBLIC_HARNESS === '1' || process.env.EXPO_PUBLIC_STORE === 'sandbox') {
     if (config.store === 'sandbox') {
-      const { createSandboxStore } = require('./harness/sandbox-store.ts') as typeof import('./harness/sandbox-store.ts');
+      const { createSandboxStore } =
+        require('./harness/sandbox-store.ts') as typeof import('./harness/sandbox-store.ts');
       return createSandboxStore(local);
     }
   }
@@ -52,6 +54,7 @@ export function createServices(): { services: Services; backstage: Backstage } {
     location,
     steps,
     compass,
+    camera,
     haptics,
     store: store(),
     integrity: createIntegrity(secure),

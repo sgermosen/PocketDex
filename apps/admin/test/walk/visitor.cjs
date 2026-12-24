@@ -87,6 +87,8 @@ class Visitor {
     await this.settle();
     if (!this.pictures) return;
     mkdirSync(this.pictures, { recursive: true });
+    // A picture of the whole page starts at its top, or what sticks to the window would hang in the middle.
+    if (full) await this.page.evaluate(() => window.scrollTo(0, 0));
     await this.page.screenshot({ path: join(this.pictures, `${name}.png`), fullPage: full });
   }
 

@@ -4,7 +4,10 @@ import type { Answer, Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 
 /** An offer of the shipped shop with these properties. The tests do not care which one it is. */
-export function realOffer(world: World, wanted: (o: OfferDef, cents: number) => boolean = () => true): OfferDef & { cents: number } {
+export function realOffer(
+  world: World,
+  wanted: (o: OfferDef, cents: number) => boolean = () => true,
+): OfferDef & { cents: number } {
   for (const o of world.services.live.content.offers) {
     if (o.price.currency !== 'real' || o.minLevel || o.eventId) continue;
     if (wanted(o, o.price.cents)) return { ...o, cents: o.price.cents };
@@ -12,7 +15,8 @@ export function realOffer(world: World, wanted: (o: OfferDef, cents: number) => 
   throw new Error('The shop has no such offer');
 }
 /** Clothes that can be bought once. */
-export const outfit = (world: World, skip = 0) => realOffer(world, (o) => o.lifetimeCap === 1 && !!o.grants.every((g) => g.type === 'cosmetic') && skip-- <= 0);
+export const outfit = (world: World, skip = 0) =>
+  realOffer(world, (o) => o.lifetimeCap === 1 && !!o.grants.every((g) => g.type === 'cosmetic') && skip-- <= 0);
 /** Things that lie in the bag, once a day. */
 export const pack = (world: World) => realOffer(world, (o) => !!o.dailyCap && o.grants.some((g) => g.type === 'item'));
 /** Can be bought again and again. */
@@ -27,7 +31,12 @@ export async function buyer(world: World): Promise<Phone> {
   return parent;
 }
 
-export const order = (phone: Phone, offerId: string, forPlayerId = phone.id, provider: 'google' | 'apple' | 'sandbox' = 'google'): Promise<Answer<CreateOrderResponse>> =>
+export const order = (
+  phone: Phone,
+  offerId: string,
+  forPlayerId = phone.id,
+  provider: 'google' | 'apple' | 'sandbox' = 'google',
+): Promise<Answer<CreateOrderResponse>> =>
   phone.call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider } });
 
 export const confirm = (phone: Phone, id: string, receipt: ConfirmOrderRequest['receipt']) =>

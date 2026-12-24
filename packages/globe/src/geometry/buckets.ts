@@ -20,7 +20,8 @@ export class Buckets {
         boxOf(index, box);
         const i1 = this.line(box.x1);
         const j1 = this.line(box.y1);
-        for (let j = this.line(box.y0); j <= j1; j++) for (let i = this.line(box.x0); i <= i1; i++) visit(j * this.across + i, index);
+        for (let j = this.line(box.y0); j <= j1; j++)
+          for (let i = this.line(box.x0); i <= i1; i++) visit(j * this.across + i, index);
       }
     };
     each((bucket) => {
@@ -43,7 +44,7 @@ export class Buckets {
   }
 
   /** Visits every item near the box, some of them more than once. Return true to stop. */
-  near(x0: number, y0: number, x1: number, y1: number, visit: (index: number) => boolean | void): void {
+  near(x0: number, y0: number, x1: number, y1: number, visit: (index: number) => unknown): void {
     const i1 = this.line(x1);
     const j1 = this.line(y1);
     for (let j = this.line(y0); j <= j1; j++) {

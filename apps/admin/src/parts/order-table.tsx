@@ -41,7 +41,7 @@ export function OrderTable({
   const may = useMay();
   const [refund, setRefund] = useState<OrderInfo | null>(null);
   const columns: Array<Column<OrderInfo>> = [
-    { key: 'when', title: t.when, tight: true, cell: (o) => dateTime(o.createdAt) },
+    { key: 'when', title: t.when, time: true, cell: (o) => dateTime(o.createdAt) },
     { key: 'offer', title: t.offer, cell: (o) => <span className="strong">{offerName(o.offerId)}</span> },
     ...(withPlayer
       ? [{ key: 'player', title: t.player, cell: (o: OrderInfo) => <PlayerIdLink id={o.forPlayerId} /> }]
@@ -85,6 +85,14 @@ export function OrderTable({
   );
 }
 
+/** What happens to the things that were bought. */
+function whatHappens(order: OrderInfo): string {
+  if (order.status === 'paid') return t.refundEffects.notDelivered;
+  if (!order.forPlayerId) return t.refundEffects.playerGone;
+  const grants = rawContent.offers.find((o) => o.id === order.offerId)?.grants ?? [];
+  return t.refundEffects.takeBack(describeGrants(grants) || offerName(order.offerId));
+}
+
 function RefundDialog({
   order,
   onClose,
@@ -97,14 +105,13 @@ function RefundDialog({
   const client = useClient();
   const toast = useToast();
   const name = offerName(order.offerId);
-  const grants = rawContent.offers.find((o) => o.id === order.offerId)?.grants ?? [];
   return (
     <ConfirmDialog
       title={t.refundTitle(name)}
       kind="danger"
       confirm={t.refundConfirm(price(order.price))}
       effects={[
-        { icon: 'undo', text: t.refundEffects.takeBack(describeGrants(grants) || name) },
+        { icon: 'undo', text: whatHappens(order) },
         { icon: 'receipt', text: t.refundEffects.mark },
         { icon: 'info', text: t.refundEffects.money[order.provider], tone: 'bad' },
       ]}

@@ -25,7 +25,7 @@ import type { Effect } from './kit.ts';
 import { Canvas, effect } from './kit.ts';
 import { crackle, crunch, pop, rustle, swell, thump, whoosh } from './nature.ts';
 import { speak } from './throat.ts';
-import { TEAPOT } from './voices.ts';
+import { TEAPOT } from './voice.ts';
 
 /** Air through a relaxed mouth. In: it brightens and stops. Out: it darkens and lets go. */
 function breathing(seconds: number, out: boolean, random: Random): Mono {

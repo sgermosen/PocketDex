@@ -14,9 +14,34 @@ const WORDS = new Set([
 ]);
 /** Refused as a whole name. Inside longer names they may be innocent: 'long-light' is a festival. */
 const NAMES = new Set([
-  ...['long', 'pos', 'fix', 'fixes', 'gps', 'gpsfix', 'route', 'geometry', 'pluscode', 'elevation', 'heading', 'headingdeg'],
+  ...[
+    'long',
+    'pos',
+    'fix',
+    'fixes',
+    'gps',
+    'gpsfix',
+    'route',
+    'geometry',
+    'pluscode',
+    'elevation',
+    'heading',
+    'headingdeg',
+  ],
   ...['bearing', 'accuracy', 'accuracym', 'streetname', 'housenumber', 'town', 'village', 'district', 'neighbourhood'],
-  ...['neighborhood', 'placename', 'country', 'countrycode', 'globe', 'center', 'centre', 'salt', 'tile', 'tiles', 'region'],
+  ...[
+    'neighborhood',
+    'placename',
+    'country',
+    'countrycode',
+    'globe',
+    'center',
+    'centre',
+    'salt',
+    'tile',
+    'tiles',
+    'region',
+  ],
 ]);
 /** "48.13743, 11.57549", a geo: link and the text of the globe's QR code, inside any text. */
 const TEXTS = [/-?\d{1,3}\.\d{3,}\s*[,;/ ]\s*-?\d{1,3}\.\d{3,}/, /\bMB\d+:[\w-]{16,}/, /\bgeo:-?\d/i];
@@ -35,7 +60,8 @@ const isPoint = (list: unknown[]): boolean =>
   list.every((n) => typeof n === 'number' && Math.abs(n) <= 180 && Math.abs(n * 1000 - Math.round(n * 1000)) > 1e-6) &&
   list.some((n) => Math.abs(n as number) > 1);
 
-export type KnownWord = (key: string) => boolean;
+/** path: where the name was found, such as "body.state.creatures". */
+export type KnownWord = (key: string, path: string) => boolean;
 
 /** Path to the first thing that looks like a place, or null. known = names of our own content, see our-words.ts. */
 export function findPlace(value: unknown, known: KnownWord = () => false, path = 'body', depth = 0): string | null {
@@ -56,7 +82,7 @@ export function findPlace(value: unknown, known: KnownWord = () => false, path =
     if (TEXTS.some((r) => r.test(key))) return `${path}.*`;
     // yes and no are never a place: "modes.gps" says that a child may walk with satellites
     if (typeof child === 'boolean') continue;
-    if (isPlaceName(key) && !known(key)) return `${path}.${key}`;
+    if (isPlaceName(key) && !known(key, path)) return `${path}.${key}`;
     const found = findPlace(child, known, `${path}.${key}`, depth + 1);
     if (found) return found;
   }

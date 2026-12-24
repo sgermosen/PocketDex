@@ -30,7 +30,11 @@ function createApple(secure: SecureStorage): IntegrityService {
       const keyId = AppIntegrity.isSupported ? await secure.get(KEY) : null;
       if (!keyId) return null;
       try {
-        return { kind: 'appattest', keyId, assertion: await AppIntegrity.generateAssertionAsync(keyId, hashText(hash)) };
+        return {
+          kind: 'appattest',
+          keyId,
+          assertion: await AppIntegrity.generateAssertionAsync(keyId, hashText(hash)),
+        };
       } catch (error) {
         // after a new installation the name may still be in the Keychain, but the key is gone: register again
         if (codeOf(error).endsWith('INVALID_KEY')) await secure.remove(KEY);

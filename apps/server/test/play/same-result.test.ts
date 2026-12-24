@@ -87,8 +87,13 @@ class Player {
   /** The server has given new seeds while it answered. The phone gets them as part of the state. */
   withSeeds(theirs: PlayerState): PlayerState {
     const { state } = this.play;
-    if (JSON.stringify(Object.entries(theirs.seeds).sort()) === JSON.stringify(Object.entries(state.seeds).sort())) return state;
-    const result = execute(state, { type: 'sys.seeds', seeds: theirs.seeds }, { ...this.play.ctx, now: theirs.updatedAt });
+    if (JSON.stringify(Object.entries(theirs.seeds).sort()) === JSON.stringify(Object.entries(state.seeds).sort()))
+      return state;
+    const result = execute(
+      state,
+      { type: 'sys.seeds', seeds: theirs.seeds },
+      { ...this.play.ctx, now: theirs.updatedAt },
+    );
     if (!result.ok) throw new Error(result.message);
     return result.state;
   }
@@ -98,7 +103,9 @@ async function family(seed: number, batches: number): Promise<void> {
   const rng = new Rng(seed);
   world.clock.set(Math.max(world.clock.now(), START + Math.floor(rng.range(0, 40)) * DAY));
   const parent = await world.parent();
-  const phone = rng.chance(0.5) ? parent : await world.kid(parent, { ageBand: rng.pick(AGE_BANDS.filter((a) => a !== 'adult')) });
+  const phone = rng.chance(0.5)
+    ? parent
+    : await world.kid(parent, { ageBand: rng.pick(AGE_BANDS.filter((a) => a !== 'adult')) });
   const player = new Player(phone, rng, rng.pick([-480, 0, 60, 330, 780]));
   await player.start();
 
@@ -106,14 +113,18 @@ async function family(seed: number, batches: number): Promise<void> {
     const withRefused = rng.chance(0.15);
     const queue = player.offline(1 + Math.floor(rng.range(0, 40)), withRefused);
     // the clock of the server follows the one of the phone, sometimes a while later
-    world.clock.set(Math.max(world.clock.now(), player.play.now) + (rng.chance(0.1) ? Math.round(rng.range(0, 2 * DAY)) : 0));
+    world.clock.set(
+      Math.max(world.clock.now(), player.play.now) + (rng.chance(0.1) ? Math.round(rng.range(0, 2 * DAY)) : 0),
+    );
     const old = queue.filter((q) => q.at < world.clock.now() - 7 * DAY);
     expect(old).toEqual([]);
 
     const { status, body } = await phone.sync(player.rev, queue);
     expect(status).toBe(200);
     const theirs = body.results.map((r, n) => ({ cmd: queue[n]!.cmd, error: r.error }));
-    expect(theirs, `family ${seed}, request ${i}`).toEqual(queue.map(({ id, cmd }) => ({ cmd, error: player.said.get(id) })));
+    expect(theirs, `family ${seed}, request ${i}`).toEqual(
+      queue.map(({ id, cmd }) => ({ cmd, error: player.said.get(id) })),
+    );
     if (rng.chance(0.2)) expect((await phone.sync(player.rev, queue)).body.results).toEqual(body.results);
 
     const stored = await world.services.players.read(world.db, phone.id);
@@ -134,7 +145,22 @@ describe('phone and server', () => {
   it.each(families)('agree about everything that family %i does', (seed) => family(seed, 12), 60_000);
 
   it('have really tried most things', () => {
-    for (const type of ['tick', 'walk', 'outing.start', 'outing.end', 'purify.start', 'purify.feeling', 'purify.round', 'purify.seal', 'starter.choose', 'item.use', 'creature.feed', 'creature.team', 'shop.buy', 'quest.claim'])
+    for (const type of [
+      'tick',
+      'walk',
+      'outing.start',
+      'outing.end',
+      'purify.start',
+      'purify.feeling',
+      'purify.round',
+      'purify.seal',
+      'starter.choose',
+      'item.use',
+      'creature.feed',
+      'creature.team',
+      'shop.buy',
+      'quest.claim',
+    ])
       expect(accepted.get(type) ?? 0, type).toBeGreaterThan(0);
   });
 });
@@ -151,12 +177,25 @@ describe('a Cheer-Off', () => {
     const { play } = player;
     play.run({ type: 'starter.choose', speciesId: content.starters[0]! });
     play.run({ type: 'creature.team', uids: Object.keys(play.state.creatures) });
-    const story = (goals: number[], cleared: boolean) => ({ goals, bonus: [], cleared, stars: cleared ? (1 as const) : (0 as const), bonusClaimed: false });
+    const story = (goals: number[], cleared: boolean) => ({
+      goals,
+      bonus: [],
+      cleared,
+      stars: cleared ? (1 as const) : (0 as const),
+      bonusClaimed: false,
+    });
     play.set((s) => {
       const progress = s.realms[realm.id]!;
       progress.stage = index;
-      for (const done of realm.stages.slice(0, index)) progress.stages[done.id] = story(done.goals.map(() => 9999), true);
-      progress.stages[def.id] = story(def.goals.map((g) => (g.kind === 'match' ? 0 : 9999)), false);
+      for (const done of realm.stages.slice(0, index))
+        progress.stages[done.id] = story(
+          done.goals.map(() => 9999),
+          true,
+        );
+      progress.stages[def.id] = story(
+        def.goals.map((g) => (g.kind === 'match' ? 0 : 9999)),
+        false,
+      );
       for (const c of Object.values(s.creatures)) c.level = 40;
     });
     await world.db.query('UPDATE players SET state = $2 WHERE id = $1', [phone.id, JSON.stringify(play.state)]);
@@ -173,7 +212,10 @@ describe('a Cheer-Off', () => {
 
     // whoever only says that it was won has lost
     const other = await world.parent();
-    await world.db.query('UPDATE players SET state = jsonb_set($2::JSONB, $3, to_jsonb($1::TEXT)) WHERE id = $1::UUID', [other.id, JSON.stringify(play.state), ['id']]);
+    await world.db.query(
+      'UPDATE players SET state = jsonb_set($2::JSONB, $3, to_jsonb($1::TEXT)) WHERE id = $1::UUID',
+      [other.id, JSON.stringify(play.state), ['id']],
+    );
     const { rev } = await other.ok('GET /v1/player');
     const answer = await other.sync(rev, other.queue([forged]));
     expect((await other.ok('GET /v1/player')).state.stats.matchesWon).toBe(0);

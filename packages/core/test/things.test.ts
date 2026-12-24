@@ -82,10 +82,42 @@ describe('Rainy-Day Pack', () => {
     expect(p.refused(use('ride'))).toBe('dailyCap');
     expect(p.refused(use('key'))).toBe('dailyCap');
     p.toNextDay();
-    p.run({ type: 'outing.start', together: false });
+    p.outside();
     p.run(use('ride'));
     p.run(use('ride'));
     expect(p.refused(use('ride'))).toBe('dailyCap');
+  });
+
+  it('brings a better visitor and not one more: they count like everybody who is met on the sofa', () => {
+    const p = new Play().has('ride', 4).outside();
+    const greet = (mode: 'steps' | 'stroll' = 'steps') =>
+      ({ type: 'purify.start', from: { kind: 'personal', id: p.state.personal.at(-1)!.id }, mode }) as const;
+    p.set((s) => void (s.light.current = 20));
+    p.run(use('ride'));
+    p.run(greet());
+    p.soothe();
+    expect(p.state.day.strollPurified).toBe(1);
+    // leaving and coming back is still the same meeting
+    p.run(use('ride'));
+    p.run(greet('stroll'));
+    p.run({ type: 'purify.leave' });
+    p.run(greet('stroll'));
+    p.soothe();
+    expect(p.state.day.strollPurified).toBe(2);
+
+    p.toNextDay().outside();
+    p.set((s) => void (s.day.strollPurified = BALANCE.limits.strollPurifyPerDay - 1));
+    p.run(use('ride'));
+    p.set((s) => void (s.day.strollPurified = BALANCE.limits.strollPurifyPerDay));
+    expect(p.refused(greet())).toBe('strollCap');
+    p.has('memory');
+    for (const item of ['ride', 'memory']) {
+      const before = p.state.bag[item];
+      expect(p.refused(use(item)), item).toBe('strollCap');
+      expect(p.state.bag[item], item).toBe(before);
+    }
+    // the one who came waits, and is greeted tomorrow
+    p.toNextDay().outside().run(greet());
   });
 
   it('is never taken when there is no room for a visitor', () => {
@@ -101,7 +133,7 @@ describe('Rainy-Day Pack', () => {
     p.run(use('key'));
     expect(p.state.realms['meadow']).toMatchObject({ stage: 1 });
     expect(p.state.stats.meters).toBe(stats.meters);
-    expect(p.state.quests.daily[0]!.progress).toBe(quests.daily[0]!.progress);
+    expect(p.state.quests.walk[0]!.progress).toBe(quests.walk[0]!.progress);
     // the next stage asks for no walking
     expect(p.toNextDay().refused(use('key'))).toBe('notReady');
     p.set((s) => void (s.realms['meadow']!.stage = 4));
@@ -113,7 +145,7 @@ describe('Rainy-Day Pack', () => {
     p.tick();
     p.run({ type: 'sys.purchase', offer: 'rides', orderId: 'o' });
     expect(p.state.flags[FREE_RIDE_FLAG]).toBe(1);
-    p.run({ type: 'outing.start', together: false });
+    p.outside();
     p.run(use('ride'));
     expect(p.state.flags[FREE_RIDE_FLAG]).toBeUndefined();
     p.run({ type: 'outing.end' });

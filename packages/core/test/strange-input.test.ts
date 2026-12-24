@@ -75,7 +75,7 @@ function examples(): Array<[Play, Command]> {
     at({ type: 'item.use', item: 'ride', guest: 'nobody' }),
     ...toy.items.map(({ id }) => at({ type: 'item.use', item: id })),
     at({ type: 'quest.claim', id: 'walk' }),
-    at({ type: 'quest.dailyBonus' }),
+    at({ type: 'quest.swap', id: 'clear' }),
     at({ type: 'stage.bonus', stage: 'm-walk' }),
     at({ type: 'realm.select', realm: 'harbor' }),
     at({ type: 'realm.introSeen', realm: 'meadow' }),
@@ -88,7 +88,7 @@ function examples(): Array<[Play, Command]> {
     at({ type: 'flag', key: 'seen:x', value: 1 }),
     at({ type: 'safety.update', patch: { radiusM: 500, quietFrom: 0, quietTo: 0, dailyMinutes: 30, outingMinutes: 30, monthlyCapCents: 5 } }),
     at({ type: 'sys.match', stage: 'm-match' }),
-    at({ type: 'sys.family', weekKey: p.state.quests.weekKey, others: 100 }),
+    at({ type: 'sys.family', number: 1, week: p.state.quests.familyWeek, others: 100 }),
     at({ type: 'sys.seeds', seeds: { '2026-12-24': 4 } }),
     at({ type: 'sys.grant', grants: [{ type: 'item', id: 'apple', qty: 1 }, { type: 'xp', amount: 5 }, { type: 'pass', days: 1 }, { type: 'seed', speciesId: 'comet', meters: 900 }], reason: 'gift' }),
     at({ type: 'sys.trade', giveUid: other, receive }),
@@ -144,7 +144,6 @@ describe('strange input', () => {
       'item.use moon-button: invalid',
       'item.use key: notReady',
       'quest.claim: notReady',
-      'quest.dailyBonus: notReady',
       'realm.select: locked',
     ]);
   });

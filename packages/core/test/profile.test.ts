@@ -94,16 +94,16 @@ describe('how old', () => {
     expect(p.state.safety).toMatchObject({ quietFrom: BALANCE.limits.quietFrom, quietTo: BALANCE.limits.quietTo });
   });
 
-  it('walking goals of the day follow the new legs, as long as nobody has started', () => {
+  it('walking quests follow the new legs, as long as nobody has started', () => {
     const p = new Play();
     p.tick();
-    expect(p.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 800 });
+    expect(p.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 800 });
     p.run(update({ ageBand: 'little' }));
-    expect(p.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
+    expect(p.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
     p.outside(true);
     p.walk(100);
     p.run(update({ ageBand: 'adult' }));
-    expect(p.state.quests.daily[0]).toMatchObject({ objective: { meters: 500 }, progress: 100 });
+    expect(p.state.quests.walk[0]).toMatchObject({ objective: { meters: 500 }, progress: 100 });
   });
 });
 
@@ -144,7 +144,15 @@ describe('the rules of the family', () => {
     expect(kid.state.safety.modes).toEqual({ gps: false, steps: false, stroll: true });
     const adult = new Play({ profile: { ageBand: 'adult' } });
     expect(adult.state.safety.modes.gps).toBe(false);
-    adult.asParent(safety({ modes: { gps: true, steps: true, stroll: true } }));
+    const liveMap = safety({ modes: { gps: true, steps: true, stroll: true } });
+    adult.parent = true;
+    expect(adult.refused(liveMap)).toBe('forbidden');
+    adult.confirmed = true;
+    adult.run(liveMap);
+    // once it is on, other settings can be changed without asking again
+    adult.confirmed = false;
+    adult.run(safety({ radiusM: 900 }));
+    adult.parent = false;
     expect(adult.state.safety.modes.gps).toBe(true);
     adult.outside();
     adult.walk(100, { mode: 'gps' });

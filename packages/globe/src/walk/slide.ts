@@ -1,7 +1,9 @@
 /** Moves a figure over the map without walking through houses or water: it slides along them. */
+
 import type { Vec2 } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { Ground } from '../map/ground.ts';
-import { turnTo, turned, vectorOf } from './common.ts';
+import { turned, turnTo, vectorOf } from './common.ts';
 
 /** The figure moves in small steps and looks a little ahead. */
 const STEP_M = 1.5;
@@ -54,7 +56,7 @@ export class Slider {
   private open(heading: number, distance: number): boolean {
     const v = vectorOf(heading);
     const [x, y] = [this.pos.x + v.x * distance, this.pos.y + v.y * distance];
-    if (Math.hypot(x, y) > this.ground.radiusM) return false;
+    if (hypot(x, y) > this.ground.radiusM) return false;
     if (this.ground.walkable(x, y)) return true;
     // the home in the middle of the globe is a house as well: walking out of it must be possible
     if (this.slipM > 0) return !this.ground.water.inside(x, y);
@@ -79,7 +81,8 @@ export class Slider {
     }
     this.side = -this.side;
     // no room to look ahead: one careful step
-    for (const turn of TURNS) for (const side of [1, -1]) if (this.open(wish + side * turn, STEP_M)) return wish + side * turn;
+    for (const turn of TURNS)
+      for (const side of [1, -1]) if (this.open(wish + side * turn, STEP_M)) return wish + side * turn;
     return null;
   }
 

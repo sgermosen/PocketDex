@@ -1,6 +1,7 @@
 /** Signatures and proofs exactly as packages/core/src/api.ts describes them. */
-import { HEADERS, canonicalRequest, DEV_INTEGRITY_KEY } from '@game/core';
+
 import type { IntegrityProof } from '@game/core';
+import { canonicalRequest, DEV_INTEGRITY_KEY, HEADERS } from '@game/core';
 import { hmac } from '@noble/hashes/hmac.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -26,7 +27,10 @@ export const sign = (secret: string, text: string): string =>
   toBase64Url(hmac(sha256, utf8ToBytes(secret), utf8ToBytes(text)));
 
 /** Headers of a signed request, and the hash that an integrity proof has to cover. */
-export function signRequest(keys: SessionKeys, request: RequestToSign): { headers: Record<string, string>; hash: Uint8Array } {
+export function signRequest(
+  keys: SessionKeys,
+  request: RequestToSign,
+): { headers: Record<string, string>; hash: Uint8Array } {
   const timestamp = String(Math.round(request.now));
   const text = canonicalRequest(request.method, request.path, timestamp, request.nonce, bodyHash(request.body));
   return {

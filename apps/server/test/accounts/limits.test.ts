@@ -16,8 +16,11 @@ describe('guessing', () => {
   it('of a password stops after eight attempts from one network, and the owner still gets in from home', async () => {
     const owner = await world.parent();
     const login = async (phone: Phone, password: string) =>
-      phone.call('POST /v1/auth/login', { body: { email: owner.email, password, work: await phone.work(), deviceId: phone.deviceId } });
-    for (let i = 0; i < 8; i++) expect(await login(from('203.0.113.7'), `guess number ${i}`)).toMatchObject({ error: 'credentials' });
+      phone.call('POST /v1/auth/login', {
+        body: { email: owner.email, password, work: await phone.work(), deviceId: phone.deviceId },
+      });
+    for (let i = 0; i < 8; i++)
+      expect(await login(from('203.0.113.7'), `guess number ${i}`)).toMatchObject({ error: 'credentials' });
     // another phone and another last number of the address are still the same network
     const answer = await login(from('203.0.113.200'), owner.password);
     expect(answer).toMatchObject({ status: 429, error: 'slowDown' });
@@ -27,12 +30,48 @@ describe('guessing', () => {
     expect(await login(from('203.0.113.7'), owner.password)).toMatchObject({ status: 200 });
   });
 
+  it('of many passwords at the same moment stops at the same number', async () => {
+    const owner = await world.parent();
+    const phones = await Promise.all(
+      Array.from({ length: 20 }, async () => {
+        const phone = from('198.51.100.7');
+        return { phone, work: await phone.work() };
+      }),
+    );
+    const answers = await Promise.all(
+      phones.map(({ phone, work }, i) =>
+        phone.call('POST /v1/auth/login', {
+          body: { email: owner.email, password: `guess number ${i}`, work, deviceId: phone.deviceId },
+        }),
+      ),
+    );
+    expect(answers.filter((a) => a.error === 'credentials')).toHaveLength(8);
+    expect(answers.filter((a) => a.error === 'slowDown')).toHaveLength(12);
+  });
+
+  it('is not what somebody does who logs in with the right password again and again', async () => {
+    const owner = await world.parent();
+    for (let i = 0; i < 10; i++) {
+      const phone = from('198.51.100.7');
+      const body = { email: owner.email, password: owner.password, work: await phone.work(), deviceId: phone.deviceId };
+      expect(await phone.call('POST /v1/auth/login', { body })).toMatchObject({ status: 200 });
+    }
+    const { lookup } = world.services.base;
+    const counted = await world.db.query('SELECT count FROM attempts WHERE key LIKE $1 AND count > 0', [
+      `login:${lookup.hash('email', owner.email)}%`,
+    ]);
+    expect(counted).toEqual([]);
+  });
+
   it('of a pairing code stops after five attempts per phone', async () => {
     const parent = await world.parent();
-    const { playerId } = await parent.ok('POST /v1/family/kids', { body: { nickname: 'Brave Marmot', ageBand: 'kid', avatar: person().avatar, consentVersion: '1' } });
+    const { playerId } = await parent.ok('POST /v1/family/kids', {
+      body: { nickname: 'Brave Marmot', ageBand: 'kid', avatar: person().avatar, consentVersion: '1' },
+    });
     const { code } = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id: playerId } });
     const phone = world.phone();
-    const pair = (typed: string) => phone.call('POST /v1/auth/pair', { body: { code: typed, deviceId: phone.deviceId } });
+    const pair = (typed: string) =>
+      phone.call('POST /v1/auth/pair', { body: { code: typed, deviceId: phone.deviceId } });
     for (let i = 0; i < 5; i++) expect(await pair('BCDF GHJK')).toMatchObject({ status: 403, error: 'code' });
     expect(await pair(code)).toMatchObject({ status: 429, error: 'slowDown' });
   });
@@ -40,7 +79,8 @@ describe('guessing', () => {
   it('of the own password before a deletion stops as well', async () => {
     const parent = await world.parent();
     const leave = (password: string) => parent.call('DELETE /v1/account', { body: { password } });
-    for (let i = 0; i < 6; i++) expect(await leave(`guess number ${i}`)).toMatchObject({ status: 401, error: 'credentials' });
+    for (let i = 0; i < 6; i++)
+      expect(await leave(`guess number ${i}`)).toMatchObject({ status: 401, error: 'credentials' });
     expect(await leave(parent.password)).toMatchObject({ status: 429 });
   });
 });
@@ -49,7 +89,16 @@ describe('age gate', () => {
   it('remembers a phone that has failed twice for a day', async () => {
     const phone = world.phone();
     const register = async (birthYear: number) =>
-      phone.call('POST /v1/auth/register', { body: { ...person(), email: `${phone.deviceId}@example.com`, password: 'let me in please', birthYear, work: await phone.work(), deviceId: phone.deviceId } });
+      phone.call('POST /v1/auth/register', {
+        body: {
+          ...person(),
+          email: `${phone.deviceId}@example.com`,
+          password: 'let me in please',
+          birthYear,
+          work: await phone.work(),
+          deviceId: phone.deviceId,
+        },
+      });
     expect(await register(2015)).toMatchObject({ error: 'notAdult' });
     expect(await register(2014)).toMatchObject({ error: 'notAdult' });
     expect(await register(1985)).toMatchObject({ error: 'notAdult' });
@@ -65,7 +114,13 @@ describe('mails', () => {
     const before = world.mails.length;
     for (let i = 0; i < 3; i++) {
       const phone = world.phone();
-      const body = { ...person(), email: owner.email, password: 'another password', work: await phone.work(), deviceId: phone.deviceId };
+      const body = {
+        ...person(),
+        email: owner.email,
+        password: 'another password',
+        work: await phone.work(),
+        deviceId: phone.deviceId,
+      };
       expect(await phone.call('POST /v1/auth/register', { body })).toMatchObject({ error: 'emailTaken' });
       await world.settled();
     }

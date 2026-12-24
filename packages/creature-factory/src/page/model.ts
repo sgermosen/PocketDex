@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import type { ModelInfo } from '../export/creature.ts';
+import type { ModelInfo } from '../export/info.ts';
 
 /** A finished file as it was exported: what the artist sees is what the phone gets. */
 export interface LoadedModel {
   root: THREE.Group;
   info: ModelInfo;
-  pose(clip: string | undefined, seconds: number): void;
+  /** Freezes a clip at a moment; `face` shows another expression than the one of the clip. */
+  pose(clip: string | undefined, seconds: number, face?: string): void;
   dispose(): void;
 }
 
@@ -32,12 +33,18 @@ export async function loadModel(bytes: ArrayBuffer): Promise<LoadedModel> {
   return {
     root,
     info: gltf.asset.extras as ModelInfo,
-    pose(clip, seconds) {
+    pose(clip, seconds, face) {
       mixer.stopAllAction();
       const action = clip ? actions.get(clip) : undefined;
       if (action) {
         action.reset().play();
         mixer.setTime(Math.min(seconds, action.getClip().duration - 1e-3));
+      }
+      if (face) {
+        root.traverse((node) => {
+          const [, name] = /^face\d*-(\w+)$/.exec(node.name) ?? [];
+          if (name) node.scale.setScalar(name === face ? 1 : 0.001);
+        });
       }
       root.updateMatrixWorld(true);
     },

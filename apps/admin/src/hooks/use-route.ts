@@ -1,5 +1,5 @@
 /** A tiny router. The page is kept behind '#', so the console works under any address without server rules. */
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export type PageName =
   'overview' | 'players' | 'grants' | 'risk' | 'orders' | 'live' | 'content' | 'assets' | 'audit' | 'staff' | 'account';
@@ -11,9 +11,18 @@ export interface Place {
   query: Record<string, string>;
 }
 
+/** A damaged link should lead to "not found" and not to a crash. */
+const decode = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
 export function parsePlace(hash: string): Place {
   const [path = '', search = ''] = hash.replace(/^#?\/?/, '').split('?');
-  const [page = '', ...parts] = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const [page = '', ...parts] = path.split('/').filter(Boolean).map(decode);
   return { page: page || 'overview', parts, query: Object.fromEntries(new URLSearchParams(search)) };
 }
 
@@ -56,4 +65,25 @@ export function setQuery(patch: Record<string, string | undefined>): void {
   if (href === window.location.hash) return;
   window.history.replaceState(null, '', href);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+/**
+ * The text of a search field that is also the "q" of the address. The address follows a moment after the last letter,
+ * and the field follows the address when that changes from elsewhere: the back button, a link, the navigation.
+ */
+export function useSearchText(waitMs = 0): [text: string, setText: (text: string) => void, search: string] {
+  const search = usePlace().query.q ?? '';
+  /** What was typed, and the address that it belongs to. */
+  const [typed, setTyped] = useState({ text: search, search });
+  const text = typed.search === search ? typed.text : search;
+  useEffect(() => {
+    const next = text.trim();
+    if (next === search) return;
+    const timer = setTimeout(() => {
+      setQuery({ q: next || undefined });
+      setTyped({ text, search: next });
+    }, waitMs);
+    return () => clearTimeout(timer);
+  }, [text, search, waitMs]);
+  return [text, (value) => setTyped({ text: value, search }), search];
 }

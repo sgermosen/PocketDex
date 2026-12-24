@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Creature } from '../src/index.ts';
-import { BALANCE, canTrade, glowUpCheck, heartProgress, heartsOf, levelCost, levelLimit, maxLove, statsOf } from '../src/index.ts';
+import {
+  BALANCE,
+  canTrade,
+  glowUpCheck,
+  heartProgress,
+  heartsOf,
+  levelCost,
+  levelLimit,
+  maxLove,
+  offeredCreature,
+  statsOf,
+} from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 import { toy } from './support/toy-content.ts';
 
@@ -27,9 +38,11 @@ describe('the first friend', () => {
 
 describe('friendship', () => {
   it('has five hearts and never goes down', () => {
-    expect([0, 59, 60, 160, 320, 560, 899, 900, 5000].map(heartsOf)).toEqual([0, 0, 1, 2, 3, 4, 4, 5, 5]);
+    expect(C.hearts.map(heartsOf)).toEqual([1, 2, 3, 4, 5]);
+    expect(C.hearts.map((love) => heartsOf(love - 1))).toEqual([0, 1, 2, 3, 4]);
+    expect([0, 1e6].map(heartsOf)).toEqual([0, 5]);
     expect(heartProgress(0)).toBe(0);
-    expect(heartProgress(110)).toBeCloseTo(0.5);
+    expect(heartProgress((C.hearts[0] + C.hearts[1]) / 2)).toBeCloseTo(0.5);
     expect(heartProgress(maxLove())).toBe(1);
   });
 
@@ -59,7 +72,7 @@ describe('friendship', () => {
 
   it('announces every new heart once', () => {
     const p = started().has('apple', 3);
-    p.set((s) => void (s.creatures[s.buddy!]!.love = 150));
+    p.set((s) => void (s.creatures[s.buddy!]!.love = C.hearts[1] - 1));
     const [event] = only(p.run({ type: 'creature.feed', uid: p.state.buddy!, item: 'apple' }), 'love');
     expect(event).toMatchObject({ hearts: 2, heartUp: true, amount: C.loveFavourite });
     expect(only(p.run({ type: 'creature.feed', uid: p.state.buddy!, item: 'apple' }), 'love')[0]!.heartUp).toBe(false);
@@ -111,21 +124,21 @@ describe('Glow-Up', () => {
     const { p, uid } = ready('sprout', 0);
     const glow = { type: 'creature.glowup', uid } as const;
     expect(p.refused(glow)).toBe('notReady');
-    p.set((s) => void (s.creatures[uid]!.love = 60));
+    p.set((s) => void (s.creatures[uid]!.love = C.hearts[0]));
     p.set((s) => void (s.wallet.thread = 49));
     expect(p.refused(glow)).toBe('notReady');
     p.set((s) => void (s.wallet.thread = 50));
     p.run({ type: 'creature.rename', uid, nickname: 'Leafy' });
     const [event] = only(p.run(glow), 'glowup');
     expect(event).toMatchObject({ from: 'sprout', to: 'sapling', isNew: true });
-    expect(p.state.creatures[uid]).toMatchObject({ speciesId: 'sapling', nickname: 'Leafy', love: 60, sinceGlowUp: 0 });
+    expect(p.state.creatures[uid]).toMatchObject({ speciesId: 'sapling', nickname: 'Leafy', love: C.hearts[0], sinceGlowUp: 0 });
     expect(p.state.wallet.thread).toBe(0);
     expect(p.state.album['sapling']!.purified).toBe(1);
     expect(p.state.stats.glowUps).toBe(1);
   });
 
   it('shows every condition, and a keepsake is used up only when it happens', () => {
-    const { p, uid } = ready('sapling', 320);
+    const { p, uid } = ready('sapling', maxLove());
     const glow = { type: 'creature.glowup', uid, together: true } as const;
     const check = glowUpCheck(p.state, p.state.creatures[uid]!, toy, p.ctx)!;
     expect(check).toMatchObject({ ready: false, item: { id: 'moon-button', have: 0 }, when: { need: 'together', ok: false } });
@@ -238,6 +251,17 @@ describe('a trade', () => {
     sinceGlowUp: 999,
   };
 
+  it('shows another family who it is, and nothing about the child', () => {
+    expect(offeredCreature({ ...receive, fedDay: '2026-10-14', favourite: true })).toEqual({
+      uid: 'theirs',
+      speciesId: 'comet',
+      level: 30,
+      prismatic: true,
+      size: 'tiny',
+      metRealm: 'harbor',
+    });
+  });
+
   it('swaps two friends; the new one starts a new friendship', () => {
     const p = started();
     const uid = p.friend('play');
@@ -279,7 +303,7 @@ describe('the garden', () => {
     expect(p.state.bag['seed-small']).toBe(1);
     expect(p.refused(plant)).toBe('busy');
     expect(p.refused({ type: 'pot.open', pot: 1 })).toBe('notReady');
-    p.run({ type: 'outing.start', together: false });
+    p.outside();
     p.walk(799);
     expect(p.refused({ type: 'pot.open', pot: 1 })).toBe('notReady');
     expect(p.walk(1).filter((e) => e.type === 'pot.ready')).toEqual([{ type: 'pot.ready', pot: 1 }]);

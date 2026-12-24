@@ -1,5 +1,5 @@
-import { distance, HOUR, project } from '@game/core';
 import type { LatLng } from '@game/core';
+import { distance, HOUR, project } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GpsFix } from '../src/contracts/services.ts';
 import type { Simulation } from '../src/services/harness/simulation.ts';

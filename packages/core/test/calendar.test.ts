@@ -76,22 +76,21 @@ describe('a new day', () => {
     expect(only(p.tick(), 'day.new')).toEqual([]);
     p.wait(MINUTE);
     expect(only(p.tick(), 'day.new')).toEqual([{ type: 'day.new', dayKey: '2026-10-15' }]);
-    expect(p.state.quests.dayKey).toBe('2026-10-15');
+    expect(p.state.day.dayKey).toBe('2026-10-15');
   });
 
-  it('brings four new quests, fills the lantern a little and forgets the counters', () => {
+  it('forgets the counters and leaves goals and quests alone', () => {
     const p = new Play().outside();
-    p.set((s) => void (s.light.current = 1));
     p.walk(500);
     p.toNextDay().tick();
-    expect(p.state.day).toMatchObject({ meters: 0, activeMs: 0, uses: {}, goalsReached: 0 });
-    expect(p.state.light.current).toBeGreaterThanOrEqual(BALANCE.light.sunrise);
-    expect(p.state.quests.daily.map((q) => q.id)).toEqual(['walk', 'clear', 'feed', 'two']);
-    expect(p.state.quests.daily.every((q) => q.progress === 0 && !q.claimed)).toBe(true);
+    expect(p.state.day).toMatchObject({ meters: 0, activeMs: 0, uses: {} });
+    expect(p.state.walkGoal).toEqual({ meters: 500, reached: 0 });
+    expect(p.state.quests.walk.map((q) => [q.id, q.progress])).toEqual([['walk', 500], ['clear', 0], ['feed', 0], ['two', 0]]);
   });
 
-  it('gives nothing for coming back every day', () => {
+  it('gives nothing for coming back every day, not even with an empty lantern', () => {
     const p = new Play();
+    p.set((s) => void (s.light.current = 0));
     p.tick();
     const { wallet, bag, xp, light } = p.state;
     for (let i = 0; i < 5; i++) p.toNextDay().tick();
@@ -126,7 +125,7 @@ describe('travelling', () => {
     p.tick();
     expect(p.state.day.dayKey).toBe('2026-10-14');
     expect(p.state.day.meters).toBe(day.meters);
-    expect(p.state.quests.daily).toEqual(quests.daily);
+    expect(p.state.quests).toEqual(quests);
     // and the next real morning comes as usual
     p.wait(DAY + 2 * HOUR).tick();
     expect(p.state.day.dayKey).toBe('2026-10-15');
@@ -178,10 +177,10 @@ describe('a new week', () => {
     const little = new Play({ profile: { ageBand: 'little' }, id: 'a' });
     const adult = new Play({ profile: { ageBand: 'adult' }, id: 'b' });
     for (const p of [little, adult]) p.tick();
-    expect(little.state.quests.weekly).toEqual(adult.state.quests.weekly);
-    expect(little.state.quests.weekly).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
-    expect(little.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
-    expect(adult.state.quests.daily[0]!.objective).toEqual({ kind: 'walk', meters: 1200 });
+    expect(little.state.quests.family).toEqual(adult.state.quests.family);
+    expect(little.state.quests.family).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
+    expect(little.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 500 });
+    expect(adult.state.quests.walk[0]!.objective).toEqual({ kind: 'walk', meters: 1200 });
   });
 
   it('counts outings of the week from zero and keeps the Family Trail', () => {
@@ -256,17 +255,19 @@ describe('festivals', () => {
 });
 
 describe('what was finished is never lost', () => {
-  it('daily quests and their bonus are handed over at midnight', () => {
+  it('quests and the button card are handed over when the next walk begins, not earlier', () => {
     const p = new Play().has('apple', 3).outside(true);
     p.walk(1000);
     p.help('cozy');
     p.run({ type: 'creature.feed', uid: Object.keys(p.state.creatures)[0]!, item: 'apple' });
-    expect(p.state.quests.daily.filter(questDone).map((q) => q.id)).toEqual(['walk', 'clear', 'feed', 'two']);
+    expect(p.state.quests.walk.filter(questDone).map((q) => q.id)).toEqual(['walk', 'clear', 'feed', 'two']);
     p.run({ type: 'quest.claim', id: 'walk' });
-    const events = p.toNextDay().tick();
+    p.run({ type: 'outing.end' });
+    expect(only(p.toNextDay().tick(), 'quest.claimed')).toEqual([]);
+    const events = p.run({ type: 'outing.start', together: true });
     expect(only(events, 'quest.claimed').map((e) => e.id)).toEqual(['clear', 'feed', 'two']);
-    const bonus = only(events, 'wallet').filter((e) => e.reason === 'dailyBonus');
-    expect(bonus.map((e) => e.amount)).toEqual([BALANCE.reward.dailyBonus.buttons, BALANCE.reward.dailyBonus.thread]);
+    const bonus = only(events, 'wallet').filter((e) => e.reason === 'buttonCard');
+    expect(bonus.map((e) => e.amount)).toEqual([BALANCE.reward.buttonCard.buttons, BALANCE.reward.buttonCard.thread]);
   });
 
   it('nothing unfinished is handed over', () => {
@@ -278,7 +279,7 @@ describe('what was finished is never lost', () => {
   it('the family quest is handed over on Monday', () => {
     const p = new Play().outside();
     p.walk(700);
-    p.run({ type: 'sys.family', weekKey: p.state.quests.weekKey, others: 1300 });
+    p.family(1300);
     expect(p.events('quest.done').map((e) => e.id)).toContain('family-walk');
     expect(only(p.wait(7 * DAY).tick(), 'quest.claimed').map((e) => e.id)).toEqual(['family-walk']);
   });
@@ -308,6 +309,27 @@ describe('a month without the game', () => {
     for (const [id, n] of Object.entries(before.bag)) expect(after.bag[id]).toBeGreaterThanOrEqual(n);
     // passers-by have gone, those who wait are still there
     expect(after.personal.map((x) => x.speciesId)).toContain('comet');
+  });
+});
+
+describe('dates in the album', () => {
+  it.each(ZONES)('keep the day and forget the hour after three months (zone %i)', (tz) => {
+    const p = new Play({ now: '2026-10-14T16:41:07Z', tz });
+    p.run({ type: 'starter.choose', speciesId: 'cozy' });
+    const day = dayKey({ now: p.now, tz });
+    const [uid] = p.state.team as [string];
+    p.set((s) => void (s.realms['meadow']!.clearedAt = p.now));
+    const dates = () => [p.state.creatures[uid]!.metAt, p.state.album['cozy']!.firstAt!, p.state.realms['meadow']!.clearedAt!];
+    const exact = p.now;
+    p.wait((BALANCE.limits.exactTimesDays - 1) * DAY).tick();
+    expect(dates()).toEqual([exact, exact, exact]);
+    p.wait(3 * DAY).tick();
+    const rounded = dates();
+    expect(new Set(rounded)).toEqual(new Set([Date.parse(`${day}T12:00:00Z`)]));
+    // and they stay the same from then on, wherever the family travels
+    p.tz = -tz;
+    p.wait(3 * DAY).tick();
+    expect(dates()).toEqual(rounded);
   });
 });
 

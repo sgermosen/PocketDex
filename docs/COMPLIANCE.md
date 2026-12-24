@@ -29,7 +29,7 @@ What laws and stores ask, where our game does it, and what is still open. For th
 | 10 | **Bring children home safely.** The game ends by itself and says what it cannot see | [Safety concept](legal/SAFETY_CONCEPT.md) |
 
 **One rule for the whole world.** We take the strictest rule that we know and use it for everybody. The code needs no list of countries, and no child gets less protection because of
-where it lives. **When a feature and a principle fight, the feature loses.**
+where it lives. **When a feature breaks a principle, the feature goes.**
 
 ## 2. How to read the tables
 
@@ -37,9 +37,12 @@ where it lives. **When a feature and a principle fight, the feature loses.**
 |---|---|
 | **Built** | In the code on 24 December 2026, with a test |
 | **Designed** | Decided and written down, not in the code yet |
-| **G1 ... G28** | Something is missing: [section 8](#8-what-is-missing) |
+| **G1 ... G29** | Something is missing: [section 8](#8-what-is-missing) |
 | **L1 ... L22** | Question for the lawyer: [section 9](#9-questions-for-the-lawyer) |
 | **-** | Nothing open that we know of |
+
+**Most screens did not exist on that day.** A file name in the tables means: this is code. Everything that a family sees or taps is the design of the
+[UX blueprint](UX_BLUEPRINT.md), if the table does not say "built".
 
 **About the sources.** We opened the pages of developer.apple.com and developer.android.com. The network blocked all other sites: what stands here about them comes from search
 extracts. The lawyer reads the original.
@@ -52,7 +55,7 @@ The order comes from the [marketing plan](MARKETING.md#6-launch-in-four-waves). 
 |---|---|---|---|
 | **Wave 1**, from 18 January 2027: eight families, then 25 to 60 testers | Where the testers live | All gaps "A" of section 8. Consent of the parents on paper (L16). Contracts with hosting and mail. Risk assessment. Insurance (L20) | Not ready |
 | **Wave 2**, from 22 March 2027: two towns | Spain and Ireland are proposed | All gaps "B". Texts approved. Store forms accepted. Trader question (L9) | Not ready |
-| **Launch**, 15 May 2027 | EU, Norway, Iceland, Liechtenstein | Wave 2 without an open safety incident | Not ready |
+| **Launch**, 15 May 2027 | EU. Norway, Iceland and Liechtenstein have the same data law and can join | Wave 2 without an open safety incident | Not ready |
 | Then, one by one | United Kingdom | [Section 4.2](#42-united-kingdom), representative (L5), Online Safety Act (L21) | Not ready |
 | Then, one by one | Mexico, Chile, others in Latin America | One look by a lawyer of the country (L18) | Not ready |
 | Later | Brazil | [Section 4.4](#44-brazil-latin-america-australia), Portuguese texts, age signal | Not ready |
@@ -83,7 +86,7 @@ The order comes from the [marketing plan](MARKETING.md#6-launch-in-four-waves). 
 | Art. 7, 8 | A parent says yes for a child. We can prove it. Taking it back is as easy | Only adults open an account. "Add a child" stores the version of the text and the time (`consents`). Removing the child takes the yes back, at once | G3, G17, G20 · L2, L17 |
 | Art. 9 | No data about health without a clear yes | We ask nothing about health. *Gentle mode*, or a figure with a hearing aid or wheelchair, could be read as a hint | L3 |
 | Art. 12-14 | Information that people understand, children too | [Notice for grown-ups](legal/en/privacy-notice.md), [eight sentences for children](legal/en/privacy-for-children.md), English and Spanish | G6 |
-| Art. 15-20 | See, correct, take along, delete | Built on the server: export, delete a family, delete one child. Letters: answer within one month | G6, G7, G17, G21 |
+| Art. 15-20 | See, correct, take along, delete | Built on the server: export, delete a family, delete one child. Letters: answer within one month | G6, G7, G21 |
 | Art. 22 | No machine decides alone | The risk score blocks nobody. A person decides in the console | - |
 | Art. 27, 37 | Representative in the EU, data protection officer | Placeholders in the notice | L5 |
 | Art. 28, 44 | Contracts with helpers. Data leaves the EU only under conditions | Two helpers: hosting and mail. Choose both in the EU | Owner |
@@ -156,7 +159,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 
 | Rule | What it asks | Where we do it | Open |
 |---|---|---|---|
-| [COPPA](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312), new version in force for everybody since 22 April 2026 | A parent's yes before collecting data of a child under 13 | Guest: we collect nothing. ["Stored on the device and never transmitted"](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions) is not collecting, says the FTC, about photos | L1 |
+| [COPPA](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312), new version in force for everybody since 22 April 2026 | A parent's yes before collecting data of a child under 13 | Guest: we collect nothing. The position: what "[is stored on the device and is never transmitted](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)" is not collected, says the FTC | L1 |
 | [§ 312.4](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4) notice | Direct notice to the parent, notice on the web, with time limits and reasons for technical numbers | First email, privacy notice sections 2, 6 and 10 | G3 |
 | § 312.5 way of consent | Email and a second step are enough only if a child's data is **not shown to others** | Without friends: yes. With friends, others see an invented name, a figure and a level | L2 |
 | § 312.6, 312.7 | Parents see and delete. Never ask a child for more than the game needs | Export, delete. The guest has the whole game | - |
@@ -166,7 +169,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | Design codes: [Vermont](https://legislature.vermont.gov/statutes/section/09/062/02449a), Nebraska | Strict start values, no design that keeps children online | Principles 6 and 8 | L7 |
 | Metres walked: Washington's health data law, [FTC health breach rule](https://www.ftc.gov/healthbreachnotificationrule) | Consent, notice after a leak | We say "activity", not "health" | L8 |
 
-One violation can cost [about 53,000 dollars](https://www.reedsmith.com/our-insights/blogs/viewpoints/102l3cw/its-all-about-the-kids-the-ftcs-latest-round-of-coppa-enforcement/). A toy maker was punished because
+One violation can cost [up to 53,088 dollars](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions). A toy maker was punished because
 [a library in its app](https://www.justice.gov/opa/pr/stipulated-court-order-resolves-allegations-chinese-toy-maker-apitor-technology-co-violated) took the location of children: that is why principle 7 is strict.
 
 ### 4.4 Brazil, Latin America, Australia
@@ -224,7 +227,7 @@ Numbers belong to the [App Review Guidelines](https://developer.apple.com/app-st
 | [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) | In the app **and** on a web page, without the app | Page is ready, the way behind it is missing | G7 |
 | Families: AR | A warning about parents and real dangers each time AR opens | Words are ready | G10 |
 | Families: contact | A grown-up acts before children exchange anything, and can switch it off | Two parents for each friend. Trading: family, approved, off | Designed |
-| [Photos](https://support.google.com/googleplay/android-developer/answer/16558241) | Read the gallery only if it is the heart of the app | We never read it, we only save | G5 |
+| [Photos](https://support.google.com/googleplay/android-developer/answer/16558241) | Read the gallery only if it is the heart of the app | We never read it, we only save. All read permissions are blocked | - |
 | Payments | Play Billing for everything digital | `services/phone/store.ts` | - |
 
 ### 5.3 A reason for every permission
@@ -244,22 +247,24 @@ here, new answers in both store forms, and a yes of the owner.**
 | `VIBRATE`, `WAKE_LOCK` | Gentle buzz. The screen stays on during an outing | Nobody | - |
 | `com.android.vending.BILLING` | Family store | Nobody | - |
 | `com.android.vending.CHECK_LICENSE` | Is this the genuine app? | Nobody | - |
+| `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription` | **Two texts, but no question.** Libraries contain the code, so [Apple wants a text](https://developer.apple.com/forums/thread/744965). Ours say "The game never listens" and "The game never looks at your photos" | Nobody, ever | - |
 
 **Never:** microphone, reading photos, contacts, location in the background, Bluetooth, advertising number, health data of the phone, exact alarms.
 
 ### 5.4 Libraries that want more than we do
 
-Read in the installed packages. `app.config.ts` sets none of it yet (G5).
+Read in the installed packages. [`app.config.ts`](../apps/mobile/app.config.ts) and its plug-in `quiet-libraries.ts` switch everything in this table off since 24 December.
+What is left: G5. **Look here again after every update of a library.**
 
-| Library | Brings along | Set this |
+| Library | Brings along | How it is switched off |
 |---|---|---|
-| `@reactvision/react-viro` | Tells its maker the phone model and a random number each time a scene opens. Asks for the microphone | Option `telemetry: false`. Honest texts for the camera, no microphone. The build test already refuses an app that pings |
-| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | `recordAudioAndroid: false`, `microphonePermission: false`, `barcodeScannerEnabled: false` with another decoder. Add `com.google.mlkit` and `com.google.android.datatransport` to `forbiddenCode` |
-| `expo-audio` | Microphone, playing in the background | `recordAudioAndroid: false`, `microphonePermission: false`, `enableBackgroundPlayback: false` |
-| `expo-media-library` | Reading the whole gallery | Only the text for saving. Block all read permissions |
-| `expo-notifications` | Google's push service | Never add `google-services.json`. Reminders are made on the phone |
-| `expo-location` | Location in every Android build | Block it when `LOCATION=off` |
-| ARCore, by Google | Must be [named in the app](https://developers.google.com/ar/develop/privacy-requirements) | Sentence in STORE_FORMS section 6. Never use its cloud functions |
+| `@reactvision/react-viro` | Tells its maker the phone model and a random number each time a scene opens. Code for microphone and gallery | `telemetry: false`, honest texts. The build test refuses an app that pings |
+| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | No sound, both scanners out. On Android the code of a second phone needs an own reader; until then people type it |
+| `expo-audio` | Microphone, playing in the background | Both off |
+| `expo-media-library` | Reading the whole gallery | Only saving. Read permissions are blocked |
+| `expo-notifications` | Google's push service and its reports | Both taken out of the app. Never add `google-services.json`. Reminders are made on the phone |
+| `expo-location` | Location in every Android build | Blocked when `LOCATION=off`. Never in the background |
+| ARCore, by Google | Must be [named in the app](https://developers.google.com/ar/develop/privacy-requirements) | Not a switch, but a sentence: STORE_FORMS section 6 (G10). Never use its cloud functions |
 
 ### 5.5 Age ratings
 
@@ -270,7 +275,8 @@ Read in the installed packages. `app.config.ts` sets none of it yet (G5).
 | ESRB, USA | **Everyone**: *In-Game Purchases*, perhaps *Users Interact* | [List](https://www.esrb.org/ratings-guide/) |
 | Germany, Brazil and others | 0 or 6 · L or 10 | Same form (IARC). Our estimate |
 
-Answers to every question: [AGE_RATING](store/AGE_RATING.md). Without quests of the *day* the label *Pressure to Play* could go away: decision 4 there.
+Answers to every question: [AGE_RATING](store/AGE_RATING.md). **Can *Pressure to Play* go away?** Since 24 December our quests wait for the next walk and no longer end with the day. That may
+not be enough: somebody from PEGI also named reasons to come back ["at seasonal moments"](https://www.gamereactor.eu/pegi-explains-its-biggest-update-yet-from-interaction-risks-to-why-steam-and-apple-are-missing-1710673/), and we have festivals. Plan with 7. If the form says 3, good.
 
 ## 6. Buying, refunds, accidents
 
@@ -281,11 +287,11 @@ Answers to every question: [AGE_RATING](store/AGE_RATING.md). Without quests of 
 | [Digital content](https://eur-lex.europa.eu/eli/dir/2019/770/oj) | It works, stays safe with updates, or money back | Terms, section 8 | L10 |
 | [Unfair practices](https://eur-lex.europa.eu/eli/dir/2005/29/oj), Annex I no. 28 | Never tell children to buy or to ask parents for it | A child sees no price, no store and no "ask your parents" next to a product | - |
 | [Virtual money](https://commission.europa.eu/document/download/8af13e88-6540-436c-b137-9853e7fe866a_en?filename=Key+principles+on+in-game+virtual+currencies.pdf), principles of the EU authorities | Price in real money, no bundles that do not fit | **No money that can be bought.** Buttons and thread are only earned | - |
-| Purchases by children. The FTC took [245 million dollars](https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations) from one game | Nobody pays without a real yes | Off at first. Limit 10 a month, never above 30. Grown-up check for every purchase. We support refunds | - |
+| Purchases by children. A store had to [pay back 32.5 million dollars](https://www.ftc.gov/news-events/news/press-releases/2014/01/apple-inc-will-provide-full-consumer-refunds-least-325-million-settle-ftc-complaint-it-charged-kids) in the USA | Nobody pays without a real yes | Off at first. Limit 10 a month, never above 30 (`services/orders.ts`). Behind the grown-ups' door; then Apple or Google asks, too. We support refunds | G29 |
 | Offers with an end | PEGI 12, charter E10 | None today, but the content check would let one through | G9 |
 | Subscriptions | Reminder, easy ending | **We have none.** The Keeper Pass ends by itself | - |
 | Refund | Things go back, nothing else is lost | `settlement.ts`, messages of both stores | - |
-| [Accidents](https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng): new liability law of the EU for products from 9 December 2026 | **Software is a product now.** Whoever sells a faulty one pays for injuries, also without guilt. Open source without business is excluded, ours sells. [Spain and Ireland had no new law yet](https://www.faegredrinker.com/en/insights/publications/2026/12/transposing-the-eu-new-product-liability-directive-a-member-state-progress-report-december-2026-update) in December 2026 | Safety concept, incident record, quick repair of a wrong map | G11 · **L20, insurance** |
+| [Accidents](https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng): new liability law of the EU for products from 9 December 2026 | **Software is a product now.** Whoever sells a faulty one pays for injuries, even if nobody was careless. Free open-source software is excluded, but ours sells something. [Spain and Ireland had no new law yet](https://www.faegredrinker.com/en/insights/publications/2026/12/transposing-the-eu-new-product-liability-directive-a-member-state-progress-report-december-2026-update) in December 2026 | Safety concept, incident record, quick repair of a wrong map | G11 · **L20, insurance** |
 | Taxes | Keep bills for years | `{{RECEIPT_YEARS}}` | L17, tax adviser |
 
 ## 7. Map, software and names
@@ -305,15 +311,14 @@ Answers to every question: [AGE_RATING](store/AGE_RATING.md). Without quests of 
 
 **Before** says when it has to be done. **A** before the first family outside the team plays. **B** before the store pages open. **C** before friends, gifts and trades are switched on.
 
-### Seven stop signs
+### Six stop signs
 
 | # | Danger | What to do | Where | Before |
 |---|---|---|---|---|
 | **G2** | **The live map opens too easily.** A guest who taps the card "Grown-up" can switch it on. A guest child with an own phone code opens the grown-ups' area with its own face | Live map only with a family account and a confirmed email. The multiplication question whenever the profile is a child's, also for a guest | `packages/core/src/rules/profile.ts`, `apps/mobile/src/state/index.ts` (`isKid` looks only at the login) | A |
 | **G24** | **"Stand still to play" is not built.** The number exists, nothing uses it. Our charter and the notes for Apple and Google promise it | Check the speed before an encounter opens | `movement.playBelowKmh`, `packages/globe/src/walk` | A |
 | **G26** | **The live map starts without a real map.** Then creatures stand on an invented meadow, and real feet follow them across real streets | Live map only when `region` is `ready` | `apps/mobile/src/state/world/store.ts`, `start` | A |
-| **G5** | **Libraries bring microphone, gallery and pings to other companies** | Settings of [section 5.4](#54-libraries-that-want-more-than-we-do) | `apps/mobile/app.config.ts`, `privacy-rules.json` | A |
-| **G28** | **Creatures may stand right at the edge of water**, and ponds under 60 m² are not in the map at all. Small children run ahead | Keep 5 m distance, as for houses. Send small ponds, too | `standable` in `packages/globe/src/map/ground.ts`, `SMALLEST.water` in `apps/server/src/atlas/osm/convert.ts` | A |
+| **G28** | **Creatures may stand right at the edge of water**, and ponds under 60 m² are not in the map at all. Small children run ahead | Keep 5 m distance (houses have such a margin already). Put small ponds on the map, too | `standable` in `packages/globe/src/map/ground.ts`, `SMALLEST.water` in `apps/server/src/atlas/osm/convert.ts` | A |
 | **G11** | **A dangerous place cannot be taken out of the game.** And a phone never loads the same map twice, so a corrected map does not arrive | [Quiet places](ROADMAP.md#5-under-the-hood). Phones ask for a newer map every day. A button "Not here" for grown-ups, on their own phone | `apps/server/src/atlas`, `apps/mobile/src/state/regions.ts` | B |
 | **G23** | **Names that children invent can reach another family** inside a traded creature or the team of a Cheer-Off | Leave the name out, one test for each | `TradeInfo` in `api.ts`, `MatchSetup` in `match-types.ts`, both in `packages/core/src` | C |
 
@@ -323,25 +328,27 @@ Answers to every question: [AGE_RATING](store/AGE_RATING.md). Without quests of 
 |---|---|---|---|---|
 | G1 | Ages 13 to 17 count as grown-ups | Third card "10 to 17". Grown-up means 18 | `packages/core/src/ids.ts`, `packages/i18n` | B |
 | G3 | First email without the notice. No second email. Sign-ups that nobody confirmed stay for ever | Words are ready: [parental-consent.md](legal/en/parental-consent.md). A job after 14 days | `mail/texts.ts`, `jobs/cleaning.ts` on the server | B |
-| G4 | Numbers of a day stay 400 days, we promise 90 | `REPORT_DAYS = 90`. Same for gifts, trades and approvals when they come. The [weekly line](DEPLOYMENT.md#63-the-first-start) in the `crontab`. Years for bills = `{{RECEIPT_YEARS}}` | `jobs/cleaning.ts`, `services/settlement.ts` | B |
+| G4 | Time limits. *Done:* numbers of a day go after 90 days. Missing: gifts, trades and approvals when they come, logs, bills | 90 days after the end, too. The [weekly line](DEPLOYMENT.md#63-the-first-start) in the `crontab`. Years for bills = `{{RECEIPT_YEARS}}` | `jobs/cleaning.ts`, `services/settlement.ts` | B |
+| G5 | **The build test refuses the iPhone app:** its list does not know the two texts of [section 5.3](#53-a-reason-for-every-permission). And nobody would notice if Google's scanner came back | Two lines in `usageDescriptions`. `com.google.mlkit` in `forbiddenCode`, but **not** `com.google.android.datatransport`: the reminders bring it, our plug-in silences it. Then watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
 | G6 | No screens for the notice (two versions), consent, terms, refunds, rules, first walk, credits with licences | Add them to `nav.ts`. The texts are in [legal/](legal/README.md) | `apps/mobile/src/contracts/nav.ts` | B. First walk: A |
 | G7 | Nobody can delete an account without the app: the server wants a proof of the app | Web form that sends a link, like "new password" | `routes/links.ts`, `routes/account.ts` | B |
-| G8 | "15 more minutes": the rules trust the app to ask the grown-up | Test that the question comes | Screen `outing` | A |
+| G8 | "15 more minutes": the rules trust the app to ask the grown-up | Test that the question comes | Command `outing.extend`, screen `globe` | A |
 | G9 | The content check allows an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | Refuse `real` together with `eventId`. The pass: after L11 | `packages/content/src/validate.ts` | B |
-| G10 | No safety sentences when AR opens, no notice about Google's AR service | Words are ready: [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) | Screen `ar` | A |
+| G10 | No safety sentences when AR opens, no notice about Google's AR service | Words are ready: [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) | `packages/i18n/src/en/ar.ts` and `es`, screens `encounter`, `photo` | A |
 | G12 | No eclipse pause | [Safety concept, section 4](legal/SAFETY_CONCEPT.md#4-the-eclipses) | `packages/globe`, screen `globe` | 1 July 2027 |
 | G13 | No screen shows the credit for the map | Show `attribution` at the map and in "Credits" | `apps/mobile` | A |
 | G14 | No age signal, no answer when a parent takes the permission back in the store | One small plug-in, asked only where a law wants it | `apps/mobile`, `POST /v1/store/apple/notifications` | USA, Brazil |
 | G15 | The name of the family and of creatures is free text | Hint "no real names". Lists for children, as designed | Screens `family`, `creature` | B |
 | G16 | Quiet hours follow the clock. In winter it is dark at five. No word about heat, ice or storm | Now: sentence 5 of the [safety concept](legal/SAFETY_CONCEPT.md#6-sentences-for-the-app). Later: end the outing before sunset, computed on the phone | Screen `handshake`, `packages/globe` | A, and November 2027 |
-| G17 | The proof of a yes disappears with the child. `given_by` gets empty when that grown-up leaves. The export lacks the time zone and the day of the terms | Decide with L17, add the two fields | `consents`, `services/export.ts` | B |
+| G17 | The proof of a yes disappears with the child. `given_by` gets empty when that grown-up leaves. *Done:* the export is complete | Decide with L17 | `consents` in `001_accounts.sql` | B |
 | G18 | Exact times of play stay as long as the account | Round to the day after 90 days | `packages/core`, `ledger` | Launch |
 | G19 | *Done.* A new installation empties the keychain of an iPhone first | Only a test is missing | `apps/mobile/src/state/start.ts` | B |
 | G20 | The server takes any word as the version of the consent | Accept only the version of today | `routes/family.ts` | B |
 | G21 | No email "everything is deleted" | One more text. Apple asks for it | `services/farewell.ts` | B |
-| G22 | Comments say that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | Correct the comments. The privacy notice is right | `api.ts`, `geo.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
+| G22 | Comments say that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | Correct the comments. The privacy notice is right | `api.ts`, `geo.ts`, `tile.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
 | G25 | The handshake of two people is on at first only for ages 4 to 6 | Also for 7 to 9: [doctors](research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | `packages/core/src/player.ts` | A |
-| G27 | No sign for the child: "the live map is on", "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `home` | B |
+| G27 | No sign for the child: "the live map is on", "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `family` | B |
+| G29 | After one yes the grown-ups' door stays open for 5 minutes. A child who gets the phone back can go on to the store. [One yes, 15 open minutes](https://www.ftc.gov/news-events/news/press-releases/2014/01/apple-inc-will-provide-full-consumer-refunds-least-325-million-settle-ftc-complaint-it-charged-kids) was the case against a store in the USA | Ask again before every purchase. Close the door when somebody leaves the area: `closeParentArea()` | `apps/mobile/src/state/device.ts`, `payments.ts` | B |
 
 ## 9. Questions for the lawyer
 

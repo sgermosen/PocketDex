@@ -23,6 +23,7 @@ export * from './quests.ts';
 export * from './saga.ts';
 export { isWaiting, masteryLevel } from './engine.ts';
 export * from './execute.ts';
+export * from './family-quest.ts';
 export * from './flags.ts';
 export * from './guest.ts';
 export * from './rng.ts';

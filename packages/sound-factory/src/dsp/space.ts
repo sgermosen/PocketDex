@@ -1,7 +1,7 @@
 /** Rooms, echoes and width. Everything here can run in circles, so that the end of a loop flows into its start. */
 import type { Mono, Stereo } from './basics.ts';
 import { decayPerSample, SAMPLE_RATE, samples, stereoOf, TAU } from './basics.ts';
-import { highpass, lowpass } from './filters.ts';
+import { around, highpass, lowpass } from './filters.ts';
 
 export interface Room {
   /** Seconds until the tail is 60 dB quieter. */
@@ -169,7 +169,11 @@ export function echo(sound: Stereo, seconds: number, feedback: number, loop: boo
   while (level * feedback > 0.02) {
     level *= feedback;
     [l, r] = [shifted(r, step, loop), shifted(l, step, loop)];
-    for (const side of [l, r]) highpass(lowpass(side, 3200, 0.6), 180, 0.6);
+    for (const side of [l, r]) {
+      const darker = (tape: Mono): Mono => highpass(lowpass(tape, 3200, 0.6), 180, 0.6);
+      if (loop) around(side, darker);
+      else darker(side);
+    }
     for (let i = 0; i < n; i++) {
       out.left[i]! += l[i]! * level;
       out.right[i]! += r[i]! * level;

@@ -14,7 +14,7 @@ This charter is a **release gate**: a change that breaks a rule is not merged, n
 | Lives and waiting | Five lives, then wait or pay | Daylight: the globe's sun sets after 25 minutes. Nobody can buy more, a grown-up can add 15 minutes once |
 | Surprise rewards | Prize wheels and boxes | Chance only decides *who* wanders by, with a forecast. Nothing random is ever sold |
 | Friends | "Send me a life" | Gifts without a request, no invitations for rewards, no address book |
-| Coming back | Daily rewards and streaks | A Family Trail that counts outings and never goes down. Pauses are invisible |
+| Coming back | Daily rewards, daily quests and streaks | Quests wait until they are done. A Family Trail counts outings and never goes down. Pauses are invisible |
 | Timed events | "Only 03:12:44 left!" | Festivals of two to four weeks that return every year, with a date and no countdown |
 
 ## 2. The rules
@@ -27,7 +27,7 @@ This charter is a **release gate**: a change that breaks a rule is not merged, n
 | E4 | Every outing ends: sunset at 25 minutes by default, 60 minutes a day, quiet hours | Engine tests |
 | E5 | The campfire's biggest button is **Home** | End-to-end test |
 | E6 | Nothing calls the child back. Notifications are off by default, for grown-ups only, never because of absence | Notification service test |
-| E7 | No streaks, no log-in rewards | Charter test on the state's fields |
+| E7 | No streaks, no log-in rewards, no quests of the day: a new day gives nothing and takes nothing | Engine tests, charter test on the state's fields |
 | E8 | Prices in real money. Nothing that is earned (buttons, thread) can be bought | Content check |
 | E9 | Children never see real prices. The family store is behind the parent gate, off until a grown-up sets a monthly cap | Route and screen tests |
 | E10 | No false urgency: no countdowns, no "last chance", no orders to buy | Word check on all texts |

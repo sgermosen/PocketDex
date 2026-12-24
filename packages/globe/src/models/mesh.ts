@@ -31,7 +31,9 @@ export class Mesh {
     if (i * 3 + 3 > this.positions.length) this.growVertices();
     const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     // level ground keeps exactly the colour of the theme
-    if (this.baked) light *= 0.57 + 0.43 * (Math.max(0, (nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) / l) / SUN[2]) + 0.07 * (nz / l - 1);
+    if (this.baked)
+      light *=
+        0.57 + 0.43 * (Math.max(0, (nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) / l) / SUN[2]) + 0.07 * (nz / l - 1);
     const { positions: p, normals: n, colors: k } = this;
     p[i * 3] = x;
     p[i * 3 + 1] = z;

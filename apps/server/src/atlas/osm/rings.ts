@@ -105,7 +105,7 @@ function nearestTo(p: Vec2, line: Line): number {
 
 /**
  * Sea inside the tile. Coast lines have the land on their left and the water on their right, so the outline follows
- * them and returns along the border of the tile, clockwise.
+ * them and returns along the border of the tile, clockwise. A coast with a gap says nothing about where the water is.
  */
 export function seaFrom(coast: readonly Line[], width: number, height: number): Area[] {
   if (!coast.length) return [];
@@ -128,8 +128,9 @@ export function seaFrom(coast: readonly Line[], width: number, height: number): 
       pieces.splice(0, 1);
       pieces[pieces.length - 1] = [...last, ...first.slice(1)];
     }
-    // pieces that end in the middle of nowhere come from incomplete data
-    parts.push(...pieces.filter((p) => onBorder(p[0]!, width, height) && onBorder(p[p.length - 1]!, width, height)));
+    const isWhole = (p: Line): boolean => onBorder(p[0]!, width, height) && onBorder(p[p.length - 1]!, width, height);
+    if (!pieces.every(isWhole)) return [];
+    parts.push(...pieces);
   }
   seas.push(...alongBorder(parts, width, height));
   if (!seas.length && islands.length) {

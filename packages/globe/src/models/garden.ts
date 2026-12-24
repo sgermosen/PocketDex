@@ -1,17 +1,19 @@
 /** Everything small that grows or lies on the ground of one chunk: trees, flowers, stepping stones, waves, road lines. */
+
 import type { Vec2 } from '@game/core';
+import { hash32, Rng } from '@game/core';
+import { hypot } from '../geometry/lines.ts';
 import type { Ground } from '../map/ground.ts';
+import { heightOn, RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
+import { mix, tone } from './colour.ts';
 import type { Layers } from './layers.ts';
+import { greenShade } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
 import type { ChunkPlan } from './plan.ts';
-import type { Site, Spot } from './scatter.ts';
-import { Rng, hash32 } from '@game/core';
-import { RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M, heightOn } from '../map/relief.ts';
-import { mix, tone } from './colour.ts';
-import { greenShade } from './layers.ts';
-import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
 import { CHUNK_M } from './plan.ts';
+import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
+import type { Site, Spot } from './scatter.ts';
 import { spotsIn } from './scatter.ts';
 
 /** Share of the spots with a tree. Props use the other end of the roll. */
@@ -49,7 +51,16 @@ export const treeCost = (trees: Spot[], plan: ChunkPlan): [least: number, most: 
 };
 
 /** Trees close to the player get trunks and shadows; when there are too many of them the forest gets thinner. */
-export function* drawTrees(mesh: Mesh, ground: Ground, plan: ChunkPlan, trees: Spot[], p: Palette, seed: number, room: number, focus: Vec2): Generator<void> {
+export function* drawTrees(
+  mesh: Mesh,
+  ground: Ground,
+  plan: ChunkPlan,
+  trees: Spot[],
+  p: Palette,
+  seed: number,
+  room: number,
+  focus: Vec2,
+): Generator<void> {
   const each = PLAIN_TREE[plan.detail];
   const most = Math.floor(room / each);
   // the roll is random: the smallest ones are spread evenly over the chunk
@@ -58,7 +69,7 @@ export function* drawTrees(mesh: Mesh, ground: Ground, plan: ChunkPlan, trees: S
   const height = (x: number, y: number): number => heightOn(ground, x, y);
   const shade = greenShade(p, seed);
   let done = 0;
-  for (const s of [...kept].sort((a, b) => Math.hypot(a.x - focus.x, a.y - focus.y) - Math.hypot(b.x - focus.x, b.y - focus.y))) {
+  for (const s of [...kept].sort((a, b) => hypot(a.x - focus.x, a.y - focus.y) - hypot(b.x - focus.x, b.y - focus.y))) {
     const rng = new Rng(s.seed);
     const z = height(s.x, s.y);
     const size = s.site === 'green' ? rng.range(4.6, 7) : rng.range(3.6, 4.8);
@@ -85,24 +96,36 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   }
   yield;
   let k = 0;
-  const wells = ground.wells.filter((w) => w.x > plan.x0 - WELL_PLAZA_M && w.x < plan.x0 + CHUNK_M + WELL_PLAZA_M && w.y > plan.y0 - WELL_PLAZA_M && w.y < plan.y0 + CHUNK_M + WELL_PLAZA_M);
+  const wells = ground.wells.filter(
+    (w) =>
+      w.x > plan.x0 - WELL_PLAZA_M &&
+      w.x < plan.x0 + CHUNK_M + WELL_PLAZA_M &&
+      w.y > plan.y0 - WELL_PLAZA_M &&
+      w.y < plan.y0 + CHUNK_M + WELL_PLAZA_M,
+  );
   // paths often run side by side: their stones must not lie on top of each other
   const laid = new Map<number, number[]>();
   const cell = (x: number, y: number): number => Math.round(x / STONE_APART_M) * 65536 + Math.round(y / STONE_APART_M);
   const put = (x: number, y: number, r: number): void => {
     // the ridge of a narrow path lies between the nodes of the grid: only its edges can be asked exactly
-    if (grid.sample(l.trail, x, y) < 0.2 || grid.sample(l.street, x, y) > -0.95 || grid.sample(l.rim, x, y) < RIM_M + 2.4) return;
+    if (
+      grid.sample(l.trail, x, y) < 0.2 ||
+      grid.sample(l.street, x, y) > -0.95 ||
+      grid.sample(l.rim, x, y) < RIM_M + 2.4
+    )
+      return;
     for (const dx of [-1, 0, 1]) {
       for (const dy of [-1, 0, 1]) {
         const other = laid.get(cell(x + dx * STONE_APART_M, y + dy * STONE_APART_M));
-        for (let i = 0; other && i < other.length; i += 2) if (Math.hypot(other[i]! - x, other[i + 1]! - y) < STONE_APART_M) return;
+        for (let i = 0; other && i < other.length; i += 2)
+          if (hypot(other[i]! - x, other[i + 1]! - y) < STONE_APART_M) return;
       }
     }
     laid.set(cell(x, y), [...(laid.get(cell(x, y)) ?? []), x, y]);
     stone(mesh, x, y, TRAIL[1]![1], r, ++k * 1.7, p.stone);
   };
   for (const [x, y] of alongRoads(ground, plan, 'path', STONE_EVERY_M)) {
-    if (wells.some((w) => Math.hypot(w.x - x, w.y - y) < WELL_PLAZA_M)) continue;
+    if (wells.some((w) => hypot(w.x - x, w.y - y) < WELL_PLAZA_M)) continue;
     const wobble = ((k * 7919) % 13) / 13 - 0.5;
     put(x + wobble * 0.3, y - wobble * 0.3, 0.88 + wobble * 0.16);
     if (k % 60 === 0) yield;
@@ -110,26 +133,39 @@ export function* drawSigns(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layer
   // a ring of stones around every wishing well
   for (const { x, y } of wells) {
     if (x < plan.x0 || x >= plan.x0 + CHUNK_M || y < plan.y0 || y >= plan.y0 + CHUNK_M) continue;
-    for (let i = 0; i < 10; i++) put(x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.8), y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.8), 0.66);
+    for (let i = 0; i < 10; i++)
+      put(x + Math.cos(i * 0.628) * (WELL_PLAZA_M - 0.8), y + Math.sin(i * 0.628) * (WELL_PLAZA_M - 0.8), 0.66);
   }
 }
 
 /** Flowers and waves, only for the closest chunks. Stops when `limit` is reached. */
-export function* drawTrifles(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Layers, p: Palette, seed: number, limit: number): Generator<void> {
+export function* drawTrifles(
+  mesh: Mesh,
+  ground: Ground,
+  plan: ChunkPlan,
+  l: Layers,
+  p: Palette,
+  seed: number,
+  limit: number,
+): Generator<void> {
   const full = (): boolean => mesh.triangles >= limit - 24;
   const { grid } = l;
   const height = (x: number, y: number): number => heightOn(ground, x, y);
   for (const [x, y, rng] of cells(plan, hash32(seed, 'flower'), FLOWER_CELL_M)) {
     if (full()) return;
-    if (grid.sample(l.green, x, y) > 2.2 && rng.chance(0.3)) flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
+    if (grid.sample(l.green, x, y) > 2.2 && rng.chance(0.3))
+      flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
   }
   yield;
   const foam = mix(p.deep, p.shallow, 0.55);
   for (const [x, y, rng] of cells(plan, hash32(seed, 'wave'), WAVE_CELL_M)) {
     if (full()) return;
     if (grid.sample(l.water, x, y) < 3.8) continue;
-    const [gx, gy] = [grid.sample(l.water, x + 4, y) - grid.sample(l.water, x - 4, y), grid.sample(l.water, x, y + 4) - grid.sample(l.water, x, y - 4)];
-    const g = Math.hypot(gx, gy);
+    const [gx, gy] = [
+      grid.sample(l.water, x + 4, y) - grid.sample(l.water, x - 4, y),
+      grid.sample(l.water, x, y + 4) - grid.sample(l.water, x, y - 4),
+    ];
+    const g = hypot(gx, gy);
     // waves lie along the closest shore
     const [ux, uy] = g > 0.5 ? [-gy / g, gx / g] : [1, 0];
     wave(mesh, x, y, WATER_Z + 0.05, ux, uy, rng.range(1.8, 3.6), foam);
@@ -142,7 +178,9 @@ export function* drawTrifles(mesh: Mesh, ground: Ground, plan: ChunkPlan, l: Lay
     if (grid.sample(l.land, x, y) < 1.8 || ground.inHouse(x, y, 1.6)) continue;
     const kind = rng.next();
     if (kind < 0.16) flowers(mesh, x, y, height, rng, p.flowers[rng.int(0, p.flowers.length - 1)]!);
-    else if (kind < 0.62) for (let i = rng.int(2, 4); i > 0; i--) tuft(mesh, x + rng.range(-1.4, 1.4), y + rng.range(-1.4, 1.4), 0, rng, grass[rng.int(0, 1)]!);
+    else if (kind < 0.62)
+      for (let i = rng.int(2, 4); i > 0; i--)
+        tuft(mesh, x + rng.range(-1.4, 1.4), y + rng.range(-1.4, 1.4), 0, rng, grass[rng.int(0, 1)]!);
   }
 }
 
@@ -151,13 +189,19 @@ function* cells(plan: ChunkPlan, seed: number, cell: number): Generator<[x: numb
     for (let i = Math.floor(plan.x0 / cell); i * cell < plan.x0 + CHUNK_M; i++) {
       const rng = new Rng(hash32(seed, i, j));
       const [x, y] = [(i + rng.range(0.15, 0.85)) * cell, (j + rng.range(0.15, 0.85)) * cell];
-      if (x > plan.x0 + 2 && x < plan.x0 + CHUNK_M - 2 && y > plan.y0 + 2 && y < plan.y0 + CHUNK_M - 2) yield [x, y, rng];
+      if (x > plan.x0 + 2 && x < plan.x0 + CHUNK_M - 2 && y > plan.y0 + 2 && y < plan.y0 + CHUNK_M - 2)
+        yield [x, y, rng];
     }
   }
 }
 
 /** Points in equal distances along all roads of a kind, counted from the beginning of each road. */
-function* alongRoads(ground: Ground, c: ChunkPlan, kind: 'path' | 'major', every: number): Generator<[x: number, y: number, ux: number, uy: number]> {
+function* alongRoads(
+  ground: Ground,
+  c: ChunkPlan,
+  kind: 'path' | 'major',
+  every: number,
+): Generator<[x: number, y: number, ux: number, uy: number]> {
   const roads = new Set<number>();
   ground.roads.near(c.x0, c.y0, c.x0 + CHUNK_M, c.y0 + CHUNK_M, (i) => {
     roads.add(ground.pieces.road[i]!);
@@ -170,7 +214,7 @@ function* alongRoads(ground: Ground, c: ChunkPlan, kind: 'path' | 'major', every
     for (let i = 2; i < p.length; i += 2) {
       const [ax, ay] = [p[i - 2]!, p[i - 1]!];
       const [dx, dy] = [p[i]! - ax, p[i + 1]! - ay];
-      const length = Math.hypot(dx, dy);
+      const length = hypot(dx, dy);
       for (; next <= done + length; next += every) {
         const t = (next - done) / length;
         const [x, y] = [ax + dx * t, ay + dy * t];

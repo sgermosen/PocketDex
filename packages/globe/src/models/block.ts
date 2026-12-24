@@ -1,13 +1,13 @@
 /** Large or odd buildings: the real outline, a sloping roof edge and a flat top, sometimes with a garden on it. */
 import type { Rng } from '@game/core';
+import { hypot, simplifyRing } from '../geometry/lines.ts';
+import { contains, isSimple, signedArea } from '../geometry/rings.ts';
 import type { Detail } from '../types.ts';
 import type { Colour } from './colour.ts';
-import type { Mesh } from './mesh.ts';
-import type { HouseColours, HouseMeshes, HouseSite } from './toy.ts';
-import { simplifyRing } from '../geometry/lines.ts';
-import { contains, isSimple, signedArea } from '../geometry/rings.ts';
 import { tone } from './colour.ts';
+import type { Mesh } from './mesh.ts';
 import { puff } from './plants.ts';
+import type { HouseColours, HouseMeshes, HouseSite } from './toy.ts';
 import { chimney, door, toyHeight, window } from './toy.ts';
 import { triangulate } from './triangulate.ts';
 
@@ -30,7 +30,7 @@ const sidesOf = (ring: readonly number[]): Side[] =>
   Array.from({ length: ring.length / 2 }, (_, i) => {
     const [x, y] = [ring[i * 2]!, ring[i * 2 + 1]!];
     const [dx, dy] = [ring[(i * 2 + 2) % ring.length]! - x, ring[(i * 2 + 3) % ring.length]! - y];
-    const length = Math.hypot(dx, dy) || 1;
+    const length = hypot(dx, dy) || 1;
     return { x, y, ux: dx / length, uy: dy / length, length };
   });
 
@@ -56,7 +56,7 @@ export function drawBlock(to: HouseMeshes, site: HouseSite, c: HouseColours, rng
     inner = inset(ring, slope);
   }
   const high = top + (inner ? slope * 0.9 : 0);
-  if (inner) roofSlope(mesh, ring, inner, sides, top, high, tone(c.roof, -0.08), tone(c.roof, 0.01));
+  if (inner) roofSlope(mesh, inner, sides, top, high, tone(c.roof, -0.08), tone(c.roof, 0.01));
   lid(mesh, inner ?? ring, high, tone(c.roof, 0.05));
   if (detail) return;
 
@@ -77,15 +77,26 @@ export function drawBlock(to: HouseMeshes, site: HouseSite, c: HouseColours, rng
 function walls(mesh: Mesh, sides: Side[], z0: number, z1: number, foot: Colour, wall: Colour): void {
   for (const { x, y, ux, uy, length } of sides) {
     const [ex, ey] = [x + ux * length, y + uy * length];
-    mesh.quad(mesh.vertex(x, y, z0, uy, -ux, 0, foot), mesh.vertex(ex, ey, z0, uy, -ux, 0, foot), mesh.vertex(ex, ey, z1, uy, -ux, 0, wall), mesh.vertex(x, y, z1, uy, -ux, 0, wall));
+    mesh.quad(
+      mesh.vertex(x, y, z0, uy, -ux, 0, foot),
+      mesh.vertex(ex, ey, z0, uy, -ux, 0, foot),
+      mesh.vertex(ex, ey, z1, uy, -ux, 0, wall),
+      mesh.vertex(x, y, z1, uy, -ux, 0, wall),
+    );
   }
 }
 
-function roofSlope(mesh: Mesh, ring: number[], inner: number[], sides: Side[], z0: number, z1: number, low: Colour, up: Colour): void {
+function roofSlope(mesh: Mesh, inner: number[], sides: Side[], z0: number, z1: number, low: Colour, up: Colour): void {
   sides.forEach(({ x, y, ux, uy, length }, i) => {
     const k = (i + 1) % sides.length;
-    const corner = (px: number, py: number, z: number, nz: number, c: Colour): number => mesh.vertex(px, py, z, uy, -ux, nz, c);
-    mesh.quad(corner(x, y, z0, 0.9, low), corner(x + ux * length, y + uy * length, z0, 0.9, low), corner(inner[k * 2]!, inner[k * 2 + 1]!, z1, 1.3, up), corner(inner[i * 2]!, inner[i * 2 + 1]!, z1, 1.3, up));
+    const corner = (px: number, py: number, z: number, nz: number, c: Colour): number =>
+      mesh.vertex(px, py, z, uy, -ux, nz, c);
+    mesh.quad(
+      corner(x, y, z0, 0.9, low),
+      corner(x + ux * length, y + uy * length, z0, 0.9, low),
+      corner(inner[k * 2]!, inner[k * 2 + 1]!, z1, 1.3, up),
+      corner(inner[i * 2]!, inner[i * 2 + 1]!, z1, 1.3, up),
+    );
   });
 }
 
@@ -97,7 +108,8 @@ function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, 
   const rows = Math.min(around > LARGE_M ? 2 : 9, Math.max(1, Math.floor(high / FLOOR_M)));
   const floor = high / rows;
   const front = sides.reduce((best, s) => (toStreet(s, site) > toStreet(best, site) ? s : best));
-  const perRow = (every: number): number => sides.reduce((sum, s) => sum + Math.max(0, Math.floor((s.length - 1) / every)), 0);
+  const perRow = (every: number): number =>
+    sides.reduce((sum, s) => sum + Math.max(0, Math.floor((s.length - 1) / every)), 0);
   const most = windowsFor(around);
   let every = 3.1;
   while (perRow(every) * rows > most) every *= 1.1;
@@ -110,7 +122,17 @@ function openings(to: HouseMeshes, sides: Side[], site: HouseSite, top: number, 
       const along = ((k + 0.5) / count) * s.length;
       for (let row = 0; row < rows; row++) {
         if (hasDoor && !row && Math.abs(along - s.length / 2) < 1.1 + wide / 2) continue;
-        window(to, s.x + s.ux * along, s.y + s.uy * along, s.uy, -s.ux, site.z + 0.55 + row * floor + (floor - tall) * 0.45, wide, tall, c.p);
+        window(
+          to,
+          s.x + s.ux * along,
+          s.y + s.uy * along,
+          s.uy,
+          -s.ux,
+          site.z + 0.55 + row * floor + (floor - tall) * 0.45,
+          wide,
+          tall,
+          c.p,
+        );
       }
     }
   }

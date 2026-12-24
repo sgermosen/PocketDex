@@ -13,8 +13,8 @@ export const t = {
   version: (n: number): string => (n ? `Version ${n} is live` : 'Nothing has been changed so far'),
 
   // ---- the bar with unpublished changes
-  waiting: (n: number): string => `${n === 1 ? 'One change is' : `${n} changes are`} not published yet`,
-  waitingText: 'Only you can see them.',
+  waiting: (n: number): string => `${n === 1 ? 'One change is' : `${n} changes are`} not published yet.`,
+  waitingText: (n: number): string => (n === 1 ? 'Only you can see it.' : 'Only you can see them.'),
   discard: 'Discard',
   review: 'Review and publish',
   discardTitle: 'Discard your changes?',
@@ -207,7 +207,6 @@ export const shopTexts = {
   } as const,
   offer: 'Offer',
   contents: 'Contents',
-  sameAsName: 'as the name says',
   price: 'Price',
   limits: 'Limits',
   shortcut: 'Shortcut',

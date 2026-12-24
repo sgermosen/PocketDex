@@ -169,7 +169,10 @@ export function createPacks({ files, local, manifest, download }: PackDeps): Pac
       if (have) return;
       throw new AssetError('unknownPack', `There is no pack ${id}`);
     }
-    const same = have && pack.files.length === Object.keys(have.files).length && pack.files.every((f) => have.files[f.path] === storedName(f));
+    const same =
+      have &&
+      pack.files.length === Object.keys(have.files).length &&
+      pack.files.every((f) => have.files[f.path] === storedName(f));
     if (same && complete(have)) return;
     await install(pack, list.version);
   }
@@ -184,7 +187,9 @@ export function createPacks({ files, local, manifest, download }: PackDeps): Pac
     },
     state(id) {
       if (installed[id]) return { state: 'ready', progress: 1 };
-      return running.has(id) ? { state: 'loading', progress: progress.get(id) ?? 0 } : { state: 'missing', progress: 0 };
+      return running.has(id)
+        ? { state: 'loading', progress: progress.get(id) ?? 0 }
+        : { state: 'missing', progress: 0 };
     },
     ensure(id) {
       let work = running.get(id);

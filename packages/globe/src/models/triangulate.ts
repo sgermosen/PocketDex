@@ -1,5 +1,7 @@
 /** Cuts areas with holes into triangles. */
+
 import earcut from 'earcut';
+import { hypot } from '../geometry/lines.ts';
 
 /** x, y, x, y... of the outline and its holes. Returns point numbers, three per triangle, counter-clockwise. */
 export function triangulate(points: readonly number[], holes: readonly number[] = []): number[] {
@@ -24,7 +26,8 @@ const turnOf = (p: readonly number[], a: number, b: number, c: number): number =
  * `side` tells the line of every point (0 or 1, anything else = neither). Changes `t`.
  */
 export function crossOver(t: number[], points: readonly number[], side: readonly number[]): void {
-  const level = (k: number): boolean => side[t[k]!]! >= 0 && side[t[k]!] === side[t[k + 1]!] && side[t[k]!] === side[t[k + 2]!];
+  const level = (k: number): boolean =>
+    side[t[k]!]! >= 0 && side[t[k]!] === side[t[k + 1]!] && side[t[k]!] === side[t[k + 2]!];
   let flat: number[] = [];
   for (let k = 0; k < t.length; k += 3) if (level(k)) flat.push(k);
   if (!flat.length) return;
@@ -52,7 +55,7 @@ export function crossOver(t: number[], points: readonly number[], side: readonly
         if (side[x] === side[w]) continue;
         // the four points have to form a convex shape
         if (turnOf(points, w, u, x) <= 0 || turnOf(points, x, v, w) <= 0) continue;
-        const length = Math.hypot(points[x * 2]! - points[w * 2]!, points[x * 2 + 1]! - points[w * 2 + 1]!);
+        const length = hypot(points[x * 2]! - points[w * 2]!, points[x * 2 + 1]! - points[w * 2 + 1]!);
         if (length < shortest) {
           shortest = length;
           swap = [u, v, w, x, other];

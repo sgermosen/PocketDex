@@ -1,7 +1,6 @@
 import type { AdminPlayerRow } from '@game/core';
-import { useEffect, useState } from 'react';
 import { useClient } from '../../api/context.tsx';
-import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
+import { hrefOf, usePlace, useSearchText } from '../../hooks/use-route.ts';
 import { date, dayOf } from '../../lib/format.ts';
 import { Badge } from '../../ui/badge.tsx';
 import { Button } from '../../ui/button.tsx';
@@ -20,29 +19,20 @@ export default function PlayersPage() {
   return parts[0] ? <PlayerPage key={parts[0]} id={parts[0]} /> : <PlayerList />;
 }
 
+/** So that not every letter asks the server. */
 const WAIT_MS = 300;
-
-/** What is typed, and the same a moment later, so that not every letter asks the server. */
-function useSearch(): [text: string, setText: (text: string) => void, search: string] {
-  const search = usePlace().query.q ?? '';
-  const [text, setText] = useState(search);
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery({ q: text.trim() || undefined }), WAIT_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
-  return [text, setText, search];
-}
 
 export const PLAYER_COLUMNS: ReadonlyArray<Column<AdminPlayerRow>> = [
   {
     key: 'name',
     title: t.nickname,
+    width: '24%',
     cell: (p) => <RowLink href={hrefOf('players', [p.playerId])}>{p.nickname}</RowLink>,
   },
-  { key: 'role', title: t.role, cell: (p) => t.roles[p.role] },
-  { key: 'level', title: t.level, number: true, cell: (p) => p.level },
-  { key: 'since', title: t.since, cell: (p) => date(p.createdAt) },
-  { key: 'last', title: t.lastDay, cell: (p) => (p.lastDay ? dayOf(p.lastDay) : '–') },
+  { key: 'role', title: t.role, whole: true, width: '12%', cell: (p) => t.roles[p.role] },
+  { key: 'level', title: t.level, number: true, width: '7%', cell: (p) => p.level },
+  { key: 'since', title: t.since, minor: 'upright', width: '16%', cell: (p) => date(p.createdAt) },
+  { key: 'last', title: t.lastDay, width: '16%', cell: (p) => (p.lastDay ? dayOf(p.lastDay) : '–') },
   { key: 'risk', title: t.risk, cell: (p) => <RiskMark risk={p.risk} /> },
   {
     key: 'status',
@@ -54,7 +44,7 @@ export const PLAYER_COLUMNS: ReadonlyArray<Column<AdminPlayerRow>> = [
 
 function PlayerList() {
   const client = useClient();
-  const [text, setText, search] = useSearch();
+  const [text, setText, search] = useSearchText(WAIT_MS);
   const paged = usePaged(`players|${search}`, (cursor, signal) =>
     client.call('GET /admin/api/players', {
       query: { ...(search ? { query: search } : {}), ...(cursor ? { cursor } : {}) },

@@ -1,8 +1,8 @@
 /** The assets of the app: what is built in, plus the packs that were loaded later. */
 import { content } from '@game/content';
 import type { AssetManifest } from '@game/core';
-import * as builtIn from '../../generated/assets.ts';
 import type { AssetService, AssetSource, NetService } from '../../contracts/services.ts';
+import * as builtIn from '../../generated/assets.ts';
 import { AssetError, openManifest } from './manifest.ts';
 import type { ModelInfo, PackDeps } from './packs.ts';
 import { createPacks } from './packs.ts';
@@ -38,7 +38,8 @@ export function createAssets({ files, local, download, net, now, temporary }: As
     if (!builtIn.ASSET_KEY) throw new AssetError('signature', 'This build has no key for asset packs');
     const fresh = openManifest(await net().call('GET /v1/assets/manifest'), builtIn.ASSET_KEY);
     const newest = (await local.get<number>(NEWEST)) ?? 0;
-    if (fresh.createdAt < newest) throw new AssetError('manifest', 'The list of asset packs is older than the last one');
+    if (fresh.createdAt < newest)
+      throw new AssetError('manifest', 'The list of asset packs is older than the last one');
     if (fresh.createdAt > newest) await local.set(NEWEST, fresh.createdAt);
     list = { at: now(), manifest: fresh };
     return fresh;
@@ -60,7 +61,9 @@ export function createAssets({ files, local, download, net, now, temporary }: As
       let names = variations.get(id);
       if (!names) {
         // 'ui-tap', 'ui-tap-2', 'ui-tap.3': the first one has the plain name
-        const own = Object.keys(builtIn.SOUNDS).filter((key) => key === id || (key.startsWith(id) && /^[.-]\d+$/.test(key.slice(id.length))));
+        const own = Object.keys(builtIn.SOUNDS).filter(
+          (key) => key === id || (key.startsWith(id) && /^[.-]\d+$/.test(key.slice(id.length))),
+        );
         names = own.sort((a, b) => a.length - b.length || a.localeCompare(b));
         variations.set(id, names);
       }

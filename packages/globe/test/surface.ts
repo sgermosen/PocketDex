@@ -18,7 +18,8 @@ export class Surface {
       for (let k = 0; k < indices.length; k += 3) {
         const t: number[] = [];
         // back to map axes: x east, y north, z up
-        for (const i of [indices[k]!, indices[k + 1]!, indices[k + 2]!]) t.push(p[i * 3]!, -p[i * 3 + 2]!, p[i * 3 + 1]!);
+        for (const i of [indices[k]!, indices[k + 1]!, indices[k + 2]!])
+          t.push(p[i * 3]!, -p[i * 3 + 2]!, p[i * 3 + 1]!);
         if (areaOf(t) <= 1e-9) continue;
         const [x0, x1] = [Math.min(t[0]!, t[3]!, t[6]!), Math.max(t[0]!, t[3]!, t[6]!)];
         const [y0, y1] = [Math.min(t[1]!, t[4]!, t[7]!), Math.max(t[1]!, t[4]!, t[7]!)];
@@ -49,5 +50,4 @@ export class Surface {
 }
 
 /** Twice the area on the map, positive when the triangle looks up. */
-const areaOf = (t: readonly number[]): number =>
-  (t[3]! - t[0]!) * (t[7]! - t[1]!) - (t[4]! - t[1]!) * (t[6]! - t[0]!);
+const areaOf = (t: readonly number[]): number => (t[3]! - t[0]!) * (t[7]! - t[1]!) - (t[4]! - t[1]!) * (t[6]! - t[0]!);

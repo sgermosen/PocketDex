@@ -169,34 +169,46 @@ export function clipLine(line: Line, width: number, height: number): Vec2[][] {
   return parts;
 }
 
-/** Part of a ring inside a box (Sutherland-Hodgman). Several parts stay connected along the border. */
+/** One step of Sutherland-Hodgman: the part of a ring where `inside` is not negative. New corners go through `snap`. */
+export function clipSide(ring: Line, inside: (p: Vec2) => number, snap = (p: Vec2): Vec2 => p): Vec2[] {
+  const out: Vec2[] = [];
+  let a = ring[ring.length - 1]!;
+  for (const b of ring) {
+    const da = inside(a);
+    const db = inside(b);
+    if (da >= 0 !== db >= 0) {
+      const share = da / (da - db);
+      out.push(snap({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share }));
+    }
+    if (db >= 0) out.push(b);
+    a = b;
+  }
+  return out;
+}
+
+/** Part of a ring inside a box. Several parts stay connected along the border. */
 export function clipRing(ring: Line, { left, bottom, right, top }: Box): Vec2[] {
   if (ring.every((p) => p.x >= left && p.y >= bottom && p.x <= right && p.y <= top)) return [...ring];
-  const borders: Array<[inside: (p: Vec2) => number, axis: 'x' | 'y', at: number]> = [
-    [(p) => p.x - left, 'x', left],
-    [(p) => right - p.x, 'x', right],
-    [(p) => p.y - bottom, 'y', bottom],
-    [(p) => top - p.y, 'y', top],
-  ];
-  let out: Vec2[] = [...ring];
-  for (const [inside, axis, at] of borders) {
-    const next: Vec2[] = [];
-    let a = out[out.length - 1];
-    for (const b of out) {
-      if (!a) break;
-      const da = inside(a);
-      const db = inside(b);
-      if (da >= 0 !== db >= 0) {
-        const share = da / (da - db);
-        const crossing = { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share };
-        crossing[axis] = at;
-        next.push(crossing);
-      }
-      if (db >= 0) next.push(b);
-      a = b;
-    }
-    out = next;
-  }
+  let out = clipSide(
+    ring,
+    (p) => p.x - left,
+    ({ y }) => ({ x: left, y }),
+  );
+  out = clipSide(
+    out,
+    (p) => right - p.x,
+    ({ y }) => ({ x: right, y }),
+  );
+  out = clipSide(
+    out,
+    (p) => p.y - bottom,
+    ({ x }) => ({ x, y: bottom }),
+  );
+  out = clipSide(
+    out,
+    (p) => top - p.y,
+    ({ x }) => ({ x, y: top }),
+  );
   return out.length >= 3 ? out : [];
 }
 

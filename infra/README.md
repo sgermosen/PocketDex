@@ -1,0 +1,300 @@
+# Running the servers
+
+For the person who looks after staging and production. The first start is in [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md); this page is for the time after it.
+All commands run on the machine, in the folder of the project (`/srv/mirabrilla`).
+
+```
+                 internet
+                    │ 443
+                  Caddy ───── privacy notice, terms … (infra/site)
+             ┌──────┴──────┐
+         server-1       server-2     the same program twice
+             └──────┬──────┘
+                PostgreSQL ───── backup ───── encrypted files ───── your second machine
+```
+
+| File                                              | What it does                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `setup.sh STAGE`                                  | Makes the settings file and random secrets. Says what is missing. `STAGE` is `staging` or `production` |
+| `stack.sh STAGE …`                                | Docker Compose with the right files                                                                    |
+| `deploy.sh [IMAGE]`                               | Another version in production, without a pause                                                         |
+| `check.sh [STAGE]`                                | Is everything well? For cron                                                                           |
+| `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone                                                       |
+| `backup/`                                         | Encrypted backups, restore, drill                                                                      |
+| `test.sh`                                         | The whole life of a server with invented data. Needs only Docker and Node                              |
+| `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md                                               |
+| `compose.*.yml`, `docker/`, `caddy/`, `postgres/` | What runs, and how                                                                                     |
+
+**Commands for every day**
+
+| I want to                                        | Command                                                                                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| See what runs                                    | `sh infra/stack.sh production ps`                                                                                                        |
+| Read along                                       | `sh infra/stack.sh production logs -f --tail 50 server-1 server-2`                                                                       |
+| See only problems                                | `sh infra/stack.sh production logs --no-log-prefix server-1 server-2 \| jq -c 'select(.level >= 40)'`                                    |
+| Find slow requests                               | `sh infra/stack.sh production logs --no-log-prefix server-1 server-2 \| jq -r 'select(.ms > 1000) \| [.ms, .route] \| @tsv' \| sort -rn` |
+| Use changed settings or secrets                  | `sh infra/deploy.sh`                                                                                                                     |
+| Use a changed `CLOSED_PATHS` or `ADMIN_NETWORKS` | `sh infra/stack.sh production up -d --no-deps caddy` (one second of pause)                                                               |
+| Let a new owner into the console                 | `sh infra/stack.sh production exec server-1 game create-admin NAME@EXAMPLE.COM`                                                          |
+| Check that every player's money adds up          | `sh infra/stack.sh production exec server-1 game reconcile`                                                                              |
+| Ask the database                                 | `sh infra/stack.sh production exec db psql -U postgres -d mirabrilla`                                                                    |
+
+## New version, and the way back
+
+1. Read the release notes. Try the version on staging:
+
+   ```bash
+   git fetch --tags && git checkout v1.2.0
+   nano infra/staging.env                     # SERVER_IMAGE=ghcr.io/OWNER/REPO/server:1.2.0
+   sh infra/stack.sh staging up -d --wait
+   node infra/smoke.mjs https://staging.example.com --register
+   ```
+
+2. Production:
+
+   ```bash
+   git fetch --tags && git checkout v1.2.0
+   sh infra/deploy.sh ghcr.io/OWNER/REPO/server:1.2.0
+   sh infra/check.sh
+   ```
+
+3. Way back: the same with the old number. `deploy.sh` prints the command.
+
+`deploy.sh` makes a backup, then changes one server after the other. When the new version does not become healthy, it shows why and brings back the old one by itself.
+
+| Measured with the real server, five families playing all the time | Requests | Failed | Slowest answer |
+| ----------------------------------------------------------------- | -------- | ------ | -------------- |
+| New version, 6 seconds of work                                    | 2,857    | 0      | 4.4 s          |
+| Broken version, came back by itself after 15 seconds              | 1,856    | 0      | 2.5 s          |
+
+Now and then a single request hears "try again". The app does that by itself.
+Did the release notes name a `compose.*.yml` file? Then also run `sh infra/stack.sh production up -d --wait` (a pause of some seconds).
+
+## Changes of the database
+
+The first server that starts brings the database up to date: all new files of `apps/server/src/db/migrations` in one step, **all or nothing**. If one fails, nothing
+has changed and the old version goes on.
+
+For people who write migrations:
+
+- **The version before must be able to live with the new tables.** For some seconds both run side by side, and it is our way back.
+
+  | You want to      | In this release                                  | In the next release |
+  | ---------------- | ------------------------------------------------ | ------------------- |
+  | Add something    | Add it, with a default or allowed to be empty    | -                   |
+  | Remove something | Stop using it                                    | Delete it           |
+  | Rename something | Add the new one, write both, copy the old values | Delete the old one  |
+
+- Never change a migration that was released. The server compares checksums and refuses to start.
+- One statement may take 20 seconds and wait 10 seconds for a lock. Copying millions of rows is work for a job (`apps/server/src/jobs`), not for a migration.
+- There is no "down". A bad migration is repaired by the next one, or by the backup that `deploy.sh` made a minute before. Then everything since that minute is lost.
+
+## Backups and restore
+
+|                       |                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| When                  | Every 6 hours, and before every new version                                                                                                                   |
+| What                  | The whole database, except values that live for minutes                                                                                                       |
+| Encrypted             | With [age](https://age-encryption.org) and a public key. The private key is **only in the vault**: who steals the server cannot read old backups              |
+| Kept                  | Two days everything, then one a day, 14 days in all. A deleted family waits 14 days and is then at most 14 days in backups: 28 of the 30 days that we promise |
+| **Not** in the backup | Settings and secrets → vault. Certificates and maps → come again by themselves                                                                                |
+| You can lose          | The last 6 hours. `BACKUP_EVERY_HOURS=1` costs nothing. Even less: [a provider's database](#more-players)                                                     |
+
+**A copy on another machine.** A backup on the same disk dies with the disk. The second machine **fetches** the files, so nobody on the server can delete them there:
+
+```cron
+# crontab of the second machine, for example a small one at another company
+40 * * * * rsync -a --ignore-existing copy@play.example.com:/srv/mirabrilla/infra/backups/production/ /backup/ && find /backup -name 'mirabrilla-*' -mtime +14 -delete
+```
+
+**Drill, every three months, by a different person each time.** On your own computer, with the key from the vault:
+
+```bash
+sh infra/backup/drill.sh mirabrilla-20261224T031700Z.dump.age backup-private-key.txt
+```
+
+It restores into a throwaway database, compares the number of rows and a checksum of every table with the list from the day of the backup, and shows the number of families.
+Nothing else is touched. No drill, no backup.
+
+**Restore in production**
+
+```bash
+nano infra/secrets/production/backup_private_key                           # the key from the vault
+sh infra/stack.sh production run --rm restore list
+sh infra/stack.sh production run --rm restore restore mirabrilla-....dump.age mirabrilla_new
+sh infra/stack.sh production stop server-1 server-2                        # the pause begins
+sh infra/stack.sh production run --rm restore forget mirabrilla_new        # who has left since the backup?
+sh infra/stack.sh production run --rm restore forget mirabrilla_new yes    # they leave the restored database, too
+sh infra/stack.sh production run --rm restore switch mirabrilla_new
+sh infra/stack.sh production up -d --wait                                  # the pause ends
+: > infra/secrets/production/backup_private_key                            # take the key away again
+```
+
+- `forget` keeps our promise to people who deleted their account after the backup. Without `yes` it only counts. Is the number far too high? Then the live database is
+  broken: **do not say yes**, and ask the families that write to us.
+- Everything since the backup is gone, also purchases. Look into the two store consoles and give them again: console → Grants.
+- The former database is still there as `mirabrilla_before_…`. Delete it within 14 days: `DROP DATABASE "mirabrilla_before_…"`.
+
+## Keys
+
+One file per key in `infra/secrets/production/`. After every change: `sh infra/deploy.sh`, and the new key into the vault.
+
+| Key                                                           | What for                                               | Lost                                                                     | Read by a stranger                                                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data_keys`                                                   | Encrypts mail addresses, family names, receipts        | Unreadable **for ever**                                                  | Change it, see below                                                                                                                                    |
+| `password_peppers`                                            | Is mixed into every password                           | Everybody needs "forgot password"                                        | New one in front. The old one stays until everybody has logged in again                                                                                 |
+| `lookup_key`                                                  | Finds an account by its mail address                   | Nobody can log in until somebody writes a repair tool. There is none yet | Cannot be changed yet, for the same reason. Together with the database, a stranger can test whether an address is in it                                 |
+| `backup_public_key`                                           | Encrypts the backups. Its private half is in the vault | Old backups unreadable                                                   | New pair ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself)). Keep the old half for 14 days, and delete the copies that the stranger may have |
+| `db_password`                                                 | Servers and backups open the database                  | Set a new one                                                            | See below                                                                                                                                               |
+| `db_admin_password`                                           | You and the restore open the database                  | Set a new one                                                            | `ALTER ROLE postgres …`, as below                                                                                                                       |
+| `smtp_url`, `apple_api_private_key`, `google_service_account` | The outside world                                      | Make a new one there                                                     | New one there, change the file, deploy, delete the old one there                                                                                        |
+| Upload key of Android (vault, GitHub)                         | Signs our uploads                                      | Google replaces it in about two days                                     | The same                                                                                                                                                |
+
+**A new key for the data**, in three steps, because two servers run at the same time. Families notice nothing.
+
+```bash
+keys=infra/secrets/production/data_keys
+
+# 1. Both servers learn the new key, but do not use it yet
+printf ',%s:%s' "d$(date -u +%Y%m%d)" "$(openssl rand -base64 32)" >> $keys
+sh infra/deploy.sh
+
+# 2. It moves to the front: from now on everything is written with it
+sed -E -i 's/^(.*),([^,]+)$/\2,\1/' $keys
+sh infra/deploy.sh
+
+# 3. Wait until the job "data keys" (console → Overview) says "0 left". It does 500 rows of every table per hour.
+#    Only then the old key goes
+sed -E -i 's/,[^,]+$//' $keys
+sh infra/deploy.sh
+```
+
+Keep the old key in the vault for 14 more days: older backups need it. `password_peppers` works in the same way, but without step 3.
+
+**A new password for the database**
+
+```bash
+new=$(openssl rand -hex 24)
+sh infra/stack.sh production exec -T db psql -U postgres -c "ALTER ROLE mirabrilla PASSWORD '$new'"
+printf %s "$new" > infra/secrets/production/db_password
+sh infra/deploy.sh
+```
+
+**Log everybody out**, for example after a leak. Nothing is lost; everybody has to log in again, children with a new code from a grown-up.
+
+```bash
+sh infra/stack.sh production exec -T db psql -U postgres -d mirabrilla -c 'DELETE FROM sessions'
+sh infra/deploy.sh          # also ends the lines that are open right now
+```
+
+## Alarms
+
+`check.sh` runs every five minutes (cron line in [DEPLOYMENT.md, 6.3](../docs/DEPLOYMENT.md#63-the-first-start)). When all is well it calls `CHECK_PING_URL`. When the call stays away,
+the service behind that address writes to you. So you also hear about a machine that is dead.
+
+| Alarm                        | What it means                                                                                      | First step                                           |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `container … is not healthy` | Crashed, or cannot reach the database. For `backup`: the newest backup is more than two hours late | The command in the message shows the reason          |
+| `… does not answer`          | Nobody can reach us from outside                                                                   | Address at the domain seller, firewall, `logs caddy` |
+| `the certificate ends …`     | Caddy could not renew it for days                                                                  | `logs caddy`. Ports 80 and 443 must be open          |
+| `the disk is … % full`       | At 100 % the database stops                                                                        | `docker system df`, then `docker image prune -a`     |
+
+Look at these **once a week** in the console, page Overview:
+
+| Look at    | Think about it when                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Jobs       | One is red, or has not run for a day. `mail`: families wait for their links. `orders`, `refunds`: money |
+| Numbers    | Fewer families come back than last week                                                                 |
+| Risk queue | It grows                                                                                                |
+| Orders     | "Paid" but not "delivered" for more than an hour                                                        |
+
+Logs are one JSON object per line. They hold the route pattern, status, milliseconds and a shortened network, never a name, an address or a place. They live at most a week
+([why](../docs/DEPLOYMENT.md#63-the-first-start)); do not copy them to another service without asking a lawyer.
+The server has no address for metrics. `/metrics` is closed at the front door, so that nobody opens one by accident.
+
+## More players
+
+Take the first line that helps. Look before and after: `docker stats`, and the slow requests from the table above.
+
+| Step                     | When                                                                             | How                                                                                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. A bigger machine      | Processor above 60 % in the afternoon, or the database reads a lot from the disk | Rent it, [move](#moving-to-another-machine). `DB_MEMORY=4G`, `DB_SHARED_BUFFERS=1GB`                                                                                 |
+| 2. More server processes | One process is at 100 % of one processor                                         | In `compose.production.yml` copy `server-2` to `server-3` and add it to `SERVERS`. `up -d --wait`. Up to 8: each one opens 11 of the 100 connections of the database |
+| 3. A provider's database | Six lost hours are too many, or you want to sleep                                | Below                                                                                                                                                                |
+| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy `build/assets` to a CDN in the EU and build the app with `EXPO_PUBLIC_ASSETS_URL`. The files are signed, so a stranger cannot change them                       |
+
+Server processes keep nothing for themselves; they tell each other news through PostgreSQL. Only people who play together at this moment have to meet in the same process:
+Caddy sends all open lines to the first healthy one. When this one process is not enough for the open lines, a change in the server is needed.
+
+**Moving to a provider's database.** It should offer _point-in-time recovery_, stand in the EU near your machine and come with an agreement of Art. 28 GDPR. Same main version of
+PostgreSQL as in `compose.base.yml`. A pooler between must work in _session_ mode, because the servers listen to news.
+
+1. At the provider: role `mirabrilla` with the password from `infra/secrets/production/db_password`, and an **empty** database `mirabrilla` that belongs to it.
+2. Save the certificate of the provider's authority as `infra/secrets/production/db_ca`.
+3. The move. In the rehearsal it took 24 seconds:
+
+   ```bash
+   nano infra/secrets/production/backup_private_key         # the key from the vault
+   sh infra/stack.sh production stop server-1 server-2      # the pause begins
+   sh infra/stack.sh production exec backup backup run      # says the name of the file
+   nano infra/production.env                                # DB_HOST=db.provider.example
+   sh infra/stack.sh production run --rm restore restore mirabrilla-....dump.age mirabrilla
+   sh infra/stack.sh production up -d --wait --remove-orphans
+   : > infra/secrets/production/backup_private_key
+   ```
+
+4. Two weeks later delete the old data: `docker volume rm mirabrilla_db-data`.
+
+Our own encrypted backups go on, as a copy that does not belong to the provider. A restore is then done with the provider's tools.
+
+## When something is wrong
+
+| You see                                   | Probably                                          | Do                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Server restarts again and again           | A setting is missing                              | `logs --tail 20 server-1` names it                                                                             |
+| `The database cannot be reached`          | Database down, or a new password only on one side | `ps`, `logs db`. Password: [above](#keys)                                                                      |
+| `… was changed after it had been applied` | Somebody edited an old migration                  | Go back to the released version                                                                                |
+| `No data key with id …`                   | A key was removed too early                       | Put it back from the vault, at the **end** of `data_keys`                                                      |
+| Everybody hears "the clock is wrong"      | The clock of the machine                          | `timedatectl`: is the time synchronised?                                                                       |
+| No mails                                  | The mail provider refuses                         | Console → Overview → job `mail`, then `logs server-1 \| grep mail`. Nothing is lost: it tries for almost a day |
+| No maps in a new town                     | The map service is off or still reading           | `sh infra/stack.sh production --profile maps up -d`, `logs maps`. Known towns go on                            |
+| Purchases hang                            | A store is down, or a key has expired             | Console → Orders. The server asks the stores again by itself                                                   |
+| Somebody attacks                          | -                                                 | [Emergency switches](../docs/DEPLOYMENT.md#8-emergency-switches), first `CLOSED_PATHS`                         |
+| Everything is broken                      | -                                                 | `sh infra/deploy.sh` with the last good version. Then the restore above                                        |
+
+## A wrong or dangerous place on the map
+
+For a path that leads into water, a playground that is now a building site, and so on. The map service must run (`--profile maps`), because it makes the new square.
+
+1. Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). The map service fetches changes once a day (`MAPS_UPDATES_URL`), Geofabrik offers them daily, too.
+   So count on two days.
+2. Which square is it? Latitude and longitude stand in the address of the page at openstreetmap.org. This runs on your computer and sends nothing:
+
+   ```bash
+   node -e 'const [, lat, lng] = process.argv.map(Number), r = (lat * Math.PI) / 180;
+   console.log(`12/${Math.floor(((lng + 180) / 360) * 4096)}/${Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) * 2048)}`)' -- LATITUDE LONGITUDE
+   ```
+
+3. Take the old square away. The next family that asks gets a new one:
+
+   ```bash
+   sh infra/stack.sh production exec server-1 sh -c 'rm -f /data/atlas/*/12/2200/1343.json.gz'
+   sh infra/deploy.sh                                     # the servers also remember squares for up to two hours
+   ```
+
+A danger for many people? Do not wait for step 1: `CLOSED_PATHS=/v1/atlas/*` ([how](../docs/DEPLOYMENT.md#8-emergency-switches)). Without a map the live map does not start.
+**Phones that already have the square keep it** ([gap G11](../docs/COMPLIANCE.md#8-what-is-missing)), so also write to the families nearby that you know.
+**Never** switch to `ATLAS_PROVIDER=synthetic`: the live map would lead people through an invented town, across real streets.
+
+## Moving to another machine
+
+Also the plan for the day on which the machine is gone.
+
+1. New machine as in [DEPLOYMENT.md, 6.1 to 6.3](../docs/DEPLOYMENT.md#6-production), but take `infra/production.env` and `infra/secrets/production/` **from the vault**.
+2. Copy the newest `.dump.age` and its `.list` file into `infra/backups/production/`.
+3. `sh infra/stack.sh production up -d --wait`. The game starts with an empty database.
+4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left.
+5. Change the address at the domain seller. Caddy fetches the certificate when the name points to the new machine.
+6. `sh infra/check.sh`, cron lines, second machine for the backups.
+
+Planned move? Stop the old servers before the last backup, so that nothing is played twice.

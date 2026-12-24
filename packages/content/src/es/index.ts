@@ -4,6 +4,7 @@ import { globe as backyardWilds } from './backyard-wilds.ts';
 import { festival as colorDay } from './color-day.ts';
 import { globe as cozyHollow } from './cozy-hollow.ts';
 import { globe as dreamlightLibrary } from './dreamlight-library.ts';
+import { globe as echoAttic } from './echo-attic.ts';
 import { festival as homeLights } from './home-lights.ts';
 import { festival as lanternFriends } from './lantern-friends.ts';
 import { festival as longLight } from './long-light.ts';
@@ -18,6 +19,7 @@ const globes: Record<string, GlobeText> = {
   'cozy-hollow': cozyHollow,
   'backyard-wilds': backyardWilds,
   'puddle-harbor': puddleHarbor,
+  'echo-attic': echoAttic,
   'snowdrift-lane': snowdriftLane,
   'dreamlight-library': dreamlightLibrary,
 };

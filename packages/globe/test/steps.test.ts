@@ -1,0 +1,103 @@
+import { BALANCE, distance, Rng } from '@game/core';
+import { describe, expect, it } from 'vitest';
+import type { WalkStep } from '../src/index.ts';
+import { emptyGlobeMap, StepWalker, walkable } from '../src/index.ts';
+import { patient } from './clock.ts';
+import { map } from './home.ts';
+
+patient();
+
+describe('StepWalker', () => {
+  const stride = BALANCE.movement.strideM;
+  const walk = (walker: StepWalker, n: number, headingDeg: (i: number) => number, perSecond = 2): WalkStep[] =>
+    Array.from(
+      { length: n },
+      (_, i) => walker.push({ steps: perSecond, headingDeg: headingDeg(i), t: (i + 1) * 1000 })!,
+    );
+
+  it('steps times step length of the age', () => {
+    for (const ageBand of ['little', 'kid', 'tween', 'adult'] as const) {
+      const steps = walk(new StepWalker(map, { x: 0, y: 0 }, { ageBand }), 61, () => 30);
+      expect(steps.reduce((n, s) => n + s.meters, 0)).toBeCloseTo(120 * stride[ageBand], 6);
+      expect(steps.reduce((n, s) => n + s.ms, 0)).toBe(60_000);
+    }
+    const own = walk(new StepWalker(map, { x: 0, y: 0 }, { strideM: 0.5 }), 11, () => 0);
+    expect(own.reduce((n, s) => n + s.meters, 0)).toBeCloseTo(10, 6);
+  });
+
+  it('understands a running total and a pedometer that starts again', () => {
+    const walker = new StepWalker(map, { x: 0, y: 0 }, { strideM: 1, total: true });
+    const totals = [5000, 5002, 5002, 5005, 3, 4];
+    expect(totals.map((steps, i) => walker.push({ steps, headingDeg: 0, t: i * 2000 })!.meters)).toEqual([
+      0, 2, 0, 3, 3, 1,
+    ]);
+    expect(walker.push({ steps: 9, headingDeg: 0, t: 1 })).toBeNull();
+  });
+
+  it('counts nothing for a phone that is shaken like mad', () => {
+    const steps = walk(new StepWalker(map, { x: 0, y: 0 }, { ageBand: 'adult' }), 60, () => 0, 9);
+    expect(steps.reduce((n, s) => n + s.meters, 0)).toBe(0);
+    expect(steps[59]!.tooFast).toBe(true);
+  });
+
+  it('follows the compass and does not shake with it', () => {
+    const rng = new Rng(4);
+    const meadow = emptyGlobeMap();
+    const steps = walk(
+      new StepWalker(meadow, { x: -20, y: 100 }, { ageBand: 'adult' }),
+      120,
+      () => 90 + rng.range(-25, 25),
+    );
+    const last = steps[119]!;
+    expect(last.pos.x).toBeGreaterThan(130);
+    const turns = steps.slice(1).map((s, i) => Math.abs(((s.headingDeg - steps[i]!.headingDeg + 540) % 360) - 180));
+    expect(turns.reduce((a, b) => a + b, 0) / turns.length).toBeLessThan(9);
+  });
+
+  it('never enters a house, the river or the world outside, wherever the family really walks', () => {
+    const rng = new Rng(11);
+    for (let run = 0; run < 10; run++) {
+      const start = map.places[rng.int(0, map.places.length - 1)]!.pos;
+      const base = rng.range(0, 360);
+      const walker = new StepWalker(map, start, { ageBand: 'kid' });
+      let [wet, stuck, far] = [0, 0, 0];
+      let last = start;
+      for (let i = 1; i < 2500; i++) {
+        const { pos, outside } = walker.push({ steps: 2, headingDeg: base + rng.range(-15, 15), t: i * 1000 })!;
+        far = Math.max(far, outside ? Number.POSITIVE_INFINITY : Math.hypot(pos.x, pos.y));
+        if (!walkable(map, pos)) wet++;
+        if (i > 1 && distance(pos, last) < 0.3) stuck++;
+        last = pos;
+      }
+      expect(far).toBeLessThanOrEqual(800);
+      // slipping out of a closed courtyard may take a few seconds
+      expect(wet).toBeLessThan(60);
+      expect(stuck).toBeLessThan(10);
+    }
+  });
+
+  it('turns round softly at the edge', () => {
+    const walker = new StepWalker(emptyGlobeMap(), { x: 700, y: 0 }, { ageBand: 'adult' });
+    const steps = walk(walker, 400, () => 90, 2);
+    const turns = steps.slice(1).map((s, i) => Math.abs(((s.headingDeg - steps[i]!.headingDeg + 540) % 360) - 180));
+    expect(Math.max(...turns.slice(2))).toBeLessThan(45);
+    expect(Math.max(...steps.map((s) => Math.hypot(s.pos.x, s.pos.y)))).toBeLessThan(800);
+    expect(Math.min(...steps.map((s) => s.pos.x))).toBeLessThan(450);
+  });
+
+  it('comes out of a closed courtyard', () => {
+    const wall = [-30, -30, 30, -30, 30, 30, -30, 30];
+    const yard = [-24, -24, -24, 24, 24, 24, 24, -24];
+    const block = (p: number[]) => ({ h: 9, p });
+    const court = { ...emptyGlobeMap(), water: [], places: [], roads: [], parks: [] };
+    // four long houses around an empty square
+    court.buildings = [
+      block([wall[0]!, wall[1]!, wall[2]!, wall[3]!, wall[2]!, yard[1]!, wall[0]!, yard[1]!]),
+      block([-30, 24, 30, 24, 30, 30, -30, 30]),
+      block([-30, -25, -24, -25, -24, 25, -30, 25]),
+      block([24, -25, 30, -25, 30, 25, 24, 25]),
+    ];
+    const steps = walk(new StepWalker(court, { x: 0, y: 0 }, { ageBand: 'adult' }), 200, () => 45);
+    expect(Math.hypot(steps[199]!.pos.x, steps[199]!.pos.y)).toBeGreaterThan(60);
+  });
+});

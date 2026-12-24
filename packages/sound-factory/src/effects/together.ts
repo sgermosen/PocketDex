@@ -13,10 +13,10 @@ import { clarinet, ocarina, whistling } from '../instruments/winds.ts';
 import { applause, crowd } from './cheer-off.ts';
 import type { Effect } from './kit.ts';
 import { Canvas, effect, loopEffect, wrapLoop } from './kit.ts';
-import { munch } from './mini-games.ts';
+import { munch } from './mini-game.ts';
 import { paper, rustle, thump, whoosh } from './nature.ts';
 import { speak } from './throat.ts';
-import { GIGGLING, giggle, HAPPY } from './voices.ts';
+import { GIGGLING, giggle, HAPPY } from './voice.ts';
 
 /** Two beats at 72 per minute, with a warm hum that ties them together. */
 function heartbeat(random: Random): Mono {

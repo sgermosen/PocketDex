@@ -1,289 +1,59 @@
 {
- "id": "crayonaut",
- "name": "Crayonaut",
- "memory": "The rocket was a box, the moon was a wall, and yes, we drew on the wall.",
- "detail": 1.076,
- "pal": {
-  "a": "#f0503c",
-  "b": "#ff8f6b",
-  "c": "#2b2f54",
-  "d": "#f8f3ea",
-  "e": "#3b93d8",
-  "f": "#ffc83d"
- },
- "mat": "wax",
- "bg": [
-  "#dfe8f5",
-  "#a4b6dc"
- ],
- "yaw": -16,
- "spine": [
-  0.45,
-  0.85
- ],
- "parts": [
-  {
-   "id": "body",
-   "shape": "lathe",
-   "nv": 18,
-   "prof": [
-    [
-     0,
-     0.62
-    ],
-    [
-     0.33,
-     0.62,
-     0.05
-    ],
-    [
-     0.345,
-     1.08,
-     0.05
-    ],
-    [
-     0.31,
-     1.12,
-     0.03
-    ],
-    [
-     0.125,
-     1.42,
-     0.05
-    ],
-    [
-     0.09,
-     1.46,
-     0.03
-    ],
-    [
-     0,
-     1.47
-    ]
-   ],
-   "c": [
-    "a-6",
-    "a+6"
-   ],
-   "mat": "wax"
-  },
-  {
-   "id": "sleeve",
-   "shape": "lathe",
-   "prof": [
-    [
-     0,
-     0.14
-    ],
-    [
-     0.31,
-     0.14,
-     0.06
-    ],
-    [
-     0.345,
-     0.22,
-     0.04
-    ],
-    [
-     0.36,
-     0.66,
-     0.012
-    ],
-    [
-     0.34,
-     0.665,
-     0.01
-    ],
-    [
-     0,
-     0.66
-    ]
-   ],
-   "nv": 12,
-   "c": "b",
-   "mat": "paper",
-   "paint": [
+  "id": "crayonaut",
+  "name": "Crayonaut",
+  "memory": "The rocket was a box, the moon was a wall, and yes, we drew on the wall.",
+  "detail": 1.076,
+  "pal": { "a": "#f0503c", "b": "#ff8f6b", "c": "#2b2f54", "d": "#f8f3ea", "e": "#3b93d8", "f": "#ffc83d" },
+  "mat": "wax",
+  "yaw": -16,
+  "spine": [0.45, 0.85],
+  "parts": [
     {
-     "p": "wrapper",
-     "c": "c",
-     "v": [
-      0.33,
-      0.7
-     ]
-    }
-   ]
-  },
-  {
-   "use": "bubble",
-   "id": "helmet",
-   "at": [
-    0,
-    1.1,
-    0
-   ],
-   "r": [
-    0.56,
-    0.55,
-    0.55
-   ],
-   "collar": 0.39,
-   "collarY": -0.39,
-   "c": "d",
-   "trim": "f"
-  },
-  {
-   "use": "arm",
-   "id": "armR",
-   "mirror": false,
-   "on": {
-    "p": "sleeve",
-    "az": 84,
-    "y": 0.8,
-    "sink": 0.04
-   },
-   "len": 0.3,
-   "r": 0.085,
-   "hand": 1.3,
-   "up": -36,
-   "c": "a",
-   "handC": "d",
-   "cuff": "f",
-   "cuffMat": "gloss",
-   "mat": "vinyl"
-  },
-  {
-   "use": "arm",
-   "id": "armL",
-   "mirror": false,
-   "on": {
-    "p": "sleeve",
-    "az": -84,
-    "y": 0.8,
-    "sink": 0.04
-   },
-   "len": 0.34,
-   "r": 0.085,
-   "hand": 1.3,
-   "up": -52,
-   "fwd": 10,
-   "bend": -0.05,
-   "cheer": [
-    10,
-    0,
-    -30
-   ],
-   "c": "a",
-   "handC": "d",
-   "cuff": "f",
-   "cuffMat": "gloss",
-   "mat": "vinyl"
-  },
-  {
-   "use": "foot",
-   "id": "boot",
-   "x": 0.18,
-   "z": 0.1,
-   "r": [
-    0.155,
-    0.135,
-    0.2
-   ],
-   "yaw": 12,
-   "c": "d",
-   "mat": "vinyl",
-   "bands": [
-    [
-     0,
-     0.26,
-     "f"
-    ]
-   ]
-  },
-  {
-   "use": "cape",
-   "at": [
-    0.05,
-    0.79,
-    -0.3
-   ],
-   "rot": [
-    -8,
-    172,
-    -24
-   ],
-   "w": [
-    0.44,
-    1.02
-   ],
-   "len": 0.62,
-   "wrap": 0.5,
-   "folds": [
-    2,
-    0.05
-   ],
-   "kick": 0.28,
-   "c": "d",
-   "mat": "paper",
-   "paint": [
+      "id": "body", "shape": "lathe", "nv": 18,
+      "prof": [
+        [0, 0.62], [0.33, 0.62, 0.05], [0.345, 1.08, 0.05], [0.31, 1.12, 0.03], [0.125, 1.42, 0.05],
+        [0.09, 1.46, 0.03], [0, 1.47]
+      ],
+      "c": ["a-6", "a+6"], "mat": "wax"
+    },
     {
-     "p": "scribble",
-     "c": "e",
-     "paper": "d",
-     "n": 13,
-     "w": 0.06
+      "id": "sleeve", "shape": "lathe",
+      "prof": [[0, 0.14], [0.31, 0.14, 0.06], [0.345, 0.22, 0.04], [0.36, 0.66, 0.012], [0.34, 0.665, 0.01], [0, 0.66]],
+      "nv": 12, "c": "b", "mat": "paper", "paint": [{ "p": "wrapper", "c": "c", "v": [0.33, 0.7] }]
+    },
+    {
+      "use": "bubble", "id": "helmet", "at": [0, 1.1, 0], "r": [0.56, 0.55, 0.55], "collar": 0.39, "collarY": -0.39,
+      "c": "d", "trim": "f"
+    },
+    {
+      "use": "arm", "id": "armR", "mirror": false, "on": { "p": "sleeve", "az": 84, "y": 0.8, "sink": 0.04 },
+      "len": 0.3, "r": 0.085, "hand": 1.3, "up": -36, "c": "a", "handC": "d", "cuff": "f", "cuffMat": "gloss",
+      "mat": "vinyl"
+    },
+    {
+      "use": "arm", "id": "armL", "mirror": false, "on": { "p": "sleeve", "az": -84, "y": 0.8, "sink": 0.04 },
+      "len": 0.34, "r": 0.085, "hand": 1.3, "up": -52, "fwd": 10, "bend": -0.05, "cheer": [10, 0, -30], "c": "a",
+      "handC": "d", "cuff": "f", "cuffMat": "gloss", "mat": "vinyl"
+    },
+    {
+      "use": "foot", "id": "boot", "x": 0.18, "z": 0.1, "r": [0.155, 0.135, 0.2], "yaw": 12, "c": "d", "mat": "vinyl",
+      "bands": [[0, 0.26, "f"]]
+    },
+    {
+      "use": "cape", "at": [0.05, 0.79, -0.3], "rot": [-8, 172, -24], "w": [0.44, 1.02], "len": 0.62, "wrap": 0.5,
+      "folds": [2, 0.05], "kick": 0.28, "c": "d", "mat": "paper",
+      "paint": [{ "p": "scribble", "c": "e", "paper": "d", "n": 13, "w": 0.06 }]
+    },
+    {
+      "id": "badge", "shape": "slab", "out": "star", "size": [0.22, 0.22], "depth": 0.04, "bevel": 0.016,
+      "puff": 0.014, "on": { "p": "sleeve", "az": 0, "y": 0.52 }, "rot": [90, 0, 10], "c": "f", "mat": "gloss",
+      "nu": 40, "half": true
     }
-   ]
+  ],
+  "face": {
+    "y": 0.97, "gap": 0.36, "eye": { "kind": "round", "size": 0.185, "ink": "#3b1626", "glow": "#ffb14a" },
+    "mouth": "grin", "happy": "open", "mouthY": -0.098, "mouthSize": 0.105, "blush": "#ffb09a", "blushX": 0.27,
+    "blushY": -0.1
   },
-  {
-   "id": "badge",
-   "shape": "slab",
-   "out": "star",
-   "size": [
-    0.22,
-    0.22
-   ],
-   "depth": 0.04,
-   "bevel": 0.016,
-   "puff": 0.014,
-   "on": {
-    "p": "sleeve",
-    "az": 0,
-    "y": 0.52
-   },
-   "rot": [
-    90,
-    0,
-    10
-   ],
-   "c": "f",
-   "mat": "gloss",
-   "nu": 40,
-   "half": true
-  }
- ],
- "face": {
-  "y": 0.97,
-  "gap": 0.36,
-  "eye": {
-   "kind": "round",
-   "size": 0.185,
-   "ink": "#3b1626",
-   "glow": "#ffb14a"
-  },
-  "mouth": "grin",
-  "happy": "open",
-  "mouthY": -0.098,
-  "mouthSize": 0.105,
-  "blush": "#ffb09a",
-  "blushX": 0.27,
-  "blushY": -0.1
- },
- "pose": {
-  "head": [
-   0,
-   0,
-   5
-  ]
- }
+  "pose": { "head": [0, 0, 5] }
 }

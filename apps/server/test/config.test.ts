@@ -42,17 +42,33 @@ function problems(environment: Record<string, string | undefined>): string[] {
 describe('on a laptop', () => {
   it('nothing has to be configured', () => {
     const config = loadConfig({});
-    expect(config).toMatchObject({ env: 'development', local: true, port: 8787, publicUrl: 'http://localhost:8787', integrity: { mode: 'dev' }, store: { providers: ['sandbox'] }, emailVerification: 'optional', trustProxy: 0 });
+    expect(config).toMatchObject({
+      env: 'development',
+      local: true,
+      port: 8787,
+      publicUrl: 'http://localhost:8787',
+      integrity: { mode: 'dev' },
+      store: { providers: ['sandbox'] },
+      emailVerification: 'optional',
+      trustProxy: 0,
+    });
     expect(config.databaseUrl).toBeUndefined();
     expect(config.assetsDir).toBe(join(projectRoot(), 'build/assets'));
   });
 
   it('empty lines in .env mean "not set"', () => {
-    expect(loadConfig({ PORT: '', DATABASE_URL: ' ', STORE_PROVIDERS: '' })).toMatchObject({ port: 8787, store: { providers: ['sandbox'] } });
+    expect(loadConfig({ PORT: '', DATABASE_URL: ' ', STORE_PROVIDERS: '' })).toMatchObject({
+      port: 8787,
+      store: { providers: ['sandbox'] },
+    });
   });
 
   it('mistakes are named one by one', () => {
-    expect(problems({ PORT: 'x', DATABASE_URL: 'mysql://x', INTEGRITY_MODE: 'off', TRUST_PROXY: 'a;b' }).map((p) => p.split(':')[0])).toEqual(['PORT', 'TRUST_PROXY', 'DATABASE_URL', 'INTEGRITY_MODE']);
+    expect(
+      problems({ PORT: 'x', DATABASE_URL: 'mysql://x', INTEGRITY_MODE: 'off', TRUST_PROXY: 'a;b' }).map(
+        (p) => p.split(':')[0],
+      ),
+    ).toEqual(['PORT', 'TRUST_PROXY', 'DATABASE_URL', 'INTEGRITY_MODE']);
     expect(problems({ DATA_KEYS: 'x:short' })).toEqual(['DATA_KEYS: key "x" must have 32 bytes']);
     expect(problems({ ATLAS_PROVIDER: 'overpass' })[0]).toContain('ATLAS_OVERPASS_URL');
     expect(problems({ STORE_PROVIDERS: 'apple' })[0]).toContain('APPLE_TEAM_ID');
@@ -60,11 +76,15 @@ describe('on a laptop', () => {
 
   it('the documented example starts too', () => {
     const text = readFileSync(join(projectRoot(), '.env.example'), 'utf8');
-    const example = Object.fromEntries([...text.matchAll(/^#?\s?([A-Z][A-Z0-9_]+)=(.*)$/gm)].map((m) => [m[1]!, m[2]!]));
+    const example = Object.fromEntries(
+      [...text.matchAll(/^#?\s?([A-Z][A-Z0-9_]+)=(.*)$/gm)].map((m) => [m[1]!, m[2]!]),
+    );
     const active = Object.fromEntries([...text.matchAll(/^([A-Z][A-Z0-9_]+)=(.*)$/gm)].map((m) => [m[1]!, m[2]!]));
     expect(problems(active)).toEqual([]);
     // every variable that the server reads is explained there
-    const known = [...readFileSync(join(projectRoot(), 'apps/server/src/config.ts'), 'utf8').matchAll(/^ {2}([A-Z][A-Z0-9_]+): /gm)].map((m) => m[1]!);
+    const known = [
+      ...readFileSync(join(projectRoot(), 'apps/server/src/config.ts'), 'utf8').matchAll(/^ {2}([A-Z][A-Z0-9_]+): /gm),
+    ].map((m) => m[1]!);
     expect(known.length).toBeGreaterThan(35);
     for (const name of known) expect(example, name).toHaveProperty(name);
     for (const secret of EXAMPLE_SECRETS) expect(text).toContain(secret);
@@ -92,14 +112,22 @@ describe('in production', () => {
     ['without peppers', { PASSWORD_PEPPERS: undefined }, 'PASSWORD_PEPPERS is missing'],
     ['with the key of the example', { DATA_KEYS: EXAMPLE_SECRETS[0] }, 'DATA_KEYS is a development value'],
     ['with a key of zeros', { LOOKUP_KEY: Buffer.alloc(32).toString('base64') }, 'LOOKUP_KEY is too weak'],
-    ['with an old key that is readable text', { DATA_KEYS: `d2:${key()},d1:${Buffer.from('my very own secret key, 32 bytes').toString('base64')}` }, 'DATA_KEYS is too weak'],
+    [
+      'with an old key that is readable text',
+      { DATA_KEYS: `d2:${key()},d1:${Buffer.from('my very own secret key, 32 bytes').toString('base64')}` },
+      'DATA_KEYS is too weak',
+    ],
     ['with development proofs', { INTEGRITY_MODE: 'dev' }, 'INTEGRITY_MODE must be enforce'],
     ['that only watches', { INTEGRITY_MODE: 'monitor' }, 'INTEGRITY_MODE must be enforce'],
     ['with the sandbox store', { STORE_PROVIDERS: 'apple,sandbox' }, 'STORE_PROVIDERS contains sandbox'],
     ['without a database', { DATABASE_URL: undefined }, 'DATABASE_URL is missing'],
     ['without https', { PUBLIC_URL: 'http://play.example.com' }, 'PUBLIC_URL must start with https://'],
     ['without a public address', { PUBLIC_URL: undefined }, 'PUBLIC_URL must start with https://'],
-    ['with a console without https', { ADMIN_ORIGIN: 'http://localhost:5173' }, 'ADMIN_ORIGIN must start with https://'],
+    [
+      'with a console without https',
+      { ADMIN_ORIGIN: 'http://localhost:5173' },
+      'ADMIN_ORIGIN must start with https://',
+    ],
     ['with the test harness', { HARNESS_ORIGINS: 'http://localhost:8081' }, 'HARNESS_ORIGINS is only for development'],
     ['without a mail server', { MAIL_PROVIDER: 'console' }, 'MAIL_PROVIDER must be smtp'],
     ['with unconfirmed addresses', { EMAIL_VERIFICATION: 'optional' }, 'EMAIL_VERIFICATION must be required'],
@@ -108,9 +136,18 @@ describe('in production', () => {
     ['with the example app', { APPLE_BUNDLE_ID: 'com.example.game' }, 'APPLE_BUNDLE_ID is still the example'],
     ['without the certificate of the app', { GOOGLE_CERT_SHA256: '' }, 'GOOGLE_CERT_SHA256 is missing'],
     ['with test keys of Apple', { APPLE_ATTEST_ENV: 'development' }, 'APPLE_ATTEST_ENV must be production'],
-    ['without any app store', { APPLE_TEAM_ID: '', GOOGLE_SERVICE_ACCOUNT: '', STORE_PROVIDERS: 'apple' }, 'Neither APPLE_TEAM_ID nor GOOGLE_SERVICE_ACCOUNT'],
+    [
+      'without any app store',
+      { APPLE_TEAM_ID: '', GOOGLE_SERVICE_ACCOUNT: '', STORE_PROVIDERS: 'apple' },
+      'Neither APPLE_TEAM_ID nor GOOGLE_SERVICE_ACCOUNT',
+    ],
   ])('refuses to start %s', (_, change, reason) => {
     expect(problems({ ...production(), ...change }).some((p) => p.startsWith(reason))).toBe(true);
+  });
+
+  it('is what the image means when nobody says it', () => {
+    expect(problems({ NODE_ENV: 'production' })).toEqual(problems({ APP_ENV: 'production' }));
+    expect(loadConfig({ NODE_ENV: 'production', APP_ENV: 'test' }).env).toBe('test');
   });
 
   it('tells all reasons at once, and never the values', () => {
@@ -123,7 +160,13 @@ describe('in production', () => {
 
 describe('in staging', () => {
   it('testers may buy in the sandbox, but the secrets are real', () => {
-    const staging = { ...production(), APP_ENV: 'staging', STORE_PROVIDERS: 'sandbox', INTEGRITY_MODE: 'monitor', MAIL_PROVIDER: 'console' };
+    const staging = {
+      ...production(),
+      APP_ENV: 'staging',
+      STORE_PROVIDERS: 'sandbox',
+      INTEGRITY_MODE: 'monitor',
+      MAIL_PROVIDER: 'console',
+    };
     expect(problems(staging)).toEqual([]);
     expect(problems({ ...staging, LOOKUP_KEY: undefined, INTEGRITY_MODE: 'dev' })).toHaveLength(2);
   });

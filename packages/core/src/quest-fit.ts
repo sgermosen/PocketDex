@@ -1,5 +1,5 @@
 /**
- * "Can this child do it today?" A quest that asks for something that does not live here, or that is too far for
+ * "Can this child do it on the next walk?" A quest that asks for something that does not live here, or that is too far for
  * short legs, would only disappoint. Rough expectations are enough: nothing is decided here except what is offered.
  */
 
@@ -32,7 +32,7 @@ export function possibleOn(content: GameContent, state: PlayerState, day: string
     );
     return (share / rings.length) * Q.metPerOuting >= count * Q.fairOdds;
   };
-  /** The longest way that today's walking goals ask for. */
+  /** A long walk for these legs. */
   const reachM = BALANCE.walkGoals[state.profile.ageBand][2];
   const canReach = (ring: Ring): boolean =>
     ring === 0 || 2 * BALANCE.reach.ringEdges[ring - 1]! * state.safety.radiusM <= reachM;

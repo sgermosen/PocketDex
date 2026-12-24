@@ -2,10 +2,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { BuiltFile } from '../page/main.ts';
 import type { Cell } from '../page/sheet.ts';
-import { completeLook, makeCreature } from './make.ts';
+import { error, type Problem } from '../check/problem.ts';
+import { Examiner } from './examine.ts';
+import { completeLook, makeModel } from './make.ts';
 import { PagePool } from './pages.ts';
 import { findRecipe } from './recipes.ts';
-import { loadSpecies } from './species.ts';
+import { loadSpecies, type SpeciesFacts } from './species.ts';
 
 export interface PreviewOptions {
   out: string;
@@ -20,13 +22,14 @@ interface Made {
   id: string;
   file?: BuiltFile;
   yaw: number;
-  error?: string;
+  problems: Problem[];
 }
 
-const describe = ({ info, glb, warnings }: BuiltFile): Pick<Cell, 'note' | 'warnings'> => ({
-  note: `${info.triangles.toLocaleString('en')} triangles, ${Math.round((glb.length * 0.75) / 1024)} KB, ${info.joints} joints`,
-  warnings,
-});
+const describe = ({ info, glb }: BuiltFile): string =>
+  `${info.triangles.toLocaleString('en')} triangles, ${Math.round((glb.length * 0.75) / 1024)} KB, ${info.joints} joints`;
+
+const messages = (problems: readonly Problem[], level: Problem['level']): string[] =>
+  problems.filter((p) => p.level === level).map((p) => p.message);
 
 const ANGLES: [string, { yaw: number; pitch?: number }][] = [
   ['front', { yaw: 0 }],
@@ -58,15 +61,16 @@ const MOMENTS: [string, number][] = [
 
 function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells: Cell[]; columns: number } {
   const cells: Cell[] = [];
-  for (const { id, file, yaw, error } of made) {
+  for (const { id, file, yaw, problems } of made) {
     if (!file) {
-      cells.push({ title: id, shot: {}, errors: [error ?? 'could not be built'] });
+      cells.push({ title: id, shot: {}, errors: messages(problems, 'error') });
       continue;
     }
     const common = { glb: file.glb };
+    const remarks = { note: describe(file), warnings: messages(problems, 'warning') };
     if (angles) {
       ANGLES.forEach(([name, shot], i) => {
-        cells.push({ ...common, title: i ? name : `${id}: ${name}`, shot, ...(i ? {} : describe(file)) });
+        cells.push({ ...common, title: i ? name : `${id}: ${name}`, shot, ...(i ? {} : remarks) });
       });
     }
     if (clips) {
@@ -74,7 +78,7 @@ function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells
         cells.push({ ...common, title: `${id}: ${clip} ${at} s`, shot: { clip, at, yaw } });
       }
     }
-    if (!angles && !clips) cells.push({ ...common, title: id, shot: { clip: 'idle', at: 0, yaw }, ...describe(file) });
+    if (!angles && !clips) cells.push({ ...common, title: id, shot: { clip: 'idle', at: 0, yaw }, ...remarks });
   }
   const columns = angles ? ANGLES.length : clips ? 8 : Math.min(4, Math.max(1, cells.length));
   return { cells, columns };
@@ -88,32 +92,37 @@ export function savePicture(name: string, base64: string): string {
   return out;
 }
 
+async function make(
+  name: string,
+  pool: PagePool,
+  species: ReadonlyMap<string, SpeciesFacts>,
+  examiner: Examiner,
+): Promise<Made> {
+  try {
+    const recipe = findRecipe(name);
+    const problems = examiner.examine(recipe);
+    if (problems.some((p) => p.level === 'error')) return { id: recipe.id, yaw: 0, problems };
+    const look = completeLook(recipe);
+    const file = await makeModel(pool, look, recipe, species.get(recipe.id));
+    return { id: recipe.id, file, yaw: look.yaw ?? -18, problems };
+  } catch (problem) {
+    return { id: name, yaw: 0, problems: [error((problem as Error).message)] };
+  }
+}
+
 /** Builds the recipes and draws the exported files on one sheet. Returns the number of broken recipes. */
 export async function preview(names: readonly string[], options: PreviewOptions): Promise<number> {
   if (names.length > MOST) throw new Error(`At most ${MOST} recipes fit on one sheet`);
   const started = Date.now();
   const [species, pool] = await Promise.all([loadSpecies(), PagePool.open(3)]);
   try {
-    const made = await Promise.all(
-      names.map(async (name): Promise<Made> => {
-        try {
-          const recipe = findRecipe(name);
-          const look = completeLook(recipe);
-          const file = await makeCreature(pool, look, recipe.id, species.get(recipe.id));
-          return { id: recipe.id, file, yaw: look.yaw ?? -18 };
-        } catch (error) {
-          return { id: name, yaw: 0, error: (error as Error).message };
-        }
-      }),
-    );
+    const examiner = new Examiner(species);
+    const made = await Promise.all(names.map((name) => make(name, pool, species, examiner)));
     const sheet = await pool.run('sheet', { ...plan(made, options), size: options.size });
     const out = savePicture(options.out, sheet);
-    for (const { id, file, error } of made) {
-      if (!file) console.log(`ERROR   ${id}: ${error}`);
-      else {
-        console.log(`ok      ${id}: ${describe(file).note}`);
-        for (const w of file.warnings) console.log(`warning ${id}: ${w}`);
-      }
+    for (const { id, file, problems } of made) {
+      if (file) console.log(`ok      ${id}: ${describe(file)}`);
+      for (const { level, message } of problems) console.log(`${level === 'error' ? 'ERROR  ' : 'warning'} ${id}: ${message}`);
     }
     console.log(`${out} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
     return made.filter((m) => !m.file).length;

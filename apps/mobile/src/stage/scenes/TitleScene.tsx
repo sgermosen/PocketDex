@@ -45,7 +45,7 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
       turn(flame, [Math.sin(time * 1.7) * 3, Math.sin(time * 0.9) * 10, Math.sin(time * 2.3) * 4]);
       const glow = mix(0.32, 1 + breath * 1.5, warmth);
       size(halo, [glow, glow, glow]);
-      paint('lamp', 'stage_lamp', [mix(0.14, 0.44, warmth), 0, 0, 0]);
+      paint('lamp', 'stage_lamp', [mix(0.16, 1.05, warmth) * (1 + breath), 0, 0, 0]);
       paint('glass', 'stage_glass', [mix(0.5, 1, warmth), mix(0.6, 0.86, warmth), mix(0.9, 0.62, warmth), 0.8]);
     });
   }, [lit]);
@@ -55,7 +55,8 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
   return (
     <>
       <Weather mood={lit ? LIT : DARK} shadowWidth={3.2} shadowMap={quality.shadowMap} shadowAt={[0, 0, -0.2]} />
-      <ViroOmniLight position={[0, 0.24, 0.16]} color="#ffb061" intensity={lit ? 6.5 : 0.7} attenuationStartDistance={0.25} attenuationEndDistance={4.2} />
+      {/* a little in front of the lantern, so that its own brass gets some of the light */}
+      <ViroOmniLight position={[0, 0.42, 0.42]} color="#ffb061" intensity={lit ? 9 : 0.9} attenuationStartDistance={0.4} attenuationEndDistance={4.6} />
       <Made name="attic-walls" build={() => writeGlb(atticWalls().document('walls'))} />
       <Made name="attic-table" build={() => writeGlb(table().document('table'))} />
       <Made name="lantern-body" build={() => writeGlb(lantern().document('lantern', SOLID))} />

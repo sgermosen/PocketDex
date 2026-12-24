@@ -10,8 +10,8 @@ import { Button } from '../../ui/button.tsx';
 import { ConfirmDialog, Dialog, DialogBody, DialogFoot, Effects, reasonProblem, useAction } from '../../ui/dialog.tsx';
 import { TextArea } from '../../ui/field.tsx';
 import { FailureNote } from '../../ui/states.tsx';
-import { useToast } from '../../ui/toast.tsx';
 import { t as shared } from '../../ui/texts.ts';
+import { useToast } from '../../ui/toast.tsx';
 import { t } from './texts.ts';
 
 interface DialogProps {

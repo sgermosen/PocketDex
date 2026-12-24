@@ -5,7 +5,7 @@ import type { Patch } from '../geometry/patch.ts';
 import { type ColorLookup, type Rgb, shade, toLinear } from '../paint/color.ts';
 import { type Skeleton, type Weights, weightsOf } from '../rig/skeleton.ts';
 import type { Decal } from './face.ts';
-import { colourAlong, type Skin } from './skin.ts';
+import { colourAlong, type Skin, type Zone } from './skin.ts';
 
 /** From creature space to the space of the file: feet on the ground, one unit high. */
 export interface FileSpace {
@@ -15,9 +15,9 @@ export interface FileSpace {
 
 interface Source {
   patch: Patch;
-  uv(column: number, row: number, back?: boolean): [number, number];
-  /** First row of the back, when front and back have pictures of their own. */
-  seam?: number;
+  uv(column: number, row: number, area?: Zone['area']): [number, number];
+  /** Rows of flat parts whose pixels lie somewhere else in the texture. */
+  zones?: readonly Zone[];
   /** Linear RGBA multiplier of a point. */
   color?(index: number, row: number): readonly [number, number, number, number];
   weights?(y: number, v: number): Weights;
@@ -25,7 +25,8 @@ interface Source {
 
 /** Merges patches into one primitive. */
 export function mergeParts(sources: readonly Source[], space: FileSpace, material: number, origin = [0, 0, 0]): MeshPart {
-  const count = sources.reduce((n, s) => n + s.patch.count + (s.seam ? s.patch.columns : 0), 0);
+  const extra = ({ zones, patch }: Source) => ((zones?.length ?? 1) - 1) * patch.columns;
+  const count = sources.reduce((n, s) => n + s.patch.count + extra(s), 0);
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
   const uvs = new Float32Array(count * 2);
@@ -34,22 +35,25 @@ export function mergeParts(sources: readonly Source[], space: FileSpace, materia
   const weights = joints ? new Uint8Array(count * 4) : undefined;
   const triangles: number[] = [];
   let first = 0;
-  for (const { patch, uv, color, weights: carry, seam } of sources) {
+  for (const source of sources) {
+    const { patch, uv, color, weights: carry, zones = [{ from: 0 }] as readonly Partial<Zone>[] } = source;
     const { positions: p, normals: n, columns, rows, vs } = patch;
-    const extra = seam ? patch.count - (seam - 1) * columns : 0;
-    // the last row of the front is written twice: once for each picture
-    for (let line = 0; line < rows + (seam ? 1 : 0); line++) {
-      const again = line === rows;
-      const row = again ? (seam as number) - 1 : line;
+    // a row between two zones is written twice, once for each of them
+    const lines = zones.flatMap(({ from = 0, area }, z) => {
+      const end = zones[z + 1]?.from ?? rows;
+      const start = z ? from - 1 : 0;
+      return Array.from({ length: end - start }, (_, i) => ({ row: start + i, area }));
+    });
+    for (const [line, { row, area }] of lines.entries()) {
       for (let column = 0; column < columns; column++) {
         const k = row * columns + column;
-        const o = first + k + (again ? extra : 0);
+        const o = first + line * columns + column;
         const y = p[k * 3 + 1];
         positions[o * 3] = p[k * 3] * space.scale - origin[0];
         positions[o * 3 + 1] = (y + space.lift) * space.scale - origin[1];
         positions[o * 3 + 2] = p[k * 3 + 2] * space.scale - origin[2];
         normals.set(unit(n[k * 3], n[k * 3 + 1], n[k * 3 + 2]), o * 3);
-        uvs.set(uv(column, row, seam !== undefined && (again || row >= seam)), o * 2);
+        uvs.set(uv(column, row, area), o * 2);
         if (colors && color) {
           const c = color(k, row);
           for (let i = 0; i < 4; i++) colors[o * 4 + i] = Math.round(Math.min(1, Math.max(0, c[i])) * 255);
@@ -71,10 +75,12 @@ export function mergeParts(sources: readonly Source[], space: FileSpace, materia
     }
     patch.eachTriangle((a, b, c) => {
       if (flat(p, a, b, c)) return;
-      const crossing = seam && Math.max(a, b, c) >= seam * columns ? seam * columns : 0;
-      for (const k of [a, b, c]) triangles.push(first + k + (k < crossing ? extra : 0));
+      // a triangle belongs to the zone of its later row; every zone moves the ones after it by a row
+      const last = Math.floor(Math.max(a, b, c) / columns);
+      const zone = Math.max(0, zones.findLastIndex(({ from = 0 }) => last >= from));
+      for (const k of [a, b, c]) triangles.push(first + k + zone * columns);
     });
-    first += patch.count + (seam ? columns : 0);
+    first += lines.length * columns;
   }
   return {
     positions,
@@ -128,8 +134,8 @@ export function solidPart(
     const inner = (finish.inner ?? 0) / (high - low || 1);
     return {
       patch,
-      uv: (column, row, back) => skin.uv(piece, column, row, back),
-      seam: skin.seam(piece),
+      uv: (column, row, area) => skin.uv(piece, column, row, area),
+      zones: skin.zones(piece),
       weights: weightsOf(piece, skeleton, spine),
       color(k, row) {
         const own: Rgb = tone(patch.vs[row]);
@@ -164,8 +170,8 @@ export function clearPart(
     const n = piece.patch.normals;
     return {
       patch: piece.patch,
-      uv: (column, row, back) => skin.uv(piece, column, row, back),
-      seam: skin.seam(piece),
+      uv: (column, row, area) => skin.uv(piece, column, row, area),
+      zones: skin.zones(piece),
       weights: weightsOf(piece, skeleton, spine),
       // thicker towards the outline, as seen from the front: without it nobody would notice clear glass
       color: (k) => [1, 1, 1, middle + (rim - middle) * (1 - Math.min(1, Math.abs(n[k * 3 + 2]) * 1.04)) ** 2],

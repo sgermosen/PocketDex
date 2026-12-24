@@ -12,7 +12,8 @@ export const airplane = {
     off = on;
     if (on) for (const socket of sockets) socket.close();
   },
-  fetch: ((url, init) => (off ? Promise.reject(new TypeError('Network request failed')) : fetch(url, init))) as Fetch & ((url: string) => Promise<Response>),
+  fetch: ((url, init) => (off ? Promise.reject(new TypeError('Network request failed')) : fetch(url, init))) as Fetch &
+    ((url: string) => Promise<Response>),
   socket(url: string): Socket {
     const socket = new WebSocket(off ? 'ws://127.0.0.1:9' : url);
     sockets.add(socket);

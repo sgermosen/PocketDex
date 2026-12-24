@@ -1,11 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Db } from '../src/db/index.ts';
-import { isUniqueViolation, json } from '../src/db/index.ts';
 import { createDb } from '../src/db/client.ts';
 import { embeddedDriver } from '../src/db/embedded.ts';
+import type { Db } from '../src/db/index.ts';
+import { isUniqueViolation, json } from '../src/db/index.ts';
 import { migrate, readMigrations } from '../src/db/migrate.ts';
 import { testDb } from './support/db.ts';
 
@@ -23,7 +23,14 @@ describe('the database interface', () => {
       [1, '2026-12-24', 1_798_156_800_000, json([{ a: 1.5 }]), ['x', 'y']],
     );
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toEqual({ id: 1, day: '2026-12-24', at: 1_798_156_800_000, data: [{ a: 1.5 }], tags: ['x', 'y'], n: 0 });
+    expect(rows[0]).toEqual({
+      id: 1,
+      day: '2026-12-24',
+      at: 1_798_156_800_000,
+      data: [{ a: 1.5 }],
+      tags: ['x', 'y'],
+      n: 0,
+    });
     expect((await db.query('UPDATE things SET at = at + 1')).count).toBe(1);
     expect((await db.query('DELETE FROM things WHERE id = 99')).count).toBe(0);
   });
@@ -54,7 +61,10 @@ describe('the database interface', () => {
   });
 
   it('tells a unique violation from other errors', async () => {
-    const error = await db.query('INSERT INTO things (id) VALUES (1)').then(() => null, (e: unknown) => e);
+    const error = await db.query('INSERT INTO things (id) VALUES (1)').then(
+      () => null,
+      (e: unknown) => e,
+    );
     expect(isUniqueViolation(error)).toBe(true);
     expect(isUniqueViolation(error, 'things_pkey')).toBe(true);
     expect(isUniqueViolation(error, 'something_else')).toBe(false);
@@ -92,33 +102,64 @@ describe('migrations', () => {
   it('are applied once', async () => {
     expect(await migrate(db, 5)).toEqual([]);
     const rows = await db.query('SELECT id FROM schema_migrations ORDER BY id');
-    expect(rows.map((r) => r['id'])).toEqual(readMigrations().map((m) => m.id));
+    expect(rows.map((r) => r.id)).toEqual(readMigrations().map((m) => m.id));
   });
 
   it('accept files that colleagues add in a lower range later', async () => {
     const extra = (id: number, sql: string) => ({ id, name: `${id}.sql`, sql, checksum: sql });
     const all = readMigrations();
     expect(await migrate(db, 5, [...all, extra(920, 'CREATE TABLE b (id INTEGER)')])).toEqual(['920.sql']);
-    expect(await migrate(db, 6, [...all, extra(910, 'CREATE TABLE a (id INTEGER)'), extra(920, 'CREATE TABLE b (id INTEGER)')])).toEqual(['910.sql']);
+    expect(
+      await migrate(db, 6, [
+        ...all,
+        extra(910, 'CREATE TABLE a (id INTEGER)'),
+        extra(920, 'CREATE TABLE b (id INTEGER)'),
+      ]),
+    ).toEqual(['910.sql']);
+  });
+
+  it('may take their time, but do not hold up the players', async () => {
+    const id = 930;
+    const sql = `CREATE TABLE limits AS SELECT current_setting('statement_timeout') AS statement, current_setting('lock_timeout') AS lock`;
+    await migrate(db, 5, [...readMigrations(), { id, name: '930.sql', sql, checksum: sql }]);
+    expect(await db.query('SELECT * FROM limits')).toEqual([{ statement: '0', lock: '10s' }]);
   });
 
   it('refuse a file that was edited after it had been applied, and roll back broken ones', async () => {
     const [first, ...rest] = readMigrations();
-    await expect(migrate(db, 5, [{ ...first!, checksum: 'other' }, ...rest])).rejects.toThrow('was changed after it had been applied');
-    const broken = { id: 930, name: '930_broken.sql', sql: 'CREATE TABLE half (id INTEGER); CREATE TABLE half (id INTEGER);', checksum: 'x' };
+    await expect(migrate(db, 5, [{ ...first!, checksum: 'other' }, ...rest])).rejects.toThrow(
+      'was changed after it had been applied',
+    );
+    const broken = {
+      id: 930,
+      name: '930_broken.sql',
+      sql: 'CREATE TABLE half (id INTEGER); CREATE TABLE half (id INTEGER);',
+      checksum: 'x',
+    };
     await expect(migrate(db, 5, [...readMigrations(), broken])).rejects.toThrow('930_broken.sql');
     expect(await db.query("SELECT to_regclass('half') AS t")).toEqual([{ t: null }]);
   });
 
   it('keep the ledger append-only', async () => {
-    await db.query("INSERT INTO families (id, name_enc, created_at, last_day, cap_cents) VALUES ('00000000-0000-4000-8000-000000000001', 'Clover', 1, '2026-01-01', 1000)");
+    await db.query(
+      "INSERT INTO families (id, name_enc, created_at, last_day, cap_cents) VALUES ('00000000-0000-4000-8000-000000000001', 'Clover', 1, '2026-01-01', 1000)",
+    );
     await db.query(
       "INSERT INTO players (id, family_id, role, friend_code, state, guard, created_at) VALUES ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', 'kid', 'X', $1, '{}', 1)",
       [json({ level: 3, profile: { nickname: 'Little Lantern', ageBand: 'kid', avatar: { hair: 'bob' } } })],
     );
-    expect(await db.query('SELECT nickname, age_band, level, avatar FROM players')).toEqual([{ nickname: 'Little Lantern', age_band: 'kid', level: 3, avatar: { hair: 'bob' } }]);
-    await db.query("INSERT INTO ledger (player_id, at, currency, delta, reason) VALUES ('00000000-0000-4000-8000-000000000002', 1, 'buttons', 5, 'test')");
-    for (const sql of ['UPDATE ledger SET delta = 500', 'DELETE FROM ledger', 'TRUNCATE ledger', 'DELETE FROM families']) {
+    expect(await db.query('SELECT nickname, age_band, level, avatar FROM players')).toEqual([
+      { nickname: 'Little Lantern', age_band: 'kid', level: 3, avatar: { hair: 'bob' } },
+    ]);
+    await db.query(
+      "INSERT INTO ledger (player_id, at, currency, delta, reason) VALUES ('00000000-0000-4000-8000-000000000002', 1, 'buttons', 5, 'test')",
+    );
+    for (const sql of [
+      'UPDATE ledger SET delta = 500',
+      'DELETE FROM ledger',
+      'TRUNCATE ledger',
+      'DELETE FROM families',
+    ]) {
       await expect(db.query(sql), sql).rejects.toThrow('append-only');
     }
     await db.tx(async (t) => {
@@ -134,8 +175,14 @@ it('protects the folder of the embedded database from a second process', async (
   const first = createDb(await embeddedDriver({ folder }));
   await first.query('CREATE TABLE kept (id INTEGER)');
   await first.close();
+  // the process that runs this test file is alive and is not us
+  writeFileSync(`${folder}.lock`, String(process.ppid));
+  await expect(embeddedDriver({ folder, patienceMs: 150 })).rejects.toThrow(`is used by process ${process.ppid}`);
+  // nobody has this number: the last server was killed
+  writeFileSync(`${folder}.lock`, String(2 ** 30));
   const again = createDb(await embeddedDriver({ folder }));
   expect(await again.query('SELECT * FROM kept')).toEqual([]);
   await again.close();
+  expect(existsSync(`${folder}.lock`)).toBe(false);
   rmSync(join(folder, '..'), { recursive: true, force: true });
 });

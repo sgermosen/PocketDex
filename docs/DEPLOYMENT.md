@@ -56,6 +56,8 @@ export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your la
 npx expo run:ios --device        # or: npx expo run:android --device
 ```
 
+**Do not walk with the _live map_ yet.** This server draws an invented town, and its paths lead across real streets. _Steps_ and _From the sofa_ are fine. Real maps: 2.5.
+
 ## 2. Staging in one evening
 
 Staging is a small production: same containers, same database, same backups. Only the payments are pretended and no mail leaves the machine.
@@ -131,7 +133,8 @@ page _Staff_, each with the smallest role that is enough. The same command lets 
 
 **2.5 Real maps**
 
-Staging starts with an invented town. Real maps come from **your own** Overpass server, because the public ones do not allow this use.
+Staging starts with an invented town. **Nobody may use the _live map_ with it:** its paths lead across real streets. Real maps come from **your own** Overpass server,
+because the public ones do not allow this use.
 
 1. Choose a region at [download.geofabrik.de](https://download.geofabrik.de). Start small: one city or one island, not a country.
 2. In `infra/staging.env`:
@@ -294,31 +297,17 @@ android.injected.signing.key.password=...
 
 ### Way C: EAS
 
-Nothing in this repository needs it, so it is not set up. One hour of work, and Expo then keeps your signing keys. ([Monorepo][eas-monorepo], [Android][eas-android], [iOS][eas-ios])
+`apps/mobile/eas.json` is prepared, but not connected to an account. One hour of work, and Expo then keeps your signing keys. ([Monorepo][eas-monorepo], [Android][eas-android], [iOS][eas-ios])
 
-1. `npm install --global eas-cli && eas login`, then in `apps/mobile`: `eas init`. It shows the project ID.
-2. Create `apps/mobile/eas.json`:
+1. Get a project ID:
 
-   ```json
-   {
-     "cli": { "appVersionSource": "local" },
-     "build": {
-       "production": {
-         "env": {
-           "EAS_PROJECT_ID": "the ID from step 1",
-           "BUILD_NUMBER": "2",
-           "EXPO_NO_TELEMETRY": "1",
-           "EXPO_PUBLIC_API_URL": "https://play.example.com",
-           "EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT": "123456789012"
-         }
-       }
-     },
-     "submit": {
-       "production": { "android": { "track": "internal" }, "ios": { "ascAppId": "1234567890" } }
-     }
-   }
+   ```bash
+   npm install --global eas-cli && eas login
+   cd apps/mobile && eas init                              # shows the project ID, then ends with a warning: that is right
+   export EAS_PROJECT_ID=the-project-id                    # "eas submit" reads it from here
    ```
 
+2. Fill in `apps/mobile/eas.json`: the same ID in `base`, both addresses, the number of the Google Cloud project. `BUILD_NUMBER` goes up with every build.
 3. EAS uploads what Git knows, and Git does not know our models and sounds. A file `.easignore` changes that. **It replaces every `.gitignore`: without the last lines
    your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
 
@@ -333,7 +322,11 @@ Nothing in this repository needs it, so it is not set up. One hour of work, and 
 
 4. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
 
-`eas build --local` does the same on your own computer, one platform at a time.
+The profile `preview` makes an app for staging that you can install without a store. `eas build --local` builds on your own computer, one platform at a time.
+
+### If a store refuses the live map
+
+Build the same version with `LOCATION=off` (way B: `export LOCATION=off`, way C: profile `production-without-location`). This app never asks for the position. Everything else stays.
 
 ### What the stores ask while you upload
 
@@ -363,6 +356,9 @@ Made from [`packages/content/src/offers.ts`](../packages/content/src/offers.ts) 
 
 At Google every line is a **one-time product**, also the pass: never a subscription. The descriptions for the stores, short enough for both, are in
 [LISTING_EN](store/LISTING_EN.md) and [LISTING_ES](store/LISTING_ES.md).
+
+**`cloud_rides_5` is not for sale at first.** It is a shortcut for money. Ask the lawyer ([L11](COMPLIANCE.md#9-questions-for-the-lawyer)), then switch it on: Console → Live → Shop → _Sell rainy-day shortcuts_.
+Send it to the stores only when it is on: the people who review the app have to find it.
 
 **Apple** ([page][apple-create-iap], [limits][apple-iap-limits])
 
@@ -448,8 +444,11 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 ## 7. Launch checklist
 
+For the first launch. What has to be true for **every** version is in the [release checklist](legal/RELEASE_CHECKLIST.md).
+
 **Four weeks before**
 
+- [ ] All gaps marked **A** and **B** in [COMPLIANCE.md](COMPLIANCE.md#8-what-is-missing) are closed
 - [ ] Names, legal texts, trader question: answered by a lawyer, in writing (T-001)
 - [ ] Both accounts approved, agreements signed, bank and tax forms accepted (T-003)
 - [ ] Eight families have walked for two weeks, the results are in (T-004)
@@ -491,25 +490,27 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role _editor_.
 
-| Turn off                                                | How                                                                                            | What families see                                        |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| **One product**                                         | Console → Live → Shop → switch next to it                                                      | It is not in the store any more. What was bought stays   |
-| **All shortcuts for money** (Cloud Rides, Lantern Keys) | Console → Live → Shop → _Shortcuts_                                                            | Same                                                     |
-| **The whole family store**                              | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders` | "Not available". Refunds go on                           |
-| **One of the two stores**                               | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh`           | Phones of the other kind cannot buy                      |
-| **Trading**                                             | `CLOSED_PATHS=/v1/trades /v1/trades/*`                                                         | "Try again later". No creature is lost, open offers wait |
-| **Gifts and picture messages**                          | `CLOSED_PATHS=/v1/gifts /v1/gifts/*`                                                           | Same                                                     |
-| **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                               | "Try again later". Playing without an account goes on    |
-| **A creature**                                          | Console → Live → Creatures → switch                                                            | It does not come any more. Who has it keeps it           |
-| **A festival**                                          | Console → Live → Festivals → switch                                                            | It ends. Finished quests still give their reward         |
-| **One player**                                          | Console → Players → Suspend, with a reason                                                     | "Paused". Export and deletion still work                 |
-| **Everybody's sessions** (a leak)                       | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys)                             | Everybody has to log in again. Nothing is lost           |
-| **Everything**                                          | `CLOSED_PATHS=/v1/*`                                                                           | The game goes on without the server, and saves later     |
+| Turn off                                                | How                                                                                                                    | What families see                                                                                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **One product**                                         | Console → Live → Shop → switch next to it                                                                              | It is not in the store any more. What was bought stays                                                            |
+| **All shortcuts for money** (Cloud Rides, Lantern Keys) | Console → Live → Shop → _Sell rainy-day shortcuts_. Off at the beginning                                               | Same                                                                                                              |
+| **The whole family store**                              | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders`                         | "Not available". Refunds go on                                                                                    |
+| **One of the two stores**                               | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh`                                   | Phones of the other kind cannot buy                                                                               |
+| **Trading**                                             | `CLOSED_PATHS=/v1/trades /v1/trades/*`                                                                                 | "Try again later". No creature is lost, open offers wait                                                          |
+| **Gifts and picture messages**                          | `CLOSED_PATHS=/v1/gifts /v1/gifts/*`                                                                                   | Same                                                                                                              |
+| **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                                                       | "Try again later". Playing without an account goes on                                                             |
+| **A creature**                                          | Console → Live → Creatures → switch                                                                                    | It does not come any more. Who has it keeps it                                                                    |
+| **A festival**                                          | Console → Live → Festivals → switch                                                                                    | It ends. Finished quests still give their reward                                                                  |
+| **One player**                                          | Console → Players → Suspend, with a reason                                                                             | "Paused". Export and deletion still work                                                                          |
+| **A wrong place on the map**                            | Correct it and [take the square away](../infra/README.md#a-wrong-or-dangerous-place-on-the-map). Takes one or two days | New phones get the new map. Phones that have the square keep it                                                   |
+| **New maps**                                            | `CLOSED_PATHS=/v1/atlas/*`                                                                                             | Without a map the live map does not start. _Steps_ and _From the sofa_ go on. Phones that have the square keep it |
+| **Everybody's sessions** (a leak)                       | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys)                                                     | Everybody has to log in again. Nothing is lost                                                                    |
+| **Everything**                                          | `CLOSED_PATHS=/v1/*`                                                                                                   | The game goes on without the server, and saves later                                                              |
 
 `CLOSED_PATHS` stands in `infra/production.env`. It takes any part of the API, several with a space between them. It works after:
 
 ```bash
-sh infra/stack.sh production up -d caddy
+sh infra/stack.sh production up -d --no-deps caddy
 ```
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it

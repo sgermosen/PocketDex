@@ -25,7 +25,16 @@ interface Cell {
   sprays: Airbrush[];
   /** Flat parts show the same picture on both sides, unless the front has a blush: then there are two pictures. */
   split: boolean;
+  /** Flat parts may have an edge in another colour: a narrow strip beside the picture. */
+  edge: boolean;
 }
+
+/** Rows of a flat part that take their pixels from another place than the front. */
+export interface Zone {
+  from: number;
+  area: 'front' | 'edge' | 'back';
+}
+const FRONT: Zone[] = [{ from: 0, area: 'front' }];
 
 export interface Skin {
   color: Canvas2d;
@@ -34,9 +43,8 @@ export interface Skin {
   relief?: Canvas2d;
   glow?: Canvas2d;
   /** Texture coordinates of a point of a piece, glTF convention (v grows downwards). */
-  uv(piece: Piece, column: number, row: number, back?: boolean): [number, number];
-  /** First row that belongs to the picture of the back. */
-  seam(piece: Piece): number | undefined;
+  uv(piece: Piece, column: number, row: number, area?: Zone['area']): [number, number];
+  zones(piece: Piece): readonly Zone[];
   /** How much smaller than wanted the pictures are. */
   scale: number;
 }
@@ -46,6 +54,7 @@ const PIXELS_PER_UNIT = 230;
 const SPRAYED_PIXELS_PER_UNIT = 112;
 const STRIP = 64;
 const SURFACE_SHARE = 4;
+const EDGE = 8;
 
 const isFade = (c: ColorSpec): c is [string, string, number?, number?] => Array.isArray(c);
 
@@ -79,25 +88,29 @@ function keyOf(p: Piece): string {
 function cellOf(piece: Piece, sprays: Airbrush[]): Cell {
   const { spec, patch } = piece;
   const drawn = spec.paint || hasRelief(piece);
+  const edge = spec.side !== undefined && patch.edge !== undefined;
+  const extra = edge ? EDGE + PADDING * 2 : 0;
   if (!drawn && !sprays.length) {
     const strip = isFade(spec.c ?? 'a') || spec.bands || spec.glowAt;
-    const w = spec.side ? 24 : 8;
     const h = strip ? STRIP : 8;
-    return { kind: strip ? 'strip' : 'plain', w, h, piece, girth: 1, length: 1, sprays, split: false };
+    return { kind: strip ? 'strip' : 'plain', w: 8 + extra, h, piece, girth: 1, length: 1, sprays, split: false, edge };
   }
   const { girth, length } = patch.size();
   const density = spec.density ?? (drawn ? PIXELS_PER_UNIT : SPRAYED_PIXELS_PER_UNIT);
   const fit = (size: number, most: number) => clamp(Math.round(size * density), 40, most);
   const split = sprays.length > 0 && patch.backFrom !== undefined;
   const w = fit(girth, 720);
-  return { kind: 'picture', w: split ? w * 2 + PADDING * 2 : w, h: fit(length, 560), piece, girth, length, sprays, split };
+  const width = (split ? w * 2 + PADDING * 2 : w) + extra;
+  return { kind: 'picture', w: width, h: fit(length, 560), piece, girth, length, sprays, split, edge };
 }
 
-/** The part of a place that holds the front (or only) picture or the one of the back. */
-function areaOf(cell: Cell, at: Placed, back = false): Placed {
-  if (!cell.split) return at;
-  const w = Math.floor(at.w / 2) - PADDING;
-  return { x: back ? at.x + at.w - w : at.x, y: at.y, w, h: at.h };
+/** The part of a place that holds the front (or only) picture, the one of the back or the colour of the edge. */
+function areaOf(cell: Cell, at: Placed, area: Zone['area'] = 'front'): Placed {
+  if (area === 'edge' && cell.edge) return { x: at.x + at.w - EDGE, y: at.y, w: EDGE, h: at.h };
+  const wide = cell.edge ? at.w - EDGE - PADDING * 2 : at.w;
+  if (!cell.split) return { ...at, w: wide };
+  const w = Math.floor(wide / 2) - PADDING;
+  return { x: area === 'back' ? at.x + wide - w : at.x, y: at.y, w, h: at.h };
 }
 
 function paintArea(ctx: Canvas2d, cell: Cell, at: Placed, color: ColorLookup): void {
@@ -120,9 +133,6 @@ function paintArea(ctx: Canvas2d, cell: Cell, at: Placed, color: ColorLookup): v
   }
   if (cell.kind === 'picture') {
     paintLayers(new Pen(ctx, at.w, at.h, cell.girth, cell.length, color), undefined, piece.spec.paint ?? []);
-  } else if (piece.spec.side) {
-    ctx.fillStyle = css(color(piece.spec.side));
-    ctx.fillRect(at.w / 2, -PADDING, at.w, at.h + PADDING * 2);
   }
   ctx.restore();
 }
@@ -130,7 +140,12 @@ function paintArea(ctx: Canvas2d, cell: Cell, at: Placed, color: ColorLookup): v
 function paintCell(ctx: Canvas2d, cell: Cell, at: Placed, color: ColorLookup): void {
   const front = areaOf(cell, at);
   paintArea(ctx, cell, front, color);
-  if (cell.split) paintArea(ctx, cell, areaOf(cell, at, true), color);
+  if (cell.split) paintArea(ctx, cell, areaOf(cell, at, 'back'), color);
+  if (cell.edge && cell.piece.spec.side) {
+    const { x, y, w, h } = areaOf(cell, at, 'edge');
+    ctx.fillStyle = css(color(cell.piece.spec.side));
+    ctx.fillRect(x - PADDING, y - PADDING, w + PADDING * 2, h + PADDING * 2);
+  }
   for (const brush of cell.sprays) spray(ctx, front, cell.piece.patch, brush);
 }
 
@@ -236,7 +251,9 @@ export function bakeSkin(
     relief.fillRect(0, 0, width, height);
     for (const [i, cell] of cells.entries()) {
       if (cell.kind !== 'picture' || !hasRelief(cell.piece)) continue;
-      for (const back of cell.split ? [false, true] : [false]) carve(canvas, relief, cell, areaOf(cell, places[i], back));
+      for (const area of cell.split ? (['front', 'back'] as const) : (['front'] as const)) {
+        carve(canvas, relief, cell, areaOf(cell, places[i], area));
+      }
     }
   }
 
@@ -264,26 +281,30 @@ export function bakeSkin(
     relief,
     glow,
     scale: packing.scale,
-    seam: (piece) => (cells[cellIndex.get(piece) as number].split ? piece.patch.backFrom : undefined),
-    uv(piece, column, row, back) {
+    zones(piece) {
+      const { split, edge } = cells[cellIndex.get(piece) as number];
+      const { backFrom, edge: rim } = piece.patch;
+      if (edge && rim) return [...FRONT, { from: rim[0], area: 'edge' }, { from: rim[1], area: 'back' }];
+      return split && backFrom ? [...FRONT, { from: backFrom, area: 'back' }] : FRONT;
+    },
+    uv(piece, column, row, area) {
       const index = cellIndex.get(piece) as number;
       const cell = cells[index];
-      const at = areaOf(cell, places[index], back);
+      const at = areaOf(cell, places[index], area);
       const { patch, spec } = piece;
       const k = row * patch.columns + column;
       const u = patch.uvs[k * 2];
       const v = patch.uvs[k * 2 + 1];
       let x: number;
       let y: number;
-      if (cell.kind === 'picture') {
+      if (cell.kind === 'picture' && area !== 'edge') {
         x = at.x + 0.5 + u * (at.w - 1);
         y = at.y + 0.5 + (1 - v) * (at.h - 1);
       } else {
         // a tiny but real spread, because the engine derives tangents from it
         const depth = patch.vs[row];
-        const edge = spec.side && patch.planar && depth > 0.2 && depth < 0.8;
-        x = at.x + at.w * (spec.side ? (edge ? 0.75 : 0.25) : 0.5) + (patch.us[column] - 0.5) * 2;
-        if (cell.kind === 'plain') y = at.y + at.h / 2 - (depth - 0.5) * 2;
+        x = at.x + at.w / 2 + (patch.us[column] - 0.5) * 2;
+        if (cell.kind === 'plain' || area === 'edge') y = at.y + at.h / 2 - (depth - 0.5) * 2;
         else {
           const t = spec.bands ? depth : v;
           // rows are doubled at a ring: each keeps to its own side of the border

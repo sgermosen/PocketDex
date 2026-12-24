@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Party } from '../src/state/party/store.ts';
 import { createParty } from '../src/state/party/store.ts';
 
-const matchWith = (...players: string[]): Match => ({ lanes: players.map((playerId) => ({ playerId })) }) as unknown as Match;
+const matchWith = (...players: string[]): Match =>
+  ({ lanes: players.map((playerId) => ({ playerId })) }) as unknown as Match;
 
 describe('playing together', () => {
   let party: Party;
@@ -16,7 +17,13 @@ describe('playing together', () => {
     sent = [];
     time = 1_000_000;
     party = createParty({
-      realtime: () => ({ connect: () => undefined, close: () => undefined, send: (m) => void sent.push(m), listen: () => () => undefined, state: () => 'open' }),
+      realtime: () => ({
+        connect: () => undefined,
+        close: () => undefined,
+        send: (m) => void sent.push(m),
+        listen: () => () => undefined,
+        state: () => 'open',
+      }),
       clock: () => ({ now: () => time, tz: () => 0 }),
       playerId: () => 'me',
     });

@@ -1,5 +1,5 @@
 /** Closed outlines as flat lists without a repeated last point. Counter-clockwise outlines have a positive area. */
-import { crossing } from './lines.ts';
+import { crossing, hypot } from './lines.ts';
 
 export function signedArea(ring: readonly number[]): number {
   let sum = 0;
@@ -66,10 +66,14 @@ export function tidyRing(ring: readonly number[], tolerance = 0.05): number[] {
     const apart: number[] = [];
     for (let i = 0; i < p.length; i += 2) {
       const n = apart.length;
-      if (n && Math.hypot(p[i]! - apart[n - 2]!, p[i + 1]! - apart[n - 1]!) <= tolerance) continue;
+      if (n && hypot(p[i]! - apart[n - 2]!, p[i + 1]! - apart[n - 1]!) <= tolerance) continue;
       apart.push(p[i]!, p[i + 1]!);
     }
-    while (apart.length > 2 && Math.hypot(apart[0]! - apart[apart.length - 2]!, apart[1]! - apart[apart.length - 1]!) <= tolerance) apart.length -= 2;
+    while (
+      apart.length > 2 &&
+      hypot(apart[0]! - apart[apart.length - 2]!, apart[1]! - apart[apart.length - 1]!) <= tolerance
+    )
+      apart.length -= 2;
     p = [];
     for (let i = 0; i < apart.length; i += 2) {
       const last = p.length ? p : apart;
@@ -77,7 +81,7 @@ export function tidyRing(ring: readonly number[], tolerance = 0.05): number[] {
       const ay = last[last.length - 1]!;
       const cx = apart[(i + 2) % apart.length]!;
       const cy = apart[(i + 3) % apart.length]!;
-      const ac = Math.hypot(cx - ax, cy - ay);
+      const ac = hypot(cx - ax, cy - ay);
       const off = ac > tolerance ? Math.abs((apart[i]! - ax) * (cy - ay) - (apart[i + 1]! - ay) * (cx - ax)) / ac : 0;
       if (off > tolerance) p.push(apart[i]!, apart[i + 1]!);
     }
@@ -138,7 +142,7 @@ export function orientedBox(ring: readonly number[]): OrientedBox {
   const hull = convexHull(ring);
   let best: OrientedBox | null = null;
   for (let i = 0, j = hull.length - 2; i < hull.length; j = i, i += 2) {
-    const l = Math.hypot(hull[i]! - hull[j]!, hull[i + 1]! - hull[j + 1]!);
+    const l = hypot(hull[i]! - hull[j]!, hull[i + 1]! - hull[j + 1]!);
     if (l < 1e-6) continue;
     const ux = (hull[i]! - hull[j]!) / l;
     const uy = (hull[i + 1]! - hull[j + 1]!) / l;
@@ -160,7 +164,8 @@ export function orientedBox(ring: readonly number[]): OrientedBox {
     const u = (u0 + u1) / 2;
     const v = (v0 + v1) / 2;
     const centre = { cx: u * ux - v * uy, cy: u * uy + v * ux };
-    best = halfU >= halfV ? { ...centre, ux, uy, halfU, halfV } : { ...centre, ux: -uy, uy: ux, halfU: halfV, halfV: halfU };
+    best =
+      halfU >= halfV ? { ...centre, ux, uy, halfU, halfV } : { ...centre, ux: -uy, uy: ux, halfU: halfV, halfV: halfU };
   }
   return best ?? { cx: ring[0] ?? 0, cy: ring[1] ?? 0, ux: 1, uy: 0, halfU: 0, halfV: 0 };
 }

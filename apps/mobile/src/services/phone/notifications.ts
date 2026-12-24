@@ -1,4 +1,7 @@
 /** Reminders that the family set itself. Written and shown on this phone; there is no push service behind them. */
+
+import { createTranslator } from '@game/i18n';
+import type { NotificationPermissionsStatus } from 'expo-notifications';
 import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
@@ -10,8 +13,6 @@ import {
   setNotificationChannelAsync,
   setNotificationHandler,
 } from 'expo-notifications';
-import type { NotificationPermissionsStatus } from 'expo-notifications';
-import { createTranslator } from '@game/i18n';
 import { Platform } from 'react-native';
 import type { NotificationService, Permission } from '../../contracts/services.ts';
 import { permissionOf } from './permission.ts';
@@ -22,7 +23,12 @@ const CHANNEL_NAME = createTranslator('en')('common.word.game');
 
 // whoever is playing right now needs no reminder to play
 setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  handleNotification: async () => ({
+    shouldShowBanner: false,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
 });
 
 /** iOS also has 'provisional': quiet notifications without a question. */
@@ -32,7 +38,11 @@ const read = (p: NotificationPermissionsStatus): Permission =>
 /** Android 13 shows its question only after a channel exists. */
 async function channel(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await setNotificationChannelAsync(CHANNEL, { name: CHANNEL_NAME, importance: AndroidImportance.DEFAULT, showBadge: false });
+  await setNotificationChannelAsync(CHANNEL, {
+    name: CHANNEL_NAME,
+    importance: AndroidImportance.DEFAULT,
+    showBadge: false,
+  });
 }
 
 export const notifications: NotificationService = {

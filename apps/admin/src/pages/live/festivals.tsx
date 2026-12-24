@@ -22,6 +22,9 @@ import type { PartProps } from './live.tsx';
 import { NewFestival } from './new-festival.tsx';
 import { t } from './texts.ts';
 
+const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2024, m, 1).toLocaleDateString('en', { month: 'short' }));
+const percentOf = (day: number, year: number): string => `${(day / daysInYear(year)) * 100}%`;
+
 const STATE_TONES: Record<FestivalState['kind'], BadgeTone> = {
   running: 'good',
   coming: 'plain',
@@ -98,8 +101,9 @@ export function Festivals({ live, edit, canEdit }: PartProps & { canEdit: boolea
             </div>
             <div className="year-months" aria-hidden="true">
               {monthStarts(year).map((day, m) => (
-                <span key={day} style={{ left: `${(day / daysInYear(year)) * 100}%` }}>
-                  {new Date(2024, m, 1).toLocaleDateString('en', { month: 'short' })}
+                <span key={day} style={{ left: percentOf(day, year) }}>
+                  {MONTHS[m]!.charAt(0)}
+                  <span>{MONTHS[m]!.slice(1)}</span>
                 </span>
               ))}
             </div>
@@ -108,6 +112,14 @@ export function Festivals({ live, edit, canEdit }: PartProps & { canEdit: boolea
             {rows.map((r) => row(r.festival, r.stretches))}
             {resting.map((f) => row(f, []))}
           </ul>
+          {year === thisYear && (
+            <div className="year-row year-foot" aria-hidden="true">
+              <span />
+              <div className="year-track">
+                <span style={{ left: percentOf(dayInYear(now, year) + 0.5, year) }}>{t.today}</span>
+              </div>
+            </div>
+          )}
         </div>
       </Card>
       {creating && (
@@ -148,9 +160,7 @@ function FestivalRow({
   onToggle: (on: boolean) => void;
 }) {
   const on = !live.disabledEvents.includes(festival.id);
-  const days = daysInYear(year);
   const today = dayInYear(now, year);
-  const percentOf = (day: number): string => `${(day / days) * 100}%`;
   const name = festival.name || festival.id;
   const last = stretches.at(-1);
   const changed =
@@ -163,16 +173,20 @@ function FestivalRow({
       </div>
       <div className="year-track">
         {monthStarts(year).map((day) => (
-          <span key={day} className="year-month" style={{ left: percentOf(day) }} />
+          <span key={day} className="year-month" style={{ left: percentOf(day, year) }} />
         ))}
-        {today >= 0 && today < days && (
-          <span className="year-today" style={{ left: percentOf(today + 0.5) }} title={t.today} />
+        {today >= 0 && today < daysInYear(year) && (
+          <span className="year-today" style={{ left: percentOf(today + 0.5, year) }} />
         )}
         {stretches.map((s) => (
           <span
             key={s.first}
             className="year-bar"
-            style={{ left: percentOf(s.first), width: percentOf(s.last - s.first + 1), ...barColors(festival) }}
+            style={{
+              left: percentOf(s.first, year),
+              width: percentOf(s.last - s.first + 1, year),
+              ...barColors(festival),
+            }}
           />
         ))}
         {!last && <span className="year-none">{t.notInYear}</span>}

@@ -174,8 +174,8 @@
 }
 
 .health-line {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   gap: 10px 26px;
 }
@@ -198,7 +198,6 @@
 
 .health-facts {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: 6px 24px;
 }
@@ -248,6 +247,22 @@
 
   .lead-row {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+
+  /* The state and its button above, all facts in one line below. */
+  .health-line {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .health-facts {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .today-line .push {
+    margin-inline-start: 0;
   }
 }
 

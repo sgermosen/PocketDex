@@ -97,7 +97,7 @@ export const crest = definePart({
     c: arg.fade('b', 'colour'),
     mat: finish,
   },
-  example: { turn: 24 },
+  example: {},
   make({ kind, n, size, from, to, turn, c, mat }) {
     return range(n).map((i): PartSpec => {
       const t = n > 1 ? i / (n - 1) : 0.4;

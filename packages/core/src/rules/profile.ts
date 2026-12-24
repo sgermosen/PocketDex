@@ -99,8 +99,12 @@ export function safetyUpdate(g: Engine, cmd: CommandOf<'safety.update'>): void {
     if (cmd.patch[key] !== undefined) finite(cmd.patch[key], key);
   }
   const merged = clampSafety({ ...s.safety, ...cmd.patch, modes: { ...s.safety.modes, ...cmd.patch.modes } });
-  // live GPS is for grown-ups only: store rules and our own promise
+  // the live map is for grown-ups only: store rules and our own promise
   if (s.profile.ageBand !== 'adult') merged.modes.gps = false;
+  // tapping "Grown-up" at the start is no proof; an account with a confirmed address is a much better one
+  if (merged.modes.gps && !s.safety.modes.gps && !g.ctx.confirmed) {
+    fail('forbidden', 'The live map needs a family account with a confirmed address');
+  }
   if (!merged.modes.steps && !merged.modes.gps) merged.modes.stroll = true;
   s.safety = merged;
 }

@@ -19,10 +19,25 @@ describe('an order', () => {
     expect(status).toBe(200);
     expect(body).toEqual({ orderId: expect.any(String), productId: storeProductId(offer.id), provider: 'google' });
     expect(await parent.ok('GET /v1/shop/orders')).toEqual([
-      { id: body.orderId, offerId: offer.id, forPlayerId: parent.id, price: { currency: 'real', cents: offer.cents }, status: 'created', createdAt: world.clock.now(), provider: 'google' },
+      {
+        id: body.orderId,
+        offerId: offer.id,
+        forPlayerId: parent.id,
+        price: { currency: 'real', cents: offer.cents },
+        status: 'created',
+        createdAt: world.clock.now(),
+        provider: 'google',
+      },
     ]);
     // a price from the phone is not even read
-    expect(await parent.send('POST', '/v1/shop/orders', { offerId: offer.id, forPlayerId: parent.id, provider: 'google', cents: 1 }, { needsProof: true })).toMatchObject({ status: 400, error: 'invalid' });
+    expect(
+      await parent.send(
+        'POST',
+        '/v1/shop/orders',
+        { offerId: offer.id, forPlayerId: parent.id, provider: 'google', cents: 1 },
+        { needsProof: true },
+      ),
+    ).toMatchObject({ status: 400, error: 'invalid' });
   });
 
   it('needs a verified grown-up who has switched purchases on', async () => {
@@ -60,7 +75,14 @@ describe('an order', () => {
     const shortcut = realOffer(world, (o) => !!o.shortcut);
     const [festival] = live.content.events;
     await live.save(
-      { ...live.config, flags: { ...live.config.flags, sellShortcuts: false }, offers: [{ ...pass(world), id: 'festival-pass', eventId: festival!.id }, { ...pass(world), id: 'expert-pass', minLevel: 20 }] },
+      {
+        ...live.config,
+        flags: { ...live.config.flags, sellShortcuts: false },
+        offers: [
+          { ...pass(world), id: 'festival-pass', eventId: festival!.id },
+          { ...pass(world), id: 'expert-pass', minLevel: 20 },
+        ],
+      },
       'editor@example.com',
     );
     for (const id of [shortcut.id, 'expert-pass']) expect(await order(parent, id)).toMatchObject(unavailable);
@@ -68,7 +90,10 @@ describe('an order', () => {
     const inside = Date.parse(`${'start' in window ? `2028-${window.start}` : window.from}T12:00:00Z`);
     const now = world.clock.now();
     expect(await order(parent, 'festival-pass')).toMatchObject(unavailable);
-    await live.save({ ...live.config, flags: { ...live.config.flags, sellShortcuts: true }, offers: [] }, 'editor@example.com');
+    await live.save(
+      { ...live.config, flags: { ...live.config.flags, sellShortcuts: true }, offers: [] },
+      'editor@example.com',
+    );
     expect((await order(parent, shortcut.id)).status).toBe(200);
     expect(inside).toBeGreaterThan(now);
   });
@@ -97,7 +122,10 @@ describe('an order', () => {
     const second = await order(parent, offer.id);
     expect(second.status).toBe(200);
     const list = await parent.ok('GET /v1/shop/orders');
-    expect(Object.fromEntries(list.map((o) => [o.id, o.status]))).toEqual({ [first.body.orderId]: 'expired', [second.body.orderId]: 'created' });
+    expect(Object.fromEntries(list.map((o) => [o.id, o.status]))).toEqual({
+      [first.body.orderId]: 'expired',
+      [second.body.orderId]: 'created',
+    });
   });
 });
 
@@ -107,7 +135,10 @@ describe('the monthly limit', () => {
     const kid = await world.kid(parent);
     const offer = pass(world);
     const limit = offer.cents * 2 + 1;
-    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { monthlyCapCents: limit } });
+    await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: parent.id },
+      body: { monthlyCapCents: limit },
+    });
     // the first of a month, so that nothing in this test crosses its end
     world.clock.set(Date.UTC(2027, 5, 1, 9));
     expect((await buy(world, parent, offer.id)).answer.status).toBe(200);
@@ -123,10 +154,15 @@ describe('the monthly limit', () => {
 
   it('holds when many orders arrive at once', async () => {
     const parent = await buyer(world);
-    const offers = world.services.live.content.offers.filter((o) => o.price.currency === 'real' && !o.minLevel && !o.eventId);
+    const offers = world.services.live.content.offers.filter(
+      (o) => o.price.currency === 'real' && !o.minLevel && !o.eventId,
+    );
     const cap = 1000;
     const answers = await Promise.all([...offers, ...offers].map((o) => order(parent, o.id)));
-    const [row] = await world.db.query<{ cents: number }>("SELECT sum(price_cents) AS cents FROM orders WHERE ordered_by = $1 AND status = 'created'", [parent.id]);
+    const [row] = await world.db.query<{ cents: number }>(
+      "SELECT sum(price_cents) AS cents FROM orders WHERE ordered_by = $1 AND status = 'created'",
+      [parent.id],
+    );
     expect(answers.some((a) => a.error === 'monthlyCap')).toBe(true);
     expect(row!.cents).toBeLessThanOrEqual(cap);
   });
@@ -134,7 +170,10 @@ describe('the monthly limit', () => {
   it('gives money back to the month after a refund', async () => {
     const parent = await buyer(world);
     const offer = pass(world);
-    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { monthlyCapCents: offer.cents } });
+    await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: parent.id },
+      body: { monthlyCapCents: offer.cents },
+    });
     const { id } = await buy(world, parent, offer.id);
     expect(await order(parent, offer.id)).toMatchObject({ error: 'monthlyCap' });
     await world.services.settlement.refund(id, 'asked by the family');
@@ -146,8 +185,14 @@ describe('the sandbox store of developers', () => {
   it('approves and declines', async () => {
     const parent = await buyer(world);
     const { body } = await order(parent, outfit(world).id, parent.id, 'sandbox');
-    expect(await confirm(parent, body.orderId, { provider: 'sandbox', decision: 'decline' })).toMatchObject({ status: 422, error: 'receiptRefused' });
+    expect(await confirm(parent, body.orderId, { provider: 'sandbox', decision: 'decline' })).toMatchObject({
+      status: 422,
+      error: 'receiptRefused',
+    });
     const again = await order(parent, outfit(world).id, parent.id, 'sandbox');
-    expect(await confirm(parent, again.body.orderId, { provider: 'sandbox', decision: 'approve' })).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
+    expect(await confirm(parent, again.body.orderId, { provider: 'sandbox', decision: 'approve' })).toMatchObject({
+      status: 200,
+      body: { order: { status: 'granted' } },
+    });
   });
 });

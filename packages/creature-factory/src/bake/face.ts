@@ -2,10 +2,11 @@ import type { Assembly, Piece } from '../assemble.ts';
 import { add, normalize, type Vec3 } from '../geometry/math.ts';
 import type { Patch } from '../geometry/patch.ts';
 import { raycast, sticker } from '../geometry/surface.ts';
+import type { FaceMeasures } from '../kit/fit.ts';
 import type { FaceSpec, StickerSpec } from '../look/types.ts';
 import type { ColorLookup, Rgb } from '../paint/color.ts';
 import { css } from '../paint/color.ts';
-import { drawEye, type EyeArt, type EyeFrame, socketOf } from '../paint/eyes.ts';
+import { drawEye, type EyeArt, type EyeFrame, type Socket, socketOf } from '../paint/eyes.ts';
 import { CHEEK, drawCheekMarks, drawMouth } from '../paint/mouths.ts';
 import { paintLayers } from '../paint/patterns.ts';
 import { type Canvas2d, Pen } from '../paint/pen.ts';
@@ -25,16 +26,20 @@ export interface Decal {
   window: number[];
 }
 
+/** Everything of all faces that rides on the same bone. */
+export interface FaceGroup {
+  bone: string;
+  /** The pieces of every expression; positions are the same, only the windows differ. */
+  expressions: Map<Expression, Decal[]>;
+}
+
 export interface FaceSheet {
   texture: Canvas2d;
-  /** The pieces of every expression; positions are the same, only the windows differ. */
-  faces?: Map<Expression, Decal[]>;
+  groups: FaceGroup[];
   /** Always visible: freckles and free stickers. */
   decals: Decal[];
   /** Soft paint for the skin: blush and the shade around the eyes. */
   brushes: Airbrush[];
-  /** The part that carries the face. */
-  host?: Piece;
 }
 
 const EYES_OF: Record<Expression, EyeFrame> = {
@@ -98,8 +103,12 @@ class Sheet {
   }
 }
 
-function eyeArt(assembly: Assembly, face: FaceSpec, color: ColorLookup): EyeArt & { size: number; dy: number } {
-  const { size } = assembly.fit.face;
+function eyeArt(
+  assembly: Assembly,
+  { size }: FaceMeasures,
+  face: FaceSpec,
+  color: ColorLookup,
+): EyeArt & { size: number; dy: number } {
   const eye = { kind: 'oval', size, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
   const hostColour = assembly.piecesOf([face.on ?? 'body'].flat()[0]).at(-1)?.spec.c ?? 'a';
   const skin = face.skin ?? (Array.isArray(hostColour) ? hostColour[1] : hostColour);
@@ -115,18 +124,21 @@ function eyeArt(assembly: Assembly, face: FaceSpec, color: ColorLookup): EyeArt 
   };
 }
 
-type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean };
+type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean; role?: 'eye' | 'mouth' };
 
 /** Eyes sit at x = +-gap/2 and are projected onto the skin, then lifted into shallow glass domes. */
 function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet: Sheet, names: readonly Expression[]) {
   const ids = [face.on ?? 'body'].flat();
-  const { eyesApart } = assembly.fit;
+  const fit = face === assembly.look.face ? assembly.fit : assembly.fitOf(face);
+  const { eyesApart } = fit;
   const eyeHosts = eyesApart ? ids.slice(0, 1) : ids;
   const skinHosts = eyesApart ? (ids.length > 1 ? ids.slice(1) : ['body']) : ids;
-  const art = eyeArt(assembly, face, color);
+  const art = eyeArt(assembly, fit.face, face, color);
   const { size } = art;
+  // faces that look the same share their pictures
+  const look = JSON.stringify([art, face.tongue, face.line]);
   const given = typeof face.eye === 'object' ? face.eye : {};
-  const { x: middle, y: height, gap, mouthY, mouthSize: natural } = assembly.fit.face;
+  const { x: middle, y: height, gap, mouthY, mouthSize: natural } = fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
   const tongue: Rgb = color(face.tongue ?? '#f0838c');
   const turned = ((face.roll ?? 0) * Math.PI) / 180;
@@ -182,16 +194,16 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
         // strokes without highlights are painted once and mirrored
         const shared = MIRRORED.includes(frame);
         const drawn = shared ? 1 : side;
-        const job = sheet.add(`eye ${frame} ${drawn}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
+        const job = sheet.add(`eye ${frame} ${drawn} ${look}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
           drawEye(c, w, h, frame, drawn, art),
         );
-        return { patch, host, job, flip: shared && side < 0 };
+        return { patch, host, job, flip: shared && side < 0, role: 'eye' };
       });
       if (mouth) {
-        const job = sheet.add(`mouth ${mouths[name]}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
+        const job = sheet.add(`mouth ${mouths[name]} ${look}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
           drawMouth(c, w, h, mouths[name], { ink: art.ink, tongue, line: face.line }),
         );
-        parts.push({ ...mouth, job });
+        parts.push({ ...mouth, job, role: 'mouth' });
       }
       return [name, parts] as const;
     }),
@@ -199,10 +211,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
 
   const hosts = [...new Set([...eyeHosts, ...skinHosts])].flatMap((id) => assembly.piecesOf(id));
   const socket = socketOf(art);
-  const reach = (socket.radius * span) / 2;
-  const brushes = eyes.map(({ patch }) =>
-    airbrush(patch, { hosts, rx: reach, ry: reach, color: socket.color, stops: socket.stops }),
-  );
+  const brushes = (socket ? eyes : []).map(({ patch }) => {
+    const { radius, color: shadow, stops } = socket as Socket;
+    const reach = (radius * span) / 2;
+    return airbrush(patch, { hosts, rx: reach, ry: reach, color: shadow, stops });
+  });
   const marks: Pending[] = [];
   if (face.blush !== false) {
     const tint = color(face.blush ?? '#ff9d92');
@@ -215,11 +228,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       const place = at(skinHosts, side * x, low, { w, h, lift: 0.004, res: 5, hug: 0.8 });
       brushes.push(airbrush(place.patch, { hosts, rx: w / 2, ry: h / 2, color: tint, stops: CHEEK }));
       if (kind === 'soft') continue;
-      const job = sheet.add('cheek', 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
+      const job = sheet.add(`cheek ${kind} ${tint}`, 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
       marks.push({ ...place, job, flip: side < 0 });
     }
   }
-  return { faces, marks, brushes, host: assembly.piecesOf(skinHosts[0])[0] };
+  return { faces, marks, brushes };
 }
 
 function planSticker(assembly: Assembly, s: StickerSpec, color: ColorLookup, sheet: Sheet, index: number): Pending {
@@ -277,29 +290,50 @@ function planShine(assembly: Assembly, glass: readonly Piece[], sheet: Sheet): P
   });
 }
 
+/** Where eyes and mouths lie, without painting them: for the checker. */
+export function facePatches(assembly: Assembly, color: ColorLookup): { role: string; patch: Patch }[] {
+  const { face, faces = [] } = assembly.look;
+  return [...(face ? [face] : []), ...faces].flatMap((f) =>
+    (planFace(assembly, f, color, new Sheet(), ['open']).faces.get('open') ?? []).map(({ role = '', patch }) => ({
+      role,
+      patch,
+    })),
+  );
+}
+
 export function bakeFace(
   assembly: Assembly,
   color: ColorLookup,
   largest: number,
   names: readonly Expression[] = EXPRESSIONS,
 ): FaceSheet | null {
-  const { face, stickers = [] } = assembly.look;
+  const { face, faces: more = [], stickers = [] } = assembly.look;
   const glass = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
   if (!face && !stickers.length && !glass.length) return null;
   const sheet = new Sheet();
-  const plan = face ? planFace(assembly, face, color, sheet, names) : undefined;
+  const plans = [...(face ? [face] : []), ...more].map((f) => planFace(assembly, f, color, sheet, names));
   const always = [
-    ...(plan?.marks ?? []),
+    ...plans.flatMap((plan) => plan.marks),
     ...stickers.map((s, i) => planSticker(assembly, s, color, sheet, i)),
     ...planShine(assembly, glass, sheet),
   ];
   const { texture, window } = sheet.paint(largest);
   const finished = ({ patch, host, job, flip }: Pending): Decal => ({ patch, host, window: window(job, flip) });
+  const groups = new Map<string, FaceGroup>();
+  for (const plan of plans) {
+    for (const [name, parts] of plan.faces) {
+      for (const part of parts) {
+        const bone = part.host.bone ?? 'head';
+        const group = groups.get(bone) ?? { bone, expressions: new Map() };
+        groups.set(bone, group);
+        group.expressions.set(name, [...(group.expressions.get(name) ?? []), finished(part)]);
+      }
+    }
+  }
   return {
     texture,
-    host: plan?.host,
-    brushes: plan?.brushes ?? [],
+    groups: [...groups.values()],
+    brushes: plans.flatMap((plan) => plan.brushes),
     decals: always.map(finished),
-    ...(plan ? { faces: new Map([...plan.faces].map(([name, parts]) => [name, parts.map(finished)])) } : {}),
   };
 }

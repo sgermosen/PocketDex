@@ -37,12 +37,11 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
   const quality = useQuality();
   const realm = realmOf(scene.realm);
   const theme = themeOf(scene.realm);
-  const mood = useMemo(() => miniature(theme, scene.realm), [theme, scene.realm]);
   const height = stageHeight(creature);
-  useShot(
-    { target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance: useFit(1.35 * height, 1.45 * height, 36, 0.8), fov: 36 },
-    { yaw: 40, pitch: [4, 30], zoom: [0.72, 1.25] },
-  );
+  const distance = useFit(1.35 * height, 1.45 * height, 36, 0.8);
+  useShot({ target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance, fov: 36 }, { yaw: 40, pitch: [4, 30], zoom: [0.72, 1.25] });
+  const clear = Math.round(distance + 1.5);
+  const mood = useMemo(() => miniature(theme, scene.realm, { clear }), [theme, scene.realm, clear]);
 
   const [gone, setGone] = useState(false);
   const [hero] = useState(() => createHeroLight('heroA', creature.prismatic === true));

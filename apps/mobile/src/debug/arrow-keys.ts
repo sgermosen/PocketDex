@@ -13,8 +13,14 @@ export function useArrowKeys(keys: ArrowKeys): void {
   const now = useRef(keys);
   now.current = keys;
   useEffect(() => {
-    const names: Record<string, 'up' | 'down' | 'left' | 'right'> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-    const typing = (e: KeyboardEvent): boolean => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+    const names: Record<string, 'up' | 'down' | 'left' | 'right'> = {
+      ArrowUp: 'up',
+      ArrowDown: 'down',
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+    };
+    const typing = (e: KeyboardEvent): boolean =>
+      e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     const down = (e: KeyboardEvent): void => {
       const name = names[e.key];
       if (!name || typing(e)) return;

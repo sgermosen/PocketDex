@@ -100,7 +100,7 @@ const schemas = {
   'pot.open': object('pot.open', { pot: count }),
   'item.use': object('item.use', { item: id, guest: id.optional() }),
   'quest.claim': object('quest.claim', { id }),
-  'quest.dailyBonus': object('quest.dailyBonus', {}),
+  'quest.swap': object('quest.swap', { id }),
   'stage.bonus': object('stage.bonus', { stage: id }),
   'realm.select': object('realm.select', { realm: id }),
   'realm.introSeen': object('realm.introSeen', { realm: id }),

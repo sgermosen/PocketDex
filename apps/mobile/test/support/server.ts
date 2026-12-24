@@ -3,7 +3,15 @@
  * command ids are never run twice, and the full state comes back when phone and server do not agree.
  */
 import { contentWith } from '@game/content';
-import type { GameErrorCode, LiveConfig, PlayerResponse, PlayerState, RouteId, SyncRequest, SyncResponse } from '@game/core';
+import type {
+  GameErrorCode,
+  LiveConfig,
+  PlayerResponse,
+  PlayerState,
+  RouteId,
+  SyncRequest,
+  SyncResponse,
+} from '@game/core';
 import { DEFAULT_LIVE, execute, isSystemCommand, newPlayer } from '@game/core';
 import type { NetService } from '../../src/contracts/services.ts';
 import { NetError } from '../../src/contracts/services.ts';
@@ -33,7 +41,10 @@ export class PretendServer {
   private isOnline = true;
 
   constructor(id = 'player-1', now = Date.parse('2026-10-14T08:00:00Z')) {
-    this.state = { ...newPlayer(contentWith(this.live), { id, now, guest: false }), seeds: { '2026-10-14': 7, '2026-10-15': 8 } };
+    this.state = {
+      ...newPlayer(contentWith(this.live), { id, now, guest: false }),
+      seeds: { '2026-10-14': 7, '2026-10-15': 8 },
+    };
   }
 
   get online(): boolean {
@@ -62,7 +73,9 @@ export class PretendServer {
   }
   /** Types of all commands that arrived, request by request. */
   get letters(): string[][] {
-    return this.requests.filter((r) => r.route === 'POST /v1/player/sync').map((r) => (r.body as SyncRequest).commands.map((c) => c.cmd.type));
+    return this.requests
+      .filter((r) => r.route === 'POST /v1/player/sync')
+      .map((r) => (r.body as SyncRequest).commands.map((c) => c.cmd.type));
   }
 
   private async answer(route: RouteId, options: Options): Promise<unknown> {
@@ -104,7 +117,13 @@ export class PretendServer {
     if (this.imported) throw new NetError('alreadyImported', '', 409);
     if (!save.guest) throw new NetError('importRefused', '', 409);
     this.imported = true;
-    this.state = { ...save, id: this.state.id, guest: false, seeds: this.state.seeds, wallet: { ...save.wallet, buttons: Math.min(save.wallet.buttons, 1_000) } };
+    this.state = {
+      ...save,
+      id: this.state.id,
+      guest: false,
+      seeds: this.state.seeds,
+      wallet: { ...save.wallet, buttons: Math.min(save.wallet.buttons, 1_000) },
+    };
     this.rev++;
     return this.view();
   }

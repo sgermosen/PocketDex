@@ -40,8 +40,8 @@ export const BALANCE = {
     /** Step length by age band, metres. */
     strideM: { little: 0.42, kid: 0.55, tween: 0.64, adult: 0.74 } satisfies Record<AgeBand, number>,
     strollSpeedMs: 2.2,
-    /** Stand still to play: encounters open only below this speed. */
-    playBelowKmh: 3,
+    /** Stand still to play: encounters open only below this speed. A small child at a stroll makes 2.5 km/h. */
+    playBelowKmh: 1.5,
   },
 
   light: {
@@ -51,9 +51,8 @@ export const BALANCE = {
     capPer5Levels: 2,
     passCapBonus: 10,
     metersPerLight: 100,
-    /** A new day never starts with less than this. Not a reward for coming back: it does not add up. */
-    sunrise: 6,
-    handshake: 4,
+    /** For two people who set out together. Nothing is given for a new day: Light comes from walking and from each other. */
+    handshake: 6,
     cost: perRarity(1, 1, 2, 2, 3),
   },
 
@@ -167,10 +166,15 @@ export const BALANCE = {
   creature: {
     maxLevel: 30,
     statPerLevel: 0.055,
-    levelThread: (level: number): number => Math.round(20 * 1.14 ** (level - 1)),
-    levelButtons: (level: number): number => Math.round(15 * 1.12 ** (level - 1)),
-    /** Love points needed for each full heart. */
-    hearts: [60, 160, 320, 560, 900],
+    /**
+     * A straight line: a team of three grows by about four levels per globe, a little faster than the guests of the
+     * Cheer-Offs. With a curve the first globes were too easy and the last levels out of reach.
+     */
+    levelThread: (level: number): number => 20 + 18 * (level - 1),
+    /** The main thing that a normal week is spent on. A fifth of the income is left for wishes. */
+    levelButtons: (level: number): number => 28 + 25 * (level - 1),
+    /** Love points needed for each full heart. The second one takes two outings, and with it comes the first Glow-Up. */
+    hearts: [60, 240, 450, 720, 1050],
     lovePer100mBuddy: 6,
     loveFeed: 12,
     loveFavourite: 25,
@@ -219,7 +223,8 @@ export const BALANCE = {
     campfireButtons: 40,
     campfireTogetherButtons: 25,
     levelButtons: 60,
-    dailyBonus: { buttons: 40, thread: 40 },
+    /** For every third quest of one's own. */
+    buttonCard: { buttons: 40, thread: 40 },
     /** For three stars, when the stage names nothing better. */
     stageBonusThread: 60,
     /** Thank-you for helping with somebody else's Cheer-Off. */
@@ -231,10 +236,12 @@ export const BALANCE = {
   start: { buttons: 50, thread: 40 },
 
   quests: {
-    /** Walking goals fit the legs. The weekly family quest is the same for everybody. */
+    /** Walking goals fit the legs. The family quest is the same for everybody. */
     walkFactor: { little: 0.5, kid: 0.8, tween: 1, adult: 1.2 } satisfies Record<AgeBand, number>,
     walkStepM: 50,
-    /** Brumigos of a normal outing. A daily quest is only offered when one outing is likely to be enough. */
+    /** Quests of one's own that fill a button card. */
+    stitchesPerCard: 3,
+    /** Brumigos of a normal outing. A quest is only offered when one outing is likely to be enough. */
     metPerOuting: 6,
     /** Matching Brumigos expected in one outing for each one that is asked for. */
     fairOdds: 0.9,
@@ -242,7 +249,7 @@ export const BALANCE = {
 
   garden: { startPots: 1, maxPots: 4, meters: { common: 800, uncommon: 1500, rare: 2500, epic: 4000 } },
 
-  /** Daily walking goals in metres per age band: easy, good, great. */
+  /** Walking goals in metres per age band. Three of them are one round, wherever the days begin and end. */
   walkGoals: {
     little: [300, 700, 1200],
     kid: [600, 1300, 2200],
@@ -251,6 +258,7 @@ export const BALANCE = {
   } satisfies Record<AgeBand, [number, number, number]>,
 
   limits: {
+    /** New faces a day without walking. Cloud Rides count too: money buys a choice, not one more. */
     strollPurifyPerDay: 6,
     strollMetersPerDay: 600,
     /** With the gentle setting the joystick counts fully up to this distance. */
@@ -269,7 +277,10 @@ export const BALANCE = {
     rideGuests: 3,
     /** An outing without a sign of life ends by itself, campfire included. */
     forgottenOutingHours: 3,
+    /** After this long only the day of a meeting is kept, not the hour at which a child was playing. */
+    exactTimesDays: 90,
     globeMovesPerDay: 3,
+    questSwapsPerDay: 3,
     /** Seeds of the day that a player keeps. */
     seedDays: 4,
     /** Long walks are counted in steps of this size, so that a phone in a pocket gets the same as one in the hand. */
@@ -346,7 +357,13 @@ export const BALANCE = {
     prickly: 0.5,
     /** Best share of a gust that a perfect hug takes away. */
     guardBest: 0.65,
-    foePower: 0.72,
+    /** A child with a little rhythm wins eight times out of ten against equals, and most guardians at the first try. */
+    foePower: 0.76,
+    /** Toughness of a guest counts fully for courage and with this exponent for its gusts. */
+    toughGlow: 0.35,
+    /** Every try leaves the others a little more moved, so that nobody is stuck at a Cheer-Off for ever. */
+    easierPerTry: 0.1,
+    easiest: 0.5,
     whirlEvery: 3,
     whirlPower: 1.6,
     snackHeal: 0.4,

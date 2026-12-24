@@ -27,6 +27,7 @@ const NEST_EGG = 100;
 export function atHome(p: ModelPlayer): void {
   collect(p);
   garden(p);
+  if (p.tidy) sendHome(p);
   // whoever has just opened a new stage has a look at what it asks for
   let looked: string | undefined;
   do {
@@ -53,9 +54,6 @@ export function rest(p: ModelPlayer): void {
 
 export function collect(p: ModelPlayer): void {
   for (const q of allQuests(p.state)) if (questDone(q) && !q.claimed) p.run({ type: 'quest.claim', id: q.id });
-  const { daily, dailyBonusClaimed } = p.state.quests;
-  const alone = daily.filter((q) => p.content.questById.get(q.id)?.tier !== 'together');
-  if (!dailyBonusClaimed && alone.length && alone.every((q) => q.claimed)) p.run({ type: 'quest.dailyBonus' });
   for (const [stage, x] of Object.entries(p.state.realms[p.state.realm]!.stages)) {
     if (x.stars === 3 && !x.bonusClaimed) p.run({ type: 'stage.bonus', stage });
   }
@@ -73,6 +71,17 @@ function garden(p: ModelPlayer): void {
   }
 }
 
+/** The two best of a kind stay. */
+function sendHome(p: ModelPlayer): void {
+  const kept = new Map<string, number>();
+  const uids = strongest(p).flatMap(({ uid, speciesId, bound, prismatic }) => {
+    const n = kept.get(speciesId) ?? 0;
+    kept.set(speciesId, n + 1);
+    return n < 2 || bound || prismatic || p.state.buddy === uid || p.state.team.includes(uid) ? [] : [uid];
+  });
+  if (uids.length) p.run({ type: 'creature.release', uids });
+}
+
 const strengthIn = (content: GameContent, c: Creature): number => strengthOf(content.speciesById.get(c.speciesId)!, c);
 const strongest = (p: ModelPlayer): Creature[] =>
   Object.values(p.state.creatures).sort((a, b) => strengthIn(p.content, b) - strengthIn(p.content, a));
@@ -81,7 +90,11 @@ const strongest = (p: ModelPlayer): Creature[] =>
 function nextToGlow(p: ModelPlayer): Creature | undefined {
   const missing = (c: Creature): number => {
     const g = p.species(c.speciesId).glowUp!;
-    return Math.max(0, C.hearts[g.hearts - 1]! - c.love) + (p.met(g.to) ? 500 : 0) + (g.item && !p.state.bag[g.item] ? 2000 : 0);
+    return (
+      Math.max(0, C.hearts[g.hearts - 1]! - c.love) +
+      (p.met(g.to) ? 500 : 0) +
+      (g.item && !p.state.bag[g.item] ? 2000 : 0)
+    );
   };
   return Object.values(p.state.creatures)
     .filter((c) => p.species(c.speciesId).glowUp)
@@ -109,7 +122,8 @@ function grow(p: ModelPlayer): void {
   for (const c of Object.values(p.state.creatures)) {
     const wishes = p.species(c.speciesId).glowUp;
     const wanted = wishes && (!p.met(wishes.to) || p.goals().some((o) => o.kind === 'glowup'));
-    if (wanted && glowUpCheck(p.state, c, p.content, p, true)?.ready) p.run({ type: 'creature.glowup', uid: c.uid, together: true });
+    if (wanted && glowUpCheck(p.state, c, p.content, p, true)?.ready)
+      p.run({ type: 'creature.glowup', uid: c.uid, together: true });
   }
   const next = nextToGlow(p);
   const glow = next && p.species(next.speciesId).glowUp!;
@@ -129,7 +143,8 @@ function grow(p: ModelPlayer): void {
   const asked = p.goals().some((o) => o.kind === 'levelup');
   const small = asked && Object.values(p.state.creatures).sort((a, b) => a.level - b.level)[0];
   if (small && small.level < levelLimit(p.state.level)) {
-    for (let i = 0; i < 2 && p.state.wallet.thread >= levelCost(small.level + i).thread; i++) p.run({ type: 'creature.level', uid: small.uid });
+    for (let i = 0; i < 2 && p.state.wallet.thread >= levelCost(small.level + i).thread; i++)
+      p.run({ type: 'creature.level', uid: small.uid });
   }
 }
 
@@ -139,7 +154,9 @@ function teamFor(p: ModelPlayer, def: MatchDef): string[] {
   const fit = (c: Creature): number => {
     const { element } = p.species(c.speciesId);
     const soft = foes.filter((f) => charmEffect(element, f) === 'soft').length;
-    const prickly = foes.filter((f) => charmEffect(element, f) === 'prickly' || charmEffect(f, element) === 'soft').length;
+    const prickly = foes.filter(
+      (f) => charmEffect(element, f) === 'prickly' || charmEffect(f, element) === 'soft',
+    ).length;
     return strengthIn(p.content, c) * (1 + 0.35 * soft - 0.15 * prickly);
   };
   return Object.values(p.state.creatures)
@@ -158,7 +175,11 @@ function cheer(p: ModelPlayer): boolean {
     if (!stage?.def.match || !matchOpen(p.state, stage.def, stage.progress)) return i > 0;
     const { def } = stage;
     const listens = !!p.diary.tries[def.id] || p.chance(p.habit.insight);
-    const team = listens ? teamFor(p, def.match!) : strongest(p).slice(0, C.teamSize).map((c) => c.uid);
+    const team = listens
+      ? teamFor(p, def.match!)
+      : strongest(p)
+          .slice(0, C.teamSize)
+          .map((c) => c.uid);
     p.run({ type: 'creature.team', uids: team });
     const setup = soloSetup(p.state, def.match!, def.id);
     let match = createMatch(setup, p.content);
@@ -175,7 +196,10 @@ function cheer(p: ModelPlayer): boolean {
 }
 
 const count = (p: ModelPlayer, kinds: readonly string[]): number =>
-  Object.entries(p.state.bag).reduce((n, [id, qty]) => n + (kinds.includes(p.content.itemById.get(id)!.kind) ? qty : 0), 0);
+  Object.entries(p.state.bag).reduce(
+    (n, [id, qty]) => n + (kinds.includes(p.content.itemById.get(id)!.kind) ? qty : 0),
+    0,
+  );
 
 function shop(p: ModelPlayer): void {
   const { content } = p;
@@ -198,7 +222,9 @@ function shop(p: ModelPlayer): void {
   }
   const wishes = onShelf.filter(
     (o) =>
-      (o.grants.some((g) => g.type === 'pot') && !(p.state.flags[`bought:${o.id}`] ?? 0) && p.state.pots.length < BALANCE.garden.maxPots) ||
+      (o.grants.some((g) => g.type === 'pot') &&
+        !(p.state.flags[`bought:${o.id}`] ?? 0) &&
+        p.state.pots.length < BALANCE.garden.maxPots) ||
       o.grants.some((g) => g.type === 'cosmetic' && !p.state.wardrobe.owned.includes(g.id)),
   );
   const wish = wishes.length && p.dice.pick(wishes);

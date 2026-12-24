@@ -1,29 +1,31 @@
 /** The question for an Overpass server: everything that osm/rules.ts can use, for one whole tile. */
 import type { Tile } from '../tile.ts';
 import { boundsOf } from '../tile.ts';
+import { BIG_ROADS, CLOSED_GROUND, GATES, PATHS, PATHS_FOR_OTHERS, SCHOOLS, STREETS, TRACKS } from './rules.ts';
 
 /** So that lines and areas do not end at the border of the tile. */
 const MARGIN_M = 100;
 export const QUERY_TIMEOUT_S = 60;
 
+/** The same words as in the rules, so that nothing they need is forgotten here. */
+const any = (words: string): string => words.replaceAll(' ', '|');
+
 const WAYS = [
-  '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|pedestrian|footway|path|steps|track|cycleway|bridleway|busway|bus_guideway|raceway|(motorway|trunk|primary|secondary|tertiary)_link)$"]',
-  '["railway"~"^(rail|light_rail|narrow_gauge|subway)$"]',
+  `["highway"~"^(${any([BIG_ROADS, STREETS, PATHS, PATHS_FOR_OTHERS].join(' '))})$"]`,
+  `["railway"~"^(${any(TRACKS)})$"]`,
   '["waterway"~"^(river|canal|stream)$"]',
   '["natural"="coastline"]',
 ];
 /** Closed ways and multipolygons. */
 const AREAS = [
   '["building"]',
-  '["natural"="water"]',
+  '["natural"~"^(water|wetland|mud)$"]',
   '["waterway"~"^(riverbank|dock)$"]',
-  '["landuse"~"^(reservoir|basin|recreation_ground|village_green|military|industrial|railway|construction|quarry|landfill|cemetery|farmyard|depot)$"]',
-  '["leisure"~"^(park|common|recreation_ground|garden|golf_course|shooting_ground)$"]',
-  '["military"]',
-  '["aeroway"="aerodrome"]',
-  '["power"~"^(plant|substation)$"]',
-  '["man_made"~"^(works|wastewater_plant)$"]',
-  '["amenity"~"^(school|kindergarten|childcare|prison|grave_yard|hospital|clinic|police|fire_station)$"]',
+  '["landuse"~"^(reservoir|basin|recreation_ground|village_green)$"]',
+  '["leisure"~"^(park|common|recreation_ground|garden)$"]',
+  ...Object.entries(CLOSED_GROUND).map(([key, words]) =>
+    words === true ? `["${key}"]` : `["${key}"~"(^|;)(${any(words)})(;|$)"]`,
+  ),
 ];
 /** Also single points. */
 const PLACES = [
@@ -31,6 +33,12 @@ const PLACES = [
   '["amenity"~"^(library|fountain)$"]',
   '["tourism"="museum"]',
   '["place"="square"]',
+];
+
+const POINTS = [
+  `["amenity"~"^(${any(SCHOOLS)})$"]`,
+  // a gate without a word about access is open to everybody
+  ...['access', 'foot', 'locked'].map((key) => `["barrier"~"^(${any(GATES)})$"]["${key}"]`),
 ];
 
 export function overpassQuery(tile: Tile): string {
@@ -41,6 +49,7 @@ export function overpassQuery(tile: Tile): string {
     ...WAYS.map((filter) => `way${filter};`),
     ...AREAS.flatMap((filter) => [`way${filter};`, `relation["type"="multipolygon"]${filter};`]),
     ...PLACES.map((filter) => `nwr${filter};`),
+    ...POINTS.map((filter) => `node${filter};`),
   ];
   return `[out:json][timeout:${QUERY_TIMEOUT_S}][bbox:${box}];\n(\n${lines.join('\n')}\n);\nout geom qt;\n`;
 }

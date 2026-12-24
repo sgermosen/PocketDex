@@ -16,10 +16,17 @@ describe('the live configuration', () => {
     world = await startWorld();
     const { live } = world.services;
     expect(live.config).toEqual(DEFAULT_LIVE);
-    expect(await live.save(doubled(live.config, 2), 'editor@example.com')).toMatchObject({ version: 1, multipliers: { xp: 2 } });
+    expect(await live.save(doubled(live.config, 2), 'editor@example.com')).toMatchObject({
+      version: 1,
+      multipliers: { xp: 2 },
+    });
     await live.save(doubled(live.config, 1.5), 'editor@example.com');
     expect(live.version).toBe(2);
-    expect(await world.db.query("SELECT version, config -> 'multipliers' ->> 'xp' AS xp, saved_by FROM live_config ORDER BY version")).toEqual([
+    expect(
+      await world.db.query(
+        "SELECT version, config -> 'multipliers' ->> 'xp' AS xp, saved_by FROM live_config ORDER BY version",
+      ),
+    ).toEqual([
       { version: 1, xp: '2', saved_by: 'editor@example.com' },
       { version: 2, xp: '1.5', saved_by: 'editor@example.com' },
     ]);
@@ -29,7 +36,10 @@ describe('the live configuration', () => {
     world = await startWorld();
     const { live } = world.services;
     const old = live.config;
-    const both = await Promise.allSettled([live.save(doubled(old, 2), 'a@example.com'), live.save(doubled(old, 3), 'b@example.com')]);
+    const both = await Promise.allSettled([
+      live.save(doubled(old, 2), 'a@example.com'),
+      live.save(doubled(old, 3), 'b@example.com'),
+    ]);
     expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
     await expect(live.save(doubled(old, 4), 'c@example.com')).rejects.toMatchObject({ code: 'conflict', status: 409 });
     expect(live.version).toBe(1);
@@ -39,15 +49,26 @@ describe('the live configuration', () => {
     world = await startWorld();
     const { live } = world.services;
     const [offer] = live.content.offers;
-    const broken: LiveConfig = { ...live.config, offers: { ...live.config.offers, [offer!.id]: { grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] } } } as LiveConfig;
+    const broken: LiveConfig = {
+      ...live.config,
+      offers: { ...live.config.offers, [offer!.id]: { grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] } },
+    } as LiveConfig;
     expect(live.check(broken).some((p) => p.level === 'error')).toBe(true);
-    await expect(live.save(broken, 'editor@example.com')).rejects.toMatchObject({ code: 'invalid', extra: { problems: expect.any(Array) } });
+    await expect(live.save(broken, 'editor@example.com')).rejects.toMatchObject({
+      code: 'invalid',
+      extra: { problems: expect.any(Array) },
+    });
     expect(live.version).toBe(0);
   });
 
   it('reaches the other processes of this server', async () => {
     world = await startWorld();
-    const process = () => buildApp(world.config, { db: world.db, adapters: { integrity: {}, stores: [], atlas: {}, mailer: {} } as never, logStream: { write: () => {} } });
+    const process = () =>
+      buildApp(world.config, {
+        db: world.db,
+        adapters: { integrity: {}, stores: [], atlas: {}, mailer: {} } as never,
+        logStream: { write: () => {} },
+      });
     const other = await process();
     try {
       await other.ready();

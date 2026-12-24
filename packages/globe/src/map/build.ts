@@ -1,17 +1,21 @@
 /** From region packs to the map of one globe. */
 import type { AtlasPack, Vec2 } from '@game/core';
-import { BALANCE, atlasPacks } from '@game/core';
-import type { GlobeMap, PlacedGlobe } from '../types.ts';
-import type { Joined } from './join.ts';
+import { atlasPacks, BALANCE } from '@game/core';
 import { uniteRings } from '../geometry/union.ts';
 import { settle } from '../placement.ts';
+import type { GlobeMap, PlacedGlobe } from '../types.ts';
 import { groundOf } from './ground.ts';
+import type { Joined } from './join.ts';
 import { joinPacks } from './join.ts';
 import { inventMeadow } from './meadow.ts';
 import { findPlaces } from './places.ts';
 
 /** The place on Earth does not matter for the meadow; the salt only gives it a shape. */
-const NOWHERE: PlacedGlobe = { center: { lat: 0, lng: 0 }, radiusM: BALANCE.reach.defaultGlobeM, salt: 'TWlyYWJyaWxsYSBtZWFkbw' };
+const NOWHERE: PlacedGlobe = {
+  center: { lat: 0, lng: 0 },
+  radiusM: BALANCE.reach.defaultGlobeM,
+  salt: 'TWlyYWJyaWxsYSBtZWFkbw',
+};
 
 /** With fewer places than this nobody would ever meet somebody: open sea, desert, or a pack without roads. */
 const MIN_PLACES = 8;
@@ -38,7 +42,11 @@ export function emptyGlobeMap(globe: PlacedGlobe = NOWHERE): GlobeMap {
   const settled = settle(globe);
   const joined = inventMeadow(settled);
   const unite = { radiusM: settled.radiusM, stepM: 2, closeM: 0, minAreaM2: 40 };
-  return finish(settled, { ...joined, parks: uniteRings(joined.parks, unite), water: uniteRings(joined.water, unite) }, true);
+  return finish(
+    settled,
+    { ...joined, parks: uniteRings(joined.parks, unite), water: uniteRings(joined.water, unite) },
+    true,
+  );
 }
 
 /** Ids of the region packs that this globe needs. */

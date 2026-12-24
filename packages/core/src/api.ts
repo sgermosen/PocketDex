@@ -3,7 +3,7 @@ import type { AgeBand, OfferId, Rarity, SpeciesId, StageId } from './ids.ts';
 import type { AvatarLook } from './look.ts';
 import type { Grant, LiveConfig, Objective, Price } from './content-types.ts';
 import type { Command, GameErrorCode } from './commands.ts';
-import type { Creature, PlayerState, SafetySettings } from './state.ts';
+import type { OfferedCreature, PlayerState, SafetySettings } from './state.ts';
 import type { Match, MatchAction, MatchEvent } from './match-types.ts';
 
 export const API_VERSION = 'v1';
@@ -297,8 +297,8 @@ export interface FriendInfo {
 
 export interface TradeInfo {
   id: string;
-  from: { playerId: string; nickname: string; offer: Creature; confirmed: boolean };
-  to: { playerId: string; nickname: string; offer: Creature | null; confirmed: boolean };
+  from: { playerId: string; nickname: string; offer: OfferedCreature; confirmed: boolean };
+  to: { playerId: string; nickname: string; offer: OfferedCreature | null; confirmed: boolean };
   wants?: SpeciesId;
   status: 'open' | 'answered' | 'waitingParent' | 'done' | 'cancelled' | 'expired';
   createdAt: number;
@@ -420,12 +420,16 @@ export interface SignedManifest {
 
 // ---------------------------------------------------------------- map atlas
 
+/**
+ * street, path: a child may walk there. major: big roads and the tracks of railways and trams. They are drawn, but
+ * nothing waits near them, and nothing calls a child from the other side.
+ */
 export type RoadClass = 'major' | 'street' | 'path';
 export type SpotKind = 'park' | 'playground' | 'plaza' | 'library' | 'fountain' | 'museum' | 'garden' | 'sport';
 
 /**
  * Region pack: simplified OpenStreetMap geometry for one web-mercator tile at zoom 12
- * (roughly 50-95 km2, so that asking for it does not reveal where a family lives).
+ * (95 km2 at the equator, 43 in Munich, 24 in Oslo, so that asking for it does not reveal where a family lives).
  * Downloaded once by a grown-up when the globe is placed, then kept on the device.
  */
 export interface AtlasPack {

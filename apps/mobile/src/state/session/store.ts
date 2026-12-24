@@ -3,12 +3,12 @@ import type { ApprovalInfo, FamilyInfo, MeResponse, SessionInfo } from '@game/co
 import { newProfile } from '@game/core';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
-import { NetError } from '../../contracts/services.ts';
 import type { LocalStorage, NetService } from '../../contracts/services.ts';
+import { NetError } from '../../contracts/services.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 import type { Attestation } from '../../services/net/attestation.ts';
 import type { SessionVault } from '../../services/session-vault.ts';
-import type { Game } from '../game/store.ts';
+import type { Game } from '../game/types.ts';
 
 const ME = 'me';
 
@@ -65,7 +65,10 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
   }
 
   /** What the server wants to see from a phone before it opens an account or a session. */
-  async function introduce(): Promise<{ deviceId: string; work?: NonNullable<Awaited<ReturnType<Attestation['work']>>> }> {
+  async function introduce(): Promise<{
+    deviceId: string;
+    work?: NonNullable<Awaited<ReturnType<Attestation['work']>>>;
+  }> {
     // a phone that cannot prove anything still gets in with a little work
     await attestation.attest().catch((error: unknown) => {
       if (error instanceof NetError && error.status === 0) throw error;
@@ -92,7 +95,12 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     }
     if (vault.current() !== mine) return;
     const family: FamilyInfo = reply.family;
-    const known: Known = { family, friendCode: reply.friendCode, emailVerified: reply.emailVerified, deleteAfter: reply.deleteAfter ?? null };
+    const known: Known = {
+      family,
+      friendCode: reply.friendCode,
+      emailVerified: reply.emailVerified,
+      deleteAfter: reply.deleteAfter ?? null,
+    };
     const { problem } = store.getState();
     store.setState({ ...known, problem: problem === 'importRefused' ? problem : null });
     await local().set(ME, known);
@@ -121,7 +129,9 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     async logout() {
       // whatever is still waiting belongs to the family and goes to the server first
       if (!store.getState().problem) await game.store.getState().syncNow();
-      await net().call('POST /v1/auth/logout').catch(() => undefined);
+      await net()
+        .call('POST /v1/auth/logout')
+        .catch(() => undefined);
       await vault.clear();
       await local().remove(ME);
       store.setState(NOBODY);

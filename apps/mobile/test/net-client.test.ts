@@ -35,7 +35,12 @@ describe('the door to the network', () => {
       timers: time,
       fetch: (url, init) =>
         new Promise((done, fail) => {
-          seen.push({ url, method: init.method!, headers: init.headers as Record<string, string>, body: (init.body as string | undefined) ?? '' });
+          seen.push({
+            url,
+            method: init.method!,
+            headers: init.headers as Record<string, string>,
+            body: (init.body as string | undefined) ?? '',
+          });
           // the last answer is repeated for ever
           const answer = answers.length > 1 ? answers.shift()! : answers[0]!;
           if (answer === 'offline') return fail(new TypeError('Network request failed'));
@@ -71,17 +76,30 @@ describe('the door to the network', () => {
     answers = [{ body: { rev: 1, results: [], liveVersion: 0 } }];
     await net.call('POST /v1/player/sync', { body: { rev: 0, commands: [] } });
     const [request] = seen;
-    expect(request).toMatchObject({ url: 'https://game.example/v1/player/sync', method: 'POST', body: '{"rev":0,"commands":[]}' });
+    expect(request).toMatchObject({
+      url: 'https://game.example/v1/player/sync',
+      method: 'POST',
+      body: '{"rev":0,"commands":[]}',
+    });
     const nonce = request!.headers[HEADERS.nonce]!;
     expect(nonce).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
-    const { headers } = signRequest(session!, { method: 'POST', path: '/v1/player/sync', body: request!.body, now: time.now, nonce });
+    const { headers } = signRequest(session!, {
+      method: 'POST',
+      path: '/v1/player/sync',
+      body: request!.body,
+      now: time.now,
+      nonce,
+    });
     expect(request!.headers).toMatchObject({ ...headers, [HEADERS.client]: 'ios/1.2.0' });
     expect(request!.headers[HEADERS.integrity]).toBeUndefined();
   });
 
   it('proves that the app is genuine where that is needed', async () => {
     await net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } });
-    expect(JSON.parse(Buffer.from(seen[0]!.headers[HEADERS.integrity]!, 'base64url').toString())).toEqual({ kind: 'dev', mac: 'proof' });
+    expect(JSON.parse(Buffer.from(seen[0]!.headers[HEADERS.integrity]!, 'base64url').toString())).toEqual({
+      kind: 'dev',
+      mac: 'proof',
+    });
   });
 
   it('asks for map packs without telling who asks', async () => {
@@ -114,13 +132,18 @@ describe('the door to the network', () => {
 
     seen = [];
     answers = [{ status: 503 }];
-    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({ status: 503 });
+    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({
+      status: 503,
+    });
     expect(seen).toHaveLength(1);
   });
 
   it('gives up after a while', async () => {
     answers = ['silence'];
-    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({ code: 'timeout', status: 0 });
+    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({
+      code: 'timeout',
+      status: 0,
+    });
     answers = ['offline'];
     seen = [];
     expect(await failure(net.call('GET /v1/me'))).toMatchObject({ code: 'offline' });
@@ -144,7 +167,9 @@ describe('the door to the network', () => {
 
   it('keeps the words of the server when it says no', async () => {
     answers = [{ status: 409, body: { error: 'monthlyCap', message: 'Enough for this month' } }];
-    expect(await failure(net.call('POST /v1/shop/orders', { body: { offerId: 'x', forPlayerId: 'y', provider: 'google' } }))).toMatchObject({
+    expect(
+      await failure(net.call('POST /v1/shop/orders', { body: { offerId: 'x', forPlayerId: 'y', provider: 'google' } })),
+    ).toMatchObject({
       code: 'monthlyCap',
       message: 'Enough for this month',
       status: 409,
@@ -160,9 +185,14 @@ describe('the door to the network', () => {
 
   it('corrects a wrong clock and signs again', async () => {
     const minutes = 60_000;
-    answers = [{ status: 401, body: { error: 'clock' }, headers: { date: new Date(time.now + 40 * minutes).toUTCString() } }, { body: { fine: true } }];
+    answers = [
+      { status: 401, body: { error: 'clock' }, headers: { date: new Date(time.now + 40 * minutes).toUTCString() } },
+      { body: { fine: true } },
+    ];
     expect(await net.call('GET /v1/me')).toEqual({ fine: true });
-    expect(Number(seen[1]!.headers[HEADERS.timestamp]) - Number(seen[0]!.headers[HEADERS.timestamp])).toBe(40 * minutes);
+    expect(Number(seen[1]!.headers[HEADERS.timestamp]) - Number(seen[0]!.headers[HEADERS.timestamp])).toBe(
+      40 * minutes,
+    );
   });
 
   it('tells the clock of the app about it when there is one', async () => {
@@ -188,7 +218,9 @@ describe('the door to the network', () => {
     await net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } });
     expect(attested).toBe(1);
     answers = [{ status: 403, body: { error: 'integrity' } }];
-    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({ code: 'integrity' });
+    expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({
+      code: 'integrity',
+    });
     expect(attested).toBe(2);
   });
 

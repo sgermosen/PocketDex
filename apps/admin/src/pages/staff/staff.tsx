@@ -4,6 +4,7 @@ import { useClient, useSession } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { date } from '../../lib/format.ts';
 import { ROLE_NAMES } from '../../lib/names.ts';
+import { Email } from '../../parts/email.tsx';
 import { Badge } from '../../ui/badge.tsx';
 import { Button } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
@@ -34,7 +35,9 @@ export default function StaffPage() {
       cell: (s) => (
         <span className="row" style={{ gap: 12 }}>
           <span className="avatar">{s.email.slice(0, 2).toUpperCase()}</span>
-          <span className="strong break-word">{s.email}</span>
+          <span className="strong">
+            <Email address={s.email} />
+          </span>
           {s.email === email && <Badge tone="info">{t.you}</Badge>}
         </span>
       ),
