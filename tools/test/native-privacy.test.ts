@@ -4,7 +4,14 @@ import { androidProblems, iosProblems } from '../native-privacy.mjs';
 
 const permissions = (...names: string[]) =>
   ['package: com.example.mirabrilla', ...names.map((n) => `uses-permission: name='${n}'`)].join('\n');
-const CLEAN = 'E: application (line=20)\n  A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false';
+const ANDROID = 'http://schemas.android.com/apk/res/android';
+const CLEAN = [
+  'E: application (line=20)',
+  `  A: ${ANDROID}:allowBackup(0x01010280)=false`,
+  '  E: meta-data (line=31)',
+  `    A: ${ANDROID}:name(0x01010003)="com.reactvision.ViroTelemetryEnabled" (Raw: "com.reactvision.ViroTelemetryEnabled")`,
+  `    A: ${ANDROID}:value(0x01010024)=false`,
+].join('\n');
 
 describe('privacy check of the Android app', () => {
   const check = (names: string[], manifest = CLEAN, classes = '') =>
@@ -30,6 +37,14 @@ describe('privacy check of the Android app', () => {
     ]);
     expect(check([], CLEAN, 'xxLcom/appsflyer/Tracker;xx')).toEqual(['contains com.appsflyer']);
   });
+  it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
+    const silent = check([], CLEAN.split('\n').slice(0, 2).join('\n'));
+    const loud = check([], CLEAN.replace('(0x01010024)=false', '(0x01010024)=true'));
+    for (const problems of [silent, loud]) {
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('does not switch off com.reactvision.ViroTelemetryEnabled');
+    }
+  });
   it('refuses cloud backups of a child’s data and open connections', () => {
     const open = CLEAN.replace('=false', '=true').concat(
       '\n  A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=true',
@@ -42,8 +57,20 @@ describe('privacy check of the Android app', () => {
 });
 
 describe('privacy check of the iOS app', () => {
+  it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
+    for (const plist of [{}, { ViroTelemetryEnabled: true }]) {
+      const problems = iosProblems({ plist, frameworks: [] }, rules.ios);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('does not switch off ViroTelemetryEnabled');
+    }
+  });
   it('accepts what was decided', () => {
-    const plist = { CFBundleName: 'Mirabrilla', NSCameraUsageDescription: 'x', NSMotionUsageDescription: 'y' };
+    const plist = {
+      CFBundleName: 'Mirabrilla',
+      NSCameraUsageDescription: 'x',
+      NSMotionUsageDescription: 'y',
+      ViroTelemetryEnabled: false,
+    };
     expect(
       iosProblems(
         { plist, frameworks: ['ViroKit.framework', '/System/Library/Frameworks/ARKit.framework/ARKit'] },
@@ -56,6 +83,7 @@ describe('privacy check of the iOS app', () => {
       NSMicrophoneUsageDescription: 'x',
       UIBackgroundModes: ['location'],
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: true },
+      ViroTelemetryEnabled: false,
     };
     expect(
       iosProblems({ plist, frameworks: ['/System/Library/Frameworks/AdSupport.framework/AdSupport'] }, rules.ios),

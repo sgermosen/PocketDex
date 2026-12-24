@@ -10,6 +10,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+/** A <meta-data> entry spans two lines: its name, then its value. */
+function isOffInManifest(manifest, name) {
+  const lines = manifest.split('\n');
+  const at = lines.findIndex((line) => line.includes('android:name') && line.includes(`"${name}"`));
+  return at >= 0 && /android:value[^\n]*="?false"?/.test(lines[at + 1] ?? '');
+}
+
 /** permissions and manifest: the texts of `aapt2 dump permissions` and `aapt2 dump xmltree`. */
 export function androidProblems({ permissions, manifest, classes = '' }, rules) {
   const problems = [];
@@ -20,6 +27,8 @@ export function androidProblems({ permissions, manifest, classes = '' }, rules) 
     if (manifest.includes(code)) problems.push(`declares ${code}`);
     else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}`);
   }
+  for (const [name, why] of Object.entries(rules.mustBeOff))
+    if (!isOffInManifest(manifest, name)) problems.push(`does not switch off ${name}: ${why}`);
   if (/android:allowBackup[^\n]*=true/.test(manifest)) problems.push('lets the system copy its data to a cloud backup');
   if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest)) problems.push('allows connections without encryption');
   if (/android:debuggable[^\n]*=true/.test(manifest)) problems.push('can be debugged');
@@ -34,6 +43,8 @@ export function iosProblems({ plist, frameworks }, rules) {
   }
   for (const mode of plist.UIBackgroundModes ?? [])
     if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode})`);
+  for (const [name, why] of Object.entries(rules.mustBeOff))
+    if (plist[name] !== false) problems.push(`does not switch off ${name}: ${why}`);
   if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads) problems.push('allows connections without encryption');
   for (const name of rules.forbiddenFrameworks)
     if (frameworks.some((f) => f.includes(name))) problems.push(`contains ${name}`);
