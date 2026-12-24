@@ -1,5 +1,5 @@
 /**
- * How the player looks. Creature and prop models are not described here: they are clay recipes in
+ * How the player looks. Creature and prop models are not described here: they are toy recipes in
  * @game/content/looks that the creature factory turns into GLB files at build time.
  */
 

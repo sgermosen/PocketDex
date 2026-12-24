@@ -28,11 +28,11 @@ result and queues the command; the server calls the same function on its own cop
 | Path | Name | Runs on | Responsibility |
 |---|---|---|---|
 | `packages/core` | `@game/core` | everywhere | Rules, numbers, contracts. No DOM, Node, React or clock |
-| `packages/content` | `@game/content` | everywhere | Data: 368 creatures, 8 globes, items, festivals, quests. Clay recipes in `looks/` (build time only) |
+| `packages/content` | `@game/content` | everywhere | Data: 368 creatures, 8 globes, items, festivals, quests. Toy recipes in `looks/` (build time only) |
 | `packages/glb` | `@game/glb` | everywhere | GLB writer, reader, merge, recolour |
 | `packages/globe` | `@game/globe` | device | Placement, slots, walkable places, movement filter, map to 3D meshes |
 | `packages/i18n` | `@game/i18n` | app, admin | Typed texts. English is the source, Spanish included |
-| `packages/creature-factory` | `@game/creature-factory` | build | Clay recipe → rigged, animated GLB + thumbnail + signed pack |
+| `packages/creature-factory` | `@game/creature-factory` | build | Toy recipe → rigged, animated GLB + sticker + signed pack |
 | `packages/sound-factory` | `@game/sound-factory` | build | Music and effects from code |
 | `apps/mobile` | `@game/mobile` | iOS, Android | The game |
 | `apps/server` | `@game/server` | Node 22+ | API, WebSocket, jobs |
@@ -48,9 +48,9 @@ Dependencies point downwards only: apps → globe/i18n → content → core. `co
 | 3D and AR | ViroReact 3.6 (ARKit, ARCore, own C++ renderer, MIT) | The maintained open-source AR engine for React Native; same scene code for AR and 3D |
 | 2D effects | Skia + Reanimated + Gesture Handler | 60-120 fps on the UI thread, shaders for Mist and ribbons |
 | Server | Node 22 + Fastify 5 + zod | Same language and same engine as the app |
-| Data | PostgreSQL 16+; embedded PGlite for tests and first run | Transactions and row locks for money and trades; no second database to learn |
+| Data | PostgreSQL 19; embedded PGlite (the same version) for tests and first run | Transactions and row locks for money and trades; no second database to learn |
 | Admin | React + Vite | Internal web tool, not the product |
-| Models | Own clay (signed distance field) mesher → standard GLB | 368 original, consistent characters from small text recipes; no artist licences; engine-independent |
+| Models | Own toy maker (vinyl, knit, ceramic, felt) → standard GLB | 368 original, consistent characters from small text recipes; no artist licences; engine-independent |
 
 Decisions with alternatives: [`docs/adr`](adr). The web target of the app is **only a test harness**: it runs the same screens and the
 same C++ 3D engine (compiled to WebAssembly) in headless Chromium, so that every change can be checked without a phone.

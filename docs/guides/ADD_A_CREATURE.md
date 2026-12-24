@@ -1,0 +1,72 @@
+# Add a creature
+
+A Brumigo is **one block of data and one toy recipe**. No code.
+
+## 1. Find the moment (the part that matters)
+
+Read [STORY_BIBLE.md section 4](../STORY_BIBLE.md#4-how-to-write-a-brumigo). Write one sentence about a small thing that happens in families. Test it:
+a child smiles **and** a tired grown-up feels seen. Then search the web for the name you want: no existing character, toy, game or brand.
+
+## 2. Write the block
+
+Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its festival. Copy the builder that fits:
+
+| Builder | Use for |
+|---|---|
+| `family(traits, [form, form])` | One Glow-Up |
+| `family(traits, [form, form, form])` | Two Glow-Ups |
+| `single(traits, form)` | No Glow-Up |
+| `guardian(...)`, `legend(...)` | One of each per globe |
+
+```ts
+...single({ element: 'dream', mood: 'sleepy', seal: 'circle', treat: 'mint-leaf', ring: 0, build: 'zippy' }, {
+  id: 'yawnder', name: 'Yawnder', tint: ['#f4a3b8', '#7d86d8'], rarity: 'common',
+  moment: 'Born from one yawn that travelled around the whole table.',
+  mischief: 'Jumps from face to face. You are doing it now, are you not?',
+  gift: 'Tells you kindly that it is bedtime.',
+  askTogether: 'Can you yawn without making me yawn?',
+  trick: ['grow', 'Wide Yawn'],
+}),
+```
+
+| Field | Values |
+|---|---|
+| `element` | cozy, splash, bloom, breeze, pebble, frost, zap, tune, sweet, dream, shine, play |
+| `mood` (decides the mini game) | grumpy, gloomy, shy, scared, silly, jumpy, curious, sleepy |
+| `seal` (ribbon) | circle, wave, zigzag, drop, heart, triangle, moon, spiral, star, infinity. A globe only uses ribbons it has introduced |
+| `treat` | an id of kind `treat` in `items.ts` |
+| `ring` | 0 near home, 1, 2 at the edge |
+| `daypart` | optional: dawn, day, dusk, night |
+| `build` | sturdy, bright, zippy, balanced (default) |
+| `rarity` | common, uncommon, rare, epic, legendary. Families have sensible defaults |
+| `trick[0]` | one of `TRICKS` in `packages/core/src/content-types.ts` |
+| `needs` (later forms) | `{ hearts, thread, item, when: 'day' / 'night' / 'together' / 'walked1km' }`, all optional |
+
+Album numbers are counted automatically. **Never insert in the middle of a released globe:** players have those numbers. Add at the end of a
+new globe or as a festival creature.
+
+## 3. Give it a body
+
+Create `packages/content/looks/creatures/<id>.json`. The recipe language, all parts and good examples are in
+[`packages/content/looks/README.md`](../../packages/content/looks/README.md). Then look at it:
+
+```bash
+npm run preview -w @game/creature-factory -- <id>
+```
+
+Look from the front, the side and as a silhouette. Compare with the art checklist in that README.
+
+## 4. Check
+
+```bash
+npm run content:check      # words, lengths, links, missing models
+npm run assets             # builds the GLB and the sticker
+npm test -- --project content
+```
+
+## Done when
+
+- [ ] A child and a grown-up both react to the text
+- [ ] The silhouette cannot be mistaken for somebody else's character ([originality checklist](../STORY_BIBLE.md#9-originality-checklist-every-creature-every-pull-request))
+- [ ] `content:check` has no errors
+- [ ] A picture of the creature is in the pull request
