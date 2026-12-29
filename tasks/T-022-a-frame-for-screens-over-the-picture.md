@@ -49,9 +49,21 @@ earlier this is done, the fewer screens have to be looked at again.**
 - T-032 changes `Campfire.tsx` as well: not at the same time, the order does not matter
 
 ## Done when
-- [ ] The gallery shows the frame in all states of step 4, and the pictures were looked at
-- [ ] The campfire uses the frame, and its pictures are as good as before
+- [x] The gallery shows the frame in all states of step 4, and the pictures were looked at
+- [x] The campfire uses the frame, and its pictures are as good as before
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** all steps. Gallery page `frame` (`frame/long` begins with a long panel) with buttons for the HUD and the tabs, for somebody who talks and for a note · `e2e/on-stage.spec.ts`: 4 passed, one of them with the 3D picture ·
+`e2e/outing.spec.ts`: 7 passed, pictures of the campfire looked at · unit tests of `frameOf` with the measures of the real parts · guide, section 8.
+
+**Missing:** only `npm run check`, which runs at the very end of the five tasks of this page (T-025, T-028, T-022, T-023, T-029).
+
+**Decisions**
+- Border and gap of the panel (15 points) count as a part of the panel, and the shortest panel shows exactly four lines (128). With the numbers of step 1 the picture had 83 points on the smallest phone instead of 90: header and footer are higher
+  than the test had guessed. It now uses what the browser test has measured.
+- **A long panel ends softly**, inside of its seam (`SoftEdges`, new in the UI kit; `Page` and `LongList` have it, too). A line that was cut in half across the thread looked broken, and nobody would have pulled.
+- **`instead` gets smaller by itself** when the middle is low. Small phones have the lowest middle, and they are the ones without a 3D picture. Screens need no calculation of their own for it.
+- **Titles:** the empty corner beside a short title gives way when the title needs it. "The frame" with a picture was cut to "The fra..." at 320 points.
+- **Notes come in where the top is really free:** `OnStage` tells it always, not only with `under`. At the campfire of a small phone a note lay on the title of the only card.
+- The free middle of the gallery page is drawn with a dashed line, so that everybody sees what the camera has.

@@ -162,7 +162,8 @@ jobs:
     name: App Store
     needs: [assets, texts]
     if: inputs.platforms != 'android'
-    runs-on: macos-latest
+    # When Apple silicon machines are fully booked, set the repository variable IOS_RUNNER to macos-26-intel.
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
     timeout-minutes: 120
     environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
     steps:

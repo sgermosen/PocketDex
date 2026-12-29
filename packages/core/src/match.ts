@@ -298,11 +298,11 @@ export function familySetup(
 ): MatchSetup {
   const different = (ids: readonly string[]): boolean => new Set(ids).size === ids.length;
   if (!players.length || players.length > B.maxLanes || !different(players.map((p) => p.state.id))) {
-    fail('invalid', 'There are not that many chairs at the table');
+    fail('invalid', `One to ${B.maxLanes} different players`);
   }
   for (const { state, uids } of players) {
     if (!uids.length || uids.length > BALANCE.creature.teamSize || !different(uids)) {
-      fail('invalid', 'Everybody brings one to three friends');
+      fail('invalid', `Everybody brings one to ${BALANCE.creature.teamSize} different friends`);
     }
     if (!uids.every((uid) => Object.hasOwn(state.creatures, uid))) fail('invalid', 'Only friends of your own');
   }

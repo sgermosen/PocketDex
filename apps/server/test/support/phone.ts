@@ -67,7 +67,7 @@ let networks = 0;
 
 export class Phone {
   readonly deviceId = randomUUID();
-  readonly address = `10.${(networks >> 16) & 255}.${(networks >> 8) & 255}.${networks++ & 255}`;
+  readonly address = `10.${(networks >> 8) & 255}.${networks++ & 255}.7`;
   session: SessionInfo | null = null;
   email = '';
   password = '';

@@ -18,10 +18,16 @@ export interface DanceFloor {
 
 const GAP = 8;
 const EDGE = 8;
+/** The felt around the four buttons. */
+export const MAT = 7;
 const LEAST = 56;
 const REACH = 520;
 
-export function danceFloor(steps: number, { width, height, hands, middle, scale }: Room, leftHanded: boolean): DanceFloor {
+export function danceFloor(
+  steps: number,
+  { width, height, hands, middle, scale }: Room,
+  leftHanded: boolean,
+): DanceFloor {
   const button = Math.round(Math.max(LEAST, 62 * scale));
   const thick = button >= 72 ? 7 : 5;
   // left and right lie between the other two, so that all four are close to one thumb
@@ -31,8 +37,9 @@ export function danceFloor(steps: number, { width, height, hands, middle, scale 
 
   const room = Math.min(width, REACH) - EDGE * 2;
   const slot = Math.round(Math.min(36 * Math.max(0.9, scale), room / steps - 4));
-  const free = pad.y - above - button / 2 - hands.top;
-  const row = hands.top + Math.max(slot / 2, free / 2);
+  // in the middle of what is free above the buttons; on a very small phone it moves up a little
+  const free = pad.y - above - button / 2 - MAT - 3 - hands.top;
+  const row = hands.top + Math.min(free / 2, free - slot / 2);
   const wide = slot + 4;
 
   const far = { x: Math.min(width * 0.35, 190), y: Math.min(height * 0.165, 190) };

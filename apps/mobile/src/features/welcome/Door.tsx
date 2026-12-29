@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage } from '../../stage/index.ts';
+import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import {
@@ -20,6 +20,8 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { Meadow } from './Meadow.tsx';
+import { PictureButton } from './PictureButton.tsx';
 import { Wings } from './Wings.tsx';
 
 /** Sentence 1 of the safety concept, one picture for each part. The pictures are for whoever cannot read it. */
@@ -48,6 +50,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const realm = useGame((g) => g.player.realm);
   const friend = useGame((g) => (g.player.buddy ? g.player.creatures[g.player.buddy] : undefined));
   const species = useGame((g) => (friend ? g.content.speciesById.get(friend.speciesId) : undefined));
+  const missing = useStageMissing();
   const [late, setLate] = useState(isLate);
   const [asks, setAsks] = useState(false);
 
@@ -72,6 +75,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const picture = height < 620 ? 40 : 54;
   return (
     <>
+      {missing ? <Meadow light={late ? 'night' : 'day'} /> : null}
       <OnStage
         scene={
           friend
@@ -136,20 +140,17 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
                     />
                   ) : (
                     <View style={styles.buttons}>
-                      <Button
+                      <PictureButton
                         label={t('onboarding.door.notToday')}
                         icon="sofa"
                         kind="secondary"
-                        size="big"
-                        style={styles.button}
                         onPress={() => onLeave(false)}
                         testID="door-not-today"
                       />
-                      <Button
+                      <PictureButton
                         label={t('common.button.letsGo')}
                         icon="walk"
-                        size="big"
-                        style={styles.button}
+                        kind="primary"
                         onPress={() => onLeave(true)}
                         testID="door-lets-go"
                       />
@@ -173,8 +174,7 @@ const styles = StyleSheet.create({
   rule: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, color: colours.ink },
   read: { minHeight: 44, justifyContent: 'center' },
-  answer: { minHeight: 150 },
+  answer: { minHeight: 188 },
   asks: { gap: SPACE.medium },
   buttons: { flexDirection: 'row', gap: SPACE.small },
-  button: { flex: 1, alignSelf: 'auto' },
 });

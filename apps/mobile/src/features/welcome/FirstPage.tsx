@@ -1,85 +1,120 @@
 import type { Species } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ZoomOut } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PageShine } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
-import { Button, Card, colours, Icon, Portrait, SPACE, say, Tag, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  hush,
+  Icon,
+  Portrait,
+  RibbonTitle,
+  ROUND,
+  SPACE,
+  say,
+  Tag,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { Stuck } from './Stuck.tsx';
 
-/** The panel rises first, then the sticker comes down on it. */
-const STICK_MS = 500;
-const STICKER = 104;
+/** The page rises first, then the sticker comes down on it. */
+const STICK_MS = 650;
+/** The big button below it, the ribbon above it, and all the gaps. */
+const AROUND = 142;
+const NARROW = 360;
 
 export interface FirstPageProps {
   species: Species;
+  /** Points above the page that belong to the friend itself. */
+  beside: number;
   onTalk(): void;
 }
 
-/** The first page of the album: its sticker is pressed on, below it the moment that it was born from and a question for both of them. */
-export function FirstPage({ species, onTalk }: FirstPageProps) {
+/** The first page of the album: a sticker, the moment that it was born from, and a question for both of them. */
+export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
   const t = useText();
   const { readAloud, language, calm } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [talked, setTalked] = useState(false);
-  const [shines, setShines] = useState(0);
+  const sticker = width < NARROW ? 78 : 104;
+
   const read = (): void => void say({ text: `${species.moment} ${species.askTogether}`, language });
   const first = useRef({ read, readAloud });
   useEffect(() => {
-    const { read, readAloud } = first.current;
+    const now = first.current;
     const timer = setTimeout(() => {
       services.audio.play('new-page');
-      setShines(1);
-      if (readAloud) read();
-    }, STICK_MS + 350);
-    return () => clearTimeout(timer);
+      if (now.readAloud) now.read();
+    }, STICK_MS + 420);
+    return () => {
+      clearTimeout(timer);
+      hush();
+    };
   }, []);
 
   return (
-    <View style={styles.page} testID="first-page">
-      <View style={styles.head}>
-        <Stuck after={STICK_MS} size={STICKER}>
-          <Portrait species={species} size={STICKER} element />
-        </Stuck>
-        <View style={styles.names}>
-          <Words kind="title" lines={1} minimumFontScale={0.7}>
-            {species.name}
-          </Words>
-          <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+    <Animated.View entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}>
+      <Card style={styles.card} testID="first-page">
+        <View style={styles.name}>
+          <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
-      </View>
-      <Words kind="story" onPress={read}>
-        {species.moment}
-      </Words>
-      <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-        <Icon name={talked ? 'heart' : 'talk'} size={40} />
-        <Words kind="strong" style={styles.question} onPress={read}>
-          {talked ? t('encounter.card.heard', { name: species.name }) : species.askTogether}
-        </Words>
+        <ScrollView
+          style={{ maxHeight: height - insets.top - insets.bottom - AROUND - beside }}
+          contentContainerStyle={styles.page}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.middle}>
+            <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+          </View>
+          <View style={styles.moment}>
+            <Stuck after={STICK_MS} size={sticker}>
+              <Portrait species={species} size={sticker} element />
+            </Stuck>
+            <Words kind="story" style={styles.words} onPress={read}>
+              {species.moment}
+            </Words>
+          </View>
+          <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
+            <Icon name={talked ? 'heart' : 'talk'} size={40} />
+            <Words kind="strong" style={styles.words} onPress={read}>
+              {talked ? t('encounter.card.heard', { name: species.name }) : species.askTogether}
+            </Words>
+          </Card>
+          {talked ? null : (
+            <Button
+              label={t('encounter.card.talked')}
+              icon="emote-hug"
+              kind="secondary"
+              wide
+              feeling={null}
+              onPress={() => {
+                setTalked(true);
+                onTalk();
+              }}
+              testID="meeting-talked"
+            />
+          )}
+        </ScrollView>
+        <PageShine run={1} delay={STICK_MS + 420} round={ROUND.large} />
       </Card>
-      {talked ? null : (
-        <Animated.View entering={FadeIn.duration(200)} exiting={calm ? undefined : ZoomOut.duration(160)}>
-          <Button
-            label={t('encounter.card.talked')}
-            icon="emote-hug"
-            kind="secondary"
-            feeling={null}
-            onPress={() => {
-              setTalked(true);
-              onTalk();
-            }}
-            testID="meeting-talked"
-          />
-        </Animated.View>
-      )}
-      {shines ? <PageShine run={shines} round={20} /> : null}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { gap: SPACE.medium },
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
-  names: { flex: 1, gap: SPACE.tiny, alignItems: 'flex-start' },
+  card: { padding: SPACE.medium, paddingTop: 0, marginTop: 26 },
+  // sewn over the upper edge of the page
+  name: { marginTop: -26 },
+  page: { gap: SPACE.medium, padding: SPACE.tiny, paddingTop: SPACE.small },
+  middle: { alignItems: 'center' },
+  moment: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1 },
   talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
-  question: { flex: 1 },
 });

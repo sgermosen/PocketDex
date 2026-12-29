@@ -164,11 +164,10 @@ describe('a code', () => {
     // somebody else cannot use it, and without the password it opens nothing
     expect(await signIn({ ...(await colleague(world, 'viewer')), otp: third })).toMatchObject(wrong);
     expect(await signIn({ ...mia, password: 'something else', otp: third })).toMatchObject(wrong);
-    expect((await signIn({ ...mia, otp: third })).status).toBe(200);
     // new ones replace the old ones
-    await mia.phone.ok('POST /admin/api/otp/setup');
-    const again = await mia.phone.ok('POST /admin/api/otp/setup');
-    await mia.phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(world, again.secret) } });
+    const phone = use(world.phone(), (await signIn({ ...mia, otp: third })).body);
+    const again = await phone.ok('POST /admin/api/otp/setup');
+    await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(world, again.secret) } });
     expect(await signIn({ ...mia, otp: recoveryCodes[6] })).toMatchObject(wrong);
     // nothing of them can be read in the database
     const [row] = await world.db.query<{ recovery: string[] }>('SELECT recovery FROM staff WHERE id = $1', [mia.id]);

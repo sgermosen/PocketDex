@@ -38,7 +38,7 @@ export function Model({
   const finished = useRef(false);
   useEffect(() => {
     // the engine remembers files: a second copy may be there before this effect runs
-    if (waits && !finished.current) done.current = director.loading();
+    if (!finished.current) done.current = director.loading(waits);
     return () => done.current?.();
   }, [waits]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);

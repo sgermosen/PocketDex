@@ -292,9 +292,17 @@ export const controls = {
     if (!debugTargets.nav) throw new Error('The navigation is not there yet');
     return debugTargets.nav;
   },
-  /** Waits until everything of the current scene is visible. Without a 3D picture there is nothing to wait for. */
-  async stage(timeoutMs = 30_000): Promise<boolean> {
-    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) if (director.ready()) return true;
+  /**
+   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there: on a slow
+   * computer the curtain opens before that.
+   */
+  async stage(timeoutMs = 30_000, whole = false): Promise<boolean> {
+    let calm = 0;
+    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
+      calm = (whole ? director.complete() : director.ready()) ? calm + 1 : 0;
+      // what may come later is asked for when the curtain opens, a moment after it is ready
+      if (calm > (whole ? 8 : 0)) return true;
+    }
     return false;
   },
   /** Shows a 3D scene without its screen, for people who build scenes. covers = edges that its screen will lie on. null = again what the screens want. */

@@ -59,6 +59,9 @@ jobs:
       # The AR library contains code for ARM processors only. This emulator image translates it, slowly but correctly.
       - name: Start it once
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        # The AR library asks for an sRGB surface. The plain driver of the emulator has none, ANGLE for this one app has. ANGLE for
+        # the whole system (-feature GuestAngle) was tried: the emulator never finishes starting.
+        env: { APP_DRIVER: angle }
         with:
           api-level: 35
           arch: x86_64
@@ -66,6 +69,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
+          emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
           script: bash .github/scripts/android-smoke.sh
       - name: Show the pictures in the log too
         if: always()

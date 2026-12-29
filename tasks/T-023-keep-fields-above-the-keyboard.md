@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:52
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/ui/keyboard.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/ui/surfaces/Page.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/keyboard.test.ts (new), e2e/keyboard.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/keyboard && npm run e2e -- keyboard
@@ -67,3 +69,6 @@ the password field and the button below it cannot be seen. In the browser there 
 - [ ] No screen and no feature imports `Keyboard`, `KeyboardAvoidingView` or `useKeyboard` for a form
 - [ ] *Where it stands* says which phones it was tried on. A real iPhone and one Android phone each before and after version 15 are needed; if you have none, write that and add the check to `tasks/T-005-test-augmented-reality-on-real-phones.md`
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

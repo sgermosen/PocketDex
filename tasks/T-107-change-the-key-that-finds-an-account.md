@@ -7,7 +7,7 @@ size: M
 area: server
 status: open
 needs: [T-084]
-files: [apps/server/src/lib/crypto.ts, apps/server/src/config.ts, apps/server/src/services/index.ts, apps/server/src/services/accounts.ts, apps/server/src/services/staff.ts, apps/server/src/services/staff-door.ts, apps/server/src/services/support.ts (new), apps/server/src/jobs/keys.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/008_lookup.sql (new), apps/server/src/cli/find-again.ts (new), apps/server/src/cli/index.ts, apps/server/src/cli/seed-demo.ts, apps/server/test/lib.test.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/accounts/new-key.test.ts (new), .env.example, infra/README.md]
+files: [apps/server/src/lib/crypto.ts, apps/server/src/config.ts, apps/server/src/services/index.ts, apps/server/src/services/accounts.ts, apps/server/src/services/staff.ts, apps/server/src/services/staff-door.ts, apps/server/src/services/support.ts (new), apps/server/src/jobs/keys.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/024_lookup.sql (new), apps/server/src/cli/find-again.ts (new), apps/server/src/cli/index.ts, apps/server/src/cli/seed-demo.ts, apps/server/test/lib.test.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/accounts/new-key.test.ts (new), .env.example, infra/README.md]
 verify: npx vitest run --project server accounts/ console/ jobs lib config cli
 parts: []
 ---
@@ -38,7 +38,7 @@ There is none yet". Whoever has a copy of the database and this key can test whe
 3. **Search with all keys.** `email_hash = ANY($1)`: log-in, forgotten password, "somebody registers a known address", `seed-demo.ts`, the console (its log-in, `add`, the search in `support.ts`). Pairing codes: the same with `code_hash`. A recovery code fits when its hash with any of the keys is in `staff.recovery`. Counters in `attempts` use only the newest hash: they begin again at zero once, which is
    harmless.
    **Register:** the unique index cannot see an old hash. Before the insert, in the same transaction: `pg_advisory_xact_lock(hashtext($1))` with the newest hash, then `SELECT 1 … = ANY(hashes)` → `emailTaken`. `ON CONFLICT DO NOTHING` stays as it is.
-4. **`008_lookup.sql`**: `accounts.email_hash_by TEXT` and `staff.email_hash_by TEXT` (the id of the key; NULL = from before), written together with every new hash.
+4. **`024_lookup.sql`**: `accounts.email_hash_by TEXT` and `staff.email_hash_by TEXT` (the id of the key; NULL = from before), written together with every new hash. Not a number below 020: a new database takes the files in the order of their numbers, and the table `staff` comes with `020_staff.sql`.
 5. **`findAgain(base, limit)`** in `jobs/keys.ts`: rows with `email_hash_by IS DISTINCT FROM newestId`, open the address, write the new hash and the id, only when `email_enc` is still the same. A unique violation means that somebody has two accounts with one address: leave the row, count it, name only the id of the player in the log.
    Result: `"120 addresses hashed with the new key, 0 left"`. A job `look-up key` every hour, 500 rows like its neighbour.
 6. **`game find-again`**: the same without a limit, for the day on which the key was lost: families cannot log in until it is through. Prints the number, ends with 1 when rows are left.

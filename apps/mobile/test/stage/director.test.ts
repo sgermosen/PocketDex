@@ -51,6 +51,18 @@ describe('the director of the stage', () => {
     expect(director.store.getState()).toMatchObject({ phase: 'open', scene: { kind: 'title', lit: true } });
   });
 
+  it('opens without the files that may come later, and knows when the last one is there', () => {
+    const director = createDirector();
+    director.wish(GLOBE);
+    pass(director, CLOSE_MS + 16);
+    const arrived = director.loading(false);
+    pass(director, 1_000);
+    expect(director.ready()).toBe(true);
+    expect(director.complete()).toBe(false);
+    arrived();
+    expect(director.complete()).toBe(true);
+  });
+
   it('does not wait for ever for a file that never comes', () => {
     const director = createDirector();
     director.wish(GLOBE);

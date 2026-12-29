@@ -2,7 +2,7 @@
 export type { UiServices } from './bridge.ts';
 export { connectUi, usePicture } from './bridge.ts';
 export type { ButtonKind, ButtonProps } from './controls/Button.tsx';
-export { Button } from './controls/Button.tsx';
+export { Button, toyColour } from './controls/Button.tsx';
 export type { IconButtonProps } from './controls/IconButton.tsx';
 export { IconButton } from './controls/IconButton.tsx';
 export { Segmented } from './controls/Segmented.tsx';

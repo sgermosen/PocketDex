@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [packages/core/src/match.ts, packages/core/src/commands.ts, packages/core/src/content-types.ts, packages/core/src/rules/stages.ts, packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/core/test/stages.test.ts, packages/core/test/support/play.ts, packages/content/test/family/model-home.ts, apps/server/src/services/command-schema.ts, docs/GAME_DESIGN.md]
+files: [packages/core/src/match.ts, packages/core/src/commands.ts, packages/core/src/content-types.ts, packages/core/src/rules/stages.ts, packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/core/test/match-table.test.ts (new), packages/core/test/stages.test.ts, packages/core/test/support/play.ts, packages/core/test/support/matches.ts (new), packages/content/test/family/model-home.ts, apps/server/src/services/command-schema.ts, apps/server/test/play/same-result.test.ts, docs/GAME_DESIGN.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project core match stages properties strange-input && npx vitest run --project content && npx vitest run --project server play
 parts: []
 ---
@@ -82,10 +82,15 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; tests of all of them;
-`cheerOff` of the tests sends the hearts (before `actions`, because `strange-input` only spoils the first forty values of a command); the model families use `suggestTeam`, which names the same three as `teamFor`
-did (compared with 400 random families in front of all 31 Cheer-Offs); `docs/GAME_DESIGN.md` sections 9, 10 and 13. `npm run simulate` gives the same numbers as before in every line, 99 % won at the first try.
-**Missing:** all tests of core, content and server at once. **Next step:** `npm run check`.
+**Works, all five steps:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; the documents.
+- Tests: `match.test.ts` (engine, ring), `match-table.test.ts` (advice, family, going home), `stages.test.ts` (hearts), `same-result.test.ts` (strange hearts at the server). They were tried against 42
+  mistakes made on purpose, and noticed every one.
+- `cheerOff` of the tests sends the hearts, before `actions`, because `strange-input` only spoils the first forty values of a command.
+- `suggestTeam` names the same three friends as `teamFor` did: compared with 400 random families in front of all 31 Cheer-Offs. `npm run simulate` gives the same numbers as before in every line, 99 % won at
+  the first try.
+- For T-083: `playOn(match, skill, moves?)` in `packages/core/test/support/matches.ts` plays a family match on, or to the end.
+
+**Missing:** `npm run check` as a whole. **Next step:** run it.
 
 **Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
 

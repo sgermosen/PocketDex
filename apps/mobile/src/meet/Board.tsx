@@ -67,20 +67,15 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
     >
       {pane && touch ? touch(pane) : pane}
       <Animated.View
-        // until the pane has its place the words are only measured
-        style={[styles.words, place ? { bottom: undefined, top: 0, height: place.top - SPACE.small } : null, around]}
+        style={[styles.words, { height: place ? place.top - SPACE.small : undefined }, around]}
         pointerEvents={closing ? 'none' : 'box-none'}
       >
-        <View onLayout={onWords} pointerEvents="box-none">
+        <View style={styles.line} onLayout={onWords} pointerEvents="box-none">
           <Speaker text={t(`encounter.ribbon.${word}`)} size={60} />
         </View>
       </Animated.View>
       <Animated.View
-        style={[
-          styles.buttons,
-          place ? { bottom: undefined, top: place.top + place.pane + SPACE.medium } : null,
-          around,
-        ]}
+        style={[styles.buttons, { top: place ? place.top + place.pane + SPACE.medium : 0 }, around]}
         onLayout={onButtons}
         pointerEvents={closing ? 'none' : 'box-none'}
       >
@@ -99,19 +94,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(38,28,72,0.42)',
     boxShadow: 'inset 0px 0px 42px rgba(24,16,54,0.5), inset 2px 3px 0px rgba(255,255,255,0.18)',
   },
-  words: {
-    position: 'absolute',
-    bottom: 0,
-    alignSelf: 'center',
-    justifyContent: 'flex-end',
-    width: '100%',
-    maxWidth: READING_WIDTH,
-    paddingHorizontal: SPACE.normal,
-  },
+  // Wick stands on the upper edge of the pane, and a longer sentence grows away from it
+  words: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'flex-end' },
+  line: { width: '100%', maxWidth: READING_WIDTH, paddingHorizontal: SPACE.normal },
   buttons: {
     position: 'absolute',
-    bottom: 0,
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

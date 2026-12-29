@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { colours, Drawn, keeperDrawing, mix, useTheme } from '../../ui/index.ts';
+import { House, Tree } from './painted.tsx';
 
 /** The first globe on Nana's table, for phones that cannot show it in 3D. The keeper stands in it already. */
 export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
@@ -51,12 +52,10 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
           <Circle cx="92" cy="30" r="2" fill="#ffffff" />
           <Circle cx="142" cy="46" r="1.6" fill="#ffffff" />
           <Path d="M10 120Q48 78 92 108T190 96V190H10Z" fill={hill(0.35)} />
-          <Tree x={48} y={112} size={0.8} colour="#4f8f63" />
-          <Tree x={158} y={104} size={0.95} colour="#3f7f5a" />
+          <Tree x={46} y={118} size={0.52} leaves="#4f8f63" trunk="#7a4a30" />
+          <Tree x={164} y={112} size={0.62} leaves="#5b9a68" trunk="#7a4a30" />
           <Path d="M10 140Q70 112 118 130T190 126V190H10Z" fill={hill(0.6)} />
-          <Path d="M124 132V112l17-14 17 14v20Z" fill="#f2c27a" />
-          <Path d="M118 114l23-21 23 21Z" fill={realm.accent} />
-          <Path d="M137 132V120a4 4 0 0 1 8 0v12Z" fill="#8a4f35" />
+          <House x={138} y={132} size={0.56} wall="#f4cd92" roof={realm.accent} door="#8a4f35" lamp="#ffe28a" />
         </G>
       </Svg>
       <Animated.View style={[StyleSheet.absoluteFill, far]}>
@@ -88,14 +87,6 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
     </View>
   );
 }
-
-const Tree = ({ x, y, size, colour }: { x: number; y: number; size: number; colour: string }) => (
-  <G transform={[size, 0, 0, size, x, y]}>
-    <Path d="M-3 0V-16H3V0Z" fill="#7a4a30" />
-    <Circle cx={0} cy={-28} r={16} fill={colour} />
-    <Circle cx={-5} cy={-33} r={5} fill="#ffffff" opacity={0.18} />
-  </G>
-);
 
 /** It lies low in the globe and never leaves the glass. */
 const Mist = ({ size, y }: { size: number; y: number }) => (

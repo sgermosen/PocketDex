@@ -79,6 +79,8 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
   let clock = 0;
   /** What is still on its way, and since when. */
   const loading = new Map<symbol, number>();
+  /** Everything that was asked for and is not there yet, also what nobody waits for. */
+  const missing = new Set<symbol>();
   const cueListeners = new Set<Listener<StageCue>>();
   const tapListeners = new Set<Listener<StageTap>>();
   let waiting: Array<{ cue: StageCue; at: number }> = [];
@@ -173,14 +175,18 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
       }
     },
 
-    /** Something of the set is still being loaded. Call the result when it is there. */
-    loading(): () => void {
+    /** Something of the set is still being loaded. Call the result when it is there. waits = the curtain stays closed until then. */
+    loading(waits = true): () => void {
       const mark = Symbol('loading');
-      loading.set(mark, clock);
+      missing.add(mark);
+      if (waits) loading.set(mark, clock);
       return () => {
         loading.delete(mark);
+        missing.delete(mark);
       };
     },
+    /** Really everything is there. The curtain opens earlier, but a picture for people to judge waits for this. */
+    complete: (): boolean => ready() && missing.size === 0,
 
     /** Effects that are asked for during a scene change wait for the new set. */
     cue(cue: StageCue): void {

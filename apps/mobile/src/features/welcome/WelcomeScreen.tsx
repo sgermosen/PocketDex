@@ -103,8 +103,8 @@ export function WelcomeScreen() {
           <TheKeeper draft={draft} onChange={(next) => change({ draft: next })} onDone={() => go(4)} />
         ) : beat === 4 ? (
           <ShelfStory onDone={() => go(5)} />
-        ) : beat === 5 ? (
-          <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
+        ) : beat === 7 ? (
+          <Door onLeave={leave} />
         ) : beat === 6 && species ? (
           <FirstMeeting
             species={species}
@@ -113,7 +113,7 @@ export function WelcomeScreen() {
             onDone={() => change({ beat: 7, tied: false })}
           />
         ) : (
-          <Door onLeave={leave} />
+          <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
         )}
       </Animated.View>
     </View>

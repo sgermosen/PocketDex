@@ -32,4 +32,6 @@ if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant)" smoke/l
   tail -150 smoke/crash.txt
   exit 1
 fi
-adb shell pidof "$package"
+adb shell pidof "$package" || { echo "--- the app is no longer running"; exit 1; }
+# a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
+grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }

@@ -3,6 +3,7 @@ import { miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeOut } from 'react-native-reanimated';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import { CharmTable, FeelingQuestion, RibbonBoard } from '../../meet/index.ts';
@@ -16,6 +17,7 @@ import type { SpeakerProps } from '../../ui/index.ts';
 import { Button, GrownUpLine, useText, useTheme } from '../../ui/index.ts';
 import { FirstPage } from './FirstPage.tsx';
 import { JoinsUs } from './JoinsUs.tsx';
+import { Meadow } from './Meadow.tsx';
 import type { Step } from './meeting.ts';
 import { canGoBack, mistIn, PACE } from './meeting.ts';
 import { rehearsalFor } from './rehearsal.ts';
@@ -25,6 +27,10 @@ import { BackButton, Talk } from './Talk.tsx';
 const KEY = 'first-friend';
 /** The first ribbon of a life: half as strict as for the smallest children. */
 const TOLERANCE = 1.5;
+/** Points that belong to the friend above its page. */
+const FRIEND_ABOVE = 150;
+/** With less than this the sticker on the page is picture enough. */
+const NO_ROOM = 120;
 
 export interface FirstMeetingProps {
   species: Species;
@@ -148,11 +154,19 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   };
   return (
     <View style={styles.screen} pointerEvents="box-none">
-      {missing ? <Painted species={species} prismatic={false} mist={mist} moves={moves} room={room} /> : null}
+      {missing ? (
+        <>
+          <Meadow light="inside" />
+          {step === 'page' && room && room.height < NO_ROOM ? null : (
+            <Animated.View style={StyleSheet.absoluteFill} exiting={FadeOut.duration(300)} pointerEvents="none">
+              <Painted species={species} prismatic={false} mist={mist} moves={moves} room={room} />
+            </Animated.View>
+          )}
+        </>
+      ) : null}
       <OnStage
         scene={scene}
         under={says ? <Talk {...says} /> : canGoBack(step) ? <BackButton /> : null}
-        panel={step === 'page' ? <FirstPage species={species} onTalk={talk} /> : null}
         footer={
           step === 'feel' ? (
             <>
@@ -172,14 +186,17 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
           ) : step === 'because' ? (
             <CharmTable charms={[soft]} glow={soft} chosen={soft} onChoose={onward} />
           ) : step === 'page' ? (
-            <Button
-              label={t('encounter.card.goOn')}
-              icon="walk"
-              size="big"
-              wide
-              onPress={onDone}
-              testID="meeting-go-on"
-            />
+            <>
+              <FirstPage species={species} beside={missing ? 0 : FRIEND_ABOVE} onTalk={talk} />
+              <Button
+                label={t('encounter.card.goOn')}
+                icon="walk"
+                size="big"
+                wide
+                onPress={onDone}
+                testID="meeting-go-on"
+              />
+            </>
           ) : null
         }
         testID={`meeting-${step}`}

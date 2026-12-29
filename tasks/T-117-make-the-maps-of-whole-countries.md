@@ -21,7 +21,7 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - `apps/server/src/atlas/index.ts`: `createAtlasService`, `Keeper`, `CACHE_VERSION`. `atlas/cache.ts`: `packFolder`. `atlas/overpass.ts`: the constants at the top
 - `apps/server/src/cli/command.ts` and `reconcile.ts` (the pattern for a command)
 - `docs/DEPLOYMENT.md` 2.5 and 6.1; the service `maps` in `infra/compose.base.yml`
-- For step 2: `call` in `apps/mobile/src/services/net/client.ts`, `loadRegions` in `apps/mobile/src/state/device.ts`, the last ten lines of `state/start.ts`
+- For step 2: `call` in `apps/mobile/src/services/net/client.ts`, `loadRegions` in `apps/mobile/src/state/device.ts`, `news()` and the last `setTimeout` in `state/start.ts`
 
 ## What is there already
 - `ATLAS_PROVIDER=files` reads prepared squares from `ATLAS_FILES_DIR` and asks nobody. The folder of the provider `overpass` can be used for it (tested in `atlas-service.test.ts`). `packFolder(folder)` → `{ read(id), write(pack) }`, files `<folder>/12/<x>/<y>.json.gz`, complete or not at all

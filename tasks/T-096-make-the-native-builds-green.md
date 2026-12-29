@@ -5,8 +5,10 @@ phase: 1
 tier: sonnet
 size: M
 area: ops
-status: open
-needs: [T-019]
+status: taken
+since: 2026-12-29 23:50
+by: 2026-12-29-a
+needs: []
 files: [.github/workflows/*, .github/scripts/*]
 verify: bash -n .github/scripts/android-smoke.sh && bash -n .github/scripts/ios-smoke.sh && test ! -e .github/workflows/native-probe.yml && test ! -e .github/workflows/emulator-probe.yml
 parts: []
@@ -38,7 +40,7 @@ Known from earlier runs, do not try again:
 - The iPhone probe was red only because it read crash reports with `tail` although there were none
 
 ## Steps
-Steps 1 to 4 can be written before T-019 is finished, only the proof has to wait.
+All recipes can be built since 29 December (T-019), so `npm run assets` no longer stops the job `assets`. While artists work in `packages/content/looks`, push with `[native]` only in a moment in which `npm run looks:check` is green.
 1. `native.yml`, job `android`, step "Start it once": add `env: { APP_DRIVER: angle }` and, below `with`, `emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"`.
 2. `android-smoke.sh`: before the last line fail when `grep -q "Acquired sRGB framebuffer" smoke/logcat.txt` finds nothing, with the sentence `--- the 3D view got no surface`. A running app with a painted
    sky is not enough: `apps/mobile/src/nav/Backdrop.tsx` hides a broken engine kindly.
@@ -64,3 +66,6 @@ Steps 1 to 4 can be written before T-019 is finished, only the proof has to wait
 - [ ] The Android picture `3-later.png` and the iPhone picture `1-start.png` show our first screen with its 3D picture, and somebody looked at them
 - [ ] `grep -rn probe .github` finds nothing
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

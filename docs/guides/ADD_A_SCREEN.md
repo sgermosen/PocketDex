@@ -247,7 +247,8 @@ const love = result.events.find((event) => event.type === 'love'); // what has h
 
 ## 8. The 3D picture
 
-One picture stays behind all screens: `import { OnStage, useStageApi } from '../../stage/index.ts';` Everything with comments: `apps/mobile/src/contracts/stage.ts`.
+One picture stays behind all screens: `import { OnStage, useStageApi } from '../../stage/index.ts';` Everything with comments: `apps/mobile/src/contracts/stage.ts`. All parts of the frame at the same time, with long and short texts:
+`__game.nav.push('gallery', { page: 'frame' })`.
 
 ```tsx
 <OnStage
@@ -256,13 +257,15 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
   onBack={nav.back} // is only there together with a title. Without one: an IconButton in `under`
   under={<Speaker text={line} />} // below the header: a ribbon, one note, somebody who talks
   side={<IconButton icon="photo" label={photo} onPress={shoot} />} // round buttons at the edge of the thumb, right or left
-  panel={<Words>{species.moment}</Words>} // paper, scrolls inside when it is too high
+  panel={<Words>{species.moment}</Words>} // paper as high as its text; what is too long scrolls and runs out softly
   footer={<Button size="big" wide label={t('common.button.letsGo')} onPress={walk} />} // the one big next step
-  instead={<Portrait species={species} size={200} />} // drawn in the middle when there is no 3D picture
+  instead={<Portrait species={species} size={200} />} // drawn in the middle when there is no 3D picture, smaller when the middle is low
 /> // children: toys over the free middle, a ribbon to draw, faces to choose
 ```
 
-- `OnStage` keeps the edges free for phone, HUD and tab bar, measures its parts, and the camera puts the subject into the middle of what is left. A part that is `null` takes no room. The middle needs at least 90 points: short texts.
+- `OnStage` keeps the edges free for phone, HUD and tab bar, measures its parts, and the camera puts the subject into the middle of what is left. A part that is `null` takes no room. A panel never takes more
+  than half of what is free, and on a phone of 320 x 568 the picture keeps 90 points under HUD, title, panel, footer and tab bar. If that is not enough for your subject, the texts are too long.
+- Small notes (`toast`) come in below the title and `under`, at the very top when both are empty. A frame of your own says where its top ends: `useNotesBelow(points)` from `apps/mobile/src/ui/shell/toasts.ts`, counted from the safe edge.
 - By hand only when the parts lie differently (`features/outing/Handshake.tsx`): `useStage(scene, { covers: { top, bottom } })` with the points that are hidden at the edges, and `useSafeAreaInsets()` with `useRoom()`.
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
 - **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.
@@ -280,7 +283,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | Scene | Fields | Its own cues | Taps |
 |---|---|---|---|
 | `title` | `lit` | | |
-| `globe` | `view` 'follow' 'overview'. Reads `useWorld` by itself | | creature, well, home, gate, ground, keeper |
+| `globe` | `view` 'follow' 'overview', `lookAt?` = key of somebody in `useWorld().near`: while the keeper stands, the camera turns there. Reads `useWorld` by itself | | creature, well, home, gate, ground, keeper |
 | `encounter` | `creature`, `mist` 0-1, `realm`, `charm?` | `charm mistPuff trueColours leave` | creature |
 | `showcase` | `subject`: `{ creature }`, `{ keeper }` or `{ model }`, `realm?`. A finger turns it | | creature, keeper |
 | `glowup` | `from`, `to`, `step` 'before' 'glow' 'after' | | creature |
@@ -299,6 +302,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 |---|---|---|
 | `Page` | Frame of a screen or sheet: safe edges, header, scrolling, room for HUD and tabs. What has `flexGrow: 1` on it gets the rest of the page | `title icon onBack backSign`, `action` (one small button), `footer` (the big next step, stays at the bottom), `ground` 'clear' 'paper', `scroll={false}` |
 | `LongList` | Hundreds of rows: a `FlatList` that fills a page with `scroll={false}` and runs out under the tab bar. In a sheet only when it is `tall` | everything of a `FlatList` |
+| `SoftEdges` | What scrolls on paper runs out softly while there is more. `Page`, `LongList` and the panel of `OnStage` have it; for a `ScrollView` of your own | `const { above, below, scrolls } = useEdges()`: `scrolls` belongs to the `ScrollView`, `above below` to `<SoftEdges>`, both in one `View` |
 | `Card`, `Swiper` | A group · cards side by side with dots and arrows | `look` 'paper' 'felt' 'vinyl' (one per screen), `colour selected`, `onPress` with `label` · one child per card, `onCard(index)` |
 | `Rows`, `Row` | A list on one card | `title text`, `icon` or `picture`, `end` (toggle, value, button), `onPress` (the whole line) |
 | `EmptyState`, `Loading` | Nothing here, not here yet. In the middle of a page that has nothing else on it | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |

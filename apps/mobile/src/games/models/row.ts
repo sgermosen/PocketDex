@@ -93,6 +93,15 @@ export const nightLights = rowModel(({ seconds, steps, speed }, rng, big) => {
 export const MOVES = ['up', 'right', 'down', 'left'] as const;
 export type Move = (typeof MOVES)[number];
 
+/** The move that a finger has made on its way so far. null = not far enough. */
+export function swiped(dx: number, dy: number): number | null {
+  'worklet';
+  const [wide, high] = [Math.abs(dx), Math.abs(dy)];
+  if (Math.max(wide, high) < ROW.swipe) return null;
+  if (wide > high) return dx > 0 ? 1 : 3;
+  return dy > 0 ? 2 : 0;
+}
+
 /** A little dance. The same move twice is fine, three times would be boring. */
 export const copycat = rowModel(({ seconds, steps, speed }, rng) => {
   const all = MOVES.map((_, i) => i);
