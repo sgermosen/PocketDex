@@ -1,5 +1,5 @@
 import { fromBase64 } from './bytes.ts';
-import { loadModel } from './model.ts';
+import { type LoadedModel, loadModel } from './model.ts';
 import { cropped, photograph, type Shot, silhouette } from './portrait.ts';
 import type { Studio } from './studio.ts';
 
@@ -76,14 +76,39 @@ function shadow(picture: HTMLCanvasElement): HTMLCanvasElement {
   return canvas;
 }
 
-async function draw(c: CanvasRenderingContext2D, studio: Studio, cell: Cell, x: number, y: number, size: number) {
+/** The model of the picture before: most sheets show the same file many times. */
+class Guest {
+  #glb?: string;
+  #model?: LoadedModel;
+
+  async invite(glb: string): Promise<LoadedModel> {
+    if (this.#model && this.#glb === glb) return this.#model;
+    this.leave();
+    this.#glb = glb;
+    this.#model = await loadModel(fromBase64(glb).buffer);
+    return this.#model;
+  }
+
+  leave(): void {
+    this.#model?.dispose();
+    this.#model = undefined;
+  }
+}
+
+interface Place {
+  x: number;
+  y: number;
+  size: number;
+}
+
+async function draw(c: CanvasRenderingContext2D, studio: Studio, guest: Guest, cell: Cell, { x, y, size }: Place) {
   if (cell.picture) {
     const image = await createImageBitmap(new Blob([fromBase64(cell.picture)], { type: 'image/webp' }));
     c.drawImage(image, x, y, size, size);
     return;
   }
   if (!cell.glb) return;
-  const model = await loadModel(fromBase64(cell.glb).buffer);
+  const model = await guest.invite(cell.glb);
   // drawn larger for smooth edges
   const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * (cell.as ? 2.5 : 1.5)) });
   if (cell.as === 'mist') c.drawImage(silhouette(cropped(picture, size)), x, y);
@@ -93,7 +118,6 @@ async function draw(c: CanvasRenderingContext2D, studio: Studio, cell: Cell, x: 
     c.drawImage(little, x + size / 4 - SMALL / 2, top);
     c.drawImage(shadow(little), x + (size * 3) / 4 - SMALL / 2, top);
   } else c.drawImage(picture, x, y, size, size);
-  model.dispose();
 }
 
 /** Contact sheet for artists: pictures of the exported files with names, numbers and warnings. */
@@ -118,13 +142,14 @@ export async function drawSheet(studio: Studio, { cells, columns, size }: SheetP
   canvas.height = heights.reduce((a, b) => a + b, 0);
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, canvas.width, canvas.height);
+  const guest = new Guest();
   for (const [i, cell] of cells.entries()) {
     const row = Math.floor(i / columns);
     const x = (i % columns) * size;
     const y = heights.slice(0, row).reduce((a, b) => a + b, 0);
     backdrop(c, x, y, size, heights[row], cell.ground);
     c.imageSmoothingQuality = 'high';
-    await draw(c, studio, cell, x, y, size);
+    await draw(c, studio, guest, cell, { x, y, size });
     c.fillStyle = '#2b2430';
     c.font = `600 ${big}px ${FONT}`;
     c.fillText(cell.title, x + pad, y + size + big * 1.15, size - pad * 2);
@@ -137,5 +162,6 @@ export async function drawSheet(studio: Studio, { cells, columns, size }: SheetP
     c.lineWidth = 2;
     c.strokeRect(x, y, size, heights[row]);
   }
+  guest.leave();
   return canvas;
 }

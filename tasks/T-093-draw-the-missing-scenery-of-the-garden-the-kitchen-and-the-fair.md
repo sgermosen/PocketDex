@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: M
 area: art
-status: open
+status: taken
+since: 2026-12-29 23:48
+by: 2026-12-29-a
 needs: []
 files: [packages/content/looks/props/grass-blade-tree.json (new), packages/content/looks/props/daisy-parasol.json (new), packages/content/looks/props/flowerpot-house.json (new), packages/content/looks/props/broccoli-tree.json (new), packages/content/looks/props/whisk-bush.json (new), packages/content/looks/props/butter-boulder.json (new), packages/content/looks/props/salt-shaker-lamp.json (new), packages/content/looks/props/waiting-chair.json (new), packages/content/looks/props/toast-raft.json (new), packages/content/looks/props/loaf-castle.json (new), packages/content/looks/props/toaster-volcano.json (new), packages/content/looks/props/popcorn-tree.json (new), packages/content/looks/props/sugar-cloud-bush.json (new), packages/content/looks/props/striped-tent.json (new), packages/content/looks/props/little-carousel.json (new), packages/content/looks/props/bulb-garland-post.json (new), packages/content/looks/props/queue-rope.json (new), packages/content/looks/props/swan-boat.json (new), packages/content/looks/props/helter-skelter.json (new), packages/content/looks/props/well-crumb-kingdom.json (new), packages/content/looks/props/well-hullabaloo-fair.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=grass-blade-tree,daisy-parasol,flowerpot-house,broccoli-tree,whisk-bush,butter-boulder,salt-shaker-lamp,waiting-chair,toast-raft,loaf-castle,toaster-volcano,popcorn-tree,sugar-cloud-bush,striped-tent,little-carousel,bulb-garland-post,queue-rope,swan-boat,helter-skelter,well-crumb-kingdom,well-hullabaloo-fair
@@ -103,3 +105,6 @@ fields today: on the map, behind every meeting and in every match. You write one
 - [ ] The verify command ends without an error and without a warning
 - [ ] Every thing passed the four looks of step 4, and one sheet per globe shows all its things together
 - [ ] All files are tidy, have a `memory`, and are pushed
+
+## Where it stands
+Just started.

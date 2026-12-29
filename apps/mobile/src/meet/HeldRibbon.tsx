@@ -29,8 +29,8 @@ const WHOLE_MS = 3_000;
 /** For hands that cannot follow a line: as long as somebody holds a big button, the ribbon draws itself. Letting go only pauses. */
 export function HeldRibbon({ seal, tint, duet, onHands, onDone }: RibbonWayProps) {
   const t = useText();
-  const { place, onRoom, onFoot } = useGlass();
-  const size = place?.size ?? 0;
+  const glass = useGlass();
+  const size = glass.place?.size ?? 0;
   const lines = useMemo(() => strandsOf(seal, duet).map((line) => onGlass(line, size)), [seal, duet, size]);
   const [there, setThere] = useState<readonly number[]>([]);
   const [held, setHeld] = useState<readonly number[]>([]);
@@ -66,13 +66,11 @@ export function HeldRibbon({ seal, tint, duet, onHands, onDone }: RibbonWayProps
   return (
     <Board
       seal={seal}
-      place={place}
-      onRoom={onRoom}
-      onFoot={onFoot}
+      glass={glass}
       word={duet ? 'holdDuet' : 'hold'}
       closing={closing}
       onItself={() => setHeld(lines.map((_, i) => i))}
-      foot={
+      buttons={
         <>
           {ribbons.map((ribbon, i) => (
             <HoldButton

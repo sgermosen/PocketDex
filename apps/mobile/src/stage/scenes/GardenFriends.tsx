@@ -2,9 +2,11 @@
 import type { Creature, Pot } from '@game/core';
 import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
+import { useStore } from 'zustand';
 import { speciesOf } from '../actors/Creature.tsx';
 import { castMember } from '../actors/cast.ts';
 import { cameraNow } from '../camera/now.ts';
+import { director } from '../director.ts';
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
 import { useSprites } from '../look/sprite-materials.ts';
@@ -104,6 +106,10 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
   });
   const [asleep, setAsleep] = useState<readonly string[]>(() => life.asleep);
   const sprites = useSprites(['zed']);
+  // nobody behind the curtain waits for the others: their files are asked for when it opens
+  const [opened, setOpened] = useState(false);
+  const isOpen = useStore(director.store, ({ phase }) => phase === 'opening' || phase === 'open');
+  if (isOpen && !opened) setOpened(true);
   const known = useRef({ guests, pots });
   useEffect(() => {
     known.current.guests = guests;
@@ -146,31 +152,32 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
 
   useEffect(() => life.quiet(calm), [life, calm]);
   useEffect(() => life.watch(watched), [life, watched]);
-  useEffect(
-    () =>
-      loop.onFrame(({ dt }) => {
-        for (const idea of life.step(dt)) {
-          if (idea.do === 'doze' || idea.do === 'wake') setAsleep(life.asleep);
-          else if (idea.do === 'trick') {
-            const friend = known.current.guests.find((guest) => guest.friend.uid === idea.uid)?.friend;
-            const trick = friend && speciesOf(friend.speciesId)?.trick.id;
-            if (trick) castMember(idea.uid)?.actor()?.trick(trick);
-          } else carryOut(idea);
-        }
-      }),
-    [life],
-  );
+  useEffect(() => {
+    if (!opened) return;
+    return loop.onFrame(({ dt }) => {
+      for (const idea of life.step(dt)) {
+        if (idea.do === 'doze' || idea.do === 'wake') setAsleep(life.asleep);
+        else if (idea.do === 'trick') {
+          const friend = known.current.guests.find((guest) => guest.friend.uid === idea.uid)?.friend;
+          const trick = friend && speciesOf(friend.speciesId)?.trick.id;
+          if (trick) castMember(idea.uid)?.actor()?.trick(trick);
+        } else carryOut(idea);
+      }
+    });
+  }, [life, opened]);
 
   return (
     <>
-      {guests.map((guest) => (
-        <GardenFriend
-          key={guest.friend.uid}
-          guest={guest}
-          sleeps={asleep.includes(guest.friend.uid)}
-          onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
-        />
-      ))}
+      {guests
+        .filter(({ waits }) => waits || opened)
+        .map((guest) => (
+          <GardenFriend
+            key={guest.friend.uid}
+            guest={guest}
+            sleeps={asleep.includes(guest.friend.uid)}
+            onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
+          />
+        ))}
       {sprites
         ? guests
             .filter(({ friend, leaves }) => !leaves && asleep.includes(friend.uid))

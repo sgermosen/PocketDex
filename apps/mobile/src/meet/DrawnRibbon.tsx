@@ -31,8 +31,8 @@ const lengthOf = (line: readonly RibbonPoint[]): number =>
 /** Fingers draw on the glass. Nothing runs, nothing is counted, and the third ribbon is always good. */
 export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: RibbonWayProps) {
   const t = useText();
-  const { place, onRoom, onFoot } = useGlass();
-  const size = place?.size ?? 0;
+  const glass = useGlass();
+  const size = glass.place?.size ?? 0;
   const [strands, setStrands] = useState(() => strandsOf(seal, duet).map(untouched));
   const [drawing, setDrawing] = useState<readonly number[]>([]);
   const [word, setWord] = useState<RibbonWord>(duet ? 'duet' : 'draw');
@@ -131,14 +131,12 @@ export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: Ri
   return (
     <Board
       seal={seal}
-      place={place}
-      onRoom={onRoom}
-      onFoot={onFoot}
+      glass={glass}
       word={word}
       closing={closing}
       onItself={drawItself}
       touch={(pane) => <GestureDetector gesture={gesture}>{pane}</GestureDetector>}
-      foot={
+      buttons={
         <Button
           label={t(`encounter.ribbon.button.${duet ? 'alone' : 'together'}`)}
           icon={duet ? 'pointing-hand' : 'hand-in-hand'}

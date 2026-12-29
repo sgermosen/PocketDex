@@ -1,36 +1,22 @@
 import type { ComponentRef } from 'react';
-import { useCallback, useMemo, useRef } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import type { ScrollView, View } from 'react-native';
 import { SPACE, useTheme } from '../../ui/index.ts';
 
 type Place = ComponentRef<typeof View>;
 
 /**
- * Leads the eye to one card of a list: guide.show(id). Only after a touch, or when the list has just been opened. People read
+ * Leads the eye to one card of a list: guide.show(id). Only after a touch, or when the list has just been opened: people read
  * it while they walk, and nothing may run away under their eyes.
  */
 export function useGuide() {
   const { calm } = useTheme();
+  /** Around the list, the list, and around everything in it. */
   const window = useRef<Place>(null);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
-  const from = useRef(0);
+  const content = useRef<Place>(null);
   const cards = useRef(new Map<string, Place>());
 
-  const show = useCallback(
-    (id: string | undefined): void => {
-      const card = id === undefined ? undefined : cards.current.get(id);
-      if (!card) return;
-      window.current?.measureInWindow((_, top, __, height) =>
-        card.measureInWindow((___, y, ____, cardHeight) => {
-          const above = top + SPACE.normal - y;
-          const below = y + cardHeight + SPACE.large - (top + height);
-          if (above <= 0 && below <= 0) return;
-          list.current?.scrollTo({ y: Math.max(0, from.current + (above > 0 ? -above : below)), animated: !calm });
-        }),
-      );
-    },
-    [calm],
-  );
   const card = useCallback(
     (id: string) => (view: Place | null) => {
       if (view) cards.current.set(id, view);
@@ -38,15 +24,28 @@ export function useGuide() {
     },
     [],
   );
-  const scroll = useMemo(
-    () => ({
-      ref: list,
-      onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>): void => {
-        from.current = nativeEvent.contentOffset.y;
-      },
-      scrollEventThrottle: 50,
-    }),
-    [],
+  const show = useCallback(
+    async (id: string | undefined): Promise<void> => {
+      if (id === undefined) return;
+      // what was collected just now is another card after the next drawing
+      await new Promise(requestAnimationFrame);
+      const places = [window.current, content.current, cards.current.get(id)].map(placeOf);
+      const [room, all, wanted] = await Promise.all(places);
+      if (!room || !all || !wanted) return;
+      const above = room.top + SPACE.normal - wanted.top;
+      const below = wanted.bottom + SPACE.large - room.bottom;
+      if (above <= 0 && below <= 0) return;
+      const now = room.top - all.top;
+      list.current?.scrollTo({ y: Math.max(0, now + (above > 0 ? -above : below)), animated: !calm });
+    },
+    [calm],
   );
-  return { window, scroll, card, show };
+  return { window, list, content, card, show };
 }
+
+/** Where something lies on the screen. */
+const placeOf = (view: Place | null | undefined): Promise<{ top: number; bottom: number } | null> =>
+  new Promise((tell) => {
+    if (view) view.measureInWindow((_x, top, _width, height) => tell({ top, bottom: top + height }));
+    else tell(null);
+  });

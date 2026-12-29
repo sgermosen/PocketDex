@@ -15,7 +15,7 @@ verify: npm run assets:creatures
 
 ## Goal
 `npm run assets` stops with an error, so no release can be built, and the sounds after it are never made. Fifteen recipes were written down but never built. The other 340 build, but
-nobody has looked at all of them: 263 warnings name covered eyes, floating parts and too much detail.
+nobody had looked at all of them: 263 warnings named covered eyes, floating parts and too much detail (state of 28 December, see *Where it stands* for today).
 
 ## Steps
 1. Read `packages/content/looks/README.md` and `packages/creature-factory/README.md`. Look at one creature: `npm run preview -w @game/creature-factory -- snoozle --out .shots/look/snoozle.png`.

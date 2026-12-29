@@ -6,5 +6,8 @@ export type { CharmTableProps } from './CharmTable.tsx';
 export { CharmTable } from './CharmTable.tsx';
 export type { FeelingQuestionProps } from './FeelingQuestion.tsx';
 export { FeelingQuestion } from './FeelingQuestion.tsx';
+export type { PaintedProps } from './Painted.tsx';
+export { Middle, Painted, usePainted } from './Painted.tsx';
+export { COLOURS, pauseFor } from './pace.ts';
 export type { RibbonBoardProps, RibbonResult } from './RibbonBoard.tsx';
 export { RibbonBoard } from './RibbonBoard.tsx';

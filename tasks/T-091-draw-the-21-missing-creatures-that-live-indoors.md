@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: art
-status: open
+status: taken
+since: 2026-12-29 23:48
+by: 2026-12-29-a
 needs: []
 files: [packages/content/looks/creatures/pieceful.json (new), packages/content/looks/creatures/jigsawyer.json (new), packages/content/looks/creatures/napkindly.json (new), packages/content/looks/creatures/tablittle.json (new), packages/content/looks/creatures/sitadel.json (new), packages/content/looks/creatures/squintillion.json (new), packages/content/looks/creatures/windnocent.json (new), packages/content/looks/creatures/monotome.json (new), packages/content/looks/creatures/babushkoala.json (new), packages/content/looks/creatures/goudanight.json (new), packages/content/looks/creatures/chronocle.json (new), packages/content/looks/creatures/tock.json (new), packages/content/looks/creatures/danglodon.json (new), packages/content/looks/creatures/spaghettooth.json (new), packages/content/looks/creatures/molarch.json (new), packages/content/looks/creatures/inkvisible.json (new), packages/content/looks/creatures/postalgia.json (new), packages/content/looks/creatures/locketale.json (new), packages/content/looks/creatures/tiptoad.json (new), packages/content/looks/creatures/overgran.json (new), packages/content/looks/creatures/carrydoor.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=pieceful,jigsawyer,napkindly,tablittle,sitadel,squintillion,windnocent,monotome,babushkoala,goudanight,chronocle,tock,danglodon,spaghettooth,molarch,inkvisible,postalgia,locketale,tiptoad,overgran,carrydoor
@@ -115,3 +117,6 @@ You write one recipe (a JSON file) for each. **Begin with Cozy Hollow:** `piecef
 - [ ] Every creature passed the five looks of step 4, and every family its sheet with neighbours
 - [ ] No outline is called the same as another one, and nobody can name a character from elsewhere
 - [ ] All files are tidy, have a `memory`, and are pushed
+
+## Where it stands
+Just started.

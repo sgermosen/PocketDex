@@ -30,22 +30,23 @@ export async function loadModel(bytes: ArrayBuffer): Promise<LoadedModel> {
   });
   const mixer = new THREE.AnimationMixer(root);
   const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+  const faces: { node: THREE.Object3D; name: string; scale: number }[] = [];
+  root.traverse((node) => {
+    const [, name] = /^face\d*-(\w+)$/.exec(node.name) ?? [];
+    if (name) faces.push({ node, name, scale: node.scale.x });
+  });
   return {
     root,
     info: gltf.asset.extras as ModelInfo,
     pose(clip, seconds, face) {
       mixer.stopAllAction();
+      for (const { node, scale } of faces) node.scale.setScalar(scale);
       const action = clip ? actions.get(clip) : undefined;
       if (action) {
         action.reset().play();
         mixer.setTime(Math.min(seconds, action.getClip().duration - 1e-3));
       }
-      if (face) {
-        root.traverse((node) => {
-          const [, name] = /^face\d*-(\w+)$/.exec(node.name) ?? [];
-          if (name) node.scale.setScalar(name === face ? 1 : 0.001);
-        });
-      }
+      if (face) for (const { node, name } of faces) node.scale.setScalar(name === face ? 1 : 0.001);
       root.updateMatrixWorld(true);
     },
     dispose() {
@@ -53,9 +54,8 @@ export async function loadModel(bytes: ArrayBuffer): Promise<LoadedModel> {
       root.traverse((node) => {
         if (!(node instanceof THREE.Mesh)) return;
         node.geometry.dispose();
-        const material = node.material as THREE.MeshStandardMaterial;
-        for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
-        material.dispose();
+        // the material itself stays: with the last one its shader would go, and the next model waits half a second for a new one
+        for (const value of Object.values(node.material)) if (value instanceof THREE.Texture) value.dispose();
       });
       root.removeFromParent();
     },

@@ -99,7 +99,7 @@ const SHAPES: Record<Lantern, Shape> = {
 };
 
 /** Paper in the light of the moon. */
-const NIGHT = '#6d74b4';
+const NIGHT = '#7c86d6';
 const NIGHT_RIM = '#25265c';
 const EYES = '#2b2540';
 
@@ -113,8 +113,8 @@ const asleep = ([cx, cy, w]: Shape['face'], ink: string): Drawing => [
 ];
 
 function lantern({ paper, colour, face: at, folds, foot, wood = [], top }: Shape, lit: boolean): Drawing {
-  const own = lit ? tone(colour) : tone(mix(colour, NIGHT, 0.62), { rim: NIGHT_RIM });
-  const timber = lit ? T.wood : tone(mix(T.wood.base, NIGHT, 0.62), { rim: NIGHT_RIM });
+  const own = lit ? tone(colour) : tone(mix(colour, NIGHT, 0.8), { rim: NIGHT_RIM });
+  const timber = lit ? T.wood : tone(mix(T.wood.base, NIGHT, 0.66), { rim: NIGHT_RIM });
   const wool = lit ? T.berry : tone(mix(T.berry.base, NIGHT, 0.6), { rim: NIGHT_RIM });
   const [cx, cy, w] = at;
   return [

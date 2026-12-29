@@ -20,7 +20,7 @@ const EDGE = 8;
 const LEAST = 72;
 const MOST = 104;
 /** On a tablet nobody wants to reach from one edge to the other. */
-const REACH = 640;
+const REACH = 760;
 
 /** One line, or two when a lantern would get too small. In the second line the button takes the place under the thumb. */
 export function hang(count: number, { width, hands, scale }: Room, leftHanded: boolean): Strings {

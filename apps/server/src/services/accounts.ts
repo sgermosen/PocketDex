@@ -369,6 +369,11 @@ export class Accounts {
     await attempts.clear(key);
   }
 
+  /** Asked before a letter that somebody can cause again and again by changing their mind. The address may be a stranger's. */
+  async mayWrite(playerId: string): Promise<void> {
+    await this.p.attempts.take(`mail:deletion:${playerId}`, LIMITS.mail);
+  }
+
   /** The decrypted address. Only for mails, the export and the owner. */
   async account(
     db: Pick<Tx, 'query'>,

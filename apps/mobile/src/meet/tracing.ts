@@ -2,6 +2,8 @@
 import type { SealId, Vec2 } from '@game/core';
 import { BALANCE, distance, duetHalves, SEAL_PATHS, scoreTrace } from '@game/core';
 
+/** Points of the pane around the square of the shape: a finger may leave it a little, and the light of the ribbon needs room too. */
+export const EDGE = 26;
 /** After this many ribbons the last one is taken as it is. Nobody practises here. */
 export const TRIES = 3;
 /** A finger that hardly moves has not begun to draw. */

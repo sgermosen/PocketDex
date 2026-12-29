@@ -45,9 +45,10 @@ export async function colleague(world: World, role: AdminRole): Promise<Colleagu
   await phone.ok('POST /admin/api/password', { body: { current, next: password } });
   const { secret } = await phone.ok('POST /admin/api/otp/setup');
   await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(world, secret) } });
-  const [row] = await world.db.query<{ id: string }>('SELECT staff_id AS id FROM staff_sessions WHERE token_hash = $1', [
-    tokenHash(phone.session!.token),
-  ]);
+  const [row] = await world.db.query<{ id: string }>(
+    'SELECT staff_id AS id FROM staff_sessions WHERE token_hash = $1',
+    [tokenHash(phone.session!.token)],
+  );
   return {
     phone,
     id: row!.id,

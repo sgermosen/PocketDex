@@ -13,7 +13,7 @@ const EDGE = 8;
 const FRIEND = { height: 0.8, half: 0.34 };
 const BLOOM_M = 1.1;
 /** Degrees from above. A wide picture shows the meadow more from the side, a tall one more from above: so both are full. */
-const PITCH = [24, 31] as const;
+const PITCH = [24, 35] as const;
 
 const box = ({ x, z }: Point, height: number, half: number): V3[] =>
   [-half, half].flatMap((aside): V3[] => [

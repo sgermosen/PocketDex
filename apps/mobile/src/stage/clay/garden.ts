@@ -414,3 +414,37 @@ export function blanket(main: string): Modeller {
       );
   return kit;
 }
+
+/** Right wing of a butterfly, flat, with its joint in the middle. Turned over it is the left one. */
+export function butterflyWing(color: string): Modeller {
+  const kit = modeller();
+  const [edge, light] = [blend(color, '#5b3b6b', 0.28), blend(color, '#ffffff', 0.62)];
+  for (const [at, size, turned] of [
+    [[0.082, 0, 0.036], [0.08, 0.007, 0.058], -28],
+    [[0.06, 0, -0.046], [0.056, 0.006, 0.046], 30],
+  ] as Array<[V3, V3, number]>) {
+    const flat = { at, turn: [0, turned, 0] as V3, finish: 'cloth' as const, shade: 0 };
+    kit.ball(size, { ...flat, color: edge }, 9);
+    kit.ball([size[0] * 0.8, size[1] * 1.3, size[2] * 0.76], { ...flat, color }, 9);
+    kit.ball([size[0] * 0.3, size[1] * 1.7, size[2] * 0.34], { ...flat, color: light }, 7);
+  }
+  return kit;
+}
+export function butterflyBody(): Modeller {
+  const kit = modeller();
+  const dark = { color: '#5b3b4f', finish: 'cloth' as const, shade: 0 };
+  kit.ball([0.013, 0.013, 0.07], { ...dark, at: [0, 0, 0] }, 7);
+  kit.ball([0.019, 0.019, 0.019], { ...dark, at: [0, 0.006, 0.075] }, 7);
+  for (const side of [-1, 1])
+    kit.tube(
+      [
+        [side * 0.006, 0.016, 0.085],
+        [side * 0.022, 0.04, 0.115],
+        [side * 0.036, 0.046, 0.14],
+      ],
+      0.003,
+      dark,
+      4,
+    );
+  return kit;
+}

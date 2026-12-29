@@ -6,12 +6,9 @@
  */
 import type { SealId, Vec2 } from '@game/core';
 import { SEAL_PATHS } from '@game/core';
-import { strandsOf } from '../../apps/mobile/src/meet/tracing.ts';
+import { EDGE, strandsOf } from '../../apps/mobile/src/meet/tracing.ts';
 import type { Game } from './game.ts';
 import { expect } from './game.ts';
-
-/** Points around the square of the shape, as in apps/mobile/src/meet/glass.ts. */
-const EDGE = 26;
 
 /** From the square of the shape, 0-1, to points of the screen. */
 async function places(game: Game): Promise<(p: Vec2) => Vec2> {

@@ -27,6 +27,7 @@ import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Lights } from '../parts/Lights.tsx';
 import { useRowEvents } from '../parts/row-events.ts';
 import type { Room, Spot } from '../room.ts';
 import { hang } from '../strings.ts';
@@ -44,7 +45,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const { choices, order } = store.getState().game;
   const { size, lines, hooks, again } = useMemo(() => hang(choices, room, leftHanded), [choices, room, leftHanded]);
   const showing = useStore(store, ({ game }) => game.showing !== null);
-  const share = useStore(store, () => round.share());
+  const at = useStore(store, ({ game }) => game.at);
   const newest = useStore(store, ({ game }) => (game.last?.right ? game.last.choice : 0));
 
   const time = useAmbient();
@@ -92,7 +93,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const heartOf = (choice: number): Spot => ({ x: hooks[choice]!.x, y: hooks[choice]!.y + size * HEART });
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Night share={share} />
+      <Night share={at / order.length} />
       <View style={styles.lanterns} pointerEvents="none">
         <Cords room={room} lines={lines} />
         {hooks.map((hook, i) => (
@@ -112,6 +113,10 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
         />
       ))}
       <Burst at={heartOf(newest)} reach={size * 0.95} run={stars} />
+      {/* some lanterns are lit twice: then they cannot tell how much is left */}
+      {order.length > choices ? <Lights at={again} radius={46} lit={order.map((_, i) => i < at)} size={15} /> : null}
+      <Glass room={room} gesture={pan} />
+      <Again at={again} showing={showing} onPress={() => round.touch({ again: true })} />
       {showing ? null : (
         <Coach
           round={round}
@@ -121,8 +126,6 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
           size={80}
         />
       )}
-      <Glass room={room} gesture={pan} />
-      <Again at={again} showing={showing} onPress={() => round.touch({ again: true })} />
     </View>
   );
 }

@@ -42,9 +42,11 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 2. **Another name for the repository** (Settings → General), as [research 01](../docs/research/01-references-and-ip.md) asks: `mirabrilla`, or something neutral until T-001 is answered. Today it carries the name of a brand that is not ours, and the terms of use, our web pages and the notes for the testers of both stores lead there (`{{SOURCE_CODE_URL}}`). Old links go on working. Before the first tag, because the name is a part of `ghcr.io/OWNER/REPO/server`, and at an hour when no agent works, because their sessions know only the old name. An agent then corrects `brand.json`, `package.json`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
 3. **Switch on *Private vulnerability reporting*** (Settings, security). `SECURITY.md` and the code of conduct promise that letters there are read by us alone; without the switch strangers find no form behind the link.
 
-**C. Three days in January**
-4. **12 January**: Apple asks "Shared Location" → *No* (STORE_FORMS 5). **27 January**: Google's form for the precise location → ready text in STORE_FORMS 4. Both only if the accounts exist (T-003). No account yet? Nothing is lost: answer when you create it.
-5. **18 January**: wave 1. It begins when D is done, not because it is the 18th.
+**C. January**
+4. **The accounts first (T-003 says phase 4, but the eight families cannot install the app without them).** An iPhone gets a test version only through TestFlight. People from outside are *external* testers there: they need no account, a link is enough, but [Apple looks at the first build](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/) and wants a description, a contact and the demo family (`docs/store/REVIEW_NOTES.md` 1 and 2). Count on a week. Android: Google's [internal test](https://support.google.com/googleplay/android-developer/answer/9845334) takes up to 100 people by the address of their Google account, without waiting. The 25 to 60 testers after them go into the *closed* test, which must run for 14 days with at least 12 people if your account is a new personal one.
+5. **12 January**: Apple asks "Shared Location" → *No* (STORE_FORMS 5). **27 January**: Google's form for the precise location → ready text in STORE_FORMS 4. No account yet? Nothing is lost: answer when you create it.
+6. **18 January**: wave 1. It begins when it is ready, not because it is the 18th. Ready is: D is done; both apps build and one whole walk is played (T-096, T-038); numbers are counted from the first day (T-110); the first round of readers is through (T-114); part A of T-117. And every gap of class A in COMPLIANCE 8 is closed: G5 **by you**, with the first build on a real iPhone and a real Android phone
+   (15 minutes of looking at what it sends, RELEASE_CHECKLIST 1.3), G6 and G13 (T-073), G10 (T-097, T-098), G11 (T-108), G16, G26 and G28 (T-109), G24 (T-033).
 
 **D. Seven papers before wave 1.** An agent prepares, you send and sign.
 
@@ -59,8 +61,8 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 | **One page for the eight families** (L16) | `docs/legal/PLAYTEST.md`, both languages: what is tried, what we write down, no photo of a child, you can stop at any time, whom to call (written in by hand) | Every parent signs on paper before the first walk |
 
 **E. Into the calendar**
-6. 15 February: nomination for Apple. Second half of February: rehearsal (T-116). Until 1 March: both towns of wave 2 chosen by the points of MARKETING 6, and one library in each has said yes. Every January a day for COMPLIANCE (laws, time limits, companies that help us, list of incidents). Every three months a restore drill. On every holiday: who reads the safety mailbox?
-7. Tick in COMPLIANCE 10 what is done, with the day. No names and no addresses: this repository is public.
+7. 15 February: nomination for Apple. Second half of February: rehearsal (T-116). Until 1 March: both towns of wave 2 chosen by the points of MARKETING 6, and one library in each has said yes. Every January a day for COMPLIANCE (laws, time limits, companies that help us, list of incidents). Every three months a restore drill. On every holiday: who reads the safety mailbox?
+8. Tick in COMPLIANCE 10 what is done, with the day. No names and no addresses: this repository is public.
 
 ## Easy to get wrong
 - A lawyer who gets forty pages answers in March. One page, six questions, our own answer beside each: "yes" or "no, because"

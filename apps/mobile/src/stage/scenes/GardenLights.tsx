@@ -88,11 +88,11 @@ export function GardenLights({ evening }: { evening: number }) {
       {lit && level !== 'low' ? (
         <>
           <ViroOmniLight
-            position={[0, 1.7, 2.7]}
+            position={[0, 1.5, 1.9]}
             color="#ffb665"
-            intensity={14 * evening}
-            attenuationStartDistance={1}
-            attenuationEndDistance={5}
+            intensity={15 * evening}
+            attenuationStartDistance={0.9}
+            attenuationEndDistance={4.8}
           />
           <ViroOmniLight
             position={[0, 1.9, -2.3]}

@@ -131,6 +131,22 @@ describe('mails', () => {
     for (let i = 0; i < 4; i++) expect(await ask()).toMatchObject({ status: 200 });
     expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
   });
+
+  it('about a deletion are sent four times an hour, however often somebody changes their mind', async () => {
+    const parent = await world.parent();
+    await world.settled();
+    const before = world.mails.length;
+    const ask = () => parent.call('DELETE /v1/account', { body: { password: parent.password } });
+    for (let i = 0; i < 4; i++) {
+      expect(await ask()).toMatchObject({ status: 200 });
+      await parent.ok('POST /v1/account/keep');
+    }
+    expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 4);
+    world.clock.advance(3_600_000);
+    expect(await ask()).toMatchObject({ status: 200 });
+  });
 });
 
 describe('work', () => {

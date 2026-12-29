@@ -52,6 +52,7 @@ export class Farewell {
   /** The last grown-up takes the whole family along; otherwise the others stay. */
   async askForDeletion(session: PlayerSession, password: string): Promise<{ deleteAfter: number }> {
     await this.accounts.needPassword(session.playerId, password);
+    await this.accounts.mayWrite(session.playerId);
     return this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
       const account = await this.accounts.account(t, session.playerId);
@@ -75,7 +76,7 @@ export class Farewell {
       if (account.delete_after === null) return;
       await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
       // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
-      await this.accounts.askAgain(t, session.playerId);
+      if (this.mustConfirm) await this.accounts.askAgain(t, session.playerId);
     });
   }
 

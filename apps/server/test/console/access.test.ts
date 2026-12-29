@@ -1,32 +1,231 @@
-/** Who may call which route of the console: every route of ADMIN_ACCESS that exists, for every role. */
+/** Who may call what: every route of ADMIN_ACCESS that this server has. New ones are checked without a new line here. */
 import type { AdminRole } from '@game/core';
 import { ADMIN_ACCESS, ADMIN_ROLES, adminMay } from '@game/core';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sendError } from '../../src/http/errors.ts';
+import { Limiter } from '../../src/http/limits.ts';
+import type { Router } from '../../src/http/route.ts';
+import { createRouter } from '../../src/http/route.ts';
+import type { Answer, Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
-import { colleague } from '../support/staff.ts';
+import { codeNow, colleague, invited, use } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 
+type ConsoleRoute = keyof typeof ADMIN_ACCESS;
+const FIRST_STEPS: readonly ConsoleRoute[] = [
+  'GET /admin/api/me',
+  'POST /admin/api/password',
+  'POST /admin/api/otp/setup',
+  'POST /admin/api/otp/confirm',
+  'POST /admin/api/logout',
+];
+const NOBODY = '00000000-0000-4000-8000-000000000000';
+
 let world: World;
+let routes: ConsoleRoute[];
 let team: Record<AdminRole, Colleague>;
 beforeAll(async () => {
   world = await startWorld();
-  const people = [];
-  for (const role of ADMIN_ROLES) people.push([role, await colleague(world, role)] as const);
+  routes = (Object.keys(ADMIN_ACCESS) as ConsoleRoute[]).filter((route) => {
+    const [method, url] = route.split(' ') as ['GET', string];
+    return world.app.hasRoute({ method, url });
+  });
+  const people: Array<[AdminRole, Colleague]> = [];
+  for (const role of ADMIN_ROLES) people.push([role, await colleague(world, role)]);
   team = Object.fromEntries(people) as Record<AdminRole, Colleague>;
 });
 afterAll(() => world?.close());
 
-describe('first look', () => {
-  it('lets everybody ask who they are', async () => {
+const call = (phone: Phone, route: ConsoleRoute, body?: unknown): Promise<Answer<{ message: string }>> => {
+  const [method, url] = route.split(' ') as [string, string];
+  return phone.send(method, url.replace(':id', NOBODY), body);
+};
+/** Everything that does not end the session of the one who asks. */
+const harmless = (list: readonly ConsoleRoute[]) => list.filter((route) => route !== 'POST /admin/api/logout');
+const isIn = ({ status }: Answer<unknown>): boolean => status !== 401 && status !== 403;
+
+describe('the routes of the console', () => {
+  it('are there', () => {
+    expect(routes).toEqual(
+      expect.arrayContaining([...FIRST_STEPS, 'GET /admin/api/audit', 'PATCH /admin/api/staff/:id']),
+    );
+  });
+
+  it('are closed for strangers and for families', async () => {
+    const parent = await world.parent();
+    const stranger = world.phone();
+    for (const route of routes)
+      for (const phone of [stranger, parent])
+        expect(await call(phone, route), route).toMatchObject({ status: 401, error: 'session' });
+    // and the other way round: a colleague is no player
+    expect(await team.owner.phone.call('GET /v1/me')).toMatchObject({ status: 401, error: 'session' });
+  });
+
+  it('are closed for a role that is too low, whatever the request looks like', async () => {
     for (const role of ADMIN_ROLES)
-      expect(await team[role].phone.ok('GET /admin/api/me')).toEqual({
-        email: team[role].email,
-        role,
-        needsOtpSetup: false,
-        needsPasswordChange: false,
-      });
-    expect(adminMay('viewer', 'GET /admin/api/staff')).toBe(false);
-    expect(Object.keys(ADMIN_ACCESS).length).toBeGreaterThan(20);
+      for (const route of routes.filter((r) => !adminMay(role, r)))
+        for (const body of [undefined, {}, { role: 'owner', approve: true, version: 1 }, { lat: 1 }])
+          expect(await call(team[role].phone, route, route.startsWith('GET') ? undefined : body), `${role}: ${route}`)
+            // the answer names the role and nothing about what was asked for
+            .toMatchObject({
+              status: 403,
+              error: 'forbidden',
+              body: { message: `This needs the role "${ADMIN_ACCESS[route]}"` },
+            });
+  });
+
+  it('are open for a role that is high enough', async () => {
+    for (const role of ADMIN_ROLES)
+      for (const route of harmless(routes).filter((r) => adminMay(role, r)))
+        expect(
+          isIn(await call(team[role].phone, route, route.startsWith('GET') ? undefined : {})),
+          `${role}: ${route}`,
+        ).toBe(true);
+  });
+
+  it('follow a new role with the very next request', async () => {
+    const { phone, id } = await colleague(world, 'viewer');
+    expect((await phone.call('GET /admin/api/staff')).status).toBe(403);
+    await world.db.query("UPDATE staff SET role = 'owner' WHERE id = $1", [id]);
+    expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
+  });
+});
+
+describe('before the first steps are done', () => {
+  const onlyFirstSteps = async (phone: Phone): Promise<void> => {
+    for (const route of harmless(routes)) {
+      const answer = await call(phone, route, route.startsWith('GET') ? undefined : {});
+      if (FIRST_STEPS.includes(route)) expect(isIn(answer), route).toBe(true);
+      else
+        expect(answer, route).toMatchObject({
+          status: 403,
+          error: 'forbidden',
+          body: { message: 'Finish the first steps of your account' },
+        });
+    }
+  };
+  const start = async (): Promise<{ phone: Phone; email: string; password: string }> => {
+    const person = await invited(world, 'owner');
+    const phone = world.phone();
+    use(phone, await phone.ok('POST /admin/api/login', { body: person }));
+    return { phone, ...person };
+  };
+  const linkApp = async (phone: Phone): Promise<void> => {
+    const { secret } = await phone.ok('POST /admin/api/otp/setup');
+    await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(world, secret) } });
+  };
+
+  it('even an owner can only do them', async () => {
+    const { phone, password } = await start();
+    await onlyFirstSteps(phone);
+    await phone.ok('POST /admin/api/password', { body: { current: password, next: 'my own long words' } });
+    await onlyFirstSteps(phone);
+    await linkApp(phone);
+    expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
+  });
+
+  it('it does not help to begin with the app', async () => {
+    const { phone, password } = await start();
+    await linkApp(phone);
+    await onlyFirstSteps(phone);
+    await phone.ok('POST /admin/api/password', { body: { current: password, next: 'my own long words' } });
+    expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
+  });
+
+  it('it is possible to leave', async () => {
+    const { phone } = await start();
+    await phone.ok('POST /admin/api/logout');
+    expect(await phone.call('GET /admin/api/me')).toMatchObject({ status: 401, error: 'session' });
+  });
+
+  it('only a developer may leave the app for later, and whoever has one needs it there too', async () => {
+    const laptop = await startWorld({ env: { APP_ENV: 'development' } });
+    try {
+      const { email, password } = await invited(laptop, 'owner');
+      const phone = laptop.phone();
+      const signIn = (word: string) => phone.call('POST /admin/api/login', { body: { email, password: word } });
+      use(phone, await phone.ok('POST /admin/api/login', { body: { email, password } }));
+      expect((await phone.call('GET /admin/api/staff')).status).toBe(403);
+      await phone.ok('POST /admin/api/password', { body: { current: password, next: 'my own long words' } });
+      expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
+      expect(await phone.ok('GET /admin/api/me')).toMatchObject({ needsOtpSetup: true, needsPasswordChange: false });
+      expect((await signIn('my own long words')).status).toBe(200);
+      const { secret } = await phone.ok('POST /admin/api/otp/setup');
+      await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(laptop, secret) } });
+      expect(await signIn('my own long words')).toMatchObject({ status: 401, error: 'credentials' });
+    } finally {
+      await laptop.close();
+    }
+  });
+});
+
+describe('a guard of another area', () => {
+  /** A server with one route and a guard that lets everybody in. */
+  function small(): { app: FastifyInstance; router: Router; limiter: Limiter } {
+    const app = Fastify();
+    app.decorateRequest('bodyHash', '');
+    app.setErrorHandler(sendError);
+    const limiter = new Limiter(world.clock);
+    return { app, limiter, router: createRouter(app, { ...world.services, limiter, isOurWord: () => false }) };
+  }
+  const ask = (app: FastifyInstance, name = 'a') =>
+    app.inject({ url: '/admin/api/me', headers: { authorization: `Bearer ${name.repeat(30)}` } });
+  const me = async () => ({ email: '', role: 'viewer', needsOtpSetup: false }) as const;
+
+  it('is told which route it stands in front of', async () => {
+    const { app, router } = small();
+    const seen: unknown[] = [];
+    router.route('GET /admin/api/me', {
+      access: async (signed, network, route) => {
+        seen.push(signed.path, network, route);
+        return { id: 'somebody', extra: 1 };
+      },
+      handler: ({ session }) => {
+        seen.push(session.extra);
+        return me();
+      },
+    });
+    expect((await ask(app)).statusCode).toBe(200);
+    expect(seen).toEqual(['/admin/api/me', '127.0.0.0/24', 'GET /admin/api/me', 1]);
+  });
+
+  it('gets the general limit for each session', async () => {
+    const { app, router } = small();
+    router.route('GET /admin/api/me', { access: async ({ token }) => ({ id: token }), handler: me });
+    for (let i = 0; i < 240; i++) expect((await ask(app)).statusCode).toBe(200);
+    expect((await ask(app)).json()).toMatchObject({ error: 'slowDown', retryAfter: 60 });
+    expect((await ask(app, 'b')).statusCode).toBe(200);
+  });
+
+  it('gets the limit of the route for each session', async () => {
+    const { app, router } = small();
+    router.route('GET /admin/api/me', {
+      access: async ({ token }) => ({ id: token }),
+      limits: [{ by: 'session', max: 2, windowS: 60 }],
+      handler: me,
+    });
+    const statuses = [];
+    for (const name of ['a', 'a', 'a', 'b']) statuses.push((await ask(app, name)).statusCode);
+    expect(statuses).toEqual([200, 200, 429, 200]);
+  });
+
+  it('cannot have a limit that would count nothing, nor a proof that nobody checks', () => {
+    const { router } = small();
+    const access = async () => ({ id: 'somebody' });
+    for (const by of ['family', 'device'] as const)
+      expect(() =>
+        router.route('GET /admin/api/me', { access, limits: [{ by, max: 1, windowS: 1 }], handler: me }),
+      ).toThrow(`GET /admin/api/me has no ${by}`);
+    for (const by of ['session', 'family'] as const)
+      expect(() =>
+        router.route('GET /admin/api/me', { access: 'public', limits: [{ by, max: 1, windowS: 1 }], handler: me }),
+      ).toThrow(`has no ${by}`);
+    expect(() => router.route('POST /v1/trades/:id/confirm', { access, handler: () => Promise.reject() })).toThrow(
+      'needs the session of a player',
+    );
+    expect(router.registered.size).toBe(0);
   });
 });

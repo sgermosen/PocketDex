@@ -38,8 +38,8 @@ export const DOORS = {
 } as const;
 export type Door = keyof typeof DOORS;
 
-export const BLANKET: Pose2 = { x: -1.72, z: 0.9, yaw: 14 };
-export const BASKET: Pose2 & Thing = { x: -1.3, z: 1.18, yaw: 24, wide: 0.2 };
+export const BLANKET: Pose2 = { x: -1.6, z: 0.92, yaw: 14 };
+export const BASKET: Pose2 & Thing = { x: -1.22, z: 1.14, yaw: 24, wide: 0.2 };
 export const BALL: Pose2 & Thing = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17 };
 export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
   { x: -2.05, z: 1.74, yaw: 20, wide: 0.2, size: 1 },
@@ -52,7 +52,7 @@ export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
 
 type Row = readonly [z: number, xs: readonly number[]];
 /** On the blanket, and beside the ball. */
-const LOUNGE: Row = [0.9, [-1.84, 1.84]];
+const LOUNGE: Row = [0.9, [-1.8, 1.8]];
 /** Rows from the front to the back. Whoever stands in a row looks through the gaps of the row before it, and the first row through the gaps of the pots. */
 const ROWS: Record<'odd' | 'even', readonly Row[]> = {
   odd: [

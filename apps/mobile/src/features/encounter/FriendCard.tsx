@@ -31,7 +31,7 @@ export interface FriendCardProps {
 }
 
 /** So much of the height always belongs to the friend itself and to the button below the card. */
-const REST = 200;
+const REST = 236;
 
 /** Its page in the album: the family moment that it was born from, and a question for both of them. */
 export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
@@ -77,27 +77,25 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
             {species.moment}
           </Words>
           <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-            <View style={styles.question}>
-              <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
-              <Words kind="strong" style={styles.words} onPress={read}>
-                {talked ? t('encounter.card.heard', { name: species.name }) : closing}
-              </Words>
-            </View>
-            {knew || talked ? null : (
-              <Button
-                label={t('encounter.card.talked')}
-                icon="emote-hug"
-                kind="secondary"
-                wide
-                feeling={null}
-                onPress={() => {
-                  setTalked(true);
-                  onTalk();
-                }}
-                testID="encounter-talked"
-              />
-            )}
+            <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
+            <Words kind="strong" style={styles.words} onPress={read}>
+              {talked ? t('encounter.card.heard', { name: species.name }) : closing}
+            </Words>
           </Card>
+          {knew || talked ? null : (
+            <Button
+              label={t('encounter.card.talked')}
+              icon="emote-hug"
+              kind="secondary"
+              wide
+              feeling={null}
+              onPress={() => {
+                setTalked(true);
+                onTalk();
+              }}
+              testID="encounter-talked"
+            />
+          )}
         </ScrollView>
         {isNew ? <PageShine run={1} delay={700} round={ROUND.large} /> : null}
       </Card>
@@ -111,7 +109,6 @@ const styles = StyleSheet.create({
   name: { marginTop: -26 },
   page: { gap: SPACE.medium, padding: SPACE.tiny, paddingTop: SPACE.small },
   tags: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
-  talk: { gap: SPACE.medium, padding: SPACE.medium },
-  question: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
   words: { flex: 1 },
 });

@@ -4,7 +4,7 @@ import { charmEffect, DAY, ELEMENTS, execute, newPlayer, SOFT_SPOTS } from '@gam
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
 import { begin, canWait, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
-import { pauseFor } from '../../src/features/encounter/pace.ts';
+import { pauseFor } from '../../src/meet/pace.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
 type Effect = 'soft' | 'plain' | 'prickly';

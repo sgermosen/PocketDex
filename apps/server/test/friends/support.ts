@@ -1,4 +1,5 @@
 /** Families who know each other, and things to give away. */
+import { randomUUID } from 'node:crypto';
 import type { FriendInfo, Grant } from '@game/core';
 import type { Notice } from '../../src/services/notices.ts';
 import type { Answer, Phone } from '../support/phone.ts';
@@ -28,15 +29,19 @@ export async function seenBy(me: Phone, other: Phone): Promise<FriendInfo['statu
   return (await me.ok('GET /v1/friends')).find((f) => f.playerId === other.id)?.status ?? null;
 }
 
-/** A grown-up of this child answers everything that is open. For a grown-up there is never anything to do. */
-export async function sign(world: World, kid: Phone, yes = true): Promise<void> {
-  const questions = await world.db.query<{ id: string; familyId: string; playerId: string }>(
+/** Open questions about this child, each with a grown-up who may answer it. */
+export const questionsOf = (world: World, kid: Phone) =>
+  world.db.query<{ id: string; familyId: string; playerId: string }>(
     `SELECT q.id, q.family_id AS "familyId",
        (SELECT id FROM players WHERE family_id = q.family_id AND role = 'adult' ORDER BY created_at, id LIMIT 1) AS "playerId"
      FROM approvals q WHERE q.kid_id = $1 AND q.answered_at IS NULL ORDER BY q.created_at`,
     [kid.id],
   );
-  for (const { id, ...grownUp } of questions) await world.services.approvals.answer(grownUp, id, yes);
+
+/** A grown-up of this child answers everything that is open. For a grown-up there is never anything to do. */
+export async function sign(world: World, kid: Phone, yes = true): Promise<void> {
+  for (const { id, ...grownUp } of await questionsOf(world, kid))
+    await world.services.approvals.answer(grownUp, id, yes);
 }
 
 /** The whole way to a friendship between two families. */
@@ -60,13 +65,45 @@ export async function family(world: World): Promise<{ parent: Phone; kid: Phone 
   return { parent, kid: await world.kid(parent) };
 }
 
+/** Many children of one other family, without phones: more than a family may have, and much quicker. */
+export async function crowd(world: World, size: number): Promise<Array<{ id: string; code: string }>> {
+  const { base, players } = world.services;
+  const familyId = (await (await world.parent()).ok('GET /v1/me')).family.id;
+  return base.db.tx(async (t) => {
+    const people = [];
+    for (let i = 0; i < size; i++) {
+      const profile = { nickname: 'Merry Kite', ageBand: 'kid' as const };
+      const row = await players.create(t, { familyId, role: 'kid', profile });
+      people.push({ id: row.id, code: row.friendCode });
+    }
+    return people;
+  });
+}
+
 /** Everything that the phones are told while `work` runs. */
 export async function noticesOf(world: World, work: () => Promise<unknown>): Promise<Notice[]> {
-  const heard: Notice[] = [];
-  const stop = world.services.notices.on((notice) => heard.push(notice));
+  const { notices } = world.services;
+  let heard: Notice[] = [];
+  let arrived = (_: Notice): void => {};
+  const stop = notices.on((notice) => {
+    heard.push(notice);
+    arrived(notice);
+  });
+  // they come in the order of the commits, so everything from before is here when the mark is
+  const takeAll = async (): Promise<Notice[]> => {
+    const mark = randomUUID();
+    const there = new Promise<void>((resolve) => {
+      arrived = (notice) => 'ended' in notice && notice.ended.session === mark && resolve();
+    });
+    await notices.send(world.db, { ended: { session: mark } });
+    await there;
+    const all = heard.slice(0, -1);
+    heard = [];
+    return all;
+  };
+  await takeAll();
   await work();
-  // a real PostgreSQL delivers a moment after the commit
-  if (world.db.kind === 'postgres') await new Promise((resolve) => setTimeout(resolve, 60));
+  const during = await takeAll();
   stop();
-  return heard;
+  return during;
 }

@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
+import { COLOURS } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
 import { colours, RibbonTitle, SPACE, Tag, useText, useTheme } from '../../ui/index.ts';
 import type { Purified } from './beats.ts';
-import { COLOURS } from './pace.ts';
 
 export interface ColoursProps {
   species: Species;
@@ -81,7 +81,9 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
           <View style={{ transform: [{ scale }] }}>
             <RibbonTitle title={species.name} colour={species.tint[0]} />
           </View>
-          <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" colour={colours.honey} />
+          <View>
+            <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" colour={colours.honey} />
+          </View>
         </Animated.View>
       ) : null}
     </Pressable>

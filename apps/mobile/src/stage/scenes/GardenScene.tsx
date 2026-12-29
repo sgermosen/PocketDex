@@ -18,6 +18,7 @@ import { Weather } from '../look/Weather.tsx';
 import { useGround, useTarget } from '../targets.ts';
 import { useBounce } from '../use-bounce.ts';
 import { useQuality } from '../use-quality.ts';
+import { Butterflies } from './Butterflies.tsx';
 import { realmOf, themeOf } from './colours.ts';
 import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
@@ -102,13 +103,8 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
     <>
       <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
       <Made name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(theme).document('meadow'))} />
-      <Made
-        name={`garden-hills-${dress}`}
-        build={() => writeGlb(hills(theme, 'garden', 10, 100).document('hills'))}
-        shadow={false}
-      />
-      {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
-      <GardenLights evening={EVENING[time.part]} />
+      <GardenPots pots={pots} garden={garden} />
+      <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
       <Way to="shop">
         <Made name={`garden-stall-${accent}`} build={() => writeGlb(stall(theme.accent, CREAM).document('stall'))} />
       </Way>
@@ -129,8 +125,14 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       </ViroNode>
       <Thing id="picnic-basket" at={[BASKET.x, 0, BASKET.z]} yaw={BASKET.yaw} height={0.42} />
       <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={0.34} />
-      <GardenPots pots={pots} garden={garden} />
-      <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
+      <Made
+        name={`garden-hills-${dress}`}
+        build={() => writeGlb(hills(theme, 'garden', 10, 100).document('hills'))}
+        shadow={false}
+      />
+      {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
+      <GardenLights evening={EVENING[time.part]} />
+      {time.part === 'night' ? null : <Butterflies garden={garden} count={quality.level === 'low' ? 1 : 3} />}
       <Air
         kind={time.part === 'night' ? 'fireflies' : mood.air}
         room={[3.2, 1.3, 3]}

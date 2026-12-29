@@ -71,7 +71,7 @@ export function OnStage({
   });
   const { above, below, scrolls } = useEdges();
   useStage(scene, { covers });
-  useNotesBelow(under ? room.top + size.head : 0);
+  useNotesBelow(room.top + (title || under ? size.head : 0));
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>

@@ -2,6 +2,7 @@ import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { buy, pass } from '../shop/support.ts';
+import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -237,6 +238,16 @@ describe('the letter that a deletion is done', () => {
       expect(await exists('accounts', 'player_id', parent.id)).toBe(kept);
       expect(letters(parent).some((mail) => mail.subject === 'Everything is deleted')).toBe(!kept);
     }
+  });
+
+  it('waits for somebody who changes their mind while the job is running', async () => {
+    const parent = await world.parent();
+    await leave(parent);
+    world.clock.advance(14 * DAY);
+    await duringChange(world.db, ['UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [parent.id]], () =>
+      world.services.farewell.deleteDue(),
+    );
+    expect(await exists('accounts', 'player_id', parent.id)).toBe(true);
   });
 });
 

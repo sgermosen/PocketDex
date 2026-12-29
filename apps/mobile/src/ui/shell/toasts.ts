@@ -34,13 +34,18 @@ export const dropToast = (id: number): void =>
   useToasts.setState(({ waiting }) => ({ waiting: waiting.filter((one) => one.id !== id) }));
 export const clearToasts = (): void => useToasts.setState({ waiting: [] });
 
-/** Lines that notes may not cross, one per screen that needs it. */
+/** Where the top of a screen ends, one line per screen that knows it. */
 export const useNoteLines = create<Record<string, number>>(() => ({}));
-/** Keeps the top of a screen free: notes come in below this line, counted in points from the safe edge. 0 = no wish. */
-export function useNotesBelow(points: number): void {
+/** The lowest line counts: a note covers nobody who is talking. `otherwise` is for screens that say nothing. */
+export const noteLine = (lines: Record<string, number>, otherwise: number): number => {
+  const all = Object.values(lines);
+  return all.length ? Math.max(...all) : otherwise;
+};
+/** Notes come in below this line, counted in points from the safe edge. 0 = the top is free, null = no wish: they stay below the HUD. */
+export function useNotesBelow(points: number | null): void {
   const id = useId();
   useEffect(() => {
-    if (points <= 0) return;
+    if (points === null) return;
     useNoteLines.setState({ [id]: points });
     return () => useNoteLines.setState(({ [id]: _, ...others }) => others, true);
   }, [id, points]);

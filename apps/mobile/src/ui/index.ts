@@ -59,6 +59,7 @@ export { Row, Rows } from './surfaces/Row.tsx';
 export { useCoversStage, useRoom } from './surfaces/room.ts';
 export { ScreenHeader } from './surfaces/ScreenHeader.tsx';
 export { Sheet } from './surfaces/Sheet.tsx';
+export { SoftEdges, useEdges } from './surfaces/SoftEdges.tsx';
 export { Swiper } from './surfaces/Swiper.tsx';
 export { Tag } from './surfaces/Tag.tsx';
 export { Countless } from './text/Countless.tsx';

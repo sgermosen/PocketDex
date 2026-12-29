@@ -53,7 +53,7 @@ export const encounter = {
   },
 
   card: {
-    newPage: 'Una página nueva en tu álbum',
+    newPage: 'Página nueva en tu álbum',
     again: '¡Qué gusto verte otra vez!',
     together: 'Dibujado entre dos',
     talked: 'Ya lo hablamos',

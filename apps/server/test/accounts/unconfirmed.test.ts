@@ -3,6 +3,7 @@ import { DAY, HOUR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../../src/db/index.ts';
 import { testDb } from '../support/db.ts';
+import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -191,29 +192,14 @@ describe('in the very second in which the 14 days are over', () => {
   it('the job waits for a confirmation that is just being written', async () => {
     const parent = await world.parent();
     world.clock.advance(14 * DAY);
-    let written = (): void => {};
-    let finish = (): void => {};
-    const isWritten = new Promise<void>((resolve) => {
-      written = resolve;
-    });
-    const mayFinish = new Promise<void>((resolve) => {
-      finish = resolve;
-    });
-    const confirming = db.tx(async (t) => {
-      await t.query('UPDATE accounts SET verified_at = $2, verify_sent_at = NULL WHERE player_id = $1', [
-        parent.id,
-        world.clock.now(),
-      ]);
-      written();
-      await mayFinish;
-    });
-    await isWritten;
-    const running = job();
-    // on a real server the job stands in front of the row by now; the embedded database has not let it begin
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    finish();
-    await confirming;
-    await running;
+    await duringChange(
+      db,
+      [
+        'UPDATE accounts SET verified_at = $2, verify_sent_at = NULL WHERE player_id = $1',
+        [parent.id, world.clock.now()],
+      ],
+      job,
+    );
     expect(await account(parent)).toMatchObject({ verified_at: world.clock.now() });
   });
 

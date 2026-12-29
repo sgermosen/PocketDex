@@ -68,7 +68,8 @@ apps/mobile/
   src/ui/                  design system: colours, type, buttons, sheets, icons
   src/fx/                  confetti, hearts, Mist, ribbons, and what answers to an event of the game by itself
   src/nav/                 tiny screen stack (typed routes)
-  src/features/<name>/     one folder per feature: screens + parts; features never import each other
+  src/meet/, src/games/    what several features need: a creature on its stage, the soothing games
+  src/features/<name>/     one folder per feature: screens + parts; features never import each other, only the folders above
   src/debug/               harness controls, hidden in production builds
 ```
 

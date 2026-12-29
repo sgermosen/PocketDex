@@ -26,7 +26,7 @@ export interface Lane {
   name: string;
   team: Fighter[];
   active: number;
-  /** choose = pick a move, guard = the foe is about to act on this lane, out = whole team rests. */
+  /** choose = pick a move, guard = the foe is about to act on this lane, out = whole team rests, or went home. */
   phase: 'choose' | 'guard' | 'out';
   /** What the foe is preparing for this lane while phase is 'guard'. */
   incoming: null | { move: 'puff' | 'whirl'; power: number; element: ElementId };

@@ -47,6 +47,18 @@ describe('a round', () => {
     expect(start(false).phase).toBe('waits');
   });
 
+  it('keeps the glove until a touch has meant something', () => {
+    const spec = miniGameFor('scared', 'little', 'common');
+    const lights = startRound({ model: nightLights, spec, rng: new Rng(7), big: false });
+    const [first] = lights.store.getState().game.order;
+    // the lanterns are still being shown
+    lights.touch({ choose: first! });
+    expect(lights.store.getState()).toMatchObject({ touched: false, game: { at: 0 } });
+    while (lights.store.getState().game.showing !== null) lights.tick(20, true);
+    lights.touch({ choose: first! });
+    expect(lights.store.getState()).toMatchObject({ touched: true, game: { at: 1 } });
+  });
+
   it('counts only the time that the picture has moved as well', () => {
     const round = heart();
     round.touch({ rub: 10 });

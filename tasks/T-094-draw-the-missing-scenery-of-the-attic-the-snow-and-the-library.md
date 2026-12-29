@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: M
 area: art
-status: open
+status: taken
+since: 2026-12-29 23:48
+by: 2026-12-29-a
 needs: []
 files: [packages/content/looks/props/feather-duster-tree.json (new), packages/content/looks/props/dust-sheet-chair.json (new), packages/content/looks/props/hatbox-tower.json (new), packages/content/looks/props/birdcage-lamp.json (new), packages/content/looks/props/photo-lily-pad.json (new), packages/content/looks/props/tv-aerial.json (new), packages/content/looks/props/suitcase-cliff.json (new), packages/content/looks/props/mitten-tree.json (new), packages/content/looks/props/too-big-snowball.json (new), packages/content/looks/props/snow-fort.json (new), packages/content/looks/props/scarf-bollard.json (new), packages/content/looks/props/gold-lantern-post.json (new), packages/content/looks/props/puzzled-ice-duck.json (new), packages/content/looks/props/hat-chimney.json (new), packages/content/looks/props/gold-window-house.json (new), packages/content/looks/props/page-leaf-tree.json (new), packages/content/looks/props/potted-star.json (new), packages/content/looks/props/rolling-library-ladder.json (new), packages/content/looks/props/open-book-bench.json (new), packages/content/looks/props/lidded-telescope.json (new), packages/content/looks/props/inkwell-boat.json (new), packages/content/looks/props/page-corner-moon.json (new), packages/content/looks/props/book-canyon-wall.json (new), packages/content/looks/props/well-snowdrift-lane.json (new), packages/content/looks/props/well-dreamlight-library.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=feather-duster-tree,dust-sheet-chair,hatbox-tower,birdcage-lamp,photo-lily-pad,tv-aerial,suitcase-cliff,mitten-tree,too-big-snowball,snow-fort,scarf-bollard,gold-lantern-post,puzzled-ice-duck,hat-chimney,gold-window-house,page-leaf-tree,potted-star,rolling-library-ladder,open-book-bench,lidded-telescope,inkwell-boat,page-corner-moon,book-canyon-wall,well-snowdrift-lane,well-dreamlight-library
@@ -106,3 +108,6 @@ colours and one clear shape.
 - [ ] The verify command ends without an error and without a warning
 - [ ] Every thing passed the four looks of step 4, and one sheet per globe shows all its things together
 - [ ] All files are tidy, have a `memory`, and are pushed
+
+## Where it stands
+Just started.
