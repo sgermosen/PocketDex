@@ -16,6 +16,7 @@ import { match } from './match.ts';
 import { onboarding } from './onboarding.ts';
 import { outing } from './outing.ts';
 import { parents } from './parents.ts';
+import { quests } from './quests.ts';
 import { saga } from './saga.ts';
 import { settings } from './settings.ts';
 import { shell } from './shell.ts';
@@ -43,6 +44,7 @@ export const es = {
   onboarding,
   outing,
   parents,
+  quests,
   saga,
   settings,
   shell,

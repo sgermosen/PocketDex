@@ -1,4 +1,4 @@
-/** Spanish texts for the globe shelf, the path of stages and quests. */
+/** Spanish texts for the globe shelf and the path of stages. */
 import type { saga as source } from '../en/saga.ts';
 import type { Translation } from '../types.ts';
 

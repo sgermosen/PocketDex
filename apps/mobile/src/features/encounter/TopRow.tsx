@@ -42,7 +42,7 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
           ))}
           {numbers ? (
             <Words kind="label" style={styles.number}>
-              {`${rounds.round} / ${rounds.rounds}`}
+              {t('common.progress', { have: rounds.round, need: rounds.rounds })}
             </Words>
           ) : null}
         </Animated.View>
