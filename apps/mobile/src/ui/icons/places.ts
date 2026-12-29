@@ -30,6 +30,16 @@ export const flame = (cx: number, top: number, r: number, bottom: number): Drawi
   ...solid(drop(cx, top, r, bottom), T.orange, { rim: 1.7, depth: 1.4 }),
   ...fill(drop(cx, top + (bottom - top) * 0.4, r * 0.56, bottom - r * 0.22), '#fff0a8'),
 ];
+/** The lantern of the family with somebody or something in its glass. */
+export const lantern = (glass: Tone, within: Drawing): Drawing => [
+  ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.rim, 4.6),
+  ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.base, 1.9),
+  ...solid('M13 14.4Q13.4 9.6 24 9.6T35 14.4V16.4H13Z', T.brass, { depth: 1.8 }),
+  ...solid('M12.6 16H35.4Q41 27 35.4 38H12.6Q7 27 12.6 16Z', glass, { depth: 2.4 }),
+  ...within,
+  ...stroke('M14.4 20.4Q12.4 27 14.4 33.6', '#ffffff', 2.4),
+  ...solid('M12 37H36L38 42.2Q38.6 45 36 45H12Q9.4 45 10 42.2Z', T.brass, { depth: 1.8 }),
+];
 export const spark = (cx: number, cy: number, r: number, colour = '#fff6cf', rim = '#d9810f'): Drawing =>
   solid(
     star(cx, cy, r, r * 0.42, 4, r * 0.18),
@@ -184,19 +194,7 @@ export const tabIcons = {
 } satisfies Record<string, Drawing>;
 
 export const currencyIcons = {
-  light: [
-    ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.rim, 4.6),
-    ...stroke(arc(24, 9.4, 5.6, 180, 360), T.brass.base, 1.9),
-    ...solid('M13 14.4Q13.4 9.6 24 9.6T35 14.4V16.4H13Z', T.brass, { depth: 1.8 }),
-    ...solid(
-      'M12.6 16H35.4Q41 27 35.4 38H12.6Q7 27 12.6 16Z',
-      tone('#ffe9a6', { shade: '#ffcf62', light: '#ffffff', rim: '#83500f' }),
-      { depth: 2.4 },
-    ),
-    ...flame(24, 16.6, 7, 36.6),
-    ...stroke('M14.4 20.4Q12.4 27 14.4 33.6', '#ffffff', 2.4),
-    ...solid('M12 37H36L38 42.2Q38.6 45 36 45H12Q9.4 45 10 42.2Z', T.brass, { depth: 1.8 }),
-  ],
+  light: lantern(tone('#ffe9a6', { shade: '#ffcf62', light: '#ffffff', rim: '#83500f' }), flame(24, 16.6, 7, 36.6)),
   buttons: [
     ...solid(oval(24, 24.6, 20), T.teal, { depth: 3.6 }),
     ...solid(oval(24, 24, 13.4), tone('#1f9c91', { light: '#167b74', shade: '#4cc9bb', rim: '#0f6f6c' }), {

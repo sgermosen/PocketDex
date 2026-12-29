@@ -1,0 +1,251 @@
+import type { GameErrorCode } from '@game/core';
+import { DAY } from '@game/core';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sparkles } from '../../fx/index.ts';
+import { nav, useMusic } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { useStage, useStageMissing } from '../../stage/index.ts';
+import { useGame } from '../../state/index.ts';
+import {
+  Button,
+  GrownUpLine,
+  Icon,
+  IconButton,
+  READING_WIDTH,
+  SPACE,
+  Speaker,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
+import type { Spot } from './LightRun.tsx';
+import { LightRun } from './LightRun.tsx';
+import { ThumbPad } from './ThumbPad.tsx';
+
+/** The lantern wakes up after three heartbeats of two people. */
+const BEATS = 3;
+/** Time to see the flame wake up before the door opens. */
+const AWAKE_MS = 2_100;
+const WEEK = 7 * DAY;
+const WEATHER = 'tip:weather';
+/** The light of one thumb waits here for the other one. */
+const HALF_WAY = 0.42;
+
+type Thumb = 'big' | 'small';
+
+/** The beginning of every walk: a grown-up and a child each hold one place, and together they wake the lantern. */
+export function HandshakeScreen() {
+  const t = useText();
+  const { leftHanded, bigButtons, calm } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const mustBeTwo = useGame((g) => g.player.safety.requireHandshake);
+  const askWeather = useGame((g) => g.player.flags[WEATHER] !== weekOf(services.clock.now()));
+
+  const [held, setHeld] = useState<Record<Thumb, boolean>>({ big: false, small: false });
+  const [places, setPlaces] = useState<Partial<Record<Thumb, Spot>>>({});
+  const [beats, setBeats] = useState(0);
+  /** Both have been there before, but let go too early. */
+  const [again, setAgain] = useState(false);
+  const [awake, setAwake] = useState<'together' | 'alone' | null>(null);
+  const [refused, setRefused] = useState<GameErrorCode | null>(null);
+  const [covers, setCovers] = useState({ top: 0, bottom: 0 });
+  const noPicture = useStageMissing();
+
+  useStage({ kind: 'title', lit: awake !== null }, { covers });
+  useMusic(null);
+
+  const setOut = useCallback((together: boolean): void => {
+    const { run, player } = useGame.getState();
+    const start = run({ type: 'outing.start', together });
+    if (!start.ok) {
+      // somebody has already opened the door, for example on the way back from another screen
+      if (start.error === 'busy') return nav.reset('globe');
+      return setRefused(start.error);
+    }
+    const week = weekOf(services.clock.now());
+    if (player.flags[WEATHER] !== week) run({ type: 'flag', key: WEATHER, value: week });
+    services.audio.play('wick-wakes');
+    setAwake(together ? 'together' : 'alone');
+  }, []);
+
+  const both = held.big && held.small && awake === null && refused === null;
+  useEffect(() => {
+    if (!both) return;
+    let count = 0;
+    const stop = services.haptics.heartbeat(() => {
+      count++;
+      setBeats(count);
+      if (count === BEATS) setOut(true);
+    });
+    return () => {
+      stop();
+      setBeats(0);
+      if (count < BEATS) setAgain(true);
+    };
+  }, [both, setOut]);
+  useEffect(() => {
+    if (!awake) return;
+    const timer = setTimeout(() => nav.reset('globe'), AWAKE_MS);
+    return () => clearTimeout(timer);
+  }, [awake]);
+
+  const hold = (thumb: Thumb) => (on: boolean) => {
+    if (on) {
+      services.audio.unlock();
+      services.haptics.play('soft');
+      services.audio.play('rub-warm', { volume: 0.5 });
+    }
+    setHeld((now) => (now[thumb] === on ? now : { ...now, [thumb]: on }));
+  };
+  const put = (thumb: Thumb) => (at: Spot) => setPlaces((now) => ({ ...now, [thumb]: at }));
+
+  const line = refused
+    ? t(`common.error.${refused}`)
+    : awake
+      ? t(awake === 'together' ? 'outing.handshake.awake' : 'outing.handshake.awakeAlone')
+      : both
+        ? t('outing.handshake.warm')
+        : held.big || held.small
+          ? t('outing.handshake.one')
+          : t(again ? 'outing.handshake.again' : 'outing.handshake.both');
+
+  // the camera puts the lantern into the middle of what is left between the bubble and the thumbs
+  const lantern: Spot = { x: width / 2, y: (covers.top + height - covers.bottom) / 2 };
+  const glass = Math.min(168, Math.max(72, height - covers.top - covers.bottom - SPACE.normal));
+  const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
+  const reach = (thumb: Thumb): number =>
+    awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
+  const pads: Thumb[] = leftHanded ? ['small', 'big'] : ['big', 'small'];
+
+  return (
+    <View style={styles.screen}>
+      {(['big', 'small'] as const).map((thumb) =>
+        places[thumb] ? (
+          <LightRun
+            key={thumb}
+            from={places[thumb]}
+            to={lantern}
+            reach={reach(thumb)}
+            bend={(places[thumb].x < lantern.x ? -1 : 1) * 34}
+          />
+        ) : null,
+      )}
+      {noPicture ? (
+        <View
+          style={[styles.lantern, { left: lantern.x - glass / 2, top: lantern.y - glass / 2 }]}
+          pointerEvents="none"
+        >
+          <Icon name={awake ? 'light' : 'lantern-asleep'} size={glass} />
+        </View>
+      ) : null}
+      {awake ? <Sparkles at={lantern} /> : null}
+
+      <View
+        style={[styles.top, { paddingTop: insets.top + SPACE.small }]}
+        onLayout={({ nativeEvent: { layout } }) => setCovers((now) => ({ ...now, top: layout.height }))}
+        pointerEvents="box-none"
+      >
+        <View style={styles.talk}>
+          <Speaker who="wick" face={awake ? 'laughing' : refused ? 'calm' : both ? 'happy' : 'calm'} text={line} />
+        </View>
+      </View>
+
+      <View
+        style={[styles.bottom, { paddingBottom: insets.bottom + SPACE.normal }]}
+        onLayout={({ nativeEvent: { layout } }) => {
+          // the camera stands still while the flame wakes up, although the thumbs are gone
+          if (!awake) setCovers((now) => ({ ...now, bottom: layout.height }));
+        }}
+        pointerEvents="box-none"
+      >
+        {refused ? (
+          <Button
+            label={t(nav.has('garden') ? 'shell.tabs.garden' : 'common.button.back')}
+            icon={nav.has('garden') ? 'tab-garden' : 'moon'}
+            size="big"
+            onPress={() => (nav.has('garden') ? nav.reset('garden') : nav.back())}
+            testID="handshake-leave"
+          />
+        ) : awake ? null : (
+          <Animated.View exiting={FadeOut.duration(260)} style={styles.play}>
+            <View
+              style={styles.beats}
+              accessible
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={t('outing.handshake.beats', { have: beats, need: BEATS })}
+            >
+              {Array.from({ length: BEATS }, (_, i) => (
+                <View key={i} style={styles.beat}>
+                  <Icon name="sign-heart-empty" size={34} color="rgba(255,250,240,0.75)" />
+                  {i < beats ? (
+                    <Animated.View
+                      style={styles.full}
+                      entering={calm ? FadeIn.duration(160) : ZoomIn.springify().damping(11).stiffness(320)}
+                    >
+                      <Icon name="heart" size={38} />
+                    </Animated.View>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+            <View style={styles.pads}>
+              {pads.map((thumb, i) => (
+                <ThumbPad
+                  key={thumb}
+                  label={t(`outing.handshake.${thumb}`)}
+                  size={Math.round((thumb === 'big' ? 150 : 116) * roomy)}
+                  held={held[thumb]}
+                  onHold={hold(thumb)}
+                  onPlace={put(thumb)}
+                  toggles={bigButtons}
+                  turn={i}
+                  testID={`thumb-${thumb}`}
+                />
+              ))}
+            </View>
+            {askWeather ? <GrownUpLine text={t('outing.handshake.weather')} /> : null}
+            {mustBeTwo ? null : (
+              <Button
+                label={t('outing.handshake.alone')}
+                icon="walk"
+                kind="secondary"
+                onPress={() => setOut(false)}
+                testID="handshake-alone"
+              />
+            )}
+          </Animated.View>
+        )}
+      </View>
+      {awake ? null : (
+        <IconButton
+          icon="sign-close"
+          label={t('common.button.notNow')}
+          feeling="back"
+          size={48}
+          onPress={nav.back}
+          style={[styles.close, { top: insets.top + SPACE.small }]}
+          testID="handshake-close"
+        />
+      )}
+    </View>
+  );
+}
+
+const weekOf = (now: number): number => Math.floor(now / WEEK);
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  lantern: { position: 'absolute' },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
+  talk: { width: '100%', maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 76 },
+  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
+  play: { width: '100%', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },
+  beats: { flexDirection: 'row', gap: SPACE.medium },
+  beat: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  full: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  pads: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.huge },
+  close: { position: 'absolute', right: SPACE.normal },
+});

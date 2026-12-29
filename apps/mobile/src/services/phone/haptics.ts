@@ -2,6 +2,7 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import type { HapticsService } from '../../contracts/services.ts';
+import { HEART_MS } from '../shared/timing.ts';
 
 type Kind = Parameters<HapticsService['play']>[0];
 
@@ -25,10 +26,6 @@ const ANDROID: Record<Kind, () => Promise<void>> = {
 };
 const touches = Platform.OS === 'android' ? ANDROID : APPLE;
 
-/** A resting heart: 66 beats a minute, the second beat softer and close behind the first. */
-const BEAT_MS = 910;
-const SECOND_MS = 170;
-
 let enabled = true;
 function play(kind: Kind): void {
   if (enabled) touches[kind]().catch(() => undefined);
@@ -39,14 +36,15 @@ export const haptics: HapticsService = {
     enabled = on;
   },
   play,
-  heartbeat() {
+  heartbeat(onBeat) {
     let second: ReturnType<typeof setTimeout> | undefined;
     const beat = (): void => {
       play('medium');
-      second = setTimeout(() => play('soft'), SECOND_MS);
+      onBeat?.();
+      second = setTimeout(() => play('soft'), HEART_MS.second);
     };
     beat();
-    const timer = setInterval(beat, BEAT_MS);
+    const timer = setInterval(beat, HEART_MS.beat);
     return () => {
       clearInterval(timer);
       clearTimeout(second);

@@ -9,6 +9,7 @@ import { emoteIcons } from './emotes.ts';
 import { festivalIcons } from './festivals.ts';
 import { gestureIcons } from './gestures.ts';
 import { householdIcons } from './household.ts';
+import { lengthIcons } from './lengths.ts';
 import { rarityIcons, ribbonIcons, starIcons } from './marks.ts';
 import { moodIcons } from './moods.ts';
 import { currencyIcons, stageIcons, tabIcons } from './places.ts';
@@ -46,6 +47,7 @@ export const DRAWINGS = {
   ...chimeIcons,
   ...gestureIcons,
   ...festivalIcons,
+  ...named('length', lengthIcons as Record<keyof typeof lengthIcons, Drawing>),
   ...signIcons,
   // offers for the wardrobe use the name of the drawer
   hat: slotIcons['slot-hat'],

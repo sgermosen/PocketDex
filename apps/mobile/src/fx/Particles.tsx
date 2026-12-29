@@ -84,10 +84,13 @@ function Field({
     if (gone) finished.current?.();
   }, [gone]);
 
-  useFrameCallback(({ timeSinceFirstFrame }) => {
+  // not `timeSinceFirstFrame`: it starts again whenever this component renders, and the whole effect with it
+  const began = useSharedValue(0);
+  useFrameCallback(({ timestamp }) => {
     'worklet';
     if (over.value) return;
-    const t = timeSinceFirstFrame / 1000;
+    began.value ||= timestamp;
+    const t = (timestamp - began.value) / 1000;
     if (seconds > 0 && t > seconds) {
       over.value = true;
       scheduleOnRN(finish);

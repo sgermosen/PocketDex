@@ -1,0 +1,116 @@
+import type { ComponentRef } from 'react';
+import { Children, useEffect, useRef, useState } from 'react';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { IconButton } from '../controls/IconButton.tsx';
+import { feel } from '../feel.ts';
+import { useText } from '../text/useText.ts';
+import { colours } from '../theme/colours.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SPACE } from '../theme/tokens.ts';
+
+export interface SwiperProps {
+  /** One child per card. */
+  children: React.ReactNode;
+  /** Another card is in the middle now. */
+  onCard?: (index: number) => void;
+  /** Space between the card and the edge of the screen. */
+  edge?: number;
+}
+
+/** Cards that lie next to each other. They move with a finger, and with two arrows for everybody who does not swipe. */
+export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
+  const t = useText();
+  const { calm, accent } = useTheme();
+  const cards = Children.toArray(children);
+  const [width, setWidth] = useState(0);
+  const [index, setIndex] = useState(0);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const last = cards.length - 1;
+
+  const go = (to: number): void => {
+    feel.page();
+    scroller.current?.scrollTo({ x: to * width, animated: !calm });
+  };
+  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
+    if (width <= 0) return;
+    const next = Math.min(last, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width)));
+    if (next !== index) setIndex(next);
+  };
+  const latest = useRef(onCard);
+  latest.current = onCard;
+  useEffect(() => latest.current?.(index), [index]);
+
+  return (
+    <View style={styles.box}>
+      <ScrollView
+        ref={scroller}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={settle}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        style={styles.scroller}
+      >
+        {cards.map((card, i) => (
+          <View
+            key={i}
+            style={[styles.card, { width, paddingHorizontal: edge }]}
+            // a screen reader reads the card in the middle and finds the next one with the arrow
+            aria-hidden={i !== index}
+            importantForAccessibility={i === index ? 'auto' : 'no-hide-descendants'}
+          >
+            {width ? card : null}
+          </View>
+        ))}
+      </ScrollView>
+      <View style={styles.foot}>
+        <IconButton
+          icon="sign-back"
+          label={t('common.button.back')}
+          size={48}
+          disabled={index === 0}
+          feeling={null}
+          onPress={() => go(index - 1)}
+          testID="card-back"
+        />
+        <View
+          style={styles.dots}
+          accessible
+          accessibilityLabel={t('common.progress', { have: index + 1, need: cards.length })}
+        >
+          {cards.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.dot,
+                i === index && styles.now,
+                { backgroundColor: i === index ? accent.face : colours.paperLight },
+              ]}
+            />
+          ))}
+        </View>
+        <IconButton
+          icon="sign-next"
+          label={t('common.button.next')}
+          size={48}
+          disabled={index === last}
+          feeling={null}
+          onPress={() => go(index + 1)}
+          testID="card-next"
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { width: '100%', gap: SPACE.small },
+  scroller: { flexGrow: 0 },
+  card: { justifyContent: 'flex-end', paddingBottom: SPACE.small },
+  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 24 },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(43,37,64,0.35)' },
+  now: { width: 16, height: 16, borderRadius: 8 },
+});

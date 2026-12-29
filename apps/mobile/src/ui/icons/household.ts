@@ -21,7 +21,7 @@ import {
   tone,
   twin,
 } from './draw.ts';
-import { peg, spark } from './places.ts';
+import { lantern, peg, spark } from './places.ts';
 
 const INK = '#2b2540';
 const shield = 'M24 3.4C30 7.4 36.4 9 43 9.4C43.4 24.6 39 38 24 45C9 38 4.6 24.6 5 9.4C11.6 9 18 7.4 24 3.4Z';
@@ -45,6 +45,13 @@ const wick = (extra: Drawing = []): Drawing => [
   ...fill(oval(28.4, 29.8, 0.8), '#ffffff'),
   ...extra,
 ];
+const asleep = wick([
+  ...fill(oval(19, 31, 2.8, 3.5), '#ffe066'),
+  ...fill(oval(29, 31, 2.8, 3.5), '#ffe066'),
+  ...stroke('M16.4 31Q19 34 21.6 31M26.4 31Q29 34 31.6 31', INK, 2.3),
+  ...stroke('M22.4 36.8Q24 38.2 25.6 36.8', INK, 2),
+  ...stroke('M37.4 7.4H43.4L37.4 13.4H43.4', INK, 2.3),
+]);
 
 export const householdIcons = {
   parents: [
@@ -318,13 +325,11 @@ export const householdIcons = {
     ...place(solid(box(6, 17, 36, 14, 6), T.cream, { rim: 3, depth: 3 }), 30.4, 22.4, 19, 28),
     ...place(stroke('M20 21V27M24 21V27M28 21V27', T.coral.base, 2.6), 30.4, 22.4, 19, 28),
   ]),
-  'wick-asleep': wick([
-    ...fill(oval(19, 31, 2.8, 3.5), '#ffe066'),
-    ...fill(oval(29, 31, 2.8, 3.5), '#ffe066'),
-    ...stroke('M16.4 31Q19 34 21.6 31M26.4 31Q29 34 31.6 31', INK, 2.3),
-    ...stroke('M22.4 36.8Q24 38.2 25.6 36.8', INK, 2),
-    ...stroke('M37.4 7.4H43.4L37.4 13.4H43.4', INK, 2.3),
-  ]),
+  'wick-asleep': asleep,
+  'lantern-asleep': lantern(
+    tone('#7f86bd', { shade: '#666ca6', light: '#aab0dc', rim: '#83500f' }),
+    place(asleep, 24, 27, 23),
+  ),
   watch: [
     ...cord('M24 9.4V5.4M21 4.6H27', T.brass, 2.4),
     ...solid(oval(24, 27, 17.6), T.brass, { depth: 3.2 }),

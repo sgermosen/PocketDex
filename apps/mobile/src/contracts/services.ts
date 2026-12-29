@@ -79,7 +79,8 @@ export interface HapticsService {
   /** Follows the setting of the phone's owner; useDevice does this. */
   enable(on: boolean): void;
   play(kind: 'tick' | 'soft' | 'light' | 'medium' | 'success' | 'warning'): void;
-  heartbeat(): Unsubscribe;
+  /** A resting heart, until it is stopped. onBeat keeps the picture in step with the hand, also when the phone may not shake. */
+  heartbeat(onBeat?: () => void): Unsubscribe;
 }
 
 export interface PaidReceipt {

@@ -1,5 +1,6 @@
 /** How screens talk to the stage. */
 import { useEffect, useRef } from 'react';
+import { useStore } from 'zustand';
 import type { StageApi, StageScene } from '../contracts/stage.ts';
 import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
@@ -47,3 +48,9 @@ export const stageApi: StageApi = {
   snapshot: takePicture,
 };
 export const useStageApi = (): StageApi => stageApi;
+
+/**
+ * true = this phone cannot show the 3D picture, a painted sky is there instead. A screen whose subject would be missing
+ * draws it then, for example with <Portrait>. Everything has to work without a touch on the picture anyway.
+ */
+export const useStageMissing = (): boolean => useStore(director.store, (state) => state.absent);

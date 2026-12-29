@@ -10,6 +10,7 @@ import type {
   SecureStorage,
 } from '../../contracts/services.ts';
 import type { PackFiles } from '../assets/packs.ts';
+import { HEART_MS } from '../shared/timing.ts';
 import { diary, write } from './diary.ts';
 
 // ---------------------------------------------------------------- storage
@@ -106,9 +107,17 @@ export async function temporary(name: string, bytes: Uint8Array): Promise<AssetS
 export const haptics: HapticsService = {
   enable: () => undefined,
   play: (kind) => write('haptics', kind),
-  heartbeat() {
-    write('haptics', 'heartbeat');
-    return () => write('haptics', 'heartbeat.end');
+  heartbeat(onBeat) {
+    const beat = (): void => {
+      write('haptics', 'heartbeat');
+      onBeat?.();
+    };
+    beat();
+    const timer = setInterval(beat, HEART_MS.beat);
+    return () => {
+      clearInterval(timer);
+      write('haptics', 'heartbeat.end');
+    };
   },
 };
 

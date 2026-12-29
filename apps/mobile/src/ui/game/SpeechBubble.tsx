@@ -14,14 +14,23 @@ export interface SpeechBubbleProps {
   tint?: string;
   /** Where the speaker stands: the tail points there. */
   side?: 'left' | 'right';
-  /** none = a thought or a note without a speaker. */
-  tail?: 'up' | 'down' | 'none';
+  /** beside = the speaker sits next to the bubble; none = a thought or a note without a speaker. */
+  tail?: 'up' | 'down' | 'beside' | 'none';
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }
 
 /** The edge of the bubble lies at y = 24.7 of this drawing. */
 const TAIL = 'M6 24.7C12 17 11 8 5 3C19 6 32 14 37 24.7';
+
+const tailPlace = (tail: NonNullable<SpeechBubbleProps['tail']>, side: 'left' | 'right'): ViewStyle => {
+  if (tail === 'beside')
+    return side === 'left'
+      ? { left: -33, top: 18, transform: [{ rotate: '-90deg' }] }
+      : { right: -33, top: 18, transform: [{ rotate: '90deg' }] };
+  const along = side === 'left' ? { left: 42 } : { right: 42 };
+  return tail === 'down' ? { ...along, bottom: -26, transform: [{ scaleY: -1 }] } : { ...along, top: -26 };
+};
 
 /** A patch of paper with a sewn edge and a tail. */
 export function SpeechBubble({
@@ -33,18 +42,12 @@ export function SpeechBubble({
   children,
 }: SpeechBubbleProps) {
   const tag = vinyl(tint);
-  const place = side === 'left' ? { left: 42 } : { right: 42 };
+  const place = tailPlace(tail, side);
   return (
     <View style={[styles.bubble, style]}>
       <View style={seam(mix(tint, colours.paper, 0.45), 6, ROUND.large)} />
       {tail === 'none' ? null : (
-        <Svg
-          width={44}
-          height={30}
-          viewBox="0 0 44 30"
-          style={[styles.tail, place, tail === 'up' ? { top: -26 } : { bottom: -26, transform: [{ scaleY: -1 }] }]}
-          aria-hidden
-        >
+        <Svg width={44} height={30} viewBox="0 0 44 30" style={[styles.tail, place]} aria-hidden>
           <G transform={side === 'left' ? [1, 0, 0, 1, 0, 0] : [-1, 0, 0, 1, 44, 0]}>
             {/* first the paper over the edge of the bubble, then the two sides that run into that edge */}
             <Path d={`${TAIL}V29H6Z`} fill={colours.paperLight} />

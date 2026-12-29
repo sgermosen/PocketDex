@@ -117,6 +117,21 @@ export class Game {
   async tap(name: string | RegExp): Promise<void> {
     await this.control(name).first().click();
   }
+  /** Lays one finger on each of these places at the same time, and lifts all of them after a while. */
+  async hold(names: Array<string | RegExp>, ms: number): Promise<void> {
+    const touchPoints: Array<{ x: number; y: number; id: number }> = [];
+    for (const [id, name] of names.entries()) {
+      const box = await this.control(name).first().boundingBox();
+      if (!box) throw new Error(`"${name}" is not on the screen`);
+      touchPoints.push({ x: box.x + box.width / 2, y: box.y + box.height / 2, id });
+    }
+    const hand = await this.page.context().newCDPSession(this.page);
+    for (let i = 1; i <= touchPoints.length; i++)
+      await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints.slice(0, i) });
+    await this.page.waitForTimeout(ms);
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await hand.detach();
+  }
   text(words: string | RegExp): Locator {
     return this.page.getByText(words).filter({ visible: true }).first();
   }

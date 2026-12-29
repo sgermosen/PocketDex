@@ -26,6 +26,8 @@ export interface StageState {
   covered: boolean;
   /** AR is open: the models of the stage make room for it. */
   away: boolean;
+  /** There is no 3D view on this phone: nothing is built, so nobody waits. */
+  absent: boolean;
 }
 
 export const CLOSE_MS = 420;
@@ -69,10 +71,9 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     margins: NO_MARGINS,
     covered: false,
     away: false,
+    absent: false,
   }));
   let wishes: Wish[] = [];
-  /** There is no 3D view: nothing is built, so nobody waits. */
-  let absent = false;
   let nextId = 1;
   let inPhase = 0;
   let clock = 0;
@@ -88,7 +89,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     store.setState({ phase, ...change });
   };
   const ready = (): boolean => {
-    const { phase } = store.getState();
+    const { phase, absent } = store.getState();
     if (absent) return true;
     return (phase === 'open' || phase === 'opening') && loading.size === 0;
   };
@@ -102,7 +103,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     if (!wish) return;
     const state = store.getState();
     const set = setOf(wish.scene);
-    if (absent)
+    if (state.absent)
       return void store.setState({ scene: wish.scene, set, margins: wish.margins, next: null, phase: 'open' });
     if (set === state.set) {
       const calledBack = state.phase === 'closing';
@@ -201,7 +202,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
 
     /** The engine does not work on this phone. The game goes on without its picture: scenes count as ready, cues are gone at once. */
     missing(): void {
-      absent = true;
+      store.setState({ absent: true });
       waiting = [];
       follow();
     },

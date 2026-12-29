@@ -83,9 +83,9 @@ export function RibbonStroke({
 }: RibbonStrokeProps) {
   const { calm } = useTheme();
   const time = useSharedValue(0);
-  useFrameCallback(({ timeSinceFirstFrame }) => {
+  useFrameCallback(({ timeSincePreviousFrame }) => {
     'worklet';
-    if (points.value.length > 1) time.value = timeSinceFirstFrame / 1000;
+    if (points.value.length > 1) time.value += (timeSincePreviousFrame ?? 0) / 1000;
   });
   const glitter = sparkles && !calm;
   const nothing = useMemo(EMPTY, []);

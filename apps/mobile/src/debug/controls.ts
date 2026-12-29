@@ -2,8 +2,8 @@
  * globalThis.__game: everything an automated test needs to play. Only part of bundles with EXPO_PUBLIC_HARNESS=1.
  * Positions are allowed here because the phone and its place are invented.
  */
-import type { Command, Grant, PlayerState, Result, WalkMode } from '@game/core';
-import { BALANCE, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
+import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, SpeciesId, WalkMode } from '@game/core';
+import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
@@ -180,6 +180,49 @@ export const controls = {
   run: (command: Command, options?: { parent?: boolean }): Result => useGame.getState().run(command, options),
   /** Guests only: families get everything from the server. */
   give: (grants: Grant[]): Result => useGame.getState().run({ type: 'sys.grant', grants, reason: 'test' }),
+  /** Somebody comes up to the player, as if it had been found by walking. Guests only. Say hello: 'purify.start' with this id. */
+  call(speciesId: SpeciesId, details: Partial<PersonalSpawn> = {}): string {
+    const { player } = useGame.getState();
+    if (!player.guest) throw new Error('Only for guests: the server would not know this one');
+    const now = clock.now();
+    const id = `p-test-${speciesId}-${player.personal.length}`;
+    const spawn: PersonalSpawn = {
+      id,
+      speciesId,
+      kind: 'walkby',
+      ring: 0,
+      prismatic: false,
+      size: 'normal',
+      placeSeed: 7,
+      bornAt: now,
+      expiresAt: now + DAY,
+      ...details,
+    };
+    useGame.setState({ player: { ...player, personal: [...player.personal, spawn] } });
+    engine.world.beat();
+    return id;
+  },
+  /** Plays a whole encounter by the rules, as well as it can be played. Needs a walk that is running. */
+  befriend(speciesId: SpeciesId, details: Partial<PersonalSpawn> = {}): Creature {
+    const must = (command: Command): void => {
+      const result = controls.run(command);
+      if (!result.ok) throw new Error(`${command.type}: ${result.error} (${result.message})`);
+    };
+    const species = useGame.getState().content.speciesById.get(speciesId);
+    if (!species) throw new Error(`Nobody is called "${speciesId}"`);
+    must({ type: 'purify.start', from: { kind: 'personal', id: controls.call(speciesId, details) }, mode: 'steps' });
+    must({ type: 'purify.feeling', guess: species.mood });
+    for (let encounter = useGame.getState().player.encounter; encounter?.phase === 'soothe'; ) {
+      const charm = encounter.charms.find((c) => charmEffect(c, species.element) === 'soft') ?? encounter.charms[0]!;
+      must({ type: 'purify.round', charm, score: 1 });
+      encounter = useGame.getState().player.encounter;
+    }
+    must({ type: 'purify.seal', quality: 1 });
+    const { creatures } = useGame.getState().player;
+    return Object.values(creatures).reduce((a, b) =>
+      Number.parseInt(a.uid.slice(1), 36) > Number.parseInt(b.uid.slice(1), 36) ? a : b,
+    );
+  },
   /** No quiet hours, no daily minutes, no caps. Guests only. */
   sandbox(on: boolean): void {
     testing.sandbox = on;
@@ -229,7 +272,7 @@ export const controls = {
         })),
       },
       screen: debugTargets.nav?.current ?? null,
-      stageReady: debugTargets.stage?.ready() ?? false,
+      stageReady: director.ready(),
     };
   },
   /** Opens screens directly: __game.nav.push('album'). */
@@ -237,10 +280,9 @@ export const controls = {
     if (!debugTargets.nav) throw new Error('The navigation is not there yet');
     return debugTargets.nav;
   },
-  /** Waits until everything of the current scene is visible. */
+  /** Waits until everything of the current scene is visible. Without a 3D picture there is nothing to wait for. */
   async stage(timeoutMs = 30_000): Promise<boolean> {
-    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50))
-      if (debugTargets.stage?.ready()) return true;
+    for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) if (director.ready()) return true;
     return false;
   },
   /** Shows a 3D scene without its screen, for people who build scenes. null = again what the screens want. */

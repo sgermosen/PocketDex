@@ -1,0 +1,87 @@
+import type { StoryBeat } from '@game/core';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { uiServices } from '../bridge.ts';
+import { CAST_COLOURS } from '../icons/cast.ts';
+import type { Face } from '../icons/expression.ts';
+import { useText } from '../text/useText.ts';
+import { Words } from '../text/Words.tsx';
+import { colours } from '../theme/colours.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SPACE } from '../theme/tokens.ts';
+import { hush, say } from '../voice.ts';
+import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
+import type { PortraitSpecies } from './Portrait.tsx';
+import { SpeechBubble } from './SpeechBubble.tsx';
+
+export interface SpeakerProps {
+  /** One of the cast or a species id. */
+  who?: StoryBeat['speaker'];
+  face?: Face;
+  /** One or two short sentences. A new text is said by itself. */
+  text: string;
+  /** Needed when a Brumigo speaks. */
+  species?: PortraitSpecies | undefined;
+  side?: 'left' | 'right';
+  size?: number;
+}
+
+/** Long enough to look at the speaker, short enough not to disturb. */
+const TALK_MS = 900;
+
+/** Somebody says one line in the middle of the game. For whole conversations there is the StoryPlayer. Touch it to hear it. */
+export function Speaker({ who = 'wick', face, text, species, side = 'left', size = 72 }: SpeakerProps) {
+  const t = useText();
+  const { calm, readAloud, language } = useTheme();
+  const [speaking, setSpeaking] = useState(false);
+  const cast = isCast(who) ? who : null;
+  const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
+  const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
+
+  const read = (): void => {
+    setSpeaking(true);
+    say({ text, who, language, onDone: () => setSpeaking(false) });
+  };
+  const latest = useRef({ read, readAloud });
+  latest.current = { read, readAloud };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new line is said once, also by somebody else
+  useEffect(() => {
+    if (latest.current.readAloud) return latest.current.read();
+    if (who === 'wick' || who === 'rushling')
+      uiServices()?.audio.play('wick-talks', { rate: who === 'wick' ? 1 : 1.35, volume: 0.6 });
+    setSpeaking(true);
+    const timer = setTimeout(() => setSpeaking(false), TALK_MS);
+    return () => clearTimeout(timer);
+  }, [text, who]);
+  useEffect(() => hush, []);
+
+  return (
+    <View style={[styles.row, side === 'right' && styles.mirrored]}>
+      <CharacterPortrait
+        speaker={who}
+        species={species}
+        {...(face ? { face } : {})}
+        speaking={speaking}
+        size={size}
+        label={name}
+      />
+      <Pressable style={styles.bubble} onPress={read} accessible={false}>
+        <SpeechBubble tail="beside" side={side} tint={tint} style={styles.paper}>
+          <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
+            <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
+              {text}
+            </Words>
+          </Animated.View>
+        </SpeechBubble>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.large },
+  mirrored: { flexDirection: 'row-reverse' },
+  bubble: { flexShrink: 1 },
+  paper: { minHeight: 64, justifyContent: 'center' },
+});

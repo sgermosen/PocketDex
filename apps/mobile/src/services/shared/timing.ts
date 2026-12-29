@@ -19,3 +19,6 @@ export function backoff(attempt: number, base: number, max: number, random: () =
   const full = Math.min(max, base * 2 ** Math.min(attempt, 20));
   return Math.round(full * (0.75 + random() * 0.5));
 }
+
+/** A resting heart: 66 beats a minute, the second beat softer and close behind the first. */
+export const HEART_MS = { beat: 910, second: 170 } as const;
