@@ -107,8 +107,8 @@ const SnowGlobe = ({ size }: { size: number }) => (
     <Path d="M15 60Q34 46 52 58T85 58A38 38 0 0 1 15 60Z" fill="#7fb488" opacity={0.9} />
     <Path d="M44 57V44l10-9 10 9v13Z" fill="#e9b467" />
     <Path d="M40 46l14-13 14 13Z" fill="#a34b45" />
-    <Circle cx="50" cy="46" r="38" fill="none" stroke="#dfe8ff" strokeWidth={2.500} opacity={0.75} />
-    <Path d="M24 32q6-12 17-15" stroke="#ffffff" strokeWidth={4.500} strokeLinecap="round" fill="none" opacity={0.8} />
+    <Circle cx="50" cy="46" r="38" fill="none" stroke="#dfe8ff" strokeWidth={2.5} opacity={0.75} />
+    <Path d="M24 32q6-12 17-15" stroke="#ffffff" strokeWidth={4.5} strokeLinecap="round" fill="none" opacity={0.8} />
   </Svg>
 );
 
@@ -116,7 +116,8 @@ const styles = StyleSheet.create({
   wall: { overflow: 'hidden', backgroundImage: 'linear-gradient(180deg, #191a40 0%, #262556 30%, #3a2f63 46%)' },
   beam: {
     transform: [{ rotate: '24deg' }],
-    backgroundImage: 'linear-gradient(180deg, rgba(160,180,255,0.30) 0%, rgba(160,180,255,0.10) 60%, rgba(160,180,255,0) 100%)',
+    backgroundImage:
+      'linear-gradient(180deg, rgba(160,180,255,0.30) 0%, rgba(160,180,255,0.10) 60%, rgba(160,180,255,0) 100%)',
   },
   table: {
     position: 'absolute',

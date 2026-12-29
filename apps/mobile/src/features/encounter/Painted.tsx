@@ -122,7 +122,7 @@ export function Painted({ species, prismatic, mist, moves, room }: PaintedProps)
       <Animated.View style={[styles.friend, place]}>
         <Portrait species={species} size={SIZE} look={friend ? 'friend' : 'misted'} prismatic={prismatic} />
       </Animated.View>
-      <MistVeil amount={friend ? 0 : mist} />
+      <MistVeil amount={friend ? 0 : 0.2 + 0.5 * mist} />
     </View>
   );
 }

@@ -88,7 +88,8 @@ export function EmptyState({ icon = 'spark', picture, title, text, action }: Emp
 }
 
 const styles = StyleSheet.create({
-  middle: { alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
+  // in the middle of a page that has nothing else on it
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
   ribbon: { width: 220 },
   patch: {
     width: 132,

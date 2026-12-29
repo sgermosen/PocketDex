@@ -75,4 +75,16 @@ small: a tray does not see the variables of its screen. It gets `params` and rea
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** `nav.tray` and `tall` (`contracts/nav.ts`, `stack.ts`, `create.ts`, `Layer.tsx`, `room.ts`, `Page.tsx`), 10 new tests in `nav.test.ts` · gallery page `sheets` with a tall tray of 300 rows and a tray that trips ·
+`e2e/tray.spec.ts` (phone, small, tablet, last row, handle, `nav.back()`): 4 passed, pictures looked at · `test/features/rules.test.ts`.
+
+**Missing:** the guide (step 8), `npm run check`.
+
+**Decisions**
+- A tray may close with its screen when the pile gets too deep (12 places): a tray without its screen would be a tray of another one.
+- `LongList` is new in the UI kit: a `FlatList` for a `Page scroll={false}` that runs out at the edges of the screen, also under the tab bar. Without it every list ended with a strip of empty paper above the tab bar.
+- **The layout was measured with the layout engine of React Native itself** (its C++ source is in `node_modules/react-native/ReactCommon/yoga`), because Chromium is kinder than a phone. A list in a tall tray gets its whole height there, too.
+- "I tripped" was too high for a sheet on a phone of 568 points with a status bar: the last words would have lain under the button. A scrolling `Page` is now at least as high as its screen (`flexGrow: 1` inside it takes the rest), so the
+  flame, `EmptyState` and `Loading` stand in the middle when there is room, and the page scrolls when there is not. Until now `EmptyState` stuck under the title.
+- `rules.test.ts` also refuses a plain `TextInput` (it does not know the keyboard, T-023) and the clock of the phone (`Date.now()`, `new Date()`): the same kind of fault, and nobody makes it today.
+- The look-over of the browser tests no longer says that the dark ground of a sheet lies on the buttons of a sheet on a tablet (`e2e/support/friendly.ts`).

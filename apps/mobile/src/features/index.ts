@@ -13,8 +13,9 @@ import { screens as encounter } from './encounter/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as outing } from './outing/index.ts';
 import { screens as story } from './story/index.ts';
+import { screens as welcome } from './welcome/index.ts';
 
-const FEATURES: readonly ScreenTable[] = [encounter, globe, outing, story];
+const FEATURES: readonly ScreenTable[] = [encounter, globe, outing, story, welcome];
 
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};

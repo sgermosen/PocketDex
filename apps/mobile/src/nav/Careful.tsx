@@ -1,8 +1,11 @@
 import { Component, Fragment } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../services/index.ts';
 import { Button, Page, SPACE, useText, Wick, Words } from '../ui/index.ts';
 import { codeOf, remember } from './stumbles.ts';
+
+/** Below this height the flame is smaller, so that both ways out and the words are there without scrolling. */
+const ROOMY = 640;
 
 interface CarefulProps {
   /** Name of the screen, for the note on this phone. */
@@ -50,10 +53,10 @@ export function Tripped({
   onHome?: (() => void) | undefined;
 }) {
   const t = useText();
+  const { height } = useWindowDimensions();
   return (
     <Page
       ground="paper"
-      scroll={false}
       testID="tripped"
       footer={
         <>
@@ -79,7 +82,7 @@ export function Tripped({
       }
     >
       <View style={styles.middle}>
-        <Wick size={190} hurt />
+        <Wick size={height < ROOMY ? 140 : 190} hurt />
         <Words kind="title" align="center">
           {t('shell.tripped.title')}
         </Words>
@@ -93,5 +96,5 @@ export function Tripped({
 }
 
 const styles = StyleSheet.create({
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
 });

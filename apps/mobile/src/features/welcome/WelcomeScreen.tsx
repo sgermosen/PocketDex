@@ -1,0 +1,121 @@
+import { ONBOARDED_FLAG } from '@game/core';
+import type { MusicId } from '@game/sound-factory/ids';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { nav, useAwake, useLeaveGuard, useMusic } from '../../nav/index.ts';
+import { useStageMissing } from '../../stage/index.ts';
+import { useGame } from '../../state/index.ts';
+import { useTheme } from '../../ui/index.ts';
+import { Attic } from './Attic.tsx';
+import type { Beat } from './beats.ts';
+import { BEAT_FLAG, beatBefore, beatOf } from './beats.ts';
+import { Door } from './Door.tsx';
+import { FirstMeeting } from './FirstMeeting.tsx';
+import { FriendsToChoose } from './FriendsToChoose.tsx';
+import type { Draft } from './keeper.ts';
+import { UNTOUCHED } from './keeper.ts';
+import { Lantern } from './Lantern.tsx';
+import { ShelfStory } from './ShelfStory.tsx';
+import { TheKeeper } from './TheKeeper.tsx';
+import { WhoPlays } from './WhoPlays.tsx';
+
+interface Progress {
+  /** null = nobody has said an age yet. */
+  who: string | null;
+  beat: Beat;
+  /** Wick is awake. It does not fall asleep again when somebody goes back. */
+  lit: boolean;
+  draft: Draft;
+  /** The friend that was touched last in beat 5. */
+  friend: string | null;
+  /** From the ribbon on there is no way back: the colours are coming. */
+  tied: boolean;
+}
+
+function beginWith(who: string | null): Progress {
+  const { phase, player } = useGame.getState();
+  const beat = beatOf({ phase, flags: player.flags });
+  return { who, beat, lit: beat > 1, draft: UNTOUCHED, friend: null, tied: false };
+}
+
+/** These beats play in the attic, the others in the globe or at its door. */
+const IN_THE_ATTIC: ReadonlySet<Beat> = new Set<Beat>([1, 2, 3, 5]);
+
+/** The first five minutes of the game in seven beats. One screen, so that "back" goes one beat back and nobody gets lost between them. */
+export function WelcomeScreen() {
+  const { calm } = useTheme();
+  const missing = useStageMissing();
+  const who = useGame((g) => (g.phase === 'playing' ? g.player.id : null));
+  const guest = useGame((g) => g.player.guest);
+  const tune = useGame((g) => g.content.realmById.get(g.player.realm)?.theme.music) as MusicId | undefined;
+  const [now, setNow] = useState(() => beginWith(who));
+  // somebody has said an age, a phone was paired with a child, or a player was erased
+  if (now.who !== who) setNow(beginWith(who));
+  const { beat, lit, draft, friend, tied } = now;
+
+  const change = useCallback((step: Partial<Progress>) => setNow((before) => ({ ...before, ...step })), []);
+  const go = useCallback((next: Beat) => change({ beat: next }), [change]);
+
+  const before = beatBefore(beat, guest);
+  useLeaveGuard(
+    before === null
+      ? null
+      : () => {
+          if (!tied) go(before);
+          return false;
+        },
+  );
+  useAwake();
+  // the first beat decides itself when the music begins
+  useMusic(beat === 1 ? null : beat < 4 ? 'main-theme' : (tune ?? null), beat === 6 ? 1 : 0);
+  useEffect(() => {
+    if (beat !== 4 && beat !== 5) return;
+    const { player, run } = useGame.getState();
+    if (player.flags[BEAT_FLAG] !== beat) run({ type: 'flag', key: BEAT_FLAG, value: beat });
+  }, [beat]);
+
+  /** Navigate first: with the flag the welcome is over, and what it has opened must be there already. */
+  const leave = (walk: boolean): void => {
+    if (walk) {
+      nav.reset('globe');
+      nav.push('handshake');
+    } else nav.reset(nav.has('garden') ? 'garden' : 'globe');
+    useGame.getState().run({ type: 'flag', key: ONBOARDED_FLAG, value: 1 });
+  };
+
+  return (
+    <View style={styles.all} pointerEvents="box-none">
+      {missing && IN_THE_ATTIC.has(beat) ? <Attic lit={lit} /> : null}
+      <Animated.View
+        key={beat}
+        style={styles.all}
+        entering={FadeIn.duration(calm ? 160 : 340)}
+        pointerEvents="box-none"
+        testID={`beat-${beat}`}
+      >
+        {beat === 1 ? (
+          <Lantern lit={lit} onLight={() => change({ lit: true })} onNext={() => go(2)} />
+        ) : beat === 2 ? (
+          <WhoPlays onChosen={() => go(3)} />
+        ) : beat === 3 ? (
+          <TheKeeper draft={draft} onChange={(next) => change({ draft: next })} onDone={() => go(4)} />
+        ) : beat === 4 ? (
+          <ShelfStory onDone={() => go(5)} />
+        ) : beat === 5 ? (
+          <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
+        ) : beat === 6 && friend ? (
+          <FirstMeeting
+            speciesId={friend}
+            onTied={() => change({ tied: true })}
+            onDone={() => change({ beat: 7, tied: false })}
+          />
+        ) : (
+          <Door onLeave={leave} />
+        )}
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ all: { flex: 1 } });

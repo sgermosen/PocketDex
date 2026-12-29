@@ -95,7 +95,12 @@ function LostWatch({ from, to }: { from: number; to: number }) {
     ],
   }));
   return (
-    <Animated.View style={[styles.watch, fall]} {...(calm ? { entering: FadeIn } : {})} pointerEvents="none" aria-hidden>
+    <Animated.View
+      style={[styles.watch, fall]}
+      {...(calm ? { entering: FadeIn } : {})}
+      pointerEvents="none"
+      aria-hidden
+    >
       <Icon name="watch" size={WATCH} />
     </Animated.View>
   );

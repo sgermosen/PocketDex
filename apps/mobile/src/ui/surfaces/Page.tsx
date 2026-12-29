@@ -23,6 +23,7 @@ export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
 /**
  * Frame of a full screen or of a sheet: safe edges, header, scrolling content, next step at the bottom. In a sheet it
  * takes only the height it needs, unless the sheet is tall. The space for HUD and tab bar is added by itself.
+ * What has `flexGrow: 1` on it gets the rest of the page, and more than that when it needs it: then the page scrolls.
  */
 export function Page({ title, icon, ground = 'clear', scroll = true, footer, testID, children, ...header }: PageProps) {
   const insets = useSafeAreaInsets();
@@ -34,7 +35,7 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   const top = sheet ? 0 : insets.top + room.top + SPACE.small;
   const bottom = (sheet ? 0 : room.bottom || insets.bottom) + SPACE.normal;
   const body = (
-    <View style={[styles.column, !scroll && (grows ? styles.fill : styles.shrink)]}>
+    <View style={[styles.column, scroll ? styles.grow : grows ? styles.fill : styles.shrink]}>
       {title ? <ScreenHeader title={title} {...(icon ? { icon } : {})} {...header} /> : null}
       {children}
     </View>
@@ -43,7 +44,11 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   const content = scroll ? (
     <ScrollView
       style={grows ? styles.fill : styles.shrink}
-      contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom }]}
+      contentContainerStyle={[
+        styles.content,
+        styles.grow,
+        { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom },
+      ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -67,6 +72,7 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
+  grow: { flexGrow: 1 },
   paper: { backgroundColor: colours.paper },
   content: { paddingHorizontal: SPACE.normal, alignItems: 'center' },
   column: { width: '100%', maxWidth: READING_WIDTH, gap: SPACE.normal },

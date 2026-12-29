@@ -182,10 +182,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
         ) : null}
       </View>
       {choosing ? (
-        <Languages
-          value={languageOf(language)}
-          onChange={(locale) => useDevice.getState().change({ locale })}
-        />
+        <Languages value={languageOf(language)} onChange={(locale) => useDevice.getState().change({ locale })} />
       ) : null}
     </OnStage>
   );
@@ -205,7 +202,10 @@ function Glow({ strikes, rest = LIGHT[strikes] ?? 1 }: { strikes: number; rest?:
     }
     light.value = calm
       ? withTiming(rest, { duration: 600 })
-      : withRepeat(withSequence(withTiming(rest * 1.7, { duration: 1_700 }), withTiming(rest, { duration: 2_000 })), -1);
+      : withRepeat(
+          withSequence(withTiming(rest * 1.7, { duration: 1_700 }), withTiming(rest, { duration: 2_000 })),
+          -1,
+        );
     return () => {
       light.value = rest;
     };
@@ -221,10 +221,7 @@ function Drawing({ lit, strikes }: { lit: boolean; strikes: number }) {
   const swing = useSharedValue(0);
   useEffect(() => {
     if (!strikes || calm) return;
-    swing.value = withSequence(
-      withTiming(strikes % 2 ? -9 : 9, { duration: 90 }),
-      withSpring(0, SPRING.sway),
-    );
+    swing.value = withSequence(withTiming(strikes % 2 ? -9 : 9, { duration: 90 }), withSpring(0, SPRING.sway));
   }, [strikes, calm, swing]);
   const move = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value}deg` }] }));
   return (

@@ -1,0 +1,180 @@
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { OnStage } from '../../stage/index.ts';
+import { useGame } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  GrownUpLine,
+  Icon,
+  Portrait,
+  SPACE,
+  Speaker,
+  say,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
+import { Wings } from './Wings.tsx';
+
+/** Sentence 1 of the safety concept, one picture for each part. The pictures are for whoever cannot read it. */
+const RULES = [
+  { icon: 'look-up', text: 'onboarding.door.eyes' },
+  { icon: 'hand-in-hand', text: 'onboarding.door.hands' },
+  { icon: 'stand-still', text: 'onboarding.door.still' },
+] as const satisfies ReadonlyArray<{ icon: IconName; text: string }>;
+
+/** The three pictures come one after the other, then the question. */
+const FIRST_MS = 900;
+const EACH_MS = 650;
+const ASK_MS = FIRST_MS + EACH_MS * RULES.length;
+/** A phone without a voice for this language never says that it has finished. */
+const VOICE_MOST_MS = 9_000;
+/** How often the door looks whether it has become late, or morning. */
+const LOOK_MS = 30_000;
+
+const isLate = (): boolean => useGame.getState().wouldRefuse({ type: 'outing.start', together: true }) === 'quietHours';
+
+/** Beat 7. The door opens. Both answers are good ones, and late in the evening nobody is asked at all. */
+export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
+  const t = useText();
+  const { calm, readAloud, language } = useTheme();
+  const { height } = useWindowDimensions();
+  const realm = useGame((g) => g.player.realm);
+  const friend = useGame((g) => (g.player.buddy ? g.player.creatures[g.player.buddy] : undefined));
+  const species = useGame((g) => (friend ? g.content.speciesById.get(friend.speciesId) : undefined));
+  const [late, setLate] = useState(isLate);
+  const [asks, setAsks] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => setLate(isLate()), LOOK_MS);
+    return () => clearInterval(timer);
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another language does not begin the three pictures again
+  useEffect(() => {
+    if (asks) return;
+    const ask = (): void => setAsks(true);
+    if (readAloud) say({ text: RULES.map(({ text }) => t(text)).join(' '), who: 'nana', language, onDone: ask });
+    const pictures = RULES.map((_, i) =>
+      setTimeout(() => services.audio.play('sticker-press'), FIRST_MS + i * EACH_MS),
+    );
+    const timer = setTimeout(ask, readAloud ? VOICE_MOST_MS : ASK_MS);
+    return () => {
+      for (const one of [...pictures, timer]) clearTimeout(one);
+    };
+  }, []);
+
+  const picture = height < 620 ? 40 : 54;
+  return (
+    <>
+      <OnStage
+        scene={
+          friend
+            ? {
+                kind: 'showcase',
+                realm,
+                subject: {
+                  creature: { key: friend.uid, speciesId: friend.speciesId, size: friend.size, clip: 'wave' },
+                },
+              }
+            : null
+        }
+        footer={
+          <>
+            <Card style={styles.rules}>
+              {RULES.map(({ icon, text }, i) => (
+                <Animated.View
+                  key={icon}
+                  style={styles.rule}
+                  entering={
+                    calm
+                      ? FadeIn.delay(i * EACH_MS).duration(300)
+                      : ZoomIn.delay(FIRST_MS + i * EACH_MS)
+                          .springify()
+                          .damping(13)
+                          .stiffness(240)
+                  }
+                >
+                  <Icon name={icon} size={picture} />
+                  <Words kind="button" style={styles.words}>
+                    {t(text)}
+                  </Words>
+                </Animated.View>
+              ))}
+            </Card>
+            {nav.has('legal') ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('onboarding.door.read')}
+                onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
+                style={styles.read}
+                testID="door-read"
+              >
+                <GrownUpLine text={t('onboarding.door.read')} />
+              </Pressable>
+            ) : null}
+            <View style={styles.answer}>
+              {asks ? (
+                <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
+                  <Speaker
+                    face={late ? 'calm' : 'happy'}
+                    text={t(late ? 'onboarding.door.late' : 'onboarding.door.walk')}
+                  />
+                  {late ? (
+                    <Button
+                      label={t('onboarding.door.goodNight')}
+                      icon="moon"
+                      size="big"
+                      wide
+                      onPress={() => onLeave(false)}
+                      testID="door-good-night"
+                    />
+                  ) : (
+                    <View style={styles.buttons}>
+                      <Button
+                        label={t('onboarding.door.notToday')}
+                        icon="sofa"
+                        kind="secondary"
+                        size="big"
+                        style={styles.button}
+                        onPress={() => onLeave(false)}
+                        testID="door-not-today"
+                      />
+                      <Button
+                        label={t('common.button.letsGo')}
+                        icon="walk"
+                        size="big"
+                        style={styles.button}
+                        onPress={() => onLeave(true)}
+                        testID="door-lets-go"
+                      />
+                    </View>
+                  )}
+                </Animated.View>
+              ) : null}
+            </View>
+          </>
+        }
+        instead={species ? <Portrait species={species} size={Math.min(200, height * 0.22)} /> : null}
+        testID="door"
+      />
+      <Wings />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  rules: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1, color: colours.ink },
+  read: { minHeight: 44, justifyContent: 'center' },
+  answer: { minHeight: 150 },
+  asks: { gap: SPACE.medium },
+  buttons: { flexDirection: 'row', gap: SPACE.small },
+  button: { flex: 1, alignSelf: 'auto' },
+});

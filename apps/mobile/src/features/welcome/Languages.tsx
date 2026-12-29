@@ -2,7 +2,7 @@ import type { Locale } from '@game/i18n';
 import { LANGUAGES } from '@game/i18n';
 import { StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Card, SPACE, Segmented, useText } from '../../ui/index.ts';
+import { Card, Segmented, SPACE, useText } from '../../ui/index.ts';
 
 const CHOICES = LANGUAGES.map(({ id, name }) => ({ id, label: name }));
 
