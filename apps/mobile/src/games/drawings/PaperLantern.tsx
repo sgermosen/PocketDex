@@ -15,9 +15,9 @@ export const PaperLantern = memo(function PaperLantern({ size }: { size: number 
     <Svg width={size} height={size} viewBox="-128 -128 256 256" aria-hidden>
       <Defs>
         <RadialGradient id={`${scope}p`} cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#ffe9b0" stopOpacity="0.05" />
-          <Stop offset="0.55" stopColor="#ffe2a0" stopOpacity="0.12" />
-          <Stop offset="0.8" stopColor="#ffd98c" stopOpacity="0.46" />
+          <Stop offset="0" stopColor="#ffe9b0" stopOpacity="0" />
+          <Stop offset="0.6" stopColor="#ffe2a0" stopOpacity="0.06" />
+          <Stop offset="0.8" stopColor="#ffd98c" stopOpacity="0.42" />
           <Stop offset="0.94" stopColor="#ffc861" stopOpacity="0.82" />
           <Stop offset="1" stopColor="#ffb440" stopOpacity="0.95" />
         </RadialGradient>

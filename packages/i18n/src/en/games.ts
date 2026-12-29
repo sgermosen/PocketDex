@@ -6,7 +6,7 @@ export const games = {
 
   /** Grumpy: breathe with the paper lantern. */
   'big-breaths': {
-    say: 'Hold while it grows. Let go while it shrinks.',
+    say: 'Hold while it grows, let go as it shrinks.',
     in: 'Breathe in',
     out: 'Breathe out',
     /** For screen readers. */

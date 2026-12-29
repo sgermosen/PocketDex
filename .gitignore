@@ -37,6 +37,9 @@ packages/sound-factory/out/
 apps/mobile/android/
 apps/mobile/ios/
 
+# scratch files: tests and pictures for one look, never saved
+zz-*
+
 # test output
 test-results/
 playwright-report/

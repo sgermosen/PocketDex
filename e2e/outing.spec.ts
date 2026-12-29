@@ -1,5 +1,5 @@
 /** A whole walk from the handshake to the good night, with everything that can happen on the way. */
-import type { Game } from './support/game.ts';
+import { homeIsTheBiggest } from './support/campfire.ts';
 import { expect, test } from './support/game.ts';
 
 const BOTH = ['Big thumb', 'Little thumb'];
@@ -111,24 +111,6 @@ test('whose day is over hears it before the thumbs are down', async ({ game }) =
   await expect(game.text(/That was a full day/).last()).toBeVisible();
   await game.picture('full-day');
 });
-
-/** The charter: home is the biggest button at the campfire, on every card, also on the smallest phone. */
-async function homeIsTheBiggest(game: Game): Promise<void> {
-  const before = game.page.viewportSize()!;
-  for (const size of [before, { width: 320, height: 568 }]) {
-    await game.page.setViewportSize(size);
-    await game.page.waitForTimeout(250);
-    const areas = await game.page.getByRole('button').evaluateAll((all) =>
-      all
-        .map((one) => ({ name: one.getAttribute('aria-label') ?? '', box: one.getBoundingClientRect() }))
-        .filter(({ box }) => box.right > 0 && box.left < innerWidth && box.width > 0)
-        .map(({ name, box }) => ({ name, area: Math.round(box.width * box.height) }))
-        .sort((a, b) => b.area - a.area),
-    );
-    expect(areas[0]?.name, JSON.stringify(areas.slice(0, 3))).toBe('Home');
-  }
-  await game.page.setViewportSize(before);
-}
 
 test('a small walk without anybody is fine too', async ({ game }) => {
   await game.open({ age: 'adult' });

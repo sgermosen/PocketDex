@@ -27,17 +27,23 @@ export function Lights({ at, radius, lit, size = 18 }: LightsProps) {
     const angle = ((degrees - 90) * Math.PI) / 180;
     return { x: at.x + Math.cos(angle) * r, y: at.y + Math.sin(angle) * r };
   };
-  const [from, to] = [spot(-spread / 2 - gap * 0.8), spot(spread / 2 + gap * 0.8)];
+  const [from, to] = [spot(-spread / 2 - gap * 0.7), spot(spread / 2 + gap * 0.7)];
+  const side = (radius + size) * 2;
+  const corner = { x: at.x - side / 2, y: at.y - side / 2 };
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
-      <Svg style={StyleSheet.absoluteFill}>
+      <Svg
+        width={side}
+        height={side}
+        viewBox={`${corner.x} ${corner.y} ${side} ${side}`}
+        style={{ position: 'absolute', left: corner.x, top: corner.y }}
+      >
         <Path
           d={`M${from.x} ${from.y}A${radius} ${radius} 0 0 1 ${to.x} ${to.y}`}
           fill="none"
           stroke="#7b4822"
           strokeWidth={3}
           strokeLinecap="round"
-          strokeOpacity={0.75}
         />
       </Svg>
       {lit.map((on, i) => {

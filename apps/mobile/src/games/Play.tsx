@@ -127,7 +127,7 @@ function Head<State extends Timed, Input>({
   const enough = useStore(round.store, (now) => now.enough);
   return (
     <View style={[styles.head, { top: room.top + SPACE.tiny }]} pointerEvents="box-none">
-      <Speaker text={t(words)} size={Math.round(Math.min(64, 72 * room.scale))} />
+      <Speaker text={t(words)} size={Math.round(Math.min(64, 64 * room.scale))} />
       {enough ? (
         <Animated.View entering={FadeIn.duration(300)} style={leftHanded ? styles.left : styles.right}>
           <Button

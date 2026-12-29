@@ -1,0 +1,40 @@
+/** The way to the fire, and the promise that it keeps. */
+import { expect } from '@playwright/test';
+import type { Game } from './game.ts';
+
+/** A walk for two of 320 metres that ends at the fire. somebody = a Brumigo that is befriended on the way. */
+export async function walkToTheFire(game: Game, somebody?: string): Promise<void> {
+  await game.do(async (g, speciesId) => {
+    const begun = g.run({ type: 'outing.start', together: true });
+    if (!begun.ok) throw new Error(begun.message);
+    await g.move('steps');
+    await g.walk(320, 45);
+    if (speciesId) g.befriend(speciesId);
+    g.nav.push('campfire');
+  }, somebody);
+  await expect(game.page.getByTestId('campfire-home')).toBeVisible();
+}
+
+/** The next card slides into the middle. */
+export async function turnCard(game: Game, way: 'Next' | 'Back' = 'Next'): Promise<void> {
+  await game.tap(way);
+  await game.page.waitForTimeout(600);
+}
+
+/** The charter: home is the biggest button at the campfire, on every card, also on the smallest phone. */
+export async function homeIsTheBiggest(game: Game): Promise<void> {
+  const before = game.page.viewportSize()!;
+  for (const size of [before, { width: 320, height: 568 }]) {
+    await game.page.setViewportSize(size);
+    await game.page.waitForTimeout(250);
+    const areas = await game.page.getByRole('button').evaluateAll((all) =>
+      all
+        .map((one) => ({ name: one.getAttribute('aria-label') ?? '', box: one.getBoundingClientRect() }))
+        .filter(({ box }) => box.right > 0 && box.left < innerWidth && box.width > 0)
+        .map(({ name, box }) => ({ name, area: Math.round(box.width * box.height) }))
+        .sort((a, b) => b.area - a.area),
+    );
+    expect(areas[0]?.name, JSON.stringify(areas.slice(0, 3))).toBe('Home');
+  }
+  await game.page.setViewportSize(before);
+}

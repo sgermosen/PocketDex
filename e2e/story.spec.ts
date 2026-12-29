@@ -1,4 +1,5 @@
 /** The stories of the globes: on a screen of their own, and at the campfire when one was earned on the way. */
+import { homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage } from './support/journey.ts';
@@ -70,39 +71,30 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   await game.picture('large-letters', { languages: ['es'] });
 });
 
-/** A walk with a grown-up that ends at the fire. */
-async function walkToTheFire(game: Game): Promise<void> {
-  await game.do(async (g) => {
-    g.run({ type: 'outing.start', together: true });
-    await g.move('steps');
-    await g.walk(320, 45);
-    g.nav.push('campfire');
-  });
-  await expect(game.text('Our steps')).toBeVisible();
-}
 const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
-async function nextCard(game: Game): Promise<void> {
-  await game.tap('Next');
-  await game.page.waitForTimeout(600);
-}
+/** Notes from the walk would lie in the picture. */
+const afterTheNotes = (game: Game) =>
+  expect(game.page.getByText(/^A new star for/)).toHaveCount(0, { timeout: 12_000 });
 
 test('a small story is told at the fire, once', async ({ game }) => {
   await game.open({ age: 'kid' });
   await goToStage(game, 'ch-03', { done: true });
   await walkToTheFire(game);
   await expect(cards(game)).toHaveAttribute('aria-label', '1 of 5');
-  await nextCard(game);
-  await nextCard(game);
+  await turnCard(game);
+  await turnCard(game);
   const told = async () => (await game.state()).player.flags['seen:outro:cozy-hollow:stages'];
   expect(await told(), 'nobody has seen it yet').toBeUndefined();
-  await nextCard(game);
-  await expect(game.text('A story for tonight')).toBeVisible();
-  await expect(game.text(/A dream seed! It opens when/)).toBeVisible();
+  await turnCard(game);
+  await expect(game.text('A story for tonight')).toBeInViewport();
+  await expect(game.text(/A dream seed! It opens when/)).toBeInViewport();
   await expect(game.control('And then?')).toHaveCount(0);
   expect(await told()).toBe(3);
+  await afterTheNotes(game);
   await game.picture('fire-one-bubble', { also: ['small', 'tablet'] });
-  await nextCard(game);
-  await expect(game.text('Thank you')).toBeVisible();
+  await homeIsTheBiggest(game);
+  await turnCard(game);
+  await expect(game.text('Thank you')).toBeInViewport();
   await game.tap('Home');
   await expect(game.control(/Good night, phone/)).toBeVisible();
 
@@ -115,14 +107,16 @@ test('a small story is told at the fire, once', async ({ game }) => {
 test('the end of a globe is told at the fire, and the fire is still there afterwards', async ({ game }) => {
   await game.open({ age: 'kid' });
   await goToStage(game, 'ch-12', { done: true });
-  await game.do((g) => g.befriend('snoozle'));
-  await walkToTheFire(game);
-  await nextCard(game);
-  await nextCard(game);
-  await nextCard(game);
-  await expect(game.text(/This patch is the first day of school/)).toBeVisible();
-  await game.picture('fire-long-story', { also: ['small', 'tablet'] });
+  await walkToTheFire(game, 'snoozle');
+  await turnCard(game);
+  await turnCard(game);
+  await game.tap('We talked about it');
+  await turnCard(game);
+  await expect(game.text(/This patch is the first day of school/)).toBeInViewport();
   expect((await game.state()).player.flags['seen:outro:cozy-hollow']).toBeUndefined();
+  await afterTheNotes(game);
+  await game.picture('fire-long-story', { also: ['small', 'tablet'] });
+  await homeIsTheBiggest(game);
 
   await game.tap('And then?');
   await game.at('story');
@@ -138,17 +132,18 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await touchTheStory(game);
   await game.at('campfire');
 
-  // back on the same card, and all the others are what they were
+  // the same card, and all the others are what they were
   await expect(cards(game)).toHaveAttribute('aria-label', '4 of 5');
   await expect(game.control('And then?')).toBeInViewport();
-  await nextCard(game);
+  await turnCard(game);
   await expect(game.text('Thank you')).toBeInViewport();
-  for (let i = 0; i < 4; i++) {
-    await game.tap('Back');
-    await game.page.waitForTimeout(600);
-  }
+  await turnCard(game, 'Back');
+  await turnCard(game, 'Back');
+  await expect(game.text(/Snoozle heard every word/)).toBeInViewport();
+  await turnCard(game, 'Back');
+  await turnCard(game, 'Back');
   await expect(game.text('Our steps')).toBeInViewport();
-  await expect(game.text(/320/)).toBeInViewport();
+  await expect(game.text('320 m')).toBeInViewport();
   expect((await game.state()).player.trail.outings, 'the walk has ended once').toBe(1);
   await game.tap('Home');
   await expect(game.control(/Good night, phone/)).toBeVisible();
@@ -157,4 +152,36 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await game.at('globe');
   await walkToTheFire(game);
   await expect(cards(game)).toHaveAttribute('aria-label', '1 of 4');
+});
+
+test('read to me: each line is spoken when it is its turn, and only once', async ({ game }) => {
+  // null = silence
+  await game.page.addInitScript(() => {
+    const spoken: Array<string | null> = [];
+    Object.assign(globalThis, { spoken });
+    speechSynthesis.speak = ({ text }) => void spoken.push(text);
+    speechSynthesis.cancel = () => void spoken.push(null);
+  });
+  const spoken = () => game.page.evaluate(() => (globalThis as unknown as { spoken: Array<string | null> }).spoken);
+  const times = async (words: RegExp) => (await spoken()).filter((line) => line && words.test(line)).length;
+
+  await game.open({ age: 'little' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await goToStage(game, 'ch-12', { done: true });
+  await walkToTheFire(game);
+  await turnCard(game);
+  await turnCard(game);
+  expect(await times(/This patch/), 'nobody looks at the card yet').toBe(0);
+  await turnCard(game);
+  expect(await times(/This patch/)).toBe(1);
+  await game.tap('And then?');
+  await game.at('story');
+  // by now the campfire is asleep. It must not take the voice of the story with it
+  await game.page.waitForTimeout(900);
+  expect((await spoken()).at(-1)).toMatch(/This patch/);
+  await game.tap('Skip');
+  await game.at('campfire');
+  await game.page.waitForTimeout(900);
+  expect((await spoken()).at(-1), 'the story is over, and nobody says it again').toBeNull();
+  expect(await times(/This patch/)).toBe(2);
 });

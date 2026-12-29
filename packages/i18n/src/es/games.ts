@@ -8,10 +8,10 @@ export const games = {
   slowly: 'Despacito... muy despacito...',
 
   'big-breaths': {
-    say: 'Mantén el dedo mientras crece. Suelta cuando se encoge.',
+    say: 'Presiona si crece y suelta si se encoge.',
     in: 'Inhala',
     out: 'Exhala',
-    pad: 'Mantén el dedo aquí para inhalar',
+    pad: 'Mantén presionado aquí para inhalar',
   },
   'warm-heart': {
     say: 'Frota el corazoncito hasta que brille.',
