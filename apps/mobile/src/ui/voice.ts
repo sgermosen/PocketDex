@@ -29,7 +29,14 @@ export interface SpokenLine {
   onDone?: () => void;
 }
 
-export function say({ text, who = 'narrator', language, onDone }: SpokenLine): void {
+let lines = 0;
+
+/**
+ * Says this line instead of the one before. The result stops it again, but nobody else: a screen that goes to sleep does so
+ * after the next one has begun to speak.
+ */
+export function say({ text, who = 'narrator', language, onDone }: SpokenLine): () => void {
+  const line = ++lines;
   void Speech.stop();
   const manner = MANNERS[who] ?? PLAIN;
   Speech.speak(text, {
@@ -40,5 +47,9 @@ export function say({ text, who = 'narrator', language, onDone }: SpokenLine): v
     useApplicationAudioSession: true,
     ...(onDone ? { onDone, onError: onDone } : {}),
   });
+  return () => {
+    if (line === lines) hush();
+  };
 }
+/** Whoever is speaking stops. */
 export const hush = (): void => void Speech.stop();

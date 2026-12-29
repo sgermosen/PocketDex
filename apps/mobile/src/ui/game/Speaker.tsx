@@ -10,7 +10,7 @@ import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE } from '../theme/tokens.ts';
-import { hush, say } from '../voice.ts';
+import { say } from '../voice.ts';
 import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
 import { SpeechBubble } from './SpeechBubble.tsx';
@@ -19,19 +19,21 @@ export interface SpeakerProps {
   /** One of the cast or a species id. */
   who?: StoryBeat['speaker'];
   face?: Face;
-  /** One or two short sentences. A new text is said by itself. */
+  /** One or two short sentences. A new text is said by itself, once. */
   text: string;
   /** Needed when a Brumigo speaks. */
   species?: PortraitSpecies | undefined;
   side?: 'left' | 'right';
   size?: number;
+  /** Is there already, but does not say anything yet: on a card that nobody is looking at. */
+  silent?: boolean;
 }
 
 /** Long enough to look at the speaker, short enough not to disturb. */
 const TALK_MS = 900;
 
 /** Somebody says one line in the middle of the game. For whole conversations there is the StoryPlayer. Touch it to hear it. */
-export function Speaker({ who = 'wick', face, text, species, side = 'left', size = 72 }: SpeakerProps) {
+export function Speaker({ who = 'wick', face, text, species, side = 'left', size = 72, silent = false }: SpeakerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
   const [speaking, setSpeaking] = useState(false);
@@ -39,22 +41,33 @@ export function Speaker({ who = 'wick', face, text, species, side = 'left', size
   const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
 
+  const stop = useRef<(() => void) | null>(null);
   const read = (): void => {
     setSpeaking(true);
-    say({ text, who, language, onDone: () => setSpeaking(false) });
+    stop.current = say({ text, who, language, onDone: () => setSpeaking(false) });
   };
   const latest = useRef({ read, readAloud });
   latest.current = { read, readAloud };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new line is said once, also by somebody else
+  const line = `${who}: ${text}`;
+  const said = useRef('');
   useEffect(() => {
+    // a screen that wakes up again has said it already
+    if (silent || said.current === line) return;
+    said.current = line;
     if (latest.current.readAloud) return latest.current.read();
     if (who === 'wick' || who === 'rushling')
       uiServices()?.audio.play('wick-talks', { rate: who === 'wick' ? 1 : 1.35, volume: 0.6 });
     setSpeaking(true);
     const timer = setTimeout(() => setSpeaking(false), TALK_MS);
     return () => clearTimeout(timer);
-  }, [text, who]);
-  useEffect(() => hush, []);
+  }, [line, who, silent]);
+  useEffect(
+    () => () => {
+      stop.current?.();
+      setSpeaking(false);
+    },
+    [],
+  );
 
   return (
     <View style={[styles.row, side === 'right' && styles.mirrored]}>

@@ -59,9 +59,10 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const complete = shown >= text.length;
   const speaker = beat?.speaker ?? 'narrator';
 
+  const stop = useRef<(() => void) | null>(null);
   const read = useCallback(() => {
     setSpeaking(true);
-    say({ text, who: speaker, language, onDone: () => setSpeaking(false) });
+    stop.current = say({ text, who: speaker, language, onDone: () => setSpeaking(false) });
   }, [text, speaker, language]);
 
   // a new bubble starts the voice; a changed setting does not start it again
@@ -72,7 +73,13 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
     latest.current.onBeat?.(index);
     if (latest.current.readAloud) latest.current.read();
   }, [index]);
-  useEffect(() => hush, []);
+  useEffect(
+    () => () => {
+      stop.current?.();
+      setSpeaking(false);
+    },
+    [],
+  );
   useEffect(() => {
     if (complete) return;
     let step = 0;
