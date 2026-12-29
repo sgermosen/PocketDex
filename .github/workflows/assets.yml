@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       # "stores" for a real release: models are then signed with the key of your server (secret ASSET_SIGNING_KEY)
-      environment: { type: string, default: '' }
+      environment: { type: string, default: "" }
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - run: sudo apt-get install -y ffmpeg
       # without the secret a key is made up for this run
       - run: npm run assets
-        env: { ASSET_SIGNING_KEY: '${{ secrets.ASSET_SIGNING_KEY }}' }
+        env: { ASSET_SIGNING_KEY: "${{ secrets.ASSET_SIGNING_KEY }}" }
       - run: node tools/bundle-assets.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

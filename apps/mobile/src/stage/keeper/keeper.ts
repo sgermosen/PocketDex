@@ -43,23 +43,75 @@ function addFace(kit: Modeller, b: Build, look: AvatarLook): void {
   });
   kit.lathe(outline, { ...flesh, scale: [1.03, 1, 0.97] }, 44);
   for (const side of [-1, 1]) {
-    kit.ball([h * 0.13, h * 0.2, h * 0.12], { ...flesh, color: warm, at: [side * h * 1.02, b.face - h * 0.08, -h * 0.02], turn: [0, side * 18, 0] }, 10);
+    kit.ball(
+      [h * 0.13, h * 0.2, h * 0.12],
+      { ...flesh, color: warm, at: [side * h * 1.02, b.face - h * 0.08, -h * 0.02], turn: [0, side * 18, 0] },
+      10,
+    );
     const eye = onHead(b, side * EYE.aside, EYE.up, 0.985);
     const turn: V3 = [6, side * EYE.aside, 0];
     // on dark skin a light rim keeps the eyes readable
-    if (dark) kit.ball([h * 0.17, h * 0.235, h * 0.045], { at: onHead(b, side * EYE.aside, EYE.up, 0.982), turn, color: blend(skin, '#ffffff', 0.42), joint: J.eyes, shade: 0 }, 14);
-    kit.ball([h * 0.145, h * 0.21, h * 0.055], { at: eye, turn, color: '#2b1a22', finish: 'gloss', joint: J.eyes, shade: 0 }, 14);
-    kit.ball([h * 0.058, h * 0.07, h * 0.026], { at: onHead(b, side * EYE.aside + 3.4, EYE.up + 6.5, 1.034), turn, color: '#ffffff', finish: 'gloss', joint: J.eyes, shade: 0 }, 8);
-    kit.ball([h * 0.028, h * 0.032, h * 0.014], { at: onHead(b, side * EYE.aside - 3.8, EYE.up - 7, 1.036), turn, color: '#ffffff', finish: 'gloss', joint: J.eyes, shade: 0 }, 6);
-    const brow = [-1, 0, 1].map((k): V3 => onHead(b, side * EYE.aside + k * 8, EYE.up + 24 + (k === 0 ? 2.6 : 0), 1.005));
+    if (dark)
+      kit.ball(
+        [h * 0.17, h * 0.235, h * 0.045],
+        {
+          at: onHead(b, side * EYE.aside, EYE.up, 0.982),
+          turn,
+          color: blend(skin, '#ffffff', 0.42),
+          joint: J.eyes,
+          shade: 0,
+        },
+        14,
+      );
+    kit.ball(
+      [h * 0.145, h * 0.21, h * 0.055],
+      { at: eye, turn, color: '#2b1a22', finish: 'gloss', joint: J.eyes, shade: 0 },
+      14,
+    );
+    kit.ball(
+      [h * 0.058, h * 0.07, h * 0.026],
+      {
+        at: onHead(b, side * EYE.aside + 3.4, EYE.up + 6.5, 1.034),
+        turn,
+        color: '#ffffff',
+        finish: 'gloss',
+        joint: J.eyes,
+        shade: 0,
+      },
+      8,
+    );
+    kit.ball(
+      [h * 0.028, h * 0.032, h * 0.014],
+      {
+        at: onHead(b, side * EYE.aside - 3.8, EYE.up - 7, 1.036),
+        turn,
+        color: '#ffffff',
+        finish: 'gloss',
+        joint: J.eyes,
+        shade: 0,
+      },
+      6,
+    );
+    const brow = [-1, 0, 1].map(
+      (k): V3 => onHead(b, side * EYE.aside + k * 8, EYE.up + 24 + (k === 0 ? 2.6 : 0), 1.005),
+    );
     kit.tube(brow, h * 0.024, { color: blend(skin, '#2b1a16', 0.72), joint: J.head, shade: 0 }, 6);
   }
-  kit.ball([h * 0.085, h * 0.07, h * 0.075], { ...flesh, color: blend(skin, '#e2593f', 0.14), at: onHead(b, 0, -16, 1) }, 10);
+  kit.ball(
+    [h * 0.085, h * 0.07, h * 0.075],
+    { ...flesh, color: blend(skin, '#e2593f', 0.14), at: onHead(b, 0, -16, 1) },
+    10,
+  );
   const smile = Array.from({ length: 9 }, (_, i): V3 => {
     const t = i / 4 - 1;
     return onHead(b, t * 12.5, -33 + t * t * 6, 1.008);
   });
-  kit.tube(smile, (t) => h * (0.016 + 0.018 * Math.sin(t * Math.PI)), { color: dark ? '#e58a80' : '#8e2f33', joint: J.head, shade: 0 }, 6);
+  kit.tube(
+    smile,
+    (t) => h * (0.016 + 0.018 * Math.sin(t * Math.PI)),
+    { color: dark ? '#e58a80' : '#8e2f33', joint: J.head, shade: 0 },
+    6,
+  );
 }
 
 /** Slots whose things are models. */
@@ -76,7 +128,15 @@ export function keeperFigure({ avatar, equipped, ribbon, ready }: Wardrobe): Glb
   const b = buildOf(avatar);
   const kit = modeller();
   addFace(kit, b, avatar);
-  addHair(kit, b, avatar, equipped.hat !== undefined && equipped.hat !== 'hat-kind-mask' && equipped.hat !== 'hat-flower' && equipped.hat !== 'hat-leaf-wreath');
+  addHair(
+    kit,
+    b,
+    avatar,
+    equipped.hat !== undefined &&
+      equipped.hat !== 'hat-kind-mask' &&
+      equipped.hat !== 'hat-flower' &&
+      equipped.hat !== 'hat-leaf-wreath',
+  );
   addClothes(kit, b, avatar, equipped.outfit);
   addAid(kit, b, avatar);
   if (equipped.hat && !ready?.has('hat')) HATS[equipped.hat]?.(hatStand(kit, hatPlace(b), b.head, J.head));

@@ -5,9 +5,9 @@ import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Made, Model } from '../actors/Model.tsx';
+import { modeller, SOLID } from '../clay/kit.ts';
 import { addLantern, wick } from '../clay/lantern.ts';
 import { GATE, HOME_LANTERN, homeLantern, lampSpot, lanternGate, paperLantern, wishingWell } from '../clay/outside.ts';
-import { modeller, SOLID } from '../clay/kit.ts';
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
 import { useModel } from '../files/models.ts';
@@ -24,8 +24,36 @@ import { gatePlace, homePlace } from './places.ts';
 
 type Ground = (x: number, z: number) => number;
 const WELL_M = 3.6;
-const WATER: Layer = { sprite: 'spark', colors: ['#d8fff6', '#8ff2ea'], count: 12, over: 2, life: [1.4, 2.2], size: [0.34, 0.12], room: [0.7, 0.1, 0.7], height: 0.95, speed: [[-0.1, 0.5, -0.1], [0.1, 1.1, 0.1]], shine: true };
-const GOLD: Layer = { sprite: 'glow', colors: ['#ffd68a', '#ffb347'], count: 8, over: 2, life: [1.6, 2.6], size: [0.34, 0.1], room: [0.5, 0.5, 0.5], height: 2.6, speed: [[-0.12, 0.25, -0.12], [0.12, 0.7, 0.12]], shine: true };
+const WATER: Layer = {
+  sprite: 'spark',
+  colors: ['#d8fff6', '#8ff2ea'],
+  count: 12,
+  over: 2,
+  life: [1.4, 2.2],
+  size: [0.34, 0.12],
+  room: [0.7, 0.1, 0.7],
+  height: 0.95,
+  speed: [
+    [-0.1, 0.5, -0.1],
+    [0.1, 1.1, 0.1],
+  ],
+  shine: true,
+};
+const GOLD: Layer = {
+  sprite: 'glow',
+  colors: ['#ffd68a', '#ffb347'],
+  count: 8,
+  over: 2,
+  life: [1.6, 2.6],
+  size: [0.34, 0.1],
+  room: [0.5, 0.5, 0.5],
+  height: 2.6,
+  speed: [
+    [-0.12, 0.25, -0.12],
+    [0.12, 0.7, 0.12],
+  ],
+  shine: true,
+};
 
 /** A tap makes it bounce. */
 function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
@@ -49,12 +77,32 @@ function Beam({ color, height, width, opacity }: { color: string; height: number
   const material = ready && spriteMaterial('streak', color, 'shine');
   return material ? (
     <ViroNode position={[0, height / 2, 0]} transformBehaviors={['billboardY']}>
-      <ViroQuad width={width} height={height} opacity={opacity} materials={[material]} shadowCastingBitMask={0} renderingOrder={5} ignoreEventHandling />
+      <ViroQuad
+        width={width}
+        height={height}
+        opacity={opacity}
+        materials={[material]}
+        shadowCastingBitMask={0}
+        renderingOrder={5}
+        ignoreEventHandling
+      />
     </ViroNode>
   ) : null;
 }
 
-export function Well({ well, realm, accent, ground, onTop }: { well: WellPlace; realm: string; accent: string; ground: Ground; onTop?: boolean }) {
+export function Well({
+  well,
+  realm,
+  accent,
+  ground,
+  onTop,
+}: {
+  well: WellPlace;
+  realm: string;
+  accent: string;
+  ground: Ground;
+  onTop?: boolean;
+}) {
   const { key, pos, restsUntil } = well;
   const [x, z] = [pos.x, -pos.y];
   const y = ground(x, z);
@@ -74,8 +122,16 @@ export function Well({ well, realm, accent, ground, onTop }: { well: WellPlace; 
           </ViroNode>
         ) : (
           <>
-            <Made name={`well-${accent.slice(1)}`} build={() => writeGlb(wishingWell(accent).document('well', SOLID))} />
-            <Made name="well-water" build={() => writeGlb(wishingWell(accent).document('water', ['glow']))} material="lamp" shadow={false} />
+            <Made
+              name={`well-${accent.slice(1)}`}
+              build={() => writeGlb(wishingWell(accent).document('well', SOLID))}
+            />
+            <Made
+              name="well-water"
+              build={() => writeGlb(wishingWell(accent).document('water', ['glow']))}
+              material="lamp"
+              shadow={false}
+            />
           </>
         )}
       </ViroNode>
@@ -91,7 +147,19 @@ export function Well({ well, realm, accent, ground, onTop }: { well: WellPlace; 
 }
 
 /** Home: a lantern that is taller than the keeper, with Wick's big brother in it, and the gate to the next chapter. */
-export function Home({ map, ground, accent, gateLit, dark }: { map: GlobeMap; ground: Ground; accent: string; gateLit: number; dark: boolean }) {
+export function Home({
+  map,
+  ground,
+  accent,
+  gateLit,
+  dark,
+}: {
+  map: GlobeMap;
+  ground: Ground;
+  accent: string;
+  gateLit: number;
+  dark: boolean;
+}) {
   const places = useMemo(() => {
     const home = homePlace(map);
     return { home, gate: gatePlace(map, home) };
@@ -103,7 +171,12 @@ export function Home({ map, ground, accent, gateLit, dark }: { map: GlobeMap; gr
   const arch = useBounce();
   const sprites = useSprites(['glow']);
   useTarget(() => ({ at: [home.x, y + 2.2, -home.y], radius: 2.2, tap: { on: 'home' }, onTap: bounce }));
-  useTarget(() => ({ at: [gate.pos.x, gateY + 2.4, -gate.pos.y], radius: 2.4, tap: { on: 'home' }, onTap: arch.bounce }));
+  useTarget(() => ({
+    at: [gate.pos.x, gateY + 2.4, -gate.pos.y],
+    radius: 2.4,
+    tap: { on: 'home' },
+    onTap: arch.bounce,
+  }));
   const { foot, scale } = HOME_LANTERN;
   const flame = scale * 0.98;
   return (
@@ -112,9 +185,19 @@ export function Home({ map, ground, accent, gateLit, dark }: { map: GlobeMap; gr
         <ViroNode ref={node}>
           <Made name="home-lantern" build={() => writeGlb(homeLantern().document('home', SOLID))} />
           <ViroNode position={[0, foot + 0.104 * scale, 0]} scale={[flame, flame, flame]}>
-            <Made name="wick-awake" build={() => writeGlb(wick(true).document('wick'))} material="lamp" shadow={false} />
+            <Made
+              name="wick-awake"
+              build={() => writeGlb(wick(true).document('wick'))}
+              material="lamp"
+              shadow={false}
+            />
           </ViroNode>
-          <Made name="home-glass" build={() => writeGlb(addLantern(modeller(), [0, foot, 0], scale).document('glass', ['glass']))} material="glass" shadow={false} />
+          <Made
+            name="home-glass"
+            build={() => writeGlb(addLantern(modeller(), [0, foot, 0], scale).document('glass', ['glass']))}
+            material="glass"
+            shadow={false}
+          />
         </ViroNode>
         <GroundRing color="#ffb45a" width={dark ? 11 : 7} at={[0, 0.06, 0]} opacity={dark ? 0.85 : 0.5} />
         <Halo color="#ff9d42" at={[0, foot + 1.3, 0]} width={dark ? 9 : 5} opacity={dark ? 0.7 : 0.35} />
@@ -144,13 +227,31 @@ function Halo({ color, at, width, opacity }: { color: string; at: V3; width: num
   const ready = useSprites(['glow']);
   const material = ready && spriteMaterial('glow', color, 'shine');
   return material ? (
-    <ViroQuad position={at} width={width} height={width} opacity={opacity} transformBehaviors={['billboard']} materials={[material]} shadowCastingBitMask={0} renderingOrder={6} ignoreEventHandling />
+    <ViroQuad
+      position={at}
+      width={width}
+      height={width}
+      opacity={opacity}
+      transformBehaviors={['billboard']}
+      materials={[material]}
+      shadowCastingBitMask={0}
+      renderingOrder={6}
+      ignoreEventHandling
+    />
   ) : null;
 }
 
 const SEEN_M = 125;
 /** Trees, lamps and cushions of the globe, only those around the player. */
-export function Props({ props, walker, most }: { props: readonly PropPlacement[]; walker: RefObject<Readonly<Walk>>; most: number }) {
+export function Props({
+  props,
+  walker,
+  most,
+}: {
+  props: readonly PropPlacement[];
+  walker: RefObject<Readonly<Walk>>;
+  most: number;
+}) {
   const [near, setNear] = useState<string>('');
   useEffect(() => {
     let next = 0;
@@ -171,7 +272,9 @@ export function Props({ props, walker, most }: { props: readonly PropPlacement[]
   return near
     ? near.split(',').map((i) => {
         const prop = props[Number(i)];
-        return prop ? <Thing key={i} id={prop.id} at={[prop.pos.x, prop.y, -prop.pos.y]} yaw={prop.yaw} height={prop.size} /> : null;
+        return prop ? (
+          <Thing key={i} id={prop.id} at={[prop.pos.x, prop.y, -prop.pos.y]} yaw={prop.yaw} height={prop.size} />
+        ) : null;
       })
     : null;
 }

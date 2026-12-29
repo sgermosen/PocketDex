@@ -30,10 +30,21 @@ export type StageScene =
   /** All friends in the garden with the dream pots. */
   | { kind: 'garden'; focus?: string }
   /** One thing on a small podium. Turn it with a finger. */
-  | { kind: 'showcase'; subject: { creature: StageCreature } | { keeper: KeeperLook } | { model: string }; realm?: RealmId }
+  | {
+      kind: 'showcase';
+      subject: { creature: StageCreature } | { keeper: KeeperLook } | { model: string };
+      realm?: RealmId;
+    }
   | { kind: 'glowup'; from: StageCreature; to: SpeciesId; step: 'before' | 'glow' | 'after' }
   /** Cheer-Off: own friend in front on the left, guest at the back on the right. */
-  | { kind: 'match'; realm: RealmId; own: StageCreature[]; ownActive: number; foe: StageCreature | null; resting: string[] }
+  | {
+      kind: 'match';
+      realm: RealmId;
+      own: StageCreature[];
+      ownActive: number;
+      foe: StageCreature | null;
+      resting: string[];
+    }
   | { kind: 'campfire'; friends: StageCreature[]; keeper: KeeperLook };
 
 /** One-off effects and moves. Colours come from the creature's tint or the element. */

@@ -134,11 +134,7 @@ export class Projector {
     const { positions: pos, normals } = patch;
     const flat = new Float32Array(patch.count * 3);
     for (let i = 0; i < patch.count; i++) {
-      const d = [
-        pos[i * 3] - this.centre[0],
-        pos[i * 3 + 1] - this.centre[1],
-        pos[i * 3 + 2] - this.centre[2],
-      ];
+      const d = [pos[i * 3] - this.centre[0], pos[i * 3 + 1] - this.centre[1], pos[i * 3 + 2] - this.centre[2]];
       flat[i * 3] = dot(d, this.x);
       flat[i * 3 + 1] = dot(d, this.y);
       flat[i * 3 + 2] = dot(d, this.z);

@@ -1,4 +1,5 @@
 /** Starts the server: settings, database, migrations, HTTP, background work. Stops everything in the opposite order. */
+import { setTimeout } from 'node:timers/promises';
 import { createAdapters } from './adapters-factory.ts';
 import { buildApp } from './app.ts';
 import { migrate, openDb } from './db/index.ts';
@@ -7,6 +8,8 @@ import { terminalStream } from './http/log.ts';
 
 /** docker stop kills the process after 30 seconds. */
 const PATIENCE_MS = 25_000;
+/** One Ctrl+C arrives twice, from the terminal and from tsx. Nobody waits longer than this for the second one. */
+const ECHO_MS = 300;
 
 async function start(): Promise<void> {
   const config = configOfThisMachine();
@@ -25,14 +28,16 @@ async function start(): Promise<void> {
     if (stoppingSince !== undefined) return;
     stoppingSince = Date.now();
     app.log.info(`stopping: ${why}`);
-    setTimeout(() => process.exit(1), PATIENCE_MS).unref();
+    globalThis.setTimeout(() => process.exit(1), PATIENCE_MS).unref();
     await app.close();
     await db.close();
+    // a process that is already leaving no longer listens to signals: the echo would kill it and look like a crash
+    await setTimeout(ECHO_MS - (Date.now() - stoppingSince));
     process.exitCode = code;
   };
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.on(signal, () => {
-      // Ctrl+C comes twice, from the terminal and from tsx. Whoever presses it again later does not want to wait
+      // whoever presses Ctrl+C again later does not want to wait
       if (stoppingSince !== undefined && Date.now() - stoppingSince > 1_000) process.exit(1);
       void stop(signal);
     });

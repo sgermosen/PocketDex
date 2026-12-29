@@ -36,7 +36,10 @@ export function ShowcaseScene({ scene }: { scene: Extract<StageScene, { kind: 's
   const height = 'creature' in subject ? stageHeight(subject.creature) : 'keeper' in subject ? KEEPER_M : 0.9;
   const tall = height + PODIUM.height;
   const distance = useFit(1.62, tall * 1.1, 34, 0.86);
-  useShot({ target: [0, tall * 0.5, 0], yaw: 0, pitch: 9, distance, fov: 34 }, { yaw: null, pitch: [3, 32], zoom: [0.6, 1.2], table: true });
+  useShot(
+    { target: [0, tall * 0.5, 0], yaw: 0, pitch: 9, distance, fov: 34 },
+    { yaw: null, pitch: [3, 32], zoom: [0.6, 1.2], table: true },
+  );
   const clear = Math.round(distance + 1.5);
   const mood = useMemo(() => miniature(theme, `show-${id}`, { clear }), [theme, id, clear]);
   useEffect(() => loop.onFrame(() => turn(table, [0, rig.table, 0])), []);
@@ -47,9 +50,19 @@ export function ShowcaseScene({ scene }: { scene: Extract<StageScene, { kind: 's
       <Island theme={theme} id={`show-${id}`} shape={GROUND} horizon={9} />
       {realm ? <Scenery realm={realm} layout="encounter" /> : null}
       <ViroNode ref={table} position={TOP}>
-        <Made name={`podium-${theme.accent.slice(1)}`} build={() => writeGlb(podium(theme.accent).document('podium'))} />
+        <Made
+          name={`podium-${theme.accent.slice(1)}`}
+          build={() => writeGlb(podium(theme.accent).document('podium'))}
+        />
         {'creature' in subject ? (
-          <Figure key={subject.creature.key + subject.creature.speciesId} creature={subject.creature} height={height} at={MIDDLE} raised={PODIUM.height} clip={subject.creature.clip ?? 'idle'} />
+          <Figure
+            key={subject.creature.key + subject.creature.speciesId}
+            creature={subject.creature}
+            height={height}
+            at={MIDDLE}
+            raised={PODIUM.height}
+            clip={subject.creature.clip ?? 'idle'}
+          />
         ) : 'keeper' in subject ? (
           <Figure keeper={subject.keeper} height={height} at={MIDDLE} raised={PODIUM.height} />
         ) : (

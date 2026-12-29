@@ -11,13 +11,13 @@ import { scaleFor, scaleWorlds } from './camera/world.ts';
 import { director } from './director.ts';
 import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
+import { GlobeScene } from './globe/GlobeScene.tsx';
+import { GlobeMapLayer } from './globe/MapLayer.tsx';
 import { loop } from './loop.ts';
 import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
 import { CampfireScene } from './scenes/CampfireScene.tsx';
 import { EncounterScene } from './scenes/EncounterScene.tsx';
-import { GlobeMapLayer } from './globe/MapLayer.tsx';
-import { GlobeScene } from './globe/GlobeScene.tsx';
 import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
@@ -90,7 +90,11 @@ export function Root() {
         const scale = scaleFor(shot.distance);
         cameraNow.scale = scale;
         scaleWorlds(scale);
-        const pose = poseOf({ ...shot, target: scaled(shot.target, scale), distance: shot.distance * scale }, cameraNow.screen, director.store.getState().margins);
+        const pose = poseOf(
+          { ...shot, target: scaled(shot.target, scale), distance: shot.distance * scale },
+          cameraNow.screen,
+          director.store.getState().margins,
+        );
         cameraNow.position = pose.position;
         cameraNow.rotation = pose.rotation;
         place(camera, pose.position);

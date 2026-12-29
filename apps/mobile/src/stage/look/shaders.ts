@@ -28,7 +28,10 @@ const vec4 = (...names: string[]): string => lines(...names.map((name) => `unifo
 export function joinPieces({ surface, fragment }: ShaderPieces): ShaderPieces {
   if (!surface || !fragment) return { ...(surface ? { surface } : {}), ...(fragment ? { fragment } : {}) };
   const known = new Set(surface.uniforms.split('\n'));
-  return { surface, fragment: { ...fragment, uniforms: lines(...fragment.uniforms.split('\n').filter((line) => !known.has(line))) } };
+  return {
+    surface,
+    fragment: { ...fragment, uniforms: lines(...fragment.uniforms.split('\n').filter((line) => !known.has(line))) },
+  };
 }
 
 const fogBody = lines(
@@ -110,7 +113,10 @@ export const creatureFragment: ShaderPiece = {
   uniforms: vec4('stage_fog', 'stage_fog_shape', 'stage_rim'),
   body: lines(outline, fogBody),
 };
-export const prismaticSurface: ShaderPiece = { uniforms: vec4('stage_rim', 'stage_fog_shape'), body: lines(facing, pearl) };
+export const prismaticSurface: ShaderPiece = {
+  uniforms: vec4('stage_rim', 'stage_fog_shape'),
+  body: lines(facing, pearl),
+};
 export const prismaticFragment: ShaderPiece = {
   uniforms: vec4('stage_fog', 'stage_fog_shape', 'stage_rim'),
   body: lines(outline, glitter, fogBody),
@@ -173,7 +179,10 @@ export const heroFragment: ShaderPiece = {
 export const mistFragment: ShaderPiece = {
   uniforms: vec4('stage_mist', 'stage_fog_shape'),
   body: lines(
-    swirl('_surface.position * 2.2 / max(stage_mist.z, 0.2) + vec3(0.0, -stage_fog_shape.w * 0.10, 0.0)', 'stage_fog_shape.w * 0.45'),
+    swirl(
+      '_surface.position * 2.2 / max(stage_mist.z, 0.2) + vec3(0.0, -stage_fog_shape.w * 0.10, 0.0)',
+      'stage_fog_shape.w * 0.45',
+    ),
     'highp float stage_middle = clamp(abs(dot(normalize(_surface.normal), _surface.view)), 0.0, 1.0);',
     'stage_middle = stage_middle * stage_middle * stage_middle;',
     'highp float stage_thick = 0.25 * stage_mist.x + 0.75 * smoothstep(0.60 - 0.60 * stage_mist.x, 1.10 - 0.52 * stage_mist.x, stage_swirl + 0.18 * stage_mist.x);',

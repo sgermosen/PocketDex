@@ -66,7 +66,10 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
   const theme = themeOf(scene.realm);
   const realm = realmOf(scene.realm);
   const distance = useFit(2.9, 2.9, 40, 0.96);
-  useShot({ target: [0.02, 0.52, -0.1], yaw: 0, pitch: 17, distance, fov: 40 }, { yaw: 24, pitch: [8, 34], zoom: [0.75, 1.15] });
+  useShot(
+    { target: [0.02, 0.52, -0.1], yaw: 0, pitch: 17, distance, fov: 40 },
+    { yaw: 24, pitch: [8, 34], zoom: [0.75, 1.15] },
+  );
   const clear = Math.round(distance + 2.5);
   const mood = useMemo(() => miniature(theme, scene.realm, { clear }), [theme, scene.realm, clear]);
 
@@ -90,7 +93,10 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
     [show, ownLight, foeLight],
   );
 
-  const mouth = (side: Side): V3 => (side === 'own' ? [OWN.x, RUG_M + (active ? stageHeight(active) : 1) * 0.55, OWN.z] : [FOE.x, RUG_M + (foe ? stageHeight(foe) : 1) * 0.55, FOE.z]);
+  const mouth = (side: Side): V3 =>
+    side === 'own'
+      ? [OWN.x, RUG_M + (active ? stageHeight(active) : 1) * 0.55, OWN.z]
+      : [FOE.x, RUG_M + (foe ? stageHeight(foe) : 1) * 0.55, FOE.z];
   const who = (side: Side): StageCreature | null | undefined => (side === 'own' ? active : foe);
 
   useCue((cue) => {
@@ -107,8 +113,14 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
     cheer.current = { start: loop.frame.time + 0.18, side, power, element };
     setTone(element);
     pushed[side].current = loop.frame.time;
-    castMember(from?.key ?? '')?.actor()?.once('happy');
-    burst({ recipe: cheerRecipe(element, power), at: side === 'own' ? [OWN.x, RUG_M, OWN.z] : [FOE.x, RUG_M, FOE.z], height: from ? stageHeight(from) : 1 });
+    castMember(from?.key ?? '')
+      ?.actor()
+      ?.once('happy');
+    burst({
+      recipe: cheerRecipe(element, power),
+      at: side === 'own' ? [OWN.x, RUG_M, OWN.z] : [FOE.x, RUG_M, FOE.z],
+      height: from ? stageHeight(from) : 1,
+    });
     (side === 'own' ? ownLight : foeLight).flash(light, 0.7, 1.2);
     show.play([
       [
@@ -117,8 +129,14 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
           // the cheer arrives like a warm wind: whoever gets it holds on tight, nobody falls over
           (other === 'own' ? ownLight : foeLight).flash(main, 0.9, 1 + power);
           pushed[other].current = loop.frame.time;
-          burst({ recipe: gustRecipe(element, power), at: other === 'own' ? [OWN.x, RUG_M, OWN.z] : [FOE.x, RUG_M, FOE.z], height: to ? stageHeight(to) : 1 });
-          castMember(to?.key ?? '')?.actor()?.push(0.35 + 0.65 * power);
+          burst({
+            recipe: gustRecipe(element, power),
+            at: other === 'own' ? [OWN.x, RUG_M, OWN.z] : [FOE.x, RUG_M, FOE.z],
+            height: to ? stageHeight(to) : 1,
+          });
+          castMember(to?.key ?? '')
+            ?.actor()
+            ?.push(0.35 + 0.65 * power);
           if (power > 0.6) rig.shake((power - 0.6) * 0.9);
         },
       ],
@@ -127,7 +145,8 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
 
   const [main, light] = tone ? [elementLight(tone).main, elementLight(tone).light] : ['#ffffff', '#ffffff'];
   const colors = useMemo(() => WHITE.map((_, i) => (i % 2 ? light : main)), [main, light]);
-  const clipOf = (creature: StageCreature): Clip => (resting.includes(creature.key) ? 'sleep' : (creature.clip ?? 'idle'));
+  const clipOf = (creature: StageCreature): Clip =>
+    resting.includes(creature.key) ? 'sleep' : (creature.clip ?? 'idle');
   const [cool, warm] = [mixHex(theme.sky[0], '#8fb0e8', 0.55), theme.accent];
   const waiting = own.filter((_, i) => i !== ownActive);
   return (
@@ -141,10 +160,20 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
       <ViroNode position={[FOE.x, 0, FOE.z]}>
         <Made name={`rug-${cool.slice(1)}`} build={() => writeGlb(rug(cool, '#fff3df').document('rug'))} />
       </ViroNode>
-      <Made name={`bunting-${warm.slice(1)}-${cool.slice(1)}`} build={() => writeGlb(bunting([-2.5, 2.5, -3.6], [2.7, 2.35, -3.9], [warm, '#fff3df', cool, '#ffd166']).document('bunting'))} />
+      <Made
+        name={`bunting-${warm.slice(1)}-${cool.slice(1)}`}
+        build={() =>
+          writeGlb(
+            bunting([-2.5, 2.5, -3.6], [2.7, 2.35, -3.9], [warm, '#fff3df', cool, '#ffd166']).document('bunting'),
+          )
+        }
+      />
       {own.slice(1).map((friend, i) => (
         <ViroNode key={friend.key} position={[BENCH[i % BENCH.length]!.x, 0, BENCH[i % BENCH.length]!.z]}>
-          <Made name={`cushion-${warm.slice(1)}`} build={() => writeGlb(cushion(warm, '#fff3df').document('cushion'))} />
+          <Made
+            name={`cushion-${warm.slice(1)}`}
+            build={() => writeGlb(cushion(warm, '#fff3df').document('cushion'))}
+          />
         </ViroNode>
       ))}
 
@@ -164,10 +193,34 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
           />
         );
       })}
-      {foe ? <Figure key={foe.key} creature={foe} height={stageHeight(foe)} at={FOE} from={DOOR} speed={2} ground={onRug} material="heroB" clip={clipOf(foe)} /> : null}
+      {foe ? (
+        <Figure
+          key={foe.key}
+          creature={foe}
+          height={stageHeight(foe)}
+          at={FOE}
+          from={DOOR}
+          speed={2}
+          ground={onRug}
+          material="heroB"
+          clip={clipOf(foe)}
+        />
+      ) : null}
 
-      <GroundRing color={mixHex(warm, '#fff0c9', 0.5)} width={1.9} at={[OWN.x, 0.04, OWN.z]} opacity={0.55} pushed={pushed.own} />
-      <GroundRing color={mixHex(cool, '#ffffff', 0.4)} width={1.9} at={[FOE.x, 0.04, FOE.z]} opacity={foe ? 0.55 : 0.2} pushed={pushed.foe} />
+      <GroundRing
+        color={mixHex(warm, '#fff0c9', 0.5)}
+        width={1.9}
+        at={[OWN.x, 0.04, OWN.z]}
+        opacity={0.55}
+        pushed={pushed.own}
+      />
+      <GroundRing
+        color={mixHex(cool, '#ffffff', 0.4)}
+        width={1.9}
+        at={[FOE.x, 0.04, FOE.z]}
+        opacity={foe ? 0.55 : 0.2}
+        pushed={pushed.foe}
+      />
       <Swarm
         key={main}
         sprite="ring"
@@ -176,7 +229,8 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
         turned={[0, 33, 0]}
         move={(i, time) => {
           const now = cheer.current;
-          if (!now || i >= Math.min(RINGS, cheerRings(now.power)) || time - now.start > cheerLasts(now.power)) return null;
+          if (!now || i >= Math.min(RINGS, cheerRings(now.power)) || time - now.start > cheerLasts(now.power))
+            return null;
           return cheerRing(i, time - now.start, mouth(now.side), mouth(now.side === 'own' ? 'foe' : 'own'), now.power);
         }}
       />

@@ -38,4 +38,3 @@ function handOf(pieces: readonly Piece[], skeleton: Skeleton): AttachPoint | und
   }
   return { joint: arm.name, at };
 }
-

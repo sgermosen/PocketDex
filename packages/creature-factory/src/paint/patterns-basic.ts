@@ -107,8 +107,7 @@ export const spots = definePaint({
     pen.fill(c, a);
     const random = randomFrom(seed);
     const places =
-      at ??
-      range(n).map((i) => [(i + random() * 0.7) / n, lerp(v[0], v[1], random()), lerp(r[0], r[1], random()), 1]);
+      at ?? range(n).map((i) => [(i + random() * 0.7) / n, lerp(v[0], v[1], random()), lerp(r[0], r[1], random()), 1]);
     places.forEach(([u, height, radius, squash], i) => {
       pen.blob(u, height, radius, wob, seed * 31 + i, squash ?? 1);
     });

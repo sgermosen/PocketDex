@@ -1,7 +1,8 @@
 /** The finished keeper as a file: built, dressed and written on the phone. */
+
+import { HAIR_COLORS, SKIN_TONES } from '@game/core';
 import type { GlbDocument } from '@game/glb';
 import { dress, readGlb, recolour, writeGlb } from '@game/glb';
-import { HAIR_COLORS, SKIN_TONES } from '@game/core';
 import type { KeeperLook } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -41,7 +42,9 @@ export async function dressKeeper(look: KeeperLook): Promise<Uint8Array> {
     try {
       const part = fitted(readGlb(await readBytes(source)), buildOf(avatar), slot);
       if (!part) continue;
-      parts.push(recolour(part, { skin: SKIN_TONES[avatar.skin], hair: HAIR_COLORS[avatar.hairColor], favourite: avatar.color }));
+      parts.push(
+        recolour(part, { skin: SKIN_TONES[avatar.skin], hair: HAIR_COLORS[avatar.hairColor], favourite: avatar.color }),
+      );
       ready.add(slot);
     } catch (error) {
       console.warn(`The keeper cannot wear ${equipped[slot]}`, error);

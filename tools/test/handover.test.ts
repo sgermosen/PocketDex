@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { journal, measure, table } from '../status.mjs';
-import { change, free, parse, problems, readTasks, silentFor } from '../tasks.mjs';
+import { measure } from '../measure.mjs';
+import { journal, table } from '../status.mjs';
+import { change, free, gaps, parse, problems, readTasks, silentFor } from '../tasks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const small = mkdtempSync(join(tmpdir(), 'handover-'));
@@ -84,6 +85,27 @@ describe('a task', () => {
   });
 });
 
+describe('the backlog and the code', () => {
+  const rows = [{ id: 'screens', name: 'Screens', planned: 2, there: 1, plan: ['globe', 'album'], missing: ['album'] }];
+  const task = (more: object) => ({ file: 'T-1.md', id: 'T-1', status: 'open', ...more });
+
+  it('agree when every missing part has a task that is not finished', () => {
+    expect(gaps([task({ parts: ['screens/album'] })], rows)).toEqual([]);
+    expect(
+      gaps([task({ parts: ['screens/globe'], status: 'done' }), task({ parts: ['screens/album'] })], rows),
+    ).toEqual([]);
+  });
+
+  it('do not agree when something was forgotten, promised twice, misspelled or finished too early', () => {
+    expect(gaps([task({})], rows).join()).toBe('screens/album is missing, and no task takes care of it');
+    expect(gaps([task({ parts: ['screens/album'] }), task({ parts: ['screens/album'] })], rows).join()).toMatch(
+      /promised by several tasks/,
+    );
+    expect(gaps([task({ parts: ['screens/albun', 'screens/album'] })], rows).join()).toMatch(/there is no part/);
+    expect(gaps([task({ parts: ['screens/album'], status: 'done' })], rows).join()).toMatch(/is done, but/);
+  });
+});
+
 describe('the measured state', () => {
   it('compares contracts with code, and comments do not count', () => {
     put(
@@ -124,7 +146,7 @@ describe('the measured state', () => {
   });
 
   it('becomes a table for the master plan', () => {
-    const rows = [{ id: 'a', name: 'Screens', planned: 3, there: 1, missing: ['x', 'y'] }];
+    const rows = [{ id: 'a', name: 'Screens', planned: 3, there: 1, plan: ['w', 'x', 'y'], missing: ['x', 'y'] }];
     expect(table(rows, [{ status: 'done' }, { status: 'taken' }])).toContain('| Screens | 1 | 3 | 33 % |');
   });
 });
@@ -147,5 +169,8 @@ describe('this repository', () => {
     expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toContain(`git switch ${branch}`);
   });
 
-  it('has a backlog without mistakes', () => expect(problems(readTasks())).toEqual([]));
+  it('has a backlog without mistakes, and a task for everything that is missing', () => {
+    const tasks = readTasks();
+    expect([...problems(tasks), ...gaps(tasks)]).toEqual([]);
+  });
 });

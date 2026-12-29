@@ -1,13 +1,27 @@
 import { generateKeyPairSync, verify } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '@game/core';
+import { describe, expect, it } from 'vitest';
+import type { AssetEntry } from '../src/node/output.ts';
 import { makePacks, packOf } from '../src/node/packs.ts';
 import { assetKey, isGenuine, newKey, readKey, signed } from '../src/node/signing.ts';
-import type { AssetEntry } from '../src/node/output.ts';
 import { loadWorld, propHeight, type World, worldHeight } from '../src/node/species.ts';
 
 const species = (id: string, realm: string, more = {}) =>
-  [id, { id, realm, name: id, mood: 'shy', trick: 'spin', rarity: 'common', stage: 1, tint: ['#fff', '#fff'], line: id, ...more }] as const;
+  [
+    id,
+    {
+      id,
+      realm,
+      name: id,
+      mood: 'shy',
+      trick: 'spin',
+      rarity: 'common',
+      stage: 1,
+      tint: ['#fff', '#fff'],
+      line: id,
+      ...more,
+    },
+  ] as const;
 const realm = (id: string, order: number, ...props: string[]) =>
   [id, { id, order, props: props.map((p) => ({ id: p, size: [1, 3], where: 'green' })) }] as const;
 const world = {
@@ -42,8 +56,16 @@ describe('packs', () => {
 
   it('list every file with its size and hash, the core pack first', () => {
     const packs = makePacks([entry('elf', 'creatures'), entry('pip', 'creatures'), entry('boat', 'props')], world);
-    expect(packs.map((p) => [p.id, p.bytes])).toEqual([['core', 300], ['sea', 200], ['winter', 300]]);
-    expect(packs[0].files.map((f) => f.path)).toEqual(['creatures/pip.glb', 'creatures/pip.webp', 'creatures/pip.mist.webp']);
+    expect(packs.map((p) => [p.id, p.bytes])).toEqual([
+      ['core', 300],
+      ['sea', 200],
+      ['winter', 300],
+    ]);
+    expect(packs[0].files.map((f) => f.path)).toEqual([
+      'creatures/pip.glb',
+      'creatures/pip.webp',
+      'creatures/pip.mist.webp',
+    ]);
     expect(makePacks([], world)).toEqual([{ id: 'core', bytes: 0, files: [] }]);
   });
 });

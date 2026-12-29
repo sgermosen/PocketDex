@@ -110,16 +110,97 @@ export const EYES: Record<string, EyeShape> = {
     brow: true,
     lash: 0,
   },
-  wide: { about: 'white eyeball with a coloured iris: puppets, frogs, robots', rx: 0.56, ry: 0.58, egg: 0.02, white: true, iris: true, lash: 0 },
-  puppy: { about: 'round and drooping, asks for a biscuit', rx: 0.52, ry: 0.54, egg: 0.08, lid: 0.1, tilt: 0.3, arch: 0.16, worry: true, lash: 0, look: [0, -0.1] },
-  owl: { about: 'very round, a wide coloured ring ("iris") around the pupil', rx: 0.56, ry: 0.56, egg: 0, iris: true, lash: 0 },
-  dragon: { about: 'coloured iris with an upright slit', rx: 0.52, ry: 0.56, egg: 0.02, iris: true, pupil: 'slit', lid: 0.14, tilt: -0.18, arch: 0.12, lash: 0 },
-  frog: { about: 'coloured iris with a lying pupil: frogs, goats', rx: 0.56, ry: 0.53, egg: 0, iris: true, pupil: 'bar', lash: 0 },
-  button: { about: 'sewn-on button, colour in "iris": dolls, socks, teddy bears', rx: 0.5, ry: 0.5, egg: 0, button: true, bead: true, lash: 0 },
-  led: { about: 'glowing pill on a display, colour in "glow": robots, clocks, consoles', rx: 0.27, ry: 0.5, egg: 0, led: true, bead: true, lash: 0 },
-  smiling: { about: 'closed in a happy arch, opens only in surprise', rx: 0.5, ry: 0.55, egg: 0.04, shut: 'happy', lash: 0 },
-  asleep: { about: 'closed, for creatures that sleep through everything', rx: 0.5, ry: 0.55, egg: 0.04, shut: 'closed' },
-  bead: { about: 'small shiny bead without lashes, for minimal faces: use a small "size"', rx: 0.5, ry: 0.54, egg: 0, bead: true, lash: 0 },
+  wide: {
+    about: 'white eyeball with a coloured iris: puppets, frogs, robots',
+    rx: 0.56,
+    ry: 0.58,
+    egg: 0.02,
+    white: true,
+    iris: true,
+    lash: 0,
+  },
+  puppy: {
+    about: 'round and drooping, asks for a biscuit',
+    rx: 0.52,
+    ry: 0.54,
+    egg: 0.08,
+    lid: 0.1,
+    tilt: 0.3,
+    arch: 0.16,
+    worry: true,
+    lash: 0,
+    look: [0, -0.1],
+  },
+  owl: {
+    about: 'very round, a wide coloured ring ("iris") around the pupil',
+    rx: 0.56,
+    ry: 0.56,
+    egg: 0,
+    iris: true,
+    lash: 0,
+  },
+  dragon: {
+    about: 'coloured iris with an upright slit',
+    rx: 0.52,
+    ry: 0.56,
+    egg: 0.02,
+    iris: true,
+    pupil: 'slit',
+    lid: 0.14,
+    tilt: -0.18,
+    arch: 0.12,
+    lash: 0,
+  },
+  frog: {
+    about: 'coloured iris with a lying pupil: frogs, goats',
+    rx: 0.56,
+    ry: 0.53,
+    egg: 0,
+    iris: true,
+    pupil: 'bar',
+    lash: 0,
+  },
+  button: {
+    about: 'sewn-on button, colour in "iris": dolls, socks, teddy bears',
+    rx: 0.5,
+    ry: 0.5,
+    egg: 0,
+    button: true,
+    bead: true,
+    lash: 0,
+  },
+  led: {
+    about: 'glowing pill on a display, colour in "glow": robots, clocks, consoles',
+    rx: 0.27,
+    ry: 0.5,
+    egg: 0,
+    led: true,
+    bead: true,
+    lash: 0,
+  },
+  smiling: {
+    about: 'closed in a happy arch, opens only in surprise',
+    rx: 0.5,
+    ry: 0.55,
+    egg: 0.04,
+    shut: 'happy',
+    lash: 0,
+  },
+  asleep: {
+    about: 'closed, for creatures that sleep through everything',
+    rx: 0.5,
+    ry: 0.55,
+    egg: 0.04,
+    shut: 'closed',
+  },
+  bead: {
+    about: 'small shiny bead without lashes, for minimal faces: use a small "size"',
+    rx: 0.5,
+    ry: 0.54,
+    egg: 0,
+    bead: true,
+    lash: 0,
+  },
 };
 
 export interface EyeArt {
@@ -427,7 +508,8 @@ function moodShape(kind: string, own: Partial<EyeShape> | undefined, frame: EyeF
   const s = { lid: 0, tilt: 0, arch: 0.1, low: 0, look: [0, 0], ...base, ...own } as Shape;
   if (s.bead) return s;
   if (frame === 'grumpy') return { ...s, lid: 0.38, tilt: -0.44, arch: 0.02, low: 0 };
-  if (frame === 'sad') return { ...s, lid: Math.max(0.2, s.lid * 0.8), tilt: 0.42, arch: 0.05, low: 0, look: [0, 0.12] };
+  if (frame === 'sad')
+    return { ...s, lid: Math.max(0.2, s.lid * 0.8), tilt: 0.42, arch: 0.05, low: 0, look: [0, 0.12] };
   if (frame === 'wow') return { ...s, lid: 0, low: 0, rx: s.rx * 1.05, ry: Math.min(0.64, s.ry * 1.1), look: [0, 0] };
   return { ...s, arch: s.arch * (1 - s.lid * 0.8) };
 }

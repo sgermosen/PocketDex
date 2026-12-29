@@ -114,7 +114,13 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
 
   function build(wish: Wish): void {
     waiting = waiting.filter((w) => clock - w.at < CUE_KEEPS_MS);
-    enter('building', { scene: wish.scene, set: setOf(wish.scene), margins: wish.margins, next: null, visit: store.getState().visit + 1 });
+    enter('building', {
+      scene: wish.scene,
+      set: setOf(wish.scene),
+      margins: wish.margins,
+      next: null,
+      visit: store.getState().visit + 1,
+    });
   }
 
   return {

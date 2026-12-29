@@ -65,7 +65,7 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   let lastStep = Number.NEGATIVE_INFINITY;
   let owed: { meters: number; ms: number; ring: Ring } | null = null;
   let ring: Ring = 0;
-  /** The last few steps, to tell walking from standing. */
+  /** What the player moved in the last seconds, to tell walking from standing. */
   let lately: Array<{ t: number; meters: number }> = [];
 
   const now = (): number => services.clock.now();
@@ -99,13 +99,16 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   function moved(step: WalkStep): void {
     const { pos, tooFast, outside } = store.getState();
     ring = step.ring;
+    const shifted = Math.hypot(pos.x - step.pos.x, pos.y - step.pos.y);
     if (step.meters > 0) {
       lastStep = now();
-      lately.push({ t: lastStep, meters: step.meters });
       owe(step.meters, step.ms, step.ring);
     }
-    if (pos.x !== step.pos.x || pos.y !== step.pos.y || tooFast !== step.tooFast || outside !== step.outside) {
-      if (Math.hypot(pos.x - step.pos.x, pos.y - step.pos.y) > 0.05) lastStep = now();
+    // satellites confirm their metres in pieces of ten, long after they were walked; the figure moves with every fix
+    const moved = guide?.mode === 'gps' ? shifted : step.meters;
+    if (moved > 0) lately.push({ t: now(), meters: moved });
+    if (shifted > 0 || tooFast !== step.tooFast || outside !== step.outside) {
+      if (shifted > 0.05) lastStep = now();
       show({ pos: step.pos, tooFast: step.tooFast, outside: step.outside });
     }
   }

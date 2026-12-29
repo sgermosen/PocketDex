@@ -35,7 +35,9 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the first view of the set decides where the camera starts
   useEffect(() => {
     rig.allow(limits);
-    rig.jump(calm ? home : { ...home, yaw: home.yaw - 18, pitch: home.pitch + 8, distance: home.distance * 1.5, ...from });
+    rig.jump(
+      calm ? home : { ...home, yaw: home.yaw - 18, pitch: home.pitch + 8, distance: home.distance * 1.5, ...from },
+    );
     const come = (): void => {
       open.current = true;
       rig.aim(wish.current, COME_IN);

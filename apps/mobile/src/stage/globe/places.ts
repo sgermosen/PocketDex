@@ -38,7 +38,14 @@ export function gatePlace(map: GlobeMap, home: Vec2): { pos: Vec2; yaw: number }
     const a = (i / 12) * Math.PI * 2;
     return { x: home.x + Math.sin(a) * 9, y: home.y - Math.cos(a) * 9 };
   });
-  const pos = options.find((spot) => [0, 1, 2, 3].every((i) => walkable(map, { x: spot.x + [2.6, -2.6, 0, 0][i]!, y: spot.y + [0, 0, 2.6, -2.6][i]! }))) ?? options.find((spot) => walkable(map, spot)) ?? options[0]!;
+  const pos =
+    options.find((spot) =>
+      [0, 1, 2, 3].every((i) =>
+        walkable(map, { x: spot.x + [2.6, -2.6, 0, 0][i]!, y: spot.y + [0, 0, 2.6, -2.6][i]! }),
+      ),
+    ) ??
+    options.find((spot) => walkable(map, spot)) ??
+    options[0]!;
   // the front of a model looks to the south
   return { pos, yaw: (Math.atan2(home.x - pos.x, -(home.y - pos.y)) * 180) / Math.PI };
 }

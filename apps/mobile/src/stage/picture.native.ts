@@ -18,7 +18,10 @@ export async function takePicture(): Promise<string | null> {
   const image = await makeImageFromView(refs.view as Parameters<typeof makeImageFromView>[0]);
   if (!image) return null;
   try {
-    const source = await services.assets.temporary(`stage-picture-${++count}.jpg`, image.encodeToBytes(ImageFormat.JPEG, 92));
+    const source = await services.assets.temporary(
+      `stage-picture-${++count}.jpg`,
+      image.encodeToBytes(ImageFormat.JPEG, 92),
+    );
     return typeof source === 'number' ? null : source.uri;
   } finally {
     image.dispose();

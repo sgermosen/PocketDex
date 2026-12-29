@@ -1,6 +1,5 @@
-import { OUTLINES } from './outline-shapes.ts';
 import { TAU } from './math.ts';
-import { type OutlineOptions, type Point2, roundPolygon } from './outline-shapes.ts';
+import { OUTLINES, type OutlineOptions, type Point2, roundPolygon } from './outline-shapes.ts';
 
 export { OUTLINES, type OutlineOptions, type Point2 };
 

@@ -137,7 +137,13 @@ export interface Modeller {
   /** A flat ribbon along a line of points, `wide` metres across in the direction `up`. Seen from both sides only with a material that allows it. */
   band(path: V3[], wide: number | ((t: number) => number), look: Placed, up?: V3): Modeller;
   /** Round piece of ground. height tells the height for a place. */
-  land(radius: number, height: (x: number, z: number) => number, look: Placed, rings?: number, segments?: number): Modeller;
+  land(
+    radius: number,
+    height: (x: number, z: number) => number,
+    look: Placed,
+    rings?: number,
+    segments?: number,
+  ): Modeller;
   /** `only` picks finishes: things that shine or are made of glass need a material and a file of their own. */
   document(name: string, only?: readonly Finish[]): GlbDocument;
   /** A figure: every shape hangs on its joint. */
@@ -162,7 +168,9 @@ export function curve(points: V3[], steps = 6): V3[] {
       line.push(
         [0, 1, 2].map((k) => {
           const [p, q, r, u] = [a[k]!, b[k]!, c[k]!, d[k]!];
-          return 0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - u) * t * t + (3 * q - p - 3 * r + u) * t * t * t);
+          return (
+            0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - u) * t * t + (3 * q - p - 3 * r + u) * t * t * t)
+          );
         }) as V3,
       );
     }
@@ -192,7 +200,10 @@ export function modeller(): Modeller {
       const normal = unit(turned([n[0] / size[0], n[1] / size[1], n[2] / size[2]], turn));
       const own = typeof color === 'function' ? color(world, normal) : color;
       const light = typeof own === 'string' ? toLinear(own) : own;
-      const dark = finish === 'glow' ? 1 : 1 - shade * (1 - smooth(low, low + (high - low) * 0.55 + 1e-6, p[1])) * clamp(1 - normal[1], 0, 1);
+      const dark =
+        finish === 'glow'
+          ? 1
+          : 1 - shade * (1 - smooth(low, low + (high - low) * 0.55 + 1e-6, p[1])) * clamp(1 - normal[1], 0, 1);
       bucket.positions.push(...world);
       bucket.normals.push(...normal);
       bucket.colors.push(...light.map((v) => Math.round(clamp(v * dark, 0, 1) * 255)), 255);
@@ -215,7 +226,14 @@ export function modeller(): Modeller {
           points.push([Math.sin(angle) * radius, y, Math.cos(angle) * radius]);
         }
       }
-      return put({ points, normals: gridNormals(points, outline.length, segments + 1, true), indices: gridIndices(outline.length, segments + 1) }, look);
+      return put(
+        {
+          points,
+          normals: gridNormals(points, outline.length, segments + 1, true),
+          indices: gridIndices(outline.length, segments + 1),
+        },
+        look,
+      );
     },
 
     ball(radius, look, detail = 16) {
@@ -284,16 +302,28 @@ export function modeller(): Modeller {
         side = [side[0] - along[0] * dot, side[1] - along[1] * dot, side[2] - along[2] * dot];
         if (Math.hypot(...side) < 0.05) side = Math.abs(along[1]) < 0.9 ? [along[2], 0, -along[0]] : [1, 0, 0];
         side = unit(side);
-        const other: V3 = [along[1] * side[2] - along[2] * side[1], along[2] * side[0] - along[0] * side[2], along[0] * side[1] - along[1] * side[0]];
+        const other: V3 = [
+          along[1] * side[2] - along[2] * side[1],
+          along[2] * side[0] - along[0] * side[2],
+          along[0] * side[1] - along[1] * side[0],
+        ];
         const t = i / Math.max(1, path.length - 1);
         const size = typeof radius === 'number' ? radius : radius(t);
         for (let c = 0; c <= segments; c++) {
           const angle = (c / segments) * Math.PI * 2;
           const [x, y] = [Math.cos(angle) * size, Math.sin(angle) * size];
-          points.push([p[0] + side[0] * x + other[0] * y, p[1] + side[1] * x + other[1] * y, p[2] + side[2] * x + other[2] * y]);
+          points.push([
+            p[0] + side[0] * x + other[0] * y,
+            p[1] + side[1] * x + other[1] * y,
+            p[2] + side[2] * x + other[2] * y,
+          ]);
         }
       });
-      const raw: Raw = { points, normals: gridNormals(points, path.length, segments + 1, true), indices: gridIndices(path.length, segments + 1) };
+      const raw: Raw = {
+        points,
+        normals: gridNormals(points, path.length, segments + 1, true),
+        indices: gridIndices(path.length, segments + 1),
+      };
       return put(raw, look);
     },
 
@@ -301,9 +331,13 @@ export function modeller(): Modeller {
       const points: V3[] = [];
       path.forEach((p, i) => {
         const half = (typeof wide === 'number' ? wide : wide(i / Math.max(1, path.length - 1))) / 2;
-        for (const side of [-1, 1]) points.push([p[0] + up[0] * half * side, p[1] + up[1] * half * side, p[2] + up[2] * half * side]);
+        for (const side of [-1, 1])
+          points.push([p[0] + up[0] * half * side, p[1] + up[1] * half * side, p[2] + up[2] * half * side]);
       });
-      return put({ points, normals: gridNormals(points, path.length, 2, false), indices: gridIndices(path.length, 2) }, { shade: 0, ...look });
+      return put(
+        { points, normals: gridNormals(points, path.length, 2, false), indices: gridIndices(path.length, 2) },
+        { shade: 0, ...look },
+      );
     },
 
     land(radius, height, look, rings = 14, segments = 48) {
@@ -317,7 +351,14 @@ export function modeller(): Modeller {
           points.push([x, height(x, z), z]);
         }
       }
-      return put({ points, normals: gridNormals(points, rings + 1, segments + 1, true), indices: gridIndices(rings + 1, segments + 1) }, { shade: 0, ...look });
+      return put(
+        {
+          points,
+          normals: gridNormals(points, rings + 1, segments + 1, true),
+          indices: gridIndices(rings + 1, segments + 1),
+        },
+        { shade: 0, ...look },
+      );
     },
 
     document(name, only) {
@@ -330,7 +371,8 @@ export function modeller(): Modeller {
           positions: new Float32Array(bucket.positions),
           normals: new Float32Array(bucket.normals),
           colors: new Uint8Array(bucket.colors),
-          indices: bucket.positions.length / 3 > 65535 ? new Uint32Array(bucket.indices) : new Uint16Array(bucket.indices),
+          indices:
+            bucket.positions.length / 3 > 65535 ? new Uint32Array(bucket.indices) : new Uint16Array(bucket.indices),
           material: doc.materials.length - 1,
         });
       }
@@ -356,7 +398,11 @@ export function modeller(): Modeller {
       joints.forEach(({ name: own, parent, at }, i) => {
         const from = parent < 0 ? [0, 0, 0] : joints[parent]!.at;
         const children = joints.flatMap((other, k) => (other.parent === i ? [k + 1] : []));
-        doc.nodes.push({ name: own, translation: [at[0] - from[0]!, at[1] - from[1]!, at[2] - from[2]!], ...(children.length ? { children } : {}) });
+        doc.nodes.push({
+          name: own,
+          translation: [at[0] - from[0]!, at[1] - from[1]!, at[2] - from[2]!],
+          ...(children.length ? { children } : {}),
+        });
         if (parent < 0) doc.roots.push(i + 1);
         inverseBind.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -at[0], -at[1], -at[2], 1], i * 16);
       });

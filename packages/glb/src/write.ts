@@ -1,6 +1,6 @@
 import type { GltfAccessor, GltfBufferView, GltfJson, GltfMaterial, GltfTextureRef } from './json.ts';
+import { CHUNK_BIN, CHUNK_JSON, FLOAT, I16, MAGIC, U8, U16, U32 } from './json.ts';
 import type { GlbDocument, GlbMaterial, GlbTexture, MeshPart } from './types.ts';
-import { CHUNK_BIN, CHUNK_JSON, FLOAT, I16, MAGIC, U16, U32, U8 } from './json.ts';
 
 const VERTEX = 34962;
 const ELEMENT = 34963;
@@ -56,11 +56,15 @@ class Binary {
     kinds.set(kind, this.accessors.length);
     const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[type];
     const componentType =
-      data instanceof Float32Array ? FLOAT
-      : data instanceof Uint32Array ? U32
-      : data instanceof Uint16Array ? U16
-      : data instanceof Int16Array ? I16
-      : U8;
+      data instanceof Float32Array
+        ? FLOAT
+        : data instanceof Uint32Array
+          ? U32
+          : data instanceof Uint16Array
+            ? U16
+            : data instanceof Int16Array
+              ? I16
+              : U8;
     const place = opts.stream ? this.append(data) : { bufferView: this.view(data, opts.target) };
     const a: GltfAccessor = { ...place, componentType, count: data.length / size, type };
     if (!Number.isInteger(a.count)) throw new Error(`Accessor of type ${type} has ${data.length} values`);
@@ -93,7 +97,8 @@ class Binary {
 }
 
 /** Turns need no more than 16 bits: the error is below a hundredth of a degree, the clips are half as big. */
-const shorts = (turns: Float32Array): Int16Array => Int16Array.from(turns, (v) => Math.round(Math.min(1, Math.max(-1, v)) * 32767));
+const shorts = (turns: Float32Array): Int16Array =>
+  Int16Array.from(turns, (v) => Math.round(Math.min(1, Math.max(-1, v)) * 32767));
 
 const ref = (index: number | undefined): GltfTextureRef | undefined => (index === undefined ? undefined : { index });
 
@@ -111,7 +116,9 @@ function material(m: GlbMaterial): GltfMaterial {
       ...(base ? { baseColorTexture: base } : {}),
       ...(rough ? { metallicRoughnessTexture: rough } : {}),
     },
-    ...(m.normalTexture !== undefined ? { normalTexture: { index: m.normalTexture, ...(m.normalScale !== undefined ? { scale: m.normalScale } : {}) } } : {}),
+    ...(m.normalTexture !== undefined
+      ? { normalTexture: { index: m.normalTexture, ...(m.normalScale !== undefined ? { scale: m.normalScale } : {}) } }
+      : {}),
     ...(occlusion ? { occlusionTexture: occlusion } : {}),
     ...(emissive ? { emissiveTexture: emissive } : {}),
     ...(m.emissive ? { emissiveFactor: m.emissive } : {}),
@@ -153,7 +160,10 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
 
   const json: GltfJson = {
     asset: { version: '2.0', generator: '@game/glb', ...(doc.extras ? { extras: doc.extras } : {}) },
-    ...optional(doc.materials.some((m) => m.unlit), () => ({ extensionsUsed: ['KHR_materials_unlit'] })),
+    ...optional(
+      doc.materials.some((m) => m.unlit),
+      () => ({ extensionsUsed: ['KHR_materials_unlit'] }),
+    ),
     scene: 0,
     scenes: [{ nodes: doc.roots }],
     nodes: doc.nodes.map((n) => ({
@@ -173,7 +183,11 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
       })),
     })),
     ...optional(doc.skins.length > 0, () => ({
-      skins: doc.skins.map((s) => ({ name: s.name, joints: s.joints, inverseBindMatrices: bin.accessor(s.inverseBind, 'MAT4') })),
+      skins: doc.skins.map((s) => ({
+        name: s.name,
+        joints: s.joints,
+        inverseBindMatrices: bin.accessor(s.inverseBind, 'MAT4'),
+      })),
     })),
     ...optional(doc.materials.length > 0, () => ({ materials: doc.materials.map(material) })),
     ...optional(doc.textures.length > 0, () => ({
@@ -188,8 +202,9 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
           samplers: a.channels.map((c) => ({
             input: bin.accessor(c.times, 'SCALAR', { range: true, stream: true }),
             output:
-              c.path === 'rotation' ? bin.accessor(shorts(c.values), 'VEC4', { normalized: true, stream: true })
-              : bin.accessor(c.values, c.path === 'weights' ? 'SCALAR' : 'VEC3', { stream: true }),
+              c.path === 'rotation'
+                ? bin.accessor(shorts(c.values), 'VEC4', { normalized: true, stream: true })
+                : bin.accessor(c.values, c.path === 'weights' ? 'SCALAR' : 'VEC3', { stream: true }),
             interpolation: c.interpolation ?? ('LINEAR' as const),
           })),
           channels: a.channels.map((c, i) => ({ sampler: i, target: { node: c.node, path: c.path } })),

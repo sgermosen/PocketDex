@@ -2,9 +2,8 @@
 import { ViroNode, ViroParticleEmitter } from '@reactvision/react-viro';
 import { useEffect, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
-import type { SpriteName } from '../look/sprites.ts';
-import { SPRITES } from '../look/sprites.ts';
 import { useSprites } from '../look/sprite-materials.ts';
+import { SPRITES } from '../look/sprites.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
@@ -62,7 +61,14 @@ export function Effects() {
       {running.map((effect) => (
         <ViroNode key={effect.id} position={effect.at}>
           {effect.recipe.map((layer, i) => (
-            <Particles key={`${effect.id}-${i}`} layer={layer} file={files[layer.sprite]!} height={effect.height} grow={effect.grow ?? 1} tint={effect.tint} />
+            <Particles
+              key={`${effect.id}-${i}`}
+              layer={layer}
+              file={files[layer.sprite]!}
+              height={effect.height}
+              grow={effect.grow ?? 1}
+              tint={effect.tint}
+            />
           ))}
         </ViroNode>
       ))}
@@ -98,7 +104,9 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   const width = Math.max(from, to);
   const flat = (metres: number): V3 => [Math.max(0.001, metres / width), Math.max(0.001, metres / width), 1];
   const spin = layer.spin ?? 0;
-  const bang = layer.burst ? { position: [0, 0, 0] as V3, impulse: layer.burst * f, decelerationPeriod: longest * 0.8 } : undefined;
+  const bang = layer.burst
+    ? { position: [0, 0, 0] as V3, impulse: layer.burst * f, decelerationPeriod: longest * 0.8 }
+    : undefined;
   return (
     <ViroParticleEmitter
       position={[0, (layer.height ?? 0.5) * height, 0]}
@@ -106,14 +114,29 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
       run
       loop={endless}
       fixedToEmitter={!endless}
-      image={{ source: file as { uri: string }, width, height: width, ...(layer.shine ? { blendMode: 'Add' as const, bloomThreshold: 0.6 } : { blendMode: 'Alpha' as never }) }}
+      image={{
+        source: file as { uri: string },
+        width,
+        height: width,
+        ...(layer.shine ? { blendMode: 'Add' as const, bloomThreshold: 0.6 } : { blendMode: 'Alpha' as never }),
+      }}
       spawnBehavior={{
         particleLifetime: life,
         maxParticles: count * 2 + 2,
         ...(over === 0
-          ? { emissionBurst: [{ time: 0, min: count, max: count, cycles: 1 }], emissionRatePerSecond: [0, 0] as [number, number] }
-          : { emissionRatePerSecond: [Math.ceil((count * 1000) / over), Math.ceil((count * 1000) / over)] as [number, number] }),
-        ...(layer.room ? { spawnVolume: { shape: 'box', params: scale3(layer.room, 2 * f), spawnOnSurface: false } } : {}),
+          ? {
+              emissionBurst: [{ time: 0, min: count, max: count, cycles: 1 }],
+              emissionRatePerSecond: [0, 0] as [number, number],
+            }
+          : {
+              emissionRatePerSecond: [Math.ceil((count * 1000) / over), Math.ceil((count * 1000) / over)] as [
+                number,
+                number,
+              ],
+            }),
+        ...(layer.room
+          ? { spawnVolume: { shape: 'box', params: scale3(layer.room, 2 * f), spawnOnSurface: false } }
+          : {}),
       }}
       particleAppearance={{
         ...(layer.shine
@@ -126,7 +149,11 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
                   { endValue: 0, interval: [life[0] * 0.6, longest] },
                 ],
               },
-              scale: { initialRange: [flat(from), flat(from)], factor: 'time', interpolation: [{ endValue: flat(to), interval: [0, longest] }] },
+              scale: {
+                initialRange: [flat(from), flat(from)],
+                factor: 'time',
+                interpolation: [{ endValue: flat(to), interval: [0, longest] }],
+              },
             }
           : {
               scale: {
@@ -139,12 +166,29 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
                 ],
               },
             }),
-        ...(spin ? { rotation: { initialRange: [-spin, spin], factor: 'time', interpolation: [{ endValue: spin, interval: [0, longest] }] } } : {}),
+        ...(spin
+          ? {
+              rotation: {
+                initialRange: [-spin, spin],
+                factor: 'time',
+                interpolation: [{ endValue: spin, interval: [0, longest] }],
+              },
+            }
+          : {}),
         color: { initialRange: [colorOf(layer.colors[0]), colorOf(layer.colors[1])] },
       }}
       particlePhysics={{
         velocity: { initialRange: [scale3(layer.speed[0], f), scale3(layer.speed[1], f)] },
-        ...(layer.fall ? { acceleration: { initialRange: [[0, -layer.fall * f, 0], [0, -layer.fall * f, 0]] } } : {}),
+        ...(layer.fall
+          ? {
+              acceleration: {
+                initialRange: [
+                  [0, -layer.fall * f, 0],
+                  [0, -layer.fall * f, 0],
+                ],
+              },
+            }
+          : {}),
         ...(bang ? { explosiveImpulse: bang } : {}),
       }}
     />

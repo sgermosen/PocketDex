@@ -41,9 +41,25 @@ export const FINISHES: Record<string, Finish> = {
   steel: { about: 'brushed steel and tin', rough: 0.34, metal: 0.8 },
   glow: { about: 'shines strongly: flames, lamps, stars', rough: 0.6, glow: 0.9 },
   ember: { about: 'glows softly from inside: coals, lit windows', rough: 0.55, glow: 0.42 },
-  jelly: { about: 'water, jelly, gummy bears: wet shine, light gathers at the bottom', rough: 0.07, glow: 0.14, inner: 1 },
-  glass: { about: 'clear glass to look through: bubbles, jars, bulbs; highlights are painted on', rough: 0.05, alpha: 0.08, rim: 0.46 },
-  gel: { about: 'see-through jelly or water with something inside; choose a light colour', rough: 0.07, glow: 0.85, alpha: 0.62, rim: 0.96 },
+  jelly: {
+    about: 'water, jelly, gummy bears: wet shine, light gathers at the bottom',
+    rough: 0.07,
+    glow: 0.14,
+    inner: 1,
+  },
+  glass: {
+    about: 'clear glass to look through: bubbles, jars, bulbs; highlights are painted on',
+    rough: 0.05,
+    alpha: 0.08,
+    rim: 0.46,
+  },
+  gel: {
+    about: 'see-through jelly or water with something inside; choose a light colour',
+    rough: 0.07,
+    glow: 0.85,
+    alpha: 0.62,
+    rim: 0.96,
+  },
   gauze: { about: 'thin milky wings, veils, petals against the light', rough: 0.34, glow: 0.2, inner: 0.35 },
 };
 

@@ -19,7 +19,10 @@ import { realmOf, themeOf } from '../scenes/colours.ts';
 import type { MapPiece } from './work.ts';
 import { createMapWork, ISLAND } from './work.ts';
 
-export const mapWork = createMapWork({ write: (name, bytes) => services.assets.temporary(name, bytes), now: () => performance.now() });
+export const mapWork = createMapWork({
+  write: (name, bytes) => services.assets.temporary(name, bytes),
+  now: () => performance.now(),
+});
 
 /** Time for building per frame. While the curtain is closed nobody sees a stutter. */
 const SLICE_MS = 3;
@@ -46,7 +49,14 @@ function Piece({ piece, visible }: { piece: MapPiece; visible: boolean }) {
   return (
     <ViroNode visible={visible}>
       {files.map((file) => (
-        <Model key={uriOf(file)} source={file} material={piece.glow ? 'lamp' : 'world'} shadow={!piece.glow && piece.id !== ISLAND} waits={false} onReady={() => file === piece.file && setShown(file)} />
+        <Model
+          key={uriOf(file)}
+          source={file}
+          material={piece.glow ? 'lamp' : 'world'}
+          shadow={!piece.glow && piece.id !== ISLAND}
+          waits={false}
+          onReady={() => file === piece.file && setShown(file)}
+        />
       ))}
     </ViroNode>
   );
@@ -90,9 +100,15 @@ function Layer({ visible }: { visible: boolean }) {
       mapWork.walk(useWorld.getState().pos);
       if (!seen) return;
       const { target, distance } = rig.shot;
-      const away = (piece: MapPiece): number => (distance > TRUE_M || piece.id === ISLAND ? 0 : Math.hypot(piece.x - target[0], piece.z - target[2]));
+      const away = (piece: MapPiece): number =>
+        distance > TRUE_M || piece.id === ISLAND ? 0 : Math.hypot(piece.x - target[0], piece.z - target[2]);
       for (const piece of all) if (away(piece) < LOAD_M) loaded.add(piece.id);
-      setFar(all.filter((piece) => away(piece) > SEEN_M).map((piece) => piece.id + (loaded.has(piece.id) ? '' : '?')).join());
+      setFar(
+        all
+          .filter((piece) => away(piece) > SEEN_M)
+          .map((piece) => piece.id + (loaded.has(piece.id) ? '' : '?'))
+          .join(),
+      );
     });
   }, [loaded]);
   const [hidden, missing] = useMemo(() => {
@@ -102,7 +118,11 @@ function Layer({ visible }: { visible: boolean }) {
 
   return (
     <ViroNode ref={node} visible={visible}>
-      {pieces.map((piece) => (missing.has(piece.id) ? null : <Piece key={`${key}-${piece.id}`} piece={piece} visible={!hidden.has(piece.id)} />))}
+      {pieces.map((piece) =>
+        missing.has(piece.id) ? null : (
+          <Piece key={`${key}-${piece.id}`} piece={piece} visible={!hidden.has(piece.id)} />
+        ),
+      )}
     </ViroNode>
   );
 }

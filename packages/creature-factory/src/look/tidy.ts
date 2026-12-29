@@ -17,7 +17,10 @@ export function tidy(value: unknown, indent = 0, before = 0): string {
   if (!wide || (indent > 0 && indent * 2 + before + flat.length < WIDTH)) return flat;
   const pad = '  '.repeat(indent + 1);
   const end = `\n${'  '.repeat(indent)}`;
-  if (Array.isArray(value)) return `[\n${rows(value, indent).map((v) => pad + v).join(',\n')}${end}]`;
+  if (Array.isArray(value))
+    return `[\n${rows(value, indent)
+      .map((v) => pad + v)
+      .join(',\n')}${end}]`;
   const lines: string[] = [];
   let line = '';
   for (const [key, v] of Object.entries(value)) {
@@ -47,7 +50,8 @@ function rows(list: readonly unknown[], indent: number): string[] {
   const out: string[] = [];
   for (const text of list.map(oneLine)) {
     const last = out.at(-1);
-    if (last !== undefined && indent * 2 + last.length + text.length + 5 < WIDTH) out[out.length - 1] = `${last}, ${text}`;
+    if (last !== undefined && indent * 2 + last.length + text.length + 5 < WIDTH)
+      out[out.length - 1] = `${last}, ${text}`;
     else out.push(text);
   }
   return out;

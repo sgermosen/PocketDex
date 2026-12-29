@@ -114,7 +114,16 @@ export class Fit {
       const mouthY = f?.mouthY ?? lerp(low, high, 0.5) - y;
       const { w } = this.section(y + mouthY, this.faceSkin);
       const size = given ?? Math.min(x1 - x0, y1 - y0) * 0.42;
-      return { x: f?.x ?? 0, y, gap: f?.gap ?? x0 + x1, size, mouthY, mouthSize: 0.05 + 0.2 * w, chin: y + mouthY - 0.07, w };
+      return {
+        x: f?.x ?? 0,
+        y,
+        gap: f?.gap ?? x0 + x1,
+        size,
+        mouthY,
+        mouthSize: 0.05 + 0.2 * w,
+        chin: y + mouthY - 0.07,
+        w,
+      };
     }
     const y = f?.y ?? lerp(low, high, 0.53);
     const { w } = this.section(y, this.faceSkin);

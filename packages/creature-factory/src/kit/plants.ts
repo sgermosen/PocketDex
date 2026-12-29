@@ -66,7 +66,11 @@ export const stalk = definePart({
   about: 'what grows on top of fruit and vegetables',
   place: { id: 'stalk', on: { at: 'top', sink: 0.02 }, move: ['dangle', 5, 0.6] },
   args: {
-    kind: arg.choice('apple', STALKS, 'apple (stem, leaf), tomato (green star), radish (leaves), pineapple (crown), pumpkin (thick stem)'),
+    kind: arg.choice(
+      'apple',
+      STALKS,
+      'apple (stem, leaf), tomato (green star), radish (leaves), pineapple (crown), pumpkin (thick stem)',
+    ),
     size: arg.number(0.3, 'height'),
     c: arg.color('#6fa053', 'colour of the leaves'),
     stem: arg.color('#8a6a45', 'colour of the stem'),
@@ -91,25 +95,79 @@ export const stalk = definePart({
     });
     const kinds: Record<string, () => PartSpec[]> = {
       apple: () => [
-        { shape: 'tube', path: [[0, -0.03, 0], [0.01, s * 0.32, 0], [s * 0.14, s * 0.66, 0]], r: [s * 0.075, s * 0.06, s * 0.085], c: stem, mat: 'wood', nu: 9 },
+        {
+          shape: 'tube',
+          path: [
+            [0, -0.03, 0],
+            [0.01, s * 0.32, 0],
+            [s * 0.14, s * 0.66, 0],
+          ],
+          r: [s * 0.075, s * 0.06, s * 0.085],
+          c: stem,
+          mat: 'wood',
+          nu: 9,
+        },
         { at: [0.01, s * 0.3, 0], rot: [16, 0, -58], parts: [blade(s * 0.86, s * 0.42, -0.6)] },
       ],
       tomato: () => [
         ...circle(5, 0, 0.012, () => ({ rot: [82, 0, 0], parts: [blade(s * 0.82, s * 0.3, -0.42)] })),
-        { shape: 'tube', path: [[0, 0, 0], [0.01, s * 0.24, 0], [s * 0.1, s * 0.46, 0]], r: [s * 0.075, s * 0.06, s * 0.08], c: `${c}-12`, mat, nu: 9 },
+        {
+          shape: 'tube',
+          path: [
+            [0, 0, 0],
+            [0.01, s * 0.24, 0],
+            [s * 0.1, s * 0.46, 0],
+          ],
+          r: [s * 0.075, s * 0.06, s * 0.08],
+          c: `${c}-12`,
+          mat,
+          nu: 9,
+        },
       ],
       radish: () =>
-        [[0, 1], [-1, 0.86], [1, 0.9], [-0.45, 0.72], [0.5, 0.7]].map(([k, l], i) => ({
+        [
+          [0, 1],
+          [-1, 0.86],
+          [1, 0.9],
+          [-0.45, 0.72],
+          [0.5, 0.7],
+        ].map(([k, l], i) => ({
           rot: [i > 2 ? 24 : -6, 0, -k * 32],
-          parts: [blade(s * 1.5 * l, s * 0.5, -1.4 * (i % 2 ? 1 : 1.2), { out: 'feather', deform: [['bend', k * 20, 'z']] })],
+          parts: [
+            blade(s * 1.5 * l, s * 0.5, -1.4 * (i % 2 ? 1 : 1.2), { out: 'feather', deform: [['bend', k * 20, 'z']] }),
+          ],
         })),
       pineapple: () => [
         ...circle(7, s * 0.1, 0, () => ({ rot: [44, 0, 0], parts: [blade(s * 0.72, s * 0.3, -0.5)] })),
         ...circle(5, s * 0.05, s * 0.1, () => ({ rot: [18, 0, 0], parts: [blade(s * 0.95, s * 0.28, -0.9)] }), 30),
       ],
       pumpkin: () => [
-        { shape: 'tube', path: [[0, -0.02, 0], [0, s * 0.3, 0], [s * 0.2, s * 0.6, 0.02]], r: [s * 0.26, s * 0.16, s * 0.2], flute: { n: 5, a: 0.12 }, c: `${c}-10`, mat: 'matte', nu: 15 },
-        { shape: 'tube', path: range(11).map((i) => [s * (0.1 + i * 0.075), s * (0.18 + Math.sin(i * 1.2) * 0.13), s * (0.14 + Math.cos(i * 1.2) * 0.13)]), r: s * 0.03, c, mat, nu: 7, nv: 22 },
+        {
+          shape: 'tube',
+          path: [
+            [0, -0.02, 0],
+            [0, s * 0.3, 0],
+            [s * 0.2, s * 0.6, 0.02],
+          ],
+          r: [s * 0.26, s * 0.16, s * 0.2],
+          flute: { n: 5, a: 0.12 },
+          c: `${c}-10`,
+          mat: 'matte',
+          nu: 15,
+        },
+        {
+          shape: 'tube',
+          path: range(11).map((i) => [
+            s * (0.1 + i * 0.075),
+            s * (0.18 + Math.sin(i * 1.2) * 0.13),
+            s * (0.14 + Math.cos(i * 1.2) * 0.13),
+          ]),
+          r: s * 0.03,
+          c,
+          mat,
+          nu: 7,
+          nv: 22,
+        },
       ],
     };
     return (kinds[kind] ?? kinds.apple)();
@@ -130,14 +188,37 @@ export const mushroom = definePart({
   example: { dots: '#fff6e6' },
   make({ r, stem, c, dots, stemC, mat, free }, fit) {
     const parts: PartSpec[] = [
-      ...(stem ? [{ shape: 'lathe', prof: [[0, 0], [r * 0.42, 0, r * 0.14], [r * 0.3, stem * 0.6, r * 0.2], [r * 0.34, stem + r * 0.1]], c: stemC, mat: 'matte', nu: 14 }] : []),
+      ...(stem
+        ? [
+            {
+              shape: 'lathe',
+              prof: [
+                [0, 0],
+                [r * 0.42, 0, r * 0.14],
+                [r * 0.3, stem * 0.6, r * 0.2],
+                [r * 0.34, stem + r * 0.1],
+              ],
+              c: stemC,
+              mat: 'matte',
+              nu: 14,
+            },
+          ]
+        : []),
       {
         shape: 'lathe',
-        prof: [[r * 0.2, r * 0.14], [r * 0.92, 0, r * 0.05], [r * 1.02, r * 0.1, r * 0.1], [r * 0.8, r * 0.62, r * 0.4], [0, r * 0.8]],
+        prof: [
+          [r * 0.2, r * 0.14],
+          [r * 0.92, 0, r * 0.05],
+          [r * 1.02, r * 0.1, r * 0.1],
+          [r * 0.8, r * 0.62, r * 0.4],
+          [0, r * 0.8],
+        ],
         at: [0, stem, 0],
         c,
         bands: [[0, 0.3, `${stemC}-6`]],
-        paint: dots ? [{ p: 'spots', c: dots, n: 9, r: [r * 0.09, r * 0.17], v: [0.46, 0.98], wob: 0.12, seed: 4 }] : undefined,
+        paint: dots
+          ? [{ p: 'spots', c: dots, n: 9, r: [r * 0.09, r * 0.17], v: [0.46, 0.98], wob: 0.12, seed: 4 }]
+          : undefined,
         mat,
       },
     ];
@@ -147,7 +228,12 @@ export const mushroom = definePart({
       return { on: { at: 'top', sink: fit.top - fit.seat(fit.hatSize) + r * size * 0.1 }, scale: size * 1.6, parts };
     }
     const beside = fit.stance(0.1);
-    return { at: [beside.x + beside.w * 0.95 + r * 0.6, 0, beside.z + beside.d * 0.3], rot: [0, 0, -5], bone: 'ground', parts };
+    return {
+      at: [beside.x + beside.w * 0.95 + r * 0.6, 0, beside.z + beside.d * 0.3],
+      rot: [0, 0, -5],
+      bone: 'ground',
+      parts,
+    };
   },
 });
 
@@ -209,26 +295,51 @@ export const vine = definePart({
       const y = low + (high - low) * t;
       const cut = fit.section(y);
       const a = (t * turns - 0.12) * TAU;
-      return { x: cut.x + Math.sin(a) * (cut.w + r * 0.7), y, z: cut.z + Math.cos(a) * (cut.d + r * 0.7), a: (a * 180) / Math.PI };
+      return {
+        x: cut.x + Math.sin(a) * (cut.w + r * 0.7),
+        y,
+        z: cut.z + Math.cos(a) * (cut.d + r * 0.7),
+        a: (a * 180) / Math.PI,
+      };
     };
     const steps = Math.round(turns * 12);
     const colours = cs ?? [`${c}+12`, c];
-    const hung = kind === 'none' ? [] : range(n).map((i): PartSpec => {
-      const { x, y, z, a } = place((i + 0.5) / n);
-      const color = colours[i % colours.length];
-      const item: PartSpec =
-        kind === 'bead'
-          ? bead([0, -s * 0.42, r], s * 0.42, color, mat)
-          : kind === 'flower'
-            ? { use: 'flower', size: s * 1.3, c: color, at: [0, 0, r], on: undefined }
-            : { shape: 'slab', out: 'leaf', size: [s * 0.62, s], depth: 0.022, bevel: 0.01, at: [0, s * 0.42, r], rot: [-24, 0, 0], c: color, mat, nu: 14 };
-      return { at: [x, y, z], rot: [0, a, kind === 'leaf' ? (i % 2 ? 52 : -52) : 0], parts: [item] };
-    });
+    const hung =
+      kind === 'none'
+        ? []
+        : range(n).map((i): PartSpec => {
+            const { x, y, z, a } = place((i + 0.5) / n);
+            const color = colours[i % colours.length];
+            const item: PartSpec =
+              kind === 'bead'
+                ? bead([0, -s * 0.42, r], s * 0.42, color, mat)
+                : kind === 'flower'
+                  ? { use: 'flower', size: s * 1.3, c: color, at: [0, 0, r], on: undefined }
+                  : {
+                      shape: 'slab',
+                      out: 'leaf',
+                      size: [s * 0.62, s],
+                      depth: 0.022,
+                      bevel: 0.01,
+                      at: [0, s * 0.42, r],
+                      rot: [-24, 0, 0],
+                      c: color,
+                      mat,
+                      nu: 14,
+                    };
+            return { at: [x, y, z], rot: [0, a, kind === 'leaf' ? (i % 2 ? 52 : -52) : 0], parts: [item] };
+          });
     const path = range(steps + 1).map((i) => {
       const { x, y, z } = place(i / steps);
       return [x, y, z];
     });
-    return { at: [0, 0, 0], parts: [{ shape: 'tube', path, r: [r * 0.3, r, r, r, r, r, r * 0.3], c, mat: 'satin', nu: 7, nv: steps * 2 }, ...hung] };
+    return {
+      at: [0, 0, 0],
+      parts: [
+        { shape: 'tube', path, r: [r * 0.3, r, r, r, r, r, r * 0.3], c, mat: 'satin', nu: 7, nv: steps * 2 },
+        ...hung,
+      ],
+    };
   },
 });
 
@@ -249,13 +360,56 @@ export const cherry = definePart({
     const fruit = range(n).flatMap((i): PartSpec[] => {
       const x = n > 1 ? (i - (n - 1) / 2) * r * 2.3 : 0;
       return [
-        { shape: 'lathe', smooth: true, prof: [[0, 0], [r * 0.8, r * 0.3], [r, r * 1.05], [r * 0.66, r * 1.72], [r * 0.16, r * 1.66], [0, r * 1.58]], at: [x, 0, 0], c, mat, nu: 18, nv: 12 },
-        { shape: 'tube', path: [[x, r * 1.55, 0], [x * 0.9 + r * 0.14, r * 2.6, 0], top], r: [r * 0.075, r * 0.07, r * 0.1], c: stem, mat: 'satin', nu: 7 },
+        {
+          shape: 'lathe',
+          smooth: true,
+          prof: [
+            [0, 0],
+            [r * 0.8, r * 0.3],
+            [r, r * 1.05],
+            [r * 0.66, r * 1.72],
+            [r * 0.16, r * 1.66],
+            [0, r * 1.58],
+          ],
+          at: [x, 0, 0],
+          c,
+          mat,
+          nu: 18,
+          nv: 12,
+        },
+        {
+          shape: 'tube',
+          path: [[x, r * 1.55, 0], [x * 0.9 + r * 0.14, r * 2.6, 0], top],
+          r: [r * 0.075, r * 0.07, r * 0.1],
+          c: stem,
+          mat: 'satin',
+          nu: 7,
+        },
       ];
     });
     return [
       ...fruit,
-      ...(leaf ? [{ at: top, rot: [20, 0, -66], parts: [{ shape: 'slab', out: 'leaf', size: [r * 0.95, r * 1.9], depth: 0.022, bevel: 0.01, at: [0, r * 0.9, 0], c: `${stem}+14`, mat: 'satin', nu: 16 }] }] : []),
+      ...(leaf
+        ? [
+            {
+              at: top,
+              rot: [20, 0, -66],
+              parts: [
+                {
+                  shape: 'slab',
+                  out: 'leaf',
+                  size: [r * 0.95, r * 1.9],
+                  depth: 0.022,
+                  bevel: 0.01,
+                  at: [0, r * 0.9, 0],
+                  c: `${stem}+14`,
+                  mat: 'satin',
+                  nu: 16,
+                },
+              ],
+            },
+          ]
+        : []),
     ];
   },
 });
@@ -325,12 +479,42 @@ export const sprinkles = definePart({
   example: {},
   make({ host, n, size: s, kind, v, cs, seed, mat }) {
     const items: Record<string, PartSpec> = {
-      rod: { shape: 'tube', path: [[-s / 2, 0, 0], [s / 2, 0, 0]], r: s * 0.2, at: [0, s * 0.12, 0], nu: 7, nv: 2, capSeg: 2 },
+      rod: {
+        shape: 'tube',
+        path: [
+          [-s / 2, 0, 0],
+          [s / 2, 0, 0],
+        ],
+        r: s * 0.2,
+        at: [0, s * 0.12, 0],
+        nu: 7,
+        nv: 2,
+        capSeg: 2,
+      },
       ball: { shape: 'ball', r: s * 0.34, at: [0, s * 0.14, 0], nu: 9, nv: 6 },
       seed: { shape: 'ball', r: [s * 0.22, s * 0.14, s * 0.42], at: [0, s * 0.04, 0], nu: 8, nv: 5 },
-      star: { shape: 'slab', out: 'star', size: [s * 1.2, s * 1.2], depth: s * 0.3, bevel: s * 0.12, rot: [-90, 0, 0], at: [0, s * 0.14, 0], half: true, nu: 15 },
+      star: {
+        shape: 'slab',
+        out: 'star',
+        size: [s * 1.2, s * 1.2],
+        depth: s * 0.3,
+        bevel: s * 0.12,
+        rot: [-90, 0, 0],
+        at: [0, s * 0.14, 0],
+        half: true,
+        nu: 15,
+      },
     };
-    return { shape: 'scatter', host: host ?? 'body', n, v, seed, cs, sink: 0, item: { ...(items[kind] ?? items.rod), mat } } as PartSpec;
+    return {
+      shape: 'scatter',
+      host: host ?? 'body',
+      n,
+      v,
+      seed,
+      cs,
+      sink: 0,
+      item: { ...(items[kind] ?? items.rod), mat },
+    } as PartSpec;
   },
 });
 
@@ -354,7 +538,17 @@ export const swirl = definePart({
         {
           shape: 'lathe',
           smooth: true,
-          prof: [[0, 0], [R * 0.86, 0], [R, H * 0.16], [R * 0.86, H * 0.34], [R * 0.8, H * 0.46], [R * 0.58, H * 0.62], [R * 0.36, H * 0.8], [R * 0.06, H * 1.12], [0, H * 1.14]],
+          prof: [
+            [0, 0],
+            [R * 0.86, 0],
+            [R, H * 0.16],
+            [R * 0.86, H * 0.34],
+            [R * 0.8, H * 0.46],
+            [R * 0.58, H * 0.62],
+            [R * 0.36, H * 0.8],
+            [R * 0.06, H * 1.12],
+            [0, H * 1.14],
+          ],
           flute: { n: ribs, a: 0.17, crest: true, twist: 210 },
           deform: [['lean', R * 0.12, 0, 3]],
           c,
@@ -382,15 +576,41 @@ export const twig = definePart({
     const blade = (at: number[], roll: number): PartSpec => ({
       at,
       rot: [14, 0, roll],
-      parts: [{ shape: 'slab', out: 'leaf', size: [l * 0.17, l * 0.3], depth: 0.022, bevel: 0.01, at: [0, l * 0.14, 0], c: leaf ?? c, mat: 'satin', nu: 14 }],
+      parts: [
+        {
+          shape: 'slab',
+          out: 'leaf',
+          size: [l * 0.17, l * 0.3],
+          depth: 0.022,
+          bevel: 0.01,
+          at: [0, l * 0.14, 0],
+          c: leaf ?? c,
+          mat: 'satin',
+          nu: 14,
+        },
+      ],
     });
     return {
       on: mirror ? { p: fit.trunk, at: 'shoulder', sink: 0.03 } : { at: 'top', sink: 0.03 },
       rot: mirror ? [18, 0, 12] : [0, 0, -12],
       parts: [
-        { shape: 'tube', path: [[0, -0.02, 0], [l * 0.05, l * 0.4, 0], [-l * 0.03, l * 0.72, 0.01], [l * 0.08, l, 0]], r: [r * 1.15, r, r * 0.8, r * 0.45], c, mat, nu: 9 },
+        {
+          shape: 'tube',
+          path: [
+            [0, -0.02, 0],
+            [l * 0.05, l * 0.4, 0],
+            [-l * 0.03, l * 0.72, 0.01],
+            [l * 0.08, l, 0],
+          ],
+          r: [r * 1.15, r, r * 0.8, r * 0.45],
+          c,
+          mat,
+          nu: 9,
+        },
         rod([l * 0.03, l * 0.5, 0], [l * 0.24, l * 0.78, 0.02], [r * 0.7, r * 0.42], c, mat, { nu: 8 }),
-        ...(leaf ? [blade([l * 0.24, l * 0.78, 0.02], -40), blade([l * 0.08, l, 0], 16), blade([l * 0.02, l * 0.34, 0], 66)] : []),
+        ...(leaf
+          ? [blade([l * 0.24, l * 0.78, 0.02], -40), blade([l * 0.08, l, 0], 16), blade([l * 0.02, l * 0.34, 0], 66)]
+          : []),
       ],
     };
   },

@@ -15,7 +15,16 @@ export interface ClipOrders {
 }
 /** Longest wait for the end of a loop, in seconds. */
 const PATIENCE = 0.9;
-const LIKE: Partial<Record<Clip, Clip>> = { talk: 'happy', wave: 'happy', trick: 'happy', walk: 'idle', sleep: 'idle', misted: 'idle', happy: 'idle', sit: 'idle' };
+const LIKE: Partial<Record<Clip, Clip>> = {
+  talk: 'happy',
+  wave: 'happy',
+  trick: 'happy',
+  walk: 'idle',
+  sleep: 'idle',
+  misted: 'idle',
+  happy: 'idle',
+  sit: 'idle',
+};
 
 export function createClipPlayer(lengths: Record<string, number>, orders: ClipOrders) {
   /** A model that lacks a clip shows the nearest one. */

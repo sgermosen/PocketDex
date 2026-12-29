@@ -228,7 +228,9 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       const place = at(skinHosts, side * x, low, { w, h, lift: 0.004, res: 5, hug: 0.8 });
       brushes.push(airbrush(place.patch, { hosts, rx: w / 2, ry: h / 2, color: tint, stops: CHEEK }));
       if (kind === 'soft') continue;
-      const job = sheet.add(`cheek ${kind} ${tint}`, 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
+      const job = sheet.add(`cheek ${kind} ${tint}`, 64, 48, (c, width, height) =>
+        drawCheekMarks(c, width, height, tint, kind),
+      );
       marks.push({ ...place, job, flip: side < 0 });
     }
   }
@@ -273,7 +275,7 @@ function drawShine(c: Canvas2d, w: number, h: number): void {
 }
 
 /** Highlights sit where the studio lamp would be: above, to the left. */
-function planShine(assembly: Assembly, glass: readonly Piece[], sheet: Sheet): Pending[] {
+function planShine(glass: readonly Piece[], sheet: Sheet): Pending[] {
   return glass.flatMap((host) => {
     const box = host.patch.bounds();
     const half = [0, 1, 2].map((k) => (box[k + 3] - box[k]) / 2);
@@ -315,7 +317,7 @@ export function bakeFace(
   const always = [
     ...plans.flatMap((plan) => plan.marks),
     ...stickers.map((s, i) => planSticker(assembly, s, color, sheet, i)),
-    ...planShine(assembly, glass, sheet),
+    ...planShine(glass, sheet),
   ];
   const { texture, window } = sheet.paint(largest);
   const finished = ({ patch, host, job, flip }: Pending): Decal => ({ patch, host, window: window(job, flip) });

@@ -1,13 +1,12 @@
-import { inherit } from '../look/inherit.ts';
 import type { ModelInfo } from '../export/info.ts';
 import type { ModelOptions } from '../export/model.ts';
+import { inherit } from '../look/inherit.ts';
 import type { Kind, Look } from '../look/types.ts';
 import { findRecipe, type Recipe, readRecipe } from './recipes.ts';
 import { propHeight, type World, worldHeight } from './species.ts';
 
 /** The recipe with everything it takes over from its relatives. */
-export const completeLook = (recipe: Recipe): Look =>
-  inherit(readRecipe(recipe), (id) => readRecipe(findRecipe(id)));
+export const completeLook = (recipe: Recipe): Look => inherit(readRecipe(recipe), (id) => readRecipe(findRecipe(id)));
 
 const SINGULAR: Record<Kind, ModelInfo['kind']> = { creatures: 'creature', props: 'prop', avatar: 'avatar' };
 

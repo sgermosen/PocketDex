@@ -41,7 +41,18 @@ const FACES: Record<string, Look['face']> = {
 };
 /** Parts that are seen best from the side or from behind. */
 const YAW: Record<string, number> = {
-  ...{ crest: 62, tail: 128, backpack: 150, shell: 128, cape: 150, wing: -40, windkey: 140, roll: 128, slug: 48, spikes: 62 },
+  ...{
+    crest: 62,
+    tail: 128,
+    backpack: 150,
+    shell: 128,
+    cape: 150,
+    wing: -40,
+    windkey: 140,
+    roll: 128,
+    slug: 48,
+    spikes: 62,
+  },
   ...{ sail: -30, feather: -30, tuft: 40, mane: -12 },
 };
 /** Parts that look at the viewer need a place without a face. */
@@ -60,14 +71,34 @@ const paintLook = (name: string): Look => {
     pal: PALETTE,
     parts: [
       flat
-        ? { id: 'body', shape: 'slab', out: 'rect', radius: 0.14, size: [1, 1], depth: 0.16, bevel: 0.06, at: [0, 0.55, 0], c: 'a', paint: [example] }
+        ? {
+            id: 'body',
+            shape: 'slab',
+            out: 'rect',
+            radius: 0.14,
+            size: [1, 1],
+            depth: 0.16,
+            bevel: 0.06,
+            at: [0, 0.55, 0],
+            c: 'a',
+            paint: [example],
+          }
         : { ...dummy(), paint: [example] },
     ],
   };
 };
 
 const finishLook = (mat: string): Look => ({
-  pal: { a: /metal/.test(mat) ? '#eab54a' : /steel/.test(mat) ? '#c9ced6' : /glass|gel|gauze/.test(mat) ? '#cfe9ff' : '#f0a47c', b: '#6fb7c9' },
+  pal: {
+    a: /metal/.test(mat)
+      ? '#eab54a'
+      : /steel/.test(mat)
+        ? '#c9ced6'
+        : /glass|gel|gauze/.test(mat)
+          ? '#cfe9ff'
+          : '#f0a47c',
+    b: '#6fb7c9',
+  },
   parts: [
     { id: 'body', shape: 'ball', r: [0.44, 0.42, 0.44], at: [0, 0.44, 0], c: 'a', mat },
     { shape: 'ring', R: 0.3, r: 0.075, at: [0, 0.9, 0], c: 'b', mat },
@@ -81,8 +112,28 @@ const outlineLook = (out: string): Look => ({
   pal: PALETTE,
   parts: [
     out === 'moon'
-      ? { id: 'body', shape: 'slab', out: 'circle', size: [1, 1], depth: 0.14, bevel: 0.05, at: [0, 0.52, 0], c: 'a', paint: [{ p: 'icons', shape: out, c: 'b', at: [[0.5, 0.5, 0.6]] }] }
-      : { id: 'body', shape: 'slab', out, size: [0.96, 0.96], depth: 0.16, bevel: 0.07, puff: 0.05, at: [0, 0.52, 0], c: 'b' },
+      ? {
+          id: 'body',
+          shape: 'slab',
+          out: 'circle',
+          size: [1, 1],
+          depth: 0.14,
+          bevel: 0.05,
+          at: [0, 0.52, 0],
+          c: 'a',
+          paint: [{ p: 'icons', shape: out, c: 'b', at: [[0.5, 0.5, 0.6]] }],
+        }
+      : {
+          id: 'body',
+          shape: 'slab',
+          out,
+          size: [0.96, 0.96],
+          depth: 0.16,
+          bevel: 0.07,
+          puff: 0.05,
+          at: [0, 0.52, 0],
+          c: 'b',
+        },
   ],
 });
 
@@ -94,6 +145,9 @@ export const SAMPLES: Record<string, () => Sample[]> = {
   paint: () => all(PAINTS, paintLook),
   finish: () => all(FINISHES, finishLook),
   eyes: () => all(EYES, (kind) => faceLook({ eye: { kind, size: 0.17, iris: '#e2a13c' } })),
-  mouths: () => all(MOUTHS, (mouth) => faceLook({ mouth, mouthSize: 0.2, mouthY: -0.24, eye: { kind: 'bead', size: 0.07 }, blush: false })),
+  mouths: () =>
+    all(MOUTHS, (mouth) =>
+      faceLook({ mouth, mouthSize: 0.2, mouthY: -0.24, eye: { kind: 'bead', size: 0.07 }, blush: false }),
+    ),
   outlines: () => all(OUTLINES, outlineLook),
 };

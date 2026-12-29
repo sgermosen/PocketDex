@@ -11,8 +11,10 @@ const TILT = 0.22;
 
 export const down = (): void => rig.touch(true);
 export const up = (): void => rig.touch(false);
-export const drag = (event: { changeX: number; changeY: number }): void => rig.turn(-event.changeX * TURN, event.changeY * TILT);
+export const drag = (event: { changeX: number; changeY: number }): void =>
+  rig.turn(-event.changeX * TURN, event.changeY * TILT);
 export const letGo = (event: { velocityX: number }): void => rig.fling(-event.velocityX * TURN);
-export const pinch = (event: { scaleChange: number }): void => rig.zoom(1 / Math.max(0.5, Math.min(2, event.scaleChange || 1)));
+export const pinch = (event: { scaleChange: number }): void =>
+  rig.zoom(1 / Math.max(0.5, Math.min(2, event.scaleChange || 1)));
 export const twist = (event: { rotationChange: number }): void => rig.turn((event.rotationChange * 180) / Math.PI, 0);
 export const tap = (event: { x: number; y: number }): void => tapAt(event.x, event.y);

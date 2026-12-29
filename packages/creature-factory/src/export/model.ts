@@ -85,7 +85,11 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
   const clear = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
 
-  const names: Expression[] = !alive ? ['open'] : options.trick === 'wink' ? [...EXPRESSIONS, 'wink'] : [...EXPRESSIONS];
+  const names: Expression[] = !alive
+    ? ['open']
+    : options.trick === 'wink'
+      ? [...EXPRESSIONS, 'wink']
+      : [...EXPRESSIONS];
   const faces = bakeFace(assembly, color, size.face, names);
   const skin = bakeSkin([...solid, ...clear], color, size.skin, faces?.brushes);
   if (skin.scale < 0.7) warnings.push(`too many painted parts: patterns are ${Math.round(skin.scale * 100)} % sharp`);
@@ -151,7 +155,10 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
     bounds: { min: inFile(low), max: inFile(high) },
     clips: Object.fromEntries(Object.entries(clips).map(([name, clip]) => [name, round(clip.seconds)])),
     attach: Object.fromEntries(
-      Object.entries(attachPoints(assembly, skeleton)).map(([name, { joint, at }]) => [name, { joint, at: inFile(at) }]),
+      Object.entries(attachPoints(assembly, skeleton)).map(([name, { joint, at }]) => [
+        name,
+        { joint, at: inFile(at) },
+      ]),
     ),
     triangles: document.meshes.reduce((n, m) => n + m.parts.reduce((k, p) => k + p.indices.length / 3, 0), 0),
     joints: jointNodes.length,
@@ -164,12 +171,14 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
 const heightFor = (height: number, wide: number): number =>
   Math.round(Math.max(0.35, height * Math.min(1, 1.3 / wide) ** 0.8) * 100) / 100;
 
-const round = (v: number): number => Math.round(v * 10000) / 10000;
+/** Adding zero turns minus zero into zero: JSON does not know the difference. */
+const round = (v: number): number => Math.round(v * 10000) / 10000 + 0;
 
 function addJoints(document: GlbDocument, skeleton: Skeleton, space: FileSpace): number[] {
   const nodes = skeleton.joints.map(
     (joint) =>
-      document.nodes.push({ name: joint.bone.name, translation: placeJoint(joint.offset, joint.parent < 0, space) }) - 1,
+      document.nodes.push({ name: joint.bone.name, translation: placeJoint(joint.offset, joint.parent < 0, space) }) -
+      1,
   );
   const inverseBind = new Float32Array(nodes.length * 16);
   skeleton.joints.forEach((joint, i) => {

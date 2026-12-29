@@ -71,12 +71,7 @@ const isPointLike = (list: unknown[]): boolean =>
  * Path of the first thing that looks like a place, or null. `known` are ids of our own content: a creature may be
  * called "street-musician".
  */
-export function findPlace(
-  value: unknown,
-  known: KnownWord = () => false,
-  path = '',
-  depth = 0,
-): string | null {
+export function findPlace(value: unknown, known: KnownWord = () => false, path = '', depth = 0): string | null {
   if (depth > MAX_DEPTH) throw refuse('invalid', 'The request is nested too deeply');
   if (typeof value === 'string') return PAIR.test(value) ? path || 'text' : null;
   if (value === null || typeof value !== 'object') return null;

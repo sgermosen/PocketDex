@@ -1,7 +1,8 @@
 /** Creatures in the Mist who wait on the map. They peek out when somebody comes, look at the keeper and wave from close by. */
+
+import { writeGlb } from '@game/glb';
 import type { Neighbour } from '@game/globe';
 import { ViroNode, ViroQuad } from '@reactvision/react-viro';
-import { writeGlb } from '@game/glb';
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StageCreature } from '../../contracts/stage.ts';
@@ -53,7 +54,10 @@ export function Wild({ neighbour, walker, ground }: WildProps) {
   const seen = useRef(false);
   /** Nobody peeks out before the model is there, but nobody waits for ever either. */
   const ready = useRef(false);
-  const creature = useMemo<StageCreature>(() => ({ key, speciesId: spawn.speciesId, prismatic: spawn.prismatic === true, size: spawn.size ?? 'normal' }), [key, spawn]);
+  const creature = useMemo<StageCreature>(
+    () => ({ key, speciesId: spawn.speciesId, prismatic: spawn.prismatic === true, size: spawn.size ?? 'normal' }),
+    [key, spawn],
+  );
   const height = CREATURE_M * stageHeight(creature);
   const at = useMemo<Pose2>(() => ({ x: 0, z: 0, yaw: dice() * 360 }), [dice]);
   const act = useRef(2 + dice() * 4);
@@ -78,7 +82,8 @@ export function Wild({ neighbour, walker, ground }: WildProps) {
   // whoever goes home with the half hour leaves a little cloud behind
   useEffect(
     () => () => {
-      if (seen.current && director.ready() && director.store.getState().scene.kind === 'globe') burst({ recipe: MIST_PUFF, at: [x, y, z], height });
+      if (seen.current && director.ready() && director.store.getState().scene.kind === 'globe')
+        burst({ recipe: MIST_PUFF, at: [x, y, z], height });
     },
     [x, y, z, height],
   );
@@ -94,7 +99,9 @@ export function Wild({ neighbour, walker, ground }: WildProps) {
     else actor?.hop();
   };
   // the figure stands in a node of its own, so its touch spot is told from here
-  useTarget(() => (seen.current ? { at: [x, y + height * 0.5, z], radius: height * 0.75, tap: { on: 'creature', key } } : null));
+  useTarget(() =>
+    seen.current ? { at: [x, y + height * 0.5, z], radius: height * 0.75, tap: { on: 'creature', key } } : null,
+  );
 
   const arrived = (): void => {
     ready.current = true;
@@ -104,11 +111,26 @@ export function Wild({ neighbour, walker, ground }: WildProps) {
       <ViroNode ref={node} scale={HIDDEN}>
         {hidden ? (
           <ViroNode scale={[2, 2, 2]}>
-            <Made name="snow-heap" build={() => writeGlb(snowHeap().document('heap'))} waits={false} onReady={arrived} />
+            <Made
+              name="snow-heap"
+              build={() => writeGlb(snowHeap().document('heap'))}
+              waits={false}
+              onReady={arrived}
+            />
           </ViroNode>
         ) : (
           <>
-            <Figure creature={creature} height={height} at={at} material="veiled" clip={windy ? 'walk' : 'misted'} tap={null} drive={drive} waits={false} onReady={arrived} />
+            <Figure
+              creature={creature}
+              height={height}
+              at={at}
+              material="veiled"
+              clip={windy ? 'walk' : 'misted'}
+              tap={null}
+              drive={drive}
+              waits={false}
+              onReady={arrived}
+            />
             <Clouds />
           </>
         )}
@@ -121,7 +143,14 @@ function Clouds() {
   useEffect(() => materialInUse('cloud'), []);
   return CLOUDS.map(([cx, cy, cz, width]) => (
     <ViroNode key={cx} position={[cx, cy, cz]} transformBehaviors={['billboard']}>
-      <ViroQuad width={width} height={width * 0.62} materials={[engineName('cloud')]} shadowCastingBitMask={0} renderingOrder={7} ignoreEventHandling />
+      <ViroQuad
+        width={width}
+        height={width * 0.62}
+        materials={[engineName('cloud')]}
+        shadowCastingBitMask={0}
+        renderingOrder={7}
+        ignoreEventHandling
+      />
     </ViroNode>
   ));
 }

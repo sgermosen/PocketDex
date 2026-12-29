@@ -2,7 +2,7 @@
 name: Native probe
 on:
   push:
-    branches: ['claude/**']
+    branches: ["claude/**"]
 permissions:
   contents: read
 env:

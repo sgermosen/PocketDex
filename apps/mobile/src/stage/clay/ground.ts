@@ -15,7 +15,8 @@ export interface Island {
   rim?: number;
 }
 
-const wave = (x: number, z: number): number => Math.sin(x * 0.9 + 0.6) * Math.cos(z * 0.8 - 0.4) + 0.5 * Math.sin(x * 2.1 - z * 1.3);
+const wave = (x: number, z: number): number =>
+  Math.sin(x * 0.9 + 0.6) * Math.cos(z * 0.8 - 0.4) + 0.5 * Math.sin(x * 2.1 - z * 1.3);
 export const bumps =
   ({ radius, flat }: Island) =>
   (x: number, z: number): number => {
@@ -80,16 +81,45 @@ export function island(theme: RealmTheme, shape: Island, key: string): Modeller 
       for (let blade = 0; blade < 4; blade++) {
         const lean = (blade - 1.5) * 0.034 + (dice() - 0.5) * 0.02;
         const depth = (dice() - 0.5) * 0.05;
-        kit.tube([[x + lean * 0.3, y - 0.01, z + depth * 0.4], [x + lean * 0.7, y + tall * 0.6, z + depth * 0.7], [x + lean * 1.7, y + tall, z + depth]], (t) => 0.013 * (1 - t * 0.85), { color, finish: 'cloth' }, 4);
+        kit.tube(
+          [
+            [x + lean * 0.3, y - 0.01, z + depth * 0.4],
+            [x + lean * 0.7, y + tall * 0.6, z + depth * 0.7],
+            [x + lean * 1.7, y + tall, z + depth],
+          ],
+          (t) => 0.013 * (1 - t * 0.85),
+          { color, finish: 'cloth' },
+          4,
+        );
       }
     } else {
       const s = 0.03 + dice() * 0.05;
-      kit.ball([s * 1.3, s * 0.8, s], { at: [x, y + s * 0.3, z], turn: [0, dice() * 180, 0], color: blend(theme.path, '#ffffff', dice() * 0.3) }, 7);
+      kit.ball(
+        [s * 1.3, s * 0.8, s],
+        { at: [x, y + s * 0.3, z], turn: [0, dice() * 180, 0], color: blend(theme.path, '#ffffff', dice() * 0.3) },
+        7,
+      );
     }
   }
   if (rim > 0) {
-    kit.lathe(soften([[radius * 0.965, -rim], [radius * 1.02, -rim * 0.7], [radius * 1.035, -0.16], [radius * 1.0, -0.13]]), { color: '#9a5f3c', finish: 'gloss' }, 72);
-    kit.lathe(soften([[0, -rim], [radius * 0.97, -rim]]), { color: '#6b3f2c' }, 48);
+    kit.lathe(
+      soften([
+        [radius * 0.965, -rim],
+        [radius * 1.02, -rim * 0.7],
+        [radius * 1.035, -0.16],
+        [radius * 1.0, -0.13],
+      ]),
+      { color: '#9a5f3c', finish: 'gloss' },
+      72,
+    );
+    kit.lathe(
+      soften([
+        [0, -rim],
+        [radius * 0.97, -rim],
+      ]),
+      { color: '#6b3f2c' },
+      48,
+    );
   }
   return kit;
 }

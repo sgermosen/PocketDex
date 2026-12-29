@@ -37,7 +37,13 @@ const parse = (hex: string): Rgb => {
 /** Mixes two '#rrggbb' colours as the eye expects it. */
 export function mixHex(a: string, b: string, t: number): string {
   const [p, q] = [parse(a), parse(b)];
-  return `#${p.map((v, i) => Math.round(clamp(mix(v, q[i]!, t), 0, 255)).toString(16).padStart(2, '0')).join('')}`;
+  return `#${p
+    .map((v, i) =>
+      Math.round(clamp(mix(v, q[i]!, t), 0, 255))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 const light = (hex: string, strength: number): Rgb => parse(hex).map((v) => (v / 255) ** 2.2 * strength) as Rgb;
 export const lightness = (hex: string): number => {
@@ -55,15 +61,42 @@ export const lampAt = (azimuth: number, elevation: number): V3 => {
 };
 
 /** Big window, cool strip on the other side and a soft line from behind: vinyl loves it. */
-function studioOf(top: string, horizon: string, floor: string, base: number, windows: { color: string; strength: number; azimuth: number }): Studio {
+function studioOf(
+  top: string,
+  horizon: string,
+  floor: string,
+  base: number,
+  windows: { color: string; strength: number; azimuth: number },
+): Studio {
   return {
     top: light(top, base),
     horizon: light(horizon, base),
     floor: light(floor, base * 0.75),
     boxes: [
-      { azimuth: windows.azimuth, elevation: 48, width: 54, height: 34, soft: 5, light: light(windows.color, windows.strength) },
-      { azimuth: windows.azimuth - 108, elevation: 24, width: 16, height: 62, soft: 5, light: light('#cfe2ff', windows.strength * 0.42) },
-      { azimuth: windows.azimuth + 150, elevation: 34, width: 86, height: 14, soft: 5, light: light(mixHex(windows.color, '#ffffff', 0.5), windows.strength * 0.4) },
+      {
+        azimuth: windows.azimuth,
+        elevation: 48,
+        width: 54,
+        height: 34,
+        soft: 5,
+        light: light(windows.color, windows.strength),
+      },
+      {
+        azimuth: windows.azimuth - 108,
+        elevation: 24,
+        width: 16,
+        height: 62,
+        soft: 5,
+        light: light('#cfe2ff', windows.strength * 0.42),
+      },
+      {
+        azimuth: windows.azimuth + 150,
+        elevation: 34,
+        width: 86,
+        height: 14,
+        soft: 5,
+        light: light(mixHex(windows.color, '#ffffff', 0.5), windows.strength * 0.4),
+      },
     ],
   };
 }
@@ -71,7 +104,11 @@ function studioOf(top: string, horizon: string, floor: string, base: number, win
 const NIGHT = '#1b2350';
 
 /** Outdoors. daylight 1 = the walk has just begun, 0 = the sun has set. */
-export function outdoors(theme: RealmTheme, daylight: number, options: { near?: number; far?: number; most?: number; reach?: number; id: string }): Mood {
+export function outdoors(
+  theme: RealmTheme,
+  daylight: number,
+  options: { near?: number; far?: number; most?: number; reach?: number; id: string },
+): Mood {
   // steps, so that the light is computed only a few times during a walk
   const day = Math.round(clamp(daylight, 0, 1) * 8) / 8;
   const evening = 1 - smooth(0.1, 0.55, day);
@@ -86,10 +123,25 @@ export function outdoors(theme: RealmTheme, daylight: number, options: { near?: 
   const brightness = mix(0.62, 0.86, 1 - evening);
   return {
     name: `out-${options.id}-${Math.round(day * 8)}`,
-    sky: { top: skyTop, low: skyLow, stars: smooth(0.25, 0, day), reach: options.reach ?? 1, glass: 1, sun: lampAt(azimuth + 180, mix(4, 34, day)), sunColor, sunGlow: mix(0.5, 1, evening) },
+    sky: {
+      top: skyTop,
+      low: skyLow,
+      stars: smooth(0.25, 0, day),
+      reach: options.reach ?? 1,
+      glass: 1,
+      sun: lampAt(azimuth + 180, mix(4, 34, day)),
+      sunColor,
+      sunGlow: mix(0.5, 1, evening),
+    },
     fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: options.most ?? 1 },
     key: { color: sunColor, intensity: mix(430, 560, 1 - evening), from: lampAt(azimuth, height), shadow: 0.62 },
-    studio: studioOf(mixHex(skyTop, '#ffffff', 0.35), mixHex(fog, '#ffffff', 0.2), mixHex(theme.ground, '#ffffff', 0.1), brightness, { color: '#fff1da', strength: mix(1.7, 2.4, 1 - evening), azimuth }),
+    studio: studioOf(
+      mixHex(skyTop, '#ffffff', 0.35),
+      mixHex(fog, '#ffffff', 0.2),
+      mixHex(theme.ground, '#ffffff', 0.1),
+      brightness,
+      { color: '#fff1da', strength: mix(1.7, 2.4, 1 - evening), azimuth },
+    ),
     air: theme.particles,
   };
 }
@@ -98,16 +150,31 @@ export function outdoors(theme: RealmTheme, daylight: number, options: { near?: 
  * A small stage with the colours of a globe: encounter, showcase, match. `clear` = metres from the camera that stay free of fog:
  * whoever stands on the stage must be in the clear part.
  */
-export function miniature(theme: RealmTheme, id: string, options: { dim?: number; clear?: number; deep?: number } = {}): Mood {
+export function miniature(
+  theme: RealmTheme,
+  id: string,
+  options: { dim?: number; clear?: number; deep?: number } = {},
+): Mood {
   const near = options.clear ?? 5.5;
-  const mood = outdoors(theme, 0.7, { id: `mini-${id}`, near, far: near + (options.deep ?? 13.5), most: 0.94, reach: 0.22 });
+  const mood = outdoors(theme, 0.7, {
+    id: `mini-${id}`,
+    near,
+    far: near + (options.deep ?? 13.5),
+    most: 0.94,
+    reach: 0.22,
+  });
   const dim = options.dim ?? 0;
   if (dim === 0) return mood;
   const dark = (hex: string, amount: number): string => mixHex(hex, NIGHT, amount * dim);
   return {
     ...mood,
     name: `${mood.name}-dim${Math.round(dim * 100)}`,
-    sky: { ...mood.sky, top: dark(mood.sky.top, 0.9), low: dark(mood.sky.low, 0.75), stars: Math.max(mood.sky.stars, dim * 0.6) },
+    sky: {
+      ...mood.sky,
+      top: dark(mood.sky.top, 0.9),
+      low: dark(mood.sky.low, 0.75),
+      stars: Math.max(mood.sky.stars, dim * 0.6),
+    },
     fog: { ...mood.fog, color: dark(mood.fog.color, 0.75) },
     key: { ...mood.key, intensity: mood.key.intensity * mix(1, 0.55, dim) },
     studio: {
@@ -170,7 +237,16 @@ export function attic(lit: boolean): Mood {
   const warm = lit ? 1 : 0.12;
   return {
     name: `attic-${lit ? 'lit' : 'dark'}`,
-    sky: { top: '#131834', low: '#1d2145', stars: 0, reach: 1, glass: 0, sun: lampAt(150, 40), sunColor: '#9db4ff', sunGlow: 0 },
+    sky: {
+      top: '#131834',
+      low: '#1d2145',
+      stars: 0,
+      reach: 1,
+      glass: 0,
+      sun: lampAt(150, 40),
+      sunColor: '#9db4ff',
+      sunGlow: 0,
+    },
     fog: { color: lit ? '#2a2246' : '#171a3a', from: 3.2, to: 9, most: 0.92 },
     key: { color: '#aebfff', intensity: lit ? 150 : 210, from: lampAt(128, 44), shadow: 0.72 },
     studio: {

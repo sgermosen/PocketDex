@@ -23,7 +23,8 @@ export function themeOf(realm?: string): RealmTheme {
 }
 
 /** The globe itself, for its things. Never undefined while there is any content. */
-export const realmOf = (id: string): RealmDef | undefined => useGame.getState().content.realms.find((realm) => realm.id === id);
+export const realmOf = (id: string): RealmDef | undefined =>
+  useGame.getState().content.realms.find((realm) => realm.id === id);
 
 /** The curtain has the colour of the fog that waits behind it. */
 export function curtainColor(scene: StageScene): string {

@@ -56,7 +56,12 @@ export const argyle = definePaint({
         const [x, y] = [(i + (j % 2 ? 1 : 0.5)) * across, top + (j * along) / 2];
         if (j % 2 === 0 || c2) {
           pen.fill(j % 2 ? (c2 ?? c) : c, a);
-          pen.polygon([[x, y - along / 2], [x + across / 2, y], [x, y + along / 2], [x - across / 2, y]]);
+          pen.polygon([
+            [x, y - along / 2],
+            [x + across / 2, y],
+            [x, y + along / 2],
+            [x - across / 2, y],
+          ]);
           ctx.fill();
         }
       }
@@ -122,7 +127,13 @@ export const weave = definePaint({
         const [x, y] = [i * across, j * along];
         ctx.fillStyle = lying ? 'rgba(255,255,255,.16)' : 'rgba(40,20,30,.05)';
         ctx.beginPath();
-        ctx.roundRect(x + across * (lying ? -0.12 : 0.08), y + along * (lying ? 0.1 : -0.1), across * (lying ? 1.24 : 0.84), along * (lying ? 0.8 : 1.2), Math.min(across, along) * 0.3);
+        ctx.roundRect(
+          x + across * (lying ? -0.12 : 0.08),
+          y + along * (lying ? 0.1 : -0.1),
+          across * (lying ? 1.24 : 0.84),
+          along * (lying ? 0.8 : 1.2),
+          Math.min(across, along) * 0.3,
+        );
         ctx.fill();
         // every strand dives under its neighbours
         pen.stroke(c, Math.min(across, along) * 0.13, a);
@@ -246,13 +257,28 @@ export const stitches = definePaint({
   about: 'a sewn seam along your own line: teddy bears, patches, mended things',
   args: {
     c: tint,
-    path: arg.points([[0.5, 0.15], [0.5, 0.85]], 'points [u, v] of the seam'),
+    path: arg.points(
+      [
+        [0.5, 0.15],
+        [0.5, 0.85],
+      ],
+      'points [u, v] of the seam',
+    ),
     kind: arg.choice('run', ['run', 'cross', 'ladder'], 'run (dashes), cross (x x x), ladder (short bars across)'),
     size: arg.number(0.045, 'length of a stitch'),
     w: arg.number(0.013, 'thickness of the thread'),
     a: alpha,
   },
-  example: { p: 'stitches', c: 'b', kind: 'cross', path: [[0.38, 0.3], [0.5, 0.42], [0.62, 0.3]] },
+  example: {
+    p: 'stitches',
+    c: 'b',
+    kind: 'cross',
+    path: [
+      [0.38, 0.3],
+      [0.5, 0.42],
+      [0.62, 0.3],
+    ],
+  },
   draw(pen, { c, path, kind, size, w: width, a }) {
     const { ctx, kx, ky } = pen;
     const points = path.map(([u, v]) => [pen.x(u), pen.y(v)]);
@@ -304,7 +330,8 @@ export const patch = definePaint({
   example: { p: 'patch', c: 'b', print: 'dots', at: [0.6, 0.4] },
   draw(pen, { c, at, size: [w, h], out, roll, seam, print, ink, ...rest }) {
     const { ctx, kx, ky } = pen;
-    const points = (k: number) => outline(out, { size: [w, h], radius: 0.03, ...rest }, 60).map(([x, y]) => [x * w * k, -y * h * k]);
+    const points = (k: number) =>
+      outline(out, { size: [w, h], radius: 0.03, ...rest }, 60).map(([x, y]) => [x * w * k, -y * h * k]);
     pen.wrap(at[0], (w * kx) / pen.w, (x) => {
       ctx.save();
       ctx.translate(x, pen.y(at[1]));
@@ -441,7 +468,8 @@ export const label = definePaint({
   example: { p: 'label', line: 'b', icon: 'heart' },
   draw(pen, { c, line, at, size: [w, h], out, icon, roll, ...rest }) {
     const { ctx, kx, ky } = pen;
-    const points = (k: number) => outline(out, { size: [w, h], radius: 0.05, ...rest }, 80).map(([x, y]) => [x * (w - k * 2), -y * (h - k * 2)]);
+    const points = (k: number) =>
+      outline(out, { size: [w, h], radius: 0.05, ...rest }, 80).map(([x, y]) => [x * (w - k * 2), -y * (h - k * 2)]);
     pen.wrap(at[0], (w * kx) / pen.w, (x) => {
       ctx.save();
       ctx.translate(x, pen.y(at[1]));

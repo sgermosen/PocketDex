@@ -51,6 +51,7 @@ status: open
 needs: []
 files: [packages/content/src/items.ts]
 verify: npm run content:check
+parts: []
 ---
 
 ## Goal
@@ -66,4 +67,6 @@ Why, in two sentences.
 Only while somebody works on it, or after somebody had to stop.
 ```
 
+`parts` (optional): which of the planned parts this task builds, with the names from `npm run status -- --details`, for example `[screens/album, texts/album]`. The check compares them with
+the code: **every missing part needs exactly one unfinished task**, and a task is not done while one of its parts is missing. So nothing gets lost between two accounts.
 `phase`: when it is needed, see [MASTER_PLAN, section 7](../docs/MASTER_PLAN.md#7-phases). Tasks are done in the order of phase and number. `size`: S = up to an hour, M = half a day, L = one to three days for a person. New files in `files` get the suffix ` (new)`.

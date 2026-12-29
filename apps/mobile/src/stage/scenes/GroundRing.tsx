@@ -31,14 +31,25 @@ export function GroundRing({ color, width, at = [0, 0, 0], opacity = 0.75, pushe
       }),
     [pushed],
   );
-  const [ring, glow] = [ready && spriteMaterial('ring', color, 'shine'), ready && spriteMaterial('glow', color, 'shine')];
+  const [ring, glow] = [
+    ready && spriteMaterial('ring', color, 'shine'),
+    ready && spriteMaterial('glow', color, 'shine'),
+  ];
   if (!ring || !glow) return null;
   const flat = { rotation: [-90, 0, 0] as V3, shadowCastingBitMask: 0, ignoreEventHandling: true };
   return (
     <ViroNode position={[at[0], at[1] + 0.03, at[2]]}>
       <ViroNode ref={node}>
         <ViroQuad {...flat} width={width} height={width} opacity={opacity} materials={[ring]} renderingOrder={3} />
-        <ViroQuad {...flat} position={[0, -0.01, 0]} width={width * 1.25} height={width * 1.25} opacity={opacity * 0.45} materials={[glow]} renderingOrder={2} />
+        <ViroQuad
+          {...flat}
+          position={[0, -0.01, 0]}
+          width={width * 1.25}
+          height={width * 1.25}
+          opacity={opacity * 0.45}
+          materials={[glow]}
+          renderingOrder={2}
+        />
       </ViroNode>
     </ViroNode>
   );

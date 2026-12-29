@@ -23,5 +23,15 @@ export function Keeper({ look, material, ...presence }: Presence & { look: Keepe
   useEffect(() => {
     if (source) setShown({ name, source });
   }, [source, name]);
-  return <Body {...presence} name={shown?.name ?? 'keeper'} source={shown?.source ?? null} clips={CLIP_SECONDS} skin={material ?? 'creature'} tint={[look.avatar.color, '#fff3df']} placeholder={null} />;
+  return (
+    <Body
+      {...presence}
+      name={shown?.name ?? 'keeper'}
+      source={shown?.source ?? null}
+      clips={CLIP_SECONDS}
+      skin={material ?? 'creature'}
+      tint={[look.avatar.color, '#fff3df']}
+      placeholder={null}
+    />
+  );
 }

@@ -20,9 +20,15 @@ on:
     inputs:
       mode: { type: choice, options: [rehearse, send], default: rehearse, description: Rehearse or really send }
       platforms: { type: choice, options: [both, android, ios], default: both, description: Which stores }
-      track: { type: choice, options: [internal, alpha, beta], default: internal, description: 'Google Play track. Anything but internal needs approved legal texts, also for TestFlight' }
+      track:
+        {
+          type: choice,
+          options: [internal, alpha, beta],
+          default: internal,
+          description: "Google Play track. Anything but internal needs approved legal texts, also for TestFlight",
+        }
   push:
-    branches: ['claude/**', 'release/**']
+    branches: ["claude/**", "release/**"]
 concurrency:
   group: release-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[rehearse-release]') }}
 permissions:
@@ -54,6 +60,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # every number in the listing has to be true for this build
       - run: npm run store:check -- --release
+      # every creature and every piece of scenery has its model
+      - run: npm run content:check -- --complete
 
   android:
     name: Google Play
@@ -81,7 +89,7 @@ jobs:
         with: { name: app-assets, path: apps/mobile }
       - name: The app trusts the key of your server
         if: inputs.mode == 'send'
-        env: { KEY: '${{ vars.ASSET_PUBLIC_KEY }}' }
+        env: { KEY: "${{ vars.ASSET_PUBLIC_KEY }}" }
         run: |
           [ -n "$KEY" ] && grep -qF "ASSET_KEY = '$KEY'" apps/mobile/src/generated/assets.ts \
             || { echo "::error::ASSET_PUBLIC_KEY (repository variable) and ASSET_SIGNING_KEY (secret of the environment) are not a pair"; exit 1; }
@@ -134,7 +142,8 @@ jobs:
           diff -w "$RUNNER_TEMP/expected.txt" actual.txt
           ls -la "$BUNDLE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { name: android-bundle, path: apps/mobile/android/app/build/outputs/bundle/release/*.aab, retention-days: 7 }
+        with:
+          { name: android-bundle, path: apps/mobile/android/app/build/outputs/bundle/release/*.aab, retention-days: 7 }
       - name: Send to the test track
         if: inputs.mode == 'send'
         env:
@@ -169,7 +178,7 @@ jobs:
         with: { name: app-assets, path: apps/mobile }
       - name: The app trusts the key of your server
         if: inputs.mode == 'send'
-        env: { KEY: '${{ vars.ASSET_PUBLIC_KEY }}' }
+        env: { KEY: "${{ vars.ASSET_PUBLIC_KEY }}" }
         run: |
           [ -n "$KEY" ] && grep -qF "ASSET_KEY = '$KEY'" apps/mobile/src/generated/assets.ts \
             || { echo "::error::ASSET_PUBLIC_KEY (repository variable) and ASSET_SIGNING_KEY (secret of the environment) are not a pair"; exit 1; }

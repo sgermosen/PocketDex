@@ -7,10 +7,10 @@ import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { place, size, turn } from '../place.ts';
 import { useTarget } from '../targets.ts';
-import { join } from './cast.ts';
-import type { Clip } from './clips.ts';
 import type { Actor } from './Body.tsx';
 import { Creature } from './Creature.tsx';
+import { join } from './cast.ts';
+import type { Clip } from './clips.ts';
 import { Keeper } from './Keeper.tsx';
 import type { Pilot, Pose2 } from './pilot.ts';
 import { createPilot } from './pilot.ts';
@@ -46,7 +46,25 @@ export type FigureProps = Who & {
 };
 const level = (): number => 0;
 
-export function Figure({ creature, keeper, height, at, from, raised = 0, ground = level, speed, clip, material, tap, drive, lead, grow, shadow, waits = true, onReady }: FigureProps) {
+export function Figure({
+  creature,
+  keeper,
+  height,
+  at,
+  from,
+  raised = 0,
+  ground = level,
+  speed,
+  clip,
+  material,
+  tap,
+  drive,
+  lead,
+  grow,
+  shadow,
+  waits = true,
+  onReady,
+}: FigureProps) {
   const key = creature?.key ?? KEEPER;
   const root = useRef<ViroNode>(null);
   const actor = useRef<Actor | null>(null);
@@ -94,7 +112,16 @@ export function Figure({ creature, keeper, height, at, from, raised = 0, ground 
     return { at: [fx, fy + height * 0.5, fz], radius: height * 0.55, tap: touch, onTap: () => actor.current?.hop() };
   });
 
-  const presence = { height, feet, actor, waits, clip: clip ?? 'idle', ...(material ? { material } : {}), ...(shadow === undefined ? {} : { shadow }), ...(onReady ? { onReady } : {}) };
+  const presence = {
+    height,
+    feet,
+    actor,
+    waits,
+    clip: clip ?? 'idle',
+    ...(material ? { material } : {}),
+    ...(shadow === undefined ? {} : { shadow }),
+    ...(onReady ? { onReady } : {}),
+  };
   return (
     <ViroNode ref={root} position={start.position} rotation={start.rotation}>
       {creature ? <Creature creature={creature} {...presence} /> : <Keeper look={keeper!} {...presence} />}

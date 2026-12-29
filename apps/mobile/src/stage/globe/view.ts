@@ -42,7 +42,11 @@ export function overviewShot(radiusM: number, yaw: number, screen: Screen, margi
 
 /** On the way between both the picture glides evenly: the closer the camera is, the slower it may move sideways. */
 export function wayBetween(close: Shot, wide: Shot, distance: number, wantsWide: boolean): Shot {
-  const t = smooth(0, 1, (distance - close.distance * FOLLOW_ZOOM[1]) / (wide.distance * 0.8 - close.distance * FOLLOW_ZOOM[1]));
+  const t = smooth(
+    0,
+    1,
+    (distance - close.distance * FOLLOW_ZOOM[1]) / (wide.distance * 0.8 - close.distance * FOLLOW_ZOOM[1]),
+  );
   const aim = wantsWide ? wide : close;
   return { ...aim, target: mix3(close.target, wide.target, t) };
 }

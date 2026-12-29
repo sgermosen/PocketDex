@@ -23,7 +23,11 @@ describe('every word an artist can use', () => {
     const drawn = vocabularySheets();
     for (const [file] of drawn) {
       expect(guide).toContain(`vocabulary/${file}`);
-      expect(readFileSync(VOCABULARY + file).subarray(8, 12).toString()).toBe('WEBP');
+      expect(
+        readFileSync(VOCABULARY + file)
+          .subarray(8, 12)
+          .toString(),
+      ).toBe('WEBP');
     }
     const titles = new Set(drawn.flatMap(([, samples]) => samples.map((s) => s.title)));
     for (const samples of Object.values(SAMPLES)) for (const { title } of samples()) expect(titles).toContain(title);
@@ -42,7 +46,9 @@ describe('the guide for artists', () => {
   const wrong = (look: object): string[] => errors({ pal, face: {}, ...look }, 'example');
 
   it('shows single parts and paints that work', () => {
-    const inline = [...now.matchAll(/`(\{ "(?:use|shape|p)".*?\})`/g)].map((m) => m[1]).filter((t) => !t.includes('...'));
+    const inline = [...now.matchAll(/`(\{ "(?:use|shape|p)".*?\})`/g)]
+      .map((m) => m[1])
+      .filter((t) => !t.includes('...'));
     expect(inline.length).toBeGreaterThan(180);
     for (const text of inline) {
       const part = JSON.parse(text) as Record<string, unknown>;
@@ -54,7 +60,8 @@ describe('the guide for artists', () => {
     const blocks = [...now.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]).filter((t) => !t.includes('...'));
     expect(blocks.length).toBeGreaterThan(5);
     for (const block of blocks) {
-      const value = JSON.parse(block.trim().startsWith('"') ? `{${block}}` : block) as Partial<Look> & Record<string, unknown>;
+      const value = JSON.parse(block.trim().startsWith('"') ? `{${block}}` : block) as Partial<Look> &
+        Record<string, unknown>;
       if (value.extends) continue;
       const look = value.parts
         ? value

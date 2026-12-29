@@ -34,9 +34,7 @@ async function make(recipe: Recipe): Promise<{ glb: Buffer; info: ModelInfo }> {
 
 async function complaints(glb: Uint8Array): Promise<string[]> {
   const { issues } = await validateBytes(glb, { maxIssues: 0 });
-  return issues.messages
-    .filter((m) => !ACCEPTED.has(m.code))
-    .map((m) => `${m.code} ${m.pointer ?? ''}: ${m.message}`);
+  return issues.messages.filter((m) => !ACCEPTED.has(m.code)).map((m) => `${m.code} ${m.pointer ?? ''}: ${m.message}`);
 }
 
 describe('the exported files', () => {

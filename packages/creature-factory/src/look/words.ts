@@ -1,5 +1,5 @@
-import * as arg from './arguments.ts';
 import type { Arguments } from './arguments.ts';
+import * as arg from './arguments.ts';
 
 /** Everything a recipe can say besides kit parts, paints, finishes, eyes and mouths, which describe themselves. */
 export interface Word {
@@ -52,18 +52,30 @@ export const SHAPE_WORDS: Record<string, Word> = {
     example: { shape: 'fluff', r: [0.4, 0.24, 0.34], bumps: 16, amp: 0.26 },
   },
   lathe: {
-    about: 'Anything round that a potter could turn: bodies, cups, bottles, hats, bells, lamps. The best shape for bodies.',
+    about:
+      'Anything round that a potter could turn: bodies, cups, bottles, hats, bells, lamps. The best shape for bodies.',
     args: {
       prof: maybe.points('outline of the right half from bottom to top: [[radius, height, corner rounding], ...]'),
       smooth: maybe.flag('one flowing curve through all points instead of rounded corners'),
       round: maybe.number('corner rounding for points without their own'),
       sec: maybe.size('seen from above: 2 = round, 5 = soft square; or [bottom, top]'),
       stretch: maybe.size('[width, depth] factors: [1, 0.7] = flat like a jacket'),
-      flute: maybe.data('ribs: {"n": 12, "a": 0.05, "from": 0, "to": 1, "twist": 0}; "a" is the depth, "crest": true for a wavy rim'),
+      flute: maybe.data(
+        'ribs: {"n": 12, "a": 0.05, "from": 0, "to": 1, "twist": 0}; "a" is the depth, "crest": true for a wavy rim',
+      ),
       closed: maybe.flag('the profile is a closed ring: tyres, hollow hoops'),
       ...detail,
     },
-    example: { shape: 'lathe', prof: [[0, 0], [0.42, 0, 0.16], [0.5, 0.5, 0.3], [0.36, 0.98, 0.3], [0, 1.02]] },
+    example: {
+      shape: 'lathe',
+      prof: [
+        [0, 0],
+        [0.42, 0, 0.16],
+        [0.5, 0.5, 0.3],
+        [0.36, 0.98, 0.3],
+        [0, 1.02],
+      ],
+    },
   },
   tube: {
     about: 'Follows a path: arms, tails, horns, handles, ropes, bananas, snail necks.',
@@ -78,7 +90,15 @@ export const SHAPE_WORDS: Record<string, Word> = {
       flute: maybe.data('ribs, as for lathe'),
       ...detail,
     },
-    example: { shape: 'tube', path: [[0, 0, 0], [0.2, 0.3, 0], [0.1, 0.6, 0.1]], r: [0.12, 0.1, 0.05] },
+    example: {
+      shape: 'tube',
+      path: [
+        [0, 0, 0],
+        [0.2, 0.3, 0],
+        [0.1, 0.6, 0.1],
+      ],
+      r: [0.12, 0.1, 0.05],
+    },
   },
   ring: {
     about: 'Torus lying flat: collars, brims, tyres, lifebuoys, rolls of a sleeping bag.',
@@ -94,7 +114,8 @@ export const SHAPE_WORDS: Record<string, Word> = {
     example: { shape: 'ring', R: 0.42, r: 0.1, at: [0, 0.3, 0] },
   },
   slab: {
-    about: 'Cookie cut from an outline, standing up and facing the viewer: badges, wings, books, bread, stars, clock faces.',
+    about:
+      'Cookie cut from an outline, standing up and facing the viewer: badges, wings, books, bread, stars, clock faces.',
     args: {
       out: maybe.data('name of an outline, or your own corners [[x, y], ...] between -0.5 and 0.5'),
       size: arg.numbers([1, 1], '[width, height]'),
@@ -164,7 +185,15 @@ export const SHAPE_WORDS: Record<string, Word> = {
       cs: maybe.colors('colours in turns'),
       sink: maybe.number('how deep they sit in the skin'),
     },
-    example: { shape: 'row', n: 5, path: [[0.5, 0.2], [0.5, 0.42]], item: { shape: 'ball', r: 0.03, c: 'b' } },
+    example: {
+      shape: 'row',
+      n: 5,
+      path: [
+        [0.5, 0.2],
+        [0.5, 0.42],
+      ],
+      item: { shape: 'ball', r: 0.03, c: 'b' },
+    },
   },
 };
 
@@ -191,7 +220,9 @@ export const PLACE: Arguments = {
   rot: maybe.numbers('[nod, turn, roll] in degrees'),
   scale: maybe.size('number or [x, y, z]'),
   mirror: maybe.flag('builds a second one on the other side; the ids become idR and idL'),
-  bone: maybe.text('"head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part'),
+  bone: maybe.text(
+    '"head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part',
+  ),
   move: maybe.move('[kind, amount, times per second, phase, axis], see "Movement"'),
   joint: maybe.flag('can be posed and turned, but does not move by itself'),
   pivot: maybe.numbers('point it turns around, measured in the part'),
@@ -292,19 +323,51 @@ export const LOOK: Arguments = {
 };
 
 export const DEFORMER_WORDS: Record<string, { about: string; args: string; example: unknown[] }> = {
-  bend: { about: 'bends the part over its height; axis "z" = sideways, "x" = forwards', args: 'degrees, axis, from 0..1, to 0..1', example: ['bend', 25, 'z'] },
+  bend: {
+    about: 'bends the part over its height; axis "z" = sideways, "x" = forwards',
+    args: 'degrees, axis, from 0..1, to 0..1',
+    example: ['bend', 25, 'z'],
+  },
   taper: { about: 'makes the upper end smaller or larger', args: 'factor or [x, z], power', example: ['taper', 0.7] },
-  bulge: { about: 'swells or pinches it around a height', args: 'amount, height 0..1, width 0..1', example: ['bulge', 0.15, 0.4, 0.4] },
+  bulge: {
+    about: 'swells or pinches it around a height',
+    args: 'amount, height 0..1, width 0..1',
+    example: ['bulge', 0.15, 0.4, 0.4],
+  },
   twist: { about: 'turns the upper end against the lower one', args: 'degrees', example: ['twist', 30] },
-  lump: { about: 'makes it organic: stones, dough, hand-made things', args: 'amount, frequency, seed', example: ['lump', 0.04, 2.2, 7] },
-  crumple: { about: 'straight folds all over: crumpled paper, foil, hewn stone, ice', args: 'height, how many, seed, roundness of the folds', example: ['crumple', 0.06, 14, 3, 0.05] },
-  sit: { about: 'flattens the underside so that it sits on the ground', args: 'height 0..1, softness', example: ['sit', 0.15] },
+  lump: {
+    about: 'makes it organic: stones, dough, hand-made things',
+    args: 'amount, frequency, seed',
+    example: ['lump', 0.04, 2.2, 7],
+  },
+  crumple: {
+    about: 'straight folds all over: crumpled paper, foil, hewn stone, ice',
+    args: 'height, how many, seed, roundness of the folds',
+    example: ['crumple', 0.06, 14, 3, 0.05],
+  },
+  sit: {
+    about: 'flattens the underside so that it sits on the ground',
+    args: 'height 0..1, softness',
+    example: ['sit', 0.15],
+  },
   lean: { about: 'pushes the upper part sideways and forwards', args: 'x, z, power', example: ['lean', 0.1, 0.05] },
-  curl: { about: 'curls a flat part along its height towards the viewer; negative = away', args: 'radius', example: ['curl', 0.5] },
+  curl: {
+    about: 'curls a flat part along its height towards the viewer; negative = away',
+    args: 'radius',
+    example: ['curl', 0.5],
+  },
   wrap: { about: 'bends a flat part around a pole', args: 'radius', example: ['wrap', 0.6] },
   wave: { about: 'ripples a flat part', args: 'height, number of waves, phase, axis', example: ['wave', 0.03, 2] },
-  dent: { about: 'pushes the front in inside an ellipse: seats, screens, bowls', args: '[x, y], [radius x, radius y], depth', example: ['dent', [0, 0.1], [0.3, 0.2], 0.08] },
-  drip: { about: 'lets the lower rim run down in uneven tongues: icing, candle wax, slime', args: 'length, how many, seed', example: ['drip', 0.14, 7, 3] },
+  dent: {
+    about: 'pushes the front in inside an ellipse: seats, screens, bowls',
+    args: '[x, y], [radius x, radius y], depth',
+    example: ['dent', [0, 0.1], [0.3, 0.2], 0.08],
+  },
+  drip: {
+    about: 'lets the lower rim run down in uneven tongues: icing, candle wax, slime',
+    args: 'length, how many, seed',
+    example: ['drip', 0.14, 7, 3],
+  },
   scale: { about: 'stretches it', args: 'factor or [x, y, z]', example: ['scale', [1, 1.2, 0.8]] },
 };
 
@@ -349,7 +412,10 @@ export const OUTLINE_WORDS: Record<string, string> = {
 };
 
 export const MOVE_WORDS: Record<string, { about: string; example: unknown[] }> = {
-  sway: { about: 'swings softly and lags behind when the body moves; for ears, antennas, tails', example: ['sway', 8, 0.5] },
+  sway: {
+    about: 'swings softly and lags behind when the body moves; for ears, antennas, tails',
+    example: ['sway', 8, 0.5],
+  },
   dangle: { about: 'hangs and swings with every step; for bells, tassels, keys', example: ['dangle', 10, 0.6] },
   wag: { about: 'wags in fits, faster when happy; for tails', example: ['wag', 18, 2.2] },
   flap: { about: 'beats evenly; for wings', example: ['flap', 16, 1.4] },

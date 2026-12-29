@@ -25,8 +25,22 @@ function sample(name = 'body', joint = 'hips'): GlbDocument {
   });
   doc.nodes.push({ name: joint, translation: [0, 1, 0] }, { name: `${name}-mesh`, mesh: 0, skin: 0 });
   doc.roots.push(0, 1);
-  doc.skins.push({ name: 'rig', joints: [0], inverseBind: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1, 0, 1]) });
-  doc.animations.push({ name: 'idle', channels: [{ node: 0, path: 'rotation', times: new Float32Array([0, 1]), values: new Float32Array([0, 0, 0, 1, 0, 1, 0, 0]) }] });
+  doc.skins.push({
+    name: 'rig',
+    joints: [0],
+    inverseBind: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1, 0, 1]),
+  });
+  doc.animations.push({
+    name: 'idle',
+    channels: [
+      {
+        node: 0,
+        path: 'rotation',
+        times: new Float32Array([0, 1]),
+        values: new Float32Array([0, 0, 0, 1, 0, 1, 0, 0]),
+      },
+    ],
+  });
   doc.extras = { height: 2 };
   return doc;
 }
@@ -72,7 +86,10 @@ describe('glb', () => {
     const turn = [0.1, -0.2, 0.3, Math.sqrt(1 - 0.14)];
     doc.animations[0]!.channels[0]!.values.set(turn);
     const { json } = splitGlb(writeGlb(doc));
-    expect(json.accessors![json.animations![0]!.samplers[0]!.output]).toMatchObject({ componentType: 5122, normalized: true });
+    expect(json.accessors![json.animations![0]!.samplers[0]!.output]).toMatchObject({
+      componentType: 5122,
+      normalized: true,
+    });
     const again = readGlb(writeGlb(doc)).animations[0]!.channels[0]!.values;
     turn.forEach((v, i) => {
       expect(again[i]).toBeCloseTo(v, 4);

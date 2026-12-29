@@ -73,11 +73,21 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   const ground = useCallback((x: number, z: number): number => heightAt(map, { x, y: -z }), [map]);
   const [follower] = useState(() => createFollower(playerSpot()));
   const walker = useRef<Readonly<Walk>>(follower.now);
-  const look = useMemo<KeeperLook | null>(() => (profile ? { avatar: profile.avatar, equipped: equipped ?? {} } : null), [profile, equipped]);
-  const buddy = useMemo<StageCreature | null>(() => (friend ? { key: friend.uid, speciesId: friend.speciesId, prismatic: friend.prismatic, size: friend.size } : null), [friend]);
+  const look = useMemo<KeeperLook | null>(
+    () => (profile ? { avatar: profile.avatar, equipped: equipped ?? {} } : null),
+    [profile, equipped],
+  );
+  const buddy = useMemo<StageCreature | null>(
+    () =>
+      friend ? { key: friend.uid, speciesId: friend.speciesId, prismatic: friend.prismatic, size: friend.size } : null,
+    [friend],
+  );
 
   const id = realm || 'meadow';
-  const mood = useMemo(() => (daylight === null ? asleep(theme, { id }) : outdoors(theme, daylight, { id, reach: 0.3 })), [theme, id, daylight]);
+  const mood = useMemo(
+    () => (daylight === null ? asleep(theme, { id }) : outdoors(theme, daylight, { id, reach: 0.3 })),
+    [theme, id, daylight],
+  );
   const fog = useRef<[number, number]>([60, 200]);
   useEffect(() => paint('lamp', 'stage_lamp', [dark ? 1 : 0.6, 0, 0, 0]), [dark]);
 
@@ -94,14 +104,18 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   useEffect(() => {
     lazy.set(rig.yaw);
     rig.settleYaw(rig.yaw);
-    rig.allow(wide ? { yaw: null, pitch: [14, 78], zoom: [0.3, 1.12] } : { yaw: null, pitch: [6, 66], zoom: FOLLOW_ZOOM });
+    rig.allow(
+      wide ? { yaw: null, pitch: [14, 78], zoom: [0.3, 1.12] } : { yaw: null, pitch: [6, 66], zoom: FOLLOW_ZOOM },
+    );
   }, [wide, lazy]);
   useEffect(() => {
     // the first picture of the set: from above, coming down when the curtain opens
     const { x, z } = follower.now;
     lazy.set(cameraOfHeading(useWorld.getState().headingDeg));
     const { wide: far, frame: size, calm: still, radiusM, ground: high } = latest.current;
-    const home = far ? overviewShot(radiusM, lazy.yaw, size.screen, size.margins) : followShot([x, high(x, z), z], lazy.yaw, 1);
+    const home = far
+      ? overviewShot(radiusM, lazy.yaw, size.screen, size.margins)
+      : followShot([x, high(x, z), z], lazy.yaw, 1);
     rig.jump(still || far ? home : { ...home, pitch: home.pitch + 16, distance: home.distance * 1.9 });
     return loop.onFrame(({ dt, time }) => {
       const { wide: overview, frame: area, calm: quiet, radiusM: reach, ground: hill } = latest.current;
@@ -120,7 +134,10 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
       const far = overviewShot(reach, base, area.screen, area.margins);
       // the camera looks ahead of the keeper in the direction that the fingers have chosen
       const turned = followShot(feet, rig.yaw, overview ? 1 : rig.zoomed);
-      rig.aim(wayBetween({ ...close, target: turned.target }, far, rig.shot.distance, overview), overview || rig.shot.distance > TRUE_M ? 0.3 : 0.14);
+      rig.aim(
+        wayBetween({ ...close, target: turned.target }, far, rig.shot.distance, overview),
+        overview || rig.shot.distance > TRUE_M ? 0.3 : 0.14,
+      );
 
       const { distance } = rig.shot;
       const { scale } = cameraNow;
@@ -129,7 +146,9 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
       place(air, feet);
       paintAll('stage_hole', [feet[0], feet[1] + 1.7, feet[2], scale < 1 ? 0 : 3.4]);
       const { x: sx, z: sz } = now;
-      setShadowAt((old) => (Math.hypot(old[0] - sx, old[2] - sz) < SHADOW_STEP_M ? old : [Math.round(sx), feet[1], Math.round(sz)]));
+      setShadowAt((old) =>
+        Math.hypot(old[0] - sx, old[2] - sz) < SHADOW_STEP_M ? old : [Math.round(sx), feet[1], Math.round(sz)],
+      );
     });
   }, [follower, lazy]);
 
@@ -142,14 +161,22 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
 
   const guests = useMemo(() => {
     const { pos } = useWorld.getState();
-    return [...near].sort((a, b) => Math.hypot(a.pos.x - pos.x, a.pos.y - pos.y) - Math.hypot(b.pos.x - pos.x, b.pos.y - pos.y)).slice(0, quality.lively);
+    return [...near]
+      .sort((a, b) => Math.hypot(a.pos.x - pos.x, a.pos.y - pos.y) - Math.hypot(b.pos.x - pos.x, b.pos.y - pos.y))
+      .slice(0, quality.lively);
   }, [near, quality.lively]);
   const shadowed = quality.shadowMap > 0 && !wide;
   const gateLit = useGateLamps();
 
   return (
     <>
-      <Weather mood={mood} shadowAt={shadowAt} shadowWidth={SHADOW_M} shadowMap={shadowed ? quality.shadowMap : 0} fogAt={fog} />
+      <Weather
+        mood={mood}
+        shadowAt={shadowAt}
+        shadowWidth={SHADOW_M}
+        shadowMap={shadowed ? quality.shadowMap : 0}
+        fogAt={fog}
+      />
       <ViroNode ref={world}>
         {look ? <KeeperOutside look={look} follower={follower} ground={ground} /> : null}
         <SnowGlobe radiusM={map.radiusM} accent={theme.accent} />

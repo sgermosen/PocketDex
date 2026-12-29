@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { measure } from './measure.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = join(root, 'tasks');
@@ -117,6 +118,28 @@ export function problems(tasks, exists = (path) => existsSync(join(root, path)))
   return found;
 }
 
+/**
+ * Compares the backlog with the code: whatever is planned and missing must stand in the `parts` of a task that is not finished,
+ * for example `screens/welcome` or `routes/GET /v1/friends`. So nothing can be forgotten when one account stops and another one starts.
+ */
+export function gaps(tasks, rows = measure()) {
+  const found = [];
+  const planned = new Set(rows.flatMap((r) => r.plan.map((x) => `${r.id}/${x}`)));
+  const missing = new Set(rows.flatMap((r) => r.missing.map((x) => `${r.id}/${x}`)));
+  const promised = new Map();
+  for (const t of tasks) {
+    for (const part of t.parts ?? []) {
+      if (!planned.has(part)) found.push(`${t.file}: there is no part "${part}", see npm run status -- --details`);
+      else if (t.status !== 'done') promised.set(part, [...(promised.get(part) ?? []), t.id]);
+      else if (missing.has(part)) found.push(`${t.file}: is done, but ${part} is missing`);
+    }
+  }
+  for (const [part, ids] of promised)
+    if (ids.length > 1) found.push(`${part} is promised by several tasks: ${ids.join(', ')}`);
+  for (const part of missing) if (!promised.has(part)) found.push(`${part} is missing, and no task takes care of it`);
+  return found;
+}
+
 /** The text of a task file with other values at the top. undefined removes a line. */
 export function change(text, values) {
   const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
@@ -152,7 +175,7 @@ function main(args) {
   const [command, id] = args;
 
   if (command === 'check') {
-    const found = problems(tasks);
+    const found = [...problems(tasks), ...gaps(tasks)];
     for (const p of found) console.log(p);
     console.log(`${tasks.length} tasks, ${found.length} problems`);
     process.exit(found.length ? 1 : 0);

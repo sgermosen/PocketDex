@@ -24,7 +24,12 @@ interface Source {
 }
 
 /** Merges patches into one primitive. */
-export function mergeParts(sources: readonly Source[], space: FileSpace, material: number, origin = [0, 0, 0]): MeshPart {
+export function mergeParts(
+  sources: readonly Source[],
+  space: FileSpace,
+  material: number,
+  origin = [0, 0, 0],
+): MeshPart {
   const extra = ({ zones, patch }: Source) => ((zones?.length ?? 1) - 1) * patch.columns;
   const count = sources.reduce((n, s) => n + s.patch.count + extra(s), 0);
   const positions = new Float32Array(count * 3);
@@ -77,7 +82,10 @@ export function mergeParts(sources: readonly Source[], space: FileSpace, materia
       if (flat(p, a, b, c)) return;
       // a triangle belongs to the zone of its later row; every zone moves the ones after it by a row
       const last = Math.floor(Math.max(a, b, c) / columns);
-      const zone = Math.max(0, zones.findLastIndex(({ from = 0 }) => last >= from));
+      const zone = Math.max(
+        0,
+        zones.findLastIndex(({ from = 0 }) => last >= from),
+      );
       for (const k of [a, b, c]) triangles.push(first + k + zone * columns);
     });
     first += lines.length * columns;
@@ -142,7 +150,8 @@ export function solidPart(
         const albedo = toLinear(own);
         const seen = field.visibility(p[k * 3], p[k * 3 + 1], p[k * 3 + 2], n[k * 3], n[k * 3 + 1], n[k * 3 + 2]);
         const open = 1 - (1 - seen) * contact;
-        const depth = (groove && valley ? valley[k] * groove : 0) + inner * (p[k * 3 + 1] - low) ** 2 / (high - low || 1);
+        const depth =
+          (groove && valley ? valley[k] * groove : 0) + (inner * (p[k * 3 + 1] - low) ** 2) / (high - low || 1);
         const dark = depth ? toLinear(shade(own, -0.36 * depth)) : albedo;
         return [0, 1, 2]
           .map((i) => {
@@ -208,7 +217,12 @@ export function decalPart(
 }
 
 /** One expression as a stiff mask around its joint. */
-export function facePart(decals: readonly Decal[], space: FileSpace, material: number, origin: readonly number[]): MeshPart {
+export function facePart(
+  decals: readonly Decal[],
+  space: FileSpace,
+  material: number,
+  origin: readonly number[],
+): MeshPart {
   return mergeParts(
     decals.map((decal) => ({ patch: decal.patch, uv: decalUv(decal) })),
     space,
@@ -216,4 +230,3 @@ export function facePart(decals: readonly Decal[], space: FileSpace, material: n
     [...origin],
   );
 }
-

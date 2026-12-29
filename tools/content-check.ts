@@ -1,6 +1,7 @@
 /**
  * `npm run content:check`: validates all authored data and the look recipes that belong to it.
  *   --texts-only      do not ask for look recipes
+ *   --complete        a missing look recipe is an error. Releases use this; until then the backlog keeps track of them
  *   --all-files       also read globe and festival files that are not listed in an index.ts yet
  *   --only=<word>     show only problems whose place contains this word
  *   --language=es     check the texts of another language: nothing missing, lengths, words
@@ -35,21 +36,19 @@ const problems = validateContent(raw, language);
 if (texts)
   for (const where of missingTexts(authored, texts))
     problems.push({ level: 'error', where: `${language} ${where}`, message: 'has no translation' });
+const level = process.argv.includes('--complete') ? 'error' : 'warning';
 const missing = (kind: string, ids: string[]): void => {
   for (const id of ids)
     if (!existsSync(`${root}looks/${kind}/${id}.json`))
-      problems.push({ level: 'error', where: `look ${kind}/${id}`, message: 'has no recipe yet' });
+      problems.push({ level, where: `look ${kind}/${id}`, message: 'has no recipe yet' });
 };
 if (!process.argv.includes('--texts-only') && !texts) {
   missing(
     'creatures',
     raw.species.map((s) => s.id),
   );
+  // clothes need no recipe: the app draws them, and its test keeper.test.ts makes sure of it
   missing('props', [...new Set(raw.realms.flatMap((r) => r.props.map((p) => p.id)))]);
-  missing(
-    'avatar',
-    raw.cosmetics.flatMap((c) => (c.style.model ? [c.style.model] : [])),
-  );
 }
 
 const words = only

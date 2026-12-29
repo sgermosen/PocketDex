@@ -36,7 +36,13 @@ export function createTrail(size: number, { stride, aside, seconds }: TrailRules
       // somebody who was carried by the map leaves no marks
       if (way > stride * 6) return;
       const side = n % 2 ? 1 : -1;
-      marks[n % size] = { x: x + (dz / way) * aside * side, z: z - (dx / way) * aside * side, yaw: (Math.atan2(dx, dz) * 180) / Math.PI, born: time, n };
+      marks[n % size] = {
+        x: x + (dz / way) * aside * side,
+        z: z - (dx / way) * aside * side,
+        yaw: (Math.atan2(dx, dz) * 180) / Math.PI,
+        born: time,
+        n,
+      };
       n++;
     },
     /** How big number i is right now, 0 to 1. */

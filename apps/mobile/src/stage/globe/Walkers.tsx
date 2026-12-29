@@ -43,7 +43,15 @@ export function KeeperOutside({ look, follower, ground }: { look: KeeperLook; fo
   return <Figure keeper={look} height={KEEPER_M} at={start} ground={ground} lead={lead} grow={markerSize} />;
 }
 
-export function Buddy({ creature, walker, ground }: { creature: StageCreature; walker: RefObject<Readonly<Walk>>; ground: Ground }) {
+export function Buddy({
+  creature,
+  walker,
+  ground,
+}: {
+  creature: StageCreature;
+  walker: RefObject<Readonly<Walk>>;
+  ground: Ground;
+}) {
   const [start] = useState<Pose2>(() => {
     const { x, z, yaw } = walker.current;
     return { x: x + 2, z: z + 1.6, yaw };
@@ -57,8 +65,10 @@ export function Buddy({ creature, walker, ground }: { creature: StageCreature; w
     const { now } = follower;
     const [dx, dz] = [x - now.x, z - now.z];
     const away = Math.hypot(dx, dz);
-    if (away > LEASH_M || (now.walking && away > BESIDE_M)) goal.current = { x: x - (dx / away) * BESIDE_M, z: z - (dz / away) * BESIDE_M };
-    else if (away < 1.3 && !now.walking) goal.current = { x: x - (dx / (away || 1)) * BESIDE_M, z: z - (dz / (away || 1)) * BESIDE_M };
+    if (away > LEASH_M || (now.walking && away > BESIDE_M))
+      goal.current = { x: x - (dx / away) * BESIDE_M, z: z - (dz / away) * BESIDE_M };
+    else if (away < 1.3 && !now.walking)
+      goal.current = { x: x - (dx / (away || 1)) * BESIDE_M, z: z - (dz / (away || 1)) * BESIDE_M };
     return follower.step(goal.current, (Math.atan2(dx, dz) * 180) / Math.PI, dt);
   };
   const drive = (_pilot: unknown, dt: number, _time: number, actor: Actor | null): void => {
@@ -69,7 +79,16 @@ export function Buddy({ creature, walker, ground }: { creature: StageCreature; w
     if (dice() < 0.4) actor?.hop();
     else actor?.once(dice() < 0.5 ? 'happy' : 'wave');
   };
-  return <Figure creature={creature} height={BUDDY_M * stageHeight(creature)} at={start} ground={ground} lead={lead} drive={drive} />;
+  return (
+    <Figure
+      creature={creature}
+      height={BUDDY_M * stageHeight(creature)}
+      at={start}
+      ground={ground}
+      lead={lead}
+      drive={drive}
+    />
+  );
 }
 
 const DOTS = 34;
@@ -97,14 +116,25 @@ export function Way({ ground, color }: { ground: Ground; color: string }) {
         const dot = dots.current[i];
         if (!dot) return null;
         const last = i === dots.current.length - 1;
-        return { at: [dot.x, ground(dot.x, -dot.y) + 0.09, -dot.y], width: (last ? 1.5 : 0.75) * (1 + 0.14 * Math.sin(time * 5 - i * 0.7)) };
+        return {
+          at: [dot.x, ground(dot.x, -dot.y) + 0.09, -dot.y],
+          width: (last ? 1.5 : 0.75) * (1 + 0.14 * Math.sin(time * 5 - i * 0.7)),
+        };
       }}
     />
   );
 }
 
 /** Light of the lantern in the keeper's hand. It moves a few times a second: a soft light has no edge that could jump. */
-export function LanternLight({ walker, ground, strength }: { walker: RefObject<Readonly<Walk>>; ground: Ground; strength: number }) {
+export function LanternLight({
+  walker,
+  ground,
+  strength,
+}: {
+  walker: RefObject<Readonly<Walk>>;
+  ground: Ground;
+  strength: number;
+}) {
   const [at, setAt] = useState<[number, number, number]>([0, 3, 0]);
   useEffect(() => {
     let next = 0;
@@ -115,5 +145,14 @@ export function LanternLight({ walker, ground, strength }: { walker: RefObject<R
       setAt((old) => (Math.hypot(old[0] - x, old[2] - z) < 0.12 ? old : [x, ground(x, z) + 2.6, z]));
     });
   }, [walker, ground]);
-  return <ViroOmniLight position={at} color="#ffa552" intensity={strength} attenuationStartDistance={3} attenuationEndDistance={24} influenceBitMask={LAMPS} />;
+  return (
+    <ViroOmniLight
+      position={at}
+      color="#ffa552"
+      intensity={strength}
+      attenuationStartDistance={3}
+      attenuationEndDistance={24}
+      influenceBitMask={LAMPS}
+    />
+  );
 }

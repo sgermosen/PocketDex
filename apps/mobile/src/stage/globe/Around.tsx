@@ -27,7 +27,14 @@ export function Edge({ radiusM, walker }: { radiusM: number; walker: RefObject<R
       }),
     [close, radiusM, walker],
   );
-  return close ? <Made name={`edge-${Math.round(radiusM)}`} build={() => writeGlb(edge(radiusM).document('edge'))} material="dome" shadow={false} /> : null;
+  return close ? (
+    <Made
+      name={`edge-${Math.round(radiusM)}`}
+      build={() => writeGlb(edge(radiusM).document('edge'))}
+      material="dome"
+      shadow={false}
+    />
+  ) : null;
 }
 
 /** The whole snow globe. Unit of its parts: the radius of the glass. */
@@ -39,7 +46,16 @@ export function SnowGlobe({ radiusM, accent }: { radiusM: number; accent: string
     <ViroNode visible={far} scale={[glass, glass, glass]}>
       <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
       <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-      <ViroSphere radius={1} widthSegmentCount={72} heightSegmentCount={44} materials={[engineName('glass')]} opacity={0.98} renderingOrder={20} shadowCastingBitMask={0} ignoreEventHandling />
+      <ViroSphere
+        radius={1}
+        widthSegmentCount={72}
+        heightSegmentCount={44}
+        materials={[engineName('glass')]}
+        opacity={0.98}
+        renderingOrder={20}
+        shadowCastingBitMask={0}
+        ignoreEventHandling
+      />
     </ViroNode>
   );
 }

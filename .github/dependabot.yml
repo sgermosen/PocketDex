@@ -6,9 +6,11 @@ updates:
     open-pull-requests-limit: 5
     groups:
       expo:
-        patterns: ['expo*', '@expo*', 'react', 'react-dom', 'react-native*', '@reactvision/*', '@shopify/react-native-skia']
+        patterns:
+          ["expo*", "@expo*", "react", "react-dom", "react-native*", "@reactvision/*", "@shopify/react-native-skia"]
       tools:
-        patterns: ['vitest', 'vite', '@vitejs/*', '@biomejs/*', 'typescript', 'tsx', 'esbuild', '@playwright/*', '@types/*']
+        patterns:
+          ["vitest", "vite", "@vitejs/*", "@biomejs/*", "typescript", "tsx", "esbuild", "@playwright/*", "@types/*"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

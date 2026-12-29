@@ -1,10 +1,10 @@
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
-import { type Kind, KINDS } from './look/types.ts';
+import { KINDS, type Kind } from './look/types.ts';
 import { build } from './node/build.ts';
 import { preview } from './node/preview.ts';
-import { writeReference } from './node/reference.ts';
 import { tidyRecipe } from './node/recipes.ts';
+import { writeReference } from './node/reference.ts';
 import { drawVocabulary, writeVocabulary } from './node/vocabulary.ts';
 
 const HELP = `The creature factory turns recipes (JSON) into animated 3D models.

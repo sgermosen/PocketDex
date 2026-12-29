@@ -114,7 +114,7 @@ export function fluff(s: FluffSpec, quality: number): Patch {
     return [Math.cos(a) * r, y, Math.sin(a) * r, 0.8 + random() * 0.45];
   });
   const angular = (s.width ?? 1.9) / Math.sqrt(n);
-  patch.map((x, y, z, out) => {
+  patch.eachPoint((x, y, z, out) => {
     let best = 0;
     for (const b of bumps) {
       const distance = (2 * (1 - (x * b[0] + y * b[1] + z * b[2]))) / (angular * angular * b[3]);
@@ -149,7 +149,8 @@ export interface LatheSpec {
 export function lathe(given: LatheSpec, quality: number): Patch {
   const s = runsDown(given.prof) ? { ...given, prof: given.prof.slice().reverse() } : given;
   // [width, depth], or one factor for each axis
-  const [sx, , sz] = Array.isArray(s.stretch) && s.stretch.length === 2 ? [s.stretch[0], 1, s.stretch[1]] : vec3(s.stretch, 1);
+  const [sx, , sz] =
+    Array.isArray(s.stretch) && s.stretch.length === 2 ? [s.stretch[0], 1, s.stretch[1]] : vec3(s.stretch, 1);
   const widest = Math.max(...s.prof.map((p) => p[0]));
   const q = tuneQuality(quality, widest * Math.max(sx, sz));
   let rows = s.smooth ? splineRows(s, q) : cornerRows(s, q, widest);

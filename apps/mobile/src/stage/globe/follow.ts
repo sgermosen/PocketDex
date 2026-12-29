@@ -49,7 +49,8 @@ export function createFollower(start: { x: number; z: number; yaw: number }, laz
       now.speed = Math.hypot(vx, vz);
       slow = now.speed < STOPS ? slow + dt : 0;
       now.walking = now.walking ? slow < RESTS_S : now.speed > STARTS;
-      const wanted = now.walking && now.speed > STOPS ? (Math.atan2(vx, vz) * 180) / Math.PI : now.walking ? now.yaw : looks;
+      const wanted =
+        now.walking && now.speed > STOPS ? (Math.atan2(vx, vz) * 180) / Math.PI : now.walking ? now.yaw : looks;
       now.yaw += clamp(turnBetween(now.yaw, wanted) * ease(0.13, dt), -420 * dt, 420 * dt);
       return now;
     },

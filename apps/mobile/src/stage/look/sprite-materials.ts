@@ -17,7 +17,8 @@ export const spriteFile = (name: SpriteName): Promise<AssetSource> =>
   });
 
 type Files = Partial<Record<SpriteName, AssetSource>>;
-const read = (names: readonly SpriteName[]): Files | null => (names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null);
+const read = (names: readonly SpriteName[]): Files | null =>
+  names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null;
 
 /** null until the pictures are there, which takes a few milliseconds once in the life of the app. */
 export function useSprites(names: readonly SpriteName[]): Files | null {

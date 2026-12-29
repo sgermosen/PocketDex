@@ -23,7 +23,16 @@ export interface ModelProps {
 }
 const LOOP = { run: true, loop: true } as const;
 
-export function Model({ source, material = 'world', node, clip, shadow = true, waits = true, onReady, onFail }: ModelProps) {
+export function Model({
+  source,
+  material = 'world',
+  node,
+  clip,
+  shadow = true,
+  waits = true,
+  onReady,
+  onFail,
+}: ModelProps) {
   const [loaded, setLoaded] = useState(false);
   const done = useRef<(() => void) | null>(null);
   const finished = useRef(false);

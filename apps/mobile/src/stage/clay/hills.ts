@@ -19,7 +19,17 @@ export function hills(theme: RealmTheme, key: string, near = 9): Modeller {
       const top = tall * (0.62 + dice() * 0.5) + 0.45;
       const at: V3 = [Math.sin(angle) * away, -0.45, Math.cos(angle) * away];
       const base = [theme.ground, theme.groundAlt, theme.sky[0]][row] ?? theme.ground;
-      kit.ball([wide, top, wide * 0.72], { at, turn: [0, (angle * 180) / Math.PI, 0], finish: 'cloth', shade: 0, color: (p) => blend(base, theme.fog, mix(0.12, 0.5, row / 2) + 0.3 * smooth(top * 0.5, -0.3, p[1])) }, 14);
+      kit.ball(
+        [wide, top, wide * 0.72],
+        {
+          at,
+          turn: [0, (angle * 180) / Math.PI, 0],
+          finish: 'cloth',
+          shade: 0,
+          color: (p) => blend(base, theme.fog, mix(0.12, 0.5, row / 2) + 0.3 * smooth(top * 0.5, -0.3, p[1])),
+        },
+        14,
+      );
     }
   }
   return kit;

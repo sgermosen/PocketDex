@@ -6,7 +6,18 @@ import { clamp, smooth } from '../math.ts';
 import type { Build } from './build.ts';
 
 /** Numbers of the joints, in the order of the skeleton. */
-export const J = { root: 0, body: 1, head: 2, armL: 3, armR: 4, legL: 5, legR: 6, eyes: 7, lamp: 8, wheels: 9 } as const;
+export const J = {
+  root: 0,
+  body: 1,
+  head: 2,
+  armL: 3,
+  armR: 4,
+  legL: 5,
+  legR: 6,
+  eyes: 7,
+  lamp: 8,
+  wheels: 9,
+} as const;
 
 export function skeletonOf(b: Build): Joint[] {
   return [
@@ -54,11 +65,17 @@ const RAD = Math.PI / 180;
 function quat(x: number, y: number, z: number): Quat {
   const [a, b, c] = [(x * RAD) / 2, (y * RAD) / 2, (z * RAD) / 2];
   const [sx, cx, sy, cy, sz, cz] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b), Math.sin(c), Math.cos(c)];
-  return [cy * sx * cz + sy * cx * sz, sy * cx * cz - cy * sx * sz, cy * cx * sz - sy * sx * cz, cy * cx * cz + sy * sx * sz];
+  return [
+    cy * sx * cz + sy * cx * sz,
+    sy * cx * cz - cy * sx * sz,
+    cy * cx * sz - sy * sx * cz,
+    cy * cx * cz + sy * sx * sz,
+  ];
 }
 const swing = (t: number, times: number, phase = 0): number => Math.sin((t * times + phase) * Math.PI * 2);
 /** 0 -> 1 -> 0 between two moments. */
-const during = (t: number, from: number, to: number, soft = 0.12): number => smooth(from, from + soft, t) * (1 - smooth(to - soft, to, t));
+const during = (t: number, from: number, to: number, soft = 0.12): number =>
+  smooth(from, from + soft, t) * (1 - smooth(to - soft, to, t));
 const blink = (t: number, ...at: number[]): number => (at.some((when) => t >= when && t < when + 0.05) ? 0.08 : 1);
 const hop = (t: number): number => {
   const x = clamp(t, 0, 1);
@@ -77,43 +94,123 @@ const STANDING: Record<string, Clip> = {
   idle: {
     seconds: 4,
     rate: 8,
-    move: (t) => ({ stretch: swing(t, 2) * 0.012, lean: swing(t, 1) * 1.2, tilt: swing(t, 1, 0.1) * 2.5, look: 9 * during(t, 0.2, 0.55) - 7 * during(t, 0.6, 0.9), liftL: 7 + swing(t, 2) * 2, liftR: 7 + swing(t, 2) * 2, swingR: 10, eyes: blink(t, 0.28, 0.66) }),
+    move: (t) => ({
+      stretch: swing(t, 2) * 0.012,
+      lean: swing(t, 1) * 1.2,
+      tilt: swing(t, 1, 0.1) * 2.5,
+      look: 9 * during(t, 0.2, 0.55) - 7 * during(t, 0.6, 0.9),
+      liftL: 7 + swing(t, 2) * 2,
+      liftR: 7 + swing(t, 2) * 2,
+      swingR: 10,
+      eyes: blink(t, 0.28, 0.66),
+    }),
   },
   walk: {
     seconds: 0.72,
     rate: 16,
-    move: (t) => ({ y: Math.abs(swing(t, 1)) * 0.028, lean: swing(t, 1) * 3.2, bend: 5, look: swing(t, 1) * 3, nod: -3 + swing(t, 2) * 1.5, stepL: swing(t, 1) * 40, stepR: -swing(t, 1) * 40, swingL: -swing(t, 1) * 38, swingR: 14 + swing(t, 1) * 16, liftL: 9, liftR: 12 }),
+    move: (t) => ({
+      y: Math.abs(swing(t, 1)) * 0.028,
+      lean: swing(t, 1) * 3.2,
+      bend: 5,
+      look: swing(t, 1) * 3,
+      nod: -3 + swing(t, 2) * 1.5,
+      stepL: swing(t, 1) * 40,
+      stepR: -swing(t, 1) * 40,
+      swingL: -swing(t, 1) * 38,
+      swingR: 14 + swing(t, 1) * 16,
+      liftL: 9,
+      liftR: 12,
+    }),
   },
   happy: {
     seconds: 1.2,
     rate: 16,
     move: (t) => {
       const jump = hop((t * 2) % 1);
-      return { y: jump * 0.13, stretch: jump * 0.05 - 0.05 * during((t * 2) % 1, 0, 0.2, 0.1), liftL: 128 + swing(t, 2) * 18, liftR: 96 + swing(t, 2) * 14, nod: -8, tilt: swing(t, 1) * 7, stepL: jump * 16, stepR: -jump * 14, eyes: 0.35 };
+      return {
+        y: jump * 0.13,
+        stretch: jump * 0.05 - 0.05 * during((t * 2) % 1, 0, 0.2, 0.1),
+        liftL: 128 + swing(t, 2) * 18,
+        liftR: 96 + swing(t, 2) * 14,
+        nod: -8,
+        tilt: swing(t, 1) * 7,
+        stepL: jump * 16,
+        stepR: -jump * 14,
+        eyes: 0.35,
+      };
     },
   },
   wave: {
     seconds: 1.6,
     rate: 14,
-    move: (t) => ({ lean: 2, tilt: 6 + swing(t, 1) * 2, liftL: 142 + swing(t, 3) * 17, liftR: 8, swingR: 10, nod: -4, eyes: blink(t, 0.5) }),
+    move: (t) => ({
+      lean: 2,
+      tilt: 6 + swing(t, 1) * 2,
+      liftL: 142 + swing(t, 3) * 17,
+      liftR: 8,
+      swingR: 10,
+      nod: -4,
+      eyes: blink(t, 0.5),
+    }),
   },
   talk: {
     seconds: 1.6,
     rate: 12,
-    move: (t) => ({ nod: swing(t, 2) * 5, tilt: swing(t, 1) * 5, swingL: 46 + swing(t, 2) * 16, liftL: 22, swingR: 12, liftR: 8, stretch: swing(t, 4) * 0.01, eyes: blink(t, 0.35) }),
+    move: (t) => ({
+      nod: swing(t, 2) * 5,
+      tilt: swing(t, 1) * 5,
+      swingL: 46 + swing(t, 2) * 16,
+      liftL: 22,
+      swingR: 12,
+      liftR: 8,
+      stretch: swing(t, 4) * 0.01,
+      eyes: blink(t, 0.35),
+    }),
   },
   trick: {
     seconds: 1.4,
     rate: 16,
-    move: (t) => ({ y: hop(clamp((t - 0.12) / 0.72, 0, 1)) * 0.2, spin: 360 * smooth(0.1, 0.84, t), liftL: 110 * during(t, 0.05, 1, 0.2), liftR: 90 * during(t, 0.05, 1, 0.2), stretch: 0.07 * during(t, 0.15, 0.7) - 0.09 * during(t, 0.8, 1, 0.08) - 0.07 * during(t, 0, 0.16, 0.06), eyes: 0.35 }),
+    move: (t) => ({
+      y: hop(clamp((t - 0.12) / 0.72, 0, 1)) * 0.2,
+      spin: 360 * smooth(0.1, 0.84, t),
+      liftL: 110 * during(t, 0.05, 1, 0.2),
+      liftR: 90 * during(t, 0.05, 1, 0.2),
+      stretch: 0.07 * during(t, 0.15, 0.7) - 0.09 * during(t, 0.8, 1, 0.08) - 0.07 * during(t, 0, 0.16, 0.06),
+      eyes: 0.35,
+    }),
   },
-  misted: { seconds: 3, rate: 6, move: (t) => ({ nod: 14 + swing(t, 1) * 2, tilt: swing(t, 1) * 2, swingL: 30, swingR: 30, liftL: 4, liftR: 4, stretch: -0.015 + swing(t, 1) * 0.008, eyes: blink(t, 0.6) }) },
-  sleep: { seconds: 4, rate: 5, move: (t) => ({ ...SITTING, nod: 22 + swing(t, 1) * 3, tilt: 8, stretch: swing(t, 1) * 0.02, eyes: 0.06 }) },
+  misted: {
+    seconds: 3,
+    rate: 6,
+    move: (t) => ({
+      nod: 14 + swing(t, 1) * 2,
+      tilt: swing(t, 1) * 2,
+      swingL: 30,
+      swingR: 30,
+      liftL: 4,
+      liftR: 4,
+      stretch: -0.015 + swing(t, 1) * 0.008,
+      eyes: blink(t, 0.6),
+    }),
+  },
+  sleep: {
+    seconds: 4,
+    rate: 5,
+    move: (t) => ({ ...SITTING, nod: 22 + swing(t, 1) * 3, tilt: 8, stretch: swing(t, 1) * 0.02, eyes: 0.06 }),
+  },
   /** Beside the fire. */
   sit: {
     seconds: 4,
     rate: 8,
-    move: (t) => ({ ...SITTING, stretch: swing(t, 2) * 0.012, tilt: swing(t, 1) * 4, look: 14 * during(t, 0.1, 0.45) - 14 * during(t, 0.55, 0.9), swingL: 48 + swing(t, 1) * 4, swingR: 40, eyes: blink(t, 0.3, 0.72) }),
+    move: (t) => ({
+      ...SITTING,
+      stretch: swing(t, 2) * 0.012,
+      tilt: swing(t, 1) * 4,
+      look: 14 * during(t, 0.1, 0.45) - 14 * during(t, 0.55, 0.9),
+      swingL: 48 + swing(t, 1) * 4,
+      swingR: 40,
+      eyes: blink(t, 0.3, 0.72),
+    }),
   },
 };
 const SITTING: Pose = { y: -1, stepL: -84, stepR: -80, swingL: 46, swingR: 40, liftL: 10, liftR: 10 };
@@ -124,12 +221,29 @@ const LEGS: Pose = { stepL: 0, stepR: 0 };
 const ROLLING: Record<string, Clip> = Object.fromEntries(
   Object.entries(STANDING).map(([name, clip]): [string, Clip] => {
     const own: Partial<Record<string, Move>> = {
-      walk: (t) => ({ bend: 7 + swing(t, 1) * 5, nod: -4 + swing(t, 1) * 2, swingL: 8 + swing(t, 1) * 40, swingR: 8 + swing(t, 1) * 40, liftL: 16, liftR: 16, roll: t * 72 }),
+      walk: (t) => ({
+        bend: 7 + swing(t, 1) * 5,
+        nod: -4 + swing(t, 1) * 2,
+        swingL: 8 + swing(t, 1) * 40,
+        swingR: 8 + swing(t, 1) * 40,
+        liftL: 16,
+        liftR: 16,
+        roll: t * 72,
+      }),
       happy: (t) => ({ ...clip.move(t), y: hop((t * 2) % 1) * 0.05 }),
-      trick: (t) => ({ spin: 360 * smooth(0.05, 0.92, t), liftL: 120 * during(t, 0.05, 1, 0.2), liftR: 100 * during(t, 0.05, 1, 0.2), roll: 360 * smooth(0.05, 0.92, t), eyes: 0.35 }),
+      trick: (t) => ({
+        spin: 360 * smooth(0.05, 0.92, t),
+        liftL: 120 * during(t, 0.05, 1, 0.2),
+        liftR: 100 * during(t, 0.05, 1, 0.2),
+        roll: 360 * smooth(0.05, 0.92, t),
+        eyes: 0.35,
+      }),
     };
     const move = own[name] ?? clip.move;
-    return [name, { ...clip, move: (t) => ({ ...move(t), ...LEGS, ...(name === 'sleep' || name === 'sit' ? { y: 0 } : {}) }) }];
+    return [
+      name,
+      { ...clip, move: (t) => ({ ...move(t), ...LEGS, ...(name === 'sleep' || name === 'sit' ? { y: 0 } : {}) }) },
+    ];
   }),
 );
 
@@ -145,7 +259,17 @@ export function clipsOf(b: Build): GlbAnimation[] {
     const count = Math.round(seconds * rate);
     const times = Float32Array.from({ length: count + 1 }, (_, i) => (i / count) * seconds);
     const poses = Array.from({ length: count + 1 }, (_, i) => move(i / count));
-    const channel = (joint: number, path: 'rotation' | 'translation' | 'scale', of: (pose: Pose, i: number) => number[]) => ({ node: joint + 1, path, times, values: new Float32Array(poses.flatMap(of)), interpolation: 'LINEAR' as const });
+    const channel = (
+      joint: number,
+      path: 'rotation' | 'translation' | 'scale',
+      of: (pose: Pose, i: number) => number[],
+    ) => ({
+      node: joint + 1,
+      path,
+      times,
+      values: new Float32Array(poses.flatMap(of)),
+      interpolation: 'LINEAR' as const,
+    });
     const [body, root] = [rest(J.body), rest(J.root)];
     // sitting down: the hips come down to the seat
     const drop = (y: number): number => (y === -1 ? b.seat - b.hip : y);
@@ -171,4 +295,6 @@ export function clipsOf(b: Build): GlbAnimation[] {
   });
 }
 /** Seconds of every clip. */
-export const CLIP_SECONDS: Record<string, number> = Object.fromEntries(Object.entries(STANDING).map(([name, clip]) => [name, clip.seconds]));
+export const CLIP_SECONDS: Record<string, number> = Object.fromEntries(
+  Object.entries(STANDING).map(([name, clip]) => [name, clip.seconds]),
+);

@@ -44,7 +44,13 @@ export function dress(body: GlbDocument, parts: GlbDocument[]): GlbDocument {
     out.materials.push(
       ...part.materials.map((m) => {
         const copy = { ...m };
-        for (const key of ['baseColorTexture', 'metallicRoughnessTexture', 'normalTexture', 'occlusionTexture', 'emissiveTexture'] as const) {
+        for (const key of [
+          'baseColorTexture',
+          'metallicRoughnessTexture',
+          'normalTexture',
+          'occlusionTexture',
+          'emissiveTexture',
+        ] as const) {
           const moved = shift(m[key]);
           if (moved !== undefined) copy[key] = moved;
         }
@@ -54,7 +60,10 @@ export function dress(body: GlbDocument, parts: GlbDocument[]): GlbDocument {
     for (const node of part.nodes) {
       if (node.mesh === undefined) continue;
       const mesh = part.meshes[node.mesh]!;
-      const moved: GlbMesh = { name: mesh.name, parts: mesh.parts.map((p) => ({ ...p, material: p.material + materialAt })) };
+      const moved: GlbMesh = {
+        name: mesh.name,
+        parts: mesh.parts.map((p) => ({ ...p, material: p.material + materialAt })),
+      };
       out.meshes.push(moved);
       let skin: number | undefined;
       if (node.skin !== undefined) {

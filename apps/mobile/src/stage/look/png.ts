@@ -68,7 +68,8 @@ function squeeze(bytes: Uint8Array): Uint8Array {
 /** pixels = RGBA, 8 bits each, top row first. */
 export function encodePng(width: number, height: number, pixels: Uint8Array): Uint8Array {
   const rows = new Uint8Array(height * (width * 4 + 1));
-  for (let y = 0; y < height; y++) rows.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
+  for (let y = 0; y < height; y++)
+    rows.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
   const packed = squeeze(rows);
   const data = new Uint8Array(packed.length + 6);
   data.set([0x78, 0x01]);

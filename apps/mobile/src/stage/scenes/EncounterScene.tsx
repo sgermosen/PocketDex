@@ -8,8 +8,8 @@ import type { Pose2 } from '../actors/pilot.ts';
 import { rig } from '../camera/rig.ts';
 import { burst } from '../effects/Effects.tsx';
 import { createHeroLight } from '../effects/hero-light.ts';
-import { Mist, NO_MIST } from '../effects/Mist.tsx';
 import type { MistState } from '../effects/Mist.tsx';
+import { Mist, NO_MIST } from '../effects/Mist.tsx';
 import type { RibbonRun } from '../effects/Ribbon.tsx';
 import { Ribbon } from '../effects/Ribbon.tsx';
 import { charmRecipe, elementLight, HEARTS, MIST_PUFF, TRUE_COLOURS } from '../effects/recipes.ts';
@@ -39,7 +39,10 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
   const theme = themeOf(scene.realm);
   const height = stageHeight(creature);
   const distance = useFit(1.35 * height, 1.45 * height, 36, 0.8);
-  useShot({ target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance, fov: 36 }, { yaw: 40, pitch: [4, 30], zoom: [0.72, 1.25] });
+  useShot(
+    { target: [0, height * 0.54, 0], yaw: 0, pitch: 9, distance, fov: 36 },
+    { yaw: 40, pitch: [4, 30], zoom: [0.72, 1.25] },
+  );
   const clear = Math.round(distance + 1.5);
   const mood = useMemo(() => miniature(theme, scene.realm, { clear }), [theme, scene.realm, clear]);
 
@@ -126,7 +129,14 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
       {realm ? <Scenery realm={realm} layout="encounter" /> : null}
       {gone ? null : (
         <ViroNode>
-          <Figure creature={creature} height={height} at={HOME} speed={1.15} material="heroA" clip={creature.clip ?? (mist > 0.02 && !free.current ? 'misted' : 'idle')} />
+          <Figure
+            creature={creature}
+            height={height}
+            at={HOME}
+            speed={1.15}
+            material="heroA"
+            clip={creature.clip ?? (mist > 0.02 && !free.current ? 'misted' : 'idle')}
+          />
           <Mist state={veil} height={height} shell="mistA" hero="heroA" covered={mist > 0.3 && !free.current} />
         </ViroNode>
       )}

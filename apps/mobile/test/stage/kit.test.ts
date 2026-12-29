@@ -10,7 +10,9 @@ function volume(kit: Modeller): number {
   let sum = 0;
   for (let i = 0; i < part.indices.length; i += 3) {
     const [a, b, c] = [p(part.indices[i]!), p(part.indices[i + 1]!), p(part.indices[i + 2]!)];
-    sum += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    sum +=
+      (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) /
+      6;
   }
   return sum;
 }
@@ -42,15 +44,65 @@ describe('modelling kit', () => {
   it('makes closed shapes that look outwards', () => {
     expect(volume(modeller().ball(1, look, 24))).toBeCloseTo((4 / 3) * Math.PI, 1);
     expect(volume(modeller().box([2, 1, 3], 0.05, look))).toBeCloseTo(6, 1);
-    expect(volume(modeller().lathe([[0, 0], [1, 0], [1, 2], [0, 2]], look, 48))).toBeCloseTo(Math.PI * 2, 1);
-    expect(volume(modeller().tube([[0, 0, 0], [0, 0, 1], [0, 0, 2]], 0.5, look, 32))).toBeGreaterThan(0);
+    expect(
+      volume(
+        modeller().lathe(
+          [
+            [0, 0],
+            [1, 0],
+            [1, 2],
+            [0, 2],
+          ],
+          look,
+          48,
+        ),
+      ),
+    ).toBeCloseTo(Math.PI * 2, 1);
+    expect(
+      volume(
+        modeller().tube(
+          [
+            [0, 0, 0],
+            [0, 0, 1],
+            [0, 0, 2],
+          ],
+          0.5,
+          look,
+          32,
+        ),
+      ),
+    ).toBeGreaterThan(0);
   });
 
   it('gives every corner a normal on the outside', () => {
     expect(agreement(modeller().ball([1, 0.5, 2], look))).toBe(1);
     expect(agreement(modeller().box([1, 1, 1], 0.2, look))).toBe(1);
-    expect(agreement(modeller().lathe(soften([[0, 0], [1, 0], [0.6, 1], [0, 1.2]]), look))).toBeGreaterThan(0.99);
-    expect(agreement(modeller().tube(curve([[0, 0, 0], [0.5, 1, 0], [0, 2, 1]]), 0.2, look))).toBeGreaterThan(0.99);
+    expect(
+      agreement(
+        modeller().lathe(
+          soften([
+            [0, 0],
+            [1, 0],
+            [0.6, 1],
+            [0, 1.2],
+          ]),
+          look,
+        ),
+      ),
+    ).toBeGreaterThan(0.99);
+    expect(
+      agreement(
+        modeller().tube(
+          curve([
+            [0, 0, 0],
+            [0.5, 1, 0],
+            [0, 2, 1],
+          ]),
+          0.2,
+          look,
+        ),
+      ),
+    ).toBeGreaterThan(0.99);
     expect(agreement(modeller().land(3, (x, z) => 0.2 * Math.sin(x) * Math.cos(z), look))).toBe(1);
   });
 

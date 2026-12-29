@@ -91,7 +91,11 @@ function overTheEdge(face: readonly { role: string; patch: Patch }[]): Problem[]
       on += a;
     });
     return on < all * 0.9
-      ? [warning(`the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`)]
+      ? [
+          warning(
+            `the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`,
+          ),
+        ]
       : [];
   });
 }
@@ -176,13 +180,15 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
     const far = Math.min(
       ...own.map(({ patch }) => {
         const box = patch.bounds();
-        return Math.hypot(
-          ...[0, 1, 2].map((k) => Math.max(box[k] - bone.pivot[k], 0, bone.pivot[k] - box[k + 3])),
-        );
+        return Math.hypot(...[0, 1, 2].map((k) => Math.max(box[k] - bone.pivot[k], 0, bone.pivot[k] - box[k + 3])));
       }),
     );
     return far > 0.15
-      ? [warning(`"${bone.name}" moves around a point ${far.toFixed(2)} away from it: place it with "at" or set "pivot"`)]
+      ? [
+          warning(
+            `"${bone.name}" moves around a point ${far.toFixed(2)} away from it: place it with "at" or set "pivot"`,
+          ),
+        ]
       : [];
   });
 }

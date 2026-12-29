@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { ModelInfo } from '../export/info.ts';
-import { type Kind, KINDS } from '../look/types.ts';
+import { KINDS, type Kind } from '../look/types.ts';
 import { sha256 } from './hash.ts';
 import { OUTPUT } from './paths.ts';
 import { type AssetKey, assetKey } from './signing.ts';
@@ -63,7 +63,10 @@ export function writeOutput(file: string, data: string | Uint8Array): FileEntry 
   return { file, sha256: sha256(data), bytes: Buffer.byteLength(data) };
 }
 
-export function writeIndex(entries: Iterable<AssetEntry>, { publicKey }: Pick<AssetKey, 'publicKey'> = assetKey()): AssetEntry[] {
+export function writeIndex(
+  entries: Iterable<AssetEntry>,
+  { publicKey }: Pick<AssetKey, 'publicKey'> = assetKey(),
+): AssetEntry[] {
   const order = (e: AssetEntry) => `${KINDS.indexOf(e.kind)} ${e.id}`;
   const assets = [...entries].sort((a, b) => (order(a) < order(b) ? -1 : 1));
   writeOutput('index.json', `${JSON.stringify({ key: publicKey, assets } satisfies AssetIndex, null, 1)}\n`);
@@ -75,6 +78,7 @@ export function tidyOutput(entries: readonly AssetEntry[]): void {
   const wanted = new Set(entries.flatMap(({ file, picture, mist }) => [file, picture?.file, mist?.file]));
   for (const kind of KINDS) {
     if (!existsSync(OUTPUT + kind)) continue;
-    for (const name of readdirSync(OUTPUT + kind)) if (!wanted.has(`${kind}/${name}`)) rmSync(`${OUTPUT}${kind}/${name}`);
+    for (const name of readdirSync(OUTPUT + kind))
+      if (!wanted.has(`${kind}/${name}`)) rmSync(`${OUTPUT}${kind}/${name}`);
   }
 }

@@ -40,7 +40,12 @@ const FIRST: Record<Uniform, Vec4> = {
 type Definition = Record<string, unknown>;
 const PBR: Definition = { lightingModel: 'PBR' };
 const LAMP: ShaderPieces = { surface: shaders.lampSurface, fragment: shaders.fogFragment };
-const THROUGH: Definition = { lightingModel: 'Constant', blendMode: 'Alpha', writesToDepthBuffer: false, diffuseColor: '#ffffff' };
+const THROUGH: Definition = {
+  lightingModel: 'Constant',
+  blendMode: 'Alpha',
+  writesToDepthBuffer: false,
+  diffuseColor: '#ffffff',
+};
 const HERO: ShaderPieces = { surface: shaders.heroSurface, fragment: shaders.heroFragment };
 const MIST: ShaderPieces = { fragment: shaders.mistFragment };
 const HERO_LOOK: Definition = { ...PBR, bloomThreshold: 1.5 };
@@ -49,7 +54,10 @@ const HERO_LOOK: Definition = { ...PBR, bloomThreshold: 1.5 };
 const TABLE = {
   world: [PBR, { surface: shaders.holeSurface, fragment: shaders.landFragment }],
   creature: [PBR, { fragment: shaders.creatureFragment }],
-  prismatic: [{ ...PBR, bloomThreshold: 1.5 }, { surface: shaders.prismaticSurface, fragment: shaders.prismaticFragment }],
+  prismatic: [
+    { ...PBR, bloomThreshold: 1.5 },
+    { surface: shaders.prismaticSurface, fragment: shaders.prismaticFragment },
+  ],
   veiled: [PBR, { surface: shaders.veiledSurface, fragment: shaders.veiledFragment }],
   heroA: [HERO_LOOK, HERO],
   heroB: [HERO_LOOK, HERO],
@@ -63,7 +71,10 @@ const TABLE = {
   ribbon: [{ ...THROUGH, blendMode: 'Add', cullMode: 'None', bloomThreshold: 0.5 }, { surface: shaders.ribbonSurface }],
   glass: [THROUGH, { fragment: shaders.glassFragment }],
   dome: [{ ...THROUGH, cullMode: 'None' }, { fragment: shaders.domeFragment }],
-  sky: [{ lightingModel: 'Constant', diffuseColor: '#ffffff', writesToDepthBuffer: false, readsFromDepthBuffer: false }, { fragment: shaders.skyFragment }],
+  sky: [
+    { lightingModel: 'Constant', diffuseColor: '#ffffff', writesToDepthBuffer: false, readsFromDepthBuffer: false },
+    { fragment: shaders.skyFragment },
+  ],
 } as const satisfies Record<string, readonly [Definition, ShaderPieces]>;
 
 export type MaterialName = keyof typeof TABLE;
@@ -73,7 +84,8 @@ export const engineName = (name: MaterialName): string => `stage-${name}`;
 /** Must be drawn after everything that is solid. */
 export const seeThrough = (name: MaterialName): boolean => 'writesToDepthBuffer' in TABLE[name][0] && name !== 'sky';
 
-const uses = (name: MaterialName, uniform: Uniform): boolean => Object.values(TABLE[name][1]).some((piece) => (piece as shaders.ShaderPiece).uniforms.includes(` ${uniform};`));
+const uses = (name: MaterialName, uniform: Uniform): boolean =>
+  Object.values(TABLE[name][1]).some((piece) => (piece as shaders.ShaderPiece).uniforms.includes(` ${uniform};`));
 const values = {} as Record<MaterialName, Map<Uniform, Vec4>>;
 const users = {} as Record<MaterialName, number>;
 let registered = false;
@@ -97,7 +109,8 @@ export function registerMaterials(): void {
   ViroMaterials.createMaterials(definitions as Parameters<typeof ViroMaterials.createMaterials>[0]);
 }
 
-const push = (name: MaterialName, uniform: Uniform, value: Vec4): void => ViroMaterials.updateShaderUniform(engineName(name), uniform, 'vec4', value);
+const push = (name: MaterialName, uniform: Uniform, value: Vec4): void =>
+  ViroMaterials.updateShaderUniform(engineName(name), uniform, 'vec4', value);
 
 /**
  * Something with this material is on stage. The engine may have built the material again, so all values are sent once more.

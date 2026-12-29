@@ -178,8 +178,7 @@ export const OUTLINES: Record<string, (options: OutlineOptions) => Point2[]> = {
       const w = (1 - Math.abs(y) ** 2.6) ** 0.5 * (0.46 + 0.54 * t ** 0.9);
       return [Math.sign(Math.cos(a)) * w * 0.5 * Math.min(1, Math.abs(Math.cos(a)) * 2.4 + 0.0001), y * 0.5];
     }),
-  egg: () =>
-    polar((a) => [Math.cos(a) * 0.5 * (1 - 0.14 * Math.sin(a)), Math.sin(a) * 0.5]),
+  egg: () => polar((a) => [Math.cos(a) * 0.5 * (1 - 0.14 * Math.sin(a)), Math.sin(a) * 0.5]),
   pear: () =>
     polar((a) => {
       const y = Math.sin(a);
@@ -212,7 +211,10 @@ export const OUTLINES: Record<string, (options: OutlineOptions) => Point2[]> = {
       const w = Math.max(0, 1 - Math.abs(y) ** 2.4) ** 0.5 * (0.62 + 0.38 * t);
       // two splits in the vane
       const split = (at: number, s: number) => (side === s ? 0.2 * Math.max(0, 1 - Math.abs(t - at) / 0.045) : 0);
-      return [side * w * 0.5 * (1 - split(0.36, 1) - split(0.55, -1)) * Math.min(1, Math.abs(Math.cos(a)) * 3), y * 0.5];
+      return [
+        side * w * 0.5 * (1 - split(0.36, 1) - split(0.55, -1)) * Math.min(1, Math.abs(Math.cos(a)) * 3),
+        y * 0.5,
+      ];
     }),
   /** scallop, hinge at the bottom */
   shell: ({ petals = 11 }) =>
@@ -437,4 +439,3 @@ export const OUTLINES: Record<string, (options: OutlineOptions) => Point2[]> = {
     return [...arc(0.5, 0, 1.05, TAU - 1.05), ...arc(0.44, 0.26, TAU - 1.6, 1.6)];
   },
 };
-

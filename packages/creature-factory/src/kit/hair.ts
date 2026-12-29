@@ -10,7 +10,8 @@ const finish = arg.maybe.finish('finish; the finish of the whole creature when l
 const MANES = ['petal', 'lock', 'fluff', 'leaf', 'ray', 'page'] as const;
 
 export const mane = definePart({
-  about: 'ring around the face, seen from the front: lion mane, sunflower, sun rays, ruff of pages. Sits behind the face',
+  about:
+    'ring around the face, seen from the front: lion mane, sunflower, sun rays, ruff of pages. Sits behind the face',
   place: { id: 'mane' },
   args: {
     kind: arg.choice('petal', MANES, 'petal, lock (hair), fluff (wool balls), leaf, ray (sun), page (paper)'),
@@ -32,7 +33,18 @@ export const mane = definePart({
     const [w, l] = size ?? [depth.w * (kind === 'ray' ? 0.3 : 0.46), depth.w * (kind === 'fluff' ? 0.42 : 0.6)];
     const one = (color: PartSpec['c'], i: number): PartSpec => {
       if (kind === 'fluff') {
-        return { shape: 'fluff', r: l * 0.52, bumps: 10, amp: 0.24, seed: i + 1, at: [0, l * 0.2, 0], c: color, mat: mat ?? 'flock', nu: 14, nv: 10 };
+        return {
+          shape: 'fluff',
+          r: l * 0.52,
+          bumps: 10,
+          amp: 0.24,
+          seed: i + 1,
+          at: [0, l * 0.2, 0],
+          c: color,
+          mat: mat ?? 'flock',
+          nu: 14,
+          nv: 10,
+        };
       }
       if (kind === 'lock') {
         const bend = i % 2 ? 1 : -1;
@@ -121,7 +133,8 @@ export const crest = definePart({
           nv: 6,
         };
       }
-      if (kind === 'bump') return { on, shape: 'ball', r: [s * 0.4, s * 0.52, s * 0.4], at: [0, s * 0.2, 0], c, mat, nu: 14, nv: 9 };
+      if (kind === 'bump')
+        return { on, shape: 'ball', r: [s * 0.4, s * 0.52, s * 0.4], at: [0, s * 0.2, 0], c, mat, nu: 14, nv: 9 };
       return {
         on,
         rot: [0, 90, 0],
@@ -236,15 +249,38 @@ export const antler = definePart({
       nu: 10,
     });
     return [
-      twig([[0, -0.08, 0], [0.5, 0.3, 0], [0.62, 0.66, 0], [0.42, 1, 0.04]], 1.15),
-      twig([[0.42, 0.24, 0], [0.86, 0.4, 0.05], [1.16, 0.66, 0.08]], 0.86),
-      twig([[0.62, 0.58, 0], [0.98, 0.76, 0], [1.1, 0.98, 0.02]], 0.78),
+      twig(
+        [
+          [0, -0.08, 0],
+          [0.5, 0.3, 0],
+          [0.62, 0.66, 0],
+          [0.42, 1, 0.04],
+        ],
+        1.15,
+      ),
+      twig(
+        [
+          [0.42, 0.24, 0],
+          [0.86, 0.4, 0.05],
+          [1.16, 0.66, 0.08],
+        ],
+        0.86,
+      ),
+      twig(
+        [
+          [0.62, 0.58, 0],
+          [0.98, 0.76, 0],
+          [1.1, 0.98, 0.02],
+        ],
+        0.78,
+      ),
     ];
   },
 });
 
 export const trunk = definePart({
-  about: 'elephant trunk below the eyes that swings and curls up at the end; use "mouth": false or put the mouth beside it',
+  about:
+    'elephant trunk below the eyes that swings and curls up at the end; use "mouth": false or put the mouth beside it',
   place: { id: 'trunk' },
   args: {
     len: arg.number(0.5, 'length'),
@@ -275,7 +311,16 @@ export const trunk = definePart({
           r: [r * 1.25, r * 1.06, r * 0.86, r * 0.72, r * 0.64, r * 0.7],
           c,
           bands: bands ?? (tip ? [[0.88, 1, tip]] : undefined),
-          paint: bands ? undefined : [{ p: 'bands', c: `${Array.isArray(c) ? c[0] : c}-14`, at: range(9).map((i) => [0.2 + i * 0.07, 0.212 + i * 0.07]), a: 0.7 }],
+          paint: bands
+            ? undefined
+            : [
+                {
+                  p: 'bands',
+                  c: `${Array.isArray(c) ? c[0] : c}-14`,
+                  at: range(9).map((i) => [0.2 + i * 0.07, 0.212 + i * 0.07]),
+                  a: 0.7,
+                },
+              ],
           mat,
           chain: 3,
           wave: ['sway', 8, 0.5],
@@ -357,8 +402,29 @@ export const beard = definePart({
     });
     const kinds: Record<string, () => PartSpec[]> = {
       wool: () => [
-        { shape: 'fluff', r: [s * 0.5, s * 0.36 * len, s * 0.2], bumps: 26, amp: 0.3, at: [0, -s * 0.24 * len, 0], c, mat },
-        ...[-1, 1].map((k): PartSpec => ({ shape: 'fluff', r: [s * 0.13, s * 0.2, s * 0.12], bumps: 9, amp: 0.28, seed: 3, at: [k * s * 0.46, -s * 0.06, -s * 0.12], c, mat, nu: 13, nv: 10 })),
+        {
+          shape: 'fluff',
+          r: [s * 0.5, s * 0.36 * len, s * 0.2],
+          bumps: 26,
+          amp: 0.3,
+          at: [0, -s * 0.24 * len, 0],
+          c,
+          mat,
+        },
+        ...[-1, 1].map(
+          (k): PartSpec => ({
+            shape: 'fluff',
+            r: [s * 0.13, s * 0.2, s * 0.12],
+            bumps: 9,
+            amp: 0.28,
+            seed: 3,
+            at: [k * s * 0.46, -s * 0.06, -s * 0.12],
+            c,
+            mat,
+            nu: 13,
+            nv: 10,
+          }),
+        ),
       ],
       locks: () =>
         [-0.84, -0.42, 0, 0.42, 0.84].map((k) => lock(k * s * 0.44, s * len * (0.86 - 0.36 * Math.abs(k)), s * 0.155)),
@@ -385,9 +451,24 @@ export const moustache = definePart({
     const height = face.y + (y ?? -face.size * 0.46);
     const z = fit.front(face.x, height) ?? fit.section(height).front;
     const tips: Record<string, number[][]> = {
-      curl: [[0, 0, 0], [0.42, -0.14, 0.1], [0.86, -0.02, 0], [1.02, 0.3, -0.04], [0.82, 0.38, 0]],
-      walrus: [[0, 0.04, 0], [0.4, -0.08, 0.12], [0.76, -0.4, 0.06], [0.86, -0.86, 0]],
-      brush: [[0, 0, 0], [0.36, -0.06, 0.1], [0.7, -0.14, 0.02]],
+      curl: [
+        [0, 0, 0],
+        [0.42, -0.14, 0.1],
+        [0.86, -0.02, 0],
+        [1.02, 0.3, -0.04],
+        [0.82, 0.38, 0],
+      ],
+      walrus: [
+        [0, 0.04, 0],
+        [0.4, -0.08, 0.12],
+        [0.76, -0.4, 0.06],
+        [0.86, -0.86, 0],
+      ],
+      brush: [
+        [0, 0, 0],
+        [0.36, -0.06, 0.1],
+        [0.7, -0.14, 0.02],
+      ],
     };
     const widths: Record<string, number[]> = {
       curl: [0.16, 0.23, 0.15, 0.075, 0.03],
@@ -400,7 +481,17 @@ export const moustache = definePart({
       parts: [
         {
           mirror: true,
-          parts: [{ shape: 'tube', path: path.map((p) => p.map((v) => v * s)), r: (widths[kind] ?? widths.curl).map((v) => v * s), c, mat, nu: 12, nv: 12 }],
+          parts: [
+            {
+              shape: 'tube',
+              path: path.map((p) => p.map((v) => v * s)),
+              r: (widths[kind] ?? widths.curl).map((v) => v * s),
+              c,
+              mat,
+              nu: 12,
+              nv: 12,
+            },
+          ],
         },
       ],
     };
@@ -500,7 +591,13 @@ export const braid = definePart({
   example: { ribbon: 'a' },
   make({ n, r, c, ribbon, mat }) {
     const beads = range(n).map((i) =>
-      bead([Math.sin(i * 0.5) * r * 0.5, -r * (0.5 + i * 1.18), 0], [r * (1.06 - i * 0.11), r * (0.94 - i * 0.07), r * (0.96 - i * 0.1)], i % 2 ? `${c}-7` : c, mat, { nu: 14, nv: 9 }),
+      bead(
+        [Math.sin(i * 0.5) * r * 0.5, -r * (0.5 + i * 1.18), 0],
+        [r * (1.06 - i * 0.11), r * (0.94 - i * 0.07), r * (0.96 - i * 0.1)],
+        i % 2 ? `${c}-7` : c,
+        mat,
+        { nu: 14, nv: 9 },
+      ),
     );
     const end = -r * (0.5 + n * 1.1);
     return {
@@ -512,8 +609,32 @@ export const braid = definePart({
           at: [0, r * 0.5, 0],
           parts: [
             ...beads,
-            { shape: 'tube', path: [[Math.sin(n * 0.5) * r * 0.5, end + r * 0.3, 0], [0, end - r * 0.5, 0], [r * 0.2, end - r * 1.3, 0.01]], r: [r * 0.3, r * 0.56, r * 0.08], c, mat, nu: 11 },
-            ...(ribbon ? [{ shape: 'ring', R: r * 0.4, r: r * 0.2, at: [Math.sin(n * 0.5) * r * 0.4, end + r * 0.1, 0], c: ribbon, mat: 'satin', nu: 14, nv: 7 }] : []),
+            {
+              shape: 'tube',
+              path: [
+                [Math.sin(n * 0.5) * r * 0.5, end + r * 0.3, 0],
+                [0, end - r * 0.5, 0],
+                [r * 0.2, end - r * 1.3, 0.01],
+              ],
+              r: [r * 0.3, r * 0.56, r * 0.08],
+              c,
+              mat,
+              nu: 11,
+            },
+            ...(ribbon
+              ? [
+                  {
+                    shape: 'ring',
+                    R: r * 0.4,
+                    r: r * 0.2,
+                    at: [Math.sin(n * 0.5) * r * 0.4, end + r * 0.1, 0],
+                    c: ribbon,
+                    mat: 'satin',
+                    nu: 14,
+                    nv: 7,
+                  },
+                ]
+              : []),
           ],
         },
       ],
@@ -535,7 +656,20 @@ export const bun = definePart({
     return {
       on: { at: mirror ? 'ear' : 'top', sink: r * 0.3 },
       parts: [
-        { shape: 'lathe', smooth: true, prof: [[0, -r * 0.5], [r * 0.74, -r * 0.34], [r, r * 0.3], [r * 0.66, r * 0.98], [0, r * 1.2]], flute: { n: 7, a: 0.09, twist: 90 }, c, mat },
+        {
+          shape: 'lathe',
+          smooth: true,
+          prof: [
+            [0, -r * 0.5],
+            [r * 0.74, -r * 0.34],
+            [r, r * 0.3],
+            [r * 0.66, r * 0.98],
+            [0, r * 1.2],
+          ],
+          flute: { n: 7, a: 0.09, twist: 90 },
+          c,
+          mat,
+        },
         ...(band ? [{ shape: 'ring', R: r * 0.8, r: r * 0.17, at: [0, -r * 0.1, 0], c: band, mat: 'satin' }] : []),
       ],
     };
@@ -561,18 +695,42 @@ export const shell = definePart({
       const s = size ?? trunk.w * 0.8;
       return {
         on: { at: 'top', sink: 0.04 },
-        parts: [{ shape: 'lathe', prof: [[s * 0.6, 0], [s * 0.62, s * 0.1, s * 0.1], [s * 0.05, s * 1.5, s * 0.04], [0, s * 1.52]], flute: { n: 3, a: 0.16, twist: 420 }, c, paint, mat, nv: 26 }],
+        parts: [
+          {
+            shape: 'lathe',
+            prof: [
+              [s * 0.6, 0],
+              [s * 0.62, s * 0.1, s * 0.1],
+              [s * 0.05, s * 1.5, s * 0.04],
+              [0, s * 1.52],
+            ],
+            flute: { n: 3, a: 0.16, twist: 420 },
+            c,
+            paint,
+            mat,
+            nv: 26,
+          },
+        ],
       };
     }
     if (kind === 'turtle') {
       const s = size ?? (fit.top - fit.bottom) * 0.5;
-      const place = free ? { at: [trunk.x, (fit.top + fit.bottom) / 2 - s * 0.05, trunk.back + s * 0.16], rot: [-90, 0, 0] } : {};
+      const place = free
+        ? { at: [trunk.x, (fit.top + fit.bottom) / 2 - s * 0.05, trunk.back + s * 0.16], rot: [-90, 0, 0] }
+        : {};
       return {
         ...place,
         parts: [
           {
             shape: 'lathe',
-            prof: [[0, -s * 0.05], [s * 1.02, -s * 0.05, s * 0.05], [s * 1.02, s * 0.1, s * 0.06], [s * 0.86, s * 0.4, s * 0.3], [s * 0.3, s * 0.66, s * 0.3], [0, s * 0.68]],
+            prof: [
+              [0, -s * 0.05],
+              [s * 1.02, -s * 0.05, s * 0.05],
+              [s * 1.02, s * 0.1, s * 0.06],
+              [s * 0.86, s * 0.4, s * 0.3],
+              [s * 0.3, s * 0.66, s * 0.3],
+              [0, s * 0.68],
+            ],
             c,
             mat,
             bands: rim ? [[0.3, 0.47, rim]] : undefined,

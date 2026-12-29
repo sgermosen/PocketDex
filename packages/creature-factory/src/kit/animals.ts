@@ -80,7 +80,11 @@ export const snout = definePart({
   args: {
     size: arg.number(0.3, 'width'),
     long: arg.number(0.1, 'how far it sticks out'),
-    kind: arg.choice('bear', ['bear', 'pig', 'dog'], 'bear: small nose on top; pig: flat disc with nostrils; dog: big nose'),
+    kind: arg.choice(
+      'bear',
+      ['bear', 'pig', 'dog'],
+      'bear: small nose on top; pig: flat disc with nostrils; dog: big nose',
+    ),
     c: arg.fade('a+20', 'colour'),
     nose: arg.color('#4a2f36', 'colour of the nose or the nostrils'),
     mat: finish,
@@ -374,7 +378,8 @@ export const tuft = definePart({
 });
 
 export const eyestalk = definePart({
-  about: 'eyes on stalks (snail, crab) or as bumps on the head ("h": 0, frog). Write "on": ["eyestalk", "body"] in the face',
+  about:
+    'eyes on stalks (snail, crab) or as bumps on the head ("h": 0, frog). Write "on": ["eyestalk", "body"] in the face',
   place: { id: 'eyestalk', mirror: true, bone: 'head' },
   args: {
     h: arg.number(0.24, 'length of the stalk, 0 = bumps on the head'),

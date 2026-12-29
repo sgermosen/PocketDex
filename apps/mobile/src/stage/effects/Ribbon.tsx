@@ -20,7 +20,14 @@ const spiral = (): Uint8Array => {
     const radius = mix(0.62, 0.2, t ** 2.2);
     return [Math.sin(angle) * radius, t, Math.cos(angle) * radius];
   });
-  return writeGlb(modeller().band(path, (t) => 0.085 * Math.sin(Math.PI * clamp(t * 0.96 + 0.03, 0, 1)) ** 0.4, { finish: 'glow', color: '#ffffff' }).document('ribbon'));
+  return writeGlb(
+    modeller()
+      .band(path, (t) => 0.085 * Math.sin(Math.PI * clamp(t * 0.96 + 0.03, 0, 1)) ** 0.4, {
+        finish: 'glow',
+        color: '#ffffff',
+      })
+      .document('ribbon'),
+  );
 };
 
 export interface RibbonRun {
@@ -45,7 +52,12 @@ export function Ribbon({ run, height, at = [0, 0, 0] }: { run: RefObject<RibbonR
         return;
       }
       paint('ribbon', 'stage_glow', [...sceneLight(now.color), 1]);
-      paint('ribbon', 'stage_ribbon', [base, height * 1.12, 1.04 * smooth(0, 0.78, t), 1.1 * smooth(0.4, 1.05, t) - 0.45 * (1 - smooth(0.4, 1.05, t))]);
+      paint('ribbon', 'stage_ribbon', [
+        base,
+        height * 1.12,
+        1.04 * smooth(0, 0.78, t),
+        1.1 * smooth(0.4, 1.05, t) - 0.45 * (1 - smooth(0.4, 1.05, t)),
+      ]);
       turn(node, [0, -time * 130, 0]);
     });
   }, [run, height, base]);

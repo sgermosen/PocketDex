@@ -45,4 +45,6 @@ export function circle(
 
 /** Regular polygon of a radius, first corner at the top; for nuts, crystals, signs. */
 export const polygon = (n: number, r = 0.5): number[][] =>
-  range(n).map((i) => [Math.sin((i / n) * Math.PI * 2) * r, Math.cos((i / n) * Math.PI * 2) * r]).reverse();
+  range(n)
+    .map((i) => [Math.sin((i / n) * Math.PI * 2) * r, Math.cos((i / n) * Math.PI * 2) * r])
+    .reverse();

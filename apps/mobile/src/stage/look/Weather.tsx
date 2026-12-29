@@ -4,7 +4,6 @@ import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { cameraNow } from '../camera/now.ts';
-import { director } from '../director.ts';
 import { useMade } from '../files/made.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -66,7 +65,17 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap, fo
     const stop = loop.onFrame(({ dt, time }) => {
       place(sky, cameraNow.position);
       t = Math.min(1, t + dt / BLEND_S);
-      const now: Values = !from || t >= 1 ? to : { fog: mixAll(from.fog, to.fog, t), shape: mixAll(from.shape, to.shape, t), top: mixAll(from.top, to.top, t), low: mixAll(from.low, to.low, t), sun: mixAll(from.sun, to.sun, t), sunColor: mixAll(from.sunColor, to.sunColor, t) };
+      const now: Values =
+        !from || t >= 1
+          ? to
+          : {
+              fog: mixAll(from.fog, to.fog, t),
+              shape: mixAll(from.shape, to.shape, t),
+              top: mixAll(from.top, to.top, t),
+              low: mixAll(from.low, to.low, t),
+              sun: mixAll(from.sun, to.sun, t),
+              sunColor: mixAll(from.sunColor, to.sunColor, t),
+            };
       shown.current = now;
       paintAll('stage_fog', now.fog);
       const [begins, ends] = fogAt?.current ?? now.shape;

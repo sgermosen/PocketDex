@@ -2,16 +2,16 @@
 import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StageCreature, StageScene } from '../../contracts/stage.ts';
-import { castMember } from '../actors/cast.ts';
 import { speciesOf } from '../actors/Creature.tsx';
+import { castMember } from '../actors/cast.ts';
 import { Figure } from '../actors/Figure.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
 import { rig } from '../camera/rig.ts';
 import { burst } from '../effects/Effects.tsx';
 import { createHeroLight } from '../effects/hero-light.ts';
-import { CONFETTI, GLOW_UP, HEARTS, TRUE_COLOURS } from '../effects/recipes.ts';
 import type { RibbonRun } from '../effects/Ribbon.tsx';
 import { Ribbon } from '../effects/Ribbon.tsx';
+import { CONFETTI, GLOW_UP, HEARTS, TRUE_COLOURS } from '../effects/recipes.ts';
 import { Swarm } from '../effects/Swarm.tsx';
 import { GATHER_S, gather } from '../effects/ways.ts';
 import { Air } from '../look/Air.tsx';
@@ -33,7 +33,20 @@ import { useFit, useShot } from './use-shot.ts';
 
 const HOME: Pose2 = { x: 0, z: 0, yaw: 0 };
 const GROUND = { radius: 9, flat: 1.6 };
-const PINKS = ['#ff7a9c', '#ffb3c4', '#ff8fae', '#ffd1dd', '#ff7a9c', '#ffc2d0', '#ff9fb6', '#ffb3c4', '#ff7a9c', '#ffd1dd', '#ff8fae', '#ffb3c4'];
+const PINKS = [
+  '#ff7a9c',
+  '#ffb3c4',
+  '#ff8fae',
+  '#ffd1dd',
+  '#ff7a9c',
+  '#ffc2d0',
+  '#ff9fb6',
+  '#ffb3c4',
+  '#ff7a9c',
+  '#ffd1dd',
+  '#ff8fae',
+  '#ffb3c4',
+];
 /** Somebody grown up is a little taller. */
 const GROWN = 1.14;
 const none = (i: number): V3 => [i, i, i];
@@ -47,10 +60,16 @@ export function GlowupScene({ scene }: { scene: Extract<StageScene, { kind: 'glo
   const small = stageHeight(from);
   const tall = small * GROWN;
   const distance = useFit(1.55 * tall, 1.6 * tall, 36, 0.84);
-  useShot({ target: [0, tall * 0.5, 0], yaw: 0, pitch: 7, distance, fov: 36 }, { yaw: 30, pitch: [3, 26], zoom: [0.75, 1.2] });
+  useShot(
+    { target: [0, tall * 0.5, 0], yaw: 0, pitch: 7, distance, fov: 36 },
+    { yaw: 30, pitch: [3, 26], zoom: [0.75, 1.2] },
+  );
   const clear = Math.round(distance + 1.5);
   const dim = step === 'after' ? 0.25 : 0.85;
-  const mood = useMemo(() => miniature(theme, species?.realm ?? 'home', { dim, clear }), [theme, species?.realm, dim, clear]);
+  const mood = useMemo(
+    () => miniature(theme, species?.realm ?? 'home', { dim, clear }),
+    [theme, species?.realm, dim, clear],
+  );
 
   const [hero] = useState(() => createHeroLight('heroA', from.prismatic === true));
   const [show] = useState(createTimeline);
@@ -64,7 +83,10 @@ export function GlowupScene({ scene }: { scene: Extract<StageScene, { kind: 'glo
   const wanted = useRef(step);
   const [young, setYoung] = useState(step !== 'after');
   // calls and touches mean the new form as soon as the old one is gone
-  const grown = useMemo<StageCreature>(() => ({ ...from, key: young ? `${from.key}+` : from.key, speciesId: to, clip: 'idle' }), [from, to, young]);
+  const grown = useMemo<StageCreature>(
+    () => ({ ...from, key: young ? `${from.key}+` : from.key, speciesId: to, clip: 'idle' }),
+    [from, to, young],
+  );
   const newcomer = () => (castMember(`${from.key}+`) ?? castMember(from.key))?.actor();
 
   const youngNode = useRef<ViroNode>(null);
@@ -164,11 +186,28 @@ export function GlowupScene({ scene }: { scene: Extract<StageScene, { kind: 'glo
         <Figure creature={grown} height={tall} at={HOME} material="heroA" clip="idle" />
       </ViroNode>
       {light ? (
-        <ViroNode ref={orbNode} position={[0, tall * 0.5, 0.1]} scale={[0.0001, 0.0001, 0.0001]} transformBehaviors={['billboard']}>
-          <ViroQuad width={tall * 2.6} height={tall * 2.6} materials={[light]} shadowCastingBitMask={0} renderingOrder={14} ignoreEventHandling />
+        <ViroNode
+          ref={orbNode}
+          position={[0, tall * 0.5, 0.1]}
+          scale={[0.0001, 0.0001, 0.0001]}
+          transformBehaviors={['billboard']}
+        >
+          <ViroQuad
+            width={tall * 2.6}
+            height={tall * 2.6}
+            materials={[light]}
+            shadowCastingBitMask={0}
+            renderingOrder={14}
+            ignoreEventHandling
+          />
         </ViroNode>
       ) : null}
-      <Swarm sprite="heart" blend="cover" colors={PINKS} move={(i, time) => gather(i, PINKS.length, time - hearts.current, tall)} />
+      <Swarm
+        sprite="heart"
+        blend="cover"
+        colors={PINKS}
+        move={(i, time) => gather(i, PINKS.length, time - hearts.current, tall)}
+      />
       <Ribbon run={ribbon} height={tall} />
       <Air kind="stars" room={[2.4, 1.6, 1.6]} at={[0, 1.4, -0.6]} size={0.055} amount={70} />
     </>

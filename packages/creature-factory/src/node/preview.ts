@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { error, type Problem } from '../check/problem.ts';
 import type { BuiltFile } from '../page/main.ts';
 import type { Cell } from '../page/sheet.ts';
-import { error, type Problem } from '../check/problem.ts';
 import { Examiner } from './examine.ts';
 import { completeLook, optionsFor } from './make.ts';
 import { PagePool } from './pages.ts';
@@ -95,12 +95,7 @@ export function savePicture(name: string, base64: string): string {
   return out;
 }
 
-async function make(
-  name: string,
-  pool: PagePool,
-  world: World,
-  examiner: Examiner,
-): Promise<Made> {
+async function make(name: string, pool: PagePool, world: World, examiner: Examiner): Promise<Made> {
   try {
     const recipe = findRecipe(name);
     const problems = examiner.examine(recipe);
@@ -126,7 +121,8 @@ export async function preview(names: readonly string[], options: PreviewOptions)
     const out = savePicture(options.out, sheet);
     for (const { id, file, problems } of made) {
       if (file) console.log(`ok      ${id}: ${describe(file)}`);
-      for (const { level, message } of problems) console.log(`${level === 'error' ? 'ERROR  ' : 'warning'} ${id}: ${message}`);
+      for (const { level, message } of problems)
+        console.log(`${level === 'error' ? 'ERROR  ' : 'warning'} ${id}: ${message}`);
     }
     console.log(`${out} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
     return made.filter((m) => !m.file).length;

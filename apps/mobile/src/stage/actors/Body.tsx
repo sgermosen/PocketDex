@@ -1,7 +1,8 @@
 /** Body of anybody on stage: a model with clips that can be asked to do something, and the soft spot under its feet. */
+
+import type { TrickId } from '@game/core';
 import type { Viro3DObject } from '@reactvision/react-viro';
 import { ViroGameLoopUtils, ViroNode, ViroQuad } from '@reactvision/react-viro';
-import type { TrickId } from '@game/core';
 import type { ReactElement, RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
@@ -56,7 +57,21 @@ export interface BodyProps extends Presence {
   placeholder: ReactElement | null;
 }
 
-export function Body({ source, name, clips, height, feet, actor, skin, clip = 'idle', shadow = true, waits = true, tint, placeholder, onReady }: BodyProps) {
+export function Body({
+  source,
+  name,
+  clips,
+  height,
+  feet,
+  actor,
+  skin,
+  clip = 'idle',
+  shadow = true,
+  waits = true,
+  tint,
+  placeholder,
+  onReady,
+}: BodyProps) {
   const [broken, setBroken] = useState(false);
   const body = useRef<ViroNode>(null);
   const model = useRef<Viro3DObject>(null);
@@ -83,7 +98,8 @@ export function Body({ source, name, clips, height, feet, actor, skin, clip = 'i
 
   useEffect(() => {
     if (!actor) return;
-    const show = (recipe: Parameters<typeof burst>[0]['recipe']): void => burst({ recipe, at: where.current(), height, ...(tint ? { tint } : {}) });
+    const show = (recipe: Parameters<typeof burst>[0]['recipe']): void =>
+      burst({ recipe, at: where.current(), height, ...(tint ? { tint } : {}) });
     actor.current = {
       set: (next, hurry) => player.set(next, hurry),
       once: (next) => player.once(next),
@@ -143,6 +159,16 @@ export function SoftShadow({ width, strength = 0.55 }: { width: number; strength
   const ready = useSprites(['glow']);
   const material = ready && spriteMaterial('glow', '#2b1f45', 'cover');
   return material ? (
-    <ViroQuad position={[0, 0.012, 0]} rotation={[-90, 0, 0]} width={width * 1.5} height={width * 1.5} opacity={strength} materials={[material]} shadowCastingBitMask={0} renderingOrder={1} ignoreEventHandling />
+    <ViroQuad
+      position={[0, 0.012, 0]}
+      rotation={[-90, 0, 0]}
+      width={width * 1.5}
+      height={width * 1.5}
+      opacity={strength}
+      materials={[material]}
+      shadowCastingBitMask={0}
+      renderingOrder={1}
+      ignoreEventHandling
+    />
   ) : null;
 }

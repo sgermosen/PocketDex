@@ -24,7 +24,16 @@ interface TrailLook {
   seconds: number;
   colors: readonly string[];
 }
-const STEPS: TrailLook = { sprite: 'step', blend: 'cover', width: 0.95, flat: true, stride: 1.25, aside: 0.36, seconds: 9, colors: ['#ffffff'] };
+const STEPS: TrailLook = {
+  sprite: 'step',
+  blend: 'cover',
+  width: 0.95,
+  flat: true,
+  stride: 1.25,
+  aside: 0.36,
+  seconds: 9,
+  colors: ['#ffffff'],
+};
 const LOOKS: Record<string, Omit<TrailLook, 'colors'>> = {
   leaves: { sprite: 'leaf', blend: 'cover', width: 1, flat: true, stride: 0.9, aside: 0.5, seconds: 9 },
   bubbles: { sprite: 'bubble', blend: 'shine', width: 0.9, flat: false, stride: 0.9, aside: 0.6, seconds: 4 },
@@ -51,7 +60,16 @@ export interface TrailProps {
 }
 export function Trail({ walker, ground, steps }: TrailProps) {
   const look = useLook();
-  return <Marks key={look.sprite + look.colors.join()} look={look === STEPS || look.sprite === 'step' ? { ...look, colors: look === STEPS ? [steps] : look.colors } : look} walker={walker} ground={ground} />;
+  return (
+    <Marks
+      key={look.sprite + look.colors.join()}
+      look={
+        look === STEPS || look.sprite === 'step' ? { ...look, colors: look === STEPS ? [steps] : look.colors } : look
+      }
+      walker={walker}
+      ground={ground}
+    />
+  );
 }
 
 function Marks({ look, walker, ground }: { look: TrailLook } & Omit<TrailProps, 'steps'>) {
@@ -92,7 +110,18 @@ function Marks({ look, walker, ground }: { look: TrailLook } & Omit<TrailProps, 
         scale={HIDDEN}
         {...(look.flat ? {} : { transformBehaviors: ['billboard'] })}
       >
-        {material ? <ViroQuad {...(look.flat ? { rotation: [-90, 0, 0] as V3 } : {})} width={look.width} height={look.width} opacity={look === STEPS ? 0.6 : 0.95} materials={[material]} shadowCastingBitMask={0} renderingOrder={2} ignoreEventHandling /> : null}
+        {material ? (
+          <ViroQuad
+            {...(look.flat ? { rotation: [-90, 0, 0] as V3 } : {})}
+            width={look.width}
+            height={look.width}
+            opacity={look === STEPS ? 0.6 : 0.95}
+            materials={[material]}
+            shadowCastingBitMask={0}
+            renderingOrder={2}
+            ignoreEventHandling
+          />
+        ) : null}
       </ViroNode>
     );
   });

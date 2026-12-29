@@ -24,7 +24,7 @@ export const DEFORMERS = {
     const len = y1 - y0;
     if (Math.abs(total) < 1e-4) return;
     const R = len / total;
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const a = total * clamp((y - y0) / len);
       const side = axis === 'z' ? x : z;
       const extra = y < y0 ? y - y0 : y > y1 ? y - y1 : 0;
@@ -38,7 +38,7 @@ export const DEFORMERS = {
   taper(p: Patch, top: number | number[] = 0.7, power = 1) {
     const [low, high] = extent(p);
     const [tx, tz] = Array.isArray(top) ? top : [top, top];
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const t = clamp((y - low) / (high - low)) ** power;
       out[0] = x * lerp(1, tx, t);
       out[1] = y;
@@ -48,7 +48,7 @@ export const DEFORMERS = {
   /** swell (or pinch) the section around a height: at 0..1, width 0..1 */
   bulge(p: Patch, amount = 0.15, at = 0.4, width = 0.4) {
     const [low, high] = extent(p);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const t = ((y - low) / (high - low) - at) / width;
       const k = 1 + amount * Math.exp(-t * t);
       out[0] = x * k;
@@ -59,7 +59,7 @@ export const DEFORMERS = {
   /** turn the upper end against the lower one */
   twist(p: Patch, degrees = 30) {
     const [low, high] = extent(p);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const a = radians(degrees) * ((y - low) / (high - low));
       const c = Math.cos(a);
       const s = Math.sin(a);
@@ -70,7 +70,7 @@ export const DEFORMERS = {
   },
   /** organic irregularity: amount, frequency, seed */
   lump(p: Patch, amount = 0.04, frequency = 2, seed = 1) {
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const l = Math.hypot(x, y, z) || 1;
       const k = 1 + (amount * wobble(x * frequency, y * frequency, z * frequency, seed)) / Math.max(l, 0.2);
       out[0] = x * k;
@@ -95,7 +95,10 @@ export const DEFORMERS = {
     for (let k = 0; k < positions.length; k += 3) {
       let height = 0;
       for (const [x, y, z, from, direction] of lines) {
-        const far = [x, y, z].reduce((sum, n, axis) => sum + (n * (positions[k + axis] - (b[axis] + b[axis + 3]) / 2)) / half, -from);
+        const far = [x, y, z].reduce(
+          (sum, n, axis) => sum + (n * (positions[k + axis] - (b[axis] + b[axis + 3]) / 2)) / half,
+          -from,
+        );
         height += direction * (Math.hypot(far, softness) - 0.45);
         if (direction > 0) valley[k / 3] = Math.max(valley[k / 3], Math.exp(-((far / softness / 1.6) ** 2)));
       }
@@ -108,7 +111,7 @@ export const DEFORMERS = {
     const [low, high] = extent(p);
     const y0 = lerp(low, high, at);
     const k = (high - low) * softness;
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       out[0] = x;
       out[1] = y > y0 + k ? y : y0 + k * Math.exp((y - y0 - k) / k);
       out[2] = z;
@@ -117,7 +120,7 @@ export const DEFORMERS = {
   /** shear sideways and forwards by height */
   lean(p: Patch, dx = 0.1, dz = 0, power = 1.6) {
     const [low, high] = extent(p);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const t = clamp((y - low) / (high - low)) ** power;
       out[0] = x + dx * t;
       out[1] = y;
@@ -126,7 +129,7 @@ export const DEFORMERS = {
   },
   /** bends x around the y axis with radius R (keeps +z outside) */
   wrap(p: Patch, R = 0.6) {
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const a = x / R;
       out[0] = Math.sin(a) * (R + z);
       out[1] = y;
@@ -135,7 +138,7 @@ export const DEFORMERS = {
   },
   /** curls a flat part along y (positive = tips towards the viewer) */
   curl(p: Patch, R = 0.6) {
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const a = y / R;
       out[0] = x;
       out[1] = Math.sin(a) * (R - z);
@@ -145,7 +148,7 @@ export const DEFORMERS = {
   /** ripple a flat part: amplitude, waves over the width, phase */
   wave(p: Patch, amplitude = 0.03, n = 2, phase = 0, axis = 'x') {
     const [low, high] = extent(p, axis === 'x' ? 0 : 1);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const t = ((axis === 'x' ? x : y) - low) / (high - low);
       out[0] = x;
       out[1] = y;
@@ -154,7 +157,7 @@ export const DEFORMERS = {
   },
   /** push the front in inside an ellipse: centre [x,y], radii [x,y], depth */
   dent(p: Patch, at: number[] = [0, 0], r: number[] = [0.3, 0.3], depth = 0.1, edge = 0.35) {
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const d = Math.hypot((x - at[0]) / r[0], (y - at[1]) / r[1]);
       out[0] = x;
       out[1] = y;
@@ -164,7 +167,7 @@ export const DEFORMERS = {
   /** melting edge: pulls the lower rim down in uneven tongues: amount, how many, seed */
   drip(p: Patch, amount = 0.12, n = 7, seed = 1, reach = 0.45) {
     const [low, high] = extent(p);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       const t = 1 - clamp((y - low) / ((high - low) * reach));
       out[0] = x;
       out[1] = y - amount * tongue(Math.atan2(x, z), n, seed) * t * t;
@@ -174,7 +177,7 @@ export const DEFORMERS = {
   /** non-uniform scale about the origin */
   scale(p: Patch, factor: number | number[] = 1) {
     const [sx, sy, sz] = vec3(factor, 1);
-    p.map((x, y, z, out) => {
+    p.eachPoint((x, y, z, out) => {
       out[0] = x * sx;
       out[1] = y * sy;
       out[2] = z * sz;

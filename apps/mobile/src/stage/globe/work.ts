@@ -74,7 +74,16 @@ const SHELF = 2;
 /** The meadow becomes the real town when its region has arrived: the same globe, another map. */
 export function keyOf({ map, theme }: MapWish): string {
   const { roads, buildings, parks, water, places, radiusM, globe } = map;
-  return hash32(globe.salt, radiusM, roads.length, buildings.length, parks.length, water.length, places.length, JSON.stringify(theme)).toString(36);
+  return hash32(
+    globe.salt,
+    radiusM,
+    roads.length,
+    buildings.length,
+    parks.length,
+    water.length,
+    places.length,
+    JSON.stringify(theme),
+  ).toString(36);
 }
 
 export function createMapWork({ write, now }: WorkTools) {
@@ -90,17 +99,25 @@ export function createMapWork({ write, now }: WorkTools) {
     const { map, theme, props } = which.wish;
     which.focus = { x: focus.x, y: focus.y };
     const shown = [...which.known.values()];
-    which.steps = mapModelSteps(map, theme, props, { focus: which.focus, splitGlow: true, ...(shown.length ? { shown } : {}) });
+    which.steps = mapModelSteps(map, theme, props, {
+      focus: which.focus,
+      splitGlow: true,
+      ...(shown.length ? { shown } : {}),
+    });
   };
   const checkComplete = (which: Site): void => {
     const complete = !which.steps && which.waiting.length === 0 && which.writing === 0;
-    if (complete !== which.state.complete || (complete && !which.state.near)) show(which, { complete, near: which.state.near || complete });
+    if (complete !== which.state.complete || (complete && !which.state.near))
+      show(which, { complete, near: which.state.near || complete });
   };
 
   function put(which: Site, piece: MapPiece): void {
     const pieces = [...which.state.pieces.filter((old) => old.id !== piece.id), piece];
     const chunks = pieces.filter((one) => !one.glow && one.id !== ISLAND).length;
-    show(which, { pieces, near: which.state.near || (chunks >= NEAR_CHUNKS && pieces.some((one) => one.id === ISLAND)) });
+    show(which, {
+      pieces,
+      near: which.state.near || (chunks >= NEAR_CHUNKS && pieces.some((one) => one.id === ISLAND)),
+    });
   }
   function send(which: Site): void {
     const { piece, doc } = which.waiting.shift()!;
@@ -124,7 +141,8 @@ export function createMapWork({ write, now }: WorkTools) {
       if (doc.meshes.length) which.waiting.push({ piece: { id, ...at, glow: false }, doc });
       const lit = `${id}-lit`;
       if (glow) which.waiting.push({ piece: { id: lit, ...at, glow: true }, doc: glow });
-      else if (which.state.pieces.some((piece) => piece.id === lit)) show(which, { pieces: which.state.pieces.filter((piece) => piece.id !== lit) });
+      else if (which.state.pieces.some((piece) => piece.id === lit))
+        show(which, { pieces: which.state.pieces.filter((piece) => piece.id !== lit) });
     }
   }
 

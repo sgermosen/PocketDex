@@ -13,11 +13,17 @@ export function Curtain() {
   const closed = useSharedValue(1);
   const shut = phase === 'closing' || phase === 'building';
   useEffect(() => {
-    closed.value = withTiming(shut ? 1 : 0, { duration: shut ? CLOSE_MS - 40 : OPEN_MS, easing: shut ? Easing.in(Easing.quad) : Easing.inOut(Easing.quad) });
+    closed.value = withTiming(shut ? 1 : 0, {
+      duration: shut ? CLOSE_MS - 40 : OPEN_MS,
+      easing: shut ? Easing.in(Easing.quad) : Easing.inOut(Easing.quad),
+    });
   }, [shut, closed]);
   const mist = useAnimatedStyle(() => ({ opacity: closed.value }));
   // the light upper half leaves a little earlier, as if the mist sank to the ground
-  const above = useAnimatedStyle(() => ({ opacity: Math.min(1, closed.value * 1.6) * 0.35, transform: [{ translateY: (1 - closed.value) * height * 0.25 }] }));
+  const above = useAnimatedStyle(() => ({
+    opacity: Math.min(1, closed.value * 1.6) * 0.35,
+    transform: [{ translateY: (1 - closed.value) * height * 0.25 }],
+  }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color }, mist]} />
@@ -26,4 +32,14 @@ export function Curtain() {
   );
 }
 
-const styles = StyleSheet.create({ above: { position: 'absolute', left: '-30%', right: '-30%', top: '-10%', height: '70%', borderRadius: 999, backgroundColor: '#ffffff' } });
+const styles = StyleSheet.create({
+  above: {
+    position: 'absolute',
+    left: '-30%',
+    right: '-30%',
+    top: '-10%',
+    height: '70%',
+    borderRadius: 999,
+    backgroundColor: '#ffffff',
+  },
+});

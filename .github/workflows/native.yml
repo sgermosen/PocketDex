@@ -4,7 +4,7 @@
 name: Native apps
 on:
   push:
-    branches: [master, main, 'claude/**']
+    branches: [master, main, "claude/**"]
   workflow_dispatch:
 concurrency:
   group: native-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[native]') }}

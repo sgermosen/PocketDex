@@ -33,7 +33,8 @@ export const NO_MARGINS: Margins = { top: 0, bottom: 0, left: 0, right: 0 };
 const RAD = Math.PI / 180;
 
 /** Pixels per metre at one metre distance. */
-export const focalLength = (screen: Screen, fov: number): number => Math.max(screen.width, screen.height) / 2 / Math.tan((fov * RAD) / 2);
+export const focalLength = (screen: Screen, fov: number): number =>
+  Math.max(screen.width, screen.height) / 2 / Math.tan((fov * RAD) / 2);
 
 const axes = (yaw: number, pitch: number): { right: V3; up: V3; back: V3 } => {
   const [sy, cy, sp, cp] = [Math.sin(yaw * RAD), Math.cos(yaw * RAD), Math.sin(pitch * RAD), Math.cos(pitch * RAD)];
@@ -44,11 +45,22 @@ const axes = (yaw: number, pitch: number): { right: V3; up: V3; back: V3 } => {
 export function freeArea(screen: Screen, margins: Margins): { x: number; y: number; width: number; height: number } {
   const width = Math.max(screen.width / 4, screen.width - margins.left - margins.right);
   const height = Math.max(screen.height / 4, screen.height - margins.top - margins.bottom);
-  return { x: clamp(margins.left, 0, screen.width - width), y: clamp(margins.top, 0, screen.height - height), width, height };
+  return {
+    x: clamp(margins.left, 0, screen.width - width),
+    y: clamp(margins.top, 0, screen.height - height),
+    width,
+    height,
+  };
 }
 
 /** Distance from which something `width` x `height` metres fills the given share of the free area. */
-export function fitDistance(size: { width: number; height: number }, fov: number, screen: Screen, margins: Margins, share = 0.8): number {
+export function fitDistance(
+  size: { width: number; height: number },
+  fov: number,
+  screen: Screen,
+  margins: Margins,
+  share = 0.8,
+): number {
   const free = freeArea(screen, margins);
   const focal = focalLength(screen, fov);
   return Math.max((size.height * focal) / (free.height * share), (size.width * focal) / (free.width * share));
@@ -61,7 +73,9 @@ export function poseOf(shot: Shot, screen: Screen, margins: Margins = NO_MARGINS
   const metresPerPoint = shot.distance / focalLength(screen, shot.fov);
   const aside = (free.x + free.width / 2 - screen.width / 2) * metresPerPoint;
   const down = (free.y + free.height / 2 - screen.height / 2) * metresPerPoint;
-  const position = [0, 1, 2].map((i) => shot.target[i]! + back[i]! * shot.distance - right[i]! * aside + up[i]! * down) as V3;
+  const position = [0, 1, 2].map(
+    (i) => shot.target[i]! + back[i]! * shot.distance - right[i]! * aside + up[i]! * down,
+  ) as V3;
   return { position, rotation: [-shot.pitch, shot.yaw, 0], fov: shot.fov };
 }
 
@@ -96,7 +110,13 @@ export interface Touchable {
 const FINGER = 22;
 
 /** Which thing was meant by a tap? The nearest one whose circle, or a finger's width around its middle, was hit. */
-export function pick<T extends Touchable>(x: number, y: number, things: Iterable<T>, pose: Pose, screen: Screen): T | null {
+export function pick<T extends Touchable>(
+  x: number,
+  y: number,
+  things: Iterable<T>,
+  pose: Pose,
+  screen: Screen,
+): T | null {
   let best: T | null = null;
   let bestScore = 1;
   for (const thing of things) {

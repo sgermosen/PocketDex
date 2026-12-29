@@ -122,7 +122,12 @@ export function createRig() {
         if (untouched > 5) hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * ease(0.5, dt) };
         table = mix(table, -hand.yaw, ease(0.05, dt));
       }
-      const wish: Shot = { ...goal, yaw: goal.yaw + (limits.table ? 0 : hand.yaw), pitch: goal.pitch + hand.pitch, distance: goal.distance * hand.zoom };
+      const wish: Shot = {
+        ...goal,
+        yaw: goal.yaw + (limits.table ? 0 : hand.yaw),
+        pitch: goal.pitch + hand.pitch,
+        distance: goal.distance * hand.zoom,
+      };
       now = {
         target: mix3(now.target, wish.target, share),
         yaw: easeAngle(now.yaw, wish.yaw, share),
@@ -141,7 +146,10 @@ export function createRig() {
     /** Has it (nearly) arrived? */
     arrived(): boolean {
       const [a, b] = [now, goal];
-      return Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.target[2] - b.target[2]) < b.distance * 0.03 && Math.abs(turnBetween(a.yaw, b.yaw + hand.yaw)) < 2;
+      return (
+        Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.target[2] - b.target[2]) <
+          b.distance * 0.03 && Math.abs(turnBetween(a.yaw, b.yaw + hand.yaw)) < 2
+      );
     },
   };
 }

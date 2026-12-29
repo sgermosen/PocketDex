@@ -22,8 +22,31 @@ export const book = definePart({
   make({ size: [w, h, t], open, c, page, paint, mat }) {
     const cover = t * 0.16;
     const half = (k: number, thick: number): PartSpec[] => [
-      { shape: 'slab', out: 'rect', radius: 0.03, size: [w, h], depth: cover, bevel: cover * 0.42, at: [(k * w) / 2, 0, -thick - cover / 2], c, paint: open || k > 0 ? undefined : paint, mat },
-      { shape: 'slab', out: 'rect', radius: 0.02, size: [w * 0.93, h * 0.93], depth: thick, bevel: thick * 0.2, puff: open ? [thick * 0.3, 0] : 0, at: [k * w * 0.475, 0, -thick / 2], c: page, mat: 'paper', paint: open ? [{ p: 'lines', c: `${page}-22`, n: 6 }] : undefined },
+      {
+        shape: 'slab',
+        out: 'rect',
+        radius: 0.03,
+        size: [w, h],
+        depth: cover,
+        bevel: cover * 0.42,
+        at: [(k * w) / 2, 0, -thick - cover / 2],
+        c,
+        paint: open || k > 0 ? undefined : paint,
+        mat,
+      },
+      {
+        shape: 'slab',
+        out: 'rect',
+        radius: 0.02,
+        size: [w * 0.93, h * 0.93],
+        depth: thick,
+        bevel: thick * 0.2,
+        puff: open ? [thick * 0.3, 0] : 0,
+        at: [k * w * 0.475, 0, -thick / 2],
+        c: page,
+        mat: 'paper',
+        paint: open ? [{ p: 'lines', c: `${page}-22`, n: 6 }] : undefined,
+      },
     ];
     if (open) {
       const turn = (180 - open) / 2;
@@ -32,7 +55,17 @@ export const book = definePart({
         parts: [
           { at: [0, h * 0.5, 0], rot: [0, turn, 0], parts: half(1, t / 2) },
           { at: [0, h * 0.5, 0], rot: [0, -turn, 0], parts: half(-1, t / 2) },
-          { shape: 'tube', path: [[0, h * 0.02, -t * 0.5], [0, h * 0.98, -t * 0.5]], r: t * 0.4, c: `${c}-10`, mat, nu: 10 },
+          {
+            shape: 'tube',
+            path: [
+              [0, h * 0.02, -t * 0.5],
+              [0, h * 0.98, -t * 0.5],
+            ],
+            r: t * 0.4,
+            c: `${c}-10`,
+            mat,
+            nu: 10,
+          },
         ],
       };
     }
@@ -43,9 +76,47 @@ export const book = definePart({
           rot: [0, 0, 90],
           at: [0, t * 0.5, 0],
           parts: [
-            { shape: 'slab', out: 'rect', radius: 0.02, size: [t * 0.72, h * 0.92], depth: w * 0.94, bevel: 0.012, at: [0, 0, 0.012], c: page, mat: 'paper', paint: [{ p: 'stripes', c: `${page}-14`, n: 9, w: 0.2 }] },
-            ...[-1, 1].map((k): PartSpec => ({ shape: 'slab', out: 'rect', radius: 0.03, size: [w, h], depth: cover, bevel: cover * 0.42, at: [(k * t) / 2, 0, 0], rot: [0, k * 90, 0], c, paint: k > 0 ? paint : undefined, mat })),
-            { shape: 'tube', path: [[0, -h * 0.5, -w * 0.48], [0, h * 0.5, -w * 0.48]], r: t * 0.56, asp: [1, 0.5], up: [0, 0, 1], caps: [0.2, 0.2], c: `${c}-8`, mat, nu: 14 },
+            {
+              shape: 'slab',
+              out: 'rect',
+              radius: 0.02,
+              size: [t * 0.72, h * 0.92],
+              depth: w * 0.94,
+              bevel: 0.012,
+              at: [0, 0, 0.012],
+              c: page,
+              mat: 'paper',
+              paint: [{ p: 'stripes', c: `${page}-14`, n: 9, w: 0.2 }],
+            },
+            ...[-1, 1].map(
+              (k): PartSpec => ({
+                shape: 'slab',
+                out: 'rect',
+                radius: 0.03,
+                size: [w, h],
+                depth: cover,
+                bevel: cover * 0.42,
+                at: [(k * t) / 2, 0, 0],
+                rot: [0, k * 90, 0],
+                c,
+                paint: k > 0 ? paint : undefined,
+                mat,
+              }),
+            ),
+            {
+              shape: 'tube',
+              path: [
+                [0, -h * 0.5, -w * 0.48],
+                [0, h * 0.5, -w * 0.48],
+              ],
+              r: t * 0.56,
+              asp: [1, 0.5],
+              up: [0, 0, 1],
+              caps: [0.2, 0.2],
+              c: `${c}-8`,
+              mat,
+              nu: 14,
+            },
           ],
         },
       ],
@@ -69,20 +140,67 @@ export const box = definePart({
     const base = fit.stance(0.2);
     const [w, h, d] = size ?? [base.w * 2.3, clamp((fit.face.chin - 0.04) * 0.9, 0.16, 0.5), base.d * 2.3];
     const t = 0.03;
-    const wall = (width: number, k: number, more: Partial<PartSpec> = {}): PartSpec => ({ shape: 'slab', out: 'rect', radius: 0.02, size: [width, h], depth: t, bevel: 0.012, c: k ? `${c}-5` : c, mat, ...more });
+    const wall = (width: number, k: number, more: Partial<PartSpec> = {}): PartSpec => ({
+      shape: 'slab',
+      out: 'rect',
+      radius: 0.02,
+      size: [width, h],
+      depth: t,
+      bevel: 0.012,
+      c: k ? `${c}-5` : c,
+      mat,
+      ...more,
+    });
     const flap = (width: number, reach: number): PartSpec => ({
       at: [0, h, 0],
       rot: [90 + flaps, 0, 0],
-      parts: [{ shape: 'slab', out: [[0.47, 0.5, 0.04], [0.5, -0.5, 0.02], [-0.5, -0.5, 0.02], [-0.47, 0.5, 0.04]].reverse(), size: [width, reach], depth: t * 0.8, bevel: 0.01, at: [0, reach / 2, 0], c: `${c}+7`, mat, nu: 16 }],
+      parts: [
+        {
+          shape: 'slab',
+          out: [
+            [0.47, 0.5, 0.04],
+            [0.5, -0.5, 0.02],
+            [-0.5, -0.5, 0.02],
+            [-0.47, 0.5, 0.04],
+          ].reverse(),
+          size: [width, reach],
+          depth: t * 0.8,
+          bevel: 0.01,
+          at: [0, reach / 2, 0],
+          c: `${c}+7`,
+          mat,
+          nu: 16,
+        },
+      ],
     });
     const front = [...(paint ?? []), ...(tape ? [{ p: 'stripes', c: tape, n: 1, w: 0.16, shift: 0.42, a: 0.9 }] : [])];
     return {
       at: size ? [0, 0, 0] : [base.x, 0, base.z],
       parts: [
-        { at: [0, 0, d / 2], parts: [{ ...wall(w, 0, front.length ? { paint: front } : {}), at: [0, h / 2, 0] }, flap(w, d * 0.42)] },
+        {
+          at: [0, 0, d / 2],
+          parts: [{ ...wall(w, 0, front.length ? { paint: front } : {}), at: [0, h / 2, 0] }, flap(w, d * 0.42)],
+        },
         { at: [0, 0, -d / 2], rot: [0, 180, 0], parts: [{ ...wall(w, 0), at: [0, h / 2, 0] }, flap(w, d * 0.42)] },
-        ...[-1, 1].map((k): PartSpec => ({ at: [(k * w) / 2, 0, 0], rot: [0, k * 90, 0], parts: [{ ...wall(d, 1), at: [0, h / 2, 0] }, flap(d, w * 0.34)] })),
-        { shape: 'slab', out: 'rect', radius: 0.02, size: [w, d], depth: 0.02, bevel: 0.006, at: [0, 0.012, 0], rot: [-90, 0, 0], c: `${c}-24`, mat },
+        ...[-1, 1].map(
+          (k): PartSpec => ({
+            at: [(k * w) / 2, 0, 0],
+            rot: [0, k * 90, 0],
+            parts: [{ ...wall(d, 1), at: [0, h / 2, 0] }, flap(d, w * 0.34)],
+          }),
+        ),
+        {
+          shape: 'slab',
+          out: 'rect',
+          radius: 0.02,
+          size: [w, d],
+          depth: 0.02,
+          bevel: 0.006,
+          at: [0, 0.012, 0],
+          rot: [-90, 0, 0],
+          c: `${c}-24`,
+          mat,
+        },
       ],
     };
   },
@@ -108,8 +226,27 @@ export const battlement = definePart({
     return {
       at: [top.x, y, top.z],
       parts: [
-        { shape: 'ring', R: [R * 0.97, deep * 0.97], r: h * 0.46, sec: 4, plan: top.plan, at: [0, h * 0.24, 0], c, mat, nv: 8 },
-        ...circle(n, [R * 0.97, deep * 0.97], h * 0.6, () => ({ shape: 'ball', r: [wide * 0.27, h * 0.56, h * 0.46], sq: [4.4, 4.4], at: [0, h * 0.28, 0], c, mat, nu: 16, nv: 10 })),
+        {
+          shape: 'ring',
+          R: [R * 0.97, deep * 0.97],
+          r: h * 0.46,
+          sec: 4,
+          plan: top.plan,
+          at: [0, h * 0.24, 0],
+          c,
+          mat,
+          nv: 8,
+        },
+        ...circle(n, [R * 0.97, deep * 0.97], h * 0.6, () => ({
+          shape: 'ball',
+          r: [wide * 0.27, h * 0.56, h * 0.46],
+          sq: [4.4, 4.4],
+          at: [0, h * 0.28, 0],
+          c,
+          mat,
+          nu: 16,
+          nv: 10,
+        })),
       ],
     };
   },
@@ -130,17 +267,63 @@ export const tower = definePart({
   example: { light: '#ffd45c', mirror: true },
   make({ r, h, c, roof, light, flat, mat, mirror }) {
     const top: PartSpec[] = flat
-      ? circle(6, r * 0.92, h + r * 0.3, () => ({ shape: 'ball', r: [r * 0.26, r * 0.3, r * 0.2], sq: [4, 4], c, mat, nu: 12, nv: 8 }))
+      ? circle(6, r * 0.92, h + r * 0.3, () => ({
+          shape: 'ball',
+          r: [r * 0.26, r * 0.3, r * 0.2],
+          sq: [4, 4],
+          c,
+          mat,
+          nu: 12,
+          nv: 8,
+        }))
       : [
-          { shape: 'lathe', prof: [[0, 0], [r * 1.34, 0, r * 0.08], [r * 1.3, r * 0.12, r * 0.06], [r * 0.06, r * 1.9, r * 0.05], [0, r * 1.92]], at: [0, h, 0], c: roof, mat, paint: [{ p: 'scales', c: `${roof}-14`, nu: 9, nv: 6, v: [0.12, 1] }] },
+          {
+            shape: 'lathe',
+            prof: [
+              [0, 0],
+              [r * 1.34, 0, r * 0.08],
+              [r * 1.3, r * 0.12, r * 0.06],
+              [r * 0.06, r * 1.9, r * 0.05],
+              [0, r * 1.92],
+            ],
+            at: [0, h, 0],
+            c: roof,
+            mat,
+            paint: [{ p: 'scales', c: `${roof}-14`, nu: 9, nv: 6, v: [0.12, 1] }],
+          },
           bead([0, h + r * 1.96, 0], r * 0.13, `${roof}+30`, 'gloss'),
         ];
     return {
       on: { at: mirror ? 'ear' : 'top', sink: 0.05, upright: 1 },
       parts: [
-        { shape: 'lathe', prof: [[r, -r * 0.6], [r, h * 0.84, r * 0.1], [r * 1.14, h, r * 0.06], [0, h]], c, mat },
+        {
+          shape: 'lathe',
+          prof: [
+            [r, -r * 0.6],
+            [r, h * 0.84, r * 0.1],
+            [r * 1.14, h, r * 0.06],
+            [0, h],
+          ],
+          c,
+          mat,
+        },
         ...top,
-        ...(light ? [{ shape: 'slab', out: 'arch', size: [r * 0.62, r * 0.9], depth: 0.05, bevel: 0.014, at: [0, h * 0.5, r * 0.98], c: light, mat: 'ember', half: true, nu: 18 }] : []),
+        ...(light
+          ? [
+              {
+                shape: 'slab',
+                out: 'arch',
+                size: [r * 0.62, r * 0.9],
+                depth: 0.05,
+                bevel: 0.014,
+                at: [0, h * 0.5, r * 0.98],
+                c: light,
+                mat: 'ember',
+                half: true,
+                nu: 18,
+              },
+            ]
+          : []),
       ],
     };
   },
@@ -166,8 +349,26 @@ export const roof = definePart({
     const y = size ? fit.top - 0.02 : fit.top - 0.07;
     const stack: PartSpec[] = chimney
       ? [
-          { shape: 'ball', r: [w * 0.13, h * 0.34, w * 0.13], sq: [4, 5], at: [w * 0.5, h * 0.72, -d * 0.1], c: chimney, mat: 'stone', nu: 14, nv: 9 },
-          { shape: 'ball', r: [w * 0.16, h * 0.07, w * 0.16], sq: [4, 4], at: [w * 0.5, h * 1.04, -d * 0.1], c: `${chimney}-14`, mat: 'stone', nu: 14, nv: 7 },
+          {
+            shape: 'ball',
+            r: [w * 0.13, h * 0.34, w * 0.13],
+            sq: [4, 5],
+            at: [w * 0.5, h * 0.72, -d * 0.1],
+            c: chimney,
+            mat: 'stone',
+            nu: 14,
+            nv: 9,
+          },
+          {
+            shape: 'ball',
+            r: [w * 0.16, h * 0.07, w * 0.16],
+            sq: [4, 4],
+            at: [w * 0.5, h * 1.04, -d * 0.1],
+            c: `${chimney}-14`,
+            mat: 'stone',
+            nu: 14,
+            nv: 7,
+          },
         ]
       : [];
     if (kind !== 'gable') {
@@ -175,7 +376,28 @@ export const roof = definePart({
       return {
         at: [top.x, y, top.z],
         parts: [
-          { shape: 'lathe', prof: thatch ? [[0, 0.02], [w * 0.96, 0, 0.04], [w * 1.04, h * 0.12, 0.06], [w * 0.66, h * 0.66, h * 0.4], [0, h * 0.94]] : [[0, 0], [w, 0, 0.02], [w, h * 0.07, 0.03], [w * 0.05, h * 1.3, 0.03], [0, h * 1.31]], stretch: [1, 1, d / w], c, mat: mat ?? (thatch ? 'flock' : undefined), paint: thatch ? [{ p: 'fur', c: `${base}-20`, n: 130, len: 0.17 }] : tiles },
+          {
+            shape: 'lathe',
+            prof: thatch
+              ? [
+                  [0, 0.02],
+                  [w * 0.96, 0, 0.04],
+                  [w * 1.04, h * 0.12, 0.06],
+                  [w * 0.66, h * 0.66, h * 0.4],
+                  [0, h * 0.94],
+                ]
+              : [
+                  [0, 0],
+                  [w, 0, 0.02],
+                  [w, h * 0.07, 0.03],
+                  [w * 0.05, h * 1.3, 0.03],
+                  [0, h * 1.31],
+                ],
+            stretch: [1, 1, d / w],
+            c,
+            mat: mat ?? (thatch ? 'flock' : undefined),
+            paint: thatch ? [{ p: 'fur', c: `${base}-20`, n: 130, len: 0.17 }] : tiles,
+          },
           ...stack,
         ],
       };
@@ -185,13 +407,53 @@ export const roof = definePart({
     return {
       at: [top.x, y, top.z],
       parts: [
-        ...[-1, 1].map((k): PartSpec => ({
-          at: [0, h, 0],
-          rot: [0, 0, k * -angle],
-          parts: [{ shape: 'slab', out: 'rect', radius: 0.05, size: [slope, d * 2], depth: 0.075, bevel: 0.032, at: [(k * slope) / 2, 0, 0], rot: [-90, 0, 0], c, mat, paint: [{ ...tiles[0], ...(paint ? {} : { nu: 5, nv: 6, turn: true }) }] }],
-        })),
-        { shape: 'tube', path: [[0, h + 0.01, -d], [0, h + 0.01, d]], r: 0.052, c: `${base}-10`, mat, nu: 12 },
-        { shape: 'slab', out: [[0.5, -0.5, 0.02], [0, 0.5, 0.04], [-0.5, -0.5, 0.02]], size: [w * 1.72, h * 0.92], depth: d * 1.7, bevel: 0.02, at: [0, h * 0.44, 0], c: `${base}+44`, mat, nu: 18 },
+        ...[-1, 1].map(
+          (k): PartSpec => ({
+            at: [0, h, 0],
+            rot: [0, 0, k * -angle],
+            parts: [
+              {
+                shape: 'slab',
+                out: 'rect',
+                radius: 0.05,
+                size: [slope, d * 2],
+                depth: 0.075,
+                bevel: 0.032,
+                at: [(k * slope) / 2, 0, 0],
+                rot: [-90, 0, 0],
+                c,
+                mat,
+                paint: [{ ...tiles[0], ...(paint ? {} : { nu: 5, nv: 6, turn: true }) }],
+              },
+            ],
+          }),
+        ),
+        {
+          shape: 'tube',
+          path: [
+            [0, h + 0.01, -d],
+            [0, h + 0.01, d],
+          ],
+          r: 0.052,
+          c: `${base}-10`,
+          mat,
+          nu: 12,
+        },
+        {
+          shape: 'slab',
+          out: [
+            [0.5, -0.5, 0.02],
+            [0, 0.5, 0.04],
+            [-0.5, -0.5, 0.02],
+          ],
+          size: [w * 1.72, h * 0.92],
+          depth: d * 1.7,
+          bevel: 0.02,
+          at: [0, h * 0.44, 0],
+          c: `${base}+44`,
+          mat,
+          nu: 18,
+        },
         ...stack,
       ],
     };
@@ -212,9 +474,36 @@ export const window = definePart({
   example: {},
   make({ out, size: [w, h], c, light, cross, mat, free }, fit) {
     const parts: PartSpec[] = [
-      { shape: 'slab', out, radius: 0.03, size: [w, h], depth: 0.03, bevel: 0.01, c: light, mat: 'ember', half: true, nu: 24 },
-      { shape: 'loop', out, radius: 0.03, size: [w * 1.06, h * 1.06], r: Math.min(w, h) * 0.085, at: [0, 0, 0.012], c, mat, nu: 28, nv: 7 },
-      ...(cross ? [rod([0, -h * 0.48, 0.018], [0, h * 0.48, 0.018], w * 0.036, c, mat, { nu: 7 }), rod([-w * 0.48, 0, 0.018], [w * 0.48, 0, 0.018], w * 0.036, c, mat, { nu: 7 })] : []),
+      {
+        shape: 'slab',
+        out,
+        radius: 0.03,
+        size: [w, h],
+        depth: 0.03,
+        bevel: 0.01,
+        c: light,
+        mat: 'ember',
+        half: true,
+        nu: 24,
+      },
+      {
+        shape: 'loop',
+        out,
+        radius: 0.03,
+        size: [w * 1.06, h * 1.06],
+        r: Math.min(w, h) * 0.085,
+        at: [0, 0, 0.012],
+        c,
+        mat,
+        nu: 28,
+        nv: 7,
+      },
+      ...(cross
+        ? [
+            rod([0, -h * 0.48, 0.018], [0, h * 0.48, 0.018], w * 0.036, c, mat, { nu: 7 }),
+            rod([-w * 0.48, 0, 0.018], [w * 0.48, 0, 0.018], w * 0.036, c, mat, { nu: 7 }),
+          ]
+        : []),
     ];
     if (!free) return parts;
     const y = (fit.bottom + fit.face.chin) / 2;
@@ -236,8 +525,32 @@ export const door = definePart({
   example: { frame: '#fff3dc' },
   make({ size: [w, h], out, c, frame, knob, mat, free }, fit) {
     const parts: PartSpec[] = [
-      { shape: 'slab', out, radius: 0.02, size: [w, h], depth: 0.05, bevel: 0.014, at: [0, h / 2, 0], c, mat, half: true, paint: [{ p: 'stripes', c: `${c}-20`, n: 4, w: 0.06 }], nu: 24 },
-      { shape: 'loop', out, radius: 0.02, size: [w * 1.08, h * 1.04], r: 0.024, at: [0, h / 2, 0.012], c: frame ?? `${c}-22`, mat: 'vinyl', nu: 28, nv: 7 },
+      {
+        shape: 'slab',
+        out,
+        radius: 0.02,
+        size: [w, h],
+        depth: 0.05,
+        bevel: 0.014,
+        at: [0, h / 2, 0],
+        c,
+        mat,
+        half: true,
+        paint: [{ p: 'stripes', c: `${c}-20`, n: 4, w: 0.06 }],
+        nu: 24,
+      },
+      {
+        shape: 'loop',
+        out,
+        radius: 0.02,
+        size: [w * 1.08, h * 1.04],
+        r: 0.024,
+        at: [0, h / 2, 0.012],
+        c: frame ?? `${c}-22`,
+        mat: 'vinyl',
+        nu: 28,
+        nv: 7,
+      },
       bead([w * 0.27, h * 0.46, 0.036], 0.022, knob, 'metal', { nu: 10, nv: 7 }),
     ];
     if (!free) return parts;
@@ -264,10 +577,27 @@ export const knob = definePart({
       {
         rot: [90, 0, 0],
         parts: [
-          { shape: 'lathe', prof: [[0, 0], [r * 1.12, 0, r * 0.05], [r * 1.12, r * 0.2, r * 0.08], [r * 0.86, r * 0.28, r * 0.05], [r * 0.8, r * 0.78, r * 0.16], [0, r * 0.82]], flute: { n: 10, a: 0.05, from: 0.4, to: 0.9 }, c, mat, nu: 20 },
+          {
+            shape: 'lathe',
+            prof: [
+              [0, 0],
+              [r * 1.12, 0, r * 0.05],
+              [r * 1.12, r * 0.2, r * 0.08],
+              [r * 0.86, r * 0.28, r * 0.05],
+              [r * 0.8, r * 0.78, r * 0.16],
+              [0, r * 0.82],
+            ],
+            flute: { n: 10, a: 0.05, from: 0.4, to: 0.9 },
+            c,
+            mat,
+            nu: 20,
+          },
         ],
       },
-      { rot: [0, 0, -turn], parts: [rod([0, r * 0.26, r * 0.8], [0, r * 0.66, r * 0.8], r * 0.075, mark, 'matte', { nu: 7 })] },
+      {
+        rot: [0, 0, -turn],
+        parts: [rod([0, r * 0.26, r * 0.8], [0, r * 0.66, r * 0.8], r * 0.075, mark, 'matte', { nu: 7 })],
+      },
     ];
   },
 });
@@ -284,8 +614,30 @@ export const speaker = definePart({
   example: { at: [0, 0.22, 0.5] },
   make({ r, c, rim, mat }) {
     return [
-      { shape: 'slab', out: 'circle', size: [r * 1.9, r * 1.9], depth: 0.03, bevel: 0.01, puff: [-r * 0.2, 0], half: true, rings: 5, c, mat: 'matte', paint: [{ p: 'rings', c: `${c}+16`, n: 5 }] },
-      { shape: 'loop', out: 'circle', size: [r * 1.94, r * 1.94], r: r * 0.13, at: [0, 0, 0.012], c: rim, mat, nu: 30, nv: 7 },
+      {
+        shape: 'slab',
+        out: 'circle',
+        size: [r * 1.9, r * 1.9],
+        depth: 0.03,
+        bevel: 0.01,
+        puff: [-r * 0.2, 0],
+        half: true,
+        rings: 5,
+        c,
+        mat: 'matte',
+        paint: [{ p: 'rings', c: `${c}+16`, n: 5 }],
+      },
+      {
+        shape: 'loop',
+        out: 'circle',
+        size: [r * 1.94, r * 1.94],
+        r: r * 0.13,
+        at: [0, 0, 0.012],
+        c: rim,
+        mat,
+        nu: 30,
+        nv: 7,
+      },
       bead([0, 0, -r * 0.02], [r * 0.34, r * 0.34, r * 0.2], `${c}+10`, 'gloss', { half: true }),
     ];
   },
@@ -305,9 +657,37 @@ export const lens = definePart({
   example: { at: [0, 0.24, 0.46], rim: '#eab54a' },
   make({ r, long: l, c, rim, glass, mat }) {
     return [
-      { rot: [90, 0, 0], parts: [{ shape: 'lathe', prof: [[r * 1.08, -0.02], [r * 1.08, l * 0.5, r * 0.06], [r * 0.96, l * 0.56, r * 0.04], [r * 0.96, l, r * 0.08], [r * 0.8, l, r * 0.03], [r * 0.7, l * 0.5]], c, bands: rim ? [[0.5, 0.78, rim]] : undefined, mat }] },
-      { shape: 'ball', r: [r * 0.78, r * 0.78, r * 0.34], at: [0, 0, l * 0.5], half: true, c: [`${glass}-30`, `${glass}+20`, 0.2, 1], mat: 'ceramic' },
-      bead([-r * 0.26, r * 0.28, l * 0.5 + r * 0.27], [r * 0.15, r * 0.11, r * 0.03], '#ffffff', 'glow', { nu: 9, nv: 6 }),
+      {
+        rot: [90, 0, 0],
+        parts: [
+          {
+            shape: 'lathe',
+            prof: [
+              [r * 1.08, -0.02],
+              [r * 1.08, l * 0.5, r * 0.06],
+              [r * 0.96, l * 0.56, r * 0.04],
+              [r * 0.96, l, r * 0.08],
+              [r * 0.8, l, r * 0.03],
+              [r * 0.7, l * 0.5],
+            ],
+            c,
+            bands: rim ? [[0.5, 0.78, rim]] : undefined,
+            mat,
+          },
+        ],
+      },
+      {
+        shape: 'ball',
+        r: [r * 0.78, r * 0.78, r * 0.34],
+        at: [0, 0, l * 0.5],
+        half: true,
+        c: [`${glass}-30`, `${glass}+20`, 0.2, 1],
+        mat: 'ceramic',
+      },
+      bead([-r * 0.26, r * 0.28, l * 0.5 + r * 0.27], [r * 0.15, r * 0.11, r * 0.03], '#ffffff', 'glow', {
+        nu: 9,
+        nv: 6,
+      }),
     ];
   },
 });
@@ -333,7 +713,16 @@ export const funnel = definePart({
       parts: [
         {
           shape: 'lathe',
-          prof: [[neck, 0], [neck * 1.15, l * 0.42, l * 0.2], [r * 0.46, l * 0.78, l * 0.2], [r * 0.98, l * 0.97, 0.01], [r, l, 0.012], [r * 0.95, l * 0.98, 0.01], [r * 0.4, l * 0.76, l * 0.2], [0, l * 0.55]],
+          prof: [
+            [neck, 0],
+            [neck * 1.15, l * 0.42, l * 0.2],
+            [r * 0.46, l * 0.78, l * 0.2],
+            [r * 0.98, l * 0.97, 0.01],
+            [r, l, 0.012],
+            [r * 0.95, l * 0.98, 0.01],
+            [r * 0.4, l * 0.76, l * 0.2],
+            [0, l * 0.55],
+          ],
           ...(n ? { flute: { n, a: 0.09, from: 0.42, to: 0.8, crest: true } } : {}),
           deform: bend ? [['bend', bend, 'z']] : undefined,
           c,
@@ -362,13 +751,59 @@ export const sail = definePart({
   example: { pennant: 'b', h: 0.6 },
   make({ h, w, kind, c, mast, pennant, paint, mat }) {
     const square = kind === 'square';
-    const outline = square ? [[0.46, 0.5, 0.03], [0.5, -0.5, 0.05], [-0.5, -0.5, 0.05], [-0.46, 0.5, 0.03]] : [[-0.5, 0.5, 0.03], [0.5, -0.42, 0.06], [-0.5, -0.5, 0.04]];
+    const outline = square
+      ? [
+          [0.46, 0.5, 0.03],
+          [0.5, -0.5, 0.05],
+          [-0.5, -0.5, 0.05],
+          [-0.46, 0.5, 0.03],
+        ]
+      : [
+          [-0.5, 0.5, 0.03],
+          [0.5, -0.42, 0.06],
+          [-0.5, -0.5, 0.04],
+        ];
     const tall = h * 0.74;
     return [
       rod([0, -0.02, 0], [0, h, 0], 0.02, mast, 'wood', { nu: 9 }),
-      { shape: 'slab', out: outline.slice().reverse(), size: [w, tall], depth: 0.028, bevel: 0.012, puff: [0.05, -0.036], rings: 5, at: [square ? 0 : w * 0.52, h * 0.54, 0.02], c, paint, mat, nu: 30 },
-      ...(square ? [0.92, 0.17].map((k) => rod([-w * 0.54, h * k, 0.02], [w * 0.54, h * k, 0.02], 0.014, mast, 'wood', { nu: 8 })) : [rod([0, h * 0.165, 0.02], [w * 1.06, h * 0.19, 0.02], 0.014, mast, 'wood', { nu: 8 })]),
-      ...(pennant ? [{ shape: 'slab', out: [[-0.5, 0.5, 0.02], [0.5, 0, 0.05], [-0.5, -0.5, 0.02]].reverse(), size: [w * 0.32, w * 0.2], depth: 0.018, bevel: 0.007, at: [w * 0.17, h * 0.97, 0], c: pennant, mat, nu: 14 }] : []),
+      {
+        shape: 'slab',
+        out: outline.slice().reverse(),
+        size: [w, tall],
+        depth: 0.028,
+        bevel: 0.012,
+        puff: [0.05, -0.036],
+        rings: 5,
+        at: [square ? 0 : w * 0.52, h * 0.54, 0.02],
+        c,
+        paint,
+        mat,
+        nu: 30,
+      },
+      ...(square
+        ? [0.92, 0.17].map((k) =>
+            rod([-w * 0.54, h * k, 0.02], [w * 0.54, h * k, 0.02], 0.014, mast, 'wood', { nu: 8 }),
+          )
+        : [rod([0, h * 0.165, 0.02], [w * 1.06, h * 0.19, 0.02], 0.014, mast, 'wood', { nu: 8 })]),
+      ...(pennant
+        ? [
+            {
+              shape: 'slab',
+              out: [
+                [-0.5, 0.5, 0.02],
+                [0.5, 0, 0.05],
+                [-0.5, -0.5, 0.02],
+              ].reverse(),
+              size: [w * 0.32, w * 0.2],
+              depth: 0.018,
+              bevel: 0.007,
+              at: [w * 0.17, h * 0.97, 0],
+              c: pennant,
+              mat,
+              nu: 14,
+            },
+          ]
+        : []),
     ];
   },
 });
@@ -381,11 +816,47 @@ export const anchor = definePart({
   example: {},
   make({ size: s, c, mat, free }, fit) {
     const parts: PartSpec[] = [
-      { shape: 'loop', out: 'circle', size: [s * 0.24, s * 0.24], r: s * 0.04, at: [0, -s * 0.1, 0], c, mat, nu: 18, nv: 6 },
+      {
+        shape: 'loop',
+        out: 'circle',
+        size: [s * 0.24, s * 0.24],
+        r: s * 0.04,
+        at: [0, -s * 0.1, 0],
+        c,
+        mat,
+        nu: 18,
+        nv: 6,
+      },
       rod([0, -s * 0.2, 0], [0, -s * 0.96, 0], s * 0.05, c, mat),
       rod([-s * 0.24, -s * 0.34, 0], [s * 0.24, -s * 0.34, 0], s * 0.042, c, mat),
-      { shape: 'tube', path: [[-s * 0.42, -s * 0.62, 0], [-s * 0.3, -s * 0.88, 0], [0, -s, 0], [s * 0.3, -s * 0.88, 0], [s * 0.42, -s * 0.62, 0]], r: [s * 0.02, s * 0.052, s * 0.062, s * 0.052, s * 0.02], c, mat, nu: 10 },
-      ...[-1, 1].map((k): PartSpec => ({ shape: 'slab', out: 'ray', size: [s * 0.24, s * 0.22], depth: s * 0.07, bevel: s * 0.028, at: [k * s * 0.4, -s * 0.66, 0], rot: [0, 0, -k * 18], c, mat, nu: 14 })),
+      {
+        shape: 'tube',
+        path: [
+          [-s * 0.42, -s * 0.62, 0],
+          [-s * 0.3, -s * 0.88, 0],
+          [0, -s, 0],
+          [s * 0.3, -s * 0.88, 0],
+          [s * 0.42, -s * 0.62, 0],
+        ],
+        r: [s * 0.02, s * 0.052, s * 0.062, s * 0.052, s * 0.02],
+        c,
+        mat,
+        nu: 10,
+      },
+      ...[-1, 1].map(
+        (k): PartSpec => ({
+          shape: 'slab',
+          out: 'ray',
+          size: [s * 0.24, s * 0.22],
+          depth: s * 0.07,
+          bevel: s * 0.028,
+          at: [k * s * 0.4, -s * 0.66, 0],
+          rot: [0, 0, -k * 18],
+          c,
+          mat,
+          nu: 14,
+        }),
+      ),
     ];
     if (!free) return parts;
     const y = fit.neck;
@@ -413,7 +884,9 @@ export const lifebuoy = definePart({
       at: round.at,
       parts: [
         { shape: 'ring', R, r, plan: round.plan, c, paint: [{ p: 'stripes', c: c2, n: 4, w: 0.42, shift: 0.29 }], mat },
-        ...(rope ? [{ shape: 'ring', R: R.map((v) => v + r * 0.98), r: 0.013, plan: round.plan, c: rope, mat: 'cloth', nv: 6 }] : []),
+        ...(rope
+          ? [{ shape: 'ring', R: R.map((v) => v + r * 0.98), r: 0.013, plan: round.plan, c: rope, mat: 'cloth', nv: 6 }]
+          : []),
       ],
     };
   },
@@ -439,7 +912,23 @@ export const headlight = definePart({
     return {
       at: [cut.x + aside, height, z],
       parts: [
-        { rot: [90, 0, 0], parts: [{ shape: 'lathe', prof: [[r * 0.8, -r * 0.8], [r * 1.12, r * 0.1, r * 0.1], [r * 1.12, r * 0.3, r * 0.08], [r * 0.9, r * 0.3]], c, mat, nu: 20 }] },
+        {
+          rot: [90, 0, 0],
+          parts: [
+            {
+              shape: 'lathe',
+              prof: [
+                [r * 0.8, -r * 0.8],
+                [r * 1.12, r * 0.1, r * 0.1],
+                [r * 1.12, r * 0.3, r * 0.08],
+                [r * 0.9, r * 0.3],
+              ],
+              c,
+              mat,
+              nu: 20,
+            },
+          ],
+        },
         { shape: 'ball', r: [r * 0.94, r * 0.94, r * 0.42], at: [0, 0, r * 0.2], half: true, c: light, mat: 'ember' },
       ],
     };
@@ -462,19 +951,72 @@ export const crate = definePart({
   make({ kind, r, h, c, rim, paint, mat }, fit) {
     const cut = fit.section(h * 0.94);
     const [w, d = w] = [r ?? [cut.w * 1.1, cut.d * 1.1]].flat();
-    const styles: Record<string, { foot: number; belly: number; mat: string; paint?: PartSpec['paint']; lip: number }> = {
-      basket: { foot: 0.8, belly: 1.0, mat: 'cloth', lip: 0.05, paint: [{ p: 'weave', c: `${c}-22`, nu: 20, nv: 7 }] },
-      pot: { foot: 0.7, belly: 0.94, mat: 'matte', lip: 0.07 },
-      bucket: { foot: 0.8, belly: 0.95, mat: 'steel', lip: 0.03, paint: [{ p: 'bands', c: `${c}-18`, at: [[0.22, 0.27], [0.66, 0.71]] }] },
-      cup: { foot: 0.56, belly: 1.0, mat: 'ceramic', lip: 0.026 },
-      nest: { foot: 0.8, belly: 1.16, mat: 'flock', lip: 0.09, paint: [{ p: 'fur', c: `${c}-26`, n: 160, len: 0.2 }] },
-    };
+    const styles: Record<string, { foot: number; belly: number; mat: string; paint?: PartSpec['paint']; lip: number }> =
+      {
+        basket: {
+          foot: 0.8,
+          belly: 1.0,
+          mat: 'cloth',
+          lip: 0.05,
+          paint: [{ p: 'weave', c: `${c}-22`, nu: 20, nv: 7 }],
+        },
+        pot: { foot: 0.7, belly: 0.94, mat: 'matte', lip: 0.07 },
+        bucket: {
+          foot: 0.8,
+          belly: 0.95,
+          mat: 'steel',
+          lip: 0.03,
+          paint: [
+            {
+              p: 'bands',
+              c: `${c}-18`,
+              at: [
+                [0.22, 0.27],
+                [0.66, 0.71],
+              ],
+            },
+          ],
+        },
+        cup: { foot: 0.56, belly: 1.0, mat: 'ceramic', lip: 0.026 },
+        nest: {
+          foot: 0.8,
+          belly: 1.16,
+          mat: 'flock',
+          lip: 0.09,
+          paint: [{ p: 'fur', c: `${c}-26`, n: 160, len: 0.2 }],
+        },
+      };
     const style = styles[kind] ?? styles.basket;
     return {
       at: r ? [0, 0, 0] : [cut.x, 0, cut.z],
       parts: [
-        { shape: 'lathe', prof: [[0, 0], [w * style.foot, 0, 0.05], [w * style.belly * 0.96, h * 0.5, h * 0.4], [w, h, 0.01], [w * 0.92, h, 0.01], [w * 0.9, h * 0.6]], stretch: [1, 1, d / w], c, paint: paint ?? style.paint, mat: mat ?? style.mat },
-        { shape: 'ring', R: [w, d], r: style.lip, asp: kind === 'pot' ? [0.8, 1.3] : [1, 1], sec: kind === 'pot' ? 3.4 : 2, at: [0, h - style.lip * 0.4, 0], c: rim ?? `${c}+8`, mat: mat ?? style.mat, nv: 9, ...(kind === 'nest' || kind === 'basket' ? { flute: { n: 30, a: 0.12 } } : {}) },
+        {
+          shape: 'lathe',
+          prof: [
+            [0, 0],
+            [w * style.foot, 0, 0.05],
+            [w * style.belly * 0.96, h * 0.5, h * 0.4],
+            [w, h, 0.01],
+            [w * 0.92, h, 0.01],
+            [w * 0.9, h * 0.6],
+          ],
+          stretch: [1, 1, d / w],
+          c,
+          paint: paint ?? style.paint,
+          mat: mat ?? style.mat,
+        },
+        {
+          shape: 'ring',
+          R: [w, d],
+          r: style.lip,
+          asp: kind === 'pot' ? [0.8, 1.3] : [1, 1],
+          sec: kind === 'pot' ? 3.4 : 2,
+          at: [0, h - style.lip * 0.4, 0],
+          c: rim ?? `${c}+8`,
+          mat: mat ?? style.mat,
+          nv: 9,
+          ...(kind === 'nest' || kind === 'basket' ? { flute: { n: 30, a: 0.12 } } : {}),
+        },
       ],
     };
   },
@@ -491,7 +1033,23 @@ export const smoke = definePart({
   },
   example: { on: { at: 'top' }, c: '#eef1f6' },
   make({ size: s, n, c, mat }) {
-    const at = [[0, 0.3, 0], [0.26, 0.16, 0.06], [-0.27, 0.2, 0.03], [0.08, 0.04, 0.16], [-0.1, 0.52, -0.02], [0.2, 0.48, -0.05], [-0.3, -0.04, -0.06]];
-    return range(Math.min(n, at.length)).map((i) => bead(at[i].map((v) => v * s), s * (0.31 - (i % 3) * 0.045), c, mat, { nu: 16, nv: 11 }));
+    const at = [
+      [0, 0.3, 0],
+      [0.26, 0.16, 0.06],
+      [-0.27, 0.2, 0.03],
+      [0.08, 0.04, 0.16],
+      [-0.1, 0.52, -0.02],
+      [0.2, 0.48, -0.05],
+      [-0.3, -0.04, -0.06],
+    ];
+    return range(Math.min(n, at.length)).map((i) =>
+      bead(
+        at[i].map((v) => v * s),
+        s * (0.31 - (i % 3) * 0.045),
+        c,
+        mat,
+        { nu: 16, nv: 11 },
+      ),
+    );
   },
 });

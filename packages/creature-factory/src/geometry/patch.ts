@@ -82,7 +82,7 @@ export class Patch {
   }
 
   /** Apply fn(x, y, z, out) to every point. */
-  map(fn: (x: number, y: number, z: number, out: Vec3) => void): this {
+  eachPoint(fn: (x: number, y: number, z: number, out: Vec3) => void): this {
     const p = this.positions;
     const out: Vec3 = [0, 0, 0];
     for (let k = 0; k < p.length; k += 3) {
@@ -95,7 +95,7 @@ export class Patch {
   }
 
   transform(m: Frame): this {
-    this.map((x, y, z, out) => {
+    this.eachPoint((x, y, z, out) => {
       out[0] = m[0] * x + m[3] * y + m[6] * z + m[9];
       out[1] = m[1] * x + m[4] * y + m[7] * z + m[10];
       out[2] = m[2] * x + m[5] * y + m[8] * z + m[11];

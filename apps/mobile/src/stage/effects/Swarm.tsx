@@ -47,8 +47,19 @@ function One({ i, color, sprite, blend, move, turned }: Omit<SwarmProps, 'colors
   );
   const material = spriteMaterial(sprite, color, blend);
   return material ? (
-    <ViroNode ref={node as RefObject<ViroNode>} scale={HIDDEN} {...(turned ? { rotation: turned } : { transformBehaviors: ['billboard'] })}>
-      <ViroQuad width={1} height={1} materials={[material]} shadowCastingBitMask={0} renderingOrder={12} ignoreEventHandling />
+    <ViroNode
+      ref={node as RefObject<ViroNode>}
+      scale={HIDDEN}
+      {...(turned ? { rotation: turned } : { transformBehaviors: ['billboard'] })}
+    >
+      <ViroQuad
+        width={1}
+        height={1}
+        materials={[material]}
+        shadowCastingBitMask={0}
+        renderingOrder={12}
+        ignoreEventHandling
+      />
     </ViroNode>
   ) : null;
 }

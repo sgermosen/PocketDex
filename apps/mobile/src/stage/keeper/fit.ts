@@ -26,7 +26,9 @@ function seatOf(b: Build, slot: Worn): Seat | null {
     case 'pack':
       return { joint: J.body, width: 0.25, height: 0.29, at: [0, b.arms - 0.06, -0.085], up: 0, forth: 1 };
     case 'lantern':
-      return b.wheels ? { joint: J.root, width: 0.16, height: 0.2, at: [-0.172, b.hip + 0.27, 0.15], up: 1, forth: 0 } : { joint: J.lamp, width: 0.17, height: 0.22, at: b.hand, up: 1, forth: 0 };
+      return b.wheels
+        ? { joint: J.root, width: 0.16, height: 0.2, at: [-0.172, b.hip + 0.27, 0.15], up: 1, forth: 0 }
+        : { joint: J.lamp, width: 0.17, height: 0.22, at: b.hand, up: 1, forth: 0 };
     case 'outfit':
       // clothes that do not bend with the body look wrong: the figure keeps its own
       return null;
@@ -35,13 +37,20 @@ function seatOf(b: Build, slot: Worn): Seat | null {
 
 const rotate = (p: V3, [x, y, z, w]: Quat): V3 => {
   const t: V3 = [2 * (y * p[2] - z * p[1]), 2 * (z * p[0] - x * p[2]), 2 * (x * p[1] - y * p[0])];
-  return [p[0] + w * t[0] + y * t[2] - z * t[1], p[1] + w * t[1] + z * t[0] - x * t[2], p[2] + w * t[2] + x * t[1] - y * t[0]];
+  return [
+    p[0] + w * t[0] + y * t[2] - z * t[1],
+    p[1] + w * t[1] + z * t[0] - x * t[2],
+    p[2] + w * t[2] + x * t[1] - y * t[0],
+  ];
 };
 type Move = (p: V3, isNormal: boolean) => V3;
 const through =
   ({ translation: t = [0, 0, 0], rotation: r = [0, 0, 0, 1], scale: s = [1, 1, 1] }: GlbNode, outer: Move): Move =>
   (p, isNormal) => {
-    const turned = rotate(isNormal ? [p[0] / s[0], p[1] / s[1], p[2] / s[2]] : [p[0] * s[0], p[1] * s[1], p[2] * s[2]], r);
+    const turned = rotate(
+      isNormal ? [p[0] / s[0], p[1] / s[1], p[2] / s[2]] : [p[0] * s[0], p[1] * s[1], p[2] * s[2]],
+      r,
+    );
     return outer(isNormal ? turned : [turned[0] + t[0], turned[1] + t[1], turned[2] + t[2]], isNormal);
   };
 function mapped(values: Float32Array, move: (p: V3) => V3): Float32Array {
@@ -64,7 +73,11 @@ function flat(doc: GlbDocument): MeshPart[] {
       // a skinned mesh already is where it stands at rest
       const move: Move = node.skin === undefined ? here : (p) => p;
       for (const { joints: _joints, weights: _weights, targets: _targets, ...part } of doc.meshes[node.mesh]!.parts) {
-        parts.push({ ...part, positions: mapped(part.positions, (p) => move(p, false)), ...(part.normals ? { normals: mapped(part.normals, (p) => unit(move(p, true))) } : {}) });
+        parts.push({
+          ...part,
+          positions: mapped(part.positions, (p) => move(p, false)),
+          ...(part.normals ? { normals: mapped(part.normals, (p) => unit(move(p, true))) } : {}),
+        });
       }
     }
     for (const child of node.children ?? []) walk(child, here);
@@ -77,7 +90,11 @@ function flat(doc: GlbDocument): MeshPart[] {
 export function fitted(doc: GlbDocument, b: Build, slot: Worn): GlbDocument | null {
   const ours = new Set(skeletonOf(b).map((joint) => joint.name));
   const skinned = doc.nodes.filter((node) => node.skin !== undefined);
-  if (skinned.length > 0 && skinned.every((node) => doc.skins[node.skin!]!.joints.every((joint) => ours.has(doc.nodes[joint]!.name)))) return doc;
+  if (
+    skinned.length > 0 &&
+    skinned.every((node) => doc.skins[node.skin!]!.joints.every((joint) => ours.has(doc.nodes[joint]!.name)))
+  )
+    return doc;
 
   const seat = seatOf(b, slot);
   const parts = seat && flat(doc);
@@ -91,7 +108,8 @@ export function fitted(doc: GlbDocument, b: Build, slot: Worn): GlbDocument | nu
     });
   }
   const scale = Math.min(seat.width / Math.max(1e-6, high[0] - low[0]), seat.height / Math.max(1e-6, high[1] - low[1]));
-  const point = (axis: 0 | 1 | 2, side: number): number => (low[axis]! + high[axis]!) / 2 + ((high[axis]! - low[axis]!) / 2) * side;
+  const point = (axis: 0 | 1 | 2, side: number): number =>
+    (low[axis]! + high[axis]!) / 2 + ((high[axis]! - low[axis]!) / 2) * side;
   const origin: V3 = [point(0, 0), point(1, seat.up), point(2, seat.forth)];
   const { name, at } = skeletonOf(b)[seat.joint]!;
   return {
@@ -105,11 +123,25 @@ export function fitted(doc: GlbDocument, b: Build, slot: Worn): GlbDocument | nu
           const count = part.positions.length / 3;
           const weights = new Uint8Array(count * 4);
           for (let i = 0; i < count; i++) weights[i * 4] = 255;
-          return { ...part, positions: mapped(part.positions, (p) => [0, 1, 2].map((k) => (p[k]! - origin[k]!) * scale + seat.at[k]!) as V3), joints: new Uint8Array(count * 4), weights };
+          return {
+            ...part,
+            positions: mapped(
+              part.positions,
+              (p) => [0, 1, 2].map((k) => (p[k]! - origin[k]!) * scale + seat.at[k]!) as V3,
+            ),
+            joints: new Uint8Array(count * 4),
+            weights,
+          };
         }),
       },
     ],
-    skins: [{ name: slot, joints: [0], inverseBind: Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -at[0], -at[1], -at[2], 1) }],
+    skins: [
+      {
+        name: slot,
+        joints: [0],
+        inverseBind: Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -at[0], -at[1], -at[2], 1),
+      },
+    ],
     animations: [],
   };
 }

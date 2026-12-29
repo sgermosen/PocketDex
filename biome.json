@@ -13,6 +13,7 @@
       "!apps/mobile/assets/generated",
       "!apps/mobile/public",
       "!packages/content/looks",
+      "!packages/creature-factory/examples",
       "!**/*.svg",
       "!docs/research",
       "!**/*.md"
@@ -36,6 +37,7 @@
     "rules": {
       "preset": "recommended",
       "style": {
+        "noDescendingSpecificity": "off",
         "noNonNullAssertion": "off",
         "useTemplate": "off"
       },
@@ -53,7 +55,10 @@
         "preset": "recommended"
       },
       "complexity": {
-        "noForEach": "off"
+        "noForEach": "off",
+        "noBannedTypes": "off",
+        "useLiteralKeys": "off",
+        "useMathMinMax": "off"
       },
       "correctness": {
         "noUnusedImports": "error",

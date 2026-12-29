@@ -26,14 +26,37 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
   const quality = useQuality();
   const { lit } = scene;
   const distance = useFit(0.6, 0.6, 34, 0.7);
-  useShot({ target: [0, 0.21, 0], yaw: 0, pitch: 13, distance: Math.max(1.35, distance), fov: 34 }, { yaw: 14, pitch: [8, 24], zoom: [0.85, 1.2] });
+  useShot(
+    { target: [0, 0.21, 0], yaw: 0, pitch: 13, distance: Math.max(1.35, distance), fov: 34 },
+    { yaw: 14, pitch: [8, 24], zoom: [0.85, 1.2] },
+  );
   const sprites = useSprites(['glow', 'streak']);
   const flame = useRef<ViroNode>(null);
   const halo = useRef<ViroNode>(null);
   const woke = useRef(lit);
 
   useEffect(() => {
-    if (lit && !woke.current) burst({ recipe: [{ sprite: 'spark', colors: ['#ffe9a8', '#ff9d3c'], count: 26, life: [0.6, 1.2], size: [0.5, 0.05], speed: [[-0.8, 0.4, -0.4], [0.8, 2.2, 0.8]], burst: 1.2, fall: 2, shine: true }], at: [0, 0.1, 0.02], height: 0.16 });
+    if (lit && !woke.current)
+      burst({
+        recipe: [
+          {
+            sprite: 'spark',
+            colors: ['#ffe9a8', '#ff9d3c'],
+            count: 26,
+            life: [0.6, 1.2],
+            size: [0.5, 0.05],
+            speed: [
+              [-0.8, 0.4, -0.4],
+              [0.8, 2.2, 0.8],
+            ],
+            burst: 1.2,
+            fall: 2,
+            shine: true,
+          },
+        ],
+        at: [0, 0.1, 0.02],
+        height: 0.16,
+      });
     woke.current = lit;
     let [warmth, since] = [lit ? 0 : 1, 0];
     return loop.onFrame(({ dt, time }) => {
@@ -56,34 +79,84 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
     <>
       <Weather mood={lit ? LIT : DARK} shadowWidth={3.2} shadowMap={quality.shadowMap} shadowAt={[0, 0, -0.2]} />
       {/* a little in front of the lantern, so that its own brass gets some of the light */}
-      <ViroOmniLight position={[0, 0.42, 0.42]} color="#ffb061" intensity={lit ? 9 : 0.9} attenuationStartDistance={0.4} attenuationEndDistance={4.6} />
+      <ViroOmniLight
+        position={[0, 0.42, 0.42]}
+        color="#ffb061"
+        intensity={lit ? 9 : 0.9}
+        attenuationStartDistance={0.4}
+        attenuationEndDistance={4.6}
+      />
       <Made name="attic-walls" build={() => writeGlb(atticWalls().document('walls'))} />
       <Made name="attic-table" build={() => writeGlb(table().document('table'))} />
       <Made name="lantern-body" build={() => writeGlb(lantern().document('lantern', SOLID))} />
-      <Made name="lantern-glass" build={() => writeGlb(lantern().document('glass', ['glass']))} material="glass" shadow={false} />
+      <Made
+        name="lantern-glass"
+        build={() => writeGlb(lantern().document('glass', ['glass']))}
+        material="glass"
+        shadow={false}
+      />
       <ViroNode position={FLAME} ref={flame}>
-        <Made key={String(lit)} name={lit ? 'wick-awake' : 'wick-asleep'} build={() => writeGlb(wick(lit).document('wick'))} material="lamp" shadow={false} />
+        <Made
+          key={String(lit)}
+          name={lit ? 'wick-awake' : 'wick-asleep'}
+          build={() => writeGlb(wick(lit).document('wick'))}
+          material="lamp"
+          shadow={false}
+        />
       </ViroNode>
       <ViroNode position={[-0.4, 0, -0.22]} rotation={[0, 24, 0]}>
         <Made name="attic-books" build={() => writeGlb(books().document('books'))} />
       </ViroNode>
       <ViroNode position={[0.4, 0, -0.16]} rotation={[0, -20, 0]}>
         <Made name="attic-globe" build={() => writeGlb(snowGlobe().document('globe', SOLID))} />
-        <Made name="attic-globe-glass" build={() => writeGlb(snowGlobe().document('glass', ['glass']))} material="glass" shadow={false} />
+        <Made
+          name="attic-globe-glass"
+          build={() => writeGlb(snowGlobe().document('glass', ['glass']))}
+          material="glass"
+          shadow={false}
+        />
       </ViroNode>
       <ViroNode position={[0.62, 1.25, -2.1]}>
         <Made name="attic-window" build={() => writeGlb(atticWindow().document('window', SOLID))} />
-        <Made name="attic-pane" build={() => writeGlb(atticWindow().document('pane', ['glow']))} material="flat" shadow={false} />
+        <Made
+          name="attic-pane"
+          build={() => writeGlb(atticWindow().document('pane', ['glow']))}
+          material="flat"
+          shadow={false}
+        />
       </ViroNode>
       {beams ? (
         <ViroNode position={[0.24, 0.72, -1.2]} rotation={[0, 0, -24]}>
-          <ViroQuad width={1.5} height={2.9} opacity={0.32} materials={[beams]} shadowCastingBitMask={0} ignoreEventHandling />
-          <ViroQuad position={[0.2, 0, 0.3]} width={0.7} height={2.7} opacity={0.26} materials={[beams]} shadowCastingBitMask={0} ignoreEventHandling />
+          <ViroQuad
+            width={1.5}
+            height={2.9}
+            opacity={0.32}
+            materials={[beams]}
+            shadowCastingBitMask={0}
+            ignoreEventHandling
+          />
+          <ViroQuad
+            position={[0.2, 0, 0.3]}
+            width={0.7}
+            height={2.7}
+            opacity={0.26}
+            materials={[beams]}
+            shadowCastingBitMask={0}
+            ignoreEventHandling
+          />
         </ViroNode>
       ) : null}
       {halos ? (
         <ViroNode ref={halo} position={[0, 0.19, -0.07]}>
-          <ViroQuad width={1.5} height={1.5} opacity={lit ? 0.5 : 0.22} transformBehaviors={['billboard']} materials={[halos]} shadowCastingBitMask={0} ignoreEventHandling />
+          <ViroQuad
+            width={1.5}
+            height={1.5}
+            opacity={lit ? 0.5 : 0.22}
+            transformBehaviors={['billboard']}
+            materials={[halos]}
+            shadowCastingBitMask={0}
+            ignoreEventHandling
+          />
         </ViroNode>
       ) : null}
       <Air kind="dust" room={[1.3, 0.8, 0.8]} at={[0, 0.55, 0.1]} size={0.012} amount={60} />
