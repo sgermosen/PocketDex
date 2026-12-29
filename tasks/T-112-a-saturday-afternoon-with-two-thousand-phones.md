@@ -1,0 +1,57 @@
+---
+id: T-112
+title: Rehearse a sunny Saturday with two thousand phones on the machine that we recommend
+phase: 2
+tier: sonnet
+size: L
+area: ops
+status: open
+needs: []
+files: [tools/load.ts (new), tools/load/* (new), tools/test/load.test.ts (new), packages/content/test/family/model-player.ts, infra/compose.load.yml (new), infra/load.sh (new), .github/workflows/load.yml (new), infra/README.md, docs/DEPLOYMENT.md, package.json]
+verify: npx vitest run --project tools load && npx vitest run --project content finish && sh -n infra/load.sh
+parts: []
+---
+
+## Goal
+All families go out when the sun shines: on Saturday between three and six. `docs/DEPLOYMENT.md` 6.1 recommends a machine with 4 processors and 8 GB, and the only measurement we have is "five families that never stop". Nobody knows whether this machine carries the 100 families of wave 2 or the 5,000 of the first launch weekend, and what breaks first. After this task a command answers that, and `infra/README.md` says when the next step of "More players" is due.
+
+## Read first
+- `infra/README.md`, the table "Measured with two real servers" and "More players"; `infra/test.sh` (a rehearsal in a copy: the pattern), `infra/compose.production.yml` (two servers), `infra/compose.staging.yml`
+- `infra/smoke.mjs`: signing, the work challenge, registering, the link out of the letter, all in plain JavaScript
+- `packages/content/test/family/model-player.ts`, `model-outing.ts` (`goOut`): a child that plays a believable outing with the real rules
+- `SOON` in `apps/mobile/src/state/game/store.ts`: how often a phone really sends
+
+## What is there already
+- A phone sends an action within 2 seconds and pure walking within 60. An outing of 25 minutes is therefore about 60 requests `POST /v1/player/sync` with one to five commands each (an estimate, the recorder below will tell). In front it also asks `GET /v1/live` once an hour, `GET /v1/assets/manifest` once per start, and up to four squares of the map
+- `Phone` in `apps/server/test/support/phone.ts` does everything of the app. It needs something with `inject({ method, url, headers, payload, remoteAddress })`: a few lines around `fetch` let it talk to a real address
+- The server believes no time that has not passed (`services/guard.ts`): an outing of 25 minutes takes 25 minutes. Playing it quickly gives only refusals
+- `PER_NETWORK` (`apps/server/src/app.ts`) = 3,000 requests a minute for one shortened address. Each server process may use 1 processor and 768 MB, the database 2 and 1 GB (`infra/compose.base.yml`), and a process opens 11 of 100 connections
+- Production refuses the development proof and `sandbox` payments. The rehearsal therefore runs as `APP_ENV: staging` with the **layout** of production
+- Caddy throws away an `X-Forwarded-For` that a stranger sends, and the server believes one step (`TRUST_PROXY: "1"`, `trustHops`). So all pretended families would share one address, unless step 4 changes both in the copy
+
+## Steps
+1. **An outing that is recorded first and sent in real time.** `ModelPlayer` gets an optional start state. `Recorder extends ModelPlayer` (`tools/load/recorder.ts`) starts from the state that the server has given (`GET /v1/player`, with its seeds), begins "now", plays the whole outing ahead of time and notes every command with its time; `sys.*` and everything that needs a grown-up is left out. `tools/load/phone.ts` then sends each command when its time has come, in the rhythm of `SOON`, and counts every refusal by its reason. More than 1 % refusals means that the rehearsal is wrong, not the server.
+2. **`npm run load -- <kind> --server=http://localhost:18080 --families=100 --minutes=25`.** Kinds of traffic:
+   - `morning`: families register, one every two seconds: work challenge, password, letter, the link in it, one child. Hashing a password is the most expensive thing that we do. The sessions go into `.data/load/families.json` (ignored by Git); the other kinds take the families from there
+   - `walk`: a grown-up and a child per family set out, arriving over the first five minutes
+   - `release`: 2,000 phones start within ten minutes: live settings, list of models, one pack, four squares
+   - `line`: open lines (`/v1/ws`), when `apps/server/src/routes/line.ts` exists (T-083). If it does not: one line in *Where it stands* of T-083, so that its builder adds it here
+3. **The report**: requests per second, middle, slowest 5 % and slowest 1 % per route, answers "try again" (429, 503), errors, and every ten seconds processor and memory of each container (`docker stats --no-stream`). A small table that can be pasted into a document. `tools/test/load.test.ts` proves recorder, rhythm and report without any server.
+4. **`infra/load.sh`**: like `infra/test.sh` in a copy with own names and ports. `infra/compose.load.yml` = staging with two servers as in production, no mail that leaves the machine, `TRUST_PROXY: "2"`; the copy of the Caddyfile gets `servers { trusted_proxies static private_ranges }` in its first block. Now `X-Forwarded-For: 10.x.y.z` of the tool counts, one network per family. Check it first: 200 wrong logins from 200 networks must not lock each other out. In the middle of `walk` the script starts one server anew, as `deploy.sh` does.
+5. **`.github/workflows/load.yml`**: by hand and for a push with `[load]` in the message (as `native.yml` does with `[native]`), on a computer with 4 processors. The tool runs on the same one: the numbers mean "at least this much".
+6. **Measure**: `morning`, then `walk` with 100, 500 and 1,000 families, `release`. Good is: slowest 5 % under one second, slowest 1 % under three, no 5xx, no lost command, processors under 70 %. Repair what is cheap (an index, a query in a loop), each with the numbers before and after in the message of the commit. What is not cheap becomes a task.
+7. **Write it down.** `infra/README.md`: a table *"What one machine with 4 processors and 8 GB carries"*, and in "More players" the numbers at which each step is due. `docs/DEPLOYMENT.md` 6.1 says for how many families the machine is meant; the launch checklist (7) gets: once more against a rented machine of the same size, with the tool on another one.
+
+## Easy to get wrong
+- **Never against an address that real families use.** The tool stops unless a request with the development proof is accepted; production refuses it, so production can never be loaded by mistake. No pull request may start the workflow against an address from outside
+- Phones of one mobile provider share few addresses: 3,000 requests a minute are about 1,000 phones at once behind the same shortened address. Run `walk` once with everybody in one network and write down what happens: phones must wait and send later, and nobody may lose anything
+- A family of the first day is small. Give half of the children a save of 60 days before their first command: `playFamily(content, HABITS[0], n, 60)` returns a guest's `state`, and `POST /v1/player/import` takes it over, cut to `BALANCE.guestLimits`. A hundred creatures weigh more than one
+- Twice as fast is not a cheaper test, it is another one. If 25 minutes are too long for the first tries, take `--minutes=5`
+- The mail catcher keeps 500 letters (`MP_MAX_MESSAGES`): read each one at once
+- No package for load tests: `fetch` and a clock are enough
+
+## Done when
+- [ ] `sh infra/load.sh` with 100 families ends without an error and with less than 1 % refusals
+- [ ] The tables with 100, 500 and 1,000 families, with date and version, stand in `infra/README.md`, and "More players" has numbers
+- [ ] The restart of one server in the middle of `walk` cost nobody a command: at the end the state of each phone and of the server are the same (`samePlayer` in `apps/mobile/src/state/game/same.ts` shows how the app compares)
+- [ ] `npm run check` is green, `load.yml` has run once

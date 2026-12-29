@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:10
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/contracts/nav.ts, apps/mobile/src/nav/stack.ts, apps/mobile/src/nav/create.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/ui/surfaces/Page.tsx, apps/mobile/src/features/gallery/pages/Sheets.tsx, apps/mobile/test/ui/nav.test.ts, apps/mobile/test/features/rules.test.ts (new), e2e/tray.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/nav features/rules && npm run e2e -- tray gallery && npm run typecheck
@@ -71,3 +73,6 @@ small: a tray does not see the variables of its screen. It gets `params` and rea
 - [ ] A `FlatList` in `Page scroll={false}` fills a tall tray, and the page "I tripped" is complete in a normal sheet (throw once in one to see it)
 - [ ] The pictures of step 9 were looked at
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

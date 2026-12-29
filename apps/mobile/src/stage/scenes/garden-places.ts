@@ -1,0 +1,78 @@
+/** Where everybody and everything stands in the garden. Metres: x to the right, z towards the viewer. Pure. */
+import { hash32 } from '@game/core';
+import type { Pose2 } from '../actors/pilot.ts';
+
+/** 0 up to 1, always the same for the same words. */
+const luck = (...words: Array<string | number>): number => hash32('garden', ...words) / 2 ** 32;
+
+/** Pots stand in front, one to four of them, side by side in the middle. */
+export const POT = { z: 1.85, apart: 0.95, height: 0.61 } as const;
+export const potPlace = (i: number, count: number): Pose2 => ({
+  x: (i - (count - 1) / 2) * POT.apart,
+  z: POT.z,
+  yaw: 0,
+});
+
+/** The ways to other things stand behind everybody. */
+export const DOORS = {
+  shop: { x: -1.52, z: -3.2, yaw: 12, height: 1.85, radius: 0.8 },
+  wardrobe: { x: 0.08, z: -3.45, yaw: 0, height: 1.5, radius: 0.6 },
+  photo: { x: 1.58, z: -3.1, yaw: -12, height: 1.45, radius: 0.75 },
+} as const;
+export type Door = keyof typeof DOORS;
+
+/** Rows from the front to the back. Whoever stands in a row looks through the gaps of the row before it. */
+const ROWS: ReadonlyArray<readonly [z: number, xs: readonly number[]]> = [
+  [0.35, [0, -0.98, 0.98, -1.9, 1.9]],
+  [-0.48, [-0.5, 0.5, -1.45, 1.45]],
+  [-1.28, [0, -0.98, 0.98, -1.95, 1.95]],
+  [-2.05, [-0.5, 0.5, -1.47, 1.47, -2.35, 2.35]],
+];
+/** A meadow is no parade: everybody stands a little beside the line. */
+const SLOPPY = 0.08;
+
+/** Places for friends, the best ones first: in the middle, close to us. */
+export const SPOTS: readonly Pose2[] = ROWS.flatMap(([z, xs]) => xs.map((x) => ({ x, z })))
+  .sort((a, b) => Math.hypot(a.x, a.z - ROWS[0]![0]) - Math.hypot(b.x, b.z - ROWS[0]![0]))
+  .map(({ x, z }, i) => ({
+    x: x + (i ? (luck('x', i) - 0.5) * 2 * SLOPPY : 0),
+    z: z + (i ? (luck('z', i) - 0.5) * 2 * SLOPPY : 0),
+    yaw: -x * 9 + (luck('look', i) - 0.5) * 30,
+  }));
+/** The buddy stands here: right in front of us. */
+export const FRONT = 0;
+/** A few places stay free, otherwise nobody could go anywhere. */
+export const MOST_FRIENDS = SPOTS.length - 4;
+
+/** The oldest friends stand together in the middle, and the family grows from there. */
+const ROOM = 4;
+
+/**
+ * Spot of everybody, as a number in SPOTS. Whoever has one already (`before`) keeps it, only the buddy may ask for the best one.
+ * The others have a favourite place, and take the next free one when somebody stands there.
+ */
+export function placesFor(
+  uids: readonly string[],
+  buddy?: string | null,
+  before: ReadonlyMap<string, number> = new Map(),
+): Map<string, number> {
+  const places = new Map<string, number>();
+  const taken = new Set<number>();
+  const stand = (uid: string, spot: number): void => {
+    places.set(uid, spot);
+    taken.add(spot);
+  };
+  if (buddy && uids.includes(buddy)) stand(buddy, before.get(buddy) ?? FRONT);
+  for (const uid of uids) {
+    const spot = before.get(uid);
+    if (spot !== undefined && !places.has(uid) && !taken.has(spot)) stand(uid, spot);
+  }
+  for (const [i, uid] of uids.entries()) {
+    if (places.has(uid) || taken.size >= SPOTS.length) continue;
+    // the front belongs to the buddy, also when nobody is it yet
+    let spot = 1 + Math.floor(luck('place', uid) * Math.min(SPOTS.length - 1, i + ROOM));
+    while (taken.has(spot)) spot = (spot + 1) % SPOTS.length;
+    stand(uid, spot);
+  }
+  return places;
+}

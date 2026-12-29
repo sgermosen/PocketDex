@@ -4,8 +4,10 @@ import type {
   CosmeticSlot,
   Daypart,
   ElementId,
+  EmoteId,
   GameErrorCode,
   MoodId,
+  Objective,
   Rarity,
   SealId,
   SizeClass,
@@ -13,6 +15,8 @@ import type {
 } from '@game/core';
 
 type Words<Id extends string> = Readonly<Record<Id, string>>;
+/** With a number in it, so most of them need two forms. */
+type Sentences<Id extends string> = Readonly<Record<Id, string | Readonly<{ one: string; other: string }>>>;
 
 export interface Vocabulary extends Readonly<Record<string, unknown>> {
   element: Words<ElementId>;
@@ -30,6 +34,11 @@ export interface Vocabulary extends Readonly<Record<string, unknown>> {
   /** Why it grumbles at the charm in GRUMBLES. */
   grumble: Words<ElementId>;
   grade: Words<'nice' | 'great' | 'perfect'>;
+  /** What there is to do. */
+  goal: Sentences<Objective['kind']>;
+  /** The same for goals that ask for somebody certain. Feelings and rarities bend with the number in some languages. */
+  goalFor: Readonly<Record<string, unknown>> & { readonly mood: Sentences<MoodId>; readonly rarity: Sentences<Rarity> };
+  emote: Words<EmoteId>;
   cast: Words<'wick' | 'nana' | 'hurry' | 'rushling' | 'narrator'>;
   error: Words<GameErrorCode>;
 }

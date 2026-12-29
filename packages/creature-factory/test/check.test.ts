@@ -131,6 +131,40 @@ describe('the checker of recipes', () => {
     expect(messages(change).join('\n')).toMatch(expected);
   });
 
+  it('understands a colour that is made lighter or darker several times', () => {
+    expect(messages((l) => l.parts.push({ use: 'leaf', on: 'top', c: 'b-12' }))).toEqual([]);
+  });
+
+  it('finds a colour that a part of the kit takes by itself', () => {
+    const bow: Change = (l) => {
+      l.pal = { a: '#f2b14c' };
+      l.parts[1] = { use: 'foot', c: 'a' };
+      l.parts.push({ use: 'bow' });
+    };
+    expect(messages(bow).join('\n')).toMatch(/error: bow: Unknown colour "b"/);
+  });
+
+  it('knows the joints of a tail', () => {
+    const tail = {
+      id: 'tail',
+      shape: 'tube',
+      path: [
+        [0, 0.5, -0.4],
+        [0, 0.6, -0.7],
+        [0, 0.8, -0.9],
+      ],
+      r: 0.08,
+      chain: 2,
+    };
+    const bell =
+      (bone: string): Change =>
+      (l) => {
+        l.parts.push(tail, { id: 'bell', shape: 'ball', r: 0.08, at: [0, 0.8, -0.9], c: 'b', bone });
+      };
+    expect(messages(bell('tail')).join('\n')).toMatch(/error: .*Unknown bone "tail".*tail_0, tail_1/);
+    expect(messages(bell('tail_1'))).toEqual([]);
+  });
+
   it('counts triangles and joints', () => {
     const balls = (n: number) =>
       Array.from({ length: n }, (_, i) => ({

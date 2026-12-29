@@ -10,6 +10,7 @@ import { createDeviceStore, DEFAULT_SETTINGS } from '../src/state/device.ts';
 import { createRegions } from '../src/state/regions.ts';
 import { MemorySecure } from './support/memory.ts';
 import { Phone } from './support/phone.ts';
+import { settled } from './support/time.ts';
 
 const GLOBE: PlacedGlobe = { center: { lat: 48.2, lng: 11.6 }, radiusM: 800, salt: 'c2FsdHNhbHRzYWx0c2FsdA' };
 const ELSEWHERE: PlacedGlobe = { ...GLOBE, center: { lat: 40.4, lng: -3.7 } };
@@ -22,7 +23,7 @@ describe('what belongs to this phone', () => {
   let volumes: unknown;
   let vibrates: boolean | null;
   let spoken: string[];
-  let grownUpSays: boolean;
+  let grownUpSays: boolean | Promise<boolean>;
   let questions: Array<{ reason: string; question: boolean | undefined }>;
   let kid: boolean;
   let maps: Array<{ globe: PlacedGlobe | null; packs: number }>;
@@ -121,6 +122,49 @@ describe('what belongs to this phone', () => {
       expect(questions).toHaveLength(3);
     });
 
+    it('asks one question at a time, and everybody who waits gets the answer', async () => {
+      const both = Promise.all([now().askGrownUp('Rules'), now().askGrownUp('Rules')]);
+      expect(await both).toEqual([true, true]);
+      expect(questions).toHaveLength(1);
+      now().closeParentArea();
+      grownUpSays = false;
+      expect(await Promise.all([now().askGrownUp('Rules'), now().askGrownUp('Report')])).toEqual([false, false]);
+      expect(questions).toHaveLength(2);
+    });
+
+    it('asks before every purchase, and a yes keeps the rooms open', async () => {
+      await now().askGrownUp('Settings');
+      phone.time.now += 4 * 60_000;
+      expect(await device.confirm('Buying')).toBe(true);
+      expect(questions.map(({ reason }) => reason)).toEqual(['Settings', 'Buying']);
+      phone.time.now += 4 * 60_000;
+      expect(await now().askGrownUp('Settings')).toBe(true);
+      expect(questions).toHaveLength(2);
+    });
+
+    it('does not push away the question of a purchase when the five minutes are over', async () => {
+      let say: (yes: boolean) => void = () => undefined;
+      grownUpSays = new Promise((done) => (say = done));
+      const buying = device.confirm('Buying');
+      const staying = now().askGrownUp('Still here?');
+      await settled();
+      expect(questions.map(({ reason }) => reason)).toEqual(['Buying']);
+      say(true);
+      // whoever has just agreed to a purchase is here
+      expect(await Promise.all([buying, staying])).toEqual([true, true]);
+      expect(questions).toHaveLength(1);
+
+      now().closeParentArea();
+      grownUpSays = new Promise((done) => (say = done));
+      const again = device.confirm('Buying');
+      const still = now().askGrownUp('Still here?');
+      await settled();
+      grownUpSays = true;
+      say(false);
+      expect(await Promise.all([again, still])).toEqual([false, true]);
+      expect(questions.map(({ reason }) => reason).slice(1)).toEqual(['Buying', 'Still here?']);
+    });
+
     it('stays closed for everybody else', async () => {
       grownUpSays = false;
       expect(await now().askGrownUp('Settings')).toBe(false);
@@ -139,6 +183,16 @@ describe('what belongs to this phone', () => {
       await expect(now().placeGlobe(GLOBE)).rejects.toThrow(/grown-up/);
       expect(now().globe).toBeNull();
       expect(secure.items.has(SECURE.globe)).toBe(false);
+    });
+
+    it('may take longer than five minutes, with a second yes', async () => {
+      await now().askGrownUp('Place the globe');
+      phone.time.now += 6 * 60_000;
+      await expect(now().placeGlobe(GLOBE)).rejects.toThrow(/grown-up/);
+      await now().askGrownUp('Still here?');
+      await now().placeGlobe(GLOBE);
+      expect(questions).toHaveLength(2);
+      expect(now().globe).toEqual(GLOBE);
     });
 
     it('is kept in secure storage, and its map is loaded once', async () => {

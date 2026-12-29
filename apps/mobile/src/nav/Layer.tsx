@@ -44,7 +44,7 @@ function readFrom(target: ComponentRef<typeof Text> | ComponentRef<typeof View> 
  * but timers, listeners, animations and its wishes to the stage are taken away until it is seen again.
  */
 export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
-  const { key, id, params, sheet, grownUp, leaving } = entry;
+  const { key, id, params, sheet, grownUp, leaving, tray } = entry;
   const { calm } = useTheme();
   const insets = useSafeAreaInsets();
   const def = nav.define(id);
@@ -84,26 +84,28 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
     transform: [{ translateY: calm || sheet ? 0 : (1 - here.value) * 20 }],
   }));
 
+  const tall = sheet && (tray?.tall ?? def?.tall ?? false);
   const hud = showsHud(def);
   const tab = def?.tab !== undefined;
   const onCover = useCallback((covers: boolean) => moves.cover(key, covers), [key]);
   const room = useMemo(
     (): Room => ({
       kind: sheet ? 'sheet' : 'full',
+      tall,
       top: hud && !sheet ? HUD_HEIGHT : 0,
       bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0,
       heading,
       onCover,
     }),
-    [sheet, hud, tab, insets.bottom, onCover],
+    [sheet, tall, hud, tab, insets.bottom, onCover],
   );
   const around = useMemo(() => ({ key, front }), [key, front]);
   const onGone = useCallback(() => moves.gone(key), [key]);
 
-  const Screen = def?.component as React.ComponentType<{ params: unknown }> | undefined;
+  const Screen = tray?.component ?? (def?.component as React.ComponentType<{ params: unknown }> | undefined);
   if (!Screen) return null;
   const page = (
-    <Careful where={id} onHome={id === HOME ? undefined : goHome}>
+    <Careful where={tray ? `${id}, tray` : id} onHome={id === HOME ? undefined : goHome}>
       <Screen params={params} />
     </Careful>
   );
@@ -114,14 +116,14 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       pointerEvents={shown ? 'box-none' : 'none'}
       aria-hidden={!front}
       onAccessibilityEscape={nav.back}
-      testID={`screen-${id}`}
+      testID={`${tray ? 'tray' : 'screen'}-${id}`}
     >
       <Activity mode={asleep ? 'hidden' : 'visible'}>
         <ScreenContext.Provider value={around}>
           <RoomProvider value={room}>
             <ThemeProvider grownUp={grownUp}>
               {sheet ? (
-                <Sheet open={!leaving} onClose={nav.back} onGone={onGone}>
+                <Sheet open={!leaving} onClose={nav.back} onGone={onGone} tall={tall}>
                   {page}
                 </Sheet>
               ) : (

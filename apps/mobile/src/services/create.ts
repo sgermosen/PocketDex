@@ -26,7 +26,7 @@ const device: Services['device'] = {
   version: '0.0.0',
   locales: () => [...navigator.languages],
   arSupport: async () => 'none',
-  keepAwake: () => undefined,
+  keepAwake: (on) => write('awake', on),
   confirmGrownUp: async (reason) =>
     grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes',
   shareImage: async (uri) => write('shared', uri),

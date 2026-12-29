@@ -1,0 +1,64 @@
+---
+id: T-104
+title: Let a machine try every screen as five different people, and repair what they cannot do
+phase: 2
+tier: sonnet
+size: L
+area: app
+status: open
+needs: []
+files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md]
+verify: npx vitest run --project mobile ui stage && npm run e2e -- everybody
+parts: []
+---
+
+## Goal
+`docs/UX_BLUEPRINT.md` 1.8 promises: every flow works in calm mode, with big buttons, with the left hand, with large text and without colours. The kit is built for it, but nobody has ever seen a screen with large letters, because browsers ignore the text size of the phone, and only one screen offers buttons instead of its gesture. This task makes the promise visible: one test opens **every registered screen** as five different people. New screens are part of it by themselves.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md` 10, 11, 15; `docs/UX_BLUEPRINT.md` 1; `docs/legal/SAFETY_CONCEPT.md`, "Everybody can play"
+- `e2e/support/game.ts` (`open`, `picture`), `e2e/support/friendly.ts` (`complaints`)
+- `apps/mobile/src/ui/theme/theme.tsx`, `ui/text/Words.tsx`, `ui/text/shrink.ts` with its twin `shrink.native.ts` (a file for browsers, a file for phones: the pattern for step 2)
+
+## What is there already
+- `complaints(page)` runs with every `game.picture`: a control without a name, smaller than 44 points, on top of another one, out of the screen; a text that is cut, unfinished or smaller than 11.5
+- `useTheme()` → `calm` (also when the **phone** asks for less motion), `leftHanded`, `bigButtons`, `readAloud`. Switches: `g.stores.device.getState().change({ calmMotion: true, bigButtons: true, leftHanded: true })`
+- **Hole:** the 3D side asks `useCalm()` in `apps/mobile/src/stage/use-quality.ts`, which only knows the switch of the game and not the wish of the phone. `useQuality()` in the same file reads the switch again
+- `Words` gives `maxFontSizeMultiplier={TYPE[kind].grow}` (1.15 for numbers up to 1.7 for reading text). `Row.tsx` reads `fontScale` itself
+- `TOUCH` = 56 and `TOUCH_BIG` = 72 in `ui/theme/tokens.ts`; the look-over has a number of its own, 44
+- `apps/mobile/test/ui/colours.test.ts`: every pair of ink and surface has a contrast of at least 4.5. `nav/Layer.tsx` moves the reader of the screen to the first heading
+- Playwright 1.63: `page.emulateMedia({ reducedMotion: 'reduce' })`, `locator.ariaSnapshot()`, and with `context.newCDPSession(page)` the command `Emulation.setEmulatedVisionDeficiency { type: 'achromatopsia' }`
+
+## Steps
+1. **Calm is calm:** `useCalm()` = switch of the game **or** `useReducedMotion()` of `react-native-reanimated`; `useQuality()` uses `useCalm()`.
+2. **Large letters in a browser.** `letters.ts`: `useLetterScale()` and `enlarged(size, grow, scale)`; on a phone the first returns `useWindowDimensions().fontScale` and the second returns `size` unchanged, because the system enlarges by itself. In the browser the value comes from a small store that `g.letters(2)` sets, and `Words` enlarges `fontSize` and `lineHeight` up to `grow`, before `useShrink`. `Row.tsx` uses the same hook.
+   `game.open({ letters: 2 })`.
+3. **One number for a thumb:** `THUMB` of the look-over is `TOUCH` from `tokens.ts` for screens of children, and 48 for screens with `grownUp` in their `ScreenDef`. What fails becomes bigger. A control may stay smaller only when the same thing can be done with a big one beside it: `fine` with that reason.
+4. **`everybody.ts`**: `Record<ScreenId, …>` with the parameters or a small preparation for each screen (`species` needs an id, `creature` a friend, `campfire` a walk). The type makes sure that nobody forgets a screen; one that is not registered yet is skipped and named in the output. The gallery is left out.
+5. **`everybody.spec.ts`**: one start of the app per person, then all screens one after the other:
+
+   | Person | Set | The machine says no when |
+   |---|---|---|
+   | Large letters | `letters: 2`, size `small`, both languages | `complaints`, or the big next step cannot be reached by scrolling |
+   | Calm | the switch, once more with `emulateMedia` | two pictures with two seconds between them differ (without the 3D picture; what may move stands in a list with its reason) |
+   | One hand, the left, big buttons | both switches, size `wide` | `complaints`; a screen with a gesture (`Fingers`, `ThumbPad`, ribbon, mini games) has no button that does the same |
+   | Ears only | `ariaSnapshot()` of the screen, saved as text beside the pictures | the first heading is missing, two controls in a row have the same name, a picture without a name lies between them |
+   | Eyes without colours | `achromatopsia` | never: the picture is for people |
+6. **Look and listen yourself.** Read each text of "ears only" aloud, line by line, and ask: would I know where I am, what I can do, and what has just happened? Look at each grey picture and ask: which card is chosen, which soft spot is right, what is locked? Repair the kit in `ui/`, and screens that nobody has taken. For a screen of a task that is in work write one line into its *Where it stands*.
+7. **3D in calm mode:** go through `stage/scenes/*`, `stage/camera/rig.ts` and `stage/effects/*`. Calm means: the camera cuts or glides slowly, nothing shakes, nothing flies at the face, particles are few. A creature still breathes and still does its trick, slowly; a dead picture is not calm.
+8. **Never more than three flashes in a second.** `flashes.test.ts` reads all `withRepeat` in `apps/mobile/src`: a full cycle under 334 ms needs a line in a small list with the reason (the only one today: the bobbing of a speaker in `CharacterPortrait.tsx` is a movement, not a light). Look at `fx/Celebrations.tsx`, `fx/Washes.tsx`, `stage/effects/*` by hand: a large bright area may come and go once.
+9. **Guide and checklist.** ADD_A_SCREEN 15: a new screen gets its line in `everybody.ts`, and `npm run e2e -- everybody -g "<screen>"` shows it as five people. RELEASE_CHECKLIST 9.10: what a machine has done, what a person still does (a real phone with its own large text and its own screen reader, see the sheet in `apps/mobile/README.md`, T-099).
+
+## Easy to get wrong
+- Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
+- "Big buttons" means **without a gesture**, not only bigger: hold, draw, swipe and rhythm have a way with single touches. In a duet both people may touch one after the other
+- A child who cannot read depends on pictures **and** on the voice. A name for the screen reader is a sentence for people (*"Hot cocoa, a charm of warmth"*), never the name of a file
+- No separate "mode for the disabled", no question why somebody needs a switch, and nothing of it leaves the phone: `DeviceSettings` stay on the device, only gentle mode is a rule of the family
+- We claim nothing in a store before people who need it have tried it (`docs/store/README.md`, accessibility labels): that is part of T-004 and T-116
+- The whole spec must stay under six minutes, it runs with every push
+
+## Done when
+- [ ] `npm run e2e -- everybody` is green for every registered screen, and forgetting a screen in `everybody.ts` does not compile
+- [ ] The pictures of large letters in both languages, the grey ones and the texts for the ears were gone through one by one; the journal says what was repaired
+- [ ] With "reduce motion" switched on in the phone (`emulateMedia`), the 3D stage is as calm as with the switch of the game
+- [ ] The guide and the checklist say how it works, `npm run check` is green

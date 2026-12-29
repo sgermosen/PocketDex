@@ -60,20 +60,28 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 - `deactivateKeepAwake` of another caller must not be touched: only `set` of `awake.ts` calls `services.device.keepAwake`
 
 ## Done when
-- [ ] The tests of step 8 are green, and `placeGlobe` works after six minutes and a second yes
+- [x] The tests of step 8 are green, and `placeGlobe` works after six minutes and a second yes
 - [x] No feature calls `services.device.keepAwake`
-- [ ] The door was tried in the browser with a page that is `grownUp: true`: `g.stores.device.setState({ parentUntil: g.services.clock.now() + 2_000 })`, answered with yes and with no, text typed before is still there after a yes
+- [x] The door was tried in the browser with a page that is `grownUp: true`: `g.stores.device.setState({ parentUntil: g.services.clock.now() + 2_000 })`, answered with yes and with no, text typed before is still there after a yes
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** `useAwake()` (steps 4 to 7). `nav/awake.ts` decides, `nav/bright.ts` is the one instance that talks to the phone (like `jukebox.ts` and `music.ts`), `useSignsOfLife` in `nav/Screens.tsx` counts steps
-and the way back into the app as a touch. `globe`, `handshake` and `campfire` use it. The other screens of step 6 do not exist yet: whoever builds them calls `useAwake()`, the guide says so.
+**Works, all steps.**
+- `useAwake()`: `nav/awake.ts` decides, `nav/bright.ts` is the one instance that talks to the phone (like `jukebox.ts` and `music.ts`), `useSignsOfLife` in `nav/Screens.tsx` counts steps and the way back into the app as a touch. `globe`,
+  `handshake` and `campfire` use it. The other screens of step 6 did not exist yet: whoever builds them calls `useAwake()`, the guide says so.
+- The door: `nav/door.ts`, connected in `useGrownUpDoor`. T-070 adds its half there (`leftTheRoom`).
+- `e2e/shell.spec.ts` plays both in the real app: bright from the first thumb to the good night without a gap, the question with yes and no while something was typed, and an empty room that closes in silence.
+  No page is `grownUp: true` yet, so the test makes the gallery one for itself.
 
-**Missing:** the door (steps 1 to 3).
-
-**Next step:** `apps/mobile/src/nav/door.ts` with its test.
+**Missing:** nothing of this task. Try it once on real phones: does the screen stay on during a walk, and does the system question (face, finger) come up well above a half-finished form?
 
 **Decided:**
 - A new wish counts as a touch: a screen opens because somebody is there. So a phone that went dark is bright again on the next screen.
 - Coming back from the background counts as a touch, too: unlocking is a sign of life, and the app does not see that touch.
 - The clock may jump (the server corrects it): the last touch is never in the future, or the light would burn for hours.
+- **Questions for the grown-up stand in line** (`confirm` in `state/device.ts`). Before, a second question pushed the first one away: five minutes could have ended in the middle of the question before a purchase, and the purchase would have
+  been cancelled. For the same reason purchases ask through the device store now, and **a yes to a purchase renews the five minutes**: a grown-up has just proved to be there.
+- Whoever asks to come in while somebody else is being asked gets the same answer. A double tap never brings a second question after a "no".
+- A timer that comes much too late means that the phone slept. The door then waits one more second: first the app finds out how long it was away (`AWAY_MS`) and perhaps closes the rooms itself.
+- When the rooms close while a question of theirs is open, the question goes with them: nobody is left who could answer it.
+- The question puts the keyboard away when it opens, because it may come in the middle of a word and has keys of its own. On phones of less than 640 points its picture stands beside the title, so that *Cancel* can be seen.

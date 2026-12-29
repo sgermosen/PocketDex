@@ -7,7 +7,7 @@ size: L
 area: server
 status: open
 needs: []
-files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/SECURITY.md, docs/GAME_DESIGN.md, docs/UX_BLUEPRINT.md]
+files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md, docs/GAME_DESIGN.md]
 verify: npx vitest run --project server friends/ leaving jobs && npx vitest run --project core routes
 parts: [routes/GET /v1/friends, routes/POST /v1/friends, routes/POST /v1/friends/:id/accept, routes/DELETE /v1/friends/:id, routes/GET /v1/gifts, routes/POST /v1/gifts, routes/POST /v1/gifts/:id/open, routes/GET /v1/approvals, routes/POST /v1/approvals/:id]
 ---
@@ -77,11 +77,11 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
    yes and no at the same moment; every call twice; a foreign question, gift and child; a child at the approvals; limits with `RATE_LIMIT_SCALE: '1'`; no mail for an address that was not confirmed and only one a day; a gift is opened twenty times at the same moment and gives
    once; opening while the friendship ends; the last treat goes to two people at the same moment; removing a child leaves no row (`leaving.test.ts`); 90 days. **Names:** a Brumigo called "Zebra123" and a family "Quagga456" never appear in a reply to the other family.
 10. **Documents:** the README table gets "Who may meet: families with a friendship between them"; DATA_MAP part E and the two rows of section 6 ("Built", counters live up to 7 days); SECURITY 2.6: what makes a gift harmless when it comes twice is the row per
-    pair and day; GAME_DESIGN 11: one a day per friend and five in all; UX_BLUEPRINT 10: the code has eight signs, not six.
+    pair and day; GAME_DESIGN 11: one a day per friend and five in all; SAFETY_CONCEPT 3: "Look for a child in the game" and "Write to a child" are *Built*.
 
 ## Easy to get wrong
-- **The database in memory has one connection, so there everything happens one after the other.** The tests with "at the same moment" prove something only on a real PostgreSQL:
-  `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server friends/ --maxWorkers=2`. Run it once before you say done; nobody else does (T-089)
+- **The database in memory has one connection, so there everything happens one after the other.** The tests with "at the same moment" prove something only on a real PostgreSQL: `docker compose -f infra/compose.test.yml up -d --wait db`,
+  then `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server friends/ --maxWorkers=2`. Run it once before you say done: until T-089 is done, nobody else does. Without docker: T-089, step 4
 - A child never learns that somebody said no, and never that somebody waits for it. A friendship that ends is simply not in the list any more
 - `limits` of a route throw before `attempts.guess` counts; `attempts` uses the database outside of `tx`, so call it before the transaction
 - `exporter.exporters.clear()` in `leaving.test.ts` would remove your three: let that test delete only its own

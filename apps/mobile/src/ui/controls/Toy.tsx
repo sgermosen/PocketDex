@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { AccessibilityRole, AccessibilityState, StyleProp, ViewStyle } from 'react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -53,6 +54,10 @@ export function Toy({
 }: ToyProps) {
   const { calm } = useTheme();
   const down = useSharedValue(held ? 1 : 0);
+  // it was not the finger that has chosen another one, or the finger was gone before the choice had arrived
+  useEffect(() => {
+    down.value = glide(held ? 1 : 0, calm, 'pop');
+  }, [held, calm, down]);
   const face = useAnimatedStyle(() => ({ transform: [{ translateY: down.value * (thick - 1) }] }));
 
   return (

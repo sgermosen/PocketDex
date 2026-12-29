@@ -5,6 +5,8 @@ import type { Text } from 'react-native';
 
 export interface Room {
   kind: 'full' | 'sheet';
+  /** A sheet that always has its whole height, also when its content is short. */
+  tall?: boolean;
   /** Height of the HUD below the safe edge. 0 when it is hidden. */
   top: number;
   /** Height of the tab bar including the safe edge. 0 when it is hidden. */

@@ -147,6 +147,14 @@ export function frameFromUp(up: V, at: V = [0, 0, 0]): Frame {
   return [...cross(y, z), ...y, ...z, at[0], at[1], at[2]];
 }
 
+/** Reflection that swaps left and right as seen from inside a frame: its own x becomes -x. */
+export function mirrorOf(m: Frame): Frame {
+  const n = normalize(cross([m[3], m[4], m[5]], [m[6], m[7], m[8]]));
+  const twice = 2 * (n[0] * m[9] + n[1] * m[10] + n[2] * m[11]);
+  const column = (k: number) => [0, 1, 2].map((row) => (row === k ? 1 : 0) - 2 * n[row] * n[k]);
+  return [...column(0), ...column(1), ...column(2), n[0] * twice, n[1] * twice, n[2] * twice];
+}
+
 /** Cheap smooth 3D noise in [-1,1], good enough for organic wobble. */
 export function wobble(x: number, y: number, z: number, seed: number): number {
   return (

@@ -2,7 +2,7 @@
 
 import { languageOf } from '@game/i18n';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BackHandler, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -28,6 +28,8 @@ import { numberWord } from './number-words.ts';
 /** 29 x 19 = 551: no answer is longer. */
 const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
+/** Below this height the picture stands beside the title, so that "Cancel" can be seen without scrolling. */
+const ROOMY = 640;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
 export function GrownUpQuestion() {
@@ -47,10 +49,13 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const { calm, language } = useTheme();
   const { height } = useWindowDimensions();
   const [typed, setTyped] = useState('');
+  const tight = height < ROOMY;
   const resting = useResting(question.restUntil);
   const nudge = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
 
+  // the question may come in the middle of a word, and its keys need the place of the keyboard
+  useEffect(() => Keyboard.dismiss(), []);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -90,21 +95,23 @@ function Sheet({ question }: { question: OpenQuestion }) {
         <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
           <Ink value={colours.ink}>
             <ScrollView
-              contentContainerStyle={styles.content}
+              contentContainerStyle={[styles.content, tight && styles.contentTight]}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
-              <Icon name="grown-up-gate" size={height < 700 ? 40 : 56} />
-              <Words kind="heading" align="center">
-                {t('common.button.askGrownUp')}
-              </Words>
+              <View style={[styles.head, tight && styles.headTight]}>
+                <Icon name="grown-up-gate" size={tight ? 28 : 56} />
+                <Words kind="heading" align="center" style={styles.title}>
+                  {t('common.button.askGrownUp')}
+                </Words>
+              </View>
               {question.reason ? (
                 <Words align="center" color="soft">
                   {question.reason}
                 </Words>
               ) : null}
               <View style={styles.sum} accessible accessibilityLabel={sum}>
-                <Words kind="title" align="center" testID="grown-up-sum">
+                <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum">
                   {sum}
                 </Words>
                 <View style={styles.answer} accessibilityLiveRegion="polite">
@@ -123,7 +130,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
                 {ROWS.map((row) => (
                   <View key={row} style={styles.row}>
                     {[...row].map((key) => (
-                      <Key key={key} label={key} onPress={() => press(key)} />
+                      <Key key={key} label={key} tight={tight} onPress={() => press(key)} />
                     ))}
                   </View>
                 ))}
@@ -131,10 +138,18 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   <Key
                     label={t('common.button.remove')}
                     sign="sign-back"
+                    tight={tight}
                     onPress={() => setTyped((old) => old.slice(0, -1))}
                   />
-                  <Key label="0" onPress={() => press('0')} />
-                  <Key label={t('common.button.ok')} sign="sign-check" strong disabled={!typed} onPress={check} />
+                  <Key label="0" tight={tight} onPress={() => press('0')} />
+                  <Key
+                    label={t('common.button.ok')}
+                    sign="sign-check"
+                    strong
+                    tight={tight}
+                    disabled={!typed}
+                    onPress={check}
+                  />
                 </View>
               </View>
               <Button
@@ -156,10 +171,12 @@ interface KeyProps {
   label: string;
   sign?: 'sign-back' | 'sign-check';
   strong?: boolean;
+  /** A little lower, on small phones. */
+  tight: boolean;
   disabled?: boolean;
   onPress(): void;
 }
-function Key({ label, sign, strong = false, disabled = false, onPress }: KeyProps) {
+function Key({ label, sign, strong = false, tight, disabled = false, onPress }: KeyProps) {
   const { accent } = useTheme();
   return (
     <Toy
@@ -170,7 +187,7 @@ function Key({ label, sign, strong = false, disabled = false, onPress }: KeyProp
       thick={4}
       feeling="step"
       disabled={disabled}
-      style={styles.key}
+      style={[styles.key, tight && styles.keyTight]}
       testID={`grown-up-key-${sign ?? label}`}
     >
       {sign ? <Icon name={sign} size={26} /> : <Words kind="title">{label}</Words>}
@@ -204,6 +221,10 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.float,
   },
   content: { alignItems: 'center', gap: SPACE.small, padding: SPACE.normal },
+  contentTight: { paddingVertical: SPACE.small },
+  head: { alignItems: 'center', gap: SPACE.small },
+  headTight: { flexDirection: 'row' },
+  title: { flexShrink: 1 },
   sum: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
   answer: {
     minWidth: 148,
@@ -220,4 +241,5 @@ const styles = StyleSheet.create({
   resting: { opacity: 0.35 },
   row: { flexDirection: 'row', gap: SPACE.small },
   key: { flex: 1, height: 56 },
+  keyTight: { height: 52, minHeight: 52 },
 });

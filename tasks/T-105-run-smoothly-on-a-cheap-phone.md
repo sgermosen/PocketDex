@@ -1,0 +1,65 @@
+---
+id: T-105
+title: Run smoothly on a cheap phone, stay cool for a whole walk, and have numbers that say so
+phase: 2
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-029, T-039, T-099]
+files: [apps/mobile/src/stage/quality.ts, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/speed.ts (new), apps/mobile/src/stage/globe/work.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Speed.tsx (new), packages/globe/src/map/build.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/*, apps/mobile/test/stage/quality.test.ts (new), .github/workflows/native.yml, apps/mobile/README.md (new), docs/ARCHITECTURE.md]
+verify: npx vitest run --project mobile stage && npx vitest run --project globe && npm run typecheck
+parts: []
+---
+
+## Goal
+In most families the child gets the old phone. Everything was built and looked at on fast computers, nobody has seen the game on a phone for 100 euros, and no document says what "fast enough" means. This task sets numbers, gives a real phone a page that measures them, and repairs what can be seen in the code already.
+
+## Read first
+- `apps/mobile/src/stage/quality.ts` (all of it), `use-quality.ts`, `loop.ts` (`watch`, `limit`)
+- `packages/globe/README.md`, "The 3D map"; `packages/globe/src/models/plan.ts` (`PlanOptions`), `apps/mobile/src/stage/globe/work.ts` (`plan`)
+- `apps/mobile/README.md`, the sheet for real phones (T-099)
+
+## What is there already
+- Three levels `low`, `normal`, `high`: shadow, bloom, particles, `lively` (figures that move), `fps`. The battery saver lowers them (30 pictures a second). Every start begins with `normal`; `createMeter` looks at 150 frames, takes the slowest tenth, and changes the level **once** (T-029 calls it at last)
+- **`viewM` is written down for each level and used by nobody:** `work.ts` calls `mapModelSteps` without `maxTriangles` and `detailM`, so the cheapest phone gets the same 150,000 triangles of houses and trees as the best one
+- **`buildGlobeMap`** runs in one go, on the thread that also answers the fingers, at every start and whenever the globe is placed (`mapOf` in `state/world/store.ts`). The test allows two seconds for the largest globe on a fast computer; the JavaScript of a cheap phone is many times slower
+- `mapModelSteps`: the pattern for work in slices of a few milliseconds
+- The gallery and `__game` are part of every build with `EXPO_PUBLIC_HARNESS=1`, also of a release build for a real phone: there it has pretended sensors and everything else real. A debug build is no use for measuring, it is several times slower
+- React Native: `performance.rnStartupTiming`, `performance.memory`. `expo-battery` (T-039): `isLowPowerModeEnabledAsync()`, `addLowPowerModeListener`
+
+## Steps
+1. **The numbers.** Proposals, because there are none. *Weak* = Android 8 to 10 with 3 GB, about 2019; *middle* = three years old. Write them into `docs/ARCHITECTURE.md` 9; the first measurement may correct them, with a reason:
+
+   | What | Weak | Middle |
+   |---|---|---|
+   | From the touch on the sign to the first button that answers | 5 s | 3 s |
+   | Slowest tenth of the frames: globe, encounter, garden, Cheer-Off | 40 ms | 20 ms |
+   | Longest moment without an answer to a finger, while a scene opens | 300 ms | 150 ms |
+   | A scene opens (curtain) | 4 s | 2 s |
+   | Ten minutes of globe on a warm day: level falls at most | one step | none |
+   | Battery for an outing of 25 minutes | 10 % | 7 % |
+   | Download from the store / pack of one globe | 120 MB / 20 MB | the same |
+2. **`speed.ts`**, pure and tested: `summary(frames)` → `{ slowTenth, middle, long }` (`long` = frames above 100 ms). **Page `speed`** in the gallery (`whole: true`): the scenes one after the other for 20 seconds each, with the walk of the simulation on the globe, `buildGlobeMap` for an invented town of 500, 1000 and 2000 m, start time, memory, level before and after. The result is a few lines of text to read and to copy into the sheet. Nothing is sent.
+3. **The map.** Hand `detailM: quality.viewM` and `maxTriangles` (150,000 / 110,000 / 60,000, a new field `mapTriangles` in `Quality`) to `mapModelSteps`; `createMapWork` learns the level with `show`. A change of level plans again, like a walk of `REPLAN_M`.
+4. **The globe without a stop.** `buildGlobeMap` becomes the short form of a generator `globeMapSteps(globe, packs)` that yields between packs, unions and rows of cells; the world store runs it in slices of about 8 ms and shows the old map until it is ready (`region: 'loading'`). Same input, exactly the same map: `packages/globe/test/map.test.ts` stays as it is and proves it.
+   Do not keep the finished map on the phone: it would be one more thing that says where the home is.
+5. **Hot phones.** After the first answer, `useMeter` looks again every three minutes while a full scene is in front, and may only go **down**, after two bad samples in a row. Never up again before the next start: up and down would be seen.
+6. **Remember** the level under `quality` in `services.local`, with the version of the app: the next start begins right, a new version measures anew.
+7. **The phone saves power by itself:** `DeviceService.onLowPower(listener)` beside the battery of T-039; `useQuality` treats it like the battery saver. In the settings (T-073) the switch then says *"Your phone asks for this."*, as calm pictures do.
+8. **What runs in the pocket.** Go through everything that has a timer or a sensor (`state/world/*`, `services/phone/*`, `useSignsOfLife` in `nav/Screens.tsx`): with the screen off only the step counter works, with the app in the background nothing of ours does. Write the list into `docs/ARCHITECTURE.md` 5.
+9. **Sizes, watched by a machine:** `native.yml` writes the size of the package into the summary and fails above 120 MB; `node tools/play-upload.mjs` is not touched.
+10. **A person** with three phones opens the page `speed` in a release build (`EXPO_PUBLIC_HARNESS=1`, how: step 7 of T-099), before and after ten minutes of globe, and fills in the sheet. Without phones: write that into *Where it stands* and leave the task; steps 1 to 9 are pushed anyway.
+
+## Easy to get wrong
+- Never measure while the curtain is closed or the map is being built: every phone looks slow then
+- Fewer triangles must not take away what one needs: roads, water, the well, the creatures and the way home stay on every level. Look at pictures of the globe on `low` (`g.quality('low')`)
+- 30 pictures a second that are even look better than 45 that jump. When `low` still misses 40 ms on the weak phone, give `low` a limit of 30
+- `g.quality(level)` fixes the level for tests (`fixed: true`): steps 5 to 7 respect that
+- No report about slow phones to us, not even a number without a name: we ask families instead (T-004)
+
+## Done when
+- [ ] Tests: the meter goes down after two bad samples and never up; the level survives a restart and not a new version; low power means 30 pictures
+- [ ] `quality.test.ts` proves that every field of `Quality` is used: a level with other numbers changes what is handed to the stage
+- [ ] The largest globe is built without a slice above 20 ms in the test, and the result is the same as before
+- [ ] The numbers stand in `docs/ARCHITECTURE.md`, and three real phones have a filled column in the sheet, or the task says that it waits for them

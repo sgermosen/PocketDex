@@ -37,6 +37,15 @@ export function storyOf(ref: StoryRef, content: GameContent): readonly StoryBeat
   return beats?.length ? beats : null;
 }
 
+/**
+ * All stories of a globe are about its guardian. Until its own stage is over it waits in the Mist, afterwards it has its
+ * colours back. This is about the moment that is told, not about how far the player is now.
+ */
+export function guardianIsFree(ref: StoryRef, content: GameContent): boolean {
+  const place = placeOf(ref, content);
+  return place !== null && ref.beats === 'outro' && (!place.stage || place.stage.kind === 'guardian');
+}
+
 /** The command that remembers that this story was opened. null = nothing to remember, or a later one is remembered already. */
 export function markerOf(ref: StoryRef, player: PlayerState, content: GameContent): Command | null {
   const place = placeOf(ref, content);

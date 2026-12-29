@@ -78,5 +78,5 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 ## Done when
 - [ ] The pages Overview, Live and Assets work in `npm run dev`; a festival that starts today is in the app within a minute
 - [ ] All mistakes are refused by the server with the same words that the page shows
-- [ ] The tests are green on both databases (`TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
+- [ ] The tests are green on both databases (`docker compose -f infra/compose.test.yml up -d --wait db`, then `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
 - [ ] `npm run check` is green and the five routes are gone from `npm run status -- --details`

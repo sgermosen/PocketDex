@@ -1,0 +1,66 @@
+---
+id: T-110
+title: Count what the charter wants to know, so that the gates of the launch can be checked
+phase: 2
+tier: sonnet
+size: L
+area: server
+status: open
+needs: [T-086]
+files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts (new), apps/admin/src/pages/overview/*, apps/admin/test/fake/metrics.ts, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
+verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
+parts: []
+---
+
+## Goal
+Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whether the game goes on: played together, outings that end at the campfire, metres per screen minute, walking in week 6 against week 2. Only the first exists. Nobody can count afterwards what was not written down on the day, so this has to be in place **before the first family of wave 1** (18 January 2027), and the gate of wave 2 cannot be checked without it.
+
+## Read first
+- `docs/ENGAGEMENT.md` E14; `docs/MARKETING.md` 6 (gates) and 11; `docs/legal/DATA_MAP.md` D and the row `metrics_days`
+- `apps/server/src/services/day-book.ts`, `apps/server/src/jobs/metrics.ts` (all of both), `AdminNumbers` (T-086)
+- `finishOuting` in `packages/core/src/rules/outings.ts`
+
+## What is there already
+- `player_days(player_id, day, meters, active_ms, purified, talks, outings, trades, species)`, 90 days, written by `DayBook.record(after, events)` with every sync. `meters` leaves out the joystick (except in gentle mode), `active_ms` runs only while the game is in front: exactly the two sides of "metres per screen minute"
+- `player_days.outings` counts **starts**. Whoever starts and stops five times has five
+- `outing.ended { outing, grants, forgotten?: true }`: `outing.together` = two thumbs at the beginning, `outing.meters`, `outing.purified`; `forgotten` = the app was closed and the outing ended by itself after three hours. The rules themselves count an outing only from `BALANCE.limits.campfireMinMeters` (150 m) or with one creature helped
+- `metrics_days`: one row per UTC day, sums without a person, kept for ever; the job `metrics` adds up the last nine days again, because phones may have been offline
+- `playedTogetherShare`: a grown-up **and** a child with own profiles on the same day. A family with one phone is never counted, although it may walk hand in hand every day
+- `AdminMetrics` in `packages/core/src/api.ts`; the page `apps/admin/src/pages/overview/overview.tsx` with `Tile`, `Together`, `ColumnCard`; words in `texts.ts`; the pretend numbers in `apps/admin/test/fake/metrics.ts`
+
+## Steps
+1. **`023_charter_numbers.sql`**, only additions (the older server goes on writing while the new one starts): `player_days` gets `ended`, `campfires`, `together` (`INTEGER NOT NULL DEFAULT 0`); `metrics_days` gets `active_ms BIGINT`, `ended`, `campfires`, `together`; new table `metrics_weeks(began DATE, week SMALLINT, families INTEGER, walked INTEGER, meters BIGINT, updated_at BIGINT, PRIMARY KEY (began, week))`.
+2. **DayBook**: for each `outing.ended` that was a real one (150 m or somebody helped, the same rule as in `finishOuting`; put it into one exported function in `packages/core` and use it in both places): `ended` + 1, `campfires` + 1 when it was not `forgotten`, `together` + 1 when `outing.together`. These three are **added** to the stored row like `trades`, the others replace.
+3. **Job `metrics`**: the new sums of a day. And the weeks: `began` = Monday (UTC) of the week in which a family was created, `week` = 1 to 12, counted in sevens of days **from the day of each family**. Per pair: how many families began (never falls when one is deleted, as `new_families` does), how many of them walked in this week, all their metres. Only weeks that are running or ended less than nine days ago are added up again; older ones stay as they are.
+   So a family that leaves counts as 0 metres from then on. Leaving it out would make the number better than it is.
+4. **Contract.** Each entry of `AdminMetrics.days` gets `screenMinutes`, `ended`, `campfires`, `outingsTogether`. New field, for the last 28 full days:
+   ```ts
+   charter: {
+     /** Outings that began with two thumbs. 0-1, null = fewer than BALANCE.limits.smallGroup outings. */
+     together: number | null;
+     campfire: number | null;
+     metersPerMinute: number | null;
+     /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. */
+     weekSix: { share: number; families: number } | null;
+   };
+   ```
+   `smallGroup` = 5, families for `weekSix`: with fewer nobody learns anything about the game, only about a family that we know.
+5. **The page.** A new first row *"What we steer by"* with four tiles: *Set out as two* (good from 60 %), *Ended at the campfire* (70 %), *Metres per screen minute* (compared with the 28 days before), *Week 6 against week 2* (50 %). Each with one sentence of what it means, `null` as *"Too few families to say"*. `playedTogetherShare` keeps its card, its text gets *"Only families with more than one phone can be seen here."*
+   Screen minutes are drawn in grey, without an arrow that praises growth: more minutes and the same metres is a bad day.
+6. **Texts for people.** DATA_MAP D (row `player_days`) and the row `metrics_days` with `metrics_weeks`. Privacy notice, row "Activity", both languages, with a new date in the head: *"… creatures helped, conversations counted, outings (begun by two? ended at the campfire?)"*. *"… criaturas ayudadas, conversaciones contadas, salidas (¿empezaron dos personas? ¿terminaron en la fogata?)"*. Do it before wave 1: later a new date means that every family is asked again.
+   MARKETING 11: the three "Missing" become the name of the tile. ENGAGEMENT E14: file and name of the test. ROADMAP 5: take out "Numbers of the charter".
+
+## Easy to get wrong
+- Never a list of families, never a number for one family, no comparison of children, in no route and no export. The family report of the parents stays as it is: a parent does not need to know "0 of 3 ended at the campfire"
+- Guests are counted nowhere, and that stays so. Nothing new leaves the phone for this: all of it follows from moves that the server already replays
+- A replay after a lost answer must not count twice: `DayBook` only sees events of moves that are new (`play/sync.test.ts` sends the same command twice and late)
+- The outing that ends by itself after midnight belongs to the day on which the event is played back, not to the day of the start. One of 200 will be on the wrong day, that is fine
+- `metrics` runs on one of two servers, may stop in the middle, and may run twice: every statement replaces, none adds to what is there
+- The mode "sandbox" and invented families of `seed-demo` exist only outside of production; the page shows them like real ones
+
+## Done when
+- [ ] Tests with a chosen clock: an outing of 100 m does not count, a forgotten one counts as ended without a campfire, the same sync twice counts once
+- [ ] Six families, two of them deleted in week 4: `weekSix.share` counts their metres of week 2 and nothing afterwards; with four families it is `null`
+- [ ] The old rows of `metrics_days` still open the page (zeros, no error)
+- [ ] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
+- [ ] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green

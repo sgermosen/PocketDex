@@ -3,11 +3,13 @@ import { ELEMENTS, MOODS, RARITIES, SEALS } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { askGrownUp, inviteLink } from '../../../nav/index.ts';
+import { useGame } from '../../../state/index.ts';
 import {
   Button,
   Card,
   CoachMark,
   ElementBadge,
+  GoalRow,
   Hearts,
   KeeperMedallion,
   MoodFace,
@@ -15,16 +17,19 @@ import {
   ProgressRibbon,
   QrCode,
   RarityButton,
+  Rewards,
   RibbonShape,
   useText,
 } from '../../../ui/index.ts';
 import { Block } from './Block.tsx';
-import { friends, keepers } from './samples.ts';
+import { bonusGoals, friends, goals, keepers } from './samples.ts';
 
 const QUESTION: readonly MoodId[] = ['shy', 'grumpy', 'curious'];
 
 export function Pieces() {
   const t = useText();
+  const content = useGame((g) => g.content);
+  const guardian = content.realms[0]!.stages.at(-1)!;
   const [asked, setAsked] = useState<MoodId | null>(null);
   const [love, setLove] = useState(2.4);
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -77,6 +82,33 @@ export function Pieces() {
         <ProgressRibbon value={0.35} label="7 of 20" text="7 / 20" icon="gift" />
         <ProgressRibbon value={0.8} label="80 %" colour="#4f9e4a" />
       </Block>
+      <Block title="Goals and rewards">
+        <Card>
+          <View style={styles.goals}>
+            {goals.map(({ goal, have }) => (
+              <GoalRow key={goal.kind + have} goal={goal} have={have} content={content} />
+            ))}
+          </View>
+        </Card>
+        <Card look="felt">
+          <View style={styles.goals}>
+            {bonusGoals.map(({ goal, have }, i) => (
+              <GoalRow key={i} goal={goal} have={have} content={content} quiet />
+            ))}
+          </View>
+        </Card>
+        <Rewards grants={guardian.rewards} content={content} named />
+        <Rewards grants={guardian.bonusRewards ?? []} content={content} size={28} />
+        <Rewards
+          grants={[
+            { type: 'meet', speciesId: 'mossquire' },
+            { type: 'meet', speciesId: 'quiltimoth' },
+          ]}
+          content={content}
+          met={(id) => id === 'quiltimoth'}
+          named
+        />
+      </Block>
       <Block title="Keepers" row>
         {keepers.map((avatar, i) => (
           <KeeperMedallion
@@ -113,5 +145,6 @@ export function Pieces() {
 
 const styles = StyleSheet.create({
   faces: { flexDirection: 'row', gap: 10 },
+  goals: { gap: 14 },
   coach: { height: 210 },
 });

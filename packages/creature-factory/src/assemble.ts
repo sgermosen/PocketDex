@@ -2,6 +2,7 @@ import { deform } from './geometry/deform.ts';
 import {
   add,
   applyDirection,
+  applyPoint,
   cross,
   dot,
   type Frame,
@@ -10,6 +11,7 @@ import {
   length,
   lerp,
   makeFrame,
+  mirrorOf,
   multiplyFrames,
   normalize,
   randomFrom,
@@ -213,7 +215,8 @@ export class Assembly {
       const pieces = this.pieces.length;
       const bones = this.bones.length;
       this.#node({ ...spec, mirror: false }, parent, bone, `${suffix}R`, anchor, kind);
-      this.#reflect(pieces, bones);
+      // a part on a socket belongs to the whole creature, every other one to the group it is in
+      this.#reflect(pieces, bones, mirrorOf(spec.on ? IDENTITY : parent));
       return;
     }
     const frame = this.#place(spec, parent);
@@ -329,8 +332,8 @@ export class Assembly {
     }
   }
 
-  /** Mirrors everything built since the given marks to the other side (x becomes -x). */
-  #reflect(firstPiece: number, firstBone: number): void {
+  /** Copies everything built since the given marks to the other side of the mirror. */
+  #reflect(firstPiece: number, firstBone: number, mirror: Frame): void {
     const other = (name: string) => (name.endsWith('R') ? `${name.slice(0, -1)}L` : `${name}L`);
     const made = this.bones.slice(firstBone);
     const names = new Map(made.map((b) => [b.name, this.#freeName(b.name.replace(/R(_\d+)?$|$/, 'L$1'))]));
@@ -339,8 +342,8 @@ export class Assembly {
         ...b,
         name: names.get(b.name) as string,
         parent: b.parent && (names.get(b.parent) ?? b.parent),
-        pivot: [-b.pivot[0], b.pivot[1], b.pivot[2]],
-        axes: b.axes.map(([x, y, z]) => [-x, y, z]),
+        pivot: applyPoint(mirror, ...b.pivot),
+        axes: b.axes.map((axis) => applyDirection(mirror, ...axis)),
         mirrored: true,
       });
     }
@@ -348,7 +351,7 @@ export class Assembly {
       this.#register({
         ...piece,
         name: piece.name && other(piece.name),
-        patch: piece.patch.mirrored(),
+        patch: piece.patch.mirrored(mirror),
         twin: piece,
         bone: piece.bone && (names.get(piece.bone) ?? piece.bone),
         chain: piece.chain?.map((c) => names.get(c) as string),

@@ -1,6 +1,6 @@
 import type { StoryBeat } from '@game/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -35,15 +35,21 @@ export interface StoryPlayerProps {
   onSkip?: () => void;
   /** A new bubble is open, for example to move the camera. */
   onBeat?: (index: number) => void;
+  /** How much the speaker and the bubble cover at the lower edge, for the picture behind them. A longer text needs more. */
+  onHeight?: (points: number) => void;
 }
 
 /** Letters per step and time per step: slow enough to follow with a finger, fast enough for readers. */
 const PACE = { step: 45, letters: 2 };
+/** On a short phone the speaker leaves more room for the picture behind it. */
+const FACE = { usual: 116, short: 88 };
+const SHORT_PHONE = 620;
 
 /** People of the story talk in big bubbles. Touch anywhere: first the whole text, then the next bubble. */
-export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryPlayerProps) {
+export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight }: StoryPlayerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
+  const { height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [letters, setLetters] = useState(0);
   const [speaking, setSpeaking] = useState(false);
@@ -104,7 +110,11 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryP
     <View style={styles.scene} testID="story">
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
       <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
-      <View style={styles.box} pointerEvents="box-none">
+      <View
+        style={styles.box}
+        pointerEvents="box-none"
+        onLayout={({ nativeEvent }) => onHeight?.(nativeEvent.layout.height)}
+      >
         <Animated.View
           key={`who-${speaker}`}
           entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)}
@@ -115,23 +125,26 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat }: StoryP
             species={species}
             face={beat.face}
             speaking={!complete || speaking}
-            size={116}
+            size={height < SHORT_PHONE ? FACE.short : FACE.usual}
             label={name}
           />
         </Animated.View>
-        <Pressable onPress={forward} accessible={false}>
-          <SpeechBubble name={name} tint={tint} side={side}>
-            <Words
-              kind="story"
-              style={styles.text}
-              accessibilityLabel={`${name}. ${text}`}
-              accessibilityLiveRegion="polite"
-            >
-              {text.slice(0, shown)}
-              <Words kind="story" color="transparent">
-                {text.slice(shown)}
+        <Pressable style={styles.shrinks} onPress={forward} accessible={false}>
+          <SpeechBubble name={name} tint={tint} side={side} style={styles.shrinks}>
+            {/* only very large letters on a small phone need to scroll */}
+            <ScrollView key={index} style={styles.words} alwaysBounceVertical={false}>
+              <Words
+                kind="story"
+                style={styles.text}
+                accessibilityLabel={`${name}. ${text}`}
+                accessibilityLiveRegion="polite"
+              >
+                {text.slice(0, shown)}
+                <Words kind="story" color="transparent">
+                  {text.slice(shown)}
+                </Words>
               </Words>
-            </Words>
+            </ScrollView>
             <View style={styles.foot}>
               <IconButton
                 icon="sign-sound"
@@ -197,8 +210,17 @@ function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPre
 
 const styles = StyleSheet.create({
   scene: { flex: 1, justifyContent: 'flex-end' },
-  box: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: SPACE.normal, paddingBottom: SPACE.large },
+  box: {
+    width: '100%',
+    maxWidth: 560,
+    maxHeight: '100%',
+    alignSelf: 'center',
+    padding: SPACE.normal,
+    paddingBottom: SPACE.large,
+  },
   speaker: { marginHorizontal: 6, marginBottom: 14, zIndex: 1 },
+  shrinks: { flexShrink: 1 },
+  words: { flexGrow: 0 },
   text: { minHeight: 84 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },

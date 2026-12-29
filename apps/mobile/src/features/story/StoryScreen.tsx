@@ -1,29 +1,61 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Screens } from '../../contracts/nav.ts';
 import { nav, useAwake } from '../../nav/index.ts';
-import { useStage } from '../../stage/index.ts';
+import { useStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { markerOf, placeOf, storyOf } from '../../state/stories.ts';
-import { RibbonTitle, realmColours, SPACE, StoryPlayer, Tag, ThemeProvider, useRoom, useText } from '../../ui/index.ts';
+import { guardianIsFree, markerOf, placeOf, storyOf } from '../../state/stories.ts';
+import {
+  Portrait,
+  RibbonTitle,
+  realmColours,
+  SPACE,
+  StoryPlayer,
+  Tag,
+  ThemeProvider,
+  useRoom,
+  useText,
+} from '../../ui/index.ts';
+
+const GUARDIAN = 'guardian';
+/** Until both were measured, so that the camera starts where it stays: the ribbon with its tag, and a bubble with three lines. */
+const FIRST_GUESS = { head: 96, talk: 340 };
+/** Points. A smaller portrait would only be a dot between the ribbon and the bubble, a larger one is not sharp any more. */
+const PORTRAIT = { least: 64, most: 400 };
 
 /** How a globe or a stage begins, and what happened then: the people of the story talk, one bubble at a time. */
 export function StoryScreen({ params }: { params: Screens['story'] }) {
   const t = useText();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { heading } = useRoom();
+  const stage = useStageApi();
+  const missing = useStageMissing();
   const content = useGame((g) => g.content);
-  const here = useGame((g) => g.player.realm);
   const place = placeOf(params, content);
   const beats = storyOf(params, content);
   const told = beats !== null;
+  const guardian = place && content.speciesById.get(place.realm.guardian);
+  const free = guardianIsFree(params, content);
 
+  const [head, setHead] = useState(FIRST_GUESS.head);
+  const [talk, setTalk] = useState(FIRST_GUESS.talk);
+  const top = insets.top + SPACE.small + head;
+  const bottom = insets.bottom + talk;
+  const portrait = Math.min(PORTRAIT.most, width * 0.72, (height - top - bottom) * 0.86);
   // one picture for the whole story: a curtain in the middle of a sentence would be the loudest thing in it
-  useStage(place?.realm.id === here ? { kind: 'globe', view: 'overview' } : { kind: 'title', lit: true }, {
-    covers: { bottom: height * 0.5 },
-  });
+  useStage(
+    place && told
+      ? {
+          kind: 'encounter',
+          realm: place.realm.id,
+          creature: { key: GUARDIAN, speciesId: place.realm.guardian },
+          mist: free ? 0 : 1,
+        }
+      : null,
+    { covers: { top, bottom } },
+  );
   useAwake(told);
   useEffect(() => {
     // nobody can have asked for it on purpose: an older content knew this stage
@@ -34,20 +66,37 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
   }, [told, params]);
 
   if (!place || !beats) return null;
+  /** The guardian speaks: it moves, or something stirs in the Mist. */
+  const listen = (index: number): void => {
+    const beat = beats[index];
+    if (beat?.speaker !== place.realm.guardian) return;
+    if (free) stage.cue({ cue: 'clip', key: GUARDIAN, clip: beat.face === 'happy' ? 'happy' : 'talk' });
+    else stage.cue({ cue: 'mistPuff' });
+  };
   return (
     <ThemeProvider realm={realmColours(place.realm.theme)}>
-      <View style={[styles.player, { paddingBottom: insets.bottom }]}>
-        <StoryPlayer
-          beats={beats}
-          speciesOf={(id) => content.speciesById.get(id)}
-          onDone={nav.back}
-          onSkip={nav.back}
-        />
-      </View>
-      <View style={[styles.head, { top: insets.top + SPACE.small }]} pointerEvents="none">
-        <RibbonTitle ref={heading} title={place.stage?.title ?? place.realm.name} />
-        <View>
-          <Tag icon="story" label={t(params.beats === 'intro' ? 'story.before' : 'story.after')} />
+      <View style={[styles.screen, { paddingTop: insets.top + SPACE.small, paddingBottom: insets.bottom }]}>
+        <View style={styles.head} onLayout={({ nativeEvent }) => setHead(nativeEvent.layout.height)}>
+          <RibbonTitle ref={heading} title={place.stage?.title ?? place.realm.name} />
+          <View>
+            <Tag icon="story" label={t(params.beats === 'intro' ? 'story.before' : 'story.after')} />
+          </View>
+        </View>
+        <View style={styles.told}>
+          {missing && guardian && portrait >= PORTRAIT.least ? (
+            <View style={[styles.picture, { bottom: talk }]} pointerEvents="none" aria-hidden>
+              <Portrait species={guardian} look={free ? 'friend' : 'misted'} size={portrait} />
+            </View>
+          ) : null}
+          <StoryPlayer
+            beats={beats}
+            speciesOf={(id) => content.speciesById.get(id)}
+            onDone={nav.back}
+            onSkip={nav.back}
+            onBeat={listen}
+            // a longer bubble moves the camera once, a shorter one does not move it back
+            onHeight={(points) => setTalk((most) => Math.max(most, points))}
+          />
         </View>
       </View>
     </ThemeProvider>
@@ -55,6 +104,8 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
 }
 
 const styles = StyleSheet.create({
-  player: { flex: 1 },
-  head: { position: 'absolute', left: SPACE.normal, right: SPACE.normal, alignItems: 'center', gap: SPACE.tiny },
+  screen: { flex: 1 },
+  head: { paddingHorizontal: SPACE.normal, alignItems: 'center', gap: SPACE.tiny },
+  told: { flex: 1 },
+  picture: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
 });

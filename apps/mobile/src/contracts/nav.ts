@@ -65,14 +65,27 @@ export interface Nav {
   reset<S extends ScreenId>(
     ...to: undefined extends Screens[S] ? [screen: S, params?: Screens[S]] : [screen: S, params: Screens[S]]
   ): void;
+  /**
+   * A sheet that belongs to the front screen and needs no name of its own: nav.tray(PotTray, { pot: 2 }). nav.back() closes it. params stay as they
+   * are while it is open: whatever can change comes from the stores. What others want to open as well is a screen with a name.
+   */
+  tray(component: React.ComponentType, params?: undefined, options?: TrayOptions): void;
+  tray<P>(component: React.ComponentType<{ params: P }>, params: P, options?: TrayOptions): void;
   back(): void;
+  /** The screen in front. A tray has the name of its screen. */
   readonly current: ScreenId;
+}
+export interface TrayOptions {
+  /** Always as tall as possible, for lists that load or scroll by themselves. */
+  tall?: boolean;
 }
 
 export interface ScreenDef<S extends ScreenId = ScreenId> {
   component: React.ComponentType<{ params: Screens[S] }>;
   /** full = own scene; sheet = slides over the previous screen, which stays visible. */
   presentation: 'full' | 'sheet';
+  /** Sheet only: always as tall as possible, for lists that load or scroll by themselves. Otherwise as tall as its content. */
+  tall?: boolean;
   /** Opens only for a grown-up. */
   grownUp?: boolean;
   /** Tab bar visible (globe, garden, album, saga, family). */

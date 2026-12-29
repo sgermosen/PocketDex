@@ -75,4 +75,16 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** `state/stories.ts` with 12 unit tests (`test/features/story.test.ts`), the screen `features/story` with its texts, registered in `features/index.ts`.
+
+**Missing:** the last touches of the screen (framing, phone without 3D, guardian that talks), the card at the campfire, `e2e/story.spec.ts` with its pictures.
+
+**Next step:** `features/story/StoryScreen.tsx`, then the card in `outing/Cards.tsx` and `Campfire.tsx`.
+
+**Decisions**
+- *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the
+  attic has nothing to do with the story. The guardian is who all of these stories are about: seven of eight globes open with it in the Mist and close with its first words. It stands in the Mist until the last
+  stage of its globe is told, then in its true colours, and it talks when its bubble comes. It is one `encounter` scene for the whole story, so there is still no curtain between two bubbles.
+- *When the end of the active globe was heard, `untoldStory` gives nothing*, even if the outro of its last stage was never opened: that piece happened just before the end, it would be a step back.
+- *`markerOf` gives null for a story that does not exist and for a globe that was never reached*: the rules would refuse the command.
+- *The header lies over the player and lets touches through*, so that a touch anywhere, also on the title, turns the page.

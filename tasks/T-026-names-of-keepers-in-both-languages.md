@@ -68,11 +68,21 @@ sends the translated name.
 - "Coral" and "Robin" are words of the lists as well: test against whole words
 
 ## Done when
-- [ ] With Spanish set, the HUD, its label for the screen reader and the letter to the parents say the Spanish name; the stored profile is still the English pair
-- [ ] The test over all pairs is green, and leaving out one word does not compile
-- [ ] `texts/harness` is no longer in `npm run status -- --details`, and the payment sheet was looked at in both languages. It opens in the console of `npm run dev` with
+- [x] With Spanish set, the HUD, its label for the screen reader and the letter to the parents say the Spanish name; the stored profile is still the English pair
+- [x] The test over all pairs is green, and leaving out one word does not compile
+- [x] `texts/harness` is no longer in `npm run status -- --details`, and the payment sheet was looked at in both languages. It opens in the console of `npm run dev` with
       `void __game.services.store.buy({ orderId: 'x', productId: 'family_outfit_dragon', provider: 'sandbox' })`
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Everything of the steps is built and was seen**: HUD label (*"Erizo Dorado, nivel de Guardafarol 1"*), the letter (unit test), the pretend shop in both languages on small, phone and tablet. The `verify` command is green.
+
+**Missing:** nothing. Next step: whoever reviews it runs `npm run check` and sets it to `done`.
+
+**Decisions**
+- *Teapot* is **Tacita**, not "tetera": that word has second meanings in several countries, as a name for a person it is a risk. *Pebble* is **Piedrita**, the word the game already uses for the element
+- *Coral* is **Coralino, Coralina**: "de Coral" would contain an English word of the lists, which the test forbids
+- *Hopping* is **a Saltitos**: "brincón" and "saltador" are taken or have a second meaning
+- Only a complete pair or one noun alone is translated. *Golden Retrievers* or *Brave Doorbell* come back as they are, so a typed family name is never half translated
+- The sheet of the sandbox stands **outside** of `App` in `Root.tsx`, so `useText()` alone would always speak English there. It takes the language from `useDevice`, like the question for grown-ups. The name of the thing comes from
+  the content of the player, because `sandbox-store.ts` only knows the English one

@@ -73,7 +73,8 @@ log that you build here, so both have to be right the first time.
 
 ## Easy to get wrong
 - **An error inside `tx` takes the line in the log back.** Write `login.failed` with `db`, after `attempts.guess`, before you throw. `attempts` cannot be used inside `tx` at all
-- Check the last owner **after** the locks. With the database in memory everything happens one after the other; run `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server console/ --maxWorkers=2` once
+- Check the last owner **after** the locks. With the database in memory everything happens one after the other. Run it once on a real one: `docker compose -f infra/compose.test.yml up -d --wait db`, then
+  `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ --maxWorkers=2`
 - Never write the secret, a code, a password or a typed address into the log of the server or into `audit`
 - The page asks for the old password only when it does not know it, and `needsPasswordChange` must be in every reply of `login` and `me`: `undefined` means "an old server" to it
 - `router.route('GET /admin/api/me', …)` has to stand there word by word, otherwise `npm run status` does not see the route

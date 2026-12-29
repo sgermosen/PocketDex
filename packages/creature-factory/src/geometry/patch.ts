@@ -1,4 +1,4 @@
-import type { Frame, Vec3 } from './math.ts';
+import { applyDirection, applyPoint, type Frame, type Vec3 } from './math.ts';
 
 export interface PatchOptions {
   wrapU?: boolean;
@@ -279,12 +279,13 @@ export class Patch {
     return copy;
   }
 
-  /** The same part on the other side of the body (x becomes -x). */
-  mirrored(): Patch {
+  /** The same part on the other side of a mirror (see `mirrorOf`). */
+  mirrored(mirror: Frame): Patch {
     const copy = this.clone();
-    for (let k = 0; k < copy.positions.length; k += 3) {
-      copy.positions[k] *= -1;
-      copy.normals[k] *= -1;
+    const { positions, normals } = copy;
+    for (let k = 0; k < positions.length; k += 3) {
+      positions.set(applyPoint(mirror, positions[k], positions[k + 1], positions[k + 2]), k);
+      normals.set(applyDirection(mirror, normals[k], normals[k + 1], normals[k + 2]), k);
     }
     copy.flip = !copy.flip;
     return copy;

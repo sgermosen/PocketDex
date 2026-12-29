@@ -97,4 +97,21 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** the rules of all eight games (`src/games/models/`, numbers in `numbers.ts`), tested with a perfect hand, with nobody, and with small mistakes (`test/games/`). `test/games/robots.ts` plays every game; e2e uses the same models.
+
+**Missing:** everything that can be seen: `Frame.tsx`, the eight components, texts, the gallery page, `e2e/games.spec.ts`. Until then `SoothingGame.tsx` is the stand-in with one button.
+
+**Next step:** `Frame.tsx` with the clock on the UI thread, then big-breaths with its page in the gallery.
+
+### Decisions
+- **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
+  (`breathAt`, `ringAt` are worklets that model and picture share), so the ring that a child sees is exactly the ring that is judged, on a slow phone, too. React only renders when something happens, never per frame
+- **big-breaths, B:** a touch up to 0.35 s before the change belongs to the change. Whoever sees it coming is not late, but a whole phase wrong otherwise. The better of the two ways to play counts, for each breath
+- **warm-heart:** at most 1.5 steps a second count, rubbed or touched (the plan said three touches). With three a second the heart of a little helper was full after 2 seconds: no time to wake up, and wild hands won
+- **lullaby:** a swing takes `0.8 / tolerance` s instead of 0.6, and a cushion can be touched once a second. With 0.6 the whole lullaby of a little helper lasted 1.7 s. A swing counts as soon as it is long and slow enough,
+  while the finger is still moving, so the cradle answers at once
+- **statue:** after ducking the same peek goes on where it stopped. With hands off (B) a touch makes it duck, but a finger that then rests still is forgiven: a hand that holds the phone must not end the game
+- **tippy-tap:** while it is in the air (0.35 s) it cannot hop again, and of several touches at one ring the best one counts. A touch without any ring is a hop for fun and costs nothing
+- **night-lights, B:** never the same lantern twice in a row, nobody could see that it was two. **copycat:** never three times the same move
+- **Show me again** takes no time from the game and shows only what is left
+- **tickle-bubbles:** exactly one of every five has a cold, never the first of them: so no game begins with a sneeze and no two come in a row

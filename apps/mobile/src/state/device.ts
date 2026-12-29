@@ -39,6 +39,8 @@ export interface DeviceDeps {
 export interface Device {
   store: StoreApi<DeviceStore>;
   open(): Promise<void>;
+  /** Asks for a grown-up in any case, also while the parent area is open: before every purchase. */
+  confirm(reason: string): Promise<boolean>;
   /** Region packs that are still missing, for example because the globe was placed without network. */
   loadRegions(): Promise<void>;
   /** The map of the placed globe can be drawn now, or there is another globe. */
@@ -83,6 +85,25 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
     }
   }
 
+  /**
+   * Questions stand in line, because a second one would push the first one away. A yes to any of them opens the parent
+   * area for its whole time.
+   */
+  let line: Promise<unknown> = Promise.resolve();
+  function confirm(reason: string, needless: () => boolean = () => false): Promise<boolean> {
+    const answer = line.then(async () => {
+      if (needless()) return true;
+      const sure = await services.device.confirmGrownUp(reason, { question: isKid() });
+      if (sure) store.setState({ parentUntil: now() + PARENT_MS });
+      return sure;
+    });
+    line = answer.catch(() => undefined);
+    return answer;
+  }
+  const isOpen = (): boolean => now() < store.getState().parentUntil;
+  /** Whoever wants to come in while somebody else is being asked gets the same answer. */
+  let asking: Promise<boolean> | null = null;
+
   const store = createStore<DeviceStore>()((set, get) => ({
     settings: DEFAULT_SETTINGS,
     locale: 'en',
@@ -106,7 +127,7 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
       }
     },
     async placeGlobe(globe) {
-      if (now() >= get().parentUntil) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
+      if (!isOpen()) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
       await services.secure.set(SECURE.globe, JSON.stringify(globe));
       set({ globe, region: 'loading' });
       // a calm meadow at once; the streets come as soon as they are here
@@ -121,16 +142,18 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
       await regions.forget();
     },
     async askGrownUp(reason) {
-      if (now() < get().parentUntil) return true;
-      const sure = await services.device.confirmGrownUp(reason, { question: isKid() });
-      if (sure) set({ parentUntil: now() + PARENT_MS });
-      return sure;
+      if (isOpen()) return true;
+      asking ??= confirm(reason, isOpen).finally(() => {
+        asking = null;
+      });
+      return asking;
     },
     closeParentArea: () => set({ parentUntil: 0 }),
   }));
 
   return {
     store,
+    confirm,
     loadRegions,
     onMap: (listener) => maps.add(listener),
     async open() {

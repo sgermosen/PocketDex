@@ -1,0 +1,178 @@
+import type { ElementId } from '@game/core';
+import { useEffect } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
+import {
+  colours,
+  ELEMENT_COLOURS,
+  glide,
+  Icon,
+  READING_WIDTH,
+  SHADOW,
+  SPACE,
+  Toy,
+  useText,
+  useTheme,
+  vinyl,
+  Words,
+} from '../ui/index.ts';
+
+export interface CharmTableProps {
+  /** Three, or five for explorers. */
+  charms: readonly ElementId[];
+  /** This one shines: the hint for a child that cannot read. */
+  glow?: ElementId | null | undefined;
+  /** Was taken into the hand. The others wait until it is put back. */
+  chosen?: ElementId | null | undefined;
+  onChoose(charm: ElementId): void;
+}
+
+const SIZE = 96;
+const GAP = SPACE.medium;
+
+/** What could it need? Every charm is a toy that a child knows from home. */
+export function CharmTable({ charms, glow = null, chosen = null, onChoose }: CharmTableProps) {
+  const { width } = useWindowDimensions();
+  const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
+  // three lie side by side on every phone; five need a second row there
+  const size = Math.min(SIZE, Math.floor((room - GAP * 2) / 3));
+  return (
+    <View style={styles.table} testID="charm-table">
+      {charms.map((charm, i) => (
+        <Charm
+          key={charm}
+          charm={charm}
+          turn={i}
+          size={size}
+          glows={glow === charm}
+          chosen={chosen === charm}
+          waits={chosen !== null && chosen !== charm}
+          onPress={() => onChoose(charm)}
+        />
+      ))}
+    </View>
+  );
+}
+
+interface CharmProps {
+  charm: ElementId;
+  turn: number;
+  size: number;
+  glows: boolean;
+  chosen: boolean;
+  waits: boolean;
+  onPress: () => void;
+}
+function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps) {
+  const t = useText();
+  const { calm } = useTheme();
+  const bob = useSharedValue(0);
+  const light = useSharedValue(0);
+  const lifted = useSharedValue(0);
+
+  useEffect(() => {
+    if (calm) return;
+    bob.value = withDelay(
+      turn * 340,
+      withRepeat(withSequence(withTiming(1, { duration: 1300 }), withTiming(0, { duration: 1500 })), -1),
+    );
+    return () => {
+      bob.value = 0;
+    };
+  }, [calm, turn, bob]);
+  useEffect(() => {
+    if (!glows) {
+      light.value = withTiming(0, { duration: 200 });
+      return;
+    }
+    light.value = calm
+      ? withTiming(1, { duration: 400 })
+      : withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0.45, { duration: 800 })), -1, true);
+    return () => {
+      light.value = 0;
+    };
+  }, [glows, calm, light]);
+  useEffect(() => {
+    lifted.value = glide(chosen ? 1 : 0, calm, 'pop');
+  }, [chosen, calm, lifted]);
+
+  const place = useAnimatedStyle(() => ({
+    opacity: withTiming(waits ? 0.45 : 1, { duration: 220 }),
+    transform: [
+      { translateY: -3 * bob.value - 10 * lifted.value },
+      { rotate: `${(turn % 2 ? -1 : 1) * (bob.value - 0.5) * 2.4}deg` },
+      { scale: 1 + 0.06 * lifted.value + 0.04 * light.value },
+    ],
+  }));
+  const shine = useAnimatedStyle(() => ({
+    opacity: light.value,
+    transform: [{ scale: 0.94 + light.value * 0.12 }],
+  }));
+  const word = t(`common.element.${charm}`);
+  return (
+    <Animated.View
+      entering={
+        calm
+          ? FadeIn.duration(200)
+          : ZoomIn.delay(turn * 80)
+              .springify()
+              .damping(13)
+              .stiffness(280)
+      }
+    >
+      <Animated.View style={place}>
+        <Animated.View style={[styles.shine, shine]} pointerEvents="none" />
+        <Toy
+          label={word}
+          colour={vinyl(ELEMENT_COLOURS[charm].main)}
+          round={28}
+          thick={8}
+          held={chosen}
+          state={{ selected: chosen }}
+          onPress={onPress}
+          style={{ width: size, minHeight: size + 8 }}
+          faceStyle={styles.face}
+          testID={`charm-${charm}`}
+        >
+          <View style={[styles.window, { width: size * 0.66, height: size * 0.66, borderRadius: size * 0.33 }]}>
+            <Icon name={`element-${charm}`} size={Math.round(size * 0.5)} />
+          </View>
+          <Words kind="label" align="center" lines={1} maxFontSizeMultiplier={1.2} style={styles.word}>
+            {word}
+          </Words>
+        </Toy>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  table: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: GAP },
+  face: { gap: 2, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 4 },
+  window: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.pressedIn,
+  },
+  word: { alignSelf: 'stretch' },
+  shine: {
+    position: 'absolute',
+    top: -26,
+    right: -26,
+    bottom: -20,
+    left: -26,
+    borderRadius: 60,
+    backgroundImage:
+      'radial-gradient(circle, rgba(255,226,140,1) 0%, rgba(255,205,96,0.85) 48%, rgba(255,196,84,0) 72%)',
+  },
+});

@@ -7,7 +7,7 @@ size: L
 area: server
 status: open
 needs: [T-080]
-files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/creature.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/SECURITY.md]
+files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/creature.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate
 parts: [routes/GET /v1/trades, routes/POST /v1/trades, routes/POST /v1/trades/:id/answer, routes/POST /v1/trades/:id/confirm, routes/DELETE /v1/trades/:id]
 ---
@@ -64,11 +64,12 @@ or be shown one and given another. The screens are T-063.
    - repeated: every call twice; a proof used twice; the sixth of a day; a trade that has slept for eight days; `off`, `family` with a friend; paused; a child with another family's trade id
    - **never more, never fewer:** a few hundred random steps of three players. Afterwards the multiset of species, colour and size of all three together is the same, no `uid` twice, and `findMismatches(world.db)` from `src/cli/reconcile.ts` finds nothing
    - the names test of 6.2: "Zebra123" (`creature.rename`) and "Quagga456" (`PATCH /v1/family`) never appear in a reply, a mail or a line of the log that belongs to the other family
-10. **Documents:** DATA_MAP part E and section 6: built. SECURITY 2.6: a trade needs no idempotency key, because one creature lies on one table only and a nod names what it saw.
+10. **Documents:** DATA_MAP part E and section 6: built. SECURITY 2.6: a trade needs no idempotency key, because one creature lies on one table only and a nod names what it saw. SAFETY_CONCEPT 3, row "Push a child into a trade or a purchase", and COMPLIANCE 5, row "Families: contact": built.
 
 ## Easy to get wrong
 - **Throwing inside `tx` takes everything back.** A trade that is cancelled because something changed must be committed: return it, do not throw
-- The database in memory has one connection: "at the same moment" proves something only with `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server trades/ --maxWorkers=2`
+- The database in memory has one connection: "at the same moment" proves something only on a real one: `docker compose -f infra/compose.test.yml up -d --wait db`, then
+  `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server trades/ --maxWorkers=2`
 - The offer is a picture of the moment. Never build the reply from the state of the other player: there is a pet name in it, and an exact time
 - Phones play offline, so nothing can be reserved. A creature that has gone into the team meanwhile is a normal case, not an attack: no `signal`
 - `dailyCap` is asked when a player acts, not when a grown-up says yes the next morning

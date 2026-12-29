@@ -62,7 +62,8 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - The state in the reply of the sync does not hold the news of the same moment. That is fine: `tell` brings it a moment later
 - The phone gets a new state without events, so nothing flies or sounds. T-060 draws the jar from the state, no message has to be invented
 - `same-result.test.ts` compares phone and server after every sync. It must stay green without a change: the player who syncs is never changed by his own steps. `FAMILIES=200` once before you finish
-- The database in memory has one connection, so the test with both phones only proves something with `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server family-jar --maxWorkers=2`
+- The database in memory has one connection, so the test with both phones only proves something on a real one: `docker compose -f infra/compose.test.yml up -d --wait db`, then
+  `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server family-jar --maxWorkers=2`
 - No ranking and no "who did least" anywhere, not even in the order of a list. No word about days that are left
 
 ## Done when

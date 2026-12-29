@@ -1,0 +1,81 @@
+---
+id: T-088
+title: Write to a family when we pause an account, and lock out whoever got in
+phase: 2
+tier: sonnet
+size: L
+area: server
+status: open
+needs: [T-085]
+files: [packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/022_pause.sql (new), apps/server/src/services/support.ts (new), apps/server/src/routes/console-families.ts (new), apps/server/src/services/letters.ts, apps/server/src/services/signals.ts, apps/server/src/services/sessions.ts, apps/server/src/services/export.ts, apps/server/src/routes/family.ts, apps/server/src/jobs/risk.ts (new), apps/server/src/jobs/index.ts, apps/server/test/console/pause.test.ts (new), apps/server/test/console/families.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/parts/pause-why.tsx (new), apps/admin/src/parts/texts.ts, apps/admin/src/ui/dialog.tsx, apps/admin/src/pages/players/dialogs.tsx, apps/admin/src/pages/players/player.tsx, apps/admin/src/pages/players/texts.ts, apps/admin/src/pages/risk/risk.tsx, apps/admin/src/pages/risk/texts.ts, apps/admin/src/shell/use-counts.ts, apps/admin/src/lib/ledger.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake/world.ts, apps/admin/test/client.test.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/words.test.ts, apps/admin/test/walk/flows-families.cjs, apps/server/README.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
+verify: npm run typecheck && npx vitest run --project server console/ jobs accounts/ && npx vitest run --project admin
+parts: []
+---
+
+## Goal
+Our terms promise: a person decides, we write to you and say why, and you can answer. Today a pause happens without a word, and the console shows no address, so nobody could write even if he wanted to. The same button is our first help when a stranger has got into an account (class S1 of the safety concept), and today the stranger could go on exporting and deleting.
+At the end, a small job looks for the two signs of a robot that only show over days.
+
+## Read first
+- `docs/legal/en/terms-of-use.md`, sections 5 and 7. `docs/legal/SAFETY_CONCEPT.md`: row "A family member who must not know where the child is" and "The first hour of S1"
+- "Pause" in T-085 and what it has left in `services/support.ts` and `routes/console-families.ts`: one function for both routes, and nothing happens when nothing changes
+- `apps/server/src/services/letters.ts` (all of it). `apps/admin/src/pages/risk/risk.tsx`, `PauseDialog` in `pages/players/dialogs.tsx`
+
+## What is there already
+- `letter<D>({ en, es })` → `(reader: { to, locale }, d) => Mail`; it adds the greeting and our address. `outbox.add(t, mail)` in the same transaction. Our letters come from the address of the support team, so an answer arrives there
+- `accounts.account(t, playerId)` → `{ email, locale, … }` of a grown-up. `families.isVerified(t, playerId)`: was the address confirmed?
+- `sessions.revokeAll(t, playerId)` ends all sessions and tells open lines. `Passwords.verify(password, stored)` says no to a stored text that is no hash, after the same time as to a wrong one. `POST /v1/auth/forgot` → a letter to the address of the account → `accounts.reset`. Nobody can change the address of an account today
+- `session.suspended`, and `whileSuspended: true` on: `GET /v1/me`, export, delete and keep the account, first letter again, log out, `GET /v1/sessions`, `DELETE /v1/sessions/:id`. Everything else answers `suspended`
+- `player_days(player_id, day, active_ms, …)`: local days, 90 of them, still changed up to seven days later when a phone was offline. `sessions(player_id, device_id, expires_at, …)`. `ConfirmDialog` shows its `children` between the effects and the reason
+
+## Steps
+1. **Contract.** `api.ts`: `PAUSE_REASONS = ['robot', 'app', 'receipt', 'contact', 'takenOver', 'danger'] as const`, `PauseReason`, and `AdminPlayerRow.pause?: { at: number; why?: PauseReason }` while somebody is paused. In `routes.ts` the types ask for the reason where it is needed:
+   `{ suspended: true; reason: string; why: PauseReason } | { suspended: false; reason: string }` and `{ decision: 'suspend'; note: string; why: PauseReason } | { decision: 'clear'; note: string }`. Both answer `Ok & { letters: number }`: how many letters are on their way. `reason` and `note` stay what they are: words for our log, never for the family.
+2. **`022_pause.sql`**: `players.paused_at BIGINT`, `players.paused_why TEXT`, index `players (paused_at) WHERE suspended`. `suspended` stays the only switch. Whoever is paused already gets the time of the migration and no reason.
+3. **Pause**, in the transaction of T-085: write both columns, empty them at the end. Then
+   - letters to every grown-up of the family whose address is confirmed, each in the own language; for `danger` none
+   - the end of a pause: `playsAgainMail`, but only when `paused_why` is set and is not `danger`. Whoever was not told about the beginning is not told about the end
+   - `takenOver`: `sessions.revokeAll`, `UPDATE accounts SET password_hash = ''` for a grown-up, `DELETE FROM pair_codes WHERE family_id = …`. Only somebody who can read the mailbox gets in again, with *Forgot password*
+   - log: `why` and `letters` beside the reason
+4. **The letters**, `pausedMail<{ nickname, why, child }>` and `playsAgainMail<{ nickname }>`:
+
+   | | en | es |
+   |---|---|---|
+   | Subject | We have paused the account of {nickname} | Hemos puesto en pausa la cuenta de {nickname} |
+   | First | We have paused the account of {nickname}. Nothing is deleted: creatures, album and everything that you bought are still there. The rest of the family plays on. | Hemos puesto en pausa la cuenta de {nickname}. No se borra nada: las criaturas, el álbum y todo lo que compraste siguen ahí. El resto de la familia sigue jugando. |
+   | `robot` | Why: it was played in a way that we only know from programs, for example for many hours without a break or faster than two thumbs can be (terms of use, section 5). | Por qué: se ha jugado de una manera que solo conocemos de los programas, por ejemplo muchas horas sin descanso o más rápido que dos pulgares (condiciones de uso, punto 5). |
+   | `app` | Why: our server got messages that our app never writes. That happens when somebody has changed the app (terms of use, section 5). | Por qué: nuestro servidor ha recibido mensajes que nuestra aplicación nunca escribe. Eso pasa cuando alguien la ha modificado (condiciones de uso, punto 5). |
+   | `receipt` | Why: a receipt of the app store was used here that belongs to another purchase (terms of use, section 5). | Por qué: aquí se ha usado un recibo de la tienda que es de otra compra (condiciones de uso, punto 5). |
+   | `contact` | Why: we have a question about a contact with another family. Until it is answered, this contact has to rest (terms of use, section 5). | Por qué: tenemos una pregunta sobre un contacto con otra familia. Hasta que se aclare, ese contacto tiene que descansar (condiciones de uso, punto 5). |
+   | `takenOver` | Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones, and the old password does not work any more. Choose "Forgot password" in the game to set a new one, then answer this letter. | Por qué: parece que otra persona usaba esta cuenta. Para protegerte hemos cerrado la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige «Olvidé mi contraseña» en el juego para poner una nueva y después contesta a esta carta. |
+   | the same, `child` | … we have logged out its phones. Please answer this letter; after that you connect the phone of {nickname} again with a new code. | … hemos cerrado la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de {nickname} con un código nuevo. |
+   | Meanwhile | Until this is cleared up, nothing is saved on our server, and gifts, trades, friends and purchases have to wait. You can still log in, download your data and delete the account. | Hasta que se aclare no se guarda nada en nuestro servidor, y los regalos, los intercambios, las amistades y las compras tienen que esperar. Puedes entrar, descargar tus datos y borrar la cuenta. |
+   | Last | A person has decided this, not a machine, and people can be wrong. You see it differently? Just answer this letter. Somebody looks at it again, and you get an answer within 14 days. | Lo ha decidido una persona, no una máquina, y las personas se equivocan. ¿Lo ves de otra manera? Contesta a esta carta. Alguien lo mira otra vez y te respondemos en 14 días. |
+   | The end | {nickname} can play again · The pause is over: the account works as before, with everything that was there. Thank you for your patience. If it was our mistake, we are sorry. | {nickname} puede volver a jugar · La pausa ha terminado: la cuenta funciona como antes, con todo lo que había. Gracias por tu paciencia. Si fue un error nuestro, lo sentimos. |
+5. **What a paused grown-up still sees**, whatever the reason: only the own phones in `GET /v1/sessions`, and only those can be ended; no `lastDay` of the others in `GET /v1/me`. When another grown-up of the family is **not** paused, the export has only the own part: today it tells the exact time of the last move of each child and the time zone. A single parent keeps the full export, it is their right.
+6. **Console.** `PauseWhy` (`parts/pause-why.tsx`), a `SelectField` in both dialogs: *What do we write to the family?* with *Please choose*, *Play that no person can do*, *A changed app*, *A receipt of another purchase*, *A question about contact with another family*, *Somebody else got into the account*, *No letter: somebody could be in danger*. The hint says what the choice does besides the letter:
+   `takenOver` logs out all phones and forgets the password; `danger`: *Only when a letter could harm somebody. Write down who decided it.* `ConfirmDialog` learns `ready?: boolean` (false holds the button back like a missing reason) and lets `children` be a function of `tried`, so that the field can say what is missing. The toast adds *2 letters are on their way.* or *Nobody got a letter: no grown-up of this family has confirmed an address.*
+   The note on the page of the player: since when, and why.
+7. **Nobody is forgotten.** `GET /admin/api/risk` also returns everybody who is paused, behind the others, the longest pause first, at most 100. The page shows them below the queue as a table *Paused accounts*: name, since when, why, and *Whoever answers us gets a second look within 14 days.* `useCounts` counts only those who are not paused.
+8. **The nightly look.** `jobs/risk.ts`, job `risk`, once a day, two statements `INSERT INTO signals … SELECT`; numbers in `BALANCE.trust`, points in `SIGNAL_POINTS`, words in `RULES` and `signalText`:
+   - `awake`, 15 points: `active_ms` of at least `longDayMs` (20 hours) on a day of the last eight. `detail` is the day; the same day is written once for each player
+   - `phones`, 10 points, grown-ups only: sessions of at least `familiesPerPhone` (4) families on one phone. `detail` is `4 families`; once in 30 days for each player, because this lasts and would otherwise count every night
+   One long day alone brings nobody into the queue (40 points), three do.
+9. **Documents.** SECURITY 2.8 lists the rules that exist. Three of its examples go, with the reason: *perfect timing* (a careful child has a full score, that is no fault), *impossible luck* (the server draws the luck), *refund loops* (asking for money back is a right; `refunds.md` says "we are on your side"). SAFETY_CONCEPT: step 3 of the first hour names the reason `takenOver`, the row about the family member says what step 5 closes.
+   DATA_MAP: both columns, the two new signs, the export. DEPLOYMENT 8, "One player": which reason to choose. README of the server: the row "Support" (T-085).
+
+## Easy to get wrong
+- A letter never says who has told us, never names another family, a signal or a colleague, and never holds the words of `reason`. Two families know each other: "somebody complained" would be enough to find out who
+- No field for free letters. A console that can write to every family is a gift for whoever steals a session. Answers are written in the mailbox
+- `takenOver` for a child: there is no row in `accounts`. Only the sessions of this child and the codes of the family go; the grown-ups stay logged in
+- Whoever has the password can ask for the deletion of the account. It waits for 14 days, and the letter about it goes to the owner: do not touch `delete_after` here
+- The job never sets `suspended`, and no letter ever leaves without a person. A day may still grow for a week, because phones play offline: so the job looks at eight days every time, and the day in `detail` keeps it from counting one twice
+- The pretend server, its tests and the walk (`flows-families.cjs`) press the same buttons. If `apps/server/test/console/pretend.test.ts` (T-087) is there, its calls need `why`, too
+
+## Done when
+- [ ] `pause.test.ts`: every reason in both languages; two grown-ups, one of them not confirmed; a child; the same pause twice at the same moment → one letter each; the end after `danger` and after a normal pause; `reason` in no letter; after `takenOver` the old password, the old session, an old code and the export are refused, and *Forgot password* works
+- [ ] Export of a paused grown-up: with a second grown-up without the children, alone with them
+- [ ] `jobs.test.ts`: 19 and 20 hours, a day that arrives late, two runs, three and four families on one phone, a cleared player who stays cleared for the same day
+- [ ] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
+- [ ] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
+- [ ] `npm run check` is green

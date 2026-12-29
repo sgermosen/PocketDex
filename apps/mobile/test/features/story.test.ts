@@ -3,7 +3,7 @@ import type { PlayerState, RealmDef } from '@game/core';
 import { execute, newPlayer } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { StoryRef } from '../../src/state/stories.ts';
-import { markerOf, placeOf, storyOf, untoldStory } from '../../src/state/stories.ts';
+import { guardianIsFree, markerOf, placeOf, storyOf, untoldStory } from '../../src/state/stories.ts';
 
 const NOW = Date.UTC(2026, 4, 30, 15);
 const [first, second] = content.realms as [RealmDef, RealmDef];
@@ -62,6 +62,19 @@ describe('which bubbles belong to a story', () => {
     expect(storyOf({ beats: 'outro', stage: 'from-another-time' }, content)).toBeNull();
     expect(storyOf({ beats: 'intro', realm: 'from-another-time' }, content)).toBeNull();
     expect(storyOf({ beats: 'intro' }, content)).toBeNull();
+  });
+});
+
+describe('the guardian behind the bubbles', () => {
+  it('waits in the Mist until its own stage is over, in every globe', () => {
+    for (const { id, stages } of content.realms) {
+      const free = everyStory.filter((ref) => placeOf(ref, content)!.realm.id === id && guardianIsFree(ref, content));
+      expect(free).toEqual([
+        { beats: 'outro', realm: id },
+        { beats: 'outro', stage: stages.at(-1)!.id },
+      ]);
+    }
+    expect(guardianIsFree({ beats: 'outro', stage: 'from-another-time' }, content)).toBe(false);
   });
 });
 

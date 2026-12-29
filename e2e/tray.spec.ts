@@ -1,0 +1,56 @@
+/** Trays: sheets that belong to one screen. The workshop has one with three hundred rows in it. */
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+
+const open = async (game: Game): Promise<void> => {
+  await game.do((g) => g.nav.push('gallery', { page: 'sheets' }));
+  await game.at('gallery');
+  // the page begins with a small sheet of its own
+  await game.page.getByRole('button', { name: 'Close' }).last().click();
+  await game.tap('A tray, always tall');
+  await expect(game.page.getByTestId('tray-gallery')).toBeVisible();
+};
+
+for (const size of ['phone', 'small', 'tablet'] as const)
+  test(`a tall tray has room for its list on ${size}, from the first row to the last`, async ({ game }) => {
+    await game.open({ size });
+    await open(game);
+    await game.settled();
+    await game.picture('tall', { languages: ['en'] });
+
+    const list = game.page.getByTestId('many-friends');
+    const box = (await list.boundingBox())!;
+    const { height } = game.page.viewportSize()!;
+    // the list gets what is left below the handle and the title, and ends at the lower edge
+    expect(box.height).toBeGreaterThan(height * 0.6);
+    expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(height);
+    const last = game.text('Friend number 300');
+    await expect(async () => {
+      await list.evaluate((one) => one.scrollTo(0, one.scrollHeight));
+      await expect(last).toBeInViewport({ timeout: 200 });
+    }).toPass({ intervals: [20], timeout: 30_000 });
+    await game.picture('tall-end', { languages: ['en'] });
+  });
+
+test('a tray closes with its handle and with every way back, and its screen is still there', async ({ game }) => {
+  await game.open();
+  await open(game);
+  const tray = game.page.getByTestId('tray-gallery');
+  // the screen below is silent for screen readers while the tray is open
+  await expect(game.page.getByTestId('screen-gallery')).toHaveAttribute('aria-hidden', 'true');
+  expect((await game.state()).screen).toBe('gallery');
+  await game.do((g) => g.nav.back());
+  await expect(tray).toHaveCount(0);
+  await expect(game.page.getByTestId('screen-gallery')).not.toHaveAttribute('aria-hidden', 'true');
+
+  await game.tap('A tray, always tall');
+  await expect(tray).toBeVisible();
+  const handle = (await tray.getByRole('button', { name: 'Close' }).nth(1).boundingBox())!;
+  const x = handle.x + handle.width / 2;
+  await game.page.mouse.move(x, handle.y + 20);
+  await game.page.mouse.down();
+  await game.page.mouse.move(x, handle.y + 420, { steps: 12 });
+  await game.page.mouse.up();
+  await expect(tray).toHaveCount(0);
+  await game.at('gallery');
+});

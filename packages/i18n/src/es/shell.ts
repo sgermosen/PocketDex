@@ -17,6 +17,9 @@ export const shell = {
   story: {
     readAloud: 'Léemelo',
   },
+  door: {
+    stillHere: 'Pasaron cinco minutos. ¿Sigue aquí una persona adulta? En esta página no se pierde nada.',
+  },
   tripped: {
     title: 'Me tropecé. ¿Probamos otra vez?',
     text: 'Todo lo que encontraste está a salvo.',

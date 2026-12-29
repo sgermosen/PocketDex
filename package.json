@@ -27,7 +27,7 @@
     "dev:admin": "npm run dev -w @game/admin",
     "dev:app": "npm run start -w @game/mobile",
     "dev:harness": "npm run web -w @game/mobile",
-    "assets": "npm run assets:creatures && npm run assets:sounds",
+    "assets": "npm run assets:sounds && npm run assets:creatures",
     "assets:creatures": "npm run build -w @game/creature-factory",
     "assets:sounds": "npm run build -w @game/sound-factory",
     "build": "npm run build -w @game/admin && npm run build -w @game/server",

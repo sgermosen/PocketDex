@@ -6,8 +6,10 @@ export interface Diary {
   notes: Array<{ id: string; title: string; body: string; at: number }>;
   shared: string[];
   saved: string[];
+  /** true = the screen was told to stay on, false = it may go dark. */
+  awake: boolean[];
 }
-export const diary: Diary = { sounds: [], music: [], haptics: [], notes: [], shared: [], saved: [] };
+export const diary: Diary = { sounds: [], music: [], haptics: [], notes: [], shared: [], saved: [], awake: [] };
 
 export function write<K extends keyof Diary>(page: K, entry: Diary[K][number]): void {
   const list = diary[page] as Array<Diary[K][number]>;

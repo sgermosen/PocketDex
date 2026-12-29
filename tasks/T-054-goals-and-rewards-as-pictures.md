@@ -101,4 +101,13 @@ task draws them once in the UI kit, because features never import each other. It
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Works: the words (`goal`, `goalFor`, `reward`, `emote` in both languages) and `ui/game/goal.ts` with its test over all goals, quests and rewards of the content. Next: `Goal.tsx`, then the gallery block, then
+`e2e/support/journey.ts`.
+
+Decisions, each with its reason:
+- **The sentences use the words of the quests in the content** ("Fill 1 new album page", "Fill 1 heart", "Do 2 things together", "Open 1 dream seed"), not the ones of step 1 above: a stage and a quest that ask for the same
+  thing should say the same thing.
+- **Feelings and rarities are whole sentences per id** (`goalFor.mood.shy`), because Spanish adjectives bend with the number (*tímido, tímidos, con sueño*). Elements are names and keep their capital letter in the
+  middle of a sentence, ribbon shapes are ordinary words and get a small one.
+- **`progressOf(goal, have, t)`** is a function of its own next to `pictureOf`: it cuts off at the goal and rounds metres down in the steps in which `t.distance` writes them, so an open walk never reads "1.2 km of 1.2 km".
+- **`rewardOf(..., met)`** and `<Rewards met>`: the legend of a festival is a reward, and T-053 keeps it a surprise until it was met. Without `met` everybody is shown.

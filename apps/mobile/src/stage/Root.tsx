@@ -18,6 +18,7 @@ import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
 import { CampfireScene } from './scenes/CampfireScene.tsx';
 import { EncounterScene } from './scenes/EncounterScene.tsx';
+import { GardenScene } from './scenes/GardenScene.tsx';
 import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
@@ -39,6 +40,8 @@ function StageSet({ scene }: { scene: StageScene }) {
       return <MatchScene scene={scene} />;
     case 'campfire':
       return <CampfireScene scene={scene} />;
+    case 'garden':
+      return <GardenScene scene={scene} />;
     default:
       return null;
   }

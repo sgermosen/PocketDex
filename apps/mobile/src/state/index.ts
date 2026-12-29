@@ -95,7 +95,7 @@ export const payments = createPayments({
   store: () => services.store,
   game: () => game.store.getState(),
   mayBuy: () => vault.current()?.role === 'adult',
-  confirm: (reason) => services.device.confirmGrownUp(reason, { question: isKid() }),
+  confirm: (reason) => device.confirm(reason),
 });
 
 /** For src/state/start.ts and src/debug only. */

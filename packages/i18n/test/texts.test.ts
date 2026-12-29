@@ -1,6 +1,6 @@
 /** Every text of every area, in every language. A missing translation turns this red, not the app. */
 
-import { AGE_BANDS, COSMETIC_SLOTS, DAYPARTS, ELEMENTS, MOODS, RARITIES, SEALS, WALK_MODES } from '@game/core';
+import { AGE_BANDS, COSMETIC_SLOTS, DAYPARTS, ELEMENTS, EMOTES, MOODS, RARITIES, SEALS, WALK_MODES } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { compareTexts, TRANSLATIONS } from '../src/compare.ts';
 import { en } from '../src/en/index.ts';
@@ -67,6 +67,7 @@ it('has a word for every id of the game', () => {
     walkMode: WALK_MODES,
     ageBand: AGE_BANDS,
     slot: COSMETIC_SLOTS,
+    emote: EMOTES,
   };
   for (const [group, list] of Object.entries(ids))
     for (const id of list) expect(t.has(`common.${group}.${id}`), `${group}.${id}`).toBe(true);

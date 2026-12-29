@@ -12,7 +12,7 @@ export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
   icon?: IconName;
   /** clear = the 3D picture stays visible behind the content; paper = a calm page (album, settings, grown-ups). */
   ground?: 'clear' | 'paper';
-  /** false for pages with their own list or gestures. */
+  /** false for pages with their own list or gestures. A list needs the whole height: a full screen, or a sheet that is `tall`. */
   scroll?: boolean;
   /** The one big next step. Stays at the bottom while the page scrolls. */
   footer?: React.ReactNode;
@@ -22,24 +22,26 @@ export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
 
 /**
  * Frame of a full screen or of a sheet: safe edges, header, scrolling content, next step at the bottom. In a sheet it
- * takes only the height it needs. The space for HUD and tab bar is added by itself.
+ * takes only the height it needs, unless the sheet is tall. The space for HUD and tab bar is added by itself.
  */
 export function Page({ title, icon, ground = 'clear', scroll = true, footer, testID, children, ...header }: PageProps) {
   const insets = useSafeAreaInsets();
   const room = useRoom();
   const sheet = room.kind === 'sheet';
+  /** Fills the height that is there. A sheet is only as high as what lies on it. */
+  const grows = !sheet || room.tall === true;
   useCoversStage(ground === 'paper');
   const top = sheet ? 0 : insets.top + room.top + SPACE.small;
   const bottom = (sheet ? 0 : room.bottom || insets.bottom) + SPACE.normal;
   const body = (
-    <View style={[styles.column, !scroll && styles.fill]}>
+    <View style={[styles.column, !scroll && (grows ? styles.fill : styles.shrink)]}>
       {title ? <ScreenHeader title={title} {...(icon ? { icon } : {})} {...header} /> : null}
       {children}
     </View>
   );
   const content = scroll ? (
     <ScrollView
-      style={sheet ? styles.shrink : styles.fill}
+      style={grows ? styles.fill : styles.shrink}
       contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -47,12 +49,18 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       {body}
     </ScrollView>
   ) : (
-    <View style={[styles.fill, styles.content, { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom }]}>
+    <View
+      style={[
+        grows ? styles.fill : styles.shrink,
+        styles.content,
+        { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom },
+      ]}
+    >
       {body}
     </View>
   );
   return (
-    <View testID={testID} style={[sheet ? styles.shrink : styles.fill, ground === 'paper' && !sheet && styles.paper]}>
+    <View testID={testID} style={[grows ? styles.fill : styles.shrink, ground === 'paper' && !sheet && styles.paper]}>
       <Ink value={colours.ink}>
         {content}
         {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}

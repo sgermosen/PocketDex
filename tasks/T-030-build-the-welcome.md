@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:07
+by: 2026-12-29-a
 needs: [T-021, T-033]
 files: [apps/mobile/src/features/welcome/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/App.tsx, apps/mobile/src/nav/first.ts (new), apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/test/features/welcome.test.ts (new), apps/mobile/test/ui/first.test.ts (new), packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, e2e/welcome.spec.ts (new)]
 verify: npx vitest run --project mobile features/welcome ui/first && npm run e2e -- welcome
@@ -86,3 +88,8 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - [ ] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
 - [ ] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started: beats 1 to 5 and 7 first, beat 6 last.
+
+- Taken by hand although T-033 is not `done`: its pieces in `src/meet/` are built at the same moment, only beat 6 needs them.

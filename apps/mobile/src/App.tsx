@@ -13,8 +13,9 @@ import { useReactions } from './fx/useReactions.ts';
 import { Backdrop } from './nav/Backdrop.tsx';
 import { awake } from './nav/bright.ts';
 import { Careful, Tripped } from './nav/Careful.tsx';
+import { firstScreen } from './nav/first.ts';
 import { useStageHidden } from './nav/hooks.ts';
-import { connectScreens, nav } from './nav/nav.ts';
+import { connectScreens, nav, navStore } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
 import { Screens, useGrownUpDoor, useInvitations, useSignsOfLife, useSystemBack } from './nav/Screens.tsx';
 import { HudBar, Tabs } from './nav/ShellBars.tsx';
@@ -91,7 +92,10 @@ function Look({ children }: { children: React.ReactNode }) {
 /** The first screen. The welcome ends with a flag, so whoever closed the app in the middle of it sees it again. */
 function useFirstScreen(): boolean {
   const met = useGame((g) => g.phase === 'playing' && (g.player.flags[ONBOARDED_FLAG] ?? 0) > 0);
-  useEffect(() => nav.reset(met || !nav.has('welcome') ? 'globe' : 'welcome'), [met]);
+  useEffect(() => {
+    const next = firstScreen({ met, stack: navStore.getState().stack, hasWelcome: nav.has('welcome') });
+    if (next) nav.reset(next);
+  }, [met]);
   return met;
 }
 

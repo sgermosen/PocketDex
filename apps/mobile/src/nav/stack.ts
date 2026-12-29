@@ -10,6 +10,8 @@ export interface Entry {
   grownUp: boolean;
   /** Plays its way out. gone() takes it away afterwards. */
   leaving: boolean;
+  /** A sheet without a name of its own. It has the id of the screen below, so everybody who asks for the front screen gets that one. */
+  tray?: { component: React.ComponentType<{ params: unknown }>; tall: boolean };
 }
 export type Stack = readonly Entry[];
 
@@ -21,7 +23,9 @@ export const front = (stack: Stack): Entry | undefined => alive(stack).at(-1);
 /** The full screen that is seen right now, below its sheets. */
 export const floor = (stack: Stack): Entry | undefined => alive(stack).findLast((one) => !one.sheet);
 const same = (a: Entry, b: Entry): boolean =>
-  a.id === b.id && JSON.stringify(a.params ?? null) === JSON.stringify(b.params ?? null);
+  a.id === b.id &&
+  a.tray?.component === b.tray?.component &&
+  JSON.stringify(a.params ?? null) === JSON.stringify(b.params ?? null);
 
 /** Is it part of what can be seen: the last full screen and everything above it. */
 export function isShown(stack: Stack, entry: Entry): boolean {
@@ -44,9 +48,11 @@ export function push(stack: Stack, entry: Entry): Stack {
   if (top && same(top, entry)) return stack;
   const next = [...stack, entry];
   const open = alive(next);
-  // the first screen always stays: it is the way home
-  const tooDeep = open.length > DEEPEST ? open[1] : undefined;
-  return next.filter((one) => one !== tooDeep);
+  if (open.length <= DEEPEST) return next;
+  // the first screen always stays: it is the way home. The next one goes, together with the trays that lie on it
+  const end = open.findIndex((one, i) => i > 1 && !one.tray);
+  const tooDeep = open.slice(1, end);
+  return next.filter((one) => !tooDeep.includes(one));
 }
 
 /** The new screen is the only one. Is it already there at the bottom, everything above it is closed. */

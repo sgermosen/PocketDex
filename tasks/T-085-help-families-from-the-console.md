@@ -64,12 +64,13 @@ A family writes to us because a reward got lost, something was bought twice, or 
 10. **Export and end.** `exporters.set('support', …)`: requests that wait, and the lines of the log about this player (without `player.view`), each with time, action, reason, **without** the names of colleagues. Deleting a player takes `pending_grants` along; lines of the log stay for their 24 months with an id that leads to nobody. `removeOld`: requests older than 90 days.
 11. **Tests** in `families.test.ts`: each search, `%` as a name, somebody else's cursor; a creature called "Zebra123" and an email address appear in no reply; small, large, two small ones that are large together, twenty small ones at the same moment; yes and no at the same moment, yes twice, the own request, a request for a player who has gone; pause: every route that is open for paused players
     works, all others say `suspended`, and again after the pause; the risk queue before and after `clear`; refund twice, at the same moment as one from the store, of an order without a player. In `settlement.test.ts`: "bought" after "refunded" in the wrong order changes nothing, `again` brings it back (`apple-store.test.ts`: the line for `REFUND_REVERSED` gets `again: true`).
-12. **Documents.** SECURITY 1: what "large" means. DATA_MAP: the row "Pet names" in section 5 says "Yes" for support and is wrong after this task; new lines for requests and `risk_cleared_at`. README: a row "Support" under "Decided for everything between families": what a pause stops and what it leaves.
+12. **Documents.** SECURITY 1: what "large" means. SECURITY 3 says that a purchase writes "audit": it does not, the order itself is the record, and only what a colleague does gets a line in the log. DATA_MAP: two rows let support see pet names, "Names of creatures" (`creatures[].nickname`) and "Pet names" in section 5; both are wrong after this task; new lines for requests and `risk_cleared_at`. README: a row "Support" under "Decided for everything between families": what a pause stops and what it leaves.
 
 ## Easy to get wrong
 - Order of locks: player first, then the request or the order. `settlement.refund` already does it
 - `give()` throws an answer that the page would read as "somebody was quicker" (`notFound` for an unknown item). Use `apply()` and turn a no into `refuse('invalid', result.message)`
-- Prove "at the same moment" on a real PostgreSQL: `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server console/ shop/ --maxWorkers=2`
+- Prove "at the same moment" on a real PostgreSQL: `docker compose -f infra/compose.test.yml up -d --wait db`, then
+  `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ shop/ --maxWorkers=2`
 - The points block nobody, and no job may ever set `suspended`. Children get the benefit of the doubt: so say the page and our terms
 - Do not write a mail here. The letter about a pause, which our terms promise, is T-088
 - Nothing about where somebody is, and no search by district, language or age: this page is for a family that has written to us, not for looking around

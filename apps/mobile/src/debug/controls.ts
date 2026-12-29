@@ -18,6 +18,8 @@ import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
 import { backstage, services } from '../services/index.ts';
+import type { Margins } from '../stage/camera/shots.ts';
+import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
 import type { QualityLevel } from '../stage/quality.ts';
 import { measured } from '../stage/use-quality.ts';
@@ -166,7 +168,7 @@ export const controls = {
   /** Answers payment questions by itself. null = ask with a sheet again. */
   pay: (decision: Decision | null): void => sandboxTill.always(decision),
   agreeLater: (): Promise<void> => sandboxTill.agreeLater(),
-  /** Sounds, music, haptics, reminders and pictures since the start. */
+  /** Sounds, music, haptics, reminders, pictures and the light of the screen since the start. */
   diary: () => diary,
 
   // ---------------------------------------------------------------- the game
@@ -295,10 +297,11 @@ export const controls = {
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) if (director.ready()) return true;
     return false;
   },
-  /** Shows a 3D scene without its screen, for people who build scenes. null = again what the screens want. */
-  scene(scene: StageScene | null): void {
-    rehearsal?.end();
-    rehearsal = scene && director.wish(scene);
+  /** Shows a 3D scene without its screen, for people who build scenes. covers = edges that its screen will lie on. null = again what the screens want. */
+  scene(scene: StageScene | null, covers: Partial<Margins> = {}): void {
+    const before = rehearsal;
+    rehearsal = scene && director.wish(scene, { ...NO_MARGINS, ...covers });
+    before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
   /** How beautiful the 3D view is, instead of measuring it. Computers without a graphics card are much faster with 'low'. */

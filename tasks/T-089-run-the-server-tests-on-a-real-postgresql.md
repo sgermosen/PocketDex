@@ -1,0 +1,75 @@
+---
+id: T-089
+title: Run the server tests on a real PostgreSQL after every push
+phase: 1
+tier: sonnet
+size: S
+area: server
+status: open
+needs: []
+files: [.github/workflows/ci.yml, apps/server/test/db.test.ts, apps/server/test/shop/orders.test.ts, e2e/support/stand.mjs, apps/server/README.md, docs/ARCHITECTURE.md]
+verify: npx vitest run --project server db shop/orders
+parts: []
+---
+
+## Goal
+Purchases, trades, gifts and answers of grown-ups are safe because two requests that come at the same moment wait for each other in the database. The database of our tests has only one connection: there nobody ever meets, and a forgotten lock stays green. T-080, T-081, T-082, T-084 and T-085 therefore ask everybody to
+try it by hand once. By hand it will be forgotten. After this task every push proves it, so do it early: it is small and protects all five.
+
+## Read first
+- `.github/workflows/ci.yml`: the job `check`
+- `infra/compose.test.yml`: the service `db`
+- `apps/server/test/support/db.ts` (all of it), `apps/server/test/db.test.ts`, "Tests" in `apps/server/README.md`
+
+## What is there already
+- `testDb()`: with `TEST_DATABASE_URL` every test file makes a database `game_test_<random>` of its own, brings it up to date and removes it at the end. The user in the address must be allowed to create databases. Without the variable: the embedded database in memory
+- `infra/compose.test.yml`, service `db`: the same image as in production (PostgreSQL 19), in memory, fast in place of safe, with a health check. User `postgres`, password `test`, `127.0.0.1:54319`. `up -d --wait db` starts only this one and builds nothing
+- `db.kind` is `'postgres'` or `'embedded'`. `db.tx(work)` starts `work` again after a deadlock (`40P01`), at most four times in all. The test "tries again after a deadlock" throws this error by hand; no test has ever seen a real one
+- `Families.lock` (`services/families.ts`) locks the family, `Players.lock` (`services/players.ts`) the players, both with `FOR UPDATE`. The test "holds when many orders arrive at once" orders everything for **one** person, so the lock of this person hides a missing lock of the family
+- In `test/shop/support.ts`: `buyer(world)`, `order(phone, offerId, forPlayerId)`, `pass(world)` with `cents`. `world.kid(parent)`
+- `.github/workflows/containers.yml` starts the same compose file with the finished server and plays one family. It does not run the tests
+
+## Steps
+1. **The job**, in `ci.yml` behind `check`. The first three steps are those of `check`, with the same version numbers:
+   ```yaml
+   # The other tests have a database with one connection. Only here two requests can really meet.
+   database:
+     name: Server tests on a real PostgreSQL
+     runs-on: ubuntu-latest
+     timeout-minutes: 20
+     steps:
+       # checkout, setup-node, npm ci: as in `check`
+       - run: docker compose -f infra/compose.test.yml up -d --wait db
+       - run: npx vitest run --project server --maxWorkers=2
+         env:
+           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:54319/postgres
+       - if: failure()
+         run: docker compose -f infra/compose.test.yml logs --tail 200 db
+   ```
+   The version of PostgreSQL stands in the compose files and nowhere else. Do not use `services:` of GitHub: that would be one more place to keep up to date.
+2. **Two tests that only a real one can pass**, in `db.test.ts`, in `describe.runIf(process.env.TEST_DATABASE_URL)('on a real PostgreSQL', …)`, with rows of their own in the table `things`. Start both transactions side by side in one `Promise.all`; one inside the other is refused by `db.tx` ("Use its handle"):
+   - *lets two transactions be open at the same moment*: `db.kind` is `postgres`; the first `db.tx` goes on only after the second has begun, and the second only after the first has written. The embedded database would wait here for ever
+   - *gets out of a real deadlock*: one transaction locks row 901 and then 902 (`SELECT … FOR UPDATE`), the other one 902 and then 901; a promise makes sure that both hold their first row before they ask for the second. Both come to an end, and together they needed more than two attempts. PostgreSQL notices after one second
+3. **One test for the lock of the family**, in `orders.test.ts`, on both databases: a buyer and three children, `pass(world)` ordered for all four in one `Promise.all`. With a limit of 1000 cents exactly `Math.floor(1000 / offer.cents)` orders work, the others answer `monthlyCap`.
+4. **README of the server**, "Tests": these two lines in place of the one with `user@localhost`, and one sentence: a test that is red only here has found two requests that meet.
+   ```bash
+   docker compose -f infra/compose.test.yml up -d --wait db
+   TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server --maxWorkers=2
+   ```
+   Without docker an installed PostgreSQL does it. Some cloud containers of agents bring version 16, switched off (`pg_lsclusters`, `pg_ctlcluster 16 main start`); over the network it wants a password for the role `postgres`. Nobody has tried yet whether our SQL runs on 16: write down the lines that worked, or what was missing.
+5. **The browser tests must never meet a real database.** `e2e/support/stand.mjs` hands `process.env` to its server, and the server reads `.env`: with a `DATABASE_URL` in there, `npm run e2e` plays into somebody's game. Add `DATABASE_URL: ''` to the `env` of the server, with a comment. Empty means "not set" and wins over `.env` (`test/config.test.ts`).
+6. **`docs/ARCHITECTURE.md`**, section 8, row `test`: the data are in memory, and in CI also in a real PostgreSQL.
+7. **When something is red** that is green in memory, it is a mistake of the server and not of the test. A missing `ORDER BY` or a lock in the wrong order (family, then players by id, then everything else): repair it here. Anything larger: a new task with the name of the test, tier `opus` when money or trades are concerned.
+   The job stays in `ci.yml`, red, until it is repaired. Never `skip`.
+
+## Easy to get wrong
+- With a mistake in the name of the variable the job runs on the embedded database and is green for nothing. So look into its log once: the two tests of step 2 must be there as *passed*, not as *skipped*
+- `--maxWorkers=2` is on purpose: each file may open more than twenty connections, and PostgreSQL allows a hundred
+- `npm test` in the job `check` stays as it is. In memory it is quick and works on every computer
+- `describe.runIf` is right only for the two tests of step 2. A test about our own rules runs on both databases
+
+## Done when
+- [ ] The job is green on the shared branch. The number of the run stands in your page of the journal, and its log shows the two tests of step 2 as passed
+- [ ] You have seen that it catches a forgotten lock. Take `FOR UPDATE` out of `Families.lock`: the test of step 3 must be red with `TEST_DATABASE_URL` and green without. Put it back, then the same with `Players.lock` and "is safe when the same queue arrives many times at once" (`test/play/sync.test.ts`). This was read from the code and not tried: if one of them stays green, find out why and
+      write a test that turns red. Without a database on your computer: on a branch of your own, which you delete afterwards
+- [ ] `npm run check` is green

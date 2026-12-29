@@ -14,6 +14,10 @@ export const shell = {
   story: {
     readAloud: 'Read it to me',
   },
+  /** The rooms of the grown-ups close after a while. Shown above the question that only a grown-up can answer. */
+  door: {
+    stillHere: 'Five minutes are over. Is a grown-up still here? Nothing on this page gets lost.',
+  },
   /** Something in the app went wrong. Nothing the player did. */
   tripped: {
     title: 'I tripped. Again?',

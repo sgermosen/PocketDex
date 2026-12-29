@@ -1,14 +1,19 @@
+import { createTranslator } from '@game/i18n';
 import { useEffect } from 'react';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { useStore } from 'zustand';
+import { grownUpGate } from '../services/grown-up/gate.ts';
+import { services } from '../services/index.ts';
+import { realTimers } from '../services/shared/timing.ts';
 import { watchForeground } from '../state/foreground.ts';
 import { useDevice, useWorld } from '../state/index.ts';
 import { dismissQuestion } from '../ui/surfaces/Dialog.tsx';
 import { awake } from './bright.ts';
+import { createDoor } from './door.ts';
 import { codeFromLink } from './invite.ts';
 import { Layer } from './Layer.tsx';
 import { askGrownUp, moves, nav, navStore } from './nav.ts';
-import { front, isShown } from './stack.ts';
+import { alive, front, isShown } from './stack.ts';
 
 /** All open screens of one kind. App.tsx puts HUD and tab bar between the two kinds. */
 export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
@@ -46,13 +51,32 @@ export function useSignsOfLife(): void {
 
 /** Whoever gets the phone back finds no open page of the grown-ups. */
 export function useGrownUpDoor(): void {
-  useEffect(
-    () =>
-      useDevice.subscribe((now, before) => {
-        if (before.parentUntil > 0 && now.parentUntil === 0) moves.dropGrownUp();
-      }),
-    [],
-  );
+  useEffect(() => {
+    const inside = (): boolean => alive(navStore.getState().stack).some((one) => one.grownUp);
+    const door = createDoor({
+      now: () => services.clock.now(),
+      timers: realTimers,
+      inside,
+      ask() {
+        const { askGrownUp: askAgain, locale } = useDevice.getState();
+        return askAgain(createTranslator(locale)('shell.door.stillHere'));
+      },
+      close: () => useDevice.getState().closeParentArea(),
+    });
+    door.follow(useDevice.getState().parentUntil);
+    const stop = useDevice.subscribe((now, before) => {
+      if (now.parentUntil === before.parentUntil) return;
+      door.follow(now.parentUntil);
+      if (now.parentUntil > 0 || !inside()) return;
+      moves.dropGrownUp();
+      // a question that belonged to these pages has nobody left who could answer it
+      grownUpGate.cancel();
+    });
+    return () => {
+      stop();
+      door.follow(0);
+    };
+  }, []);
 }
 
 /**

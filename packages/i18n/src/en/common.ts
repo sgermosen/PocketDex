@@ -204,6 +204,92 @@ export const common = {
     perfect: 'It shines!',
   },
 
+  /** What there is to do in stages, festivals and quests, one sentence for each kind of goal. A picture stands beside it. */
+  goal: {
+    walk: 'Walk {distance}',
+    purify: { one: 'Help {count} Brumigo', other: 'Help {count} Brumigos' },
+    discover: { one: 'Fill {count} new album page', other: 'Fill {count} new album pages' },
+    softspot: { one: 'Find {count} soft spot', other: 'Find {count} soft spots' },
+    ribbon: { one: 'Draw {count} ribbon', other: 'Draw {count} ribbons' },
+    feeling: { one: 'Name {count} feeling at the first try', other: 'Name {count} feelings at the first try' },
+    well: { one: 'Visit {count} wishing well', other: 'Visit {count} wishing wells' },
+    feed: { one: 'Give {count} treat', other: 'Give {count} treats' },
+    hearts: { one: 'Fill {count} heart', other: 'Fill {count} hearts' },
+    levelup: { one: 'Let a Brumigo grow {count} level', other: 'Let your Brumigos grow {count} levels' },
+    glowup: { one: 'Celebrate {count} Glow-Up', other: 'Celebrate {count} Glow-Ups' },
+    hatch: { one: 'Open {count} dream seed', other: 'Open {count} dream seeds' },
+    match: { one: 'Win {count} Cheer-Off', other: 'Win {count} Cheer-Offs' },
+    together: { one: 'Do {count} thing together', other: 'Do {count} things together' },
+  },
+  /** Goals that ask for somebody or something certain. */
+  goalFor: {
+    species: { one: 'Help {name}', other: 'Help {name} {count} times' },
+    festival: { one: 'Help {count} festival Brumigo', other: 'Help {count} festival Brumigos' },
+    element: { one: 'Help {count} {element} Brumigo', other: 'Help {count} {element} Brumigos' },
+    mood: {
+      grumpy: { one: 'Help {count} grumpy Brumigo', other: 'Help {count} grumpy Brumigos' },
+      gloomy: { one: 'Help {count} gloomy Brumigo', other: 'Help {count} gloomy Brumigos' },
+      shy: { one: 'Help {count} shy Brumigo', other: 'Help {count} shy Brumigos' },
+      scared: { one: 'Help {count} scared Brumigo', other: 'Help {count} scared Brumigos' },
+      silly: { one: 'Help {count} silly Brumigo', other: 'Help {count} silly Brumigos' },
+      jumpy: { one: 'Help {count} jumpy Brumigo', other: 'Help {count} jumpy Brumigos' },
+      curious: { one: 'Help {count} curious Brumigo', other: 'Help {count} curious Brumigos' },
+      sleepy: { one: 'Help {count} sleepy Brumigo', other: 'Help {count} sleepy Brumigos' },
+    },
+    rarity: {
+      common: { one: 'Help {count} Brumigo', other: 'Help {count} Brumigos' },
+      uncommon: {
+        one: 'Help {count} uncommon Brumigo, or a rarer one',
+        other: 'Help {count} uncommon Brumigos, or rarer ones',
+      },
+      rare: { one: 'Help {count} rare Brumigo, or a rarer one', other: 'Help {count} rare Brumigos, or rarer ones' },
+      epic: {
+        one: 'Help {count} very rare Brumigo, or a legend',
+        other: 'Help {count} very rare Brumigos, or legends',
+      },
+      legendary: { one: 'Help {count} legend', other: 'Help {count} legends' },
+    },
+    meadow: { one: 'Help {count} Brumigo away from home', other: 'Help {count} Brumigos away from home' },
+    edge: {
+      one: 'Help {count} Brumigo near the edge of the globe',
+      other: 'Help {count} Brumigos near the edge of the globe',
+    },
+    seal: { one: 'Draw {count} {ribbon} ribbon', other: 'Draw {count} {ribbon} ribbons' },
+    feeling: {
+      one: 'Name this feeling at the first try: {mood}',
+      other: 'Name this feeling {count} times at the first try: {mood}',
+    },
+  },
+  /** Presents that have no name of their own. Items and clothes have theirs in the content. */
+  reward: {
+    /** The plural of the item stands in the content: "3 Marshmallows". */
+    items: '{count} {items}',
+    pot: 'One more dream pot',
+    pass: 'Keeper Pass, {days}',
+    xp: 'Keeper experience',
+    meet: '{name} is waiting for you',
+    /** The same while nobody has met that one: its name stays a surprise. */
+    somebody: 'Somebody is waiting for you',
+    seed: 'Dream seed with {name}',
+    /** Something that this version of the game does not know yet. */
+    present: 'A present',
+  },
+  /** The twelve picture messages of the family. Read out by a screen reader or by the phone. */
+  emote: {
+    hi: 'Hello!',
+    heart: 'With love',
+    laugh: 'Ha ha ha!',
+    wow: 'Wow!',
+    'lets-go': 'Let’s go!',
+    wait: 'Wait for me!',
+    thanks: 'Thank you!',
+    hug: 'A big hug',
+    dance: 'Let’s dance!',
+    snack: 'Snack time!',
+    home: 'Let’s go home',
+    cheer: 'Hooray!',
+  },
+
   count: {
     brumigos: { one: '{count} Brumigo', other: '{count} Brumigos' },
     pages: { one: '{count} new page', other: '{count} new pages' },

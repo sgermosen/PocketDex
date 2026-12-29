@@ -1,10 +1,11 @@
 /** The pretend payment sheet of development and preview builds. Real builds show the one of the app store. */
+import { storeProductId } from '@game/core';
 import type { TextKey } from '@game/i18n';
 import { useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Decision, SandboxQuestion } from '../services/harness/sandbox-store.ts';
 import { sandboxTill } from '../services/harness/sandbox-store.ts';
-import { useDevice } from '../state/index.ts';
+import { useDevice, useGame } from '../state/index.ts';
 import type { ButtonKind } from '../ui/controls/Button.tsx';
 import { Button } from '../ui/controls/Button.tsx';
 import { useText } from '../ui/text/useText.ts';
@@ -33,6 +34,8 @@ export function SandboxSheet() {
 
 function Till({ question }: { question: SandboxQuestion }) {
   const t = useText();
+  const offers = useGame((g) => g.content.offers);
+  const offer = offers.find(({ id }) => storeProductId(id) === question.order.productId);
   return (
     <View style={[StyleSheet.absoluteFill, styles.front]} accessibilityViewIsModal aria-modal testID="sandbox-payment">
       <View style={styles.sheet}>
@@ -42,7 +45,7 @@ function Till({ question }: { question: SandboxQuestion }) {
           </Words>
           <View style={styles.line}>
             <Words kind="heading" style={styles.name}>
-              {question.name}
+              {offer?.name ?? question.name}
             </Words>
             <Words kind="heading">{question.price}</Words>
           </View>

@@ -80,4 +80,10 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
 
 ## Where it stands
-Just started.
+**Works:** contract (`door` tap, comment of `focus`), `use-bounce.ts`, first versions of `garden-places.ts`, `garden-guests.ts`, `clay/garden.ts` (meadow, stall, photo spot). Nobody has seen them as a picture yet.
+**Missing:** the scene itself, life, pots, hatching, night, tests, guide.
+**Next step:** first picture with twelve friends and three pots, then move the numbers.
+
+Decisions, each with its reason:
+- *Meadow of its own* (`meadow()` in `clay/garden.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a fifth of its colour from the globe
+- *Rules of the life are pure modules, components only carry them out*: only so ten minutes of a garden can be played in a unit test

@@ -1,7 +1,7 @@
 /** Opens and closes screens. Knows the table of screens and asks for a grown-up where one is needed. No React in here. */
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
-import type { Nav, ScreenDef, ScreenId, ScreenTable } from '../contracts/nav.ts';
+import type { Nav, ScreenDef, ScreenId, ScreenTable, TrayOptions } from '../contracts/nav.ts';
 import type { Entry, Stack } from './stack.ts';
 import * as pile from './stack.ts';
 
@@ -92,6 +92,13 @@ export function createNav({ table, allow, missing }: NavDeps): {
   const nav: Navigator = {
     push: (id: ScreenId, params?: unknown) => void open(id, params, pile.push),
     reset: (id: ScreenId, params?: unknown) => void open(id, params, pile.reset),
+    tray(component: React.ComponentType<{ params: unknown }>, params?: unknown, { tall = false }: TrayOptions = {}) {
+      const screen = pile.front(store.getState().stack);
+      if (!screen) return;
+      const { id, grownUp } = screen;
+      const entry = { key: nextKey++, id, params, sheet: true, grownUp, leaving: false, tray: { component, tall } };
+      change((stack) => pile.push(stack, entry));
+    },
     back() {
       const top = pile.front(store.getState().stack);
       if (!top) return;

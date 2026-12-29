@@ -1,11 +1,38 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Icon, Page, Portrait, Row, Rows, Sheet, SPACE, Tag, Toggle, Words } from '../../../ui/index.ts';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { nav } from '../../../nav/index.ts';
+import { Button, Card, Icon, Page, Portrait, Row, Rows, Sheet, SPACE, Tag, Toggle, Words } from '../../../ui/index.ts';
 import { RoomProvider } from '../../../ui/surfaces/room.ts';
 import { Sample } from './Block.tsx';
 import { friends } from './samples.ts';
 
 const IN_SHEET = { kind: 'sheet', top: 0, bottom: 0 } as const;
+const MANY = Array.from({ length: 300 }, (_, i) => i + 1);
+
+/** What features use: a sheet that belongs to one screen. A list of hundreds scrolls by itself and needs the whole height. */
+function ManyFriends({ params }: { params: { first: string } }) {
+  return (
+    <Page title={params.first} icon="tab-album" onBack={nav.back} backSign="close" scroll={false}>
+      <FlatList
+        data={MANY}
+        keyExtractor={String}
+        contentContainerStyle={styles.list}
+        renderItem={({ item }) => (
+          <Card style={styles.friend}>
+            <Portrait species={friends[item % friends.length]!} size={64} bare />
+            <Words kind="strong">{`Friend number ${item}`}</Words>
+          </Card>
+        )}
+        testID="many-friends"
+      />
+    </Page>
+  );
+}
+
+/** Breaks as soon as it is drawn. */
+function Clumsy(): React.ReactNode {
+  throw new Error('This page breaks on purpose');
+}
 
 export function Sheets() {
   const [open, setOpen] = useState<'small' | 'long' | null>('small');
@@ -21,6 +48,14 @@ export function Sheets() {
       <View style={styles.middle}>
         <Button label="A friend" icon="heart" onPress={() => show('small')} testID="sheet-small" />
         <Button label="A long list" icon="settings" kind="secondary" onPress={() => show('long')} testID="sheet-long" />
+        <Button
+          label="A tray, always tall"
+          icon="tab-album"
+          kind="secondary"
+          onPress={() => nav.tray(ManyFriends, { first: 'Friends' }, { tall: true })}
+          testID="tray-tall"
+        />
+        <Button label="A tray that trips" kind="quiet" onPress={() => nav.tray(Clumsy)} testID="tray-clumsy" />
       </View>
       <RoomProvider value={IN_SHEET}>
         <Sheet key={shown} open={open === shown} onClose={close}>
@@ -75,4 +110,5 @@ const styles = StyleSheet.create({
   friend: { flexDirection: 'row', gap: SPACE.normal, alignItems: 'center' },
   words: { flex: 1, gap: SPACE.small },
   group: { gap: SPACE.small },
+  list: { gap: SPACE.small, paddingBottom: SPACE.large },
 });

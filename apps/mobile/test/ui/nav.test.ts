@@ -16,6 +16,8 @@ const TABLE = {
   settings: page(),
   parents: page({ grownUp: true }),
 } as ScreenTable;
+const PotTray = ({ params }: { params: { pot: number } }): string => `pot ${params.pot}`;
+const Everybody = (): null => null;
 const later = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
 
 let answer: boolean;
@@ -194,6 +196,114 @@ describe('screens for grown-ups', () => {
     const before = state().stack;
     moves.dropGrownUp();
     expect(state().stack).toBe(before);
+  });
+});
+
+describe('trays: sheets that belong to one screen', () => {
+  const names = (): string[] => pile.alive(state().stack).map((one) => (one.tray ? `tray of ${one.id}` : one.id));
+
+  it('open above their screen and have its name', () => {
+    nav.reset('garden');
+    finish();
+    nav.tray(PotTray, { pot: 2 });
+    expect(names()).toEqual(['garden', 'tray of garden']);
+    expect(nav.current).toBe('garden');
+    const tray = pile.front(state().stack)!;
+    expect(tray).toMatchObject({ sheet: true, params: { pot: 2 }, tray: { component: PotTray, tall: false } });
+    // the garden stays what is seen below it
+    expect(pile.floor(state().stack)?.key).toBe(state().stack[0]!.key);
+    expect(state().stack.every((one) => pile.isShown(state().stack, one))).toBe(true);
+  });
+
+  it('open once with a double tap, but another one may follow', () => {
+    nav.tray(PotTray, { pot: 2 });
+    nav.tray(PotTray, { pot: 2 });
+    expect(names()).toEqual(['globe', 'tray of globe']);
+    nav.tray(PotTray, { pot: 3 });
+    expect(names()).toEqual(['globe', 'tray of globe', 'tray of globe']);
+  });
+
+  it('open without parameters, although they look like their own screen then', () => {
+    nav.tray(Everybody);
+    nav.tray(Everybody);
+    expect(names()).toEqual(['globe', 'tray of globe']);
+    nav.tray(PotTray, { pot: 1 }, { tall: true });
+    expect(pile.front(state().stack)?.tray).toEqual({ component: PotTray, tall: true });
+  });
+
+  it('close with every way back, also at home, where the phone would put the app away', () => {
+    nav.tray(Everybody);
+    nav.back();
+    expect(names()).toEqual(['globe']);
+    finish();
+    nav.tray(Everybody);
+    expect(nav.systemBack()).toBe(true);
+    finish();
+    expect(names()).toEqual(['globe']);
+    expect(nav.systemBack()).toBe(false);
+  });
+
+  it('go when somebody leaves for another place', () => {
+    nav.tray(Everybody);
+    nav.reset('garden');
+    finish();
+    expect(names()).toEqual(['garden']);
+    // and also when the place is the same
+    nav.tray(Everybody);
+    nav.reset('garden');
+    finish();
+    expect(names()).toEqual(['garden']);
+  });
+
+  it('are still there after a look at another screen', () => {
+    nav.reset('garden');
+    finish();
+    nav.tray(PotTray, { pot: 2 });
+    nav.push('creature', { uid: 'c1' });
+    expect(pile.isShown(state().stack, state().stack[1]!)).toBe(false);
+    nav.back();
+    finish();
+    expect(names()).toEqual(['garden', 'tray of garden']);
+    expect(pile.isShown(state().stack, state().stack[1]!)).toBe(true);
+  });
+
+  it('of the grown-ups go together with their page', async () => {
+    nav.push('parents');
+    await later();
+    nav.tray(Everybody);
+    expect(pile.front(state().stack)?.grownUp).toBe(true);
+    moves.dropGrownUp();
+    finish();
+    expect(names()).toEqual(['globe']);
+  });
+
+  it('may ask before they close, and that does not hold their screen', async () => {
+    nav.push('creature', { uid: 'c1' });
+    nav.tray(Everybody);
+    nav.guard(pile.front(state().stack)!.key, () => true);
+    nav.back();
+    await later();
+    finish();
+    expect(names()).toEqual(['globe', 'creature']);
+    nav.back();
+    expect(names()).toEqual(['globe']);
+  });
+
+  it('never stay behind when their screen is forgotten far below', () => {
+    nav.push('creature', { uid: 'c1' });
+    nav.tray(PotTray, { pot: 1 });
+    nav.tray(PotTray, { pot: 2 });
+    for (let i = 0; open().length < pile.DEEPEST; i++) nav.push('species', { id: `friend-${i}` });
+    expect(names().slice(0, 4)).toEqual(['globe', 'creature', 'tray of creature', 'tray of creature']);
+    nav.push('species', { id: 'one-more' });
+    expect(names().slice(0, 2)).toEqual(['globe', 'species']);
+    expect(names()).not.toContain('tray of creature');
+  });
+
+  it('do nothing before there is a screen', () => {
+    const { nav: early, store } = createNav({ table: () => TABLE, allow: async () => true });
+    early.tray(Everybody);
+    expect(store.getState().stack).toEqual([]);
   });
 });
 
