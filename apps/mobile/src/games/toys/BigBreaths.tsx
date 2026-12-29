@@ -1,0 +1,278 @@
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { usePanGesture } from 'react-native-gesture-handler';
+import type { SharedValue } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { useStore } from 'zustand';
+import { services } from '../../services/index.ts';
+import { useStageApi } from '../../stage/index.ts';
+import { colours, Icon, Ink, SHADOW, useText, useTheme, Words } from '../../ui/index.ts';
+import { PaperLantern } from '../drawings/PaperLantern.tsx';
+import type { BreathInput, Breaths } from '../models/big-breaths.ts';
+import { breathAt } from '../models/big-breaths.ts';
+import type { ToysProps } from '../Play.tsx';
+import { Coach } from '../parts/Coach.tsx';
+import { Glass } from '../parts/Glass.tsx';
+import { Lights } from '../parts/Lights.tsx';
+import { Pad } from '../parts/Pad.tsx';
+import type { Spot } from '../room.ts';
+
+/** Seconds of the sounds as they were recorded. */
+const SOUND = { in: 2.8, out: 3.2 };
+const BEADS = [0, 1, 2, 3, 4, 5, 6];
+const PUFFS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+/** A paper lantern around the creature breathes. A hand on the glass breathes with it: light flows in, and out goes the Mist. */
+export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInput>) {
+  const { store } = round;
+  const t = useText();
+  const { calm } = useTheme();
+  const stage = useStageApi();
+  const { length, inward } = store.getState().game;
+  const inhaling = useStore(store, ({ game }) => breathAt(game.time, game.length, game.inward).inhaling);
+  const done = useStore(store, ({ game }) => game.done);
+  const steps = useStore(store, ({ game }) => game.steps);
+
+  const { middle, hands, scale, height, width } = room;
+  const small = Math.max(88, height * 0.14);
+  const large = Math.min(width / 2 - 14, Math.max(122, height * 0.2));
+  const padSize = Math.round(124 * scale);
+  const pad: Spot = { x: middle.x, y: hands.bottom - padSize / 2 };
+
+  const held = useSharedValue(0);
+  const finger = useSharedValue<Spot>(pad);
+  const right = useSharedValue(0);
+  const idle = useSharedValue(0);
+
+  useEffect(() => {
+    if (calm) return;
+    const breath = { duration: 1300, easing: Easing.inOut(Easing.quad) };
+    idle.value = withRepeat(withSequence(withTiming(1, breath), withTiming(0, breath)), -1);
+    return () => {
+      idle.value = 0;
+    };
+  }, [calm, idle]);
+
+  useEffect(() => {
+    const sing = (into: boolean): void => {
+      const seconds = into ? inward : length - inward;
+      services.audio.play(into ? 'breath-in' : 'breath-out', { rate: (into ? SOUND.in : SOUND.out) / seconds });
+    };
+    return store.subscribe((now, before) => {
+      if (now.phase !== 'plays') return;
+      const is = breathAt(now.game.time, length, inward);
+      const was = breathAt(before.game.time, length, inward);
+      const begins = before.phase === 'waits';
+      if (begins || is.inhaling !== was.inhaling) {
+        sing(is.inhaling);
+        if (!begins) services.haptics.play('soft');
+      }
+      const good = now.game.holding === is.inhaling;
+      if (begins || good !== (before.game.holding === was.inhaling))
+        right.value = withTiming(good ? 1 : 0, { duration: 300 });
+      if (now.game.done.length > before.game.done.length && now.game.done.at(-1)) stage.cue({ cue: 'mistPuff' });
+    });
+  }, [store, stage, inward, length, right]);
+
+  const hold = (down: boolean): void => {
+    if (down) services.audio.unlock();
+    round.touch({ down });
+  };
+  const top = room.top;
+  const pan = usePanGesture({
+    minDistance: 0,
+    onBegin: (event) => {
+      'worklet';
+      finger.value = { x: event.x, y: event.y + top };
+      held.value = withTiming(1, { duration: 160 });
+      scheduleOnRN(hold, true);
+    },
+    onUpdate: (event) => {
+      'worklet';
+      finger.value = { x: event.x, y: event.y + top };
+    },
+    onFinalize: () => {
+      'worklet';
+      held.value = withTiming(0, { duration: 240 });
+      scheduleOnRN(hold, false);
+    },
+  });
+
+  /** 0 = small, 1 = large. */
+  const wide = (time: number): number => {
+    'worklet';
+    const { inhaling: into, way } = breathAt(time, length, inward);
+    const eased = 0.5 - Math.cos(Math.PI * way) / 2;
+    return into ? eased : 1 - eased;
+  };
+  const radius = (time: number): number => {
+    'worklet';
+    return small + (large - small) * wide(time) + (time === 0 ? idle.value * 5 : 0);
+  };
+  const globe = useAnimatedStyle(() => ({ transform: [{ scale: radius(clock.value) / large }] }));
+  const glow = useAnimatedStyle(() => ({
+    opacity: 0.25 + right.value * (0.35 + wide(clock.value) * 0.4),
+    transform: [{ scale: radius(clock.value) / large }],
+  }));
+  const tag = useAnimatedStyle(() => ({ transform: [{ translateY: middle.y + radius(clock.value) - TAG / 2 }] }));
+  const glove = useAnimatedStyle(() => {
+    const press = breathAt(clock.value, length, inward).inhaling ? 1 : 0;
+    return { transform: [{ translateY: withTiming(press ? 0 : -14, { duration: 220 }) }] };
+  });
+
+  // the whole paper of the drawing has the radius 100 of 128
+  const lantern = (large * 2 * 128) / 100;
+  const around = { left: middle.x - lantern / 2, top: middle.y - lantern / 2, width: lantern, height: lantern };
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Animated.View style={[styles.glow, around, glow]} />
+        {PUFFS.map((i) => (
+          <Puff key={i} turn={i} at={middle} clock={clock} held={held} breath={{ length, inward, large, calm }} />
+        ))}
+        <Animated.View style={[styles.lantern, around, globe]}>
+          <PaperLantern size={lantern} />
+        </Animated.View>
+        <Animated.View style={[styles.tagPlace, tag]}>
+          <View style={styles.tag}>
+            <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20} color={colours.honeyDeep} />
+            <Ink value={colours.ink}>
+              <Words kind="strong" lines={1}>
+                {t(inhaling ? 'games.big-breaths.in' : 'games.big-breaths.out')}
+              </Words>
+            </Ink>
+          </View>
+        </Animated.View>
+      </View>
+      <Lights at={pad} radius={padSize / 2 + 22} lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)} />
+      <View
+        style={{
+          position: 'absolute',
+          left: pad.x - padSize / 2,
+          top: pad.y - padSize / 2,
+          width: padSize,
+          height: padSize,
+        }}
+        accessible
+        accessibilityRole="switch"
+        accessibilityLabel={t('games.big-breaths.pad')}
+        accessibilityActions={[{ name: 'activate' }]}
+        onAccessibilityAction={() => hold(!store.getState().game.holding)}
+        pointerEvents="none"
+      />
+      <Pad at={pad} size={padSize} glow={held} down={held}>
+        <Animated.View style={glove}>
+          <Icon name="pointing-hand" size={padSize * 0.6} />
+        </Animated.View>
+      </Pad>
+      {BEADS.map((i) => (
+        <Bead key={i} turn={i} finger={finger} held={held} right={right} to={middle} calm={calm} clock={clock} />
+      ))}
+      <Coach round={round} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
+      <Glass room={room} gesture={pan} />
+    </View>
+  );
+}
+
+interface BeadProps {
+  turn: number;
+  finger: SharedValue<Spot>;
+  held: SharedValue<number>;
+  right: SharedValue<number>;
+  to: Spot;
+  calm: boolean;
+  clock: SharedValue<number>;
+}
+/** Light flows from the hand into the lantern. */
+function Bead({ turn, finger, held, right, to, calm, clock }: BeadProps) {
+  const style = useAnimatedStyle(() => {
+    const way = calm ? (turn + 0.5) / BEADS.length : (clock.value * 0.55 + turn / BEADS.length) % 1;
+    const from = finger.value;
+    const lean = Math.sin(way * Math.PI) * (turn % 2 ? 14 : -14);
+    return {
+      opacity: held.value * right.value * Math.sin(way * Math.PI),
+      transform: [
+        { translateX: from.x + (to.x - from.x) * way + lean - 9 },
+        { translateY: from.y + (to.y - from.y) * way * 0.8 - 9 },
+        { scale: 1.1 - way * 0.6 },
+      ],
+    };
+  });
+  return <Animated.View style={[styles.bead, style]} pointerEvents="none" />;
+}
+
+interface PuffProps {
+  turn: number;
+  at: Spot;
+  clock: SharedValue<number>;
+  held: SharedValue<number>;
+  breath: { length: number; inward: number; large: number; calm: boolean };
+}
+/** The Mist that is breathed out. */
+function Puff({ turn, at, clock, held, breath: { length, inward, large, calm } }: PuffProps) {
+  const angle = (turn / PUFFS.length) * Math.PI * 2 + 0.4;
+  const size = 34 + (turn % 3) * 12;
+  const style = useAnimatedStyle(() => {
+    const { inhaling, way } = breathAt(clock.value, length, inward);
+    const out = inhaling ? 0 : Math.min(1, Math.max(0, way * 1.25 - (turn % 3) * 0.1));
+    const far = large * (calm ? 0.98 : 0.82 + out * 0.5);
+    return {
+      opacity: (1 - held.value) * Math.sin(out * Math.PI) * 0.85,
+      transform: [
+        { translateX: at.x + Math.cos(angle) * far - size / 2 },
+        { translateY: at.y + Math.sin(angle) * far - size / 2 - out * 16 },
+        { scale: 0.6 + out * 0.8 },
+      ],
+    };
+  });
+  return <Animated.View style={[styles.puff, { width: size, height: size, borderRadius: size / 2 }, style]} />;
+}
+
+const TAG = 42;
+const styles = StyleSheet.create({
+  lantern: { position: 'absolute' },
+  glow: {
+    position: 'absolute',
+    borderRadius: 999,
+    backgroundImage:
+      'radial-gradient(circle, rgba(255,236,176,0.5) 0%, rgba(255,214,128,0.55) 55%, rgba(255,190,80,0.35) 72%, rgba(255,190,80,0) 88%)',
+  },
+  tagPlace: { position: 'absolute', left: 0, right: 0, top: 0, height: TAG, alignItems: 'center' },
+  tag: {
+    height: TAG,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 2.5,
+    borderColor: '#a3590f',
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.toy,
+  },
+  bead: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#fff3cf',
+    boxShadow: '0px 0px 12px 4px rgba(255,190,80,0.8)',
+  },
+  puff: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    backgroundImage:
+      'radial-gradient(circle, rgba(236,243,252,0.95) 0%, rgba(206,220,240,0.7) 50%, rgba(190,208,232,0) 72%)',
+  },
+});

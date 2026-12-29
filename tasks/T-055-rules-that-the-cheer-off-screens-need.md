@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:26
+by: 2026-12-29-a
 needs: []
 files: [packages/core/src/match.ts, packages/core/src/commands.ts, packages/core/src/content-types.ts, packages/core/src/rules/stages.ts, packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/core/test/stages.test.ts, packages/core/test/support/play.ts, packages/content/test/family/model-home.ts, apps/server/src/services/command-schema.ts, docs/GAME_DESIGN.md]
 verify: npx vitest run --project core match stages properties strange-input && npx vitest run --project content && npx vitest run --project server play
@@ -78,3 +80,6 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 - [ ] Two, three and four lanes are played to the end with `autoAction`; one player leaves in the middle, and the others can still win
 - [ ] The simulation still reaches the target "Cheer-Offs won at the first try"
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

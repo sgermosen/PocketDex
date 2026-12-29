@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-29 23:26
+by: 2026-12-29-a
 needs: []
 files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
@@ -60,3 +62,6 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
 - [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

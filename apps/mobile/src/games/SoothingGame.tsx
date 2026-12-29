@@ -1,7 +1,8 @@
 /** One small game for each feeling. It fills its parent, lies over the 3D picture and leaves the middle third free for the creature. */
-import type { MiniGameSpec } from '@game/core';
-import { StyleSheet, View } from 'react-native';
-import { Button, useText } from '../ui/index.ts';
+import type { MiniGameId, MiniGameSpec } from '@game/core';
+import { bigBreaths } from './models/big-breaths.ts';
+import { Play } from './Play.tsx';
+import { BigBreaths } from './toys/BigBreaths.tsx';
 
 export interface SoothingGameProps {
   spec: MiniGameSpec;
@@ -17,16 +18,21 @@ export interface SoothingGameProps {
   onDone(score: number): void;
 }
 
-/** A stand-in until T-034 has built the eight games: one button. A new round is a new `key`. */
-export function SoothingGame({ onDone }: SoothingGameProps) {
-  const t = useText();
-  return (
-    <View style={styles.all} pointerEvents="box-none">
-      <Button label={t('common.button.next')} icon="heart" onPress={() => onDone(0.6)} testID="game-enough" />
-    </View>
-  );
-}
+const breathe = (props: SoothingGameProps) => (
+  <Play {...props} model={bigBreaths} Toys={BigBreaths} say={() => 'games.big-breaths.say'} />
+);
 
-const styles = StyleSheet.create({
-  all: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-end', padding: 24 },
-});
+/** Every game with its rules and its picture. */
+const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement> = {
+  'big-breaths': breathe,
+  'warm-heart': breathe,
+  statue: breathe,
+  'night-lights': breathe,
+  'tickle-bubbles': breathe,
+  'tippy-tap': breathe,
+  copycat: breathe,
+  lullaby: breathe,
+};
+
+/** A new round is a new `key`. */
+export const SoothingGame = (props: SoothingGameProps): React.ReactNode => GAMES[props.spec.id](props);

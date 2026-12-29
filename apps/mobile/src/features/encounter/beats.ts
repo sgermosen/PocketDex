@@ -47,7 +47,18 @@ export type Step =
 /** After a restart half a game begins again, but nobody has to name the feeling twice. */
 export function begin(e: Encounter): Scene {
   const beat = e.phase === 'feel' ? 'meet' : e.phase;
-  return { beat, e, hint: false, found: false, charm: null, treat: null, played: 0, answer: null, trail: 0, friend: null };
+  return {
+    beat,
+    e,
+    hint: false,
+    found: false,
+    charm: null,
+    treat: null,
+    played: 0,
+    answer: null,
+    trail: 0,
+    friend: null,
+  };
 }
 
 /** Where a beat leads when its time is over. A beat that waits for somebody stays as it is. */
@@ -113,7 +124,10 @@ export function mistShown({ beat, e, played }: Scene): number {
 }
 
 /** The charm on the table that is a soft spot, and the name of its sentence in common.because. */
-export function helpFor(element: ElementId, charms: readonly ElementId[]): { charm: ElementId; why: 'first' | 'second' } | null {
+export function helpFor(
+  element: ElementId,
+  charms: readonly ElementId[],
+): { charm: ElementId; why: 'first' | 'second' } | null {
   const spots = SOFT_SPOTS[element].map(({ needs }) => needs);
   const charm = spots.find((needs) => charms.includes(needs));
   return charm ? { charm, why: charm === spots[0] ? 'first' : 'second' } : null;

@@ -1,40 +1,19 @@
-import type { ItemId, Species } from '@game/core';
-import { SOFT_SPOTS } from '@game/core';
+import type { ItemId } from '@game/core';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { colours, ELEMENT_COLOURS, Icon, iconOr, mix, SHADOW, SPACE, Speaker, useText, useTheme } from '../../ui/index.ts';
+import { colours, ELEMENT_COLOURS, Icon, iconOr, mix, SHADOW, SPACE, useTheme } from '../../ui/index.ts';
 import type { Round } from './beats.ts';
-import { pauseFor } from './pace.ts';
-import { usePause } from './use-pause.ts';
 
-export interface AnswerProps {
-  round: Round;
-  treat: ItemId | null;
-  species: Species;
-  /** false while a question is open. */
-  runs: boolean;
-  onEnd(): void;
-}
+const SIGNS = { soft: 'heart', plain: 'spark', prickly: 'mist' } as const satisfies Record<Round['effect'], IconName>;
 
-const SIGNS = { soft: 'soft-spot', plain: 'spark', prickly: 'mist' } as const satisfies Record<Round['effect'], IconName>;
-
-/** What the charm has done, in one picture and one sentence. */
-export function Answer({ round, treat, species, runs, onEnd }: AnswerProps) {
-  const t = useText();
-  const { readAloud } = useTheme();
+/** What the charm and the treat have done, as pictures. Wick has the words for it. */
+export function Answer({ round, treat }: { round: Round; treat: ItemId | null }) {
   const item = useGame((g) => (treat ? g.content.itemById.get(treat) : undefined));
   const { charm, effect, favouriteTreat } = round;
-  const line =
-    effect === 'soft'
-      ? t(`common.because.${species.element}.${SOFT_SPOTS[species.element][0].needs === charm ? 'first' : 'second'}`)
-      : effect === 'prickly'
-        ? t(`common.grumble.${species.element}`)
-        : t(favouriteTreat ? 'encounter.soothe.favourite' : 'common.effect.plain');
-  usePause(runs ? pauseFor(line, readAloud) : null, onEnd);
 
   useEffect(() => {
     const { audio, haptics } = services;
@@ -52,24 +31,21 @@ export function Answer({ round, treat, species, runs, onEnd }: AnswerProps) {
   }, [charm, effect]);
 
   return (
-    <View style={styles.answer} testID={`answer-${effect}`}>
-      <View style={styles.pictures} aria-hidden>
-        <Badge icon={`element-${charm}`} colour={ELEMENT_COLOURS[charm].main} sign={SIGNS[effect]} />
-        {item ? (
-          <Badge
-            icon={iconOr(item.icon, 'gift')}
-            colour={colours.honey}
-            sign={favouriteTreat ? 'heart' : 'spark'}
-            turn={1}
-          />
-        ) : null}
-      </View>
-      <Speaker text={line} face={effect === 'soft' ? 'laughing' : effect === 'prickly' ? 'surprised' : 'happy'} />
+    <View style={styles.row} aria-hidden testID={`answer-${effect}`}>
+      <Given icon={`element-${charm}`} colour={ELEMENT_COLOURS[charm].main} sign={SIGNS[effect]} />
+      {item ? (
+        <Given
+          icon={iconOr(item.icon, 'gift')}
+          colour={colours.honey}
+          sign={favouriteTreat ? 'heart' : 'spark'}
+          turn={1}
+        />
+      ) : null}
     </View>
   );
 }
 
-function Badge({ icon, colour, sign, turn = 0 }: { icon: IconName; colour: string; sign: IconName; turn?: number }) {
+function Given({ icon, colour, sign, turn = 0 }: { icon: IconName; colour: string; sign: IconName; turn?: number }) {
   const { calm } = useTheme();
   const pop = (delay: number) =>
     calm ? FadeIn.delay(delay).duration(200) : ZoomIn.delay(delay).springify().damping(11).stiffness(260);
@@ -86,8 +62,7 @@ function Badge({ icon, colour, sign, turn = 0 }: { icon: IconName; colour: strin
 }
 
 const styles = StyleSheet.create({
-  answer: { gap: SPACE.medium },
-  pictures: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.large },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.large },
   badge: {
     width: 80,
     height: 80,

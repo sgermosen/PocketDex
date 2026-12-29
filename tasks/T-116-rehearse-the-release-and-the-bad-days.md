@@ -41,7 +41,7 @@ Every single step of a release has a script, a test or a page. What nobody knows
 
 | Card | How to make it happen | Good is |
 |---|---|---|
-| The new version does not start | `sh infra/deploy.sh caddy:2` (an image that is not our server) | The old one runs again by itself. Nobody on a walk notices |
+| The new version does not start | `printf 'FROM <our image>\nUSER root\nRUN rm /app/apps/server/dist/main.js\nUSER node\n' \| docker build -t broken -`, then `sh infra/deploy.sh broken` | The old one runs again by itself. Nobody on a walk notices |
 | The machine is gone | Switch it off at the hoster. New one, vault, newest copy from the second machine | Families play again within four hours, and lost at most the last six |
 | Somebody left yesterday | Delete a family, then restore the backup from before | The family stays away (`forget`, before `switch`) |
 | A stranger has read a key | Change `data_keys`, `lookup_key` (T-107) and the password of the database, log everybody out | Everybody gets in again. The old key opens nothing new |

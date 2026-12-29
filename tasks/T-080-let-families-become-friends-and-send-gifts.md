@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: server
-status: open
+status: taken
+since: 2026-12-29 23:26
+by: 2026-12-29-a
 needs: []
 files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md, docs/GAME_DESIGN.md]
 verify: npx vitest run --project server friends/ leaving jobs && npx vitest run --project core routes
@@ -94,3 +96,6 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] A second agent has read the locks and the order of the checks
 - [ ] `GET /v1/me` counts open questions, and the export shows friends, gifts and questions
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
+
+## Where it stands
+Just started.
