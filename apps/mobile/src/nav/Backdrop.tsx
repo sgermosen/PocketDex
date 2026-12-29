@@ -1,14 +1,20 @@
-import { Component } from 'react';
+import { Component, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { HARNESS } from '../config.ts';
 import { services } from '../services/index.ts';
+import { director } from '../stage/director.ts';
 import { Stage } from '../stage/index.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { useStageHidden } from './hooks.ts';
 import { remember } from './stumbles.ts';
 
+/** Tests of buttons and words open the app with ?sky: much faster, and a proof that no flow needs a touch on the 3D picture. */
+const ONLY_SKY = HARNESS && new URLSearchParams(globalThis.location?.search ?? '').has('sky');
+
 /** The 3D picture is the background of everything. When a phone cannot show it, the game goes on in front of a painted sky. */
 export function Backdrop() {
   const covered = useStageHidden();
+  if (ONLY_SKY) return <Sky />;
   return (
     <OrSky>
       <Stage covered={covered} />
@@ -29,6 +35,7 @@ class OrSky extends Component<{ children: React.ReactNode }, { broken: boolean }
 
 function Sky() {
   const { realm } = useTheme();
+  useEffect(() => director.missing(), []);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <View

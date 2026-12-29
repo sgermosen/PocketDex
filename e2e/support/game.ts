@@ -1,0 +1,206 @@
+/**
+ * What a test needs to play: a phone with the game on it, hands, a clock and a camera.
+ *
+ *   test('a new friend moves into the album', async ({ game }) => {
+ *     await game.open({ age: 'kid' });
+ *     await game.do((g) => g.give([{ type: 'creature', speciesId: 'snoozle' }]));
+ *     await game.do((g) => g.nav.push('album'));
+ *     await game.picture('one-friend');
+ *     await game.tap('Snoozle');
+ *   });
+ *
+ * All controls inside of the app: apps/mobile/src/debug/controls.ts.
+ */
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import type { AgeBand } from '@game/core';
+import type { BrowserContext, JSHandle, Locator, Page } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
+import type { GameControls } from '../../apps/mobile/src/debug/controls.ts';
+import { complaints } from './friendly.ts';
+import { folders, root } from './ports.mjs';
+
+/** Points, as the app sees them. small = the smallest phone that we support. */
+export const SIZES = {
+  phone: { width: 390, height: 844 },
+  small: { width: 320, height: 568 },
+  wide: { width: 430, height: 932 },
+  tablet: { width: 820, height: 1180 },
+} as const;
+export type Size = keyof typeof SIZES;
+
+export interface OpenOptions {
+  /** new = nobody has played on this phone yet, the welcome comes first. guest (default) = knows the introduction. */
+  as?: 'new' | 'guest';
+  age?: AgeBand;
+  /** Local time of the phone. Default: a Saturday afternoon in May without a festival. */
+  at?: string;
+  size?: Size;
+  /**
+   * With the 3D picture behind the screens. Costs about ten seconds per scene, because this computer has no graphics card. Without it (default)
+   * a painted sky is there: right for flows, and a proof that they work without touching the picture. Take true for pictures that people judge.
+   */
+  stage?: boolean;
+}
+export interface PictureOptions {
+  /** More sizes of the same state. */
+  also?: Size[];
+  /** Both languages (default), or only the one that is on. */
+  languages?: Array<'en' | 'es'>;
+  /** Complaints of the look-over that are right in this state, with the reason beside them in the test. */
+  fine?: RegExp[];
+}
+
+/** Noise that no player can see: of the 3D engine, and of a browser that reports every lost connection. */
+const NOISE = [
+  /WebSocket connection to '.*' failed/,
+  /GL Driver Message/,
+  /GPU stall/,
+  /net::ERR_(CONNECTION_REFUSED|INTERNET_DISCONNECTED)/,
+  /Failed to load resource/,
+];
+
+export class Game {
+  readonly page: Page;
+  readonly trouble: string[] = [];
+  readonly #folder: string;
+
+  constructor(page: Page, folder: string) {
+    this.page = page;
+    this.#folder = folder;
+    page.on('pageerror', (error) => this.trouble.push(`The app threw: ${error.stack ?? error.message}`));
+    page.on('console', (message) => {
+      const text = message.text();
+      if (message.type() === 'error' && !NOISE.some((n) => n.test(text)))
+        this.trouble.push(`The app complained: ${text.slice(0, 1_000)}`);
+    });
+  }
+
+  async open(options: OpenOptions = {}): Promise<void> {
+    const { as = 'guest', age = 'adult', at = '2026-05-16T15:00', size, stage = false } = options;
+    if (size) await this.page.setViewportSize(SIZES[size]);
+    await this.page.goto(stage ? '/' : '/?sky');
+    await this.ready();
+    await this.do((g, time) => g.setTime(time), at);
+    if (as === 'guest') await this.do((g, ageBand) => g.guest({ ageBand }), age);
+  }
+  /** The same phone after the app was closed and opened again. */
+  async reopen(): Promise<void> {
+    await this.do((g) => g.save());
+    await this.page.reload();
+    await this.ready();
+  }
+  private async ready(): Promise<void> {
+    await this.page.waitForFunction(() => globalThis.__game?.ready(), null, { timeout: 60_000 });
+  }
+
+  /** Runs a piece of code inside of the app with its test controls: await game.do((g, id) => g.nav.push('species', { id }), 'snoozle') */
+  async do<R>(work: (controls: GameControls) => R | Promise<R>): Promise<R>;
+  async do<R, A>(work: (controls: GameControls, argument: A) => R | Promise<R>, argument: A): Promise<R>;
+  async do(work: (controls: GameControls, argument?: unknown) => unknown, argument?: unknown): Promise<unknown> {
+    const controls = (await this.page.evaluateHandle(() => globalThis.__game)) as JSHandle<GameControls>;
+    return controls.evaluate(work as (controls: GameControls, argument: unknown) => unknown, argument);
+  }
+  /** The whole state of the app as plain data. */
+  state(): Promise<ReturnType<GameControls['state']>> {
+    return this.do((g) => g.state());
+  }
+
+  /** What can be touched, by the name that a screen reader says. */
+  control(name: string | RegExp): Locator {
+    const roles = ['button', 'link', 'switch', 'checkbox', 'radio', 'tab', 'slider', 'menuitem'] as const;
+    return roles
+      .map((role) => this.page.getByRole(role, { name }))
+      .reduce((all, one) => all.or(one))
+      .filter({ visible: true });
+  }
+  async tap(name: string | RegExp): Promise<void> {
+    await this.control(name).first().click();
+  }
+  text(words: string | RegExp): Locator {
+    return this.page.getByText(words).filter({ visible: true }).first();
+  }
+  /** Waits until this screen is on top. */
+  async at(screen: string): Promise<void> {
+    await expect
+      .poll(() => this.do((g) => g.state().screen), { message: `the screen "${screen}" should be open` })
+      .toBe(screen);
+  }
+
+  /**
+   * Takes a picture of this state in both languages, and looks it over: every control has a name and is big enough for a small thumb,
+   * no text is cut, nothing sticks out, no text is missing. The picture is for people: look at it before you say that a screen is finished.
+   */
+  async picture(name: string, { also = [], languages = ['en', 'es'], fine = [] }: PictureOptions = {}): Promise<void> {
+    mkdirSync(this.#folder, { recursive: true });
+    const before = this.page.viewportSize();
+    const language = await this.do((g) => g.stores.device.getState().settings.locale);
+    const wrong: string[] = [];
+    for (const size of [null, ...also]) {
+      if (size) await this.page.setViewportSize(SIZES[size]);
+      for (const tongue of languages) {
+        await this.do((g, locale) => g.stores.device.getState().change({ locale }), tongue);
+        await this.settled();
+        await this.page.screenshot({
+          path: join(this.#folder, `${[name, size, tongue].filter(Boolean).join('.')}.png`),
+        });
+        for (const complaint of await complaints(this.page))
+          if (!fine.some((f) => f.test(complaint))) wrong.push(`${size ?? 'phone'}, ${tongue}: ${complaint}`);
+      }
+    }
+    await this.do((g, locale) => g.stores.device.getState().change({ locale }), language);
+    if (before) await this.page.setViewportSize(before);
+    expect(wrong, `picture "${name}"`).toEqual([]);
+  }
+  /** Models are loaded, letters are there, and panels have finished their way. */
+  async settled(ms = 700): Promise<void> {
+    await this.do((g) => g.stage(20_000));
+    await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await this.page.waitForTimeout(ms);
+  }
+
+  /** The newest mail of the test server for this address, for links that confirm something. */
+  mail(address: string): string {
+    const folder = join(folders.server, 'mail');
+    const mails = readdirSync(folder)
+      .sort()
+      .reverse()
+      .map((file) => readFileSync(join(folder, file), 'utf8'));
+    const found = mails.find((text) => text.startsWith(`To: ${address}\n`));
+    if (!found) throw new Error(`The server has sent no mail to ${address}`);
+    return found;
+  }
+}
+
+interface Fixtures {
+  /** The first phone. */
+  game: Game;
+  /** One more phone with its own memory, for example of the child or of another family. */
+  anotherPhone: (options?: OpenOptions) => Promise<Game>;
+}
+
+export const test = base.extend<Fixtures>({
+  game: async ({ page }, use, info) => {
+    const game = new Game(page, join(root, '.shots', basename(info.file, '.spec.ts')));
+    await use(game);
+    expect(game.trouble, 'nothing may go wrong behind the scenes').toEqual([]);
+  },
+  anotherPhone: async ({ browser }, use, info) => {
+    const contexts: BrowserContext[] = [];
+    const games: Game[] = [];
+    await use(async (options) => {
+      const context = await browser.newContext(info.project.use);
+      contexts.push(context);
+      const game = new Game(await context.newPage(), join(root, '.shots', basename(info.file, '.spec.ts')));
+      games.push(game);
+      await game.open(options);
+      return game;
+    });
+    for (const context of contexts) await context.close();
+    expect(
+      games.flatMap((g) => g.trouble),
+      'nothing may go wrong behind the scenes',
+    ).toEqual([]);
+  },
+});
+export { expect };

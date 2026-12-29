@@ -35,3 +35,34 @@ jobs:
       - run: npm run privacy:check
       # nothing with a licence that we may not ship, and docs/THIRD_PARTY.md is up to date
       - run: npm run licences -- --check
+
+  e2e:
+    name: The real app against a real server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      # models that an earlier run has built; without them creatures are soft clouds, and every flow works all the same
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: build/assets
+          key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
+          restore-keys: assets-
+      - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
+      - run: npm run e2e
+      # pictures of every state, for people: look at them before you say that a screen is finished
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pictures
+          path: |
+            .shots
+            playwright-report
+          include-hidden-files: true
+          retention-days: 7

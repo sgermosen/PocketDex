@@ -7,6 +7,7 @@ import { BALANCE, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game
 import { newSalt } from '@game/globe';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
+import type { StageCue, StageScene } from '../contracts/stage.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { airplane } from '../services/harness/airplane.ts';
 import { pretendCodes } from '../services/harness/codes.ts';
@@ -17,10 +18,16 @@ import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
 import { backstage, services } from '../services/index.ts';
+import { director } from '../stage/director.ts';
+import type { QualityLevel } from '../stage/quality.ts';
+import { measured } from '../stage/use-quality.ts';
 import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
+
+/** The scene that a test has asked for. It wins over the screens until it is taken away. */
+let rehearsal: ReturnType<typeof director.wish> | null = null;
 
 const pause = (ms = 0): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const clock = simulation.clock;
@@ -51,8 +58,13 @@ export const controls = {
 
   // ---------------------------------------------------------------- moving
 
-  /** Walks with steps, compass and satellites, much faster than in reality. heading: 0 = north, 90 = east. */
+  /**
+   * Walks with steps, compass and satellites, much faster than in reality. heading: 0 = north, 90 = east.
+   * Metres count only after the handshake (command 'outing.start') and while a way to walk is on.
+   */
   async walk(metres: number, heading?: number, options?: WalkOptions): Promise<void> {
+    if (useWorld.getState().sensors === 'idle')
+      throw new Error("Nobody counts the steps yet: open the screen 'globe', or call await g.move('steps')");
     if (useWorld.getState().mode === 'stroll') return controls.stroll(metres, heading ?? simulation.heading());
     simulation.stride(BALANCE.movement.strideM[useGame.getState().player.profile.ageBand]);
     await simulation.walk(metres, heading, options);
@@ -231,6 +243,14 @@ export const controls = {
       if (debugTargets.stage?.ready()) return true;
     return false;
   },
+  /** Shows a 3D scene without its screen, for people who build scenes. null = again what the screens want. */
+  scene(scene: StageScene | null): void {
+    rehearsal?.end();
+    rehearsal = scene && director.wish(scene);
+  },
+  cue: (cue: StageCue): void => director.cue(cue),
+  /** How beautiful the 3D view is, instead of measuring it. Computers without a graphics card are much faster with 'low'. */
+  quality: (level: QualityLevel): void => measured.setState({ level, fixed: true }),
   /** What floats in the air of all scenes. null = what belongs to the globe. */
   weather: (air: Air | null): void => useDebugWeather.setState({ air }),
   /** Writes the game to the phone and sends what is waiting. Needed before a test reloads the page: walks are saved every 15 s. */

@@ -40,10 +40,10 @@ export function useStage(scene: StageScene | null, options: StageOptions = {}): 
   );
 }
 
-const api: StageApi = {
+export const stageApi: StageApi = {
   cue: director.cue,
   onTap: director.onTap,
   ready: director.ready,
   snapshot: takePicture,
 };
-export const useStageApi = (): StageApi => api;
+export const useStageApi = (): StageApi => stageApi;

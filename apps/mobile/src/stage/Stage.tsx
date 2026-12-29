@@ -4,11 +4,13 @@ import type { ComponentProps, ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
+import { debugTargets } from '../debug/registry.ts';
 import { Curtain } from './Curtain.tsx';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
 import { director } from './director.ts';
 import { Fingers } from './Fingers.tsx';
+import { stageApi } from './hooks.ts';
 import { registerMaterials } from './look/materials.ts';
 import { loop } from './loop.ts';
 import { setPictureRefs } from './picture';
@@ -38,7 +40,11 @@ export function Stage({ covered = false }: StageProps) {
 
   useEffect(() => {
     setPictureRefs({ view, navigator });
-    return () => setPictureRefs(null);
+    debugTargets.stage = stageApi;
+    return () => {
+      setPictureRefs(null);
+      delete debugTargets.stage;
+    };
   }, []);
   useEffect(() => {
     const listen = (state: string | null | undefined): void => director.cover(covered || state === 'background');

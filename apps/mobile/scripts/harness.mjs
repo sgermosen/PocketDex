@@ -11,14 +11,15 @@ const COMMANDS = {
   export: ['export', '--platform', 'web', '--dev', '--no-minify', '--output-dir', 'dist-harness'],
 };
 const [name = '', ...more] = process.argv.slice(2);
-const command = COMMANDS[name];
+// a folder that is named by hand wins
+const command = more.includes('--output-dir') ? COMMANDS[name]?.slice(0, -2) : COMMANDS[name];
 if (!command) {
   console.error(`Use: node scripts/harness.mjs ${Object.keys(COMMANDS).join('|')} [options for expo]`);
   process.exit(1);
 }
 const child = spawn('npx', ['expo', ...command, ...more], {
   stdio: 'inherit',
-  env: { ...process.env, EXPO_PUBLIC_HARNESS: '1', EXPO_NO_TELEMETRY: '1' },
+  env: { ...process.env, EXPO_PUBLIC_HARNESS: '1', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1' },
   shell: process.platform === 'win32',
 });
 child.on('exit', (code) => process.exit(code ?? 1));

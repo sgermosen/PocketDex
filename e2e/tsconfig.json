@@ -1,0 +1,5 @@
+{
+  "extends": "../apps/mobile/tsconfig.json",
+  "compilerOptions": { "allowJs": true },
+  "include": ["**/*.ts"]
+}

@@ -1,0 +1,72 @@
+/**
+ * Families with an account on the test server, on as many phones as a test likes.
+ *
+ *   test('a child asks for a trade', async ({ game: mum, anotherPhone }) => {
+ *     await mum.open({ age: 'adult' });
+ *     await signUp(mum);
+ *     const kid = await anotherPhone({ age: 'kid' });
+ *     await pair(kid, await addKid(mum));
+ */
+import { randomInt, randomUUID } from 'node:crypto';
+import type { AgeBand } from '@game/core';
+import { DEFAULT_AVATAR, nickname } from '@game/core';
+import type { Game } from './game.ts';
+
+/** Makes the guest on this phone the first grown-up of a new family, and confirms the address with the link of the mail. */
+export async function signUp(game: Game): Promise<{ email: string; password: string }> {
+  const [email, password] = [`${randomUUID()}@family.test`, 'three little lanterns'];
+  await game.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1985 }), { email, password });
+  await confirm(game, email);
+  return { email, password };
+}
+
+/** Opens the link of the mail in a browser, as a person would do. */
+async function confirm(game: Game, email: string): Promise<void> {
+  // the secret of the link stands behind the #, other links of the mail have none
+  const link = /https?:\/\/\S+#\S+/.exec(game.mail(email))?.[0];
+  if (!link) throw new Error('The mail contains no link');
+  const browser = await game.page.context().newPage();
+  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
+  await browser.goto(link);
+  await confirmed;
+  await browser.close();
+  await game.do((g) => g.stores.session.getState().refresh());
+}
+
+/** The second grown-up of a family that exists already. */
+export async function joinAsGrownUp(first: Game, second: Game): Promise<{ email: string }> {
+  const { code } = await first.do((g) => {
+    g.parent(true);
+    return g.services.net.call('POST /v1/family/invite');
+  });
+  const email = `${randomUUID()}@family.test`;
+  await second.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1983 }), {
+    email,
+    password: 'three little lanterns',
+    familyCode: code,
+  });
+  await first.do((g) => g.stores.session.getState().refresh());
+  return { email };
+}
+
+/** Adds a child on the phone of a grown-up. The code brings a second phone into the family. Names come from the word lists of the game. */
+export async function addKid(
+  game: Game,
+  { name = nickname(randomInt(1e9)), ageBand = 'kid' }: { name?: string; ageBand?: Exclude<AgeBand, 'adult'> } = {},
+): Promise<{ id: string; name: string; code: string }> {
+  const added = await game.do(
+    async (g, kid) => {
+      g.parent(true);
+      const { net } = g.services;
+      const { playerId: id } = await net.call('POST /v1/family/kids', { body: kid });
+      const { code } = await net.call('POST /v1/family/players/:id/pair-code', { params: { id } });
+      await g.stores.session.getState().refresh();
+      return { id, code };
+    },
+    { nickname: name, ageBand, avatar: DEFAULT_AVATAR, consentVersion: 'test' },
+  );
+  return { ...added, name };
+}
+
+export const pair = (game: Game, { code }: { code: string }): Promise<void> =>
+  game.do((g, word) => g.stores.session.getState().pair(word), code);

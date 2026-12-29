@@ -1,0 +1,110 @@
+/** Rules of docs/UX_BLUEPRINT.md, section 1, that a machine can check on every picture. */
+import type { Page } from '@playwright/test';
+
+/** Smallest side of a place to touch in points. The blueprint wants 48; the kit draws some round buttons with 44. */
+const THUMB = 44;
+
+export const complaints = (page: Page): Promise<string[]> =>
+  page.evaluate((thumb) => {
+    const found: string[] = [];
+    const width = document.documentElement.clientWidth;
+    const TOUCHABLE =
+      '[role=button],[role=link],[role=switch],[role=checkbox],[role=radio],[role=tab],[role=slider],[role=menuitem],button,a[href],input';
+    const short = (text: string) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+
+    const style = (element: Element) => getComputedStyle(element);
+    /** Seen by somebody: not hidden, not transparent, not behind something else. */
+    const seen = (element: Element): DOMRect | null => {
+      const box = element.getBoundingClientRect();
+      if (box.width < 1 || box.height < 1 || box.bottom <= 0 || box.top >= innerHeight) return null;
+      for (let e: Element | null = element; e; e = e.parentElement) {
+        const { visibility, display, opacity } = style(e);
+        if (visibility === 'hidden' || display === 'none' || Number(opacity) < 0.05) return null;
+        if (
+          e.getAttribute('aria-hidden') === 'true' ||
+          e.id.startsWith('harness') ||
+          (e as HTMLElement).dataset.testid?.startsWith('harness')
+        )
+          return null;
+      }
+      return box;
+    };
+    const scrolls = (element: Element, axis: 'x' | 'y'): boolean => {
+      for (let e = element.parentElement; e; e = e.parentElement) {
+        const how = axis === 'x' ? style(e).overflowX : style(e).overflowY;
+        if (how === 'auto' || how === 'scroll') return true;
+      }
+      return false;
+    };
+
+    const touchables: Array<{ name: string; box: DOMRect; element: Element }> = [];
+    for (const element of document.querySelectorAll(TOUCHABLE)) {
+      const box = seen(element);
+      if (!box) continue;
+      const labelled = element.getAttribute('aria-labelledby');
+      const name = (
+        element.getAttribute('aria-label') ??
+        (labelled
+          ? labelled
+              .split(' ')
+              .map((id) => document.getElementById(id)?.textContent ?? '')
+              .join(' ')
+          : null) ??
+        element.textContent ??
+        ''
+      ).trim();
+      if (!name) {
+        found.push(
+          `a control without a name at ${Math.round(box.x)},${Math.round(box.y)} (${Math.round(box.width)} x ${Math.round(box.height)})`,
+        );
+        continue;
+      }
+      const disabled = element.getAttribute('aria-disabled') === 'true';
+      if (!disabled && (box.width < thumb - 0.5 || box.height < thumb - 0.5))
+        found.push(`"${short(name)}" is only ${Math.round(box.width)} x ${Math.round(box.height)} points big`);
+      if (!scrolls(element, 'x') && (box.left < -1 || box.right > width + 1))
+        found.push(`"${short(name)}" sticks out of the screen`);
+      touchables.push({ name, box, element });
+    }
+    for (const [i, a] of touchables.entries())
+      for (const b of touchables.slice(i + 1)) {
+        if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
+        const wide = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+        const high = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+        const smaller = Math.min(a.box.width * a.box.height, b.box.width * b.box.height);
+        if (wide <= 0 || high <= 0 || (wide * high) / smaller < 0.25) continue;
+        // a sheet lies over the screen below on purpose: only what can still be reached counts
+        const x = (Math.max(a.box.left, b.box.left) + Math.min(a.box.right, b.box.right)) / 2;
+        const y = (Math.max(a.box.top, b.box.top) + Math.min(a.box.bottom, b.box.bottom)) / 2;
+        const top = document.elementFromPoint(x, y);
+        const middle = (box: DOMRect) => document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        const reached = (t: { box: DOMRect; element: Element }) =>
+          t.element.contains(middle(t.box)) || middle(t.box)?.contains(t.element);
+        if (top && reached(a) && reached(b))
+          found.push(`"${short(a.name)}" and "${short(b.name)}" lie on top of each other`);
+      }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const done = new Set<Element>();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = (node.textContent ?? '').trim();
+      const element = node.parentElement;
+      if (!text || !element || done.has(element) || ['SCRIPT', 'STYLE'].includes(element.tagName)) continue;
+      done.add(element);
+      const box = seen(element);
+      if (!box) continue;
+      if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}|^\w+(\.\w+){2,}$/.test(text))
+        found.push(`a text is not finished: "${short(text)}"`);
+      const { overflow, textOverflow } = style(element);
+      const cut = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;
+      // round letters reach a little over their line; only a whole hidden line is a mistake
+      const size = Number.parseFloat(style(element).fontSize);
+      const low = element.clientHeight > 0 && element.scrollHeight - element.clientHeight > size * 0.8;
+      if ((overflow.includes('hidden') || textOverflow === 'ellipsis') && (cut || low))
+        found.push(`a text is cut: "${short(text)}"`);
+      if (!scrolls(element, 'x') && (box.left < -2 || box.right > width + 2))
+        found.push(`a text sticks out of the screen: "${short(text)}"`);
+      if (size < 11.5) found.push(`a text is too small to read (${size} px): "${short(text)}"`);
+    }
+    return [...new Set(found)];
+  }, THUMB);
