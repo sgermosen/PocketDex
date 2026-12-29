@@ -19,9 +19,10 @@ describe('the frame of a screen over the 3D picture', () => {
   });
 
   it('keeps a panel readable on the smallest phone, and 90 points of the picture under everything that the shell can show', () => {
-    const small = { height: 568, top: 88, bottom: 94, head: 64, panel: 200, foot: 84 };
+    // HUD, title, a big button and the tab bar, as measured by e2e/on-stage.spec.ts
+    const small = { height: 568, top: 88, bottom: 94, head: 72, panel: 200, foot: 80 };
     const { panelMost } = frameOf(small);
-    expect(panelMost).toBe(132);
-    expect(568 - 88 - 64 - panelMost - EDGE - 84 - 94).toBeGreaterThanOrEqual(90);
+    expect(panelMost).toBe(128);
+    expect(568 - 88 - 72 - panelMost - EDGE - 80 - 94).toBeGreaterThanOrEqual(90);
   });
 });

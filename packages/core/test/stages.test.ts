@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { albumFull, BALANCE, DAY, matchOpen, matchSeed, peekStage, realmShare } from '../src/index.ts';
+import type { Command } from '../src/index.ts';
+import {
+  albumFull,
+  BALANCE,
+  DAY,
+  execute,
+  matchOpen,
+  matchSeed,
+  maxLove,
+  peekStage,
+  realmShare,
+} from '../src/index.ts';
 import { cheerOff, only, Play } from './support/play.ts';
 import { toy, toyRaw, toyWith } from './support/toy-content.ts';
 
@@ -7,8 +18,8 @@ const meadow = toy.realmById.get('meadow')!;
 const [, clearStage, matchStage] = meadow.stages;
 
 /** On a walk, with this stage of the meadow open and nobody passing by. */
-const at = (stage: number): Play => {
-  const p = new Play().outside();
+const at = (stage: number, id = 'player'): Play => {
+  const p = new Play({ id }).outside();
   p.set((s) => {
     const realm = s.realms['meadow']!;
     realm.stage = stage;
@@ -165,6 +176,93 @@ describe('a Cheer-Off', () => {
     });
     expect(matchOpen(p.state, matchStage!, progress(p, 'm-match'))).toBe(false);
     expect(p.refused(cheerOff(p, 'm-match'))).toBe('notReady');
+  });
+});
+
+describe('a team that has changed while the Cheer-Off was open', () => {
+  /** Three small friends in front of the guardian. The buddy among them is one step before its first heart. */
+  const nearly = (id = 'player'): Play => {
+    const p = at(3, id);
+    const love = BALANCE.creature.hearts[0] - 1;
+    const uids = ['zap', 'tune', 'play'].map((friend) => p.friend(friend, { love }));
+    p.run({ type: 'creature.team', uids });
+    p.run({ type: 'creature.buddy', uid: uids[0]! });
+    return p;
+  };
+  const loved = (p: Play, love: number): Play =>
+    p.set((s) => {
+      for (const uid of s.team) s.creatures[uid]!.love = love;
+    });
+  /** What the rules say about it, without doing it. */
+  const wins = (p: Play, cmd: Command): boolean => {
+    const r = execute(p.state, cmd, p.ctx);
+    return r.ok && only(r.events, 'match.result')[0]!.won;
+  };
+
+  it('still has won what it has won on the screen, although a walk has given somebody a heart', () => {
+    const answers = Array.from({ length: 40 }, (_, n) => {
+      const p = nearly(`child-${n}`);
+      const played = cheerOff(p, 'm-guardian', 0.3);
+      const onTheScreen = wins(p, played);
+      expect(only(p.walk(100), 'love')).toMatchObject([{ hearts: 1, heartUp: true }]);
+      const { hearts: _forgotten, ...withoutHearts } = played;
+      return { onTheScreen, withItsHearts: wins(p, played), asItIsNow: wins(p, withoutHearts) };
+    });
+    for (const { onTheScreen, withItsHearts } of answers) expect(withItsHearts).toBe(onTheScreen);
+    // a stronger friend lets a guest rest one cheer earlier, and then the recorded moves do not fit any more
+    expect(answers).toContainEqual({ onTheScreen: true, withItsHearts: true, asItIsNow: false });
+    expect(answers).toContainEqual({ onTheScreen: false, withItsHearts: false, asItIsNow: false });
+  });
+
+  it('still has won when somebody new has sat down on a free chair', () => {
+    const p = nearly();
+    const [first, second, third] = p.state.team as [string, string, string];
+    p.run({ type: 'creature.team', uids: [first, second] });
+    const played = cheerOff(p, 'm-guardian', 0.9);
+    expect(wins(p, played)).toBe(true);
+    // two grown-ups have just nodded to a trade
+    p.run({ type: 'sys.trade', giveUid: third, receive: { ...p.state.creatures[third]!, speciesId: 'comet' } });
+    expect(p.state.team).toHaveLength(3);
+    expect(wins(p, played)).toBe(true);
+  });
+
+  it('gains nothing from hearts that it does not have', () => {
+    const p = loved(nearly(), maxLove());
+    const dreamt = cheerOff(p, 'm-guardian', 0.3);
+    expect(dreamt.hearts).toEqual([5, 5, 5]);
+    expect(wins(p, dreamt)).toBe(true);
+    loved(p, 0);
+    expect(wins(p, dreamt)).toBe(false);
+    const honest = cheerOff(p, 'm-guardian', 0.95);
+    expect(p.run({ ...honest, hearts: [5, 5, 5] })).toEqual(loved(nearly(), 0).run(honest));
+  });
+
+  it('is refused with too many, negative and broken hearts, or none at all', () => {
+    const p = nearly();
+    const played = cheerOff(p, 'm-guardian');
+    const strange: unknown[] = [
+      [0, 0, 0, 0],
+      [0, 0, -1],
+      [0, 0, 6],
+      [0, 0.5, 0],
+      [0, Number.NaN, 0],
+      [Number.POSITIVE_INFINITY, 0, 0],
+      [0, 0, '0'],
+      [0, 0, null],
+      [0, 0, [0]],
+      Array(3),
+      [],
+      '000',
+      { length: 3 },
+      {},
+      null,
+      0,
+      true,
+    ];
+    for (const hearts of strange) {
+      expect(p.refused({ ...played, hearts: hearts as number[] }), JSON.stringify(hearts)).toBe('invalid');
+    }
+    expect(p.refused(played)).toBe('accepted');
   });
 });
 

@@ -64,7 +64,8 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Read, nothing changed yet.** Next step: step 1 (`consent-versions.ts`), then 3 and 4, then 2, then the documents.
+**Works:** step 1 (only real consent texts count, `consent.test.ts`).
+**Missing:** steps 2 to 6. Next step: 3 and 4 (migration, `farewell.ts`, letters), then 2, then the documents.
 
 Decisions, each made while reading the code:
 
