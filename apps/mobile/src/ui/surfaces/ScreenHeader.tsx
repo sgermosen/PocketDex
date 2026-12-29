@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
   },
   side: { width: TOUCH, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  empty: { flexShrink: 1000 },
+  // so much more than the name that the name keeps its last fraction of a point: without it a word would end in three dots
+  empty: { flexShrink: 1e6 },
   name: { flexGrow: 1, flexShrink: 1, alignItems: 'center' },
 });

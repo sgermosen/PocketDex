@@ -94,7 +94,9 @@ export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: Ri
       if (verdict === 'taken') {
         ribbon.settle(onGlass(strand.line, size), drawn);
         services.haptics.play('light');
-        if (now.current.drawing.length === 0) setWord('half');
+        // the other one has not begun yet: it is their turn
+        if (now.current.drawing.length === 0 && now.current.strands.some(({ quality }) => quality === null))
+          setWord('half');
       }
     },
   });

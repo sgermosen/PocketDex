@@ -8,6 +8,8 @@ export interface KitPart {
   /** Placement that is used when the recipe does not say otherwise. */
   place?: Placement;
   args: Arguments;
+  /** It sticks out to the viewer. +y points to the sky, so a recipe that gives it a place has to turn it as well. */
+  ahead?: boolean;
   /** Arguments of a pretty example, for the README and the tests. */
   example: Record<string, unknown>;
   build(given: PartSpec, fit: Fit): PartSpec;
@@ -41,14 +43,16 @@ export function definePart<A extends Arguments>(definition: {
   place?: Placement;
   /** For things that hang down from a socket: their distance from the skin. */
   hangs?: number;
+  ahead?: boolean;
   args: A;
   example?: Record<string, unknown>;
   make(args: Values<A> & Given, fit: Fit): PartSpec | PartSpec[];
 }): KitPart {
-  const { about, place = {}, hangs, args, example = {}, make } = definition;
+  const { about, place = {}, hangs, ahead, args, example = {}, make } = definition;
   return {
     about,
     place,
+    ahead,
     args,
     example,
     build(given, fit) {

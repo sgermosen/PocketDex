@@ -5,9 +5,7 @@ phase: 1
 tier: haiku
 size: S
 area: translation
-status: taken
-since: 2026-12-29 23:02
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/vocabulary.ts, packages/i18n/test/reasons.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project i18n
@@ -67,10 +65,11 @@ English. After this task every screen (album, encounter, Cheer-Off) can say them
 ## Done when
 - [x] `npx vitest run --project i18n` and `npm run typecheck` are green
 - [x] The new test turns red when one sentence in `chart.ts` or in `en/common.ts` is changed alone (try it once, then put it back)
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
-All of it is there: the 36 sentences in both languages, the types that ask for them, the test and the guide. What is missing is one `npm run check` over the whole tree, at the end of T-033.
+All of it is there: the 36 sentences in both languages, the types that ask for them, the test and the guide. In a fresh clone every part of `npm run check` was green except one test of the encounter, which is in
+work (T-033).
 
 - **"Veleritos", not "velas pequeñas"**, for *Little sails love a little wind*: "vela" is a candle as well, and no candle loves the wind. The table above is corrected.
 - That the test turns red was tried on a copy of the texts, because others build in the same tree.

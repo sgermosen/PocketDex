@@ -13,6 +13,7 @@ import { resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
 import type { Base } from './base.ts';
 import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
+import { UNCONFIRMED_DAYS } from './farewell.ts';
 import { knownAddressMail } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
@@ -251,9 +252,23 @@ export class Accounts {
 
   // ---------------------------------------------------------------- email address
 
+  /** The letter says after how many days an address is forgotten, so these days begin with every letter. */
   private async sendVerification(t: Tx, who: { id: string; email: string; locale: string }): Promise<void> {
-    const link = await this.newLink(t, 'verify', who.id, VERIFY_HOURS * HOUR);
-    await this.p.outbox.add(t, verifyEmailMail({ to: who.email, locale: who.locale }, { link, hours: VERIFY_HOURS }));
+    const { base, outbox } = this.p;
+    const { emailVerification, operator } = base.config;
+    const { count } = await t.query(
+      'UPDATE accounts SET verify_sent_at = $2 WHERE player_id = $1 AND verified_at IS NULL',
+      [who.id, base.clock.now()],
+    );
+    // confirmed in this second, or forgotten: there is nothing left to ask
+    if (count === 0) return;
+    const facts = {
+      link: await this.newLink(t, 'verify', who.id, VERIFY_HOURS * HOUR),
+      hours: VERIFY_HOURS,
+      ...(emailVerification === 'required' ? { forgetAfterDays: UNCONFIRMED_DAYS } : {}),
+      ...(operator ? { operator } : {}),
+    };
+    await outbox.add(t, verifyEmailMail({ to: who.email, locale: who.locale }, facts));
   }
 
   /** The token stands behind the #, so it never reaches a log or the address of another site. */
@@ -273,18 +288,20 @@ export class Accounts {
   async resendVerification(playerId: string): Promise<void> {
     const { base, attempts } = this.p;
     await attempts.take(`mail:verify:${playerId}`, LIMITS.mail);
-    await base.db.tx(async (t) => {
-      const account = await this.account(t, playerId);
-      if (!account.verified)
-        await this.sendVerification(t, { id: playerId, email: account.email, locale: account.locale });
-    });
+    await base.db.tx((t) => this.askAgain(t, playerId));
+  }
+
+  /** A new letter to an address that nobody has confirmed. */
+  async askAgain(t: Tx, playerId: string): Promise<void> {
+    const { verified, email, locale } = await this.account(t, playerId);
+    if (!verified) await this.sendVerification(t, { id: playerId, email, locale });
   }
 
   /** The link works until it is too old: some mail programs open every link before the reader does. */
   async verifyEmail(token: string): Promise<void> {
     const { db, clock } = this.p.base;
     const { count } = await db.query(
-      `UPDATE accounts a SET verified_at = COALESCE(a.verified_at, $2) FROM email_tokens e
+      `UPDATE accounts a SET verified_at = COALESCE(a.verified_at, $2), verify_sent_at = NULL FROM email_tokens e
        WHERE e.token_hash = $1 AND e.purpose = 'verify' AND e.expires_at > $2 AND a.player_id = e.player_id`,
       [tokenHash(token), clock.now()],
     );
@@ -329,7 +346,7 @@ export class Accounts {
       if (count === 0) throw refuse('token');
       await t.query("DELETE FROM email_tokens WHERE player_id = $1 AND purpose = 'reset'", [row.player_id]);
       await t.query(
-        'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3) WHERE player_id = $1',
+        'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3), verify_sent_at = NULL WHERE player_id = $1',
         [row.player_id, passwordHash, now],
       );
       await sessions.revokeAll(t, row.player_id);

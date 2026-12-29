@@ -12,6 +12,7 @@ import type { ServerClock } from '../lib/clock.ts';
 import { Lookup, Vault } from '../lib/crypto.ts';
 import { Passwords } from '../lib/passwords.ts';
 import { Accounts } from './accounts.ts';
+import { Approvals } from './approvals.ts';
 import { Assets } from './assets.ts';
 import { AtlasCache } from './atlas.ts';
 import type { Base } from './base.ts';
@@ -19,6 +20,8 @@ import { Devices } from './devices.ts';
 import { Export } from './export.ts';
 import { Families } from './families.ts';
 import { Farewell } from './farewell.ts';
+import { Friends } from './friends.ts';
+import { Gifts } from './gifts.ts';
 import { GuestImport } from './import.ts';
 import { LiveStore } from './live.ts';
 import { Notices } from './notices.ts';
@@ -66,8 +69,13 @@ export interface Services {
   jobs: JobRunner;
   /** Encrypted columns, so that a new data key reaches all of them. */
   sealedColumns: SealedColumn[];
-  /** Questions that wait for this grown-up. The area with the approvals replaces it. */
+  approvals: Approvals;
+  friends: Friends;
+  gifts: Gifts;
+  /** Questions that wait for this grown-up: as many as `GET /v1/approvals` shows. */
   pendingApprovals: (session: PlayerSession) => Promise<number>;
+  /** May these two families sit at one table? The same family, or a friendship between them. */
+  familiesMayMeet: (familyA: string, familyB: string) => Promise<boolean>;
   /** Set by the area of the operations console. The command create-admin uses it. */
   staff?: StaffAccounts;
 }
@@ -115,6 +123,8 @@ export function createServices(
   const stores = new Map(adapters.stores.map((s) => [s.provider, s]));
   const settlement = new Settlement(base, live, players, background, stores);
   const orders = new Orders(base, live, players, families, settlement, stores);
+  const approvals = new Approvals(base, accounts, families, outbox, notices);
+  const friends = new Friends(base, players, families, approvals, attempts, notices);
 
   return {
     base,
@@ -141,6 +151,10 @@ export function createServices(
     atlas: new AtlasCache(base, adapters.atlas),
     jobs: new JobRunner(base),
     sealedColumns: [...SEALED_COLUMNS],
-    pendingApprovals: async () => 0,
+    approvals,
+    friends,
+    gifts: new Gifts(base, live, players, friends, notices),
+    pendingApprovals: async (session) => (await approvals.open(session)).length,
+    familiesMayMeet: (a, b) => friends.familiesMayMeet(a, b),
   };
 }

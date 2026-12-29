@@ -4,7 +4,6 @@ import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
 import { speciesOf } from '../actors/Creature.tsx';
 import { castMember } from '../actors/cast.ts';
-import type { Pose2 } from '../actors/pilot.ts';
 import { cameraNow } from '../camera/now.ts';
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
@@ -12,16 +11,21 @@ import { useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import { seeded } from '../math.ts';
 import { useCalm } from '../use-quality.ts';
+import type { Placed } from './GardenFriend.tsx';
 import { friendHeight, GardenFriend } from './GardenFriend.tsx';
 import type { Guest } from './garden-guests.ts';
 import { atHome, changed, sleepsAt } from './garden-guests.ts';
 import type { Idea, Life } from './garden-life.ts';
 import { createLife } from './garden-life.ts';
-import { gateFor, greetingPlace, placesFor, potPlace, SPOTS } from './garden-places.ts';
+import type { Garden } from './garden-places.ts';
+import { away, closestPlaces, placesFor } from './garden-places.ts';
+import { gateFor } from './garden-ways.ts';
 import type { Daytime } from './use-daytime.ts';
 
 /** The curtain waits for these; the others appear one after the other. */
 const FIRST_ONES = 6;
+/** So long a new friend stands in its pot, and everybody can see where it came from. */
+const HATCHED_S = 5;
 const DREAM: Layer = {
   sprite: 'zed',
   colors: ['#ffffff', '#e6ddff'],
@@ -41,14 +45,13 @@ interface Props {
   friends: readonly Creature[];
   buddy: string | null;
   pots: readonly Pot[];
+  garden: Garden;
   time: Daytime;
   /** Uid of the friend that we look at. */
   watched: string | null;
 }
-interface Placed extends Guest {
-  home: Pose2;
-  from: Pose2 | null;
-}
+
+const paceOf = (friend: Creature): number => friendHeight(friend) * 0.9;
 
 function carryOut(idea: Idea): void {
   const member = castMember(idea.uid);
@@ -79,21 +82,25 @@ const dwellersOf = (guests: readonly Guest[], { day, part }: Daytime) =>
     .map(({ friend }) => ({
       uid: friend.uid,
       sleepy: sleepsAt(part, speciesOf(friend.speciesId), friend.uid, day),
-      pace: friendHeight(friend) * 0.9,
+      pace: paceOf(friend),
     }));
 
-export function GardenFriends({ friends, buddy, pots, time, watched }: Props) {
+export function GardenFriends({ friends, buddy, pots, garden, time, watched }: Props) {
   const calm = useCalm();
-  const count = useRef(pots.length);
-  const [life] = useState<Life>(() => createLife(seeded(`life:${time.day}`), () => count.current));
+  const ground = useRef(garden);
+  const [life] = useState<Life>(() => createLife(seeded(`life:${time.day}`), () => ground.current));
   const [guests, setGuests] = useState<Placed[]>(() => {
     const spots = placesFor(
+      garden,
       friends.map(({ uid }) => uid),
       buddy,
     );
     const here = atHome(friends);
     life.people(dwellersOf(here, time), spots, buddy);
-    return here.map((guest) => ({ ...guest, home: SPOTS[spots.get(guest.friend.uid) ?? 0]!, from: null }));
+    return here.map((guest) => {
+      const spot = spots.get(guest.friend.uid) ?? 0;
+      return { ...guest, home: garden.spots[spot]!, from: null, gate: null, waits: spot < FIRST_ONES };
+    });
   });
   const [asleep, setAsleep] = useState<readonly string[]>(() => life.asleep);
   const sprites = useSprites(['zed']);
@@ -103,36 +110,39 @@ export function GardenFriends({ friends, buddy, pots, time, watched }: Props) {
   }, [guests]);
 
   useEffect(() => {
-    count.current = pots.length;
     const { guests: before, pots: old } = known.current;
     known.current.pots = pots;
-    const opened = old.filter(({ id, seed }) => seed && !pots.find((pot) => pot.id === id)?.seed).map(({ id }) => id);
+    const seedIn = (list: readonly Pot[], id: number): boolean => Boolean(list.find((pot) => pot.id === id)?.seed);
+    const opened = old.filter(({ id }) => seedIn(old, id) && !seedIn(pots, id)).map(({ id }) => id);
     const next = changed(before, friends, opened);
+    const stand = new Map(before.map(({ friend: { uid }, home }) => [uid, life.where(uid) ?? home]));
     const uids = next.filter(({ leaves }) => !leaves).map(({ friend }) => friend.uid);
-    const spots = placesFor(uids, buddy, life.spots);
+    const places =
+      ground.current === garden
+        ? life.spots
+        : closestPlaces(garden, new Map([...stand].filter(([uid]) => uids.includes(uid))));
+    ground.current = garden;
+    const spots = placesFor(garden, uids, buddy, places);
     life.people(dwellersOf(next, time), spots, buddy);
+    for (const [i, pot] of pots.entries()) if (pot.seed && !seedIn(old, pot.id)) life.clear(garden.pots[i]!);
+
     setGuests(
       next.map((guest): Placed => {
         const { uid } = guest.friend;
+        const others = uids.filter((other) => other !== uid).flatMap((other) => stand.get(other) ?? []);
         const same = before.find(({ friend }) => friend.uid === uid);
-        if (same) return { ...same, ...guest };
-        const spot = SPOTS[spots.get(uid) ?? 0]!;
-        if (typeof guest.comes === 'number') {
-          const pot = potPlace(
-            pots.findIndex(({ id }) => id === guest.comes),
-            pots.length,
-          );
-          const near = greetingPlace(pots.length);
-          life.arrives(uid, 7, near);
-          return { ...guest, home: near, from: pot };
-        }
-        const others = uids.filter((other) => other !== uid).flatMap((other) => life.where(other) ?? []);
-        const gate = gateFor(spot, others);
-        life.arrives(uid, Math.hypot(gate.x - spot.x, gate.z - spot.z) / (friendHeight(guest.friend) * 0.9) + 2);
-        return { ...guest, home: spot, from: { ...gate, yaw: gate.x < 0 ? 90 : -90 } };
+        if (same?.leaves === guest.leaves) return { ...same, ...guest };
+        const at = stand.get(uid) ?? garden.spots[spots.get(uid) ?? 0]!;
+        const gate = calm ? at : gateFor(at, garden, others);
+        const side = Math.sign(gate.x - at.x) * 90;
+        if (same) return { ...same, ...guest, gate: guest.leaves ? { ...gate, yaw: side } : null };
+        const pot = garden.pots[pots.findIndex(({ id }) => id === guest.comes)];
+        const home = pot ?? garden.spots[spots.get(uid) ?? 0]!;
+        life.arrives(uid, pot ? HATCHED_S : calm ? 1 : away(gate, at) / paceOf(guest.friend) + 2, pot);
+        return { ...guest, home, from: pot || calm ? null : { ...gate, yaw: -side }, gate: null, waits: false };
       }),
     );
-  }, [friends, pots, buddy, time, life]);
+  }, [friends, pots, garden, buddy, time, life, calm]);
 
   useEffect(() => life.quiet(calm), [life, calm]);
   useEffect(() => life.watch(watched), [life, watched]);
@@ -153,23 +163,14 @@ export function GardenFriends({ friends, buddy, pots, time, watched }: Props) {
 
   return (
     <>
-      {guests.map((guest) => {
-        const { uid } = guest.friend;
-        const at = life.where(uid) ?? guest.home;
-        const gate = gateFor(at, []);
-        return (
-          <GardenFriend
-            key={uid}
-            guest={guest}
-            home={guest.home}
-            from={guest.from}
-            gate={{ ...gate, yaw: gate.x < 0 ? -90 : 90 }}
-            sleeps={asleep.includes(uid)}
-            first={SPOTS.indexOf(guest.home) < FIRST_ONES}
-            onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
-          />
-        );
-      })}
+      {guests.map((guest) => (
+        <GardenFriend
+          key={guest.friend.uid}
+          guest={guest}
+          sleeps={asleep.includes(guest.friend.uid)}
+          onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
+        />
+      ))}
       {sprites
         ? guests
             .filter(({ friend, leaves }) => !leaves && asleep.includes(friend.uid))

@@ -1,7 +1,7 @@
 /**
  * Leaving. A family can go at any time and nothing personal stays behind, except the bills that the tax office wants
  * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind; families who
- * have not played for a year are asked first and then deleted.
+ * have not played for a year are asked first and then deleted; an address that nobody confirms is forgotten.
  */
 import { DAY } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
@@ -11,12 +11,14 @@ import { deletionMail } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
-import { inactivityMail, leavingMail } from './letters.ts';
+import { goneMail, inactivityMail, leavingMail } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
 
 const GRACE_MS = 14 * DAY;
+/** The letter to a new address names this number: nobody opens the link for so long, and the address is forgotten. */
+export const UNCONFIRMED_DAYS = 14;
 const INACTIVE_DAYS = 365;
 /** The warning arrives this long before. */
 const WARNING_DAYS = 30;
@@ -64,17 +66,35 @@ export class Farewell {
   }
 
   async keep(session: PlayerSession): Promise<void> {
-    await this.base.db.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
+    await this.base.db.tx(async (t) => {
+      const [account] = await t.query<{ delete_after: number | null }>(
+        'SELECT delete_after FROM accounts WHERE player_id = $1 FOR UPDATE',
+        [session.playerId],
+      );
+      if (!account) throw refuse('session');
+      if (account.delete_after === null) return;
+      await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
+      // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
+      await this.accounts.askAgain(t, session.playerId);
+    });
   }
 
-  /** Grown-ups of the family besides this one: all of them, and those who want to stay. */
+  /**
+   * Grown-ups of the family besides this one: all of them, and those who will still be there. Somebody whose address is
+   * not confirmed may be forgotten before this one leaves, so nobody can count on them.
+   */
   private async others(t: Queryable, familyId: string, playerId: string): Promise<{ all: number; staying: number }> {
     const [row] = await t.query<{ all: number; staying: number }>(
-      `SELECT count(*) AS "all", count(*) FILTER (WHERE a.delete_after IS NULL) AS staying
+      `SELECT count(*) AS "all",
+              count(*) FILTER (WHERE a.delete_after IS NULL AND (a.verified_at IS NOT NULL OR NOT $3)) AS staying
        FROM accounts a JOIN players p ON p.id = a.player_id WHERE p.family_id = $1 AND p.id <> $2`,
-      [familyId, playerId],
+      [familyId, playerId, this.mustConfirm],
     );
     return row!;
+  }
+
+  private get mustConfirm(): boolean {
+    return this.base.config.emailVerification === 'required';
   }
 
   /** A child's place, at once. Grown-ups decide about themselves. */
@@ -99,47 +119,75 @@ export class Farewell {
   private async erasePlayer(t: Tx, playerId: string): Promise<void> {
     await t.query("SELECT set_config('game.erase', 'on', TRUE)");
     await this.sessions.revokeAll(t, playerId);
+    // receipts name the account at the store; the number of the payment is all that the books need
+    await t.query('UPDATE orders SET receipt_enc = NULL WHERE ordered_by = $1', [playerId]);
     await t.query('DELETE FROM players WHERE id = $1', [playerId]);
   }
 
   async eraseFamily(t: Tx, familyId: string): Promise<void> {
     await t.query("SELECT set_config('game.erase', 'on', TRUE)");
     await this.notices.send(t, { ended: { family: familyId } });
-    // receipts name the account at the store; the number of the payment is all that the books need
     await t.query('UPDATE orders SET receipt_enc = NULL WHERE family_id = $1', [familyId]);
     await t.query('DELETE FROM families WHERE id = $1', [familyId]);
   }
 
   /** Job: accounts whose 14 days are over. */
   async deleteDue(): Promise<string> {
-    const { db, clock } = this.base;
-    const due = await db.query<{ player_id: string; family_id: string }>(
-      'SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE a.delete_after <= $1 ORDER BY a.delete_after LIMIT 200',
-      [clock.now()],
-    );
-    let families = 0;
-    let members = 0;
-    for (const who of due) {
-      await db.tx(async (t) => {
-        const [family] = await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [who.family_id]);
-        // changed their mind a second ago, or gone together with the family
-        const [still] = await t.query('SELECT 1 FROM accounts WHERE player_id = $1 AND delete_after <= $2', [
-          who.player_id,
-          clock.now(),
-        ]);
-        if (!family || !still) return;
-        const { all } = await this.others(t, who.family_id, who.player_id);
-        if (all === 0) {
-          await this.eraseFamily(t, who.family_id);
-          families++;
-        } else {
-          await this.erasePlayer(t, who.player_id);
-          await this.notices.send(t, { topic: 'family', family: who.family_id });
-          members++;
-        }
-      });
-    }
+    const { families, members } = await this.eraseAll('a.delete_after <= $1', this.base.clock.now());
     return `${families} families and ${members} single accounts deleted`;
+  }
+
+  /** Job: addresses that nobody has confirmed. Without a letter, because the first one says that no other will come. */
+  async forgetUnconfirmed(): Promise<string> {
+    if (!this.mustConfirm) return 'nobody has to confirm an address here';
+    const { families, members } = await this.eraseAll(
+      // who has asked for the deletion got a letter with a later day, and deleteDue() keeps to it
+      'a.verified_at IS NULL AND a.delete_after IS NULL AND COALESCE(a.verify_sent_at, a.created_at) <= $1',
+      this.base.clock.now() - UNCONFIRMED_DAYS * DAY,
+    );
+    return `${families} families and ${members} single accounts forgotten, nobody had confirmed their address`;
+  }
+
+  /** Erases the accounts for which `over` is true, each in a transaction of its own. The rest waits for the next run. */
+  private async eraseAll(over: string, time: number): Promise<{ families: number; members: number }> {
+    const { db } = this.base;
+    const found = await db.query<{ player_id: string; family_id: string }>(
+      `SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE ${over} LIMIT 200`,
+      [time],
+    );
+    const erased = { families: 0, members: 0 };
+    for (const { player_id: playerId, family_id: familyId } of found) {
+      const what = await db.tx((t) => this.eraseOne(t, { playerId, familyId }, over, time));
+      if (what) erased[what]++;
+    }
+    return erased;
+  }
+
+  /** The last grown-up takes the whole family along. null: there is nothing to erase any more. */
+  private async eraseOne(
+    t: Tx,
+    { playerId, familyId }: { playerId: string; familyId: string },
+    over: string,
+    time: number,
+  ): Promise<'families' | 'members' | null> {
+    await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [familyId]);
+    // Somebody changes their mind or opens the link in this very second. Neither waits for the lock of the family, so
+    // the row of the account is locked as well: from here on it stays as it is
+    const [account] = await t.query<{ delete_after: number | null }>(
+      `SELECT a.delete_after FROM accounts a WHERE a.player_id = $2 AND ${over} FOR UPDATE`,
+      [time, playerId],
+    );
+    if (!account) return null;
+    // Whoever asked for it hears when it is done. infra/backup/forget.sql marks with 0 who had left before a restore
+    const reader = account.delete_after ? await this.accounts.account(t, playerId) : null;
+    const last = (await this.others(t, familyId, playerId)).all === 0;
+    if (last) await this.eraseFamily(t, familyId);
+    else {
+      await this.erasePlayer(t, playerId);
+      await this.notices.send(t, { topic: 'family', family: familyId });
+    }
+    if (reader) await this.outbox.add(t, goneMail({ to: reader.email, locale: reader.locale }, { family: last }));
+    return last ? 'families' : 'members';
   }
 
   /** Job: asks families who have been away for eleven months, and deletes them a month later. */

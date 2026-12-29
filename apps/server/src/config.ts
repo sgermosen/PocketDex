@@ -92,6 +92,8 @@ export interface ServerConfig {
   apple?: AppleConfig;
   google?: GoogleConfig;
   mail: MailConfig;
+  /** Name, address, phone and email of whoever runs the game, as parents read it in the first letter. Only all four count. */
+  operator: string | null;
   atlas: AtlasConfig;
   /** Children and purchases wait until the grown-up has confirmed the email address. */
   emailVerification: 'required' | 'optional';
@@ -132,6 +134,10 @@ const list = z.string().transform((s) =>
     .filter(Boolean),
 );
 const origin = z.url().transform((s) => new URL(s).origin);
+const line = z
+  .string()
+  .trim()
+  .regex(/^[^\r\n]+$/, 'must be one line');
 const whole = z.coerce.number().int().min(0);
 
 const schema = z.object({
@@ -196,10 +202,17 @@ const schema = z.object({
   ATLAS_CACHE_DIR: z.string().optional(),
   ATLAS_REFRESH_DAYS: whole.min(1).default(180),
   EMAIL_VERIFICATION: z.enum(['required', 'optional']).optional(),
+  OPERATOR_NAME: line.optional(),
+  OPERATOR_ADDRESS: line.optional(),
+  OPERATOR_PHONE: line.optional(),
+  PRIVACY_EMAIL: z.email().optional(),
   WORK_BITS: whole.max(28).optional(),
   RATE_LIMIT_SCALE: z.coerce.number().positive().default(1),
 });
 type Env = z.infer<typeof schema>;
+
+/** Who we are, in the order of the letter. */
+const OPERATOR = ['OPERATOR_NAME', 'OPERATOR_ADDRESS', 'OPERATOR_PHONE', 'PRIVACY_EMAIL'] as const;
 
 /** PEM text may come with real line breaks, with "\n" or as base64 of the whole file. */
 function pem(text: string): string {
@@ -275,6 +288,13 @@ function productionProblems(e: Env): string[] {
     out.push('GOOGLE_CERT_SHA256 is missing: repackaged apps could not be told apart');
   if (e.MAIL_PROVIDER !== 'smtp')
     out.push('MAIL_PROVIDER must be smtp: nobody could confirm an address or reset a password');
+  for (const name of OPERATOR) {
+    if (!e[name])
+      out.push(
+        `${name} is missing: the first letter to a parent has to say who we are. Fill in infra/operator.env: \`node infra/pages.mjs\` creates it`,
+      );
+    else if (/example\.(com|org)/.test(e[name])) out.push(`${name} is still an example`);
+  }
   if (e.RATE_LIMIT_SCALE > 4) out.push('RATE_LIMIT_SCALE is for tests');
   if (e.WORK_BITS !== undefined && e.WORK_BITS < 12) out.push('WORK_BITS must be at least 12');
   return out;
@@ -326,6 +346,7 @@ export function loadConfig(
   if (problems.length || !data || !lookup || !peppers) throw new ConfigError(problems);
 
   const dataDir = resolve(root, e.DATA_DIR);
+  const operator = OPERATOR.map((name) => e[name]);
   return {
     env: e.APP_ENV,
     local,
@@ -382,6 +403,7 @@ export function loadConfig(
       outboxDir: join(dataDir, 'mail'),
       ...(smtpServer ? { smtp: smtpServer } : {}),
     },
+    operator: operator.every(Boolean) ? operator.join(', ') : null,
     atlas: {
       provider: e.ATLAS_PROVIDER,
       ...(e.ATLAS_OVERPASS_URL ? { overpassUrl: e.ATLAS_OVERPASS_URL } : {}),

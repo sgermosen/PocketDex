@@ -10,21 +10,13 @@ import { paint } from '../look/materials.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
+import { MUSHROOMS } from './garden-places.ts';
 import { Thing } from './Scenery.tsx';
 
 /** Bowed to the middle. They frame the picture where it is wide. */
 const LAMPS: ReadonlyArray<{ at: V3; yaw: number }> = [
   { at: [-2.85, 0, -2.7], yaw: 0 },
   { at: [2.85, 0, -2.6], yaw: 180 },
-];
-/** Nobody walks here. */
-const MUSHROOMS: ReadonlyArray<{ at: V3; yaw: number; size: number }> = [
-  { at: [-2.02, 0, 1.72], yaw: 20, size: 1 },
-  { at: [2.04, 0, 1.6], yaw: 160, size: 0.9 },
-  { at: [-2.28, 0, -0.5], yaw: 80, size: 0.85 },
-  { at: [2.3, 0, -0.62], yaw: 210, size: 1 },
-  { at: [-0.6, 0, -2.72], yaw: 10, size: 0.85 },
-  { at: [0.7, 0, -2.74], yaw: 190, size: 0.8 },
 ];
 const STRING: [V3, V3] = [
   [-2.35, 1.86, -3.42],
@@ -56,8 +48,8 @@ export function GardenLights({ evening }: { evening: number }) {
       {LAMPS.map(({ at, yaw }) => (
         <Thing key={at[0]} id="garden-lamp" at={at} yaw={yaw} height={1.6} />
       ))}
-      {MUSHROOMS.map(({ at, yaw, size }) => (
-        <ViroNode key={at.join()} position={at}>
+      {MUSHROOMS.map(({ x, z, yaw, size }) => (
+        <ViroNode key={`${x},${z}`} position={[x, 0, z]}>
           <ViroNode rotation={[0, yaw, 0]} scale={[size, size, size]}>
             <Made name="garden-mushrooms" build={() => writeGlb(mushrooms().document('mushrooms', SOLID))} />
             <Made
@@ -96,11 +88,11 @@ export function GardenLights({ evening }: { evening: number }) {
       {lit && level !== 'low' ? (
         <>
           <ViroOmniLight
-            position={[0, 1.25, 0.9]}
+            position={[0, 1.7, 2.7]}
             color="#ffb665"
-            intensity={13 * evening}
-            attenuationStartDistance={0.8}
-            attenuationEndDistance={4.6}
+            intensity={14 * evening}
+            attenuationStartDistance={1}
+            attenuationEndDistance={5}
           />
           <ViroOmniLight
             position={[0, 1.9, -2.3]}

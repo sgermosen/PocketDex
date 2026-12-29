@@ -1,10 +1,9 @@
 /** The campfire and the garden: collect, feed, grow, cheer, spend. */
-import type { Creature, GameContent, MatchAction, MatchDef, OfferDef } from '@game/core';
+import type { Creature, GameContent, MatchAction, OfferDef } from '@game/core';
 import {
   allQuests,
   autoAction,
   BALANCE,
-  charmEffect,
   createMatch,
   daypart,
   glowUpCheck,
@@ -16,6 +15,7 @@ import {
   questDone,
   soloSetup,
   strengthOf,
+  suggestTeam,
 } from '@game/core';
 import type { ModelPlayer } from './model-player.ts';
 
@@ -148,23 +148,6 @@ function grow(p: ModelPlayer): void {
   }
 }
 
-/** Three strong friends, whoever has what the others need first. */
-function teamFor(p: ModelPlayer, def: MatchDef): string[] {
-  const foes = def.foes.map((f) => p.species(f.speciesId).element);
-  const fit = (c: Creature): number => {
-    const { element } = p.species(c.speciesId);
-    const soft = foes.filter((f) => charmEffect(element, f) === 'soft').length;
-    const prickly = foes.filter(
-      (f) => charmEffect(element, f) === 'prickly' || charmEffect(f, element) === 'soft',
-    ).length;
-    return strengthIn(p.content, c) * (1 + 0.35 * soft - 0.15 * prickly);
-  };
-  return Object.values(p.state.creatures)
-    .sort((a, b) => fit(b) - fit(a))
-    .slice(0, C.teamSize)
-    .map((c) => c.uid);
-}
-
 /**
  * Plays the Cheer-Off of the open stage. Many children bring their favourites first; after a lost one they listen to
  * Wick, try once more, and then go for a walk before the next try.
@@ -176,7 +159,7 @@ function cheer(p: ModelPlayer): boolean {
     const { def } = stage;
     const listens = !!p.diary.tries[def.id] || p.chance(p.habit.insight);
     const team = listens
-      ? teamFor(p, def.match!)
+      ? suggestTeam(p.state, def.match!, p.content)
       : strongest(p)
           .slice(0, C.teamSize)
           .map((c) => c.uid);

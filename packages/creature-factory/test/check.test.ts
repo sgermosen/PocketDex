@@ -48,6 +48,11 @@ describe('the checker of recipes', () => {
       /error: slab: unknown outline "hart": did you mean "heart"/i,
     ],
     ['a socket', (l) => l.parts.push({ use: 'bow', on: 'nek' }), /error: bow\.on: unknown socket "nek"/i],
+    [
+      'a beak that points to the sky',
+      (l) => l.parts.push({ use: 'beak', at: [0, 1, 0.5], rot: [10, 0, 0] }),
+      /error: beak: with "at" it points to the sky; "rot": \[90, 0, 0\] turns it to the viewer/,
+    ],
     ['an option', (l) => l.parts.push({ use: 'foot', colour: 'a' }), /error: foot: unknown option "colour"/i],
     [
       'a kind of eye',

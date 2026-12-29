@@ -10,7 +10,8 @@ import type { PlayerSession, Sessions } from './sessions.ts';
 /** Another area adds what it stores about a player: `farewell` deletes it, `export` has to show it. */
 export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
 
-const iso = (at: number | null): string | null => (at === null ? null : new Date(at).toISOString());
+/** How times look in the file. */
+export const iso = (at: number | null): string | null => (at === null ? null : new Date(at).toISOString());
 
 export class Export {
   /** Name in the file -> reader. */

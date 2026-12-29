@@ -19,6 +19,7 @@ import { ShelfGlobe } from './ShelfGlobe.tsx';
 /** Until the bubble was measured: speaker and three lines. */
 const FIRST_GUESS = 340;
 const FALL_MS = 520;
+/** Points of the watch, beside a globe that has room for it. */
 const WATCH = 76;
 
 /** Beat 4. Nana shows the first globe, and somebody who has no time runs through it. */
@@ -51,7 +52,7 @@ export function ShelfStory({ onDone }: { onDone(): void }) {
           <ShelfGlobe size={globe} look={avatar} />
         </View>
       ) : null}
-      {lost ? <LostWatch from={top} to={ground - WATCH * 1.4} /> : null}
+      {lost ? <LostWatch from={top} to={ground} size={Math.min(WATCH, globe * 0.27)} beside={globe * 0.3} /> : null}
       <View style={styles.told}>
         <StoryPlayer
           beats={beats}
@@ -78,7 +79,7 @@ export function ShelfStory({ onDone }: { onDone(): void }) {
 }
 
 /** Count Hurry has no time to pick it up. It stays where it falls, whatever is said afterwards. */
-function LostWatch({ from, to }: { from: number; to: number }) {
+function LostWatch({ from, to, size, beside }: { from: number; to: number; size: number; beside: number }) {
   const { calm } = useTheme();
   const way = useSharedValue(calm ? 1 : 0);
   const hop = useSharedValue(0);
@@ -99,7 +100,8 @@ function LostWatch({ from, to }: { from: number; to: number }) {
   }, [calm, way, hop]);
   const fall = useAnimatedStyle(() => ({
     transform: [
-      { translateY: from - WATCH + (to - from + WATCH) * way.value - hop.value * 46 },
+      { translateX: beside },
+      { translateY: from - size + (to - from) * way.value - hop.value * 46 },
       { rotate: `${-150 + 168 * way.value - hop.value * 14}deg` },
     ],
   }));
@@ -110,7 +112,7 @@ function LostWatch({ from, to }: { from: number; to: number }) {
       pointerEvents="none"
       aria-hidden
     >
-      <Icon name="watch" size={WATCH} />
+      <Icon name="watch" size={size} />
     </Animated.View>
   );
 }

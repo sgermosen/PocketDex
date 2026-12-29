@@ -74,17 +74,18 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
   (`apps/server/test/play/same-result.test.ts`) all take their command from `cheerOff` in `packages/core/test/support/play.ts`. Let `cheerOff` return `hearts` too, and all of them cover the new field
 
 ## Done when
-- [ ] A test wins with old hearts what the current team would lose, and refuses too many, negative and broken hearts
-- [ ] `ringTiming`: 1 in the middle, the same on both sides of `lateMs`, 0 far away, softer for `little`, harder for `explorer`, never outside of 0 to 1
-- [ ] `suggestTeam` prefers a friend whose element is a soft spot over a stronger one that grumbles, and never returns more than three or somebody who is not there
-- [ ] Two, three and four lanes are played to the end with `autoAction`; one player leaves in the middle, and the others can still win
+- [x] A test wins with old hearts what the current team would lose, and refuses too many, negative and broken hearts
+- [x] `ringTiming`: 1 in the middle, the same on both sides of `lateMs`, 0 far away, softer for `little`, harder for `explorer`, never outside of 0 to 1
+- [x] `suggestTeam` prefers a friend whose element is a soft spot over a stronger one that grumbles, and never returns more than three or somebody who is not there
+- [x] Two, three and four lanes are played to the end with `autoAction`; one player leaves in the middle, and the others can still win
 - [ ] The simulation still reaches the target "Cheer-Offs won at the first try"
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; `cheerOff` of the tests
-sends the hearts, before `actions`, because `strange-input` only spoils the first forty values of a command. **Missing:** tests of all this, `model-home.ts` calls `suggestTeam`, documents, simulation.
-**Next step:** `stages.test.ts` (a case that is won with the old hearts only: guardian of the toy world, three friends of level 1 one step before their first heart, rhythm 0.3, about one win of ten).
+**Works:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; tests of all of them;
+`cheerOff` of the tests sends the hearts (before `actions`, because `strange-input` only spoils the first forty values of a command); the model families use `suggestTeam`, which names the same three as `teamFor`
+did (compared with 400 random families in front of all 31 Cheer-Offs). **Missing:** documents, the simulation with the new rules, all tests of core, content and server.
+**Next step:** `docs/GAME_DESIGN.md` sections 9, 10 and 13.
 
 **Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
 

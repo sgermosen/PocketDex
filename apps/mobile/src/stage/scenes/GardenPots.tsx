@@ -17,12 +17,11 @@ import { useTarget } from '../targets.ts';
 import { useBounce } from '../use-bounce.ts';
 import { useCalm } from '../use-quality.ts';
 import { GroundRing } from './GroundRing.tsx';
-import { potPlace } from './garden-places.ts';
+import type { Garden } from './garden-places.ts';
+import { POT } from './garden-places.ts';
 import { Thing } from './Scenery.tsx';
 
 const HONEY = '#ffbf3a';
-/** Where the earth ends in the models of the pots. */
-const EARTH = 0.4;
 
 export type PotState = 'empty' | 'growing' | 'ready';
 export const stateOf = ({ seed }: Pot): PotState =>
@@ -62,7 +61,7 @@ function Seedling({ share, appears }: { share: number; appears: boolean }) {
   const bud = share >= 0.5;
   const star = useRef<ViroNode>(null);
   const grown = bud ? mix(0.72, 1, (share - 0.5) * 2) : mix(0.62, 1, share * 2);
-  const top = EARTH + (bud ? 0.5 : 0.36) * grown;
+  const top = POT.earth + (bud ? 0.5 : 0.36) * grown;
   useEffect(
     () =>
       loop.onFrame(({ time }) => {
@@ -73,7 +72,7 @@ function Seedling({ share, appears }: { share: number; appears: boolean }) {
   );
   return (
     <>
-      <Pops key={bud ? 'bud' : 'sprout'} to={grown} at={[0, EARTH, 0]} appears={appears}>
+      <Pops key={bud ? 'bud' : 'sprout'} to={grown} at={[0, POT.earth, 0]} appears={appears}>
         <Made
           name={`garden-seedling-${bud ? 'bud' : 'sprout'}`}
           build={() => writeGlb(seedling(bud).document('seedling'))}
@@ -120,7 +119,7 @@ function DreamPot({ pot, at }: { pot: Pot; at: Pose2 }) {
     <ViroNode position={[x, 0, z]}>
       <ViroNode ref={node}>
         {state === 'ready' ? (
-          <Pops to={1} at={[0, 0, 0]} appears={false}>
+          <Pops to={1} at={[0, 0, 0]} appears={changed}>
             <Thing id="dream-pot-bloom" at={[0, 0, 0]} height={1.1} />
           </Pops>
         ) : (
@@ -135,12 +134,9 @@ function DreamPot({ pot, at }: { pot: Pot; at: Pose2 }) {
   );
 }
 
-export function GardenPots({ pots }: { pots: readonly Pot[] }) {
-  return (
-    <>
-      {pots.map((pot, i) => (
-        <DreamPot key={pot.id} pot={pot} at={potPlace(i, pots.length)} />
-      ))}
-    </>
-  );
+export function GardenPots({ pots, garden }: { pots: readonly Pot[]; garden: Garden }) {
+  return pots.map((pot, i) => {
+    const at = garden.pots[i];
+    return at ? <DreamPot key={pot.id} pot={pot} at={at} /> : null;
+  });
 }

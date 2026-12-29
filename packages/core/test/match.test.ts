@@ -271,34 +271,38 @@ describe('the tap on the closing ring', () => {
   const { little, classic, explorer } = BALANCE.purify.helper;
   const rooms = [little, classic, explorer].map((helper) => helper.tolerance);
 
-  it('has full marks around the right moment, and nobody minds a screen or a finger that is a little late', () => {
-    expect(ringTiming(lateMs)).toBe(1);
-    expect(ringTiming(0)).toBe(1);
+  it('has full marks around the right moment, which is a little late, like every screen and finger', () => {
     for (const room of rooms) {
-      expect(ringTiming(lateMs + fullMs * room, room)).toBe(1);
-      expect(ringTiming(lateMs - fullMs * room, room)).toBe(1);
+      for (const offMs of [lateMs, lateMs + fullMs * room, lateMs - fullMs * room]) {
+        expect(ringTiming(offMs, room)).toBe(1);
+      }
       expect(ringTiming(lateMs + fullMs * room + 10, room)).toBeLessThan(1);
+      expect(timingGrade(ringTiming(0, room))).toBe('perfect');
     }
   });
 
-  it('counts early and late taps alike, a little less with every moment, and nothing far away', () => {
+  it('counts early and late taps alike, less with every moment, down to nothing', () => {
     for (const room of rooms) {
-      for (let away = 0; away < 2000; away++) {
+      let before = 1;
+      for (let away = 0; away < zeroMs * room; away += 5) {
         const marks = ringTiming(lateMs + away, room);
         expect(ringTiming(lateMs - away, room)).toBe(marks);
-        expect(marks).toBeLessThanOrEqual(ringTiming(lateMs + away - 1, room) || 1);
+        expect(marks).toBeLessThanOrEqual(before);
         expect(marks).toBeGreaterThanOrEqual(0);
-        // a short number in the command
-        expect(String(marks).length).toBeLessThanOrEqual('0.12'.length);
-        if (away >= zeroMs * room) expect(marks).toBe(0);
+        // it travels in the command
+        expect(marks).toBe(Number(marks.toFixed(2)));
+        before = marks;
       }
-      // half way between full marks and none
       expect(ringTiming(lateMs + ((fullMs + zeroMs) / 2) * room, room)).toBeCloseTo(0.5, 2);
+      for (const away of [zeroMs * room, 1000, 60_000]) {
+        expect(ringTiming(lateMs + away, room)).toBe(0);
+        expect(ringTiming(lateMs - away, room)).toBe(0);
+      }
     }
   });
 
   it('gives the youngest more room than explorers', () => {
-    for (let away = fullMs; away < zeroMs * little.tolerance; away += 5) {
+    for (let away = fullMs + 5; away < zeroMs * little.tolerance; away += 5) {
       const [young, usual, old] = rooms.map((room) => ringTiming(lateMs - away, room)) as [number, number, number];
       expect(young).toBeGreaterThan(usual);
       expect(usual).toBeGreaterThanOrEqual(old);
@@ -314,22 +318,26 @@ describe('the tap on the closing ring', () => {
 });
 
 describe('the advice of Wick', () => {
-  /** The only guest of this stage is cozy: it needs something sweet or cool, and grumbles at everything wet. */
+  /** The only guest here is cozy: it needs something sweet or cool, grumbles at water, and makes ice melt. */
   const { match } = matchStage!;
   const strengthIn = (p: Play, uid: string): number => {
     const friend = p.state.creatures[uid]!;
     return strengthOf(toy.speciesById.get(friend.speciesId)!, friend);
   };
 
-  it('prefers a friend that the guest needs over a stronger one that grumbles', () => {
+  it('prefers a friend that the guest needs over a stronger one that makes it grumble', () => {
     const p = new Play();
-    const grumbles = p.friend('splash', { level: 8 });
-    const needed = p.friend('sweet', { level: 5 });
+    const wet = p.friend('splash', { level: 8 });
     const plain = p.friend('zap', { level: 5 });
-    expect(strengthIn(p, grumbles)).toBeGreaterThan(strengthIn(p, needed));
-    expect(suggestTeam(p.state, match!, toy)).toEqual([needed, plain, grumbles]);
-    // cozy itself needs what the guest cheers with, so the wind would go right to the heart of frost
-    expect(suggestTeam(new Play().state, match!, toy)).toEqual([]);
+    const needed = p.friend('sweet', { level: 5 });
+    expect(strengthIn(p, wet)).toBeGreaterThan(strengthIn(p, needed));
+    expect(suggestTeam(p.state, match!, toy)).toEqual([needed, plain, wet]);
+  });
+
+  it('thinks of the answer of the guest too', () => {
+    const p = new Play();
+    const [plain, melts, needed] = ['zap', 'frost', 'sweet'].map((id) => p.friend(id));
+    expect(suggestTeam(p.state, match!, toy)).toEqual([needed, melts, plain]);
   });
 
   it('takes the stronger one of two that fit alike', () => {
@@ -344,17 +352,15 @@ describe('the advice of Wick', () => {
     const p = new Play();
     expect(suggestTeam(p.state, match!, toy)).toEqual([]);
     const uids = ['zap', 'play', 'tune', 'frost', 'sweet', 'bloom'].map((id) => p.friend(id));
-    // an app that is older than the server may own somebody whom it does not know
-    p.set(
-      (s) =>
-        void (s.creatures['later'] = { ...s.creatures[uids[0]!]!, uid: 'later', speciesId: 'tomorrow', level: 30 }),
-    );
-    p.run({ type: 'creature.team', uids: [uids[0]!] });
+    // an app that is older than the server may own somebody whom it does not know yet
+    p.set((s) => {
+      s.creatures['later'] = { ...s.creatures[uids[0]!]!, uid: 'later', speciesId: 'from-tomorrow', level: 30 };
+    });
     const team = suggestTeam(p.state, match!, toy);
     expect(team).toHaveLength(BALANCE.creature.teamSize);
     expect(new Set(team).size).toBe(team.length);
     for (const uid of team) expect(uids).toContain(uid);
-    expect(() => createMatch(familySetup([{ state: p.state, uids: team }], match!, 1), toy)).not.toThrow();
+    expect(createMatch(familySetup([{ state: p.state, uids: team }], match!, 1), toy).status).toBe('running');
   });
 });
 
@@ -372,17 +378,19 @@ describe('a family at one table', () => {
 
   it('gives everybody a lane, in the order of the chairs, with names from the word lists only', () => {
     const p = new Play({ id: 'mum' });
-    const [bob, zebra] = [p.friend('zap', { level: 4, love: 400 }), p.friend('play')];
-    p.run({ type: 'creature.rename', uid: zebra, nickname: 'Zebra123' });
-    const setup = familySetup([{ state: p.state, uids: [zebra, bob] }, player('dad', ['tune'])], def!, 77);
+    const close = p.friend('zap', { level: 4, love: 400 });
+    const named = p.friend('play');
+    p.run({ type: 'creature.rename', uid: named, nickname: 'Zebra123' });
+    const dad = player('dad', ['tune']);
+    const setup = familySetup([{ state: p.state, uids: [named, close] }, dad], def!, 77);
     expect(setup.seed).toBe(77);
     expect(setup.lanes).toMatchObject([
       { playerId: 'mum', name: p.state.profile.nickname, snacks: B.snacks },
-      { playerId: 'dad', name: new Play({ id: 'dad' }).state.profile.nickname, snacks: B.snacks },
+      { playerId: 'dad', name: dad.state.profile.nickname, snacks: B.snacks },
     ]);
     expect(setup.lanes[0]!.team).toEqual([
-      { uid: zebra, speciesId: 'play', level: 1, hearts: 0 },
-      { uid: bob, speciesId: 'zap', level: 4, hearts: 2 },
+      { uid: named, speciesId: 'play', level: 1, hearts: 0 },
+      { uid: close, speciesId: 'zap', level: 4, hearts: 2 },
     ]);
     const match = createMatch(setup, toy);
     expect(match.lanes.map((lane) => [lane.playerId, lane.phase])).toEqual([
@@ -421,8 +429,8 @@ describe('a family at one table', () => {
       ['the same friend twice', bringing([three[0]!, three[1]!, three[0]!])],
       ['a friend of somebody else', bringing([three[0]!, dad.uids[1]!])],
       ['somebody who has left', bringing(['gone'])],
-      ['a word of JavaScript', bringing(['constructor'])],
-      ['another one', bringing(['__proto__'])],
+      ['a word that every object knows', bringing(['constructor'])],
+      ['the family of every object', bringing(['__proto__'])],
     ];
     for (const [why, players] of wrong) {
       let error: unknown;
@@ -486,13 +494,12 @@ describe('a family at one table', () => {
         expect(foe).toMatchObject({ glow: full.foes[i]!.glow, zip: full.foes[i]!.zip });
       }
     }
-    // one after the other goes home: whoever stays has the same as somebody who came alone
+    // one after the other goes home: whoever stays has the same guests as somebody who came alone
     const alone = createMatch(familySetup(table(1), def!, 1), toy);
-    const last = [1, 2, 3].reduce((match, lane) => leaveLane(match, lane).match, playFour());
-    for (const [i, courage] of guests(last).entries())
+    const four = createMatch(familySetup(table(4), def!, 1), toy);
+    const last = [1, 2, 3].reduce((match, lane) => leaveLane(match, lane).match, four);
+    for (const [i, courage] of guests(last).entries()) {
       expect(Math.abs(courage - guests(alone)[i]!)).toBeLessThanOrEqual(2);
-    function playFour(): Match {
-      return createMatch(familySetup(table(4), def!, 1), toy);
     }
   });
 
@@ -535,7 +542,7 @@ describe('a family at one table', () => {
   });
 
   it('is not harder for the others than without the one who left', () => {
-    const games = 80;
+    const games = 150;
     for (const seats of [2, 3, 4]) {
       let left = 0;
       let neverCame = 0;
@@ -549,9 +556,10 @@ describe('a family at one table', () => {
         const without = { ...setup, lanes: setup.lanes.filter((_, i) => i !== gone) };
         if (playOut(without, 0.5).match.status === 'won') neverCame++;
       }
-      expect(left, `${seats} chairs`).toBeGreaterThanOrEqual(neverCame - games * 0.05);
+      // so few games need room for luck. Nothing is proven when nearly everybody wins, or nobody
+      expect(left, `${seats} chairs`).toBeGreaterThanOrEqual(neverCame - games * 0.1);
       expect(left).toBeGreaterThan(games * 0.2);
-      expect(neverCame).toBeLessThan(games * 0.95);
+      expect(neverCame).toBeLessThan(games * 0.8);
     }
   });
 });

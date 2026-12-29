@@ -24,7 +24,7 @@ import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
 import type { Door } from './garden-places.ts';
-import { DOORS, MOST_FRIENDS, POT, potPlace } from './garden-places.ts';
+import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
 import { Thing } from './Scenery.tsx';
 import { arrange } from './scenery.ts';
@@ -72,6 +72,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const pots = useGame((state) => state.player.pots);
   const home = useGame((state) => state.player.realm);
   const [theme, realm] = [themeOf(home), realmOf(home)];
+  const garden = gardenWith(pots.length);
   const { uid } = lookedAt(focus, pots);
   const watched = uid && creatures[uid] ? uid : null;
   const friends = useMemo(
@@ -85,11 +86,11 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
           const at = friend.uid === seen ? undefined : castMember(friend.uid)?.pilot.goal;
           return at ? [{ x: at.x, z: at.z, height: 0.75, half: 0.34 }] : [];
         }),
-        ...pots.map((pot, i) => ({ ...potPlace(i, pots.length), height: pot.seed ? 0.95 : 0.6, half: POT.half })),
+        ...garden.pots.map(({ x, z }, i) => ({ x, z, height: pots[i]?.seed ? 1.05 : 0.6, half: POT.half })),
       ],
-    [friends, pots],
+    [friends, pots, garden],
   );
-  const distance = useGardenView(watched || !uid ? focus : undefined, pots, others);
+  const distance = useGardenView(watched || !uid ? focus : undefined, pots, garden, others);
   const mood = useMemo(() => moodOf(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
 
@@ -123,13 +124,13 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       <Way to="photo">
         <Made name={`garden-photo-${accent}`} build={() => writeGlb(photoSpot(theme.accent).document('photo'))} />
       </Way>
-      <ViroNode position={[-1.42, 0, 1.1]} rotation={[0, 14, 0]}>
+      <ViroNode position={[BLANKET.x, 0, BLANKET.z]} rotation={[0, BLANKET.yaw, 0]}>
         <Made name={`garden-blanket-${accent}`} build={() => writeGlb(blanket(theme.accent).document('blanket'))} />
       </ViroNode>
-      <Thing id="picnic-basket" at={[-1.86, 0.02, 0.88]} yaw={24} height={0.42} />
-      <Thing id="yarn-ball" at={[1.86, 0, 0.92]} yaw={-20} height={0.34} />
-      <GardenPots pots={pots} />
-      <GardenFriends friends={friends} buddy={buddy} pots={pots} time={time} watched={watched} />
+      <Thing id="picnic-basket" at={[BASKET.x, 0, BASKET.z]} yaw={BASKET.yaw} height={0.42} />
+      <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={0.34} />
+      <GardenPots pots={pots} garden={garden} />
+      <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
       <Air
         kind={time.part === 'night' ? 'fireflies' : mood.air}
         room={[3.2, 1.3, 3]}

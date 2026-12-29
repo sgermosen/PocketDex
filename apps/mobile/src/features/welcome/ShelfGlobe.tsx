@@ -62,11 +62,11 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
       <Animated.View style={[StyleSheet.absoluteFill, far]}>
         <Mist size={size} y={128} />
       </Animated.View>
-      <View style={{ position: 'absolute', left: size * 0.36 - keeper / 2, top: size * 0.735 - keeper }}>
+      <View style={{ position: 'absolute', left: size * 0.36 - keeper / 2, top: size * 0.725 - keeper }}>
         <Drawn drawing={keeperDrawing(look)} size={keeper} />
       </View>
       <Animated.View style={[StyleSheet.absoluteFill, near]}>
-        <Mist size={size} y={146} />
+        <Mist size={size} y={149} />
       </Animated.View>
       <Svg width={size} height={size} viewBox="0 0 200 200" style={StyleSheet.absoluteFill}>
         <Circle cx="100" cy="92" r="82" fill="#cfe0ff" opacity={0.12} />

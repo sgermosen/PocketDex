@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:40
+by: 2026-12-29-a
 needs: []
 files: [apps/mobile/src/state/packs.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/services/assemble.ts, apps/mobile/test/packs.test.ts (new), apps/server/src/routes/public.ts, apps/server/test/public.test.ts, apps/server/README.md]
 verify: npx vitest run --project mobile packs && npx vitest run --project server public && npm run typecheck
@@ -63,3 +65,6 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 - [ ] `apps/mobile/test/packs.test.ts` proves the order and the calm of the keeper, the server test the open route with its limit
 - [ ] The sentence in `docs/ARCHITECTURE.md` section 7 and the privacy notice are true
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

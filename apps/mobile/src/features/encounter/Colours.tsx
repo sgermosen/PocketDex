@@ -67,7 +67,7 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
       onPress={onEnd}
       accessibilityRole="button"
       accessibilityLabel={t('common.button.next')}
-      testID="encounter-colours"
+      testID="encounter-on"
     >
       {named ? (
         <Animated.View

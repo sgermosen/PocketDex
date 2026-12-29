@@ -7,8 +7,10 @@ import { definePart } from './part.ts';
 const finish = arg.maybe.finish('finish');
 
 export const beak = definePart({
-  about: 'beak below the eyes; the lower half opens when the creature laughs. Use "mouth": false in the face',
+  about:
+    'beak below the eyes; the lower half opens when the creature laughs. Use "mouth": false in the face. With a place of your own, "at", also write "rot": [90, 0, 0]',
   place: { id: 'beak' },
+  ahead: true,
   args: {
     size: arg.number(0.2, 'width'),
     long: arg.number(0.16, 'how far it sticks out'),

@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import type { ConfigError } from '../src/config.ts';
 import { EXAMPLE_SECRETS, loadConfig, projectRoot } from '../src/config.ts';
@@ -27,6 +28,10 @@ const production = (): Record<string, string> => ({
   GOOGLE_SERVICE_ACCOUNT: ACCOUNT,
   MAIL_PROVIDER: 'smtp',
   SMTP_URL: 'smtps://user%40example.com:p%2Fw@mail.example.com',
+  OPERATOR_NAME: 'Ada Otter',
+  OPERATOR_ADDRESS: 'Lantern Lane 5, 12345 Willowbrook',
+  OPERATOR_PHONE: '+1 555 0100',
+  PRIVACY_EMAIL: 'privacy@mirabrilla.test',
 });
 
 /** Reasons not to start with these settings. */
@@ -50,6 +55,7 @@ describe('on a laptop', () => {
       integrity: { mode: 'dev' },
       store: { providers: ['sandbox'] },
       emailVerification: 'optional',
+      operator: null,
       trustProxy: 0,
     });
     expect(config.databaseUrl).toBeUndefined();
@@ -91,6 +97,30 @@ describe('on a laptop', () => {
   });
 });
 
+describe('who runs the game', () => {
+  const file = (address: string): string =>
+    `OPERATOR_NAME=Ada Otter\nOPERATOR_ADDRESS=${address}\nOPERATOR_PHONE=+1 555 0100\nPRIVACY_EMAIL=privacy@mirabrilla.test\n`;
+
+  it('is one line in the order of the letter, also with a # in the address', () => {
+    expect(loadConfig(parseEnv(file('"Calle 5 #12, 68000 Oaxaca"'))).operator).toBe(
+      'Ada Otter, Calle 5 #12, 68000 Oaxaca, +1 555 0100, privacy@mirabrilla.test',
+    );
+  });
+
+  it.each(['OPERATOR_NAME', 'OPERATOR_ADDRESS', 'OPERATOR_PHONE', 'PRIVACY_EMAIL'])(
+    'is not told by halves: %s',
+    (name) => {
+      expect(loadConfig({ ...parseEnv(file('Lantern Lane 5')), [name]: '' }).operator).toBeNull();
+    },
+  );
+
+  it('cannot be anything else than one line and an address for letters', () => {
+    expect(
+      problems({ OPERATOR_NAME: 'Ada\nOtter', PRIVACY_EMAIL: 'write to Ada' }).map((p) => p.split(':')[0]),
+    ).toEqual(['OPERATOR_NAME', 'PRIVACY_EMAIL']);
+  });
+});
+
 describe('in production', () => {
   it('starts with a complete configuration', () => {
     const config = loadConfig(production());
@@ -103,6 +133,7 @@ describe('in production', () => {
       scrypt: { logN: 15, r: 8, p: 3 },
       google: { certificates: ['aabbcc'], serviceAccount: { privateKey: PEM } },
       mail: { smtp: { host: 'mail.example.com', port: 465, secure: true, user: 'user@example.com', password: 'p/w' } },
+      operator: 'Ada Otter, Lantern Lane 5, 12345 Willowbrook, +1 555 0100, privacy@mirabrilla.test',
     });
   });
 
@@ -130,6 +161,11 @@ describe('in production', () => {
     ],
     ['with the test harness', { HARNESS_ORIGINS: 'http://localhost:8081' }, 'HARNESS_ORIGINS is only for development'],
     ['without a mail server', { MAIL_PROVIDER: 'console' }, 'MAIL_PROVIDER must be smtp'],
+    ['without the name of the operator', { OPERATOR_NAME: undefined }, 'OPERATOR_NAME is missing'],
+    ['without the address of the operator', { OPERATOR_ADDRESS: '' }, 'OPERATOR_ADDRESS is missing'],
+    ['without the phone of the operator', { OPERATOR_PHONE: ' ' }, 'OPERATOR_PHONE is missing'],
+    ['without a mailbox for privacy', { PRIVACY_EMAIL: undefined }, 'PRIVACY_EMAIL is missing'],
+    ['with the mailbox of the example', { PRIVACY_EMAIL: 'privacy@example.com' }, 'PRIVACY_EMAIL is still an example'],
     ['with unconfirmed addresses', { EMAIL_VERIFICATION: 'optional' }, 'EMAIL_VERIFICATION must be required'],
     ['with limits for tests', { RATE_LIMIT_SCALE: '1000' }, 'RATE_LIMIT_SCALE is for tests'],
     ['without work for robots', { WORK_BITS: '1' }, 'WORK_BITS must be at least 12'],
@@ -143,6 +179,12 @@ describe('in production', () => {
     ],
   ])('refuses to start %s', (_, change, reason) => {
     expect(problems({ ...production(), ...change }).some((p) => p.startsWith(reason))).toBe(true);
+  });
+
+  it('says where to fill in who runs the game', () => {
+    const [reason, ...others] = problems({ ...production(), OPERATOR_NAME: undefined });
+    expect(others).toEqual([]);
+    expect(reason).toMatch(/Fill in infra\/operator\.env: `node infra\/pages\.mjs` creates it$/);
   });
 
   it('is what the image means when nobody says it', () => {
@@ -168,6 +210,7 @@ describe('in staging', () => {
       MAIL_PROVIDER: 'console',
     };
     expect(problems(staging)).toEqual([]);
+    expect(problems({ ...staging, OPERATOR_NAME: undefined, PRIVACY_EMAIL: undefined })).toEqual([]);
     expect(problems({ ...staging, LOOKUP_KEY: undefined, INTEGRITY_MODE: 'dev' })).toHaveLength(2);
   });
 });

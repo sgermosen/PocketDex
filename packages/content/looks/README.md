@@ -1020,7 +1020,7 @@ finish of the recipe. "a pair" parts are mirrored; `"mirror": false` leaves one.
 
 #### Noses, horns, tails and shells
 
-**`beak`** beak below the eyes; the lower half opens when the creature laughs. Use "mouth": false in the face *(gloss)*<br>
+**`beak`** beak below the eyes; the lower half opens when the creature laughs. Use "mouth": false in the face. With a place of your own, "at", also write "rot": [90, 0, 0] *(gloss)*<br>
 `size` = `0.2` width · `long` = `0.16` how far it sticks out · `open` = `0` degrees it stays open · `c` = `"#ffb238"` colour · `jaw` colour of the lower half · `tongue` = `"#e8596b"` colour of the tongue · `id` id<br>
 `{ "use": "beak", "size": 0.24 }`
 

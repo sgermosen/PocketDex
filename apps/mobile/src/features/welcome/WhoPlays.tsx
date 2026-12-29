@@ -139,6 +139,6 @@ const styles = StyleSheet.create({
   players: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
   player: { alignItems: 'center', gap: SPACE.tiny, paddingVertical: SPACE.medium, paddingHorizontal: SPACE.small },
   stands: { justifyContent: 'flex-end' },
-  age: { fontSize: 18, lineHeight: 23 },
+  age: { fontSize: 17, lineHeight: 22, marginHorizontal: -SPACE.tiny },
   others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
 });

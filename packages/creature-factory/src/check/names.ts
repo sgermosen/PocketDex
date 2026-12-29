@@ -242,6 +242,11 @@ export class NameCheck {
     if (part.shape === 'slab' && part.out === 'moon')
       this.#error(`${where}: "moon" only works as paint; use the kit part "moon"`);
     this.#socket(where, part.on);
+    if (top && kit?.ahead && part.at) {
+      const turned = Array.isArray(part.rot) ? Number(part.rot[0]) : 0;
+      if (turned < 45 || turned > 135)
+        this.#error(`${where}: with "at" it points to the sky; "rot": [90, 0, 0] turns it to the viewer`);
+    }
     if (Array.isArray(part.deform)) {
       for (const step of part.deform) {
         const name = Array.isArray(step) ? String(step[0]) : String(step);

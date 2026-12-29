@@ -77,4 +77,19 @@ and what rings because it is done.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started. T-054 is built and waits for its review, so this one was taken by hand: the tool asks for `done` first.
+**Works:** the words in both languages, `board.ts` with its test, the sheet with all looks of a card, collecting, swapping, the button card, the end line. **Missing:** `e2e/quests.spec.ts`, the badge on the globe (counts
+collected quests as well), "daily" in the guide. **Next step:** write the browser test from `e2e/zz-board-look.spec.ts` (a scratch file, delete it).
+
+T-054 is built and waits for its review, so this task was taken by hand: the tool asks for `done` first.
+
+Decisions, each with its reason:
+- **The sheet is `tall`.** Collected cards become small; a sheet as high as its content would sink with every touch.
+- **The button card lies in the footer, right above *Collect*.** The touch and what it does are in one place, and it can be seen wherever the list stands. In the list it would be out of sight on small phones.
+- **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led: when the sheet opens and after each touch it scrolls to the next one that rings. Never by itself while somebody reads.
+- **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.
+- **A touch on an open quest says it aloud** and its picture swings once: whoever cannot read learns what it wants. Rule 2 of the blueprint: text can be read aloud. For a screen reader the row says the same without a touch.
+- **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
+- **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on.
+- **`GoalPatch` and `GoalRow` have `ringing`** (glow, 0.8 s of swinging every 4 s, only the glow in calm mode), so that a festival (T-053) and a stage can ring in the same way.
+- The title is `home.side.quests`, the very same word as on the button of the globe, not a second copy of it.
+- New cards turn over with `FlipInEasyX`, the others glide with `LinearTransition`: first use of layout animations in the app. They follow "reduce motion" of the phone by themselves.

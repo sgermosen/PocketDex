@@ -1,10 +1,11 @@
-import { activeEvents, allQuests, questDone } from '@game/core';
+import { activeEvents } from '@game/core';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { IconButton, iconOr, useText } from '../../ui/index.ts';
 import type { Moment } from './now.ts';
+import { presentsOf } from './now.ts';
 
 export interface SideProps {
   moment: Moment;
@@ -18,8 +19,6 @@ export function Side({ moment, way }: SideProps) {
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   const [festival] = activeEvents(content, { now: services.clock.now(), tz: services.clock.tz() });
-  /** Finished ones that wait for their present. */
-  const presents = allQuests(player).filter(questDone).length;
   // after the first walk something for the grown-up lies there
   const letter = moment === 'asleep' && player.trail.outings > 0 && !player.flags['seen:envelope'];
   return (
@@ -34,7 +33,7 @@ export function Side({ moment, way }: SideProps) {
         <Round
           icon="quests"
           label={t('home.side.quests')}
-          badge={presents}
+          badge={presentsOf(player)}
           onPress={() => nav.push('quests')}
           testID="quests"
         />

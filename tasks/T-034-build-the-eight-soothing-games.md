@@ -97,11 +97,13 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** the rules of all eight games (`src/games/models/`, numbers in `numbers.ts`), tested with a perfect hand, with nobody, and with small mistakes (`test/games/`). `test/games/robots.ts` plays every game; e2e uses the same models.
+**Works:** the rules of all eight games (`src/games/models/`, numbers in `numbers.ts`), tested with a perfect hand, with nobody, and with small mistakes (`test/games/`; `robots.ts` plays every game). The frame that all of them
+share (`Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`), the texts, the gallery page `games/<id>`. **To be played for real:** big-breaths, warm-heart, tippy-tap.
 
-**Missing:** everything that can be seen: `Frame.tsx`, the eight components, texts, the gallery page, `e2e/games.spec.ts`. Until then `SoothingGame.tsx` is the stand-in with one button.
+**Missing:** night-lights, copycat, lullaby, statue, tickle-bubbles (they play big-breaths until they are there: the table `GAMES` in `SoothingGame.tsx`), and `e2e/games.spec.ts`.
 
-**Next step:** `Frame.tsx` with the clock on the UI thread, then big-breaths with its page in the gallery.
+**Next step:** `toys/NightLights.tsx`: a dark blue veil that gets lighter with every lantern, seven shapes of lanterns on sagging strings, `shown()` and `hint()` of `models/row.ts` say which one is lit, "Show me again" at the bottom.
+Then copycat, which has the same rules. `e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
@@ -115,3 +117,11 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - **night-lights, B:** never the same lantern twice in a row, nobody could see that it was two. **copycat:** never three times the same move
 - **Show me again** takes no time from the game and shows only what is left
 - **tickle-bubbles:** exactly one of every five has a cold, never the first of them: so no game begins with a sneeze and no two come in a row
+- **The joy at the end** is timed by the same ticks and only comes when something has worked (score above 0). There is no timer anywhere, so a game that is taken away early calls nothing
+- **A small light for every step** is lit as soon as the step was worth anything. How bright would show the score, and that is never shown
+- **big-breaths:** arrow and word hang on the lantern, not on the pad: a thumb covers the pad. **"That is enough"** sits under Wick's bubble on the side of the thumb, far away from everything that is played with
+- **warm-heart:** the level line climbs faster at first than the warmth (the tip of a heart is thin), otherwise the first five seconds of rubbing showed nothing
+- **tippy-tap and tickle-bubbles** play their big-button way in calm motion as well (`calmIsBig`): nothing closes in and nothing flies. Normal, big and calm of the other six differ only in what moves
+- **tippy-tap:** the small lights are sewn on the mat. Around it they were a second ring next to the rope that closes
+- **Screen readers** get the main toy of every game as one button with `activate`. There is no way to detect one in the browser, so this is always there and nothing else changes
+- **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round

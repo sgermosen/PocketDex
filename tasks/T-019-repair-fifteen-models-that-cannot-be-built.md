@@ -36,7 +36,7 @@ nobody has looked at all of them: 263 warnings name covered eyes, floating parts
 
 ## Done when
 - [ ] `npm run assets` ends without an error and makes the sounds too
-- [ ] Every creature was looked at from the front and from the side
+- [x] Every creature was looked at from the front and from the side
 - [ ] No warning about a covered face is left
 
 ## Where it stands

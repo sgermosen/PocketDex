@@ -14,6 +14,8 @@ const CUSHIONS = ['#ffb02e', '#e4574c', '#5fb7e8'] as const;
 /** Long enough to see who it is, short enough that the Mist stays a secret. */
 const PEEK_MS = 1_200;
 const HELP_AFTER_MS = 5_000;
+/** Points. */
+const INWARDS = 16;
 
 export interface FriendsToChooseProps {
   /** Was touched last. */
@@ -78,6 +80,7 @@ export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProp
                   species={species}
                   turn={i}
                   width={each}
+                  inwards={((content.starters.length - 1) / 2 - i) * INWARDS}
                   colour={CUSHIONS[i % CUSHIONS.length]!}
                   peeks={peeks === id}
                   known={known.includes(id)}

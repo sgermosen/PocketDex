@@ -15,6 +15,7 @@ import {
   feel,
   GoalPatch,
   hush,
+  Icon,
   iconOr,
   inSentences,
   Page,
@@ -24,6 +25,7 @@ import {
   rewardOf,
   ScreenHeader,
   SPACE,
+  TOUCH_BIG,
   useText,
   useTheme,
   Wick,
@@ -53,15 +55,16 @@ export function QuestsScreen() {
   const guide = useGuide();
   const [moment, setMoment] = useState<'one' | 'full' | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** What hangs there from the beginning comes in with the sheet, only what is new turns over. */
-  const hung = useRef(false);
+  /** What hangs there from the beginning comes in with the sheet. Only what is put up later turns over. */
+  const [hung, setHung] = useState(false);
 
   const { show } = guide;
   useEffect(() => {
-    hung.current = true;
-    timer.current = setTimeout(() => show(nextOne()), ARRIVED_MS);
+    setHung(true);
+    timer.current = setTimeout(() => show(eyesOn()), ARRIVED_MS);
     return () => {
       clearTimeout(timer.current);
+      setHung(false);
       setMoment(null);
       hush();
     };
@@ -81,7 +84,7 @@ export function QuestsScreen() {
     timer.current = setTimeout(
       () => {
         setMoment(null);
-        show(nextOne());
+        show(eyesOn());
       },
       full ? FULL_MS : MOMENT_MS,
     );
@@ -120,11 +123,11 @@ export function QuestsScreen() {
       return (
         <Animated.View
           key={`${quest.id} ${done}`}
+          ref={guide.card(quest.id)}
           layout={GLIDE}
-          {...(hung.current
+          {...(hung
             ? { entering: calm || done ? FadeIn.duration(DURATION.normal) : FlipInEasyX.duration(DURATION.scene) }
             : {})}
-          onLayout={guide.place(quest.id)}
           style={quest.tier === 'together' && !done && styles.forTwo}
         >
           <QuestCard entry={entry} onCollect={() => collect(entry)} onSwap={() => void swap(entry)} />
@@ -153,68 +156,72 @@ export function QuestsScreen() {
               testID="collect"
             />
           ) : moment ? (
-            // stays for the moment, so that nothing slides away while a button is sewn on
-            <Button label={t('common.button.done')} icon="sign-check" size="big" wide disabled />
+            // keeps the place for as long as a button is sewn on: nothing slides away under the eyes
+            <View style={styles.did}>
+              <Icon name="sign-check" size={34} color={colours.good} />
+              <Words kind="buttonBig" color="good">
+                {t('common.button.done')}
+              </Words>
+            </View>
           ) : null}
         </>
       }
     >
-      <ScrollView
-        {...guide.props}
-        style={styles.list}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader title={t('home.side.quests')} icon="quests" onBack={nav.back} backSign="close" />
-        {board.finished ? null : (
-          <Words color="soft" align="center">
-            {t('quests.waiting')}
-          </Words>
-        )}
-        {cards(board.own)}
-        {cards(board.pair)}
-        {board.finished ? (
-          <Animated.View layout={GLIDE} style={styles.finished}>
-            <Wick size={64} />
-            <Words kind="strong" style={styles.words}>
-              {t('quests.allDone')}
+      <View ref={guide.window} collapsable={false} style={styles.list}>
+        <ScrollView {...guide.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <ScreenHeader title={t('home.side.quests')} icon="quests" onBack={nav.back} backSign="close" />
+          {board.finished ? null : (
+            <Words color="soft" align="center">
+              {t('quests.waiting')}
             </Words>
-          </Animated.View>
-        ) : null}
-        {board.family.length ? (
-          <Animated.View layout={GLIDE} style={styles.heading}>
-            <Words kind="heading">{t('quests.family')}</Words>
-          </Animated.View>
-        ) : null}
-        {cards(board.family)}
-        {board.family.length && nav.has('family') ? (
-          <Button
-            label={t('quests.table')}
-            icon="tab-family"
-            kind="quiet"
-            onPress={() => nav.reset('family')}
-            testID="family"
-          />
-        ) : null}
-        {festival && nav.has('festival') ? (
-          <Rows>
-            <Row
-              icon={iconOr(festival.theme.icon, 'sun')}
-              title={festival.name}
-              onPress={() => nav.push('festival')}
-              testID="festival"
+          )}
+          {cards(board.own)}
+          {cards(board.pair)}
+          {board.finished ? (
+            <Animated.View ref={guide.card(FINISHED)} layout={GLIDE} style={styles.finished}>
+              <Wick size={64} />
+              <Words kind="strong" style={styles.words}>
+                {t('quests.allDone')}
+              </Words>
+            </Animated.View>
+          ) : null}
+          {board.family.length ? (
+            <Animated.View layout={GLIDE} style={styles.heading}>
+              <Words kind="heading">{t('quests.family')}</Words>
+            </Animated.View>
+          ) : null}
+          {cards(board.family)}
+          {board.family.length && nav.has('family') ? (
+            <Button
+              label={t('quests.table')}
+              icon="tab-family"
+              kind="quiet"
+              onPress={() => nav.reset('family')}
+              testID="family"
             />
-          </Rows>
-        ) : null}
-      </ScrollView>
+          ) : null}
+          {festival && nav.has('festival') ? (
+            <Rows>
+              <Row
+                icon={iconOr(festival.theme.icon, 'sun')}
+                title={festival.name}
+                onPress={() => nav.push('festival')}
+                testID="festival"
+              />
+            </Rows>
+          ) : null}
+        </ScrollView>
+      </View>
     </Page>
   );
 }
 
-/** The one that rings now. In a timer the state of the last drawing is too old. */
-function nextOne(): string | undefined {
+const FINISHED = 'finished';
+/** What wants to be seen now: the next one that rings, or the good end. In a timer the state of the last drawing is too old. */
+function eyesOn(): string | undefined {
   const { player, content } = useGame.getState();
-  return boardOf(player, content).next?.quest.id;
+  const { next, finished } = boardOf(player, content);
+  return next?.quest.id ?? (finished ? FINISHED : undefined);
 }
 
 const styles = StyleSheet.create({
@@ -241,6 +248,13 @@ const styles = StyleSheet.create({
   },
   forTwo: { marginTop: SPACE.small },
   heading: { marginTop: SPACE.small },
+  did: {
+    minHeight: TOUCH_BIG,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.small,
+  },
   finished: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal, padding: SPACE.medium },
   words: { flex: 1 },
 });

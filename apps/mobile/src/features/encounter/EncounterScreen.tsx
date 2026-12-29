@@ -215,7 +215,7 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
           beat === 'card' && scene.friend ? <FriendCard species={species} friend={scene.friend} onTalk={talk} /> : null
         }
         footer={footer}
-        testID={`encounter-${beat}`}
+        testID={`beat-${beat}`}
       >
         <Middle onRoom={setRoom} />
         {beat === 'meet' || beat === 'answer' ? (

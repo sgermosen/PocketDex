@@ -17,6 +17,7 @@ export function addJobs({ base, jobs, outbox, settlement, farewell, families, se
     { name: 'seeds', everyMs: 3 * HOUR, run: () => prepareSeeds(base) },
     { name: 'metrics', everyMs: 10 * MINUTE, run: () => rollUpMetrics(base) },
     { name: 'deletions', everyMs: HOUR, run: () => farewell.deleteDue() },
+    { name: 'unconfirmed', everyMs: HOUR, run: () => farewell.forgetUnconfirmed() },
     { name: 'inactive families', everyMs: DAY, run: () => farewell.deleteInactive() },
     { name: 'data keys', everyMs: HOUR, run: () => sealAgain(base, sealedColumns) },
   );

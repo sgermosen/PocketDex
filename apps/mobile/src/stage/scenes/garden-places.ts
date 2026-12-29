@@ -1,23 +1,36 @@
 /** Where everybody and everything stands in the garden. Metres: x to the right, z towards the viewer. Pure. */
 import { hash01 } from '@game/core';
 import type { Pose2 } from '../actors/pilot.ts';
+import { clamp } from '../math.ts';
 
 export interface Point {
   x: number;
   z: number;
 }
+/** Something on the lawn that nobody walks through. `wide` = from its middle to its edge. */
+export interface Thing extends Point {
+  wide: number;
+}
+/** Everything that has another place when the family owns one more pot: friends stand in the gaps between the pots, not behind them. */
+export interface Garden {
+  /** Side by side in front, in the middle. */
+  pots: readonly Pose2[];
+  /** Places for friends, the best ones first: in the middle, close to us. */
+  spots: readonly Pose2[];
+  /** From here the buddy says hello. */
+  greeting: Pose2;
+  things: readonly Thing[];
+}
+
 /** 0 up to 1, always the same for the same words. */
 const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
+export const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** Pots stand in front, one to four of them, side by side in the middle. */
-export const POT = { z: 1.95, apart: 0.95, rim: 0.43, half: 0.31 } as const;
-export const potPlace = (i: number, count: number): Pose2 => ({
-  x: (i - (count - 1) / 2) * POT.apart,
-  z: POT.z,
-  yaw: 0,
-});
+/** `earth` = height of the earth in the pot, `rim` = height of its edge. */
+export const POT = { z: 1.95, half: 0.31, earth: 0.4, rim: 0.43 } as const;
+const MOST_POTS = 4;
 
-/** The ways to other things stand behind everybody. Metres; `half` of the width. */
+/** The ways to other things stand behind everybody. `half` of the width. */
 export const DOORS = {
   shop: { x: -1.38, z: -2.95, yaw: 12, height: 1.72, half: 0.76, radius: 0.75 },
   wardrobe: { x: 0.04, z: -3.2, yaw: 0, height: 1.38, half: 0.62, radius: 0.58 },
@@ -25,48 +38,91 @@ export const DOORS = {
 } as const;
 export type Door = keyof typeof DOORS;
 
-/** Rows from the front to the back. Whoever stands in a row looks through the gaps of the row before it. */
-const ROWS: ReadonlyArray<readonly [z: number, xs: readonly number[]]> = [
-  [0.35, [0, -0.95, 0.95, -1.82, 1.82]],
-  [-0.45, [-0.48, 0.48, -1.4, 1.4]],
-  [-1.2, [0, -0.95, 0.95, -1.86, 1.86]],
-  [-1.95, [-0.48, 0.48, -1.42, 1.42]],
+export const BLANKET: Pose2 = { x: -1.72, z: 0.9, yaw: 14 };
+export const BASKET: Pose2 & Thing = { x: -1.3, z: 1.18, yaw: 24, wide: 0.2 };
+export const BALL: Pose2 & Thing = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17 };
+export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
+  { x: -2.05, z: 1.74, yaw: 20, wide: 0.2, size: 1 },
+  { x: 2.06, z: 1.66, yaw: 160, wide: 0.18, size: 0.9 },
+  { x: -2.36, z: -1.02, yaw: 80, wide: 0.18, size: 0.9 },
+  { x: 2.38, z: -1.08, yaw: 210, wide: 0.2, size: 1 },
+  { x: -0.6, z: -2.72, yaw: 10, wide: 0.17, size: 0.85 },
+  { x: 0.7, z: -2.74, yaw: 190, wide: 0.16, size: 0.8 },
 ];
-const HEARTH = { x: 0, z: ROWS[0]![0] };
-/** Closer to us than all the others: the picnic blanket, and the grass where the ball lies. */
-const LOUNGE: readonly Point[] = [
-  { x: -1.42, z: 1.12 },
-  { x: 1.42, z: 1.12 },
-];
+
+type Row = readonly [z: number, xs: readonly number[]];
+/** On the blanket, and beside the ball. */
+const LOUNGE: Row = [0.9, [-1.84, 1.84]];
+/** Rows from the front to the back. Whoever stands in a row looks through the gaps of the row before it, and the first row through the gaps of the pots. */
+const ROWS: Record<'odd' | 'even', readonly Row[]> = {
+  odd: [
+    [0.2, [-0.48, 0.48, -1.34, 1.34]],
+    [-0.55, [0, -0.92, 0.92, -1.84, 1.84]],
+    [-1.3, [-0.48, 0.48, -1.42, 1.42]],
+    [-2, [0, -0.97, 0.97, -1.95, 1.95]],
+    LOUNGE,
+  ],
+  even: [
+    [0.2, [0, -0.93, 0.93]],
+    [-0.55, [-0.48, 0.48, -1.42, 1.42]],
+    [-1.3, [0, -0.95, 0.95, -1.88, 1.88]],
+    [-2, [-0.5, 0.5, -1.47, 1.47, -2.2, 2.2]],
+    LOUNGE,
+  ],
+};
 /** A meadow is no parade: everybody stands a little beside the line. */
 const SLOPPY = 0.07;
+const GREETING_Z = 1;
 
-/** Places for friends, the best ones first: in the middle, close to us. */
-export const SPOTS: readonly Pose2[] = [
-  ...ROWS.flatMap(([z, xs]) => xs.map((x) => ({ x, z }))).sort(
-    (a, b) => Math.hypot(a.x, a.z - HEARTH.z) - Math.hypot(b.x, b.z - HEARTH.z),
-  ),
-  ...LOUNGE,
-].map(({ x, z }, i) => ({
-  x: x + (i ? (luck('x', i) - 0.5) * 2 * SLOPPY : 0),
-  z: z + (i ? (luck('z', i) - 0.5) * 2 * SLOPPY : 0),
-  yaw: -x * 9 + (luck('look', i) - 0.5) * 30,
-}));
-/** The buddy stands here: right in front of us. */
+function layOut(count: number): Garden {
+  const rows = count % 2 ? ROWS.odd : ROWS.even;
+  const apart = count === MOST_POTS ? 0.86 : 0.95;
+  const front: Point = { x: count % 2 ? 0.48 : 0, z: rows[0]![0] };
+  const distance = (spot: Point): number =>
+    spot.x === front.x && spot.z === front.z ? -1 : away(spot, { x: 0, z: front.z });
+  const pots = Array.from({ length: count }, (_, i): Pose2 => ({ x: (i - (count - 1) / 2) * apart, z: POT.z, yaw: 0 }));
+  return {
+    pots,
+    spots: rows
+      .flatMap(([z, xs]) => xs.map((x): Point => ({ x, z })))
+      .sort((a, b) => distance(a) - distance(b))
+      .map(({ x, z }, i) => ({
+        x: x + (i ? (luck('x', i) - 0.5) * 2 * SLOPPY : 0),
+        z: z + (i ? (luck('z', i) - 0.5) * 2 * SLOPPY : 0),
+        yaw: -x * 9 + (luck('look', i) - 0.5) * 30,
+      })),
+    greeting: { x: front.x, z: GREETING_Z, yaw: 0 },
+    things: [...pots.map(({ x, z }) => ({ x, z, wide: POT.half })), BASKET, BALL, ...MUSHROOMS],
+  };
+}
+const GARDENS = Array.from({ length: MOST_POTS + 1 }, (_, count) => layOut(count));
+export const gardenWith = (pots: number): Garden => GARDENS[clamp(pots, 0, MOST_POTS)]!;
+
+/** Right in front of us, in the middle of everybody: the buddy lives here. */
 export const FRONT = 0;
 /** A few places stay free, otherwise nobody could go anywhere. */
-export const MOST_FRIENDS = SPOTS.length - 4;
-/** Between two pots, where somebody can greet us from close by. */
-export const greetingPlace = (pots: number): Pose2 => ({ x: pots % 2 ? POT.apart / 2 : 0, z: 1.14, yaw: 0 });
+export const MOST_FRIENDS = 16;
 
-/** The oldest friends stand together in the middle, and the family grows from there. */
-const ROOM = 4;
+/** Two friends are farther apart when they stand side by side than one behind the other: that is how we see them. */
+const seenApart = (a: Point, b: Point): number => Math.hypot((a.x - b.x) / 0.65, (a.z - b.z) / 0.95);
+/** So many of the best places may be chosen: a small family stands together, a big one uses the whole meadow. */
+const choice = (friends: number): number => 6 + friends * 2;
+
+/** The free place with the most room around it. */
+function roomiest({ spots }: Garden, taken: ReadonlySet<number>, uid: string): number {
+  const others = [...taken].map((spot) => spots[spot]!);
+  const room = (i: number): number =>
+    Math.min(...others.map((other) => seenApart(spots[i]!, other))) + luck('place', uid, i) * 0.2;
+  const free = spots.map((_, i) => i).filter((i) => !taken.has(i));
+  return free.slice(0, Math.max(1, choice(taken.size) - taken.size)).sort((a, b) => room(b) - room(a))[0]!;
+}
 
 /**
- * Spot of everybody, as a number in SPOTS. Whoever has one already (`before`) keeps it. The front belongs to the buddy, or to the
- * oldest friend. The others have a favourite place, and take the next free one when somebody stands there.
+ * Spot of everybody, as a number in `garden.spots`. Whoever has one already (`before`) keeps it. The front belongs to the buddy, or to
+ * the oldest friend.
  */
 export function placesFor(
+  garden: Garden,
   uids: readonly string[],
   buddy?: string | null,
   before: ReadonlyMap<string, number> = new Map(),
@@ -83,28 +139,20 @@ export function placesFor(
   }
   const first = buddy && uids.includes(buddy) ? buddy : uids[0];
   if (first !== undefined && !places.has(first) && !taken.has(FRONT)) stand(first, FRONT);
-  for (const [i, uid] of uids.entries()) {
-    if (places.has(uid) || taken.size >= SPOTS.length) continue;
-    let spot = Math.floor(luck('place', uid) * Math.min(SPOTS.length, i + ROOM));
-    while (taken.has(spot)) spot = (spot + 1) % SPOTS.length;
-    stand(uid, spot);
-  }
+  for (const uid of uids)
+    if (!places.has(uid) && taken.size < garden.spots.length) stand(uid, roomiest(garden, taken, uid));
   return places;
 }
 
-/** How close the straight way from a to b comes to somebody. */
-export function gapOf(a: Point, b: Point, other: Point): number {
-  const [dx, dz] = [b.x - a.x, b.z - a.z];
-  const t = Math.min(1, Math.max(0, ((other.x - a.x) * dx + (other.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-  return Math.hypot(a.x + dx * t - other.x, a.z + dz * t - other.z);
-}
-/** Just outside of the lawn on both sides: whoever comes to visit appears here, and whoever moves away goes there. */
-const GATES: readonly Point[] = [-1, 1].flatMap((side) => [0.75, -0.05, -0.9, -1.7].map((z) => ({ x: side * 3.7, z })));
-
-/** The gate with the freest way to this place. */
-export function gateFor(place: Point, others: readonly Point[]): Point {
-  const score = (gate: Point): number =>
-    Math.min(0.7, ...others.map((other) => gapOf(gate, place, other))) -
-    Math.hypot(gate.x - place.x, gate.z - place.z) * 0.05;
-  return [...GATES].sort((a, b) => score(b) - score(a))[0]!;
+/** The family has one pot more: everybody takes the nearest of the new places. */
+export function closestPlaces({ spots }: Garden, stand: ReadonlyMap<string, Point>): Map<string, number> {
+  const places = new Map<string, number>();
+  const free = new Set(spots.keys());
+  for (const [uid, at] of stand) {
+    const [nearest] = [...free].sort((a, b) => away(spots[a]!, at) - away(spots[b]!, at));
+    if (nearest === undefined) break;
+    places.set(uid, nearest);
+    free.delete(nearest);
+  }
+  return places;
 }
