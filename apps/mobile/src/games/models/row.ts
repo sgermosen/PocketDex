@@ -42,6 +42,7 @@ export const hint = ({ showing, at, order, clean, waits }: Row): number | null =
   showing === null && at < order.length && (!clean || waits >= ROW.help) ? order[at]! : null;
 
 const rowModel = (begin: (spec: MiniGameSpec, rng: Rng, big: boolean) => Row): Model<Row, RowInput> => ({
+  beginsAtOnce: () => true,
   begin,
   advance: (state, ms) => {
     const s = ms / 1000;

@@ -16,24 +16,24 @@ for (const size of ['phone', 'small', 'tablet'] as const)
     await game.open({ size });
     await open(game);
     await game.settled();
-    await game.picture('tall', { languages: ['en'] });
+    await game.picture(`tall-${size}`, { languages: ['en'] });
 
     const list = game.page.getByTestId('many-friends');
     const box = (await list.boundingBox())!;
     const { height } = game.page.viewportSize()!;
-    // the list gets what is left below the handle and the title, and ends at the lower edge
+    // the list gets what is left below the handle and the title, down to the edge of the screen
     expect(box.height).toBeGreaterThan(height * 0.6);
-    expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(height);
+    expect(Math.round(box.y + box.height)).toBe(height);
     // rows are made while somebody scrolls
     await list.evaluate(async (one) => {
       for (let i = 0; i < 500 && !one.textContent?.includes('Friend number 300'); i++) {
-        one.scrollTo(0, one.scrollHeight);
+        one.scrollTop = one.scrollHeight;
         await new Promise((done) => setTimeout(done, 30));
       }
-      one.scrollTo(0, one.scrollHeight);
+      one.scrollTop = one.scrollHeight;
     });
     await expect(game.text('Friend number 300')).toBeInViewport({ ratio: 1 });
-    await game.picture('tall-end', { languages: ['en'] });
+    await game.picture(`tall-end-${size}`, { languages: ['en'] });
   });
 
 test('a tray closes with its handle and with every way back, and its screen is still there', async ({ game }) => {

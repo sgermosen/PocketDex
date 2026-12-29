@@ -55,7 +55,7 @@ for (const width of [390, 320])
     await title.evaluate((one) => one.scrollIntoView({ block: 'start' }));
     // a row is one thing for a screen reader: what to do, how far it is, and that it is done
     await expect(page.getByLabel('Help 2 Brumigos. 2 of 2. Done')).toBeVisible();
-    await expect(page.getByLabel(/^Walk 800\sm\. 450\sm of 800\sm$/)).toBeVisible();
+    await expect(page.getByLabel(/^Walk 800\sm\. 450\sm of 800\sm\.$/)).toBeVisible();
     await expect(page.getByLabel('Somebody is waiting for you')).toBeVisible();
     await game.picture(`goals-${width}`);
   });

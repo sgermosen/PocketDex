@@ -1,7 +1,21 @@
 import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { nav } from '../../../nav/index.ts';
-import { Button, Card, Icon, Page, Portrait, Row, Rows, Sheet, SPACE, Tag, Toggle, Words } from '../../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Icon,
+  LongList,
+  Page,
+  Portrait,
+  Row,
+  Rows,
+  Sheet,
+  SPACE,
+  Tag,
+  Toggle,
+  Words,
+} from '../../../ui/index.ts';
 import { RoomProvider } from '../../../ui/surfaces/room.ts';
 import { Sample } from './Block.tsx';
 import { friends } from './samples.ts';
@@ -9,20 +23,21 @@ import { friends } from './samples.ts';
 const IN_SHEET = { kind: 'sheet', top: 0, bottom: 0 } as const;
 const MANY = Array.from({ length: 300 }, (_, i) => i + 1);
 
+const Friend = ({ number, name }: { number: number; name: string }) => (
+  <Card style={styles.friend}>
+    <Portrait species={friends[number % friends.length]!} size={64} bare />
+    <Words kind="strong">{name}</Words>
+  </Card>
+);
+
 /** What features use: a sheet that belongs to one screen. A list of hundreds scrolls by itself and needs the whole height. */
 function ManyFriends({ params }: { params: { first: string } }) {
   return (
     <Page title={params.first} icon="tab-album" onBack={nav.back} backSign="close" scroll={false}>
-      <FlatList
+      <LongList
         data={MANY}
         keyExtractor={String}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <Card style={styles.friend}>
-            <Portrait species={friends[item % friends.length]!} size={64} bare />
-            <Words kind="strong">Friend number {item}</Words>
-          </Card>
-        )}
+        renderItem={({ item }) => <Friend number={item} name={`Friend number ${item}`} />}
         testID="many-friends"
       />
     </Page>
@@ -110,5 +125,4 @@ const styles = StyleSheet.create({
   friend: { flexDirection: 'row', gap: SPACE.normal, alignItems: 'center' },
   words: { flex: 1, gap: SPACE.small },
   group: { gap: SPACE.small },
-  list: { gap: SPACE.small, paddingBottom: SPACE.large },
 });

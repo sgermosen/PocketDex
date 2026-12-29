@@ -3,7 +3,7 @@ import type { GameContent, Grant, Objective } from '@game/core';
 import { BALANCE, DEFAULT_LIVE, targetOf } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
-import { pictureOf, progressOf, rewardOf, sentenceOf } from '../../src/ui/game/goal.ts';
+import { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from '../../src/ui/game/goal.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 
 const LANGUAGES = ['en', 'es', 'es-MX'] as const;
@@ -190,6 +190,13 @@ describe('the progress of a goal', () => {
     expect(progressOf({ kind: 'walk', meters: 2200 }, 1290, es).text.replaceAll('\u00a0', ' ')).toBe(
       '1,2 km de 2,2 km',
     );
+  });
+
+  it('is said in whole sentences, each with one full stop', () => {
+    expect(inSentences(['Thirsty Shoes', 'Visit 2 wishing wells.', '1 of 2', undefined])).toBe(
+      'Thirsty Shoes. Visit 2 wishing wells. 1 of 2.',
+    );
+    expect(inSentences([undefined, 'What Does It Need?', '3 of 3', 'Done'])).toBe('What Does It Need? 3 of 3. Done.');
   });
 });
 

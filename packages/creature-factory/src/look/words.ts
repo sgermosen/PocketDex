@@ -219,9 +219,9 @@ export const PLACE: Arguments = {
   at: maybe.numbers('[x, y, z]; with "on" measured from the socket, +y away from the skin'),
   rot: maybe.numbers('[nod, turn, roll] in degrees'),
   scale: maybe.size('number or [x, y, z]'),
-  mirror: maybe.flag('builds a second one on the other side; the ids become idR and idL'),
+  mirror: maybe.flag('builds a second one on the other side of its group; the ids become idR and idL'),
   bone: maybe.text(
-    '"head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part',
+    '"head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part; the end of a "chain" of 2 is "tail_1"',
   ),
   move: maybe.move('[kind, amount, times per second, phase, axis], see "Movement"'),
   joint: maybe.flag('can be posed and turned, but does not move by itself'),

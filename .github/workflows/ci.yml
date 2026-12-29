@@ -31,6 +31,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm test
+      - run: npm run looks:check
       - run: npm run content:check
       # what the next account needs in order to continue: who has which task, and how far it is
       - run: npm run tasks -- check

@@ -5,11 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: tools
-status: taken
-since: 2026-12-29 23:03
-by: 2026-12-29-a
+status: done
 needs: []
-files: [packages/creature-factory/src/node/check.ts (new), packages/creature-factory/src/node/card.ts (new), packages/creature-factory/test/card.test.ts (new), packages/creature-factory/src/page/product.ts (new), packages/creature-factory/test/check.test.ts, packages/creature-factory/src/cli.ts, packages/creature-factory/src/node/preview.ts, packages/creature-factory/src/node/examine.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/src/node/species.ts, packages/creature-factory/src/page/sheet.ts, packages/creature-factory/src/page/portrait.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/paint/color.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/rig/skeleton.ts, packages/creature-factory/src/look/words.ts, packages/creature-factory/STATUS.md, packages/creature-factory/package.json, packages/creature-factory/README.md, packages/content/looks/README.md, docs/guides/ADD_A_CREATURE.md, package.json]
+files: [packages/creature-factory/src/node/check.ts (new), packages/creature-factory/src/node/card.ts (new), packages/creature-factory/test/card.test.ts (new), packages/creature-factory/src/page/product.ts (new), packages/creature-factory/test/check.test.ts, packages/creature-factory/src/cli.ts, packages/creature-factory/src/node/preview.ts, packages/creature-factory/src/node/examine.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/src/node/species.ts, packages/creature-factory/src/page/sheet.ts, packages/creature-factory/src/page/portrait.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/paint/color.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/rig/skeleton.ts, packages/creature-factory/src/look/words.ts, packages/creature-factory/package.json, packages/creature-factory/README.md, packages/content/looks/README.md, docs/guides/ADD_A_CREATURE.md, package.json]
 verify: npx vitest run --project creature-factory
 ---
 
@@ -115,9 +113,15 @@ that alone break ten of the fifteen recipes. **Do steps 1 and 2 first and push t
 - An agent looks at the card in one glance: at most 1,536 pixels wide, letters at least 13 pixels high. No picture goes into git.
 
 ## Done when
-- [ ] `npm run looks:check` finds the same errors as `npm run assets:creatures` (except the size of files), and `-- leakaboo` answers within two seconds the second time
-- [ ] The cards of `leakaboo`, `yadapack` (two faces) and `teacup-boat`, `--near leakaboo` and `--globe cozy-hollow` were looked at, and every cell shows what its title says
-- [ ] New tests for the checker and for the three planning functions; the guides are right; `git status` stays clean after a preview without `--out`
+- [x] `npm run looks:check` finds the same errors as `npm run assets:creatures` (except the size of files), and `-- leakaboo` answers within two seconds the second time (0.5 s)
+- [x] The cards of `leakaboo`, `yadapack` (two faces) and `teacup-boat`, `--near leakaboo` and `--globe` were looked at, and every cell shows what its title says
+- [x] New tests for the checker and for the three planning functions; the guides are right; `git status` stays clean after a preview without `--out`
 
 ## Where it stands
-Just started.
+Steps 1 to 6 and 8 are finished. Step 7 (`--watch`) was left out on purpose: a card takes about seven seconds, and nobody waited for it.
+
+Found on the way and repaired in the factory: **`"mirror": true` inside a group mirrored at the middle of the world, not of the group.** The ears of `waithare` floated next to its head, `dandelawn` had half a pair of
+scissors in the air, `zippato` lost a loop of its laces. Now the middle of the group is the mirror (`mirrorOf` in `src/geometry/math.ts`, tests in `test/assemble.test.ts`); thirteen creatures changed, all of them were
+looked at. A part on a socket is mirrored at the middle of the creature as before, because the recipes that exist were drawn with that.
+
+The key of a model changed, so the next `npm run assets:creatures` builds everything again once (about four minutes). After that a change of the contact sheets does not do that any more.

@@ -1,0 +1,64 @@
+---
+id: T-118
+title: Let an old app say kindly that a newer one is waiting, before the first version goes out
+phase: 2
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-066, T-070, T-086]
+files: [packages/core/src/version.ts (new), packages/core/src/index.ts, packages/core/src/api.ts, packages/core/src/content-types.ts, packages/core/test/version.test.ts (new), packages/core/test/strange-input.test.ts, packages/content/src/live-check.ts (new), packages/content/test/live-check.test.ts (new), apps/server/src/http/errors.ts, apps/server/src/http/route.ts, apps/server/src/app.ts, apps/server/src/services/live-schema.ts (new), apps/server/test/http/versions.test.ts (new), apps/server/test/old-apps/* (new), apps/mobile/src/contracts/state.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/age.ts (new), apps/mobile/src/nav/newer.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/test/game-sync.test.ts, apps/admin/src/pages/live/live.tsx, apps/admin/src/pages/live/versions.tsx (new), apps/admin/src/live/diff.ts, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, e2e/newer.spec.ts (new), brand.json, apps/mobile/src/config.ts, .github/workflows/release.yml, docs/ARCHITECTURE.md, docs/DEPLOYMENT.md]
+verify: npx vitest run --project core version strange && npx vitest run --project server versions && npx vitest run --project mobile game-sync && npm run e2e -- newer
+parts: []
+---
+
+## Goal
+Every few weeks our server gets new creatures, rules and commands, but a family may keep its app for a year. Today nobody would notice: the server does not look at the version, the app does not know that it is old, and a friend from a globe that this app has never heard of lands in its album. The answer to that must be **in the very first version that strangers install**, because nobody can teach it to an app that is out already.
+
+## Read first
+- `apps/mobile/src/state/game/store.ts`: `talk`, `take`, `settle`, `takeLive`, `refreshLive`; `state/start.ts`: `news` (live settings at the start and once an hour)
+- `LiveConfig`, `DEFAULT_LIVE` in `packages/core/src/content-types.ts`; `apps/server/src/services/live.ts`; `openSession` in `apps/server/src/http/route.ts`
+- `migrate` in `packages/core/src/player.ts`; `examples()` in `packages/core/test/strange-input.test.ts`
+
+## What is there already
+- Every request carries `x-game-client: ios/1.2.0` (`HEADERS.client`, `services/assemble.ts`). The server only reads the word before the slash
+- `GET /v1/live` needs no session, so guests ask as well. The answer is `content.live` and is kept with the saved game, so it is known without a network, too
+- `LiveStore.use` fills fields that an older saved configuration does not have with `DEFAULT_LIVE`
+- The rules survive an unknown creature (`speciesById.get(id)?.…`), the screens were never tried with one. `migrate` runs on the **own** save, not on what the server sends
+- `BALANCE.trust.maxAgeMs`: moves that wait longer than **7 days** on a phone are refused. That is how long an app may wait
+- `whileSuspended: true` marks the routes that work for a paused family: own data, deletion, log out
+- `openOutside(url)` (T-066) asks for a grown-up and opens a page. `ask`, `tell` in `ui/surfaces/Dialog.tsx`
+- **Hole:** `release.yml` never sets `APP_VERSION`, so every release is called like `version` in `apps/mobile/package.json`, and the stores refuse the same number twice
+
+## The design
+| State | How the phone knows | What people see |
+|---|---|---|
+| **A newer one is there** | own version < `live.apps[platform].newest` | One quiet row in the grown-ups' room, *"Version 1.3 is in the store"*. No dot, no number, nothing for children |
+| **This one is too old** | own version < `oldest`; or the server answers `outdated`; or the server sends a player with a higher `schema` or with an id that this content does not know | The game **goes on** as without a network. Once per start Wick says it, and the row stands first in the grown-ups' room |
+
+Nobody is thrown out of a walk: a child in the park cannot install anything. Guests only ever see the first state.
+
+## Steps
+1. **`version.ts`** in core: `compareVersions('1.10.0', '1.9.2') > 0`, `clientOf(header): { platform, version } | null`. Three numbers, anything else counts as the newest (test builds are called `0.0.0`: they are never too old, write that into the test).
+2. **`LiveConfig.apps`**: `Partial<Record<DevicePlatform, { newest: string; oldest: string }>>`, `{}` in `DEFAULT_LIVE`. `liveSchema` and `checkLive` (T-086): real versions, `oldest` ≤ `newest`, and a **warning** when `oldest` grows: *"Phones with an older version stop saving to our server. Is the new one in both stores for two weeks?"*. `describeChanges` in `apps/admin/src/live/diff.ts` names it.
+3. **Server.** Error `outdated` (426) in `API_ERROR_CODES` and `TABLE`. `createRouter` gets `live`; in `openSession` a signed request of an app below `oldest` is refused, except where `whileSuspended` is set: rights do not depend on a version.
+4. **App.** Pure in `state/game/age.ts`: `foreign(content, state): boolean` (schema, creatures, seeds, realms, items, cosmetics, quests) and `ageOf(version, platform, live, foreign): 'fresh' | 'newer' | 'old'`. `take` and `settle` look at the state **before** they put it into the store; is it foreign, everything here stays as it is, `sync` becomes `'outdated'`, and nothing is sent any more until the app starts again. The queue stays saved. `GameStore['sync']` gets this value.
+5. **`nav/newer.ts`**: with `'old'` once per start, on the title or at home, never during an outing or an encounter: *"There is a newer Mirabrilla in the store. You can go on playing: what you find in the next seven days is kept on this phone. Show this to somebody big."* Buttons *Go on playing* (the big one) and *To the store* → `openOutside`. A row in `ParentsScreen` as in the table. The address comes from `brand.json` (`ios.storeUrl`, `android.storeUrl`, both empty until T-003); without an address there is no button.
+6. **Console**: tab *Versions* on the page Live: two numbers per platform, for editors.
+7. **Requests of old apps stay readable.** `apps/server/test/old-apps/<version>.json`: one example of every command (from `examples()`, exported) and of every body that the app sends, frozen with each release by `npm run old-apps -- 1.0.0`. The test parses all files with the schemas of today: a renamed field, a new field that is not optional or a removed command turns it red. Files older than 90 days after a newer release may go.
+8. **Version of the app** in one place, `apps/mobile/package.json`. `release.yml` in mode `send` refuses a number that a tag `app-v*` has already, and sets this tag at the end.
+9. **ARCHITECTURE** (a paragraph "Old apps") and **DEPLOYMENT 4**: first the server, then the app; the server understands apps for 90 days; when `newest` is changed (the new version really is in both stores) and when `oldest` (rarely, two weeks later).
+
+## Easy to get wrong
+- `outdated` is not an error of the network: no "try again" every five minutes, the battery would pay for it
+- After the update the waiting moves are sent as usual (`rev` and queue are still there). Test it: old app, 20 moves, `outdated`, a new store on the same saved game, everything is on the server
+- `newest` changes minutes after the store says "released", but not every phone sees the version at once: the row says *is in the store*, never *you must*
+- No countdown and no blame. Seven days are named because it is true and because a grown-up has to know it
+- A gift from a friend with a newer app is such an unknown id. It must not disappear: it waits on the server
+- Everything in the live settings is public. A version is no secret
+
+## Done when
+- [ ] The five ways into "too old" (number, 426, schema, unknown friend, unknown globe) each have a test, and in none of them a move or a friend gets lost
+- [ ] e2e with `g.stores.game.setState`: notice at the title, not during an outing; the row in the grown-ups' room; a guest child sees nothing but the notice. Pictures looked at in both languages
+- [ ] Rename a field of a command by hand: the test of step 7 turns red. Undo it
+- [ ] `npm run check` is green

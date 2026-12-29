@@ -39,6 +39,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test -c e2e/playwright.config.ts --trace off",
     "content:check": "tsx tools/content-check.ts",
+    "looks:check": "npm run -s check -w @game/creature-factory --",
     "simulate": "tsx tools/simulate.ts",
     "status": "node tools/status.mjs",
     "tasks": "node tools/tasks.mjs",
@@ -47,7 +48,7 @@
     "licences": "node tools/licences.mjs",
     "store:check": "tsx docs/store/check.ts",
     "privacy:check": "node apps/mobile/scripts/check-privacy.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run content:check && npm run tasks -- check"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run looks:check && npm run content:check && npm run tasks -- check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

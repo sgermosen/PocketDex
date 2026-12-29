@@ -40,3 +40,10 @@ nobody has looked at all of them: 263 warnings name covered eyes, floating parts
 - [ ] No warning about a covered face is left
 
 ## Where it stands
+All 346 recipes pass `npm run looks:check` (T-095), which is part of `npm run check` now. The fifteen broken ones can be built again; they and thirteen others that the repaired mirror has changed were looked at.
+All creatures were looked at from the front. Beyond the table above these were repaired: `slicely` hid its face behind the berry it offers, the tongue of `zippato` hung next to its mouth, the visor of `mossquire` was shut.
+
+Warnings about covered faces that are **meant that way**, so nobody has to look for them again: `waithare` (counts with its ears over its eyes and lifts them when it is happy), `siestory` (sleeps under its book),
+`spadoodle` (counts to twenty), `tiltoria` (icing over one eye), `bootswain`, `generostar`, `moondesto`, `shyberry`, `stirlock`, `foghankie`, `woolcano`, `fizzper` (a trunk, a leaf, a chimney or a scarf in front of the mouth).
+
+Missing: the complete `npm run assets`, once, after the builders of the walk are finished, because they use the pictures in `build/assets` right now.

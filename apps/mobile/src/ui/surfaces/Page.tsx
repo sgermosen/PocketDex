@@ -4,7 +4,7 @@ import type { IconName } from '../icons/names.ts';
 import { colours } from '../theme/colours.ts';
 import { Ink } from '../theme/theme.tsx';
 import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
-import { useCoversStage, useRoom } from './room.ts';
+import { BelowProvider, useCoversStage, useRoom } from './room.ts';
 import type { ScreenHeaderProps } from './ScreenHeader.tsx';
 import { ScreenHeader } from './ScreenHeader.tsx';
 
@@ -12,7 +12,7 @@ export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
   icon?: IconName;
   /** clear = the 3D picture stays visible behind the content; paper = a calm page (album, settings, grown-ups). */
   ground?: 'clear' | 'paper';
-  /** false for pages with their own list or gestures. A list needs the whole height: a full screen, or a sheet that is `tall`. */
+  /** false for pages with their own gestures or a <LongList>, which needs the whole height: a full screen, or a sheet that is `tall`. */
   scroll?: boolean;
   /** The one big next step. Stays at the bottom while the page scrolls. */
   footer?: React.ReactNode;
@@ -39,6 +39,7 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       {children}
     </View>
   );
+  const air = footer ? SPACE.small : bottom;
   const content = scroll ? (
     <ScrollView
       style={grows ? styles.fill : styles.shrink}
@@ -49,14 +50,8 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       {body}
     </ScrollView>
   ) : (
-    <View
-      style={[
-        grows ? styles.fill : styles.shrink,
-        styles.content,
-        { paddingTop: top, paddingBottom: footer ? SPACE.small : bottom },
-      ]}
-    >
-      {body}
+    <View style={[grows ? styles.fill : styles.shrink, styles.content, { paddingTop: top, paddingBottom: air }]}>
+      <BelowProvider value={sheet && !footer ? air + insets.bottom : air}>{body}</BelowProvider>
     </View>
   );
   return (

@@ -15,7 +15,7 @@ import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
 import type { Met } from './goal.ts';
-import { pictureOf, progressOf, rewardOf, sentenceOf } from './goal.ts';
+import { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from './goal.ts';
 import { Portrait } from './Portrait.tsx';
 import { ProgressRibbon } from './ProgressRibbon.tsx';
 
@@ -95,13 +95,12 @@ export function GoalRow({ goal, have, content, quiet = false, title, words, styl
   const { met, share, done, text } = progressOf(goal, have, t);
   const { need, metres } = pictureOf(goal, content);
   const sentence = words ?? sentenceOf(goal, content, t);
-  const spoken = [title, sentence, text, met ? t('common.button.done') : undefined];
   return (
     <View
       style={[styles.row, style]}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={spoken.filter((part) => part !== undefined).join('. ')}
+      accessibilityLabel={inSentences([title, sentence, text, met ? t('common.button.done') : undefined])}
     >
       <GoalPatch goal={goal} content={content} met={met} quiet={quiet} size={quiet ? 48 : 64} />
       <View style={styles.words}>

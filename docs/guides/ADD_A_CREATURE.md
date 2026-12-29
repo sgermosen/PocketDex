@@ -51,14 +51,17 @@ Create `packages/content/looks/creatures/<id>.json`. The recipe language, all pa
 [`packages/content/looks/README.md`](../../packages/content/looks/README.md). Then look at it:
 
 ```bash
-npm run preview -w @game/creature-factory -- <id>
+npm run looks:check -- <id>                                # what is wrong, in a second
+npm run preview -w @game/creature-factory -- <id> --card   # build/preview/<id>.png: all sides, all faces, movements, small, in the Mist
+npm run preview -w @game/creature-factory -- <id> --near   # between its family and its neighbours in the album
 ```
 
-Look from the front, the side and as a silhouette. Compare with the art checklist in that README.
+Compare the pictures with section 14 of that README.
 
 ## 4. Check
 
 ```bash
+npm run looks:check        # all recipes, compared with each other
 npm run content:check      # words, lengths, links, missing models
 npm run assets             # builds the GLB and the sticker
 npm test -- --project content
@@ -68,5 +71,5 @@ npm test -- --project content
 
 - [ ] A child and a grown-up both react to the text
 - [ ] The silhouette cannot be mistaken for somebody else's character ([originality checklist](../STORY_BIBLE.md#9-originality-checklist-every-creature-every-pull-request))
-- [ ] `content:check` has no errors
+- [ ] `looks:check` and `content:check` have no errors
 - [ ] A picture of the creature is in the pull request

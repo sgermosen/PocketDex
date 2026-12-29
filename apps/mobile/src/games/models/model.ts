@@ -7,6 +7,8 @@ export interface Timed {
 }
 
 export interface Model<State extends Timed, Input> {
+  /** There is something to look at first, so the clock does not wait for a touch. */
+  beginsAtOnce?(big: boolean): boolean;
   /** big = with buttons instead of gestures. It adds a way to play, the gesture still counts. */
   begin(spec: MiniGameSpec, rng: Rng, big: boolean): State;
   advance(state: State, ms: number): State;

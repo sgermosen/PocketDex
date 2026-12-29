@@ -35,6 +35,7 @@ const scare = (state: Statue): Statue =>
   state.mood === 'hides' ? state : { ...state, mood: 'ducks', waits: STATUE.back };
 
 export const statue: Model<Statue, StatueInput> = {
+  beginsAtOnce: (big) => big,
   begin: ({ seconds, steps, tolerance }, _rng, big) => {
     const peek = (seconds * STATUE.peeks) / steps;
     return {

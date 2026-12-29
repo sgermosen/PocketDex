@@ -12,12 +12,19 @@ walk, sleep, talk and wave. You never draw a polygon and you never animate a fra
 | `briefs/` | one paragraph per creature: read yours first | the globe or the festival |
 
 ```bash
-# front view of up to 12 recipes on one sheet, with name, numbers and warnings
-npm run preview -w @game/creature-factory -- flaplet,snoozle --out /tmp/look.png
+npm run looks:check -- flaplet                              # what is wrong, in a second and without a picture
+npm run preview -w @game/creature-factory -- flaplet --card  # everything that has to be judged in one picture
+npm run preview -w @game/creature-factory -- flaplet --near  # between its family and its neighbours in the album
+npm run preview -w @game/creature-factory -- --globe cozy-hollow   # everybody who is finished there
+# up to 12 recipes from the front on one sheet, with name, numbers and warnings
+npm run preview -w @game/creature-factory -- flaplet,snoozle
 #   --angles   front, from the left, side, back, from above
 #   --clips    key moments of all animations
 #   --size 512 larger pictures
+#   --out /tmp/look.png   somewhere else than build/preview/<first id>.png
 ```
+
+The first call on a new computer takes half a minute, because it learns the outlines of all the others.
 
 `flaplet` finds `creatures/flaplet.json`. The path of any other file works, too. The picture shows the exported file, exactly what the phone gets.
 
@@ -142,7 +149,8 @@ This is the complete recipe:
 - **x** goes to the right *of the picture*, **y** up, **z** towards the viewer. The ground is `y = 0`. Everything stands on it.
 - A body is about **1 unit wide and 1 unit high**. In the end the figure is scaled to its height in the game, so only proportions count.
 - `rot` is `[nod, turn, roll]` in degrees: *nod* + = the top comes towards you, *turn* + = the front turns to the right, *roll* + = the top tilts to the left.
-- With `"mirror": true` a part is built on the right and copied to the left. The ids get a letter: `earR` is on the right side of the picture, `earL` on the left.
+- With `"mirror": true` a part is built on the right and copied to the left. The ids get a letter: `earR` is on the right side of the picture, `earL` on the left. Inside a group the middle of the
+  group is the mirror, so the ears of a head that stands aside stay on that head. A part on a socket (`on`) is always mirrored at the middle of the creature.
 - The order of `parts` matters: a part can only sit on something **above** it in the list. Body first, then muzzle and other big shapes, then what it wears, then limbs.
 
 ## 4. Bodies
@@ -153,7 +161,7 @@ Start with one of these. The part called `"id": "body"` is the one that kit part
 |---|---|
 | Round, soft: fruit, animals, pebbles, cushions | `ball` with `r: [x, y, z]` and `sq` (2 = ball, 3 = pebble, 5 = soft box) |
 | Anything a potter could turn: mug, bottle, bell, lamp, candle, bean, egg, bauble | `lathe` with a profile. **The best shape for bodies** |
-| Flat things with a front: bread, book, cassette, leaf, star, clock, kite | `slab` with an outline |
+| Flat things with a front: bread, book, cassette, leaf, star, clock, kite | `slab` with an outline. Own corners must all be visible from the middle of the shape, or it folds over |
 | Long things that bend: snake, slide, banana, snail neck, sock | `tube` with a path |
 | Fluffy masses: wool, cloud, foam, broccoli | `fluff` |
 | Two parts, head and torso | the head is `"id": "body"`, below it a second shape with `"id": "torso"`: arms, scarves and tails then grow on the torso |
@@ -194,7 +202,7 @@ Let parts **sink into each other by 0.02 to 0.05**. A gap of a hair looks broken
 
 ## 6. Colour
 
-The palette gives letters to colours; everything else refers to them. That is how a festival version changes in one line.
+The palette gives letters to colours; everything else refers to them. That is how a festival version changes in one line. It always needs `a` and `b`: many kit parts use them when you name no colour.
 
 | Write | Means |
 |---|---|
@@ -315,12 +323,12 @@ sits on the head), **packs** touch the back with their front side, **lanterns** 
 ## 14. Before you hand it in
 
 - [ ] The brief is there: the idea, the feeling, the funny detail
-- [ ] `--angles`: nothing hovers, nothing pokes through, the back is not empty
-- [ ] `--clips`: happy looks happy, misted shows the feeling, nothing flies off
-- [ ] On one sheet with its family and its neighbours in the album: different outlines, different colours, one hand
+- [ ] `--card`, all round: nothing hovers, nothing pokes through, the back is not empty, and you know who it is when it is small or only a shape in the Mist
+- [ ] `--card`, faces and moments: six different feelings, happy looks happy, misted shows the feeling, nothing flies off
+- [ ] `--near`: next to its family and its neighbours in the album different outlines, different colours, one hand
 - [ ] No red, no orange that you cannot explain
 - [ ] `memory` says in one sentence what a grown-up should feel
-- [ ] `npm run content:check` has nothing to say about it
+- [ ] `npm run looks:check -- <id>` says `ok`, and you know the reason for every warning that is left
 - [ ] The file is tidy: one part per line (`npm run tidy -w @game/creature-factory -- <id>` does it for you)
 
 ---
@@ -492,8 +500,8 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `at` | numbers | [x, y, z]; with "on" measured from the socket, +y away from the skin |
 | `rot` | numbers | [nod, turn, roll] in degrees |
 | `scale` | number or list | number or [x, y, z] |
-| `mirror` | true / false | builds a second one on the other side; the ids become idR and idL |
-| `bone` | word | "head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part |
+| `mirror` | true / false | builds a second one on the other side of its group; the ids become idR and idL |
+| `bone` | word | "head", "body", "root" (stands still, like feet), "ground" (rugs, puddles) or the id of a moving part; the end of a "chain" of 2 is "tail_1" |
 | `move` | movement | [kind, amount, times per second, phase, axis], see "Movement" |
 | `joint` | true / false | can be posed and turned, but does not move by itself |
 | `pivot` | numbers | point it turns around, measured in the part |

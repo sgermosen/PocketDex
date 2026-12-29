@@ -1,0 +1,160 @@
+/** The stories of the globes: on a screen of their own, and at the campfire when one was earned on the way. */
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+import { goToStage } from './support/journey.ts';
+
+/** Touches the picture, far away from every button. A bubble that is still being written is finished first. */
+async function touchTheStory(game: Game): Promise<void> {
+  await game.page.mouse.click(game.page.viewportSize()!.width / 2, 200);
+  await game.page.waitForTimeout(80);
+}
+/** Waits for this bubble and lets it finish. */
+async function hear(game: Game, words: RegExp): Promise<void> {
+  await expect(game.page.getByTestId('story').getByText(words)).toBeVisible();
+  await touchTheStory(game);
+}
+
+test('the first globe tells how it begins, from the first bubble to the last', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', realm: 'cozy-hollow' }));
+  await hear(game, /This is the Hollow/);
+  expect((await game.state()).player.realms['cozy-hollow']?.introSeen).toBe(true);
+  await game.picture('nana', { also: ['small', 'tablet'] });
+  await touchTheStory(game);
+  await hear(game, /It is so foggy/);
+  await game.picture('wick', { also: ['small'] });
+  await touchTheStory(game);
+  await hear(game, /Five minutes ago/);
+  await game.picture('hurry', { also: ['small', 'tablet'] });
+  await touchTheStory(game);
+  await hear(game, /That was my grandson/);
+  await touchTheStory(game);
+  await game.at('globe');
+});
+
+test('nobody has to listen to the end', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ch-04' }));
+  await expect(game.text('Pyjama Pals')).toBeVisible();
+  await game.tap('Skip');
+  await game.at('globe');
+  expect((await game.state()).player.flags['seen:intro:cozy-hollow']).toBe(4);
+});
+
+test('a stage without a story opens nothing', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ch-05' }));
+  await game.at('globe');
+  await expect(game.page.getByTestId('story')).toHaveCount(0);
+});
+
+test('very large letters on the smallest phone: the longest bubble scrolls, and the way on stays where it is', async ({
+  game,
+}) => {
+  await game.open({ age: 'adult', size: 'small' });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.page.addStyleTag({
+    content: '[data-testid=story] [aria-live] { font-size: 30px !important; line-height: 42px !important }',
+  });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
+  await hear(game, /Tiene una historia para cada foto/);
+  const [title, words, onward] = await Promise.all(
+    [
+      game.text('Todos los nombres menos el suyo'),
+      game.page.getByTestId('story').getByText(/Tiene una historia/),
+      game.page.getByTestId('story-next'),
+    ].map((one) => one.boundingBox()),
+  );
+  expect(words!.y, 'the text begins below the title').toBeGreaterThan(title!.y + title!.height);
+  expect(onward!.y + onward!.height).toBeLessThanOrEqual(568);
+  await game.picture('large-letters', { languages: ['es'] });
+});
+
+/** A walk with a grown-up that ends at the fire. */
+async function walkToTheFire(game: Game): Promise<void> {
+  await game.do(async (g) => {
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    await g.walk(320, 45);
+    g.nav.push('campfire');
+  });
+  await expect(game.text('Our steps')).toBeVisible();
+}
+const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
+async function nextCard(game: Game): Promise<void> {
+  await game.tap('Next');
+  await game.page.waitForTimeout(600);
+}
+
+test('a small story is told at the fire, once', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await goToStage(game, 'ch-03', { done: true });
+  await walkToTheFire(game);
+  await expect(cards(game)).toHaveAttribute('aria-label', '1 of 5');
+  await nextCard(game);
+  await nextCard(game);
+  const told = async () => (await game.state()).player.flags['seen:outro:cozy-hollow:stages'];
+  expect(await told(), 'nobody has seen it yet').toBeUndefined();
+  await nextCard(game);
+  await expect(game.text('A story for tonight')).toBeVisible();
+  await expect(game.text(/A dream seed! It opens when/)).toBeVisible();
+  await expect(game.control('And then?')).toHaveCount(0);
+  expect(await told()).toBe(3);
+  await game.picture('fire-one-bubble', { also: ['small', 'tablet'] });
+  await nextCard(game);
+  await expect(game.text('Thank you')).toBeVisible();
+  await game.tap('Home');
+  await expect(game.control(/Good night, phone/)).toBeVisible();
+
+  await game.do((g) => g.nav.reset('globe'));
+  await game.at('globe');
+  await walkToTheFire(game);
+  await expect(cards(game)).toHaveAttribute('aria-label', '1 of 4');
+});
+
+test('the end of a globe is told at the fire, and the fire is still there afterwards', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await goToStage(game, 'ch-12', { done: true });
+  await game.do((g) => g.befriend('snoozle'));
+  await walkToTheFire(game);
+  await nextCard(game);
+  await nextCard(game);
+  await nextCard(game);
+  await expect(game.text(/This patch is the first day of school/)).toBeVisible();
+  await game.picture('fire-long-story', { also: ['small', 'tablet'] });
+  expect((await game.state()).player.flags['seen:outro:cozy-hollow']).toBeUndefined();
+
+  await game.tap('And then?');
+  await game.at('story');
+  expect((await game.state()).player.flags['seen:outro:cozy-hollow']).toBe(1);
+  await hear(game, /This patch is the first day of school/);
+  await game.picture('guardian', { also: ['small', 'tablet'] });
+  await touchTheStory(game);
+  await hear(game, /My blue pyjamas/);
+  await touchTheStory(game);
+  await hear(game, /He forgot one of his watches/);
+  await touchTheStory(game);
+  await hear(game, /One globe is bright again/);
+  await touchTheStory(game);
+  await game.at('campfire');
+
+  // back on the same card, and all the others are what they were
+  await expect(cards(game)).toHaveAttribute('aria-label', '4 of 5');
+  await expect(game.control('And then?')).toBeInViewport();
+  await nextCard(game);
+  await expect(game.text('Thank you')).toBeInViewport();
+  for (let i = 0; i < 4; i++) {
+    await game.tap('Back');
+    await game.page.waitForTimeout(600);
+  }
+  await expect(game.text('Our steps')).toBeInViewport();
+  await expect(game.text(/320/)).toBeInViewport();
+  expect((await game.state()).player.trail.outings, 'the walk has ended once').toBe(1);
+  await game.tap('Home');
+  await expect(game.control(/Good night, phone/)).toBeVisible();
+
+  await game.do((g) => g.nav.reset('globe'));
+  await game.at('globe');
+  await walkToTheFire(game);
+  await expect(cards(game)).toHaveAttribute('aria-label', '1 of 4');
+});
