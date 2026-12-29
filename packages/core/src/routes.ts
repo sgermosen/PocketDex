@@ -138,10 +138,12 @@ export interface ApiRoutes {
   'POST /v1/player/import': { body: ImportRequest; reply: PlayerResponse };
 
   // ---------------------------------------------------------------- friends, gifts, trades
-  'GET /v1/friends': { reply: FriendInfo[] };
+  /** The family first, then everybody else. player: a grown-up looks at the friends of an own child. */
+  'GET /v1/friends': { query: { player?: string }; reply: FriendInfo[] };
   'POST /v1/friends': { body: { code: string }; reply: FriendInfo };
   'POST /v1/friends/:id/accept': { reply: FriendInfo };
-  'DELETE /v1/friends/:id': { reply: Ok };
+  /** No thank you, taking back and ending are the same. player: a grown-up does it for an own child. */
+  'DELETE /v1/friends/:id': { query: { player?: string }; reply: Ok };
   'GET /v1/gifts': { reply: GiftInfo[] };
   /** item: one treat from the own bag. Without it only the picture message is sent. */
   'POST /v1/gifts': { body: { to: string; emote: EmoteId; item?: ItemId }; reply: Ok };
@@ -194,9 +196,10 @@ export interface ApiRoutes {
     body: { email: string; role: AdminRole };
     reply: { member: StaffMember; oneTimePassword: string };
   };
+  /** newPassword: the old one was forgotten. The answer has a one-time password, and the authenticator app stays linked. */
   'PATCH /admin/api/staff/:id': {
-    body: { role?: AdminRole; disabled?: boolean; resetOtp?: boolean };
-    reply: StaffMember;
+    body: { role?: AdminRole; disabled?: boolean; resetOtp?: boolean; newPassword?: boolean };
+    reply: StaffMember & { oneTimePassword?: string };
   };
   'POST /admin/api/password': { body: { current: string; next: string }; reply: Ok };
   'GET /admin/api/assets': { reply: AssetManifest };

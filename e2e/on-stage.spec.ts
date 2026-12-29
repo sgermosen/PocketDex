@@ -30,6 +30,10 @@ test('the picture keeps its place under everything that the shell can show', asy
   await game.settled();
   const middle = await boxOf(game, 'frame-middle');
   expect(middle.height).toBeGreaterThanOrEqual(90);
+  // what is drawn instead of the picture fits into it
+  const drawing = await boxOf(game, 'frame-instead');
+  expect(drawing.y).toBeGreaterThan(middle.y);
+  expect(drawing.y + drawing.height).toBeLessThan(middle.y + middle.height);
   await game.picture('everything', { also: ['phone', 'tablet'] });
 });
 
@@ -56,7 +60,7 @@ test('the buttons change their side for left-handed people, and a note comes in 
 test('a finger in the free middle reaches the 3D picture, on the panel it does not', async ({ game }) => {
   await game.open({ size: 'phone', stage: true });
   await open(game, 'frame/long');
-  await game.settled();
+  expect(await game.do((g) => g.stage(40_000)), 'the scene should be ready').toBe(true);
   const touched = (id: string) =>
     game.page.evaluate((wanted) => {
       const box = document.querySelector(`[data-testid="${wanted}"]`)!.getBoundingClientRect();

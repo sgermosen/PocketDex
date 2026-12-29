@@ -270,7 +270,14 @@ export const BALANCE = {
     strollLightShare: 0.5,
     togetherPerDay: 5,
     tradesPerDay: 5,
+    /** One of them to the same person. */
     giftsPerDay: 5,
+    /** Friends of one player. Requests to which this player has said yes count as well. */
+    friendsMax: 60,
+    /** Own requests that still wait for somebody. A child asks people it knows, not everybody. */
+    friendRequestsOpen: 5,
+    /** How often a player may ask the same person in a week. A no stays a no for a while. */
+    friendAsksPerWeek: 3,
     /** Fastest movement that counts, metres per second. */
     maxSpeedMs: 4.2,
     campfiresPerDay: 3,

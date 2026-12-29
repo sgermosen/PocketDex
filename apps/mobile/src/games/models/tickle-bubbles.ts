@@ -53,6 +53,7 @@ function guests(rng: Rng): Array<Pick<Bubble, 'x' | 'cold'>> {
 }
 
 export const tickleBubbles: Model<Bubbles, BubbleInput> = {
+  calmIsBig: true,
   begin: ({ seconds, steps, speed }, rng, big) => {
     const life = (big ? BUBBLES.stays : BUBBLES.rise) / speed;
     // in fixed places only so many can be popped as can come

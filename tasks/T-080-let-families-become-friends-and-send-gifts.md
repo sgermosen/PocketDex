@@ -98,4 +98,14 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-Just started.
+**Works:** nothing yet, the contract is being written. **Next step:** step 1, then the two migrations, then `services/approvals.ts`.
+
+**Decisions** (each with its reason):
+- `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.
+- A request that waits for the grown-ups of the other side is invisible in every way: no entry, no notice, `accept` says `notFound`, `DELETE` leaves it alone. Who is told `friend` is decided by comparing what each side saw before and after.
+- Requests of a player whom the support team has paused rest as well: no entry, no question to a grown-up. They come back when the pause is over.
+- `friendsMax` counts every request in which this player has said yes, finished or not. Counting only finished ones would let 64 through, and every other way of counting would tell somebody that a stranger waits.
+- A full list or five open requests are noticed *before* the ask of the week is counted, otherwise three tries with a full list would lock out a real friend for a week.
+- The counter "who asked whom" holds a keyed hash of the pair, not the two ids: it has no foreign key and would outlive a deleted child by up to a week.
+- The question to the grown-up does not say whether the other one plays as a child or as a grown-up: anybody can lie about it, so it would give false safety, and the privacy notice promises that nothing more than name, figure and level is shown.
+- Emergency switch: `CLOSED_PATHS=/v1/friends /v1/friends/*` at the front door like for gifts (docs/DEPLOYMENT.md section 8), so no flag in the live configuration.

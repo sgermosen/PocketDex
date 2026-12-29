@@ -26,6 +26,7 @@ export function ringAt(time: number, gap: number, closes: number, steps: number)
 }
 
 export const tippyTap: Model<Taps, 'tap'> = {
+  calmIsBig: true,
   begin: ({ seconds, steps, speed, tolerance }, _rng, big) => {
     const wider = tolerance * (big ? TAPS.wider : 1);
     return {

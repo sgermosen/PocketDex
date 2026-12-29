@@ -56,8 +56,8 @@ questions asked.
 2. **Daylight.** 25 active minutes by default (parents: 15-60). The sky of the globe moves with it. Five minutes before the end the
    sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once.
 3. **Sunset.** Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
-4. **Campfire.** Recap with pictures, one question to talk about, a small thank-you, and a big **Home** button. An outing that was
-   forgotten ends by itself after three hours, campfire included.
+4. **Campfire.** Recap with pictures, one question to talk about, the newest piece of the story if nobody has heard it yet, a small thank-you, and
+   a big **Home** button. An outing that was forgotten ends by itself after three hours, campfire included.
 5. The **Family Trail** adds one stone for every outing. It never goes backwards and says nothing about days without one.
 
 For children, outdoor play sleeps during quiet hours (20:00-07:00 by default; grown-ups start without them) and after the daily minutes (60 by default).

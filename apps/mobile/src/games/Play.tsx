@@ -60,13 +60,13 @@ export function Play<State extends Timed, Input>({
   say,
 }: PlayProps<State, Input>) {
   const little = useGame(({ player }) => player.profile.helper === 'little');
-  const { bigButtons } = useTheme();
+  const { bigButtons, calm } = useTheme();
   const [round] = useState(() =>
     startRound({
       model,
       spec,
       rng: new Rng(seed ?? hash32(creature, services.clock.now())),
-      big: bigButtons || little,
+      big: bigButtons || little || (calm && model.calmIsBig === true),
     }),
   );
   const clock = useClock(round);

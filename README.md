@@ -11,6 +11,8 @@
 - **Honest to parents:** no ads, no paid luck, no countdowns, no streaks, no strangers, and no position ever leaves the phone.
 - **Native** for iOS and Android with ARKit and ARCore. Open source, MIT.
 
+**State:** in development, not in any store. `npm run status` counts what is there and what is missing.
+
 ## Start here
 
 | You are | Read |
@@ -22,11 +24,15 @@
 
 ## Run it on your computer
 
+You need Node 22.12 or newer, ffmpeg and a Chromium (`npx playwright install chromium`). No account and no key.
+
 ```bash
 npm ci
-npm run assets   # builds the 3D models and sounds
-npm run dev      # server, admin console and app harness; no account or key needed
+npm run assets   # builds the 3D models and sounds, about five minutes the first time
+npm run dev      # the whole game on your computer
 ```
+
+The app is at http://localhost:8081 (the tab at the left edge has buttons to walk, to wait and to pay), the console at http://localhost:5173, the server at http://localhost:8787/healthz.
 
 ## Licence
 

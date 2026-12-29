@@ -82,7 +82,11 @@ export function Frame({ first }: { first?: string | undefined }) {
               testID="frame-next"
             />
           }
-          instead={<Portrait species={friend} size={120} />}
+          instead={
+            <View testID="frame-instead">
+              <Portrait species={friend} size={200} />
+            </View>
+          }
         >
           <View style={styles.middle} pointerEvents="none" testID="frame-middle" />
         </OnStage>

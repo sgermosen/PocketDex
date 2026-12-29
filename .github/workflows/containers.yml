@@ -11,6 +11,7 @@ on:
       - apps/server/**
       - packages/core/**
       - packages/content/**
+      - packages/i18n/**
       - infra/**
       - docs/legal/**
       - docs/DEPLOYMENT.md

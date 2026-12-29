@@ -23,8 +23,12 @@ import { readSignature } from './signature.ts';
  */
 export type Access = 'public' | 'player' | 'adult' | 'proof';
 
-/** Access rule of another area, for example the admin console. Returns its own kind of session or throws. */
-export type Guard<S> = (signed: SignedRequest, network: string) => Promise<S>;
+/**
+ * Access rule of another area, for example the admin console. Returns its own kind of session or throws. It is told
+ * which route it stands in front of, so that nobody has to repeat, and get wrong, what this route needs.
+ */
+export type Guard<S extends { id: string }> = (signed: SignedRequest, network: string, route: RouteId) => Promise<S>;
+type AnyGuard = Guard<{ id: string }>;
 
 export type SessionOf<A> = A extends 'public' ? null : A extends Guard<infer S> ? S : PlayerSession;
 
@@ -32,6 +36,12 @@ export interface Limit extends Allowance {
   /** device: the phone of the session, or `deviceId` in the body of a public route. */
   by: 'session' | 'family' | 'device' | 'network';
 }
+/** What there is to count behind each kind of access. */
+const COUNTABLE: Record<'public' | 'guard' | 'player', ReadonlyArray<Limit['by']>> = {
+  public: ['network', 'device'],
+  guard: ['network', 'session'],
+  player: ['network', 'device', 'session', 'family'],
+};
 
 export interface Call<R extends RouteId, A> {
   body: RouteBody<R>;
@@ -51,7 +61,7 @@ type QueryOf<R extends RouteId> = [RouteQuery<R>] extends [undefined]
   ? { query?: undefined }
   : { query: z.ZodType<RouteQuery<R>> };
 
-export type RouteOptions<R extends RouteId, A extends Access | Guard<unknown>> = BodyOf<R> &
+export type RouteOptions<R extends RouteId, A extends Access | AnyGuard> = BodyOf<R> &
   QueryOf<R> & {
     access: A;
     /** Without a schema every parameter called 'id' must be a UUID. */
@@ -67,7 +77,7 @@ export type RouteOptions<R extends RouteId, A extends Access | Guard<unknown>> =
   };
 
 export interface Router {
-  route<R extends RouteId, A extends Access | Guard<unknown>>(id: R, options: RouteOptions<R, A>): void;
+  route<R extends RouteId, A extends Access | AnyGuard>(id: R, options: RouteOptions<R, A>): void;
   /** Routes that exist so far. */
   readonly registered: ReadonlySet<RouteId>;
 }
@@ -103,13 +113,17 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
 
   return {
     registered,
-    route<R extends RouteId, A extends Access | Guard<unknown>>(id: R, options: RouteOptions<R, A>) {
+    route<R extends RouteId, A extends Access | AnyGuard>(id: R, options: RouteOptions<R, A>) {
       const [method, url] = id.split(' ') as [string, string];
       const needsProof = proofRoutes.has(id);
-      const access: Access | Guard<unknown> = options.access;
+      const access: Access | AnyGuard = options.access;
+      const kind = typeof access === 'function' ? 'guard' : access === 'public' ? 'public' : 'player';
       if (access === 'proof' && !needsProof)
         throw new Error(`${id} is not in PROOF_ROUTES, so the app would not send a proof`);
-      if (needsProof && access === 'public') throw new Error(`${id} needs a session`);
+      if (needsProof && kind !== 'player') throw new Error(`${id} needs the session of a player`);
+      // otherwise it would find nothing to count and be skipped without a word
+      for (const { by } of options.limits ?? [])
+        if (!COUNTABLE[kind].includes(by)) throw new Error(`${id} has no ${by} that a limit could count`);
       registered.add(id);
 
       app.route({
@@ -119,9 +133,11 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
         async handler(request, reply) {
           const network = shortAddress(request.ip);
           let player: Awaited<ReturnType<typeof openSession>> | null = null;
-          let session: unknown = null;
-          if (typeof access === 'function') session = await access(readSignature(request), network);
-          else if (access !== 'public') {
+          let session: { id: string } | null = null;
+          if (typeof access === 'function') {
+            session = await access(readSignature(request), network, id);
+            limiter.take(`all:session:${session.id}`, GENERAL.session);
+          } else if (access !== 'public') {
             player = await openSession(access, readSignature(request), options.whileSuspended ?? false);
             session = player.session;
           }
@@ -130,7 +146,7 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
             const deviceId = (request.body as { deviceId?: unknown } | null | undefined)?.deviceId;
             const key = {
               network,
-              session: player?.session.id,
+              session: session?.id,
               family: player?.session.familyId,
               device: player?.session.device.id ?? (typeof deviceId === 'string' ? deviceId : undefined),
             }[by];

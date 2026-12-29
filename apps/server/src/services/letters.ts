@@ -79,6 +79,36 @@ export const leavingMail = letter<{ deleteAfter: number }>({
   }),
 });
 
+/** The day has come and nothing is left. `family`: the last grown-up has left, otherwise the others play on. */
+export const goneMail = letter<{ family: boolean }>({
+  en: ({ family }) => ({
+    subject: family ? 'Everything is deleted' : 'Your access is deleted',
+    body: [
+      ...(family
+        ? ['We have deleted your family account today: profiles, creatures, albums and this address.']
+        : [
+            'We have deleted your own access today: your profile, your creatures, your album and this address.',
+            'The others in your family keep everything.',
+          ]),
+      'The encrypted safety copies forget it within 14 days. Bills stay as long as the tax law wants, without any link to you.',
+      'You are welcome at any time.',
+    ],
+  }),
+  es: ({ family }) => ({
+    subject: family ? 'Todo está borrado' : 'Tu acceso está borrado',
+    body: [
+      ...(family
+        ? ['Hoy hemos borrado tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección.']
+        : [
+            'Hoy hemos borrado tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.',
+            'Las demás personas de tu familia lo conservan todo.',
+          ]),
+      'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo.',
+      'Puedes volver cuando quieras.',
+    ],
+  }),
+});
+
 /** Somebody tried to register with an address that has an account. Usually the owner, who forgot about it. */
 export const knownAddressMail = letter<Record<string, never>>({
   en: () => ({

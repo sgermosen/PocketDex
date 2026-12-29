@@ -1,15 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
-import { useFrameCallback, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { playFx, TrailDust } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
-import { SPRING, useText, useTheme } from '../../ui/index.ts';
+import { SPRING, useText } from '../../ui/index.ts';
 import { FeltHeart, ROOM } from '../drawings/FeltHeart.tsx';
 import type { Warmth, WarmthInput } from '../models/warm-heart.ts';
 import { HEART } from '../numbers.ts';
 import type { ToysProps } from '../Play.tsx';
+import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
 import type { Spot } from '../room.ts';
@@ -25,7 +26,6 @@ const WOOL = 0.34;
 export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
   const { store, big } = round;
   const t = useText();
-  const { calm } = useTheme();
   const { hands, scale, origin } = room;
   const size = Math.round(180 * scale);
   const at: Spot = hands.middle;
@@ -33,14 +33,10 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
   const warmth = useSharedValue(0);
   const lean = useSharedValue<Spot>({ x: 0, y: 0 });
   const press = useSharedValue(0);
-  const time = useSharedValue(0);
+  const time = useAmbient();
   const finger = useSharedValue<Spot | null>(null);
   const last = useSharedValue<Spot>(at);
   const rubbed = useSharedValue(0);
-  useFrameCallback(({ timeSincePreviousFrame }) => {
-    'worklet';
-    if (!calm) time.value += Math.min(50, timeSincePreviousFrame ?? 16) / 1000;
-  });
 
   const wool = useRef(-WOOL);
   useEffect(() => {

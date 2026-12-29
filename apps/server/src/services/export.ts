@@ -32,8 +32,8 @@ export class Export {
     const { db, clock } = this.base;
     const account = await this.accounts.account(db, session.playerId);
     const info = await this.families.info(db, session.familyId);
-    const [dates] = await db.query<{ verified_at: number | null; terms_at: number }>(
-      'SELECT verified_at, terms_at FROM accounts WHERE player_id = $1',
+    const [dates] = await db.query<{ verified_at: number | null; verify_sent_at: number | null; terms_at: number }>(
+      'SELECT verified_at, verify_sent_at, terms_at FROM accounts WHERE player_id = $1',
       [session.playerId],
     );
     const [family] = await db.query<{
@@ -71,6 +71,7 @@ export class Export {
         email: account.email,
         emailVerified: account.verified,
         emailVerifiedAt: iso(dates!.verified_at),
+        confirmationSentAt: iso(dates!.verify_sent_at),
         termsAcceptedAt: iso(dates!.terms_at),
         createdAt: iso(account.createdAt),
         locale: account.locale,

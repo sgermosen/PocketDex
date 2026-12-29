@@ -7,6 +7,8 @@ export interface Timed {
 }
 
 export interface Model<State extends Timed, Input> {
+  /** Calm motion plays it like big buttons do: nothing flies and nothing closes in. */
+  calmIsBig?: boolean;
   /** There is something to look at first, so the clock does not wait for a touch. */
   beginsAtOnce?(big: boolean): boolean;
   /** big = with buttons instead of gestures. It adds a way to play, the gesture still counts. */

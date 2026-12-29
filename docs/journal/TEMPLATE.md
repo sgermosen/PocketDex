@@ -13,4 +13,4 @@ What works now that did not work before. What is half done, and in which files.
 - T-000: what is missing and what was in the way.
 
 ## Next
-1. The very next step, with its file or command.
+1. T-000: the very next step, with its file or command. The tasks named here are offered first to the next one.

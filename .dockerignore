@@ -14,6 +14,7 @@
 !apps/admin
 !packages/core
 !packages/content
+!packages/i18n
 !infra/docker
 
 # built with `npm run assets`: models and pictures that the server hands out

@@ -8,6 +8,7 @@ import { Card } from '../ui/surfaces/Card.tsx';
 import { useRoom } from '../ui/surfaces/room.ts';
 import type { ScreenHeaderProps } from '../ui/surfaces/ScreenHeader.tsx';
 import { ScreenHeader } from '../ui/surfaces/ScreenHeader.tsx';
+import { SoftEdges, useEdges } from '../ui/surfaces/SoftEdges.tsx';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
 import { useStage, useStageMissing } from './hooks.ts';
@@ -23,7 +24,7 @@ export interface OnStageProps extends Partial<ScreenHeaderProps> {
   panel?: React.ReactNode;
   /** The one big next step, below the panel. Also for everything that brings its own ground. */
   footer?: React.ReactNode;
-  /** Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>. */
+  /** Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>. Gets smaller by itself when the middle is low. */
   instead?: React.ReactNode;
   /** Toys over the free middle: a ribbon to draw, faces to choose. */
   children?: React.ReactNode;
@@ -68,6 +69,7 @@ export function OnStage({
     panel: panel ? size.panel : 0,
     foot: footer ? size.foot : 0,
   });
+  const { above, below, scrolls } = useEdges();
   useStage(scene, { covers });
   useNotesBelow(under ? room.top + size.head : 0);
 
@@ -80,11 +82,7 @@ export function OnStage({
         </View>
       ) : null}
       <View style={styles.free} pointerEvents="box-none">
-        {missing && instead ? (
-          <View style={styles.instead} pointerEvents="none">
-            {instead}
-          </View>
-        ) : null}
+        {missing && instead ? <Instead>{instead}</Instead> : null}
         {children}
         {side ? (
           <View style={[styles.side, leftHanded ? styles.left : styles.right]} pointerEvents="box-none">
@@ -95,14 +93,18 @@ export function OnStage({
       {panel ? (
         <View style={styles.part} onLayout={measure('panel')} pointerEvents="box-none">
           <Card style={styles.card}>
-            <ScrollView
-              style={{ maxHeight: panelMost }}
-              contentContainerStyle={styles.panel}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-            >
-              {panel}
-            </ScrollView>
+            <View style={styles.window}>
+              <ScrollView
+                style={{ maxHeight: panelMost - 2 * SEAM }}
+                contentContainerStyle={styles.panel}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                {...scrolls}
+              >
+                {panel}
+              </ScrollView>
+              <SoftEdges above={above} below={below} inset={SEAM} />
+            </View>
           </Card>
         </View>
       ) : null}
@@ -115,6 +117,29 @@ export function OnStage({
   );
 }
 
+/** Small phones have the lowest middle, and they are the ones without a 3D picture. */
+function Instead({ children }: { children: React.ReactNode }) {
+  const [room, setRoom] = useState<number | null>(null);
+  const [own, setOwn] = useState<number | null>(null);
+  const share = own && room ? Math.min(1, Math.max(0.2, (room - 2 * SPACE.small) / own)) : 1;
+  return (
+    <View
+      style={styles.instead}
+      pointerEvents="none"
+      onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+    >
+      <View
+        style={{ opacity: own === null || room === null ? 0 : 1, transform: [{ scale: share }] }}
+        onLayout={({ nativeEvent }) => setOwn(nativeEvent.layout.height)}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
+
+/** Just inside of the sewn edge: no line of text runs across the thread. */
+const SEAM = 9;
 /** Three columns are room enough for all buttons that a small phone can hold. */
 const SIDE_WIDTH = TOUCH * 3 + SPACE.small * 2;
 
@@ -141,5 +166,6 @@ const styles = StyleSheet.create({
   right: { right: SPACE.normal, flexWrap: 'wrap-reverse' },
   left: { left: SPACE.normal, flexWrap: 'wrap' },
   card: { padding: 0 },
-  panel: { padding: SPACE.normal, gap: SPACE.small },
+  window: { marginVertical: SEAM },
+  panel: { paddingHorizontal: SPACE.normal, paddingVertical: SPACE.normal - SEAM, gap: SPACE.small },
 });

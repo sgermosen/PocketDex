@@ -20,7 +20,8 @@ Look at every component and effect first: `npm run dev`, open http://localhost:8
 `apps/mobile/src/features/<name>/` holds `index.ts` (which screens there are and how they open), one file per screen, and beside them modules without React for everything that can be wrong. The tests of these modules are in
 `apps/mobile/test/features/<name>.test.ts`, the flow in the real app is `e2e/<name>.spec.ts`, the words are `packages/i18n/src/en/<area>.ts` and `es/<area>.ts`.
 
-A feature may import `ui`, `nav`, `state`, `services`, `stage`, `fx`, `contracts`, `@game/core` and `@game/i18n`. Never another feature: `nav.push('species', { id })`. Never `@game/content`: the
+A feature may import `ui`, `nav`, `state`, `services`, `stage`, `fx`, `contracts`, `@game/core` and `@game/i18n`, and the two folders that several features share: `meet` (the question about the
+feeling, the table with the charms, the ribbon) and `games` (the soothing games). Never another feature: `nav.push('species', { id })`. Never `@game/content`: the
 content of the player, in the right language, is `useGame((g) => g.content)`. This is a small version of the bag; the real one has its own task.
 
 ```ts
@@ -175,7 +176,7 @@ From `../../ui/index.ts`, if nothing else is said:
 | An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |
 | A sound | `services.audio.play('sticker-press')`. Loop: `const loop = services.audio.loop('ribbon-draw'); loop.set({ rate: 1.2 }); loop.stop()`. Ids: `packages/sound-factory/src/ids.ts` |
 | A tick in the hand | `services.haptics.play('tick')`, `'soft' 'light' 'medium' 'success' 'warning'`; `const stop = services.haptics.heartbeat(onBeat?)`, a beat every 0.91 seconds |
-| A voice | `<Speaker>` and `<StoryPlayer>` read aloud by themselves when the family wants it. Else `say({ text, who?, language: useTheme().language })`, and `useEffect(() => hush, [])` |
+| A voice | `<Speaker>` and `<StoryPlayer>` read aloud by themselves when the family wants it. Else `const stop = say({ text, who?, language: useTheme().language })`, and `stop()` when the screen goes. It stops only this line: the next screen is speaking by then, so never `hush()` in a cleanup |
 | A celebration | `playFx('confetti', { at?: { x, y }, tints? })` from `../../fx/index.ts`; also `'burst' 'hearts' 'puffs'`. In the 3D picture: section 8 |
 | A reward that flies | `flyRewards([{ icon: 'light', amount: 5, to: 'light' }], from?)`; a place to land: `useFlightTarget('bag')` |
 
@@ -340,7 +341,7 @@ How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
 
 - `useTheme()` knows the wishes of the person: `calm` (nothing shakes, flies in or moves by itself), `leftHanded` (what is at the right edge goes to the left), `bigButtons` (every gesture also works with buttons),
   `readAloud` (story lines speak by themselves), `grownUp`, `language`. Effects and components of the kit follow them already; everything that you draw has to.
-- Every control has a name and is at least 56 points big. Own ones: `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A card with picture, name and number is one `accessible` view with one sentence as its label.
+- Every control has a name and is at least 56 points big, `TOUCH` (the machine complains only below 44, the smallest that both systems allow). Own ones: `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A card with picture, name and number is one `accessible` view with one sentence as its label.
 - Something important changes by itself: `AccessibilityInfo.announceForAccessibility(text)` in the handler; `accessibilityLiveRegion="polite"` alone works only on Android. `toast` does it by itself.
 - Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`.
 - Never colour alone, never sound alone. A child who cannot read finishes every flow: picture first, then the word.

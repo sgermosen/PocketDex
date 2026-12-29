@@ -26,12 +26,12 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
   const { heading } = useRoom();
   const t = useText();
   const look = titleLook(title);
-  // empty corners keep a short title in the middle; a long one needs their room
+  // empty corners keep a short title in the middle. They give way when it needs their room
   const corners = look.lines === 1;
   return (
     <View style={styles.row}>
       {onBack || corners ? (
-        <View style={styles.side}>
+        <View style={[styles.side, !onBack && styles.empty]}>
           {onBack ? (
             <IconButton
               icon={backSign === 'back' ? 'sign-back' : 'sign-close'}
@@ -52,7 +52,7 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
           <RibbonTitle ref={heading} title={title} {...(icon ? { icon } : {})} />
         )}
       </View>
-      {action || corners ? <View style={[styles.side, styles.right]}>{action}</View> : null}
+      {action || corners ? <View style={[styles.side, styles.right, !action && styles.empty]}>{action}</View> : null}
     </View>
   );
 }
@@ -66,5 +66,6 @@ const styles = StyleSheet.create({
   },
   side: { width: TOUCH, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  name: { flex: 1, alignItems: 'center' },
+  empty: { flexShrink: 1000 },
+  name: { flexGrow: 1, flexShrink: 1, alignItems: 'center' },
 });

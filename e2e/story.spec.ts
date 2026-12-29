@@ -72,9 +72,9 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
 });
 
 const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
-/** Notes from the walk would lie in the picture. */
+/** Notes from the walk would lie in the picture: here nobody needs a minute for 320 metres. */
 const afterTheNotes = (game: Game) =>
-  expect(game.page.getByText(/^A new star for/)).toHaveCount(0, { timeout: 12_000 });
+  expect(game.page.getByText(/^(A new star for|Keeper level)/)).toHaveCount(0, { timeout: 15_000 });
 
 test('a small story is told at the fire, once', async ({ game }) => {
   await game.open({ age: 'kid' });

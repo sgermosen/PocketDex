@@ -12,20 +12,35 @@ to it. If your session was started on another branch, change over and leave the 
 
 ```bash
 git fetch origin claude/hopeful-lamport-b1xenn && git switch claude/hopeful-lamport-b1xenn
-node tools/status.mjs   # what is there, who works on what, what comes next; works before `npm ci`
 ```
+
+### Your first ten minutes
+
+1. **Look:** `node tools/status.mjs` counts what is there, names who works on what and what comes next. It works before `npm ci`. Then read the newest page of
+   [`docs/journal/`](docs/journal/README.md): it says *why*.
+2. **Has the other account stopped?** The owner says so, or `status` calls its tasks "silent". Then free them. Nothing of what it wrote is lost:
+   `node tools/tasks.mjs stopped 2026-12-29-a`
+3. **Choose** what *Next* in that page names, otherwise the first line of `next` in the status. `2026-12-30-a` is your own page in the journal (today, first free letter):
+   `node tools/tasks.mjs take T-030 --by 2026-12-30-a`
+4. **Tell everybody:** `node tools/save.mjs` pushes the task and your page. If somebody was quicker, one of the two commands says so: choose again.
+5. **Prepare:** `npm ci`, then `npm run assets` in the background. Read *Where it stands* in your task and `git log -3 --stat -- <its files>`, run its `verify` command. If the last one was
+   in the middle of a sentence, the status shows the command that brings that sentence back.
+6. **Go on at the next step** under *Where it stands*. If it is missing, write it down before you write code.
+
+### While you work
 
 | When | What you do |
 |---|---|
-| **You start** | `npm run status`, then the newest page of [`docs/journal/`](docs/journal/README.md). Open your own page there |
-| **You choose** | `npm run tasks -- next`, then `npm run tasks -- take T-030 --by <your page>`. Commit and push **at once**. If the push is refused, somebody was quicker: pull and look again |
-| **You work** | Push whenever something works, at the latest after an hour. Write a decision and its reason into your page **in the moment you make it**, never "at the end" |
-| **You go on to something else** | Task finished: `-- done`. Not finished: fill in *Where it stands* (what works, what is missing, why, the next step), then `-- leave` |
+| **All the time** | `npm run save -- --every 5` in the background. It type-checks what you have in a clean copy, brings in the work of others and pushes. What does not pass yet is kept in `tasks/unfinished/`, so it stops nobody and is not lost. By hand: `npm run save` whenever something works, at the latest after an hour |
+| **You decide something** | Decision and reason go into your page **in the moment you make it**, never "at the end" |
+| **A task is finished** | Its `verify` command, `npx biome check <your files>` and `npm run check` are green and you have looked at the pictures: `npm run tasks -- done T-030`. If only the unfinished task of somebody else is red, name it under *Where it stands* and finish yours |
+| **You go on to something else** | Fill in *Where it stands*: what works, what is missing, why, the very next step. Then `npm run tasks -- leave T-030` |
 | **You find something new to do** | A new file in `tasks/`. Knowledge that lives only in your head or your conversation is lost |
-| **A task is taken, but silent for 2 hours** | Its owner was cut off (whoever works pushes every hour). `take` it over; *Where it stands* and `git log -- <its files>` tell you how far it is. If the owner of the project tells you that the other account has stopped, do not wait: `take T-030 --by <your page> --now` |
+| **A task is taken, but silent for 2 hours** | Its owner was cut off, because whoever works pushes every hour. `take` it over |
 
-**Sharing one branch:** `git pull --no-rebase` before you push; never force-push, never rewrite history. Only push what `npm run typecheck` accepts, because others build on it.
-What is not ready yet stays unreachable (a screen that is not in `features/index.ts`), not unpushed. Nobody changes files of a task that somebody else has taken.
+**Sharing one branch.** Never force-push, never rewrite history. If you commit by hand: `npm run typecheck` and `npm run tasks -- check` first, `git pull --no-rebase` before the push.
+What is not ready yet stays unreachable, not unpushed: no button leads there. Nobody changes files of a task that somebody else has taken. The exceptions are the lists of everybody
+(`features/index.ts`, `ui/index.ts`, `common.ts`, `routes/index.ts`, the guides): add your own lines, leave all others alone.
 
 ## What this is
 
@@ -44,16 +59,24 @@ What is not ready yet stays unreachable (a screen that is not in `features/index
 
 ## Commands
 
+You need Node 22.12 or newer and ffmpeg, and for the browser `npx playwright install chromium` (not in a container that brings its own Chromium).
+The times are from a machine with 4 processors.
+
 ```bash
-npm ci               # install
+npm ci               # install: half a minute
 npm run status       # where we are
 npm run tasks        # what is left
-npm run assets       # build 3D models and sounds (cached)
-npm run dev          # server + admin + app harness, everything local, no accounts needed
-npm run check        # types, lint, unit tests, content, backlog: must be green before every commit
+npm run save         # bring everything to GitHub
+npm run assets       # build 3D models and sounds: 5 minutes the first time, then only what has changed
+npm run dev          # everything local, no accounts needed: app http://localhost:8081, console http://localhost:5173, server http://localhost:8787/healthz
+npm run check        # types, lint, unit tests, recipes, content, backlog: 2 to 3 minutes, must be green before you say "done"
 npm run e2e          # the real app in headless Chromium against a real server
-npm run simulate     # balance targets
+npm run simulate     # balance targets: run it whenever you change balance.ts
 ```
+
+- One part only: `npx vitest run --project server accounts/`, `npm run e2e -- globe`, `npm run typecheck -- mobile`.
+- Two runs of the browser at the same time need two ports: `E2E_PORT=30100 npm run e2e -- album`.
+- The browser puts a picture of every state into `.shots/<file>/<name>.<language>.png`. Look at them. They are not in git: whoever continues makes them again with one run.
 
 ## House rules
 
@@ -71,4 +94,5 @@ npm run simulate     # balance targets
 ## Definition of done
 
 `npm run check` is green, the task's own verify command passes, screenshots were looked at for anything visible, the related document is
-up to date, the task is marked `done` and pushed, and nothing from the house rules is broken.
+up to date, somebody else has played or attacked an `opus` task ([the second pair of eyes](tasks/README.md#how-to-work-on-a-task)), the task is
+marked `done` and pushed, and nothing from the house rules is broken.

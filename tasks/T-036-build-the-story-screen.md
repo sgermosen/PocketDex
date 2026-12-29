@@ -75,16 +75,25 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** `state/stories.ts` with 12 unit tests (`test/features/story.test.ts`), the screen `features/story` with its texts, registered in `features/index.ts`.
+**Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
+`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts`. The helpers for tests at the fire are in `e2e/support/campfire.ts`.
 
-**Missing:** the last touches of the screen (framing, phone without 3D, guardian that talks), the card at the campfire, `e2e/story.spec.ts` with its pictures.
+**Missing:** the review.
 
-**Next step:** `features/story/StoryScreen.tsx`, then the card in `outing/Cards.tsx` and `Campfire.tsx`.
+**Next step:** look at the pictures of `e2e/story.spec.ts`, then `done`.
 
 **Decisions**
-- *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the
-  attic has nothing to do with the story. The guardian is who all of these stories are about: seven of eight globes open with it in the Mist and close with its first words. It stands in the Mist until the last
-  stage of its globe is told, then in its true colours, and it talks when its bubble comes. It is one `encounter` scene for the whole story, so there is still no curtain between two bubbles.
+- *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the attic has nothing to do with the story. The guardian is who all of these stories are
+  about, and the end of seven of the eight globes begins with its words. It stands in the Mist until the last stage of its globe is over, then in its true colours, and it moves when its bubble comes. It is one `encounter` scene for the whole story, so there is still
+  no curtain between two bubbles.
+- *Without the 3D engine its portrait hangs in the free middle.* It is left out when less than 64 points are free: a dot between the ribbon and the bubble helps nobody.
+- *The camera looks at what the ribbon and the highest bubble leave free*, both are measured. A longer bubble moves it once, a shorter one does not move it back.
+- *No hill stands in front of a small stage any more* (`clay/hills.ts`, `open`): on a small phone the camera is farther away than the ring of hills, and one of them hid the guardian. The same would have happened in the encounter.
+- *Very large letters scroll inside the bubble*, and the speaker's portrait is smaller on phones lower than 620 points. The arrow stays where it is.
 - *When the end of the active globe was heard, `untoldStory` gives nothing*, even if the outro of its last stage was never opened: that piece happened just before the end, it would be a step back.
 - *`markerOf` gives null for a story that does not exist and for a globe that was never reached*: the rules would refuse the command.
-- *The header lies over the player and lets touches through*, so that a touch anywhere, also on the title, turns the page.
+- *The story of the evening is chosen in `useRecap`, after the walk has ended*: the last steps can still clear a stage. It is chosen once, so the card stays while its story is told.
+- *The card is there from the start but silent until it is in the middle* (`Speaker silent`), instead of being mounted late (step 6): otherwise the cards and the camera would jump.
+- *On the card the title stands beside the speaker and the bubble has the whole width* (`Speaker title`): beside the portrait the longest lines were eight rows high on a small phone, and Home would have been pushed away.
+- *A voice stops only itself.* `say()` gives back a function that stops its own line. Before, a screen that fell asleep silenced the one that had just come.
+- *No wish for music*: what played before plays on.

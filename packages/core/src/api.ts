@@ -291,8 +291,13 @@ export interface FriendInfo {
   playerId: string;
   nickname: string;
   avatar: AvatarLook;
+  /** 0 until the friendship exists: before that, name and figure are enough to recognise each other. */
   level: number;
   family: boolean;
+  /**
+   * incoming: somebody asks, and a grown-up on their side has agreed. waitingParent: a grown-up on my side still
+   * decides. outgoing: my side is complete, the other one is not.
+   */
   status: 'friend' | 'incoming' | 'outgoing' | 'waitingParent';
 }
 
@@ -344,6 +349,10 @@ export interface ApprovalInfo {
   title: string;
   detail: string;
   createdAt: number;
+  /** Who the child would like to be with. */
+  other?: { playerId: string; nickname: string; avatar: AvatarLook };
+  /** Only for a trade, seen from the child. */
+  trade?: { give: OfferedCreature; get: OfferedCreature };
 }
 
 export interface FamilyQuestInfo {

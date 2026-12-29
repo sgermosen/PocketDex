@@ -63,8 +63,9 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 
 - **Handshake:** two thumb places, one big, one small. Hold both for three heartbeats; the phone beats like a heart; light runs from both thumbs into the lantern.
   Alone is fine: *"I walk alone today"* (hidden when the grown-up made the handshake compulsory).
-- **Campfire:** night, fire, today's friends sit around it. Four cards that can be swiped: our steps ("as long as 14 buses"), new friends, one question to
-  talk about, a small thank-you. Then one big button: **Home**. It dims the lantern: *"Good night, phone."* No "one more".
+- **Campfire:** night, fire, today's friends sit around it. Cards that can be swiped: our steps ("as long as 14 buses"), new friends, one question to
+  talk about, a story (only when one was earned that nobody has heard yet), a small thank-you. Then one big button: **Home**. It dims the lantern:
+  *"Good night, phone."* No "one more".
 
 ## 6. `encounter`
 
