@@ -45,6 +45,10 @@ export const outing = {
       far: '¿Qué le enseñarías a alguien que viene de muy lejos?',
       smile: '¿Qué te hizo sonreír hoy?',
     },
+    story: {
+      title: 'Un cuento para esta noche',
+      more: '¿Y después?',
+    },
     thanks: {
       title: 'Gracias',
       together: 'Hoy cuidaron muy bien la luz entre los dos.',

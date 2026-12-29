@@ -46,6 +46,11 @@ export const outing = {
       far: 'What would you show a friend from far away?',
       smile: 'What made you smile today?',
     },
+    /** Only when something has happened in the globe. One line is told on the card, a longer story opens. */
+    story: {
+      title: 'A story for tonight',
+      more: 'And then?',
+    },
     thanks: {
       title: 'Thank you',
       together: 'You two took good care of the light today.',

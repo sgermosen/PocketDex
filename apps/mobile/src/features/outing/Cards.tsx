@@ -1,11 +1,14 @@
-/** The four cards at the campfire: how far, whom, what to talk about, thank you. */
-import { useMemo, useState } from 'react';
+/** The cards at the campfire: how far, whom, what to talk about, a story when one was earned, thank you. */
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { playFx } from '../../fx/index.ts';
+import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
+import type { StoryRef } from '../../state/stories.ts';
+import { markerOf, storyOf } from '../../state/stories.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, Countless, Icon, Portrait, SPACE, Tag, useText, Words } from '../../ui/index.ts';
+import { Button, Card, Countless, Icon, Portrait, SPACE, Speaker, Tag, useText, Words } from '../../ui/index.ts';
 import type { Met } from './friends.ts';
 import { metOn } from './friends.ts';
 import { longAs, MOST } from './long-as.ts';
@@ -21,7 +24,9 @@ function RecapCard({ icon, title, children }: { icon: IconName; title: string; c
     <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]}>
       <View style={styles.title}>
         <Icon name={icon} size={34} />
-        <Words kind="heading">{title}</Words>
+        <Words kind="heading" style={styles.words}>
+          {title}
+        </Words>
       </View>
       <View style={styles.body}>{children}</View>
     </Card>
@@ -145,6 +150,44 @@ export function TalkCard({ recap }: { recap: Recap | null }) {
   );
 }
 
+/** What happened in the globe. More than half of these stories are a single bubble; a longer one goes on with a touch. */
+export function StoryCard({ story, inFront }: { story: StoryRef; inFront: boolean }) {
+  const t = useText();
+  const content = useGame((g) => g.content);
+  const beats = storyOf(story, content);
+  const whole = beats?.length === 1;
+  useEffect(() => {
+    // a longer one is remembered when somebody wants to hear the rest
+    if (!inFront || !whole) return;
+    const { player, content: all, run } = useGame.getState();
+    const marker = markerOf(story, player, all);
+    if (marker) run(marker);
+  }, [inFront, whole, story]);
+
+  const first = beats?.[0];
+  if (!first) return null;
+  return (
+    <RecapCard icon="story" title={t('outing.campfire.story.title')}>
+      <Speaker
+        who={first.speaker}
+        {...(first.face ? { face: first.face } : {})}
+        species={content.speciesById.get(first.speaker)}
+        text={first.text}
+        silent={!inFront}
+      />
+      {whole ? null : (
+        <Button
+          label={t('outing.campfire.story.more')}
+          icon="sign-right"
+          kind="secondary"
+          onPress={() => nav.push('story', story)}
+          testID="campfire-story"
+        />
+      )}
+    </RecapCard>
+  );
+}
+
 export function ThanksCard({ recap }: { recap: Recap | null }) {
   const t = useText();
   const outings = useGame((g) => g.player.trail.outings);
@@ -172,6 +215,7 @@ export function ThanksCard({ recap }: { recap: Recap | null }) {
 const styles = StyleSheet.create({
   card: { gap: SPACE.small, paddingVertical: SPACE.medium },
   title: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+  words: { flexShrink: 1 },
   body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 300 },
   faces: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },

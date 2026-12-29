@@ -5,15 +5,19 @@ import { services } from '../../services/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Button, SPACE, Swiper, useText } from '../../ui/index.ts';
-import { FriendsCard, StepsCard, TalkCard, ThanksCard } from './Cards.tsx';
+import { FriendsCard, StepsCard, StoryCard, TalkCard, ThanksCard } from './Cards.tsx';
 import { guestsOf } from './friends.ts';
 import { GoodNight } from './GoodNight.tsx';
 import { useRecap } from './use-recap.ts';
 
-/** The end of every walk: fire, friends, four cards about today, and then the phone goes to bed. There is no "one more". */
+/** Place of the story among the cards. */
+const STORY = 3;
+
+/** The end of every walk: fire, friends, a few cards about today, and then the phone goes to bed. There is no "one more". */
 export function CampfireScreen() {
   const t = useText();
   const [night, setNight] = useState(false);
+  const [card, setCard] = useState(0);
   // the guests are invited before the walk ends: afterwards nobody remembers who was there
   const [friends] = useState(() => {
     const { player, content } = useGame.getState();
@@ -39,10 +43,11 @@ export function CampfireScreen() {
         footer={
           <>
             <View style={styles.cards}>
-              <Swiper>
+              <Swiper onCard={setCard}>
                 <StepsCard recap={recap} />
                 <FriendsCard recap={recap} />
                 <TalkCard recap={recap} />
+                {recap?.story ? <StoryCard story={recap.story} inFront={card === STORY} /> : null}
                 <ThanksCard recap={recap} />
               </Swiper>
             </View>

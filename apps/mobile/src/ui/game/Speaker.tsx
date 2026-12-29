@@ -11,7 +11,7 @@ import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE } from '../theme/tokens.ts';
 import { say } from '../voice.ts';
-import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
+import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
 import { SpeechBubble } from './SpeechBubble.tsx';
 
@@ -25,7 +25,7 @@ export interface SpeakerProps {
   species?: PortraitSpecies | undefined;
   side?: 'left' | 'right';
   size?: number;
-  /** Is there already, but does not say anything yet: on a card that nobody is looking at. */
+  /** Is there, but says nothing at the moment: on a card that nobody is looking at. */
   silent?: boolean;
 }
 
@@ -33,7 +33,15 @@ export interface SpeakerProps {
 const TALK_MS = 900;
 
 /** Somebody says one line in the middle of the game. For whole conversations there is the StoryPlayer. Touch it to hear it. */
-export function Speaker({ who = 'wick', face, text, species, side = 'left', size = 72, silent = false }: SpeakerProps) {
+export function Speaker({
+  who = 'wick',
+  face,
+  text,
+  species,
+  side = sideOf(who),
+  size = 72,
+  silent = false,
+}: SpeakerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
   const [speaking, setSpeaking] = useState(false);
@@ -51,8 +59,13 @@ export function Speaker({ who = 'wick', face, text, species, side = 'left', size
   const line = `${who}: ${text}`;
   const said = useRef('');
   useEffect(() => {
+    if (silent) {
+      stop.current?.();
+      setSpeaking(false);
+      return;
+    }
     // a screen that wakes up again has said it already
-    if (silent || said.current === line) return;
+    if (said.current === line) return;
     said.current = line;
     if (latest.current.readAloud) return latest.current.read();
     if (who === 'wick' || who === 'rushling')

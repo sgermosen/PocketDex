@@ -37,9 +37,11 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
     const next = Math.min(last, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width)));
     if (next !== index) setIndex(next);
   };
-  const latest = useRef(onCard);
-  latest.current = onCard;
-  useEffect(() => latest.current?.(index), [index]);
+  const latest = useRef({ onCard, x: 0 });
+  latest.current = { onCard, x: index * width };
+  useEffect(() => latest.current.onCard?.(index), [index]);
+  // a screen that was asleep comes back to the card that it has left
+  useEffect(() => scroller.current?.scrollTo({ x: latest.current.x, animated: false }), []);
 
   return (
     <View style={styles.box}>
@@ -50,7 +52,8 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={32}
         onScroll={settle}
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        // a sleeping screen has no width, but its cards stay what they are
+        onLayout={({ nativeEvent: { layout } }) => setWidth((old) => layout.width || old)}
         style={styles.scroller}
       >
         {cards.map((card, i) => (

@@ -2,11 +2,15 @@ import type { Grant, Outing } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
 import { nav } from '../../nav/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
+import type { StoryRef } from '../../state/stories.ts';
+import { untoldStory } from '../../state/stories.ts';
 
 export interface Recap {
   outing: Outing;
   /** What the campfire has given. */
   grants: Grant[];
+  /** A story that was earned and never told. Chosen once, or its card would go away while it is told. */
+  story: StoryRef | null;
 }
 
 /** Ends the walk that is running, once, and remembers what it was like. Without a walk there is no campfire: back to the globe. */
@@ -21,8 +25,9 @@ export function useRecap(): Recap | null {
     useWorld.getState().stop();
     const result = useGame.getState().run({ type: 'outing.end' });
     const end = result.ok ? result.events.find((event) => event.type === 'outing.ended') : undefined;
-    if (end) setRecap({ outing: end.outing, grants: end.grants });
-    else nav.reset('globe');
+    if (!end) return nav.reset('globe');
+    const { player, content } = useGame.getState();
+    setRecap({ outing: end.outing, grants: end.grants, story: untoldStory(player, content) });
   }, []);
   return recap;
 }
