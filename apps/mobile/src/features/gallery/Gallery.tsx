@@ -8,6 +8,7 @@ import type { IconName } from '../../ui/index.ts';
 import { IconButton, Page, SPACE } from '../../ui/index.ts';
 import { Controls } from './pages/Controls.tsx';
 import { Effects } from './pages/Effects.tsx';
+import { Games } from './pages/Games.tsx';
 import { Icons } from './pages/Icons.tsx';
 import { Pieces } from './pages/Pieces.tsx';
 import { Sheets } from './pages/Sheets.tsx';
@@ -30,6 +31,7 @@ export const PAGES = {
   sheets: { title: 'Sheets', icon: 'tab-album', component: Sheets, whole: true },
   story: { title: 'Story', icon: 'story', component: Story, whole: true },
   effects: { title: 'Effects', icon: 'mist', component: Effects, whole: true },
+  games: { title: 'Soothing games', icon: 'heart', component: Games, whole: true },
   shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
   icons: { title: 'Icons', icon: 'spark', component: Icons },
   type: { title: 'Letters', icon: 'sign-text-size', component: Type },

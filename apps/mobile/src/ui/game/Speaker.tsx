@@ -117,7 +117,7 @@ export function Speaker({
   return (
     <View style={styles.column}>
       <View style={[styles.head, mirrored]}>
-        {portrait}
+        <View style={styles.above}>{portrait}</View>
         <View style={styles.title}>{title}</View>
       </View>
       {bubble}
@@ -130,8 +130,9 @@ const styles = StyleSheet.create({
   mirrored: { flexDirection: 'row-reverse' },
   bubble: { flexShrink: 1 },
   column: { alignSelf: 'stretch', gap: SPACE.medium },
-  // the tail points at the middle of the portrait
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },
+  head: { flexDirection: 'row', alignItems: 'center' },
+  // the tail of the bubble points at the middle of the portrait
+  above: { marginHorizontal: SPACE.normal },
   title: { flex: 1 },
   paper: { minHeight: 64, justifyContent: 'center' },
 });

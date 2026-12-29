@@ -32,7 +32,7 @@ About 55,000 Spanish words and as many English ones were written by people and m
    Texts come from `flatten` (`packages/i18n/src/translator.ts`), `rawContentIn` (`@game/content`), the constants of the letters and the Markdown files. `--remarks=<file>` prints for each remark the file and line where the text stands.
 2. Parts of at most one hour (about 9,000 words): 1 = consent, letters, safety sentences, welcome, first outing, encounter · 2 = the rest of the interface, legal texts · 3 = store · 4 to 8 = two globes or six festivals each.
 
-**B. Three readers** (the owner finds them)
+**B. Three readers** (the owner finds them; `docs/MARKETING.md` 12 has money for it)
 
 | Reader | Reads | Asks |
 |---|---|---|

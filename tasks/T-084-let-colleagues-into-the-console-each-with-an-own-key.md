@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: admin
-status: open
+status: taken
+since: 2026-12-29 23:26
+by: 2026-12-29-a
 needs: []
 files: [packages/core/src/routes.ts, apps/server/src/http/route.ts, apps/server/src/services/staff.ts (new), apps/server/src/services/audit.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/console-team.ts (new), apps/server/src/routes/index.ts, apps/server/src/db/migrations/020_staff.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/keys.ts, apps/server/src/lib/crypto.ts, apps/server/src/cli/create-admin.ts, apps/server/test/support/staff.ts (new), apps/server/test/console/access.test.ts (new), apps/server/test/console/team.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/texts.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/server/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server console/ cli jobs && npx vitest run --project admin
@@ -85,3 +87,6 @@ log that you build here, so both have to be right the first time.
 - [ ] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change
 - [ ] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
+
+## Where it stands
+Just started.

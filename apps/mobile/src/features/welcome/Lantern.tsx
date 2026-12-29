@@ -59,7 +59,7 @@ export interface LanternProps {
 /** Beat 1. A dark attic, a lantern that glimmers in its sleep, and two people who wake it up. */
 export function Lantern({ lit, onLight, onNext }: LanternProps) {
   const t = useText();
-  const { calm } = useTheme();
+  const { calm, language } = useTheme();
   const { width } = useWindowDimensions();
   const missing = useStageMissing();
   const [strikes, setStrikes] = useState(lit ? STRIKES : 0);
@@ -183,7 +183,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
       </View>
       {choosing ? (
         <Languages
-          value={languageOf(useDevice.getState().locale)}
+          value={languageOf(language)}
           onChange={(locale) => useDevice.getState().change({ locale })}
         />
       ) : null}
