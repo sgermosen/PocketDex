@@ -5,8 +5,8 @@ import { mix, seeded, smooth } from '../math.ts';
 import type { Modeller } from './kit.ts';
 import { blend, modeller } from './kit.ts';
 
-/** `open` = degrees to each side of the viewer that stay free, for sets that are seen from farther away than their hills. */
-export function hills(theme: RealmTheme, key: string, near = 9, open = 0): Modeller {
+/** `open` = degrees to each side of the viewer that stay free: on a small phone, or above a high panel, the camera stands farther away than the hills. */
+export function hills(theme: RealmTheme, key: string, near = 9, open = 80): Modeller {
   const dice = seeded(`${key}:hills`);
   const kit = modeller();
   for (let row = 0; row < 3; row++) {

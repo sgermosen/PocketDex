@@ -43,6 +43,7 @@
     "simulate": "tsx tools/simulate.ts",
     "status": "node tools/status.mjs",
     "tasks": "node tools/tasks.mjs",
+    "save": "node tools/save.mjs",
     "album": "tsx tools/album-page/build.ts",
     "legal": "node tools/legal-texts.mjs",
     "licences": "node tools/licences.mjs",

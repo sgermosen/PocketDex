@@ -3,7 +3,14 @@ import type { GameContent, Grant, Objective } from '@game/core';
 import { useEffect } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Icon } from '../icons/Icon.tsx';
 import { useText } from '../text/useText.ts';
@@ -33,10 +40,12 @@ export interface GoalPatchProps {
   met?: boolean;
   /** Paper instead of felt. */
   quiet?: boolean;
+  /** Its reward waits: it glows and swings like a small bell. */
+  ringing?: boolean;
 }
 
 /** The picture of a goal on a round patch. Decoration for screen readers: the words stand beside it. */
-export function GoalPatch({ goal, content, size = 64, met = false, quiet = false }: GoalPatchProps) {
+export function GoalPatch({ goal, content, size = 64, met = false, quiet = false, ringing = false }: GoalPatchProps) {
   const { realm } = useTheme();
   const { icon, about, speciesId } = pictureOf(goal, content);
   const species = speciesId ? content.speciesById.get(speciesId) : undefined;
@@ -44,7 +53,7 @@ export function GoalPatch({ goal, content, size = 64, met = false, quiet = false
   const small = about ?? (species ? icon : undefined);
   const corner = Math.round(size * 0.36);
   return (
-    <View style={{ width: size, height: size }} aria-hidden>
+    <Bell size={size} ringing={ringing}>
       {species ? (
         <Portrait species={species} size={size} />
       ) : (
@@ -71,6 +80,39 @@ export function GoalPatch({ goal, content, size = 64, met = false, quiet = false
           <Icon name="sign-check" size={Math.round(corner * 0.62)} color={colours.cream} />
         </View>
       ) : null}
+    </Bell>
+  );
+}
+
+/** A small bell is quiet for as long as nobody minds, and never stops for good. */
+const REST_MS = 3_200;
+
+function Bell({ size, ringing, children }: { size: number; ringing: boolean; children: React.ReactNode }) {
+  const { calm } = useTheme();
+  const swing = useSharedValue(0);
+  const swings = ringing && !calm;
+  useEffect(() => {
+    if (!swings) return;
+    swing.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 110 }),
+        withTiming(-0.8, { duration: 190 }),
+        withTiming(0.5, { duration: 180 }),
+        withTiming(-0.25, { duration: 170 }),
+        withTiming(0, { duration: 150 }),
+        withDelay(REST_MS, withTiming(0, { duration: 0 })),
+      ),
+      -1,
+    );
+    return () => {
+      swing.value = 0;
+    };
+  }, [swings, swing]);
+  const hanging = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value * 15}deg` }] }));
+  return (
+    <View style={{ width: size, height: size }} aria-hidden>
+      {ringing ? <View style={styles.glow} /> : null}
+      <Animated.View style={[styles.hanging, hanging]}>{children}</Animated.View>
     </View>
   );
 }
@@ -86,11 +128,12 @@ export interface GoalRowProps {
   title?: string;
   /** Own words instead of the sentence for this kind of goal. */
   words?: string;
+  ringing?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /** One goal: its picture, what there is to do, and how far it is. */
-export function GoalRow({ goal, have, content, quiet = false, title, words, style }: GoalRowProps) {
+export function GoalRow({ goal, have, content, quiet = false, title, words, ringing = false, style }: GoalRowProps) {
   const t = useText();
   const { met, share, done, text } = progressOf(goal, have, t);
   const { need, metres } = pictureOf(goal, content);
@@ -102,7 +145,7 @@ export function GoalRow({ goal, have, content, quiet = false, title, words, styl
       accessibilityRole="text"
       accessibilityLabel={inSentences([title, sentence, text, met ? t('common.button.done') : undefined])}
     >
-      <GoalPatch goal={goal} content={content} met={met} quiet={quiet} size={quiet ? 48 : 64} />
+      <GoalPatch goal={goal} content={content} met={met} quiet={quiet} ringing={ringing} size={quiet ? 48 : 64} />
       <View style={styles.words}>
         {title ? <Words kind="heading">{title}</Words> : null}
         <Words kind={title ? 'body' : quiet ? 'label' : 'strong'} color={title ? 'soft' : 'ink'}>
@@ -207,6 +250,17 @@ export function Rewards({ grants, content, size = 40, named = false, met = () =>
 }
 
 const styles = StyleSheet.create({
+  hanging: { flex: 1, transformOrigin: 'top' },
+  glow: {
+    position: 'absolute',
+    top: '-22%',
+    right: '-22%',
+    bottom: '-22%',
+    left: '-22%',
+    borderRadius: 999,
+    backgroundImage:
+      'radial-gradient(circle, rgba(255,191,58,0.95) 0%, rgba(255,191,58,0.6) 58%, rgba(255,191,58,0) 71%)',
+  },
   patch: { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed' },
   corner: { position: 'absolute', right: -4, alignItems: 'center', justifyContent: 'center' },
   about: { bottom: -4, backgroundColor: colours.paperLight, borderWidth: 2, borderColor: colours.paperEdge },

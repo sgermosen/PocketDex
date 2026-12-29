@@ -10,6 +10,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { AgeBand } from '@game/core';
 import { DEFAULT_AVATAR, nickname } from '@game/core';
+import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import type { Game } from './game.ts';
 
 /** Makes the guest on this phone the first grown-up of a new family, and confirms the address with the link of the mail. */
@@ -63,7 +64,7 @@ export async function addKid(
       await g.stores.session.getState().refresh();
       return { id, code };
     },
-    { nickname: name, ageBand, avatar: DEFAULT_AVATAR, consentVersion: 'test' },
+    { nickname: name, ageBand, avatar: DEFAULT_AVATAR, consentVersion: LEGAL.en['parental-consent'].version },
   );
   return { ...added, name };
 }

@@ -82,4 +82,17 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; `cheerOff` of the tests
+sends the hearts, before `actions`, because `strange-input` only spoils the first forty values of a command. **Missing:** tests of all this, `model-home.ts` calls `suggestTeam`, documents, simulation.
+**Next step:** `stages.test.ts` (a case that is won with the old hearts only: guardian of the toy world, three friends of level 1 one step before their first heart, rhythm 0.3, about one win of ten).
+
+**Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
+
+**Decided**
+- **Fewer hearts than friends are accepted, more are refused.** The task says "with the length of the team", but the team can grow by itself: `addCreature` puts whoever joins on a free chair, for example when two
+  grown-ups nod to a trade during these two minutes. Refusing would tell a child that has just won that it was all invalid; today, without hearts, such a match counts. Whoever sat down later is left out of the
+  replay, so it is exactly the match of the screen. An empty list is refused: nobody can begin without a friend. Lying about it only makes the team smaller.
+- **`familySetup` also refuses the same player twice.** Phones find their own lane by the player (`laneIn` in the party store), so two lanes of one player would be a riddle, and one team would cheer twice.
+- **`leaveLane` changes nothing after the end.** Otherwise somebody who goes home after a win would turn it into a loss and everybody would hear `end` twice. When the last one leaves, the guests stay as they are.
+- **`leaveLane` rounds and counts in `match.log`.** Courage has always been a whole number; and a phone that compares `log` must see that something has changed.
+- **`suggestTeam` leaves out friends that the content does not know.** `migrate` never removes what somebody owns, so an app that is older than the server can own such a friend; `createMatch` would refuse it.

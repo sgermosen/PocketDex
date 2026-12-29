@@ -81,9 +81,17 @@ function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps)
 
   useEffect(() => {
     if (calm) return;
+    // one after the other says hello, then all of them rest for a while: toys, not advertising
     bob.value = withDelay(
-      turn * 340,
-      withRepeat(withSequence(withTiming(1, { duration: 1300 }), withTiming(0, { duration: 1500 })), -1),
+      900 + turn * 240,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 380 }),
+          withTiming(0, { duration: 460 }),
+          withDelay(3_600, withTiming(0, { duration: 0 })),
+        ),
+        -1,
+      ),
     );
     return () => {
       bob.value = 0;
@@ -108,8 +116,8 @@ function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps)
   const place = useAnimatedStyle(() => ({
     opacity: withTiming(waits ? 0.45 : 1, { duration: 220 }),
     transform: [
-      { translateY: -3 * bob.value - 10 * lifted.value },
-      { rotate: `${(turn % 2 ? -1 : 1) * (bob.value - 0.5) * 2.4}deg` },
+      { translateY: -6 * bob.value - 10 * lifted.value },
+      { rotate: `${(turn % 2 ? -1 : 1) * (bob.value * 3.4 - 1.2)}deg` },
       { scale: 1 + 0.06 * lifted.value + 0.04 * light.value },
     ],
   }));

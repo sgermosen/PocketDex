@@ -1,6 +1,7 @@
 /** The family: who belongs to it, children's places, safety settings and the report for grown-ups. */
 import { z } from 'zod';
 import { avatarSchema, safetySchema } from '../services/command-schema.ts';
+import { CONSENT_VERSIONS } from '../services/consent-versions.ts';
 import type { Area } from './index.ts';
 import { givenPassword } from './schemas.ts';
 
@@ -56,7 +57,7 @@ export const familyRoutes: Area = ({ router, services }) => {
       nickname: z.string().max(60),
       ageBand: z.enum(['little', 'kid', 'tween']),
       avatar: avatarSchema,
-      consentVersion: z.string().regex(/^[\w.-]{1,40}$/),
+      consentVersion: z.enum(CONSENT_VERSIONS),
     }),
     limits: [{ by: 'family', max: 20, windowS: 3_600 }],
     handler: ({ session, body }) => families.addKid(session, body),

@@ -5,14 +5,14 @@
 
 import { BALANCE } from './balance.ts';
 import { charmEffect } from './chart.ts';
-import type { GameContent, MatchDef } from './content-types.ts';
-import { heartsOf, statsOf } from './creature.ts';
-import { need } from './errors.ts';
+import type { GameContent, MatchDef, Species } from './content-types.ts';
+import { heartsOf, statsOf, strengthOf } from './creature.ts';
+import { fail, need } from './errors.ts';
 import { matchFlag } from './flags.ts';
 import type { ElementId } from './ids.ts';
 import type { Fighter, Lane, Match, MatchAction, MatchEvent, MatchSetup } from './match-types.ts';
 import { hash01, hash32 } from './rng.ts';
-import type { PlayerState } from './state.ts';
+import type { Creature, PlayerState } from './state.ts';
 
 const B = BALANCE.match;
 
@@ -25,6 +25,23 @@ export const timingGrade = (timing: number): 'miss' | 'nice' | 'great' | 'perfec
   timing >= 0.9 ? 'perfect' : timing >= 0.65 ? 'great' : timing >= 0.3 ? 'nice' : 'miss';
 
 const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+
+/**
+ * How good was a tap, from 0 to 1? offMs is the time between the touch and the moment when the ring is closed,
+ * negative = early. tolerance is the room that this player gets: BALANCE.purify.helper[profile.helper].tolerance.
+ */
+export function ringTiming(offMs: number, tolerance = 1): number {
+  const away = Math.abs(offMs - B.ring.lateMs);
+  const full = B.ring.fullMs * tolerance;
+  const zero = B.ring.zeroMs * tolerance;
+  // two decimals are plenty, and this number travels in the command
+  return Math.round(clamp01((zero - away) / (zero - full)) * 100) / 100;
+}
+
+/** How patient the guests are with so many players who can cheer. One = 1. */
+const patienceWith = (lanes: number): number => 1 + (lanes - 1) * B.laneToughness;
+
+const copyOf = (match: Match): Match => JSON.parse(JSON.stringify(match)) as Match;
 
 export function createMatch(setup: MatchSetup, content: GameContent): Match {
   const fighter = (key: string, speciesId: string, level: number, hearts: number, tough: number): Fighter => {
@@ -46,7 +63,7 @@ export function createMatch(setup: MatchSetup, content: GameContent): Match {
       resting: false,
     };
   };
-  const crowd = 1 + (setup.lanes.length - 1) * B.laneToughness;
+  const crowd = patienceWith(setup.lanes.length);
   const foes = setup.foes.map((f, i): Fighter => {
     const { toughness = 1 } = f;
     const foe = fighter(String(i), f.speciesId, f.level, 0, toughness * crowd);
@@ -90,7 +107,7 @@ export function legalActions(match: Match, laneIndex: number): Array<MatchAction
 /** Plays one action. Returns a new match and what happened. Illegal actions return null. */
 export function playMatch(prev: Match, action: MatchAction): { match: Match; events: MatchEvent[] } | null {
   if (!legalActions(prev, action.lane).includes(action.do)) return null;
-  const match = JSON.parse(JSON.stringify(prev)) as Match;
+  const match = copyOf(prev);
   const events: MatchEvent[] = [];
   const lane = match.lanes[action.lane]!;
   const me = lane.team[lane.active]!;
@@ -216,31 +233,104 @@ export function playMatch(prev: Match, action: MatchAction): { match: Match; eve
   return { match, events };
 }
 
+/**
+ * Somebody goes home in the middle. The others go on, and the guests are as patient as if they had come without that
+ * player. Whoever is out already, or leaves after the end, changes nothing.
+ */
+export function leaveLane(prev: Match, laneIndex: number): { match: Match; events: MatchEvent[] } {
+  const leaving = prev.lanes[laneIndex];
+  if (!leaving || leaving.phase === 'out' || prev.status !== 'running') return { match: prev, events: [] };
+  const match = copyOf(prev);
+  match.log++;
+  Object.assign(match.lanes[laneIndex]!, { phase: 'out', incoming: null } satisfies Partial<Lane>);
+  const left = match.lanes.filter((l) => l.phase !== 'out').length;
+  if (!left) {
+    match.status = 'lost';
+    return { match, events: [{ type: 'end', won: false }] };
+  }
+  const share = patienceWith(left) / patienceWith(left + 1);
+  const less = (courage: number): number => Math.max(1, Math.round(courage * share));
+  for (const foe of match.foes) {
+    if (foe.resting) continue;
+    foe.courage = less(foe.courage);
+    foe.courageMax = less(foe.courageMax);
+  }
+  return { match, events: [] };
+}
+
 /** Seed of the next try of a stage. Known to both sides, not chosen by the client. */
 export const matchSeed = (state: PlayerState, stageId: string): number =>
   hash32(state.id, 'match', stageId, state.flags[matchFlag(stageId)] ?? 0);
 
+/** What one player brings along, without the names that a child has invented: other families may see it. */
+const laneOf = (state: PlayerState, uids: readonly string[]): MatchSetup['lanes'][number] => ({
+  playerId: state.id,
+  name: state.profile.nickname,
+  snacks: B.snacks,
+  team: uids.flatMap((uid) => {
+    const c = state.creatures[uid];
+    return c ? [{ uid, speciesId: c.speciesId, level: c.level, hearts: heartsOf(c.love) }] : [];
+  }),
+});
+
+/** Nothing is lost by losing: the guests remember every try and sit down a little sooner. */
+function guestsAfter(def: MatchDef, tries: number): MatchSetup['foes'] {
+  const patience = Math.max(B.easiest, 1 - tries * B.easierPerTry);
+  return def.foes.map((f) => ({ speciesId: f.speciesId, level: f.level, toughness: (f.toughness ?? 1) * patience }));
+}
+
+/** Setup of a solo match from the player's current team. */
+export const soloSetup = (state: PlayerState, def: MatchDef, stageId: string): MatchSetup => ({
+  seed: matchSeed(state, stageId),
+  lanes: [laneOf(state, state.team)],
+  foes: guestsAfter(def, state.flags[matchFlag(stageId)] ?? 0),
+});
+
 /**
- * Setup of a solo match from the player's current team. Nothing is lost by losing: the others remember every try and
- * sit down a little sooner.
+ * Setup of a family match: one lane for each player, in the order in which they sit at the table. tries = how often the
+ * host has tried alone. Throws GameError('invalid') when somebody brings nobody, too many, or a friend of somebody else.
  */
-export function soloSetup(state: PlayerState, def: MatchDef, stageId: string): MatchSetup {
-  const patience = Math.max(B.easiest, 1 - (state.flags[matchFlag(stageId)] ?? 0) * B.easierPerTry);
-  return {
-    seed: matchSeed(state, stageId),
-    lanes: [
-      {
-        playerId: state.id,
-        name: state.profile.nickname,
-        snacks: B.snacks,
-        team: state.team.flatMap((uid) => {
-          const c = state.creatures[uid];
-          return c ? [{ uid, speciesId: c.speciesId, level: c.level, hearts: heartsOf(c.love) }] : [];
-        }),
-      },
-    ],
-    foes: def.foes.map((f) => ({ speciesId: f.speciesId, level: f.level, toughness: (f.toughness ?? 1) * patience })),
+export function familySetup(
+  players: ReadonlyArray<{ state: PlayerState; uids: readonly string[] }>,
+  def: MatchDef,
+  seed: number,
+  tries = 0,
+): MatchSetup {
+  const different = (ids: readonly string[]): boolean => new Set(ids).size === ids.length;
+  if (!players.length || players.length > B.maxLanes || !different(players.map((p) => p.state.id))) {
+    fail('invalid', 'There are not that many chairs at the table');
+  }
+  for (const { state, uids } of players) {
+    if (!uids.length || uids.length > BALANCE.creature.teamSize || !different(uids)) {
+      fail('invalid', 'Everybody brings one to three friends');
+    }
+    if (!uids.every((uid) => Object.hasOwn(state.creatures, uid))) fail('invalid', 'Only friends of your own');
+  }
+  return { seed, lanes: players.map((p) => laneOf(p.state, p.uids)), foes: guestsAfter(def, tries) };
+}
+
+/**
+ * Wick's advice: three strong friends, best first, whoever has what the guests need before the others. The model
+ * families of the simulation listen to it, so the advice in the app is the one that is proven to be good.
+ */
+export function suggestTeam(state: PlayerState, def: MatchDef, content: GameContent): string[] {
+  const guests = def.foes.flatMap((f) => content.speciesById.get(f.speciesId)?.element ?? []);
+  const fit = (species: Species, friend: Creature): number => {
+    const soft = guests.filter((guest) => charmEffect(species.element, guest) === 'soft').length;
+    const prickly = guests.filter(
+      (guest) => charmEffect(species.element, guest) === 'prickly' || charmEffect(guest, species.element) === 'soft',
+    ).length;
+    return strengthOf(species, friend) * (1 + B.advice.soft * soft - B.advice.prickly * prickly);
   };
+  return Object.values(state.creatures)
+    .flatMap((friend) => {
+      // an old app may own somebody whom it does not know yet: that one cannot cheer here
+      const species = content.speciesById.get(friend.speciesId);
+      return species ? [{ uid: friend.uid, fit: fit(species, friend) }] : [];
+    })
+    .sort((a, b) => b.fit - a.fit)
+    .slice(0, BALANCE.creature.teamSize)
+    .map(({ uid }) => uid);
 }
 
 /** Replays a finished solo match. Stops at the first illegal action. */

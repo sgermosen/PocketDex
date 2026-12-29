@@ -195,7 +195,12 @@ export function bunting(from: V3, to: V3, colors: readonly string[]): Modeller {
 }
 
 /** Little lamps between two posts; `only` the lamps or only the string. */
-export function lightString(from: V3, to: V3, colors: readonly string[]): Modeller {
+export function lightString(
+  from: V3,
+  to: V3,
+  colors: readonly string[],
+  { cord = '#4a3548', post = '#5d4038', bulb = 1 } = {},
+): Modeller {
   const kit = modeller();
   const count = 9;
   const line = Array.from({ length: count * 2 + 1 }, (_, i): V3 => {
@@ -206,7 +211,7 @@ export function lightString(from: V3, to: V3, colors: readonly string[]): Modell
       from[2] + (to[2] - from[2]) * t,
     ];
   });
-  kit.tube(line, 0.011, { color: '#4a3548' }, 5);
+  kit.tube(line, 0.011, { color: cord }, 5);
   for (const end of [from, to])
     kit.tube(
       [
@@ -214,12 +219,16 @@ export function lightString(from: V3, to: V3, colors: readonly string[]): Modell
         [end[0], end[1] + 0.06, end[2]],
       ],
       0.032,
-      { color: '#5d4038' },
+      { color: post },
       8,
     );
   for (let i = 0; i < count; i++) {
     const [x, y, z] = line[i * 2 + 1]!;
-    kit.ball([0.042, 0.056, 0.042], { at: [x, y - 0.06, z], color: colors[i % colors.length]!, finish: 'glow' }, 9);
+    kit.ball(
+      [0.042 * bulb, 0.056 * bulb, 0.042 * bulb],
+      { at: [x, y - 0.06 * bulb, z], color: colors[i % colors.length]!, finish: 'glow' },
+      9,
+    );
   }
   return kit;
 }

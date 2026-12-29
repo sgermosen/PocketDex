@@ -7,11 +7,13 @@
  *   --json       the same for programs
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { journal } from './journal.mjs';
 import { between, measure } from './measure.mjs';
-import { free, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
+import { begun, clashes, free, inOrder, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
+import { unfinished } from './unfinished.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -39,24 +41,6 @@ function branch(offline) {
   return { shared, here, asked, ahead, behind, changed };
 }
 
-/** The newest pages first. A page is called <date>-<letter>.md, see docs/journal/README.md. */
-export function journal(root = ROOT) {
-  const folder = join(root, 'docs/journal');
-  if (!existsSync(folder)) return [];
-  return readdirSync(folder)
-    .filter((f) => /^\d{4}-\d\d-\d\d-[a-z]+\.md$/.test(f))
-    .sort()
-    .reverse()
-    .map((file) => {
-      const text = readFileSync(join(folder, file), 'utf8');
-      return {
-        file: `docs/journal/${file}`,
-        title: /^# (.*)$/m.exec(text)?.[1] ?? file,
-        next: between(text, '\n## Next\n', '\n## ').replace('\n## Next\n', '').trim(),
-      };
-    });
-}
-
 const percent = (r) => (r.planned ? Math.floor((100 * r.there) / r.planned) : 100);
 /** For docs/MASTER_PLAN.md, where people look who do not run commands. */
 export const table = (rows, tasks) =>
@@ -69,7 +53,7 @@ export const table = (rows, tasks) =>
     `| Tasks | ${tasks.filter((t) => t.status === 'done').length} | ${tasks.length} | ${tasks.filter((t) => t.status === 'taken').length} in work |`,
   ].join('\n');
 
-function print({ rows, tasks, pages, tree }, details) {
+function print({ rows, tasks, pages, tree, pieces }, details) {
   const line = (label, text) => console.log(`${label.padEnd(10)} ${text}`);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -83,8 +67,15 @@ function print({ rows, tasks, pages, tree }, details) {
   if (!tree.asked) line('', 'GitHub was not asked for news');
 
   console.log('');
+  // a file that exists only proves a beginning: a part is finished when its task is
+  const promised = new Map(
+    tasks.filter((t) => t.status !== 'done').flatMap((t) => (t.parts ?? []).map((part) => [part, t.id])),
+  );
   for (const r of rows) {
     line(r.id, `${String(r.there).padStart(3)} of ${String(r.planned).padEnd(4)} ${r.name}`);
+    const half = r.plan.filter((x) => !r.missing.includes(x) && promised.has(`${r.id}/${x}`));
+    if (half.length)
+      line('', `    begun, not finished: ${half.map((x) => `${x} (${promised.get(`${r.id}/${x}`)})`).join(', ')}`);
     if (details && r.missing.length) line('', `    missing: ${r.missing.join(', ')}`);
   }
 
@@ -97,19 +88,32 @@ function print({ rows, tasks, pages, tree }, details) {
       silent.hours >= SILENT_HOURS ? `silent for ${silent.text}: may be taken over` : `last sign ${silent.text} ago`;
     line('in work', `${t.id} ${t.title} · ${t.by} · ${note}`);
   }
-  const open = tasks.filter((t) => t.tier !== 'human' && free(t, tasks));
-  for (const t of open.slice(0, 5)) line('next', `${t.id} ${t.title} · ${t.tier} · ${t.size}`);
+  for (const piece of pieces) {
+    line('half', `${piece.changes.join(', ')}: saved in the middle of a sentence, does not pass the type check yet`);
+    line('', piece.takeOver);
+  }
+  const last = pages.find((page) => page.next);
+  const open = inOrder(tasks, last?.next).filter((t) => t.tier !== 'human' && free(t, tasks));
+  // what somebody else is changing right now is free, but not now
+  for (const t of open.filter((t) => !clashes(t, tasks).length).slice(0, 5))
+    line('next', `${t.id} ${t.title} · ${t.tier} · ${t.size}${begun(t) ? ' · begun' : ''}`);
   const people = tasks.filter((t) => t.tier === 'human' && t.status !== 'done').length;
   line('', `${plural(open.length, 'free task')}, ${people} for people: npm run tasks`);
 
   console.log('');
   for (const page of pages.slice(0, 3)) line('journal', `${page.file} · ${page.title}`);
-  if (pages[0]?.next) console.log(`\nThe last one left this for the next one:\n${pages[0].next}`);
+  if (last) console.log(`\nWhat comes next, says ${last.file}:\n${last.next}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const has = (name) => process.argv.includes(name);
-  const state = { rows: measure(), tasks: readTasks(), pages: journal(), tree: branch(has('--offline')) };
+  const state = {
+    rows: measure(),
+    tasks: readTasks(),
+    pages: journal(),
+    tree: branch(has('--offline')),
+    pieces: unfinished(ROOT),
+  };
   if (has('--json')) console.log(JSON.stringify(state, null, 2));
   else print(state, has('--details'));
   if (has('--write')) {

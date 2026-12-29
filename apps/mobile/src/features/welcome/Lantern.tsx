@@ -18,18 +18,8 @@ import { useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useDevice } from '../../state/index.ts';
-import {
-  Button,
-  CoachMark,
-  Icon,
-  IconButton,
-  SPACE,
-  SPRING,
-  Speaker,
-  TOUCH_BIG,
-  useText,
-  useTheme,
-} from '../../ui/index.ts';
+import { Button, CoachMark, IconButton, SPACE, SPRING, Speaker, TOUCH_BIG, useText, useTheme } from '../../ui/index.ts';
+import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { GlowingName } from './GlowingName.tsx';
 import { Languages } from './Languages.tsx';
 import { Sparks } from './Sparks.tsx';
@@ -67,7 +57,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
   const [talks, setTalks] = useState(lit);
   const [choosing, setChoosing] = useState(false);
   const [middle, setMiddle] = useState(0);
-  const target = useRef<ComponentRef<typeof View>>(null);
+  const place = useRef<ComponentRef<typeof View>>(null);
   /** Two quick thumbs may strike before the picture has changed. */
   const count = useRef(strikes);
   const finger = useRef({ x: 0, y: 0, rubbed: 0, down: false });
@@ -82,7 +72,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
     services.haptics.play('soft');
     if (count.current < STRIKES) return services.audio.play('rub-warm', { rate: 0.95 + count.current * 0.12 });
     services.audio.play('wick-wakes');
-    target.current?.measureInWindow((x, y, w, h) => playFx('burst', { at: { x: x + w / 2, y: y + h / 2 } }));
+    place.current?.measureInWindow((x, y, w, h) => playFx('burst', { at: { x: x + w / 2, y: y + h / 2 } }));
     onLight();
   };
   useEffect(() => {
@@ -154,15 +144,16 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
       testID="lantern"
     >
       <View
+        ref={place}
         style={styles.middle}
         pointerEvents="box-none"
+        collapsable={false}
         onLayout={({ nativeEvent }) => setMiddle(nativeEvent.layout.height / 2)}
       >
         {missing ? null : <Glow strikes={strikes} rest={lit ? LIGHT_BESIDE_THE_PICTURE : undefined} />}
         {strikes ? <Sparks key={strikes} count={4 + strikes * 5} /> : null}
         {lit ? null : (
           <Pressable
-            ref={target}
             accessibilityRole="button"
             accessibilityLabel={t('onboarding.lantern.wake')}
             onPressIn={down}
@@ -217,7 +208,7 @@ function Glow({ strikes, rest = LIGHT[strikes] ?? 1 }: { strikes: number; rest?:
 /** The lantern of phones without the 3D picture. It swings when it is touched. */
 function Drawing({ lit, strikes }: { lit: boolean; strikes: number }) {
   const { calm } = useTheme();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const swing = useSharedValue(0);
   useEffect(() => {
     if (!strikes || calm) return;
@@ -228,7 +219,7 @@ function Drawing({ lit, strikes }: { lit: boolean; strikes: number }) {
     <>
       <Glow strikes={strikes} />
       <Animated.View style={[styles.hangs, move]}>
-        <Icon name={lit ? 'light' : 'lantern-asleep'} size={Math.round(Math.min(208, height * 0.27))} />
+        <DrawnLantern size={lanternSize(width, height)} lit={lit} />
       </Animated.View>
     </>
   );

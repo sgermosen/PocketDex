@@ -7,7 +7,7 @@ size: M
 area: docs
 status: open
 needs: []
-files: [tools/documents.mjs (new), tools/test/documents.test.ts (new), README.md, docs/ARCHITECTURE.md, docs/MASTER_PLAN.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/adr/003-position-stays-on-the-phone.md, docs/guides/ADD_A_GLOBE.md, docs/guides/ADD_A_FESTIVAL.md, docs/legal/RELEASE_CHECKLIST.md, packages/globe/README.md, packages/globe/src/placement.ts, packages/globe/src/types.ts, apps/server/src/mail/templates.ts]
+files: [tools/documents.mjs (new), tools/test/documents.test.ts (new), README.md, docs/ARCHITECTURE.md, docs/MASTER_PLAN.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/adr/003-position-stays-on-the-phone.md, docs/guides/ADD_A_GLOBE.md, docs/guides/ADD_A_FESTIVAL.md, docs/legal/RELEASE_CHECKLIST.md, docs/STORY_BIBLE.md, docs/MARKETING.md, docs/research/01-references-and-ip.md, packages/globe/README.md, packages/globe/src/placement.ts, packages/globe/src/types.ts, apps/server/src/mail/templates.ts]
 verify: npx vitest run --project tools documents && npm run typecheck && npm run lint
 parts: []
 ---
@@ -46,14 +46,15 @@ Everybody who continues here knows the project only from its documents. A comman
    | `docs/guides/ADD_A_GLOBE.md` 3, last row | Names and texts in other languages: `packages/i18n` | `packages/content/src/<language>/` |
    | `docs/guides/ADD_A_GLOBE.md` 4 | `npm run simulate -- --globe <globe>` | `npm run simulate` and the comment "all habits, all globes: every target must stay green" |
    | `docs/guides/ADD_A_FESTIVAL.md`, step 5 | `npm run simulate -- --festival <id>`, or in the harness with the clock in the debug panel | with the button of the festival in the test tab of `npm run dev` (left edge); `npm run simulate` plays all festivals of 60 days |
-   | `docs/legal/RELEASE_CHECKLIST.md` 3.1, 7.2 | (G2), (G9) | without the mark: both are built. (G24) and (G26) stay until T-031 and T-109 have finished them |
+   | `docs/legal/RELEASE_CHECKLIST.md` 3.1, 5.2, 7.2 | (G2), (G8), (G9) | without the mark: all three are built. (G24) stays until the encounter asks for it (T-033), (G26) until T-109 |
+   | `docs/STORY_BIBLE.md`, second line | if the brand changes, only that file and the locale files change | but the texts spell them out as well. A new name means `brand.json` **and** about 140 files: `git grep -il "mirabrilla\|brumigo"`. The name of the database, its user and the containers in `infra/` stay, families never see them |
+   | `docs/research/01-references-and-ip.md`, first line of "DO"; `docs/MARKETING.md` 6 ("Before the first poster") and 14 | one edit and not a search; a new name is one file today; the name stands in one file | a new name is an afternoon of work today (see the story bible) and a van full of paper later |
    | `apps/server/src/mail/templates.ts`, first line | our four mails | our mails |
 
 2. **`tools/documents.mjs`**: `documentProblems({ files, read, exists, ignored, scripts })` returns lines like `docs/X.md:12 there is no script "simulat"`. A pure function with everything handed in, so that the test can feed it invented documents. Without arguments of its own it runs over the repository (`git ls-files '*.md'`). It checks:
    - **links** to files inside the repository, relative to the document, and **anchors** against the headings as GitHub makes them (small letters, spaces to `-`, signs away, `-1` for the second equal one), also `<a id="…">`
    - **`npm run <name>`**: the script exists at the root; with `-w <package>` in that package; in a README of a package its own scripts count as well. Not in `tasks/`: a task may bring a new script
    - **paths in backticks** that begin with a folder of the root (`apps/ packages/ docs/ infra/ tools/ tasks/ e2e/ .github/`): the file or folder exists, or git ignores it (`git check-ignore`: settings and built things). Paths with `*`, `<`, `{` or `…` and everything in `tasks/` and `docs/journal/` are left out: a page of the journal tells what was true that day
-   - **checklist and gaps**: a line of `RELEASE_CHECKLIST.md` that names `(G7)` is wrong when the row G7 of `docs/COMPLIANCE.md` 8 begins with `*Done`
    Everything inside of code fences is left out, only `npm run` counts there too. Words in double braces (`{{WEBSITE}}`) are filled in later.
 3. **`tools/test/documents.test.ts`**: the repository has no problem, and one invented example for each kind of problem and for each exception. Runs with `npm run check`, no new script.
 4. Run it, and repair what it finds beyond the table.

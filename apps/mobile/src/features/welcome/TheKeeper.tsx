@@ -1,16 +1,18 @@
 import { nickname } from '@game/core';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  colours,
   Drawn,
   IconButton,
   keeperDrawing,
   LookPicker,
+  READING_WIDTH,
   RibbonTitle,
   rollLook,
   SPACE,
@@ -20,6 +22,10 @@ import {
 import type { Draft } from './keeper.ts';
 import { lookOf, withLook } from './keeper.ts';
 import { Talk } from './Talk.tsx';
+
+/** Points of the drawing, on a phone without the 3D picture. */
+const MOST = 320;
+const NARROW = 340;
 
 export interface TheKeeperProps {
   draft: Draft;
@@ -35,8 +41,11 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
   const guest = useGame((g) => g.player.guest);
   const look = lookOf(profile, draft);
   const name = draft.name ?? profile.nickname;
+  const { width } = useWindowDimensions();
   /** Counts what the dice have done, so that the drawing can jump. */
   const [rolls, setRolls] = useState(0);
+  /** Free height for the drawing. */
+  const [room, setRoom] = useState(0);
 
   const roll = (): void => {
     services.audio.play('sticker-press');
@@ -52,77 +61,88 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
     onDone();
   };
 
+  const narrow = width < NARROW;
   return (
     <OnStage
       scene={{ kind: 'showcase', subject: { keeper: { avatar: look, equipped: {} } } }}
       under={<Talk back={guest} text={t('onboarding.keeper.ask')} face="happy" />}
-      side={
-        <IconButton
-          icon="dice"
-          label={t('onboarding.keeper.surprise')}
-          feeling={null}
-          size={60}
-          onPress={roll}
-          style={styles.dice}
-          testID="keeper-surprise"
-        />
-      }
-      panel={<LookPicker look={look} onChange={(next) => onChange(withLook(draft, look, next))} />}
       footer={
-        <Button
-          label={t('onboarding.keeper.done')}
-          icon="heart"
-          size="big"
-          wide
-          feeling="success"
-          onPress={done}
-          testID="keeper-done"
-        />
+        <>
+          <View style={styles.name} pointerEvents="box-none">
+            <View
+              style={styles.ribbon}
+              accessible
+              accessibilityLabel={t('onboarding.keeper.name', { name: t.nickname(name) })}
+              testID="keeper-name"
+            >
+              <RibbonTitle title={t.nickname(name)} />
+            </View>
+            <IconButton
+              icon="dice"
+              label={t('onboarding.keeper.otherName')}
+              feeling={null}
+              size={48}
+              onPress={rename}
+              testID="keeper-rename"
+            />
+          </View>
+          {/* six tabs need a little more than the usual column of the smallest phones */}
+          <View style={narrow && styles.wider}>
+            <LookPicker look={look} onChange={(next) => onChange(withLook(draft, look, next))} />
+          </View>
+          <Button
+            label={t('onboarding.keeper.done')}
+            icon="heart"
+            size="big"
+            wide
+            feeling="success"
+            onPress={done}
+            testID="keeper-done"
+          />
+        </>
       }
       instead={
         <Animated.View
           key={rolls}
           entering={rolls && !calm ? ZoomIn.springify().damping(11).stiffness(260) : FadeIn.duration(200)}
         >
-          <Drawn drawing={keeperDrawing(look)} size={200} />
+          <Drawn drawing={keeperDrawing(look)} size={Math.min(MOST, room * 0.94)} />
         </Animated.View>
       }
     >
-      <View style={[styles.name, leftHanded && styles.mirrored]} pointerEvents="box-none">
-        <View
-          style={styles.ribbon}
-          accessible
-          accessibilityLabel={t('onboarding.keeper.name', { name: t.nickname(name) })}
-          testID="keeper-name"
-        >
-          <RibbonTitle title={t.nickname(name)} />
+      <View
+        style={styles.free}
+        pointerEvents="box-none"
+        onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+      >
+        <View style={[styles.column, leftHanded && styles.mirrored]} pointerEvents="box-none">
+          <IconButton
+            icon="dice"
+            label={t('onboarding.keeper.surprise')}
+            colour={colours.honey}
+            feeling={null}
+            size={64}
+            onPress={roll}
+            testID="keeper-surprise"
+          />
         </View>
-        <IconButton
-          icon="dice"
-          label={t('onboarding.keeper.otherName')}
-          feeling={null}
-          size={48}
-          onPress={rename}
-          testID="keeper-rename"
-        />
       </View>
     </OnStage>
   );
 }
 
 const styles = StyleSheet.create({
-  // one row above the name
-  dice: { marginBottom: 64 },
-  name: {
-    position: 'absolute',
-    left: SPACE.normal,
-    right: SPACE.normal,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACE.small,
+  free: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-end' },
+  // on a tablet the dice stay near the keeper
+  column: {
+    width: '100%',
+    maxWidth: READING_WIDTH,
+    alignItems: 'flex-end',
+    paddingHorizontal: SPACE.normal,
+    paddingBottom: SPACE.small,
   },
-  mirrored: { flexDirection: 'row-reverse' },
+  mirrored: { alignItems: 'flex-start' },
+  name: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   ribbon: { flexShrink: 1 },
+  wider: { marginHorizontal: -SPACE.small },
 });

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SoothingGame } from '../../../games/index.ts';
 import { OnStage } from '../../../stage/index.ts';
-import { Button, IconButton, MoodFace, Portrait, Segmented, SPACE, Words } from '../../../ui/index.ts';
+import { Button, IconButton, Portrait, Segmented, SPACE, Words } from '../../../ui/index.ts';
 
 const moods = Object.keys(MINI_GAMES) as MoodId[];
 const HELPERS: Array<{ id: Profile['helper']; label: string }> = [
@@ -32,13 +32,13 @@ export function Games({ first }: { first?: string | undefined }) {
     <>
       <View style={styles.row}>
         {moods.map((one) => (
-          <MoodFace
+          <IconButton
             key={one}
-            mood={one}
+            icon={`mood-${one}`}
             label={MINI_GAMES[one]}
-            size={56}
+            size={60}
+            held={one === mood}
             onPress={() => setMood(one)}
-            state={one === mood ? 'right' : 'open'}
           />
         ))}
       </View>

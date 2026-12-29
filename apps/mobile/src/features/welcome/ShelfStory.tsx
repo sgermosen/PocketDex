@@ -11,9 +11,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { useStage } from '../../stage/index.ts';
+import { useStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Icon, IconButton, SPACE, StoryPlayer, useText, useTheme } from '../../ui/index.ts';
+import { ShelfGlobe } from './ShelfGlobe.tsx';
 
 /** Until the bubble was measured: speaker and three lines. */
 const FIRST_GUESS = 340;
@@ -23,12 +24,14 @@ const WATCH = 76;
 /** Beat 4. Nana shows the first globe, and somebody who has no time runs through it. */
 export function ShelfStory({ onDone }: { onDone(): void }) {
   const t = useText();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const content = useGame((g) => g.content);
   const realm = useGame((g) => g.player.realm);
   const heard = useGame((g) => g.player.realms[g.player.realm]?.introSeen === true);
   const beats = content.realmById.get(realm)?.intro ?? [];
+  const { avatar } = useGame((g) => g.player.profile);
+  const missing = useStageMissing();
   const [talk, setTalk] = useState(FIRST_GUESS);
   const [lost, setLost] = useState(false);
   const top = insets.top + SPACE.small;
@@ -40,8 +43,14 @@ export function ShelfStory({ onDone }: { onDone(): void }) {
     onDone();
   };
   const ground = height - insets.bottom - talk;
+  const globe = Math.round(Math.min(480, width * 0.86, (ground - top) * 0.94));
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: insets.bottom }]}>
+      {missing ? (
+        <View style={[styles.shelf, { top, height: ground - top }]} pointerEvents="none" aria-hidden>
+          <ShelfGlobe size={globe} look={avatar} />
+        </View>
+      ) : null}
       {lost ? <LostWatch from={top} to={ground - WATCH * 1.4} /> : null}
       <View style={styles.told}>
         <StoryPlayer
@@ -110,5 +119,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   told: { flex: 1 },
   back: { position: 'absolute', left: SPACE.normal },
+  shelf: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'flex-end' },
   watch: { position: 'absolute', top: 0, alignSelf: 'center' },
 });

@@ -96,5 +96,6 @@ export function Tripped({
 }
 
 const styles = StyleSheet.create({
-  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  // the glow of the flame is wider than the flame
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, paddingTop: SPACE.large },
 });

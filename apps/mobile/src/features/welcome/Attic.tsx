@@ -6,8 +6,15 @@ import { Sparkles } from '../../fx/index.ts';
 
 const DUST = ['#ffe9b8', '#c9d4ff'] as const;
 
+export interface AtticProps {
+  /** The lantern burns. */
+  lit: boolean;
+  /** false = the globe was taken from the edge of the table, somebody looks into it. */
+  globe?: boolean;
+}
+
 /** Nana's attic at night, painted for phones that cannot show it in 3D. Everything stands where it stands there. */
-export function Attic({ lit }: { lit: boolean }) {
+export function Attic({ lit, globe = true }: AtticProps) {
   const { width, height } = useWindowDimensions();
   const warmth = useSharedValue(lit ? 1 : 0);
   useEffect(() => {
@@ -17,18 +24,30 @@ export function Attic({ lit }: { lit: boolean }) {
   const unit = Math.min(width, height * 0.62);
   const table = height * TABLE;
   const pane = unit * 0.34;
+  const window = { x: width / 2 + unit * 0.46 - pane, y: height * 0.09 };
+  // from the upper left and the lower right edge of the glass down to the table
+  const [a, b] = [
+    { x: window.x + pane * 0.22, y: window.y + pane * 0.26 },
+    { x: window.x + pane * 0.78, y: window.y + pane * 0.8 },
+  ];
+  const fall = (from: { x: number; y: number }): string =>
+    `${from.x - (height * 0.62 - from.y) * 0.55} ${height * 0.62}`;
+  const moonlight = `M${a.x} ${a.y}L${b.x} ${b.y}L${fall(b)}L${fall(a)}Z`;
   return (
     <View style={[StyleSheet.absoluteFill, styles.wall]} pointerEvents="none" aria-hidden>
       <Rafters width={width} height={table} />
-      <View style={{ position: 'absolute', right: width / 2 - unit * 0.46, top: height * 0.09 }}>
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="moonlight" x1="0.8" y1="0" x2="0.25" y2="1">
+            <Stop offset="0" stopColor="#a9bcff" stopOpacity={0.34} />
+            <Stop offset="1" stopColor="#a9bcff" stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Path d={moonlight} fill="url(#moonlight)" />
+      </Svg>
+      <View style={{ position: 'absolute', left: window.x, top: window.y }}>
         <Window size={pane} />
       </View>
-      <View
-        style={[
-          styles.beam,
-          { left: width / 2 - unit * 0.12, top: height * 0.13, width: unit * 0.3, height: height * 0.5 },
-        ]}
-      />
       <View style={{ position: 'absolute', left: width / 2 - unit * 0.49, top: table - unit * 0.17 }}>
         <Books size={unit * 0.24} />
       </View>
@@ -38,9 +57,11 @@ export function Attic({ lit }: { lit: boolean }) {
           <View key={at} style={[styles.seam, { top: `${at * 100}%` }]} />
         ))}
       </View>
-      <View style={{ position: 'absolute', right: width / 2 - unit * 0.48, top: table - unit * 0.13 }}>
-        <SnowGlobe size={unit * 0.23} />
-      </View>
+      {globe ? (
+        <View style={{ position: 'absolute', right: width / 2 - unit * 0.48, top: table - unit * 0.13 }}>
+          <SnowGlobe size={unit * 0.23} />
+        </View>
+      ) : null}
       <Animated.View style={[StyleSheet.absoluteFill, styles.lamp, warm]} />
       <Sparkles share={0.3} tints={DUST} />
     </View>
@@ -90,12 +111,12 @@ const Window = ({ size }: { size: number }) => (
 
 const Books = ({ size }: { size: number }) => (
   <Svg width={size} height={size * 0.75} viewBox="0 0 100 75">
-    <Path d="M6 58h84a5 5 0 0 1 0 15H6a7.500 7.500 0 0 1 0-15Z" fill="#2f5f78" />
-    <Path d="M12 61.500h78v8H12Z" fill="#c9bfae" />
+    <Path d="M6 58h84a5 5 0 0 1 0 15H6a7.500 7.5 0 0 1 0-15Z" fill="#2f5f78" />
+    <Path d="M12 61.5h78v8H12Z" fill="#c9bfae" />
     <Path d="M14 42h74a7 7 0 0 1 0 16H14a5 5 0 0 1 0-16Z" fill="#8f3f4a" />
     <Path d="M12 46h74v8H12Z" fill="#c9bfae" />
     <Path d="M20 28h60a4 4 0 0 1 0 14H20a7 7 0 0 1 0-14Z" fill="#5a6e3c" />
-    <Path d="M24 31.500h56v7H24Z" fill="#c9bfae" />
+    <Path d="M24 31.5h56v7H24Z" fill="#c9bfae" />
   </Svg>
 );
 
@@ -114,11 +135,6 @@ const SnowGlobe = ({ size }: { size: number }) => (
 
 const styles = StyleSheet.create({
   wall: { overflow: 'hidden', backgroundImage: 'linear-gradient(180deg, #191a40 0%, #262556 30%, #3a2f63 46%)' },
-  beam: {
-    transform: [{ rotate: '24deg' }],
-    backgroundImage:
-      'linear-gradient(180deg, rgba(160,180,255,0.30) 0%, rgba(160,180,255,0.10) 60%, rgba(160,180,255,0) 100%)',
-  },
   table: {
     position: 'absolute',
     left: 0,

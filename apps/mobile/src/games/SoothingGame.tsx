@@ -1,8 +1,10 @@
 /** One small game for each feeling. It fills its parent, lies over the 3D picture and leaves the middle third free for the creature. */
 import type { MiniGameId, MiniGameSpec } from '@game/core';
 import { bigBreaths } from './models/big-breaths.ts';
+import { warmHeart } from './models/warm-heart.ts';
 import { Play } from './Play.tsx';
 import { BigBreaths } from './toys/BigBreaths.tsx';
+import { WarmHeart } from './toys/WarmHeart.tsx';
 
 export interface SoothingGameProps {
   spec: MiniGameSpec;
@@ -25,7 +27,7 @@ const breathe = (props: SoothingGameProps) => (
 /** Every game with its rules and its picture. */
 const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement> = {
   'big-breaths': breathe,
-  'warm-heart': breathe,
+  'warm-heart': (props) => <Play {...props} model={warmHeart} Toys={WarmHeart} say={() => 'games.warm-heart.say'} />,
   statue: breathe,
   'night-lights': breathe,
   'tickle-bubbles': breathe,

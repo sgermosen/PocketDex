@@ -291,7 +291,7 @@ function leaf(kit: Modeller, at: V3, long: number, yaw: number, lift: number): v
 /** What looks out of the earth of a dream pot, y = 0 at the earth. It never tells who is asleep in it. */
 export function seedling(bud: boolean): Modeller {
   const kit = modeller();
-  const tall = bud ? 0.33 : 0.17;
+  const tall = bud ? 0.36 : 0.2;
   const stem = curve(
     [
       [0, -0.03, 0],
@@ -332,5 +332,85 @@ export function seedling(bud: boolean): Modeller {
 export function dreamStar(): Modeller {
   const kit = modeller();
   star(kit, [0, 0, 0], 0.075, '#ffd766');
+  return kit;
+}
+
+/** Three mushrooms that stand close together. Their caps shine in the evening: they are a file of their own (`glow`). */
+export function mushrooms(): Modeller {
+  const kit = modeller();
+  for (const [x, z, size, color] of [
+    [0, 0, 1, '#ffb866'],
+    [0.13, 0.07, 0.62, '#ff9f8a'],
+    [-0.1, 0.09, 0.46, '#ffd27a'],
+  ] as const) {
+    kit.lathe(
+      soften(
+        [
+          [0, -0.02],
+          [0.05, -0.02],
+          [0.036, 0.09],
+          [0.03, 0.17],
+          [0, 0.17],
+        ],
+        1,
+      ),
+      { at: [x, 0, z], scale: size, color: CREAM, shade: 0.3 },
+      10,
+    );
+    kit.lathe(
+      soften([
+        [0, 0.135],
+        [0.1, 0.13],
+        [0.128, 0.165],
+        [0.09, 0.225],
+        [0, 0.25],
+      ]),
+      { at: [x, 0, z], scale: size, color, finish: 'glow' },
+      16,
+    );
+    for (let dot = 0; dot < 6; dot++) {
+      const a = (dot / 6) * Math.PI * 2 + size * 3;
+      kit.ball(
+        [0.02 * size, 0.014 * size, 0.02 * size],
+        {
+          at: [x + Math.sin(a) * 0.082 * size, 0.224 * size, z + Math.cos(a) * 0.082 * size],
+          color: '#fffaf0',
+          shade: 0,
+        },
+        4,
+      );
+    }
+  }
+  return kit;
+}
+
+/** A checked blanket for a picnic, 1.15 m wide. Lies on the ground. */
+export function blanket(main: string): Modeller {
+  const kit = modeller();
+  const [cells, wide, deep] = [8, 1.15, 0.92];
+  const [light, middle] = [blend('#ffffff', CREAM, 0.4), blend(main, CREAM, 0.5)];
+  const strong = blend(main, CREAM, 0.08);
+  for (let i = 0; i < cells; i++)
+    for (let k = 0; k < 6; k++) {
+      const color = i % 2 && k % 2 ? strong : i % 2 || k % 2 ? middle : light;
+      kit.box(
+        [wide / cells + 0.002, 0.026, deep / 6 + 0.002],
+        0.004,
+        {
+          at: [(i - (cells - 1) / 2) * (wide / cells), 0.004, (k - 2.5) * (deep / 6)],
+          color,
+          finish: 'cloth',
+          shade: 0,
+        },
+        1,
+      );
+    }
+  for (const side of [-1, 1])
+    for (let i = 0; i < 18; i++)
+      kit.ball(
+        [0.01, 0.009, 0.03],
+        { at: [((i + 0.5) / 18 - 0.5) * wide, 0.014, (side * deep) / 2 + side * 0.018], color: CREAM, finish: 'cloth' },
+        4,
+      );
   return kit;
 }

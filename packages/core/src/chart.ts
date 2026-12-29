@@ -51,8 +51,8 @@ export const SOFT_SPOTS: Record<ElementId, [SoftSpot, SoftSpot]> = {
     { needs: 'tune', because: 'A cake is waiting for its birthday song.' },
   ],
   dream: [
-    { needs: 'cozy', because: 'First, a blanket.' },
-    { needs: 'tune', because: 'Then, a lullaby.' },
+    { needs: 'cozy', because: 'Dreams come easily under a blanket.' },
+    { needs: 'tune', because: 'A lullaby makes eyes heavy.' },
   ],
   shine: [
     { needs: 'dream', because: 'Stars need the night to be seen.' },

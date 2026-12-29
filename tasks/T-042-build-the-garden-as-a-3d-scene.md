@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:02
 by: 2026-12-29-a
 needs: [T-021]
-files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/test/stage/garden.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/GardenFriends.tsx (new), apps/mobile/src/stage/scenes/GardenFriend.tsx (new), apps/mobile/src/stage/scenes/GardenPots.tsx (new), apps/mobile/src/stage/scenes/GardenLights.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/scenes/garden-life.ts (new), apps/mobile/src/stage/scenes/garden-view.ts (new), apps/mobile/src/stage/scenes/use-garden-view.ts (new), apps/mobile/src/stage/scenes/use-daytime.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/clay/meadow.ts (new), apps/mobile/src/stage/clay/camp.ts, apps/mobile/src/stage/look/sprites.ts, apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/test/stage/garden.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile stage/garden && npm run e2e -- stage -g garden
 parts: [scenes/garden]
 ---
@@ -80,10 +80,24 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
 
 ## Where it stands
-**Works:** contract (`door` tap, comment of `focus`), `use-bounce.ts`, first versions of `garden-places.ts`, `garden-guests.ts`, `clay/garden.ts` (meadow, stall, photo spot). Nobody has seen them as a picture yet.
-**Missing:** the scene itself, life, pots, hatching, night, tests, guide.
-**Next step:** first picture with twelve friends and three pots, then move the numbers.
+**Works, seen in pictures** (phone, small, tablet, day and night, one friend and sixteen): the whole scene. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic
+blanket; pots empty, growing, ready; friends that stroll, chat, wave, nap; night with sleepers; camera that puts everything into the free part of every screen.
+**Written, but not yet seen:** focus on a friend and on a pot, planting and hatching while somebody looks, letting go, `quality('low')`, calm mode, 300 friends, other globes.
+**Missing:** tests (`test/stage/garden.test.ts`, one test in `e2e/stage.spec.ts`), row in the guide.
+**Next step:** see the things of the second list in pictures (`e2e/zz-garden-scene-look.spec.ts` is a scratch file for that, delete it at the end), then the tests.
+
+How it is put together: `garden-places.ts` (where), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands) are pure; `GardenScene.tsx`, `GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`,
+`GardenLights.tsx` only carry out.
 
 Decisions, each with its reason:
-- *Meadow of its own* (`meadow()` in `clay/garden.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a fifth of its colour from the globe
+- *Meadow of its own* (`clay/meadow.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a fifth of its colour from the globe
 - *Rules of the life are pure modules, components only carry them out*: only so ten minutes of a garden can be played in a unit test
+- *Friends are 0.74 m tall*, not 0.62: they are the stars of this place, and on a phone they were too small to be recognised
+- *22 spots and at most 18 friends at once*, not 25: a few places stay free, otherwise nobody could stroll anywhere; everybody can be seen, and the doors come closer to us
+- *Pots stand 1.6 m in front of the first row*: a flower of 1.10 m hides whoever stands right behind it
+- *The camera is computed from the corners of everything* (`wholeGarden`), not from a width and a height: only so all four screens are full and nothing is cut. A tall screen looks more from above. 60 points below the pots stay free for the chips of T-043
+- *Own clay seedling in the empty pot* instead of `dream-pot-sprout`: that model contains the pot, which would shrink with the plant. The bud is pink for everybody and tells nothing about who is inside
+- *Letters "z" rise from sleepers*, and mushrooms shine at night: a child who cannot read sees at once that everybody sleeps, and nobody is in the dark
+- *Without a buddy the oldest friend stands in front*: somebody always looks at us
+- *A hatched friend stops between the pots for a while* and goes to its own place later: this is the moment that everybody waited for, so it happens in full view
+- *A focus looks for the free side*: up to 36 degrees around the friend, so that nobody stands in the picture

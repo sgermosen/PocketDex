@@ -4,9 +4,25 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import { journal, lastWord } from '../journal.mjs';
 import { measure } from '../measure.mjs';
-import { journal, table } from '../status.mjs';
-import { change, free, gaps, mayBeTakenOver, parse, problems, readTasks, silentFor } from '../tasks.mjs';
+import { subject } from '../save.mjs';
+import { table } from '../status.mjs';
+import {
+  begun,
+  change,
+  clashes,
+  free,
+  gaps,
+  inOrder,
+  mayBeTakenOver,
+  parse,
+  problems,
+  readTasks,
+  silentFor,
+  tasksOf,
+} from '../tasks.mjs';
+import { broken, causes, toLeaveOut } from '../type-errors.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const small = mkdtempSync(join(tmpdir(), 'handover-'));
@@ -98,6 +114,87 @@ describe('a task', () => {
   });
 });
 
+describe('what comes next', () => {
+  const task = (id: string, more: object = {}) => ({
+    id,
+    file: `${id}.md`,
+    status: 'open',
+    files: [`${id}.ts`],
+    body: '## Goal',
+    ...more,
+  });
+  const ids = (tasks: { id: string }[]) => tasks.map((t) => t.id);
+
+  it('is what the last one has named, then what somebody has begun, then the order of the numbers', () => {
+    const half = task('T-3', { body: '## Goal\n\n## Where it stands\nThe hole is dug.' });
+    const tasks = [task('T-1'), task('T-2'), half, task('T-4'), task('T-5')];
+    expect(ids(inOrder(tasks, 'First T-5, then T-2 and again T-5.'))).toEqual(['T-5', 'T-2', 'T-3', 'T-1', 'T-4']);
+    expect(ids(inOrder(tasks))).toEqual(['T-3', 'T-1', 'T-2', 'T-4', 'T-5']);
+  });
+
+  it('a task that somebody has begun does not wait any more for what it needs', () => {
+    const started = '## Goal\n\n## Where it stands\nJust started.';
+    const waiting = task('T-2', { needs: ['T-1'], body: started });
+    const half = { ...waiting, body: started.replace('Just started.', 'Half of it works.') };
+    expect([begun(waiting), begun(half), begun({ ...half, status: 'done' })]).toEqual([false, true, false]);
+    expect([free(waiting, [task('T-1'), waiting]), free(half, [task('T-1'), half])]).toEqual([false, true]);
+  });
+
+  it('two tasks that change the same file are not done at the same time, except when everybody adds a line to it', () => {
+    const taken = task('T-1', { status: 'taken', files: ['well.ts', 'list.ts'] });
+    const next = task('T-2', { files: ['well.ts (new)'] });
+    const listed = ['T-3', 'T-4', 'T-5'].map((id) => task(id, { files: ['list.ts'] }));
+    const tasks = [taken, next, ...listed];
+    expect([clashes(next, tasks), clashes(tasks[2], tasks)]).toEqual([['T-1'], []]);
+  });
+
+  it('a commit names the tasks whose files it changes', () => {
+    const tasks = [
+      task('T-1', { status: 'taken', files: ['app/well/*', 'list.ts'] }),
+      task('T-2', { status: 'taken', files: ['rope.ts (new)'] }),
+      task('T-3'),
+    ];
+    expect(tasksOf(['app/well/deep/water.ts', 'rope.ts', 'T-3.ts', 'other.ts'], tasks)).toEqual(['T-1', 'T-2']);
+    expect(tasksOf(['tasks/T-2.md'], tasks)).toEqual(['T-2']);
+    expect(subject(['docs/a.md', 'docs/b.md'], tasks)).toBe('Work in progress in docs/a.md, docs/b.md');
+  });
+});
+
+describe('what the compiler says', () => {
+  const output =
+    'FAIL apps/mobile\napps/mobile/src/a b.tsx(9,1): error TS1: no\n  Type (3,4): error\nsrc/c.ts(1,2): error TS2: no\n';
+
+  it('names the files that have to stay out', () => {
+    expect(broken(output)).toEqual(['apps/mobile/src/a b.tsx', 'src/c.ts']);
+    expect(broken('ok  apps/mobile\n')).toEqual([]);
+  });
+
+  const files: Record<string, string> = {
+    'app/walk/Walk.tsx': "import { Button } from '../ui/index.ts';\nimport type { Rules } from '@game/core';\n",
+    'app/ui/index.ts': "export { Button } from './Button.tsx';\nexport { Sheet } from './Sheet.tsx';\n",
+    'app/ui/Button.tsx': "import { colour } from './colour.ts';\nimport '../walk/Walk.tsx';\n",
+    'app/ui/colour.ts': '',
+  };
+  const read = (file: string) => files[file];
+
+  it('finds the change that has broken a file which nobody has touched, the nearest one first', () => {
+    const packages = { '@game/core': 'packages/core' };
+    expect(causes('app/walk/Walk.tsx', ['app/ui/colour.ts', 'app/ui/Sheet.tsx'], read)).toEqual(['app/ui/Sheet.tsx']);
+    expect(causes('app/walk/Walk.tsx', ['app/ui/colour.ts'], read)).toEqual(['app/ui/colour.ts']);
+    expect(causes('app/walk/Walk.tsx', ['packages/core/src/api.ts'], read, packages)).toEqual([
+      'packages/core/src/api.ts',
+    ]);
+    expect(causes('app/walk/Walk.tsx', ['app/map/Map.tsx'], read)).toEqual([]);
+  });
+
+  it('lets only wait what has an error or has caused one, and a whole package only when nobody knows why', () => {
+    const changed = ['app/walk/Walk.tsx', 'app/ui/colour.ts', 'app/map/Map.tsx', 'docs/plan.json'];
+    expect(toLeaveOut(['app/walk/Walk.tsx'], changed, read)).toEqual(['app/walk/Walk.tsx']);
+    expect(toLeaveOut(['app/ui/index.ts'], changed.slice(1), read)).toEqual(['app/ui/colour.ts']);
+    expect(toLeaveOut(['app/map/types.d.ts'], changed, read)).toEqual(['app/map/Map.tsx']);
+  });
+});
+
 describe('the backlog and the code', () => {
   const rows = [{ id: 'screens', name: 'Screens', planned: 2, there: 1, plan: ['globe', 'album'], missing: ['album'] }];
   const task = (more: object) => ({ file: 'T-1.md', id: 'T-1', status: 'open', ...more });
@@ -173,6 +270,12 @@ describe('the journal', () => {
       ['New', '1. Paint the door.'],
       ['Old', 'Nothing.'],
     ]);
+  });
+
+  it('a page that was opened a minute ago does not hide what the last one has left', () => {
+    put('docs/journal/TEMPLATE.md', '# A page\n\n## Next\n1. The very next step.\n');
+    put('docs/journal/2026-12-30-a.md', '# A page\n\n## Next\n1. The very next step.\n');
+    expect(lastWord(small)).toMatchObject({ title: 'New', next: '1. Paint the door.' });
   });
 });
 

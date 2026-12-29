@@ -69,16 +69,17 @@ small: a tray does not see the variables of its screen. It gets `params` and rea
 - T-023 changes `Page.tsx` as well: not at the same time, the order does not matter
 
 ## Done when
-- [ ] `rules.test.ts` is green, and red when a feature puts a `<Sheet>` into its own screen
-- [ ] A `FlatList` in `Page scroll={false}` fills a tall tray, and the page "I tripped" is complete in a normal sheet (throw once in one to see it)
-- [ ] The pictures of step 9 were looked at
+- [x] `rules.test.ts` is green, and red when a feature puts a `<Sheet>` into its own screen
+- [x] A `FlatList` in `Page scroll={false}` fills a tall tray, and the page "I tripped" is complete in a normal sheet (throw once in one to see it)
+- [x] The pictures of step 9 were looked at
 - [ ] `npm run check` is green
 
 ## Where it stands
 **Works:** `nav.tray` and `tall` (`contracts/nav.ts`, `stack.ts`, `create.ts`, `Layer.tsx`, `room.ts`, `Page.tsx`), 10 new tests in `nav.test.ts` · gallery page `sheets` with a tall tray of 300 rows and a tray that trips ·
-`e2e/tray.spec.ts` (phone, small, tablet, last row, handle, `nav.back()`): 4 passed, pictures looked at · `test/features/rules.test.ts`.
+`e2e/tray.spec.ts` (phone, small, tablet, last row, handle, `nav.back()`): 4 passed, pictures looked at · `test/features/rules.test.ts` ·
+the guide (sections 3, 9, 17, 18).
 
-**Missing:** the guide (step 8), `npm run check`.
+**Missing:** only `npm run check`, which runs at the very end of the five tasks of this page (T-025, T-028, T-022, T-023, T-029).
 
 **Decisions**
 - A tray may close with its screen when the pile gets too deep (12 places): a tray without its screen would be a tray of another one.

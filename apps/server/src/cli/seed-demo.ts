@@ -7,6 +7,7 @@ import { DAY, DEFAULT_AVATAR, HOUR, MINUTE } from '@game/core';
 import { addDays, utcDay } from '../lib/clock.ts';
 import { randomToken } from '../lib/crypto.ts';
 import { newId } from '../lib/ids.ts';
+import { CONSENT_VERSIONS } from '../services/consent-versions.ts';
 import type { Services } from '../services/index.ts';
 import type { CliCommand } from './command.ts';
 import { UsageError, withServer } from './command.ts';
@@ -23,13 +24,13 @@ const KIDS: readonly CreateKidRequest[] = [
     nickname: 'Brave Marmot',
     ageBand: 'kid',
     avatar: look({ body: 'medium', skin: 's4', hair: 'curly', hairColor: 'black', aid: 'glasses' }),
-    consentVersion: 'demo',
+    consentVersion: CONSENT_VERSIONS[0],
   },
   {
     nickname: 'Cosy Badger',
     ageBand: 'little',
     avatar: look({ skin: 's4', hair: 'puffs', hairColor: 'black', color: '#e9b44c' }),
-    consentVersion: 'demo',
+    consentVersion: CONSENT_VERSIONS[0],
   },
 ];
 /** Metres per minute and skill, in the order parent, first child, second child. */

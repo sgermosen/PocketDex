@@ -105,7 +105,7 @@ describe('the room', () => {
       [390, 844],
       [820, 1180],
     ] as const) {
-      const room = roomOf({ width, height, above: 47, below: 34 });
+      const room = roomOf({ origin: { x: 0, y: 0 }, width, height, above: 47, below: 34 });
       expect(room.top).toBe(119);
       expect(room.hands.top).toBeGreaterThanOrEqual((height * 2) / 3 - 1);
       expect(room.hands.bottom).toBeLessThanOrEqual(height - 34);

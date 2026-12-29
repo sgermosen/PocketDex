@@ -179,7 +179,7 @@ export const common = {
     zap: { first: 'Something steady to hold on to.', second: 'Even batteries need a rest.' },
     tune: { first: 'Songs travel on the wind.', second: 'Every song needs a steady beat.' },
     sweet: { first: 'Ice cream must stay cold!', second: 'A cake is waiting for its birthday song.' },
-    dream: { first: 'First, a blanket.', second: 'Then, a lullaby.' },
+    dream: { first: 'Dreams come easily under a blanket.', second: 'A lullaby makes eyes heavy.' },
     shine: { first: 'Stars need the night to be seen.', second: 'One tiny spark and it lights up.' },
     play: { first: 'Toys need fresh batteries.', second: 'Time out! Snack break.' },
   },

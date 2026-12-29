@@ -7,8 +7,11 @@ import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import { matchFlag } from '../flags.ts';
 import { matchSeed, replayMatch, soloSetup } from '../match.ts';
+import type { MatchSetup } from '../match-types.ts';
 import { currentStage, matchOpen, stageProgress } from '../saga.ts';
 import { realmOf } from './guards.ts';
+
+type Team = MatchSetup['lanes'][number]['team'];
 
 export function stageBonus(g: Engine, cmd: CommandOf<'stage.bonus'>): void {
   const realm = g.c.realms.find((r) => r.stages.some((x) => x.id === cmd.stage));
@@ -46,11 +49,31 @@ export function matchFinish(g: Engine, cmd: CommandOf<'match.finish'>): void {
   if (!Array.isArray(actions) || actions.length > BALANCE.match.maxActions || actions.some((a) => !a)) {
     fail('invalid', 'Not a list of moves');
   }
-  const result = replayMatch(soloSetup(s, def.match, def.id), actions, c);
+  const setup = soloSetup(s, def.match, def.id);
+  const lane = setup.lanes[0]!;
+  if (cmd.hearts !== undefined) lane.team = asItBegan(lane.team, cmd.hearts);
+  const result = replayMatch(setup, actions, c);
   // the next try gets another seed, whether this one was won or lost
   const key = matchFlag(def.id);
   s.flags[key] = (s.flags[key] ?? 0) + 1;
   matchDone(g, def, result.status === 'won', false);
+}
+
+/**
+ * The team as it was when the Cheer-Off began. A heart that somebody won by walking since then would make a guest rest
+ * one cheer earlier: the recorded moves would not fit any more, and what was won on the screen would be lost here.
+ * Fewer hearts than friends are fine: whoever joins sits down on a free chair, at the end, and was not there yet.
+ * Nobody gains anything by lying, because it only makes the team weaker.
+ */
+function asItBegan(team: Team, hearts: readonly number[]): Team {
+  const most = BALANCE.creature.hearts.length;
+  if (!Array.isArray(hearts) || !hearts.length || hearts.length > team.length) {
+    return fail('invalid', 'Not the hearts of this team');
+  }
+  return Array.from(hearts, (had: number, i) => {
+    if (!Number.isInteger(had) || had < 0 || had > most) fail('invalid', `Hearts are whole numbers from 0 to ${most}`);
+    return { ...team[i]!, hearts: Math.min(had, team[i]!.hearts) };
+  });
 }
 
 function matchDone(g: Engine, def: StageDef, won: boolean, together: boolean): void {

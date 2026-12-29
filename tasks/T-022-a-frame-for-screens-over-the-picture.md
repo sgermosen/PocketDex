@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:32
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/stage/on-stage.ts, apps/mobile/test/stage/on-stage.test.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Frame.tsx (new), apps/mobile/src/features/outing/Campfire.tsx, e2e/on-stage.spec.ts (new)]
 verify: npx vitest run --project mobile stage/on-stage && npm run e2e -- on-stage outing
@@ -50,3 +52,6 @@ earlier this is done, the fewer screens have to be looked at again.**
 - [ ] The gallery shows the frame in all states of step 4, and the pictures were looked at
 - [ ] The campfire uses the frame, and its pictures are as good as before
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

@@ -3,19 +3,22 @@
  *   npm run tasks                            open tasks in the order in which they should be done
  *   npm run tasks -- --tier haiku            only what this tier may do (cheaper tiers included)
  *   npm run tasks -- --area content          only one area
- *   npm run tasks -- next [tier]             the next free task with its full text; without a tier: any that is not for people
+ *   npm run tasks -- next [tier]             the next free task with its full text: first what "Next" in the newest page of the journal
+ *                                            names, then what somebody has begun and left, then phase and number
  *   npm run tasks -- show T-012              one task
- *   npm run tasks -- take T-012 --by <page>  it is yours; <page> is your page in docs/journal without .md
+ *   npm run tasks -- take T-012 --by <page>  it is yours; <page> is your page in docs/journal without .md, it is opened when it is missing
  *                                            add --now when the owner of the project says that the other one has stopped
  *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
  *   npm run tasks -- done T-012              finished
+ *   npm run tasks -- stopped <page>          an account has stopped: all of its tasks are free again, with everything it wrote into them
  *   npm run tasks -- check                   validates every file (used by CI)
- * take, leave and done only change the file. Commit and push at once: others see it on GitHub or not at all.
+ * take, leave, done and stopped only change files. Commit and push at once: others see it on GitHub or not at all.
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gitIn } from './git.mjs';
+import { lastWord, PAGE } from './journal.mjs';
 import { measure } from './measure.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -29,7 +32,6 @@ const PHASES = ['1', '2', '3', '4', '5'];
 const FIELDS = ['id', 'title', 'phase', 'tier', 'size', 'area', 'status', 'needs', 'files', 'verify'];
 const SECTIONS = ['## Goal', '## Steps', '## Done when'];
 const STANDS = '## Where it stands';
-const PAGE = /^\d{4}-\d\d-\d\d-[a-z]+$/;
 
 /** The small subset of YAML that task files use: strings and one-line lists. */
 export function parse(file, text) {
@@ -59,8 +61,57 @@ export const readTasks = (from = folder) =>
     .map((f) => parse(f, readFileSync(join(from, f), 'utf8')))
     .sort((a, b) => String(a.phase).localeCompare(String(b.phase)) || String(a.id).localeCompare(String(b.id)));
 
-const waitsFor = (task, tasks) => (task.needs ?? []).filter((id) => tasks.find((t) => t.id === id)?.status !== 'done');
+/** Somebody has worked on it and had to stop: the text under "Where it stands" says how far it is. */
+export function begun(task) {
+  const [, text = ''] = task.body.split(STANDS);
+  return task.status !== 'done' && !['', 'Just started.'].includes(text.trim());
+}
+
+/** Whoever had it before was allowed to begin, so only a task that nobody has begun waits for others. */
+const waitsFor = (task, tasks) =>
+  task.status === 'taken' || begun(task)
+    ? []
+    : (task.needs ?? []).filter((id) => tasks.find((t) => t.id === id)?.status !== 'done');
 export const free = (task, tasks) => task.status === 'open' && !waitsFor(task, tasks).length;
+
+const plain = (file) => file.replace(/ \(new\)$/, '');
+/** Everybody adds a line to such a file, for example to the list of all screens. It belongs to nobody. */
+const LIST_OF_MANY = 4;
+
+const covers = (named, file) => {
+  const path = plain(named);
+  return path.includes('*') ? file.startsWith(path.slice(0, path.indexOf('*'))) : path === file;
+};
+
+/** The tasks in work that these files belong to. Files of many say nothing about who has changed them. */
+export function tasksOf(files, tasks) {
+  const unfinished = tasks.filter((t) => t.status !== 'done');
+  const owners = files.map((file) => unfinished.filter((t) => t.files?.some((f) => covers(f, file))));
+  const found = owners.filter((of) => of.length < LIST_OF_MANY).flatMap((of) => of.filter((t) => t.status === 'taken'));
+  const written = files.map((file) => tasks.find((t) => `tasks/${t.file}` === file && t.status === 'taken'));
+  return [...new Set([...found, ...written].filter(Boolean).map((t) => t.id))].sort();
+}
+
+/** Tasks in the hands of somebody else that change the same files. Doing both at the same time means to undo each other's work. */
+export function clashes(task, tasks) {
+  const unfinished = tasks.filter((t) => t.status !== 'done');
+  const own = (task.files ?? [])
+    .map(plain)
+    .filter((file) => unfinished.filter((t) => t.files?.some((f) => plain(f) === file)).length < LIST_OF_MANY);
+  return unfinished
+    .filter((t) => t.id !== task.id && t.status === 'taken' && t.files?.some((f) => own.includes(plain(f))))
+    .map((t) => t.id);
+}
+
+/** What to do first: the tasks that the last one has named, in that order, then half-finished ones, then phase and number. */
+export function inOrder(tasks, words = '') {
+  const named = [...new Set(words.match(/T-\d+/g) ?? [])];
+  const rank = (t) => {
+    const at = named.indexOf(t.id);
+    return at >= 0 ? at : named.length + (begun(t) ? 0 : 1);
+  };
+  return [...tasks].sort((a, b) => rank(a) - rank(b));
+}
 
 /** Whoever works pushes at least once an hour. After this many silent hours somebody was cut off, and the task is free again. */
 export const SILENT_HOURS = 2;
@@ -70,19 +121,15 @@ export const mayBeTakenOver = (task, now = Date.now()) => silentFor(task, now).h
 const ownFiles = (task, tasks) =>
   (task.files ?? [])
     .filter((file) => !tasks.some((other) => other.id !== task.id && other.files?.includes(file)))
-    .map((file) => file.replace(/ \(new\)$/, ''));
+    .map(plain);
 
 /** Time since somebody last pushed something about this task: the task itself, the page of its owner, or a file that belongs to it alone. */
 export function silentFor(task, now = Date.now(), tasks = readTasks()) {
   let last = Date.parse(`${String(task.since).replace(' ', 'T')}:00Z`) || 0;
   const signs = [`tasks/${task.file}`, ...(task.by ? [`docs/journal/${task.by}.md`] : []), ...ownFiles(task, tasks)];
   try {
-    const committed = execFileSync('git', ['log', '-1', '--format=%ct', '--', ...signs], {
-      cwd: root,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    last = Math.max(last, Number(committed) * 1000);
+    // on every branch that this folder knows: news that nobody has pulled yet is a sign of life too
+    last = Math.max(last, Number(gitIn(root)('log', '-1', '--all', '--format=%ct', '--', ...signs)) * 1000);
   } catch {}
   const hours = Math.max(0, (now - last) / 3_600_000);
   const text =
@@ -92,6 +139,19 @@ export function silentFor(task, now = Date.now(), tasks = readTasks()) {
         ? `${Math.round(hours)} hours`
         : `${Math.round(hours / 24)} days`;
   return { hours, text };
+}
+
+/** Whether GitHub has a newer version of this file. Two accounts may have looked at the same list a minute ago. */
+function changedOnGitHub(file) {
+  const { branch } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).config;
+  const git = gitIn(root, {}, 15_000);
+  try {
+    git('fetch', '--quiet', 'origin', branch);
+    return git('rev-list', '--count', `HEAD..origin/${branch}`, '--', file) !== '0';
+  } catch {
+    console.log('GitHub did not answer: perhaps somebody else has this task already.');
+    return false;
+  }
 }
 
 export function problems(tasks, exists = (path) => existsSync(join(root, path))) {
@@ -122,7 +182,7 @@ export function problems(tasks, exists = (path) => existsSync(join(root, path)))
     }
     if (t.status !== 'done') {
       for (const f of t.files ?? []) {
-        const path = f.replace(/ \(new\)$/, '');
+        const path = plain(f);
         if (path === f && !path.includes('*') && !exists(path)) bad(`names a file that does not exist: ${f}`);
       }
     }
@@ -173,7 +233,7 @@ function show(t) {
         ? ' · done'
         : '';
   console.log(
-    `\n${t.id} · ${t.title}\nphase ${t.phase} · tier ${t.tier} · size ${t.size} · ${t.area}${who}\nfiles: ${(t.files ?? []).join(', ')}\nverify: ${t.verify}\n\n${t.body}\n`,
+    `\n${t.id} · ${t.title}\nphase ${t.phase} · tier ${t.tier} · size ${t.size} · ${t.area}${who}\nneeds: ${(t.needs ?? []).join(', ') || 'nothing'}\nparts: ${(t.parts ?? []).join(', ') || 'none'}\nfiles: ${(t.files ?? []).join(', ')}\nverify: ${t.verify}\n\n${t.body}\n`,
   );
 }
 
@@ -193,8 +253,21 @@ function main(args) {
     process.exit(found.length ? 1 : 0);
   }
   if (command === 'next') {
-    const task = tasks.find((t) => free(t, tasks) && (id ? t.tier === id : t.tier !== 'human'));
+    const task = inOrder(tasks, lastWord()?.next).find(
+      (t) => free(t, tasks) && !clashes(t, tasks).length && (id ? t.tier === id : t.tier !== 'human'),
+    );
     return task ? show(task) : console.log(`No free task${id ? ` for "${id}"` : ''}.`);
+  }
+  if (command === 'stopped') {
+    const theirs = tasks.filter((t) => t.status === 'taken' && t.by === id);
+    if (!theirs.length) fail(`No task is taken by "${id ?? ''}".`);
+    for (const t of theirs) {
+      const file = join(folder, t.file);
+      writeFileSync(file, change(readFileSync(file, 'utf8'), { status: 'open', by: undefined, since: undefined }));
+      console.log(`${t.id} is free again · ${t.title}`);
+    }
+    console.log(`Now: git add tasks && git commit -m "${id} has stopped" && git push`);
+    return;
   }
   if (['show', 'take', 'leave', 'done'].includes(command)) {
     const task = tasks.find((t) => t.id === id) ?? fail(`There is no task ${id}.`);
@@ -204,6 +277,8 @@ function main(args) {
     if (command === 'take') {
       const by = option('--by');
       if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
+      if (changedOnGitHub(`tasks/${task.file}`))
+        fail(`Somebody has just changed ${id}: git pull --no-rebase, then again.`);
       const waits = waitsFor(task, tasks);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
       if (task.status === 'taken' && task.by !== by && !args.includes('--now') && !mayBeTakenOver(task))
@@ -211,11 +286,28 @@ function main(args) {
           `${id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After ${SILENT_HOURS} silent hours it is free, ` +
             `or with --now when the owner of the project says that the other one has stopped.`,
         );
+      const others = clashes(task, tasks);
+      if (others.length) console.log(`Careful: ${others.join(', ')} is in work and changes some of the same files.`);
+      const page = `docs/journal/${by}.md`;
+      if (!existsSync(join(root, page))) {
+        copyFileSync(join(root, 'docs/journal/TEMPLATE.md'), join(root, page));
+        console.log(`${page} is your page now: write its first line.`);
+      }
       text = change(text, { status: 'taken', by, since: new Date().toISOString().slice(0, 16).replace('T', ' ') });
       if (!text.includes(STANDS)) text = `${text.trimEnd()}\n\n${STANDS}\nJust started.\n`;
-    } else text = change(text, { status: command === 'done' ? 'done' : 'open', by: undefined, since: undefined });
+    } else {
+      if (command === 'done') {
+        const after = tasks.map((t) => (t.id === id ? { ...t, status: 'done' } : t));
+        const early = gaps(after).filter((p) => p.startsWith(`${task.file}: is done, but`));
+        if (early.length) fail(early.join('\n').replaceAll('is done, but', 'is not done,'));
+        const empty = task.body.match(/^- \[ \] .*$/gm) ?? [];
+        if (empty.length) console.log(`Not ticked. Say why under "Where it stands":\n${empty.join('\n')}\n`);
+      }
+      text = change(text, { status: command === 'done' ? 'done' : 'open', by: undefined, since: undefined });
+    }
     writeFileSync(file, text);
-    console.log(`tasks/${task.file} changed. Now: git add -A tasks && git commit -m "${id}: ${command}" && git push`);
+    const mine = `tasks/${task.file}${command === 'take' ? ` docs/journal/${option('--by')}.md` : ''}`;
+    console.log(`${id}: ${command}. Now: git add ${mine} && git commit -m "${id}: ${command}" && git push`);
     return;
   }
 
@@ -231,7 +323,13 @@ function main(args) {
     console.log(`\nPHASE ${phase}`);
     for (const t of rows) {
       const waits = waitsFor(t, tasks);
-      const note = t.status === 'taken' ? ` (${t.by})` : waits.length ? ` (waits for ${waits.join(', ')})` : '';
+      const others = clashes(t, tasks);
+      const note =
+        t.status === 'taken'
+          ? ` (${t.by})`
+          : waits.length
+            ? ` (waits for ${waits.join(', ')})`
+            : `${begun(t) ? ' (begun)' : ''}${others.length ? ` (shares files with ${others.join(', ')})` : ''}`;
       console.log(`  ${t.id}  ${t.tier.padEnd(6)} ${t.size}  ${t.area.padEnd(11)}  ${t.title}${note}`);
     }
   }

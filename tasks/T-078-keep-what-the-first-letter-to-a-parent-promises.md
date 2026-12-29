@@ -64,4 +64,15 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Read, nothing changed yet.** Next step: step 1 (`consent-versions.ts`), then 3 and 4, then 2, then the documents.
+
+Decisions, each made while reading the code:
+
+- **The second look locks the row of the account** (`FOR UPDATE`), not only the family: `verifyEmail`, `reset` and `keep` change the account without the lock of the family. Without it a family that is
+  confirmed between the look and the erasure would be deleted, on a real PostgreSQL only.
+- **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. Otherwise a letter that is asked for while the job erases ends in an error 500.
+- **`reset` clears `verify_sent_at` as well:** a new password also confirms the address.
+- **Somebody unconfirmed who has asked for the deletion belongs to `deleteDue`, not to `forgetUnconfirmed`:** the letter of the deletion names a later day and says *"until then you can change your mind"*.
+  "Keep my account" then sends a new link with 14 new days, otherwise the answer would be a silent deletion within the hour.
+- **"The others keep everything" counts only grown-ups with a confirmed address** (where that is required): the letter to a parent who leaves must not promise it when the second one is forgotten before.
+- **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.

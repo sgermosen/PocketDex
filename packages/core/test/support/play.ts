@@ -212,7 +212,10 @@ export class Play {
 export const only = <T extends GameEvent['type']>(events: readonly GameEvent[], type: T): Array<EventOf<T>> =>
   events.filter((e): e is EventOf<T> => e.type === type);
 
-/** Plays the open Cheer-Off of a stage like somebody with this much rhythm, and returns the whole action log. */
+/**
+ * Plays the open Cheer-Off of a stage like somebody with this much rhythm, and returns the whole action log with the
+ * hearts of the team at the beginning, like the screen.
+ */
 export function cheerOff(p: Play, stageId: string, skill = 0.7): Extract<Command, { type: 'match.finish' }> {
   const def = p.content.realms.flatMap((r) => r.stages).find((s) => s.id === stageId)!;
   const setup = soloSetup(p.state, def.match!, stageId);
@@ -223,5 +226,6 @@ export function cheerOff(p: Play, stageId: string, skill = 0.7): Extract<Command
     actions.push(action);
     match = playMatch(match, action)!.match;
   }
-  return { type: 'match.finish', stage: stageId, seed: setup.seed, actions };
+  const hearts = setup.lanes[0]!.team.map((friend) => friend.hearts);
+  return { type: 'match.finish', stage: stageId, seed: setup.seed, hearts, actions };
 }

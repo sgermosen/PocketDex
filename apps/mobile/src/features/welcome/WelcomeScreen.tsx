@@ -39,8 +39,8 @@ function beginWith(who: string | null): Progress {
   return { who, beat, lit: beat > 1, draft: UNTOUCHED, friend: null, tied: false };
 }
 
-/** These beats play in the attic, the others in the globe or at its door. */
-const IN_THE_ATTIC: ReadonlySet<Beat> = new Set<Beat>([1, 2, 3, 5]);
+/** Afterwards the welcome is in the globe, and then at the door. */
+const LAST_IN_THE_ATTIC = 5;
 
 /** The first five minutes of the game in seven beats. One screen, so that "back" goes one beat back and nobody gets lost between them. */
 export function WelcomeScreen() {
@@ -86,7 +86,7 @@ export function WelcomeScreen() {
 
   return (
     <View style={styles.all} pointerEvents="box-none">
-      {missing && IN_THE_ATTIC.has(beat) ? <Attic lit={lit} /> : null}
+      {missing && beat <= LAST_IN_THE_ATTIC ? <Attic lit={lit} globe={beat !== 4} /> : null}
       <Animated.View
         key={beat}
         style={styles.all}

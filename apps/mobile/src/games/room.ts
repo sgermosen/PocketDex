@@ -5,6 +5,8 @@ export interface Spot {
   y: number;
 }
 export interface Box {
+  /** Where the box begins on the screen. */
+  origin: Spot;
   width: number;
   height: number;
   /** What the phone itself needs at the upper and lower edge of this box. */
@@ -12,6 +14,8 @@ export interface Box {
   below: number;
 }
 export interface Room {
+  /** For effects that are drawn over the whole screen. */
+  origin: Spot;
   width: number;
   height: number;
   /** The meeting has its round buttons in the two upper corners. Everything of the game begins below them. */
@@ -31,10 +35,11 @@ const USUAL = { width: 390, height: 760 };
 
 const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
 
-export function roomOf({ width, height, above, below }: Box): Room {
+export function roomOf({ origin, width, height, above, below }: Box): Room {
   const top = Math.round((height * 2) / 3);
   const bottom = Math.round(height - below - EDGE);
   return {
+    origin,
     width,
     height,
     top: above + CORNER,

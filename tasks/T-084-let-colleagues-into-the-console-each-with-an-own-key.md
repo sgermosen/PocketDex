@@ -89,4 +89,11 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-Just started.
+**Works:** nothing yet, everything was only read. **Missing:** everything. **Next step:** the contract (`newPassword`), then the guard in `http/route.ts`, the migration, `audit.ts`, `staff.ts`, the routes, the tests, the console.
+
+Decisions, each with its reason:
+- **Order of the noes in `PATCH staff/:id`:** whoever asks is no owner any more -> `forbidden`; nobody has this id -> `notFound`; the last owner would go -> `conflict`; the own account -> `forbidden`. With the own account first, `conflict` could never happen, because the only other owner is always somebody else
+- **Log-in ends in one transaction under the lock of the person:** the password and the code are checked before it, always with the same work. Inside, the hash of the password is compared once more, the code is taken away and the session is made. Otherwise a log-in that is under way would survive "Forgot the password?" or a new role, although those end all sessions
+- **Recovery codes are kept as `lookup.hash('recovery', id + code)`,** not as a plain hash: ten letters are few enough to try all of them when somebody has a copy of the database. T-107 has to look for them with the old and the new key, as for `email_hash`
+- **The code that links an app cannot log in as well:** its step goes into `otp_step`
+- **Switched off, one-time password too old:** the log says `password` as the reason. The page only knows the words password, code and locked

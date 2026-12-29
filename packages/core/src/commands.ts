@@ -92,7 +92,17 @@ export type Command =
   | { type: 'realm.select'; realm: RealmId }
   | { type: 'realm.introSeen'; realm: RealmId }
   /** Whole fight as an action log; the reducer replays it to know who won. */
-  | { type: 'match.finish'; stage: StageId; seed: number; actions: MatchAction[] }
+  | {
+      type: 'match.finish';
+      stage: StageId;
+      seed: number;
+      actions: MatchAction[];
+      /**
+       * Hearts of the team when it began, in the order of the team. Somebody may win a heart by walking in the
+       * meantime. Left out = as they are now.
+       */
+      hearts?: number[];
+    }
   // --- together
   | { type: 'talk'; speciesId: SpeciesId }
   // --- shop and wardrobe

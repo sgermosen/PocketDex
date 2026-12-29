@@ -51,6 +51,7 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
   const missing = useStageMissing();
   const run = useGame((g) => g.run);
   const realm = useGame((g) => g.player.realm);
+  const tune = useGame((g) => g.content.realmById.get(g.player.realm)?.theme.music) as MusicId | undefined;
   const { helper, ageBand } = useGame((g) => g.player.profile);
 
   const [scene, setScene] = useState(() => begin(first));
@@ -105,7 +106,7 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
   usePause(runs ? pause : null, go);
 
   useAwake();
-  useMusic(realm as MusicId, 1);
+  useMusic(tune ?? null, 1);
   useMistSound(mist, canWait(beat));
   useEffect(() => {
     services.audio.play(`voice-${species.mood}`);
@@ -254,14 +255,7 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
           />
         ) : null}
         {beat === 'colours' && scene.friend ? (
-          <Colours
-            species={species}
-            friend={scene.friend}
-            creature={e.id}
-            music={realm as MusicId}
-            cue={cue}
-            onEnd={go}
-          />
+          <Colours species={species} friend={scene.friend} creature={e.id} music={tune ?? null} cue={cue} onEnd={go} />
         ) : null}
       </OnStage>
     </View>

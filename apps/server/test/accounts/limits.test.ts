@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
-import { person, startWorld } from '../support/world.ts';
+import { child, person, startWorld } from '../support/world.ts';
 
 /** The real limits. Every phone of a test has a network of its own, unless the test says otherwise. */
 let world: World;
@@ -65,9 +65,7 @@ describe('guessing', () => {
 
   it('of a pairing code stops after five attempts per phone', async () => {
     const parent = await world.parent();
-    const { playerId } = await parent.ok('POST /v1/family/kids', {
-      body: { nickname: 'Brave Marmot', ageBand: 'kid', avatar: person().avatar, consentVersion: '1' },
-    });
+    const { playerId } = await parent.ok('POST /v1/family/kids', { body: child() });
     const { code } = await parent.ok('POST /v1/family/players/:id/pair-code', { params: { id: playerId } });
     const phone = world.phone();
     const pair = (typed: string) =>

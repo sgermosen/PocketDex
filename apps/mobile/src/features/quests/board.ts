@@ -28,7 +28,7 @@ export interface Board {
   finished: boolean;
 }
 
-export function boardOf({ quests, day }: PlayerState, content: GameContent): Board {
+export function boardOf({ quests, day }: Pick<PlayerState, 'quests' | 'day'>, content: GameContent): Board {
   const swapsLeft = BALANCE.limits.questSwapsPerDay - (day.uses['quest.swap'] ?? 0);
 
   const entriesOf = (states: readonly QuestState[], swappable: boolean): Entry[] =>

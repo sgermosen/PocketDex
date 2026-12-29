@@ -21,7 +21,7 @@ export const friendHeight = (creature: Pick<StageCreature, 'size'>): number =>
   FRIEND_M * stageHeight(creature as StageCreature);
 
 /** A model that never comes must not keep anybody invisible. */
-const PATIENCE_S = 4;
+const PATIENCE_S = 12;
 const SMALLEST = 0.001;
 
 interface Props {
@@ -45,15 +45,15 @@ export function GardenFriend({ guest, home, from, gate, sleeps, first, onGone }:
   const hatches = typeof guest.comes === 'number';
   const onThePhone = useModel(speciesId) !== null;
   const waits = first && !from;
-  const [seen] = useState(() => createRamp(waits ? 1 : 0));
+  const [seen] = useState(() => createRamp(0));
   const [show] = useState(createTimeline);
   const [out, setOut] = useState(!from);
-  const shown = useRef(waits);
+  const shown = useRef(false);
 
   const appear = (): void => {
     if (shown.current) return;
     shown.current = true;
-    seen.go(1, hatches ? 0.55 : 0.5);
+    seen.go(1, hatches ? 0.55 : waits ? 0.15 : 0.5);
     if (!from) return;
     if (!hatches) return setOut(true);
     const tint = speciesOf(speciesId)?.tint;

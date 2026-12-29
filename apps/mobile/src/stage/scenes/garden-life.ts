@@ -4,6 +4,7 @@
  */
 import type { Pose2 } from '../actors/pilot.ts';
 import { mix } from '../math.ts';
+import type { Point } from './garden-places.ts';
 import { gapOf, greetingPlace, SPOTS } from './garden-places.ts';
 
 export interface Dweller {
@@ -12,10 +13,6 @@ export interface Dweller {
   sleepy: boolean;
   /** Metres per second. */
   pace: number;
-}
-interface Point {
-  x: number;
-  z: number;
 }
 export type Idea = { uid: string } & (
   | { do: 'walk'; to: Pose2 }

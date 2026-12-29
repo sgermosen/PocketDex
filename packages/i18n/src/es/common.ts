@@ -188,7 +188,10 @@ export const common = {
     zap: { first: 'Algo firme a lo que agarrarse.', second: 'Hasta las pilas necesitan descansar.' },
     tune: { first: 'Las canciones viajan con el viento.', second: 'Toda canción necesita un ritmo firme.' },
     sweet: { first: '¡El helado tiene que estar bien frío!', second: 'Un pastel espera su canción de cumpleaños.' },
-    dream: { first: 'Primero, una manta.', second: 'Después, una canción de cuna.' },
+    dream: {
+      first: 'Debajo de una manta se sueña mejor.',
+      second: 'Con una canción de cuna se cierran los ojitos.',
+    },
     shine: {
       first: 'Las estrellas necesitan la noche para que las vean.',
       second: 'Una chispita y se enciende.',

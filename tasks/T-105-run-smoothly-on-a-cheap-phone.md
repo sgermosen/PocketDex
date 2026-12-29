@@ -48,7 +48,7 @@ In most families the child gets the old phone. Everything was built and looked a
 6. **Remember** the level under `quality` in `services.local`, with the version of the app: the next start begins right, a new version measures anew.
 7. **The phone saves power by itself:** `DeviceService.onLowPower(listener)` beside the battery of T-039; `useQuality` treats it like the battery saver. In the settings (T-073) the switch then says *"Your phone asks for this."*, as calm pictures do.
 8. **What runs in the pocket.** Go through everything that has a timer or a sensor (`state/world/*`, `services/phone/*`, `useSignsOfLife` in `nav/Screens.tsx`): with the screen off only the step counter works, with the app in the background nothing of ours does. Write the list into `docs/ARCHITECTURE.md` 5.
-9. **Sizes, watched by a machine:** `native.yml` writes the size of the package into the summary and fails above 120 MB; `node tools/play-upload.mjs` is not touched.
+9. **Sizes, watched by a machine:** `native.yml` writes the size of the package into the summary and fails above 120 MB; `tools/release/play-upload.mjs` is not touched.
 10. **A person** with three phones opens the page `speed` in a release build (`EXPO_PUBLIC_HARNESS=1`, how: step 7 of T-099), before and after ten minutes of globe, and fills in the sheet. Without phones: write that into *Where it stands* and leave the task; steps 1 to 9 are pushed anyway.
 
 ## Easy to get wrong

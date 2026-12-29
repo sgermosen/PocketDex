@@ -51,7 +51,12 @@ export const safetySchema = z.strictObject({
 
 const ring = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 const mode = z.enum(WALK_MODES);
-const lane = z.number().int().min(0).max(3);
+const lane = z
+  .number()
+  .int()
+  .min(0)
+  .max(BALANCE.match.maxLanes - 1);
+const hearts = z.number().int().min(0).max(BALANCE.creature.hearts.length);
 const timing = z.number();
 const matchAction = z.discriminatedUnion('do', [
   z.strictObject({ lane, do: z.literal('cheer'), timing }),
@@ -108,6 +113,7 @@ const schemas = {
     stage: id,
     seed: z.number().int().min(0).max(0xffffffff),
     actions: z.array(matchAction).max(BALANCE.match.maxActions),
+    hearts: z.array(hearts).max(BALANCE.creature.teamSize).optional(),
   }),
   talk: object('talk', { speciesId: id }),
   'shop.buy': object('shop.buy', { offer: id }),

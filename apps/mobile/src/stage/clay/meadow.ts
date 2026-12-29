@@ -9,15 +9,15 @@ import { blend, modeller, soften, toLinear } from './kit.ts';
 
 const GROUND = { radius: 13, flat: 6 };
 /** An egg that points to the viewer: behind us the lawn simply goes on. */
-const LAWN = { x: 0, z: -0.6, wide: 3.5, back: 3.75, front: 8.5 };
+const LAWN = { x: 0, z: -0.6, wide: 3.3, back: 3.4, front: 10 };
 const GRASS = '#a4cf5f';
 
 type Height = (x: number, z: number) => number;
 type Dice = () => number;
 const mixLinear = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-/** 0 in the middle of the lawn, 1 at its edge. */
+/** 0 in the middle of the lawn, 1 at its edge. Towards us it grows wider. */
 const fromMiddle = (x: number, z: number): number =>
-  Math.hypot((x - LAWN.x) / LAWN.wide, (z - LAWN.z) / (z < LAWN.z ? LAWN.back : LAWN.front));
+  Math.hypot((x - LAWN.x) / (LAWN.wide + Math.max(0, z) * 0.7), (z - LAWN.z) / (z < LAWN.z ? LAWN.back : LAWN.front));
 
 export function meadow(theme: RealmTheme): Modeller {
   const height = bumps(GROUND);
@@ -60,7 +60,7 @@ function lawn(kit: Modeller, theme: RealmTheme, height: Height): void {
 function path(kit: Modeller, theme: RealmTheme, height: Height, dice: Dice): void {
   const road = toLinear(theme.path);
   for (let i = 0; i < 8; i++) {
-    const z = 1.35 - i * 0.6;
+    const z = 1.3 - i * 0.56;
     const x = 0.3 * Math.sin(z * 1.2 + 0.4);
     kit.lathe(
       soften(
@@ -92,7 +92,7 @@ function hem(kit: Modeller, theme: RealmTheme, height: Height, dice: Dice): void
     const angle = mix(-128, 128, (i + dice() * 0.7) / count) * (Math.PI / 180);
     const away = 1 + (dice() - 0.4) * 0.12;
     const x = LAWN.x + Math.sin(angle) * LAWN.wide * away;
-    const z = LAWN.z - Math.cos(angle) * (Math.cos(angle) > 0 ? LAWN.back : LAWN.front * 0.5) * away;
+    const z = LAWN.z - Math.cos(angle) * (Math.cos(angle) > 0 ? LAWN.back : LAWN.front * 0.4) * away;
     const at: V3 = [x, height(x, z), z];
     if (i % 3 === 0) flower(kit, at, 0.1 + dice() * 0.05, 0.15 + dice() * 0.12, colors[(i / 3) % 5]!, dice);
     else tuft(kit, at, 0.12 + dice() * 0.1, theme, dice);
@@ -145,7 +145,7 @@ function flower(kit: Modeller, [x, y, z]: V3, size: number, tall: number, color:
 /** Little daisies in the grass in front of the pots, where the buttons of the screen float. Flat, so that nobody stumbles. */
 function daisies(kit: Modeller, height: Height, dice: Dice): void {
   for (let bunch = 0; bunch < 11; bunch++) {
-    const [x, z] = [mix(-2.6, 2.6, (bunch + dice()) / 11), mix(2.75, 4.9, dice())];
+    const [x, z] = [mix(-2.6, 2.6, (bunch + dice()) / 11), mix(2.6, 5.4, dice())];
     for (let i = 0; i < 3; i++) {
       const [px, pz] = [x + (dice() - 0.5) * 0.5, z + (dice() - 0.5) * 0.5];
       const color = ['#ffffff', '#fff0f4', '#ffe9a8'][(bunch + i) % 3]!;

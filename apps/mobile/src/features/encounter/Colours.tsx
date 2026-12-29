@@ -14,7 +14,8 @@ export interface ColoursProps {
   friend: Purified;
   /** Key of the friend on the stage. */
   creature: string;
-  music: MusicId;
+  /** The theme of the globe. It comes back when the Mist bursts. */
+  music: MusicId | null;
   cue(cue: StageCue): void;
   onEnd(): void;
 }

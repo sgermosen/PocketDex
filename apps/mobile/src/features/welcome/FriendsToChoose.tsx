@@ -5,8 +5,9 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Button, CoachMark, Icon, READING_WIDTH, SPACE, TOUCH_BIG, useText, useTheme } from '../../ui/index.ts';
+import { Button, CoachMark, READING_WIDTH, SPACE, TOUCH_BIG, useText, useTheme } from '../../ui/index.ts';
 import { Cushion } from './Cushion.tsx';
+import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { Talk } from './Talk.tsx';
 
 const CUSHIONS = ['#ffb02e', '#e4574c', '#5fb7e8'] as const;
@@ -25,7 +26,7 @@ export interface FriendsToChooseProps {
 export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProps) {
   const t = useText();
   const { calm } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const content = useGame((g) => g.content);
   const [peeks, setPeeks] = useState<SpeciesId | null>(null);
   const [known, setKnown] = useState<readonly SpeciesId[]>(friend ? [friend] : []);
@@ -104,7 +105,7 @@ export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProp
           </View>
         </>
       }
-      instead={<Icon name="light" size={120} />}
+      instead={<DrawnLantern size={lanternSize(width, height) * 0.7} />}
     />
   );
 }

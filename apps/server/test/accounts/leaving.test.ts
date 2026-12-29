@@ -1,5 +1,6 @@
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -45,7 +46,7 @@ describe('export', () => {
     expect(child).toMatchObject({
       role: 'kid',
       clock: { minutesFromUtc: 0, lastMoveAt: time },
-      consents: [{ version: '2027-01', givenBy: parent.id, at: time }],
+      consents: [{ version: CONSENT_VERSIONS[0], givenBy: parent.id, at: time }],
       phones: [{ number: kid.deviceId, platform: 'web', failedProofs: 0 }],
       days: [{ active_ms: 60_000 }],
       'pen friends': [`friend of ${kid.id}`],

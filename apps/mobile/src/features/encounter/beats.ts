@@ -101,7 +101,8 @@ export function next(scene: Scene, step: Step): Scene {
     case 'charm':
       return beat === 'soothe' && !charm && e.charms.includes(step.id) ? { ...scene, charm: step.id } : scene;
     case 'play':
-      return beat === 'game' ? { ...scene, played: Math.min(1, Math.max(0, step.share)) * PLAYED } : scene;
+      // a game that somebody has interrupted begins again, the Mist does not come back for it
+      return beat === 'game' ? { ...scene, played: Math.max(scene.played, Math.min(1, step.share) * PLAYED) } : scene;
     case 'soothed':
       return beat === 'game' ? soothed(scene, step.events, step.now) : scene;
     case 'sealed': {
@@ -113,14 +114,17 @@ export function next(scene: Scene, step: Step): Scene {
 
 /** The most that a running game takes away for the eye, before the rules have answered. */
 const PLAYED = 0.08;
+/** Nobody can tell the feeling of a grey cloud: the Mist parts so far that there is a face in it. */
+export const FACE_MIST = 0.62;
 /** So much stays until the ribbon is tied, otherwise there is nothing left for the big moment. */
 export const LAST_MIST = 0.35;
 
 /** What the eye sees of the Mist, 0-1. It only ever gets less. */
 export function mistShown({ beat, e, played }: Scene): number {
+  if (beat === 'meet') return 1;
   if (beat === 'card') return 0;
   const left = Math.min(1, Math.max(0, e.mist / e.mistMax));
-  return Math.max(LAST_MIST, LAST_MIST + (1 - LAST_MIST) * left - played);
+  return Math.max(LAST_MIST, LAST_MIST + (FACE_MIST - LAST_MIST) * left - played);
 }
 
 /** The charm on the table that is a soft spot, and the name of its sentence in common.because. */

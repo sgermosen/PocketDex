@@ -5,6 +5,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -40,10 +41,11 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
   const inhaling = useStore(store, ({ game }) => breathAt(game.time, game.length, game.inward).inhaling);
   const done = useStore(store, ({ game }) => game.done);
   const steps = useStore(store, ({ game }) => game.steps);
+  const waits = useStore(store, ({ phase }) => phase === 'waits');
 
   const { middle, hands, scale, height, width } = room;
-  const small = Math.max(88, height * 0.14);
-  const large = Math.min(width / 2 - 14, Math.max(122, height * 0.2));
+  const small = Math.max(86, height * 0.14);
+  const large = Math.min(width / 2 - 14, Math.max(116, height * 0.2));
   const padSize = Math.round(124 * scale);
   const pad: Spot = { x: middle.x, y: hands.bottom - padSize / 2 };
 
@@ -122,11 +124,12 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
     opacity: 0.25 + right.value * (0.35 + wide(clock.value) * 0.4),
     transform: [{ scale: radius(clock.value) / large }],
   }));
-  const tag = useAnimatedStyle(() => ({ transform: [{ translateY: middle.y + radius(clock.value) - TAG / 2 }] }));
-  const glove = useAnimatedStyle(() => {
-    const press = breathAt(clock.value, length, inward).inhaling ? 1 : 0;
-    return { transform: [{ translateY: withTiming(press ? 0 : -14, { duration: 220 }) }] };
-  });
+  const tag = useAnimatedStyle(() => ({
+    transform: [{ translateY: middle.y + radius(clock.value) - TAG / 2 }, { scale: Math.max(1, scale) }],
+  }));
+  const press = useDerivedValue<number>(() =>
+    withTiming(breathAt(clock.value, length, inward).inhaling ? 1 : 0, { duration: 220 }),
+  );
 
   // the whole paper of the drawing has the radius 100 of 128
   const lantern = (large * 2 * 128) / 100;
@@ -169,9 +172,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         pointerEvents="none"
       />
       <Pad at={pad} size={padSize} glow={held} down={held}>
-        <Animated.View style={glove}>
-          <Icon name="pointing-hand" size={padSize * 0.6} />
-        </Animated.View>
+        {waits ? null : <Glove press={press} size={padSize * 0.62} />}
       </Pad>
       {BEADS.map((i) => (
         <Bead key={i} turn={i} finger={finger} held={held} right={right} to={middle} calm={calm} clock={clock} />
@@ -179,6 +180,30 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       <Coach round={round} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
       <Glass room={room} gesture={pan} />
     </View>
+  );
+}
+
+/** The tip of the finger on the drawing, from its middle, as a share of its size. */
+const TIP = { x: -0.13, y: -0.4 };
+
+/** Shows all the time what the hand does now: it lies on the felt, or it is lifted. */
+function Glove({ press, size }: { press: SharedValue<number>; size: number }) {
+  const hand = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -TIP.x * size + (1 - press.value) * size * 0.1 },
+      { translateY: -TIP.y * size + (press.value - 1) * size * 0.42 },
+      { rotate: `${(1 - press.value) * 14 - 6}deg` },
+      { scale: 1.06 - press.value * 0.1 },
+    ],
+  }));
+  const ring = useAnimatedStyle(() => ({ opacity: press.value, transform: [{ scale: 0.5 + press.value * 0.5 }] }));
+  return (
+    <>
+      <Animated.View style={[styles.ring, { width: size * 0.7, height: size * 0.7, borderRadius: size }, ring]} />
+      <Animated.View style={hand}>
+        <Icon name="pointing-hand" size={size} />
+      </Animated.View>
+    </>
   );
 }
 
@@ -243,7 +268,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 999,
     backgroundImage:
-      'radial-gradient(circle, rgba(255,236,176,0.5) 0%, rgba(255,214,128,0.55) 55%, rgba(255,190,80,0.35) 72%, rgba(255,190,80,0) 88%)',
+      'radial-gradient(circle, rgba(255,236,176,0) 20%, rgba(255,222,140,0.5) 42%, rgba(255,200,96,0.6) 53%, rgba(255,190,80,0) 70%)',
+  },
+  ring: {
+    position: 'absolute',
+    borderWidth: 4,
+    borderColor: colours.honey,
+    backgroundColor: 'rgba(255,214,120,0.4)',
   },
   tagPlace: { position: 'absolute', left: 0, right: 0, top: 0, height: TAG, alignItems: 'center' },
   tag: {

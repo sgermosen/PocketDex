@@ -2,7 +2,7 @@
 import type { MiniGameId } from '@game/core';
 import { hash32, Rng } from '@game/core';
 import type { ComponentRef } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -70,14 +70,14 @@ export function Play<State extends Timed, Input>({
     }),
   );
   const clock = useClock(round);
-  const { box, where, measure } = useBox();
+  const { room, measure } = useRoomOfGame();
   const phase = useStore(round.store, (now) => now.phase);
   const stage = useStageApi();
   const missing = useStageMissing();
   const shown = useSharedValue(1);
 
-  const latest = useRef({ onProgress, onDone, missing });
-  latest.current = { onProgress, onDone, missing };
+  const latest = useRef({ onProgress, onDone, missing, room });
+  latest.current = { onProgress, onDone, missing, room };
   useEffect(() => {
     let told = round.share();
     return round.store.subscribe((now, before) => {
@@ -90,15 +90,19 @@ export function Play<State extends Timed, Input>({
       if (now.phase === 'over') latest.current.onDone(round.score());
       if (now.phase !== 'rejoices') return;
       services.haptics.play('soft');
-      if (latest.current.missing) playFx('hearts', { at: where.current, tints: [...tint] });
-      else stage.cue({ cue: 'hearts', key: creature });
+      const { missing: drawn, room: place } = latest.current;
+      if (!drawn) stage.cue({ cue: 'hearts', key: creature });
+      else if (place)
+        playFx('hearts', {
+          at: { x: place.origin.x + place.middle.x, y: place.origin.y + place.middle.y },
+          tints: [...tint],
+        });
       shown.value = withDelay(FRAME.joy * 1000 - FADE, withTiming(0, { duration: FADE }));
     });
-  }, [round, stage, creature, tint, where, shown]);
+  }, [round, stage, creature, tint, shown]);
 
   const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
   if (phase === 'over') return null;
-  const room = box && roomOf(box);
   return (
     <View ref={measure.ref} style={StyleSheet.absoluteFill} onLayout={measure.onLayout} pointerEvents="box-none">
       {room ? (
@@ -143,25 +147,27 @@ function Head<State extends Timed, Input>({
   );
 }
 
-/** Size of the parent, and where its middle is on the screen. */
-function useBox() {
+/** The place that the parent leaves for the game. null until it is measured. */
+function useRoomOfGame() {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [size, setSize] = useState<{ width: number; height: number; y: number } | null>(null);
-  const where = useRef({ x: 0, y: 0 });
+  const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const onLayout = (): void =>
-    ref.current?.measureInWindow((x, y, width, height) => {
-      where.current = { x: x + width / 2, y: y + height / 2 };
-      setSize({ width, height, y });
-    });
-  const box: Box | null = size && {
-    width: size.width,
-    height: size.height,
-    above: Math.max(0, insets.top - size.y),
-    below: Math.max(0, insets.bottom - (window.height - size.y - size.height)),
-  };
-  return { box, where, measure: { ref, onLayout } };
+    ref.current?.measureInWindow((x, y, width, height) => setSize({ origin: { x, y }, width, height }));
+  const { top, bottom } = insets;
+  // the same room as long as nothing has changed: the toys hang on it
+  const room = useMemo(
+    () =>
+      size &&
+      roomOf({
+        ...size,
+        above: Math.max(0, top - size.origin.y),
+        below: Math.max(0, bottom - (window.height - size.origin.y - size.height)),
+      }),
+    [size, top, bottom, window.height],
+  );
+  return { room, measure: { ref, onLayout } };
 }
 
 const styles = StyleSheet.create({

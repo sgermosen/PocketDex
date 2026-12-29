@@ -10,6 +10,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { keeperDrawing } from '../icons/keeper.ts';
 import { lookDrawing } from '../icons/look.ts';
+import { Card } from '../surfaces/Card.tsx';
 import { useText } from '../text/useText.ts';
 import { mix } from '../theme/colour-math.ts';
 import { colours, vinyl } from '../theme/colours.ts';
@@ -28,26 +29,33 @@ export interface LookPickerProps {
 /** Every choice has its name there, a test looks after it. */
 type LookText = Extract<TextKey, `onboarding.look.${string}`>;
 
-const GAP = 6;
+/** Space between the card and what lies on it, and between two tabs. On the narrowest phone six tabs need every point. */
+const roomFor = (width: number): { edge: number; gap: number } =>
+  width < 330 ? { edge: 8, gap: 3 } : { edge: SPACE.normal, gap: SPACE.small };
 /** Three heights that can be told apart at a glance. */
 const BODY: Record<AvatarLook['body'], number> = { small: 0.62, medium: 0.79, tall: 0.96 };
 
 /**
- * Makes a keeper: six small tabs, and one row of pictures for the open one. Every picture is the keeper itself with that one thing
- * changed, so nobody has to read. It holds no state but the open tab.
+ * Makes a keeper: a card with six small tabs, and one row of pictures for the open one. Every picture is the keeper itself with that
+ * one thing changed, so nobody has to read. It holds no state but the open tab.
  */
 export function LookPicker({ look, onChange }: LookPickerProps) {
   const t = useText();
   const { accent, bigButtons } = useTheme();
   const [part, setPart] = useState<LookPart>('skin');
   const [width, setWidth] = useState(0);
-  const tab = Math.min(TOUCH, Math.floor((width - GAP * (LOOK_PARTS.length - 1)) / LOOK_PARTS.length));
-  const size = bigButtons ? 72 : 60;
+  const { edge, gap } = roomFor(width);
+  const tab = Math.min(TOUCH, Math.floor((width - edge * 2 - gap * (LOOK_PARTS.length - 1)) / LOOK_PARTS.length));
+  const size = bigButtons ? 76 : 64;
 
   return (
-    <View style={styles.all} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} testID="look-picker">
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {tab > 0
+    <Card stitched={false} style={styles.card} testID="look-picker">
+      <View
+        style={[styles.tabs, { paddingHorizontal: edge }]}
+        accessibilityRole="tablist"
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
+        {width > 0
           ? LOOK_PARTS.map((one) => (
               <Toy
                 key={one}
@@ -68,8 +76,8 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
             ))
           : null}
       </View>
-      <Shelf key={part} part={part} look={look} size={size} onChange={onChange} />
-    </View>
+      <Shelf key={part} part={part} look={look} size={size} edge={edge} onChange={onChange} />
+    </Card>
   );
 }
 
@@ -83,16 +91,16 @@ function Picture({ part, look, size }: { part: LookPart; look: AvatarLook; size:
   );
 }
 
-function Shelf({ part, look, size, onChange }: LookPickerProps & { part: LookPart; size: number }) {
+function Shelf({ part, look, size, edge, onChange }: LookPickerProps & { part: LookPart; size: number; edge: number }) {
   const t = useText();
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
   const choices: ReadonlyArray<LookChoice> = LOOK_CHOICES[part];
   const chosen = choices.findIndex(({ value }) => value === look[part]);
-  const all = choices.length * (size + SPACE.small) - SPACE.small;
+  const all = choices.length * (size + SPACE.small) - SPACE.small + edge * 2;
 
   // what is chosen can be seen when the shelf opens and when the dice have rolled
-  const place = Math.max(0, chosen * (size + SPACE.small) - (width - size) / 2);
+  const place = Math.max(0, edge + chosen * (size + SPACE.small) - (width - size) / 2);
   const opened = useRef(false);
   useEffect(() => {
     if (!width) return;
@@ -111,7 +119,11 @@ function Shelf({ part, look, size, onChange }: LookPickerProps & { part: LookPar
       accessibilityLabel={partName}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       // a short shelf stands in the middle, a long one runs out of the picture: there is more
-      contentContainerStyle={[styles.shelf, width > all && { minWidth: width, justifyContent: 'center' }]}
+      contentContainerStyle={[
+        styles.shelf,
+        { paddingHorizontal: edge },
+        width > all && { minWidth: width, justifyContent: 'center' },
+      ]}
     >
       {choices.map(({ id, value }) => (
         <Choice
@@ -213,10 +225,11 @@ const Face = memo(
 );
 
 const styles = StyleSheet.create({
-  all: { gap: SPACE.small },
-  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 44 },
+  // the row of choices runs under the edge of the card: there is more
+  card: { padding: 0, paddingVertical: SPACE.small, gap: SPACE.tiny, overflow: 'hidden' },
+  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 49 },
   patch: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
-  shelf: { gap: SPACE.small, paddingTop: 6, paddingBottom: 6, paddingHorizontal: 4 },
+  shelf: { gap: SPACE.small, paddingTop: 9, paddingBottom: 6 },
   choice: {
     alignItems: 'center',
     justifyContent: 'center',

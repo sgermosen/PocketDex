@@ -12,6 +12,7 @@ import type { ServerConfig } from '../../src/config.ts';
 import { loadConfig } from '../../src/config.ts';
 import type { Db } from '../../src/db/index.ts';
 import { createIntegrityVerifier } from '../../src/integrity/index.ts';
+import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import type { Services } from '../../src/services/index.ts';
 import { createStoreVerifiers } from '../../src/store/index.ts';
 import { testDb } from './db.ts';
@@ -149,5 +150,5 @@ export const child = (): CreateKidRequest => ({
   nickname: 'Brave Marmot',
   ageBand: 'kid',
   avatar: AVATAR,
-  consentVersion: '2027-01',
+  consentVersion: CONSENT_VERSIONS[0],
 });

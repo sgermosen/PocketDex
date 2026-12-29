@@ -138,6 +138,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | open a screen | `nav.push('species', { id })` |
 | go to one of the five big places, or home | `nav.reset('globe')`: everything above goes away, nobody is asked |
 | go back or close a sheet | `nav.back()`. On the last screen it leads to `globe` |
+| open a small sheet that only your screen needs | `nav.tray(PotTray, { pot })`, for a list `nav.tray(Everybody, undefined, { tall: true })`. See below |
 | ask before somebody leaves | `useLeaveGuard(playing ? () => ask({ title, no: true }) : null)`. Counts for "back", not for `nav.reset` |
 | ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button: `if (!(await askGrownUp())) return;` |
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
@@ -148,14 +149,17 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 |---|---|
 | `presentation: 'full'` | A page of its own. Every screen that shows its own 3D scene is `full` |
 | `presentation: 'sheet'` | Slides over the full screen below it, which stays visible. It lies on **that screen**, not on the 3D picture. Needs `onBack={nav.back} backSign="close"` |
+| `tall: true` | For a sheet: always as tall as possible, for a list or for something that loads. Otherwise a sheet is as tall as what lies on it |
 | `tab: 'garden'` | Only globe, garden, album, saga, family: tab bar and HUD are there, no way back |
 | `hud: true`, `false`, `'thread'` | HUD without a tab, none, or thread instead of Light |
 | `grownUp: true` | Asks first, looks calm (`useTheme().grownUp`), closes together with the parent area |
 
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.
-- **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: `nav.tray(PotTray, { pot })`, built by T-028. Do that task first: a `<Sheet>` inside of your own screen lies below the tab bar, and "back" closes
-  the whole screen. What others open as well is a screen with a name, such as `ways` on the globe.
+- **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: a component with a `<Page onBack={nav.back} backSign="close">` that gets `{ params }`. It is a screen without a name: "back", music, sleep and
+  `nav.current` work as if it were a part of the screen below, in tests its testID is `tray-<that screen>`. `params` stay as they were when it opened: whatever changes comes from the stores, an answer goes back through a setter in
+  `params` or through a store. It never asks for a grown-up by itself: `if (await askGrownUp()) nav.tray(...)`.
+  Never put a `<Sheet>` into your own screen: it lies below the tab bar, and "back" closes the whole screen. What others open as well is a screen with a name, such as `ways` on the globe.
 - **Who plays what:** welcome `main-theme` · globe, encounter, saga and stage the theme of the globe, `useMusic(realm.theme.music as MusicId, wonder)` with the type from `@game/sound-factory/ids`; `wonder` 0 to 1 mixes in the
   layer of an encounter · garden `garden` · album, species, creature `album` · match, coop `cheer-off`, against a guardian `guardian` · campfire `campfire` · festival `festival` · all others no wish.
 
@@ -292,12 +296,12 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 
 | Component | For | Important props |
 |---|---|---|
-| `Page` | Frame of a screen or sheet: safe edges, header, scrolling, room for HUD and tabs | `title icon onBack backSign`, `action` (one small button), `footer` (the big next step, stays at the bottom), `ground` 'clear' 'paper' |
+| `Page` | Frame of a screen or sheet: safe edges, header, scrolling, room for HUD and tabs. What has `flexGrow: 1` on it gets the rest of the page | `title icon onBack backSign`, `action` (one small button), `footer` (the big next step, stays at the bottom), `ground` 'clear' 'paper', `scroll={false}` |
+| `LongList` | Hundreds of rows: a `FlatList` that fills a page with `scroll={false}` and runs out under the tab bar. In a sheet only when it is `tall` | everything of a `FlatList` |
 | `Card`, `Swiper` | A group · cards side by side with dots and arrows | `look` 'paper' 'felt' 'vinyl' (one per screen), `colour selected`, `onPress` with `label` · one child per card, `onCard(index)` |
 | `Rows`, `Row` | A list on one card | `title text`, `icon` or `picture`, `end` (toggle, value, button), `onPress` (the whole line) |
-| `EmptyState`, `Loading` | Nothing here, not here yet | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |
+| `EmptyState`, `Loading` | Nothing here, not here yet. In the middle of a page that has nothing else on it | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |
 | `Tag`, `RibbonTitle`, `ScreenHeader` | Small label, titles without a `Page` | `label icon colour strong` · `title icon` |
-| `Sheet` | Is around every screen that is a sheet already. For a small one of your own see section 3 | `open onClose onGone tall clear` |
 | `Button` | Every action | `label icon`, `kind` 'primary' 'secondary' 'quiet' 'danger', `size="big"` (the one next step), `price` {text, icon}, `busy disabled wide colour hint` |
 | `IconButton` | A round toy with a picture | `icon`, `label` (spoken), `caption` (shows it), `badge` number or true, `held size kind` |
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
@@ -431,7 +435,7 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 
 | Helper | Task |
 |---|---|
-| `nav.tray`: a sheet that belongs to one screen, and sheets that are always tall · fields above the keyboard | T-028 · T-023 |
+| Fields above the keyboard | T-023 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
 | `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
 | `openOutside(url)`, `shareFile`: a link or a file leaves the app · `LegalText`, `ScanWindow` | T-066 · T-069 |
@@ -441,7 +445,8 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 - Imports need their ending (`./Leaf.tsx`). Only a file with a `.native` twin is imported without one (`./CodeScanner`, `./picture`). Types only with `import type`.
 - `Date.now()` instead of `services.clock.now()`: tests and quiet hours need the second one. A shown time needs a timer in an effect that is cleaned up.
 - Two big buttons on one screen, or a next step that scrolls away: use `footer`.
-- `Page scroll={false}` in a sheet has no height of its own: only on full pages. A list of hundreds of friends is a `FlatList` in such a page.
+- A list of hundreds of friends in a scrolling `Page` draws all of them at once: `<Page scroll={false}>` with a `LongList`, in a sheet only when it is `tall`.
+- `apps/mobile/test/features/rules.test.ts` reads the imports of your files: another feature, `@game/content`, `Sheet`, `Text`, `TextInput`, `Modal`, `Alert`, `Dimensions` and the clock of the phone are refused, and it says what to take.
 - A `kid` or `guest` in front of something that only a grown-up with an account may do: look at `status` and `role` first.
 - Real prices, `TextField` or links on a page that is not `grownUp: true`. English words of `chart.ts` or of a `message` on the screen.
 

@@ -379,9 +379,24 @@ export const BALANCE = {
     heartsBonus: 0.03,
     /** Every extra family member makes the foes this much more patient. */
     laneToughness: 0.8,
+    /** Players at one table. */
+    maxLanes: 4,
     maxTurns: 200,
     /** Moves that the rules accept as one Cheer-Off. */
     maxActions: 600,
+    /**
+     * The ring that asks for a tap, in milliseconds: how long it takes to close, also in calm mode. A tap has full
+     * marks within fullMs around the right moment, on both sides, and no marks from zeroMs on. The youngest get more
+     * room, see purify.helper. Screens and fingers are always a little late: lateMs is taken off first.
+     */
+    ring: { closeMs: 1500, calmCloseMs: 2200, lateMs: 40, fullMs: 45, zeroMs: 450 },
+    /**
+     * What big buttons and screen readers get instead of a tap: a little better than the 0.5 of an average child.
+     * Nobody has to have quick fingers.
+     */
+    steadyTiming: 0.7,
+    /** Wick's advice: how much a soft spot counts for a friend, and how much a grumble counts against it. */
+    advice: { soft: 0.35, prickly: 0.15 },
   },
 } as const;
 

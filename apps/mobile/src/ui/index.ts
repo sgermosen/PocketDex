@@ -21,7 +21,7 @@ export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx
 export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';
 export { GrownUpLine } from './game/GrownUpLine.tsx';
 export type { GoalPicture, GoalProgress, Met, RewardPicture } from './game/goal.ts';
-export { pictureOf, progressOf, rewardOf, sentenceOf } from './game/goal.ts';
+export { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from './game/goal.ts';
 export { Hearts } from './game/Hearts.tsx';
 export { KeeperMedallion } from './game/KeeperMedallion.tsx';
 export type { LookPickerProps } from './game/LookPicker.tsx';

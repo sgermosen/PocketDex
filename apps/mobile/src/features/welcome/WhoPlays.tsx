@@ -4,18 +4,8 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
-import {
-  Button,
-  Card,
-  Drawn,
-  Icon,
-  keeperDrawing,
-  READING_WIDTH,
-  SPACE,
-  useText,
-  useTheme,
-  Words,
-} from '../../ui/index.ts';
+import { Button, Card, Drawn, keeperDrawing, READING_WIDTH, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { readAloudFor } from './keeper.ts';
 import { Talk } from './Talk.tsx';
 
@@ -54,19 +44,20 @@ const PLAYERS: readonly Player[] = [
   },
 ];
 const TALLEST = 92;
-/** From this width on all four stand in one row. */
-const ONE_ROW = 520;
+const COLUMNS = 2;
+/** From this height on there is room for larger ones. */
+const TABLET = 1_000;
 
 /** Beat 2. Whoever plays is found by size, not by a birthday. */
 export function WhoPlays({ onChosen }: { onChosen(): void }) {
   const t = useText();
   const { calm } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   // somebody came back to correct it
   const chosen = useGame((g) => (g.phase === 'playing' ? g.player.profile.ageBand : null));
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
-  const columns = room >= ONE_ROW ? PLAYERS.length : 2;
-  const wide = Math.floor((room - SPACE.small * (columns - 1)) / columns);
+  const wide = Math.floor((room - SPACE.small * (COLUMNS - 1)) / COLUMNS);
+  const scale = height >= TABLET ? 1.5 : 1;
 
   const choose = (ageBand: AgeBand): void => {
     const { phase, startGuest, run } = useGame.getState();
@@ -107,8 +98,8 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
                   style={styles.player}
                   testID={`age-${band}`}
                 >
-                  <View style={styles.stands}>
-                    <Drawn drawing={keeperDrawing(look)} size={tall} />
+                  <View style={[styles.stands, { height: TALLEST * scale }]}>
+                    <Drawn drawing={keeperDrawing(look)} size={tall * scale} />
                   </View>
                   <Words kind="button" align="center" lines={2} style={styles.age}>
                     {t(`common.ageBand.${band}`)}
@@ -139,7 +130,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
           </View>
         </>
       }
-      instead={<Icon name="light" size={120} />}
+      instead={<DrawnLantern size={lanternSize(width, height) * 0.76} />}
     />
   );
 }
@@ -147,7 +138,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
 const styles = StyleSheet.create({
   players: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
   player: { alignItems: 'center', gap: SPACE.tiny, paddingVertical: SPACE.medium, paddingHorizontal: SPACE.small },
-  stands: { height: TALLEST, justifyContent: 'flex-end' },
+  stands: { justifyContent: 'flex-end' },
   age: { fontSize: 18, lineHeight: 23 },
   others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
 });
