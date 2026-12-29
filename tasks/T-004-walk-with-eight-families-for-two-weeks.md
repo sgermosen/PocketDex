@@ -6,7 +6,7 @@ tier: human
 size: L
 area: docs
 status: open
-needs: []
+needs: [T-003, T-033, T-038, T-073, T-096, T-097, T-098, T-108, T-109, T-110, T-114, T-119]
 files: [docs/MASTER_PLAN.md, docs/ENGAGEMENT.md]
 verify: node tools/tasks.mjs check
 ---

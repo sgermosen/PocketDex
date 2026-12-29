@@ -86,6 +86,7 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 
 - Migrations are `src/db/migrations/NNN_name.sql`: **001-009** foundation, **010-019** friends, gifts, trades, co-op, **020-029** console.
   They run by themselves at the start, all or none. One that was released is never edited; the server notices it.
+  A new database takes them in the order of their numbers: one that changes a table needs a higher number than the one that makes it. 001 to 009 are all given away in `tasks/`.
 - Times are epoch milliseconds (`BIGINT`) that come from `base.clock`, days are `'YYYY-MM-DD'`, JSON goes in through `json(value)`.
 - `ON DELETE CASCADE` to `players` or `families` for everything personal: leaving deletes the row of the family and nothing else.
 - What may name a person is sealed with `base.vault` and found through `base.lookup`.

@@ -1,11 +1,14 @@
 /** Where the lanterns hang. No React: a test looks at every number of lanterns on every phone. */
+
+import type { Line } from './hanging.ts';
+import { onLine } from './hanging.ts';
 import type { Room, Spot } from './room.ts';
 
 export interface Strings {
   /** Lanterns are as high as they are wide. */
   size: number;
-  /** One line from edge to edge for every row. In the middle it hangs lower by `sag`. */
-  lines: ReadonlyArray<{ y: number; sag: number }>;
+  /** One line from edge to edge for every row. */
+  lines: readonly Line[];
   /** Where each lantern is tied to its line. */
   hooks: readonly Spot[];
   /** Middle of the button that shows everything again. */
@@ -37,11 +40,8 @@ export function hang(count: number, { width, hands, scale }: Room, leftHanded: b
   const spare = tall - (single ? BUTTON + AIR + size + sag : (size + sag) * 2);
   const lines = rows.map((_, row) => ({ y: Math.round(hands.top + spare / 3 + row * (tall / 2)), sag }));
 
-  const spot = (row: number, slot: number): Spot => {
-    const x = left + (reach / rows[row]!) * (slot + 0.5);
-    const { y } = lines[row]!;
-    return { x, y: y + sag * (1 - ((x - width / 2) / (width / 2)) ** 2) };
-  };
+  const spot = (row: number, slot: number): Spot =>
+    onLine(lines[row]!, left + (reach / rows[row]!) * (slot + 0.5), width);
   const thumb = leftHanded ? 0 : count - first;
   const hooks = Array.from({ length: count }, (_, i) => {
     if (i < first) return spot(0, i);

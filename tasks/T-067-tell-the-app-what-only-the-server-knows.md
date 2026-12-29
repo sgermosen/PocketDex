@@ -42,6 +42,7 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
    /** Paused by the support team. Account, export and deletion still work, everything else is refused. */
    suspended?: true;
    ```
+   `MemberInfo` gets `suspended?: true` as well, filled only when a grown-up asks: when the account of a child is paused, nobody in the family sees a reason today, only the letter (T-088) tells it. `family` (T-072) shows it beside the name.
 2. `GET /v1/me`: `emailVerified` from `families.isVerified` for grown-ups, still `true` for children. `email` and `nextCap` only when `session.role` is `adult` (the limit belongs to the family, so every grown-up sees it). `suspended: true` from the row of the player.
    Read `next_cap_*` with a small method in `families.ts` without locking the row.
 3. New route `DELETE /v1/shop/orders/:id` → `Ok`, access `adult`, limit 60 an hour per family. It sets an own-family order with status `created` to `expired`, in one statement; any other status stays as it is and the answer is still `{ ok: true }`. An unknown id: `notFound`.

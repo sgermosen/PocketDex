@@ -13,6 +13,12 @@ x-server: &server
     APP_ENV: production
     INTEGRITY_MODE: enforce
     MAIL_PROVIDER: smtp
+    # Who we are, for the letters to parents. One by one and never the whole operator.env with env_file: its
+    # MAIL_PROVIDER is the name of a company, for the legal texts
+    OPERATOR_NAME: ${OPERATOR_NAME:-}
+    OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:-}
+    OPERATOR_PHONE: ${OPERATOR_PHONE:-}
+    PRIVACY_EMAIL: ${PRIVACY_EMAIL:-}
   secrets:
     [
       data_keys,

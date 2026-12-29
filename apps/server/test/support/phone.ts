@@ -62,6 +62,12 @@ export function solve({ challenge, difficulty }: ChallengeResponse): WorkAnswer 
     if (zeroBits(sha256(`${challenge}:${i}`)) >= difficulty) return { challenge, answer: String(i) };
 }
 
+/** An answer that is surely wrong. Tests ask for so little work that an invented one is right once in sixteen times. */
+export function fail({ challenge, difficulty }: ChallengeResponse): WorkAnswer {
+  for (let i = 0; ; i++)
+    if (zeroBits(sha256(`${challenge}:${i}`)) < difficulty) return { challenge, answer: String(i) };
+}
+
 /** Phones of one test all come from different networks, unless a test wants the opposite. */
 let networks = 0;
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import {
@@ -131,6 +131,8 @@ function Told({ entry: { quest, state, have } }: { entry: Entry }) {
     const timer = setTimeout(() => setAnswers(false), ANSWER_MS);
     return () => clearTimeout(timer);
   }, [answers]);
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
   return (
     <Pressable
       // the row says the same to a screen reader without being touched
@@ -138,7 +140,8 @@ function Told({ entry: { quest, state, have } }: { entry: Entry }) {
       onPress={() => {
         feel.tap();
         setAnswers(true);
-        say({ text: inSentences([quest.title, quest.text, progressOf(state.objective, have, t).text]), language });
+        const text = inSentences([quest.title, quest.text, progressOf(state.objective, have, t).text]);
+        stop.current = say({ text, language });
       }}
     >
       <GoalRow

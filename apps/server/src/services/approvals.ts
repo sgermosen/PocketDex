@@ -48,6 +48,8 @@ export interface Desk {
 }
 
 const COLUMNS = 'q.id, q.family_id AS "familyId", q.kid_id AS "kidId", q.kind, q.subject';
+/** Every question is looked up by itself, also for the number in GET /v1/me. */
+const LIST_MAX = 100;
 
 export class Approvals {
   readonly desks = new Map<ApprovalKind, Desk>();
@@ -109,14 +111,14 @@ export class Approvals {
 
   // ---------------------------------------------------------------- for the grown-ups
 
-  /** Open questions of the own family, oldest first. A child has none. */
+  /** Open questions of the own family, oldest first; whoever answers makes room for the next. A child has none. */
   async open(session: Pick<PlayerSession, 'playerId' | 'familyId' | 'role'>): Promise<ApprovalInfo[]> {
     if (session.role !== 'adult') return [];
     const { db } = this.base;
     const questions = await db.query<Question & { created_at: number; nickname: string }>(
       `SELECT ${COLUMNS}, q.created_at, k.nickname FROM approvals q JOIN players k ON k.id = q.kid_id
-       WHERE q.family_id = $1 AND q.answered_at IS NULL ORDER BY q.created_at, q.id`,
-      [session.familyId],
+       WHERE q.family_id = $1 AND q.answered_at IS NULL ORDER BY q.created_at, q.id LIMIT $2`,
+      [session.familyId, LIST_MAX],
     );
     if (!questions.length) return [];
     const [reader] = await db.query<{ locale: string }>(

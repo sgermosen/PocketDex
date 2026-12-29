@@ -38,6 +38,7 @@ describe('a new colleague', () => {
   it('goes the whole way from the invitation to the first page', () =>
     office(async (world) => {
       const boss = await colleague(world, 'owner');
+      world.clock.advance(MINUTE);
       const email = 'Mia@Example.com';
       const { member, oneTimePassword } = (await invite(boss, email, 'support')).body;
       expect(member).toEqual({

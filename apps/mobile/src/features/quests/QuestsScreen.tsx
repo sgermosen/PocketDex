@@ -9,7 +9,6 @@ import {
   Button,
   colours,
   DURATION,
-  hush,
   Icon,
   iconOr,
   Page,
@@ -64,7 +63,6 @@ export function QuestsScreen() {
     return () => {
       clearTimeout(timer);
       setHung(false);
-      hush();
     };
   }, [lead]);
 

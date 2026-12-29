@@ -56,11 +56,14 @@ const names = [...new Set(texts.flatMap(({ body }) => [...body.matchAll(/{{([A-Z
 if (!existsSync(path('operator.env'))) {
   writeFileSync(
     path('operator.env'),
-    `# What each value means: docs/legal/README.md, section 3. Never commit this file.\n${names.map((name) => `${name}=\n`).join('')}`,
+    `# What each value means: docs/legal/README.md, section 3. Never commit this file. A # needs quotes: OPERATOR_ADDRESS="Calle 5 #12, 68000 Oaxaca"\n${names.map((name) => `${name}=\n`).join('')}`,
   );
   console.log('Created infra/operator.env. Fill it in.');
 }
-const filledIn = Object.entries(parseEnv(read('operator.env'))).filter(([, value]) => value);
+const operatorFile = read('operator.env');
+for (const [, name] of operatorFile.matchAll(/^([A-Z_]+)=[^"'`\n]*#/gm))
+  problems.push(`${name} in infra/operator.env needs quotes, everything behind the # is lost without them`);
+const filledIn = Object.entries(parseEnv(operatorFile)).filter(([, value]) => value);
 const own = {
   WEBSITE: brand.website,
   SUPPORT_EMAIL: brand.supportEmail,

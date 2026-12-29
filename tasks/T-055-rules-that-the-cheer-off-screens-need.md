@@ -85,6 +85,8 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 **Works, all five steps:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; the documents.
 - Tests: `match.test.ts` (engine, ring), `match-table.test.ts` (advice, family, going home), `stages.test.ts` (hearts), `same-result.test.ts` (strange hearts at the server). They were tried against 42
   mistakes made on purpose, and noticed every one.
+- Tried with 1,860 matches in front of all 31 Cheer-Offs of the game, each with a walk of 100 m before the end: with `hearts` the rules always say what the screen said, also when somebody new has joined the
+  team meanwhile. Without them 51 of 986 wins would have been lost.
 - `cheerOff` of the tests sends the hearts, before `actions`, because `strange-input` only spoils the first forty values of a command.
 - `suggestTeam` names the same three friends as `teamFor` did: compared with 400 random families in front of all 31 Cheer-Offs. `npm run simulate` gives the same numbers as before in every line, 99 % won at
   the first try.

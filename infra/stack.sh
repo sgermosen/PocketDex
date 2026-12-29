@@ -12,7 +12,10 @@ case $stage in
 esac
 cd "$(dirname "$0")"
 [ -f "$stage.env" ] || { echo "There is no infra/$stage.env yet. First: sh infra/setup.sh $stage" >&2; exit 1; }
+# who we are; a name that stands in both files belongs to the settings of the stage, because the last file wins
+settings="--env-file $stage.env"
+[ ! -f operator.env ] || settings="--env-file operator.env $settings"
 files="-f compose.$stage.yml"
 grep -q '^DB_HOST=.' "$stage.env" && files="$files -f compose.managed-db.yml"
-# shellcheck disable=SC2086 # two words on purpose
-exec docker compose --env-file "$stage.env" $files "$@"
+# shellcheck disable=SC2086 # several words on purpose
+exec docker compose $settings $files "$@"

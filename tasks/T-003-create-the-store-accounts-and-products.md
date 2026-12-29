@@ -1,7 +1,7 @@
 ---
 id: T-003
 title: Create the store accounts and products
-phase: 4
+phase: 3
 tier: human
 size: L
 area: ops
@@ -13,6 +13,8 @@ verify: npm run content:check
 
 ## Goal
 Payments, genuine-app proofs and releases need accounts that belong to a legal person.
+
+The walk with families (T-004) needs the test tracks of both stores, so this comes before it. **Plan the days:** a new account of a person or a company is checked for days, and Apple looks at the first build before anybody outside of the team may use it.
 
 ## Steps
 1. Follow `docs/DEPLOYMENT.md`, chapter accounts, from top to bottom.

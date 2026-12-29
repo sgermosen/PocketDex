@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { solve } from '../support/phone.ts';
+import { fail } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { person, startWorld } from '../support/world.ts';
 
@@ -167,11 +167,7 @@ describe('work challenge of phones that cannot prove anything', () => {
     const phone = world.phone();
     const challenge = await phone.ok('POST /v1/device/challenge', { body: { deviceId: phone.deviceId } });
     expect(challenge.difficulty).toBeGreaterThan(0);
-    const { answer } = solve(challenge);
-    expect(await login(phone, { challenge: challenge.challenge, answer: `${answer}x` })).toMatchObject({
-      status: 403,
-      error: 'work',
-    });
+    expect(await login(phone, fail(challenge))).toMatchObject({ status: 403, error: 'work' });
     const work = await phone.work();
     world.clock.advance(11 * 60_000);
     expect(await login(phone, work)).toMatchObject({ status: 403, error: 'challenge' });

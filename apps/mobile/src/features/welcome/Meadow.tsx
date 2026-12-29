@@ -22,6 +22,8 @@ export function Meadow({ light }: { light: Light }) {
   const hill = (share: number): string => dim(mix(ground, outside ? '#4d9a63' : '#5f8f5a', share));
   const leaves = dim(outside ? '#4c9f5e' : '#4f8f63');
   const share = Math.max(width / VIEW.width, height / VIEW.height);
+  /** What a wide screen cuts off at the top. Sun, moon and clouds stay in the picture. */
+  const cut = (VIEW.height - height / share) / 2;
   return (
     <View style={[StyleSheet.absoluteFill, styles.all]} pointerEvents="none" aria-hidden>
       <Svg
@@ -49,19 +51,19 @@ export function Meadow({ light }: { light: Light }) {
           </RadialGradient>
         </Defs>
         <Rect x="0" y="0" width={VIEW.width} height="520" fill="url(#meadow-sky)" />
-        {night || light === 'inside' ? <Stars /> : null}
-        {outside ? (
-          <>
-            <Circle cx="306" cy="112" r="92" fill="url(#meadow-light)" />
-            {night ? <Moon x={306} y={112} /> : <Circle cx="306" cy="112" r="34" fill="#ffe07a" />}
-          </>
-        ) : null}
-        {light === 'day' ? (
-          <>
-            <Cloud x={66} y={130} size={1} />
-            <Cloud x={214} y={196} size={0.66} />
-          </>
-        ) : null}
+        <G transform={[1, 0, 0, 1, 0, cut * 0.9]}>
+          {light === 'day' ? (
+            <>
+              <Circle cx="306" cy="112" r="92" fill="url(#meadow-light)" />
+              <Circle cx="306" cy="112" r="34" fill="#ffe07a" />
+              <Cloud x={66} y={130} size={1} />
+              <Cloud x={214} y={196} size={0.66} />
+            </>
+          ) : (
+            <Stars />
+          )}
+          {night ? <Moon x={306} y={112} /> : null}
+        </G>
         <Path d="M-10 420Q70 322 176 388T400 330V560H-10Z" fill={hill(0.22)} />
         <Tree x={30} y={404} size={1.05} leaves={leaves} trunk={dim('#7a4a30')} />
         <Tree x={352} y={374} size={1.3} leaves={dim(outside ? '#5fb06a' : '#5b9a68')} trunk={dim('#7a4a30')} />
@@ -108,6 +110,7 @@ const Stars = () => (
 
 const Moon = ({ x, y }: { x: number; y: number }) => (
   <G>
+    <Circle cx={x} cy={y} r={92} fill="url(#meadow-light)" />
     <Circle cx={x} cy={y} r={34} fill="#fff6d8" />
     <Circle cx={x - 11} cy={y - 9} r={6} fill="#ece0b6" />
     <Circle cx={x + 10} cy={y + 8} r={8} fill="#ece0b6" />

@@ -1,0 +1,263 @@
+/** The board with the quests that wait. One thumb and nobody who reads: every present arrives all the same. */
+import type { QuestState } from '@game/core';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+
+/** A quest, what has been done for it, and whether its present was collected. */
+type Hung = [id: string, progress: number, claimed?: boolean];
+
+/** What hangs on somebody's board is chosen by chance. Here it is what the test needs, and the first one of the family. */
+async function putUp(
+  game: Game,
+  walk: Hung[],
+  { stitches = 0, family = {} }: { stitches?: number; family?: Partial<QuestState> } = {},
+): Promise<void> {
+  await game.do(
+    (g, hung) => {
+      g.stores.game.setState(({ player, content }) => ({
+        player: {
+          ...player,
+          quests: {
+            ...player.quests,
+            walk: hung.walk.map(([id, progress, claimed = false]) => ({
+              id,
+              objective: content.questById.get(id)!.objective,
+              progress,
+              claimed,
+            })),
+            family: player.quests.family.map((quest) => ({ ...quest, ...hung.family })),
+            stitches: hung.stitches,
+          },
+        },
+      }));
+      // from here on it is saved like everything that was really played
+      g.run({ type: 'flag', key: 'ui:test', value: 1 });
+    },
+    { walk, stitches, family },
+  );
+}
+const board = async (game: Game) => (await game.state()).player.quests;
+const wallet = async (game: Game) => (await game.state()).player.wallet;
+const ids = async (game: Game): Promise<string[]> => (await board(game)).walk.map((quest) => quest.id);
+
+const COLLECT = /^Collect$/;
+const ARROWS = /^Something else instead of/;
+
+test('four small ideas wait, and whoever cannot read touches them and hears them', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.page.evaluate(() => {
+    const spoken: Array<string | null> = [];
+    Object.assign(globalThis, { spoken });
+    speechSynthesis.speak = ({ text }) => void spoken.push(text);
+    speechSynthesis.cancel = () => void spoken.push(null);
+  });
+  const spoken = () => game.page.evaluate(() => (globalThis as unknown as { spoken: Array<string | null> }).spoken);
+  await putUp(
+    game,
+    [
+      ['walk-long-way-home', 430],
+      ['clear-three', 1],
+      ['care-feed-five', 3],
+      ['together-once', 0],
+    ],
+    { stitches: 1, family: { progress: 6, others: 4 } },
+  );
+  await game.tap(/^Quests$/);
+  await game.at('quests');
+  await expect(game.page.getByLabel(/^The Long Way Home\. .+ 430\sm of 1\skm\.$/)).toBeVisible();
+  await expect(game.control(COLLECT)).toHaveCount(0);
+  await game.picture('open', { also: ['small', 'tablet'] });
+
+  await game.text('Three Hellos').click();
+  expect((await spoken()).at(-1)).toBe('Three Hellos. Help 3 Brumigos remember. 1 of 3.');
+
+  // the family counts together, and nobody hears who did how much
+  await game.text('A Street Full of Friends').scrollIntoViewIfNeeded();
+  await expect(game.page.getByLabel(/^A Street Full of Friends\. .+ 10 of 20\.$/)).toBeVisible();
+  await game.picture('open-below', { also: ['small'] });
+
+  await game.tap('Close');
+  await game.at('globe');
+  expect((await spoken()).at(-1), 'the voice goes with the board').toBeNull();
+});
+
+test('one touch collects one present, and every third button brings one more', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(
+    game,
+    [
+      ['walk-two-wells', 2],
+      ['clear-shy', 0],
+      ['care-hatch', 1],
+      ['together-once', 1],
+    ],
+    { stitches: 1, family: { progress: 6, others: 14 } },
+  );
+  // the mark on the globe: this many presents wait
+  await game.tap('Quests, 4');
+  await game.at('quests');
+  await expect(game.page.getByLabel('1 of 3 buttons on the card')).toBeVisible();
+  await game.picture('ringing', { also: ['small', 'tablet'] });
+
+  const start = await wallet(game);
+  await game.tap(COLLECT);
+  expect(await wallet(game)).toMatchObject({ buttons: start.buttons + 45, thread: start.thread });
+  expect(await board(game)).toMatchObject({ stitches: 2, walk: [{ claimed: true }, {}, { claimed: false }, {}] });
+  await expect(game.page.getByLabel('2 of 3 buttons on the card')).toBeVisible();
+  await game.picture('collected', { also: ['small', 'tablet'] });
+
+  await game.tap(COLLECT);
+  await expect(game.page.getByLabel('3 of 3 buttons on the card')).toBeVisible();
+  expect(await wallet(game)).toMatchObject({ buttons: start.buttons + 45 + 60 + 40, thread: start.thread + 40 + 40 });
+  expect((await board(game)).stitches).toBe(0);
+  await expect(game.page.getByLabel('0 of 3 buttons on the card')).toBeVisible();
+
+  // for two and for the family there is a present as well, but no button for the card of one's own
+  await game.tap(COLLECT);
+  await expect(game.page.getByTestId('quest-family-ten-hellos')).toBeInViewport({ ratio: 1 });
+  await game.tap(COLLECT);
+  await expect(game.control(COLLECT)).toHaveCount(0);
+  expect(await board(game)).toMatchObject({ stitches: 0, family: [{ claimed: true }] });
+
+  await game.tap('Close');
+  await expect(game.control(/^Quests$/)).toBeVisible();
+});
+
+for (const [size, language] of [
+  ['phone', 'en'],
+  ['small', 'es'],
+  ['tablet', 'en'],
+] as const)
+  test(`the moment of a full button card, ${size}`, async ({ game }) => {
+    await game.open({ age: 'kid', size });
+    await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
+    await putUp(
+      game,
+      [
+        ['walk-two-wells', 2, true],
+        ['clear-shy', 1, true],
+        ['care-hatch', 1],
+        ['together-once', 0],
+      ],
+      { stitches: 2 },
+    );
+    await game.do((g) => g.nav.push('quests'));
+    await game.settled();
+    await game.page.getByTestId('collect').click();
+    await game.picture(`full-${size}`, { languages: [language] });
+  });
+
+test('something else instead: at once, or after a question when it was begun', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(game, [
+    ['walk-two-wells', 1],
+    ['clear-shy', 0],
+    ['care-hatch', 0],
+    ['together-twice', 0],
+  ]);
+  await game.do((g) => g.nav.push('quests'));
+  await game.tap('Something else instead of Soft Voice');
+  const [walk, purify, ...others] = await ids(game);
+  expect(walk).toBe('walk-two-wells');
+  expect(purify).not.toBe('clear-shy');
+  expect(others).toEqual(['care-hatch', 'together-twice']);
+
+  await game.tap('Something else instead of Thirsty Shoes');
+  await expect(game.text('Something else instead?')).toBeVisible();
+  await game.picture('ask', { also: ['small'] });
+  await game.tap('Not now');
+  expect((await ids(game))[0]).toBe('walk-two-wells');
+  await game.tap('Something else instead of Thirsty Shoes');
+  await game.tap(/^Something else$/);
+  await expect.poll(async () => (await ids(game))[0]).not.toBe('walk-two-wells');
+
+  // the third one was the last one. The arrows are gone, and nobody says a word about it
+  await game.control(ARROWS).last().click();
+  expect((await ids(game))[3]).not.toBe('together-twice');
+  await expect(game.control(ARROWS)).toHaveCount(0);
+  await game.picture('without-arrows');
+});
+
+test('whoever forgets a present gets it when the board changes', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(game, [
+    ['walk-two-wells', 2],
+    ['clear-shy', 0],
+    ['care-hatch', 0],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.nav.push('quests'));
+  const { buttons } = await wallet(game);
+  await game.tap('Something else instead of Soft Voice');
+  expect((await wallet(game)).buttons).toBe(buttons + 45);
+  await expect(game.page.getByLabel('1 of 3 buttons on the card')).toBeVisible();
+  // there is something new in both places
+  const now = await ids(game);
+  expect(now).not.toContain('walk-two-wells');
+  expect(now).not.toContain('clear-shy');
+  await expect(game.control(ARROWS)).toHaveCount(4);
+});
+
+test('a note on the walk leads to the board, and the card that rings can be touched as well', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+  });
+  await putUp(game, [
+    ['walk-long-way-home', 980],
+    ['clear-three', 1],
+    ['care-feed-five', 3],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.walk(40, 45));
+  await game.tap(/Done: The Long Way Home/);
+  await game.at('quests');
+  await game.page.getByTestId('quest-walk-long-way-home').click();
+  expect((await board(game)).walk[0]).toMatchObject({ claimed: true });
+  await expect(game.page.getByLabel('The Long Way Home. Done.')).toBeVisible();
+});
+
+test('leads the eye to what rings, also on the smallest phone', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await putUp(game, [
+    ['walk-long-way-home', 430],
+    ['clear-three', 1],
+    ['care-feed-five', 3],
+    ['together-once', 1],
+  ]);
+  await game.do((g) => g.nav.push('quests'));
+  await expect(game.page.getByTestId('quest-together-once')).toBeInViewport({ ratio: 1 });
+});
+
+test('everything is done: a good end, and no reason to hurry out again', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(game, [
+    ['walk-two-wells', 2, true],
+    ['clear-shy', 1, true],
+    ['care-hatch', 1, true],
+    ['together-once', 1, true],
+  ]);
+  await game.do((g) => g.nav.push('quests'));
+  await expect(game.text(/^All done\./)).toBeInViewport();
+  await expect(game.control(ARROWS)).toHaveCount(0);
+  await game.picture('all-done', { also: ['small', 'tablet'] });
+});
+
+test('in calm mode a present waits without moving', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(game, [
+    ['walk-two-wells', 2],
+    ['clear-shy', 0],
+    ['care-hatch', 1],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  await game.do((g) => g.nav.push('quests'));
+  await game.settled(1_500);
+  const before = await game.page.screenshot();
+  // longer than a small bell rests
+  await game.page.waitForTimeout(4_500);
+  expect(before.equals(await game.page.screenshot())).toBe(true);
+});

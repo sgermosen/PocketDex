@@ -2,6 +2,7 @@
 import type { Drawing } from '../../ui/icons/draw.ts';
 import { box, drop, face, fill, heart, inside, oval, poly, solid, star, stroke, T, tone } from '../../ui/icons/draw.ts';
 import { mix } from '../../ui/theme/colour-math.ts';
+import { asleep } from './faces.ts';
 
 export const LANTERNS = ['round', 'star', 'box', 'heart', 'drop', 'moon', 'house'] as const;
 export type Lantern = (typeof LANTERNS)[number];
@@ -103,15 +104,6 @@ const NIGHT = '#7c86d6';
 const NIGHT_RIM = '#25265c';
 const EYES = '#2b2540';
 
-const asleep = ([cx, cy, w]: Shape['face'], ink: string): Drawing => [
-  ...stroke(
-    [-1, 1].map((side) => `M${cx + side * w - w * 0.42} ${cy}q${w * 0.42} ${w * 0.5} ${w * 0.84} 0`).join(''),
-    ink,
-    w * 0.3,
-  ),
-  ...stroke(`M${cx - w * 0.26} ${cy + w * 0.72}q${w * 0.26} ${w * 0.14} ${w * 0.52} 0`, ink, w * 0.26),
-];
-
 function lantern({ paper, colour, face: at, folds, foot, wood = [], top }: Shape, lit: boolean): Drawing {
   const own = lit ? tone(colour) : tone(mix(colour, NIGHT, 0.8), { rim: NIGHT_RIM });
   const timber = lit ? T.wood : tone(mix(T.wood.base, NIGHT, 0.66), { rim: NIGHT_RIM });
@@ -144,7 +136,7 @@ function lantern({ paper, colour, face: at, folds, foot, wood = [], top }: Shape
           ...fill(oval(cx - w * 1.5, cy + w * 0.62, w * 0.36, w * 0.24), '#ff8f7a', 0.75),
           ...fill(oval(cx + w * 1.5, cy + w * 0.62, w * 0.36, w * 0.24), '#ff8f7a', 0.75),
         ]
-      : asleep(at, '#1d1c48')),
+      : asleep(cx, cy, w, '#1d1c48')),
   ];
 }
 

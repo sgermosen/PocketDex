@@ -13,7 +13,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useStore } from 'zustand';
 import { services } from '../../services/index.ts';
@@ -26,10 +25,12 @@ import { Again } from '../parts/Again.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
+import { Cords } from '../parts/Cords.tsx';
 import { Glass } from '../parts/Glass.tsx';
 import { Lights } from '../parts/Lights.tsx';
+import { Night } from '../parts/Night.tsx';
 import { useRowEvents } from '../parts/row-events.ts';
-import type { Room, Spot } from '../room.ts';
+import type { Spot } from '../room.ts';
 import { hang } from '../strings.ts';
 
 /** Middle of the paper, as a share of the drawing. */
@@ -93,7 +94,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const heartOf = (choice: number): Spot => ({ x: hooks[choice]!.x, y: hooks[choice]!.y + size * HEART });
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Night share={at / order.length} />
+      <Night dark={1 - at / order.length} warm={at / order.length} />
       <View style={styles.lanterns} pointerEvents="none">
         <Cords room={room} lines={lines} />
         {hooks.map((hook, i) => (
@@ -129,36 +130,6 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
     </View>
   );
 }
-
-/** A dark blue night. Every lantern takes some of it away. */
-function Night({ share }: { share: number }) {
-  const dark = useSharedValue(1);
-  useEffect(() => {
-    dark.value = withTiming(1 - share, { duration: 700 });
-  }, [share, dark]);
-  const night = useAnimatedStyle(() => ({ opacity: dark.value }));
-  const warm = useAnimatedStyle(() => ({ opacity: 1 - dark.value }));
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, styles.night, night]} />
-      <Animated.View style={[StyleSheet.absoluteFill, styles.warm, warm]} />
-    </View>
-  );
-}
-
-/** Cords from one edge of the screen to the other. */
-const Cords = ({ room: { width, height }, lines }: { room: Room; lines: ReturnType<typeof hang>['lines'] }) => (
-  <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-    {lines.map(({ y, sag }) => {
-      const d = `M-4 ${y}Q${width / 2} ${y + sag * 2} ${width + 4} ${y}`;
-      return <Path key={y} d={d} fill="none" stroke="#3b2440" strokeWidth={5} />;
-    })}
-    {lines.map(({ y, sag }) => {
-      const d = `M-4 ${y - 0.6}Q${width / 2} ${y + sag * 2 - 0.6} ${width + 4} ${y - 0.6}`;
-      return <Path key={y} d={d} fill="none" stroke="#c98a52" strokeWidth={2.2} />;
-    })}
-  </Svg>
-);
 
 interface HungProps {
   index: number;

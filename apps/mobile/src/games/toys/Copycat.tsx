@@ -6,7 +6,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
@@ -28,6 +27,7 @@ import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
 import { useRowEvents } from '../parts/row-events.ts';
+import { Shine, useShining } from '../parts/Shine.tsx';
 import type { Spot } from '../room.ts';
 
 /** How long the arrow of a child's own move can be seen, in ms. */
@@ -222,20 +222,10 @@ interface ArrowButtonProps {
 }
 function ArrowButton({ move, label, floor: { button, thick, buttons }, held, wanted, onPress }: ArrowButtonProps) {
   const { x, y } = buttons[move]!;
-  const light = useSharedValue(0);
-  useEffect(() => {
-    light.value = wanted
-      ? withRepeat(withSequence(withTiming(1, { duration: 420 }), withTiming(0.1, { duration: 560 })), -1)
-      : withTiming(held ? 1 : 0, { duration: held ? 90 : 240 });
-  }, [wanted, held, light]);
-  const glow = useAnimatedStyle(() => ({ opacity: light.value }));
-  const wide = button * 1.7;
+  const light = useShining(wanted ? 'calls' : held ? 'on' : 'off');
   return (
     <>
-      <Animated.View
-        style={[styles.glow, { left: x - wide / 2, top: y - wide / 2, width: wide, height: wide }, glow]}
-        pointerEvents="none"
-      />
+      <Shine at={{ x, y }} size={button * 1.7} light={light} />
       <View style={{ position: 'absolute', left: x - button / 2, top: y - button / 2 }}>
         <Toy
           label={label}
@@ -289,10 +279,5 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: 'rgba(255,245,225,0.7)',
     boxShadow: SHADOW.low,
-  },
-  glow: {
-    position: 'absolute',
-    backgroundImage:
-      'radial-gradient(circle, rgba(255,240,170,1) 0%, rgba(255,214,110,0.85) 46%, rgba(255,190,80,0) 70%)',
   },
 });

@@ -64,13 +64,21 @@ if [ ! -s "$secrets/backup_public_key" ]; then
 fi
 
 # ---------------------------------------------------------------- what is still missing?
-value() { sed -n "s/^$1=//p" "$stage.env" | tail -n 1; }
+value() { sed -n "s/^$1=//p" "${2:-$stage.env}" 2>/dev/null | tail -n 1; } # name, another file
 echo
 echo "Still to do for $stage:"
 [ -n "$(value DOMAIN)" ] || note "DOMAIN in infra/$stage.env"
 if [ "$stage" = production ]; then
   case $(value DOMAIN) in *example.com) note "DOMAIN in infra/production.env is still the example" ;; esac
   [ -s "$secrets/smtp_url" ] || note "infra/$secrets/smtp_url: smtps://user:password@mail.example.com"
+  # the first letter to a parent has to say who we are
+  for name in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_PHONE PRIVACY_EMAIL; do
+    case $(value $name operator.env) in
+      '') note "$name in infra/operator.env: docs/DEPLOYMENT.md, section 6.4" ;;
+      [\"\']*) ;;
+      *'#'*) note "$name in infra/operator.env needs quotes, everything behind the # is lost without them" ;;
+    esac
+  done
   case $(value STORE_PROVIDERS) in *apple*)
     [ -n "$(value APPLE_TEAM_ID)" ] && [ -n "$(value APPLE_APP_ID)" ] || note "APPLE_... in infra/production.env"
     [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect" ;;

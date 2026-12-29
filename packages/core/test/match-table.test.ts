@@ -74,13 +74,13 @@ describe('the advice of Wick', () => {
 describe('a family at one table', () => {
   const { match: def } = guardianStage!;
   const NAMES = ['mum', 'dad', 'big', 'small', 'aunt'];
-  /** Somebody with three friends. */
-  const player = (id: string, friends = ['cozy', 'zap', 'tune'], level = 5) => {
+  /** Somebody who brings all of these friends. */
+  const player = (id: string, friends = ['cozy', 'zap', 'tune']) => {
     const p = new Play({ id });
-    const uids = friends.map((friend) => p.friend(friend, { level }));
+    const uids = friends.map((friend) => p.friend(friend, { level: 5 }));
     return { state: p.state, uids };
   };
-  const table = (seats: number, level?: number) => NAMES.slice(0, seats).map((id) => player(id, undefined, level));
+  const table = (seats: number) => NAMES.slice(0, seats).map((id) => player(id));
   const guests = (match: Match): number[] => match.foes.map((foe) => foe.courage);
 
   it('gives everybody a lane, in the order of the chairs, with names from the word lists only', () => {

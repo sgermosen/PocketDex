@@ -10,6 +10,7 @@ import { json } from '../db/index.ts';
 import { refuse, refuseGame } from '../http/errors.ts';
 import { newId } from '../lib/ids.ts';
 import type { Base } from './base.ts';
+import { iso } from './export.ts';
 import type { Friends } from './friends.ts';
 import type { LiveStore } from './live.ts';
 import type { Notices } from './notices.ts';
@@ -131,7 +132,7 @@ export class Gifts {
     });
   }
 
-  /** For the export: what was sent and what arrived. When a gift was opened, only the one who got it may know. */
+  /** For the export. When somebody else gave or opened something is not told here either, only the day. */
   async stored(db: Queryable, playerId: string): Promise<unknown[]> {
     const rows = await db.query<{
       sent: boolean;
@@ -139,15 +140,18 @@ export class Gifts {
       emote: EmoteId;
       grants: Grant[];
       day: string;
+      created_at: number;
       opened_at: number | null;
     }>(
-      `SELECT g.from_id = $1 AS sent, p.nickname, g.emote, g.grants, g.day, g.opened_at
+      `SELECT g.from_id = $1 AS sent, p.nickname, g.emote, g.grants, g.day, g.created_at, g.opened_at
        FROM gifts g JOIN players p ON p.id = CASE WHEN g.from_id = $1 THEN g.to_id ELSE g.from_id END
        WHERE g.from_id = $1 OR g.to_id = $1 ORDER BY g.day, g.id`,
       [playerId],
     );
-    return rows.map(({ sent, nickname, emote, grants, day, opened_at }) =>
-      sent ? { to: nickname, day, emote, grants } : { from: nickname, day, emote, grants, opened: opened_at !== null },
+    return rows.map(({ sent, nickname, emote, grants, day, created_at, opened_at }) =>
+      sent
+        ? { to: nickname, day, emote, grants, sentAt: iso(created_at) }
+        : { from: nickname, day, emote, grants, openedAt: iso(opened_at) },
     );
   }
 }

@@ -117,5 +117,7 @@ export const LULLABY = {
   sways: 1,
   /** A finger that turns back this far has turned. */
   turns: 10,
+  /** "Slowly..." can be heard this often at most, and stays this long. */
   whispers: 3,
+  whisper: 2.2,
 } as const;

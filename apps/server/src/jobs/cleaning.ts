@@ -10,6 +10,8 @@ const REPORT_DAYS = 90;
 const SIGNAL_DAYS = 180;
 /** Phones without a session: long enough to register again after a holiday. */
 const DEVICE_DAYS = 60;
+/** Between families: opened gifts, answered questions, and requests that nobody has finished. */
+const CONTACT_DAYS = 90;
 /** 24 months: what somebody of our own team did in the operations console. */
 const AUDIT_DAYS = 730;
 
@@ -36,8 +38,25 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
     'DELETE FROM devices d WHERE last_day < $1 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.device_id = d.id)',
     [addDays(today, -DEVICE_DAYS)],
   );
+  const contacts = await forgetOldContacts(db, now);
   const team = await forgetOldTeam(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
+}
+
+/** What is over between families. It happens in silence: nobody has to hear that a request was never answered. */
+async function forgetOldContacts(db: Base['db'], now: number): Promise<string> {
+  const before = now - CONTACT_DAYS * DAY;
+  const { count: gifts } = await db.query('DELETE FROM gifts WHERE opened_at < $1', [before]);
+  const { count: requests } = await db.query('DELETE FROM friendships WHERE since IS NULL AND created_at < $1', [
+    before,
+  ]);
+  // no foreign key leads from a question to what it is about, so the open ones of deleted players are still here
+  const { count: questions } = await db.query(
+    `DELETE FROM approvals q WHERE q.answered_at < $1 OR (q.answered_at IS NULL AND q.kind = 'friend'
+       AND NOT EXISTS (SELECT 1 FROM friendships f WHERE f.id = q.subject))`,
+    [before],
+  );
+  return `${gifts} gifts, ${requests} requests, ${questions} questions`;
 }
 
 /** Whoever has left the team stays for as long as the log speaks of them, and goes with the last of these lines. */

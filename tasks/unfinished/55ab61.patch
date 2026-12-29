@@ -1,0 +1,85 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/server/test/friends/cleaning.test.ts b/apps/server/test/friends/cleaning.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9d7e81cff2e41ae4774ac1e963a8d0738434a0b
+--- /dev/null
++++ b/apps/server/test/friends/cleaning.test.ts
+@@ -0,0 +1,76 @@
++/** What is over between families disappears after 90 days (docs/legal/DATA_MAP.md, part E). A friendship stays. */
++import { DAY } from '@game/core';
++import { afterEach, beforeEach, expect, it } from 'vitest';
++import { removeOld } from '../../src/jobs/cleaning.ts';
++import type { World } from '../support/world.ts';
++import { startWorld } from '../support/world.ts';
++import { accept, ask, befriend, family, noticesOf, questionsOf, seenBy, sign } from './support.ts';
++
++let world: World;
++beforeEach(async () => {
++  world = await startWorld();
++});
++afterEach(() => world?.close());
++
++const clean = () => removeOld(world.services.base);
++const count = async (table: string): Promise<number> =>
++  (await world.db.query<{ n: number }>(`SELECT count(*) AS n FROM ${table}`))[0]!.n;
++
++it('friends stay, opened gifts and answers go', async () => {
++  const [{ kid: ada }, { kid: ben }] = [await family(world), await family(world)];
++  await befriend(world, ada, ben);
++  const give = () => ada.ok('POST /v1/gifts', { body: { to: ben.id, emote: 'star' } });
++  await give();
++  world.clock.advance(DAY);
++  await give();
++  const [first] = await ben.ok('GET /v1/gifts');
++  await ben.ok('POST /v1/gifts/:id/open', { params: { id: first!.id } });
++
++  world.clock.advance(89 * DAY);
++  expect(await clean()).toMatch(/ 0 gifts, 0 requests, 0 questions, /);
++  // two grown-ups answered on the first day
++  expect([await count('gifts'), await count('approvals')]).toEqual([2, 2]);
++  world.clock.advance(1);
++  expect(await clean()).toMatch(/ 0 gifts, 0 requests, 2 questions, /);
++  world.clock.advance(DAY);
++  expect(await clean()).toMatch(/ 1 gifts, 0 requests, 0 questions, /);
++
++  world.clock.advance(400 * DAY);
++  await clean();
++  // what nobody has opened still waits: rest never costs anything
++  expect(await count('gifts')).toBe(1);
++  expect(await count('friendships')).toBe(1);
++});
++
++it('a request that nobody has finished goes in silence, with its question', async () => {
++  const [one, two, three] = [await family(world), await family(world), await family(world)];
++  await ask(one.kid, two.kid);
++  await ask(one.kid, three.kid);
++  await sign(world, one.kid);
++  await accept(two.kid, one.kid);
++  world.clock.advance(90 * DAY);
++  await clean();
++  expect(await count('friendships')).toBe(2);
++  expect(await questionsOf(world, two.kid)).toHaveLength(1);
++  world.clock.advance(1);
++  world.mails.length = 0;
++  expect(await noticesOf(world, clean)).toEqual([]);
++  await world.settled();
++  expect(world.mails).toEqual([]);
++  expect([await count('friendships'), await count('approvals')]).toEqual([0, 0]);
++});
++
++it('a question about somebody who has been deleted goes at the next cleaning', async () => {
++  const [one, two] = [await family(world), await family(world)];
++  await ask(one.kid, two.kid);
++  await two.parent.ok('DELETE /v1/family/players/:id', {
++    params: { id: two.kid.id },
++    body: { password: two.parent.password },
++  });
++  expect(await seenBy(one.kid, two.kid)).toBeNull();
++  expect(await one.parent.ok('GET /v1/approvals')).toEqual([]);
++  expect((await one.parent.ok('GET /v1/me')).pendingApprovals).toBe(0);
++  expect(await count('approvals')).toBe(1);
++  await clean();
++  expect(await count('approvals')).toBe(0);
++});

@@ -95,7 +95,7 @@ describe('the way to a friendship', () => {
     expect(await one.ok('GET /v1/approvals')).toEqual([]);
     expect(await two.ok('GET /v1/approvals')).toEqual([]);
     await world.settled();
-    expect(world.mails.filter((m) => m.subject.includes('yes or no'))).toEqual([]);
+    expect(world.mails.filter((m) => m.subject.includes('is asking for'))).toEqual([]);
   });
 
   it('never leads past the grown-up of a child, also when a grown-up asks', async () => {
