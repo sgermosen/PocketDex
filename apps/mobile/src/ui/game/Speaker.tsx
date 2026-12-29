@@ -25,6 +25,8 @@ export interface SpeakerProps {
   species?: PortraitSpecies | undefined;
   side?: 'left' | 'right';
   size?: number;
+  /** Stands beside the speaker. The bubble then lies below both and has the whole width: room for long lines. */
+  title?: React.ReactNode;
   /** Is there, but says nothing at the moment: on a card that nobody is looking at. */
   silent?: boolean;
 }
@@ -40,6 +42,7 @@ export function Speaker({
   species,
   side = sideOf(who),
   size = 72,
+  title,
   silent = false,
 }: SpeakerProps) {
   const t = useText();
@@ -82,25 +85,42 @@ export function Speaker({
     [],
   );
 
+  const portrait = (
+    <CharacterPortrait
+      speaker={who}
+      species={species}
+      {...(face ? { face } : {})}
+      speaking={speaking}
+      size={size}
+      label={name}
+    />
+  );
+  const bubble = (
+    <Pressable style={!title && styles.bubble} onPress={read} accessible={false}>
+      <SpeechBubble tail={title ? 'up' : 'beside'} side={side} tint={tint} style={styles.paper}>
+        <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
+          <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
+            {text}
+          </Words>
+        </Animated.View>
+      </SpeechBubble>
+    </Pressable>
+  );
+  const mirrored = side === 'right' && styles.mirrored;
+  if (!title)
+    return (
+      <View style={[styles.row, mirrored]}>
+        {portrait}
+        {bubble}
+      </View>
+    );
   return (
-    <View style={[styles.row, side === 'right' && styles.mirrored]}>
-      <CharacterPortrait
-        speaker={who}
-        species={species}
-        {...(face ? { face } : {})}
-        speaking={speaking}
-        size={size}
-        label={name}
-      />
-      <Pressable style={styles.bubble} onPress={read} accessible={false}>
-        <SpeechBubble tail="beside" side={side} tint={tint} style={styles.paper}>
-          <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
-            <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
-              {text}
-            </Words>
-          </Animated.View>
-        </SpeechBubble>
-      </Pressable>
+    <View style={styles.column}>
+      <View style={[styles.head, mirrored]}>
+        {portrait}
+        <View style={styles.title}>{title}</View>
+      </View>
+      {bubble}
     </View>
   );
 }
@@ -109,5 +129,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.large },
   mirrored: { flexDirection: 'row-reverse' },
   bubble: { flexShrink: 1 },
+  column: { alignSelf: 'stretch', gap: SPACE.medium },
+  // the tail points at the middle of the portrait
+  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },
+  title: { flex: 1 },
   paper: { minHeight: 64, justifyContent: 'center' },
 });

@@ -18,16 +18,21 @@ import type { Recap } from './use-recap.ts';
 const FACES = 6;
 const QUESTIONS = ['funny', 'window', 'smell', 'sound', 'name', 'far', 'smile'] as const;
 
-function RecapCard({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+function CardTitle({ icon, title }: { icon: IconName; title: string }) {
+  return (
+    <View style={styles.title}>
+      <Icon name={icon} size={34} />
+      <Words kind="heading" style={styles.words}>
+        {title}
+      </Words>
+    </View>
+  );
+}
+function RecapCard({ title, children }: { title?: React.ReactNode; children: React.ReactNode }) {
   const { height } = useWindowDimensions();
   return (
     <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]}>
-      <View style={styles.title}>
-        <Icon name={icon} size={34} />
-        <Words kind="heading" style={styles.words}>
-          {title}
-        </Words>
-      </View>
+      {title}
       <View style={styles.body}>{children}</View>
     </Card>
   );
@@ -51,7 +56,7 @@ export function StepsCard({ recap }: { recap: Recap | null }) {
   // as many as the sentence says, or only one of them
   const drawn = like && like.count <= MOST ? like.count : 1;
   return (
-    <RecapCard icon="steps" title={t('outing.campfire.steps.title')}>
+    <RecapCard title={<CardTitle icon="steps" title={t('outing.campfire.steps.title')} />}>
       <Countless kind="display" value={Math.round(metres)} format={t.distance} time={1_400} color="accent" />
       {like ? (
         <>
@@ -78,7 +83,7 @@ export function FriendsCard({ recap }: { recap: Recap | null }) {
   const met = useMet(recap);
   const pages = recap?.outing.newPages ?? 0;
   return (
-    <RecapCard icon="friends" title={t('outing.campfire.friends.title')}>
+    <RecapCard title={<CardTitle icon="friends" title={t('outing.campfire.friends.title')} />}>
       {met.length ? (
         <View style={styles.faces}>
           {met.slice(0, FACES).map(({ species, prismatic }) => (
@@ -129,7 +134,7 @@ export function TalkCard({ recap }: { recap: Recap | null }) {
     useGame.getState().run({ type: 'talk', speciesId: friend.species.id });
   };
   return (
-    <RecapCard icon="talk" title={t('outing.campfire.talk.title')}>
+    <RecapCard title={<CardTitle icon="talk" title={t('outing.campfire.talk.title')} />}>
       {friend ? <Portrait species={friend.species} size={72} prismatic={friend.prismatic} /> : null}
       <Words kind="story" align="center">
         {talked && friend
@@ -167,8 +172,9 @@ export function StoryCard({ story, inFront }: { story: StoryRef; inFront: boolea
   const first = beats?.[0];
   if (!first) return null;
   return (
-    <RecapCard icon="story" title={t('outing.campfire.story.title')}>
+    <RecapCard>
       <Speaker
+        title={<CardTitle icon="story" title={t('outing.campfire.story.title')} />}
         who={first.speaker}
         {...(first.face ? { face: first.face } : {})}
         species={content.speciesById.get(first.speaker)}
@@ -193,7 +199,7 @@ export function ThanksCard({ recap }: { recap: Recap | null }) {
   const outings = useGame((g) => g.player.trail.outings);
   const buttons = (recap?.grants ?? []).reduce((sum, grant) => sum + (grant.type === 'buttons' ? grant.amount : 0), 0);
   return (
-    <RecapCard icon="heart" title={t('outing.campfire.thanks.title')}>
+    <RecapCard title={<CardTitle icon="heart" title={t('outing.campfire.thanks.title')} />}>
       <Icon name={recap?.outing.together ? 'hand-in-hand' : 'emote-thanks'} size={84} />
       <Words kind="strong" align="center">
         {t(recap?.outing.together ? 'outing.campfire.thanks.together' : 'outing.campfire.thanks.alone')}
