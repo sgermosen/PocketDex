@@ -5,7 +5,8 @@ import { mix, seeded, smooth } from '../math.ts';
 import type { Modeller } from './kit.ts';
 import { blend, modeller } from './kit.ts';
 
-export function hills(theme: RealmTheme, key: string, near = 9): Modeller {
+/** `open` = degrees to each side of the viewer that stay free, for sets that are seen from farther away than their hills. */
+export function hills(theme: RealmTheme, key: string, near = 9, open = 0): Modeller {
   const dice = seeded(`${key}:hills`);
   const kit = modeller();
   for (let row = 0; row < 3; row++) {
@@ -17,6 +18,7 @@ export function hills(theme: RealmTheme, key: string, near = 9): Modeller {
       const angle = ((i + 0.5 * (row % 2)) / count) * Math.PI * 2 + phase;
       const wide = away * (0.3 + dice() * 0.16);
       const top = tall * (0.62 + dice() * 0.5) + 0.45;
+      if (Math.cos(angle) > Math.cos((open * Math.PI) / 180)) continue;
       const at: V3 = [Math.sin(angle) * away, -0.45, Math.cos(angle) * away];
       const base = [theme.ground, theme.groundAlt, theme.sky[0]][row] ?? theme.ground;
       kit.ball(

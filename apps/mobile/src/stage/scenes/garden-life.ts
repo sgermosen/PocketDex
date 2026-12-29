@@ -102,7 +102,8 @@ export function createLife(dice: () => number, pots: () => number) {
         if (walkers() >= MOST_WALKERS) return false;
         const taken = new Set(all.map(({ spot }) => spot));
         const places = SPOTS.map((spot, i) => ({ ...spot, i })).filter(
-          (spot) => !taken.has(spot.i) && away(spot, who.at) < FAR && away(spot, who.at) > 0.5 && free(who.at, spot, who),
+          (spot) =>
+            !taken.has(spot.i) && away(spot, who.at) < FAR && away(spot, who.at) > 0.5 && free(who.at, spot, who),
         );
         const to = one(places);
         if (!to) return false;
@@ -247,10 +248,11 @@ export function createLife(dice: () => number, pots: () => number) {
       const here = new Set(all.map(({ uid }) => uid));
       plans = plans.filter(({ idea }) => here.has(idea.uid));
     },
-    /** Somebody who has only just arrived: leave it alone for a moment. */
-    arrives(uid: string, seconds: number): void {
+    /** Somebody who has only just arrived, and stops at `at` for a while: leave it alone for a moment. */
+    arrives(uid: string, seconds: number, at?: Point): void {
       const who = all.find((other) => other.uid === uid);
       if (!who) return;
+      if (at) who.at = at;
       who.asleep = false;
       who.walks = time + seconds;
       rest(who, seconds);
@@ -278,7 +280,10 @@ export function createLife(dice: () => number, pots: () => number) {
         next = mix(...PAUSE, dice()) * Math.min(1.2, Math.max(0.45, 8 / Math.max(1, all.length)));
         think();
       }
-      out = plans.filter(({ at }) => at <= time).sort((a, b) => a.at - b.at).map(({ idea }) => idea);
+      out = plans
+        .filter(({ at }) => at <= time)
+        .sort((a, b) => a.at - b.at)
+        .map(({ idea }) => idea);
       if (out.length > 0) plans = plans.filter(({ at }) => at > time);
       return out;
     },

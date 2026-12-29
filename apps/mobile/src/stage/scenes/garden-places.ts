@@ -95,6 +95,34 @@ const GATES: readonly Point[] = [-1, 1].flatMap((side) => [0.75, -0.05, -0.9, -1
 /** The gate with the freest way to this place. */
 export function gateFor(place: Point, others: readonly Point[]): Point {
   const score = (gate: Point): number =>
-    Math.min(0.7, ...others.map((other) => gapOf(gate, place, other))) - Math.hypot(gate.x - place.x, gate.z - place.z) * 0.05;
+    Math.min(0.7, ...others.map((other) => gapOf(gate, place, other))) -
+    Math.hypot(gate.x - place.x, gate.z - place.z) * 0.05;
   return [...GATES].sort((a, b) => score(b) - score(a))[0]!;
+}
+
+/** Somebody or something that may stand in the way of our eyes. */
+export interface Obstacle extends Point {
+  height: number;
+  /** Half of its width. */
+  half: number;
+}
+const SIDES = [0, -12, 12, -24, 24, -36, 36];
+
+/** From which side is this place best to be seen? Degrees that the camera walks around it, so that nobody hides it. */
+export function freeSide(place: Point, height: number, others: readonly Obstacle[], pitch: number): number {
+  const fall = Math.tan((pitch * Math.PI) / 180);
+  const hidden = (yaw: number): number => {
+    const [ax, az] = [Math.sin((yaw * Math.PI) / 180), Math.cos((yaw * Math.PI) / 180)];
+    return others.reduce((sum, other) => {
+      const [dx, dz] = [other.x - place.x, other.z - place.z];
+      const along = dx * ax + dz * az;
+      if (along < 0.15) return sum;
+      const beside = Math.abs(dx * az - dz * ax);
+      const wide = Math.max(0, other.half + height * 0.42 - beside);
+      const tall = Math.min(height, Math.max(0, other.height - along * fall));
+      return sum + Math.min(wide, height * 0.84) * tall;
+    }, 0);
+  };
+  const cost = (yaw: number): number => hidden(yaw) + Math.abs(yaw) * 0.0012;
+  return [...SIDES].sort((a, b) => cost(a) - cost(b))[0]!;
 }

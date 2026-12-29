@@ -1,11 +1,8 @@
-/** Furniture of the garden: the meadow with its flowers, Nana's stall and the frame of the photo spot. Metres, front = +z. */
-import type { RealmTheme } from '@game/core';
-import { mixHex } from '../look/moods.ts';
+/** Furniture of the garden: Nana's stall, the dressing screen, the frame of the photo spot, and what grows in the pots. Metres, front = +z. */
 import type { V3 } from '../math.ts';
-import { clamp, mix, seeded, smooth } from '../math.ts';
-import { bumps } from './ground.ts';
+import { mix, seeded } from '../math.ts';
 import type { Modeller } from './kit.ts';
-import { blend, modeller, soften, toLinear } from './kit.ts';
+import { blend, curve, modeller, soften } from './kit.ts';
 
 const WOOD = '#cf925a';
 const WOOD_DARK = '#a86d43';
@@ -13,51 +10,68 @@ const CREAM = '#fff3df';
 const GOLD = '#ffc94d';
 const CANDY = ['#ff7f93', '#ffd166', '#6fc7e8', '#8fd07a', '#b18cf0', '#ff9f5a'];
 
-/** Nana's stall, two metres tall: a counter of planks, a puffy striped awning, a jar full of buttons, and one big button as its sign. */
+/** A fat five-pointed star that looks to the front. */
+function star(kit: Modeller, [x, y, z]: V3, radius: number, color: string): void {
+  for (let i = 0; i < 5; i++)
+    kit.lathe(
+      [
+        [radius * 0.46, 0],
+        [0, radius],
+      ],
+      { at: [x, y, z], turn: [0, 0, i * 72], scale: [1, 1, 0.5], color, finish: 'gloss', shade: 0 },
+      6,
+    );
+}
+
+/** Nana's stall, 1.85 m tall: a counter of planks, a striped awning, a jar full of buttons, and one big button as its sign. */
 export function stall(main: string, trim: string): Modeller {
   const kit = modeller();
   for (let i = 0; i < 5; i++)
     kit.box(
-      [0.295, 0.66, 0.5],
-      0.035,
-      { at: [(i - 2) * 0.3, 0, 0.12], color: blend(WOOD, WOOD_DARK, [0.1, 0.55, 0.25, 0.65, 0.2][i]!), shade: 0.4 },
+      [0.255, 0.56, 0.44],
+      0.03,
+      { at: [(i - 2) * 0.26, 0, 0.1], color: blend(WOOD, WOOD_DARK, [0.1, 0.55, 0.25, 0.65, 0.2][i]!), shade: 0.4 },
       1,
     );
-  kit.box([1.68, 0.075, 0.72], 0.035, { at: [0, 0.66, 0.14], color: '#e2ab72', finish: 'gloss', shade: 0.2 }, 2);
+  kit.box([1.46, 0.07, 0.62], 0.032, { at: [0, 0.56, 0.12], color: '#e2ab72', finish: 'gloss', shade: 0.2 }, 2);
   for (const side of [-1, 1])
     for (const [z, tall] of [
-      [0.36, 1.42],
-      [-0.3, 1.68],
+      [0.3, 1.24],
+      [-0.26, 1.46],
     ] as const)
       kit.tube(
         [
-          [side * 0.76, 0, z],
-          [side * 0.76, tall, z],
+          [side * 0.67, 0, z],
+          [side * 0.67, tall, z],
         ],
-        0.038,
+        0.034,
         { color: WOOD_DARK },
         8,
       );
-  const strips = 6;
-  const wide = 1.86 / strips;
+  // a sheet of cloth that hangs through a little, with scallops at its front
+  const strips = 7;
+  const wide = 1.62 / strips;
   for (let i = 0; i < strips; i++) {
     const x = (i - (strips - 1) / 2) * wide;
-    const color = i % 2 ? trim : main;
-    kit.ball(
-      [wide * 0.56, 0.07, 0.56],
-      { at: [x, 1.6, 0.06], turn: [21, 0, 0], color, finish: 'cloth', shade: 0.15 },
-      8,
-    );
-    kit.ball([wide * 0.5, 0.13, 0.035], { at: [x, 1.36, 0.585], color, finish: 'cloth', shade: 0.1 }, 6);
+    const look = { color: i % 2 ? trim : main, finish: 'cloth' as const, shade: 0.12 };
+    kit.box([wide * 1.01, 0.05, 0.5], 0.024, { ...look, at: [x, 1.43, -0.1], turn: [15, 0, 0] }, 1);
+    kit.box([wide * 1.01, 0.05, 0.44], 0.024, { ...look, at: [x, 1.285, 0.31], turn: [31, 0, 0] }, 1);
+    kit.ball([wide * 0.505, 0.115, 0.03], { ...look, at: [x, 1.18, 0.505] }, 6);
   }
-  button(kit, [0, 1.9, 0.2], 0.27, GOLD, main);
-  jar(kit, [-0.46, 0.735, 0.2]);
+  button(kit, [0, 1.62, 0.16], 0.25, GOLD, main);
+  jar(kit, [-0.42, 0.63, 0.16]);
   for (const [x, size, color, ribbon] of [
-    [0.24, 0.2, '#6fc7e8', CREAM],
-    [0.52, 0.27, '#ff9fb0', GOLD],
+    [0.2, 0.17, '#6fc7e8', CREAM],
+    [0.45, 0.23, '#ff9fb0', GOLD],
   ] as const) {
-    kit.box([size, size * 0.8, size], 0.03, { at: [x, 0.735, 0.18], color, finish: 'gloss' }, 1);
-    kit.ball([size * 0.24, size * 0.16, size * 0.12], { at: [x, 0.735 + size * 0.88, 0.18], color: ribbon }, 5);
+    kit.box([size, size * 0.8, size], 0.03, { at: [x, 0.63, 0.15], color, finish: 'gloss' }, 1);
+    kit.box([size * 0.2, size * 0.81, size * 1.02], 0.01, { at: [x, 0.63, 0.15], color: ribbon, finish: 'gloss' }, 1);
+    for (const side of [-1, 1])
+      kit.ball(
+        [size * 0.17, size * 0.1, size * 0.09],
+        { at: [x + side * size * 0.14, 0.63 + size * 0.86, 0.15], turn: [0, 0, side * 24], color: ribbon },
+        5,
+      );
   }
   return kit;
 }
@@ -108,10 +122,10 @@ function jar(kit: Modeller, at: V3): void {
     soften(
       [
         [0, 0],
-        [0.13, 0],
-        [0.15, 0.1],
-        [0.14, 0.26],
-        [0.1, 0.31],
+        [0.12, 0],
+        [0.14, 0.09],
+        [0.13, 0.24],
+        [0.09, 0.28],
       ],
       1,
     ),
@@ -120,21 +134,22 @@ function jar(kit: Modeller, at: V3): void {
   );
   kit.lathe(
     [
-      [0.12, 0.3],
-      [0.125, 0.36],
-      [0, 0.37],
+      [0, 0.27],
+      [0.11, 0.27],
+      [0.115, 0.33],
+      [0, 0.34],
     ],
     { at, color: '#e4574c', finish: 'gloss' },
     12,
   );
   for (let i = 0; i < 9; i++) {
     const angle = -80 + (i % 5) * 38 + dice() * 10;
-    const y = 0.07 + Math.floor(i / 5) * 0.1 + dice() * 0.03;
+    const y = 0.065 + Math.floor(i / 5) * 0.09 + dice() * 0.03;
     const a = (angle * Math.PI) / 180;
     kit.ball(
-      [0.045, 0.045, 0.016],
+      [0.042, 0.042, 0.016],
       {
-        at: [at[0] + Math.sin(a) * 0.147, at[1] + y, at[2] + Math.cos(a) * 0.147],
+        at: [at[0] + Math.sin(a) * 0.137, at[1] + y, at[2] + Math.cos(a) * 0.137],
         turn: [0, angle, 0],
         color: CANDY[i % CANDY.length]!,
         finish: 'gloss',
@@ -145,37 +160,83 @@ function jar(kit: Modeller, at: V3): void {
   }
 }
 
-/** A picture frame to stand behind, wide enough for three friends, with paper flags and a camera on top. 1.6 m tall. */
+/** Three panels to change clothes behind, 1.25 m tall. The coat stand of the wardrobe stands in front of it. */
+export function dressingScreen(main: string): Modeller {
+  const kit = modeller();
+  const cloth = [blend(main, CREAM, 0.62), blend('#b9a3f0', CREAM, 0.42), blend(main, CREAM, 0.62)];
+  for (let i = 0; i < 3; i++) {
+    const yaw = i % 2 ? -20 : 20;
+    const a = (yaw * Math.PI) / 180;
+    const x = (i - 1) * 0.47;
+    const put = (aside: number, y: number, front: number): V3 => [
+      x + aside * Math.cos(a) + front * Math.sin(a),
+      y,
+      -aside * Math.sin(a) + front * Math.cos(a),
+    ];
+    const turn: V3 = [0, yaw, 0];
+    kit.box([0.5, 1.08, 0.05], 0.022, { at: put(0, 0.05, 0), turn, color: WOOD, finish: 'gloss', shade: 0.3 }, 1);
+    kit.lathe(
+      [
+        [0, -0.024],
+        [0.25, -0.024],
+        [0.25, 0.024],
+        [0, 0.024],
+      ],
+      { at: put(0, 1.12, 0), turn: [90, yaw, 0], scale: [1, 1, 0.62], color: WOOD, finish: 'gloss', shade: 0 },
+      18,
+    );
+    kit.box([0.39, 0.93, 0.062], 0.02, { at: put(0, 0.13, 0), turn, color: cloth[i]!, finish: 'cloth', shade: 0.1 }, 1);
+    kit.lathe(
+      [
+        [0, -0.03],
+        [0.195, -0.03],
+        [0.195, 0.03],
+        [0, 0.03],
+      ],
+      { at: put(0, 1.055, 0), turn: [90, yaw, 0], scale: [1, 1, 0.68], color: cloth[i]!, finish: 'cloth', shade: 0 },
+      16,
+    );
+    for (let dot = 0; dot < 8; dot++)
+      kit.ball(
+        [0.026, 0.026, 0.008],
+        {
+          at: put(dot % 2 ? 0.09 : -0.09, 0.24 + dot * 0.115, 0.032),
+          turn,
+          color: dot % 3 ? '#ffffff' : GOLD,
+          finish: 'cloth',
+          shade: 0,
+        },
+        4,
+      );
+    for (const side of [-1, 1]) kit.ball(0.034, { at: put(side * 0.2, 0.03, 0), color: WOOD_DARK, finish: 'gloss' }, 6);
+  }
+  return kit;
+}
+
+/** A picture frame to stand behind, wide enough for three friends, with paper flags and a camera on top. 1.45 m tall. */
 export function photoSpot(main: string): Modeller {
   const kit = modeller();
-  const [half, low, high] = [0.78, 0.3, 1.22];
+  const [half, low, high] = [0.7, 0.24, 1.05];
   for (const side of [-1, 1])
+    kit.box([0.14, high + 0.15, 0.1], 0.04, { at: [side * half, 0, 0], color: WOOD, finish: 'gloss', shade: 0.35 }, 2);
+  for (const y of [low - 0.14, high])
     kit.box(
-      [0.15, high + 0.16, 0.11],
+      [half * 2 + 0.24, 0.14, 0.12],
       0.045,
-      { at: [side * half, 0, 0], color: WOOD, finish: 'gloss', shade: 0.35 },
-      2,
-    );
-  for (const y of [low - 0.15, high])
-    kit.box(
-      [half * 2 + 0.26, 0.15, 0.13],
-      0.05,
       { at: [0, y, 0], color: y === high ? main : WOOD_DARK, finish: 'gloss', shade: 0.25 },
       2,
     );
-  for (const side of [-1, 1])
-    for (const y of [low - 0.075, high + 0.075])
-      kit.ball([0.055, 0.055, 0.03], { at: [side * half, y, 0.075], color: GOLD, finish: 'gloss', shade: 0 }, 6);
+  for (const side of [-1, 1]) for (const y of [low - 0.07, high + 0.07]) star(kit, [side * half, y, 0.07], 0.07, GOLD);
   const flags = 7;
   for (let i = 0; i < flags; i++) {
     const t = (i + 0.5) / flags;
     kit.lathe(
       [
-        [0.095, 0],
-        [0, 0.17],
+        [0.085, 0],
+        [0, 0.155],
       ],
       {
-        at: [mix(-half + 0.08, half - 0.08, t), high - 0.005 - Math.sin(t * Math.PI) * 0.07, 0.085],
+        at: [mix(-half + 0.08, half - 0.08, t), high - 0.005 - Math.sin(t * Math.PI) * 0.06, 0.08],
         turn: [180, 0, 0],
         scale: [1, 1, 0.12],
         color: CANDY[i % CANDY.length]!,
@@ -186,12 +247,13 @@ export function photoSpot(main: string): Modeller {
     );
   }
   // the camera says what this place is for
-  const y = high + 0.15;
-  kit.box([0.42, 0.27, 0.18], 0.05, { at: [0, y, 0.01], color: '#4b4468', finish: 'gloss', shade: 0.2 }, 2);
-  kit.box([0.16, 0.07, 0.12], 0.025, { at: [0, y + 0.26, 0.01], color: '#6a6192', finish: 'gloss' }, 1);
-  kit.ball([0.04, 0.03, 0.04], { at: [-0.14, y + 0.28, 0.01], color: '#ff6b6b', finish: 'gloss' }, 5);
+  const y = high + 0.13;
+  kit.box([0.42, 0.26, 0.18], 0.05, { at: [0, y, 0.01], color: '#4b4468', finish: 'gloss', shade: 0.2 }, 2);
+  kit.box([0.16, 0.07, 0.12], 0.025, { at: [0, y + 0.25, 0.01], color: '#6a6192', finish: 'gloss' }, 1);
+  kit.ball([0.04, 0.03, 0.04], { at: [-0.14, y + 0.27, 0.01], color: '#ff6b6b', finish: 'gloss' }, 5);
   kit.lathe(
     [
+      [0, 0],
       [0.115, 0],
       [0.115, 0.05],
       [0.085, 0.06],
@@ -205,127 +267,70 @@ export function photoSpot(main: string): Modeller {
   return kit.ball([0.018, 0.018, 0.01], { at: [0.025, y + 0.155, 0.152], color: '#ffffff', shade: 0 }, 4);
 }
 
-/** The garden inside of the globe: a round lawn that is always a little green, whatever the globe is made of. */
-const LAWN = { x: 0, z: -0.75, rx: 3.5, rz: 3.9 };
-const GRASS = '#a9cf66';
-export const GROUND = { radius: 10, flat: 6 };
-/** 0 in the middle of the lawn, 1 at its edge. */
-const fromLawn = (x: number, z: number): number => Math.hypot((x - LAWN.x) / LAWN.rx, (z - LAWN.z) / LAWN.rz);
-const mixLinear = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-
-export function meadow(theme: RealmTheme): Modeller {
-  const height = bumps(GROUND);
-  const [ground, other, road] = [toLinear(theme.ground), toLinear(theme.groundAlt), toLinear(theme.path)];
-  const grass = mixHex(GRASS, theme.ground, 0.22);
-  const [light, deep] = [toLinear(mixHex(grass, '#fff2b8', 0.28)), toLinear(mixHex(grass, '#4f9a5a', 0.3))];
-  const dice = seeded('garden');
-  const kit = modeller().land(
-    GROUND.radius,
-    height,
+const LEAF = '#8bcf62';
+const LEAF_DARK = '#5fae52';
+function leaf(kit: Modeller, at: V3, long: number, yaw: number, lift: number): void {
+  const a = (yaw * Math.PI) / 180;
+  const reach = Math.cos((lift * Math.PI) / 180) * long * 0.92;
+  kit.ball(
+    [long, long * 0.13, long * 0.46],
     {
+      at: [
+        at[0] + Math.cos(a) * reach,
+        at[1] + Math.sin((lift * Math.PI) / 180) * long * 0.92,
+        at[2] - Math.sin(a) * reach,
+      ],
+      turn: [0, yaw, lift],
+      color: (_, normal) => blend(LEAF_DARK, LEAF, 0.35 + 0.65 * Math.max(0, normal[1])),
       finish: 'cloth',
-      color: ([x, , z]) => {
-        const d = Math.hypot(x, z);
-        const patches = smooth(0.1, 0.9, 0.5 + 0.5 * Math.sin(x * 1.3 + Math.sin(z * 1.1) * 1.4) * Math.cos(z * 1.2));
-        const outside = mixLinear(ground, other, patches * 0.7);
-        const inside = mixLinear(light, deep, 0.25 + 0.5 * patches);
-        const edge = fromLawn(x, z) + 0.035 * Math.sin(Math.atan2(x, z) * 9) + 0.02 * Math.sin(Math.atan2(x, z) * 17);
-        const color = mixLinear(inside, outside, smooth(0.97, 1.05, edge));
-        return mixLinear(color, [color[0] * 0.6, color[1] * 0.6, color[2] * 0.7], smooth(8.4, 10, d));
-      },
+      shade: 0,
     },
-    64,
-    128,
+    9,
   );
-  // stepping stones lead from the pots to the doors
-  for (let i = 0; i < 9; i++) {
-    const z = 2.35 - i * 0.66;
-    const x = 0.34 * Math.sin(z * 1.15 + 0.4);
-    kit.lathe(
-      soften(
-        [
-          [0.2, -0.03],
-          [0.21, 0.012],
-          [0.17, 0.03],
-          [0, 0.032],
-        ],
-        1,
-      ),
+}
+/** What looks out of the earth of a dream pot, y = 0 at the earth. It never tells who is asleep in it. */
+export function seedling(bud: boolean): Modeller {
+  const kit = modeller();
+  const tall = bud ? 0.33 : 0.17;
+  const stem = curve(
+    [
+      [0, -0.03, 0],
+      [0.012, tall * 0.35, 0.004],
+      [-0.012, tall * 0.7, 0],
+      [0, tall, 0.008],
+    ],
+    4,
+  );
+  kit.tube(stem, (t) => mix(0.026, 0.018, t), { color: LEAF_DARK, finish: 'cloth', shade: 0.1 }, 8);
+  if (!bud) {
+    leaf(kit, [0, tall - 0.01, 0.008], 0.105, 8, 28);
+    leaf(kit, [0, tall - 0.01, 0.008], 0.095, 176, 34);
+    return kit;
+  }
+  leaf(kit, [0.008, 0.09, 0], 0.11, -14, 22);
+  leaf(kit, [-0.008, 0.13, 0], 0.11, 190, 26);
+  leaf(kit, [0, 0.2, 0.004], 0.075, 60, 34);
+  // closed petals, in the pink of the flower that comes later
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    kit.ball(
+      [0.046, 0.082, 0.034],
       {
-        at: [x, height(x, z), z],
-        turn: [0, dice() * 180, 0],
-        scale: [1, 1, 0.8],
-        color: mixLinear(road, [1, 1, 1], dice() * 0.12),
-        shade: 0.3,
+        at: [Math.sin(a) * 0.026, tall + 0.062, 0.008 + Math.cos(a) * 0.026],
+        turn: [0, (a * 180) / Math.PI, 0],
+        color: ([, y]) => blend('#ff9dc0', '#ffd0e0', (y - tall) / 0.14),
+        finish: 'cloth',
+        shade: 0,
       },
-      16,
+      8,
     );
   }
-  hem(kit, theme, height, dice);
+  kit.ball([0.05, 0.03, 0.05], { at: [0, tall + 0.002, 0.008], color: LEAF_DARK, finish: 'cloth', shade: 0 }, 7);
   return kit;
 }
-
-/** Tufts and flowers all the way round the lawn. */
-function hem(kit: Modeller, theme: RealmTheme, height: (x: number, z: number) => number, dice: () => number): void {
-  const colors = [theme.accent, '#ffffff', '#ffd166', '#ff9fb8', '#b9a3f0'];
-  const count = 64;
-  for (let i = 0; i < count; i++) {
-    const angle = ((i + dice() * 0.7) / count) * Math.PI * 2;
-    const away = 1 + (dice() - 0.35) * 0.12;
-    const [x, z] = [LAWN.x + Math.sin(angle) * LAWN.rx * away, LAWN.z + Math.cos(angle) * LAWN.rz * away];
-    const y = height(x, z);
-    if (i % 3 === 0) flower(kit, [x, y, z], 0.1 + dice() * 0.05, 0.16 + dice() * 0.12, colors[(i / 3) % 5]!, dice);
-    else tuft(kit, [x, y, z], 0.12 + dice() * 0.1, theme, dice);
-  }
-}
-
-function tuft(kit: Modeller, [x, y, z]: V3, tall: number, theme: RealmTheme, dice: () => number): void {
-  const color = blend(mixHex('#6fb35a', theme.ground, 0.12), '#b6d977', dice());
-  for (let blade = 0; blade < 5; blade++) {
-    const lean = (blade - 2) * 0.03 + (dice() - 0.5) * 0.02;
-    const depth = (dice() - 0.5) * 0.06;
-    kit.tube(
-      [
-        [x + lean * 0.4, y - 0.01, z + depth * 0.4],
-        [x + lean * 0.8, y + tall * 0.6, z + depth * 0.7],
-        [x + lean * 2, y + tall * (1 - Math.abs(blade - 2) * 0.12), z + depth],
-      ],
-      (t) => 0.016 * (1 - t * 0.85),
-      { color, finish: 'cloth' },
-      4,
-    );
-  }
-}
-
-function flower(kit: Modeller, [x, y, z]: V3, size: number, tall: number, color: string, dice: () => number): void {
-  const lean = (dice() - 0.5) * 0.08;
-  const head: V3 = [x + lean, y + tall, z + 0.02];
-  kit.tube(
-    [[x, y - 0.01, z], [x + lean * 0.4, y + tall * 0.6, z], head],
-    0.011,
-    { color: '#6fae58', finish: 'cloth' },
-    5,
-  );
-  for (let petal = 0; petal < 5; petal++) {
-    const a = (petal / 5) * Math.PI * 2 + dice() * 0.2;
-    kit.ball(
-      [size * 0.36, size * 0.14, size * 0.36],
-      {
-        at: [head[0] + Math.sin(a) * size * 0.42, head[1], head[2] + Math.cos(a) * size * 0.42],
-        turn: [18, (a * 180) / Math.PI, 0],
-        color,
-        finish: 'cloth',
-        shade: 0.1,
-      },
-      5,
-    );
-  }
-  kit.ball(
-    [size * 0.24, size * 0.18, size * 0.24],
-    {
-      at: [head[0], head[1] + size * 0.06, head[2]],
-      color: clamp(size, 0, 1) && color === '#ffd166' ? '#ff9f5a' : '#ffd166',
-    },
-    5,
-  );
+/** The dream itself: a little star over the plant. */
+export function dreamStar(): Modeller {
+  const kit = modeller();
+  star(kit, [0, 0, 0], 0.075, '#ffd766');
+  return kit;
 }

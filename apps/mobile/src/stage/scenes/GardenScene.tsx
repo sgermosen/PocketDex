@@ -1,13 +1,16 @@
 /** The garden: everybody who was ever helped lives here, with the dream pots in front of them and the ways to other things behind. */
+import type { Daypart, RealmDef } from '@game/core';
 import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame } from '../../state/index.ts';
+import { castMember } from '../actors/cast.ts';
 import { Made } from '../actors/Model.tsx';
-import { meadow, photoSpot, stall } from '../clay/garden.ts';
+import { dressingScreen, photoSpot, stall } from '../clay/garden.ts';
 import { hills } from '../clay/hills.ts';
+import { meadow } from '../clay/meadow.ts';
 import { Air } from '../look/Air.tsx';
 import { miniature } from '../look/moods.ts';
 import { Weather } from '../look/Weather.tsx';
@@ -16,13 +19,19 @@ import { useBounce } from '../use-bounce.ts';
 import { useQuality } from '../use-quality.ts';
 import { realmOf, themeOf } from './colours.ts';
 import { GardenFriends } from './GardenFriends.tsx';
+import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
-import type { Door } from './garden-places.ts';
-import { DOORS } from './garden-places.ts';
-import { Scenery, Thing } from './Scenery.tsx';
+import type { Door, Obstacle } from './garden-places.ts';
+import { DOORS, MOST_FRIENDS, potPlace } from './garden-places.ts';
+import { Thing } from './Scenery.tsx';
+import { arrange } from './scenery.ts';
 import { useDaytime } from './use-daytime.ts';
-import { useFit, useShot } from './use-shot.ts';
+import { lookedAt, useGardenView } from './use-garden-view.ts';
+
+/** How far the day is gone, 0-1. */
+const DIM: Record<Daypart, number> = { dawn: 0, day: 0, dusk: 0.35, night: 0.8 };
+const CREAM = '#fff3df';
 
 function Way({ to, children }: { to: Door; children: ReactNode }) {
   const { node, bounce } = useBounce();
@@ -35,62 +44,84 @@ function Way({ to, children }: { to: Door; children: ReactNode }) {
   );
 }
 
-export function GardenScene({ scene: _ }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
+/** Things of the globe behind the fence. What stands in the garden as a door is not there a second time. */
+function Around({ realm, few }: { realm: RealmDef; few: boolean }) {
+  const things = useMemo(() => {
+    const props = realm.props.filter(({ id }) => id !== 'coat-stand');
+    return arrange({ ...realm, props }, 'garden').filter((_, i) => !few || i % 2 === 1);
+  }, [realm, few]);
+  return things.map(({ key, ...thing }) => <Thing key={key} {...thing} />);
+}
+
+export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
   const quality = useQuality();
-  const { day, part } = useDaytime();
+  const time = useDaytime();
   const creatures = useGame((state) => state.player.creatures);
   const team = useGame((state) => state.player.team);
   const buddy = useGame((state) => state.player.buddy);
   const pots = useGame((state) => state.player.pots);
   const home = useGame((state) => state.player.realm);
-  const theme = themeOf(home);
-  const realm = realmOf(home);
-  const distance = useFit(4.6, 5.2, 42, 0.96);
-  const dim = part === 'night' ? 0.8 : part === 'dusk' ? 0.35 : 0;
-  const mood = useMemo(() => miniature(theme, 'garden', { dim, clear: distance + 5 }), [theme, dim, distance]);
+  const [theme, realm] = [themeOf(home), realmOf(home)];
+  const { uid } = lookedAt(focus, pots);
+  const watched = uid && creatures[uid] ? uid : null;
   const friends = useMemo(
-    () => guestsOf({ creatures, team, buddy }, Math.min(quality.lively, 25), day),
-    [creatures, team, buddy, quality.lively, day],
+    () => guestsOf({ creatures, team, buddy }, Math.min(quality.lively, MOST_FRIENDS), time.day, watched ?? undefined),
+    [creatures, team, buddy, quality.lively, time.day, watched],
   );
-  useShot(
-    { target: [0, 0.35, -0.75], yaw: 0, pitch: 24, distance, fov: 42 },
-    { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15] },
+  const others = useMemo(
+    () =>
+      (seen: string): Obstacle[] => [
+        ...friends.flatMap((friend) => {
+          const at = friend.uid === seen ? undefined : castMember(friend.uid)?.pilot.goal;
+          return at ? [{ x: at.x, z: at.z, height: 0.75, half: 0.34 }] : [];
+        }),
+        ...pots.map((pot, i) => ({ ...potPlace(i, pots.length), height: pot.seed ? 0.95 : 0.6, half: 0.32 })),
+      ],
+    [friends, pots],
   );
+  const distance = useGardenView(watched || !uid ? focus : undefined, pots, others);
+  const dim = DIM[time.part];
+  const mood = useMemo(() => miniature(theme, 'garden', { dim, clear: distance + 5 }), [theme, dim, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
-  const dress = [theme.ground, theme.groundAlt, theme.path, theme.accent, theme.fog].map((c) => c.slice(1)).join('');
+
+  const dress = [theme.ground, theme.groundAlt, theme.path, theme.accent, theme.fog, theme.sky[0]]
+    .map((color) => color.slice(1))
+    .join('');
   const accent = theme.accent.slice(1);
   return (
     <>
-      <Weather mood={mood} shadowWidth={9} shadowAt={[0, 0, -1]} shadowMap={quality.shadowMap} />
+      <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
       <Made name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(theme).document('meadow'))} />
       <Made
-        name={`hills-garden-9.5-${dress}`}
-        build={() => writeGlb(hills(theme, 'garden', 9.5).document('hills'))}
+        name={`garden-hills-${dress}`}
+        build={() => writeGlb(hills(theme, 'garden', 10, 100).document('hills'))}
         shadow={false}
       />
-      {realm ? <Scenery realm={realm} layout="garden" /> : null}
+      {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
+      <GardenLights evening={time.part === 'night' ? 1 : time.part === 'dusk' ? 0.7 : 0} />
       <Way to="shop">
-        <Made
-          name={`garden-stall-${accent}`}
-          build={() => writeGlb(stall(theme.accent, '#fff3df').document('stall'))}
-        />
+        <Made name={`garden-stall-${accent}`} build={() => writeGlb(stall(theme.accent, CREAM).document('stall'))} />
       </Way>
       <Way to="wardrobe">
-        <Thing id="coat-stand" at={[0, 0, 0]} height={DOORS.wardrobe.height} />
+        <ViroNode position={[0.1, 0, -0.16]}>
+          <Made
+            name={`garden-screen-${accent}`}
+            build={() => writeGlb(dressingScreen(theme.accent).document('screen'))}
+          />
+        </ViroNode>
+        <Thing id="coat-stand" at={[-0.12, 0, 0.12]} height={DOORS.wardrobe.height} />
       </Way>
       <Way to="photo">
         <Made name={`garden-photo-${accent}`} build={() => writeGlb(photoSpot(theme.accent).document('photo'))} />
       </Way>
-      <Thing id="garden-lamp" at={[-2.9, 0, -2.6]} yaw={20} height={1.7} />
-      <Thing id="garden-lamp" at={[2.95, 0, -2.2]} yaw={-160} height={1.7} />
       <GardenPots pots={pots} />
-      <GardenFriends friends={friends} buddy={buddy} />
+      <GardenFriends friends={friends} buddy={buddy} pots={pots} time={time} watched={watched} />
       <Air
-        kind={part === 'night' ? 'fireflies' : mood.air}
-        room={[3.4, 1.4, 3.4]}
+        kind={time.part === 'night' ? 'fireflies' : mood.air}
+        room={[3.2, 1.3, 3]}
         at={[0, 1.4, -0.8]}
-        size={0.06}
-        amount={40}
+        size={0.055}
+        amount={36}
       />
     </>
   );

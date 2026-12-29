@@ -15,7 +15,10 @@ export interface Bounce {
 
 export function useBounce(): Bounce {
   const node = useRef<ViroNode>(null);
-  const [spring] = useState(() => createSpring(170, 11));
+  const [{ spring, bounce }] = useState(() => {
+    const swing = createSpring(170, 11);
+    return { spring: swing, bounce: (strength = 1): void => swing.push(3.4 * strength) };
+  });
   useEffect(
     () =>
       loop.onFrame(({ dt }) => {
@@ -25,5 +28,5 @@ export function useBounce(): Bounce {
       }),
     [spring],
   );
-  return { node, bounce: (strength = 1) => spring.push(3.4 * strength) };
+  return { node, bounce };
 }

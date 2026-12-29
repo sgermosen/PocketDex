@@ -45,18 +45,25 @@ export function changed(before: readonly Guest[], friends: readonly Creature[], 
   });
   const fresh = friends
     .filter(({ uid }) => !known.has(uid))
-    .map((friend): Guest => ({
-      friend,
-      comes: (friend.origin === 'seed' ? pots.shift() : undefined) ?? 'aside',
-      leaves: false,
-    }));
+    .map(
+      (friend): Guest => ({
+        friend,
+        comes: (friend.origin === 'seed' ? pots.shift() : undefined) ?? 'aside',
+        leaves: false,
+      }),
+    );
   return [...stay, ...fresh];
 }
 
 /** Every sixth one stays up a little longer. */
 const NIGHT_OWLS = 6;
 /** Who sleeps at this time of the day. Friends of the night are awake when all others sleep, and the other way round. */
-export function sleepsAt(part: Daypart, species: Pick<Species, 'daypart'> | undefined, uid: string, day: string): boolean {
+export function sleepsAt(
+  part: Daypart,
+  species: Pick<Species, 'daypart'> | undefined,
+  uid: string,
+  day: string,
+): boolean {
   const ofTheNight = species?.daypart === 'night';
   if (part === 'night') return !ofTheNight && hash32('awake', day, uid) % NIGHT_OWLS !== 0;
   return part === 'day' && ofTheNight;
