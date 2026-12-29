@@ -1,6 +1,6 @@
 import type { Look } from '../look/types.ts';
 import type { Cell } from '../page/sheet.ts';
-import type { World } from './species.ts';
+import type { SpeciesFacts, World } from './species.ts';
 
 /** A finished file and what has to be known about it to judge it. */
 export interface Subject {
@@ -80,12 +80,15 @@ export function groundOf(id: string, world: World): string | undefined {
   return undefined;
 }
 
+/** The guests of all festivals share one chapter of the album, but each of them comes to its own one. */
+const placeOf = ({ eventId, realm }: SpeciesFacts): string => eventId ?? realm;
+
 /** Everybody of a globe or a festival in the order of the album, then its things. */
 export function everyoneOf(place: string, world: World): string[] {
-  const creatures = [...world.species.values()].filter((s) => (s.realm ?? s.eventId) === place).map((s) => s.id);
+  const creatures = [...world.species.values()].filter((s) => placeOf(s) === place).map((s) => s.id);
   const things = world.realms.get(place)?.props.map((p) => p.id) ?? [];
   if (!creatures.length && !things.length) {
-    const places = new Set([...world.species.values()].map((s) => s.realm ?? s.eventId));
+    const places = new Set([...world.species.values()].map(placeOf));
     throw new Error(`There is no globe or festival called "${place}": choose ${[...places].join(', ')}`);
   }
   return [...new Set([...creatures, ...things])];
@@ -98,7 +101,7 @@ export function near(id: string, world: World): string[] {
     const home = [...world.realms.values()].find((r) => r.props.some((p) => p.id === id));
     return home ? home.props.map((p) => p.id) : [id];
   }
-  const album = everyoneOf((me.realm ?? me.eventId) as string, world).filter((other) => world.species.has(other));
+  const album = everyoneOf(placeOf(me), world).filter((other) => world.species.has(other));
   const at = album.indexOf(id);
   return album.filter((other, i) => Math.abs(i - at) <= 3 || (me.line && world.species.get(other)?.line === me.line));
 }

@@ -20,7 +20,7 @@ import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE } from '../theme/tokens.ts';
 import { hush, say } from '../voice.ts';
-import { CharacterPortrait, isCast } from './CharacterPortrait.tsx';
+import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
 import { revealed } from './reveal.ts';
 import { SpeechBubble } from './SpeechBubble.tsx';
@@ -98,8 +98,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const species = cast ? undefined : speciesOf?.(speaker);
   const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
-  // Count Hurry and his Rushlings stand on the other side, so that a conversation has two sides
-  const side = speaker === 'hurry' || speaker === 'rushling' ? 'right' : 'left';
+  const side = sideOf(speaker);
 
   const forward = (): void => {
     if (!complete) {

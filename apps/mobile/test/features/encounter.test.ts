@@ -67,50 +67,50 @@ class Meeting {
 
 describe('a meeting that goes well', () => {
   it('leads from the Mist to the card', () => {
-    const it = new Meeting();
-    expect(it.scene.beat).toBe('meet');
-    expect(it.step({ step: 'go' }).scene.beat).toBe('feel');
-    expect(it.feel().scene).toMatchObject({ beat: 'feel', hint: false, found: false });
-    expect(it.step({ step: 'found' }).scene).toMatchObject({ beat: 'feel', found: true });
-    expect(it.step({ step: 'go' }).scene.beat).toBe('soothe');
+    const meeting = new Meeting();
+    expect(meeting.scene.beat).toBe('meet');
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('feel');
+    expect(meeting.feel().scene).toMatchObject({ beat: 'feel', hint: false, found: false });
+    expect(meeting.step({ step: 'found' }).scene).toMatchObject({ beat: 'feel', found: true });
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('soothe');
     // a soft spot and a good game are enough for somebody common
-    expect(it.soothe('soft', 1).scene).toMatchObject({ beat: 'answer', answer: { to: 'ribbon', round: { effect: 'soft' } } });
-    expect(it.step({ step: 'go' }).scene).toMatchObject({ beat: 'ribbon', charm: null, answer: null });
-    expect(it.seal(true).scene).toMatchObject({ beat: 'colours', friend: { isNew: true, duet: true, grade: 'perfect' } });
+    expect(meeting.soothe('soft', 1).scene).toMatchObject({ beat: 'answer', answer: { to: 'ribbon', round: { effect: 'soft' } } });
+    expect(meeting.step({ step: 'go' }).scene).toMatchObject({ beat: 'ribbon', charm: null, answer: null });
+    expect(meeting.seal(true).scene).toMatchObject({ beat: 'colours', friend: { isNew: true, duet: true, grade: 'perfect' } });
     // the rules have forgotten it, the screen has not
-    expect(it.player.encounter).toBeNull();
-    expect(it.scene.e.speciesId).toBe('snoozle');
-    expect(it.step({ step: 'go' }).scene.beat).toBe('card');
-    expect(it.step({ step: 'go' }).scene.beat).toBe('card');
+    expect(meeting.player.encounter).toBeNull();
+    expect(meeting.scene.e.speciesId).toBe('snoozle');
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('card');
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('card');
   });
 
   it('plays the same with somebody who came with a stage', () => {
-    const it = new Meeting({ kind: 'stage' }).step({ step: 'go' }).feel().step({ step: 'found' }).step({ step: 'go' });
-    expect(it.soothe('soft', 1).step({ step: 'go' }).seal().step({ step: 'go' }).scene.beat).toBe('card');
+    const meeting = new Meeting({ kind: 'stage' }).step({ step: 'go' }).feel().step({ step: 'found' }).step({ step: 'go' });
+    expect(meeting.soothe('soft', 1).step({ step: 'go' }).seal().step({ step: 'go' }).scene.beat).toBe('card');
   });
 
   it('lets the Mist only ever get less, and keeps the last of it for the ribbon', () => {
-    const it = new Meeting({ who: 'fortling', profile: { helper: 'explorer' } });
-    it.step({ step: 'go' }).feel('wrong').step({ step: 'found' }).step({ step: 'go' });
-    while (it.scene.beat === 'soothe') it.soothe('plain', 0.8).step({ step: 'go' });
-    expect(it.scene.beat).toBe('ribbon');
-    expect(it.mist.at(-1)).toBe(LAST_MIST);
-    it.seal();
-    expect(it.mist.at(-1)).toBe(LAST_MIST);
-    it.step({ step: 'go' });
-    expect(it.mist.at(-1)).toBe(0);
-    expect(it.mist).toEqual([...it.mist].sort((a, b) => b - a));
-    expect(new Set(it.mist).size).toBeGreaterThan(5);
+    const meeting = new Meeting({ who: 'fortling', profile: { helper: 'explorer' } });
+    meeting.step({ step: 'go' }).feel('wrong').step({ step: 'found' }).step({ step: 'go' });
+    while (meeting.scene.beat === 'soothe') meeting.soothe('plain', 0.8).step({ step: 'go' });
+    expect(meeting.scene.beat).toBe('ribbon');
+    expect(meeting.mist.at(-1)).toBe(LAST_MIST);
+    meeting.seal();
+    expect(meeting.mist.at(-1)).toBe(LAST_MIST);
+    meeting.step({ step: 'go' });
+    expect(meeting.mist.at(-1)).toBe(0);
+    expect(meeting.mist).toEqual([...meeting.mist].sort((a, b) => b - a));
+    expect(new Set(meeting.mist).size).toBeGreaterThan(5);
   });
 });
 
 describe('naming the feeling', () => {
   it('helps after a face that did not fit, and waits until the right one was found', () => {
-    const it = new Meeting().step({ step: 'go' }).feel('wrong');
-    expect(it.scene).toMatchObject({ beat: 'feel', hint: true, found: false, e: { feeling: 'helped' } });
-    expect(it.step({ step: 'go' }).scene.beat).toBe('feel');
-    expect(it.step({ step: 'found' }).scene).toMatchObject({ hint: false, found: true });
-    expect(it.step({ step: 'go' }).scene.beat).toBe('soothe');
+    const meeting = new Meeting().step({ step: 'go' }).feel('wrong');
+    expect(meeting.scene).toMatchObject({ beat: 'feel', hint: true, found: false, e: { feeling: 'helped' } });
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('feel');
+    expect(meeting.step({ step: 'found' }).scene).toMatchObject({ hint: false, found: true });
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('soothe');
   });
 });
 
@@ -119,65 +119,68 @@ describe('soothing', () => {
     new Meeting(options).step({ step: 'go' }).feel('wrong').step({ step: 'found' }).step({ step: 'go' });
 
   it('waits until somebody has chosen, and only takes what lies on the table', () => {
-    const it = ready();
-    const missing = ELEMENTS.find((one) => !it.scene.e.charms.includes(one))!;
-    expect(it.step({ step: 'go' }).step({ step: 'charm', id: missing }).scene).toMatchObject({ beat: 'soothe', charm: null });
-    const [first, second] = it.scene.e.charms as [ElementId, ElementId];
+    const meeting = ready();
+    const missing = ELEMENTS.find((one) => !meeting.scene.e.charms.includes(one))!;
+    expect(meeting.step({ step: 'go' }).step({ step: 'charm', id: missing }).scene).toMatchObject({ beat: 'soothe', charm: null });
+    const [first, second] = meeting.scene.e.charms as [ElementId, ElementId];
     // two thumbs: the first one counts
-    expect(it.step({ step: 'charm', id: first }).step({ step: 'charm', id: second }).scene.charm).toBe(first);
-    expect(it.step({ step: 'go' }).scene.beat).toBe('game');
+    expect(meeting.step({ step: 'charm', id: first }).step({ step: 'charm', id: second }).scene.charm).toBe(first);
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('game');
   });
 
   it('gives one treat at most, and takes it back', () => {
-    const it = ready();
-    const treat = (id: string) => it.step({ step: 'treat', id }).scene.treat;
+    const meeting = ready();
+    const treat = (id: string) => meeting.step({ step: 'treat', id }).scene.treat;
     expect([treat('popcorn'), treat('strawberry'), treat('strawberry'), treat('popcorn')]).toEqual([
       'popcorn',
       'strawberry',
       null,
       'popcorn',
     ]);
-    it.step({ step: 'charm', id: it.scene.e.charms[0]! });
+    meeting.step({ step: 'charm', id: meeting.scene.e.charms[0]! });
     expect(treat('popcorn')).toBe('popcorn');
   });
 
   it('goes on with new charms when the Mist is still there', () => {
-    const it = ready().soothe('prickly', 0);
-    expect(it.scene).toMatchObject({ beat: 'answer', answer: { to: 'soothe' }, e: { round: 2 } });
-    expect(it.step({ step: 'go' }).scene).toMatchObject({ beat: 'soothe', charm: null, treat: null, answer: null });
+    const meeting = ready().soothe('prickly', 0);
+    expect(meeting.scene).toMatchObject({ beat: 'answer', answer: { to: 'soothe' }, e: { round: 2 } });
+    expect(meeting.step({ step: 'go' }).scene).toMatchObject({ beat: 'soothe', charm: null, treat: null, answer: null });
   });
 
   it('ends with a little walk when the last round was not enough', () => {
-    const it = ready({ profile: { helper: 'explorer' } });
-    for (let round = it.scene.e.round; round < it.scene.e.rounds; round++) it.soothe('prickly', 0).step({ step: 'go' });
-    // somebody rare and grumbling needs more than the rounds that it has
-    const last = it.soothe('prickly', 0);
-    if (last.scene.answer?.to === 'ribbon') return;
-    expect(last.scene).toMatchObject({ beat: 'answer', answer: { to: 'walk' }, trail: 150 });
-    expect(last.player.encounter).toBeNull();
-    expect(last.step({ step: 'go' }).scene.beat).toBe('walk');
+    const meeting = ready({ who: content.species.find(({ rarity }) => rarity === 'epic')!.id });
+    while (meeting.scene.e.round < meeting.scene.e.rounds) {
+      meeting.soothe('prickly', 0);
+      expect(meeting.step({ step: 'go' }).scene.beat).toBe('soothe');
+    }
+    const left = mistShown(meeting.scene);
+    expect(meeting.soothe('prickly', 0).scene).toMatchObject({ beat: 'answer', answer: { to: 'walk' }, trail: 150 });
+    expect(meeting.player.encounter).toBeNull();
+    expect(meeting.step({ step: 'go' }).scene.beat).toBe('walk');
+    // the last round has cleared something as well, and nothing of it comes back
+    expect(mistShown(meeting.scene)).toBeLessThan(left);
   });
 });
 
 describe('after a restart', () => {
   it('begins where the rules are, in every phase', () => {
-    const it = new Meeting();
-    expect(it.restart().scene.beat).toBe('meet');
-    it.step({ step: 'go' }).feel();
-    expect(it.restart().scene.beat).toBe('soothe');
+    const meeting = new Meeting();
+    expect(meeting.restart().scene.beat).toBe('meet');
+    meeting.step({ step: 'go' }).feel();
+    expect(meeting.restart().scene.beat).toBe('soothe');
     // in the middle of a game: the same round once more
-    it.step({ step: 'charm', id: it.scene.e.charms[0]! }).step({ step: 'go' });
-    expect(it.restart().scene).toMatchObject({ beat: 'soothe', charm: null, e: { round: 1 } });
-    it.soothe('soft', 1);
-    expect(it.restart().scene.beat).toBe('ribbon');
-    expect(mistShown(it.scene)).toBe(LAST_MIST);
+    meeting.step({ step: 'charm', id: meeting.scene.e.charms[0]! }).step({ step: 'go' });
+    expect(meeting.restart().scene).toMatchObject({ beat: 'soothe', charm: null, e: { round: 1 } });
+    meeting.soothe('soft', 1);
+    expect(meeting.restart().scene.beat).toBe('ribbon');
+    expect(mistShown(meeting.scene)).toBe(LAST_MIST);
   });
 });
 
 describe('steps that come too late', () => {
   it('change nothing', () => {
-    const it = new Meeting();
-    const before = it.scene;
+    const meeting = new Meeting();
+    const before = meeting.scene;
     const now = before.e;
     const late: Step[] = [
       { step: 'found' },

@@ -22,6 +22,10 @@ import { Drawn, Portrait } from './Portrait.tsx';
 
 export const isCast = (speaker: string): speaker is CastId => Object.hasOwn(CAST_COLOURS, speaker);
 
+/** Count Hurry and his Rushlings stand on the other side, so that a conversation has two sides. */
+export const sideOf = (speaker: string): 'left' | 'right' =>
+  speaker === 'hurry' || speaker === 'rushling' ? 'right' : 'left';
+
 /** Their shoulders run out of the picture, also while they bob. */
 const BUSTS: ReadonlySet<CastId> = new Set(['nana', 'hurry']);
 

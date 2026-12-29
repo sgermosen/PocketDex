@@ -87,6 +87,21 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started: first the three pieces in `src/meet/`, because the welcome (T-030) waits for them.
+**Works:** `src/meet/` with its three pieces (types and unit tests; not looked at in the app yet), `e2e/support/meet.ts`, all texts in both languages, `beats.ts` and `pace.ts` with tests that play by the real rules.
 
-- Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing.
+**Missing:** the screen itself (`features/encounter/`), its registration, `e2e/encounter.spec.ts`, every picture.
+
+**Next step:** `EncounterScreen.tsx` with one component for each beat, then the first pictures.
+
+### Decisions
+- Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing
+- **The pieces in `src/meet/` play their own sounds and touches** (`feeling-right`, `feeling-hint`, `ribbon-draw`, `duet-joined`), because the encounter and the welcome need the same
+- **`FeelingQuestion` is only the three faces.** Who asks and who gives a hint is said by the screen around it, in the welcome it is somebody else
+- **`RibbonBoard` fills its room and brings Wick's words and the buttons with it**, so that both screens have the same help. The pane lies in the middle of the room, where the friend sits, and moves up only as far as a small phone needs
+- **A finger may let go on the way.** A clean but unfinished ribbon waits, its light moves to its end and somebody can go on from there; it does not count as a try. Beginning anew instead counts, otherwise it might never end.
+  A mere touch is ignored. After the third ribbon it is always taken (`tracing.ts`)
+- **Duet on a closed shape:** both halves of `duetHalves` begin at the same point, where two fingers have no room. There the second one runs the other way round, so they chase each other. The lying eight crosses itself in the middle:
+  each half is a loop, and begins at its far end
+- **Big buttons and a duet go together:** two buttons, one for each hand. A screen reader can let the ribbon draw itself
+- **The Mist that is seen never grows:** `0.35 + 0.65 x mist / mistMax`. With the plain share a friend with 5 % left would have got more Mist again in the ribbon, where 0.35 are shown
+- **The pause after a round follows its sentence** (at least 1.8 s, longer for long ones and when it is read aloud). With 1.8 s for all of them a child that cannot read would only hear the beginning
