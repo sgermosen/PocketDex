@@ -1,5 +1,67 @@
-/** Spanish texts for the living room: greeting, today, buttons to every place. */
+/** Spanish texts for the globe, the screen where a family is while it walks. */
 import type { home as source } from '../en/home.ts';
 import type { Translation } from '../types.ts';
 
-export const home = {} as const satisfies Translation<typeof source>;
+export const home = {
+  asleep: {
+    hello: 'Shhh, aquí dentro todos duermen. ¿Despertamos la linterna y salimos a caminar?',
+    fullDay: 'Fue un día completo. ¡Buenas noches!',
+    go: 'Vamos a caminar',
+    garden: 'Al jardín',
+  },
+  walk: {
+    daylight: {
+      much: 'Queda mucha luz de día',
+      half: 'Queda la mitad de la luz del día',
+      little: 'Queda poca luz de día',
+    },
+    live: 'El mapa en vivo está encendido',
+    campfire: 'A la fogata',
+    goHome: '¿Volvemos a casa? La luz viene con nosotros.',
+  },
+  near: {
+    somebody: 'Hay alguien ahí',
+    away: 'a unos {distance}',
+    here: 'justo a tu lado',
+    hello: 'Saludar',
+    closer: 'Unos pasos más cerca',
+    goThere: 'Ir hasta allí',
+    nobody: 'Camina un poquito. Siempre aparece alguien.',
+    wander: 'Pasear un poco',
+    standStill: 'Primero nos paramos. Luego jugamos.',
+    trail: '{name} espera {distance} más adelante',
+  },
+  well: {
+    title: 'Un pozo de los deseos',
+    open: 'Abrir el pozo',
+    rests: 'Se está llenando. Listo a las {time}',
+    found: '¡Mira lo que salió!',
+  },
+  ways: {
+    title: '¿Cómo caminamos?',
+    steps: 'El teléfono cuenta tus pasos. No sabe dónde estás.',
+    gps: 'El mapa te sigue por tus calles de verdad. El lugar donde estás no sale de este teléfono.',
+    stroll: 'Toca el mapa y tu Guardafarol camina. Para días de lluvia.',
+    locked: 'Una persona adulta puede activarlo',
+  },
+  trouble: {
+    tooFast: 'Esperamos hasta que vuelvas a caminar. Nunca juegues al conducir ni en bicicleta.',
+    outside: 'Aquí termina nuestro globo. ¿Damos la vuelta?',
+    asking: 'El teléfono pregunta si puedo sentir tus pasos.',
+    denied: 'No puedo sentir tus pasos.',
+    phoneSettings: 'Ajustes del teléfono',
+    noMap: 'Las calles todavía vienen en camino. Mientras tanto contamos pasos.',
+    countSteps: 'Contar pasos',
+    weak: 'No veo bien el cielo.',
+  },
+  sunset: {
+    home: 'Hora de volver a casa. La luz viene con nosotros.',
+    more: '15 minutos más',
+  },
+  tip: 'El mapa es un dibujo, no una guía. Elige un camino seguro: hay amigos por todas partes.',
+  side: {
+    quests: 'Misiones',
+    bag: 'Bolsa',
+    letter: 'Una carta para tu persona adulta',
+  },
+} as const satisfies Translation<typeof source>;

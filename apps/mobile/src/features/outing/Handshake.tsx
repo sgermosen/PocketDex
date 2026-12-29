@@ -50,7 +50,11 @@ export function HandshakeScreen() {
   /** Both have been there before, but let go too early. */
   const [again, setAgain] = useState(false);
   const [awake, setAwake] = useState<'together' | 'alone' | null>(null);
-  const [refused, setRefused] = useState<GameErrorCode | null>(null);
+  // nobody shall hold two thumbs for three heartbeats and then hear that the globe is asleep
+  const [refused, setRefused] = useState<GameErrorCode | null>(() => {
+    const no = useGame.getState().wouldRefuse({ type: 'outing.start', together: true });
+    return no === 'busy' ? null : no;
+  });
   const [covers, setCovers] = useState({ top: 0, bottom: 0 });
   const noPicture = useStageMissing();
 

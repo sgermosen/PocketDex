@@ -1,0 +1,91 @@
+import type { Outing, Vec2 } from '@game/core';
+import { MINUTE } from '@game/core';
+import type { Neighbour, WellPlace } from '@game/globe';
+import { describe, expect, it } from 'vitest';
+import { aroundOf, focusOf, roughly, wander } from '../../src/features/globe/around.ts';
+import { daylightOf, duskOf, momentOf, sunOf, troubleOf } from '../../src/features/globe/now.ts';
+
+const HERE: Vec2 = { x: 0, y: 0 };
+const wild = (key: string, x: number, more: Partial<Neighbour> = {}): Neighbour =>
+  ({ key, pos: { x, y: 0 }, from: { kind: 'wild' }, hidden: false, ...more }) as Neighbour;
+const own = (key: string, x: number): Neighbour => wild(key, x, { from: { kind: 'personal', id: key } });
+const well = (key: string, x: number, more: Partial<WellPlace> = {}): WellPlace =>
+  ({ key, pos: { x, y: 0 }, at: { kind: 'map', slot: 1 }, ...more }) as WellPlace;
+const around = (near: Neighbour[], wells: WellPlace[] = [], chosen: string | null = null) =>
+  aroundOf({ near, wells, pos: HERE }, chosen);
+
+describe('who is close', () => {
+  it('takes the closest one, and says whether it is close enough', () => {
+    expect(around([wild('far', 90), wild('near', 50)]).creature).toMatchObject({ item: { key: 'near' }, reach: false });
+    expect(around([wild('far', 90), wild('near', 45)]).creature).toMatchObject({ metres: 45, reach: true });
+    expect(around([]).creature).toBeNull();
+  });
+
+  it('knows that somebody who came for this player waits everywhere', () => {
+    expect(around([wild('a', 60), own('mine', 150)]).creature).toMatchObject({ item: { key: 'mine' }, reach: true });
+  });
+
+  it('never tells what is under a heap of snow', () => {
+    expect(around([wild('snow', 5, { hidden: true }), wild('b', 80)]).creature?.item.key).toBe('b');
+  });
+
+  it('keeps the one that was touched on the map, as long as it is there', () => {
+    const near = [wild('a', 10), wild('b', 100)];
+    expect(around(near, [], 'b').creature).toMatchObject({ item: { key: 'b' }, reach: false });
+    expect(around([near[0]!], [], 'b').creature?.item.key).toBe('a');
+  });
+
+  it('talks about what can be done now, then about friends, then about water', () => {
+    const [a, w] = [wild('a', 100), well('w', 20)];
+    expect(focusOf(around([a], [w]), null)).toBe('well');
+    expect(focusOf(around([wild('a', 20)], [w]), null)).toBe('creature');
+    expect(focusOf(around([a], [well('w', 20, { restsUntil: 1 })]), null)).toBe('creature');
+    expect(focusOf(around([], [well('w', 20, { restsUntil: 1 })]), null)).toBe('well');
+    expect(focusOf(around([wild('a', 20)], [well('w', 300)], 'w'), 'w')).toBe('well');
+    expect(focusOf(around([]), null)).toBeNull();
+  });
+
+  it('says distances in tens', () => {
+    expect([3, 14, 36, 128].map(roughly)).toEqual([10, 10, 40, 130]);
+  });
+});
+
+describe('wandering on the sofa', () => {
+  it('goes straight on, and turns back before the globe ends', () => {
+    expect(wander(HERE, 90, 400)).toMatchObject({ x: 100 });
+    const back = wander({ x: 350, y: 0 }, 90, 400);
+    expect(back.x).toBeCloseTo(250);
+    for (let heading = 0; heading < 360; heading += 15) {
+      const next = wander({ x: 200, y: -300 }, heading, 400);
+      expect(Math.hypot(next.x, next.y)).toBeLessThan(400);
+    }
+  });
+});
+
+describe('the light of a walk', () => {
+  const light = (minutes: number, more: Partial<Outing> = {}): Outing =>
+    ({ activeMs: minutes * MINUTE, daylightMs: 25 * MINUTE, sunset: false, ...more }) as Outing;
+
+  it('knows the three moments', () => {
+    expect(momentOf(null)).toBe('asleep');
+    expect(momentOf(light(3))).toBe('walking');
+    expect(momentOf(light(25, { sunset: true }))).toBe('sunset');
+  });
+
+  it('lets the sun go its way and the evening come at the end', () => {
+    expect(sunOf(light(0))).toBe(0);
+    expect(sunOf(light(12.5))).toBeCloseTo(0.5);
+    expect(sunOf(light(4, { sunset: true }))).toBe(1);
+    expect(duskOf(light(19))).toBe(0);
+    expect(duskOf(light(22.5))).toBeGreaterThan(0.2);
+    expect(duskOf(light(25, { sunset: true }))).toBeGreaterThan(duskOf(light(24.9)));
+    expect([light(2), light(14), light(22)].map(daylightOf)).toEqual(['much', 'half', 'little']);
+  });
+
+  it('says only the most important trouble', () => {
+    expect(troubleOf({ tooFast: true, sensors: 'denied', outside: true })).toBe('tooFast');
+    expect(troubleOf({ tooFast: false, sensors: 'weak', outside: true })).toBe('weak');
+    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: true })).toBe('outside');
+    expect(troubleOf({ tooFast: false, sensors: 'idle', outside: false })).toBeNull();
+  });
+});

@@ -1,0 +1,74 @@
+/** Who is close enough to talk about. Pure. Positions stay in here: what comes out are metres. */
+import type { Vec2 } from '@game/core';
+import { BALANCE, distance } from '@game/core';
+import type { Neighbour, WellPlace } from '@game/globe';
+
+export interface Close<T> {
+  item: T;
+  metres: number;
+  /** Close enough to begin. */
+  reach: boolean;
+}
+export interface Around {
+  creature: Close<Neighbour> | null;
+  well: Close<WellPlace> | null;
+}
+const { interactM } = BALANCE.reach;
+
+/** Whom the family has touched on the map counts first, while it is there. Then the closest one. */
+function best<T extends { key: string; pos: Vec2 }>(
+  items: readonly T[],
+  pos: Vec2,
+  chosen: string | null,
+  /** It has come for this player and waits wherever they stand. */
+  own: (item: T) => boolean,
+): Close<T> | null {
+  let first: Close<T> | null = null;
+  for (const item of items) {
+    const metres = distance(item.pos, pos);
+    const one = { item, metres, reach: own(item) || metres <= interactM };
+    if (item.key === chosen) return one;
+    if (!first || (one.reach !== first.reach ? one.reach : metres < first.metres)) first = one;
+  }
+  return first;
+}
+
+export function aroundOf(
+  { near, wells, pos }: { near: readonly Neighbour[]; wells: readonly WellPlace[]; pos: Vec2 },
+  chosen: string | null,
+): Around {
+  return {
+    // a heap of snow is a surprise: nobody talks about it before it is open
+    creature: best(
+      near.filter(({ hidden }) => !hidden),
+      pos,
+      chosen,
+      ({ from }) => from.kind === 'personal',
+    ),
+    well: best(wells, pos, chosen, ({ at }) => at.kind === 'walkby'),
+  };
+}
+
+/** Nobody needs to know the exact metre, and a number that changes all the time wants to be watched. */
+export const roughly = (metres: number): number => Math.max(10, Math.round(metres / 10) * 10);
+
+const STRETCH_M = 100;
+/** A piece of the way for somebody on the sofa: straight on, or back to the middle before the globe ends. */
+export function wander({ x, y }: Vec2, headingDeg: number, radiusM: number): Vec2 {
+  const turn = (headingDeg * Math.PI) / 180;
+  const ahead = { x: x + Math.sin(turn) * STRETCH_M, y: y + Math.cos(turn) * STRETCH_M };
+  const middle = Math.hypot(x, y);
+  if (Math.hypot(ahead.x, ahead.y) < radiusM * 0.95 || middle < 1) return ahead;
+  const left = Math.max(0, middle - STRETCH_M) / middle;
+  return { x: x * left, y: y * left };
+}
+
+/** The one the panel talks about. What can be done now counts more than what is further on, and friends count more than water. */
+export function focusOf({ creature, well }: Around, chosen: string | null): 'creature' | 'well' | null {
+  if (chosen !== null && creature?.item.key === chosen) return 'creature';
+  if (chosen !== null && well?.item.key === chosen) return 'well';
+  if (creature?.reach) return 'creature';
+  if (well?.reach && well.item.restsUntil === undefined) return 'well';
+  if (creature) return 'creature';
+  return well ? 'well' : null;
+}

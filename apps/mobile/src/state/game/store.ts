@@ -117,7 +117,8 @@ export function createGame(deps: GameDeps): Game {
 
   // ---------------------------------------------------------------- the rules, here and now
 
-  function run(cmd: Command, { parent = false }: { parent?: boolean } = {}): Result {
+  /** The answer of the rules at this moment. Nothing is kept yet. */
+  function judge(cmd: Command, now: number, tz: number, parent: boolean): Result {
     const { phase, player, content } = store.getState();
     if (phase !== 'playing') return refused('notReady', 'Nobody is playing yet');
     const session = deps.session();
@@ -126,11 +127,9 @@ export function createGame(deps: GameDeps): Game {
     if (session && cmd.type === 'safety.update' && (cmd.patch.purchases ?? cmd.patch.monthlyCapCents) !== undefined) {
       return refused('forbidden', 'Purchases belong to the whole family: PUT /v1/family/players/:id/safety');
     }
-    const now = deps.now();
-    const tz = deps.tz();
     // the server believes the session, not a tap on this phone
     const allowed = parent && session?.role !== 'kid';
-    const result = execute(player, cmd, {
+    return execute(player, cmd, {
       now,
       tz,
       content,
@@ -138,6 +137,13 @@ export function createGame(deps: GameDeps): Game {
       confirmed: allowed && (deps.confirmed() || !!testing),
       ...(testing?.sandbox ? { sandbox: true } : {}),
     });
+  }
+
+  function run(cmd: Command, { parent = false }: { parent?: boolean } = {}): Result {
+    const { player, content } = store.getState();
+    const now = deps.now();
+    const tz = deps.tz();
+    const result = judge(cmd, now, tz, parent);
     if (!result.ok) return result;
     if (cmd.type === 'tick' && !result.events.length && samePlayer(player, result.state))
       return { ok: true, state: player, events: [] };
@@ -275,6 +281,10 @@ export function createGame(deps: GameDeps): Game {
     player: nobody,
     sync: 'guest',
     run,
+    wouldRefuse(cmd, { parent = false } = {}) {
+      const answer = judge(cmd, deps.now(), deps.tz(), parent);
+      return answer.ok ? null : answer.error;
+    },
     onEvents: (listener) => events.add(listener),
     startGuest(profile) {
       epoch++;

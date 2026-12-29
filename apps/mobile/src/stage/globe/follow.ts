@@ -63,6 +63,8 @@ export const yawOfHeading = (heading: number): number => 180 - heading;
 /** The same direction for the camera, which looks to the north. */
 export const cameraOfHeading = (heading: number): number => -heading;
 export const headingOfYaw = (yaw: number): number => 180 - yaw;
+/** Turn of the camera that brings something into the middle that is this far east and south of the keeper. */
+export const cameraTowards = (east: number, south: number): number => (Math.atan2(-east, -south) * 180) / Math.PI;
 
 /**
  * Turns the camera behind the walker, but only when it is worth it: small wobbles of the compass are ignored, and once the
@@ -79,9 +81,10 @@ export function createLazyTurn(first: number, { slack = 48, patience = 1.3, half
     set(value: number): void {
       [yaw, off, turning] = [value, 0, false];
     },
-    step(behind: number, dt: number): number {
+    /** `within` = degrees that it lets pass. */
+    step(behind: number, dt: number, within = slack): number {
       const gap = turnBetween(yaw, behind);
-      off = Math.abs(gap) > slack ? off + dt : 0;
+      off = Math.abs(gap) > within ? off + dt : 0;
       if (off > patience) turning = true;
       if (turning) {
         yaw += gap * ease(halfLife, dt);

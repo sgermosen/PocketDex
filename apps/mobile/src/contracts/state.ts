@@ -5,6 +5,7 @@ import type {
   EmoteId,
   FamilyInfo,
   GameContent,
+  GameErrorCode,
   GameEvent,
   Match,
   MatchAction,
@@ -30,6 +31,8 @@ export interface GameStore {
   player: PlayerState;
   /** Runs the rules now and puts the command into the queue for the server. */
   run(cmd: Command, options?: { parent?: boolean }): Result;
+  /** What the rules would answer, without doing it. null = it would work. For buttons that shall not be offered in vain. */
+  wouldRefuse(cmd: Command, options?: { parent?: boolean }): GameErrorCode | null;
   /** Everything that happened, in order. Sounds, toasts and celebrations listen here. */
   onEvents(listener: (events: GameEvent[], player: PlayerState) => void): Unsubscribe;
   startGuest(profile: Partial<PlayerState['profile']>): void;

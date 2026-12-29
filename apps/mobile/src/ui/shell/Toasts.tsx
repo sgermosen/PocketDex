@@ -14,15 +14,16 @@ import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE, seam } from '../theme/tokens.ts';
 import type { WaitingToast } from './toasts.ts';
-import { dropToast, stayFor, useToasts } from './toasts.ts';
+import { dropToast, stayFor, useNoteLines, useToasts } from './toasts.ts';
 
 /** Mounted once by App.tsx. top = space that the HUD needs. */
 export function Toasts({ top = 0 }: { top?: number }) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
+  const line = useNoteLines((lines) => Math.max(top, ...Object.values(lines)));
   const [now] = waiting;
   return (
-    <View style={[styles.place, { top: insets.top + top + SPACE.small }]} pointerEvents="box-none">
+    <View style={[styles.place, { top: insets.top + line + SPACE.small }]} pointerEvents="box-none">
       {now ? <Note key={now.id} note={now} others={waiting.length} /> : null}
     </View>
   );

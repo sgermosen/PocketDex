@@ -1,0 +1,277 @@
+import type { GameErrorCode, Grant } from '@game/core';
+import { BALANCE, isFree } from '@game/core';
+import type { Neighbour, WellPlace } from '@game/globe';
+import type { MusicId } from '@game/sound-factory/ids';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import type { StageTap } from '../../contracts/stage.ts';
+import { SunsetWash } from '../../fx/index.ts';
+import { nav, useInFront, useMusic } from '../../nav/index.ts';
+import { OnStage, useStageApi } from '../../stage/index.ts';
+import { useGame, useWorld } from '../../state/index.ts';
+import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
+import type { Close } from './around.ts';
+import { aroundOf, focusOf, wander } from './around.ts';
+import { Asleep, Sunset } from './Edges.tsx';
+import { duskOf, momentOf, troubleOf } from './now.ts';
+import { OutingRibbon } from './OutingRibbon.tsx';
+import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
+import { Side } from './Side.tsx';
+import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
+import { useSensors, useWay } from './use-sensors.ts';
+import { WAY_ICONS } from './WaysSheet.tsx';
+
+/** Wick explains the map until the family has walked this far for the first time. */
+const FIRST_M = 30;
+const MAP_TIP = 'tip:map';
+/** Long enough to read one sentence. */
+const SAID_MS = 5_000;
+
+/** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
+export function GlobeScreen() {
+  const t = useText();
+  const { leftHanded } = useTheme();
+  const inFront = useInFront();
+  const stage = useStageApi();
+  const player = useGame((g) => g.player);
+  const content = useGame((g) => g.content);
+  const run = useGame((g) => g.run);
+  const { outing } = player;
+
+  const moment = momentOf(outing);
+  const { mode, modes, choose } = useWay();
+  useSensors(outing !== null, mode);
+
+  const near = useWorld((w) => w.near);
+  const wells = useWorld((w) => w.wells);
+  const pos = useWorld((w) => w.pos);
+  const calm = useWorld((w) => w.calm);
+  const tooFast = useWorld((w) => w.tooFast);
+  const outside = useWorld((w) => w.outside);
+  const sensors = useWorld((w) => w.sensors);
+  const attribution = useWorld((w) => w.map?.attribution);
+
+  /** Touched on the map. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  /** What a button has answered. It stays for a moment. */
+  const [said, setSaid] = useState<{ no: GameErrorCode } | { found: Grant[] } | null>(null);
+  useEffect(() => {
+    if (!said) return;
+    const timer = setTimeout(() => setSaid(null), SAID_MS);
+    return () => clearTimeout(timer);
+  }, [said]);
+
+  const around = useMemo(() => aroundOf({ near, wells, pos }, chosen), [near, wells, pos, chosen]);
+  const { creature, well } = around;
+  const focus = focusOf(around, chosen);
+  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside });
+  /** Nobody can walk like this: the panel offers a way out. */
+  const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
+  const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;
+
+  useMusic(player.realm as MusicId, moment === 'walking' && creature?.reach ? 1 : 0);
+
+  // one rule for all ways into a meeting, also after the phone was closed in the middle of it
+  const meeting = player.encounter !== null && nav.has('encounter');
+  useEffect(() => {
+    if (inFront && meeting) nav.push('encounter');
+  }, [inFront, meeting]);
+
+  const explains = moment === 'walking' && !player.flags[MAP_TIP];
+  const enough = (outing?.meters ?? 0) >= FIRST_M;
+  useEffect(() => {
+    if (explains && enough) run({ type: 'flag', key: MAP_TIP, value: 1 });
+  }, [explains, enough, run]);
+
+  const hello = ({ item, reach }: Close<Neighbour>): void => {
+    setChosen(item.key);
+    if (!reach || !useWorld.getState().calm) return;
+    const met = run({ type: 'purify.start', from: item.from, mode });
+    if (!met.ok) setSaid({ no: met.error });
+  };
+  const open = ({ item, reach }: Close<WellPlace>): void => {
+    setChosen(item.key);
+    if (!reach || item.restsUntil !== undefined) return;
+    const opened = run({ type: 'well.open', at: item.at });
+    if (!opened.ok) return setSaid({ no: opened.error });
+    setSaid({ found: opened.events.find((event) => event.type === 'well')?.grants ?? [] });
+    setChosen(null);
+  };
+  const goHome = async (): Promise<void> => {
+    const yes = { label: t('common.button.home'), icon: 'home' } as const;
+    if (await ask({ title: t('home.walk.goHome'), icon: 'campfire', yes, no: { label: t('common.button.notNow') } }))
+      nav.push('campfire');
+  };
+
+  const touched = (tap: StageTap): void => {
+    if (!inFront) return;
+    if (tap.on === 'gate') return nav.has('saga') ? nav.reset('saga') : undefined;
+    if (moment === 'asleep') return;
+    if (tap.on === 'home') return void goHome();
+    if (tap.on === 'keeper') return nav.push('ways');
+    if (tap.on === 'ground') return mode === 'stroll' ? useWorld.getState().strollTo(tap.pos) : undefined;
+    if (tap.on === 'well') {
+      const it = aroundOf({ near: [], wells, pos }, tap.key).well;
+      return it?.item.key === tap.key ? open(it) : undefined;
+    }
+    if (tap.on !== 'creature') return;
+    // the buddy walks along
+    if (player.creatures[tap.key]) return nav.has('creature') ? nav.push('creature', { uid: tap.key }) : undefined;
+    const it = aroundOf({ near, wells: [], pos }, tap.key).creature;
+    if (it?.item.key === tap.key) hello(it);
+  };
+  const latest = useRef(touched);
+  latest.current = touched;
+  useEffect(() => stage.onTap((tap) => latest.current(tap)), [stage]);
+
+  const trail = [...player.trails].sort((a, b) => a.metersLeft - b.metersLeft)[0];
+  const waiting = trail && content.speciesById.get(trail.speciesId);
+  const no = said && 'no' in said ? said.no : null;
+  const goTo = (label: string, to: () => void): React.ReactNode =>
+    mode === 'stroll' ? <Button label={label} icon="walk" size="big" wide onPress={to} testID="go-there" /> : null;
+
+  let panel: React.ReactNode = null;
+  let footer: React.ReactNode = null;
+  if (moment === 'asleep') footer = <Asleep />;
+  else if (trouble === 'tooFast') footer = <TooFast />;
+  else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} />;
+  else if (said && 'found' in said) panel = <Found grants={said.found} />;
+  else if (trouble && stuck) {
+    panel = <TroubleLine trouble={trouble} />;
+    footer = <WaysOut trouble={trouble} modes={modes} onMode={choose} />;
+  } else if (explains && !(focus === 'creature' && creature?.reach))
+    footer = <Speaker who="wick" face="happy" text={t('home.tip')} />;
+  else if (focus === 'creature' && creature && species) {
+    const { spawn } = creature.item;
+    const free = 'kind' in spawn && isFree(spawn.kind);
+    const alsoWell = well?.reach && well.item.restsUntil === undefined ? well : null;
+    panel = (
+      <Somebody
+        species={species}
+        close={creature}
+        calm={calm}
+        no={no}
+        other={alsoWell ? <Other icon="stage-well" label={t('home.well.open')} onPress={() => open(alsoWell)} /> : null}
+      />
+    );
+    footer = creature.reach ? (
+      <Button
+        label={t('home.near.hello')}
+        icon="emote-hi"
+        size="big"
+        wide
+        disabled={!calm}
+        {...(free ? {} : { price: { text: t.number(BALANCE.light.cost[species.rarity]), icon: 'light' as const } })}
+        onPress={() => hello(creature)}
+        testID="say-hello"
+      />
+    ) : (
+      goTo(t('home.near.goThere'), () => useWorld.getState().strollTo(creature.item.pos))
+    );
+  } else if (focus === 'well' && well) {
+    const also = creature?.reach ? creature : null;
+    panel = (
+      <WellLine
+        close={well}
+        no={no}
+        other={
+          also ? (
+            <Other icon="emote-hi" label={t('home.near.hello')} disabled={!calm} onPress={() => hello(also)} />
+          ) : null
+        }
+      />
+    );
+    if (!well.reach) footer = goTo(t('home.near.goThere'), () => useWorld.getState().strollTo(well.item.pos));
+    else if (well.item.restsUntil === undefined)
+      footer = (
+        <Button
+          label={t('home.well.open')}
+          icon="stage-well"
+          size="big"
+          wide
+          onPress={() => open(well)}
+          testID="open-well"
+        />
+      );
+  } else {
+    panel = <Nobody />;
+    footer = goTo(t('home.near.wander'), () => {
+      const { headingDeg, map, strollTo } = useWorld.getState();
+      strollTo(wander(pos, headingDeg, map?.radiusM ?? BALANCE.reach.defaultGlobeM));
+    });
+  }
+
+  return (
+    <View style={styles.screen} pointerEvents="box-none">
+      {outing ? <SunsetWash amount={duskOf(outing)} /> : null}
+      {trouble === 'tooFast' ? (
+        <Animated.View style={[StyleSheet.absoluteFill, styles.veil]} entering={FadeIn.duration(400)} />
+      ) : null}
+      <OnStage
+        scene={{
+          kind: 'globe',
+          view: moment === 'asleep' ? 'overview' : 'follow',
+          ...(creature?.reach && moment === 'walking' ? { lookAt: creature.item.key } : {}),
+        }}
+        under={
+          outing ? (
+            <>
+              <OutingRibbon outing={outing} live={mode === 'gps' && sensors === 'ok'} onHome={goHome} />
+              {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
+                <TroubleNote trouble={trouble} />
+              ) : trail && waiting ? (
+                <Card look="felt" round={18} style={styles.trail}>
+                  <Portrait species={waiting} size={36} bare />
+                  <Words kind="label" style={styles.trailWords} testID="trail">
+                    {t('home.near.trail', { name: waiting.name, distance: t.distance(Math.ceil(trail.metersLeft)) })}
+                  </Words>
+                </Card>
+              ) : null}
+            </>
+          ) : null
+        }
+        side={trouble === 'tooFast' ? null : <Side moment={moment} way={WAY_ICONS[mode]} />}
+        panel={panel}
+        footer={footer}
+        instead={
+          moment === 'asleep' ? (
+            <Icon name="place-globe" size={168} />
+          ) : species && moment === 'walking' && !stuck ? (
+            <Portrait species={species} size={132} look={player.album[species.id]?.purified ? 'friend' : 'shape'} />
+          ) : null
+        }
+        testID="globe"
+      >
+        {attribution ? (
+          <Words
+            kind="label"
+            color="#ffffff"
+            style={[styles.credit, leftHanded ? styles.creditRight : styles.creditLeft]}
+            onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
+          >
+            {attribution}
+          </Words>
+        ) : null}
+      </OnStage>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  veil: { backgroundColor: 'rgba(24,18,48,0.62)' },
+  trail: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.small, padding: 6 },
+  trailWords: { flexShrink: 1, paddingRight: SPACE.small },
+  credit: {
+    position: 'absolute',
+    bottom: 2,
+    fontSize: 12,
+    lineHeight: 16,
+    opacity: 0.9,
+    textShadowColor: 'rgba(20,14,40,0.9)',
+    textShadowRadius: 4,
+  },
+  creditLeft: { left: SPACE.small },
+  creditRight: { right: SPACE.small },
+});

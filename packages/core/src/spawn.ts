@@ -11,7 +11,7 @@ import type { EventDef, GameContent, RealmDef, Species } from './content-types.t
 import type { ElementId, EventId, Rarity, RealmId, Ring, SpeciesId } from './ids.ts';
 import { RARITIES } from './ids.ts';
 import { hash01, hash32, Rng } from './rng.ts';
-import type { PlayerState, SizeClass } from './state.ts';
+import type { PlayerState, SizeClass, SpawnKind } from './state.ts';
 import type { Clock } from './time.ts';
 import { clockOfDay, dayKey, daypart, HOUR, MINUTE, minuteOfDay } from './time.ts';
 
@@ -36,6 +36,9 @@ export interface WildSpawn {
   expiresAt: number;
   eventId?: EventId;
 }
+
+/** Needs no Light to be greeted: a gift, or somebody whose Light was paid the first time they met. */
+export const isFree = (kind: SpawnKind): boolean => kind === 'stage' || kind === 'trail';
 
 const isLegend = (s: Species): boolean => s.rarity === 'legendary';
 

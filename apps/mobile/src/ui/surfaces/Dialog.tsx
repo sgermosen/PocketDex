@@ -111,10 +111,12 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
       testID="dialog"
     >
       <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]}>
+        {/* a short cut for hands: whoever listens to the screen has the buttons */}
         <Pressable
           style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          accessibilityLabel={no?.label ?? t('common.button.close')}
+          accessible={false}
+          focusable={false}
+          aria-hidden
           onPress={() => {
             feel.close();
             answer(asked, false);

@@ -9,9 +9,10 @@
  * A new feature adds one import and one name to the list below. Features never import each other: nav.push('species', { id }).
  */
 import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
+import { screens as globe } from './globe/index.ts';
 import { screens as outing } from './outing/index.ts';
 
-const FEATURES: readonly ScreenTable[] = [outing];
+const FEATURES: readonly ScreenTable[] = [globe, outing];
 
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};

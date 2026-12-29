@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
     boxShadow: SHADOW.high,
   },
-  grip: { height: 38, alignItems: 'center', justifyContent: 'center' },
+  grip: { height: 48, alignItems: 'center', justifyContent: 'center' },
   toggle: {
     width: 72,
     height: 16,

@@ -174,7 +174,7 @@ export function Home({
   useTarget(() => ({
     at: [gate.pos.x, gateY + 2.4, -gate.pos.y],
     radius: 2.4,
-    tap: { on: 'home' },
+    tap: { on: 'gate' },
     onTap: arch.bounce,
   }));
   const { foot, scale } = HOME_LANTERN;

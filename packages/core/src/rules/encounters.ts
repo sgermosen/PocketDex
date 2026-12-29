@@ -11,7 +11,7 @@ import { fail, need } from '../errors.ts';
 import type { ElementId, MoodId, Ring, SpeciesId, StageId } from '../ids.ts';
 import { ELEMENTS, MOODS, WALK_MODES } from '../ids.ts';
 import { gradeOf } from '../ribbon.ts';
-import { spawnWindow, wildAt, windowStart } from '../spawn.ts';
+import { isFree, spawnWindow, wildAt, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
 import { metEnoughAtHome, needOuting, ringOf, share } from './guards.ts';
@@ -31,7 +31,6 @@ interface Met {
   kind: SpawnKind;
   /** Share of the Mist that is still there. */
   mistShare: number;
-  /** Paid for before, or a gift. */
   free: boolean;
   atHome?: boolean;
   stageId?: StageId;
@@ -57,8 +56,17 @@ function meetPersonal(g: Engine, id: string): Met {
   need(p, 'notFound', 'It has moved on');
   g.s.personal = g.s.personal.filter((x) => x.id !== id);
   const { speciesId, prismatic, size, ring, kind, stageId, atHome = false, mistShare = 1 } = p;
-  const free = kind === 'stage' || kind === 'trail';
-  return { speciesId, prismatic, size, ring, kind, mistShare, free, atHome, ...(stageId ? { stageId } : {}) };
+  return {
+    speciesId,
+    prismatic,
+    size,
+    ring,
+    kind,
+    mistShare,
+    free: isFree(kind),
+    atHome,
+    ...(stageId ? { stageId } : {}),
+  };
 }
 
 function offerCharms(g: Engine, species: Species, count: number): ElementId[] {

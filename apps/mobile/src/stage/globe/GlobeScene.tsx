@@ -24,7 +24,7 @@ import { useGround } from '../targets.ts';
 import { useCalm, useQuality } from '../use-quality.ts';
 import { Edge, SnowGlobe } from './Around.tsx';
 import type { Walk } from './follow.ts';
-import { cameraOfHeading, createFollower, createLazyTurn, headingOfYaw } from './follow.ts';
+import { cameraOfHeading, cameraTowards, createFollower, createLazyTurn, headingOfYaw } from './follow.ts';
 import { Home, Props, Well } from './Landmarks.tsx';
 import { mapWork, useMap } from './MapLayer.tsx';
 import { Trail } from './Trail.tsx';
@@ -46,6 +46,16 @@ function useDaylight(): number | null {
     // eighths are enough: the light is worked out again for each of them
     return Math.ceil(clamp(1 - outing.activeMs / outing.daylightMs, 0, 1) * 8) / 8;
   });
+}
+
+/** Degrees to each side in which somebody is well in the picture of an upright phone. */
+const IN_VIEW = 8;
+/** Turn of the camera towards somebody near. null = nobody, or so close that every direction is right. */
+function towards(key: string | undefined, { x, z }: Readonly<Walk>): number | null {
+  const it = key === undefined ? undefined : useWorld.getState().near.find((one) => one.key === key);
+  if (!it) return null;
+  const [east, south] = [it.pos.x - x, -it.pos.y - z];
+  return Math.hypot(east, south) < 4 ? null : cameraTowards(east, south);
 }
 
 export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'globe' }> }) {
@@ -93,9 +103,10 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
 
   // ---------------------------------------------------------------- camera
   const frame = useFrameSize();
-  const latest = useRef({ wide, frame, calm, radiusM: map.radiusM, ground });
+  const { lookAt } = scene;
+  const latest = useRef({ wide, frame, calm, radiusM: map.radiusM, ground, lookAt });
   useEffect(() => {
-    latest.current = { wide, frame, calm, radiusM: map.radiusM, ground };
+    latest.current = { wide, frame, calm, radiusM: map.radiusM, ground, lookAt };
   });
   const [lazy] = useState(() => createLazyTurn(cameraOfHeading(useWorld.getState().headingDeg)));
   const air = useRef<ViroNode>(null);
@@ -115,25 +126,27 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
     const { wide: far, frame: size, calm: still, radiusM, ground: high } = latest.current;
     const home = far
       ? overviewShot(radiusM, lazy.yaw, size.screen, size.margins)
-      : followShot([x, high(x, z), z], lazy.yaw, 1);
+      : followShot([x, high(x, z), z], lazy.yaw, 1, size.screen, size.margins);
     rig.jump(still || far ? home : { ...home, pitch: home.pitch + 16, distance: home.distance * 1.9 });
     return loop.onFrame(({ dt, time }) => {
       const { wide: overview, frame: area, calm: quiet, radiusM: reach, ground: hill } = latest.current;
       const now = follower.now;
       const feet: V3 = [now.x, hill(now.x, now.z), now.z];
-      if (!overview && !quiet && now.walking && rig.untouched > HANDS_OFF_S) {
+      const way = now.walking ? cameraOfHeading(headingOfYaw(now.yaw)) : towards(latest.current.lookAt, now);
+      if (!overview && !quiet && way !== null && rig.untouched > HANDS_OFF_S) {
         if (Math.abs(rig.yaw - lazy.yaw) > 0.01) {
           // what the fingers have turned is the new beginning
           lazy.set(rig.yaw);
           rig.settleYaw(rig.yaw);
         }
-        lazy.step(cameraOfHeading(headingOfYaw(now.yaw)), dt);
+        lazy.step(way, dt, now.walking ? undefined : IN_VIEW);
       }
       const base = overview ? lazy.yaw + (quiet ? 0 : time * 1.6) : lazy.yaw;
-      const close = followShot(feet, base, overview ? 1 : rig.zoomed);
+      const zoom = overview ? 1 : rig.zoomed;
+      const close = followShot(feet, base, zoom, area.screen, area.margins);
       const far = overviewShot(reach, base, area.screen, area.margins);
       // the camera looks ahead of the keeper in the direction that the fingers have chosen
-      const turned = followShot(feet, rig.yaw, overview ? 1 : rig.zoomed);
+      const turned = followShot(feet, rig.yaw, zoom, area.screen, area.margins);
       rig.aim(
         wayBetween({ ...close, target: turned.target }, far, rig.shot.distance, overview),
         overview || rig.shot.distance > TRUE_M ? 0.3 : 0.14,

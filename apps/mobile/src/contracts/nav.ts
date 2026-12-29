@@ -7,6 +7,8 @@ export interface Screens {
   welcome: undefined;
   // play
   globe: undefined;
+  /** Steps, live map or sofa. */
+  ways: undefined;
   handshake: undefined;
   encounter: undefined;
   campfire: undefined;

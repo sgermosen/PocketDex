@@ -1,4 +1,5 @@
 /** Small notes that drop in from above, one after the other. They never cover the next step and never need an answer. */
+import { useEffect, useId } from 'react';
 import { create } from 'zustand';
 import type { PortraitSpecies } from '../game/Portrait.tsx';
 import type { IconName } from '../icons/names.ts';
@@ -32,6 +33,18 @@ export function toast(note: Toast): void {
 export const dropToast = (id: number): void =>
   useToasts.setState(({ waiting }) => ({ waiting: waiting.filter((one) => one.id !== id) }));
 export const clearToasts = (): void => useToasts.setState({ waiting: [] });
+
+/** Lines that notes may not cross, one per screen that needs it. */
+export const useNoteLines = create<Record<string, number>>(() => ({}));
+/** Keeps the top of a screen free: notes come in below this line, counted in points from the safe edge. 0 = no wish. */
+export function useNotesBelow(points: number): void {
+  const id = useId();
+  useEffect(() => {
+    if (points <= 0) return;
+    useNoteLines.setState({ [id]: points });
+    return () => useNoteLines.setState(({ [id]: _, ...others }) => others, true);
+  }, [id, points]);
+}
 
 /** Long enough to read it aloud together, shorter when others are waiting. */
 export const stayFor = (text: string, waiting: number): number =>

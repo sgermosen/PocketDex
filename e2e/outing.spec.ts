@@ -43,13 +43,14 @@ test('older ones may walk alone', async ({ game }) => {
   await game.tap('I walk alone today');
   await expect(game.text(/Just you and me/)).toBeVisible();
   expect((await game.state()).player.outing).toMatchObject({ together: false });
+  // the door opens by itself
+  await game.at('globe');
 });
 
 test('at night the globe sleeps, and Wick says so', async ({ game }) => {
   await game.open({ age: 'tween', at: '2026-05-16T23:30' });
   await game.do((g) => g.nav.push('handshake'));
-  await game.tap('I walk alone today');
-  await expect(game.text(/The globe is sleeping now/)).toBeVisible();
+  await expect(game.text(/The globe is sleeping now/).last()).toBeVisible();
   await expect(game.control('I walk alone today')).toHaveCount(0);
   await game.picture('handshake-night');
 });

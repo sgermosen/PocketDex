@@ -23,8 +23,11 @@ export type StageScene =
   | { kind: 'empty' }
   /** Dark room, a lantern, dust in the light. lit = Wick is awake. */
   | { kind: 'title'; lit: boolean }
-  /** The map around the player. Position, creatures and wells come from useWorld. */
-  | { kind: 'globe'; view: 'follow' | 'overview' }
+  /**
+   * The map around the player. Position, creatures and wells come from useWorld. lookAt = key of somebody near: while the
+   * keeper stands, the camera turns there.
+   */
+  | { kind: 'globe'; view: 'follow' | 'overview'; lookAt?: string }
   /** One creature face to face in the scenery of its globe. mist 1 = completely covered. */
   | { kind: 'encounter'; creature: StageCreature; mist: number; realm: RealmId; charm?: ElementId }
   /** All friends in the garden with the dream pots. */
@@ -65,6 +68,8 @@ export type StageTap =
   | { on: 'creature'; key: string }
   | { on: 'well'; key: string }
   | { on: 'home' }
+  /** The way to the next chapter. */
+  | { on: 'gate' }
   | { on: 'pot'; id: number }
   | { on: 'keeper' }
   | { on: 'ground'; pos: Vec2 };

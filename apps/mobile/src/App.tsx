@@ -4,7 +4,7 @@ import { reloadAppAsync } from 'expo';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { debugTargets } from './debug/registry.ts';
 import { screens } from './features/index.ts';
@@ -133,5 +133,6 @@ function SystemBar() {
   return <StatusBar style={paper || luminance(realm.sky[0]) > 0.36 ? 'dark' : 'light'} />;
 }
 
-// clipped: sheets and toys hang over the edge, and a browser would scroll there
-const styles = StyleSheet.create({ app: { flex: 1, overflow: 'hidden', backgroundColor: SPLASH.background } });
+// sheets and toys hang over the edge. A browser scrolls there even when it is hidden, as soon as something shall come into view
+const CUT = (Platform.OS === 'web' ? 'clip' : 'hidden') as 'hidden';
+const styles = StyleSheet.create({ app: { flex: 1, overflow: CUT, backgroundColor: SPLASH.background } });

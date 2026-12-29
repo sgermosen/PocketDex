@@ -1,0 +1,182 @@
+/** What the panel at the lower edge says: who is there, how far, what came out of the well. */
+import type { GameErrorCode, Grant, Species } from '@game/core';
+import { minuteOfDay } from '@game/core';
+import type { Neighbour, WellPlace } from '@game/globe';
+import { StyleSheet, View } from 'react-native';
+import { services } from '../../services/index.ts';
+import { useGame } from '../../state/index.ts';
+import { iconOr } from '../../ui/icons/names.ts';
+import type { IconName } from '../../ui/index.ts';
+import { Icon, IconButton, Portrait, SPACE, useText, Words } from '../../ui/index.ts';
+import type { Close } from './around.ts';
+import { roughly } from './around.ts';
+
+interface LineProps {
+  picture: React.ReactNode;
+  title: string;
+  text: string;
+  /** One more thing within reach. */
+  other?: React.ReactNode;
+}
+function Line({ picture, title, text, other }: LineProps) {
+  return (
+    <View style={styles.line}>
+      {picture}
+      <View style={styles.words} accessible accessibilityLiveRegion="polite">
+        <Words kind="heading" lines={1}>
+          {title}
+        </Words>
+        <Words kind="body">{text}</Words>
+      </View>
+      {other}
+    </View>
+  );
+}
+
+export interface SomebodyProps {
+  species: Species;
+  close: Close<Neighbour>;
+  calm: boolean;
+  /** Why it did not work a moment ago. */
+  no: GameErrorCode | null;
+  other?: React.ReactNode;
+}
+export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
+  const t = useText();
+  const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
+  const { reach, metres, item } = close;
+  const waiting = reach && !calm;
+  const away =
+    item.from.kind === 'personal'
+      ? t('home.near.here')
+      : t('home.near.away', { distance: t.distance(roughly(metres)) });
+  return (
+    <Line
+      picture={
+        waiting ? (
+          <Icon name="stand-still" size={72} />
+        ) : (
+          <Portrait species={species} size={72} look={friend ? 'friend' : 'shape'} />
+        )
+      }
+      title={friend ? species.name : t('home.near.somebody')}
+      text={
+        no
+          ? t(`common.error.${no}`)
+          : waiting
+            ? t('home.near.standStill')
+            : reach
+              ? away
+              : `${away}. ${t('home.near.closer')}.`
+      }
+      other={other}
+    />
+  );
+}
+
+export function WellLine({
+  close,
+  no,
+  other,
+}: {
+  close: Close<WellPlace>;
+  no: GameErrorCode | null;
+  other?: React.ReactNode;
+}) {
+  const t = useText();
+  const { item, metres, reach } = close;
+  const away =
+    item.at.kind === 'walkby' ? t('home.near.here') : t('home.near.away', { distance: t.distance(roughly(metres)) });
+  const { restsUntil } = item;
+  return (
+    <Line
+      picture={<Icon name="stage-well" size={72} />}
+      title={t('home.well.title')}
+      text={
+        no
+          ? t(`common.error.${no}`)
+          : restsUntil !== undefined
+            ? t('home.well.rests', { time: t.time(minuteOfDay({ now: restsUntil, tz: services.clock.tz() })) })
+            : reach
+              ? away
+              : `${away}. ${t('home.near.closer')}.`
+      }
+      other={other}
+    />
+  );
+}
+
+/** What flew out of the well, as small pictures. The numbers fly into the bag at the same time. */
+export function Found({ grants }: { grants: Grant[] }) {
+  const t = useText();
+  const { itemById } = useGame((g) => g.content);
+  const things = grants.flatMap((grant): Array<{ icon: IconName; name: string; count: number }> => {
+    if (grant.type === 'buttons') return [{ icon: 'buttons', name: t('common.word.buttons'), count: grant.amount }];
+    if (grant.type !== 'item') return [];
+    const item = itemById.get(grant.id);
+    return [{ icon: iconOr(item?.icon ?? grant.id, 'gift'), name: item?.name ?? '', count: grant.qty }];
+  });
+  return (
+    <View style={styles.found} accessible accessibilityLiveRegion="polite">
+      <Words kind="heading" align="center">
+        {t('home.well.found')}
+      </Words>
+      <View style={styles.things}>
+        {things.map(({ icon, name, count }, i) => (
+          <View
+            key={`${icon}-${i}`}
+            style={styles.thing}
+            accessible
+            accessibilityLabel={t('common.timesItem', { count, item: name })}
+          >
+            <Icon name={icon} size={48} />
+            <Words kind="label">{count > 1 ? `${count}` : ' '}</Words>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function Nobody() {
+  const t = useText();
+  return (
+    <View style={styles.line}>
+      <Icon name="look-up" size={56} />
+      <Words kind="strong" style={styles.words}>
+        {t('home.near.nobody')}
+      </Words>
+    </View>
+  );
+}
+
+/** The other thing within reach, next to the one that the panel talks about. */
+export const Other = ({
+  icon,
+  label,
+  onPress,
+  disabled,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) => (
+  <IconButton
+    icon={icon}
+    label={label}
+    kind="secondary"
+    size={64}
+    onPress={onPress}
+    disabled={disabled ?? false}
+    testID="other-reach"
+  />
+);
+
+const styles = StyleSheet.create({
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1, gap: 2 },
+  found: { alignItems: 'center', gap: SPACE.small },
+  things: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },
+  thing: { alignItems: 'center' },
+});

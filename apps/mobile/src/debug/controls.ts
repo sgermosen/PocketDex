@@ -202,6 +202,16 @@ export const controls = {
     engine.world.beat();
     return id;
   },
+  /** A little well comes up next to the player, as it does after a few hundred metres. Guests only. */
+  well(): void {
+    const { player } = useGame.getState();
+    if (!player.guest) throw new Error('Only for guests: the server would not know this one');
+    const now = clock.now();
+    useGame.setState({
+      player: { ...player, walkWell: { id: 'w-test', placeSeed: 3, bornAt: now, expiresAt: now + DAY } },
+    });
+    engine.world.beat();
+  },
   /** Plays a whole encounter by the rules, as well as it can be played. Needs a walk that is running. */
   befriend(speciesId: SpeciesId, details: Partial<PersonalSpawn> = {}): Creature {
     const must = (command: Command): void => {
