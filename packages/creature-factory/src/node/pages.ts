@@ -24,6 +24,9 @@ export async function bundle(entry: string): Promise<string> {
 /** The program that runs inside the browser. */
 export const bundlePage = (): Promise<string> => bundle(`${FACTORY}src/page/main.ts`);
 
+/** The part of it that finished files are made with. */
+export const bundleProduct = (): Promise<string> => bundle(`${FACTORY}src/page/product.ts`);
+
 /** Even a busy computer needs a few seconds only; a recipe that never ends would stop everybody else. */
 const PATIENCE = 180_000;
 

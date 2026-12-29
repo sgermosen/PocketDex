@@ -6,7 +6,7 @@ import { sha256, stable } from './hash.ts';
 import { completeLook, optionsFor } from './make.ts';
 import { type AssetEntry, nameOf, readIndex, tidyOutput, writeIndex, writeOutput } from './output.ts';
 import { makePacks, writeManifest } from './packs.ts';
-import { bundlePage, PagePool } from './pages.ts';
+import { bundlePage, bundleProduct, PagePool } from './pages.ts';
 import { OUTPUT } from './paths.ts';
 import { allRecipes, type Recipe } from './recipes.ts';
 import { printReport, type Reported } from './report.ts';
@@ -46,14 +46,14 @@ export async function build({ only, kinds, jobs, portraits }: BuildOptions): Pro
   const unknown = only?.filter((id) => !recipes.some((r) => r.id === id)) ?? [];
   if (unknown.length) throw new Error(`There is no recipe called ${unknown.join(', ')}`);
   const chosen = recipes.filter((r) => kinds.includes(r.kind) && (!only || only.includes(r.id)));
-  const [world, script] = await Promise.all([loadWorld(), bundlePage()]);
+  const [world, script, product] = await Promise.all([loadWorld(), bundlePage(), bundleProduct()]);
   const [examiner, pool] = await Promise.all([Examiner.open(world), PagePool.open(jobs, script)]);
   const before = readIndex();
   const after = new Map([...before].filter(([name]) => recipes.some((r) => nameOf(r) === name)));
   const reported: Reported[] = [];
   let noted = Date.now();
   try {
-    const shop: Workshop = { world, examiner, pool, version: sha256(script), before, portraits };
+    const shop: Workshop = { world, examiner, pool, version: sha256(product), before, portraits };
     // all are examined first, so that every recipe is compared with all others
     const problems = new Map(chosen.map((r) => [r, examiner.examine(r)]));
     for (const r of chosen) problems.set(r, examiner.examine(r));

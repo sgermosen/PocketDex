@@ -11,7 +11,7 @@ export type SpeciesFacts = Pick<Species, 'id' | 'mood' | 'rarity' | 'stage' | 'r
 /** What the factory has to know about the content of the game. */
 export interface World {
   species: Map<string, SpeciesFacts>;
-  realms: Map<string, Pick<RealmDef, 'id' | 'order' | 'props'>>;
+  realms: Map<string, Pick<RealmDef, 'id' | 'order' | 'props' | 'theme'>>;
   /** The globe that is part of the app. */
   first: string;
 }

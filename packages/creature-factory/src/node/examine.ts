@@ -37,26 +37,42 @@ export class Examiner {
     return new Examiner(world, version, new Map(Object.entries(known)));
   }
 
+  /** Number of outlines a new creature is compared with. */
+  get outlines(): number {
+    return [...this.#known].filter(([id, { silhouette }]) => silhouette && this.#world.species.has(id)).length;
+  }
+
+  /** Everything that a recipe says about itself. Unreadable ones are left out, `examine` reports them. */
+  remember(recipe: Recipe): Remembered | undefined {
+    return attempt(() => this.#look(recipe));
+  }
+
+  /** All problems, also those that only show next to the others: remember them first. */
   examine(recipe: Recipe): Problem[] {
     const { id, kind } = recipe;
     try {
-      const json = readRecipe(recipe);
-      const tint = this.#world.species.get(id)?.tint;
-      // the relatives are part of the key, a missing one is found by the checker
-      const base = json.extends ? stable(attempt(() => completeLook(recipe))) : '';
-      const key = sha256(this.#version + stable([json, kind, tint]) + base);
-      let result = this.#known.get(id);
-      if (result?.key !== key) {
-        result = { key, ...examineLook(json, id, { kind, tint, find: (name) => readRecipe(findRecipe(name)) }) };
-        this.#known.set(id, result);
-      }
-      const { problems, silhouette } = result;
+      const { problems, silhouette } = this.#look(recipe);
       return silhouette && kind === 'creatures'
-        ? [...problems, ...twins(id, silhouette, this.#strangers(id, json.extends))]
+        ? [...problems, ...twins(id, silhouette, this.#strangers(id, readRecipe(recipe).extends))]
         : problems;
     } catch (problem) {
       return [error((problem as Error).message)];
     }
+  }
+
+  #look(recipe: Recipe): Remembered {
+    const { id, kind } = recipe;
+    const json = readRecipe(recipe);
+    const tint = this.#world.species.get(id)?.tint;
+    // the relatives are part of the key, a missing one is found by the checker
+    const base = json.extends ? stable(attempt(() => completeLook(recipe))) : '';
+    const key = sha256(this.#version + stable([json, kind, tint]) + base);
+    let result = this.#known.get(id);
+    if (result?.key !== key) {
+      result = { key, ...examineLook(json, id, { kind, tint, find: (name) => readRecipe(findRecipe(name)) }) };
+      this.#known.set(id, result);
+    }
+    return result;
   }
 
   /** Forms of the same family may look alike. */
