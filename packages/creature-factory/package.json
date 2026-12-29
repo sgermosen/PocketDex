@@ -11,6 +11,7 @@
   "types": "./src/index.ts",
   "scripts": {
     "build": "tsx src/cli.ts build",
+    "check": "tsx src/cli.ts check",
     "preview": "tsx src/cli.ts preview",
     "vocabulary": "tsx src/cli.ts vocabulary",
     "tidy": "tsx src/cli.ts tidy",

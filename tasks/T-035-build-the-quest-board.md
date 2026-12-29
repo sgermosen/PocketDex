@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:19
+by: 2026-12-29-a
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/quests/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/Goal.*, apps/mobile/test/features/quests.test.ts (new), packages/i18n/src/en/quests.ts (new), packages/i18n/src/es/quests.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, docs/guides/ADD_ITEMS_AND_QUESTS.md, e2e/quests.spec.ts (new)]
 verify: npx vitest run --project mobile features/quests && npx vitest run --project i18n && npm run e2e -- quests
@@ -73,3 +75,6 @@ and what rings because it is done.
 - [ ] Pictures of open, ringing, collected, full card and everything done with `also: ['small', 'tablet']`, in both languages, looked at: a child who cannot read knows what to do and what it gets
 - [ ] `npm run missing -w @game/i18n` finds no gap in `quests`, and `texts/quests` is there in `npm run status -- --details`
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started. T-054 is built and waits for its review, so this one was taken by hand: the tool asks for `done` first.
