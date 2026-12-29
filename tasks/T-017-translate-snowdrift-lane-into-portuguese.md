@@ -1,6 +1,7 @@
 ---
 id: T-017
 title: Translate Snowdrift Lane into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

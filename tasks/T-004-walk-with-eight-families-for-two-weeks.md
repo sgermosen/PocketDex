@@ -1,6 +1,7 @@
 ---
 id: T-004
 title: Walk with eight families for two weeks
+phase: 3
 tier: human
 size: L
 area: docs

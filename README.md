@@ -16,7 +16,7 @@
 | You are | Read |
 |---|---|
 | Curious about the plan | [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) |
-| A developer or an AI agent | [`AGENTS.md`](AGENTS.md), then `npm run tasks` |
+| A developer or an AI agent | [`AGENTS.md`](AGENTS.md), then `npm run status` |
 | A writer or designer | [`docs/STORY_BIBLE.md`](docs/STORY_BIBLE.md) |
 | About to launch it | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 

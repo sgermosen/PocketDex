@@ -1,6 +1,7 @@
 ---
 id: T-001
 title: Search and register the names
+phase: 4
 tier: human
 size: M
 area: ops

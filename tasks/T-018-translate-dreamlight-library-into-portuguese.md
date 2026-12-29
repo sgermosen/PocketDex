@@ -1,6 +1,7 @@
 ---
 id: T-018
 title: Translate Dreamlight Library into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

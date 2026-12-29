@@ -1,6 +1,7 @@
 ---
 id: T-002
 title: Rotate the credentials in the old history
+phase: 1
 tier: human
 size: S
 area: ops

@@ -1,6 +1,7 @@
 ---
 id: T-016
 title: Translate Echo Attic into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

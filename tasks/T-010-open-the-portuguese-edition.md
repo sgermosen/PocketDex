@@ -1,6 +1,7 @@
 ---
 id: T-010
 title: Open the Portuguese edition
+phase: 5
 tier: haiku
 size: S
 area: translation

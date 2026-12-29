@@ -1,6 +1,7 @@
 ---
 id: T-011
 title: Translate Cozy Hollow into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

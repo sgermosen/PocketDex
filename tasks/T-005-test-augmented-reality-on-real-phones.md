@@ -1,12 +1,13 @@
 ---
 id: T-005
 title: Test augmented reality on real phones
+phase: 3
 tier: human
 size: M
 area: app
 status: open
 needs: []
-files: [apps/mobile/README.md]
+files: [apps/mobile/README.md (new)]
 verify: npm run typecheck
 ---
 

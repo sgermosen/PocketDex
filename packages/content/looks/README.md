@@ -21,11 +21,6 @@ npm run preview -w @game/creature-factory -- flaplet,snoozle --out /tmp/look.png
 
 `flaplet` finds `creatures/flaplet.json`. The path of any other file works, too. The picture shows the exported file, exactly what the phone gets.
 
-<!-- in this session -->
-> **In this session** a warm engine is running that everybody shares. It is faster and spares the computer:
-> `/tmp/claude-0/s/876553793617/scratchpad/preview/look <id,id,...> <absolute picture.png> [--angles] [--clips] [--size 384]`
-<!-- end of this session -->
-
 The guide is short, the [reference](#reference) behind it is long: read the first half once, search the second half for the word you need.
 
 **Contents:** [What good looks like](#1-what-good-looks-like) · [From brief to recipe in ten minutes](#2-from-brief-to-recipe-in-ten-minutes) ·

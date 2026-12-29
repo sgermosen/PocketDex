@@ -1,28 +1,36 @@
 /**
- * The backlog in tasks/*.md.
- *   npm run tasks                       open tasks, grouped by tier
- *   npm run tasks -- --tier haiku       only what this tier may do (cheaper tiers included)
- *   npm run tasks -- --area content     only one area
- *   npm run tasks -- next local         the next free task for a small local model, with its full text
- *   npm run tasks -- show T-012         one task
- *   npm run tasks -- check              validates every file (used by CI)
+ * The backlog in tasks/*.md: the only list of what is left to do, and who does it.
+ *   npm run tasks                            open tasks in the order in which they should be done
+ *   npm run tasks -- --tier haiku            only what this tier may do (cheaper tiers included)
+ *   npm run tasks -- --area content          only one area
+ *   npm run tasks -- next [tier]             the next free task with its full text; without a tier: any that is not for people
+ *   npm run tasks -- show T-012              one task
+ *   npm run tasks -- take T-012 --by <page>  it is yours; <page> is your page in docs/journal without .md
+ *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
+ *   npm run tasks -- done T-012              finished
+ *   npm run tasks -- check                   validates every file (used by CI)
+ * take, leave and done only change the file. Commit and push at once: others see it on GitHub or not at all.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const folder = fileURLToPath(new URL('../tasks/', import.meta.url));
 const root = fileURLToPath(new URL('../', import.meta.url));
+const folder = join(root, 'tasks');
 const TIERS = ['local', 'haiku', 'sonnet', 'opus', 'human'];
 const SIZES = ['S', 'M', 'L'];
 const AREAS = ['content', 'art', 'sound', 'app', 'server', 'admin', 'tools', 'docs', 'ops', 'translation'];
 const STATES = ['open', 'taken', 'done'];
-const FIELDS = ['id', 'title', 'tier', 'size', 'area', 'status', 'needs', 'files', 'verify'];
+/** The phases of docs/MASTER_PLAN.md, section 7. */
+const PHASES = ['1', '2', '3', '4', '5'];
+const FIELDS = ['id', 'title', 'phase', 'tier', 'size', 'area', 'status', 'needs', 'files', 'verify'];
 const SECTIONS = ['## Goal', '## Steps', '## Done when'];
+const STANDS = '## Where it stands';
+const PAGE = /^\d{4}-\d\d-\d\d-[a-z]+$/;
 
 /** The small subset of YAML that task files use: strings and one-line lists. */
-function parse(file) {
-  const text = readFileSync(join(folder, file), 'utf8');
+export function parse(file, text) {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
   if (!match) return { file, body: text, problems: ['has no front matter'] };
   const task = { file, body: match[2].trim(), problems: [] };
@@ -42,68 +50,155 @@ function parse(file) {
   return task;
 }
 
-const tasks = readdirSync(folder)
-  .filter((f) => /^T-\d+.*\.md$/.test(f))
-  .map(parse)
-  .sort((a, b) => String(a.id).localeCompare(String(b.id)));
-const byId = new Map(tasks.map((t) => [t.id, t]));
+/** All tasks, the most urgent first: phase, then number. */
+export const readTasks = (from = folder) =>
+  readdirSync(from)
+    .filter((f) => /^T-\d+.*\.md$/.test(f))
+    .map((f) => parse(f, readFileSync(join(from, f), 'utf8')))
+    .sort((a, b) => String(a.phase).localeCompare(String(b.phase)) || String(a.id).localeCompare(String(b.id)));
 
-function check() {
+const waitsFor = (task, tasks) => (task.needs ?? []).filter((id) => tasks.find((t) => t.id === id)?.status !== 'done');
+export const free = (task, tasks) => task.status === 'open' && !waitsFor(task, tasks).length;
+
+/** Time since somebody last pushed something about this task. */
+export function silentFor(task, now = Date.now()) {
+  let last = Date.parse(`${String(task.since).replace(' ', 'T')}:00Z`) || 0;
+  try {
+    const committed = execFileSync('git', ['log', '-1', '--format=%ct', '--', `tasks/${task.file}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    last = Math.max(last, Number(committed) * 1000);
+  } catch {}
+  const hours = Math.max(0, (now - last) / 3_600_000);
+  const text =
+    hours < 1
+      ? `${Math.round(hours * 60)} minutes`
+      : hours < 48
+        ? `${Math.round(hours)} hours`
+        : `${Math.round(hours / 24)} days`;
+  return { hours, text };
+}
+
+export function problems(tasks, exists = (path) => existsSync(join(root, path))) {
+  const found = [];
   for (const t of tasks) {
-    const bad = (message) => t.problems.push(message);
+    const bad = (message) => found.push(`${t.file}: ${message}`);
+    for (const p of t.problems) bad(p);
+    if (t.problems.length) continue;
     for (const f of FIELDS) if (t[f] === undefined || t[f] === '') bad(`misses "${f}"`);
+    if (!PHASES.includes(t.phase)) bad(`unknown phase "${t.phase}"`);
     if (!TIERS.includes(t.tier)) bad(`unknown tier "${t.tier}"`);
     if (!SIZES.includes(t.size)) bad(`unknown size "${t.size}"`);
     if (!AREAS.includes(t.area)) bad(`unknown area "${t.area}"`);
     if (!STATES.includes(t.status)) bad(`unknown status "${t.status}"`);
-    if (!t.file.startsWith(t.id)) bad('the file name must start with the id');
-    if (tasks.filter((o) => o.id === t.id).length > 1) bad('id is used twice');
-    for (const n of t.needs ?? []) if (!byId.has(n)) bad(`needs unknown task ${n}`);
+    if (!t.file.startsWith(`${t.id}-`)) bad('the file name must start with the id');
+    if (tasks.filter((o) => o.id === t.id).length > 1)
+      bad('id is used twice: the younger task takes the next free number');
+    for (const n of t.needs ?? []) if (!tasks.some((o) => o.id === n)) bad(`needs unknown task ${n}`);
     for (const s of SECTIONS) if (!t.body.includes(s)) bad(`misses the section "${s}"`);
     if (t.tier === 'local' && t.size !== 'S') bad('tasks for local models must be size S');
+    if (t.status === 'taken') {
+      if (!PAGE.test(t.by ?? '')) bad('is taken, but "by" does not name a page of docs/journal, such as 2026-12-29-a');
+      else if (!exists(`docs/journal/${t.by}.md`)) bad(`is taken by ${t.by}, who has no page in docs/journal`);
+      if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(t.since ?? ''))
+        bad('is taken, but "since" is not a time in UTC, such as 2026-12-29 21:40');
+      if (!t.body.includes(STANDS))
+        bad(`is taken and needs the section "${STANDS}": nobody else can continue it otherwise`);
+    }
     if (t.status !== 'done') {
       for (const f of t.files ?? []) {
         const path = f.replace(/ \(new\)$/, '');
-        if (path === f && !path.includes('*') && !existsSync(join(root, path)))
-          bad(`names a file that does not exist: ${f}`);
+        if (path === f && !path.includes('*') && !exists(path)) bad(`names a file that does not exist: ${f}`);
       }
     }
   }
-  const broken = tasks.filter((t) => t.problems.length);
-  for (const t of broken) for (const p of t.problems) console.log(`${t.file}: ${p}`);
-  console.log(`${tasks.length} tasks, ${broken.length} with problems`);
-  process.exit(broken.length ? 1 : 0);
+  return found;
 }
 
-const free = (t) => t.status === 'open' && (t.needs ?? []).every((n) => byId.get(n)?.status === 'done');
-const print = (t) => {
-  console.log(
-    `\n${t.id} · ${t.title}\ntier ${t.tier} · size ${t.size} · ${t.area}\nfiles: ${(t.files ?? []).join(', ')}\nverify: ${t.verify}\n\n${t.body}\n`,
-  );
-};
+/** The text of a task file with other values at the top. undefined removes a line. */
+export function change(text, values) {
+  const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
+  let lines = head.split('\n');
+  for (const [key, value] of Object.entries(values)) {
+    const at = lines.findIndex((l) => l.startsWith(`${key}:`));
+    if (value === undefined) lines = lines.filter((_, i) => i !== at);
+    else if (at >= 0) lines[at] = `${key}: ${value}`;
+    else lines.splice(lines.findIndex((l) => l.startsWith('status:')) + 1, 0, `${key}: ${value}`);
+  }
+  return `---\n${lines.join('\n')}\n---\n${body}`;
+}
 
-const args = process.argv.slice(2);
-const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-if (args[0] === 'check') check();
-else if (args[0] === 'show') print(byId.get(args[1]) ?? { id: args[1], title: 'not found', body: '' });
-else if (args[0] === 'next') {
-  const task = tasks.find((t) => free(t) && t.tier === (args[1] ?? 'local'));
-  if (task) print(task);
-  else console.log(`No free task for "${args[1] ?? 'local'}".`);
-} else {
+function show(t) {
+  const who =
+    t.status === 'taken'
+      ? ` · taken by ${t.by}, last sign ${silentFor(t).text} ago`
+      : t.status === 'done'
+        ? ' · done'
+        : '';
+  console.log(
+    `\n${t.id} · ${t.title}\nphase ${t.phase} · tier ${t.tier} · size ${t.size} · ${t.area}${who}\nfiles: ${(t.files ?? []).join(', ')}\nverify: ${t.verify}\n\n${t.body}\n`,
+  );
+}
+
+function main(args) {
+  const tasks = readTasks();
+  const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+  const fail = (message) => {
+    console.error(message);
+    process.exit(1);
+  };
+  const [command, id] = args;
+
+  if (command === 'check') {
+    const found = problems(tasks);
+    for (const p of found) console.log(p);
+    console.log(`${tasks.length} tasks, ${found.length} problems`);
+    process.exit(found.length ? 1 : 0);
+  }
+  if (command === 'next') {
+    const task = tasks.find((t) => free(t, tasks) && (id ? t.tier === id : t.tier !== 'human'));
+    return task ? show(task) : console.log(`No free task${id ? ` for "${id}"` : ''}.`);
+  }
+  if (['show', 'take', 'leave', 'done'].includes(command)) {
+    const task = tasks.find((t) => t.id === id) ?? fail(`There is no task ${id}.`);
+    if (command === 'show') return show(task);
+    const file = join(folder, task.file);
+    let text = readFileSync(file, 'utf8');
+    if (command === 'take') {
+      const by = option('--by');
+      if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
+      const waits = waitsFor(task, tasks);
+      if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
+      if (task.status === 'taken' && task.by !== by && silentFor(task).hours < 12)
+        fail(`${id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After 12 silent hours it is free.`);
+      text = change(text, { status: 'taken', by, since: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      if (!text.includes(STANDS)) text = `${text.trimEnd()}\n\n${STANDS}\nJust started.\n`;
+    } else text = change(text, { status: command === 'done' ? 'done' : 'open', by: undefined, since: undefined });
+    writeFileSync(file, text);
+    console.log(`tasks/${task.file} changed. Now: git add -A tasks && git commit -m "${id}: ${command}" && git push`);
+    return;
+  }
+
   const highest = option('--tier');
   const area = option('--area');
-  for (const tier of TIERS) {
-    if (highest && (tier === 'human' ? highest !== 'human' : TIERS.indexOf(tier) > TIERS.indexOf(highest))) continue;
-    const rows = tasks.filter((t) => t.tier === tier && t.status !== 'done' && (!area || t.area === area));
+  const mayDo = (t) =>
+    !highest || (t.tier === 'human' ? highest === 'human' : TIERS.indexOf(t.tier) <= TIERS.indexOf(highest));
+  for (const phase of PHASES) {
+    const rows = tasks.filter(
+      (t) => t.phase === phase && t.status !== 'done' && mayDo(t) && (!area || t.area === area),
+    );
     if (!rows.length) continue;
-    console.log(`\n${tier.toUpperCase()}`);
+    console.log(`\nPHASE ${phase}`);
     for (const t of rows) {
-      const waits = (t.needs ?? []).filter((n) => byId.get(n)?.status !== 'done');
-      const note = t.status === 'taken' ? ' (taken)' : waits.length ? ` (waits for ${waits.join(', ')})` : '';
-      console.log(`  ${t.id}  ${t.size}  ${String(t.area).padEnd(11)}  ${t.title}${note}`);
+      const waits = waitsFor(t, tasks);
+      const note = t.status === 'taken' ? ` (${t.by})` : waits.length ? ` (waits for ${waits.join(', ')})` : '';
+      console.log(`  ${t.id}  ${t.tier.padEnd(6)} ${t.size}  ${t.area.padEnd(11)}  ${t.title}${note}`);
     }
   }
   const done = tasks.filter((t) => t.status === 'done').length;
   console.log(`\n${tasks.length - done} open, ${done} done. Details: npm run tasks -- show <id>`);
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

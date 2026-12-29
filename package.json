@@ -9,6 +9,9 @@
     "type": "git",
     "url": "https://github.com/sgermosen/PocketDex.git"
   },
+  "config": {
+    "branch": "claude/hopeful-lamport-b1xenn"
+  },
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -37,13 +40,14 @@
     "e2e": "playwright test -c e2e/playwright.config.ts --trace off",
     "content:check": "tsx tools/content-check.ts",
     "simulate": "tsx tools/simulate.ts",
+    "status": "node tools/status.mjs",
     "tasks": "node tools/tasks.mjs",
     "album": "tsx tools/album-page/build.ts",
     "legal": "node tools/legal-texts.mjs",
     "licences": "node tools/licences.mjs",
     "store:check": "tsx docs/store/check.ts",
     "privacy:check": "node apps/mobile/scripts/check-privacy.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run content:check"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run content:check && npm run tasks -- check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

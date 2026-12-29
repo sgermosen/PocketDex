@@ -1,6 +1,7 @@
 ---
 id: T-003
 title: Create the store accounts and products
+phase: 4
 tier: human
 size: L
 area: ops

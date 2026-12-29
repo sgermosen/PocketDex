@@ -1,6 +1,7 @@
 ---
 id: T-012
 title: Translate Backyard Wilds into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

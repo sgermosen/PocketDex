@@ -1,6 +1,7 @@
 ---
 id: T-014
 title: Translate Crumb Kingdom into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

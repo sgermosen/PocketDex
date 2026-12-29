@@ -1,12 +1,19 @@
 # Backlog
 
-One file per task, so that several people or agents can work at the same time. Every file can be understood **without** the rest of the project.
+**The only list of what is left to do, and of who does it.** One file per task, so that several people, agents and accounts can work at the same time. Every file can be understood
+**without** the rest of the project and without the conversation in which it was written.
 
 ```bash
-npm run tasks                     # everything that is open, by tier
-npm run tasks -- next haiku       # the next free task for this tier, with full text
-npm run tasks -- check            # validates the files
+npm run tasks                                  # everything that is open, most urgent first
+npm run tasks -- next [haiku]                  # the next free task (for this tier), with full text
+npm run tasks -- take T-030 --by 2026-12-29-a  # it is yours; the name is your page in docs/journal
+npm run tasks -- leave T-030                   # you stop before it is finished
+npm run tasks -- done T-030
+npm run tasks -- check                         # validates the files
 ```
+
+`take`, `leave` and `done` only change the file. **Commit and push at once:** what is not on GitHub is invisible for the others. If the push is refused, pull first: perhaps somebody
+was quicker.
 
 ## Tiers: who may take it
 
@@ -22,10 +29,13 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 
 ## How to work on a task
 
-1. Set `status: taken` in the front matter. Branch `task/<id>`.
+1. `take` it and push. Everybody works on the shared branch, see [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped); contributors from outside use a branch and a pull request.
 2. Read `AGENTS.md`, the task, and only the files that the task names.
-3. Do it. Run the `verify` command and `npm run check`.
-4. Set `status: done`. Pull request title: `<id> <title>`.
+3. Do it. Push every step that works. Keep *Where it stands* true while you work: you may be cut off at any moment.
+4. Run the `verify` command and `npm run check`. Then `done` and push.
+
+**Where it stands** is the section that makes a task transferable. Four things: what works already, what is missing, why it is not finished, the very next step.
+A task that is `taken` but silent for 12 hours belongs to whoever takes it next.
 
 ## Format
 
@@ -33,6 +43,7 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 ---
 id: T-000
 title: Short sentence with a verb
+phase: 1
 tier: local
 size: S
 area: content
@@ -50,6 +61,9 @@ Why, in two sentences.
 
 ## Done when
 - [ ] Things that can be checked.
+
+## Where it stands
+Only while somebody works on it, or after somebody had to stop.
 ```
 
-`size`: S = up to an hour, M = half a day, L = one to three days for a person. New files in `files` get the suffix ` (new)`.
+`phase`: when it is needed, see [MASTER_PLAN, section 7](../docs/MASTER_PLAN.md#7-phases). Tasks are done in the order of phase and number. `size`: S = up to an hour, M = half a day, L = one to three days for a person. New files in `files` get the suffix ` (new)`.

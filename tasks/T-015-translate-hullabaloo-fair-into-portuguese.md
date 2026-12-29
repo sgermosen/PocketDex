@@ -1,6 +1,7 @@
 ---
 id: T-015
 title: Translate Hullabaloo Fair into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

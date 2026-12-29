@@ -1,6 +1,7 @@
 ---
 id: T-013
 title: Translate Puddle Harbor into Portuguese
+phase: 5
 tier: local
 size: S
 area: translation

@@ -63,6 +63,8 @@ not having it. People who fake their GPS are ignored on purpose. Details: [SECUR
 - **Everything runs without accounts.** `npm run dev` starts server, console and app harness with sandbox payments and a synthetic map.
 - **Every change is proven** by `npm run check`, `npm run e2e` and `npm run simulate`; the native apps are built in CI.
 - **Backlog by difficulty.** [`tasks/`](../tasks/README.md): `local` (small local model), `haiku`, `sonnet`, `opus`, `human`.
+- **Anybody can continue.** All accounts and agents share one branch. `npm run status` measures what is there, `tasks/` says what is left and who has it, [`journal/`](journal/README.md) says why.
+  The rules are in [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped).
 
 ## 7. Phases
 
@@ -83,13 +85,18 @@ sender, legal operator name, trademark search by a lawyer, real-phone tests with
 
 ## 9. Status
 
-See the table at the end of this file. It is updated with every larger change.
+Counted by `npm run status -- --write` from the contracts and the code. Without `--write` the same command prints it fresh, together with the open tasks; `--details` names what is missing.
 
 <!-- status:start -->
-| Part | State |
-|---|---|
-| Research, story, rules, contracts | done |
-| Rules engine | done, tests growing |
-| Globe 1, festival 1, items, quests, cosmetics | done |
-| Everything else | in progress |
+| Part | There | Planned | |
+|---|---|---|---|
+| Screens of the app | 0 | 37 | 0 % |
+| Text files of the screens (English, then Spanish) | 2 | 25 | 8 % |
+| 3D scenes | 7 | 8 | 87 % |
+| Views in the real room (AR) | 0 | 3 | 0 % |
+| Routes of the server | 36 | 76 | 47 % |
+| Live line for family parties | 0 | 1 | 0 % |
+| 3D recipes of the creatures | 304 | 368 | 82 % |
+| 3D recipes of the scenery | 22 | 64 | 34 % |
+| Tasks | 0 | 14 | 0 in work |
 <!-- status:end -->
