@@ -20,7 +20,7 @@ function ManyFriends({ params }: { params: { first: string } }) {
         renderItem={({ item }) => (
           <Card style={styles.friend}>
             <Portrait species={friends[item % friends.length]!} size={64} bare />
-            <Words kind="strong">{`Friend number ${item}`}</Words>
+            <Words kind="strong">Friend number {item}</Words>
           </Card>
         )}
         testID="many-friends"

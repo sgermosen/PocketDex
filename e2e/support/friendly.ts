@@ -66,9 +66,11 @@ export const complaints = (page: Page): Promise<string[]> =>
         found.push(`"${short(name)}" sticks out of the screen`);
       touchables.push({ name, box, element });
     }
+    /** The dark ground behind a sheet closes it, wherever it is touched. */
+    const ground = ({ box }: { box: DOMRect }) => box.width >= width && box.height >= innerHeight;
     for (const [i, a] of touchables.entries())
       for (const b of touchables.slice(i + 1)) {
-        if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
+        if (a.element.contains(b.element) || b.element.contains(a.element) || ground(a) || ground(b)) continue;
         const wide = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
         const high = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
         const smaller = Math.min(a.box.width * a.box.height, b.box.width * b.box.height);

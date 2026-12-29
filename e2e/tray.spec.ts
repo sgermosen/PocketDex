@@ -24,11 +24,15 @@ for (const size of ['phone', 'small', 'tablet'] as const)
     // the list gets what is left below the handle and the title, and ends at the lower edge
     expect(box.height).toBeGreaterThan(height * 0.6);
     expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(height);
-    const last = game.text('Friend number 300');
-    await expect(async () => {
-      await list.evaluate((one) => one.scrollTo(0, one.scrollHeight));
-      await expect(last).toBeInViewport({ timeout: 200 });
-    }).toPass({ intervals: [20], timeout: 30_000 });
+    // rows are made while somebody scrolls
+    await list.evaluate(async (one) => {
+      for (let i = 0; i < 500 && !one.textContent?.includes('Friend number 300'); i++) {
+        one.scrollTo(0, one.scrollHeight);
+        await new Promise((done) => setTimeout(done, 30));
+      }
+      one.scrollTo(0, one.scrollHeight);
+    });
+    await expect(game.text('Friend number 300')).toBeInViewport({ ratio: 1 });
     await game.picture('tall-end', { languages: ['en'] });
   });
 
@@ -45,6 +49,7 @@ test('a tray closes with its handle and with every way back, and its screen is s
 
   await game.tap('A tray, always tall');
   await expect(tray).toBeVisible();
+  await game.settled();
   const handle = (await tray.getByRole('button', { name: 'Close' }).nth(1).boundingBox())!;
   const x = handle.x + handle.width / 2;
   await game.page.mouse.move(x, handle.y + 20);
