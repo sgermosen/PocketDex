@@ -37,10 +37,25 @@ test('wins the very last Cheer-Off, and can stand behind it', async ({ game }) =
   await goToStage(game, 'dl-12', { ready: true });
   await winCheerOff(game, 'dl-12');
   const last = (await game.state()).player;
-  expect(last.realms['deep-library'] ?? last.realms[last.realm]).toMatchObject({ stage: 11, cleared: false });
+  expect(last.realms[last.realm]).toMatchObject({ stage: 11, cleared: false });
   expect(last.personal.some(({ stageId }) => stageId === 'dl-12')).toBe(true);
 
   await goToStage(game, 'dl-12', { done: true });
   const { realms } = (await game.state()).player;
   expect(Object.values(realms).every(({ cleared }) => cleared)).toBe(true);
 });
+
+for (const width of [390, 320])
+  test(`goals and rewards are understood without reading, ${width} points wide`, async ({ game, page }) => {
+    // the whole list in one picture
+    await page.setViewportSize({ width, height: 2_200 });
+    await game.open();
+    await game.do((g) => g.nav.push('gallery', { page: 'pieces' }));
+    const title = game.text('Goals and rewards');
+    await title.evaluate((one) => one.scrollIntoView({ block: 'start' }));
+    // a row is one thing for a screen reader: what to do, how far it is, and that it is done
+    await expect(page.getByLabel('Help 2 Brumigos. 2 of 2. Done')).toBeVisible();
+    await expect(page.getByLabel(/^Walk 800\sm\. 450\sm of 800\sm$/)).toBeVisible();
+    await expect(page.getByLabel('Somebody is waiting for you')).toBeVisible();
+    await game.picture(`goals-${width}`);
+  });
