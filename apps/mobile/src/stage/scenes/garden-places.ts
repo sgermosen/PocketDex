@@ -1,9 +1,9 @@
 /** Where everybody and everything stands in the garden. Metres: x to the right, z towards the viewer. Pure. */
-import { hash32 } from '@game/core';
+import { hash01 } from '@game/core';
 import type { Pose2 } from '../actors/pilot.ts';
 
 /** 0 up to 1, always the same for the same words. */
-const luck = (...words: Array<string | number>): number => hash32('garden', ...words) / 2 ** 32;
+const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
 
 /** Pots stand in front, one to four of them, side by side in the middle. */
 export const POT = { z: 2.05, apart: 0.95, rim: 0.55 } as const;

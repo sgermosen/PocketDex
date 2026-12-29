@@ -90,6 +90,17 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started: beats 1 to 5 and 7 first, beat 6 last.
+**Works:** `nav/first.ts` with its test and in `App.tsx` · `features/welcome/beats.ts` (which beat, one beat back) and `rehearsal.ts` (three feelings, three charms) with their tests · all words in both languages (`onboarding.ts`) ·
+`LookPicker` in the UI kit (`ui/game/look.ts` = what can be chosen and what the dice do, `ui/icons/look.ts` = the six small pictures).
 
-- Taken by hand although T-033 is not `done`: its pieces in `src/meet/` are built at the same moment, only beat 6 needs them.
+**Missing:** the seven beats themselves, the entry in `features/index.ts`, `e2e/welcome.spec.ts`, the pictures.
+
+**Next step:** `WelcomeScreen.tsx` and the beats 1 to 5 and 7, one file each, then beat 6.
+
+Decisions:
+- Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.
+- The dice of the look always change something that can be seen, and **never roll into or out of a headscarf or a bald head**: these can have a reason that is nobody's business. Body, skin and helpers are not rolled either (task).
+- The tabs of the picker show the present choice (own skin, own hair, own colour), each choice is the keeper itself with that one thing changed. So it works without reading.
+- In the first question of beat 6 no feeling stands beside one that looks almost the same (shy and scared, sleepy and gloomy ...): the first answer of a small child should be right.
+- The body starts with the age (4 to 6 small, 18 or older tall) as long as nobody has changed anything: a first picture that already looks like the child.
+- Going back from beat 2 shows Wick awake. Nobody has to wake the light twice.
