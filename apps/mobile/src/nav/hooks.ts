@@ -2,6 +2,7 @@ import type { MusicId } from '@game/sound-factory/ids';
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
 import type { ScreenId } from '../contracts/nav.ts';
+import { awake } from './bright.ts';
 import type { LeaveGuard } from './create.ts';
 import { HOME, hidesStage } from './create.ts';
 import { jukebox } from './music.ts';
@@ -46,4 +47,13 @@ export function useMusic(id: MusicId | null, wonder = 0): void {
   }, [id]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another piece of music starts without the second layer
   useEffect(() => wish.current?.wonder(wonder), [wonder, id]);
+}
+
+/** The phone stays bright as long as this screen is seen. For every screen where people look without touching. */
+export function useAwake(on = true): void {
+  useEffect(() => {
+    if (!on) return;
+    const wish = awake.wish();
+    return () => wish.end();
+  }, [on]);
 }

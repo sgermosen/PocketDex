@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { measure } from '../measure.mjs';
 import { journal, table } from '../status.mjs';
-import { change, free, gaps, parse, problems, readTasks, silentFor } from '../tasks.mjs';
+import { change, free, gaps, mayBeTakenOver, parse, problems, readTasks, silentFor } from '../tasks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const small = mkdtempSync(join(tmpdir(), 'handover-'));
@@ -82,6 +82,19 @@ describe('a task', () => {
     const now = Date.parse('2026-12-31T21:40:00Z');
     const task = { file: 'T-999-never-committed.md', since: '2026-12-29 21:40' };
     expect(silentFor(task, now)).toEqual({ hours: 48, text: '2 days' });
+  });
+
+  it('belongs to whoever takes it next when its owner was cut off two hours ago', () => {
+    const task = { file: 'T-999-never-committed.md', since: '2026-12-29 21:40' };
+    expect(mayBeTakenOver(task, Date.parse('2026-12-29T23:30:00Z'))).toBe(false);
+    expect(mayBeTakenOver(task, Date.parse('2026-12-29T23:41:00Z'))).toBe(true);
+  });
+
+  it('is not silent while its files are changed, even if nobody writes into the task itself', () => {
+    const task = { id: 'T-1', file: 'T-999-never-committed.md', since: '2026-01-01 00:00', files: ['AGENTS.md'] };
+    const at = (tasks: never[]) => silentFor(task, Date.parse('2100-01-01T00:00:00Z'), tasks).hours;
+    // the same file in another task proves nothing: the change may have been for that one
+    expect(at([task] as never[])).toBeLessThan(at([task, { id: 'T-2', files: ['AGENTS.md'] }] as never[]));
   });
 });
 

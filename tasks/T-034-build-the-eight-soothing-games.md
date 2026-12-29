@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new)]
 verify: npx vitest run --project mobile test/games && npm run e2e -- games
@@ -93,3 +95,6 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

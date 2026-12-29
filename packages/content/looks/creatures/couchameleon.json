@@ -27,7 +27,8 @@
       "id": "scroll", "at": [-0.68, 0.56, 0.02], "move": ["sway", 4, 0.4],
       "parts": [{ "use": "roll", "at": [0, 0, 0], "R": 0.24, "r": 0.075, "turns": 1.9, "wide": 3.6, "end": -70, "wind": -1, "cone": 0.06, "c": ["b", "a", 0.1, 0.8], "bands": [[0.14, 0.2, "c"], [0.32, 0.38, "c"], [0.5, 0.56, "c"], [0.68, 0.74, "c"], [0.86, 0.92, "c"]] }]
     },
-    { "use": "eyestalk", "h": 0, "r": 0.165, "gap": 0.42, "c": "b", "ball": "b+8" },
+    { "id": "bumpR", "shape": "ball", "r": 0.165, "at": [0.61, 1.1, 0.28], "c": ["b", "b+8"] },
+    { "id": "bumpL", "shape": "ball", "r": 0.165, "at": [0.19, 1.1, 0.28], "c": ["b", "b+8"] },
     {
       "id": "tongue", "shape": "tube", "chain": 2, "wave": ["sway", 6, 0.6],
       "path": [[0.36, 0.63, 0.45], [0.34, 0.6, 0.56], [0.27, 0.56, 0.66], [0.17, 0.6, 0.72], [0.1, 0.7, 0.72]], "r": [0.05, 0.04, 0.038, 0.045, 0.075], "c": "t", "mat": "gloss"
@@ -46,7 +47,7 @@
     { "id": "footB", "mirror": true, "bone": "body", "at": [0.42, 0, -0.24], "parts": [{ "shape": "lathe", "prof": [[0, 0], [0.06, 0, 0.02], [0.07, 0.05, 0.03], [0.05, 0.09, 0.02], [0.085, 0.16, 0.02], [0, 0.18]], "c": "w", "mat": "wood" }] }
   ],
   "face": {
-    "on": ["eyestalk", "body"], "x": 0.4, "eye": { "kind": "stern", "size": 0.115, "ink": "#2e1c1c", "glow": "#f2a03c" }, "mouth": "flat", "happy": "laugh",
+    "on": ["bump", "body"], "x": 0.4, "gap": 0.42, "eye": { "kind": "stern", "size": 0.115, "ink": "#2e1c1c", "glow": "#f2a03c" }, "mouth": "flat", "happy": "laugh",
     "mouthY": -0.33, "mouthSize": 0.17, "blush": "#ff9a80", "blushX": 0.26, "blushY": -0.24
   },
   "pose": { "head": [0, 0, 0] }

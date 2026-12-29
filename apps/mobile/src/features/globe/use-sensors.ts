@@ -2,7 +2,6 @@ import type { WalkMode } from '@game/core';
 import { WALK_MODES } from '@game/core';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
-import { services } from '../../services/index.ts';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
 
 const MODE = 'ui:mode';
@@ -44,7 +43,4 @@ export function useSensors(walking: boolean, mode: WalkMode): void {
     });
     return () => watching.remove();
   }, [walking, mode, streets]);
-
-  // while they walk nobody touches the phone, and in the dark some phones stop counting steps
-  useEffect(() => services.device.keepAwake(walking), [walking]);
 }

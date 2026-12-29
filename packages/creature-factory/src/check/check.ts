@@ -1,4 +1,4 @@
-import { Assembly, TRIANGLES } from '../assemble.ts';
+import { Assembly, assembleWithin, type Piece, TRIANGLES } from '../assemble.ts';
 import { facePatches } from '../bake/face.ts';
 import { inherit } from '../look/inherit.ts';
 import type { Kind, Look } from '../look/types.ts';
@@ -29,6 +29,10 @@ export interface Examination {
 const SKETCH = 0.6;
 const TOO_SIMILAR = 0.93;
 
+/** Limits of a finished model, with all eight expressions of a creature. */
+const MOST_TRIANGLES = 12_000;
+const MANY_TRIANGLES: Record<Kind, number> = { creatures: 10_000, props: 4_500, avatar: 3_500 };
+
 /** Everything a recipe can be told without a browser. Never throws. */
 export function examineLook(json: unknown, id: string, options: CheckOptions = {}): Examination {
   const { kind = 'creatures', find, tint, others } = options;
@@ -51,7 +55,11 @@ export function examineLook(json: unknown, id: string, options: CheckOptions = {
   if (problems.some((p) => p.level === 'error')) return { problems };
   try {
     const assembly = new Assembly(look, SKETCH);
-    problems.push(...inspect(assembly, facePatches(assembly, makePalette(look.pal))), ...budgets(assembly, kind));
+    problems.push(
+      ...inspect(assembly, facePatches(assembly, makePalette(look.pal))),
+      ...budgets(assembly, kind),
+      ...finished(look, kind),
+    );
     if (tint) problems.push(...colours(look, tint));
     const outline = silhouette(assembly);
     if (others) problems.push(...twins(id, outline, others));
@@ -102,6 +110,33 @@ function budgets(assembly: Assembly, kind: Kind): Problem[] {
     problems.push(warning('the eyes are tiny: on a phone the face cannot be read'));
   }
   return problems;
+}
+
+/** What only the finished model shows: bones that do not exist, colours that the kit has made, all triangles. */
+function finished(look: Look, kind: Kind): Problem[] {
+  const assembly = assembleWithin(look, TRIANGLES[kind]);
+  const color = makePalette(look.pal);
+  const { indexOf } = buildSkeleton(assembly);
+  const found = new Set<string>();
+  const attempt = ({ group, name }: Piece, work: () => unknown): void => {
+    try {
+      work();
+    } catch (problem) {
+      found.add(`${group ?? name}: ${(problem as Error).message}`);
+    }
+  };
+  for (const piece of assembly.pieces) {
+    const { bone, spec } = piece;
+    const { c, side, bands = [], paint = [] } = spec;
+    if (bone) attempt(piece, () => indexOf(bone));
+    for (const ref of [c, side, ...bands.map((band) => band[2]), ...paint.flatMap((p) => [p.c, p.cs])].flat())
+      if (typeof ref === 'string') attempt(piece, () => color(ref));
+  }
+  if (found.size) return [...found].map(error);
+  const face = facePatches(assembly, color).reduce((sum, { patch }) => sum + patch.triangles, 0);
+  const triangles = assembly.triangles + face * (kind === 'creatures' ? 8 : 1);
+  if (triangles > MOST_TRIANGLES) return [error(`${triangles} triangles: ${MOST_TRIANGLES} is the limit`)];
+  return triangles > MANY_TRIANGLES[kind] ? [warning(`${triangles} triangles are many: fewer small parts`)] : [];
 }
 
 /** Nameless joints are called after the part that they move. */

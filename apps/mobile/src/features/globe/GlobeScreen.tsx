@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import type { StageTap } from '../../contracts/stage.ts';
 import { SunsetWash } from '../../fx/index.ts';
-import { nav, useInFront, useMusic } from '../../nav/index.ts';
+import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { OnStage, useStageApi } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
@@ -42,6 +42,8 @@ export function GlobeScreen() {
   const moment = momentOf(outing);
   const { mode, modes, choose } = useWay();
   useSensors(outing !== null, mode);
+  // while they walk nobody touches the phone, and in the dark some phones stop counting steps
+  useAwake(outing !== null);
 
   const near = useWorld((w) => w.near);
   const wells = useWorld((w) => w.wells);

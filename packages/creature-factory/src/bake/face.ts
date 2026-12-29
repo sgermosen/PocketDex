@@ -58,8 +58,9 @@ const GLOW = '#c98a5a';
 const EYE_PIXELS = 148;
 const MOUTH_PIXELS = 100;
 /** Every expression has a mesh of its own, so these grids count eight times. */
-const EYE_CELLS = 6;
-const MOUTH_CELLS = 4;
+const CELLS = { eye: 6, mouth: 4 };
+/** Faces on hats, bags and small companions are small themselves. */
+const CELLS_OF_SMALL_FACES = { eye: 4, mouth: 3 };
 const MIRRORED: readonly EyeFrame[] = ['closed', 'happy'];
 
 interface Job {
@@ -129,7 +130,9 @@ type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean; role?: 
 /** Eyes sit at x = +-gap/2 and are projected onto the skin, then lifted into shallow glass domes. */
 function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet: Sheet, names: readonly Expression[]) {
   const ids = [face.on ?? 'body'].flat();
-  const fit = face === assembly.look.face ? assembly.fit : assembly.fitOf(face);
+  const main = face === assembly.look.face;
+  const cells = main ? CELLS : CELLS_OF_SMALL_FACES;
+  const fit = main ? assembly.fit : assembly.fitOf(face);
   const { eyesApart } = fit;
   const eyeHosts = eyesApart ? ids.slice(0, 1) : ids;
   const skinHosts = eyesApart ? (ids.length > 1 ? ids.slice(1) : ['body']) : ids;
@@ -170,7 +173,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       roll: (given.roll ?? 0) * side,
       dome: (given.dome ?? 0.16) * size,
       lift: 0.006,
-      res: EYE_CELLS,
+      res: cells.eye,
       hug: given.hug,
     }),
   }));
@@ -183,7 +186,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
           h: mouthSize * 2,
           roll: face.mouthRoll ?? 0,
           lift: 0.007,
-          res: MOUTH_CELLS,
+          res: cells.mouth,
           hug: 0.9,
         });
   const faces = new Map(

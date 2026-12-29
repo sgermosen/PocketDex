@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: translation
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: []
 files: [packages/core/src/nicknames.ts, packages/i18n/src/nicknames.ts (new), packages/i18n/src/translator.ts, packages/i18n/src/en/harness.ts, packages/i18n/src/es/harness.ts, packages/i18n/test/nicknames.test.ts (new), apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/debug/SandboxSheet.tsx, apps/server/src/mail/templates.ts, apps/server/test/adapters/mail.test.ts, apps/server/package.json, package-lock.json, docs/guides/TRANSLATE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project i18n && npx vitest run --project server adapters/mail && npm run typecheck
@@ -71,3 +73,6 @@ sends the translated name.
 - [ ] `texts/harness` is no longer in `npm run status -- --details`, and the payment sheet was looked at in both languages. It opens in the console of `npm run dev` with
       `void __game.services.store.buy({ orderId: 'x', productId: 'family_outfit_dragon', provider: 'sandbox' })`
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

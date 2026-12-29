@@ -1,7 +1,11 @@
-/** Player names come from word lists, so nobody can share personal data or write to a stranger. */
+/**
+ * Player names come from word lists, so nobody can share personal data or write to a stranger. The English pair is
+ * what is stored and sent; every reader sees it in their own language (`nickname` of the translator in @game/i18n).
+ */
 import { Rng } from './rng.ts';
 
-const FIRST = [
+/** Names in saves are checked against these lists: words may be added, but none may change or go away. */
+export const NICKNAME_FIRST = [
   'Little',
   'Brave',
   'Sunny',
@@ -43,7 +47,7 @@ const FIRST = [
   'Toasty',
   'Crunchy',
 ] as const;
-const SECOND = [
+export const NICKNAME_SECOND = [
   'Lantern',
   'Acorn',
   'Comet',
@@ -85,11 +89,13 @@ const SECOND = [
   'Tortoise',
   'Radish',
 ] as const;
+export type NicknameFirst = (typeof NICKNAME_FIRST)[number];
+export type NicknameSecond = (typeof NICKNAME_SECOND)[number];
 
 /** 1600 combinations; players only need to recognise their own family. */
 export function nickname(seed: number): string {
   const rng = new Rng(seed);
-  return `${rng.pick(FIRST)} ${rng.pick(SECOND)}`;
+  return `${rng.pick(NICKNAME_FIRST)} ${rng.pick(NICKNAME_SECOND)}`;
 }
 
 export function isNickname(text: unknown): text is string {
@@ -97,8 +103,8 @@ export function isNickname(text: unknown): text is string {
   const [a, b, ...rest] = text.split(' ');
   return (
     rest.length === 0 &&
-    (FIRST as readonly string[]).includes(a ?? '') &&
-    (SECOND as readonly string[]).includes(b ?? '')
+    (NICKNAME_FIRST as readonly string[]).includes(a ?? '') &&
+    (NICKNAME_SECOND as readonly string[]).includes(b ?? '')
   );
 }
 

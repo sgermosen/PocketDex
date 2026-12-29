@@ -6,6 +6,7 @@ import type { Formats } from './format.ts';
 import { createFormats } from './format.ts';
 import type { Locale } from './locale.ts';
 import { cleanTag, languageOf } from './locale.ts';
+import { nicknameIn } from './nicknames.ts';
 import { pluralRule } from './plural.ts';
 import type { Leaf, Plural, TextArgs, TextKey } from './types.ts';
 
@@ -17,6 +18,8 @@ export interface Translator extends Formats {
   readonly language: Locale;
   /** For keys that are put together at run time from data. */
   has(key: string): key is TextKey;
+  /** The name of a player or a family. Never for the name of a Brumigo, which somebody has typed. */
+  nickname(name: string): string;
 }
 
 export const isPlural = (value: unknown): value is Plural =>
@@ -73,6 +76,7 @@ export function createTranslator(locale: string): Translator {
     locale: tag,
     language,
     has: (key: string): key is TextKey => source.has(key),
+    nickname: (name: string): string => nicknameIn(language, name),
   }) as Translator;
   translators.set(tag, t);
   return t;

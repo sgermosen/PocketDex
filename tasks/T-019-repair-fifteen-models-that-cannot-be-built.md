@@ -5,8 +5,10 @@ phase: 1
 tier: sonnet
 size: L
 area: art
-status: open
-needs: [T-095]
+status: taken
+since: 2026-12-29 23:03
+by: 2026-12-29-a
+needs: []
 files: [packages/content/looks/creatures/allofuss.json, packages/content/looks/creatures/borrowatt.json, packages/content/looks/creatures/brrmuda.json, packages/content/looks/creatures/dandelawn.json, packages/content/looks/creatures/everybodear.json, packages/content/looks/creatures/jamboreep.json, packages/content/looks/creatures/lampadour.json, packages/content/looks/creatures/mossquire.json, packages/content/looks/creatures/packodile.json, packages/content/looks/creatures/promisunday.json, packages/content/looks/creatures/toastuvius.json, packages/content/looks/creatures/waitingale.json, packages/content/looks/creatures/whatiffin.json, packages/content/looks/props/washing-line-bridge.json, packages/content/looks/props/well-echo-attic.json]
 verify: npm run assets:creatures
 ---

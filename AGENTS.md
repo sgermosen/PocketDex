@@ -22,7 +22,7 @@ node tools/status.mjs   # what is there, who works on what, what comes next; wor
 | **You work** | Push whenever something works, at the latest after an hour. Write a decision and its reason into your page **in the moment you make it**, never "at the end" |
 | **You go on to something else** | Task finished: `-- done`. Not finished: fill in *Where it stands* (what works, what is missing, why, the next step), then `-- leave` |
 | **You find something new to do** | A new file in `tasks/`. Knowledge that lives only in your head or your conversation is lost |
-| **A task is taken, but silent for 12 hours** | Its owner was cut off. Take it over; *Where it stands* and `git log -- <its files>` tell you how far it is |
+| **A task is taken, but silent for 2 hours** | Its owner was cut off (whoever works pushes every hour). `take` it over; *Where it stands* and `git log -- <its files>` tell you how far it is. If the owner of the project tells you that the other account has stopped, do not wait: `take T-030 --by <your page> --now` |
 
 **Sharing one branch:** `git pull --no-rebase` before you push; never force-push, never rewrite history. Only push what `npm run typecheck` accepts, because others build on it.
 What is not ready yet stays unreachable (a screen that is not in `features/index.ts`), not unpushed. Nobody changes files of a task that somebody else has taken.

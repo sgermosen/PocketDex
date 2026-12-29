@@ -22,8 +22,6 @@ export interface BuildOptions {
 }
 
 const MOST_BYTES = 500_000;
-const MOST_TRIANGLES = 12_000;
-const MANY_TRIANGLES: Record<Kind, number> = { creatures: 10_000, props: 4_500, avatar: 3_500 };
 const PORTRAIT = 512;
 /** Somebody may stop a long build: what is finished is written down every few seconds. */
 const NOTE_MS = 10_000;
@@ -126,12 +124,6 @@ async function withPictures(entry: AssetEntry, look: Look, pool: PagePool): Prom
   };
 }
 
-function limits({ bytes, triangles, kind }: AssetEntry): Problem[] {
-  const problems: Problem[] = [];
-  const size = `${Math.round(bytes / 1000)} KB`;
-  if (bytes > MOST_BYTES) problems.push(error(`${size}: a model may have ${MOST_BYTES / 1000} KB`));
-  if (triangles > MOST_TRIANGLES) problems.push(error(`${triangles} triangles: ${MOST_TRIANGLES} is the limit`));
-  else if (triangles > MANY_TRIANGLES[kind])
-    problems.push(warning(`${triangles} triangles are many: fewer small parts`));
-  return problems;
-}
+/** Everything else about a finished model is known without building it, see `finished` in check.ts. */
+const limits = ({ bytes }: AssetEntry): Problem[] =>
+  bytes > MOST_BYTES ? [error(`${Math.round(bytes / 1000)} KB: a model may have ${MOST_BYTES / 1000} KB`)] : [];

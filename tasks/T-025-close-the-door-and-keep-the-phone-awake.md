@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: []
 files: [apps/mobile/src/nav/door.ts (new), apps/mobile/src/nav/awake.ts (new), apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/App.tsx, apps/mobile/src/state/device.ts, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/door.test.ts (new), apps/mobile/test/ui/awake.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/door ui/awake device && npm run typecheck
@@ -59,6 +61,19 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 
 ## Done when
 - [ ] The tests of step 8 are green, and `placeGlobe` works after six minutes and a second yes
-- [ ] No feature calls `services.device.keepAwake`
+- [x] No feature calls `services.device.keepAwake`
 - [ ] The door was tried in the browser with a page that is `grownUp: true`: `g.stores.device.setState({ parentUntil: g.services.clock.now() + 2_000 })`, answered with yes and with no, text typed before is still there after a yes
 - [ ] `npm run check` is green
+
+## Where it stands
+**Works:** `useAwake()` (steps 4 to 7). `nav/awake.ts` decides, `nav/bright.ts` is the one instance that talks to the phone (like `jukebox.ts` and `music.ts`), `useSignsOfLife` in `nav/Screens.tsx` counts steps
+and the way back into the app as a touch. `globe`, `handshake` and `campfire` use it. The other screens of step 6 do not exist yet: whoever builds them calls `useAwake()`, the guide says so.
+
+**Missing:** the door (steps 1 to 3).
+
+**Next step:** `apps/mobile/src/nav/door.ts` with its test.
+
+**Decided:**
+- A new wish counts as a touch: a screen opens because somebody is there. So a phone that went dark is bright again on the next screen.
+- Coming back from the background counts as a touch, too: unlocking is a sign of life, and the app does not see that touch.
+- The clock may jump (the server corrects it): the last touch is never in the future, or the light would burn for hours.

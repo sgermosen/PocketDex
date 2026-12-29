@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:03
+by: 2026-12-29-a
 needs: [T-021, T-047]
 files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new)]
 verify: npx vitest run --project mobile features/encounter test/meet && npm run e2e -- encounter
@@ -83,3 +85,8 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
 - [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started: first the three pieces in `src/meet/`, because the welcome (T-030) waits for them.
+
+- Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing.

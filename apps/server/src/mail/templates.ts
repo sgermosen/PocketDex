@@ -3,6 +3,7 @@
  * remote content, so opening a mail tells nobody anything.
  */
 import type { ApprovalKind } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../adapters.ts';
 import type { MailText, VerifyFacts } from './texts.ts';
@@ -23,9 +24,11 @@ export const verifyEmailMail = (
 export const resetPasswordMail = (who: Recipient, d: { link: string; minutes: number }): Mail =>
   build(who, wordsFor(who).resetPassword({ minutes: d.minutes }), d.link);
 
-/** nickname is the invented name of the child in the game. Without a link the mail only says where to look. */
-export const approvalMail = (who: Recipient, d: { nickname: string; kind: ApprovalKind; link?: string }): Mail =>
-  build(who, wordsFor(who).approval({ nickname: d.nickname, kind: d.kind }), d.link);
+/** nickname is the stored one, the parent reads it as the game shows it. Without a link the mail only says where to look. */
+export const approvalMail = (who: Recipient, d: { nickname: string; kind: ApprovalKind; link?: string }): Mail => {
+  const nickname = createTranslator(mailLanguage(who.locale)).nickname(d.nickname);
+  return build(who, wordsFor(who).approval({ nickname, kind: d.kind }), d.link);
+};
 
 /** deleteAfter: epoch milliseconds. */
 export const deletionMail = (who: Recipient, d: { deleteAfter: number; link?: string }): Mail => {

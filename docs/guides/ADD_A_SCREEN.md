@@ -131,7 +131,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, nav, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
+`import { askGrownUp, nav, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -142,6 +142,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button: `if (!(await askGrownUp())) return;` |
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
 | play the music of this screen | `useMusic('garden')`, `null` = no wish: the piece before plays on until somebody wishes another one |
+| keep the phone bright | `useAwake()`, `useAwake(playing)` on every screen where people look without touching: walk, encounter, story, a code to scan. Not on lists. After five quiet minutes the phone may sleep all the same |
 
 | In `index.ts` | Meaning |
 |---|---|
@@ -341,9 +342,11 @@ How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
 
 - `const t = useText();`, then `t('bag.title')`, `t('bag.inside', { count })`, `` t(`common.element.${species.element}`) ``. Outside of components `createTranslator(useDevice.getState().locale)` from `@game/i18n`.
   A text that depends on a number is an object with exactly `one` and `other`, and `{count}` is a number.
+- The name of a player or a family is stored in English and shown with `t.nickname(name)`: *Brave Lantern*, *Farol Valiente*. Send and compare only the stored one; sort by the one that is shown.
 - Numbers and units only with `t.number(v)`, `t.percent(share)`, `t.distance(metres)`, `t.minutes(n)`, `t.duration(ms)`, `t.time(minuteOfDay)`, `t.price(cents, currency)`, `t.date(day, 'short')`, `t.list(parts)`.
 - **Already in `common`:** `button.*` (ok back next close cancel notNow yes no done start continue tryAgain save change remove choose open show more skip help send accept decline settings home letsGo askGrownUp), `word.*`
-  (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast`, `count.*` (brumigos pages hearts stars buttons
+  (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast`, `because.<element>.first` and
+  `.second` (why a soft spot helps, in the order of `SOFT_SPOTS`), `grumble.<element>`, `count.*` (brumigos pages hearts stars buttons
   thread light wells minutes hours days outings metres kilometres players), `progress` ("{have} of {need}"), `timesItem`, `day.*`, `network.*`, `error.<GameErrorCode>`.
 - Buttons up to 18 letters, bubbles up to 140. Spanish is a quarter longer: neutral, "tú" and "ustedes", simple past, fixed words in [TRANSLATE.md](TRANSLATE.md). `npm run missing -w @game/i18n` lists the gaps.
 - Tests refuse words of fight, hurry and guilt, missing keys, other parameters and double spaces: `packages/i18n/test/texts.test.ts`. No streaks, no "only today", no "we missed you" ([ENGAGEMENT.md](../ENGAGEMENT.md)).
@@ -424,9 +427,7 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 | Helper | Task |
 |---|---|
 | `nav.tray`: a sheet that belongs to one screen, and sheets that are always tall · fields above the keyboard | T-028 · T-023 |
-| `useAwake()`: the phone stays bright · `t.nickname(name)`: names of people in the language of the reader | T-025 · T-026 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
-| `common.because.<element>.first`: why a soft spot helps | T-047 |
 | `GoalRow`, `Rewards`: goals and rewards as pictures. `goToStage`, `makeFriends`, `winCheerOff` for tests | T-054 |
 | `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
 | `openOutside(url)`, `shareFile`: a link or a file leaves the app · `LegalText`, `ScanWindow` | T-066 · T-069 |

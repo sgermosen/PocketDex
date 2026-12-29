@@ -6,8 +6,7 @@
   "parts": [
     { "id": "body", "shape": "slab", "out": "circle", "size": [0.94, 0.94], "depth": 0.1, "bevel": 0.03, "at": [0, 0.98, 0.08], "rot": [-5, 0, 0], "c": "c", "side": "c-8", "nu": 48,
       "paint": [{ "p": "rays", "c": "a-4", "n": 9, "w": 0.84, "r": [0.07, 0.395], "from": 10, "to": 370, "a": 1 }, { "p": "rays", "c": "a+24", "n": 9, "w": 0.5, "r": [0.16, 0.35], "from": 10, "to": 370, "a": 0.55 }] },
-    { "id": "peel", "shape": "ball", "at": [0, 0.98, 0.04], "rot": [-5, 0, 0], "r": [0.5, 0.5, 0.4], "c": "a-6", "mat": "vinyl", "paint": [{ "p": "dimples", "c": "a-6", "nu": 22, "nv": 12, "r": 0.02 }] },
-    { "id": "nub", "shape": "ball", "at": [0, 1.02, -0.37], "r": [0.08, 0.08, 0.07], "c": "a-14" },
+    { "id": "peel", "shape": "ball", "at": [0, 0.98, -0.12], "rot": [-5, 0, 0], "r": [0.49, 0.49, 0.2], "c": "a-6", "mat": "vinyl", "paint": [{ "p": "dimples", "c": "a-6", "nu": 22, "nv": 12, "r": 0.02 }] },
     { "id": "curlrim", "shape": "ring", "at": [0, 0.98, 0.1], "rot": [85, 0, 0], "R": 0.485, "r": 0.046, "asp": [1.25, 0.8], "flute": { "n": 11, "a": 0.22, "crest": true }, "deform": [["lump", 0.03, 4, 6]], "c": "d", "nu": 60 },
     { "id": "shelf", "bone": "ground", "shape": "slab", "out": "rect", "radius": 0.05, "size": [1.1, 0.52], "depth": 0.075, "bevel": 0.03, "at": [0, 0.43, 0.02], "rot": [-90, 0, 0], "c": "b", "side": "b+16", "mat": "jelly" },
     { "id": "bracket", "bone": "ground", "mirror": true, "at": [0.44, 0, 0], "parts": [

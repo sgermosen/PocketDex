@@ -69,7 +69,7 @@ export function buildSkeleton(assembly: Assembly, limit = MOST_JOINTS): Skeleton
   const indexOf = (name: string): number => {
     let at: string | undefined = name;
     while (at !== undefined && !place.has(at)) at = into.get(at);
-    if (at === undefined) throw new Error(`Unknown bone "${name}"`);
+    if (at === undefined) throw new Error(`Unknown bone "${name}": there are ${[...place.keys()].join(', ')}`);
     return place.get(at) as number;
   };
   const joints = bones.map((bone): Joint => {

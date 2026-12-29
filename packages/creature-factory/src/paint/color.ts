@@ -37,8 +37,9 @@ export function shade(c: Rgb, amount: number): Rgb {
   return [one(c[0], 0.012), one(c[1], -0.004), one(c[2], 0.016)];
 }
 
+/** Any number of shades may follow a colour ("b-12+30"): kit parts add their own to the one of the recipe. */
 const REFERENCE =
-  /^(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|[a-zA-Z_]+)(?:\*(#[0-9a-fA-F]{6}|[a-zA-Z_]+?)(\d+)?)?(?:([+-])(\d+))?$/;
+  /^(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|[a-zA-Z_]+)(?:\*(#[0-9a-fA-F]{6}|[a-zA-Z_]+?)(\d+)?)?((?:[+-]\d+)*)$/;
 
 export function makePalette(palette: Record<string, string>): ColorLookup {
   const known = new Map<string, Rgb>();
@@ -55,7 +56,7 @@ export function makePalette(palette: Record<string, string>): ColorLookup {
     if (!m) throw new Error(`Cannot read the colour "${ref}"`);
     let c = base(m[1]);
     if (m[2]) c = mix(c, base(m[2]), (m[3] ? Number(m[3]) : 50) / 100);
-    if (m[4]) c = shade(c, ((m[4] === '+' ? 1 : -1) * Number(m[5])) / 100);
+    for (const step of m[4].match(/[+-]\d+/g) ?? []) c = shade(c, Number(step) / 100);
     known.set(ref, c);
     return c;
   };

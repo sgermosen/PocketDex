@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sparkles } from '../../fx/index.ts';
-import { nav, useMusic } from '../../nav/index.ts';
+import { nav, useAwake, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -60,6 +60,7 @@ export function HandshakeScreen() {
 
   useStage({ kind: 'title', lit: awake !== null }, { covers });
   useMusic(null);
+  useAwake();
 
   const setOut = useCallback((together: boolean): void => {
     const { run, player } = useGame.getState();

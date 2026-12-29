@@ -19,6 +19,7 @@
     "@fastify/websocket": "11.3.8",
     "@game/content": "0.1.0",
     "@game/core": "0.1.0",
+    "@game/i18n": "0.1.0",
     "fastify": "5.12.10",
     "nodemailer": "11.1.0",
     "pg": "8.23.1",

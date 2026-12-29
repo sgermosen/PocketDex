@@ -78,6 +78,16 @@ describe('the words of our mails', () => {
     expect(all('es').deletion!.subject).toContain('7 de enero de 2027');
   });
 
+  it('call a child as the parent reads its name in the game', () => {
+    const asks = (locale: string): Mail =>
+      approvalMail({ to: 'a@example.com', locale }, { nickname: 'Brave Lantern', kind: 'purchase' });
+    for (const part of ['subject', 'text', 'html'] as const) {
+      expect(asks('es-MX')[part], part).toContain('Farol Valiente');
+      expect(asks('es-MX')[part], part).not.toContain('Brave Lantern');
+      expect(asks('en')[part], part).toContain('Brave Lantern');
+    }
+  });
+
   it('never let a name or a link change the mail', () => {
     const nickname = '<b onclick="x()">Eve & \'Bob\'</b>';
     const mail = approvalMail({ to: 'a@example.com' }, { nickname, kind: 'friend' });

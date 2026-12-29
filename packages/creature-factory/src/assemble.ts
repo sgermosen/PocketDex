@@ -446,6 +446,7 @@ interface RowSpec extends CopySpec {
 }
 
 /** Triangles of a finished model without its face. */
+const TRIANGLES_OF_A_FACE = 1000;
 export const TRIANGLES: Record<Kind, number> = { creatures: 7000, props: 3600, avatar: 2200 };
 
 /** Simple figures may be finer than normal. */
@@ -453,9 +454,10 @@ const RICH = 1.4;
 
 /**
  * Writers never count triangles: a busy design is simply built a little coarser until it fits. The search is
- * a handful of cheap geometry builds.
+ * a handful of cheap geometry builds. Every further face brings eight expressions of its own, so the body has to leave room for them.
  */
-export function assembleWithin(look: Look, budget: number): Assembly {
+export function assembleWithin(look: Look, wanted: number): Assembly {
+  const budget = wanted - TRIANGLES_OF_A_FACE * (look.faces?.length ?? 0);
   let quality = look.detail ?? RICH;
   let fits: Assembly | undefined;
   let over: Assembly | undefined;

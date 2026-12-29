@@ -11,8 +11,9 @@
 import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as outing } from './outing/index.ts';
+import { screens as story } from './story/index.ts';
 
-const FEATURES: readonly ScreenTable[] = [globe, outing];
+const FEATURES: readonly ScreenTable[] = [globe, outing, story];
 
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};

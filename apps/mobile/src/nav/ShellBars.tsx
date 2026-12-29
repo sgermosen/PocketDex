@@ -10,6 +10,7 @@ import { setHudThere } from '../ui/shell/flights.ts';
 import { Hud } from '../ui/shell/Hud.tsx';
 import type { TabId } from '../ui/shell/TabBar.tsx';
 import { TabBar } from '../ui/shell/TabBar.tsx';
+import { useText } from '../ui/text/useText.ts';
 import { glide } from '../ui/theme/motion.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import type { NavState } from './create.ts';
@@ -72,6 +73,7 @@ export function HudBar() {
   const behind = useBehindSheet();
   useTellFlights();
 
+  const t = useText();
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const level = useGame((g) => g.player.level);
   const xp = useGame((g) => g.player.xp);
@@ -85,7 +87,7 @@ export function HudBar() {
       aria-hidden={!shown || behind}
     >
       <Hud
-        name={nickname}
+        name={t.nickname(nickname)}
         avatar={avatar}
         level={level}
         levelShare={xp / xpToNext(level)}

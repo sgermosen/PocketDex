@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/test/stage/garden.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile stage/garden && npm run e2e -- stage -g garden
@@ -76,3 +78,6 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] Touching friend, pot, door and ground reports the right `StageTap` (unit test of the targets or e2e with `stage: true` and a click on the canvas)
 - [ ] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
+
+## Where it stands
+Just started.

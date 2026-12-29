@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useMusic } from '../../nav/index.ts';
+import { useAwake, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -25,6 +25,7 @@ export function CampfireScreen() {
   const recap = useRecap();
 
   useMusic(night ? null : 'campfire');
+  useAwake(!night);
   useEffect(() => {
     if (night) return;
     const fire = services.audio.loop('campfire-crackle', { volume: 0.5 });

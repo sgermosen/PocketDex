@@ -30,7 +30,7 @@ export type StageScene =
   | { kind: 'globe'; view: 'follow' | 'overview'; lookAt?: string }
   /** One creature face to face in the scenery of its globe. mist 1 = completely covered. */
   | { kind: 'encounter'; creature: StageCreature; mist: number; realm: RealmId; charm?: ElementId }
-  /** All friends in the garden with the dream pots. */
+  /** The friends in the garden, with the dream pots in front. focus = uid of a friend, or `pot-<id>`: the camera goes there. */
   | { kind: 'garden'; focus?: string }
   /** One thing on a small podium. Turn it with a finger. */
   | {
@@ -71,6 +71,8 @@ export type StageTap =
   /** The way to the next chapter. */
   | { on: 'gate' }
   | { on: 'pot'; id: number }
+  /** What stands behind the friends in the garden: Nana's stall, the coat stand, the photo spot. */
+  | { on: 'door'; to: 'shop' | 'wardrobe' | 'photo' }
   | { on: 'keeper' }
   | { on: 'ground'; pos: Vec2 };
 

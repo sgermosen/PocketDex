@@ -38,7 +38,7 @@ Add it to `realmModules` in [`realms/index.ts`](../../packages/content/src/realm
 |---|---|---|
 | 40 creatures | `looks/creatures/*.json`, see [ADD_A_CREATURE](ADD_A_CREATURE.md) | `haiku`, ten at a time |
 | 8 to 12 props (trees, houses, lamps of that world) | `looks/props/*.json` | `haiku` |
-| Music `<globe>` in four layers | `packages/sound-factory/src/songs/` | `sonnet` |
+| Music `<globe>` in four layers | `packages/sound-factory/src/music/` | `sonnet` |
 | Names and texts in other languages | `packages/i18n`, see [TRANSLATE](TRANSLATE.md) | `local` |
 
 ## 4. Prove it

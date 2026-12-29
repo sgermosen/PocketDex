@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: tools
-status: open
+status: taken
+since: 2026-12-29 23:03
+by: 2026-12-29-a
 needs: []
 files: [packages/creature-factory/src/node/check.ts (new), packages/creature-factory/src/node/card.ts (new), packages/creature-factory/test/card.test.ts (new), packages/creature-factory/src/page/product.ts (new), packages/creature-factory/test/check.test.ts, packages/creature-factory/src/cli.ts, packages/creature-factory/src/node/preview.ts, packages/creature-factory/src/node/examine.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/src/node/species.ts, packages/creature-factory/src/page/sheet.ts, packages/creature-factory/src/page/portrait.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/paint/color.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/rig/skeleton.ts, packages/creature-factory/src/look/words.ts, packages/creature-factory/STATUS.md, packages/creature-factory/package.json, packages/creature-factory/README.md, packages/content/looks/README.md, docs/guides/ADD_A_CREATURE.md, package.json]
 verify: npx vitest run --project creature-factory
@@ -116,3 +118,6 @@ that alone break ten of the fifteen recipes. **Do steps 1 and 2 first and push t
 - [ ] `npm run looks:check` finds the same errors as `npm run assets:creatures` (except the size of files), and `-- leakaboo` answers within two seconds the second time
 - [ ] The cards of `leakaboo`, `yadapack` (two faces) and `teacup-boat`, `--near leakaboo` and `--globe cozy-hollow` were looked at, and every cell shows what its title says
 - [ ] New tests for the checker and for the three planning functions; the guides are right; `git status` stays clean after a preview without `--out`
+
+## Where it stands
+Just started.

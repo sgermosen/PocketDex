@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { useStore } from 'zustand';
-import { useDevice } from '../state/index.ts';
+import { watchForeground } from '../state/foreground.ts';
+import { useDevice, useWorld } from '../state/index.ts';
 import { dismissQuestion } from '../ui/surfaces/Dialog.tsx';
+import { awake } from './bright.ts';
 import { codeFromLink } from './invite.ts';
 import { Layer } from './Layer.tsx';
 import { askGrownUp, moves, nav, navStore } from './nav.ts';
@@ -23,6 +25,22 @@ export function useSystemBack(): void {
     if (Platform.OS !== 'android') return;
     const listener = BackHandler.addEventListener('hardwareBackPress', () => dismissQuestion() || nav.systemBack());
     return () => listener.remove();
+  }, []);
+}
+
+/** Whoever walks does not touch the phone for a long time and is still there. App.tsx tells the touches. */
+export function useSignsOfLife(): void {
+  useEffect(() => {
+    const steps = useWorld.subscribe(({ moving }) => {
+      if (moving) awake.touched();
+    });
+    const back = watchForeground((inFront) => {
+      if (inFront) awake.touched();
+    });
+    return () => {
+      steps();
+      back();
+    };
   }, []);
 }
 

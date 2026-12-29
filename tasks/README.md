@@ -35,7 +35,8 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 4. Run the `verify` command and `npm run check`. Then `done` and push.
 
 **Where it stands** is the section that makes a task transferable. Four things: what works already, what is missing, why it is not finished, the very next step.
-A task that is `taken` but silent for 12 hours belongs to whoever takes it next.
+A task that is `taken` but silent for 2 hours belongs to whoever takes it next: whoever works pushes at least once an hour, so somebody was cut off. Nobody has to wait when the owner of
+the project says that the other account has stopped (`take … --now`).
 
 ## Format
 

@@ -25,6 +25,10 @@ export interface Vocabulary extends Readonly<Record<string, unknown>> {
   ageBand: Words<AgeBand>;
   slot: Words<CosmeticSlot>;
   effect: Words<'soft' | 'plain' | 'prickly'>;
+  /** Why the first and the second soft spot help, in the order of SOFT_SPOTS in @game/core. */
+  because: Readonly<Record<ElementId, Readonly<{ first: string; second: string }>>>;
+  /** Why it grumbles at the charm in GRUMBLES. */
+  grumble: Words<ElementId>;
   grade: Words<'nice' | 'great' | 'perfect'>;
   cast: Words<'wick' | 'nana' | 'hurry' | 'rushling' | 'narrator'>;
   error: Words<GameErrorCode>;

@@ -27,6 +27,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
+      # the tests of the two factories draw a creature in a browser and listen to a sound with ffmpeg
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm test
       - run: npm run content:check
       # what the next account needs in order to continue: who has which task, and how far it is

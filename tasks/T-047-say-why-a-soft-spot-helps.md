@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: S
 area: translation
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: []
 files: [packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/vocabulary.ts, packages/i18n/test/reasons.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project i18n
@@ -40,7 +42,7 @@ English. After this task every screen (album, encounter, Cheer-Off) can say them
    | Element | `because.first` | `because.second` | `grumble` |
    |---|---|---|---|
    | cozy | El chocolate caliente necesita un malvavisco. | No hay nada como el lado fresco de la almohada. | Los calcetines mojados son lo peor. |
-   | splash | Un baño sin barquito no tiene gracia. | A las velas pequeñas les encanta un poco de viento. | ¡El agua y la electricidad nunca se mezclan! |
+   | splash | Un baño sin barquito no tiene gracia. | A los veleritos les encanta un poquito de viento. | ¡El agua y la electricidad nunca se mezclan! |
    | bloom | A todas las flores les da sed. | Con el sol se estira y se estira. | ¿Pétalos helados? No, gracias. |
    | breeze | El viento lleva mucho tiempo esperando una cometa. | Le encanta soplar dientes de león. | Las paredes son muy maleducadas con el viento. |
    | pebble | Las piedras sueñan con dar saltos en un estanque. | Con un gorro de musgo, cualquier piedra se siente elegante. | La música muy alta hace temblar las rocas. |
@@ -63,6 +65,12 @@ English. After this task every screen (album, encounter, Cheer-Off) can say them
 - `common.effect` (`soft`, `plain`, `prickly`) is something else: one word for the result of a charm. It stays
 
 ## Done when
-- [ ] `npx vitest run --project i18n` and `npm run typecheck` are green
-- [ ] The new test turns red when one sentence in `chart.ts` or in `en/common.ts` is changed alone (try it once, then put it back)
+- [x] `npx vitest run --project i18n` and `npm run typecheck` are green
+- [x] The new test turns red when one sentence in `chart.ts` or in `en/common.ts` is changed alone (try it once, then put it back)
 - [ ] `npm run check` is green
+
+## Where it stands
+All of it is there: the 36 sentences in both languages, the types that ask for them, the test and the guide. What is missing is one `npm run check` over the whole tree, at the end of T-033.
+
+- **"Veleritos", not "velas pequeñas"**, for *Little sails love a little wind*: "vela" is a candle as well, and no candle loves the wind. The table above is corrected.
+- That the test turns red was tried on a copy of the texts, because others build in the same tree.

@@ -6,6 +6,7 @@
  *   npm run tasks -- next [tier]             the next free task with its full text; without a tier: any that is not for people
  *   npm run tasks -- show T-012              one task
  *   npm run tasks -- take T-012 --by <page>  it is yours; <page> is your page in docs/journal without .md
+ *                                            add --now when the owner of the project says that the other one has stopped
  *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
  *   npm run tasks -- done T-012              finished
  *   npm run tasks -- check                   validates every file (used by CI)
@@ -61,11 +62,22 @@ export const readTasks = (from = folder) =>
 const waitsFor = (task, tasks) => (task.needs ?? []).filter((id) => tasks.find((t) => t.id === id)?.status !== 'done');
 export const free = (task, tasks) => task.status === 'open' && !waitsFor(task, tasks).length;
 
-/** Time since somebody last pushed something about this task. */
-export function silentFor(task, now = Date.now()) {
+/** Whoever works pushes at least once an hour. After this many silent hours somebody was cut off, and the task is free again. */
+export const SILENT_HOURS = 2;
+export const mayBeTakenOver = (task, now = Date.now()) => silentFor(task, now).hours >= SILENT_HOURS;
+
+/** Files that no other task names: a change in one of them can only come from this task. */
+const ownFiles = (task, tasks) =>
+  (task.files ?? [])
+    .filter((file) => !tasks.some((other) => other.id !== task.id && other.files?.includes(file)))
+    .map((file) => file.replace(/ \(new\)$/, ''));
+
+/** Time since somebody last pushed something about this task: the task itself, the page of its owner, or a file that belongs to it alone. */
+export function silentFor(task, now = Date.now(), tasks = readTasks()) {
   let last = Date.parse(`${String(task.since).replace(' ', 'T')}:00Z`) || 0;
+  const signs = [`tasks/${task.file}`, ...(task.by ? [`docs/journal/${task.by}.md`] : []), ...ownFiles(task, tasks)];
   try {
-    const committed = execFileSync('git', ['log', '-1', '--format=%ct', '--', `tasks/${task.file}`], {
+    const committed = execFileSync('git', ['log', '-1', '--format=%ct', '--', ...signs], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -194,8 +206,11 @@ function main(args) {
       if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
       const waits = waitsFor(task, tasks);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
-      if (task.status === 'taken' && task.by !== by && silentFor(task).hours < 12)
-        fail(`${id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After 12 silent hours it is free.`);
+      if (task.status === 'taken' && task.by !== by && !args.includes('--now') && !mayBeTakenOver(task))
+        fail(
+          `${id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After ${SILENT_HOURS} silent hours it is free, ` +
+            `or with --now when the owner of the project says that the other one has stopped.`,
+        );
       text = change(text, { status: 'taken', by, since: new Date().toISOString().slice(0, 16).replace('T', ' ') });
       if (!text.includes(STANDS)) text = `${text.trimEnd()}\n\n${STANDS}\nJust started.\n`;
     } else text = change(text, { status: command === 'done' ? 'done' : 'open', by: undefined, since: undefined });

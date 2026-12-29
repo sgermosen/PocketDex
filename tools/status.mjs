@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { between, measure } from './measure.mjs';
-import { free, readTasks, silentFor } from './tasks.mjs';
+import { free, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -93,7 +93,8 @@ function print({ rows, tasks, pages, tree }, details) {
   if (!taken.length) line('in work', 'nothing');
   for (const t of taken) {
     const silent = silentFor(t);
-    const note = silent.hours >= 12 ? `silent for ${silent.text}: may be taken over` : `last sign ${silent.text} ago`;
+    const note =
+      silent.hours >= SILENT_HOURS ? `silent for ${silent.text}: may be taken over` : `last sign ${silent.text} ago`;
     line('in work', `${t.id} ${t.title} · ${t.by} · ${note}`);
   }
   const open = tasks.filter((t) => t.tier !== 'human' && free(t, tasks));

@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: [T-021, T-032]
 files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new)]
 verify: npx vitest run --project mobile features/story && npm run e2e -- story
@@ -71,3 +73,6 @@ best place for it, at the campfire, when the walk is over and somebody has earne
       first globe is finished (four bubbles), with `realms` written into a copy of the player by `g.stores.game.setState(...)`: card, story, and the four other cards and *Home* are still right afterwards; the next campfire has no such card
 - [ ] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

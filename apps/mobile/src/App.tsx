@@ -11,11 +11,12 @@ import { screens } from './features/index.ts';
 import { FxHost } from './fx/FxHost.tsx';
 import { useReactions } from './fx/useReactions.ts';
 import { Backdrop } from './nav/Backdrop.tsx';
+import { awake } from './nav/bright.ts';
 import { Careful, Tripped } from './nav/Careful.tsx';
 import { useStageHidden } from './nav/hooks.ts';
 import { connectScreens, nav } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
-import { Screens, useGrownUpDoor, useInvitations, useSystemBack } from './nav/Screens.tsx';
+import { Screens, useGrownUpDoor, useInvitations, useSignsOfLife, useSystemBack } from './nav/Screens.tsx';
 import { HudBar, Tabs } from './nav/ShellBars.tsx';
 import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
@@ -42,7 +43,7 @@ export function App() {
   const tripped = useStart();
   const ready = (loaded || problem !== null) && phase !== 'loading';
   return (
-    <GestureHandlerRootView style={styles.app}>
+    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched}>
       <Look>
         <Careful where="app">
           <Backdrop />
@@ -97,6 +98,7 @@ function useFirstScreen(): boolean {
 function Game() {
   const met = useFirstScreen();
   useSystemBack();
+  useSignsOfLife();
   useGrownUpDoor();
   useInvitations(met);
   useReactions();

@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-29 23:02
+by: 2026-12-29-a
 needs: [T-021]
 files: [packages/i18n/src/vocabulary.ts, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/test/texts.test.ts, apps/mobile/src/ui/game/goal.ts (new), apps/mobile/src/ui/game/Goal.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/gallery/pages/Pieces.tsx, apps/mobile/test/ui/goal.test.ts (new), e2e/support/journey.ts (new), e2e/journey.spec.ts (new)]
 verify: npx vitest run --project mobile ui/goal && npx vitest run --project i18n && npm run e2e -- journey
@@ -97,3 +99,6 @@ task draws them once in the UI kit, because features never import each other. It
 - [ ] The gallery block was looked at in both languages at 320 and 390 points
 - [ ] A test can stand in front of any stage of any globe with one line
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
