@@ -262,6 +262,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
 - **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.
 - A model that is not on the phone yet is an egg in the scene and a drawing in `<Portrait>`: nothing to do (T-024 loads them in time).
+- A screen with an opaque ground of its own calls `useCoversStage()`: the hidden picture rests and the phone stays cool. `<Page ground="paper">` does it by itself.
 
 | You want to | Write |
 |---|---|
@@ -313,6 +314,8 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `ElementBadge`, `RarityButton`, `RibbonShape` | Element, rarity, ribbon | `element`, `rarity`, `seal`; `label named size` |
 | `MoodFace` | A feeling to choose | `mood label onPress`, `state` 'open' 'right' 'resting', `turn` |
 | `Hearts`, `ProgressRibbon` | Friendship, a way that fills | `value` 0-5 · `value` 0-1, `text icon`; both `label` |
+| `GoalRow`, `GoalPatch` | What there is to do in a stage, festival or quest · its picture alone | `goal have content`, `quiet` for a bonus, `title words` when it has a name of its own · `goal content size met`. Without React: `pictureOf`, `sentenceOf`, `progressOf` |
+| `Rewards` | What there is to get | `grants content size`, `named` writes the names below, `met={(id) => ...}` keeps whoever was not met a surprise |
 | `QrCode` | For the camera of another phone | `value label`. To read one: `CodeScanner` from `../../services/scanner/index.ts` |
 
 Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint`, `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
@@ -345,7 +348,7 @@ How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
 - The name of a player or a family is stored in English and shown with `t.nickname(name)`: *Brave Lantern*, *Farol Valiente*. Send and compare only the stored one; sort by the one that is shown.
 - Numbers and units only with `t.number(v)`, `t.percent(share)`, `t.distance(metres)`, `t.minutes(n)`, `t.duration(ms)`, `t.time(minuteOfDay)`, `t.price(cents, currency)`, `t.date(day, 'short')`, `t.list(parts)`.
 - **Already in `common`:** `button.*` (ok back next close cancel notNow yes no done start continue tryAgain save change remove choose open show more skip help send accept decline settings home letsGo askGrownUp), `word.*`
-  (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast`, `because.<element>.first` and
+  (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast emote`, `because.<element>.first` and
   `.second` (why a soft spot helps, in the order of `SOFT_SPOTS`), `grumble.<element>`, `count.*` (brumigos pages hearts stars buttons
   thread light wells minutes hours days outings metres kilometres players), `progress` ("{have} of {need}"), `timesItem`, `day.*`, `network.*`, `error.<GameErrorCode>`.
 - Buttons up to 18 letters, bubbles up to 140. Spanish is a quarter longer: neutral, "tú" and "ustedes", simple past, fixed words in [TRANSLATE.md](TRANSLATE.md). `npm run missing -w @game/i18n` lists the gaps.
@@ -405,6 +408,8 @@ test('something from the bag is used', async ({ game }) => {
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
 `e2e/support/family.ts`. Every error in the console fails the test. Test every state of section 13 that your screen can have.
 
+Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
+
 ## 16. Everything `__game` can do
 
 Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `npm run dev`, and as `g` in tests. Those with a star answer later: `await` them.
@@ -428,7 +433,6 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 |---|---|
 | `nav.tray`: a sheet that belongs to one screen, and sheets that are always tall · fields above the keyboard | T-028 · T-023 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
-| `GoalRow`, `Rewards`: goals and rewards as pictures. `goToStage`, `makeFriends`, `winCheerOff` for tests | T-054 |
 | `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
 | `openOutside(url)`, `shareFile`: a link or a file leaves the app · `LegalText`, `ScanWindow` | T-066 · T-069 |
 

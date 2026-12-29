@@ -1,13 +1,19 @@
 import { fromBase64 } from './bytes.ts';
 import { loadModel } from './model.ts';
-import { photograph, type Shot } from './portrait.ts';
+import { cropped, photograph, type Shot, silhouette } from './portrait.ts';
 import type { Studio } from './studio.ts';
 
 /** One picture of a contact sheet. */
 export interface Cell {
   /** The exported file; missing when it could not be built. */
   glb?: string;
+  /** A finished picture (webp in base64) instead of a file. */
+  picture?: string;
   shot: Omit<Shot, 'size'>;
+  /** Its shape in the Mist, or as small as in a list next to its outline. */
+  as?: 'mist' | 'small';
+  /** Colour behind it instead of the studio. */
+  ground?: string;
   title: string;
   /** Small print, grey. */
   note?: string;
@@ -24,12 +30,19 @@ export interface SheetPlan {
 
 const FONT = 'system-ui, "Segoe UI", Roboto, "DejaVu Sans", sans-serif';
 
-function backdrop(c: CanvasRenderingContext2D, x: number, y: number, size: number, height: number): void {
+function backdrop(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  height: number,
+  ground?: string,
+): void {
   const sky = c.createLinearGradient(0, y, 0, y + size);
   sky.addColorStop(0, '#f4efe9');
   sky.addColorStop(0.62, '#e6ddd5');
   sky.addColorStop(1, '#d9cdc4');
-  c.fillStyle = sky;
+  c.fillStyle = ground ?? sky;
   c.fillRect(x, y, size, size);
   c.fillStyle = '#ffffff';
   c.fillRect(x, y + size, size, height - size);
@@ -45,6 +58,42 @@ function wrapped(c: CanvasRenderingContext2D, text: string, width: number): stri
     } else line = line ? `${line} ${word}` : word;
   }
   return [...lines, line];
+}
+
+/** Width of a sticker in a list of the app. */
+const SMALL = 96;
+
+/** Everything visible of a picture in black. */
+function shadow(picture: HTMLCanvasElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = picture.width;
+  canvas.height = picture.height;
+  const c = canvas.getContext('2d') as CanvasRenderingContext2D;
+  c.drawImage(picture, 0, 0);
+  c.globalCompositeOperation = 'source-in';
+  c.fillStyle = '#17131f';
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function draw(c: CanvasRenderingContext2D, studio: Studio, cell: Cell, x: number, y: number, size: number) {
+  if (cell.picture) {
+    const image = await createImageBitmap(new Blob([fromBase64(cell.picture)], { type: 'image/webp' }));
+    c.drawImage(image, x, y, size, size);
+    return;
+  }
+  if (!cell.glb) return;
+  const model = await loadModel(fromBase64(cell.glb).buffer);
+  // drawn larger for smooth edges
+  const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * (cell.as ? 2.5 : 1.5)) });
+  if (cell.as === 'mist') c.drawImage(silhouette(cropped(picture, size)), x, y);
+  else if (cell.as === 'small') {
+    const little = cropped(picture, SMALL);
+    const top = y + (size - SMALL) / 2;
+    c.drawImage(little, x + size / 4 - SMALL / 2, top);
+    c.drawImage(shadow(little), x + (size * 3) / 4 - SMALL / 2, top);
+  } else c.drawImage(picture, x, y, size, size);
+  model.dispose();
 }
 
 /** Contact sheet for artists: pictures of the exported files with names, numbers and warnings. */
@@ -73,15 +122,9 @@ export async function drawSheet(studio: Studio, { cells, columns, size }: SheetP
     const row = Math.floor(i / columns);
     const x = (i % columns) * size;
     const y = heights.slice(0, row).reduce((a, b) => a + b, 0);
-    backdrop(c, x, y, size, heights[row]);
-    if (cell.glb) {
-      const model = await loadModel(fromBase64(cell.glb).buffer);
-      // drawn larger for smooth edges
-      const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * 1.5) });
-      c.imageSmoothingQuality = 'high';
-      c.drawImage(picture, x, y, size, size);
-      model.dispose();
-    }
+    backdrop(c, x, y, size, heights[row], cell.ground);
+    c.imageSmoothingQuality = 'high';
+    await draw(c, studio, cell, x, y, size);
     c.fillStyle = '#2b2430';
     c.font = `600 ${big}px ${FONT}`;
     c.fillText(cell.title, x + pad, y + size + big * 1.15, size - pad * 2);

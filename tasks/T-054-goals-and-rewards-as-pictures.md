@@ -95,14 +95,14 @@ task draws them once in the UI kit, because features never import each other. It
 - Two unfinished tasks of other people also add groups to `common.ts`. Pull before you push and keep both
 
 ## Done when
-- [ ] The test runs `pictureOf` and `sentenceOf` over **every** goal, bonus goal, quest and festival quest of `content`, and `rewardOf` over every reward, in English and Spanish: no missing icon, no brace, no empty text
-- [ ] The gallery block was looked at in both languages at 320 and 390 points
-- [ ] A test can stand in front of any stage of any globe with one line
+- [x] The test runs `pictureOf` and `sentenceOf` over **every** goal, bonus goal, quest and festival quest of `content`, and `rewardOf` over every reward, in English and Spanish: no missing icon, no brace, no empty text
+- [x] The gallery block was looked at in both languages at 320 and 390 points
+- [x] A test can stand in front of any stage of any globe with one line
 - [ ] `npm run check` is green
 
 ## Where it stands
-Works: the words (`goal`, `goalFor`, `reward`, `emote` in both languages) and `ui/game/goal.ts` with its test over all goals, quests and rewards of the content. Next: `Goal.tsx`, then the gallery block, then
-`e2e/support/journey.ts`.
+Everything of this task works: the words, `goal.ts` with its test, `GoalRow`, `GoalPatch` and `Rewards` with their block in the gallery, `e2e/support/journey.ts` with `e2e/journey.spec.ts` (5 tests), the guide.
+Missing: `npm run check` over the whole tree, which is run at the end of T-035 by the same builder.
 
 Decisions, each with its reason:
 - **The sentences use the words of the quests in the content** ("Fill 1 new album page", "Fill 1 heart", "Do 2 things together", "Open 1 dream seed"), not the ones of step 1 above: a stage and a quest that ask for the same
@@ -111,3 +111,7 @@ Decisions, each with its reason:
   middle of a sentence, ribbon shapes are ordinary words and get a small one.
 - **`progressOf(goal, have, t)`** is a function of its own next to `pictureOf`: it cuts off at the goal and rounds metres down in the steps in which `t.distance` writes them, so an open walk never reads "1.2 km of 1.2 km".
 - **`rewardOf(..., met)`** and `<Rewards met>`: the legend of a festival is a reward, and T-053 keeps it a surprise until it was met. Without `met` everybody is shown.
+- **The dots are honey, not the colour of the globe.** In Cozy Hollow that is red, and a red dot with a cross looks like a mistake. A reached goal turns green, and a check sits on its picture.
+- **A guardian shows its face**, with the Mist in the corner. In the Mist (`look="misted"`) it is a grey cloud that no child would recognise.
+- **`GoalPatch`**, the round picture alone, is exported too: the path of a festival (T-053) needs it in 72 points. `GoalRow title words` is there already for T-035.
+- **`goToStage(..., { done: true })`** puts the stage itself behind the player as well: `dl-12` with `done` is the end of the whole journey. `STRONG_TEAM` with `STRONG` wins every Cheer-Off.

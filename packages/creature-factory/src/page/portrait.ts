@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { LoadedModel } from './model.ts';
 import type { Studio } from './studio.ts';
 
@@ -13,6 +14,19 @@ export interface Shot {
   pitch?: number;
   /** Space around the model for jumps, 1 = just enough for the standing model. */
   room?: number;
+  /** Only the face. */
+  close?: boolean;
+}
+
+/** Where the open eyes and the mouth are after the model has taken its pose. */
+function faceBox(model: LoadedModel): THREE.Box3 {
+  const box = new THREE.Box3();
+  model.root.updateMatrixWorld(true);
+  model.root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh) || !/^face\d*-/.test(node.name) || node.scale.x < 0.5) return;
+    box.union(new THREE.Box3().setFromObject(node, true));
+  });
+  return box;
 }
 
 /** Looks at the middle of the model from far enough away that it fills the picture. */
@@ -31,6 +45,14 @@ export function photograph({ renderer, scene, camera }: Studio, model: LoadedMod
   const up = (pitch * Math.PI) / 180;
   camera.position.set(0, middle + Math.sin(up) * distance, Math.cos(up) * distance);
   camera.lookAt(0, middle, 0);
+  const eyes = shot.close ? faceBox(model) : undefined;
+  if (eyes && !eyes.isEmpty()) {
+    const centre = eyes.getCenter(new THREE.Vector3());
+    const extent = eyes.getSize(new THREE.Vector3());
+    const near = Math.max(extent.x, extent.y) / Math.tan((camera.fov * Math.PI) / 360) + extent.z / 2;
+    camera.position.set(centre.x, centre.y + Math.sin(up) * near, centre.z + Math.cos(up) * near);
+    camera.lookAt(centre);
+  }
   renderer.render(scene, camera);
   model.root.removeFromParent();
   return renderer.domElement;
