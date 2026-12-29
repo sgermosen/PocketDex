@@ -1,0 +1,123 @@
+/**
+ * A meeting as a row of beats. Pure: the screen sends the commands, hands their answers in and shows what comes out. Only ids are
+ * kept here, never words, so that somebody can change the language in the middle.
+ */
+import type { ElementId, Encounter, GameEvent, ItemId } from '@game/core';
+import { SOFT_SPOTS } from '@game/core';
+
+export type Beat = 'meet' | 'feel' | 'soothe' | 'game' | 'answer' | 'ribbon' | 'colours' | 'card' | 'walk';
+export type Round = Extract<GameEvent, { type: 'encounter.round' }>;
+export type Purified = Extract<GameEvent, { type: 'purified' }>;
+
+export interface Scene {
+  beat: Beat;
+  /** Our own copy. The rules forget the encounter with the ribbon and with the last round, in the best second of the game. */
+  e: Encounter;
+  /** A face did not fit: now somebody says what the body does. */
+  hint: boolean;
+  /** The right face was touched. */
+  found: boolean;
+  /** In the hand in this round. */
+  charm: ElementId | null;
+  treat: ItemId | null;
+  /** How much the running game has thinned the Mist for the eye. */
+  played: number;
+  /** What the last round has done, and where it leads. */
+  answer: { round: Round; to: 'soothe' | 'ribbon' | 'walk' } | null;
+  /** Metres until somebody who has slipped away waits again. 0 = right here. */
+  trail: number;
+  friend: Purified | null;
+}
+
+export type Step =
+  /** The pause is over, or somebody has touched the picture. */
+  | { step: 'go' }
+  /** The very first touch, answered by the rules. */
+  | { step: 'guessed'; now: Encounter }
+  | { step: 'found' }
+  /** Into the hand, or back into the bag. */
+  | { step: 'treat'; id: ItemId }
+  | { step: 'charm'; id: ElementId }
+  /** 0-1, how much of the game is done. */
+  | { step: 'play'; share: number }
+  /** The answer of purify.round. now = null: it needs a little walk. */
+  | { step: 'soothed'; events: readonly GameEvent[]; now: Encounter | null }
+  | { step: 'sealed'; events: readonly GameEvent[] };
+
+/** After a restart half a game begins again, but nobody has to name the feeling twice. */
+export function begin(e: Encounter): Scene {
+  const beat = e.phase === 'feel' ? 'meet' : e.phase;
+  return { beat, e, hint: false, found: false, charm: null, treat: null, played: 0, answer: null, trail: 0, friend: null };
+}
+
+/** Where a beat leads when its time is over. A beat that waits for somebody stays as it is. */
+function onward(scene: Scene): Scene {
+  const { beat, found, charm, answer } = scene;
+  if (beat === 'meet') return { ...scene, beat: 'feel' };
+  if (beat === 'feel' && found) return { ...scene, beat: 'soothe' };
+  if (beat === 'soothe' && charm) return { ...scene, beat: 'game' };
+  if (beat === 'answer' && answer) return { ...scene, beat: answer.to, charm: null, treat: null, answer: null };
+  if (beat === 'colours') return { ...scene, beat: 'card' };
+  return scene;
+}
+
+function soothed(scene: Scene, events: readonly GameEvent[], now: Encounter | null): Scene {
+  const round = events.find((event) => event.type === 'encounter.round');
+  if (!round) return scene;
+  const slipped = events.find((event) => event.type === 'slipped');
+  return {
+    ...scene,
+    beat: 'answer',
+    e: now ?? { ...scene.e, mist: round.mist },
+    played: 0,
+    answer: { round, to: slipped ? 'walk' : now?.phase === 'ribbon' ? 'ribbon' : 'soothe' },
+    trail: slipped?.trailMeters ?? 0,
+  };
+}
+
+/** A step that does not belong to the beat changes nothing: a late timer, or a second thumb. */
+export function next(scene: Scene, step: Step): Scene {
+  const { beat, e, charm, treat } = scene;
+  switch (step.step) {
+    case 'go':
+      return onward(scene);
+    case 'guessed':
+      return beat === 'feel' ? { ...scene, e: step.now, hint: step.now.feeling === 'helped' } : scene;
+    case 'found':
+      return beat === 'feel' ? { ...scene, found: true, hint: false } : scene;
+    case 'treat':
+      return beat === 'soothe' && !charm ? { ...scene, treat: treat === step.id ? null : step.id } : scene;
+    case 'charm':
+      return beat === 'soothe' && !charm && e.charms.includes(step.id) ? { ...scene, charm: step.id } : scene;
+    case 'play':
+      return beat === 'game' ? { ...scene, played: Math.min(1, Math.max(0, step.share)) * PLAYED } : scene;
+    case 'soothed':
+      return beat === 'game' ? soothed(scene, step.events, step.now) : scene;
+    case 'sealed': {
+      const friend = step.events.find((event) => event.type === 'purified');
+      return beat === 'ribbon' && friend ? { ...scene, beat: 'colours', friend } : scene;
+    }
+  }
+}
+
+/** The most that a running game takes away for the eye, before the rules have answered. */
+const PLAYED = 0.08;
+/** So much stays until the ribbon is tied, otherwise there is nothing left for the big moment. */
+export const LAST_MIST = 0.35;
+
+/** What the eye sees of the Mist, 0-1. It only ever gets less. */
+export function mistShown({ beat, e, played }: Scene): number {
+  if (beat === 'card') return 0;
+  const left = Math.min(1, Math.max(0, e.mist / e.mistMax));
+  return Math.max(LAST_MIST, LAST_MIST + (1 - LAST_MIST) * left - played);
+}
+
+/** The charm on the table that is a soft spot, and the name of its sentence in common.because. */
+export function helpFor(element: ElementId, charms: readonly ElementId[]): { charm: ElementId; why: 'first' | 'second' } | null {
+  const spots = SOFT_SPOTS[element].map(({ needs }) => needs);
+  const charm = spots.find((needs) => charms.includes(needs));
+  return charm ? { charm, why: charm === spots[0] ? 'first' : 'second' } : null;
+}
+
+/** Beats in which the encounter can still be left for later. Afterwards there is nothing that could wait. */
+export const canWait = (beat: Beat): boolean => beat !== 'colours' && beat !== 'card' && beat !== 'walk';

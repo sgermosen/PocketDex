@@ -80,6 +80,16 @@ const DRAWINGS = {
     const stems = Math.min(line(x, y, -0.2, -0.5, -0.2, 0.52), line(x, y, 0.56, -0.36, 0.56, 0.68)) - 0.055;
     return edge(Math.min(heads, stems, line(x, y, -0.2, 0.5, 0.56, 0.66) - 0.11), blur * 2);
   },
+  /** The letter that rises from everybody who sleeps. */
+  zed: (x, y, blur) =>
+    edge(
+      Math.min(
+        line(x, y, -0.5, 0.58, 0.5, 0.58),
+        line(x, y, 0.5, 0.58, -0.5, -0.58),
+        line(x, y, -0.5, -0.58, 0.5, -0.58),
+      ) - 0.17,
+      blur * 2,
+    ),
   star: (x, y, blur) => {
     const [a, b] = fan(x, y, 5);
     const d = a * 0.72 + b * 0.5 - 0.41;
