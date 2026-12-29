@@ -1,4 +1,4 @@
-/** Who can be seen in the garden today. A family may have hundreds of friends, and everybody gets a turn. Pure. */
+/** Who can be seen in the garden today, and how they come and go. A family may have hundreds of friends, everybody gets a turn. Pure. */
 import type { Creature, Daypart, PlayerState, Species } from '@game/core';
 import { hash32 } from '@game/core';
 
@@ -24,15 +24,39 @@ export function guestsOf({ creatures, buddy, team }: Home, count: number, day: s
     .sort((a, b) => a.metAt - b.metAt || (a.uid < b.uid ? -1 : 1));
 }
 
-/** Some stay up a little longer. */
+export interface Guest {
+  friend: Creature;
+  /** here = was there before us. aside = walks in. A number = climbs out of the pot with this id. */
+  comes: 'here' | 'aside' | number;
+  /** Is on its way out. */
+  leaves: boolean;
+}
+export const atHome = (friends: readonly Creature[]): Guest[] =>
+  friends.map((friend) => ({ friend, comes: 'here', leaves: false }));
+
+/** The guests after a change. `opened` = pots that have become empty since then: whoever is new and grew from a seed was in there. */
+export function changed(before: readonly Guest[], friends: readonly Creature[], opened: readonly number[]): Guest[] {
+  const known = new Set(before.map(({ friend }) => friend.uid));
+  const now = new Map(friends.map((friend) => [friend.uid, friend]));
+  const pots = [...opened];
+  const stay = before.map((guest): Guest => {
+    const friend = now.get(guest.friend.uid);
+    return friend ? { ...guest, friend, leaves: false } : { ...guest, leaves: true };
+  });
+  const fresh = friends
+    .filter(({ uid }) => !known.has(uid))
+    .map((friend): Guest => ({
+      friend,
+      comes: (friend.origin === 'seed' ? pots.shift() : undefined) ?? 'aside',
+      leaves: false,
+    }));
+  return [...stay, ...fresh];
+}
+
+/** Every sixth one stays up a little longer. */
 const NIGHT_OWLS = 6;
 /** Who sleeps at this time of the day. Friends of the night are awake when all others sleep, and the other way round. */
-export function sleepsAt(
-  part: Daypart,
-  species: Pick<Species, 'daypart'> | undefined,
-  uid: string,
-  day: string,
-): boolean {
+export function sleepsAt(part: Daypart, species: Pick<Species, 'daypart'> | undefined, uid: string, day: string): boolean {
   const ofTheNight = species?.daypart === 'night';
   if (part === 'night') return !ofTheNight && hash32('awake', day, uid) % NIGHT_OWLS !== 0;
   return part === 'day' && ofTheNight;

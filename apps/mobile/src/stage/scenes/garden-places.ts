@@ -6,7 +6,7 @@ import type { Pose2 } from '../actors/pilot.ts';
 const luck = (...words: Array<string | number>): number => hash32('garden', ...words) / 2 ** 32;
 
 /** Pots stand in front, one to four of them, side by side in the middle. */
-export const POT = { z: 1.85, apart: 0.95, height: 0.61 } as const;
+export const POT = { z: 2.05, apart: 0.95, rim: 0.55 } as const;
 export const potPlace = (i: number, count: number): Pose2 => ({
   x: (i - (count - 1) / 2) * POT.apart,
   z: POT.z,
@@ -43,13 +43,15 @@ export const SPOTS: readonly Pose2[] = ROWS.flatMap(([z, xs]) => xs.map((x) => (
 export const FRONT = 0;
 /** A few places stay free, otherwise nobody could go anywhere. */
 export const MOST_FRIENDS = SPOTS.length - 4;
+/** Between two pots, where somebody can greet us from close by. */
+export const greetingPlace = (pots: number): Pose2 => ({ x: pots % 2 ? POT.apart / 2 : 0, z: 1.2, yaw: 0 });
 
 /** The oldest friends stand together in the middle, and the family grows from there. */
 const ROOM = 4;
 
 /**
- * Spot of everybody, as a number in SPOTS. Whoever has one already (`before`) keeps it, only the buddy may ask for the best one.
- * The others have a favourite place, and take the next free one when somebody stands there.
+ * Spot of everybody, as a number in SPOTS. Whoever has one already (`before`) keeps it. The front belongs to the buddy, or to the
+ * oldest friend. The others have a favourite place, and take the next free one when somebody stands there.
  */
 export function placesFor(
   uids: readonly string[],
@@ -62,17 +64,37 @@ export function placesFor(
     places.set(uid, spot);
     taken.add(spot);
   };
-  if (buddy && uids.includes(buddy)) stand(buddy, before.get(buddy) ?? FRONT);
   for (const uid of uids) {
     const spot = before.get(uid);
-    if (spot !== undefined && !places.has(uid) && !taken.has(spot)) stand(uid, spot);
+    if (spot !== undefined && !taken.has(spot)) stand(uid, spot);
   }
+  const first = buddy && uids.includes(buddy) ? buddy : uids[0];
+  if (first !== undefined && !places.has(first) && !taken.has(FRONT)) stand(first, FRONT);
   for (const [i, uid] of uids.entries()) {
     if (places.has(uid) || taken.size >= SPOTS.length) continue;
-    // the front belongs to the buddy, also when nobody is it yet
-    let spot = 1 + Math.floor(luck('place', uid) * Math.min(SPOTS.length - 1, i + ROOM));
+    let spot = Math.floor(luck('place', uid) * Math.min(SPOTS.length, i + ROOM));
     while (taken.has(spot)) spot = (spot + 1) % SPOTS.length;
     stand(uid, spot);
   }
   return places;
+}
+
+interface Point {
+  x: number;
+  z: number;
+}
+/** How close the straight way from a to b comes to somebody. */
+export function gapOf(a: Point, b: Point, other: Point): number {
+  const [dx, dz] = [b.x - a.x, b.z - a.z];
+  const t = Math.min(1, Math.max(0, ((other.x - a.x) * dx + (other.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(a.x + dx * t - other.x, a.z + dz * t - other.z);
+}
+/** Just outside of the lawn on both sides: whoever comes to visit appears here, and whoever moves away goes there. */
+const GATES: readonly Point[] = [-1, 1].flatMap((side) => [0.75, -0.05, -0.9, -1.7].map((z) => ({ x: side * 3.7, z })));
+
+/** The gate with the freest way to this place. */
+export function gateFor(place: Point, others: readonly Point[]): Point {
+  const score = (gate: Point): number =>
+    Math.min(0.7, ...others.map((other) => gapOf(gate, place, other))) - Math.hypot(gate.x - place.x, gate.z - place.z) * 0.05;
+  return [...GATES].sort((a, b) => score(b) - score(a))[0]!;
 }
