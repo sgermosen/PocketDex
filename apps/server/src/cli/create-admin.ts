@@ -3,12 +3,12 @@
  * are invited in the console itself. The accounts belong to the area of the console, which offers them as services.staff.
  */
 import { z } from 'zod';
-import type { Services } from '../services/index.ts';
+import type { StaffAccounts } from '../services/index.ts';
 import type { CliCommand } from './command.ts';
 import { UsageError, withServer } from './command.ts';
 
 /** Returns a password that works once, or null when this version of the server has no console. */
-export async function addOwner({ staff }: Pick<Services, 'staff'>, email: string): Promise<string | null> {
+export async function addOwner({ staff }: { staff?: StaffAccounts }, email: string): Promise<string | null> {
   if (!staff) return null;
   return (await staff.add({ email, role: 'owner' }, 'command line')).oneTimePassword;
 }

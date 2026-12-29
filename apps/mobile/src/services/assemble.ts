@@ -1,5 +1,4 @@
 /** Puts the parts of a platform together: everything above the hardware is the same code on the phone and in the harness. */
-import type { AssetFile } from '@game/core';
 import { config } from '../config.ts';
 import type {
   AssetService,
@@ -9,8 +8,7 @@ import type {
   Services,
   Unsubscribe,
 } from '../contracts/services.ts';
-import { AssetError } from './assets/manifest.ts';
-import type { Download, PackFiles } from './assets/packs.ts';
+import type { PackFiles } from './assets/packs.ts';
 import { createAssets } from './assets/service.ts';
 import type { Attestation } from './net/attestation.ts';
 import { createAttestation } from './net/attestation.ts';
@@ -77,17 +75,12 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
     secure,
     deviceId: () => services.device.id(),
   });
-  /** Our own server gives files to families only. The token never travels to another host. */
-  function download({ sha256 }: AssetFile): Download {
-    if (config.assetsUrl) return { url: `${config.assetsUrl}/${sha256}` };
-    const session = vault.current();
-    if (!session) throw new AssetError('session', 'More creatures can be loaded after signing in');
-    return { url: `${config.apiUrl}/v1/assets/files/${sha256}`, headers: { authorization: `Bearer ${session.token}` } };
-  }
+  const shelf = config.assetsUrl || `${config.apiUrl}/v1/assets/files`;
   const assets = createAssets({
     files: packFiles,
     local,
-    download,
+    // guests get the files too, so nobody says who they are
+    addressOf: ({ sha256 }) => `${shelf}/${sha256}`,
     net: () => services.net,
     now: () => clock.now(),
     temporary,

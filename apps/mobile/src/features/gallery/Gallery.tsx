@@ -41,13 +41,14 @@ export const PAGES = {
 export type GalleryPageId = keyof typeof PAGES;
 const isPage = (id: string | undefined): id is GalleryPageId => id !== undefined && Object.hasOwn(PAGES, id);
 
-/** page: 'pieces', or 'effects/mist' for one thing on a page. */
+/** page: 'pieces', or 'effects/mist' for one thing on a page. What comes behind the first slash belongs to the page. */
 export function Gallery({ page, onBack }: { page?: string | undefined; onBack?: () => void }) {
-  const [wanted, detail] = (page ?? '').split('/');
+  const [wanted, ...rest] = (page ?? '').split('/');
+  const detail = rest.join('/') || undefined;
   const [id, setId] = useState<GalleryPageId>(isPage(wanted) ? wanted : 'controls');
   const insets = useSafeAreaInsets();
-  const { title, icon, component: Content, ...rest }: GalleryPage = PAGES[id];
-  if (rest.whole) return <Content first={detail} />;
+  const { title, icon, component: Content, whole }: GalleryPage = PAGES[id];
+  if (whole) return <Content first={detail} />;
   return (
     <Page title={title} icon={icon} ground="paper" onBack={onBack} testID={`gallery-${id}`}>
       <View style={[styles.pages, { marginTop: insets.top ? 0 : SPACE.tiny }]}>

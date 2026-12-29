@@ -5,7 +5,7 @@ All of these are lists in `packages/content/src`. Copy a line, change it, run `n
 | What | File | Watch out |
 |---|---|---|
 | Treat or helper | `items.ts` | `effect` must be one of the existing types. New kinds of effects are code in `packages/core` (`opus`) |
-| Daily, together or family quest | `quests.ts` | Something people can do in one walk. Never a time limit |
+| Quest for one's own walk, for two or for the family | `quests.ts` | Something people can do in one walk. It waits as long as it takes: never a day or a time limit, neither as a rule nor in the text |
 | Hat, outfit, backpack, lantern | `cosmetics.ts` + `looks/avatar/<id>.json` | Needs a source: `shop`, `level`, `stage`, `event` or `pass` |
 | Ribbon, footprints, globe glass | `cosmetics.ts` | Only colours and an effect name that already exists |
 | Shelf for buttons | `offers.ts` | Buttons are earned only |

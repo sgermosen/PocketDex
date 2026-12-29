@@ -1,12 +1,14 @@
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '../icons/names.ts';
 import { colours } from '../theme/colours.ts';
 import { Ink } from '../theme/theme.tsx';
 import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
-import { BelowProvider, useCoversStage, useRoom } from './room.ts';
+import { AroundListProvider, useCoversStage, useRoom } from './room.ts';
 import type { ScreenHeaderProps } from './ScreenHeader.tsx';
 import { ScreenHeader } from './ScreenHeader.tsx';
+import { SoftEdges, useEdges } from './SoftEdges.tsx';
 
 export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
   icon?: IconName;
@@ -40,27 +42,38 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       {children}
     </View>
   );
+  const paper = sheet || ground === 'paper';
+  const { above, below, scrolls } = useEdges();
   const air = footer ? SPACE.small : bottom;
+  const around = useMemo(
+    () => ({ below: sheet && !footer ? air + insets.bottom : air, paper }),
+    [sheet, footer, air, insets.bottom, paper],
+  );
+  const height = grows ? styles.fill : styles.shrink;
   const content = scroll ? (
-    <ScrollView
-      style={grows ? styles.fill : styles.shrink}
-      contentContainerStyle={[
-        styles.content,
-        styles.grow,
-        { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom },
-      ]}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      {body}
-    </ScrollView>
+    <View style={height}>
+      <ScrollView
+        style={height}
+        contentContainerStyle={[
+          styles.content,
+          styles.grow,
+          { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom },
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        {...scrolls}
+      >
+        {body}
+      </ScrollView>
+      {paper ? <SoftEdges above={above} below={below && (sheet || !!footer)} clock={sheet ? 0 : insets.top} /> : null}
+    </View>
   ) : (
-    <View style={[grows ? styles.fill : styles.shrink, styles.content, { paddingTop: top, paddingBottom: air }]}>
-      <BelowProvider value={sheet && !footer ? air + insets.bottom : air}>{body}</BelowProvider>
+    <View style={[height, styles.content, { paddingTop: top, paddingBottom: air }]}>
+      <AroundListProvider value={around}>{body}</AroundListProvider>
     </View>
   );
   return (
-    <View testID={testID} style={[grows ? styles.fill : styles.shrink, ground === 'paper' && !sheet && styles.paper]}>
+    <View testID={testID} style={[height, ground === 'paper' && !sheet && styles.paper]}>
       <Ink value={colours.ink}>
         {content}
         {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}

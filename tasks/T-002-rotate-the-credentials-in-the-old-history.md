@@ -8,7 +8,7 @@ area: ops
 status: open
 needs: []
 files: [README.md]
-verify: git log --oneline -1
+verify: psql "<the old connection string>" -c 'select 1'  # must fail
 ---
 
 ## Goal
@@ -17,7 +17,9 @@ The public history of `master` contains a database connection string with a pass
 ## Steps
 1. In the Azure portal: delete the old database server or change its password.
 2. Revoke the old Windows signing certificate.
-3. Optional: remove both from the history with `git filter-repo` and force-push `master` (coordinate with everybody who has a clone).
+
+The history stays as it is: the shared branch contains the same eight old commits, several accounts work on it at the same time, and whoever has a copy keeps the password anyway. Only a password that no longer
+works helps.
 
 ## Done when
 - [ ] The old password no longer works anywhere

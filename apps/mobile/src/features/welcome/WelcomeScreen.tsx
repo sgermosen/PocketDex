@@ -53,6 +53,7 @@ export function WelcomeScreen() {
   // somebody has said an age, a phone was paired with a child, or a player was erased
   if (now.who !== who) setNow(beginWith(who));
   const { beat, lit, draft, friend, tied } = now;
+  const species = useGame((g) => (friend ? g.content.speciesById.get(friend) : undefined));
 
   const change = useCallback((step: Partial<Progress>) => setNow((before) => ({ ...before, ...step })), []);
   const go = useCallback((next: Beat) => change({ beat: next }), [change]);
@@ -104,9 +105,10 @@ export function WelcomeScreen() {
           <ShelfStory onDone={() => go(5)} />
         ) : beat === 5 ? (
           <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
-        ) : beat === 6 && friend ? (
+        ) : beat === 6 && species ? (
           <FirstMeeting
-            speciesId={friend}
+            species={species}
+            music={tune ?? null}
             onTied={() => change({ tied: true })}
             onDone={() => change({ beat: 7, tied: false })}
           />

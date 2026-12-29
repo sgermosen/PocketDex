@@ -11,7 +11,7 @@ export type Phase = 'waits' | 'plays' | 'rejoices' | 'over';
 export interface Moment<State> {
   game: State;
   phase: Phase;
-  /** Somebody has touched something, so the glove that shows how can go. */
+  /** A touch has meant something, so the glove that shows how can go. */
   touched: boolean;
   /** The game can be ended by hand now. */
   enough: boolean;
@@ -66,10 +66,10 @@ export function startRound<State extends Timed, Input>({
       if (phase === 'waits' || phase === 'plays') end();
     },
     touch(input) {
-      const { phase, game } = store.getState();
+      const { phase, game, touched } = store.getState();
       if (phase !== 'waits' && phase !== 'plays') return;
       const next = model.touch(game, input);
-      store.setState({ game: next, phase: 'plays', touched: true });
+      store.setState({ game: next, phase: 'plays', touched: touched || next !== game });
       if (model.finished(next)) end();
     },
     tick(ms, counts) {

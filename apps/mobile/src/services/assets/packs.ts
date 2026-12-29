@@ -8,16 +8,12 @@ import type { LocalStorage, Unsubscribe } from '../../contracts/services.ts';
 import { createListeners } from '../shared/listeners.ts';
 import { AssetError } from './manifest.ts';
 
-export interface Download {
-  url: string;
-  headers?: Record<string, string>;
-}
 /** Where the bytes live. The phone uses files, the harness uses memory. */
 export interface PackFiles {
   /** Complete and checked file with this name. */
   has(name: string, bytes: number): boolean;
   /** Loads into a temporary file, replacing an earlier attempt. */
-  load(from: Download, name: string): Promise<void>;
+  load(address: string, name: string): Promise<void>;
   /** SHA-256 of the temporary file, lowercase hex. */
   hash(name: string): Promise<string>;
   /** The temporary file becomes the real one in a single step. */
@@ -35,8 +31,8 @@ export interface PackDeps {
   local: LocalStorage;
   /** Checked list of packs. */
   manifest(): Promise<AssetManifest>;
-  /** Throws an AssetError when the file cannot be asked for at the moment. */
-  download(file: AssetFile): Download;
+  /** Where a file can be loaded, by everybody. */
+  addressOf(file: AssetFile): string;
 }
 export type AssetKind = 'model' | 'image' | 'sound' | 'info';
 export interface ModelInfo {
@@ -69,7 +65,7 @@ export function describePath(path: string): { kind: AssetKind; id: string; endin
 }
 const storedName = (file: AssetFile): string => `${file.sha256}.${describePath(file.path).ending}`;
 
-export function createPacks({ files, local, manifest, download }: PackDeps): Packs {
+export function createPacks({ files, local, manifest, addressOf }: PackDeps): Packs {
   const changes = createListeners<[]>();
   const running = new Map<string, Promise<void>>();
   const progress = new Map<string, number>();
@@ -133,9 +129,8 @@ export function createPacks({ files, local, manifest, download }: PackDeps): Pac
   }
 
   async function fetchFile(name: string, file: AssetFile): Promise<void> {
-    const from = download(file);
     try {
-      await files.load(from, name);
+      await files.load(addressOf(file), name);
     } catch {
       throw new AssetError('network', `${file.path} could not be loaded`);
     }

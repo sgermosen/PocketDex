@@ -19,11 +19,11 @@ export const packFiles: PackFiles = {
     const file = ready(name);
     return file.exists && file.size === bytes;
   },
-  async load({ url, headers }, name) {
+  async load(address, name) {
     packs.create({ intermediates: true, idempotent: true });
     const file = partial(name);
     if (file.exists) file.delete();
-    await File.downloadFileAsync(url, file, { idempotent: true, ...(headers ? { headers } : {}) });
+    await File.downloadFileAsync(address, file, { idempotent: true });
   },
   hash: (name) => partial(name).digest('SHA-256'),
   async keep(name) {

@@ -2,7 +2,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
-import { bearerToken } from '../http/signature.ts';
+import { shortAddress } from '../http/network.ts';
 import type { Area } from './index.ts';
 
 /** true when the client already has this version; the reply is then a 304. */
@@ -22,7 +22,7 @@ const tileNumber = z
   .refine((n) => Number(n) < 4096, 'must be between 0 and 4095');
 
 export const publicRoutes: Area = ({ app, router, services }) => {
-  const { base, live, assets, atlas, sessions, limiter } = services;
+  const { base, live, assets, atlas, limiter } = services;
 
   router.route('GET /healthz', {
     access: 'public',
@@ -61,13 +61,12 @@ export const publicRoutes: Area = ({ app, router, services }) => {
   });
 
   /**
-   * A file of the list by its SHA-256. Not part of ApiRoutes, because it does not answer with JSON. The token of a
-   * session is enough: download managers of the phones cannot sign.
+   * A file of the list by its SHA-256. Not part of ApiRoutes, because it does not answer with JSON. Guests get it too: the
+   * files are no secret, everybody can take them out of the app, and without a token we cannot know who loads what.
    */
   app.get<{ Params: { sha256: string } }>('/v1/assets/files/:sha256', async (request, reply) => {
-    const session = await sessions.byToken(bearerToken(request));
-    if (!session) throw refuse('session');
-    limiter.take(`files:${session.id}`, { max: 6_000, windowS: 3_600 });
+    // about 140 globes in an hour: whole villages share one address of their mobile network
+    limiter.take(`files:${shortAddress(request.ip)}`, { max: 20_000, windowS: 3_600 });
     const path = (await assets.open()).files.get(request.params.sha256);
     if (!path) throw refuse('notFound');
     // the name is the content, so a copy is good for ever

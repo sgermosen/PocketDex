@@ -202,12 +202,17 @@ describe('a Cheer-Off', () => {
 
     const fight = cheerOff(play, def.id, 0.9);
     const forged = { ...fight, actions: fight.actions.slice(0, 1) };
+    // hearts of a team that this is not, or of no team at all
+    const strange = [[0, 0], [0, 0, 0, 0], [6], [-1], [0.5], ['0'], [null], [], '0', {}, null].map(
+      (hearts) => ({ ...fight, hearts }) as unknown as Command,
+    );
     // won on the phone, and a second time with the same seed
     const result = execute(play.state, fight, play.ctx);
     if (!result.ok) throw new Error(result.message);
     expect(result.state.stats.matchesWon).toBe(1);
-    const { body } = await phone.sync(player.rev, phone.queue([fight, fight]));
-    expect(body.results.map((r) => r.error)).toEqual([undefined, expect.any(String)]);
+    const { body } = await phone.sync(player.rev, phone.queue([...strange, fight, fight]));
+    const errors = body.results.map((r) => r.error);
+    expect(errors).toEqual([...strange.map(() => 'invalid'), undefined, expect.any(String)]);
     expect(body.state).toEqual(copy(result.state));
 
     // whoever only says that it was won has lost

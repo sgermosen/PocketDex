@@ -43,6 +43,8 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
    `delete-your-account.md`: one more row "Proof of your yes" with the same sentence. DATA_MAP: 3 A, D, F, 6 and 7. COMPLIANCE: G4 (only the logs are left, T-111), G17, G18.
 7. **Tests.** Ledger: 89 days stay exact, 91 days are at noon, the sum of `reconcile` is the same, a changed `delta` is still refused with the switch on, twice changes nothing. Bills: 1 year and 30 years. Proof: child removed, yes taken back, family deleted after 14 days, a family that was never confirmed has no child and leaves none; gone after three years;
    the export of another family with the same child name shows nothing. The other grown-up: letter, new yes, silence.
+8. **No table without a line.** One more test in `db.test.ts`: every table of a migrated database (`information_schema.tables`, schema `public`, without `things` of this test and the list of migrations) stands in backticks in `docs/legal/DATA_MAP.md`. On 29 December 2026 the names of `accounts`, `families`, `players`, `approvals`, `friendships`, `gifts`, `jobs`, `live_config`, `audit`,
+   `staff` and `staff_sessions` were missing there, although section 3 describes nearly all of them: write the names in. From then on nobody can add a table without saying why we keep it and for how long.
 
 ## Easy to get wrong
 - **Decided, until the lawyer answers L17:** 3 years, no name, the other grown-up is asked. Each is one constant or one sentence, so a different answer costs minutes. Say so in COMPLIANCE
@@ -55,5 +57,6 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 ## Done when
 - [ ] `sh infra/stack.sh staging exec server game consent-proof …` answers on a staging machine, or the same command with `npm run cli -w @game/server --` on a demo family
 - [ ] No row of `ledger` is older than 91 days and exact, shown by a test
+- [ ] A new table that is not in DATA_MAP makes a test red (try it with an empty one)
 - [ ] G17 and G18 are done in COMPLIANCE, and "True today?" says yes in every line of DATA_MAP section 6 except the logs
 - [ ] `npm run check` is green

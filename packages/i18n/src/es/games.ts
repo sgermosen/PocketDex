@@ -23,7 +23,8 @@ export const games = {
     hand: 'Apoya un dedo aquí sin moverlo',
   },
   'night-lights': {
-    say: 'Mira los faroles. Luego enciéndelos igual.',
+    say: 'Mira cómo se encienden los faroles...',
+    turn: '¡Ahora tú! En el mismo orden.',
     lantern: {
       round: 'Farol redondo',
       star: 'Farol de estrella',
@@ -45,7 +46,8 @@ export const games = {
     feet: 'Dos pies que quieren saltar',
   },
   copycat: {
-    say: 'Mira el bailecito. ¡Después lo bailas tú!',
+    say: 'Mira el bailecito...',
+    turn: '¡Y ahora lo bailas tú!',
     up: 'Arriba',
     right: 'Derecha',
     down: 'Abajo',

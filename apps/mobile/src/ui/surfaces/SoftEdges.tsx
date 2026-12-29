@@ -41,21 +41,26 @@ interface SoftEdgesProps {
   below?: boolean;
   /** Distance from the sides, so that a seam stays whole. */
   inset?: number;
+  /** Points at the top that belong to the clock and the camera of the phone: paper only. */
+  clock?: number;
 }
 /** Lies over the window: a view of its own around the ScrollView, and nothing else in it. Only on paper. */
-export function SoftEdges({ above = false, below = false, inset = 0 }: SoftEdgesProps) {
+export function SoftEdges({ above = false, below = false, inset = 0, clock = 0 }: SoftEdgesProps) {
   const sides = { left: inset, right: inset };
+  const height = SOFT + clock;
+  const backgroundImage = `linear-gradient(to top, ${clear}, ${colours.paper} ${Math.round((SOFT / height) * 100)}%, ${colours.paper})`;
   return (
     <>
-      {above ? <View style={[styles.edge, styles.above, sides]} /> : null}
+      {above ? <View style={[styles.edge, styles.above, sides, { height, backgroundImage }]} /> : null}
       {below ? <View style={[styles.edge, styles.below, sides]} /> : null}
     </>
   );
 }
 
+const SOFT = SPACE.large;
 const clear = alpha(colours.paper, 0);
 const styles = StyleSheet.create({
-  edge: { position: 'absolute', height: SPACE.large, pointerEvents: 'none' },
-  above: { top: 0, backgroundImage: `linear-gradient(to top, ${clear}, ${colours.paper})` },
+  edge: { position: 'absolute', height: SOFT, pointerEvents: 'none' },
+  above: { top: 0 },
   below: { bottom: 0, backgroundImage: `linear-gradient(to bottom, ${clear}, ${colours.paper})` },
 });

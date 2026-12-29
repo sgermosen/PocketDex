@@ -1,9 +1,9 @@
-import type { Outing, Vec2 } from '@game/core';
+import type { Outing, QuestState, Vec2 } from '@game/core';
 import { MINUTE } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { describe, expect, it } from 'vitest';
 import { aroundOf, focusOf, roughly, wander } from '../../src/features/globe/around.ts';
-import { daylightOf, duskOf, momentOf, sunOf, troubleOf } from '../../src/features/globe/now.ts';
+import { daylightOf, duskOf, momentOf, presentsIn, sunOf, troubleOf } from '../../src/features/globe/now.ts';
 
 const HERE: Vec2 = { x: 0, y: 0 };
 const wild = (key: string, x: number, more: Partial<Neighbour> = {}): Neighbour =>
@@ -87,5 +87,20 @@ describe('the light of a walk', () => {
     expect(troubleOf({ tooFast: false, sensors: 'weak', outside: true })).toBe('weak');
     expect(troubleOf({ tooFast: false, sensors: 'ok', outside: true })).toBe('outside');
     expect(troubleOf({ tooFast: false, sensors: 'idle', outside: false })).toBeNull();
+  });
+});
+
+describe('the mark on a round button', () => {
+  it('counts the presents that wait, not what was collected already', () => {
+    const quest = (progress: number, more: Partial<QuestState> = {}): QuestState => ({
+      id: 'q',
+      objective: { kind: 'well', count: 2 },
+      progress,
+      claimed: false,
+      ...more,
+    });
+    expect(presentsIn([])).toBe(0);
+    expect(presentsIn([quest(1), quest(2, { claimed: true })])).toBe(0);
+    expect(presentsIn([quest(2), quest(1, { others: 5 }), quest(1)])).toBe(2);
   });
 });

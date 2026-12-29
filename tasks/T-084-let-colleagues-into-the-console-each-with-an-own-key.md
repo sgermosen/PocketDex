@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [packages/core/src/routes.ts, apps/server/src/http/route.ts, apps/server/src/services/staff.ts (new), apps/server/src/services/audit.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/console-team.ts (new), apps/server/src/routes/index.ts, apps/server/src/db/migrations/020_staff.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/keys.ts, apps/server/src/lib/crypto.ts, apps/server/src/cli/create-admin.ts, apps/server/test/support/staff.ts (new), apps/server/test/console/access.test.ts (new), apps/server/test/console/team.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/texts.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/server/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
+files: [packages/core/src/routes.ts, apps/server/src/http/route.ts, apps/server/src/services/staff.ts (new), apps/server/src/services/staff-door.ts (new), apps/server/src/services/staff-table.ts (new), apps/server/src/services/audit.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/console-team.ts (new), apps/server/src/routes/index.ts, apps/server/src/db/migrations/020_staff.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/keys.ts, apps/server/src/lib/crypto.ts, apps/server/src/cli/create-admin.ts, apps/server/test/support/staff.ts (new), apps/server/test/console/access.test.ts (new), apps/server/test/console/team.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/texts.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/server/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server console/ cli jobs && npx vitest run --project admin
 parts: [routes/POST /admin/api/login, routes/POST /admin/api/logout, routes/GET /admin/api/me, routes/POST /admin/api/otp/setup, routes/POST /admin/api/otp/confirm, routes/GET /admin/api/audit, routes/GET /admin/api/staff, routes/POST /admin/api/staff, routes/PATCH /admin/api/staff/:id, routes/POST /admin/api/password]
 ---
@@ -89,11 +89,18 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works:** nothing yet, everything was only read. **Missing:** everything. **Next step:** the contract (`newPassword`), then the guard in `http/route.ts`, the migration, `audit.ts`, `staff.ts`, the routes, the tests, the console.
+**Works (types only, no test has run yet):** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, sealed columns, cleaning. **Missing:** all tests, the console page and its pretend server, documents. **Next step:** `apps/server/test/support/staff.ts`, then `test/console/`.
+
+The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
 
 Decisions, each with its reason:
 - **Order of the noes in `PATCH staff/:id`:** whoever asks is no owner any more -> `forbidden`; nobody has this id -> `notFound`; the last owner would go -> `conflict`; the own account -> `forbidden`. With the own account first, `conflict` could never happen, because the only other owner is always somebody else
-- **Log-in ends in one transaction under the lock of the person:** the password and the code are checked before it, always with the same work. Inside, the hash of the password is compared once more, the code is taken away and the session is made. Otherwise a log-in that is under way would survive "Forgot the password?" or a new role, although those end all sessions
+- **Log-in ends in one transaction under the lock of the person:** the password and the code are checked before it, always with the same work. Inside, one statement asks once more for the same password and the same app and takes the code away, then the session is made. Otherwise a log-in that is under way would survive "Forgot the password?" or an unlinked app, although those end all sessions
+- **`login.failed` is written in the background,** like the mail to the owner of a known address in `accounts.ts`: otherwise a known address would answer later than an unknown one. Tests wait with `world.settled()`
 - **Recovery codes are kept as `lookup.hash('recovery', id + code)`,** not as a plain hash: ten letters are few enough to try all of them when somebody has a copy of the database. T-107 has to look for them with the old and the new key, as for `email_hash`
+- **Addresses of colleagues have an own kind of look-up hash (`staff`):** with `email`, somebody with a copy of the database could see which family belongs to a colleague
 - **The code that links an app cannot log in as well:** its step goes into `otp_step`
 - **Switched off, one-time password too old:** the log says `password` as the reason. The page only knows the words password, code and locked
+- **The general limit per session counts after the guard, in the route helper (step 1),** so requests that the guard refuses only count for the network. They cost no more than a request without any session
+- **The helper also refuses limits that count nothing for `public` routes,** and a guard in front of a route that needs a proof: the same trap as in step 1
+- **`must_change` and `password_until` belong together (CHECK):** a one-time password without an end cannot be written

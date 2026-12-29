@@ -23,7 +23,13 @@ import { startRound } from './round.ts';
 import type { SoothingGameProps } from './SoothingGame.tsx';
 
 /** What Wick can say during a game. */
-export type Sentence = `games.${MiniGameId}.say` | 'games.slowly' | 'games.statue.look' | 'games.tippy-tap.dots';
+export type Sentence =
+  | `games.${MiniGameId}.say`
+  | 'games.slowly'
+  | 'games.statue.look'
+  | 'games.tippy-tap.dots'
+  | 'games.night-lights.turn'
+  | 'games.copycat.turn';
 
 /** What a game gets to draw itself. */
 export interface ToysProps<State extends Timed, Input> {

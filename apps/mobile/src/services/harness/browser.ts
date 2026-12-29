@@ -69,8 +69,8 @@ const toUri = (bytes: Uint8Array, name: string): string =>
 
 export const packFiles = (fetch: (url: string, init: RequestInit) => Promise<Response>): PackFiles => ({
   has: (name, bytes) => kept.get(name)?.bytes === bytes,
-  async load({ url, headers }, name) {
-    const reply = await fetch(url, headers ? { headers } : {});
+  async load(address, name) {
+    const reply = await fetch(address, {});
     if (!reply.ok) throw new Error(`${reply.status}`);
     loaded.set(name, new Uint8Array(await reply.arrayBuffer()));
   },

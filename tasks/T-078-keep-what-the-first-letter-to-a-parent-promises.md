@@ -64,16 +64,20 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** step 1 (only real consent texts count, `consent.test.ts`).
-**Missing:** steps 2 to 6. Next step: 3 and 4 (migration, `farewell.ts`, letters), then 2, then the documents.
+**Works:** step 1 (`consent.test.ts`), 3 (`unconfirmed.test.ts`, on both databases), the letter of step 4, the export, the settings of step 2 in `config.ts` and `.env.example`.
+**Missing:** tests for `goneMail`, the scripts in `infra/`, `forget.sql`, the documents. Next step: `leaving.test.ts`, then `infra/`.
 
-Decisions, each made while reading the code:
+Decisions, each with its reason:
 
-- **The second look locks the row of the account** (`FOR UPDATE`), not only the family: `verifyEmail`, `reset` and `keep` change the account without the lock of the family. Without it a family that is
-  confirmed between the look and the erasure would be deleted, on a real PostgreSQL only.
+- **The second look locks the row of the account** (`FOR UPDATE`), not only the family: `verifyEmail`, `reset` and `keep` change the account without the lock of the family. Tried out: without it two tests
+  fail on a real PostgreSQL (never in memory), and a family that has just been told "confirmed" is gone.
+- **Two marks have to agree** before anything is erased: `verified_at IS NULL` and a `verify_sent_at` that is old enough. So there is no `COALESCE(verify_sent_at, created_at)` for accounts that the version
+  before opens during an update; no such version was ever in production.
 - **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. Otherwise a letter that is asked for while the job erases ends in an error 500.
 - **`reset` clears `verify_sent_at` as well:** a new password also confirms the address.
 - **Somebody unconfirmed who has asked for the deletion belongs to `deleteDue`, not to `forgetUnconfirmed`:** the letter of the deletion names a later day and says *"until then you can change your mind"*.
   "Keep my account" then sends a new link with 14 new days, otherwise the answer would be a silent deletion within the hour.
 - **"The others keep everything" counts only grown-ups with a confirmed address** (where that is required): the letter to a parent who leaves must not promise it when the second one is forgotten before.
 - **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.
+- **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
+- **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`.

@@ -1,10 +1,26 @@
 import type { Species } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PageShine } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Button, Card, colours, Icon, Portrait, SPACE, say, Tag, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  hush,
+  Icon,
+  RibbonTitle,
+  ROUND,
+  SPACE,
+  say,
+  Tag,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import type { Purified } from './beats.ts';
 
 export interface FriendCardProps {
@@ -14,12 +30,17 @@ export interface FriendCardProps {
   onTalk(): void;
 }
 
+/** So much of the height always belongs to the friend itself and to the button below the card. */
+const REST = 200;
+
 /** Its page in the album: the family moment that it was born from, and a question for both of them. */
 export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const t = useText();
-  const { readAloud, language } = useTheme();
-  const { isNew, duet, creature } = friend;
-  // the album knows it at once, but the question stays until this card is closed
+  const { readAloud, language, calm } = useTheme();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { isNew, duet } = friend;
+  // the album remembers it at once, but the question stays until this card is closed
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
   const [talked, setTalked] = useState(false);
   const closing = knew ? species.gift : species.askTogether;
@@ -27,58 +48,70 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const read = (): void => void say({ text: `${species.moment} ${closing}`, language });
   const first = useRef({ read, readAloud, isNew });
   useEffect(() => {
-    const { read, readAloud, isNew } = first.current;
-    services.audio.play(isNew ? 'new-page' : 'sticker-press');
-    if (readAloud) read();
+    const now = first.current;
+    services.audio.play(now.isNew ? 'new-page' : 'sticker-press');
+    if (now.readAloud) now.read();
+    return hush;
   }, []);
 
   return (
-    <View style={styles.card} testID="encounter-card">
-      <View style={styles.head}>
-        <Portrait species={species} size={92} prismatic={creature.prismatic} element />
-        <View style={styles.names}>
-          <Words kind="title" lines={1} minimumFontScale={0.7}>
-            {species.name}
-          </Words>
-          {isNew ? (
-            <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
-          ) : (
-            <Words kind="label">{t('encounter.card.again')}</Words>
-          )}
-          {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} /> : null}
+    <Animated.View entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}>
+      <Card style={styles.card} testID="encounter-card">
+        <View style={styles.name}>
+          <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
-      </View>
-      <Words kind="story" onPress={read}>
-        {species.moment}
-      </Words>
-      <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-        <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
-        <Words kind="strong" style={styles.question} onPress={read}>
-          {talked ? t('encounter.card.heard', { name: species.name }) : closing}
-        </Words>
+        <ScrollView
+          style={{ maxHeight: height - insets.top - insets.bottom - REST }}
+          contentContainerStyle={styles.page}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.tags}>
+            {isNew ? (
+              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+            ) : (
+              <Tag icon="emote-hi" label={t('encounter.card.again')} colour={colours.honey} />
+            )}
+            {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
+          </View>
+          <Words kind="story" align="center" onPress={read}>
+            {species.moment}
+          </Words>
+          <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
+            <View style={styles.question}>
+              <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
+              <Words kind="strong" style={styles.words} onPress={read}>
+                {talked ? t('encounter.card.heard', { name: species.name }) : closing}
+              </Words>
+            </View>
+            {knew || talked ? null : (
+              <Button
+                label={t('encounter.card.talked')}
+                icon="emote-hug"
+                kind="secondary"
+                wide
+                feeling={null}
+                onPress={() => {
+                  setTalked(true);
+                  onTalk();
+                }}
+                testID="encounter-talked"
+              />
+            )}
+          </Card>
+        </ScrollView>
+        {isNew ? <PageShine run={1} delay={700} round={ROUND.large} /> : null}
       </Card>
-      {knew || talked ? null : (
-        <Button
-          label={t('encounter.card.talked')}
-          icon="emote-hug"
-          kind="secondary"
-          feeling={null}
-          onPress={() => {
-            setTalked(true);
-            onTalk();
-          }}
-          testID="encounter-talked"
-        />
-      )}
-      {isNew ? <PageShine run={1} delay={500} round={20} /> : null}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: SPACE.medium },
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
-  names: { flex: 1, gap: SPACE.tiny },
-  talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
-  question: { flex: 1 },
+  card: { padding: SPACE.medium, paddingTop: 0 },
+  // sewn over the upper edge of the page
+  name: { marginTop: -26 },
+  page: { gap: SPACE.medium, padding: SPACE.tiny, paddingTop: SPACE.small },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
+  talk: { gap: SPACE.medium, padding: SPACE.medium },
+  question: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1 },
 });

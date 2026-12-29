@@ -10,12 +10,14 @@ const REPORT_DAYS = 90;
 const SIGNAL_DAYS = 180;
 /** Phones without a session: long enough to register again after a holiday. */
 const DEVICE_DAYS = 60;
+/** 24 months: what somebody of our own team did in the operations console. */
+const AUDIT_DAYS = 730;
 
 /** Every few minutes: things with a time of their own. */
 export async function removeExpired({ db, clock }: Base): Promise<string> {
   const now = clock.now();
   let rows = 0;
-  for (const table of ['challenges', 'nonces', 'pair_codes', 'email_tokens'])
+  for (const table of ['challenges', 'nonces', 'pair_codes', 'email_tokens', 'staff_sessions'])
     rows += (await db.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [now])).count;
   rows += (await db.query('DELETE FROM attempts WHERE reset_at <= $1', [now])).count;
   rows += (await forgetExpiredSessions(db, now)).count;
@@ -34,8 +36,21 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
     'DELETE FROM devices d WHERE last_day < $1 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.device_id = d.id)',
     [addDays(today, -DEVICE_DAYS)],
   );
-  return `${days} days, ${signals} signals, ${seeds} seeds and ${devices} devices removed`;
+  const team = await forgetOldTeam(db, now);
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
 }
+
+/** Whoever has left the team stays for as long as the log speaks of them, and goes with the last of these lines. */
+const forgetOldTeam = (db: Base['db'], now: number): Promise<{ lines: number; people: number }> =>
+  db.tx(async (t) => {
+    await t.query("SELECT set_config('game.erase', 'on', TRUE)");
+    const { count: lines } = await t.query('DELETE FROM audit WHERE at < $1', [now - AUDIT_DAYS * DAY]);
+    const { count: people } = await t.query(
+      `DELETE FROM staff s WHERE s.disabled AND NOT EXISTS (
+         SELECT 1 FROM audit a WHERE a.staff_id = s.id OR s.id::TEXT IN (a.target, a.detail ->> 'requestedBy'))`,
+    );
+    return { lines, people };
+  });
 
 /** Seeds of the next days for everybody who has played lately, so that the first request of a morning is quick. */
 export async function prepareSeeds({ db, clock }: Base): Promise<string> {

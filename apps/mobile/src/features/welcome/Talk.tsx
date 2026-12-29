@@ -9,25 +9,30 @@ const NARROW = 360;
 /** Letters. Two short lines fit beside the face everywhere. */
 const LONG = 48;
 
-/** Somebody talks at the upper edge, and beside it is the way one beat back. */
-export function Talk({ back = true, ...speaker }: SpeakerProps & { back?: boolean }) {
+/** The way one beat back, always in the same corner. */
+export function BackButton() {
   const t = useText();
-  const { width } = useWindowDimensions();
-  const way = back ? (
+  return (
     <IconButton
       icon="sign-back"
       label={t('common.button.back')}
       feeling="back"
       size={48}
       onPress={nav.back}
+      style={styles.back}
       testID="welcome-back"
     />
-  ) : null;
-  if (width < NARROW && speaker.text.length > LONG)
-    return <Speaker size={FACE} {...speaker} side="right" title={way ?? <View />} />;
+  );
+}
+
+/** Somebody talks at the upper edge, and beside it is the way back. */
+export function Talk({ back = true, ...speaker }: SpeakerProps & { back?: boolean }) {
+  const { width } = useWindowDimensions();
+  if (width < NARROW && back && speaker.text.length > LONG)
+    return <Speaker size={FACE} {...speaker} side="right" title={<BackButton />} />;
   return (
     <View style={styles.row}>
-      {way}
+      {back ? <BackButton /> : null}
       <View style={styles.words}>
         <Speaker size={FACE} {...speaker} />
       </View>
@@ -37,5 +42,6 @@ export function Talk({ back = true, ...speaker }: SpeakerProps & { back?: boolea
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
+  back: { alignSelf: 'flex-start' },
   words: { flex: 1 },
 });

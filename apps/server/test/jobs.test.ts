@@ -123,6 +123,7 @@ describe('the job runner', () => {
         'orders',
         'refunds',
         'seeds',
+        'unconfirmed',
       ]),
     );
     expect(status.filter((s) => !s.ok)).toEqual([]);

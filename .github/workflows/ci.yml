@@ -6,7 +6,8 @@ on:
   pull_request:
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # somebody pushes to the shared branch every few minutes: a run that is always stopped never says anything
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 env:

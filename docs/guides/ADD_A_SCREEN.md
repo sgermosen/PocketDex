@@ -212,7 +212,7 @@ realmById eventById wildByRealm lines`. Everything that is counted comes from `@
 | Goals | `targetOf(objective)`, `questDone(quest)`, `allQuests(player)`, `currentStage(player, content)`, `peekStage(player, realm, stage)`, `goalMet(stage, progress, i)`, `matchOpen(player, stage, progress)`, `realmShare(player, realm)` |
 | Time | `dayKey(clock)`, `daypart(clock)`, `minuteOfDay(clock)`, `activeEvents(content, clock)`, `nextEvent(content, clock)`: `{ event, days }` or null |
 | Who comes | `forecast(content, player, clock, ring, count?)`, `rideGuests(content, player, clock, ring)` |
-| Playing | `miniGameFor(mood, helper, rarity)`, `SEAL_PATHS`, `duetHalves(seal)`, `scoreTrace(line, drawn, tolerance?)`, `gradeOf(quality)`, `soloSetup`, `createMatch`, `legalActions`, `playMatch` |
+| Playing | `miniGameFor(mood, helper, rarity)`, `SEAL_PATHS`, `duetHalves(seal)`, `scoreTrace(line, drawn, tolerance?)`, `gradeOf(quality)`, `suggestTeam(player, stage.match, content)`: whom Wick would take, `soloSetup`, `createMatch`, `legalActions`, `playMatch`, `ringTiming(offMs, tolerance?)`: how good a tap was |
 | Names and looks | `nickname(seed)`, `cleanPetName(text)` (null = not allowed), `DEFAULT_AVATAR`, `BODY_SIZES`, `SKIN_TONES`, `HAIR_STYLES`, `HAIR_COLORS`, `AIDS` |
 
 ## 6. Changing something
@@ -319,7 +319,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `ElementBadge`, `RarityButton`, `RibbonShape` | Element, rarity, ribbon | `element`, `rarity`, `seal`; `label named size` |
 | `MoodFace` | A feeling to choose | `mood label onPress`, `state` 'open' 'right' 'resting', `turn` |
 | `Hearts`, `ProgressRibbon` | Friendship, a way that fills | `value` 0-5 · `value` 0-1, `text icon`; both `label` |
-| `GoalRow`, `GoalPatch` | What there is to do in a stage, festival or quest · its picture alone | `goal have content`, `quiet` for a bonus, `title words` when it has a name of its own · `goal content size met`. Without React: `pictureOf`, `sentenceOf`, `progressOf` |
+| `GoalRow`, `GoalPatch` | What there is to do in a stage, festival or quest · its picture alone | `goal have content`, `quiet` for a bonus, `title words` when it has a name of its own · `goal content size met`. Both: `ringing` while a present waits. Without React: `pictureOf`, `sentenceOf`, `progressOf`, and `inSentences` for what a screen reader says |
 | `Rewards` | What there is to get | `grants content size`, `named` writes the names below, `met={(id) => ...}` keeps whoever was not met a surprise |
 | `QrCode` | For the camera of another phone | `value label`. To read one: `CodeScanner` from `../../services/scanner/index.ts` |
 

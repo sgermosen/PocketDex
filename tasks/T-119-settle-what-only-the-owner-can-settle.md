@@ -13,7 +13,7 @@ parts: []
 ---
 
 ## Goal
-No agent can sign a contract, choose an insurance or answer for a child that stumbles. These things wait for **one person**, some of them take weeks, and three have a day in January. They were scattered over `docs/COMPLIANCE.md` 9 and 10, `docs/DEPLOYMENT.md` 7 and the store papers. Here they stand in the order in which they are needed, with a suggestion for each, so that a yes is enough. Not here, because they have tasks: names (T-001), old passwords (T-002), store accounts (T-003), the playtest itself (T-004), native readers (T-114), the rehearsal (T-116).
+No agent can sign a contract, choose an insurance or answer for a child that stumbles. These things wait for **one person**, some of them take weeks, and three have a day in January. They were scattered over `docs/COMPLIANCE.md` 9 and 10, `docs/DEPLOYMENT.md` 7 and the store papers. Here they stand in the order in which they are needed, with a suggestion for each, so that a yes is enough. Not here, because they have tasks: names (T-001), old passwords (T-002), store accounts (T-003), the playtest itself (T-004), native readers (T-114), the rehearsal (T-116), this project as the front page of the repository (T-160, one click, best today).
 
 ## Read first
 - `docs/COMPLIANCE.md` 3 (dates), 9 (questions for the lawyer), 10; `docs/legal/README.md` (texts, placeholders)
@@ -38,14 +38,13 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 
 1. An agent writes the licence down in one go: `LICENSE-ART.md` (what it is for: `packages/content`, `packages/i18n/src`, `packages/sound-factory/src/music`, `docs/STORY_BIBLE.md`, the store pictures, and every model and sound that is built from them), README "Licence", COMPLIANCE 7, the row "Somebody sells our creatures" in MARKETING 14, the label `org.opencontainers.image.licenses` in `infra/docker/server.Dockerfile` (the image carries the models, T-101). **CONTRIBUTING 4** changes with it: whoever gives us a figure or a story also allows us to use it in the game that we sell. Without this sentence our own licence would forbid us to sell the gift.
 
-**B. Ten minutes on GitHub, right after the licence**
-2. **Make this project the front page.** The default branch is `master`, and there still stands the demo of 2020, with the name of a brand that is not ours. The terms of use, our web pages and the notes for the testers of both stores lead exactly there (`{{SOURCE_CODE_URL}}`). And GitHub knows *Run workflow* (so the whole release in DEPLOYMENT 4, way A), the weekly look for weak libraries (`schedule` in `containers.yml`) and `dependabot.yml` only from the default branch: **today none of the three exists.** A pull request from the shared branch into `master` is enough. It contains all of `master`, so nothing can collide. Again after every phase; everybody goes on working on the shared branch.
-3. **Another name for the repository** (Settings → General), as [research 01](../docs/research/01-references-and-ip.md) asks: `mirabrilla`, or something neutral until T-001 is answered. Old links go on working. Before the first tag, because the name is a part of `ghcr.io/OWNER/REPO/server`, and at an hour when no agent works, because their sessions know only the old name. An agent then corrects `brand.json`, `package.json`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
-4. **Switch on *Private vulnerability reporting*** (Settings, security). `SECURITY.md` and the code of conduct promise that letters there are read by us alone; without the switch strangers find no form behind the link.
+**B. Five minutes on GitHub, together with T-160**
+2. **Another name for the repository** (Settings → General), as [research 01](../docs/research/01-references-and-ip.md) asks: `mirabrilla`, or something neutral until T-001 is answered. Today it carries the name of a brand that is not ours, and the terms of use, our web pages and the notes for the testers of both stores lead there (`{{SOURCE_CODE_URL}}`). Old links go on working. Before the first tag, because the name is a part of `ghcr.io/OWNER/REPO/server`, and at an hour when no agent works, because their sessions know only the old name. An agent then corrects `brand.json`, `package.json`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
+3. **Switch on *Private vulnerability reporting*** (Settings, security). `SECURITY.md` and the code of conduct promise that letters there are read by us alone; without the switch strangers find no form behind the link.
 
 **C. Three days in January**
-5. **12 January**: Apple asks "Shared Location" → *No* (STORE_FORMS 5). **27 January**: Google's form for the precise location → ready text in STORE_FORMS 4. Both only if the accounts exist (T-003). No account yet? Nothing is lost: answer when you create it.
-6. **18 January**: wave 1. It begins when D is done, not because it is the 18th.
+4. **12 January**: Apple asks "Shared Location" → *No* (STORE_FORMS 5). **27 January**: Google's form for the precise location → ready text in STORE_FORMS 4. Both only if the accounts exist (T-003). No account yet? Nothing is lost: answer when you create it.
+5. **18 January**: wave 1. It begins when D is done, not because it is the 18th.
 
 **D. Seven papers before wave 1.** An agent prepares, you send and sign.
 
@@ -60,8 +59,8 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 | **One page for the eight families** (L16) | `docs/legal/PLAYTEST.md`, both languages: what is tried, what we write down, no photo of a child, you can stop at any time, whom to call (written in by hand) | Every parent signs on paper before the first walk |
 
 **E. Into the calendar**
-7. 15 February: nomination for Apple. Second half of February: rehearsal (T-116). Until 1 March: both towns of wave 2 chosen by the points of MARKETING 6, and one library in each has said yes. Every January a day for COMPLIANCE (laws, time limits, companies that help us, list of incidents). Every three months a restore drill. On every holiday: who reads the safety mailbox?
-8. Tick in COMPLIANCE 10 what is done, with the day. No names and no addresses: this repository is public.
+6. 15 February: nomination for Apple. Second half of February: rehearsal (T-116). Until 1 March: both towns of wave 2 chosen by the points of MARKETING 6, and one library in each has said yes. Every January a day for COMPLIANCE (laws, time limits, companies that help us, list of incidents). Every three months a restore drill. On every holiday: who reads the safety mailbox?
+7. Tick in COMPLIANCE 10 what is done, with the day. No names and no addresses: this repository is public.
 
 ## Easy to get wrong
 - A lawyer who gets forty pages answers in March. One page, six questions, our own answer beside each: "yes" or "no, because"
@@ -71,7 +70,7 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 
 ## Done when
 - [ ] Six decisions stand in their documents with a date, and the README names both licences
-- [ ] `master` shows this project, *Actions → Release to test tracks* has the button *Run workflow*, and a private report from a second account arrives
+- [ ] The repository has its new name, all links in the texts lead there, and a private report from a second account arrives
 - [ ] The seven papers of D are signed or sent, and the first six questions are answered in writing
 - [ ] A letter to each of the three mailboxes got an answer from a person
 - [ ] `docs/COMPLIANCE.md` 10 has no line without a day

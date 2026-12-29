@@ -5,6 +5,7 @@ import { backstage, services } from '../services/index.ts';
 import { watchForeground } from './foreground.ts';
 import { emptyVaultOfFreshInstallation } from './fresh-installation.ts';
 import { engine, payments, useDevice, useGame, useSession, useWorld } from './index.ts';
+import { createPackKeeper, packsFor } from './packs.ts';
 
 const { game, device, session, world, party } = engine;
 
@@ -57,6 +58,18 @@ async function start(): Promise<void> {
   let leftAt = 0;
   let inFront = true;
 
+  let shelfIsKnown = false;
+  const figures = createPackKeeper({
+    wanted() {
+      // before that, everything on the phone would count as missing
+      if (!shelfIsKnown) return [];
+      const { player, content } = useGame.getState();
+      return packsFor(player, content, { now: services.clock.now(), tz: services.clock.tz() });
+    },
+    ensure: (id) => services.assets.ensure(id),
+    now: () => services.clock.now(),
+  });
+
   const signedIn = (): boolean => useSession.getState().status === 'signedIn';
   function line(): void {
     if (inFront && signedIn()) services.realtime.connect();
@@ -64,6 +77,7 @@ async function start(): Promise<void> {
   }
   function news(): void {
     game.sendSoon(0);
+    quietly(figures.look());
     if (signedIn()) {
       quietly(useSession.getState().refresh());
       quietly(payments.settle());
@@ -75,7 +89,10 @@ async function start(): Promise<void> {
   }
 
   setInterval(() => {
-    if (inFront) game.beat(true);
+    if (!inFront) return;
+    game.beat(true);
+    // a new friend, a new day, a globe that wakes up soon, or an attempt that broke off
+    quietly(figures.look());
   }, TICK_MS);
 
   watchForeground((next) => {
@@ -119,7 +136,12 @@ async function start(): Promise<void> {
   line();
   // drawing the map takes a moment; the first screen comes first
   setTimeout(() => {
-    quietly(backstage.openAssets());
+    quietly(
+      backstage.openAssets().finally(() => {
+        shelfIsKnown = true;
+        return figures.look();
+      }),
+    );
     if (useDevice.getState().globe) {
       quietly(
         device.loadRegions().catch((error: unknown) => {

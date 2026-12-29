@@ -1,32 +1,231 @@
-import type { SpeciesId } from '@game/core';
-import { OnStage } from '../../stage/index.ts';
+import type { ElementId, Species } from '@game/core';
+import { miniGameFor } from '@game/core';
+import type { MusicId } from '@game/sound-factory/ids';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { StageCue, StageScene } from '../../contracts/stage.ts';
+import { SoothingGame } from '../../games/index.ts';
+import { CharmTable, FeelingQuestion, RibbonBoard } from '../../meet/index.ts';
+import { Middle, Painted, usePainted } from '../../meet/Painted.tsx';
+import { pauseFor } from '../../meet/pace.ts';
+import { useInFront } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Button, Portrait, useText } from '../../ui/index.ts';
+import type { SpeakerProps } from '../../ui/index.ts';
+import { Button, GrownUpLine, useText, useTheme } from '../../ui/index.ts';
+import { FirstPage } from './FirstPage.tsx';
+import { JoinsUs } from './JoinsUs.tsx';
+import type { Step } from './meeting.ts';
+import { canGoBack, mistIn, PACE } from './meeting.ts';
+import { rehearsalFor } from './rehearsal.ts';
+import { BackButton, Talk } from './Talk.tsx';
+
+/** Its name on the stage. It has no other one before the ribbon is tied. */
+const KEY = 'first-friend';
+/** The first ribbon of a life: half as strict as for the smallest children. */
+const TOLERANCE = 1.5;
 
 export interface FirstMeetingProps {
-  speciesId: SpeciesId;
+  species: Species;
+  music: MusicId | null;
   /** The ribbon is there: from now on there is no way back. */
   onTied(): void;
   onDone(): void;
 }
 
-/** Beat 6. The first friend, on the screen only: no rule counts anything here. */
-export function FirstMeeting({ speciesId, onTied, onDone }: FirstMeetingProps) {
+/**
+ * Beat 6. The first friend, with the pieces of a real meeting at the pace of the smallest. A rehearsal: no rule counts anything, every
+ * answer is fine. What really happens is `starter.choose`.
+ */
+export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingProps) {
   const t = useText();
-  const species = useGame((g) => g.content.speciesById.get(speciesId));
+  const { readAloud } = useTheme();
+  const inFront = useInFront();
+  const stage = useStageApi();
+  const missing = useStageMissing();
   const realm = useGame((g) => g.player.realm);
-  const go = (): void => {
-    useGame.getState().run({ type: 'starter.choose', speciesId });
+  const [{ feelings, charms, soft }] = useState(() => rehearsalFor(species, useGame.getState().player.id));
+
+  const [step, setStep] = useState<Step>('cloud');
+  /** A face did not fit: Wick says what the body does. */
+  const [hint, setHint] = useState(false);
+  const [found, setFound] = useState(false);
+  /** Was touched last. The soft one stays in the hand. */
+  const [charm, setCharm] = useState<ElementId | null>(null);
+  const [played, setPlayed] = useState(0);
+  const mist = mistIn(step, played);
+
+  const moves = usePainted();
+  const { play } = moves;
+  const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
+  const cue = useCallback((one: StageCue) => (missing ? play(one) : stage.cue(one)), [missing, play, stage]);
+
+  const mood = t(`common.mood.${species.mood}`);
+  const because = t(`common.because.${species.element}.first`);
+  const says = ((): Pick<SpeakerProps, 'text' | 'face'> | null => {
+    if (step === 'cloud' || step === 'feel') {
+      if (found) return { text: t('encounter.feel.found', { mood }), face: 'laughing' };
+      if (hint) return { text: t(`encounter.hint.${species.mood}`), face: 'calm' };
+      const [first = '', second = '', third = ''] = feelings.map((one) => t(`common.mood.${one}`).toLocaleLowerCase());
+      // whoever cannot read has to hear the three words
+      const question = readAloud ? t('encounter.feel.askAloud', { first, second, third }) : t('encounter.feel.ask');
+      return { text: `${t('onboarding.meeting.mist', { name: species.name })} ${question}`, face: 'calm' };
+    }
+    if (step === 'need')
+      return charm && charm !== soft
+        ? { text: t('onboarding.meeting.nice'), face: 'happy' }
+        : { text: t('encounter.soothe.ask'), face: 'calm' };
+    return step === 'because' ? { text: because, face: 'laughing' } : null;
+  })();
+
+  const pause =
+    step === 'cloud'
+      ? PACE.cloud
+      : step === 'feel' && found
+        ? PACE.found
+        : step === 'need' && charm === soft
+          ? PACE.chosen
+          : step === 'because'
+            ? pauseFor(because, readAloud)
+            : null;
+  const onward = useCallback(
+    () => setStep((now) => (now === 'cloud' ? 'feel' : now === 'feel' ? 'need' : now === 'need' ? 'game' : 'ribbon')),
+    [],
+  );
+  useEffect(() => {
+    if (pause === null || !inFront) return;
+    const timer = setTimeout(onward, pause);
+    return () => clearTimeout(timer);
+  }, [pause, inFront, onward]);
+
+  /** Somebody touches it: a giggle or a sigh, and a small hop. */
+  const say = useCallback(() => services.audio.play(`voice-${species.mood}`), [species.mood]);
+  const poke = useCallback(() => {
+    say();
+    services.haptics.play('soft');
+    cue({ cue: 'mistPuff' });
+  }, [say, cue]);
+  useEffect(() => say(), [say]);
+  useEffect(() => stage.onTap((tap) => (tap.on === 'creature' ? poke() : undefined)), [stage, poke]);
+
+  const choose = (id: ElementId): void => {
+    if (charm === soft) return;
+    setCharm(id);
+    if (id === soft) return services.haptics.play('success');
+    services.audio.play(`charm-${id}`);
+    services.haptics.play('soft');
+    cue({ cue: 'charm', element: id, effect: 'plain' });
+  };
+  const soothed = (): void => {
+    setStep('because');
+    cue({ cue: 'charm', element: soft, effect: 'soft' });
+    services.haptics.play('success');
+  };
+  useLater(step === 'because', 0, () => services.audio.play(`charm-${soft}`));
+  useLater(step === 'because', 320, () => services.audio.play('soft-spot'));
+  useLater(step === 'because', 760, () => services.audio.play('mist-thins'));
+
+  const tied = (): void => {
+    // first what counts: whoever closes the game in the middle of the celebration has this friend all the same
+    useGame.getState().run({ type: 'starter.choose', speciesId: species.id });
     onTied();
-    onDone();
+    setStep('colours');
+  };
+  const talk = (): void => {
+    services.audio.play('heart-up');
+    services.haptics.play('success');
+    cue({ cue: 'hearts', key: KEY });
+    useGame.getState().run({ type: 'talk', speciesId: species.id });
+  };
+
+  const scene: StageScene = {
+    kind: 'encounter',
+    realm,
+    creature: { key: KEY, speciesId: species.id },
+    mist,
+    ...(charm === soft && step !== 'page' ? { charm: soft } : {}),
   };
   return (
-    <OnStage
-      scene={{ kind: 'encounter', realm, creature: { key: 'first-friend', speciesId }, mist: 0 }}
-      footer={
-        <Button label={t('onboarding.meeting.goOn')} icon="walk" size="big" wide onPress={go} testID="meeting-go-on" />
-      }
-      instead={species ? <Portrait species={species} size={200} named /> : null}
-    />
+    <View style={styles.screen} pointerEvents="box-none">
+      {missing ? <Painted species={species} prismatic={false} mist={mist} moves={moves} room={room} /> : null}
+      <OnStage
+        scene={scene}
+        under={says ? <Talk {...says} /> : canGoBack(step) ? <BackButton /> : null}
+        panel={step === 'page' ? <FirstPage species={species} onTalk={talk} /> : null}
+        footer={
+          step === 'feel' ? (
+            <>
+              <FeelingQuestion
+                feelings={feelings}
+                mood={species.mood}
+                onGuess={(guess) => setHint(guess !== species.mood)}
+                onFound={() => {
+                  setFound(true);
+                  cue({ cue: 'hearts', key: KEY });
+                }}
+              />
+              <GrownUpLine text={t('encounter.feel.how')} />
+            </>
+          ) : step === 'need' ? (
+            <CharmTable charms={charms} glow={soft} chosen={charm === soft ? soft : null} onChoose={choose} />
+          ) : step === 'because' ? (
+            <CharmTable charms={[soft]} glow={soft} chosen={soft} onChoose={onward} />
+          ) : step === 'page' ? (
+            <Button
+              label={t('encounter.card.goOn')}
+              icon="walk"
+              size="big"
+              wide
+              onPress={onDone}
+              testID="meeting-go-on"
+            />
+          ) : null
+        }
+        testID={`meeting-${step}`}
+      >
+        <Middle onRoom={setRoom} />
+        {step === 'cloud' || step === 'feel' || step === 'need' || step === 'because' ? (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={step === 'because' ? onward : poke}
+            pointerEvents={missing || step === 'because' ? 'auto' : 'none'}
+            accessibilityRole="button"
+            accessibilityLabel={step === 'because' ? t('common.button.next') : t(`encounter.hint.${species.mood}`)}
+            testID="meeting-friend"
+          />
+        ) : null}
+        {step === 'ribbon' || step === 'colours' ? (
+          <RibbonBoard seal={species.seal} tint={species.tint} tolerance={TOLERANCE} onDone={tied} />
+        ) : null}
+        {step === 'colours' ? (
+          <JoinsUs species={species} creature={KEY} music={music} cue={cue} onEnd={() => setStep('page')} />
+        ) : null}
+      </OnStage>
+      {step === 'game' && inFront ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          <SoothingGame
+            spec={miniGameFor(species.mood, 'little', species.rarity)}
+            creature={KEY}
+            tint={species.tint}
+            onProgress={setPlayed}
+            onDone={soothed}
+          />
+        </View>
+      ) : null}
+    </View>
   );
 }
+
+/** Once, a while after something has begun. */
+function useLater(on: boolean, ms: number, then: () => void): void {
+  const latest = useRef(then);
+  latest.current = then;
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => latest.current(), ms);
+    return () => clearTimeout(timer);
+  }, [on, ms]);
+}
+
+const styles = StyleSheet.create({ screen: { flex: 1 } });

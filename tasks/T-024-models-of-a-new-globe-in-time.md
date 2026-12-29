@@ -67,4 +67,22 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** the server hands the files to everybody and counts by network (`public.test.ts`, also that neither the name of a file nor a complete address is written down); the app asks without saying who it is; `packsFor` and `createPackKeeper` in
+`state/packs.ts` with their tests, connected in `start.ts`.
+
+**Missing:** the look at a guest's second globe in the browser, with the real file route.
+
+**Next step:** `e2e/zz-story-look.spec.ts` (scratch) shows the guardians of all globes for a guest.
+
+**Decisions**
+- *The keeper is asked with the heart-beat of the app (every 30 seconds in front) instead of watching the player* (step 6 said: when `realms`, `creatures` or the day are another object). With nothing to do it only compares a few names, so it is cheap, no change
+  can be forgotten, and an attempt that broke off in the middle of a walk goes on by itself. With events only, the return of the network within the minute after an error would have been ignored, and nobody would have asked again.
+- *Four answers count as final and not as an interruption* (step 5 said: only `unknownPack`): `unknownPack`, `signature`, `manifest`, `hash`. They come from what we have published and are the same a minute later. An old app with an old key would otherwise load the
+  list (135 KB) every minute. They are asked again after six hours, or when the app starts.
+- *The list is read again before every pack*, not only at the end of a round: a new friend is next, and `look()` during a round needs nothing special.
+- *Dream seeds that grow count too*: the pot knows already who will come out of it, and that is no moment for an egg.
+- *All festivals of the next three days count*, not only the next one (`nextEvent` knows one).
+- *Any globe at its last stage brings the next one*, not only the active one: the family may be visiting an older globe on that day.
+- *The time since an error or a success is counted without its sign*, because the server may correct the clock of the phone in both directions.
+- *`Download` with its headers is gone*, a file has an address and nothing else. `infra/smoke.mjs` loads its file as a guest too.
+- *Packs also come over a mobile network*, once per globe: there is no way to ask for the kind of network without a new library.

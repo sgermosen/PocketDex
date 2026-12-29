@@ -15,6 +15,7 @@ import { Accounts } from './accounts.ts';
 import { Approvals } from './approvals.ts';
 import { Assets } from './assets.ts';
 import { AtlasCache } from './atlas.ts';
+import { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
 import { Devices } from './devices.ts';
 import { Export } from './export.ts';
@@ -31,6 +32,7 @@ import { Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
 import { Sessions } from './sessions.ts';
 import { Settlement } from './settlement.ts';
+import { Staff } from './staff.ts';
 import { Sync } from './sync.ts';
 
 /** What the area of the operations console offers to others. */
@@ -76,8 +78,10 @@ export interface Services {
   pendingApprovals: (session: PlayerSession) => Promise<number>;
   /** May these two families sit at one table? The same family, or a friendship between them. */
   familiesMayMeet: (familyA: string, familyB: string) => Promise<boolean>;
-  /** Set by the area of the operations console. The command create-admin uses it. */
-  staff?: StaffAccounts;
+  /** Who did what in the operations console. */
+  audit: AuditLog;
+  /** The people behind it. `staff.guard` stands behind `access` of all its routes. */
+  staff: Staff;
 }
 
 export function createServices(
@@ -125,6 +129,7 @@ export function createServices(
   const orders = new Orders(base, live, players, families, settlement, stores);
   const approvals = new Approvals(base, accounts, families, outbox, notices);
   const friends = new Friends(base, players, families, approvals, attempts, notices);
+  const audit = new AuditLog(base);
 
   return {
     base,
@@ -151,6 +156,8 @@ export function createServices(
     atlas: new AtlasCache(base, adapters.atlas),
     jobs: new JobRunner(base),
     sealedColumns: [...SEALED_COLUMNS],
+    audit,
+    staff: new Staff({ base, passwords, attempts, background, audit }),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),

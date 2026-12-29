@@ -142,7 +142,7 @@ export class Farewell {
     if (!this.mustConfirm) return 'nobody has to confirm an address here';
     const { families, members } = await this.eraseAll(
       // who has asked for the deletion got a letter with a later day, and deleteDue() keeps to it
-      'a.verified_at IS NULL AND a.delete_after IS NULL AND COALESCE(a.verify_sent_at, a.created_at) <= $1',
+      'a.verified_at IS NULL AND a.delete_after IS NULL AND a.verify_sent_at <= $1',
       this.base.clock.now() - UNCONFIRMED_DAYS * DAY,
     );
     return `${families} families and ${members} single accounts forgotten, nobody had confirmed their address`;

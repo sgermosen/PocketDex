@@ -5,7 +5,7 @@ import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { IconButton, iconOr, useText } from '../../ui/index.ts';
 import type { Moment } from './now.ts';
-import { presentsOf } from './now.ts';
+import { presentsIn } from './now.ts';
 
 export interface SideProps {
   moment: Moment;
@@ -17,6 +17,7 @@ export interface SideProps {
 export function Side({ moment, way }: SideProps) {
   const t = useText();
   const player = useGame((g) => g.player);
+  const { walk, family, events } = player.quests;
   const content = useGame((g) => g.content);
   const [festival] = activeEvents(content, { now: services.clock.now(), tz: services.clock.tz() });
   // after the first walk something for the grown-up lies there
@@ -33,7 +34,7 @@ export function Side({ moment, way }: SideProps) {
         <Round
           icon="quests"
           label={t('home.side.quests')}
-          badge={presentsOf(player)}
+          badge={presentsIn([...walk, ...family])}
           onPress={() => nav.push('quests')}
           testID="quests"
         />
@@ -42,6 +43,7 @@ export function Side({ moment, way }: SideProps) {
         <Round
           icon={iconOr(festival.theme.icon, 'sun')}
           label={festival.name}
+          badge={presentsIn(Object.values(events).flat())}
           onPress={() => nav.push('festival')}
           testID="festival"
         />

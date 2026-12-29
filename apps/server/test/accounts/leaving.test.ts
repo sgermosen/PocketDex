@@ -1,6 +1,7 @@
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
+import { buy, pass } from '../shop/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -36,6 +37,7 @@ describe('export', () => {
     expect(data.account).toMatchObject({
       email: parent.email,
       emailVerifiedAt: time,
+      confirmationSentAt: null,
       termsAcceptedAt: time,
       createdAt: time,
       deleteAfter: null,
@@ -129,6 +131,113 @@ describe('deleting an account', () => {
     expect(await partner.call('GET /v1/me')).toMatchObject({ status: 401 });
     expect((await parent.ok('GET /v1/me')).family.members.map((m) => m.playerId)).toEqual([parent.id]);
   });
+
+  it('of one of two grown-ups leaves a child what they have bought, but keeps no receipt of theirs', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { purchases: 'on' } });
+    const { id } = await buy(world, partner, pass(world).id, kid.id);
+    const bill = async () =>
+      (await world.db.query('SELECT player_id, ordered_by, receipt_enc, status FROM orders WHERE id = $1', [id]))[0];
+    expect(await bill()).toMatchObject({ ordered_by: partner.id, receipt_enc: expect.any(String) });
+    await partner.ok('DELETE /v1/account', { body: { password: partner.password } });
+    world.clock.advance(14 * DAY);
+    await world.services.farewell.deleteDue();
+    expect(await bill()).toEqual({ player_id: kid.id, ordered_by: null, receipt_enc: null, status: 'granted' });
+  });
+});
+
+describe('the letter that a deletion is done', () => {
+  const leave = (who: Phone) => who.ok('DELETE /v1/account', { body: { password: who.password } });
+  const dayComes = async (): Promise<void> => {
+    world.clock.advance(14 * DAY);
+    await world.services.farewell.deleteDue();
+    await world.settled();
+  };
+  const letters = (who: Phone) => world.mails.filter((mail) => mail.to === who.email);
+
+  it.each([
+    [
+      'en',
+      'Everything is deleted',
+      'We have deleted your family account today: profiles, creatures, albums and this address. The encrypted safety copies forget it within 14 days. Bills stay as long as the tax law wants, without any link to you. You are welcome at any time.',
+    ],
+    [
+      'es',
+      'Todo está borrado',
+      'Hoy hemos borrado tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección. Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo. Puedes volver cuando quieras.',
+    ],
+  ])('goes to the last grown-up: %s', async (locale, subject, words) => {
+    const parent = await world.parent({ locale });
+    await leave(parent);
+    await dayComes();
+    const last = letters(parent).at(-1)!;
+    expect(last.subject).toBe(subject);
+    expect(last.text.replace(/\s+/g, ' ')).toContain(words);
+  });
+
+  it.each([
+    [
+      'en',
+      'Your access is deleted',
+      'your own access today: your profile, your creatures, your album and this address. The others in your family keep everything.',
+    ],
+    [
+      'es',
+      'Tu acceso está borrado',
+      'tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección. Las demás personas de tu familia lo conservan todo.',
+    ],
+  ])('says to one of two that the others keep everything: %s', async (locale, subject, words) => {
+    const parent = await world.parent();
+    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    await world.settled();
+    const before = letters(parent).length;
+    await leave(partner);
+    await dayComes();
+    const last = letters(partner).at(-1)!;
+    expect(last.subject).toBe(subject);
+    expect(last.text.replace(/\s+/g, ' ')).toContain(words);
+    expect(letters(parent)).toHaveLength(before);
+  });
+
+  it('comes once, also when two servers delete at the same moment', async () => {
+    const parents = await Promise.all(Array.from({ length: 5 }, () => world.parent()));
+    await Promise.all(parents.map(leave));
+    world.clock.advance(14 * DAY);
+    const { farewell } = world.services;
+    await Promise.all([farewell.deleteDue(), farewell.deleteDue()]);
+    await world.settled();
+    for (const parent of parents)
+      expect(letters(parent).filter((mail) => mail.subject === 'Everything is deleted')).toHaveLength(1);
+  });
+
+  it('does not come a second time after a backup was restored', async () => {
+    const parent = await world.parent();
+    await world.settled();
+    // what infra/backup/forget.sql writes for people who had left before the restore
+    await world.db.query('UPDATE accounts SET delete_after = 0 WHERE player_id = $1', [parent.id]);
+    await world.services.farewell.deleteDue();
+    await world.settled();
+    expect(await exists('accounts', 'player_id', parent.id)).toBe(false);
+    expect(letters(parent)).toHaveLength(1);
+  });
+
+  it('is only said when it is true: whoever keeps the account in the last second has it', async () => {
+    const parents = await Promise.all(Array.from({ length: 6 }, () => world.parent()));
+    await Promise.all(parents.map(leave));
+    world.clock.advance(14 * DAY);
+    const [, ...answers] = await Promise.all([
+      world.services.farewell.deleteDue(),
+      ...parents.map((parent) => parent.call('POST /v1/account/keep')),
+    ]);
+    await world.settled();
+    for (const [i, parent] of parents.entries()) {
+      const kept = (answers[i] as { status: number }).status === 200;
+      expect(await exists('accounts', 'player_id', parent.id)).toBe(kept);
+      expect(letters(parent).some((mail) => mail.subject === 'Everything is deleted')).toBe(!kept);
+    }
+  });
 });
 
 describe("removing a child's place", () => {
@@ -175,5 +284,8 @@ describe('families who do not play any more', () => {
     );
     expect(left).toContain(back.id);
     expect(left).not.toContain(quiet.id);
+    // they were asked a month before, and an address that nobody uses stays quiet
+    await world.settled();
+    expect(world.mails.filter((m) => m.to === quiet.email)).toHaveLength(2);
   });
 });

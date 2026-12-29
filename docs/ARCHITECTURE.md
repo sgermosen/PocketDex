@@ -113,7 +113,9 @@ apps/mobile/
 | `<id>.mist.webp` | Silhouette for creatures not met yet |
 | `manifest.json` + signature | Packs `core`, one per globe, one per festival; SHA-256 per file; Ed25519 signature |
 
-Globe 1 and the core pack ship inside the app. Other packs download when a globe unlocks and are verified before use.
+Globe 1 and the core pack ship inside the app. All others come by themselves before they are needed (`apps/mobile/src/state/packs.ts`), for guests too:
+the next globe while the last stage of the one before is open, a festival three days before it begins, the homes of all friends at once. Every file is
+verified before use. A pack that is on the phone is compared with the list every six hours, so a repaired model arrives without an update of the app.
 
 ## 8. Environments
 

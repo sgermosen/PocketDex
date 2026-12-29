@@ -19,6 +19,10 @@ export const SEALED_COLUMNS: readonly SealedColumn[] = [
   { table: 'sessions', id: 'id', column: 'secret_enc', context: (id) => `session:${id}` },
   { table: 'orders', id: 'id', column: 'receipt_enc', context: (id) => `receipt:${id}` },
   { table: 'mails', id: 'id', column: 'sealed', context: (id) => `mail:${id}` },
+  { table: 'staff', id: 'id', column: 'email_enc', context: (id) => `staff-email:${id}` },
+  { table: 'staff', id: 'id', column: 'otp_enc', context: (id) => `staff-otp:${id}` },
+  { table: 'staff', id: 'id', column: 'otp_new_enc', context: (id) => `staff-new-otp:${id}` },
+  { table: 'staff_sessions', id: 'id', column: 'secret_enc', context: (id) => `staff-session:${id}` },
 ];
 const BATCH = 500;
 

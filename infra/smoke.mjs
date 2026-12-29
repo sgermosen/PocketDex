@@ -98,6 +98,15 @@ await check('list of models and pictures', async () => {
   models = packs.flatMap((p) => p.files);
   return `${packs.length} packs, ${models.length} files${models.length && !signature ? ', NOT SIGNED' : ''}`;
 });
+if (models.length) {
+  await check('a file arrives as it was made, also for guests', async () => {
+    const smallest = models.reduce((a, b) => (b.bytes < a.bytes ? b : a));
+    const reply = await fetch(`${server}/v1/assets/files/${smallest.sha256}`);
+    const content = Buffer.from(await reply.arrayBuffer());
+    if (sha256(content).toString('hex') !== smallest.sha256) throw new Error(`${smallest.path}: ${reply.status}`);
+    return smallest.path;
+  });
+}
 await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));
 await check('a position is refused', async () => {
   const body = {
@@ -149,16 +158,6 @@ if (options.register) {
       const synced = expect(await call('POST', '/v1/player/sync', { session, body: { rev, commands: [] } }), 200);
       return `revision ${synced.rev}`;
     });
-    if (models.length) {
-      await check('a file arrives as it was made', async () => {
-        const smallest = models.reduce((a, b) => (b.bytes < a.bytes ? b : a));
-        const headers = { authorization: `Bearer ${session.token}` };
-        const reply = await fetch(`${server}/v1/assets/files/${smallest.sha256}`, { headers });
-        const content = Buffer.from(await reply.arrayBuffer());
-        if (sha256(content).toString('hex') !== smallest.sha256) throw new Error(`${smallest.path}: ${reply.status}`);
-        return smallest.path;
-      });
-    }
     if (options.mail) {
       await check('the mail arrives and its link works', async () => {
         const token = await tokenFromMail(email);

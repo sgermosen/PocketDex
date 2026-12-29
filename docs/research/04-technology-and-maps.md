@@ -20,7 +20,7 @@ DO:
 
 - **Install Capacitor from `latest-8`, never `latest`.** CLI 9.2.1 needs Node ≥24 [P]. v8 maintenance ends 2027-05-30 [S]: upgrade before then.
 - **Keep Biome.** typescript-eslint caps TypeScript below 6.1 [P], so ESLint would need typescript 6.0.3 [T].
-- **Pin Playwright 1.63.0**, the only one of ten releases checked (1.61.1–1.66.1) that maps to Chromium build 1243 [P]. Never run `playwright install`.
+- **Pin Playwright 1.63.0**, the only one of ten releases checked (1.61.1–1.66.1) that maps to Chromium build 1243 [P]. Never run `playwright install` in a container that brings its own Chromium; everywhere else, and in CI, it is needed.
 - **Run PostgreSQL 19 in production**: PGlite 0.6.4 is PostgreSQL 19.0 [T].
 - Import `latin-700.css`, not `700.css`, or Devanagari fonts ship too [P].
 - Use Node 24 for production images: Node 22 ends 2027-04-30 [S].

@@ -97,17 +97,9 @@ export const onboarding = {
   },
   /** The first meeting, everybody at the same gentle pace. */
   meeting: {
-    feel: 'Somebody is in there. How does it feel?',
-    almost: 'Almost. Look at it once more.',
-    found: 'Yes! {mood}.',
-    grownUp: 'Ask: how can you tell?',
-    need: 'What does it need?',
+    mist: 'Look, there is {name}, in the middle of the Mist.',
     nice: 'It likes that. Look, one of them is glowing.',
-    ribbon: 'Now a ribbon! Follow the light.',
     joined: '{name} comes with you!',
-    page: 'A new page in your album',
-    talked: 'We talked about it',
-    goOn: 'Go on',
   },
   /** Three pictures, word by word sentence 1 of docs/legal/SAFETY_CONCEPT.md, section 6. */
   door: {

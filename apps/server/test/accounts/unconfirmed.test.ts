@@ -111,17 +111,6 @@ describe('an address that nobody confirms', () => {
     expect(await account(parent)).toBeUndefined();
   });
 
-  it('counts from the day of the account when the version before has written the letter', async () => {
-    const parent = await world.parent();
-    await db.query('UPDATE accounts SET verify_sent_at = NULL WHERE player_id = $1', [parent.id]);
-    world.clock.advance(14 * DAY - HOUR);
-    await job();
-    expect(await account(parent)).toBeDefined();
-    world.clock.advance(HOUR);
-    await job();
-    expect(await account(parent)).toBeUndefined();
-  });
-
   it('goes alone when another grown-up is there', async () => {
     const parent = await world.parent();
     await confirm(parent);
@@ -162,6 +151,14 @@ describe('a confirmed address', () => {
     const choose = await passwordLink(parent);
     expect(await choose()).toMatchObject({ status: 200 });
     expect(await account(parent)).toEqual({ verified_at: world.clock.now(), verify_sent_at: null });
+    world.clock.advance(15 * DAY);
+    await job();
+    expect(await account(parent)).toBeDefined();
+  });
+
+  it('stays also when the version before has confirmed it, which does not know the days', async () => {
+    const parent = await world.parent();
+    await db.query('UPDATE accounts SET verified_at = $2 WHERE player_id = $1', [parent.id, world.clock.now()]);
     world.clock.advance(15 * DAY);
     await job();
     expect(await account(parent)).toBeDefined();

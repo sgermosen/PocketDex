@@ -23,7 +23,7 @@ Everybody who continues here knows the project only from its documents. A comman
 ## What is there already
 - On 29 December 2026 all links and anchors of all documents were right (looked at with a throw-away script). Nothing keeps them right
 - `node tools/tasks.mjs check` already looks at the paths in the field `files` of the tasks
-- Other tasks repair their own sentences, leave these alone: GAME_DESIGN, UX_BLUEPRINT, SAFETY_CONCEPT, COMPLIANCE (T-038, T-039, T-065, T-078, T-079, T-109), ENGAGEMENT (T-103), "rooms are pinned" in ARCHITECTURE 6 (T-083), models in ARCHITECTURE 7 (T-024), the address of the map in `packages/core/src/api.ts` (T-108), the end of an outing before sunset in ROADMAP (T-117), `docs/guides/ADD_ITEMS_AND_QUESTS.md` (T-035)
+- Other tasks repair their own sentences, leave these alone: GAME_DESIGN, UX_BLUEPRINT, SAFETY_CONCEPT, COMPLIANCE (T-038, T-039, T-065, T-078, T-079, T-109), ENGAGEMENT (T-103), "rooms are pinned" in ARCHITECTURE 6 (T-083), models in ARCHITECTURE 7 (T-024), the address of the map in `packages/core/src/api.ts` (T-108), the end of an outing before sunset in ROADMAP (T-109), everything about the map service and its files (T-117), `docs/guides/ADD_ITEMS_AND_QUESTS.md` (T-035)
 
 ## Steps
 1. **The sentences.** Look first whether it is still wrong, then replace:

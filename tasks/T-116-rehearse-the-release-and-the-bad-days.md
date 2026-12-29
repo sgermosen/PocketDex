@@ -6,7 +6,7 @@ tier: human
 size: L
 area: ops
 status: open
-needs: [T-003, T-099, T-101, T-107, T-108, T-111, T-118, T-119]
+needs: [T-003, T-099, T-101, T-107, T-108, T-111, T-117, T-118, T-119, T-160]
 files: [docs/DEPLOYMENT.md, infra/README.md, docs/legal/RELEASE_CHECKLIST.md, docs/legal/SAFETY_CONCEPT.md, docs/store/REVIEW_NOTES.md]
 verify: node tools/tasks.mjs check && npx vitest run --project tools
 parts: []
@@ -30,11 +30,12 @@ Every single step of a release has a script, a test or a page. What nobody knows
 
 ## Steps
 **Day 1: an ordinary release**
-1. **The machine.** B sets up production on an empty rented machine, only with DEPLOYMENT 6 and the vault. Stop after four hours, whatever happens. Then `sh infra/check.sh` and `node infra/smoke.mjs`.
+1. **The machine.** B sets up production on an empty rented machine, only with DEPLOYMENT 6 and the vault. The maps of both countries of wave 2 were made before (T-117), B only copies them. Stop after four hours, whatever happens. Then `sh infra/check.sh` and `node infra/smoke.mjs`.
    *Do families of wave 1 already play on this address?* Then take another name for two days (`rehearsal.…`) and set the repository variable `API_URL` to it: the address is **built into the app** (`release.yml`). Put it back afterwards.
-2. **Version one.** Tag, images, `release.yml` with *send* (the button exists only when this project stands on the default branch: T-119, B), TestFlight and Google's internal track, each with a group in which only you two are. Both phones install from there, never from a cable.
+2. **Version one.** Tag, images, `release.yml` with *send* (the button exists only when this project stands on the default branch: T-160), TestFlight and Google's internal track, each with a group in which only you two are. Both phones install from there, never from a cable.
 3. **The checklist.** B goes through RELEASE_CHECKLIST 1 to 8, 10 and 11, copied into an issue. Do not leave out 1.3: watch the network of a real iPhone and of a real Android phone for 15 minutes with AR. Nobody has ever done it (gap G5).
 4. **Outside.** Section 9 on a real street, one kilometre, with one child whose parents know what is tried. 9.10 with people who really need it: somebody who uses a screen reader, somebody with large letters, somebody with one hand. Pay them. Only after that an accessibility label may be ticked in a store.
+   On the way B makes the two things that no machine can make: 60 seconds of film of a real walk for the testers at Apple (`docs/store/REVIEW_NOTES.md` 2), and picture 6, Flipjack on a real kitchen table (`docs/store/PICTURES.md` 2). Never a child in them, never a street sign or a house number.
 5. **Version two**, while both phones are on a walk: first the server, then the app. Change one creature and one text. Nobody loses a metre. The phone that has not been updated says that there is a newer version (`newest`), then that it is too old (`oldest`), as T-118 describes. After the update its moves arrive.
 6. **Money.** Buy, refund and delete once in each store with test accounts, and trade once. Production has `INTEGRITY_MODE=enforce`: the build from the track may do it, a build from a cable is refused.
 7. **The tester.** B plays the person at Apple: a phone that has never seen the game, another network, only box 2 of `docs/store/REVIEW_NOTES.md`, word by word. Then box 3 as the person at Google.

@@ -98,7 +98,8 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-**Works:** nothing yet, the contract is being written. **Next step:** step 1, then the two migrations, then `services/approvals.ts`.
+**Works:** steps 1 to 7: contract, both migrations, `services/approvals.ts`, `friends.ts`, `gifts.ts`, all nine routes. A first test plays the whole way of two children.
+**Missing:** cleaning (step 8), the tests (step 9), the documents (step 10). **Next step:** `apps/server/test/friends/friends.test.ts`, then `approvals`, `gifts`, `cleaning`.
 
 **Decisions** (each with its reason):
 - `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.

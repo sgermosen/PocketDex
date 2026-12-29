@@ -138,7 +138,8 @@ and compares the server with the phone after every sync.
 | `manifest.json` | the signed list of all files (`SignedManifest`): the app checks the Ed25519 signature |
 | `<path>` or `files/<sha256>` | the files of the list |
 
-Files are served at `/v1/assets/files/<sha256>` with `Authorization: Bearer <token>` and may be kept for ever. A new list is noticed
+Files are served at `/v1/assets/files/<sha256>` to everybody, also to guests, and may be kept for ever: they are no secret, and without a
+token nobody knows who loads what. One network (shortened address) gets 20,000 files in an hour, about 140 globes. A new list is noticed
 without a restart. Without a folder the list is empty and the app plays with what is built in.
 
 ## What the app has to know

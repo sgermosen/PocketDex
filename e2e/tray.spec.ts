@@ -32,6 +32,7 @@ for (const size of ['phone', 'small', 'tablet'] as const)
       }
       one.scrollTop = one.scrollHeight;
     });
+    await game.settled();
     await expect(game.text('Friend number 300')).toBeInViewport({ ratio: 1 });
     await game.picture(`tall-end-${size}`, { languages: ['en'] });
   });

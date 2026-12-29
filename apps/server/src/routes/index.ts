@@ -8,6 +8,7 @@ import type { Router } from '../http/route.ts';
 import type { Services } from '../services/index.ts';
 import { accountRoutes } from './account.ts';
 import { authRoutes } from './auth.ts';
+import { consoleTeamRoutes } from './console-team.ts';
 import { deviceRoutes } from './device.ts';
 import { familyRoutes } from './family.ts';
 import { friendRoutes } from './friends.ts';
@@ -34,6 +35,7 @@ const AREAS: readonly Area[] = [
   playerRoutes,
   shopRoutes,
   friendRoutes,
+  consoleTeamRoutes,
 ];
 
 export async function registerAreas(parts: AreaParts): Promise<void> {

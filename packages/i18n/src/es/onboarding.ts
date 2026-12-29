@@ -94,17 +94,9 @@ export const onboarding = {
     come: '¡Ven, vamos!',
   },
   meeting: {
-    feel: 'Ahí dentro hay alguien. ¿Cómo se siente?',
-    almost: 'Casi. Mira otra vez.',
-    found: '¡Sí! {mood}.',
-    grownUp: 'Pregunta: ¿en qué lo notas?',
-    need: '¿Qué necesita?',
+    mist: 'Mira, ahí está {name}, entre la Bruma.',
     nice: 'Eso le gusta. Mira, uno de ellos brilla.',
-    ribbon: '¡Ahora, un lazo! Sigue la luz.',
     joined: '¡{name} viene contigo!',
-    page: 'Una página nueva en tu álbum',
-    talked: 'Ya lo hablamos',
-    goOn: 'Seguir',
   },
   door: {
     eyes: 'La vista arriba.',

@@ -87,9 +87,9 @@ class Disk implements PackFiles {
   free = 1e12;
   has = (name: string, bytes: number): boolean =>
     Buffer.byteLength(this.ready.get(name) ?? '') === bytes && this.ready.has(name);
-  async load({ url }: { url: string }, name: string): Promise<void> {
-    this.loads.push(url);
-    const text = this.web.get(url);
+  async load(address: string, name: string): Promise<void> {
+    this.loads.push(address);
+    const text = this.web.get(address);
     if (text === undefined) throw new Error('404');
     this.parts.set(name, text);
   }
@@ -118,7 +118,7 @@ describe('asset packs', () => {
     packs = createPacks({
       files: disk,
       local,
-      download: (f) => ({ url: f.sha256 }),
+      addressOf: (f) => f.sha256,
       async manifest() {
         if (!list) throw new Error('offline');
         return list;

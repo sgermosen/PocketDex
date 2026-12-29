@@ -1,6 +1,6 @@
 /** What matters at this moment of a walk. Pure. */
-import type { Outing, PlayerState } from '@game/core';
-import { allQuests, BALANCE, MINUTE, questDone } from '@game/core';
+import type { Outing, QuestState } from '@game/core';
+import { BALANCE, MINUTE, questDone } from '@game/core';
 import type { WorldStore } from '../../contracts/state.ts';
 
 export type Moment = 'asleep' | 'walking' | 'sunset';
@@ -39,5 +39,5 @@ export const daylightOf = (light: Light): 'much' | 'half' | 'little' => {
 };
 
 /** Finished quests whose present has not been collected yet. */
-export const presentsOf = (player: PlayerState): number =>
-  allQuests(player).filter((quest) => !quest.claimed && questDone(quest)).length;
+export const presentsIn = (quests: readonly QuestState[]): number =>
+  quests.filter((quest) => !quest.claimed && questDone(quest)).length;

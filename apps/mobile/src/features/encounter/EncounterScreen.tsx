@@ -188,8 +188,18 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
       ) : null}
       {beat === 'walk' ? <Walk onLeave={leave} onEnd={nav.back} /> : null}
     </>
-  ) : beat === 'card' ? (
-    <Button label={t('encounter.card.goOn')} icon="walk" size="big" wide onPress={nav.back} testID="encounter-go-on" />
+  ) : beat === 'card' && scene.friend ? (
+    <>
+      <FriendCard species={species} friend={scene.friend} onTalk={talk} />
+      <Button
+        label={t('encounter.card.goOn')}
+        icon="walk"
+        size="big"
+        wide
+        onPress={nav.back}
+        testID="encounter-go-on"
+      />
+    </>
   ) : null;
 
   return (
@@ -198,21 +208,21 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
       <OnStage
         scene={picture}
         under={
-          <TopRow
-            later={canWait(beat)}
-            rounds={
-              beat === 'soothe' || beat === 'answer' ? { round: Math.min(e.round, e.rounds), rounds: e.rounds } : null
-            }
-            numbers={ageBand !== 'little'}
-          />
+          // the card needs the whole height, and there is nothing left that could wait
+          beat === 'card' ? null : (
+            <TopRow
+              later={canWait(beat)}
+              rounds={
+                beat === 'soothe' || beat === 'answer' ? { round: Math.min(e.round, e.rounds), rounds: e.rounds } : null
+              }
+              numbers={ageBand !== 'little'}
+            />
+          )
         }
         side={
           beat === 'soothe' && soft && !scene.charm && help < 2 ? (
             <IconButton icon="hint" label={t('encounter.soothe.help')} onPress={more} testID="encounter-help" />
           ) : null
-        }
-        panel={
-          beat === 'card' && scene.friend ? <FriendCard species={species} friend={scene.friend} onTalk={talk} /> : null
         }
         footer={footer}
         testID={`beat-${beat}`}

@@ -1,11 +1,11 @@
 import type { Species } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
-import { RibbonTitle, SPACE, Tag, useText, useTheme } from '../../ui/index.ts';
+import { colours, RibbonTitle, SPACE, Tag, useText, useTheme } from '../../ui/index.ts';
 import type { Purified } from './beats.ts';
 import { COLOURS } from './pace.ts';
 
@@ -24,6 +24,9 @@ export interface ColoursProps {
 export function Colours({ species, friend, creature, music, cue, onEnd }: ColoursProps) {
   const t = useText();
   const { calm } = useTheme();
+  const { width } = useWindowDimensions();
+  // the longest name is 13 letters
+  const scale = Math.min(1.8, Math.max(1.15, width / 270));
   const [named, setNamed] = useState(false);
   const [open, setOpen] = useState(false);
   const latest = useRef({ species, friend, creature, music, cue, onEnd });
@@ -75,10 +78,10 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
           entering={calm ? FadeIn.duration(300) : ZoomIn.springify().damping(12).stiffness(190)}
           accessibilityLiveRegion="assertive"
         >
-          <RibbonTitle title={species.name} colour={species.tint[0]} />
-          <View style={styles.grade}>
-            <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" />
+          <View style={{ transform: [{ scale }] }}>
+            <RibbonTitle title={species.name} colour={species.tint[0]} />
           </View>
+          <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" colour={colours.honey} />
         </Animated.View>
       ) : null}
     </Pressable>
@@ -87,6 +90,5 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
 
 const styles = StyleSheet.create({
   all: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center' },
-  name: { alignItems: 'center', gap: SPACE.small, paddingBottom: SPACE.huge },
-  grade: { alignItems: 'center' },
+  name: { alignItems: 'center', gap: SPACE.large, paddingBottom: SPACE.huge },
 });

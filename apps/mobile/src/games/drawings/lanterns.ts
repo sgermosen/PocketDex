@@ -42,7 +42,7 @@ const SHAPES: Record<Lantern, Shape> = {
     colour: '#ffe45c',
     face: [24, 25.4, 4.6],
     folds: [-90, -18, 54, 126, 198].map((turn) => ray(turn, 11, 17)).join(''),
-    foot: [24, 35],
+    foot: [24, 37.4],
     top: 8,
   },
   box: {
@@ -98,7 +98,9 @@ const SHAPES: Record<Lantern, Shape> = {
   },
 };
 
-const NIGHT = '#474c86';
+/** Paper in the light of the moon. */
+const NIGHT = '#6d74b4';
+const NIGHT_RIM = '#25265c';
 const EYES = '#2b2540';
 
 const asleep = ([cx, cy, w]: Shape['face'], ink: string): Drawing => [
@@ -111,16 +113,19 @@ const asleep = ([cx, cy, w]: Shape['face'], ink: string): Drawing => [
 ];
 
 function lantern({ paper, colour, face: at, folds, foot, wood = [], top }: Shape, lit: boolean): Drawing {
-  const own = tone(lit ? colour : mix(colour, NIGHT, 0.6));
-  const timber = lit ? T.wood : tone(mix(T.wood.base, NIGHT, 0.5));
-  const thread = lit ? T.berry : tone(mix(T.berry.base, NIGHT, 0.55));
+  const own = lit ? tone(colour) : tone(mix(colour, NIGHT, 0.62), { rim: NIGHT_RIM });
+  const timber = lit ? T.wood : tone(mix(T.wood.base, NIGHT, 0.62), { rim: NIGHT_RIM });
+  const wool = lit ? T.berry : tone(mix(T.berry.base, NIGHT, 0.6), { rim: NIGHT_RIM });
   const [cx, cy, w] = at;
   return [
-    ...stroke(`M24 0V${top + 1}`, lit ? '#6b3d1c' : '#3a2f55', 2),
+    ...stroke(`M24 0V${top + 1}`, lit ? '#6b3d1c' : NIGHT_RIM, 2),
     // a tassel of wool
-    ...stroke(`M${foot[0]} ${foot[1] - 1}v3.4`, thread.rim, 4.2),
-    ...stroke(`M${foot[0] - 1.5} ${foot[1] + 2}v3M${foot[0] + 1.5} ${foot[1] + 2}v3`, thread.rim, 2.6),
-    ...stroke(`M${foot[0]} ${foot[1] - 1}v3.4`, thread.base, 1.8),
+    ...solid(
+      `M${foot[0] - 1} ${foot[1] + 1.6}L${foot[0] - 2.7} ${foot[1] + 5.4}H${foot[0] + 2.7}L${foot[0] + 1} ${foot[1] + 1.6}Z`,
+      wool,
+      { rim: 1.3, depth: 0.7 },
+    ),
+    ...solid(oval(foot[0], foot[1] + 0.9, 1.7), wool, { rim: 1.3, depth: 0.6 }),
     ...solid(paper, own, { depth: 3 }),
     ...inside(paper, [
       ...(lit
@@ -139,7 +144,7 @@ function lantern({ paper, colour, face: at, folds, foot, wood = [], top }: Shape
           ...fill(oval(cx - w * 1.5, cy + w * 0.62, w * 0.36, w * 0.24), '#ff8f7a', 0.75),
           ...fill(oval(cx + w * 1.5, cy + w * 0.62, w * 0.36, w * 0.24), '#ff8f7a', 0.75),
         ]
-      : asleep(at, '#252043')),
+      : asleep(at, '#1d1c48')),
   ];
 }
 

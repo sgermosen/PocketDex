@@ -25,7 +25,8 @@ export const games = {
   },
   /** Scared: lanterns light up, one after the other. */
   'night-lights': {
-    say: 'Watch the lanterns. Then light them the same way.',
+    say: 'Watch how the lanterns light up...',
+    turn: 'Now you! In the same order.',
     lantern: {
       round: 'Round lantern',
       star: 'Star lantern',
@@ -50,7 +51,8 @@ export const games = {
   },
   /** Curious: repeat its little dance. */
   copycat: {
-    say: 'Watch the little dance. Then you dance it!',
+    say: 'Watch the little dance...',
+    turn: 'And now you dance it!',
     up: 'Up',
     right: 'Right',
     down: 'Down',

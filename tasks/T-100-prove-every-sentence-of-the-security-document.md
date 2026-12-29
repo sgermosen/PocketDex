@@ -63,7 +63,7 @@ The exit test of phase 2 is "no open critical finding", and nobody has looked ye
 - 404 for a thing of others, never 403: "forbidden" tells that it exists
 - Faked positions are out of scope on purpose (first lines of the document). Do not "solve" that
 - A repair in `packages/core` changes what a replay gives. Phones with the last version go on sending the old commands for weeks: add, never give an old command a new meaning
-- `on: schedule` runs only on the main branch of the repository. Until this project has arrived there (T-119, B), the push of `package-lock.json` is what runs
+- `on: schedule` runs only on the main branch of the repository. Until this project has arrived there (T-160), the push of `package-lock.json` is what runs
 - Weekly alarms that nobody can act on are switched off soon. A weakness without a repair gets `overrides` in `package.json` or a dated line in the workflow with the reason why it does not reach us
 
 ## Done when

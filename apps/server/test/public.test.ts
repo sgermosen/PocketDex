@@ -86,26 +86,47 @@ describe('assets', () => {
     });
   });
 
-  it('are files that never change, for everybody who is logged in', async () => {
+  it('are files that never change, for everybody, also without an account', async () => {
     writeManifest('three');
-    const parent = await world.parent();
-    const get = (id: string, token?: string, more: Record<string, string> = {}) =>
-      world.app.inject({
-        url: `/v1/assets/files/${id}`,
-        headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...more },
-      });
-    const reply = await get(sha, parent.session!.token);
+    const get = (id: string, headers: Record<string, string> = {}) =>
+      world.app.inject({ url: `/v1/assets/files/${id}`, headers });
+    const reply = await get(sha);
     expect(reply.statusCode).toBe(200);
     expect(reply.rawPayload).toEqual(model);
     expect(reply.headers['cache-control']).toBe('public, max-age=31536000, immutable');
     // a download that broke off can go on
-    const part = await get(sha, parent.session!.token, { range: 'bytes=2-9' });
+    const part = await get(sha, { range: 'bytes=2-9' });
     expect(part.statusCode).toBe(206);
     expect(part.payload).toBe('creature');
-    expect((await get(sha)).json()).toMatchObject({ error: 'session' });
-    expect((await get(sha, 'x'.repeat(43))).json()).toMatchObject({ error: 'session' });
     for (const id of ['0'.repeat(64), '..%2F..%2Fsecret.txt', 'manifest.json'])
-      expect((await get(id, parent.session!.token)).statusCode).toBe(404);
+      expect((await get(id)).statusCode).toBe(404);
+  });
+
+  it('are counted by network, and the network is all that we know of whoever loads them', async () => {
+    writeManifest('three');
+    const strict = await startWorld({ env: { ASSETS_DIR: join(folder, 'assets'), RATE_LIMIT_SCALE: '1' } });
+    try {
+      const get = (remoteAddress: string) => strict.app.inject({ url: `/v1/assets/files/${sha}`, remoteAddress });
+      expect((await get('203.0.113.7')).statusCode).toBe(200);
+      const village = 'files:203.0.113.0/24';
+      expect(strict.services.limiter.count(village)).toBe(1);
+      for (let i = 1; i < 20_000; i++) strict.services.limiter.take(village, { max: 20_000, windowS: 3_600 });
+      const late = await get('203.0.113.200');
+      expect(late.statusCode).toBe(429);
+      expect(late.json()).toMatchObject({ error: 'slowDown' });
+      expect(Number(late.headers['retry-after'])).toBeGreaterThan(0);
+      expect((await get('198.51.100.7')).statusCode).toBe(200);
+      strict.clock.advance(60 * MINUTE);
+      expect((await get('203.0.113.7')).statusCode).toBe(200);
+      const lines = strict.log.filter((line) => line.includes('/v1/assets/files/'));
+      expect(lines).toHaveLength(4);
+      for (const line of lines) {
+        expect(line).not.toContain(sha);
+        expect(line).not.toMatch(/203\.0\.113\.[1-9]|198\.51\.100\.[1-9]/);
+      }
+    } finally {
+      await strict.close();
+    }
   });
 
   it('are only those from the list that are there and complete, and never outside of the folder', async () => {
@@ -120,12 +141,7 @@ describe('assets', () => {
   it('may be copied to the server after the list', async () => {
     const late = Buffer.from('a file that is still on its way');
     const id = createHash('sha256').update(late).digest('hex');
-    const parent = await world.parent();
-    const get = async () =>
-      world.app.inject({
-        url: `/v1/assets/files/${id}`,
-        headers: { authorization: `Bearer ${parent.session!.token}` },
-      });
+    const get = () => world.app.inject(`/v1/assets/files/${id}`);
     writeManifest('five', [{ path: 'creatures/late.glb', sha256: id, bytes: late.length }]);
     expect((await get()).statusCode).toBe(404);
     writeFileSync(join(folder, 'assets/creatures/late.glb'), late);

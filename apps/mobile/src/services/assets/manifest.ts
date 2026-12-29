@@ -31,7 +31,7 @@ const isPack = (value: unknown): value is AssetPack => {
 };
 
 export class AssetError extends Error {
-  readonly code: 'signature' | 'manifest' | 'hash' | 'space' | 'unknownPack' | 'network' | 'session';
+  readonly code: 'signature' | 'manifest' | 'hash' | 'space' | 'unknownPack' | 'network';
   constructor(code: AssetError['code'], message: string) {
     super(message);
     this.name = 'AssetError';

@@ -6,7 +6,7 @@ import type { AuditRow, Page } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import { json } from '../db/index.ts';
 import type { Base } from './base.ts';
-import { staffAddresses } from './staff.ts';
+import { addressesOf } from './staff-table.ts';
 
 /** Somebody of the team, or the name of whatever else did it, such as "command line". */
 export type Actor = { staff: string } | { name: string };
@@ -60,7 +60,7 @@ export class AuditLog {
     );
     const rows = found.slice(0, PAGE);
     const ids = rows.flatMap((row) => [row.staff_id, askedBy(row)]).filter((id) => typeof id === 'string');
-    const addresses = await staffAddresses(this.base, ids);
+    const addresses = await addressesOf(this.base, ids);
     const last = rows.at(-1);
     return {
       rows: rows.map((row) => readable(row, addresses)),

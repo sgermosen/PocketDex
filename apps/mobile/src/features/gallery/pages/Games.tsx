@@ -13,16 +13,17 @@ const HELPERS: Array<{ id: Profile['helper']; label: string }> = [
   { id: 'classic', label: 'Classic' },
   { id: 'explorer', label: 'Explorer' },
 ];
-const moodOf = (game: string | undefined): MoodId | undefined => moods.find((mood) => MINI_GAMES[mood] === game);
 const creatureOf = (mood: MoodId) =>
   rawContent.species.find((one) => one.mood === mood && one.stage === 1) ?? rawContent.species[0]!;
 
-/** Every soothing game as the meeting plays it. 'games/warm-heart' begins at once, otherwise it can be chosen first. */
-export function Games({ first }: { first?: string | undefined }) {
-  const [mood, setMood] = useState<MoodId>(moodOf(first) ?? 'grumpy');
-  const [helper, setHelper] = useState<Profile['helper']>('classic');
-  const [rarity, setRarity] = useState<Rarity>('common');
-  const [playing, setPlaying] = useState(moodOf(first) !== undefined);
+/** Every soothing game as the meeting plays it. 'games/warm-heart' and 'games/statue/little/epic' begin at once. */
+export function Games({ first = '' }: { first?: string | undefined }) {
+  const wanted = first.split('/');
+  const begins = moods.find((one) => MINI_GAMES[one] === wanted[0]);
+  const [mood, setMood] = useState<MoodId>(begins ?? 'grumpy');
+  const [helper, setHelper] = useState(HELPERS.find(({ id }) => id === wanted[1])?.id ?? 'classic');
+  const [rarity, setRarity] = useState<Rarity>(RARITIES.find((one) => one === wanted[2]) ?? 'common');
+  const [playing, setPlaying] = useState(begins !== undefined);
   const [share, setShare] = useState(0);
   const [score, setScore] = useState<number | null>(null);
   const species = creatureOf(mood);

@@ -142,8 +142,9 @@ has goals (first star) and up to two bonus goals (second and third star). Diffic
 a bit harder, **easy again**. Target: 85 % of stages feel done at the first serious try. Clearing the guardian stage ends in a calm
 encounter with the guardian and unlocks the next globe.
 
-**The lantern gate.** The next stage opens when its walking goal is done. Rainy week? A **Lantern Key** opens this one goal from home
-(section 13). It turns a lock and adds no metres anywhere.
+**The lantern gate.** The next stage opens when **all** goals of this one are done. About every second stage asks for a walk, seldom for
+nothing else. Rainy week? A **Lantern Key** fills the walking goals of this stage from home (section 13); the others still want to be
+played. It turns a lock and adds no metres anywhere.
 
 **The legend.** Every globe has one legendary Brumigo. It only shows itself when the guardian is free: seldom in the meadow and at the
 edge, and for certain at the end of the 800 m trail that comes with a finished family quest.
@@ -155,12 +156,17 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 - Team of 3. Each turn: **Cheer** (tap when the ring closes: 1x-1.5x), **Special** (after three cheers: 2.3x plus its trick), **Swap** or
   **Snack** (twice).
 - The other side answers: tap in time to **hug the wind** and take up to 65 % less.
+- Early and late taps count alike. The youngest get half as much room again around the right moment, explorers a little less. Big buttons
+  and screen readers need no ring: they always count as a great tap. Nobody has to have quick fingers.
 - Soft spots double, grumbles halve. Bringing the right friends matters more than level.
-- Losing costs nothing. Wick suggests a friend whose element would help, and every try leaves the others a little more moved: 10 % per
-  try, at most half. Nobody is stuck for ever.
+- Losing costs nothing. Wick suggests three strong friends, first of all those whose element would help, and every try leaves the others
+  a little more moved: 10 % per try, at most half. Nobody is stuck for ever.
+- What was won stays won, even when a walk has given somebody a heart, or a new friend has joined the team in the meantime.
 - A guardian is tougher than its level says. It listens two to three times as long and blows about half as hard again.
-- **Family Cheer-Off:** up to four phones, each with its own lane, against one guardian. Joined with an invite code. Starts when the
-  host says so.
+- **Family Cheer-Off:** up to four phones, each with its own lane, at every stage with a Cheer-Off, not only against the guardian. Joined
+  with an invite code. Starts when the host says so. The guests have more patience for every player, and remember how often the host has
+  tried alone; tries of a family do not count. Whoever goes home in the middle makes nothing harder for the others: the guests are then
+  as patient as if that player had never come.
 
 ## 11. Together
 
@@ -207,7 +213,7 @@ monthly cap (10, at most 30) and no random content.
 - A **Cloud Ride** brings a visitor from the edge of the globe to the door. The child chooses among three who are shown before, so nothing
   is left to luck, and greets it for Light like everybody else. It is a *better* visitor and not *one more*: it counts among the six new
   faces a day without walking (section 3), and it joins as small as somebody from around the corner.
-- A **Lantern Key** opens the walking goal of the current stage (section 9).
+- A **Lantern Key** fills the walking goals of the current stage (section 9).
 - Rides and keys share one allowance of **two a day**. Neither adds metres to goals, dream pots or the Family Trail. One ride a week is a
   gift for everybody, and a family quest gives a key.
 
