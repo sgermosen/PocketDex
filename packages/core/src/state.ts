@@ -29,7 +29,7 @@ export type SpawnKind =
   | 'trail'
   /** Called with a chime, a cloud ride or a memory lantern. */
   | 'called'
-  /** Given by a stage, the tutorial or a guardian victory. */
+  /** Given by a stage or a guardian victory. */
   | 'stage';
 
 export type SizeClass = 'tiny' | 'normal' | 'big';
@@ -333,7 +333,7 @@ export interface Profile {
   ageBand: AgeBand;
   avatar: AvatarLook;
   locale: string;
-  /** little = bigger hints, softer timing, 3 charms. explorer = 4-6 charms, fewer hints. */
+  /** little = bigger hints, softer timing. explorer = five charms instead of three, fewer hints. */
   helper: 'little' | 'classic' | 'explorer';
 }
 

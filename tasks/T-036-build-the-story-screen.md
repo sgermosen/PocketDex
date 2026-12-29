@@ -1,0 +1,73 @@
+---
+id: T-036
+title: Build the story screen, and the story at the campfire
+phase: 1
+tier: sonnet
+size: S
+area: app
+status: open
+needs: [T-021, T-032]
+files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new)]
+verify: npx vitest run --project mobile features/story && npm run e2e -- story
+parts: [screens/story, texts/story]
+---
+
+## Goal
+Nana Mira's globes tell a story in 154 small scenes: how each globe begins and ends, and what happens at most of the stages. All of them are written, in both languages. This screen lets people hear them: from the journey (T-050) and, the
+best place for it, at the campfire, when the walk is over and somebody has earned the next piece.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`; `docs/STORY_BIBLE.md` sections 1 and 2; `docs/ENGAGEMENT.md` rules E5 and E11
+- `apps/mobile/src/ui/game/StoryPlayer.tsx`: does nearly everything already
+- `packages/core/src/content-types.ts`: `StoryBeat`, `StageDef.intro`, `StageDef.outro`, `RealmDef.intro`, `RealmDef.outro`. `RealmProgress` in `packages/core/src/state.ts`
+- `apps/mobile/src/features/outing/Campfire.tsx` and `Cards.tsx`: where the fifth card goes. T-050 in this folder, step 6: the markers
+
+## What is there already
+- `Screens['story']` = `{ beats: 'intro' | 'outro'; realm?: RealmId; stage?: StageId }`. A stage may have an intro, an outro, both or none; a globe always has both. One to five bubbles, and more than half of the scenes are a single one
+- `StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat })`: portrait, bubble, letters that appear while Wick crackles, reading aloud, dots, arrow, a way to skip. A touch anywhere goes on. In calm mode the text is there at once. testIDs `story`, `story-next`, `story-read`, `story-skip`
+- `content.realms`, `content.realmById`, `content.speciesById`: everything in the language of the player
+- `player.realms[id]`: `stage` = number of stages that are cleared one after the other = index of the first open one, `cleared`, `introSeen`. Missing for a globe that was never reached
+- `run({ type: 'realm.introSeen', realm })` and `run({ type: 'flag', key, value })`. A flag is a number and can also be set to a smaller one, so look before you write
+- **Markers, shared with T-050:** intro of a globe = `introSeen`; end of a globe = flag `seen:outro:<realm>` = 1; stages = flags `seen:intro:<realm>` and `seen:outro:<realm>:stages`, value = number (from 1) of the last stage whose story was opened
+- While `story` is in front, sounds and notes of other things wait (`UNDISTURBED` in `src/fx/reactions.ts`)
+- `Speaker({ who, face, text, species, side, size })`: one line with portrait and bubble. **It speaks as soon as it is mounted.** `Swiper({ children, onCard })`: one child per card, `false` and `null` are left out, all of them are mounted from the
+  start; `onCard(index)` says which one is in the middle, also for the first one
+
+## Steps
+1. **`state/stories.ts`**, pure, because three features need it and features never import each other:
+   ```ts
+   type StoryRef = Screens['story'];   // import type from '../contracts/nav.ts'
+   /** The bubbles. A stage wins over a globe. null = there is no such story. */
+   export function storyOf(ref: StoryRef, content: GameContent): readonly StoryBeat[] | null;
+   /** The command that remembers that this story was opened. null = that, or a later one, is remembered already. */
+   export function markerOf(ref: StoryRef, player: PlayerState, content: GameContent): Command | null;
+   /** A piece that was earned and never opened: the end of the active globe first, otherwise its newest stage with an outro. null = none. */
+   export function untoldStory(player: PlayerState, content: GameContent): StoryRef | null;
+   ```
+   The globe of a stage: `content.realms.find((realm) => realm.stages.some((one) => one.id === stage))`. Only the newest one is offered: three stages in one evening make one story, the others can be heard on the path.
+2. **`story: { component: StoryScreen, presentation: 'full' }`.** On top a `RibbonTitle` with the title of the stage or the name of the globe, and a `Tag` with `story.before` (*"How it begins"*) or `story.after` (*"What happened then"*). Below it `StoryPlayer` with
+   `speciesOf={(id) => content.speciesById.get(id)}`. `onDone` and `onSkip` both `nav.back()`: skipping is allowed from the first bubble on, every time.
+3. **Behind it:** the active globe → `useStage({ kind: 'globe', view: 'overview' }, { covers: { bottom: height * 0.5 } })`, another globe → `{ kind: 'title', lit: true }`, the attic where the globes stand. The scene never changes between two bubbles: a curtain in
+   the middle of a sentence would be the loudest thing in the story. No wish for music: what played before (campfire, theme of the globe) plays on. `useAwake()` when T-025 is done.
+4. **Remember** when it opens, in an effect: `const marker = markerOf(params, player, content); if (marker) run(marker)`. T-050 does the same before it opens the screen; the second time changes nothing.
+5. **Nothing there** (a stage without this story, an unknown id from older content): `nav.back()` in an effect, no message. Nobody can have asked for it on purpose.
+6. **The card at the campfire**, between the question and the thank-you, only when `untoldStory` has one: icon `story`, title *"A story for tonight"*, and the first bubble as `Speaker`, mounted when its card is in the middle for the first time. One bubble: that is the whole
+   story, no button; `run(marker)` as soon as the card is in the middle. More: a secondary button *"And then?"* → `nav.push('story', ref)`; it sets the marker by itself. Read `untoldStory` once when the campfire opens and keep it, or the card disappears while its
+   story is told. Words in `outing.campfire.story.*`. **Home stays the largest button and stays where it is.**
+7. Texts: `story.ts` holds only the words of this screen. Its first line promises "tips and what Wick says"; tips live in the file of their own screen, stories in `packages/content`. Correct that line in both languages.
+
+## Easy to get wrong
+- Going to `story` and back must not end the walk a second time or lose the cards: the campfire sleeps and wakes up again (`useRecap` has a ref for that), and the swiper should come back to the card of the story. Test it
+- `player.realms[realm]?.stage` counts cleared stages of a globe that is not finished, and equals `stages.length` when it is
+- Never lower a marker: whoever hears stage 3 again after stage 9 has still heard stage 9
+- No story opens by itself, nowhere. No "new!" on the card, no number of stories that are left, no picture of what could be earned
+- A child that cannot read: with `readAloud` the player speaks by itself; without it the button with the loudspeaker is there in every bubble. Do not add a second voice
+- The welcome plays the first intro by itself (T-030) and sets `introSeen`. This screen is not used there
+
+## Done when
+- [ ] Unit tests: `storyOf` finds every story of `content` (a loop over all globes and stages) and gives null for `ch-05`; `markerOf` for all four kinds, and null for an older stage; `untoldStory` for a new player, after `ch-03`, after `ch-04` with the outro of `ch-03` not heard (→ `ch-04`),
+      after `ch-05` (→ `ch-04`), after a finished globe, with everything heard
+- [ ] e2e: the intro of the first globe to the last bubble and back to the screen before; skipped in the first bubble; `{ beats: 'outro', stage: 'ch-05' }` comes back at once; a campfire after `ch-03` (one bubble) and one after the
+      first globe is finished (four bubbles), with `realms` written into a copy of the player by `g.stores.game.setState(...)`: card, story, and the four other cards and *Home* are still right afterwards; the next campfire has no such card
+- [ ] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
+- [ ] `npm run check` is green

@@ -1,0 +1,62 @@
+---
+id: T-078
+title: Keep what the first letter to a parent promises
+phase: 2
+tier: sonnet
+size: M
+area: server
+status: open
+needs: []
+files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
+verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
+parts: []
+---
+
+## Goal
+Parents read a letter before we store anything about their child (`docs/legal/en/parental-consent.md`, text 1). Four of its promises are not kept yet: that it says who we are, that an address nobody confirms is gone after 14 days, that a consent belongs to a text which really exists, and that we say when a deletion is done.
+Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLIANCE.md`, all "B"). The second letter, a day after the yes, is T-079.
+
+## Read first
+- `docs/legal/en/parental-consent.md` text 1. `docs/legal/README.md` sections 3 and 4 (values of the operator, versions). `docs/legal/RELEASE_CHECKLIST.md` 3.3, 3.6, 3.8.
+- `apps/server/README.md`: "Change a player", "Database". `apps/server/src/services/farewell.ts`: `deleteDue`, `eraseFamily`, `erasePlayer`. `apps/server/src/services/accounts.ts`: `sendVerification`, `verifyEmail`, `account`.
+- `VerifyFacts` in `apps/server/src/mail/texts.ts`, and its test "tell parents everything before they say yes" in `apps/server/test/adapters/mail.test.ts`.
+
+## What is there already
+- The words of the first letter are complete. `verifyEmailMail(who, { link, hours, forgetAfterDays?, operator? })` prints the two sentences only when it gets the facts. **`sendVerification` passes neither.**
+- `consents(player_id, version, given_by, at)`. `POST /v1/family/kids` takes any word that fits `/^[\w.-]{1,40}$/`. The app sends `LEGAL[language]['parental-consent'].version`, which is the date in the head of the text, now `2026-12-24`.
+- `config.emailVerification`: `optional` in development and tests, always `required` on a public server. Without a confirmed address nobody can add a child, invite, buy or make friends (`needVerified`).
+- `deleteDue()` erases whoever has waited 14 days: alone → the family, otherwise only this one. A migration with a lower number may arrive later than one with a higher number.
+- `letter<D>({ en, es })` in `letters.ts` makes a short letter without a button. `outbox.add(t, mail)` sends it after the commit; the row is encrypted and gone when it was sent.
+- Names, address and phone of the operator exist only in `infra/operator.env`, which git ignores and `node infra/pages.mjs` creates.
+
+## Steps
+1. **Only real texts count (G20).** `consent-versions.ts`: `export const CONSENT_VERSIONS = ['2026-12-24'] as const`, newest first, with the comment: an older text stays in the list as long as phones that show it may add children; the row keeps the version that the parent has read. In `routes/family.ts`: `consentVersion: z.enum(CONSENT_VERSIONS)` (the answer to others is
+   `invalid`). `consent.test.ts` reads the head of `docs/legal/en/parental-consent.md` and `es/parental-consent.md`: both versions are `CONSENT_VERSIONS[0]`.
+   Everybody who sends an invented one today: `seed-demo.ts` (`demo`, twice), `support/world.ts` (`2027-01`), `limits.test.ts` (`1`), `leaving.test.ts` (expects `2027-01`), and `e2e/support/family.ts` (`test`): that one takes `LEGAL.en['parental-consent'].version` from `apps/mobile/src/generated/legal.ts`, so the browser tests send what the app sends.
+2. **Who we are.** Settings `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_PHONE`, `PRIVACY_EMAIL`, all optional → `config.operator: string | null`, joined with a comma when all four are there. `productionProblems` names each missing one and says *"Fill in infra/operator.env: `node infra/pages.mjs` creates it"*. Explain them in `.env.example` (a test wants every setting
+   there). `infra/compose.production.yml`: the four under `environment` of `x-server`, as `${OPERATOR_NAME:-}` and so on. `infra/stack.sh`: when `operator.env` exists, `--env-file operator.env` **before** the one of the stage. `infra/setup.sh`: a `note` when they are missing in production. Then `docs/DEPLOYMENT.md` 6.4 and the last sentences of section 3 in `docs/legal/README.md`.
+3. **14 days (G3).** `005_unconfirmed.sql`: `accounts.verify_sent_at BIGINT` (when the last letter to an unconfirmed address was sent; `asked_on` of T-080 is something else), filled with `created_at` where `verified_at IS NULL`, with an index for those rows. `sendVerification` sets it; `verifyEmail` sets it back to NULL. While `emailVerification` is `required`, the letter gets
+   `forgetAfterDays: UNCONFIRMED_DAYS` (14, exported from `farewell.ts`), and always `config.operator` when there is one.
+   `farewell.forgetUnconfirmed()`: accounts with `verified_at IS NULL AND verify_sent_at <= now - 14 days`, at most 200, each in its own transaction with a second look after the lock of the family, erased exactly like in `deleteDue` (pull that part out, do not copy it). **No letter**: *"and do not write again"*. A job `unconfirmed` every hour; when nobody has to confirm it does nothing.
+4. **Done (G21).** `goneMail = letter<{ family: boolean }>` and `deleteDue` sends it: read the address before the erasure, add the letter after it, in the same transaction.
+   *"Everything is deleted. We have deleted your family account today: profiles, creatures, albums and this address. The encrypted safety copies forget it within 14 days. Bills stay as long as the tax law wants, without any link to you. You are welcome at any time."* `family: false`: *"your own access"* and *"The others in your family keep everything."* Spanish in the
+   voice of the letters beside it. Not after `forgetUnconfirmed`, and not after `deleteInactive`: they were asked a month before, and an unused address stays quiet.
+5. Export: `account.confirmationSentAt`. DATA_MAP: line for `verify_sent_at` in table A, the row *"Address never confirmed"* in section 6 becomes true. COMPLIANCE: G20 and G21 done, G3 only lacks the second letter, rows 3 and 6 of the table in section 4.1. Checklist: 3.3, 3.6 and 3.8 name their test.
+6. **Tests** with `startWorld({ env: { EMAIL_VERIFICATION: 'required' } })` and `world.clock.advance`: gone after 14 days and not an hour before, the address is free again; a new letter on day 13 gives 14 new days and says so; confirmed on day 13 → stays, also after a year; the second, unconfirmed grown-up goes alone; no letter at all; twice at the same moment.
+   `goneMail` in both languages for the last and for one of two grown-ups. An old version, an invented one, the real one. With `optional`: nothing is deleted.
+
+## Easy to get wrong
+- **`infra/operator.env` also has a line `MAIL_PROVIDER`: the name of a company. The server has a setting with the same name (`smtp`).** Hand over the four values one by one, never the whole file with `env_file`.
+- **An address such as `Calle 5 #12` is cut at the `#`** by Node and by Docker, in the letters and in the legal texts, without a word. Only quotes help: `OPERATOR_ADDRESS="Calle 5 #12, 68000 Oaxaca"`. Write that into the first line that `infra/pages.mjs` puts into a new `operator.env`, and let `config.test.ts` read such a value.
+- This job deletes families. The condition stands in the SQL **and** is checked again after the lock: somebody can open the link in this very second.
+- `verify_sent_at`, not `created_at`: the letter says *"after 14 days"*, and a second letter on day 13 must not lie.
+- Never write an address into a log or into the result text of a job. Numbers only.
+- The phone of a forgotten account keeps its game (`expired`). It plays on with T-068: open the store pages only when both are done.
+- `docs/legal` itself is not changed here: the server follows the text, not the other way round.
+
+## Done when
+- [ ] Checklist 3.3, 3.6 and 3.8 can be ticked with a test each.
+- [ ] A production server without the name of its operator does not start and says why.
+- [ ] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
+- [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
+- [ ] `npm run check` is green.

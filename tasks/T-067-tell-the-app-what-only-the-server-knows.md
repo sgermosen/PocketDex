@@ -1,0 +1,66 @@
+---
+id: T-067
+title: Tell the app what only the server knows about an account
+phase: 1
+tier: sonnet
+size: M
+area: server
+status: open
+needs: []
+files: [packages/core/src/api.ts, packages/core/src/routes.ts, apps/server/src/routes/family.ts, apps/server/src/routes/shop.ts, apps/server/src/services/families.ts, apps/server/src/services/orders.ts, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/session/store.ts, apps/mobile/src/state/payments.ts, apps/mobile/src/state/device.ts, apps/mobile/test/session.test.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/device.test.ts, apps/server/test/accounts/family.test.ts, apps/server/test/shop/orders.test.ts, docs/legal/DATA_MAP.md]
+verify: npx vitest run --project server accounts/family shop/orders && npx vitest run --project mobile session payments device
+parts: []
+---
+
+## Goal
+Five times the server knows something that a grown-up should see, and the app cannot know it: the family is paused, a higher limit waits until tomorrow, to which address the letter went, whether the address counts as
+confirmed, and that a payment was cancelled. Without this the screens of T-061, T-070, T-072, T-074 and T-075 would have to guess or stay silent. None of those tasks waits for this one; each says what it leaves out until then.
+
+## Read first
+- `packages/core/src/api.ts`: `MeResponse`. `apps/server/src/routes/family.ts`: `GET /v1/me`.
+- `apps/server/src/services/families.ts`: `isVerified`, `lock`, `changeSafety` (field `raise`). `apps/server/src/services/orders.ts`: `create`, `ORDER_OPEN_MS`.
+- `apps/mobile/src/state/session/store.ts`: `refresh`. `apps/mobile/src/state/payments.ts`: `buy`. `apps/mobile/src/state/device.ts`: `placeGlobe`.
+
+## What is there already
+- `GET /v1/me` answers also while an account is paused (`whileSuspended: true`), but says nothing about it. The app sets `problem: 'suspended'` only when this very route is refused with `suspended`, so **never**.
+  `PlayerRow.suspended` is loaded by `players.read`.
+- `emailVerified` there looks only at `accounts.verified_at`. The rest of the server uses `families.isVerified(db, playerId)`, which also accepts every address when `config.emailVerification` is `optional`. So in development the app asks for a
+  confirmation that the server does not need.
+- `changeSafety`: a lower monthly limit counts at once, a higher one after 24 hours (`family.raise = { cents, at }`, columns `next_cap_cents`, `next_cap_at`). No reply shows the waiting one. `lock(t, familyId)` reads the row.
+- `accounts.account(db, playerId)` → `{ email, locale, verified, deleteAfter, createdAt }`, with the address in clear text. Its comment names the owner as allowed reader.
+- `orders.create` marks an older unpaid order for the same thing as `expired`; a receipt that comes late for an expired order is still honoured. An order that nobody paid counts for the limit of the month for one hour. When a grown-up closes
+  the payment sheet, `store().buy()` says `cancelled` and the order stays open: with a limit of 10 and two offers of 5.99 the second one is refused for an hour, although nothing was bought.
+- `placeGlobe` in `device.ts` runs `run({ type: 'globe.place', flavour })` and does not look at the result. The rules allow three moves a day into another cell of 5 km (`globePlace` in `packages/core/src/rules/walking.ts`, `BALANCE.limits.globeMovesPerDay`, `dailyCap`): the fourth time the map moves and the creatures do not.
+
+## Steps
+1. `MeResponse` in `api.ts` gets three fields, with these comments:
+   ```ts
+   /** Own address, only for grown-ups. The phone shows it and never stores it. */
+   email?: string;
+   /** A higher limit of the month that waits for its 24 hours. */
+   nextCap?: { cents: number; at: number };
+   /** Paused by the support team. Account, export and deletion still work, everything else is refused. */
+   suspended?: true;
+   ```
+2. `GET /v1/me`: `emailVerified` from `families.isVerified` for grown-ups, still `true` for children. `email` and `nextCap` only when `session.role` is `adult` (the limit belongs to the family, so every grown-up sees it). `suspended: true` from the row of the player.
+   Read `next_cap_*` with a small method in `families.ts` without locking the row.
+3. New route `DELETE /v1/shop/orders/:id` → `Ok`, access `adult`, limit 60 an hour per family. It sets an own-family order with status `created` to `expired`, in one statement; any other status stays as it is and the answer is still `{ ok: true }`. An unknown id: `notFound`.
+4. `payments.ts`: after `outcome.status === 'cancelled'` call it and ignore every error. Not after `pending` or `failed`.
+5. `session/store.ts`: `email: string | null`, `nextCap: { cents: number; at: number } | null` (both also in `SessionStore` in `contracts/state.ts`, null for guests, children and after `logout`). `problem: 'suspended'` from the new field, null again when the pause is over.
+   **Do not write `email` into the local storage**: `Known` stays as it is.
+6. `device.ts`: `placeGlobe` runs the command first. Refused with `dailyCap`: it rejects with that result, before anything is written or shown. Every other refusal is no reason to stop (`notReady` = nobody plays on this phone yet). Another size, or
+   the next street, has the same `flavourOf`, so the rules always allow it.
+7. `docs/legal/DATA_MAP.md`: the address goes back to its owner, not kept on the phone.
+8. Tests: a paused family sees `suspended` and can still export; a raised limit shows up in `/me` and disappears after 24 hours (`world.clock.advance`); a cancelled order frees the month at once, a late receipt for it is still delivered; a child gets neither
+   `email` nor `nextCap`; the fourth new place is refused and globe and map are unchanged (places far apart, each with another `flavourOf`).
+
+## Easy to get wrong
+- The paused person must be able to read why nothing works. So every other route goes on answering `suspended`, only `/v1/me` explains it.
+- `importRefused` must survive a refresh, as today.
+- `DELETE` on an order while the store is still deciding (`pending`, for example a bank or "ask to buy"): never. It would free money that is about to be spent.
+- The address must not appear in any log. `apps/server/test/http/privacy.test.ts` checks requests, not replies: look at the log line of the route yourself.
+
+## Done when
+- [ ] The new tests are green, and the old ones were not changed to get there.
+- [ ] In the app a paused family is told so within one refresh.
+- [ ] `npm run check` is green.

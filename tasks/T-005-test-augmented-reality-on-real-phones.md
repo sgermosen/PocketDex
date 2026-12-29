@@ -6,13 +6,13 @@ tier: human
 size: M
 area: app
 status: open
-needs: []
+needs: [T-097, T-098, T-099]
 files: [apps/mobile/README.md (new)]
 verify: npm run typecheck
 ---
 
 ## Goal
-Containers have no camera. The AR scenes were only tested in a synthetic room.
+Containers have no camera, so nobody has seen the scenes in a real room yet.
 
 ## Steps
 1. Build a development client (see `apps/mobile/README.md`) for an iPhone and for two Android phones, one of them cheap.

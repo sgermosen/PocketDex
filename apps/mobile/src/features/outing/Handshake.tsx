@@ -107,7 +107,8 @@ export function HandshakeScreen() {
   const put = (thumb: Thumb) => (at: Spot) => setPlaces((now) => ({ ...now, [thumb]: at }));
 
   const line = refused
-    ? t(`common.error.${refused}`)
+    ? // the day was full before this walk began: "time for the campfire" would be wrong here
+      t(refused === 'sleepy' ? 'home.asleep.fullDay' : `common.error.${refused}`)
     : awake
       ? t(awake === 'together' ? 'outing.handshake.awake' : 'outing.handshake.awakeAlone')
       : both

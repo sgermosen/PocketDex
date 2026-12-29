@@ -4,7 +4,7 @@ import type { CosmeticDef, CosmeticSlot, Rarity } from '@game/core';
 type Source = CosmeticDef['source'];
 type Extra = Partial<Pick<CosmeticDef, 'unlockLevel' | 'rarity'>>;
 
-/** Wearables are models: looks/avatar/<id>.json. */
+/** Wearables are built in code by the app: apps/mobile/src/stage/keeper. */
 const wear = (slot: CosmeticSlot, id: string, name: string, description: string, source: Source, extra: Extra = {}): CosmeticDef => ({
   id, slot, name, description, source, rarity: extra.rarity ?? rarityOf(source), style: { model: id }, ...(extra.unlockLevel ? { unlockLevel: extra.unlockLevel } : {}),
 });

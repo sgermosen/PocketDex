@@ -1,5 +1,4 @@
 /** The four cards at the campfire: how far, whom, what to talk about, thank you. */
-import type { GameContent, Species } from '@game/core';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { playFx } from '../../fx/index.ts';
@@ -7,6 +6,8 @@ import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { Button, Card, Countless, Icon, Portrait, SPACE, Tag, useText, Words } from '../../ui/index.ts';
+import type { Met } from './friends.ts';
+import { metOn } from './friends.ts';
 import { longAs, MOST } from './long-as.ts';
 import type { Recap } from './use-recap.ts';
 
@@ -30,9 +31,13 @@ function RecapCard({ icon, title, children }: { icon: IconName; title: string; c
 /** A number that is different for every walk and stays the same for this one. */
 const minuteOf = (recap: Recap | null): number => Math.floor((recap?.outing.startedAt ?? 0) / 60_000);
 
-/** Everybody who was found today, each of them once. */
-export const friendsOf = ({ speciesById }: GameContent, ids: readonly string[]): Species[] =>
-  [...new Set(ids)].flatMap((id) => speciesById.get(id) ?? []);
+/** Everybody who was found today. They stay on the cards, whatever happens to them afterwards. */
+function useMet(recap: Recap | null): Met[] {
+  return useMemo(() => {
+    const { player, content } = useGame.getState();
+    return recap ? metOn(recap.outing, player.creatures, content) : [];
+  }, [recap]);
+}
 
 export function StepsCard({ recap }: { recap: Recap | null }) {
   const t = useText();
@@ -65,15 +70,20 @@ export function StepsCard({ recap }: { recap: Recap | null }) {
 
 export function FriendsCard({ recap }: { recap: Recap | null }) {
   const t = useText();
-  const content = useGame((g) => g.content);
-  const met = friendsOf(content, recap?.outing.purified ?? []);
+  const met = useMet(recap);
   const pages = recap?.outing.newPages ?? 0;
   return (
     <RecapCard icon="friends" title={t('outing.campfire.friends.title')}>
       {met.length ? (
         <View style={styles.faces}>
-          {met.slice(0, FACES).map((species) => (
-            <Portrait key={species.id} species={species} size={met.length > 3 ? 64 : 84} named={met.length <= 3} />
+          {met.slice(0, FACES).map(({ species, prismatic }) => (
+            <Portrait
+              key={species.id}
+              species={species}
+              size={met.length > 3 ? 64 : 84}
+              named={met.length <= 3}
+              prismatic={prismatic}
+            />
           ))}
         </View>
       ) : (
@@ -95,13 +105,13 @@ export function FriendsCard({ recap }: { recap: Recap | null }) {
 
 export function TalkCard({ recap }: { recap: Recap | null }) {
   const t = useText();
-  const content = useGame((g) => g.content);
+  const met = useMet(recap);
   const [talked, setTalked] = useState(false);
   // the question of a friend from today that was not answered yet. The album is read only once, so that the friend stays after the answer
   const friend = useMemo(() => {
     const { album } = useGame.getState().player;
-    return friendsOf(content, recap?.outing.purified ?? []).find(({ id }) => album[id]?.purified && !album[id].talked);
-  }, [content, recap]);
+    return met.find(({ species: { id } }) => album[id]?.purified && !album[id].talked);
+  }, [met]);
   const general = QUESTIONS[minuteOf(recap) % QUESTIONS.length]!;
 
   const done = (): void => {
@@ -111,15 +121,15 @@ export function TalkCard({ recap }: { recap: Recap | null }) {
     services.audio.play('heart-up');
     services.haptics.play('success');
     // already answered on another phone of the family: the talk was good all the same
-    useGame.getState().run({ type: 'talk', speciesId: friend.id });
+    useGame.getState().run({ type: 'talk', speciesId: friend.species.id });
   };
   return (
     <RecapCard icon="talk" title={t('outing.campfire.talk.title')}>
-      {friend ? <Portrait species={friend} size={72} /> : null}
+      {friend ? <Portrait species={friend.species} size={72} prismatic={friend.prismatic} /> : null}
       <Words kind="story" align="center">
         {talked && friend
-          ? t('outing.campfire.talk.after', { name: friend.name })
-          : (friend?.askTogether ?? t(`outing.campfire.ask.${general}`))}
+          ? t('outing.campfire.talk.after', { name: friend.species.name })
+          : (friend?.species.askTogether ?? t(`outing.campfire.ask.${general}`))}
       </Words>
       {friend && !talked ? (
         <Button

@@ -17,7 +17,7 @@ explains *why* and *how they connect*. If the two disagree, the code wins and th
 |---|---|---|
 | Encounter | 60-90 s | meet → feel → soothe → ribbon → true colours → talk |
 | Outing | 25 min | handshake → walk → 3-8 encounters, wells, a stage → sunset → campfire |
-| Outing | 25 minutes | three small quests that wait until they are done, walking goals in endless rounds, creatures in the garden |
+| Between outings | as you like | three small quests that wait until they are done, walking goals in endless rounds, creatures in the garden |
 | Week | 2-3 outings | one family quest, a new page spread, a guardian getting closer |
 | Globe | 3-4 weeks | 12 stages, 40 Brumigos, one guardian, one legendary |
 | Year | 12 festivals | 48 festival Brumigos, each back every year |

@@ -1,0 +1,85 @@
+---
+id: T-033
+title: Build the encounter, from the Mist to the true colours
+phase: 1
+tier: opus
+size: L
+area: app
+status: open
+needs: [T-021, T-047]
+files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new)]
+verify: npx vitest run --project mobile features/encounter test/meet && npm run e2e -- encounter
+parts: [screens/encounter, texts/encounter]
+---
+
+## Goal
+The heart of the game. Somebody sits in the Mist; a child looks at it, names its feeling, finds out what it needs, soothes it with a small game, draws a ribbon on the glass, and the colours come back. Two people
+should talk while they do it. Nothing depends on luck, and nothing can be lost.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`; `docs/UX_BLUEPRINT.md` sections 1 and 6; `docs/GAME_DESIGN.md` section 5; `docs/ENGAGEMENT.md` rules E1, E10, E11
+- `packages/core/src/rules/encounters.ts` (all of it) and `Encounter` in `packages/core/src/state.ts`. `packages/core/src/ribbon.ts`: `SEAL_PATHS`, `duetHalves`, `scoreTrace`
+- `apps/mobile/src/stage/scenes/EncounterScene.tsx`: what every cue does and how long it takes. `Draw()` in `apps/mobile/src/features/gallery/pages/Effects.tsx`
+- T-034 in this folder, section "The contract": the mini games are built there at the same time. `apps/mobile/src/features/outing/Handshake.tsx`: a finished screen over the 3D picture, with and without it
+
+## What is there already
+- `player.encounter`: `id`, `speciesId`, `kind`, `prismatic`, `size`, `mist`, `mistMax`, `round`, `rounds`, `phase` (`feel`, `soothe`, `ribbon`), `feelings` (3 moods), `feeling` (null, `right`, `helped`), `charms` (3, or 5 for
+  explorers, one is always a soft spot). It is saved, survives a restart, and can be finished after sunset
+- `run({ type: 'purify.feeling', guess })`: **exactly one guess**, right or wrong the phase is `soothe` afterwards. Event `encounter.feeling { right, mood, mist }`; right = 20 Mist less
+- `run({ type: 'purify.round', charm, treat?, score })`: event `encounter.round { charm, effect: 'soft' | 'plain' | 'prickly', byTreat, favouriteTreat, mist }`, and in the same list either `encounter.ready` (phase `ribbon`),
+  or `slipped { speciesId, trailMeters }` (rounds used up, `player.encounter` is null, 150 m or 0 for gifts of a stage), or nothing (next round, new charms). Refuses `notEnoughItems`, `invalid`, `notReady`
+- `run({ type: 'purify.seal', quality, duet? })`: `purified { creature, speciesId, isNew, seal, grade: 'nice' | 'great' | 'perfect', duet, kind }`, **`player.encounter` is null**. Quality only changes the sparkle
+- `run({ type: 'purify.leave' })`: it waits right here, free, with what is left of the Mist. `run({ type: 'talk', speciesId })`: `alreadyClaimed` after the first time (`player.album[id].talked`)
+- `charmEffect(charm, species.element)`, `SOFT_SPOTS[element]` (two entries with `needs`), `BALANCE.purify.helper[helper].tolerance`, `miniGameFor(species.mood, player.profile.helper, species.rarity)` from `@game/core`
+- Words (T-047): `common.because.<element>.first` and `.second` = why `SOFT_SPOTS[element][0]` and `[1]` help, `common.grumble.<element>`. Also `common.effect.*`, `common.grade.*`, `common.mood.*`, `common.element.*`
+- Stage: `{ kind: 'encounter', creature: { key: e.id, speciesId, prismatic, size }, mist: 0-1, realm: player.realm, charm? }`; `charm` draws a ring on the ground. Cues `charm {element, effect}`, `trueColours {tint}`, `trick {key, trick}`,
+  `hearts {key}`, `leave {key}`, `mistPuff`. **Without a 3D engine (`useStageMissing()`, most tests) nobody answers: every beat runs on time, never on the stage**
+- `OnStage` from `src/stage/index.ts` is the frame for this kind of screen: who speaks = `under`, faces and charms = `panel`, the big step = `footer`, the board for the ribbon = `children`, the drawn creature = `instead`
+- UI kit: `MoodFace` (states `open`, `right`, `resting`), `Toy`, `ElementBadge`, `Speaker`, `GrownUpLine`, `Portrait`, `Card`, `Sparkles`; `src/fx`: `RibbonStroke`, `RibbonPath`, `addPoint`, `PageShine`, `HeartsFlow`
+- Whatever `src/fx/reactions.ts` answers (sounds, notes, confetti for quests, rewards, levels) is kept back until the screen is left (`UNDISTURBED`). `encounter.*`, `purified` and `slipped` have no answer there: they belong to you
+
+## Steps
+1. **`src/meet/`**, three files `FeelingQuestion.tsx`, `CharmTable.tsx`, `RibbonBoard.tsx`: pieces that the welcome (T-030) uses too, so without any store, only props. All with `testID`. T-048 later gives `RibbonBoard` a `look`.
+   ```tsx
+   FeelingQuestion({ feelings, mood, onGuess, onFound })   // onGuess: the very first touch. onFound: the right face, now or later
+   CharmTable({ charms, glow?, chosen?, onChoose })        // toys of 96 points with their element picture and word
+   RibbonBoard({ seal, tint, tolerance, onDone })          // onDone({ quality, duet }) exactly once
+   ```
+2. **`beats.ts`**, pure: `begin(encounter)`, `next(scene, step)` for the beats below. The component sends the commands and hands the events in. `mistShown(scene)` = `mist / mistMax`, in the ribbon 0.35.
+3. **meet**, 1.6 s or a touch: *"Somebody is in there."*, sound `voice-<mood>`, loop `mist-loop` as loud as the Mist, music of the globe with `wonder` 1. No command, the globe has sent `purify.start`. No encounter at all → `nav.back()`.
+4. **feel**: three big faces with one word each, `GrownUpLine` *"Ask: how can you tell?"*. First touch → `purify.feeling`. Right: `feeling-right`, hearts, on after 0.9 s. Wrong: `feeling-hint`, this face lies down, Wick gives a hint about the body
+   (`encounter.hint.<mood>`: *"Look at its feet. Can they keep still?"*); more touches stay **on the phone** until the right one is found.
+5. **soothe**: *"What does it need?"*, `CharmTable`, a tray with the treats in `player.bag` (optional, one per round, touch again = back), a row of small lanterns for `round` of `rounds`. Hint = the sentence for the soft charm on the table:
+   `little` hears it at once and the charm glows after 2 s, `classic` after 6 s or with the `question` button, `explorer` only with the button. The chosen charm goes to `scene.charm`.
+6. **game**: `<SoothingGame key={round} spec creature={e.id} tint onProgress onDone>` from `src/games/index.ts`. Not there yet: create it and `SoothingGame.tsx` beside it with the interface of T-034, as a stand-in with one
+   button that calls `onDone(0.6)`; T-034 replaces it. `onProgress` thins the shown Mist by at most 0.08.
+7. **answer**: `purify.round` with the score. `notEnoughItems` → the same again without the treat. Cue `charm`, sound `charm-<element>`, then `soft-spot` or `grumble`, `mist-thins`, and one sentence: soft = the reason, prickly = the grumble,
+   plain = `common.effect.plain`; the favourite treat gets a heart. After 1.8 s or a touch: ribbon, walk or soothe again.
+8. **ribbon**: `RibbonBoard`, a square of at most 340 points in the middle: the line of `SEAL_PATHS[seal]` (0-1, y down) glows, a dot at its first point, nothing runs. The finger draws with `RibbonStroke`; use `addPoint(points, p, 5, 400)`, the
+   default of 160 points forgets the start of a star or spiral. Divide by the size of the square → `scoreTrace(line, drawn, tolerance)`. Not `ok`: *"Lovely. Once more, slowly."*; **the third one is always taken**. Loop `ribbon-draw`, rate 1 to 1.5.
+   - Duet, button `hand-in-hand`: `duetHalves(seal)`, two dots, one finger each, together or one after the other. Two touches on one view need `useManualGesture` and the ids of the touches. Both `ok` → `duet-joined`, mean quality, `duet: true`
+   - `bigButtons`: hold one big button, `RibbonPath` draws, letting go pauses; quality 0.9
+9. **colours**: send `purify.seal` **first** and keep the event, then celebrate. 0.6 s of silence (music `null`), cue `trueColours`; after 1.1 s `mist-clears` and `true-colours`; after 2.9 s the name as a stitched label with `common.grade.*` and
+   `ribbon-<grade>`; then cue `trick` with `species.trick.id` and `voice-happy`. A touch goes on from second 3.
+10. **card**: sticker, `moment`, question `askTogether` with `GrownUpLine` and **We talked about it** → `talk`, cue `hearts`. New: `new-page`, `PageShine`, *"A new page in your album"*. Already talked about: `gift` instead of the question. *Go on* → `nav.back()`.
+11. **walk** (slipped): cue `leave`, `slips-away`, *"It needs a little walk. {distance}, and it will wait for you."*, for 0 m *"It needs a moment. It waits right here."* One button *Go on*. Nothing is offered, nothing is sold.
+12. **Going away.** A small round `sign-back` in the upper corner, *"Later"*. `useLeaveGuard` asks *"Shall it wait here for you?"*; yes → `purify.leave`. No guard in colours, card and walk. Keep the other upper corner free: the task for augmented reality
+    puts its button there. The phone stays bright: `useAwake()` when T-025 is done, else `services.device.keepAwake(true)` with an off in the clean-up.
+13. **Without the 3D picture** draw it yourself in the free middle: `Portrait look="misted"` of 200 points with `<MistVeil amount={mistShown}>` in front. A charm lets it hop, `trueColours` = `playFx('burst')`, after 1.1 s `look="friend"` and no veil,
+    `hearts` = `playFx('hearts')`, walk = it slides out to the side. Same times as with the picture.
+14. **After a restart** the globe opens this screen again. Start by `phase`: `feel` → meet, `soothe` → soothe with the round that is open, `ribbon` → ribbon. Half a game begins again. After `purify.seal` it is a friend already, only the card is missed.
+
+## Easy to get wrong
+- After `purify.seal` and `slipped` there is no `player.encounter`: the screen lives from its own copy, or it closes in the best second of the game
+- The Mist is 0 in the phase `ribbon`. The picture must keep 0.35 until `trueColours`, or the surprise is gone
+- `run` answers in one list: `encounter.round` and `encounter.ready` or `slipped` come together
+- Never: "wrong", red, a buzzer, a number of points, "try again" with something to buy, a sad face because somebody leaves. Rounds as numbers only from `kid` on
+- Changing the language in the middle (tests do it) must not change the beat: keep ids in the state, never words
+- Guardians and gifts of a stage (`kind: 'stage'`) play exactly the same
+
+## Done when
+- [ ] Unit tests: every way through `beats.ts`, including wrong face, slip, ready in round 1, restart in each phase; the ten shapes drawn perfectly, shaky and as another shape; both halves of all ten duets
+- [ ] e2e, starting with `outing.start`, `const id = g.call('snoozle')`, `purify.start` with `{ from: { kind: 'personal', id }, mode: 'steps' }`, `g.nav.push('encounter')`: win; wrong face; prickly charm; slip (last round on the screen); later; reopened in each phase; duet; big buttons
+- [ ] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
+- [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
+- [ ] `npm run check` is green

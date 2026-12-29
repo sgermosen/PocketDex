@@ -1,0 +1,80 @@
+---
+id: T-055
+title: Add the rules that the Cheer-Off screens and the family Cheer-Off need
+phase: 1
+tier: sonnet
+size: M
+area: app
+status: open
+needs: []
+files: [packages/core/src/match.ts, packages/core/src/commands.ts, packages/core/src/content-types.ts, packages/core/src/rules/stages.ts, packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/core/test/stages.test.ts, packages/core/test/support/play.ts, packages/content/test/family/model-home.ts, apps/server/src/services/command-schema.ts, docs/GAME_DESIGN.md]
+verify: npx vitest run --project core match stages properties strange-input && npx vitest run --project content && npx vitest run --project server play
+parts: []
+---
+
+## Goal
+The Cheer-Off engine is finished and proven, but five small rules around it are missing. If they were written into the screens or into the server, the same rule would exist twice and drift apart
+(house rule 2). They are built here first, so that `match` (T-051), `coop` (T-052) and the live line of the server (T-083) only call them.
+
+## Read first
+- `packages/core/src/match.ts` (all of it, 280 lines) and `match-types.ts`
+- `packages/core/src/rules/stages.ts`: `matchFinish`, `sysMatch`
+- `packages/core/src/balance.ts`: the group `match`; `purify.helper` for the tolerance per age
+- `packages/content/test/family/model-home.ts`: `teamFor` and `cheer`, the player that proves the balance
+- `docs/GAME_DESIGN.md`, section 10
+
+## What is there already
+- `createMatch(setup, content)`, `legalActions`, `playMatch(match, action)` (null = not allowed), `soloSetup(state, def, stageId)`, `matchSeed(state, stageId)`, `replayMatch(setup, actions, content)`,
+  `autoAction`, `timingGrade` (0.3 nice, 0.65 great, 0.9 perfect)
+- `match.finish { stage, seed, actions }` replays the moves with the team **as it is now** and stops at the first move that is not allowed
+- Up to four lanes work in the engine and are tested ("a family cheers together"). Foes are more patient by `BALANCE.match.laneToughness` for each lane after the first
+- `sys.match { stage }` books a won family Cheer-Off. It exists and is tested
+
+## Steps
+1. **A won Cheer-Off stays won.** Today a match can be won on the screen and lost in the rules: while it is open, a walk may give the buddy in the team a new heart (`creature.lovePer100mBuddy`). In the replay it
+   is then a little stronger, a guest rests one cheer earlier, the recorded `guard` is suddenly not allowed, and `replayMatch` stops with `running`.
+   - Add to `match.finish` in `commands.ts`: `/** Hearts of the team when it began, in the order of the team. Somebody may win a heart by walking in the meantime. */ hearts?: number[]`
+   - In `matchFinish`: build the setup, then take for each friend the smaller one of `hearts[i]` and its hearts now. Refuse with `invalid` when `hearts` is not a list of whole numbers from 0 to 5 with the length
+     of the team. Left out = as today. Nobody gains anything by lying: fewer hearts only make the team weaker, and the seed does not depend on them
+   - Add the field to `'match.finish'` in `apps/server/src/services/command-schema.ts` (`z.array(z.number().int().min(0).max(5)).max(3).optional()`; the objects there are strict, an unknown field is refused)
+   - Test in `stages.test.ts`: start a match with the buddy one step before its next heart, walk 100 m, finish with the old hearts: won. Without `hearts` the same
+     moves are not enough in about one won match of twenty (17 of 321 that were tried with the content of the game). The seed comes from the id of the player: let the test look for such a case with
+     `new Play({ id })` in a loop, and show both answers for it
+2. **How good was the tap?** `export function ringTiming(offMs: number, tolerance = 1): number` in `match.ts`. `offMs` is the time between the touch and the moment when the ring is closed, negative = early.
+   - `BALANCE.match.ring = { closeMs: 1500, calmCloseMs: 2200, lateMs: 40, fullMs: 45, zeroMs: 450 }`. `lateMs`: screens and fingers are always a little late, so it is taken off first
+   - Full marks up to `fullMs x tolerance` on both sides, then a straight line down to 0 at `zeroMs x tolerance`. Rounded to two decimals, because it travels in the command. NaN and infinity are 0
+   - The tolerance is `BALANCE.purify.helper[profile.helper].tolerance` (little 1.5, classic 1, explorer 0.8). The screen passes it in
+   - `BALANCE.match.steadyTiming = 0.7`: what big buttons and screen readers get instead of a tap, a little better than the 0.5 of an average child. Nobody has to have quick fingers
+3. **Wick's advice.** Move `teamFor` out of `model-home.ts` into `match.ts` as `suggestTeam(state: PlayerState, def: MatchDef, content: GameContent): string[]`, unchanged in what it returns (three uids, best first). Put
+   its two numbers into `BALANCE.match.advice = { soft: 0.35, prickly: 0.15 }` and let `model-home.ts` call it. So the advice in the app is the one that the simulation proves to be good
+4. **A family match.** In `match.ts`:
+   ```ts
+   /** One lane for each player, in the order in which they sit at the table. tries = how often the host has tried alone. */
+   export function familySetup(players: ReadonlyArray<{ state: PlayerState; uids: readonly string[] }>, def: MatchDef, seed: number, tries = 0): MatchSetup
+   /** Somebody goes home in the middle. The others go on, and the guests are as patient as if they had come without that player. */
+   export function leaveLane(match: Match, lane: number): { match: Match; events: MatchEvent[] }
+   ```
+   - `familySetup` throws `GameError('invalid')` for no player, more than `BALANCE.match.maxLanes` (new: 4), no friend, more than `creature.teamSize` friends, the same friend twice, or a friend that this player does not own.
+     The name of a lane is `profile.nickname` (made from word lists); friends carry no nickname, as in `soloSetup`. Share the code with `soloSetup`, including the patience after `tries`
+   - `leaveLane`: the lane becomes `out` with `incoming: null`. Count the lanes that were not out before and after. Every guest that is not resting gets `courage` and `courageMax` times
+     `(1 + (after - 1) x laneToughness) / (1 + (before - 1) x laneToughness)`, at least 1. When nobody is left: `lost` and the event `end`. A lane that was out already changes nothing. The match that was passed in stays as it was
+5. **Documents.** `docs/GAME_DESIGN.md` section 9, "The lantern gate": the next stage opens when **all** goals of this one are done, not only the walking goal (`settleStage` in `packages/core/src/engine.ts`); a Lantern Key
+   fills the walking goals (`lanternKey` in `packages/core/src/rules/items.ts`). Section 10: a family Cheer-Off is possible at every stage with a Cheer-Off, not only against the guardian; tries of a family do not count; somebody
+   who leaves makes nothing harder for the others. In `packages/core/src/content-types.ts` the comment on `toughness` says "Guardians use 2-4", the content uses 2 to 2.8: write that.
+
+## Easy to get wrong
+- `T-083` may be ahead of you and have its own version of step 4. Then keep one version, here in `packages/core`, and do the rest
+- Do not make `replayMatch` more forgiving: skipping moves that are not allowed would repair most cases of step 1 but not all of them, and it would let a wrong recording win by accident
+- `playMatch` copies the match and never changes its argument. `leaveLane` has to do the same, because the server keeps the last match for phones that come back
+- No clock in the engine: `ringTiming` gets a number, it never measures
+- The balance is proven with the model player in `packages/content/test/family`. Changing a number of `BALANCE.match` that exists today needs `npm run simulate`; this task only adds numbers
+- The tests that play at random (`matchCommand` in `packages/core/test/support/random-play.ts`), the ones with nonsense in every field (`strange-input.test.ts`) and the one that compares phone and server
+  (`apps/server/test/play/same-result.test.ts`) all take their command from `cheerOff` in `packages/core/test/support/play.ts`. Let `cheerOff` return `hearts` too, and all of them cover the new field
+
+## Done when
+- [ ] A test wins with old hearts what the current team would lose, and refuses too many, negative and broken hearts
+- [ ] `ringTiming`: 1 in the middle, the same on both sides of `lateMs`, 0 far away, softer for `little`, harder for `explorer`, never outside of 0 to 1
+- [ ] `suggestTeam` prefers a friend whose element is a soft spot over a stronger one that grumbles, and never returns more than three or somebody who is not there
+- [ ] Two, three and four lanes are played to the end with `autoAction`; one player leaves in the middle, and the others can still win
+- [ ] The simulation still reaches the target "Cheer-Offs won at the first try"
+- [ ] `npm run check` is green

@@ -1,0 +1,67 @@
+---
+id: T-038
+title: Play one whole walk and smooth its seams
+phase: 1
+tier: opus
+size: M
+area: app
+status: open
+needs: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
+files: [e2e/whole-walk.spec.ts (new), apps/mobile/src/features/*, packages/core/src/commands.ts, packages/core/src/state.ts, docs/UX_BLUEPRINT.md, docs/GAME_DESIGN.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
+verify: npm run e2e -- whole-walk
+parts: []
+---
+
+## Goal
+Every screen of the walk is built and tested on its own, by different people. A family does not see screens: it has one afternoon. This task plays that afternoon from the first touch to *"Good night, phone"*, in five different ways, repairs what does
+not fit together, and lets the documents say what the game really does.
+
+## Read first
+- `e2e/support/game.ts`, `family.ts`, `meet.ts`; the tests `welcome`, `globe`, `outing`, `encounter`, `quests`, `story` in `e2e/`
+- `docs/UX_BLUEPRINT.md` sections 1 to 6, 9 and 10; `docs/ENGAGEMENT.md`; `docs/legal/SAFETY_CONCEPT.md` section 6
+- `apps/mobile/src/fx/reactions.ts` and `useReactions.ts`: what is told at once, and what is kept back (`UNDISTURBED`) until a screen is left
+
+## What is there already
+- `game.open({ as: 'new', at: '2026-05-30T15:00', size, stage })`, `game.reopen()`, `game.hold(names, ms)`, `drawRibbon(game, seal)` and `drawDuet(game, seal)` from `meet.ts`, `signUp(mum)`
+- Inside of the app: `g.walk(metres, heading)` (steps, compass and satellites, fast), `g.passTime(ms)`, `g.setTime('20:30')`, `g.place(400)` (a globe in an invented town), `g.offline(true)`, `g.diary()` with `sounds`, `music`, `haptics`, `notes`, `shared`, `saved`
+- The rules bring somebody after the first 60 m of the first walk, later about every 150 m, and a small well on the way. 25 active minutes until sunset. Light: 12 at the beginning, 6 for the handshake, a common one costs 1
+- `useGame.getState().sync`: `guest`, `synced`, `waiting`, `offline`. A guest sends nothing at all, so only a family can prove what leaves the phone
+
+## Steps
+1. **`e2e/whole-walk.spec.ts`.** In tests 1 to 4 `g.run` is forbidden: everything is done with fingers, only walking and time come from outside. `test.slow()` for each.
+   1. *The first afternoon of a little one.* New phone, 15:00, English. All beats of the welcome; two thumbs with `game.hold`; 80 m; stand still; *Say hello*; the whole meeting with one game that is really played and the ribbon; back on the globe a well; the quest board
+      and one present; `g.passTime` until sunset; campfire with all of its cards, a story if there is one; Home; *Good night, phone*. Then 20:30: the globe sleeps and offers no walk
+   2. *A grown-up alone, in Spanish.* The language is changed in the attic. *I walk alone today*. The first guess is wrong, the first charm is prickly, the Mist slips away once; the trail brings it back after a walk, and greeting it costs no Light
+   3. *Calm, big buttons, left hand, big text*, `size: 'small'`, `kid`. The same way as 1 without the welcome. No gesture that needs two fingers or a drawing, no button outside of the screen
+   4. *The phone is closed all the time.* `game.reopen()` after the third beat of the welcome, after the handshake, in every phase of the meeting, at sunset and at the campfire. Each time: the right screen, nothing lost, nothing paid twice, no second campfire
+   5. *A family with an account.* `signUp`, `g.place(400)`, live map allowed, a walk with `g.move('gps')`, one meeting (`g.run` is fine here), one part of it with `g.offline(true)`. Collect every request with `page.on('request')`, and the frames of `page.on('websocket')`.
+      In no address, header or body is there: a key named `lat`, `lng`, `pos`, `x`, `y`, `heading`, `center` or `salt`; the numbers of `globe.center` in `g.stores.device`, also cut to three decimals. The one exception is `GET /v1/atlas/12/:x/:y` when the globe is placed: a whole
+      region, see `docs/ARCHITECTURE.md`, and nothing of the walk. Afterwards `sync` is `synced`, and `g.services.net.call('GET /v1/player')` knows the same metres and the same friend
+2. **What every test checks at its end**: `Home` is the largest button of the campfire; `diary().notes` holds nothing that calls the family back (only what T-027 has planned for a grown-up who asked for it); no digits of a countdown on the globe; `diary().music` never has the same theme twice
+   in a row; the sounds `true-colours` and `new-page` come once per friend; what was kept back during a meeting is told once on the globe, and not again after `reopen`.
+3. **Look at the seams**, one more test with `stage: true`: a picture every 250 ms while the door opens after the handshake, from the globe into the Mist, from the true colours to the card and back to the globe, from the last card to the dark. Judge them as one film: no empty picture, no jump of the
+   camera, no panel that flashes up for a moment, no old bubble in a new scene. Write what you saw into your page of the journal.
+4. **No stand-in is left**: `grep -rn "onDone(0.6)" apps/mobile/src` finds nothing. All eight games were played inside of a real meeting: a small loop over `MOODS` with `g.call(...)`, one creature per feeling, a picture of each.
+5. **Repair** small things where they are. Whatever needs more than an hour becomes a task of its own.
+6. **The documents say what is true.** Compare section by section with the game. Known already:
+   - `UX_BLUEPRINT.md` 2: `story` is opened from the campfire and the journey. 3: beat 6 is a rehearsal, and *Let's go* leads to the handshake. 4: creatures peek out from 85 m, the map never shows a feeling, the way to walk has a button of its own, the gate leads to the journey. 5: a fifth card with a
+     story. 6: one guess is counted. 9: a story with one bubble is told at the campfire
+   - `GAME_DESIGN.md` 2: "Outing" stands there twice. 5: the games last 14 to 20 seconds (also in the blueprint, 6), explorers choose among five charms. 15: the first meeting is a rehearsal at home, "Blow!" is a tap because the game never asks for the microphone, the language is changed in the attic
+   - `SAFETY_CONCEPT.md` 2 and 5: `playBelowKmh` is used (`calm` in the world store), the handshake is on for ages 4 to 9 (G25), the live map waits for real streets (G26). 6: which sentence is said where; sentence 7 (battery) needs a
+     value of `expo-battery` that `DeviceService` does not offer yet: say so there
+   - `COMPLIANCE.md`: the rows G13, G24, G26, G27, as far as they are done
+   - Comments: `tick` in `packages/core/src/commands.ts` comes every 30 seconds; `helper` in `packages/core/src/state.ts` means 3 or 5 charms; `SpawnKind` `stage` never comes from a tutorial
+
+## Easy to get wrong
+- A test that waits for a real minute is not a good test: `g.passTime`. But the meeting has moments that are shown in real time: wait for a text or a button, never for a number of milliseconds
+- Test 1 really plays one game. All others may be ended with *That is enough* (`game-enough`) after 8 s: each game has a test of its own (T-034)
+- When a test fails because of a rule, the rule is right until you have read `docs/GAME_DESIGN.md`. No test of another file is weakened, skipped or taken out
+- Two of the tests start with a new phone: `as: 'new'`. All others skip the welcome
+- Not here: Garden, album and journey have walks of their own. If they are there, the test may pass through them, but must not need them
+
+## Done when
+- [ ] All tests of `whole-walk` are green three times in a row, and also together with the other files (`npm run e2e`)
+- [ ] The pictures of the seams were looked at in order, at `phone` and at `tablet`, and nothing empty, doubled or jumping is left
+- [ ] `docs/ENGAGEMENT.md` was gone through line by line with the running game; what does not hold is repaired or has a task
+- [ ] The documents above say what the game does, and `grep -n "not used yet" docs/legal/SAFETY_CONCEPT.md` finds nothing
+- [ ] `npm run check` is green

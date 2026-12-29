@@ -1,4 +1,4 @@
-/** Texts for handshake, map, daylight, sunset and campfire. Same keys in src/es/outing.ts. */
+/** Texts for the handshake and the campfire. Same keys in src/es/outing.ts. */
 export const outing = {
   /** Two thumbs wake the lantern. Wick talks. */
   handshake: {

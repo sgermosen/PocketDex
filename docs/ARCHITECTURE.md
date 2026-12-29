@@ -59,12 +59,14 @@ same C++ 3D engine (compiled to WebAssembly) in headless Chromium, so that every
 
 ```
 apps/mobile/
-  index.ts, App.tsx        providers, fonts, splash
+  index.ts, src/App.tsx    providers, fonts, splash
   src/config.ts            build-time settings (EXPO_PUBLIC_*)
-  src/state/               game store (engine + queue), device store (placement, settings), session
+  src/contracts/           what the parts promise each other: screens, services, stores, stage, legal texts
+  src/state/               stores: game (engine + queue), device (place, settings), session, world (walking), party, payments
   src/services/            one folder per native capability, each with an interface, a native and a harness version
   src/stage/               the one persistent 3D view and its scenes; the AR view
-  src/ui/                  design system: colours, type, buttons, sheets, icons, sparkles
+  src/ui/                  design system: colours, type, buttons, sheets, icons
+  src/fx/                  confetti, hearts, Mist, ribbons, and what answers to an event of the game by itself
   src/nav/                 tiny screen stack (typed routes)
   src/features/<name>/     one folder per feature: screens + parts; features never import each other
   src/debug/               harness controls, hidden in production builds
@@ -107,7 +109,7 @@ apps/mobile/
 | Output | Use |
 |---|---|
 | `<id>.glb` | Rigged model with named clips `idle, happy, misted, trick, walk, sleep, talk, wave` and face states |
-| `<id>.webp` | Album sticker, 384 px, transparent |
+| `<id>.webp` | Album sticker, 512 px, transparent |
 | `<id>.mist.webp` | Silhouette for creatures not met yet |
 | `manifest.json` + signature | Packs `core`, one per globe, one per festival; SHA-256 per file; Ed25519 signature |
 

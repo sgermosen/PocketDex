@@ -1,0 +1,70 @@
+---
+id: T-060
+title: Build the kitchen table of the family
+phase: 1
+tier: sonnet
+size: M
+area: app
+status: open
+needs: [T-021, T-054, T-064]
+files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]
+verify: npx vitest run --project mobile features/family && npm run e2e -- family
+parts: [screens/family, texts/family]
+---
+
+## Goal
+`family` is the fifth tab: a kitchen table with everybody who belongs to the family, and a jar in the middle that all of them fill together. From here a child sends a gift or trades, and a grown-up
+finds the teacup, the only way into the grown-ups' room. It answers one question: who is here, and what do we do together?
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/UX_BLUEPRINT.md` sections 1 and 10, `docs/ENGAGEMENT.md` E3, E11, E12.
+- `packages/core/src/quests.ts`: `questDone`, `familyBoard`. `packages/core/src/rules/quest-board.ts`: `questClaim`, `nextFamilyQuest`.
+- `apps/mobile/src/ui/game/Goal.tsx` (T-054): `GoalRow`, `Rewards`. `apps/mobile/src/ui/text/problem.ts` (T-064): `problemText`.
+
+## What is there already
+- `useSession`: `status` 'guest' | 'signedIn', `role` 'adult' | 'kid', `playerId`, `family: { id, name, members } | null`, `approvals`, `problem` null | 'expired' | 'suspended' | 'importRefused', `refresh()`.
+  The family is kept on the phone: it is there without a network. A member is `{ playerId, role, nickname, ageBand, avatar, level, lastDay? }`.
+- The jar is `player.quests.family[0]`: `{ id, objective, progress, others?, claimed }`. `progress` is what this player did, `others` what the rest of the family did (the server sends it, T-082; until then it is
+  missing and the jar fills with one's own things). Have = `progress + (others ?? 0)`, need = `targetOf(objective)`. Title and rewards: `content.questById.get(id)`, can be undefined for older content.
+- `run({ type: 'quest.claim', id })` refuses `notFound`, `alreadyClaimed`, `notReady`. Sound, note and flying rewards come by themselves (`quest.claimed` in `src/fx/reactions.ts`).
+- **A family quest has no deadline.** It waits until it is full. A new one comes by itself some days later, never while an old one is open. A guest has the jar as well.
+- `KeeperMedallion{avatar, size, label}` without `level`, `IconButton{icon, label, caption, badge}`, `useCoversStage()` (exported by T-054), icons `parents` (the teacup), `gift`, `trade`, `friends`, `stage-together`,
+  `envelope`, `jar`, `sign-eye`, `phone-pair`. There is no 3D scene for the family and none is planned: this page is drawn flat.
+- `nav.has(id)`. `gifts`, `friends` come from T-062, `trades` from T-063, `coop` from T-052, `parents` from T-070, `joinFamily` from T-061, `account` from T-072, `legal` from T-073.
+- `GET /v1/gifts` gives the parcels that wait (`GiftInfo[]`). The route is built by T-080, until then it answers 404.
+
+## Steps
+1. `family: { component: FamilyScreen, presentation: 'full', tab: 'family' }` and one line in `features/index.ts`. The first line of both text files speaks of a "weekly" family quest: correct it, there is none any more.
+2. **`table.ts`**, pure and tested:
+   - `seats(count, width, height): { x, y, size }[]`: places on an ellipse around the table, the first one at the front in the middle (that is me). Up to six people 72 points, up to twelve 52. No two touch each other at 320
+     points of width. Order: me, then grown-ups, then children, as the server lists them.
+   - `jarOf(player, content): { quest: QuestDef; state: QuestState; have: number; need: number; share: number; full: boolean } | null`. `have` never more than `need`; null for an unknown quest.
+   - `tableState({ status, problem, family }): 'guest' | 'away' | 'paused' | 'loading' | 'family'` (`expired` = away, `suspended` = paused, signed in without a family = loading).
+3. **Table** (`react-native-svg` for the table top in `colours.wood` with a cloth, `useCoversStage()`, warm paper wall): the medallion of each member with the name below (one line). A touch lets the person hop and,
+   with `readAloud`, says the name. The own place says `family.you`. Nothing else about a person: no level, no metres, no last visit.
+4. **Jar** in the middle of the table, 110 points high, own drawing: glass with felt pieces that pile up with `share` (12 pieces, `glide(..., 'settle')`). Below the table the title of the quest and one `GoalRow`. Full: the lid
+   wobbles, `Rewards` are shown and the one big button is *Open the jar*. After `quest.claim`: empty glass, *"A new jar will stand here soon."*
+5. **Doors** as four `IconButton`s with captions below: *Gift* → `gifts`, *Trade* → `trades`, *Cheer together* → `coop`, *Friends* → `friends`. Each only with `nav.has(...)` and only when signed in. *Gift* wears the number of
+   parcels: call `GET /v1/gifts` when the screen comes to the front and on the notice `{ t: 'notify', topic: 'gift' }`; any error means no number, without a word.
+6. **Teacup** at the top beside the name of the family: `IconButton icon="parents"`, label *For grown-ups*, `badge={approvals.length || undefined}` → `nav.push('parents')`. The gate asks by itself.
+7. **Guest**: the own keeper, three empty chairs, the jar, and one envelope: *"A letter for your grown-up: with a family account everybody can sit here, each on their own phone."* → `nav.push('parents')`.
+8. **Child** (`role === 'kid'`): one quiet line with `sign-eye`, always there, not a pop-up: *"Your grown-ups can see how far and how long you walked. Never where."* Touch → `legal { text: 'privacy-for-children' }`.
+9. **Away**: *"This phone is not at the table any more. Everything on it is still there."* Child → `joinFamily`, grown-up → `account { step: 'login' }`. **Paused**: `problemText(t, 'suspended')`. In both the jar still works.
+10. When the screen comes to the front, call `refresh()` and ignore its errors. No sign for "offline": everything here also works from memory.
+11. Tests: seats for 1 to 12 people at 320, 390 and 820 points without overlap; the jar with and without `others`, full, claimed, unknown; every `tableState`. Pictures in `e2e/family.spec.ts`: guest; four
+    people with a jar half full; twelve people on a small phone; full jar, then opened; a child with its line; away. A full jar for a guest: `g.run({ type: 'sys.family', number: 0, week: '2026-W20', others: 20 })`.
+    Many people: `g.stores.session.setState({ status: 'signedIn', role: 'adult', playerId, family: { ... } })`, avatars from `DEFAULT_AVATAR`.
+
+## Easy to get wrong
+- **Never write "this week", a day or "still ... left"** near the jar, whatever `FamilyQuestInfo.weekKey` and older comments say: nobody in a family may be the reason why something ran out.
+- Never show who put how much into the jar. The server knows it (`byMember` in `FamilyQuestInfo`), children do not need to.
+- The sentence for the child promises exactly what `GET /v1/family/report` shows: metres, minutes, helped Brumigos, talks. If that list grows, this sentence grows.
+- An empty chair is a chair, not a sad face. No text says that somebody is missing or has not been here.
+- A grown-up without children yet sees the same table with two people or one. The way to bring somebody is the teacup, not a second button here.
+- `quest.claimed` flies its rewards by itself: do not call `flyRewards`.
+
+## Done when
+- [ ] A child who cannot read finds the gift and the jar without help; the teacup is visible, but nothing pulls towards it.
+- [ ] Guest, family, away, paused and loading were looked at in both languages at 320 and 390 points and on a tablet.
+- [ ] With large letters all names can be read, with a screen reader the table is a list of names.
+- [ ] `npm run check` is green.

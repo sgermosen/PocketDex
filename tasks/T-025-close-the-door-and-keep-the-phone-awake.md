@@ -1,0 +1,64 @@
+---
+id: T-025
+title: Close the rooms of the grown-ups in time, and let screens keep the phone awake together
+phase: 1
+tier: sonnet
+size: M
+area: app
+status: open
+needs: []
+files: [apps/mobile/src/nav/door.ts (new), apps/mobile/src/nav/awake.ts (new), apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/App.tsx, apps/mobile/src/state/device.ts, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/door.test.ts (new), apps/mobile/test/ui/awake.test.ts (new), docs/guides/ADD_A_SCREEN.md]
+verify: npx vitest run --project mobile ui/door ui/awake device && npm run typecheck
+parts: []
+---
+
+## Goal
+Two small duties of the shell that no screen can fulfil alone.
+**The door:** after the question for the grown-up its rooms stay open for five minutes, "short enough that a child who gets the phone back is outside" (`state/device.ts`). But nothing happens when the five minutes are over: an open
+page stays open for ever, and `placeGlobe` even throws when a grown-up takes six minutes to find the right place.
+**The light of the screen:** on a walk, at the handshake and in an encounter nobody touches the glass for a while, and the phone goes dark; Android then stops counting steps. `services.device.keepAwake(on)` exists, but the last call
+wins, and a screen goes to sleep about 200 ms **after** the next one has come: its clean-up would switch the light off for the new one.
+
+## Read first
+- `apps/mobile/src/state/device.ts`: `askGrownUp`, `closeParentArea`, `placeGlobe`, `PARENT_MS`. `apps/mobile/test/device.test.ts`
+- `useGrownUpDoor` in `apps/mobile/src/nav/Screens.tsx`; `AWAY_MS` in `apps/mobile/src/state/start.ts` (closes the area after a minute away from the app: stays)
+- `apps/mobile/src/nav/jukebox.ts` with `useMusic` in `hooks.ts`, and `apps/mobile/test/ui/jukebox.test.ts`: the pattern for the second half, copy it
+- `docs/research/04-technology-and-maps.md` ("Steps"), `docs/COMPLIANCE.md` row `WAKE_LOCK`: the screen stays on during an outing
+
+## What is there already
+- `useDevice`: `parentUntil` (a time; 0 = closed), `askGrownUp(reason): Promise<boolean>` (true at once while it is open, otherwise the question; a yes renews the five minutes), `closeParentArea()`
+- **T-070 builds the other half of the door:** whoever leaves the last page of the grown-ups closes it (`leftTheRoom` in `nav/stack.ts`). Both tasks work in `useGrownUpDoor`: keep what the other one has added
+- When `parentUntil` becomes 0, `moves.dropGrownUp()` closes every page of the grown-ups. `alive(navStore.getState().stack).some((one) => one.grownUp)` (`nav/stack.ts`) says whether one is open
+- `Timers` and `realTimers` in `apps/mobile/src/services/shared/timing.ts`; `ManualTime` in `test/support/time.ts` plays them
+- `useWorld((w) => w.moving)`; `services.device.keepAwake(on)` does nothing in the browser. T-033, T-036, T-051, T-052, T-061 and T-071 wait for one way to call it
+
+## Steps
+1. **`door.ts`**, pure: `createDoor({ now, timers, inside, ask, close })` → `{ follow(parentUntil: number): void }`. `follow` is called with every change of `parentUntil` and sets one timer. When it is due: no page of the grown-ups open
+   (`inside()` is false) → `close()`. One is open → `ask()`: yes = nothing else to do, `parentUntil` has changed and the timer starts again; no = `close()`. Nothing closes before the question is answered, so whatever was typed or is
+   being paid survives a yes.
+2. **Words**, group `door` in `shell.ts`: *"Five minutes are over. Is a grown-up still here? Nothing on this page gets lost."* · *"Pasaron cinco minutos. ¿Sigue aquí una persona adulta? En esta página no se pierde nada."*
+   This is the `reason` for `useDevice.getState().askGrownUp(reason)`.
+3. **`useGrownUpDoor`** connects it: subscription to `useDevice`, `services.clock.now`, `realTimers`. What it does today stays.
+4. **`awake.ts`**, pure: `createAwake({ set, now, timers })` → `{ wish(): { end(): void }, touched(): void }`. `set(true)` with the first wish, `set(false)` when the last one ends or when nobody has touched or moved the phone for
+   five minutes (a child that fell asleep must not find an empty battery). `touched()` switches it on again. The order in which wishes come and go does not matter.
+5. **`useAwake(on = true): void`** in `hooks.ts`, exported from `nav/index.ts`, with the comment "The phone stays bright as long as this screen is seen. Every screen where people look without touching". In `App.tsx`:
+   `onTouchStart` on the `GestureHandlerRootView` calls `touched()`, and so does `useWorld` while `moving` is true.
+6. **Use it** in the screens that exist by then instead of `keepAwake`: `globe` with `useAwake(outing !== null)`, `handshake`, `encounter`, `campfire` (off after *Home*), `glowUp`, `match`, `coop`, `story`, `photo`, and in `pairPhone` while a
+   code is shown. `grep -rn "keepAwake" apps/mobile/src/features` finds nothing afterwards. Not in `parents` and not in the lists: there the phone may sleep.
+7. Guide: one line for `useAwake` in the table of section 3 instead of the row in section 17.
+8. Tests. Door: nothing open → closes silently; page open and yes → five more minutes, twice; no → closes; opened again while the timer runs; 365 days. Awake: two screens in the order of a real change (new wish before the old one
+   ends) → never off in between; five minutes of silence → off, a touch → on; walking for an hour without a touch → on.
+
+## Easy to get wrong
+- `setTimeout` with more than 24 days fires at once, and `__game.parent(true)` opens the area for a year: wait at most an hour, then compare with the clock again
+- The clock can jump (the server corrects it, tests set it). When the timer fires, `now() < parentUntil` means: set it again, do not ask
+- Only one question at a time: `useDevice().askGrownUp` may be open already because somebody has pressed a button. Then wait for `parentUntil` to change
+- JavaScript sleeps while the app is in the background: the timer comes late, after `AWAY_MS` has already closed the area. That has to end in nothing, not in a question to nobody
+- No countdown on the page and no warning before the time is over
+- `deactivateKeepAwake` of another caller must not be touched: only `set` of `awake.ts` calls `services.device.keepAwake`
+
+## Done when
+- [ ] The tests of step 8 are green, and `placeGlobe` works after six minutes and a second yes
+- [ ] No feature calls `services.device.keepAwake`
+- [ ] The door was tried in the browser with a page that is `grownUp: true`: `g.stores.device.setState({ parentUntil: g.services.clock.now() + 2_000 })`, answered with yes and with no, text typed before is still there after a yes
+- [ ] `npm run check` is green

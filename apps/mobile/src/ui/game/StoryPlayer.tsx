@@ -27,7 +27,7 @@ import { SpeechBubble } from './SpeechBubble.tsx';
 
 export interface StoryPlayerProps {
   beats: readonly StoryBeat[];
-  /** Finds a Brumigo that speaks, for its name and picture: (id) => content.species.get(id). */
+  /** Finds a Brumigo that speaks, for its name and picture: (id) => content.speciesById.get(id). */
   speciesOf?: (id: string) => PortraitSpecies | undefined;
   /** After the last bubble. */
   onDone: () => void;

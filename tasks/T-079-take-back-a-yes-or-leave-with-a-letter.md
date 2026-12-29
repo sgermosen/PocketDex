@@ -1,0 +1,67 @@
+---
+id: T-079
+title: Let a parent take back a yes, and leave, with nothing but a mail program
+phase: 2
+tier: opus
+size: M
+area: server
+status: open
+needs: [T-078]
+files: [packages/core/src/routes.ts, apps/server/src/db/migrations/006_letters.sql (new), apps/server/src/services/consents.ts (new), apps/server/src/services/farewell.ts, apps/server/src/services/accounts.ts, apps/server/src/services/index.ts, apps/server/src/services/export.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/index.ts, apps/server/src/routes/auth.ts, apps/server/src/routes/links.ts, apps/server/src/routes/link-texts.ts, apps/server/src/jobs/index.ts, apps/server/test/accounts/letters.test.ts (new), apps/server/test/support/world.ts, apps/server/test/public.test.ts, apps/server/test/adapters/mail.test.ts, apps/server/test/jobs.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/letters.spec.ts (new), docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/DATA_MAP.md, docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/DEPLOYMENT.md, .env.example]
+verify: npx vitest run --project server accounts/ public mail jobs && npx vitest run --project mobile privacy-gate && npm run e2e -- letters
+parts: []
+---
+
+## Goal
+A yes for a child is worth something only when it can be taken back as easily. Two things need a web page of our server, because the phone may be broken, sold or in the hand of the child: the **second letter**, a day after the yes, with a button that deletes the profile of this child (gap G3), and **leaving without the app** (gap G7), which Google asks of every
+app with accounts. Whoever can read the letters of an address owns the account: that is the proof here, as it is for a new password.
+
+## Read first
+- `docs/legal/en/parental-consent.md` text 3 (word by word) and `docs/legal/en/delete-your-account.md`. `docs/COMPLIANCE.md` section 4.1 (rows 5 and 6), G3, G7. `docs/legal/RELEASE_CHECKLIST.md` 3.7, 10.3.
+- `apps/server/src/routes/links.ts` (all of it: page, style, script and policy in one file) and `link-texts.ts`. `apps/server/src/services/accounts.ts`: `forgot`, `reset`, `newLink`. `apps/server/src/services/farewell.ts`: `askForDeletion`, `removeKid`.
+- "web pages" in `apps/server/test/public.test.ts`; "tell parents everything" in `apps/server/test/adapters/mail.test.ts`.
+
+## What is there already
+- `/link/verify` and `/link/reset`: the token stands behind the `#`, never reaches a log, is taken out of the history at once and goes to the API in a body. The script is one text without templates from outside; language from the browser; `connect-src 'self'`.
+- `email_tokens(token_hash, purpose, player_id → accounts, expires_at)`, `purpose` is checked: `verify` or `reset`. `newLink(t, purpose, playerId, lifetime)` is private. `removeExpired` cleans up.
+- `forgot(address)` answers at once, works in `background.run`, takes `LIMITS.mail` (four an hour per address): nobody learns who has an account.
+- `askForDeletion(session, password)`: 14 days, the right letter (`deletionMail` for the last grown-up, `leavingMail` for one of two), asking twice changes nothing. `removeKid(session, kidId, password)`: at once. Both routes want a proof of the genuine app, which a browser cannot have.
+- `jobs.add({ name, everyMs, run })`. `world.token(kind, to)` finds the secret of the newest link in the letters. `config.operator` (T-078). The website and the server have the same address (`DOMAIN`, Caddy), `/link/*` goes to the server.
+
+## Steps
+1. **`006_letters.sql`**: `consents.told_at BIGINT` · `email_tokens.about UUID REFERENCES players ON DELETE CASCADE` · the check of `purpose` also allows `consent` and `leave` (drop and add `email_tokens_purpose_check`).
+2. **Contract**, all `public`, tokens only in bodies:
+   `'POST /v1/auth/consent': { body: { token: string }; reply: { nickname: string; at: number } }` ·
+   `'POST /v1/auth/consent/take-back': { body: { token: string }; reply: Ok }` ·
+   `'POST /v1/auth/leave-link': { body: { email: string }; reply: Ok }` (always ok, known or not) ·
+   `'POST /v1/auth/leave': { body: { token: string }; reply: { deleteAfter: number } }`. Limits by network as beside them. Examples in `BODIES` of `privacy-gate.test.ts`.
+3. **Tokens.** `Accounts.link(t, purpose, playerId, lifetime, about?)` (public now) and `Accounts.holderOf(db, purpose, token)` → `{ playerId, about }`, otherwise `token`. A `consent` link lives 30 days, a `leave` link 24 hours. A new `leave` link replaces the older one. Tokens of both kinds are not used up by looking: some mail programs open every link first.
+4. **The second letter.** `Consents` in `services/consents.ts`, a field of `Services`. `Consents.remind()`, a job `second letters` every hour: rows with `told_at IS NULL AND at <= now - 24 hours`, at most 200, each in its own transaction. `UPDATE ... SET told_at ... WHERE told_at IS NULL` decides who sends it, so two processes write once. Reader: `given_by`, or the grown-ups who are still there.
+   `consentMail(who, { nickname, at, version, link, operator })` with the words of text 3, `more` = the text that was agreed to (`/consent/<version>`, Spanish `/es/consent/<version>`). A test compares it with the document like the first letter.
+5. **Take back.** `Consents.takeBack(token)`: child and holder are of the same family, then the erasure of `removeKid` without the password (one private function for both), notice `family`. No second letter: the page says that it is done.
+6. **Leave.** In `Accounts` the body of `forgot` becomes one private way for two letters, `writeTo(typed, 'reset' | 'leave')`, each with its own counter (`mail:leave:<hash>`, `LIMITS.mail`); `askToLeave(typed)` is the new door to it. The letter `leaveMail(who, { link, hours })` stands beside `resetPasswordMail`: *"Somebody, probably you, wants to delete
+   the account of this address. Open the link and choose \"Delete my account\". Before that nothing happens. The link works for 24 hours. Was it not you? Then there is nothing to do."* `Farewell.leave(token)` is the part of `askForDeletion` behind the password (one private function for both). `keep` also deletes waiting `leave` tokens: an old letter must not begin it again.
+7. **The pages.** Same file, same style, two buttons of the same size where something is decided:
+   - `/link/consent`: *"On {date} you allowed us to store the game of {nickname}."* · *Everything is fine* → *"Thank you. You can close this page."* · *Take back my yes* → *"Then we delete the profile of {nickname} now: Brumigos, album and garden. Nobody can bring it back. {nickname} can go on playing on the phone, without an account."* → *Keep it* / *Delete the profile*. Done:
+     *"The profile is deleted."* A link that is too old: *"This link is older than 30 days. In the game: Family → Grown-ups → Account. Or answer our letter."*
+   - `/link/leave` without a secret: one field for the address, then always *"If this address has an account, a letter is on its way."* With a secret: what goes, *Keep my account* / *Delete my account*. Done: *"We delete it on {date}. Until then: log in and choose Keep my account."*
+   - Dates in UTC, like in the letters. Everything in English and Spanish, no table and no picture, readable at 320 points and with a screen reader (`role="status"`, focus on the heading after each step).
+8. **Texts.** `delete-your-account.md`, "Without the app", both languages: *"Open {{WEBSITE}}/link/leave and type the address of your account. We send you a letter with a link. No reason is needed. If that does not work, write to {{PRIVACY_EMAIL}} from this address."* New date in both heads. DATA_MAP: `told_at`, the life of the links. COMPLIANCE: G3, G7. SECURITY section 2:
+   one sentence why these two ways need no proof of the app. Checklist 3.7 and 10.3 name their tests.
+9. **Tests.** Letter after a day and only once, also when two processes run; not for a child that is gone; a year later nothing; both languages. Take back: at once, other children stay, second use `token`, link of another family, expired. Leave: unknown address and known address look the same (body, status), one of two grown-ups, *keep* and then the old link, paused account.
+   e2e (open the link in a new page as `confirm` in `e2e/support/family.ts` does): leaving, in both languages, with a real letter. The second letter comes a day later, and the server of the browser tests has a real clock: there `page.route` answers for the API, and `letters.test.ts` plays the real way. Pictures of every step.
+
+## Easy to get wrong
+- **Nothing happens by opening a page.** Only a button deletes, and the script sends nothing but the harmless look before it.
+- Text 3 says *"or simply answer this email"*: `MAIL_FROM` has to be a mailbox that somebody reads. Say so where it is explained (`.env.example`, `docs/DEPLOYMENT.md` 3.6).
+- The answer to `leave-link` must not be slower for a known address: all work in `background.run`.
+- `history.replaceState` takes the secret away: keep it in the script for the second step.
+- Nicknames are from our lists, but they still go into the page with `textContent`, never as HTML.
+- A letter to a parent whose child was deleted within the first day would be a shock: the row is gone with the child, so nothing is sent. Test it.
+- No *"are you sure? your child will be sad"*. No survey. Leaving is a right (charter E11).
+
+## Done when
+- [ ] Checklist 3.7 and 10.3 can be ticked: a person with only a mail program takes back a yes and leaves.
+- [ ] Every sentence of text 3 and of the page "Delete your account" is true.
+- [ ] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known.
+- [ ] `npm run check` is green.

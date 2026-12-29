@@ -204,12 +204,12 @@ export const common = {
     saving: 'Guardando...',
     saved: 'Guardado',
     loading: 'Un momento...',
-    problem: 'Eso no ha llegado. Probamos otra vez en un momento.',
+    problem: 'Eso no llegó. Probamos otra vez en un momento.',
     update: 'Hay una Mirabrilla más nueva en la tienda de aplicaciones. Actualízala para seguir.',
   },
 
   error: {
-    unknown: 'Algo se ha tambaleado. Probemos otra vez.',
+    unknown: 'Algo se tambaleó. Probemos otra vez.',
     notFound: 'Ya siguió su camino. Pronto pasará alguien nuevo.',
     notEnoughLight: 'A tu farol le falta un poco de Luz. Con unos pasos se llena.',
     notEnoughMoney: 'Todavía no hay botones o hilo suficientes. Cada Brumigo al que ayudas trae algunos.',

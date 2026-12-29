@@ -1,0 +1,86 @@
+---
+id: T-099
+title: Prove on every build what the stores ask of the native apps, and write the test sheet for real phones
+phase: 2
+tier: sonnet
+size: M
+area: ops
+status: open
+needs: [T-096]
+files: [tools/native-privacy.mjs, tools/test/native-privacy.test.ts, apps/mobile/privacy-rules.json, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
+verify: npx vitest run --project tools native-privacy
+parts: []
+---
+
+## Goal
+A store refuses an app for a permission, a missing text or a wrong number in its manifest, and tells us so days later. Everything of this kind can be read from the finished package, so a machine
+should do it on every build. What only a hand with a real phone can find out gets one sheet, so that nobody has to think of it again.
+
+## Read first
+- `tools/native-privacy.mjs` and its test `tools/test/native-privacy.test.ts`; `apps/mobile/privacy-rules.json`
+- `apps/mobile/app.config.ts`; `apps/mobile/plugins/family-game.ts`: `NOT_NEEDED`, `NEEDED`
+- `docs/legal/RELEASE_CHECKLIST.md` lines 1.1 to 1.6; `docs/DEPLOYMENT.md` section 4 and the table "Rules with a date"
+- `tasks/T-005-test-augmented-reality-on-real-phones.md`
+
+## What is there already
+- `androidProblems({ permissions, manifest, classes }, rules)` and `iosProblems({ plist, frameworks }, rules)`: exported, pure, they get texts and answer with a list of sentences. `readAndroid(apk)` and `readIos(app)` fetch
+  those texts with `aapt2`, `unzip`, `plutil`, `otool`. Called with `--apk=` or `--app=`
+- Rules: `android { permissions, ownPermissions, mustBeOff, forbiddenCode }`, `ios { usageDescriptions, neverAsked, backgroundModes, mustBeOff, forbiddenFrameworks }`
+- `native.yml` runs it on both finished apps; `android-smoke.sh` and `ios-smoke.sh` start them
+
+**Proven by every green run of `native.yml`** after T-096: a release build with R8 on both systems; only decided permissions; no known tracker and no Google scanner (also checklist 1.4); the usage report of the AR
+library is off; no cloud backup, no open connections, not debuggable; the app starts, does not crash and draws 3D.
+
+**A machine can prove, and nobody does yet** (steps 1 to 5):
+| What | Where it can be read |
+|---|---|
+| Android needs nothing but OpenGL ES 3.0; the whole list `NOT_NEEDED` is optional | `aapt2 dump badging`: `uses-gl-es`, `uses-feature`, `uses-feature-not-required` |
+| Google's AR service is optional, so phones without AR find the game | `<meta-data>` `com.google.ar.core` = `optional`, in the text that `manifest` holds already |
+| Lowest Android version 26, target 36 | `aapt2 dump badging` |
+| Works on phones with memory pages of 16 KB | Smallest alignment of the loaded parts of every `lib/arm64-v8a/*.so` is at least 16384 |
+| iPhone: no encryption to declare, AR not required, the link `mirabrilla://` belongs to us | `Info.plist`: `ITSAppUsesNonExemptEncryption` false, `UIRequiredDeviceCapabilities` without `arkit`, `CFBundleURLTypes` |
+| iPhone: the privacy manifest says what `app.config.ts` says | `PrivacyInfo.xcprivacy` in the app: `NSPrivacyTracking` false, the same nine kinds of data |
+| iPhone: the questions of the system come in both languages | `en.lproj/InfoPlist.strings` and `es.lproj/InfoPlist.strings` in the app = `apps/mobile/plugins/texts/en.json`, `es.json` |
+| iPhone: App Attest is switched on | `apps/mobile/ios/*/*.entitlements` after `expo prebuild`: `com.apple.developer.devicecheck.appattest-environment` = `production` |
+| No version for programmers (1.5) | The text `__game` is neither in `assets/index.android.bundle` nor in `main.jsbundle` |
+| `LOCATION=off` asks for no position (1.6) | The merged manifest of such a build |
+
+**Only a person with a phone:** the test sheet of step 7.
+
+## Steps
+1. **Android.** `readAndroid` also returns `badging` (the text of `aapt2 dump badging`), `script` (the bundle as `latin1`) and `libraries: [{ name, align }]`. Reading an ELF file of 64 bit: `e_phoff` = 8 bytes at 32,
+   `e_phentsize` = 2 bytes at 54, `e_phnum` = 2 bytes at 56; in each entry the kind = 4 bytes at 0 (1 = loaded), the alignment = 8 bytes at 48, all little-endian. That is one small pure function `pageSizeOf(bytes)`.
+2. **iPhone.** `readIos` also returns `manifest` (`plutil -convert json` of `PrivacyInfo.xcprivacy`), `texts` per language and `script`. The entitlements are a file of the project, not of the app: own option `--entitlements=`.
+3. The new rules are data in `privacy-rules.json` with their reason: `android { features, minSdk, targetSdk, pageSize }`, `ios { privacyData, encryption }`. The nine kinds of data are read from `app.config.ts` in the test and
+   compared, so that nobody has to keep two lists in mind. `androidProblems` and `iosProblems` answer with sentences like today (`needs android.hardware.camera, so phones without it do not find the game`).
+4. **Links.** At the end of both smoke scripts, after the pictures: `adb shell am start -W -a android.intent.action.VIEW -d "'mirabrilla://join?code=BCDFGHJK'" "$package"` must answer `Status: ok`, `xcrun simctl openurl "$device"
+   'mirabrilla://join?code=BCDFGHJK'` must not fail, and the app still runs after five seconds. More cannot be seen here: `useInvitations` in `apps/mobile/src/nav/Screens.tsx` waits until the introduction is over.
+5. **Without the position.** A small job in `native.yml` that needs no models: `LOCATION=off npx expo prebuild --platform android --no-install` in `apps/mobile`, `./gradlew :app:processReleaseManifest` in `apps/mobile/android`, then
+   no line with `ACCESS_FINE_LOCATION` or `ACCESS_COARSE_LOCATION` in the merged manifest (`find app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml`; finding no file at all is an error, too).
+6. **The packages for the stores.** `release.yml` never looks into what it sends. `aapt2` cannot read an `.aab`: build `:app:bundleRelease :app:assembleRelease` in one go and check the `.apk`. iPhone: `--app="$(ls -d
+   "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)"`. Both checks run **before** the step that sends.
+7. **`apps/mobile/README.md`**, which T-005 refers to: how a real phone gets the game, and the sheet, one column for an iPhone, a good and a cheap Android phone.
+   - A "development client" is simply the debug build: `npx expo run:android --device`, `npx expo run:ios --device` in `apps/mobile` (iPhone: Mac, Xcode and an Apple account). There is no extra library for it. Only a debug build
+     accepts the pretend shop and the pretend proof of `src/config.ts`. How the phone reaches the server on the computer (`EXPO_PUBLIC_API_URL`, `adb reverse tcp:8787 tcp:8787`). Mark every line that nobody has tried yet.
+   - *AR*, in a bright room, a dark room and outdoors: seconds until the floor is found, true size, shadow, lost tracking, encounter, three friends, globe on the table, camera **and** creature on a saved picture. With T-097 the
+     developer menu of the phone opens the page `room` directly
+   - *Body*: temperature and battery after ten minutes of AR and after thirty minutes of walking; steps in a pocket; compass; haptics; both hands, big letters, screen reader
+   - *System*: installing Google's AR service, saving a picture on Android below and from 11 and on an iPhone, reminder on the next day, fingerprint or face, fields above the keyboard, a code read between two phones
+   - *Only with the store accounts* (T-003): App Attest, Play Integrity, buying with a test account, network recording of checklist 1.3
+8. `docs/legal/RELEASE_CHECKLIST.md` 1.1, 1.4, 1.5, 1.6: write "checked by every build" behind what a machine proves now, and leave the box for the person who looks at the green run. `docs/DEPLOYMENT.md`: a row for the pages of 16 KB.
+9. `tasks/T-005`: `needs: [T-097, T-098, T-099]`, its goal without the sentence that AR was tested already, its steps = fill in the sheet.
+
+## Easy to get wrong
+- Every check is a pure function over text or bytes with its own test: once accepted, once refused. The sentence in the log says what to do, not only what is wrong
+- `aapt2` changes its words between versions (`sdkVersion` or `minSdkVersion`). Look at the real output of a run first and accept both
+- The build of `native.yml` has unpacked libraries and one processor type, the one for the stores has not: the alignment is checked in both, `armeabi-v7a` does not matter for it. All libraries were fine on 29 December 2026
+- Only the simulator is built without a signature: entitlements are not in that app. That is why the file of the project is read
+- A rehearsal (`[rehearse-release]`) stays red in its job "Store texts" until every creature has its model (`content:check -- --complete`). The two app jobs need that one, so test the new steps with `native.yml` first
+- A new permission or library is never made green by a new line in the rules alone: reason in `docs/COMPLIANCE.md`, answer in both store forms
+- No secret, no address and no name in a log or in the sheet: this repository is public
+
+## Done when
+- [ ] The tests refuse a camera that is required, a library with 4 KB pages, a missing Spanish text, a tenth kind of data and a bundle with `__game`
+- [ ] A run with `[native]` is green with all new steps, its number stands in your journal page
+- [ ] `apps/mobile/README.md` has the sheet, and T-005 points to it
+- [ ] `npm run check` is green

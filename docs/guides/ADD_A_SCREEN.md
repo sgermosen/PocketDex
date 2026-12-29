@@ -1,0 +1,448 @@
+# Build a screen of the app
+
+A screen is **a folder in `apps/mobile/src/features/`, its words in two languages, one line in a list, and a test that plays it**. Everything that is named here exists: `grep` for it. Helpers
+that do not exist yet have their own task, see [section 17](#17-helpers-with-their-own-task).
+
+Look at every component and effect first: `npm run dev`, open http://localhost:8081, then type `__game.nav.push('gallery')` into the console of the browser. The source of these pages,
+`apps/mobile/src/features/gallery/pages/`, is the best collection of examples. The first real features are `outing` (handshake and campfire) and `globe` in `apps/mobile/src/features/`.
+
+## 1. The way
+
+1. Read your task, the lines about your screen in [UX_BLUEPRINT.md](../UX_BLUEPRINT.md), and its sections 1 and 12: the rules for every screen.
+2. Write the words: `packages/i18n/src/en/<area>.ts` and `packages/i18n/src/es/<area>.ts`.
+3. Put whatever can be wrong (sorting, counting, which step comes next) into a module without React, with a test.
+4. Write the component, `index.ts`, and one line in `apps/mobile/src/features/index.ts`.
+5. Play it in `e2e/<name>.spec.ts` and **look at every picture** in `.shots/<name>/`, in both languages.
+6. `npm run check`, then the `verify` command of the task.
+
+## 2. The folder, and one complete example
+
+`apps/mobile/src/features/<name>/` holds `index.ts` (which screens there are and how they open), one file per screen, and beside them modules without React for everything that can be wrong. The tests of these modules are in
+`apps/mobile/test/features/<name>.test.ts`, the flow in the real app is `e2e/<name>.spec.ts`, the words are `packages/i18n/src/en/<area>.ts` and `es/<area>.ts`.
+
+A feature may import `ui`, `nav`, `state`, `services`, `stage`, `fx`, `contracts`, `@game/core` and `@game/i18n`. Never another feature: `nav.push('species', { id })`. Never `@game/content`: the
+content of the player, in the right language, is `useGame((g) => g.content)`. This is a small version of the bag; the real one has its own task.
+
+```ts
+// packages/i18n/src/en/bag.ts. In es/bag.ts the same keys, and `as const satisfies Translation<typeof source>` at the end
+export const bag = {
+  title: 'Your bag',
+  inside: { one: '{count} thing inside', other: '{count} things inside' },
+  use: 'Use',
+  empty: { title: 'Still empty', text: 'Wishing wells like to fill it.' },
+} as const;
+```
+```ts
+// apps/mobile/src/features/bag/pockets.ts
+import type { ItemDef, PlayerState } from '@game/core';
+
+export interface Pocket {
+  item: ItemDef;
+  count: number;
+  /** false: treats are fed, seeds are planted, keepsakes belong to a Glow-Up, each of them on its own screen. */
+  usable: boolean;
+}
+const ELSEWHERE: ReadonlySet<ItemDef['kind']> = new Set(['treat', 'seed', 'glowup']);
+
+/** Everything that is really there, in the order of the item list. An item that this version does not know is left out. */
+export const pockets = (bag: PlayerState['bag'], items: readonly ItemDef[]): Pocket[] =>
+  items.flatMap((item) => {
+    const count = bag[item.id] ?? 0;
+    return count > 0 ? [{ item, count, usable: !ELSEWHERE.has(item.kind) }] : [];
+  });
+```
+```tsx
+// apps/mobile/src/features/bag/BagScreen.tsx
+import type { ItemId } from '@game/core';
+import { useMemo } from 'react';
+import { nav } from '../../nav/index.ts';
+import { useGame } from '../../state/index.ts';
+import { Button, EmptyState, feel, iconOr, Page, Row, Rows, toast, useText, Words } from '../../ui/index.ts';
+import { pockets } from './pockets.ts';
+
+export function BagScreen() {
+  const t = useText();
+  const bag = useGame((g) => g.player.bag);
+  const items = useGame((g) => g.content.items);
+  const things = useMemo(() => pockets(bag, items), [bag, items]);
+
+  function use(item: ItemId): void {
+    const result = useGame.getState().run({ type: 'item.use', item });
+    if (result.ok) return; // sounds, notes and flying rewards come by themselves
+    feel.softNo();
+    toast({ text: t(`common.error.${result.error}`), key: 'refused' });
+  }
+
+  return (
+    <Page title={t('bag.title')} icon="bag" onBack={nav.back} backSign="close">
+      {things.length === 0 ? (
+        <EmptyState icon="bag" title={t('bag.empty.title')} text={t('bag.empty.text')} />
+      ) : (
+        <>
+          <Words color="soft">{t('bag.inside', { count: things.length })}</Words>
+          <Rows>
+            {things.map(({ item, count, usable }) => (
+              <Row
+                key={item.id}
+                icon={iconOr(item.icon)}
+                title={t('common.timesItem', { count, item: item.name })}
+                text={item.description}
+                end={
+                  usable ? (
+                    <Button label={t('bag.use')} hint={item.name} kind="secondary" onPress={() => use(item.id)} />
+                  ) : null
+                }
+              />
+            ))}
+          </Rows>
+        </>
+      )}
+    </Page>
+  );
+}
+```
+```ts
+// apps/mobile/src/features/bag/index.ts. Each screen on its own line and `component` first: `npm run status` counts it only like this
+import type { ScreenTable } from '../../contracts/nav.ts';
+import { BagScreen } from './BagScreen.tsx';
+
+export const screens = {
+  bag: { component: BagScreen, presentation: 'sheet' },
+} satisfies ScreenTable;
+
+// apps/mobile/src/features/index.ts: one import, and one name in the list FEATURES
+import { screens as bag } from './bag/index.ts';
+```
+```ts
+// apps/mobile/test/features/bag.test.ts
+import { content } from '@game/content';
+import { expect, it } from 'vitest';
+import { pockets } from '../../src/features/bag/pockets.ts';
+
+it('shows what is inside in the order of the item list', () => {
+  expect(pockets({ 'seed-small': 2, 'wind-chime': 1, gone: 4 }, content.items)).toMatchObject([
+    { item: { id: 'wind-chime' }, count: 1, usable: true },
+    { item: { id: 'seed-small' }, count: 2, usable: false },
+  ]);
+});
+```
+
+With parameters: `export function SpeciesScreen({ params }: { params: Screens['species'] })`, optional ones `params?.item`. All names and parameters are fixed in `apps/mobile/src/contracts/nav.ts` (`Screens`).
+
+## 3. Moving between screens
+
+`import { askGrownUp, nav, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
+
+| You want to | Write |
+|---|---|
+| open a screen | `nav.push('species', { id })` |
+| go to one of the five big places, or home | `nav.reset('globe')`: everything above goes away, nobody is asked |
+| go back or close a sheet | `nav.back()`. On the last screen it leads to `globe` |
+| ask before somebody leaves | `useLeaveGuard(playing ? () => ask({ title, no: true }) : null)`. Counts for "back", not for `nav.reset` |
+| ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button: `if (!(await askGrownUp())) return;` |
+| know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
+| play the music of this screen | `useMusic('garden')`, `null` = no wish: the piece before plays on until somebody wishes another one |
+
+| In `index.ts` | Meaning |
+|---|---|
+| `presentation: 'full'` | A page of its own. Every screen that shows its own 3D scene is `full` |
+| `presentation: 'sheet'` | Slides over the full screen below it, which stays visible. It lies on **that screen**, not on the 3D picture. Needs `onBack={nav.back} backSign="close"` |
+| `tab: 'garden'` | Only globe, garden, album, saga, family: tab bar and HUD are there, no way back |
+| `hud: true`, `false`, `'thread'` | HUD without a tab, none, or thread instead of Light |
+| `grownUp: true` | Asks first, looks calm (`useTheme().grownUp`), closes together with the parent area |
+
+- **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
+  A screen under a sheet stays awake: `useInFront()` is false then.
+- **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: `nav.tray(PotTray, { pot })`, built by T-028. Do that task first: a `<Sheet>` inside of your own screen lies below the tab bar, and "back" closes
+  the whole screen. What others open as well is a screen with a name, such as `ways` on the globe.
+- **Who plays what:** welcome `main-theme` · globe, encounter, saga and stage the theme of the globe, `useMusic(realm.theme.music as MusicId, wonder)` with the type from `@game/sound-factory/ids`; `wonder` 0 to 1 mixes in the
+  layer of an encounter · garden `garden` · album, species, creature `album` · match, coop `cheer-off`, against a guardian `guardian` · campfire `campfire` · festival `festival` · all others no wish.
+
+## 4. Questions, notes, sounds, celebrations
+
+From `../../ui/index.ts`, if nothing else is said:
+
+| You want | Write |
+|---|---|
+| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. `picture` takes a `<Portrait>`, `grownUp: true` = calm paper |
+| Something to confirm | `await tell({ title, text, icon })` |
+| A small note | `toast({ text, icon?, species?, key?, onPress? })`: 2 to 6 seconds, the same `key` replaces the older one. Never for something that needs an answer |
+| An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |
+| A sound | `services.audio.play('sticker-press')`. Loop: `const loop = services.audio.loop('ribbon-draw'); loop.set({ rate: 1.2 }); loop.stop()`. Ids: `packages/sound-factory/src/ids.ts` |
+| A tick in the hand | `services.haptics.play('tick')`, `'soft' 'light' 'medium' 'success' 'warning'`; `const stop = services.haptics.heartbeat(onBeat?)`, a beat every 0.91 seconds |
+| A voice | `<Speaker>` and `<StoryPlayer>` read aloud by themselves when the family wants it. Else `say({ text, who?, language: useTheme().language })`, and `useEffect(() => hush, [])` |
+| A celebration | `playFx('confetti', { at?: { x, y }, tints? })` from `../../fx/index.ts`; also `'burst' 'hearts' 'puffs'`. In the 3D picture: section 8 |
+| A reward that flies | `flyRewards([{ icon: 'light', amount: 5, to: 'light' }], from?)`; a place to land: `useFlightTarget('bag')` |
+
+**Most of this happens by itself.** `apps/mobile/src/fx/reactions.ts` answers what the rules report (rewards, level ups, hearts, quests, pots, stages...) with sound, note and flight. Look there before you
+play anything: a second answer is noise. Only these are left to their screens: `encounter.*`, `purified`, `slipped`, `glowup`, `match.result`, `together`, `outing.ended`. While `welcome`, `handshake`,
+`encounter`, `campfire`, `glowUp`, `match`, `coop`, `story` or `photo` is in front, notes wait until it is left.
+
+## 5. The player and the content
+
+`import { payments, useDevice, useGame, useParty, useSession, useWorld } from '../../state/index.ts';` All fields with comments: `apps/mobile/src/contracts/state.ts`.
+
+In a component `const light = useGame((g) => g.player.light.current)`, one small thing per line. In a handler `const { player, content } = useGame.getState()`.
+
+**A selector returns something that is stored, never something new.** `useGame((g) => allQuests(g.player))`, `.filter(...)`, `Object.values(...)` or `{ a, b }` make a new object every time, and React stops with
+"Maximum update depth exceeded". Select what is stored, then `useMemo`.
+
+| Store | Holds | Does |
+|---|---|---|
+| `useGame` | `player`, `content`, `phase`, `sync` 'guest' 'synced' 'waiting' 'offline' | `run(command)`, `wouldRefuse(command)`, `onEvents(listener)`, `onServer(call)`, `syncNow()`, `startGuest(profile)`, `forget()` |
+| `useDevice` | `settings` {locale music sounds haptics calmMotion bigButtons readAloud leftHanded arEncounters batterySaver}, `locale`, `globe`, `region`, `parentUntil` | `change(patch)`, `placeGlobe(globe)`, `removeGlobe()`, `askGrownUp(reason)`, `closeParentArea()` |
+| `useSession` | `status` 'guest' 'signedIn', `role` 'adult' 'kid', `playerId`, `family`, `approvals`, `friendCode`, `emailVerified`, `problem` null 'expired' 'suspended' 'importRefused', `deleteAfter` | `register`, `login`, `pair(code)`, `refresh()`, `logout()` |
+| `useWorld` | `near`, `wells`, `calm`, `tooFast`, `outside`, `moving`, `mode`, `sensors`, `pos`, `headingDeg`, `route`, `map` | `start(mode)`, `stop()`, `strollTo(pos)`. Changes often: select single fields |
+| `useParty` | `code`, `members`, `emotes`, `coop`, `problem` | `create join leave emote openCoop ready begin act closeCoop` |
+| `payments` | | `prices(offers)`, `buy(offer, forPlayerId, reason)` |
+
+`player` is `PlayerState` in `packages/core/src/state.ts`. `content` has the lists `species items cosmetics offers quests realms events starters` and the maps `speciesById itemById cosmeticById offerById questById
+realmById eventById wildByRealm lines`. Everything that is counted comes from `@game/core`, with `const clock = { now: services.clock.now(), tz: services.clock.tz() }`:
+
+| Theme | Functions |
+|---|---|
+| Creatures | `heartsOf(love)` 0-5, `heartProgress(love)` 0-1, `statsOf(species, level, hearts)`, `strengthOf(species, creature)`, `levelCost(level)`, `levelLimit(keeperLevel)`, `canTrade(player, creature)`, `softSpotsOf(element)`, `glowUpCheck(player, creature, content, clock, together?)`: null, or every requirement with have and need |
+| Keeper | `xpToNext(level)`, `lightCap(player, now)`, `hasPass(player, now)`, `masteryLevel(points)` |
+| Goals | `targetOf(objective)`, `questDone(quest)`, `allQuests(player)`, `currentStage(player, content)`, `peekStage(player, realm, stage)`, `goalMet(stage, progress, i)`, `matchOpen(player, stage, progress)`, `realmShare(player, realm)` |
+| Time | `dayKey(clock)`, `daypart(clock)`, `minuteOfDay(clock)`, `activeEvents(content, clock)`, `nextEvent(content, clock)`: `{ event, days }` or null |
+| Who comes | `forecast(content, player, clock, ring, count?)`, `rideGuests(content, player, clock, ring)` |
+| Playing | `miniGameFor(mood, helper, rarity)`, `SEAL_PATHS`, `duetHalves(seal)`, `scoreTrace(line, drawn, tolerance?)`, `gradeOf(quality)`, `soloSetup`, `createMatch`, `legalActions`, `playMatch` |
+| Names and looks | `nickname(seed)`, `cleanPetName(text)` (null = not allowed), `DEFAULT_AVATAR`, `BODY_SIZES`, `SKIN_TONES`, `HAIR_STYLES`, `HAIR_COLORS`, `AIDS` |
+
+## 6. Changing something
+
+Only a command changes the player. All of them with comments: `packages/core/src/commands.ts`. The answer is there at once, also without a network; the app sends the command later by itself.
+
+```ts
+const result = useGame.getState().run({ type: 'creature.feed', uid, item });
+if (!result.ok) return void toast({ text: t(`common.error.${result.error}`), key: 'refused' });
+const love = result.events.find((event) => event.type === 'love'); // what has happened, for the picture on this screen
+```
+
+- `result.message` is English and for developers. Never show it.
+- What only a grown-up may do (`safety.update`, another age): `run(command, { parent: true })` after the question. With an account, purchases and other children: `PUT /v1/family/players/:id/safety`.
+- "Is it possible now?" is a question for the rules: `useGame.getState().wouldRefuse(command)` is the code of the refusal or null, and nothing happens. So no button leads to a closed door. For more than yes and no: `glowUpCheck`,
+  `matchOpen`, `lightCap`... Never copy a number: `BALANCE` from `@game/core` has them all.
+- Something was seen: `run({ type: 'flag', key: 'tip:garden', value: 1 })`, then `player.flags['tip:garden']`. Keys begin with `seen`, `tip` or `ui`.
+- Commands, requests, logs and texts never contain a position. The network service refuses a body with coordinates.
+
+## 7. Asking the server
+
+`import { services } from '../../services/index.ts';` Routes, bodies and answers are typed: `packages/core/src/routes.ts`.
+
+- `await services.net.call('GET /v1/family/report', { query: { days: '7' } })`. A call that changes the player goes through `onServer`, which sends waiting commands first and takes the new state over:
+  `await useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } }))`.
+- **A list from the server** is loaded in an effect, which runs again whenever the screen wakes up, and once more for news: `services.realtime.listen((news) => { if (news.t === 'notify' && news.topic === 'gift') load(); })`
+  returns the function that stops it. Three states: `null` = not here yet, the list, and a problem. While something loads again or fails, the old list stays.
+- It rejects with a `NetError` (`apps/mobile/src/contracts/services.ts`): `code`, `status`, `retryAfter` in seconds. Codes of the phone: `offline`, `timeout`, `session` (a guest, or signed out), `clockWrong`,
+  `badReply`, `http<status>`. Codes of the server with their meaning: `API_ERROR_CODES` in `packages/core/src/api.ts`. T-064 gives all of them words; until then `t('common.network.problem')`.
+- A route that nobody has built yet answers `notFound` with status 404. `npm run status -- --details` lists them. Build against the type.
+- Player, family and approvals (`useSession`) are refreshed by the app: do not load them yourself.
+
+## 8. The 3D picture
+
+One picture stays behind all screens: `import { OnStage, useStageApi } from '../../stage/index.ts';` Everything with comments: `apps/mobile/src/contracts/stage.ts`.
+
+```tsx
+<OnStage
+  scene={{ kind: 'showcase', subject: { creature } }} // an object literal is fine: only a real change reaches the picture
+  title={species.name}
+  onBack={nav.back} // is only there together with a title. Without one: an IconButton in `under`
+  under={<Speaker text={line} />} // below the header: a ribbon, one note, somebody who talks
+  side={<IconButton icon="photo" label={photo} onPress={shoot} />} // round buttons at the edge of the thumb, right or left
+  panel={<Words>{species.moment}</Words>} // paper, scrolls inside when it is too high
+  footer={<Button size="big" wide label={t('common.button.letsGo')} onPress={walk} />} // the one big next step
+  instead={<Portrait species={species} size={200} />} // drawn in the middle when there is no 3D picture
+/> // children: toys over the free middle, a ribbon to draw, faces to choose
+```
+
+- `OnStage` keeps the edges free for phone, HUD and tab bar, measures its parts, and the camera puts the subject into the middle of what is left. A part that is `null` takes no room. The middle needs at least 90 points: short texts.
+- By hand only when the parts lie differently (`features/outing/Handshake.tsx`): `useStage(scene, { covers: { top, bottom } })` with the points that are hidden at the edges, and `useSafeAreaInsets()` with `useRoom()`.
+- **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
+- **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.
+- A model that is not on the phone yet is an egg in the scene and a drawing in `<Portrait>`: nothing to do (T-024 loads them in time).
+
+| You want to | Write |
+|---|---|
+| choose the scene | `scene` of `OnStage`, or `useStage(scene, { covers })`. `null` = no wish. The newest screen decides; when it goes, the scene below comes back |
+| play an effect | `const stage = useStageApi(); stage.cue({ cue: 'trick', key: uid, trick })`. During a change of scene it waits up to 4 seconds |
+| hear taps | `useEffect(() => stage.onTap((tap) => { if (tap.on === 'creature') open(tap.key); }), [stage, open])` |
+| know that it can be seen | `stage.ready()` |
+| take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After the grown-up question `services.device.saveImage(uri)` or `shareImage(uri)` |
+
+| Scene | Fields | Its own cues | Taps |
+|---|---|---|---|
+| `title` | `lit` | | |
+| `globe` | `view` 'follow' 'overview'. Reads `useWorld` by itself | | creature, well, home, gate, ground, keeper |
+| `encounter` | `creature`, `mist` 0-1, `realm`, `charm?` | `charm mistPuff trueColours leave` | creature |
+| `showcase` | `subject`: `{ creature }`, `{ keeper }` or `{ model }`, `realm?`. A finger turns it | | creature, keeper |
+| `glowup` | `from`, `to`, `step` 'before' 'glow' 'after' | | creature |
+| `match` | `realm`, `own`, `ownActive`, `foe`, `resting` | `cheer leave` | creature |
+| `campfire` | `friends`, `keeper` | | creature, keeper |
+| `garden` | T-042 | | |
+
+All scenes answer `shake confetti trick clip hearts`. A creature is `{ key: uid, speciesId, prismatic, size }`, a keeper `{ avatar: player.profile.avatar, equipped: player.wardrobe.equipped }`. Values such as `mist`,
+`step` or `ownActive` change inside the scene; another kind, creature or globe closes a curtain of mist for about a second.
+
+## 9. The toy box
+
+Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own boxes, no `Alert`, no `Modal`, no raw `Text`.
+
+| Component | For | Important props |
+|---|---|---|
+| `Page` | Frame of a screen or sheet: safe edges, header, scrolling, room for HUD and tabs | `title icon onBack backSign`, `action` (one small button), `footer` (the big next step, stays at the bottom), `ground` 'clear' 'paper' |
+| `Card`, `Swiper` | A group · cards side by side with dots and arrows | `look` 'paper' 'felt' 'vinyl' (one per screen), `colour selected`, `onPress` with `label` · one child per card, `onCard(index)` |
+| `Rows`, `Row` | A list on one card | `title text`, `icon` or `picture`, `end` (toggle, value, button), `onPress` (the whole line) |
+| `EmptyState`, `Loading` | Nothing here, not here yet | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |
+| `Tag`, `RibbonTitle`, `ScreenHeader` | Small label, titles without a `Page` | `label icon colour strong` · `title icon` |
+| `Sheet` | Is around every screen that is a sheet already. For a small one of your own see section 3 | `open onClose onGone tall clear` |
+| `Button` | Every action | `label icon`, `kind` 'primary' 'secondary' 'quiet' 'danger', `size="big"` (the one next step), `price` {text, icon}, `busy disabled wide colour hint` |
+| `IconButton` | A round toy with a picture | `icon`, `label` (spoken), `caption` (shows it), `badge` number or true, `held size kind` |
+| `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
+| `Segmented`, `Toggle` | 2 to 4 choices, on and off | `choices` [{id, label, icon?}] · `value onChange label` |
+| `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)` · `lessLabel moreLabel format(value)` |
+| `TextField` | Grown-ups only. Children never type | `label hint problem value onChangeText` and the usual ones of a `TextInput` |
+| `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
+| `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size` |
+| `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |
+| `CharacterPortrait`, `Wick` | The cast, the flame that helps | `speaker species face speaking label` · `size face hurt` |
+| `Speaker` | Somebody says one line in the middle of the game | `text`, `who` 'wick' (default) 'nana' 'hurry' 'rushling' or a species id with `species`, `face side size` |
+| `StoryPlayer`, `SpeechBubble` | A whole story, a bubble alone | `beats onDone onSkip onBeat`, `speciesOf={(id) => content.speciesById.get(id)}` · `name tint side`, `tail` 'up' 'down' 'beside' 'none' |
+| `CoachMark`, `GrownUpLine` | A hand shows the gesture · a quiet hint for the grown-up beside the child | `gesture` {kind: 'tap' 'hold' 'drag' 'rub' 'path'}, `at` {x, y}, `text` · `text` |
+| `ElementBadge`, `RarityButton`, `RibbonShape` | Element, rarity, ribbon | `element`, `rarity`, `seal`; `label named size` |
+| `MoodFace` | A feeling to choose | `mood label onPress`, `state` 'open' 'right' 'resting', `turn` |
+| `Hearts`, `ProgressRibbon` | Friendship, a way that fills | `value` 0-5 · `value` 0-1, `text icon`; both `label` |
+| `QrCode` | For the camera of another phone | `value label`. To read one: `CodeScanner` from `../../services/scanner/index.ts` |
+
+Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint`, `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
+How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
+
+## 10. Letters, colours, distances
+
+- `kind` of `Words`: `display` 38 (one word on a celebration), `title` 26, `heading` 21, `body` 17, `strong` 17, `label` 15 (captions), `button` 20, `number` 19, `story` 20. They grow with the text size of the phone, body up to
+  1.7 times: **never give a fixed height to something with words in it**. One line: `lines={1}`, it shrinks a little before it is cut.
+- `colours.paper`, `.ink`, `.inkSoft`, `.honey`...; `ELEMENT_COLOURS[element].main`, `MOOD_COLOURS[mood]`, `RARITY_COLOURS[rarity]`, `realmColours(realm.theme)`. `useTheme().accent` is the colour of the globe as a toy.
+  `vinyl(hex)` makes `{ face, light, shade, lip, rim, on }` of any colour, and `on` can always be read on `face`. Ink on the 3D picture cannot: put a `Card` under it.
+- `SPACE` hair 2, tiny 4, small 8, medium 12, normal 16, large 24, huge 32, giant 48. `ROUND` small 10, medium 16, large 24, huge 32, full. `SHADOW.low toy high float pressedIn` for `boxShadow`. `TOUCH` 56, `TOUCH_BIG` 72.
+- `Page` and `OnStage` add safe edges, HUD (80) and tab bar (78 and the edge) by themselves. Without them: `useSafeAreaInsets()`, and `useRoom()` with `top` = HUD or 0, `bottom` = tab bar with the edge or 0.
+- Build for 320 x 568 first, then 390 x 844. Tablet 820 x 1180: nothing wider than `READING_WIDTH` (560), in the middle. `useWindowDimensions()`, never `Dimensions.get()`.
+- Movement: `value.value = glide(1, calm, 'pop')`, also `'press' 'settle' 'sway'`, from `ui/index.ts` for shared values. Under 50 ms after the touch, celebrations 0.6 to 2 seconds and a tap ends them.
+
+## 11. Everybody can play
+
+- `useTheme()` knows the wishes of the person: `calm` (nothing shakes, flies in or moves by itself), `leftHanded` (what is at the right edge goes to the left), `bigButtons` (every gesture also works with buttons),
+  `readAloud` (story lines speak by themselves), `grownUp`, `language`. Effects and components of the kit follow them already; everything that you draw has to.
+- Every control has a name and is at least 56 points big. Own ones: `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A card with picture, name and number is one `accessible` view with one sentence as its label.
+- Something important changes by itself: `AccessibilityInfo.announceForAccessibility(text)` in the handler; `accessibilityLiveRegion="polite"` alone works only on Android. `toast` does it by itself.
+- Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`.
+- Never colour alone, never sound alone. A child who cannot read finishes every flow: picture first, then the word.
+
+## 12. Words
+
+- `const t = useText();`, then `t('bag.title')`, `t('bag.inside', { count })`, `` t(`common.element.${species.element}`) ``. Outside of components `createTranslator(useDevice.getState().locale)` from `@game/i18n`.
+  A text that depends on a number is an object with exactly `one` and `other`, and `{count}` is a number.
+- Numbers and units only with `t.number(v)`, `t.percent(share)`, `t.distance(metres)`, `t.minutes(n)`, `t.duration(ms)`, `t.time(minuteOfDay)`, `t.price(cents, currency)`, `t.date(day, 'short')`, `t.list(parts)`.
+- **Already in `common`:** `button.*` (ok back next close cancel notNow yes no done start continue tryAgain save change remove choose open show more skip help send accept decline settings home letsGo askGrownUp), `word.*`
+  (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast`, `count.*` (brumigos pages hearts stars buttons
+  thread light wells minutes hours days outings metres kilometres players), `progress` ("{have} of {need}"), `timesItem`, `day.*`, `network.*`, `error.<GameErrorCode>`.
+- Buttons up to 18 letters, bubbles up to 140. Spanish is a quarter longer: neutral, "tú" and "ustedes", simple past, fixed words in [TRANSLATE.md](TRANSLATE.md). `npm run missing -w @game/i18n` lists the gaps.
+- Tests refuse words of fight, hurry and guilt, missing keys, other parameters and double spaces: `packages/i18n/test/texts.test.ts`. No streaks, no "only today", no "we missed you" ([ENGAGEMENT.md](../ENGAGEMENT.md)).
+
+## 13. Empty, waiting, offline, broken
+
+| State | How you know | What people see |
+|---|---|---|
+| Empty | The list has nothing | `EmptyState`: a kind reason and one way out |
+| Waiting | No answer yet | `Loading`. While something is loaded again, the old list stays |
+| Offline | `NetError.code` is `offline` or `timeout` | Nothing, as long as nothing needs the network. Otherwise the reason and `common.button.tryAgain`. Only commands are sent later: never promise it for a call to the server |
+| Guest | `useSession((s) => s.status) === 'guest'` | Everything that works without an account. Otherwise an envelope for the grown-up that opens `account` |
+| No permission | `(await services.camera.request()) !== 'granted'` | Why it is needed, another way, and `services.device.openSettings()` |
+| Broken | The component throws | Every screen has a net: *"I tripped. Again?"* with a code. Never catch a mistake to hide it |
+
+## 14. Tests without a phone
+
+`npx vitest run --project mobile features/<name>`. They run in Node, so the module under test imports no `react-native`, no `ui/index.ts`, `state/index.ts` or `services/index.ts` (types are fine). Give it `t`, `content` and `now`
+as arguments; icon names come from `../../ui/icons/names.ts`.
+
+- A player: `newPlayer(content, { id: 'p1', now: 0, guest: true })`, `content` from `@game/content`. Let it play: `execute(state, command, { now, tz: 0, content })`. Words: `createTranslator('es')`.
+- The real game store with a pretend server and a clock that you move: `const phone = new Phone(); await phone.signIn('kid'); phone.run(command)`, `phone.server.online = false`, `await phone.time.pass(5_000)`,
+  `phone.server.routes['GET /v1/gifts'] = () => []` (`apps/mobile/test/support/phone.ts`, `server.ts`, `time.ts`).
+
+## 15. The flow in the browser
+
+The real app in headless Chromium against a real server with an empty database. `npm run e2e -- bag` runs the files with "bag" in their name, `-g "empty"` the tests with that title. Two runs at once: `E2E_PORT=30100 npm run e2e -- bag`.
+
+```ts
+// e2e/bag.spec.ts
+import { expect, test } from './support/game.ts';
+
+test('something from the bag is used', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.give([{ type: 'item', id: 'wind-chime', qty: 2 }]));
+  await game.do((g) => g.nav.push('bag'));
+  await game.picture('full', { also: ['small', 'tablet'] });
+  await game.tap('Use');
+  await expect(game.text('First we go for a walk. Ready?')).toBeVisible();
+  // a state that would take weeks: write it into the store
+  await game.do((g) => g.stores.game.setState(({ player }) => ({ player: { ...player, bag: {} } })));
+  await game.picture('empty');
+});
+```
+
+| `game.` | Does |
+|---|---|
+| `open({ as, age, at, size, stage })` | `as` 'guest' (default, knows the introduction) or 'new'. `age` 'adult' (default), 'tween', 'kid', 'little'. `at` '2026-05-30T15:00' (default). `stage: true` = with the 3D picture, ten seconds per scene: only for pictures that people judge |
+| `do((g, data) => ..., data)` | Runs inside the app, `g` is `__game` (section 16). The function travels as text: no imports, no variables from outside, only plain `data` |
+| `tap(name)`, `hold([names], ms)` | Touches what a screen reader would call like this, `hold` with one finger for each name at the same time |
+| `control(name)`, `text(words)`, `page` | Playwright locators for the same names and for words, and its page |
+| `at(screen)`, `state()`, `settled()` | Waits until this screen is on top · everything as plain data · waits for models, letters and movements |
+| `picture(name, { also, languages, fine })` | Pictures in English and Spanish in `.shots/<file>/`, and a look-over: controls without a name or smaller than 44 points, overlaps, cut or unfinished texts. `fine`: patterns of complaints that are right here, with a comment why |
+| `reopen()`, `mail(address)` | Closes and opens the app · the newest mail |
+
+More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
+`e2e/support/family.ts`. Every error in the console fails the test. Test every state of section 13 that your screen can have.
+
+## 16. Everything `__game` can do
+
+Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `npm run dev`, and as `g` in tests. Those with a star answer later: `await` them.
+
+| Group | Controls |
+|---|---|
+| Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
+| Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
+| Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `diary()` {sounds music haptics notes shared saved} · `save()`* |
+| Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
+| Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
+| Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?)`* waits for the picture · `quality(level)` · `weather(air \| null)` |
+| The rest | `stores.game device session world party payments` · `services` |
+
+## 17. Helpers with their own task
+
+Do not build these inside a feature. If you need one that is not there yet, add its task to `needs`, or do it by hand as described above and change over later.
+
+| Helper | Task |
+|---|---|
+| `nav.tray`: a sheet that belongs to one screen, and sheets that are always tall · fields above the keyboard | T-028 · T-023 |
+| `useAwake()`: the phone stays bright · `t.nickname(name)`: names of people in the language of the reader | T-025 · T-026 |
+| `usePack(id)`: how much of the models of a globe is there | T-040 |
+| `common.because.<element>.first`: why a soft spot helps | T-047 |
+| `GoalRow`, `Rewards`: goals and rewards as pictures. `goToStage`, `makeFriends`, `winCheerOff` for tests | T-054 |
+| `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
+| `openOutside(url)`, `shareFile`: a link or a file leaves the app · `LegalText`, `ScanWindow` | T-066 · T-069 |
+
+## 18. Easy to get wrong
+
+- Imports need their ending (`./Leaf.tsx`). Only a file with a `.native` twin is imported without one (`./CodeScanner`, `./picture`). Types only with `import type`.
+- `Date.now()` instead of `services.clock.now()`: tests and quiet hours need the second one. A shown time needs a timer in an effect that is cleaned up.
+- Two big buttons on one screen, or a next step that scrolls away: use `footer`.
+- `Page scroll={false}` in a sheet has no height of its own: only on full pages. A list of hundreds of friends is a `FlatList` in such a page.
+- A `kid` or `guest` in front of something that only a grown-up with an account may do: look at `status` and `role` first.
+- Real prices, `TextField` or links on a page that is not `grownUp: true`. English words of `chart.ts` or of a `message` on the screen.
+
+## Done when
+
+- [ ] The screen works with 320 points of width, on a tablet, with large letters, big buttons, calm mode, left hand and a screen reader
+- [ ] Every state of section 13 was played in the browser test, and its pictures were looked at in both languages
+- [ ] A child who cannot read finds the one next step, and there is a way home
+- [ ] `npm run check` and the `verify` command of the task are green

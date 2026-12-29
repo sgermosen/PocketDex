@@ -1,0 +1,66 @@
+---
+id: T-096
+title: Make the native builds on GitHub green and remove the probes
+phase: 1
+tier: sonnet
+size: M
+area: ops
+status: open
+needs: [T-019]
+files: [.github/workflows/*, .github/scripts/*]
+verify: bash -n .github/scripts/android-smoke.sh && bash -n .github/scripts/ios-smoke.sh && test ! -e .github/workflows/native-probe.yml && test ! -e .github/workflows/emulator-probe.yml
+parts: []
+---
+
+## Goal
+`native.yml` builds the real apps and starts each of them once, without a Mac and without a phone. Both apps already build and start, but the workflow is red: the Android emulator gets no graphics
+driver that can show our 3D view, and the iPhone job does not say why it stops. Until it is green, nobody notices when a change breaks the real apps.
+
+## Read first
+- `.github/workflows/native.yml`: in the jobs `android` and `ios` the step "Start it once" and what follows
+- `.github/workflows/emulator-probe.yml`, the entry "angle for this app" and the last steps: the settings that work
+- `.github/scripts/android-smoke.sh`, `ios-smoke.sh`, `pictures-to-log.py`
+- `docs/journal/2026-12-24-a.md`: what was tried and given up
+
+## What is there already
+| Thing | What it does |
+|---|---|
+| `native.yml` | The job `assets` runs by hand, on `master`, or when the **commit message contains `[native]`**; `android` and `ios` need it and are skipped otherwise. It runs `npm run assets`, which ends with an error until T-019 is done. The first run takes long because all models are built, later they come from the cache |
+| `android-smoke.sh` | Installs, starts, takes three pictures (after 25, 33 and 78 seconds), writes `smoke/logcat.txt`, `smoke/crash.txt`, `smoke/views.txt`. The variable `APP_DRIVER` chooses the graphics driver for this one app |
+| `ios-smoke.sh` | Last iPhone in the list of the simulator, console in `smoke/console.txt`, picture `smoke/1-start.png` after 30 seconds, fails when the app is gone |
+| `pictures-to-log.py` | Prints every picture into the log for people who cannot download artifacts: a line `PICTURE smoke/...`, then lines that begin with the letter P and a vertical bar, with the base64 of a JPEG |
+| `native-probe.yml`, `emulator-probe.yml`, `probe-config.mjs` | Experiments with a tiny app. Their results stand below, so they go |
+
+Known from earlier runs, do not try again:
+- The app draws on API 35 with `APP_DRIVER=angle` and the options `-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim`; the log then says `Acquired sRGB framebuffer`
+- With `-feature GuestAngle` the emulator never finishes starting (API 35 and 36)
+- The iOS app builds and starts on `macos-26`; for `macos-latest` there was no free machine for a long time
+- The iPhone probe was red only because it read crash reports with `tail` although there were none
+
+## Steps
+Steps 1 to 4 can be written before T-019 is finished, only the proof has to wait.
+1. `native.yml`, job `android`, step "Start it once": add `env: { APP_DRIVER: angle }` and, below `with`, `emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"`.
+2. `android-smoke.sh`: before the last line fail when `grep -q "Acquired sRGB framebuffer" smoke/logcat.txt` finds nothing, with the sentence `--- the 3D view got no surface`. A running app with a painted
+   sky is not enough: `apps/mobile/src/nav/Backdrop.tsx` hides a broken engine kindly.
+3. `ios-smoke.sh`: after the picture print the end of `smoke/console.txt`, copy the crash reports of this app from `~/Library/Logs/DiagnosticReports` (`*.ips`) into `smoke/` and print the newest one. **No
+   report is the good case**: the script runs with `set -euo pipefail`, so the search must not end it (`find ... 2>/dev/null || true`). Then the check with `launchctl list`; when the app is gone, say so, exit 1.
+4. `release.yml`, job `ios`: `runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}` like in `native.yml`.
+5. Commit with `[native]` in the message, push, wait, read the log (`gh run list --workflow native.yml`, `gh run view <id> --log-failed`, or the page "Actions"). Decode the pictures: cut away everything up to
+   the vertical bar, join the lines, `base64 -d`. Look at them.
+6. Red? Correct one thing, push again with `[native]`. An error of the app itself (`ReactNativeJS ... Error`) is not a problem of the workflow: repair it when it is small, otherwise write a new task with the log.
+7. Both green: delete `native-probe.yml`, `emulator-probe.yml` and `probe-config.mjs`. Write the number of the run and what the pictures show into your journal page.
+
+## Easy to get wrong
+- A second push with `[native]` cancels the run before it (`cancel-in-progress`). Pushes without that word do not disturb it, because they have a group of their own
+- Never make it green by taking something away: no `continue-on-error`, R8 stays on, `tools/native-privacy.mjs` stays, no x86 build (the AR library contains ARM code only)
+- All actions are pinned by hash. Keep that, also for a new one
+- The emulator translates every instruction and draws on the processor. Slow is normal, a longer `sleep` is allowed
+- Which screen a new phone shows depends on how far the app is. What counts is the 3D picture behind it: one plain colour, or only a painted sky with a hill (`Sky` in `apps/mobile/src/nav/Backdrop.tsx`), is no proof
+- AR itself cannot run in an emulator or simulator. That is T-005
+- The repository is public: nothing from a log that names a person goes into the journal
+
+## Done when
+- [ ] One run of `native.yml` is green in both jobs, its number stands in the journal
+- [ ] The Android picture `3-later.png` and the iPhone picture `1-start.png` show our first screen with its 3D picture, and somebody looked at them
+- [ ] `grep -rn probe .github` finds nothing
+- [ ] `npm run check` is green

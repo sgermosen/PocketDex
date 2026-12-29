@@ -1,4 +1,5 @@
 /** A whole walk from the handshake to the good night, with everything that can happen on the way. */
+import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
 const BOTH = ['Big thumb', 'Little thumb'];
@@ -48,7 +49,7 @@ test('older ones may walk alone', async ({ game }) => {
 });
 
 test('at night the globe sleeps, and Wick says so', async ({ game }) => {
-  await game.open({ age: 'tween', at: '2026-05-16T23:30' });
+  await game.open({ age: 'tween', at: '2026-05-30T23:30' });
   await game.do((g) => g.nav.push('handshake'));
   await expect(game.text(/The globe is sleeping now/).last()).toBeVisible();
   await expect(game.control('I walk alone today')).toHaveCount(0);
@@ -61,23 +62,31 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
     await g.walk(320, 45);
-    g.befriend('snoozle');
+    g.befriend('snoozle', { prismatic: true });
+    await g.walk(23, 18);
+    // straight to the fire: the last steps still count
+    g.nav.push('campfire');
   });
-  await game.do((g) => g.nav.push('campfire'));
   await expect(game.text('Our steps')).toBeVisible();
   await game.page.waitForTimeout(1_500);
   await game.picture('campfire-steps', { also: ['small', 'tablet'] });
+  await homeIsTheBiggest(game);
   await game.tap('Next');
   await expect(game.text('Snoozle')).toBeVisible();
   await game.picture('campfire-friends');
+  await homeIsTheBiggest(game);
   await game.tap('Next');
   await game.picture('campfire-talk', { also: ['small'] });
+  await homeIsTheBiggest(game);
   await game.tap('We talked about it');
   await expect(game.text(/Snoozle heard every word/)).toBeVisible();
   await game.tap('Next');
   await game.picture('campfire-thanks');
+  await homeIsTheBiggest(game);
 
-  const { player } = await game.state();
+  const { player, world } = await game.state();
+  expect(world.sensors).toBe('idle');
+  expect(player.stats.meters).toBeGreaterThan(338);
   expect(player.outing).toBeNull();
   expect(player.album['snoozle']?.talked).toBe(true);
   expect(player.trail.outings).toBe(1);
@@ -87,6 +96,39 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
   await game.page.waitForTimeout(1_300);
   await game.picture('good-night');
 });
+
+test('whose day is over hears it before the thumbs are down', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) =>
+    g.stores.game.setState(({ player }) => ({
+      player: { ...player, day: { ...player.day, activeMs: 24 * 3_600_000 } },
+    })),
+  );
+  await expect(game.text(/That was a full day/)).toBeVisible();
+  await expect(game.control('Start our walk')).toHaveCount(0);
+  await game.do((g) => g.nav.push('handshake'));
+  await expect(game.text(/Time for the campfire/)).toHaveCount(0);
+  await expect(game.text(/That was a full day/).last()).toBeVisible();
+  await game.picture('full-day');
+});
+
+/** The charter: home is the biggest button at the campfire, on every card, also on the smallest phone. */
+async function homeIsTheBiggest(game: Game): Promise<void> {
+  const before = game.page.viewportSize()!;
+  for (const size of [before, { width: 320, height: 568 }]) {
+    await game.page.setViewportSize(size);
+    await game.page.waitForTimeout(250);
+    const areas = await game.page.getByRole('button').evaluateAll((all) =>
+      all
+        .map((one) => ({ name: one.getAttribute('aria-label') ?? '', box: one.getBoundingClientRect() }))
+        .filter(({ box }) => box.right > 0 && box.left < innerWidth && box.width > 0)
+        .map(({ name, box }) => ({ name, area: Math.round(box.width * box.height) }))
+        .sort((a, b) => b.area - a.area),
+    );
+    expect(areas[0]?.name, JSON.stringify(areas.slice(0, 3))).toBe('Home');
+  }
+  await game.page.setViewportSize(before);
+}
 
 test('a small walk without anybody is fine too', async ({ game }) => {
   await game.open({ age: 'adult' });

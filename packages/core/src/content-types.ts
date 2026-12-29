@@ -196,7 +196,7 @@ export interface OfferDef {
   lifetimeCap?: number;
   /** Only visible while this event is running. */
   eventId?: EventId;
-  /** Lowest keeper level that can see it. */
+  /** Keeper level from which it can be bought. Before that a shop shows it asleep. */
   minLevel?: number;
   /**
    * Replaces walking to some degree (light, rides). Always needs a dailyCap.
@@ -253,7 +253,7 @@ export interface FoeDef {
   /** Creature that is misted by Count Hurry, or one of his helpers. */
   speciesId: SpeciesId;
   level: number;
-  /** Multiplies its hearts. Guardians use 2-4. */
+  /** Multiplies its hearts. Guardians use 2 to 2.8. */
   toughness?: number;
 }
 

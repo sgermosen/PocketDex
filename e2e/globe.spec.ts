@@ -149,7 +149,7 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
 });
 
 test('at night there is no walk, and nobody is left at a closed door', async ({ game }) => {
-  await game.open({ age: 'kid', at: '2026-05-16T21:15' });
+  await game.open({ age: 'kid', at: '2026-05-30T21:15' });
   await expect(game.text(/The globe is sleeping now/)).toBeVisible();
   await expect(game.control('Start our walk')).toHaveCount(0);
   await game.picture('night');

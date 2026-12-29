@@ -1,0 +1,96 @@
+---
+id: T-080
+title: Let families become friends and send little gifts, after their grown-ups said yes
+phase: 1
+tier: opus
+size: L
+area: server
+status: open
+needs: []
+files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/SECURITY.md, docs/GAME_DESIGN.md, docs/UX_BLUEPRINT.md]
+verify: npx vitest run --project server friends/ leaving jobs && npx vitest run --project core routes
+parts: [routes/GET /v1/friends, routes/POST /v1/friends, routes/POST /v1/friends/:id/accept, routes/DELETE /v1/friends/:id, routes/GET /v1/gifts, routes/POST /v1/gifts, routes/POST /v1/gifts/:id/open, routes/GET /v1/approvals, routes/POST /v1/approvals/:id]
+---
+
+## Goal
+Two families who know each other connect two players, and a grown-up on **both** sides says yes. After that the two can send each other a picture message with a treat. No chat, no search, no strangers. The questions to
+grown-ups are built here so that trades (T-081) only add a second kind. The screens are T-062 and T-063; T-083 asks this area who may sit at one table.
+
+## Read first
+- `apps/server/README.md`: "Add a route", "Change a player", "A new area must not forget", "Decided for everything between families"
+- `packages/core/src/api.ts`: `FriendInfo`, `GiftInfo`, `ApprovalInfo`, `EMOTES`. `packages/core/src/routes.ts`: from `GET /v1/friends` to `POST /v1/approvals/:id`, and `PROOF_ROUTES`
+- `apps/server/src/services/families.ts` (`changeSafety`: family first, then players) and `services/accounts.ts` (`pair`: a code inside `attempts.guess`): the two patterns that you need
+- `docs/legal/DATA_MAP.md` part E and `docs/legal/RELEASE_CHECKLIST.md` 6.1 to 6.4: promises that this task has to keep
+
+## What is there already
+- `players.friend_code`: eight signs of `lib/codes.ts`, unique, never expires, shown by `GET /v1/me`. `cleanCode(typed)`, the schemas `typedCode` and `uuid` in `routes/schemas.ts`
+- `players.lock(t, ids)` (always by id), `lockOne`, `give(row, command)` (throws what the rules refuse), `save(t, row, { tell: true })`, `load(id)` → `PlayerResponse`. `families.lock(t, id)`, `isVerified(db, playerId)`, `needVerified`
+- `sys.grant { grants, reason }` counts `stats.gifts` when the reason begins with `gift`. `sys.revoke { grants, reason }` never refuses and takes only what is there, so look into `row.state.bag` first
+- `approvalMail(who, { nickname, kind })` in `src/mail/index.ts`: finished in English and Spanish, fits without a link. `mailLanguage(locale)` in `mail/texts.ts`. `outbox.add(t, mail)`. `accounts.account(t, playerId)` → `{ email, locale }`
+- `http/errors.ts`: `refuse('notFound')`, `parentOnly()`, `refuseGame('dailyCap', 'English sentence for developers')`. Below only the code is named
+- Seams: `services.pendingApprovals` (the number in `GET /v1/me`), `services.exporter.exporters`, notices with the topics `friend`, `gift`, `approval`
+- `BALANCE.limits.giftsPerDay` (5) exists and nobody enforces it. `approvals.kind` may be `purchase` in the contract; nothing makes one, and this task does not either
+
+## Steps
+1. **Contract.** `ApprovalInfo` gets `other?: { playerId: string; nickname: string; avatar: AvatarLook }` (who the child would like to be with) and `trade?: { give: OfferedCreature; get: OfferedCreature }` (filled by T-081). `GET` and `DELETE` of
+   friends get `query: { player?: string }`: a grown-up looks at, or ends, a friendship **of the own child**; saying no later must be as easy as the yes was. An optional query changes nothing for callers without options.
+   `BALANCE.limits`: `friendsMax: 60`, `friendRequestsOpen: 5`, `friendAsksPerWeek: 3`, each with a comment.
+2. **`010_friends.sql`**
+   - `friendships(id UUID PK, a_id, b_id UUID → players CASCADE, a_said_at, a_ok_at BIGINT, a_ok_by UUID → players SET NULL, b_said_at, b_ok_at, b_ok_by, created_at BIGINT, since BIGINT, UNIQUE (a_id, b_id), CHECK (a_id < b_id))`,
+     index on `b_id`. `said` = this player wants it, `ok` = a grown-up of this side agrees, `since` = all four are there. Sort the two ids as text in the code: it is the order of PostgreSQL
+   - `approvals(id UUID PK, family_id → families CASCADE, kid_id → players CASCADE, kind TEXT CHECK ('friend','trade','purchase'), subject UUID, created_at, answered_at, answer BOOLEAN, answered_by → players SET NULL, UNIQUE (kind, subject, family_id))`,
+     index on `family_id` where `answered_at IS NULL`. `ALTER TABLE accounts ADD COLUMN asked_on DATE`: the last day on which this grown-up got a mail about a question
+   - **`011_gifts.sql`**: `gifts(id UUID PK, from_id, to_id → players CASCADE, emote TEXT, grants JSONB, day DATE, created_at, opened_at, UNIQUE (from_id, to_id, day))`, index on `to_id` where `opened_at IS NULL`
+3. **Locks**, the same everywhere: whoever changes something *between two players* first holds both with `players.lock(t, [a, b])`, then reads the friendship again. So nothing can slip through while a friendship ends. If a row in `approvals`
+   will be written, `families.lock(t, familyId)` comes before the players: the foreign key locks the family anyway, and in the wrong order two requests wait for each other. The grown-up who answers is locked together with the two players.
+4. **`Approvals`** (a field of `Services`): `desks: Map<ApprovalKind, Desk>` with `describe(db, question, language)` → `{ title, detail, other, trade? } | null`, `lock(t, question)` (the players, then the row behind `subject`) and `decide(t, question, yes, by)`.
+   - `ask(t, { kid, kind, subject })`: insert, `ON CONFLICT DO NOTHING`, notice `approval` to the family, mail to every grown-up with a confirmed address **whose `asked_on` is not today** (`UPDATE accounts ... RETURNING player_id` inside `t`)
+   - `drop(t, kind, subject)`: removes open questions that have become pointless, notice `approval`. Answered ones stay for 90 days
+   - `services.pendingApprovals`: as many as `GET /v1/approvals` would show, 0 for a child. A question whose subject is gone (`describe` gives null) counts nowhere
+   - `GET /v1/approvals`, access `adult`: the open ones of the own family, oldest first. `title` is the invented name of the other one, `detail` one sentence from `approval-texts.ts` in the language of this grown-up (`en`, `es`)
+   - `POST /v1/approvals/:id { approve }`, access `adult` (the proof is checked by the helper): another family or unknown → `notFound`; a yes needs `families.needVerified`; `desk.lock`, then the row `FOR UPDATE`: gone meanwhile → `notFound`,
+     the same answer again → ok, the other answer → `conflict`; write the answer, `desk.decide`, notice `approval` to the family
+5. **`Friends`** (a field of `Services`). What somebody sees: all four → `friend`; I have not said yes → `incoming`, but **only when the other side is complete**, before that I see nothing; my side has no `ok` → `waitingParent`; otherwise `outgoing`.
+   - `GET /v1/friends[?player=]`, access `player`: first the family (`family: true`, `friend`), then friendships by `created_at`. `player` is the own id or, for a grown-up, a child of the own family; a child with another id → `parentOnly()`, else `notFound`
+   - `POST /v1/friends { code }`, access `player`, limit 30 an hour by session. In this order: a grown-up needs a confirmed address (`needVerified`: somebody who only says that they are grown up gets no friends); the own code → `invalid`;
+     `attempts.guess` with `friend:<playerId>` 10 an hour and `friend:net:<network>` 60 an hour, unknown or paused player → `refuse('code')`; somebody of the family → that entry, nothing is stored; no row for the pair yet →
+     `attempts.take('friend:ask:<me>:<other>', { max: friendAsksPerWeek, windowS: 7 days })` → `slowDown`. Transaction: `friendsMax` → `refuseGame('lifetimeCap')`, `friendRequestsOpen` → `refuseGame('busy')`, then `say`. Reply: my view
+   - `say(t, row, me)`: sets `said`; a grown-up is his own `ok`, for a child `approvals.ask`. When everything is there: `since`. Notice `friend` to me, and to the other one only when something changed that he can see.
+     Asking somebody who asks me, seen or not, is a yes to the same row. Saying it twice changes nothing
+   - `POST /v1/friends/:id/accept`, access `player`, limit 60 an hour by session, `:id` = `playerId` of the other one: nothing visible to accept → `notFound`; the confirmed address and `friendsMax` as above; `say`
+   - `DELETE /v1/friends/:id[?player=]`, access `player`, the same limit: decline, take back and end are the same: the row goes, `approvals.drop`, `ending` hooks, notice `friend` to both. No permission, no reason, no message; nothing there → also `{ ok: true }`
+   - the desk `friend`: yes sets `ok` of the child's side, no removes the row like DELETE
+   - for others: `related(db, a, b): Promise<'family' | 'friend' | null>`; `ending: Array<(t, a, b) => Promise<void>>`, called with both players locked; and `services.familiesMayMeet = (familyA, familyB) => Promise<boolean>`: the same family, or at least
+     one friendship with `since` between them. Add the field with the default `async (a, b) => a === b` if T-083 has not done it
+6. **`Gifts`**
+   - `POST /v1/gifts { to, emote, item? }`, access `proof`, `z.strictObject`, `z.enum(EMOTES)`, limit 60 an hour by family. To oneself → `invalid`; `item` must be of kind `treat` in `live.content.itemById` → `invalid`. Transaction with both locked:
+     `related` is null or nobody there → `notFound`; the receiver is paused → `refuseGame('notReady')`, without saying why; `day` = `dayKey` of the sender; already one to this person today, or `giftsPerDay` in all → `refuseGame('dailyCap')`;
+     the treat is not in the bag → `refuseGame('notEnoughItems')`; `sys.revoke` with the reason `gift`, `save(tell)`, row, notice `gift` to the receiver only
+   - `GET /v1/gifts`, access `player`: the unopened ones, oldest first, at most 100. `createdAt` is noon (UTC) of `day`: at what time another child plays is nobody's business
+   - `POST /v1/gifts/:id/open`, access `player`: lock myself, then the gift `FOR UPDATE`; not to me → `notFound`; not opened yet → `opened_at`, `sys.grant` with the reason `gift` (also for an empty list: it counts); opened already → nothing happens.
+     Reply `players.load(session.playerId)` after the transaction
+   - an `ending` hook removes the unopened gifts of both directions: after the end nothing arrives, also nothing that was on its way
+7. `routes/friends.ts` with one `Area` for all nine routes, one line in `AREAS`; the services in `createServices`.
+8. **Cleaning** (`removeOld`): opened gifts 90 days after `opened_at`; answered questions 90 days after `answered_at`; requests without `since` 90 days after `created_at`, in silence; open questions whose subject is gone. **Export** per player: `friends` (invented
+   name, since when, which grown-up of the own family said yes), `gifts`, `questions`. Deleting a player takes everything along by the foreign keys.
+9. **Tests** in `test/friends/`: `support.ts` (`hand(world, phone, grants)` through `players.give`, `befriend(world, a, b)`), `friends`, `approvals`, `gifts`. Besides the way of a happy friendship: every status from both sides; both ask at the same moment; two grown-ups answer
+   yes and no at the same moment; every call twice; a foreign question, gift and child; a child at the approvals; limits with `RATE_LIMIT_SCALE: '1'`; no mail for an address that was not confirmed and only one a day; a gift is opened twenty times at the same moment and gives
+   once; opening while the friendship ends; the last treat goes to two people at the same moment; removing a child leaves no row (`leaving.test.ts`); 90 days. **Names:** a Brumigo called "Zebra123" and a family "Quagga456" never appear in a reply to the other family.
+10. **Documents:** the README table gets "Who may meet: families with a friendship between them"; DATA_MAP part E and the two rows of section 6 ("Built", counters live up to 7 days); SECURITY 2.6: what makes a gift harmless when it comes twice is the row per
+    pair and day; GAME_DESIGN 11: one a day per friend and five in all; UX_BLUEPRINT 10: the code has eight signs, not six.
+
+## Easy to get wrong
+- **The database in memory has one connection, so there everything happens one after the other.** The tests with "at the same moment" prove something only on a real PostgreSQL:
+  `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server friends/ --maxWorkers=2`. Run it once before you say done; nobody else does (T-089)
+- A child never learns that somebody said no, and never that somebody waits for it. A friendship that ends is simply not in the list any more
+- `limits` of a route throw before `attempts.guess` counts; `attempts` uses the database outside of `tx`, so call it before the transaction
+- `exporter.exporters.clear()` in `leaving.test.ts` would remove your three: let that test delete only its own
+- Never write the name of a family, a pet name or an address into a reply, a mail or the log. The mail names the own child only
+- Do not send a mail when a grown-up answers, accepts or ends something
+
+## Done when
+- [ ] Release checklist 6.1, 6.2 and 6.4 are played by tests for friends and gifts
+- [ ] The tests are green on the embedded database and on a real PostgreSQL
+- [ ] A second agent has read the locks and the order of the checks
+- [ ] `GET /v1/me` counts open questions, and the export shows friends, gifts and questions
+- [ ] `npm run check` is green and the documents of step 10 say what the code does

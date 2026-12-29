@@ -1,0 +1,72 @@
+---
+id: T-062
+title: Build friends and gifts
+phase: 1
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-021, T-054, T-064, T-069, T-080]
+files: [apps/mobile/src/features/friends/index.ts (new), apps/mobile/src/features/friends/FriendsScreen.tsx (new), apps/mobile/src/features/friends/FindFriend.tsx (new), apps/mobile/src/features/friends/GiftsScreen.tsx (new), apps/mobile/src/features/friends/Parcel.tsx (new), apps/mobile/src/features/friends/GiveGift.tsx (new), apps/mobile/src/features/friends/friends.ts (new), apps/mobile/src/features/friends/gifts.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, packages/i18n/src/en/gifts.ts, packages/i18n/src/es/gifts.ts, apps/mobile/test/features/friends.test.ts (new), e2e/friends.spec.ts (new), e2e/gifts.spec.ts (new)]
+verify: npx vitest run --project mobile features/friends && npm run e2e -- friends gifts
+parts: [screens/friends, screens/gifts, texts/friends, texts/gifts]
+---
+
+## Goal
+`friends`: two families who know each other connect two players, and a grown-up on each side says yes. `gifts`: a child sends a picture message and a treat, and opens parcels. There is no chat, no search and no list of
+strangers, and nobody ever has to answer. Every sentence here is written for somebody who may be a bit sad: a "no", an ended friendship and an empty shelf are normal.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/UX_BLUEPRINT.md` section 10, `docs/ENGAGEMENT.md` E11 and E12, `docs/SECURITY.md` section 6, `docs/legal/RELEASE_CHECKLIST.md` 6.1 to 6.4.
+- `tasks/T-080-*.md` and its code in `apps/server/src/routes/`: who may do what, and with which code something is refused. That code decides, not this page.
+- `packages/core/src/api.ts`: `FriendInfo`, `GiftInfo`, `EMOTES`. `apps/mobile/src/state/people.ts` (T-064).
+
+## What is there already
+- `useFriends()` → `{ friends, state, error, again }`, `peopleOf(family, me, friends)`, `<PeoplePicker>`, `problemText(t, error)` (T-064). `<ScanWindow hint onCode>` and `<LegalText>` (T-069). `<Rewards grants content>` and the words
+  `common.emote.<id>` (T-054).
+- Friends: `GET /v1/friends` → `FriendInfo[]`, `POST /v1/friends { code }`, `POST /v1/friends/:id/accept`, `DELETE /v1/friends/:id` (`:id` = `playerId`). `status`: `incoming` (somebody asks me, and their grown-up has agreed already), `waitingParent` (my own grown-up
+  still has to say yes in `approvals`), `outgoing` (my side is complete, the other one is not), `friend`. `family: true` = belongs to my own family. A grown-up may add `query: { player: <child> }` to `GET` and `DELETE`.
+- `POST /v1/friends` refuses with `invalid` (my own code), `code` (nobody has it), `slowDown`, `lifetimeCap` (60 friends), `busy` (five questions are open), `emailUnverified` (a grown-up without a confirmed address).
+- The own code is `useSession((s) => s.friendCode)`: eight signs, always the same. `familyCode(text)` from `nav/index.ts` cleans and checks such a code. **For friends the QR picture holds only the eight signs, never `inviteLink`**: that link
+  opens *Join a family* on the other phone.
+- Gifts: `GET /v1/gifts` → parcels that wait `{ id, from: { playerId, nickname }, emote, grants, createdAt }`. `POST /v1/gifts { to, emote, item? }` takes the treat from the own bag. `POST /v1/gifts/:id/open` gives the content. Both through
+  `useGame.getState().onServer(...)`, which sends what waits first and brings the new player. **No game events come with it: this screen shows and plays everything itself.**
+- Treats: `content.items` with `kind === 'treat'`, counted in `player.bag[id]`. Sounds `gift`, `emote-<id>`, icons `emote-<id>`, `gift`, `friends`, `treats`. `flyRewards([{ icon, amount, to: 'bag' }], from)`.
+- Notices: `{ t: 'notify', topic: 'friend' }` and `'gift'`.
+
+## Steps
+1. `friends` as `full`, `gifts` as `sheet`, both for everybody (no gate).
+2. **`friends.ts`**, pure: `sorted(friends)` → `{ asking, waiting, asked, close }` without `family: true`; inside a group by name. `readCode(text)` → `{ code } | { family: true } | null` (`familyCode`, then `codeFromLink` for "this is a key for a family").
+3. **FriendsScreen**: on top the own card: QR picture 200 points, the signs in two groups of four, *"Show this to somebody you know."* Below: who is asking (medallion of 96, name, *Yes please* and *No thanks*, both the same size), who waits for a
+   grown-up (*"Your grown-up still says yes or no."*), whom I asked (*"The parcel with your question is on its way."*, *Take it back*), and friends in rows. A touch on a friend: *Send a gift* (`nav.push('gifts')`), *End the friendship*.
+4. **FindFriend** (big button *Find somebody you know*): the first time ever `LEGAL[language]['community-rules']` as `LegalText` with *We have read it together* → flag `seen:rules`. Then `ScanWindow`. Below it a quiet line with the teacup,
+   *"A grown-up can type the code"*: `askOnce()` (T-066: one yes for one thing; until then `askGrownUp()` with `closeParentArea()` behind it), then a `TextField` appears. After a code: the medallion of the other one and *"Now a grown-up says yes on both sides."* Other refusals through `problemText`, but these four in your own words, because the shared ones mean something else:
+   `code` *"Nobody has this code. Look at the picture again."* · `invalid` *"That is your own picture."* · `busy` *"Five questions are on their way already. Let one arrive first, or take one back."* · `lifetimeCap` *"Your table is full: sixty friends."*
+5. **Ending**: `ask()` with *"End the friendship with {name}?"*, *"You can start again whenever both want to."* Works at once and always, also without a grown-up. Nobody gets a message about it.
+   On the phone of a grown-up one more row for each child, *Friends of {name}*: after `askOnce()` the same list with `query: { player }` and one action, *End*. Saying no later must be as easy as the yes was.
+6. **`gifts.ts`**, pure: `treatsOf(content, bag)` (what is there, most first); `shake(state, x)` counts turns of direction of at least 30 points, two are enough; `opening(state, action)` for `closed → first → second → open`, `wait` when the answer
+   of the server is not there yet, `closed` again after a mistake.
+7. **GiftsScreen** with parcels: the oldest one in the middle, tied with a string, with the name of the sender. *Shake it!* and a `CoachMark` the first time. The request starts with the **first** shake, so that nobody waits after the second one. Opening: sound
+   `gift`, the paper falls away, the picture message grows and makes its sound, its word is spoken with `readAloud`, `<Rewards>` below, the treat flies into the bag. One button: *Lovely!*, then the next parcel. With `bigButtons` or a screen reader
+   *Shake* is a button that is touched twice.
+8. **GiveGift**, three little pages: for whom (`PeoplePicker` with `peopleOf(...)`) → one of twelve pictures (grid of four, each at least 64 points) → a treat from the bag or *Only the picture* → the parcel is tied and flies away, *"On its way to {name}."* Reached
+   by *Give something* below the parcels, at once when there are none. Nobody to give to: `EmptyState`, *"First somebody sits down at your table."*, action to `friends`.
+9. `dailyCap` means one of two things, and nobody says which: *"One parcel a day for each person, and five in all. Tomorrow the postman comes again."* `notEnoughItems`: the treat was eaten meanwhile, choose again. Offline: `problemText`, everything that was chosen stays.
+10. **Guest**: both screens show one envelope for the grown-up → `account { step: 'register' }`.
+11. e2e with two families (`signUp` on two phones): code by picture, two approvals (`POST /v1/approvals/:id` by hand until T-063 is there), a gift goes over and is opened, a second one is refused, a friendship ends and the other phone shows it. Also: a child asks,
+    nobody at the table, guest, offline, wrong picture. Pictures of every state.
+
+## Easy to get wrong
+- **No word that pulls:** no "{name} is waiting", no "send one back", no number of unopened parcels in big letters, no reminder that somebody has not answered. A question that is not answered simply stays in its place.
+- A child may say *Yes please*, but that is only half of it: say who decides. The own grown-up finds the question in `approvals`.
+- A name is always one of the word lists. Never show a pet name of a Brumigo from another family.
+- Never sort or mark friends by level, activity or number of gifts. Do not show `level`.
+- One shake, one request: keep the ids that are on their way. After an unclear answer (`timeout`) the same request again is harmless: the server gives the content only once. `notFound` = the friendship has ended meanwhile, put the parcel away without a word.
+- Family members can give each other gifts without any friendship. `peopleOf` handles that.
+- `family: true` rows in `GET /v1/friends` never appear on this screen.
+
+## Done when
+- [ ] A child who cannot read opens a parcel and sends one without help.
+- [ ] Release checklist 6.1 to 6.4 can be played with two phones.
+- [ ] Ending a friendship takes three touches at most and never needs the network of the other side.
+- [ ] All states were looked at in both languages; `npm run check` is green.

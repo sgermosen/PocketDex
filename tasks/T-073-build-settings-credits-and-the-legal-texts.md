@@ -1,0 +1,65 @@
+---
+id: T-073
+title: Build the settings, the credits and the pages with the legal texts
+phase: 1
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-021, T-066, T-069, T-077]
+files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
+verify: npx vitest run --project mobile features/settings && npm run e2e -- settings
+parts: [screens/settings, screens/credits, screens/legal, texts/settings]
+---
+
+## Goal
+`settings` is one touch away from everywhere (the medallion of the keeper), so it belongs to the child as much as to the grown-up: louder, calmer, bigger, read to me. It is the most important page for everybody who sees, hears or moves differently. `legal` shows the seven texts
+of `docs/legal`, one of them made for children, and `credits` says thank you and names everybody whose work is inside.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/legal/README.md` section 1 (which text belongs where). `docs/legal/STORE_FORMS.md` section 6 (the sentence about ARCore). `docs/COMPLIANCE.md` gaps G6 and G13, `docs/legal/RELEASE_CHECKLIST.md` 5.1 and 5.3.
+- `DeviceSettings` in `apps/mobile/src/contracts/state.ts` (each with a comment). `apps/mobile/src/contracts/legal.ts`. `apps/mobile/src/nav/stumbles.ts`.
+- `docs/legal/en/privacy-for-children.md`: eight pictures and eight sentences.
+
+## What is there already
+- `useDevice((d) => d.settings)`, `useDevice.getState().change(patch)`: works at once and is kept. `locale: 'auto' | 'en' | 'es'`, `LANGUAGES` from `@game/i18n` (`{ id, name }`, the name in its own language). `useDevice((d) => d.locale)` is the language in use. `calm` in `useTheme()` is also true when the phone itself asks for less motion.
+- `services.device.arSupport()` → `'full' | 'none'`, `.version`, `.platform`. `t.percent`, `t.date(version)`.
+- `run({ type: 'profile.update', patch })`: `nickname` only from `nickname(seed)`, `helper: 'little' | 'classic' | 'explorer'` (children may change both). The helper mode follows the age at first and **no screen can change it yet**. What each one does stands in `BALANCE.purify.helper`: `little` = less Mist, more tolerance, slower games; `explorer` = five charms instead of three, a little more Mist, less tolerance (the comment in `state.ts` is older). It counts from the next meeting on.
+- `LEGAL[language][id]` → `{ version, draft, blocks }` in `apps/mobile/src/generated/legal.ts`, where the title is not part of `blocks`. `LegalText { blocks, onDocument, onLink }` (T-069). `openOutside(url)` from `nav/index.ts` (T-066) asks for a grown-up by itself.
+- `privacy-for-children`: three `text` blocks and one table with eight rows `[picture, sentence]`. The first column tells an artist what to draw.
+- `readLicences()` in `apps/mobile/src/services/licences.ts` (T-077) → `{ texts, parts: [{ name, licence, owners, text }] }`, read only when asked.
+- `services.local.get(STUMBLES)` → the last ten `Stumble { code, where, at }`; `STUMBLES` from `nav/index.ts`. `brand.json`: `supportEmail`, `repository`, `website`.
+
+## Steps
+1. `settings` as `sheet` (the globe stays visible, the sound can be heard while it changes), `credits` and `legal` as `full`. All three for everybody, none is `grownUp`.
+2. **SettingsScreen**, one group per card, in this order, every line a `Row` with one honest sentence:
+   - **Me**: medallion 72, name, dice for a new name (rolls as often as somebody likes; the old name comes back with *No, the old one*), figure → `wardrobe`, *How much help?* → three cards `little`, `classic`, `explorer` with a sentence each. Do not call them easy and hard.
+   - **Sound**: music, sounds (`Slider`, a short `services.audio.play` on `onDone`), *Trembling* (haptics), *Read to me*.
+   - **Comfortable**: *Calm pictures* · *Big buttons instead of gestures* · *Left hand* · *Save battery* · *Friends in the real room* (only when `arSupport()` says `full`). When the phone itself asks for less motion: the switch is on and says *"Your phone asks for this."*
+   - **Language**: `Segmented` *Like the phone*, then `LANGUAGES`.
+   - **Good to know**: *What we remember* → `legal { text: 'privacy-for-children' }` · *Our rules for each other* → `community-rules` · *Before the first walk* → `before-the-first-walk` · *Privacy notice* · *Terms of use* · *Thank you* → `credits`.
+   - Below, with the teacup: *For grown-ups* → `parents`. Last a small line: name and version of the game.
+3. **Something is broken?** (a quiet row at the end): the codes of the last mishaps with date (*"KFD7X, yesterday"*), *"Nothing of this is sent. If you write to us, tell us the code."*, and *Write to us* → `openOutside('mailto:' + supportEmail)`. No codes: only the button.
+4. **`settings.ts`**, pure and tested: `titleOf(id)` (key of the title for all seven texts), `picturesOf(blocks)` → eight `{ label, sentence }`, `rowsOf({ ar, reducedMotion, isKid })`, `sign(index)` → icons for the eight pictures.
+5. **LegalScreen**: title, below it *"{date of the version}"*, and `Tag` *Draft* while `draft` is true (gap in the texts, the store build refuses them anyway). `LegalText` with `onDocument={(text) => nav.push('legal', { text })}` and `onLink={openOutside}`. The language of the game counts; one small button shows the same page in the other language, because grandparents may read another one.
+   `parental-consent` opens only as a text without boxes that can be ticked. An unknown `text`: *back*.
+6. **ChildrensPrivacy** instead of the table: one card per row (`Swiper`), a picture of about 160 points put together from icons that exist (medallion of the own keeper · `map` with `sign-lock` · `brumigo` with `sign-eye-off` · `tab-album` with `steps` · `report` · `friends` · `purse` · `talk`), below it Wick with the sentence. `say({ text, who: 'wick' })` when a card comes to the
+   front and *Read to me* is on, and always with the loudspeaker. The words of the first column are the `label` for the screen reader. After the last card: `GrownUpLine` with the way to the privacy notice.
+7. **CreditsScreen**: *Mirabrilla* and that its code is open (`repository`) · the map: *"© OpenStreetMap contributors"* / *"© Colaboradores de OpenStreetMap"* → `https://www.openstreetmap.org/copyright` · the sentence about ARCore from `STORE_FORMS.md`, word by word, **only on Android**, → `https://policies.google.com/privacy` · towns: *"GeoNames, CC BY 4.0"* → `https://www.geonames.org` ·
+   letters: Baloo 2 and Nunito · *Other free software*: loads when it is opened, then a `FlatList` with name and licence; a touch shows owners and text. No names of people who work on the project.
+8. e2e: every switch changes something that can be seen or heard (`g.state()`, diary) and survives a restart; both languages; big letters; all seven texts; a link from a child's phone asks first; eight cards with *Read to me*; credits offline; session of a child.
+
+## Easy to get wrong
+- **No word about money for a child:** no store, no prices, no `refunds` here. The seven texts are reachable by `document` links, so `LegalScreen` shows *Purchases and refunds* only after `askOnce()`. The terms link to it.
+- No switch for reminders here: the only one belongs to a grown-up and lives in `parents` (T-027). One in a child's profile would break checklist 5.3.
+- `change({ locale })` tells the profile of the player by itself (`state/device.ts`). Do not run a second command.
+- `readAloud` must not read this page aloud by itself. It is a page of labels.
+- Changing the size of the buttons moves the row under the finger: keep the place of the list.
+- A legal text is long: open it within 100 ms (T-069 draws it piece by piece), and never keep its place when another text opens.
+- The sheet closes with the finger. A slider inside must win against that gesture.
+
+## Done when
+- [ ] Release checklist 5.1 and 5.3 can be ticked for these screens, gaps G6 and G13 (credits) are closed: update both lines in `docs/COMPLIANCE.md` if nobody else is working on it.
+- [ ] Every text of `docs/legal` that the app needs can be reached in at most three touches from the globe.
+- [ ] A child of five can make the game louder, calmer and read aloud without reading.
+- [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.

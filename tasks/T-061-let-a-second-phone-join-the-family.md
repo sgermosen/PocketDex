@@ -1,0 +1,71 @@
+---
+id: T-061
+title: Let a second phone join the family
+phase: 1
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-021, T-064, T-069]
+files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
+verify: npx vitest run --project mobile features/pairing && npm run e2e -- pairing
+parts: [screens/pairPhone, screens/joinFamily]
+---
+
+## Goal
+A child gets its own chair at the table without an address, a password or a name that somebody knows. The grown-up adds the child and agrees to what is stored (`pairPhone`), then the child's phone looks at a code once
+(`joinFamily`). It is also the place where the law asks for a real "yes", so nothing here may be quick, pre-filled or nice to skip.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/legal/en/parental-consent.md` (Text 2). `docs/COMPLIANCE.md` section 4.1 "The way to a yes". `docs/legal/RELEASE_CHECKLIST.md` 3.4 to 3.6.
+- `packages/core/src/api.ts`: `CreateKidRequest`, `PairCode`, `DeviceSession`. `apps/mobile/src/nav/invite.ts`. `apps/mobile/src/App.tsx`: `useFirstScreen`.
+- `apps/mobile/src/ui/text/LegalText.tsx` and `apps/mobile/src/services/scanner/ScanWindow.tsx` (T-069).
+
+## What is there already
+- `POST /v1/family/kids { nickname, ageBand, avatar, consentVersion }` → `MemberInfo`. `ageBand` is `little`, `kid` or `tween`. Refuses `emailUnverified`, `familyFull` (eight children). The name must come from the lists: `nickname(seed)`.
+- `POST /v1/family/players/:id/pair-code` → `{ code, expiresAt }` for the phone of a child. `POST /v1/family/invite` → the same for a second grown-up; refuses `familyFull` (four). A code has eight signs, works once and for
+  ten minutes; a new one replaces the old one. **Both kinds look the same, and the wrong kind is refused with `code`.** After five wrong tries a phone waits ten minutes (`slowDown`).
+- `useSession`: `pair(code)` (child), `register({ ..., familyCode })` (grown-up, T-072), `refresh()`, `emailVerified`, `family`, `role`. `POST /v1/account/verification` sends the letter again, at most four times an hour.
+- `GET /v1/sessions` → `{ id, platform, playerId, createdAt, current, ... }[]`, a grown-up sees all phones of the family. The notice `{ t: 'notify', topic: 'family' }` comes when somebody has joined, once `/v1/ws` exists.
+- `pair` brings the game of a guest into the account (friends, album, way). Name and figure are those of the account. When the account has already played, its own game counts (`problem: 'importRefused'`).
+- `inviteLink(code)`, `codeFromLink(text)`, `familyCode(typed)` from `nav/index.ts`. A link `mirabrilla://join?code=...` opens this screen with the code after the gate, also from the camera app of the phone.
+- `LEGAL[language]['parental-consent']`: `blocks` with `{nickname}` and two boxes, `version`. `LEGAL` in `apps/mobile/src/generated/legal.ts`.
+- `QrCode{value, size, label}`, `services.device.keepAwake(on)`, `t.time(minuteOfDay({ now, tz }))`, `AIDS`, `BODY_SIZES`, `SKIN_TONES`, `HAIR_STYLES`, `HAIR_COLORS`, `ELEMENT_COLOURS`.
+
+## Steps
+1. `pairPhone: { component: PairPhoneScreen, presentation: 'full', grownUp: true }`, `joinFamily: { component: JoinFamilyScreen, presentation: 'full', grownUp: true }`. New text area `pairing`, listed in both `index.ts` of i18n.
+2. **`pairing.ts`**, pure and tested: `pairStep({ status, role, emailVerified, family }, kid?)` → `account | notHere | letter | who | code`; `randomLook(seed): AvatarLook` with **`aid: 'none'` always**; `split(code)` = `ABCD EFGH`;
+   `arrived(before, now, playerId)` → the new session or null; `freeChairs(family)` → `{ adults, kids }`.
+3. **PairPhone, the first page** depends on `pairStep`: guest → *"First you need a family account"* → `account { step: 'register' }`. Session of a child → *"This works on the phone of a grown-up."* Address not confirmed →
+   *"Please open our letter to {email}."* with *I have opened it* (`refresh()`) and *Send it again*. (`email` comes with T-067; until then leave the address out.) Otherwise: one row for each child with *Show a code*,
+   *Add a child*, *Invite a second grown-up*. No free chair: the row stays and says so.
+4. **Add a child**, three pages, back always possible: age (three cards with `common.ageBand.*` and one sentence each), then name and figure (medallion of 140, one dice for the name, one for the figure, *"{name} can change both later on
+   the own phone."*), then the consent.
+5. **The consent**: `<LegalText blocks values={{ nickname }} ticked onTick ...>`. Both boxes start empty, also after going back. Two buttons beside or below each other **of the same size and look** (`kind="secondary"`): the texts are given in
+   `parental-consent.md` behind "Buttons": *I agree* (sleeps until both boxes are ticked) and *Not now, play without it*. Send `consentVersion: LEGAL[language]['parental-consent'].version`. `invalid` means that this text is not the newest one any more (T-078): *"This text has changed. Please update the game first."* Then `refresh()` and the code page. No other question
+   is hidden in here: friends, trades and purchases stay off and have their own place in the rules (T-075).
+6. **CodePage**: `QrCode` with `inviteLink(code)`, below it the letters in two groups of four, *"Works until {time}"*, three small pictures: open the game on the other phone, *We already play* on the first page, hold it in front of this code. `useAwake()` (T-025; until then `keepAwake(true)`, off in the cleanup). Every five seconds `GET /v1/sessions` (child) or `refresh()` (grown-up, one more member), and at once after the notice. Arrived: *"{name} sits at the table."* and one button *Done*. Time over: the picture falls asleep, *New code*. Nothing runs down or blinks.
+7. **JoinFamily** asks first **"Who will play on this phone?"** with two big cards. *A grown-up* → with a code `nav.push('account', { step: 'register', code })`, without one `nav.push('account')`: there they can also sign in. *A child* goes on. This question saves one of the five tries, because nobody can see from a code for
+   whom it is.
+8. Child: with `params.code` show the letters and *Join the family*. Without: `ScanWindow` (only `codeFromLink` counts; another code: *"This is a different picture. Look for the one under Phones."*) and a `TextField` (big letters, no suggestions, `familyCode`). Never join
+   by itself, not even after a scan: the last touch belongs to a person.
+9. Say before joining what happens to the game on this phone: *"What was found here comes along."* A phone that belongs to a family already (`status === 'signedIn'`): *"This phone sits at the table of {family}."* → `account { step: 'manage' }`.
+10. After `pair(code)`: did a guest play here before and does the account look different? Then ask with two medallions *"Who do you want to be?"* and run `profile.update { nickname, avatar }` for the old one. Then `closeParentArea()` and
+    `nav.reset(player.flags[ONBOARDED_FLAG] ? 'globe' : 'welcome')` (`ONBOARDED_FLAG` from `@game/core`). For a paired child without the flag, `welcome` begins with the keeper and skips the question for the age (T-030).
+11. `e2e/pairing.spec.ts` with two phones: letter not opened yet; add a child up to the code; the child's phone scans, joins and appears on the first phone; typed code; wrong code; code of a grown-up on the child's way; no camera; a guest with a friend
+    keeps friend and figure. Pictures of every page in both languages, consent also at 320 points.
+
+## Easy to get wrong
+- **Everything that you want to say after `pair` has worked: say it with `tell()` or a toast, not on this page.** If the account has played before, the flag arrives with it and `useFirstScreen` in `App.tsx` calls `nav.reset('globe')` in the same moment.
+- Keep name and figure of the guest **before** you call `pair`.
+- `aid` (glasses, hearing aid, wheelchair) is never rolled by a dice: it is a person, not a decoration. The child or the grown-up chooses it later in `welcome` or `wardrobe`.
+- Never write a real name into a hint or an example. There is no field for one here at all.
+- Do not call `POST /v1/family/kids` twice: `busy` on the button, and after an unclear answer (`timeout`) first `refresh()` and look whether the child is there.
+- The clock of the server decides about `expiresAt`. If the time is over on this phone but the other one still gets in: fine.
+- A code is never written into a log, a toast or a link that is shared. `shareImage` has no place here.
+
+## Done when
+- [ ] A test proves: no request leaves the phone before both boxes are ticked and *I agree* was touched, and it carries the version of the text.
+- [ ] Two phones find each other by picture and by typing; a wrong code costs one try and says what to do.
+- [ ] After joining, the way of *My game was here before* and of a fresh phone both end on the right screen.
+- [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.

@@ -1,0 +1,70 @@
+---
+id: T-071
+title: Let a grown-up place the globe on a map
+phase: 1
+tier: opus
+size: L
+area: app
+status: open
+needs: [T-021, T-069, T-076]
+files: [apps/mobile/src/features/place-globe/index.ts (new), apps/mobile/src/features/place-globe/PlaceGlobeScreen.tsx (new), apps/mobile/src/features/place-globe/MapView.tsx (new), apps/mobile/src/features/place-globe/FindTown.tsx (new), apps/mobile/src/features/place-globe/CopyGlobe.tsx (new), apps/mobile/src/features/place-globe/placing.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/regions.ts, apps/mobile/src/state/index.ts, packages/core/src/balance.ts, packages/i18n/src/en/placeGlobe.ts (new), packages/i18n/src/es/placeGlobe.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/device.test.ts, apps/mobile/test/features/place-globe.test.ts (new), e2e/place-globe.spec.ts (new)]
+verify: npx vitest run --project mobile features/place-globe device && npm run e2e -- place-globe
+parts: [screens/placeGlobe]
+---
+
+## Goal
+The globe is put over the own neighbourhood once, by a grown-up, and from then on the streets outside are the streets in the game. This is the only screen that ever knows where a family lives, so its design follows one sentence: **the place stays on this
+phone.** Whoever does not want to give a position finds the town in a list. Whoever wants neither plays in the meadow, and that is fine too.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/UX_BLUEPRINT.md` section 11. `docs/legal/SAFETY_CONCEPT.md` (the line "Learn where home is"). `docs/COMPLIANCE.md`, gap G13.
+- `packages/globe/README.md`, "Placement and map". `packages/core/src/geo.ts`: `project`, `unproject`, `atlasPacks`. `AtlasPack` in `packages/core/src/api.ts`.
+- `apps/mobile/src/state/device.ts`: `placeGlobe`, `loadRegions`. `apps/mobile/src/state/regions.ts`. `apps/mobile/src/fx/RibbonStroke.tsx`: how a Skia path is drawn and moved here.
+
+## What is there already
+- `PlacedGlobe { center: { lat, lng }, radiusM, salt }`. The salt is a secret that decides where everybody stands: the same place with another salt is another world. `useDevice`: `globe`, `region` 'none' | 'loading' | 'ready' | 'missing',
+  `placeGlobe(globe)`, `removeGlobe()`, `askGrownUp(reason)`.
+- `placeGlobe` **throws** when the parent area is closed (five minutes after the question). It saves the place, shows a meadow at once and rejects with a `NetError` when the map cannot be loaded, although the globe is placed; the map then comes by itself later.
+  Three moves a day into another area (`dailyCap`, see T-067). An area is a cell of 5 km (`flavourOf`), so the next street and another size never count.
+- `regions.load(globe)` fetches one to four squares of the map (`GET /v1/atlas/12/:x/:y`, about 7 km wide, asked without a session), keeps them and **deletes all others**. So it cannot be used for looking around.
+- A pack: `origin`, `roads: [{ c: 'major' | 'street' | 'path', p }]`, `parks`, `water`, `buildings: [{ h, p }]`, `attribution`. `p` = `[x0, y0, x1, y1, ...]` in whole metres east and north of `origin`. Holes in parks and water turn the other way.
+- `services.location`: `supported` (false in some builds), `status()`, `request()`, `once(): Promise<LatLng | null>`. `services.device.openSettings()`.
+- `encodeShare(globe)` → `MB1:...` for a QR picture, `decodeShare(text)` → `PlacedGlobe | null`, `newSalt(random)` from `@game/globe`. Random bytes: `backstage.random(n)` in `apps/mobile/src/services/index.ts`, for stores only.
+- `BALANCE.reach`: `minGlobeM` 200, `defaultGlobeM` 800, `maxGlobeM` 2000. The world of a player ends at `Math.min(globe.radiusM, player.safety.radiusM)`; for small children that is 400 m.
+- `await loadTowns()` → `search(typed, locale)` → at most eight `Town { name, country, near?, center }` (`apps/mobile/src/services/towns/index.ts`, T-076), `ScanWindow` (T-069), `Slider{ spoken, onDone }`, `QrCode`. Tests: `g.permit('location', ...)`; `g.place()` shows how the store is used. The test server draws an invented town everywhere.
+
+## Steps
+1. **Store.** `placeGlobe(place: { center: LatLng; radiusM: number; salt?: string })`: a given salt is kept (copied globe). Without one: the old salt when the middle has not moved, otherwise a new one. New action `lookAround(center: LatLng, viewM: number): Promise<AtlasPack[]>`,
+   built on `look(ids)` in `regions.ts`: squares that the phone has already come from there, others from the server; nothing is stored, nothing is deleted. Tests for both in `device.test.ts`.
+2. **`placing.ts`**, pure and tested: `scaleFor(radiusM, side)` (points per metre: the dome always takes 72 % of the shorter side), `moved(center, dx, dy, scale)`, `squaresFor(center, radiusM, side)` with `atlasPacks`, `minutesToEdge(radiusM)` with the new number
+   `BALANCE.movement.familyPaceMPerMin: 50` (*"A family with a child on foot. Only for telling distances."*), `step(center, direction, radiusM)` = a quarter of the radius, `limits(radiusM, safetyM)`.
+3. **First page**: what a globe is in two sentences and one picture, then *"The place stays on this phone. We never get to know it."* Two big buttons: *Here, where we are* and *Find our town*, and quietly *Copy from another phone*. With a globe already placed the map comes first.
+4. **Here**: explain first (*"This phone looks once where it is, and then not again."*), then `request()`, then `once()` with a pretty wait of at most 15 seconds. `denied`: *"No problem"*, the list of towns, and a small way to the settings. `null` or not `supported`: the list.
+5. **FindTown**: a `TextField` and the results as rows: name, country, and *near {near}* when a name exists twice. Nothing is asked from anybody. Chosen: the map opens there, and *"Now move the map until your street is in the middle."*
+6. **MapView**: one Skia `Canvas`. For every square a set of `Path`s in metres (ground, parks, water, houses, ways in three widths), made once and moved by a transform with shared values on the UI thread. **The dome stands still in the middle, the map moves below it**: no thumb covers the
+   place that is being chosen, and it never gets stuck at an edge. The dome is an `Svg` above the canvas: glass, a stitched edge, a small house in the middle, everything outside a little paler. A larger radius makes the map smaller, not the dome larger. At the end of a movement compute the new
+   middle, set the offset to zero in the same frame and call `lookAround`. Squares of this visit stay in memory (at most nine).
+7. Below the map: `Slider` from 200 to 2000 in steps of 50, *"800 m, about 16 minutes from the middle to the edge"*. Does the own limit of a player on this phone end earlier: *"For {name} the globe ends at 400 m. You can change that in the rules."* → `safety`. For fingers that cannot drag, `bigButtons` and screen readers:
+   four arrows (`step`). In the corner of the map always `attribution` of the squares as a small line, a touch opens `credits`.
+8. **Place it here**: `if (!(await askGrownUp())) return;` right before `placeGlobe`, because looking for the street may take longer than five minutes. Then the glass settles over the map with a sound, *"Your globe stands."*, `nav.reset('globe')`. Rejected with a `NetError`: the same, plus *"The streets come as soon
+   as there is a connection. Until then it is a meadow."* Rejected with `dailyCap` (T-067): nothing has changed, *"The globe has moved three times today. Tomorrow it can move again."* and the old place comes back. Never warn before that: the next street and another size are always allowed.
+9. **CopyGlobe**, two sides. Show: `QrCode` with `encodeShare(globe)` and always the sentence *"This code knows where your globe is. Only let phones of your family scan it, and take no photo of it."* `useAwake()` (T-025; until then `keepAwake(true)`, off in the cleanup); gone as soon as the page is not in front or the app goes away. Read: `ScanWindow`,
+   `decodeShare`; *"Put the same globe on this phone?"*, then as in step 8. Another code: *"This is not a globe."*
+10. After a move: *"The other phones of the family still have the old place. Show them the new code."* *Take the globe away* at the bottom: `ask()`, `removeGlobe()`, then `mapWork.clear()` (`apps/mobile/src/stage/globe/work.ts`: written for this, but nobody calls it yet; it also has to delete the files `map-*.glb` in the cache, or the streets around the home stay on the phone), *"Now you play in the meadow. All friends stay."*
+11. e2e: allowed, denied, no position; town; drag and radius; placed and the globe shows streets (`state().world.map`); offline; copy to a second phone (build the text in the test with `encodeShare` from `@game/globe` and the globe from `g.stores.device`, then `g.scan(text)`); fourth move of a day (four places more than 5 km apart, each with another `flavourOf`); child's phone.
+
+## Easy to get wrong
+- **Nothing of this may leave the phone except the number of a square**: no position in a command, a log, an error message, a toast, a file or a parameter of `nav`. The name of the chosen town is a position as well: it lives in the component and is forgotten.
+- Load squares only when a movement has ended, and only those in view. Whoever scrolls across a country must not draw a trail on our server.
+- `GET /v1/atlas` can be slow for a place that nobody has asked for before. The dome can be moved and placed while squares are missing: paper-coloured ground, no spinner over the map.
+- Near the 180th meridian and in the far north `project` and `atlasPacks` do the right thing, your own arithmetic does not: use them.
+- A new salt for the same place would move all wells and creatures: only the store decides about it.
+- A child's phone: the question is a multiplication there, everything else is the same.
+- No "exact address" anywhere. *"The middle is where you usually start. It does not have to be your front door."*
+
+## Done when
+- [ ] With the network inspector of the browser test: only requests to `/v1/atlas/12/...` leave the phone while the globe is placed.
+- [ ] Moving the map stays at 60 pictures per second in the browser with four squares of a town.
+- [ ] The credit for the map can be seen on every picture of the map (G13).
+- [ ] The whole way works without location permission, without camera and without a network.
+- [ ] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green.

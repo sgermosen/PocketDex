@@ -1,0 +1,76 @@
+---
+id: T-053
+title: Build the poster of a festival
+phase: 1
+tier: sonnet
+size: M
+area: app
+status: open
+needs: [T-021, T-054]
+files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
+verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
+parts: [screens/festival]
+---
+
+## Goal
+Twelve times a year the neighbourhood has a theme: four Brumigos that come for it, five small tasks, and somebody special at the end of the path. `festival` is the poster on the wall that tells about it. It makes
+people look forward and never afraid to miss something: whatever is not done comes back next year, and the poster says so.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`; `docs/UX_BLUEPRINT.md` section 10 (`festival`); `docs/ENGAGEMENT.md`: E10 and the line "Timed events"
+- `packages/core/src/calendar.ts` (45 lines); `rollFestivals` in `packages/core/src/rules/calendar-roll.ts`; `EventDef`, `QuestDef` in `packages/core/src/content-types.ts`
+- `packages/content/src/festivals/color-day.ts` from `export const festival` on: what a festival looks like as data
+- `GoalRow`, `Rewards`, `pictureOf` in `apps/mobile/src/ui/game/Goal.tsx` and `goal.ts` (T-054)
+
+## What is there already
+- `activeEvents(content, clock): EventDef[]`, `nextEvent(content, clock): { event, days } | null`, `eventRun(event, clock): string` (one run of one year, such as `color-day:2027`). **Which clock:** the rules ask the day of the
+  game, so the screen has to do the same: `const day = clockOfDay(player.day.dayKey)`. With the clock of the phone somebody who flies over the date line sees a poster without tasks
+- `EventDef`: `id name tagline description window theme { icon, sky, accent, particles } species[] quests[] bonus?`, all words already in the language of the player. `window` is `{ start: '12-15', end: '01-07' }`
+  (every year, may go over New Year) or `{ from, to }` with full dates (once)
+- `player.quests.events[run]?: QuestState[]`: `{ id, objective, progress, claimed }` in the order of the path. **All of them count at the same time from the first day**, the order is only a drawing. The list comes with the
+  first command of the day, at the latest after 30 seconds (`tick`): until then take `event.quests` with progress 0. `objective` is fitted to the age, `content.questById.get(id)` has `title`, `text`, `rewards`
+- `run({ type: 'quest.claim', id })` refuses `notFound`, `alreadyClaimed`, `notReady`. Sound and flying rewards come by themselves. What is finished but was not fetched is handed over when the festival ends (`settleBoard`)
+- The last task has the reward `{ type: 'meet', speciesId }`. That one then waits for the next walk: `player.personal.some((p) => p.speciesId === id)`. `player.album[id]?.purified` says who has been met
+- `t.date('12-15')` → "December 15" in the way of the language. `useMusic('festival')`. `playFx('confetti')`. `realmColours({ accent, sky, ground })` and `<ThemeProvider realm>` colour the buttons
+- The globe (T-031) shows a button with `event.theme.icon` while there is a festival. There is no 3D scene for it and none is planned
+
+## Steps
+1. `festival: { component: FestivalScreen, presentation: 'full', hud: true }` and one line in `features/index.ts`. `hud: true`, because rewards fly to the jars at the top. Words: a new area `festival.ts` in both languages, with one import
+   and one name in `en/index.ts` and `es/index.ts`.
+2. **`poster.ts`**, pure and tested:
+   - `postersOf(player, content)` → `{ now: Poster[]; next: EventDef | null }`, `Poster = { event, run, tasks: Task[], legend: SpeciesId | null }`, `Task = { quest: QuestDef, state: QuestState, need, have, status: 'open' | 'full' | 'fetched' }`.
+     `legend` = the species of the first `meet` reward. A quest that this version does not know is left out
+   - `datesOf(event)` → `{ from, to, yearly }`, no more: the screen writes them with `t.date`
+   - `stepOf(poster)` → `{ do: 'fetch', id }` for the first full task, otherwise `{ do: 'walk' }`
+   - `coloursOf(event, realm)` → accent, sky and ground of the festival; what is missing in `theme` (operators can make festivals without a release) comes from the active globe
+3. **Poster** on an own opaque ground (`useCoversStage()`): sky of the festival from top to bottom, a paper sheet with a stitched edge in `accent`, the icon 120 points high at the top (`iconOr(event.theme.icon, 'sun')`), name (`display`), tagline,
+   dates, then `description` with a read-aloud button (`say`, `hush` when the screen goes). Words always stand on paper, never on the sky: some skies are night, some are ice.
+4. **Dates:** *"From December 15 to January 7"*, below it for `yearly` *"Comes back every year"*. For a festival with full dates only the dates. Never how many days are left, also not in the label for screen readers.
+5. **Path** of tasks: felt patches of 72 points that wind from side to side, with the picture of `pictureOf(objective, content)`, a ring for the progress, `sign-check` when fetched; a full one hops once and gets a `gift`. No locks and no numbers on
+   it: everything is open. Touch a patch: its card opens below it with title, text, `GoalRow` and `Rewards`; when the screen opens it is the one of `stepOf`, or the first open one. At the end of the path a gate of paper with the legend as a shape.
+6. **Its Brumigos:** `event.species` without the legend as `Portrait size={88}`, `look="friend" named` when they were met, otherwise `shape`. Touch → `species`. The legend stands at its gate: *"Somebody waits at the end of the path"*, after the last task
+   was fetched *"{name} is waiting for you on the next walk"*, after the meeting its portrait.
+7. **Bonus:** when `event.bonus` has something, one small `Tag` with picture: `festival.bonus.buttons | light | thread | hearts | xp`, for example *"Helping brings more buttons these days"*. Without the factor.
+8. **The one big step** (`footer`): *Fetch it* while something is full (one touch, one task; the next one moves up), otherwise `common.button.letsGo` → `nav.reset('globe')`. When everything is fetched: *"All done. The festival goes on, and so do the
+   Brumigos."* and the same button.
+9. **First visit of a run:** the poster unrolls (calm mode: it is simply there), confetti once, then `flag { key: 'seen:festival:<event id>', value: <year of the run> }`. The year is the first four digits after the colon of `run`.
+10. **Several at once** (operators can add one): one `IconButton held` per festival above the poster. **None:** the picture and name of `next.event` with *"Begins on {date}"* and nothing to do, big `letsGo`. If `player.bag['memory-lantern']` is there, a quiet
+    row: *"With a Memory Lantern somebody from a festival comes at any time of the year"* → `nav.push('bag', { item: 'memory-lantern' })`. Music: `festival` only while one is on, otherwise the one of the globe.
+11. **`reactions.ts`, `quest.done`:** the note of a finished festival task opens `quests` today. For a quest with `eventId` let it open `festival`, stay silent there (`unless(s, 'festival', …)`) and wear the icon of the festival. Test in `reactions.test.ts`.
+12. Tests: `postersOf` for the first day, New Year inside a window (`home-lights` on January 3 has the run of the year before), a missing board, two at once, none; `coloursOf` without colours; every festival of `content` has a legend and a picture for each task.
+    `e2e/festival.spec.ts` with `g.festival('color-day')`: first visit, a full task fetched with the button, the last one fetched and the legend waiting, everything done, `at: '2026-05-25T15:00'` between two festivals, two at once
+    (`g.stores.game.setState({ content: { ...content, events } })`), `home-lights` (dark) and `ice-pop-parade` (light) on the small phone, tablet. Progress is written into the store as in section 15 of the guide.
+
+## Easy to get wrong
+- The default day of `game.open()` (May 30) has no festival. For one take `g.festival(id)`
+- Never count on five tasks and four Brumigos: festivals from the admin console may have fewer. Without a legend there is no gate
+- No word like "only", "still", "until", "last days", "hurry", and none that regrets what was not done. A day after the festival nobody hears that something was missed; what was full has arrived by itself
+- A walking task has no distance in its text on purpose. `GoalRow` shows the metres of `state.objective`
+- `quest.claim` of a finished festival is `notFound`: the day has changed while the poster was open. No message: the screen shows the new day
+- A new `run` next year starts with empty tasks, but who was met stays met: the portraits come from the album, not from the run
+
+## Done when
+- [ ] All twelve festivals were opened in the test, in both languages, without a complaint of the look-over
+- [ ] A child who cannot read finds what to do next, and fetches a reward alone
+- [ ] A note of a festival task leads to the poster, all other notes still lead to `quests`
+- [ ] Every state above has a picture that was looked at; `npm run check` is green

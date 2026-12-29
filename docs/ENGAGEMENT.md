@@ -1,11 +1,11 @@
 # Engagement charter
 
-We studied why Candy Crush is hard to put down ([research/03](research/03-engagement-psychology.md)) and kept the half that makes people happy.
+We studied why the best-known puzzle game is hard to put down ([research/03](research/03-engagement-psychology.md)) and kept the half that makes people happy.
 This charter is a **release gate**: a change that breaks a rule is not merged, no matter what it does to the numbers.
 
 ## 1. What we copy and what we refuse
 
-| Mechanism | What Candy Crush does | What we do |
+| Mechanism | What the best-known puzzle game does | What we do |
 |---|---|---|
 | Juicy feedback | Every tap sparkles | Same, but we praise what the child *understood*, not speed. Never in the shop |
 | Visible path | Endless map with friends ahead of you | 12 stages per globe with an end, next three visible, no friends' positions |

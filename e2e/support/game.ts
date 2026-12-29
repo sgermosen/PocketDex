@@ -77,7 +77,7 @@ export class Game {
   }
 
   async open(options: OpenOptions = {}): Promise<void> {
-    const { as = 'guest', age = 'adult', at = '2026-05-16T15:00', size, stage = false } = options;
+    const { as = 'guest', age = 'adult', at = '2026-05-30T15:00', size, stage = false } = options;
     if (size) await this.page.setViewportSize(SIZES[size]);
     await this.page.goto(stage ? '/' : '/?sky');
     await this.ready();

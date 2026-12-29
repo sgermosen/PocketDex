@@ -1,7 +1,7 @@
 /** Rules of docs/UX_BLUEPRINT.md, section 1, that a machine can check on every picture. */
 import type { Page } from '@playwright/test';
 
-/** Smallest side of a place to touch in points. The blueprint wants 48; the kit draws some round buttons with 44. */
+/** Smallest side of a place to touch in points. */
 const THUMB = 44;
 
 export const complaints = (page: Page): Promise<string[]> =>

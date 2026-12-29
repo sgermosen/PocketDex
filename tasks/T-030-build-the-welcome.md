@@ -1,0 +1,88 @@
+---
+id: T-030
+title: Build the welcome, the first five minutes of the game
+phase: 1
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-021, T-033]
+files: [apps/mobile/src/features/welcome/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/App.tsx, apps/mobile/src/nav/first.ts (new), apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/test/features/welcome.test.ts (new), apps/mobile/test/ui/first.test.ts (new), packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, e2e/welcome.spec.ts (new)]
+verify: npx vitest run --project mobile features/welcome ui/first && npm run e2e -- welcome
+parts: [screens/welcome, texts/onboarding]
+---
+
+## Goal
+After five minutes a child and a grown-up have woken Wick, made a keeper that looks like the child, helped their first Brumigo and stand at the door with their shoes on. Nobody has typed a name, given an address or answered a
+question of the phone. Everything for grown-ups comes after the first smile.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`; `docs/UX_BLUEPRINT.md` sections 1 and 3; `docs/GAME_DESIGN.md` section 15; `docs/STORY_BIBLE.md` (Wick, Nana Mira, tone)
+- `packages/core/src/rules/profile.ts` (all of it), `packages/core/src/look.ts`, `packages/core/src/flags.ts`
+- `useFirstScreen` in `apps/mobile/src/App.tsx`, `apps/mobile/src/nav/stack.ts`
+- The task of the encounter (T-033): its step 1 builds the pieces in `src/meet/`, step 9 the timing of the true colours. `apps/mobile/src/features/outing/Handshake.tsx`: a finished screen of the same kind, with and without the 3D picture
+
+## What is there already
+- `useGame((g) => g.phase)` is `new` until `useGame.getState().startGuest({ ageBand })` makes a player with a generated name, the language of the phone and the rules of this age. `run` is refused before. **Never call `startGuest` twice**: it throws the old player away
+- `run({ type: 'profile.update', patch: { avatar?, nickname?, ageBand? } })`. `ageBand` is free for a guest until the flag `ONBOARDED_FLAG` is set. `nickname` must come from
+  `nickname(seed)`: 1,600 English pairs. The pair is what is stored and sent; it is shown with `t.nickname(name)` as soon as T-026 is done
+- `run({ type: 'starter.choose', speciesId })`, once, for one of `content.starters` (`fortling`, `plumpo`, `snoozle`): a friend with one full heart, buddy, album page, flag `STARTER_FLAG`. Refuses `alreadyClaimed`. Afterwards `talk` works, also without a walk
+- `purify.*` needs a walk that is running (`noOuting`). So the first meeting is a rehearsal on the screen, and `starter.choose` is what really happens
+- `run({ type: 'flag', key, value })` with keys such as `ui:welcome`; `run({ type: 'realm.introSeen', realm })`
+- `DEFAULT_AVATAR`, `BODY_SIZES` (3), `SKIN_TONES` (8, with hex), `HAIR_STYLES` (13), `HAIR_COLORS` (10, with hex), `AIDS`, `SOFT_SPOTS`, `charmEffect`, `ELEMENTS`, `Rng`, `hash32`, `miniGameFor` from `@game/core`. `LANGUAGES` from `@game/i18n`
+- Scenes: `title` (dark attic; `lit: true` wakes Wick with sparks), `showcase` with `{ keeper: { avatar, equipped: {} } }` or `{ creature }` (a finger turns it), `globe` with `view: 'overview'`, `encounter`. `useStageMissing()` = draw the subject yourself
+- `StoryPlayer`, `Speaker`, `GrownUpLine`, `CoachMark`, `Portrait look="misted" | "friend"`, `<Drawn drawing={keeperDrawing(look)} size>`, `Card onPress label selected`, `Segmented`; `PageShine run`, `MistVeil amount` in `src/fx`. Icons `dice`, `sign-language`, `lantern-asleep`,
+  `light`, `watch`, `look-up`, `hand-in-hand`, `stand-still`, `glasses`, `hearing-aid`, `wheelchair`
+- **While `welcome` is in front, `reactions.ts` keeps everything back** (sounds, notes, confetti). It tells it later on the globe by itself. Here every sound is yours: `wick-wakes`, `page-turn`, `sticker-press`, `true-colours`, `new-page`
+- Kit controls wake the sound of the phone with the first touch. An own `Pressable` has to call `services.audio.unlock()`
+
+## Steps
+1. **`nav/first.ts`**, pure, and use it in `useFirstScreen` with `navStore.getState().stack`. Today `App.tsx` calls `nav.reset('globe')` as soon as the flag is set and throws away the handshake that the welcome has just opened:
+   ```ts
+   /** The screen that has to be opened now. null = the one that is open is right. */
+   export function firstScreen({ met, stack, hasWelcome }: { met: boolean; stack: Stack; hasWelcome: boolean }): ScreenId | null {
+     const open = alive(stack);
+     const inside = open.some((one) => one.id === 'welcome');
+     if (!met) return inside ? null : hasWelcome ? 'welcome' : open.length ? null : 'globe';
+     return open.length === 0 || inside ? 'globe' : null;
+   }
+   ```
+   Somebody signs in from inside of the welcome and has played before → still the globe, as today.
+2. **`beats.ts`**, pure: `type Beat = 1 | 2 | ... | 7` and `beatOf({ phase, flags }): Beat`: `new` → 1; `STARTER_FLAG` → 7; otherwise the flag `ui:welcome`, at least 3, at most 5. Write the flag when beat 4 and 5 begin. Beats 1, 2 and 6 begin again. A child whose phone was
+   paired (T-061 opens `welcome` afterwards) has a player that is no guest: it starts with its keeper, never with the question for its age. Watch `player.id` for that, the screen may be open already.
+3. **Beat 1, the lantern.** `title`, `lit: false`, no music. One `Pressable` of 220 points in the middle, label *"Wake the light"*; every touch or swipe that begins there counts (`onPressIn`): spark, spark, flame, with `services.haptics.play('soft')`; the third one plays `wick-wakes`.
+   `CoachMark` `rub` after 4 s. Then `Speaker`: *"Oh! Hello. Did you two wake me?"* and *Next*. Upper corner: `sign-language` opens a `Segmented` with `LANGUAGES` → `useDevice.getState().change({ locale })`. That is the only setting here.
+4. **Beat 2, who is playing.** Four cards with a drawn keeper of 56, 68, 80 and 92 points and `common.ageBand.*`. Touch → `startGuest`, or `profile.update` for whoever came back. For `little` also `change({ readAloud: true })`: it cannot read. Two quiet buttons, each only when `nav.has` knows
+   the screen: *"We already play"* → `nav.push('joinFamily')`, *"What we remember"* → `nav.push('legal', { text: 'privacy-for-children' })`.
+5. **Beat 3, the keeper.** `showcase`. `LookPicker({ look, onChange })` in the UI kit, because the wardrobe needs it as well: six small tabs (body, skin, hair, hair colour, helpers, favourite colour), one open at a time, its choices as a row of 56 points that scrolls sideways. Each has a name in
+   `onboarding.look.<part>.<id>` for screen readers. The dice rolls hair, hair colour and favourite colour; **body, skin and `AIDS` are the person, nobody rolls them**. Below it the name with its own dice. Everything stays in the state of the screen; one `profile.update` with *Done*.
+6. **Beat 4, the globe on the shelf.** `StoryPlayer` with `content.realmById.get(player.realm)!.intro` over `globe`, `overview`. When Count Hurry speaks (`onBeat`), a `watch` drops on the ground and stays. Afterwards `realm.introSeen`, so that the journey does not offer the same story again.
+7. **Beat 5, who comes with you.** Three portraits, misted, on cushions of felt. A touch shows it for 1.2 s as `friend` with its name, and `Speaker` tells `species.moment`. The one that was touched last is held; the big button says *"Come with us"*. Nothing is chosen by the touch itself.
+8. **Beat 6, the first meeting**, as a rehearsal with the pieces of T-033, everybody at the pace of `little`:
+   - scene `encounter`, `creature: { key: 'first-friend', speciesId }`, Mist 1; music of the globe with `wonder` 1
+   - `FeelingQuestion` with its `mood` and two others (`new Rng(hash32(player.id, 'welcome'))`), Mist 0.8. Then `CharmTable` with `SOFT_SPOTS[element][0].needs`, which glows, and two of `ELEMENTS` whose `charmEffect` is `plain`. A plain one: it hops, *"It likes that. Look, one of them is glowing."*
+   - `<SoothingGame spec={miniGameFor(species.mood, 'little', species.rarity)} creature="first-friend" tint onProgress onDone>` from `src/games/index.ts` (T-034; until then the stand-in of T-033 is in the same file). Any score is right. Then `common.because.<element>.first`, Mist 0.35
+   - `RibbonBoard` with `species.seal` and tolerance 1.5. **`starter.choose` first**, then the celebration of T-033 step 9, Mist 0
+   - its sticker with `PageShine`, `new-page`, `species.moment`, `askTogether` with `GrownUpLine` and *We talked about it* → `talk`. *Go on* is there from the start: nobody has to talk
+9. **Beat 7, the door.** `showcase` with the new friend, `clip: 'wave'`. Three pictures with the sentence of the safety concept, word by word: *"Eyes up. / Hand in hand at the street. / Stand still to play."* · *"La vista arriba. / En la calle, de la mano. / Para jugar, nos paramos."* `GrownUpLine` with
+   `before-the-first-walk` (`legal`). *"Shall we go for a walk?"* **Let's go** → `nav.reset('globe'); nav.push('handshake')`; **Not today** → `nav.reset(nav.has('garden') ? 'garden' : 'globe')`. In both cases **navigate first, then** `flag` `ONBOARDED_FLAG` = 1.
+   Late in the evening `useGame.getState().wouldRefuse({ type: 'outing.start', together: true })` says `quietHours`: then only one button, *"Good night"*, which does the same as *Not today*, and no question about a walk.
+10. **Going back.** `useLeaveGuard` in the beats 2 to 5: one beat back, answer `false`. A small `sign-back` does the same. In beat 6 back leads to beat 5, from the ribbon on there is none.
+11. Without the 3D picture: lantern as in `Handshake.tsx`, `Drawn` 200 points for the keeper, `Portrait` 200 with `MistVeil` in front for beat 6. The frame of every beat is `OnStage` from `src/stage/index.ts`: these drawings go to `instead`,
+    which lets no touch in; what is touched (the `Pressable` of beat 1, the pieces of beat 6) goes to `children`.
+
+## Easy to get wrong
+- A guest who comes back to beat 2 keeps its player: `profile.update`, never a second `startGuest`
+- The flag ends the free choice of the age. Set it only at the door
+- No birthday, no "boy or girl", no "mum" or "dad": *your grown-up*. No e-mail, no permission, no note about an account
+- *Not today* is a normal button beside *Let's go*, not a small grey line
+- Changing the language must not change the beat or the choice: keep ids in the state, never words
+- `player.realm` is the first globe. Do not write `cozy-hollow` into the code, another edition may begin elsewhere
+- Beat 6 never calls `purify.*` and never says how good somebody was
+
+## Done when
+- [ ] Unit tests: `firstScreen` for nothing open, the welcome alone, globe and handshake open, signed in from inside, a screen of the grown-ups on top; `beatOf` for every flag; the rehearsal gives one soft and two plain charms for all three friends
+- [ ] e2e with `game.open({ as: 'new' })`: a `little` one at 15:00, a `kid` at 21:00 and an adult in Spanish play all seven beats without a word typed (ribbon with `drawRibbon` of `e2e/support/meet.ts` from T-033, the game with *That is enough* after 8 s); closed in beat 4, 5 and 7 and opened again; back to another age; *Not today*; *Let's go* ends at the handshake
+- [ ] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
+- [ ] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
+- [ ] `npm run check` is green

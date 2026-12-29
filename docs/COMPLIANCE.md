@@ -259,7 +259,7 @@ What is left: G5. **Look here again after every update of a library.**
 | Library | Brings along | How it is switched off |
 |---|---|---|
 | `@reactvision/react-viro` | Tells its maker the phone model and a random number each time a scene opens. Code for microphone and gallery | `telemetry: false`, honest texts. The build test refuses an app that pings |
-| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | No sound, both scanners out. On Android the code of a second phone needs an own reader; until then people type it |
+| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | No sound, both scanners out. The code of a second phone is read by our own reader (`src/services/scanner`), still to be tried on a real Android phone. Typing works too |
 | `expo-audio` | Microphone, playing in the background | Both off |
 | `expo-media-library` | Reading the whole gallery | Only saving. Read permissions are blocked |
 | `expo-notifications` | Google's push service and its reports | Both taken out of the app. Never add `google-services.json`. Reminders are made on the phone |
@@ -316,7 +316,7 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | # | Danger | What to do | Where | Before |
 |---|---|---|---|---|
 | **G2** | *Done.* **The live map opened too easily.** A guest who tapped the card "Grown-up" could switch it on. A guest child with an own phone code opened the grown-ups' area with its own face | Live map only with a family account and a confirmed email. The multiplication question whenever the profile is a child's, also for a guest | `packages/core/src/rules/profile.ts`, `apps/mobile/src/state/index.ts` (`isKid` looks only at the login) | A |
-| **G24** | *Built in the world store (`calm`); the screens `globe` and `encounter` have to use it.* **"Stand still to play"** Our charter and the notes for Apple and Google promise it | Check the speed before an encounter opens | `movement.playBelowKmh`, `packages/globe/src/walk` | A |
+| **G24** | *Built in the world store (`calm`), and the globe uses it. The screen `encounter` has to use it as well.* **"Stand still to play"** Our charter and the notes for Apple and Google promise it | Check the speed before an encounter opens | `movement.playBelowKmh`, `packages/globe/src/walk` | A |
 | **G26** | *Done.* **The live map started without a real map.** Then creatures stood on an invented meadow, and real feet followed them across real streets | Live map only when `region` is `ready` | `apps/mobile/src/state/world/store.ts`, `start` | A |
 | **G28** | **Creatures may stand right at the edge of water**, and ponds under 60 m² are not in the map at all. Small children run ahead | Keep 5 m distance (houses have such a margin already). Put small ponds on the map, too | `standable` in `packages/globe/src/map/ground.ts`, `SMALLEST.water` in `apps/server/src/atlas/osm/convert.ts` | A |
 | **G11** | **A dangerous place cannot be taken out of the game.** And a phone never loads the same map twice, so a corrected map does not arrive | [Quiet places](ROADMAP.md#5-under-the-hood). Phones ask for a newer map every day. A button "Not here" for grown-ups, on their own phone | `apps/server/src/atlas`, `apps/mobile/src/state/regions.ts` | B |
@@ -332,11 +332,11 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G5 | *Done:* the build test knows the two texts of [section 5.3](#53-a-reason-for-every-permission) and refuses them when a library puts in its own words, and it refuses Google's scanner. Missing: nobody has watched a real phone | Watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
 | G6 | The texts are in the app (`npm run legal`, `contracts/legal.ts`), and `nav.ts` has the screens `legal` and `credits`. The screens themselves are missing | Build them: notice (two versions), consent, terms, refunds, rules, first walk, credits with licences | `apps/mobile/src/features` | B. First walk: A |
 | G7 | Nobody can delete an account without the app: the server wants a proof of the app | Web form that sends a link, like "new password" | `routes/links.ts`, `routes/account.ts` | B |
-| G8 | "15 more minutes": the rules trust the app to ask the grown-up | Test that the question comes | Command `outing.extend`, screen `globe` | A |
+| G8 | *Done:* "15 more minutes" asks the grown-up before the rules hear of it, played by `e2e/globe.spec.ts` | - | `apps/mobile/src/features/globe/Edges.tsx` | - |
 | G9 | *Done:* the content check refuses an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | The pass: after L11 | `packages/content/src/validate.ts` | B |
 | G10 | No safety sentences when AR opens, no notice about Google's AR service | Words are ready: [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) | `packages/i18n/src/en/ar.ts` and `es`, screens `encounter`, `photo` | A |
 | G12 | No eclipse pause | [Safety concept, section 4](legal/SAFETY_CONCEPT.md#4-the-eclipses) | `packages/globe`, screen `globe` | 1 July 2027 |
-| G13 | No screen shows the credit for the map | Show `attribution` at the map and in "Credits" | `apps/mobile` | A |
+| G13 | *Done at the map:* the globe shows `attribution` whenever there is a map. Missing: the same in "Credits" | Show it there with its link | Screen `credits` | A |
 | G14 | No age signal, no answer when a parent takes the permission back in the store | One small plug-in, asked only where a law wants it | `apps/mobile`, `POST /v1/store/apple/notifications` | USA, Brazil |
 | G15 | The name of the family and of creatures is free text | Hint "no real names". Lists for children, as designed | Screens `family`, `creature` | B |
 | G16 | Quiet hours follow the clock. In winter it is dark at five. No word about heat, ice or storm | Now: sentence 5 of the [safety concept](legal/SAFETY_CONCEPT.md#6-sentences-for-the-app). Later: end the outing before sunset, computed on the phone | Screen `handshake`, `packages/globe` | A, and November 2027 |
@@ -347,7 +347,7 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G21 | No email "everything is deleted" | One more text. Apple asks for it | `services/farewell.ts` | B |
 | G22 | *Done.* Comments said that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | - | `api.ts`, `geo.ts`, `tile.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
 | G25 | *Done.* The handshake of two people was on at first only for ages 4 to 6 | Also for 7 to 9: [doctors](research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | `packages/core/src/player.ts` | A |
-| G27 | No sign for the child: "the live map is on", "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `family` | B |
+| G27 | *Done:* the sign "Live map" beside the metres of the walk. Missing: "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `family` | B |
 | G29 | *Done for purchases:* every one asks again. After one yes the grown-ups' door stays open for 5 minutes. A child who gets the phone back can go on to the store. [One yes, 15 open minutes](https://www.ftc.gov/news-events/news/press-releases/2014/01/apple-inc-will-provide-full-consumer-refunds-least-325-million-settle-ftc-complaint-it-charged-kids) was the case against a store in the USA | Close the door when somebody leaves the area: `closeParentArea()` | `apps/mobile/src/state/device.ts`, `payments.ts` | B |
 
 ## 9. Questions for the lawyer

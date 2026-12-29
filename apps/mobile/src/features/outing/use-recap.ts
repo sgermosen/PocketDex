@@ -1,7 +1,7 @@
 import type { Grant, Outing } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
 import { nav } from '../../nav/index.ts';
-import { useGame } from '../../state/index.ts';
+import { useGame, useWorld } from '../../state/index.ts';
 
 export interface Recap {
   outing: Outing;
@@ -17,6 +17,8 @@ export function useRecap(): Recap | null {
     // the screen may go to sleep and wake up again, the walk ends only once
     if (ended.current) return;
     ended.current = true;
+    // the last steps still belong to this walk
+    useWorld.getState().stop();
     const result = useGame.getState().run({ type: 'outing.end' });
     const end = result.ok ? result.events.find((event) => event.type === 'outing.ended') : undefined;
     if (end) setRecap({ outing: end.outing, grants: end.grants });

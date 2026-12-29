@@ -1,0 +1,69 @@
+---
+id: T-101
+title: Put the signed models into the server image, and notice when they are missing
+phase: 2
+tier: sonnet
+size: M
+area: ops
+status: open
+needs: [T-019]
+files: [.github/workflows/containers.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), docs/DEPLOYMENT.md, infra/README.md]
+verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
+parts: []
+---
+
+## Goal
+The app brings the first globe along. The other seven and all festivals are packs that our server hands out. **Today no published server has a single one:** the workflow that publishes the image builds it without models, and
+every check calls an empty shelf "well". A family that wakes its second globe in production would stand among eggs. After this task a version cannot be published without its models, and a server without them raises an alarm.
+
+## Read first
+- `.github/workflows/containers.yml`, job `publish`. `.github/workflows/assets.yml` (the last step uploads `asset-packs`)
+- `infra/docker/server.Dockerfile`: `ASSET_PUBLIC_KEY`, and `COPY --from=build /app/build/assets build/assets`
+- `apps/server/src/services/assets.ts` (comment at the top, `EMPTY`). `infra/smoke.mjs`: the check "list of models and pictures"
+- `docs/DEPLOYMENT.md` 3.5, 3.6 and 6.2. `infra/README.md`, "New version, and the way back"
+
+## What is there already
+- The Dockerfile takes `build/assets` along when it is there (`.dockerignore` lets it through), the server reads it from `ASSETS_DIR` (default `build/assets`, so `/app/build/assets`). **Only the files are missing, not a mechanism**
+- `assets.yml` has the input `environment`. With `stores` it signs with the secret `ASSET_SIGNING_KEY` and uploads `build/assets` as `asset-packs` (about 140 MB). Without the secret a key is made up for this one run
+- `build/assets/index.json` has `key` (public half, 32 bytes in base64), `manifest.json` = `{ payload, signature, keyId }`, `payload` = JSON of `AssetManifest { version, createdAt, packs: [{ id, bytes, files: [{ path, sha256, bytes }] }] }`.
+  Today 19 packs: `core` with the first globe, seven globes, eleven festivals. The twelfth festival has no model yet (T-092)
+- How to check an Ed25519 signature without a library: `CONTAINER`, `createPublicKey` and `verify` in `tools/bundle-assets.mjs`
+- `ASSET_PUBLIC_KEY` is a variable of the repository, so `publish` can read it. `release.yml` proves already that the app was built with the same key
+- An empty shelf answers `keyId: 'none'` and `packs: []` with status 200. `smoke.mjs` then prints "0 packs, 0 files" and ends with 0; `check.sh` never asks
+
+## Steps
+1. **`infra/packs.mjs`**, pure and without a library, because `smoke.mjs` has to run with nothing but Node:
+   ```js
+   /** What is wrong with the list of packs of a server. Empty = fine. `key`: ASSET_PUBLIC_KEY, 32 bytes in base64. */
+   export function packProblems(signed, key) // → string[]
+   ```
+   Sentences for: no packs at all ("the server has no models: families only see the first globe"), not signed, signed with another key (name `keyId`), a payload that cannot be read. `tools/test/packs.test.ts` makes a key pair with
+   `generateKeyPairSync('ed25519')` and shows each of the four, one changed letter in the payload, and a good list.
+2. **`smoke.mjs --packs KEY`**: the check "list of models and pictures" fails with these sentences. Without the option everything stays as it is, because staging and the rehearsal have no models. In the head of the file: one more example line.
+3. **`containers.yml`**
+   - new job `assets`: `if: startsWith(github.ref, 'refs/tags/v')`, `uses: ./.github/workflows/assets.yml`, `with: { environment: stores }`, `secrets: inherit`
+   - `publish`: `needs: [rehearse, assets]`. After the checkout: Node from `.nvmrc`, `actions/download-artifact` (same pinned version as in `release.yml`) with `name: asset-packs`, `path: build/assets`; then
+     `[ "$(jq -r .key build/assets/index.json)" = "$KEY" ]` with the same sentence as `release.yml` when it is not
+   - **Try it before it is public:** first `docker/build-push-action` with `load: true`, `platforms: linux/amd64`, `tags: mirabrilla-server` and the same `build-args`, then `docker compose -f infra/compose.test.yml up --detach --no-build --wait`,
+     `node infra/smoke.mjs http://localhost:8787 --register --packs "$KEY"`, `down`. Only then the step that pushes; it takes the layers from the cache
+4. **`check.sh`**, after `/healthz`: `curl … "$url/v1/assets/manifest"` must not contain `"keyId":"none"`, in production only: `problem "the server has no models: the image was built without them"`.
+5. **Documents.**
+   - `docs/DEPLOYMENT.md` 6.2: the workflow asks for your "yes", because it signs the models with the key of `stores`. If the environment only allows chosen branches, add the tags `v*` there. 6.3: the smoke test with `--packs` and the key.
+     3.6: the comment in `assets.yml` points here, so say in one sentence that the packs travel inside the image
+   - `infra/README.md`, "way back": **an older version also brings the older list of packs, and every phone that has seen the newer one refuses it** (`NEWEST` in `apps/mobile/src/services/assets/service.ts`; that is on purpose, nobody shall
+     bring old files back). Phones keep what they have, new globes wait. So after a way back the repaired version should follow within days. New row in "Alarms" and in "When something is wrong" ("Eggs instead of creatures")
+6. Try it: push a tag `v0.0.1-packs` on a copy of the repository or ask the owner for it. Write the number of the run into your page of the journal, and delete the package version afterwards.
+
+## Easy to get wrong
+- **Decided: the packs travel inside the image**, not in a volume and not from another host. One version is one thing to publish, to sign and to bring back; the Dockerfile was made for it. A CDN stays the fourth step of "More players"
+- The job `rehearse` stays without models: it runs on every push, and one hour of models would make it useless
+- Path filters do not hold for tags, so `publish` also runs when only a recipe has changed. Good: a repaired model needs a new image
+- `secrets: inherit` gives the key only to the job with the environment. Never print `index.json` or the environment
+- While a new version starts, one server has the new list and the other one the old files. The app gets a 404, ends the round and tries again later: no code needed
+- Until T-019 is done, `npm run assets` ends with an error and so does this workflow. That is right: never add `|| true`. Creatures that are not drawn yet (T-090 to T-092) do not stop it; `release.yml` refuses an app without them
+
+## Done when
+- [ ] The test shows all kinds of bad lists, and `node infra/smoke.mjs http://localhost:8787 --packs …` fails against `npm run dev:server` with an empty `ASSETS_DIR`
+- [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`
+- [ ] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
+- [ ] `npm run check` is green

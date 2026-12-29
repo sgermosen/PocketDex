@@ -1,0 +1,82 @@
+---
+id: T-086
+title: Give the console the real live settings, numbers, downloads and health
+phase: 1
+tier: sonnet
+size: M
+area: admin
+status: open
+needs: [T-084]
+files: [packages/content/src/live-check.ts (new), packages/content/src/index.ts, packages/content/test/live-check.test.ts (new), packages/core/src/balance.ts, apps/admin/src/live/check.ts, apps/admin/src/live/config.ts, apps/admin/src/live/diff.ts, apps/admin/test/fake/handlers.ts, apps/server/src/services/live.ts, apps/server/src/services/live-schema.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/numbers.ts (new), apps/server/src/services/index.ts, apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/services/outbox.ts, apps/server/src/routes/console-game.ts (new), apps/server/src/routes/public.ts, apps/server/src/routes/index.ts, apps/server/test/console/game.test.ts (new), apps/server/test/live.test.ts, apps/server/test/jobs.test.ts, apps/server/README.md, apps/admin/README.md]
+verify: npx vitest run --project content live-check && npx vitest run --project server console/ live jobs public && npx vitest run --project admin
+parts: [routes/GET /admin/api/live, routes/PUT /admin/api/live, routes/GET /admin/api/metrics, routes/GET /admin/api/assets, routes/GET /admin/api/health]
+---
+
+## Goal
+An editor plans a festival, everybody on the team sees how the game is doing, and whoever looks after the server sees at once when something stands still. The pages are finished. The server has all the data, but no routes for them, a weaker check of live settings than the page, and a health report that does not notice when a job has stopped.
+
+## Read first
+- `apps/admin/src/live/check.ts` and its test `apps/admin/test/check.test.ts`: the rules that only the page knows today
+- `apps/server/src/services/live.ts` (`check`, `save`), `apps/server/src/jobs/runner.ts` (`status`), `apps/server/src/jobs/metrics.ts`, `apps/server/src/services/assets.ts` (`open`)
+- `AdminMetrics` in `packages/core/src/api.ts`, `apps/admin/src/pages/overview/numbers.ts` and `overview/texts.ts`: what the numbers are called on the page
+- `routes/console-team.ts` of T-084: how a route of the console looks
+
+## What is there already
+- From T-084: `services.staff.guard` for `access` (session `{ id, staffId, email, role }`, the role comes from `ADMIN_ACCESS`), limits by `session`, `services.audit.write(db, { staff }, action, target?, detail?)`, `colleague(world, role)` for tests, `access.test.ts` that finds your routes by itself
+- `services.live`: `config`, `content`, `version`, `check(config)`, `save(config, savedBy)`. `save` refuses with `invalid` and `{ problems }`, or with `conflict` when somebody was quicker, tells all processes and all phones, and keeps every version in `live_config`
+- `LiveStore.check` only builds the content and calls `validateContent`. **Not noticed today:** a multiplier of 9 (core then quietly makes a 4 of it), a festival without days, a bonus of 50, a festival with a share of wild creatures but no creature (nobody would appear anywhere), a globe whose creatures are all switched off, an announcement of any length
+- `metrics_days`: one row a day, written every ten minutes for the days from tomorrow to eight days ago, for ever. `player_days`: each player and day, 90 days. `db.query` gives `BIGINT` and `NUMERIC` as numbers and `DATE` as `'YYYY-MM-DD'`. `utcDay`, `addDays` in `lib/clock.ts`
+- `(await services.assets.open()).manifest`: the list of downloads, read again when a build has replaced it. The page compares it with the signed one of `GET /v1/assets/manifest`
+- `services.jobs.status()`: reads the table `jobs`. `config.integrity.mode`, `config.store.providers`, `config.version`
+
+## Steps
+1. **One check for both sides.** Move `checkDraft` with everything that it needs from `apps/admin/src/live/` to `packages/content/src/live-check.ts` and export it from `packages/content/src/index.ts`: `checkLive(live, raw, now)` → `{ errors, warnings }` (type `LiveCheck`), `contentWithDraft`, `festivalsOf`, `offersOf`, `newProblems`, `windowProblem`, `isDay`, `isMonthDay`, `MULTIPLIER_NAMES`,
+   `MULTIPLIER_LIMITS`, `BONUS_LIMITS`, `ANNOUNCEMENT_LIMITS`. The numbers of the first two limits go into `BALANCE.live` (`min`, `max` stay as they are). The package cannot use `plural` and `globeName` of the console: write these two lines plainly, the messages stay letter by letter. In the console `check.ts`, `config.ts` and `diff.ts` hand the moved names on (`export { checkLive as checkDraft, … } from '@game/content'`),
+   so no page changes, and `check.test.ts` stays as it is. The pretend server calls `checkLive` instead of its `liveProblems`.
+2. **Three new rules for `offers`**, for both sides, each with a test in `live-check.test.ts`:
+   - an offer for buttons never contains `pass`, `creature` or `meet`: error. Otherwise one colleague alone could give everybody what T-085 lets only two people give together
+   - every price is a whole number above 0, and a shipped offer for money keeps its shipped price: error "has another price than in the stores". The monthly limit of a family counts with our price, the store takes its own
+   - a new offer for money: warning "has to exist in both stores first"
+3. **The server uses it.** `LiveStore.check(config)` → `checkLive(config, rawContent, clock.now())`, errors first, inside the `try` that is there today (a wrong form throws). `save(config, savedBy, also?: (t: Tx, version: number) => Promise<void>)`: `also` runs in the transaction after the `INSERT`. The two parameters of today stay, many tests use them.
+4. **The form**, `liveSchema` in `services/live-schema.ts`, `satisfies z.ZodType<LiveConfig>`: strict objects everywhere, so that a field from a newer console is refused and not lost; at most 60 festivals with 40 quests each, 200 offers, 20 announcements, 600 ids in each list, 100 switches with names like in `AddSwitch` (`/^[a-z][A-Za-z0-9]{2,40}$/`); texts at most 500 characters (the check
+   knows the real lengths and says them in words); colours `#rrggbb`. `Grant` comes from `grantSchema` in `services/grant-schema.ts`, which T-085 needs too: whoever comes first writes it (`z.discriminatedUnion('type', …)` of strict objects). The usual limit of 256 KB for a body is enough.
+5. **The routes**, area `consoleGameRoutes` in `routes/console-game.ts`, one line in `AREAS`:
+
+   | Route | Answers | Says no |
+   |---|---|---|
+   | `GET live` | `live.config` | - |
+   | `PUT live`, 30 an hour | what `save` returns. `savedBy` = `staffId`, never an address. In `also`: log `live.publish { version }`, target `live` | `invalid` with `problems`, `conflict` |
+   | `GET metrics[?days]` | step 6 | `invalid`: `days` is a whole number from 1 to 400, 30 without it |
+   | `GET assets` | the list | - |
+   | `GET health` | step 7 | - |
+6. **Numbers**, `AdminNumbers` in `services/numbers.ts` (field `numbers`), `of(days)`:
+   - `days`: the last ones up to today (UTC), oldest first, without a gap (a missing day has zeros). **Not** tomorrow, although there is a row, and nothing before the first day on which anybody played or joined: the page takes "there are twice as many days" as "old enough to compare". `kilometres` with one digit behind the point
+   - `totals`: `players` and `families` are counted now; `kilometres`, `purified`, `revenueCents` are the sums of all rows of `metrics_days`, so they never fall when a family leaves
+   - `playedTogetherShare`: of all families that played on one of the last seven days (today is one of them), the part in which a grown-up and a child played **on the same day**, from `player_days` and `players`. Nobody played → 0
+   - `topSpecies`: the ten highest sums of `species` over all rows. `rarity`: the same sums by the rarity of the creature, every rarity is there, also with 0. Ids that this version does not know are left out
+7. **Health.** The question to the database in `GET /healthz` becomes a small function that both routes use. `jobs.status()` changes:
+   - only jobs that this process knows (`this.jobs`): today a job that got a new name stays on the page for ever
+   - a job is late when its last run is longer ago than `everyMs` plus 15 minutes (longer than the lease of a process that died) and nobody holds the lease: `ok: false`, detail `Is late: should run every 10 minutes`. A job without a run is "has not run yet", and late 15 minutes after the start of this process
+   - the job `mail` always says "fine" today, even when the mail server refuses everything for a day, because `outbox.flush()` keeps its errors to itself. Give `Outbox` a `waiting()` → `{ count, since }` of mails with two or more attempts; when the oldest waits for more than 30 minutes, the job fails with `3 mails are waiting, the oldest for 2 hours`. No address, no error text of the mail server
+8. **Tests** in `console/game.test.ts`:
+   - what `GET` answers can always be sent back by `PUT`: shipped, after a change, and after a version in the table that lacks a newer field; version + 1, one line in the log, `saved_by` is an id
+   - each mistake from "Not noticed today" → 400 with its problem, no new version, nothing in the log; an unknown field, a switch that is no yes or no → 400
+   - two editors at the same moment: one 200, one 409, **one** line in the log
+   - numbers with two families and four players on chosen days: gap, first day, tomorrow, different days for the two of a family, one family that is deleted afterwards
+   - health: a job that is late, one that is not known, mails that wait (a mail server that refuses: `new Outbox(base, { send })`, see "mail" in `test/jobs.test.ts`)
+   - `assets` shows the same version as the public list
+9. **Documents.** `apps/admin/README.md`: where the check lives now. `apps/server/README.md`: `save` with `also`, `AdminNumbers`, what "late" means.
+
+## Easy to get wrong
+- `this.use(next)` only after the commit, as today: otherwise this process plays with settings that nobody else has
+- Everything in the live settings is public (`GET /v1/live` needs no session): no names, no addresses, no plans that nobody should know yet
+- A festival that is switched off still owes its rewards, so the check looks at it as well (`contentWithDraft`, not `contentWith`)
+- `check.test.ts` compares whole sentences. If you have to change one, you have moved something wrongly
+- `test/live.test.ts` sends an object in place of the list of offers and expects a problem, not a crash
+- No number about one family and no names on this page: it is open for the lowest role
+
+## Done when
+- [ ] The pages Overview, Live and Assets work in `npm run dev`; a festival that starts today is in the app within a minute
+- [ ] All mistakes are refused by the server with the same words that the page shows
+- [ ] The tests are green on both databases (`TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
+- [ ] `npm run check` is green and the five routes are gone from `npm run status -- --details`

@@ -7,7 +7,7 @@
  *   t(`common.element.${species.element}`)        dynamic keys stay typed
  *   t.distance(1250)  t.minutes(25)  t.price(499, 'EUR')  t.date('2026-12-24')
  *
- * A new text: add it to src/en/<area>.ts and src/es/<area>.ts. The index files never change.
+ * A new text: add it to src/en/<area>.ts and src/es/<area>.ts. A new area also needs a line in both index files.
  * Words we use and words we never write: docs/STORY_BIBLE.md, section 3.
  */
 export type { DateStyle, Formats } from './format.ts';

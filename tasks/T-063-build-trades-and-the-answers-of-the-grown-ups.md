@@ -1,0 +1,76 @@
+---
+id: T-063
+title: Build trades and the answers of the grown-ups
+phase: 1
+tier: sonnet
+size: L
+area: app
+status: open
+needs: [T-021, T-064, T-081]
+files: [apps/mobile/src/features/trades/index.ts (new), apps/mobile/src/features/trades/TradesScreen.tsx (new), apps/mobile/src/features/trades/TradeTable.tsx (new), apps/mobile/src/features/trades/ChooseFriend.tsx (new), apps/mobile/src/features/trades/ApprovalsScreen.tsx (new), apps/mobile/src/features/trades/trades.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/trade.ts, packages/i18n/src/es/trade.ts, packages/i18n/src/en/approvals.ts (new), packages/i18n/src/es/approvals.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/trades.test.ts (new), e2e/support/family.ts, e2e/trades.spec.ts (new)]
+verify: npx vitest run --project mobile features/trades && npm run e2e -- trades
+parts: [screens/trades, screens/approvals, texts/trade]
+---
+
+## Goal
+`trades`: two people lay a Brumigo each on the table, look at each other and nod. Nobody can be hurried, tricked or surprised, and a Brumigo that is loved cannot be lost by a wrong touch. `approvals`: the grown-up
+sees who asks for what and with whom, and says yes or no. Both are the two sides of one promise: *trades make both happy, and a no is fine.*
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/UX_BLUEPRINT.md` sections 10 and 11, `docs/legal/RELEASE_CHECKLIST.md` 6.5, `docs/SECURITY.md` section 6.
+- `tasks/T-081-*.md` and its code in `apps/server/src/routes/`: that code decides who has to approve what.
+- `packages/core/src/api.ts`: `TradeInfo`, `ApprovalInfo`. `packages/core/src/creature.ts`: `canTrade`. `packages/core/src/rules/system.ts`: `sysTrade`.
+
+## What is there already
+- `GET /v1/trades` → `TradeInfo[]`: `{ id, from: { playerId, nickname, offer, confirmed }, to: { playerId, nickname, offer: ... | null, confirmed }, wants?, status, createdAt, expiresAt }`. `offer` is `{ uid, speciesId, level, prismatic, size, metRealm }`, never a
+  name that a child typed. `status`: `open` (only `from` has shown somebody), `answered` (both lie on the table), `waitingParent`, `done`, `cancelled`, `expired`.
+- `POST /v1/trades { to, giveUid, wants? }`, `POST /v1/trades/:id/answer { giveUid }`, `POST /v1/trades/:id/confirm { getUid }` (the `uid` that lies on the other side **on this
+  screen**; another one there by now: `conflict`), `DELETE /v1/trades/:id` (either side, at any time before `done`). All through `useGame.getState().onServer(...)`. Five a day (`dailyCap`), five open offers (`busy`), `notReady` = not possible with this person right now, and nobody
+  tells why. A trade can come back as `cancelled` from any call, because something has changed meanwhile: that is no error.
+- With a child in the trade a grown-up of its family always has to agree, also when the other side is its own mother. Who trades as a grown-up needs no approval.
+- `canTrade(player, creature)`: not the first friend, no favourite, nobody from the team, not the buddy, and nobody who was found before the family had an account (`bound`).
+- What arrives: the same species, size and colours. **Without its name, with one heart at most, and its level is cut to what the new keeper can lead.** The page in the album stays with both.
+- `player.safety.trading`: `family` (default for children), `approved` (also friends whom a grown-up has approved) or `off`.
+- `useFriends()`, `peopleOf(family, me, friends)`, `<PeoplePicker>`, `problemText` (T-064). `useSession((s) => s.approvals)`, `refresh()`. Approvals are only loaded on the phone of a grown-up.
+- `ApprovalInfo { id, kind: 'friend' | 'trade' | 'purchase', kid: { playerId, nickname }, title, detail, createdAt, other?: { playerId, nickname, avatar }, trade?: { give, get } }` (both `OfferedCreature`, seen from the child), `POST /v1/approvals/:id { approve }`. Nothing makes a
+  `purchase` (T-065).
+- Notices `{ t: 'notify', topic: 'trade' }`, `'approval'`. After them the app fetches the player and the approvals by itself, **without game events**. Sound `trade-done`. `playFx('confetti')`. Icons `trade`, `approvals`, `thumbs`.
+
+`GET /v1/trades` also gives what ended during the last seven days. A declined approval ends the trade as `cancelled`. `other` and `trade` are new with T-080 and T-081: a grown-up has to see both Brumigos and not only read a sentence.
+
+## Steps
+1. `trades: { component: TradesScreen, presentation: 'full' }`, `approvals: { component: ApprovalsScreen, presentation: 'full', grownUp: true }`.
+2. **`trades.ts`**, pure: `myTurn(trade, me)` → `show | answer | nod | wait | grownUp | over`; `lights(trade)` → four times `on | now | off`; `partners(safety, people)` → whom I may choose (`off` nobody, `family` the family, `approved` all);
+   `offers(player)` → my own ones with `canTrade`, by species and level; `sortTrades(trades, me)` → my turn, running, ended.
+3. **TradesScreen**: *Trade* (big step), running trades as cards with both medallions and the one line of what comes next, ended ones quietly below. `params.id` opens a trade at once. While one is open and in front: `GET /v1/trades` every five seconds and at once after
+   the notice `trade`.
+4. **Start**: `PeoplePicker` → `ChooseFriend` (grid of `Portrait` 96 with name, `FlatList`, *"Your team, your buddy, favourites and your first friend always stay."*) → *Show it to {name}*. No field for a wish: a wish is a small push. When a trade carries `wants`, show its portrait with
+   *"{name} would like {species}."*
+5. **TradeTable**: two open hands, the own one below. Both Brumigos have the same size; below them only the name of the species and *Level {n}* as a plain fact. Above, four lights with a picture and a word: *Show, Answer, Both nod, Grown-up nods*. One big step depending on `myTurn`:
+   *Choose somebody* (answer) · *Nod* (after the honest sentence *"It will not know its name any more and gets to know you from the start. Your page in the album stays."*) · otherwise a patient sentence without a button. **Always there, with the same size as the
+   big step: *Not this time*** (`DELETE`), without a reason and without "are you sure".
+6. `expiresAt` is a day: *"Lies on the table until {day}."* with `t.date(expiresAt, 'long')`. Never hours, never a bar that runs down. Expired: *"The trade has gone to sleep. Nobody has lost anything."*
+7. **Done while it is in front**: the Brumigos hop over, `trade-done`, confetti, *"{species} moves in with you."*, button *Look at it* → `creature { uid }` (the one with `origin === 'trade'` that was not there before). Done in the meantime: a line in the list, no
+   celebration afterwards.
+8. `safety.trading === 'off'`: `EmptyState`, *"Trading is switched off. A grown-up can change it in the rules."* `family` and no one else at the table: the same with *"Trades with friends outside the family: a grown-up can allow them."* Guest: the envelope → `account`.
+9. **ApprovalsScreen**: one card per question, oldest first: medallion of the child, sentence from `approvals.<kind>` (never `title` from the server as the only words), medallion of the other one, for a trade both portraits with level. Friend: *"Only say yes when you know this
+   family."* Two buttons of the same size, *Yes* and *No*. After a no: *"Tell {kid} why. It sounds better from you."* Then `refresh()`.
+10. Already answered by the other grown-up (`notFound`, `conflict`): *"Somebody has already answered."* and `refresh()`. Nothing there: *"No question is waiting. When a child asks for something, it is here."* On the phone of a child: *"This works on the phone of a grown-up."*
+11. A Brumigo that may be traded, for the tests: friends of a guest never may. Add `befriendOnServer(game)` to `e2e/support/family.ts`: on a phone with an account in the real time run `outing.start { together: true }`, `item.use { item: 'cloud-ride' }` (everybody gets one a week for free),
+    then play the encounter with the new entry of `player.personal` as `befriend` in `apps/mobile/src/debug/controls.ts` does, then `creature.team { uids: [] }` (a new friend sits down in the team by itself, and nobody from the team can be traded), then `syncNow()`.
+12. e2e: a child and a grown-up of one family trade, with approval; the other side says no; taken back; expired and off (state written into the store); two questions for the grown-up, one yes, one no. Pictures of all lights.
+
+## Easy to get wrong
+- `getUid` is taken from what is drawn, never from a newer answer that nobody has looked at yet. `conflict`: load again, the light *Both nod* is off, *"Look, there is somebody else on the table now."*
+- While a call runs, every button is `busy`, and an unclear answer is followed by `GET /v1/trades`, not by a second try.
+- Three refusals need own words, the shared ones mean something else: `busy` *"Five offers are on the table already. Take one back first."* · `notReady` *"That is not possible with {name} right now."* · `dailyCap` *"Five trades are enough for one day."*
+- No rarity, no stars, no "good trade", no comparison. Somebody with less loses nothing by saying no.
+- No note and no badge says that somebody waits for a child. The list tells it when it is opened.
+- An approval is not a formality: the card shows everything that the grown-up needs, there is no *Yes to all*.
+- An unknown species (newer content): `Portrait look="shape"`, and nodding sleeps until the content has arrived.
+
+## Done when
+- [ ] Two phones trade from the first touch to the arrival, and every light was seen on both.
+- [ ] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
+- [ ] *Not this time* can be reached in every state before `done`.
+- [ ] All states were looked at in both languages; `npm run check` is green.

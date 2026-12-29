@@ -6,7 +6,7 @@ What every screen is for, what it shows and how it feels. Names in `code` are sc
 ## 1. Rules for every screen
 
 1. **One screen, one question.** The child always sees one big next step (at least 72 dp high, bottom centre, reachable with a thumb).
-2. **Pictures first.** A child who cannot read finishes every flow. Text is short, set in 17 pt or more, and can be read aloud.
+2. **Pictures first.** A child who cannot read finishes every flow. Text is short, set in 17 pt or more (captions under pictures: 15), and can be read aloud.
 3. **The world stays visible.** The 3D stage is the background of almost everything; panels are toys lying on it, never full grey pages.
 4. **Everything answers.** Each touch: movement within 50 ms, a sound, a tiny haptic. Celebrations last 0.6 to 2 s and can be tapped away.
 5. **Two people hold one phone.** When a step is nicer together there is a *second* place to touch, and a quiet line for the grown-up in a
@@ -22,7 +22,7 @@ What every screen is for, what it shows and how it feels. Names in `code` are sc
 welcome ──► globe ◄──────────────► tabs: garden · album · [globe] · saga · family
               │                                              (big round globe in the middle)
               ├─ handshake ─► walking ─► encounter ─► true colours ─► globe
-              ├─ quests (sheet) · festival · bag (sheet) · story
+              ├─ ways (sheet) · quests (sheet) · festival · bag (sheet) · story
               └─ campfire ─► "Home" ─► good-night screen
 
 garden ─► creature ─► glowUp · photo      saga ─► stage ─► match / coop      family ─► friends · trades · gifts · parents
@@ -51,7 +51,7 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 - **Top left:** keeper medallion with level ring. **Top right:** Light (lantern that fills) and buttons. Nothing else.
 - **Right edge:** quests (scroll with a ribbon), festival (only while there is one), bag.
 - **Outing ribbon** under the top row: a little sun moves from left to right, with the metres of today's walk. No countdown digits.
-- **Creatures** peek out within 60 m; a name bubble shows only "?" and its feeling. Within reach (45 m, or anywhere for personal ones) it waves, and a big
+- **Creatures** peek out within 85 m. Nobody says yet how they feel: that is the first question of the meeting. Within reach (45 m, or anywhere for personal ones) it waves, and a big
   round **Say hello** button appears. The game asks to stand still first when the phone is moving.
 - **Wells** glow when they are awake. Touch: the bucket comes up, things fly into the bag.
 - **Modes** (small button at the keeper): walk with steps, walk with position (grown-ups), stroll from the sofa. Each with one honest sentence.
@@ -103,7 +103,7 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 
 - `saga`: on top a shelf with eight snow globes (locked ones sleep under cloth), below the path of the current one with 12 stops in its scenery. Only the next three
   stops are visible, the rest lies in Mist. Stars are sewing buttons.
-- `stage`: a postcard with the goals as pictures and progress, bonus goals, reward, story lines, and **Let's go** (back to the globe) or **Cheer-Off**.
+- `stage`: a postcard with the goals as pictures and progress, bonus goals, reward, story lines, and **Let's go** (to the place of the first open goal: globe or garden) or **Cheer-Off**.
 - `match`: see [GAME_DESIGN section 10](GAME_DESIGN.md#10-cheer-offs). Own team in front left, guest at the back right. Three toys: Cheer, Special, more (swap, snack). A closing ring
   asks for the tap; a paper fan shows how much the wind was hugged. A tired guest sits down with a smile. Defeat: *"They are not tired yet. Snoozle would love to help."*
 - `coop`: a table with four chairs. Host shows a code of four pictures plus letters. Everybody picks three friends and says **Ready**. Only the host starts.
@@ -115,7 +115,7 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
   A guest sees the table with empty chairs and an envelope for the grown-up.
 - `gifts`: choose somebody, one picture message, one treat. Opening: a paper parcel that must be shaken twice.
 - `trades`: two hands with a creature each. Both see the same screen. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
-- `friends`: code of six characters, picture of who asks, waiting for the grown-ups. No search, no list of strangers.
+- `friends`: code of eight characters, picture of who asks, waiting for the grown-ups. No search, no list of strangers.
 - `festival`: a poster with its little story, a path of five tasks, its four creatures, the dates and *"Comes back every year"*.
 - `quests`: three that wait, one for two, the button card with its three stitches, the family one. A small arrow swaps one that does not fit. Done ones ring like a small bell. No clock and no word like "today".
 
@@ -137,7 +137,7 @@ Opened by the teacup in the corner of `family` and `settings`; asks for face, fi
 
 | State | What we show |
 |---|---|
-| No network | Nothing, as long as nothing needs it. Otherwise: *"The postman is asleep. We keep it and send it later."* |
+| No network | Nothing: what we do in the game waits in the phone and goes out later. Only what needs an answer from the server (gift, trade, account) says so: *"The postman is asleep"*, and **Try again** |
 | No position | *"I cannot feel where we are. Shall we walk with steps?"* + one button |
 | Creature pack missing | Silver-blue shape and a small ribbon that fills while it loads |
 | Something went wrong | Wick with a bandage: *"I tripped. Again?"* + a code for the grown-up |

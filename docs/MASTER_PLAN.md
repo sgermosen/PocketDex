@@ -24,7 +24,7 @@ end at the campfire ([ENGAGEMENT.md](ENGAGEMENT.md)).
 1. **Globes (worlds).** Eight different worlds are laid over the same streets, one active at a time. Each has 12 stages, 40 creatures, a guardian,
    a legend, its own rule, music and look. New ones are added as data.
 2. **Encounter.** Feel → soothe → ribbon → true colours. No throwing, no luck; the weakness is what it *needs*.
-3. **Friendship.** Hearts, levels, Glow-Up (evolution: 56 families with two, 60 with one, 72 creatures with none), garden, buddy.
+3. **Friendship.** Hearts, levels, Glow-Up (evolution: 56 families with two, 60 with one, 80 creatures with none), garden, buddy.
 4. **Together.** Handshake, duet ribbon, family quests, family Cheer-Offs on up to four phones, gifts, trades with a grown-up's yes.
 5. **The year.** Twelve festivals with 48 creatures that only come then, and come back every year.
 
@@ -90,13 +90,13 @@ Counted by `npm run status -- --write` from the contracts and the code. Without 
 <!-- status:start -->
 | Part | There | Planned | |
 |---|---|---|---|
-| Screens of the app | 0 | 37 | 0 % |
-| Text files of the screens (English, then Spanish) | 2 | 25 | 8 % |
+| Screens of the app | 4 | 38 | 10 % |
+| Text files of the screens (English, then Spanish) | 4 | 25 | 16 % |
 | 3D scenes | 7 | 8 | 87 % |
 | Views in the real room (AR) | 0 | 3 | 0 % |
 | Routes of the server | 36 | 76 | 47 % |
 | Live line for family parties | 0 | 1 | 0 % |
 | 3D recipes of the creatures | 304 | 368 | 82 % |
 | 3D recipes of the scenery | 22 | 64 | 34 % |
-| Tasks | 0 | 14 | 0 in work |
+| Tasks | 4 | 91 | 0 in work |
 <!-- status:end -->

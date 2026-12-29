@@ -1,0 +1,78 @@
+---
+id: T-042
+title: Build the garden as a living 3D scene
+phase: 1
+tier: opus
+size: L
+area: app
+status: open
+needs: [T-021]
+files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/test/stage/garden.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
+verify: npx vitest run --project mobile stage/garden && npm run e2e -- stage -g garden
+parts: [scenes/garden]
+---
+
+## Goal
+A meadow where everybody lives who was ever helped. Whoever opens it should smile before touching anything: friends walk about, nap, visit each other; dream pots grow in front; behind them stand Nana's stall, a coat
+stand and the photo spot. The scene only shows and tells what was touched. All buttons and texts belong to the screen (T-043), which can be built at the same time.
+
+## Read first
+- `apps/mobile/src/stage/scenes/CampfireScene.tsx` and `camp-ring.ts`: the closest relative of this scene (own furniture, `ideas` of the friends, places in a pure module). Then `GlowupScene.tsx` (timeline, ramps)
+- `apps/mobile/src/contracts/stage.ts`; `apps/mobile/src/stage/Root.tsx`: `StageSet`; `apps/mobile/src/stage/quality.ts`; `apps/mobile/src/stage/targets.ts`; `apps/mobile/src/stage/scenes/use-shot.ts`
+- `apps/mobile/src/stage/clay/kit.ts` from `Modeller` on, and `clay/camp.ts` as example for furniture made of clay
+
+## What is there already
+- Contract: `{ kind: 'garden'; focus?: string }`, and `StageTap` with `{ on: 'pot'; id: number }`, `{ on: 'creature'; key }`, `{ on: 'ground'; pos }`. `Root.tsx` has no `case 'garden'` yet and shows nothing
+- **Reading the player:** scenes may use `useGame` (`CampfireScene` does): `creatures` {uid: `{ speciesId, prismatic, size, metAt, favourite?, origin }`}, `team`, `buddy`, `realm`, and `pots: { id, seed: null | { walked, meters, … } }[]`
+  (one to four; ready when `walked >= meters`). Never write anything
+- `Figure { creature, height, at: { x, z, yaw }, from?, speed?, clip?, waits?, tap? }` walks to a new `at`, hops when touched and reports `{ on: 'creature', key }` by itself. `castMember(key)?.pilot.go({ x, z, yaw })` sends it somewhere
+  without React, `.actor()` has `once(clip)`, `hop()`, `set(clip)`, `trick(id)`, `hearts()`. Height = `0.62 * stageHeight(creature)`. While a model is missing an egg stands there, and `Creature.tsx` loads the pack
+- `Thing { id, at, yaw, height }` places a model of the core pack: `dream-pot-empty`, `dream-pot-sprout`, `dream-pot-bloom` (heights 0.61, 0.80, 1.10 give the same pot of 0.62 m), `coat-stand` (1.75), `garden-lamp`, `garden-fence`,
+  `garden-bench`, `picnic-basket`, `signpost`. All are built and on every phone; front = towards the viewer at `yaw: 0`
+- `useTarget(() => ({ at, radius, tap, onTap }))` makes something touchable, `useGround((at) => tap)` the bare ground. A finger is never smaller than 22 points
+- `Weather`, `miniature(theme, name, { dim, clear })`, `Island { theme, id, shape: { radius, flat }, horizon }`, `Scenery { realm, layout: 'garden' }` (nine things 6.6 to 8 m away, the front stays free), `Air`, `GroundRing`, `burst({ recipe: POOF, at,
+  height })`, `useShot`, `useFit`, `rig.allow(limits)`, `useQuality()`, `useCalm()`, `createSpring`, `createRamp`, `seeded(text)`. `bunting(from, to, colours)` and `lightString(...)` in `clay/camp.ts`
+- The director closes the curtain only for another `kind`: a new `focus`, a new friend or a watered pot changes inside the open scene
+
+## Steps
+1. **Contract:** `| { on: 'door'; to: 'shop' | 'wardrobe' | 'photo' }` in `StageTap`, if T-043 has not added it yet, and the comment of `focus`: *uid of a friend, or `pot-<id>`: the camera goes there*. `case 'garden'` in `Root.tsx`.
+2. **`garden-places.ts`**, pure, in metres (x right, z towards the viewer). These numbers were calculated with the camera of step 5 for all four sizes of `e2e/support/game.ts`, but nobody has seen them as a picture yet. Look first, then move them:
+   - Pots: `z = 1.7`, `x = i - (n - 1) / 2` for `n` pots, so that one to four stand in the middle
+   - 25 spots for friends, `z: x…` → `0.55: 0, ±0.95, ±1.85` · `-0.3: ±0.48, ±1.42` · `-1.1: 0, ±0.95, ±1.9` · `-1.9: ±0.48, ±1.42, ±2.3` · `-2.65: 0, ±0.95, ±1.95`, each with a small turn of its own towards the middle
+   - Doors behind everybody: stall `[-1.35, 0, -3.5]` (about 2 m tall), coat stand `[0.45, 0, -3.9]`, photo spot `[1.75, 0, -3.2]` (1.6 m)
+   - `placesFor(uids: readonly string[]): Map<string, Pose2>`: first wish `hash32('garden', uid) % 25`, the next free one when it is taken, in the given order. A friend keeps its place when others come or go
+3. **`garden-guests.ts`**, pure: `guestsOf(player, count, day, focus?)` → uids: the focused one, buddy, team, favourites, the three newest, then the rest by `hash32(day, uid)`. So with many friends everybody has a turn, another one each
+   day. `count = quality.lively` (25, 14 or 7), never more than the 25 spots. `day` = `dayKey({ now, tz })` with `services.clock`. Sort the result by `metAt` before `placesFor`, so that a new day moves as few as possible.
+4. **`clay/garden.ts`**: `stall(main, trim)`: counter of wood, striped awning, jar with buttons, a big sewing button as sign; `photoSpot(main)`: a wooden frame on two posts with a bunting, wide enough for three friends. Round, soft, at most 4,000
+   triangles each. The wardrobe is `coat-stand`. Use the accent of the globe and put it into the `name` of `Made`, because the name stands for the content.
+5. **Camera:** `useShot({ target: [0, 0.35, -0.75], yaw: 0, pitch: 24, distance: useFit(4.6, 5.2, 42, 0.96), fov: 42 }, { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15] })`. With `focus`: target = its place at two thirds of its height, pitch 12,
+   `useFit(2, 1.7, 42, 0.8)`, and `rig.allow` again with narrower limits. No panning: drag turns, pinch comes closer. Fog begins behind the doors: `clear` = distance + 5.
+6. **Light** by `daypart` of the real clock, asked again every minute: dawn and day as they are, `dusk` dim 0.35 with the lamps on, `night` dim 0.8 with stars, `Air kind="fireflies"` and most friends asleep. Friends with `daypart: 'night'` in their
+   species do it the other way round: awake at night, naps by day. `Island` `{ radius: 10, flat: 6 }`, `Scenery` of `player.realm`, two `garden-lamp`s and a low `garden-fence` between the doors.
+7. **Life**, one loop as in `CampfireScene`: every 1.2 to 3 s one of them has an idea: hop, `happy`, `wave`, look at a neighbour (`talk` for both), nap for 20 s, stroll to a free spot nearby and stay there. At most three walk at once, nobody through
+   a pot, nobody to a place that is wanted. The buddy comes to the front now and then. Calm mode: nobody walks or hops by itself, they breathe and look.
+8. **Pots:** three models by state, sprout from 0.8 to 1 of its size with `walked / meters`. Planted while you watch: `POOF` and the sprout pops up. Ready: bloom with a `GroundRing` in honey and a small wobble every few seconds, for as long as it
+   takes. Touch → `{ on: 'pot', id }` with a bounce (`use-bounce.ts`: take the spring of `useBounce` in `globe/Landmarks.tsx`; leave that file alone, T-031 works in it).
+9. **Hatched while you watch:** a uid that was not there a moment ago and a pot that has just become empty belong together: the friend comes `from` the pot with a burst in its `species.tint` and walks to its place. Other new friends walk in
+   from the side. Somebody who was let go walks out and fades, never a pop.
+10. **Doors and ground:** `{ on: 'door', to }` for the three, each with a bounce; bare ground → `{ on: 'ground', pos }`, so that the screen can end the focus.
+11. **Speed:** only the six friends at the front have `waits`; the others appear with a soft `createRamp` when they are there. `quality.level === 'low'`: seven friends, no lamps with light, half of the scenery. Nothing is measured or built per frame.
+12. Tests. Unit: no two on one spot for 1 to 25 friends, nobody closer than 0.7 m to a pot or a door, places stay when a friend is added or let go, `guestsOf` with one friend, 300 friends, two days, a focus; every pot, spot and door lies inside
+    the free picture of all four sizes (`fitDistance`, `poseOf`, `project` from `camera/shots.ts`, margins top 127, bottom 196); both clay models are closed (see `kit.test.ts`) and small enough. `e2e/stage.spec.ts`: one test `garden` with
+    twelve friends and three pots (empty, sprout, ready), pictures `garden-day`, `garden-night` (`at: '2026-05-25T21:00'`), `garden-focus`, `garden-first` (nobody but the first friend), all with `stage: true`.
+13. Guide (`docs/guides/ADD_A_SCREEN.md`), section 8, table of scenes: the row `garden` gets its fields (`focus?`) and its taps (creature, pot, door, ground).
+
+## Easy to get wrong
+- **A mystery seed never tells who is inside**: `seed.speciesId` is in the state already. No colour, no shape, no name of it in the scene when `seed.pool.length > 1`
+- Nobody is sad, hungry or alone, also after 30 days: no state of the garden depends on the last visit. A pot does not dry out
+- The hash decides, not `Math.random()`: opening the garden twice shows the same meadow, and pictures of tests stay the same
+- Selecting `Object.values(...)` in `useGame` makes React stop: select `player`, then `useMemo`
+- Festival friends have no globe (`FESTIVAL_REALM`): their pack is `species.eventId`. The figure looks after that; do not look for a realm
+- Everything also has to look right with one friend, with none at all, with one pot, and while half of the models are still eggs
+- `ground` and `pot` touches must work while friends walk: `useTarget` is asked when the finger comes down, so return the place of now
+
+## Done when
+- [ ] The four pictures were looked at on `phone`, `small` and `tablet`: everybody inside, nothing cut, pots and doors can be told apart at a glance
+- [ ] Touching friend, pot, door and ground reports the right `StageTap` (unit test of the targets or e2e with `stage: true` and a click on the canvas)
+- [ ] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
+- [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes

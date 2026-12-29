@@ -1,0 +1,81 @@
+---
+id: T-085
+title: Help families from the console, with two people for large gifts and one decision for every suspicion
+phase: 1
+tier: opus
+size: L
+area: admin
+status: open
+needs: [T-084]
+files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
+verify: npx vitest run --project core four-eyes && npx vitest run --project server console/ shop/ apple-store && npx vitest run --project admin
+parts: [routes/GET /admin/api/players, routes/GET /admin/api/players/:id, routes/POST /admin/api/players/:id/grant, routes/POST /admin/api/players/:id/suspend, routes/GET /admin/api/grants, routes/POST /admin/api/grants/:id, routes/GET /admin/api/risk, routes/POST /admin/api/risk/:id, routes/GET /admin/api/orders, routes/POST /admin/api/orders/:id/refund]
+---
+
+## Goal
+A family writes to us because a reward got lost, something was bought twice, or an account was paused by mistake. The support team finds the player, sees what happened and puts it right: small things alone, large things with a second person, everything with a reason in the log. The pages are finished; this task gives them the real server.
+
+## Read first
+- `apps/admin/test/fake/handlers.ts` from `GET /admin/api/players` to `POST /admin/api/orders/:id/refund`, and "gifts and refunds" in `apps/admin/test/fake-server.test.ts`: replies, errors and log lines that the pages expect
+- `apps/admin/src/pages/players/texts.ts`, `pages/risk/texts.ts`, `pages/grants/texts.ts`: what we promise the people who press the buttons
+- `apps/server/src/services/settlement.ts` (`grant`, `refund`, `notice`), `services/players.ts` (`lock`, `give`, `save`), `services/signals.ts`
+- `apps/server/README.md`: "Change a player" and its order of locks
+
+## What is there already
+- From T-084: `services.staff.guard` for `access` (session `{ id, staffId, email, role }`), limits by `session`, `services.audit.write(db, { staff }, action, target?, detail?)`, `colleague(world, role)` in tests, and `access.test.ts`, which finds your routes by itself
+- `players.lockOne(t, id)` (`notFound` when nobody is there), `apply(row, command)` → a result that can say no, `give(row, command)` throws, `save(t, row, { tell: true })`, `read(db, id)` without a lock. `sys.grant { grants, reason }` checks ids and amounts; nothing is stored before `save`
+- `players` has the columns `nickname`, `level`, `created_at`, `last_day`, `suspended`. `accounts.email_hash` = `lookup.hash('email', normalEmail(address))`. The phones of a player: `sessions` and `devices`, see `sessions.list`
+- `players.suspended` works everywhere: every request answers `suspended`, except the routes with `whileSuspended` (log out, export, delete). Nothing sets it today
+- `signals(player_id, at, rule, points, detail)`, 180 days, one per rule and day. `SIGNAL_POINTS` in `services/signals.ts`
+- `settlement.refund(orderId, note)`: takes back what is left, once; a repeated call returns the order; not paid → `conflict`. `ORDER_COLUMNS`, `orderInfo(row)` in `services/orders.ts` (`forPlayerId` is `''` when the player has gone)
+- In tests: `buyer`, `buy`, `pack`, `pass`, `confirm` in `apps/server/test/shop/support.ts`; `world.store`
+
+## Steps
+1. **What is large** is a rule, so it goes into core: `needsSecondPerson(grants: readonly Grant[]): boolean` in `four-eyes.ts`, numbers in `BALANCE.support` (`items: 10`, `amount: 500`). Large: `pass`, `creature`, `meet`, `cosmetic`, `seed`, `pot`; more than 10 items **together**; more than 500 of buttons, thread, light or experience, each added up. The pretend server
+   uses it instead of its own `isLarge` (which forgot `seed` and `pot`).
+2. **`021_support.sql`**: `pending_grants(id UUID PK, player_id UUID → players CASCADE, requested_by UUID → staff, grants JSONB, reason TEXT, created_at BIGINT)`, index on `player_id`; `players.risk_cleared_at BIGINT`; indexes `audit (target, at) WHERE target IS NOT NULL` and `players (created_at, id)`.
+3. **`Support`** (`services/support.ts`) and the area `consoleFamilyRoutes` in `routes/console-families.ts` (one line in `AREAS`). Every reason and note: trimmed, 5 to 300 characters. Every list with a `cursor`: 25 rows, `next` = `<created_at>.<id>` of the last row, checked by the schema. The exact form of a gift is
+   `grantSchema` in `services/grant-schema.ts`: `z.discriminatedUnion('type', …)` of strict objects, `satisfies z.ZodType<Grant>`. T-086 needs it as well: whoever comes first writes it.
+
+   | Route | Says no | Log (target = the player) |
+   |---|---|---|
+   | `GET players[?query, cursor]`, 120 a minute | - | - |
+   | `GET players/:id`, 300 an hour: a stolen session must not copy everybody | `notFound` | `player.view`, once an hour for each colleague and player |
+   | `POST players/:id/grant { grants: 1 to 20, reason }`, 60 an hour | `notFound`; `invalid` for what the rules refuse | `player.grant { grants, reason, status }` |
+   | `POST players/:id/suspend { suspended, reason }`, 60 an hour | `notFound` | `player.suspend` or `player.resume { reason }` |
+   | `GET grants` | - | - |
+   | `POST grants/:id { approve }` | `notFound` when somebody was quicker; `forbidden` for a yes to the own request | `grant.approve` or `grant.reject { grants, reason, requestedBy }` |
+   | `GET risk` | - | - |
+   | `POST risk/:id { decision, note }`, `:id` = the player | `notFound` | `risk.clear` or `risk.suspend { note }` |
+   | `GET orders[?status, cursor]`, newest first, `status` from `OrderInfo` | `invalid` | - |
+   | `POST orders/:id/refund { reason }`, 60 an hour | `notFound`, `conflict` | `order.refund { reason }`, target = the order |
+4. **Search.** With an `@`: only the whole address, through its look-up hash → everybody in this family, because support mostly needs the child. Otherwise: part of the name (`ILIKE`, with `%`, `_` and `\` escaped), or, from four characters of `[0-9a-f-]` on, the beginning of the id of the player or of the family. Newest first. Never a search by anything that a child has typed.
+   `risk` = sum of the points after `risk_cleared_at`, at most 100.
+5. **One player.** `state` from `players.read`, but **every `creature.nickname` is replaced by `'*'`**: the page shows only that there is one, and a promise that depends on a page is none. The last 120 lines of the ledger, 100 orders, 200 signals (also the forgotten ones: the page says "stay in the list"), phones with a session. No address, no name of the family.
+6. **Give.** Transaction: `lockOne`, then the gifts that this player got from support in the last 24 hours without a second person (`audit`: `player.grant` with `status: 'granted'`). Try `sys.grant` with the reason `support:<reason>` on the locked row, also for a large one: a wrong id shows now and not after the approval. `needsSecondPerson([...those, ...new])` → do not
+   save, write `pending_grants`, `pending`; otherwise `save(tell)`, `granted`. Because the player is locked first, two halves of a large gift at the same moment cannot both pass as small.
+   **Decide:** read the player of the request without a lock, `lockOne`, then the request `FOR UPDATE`; not there → `notFound`. A yes: `sys.grant`, `save(tell)`; what the rules refuse now → `invalid`, and the request stays. Delete it, write the log. `PendingGrant.requestedBy` is the address of the colleague: the page compares it with the own one.
+7. **Pause** (from both routes the same function): lock the player, write `suspended`, `notices.send(t, { ended: { player } })`, so that an open line ends (T-083). **The sessions stay:** the family must be able to log in, export and delete. Nothing to change → `{ ok: true }` without a line in the log.
+   **Risk queue:** everybody who is not paused and has at least 40 points (`RISK_QUEUE_FROM`, a new constant beside `SIGNAL_POINTS`) after `risk_cleared_at`, most points first, at most 100, each with these signals, newest first. `clear` sets `risk_cleared_at` to now: new signals bring somebody back.
+8. **Refund.** `settlement.refund(orderId, note, also?: (t: Tx) => Promise<void>)`: `also` runs in the same transaction and only when this call has changed something; there the log is written. The note in the order is `refunded by support`; the reason stays in the log.
+   **A bug on the way:** `grant()` delivers a refunded order again as soon as a message without a receipt comes. That is right only for Apple's `REFUND_REVERSED`. Google and Apple repeat and mix up their messages, so today a late "bought" after a refund gives everything back for nothing. `StoreNotice` gets `again?: true` (only `REFUND_REVERSED` in `store/apple.ts`),
+   `Payment` hands it on, and a refunded order stays refunded without it.
+9. **The front door** keeps the address of a request in its lines about problems, also `?query=me@example.com`. In `infra/caddy/Caddyfile` the filter for `request>uri` hides everything behind `?` as well, with one expression for both cases, for example `"^(/v1/atlas/).*|[?].*$" "$1"`. Try it with a stopped server behind it.
+10. **Export and end.** `exporters.set('support', …)`: requests that wait, and the lines of the log about this player (without `player.view`), each with time, action, reason, **without** the names of colleagues. Deleting a player takes `pending_grants` along; lines of the log stay for their 24 months with an id that leads to nobody. `removeOld`: requests older than 90 days.
+11. **Tests** in `families.test.ts`: each search, `%` as a name, somebody else's cursor; a creature called "Zebra123" and an email address appear in no reply; small, large, two small ones that are large together, twenty small ones at the same moment; yes and no at the same moment, yes twice, the own request, a request for a player who has gone; pause: every route that is open for paused players
+    works, all others say `suspended`, and again after the pause; the risk queue before and after `clear`; refund twice, at the same moment as one from the store, of an order without a player. In `settlement.test.ts`: "bought" after "refunded" in the wrong order changes nothing, `again` brings it back (`apple-store.test.ts`: the line for `REFUND_REVERSED` gets `again: true`).
+12. **Documents.** SECURITY 1: what "large" means. DATA_MAP: the row "Pet names" in section 5 says "Yes" for support and is wrong after this task; new lines for requests and `risk_cleared_at`. README: a row "Support" under "Decided for everything between families": what a pause stops and what it leaves.
+
+## Easy to get wrong
+- Order of locks: player first, then the request or the order. `settlement.refund` already does it
+- `give()` throws an answer that the page would read as "somebody was quicker" (`notFound` for an unknown item). Use `apply()` and turn a no into `refuse('invalid', result.message)`
+- Prove "at the same moment" on a real PostgreSQL: `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server console/ shop/ --maxWorkers=2`
+- The points block nobody, and no job may ever set `suspended`. Children get the benefit of the doubt: so say the page and our terms
+- Do not write a mail here. The letter about a pause, which our terms promise, is T-088
+- Nothing about where somebody is, and no search by district, language or age: this page is for a family that has written to us, not for looking around
+
+## Done when
+- [ ] The pages Players, Grants, Risk queue and Orders work in `npm run dev` with a player of your own
+- [ ] Tests are green on both databases, and a refund cannot be undone by a late message
+- [ ] A second agent has tried to give himself a creature, alone, in small pieces and with an own approval
+- [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`

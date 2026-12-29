@@ -1,4 +1,4 @@
-/** Spanish texts for handshake, map, daylight, sunset and campfire. */
+/** Spanish texts for the handshake and the campfire. */
 import type { outing as source } from '../en/outing.ts';
 import type { Translation } from '../types.ts';
 

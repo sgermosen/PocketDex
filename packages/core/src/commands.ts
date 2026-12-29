@@ -26,7 +26,7 @@ import type { Creature, Encounter, Outing, PlayerState, Profile, SafetySettings,
 
 export type Command =
   // --- time and movement
-  /** Sent at start-up, every minute and at midnight: rolls days, weeks, quests, events, expiries, daylight. */
+  /** Sent at start-up, every half minute and at midnight: rolls days, weeks, quests, events, expiries, daylight. */
   | { type: 'tick'; activeMs: number }
   /** Begin a trip. together = the two-person handshake was done. */
   | { type: 'outing.start'; together: boolean }

@@ -27,7 +27,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 |---|---|---|---|
 | **Streets** | Built: nothing waits on a street, on a crossing, in a tunnel, or within 10 m of the middle of a big road (public places: 15 m). Roads above 50 km/h, and through roads without a pavement, count as big. A visitor never appears on the other side of a big road. "Say hello" works from 45 m, so nobody has to cross | Hand in hand, phone away. Cross at the lights, or turn round | - |
 | **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture | "The map is a picture, not a guide. Take any safe path" | **G26:** the live map also runs while the real map is missing. Then creatures stand on an invented meadow, and real feet follow |
-| **Eyes on the screen** | Built: steps count with the phone in the pocket. Designed: the game asks to stand still first | Eyes up, no headphones. One plays, one looks around | **G24:** the number exists (`playBelowKmh`), nobody uses it yet |
+| **Eyes on the screen** | Built: steps count with the phone in the pocket. "Say hello" works only while standing still | Eyes up, no headphones. One plays, one looks around | **G24:** the encounter itself has to wait as well when somebody walks on |
 | **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride does not count as walking | The phone stays away. The game waits | - |
 | **Darkness** | Built: no outing for children from 20:00 to 07:00, and a sign 5 minutes before the end. Designed: the sky turns orange | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
 | **Heat, sun, cold** | Built: the whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | **G16:** the game knows no weather |
@@ -38,7 +38,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
-| **Walking alone too early** | Built: ages 4 to 6 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
+| **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
 | **Empty battery** | Designed: battery saver. Offline play works | Charged phone. Keep the rest for calling | Say it at 15 %: sentence 7 below |
 | **We lose each other** | On purpose **no** "where is my child": the position would have to leave the phone | "Stay there and wait for me" | - |
 | **Eclipse** | See section 4 | Phone away, special glasses | **G12** |
@@ -89,7 +89,7 @@ Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society]
 | Size of the globe | 200 to 2,000 m, usually 800, ages 4 to 6: 400 | `reach`, `defaultSafety` |
 | Say hello from | 45 m | `reach.interactM` |
 | Creatures hide | Above 13 km/h, average of 20 seconds. Above 25 km/h: 45 seconds more | `movement.hurryKmh`, `packages/globe/src/walk/common.ts` |
-| Stand still to play | Below 3 km/h | `movement.playBelowKmh`, **not used yet** |
+| Stand still to play | Below 1.5 km/h | `movement.playBelowKmh`, `calm` in `apps/mobile/src/state/world/store.ts` |
 | Outing | 25 minutes (15 to 60), once 15 more | `limits.defaultOutingMinutes`, `outingExtendMinutes` |
 | A child's day | 60 minutes | `limits.defaultDailyMinutes` |
 | Quiet hours | 20:00 to 07:00 for children, none for grown-ups | `limits.quietFrom`, `quietTo` |

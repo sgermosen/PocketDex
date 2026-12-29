@@ -1,0 +1,72 @@
+---
+id: T-082
+title: Let everybody in the family fill the same jar
+phase: 1
+tier: sonnet
+size: M
+area: server
+status: open
+needs: []
+files: [packages/core/src/family-quest.ts, packages/core/src/balance.ts, packages/core/test/quests.test.ts, apps/server/src/services/family-news.ts (new), apps/server/src/services/index.ts, apps/server/src/services/sync.ts, apps/server/src/services/import.ts, apps/server/src/services/families.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/live.ts, apps/server/src/routes/family.ts, apps/server/test/family-jar.test.ts (new), apps/server/README.md, docs/UX_BLUEPRINT.md]
+verify: npx vitest run --project core quests && npx vitest run --project server family-jar same-result
+parts: [routes/GET /v1/family/quest]
+---
+
+## Goal
+The family quest is one big glass jar for everybody. Today each phone fills its own: the rules know how to add up what the others did, but nobody on the server ever asks them. After this task a walk of the father moves the
+jar of the daughter, on every phone, without anybody doing anything for it. The screen is T-060; it reads the jar out of the player state.
+
+## Read first
+- `packages/core/src/family-quest.ts` (all of it, 25 lines) and `sysFamily`, `nextFamilyQuest`, `showFamilyQuest` in `packages/core/src/rules/quest-board.ts`
+- `packages/core/test/quests.test.ts`, the block "of several phones": how it is meant
+- `apps/server/README.md`: "Change a player", and "Family quest" under "Decided for everything between families". `apps/server/src/services/sync.ts`: `run`
+
+## What is there already
+- `familyNews(members)` → for every member, in the same order, `{ type: 'sys.family', number, week, others }` or null when there is nothing new. `sys.family` writes `others` into `quests.family[0]` and puts up the quest of the family when this player has another one. What was finished but not
+  collected is handed over before a new quest comes: nothing is ever lost
+- `QuestState { id, objective, progress, others?, claimed }`, `questDone(q)`, `targetOf(objective)`, `quests.familyNumber`, `quests.familyWeek`. A family quest has no deadline: it stays until the jar is full, and the next one comes in a later week
+- `players.lockFamily(t, familyId)` (all members, by id), `give(row, command)`, `save(t, row, { tell: true })` (revision, ledger, notice `state`; the phone then asks for the new state). `background.run(() => promise)`, `t.afterCommit(() => ...)`; `world.settled()` waits for both in tests
+- `GuestImport` keeps the quest of the family when the player has one already
+- `contentWith(live, language)` in `@game/content` gives titles and texts in another language, but makes the whole content anew on every call
+- `FamilyQuestInfo { weekKey, title, text, objective, progress, byMember, rewards, claimedBy }` in `packages/core/src/api.ts`. No screen asks for this route today; it is part of the contract, and the only place that says who did what
+
+## Steps
+1. **Three repairs in `familyNews`**, each with a test beside the old ones, which must stay as they are:
+   - **Not every step is news.** A walking family would otherwise send each other whole saves every few seconds. A member hears of the others when their share has changed by `BALANCE.quests.familyStep` (new: 0.05) of the goal, at least 1, **and always at once when that makes the jar full**. So one
+     quest costs each phone about twenty messages at most, however long it takes
+   - **A full jar stays full.** Somebody leaves the family and takes the own share along: whoever already saw a full jar keeps the old `others`. Otherwise the reward that a child has not collected yet would be gone
+   - **Somebody who has never played is not ahead.** Such a player has number 0, no quest and an empty week. Standing first in the list, he writes this empty week to all the others today. Look only at members with a quest in `quests.family`; for the same number take the later week
+   Let the parameter be `ReadonlyArray<Pick<PlayerState, 'quests'>>`: step 2 reads only this part.
+2. **`FamilyNews`** in `services/family-news.ts`, a field of `Services`: `look(familyId: string): void`, through `background.run`:
+   - first without a lock: `SELECT id, state -> 'quests' AS quests FROM players WHERE family_id = $1 ORDER BY id`. `familyNews` says null for all → finished. That is the normal case, so it has to be cheap
+   - otherwise one transaction: `players.lockFamily`, `familyNews` again with the locked states, `give`, `save(tell)` for everybody with news. The row of the family is not needed. No rows: the family has gone, nothing happens
+   - two calls at the same moment do no harm: the second one waits for the locks and finds nothing new
+3. **Who calls it**, always with `t.afterCommit`, never inside the transaction:
+   - `Sync.run`, when `familyNumber`, `familyWeek` or the `progress` of `quests.family[0]` is another one after the commands than before
+   - `GuestImport.run`, `Families.addKid`, `Accounts.open` when a code was used, `Farewell.removeKid` and `deleteDue` when somebody leaves and the family stays
+4. **`LiveStore.contentIn(language: string): GameContent`**: `content` for `en`, otherwise `contentWith(this.config, language)`, kept until the next version. T-081 needs it too; whoever comes first adds it.
+5. **`GET /v1/family/quest`**, access `player`, in `routes/family.ts`, everything read without a lock. The members in the order of `families.members`; those with a quest and the highest `familyNumber` count.
+   - nobody has one, or `content.questById` does not know it (any more) → `null`
+   - `progress`: the larger of the sum of what they did and the fullest jar (`progress + (others ?? 0)`), never more than `targetOf(objective)`. `byMember`: id → what this one did, in the order of the family and **never sorted by it**. `claimedBy`: the ids with `claimed`
+   - `title`, `text`, `rewards` from `live.contentIn(language)`, language = first two letters of `state.profile.locale` of whoever asks
+6. **Tests** in `test/family-jar.test.ts`:
+   - mother and child walk, the sum is right on both phones, the full jar is full on both, both collect; the one who synced is not told about the own steps; another family hears nothing
+   - forty small syncs of one phone: the revision of the other one rises at most twenty times, and the last one makes the jar full at the right moment
+   - both sync at the same moment, twenty times: at the end the sums are right (on a real PostgreSQL, see below)
+   - a new child joins the running quest, also after the import of a guest; a child is removed: an open jar loses its share, a full one stays full; the family is deleted while `look` is on its way
+   - the route: null, both languages, order of the members, never above the goal, a content without this quest
+7. **Documents:** UX_BLUEPRINT 10 speaks of the "family jar of this week": it waits until it is full. In the README the row "Family quest" gets the name of the service. `npm run simulate` must print the same results as before.
+
+## Easy to get wrong
+- `look` inside the transaction of the sync would lock the other members while one player is locked already: two phones would wait for each other. That is why it comes after the commit
+- The state in the reply of the sync does not hold the news of the same moment. That is fine: `tell` brings it a moment later
+- The phone gets a new state without events, so nothing flies or sounds. T-060 draws the jar from the state, no message has to be invented
+- `same-result.test.ts` compares phone and server after every sync. It must stay green without a change: the player who syncs is never changed by his own steps. `FAMILIES=200` once before you finish
+- The database in memory has one connection, so the test with both phones only proves something with `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server family-jar --maxWorkers=2`
+- No ranking and no "who did least" anywhere, not even in the order of a list. No word about days that are left
+
+## Done when
+- [ ] Two phones of one family show the same full jar, and each collects its reward once
+- [ ] The tests of `quests.test.ts` that exist today are green without a change
+- [ ] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
+- [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green

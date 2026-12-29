@@ -1,0 +1,61 @@
+---
+id: T-074
+title: Build the family store, and say the limit in the money of the family
+phase: 1
+tier: sonnet
+size: M
+area: app
+status: open
+needs: [T-021, T-048, T-064]
+files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new)]
+verify: npx vitest run --project mobile features/store payments && npm run e2e -- store
+parts: [screens/familyStore]
+---
+
+## Goal
+The only place with real prices. A grown-up finds seven quiet things, reads what each one is and what it is not, sees how much of this month's limit is left, and buys with one clear step or leaves. The store pays for the project, but the game never points here:
+no badge, no news, no picture that a child would ask for.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`. `docs/ENGAGEMENT.md` E1, E2, E8 to E11. `docs/legal/en/refunds.md` ("What it is", "What it is not"). `docs/legal/RELEASE_CHECKLIST.md` part 7.
+- `apps/mobile/src/state/payments.ts` (all of it). `packages/content/src/offers.ts` from "family store (real money)" on. `apps/server/src/services/orders.ts`: `create`, `COUNTS`.
+- `apps/mobile/src/services/phone/store.ts`: `prices`. `priceOf` in `apps/mobile/src/services/harness/sandbox-store.ts`.
+
+## What is there already
+- `payments.prices(offerIds)` → the price of each offer as the store writes it (*"MX$59.00"*). An offer that is missing there cannot be bought here. `payments.buy(offerId, forPlayerId, reason)` asks for the grown-up **every time** and gives `delivered { order } | cancelled | pending | checking | failed { message }`.
+  It rejects with a `NetError`: `purchasesOff`, `monthlyCap`, `offerUnavailable`, `emailUnverified`. `payments.settle()` delivers what was paid and got lost on the way.
+- `GET /v1/shop/orders` → the newest 200 `OrderInfo { id, offerId, forPlayerId, price { cents }, status, createdAt }` of the family. What counts for the month: `paid`, `granted`, and `created` for one hour. A month begins at its first midnight UTC.
+- `GET /v1/family/players/:id/safety` of any player has `purchases` and `monthlyCapCents` of the family; `PUT` on the same path changes them, a higher limit after 24 hours (T-075, T-067). Default: off, 1000. Ceiling: `BALANCE.limits.monthlyCeilingCents` = 3000.
+- Offers: `content.offers.filter((o) => o.section === 'family')`, name and description in the language of the player. `offer.shortcut` ones are only for sale while `content.live.flags.sellShortcuts` is on. `lifetimeCap`, `dailyCap`, `minLevel`.
+- **The cents of an offer are US dollars** (`docs/DEPLOYMENT.md`, section 5). The limit is added up in the same cents. A mother in Mexico who chooses "10" and then sees a price of 59 would think that the limit is broken: step 1 repairs that.
+- `nav` parameter `{ offer?: OfferId }`. Test controls: `g.pay('approve' | 'decline' | 'cancel' | 'later' | null)`, `g.agreeLater()`, `g.grownUp('yes' | 'no' | 'ask')`; `signUp(game)` in `e2e/support/family.ts`.
+
+## Steps
+1. **Money that everybody understands.** `StoreService.prices` returns `Record<OfferId, { text: string; amount: number; currency: string }>` (`displayPrice`, `price` and `currency` of the product; the sandbox: its cents in EUR), `payments.prices` too. New in `payments`:
+   `about(cents: number): Promise<string | null>`: what so many of our cents are in the money of this store, from the offers that it knows: middle value of `amount / (offer cents / 100)`, times the wanted cents, rounded to a friendly number (above 100 to whole tens), written with `t.price`. `null` without prices. Tests with pesos, euros and one odd price. No list of exchange rates.
+2. **`store.ts`**, pure and tested: `spentThisMonth(orders, now)`, `left(cap, spent)`, `kindOf(offer)`: `'pass'` (a grant of type `pass`), `'ride'` (`shortcut`), else `'look'`; `mine(offer, player)`: owned already; `shown(offers, prices, flags)`; `latest(orders)`; `door({ status, role, emailVerified, purchases })` →
+   `'account' | 'child' | 'letter' | 'off' | 'open'`.
+3. **Off** (the first visit): what the store is in three sentences (*"The whole game is free. Nothing here makes anybody stronger. There is no subscription."*), then *"Up to how much a month?"*: `Stepper` from 1 to 30, starting at 10, and below it *"about MX$197"*. *Switch purchases on* → `PUT { purchases: 'on', monthlyCapCents }`. More than 10 starts after 24 hours: *"From tomorrow,
+   {time}. Until then about MX$197."*
+4. **Open**: on top one calm line, *"This month: about MX$59 of MX$197"*, touch → `safety`. Then *For whom?* (`PeoplePicker` over `family.members`; looks and rides belong to one person). Then one `OfferCard` per offer: a plain picture (`Icon`, or the picture of the look from T-048), name, description, **what it is not**
+   (`familyStore.not.look | pass | ride`), and the button with nothing but the price text of the store. Owned: *"{name} has this already."* No order of importance, no "popular", no old price, no bundle.
+5. **Buy**: `payments.buy(offer.id, person, t('familyStore.reason', { name, price }))`. While it runs the card is `busy`, everything else rests. Delivered: `tell` *"It is there. {person} finds it in the wardrobe."* (pass: *"until {date}"*; rides: *"in the bag"*). **Cancelled: say nothing at all.** Pending: *"Somebody else has to agree first. It comes by itself."* Checking:
+   *"Paid. We are still waiting for the receipt, it comes by itself."* Failed: *"This did not work, and it costs nothing"* only when nothing was paid; otherwise *"Write to us: {email}"*.
+6. **What we bought**: name, for whom, date, state in words (`created` older than an hour and `expired` are left out). *Is something missing?* → `settle()`, then load again. `refunded`: *"Money came back."*
+7. At the bottom, always: *Purchases and refunds*, *Terms of use* → `legal`; *Switch purchases off* → `PUT { purchases: 'off' }`, at once, without a question and without "are you sure?".
+8. The other doors: guest → *"Things that you buy belong to a family account, so that they are still there on a new phone."* → `account { step: 'register' }`; letter not opened; session of a child → *"This works on the phone of a grown-up."* without a single price. No answer from the store: *"The store of this phone is not answering."* and *Try again*.
+9. e2e: every door; first switch on; buy for a child and find it on the phone of the child; cancel; later, then agree; declined; limit reached; two purchases within a minute ask twice; shortcuts off and on (`content.live`); refund texts open.
+
+## Easy to get wrong
+- Real prices only in this feature. Not in a toast, not in `reason` on a child's phone, never in a text that is read aloud by itself.
+- Never compute a price from cents for an offer, always show `text`. `about` is only for limit and sum, and always with the word *about*.
+- `monthlyCap` is no failure: *"This would be more than your limit for this month."* and the way to the rules. Do not offer to raise it in the same breath.
+- Do not hide the pass or the rides when they are bought already: they can be bought again. But two passes add up to 60 days, say so.
+- `offerUnavailable` can mean: bought today already, owned, switched off. Load the page again and say *"Not on sale right now, or already there."*
+- The feature is called `store`, not `family-store`: test filters match every file that contains the word.
+
+## Done when
+- [ ] Release checklist 7.1 to 7.4, 7.6 and 7.7 can be ticked with the pretend store.
+- [ ] A test proves that no screen without `grownUp: true` contains a price: search the drawn text of `shop`, `wardrobe`, `family` for the price texts of the store.
+- [ ] Limit and sum are in the currency of the store in both languages.
+- [ ] `npm run check` is green.

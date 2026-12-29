@@ -1,0 +1,59 @@
+---
+id: T-106
+title: Keep nothing longer than we promise, and keep the proof of a yes
+phase: 2
+tier: sonnet
+size: M
+area: server
+status: open
+needs: [T-079]
+files: [apps/server/src/db/migrations/007_limits.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/index.ts, apps/server/src/services/farewell.ts, apps/server/src/services/settlement.ts, apps/server/src/services/consents.ts (new), apps/server/src/lib/crypto.ts, apps/server/src/mail/texts.ts, apps/server/src/routes/link-texts.ts, apps/server/src/routes/links.ts, apps/server/src/config.ts, apps/server/src/cli/consent-proof.ts (new), apps/server/src/cli/index.ts, apps/server/test/jobs.test.ts, apps/server/test/db.test.ts, apps/server/test/accounts/proofs.test.ts (new), apps/server/test/shop/settlement.test.ts, .env.example, infra/compose.production.yml, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/README.md, docs/legal/DATA_MAP.md, docs/COMPLIANCE.md]
+verify: npx vitest run --project server accounts/ shop/settlement jobs db config cli && npm run legal && npx vitest run --project tools legal-texts
+parts: []
+---
+
+## Goal
+Every time limit in the privacy notice has to be true in the database. Four are not: the list of bookings keeps for ever at what minute a child was playing (gap G18), the years for bills stand twice and can differ (G4), the proof that a parent said yes disappears together
+with the child, and nobody is asked again when the grown-up who said yes leaves the family (both G17). Must be done before the store pages open.
+
+## Read first
+- `docs/legal/DATA_MAP.md` sections 3 A, D, F, 6 and 7. `docs/COMPLIANCE.md`: G4, G17, G18 and question L17
+- `apps/server/src/db/migrations/002_game.sql`: `ledger`, `ledger_is_append_only()`. `apps/server/src/jobs/cleaning.ts`: `removeOld`
+- `apps/server/src/services/farewell.ts`: `removeKid`, `erasePlayer`, `eraseFamily`, `deleteDue`. `services/consents.ts`, `consentMail` and the page `/link/consent` (T-079)
+- `forgetHours` in `packages/core/src/rules/calendar-roll.ts`: the same promise for the saved game, already kept
+
+## What is there already
+- `ledger(id, player_id, at, currency, delta, reason)`. The trigger refuses every UPDATE, and a DELETE unless `set_config('game.erase', 'on', TRUE)` was said in the transaction. `reconcile` adds up `delta` and never looks at `at`; only the export and the console show the time
+- `BALANCE.limits.exactTimesDays` = 90. In the saved game an old time becomes noon of its day; "noon to the millisecond" is the mark that it was rounded
+- `settlement.forgetOld()` deletes orders after `3_653 * DAY`, a fixed number. `{{RECEIPT_YEARS}}` in the texts comes from `infra/operator.env`; T-078 hands other values of this file to the server, one by one, in `x-server.environment`
+- `consents(player_id CASCADE, version, given_by SET NULL, at)`, after T-079 also `told_at`. `Consents.remind()` writes to `given_by`, or to the grown-ups who are still there, about rows without `told_at`
+- `lookup.hash('email', normalEmail(address))` is how an account is found. `Lookup.hash(kind, value)`: a new kind goes into its type
+
+## Steps
+1. **The hour goes (G18).** `007_limits.sql`: index `ledger_exact ON ledger (at) WHERE at % 86400000 <> 43200000`, and `CREATE OR REPLACE FUNCTION ledger_is_append_only()`: an UPDATE passes only when `current_setting('game.forget_hours', TRUE) = 'on'`, the new `at` is noon of the old
+   day (`OLD.at / 86400000 * 86400000 + 43200000`) and every other column is the same. `forgetHours(base)` in `cleaning.ts`, called by `removeOld`: rows older than `exactTimesDays` that are not at noon, 5,000 per statement until none is left. Days in UTC: the server does not know in which zone somebody was three months ago.
+2. **One number for the bills (G4).** Setting `RECEIPT_YEARS`, whole number from 1 to 30, 10 when it is missing → `config.receiptYears`; `forgetOld` uses it with 365.25 days. `infra/compose.production.yml`: `RECEIPT_YEARS: ${RECEIPT_YEARS:-10}` beside the four values of T-078. `docs/legal/README.md`, row `{{RECEIPT_YEARS}}`: "The server reads the same line".
+3. **The proof stays, without the child (G17).** `consent_proofs(id UUID PK, who TEXT, version TEXT, at BIGINT, ended_at BIGINT)`, indexes on `who` and `ended_at`. `who` = `lookup.hash('consent', address)` of the grown-up who said yes; when that one is gone already, of each who is still there.
+   `Consents.keepProof(t, childIds)` writes the lines, called before every erasure: `removeKid`, `takeBack`, `eraseFamily`. Nothing else is kept: no name, no number of the child, no age. `removeOld` deletes them `PROOF_DAYS` (3 × 365) after `ended_at`; 0 means that no line is written.
+4. **Finding it.** Command `game consent-proof <email>`: prints version, day of the yes and day of the end for every line of this address, or "nothing is known". So a letter "I never agreed" can be answered. One file `consent-proof.ts`, one entry in `COMMANDS`.
+5. **The other grown-up is asked (G17).** When `deleteDue` erases one of two grown-ups: children whose `given_by` was this person get `told_at = NULL` in the same transaction, so the next round of `remind()` writes to the one who stays. The letter then begins with
+   *"The grown-up who allowed us to store the game of {nickname} has left your family. Now you decide."* · *"La persona adulta que nos permitió guardar el juego de {nickname} ya no está en tu familia. Ahora decides tú."* On `/link/consent` the first button is called *"Yes, {nickname} plays on"* · *"Sí, {nickname} sigue jugando"* and writes a **new** yes:
+   `given_by`, `at` and `version = CONSENT_VERSIONS[0]`, with the link to that text above the button. The second one deletes, as before. **No answer changes nothing:** the first yes was good, and we do not threaten.
+6. **Texts**, both languages, new date in the head: privacy notice, row "Your consent" → *"With the child's profile. Then, for 3 years, only this: a code made from your address that nobody can turn back, which text, when you said yes and when it ended. Nothing about your child."*
+   `delete-your-account.md`: one more row "Proof of your yes" with the same sentence. DATA_MAP: 3 A, D, F, 6 and 7. COMPLIANCE: G4 (only the logs are left, T-111), G17, G18.
+7. **Tests.** Ledger: 89 days stay exact, 91 days are at noon, the sum of `reconcile` is the same, a changed `delta` is still refused with the switch on, twice changes nothing. Bills: 1 year and 30 years. Proof: child removed, yes taken back, family deleted after 14 days, a family that was never confirmed has no child and leaves none; gone after three years;
+   the export of another family with the same child name shows nothing. The other grown-up: letter, new yes, silence.
+
+## Easy to get wrong
+- **Decided, until the lawyer answers L17:** 3 years, no name, the other grown-up is asked. Each is one constant or one sentence, so a different answer costs minutes. Say so in COMPLIANCE
+- The proof holds a keyed hash. When the look-up key changes (T-107), old lines can only be found with the old key: keep old keys in the vault, and let the command try all of them
+- `eraseFamily` also runs for families that are forgotten because nobody confirmed the address or nobody played for a year. The proof is kept for the second, the first has no child
+- `game.forget_hours` is set with `TRUE` as third argument: only for this transaction. Otherwise the connection keeps the permission
+- Never print the address in a log, and never the result of the command into one
+- The yes for a child who stayed only one day counts, too. Rows of `consents` for an older text of the same child: one line each
+
+## Done when
+- [ ] `sh infra/stack.sh staging exec server game consent-proof …` answers on a staging machine, or the same command with `npm run cli -w @game/server --` on a demo family
+- [ ] No row of `ledger` is older than 91 days and exact, shown by a test
+- [ ] G17 and G18 are done in COMPLIANCE, and "True today?" says yes in every line of DATA_MAP section 6 except the logs
+- [ ] `npm run check` is green

@@ -9,3 +9,4 @@ Step-by-step recipes. Each one ends with a command that says "right" or "wrong",
 | add a festival | [ADD_A_FESTIVAL.md](ADD_A_FESTIVAL.md) | `haiku` |
 | add an item, a quest, clothes or an offer | [ADD_ITEMS_AND_QUESTS.md](ADD_ITEMS_AND_QUESTS.md) | `local` |
 | translate | [TRANSLATE.md](TRANSLATE.md) | `local` |
+| build a screen of the app | [ADD_A_SCREEN.md](ADD_A_SCREEN.md) | `sonnet` |

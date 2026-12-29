@@ -1,4 +1,4 @@
-/** All English texts, one file per area of the app. Complete: new texts only change the area files. */
+/** All English texts, one file per area of the app. A new area is a new file, one import and one name here and in src/es/index.ts. */
 import { account } from './account.ts';
 import { album } from './album.ts';
 import { ar } from './ar.ts';
