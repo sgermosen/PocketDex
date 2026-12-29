@@ -1,0 +1,40 @@
+---
+id: T-019
+title: Repair fifteen models that cannot be built, and look at the faces of all the others
+phase: 1
+tier: sonnet
+size: L
+area: art
+status: open
+needs: []
+files: [packages/content/looks/creatures, packages/content/looks/props, packages/creature-factory/src]
+verify: npm run assets:creatures
+---
+
+## Goal
+`npm run assets` stops with an error, so no release can be built, and the sounds after it are never made. Fifteen recipes were written down but never built. The other 340 build, but
+nobody has looked at all of them: 263 warnings name covered eyes, floating parts and too much detail.
+
+## Steps
+1. Read `packages/content/looks/README.md` and `packages/creature-factory/README.md`. Look at one creature: `npm run preview -w @game/creature-factory -- snoozle --out .shots/look/snoozle.png`.
+2. Repair what cannot be built, without making it plainer than it has to be:
+
+   | Recipe | Problem |
+   |---|---|
+   | allofuss, borrowatt, brrmuda, dandelawn, everybodear, jamboreep, mossquire, toastuvius | 12,062 to 16,466 triangles, 12,000 is the limit |
+   | brrmuda, lampadour | 569 and 501 KB, 500 KB is the limit |
+   | packodile | Unknown bone "tail" |
+   | promisunday, whatiffin, props/washing-line-bridge | colours "a-4-9", "a+10-8", "w+22-8" cannot be read |
+   | waitingale | `torso.caps` has to be a list |
+   | props/well-echo-attic | about 35,000 triangles instead of 3,600 |
+
+3. Go through all creatures, one globe after the other, on contact sheets of twelve. A face is the most important thing: both eyes and the mouth can be seen from the front, nothing
+   floats, nothing pokes through, and the creature still looks like its words in `packages/content/src`. Repair what is wrong. `zesterday` for example hides its whole face behind the peel.
+4. The build prints warnings with numbers. Most of them are true; a warning that is wrong is a mistake of the checker in `packages/creature-factory/src`, so repair it there.
+
+## Done when
+- [ ] `npm run assets` ends without an error and makes the sounds too
+- [ ] Every creature was looked at from the front and from the side
+- [ ] No warning about a covered face is left
+
+## Where it stands

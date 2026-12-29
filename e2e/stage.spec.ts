@@ -6,8 +6,7 @@ const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesI
 const SCENES: Record<string, StageScene> = {
   'title-dark': { kind: 'title', lit: false },
   'title-lit': { kind: 'title', lit: true },
-  'globe-follow': { kind: 'globe', view: 'follow' },
-  'globe-overview': { kind: 'globe', view: 'overview' },
+  'globe-asleep': { kind: 'globe', view: 'follow' },
   'encounter-mist': { kind: 'encounter', creature: friend('snoozle'), mist: 1, realm: 'cozy-hollow' },
   'encounter-clear': { kind: 'encounter', creature: friend('snoozle'), mist: 0, realm: 'cozy-hollow' },
   'showcase-creature': { kind: 'showcase', subject: { creature: friend('plumpo') }, realm: 'cozy-hollow' },
@@ -28,6 +27,22 @@ for (const [name, scene] of Object.entries(SCENES))
     expect(await game.do((g) => g.stage(40_000)), 'the scene should be ready').toBe(true);
     await game.picture(name, { languages: ['en'] });
   });
+
+/** Before the handshake the globe sleeps. This is what children see for the rest of the walk. */
+test('globe-walk and globe-overview', async ({ game }) => {
+  await game.open({ age: 'kid', stage: true });
+  await game.do(async (g) => {
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    g.scene({ kind: 'globe', view: 'follow' });
+    await g.walk(40, 20);
+  });
+  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  await game.picture('globe-walk', { languages: ['en'] });
+  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }));
+  await game.page.waitForTimeout(2_500);
+  await game.picture('globe-overview', { languages: ['en'] });
+});
 
 test('showcase-keeper and campfire', async ({ game }) => {
   await game.open({ age: 'kid', stage: true });
