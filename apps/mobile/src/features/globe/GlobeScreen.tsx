@@ -17,7 +17,6 @@ import {
   ask,
   Button,
   Card,
-  Icon,
   Portrait,
   SPACE,
   Speaker,

@@ -121,7 +121,6 @@ class Tablet {
       ...(init.body ? { payload: init.body as string } : {}),
     });
     const date = new Date(this.time.now).toUTCString();
-    /*DBG*/ if (path.endsWith('sync')) { const sent = JSON.parse(init.body as string).commands as QueuedCommand[]; const h = (t?: number) => (t === undefined ? '' : ((t - SATURDAY) / HOUR).toFixed(3)); const r = JSON.parse(reply.body).results ?? []; ((this as any).trace ??= []).push(`--- true ${h(this.time.now)} says ${h(this.time.now + this.ahead)} game ${h(this.clock.clock.now())} ${line} ${reply.statusCode} ahead ${JSON.stringify(this.clock.aheadBy())}\n` + sent.map((c, i) => `${h(c.at)} ${h(c.shownAt)} ${c.cmd.type} ${JSON.stringify((c.cmd as any).from ?? (c.cmd as any).ms ?? '')} ${r[i]?.error ?? ''}\n`).join('')); }
     this.time.now += this.sleeps;
     this.sleeps = 0;
     if (line === 'dumb') throw new TypeError('Network request failed');
@@ -708,7 +707,6 @@ describe('a rainy Sunday with a tablet', () => {
       tablet.online = true;
       await tablet.talk();
       const { state } = await tablet.account.ok('GET /v1/player');
-      /*DBG*/ if (friendsOf(state).length !== met.size) require('node:fs').writeFileSync(`/tmp/claude-0/s/876553793617/scratchpad/trace-${number}.txt`, what.join(', ') + '\n' + (tablet as any).trace.join(''));
       expect(friendsOf(state), what.join(', ')).toEqual([...met].sort());
       expect(samePlayer(tablet.store.player, state)).toBe(true);
       // and nothing of a day that has not come
