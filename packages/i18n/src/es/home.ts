@@ -54,7 +54,7 @@ export const home = {
       asking: 'El teléfono pregunta si el mapa puede ver dónde estamos.',
       denied: 'El mapa no puede ver dónde estamos.',
     },
-    askAgain: 'Preguntar otra vez',
+    askAgain: 'Probar otra vez',
     phoneSettings: 'Ajustes del teléfono',
     noMap: 'Todavía no tenemos calles aquí en el mapa. Así que contamos pasos.',
     countSteps: 'Contar pasos',

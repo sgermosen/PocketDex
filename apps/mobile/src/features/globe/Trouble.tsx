@@ -91,9 +91,8 @@ export function WaysOut({ trouble, mode, askable, modes, onMode }: WaysOutProps)
         <Button
           label={t('common.walkMode.stroll')}
           icon="sofa"
-          kind={askable ? 'secondary' : 'primary'}
-          size="big"
-          wide
+          // two large buttons would push the round ones under the ribbon on a small phone
+          {...(askable ? { kind: 'secondary' as const } : { size: 'big' as const, wide: true })}
           onPress={() => onMode('stroll')}
           testID="use-sofa"
         />

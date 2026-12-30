@@ -27,7 +27,7 @@ The same happens to the steps after a single *Don't allow*. The camera had this 
 1. `steps.ts` and `location.ts` answer with `permissionOnTouch`. `permissionOf` stays for the reminders.
 2. `start(mode, { ask: boolean })` in the store: with `ask: false` it takes `'unasked'` as `'denied'` and never calls `request()`.
 3. `useSensors`: the first start of a walk asks, once. `again()`, which runs whenever the app comes back to the front, starts with `ask: false`. `choose` in `useWay` is a touch, so it asks.
-4. While somebody said "no" but the phone would ask again, the big button of `WaysOut` is *"Ask once more"* / *"Preguntar otra vez"* (`choose(mode)`), and nobody needs the settings of the phone yet. When it would not: as today.
+4. While somebody said "no" but the phone would ask again, the big button of `WaysOut` is *"Ask once more"* / *"Probar otra vez"* (`choose(mode)`), and nobody needs the settings of the phone yet. When it would not: as today.
 5. The live map has words of its own. Today it says *"The phone asks if I may feel your steps"* and *"I cannot feel your steps"* while it is about the position: *"The phone asks if the map may see where we are."* and *"The map cannot see where we are."*, with the sign `map` instead of `steps`.
 
 ## Easy to get wrong
