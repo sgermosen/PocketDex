@@ -108,7 +108,7 @@ of all nine routes, what stays after a deletion, the documents, and then both da
 - **The order of a list told a secret.** `around` sorted by `created_at`, the moment in which the *first* of the two had asked. Whoever asked C and then B, and saw B before C, knew that B had asked before, although B's grown-ups had not agreed. Lists go by `seenSince` now: since my own yes, or since the other side agrees.
 - **A question could disappear the night after it was asked.** The 90 days counted from `created_at` as well: had the other child asked 89 days ago without anybody noticing, my request, the mail to my grown-ups and their question lived for one day. Now every side has 90 days of its own, from its last yes (`forgetOldContacts`). Counting
   from the last yes of *anybody* would be shorter, but then the day would tell a stranger that the child has said yes and only its grown-ups are missing.
-- **A grown-up whose account is deleted while a "no" is on its way** ran into the foreign key and got an error of the server (`internal`). Now the question is not there for them any more (`answer` in `approvals.ts`). The family is held, so nobody can leave between this look and the answer.
+- **A grown-up whose account is deleted while a "no" is on its way** ran into the foreign key and got an error of the server (`internal`). Now the question is not there for them any more (`answer` in `approvals.ts` looks for the grown-up after `desk.lock`, which holds this row until the end).
 
 **Decisions** (each with its reason):
 - `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.

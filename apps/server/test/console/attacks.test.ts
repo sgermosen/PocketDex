@@ -134,6 +134,23 @@ describe('a stolen session', () => {
     expect(await signIn(world.phone(), mia.email, mia.password, mia.code())).toMatchObject(wrong);
   });
 
+  it('nor with a password that was right until a moment ago', async () => {
+    const mia = await colleague(world, 'viewer');
+    const otp = await waitingApp(mia);
+    const { attempts } = world.services;
+    const take = attempts.take.bind(attempts);
+    vi.spyOn(attempts, 'take').mockImplementation(async (key, allowance) => {
+      // the old one was right, and now there is another one
+      if (key.startsWith('staff:app:'))
+        await mia.phone.ok('POST /admin/api/password', { body: { current: mia.password, next: NEXT } });
+      return take(key, allowance);
+    });
+    const answer = await link(mia, otp, mia.password);
+    vi.restoreAllMocks();
+    expect(answer).toMatchObject(wrong);
+    expect((await signIn(world.phone(), mia.email, NEXT, mia.code())).status).toBe(200);
+  });
+
   it('nor when the password is only a one-time one', async () => {
     const mia = await colleague(world, 'support');
     const given = (await change(boss, mia.id, { newPassword: true })).body.oneTimePassword!;

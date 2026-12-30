@@ -149,19 +149,19 @@ export class Approvals {
     const { playerId, familyId } = session;
     await this.base.db.tx(async (t) => {
       await this.hold(t, familyId);
-      // nobody leaves a family while it is held, so a grown-up who is still here stays until the answer is written
       const [question] = await t.query<Question>(
-        `SELECT ${COLUMNS} FROM approvals q JOIN players g ON g.id = $3 AND g.family_id = q.family_id
-         WHERE q.id = $1 AND q.family_id = $2`,
-        [id, familyId, playerId],
+        `SELECT ${COLUMNS} FROM approvals q WHERE q.id = $1 AND q.family_id = $2`,
+        [id, familyId],
       );
       const desk = question && this.desks.get(question.kind);
       if (!desk) throw refuse('notFound');
       if (yes) await this.families.needVerified(t, playerId);
       const there = await desk.lock(t, question, playerId);
-      const [row] = await t.query<{ answer: boolean | null }>('SELECT answer FROM approvals WHERE id = $1 FOR UPDATE', [
-        id,
-      ]);
+      // the grown-up may have been deleted since the request began, and then nobody is there who could sign
+      const [row] = await t.query<{ answer: boolean | null }>(
+        'SELECT q.answer FROM approvals q JOIN players g ON g.id = $2 WHERE q.id = $1 FOR UPDATE OF q',
+        [id, playerId],
+      );
       if (row && row.answer !== null) {
         if (row.answer === yes) return;
         throw refuse('conflict', 'Somebody has already answered');

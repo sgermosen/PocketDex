@@ -76,4 +76,12 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - [ ] `npm run check` is green
 
 ## Where it stands
-A builder works on it since 03:48 UTC, then somebody else attacks it. The map files themselves cannot be reached from its machine, so step 10 will stay open. Nothing is there yet.
+**In work (lane "maps", 30 December 2026).** Order: the three repairs (A), the command (B), the files of the machines and the documents (C). Step 10 cannot be done from here: the files of Geofabrik are refused.
+
+**The very next step:** step 1, the `Keeper` in `atlas/index.ts`.
+
+What was decided, and why:
+- **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
+- **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets.
+- **The command goes through a country crosswise, not from west to east.** The first hundred squares of Ireland are the Atlantic, and it would stop for no reason.
+- **The command always refuses public map servers, the service only warns on the machine of a developer, as before** (there is a test for it).

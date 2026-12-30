@@ -222,6 +222,45 @@ describe('real maps', () => {
     expect(server.asked).toHaveLength(3);
   });
 
+  it('are asked for again after a day when nothing was in them: it is the sea, or a region that the map service has not read', async () => {
+    server.usual = () => reply([]);
+    const pack = () => createAtlasService(options(), server.tools).pack(X, Y);
+    const sea = await pack();
+    expect(sea).toMatchObject({ roads: [], parks: [], water: [], buildings: [], spots: [] });
+    server.now += DAY - 1_000;
+    expect(await pack()).toEqual(sea);
+    expect(server.asked).toHaveLength(1);
+
+    const { usual } = new FakeServer();
+    server.usual = usual;
+    server.now += 2_000;
+    // nobody waits for it, the next one has the streets
+    expect(await pack()).toEqual(sea);
+    await until(async () => (await pack()).roads.length === 1);
+    server.now += 179 * DAY;
+    expect((await pack()).roads).toHaveLength(1);
+    expect(server.asked).toHaveLength(2);
+  });
+
+  it('are never replaced by nothing, for example when the map service has read another country', async () => {
+    const first = await createAtlasService(options(), server.tools).pack(X, Y);
+    server.usual = () => reply([]);
+    server.now += 200 * DAY;
+    const atlas = createAtlasService(options(), server.tools);
+    expect(await atlas.pack(X, Y)).toEqual(first);
+    await until(async () => server.reports.length === 1);
+    expect(server.reports[0]).toContain('Has it read the right extract?');
+    for (let hour = 1; hour < 24; hour++) {
+      server.now += 60 * 60_000;
+      expect(await atlas.pack(X, Y)).toEqual(first);
+    }
+    expect(server.asked).toHaveLength(2);
+    server.now += 60 * 60_000;
+    expect(await atlas.pack(X, Y)).toEqual(first);
+    await until(async () => server.reports.length === 2);
+    expect(await packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`)).toEqual(first);
+  });
+
   it('say honestly when there is no map, and never show an invented one', async () => {
     server.usual = status(400);
     const atlas = createAtlasService(options(), server.tools);
@@ -255,7 +294,13 @@ describe('real maps', () => {
     await createAtlasService(options(), server.tools)
       .pack(X + 1, Y)
       .catch(() => {});
-    expect(server.reports.length).toBeGreaterThanOrEqual(2);
+    const { usual } = new FakeServer();
+    server.usual = usual;
+    await createAtlasService(options(), server.tools).pack(X + 2, Y);
+    server.usual = () => reply([]);
+    server.now += 200 * DAY;
+    await createAtlasService(options(), server.tools).pack(X + 2, Y);
+    await until(async () => server.reports.length >= 3);
     for (const text of server.reports) expect(text).not.toMatch(/20\d\d|12\/|-0\./);
   });
 
