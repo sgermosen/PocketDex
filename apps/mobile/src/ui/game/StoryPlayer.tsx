@@ -60,9 +60,10 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   /** How often a touch has shown the next part of a very long text. */
   const [parts, setParts] = useState(0);
   const [speaking, setSpeaking] = useState(false);
-  /** Points of the whole place, and the most that a speaker and its bubble have needed of it. */
+  /** Points of the whole place, and the most that a speaker and its bubble have needed of it, with the edge around both. */
   const [place, setPlace] = useState({ whole: 0, taken: 0 });
-  const full = place.whole > 0 && place.whole - place.taken < TOUCH + SPACE.small;
+  /** No button fits above the faces. */
+  const full = place.whole > 0 && place.whole - place.taken + SPACE.normal < TOUCH + SPACE.small;
   const beat = beats[Math.min(index, beats.length - 1)];
   const text = beat?.text ?? '';
   const shown = calm ? text.length : revealed(text, letters);
@@ -214,10 +215,7 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
           icon="sign-skip"
           label={t('common.button.skip')}
           onPress={leave}
-          style={[
-            styles.skip,
-            full ? [styles.between, { top: place.whole - place.taken + SPACE.huge }] : styles.corner,
-          ]}
+          style={[styles.skip, full ? styles.between : styles.corner]}
           testID="story-skip"
         />
       ) : null}
@@ -269,7 +267,7 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  skip: { position: 'absolute' },
-  corner: { top: 0, right: SPACE.normal },
+  skip: { position: 'absolute', top: 0 },
+  corner: { right: SPACE.normal },
   between: { alignSelf: 'center' },
 });

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -127,22 +127,17 @@ describe('the command for the scripts', () => {
   const folder = mkdtempSync(join(tmpdir(), 'question-'));
   afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
-  function saysYes(picture: Buffer): boolean {
+  function says(picture: Buffer): string {
     const file = join(folder, 'picture.png');
     writeFileSync(file, picture);
-    try {
-      execFileSync(process.execPath, [fileURLToPath(new URL('../question-in-picture.mjs', import.meta.url)), file], {
-        stdio: 'pipe',
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    const command = fileURLToPath(new URL('../question-in-picture.mjs', import.meta.url));
+    return spawnSync(process.execPath, [command, file], { encoding: 'utf8' }).stdout.trim();
   }
 
-  it('says yes to the question only, and no to a picture that was never finished', () => {
-    expect(saysYes(png(question))).toBe(true);
-    for (const other of [png(button), png(page), Buffer.alloc(0), png(question).subarray(0, 200)])
-      expect(saysYes(other)).toBe(false);
+  it('has a word for everything, and none for a picture that was never finished', () => {
+    expect(says(png(question))).toBe('card');
+    expect(says(png(button))).toBe('nothing');
+    expect(says(png(page))).toBe('page');
+    for (const half of [Buffer.alloc(0), png(question).subarray(0, 200)]) expect(says(half)).toBe('');
   });
 });

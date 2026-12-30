@@ -29,17 +29,19 @@ sleep 45 && adb exec-out screencap -p > smoke/3-later.png
 # This machine needs its time for that, so it is waited for.
 asked=yes
 invitation() {
-  local start=$SECONDS
+  local start=$SECONDS seen=
   adb shell am start -W -a android.intent.action.VIEW -d "'$scheme://join?code=BCDFGHJK'" "$package" | tee -a smoke/link.txt || true
   while [ $((SECONDS - start)) -lt 180 ]; do
     sleep 5
     adb exec-out screencap -p > "smoke/$1.png" || true
-    if node tools/question-in-picture.mjs "smoke/$1.png"; then
+    seen=$(node tools/question-in-picture.mjs "smoke/$1.png" || true)
+    if [ "$seen" = card ]; then
       echo "--- $1: a grown-up was asked after $((SECONDS - start)) seconds"
       return
     fi
   done
-  echo "--- $1: nobody was asked in $((SECONDS - start)) seconds"
+  # "page" would be the worst: a page of the family is open, and nobody was asked
+  echo "--- $1: nobody was asked in $((SECONDS - start)) seconds, there is: ${seen:-no picture}"
   asked=no
 }
 invitation 4-invitation

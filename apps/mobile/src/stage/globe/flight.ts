@@ -82,16 +82,24 @@ export function wayBetween(from: number, to: number, glass: number): Way {
   };
 }
 
-/** The camera on this way. Its ends may move meanwhile: somebody walks, and the globe turns. */
-export function shotOnWay(from: Shot, to: Shot, distance: number): Shot {
+/** The camera has gone through the place where there is nothing but mist. There it may turn at once, and nobody sees it. */
+export const isThrough = (from: number, distance: number, glass: number): boolean =>
+  from > glass * ONLY_MIST !== distance > glass * ONLY_MIST;
+
+/** The camera on this way. Its ends may move meanwhile, because somebody walks. */
+export function shotOnWay(from: Shot, to: Shot, distance: number, glass: number): Shot {
   const all = Math.log(from.distance / to.distance);
   const done = all ? clamp(Math.log(from.distance / distance) / all, 0, 1) : 1;
   const [near, far] = from.distance < to.distance ? [from, to] : [to, from];
   // the closer the camera is, the slower it may move sideways: so the picture glides evenly
   const aside = smooth(0, 1, (distance - near.distance) / (far.distance * 0.8 - near.distance));
+  // whoever does not go through the mist turns on the way
+  const turned = isThrough(from.distance, to.distance, glass)
+    ? Number(isThrough(from.distance, distance, glass))
+    : smooth(0, 1, done);
   return {
     target: mix3(near.target, far.target, aside),
-    yaw: from.yaw + turnBetween(from.yaw, to.yaw) * smooth(0, 1, done),
+    yaw: from.yaw + turnBetween(from.yaw, to.yaw) * turned,
     pitch: mix(from.pitch, to.pitch, done),
     distance,
     fov: mix(from.fov, to.fov, done),

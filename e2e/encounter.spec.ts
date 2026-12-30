@@ -90,6 +90,31 @@ async function meetAt(
 const softFor = (who: SpeciesId): ElementId[] =>
   ELEMENTS.filter((one) => charmEffect(one, known(who).element) === 'soft');
 
+interface Spot {
+  x: number;
+  y: number;
+}
+async function boxOf(thing: Locator) {
+  const box = await thing.boundingBox();
+  if (!box) throw new Error('it is not on the screen');
+  return box;
+}
+const middleOf = async (thing: Locator): Promise<Spot> => {
+  const { x, y, width, height } = await boxOf(thing);
+  return { x: x + width / 2, y: y + height / 2 };
+};
+async function liesOn(spot: Spot, thing: Locator): Promise<boolean> {
+  const { x, y, width, height } = await boxOf(thing);
+  return spot.x > x && spot.x < x + width && spot.y > y && spot.y < y + height;
+}
+/** Children touch everything twice, at the same place, and the second time something new may lie there. */
+async function twice({ page }: Game, { x, y }: Spot) {
+  await expect(page.getByTestId('first-moments')).toHaveCount(0);
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(150);
+  await page.mouse.click(x, y);
+}
+
 /** Names what it feels, as soon as the Mist has parted. */
 const feel = (game: Game, mood: MoodId) => part(game, `feeling-${mood}`).click();
 
@@ -120,8 +145,15 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await expect(game.text('Somebody is in there.')).toBeVisible();
   await game.picture('meet', { also: ['small'] });
 
-  await part(game, 'encounter-on').click();
+  // a second touch comes when a face lies there already, and that is not an answer
+  const { feelings } = (await encounter(game))!;
+  const other = feelings.findIndex((one) => one !== 'sleepy');
+  const face = { x: 65 + 130 * other, y: 695 };
+  await twice(game, face);
+  await expect(part(game, 'feeling-question')).toBeVisible();
   await game.picture('feel', { also: ['small'] });
+  expect(await liesOn(face, part(game, `feeling-${feelings[other]}`))).toBe(true);
+  expect(await encounter(game)).toMatchObject({ phase: 'feel' });
   await part(game, 'feeling-sleepy').click();
   await expect(game.text('Yes! Sleepy.')).toBeVisible();
   expect(await encounter(game)).toMatchObject({ phase: 'soothe', feeling: 'right', mist: 80 });
@@ -130,7 +162,8 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await goOn(game);
   await expect(part(game, 'charm-table')).toBeVisible();
   await stopTime(game);
-  await part(game, 'treat-popcorn').click();
+  // the second touch does not put it back
+  await twice(game, await middleOf(part(game, 'treat-popcorn')));
   await game.picture('soothe', { also: ['small'] });
   await goOn(game);
   await soothe(game, 'snoozle', 'soft');
@@ -151,12 +184,14 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await expect.poll(async () => (await game.do((g) => g.diary())).sounds).toContain('voice-happy');
   await stopTime(game);
   await game.picture('true-colours', { also: ['small', 'tablet'] });
-  // whoever cannot wait touches the picture
-  await part(game, 'encounter-on').click();
+  // whoever cannot wait touches the picture. The second touch does not close the card, although its big button lies there now
+  const below = { x: 195, y: 780 };
+  await twice(game, below);
   await goOn(game);
 
   await expect(game.text('A new page in your album')).toBeVisible();
   await game.picture('card', { also: ['small', 'tablet'] });
+  expect(await liesOn(below, part(game, 'encounter-go-on'))).toBe(true);
   await game.tap('We talked about it');
   await expect(game.text('Snoozle heard every word.')).toBeVisible();
   await game.picture('card-talked', { languages: ['es'] });
@@ -351,7 +386,8 @@ test('it waits while somebody walks on, and half a ribbon is still there afterwa
 test('two people draw it together', async ({ game }) => {
   await meetAt(game, 'ribbon', { who: 'blankito' });
   await expect(part(game, 'ribbon-glass')).toBeVisible();
-  await part(game, 'ribbon-hands').click();
+  // the second touch does not send one of them away again
+  await twice(game, await middleOf(part(game, 'ribbon-hands')));
   await expect(game.text('One light for each of you.')).toBeVisible();
   await game.picture('ribbon-duet', { also: ['small', 'tablet'] });
   await part(game, 'ribbon-hands').click();
@@ -418,7 +454,8 @@ test('whoever only listens hears the page and the answer, and the voice leaves t
   const { seal, moment, askTogether } = known('snoozle');
   await drawRibbon(game, seal);
   await expect.poll(last, { timeout: 20_000 * PATIENCE }).toBe(`${moment} ${askTogether}`);
-  await game.tap('We talked about it');
+  // the second touch lies on the words that have moved there, and does not begin all over again
+  await twice(game, await middleOf(game.control('We talked about it')));
   await expect.poll(last).toBe('Snoozle heard every word.');
   await game.tap('On we go');
   await expect.poll(last).toBeNull();

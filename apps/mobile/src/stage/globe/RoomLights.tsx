@@ -7,6 +7,7 @@ import { mixHex } from '../look/moods.ts';
 import { smooth } from '../math.ts';
 import { useCalm } from '../use-quality.ts';
 import { worldsNow } from './rising.ts';
+import { TABLE_YAW } from './view.ts';
 
 /** tone: 0 = lamp, 1 = colour of the globe, 2 = window. bright: 0 to 1. */
 const LIGHTS = [
@@ -21,8 +22,7 @@ const LIGHTS = [
 ] as const;
 const AWAY = -6.5;
 
-/** `yaw` = from where the camera looks at the table. */
-export function RoomLights({ theme, dark, yaw }: { theme: RealmTheme; dark: boolean; yaw: number }) {
+export function RoomLights({ theme, dark }: { theme: RealmTheme; dark: boolean }) {
   const calm = useCalm();
   const colors = useMemo(() => {
     const tones = dark
@@ -32,7 +32,7 @@ export function RoomLights({ theme, dark, yaw }: { theme: RealmTheme; dark: bool
     return LIGHTS.map(({ tone, bright }) => mixHex('#000000', tones[tone]!, bright * (dark ? 0.34 : 0.3)));
   }, [theme, dark]);
   return (
-    <ViroNode rotation={[0, yaw, 0]}>
+    <ViroNode rotation={[0, TABLE_YAW, 0]}>
       <Swarm
         key={colors.join()}
         sprite="dot"

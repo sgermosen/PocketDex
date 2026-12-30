@@ -118,7 +118,13 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 
 **Missing:** `npm run check` at the end.
 
-**Next step:** `npm run check`. All 17 tests of `e2e/encounter.spec.ts` have passed since the last change of what they play (05:19 UTC), and their pictures were looked at in both languages.
+**Built, not green in the browser yet (05:38 UTC):** a second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places
+(`twice` in `e2e/encounter.spec.ts`). Before that all 17 tests were green (05:19 UTC), and `npm run check` was red only in files of others (05:32 UTC, see below).
+
+**Next step:** play `a new friend`, `two people`, `whoever only listens`, `it waits while`, `big buttons` and `a ribbon may be shaky` once more, because every one of them meets the new first moments.
+
+**`npm run check`, 05:32 UTC:** nothing of this task is red. Red were unfinished tasks of others: T-117 (`apps/server/src/cli/maps.ts` with its tests, `tools/test/maps-alarm.test.ts`, `packs-alarm.test.ts`), T-071 (`e2e/place-globe.spec.ts`),
+T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is called `fetch`), T-041 and T-045 (`Date.now()` in `CreatureScreen.tsx` and `WardrobeScreen.tsx`), T-104 (lint in `flashes.test.ts`), T-233 (lint in `assemble.ts`).
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 
@@ -168,5 +174,7 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
   of the fifty steps of a finger waits for a picture of the stage
 - **The sign "stand still" lies over the middle during a game and a ribbon**, so that nothing below it changes its size. Right above the words, where picture and sentence belong together; on a phone below 700 points it stands above the
   friend's head, because it would lie on its face
+- **A second touch of the same finger decides nothing.** Children touch everything twice: on the Mist it would have named a feeling that nobody had seen, on an answer it would have chosen a charm, on the true colours it would have closed
+  the card, and a treat or "Draw together" would have been taken back. Every beat begins with the first moments of the kit (0.4 seconds), only a game does not: it begins by itself, and a finger may lie on it already
 - **With "read aloud" the card also says that it heard every word** after "We talked about it": who cannot read would only see that the button is gone
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines

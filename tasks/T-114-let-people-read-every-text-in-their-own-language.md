@@ -69,3 +69,6 @@ About 55,000 Spanish words and as many English ones were written by people and m
 ### Seen from outside
 - From 2026-12-30-a: *una persona mayor* in `packages/i18n/src/es/ar.ts` means an old person to many families; everywhere else the app says *un adulto*. And *nos paramos* means *we stand up* in much of Latin America. It stands in `home.ts`, `onboarding.ts` and `ar.ts` and
   in `docs/legal/es/before-the-first-walk.md`, and must be the same sentence in all of them. *Nos detenemos* or *nos quedamos quietos* is understood everywhere. A native reader decides, then all four places change in one go
+- 30 December, by the second pair of eyes of T-069, moved here from T-078: the English texts in `docs/legal/en` have straight quotation marks and apostrophes (`"This is an adult."`, `{nickname}'s`; `privacy-notice.md` lines 15, 41, 42, 44, 49, 67, 78, 128, 152, 153,
+  `parental-consent.md` 16, `terms-of-use.md` 100). The game writes “ ” and ’ everywhere, and the title of the consent shows it. The Spanish ones are right. Change the texts themselves, then the web pages of `infra/pages.mjs` are right as well. `mail.test.ts` compares text 1 of the consent with the first letter
+  word by word: `child's` in `apps/server/src/mail/texts.ts` changes in the same go

@@ -182,5 +182,13 @@ export function canTrade(state: PlayerState, creature: Creature): boolean {
 export const tradesWith = ({ trading }: Pick<SafetySettings, 'trading'>, relation: 'family' | 'friend'): boolean =>
   trading === 'approved' || (trading === 'family' && relation === 'family');
 
+/** Is this still the one that was shown? With a level more it is; after a Glow-Up it is somebody else. */
+export const stillAsShown = (shown: OfferedCreature, now: OfferedCreature): boolean =>
+  now.uid === shown.uid &&
+  now.speciesId === shown.speciesId &&
+  now.prismatic === shown.prismatic &&
+  now.size === shown.size &&
+  now.level >= shown.level;
+
 export const isSpawnKind = (origin: Creature['origin']): origin is SpawnKind =>
   origin === 'wild' || origin === 'walkby' || origin === 'trail' || origin === 'called' || origin === 'stage';
