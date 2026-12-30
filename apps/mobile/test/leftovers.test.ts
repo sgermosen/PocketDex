@@ -5,6 +5,8 @@ const phone = vi.hoisted(() => ({
   os: '',
   /** Path of a file and when it was written. */
   files: new Map<string, number>(),
+  /** Where Android keeps the files of this app. */
+  own: '',
   hear: (_state: string): void => {},
 }));
 vi.mock('react-native', () => ({
@@ -52,6 +54,9 @@ vi.mock('expo-file-system', () => {
     Paths: {
       get cache() {
         return new Directory(phone.os === 'ios' ? '/app/Library/Caches' : '/app/cache');
+      },
+      get document() {
+        return Object.assign(new Directory(phone.own), { uri: phone.own });
       },
     },
   };
@@ -132,5 +137,57 @@ describe.each(['android', 'ios'] as const)('the copies of the 3D engine on %s', 
     await Promise.resolve();
     expect(() => vi.advanceTimersByTime(20 * MINUTE)).not.toThrow();
     for (const path of OURS) phone.files.set(path, 0);
+  });
+});
+
+describe('a photo of the own room whose app has died before it was picked up', () => {
+  const start = async (os: string, own: string, path: string, age: number): Promise<void> => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 11, 30) });
+    vi.resetModules();
+    phone.os = os;
+    phone.own = own;
+    phone.files.clear();
+    phone.files.set(path, Date.now() - age);
+    const { keepSwept } = await import('../src/services/phone/leftovers.ts');
+    keepSwept();
+    vi.advanceTimersByTime(15_000);
+  };
+  afterEach(() => void vi.useRealTimers());
+
+  it.each([
+    ['ios', '', '/app/tmp/viro_media/stage-room.png'],
+    [
+      'android',
+      'file:///data/user/0/a.game/files',
+      'file:///storage/emulated/0/Android/data/a.game/files/Pictures/stage-room.jpg',
+    ],
+    // the second person on a tablet of the family
+    [
+      'android',
+      'file:///data/user/10/a.game/files',
+      'file:///storage/emulated/10/Android/data/a.game/files/Pictures/stage-room.jpg',
+    ],
+    [
+      'android',
+      'file:///data/data/a.game/files',
+      'file:///storage/emulated/0/Android/data/a.game/files/Pictures/stage-room.jpg',
+    ],
+    // a phone without the folder for pictures
+    ['android', 'file:///data/user/0/a.game/files', 'file:///data/user/0/a.game/files/stage-room.jpg'],
+  ])('is gone after the next start, however soon that is: %s %s', async (os, own, path) => {
+    await start(os, own, path, 2_000);
+    expect([...phone.files.keys()]).toEqual([]);
+  });
+
+  it('but the one that is being made at this moment stays until it is picked up', async () => {
+    const path = '/app/tmp/viro_media/stage-room.png';
+    await start('ios', '', path, -14_000);
+    expect([...phone.files.keys()]).toEqual([path]);
+  });
+
+  it('and no other picture is touched', async () => {
+    const path = 'file:///storage/emulated/0/Android/data/a.game/files/Pictures/our-stage-room.jpg';
+    await start('android', 'file:///data/user/0/a.game/files', path, 900_000);
+    expect([...phone.files.keys()]).toEqual([path]);
   });
 });

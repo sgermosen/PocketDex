@@ -24,11 +24,11 @@ const copies = (): Directory =>
 /** The engine calls a photo of the own room like this, and `stage/picture.native.ts` takes it away a moment later. */
 export const ROOM_PICTURE = 'stage-room';
 /**
- * Where that file lies (looked up in 3.6.0, `MediaCapture.getAppMediaDir`). Android: in the folder for pictures that the phone gives to every app,
- * outside of our own ones, and Expo has no name for it. iPhones: beside the copies.
+ * Where that file lies, looked up in the engine 3.6.0. Android (`MediaCapture.getAppMediaDir`): in the folder for pictures that the phone gives to
+ * every app, outside of our own ones, and Expo has no name for it. iPhones (`VROViewRecorder checkAndGetTempFileURL`): in one of its own.
  */
 function placesOfPictures(): Directory[] {
-  if (Platform.OS === 'ios') return [copies()];
+  if (Platform.OS === 'ios') return [new Directory(copies(), 'viro_media')];
   const [, user = '0', app] = /\/data\/(?:user\/(\d+)|data)\/([^/]+)/.exec(Paths.document.uri) ?? [];
   const pictures = new Directory(`file:///storage/emulated/${user}/Android/data/${app}/files/Pictures`);
   return [...(app ? [pictures] : []), Paths.document];
