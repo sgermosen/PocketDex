@@ -319,8 +319,9 @@ export function createGame(deps: GameDeps): Game {
       const now = look();
       if (greeted) putRight(now);
       const batch = greeted ? queue.take(size) : [];
-      // so that the phone still knows what it has sent when the answer gets lost and the app is closed
-      if (batch.length) saver.within(0);
+      // with other times the server would take it for something new, when the answer gets lost and the app is closed
+      if (batch.length && movedBack) await saver.flush();
+      if (mine !== epoch) return;
       let reply: SyncResponse;
       try {
         reply = await deps.net().call('POST /v1/player/sync', { body: { rev, commands: batch } });
@@ -522,6 +523,8 @@ export function createGame(deps: GameDeps): Game {
       saver.within(0);
       if (queue.length || joining) sender.within(0);
       await Promise.all([saver.flush(), sender.flush()]);
+      // the conversation may have changed something once more
+      await saver.flush();
       // somebody may change the clock of the phone meanwhile
       greeted = false;
     },
