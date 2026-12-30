@@ -55,10 +55,12 @@ beforeEach(async () => {
       } as unknown as Services['device'],
     },
     game: phone.game.store,
-    regions: createRegions(
-      () => phone.local,
-      () => phone.server.net,
-    ),
+    regions: createRegions({
+      local: () => phone.local,
+      net: () => phone.server.net,
+      secure: () => new MemorySecure(),
+      now: () => phone.time.now,
+    }),
     isKid: () => true,
     random: (n) => new Uint8Array(n),
     speak: () => undefined,

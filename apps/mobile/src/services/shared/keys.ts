@@ -4,6 +4,8 @@
 const REGION = 'region/';
 export const regionKey = (x: number, y: number): string => `${REGION}${x}/${y}`;
 export const regionListKey = `${REGION}list`;
+/** Per square: name of the answer that is here, and when the server was last asked. */
+export const regionNewsKey = `${REGION}news`;
 export const isPlaceKey = (key: string): boolean => key.startsWith(REGION);
 
 /**
@@ -13,6 +15,8 @@ export const isPlaceKey = (key: string): boolean => key.startsWith(REGION);
 export const SECURE = {
   session: 'session',
   globe: 'globe',
+  /** "Not here": places that the grown-up of this phone has taken out. Not with the maps, because a phone that is full empties that folder. */
+  quiet: 'globe.quiet',
   deviceId: 'device.id',
   trust: 'device.trust',
   proofKey: 'attest.key',

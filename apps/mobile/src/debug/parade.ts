@@ -3,6 +3,7 @@
  * way the tests do in the browser, so what has to happen is part of the bundle. Only with EXPO_PUBLIC_HARNESS=1 and a list in EXPO_PUBLIC_PARADE.
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
+import { Linking } from 'react-native';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
 import type { GameControls } from './controls.ts';
@@ -101,7 +102,15 @@ const say = (words: string): void => console.log(`PARADE ${words}`);
 const STILL = 7_000;
 
 export async function parade(g: GameControls, wanted: string): Promise<void> {
-  const chosen = Object.entries(PARADE).filter(([name]) => new RegExp(wanted).test(name));
+  const all = Object.entries(PARADE).filter(([name]) => new RegExp(wanted).test(name));
+  // started again after the phone had closed it: tools/parade.mjs says where it stopped
+  const from = (await Linking.getInitialURL())?.match(/\/\/parade\/([\w-]+)/)?.[1];
+  const chosen = all.slice(
+    Math.max(
+      0,
+      all.findIndex(([name]) => name === from),
+    ),
+  );
   while (!g.ready()) await pause(200);
   g.guest({ ageBand: 'kid' });
   g.sandbox(true);

@@ -173,7 +173,7 @@ test('a small finger that drums, and one that is gone at once', async ({ game })
     document.querySelector<HTMLElement>('[data-testid="back"]')!.click();
   });
   await game.at('globe');
-  expect(await equipped(game)).toEqual({ hat: 'hat-frog' });
+  await expect.poll(() => equipped(game)).toEqual({ hat: 'hat-frog' });
 });
 
 test('me: everything about the keeper, with glasses and a wheelchair', async ({ game }) => {
@@ -209,7 +209,7 @@ test('the dice, and back to what was there before', async ({ game }) => {
   await game.picture('dice', { also: ['small', 'tablet'] });
   await expect.poll(() => equipped(game)).not.toEqual({ hat: 'hat-frog' });
   const { avatar } = (await player(game)).profile;
-  await game.tap('Me');
+  await game.tap(/^Me$/);
   await game.tap('Surprise me');
   await expect.poll(async () => (await player(game)).profile.avatar.hair).not.toBe(avatar.hair);
   expect((await player(game)).profile.avatar).toMatchObject({ body: avatar.body, skin: avatar.skin, aid: avatar.aid });
@@ -297,7 +297,7 @@ test('large letters on the smallest phone: nothing is cut', async ({ game }) => 
     await expect(at(game, 'things')).toBeInViewport({ ratio: 1 });
     await game.picture(`large-letters-${locale}`, { languages: [locale] });
     await at(game, 'back').click();
-    await game.at('globe');
+    await expect(at(game, 'wardrobe')).toHaveCount(0);
   }
 });
 
@@ -308,14 +308,14 @@ test('on the podium: a hat, a wheelchair with an outfit, and the glass beside it
   await game.tap('Frog Hat');
   await game.do((g) => g.stage(undefined, true));
   await game.picture('podium-hat', { also: ['small', 'tablet'], languages: ['en'] });
-  await game.tap('Me');
+  await game.tap(/^Me$/);
   await at(game, 'look-aid').click();
   await at(game, 'look-aid-wheelchair').click();
   await game.tap('Outfits');
   await game.tap('Yellow Raincoat');
   await game.do((g) => g.stage(undefined, true));
   await game.picture('podium-wheelchair', { also: ['small'], languages: ['en'] });
-  await game.tap('Me');
+  await game.tap(/^Me$/);
   await game.do((g) => g.stage(undefined, true));
   await game.picture('podium-me', { also: ['small'], languages: ['en'] });
   await game.tap('Globes');

@@ -199,7 +199,7 @@ const THICK = 5;
 
 const styles = StyleSheet.create({
   patch: { borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
-  asleep: { opacity: 0.42 },
+  asleep: { opacity: 0.58 },
   lock: {
     position: 'absolute',
     right: 4,

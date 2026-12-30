@@ -2,7 +2,7 @@ import type { Outing, QuestState, Vec2 } from '@game/core';
 import { MINUTE } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { describe, expect, it } from 'vitest';
-import { aroundOf, focusOf, roughly, wander } from '../../src/features/globe/around.ts';
+import { aroundOf, focusOf, roughly, waitingAround, wander } from '../../src/features/globe/around.ts';
 import type { DuskWatch } from '../../src/features/globe/now.ts';
 import { daylightOf, duskOf, momentOf, presentsIn, sunOf, troubleOf, watchDusk } from '../../src/features/globe/now.ts';
 import type { Dusk } from '../../src/state/dusk.ts';
@@ -49,6 +49,36 @@ describe('who is close', () => {
 
   it('says distances in tens', () => {
     expect([3, 14, 36, 128].map(roughly)).toEqual([10, 10, 40, 130]);
+  });
+});
+
+describe('a grown-up points at a place that is not safe', () => {
+  const at = (key: string, x: number, y: number): Neighbour => wild(key, 0, { pos: { x, y } });
+
+  it('by whoever waits there: creatures and wells up to 150 m away, the nearest first', () => {
+    const near = [at('north', 0, 150), at('too far', 0, 151), at('snow', 30, 0), own('mine', 12)];
+    const found = waitingAround({ near, wells: [well('well', -60)], pos: HERE, headingDeg: 0 });
+    expect(found.map(({ key, metres, side }) => [key, metres, side])).toEqual([
+      ['mine', 12, 'right'],
+      ['snow', 30, 'right'],
+      ['well', 60, 'left'],
+      ['north', 150, 'ahead'],
+    ]);
+    expect(found.map(({ creature }) => creature?.key ?? null)).toEqual(['mine', 'snow', null, 'north']);
+  });
+
+  it('and hears on which side of the map it is, wherever they look', () => {
+    const side = (headingDeg: number): string =>
+      waitingAround({ near: [at('one', 0, 50)], wells: [], pos: HERE, headingDeg })[0]!.side;
+    expect([0, 40, 90, 180, 270, 320, 360].map(side)).toEqual([
+      'ahead',
+      'ahead',
+      'left',
+      'behind',
+      'right',
+      'ahead',
+      'ahead',
+    ]);
   });
 });
 
