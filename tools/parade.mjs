@@ -150,11 +150,13 @@ export function install(apk) {
   // the AR library asks for an sRGB surface, which only this driver of the emulator has (native.yml)
   adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_pkgs', app);
   adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_values', 'angle');
+  // The emulator has apps of its own, and "isn't responding" of one of them twice lay over every picture. The phone reads this wish only when its
+  // screen changes, which is in the next two lines, and a message that is there already goes away together with its app
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   adb('shell', 'wm', 'size', SMALL.size);
   adb('shell', 'wm', 'density', SMALL.density);
+  for (const home of ask('pm list packages launcher').matchAll(/package:(\S+)/g)) ask(`am force-stop ${home[1]}`);
   adb('shell', 'svc', 'power', 'stayon', 'true');
-  // the emulator has apps of its own, and "isn't responding" of one of them once lay over every picture
-  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   adb('logcat', '-G', '16M');
   adb('logcat', '-c');
   return app;

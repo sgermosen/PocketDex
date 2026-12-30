@@ -60,6 +60,8 @@ export const StickerPlace = memo(function StickerPlace({
   const inner = Math.round(size * 0.94);
   // "Espaguediente" on the smallest phone: a little narrower instead of three dots or letters that nobody can read
   const long = friend ? species.name.length * letters * LETTER : 1;
+  // and it grows only as long as it does not run into the next one
+  const grows = Math.max(1, Math.min(NAME_GROWS, room / long));
   return (
     <Pressable
       accessibilityRole="button"
@@ -99,7 +101,7 @@ export const StickerPlace = memo(function StickerPlace({
         kind="number"
         align="center"
         lines={1}
-        maxFontSizeMultiplier={NAME_GROWS}
+        maxFontSizeMultiplier={grows}
         color={friend ? 'ink' : 'soft'}
         style={[
           styles.name,

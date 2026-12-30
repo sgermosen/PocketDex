@@ -74,4 +74,7 @@ listens to the stores itself, so that a test can hold it; `start.ts` has only th
 - For the ear: when a third day sends one away, or a school day moves the hour, the new days and hour are said
 - Spanish: *Recordatorio de paseo*. The hour stands beside its question, and the line about school days is there from the start
 
-**Missing:** the whole `npm run check`. Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".
+**Green after that:** the `verify` command (7 tests in the browser), i18n, the tests of the charter, types, biome on these files. `e2e/parents.spec.ts` was green before the last change of the sheet, and its own screen has not changed since.
+
+**Missing:** only the whole `npm run check`, for the lead: `apps/mobile/test/features/rules.test.ts` is red because of `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045). When it is green, tick the box and `node tools/tasks.mjs done T-027`.
+Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".

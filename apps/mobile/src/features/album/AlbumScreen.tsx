@@ -42,8 +42,8 @@ import { useTurning } from './use-turning.ts';
 const LOOKED = 'ui:album';
 /** Nine beside each other on a tablet. On a phone they are pushed, and the next one looks in. */
 const BOOKMARK = { least: 56, most: 64 } as const;
-/** Three lines between the arrows of the smallest phone: larger letters would take the room of the stickers. */
-const LOW = { maxFontSizeMultiplier: 1.15 } as const;
+/** Three lines between the arrows of the smallest phone: larger letters would take the room of the stickers. A screen reader says them, too. */
+const LOW = { maxFontSizeMultiplier: 1 } as const;
 /** Below this height a title above the book would make the stickers smaller than a thumb. */
 const TIGHT = 640;
 

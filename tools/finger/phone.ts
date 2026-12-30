@@ -47,15 +47,33 @@ export interface Phone {
   back(): void;
 }
 
-export function phone(apk: string): Phone {
-  // the emulator lets us, a phone of somebody would not
-  ask('true');
-  try {
-    adb('root');
-    adb('wait-for-device');
-  } catch {
-    console.log('  this phone keeps its own time');
+const PAUSE_MS = 2_000;
+const pause = (): unknown => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
+/** A phone that has just been switched on hangs up now and then, and always when somebody asks for more rights. */
+function answers(): void {
+  for (let tries = 0; ask('echo here') !== 'here'; tries++) {
+    if (tries === 45) throw new Error('The phone does not answer');
+    pause();
   }
+}
+/** Only then we may move its clock to another place. The emulator lets us, a phone of somebody would not. */
+function mayTurnTheClock(): boolean {
+  for (let tries = 0; tries < 5; tries++) {
+    answers();
+    if (ask('id -u') === '0') return true;
+    try {
+      adb('root');
+    } catch {
+      // it has hung up in the middle of the answer
+    }
+    pause();
+  }
+  return false;
+}
+
+export function phone(apk: string): Phone {
+  if (!mayTurnTheClock()) console.log('  this phone keeps its own time');
+  answers();
   const app = install(apk);
   adb('shell', 'cmd', 'alarm', 'set-timezone', wakingPlace(new Date()));
   console.log(`  on the phone it is ${ask('date')}`);
