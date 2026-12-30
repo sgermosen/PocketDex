@@ -1,4 +1,4 @@
-/** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, and the rooms of the grown-ups. */
+/** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, the rooms of the grown-ups, and links. */
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
@@ -215,4 +215,27 @@ test('the rooms close without a question when nobody is inside', async ({ game }
   await timeIsOver(game);
   await expect.poll(async () => (await game.do((g) => g.stores.device.getState())).parentUntil).toBe(0);
   expect(await game.do((g) => g.question())).toBeNull();
+});
+
+test('an invitation is heard at any time: a new phone stands in the welcome when its camera reads the code', async ({
+  game,
+}) => {
+  const invited = (): Promise<void> => game.do((g) => g.link('mirabrilla://join?code=7KQ2M9XW'));
+  await game.open({ as: 'new' });
+  await game.at('welcome');
+  // anybody can send a link: a grown-up is asked first, and "no" is the end of it
+  await invited();
+  await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
+  await game.page.getByTestId('grown-up-cancel').click();
+  await expect(game.page.getByTestId('grown-up-question')).toHaveCount(0);
+  await game.settled();
+  expect((await game.state()).screen).toBe('welcome');
+
+  await invited();
+  await answerAsGrownUp(game);
+  await game.at('joinFamily');
+  await game.do((g) => g.nav.back());
+  await game.at('welcome');
+  await game.settled();
+  await expect(game.page.getByTestId('screen-joinFamily'), 'touched twice, opened once').toHaveCount(0);
 });

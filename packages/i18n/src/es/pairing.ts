@@ -24,18 +24,18 @@ export const pairing = {
     phones: { one: 'Ya tiene {count} teléfono', other: 'Ya tiene {count} teléfonos' },
     add: 'Añadir a un menor',
     addText: 'Una silla nueva en la mesa.',
-    addFull: 'Las {count} sillas para menores están ocupadas.',
+    addFull: 'Las {count} sillas de los niños están ocupadas.',
     invite: 'Invitar a otro adulto',
     inviteText: 'Con su propia dirección de correo.',
-    inviteFull: 'Las {count} sillas para adultos están ocupadas.',
+    inviteFull: 'Las {count} sillas de los adultos están ocupadas.',
   },
 
   child: {
     age: '¿Cuántos años tiene?',
     ageText: 'De aquí salen las primeras reglas. Puedes cambiarlas cuando quieras.',
     little: 'Una voz lo lee todo, y el globo es pequeño.',
-    kid: 'Cada paseo empieza junto con un adulto.',
-    tween: 'Un paseo también puede empezar sin compañía. Tú pones los horarios.',
+    kid: 'Cada paseo empieza con un adulto.',
+    tween: 'Un paseo puede empezar sin compañía.',
     name: 'Nombre y cara en el juego',
     nameText: 'Aquí nadie usa su nombre real.',
     otherName: 'Otro nombre',
@@ -67,7 +67,7 @@ export const pairing = {
   join: {
     title: '¡A la mesa!',
     who: '¿Quién va a jugar en este teléfono?',
-    child: 'Un menor',
+    child: 'Un niño o una niña',
     childText: 'Con el código del teléfono de un adulto.',
     grownUp: 'Un adulto',
     grownUpText: 'Con su propia dirección de correo.',
@@ -85,7 +85,7 @@ export const pairing = {
 
     check: '¿Es este el código del otro teléfono?',
     comes:
-      'Lo que se encontró aquí también viene. Solo si este menor ya juega en otro teléfono, aquí sigue esa partida y esta termina.',
+      'Lo que se encontró aquí también viene. Solo si quien va a jugar aquí ya tiene una partida en otro teléfono, sigue esa y esta termina.',
     yes: 'Unirse a la mesa',
     other: 'Otro código',
     wrong: 'Este código no sirve',

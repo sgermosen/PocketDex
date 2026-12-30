@@ -1,5 +1,4 @@
-/** What both phones share: one frame, one kind of note, the letters of a code and a card with somebody on it. */
-import type { AvatarLook } from '@game/core';
+/** What both phones share: one frame, one kind of note, and the letters of a code. */
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -8,10 +7,8 @@ import type { IconName } from '../../ui/index.ts';
 import {
   Card,
   colours,
-  Drawn,
   glide,
   Icon,
-  keeperDrawing,
   mix,
   Page,
   READING_WIDTH,
@@ -36,6 +33,10 @@ export function useRoomFor(): { width: number; height: number; low: boolean; hig
     high: height >= HIGH && width > READING_WIDTH,
   };
 }
+
+/** A tablet lies on the table: people sit further away from it than from the phone in their hand. */
+export const FAR = { fontSize: 20, lineHeight: 29 } as const;
+const FAR_TITLE = { fontSize: 32, lineHeight: 39 } as const;
 
 export interface LeafProps {
   title: string;
@@ -79,12 +80,17 @@ export function Leaf({ title, back, icon, picture, heading, text, footer, top = 
         {heading || text ? (
           <View style={styles.words}>
             {heading ? (
-              <Words kind="title" align="center">
+              <Words kind="title" align="center" style={[high && FAR_TITLE]}>
                 {heading}
               </Words>
             ) : null}
             {text ? (
-              <Words align="center" color="soft" style={styles.text}>
+              <Words
+                kind={heading ? 'body' : 'strong'}
+                align="center"
+                color={heading ? 'soft' : 'ink'}
+                style={[styles.text, high && FAR]}
+              >
                 {text}
               </Words>
             ) : null}
@@ -122,10 +128,11 @@ function Patch({ icon, size }: { icon: IconName; size: number }) {
 
 /** One calm sentence with its picture. `important`: a screen reader says it by itself. */
 export function Note({ icon, text, important = false }: { icon: IconName; text: string; important?: boolean }) {
+  const { high } = useRoomFor();
   return (
     <Card style={styles.note}>
       <Icon name={icon} size={30} color={colours.navy} />
-      <Words style={styles.grow} {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}>
+      <Words style={[styles.grow, high && FAR]} {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}>
         {text}
       </Words>
     </Card>
@@ -172,45 +179,6 @@ export function Letters({ code }: { code: string }) {
   );
 }
 
-export interface FigureCardProps {
-  looks: readonly AvatarLook[];
-  colour: string;
-  title: string;
-  text: string;
-  selected?: boolean;
-  onPress(): void;
-  testID: string;
-}
-/** An answer with somebody on it, so that nobody has to read before they know which one is theirs. */
-export function FigureCard({ looks, colour, title, text, selected = false, onPress, testID }: FigureCardProps) {
-  const { low, high } = useRoomFor();
-  const size = low ? 72 : high ? 128 : 96;
-  return (
-    <Card
-      look="felt"
-      colour={colour}
-      label={`${title}. ${text}`}
-      selected={selected}
-      onPress={onPress}
-      style={styles.figure}
-      testID={testID}
-    >
-      <View style={[styles.stands, { width: size * (looks.length > 1 ? 1.3 : 1), height: size }]}>
-        {looks.map((look, i) => (
-          <View key={i} style={[styles.one, i > 0 ? styles.right : looks.length > 1 && styles.left]}>
-            <Drawn drawing={keeperDrawing(look)} size={size * (look.body === 'small' ? 0.74 : 1)} />
-          </View>
-        ))}
-      </View>
-      <View style={styles.saying}>
-        <Words kind="button">{title}</Words>
-        <Words>{text}</Words>
-      </View>
-      <Icon name="sign-next" size={24} color={colours.inkSoft} />
-    </Card>
-  );
-}
-
 /** Where the code is, in the words of the doors that lead there. */
 export const wayToPhones = (t: ReturnType<typeof useText>): { family: string; grownUps: string; phones: string } => ({
   family: t('shell.tabs.family'),
@@ -238,10 +206,4 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
-  figure: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.medium },
-  stands: { flexDirection: 'row', justifyContent: 'center' },
-  one: { position: 'absolute', bottom: 0 },
-  left: { left: 0 },
-  right: { right: 0 },
-  saying: { flex: 1, minWidth: 0, gap: SPACE.hair },
 });

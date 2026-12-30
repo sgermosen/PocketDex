@@ -81,7 +81,7 @@ export const settings = {
   credits: {
     title: 'Gracias',
     hello: 'Mucha gente nos deja usar lo que hizo: mapas, letras, herramientas. ¡Gracias!',
-    code: 'Su código es abierto: cualquiera puede leerlo, aprender de él y seguir construyendo.',
+    code: 'Su código es abierto: cualquiera puede leerlo y seguir construyendo.',
     map: '© Colaboradores de OpenStreetMap',
     mapText: 'Dibujan las calles y los parques de todo el mundo.',
     lens: 'La lupa mágica',

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:02
 by: 2026-12-29-a
 needs: [T-096]
-files: [apps/mobile/src/stage/files/unpack.ts (new), apps/mobile/src/stage/files/use-file.ts (new), apps/mobile/src/stage/files/copy-out.ts (new), apps/mobile/src/stage/files/copy-out.native.ts (new), apps/mobile/src/stage/actors/Model.tsx, apps/mobile/test/stage/unpack.test.ts (new), docs/ARCHITECTURE.md]
+files: [apps/mobile/src/stage/files/unpack.ts (new), apps/mobile/src/stage/files/use-file.ts (new), apps/mobile/src/stage/files/copy-out.ts (new), apps/mobile/src/stage/files/copy-out.native.ts (new), apps/mobile/src/stage/actors/Model.tsx, apps/mobile/test/stage/unpack.test.ts (new), apps/mobile/test/two-versions.test.ts (new), docs/ARCHITECTURE.md]
 verify: npx vitest run --project mobile unpack && npm run look -- phone -g "globe-asleep|campfire|showcase"
 parts: []
 ---
@@ -47,7 +47,18 @@ An address that begins with `file://` goes another way: `downloadURLToTempFile` 
 ## Done when
 - [ ] `globe-asleep`, `showcase-creature`, `showcase-keeper`, `match`, `campfire` have a picture from the real Android app
 - [ ] The log of that run has no `Copied resource` and no `Fatal signal`
-- [ ] A test holds two views, one copy, and the second try
+- [x] A test holds two views, one copy, and the second try
 
 ## Where it stands
-Just started.
+**The code is there** since 04:04 UTC on 30 December (`stage/files/unpack.ts`, `use-file.ts`, `copy-out.native.ts`, `<Model>`), and it reaches the phone since 04:16. **Missing:** the proof on the real app. Look `phone-my9mj009` (04:18 UTC) plays `globe-asleep campfire garden match showcase-creature showcase-keeper`.
+`npm run look -- phone -g "campfire|match"` repeats it, `.shots/phone/log.txt` has the answer.
+
+**The first proof was worth nothing.** Look `phone-my9m0q03` had three pictures and no crash, and still 44 × `Copied resource`: the app had the version for the browser of `copy-out.ts`, which does nothing. A file with a version for the phone has to be imported **without its ending** (`'./copy-out'`), otherwise the
+bundler takes it by its name. Types, unit tests and browser tests are green with both. `test/two-versions.test.ts` finds it now, in all of `apps/mobile/src`; this was the only one. A race that does not happen once proves nothing: count the copies, not the crashes.
+
+**Decided**
+- *The files go to the disk first, instead of a queue in front of the engine.* A queue would have to know when the engine has finished reading, and it does not say so for every kind of end. An address with `file://` makes it write a copy of its own for each load, so nothing has to be waited for.
+- *No patched engine.* The fault is in `PlatformUtil.copyResourceToFile` of ViroReact 3.6.0, one word for whoever builds it (a name of its own for each copy). But a patched `.aar` would have to be made again with each version, and nobody could check it.
+- *Not on an iPhone:* the files of an app are ordinary files there.
+- *One second try after an error of the engine:* Android may empty the cache at any moment, also while the app runs. After that the old rule holds (an egg, a missing thing).
+- *Textures and lights are not concerned:* pictures are decoded by Android itself, and the studios (`.hdr`) are made on the phone and have `file://` anyway.

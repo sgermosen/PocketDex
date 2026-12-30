@@ -35,7 +35,7 @@ export function HelpTray() {
               testID={`help-${id}`}
             >
               <View style={styles.flames}>
-                <HelpPicture helper={id} size={52} />
+                <HelpPicture helper={id} size={52} alight={id === helper} />
               </View>
               <View style={styles.words}>
                 <Words kind="heading" accessibilityRole="text">
@@ -56,18 +56,17 @@ export function HelpTray() {
   );
 }
 
-/** As many flames as there is help. */
-export function HelpPicture({ helper, size }: { helper: Helper; size: number }) {
+/** As many flames as there is help. Only what is chosen is alight and moves: a page to find rest on has no fireworks. */
+export function HelpPicture({ helper, size, alight = false }: { helper: Helper; size: number; alight?: boolean }) {
+  const flame = (points: number) => (alight ? <Wick size={points} /> : <Icon name="wick" size={points} />);
   if (helper === 'explorer') return <Icon name="wick-asleep" size={size} />;
-  if (helper === 'classic') return <Wick size={size} />;
+  if (helper === 'classic') return flame(size);
   const small = size * 0.62;
   return (
     <View style={styles.many}>
-      <Wick size={small} />
-      <View style={{ marginHorizontal: -size * 0.12 }}>
-        <Wick size={size} />
-      </View>
-      <Wick size={small} />
+      {flame(small)}
+      <View style={{ marginHorizontal: -size * 0.12 }}>{flame(size)}</View>
+      {flame(small)}
     </View>
   );
 }

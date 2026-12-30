@@ -1,9 +1,9 @@
 /** The family photo that hangs crooked, because it was never taken as planned. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { arc, box, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
+import { arc, box, inside, oval, star } from '../../../ui/icons/draw.ts';
 import type { Neighbour } from './people.ts';
 import { head } from './people.ts';
-import { dot, field, hatch, press, rays, worn } from './press.ts';
+import { dot, field, hatch, press, rays, turned, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#4d1a1f';
@@ -45,7 +45,7 @@ export function togetherDays(): Print {
   const { line, piece, dark, shade } = tools;
   const person = ({ at: [x, y], r, coat, ...who }: (typeof FAMILY)[number]): Drawing => {
     const { behind, front } = head(tools, x, y, r, { ...who, cheeks: '#ef7a5c' });
-    const shoulders = `M${x - r * 1.5} ${y + r * 3.6}C${x - r * 1.7} ${y + r * 1.5} ${x - r * 0.8} ${y + r * 0.9} ${x} ${y + r * 0.9}C${x + r * 0.8} ${y + r * 0.9} ${x + r * 1.7} ${y + r * 1.5} ${x + r * 1.5} ${y + r * 3.6}Z`;
+    const shoulders = `M${x - r * 1.5} 236C${x - r * 1.7} ${y + r * 1.5} ${x - r * 0.8} ${y + r * 0.9} ${x} ${y + r * 0.9}C${x + r * 0.8} ${y + r * 0.9} ${x + r * 1.7} ${y + r * 1.5} ${x + r * 1.5} 236Z`;
     return [...behind, ...piece(shoulders, coat, 2.6), ...front];
   };
   const wallpaper = Array.from({ length: 7 }, (_, row) =>
@@ -80,7 +80,7 @@ export function togetherDays(): Print {
       {
         life: 'sway',
         about: [160, 20],
-        marks: [
+        marks: turned([
           ...line('M160 20L92 52M160 20L228 52', 2.2),
           ...piece(box(42, 48, 236, 186, 8), GOLD, 3.2),
           ...shade(box(42, 48, 236, 186, 8), hatch(160, 226, 230, 12, { gap: 4.6, belly: 0.9, seed: 5 }) + hatch(270, 140, 14, 176, { gap: 6, belly: 0.9, seed: 9 })),
@@ -96,7 +96,7 @@ export function togetherDays(): Print {
             ...line(arc(84, 206, 9, 190, 330), 1.8),
           ]),
           ...line(GLASS, 3),
-        ],
+        ], 160, 20, -3.4),
       },
       {
         life: 'twinkle',
@@ -106,6 +106,6 @@ export function togetherDays(): Print {
         ],
       },
     ],
-    front: [{ d: worn(4, 4, 312, 262, 90, 71), fill: CREAM, opacity: 0.6 }, ...line(straight([0, 0], [0, 0]), 0)],
+    front: [{ d: worn(4, 4, 312, 262, 90, 71), fill: CREAM, opacity: 0.6 }],
   };
 }

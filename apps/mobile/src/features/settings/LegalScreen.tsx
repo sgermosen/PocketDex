@@ -8,7 +8,7 @@ import { LEGAL } from '../../generated/legal.ts';
 import { askOnce, nav, openOutside } from '../../nav/index.ts';
 import { Button, EmptyState, LegalText, Page, SPACE, Tag, ThemeProvider, useText, useTheme } from '../../ui/index.ts';
 import { ChildrensPrivacy } from './ChildrensPrivacy.tsx';
-import { titleIn } from './settings.ts';
+import { titleIn, unbroken } from './settings.ts';
 
 const openText = (text: LegalId): void => nav.push('legal', { text });
 const openLink = (url: string): void => void openOutside(url);
@@ -34,7 +34,7 @@ export function LegalScreen({ params: { text: id } }: { params: Screens['legal']
   if (!open) return <Locked />;
   const edition = <Edition draft={document.draft} shown={shown} onChoose={setChosen} />;
   return (
-    <Page title={title} onBack={nav.back} ground="paper" testID={`text-${id}`}>
+    <Page title={unbroken(title)} onBack={nav.back} ground="paper" testID={`text-${id}`}>
       <ThemeProvider language={shown}>
         {id === 'privacy-for-children' ? (
           <ChildrensPrivacy blocks={document.blocks} onDocument={openText} onLink={openLink} forGrownUps={edition} />
@@ -84,7 +84,11 @@ function Edition({ draft, shown, onChoose }: EditionProps) {
   const t = useText();
   return (
     <View style={styles.edition}>
-      {draft ? <Tag label={t('settings.legal.draft')} icon="sign-edit" /> : null}
+      {draft ? (
+        <View>
+          <Tag label={t('settings.legal.draft')} icon="sign-edit" />
+        </View>
+      ) : null}
       <View style={styles.others}>
         {LANGUAGES.filter(({ id }) => id !== shown).map(({ id, name }) => (
           <Button

@@ -87,13 +87,13 @@ interface SnowGlobeProps {
   look: GlassLook;
   /** What whirls up in it when somebody shakes it. */
   air: AirKind;
-  /** Degrees: its brass plate looks there. */
-  facing: number;
+  /** Turns it on its table. */
+  globe: RefObject<ViroNode | null>;
   /** What stands under the glass. Unit: its radius. */
   children: ReactNode;
 }
 /** The whole snow globe on its table. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent, look, air, facing, children }: SnowGlobeProps) {
+export function SnowGlobe({ radiusM, accent, look, air, globe, children }: SnowGlobeProps) {
   const glass = glassOf(radiusM);
   const far = useFar();
   useEffect(() => materialInUse('glass'), []);
@@ -114,7 +114,7 @@ export function SnowGlobe({ radiusM, accent, look, air, facing, children }: Snow
       <ViroNode visible={far} scale={[glass, glass, glass]}>
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
         <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors}>
-          <ViroNode rotation={[0, facing, 0]}>
+          <ViroNode ref={globe}>
             <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
             {children}
           </ViroNode>

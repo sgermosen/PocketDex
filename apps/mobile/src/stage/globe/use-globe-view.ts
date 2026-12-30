@@ -1,4 +1,5 @@
 /** The camera of the globe: outside of the glass, behind the keeper, and on the way between the two. */
+import type { ViroNode } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
@@ -7,9 +8,12 @@ import { cameraNow } from '../camera/now.ts';
 import { rig } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
 import { TRUE_M } from '../camera/world.ts';
+import type { Phase } from '../director.ts';
 import { director } from '../director.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
+import { ease, turnBetween } from '../math.ts';
+import { turn } from '../place.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Way } from './flight.ts';
@@ -24,8 +28,11 @@ import { FOLLOW_ZOOM, followShot, glassOf, overviewShot } from './view.ts';
 const HANDS_OFF_S = 10;
 /** Degrees to each side in which somebody is well in the picture of an upright phone. */
 const IN_VIEW = 8;
-/** Degrees per second that the globe turns on its table. */
+/** The camera looks at the table from here: the window of the room lies on the shoulder of the glass, and not in front of the house. */
+const TABLE_YAW = 70;
+/** Degrees per second that the globe turns on its table, and how long it rests after a finger has turned it. */
 const TURNS = 1.6;
+const RESTS_S = 6;
 /** Before the walk begins, everybody has a moment to look at the whole globe. */
 const LOOK_S = 0.8;
 /** A walk that is older than this goes on where it was: nobody flies through the glass after every meeting. */
@@ -43,6 +50,7 @@ function towards(key: string | undefined, { x, z }: Readonly<Walk>): number | nu
   return Math.hypot(east, south) < 4 ? null : cameraTowards(east, south);
 }
 
+const curtain = (): Phase => director.store.getState().phase;
 const justBegun = (): boolean => {
   const outing = useGame.getState().player?.outing;
   return !!outing && !outing.sunset && outing.activeMs < BEGINS_MS && outing.meters < BEGINS_M;
@@ -59,8 +67,8 @@ interface Flight {
 export interface GlobeView {
   /** Some of the little world can be seen, or will be in a moment. */
   outside: boolean;
-  /** Degrees: the front of the snow globe looks there. */
-  facing: number;
+  /** The snow globe turns on its table, and the light of the room stays where it is. */
+  globe: RefObject<ViroNode | null>;
   fog: RefObject<[number, number]>;
 }
 
@@ -81,22 +89,25 @@ export function useGlobeView(
   const [first] = useState(() => {
     const ahead = cameraOfHeading(useWorld.getState().headingDeg);
     const begins = !wide && !calm && justBegun();
-    return { begins, ahead, facing: begins ? ahead : 0 };
+    // nobody has to turn on the way down into the streets
+    return { begins, ahead, table: begins ? ahead : TABLE_YAW };
   });
   const [outside, setOutside] = useState(wide || first.begins);
+  const globe = useRef<ViroNode>(null);
   const fog = useRef<[number, number]>([60, 200]);
 
   useEffect(() => {
     const lazy = createLazyTurn(first.ahead);
-    /** Degrees that the globe has turned on its table. */
-    let turned = 0;
+    /** Where the front of the globe should look, and where it looks. */
+    let front = first.table;
+    let shown = front;
     let flight: Flight | null = null;
     /** Where the camera was sent last. */
     let sentWide = latest.current.wide || first.begins;
 
     const outsideShot = (): Shot => {
       const { frame: area, radiusM: reach } = latest.current;
-      return overviewShot(reach, first.facing + turned, area.screen, area.margins);
+      return overviewShot(reach, first.table, area.screen, area.margins);
     };
     const feet = (): V3 => {
       const { x, z } = follower.now;
@@ -117,8 +128,7 @@ export function useGlobeView(
       sentWide = toWide;
       const from = rig.shot;
       rig.allow(toWide ? OUTSIDE : INSIDE);
-      if (toWide) turned = 0;
-      else lazy.set(cameraOfHeading(useWorld.getState().headingDeg));
+      if (!toWide) lazy.set(cameraOfHeading(useWorld.getState().headingDeg));
       const to = toWide ? outsideShot() : insideShot(lazy.yaw, 1);
       flight = {
         from,
@@ -128,8 +138,7 @@ export function useGlobeView(
       };
     };
     /** The streets must be there before somebody arrives in them. */
-    const mayFly = (): boolean =>
-      sentWide || (mapWork.store.getState().near && director.store.getState().phase === 'open');
+    const mayFly = (): boolean => sentWide || (mapWork.store.getState().near && curtain() === 'open');
 
     const fly = (now: Flight, dt: number, quiet: boolean): number => {
       if (now.seconds > 0 || mayFly()) now.seconds += dt;
@@ -164,10 +173,14 @@ export function useGlobeView(
       const now = follower.now;
       if (wanted !== sentWide) take(wanted, 0);
       let veil = 0;
-      if (sentWide && !quiet) turned += dt * TURNS;
       if (flight) veil = fly(flight, dt, quiet);
-      else if (sentWide) rig.aim(outsideShot(), 0.3);
-      else {
+      else if (sentWide) {
+        // fingers turn the globe instead of walking around the table
+        front -= turnBetween(first.table, rig.yaw);
+        rig.settleYaw(first.table);
+        if (!quiet && rig.untouched > RESTS_S && curtain() === 'open') front += dt * TURNS;
+        rig.aim(outsideShot(), 0.3);
+      } else {
         const way = now.walking ? cameraOfHeading(headingOfYaw(now.yaw)) : towards(friend, now);
         if (!quiet && way !== null && rig.untouched > HANDS_OFF_S) {
           if (Math.abs(rig.yaw - lazy.yaw) > 0.01) {
@@ -182,6 +195,8 @@ export function useGlobeView(
         rig.aim({ ...insideShot(lazy.yaw, rig.zoomed), target }, rig.shot.distance > TRUE_M ? 0.3 : 0.14);
       }
       showWorlds(veil);
+      shown += (front - shown) * ease(0.05, dt);
+      turn(globe, [0, shown, 0]);
 
       const { distance } = rig.shot;
       const { scale } = cameraNow;
@@ -198,5 +213,5 @@ export function useGlobeView(
     };
   }, [follower, first]);
 
-  return { outside, facing: first.facing, fog };
+  return { outside, globe, fog };
 }
