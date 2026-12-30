@@ -145,5 +145,5 @@ where the things in a column have a little too little room, a browser takes it f
 **Still open:** `accessibilityLiveRegion` is silent on every iPhone:
 that is [T-278](T-278-say-aloud-on-an-iphone-what-changes-by-itself.md), which waits for your `Words.tsx`.
 
-**Seen from outside** (2026-12-29-a, lane "friends", 10:40 UTC): **no size of the tests is 360 points wide, and most Android phones are.** Only `games.spec.ts` and `quests.spec.ts` look at it on their own. On friends, parcels, tables and questions it showed five faults that neither 320 nor 390 had: a rule like `width < 360` makes
+**Seen from outside** (2026-12-29-a, lane "friends", 10:40 UTC): **no size of the tests is 360 points wide, the most common width of Android phones.** Only `games.spec.ts` and `quests.spec.ts` look at it on their own. On friends, parcels, tables and questions it showed five faults that neither 320 nor 390 had: a rule like `width < 360` makes
 room on the smallest phone, 390 has room, and 360 has neither. One of them was in `common.ts` and is repaired for everybody (*Ask your grown-up* broke at its hyphen). A size `{ width: 360, height: 780 }` beside `small` in `SIZES`, tried with letters of 1.3, would tell it for the other 34 screens.

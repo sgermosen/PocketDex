@@ -7,7 +7,7 @@ size: M
 area: server
 status: open
 needs: [T-079, T-081, T-085, T-089, T-103]
-files: [apps/server/src/services/farewell.ts, apps/server/src/services/families.ts, apps/server/src/services/sessions.ts, apps/server/src/services/accounts.ts, apps/server/src/services/staff.ts, apps/server/test/circles.test.ts (new), infra/backup/backup.sh, infra/backup/forget.sql, infra/check.sh, vitest.config.ts]
+files: [apps/server/src/services/farewell.ts, apps/server/src/services/families.ts, apps/server/src/services/players.ts, apps/server/src/services/sessions.ts, apps/server/src/services/accounts.ts, apps/server/src/services/staff.ts, apps/server/test/circles.test.ts (new), apps/server/test/console/support-storm.test.ts, infra/backup/backup.sh, infra/backup/forget.sql, infra/check.sh, vitest.config.ts]
 verify: npx vitest run --project server circles jobs leaving accounts console && npx vitest run --project core --project admin
 parts: []
 ---
@@ -28,12 +28,13 @@ second try costs time exactly when many families are there, and a circle that ha
 | 33 of 117 in the same storm | the removal of a child (`farewell.ts`, `revokeAll`) against the first request of its phone on a new day (`sessions.ts`: `touch`, then `markActive`) | the removal holds the family and wants the session, `touch` holds the session and wants the family. Step 4 is the cure |
 | 2 in a whole morning of storms (attack on T-082) | `families.lock` against an import (`import.ts`) | nothing there asks for the family. But whoever writes the same row a second time in one transaction lets PostgreSQL check its foreign keys again, with `FOR KEY SHARE`: `save` writes the player, then `imported_at` follows. Shown with two small tables: `FOR NO KEY UPDATE` on the family (step 2) lets it through |
 | 15 in 60 rounds (attack on T-079) | a new password (`accounts.ts`, `reset`: account, then its sessions) against the first request of a phone (`touch`: session, then family) against somebody who leaves (`farewell.ts`, `leave` and `eraseOne`: family, then account) | three of them in a ring. Steps 3 and 4 are the cure |
+| 142 of 176 on one morning (storm of T-085) | a purchase that is delivered (`settlement.ts`, `grant`: the player, then the order) or begun (`INSERT INTO orders`) against `families.lock` (the family, then its players), and against whoever holds the grown-up who has paid (`players.ts`, `lock` and `lockFamily`) | `grant` writes its order two or three times, so PostgreSQL checks its foreign keys again: the family, the player and `ordered_by`. **Measured** with `support-storm.test.ts`, 100 rounds, seeds 7 and 8: today 5 and 7 circles, with the weaker lock only for families 1 and 1, with the one for players as well 0 and 0 |
 | 3 | two colleagues who change each other in the same moment (`staff.ts`, `audit.ts`) | each holds the row of the other one with `FOR UPDATE`, and the line in the log has a foreign key to its own row |
 
 ## Steps
 1. **A test that sees them**, `test/circles.test.ts`, only on the real PostgreSQL (T-089 runs it after every push; in memory there is one connection and no circle). It plays each line of the table with 200 rounds at the same time and reads
    `SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()` before and after (`SELECT pg_stat_clear_snapshot()` first; the number arrives up to a second late). Write it first and see it red.
-2. **`families.lock` takes `FOR NO KEY UPDATE`**, and only `eraseFamily` and its helpers `FOR UPDATE`. The rows of `staff.ts` have it since T-084; `watchCircles` in `test/support/waiting.ts` counts circles, also for your test.
+2. **`families.lock`, `players.lock` and `players.lockFamily` take `FOR NO KEY UPDATE`**, and only `eraseFamily` and its helpers `FOR UPDATE`. Read first who asks for `FOR KEY SHARE` on purpose (`approvals.ts`, `consents.ts`): they do not wait for `families.lock` any more then. The rows of `staff.ts` have it since T-084; `watchCircles` in `test/support/waiting.ts` counts circles, also for your test.
 3. **Whoever changes rows that hang on a family takes the family first**, with `FOR KEY SHARE`, in the first statement of the transaction: the reset and the change of a password, `refresh`. Then a deletion waits at the very beginning or they do, never in the
    middle. A family that is gone by then is a refusal that exists already (`token`, `session`).
 4. **`markActive` does not belong into the change of a session:** let it run after the commit, in a transaction of its own (`t.afterCommit`). If it is lost once, the family has the day of its next refresh.
@@ -49,6 +50,7 @@ second try costs time exactly when many families are there, and a circle that ha
 
 ## Done when
 - [ ] `test/circles.test.ts` was red before and is green now on PostgreSQL, and counts no circle
+- [ ] `test/console/support-storm.test.ts` counts circles until its very end (today it stops when the grown-ups begin to buy)
 - [ ] The whole server project has no `deadlock detected` in the log of PostgreSQL during one complete run
 - [ ] A friendship that was ended after the backup stays ended after a restore
 - [ ] `sh infra/check.sh production` says no while the console is open for everybody

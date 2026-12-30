@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: server
-status: taken
-since: 2026-12-30 05:44
-by: 2026-12-29-a
+status: done
 needs: [T-078]
 files: [packages/core/src/routes.ts, apps/server/src/db/migrations/006_letters.sql (new), apps/server/src/services/consents.ts (new), apps/server/src/services/farewell.ts, apps/server/src/services/accounts.ts, apps/server/src/services/index.ts, apps/server/src/services/export.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/index.ts, apps/server/src/routes/auth.ts, apps/server/src/routes/links.ts, apps/server/src/routes/link-texts.ts, apps/server/src/jobs/index.ts, apps/server/test/accounts/letters.test.ts (new), apps/server/test/support/world.ts, apps/server/test/public.test.ts, apps/server/test/adapters/mail.test.ts, apps/server/test/jobs.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/letters.spec.ts (new), docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/DATA_MAP.md, docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/DEPLOYMENT.md, .env.example, apps/server/src/cli/second-letter.ts (new), apps/server/src/cli/index.ts, apps/server/test/cli.test.ts, apps/server/test/accounts/limits.test.ts, docs/legal/SAFETY_CONCEPT.md, infra/README.md, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts]
 verify: npx vitest run --project server accounts/ public mail jobs && npx vitest run --project mobile privacy-gate && npm run e2e -- letters
@@ -64,9 +62,9 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 
 ## Done when
 - [x] Checklist 3.7 and 10.3 can be ticked: a person with only a mail program takes back a yes and leaves.
-- [ ] Every sentence of text 3 and of the page "Delete your account" is true. *Compared one by one. Only "The child can go on playing" waits for T-068.*
-- [ ] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known.
-- [ ] `npm run check` is green.
+- [x] Every sentence of text 3 and of the page "Delete your account" is true. *Compared one by one. "The child can go on playing" since T-068, "or simply answer this email" since the attack (finding 5).*
+- [x] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known. *30 December, below.*
+- [x] `npm run check` is green. *Part by part, 30 December, 10:20 to 10:40 UTC: types, lint, 1253 tests of the server (1254 on PostgreSQL), 5147 others, recipes, content, backlog.*
 
 **Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078):
 - `docs/legal/{en,es}/delete-your-account.md:24` say that with two grown-ups the others keep playing. True only when the second one has confirmed the address: say so
@@ -84,13 +82,14 @@ app with accounts. Whoever can read the letters of an address owns the account: 
   Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
+**Done, 30 December.** A parent with nothing but a mail program takes back a yes and leaves. Built by one agent, attacked and repaired by another one.
 **Works, with tests on both databases:** `006_letters.sql`, the four routes, `services/consents.ts` (`remind`, `look`, `takeBack`, `tellDeleted`), `Farewell.leave` and `eraseMember`, `Accounts.link`, `holderOf`, `endLinks`, `askToLeave`, the three letters, the job `second letters`, the export, `removeKid` with a confirmed address and a letter, the four pages (`routes/links.ts`, `routes/link-texts.ts`) with a pretend browser in `test/support/page.ts`. The tests: `apps/server/test/accounts/letters.test.ts`, `public.test.ts` (*web pages*), `adapters/mail.test.ts`, `accounts/limits.test.ts`.
 **In a real browser:** `e2e/letters.spec.ts`, every step of the four pages in both languages, on a phone, on one of 320 points and on a computer, in the dark and with nothing but a keyboard. The pictures were looked at.
 **The documents say it:** `delete-your-account.md` in both languages, DATA_MAP, COMPLIANCE (G3 and G7 closed), checklist 3.7 and 10.3, SECURITY section 2, DEPLOYMENT 3.6 and 6.4, `.env.example`, `infra/production.env.example`, `apps/server/README.md`.
-Twenty-six lines were broken on purpose, one after the other (who gets the letter, when, how often, whose child, how long, the limits, the locks, what a page does by itself): a test noticed each of them.
-**Missing:** a look at everything by somebody who has not built it. (One half sentence of text 3 waited for T-068: *"The child can go on playing on the phone, without an account"*. It is true since 10:06 UTC, T-068 is `done`.)
-**Worth a thought:** text 3 says *"or simply answer this email"*, and that answer goes to `MAIL_FROM`. So `docs/DEPLOYMENT.md` 3.6 and `infra/production.env.example` ask for a mailbox there that somebody reads. A `Reply-To` with `PRIVACY_EMAIL` would make the promise true by itself (`config.ts` joins the four values of the operator into one text today, `overSmtp` in `mail/index.ts` would send it).
-**The attack** (30 December, by somebody who did not build it). Found and repaired, each with a test that failed before:
+Forty-six lines were broken on purpose, one after the other (who gets the letter, when, how often, whose child, how long, the limits, the locks, what a page does by itself): a test noticed each of them. That the buttons sleep for a moment only `e2e/letters.spec.ts` can see, with its double tap.
+**Left for others:** T-106 asks the grown-up who stays for a new yes and keeps the proof. T-222 has the circles that are left in the database. T-088 can give the console a button for `consents.writeAgain`. Text 3 says *"or simply answer this email"*, and that answer goes to `MAIL_FROM`: a `Reply-To` with `PRIVACY_EMAIL` would spare the owner
+that thought (`config.ts` joins the four values of the operator into one text today, `overSmtp` in `mail/index.ts` would send it). The lawyer reads the texts, and a person ticks 3.7 and 10.3 of the checklist in production.
+**The attack** (30 December, by somebody who did not build it). Found and repaired, 1 to 5 each with a test:
 1. *A stranger who only knows an address could make us delete a new account.* `leave-link` or `forgot` eight times a day used up the eight letters of an address that nobody has confirmed, the owner got `429` for a new first letter every day, and after 14 days the address was forgotten. Now at most four of the eight can be caused without logging in (`mailDayAnybody`, `accounts/limits.test.ts`).
 2. *On PostgreSQL two requests for a link at the same moment left two links that work.* The second letter now waits for the first one (`link`), and `reset` takes the account before its links, so that the two never wait for each other (`accounts/letters.test.ts`).
 3. *When the parent who said yes has gone and one of the others takes the yes back with the link, nobody told the rest of them.* Now they get the same letter as after a deletion in the app, and its words are true for both ways.
@@ -102,7 +101,6 @@ Accepted, with the reason: whoever has lost the session **and** the password of 
 Repelled: everything else that was tried at the same moment on PostgreSQL, with rubbish, with old, forged and foreign links, and in the tables and logs afterwards. What still waits in a circle there is healed by the second try of `tx` and belongs to T-222, which has the ring in its table.
 **Seen in a real browser:** `e2e/letters.spec.ts` 9 of 9, the letter in `account.spec.ts` and `pairing.spec.ts`; all pictures of the four pages in both languages, on the phone and on the small one, and the two screens of the app with their new sentence.
 **Seen for real, once, by hand:** the server on PostgreSQL, a real second letter, the letter lost, `game second-letter`, the new link in a browser that speaks Spanish, two taps. One child gone, its brother still there, both links dead, and the phone of the child plays on with all its friends. So the last sentence of text 3 is true as well.
-**Next step:** the whole server project once, then `npm run check` part by part.
 
 **Decided while building:**
 - *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.
