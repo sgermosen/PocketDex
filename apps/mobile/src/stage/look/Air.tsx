@@ -1,6 +1,7 @@
 /** What floats through the air of a globe: petals, snow, fireflies... An endless, calm stream around the place we look at. */
 import { ViroNode, ViroParticleEmitter } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
+import { useDebugWeather } from '../../debug/registry.ts';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
 import type { AirKind } from './moods.ts';
@@ -197,7 +198,8 @@ const GONE: V3 = [0.001, 0.001, 1];
 export function Air({ kind, room, at = [0, 0, 0], size, amount, colors, node }: AirProps) {
   'use no memo'; // the engine changes the objects it is given: they must be new in every render
   const quality = useQuality();
-  const drift = kind === 'none' ? null : DRIFTS[kind];
+  const seen = useDebugWeather((w) => w.air) ?? kind;
+  const drift = seen === 'none' ? null : DRIFTS[seen];
   const files = useSprites(drift ? [drift.sprite] : [], FOR_PARTICLES);
   if (!drift || !files) return null;
   const count = Math.round(amount * drift.many * quality.particles);
@@ -264,7 +266,7 @@ export function Air({ kind, room, at = [0, 0, 0], size, amount, colors, node }: 
                   ],
                 },
               }),
-          color: { initialRange: colors ? [...colors] : drift.colors },
+          color: { initialRange: colors && seen === kind ? [...colors] : drift.colors },
           ...(drift.spin
             ? {
                 rotation: {

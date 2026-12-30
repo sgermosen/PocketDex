@@ -388,6 +388,7 @@ describe('a clock that is ahead', () => {
       tablet.ahead = ahead;
       friends += 3;
     }
+    await tablet.open();
     await meet(tablet, friends);
     await comeHome(tablet);
     await expectToday(tablet);

@@ -15,6 +15,8 @@ export interface SavedGame {
   /** Revision of the server that state and queue build on. */
   rev: number;
   queue: QueuedCommand[];
+  /** When the last thing happened that the server knows of. */
+  after?: number;
   live: LiveConfig;
   /**
    * Somebody has signed in, but the player has not arrived yet (no network in that moment).
@@ -34,6 +36,7 @@ export function readSaved(value: unknown): SavedGame | null {
     state: saved.state,
     rev: Number.isInteger(saved.rev) ? saved.rev! : 0,
     queue: Array.isArray(saved.queue) ? saved.queue : [],
+    ...(Number.isFinite(saved.after) ? { after: saved.after! } : {}),
     live: saved.live ?? DEFAULT_LIVE,
     ...(saved.joining === 'import' || saved.joining === 'load' ? { joining: saved.joining } : {}),
   };

@@ -99,7 +99,7 @@ export function createGame(deps: GameDeps): Game {
 
   function everything(): SavedGame {
     const { player, content } = store.getState();
-    return { v: 1, owner, state: player, rev, queue: queue.plain(), live: content.live };
+    return { v: 1, owner, state: player, rev, queue: queue.plain(), after: queue.after, live: content.live };
   }
   async function write(): Promise<void> {
     if (store.getState().phase !== 'playing') return;
@@ -495,7 +495,7 @@ export function createGame(deps: GameDeps): Game {
   function restore(saved: SavedGame, content: GameContent): void {
     epoch++;
     ({ owner, rev, joining } = saved);
-    queue = new CommandQueue(saved.queue);
+    queue = new CommandQueue(saved.queue, saved.after);
     shelf = null;
     begin(migrate(saved.state, content));
   }

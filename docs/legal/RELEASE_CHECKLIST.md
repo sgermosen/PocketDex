@@ -121,7 +121,7 @@ Leave out while friends, gifts and trades are switched off.
       **Once a year, in January:** does the list in `packages/core/src/eclipses.ts` reach at least two years ahead? It ends with 2030, and an old app learns nothing new. Two sources that agree, the table in
       [SAFETY_CONCEPT, section 4](SAFETY_CONCEPT.md#4-the-eclipses), then a new version. Does the page for families name the next one?
 - [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
-      A machine opens every screen like this with each push (`e2e/everybody.spec.ts`, pictures and spoken texts in `.shots/everybody/`): text that is cut or torn, controls without a name or too small, what moves in calm mode, a second touch, a phone that folds.
+      A machine opens every screen like this with each push (`e2e/everybody.spec.ts`, pictures and spoken texts in `.shots/everybody/`): text that is cut or torn, controls without a name or too small, what moves or flashes in calm mode, a second touch, a phone that folds. Its test *it says no* makes each mistake once and has to find it.
       A person still does: a real phone with **its own** text size and **its own** screen reader, on both systems, on the sheet in `apps/mobile/README.md`; the 3D picture in calm mode; and whether the spoken words make sense.
 - [ ] **9.11 One walk into the evening in winter.** Set out an hour before sunset and stay out: the globe says once that it gets dark soon, about twenty minutes before the sun
       is gone, and the walk goes on. Set out again after sunset: the door says what to take along.

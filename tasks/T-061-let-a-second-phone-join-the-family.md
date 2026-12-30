@@ -79,6 +79,9 @@ A child gets its own chair at the table without an address, a password or a name
 **Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 → Once more after all repairs (12 tests, 11:54 UTC), and it now also walks through the code, the reading and the ages: nothing is wrong.
 
+**Seen from outside** (2026-12-30-a, 12:15 UTC, `.shots/everybody/ears-en.joinFamily-code.txt`): in a browser the code is heard as eight headings, *A*, *B*, *C* and so on. A phone is fine, because the tiles lie in one `accessible` view. In `Letters` (`features/pairing/parts.tsx:200`) `accessibilityRole="text"` becomes no role at all on the web, so its name is lost;
+`accessibilityRole="image"` says `spelt(code)` on all three. Then the two lines with `T-061` in `WAITS` of `e2e/everybody.spec.ts` go away, and `npm run e2e -- everybody -g "ears only.*@(joinFamily|pairPhone)"` proves it.
+
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
 
 **Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 11:58 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner). They play the whole way
