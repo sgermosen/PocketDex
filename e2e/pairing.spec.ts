@@ -6,6 +6,7 @@ import type { Locator } from '@playwright/test';
 import { decodeQR } from 'qr/decode.js';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
+import { belowTheEdge } from './support/bars.ts';
 import { front } from './support/everybody.ts';
 import { addKid, inRealTime, pair, signUp } from './support/family.ts';
 import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
@@ -277,6 +278,7 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await kid.tap('Open the camera');
   await expect(at(kid, 'code-scanner')).toBeVisible();
   await kid.picture('read', { also: ['small', 'tablet'] });
+  expect(await belowTheEdge(kid)).toEqual([]);
 
   // a box of cereals has a code as well, and so has a friend
   await kid.do((g) => g.scan('https://example.com/cereals'));
@@ -312,6 +314,7 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await kid.do((g, text) => g.scan(text), picture);
   await isSeen(kid, 'This is the code from before.');
   await kid.picture('read-before', { also: ['small', 'tablet'] });
+  expect(await belowTheEdge(kid)).toEqual([]);
   await touch(kid, 'next');
   await isSeen(kid, 'Is this the code on the other phone?');
   await touch(kid, 'pairing-yes');
@@ -471,9 +474,8 @@ test('a second grown-up needs another code, and an address of their own', async 
   await expect(at(dad, 'code-scanner')).toBeVisible();
   await dad.picture('read-grown-up', { also: ['small'] });
   // nobody has to scroll to find out that there is another way in
-  await dad.page.setViewportSize(SIZES.small);
-  await expect(at(dad, 'pairing-login')).toBeInViewport({ ratio: 1 });
-  await dad.page.setViewportSize(SIZES.phone);
+  await expect(at(dad, 'pairing-login')).toBeVisible();
+  expect(await belowTheEdge(dad)).toEqual([]);
   await dad.do((g, text) => g.scan(text), link(code));
   await dad.at('account');
   await isSeen(dad, 'You take a chair in the family that gave you this code.');
@@ -484,10 +486,9 @@ test('a second grown-up needs another code, and an address of their own', async 
   await isSeen(dad, 'This is the code from before.');
   await dad.at('joinFamily');
   await dad.picture('read-grown-up-before', { also: ['small'] });
-  for (const size of [SIZES.small, SIZES.phone]) {
-    await dad.page.setViewportSize(size);
-    for (const way of ['next', 'pairing-login']) await expect(at(dad, way)).toBeInViewport({ ratio: 1 });
-  }
+  await expect(at(dad, 'pairing-login')).toBeVisible();
+  // only typing may wait below the edge: the camera has just shown that it works
+  expect((await belowTheEdge(dad)).filter((way) => !way.startsWith('pairing-type '))).toEqual([]);
   await touch(dad, 'next');
   await dad.at('account');
   await fillIn(dad);
