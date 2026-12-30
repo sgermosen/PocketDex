@@ -50,6 +50,7 @@ Not here: `outing:160` and `globe:34` held two thumbs for a number of millisecon
 - [ ] All six files are green twice in a row on machines of GitHub
 - [ ] Every fault of the app has a test that is red without the repair
 - [ ] `npm run check` is green
+- [ ] Things that can be checked.
 
 ## Where it stands
 Just started.
