@@ -1,4 +1,5 @@
 /** Friends in other families: a code is the only way to each other, and a grown-up on each side says yes. */
+import { belowTheEdge } from './support/bars.ts';
 import { addKid, becomeFriends, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
@@ -78,6 +79,7 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await expect(letter).toContainText('Your letter is on its way.');
   await expect(at(dad, `asks-${kidId}`)).toBeVisible();
   await dad.picture('asking', all);
+  expect(await belowTheEdge(dad)).toEqual([]);
   // larger letters on a very small phone: nothing lies over the two answers
   await dad.page.setViewportSize(SIZES.small);
   for (const letters of [1.15, 1.3, 2]) {
@@ -133,6 +135,7 @@ test('a wrong picture is nobody’s fault, and the page says which one is right'
   await expect(at(kid, 'looking')).toContainText('That is another kind of picture.');
   await expect(kid.page.getByText('a-stranger')).toHaveCount(0);
   await kid.picture('another-picture', all);
+  expect(await belowTheEdge(kid, '[data-testid=scan-words]')).toEqual([]);
   const key = await invite(mum);
   await scan(kid, `mirabrilla://join/${key}`);
   await expect(at(kid, 'looking')).toContainText(/joining a family|another kind of picture/);
@@ -307,6 +310,7 @@ test('without an account there is one letter for the grown-up, and one without a
   await expect(at(game, 'guest-letter')).toBeVisible();
   await expect(at(game, 'find')).toHaveCount(0);
   await game.picture('guest', all);
+  expect(await belowTheEdge(game)).toEqual([]);
   await at(game, 'guest-letter').click();
   await game.at('account');
   await game.do((g) => g.nav.reset('globe'));
@@ -316,6 +320,7 @@ test('without an account there is one letter for the grown-up, and one without a
   await at(game, 'find').click();
   await expect(at(game, 'unconfirmed')).toBeVisible();
   await game.picture('unconfirmed', all);
+  expect(await belowTheEdge(game)).toEqual([]);
   await at(game, 'to-letter').click();
   await game.at('account');
 });

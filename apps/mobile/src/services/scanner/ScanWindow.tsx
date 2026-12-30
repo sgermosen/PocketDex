@@ -155,7 +155,13 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
       )}
       <View style={styles.below}>
         {/* both have their place from the beginning, so nothing jumps under a finger */}
-        <Words kind="strong" align="center" style={{ opacity: said || points ? 1 : 0 }} aria-hidden={!(said || points)}>
+        <Words
+          kind="strong"
+          align="center"
+          style={{ opacity: said || points ? 1 : 0 }}
+          aria-hidden={!(said || points)}
+          testID="scan-words"
+        >
           {said ?? hint}
         </Words>
         <Words align="center" color="soft" style={{ opacity: slow ? 1 : 0 }} aria-hidden={!slow}>

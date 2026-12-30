@@ -17,6 +17,7 @@ import {
 import { isWeakKey, Lookup, parseKeyRing, safeEqual, Vault } from '../src/lib/crypto.ts';
 import { Passwords, PasswordsBusy, passwordProblem } from '../src/lib/passwords.ts';
 import { PlainError } from '../src/lib/plain-error.ts';
+import { every, spanOf } from '../src/lib/spans.ts';
 import { zeroBits } from '../src/services/devices.ts';
 
 const ring = (...ids: string[]) =>
@@ -205,6 +206,20 @@ describe('small things', () => {
     expect(utcDay(Date.UTC(2027, 0, 1) - 1)).toBe('2026-12-31');
     expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
     expect(monthStart(Date.UTC(2027, 1, 28, 23, 59))).toBe(Date.UTC(2027, 1, 1));
+  });
+  it('spans of time in words', () => {
+    const [minute, hour, day] = [60_000, 3_600_000, 86_400_000];
+    // how long: never more than it was
+    const spans = [0, 1, minute, 2 * minute - 1, 2 * minute, hour - 1, hour, 2 * hour - 1, 47 * hour, 2 * day];
+    expect(spans.map(spanOf)).toEqual([
+      ...['1 minute', '1 minute', '1 minute', '1 minute', '2 minutes', '59 minutes'],
+      ...['1 hour', '1 hour', '1 day', '2 days'],
+    ]);
+    // how often: exactly
+    expect([minute, 10 * minute, 90 * minute, hour, 12 * hour, day, 36 * hour, 7 * day].map(every)).toEqual([
+      ...['every minute', 'every 10 minutes', 'every 90 minutes', 'every hour'],
+      ...['every 12 hours', 'every day', 'every 36 hours', 'every 7 days'],
+    ]);
   });
   it('leading zero bits', () => {
     expect([[255], [127], [0, 255], [0, 1], [0, 0]].map((b) => zeroBits(Buffer.from(b)))).toEqual([0, 1, 8, 15, 16]);

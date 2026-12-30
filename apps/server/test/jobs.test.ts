@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Mail } from '../src/adapters.ts';
 import { removeExpired, removeOld } from '../src/jobs/cleaning.ts';
 import { sealAgain } from '../src/jobs/keys.ts';
-import { rollUpMetrics } from '../src/jobs/metrics.ts';
+import { rollUpMetrics, rollUpOldDays } from '../src/jobs/metrics.ts';
 import { lookForRobots } from '../src/jobs/risk.ts';
 import { JobRunner } from '../src/jobs/runner.ts';
 import { addDays, noonOf, utcDay } from '../src/lib/clock.ts';
@@ -412,6 +412,37 @@ describe('the numbers of the day', () => {
     await rollUpMetrics(world.services.base);
     expect(await day()).toMatchObject({ active_players: 2, meters: 600 });
   });
+
+  it('look back once a day at everything that can still change: a long holiday, and money that a store has paid back', async () => {
+    const { base } = world.services;
+    const parent = await buyer(world);
+    const starter = { type: 'starter.choose', speciesId: world.services.live.content.starters[0]! } as const;
+    const walk = (meters: number) => ({ type: 'walk', meters, ms: 5 * MINUTE, mode: 'steps', ring: 0 }) as const;
+    world.clock.advance(15 * MINUTE);
+    await parent.play(starter, { type: 'outing.start', together: false }, walk(200));
+    const { id } = await buy(world, parent, pass(world).id);
+    await rollUpMetrics(base);
+    const day = async () =>
+      (await world.db.query("SELECT meters, revenue_cents FROM metrics_days WHERE day = '2027-03-10'"))[0];
+    const { cents } = pass(world);
+    expect(await day()).toEqual({ meters: 200, revenue_cents: cents });
+
+    const { rev } = await parent.ok('GET /v1/player');
+    const later = parent.queue([walk(100)], world.clock.now() + 5 * MINUTE);
+    world.clock.advance(60 * DAY);
+    expect((await parent.sync(rev, later)).body.results).toMatchObject([{ ok: true }]);
+    await world.db.query("UPDATE orders SET status = 'refunded' WHERE id = $1", [id]);
+    await rollUpMetrics(base);
+    expect(await day()).toEqual({ meters: 200, revenue_cents: cents });
+    await rollUpOldDays(base);
+    expect(await day()).toEqual({ meters: 300, revenue_cents: 0 });
+    // the sums stay for ever, also when nobody can count again what they are made of
+    world.clock.advance(31 * DAY);
+    await removeOld(base);
+    expect(await count('player_days')).toBe(0);
+    await rollUpOldDays(base);
+    expect(await day()).toEqual({ meters: 300, revenue_cents: 0 });
+  });
 });
 
 describe('a new data key', () => {
@@ -474,9 +505,17 @@ describe('the mail queue', () => {
     await outbox.flush();
     expect(sent).toEqual([mail]);
     expect(await count('mails')).toBe(0);
+    expect(await outbox.waiting()).toEqual({ count: 0 });
 
     down = true;
+    const since = world.clock.now();
     await base.db.tx((t) => outbox.add(t, mail));
+    await outbox.idle();
+    // the first time says nothing yet
+    expect(await outbox.waiting()).toEqual({ count: 0 });
+    world.clock.advance(MINUTE);
+    await outbox.flush();
+    expect(await outbox.waiting()).toEqual({ count: 1, since });
     for (let i = 0; i < 12; i++) {
       await outbox.flush();
       world.clock.advance(12 * HOUR);

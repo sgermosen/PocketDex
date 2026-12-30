@@ -77,7 +77,10 @@ const TABLE = {
   glass: [THROUGH, { fragment: shaders.glassFragment }],
   dome: [{ ...THROUGH, cullMode: 'None' }, { fragment: shaders.domeFragment }],
   /** Lies over everything, however near or bright it is. */
-  veil: [{ ...THROUGH, cullMode: 'None', readsFromDepthBuffer: false }, { fragment: shaders.veilFragment }],
+  veil: [
+    { ...THROUGH, cullMode: 'None', readsFromDepthBuffer: false, bloomThreshold: 0.001 },
+    { surface: shaders.veilSurface, fragment: shaders.veilFragment },
+  ],
   /** Nobody sees it, but a finger in the real room finds it: only its colour is clear, because the engine skips what is not there at all. */
   touch: [{ ...THROUGH, diffuseColor: '#ffffff00' }, {}],
   /** The floor of a real room, of which only the shadows are drawn. Black, because the engine takes the light of the room off again. */
