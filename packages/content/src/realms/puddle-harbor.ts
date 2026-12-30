@@ -350,7 +350,7 @@ export const species = inRealm('puddle-harbor', 81, [
     mischief: 'Pulls out its own plug and flies through the room with a very silly noise.',
     gift: 'Breathes in and out with you until nobody is dizzy any more.',
     askTogether: 'What is worth getting completely out of breath for?',
-    trick: ['puff', 'Very Rude Noise'],
+    trick: ['puff', 'Very Silly Noise'],
   }),
   ...single({ element: 'tune', mood: 'jumpy', seal: 'moon', treat: 'cinnamon-star', ring: 1, build: 'bright' }, {
     id: 'ringadinghy', name: 'Ringadinghy', tint: ['#3a8f63', '#e8b34a'], rarity: 'rare',

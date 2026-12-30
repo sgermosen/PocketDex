@@ -22,7 +22,7 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone. With `--packs KEY` it also wants all models          |
 | `backup/`                                         | Encrypted backups, restore, drill                                                                      |
 | `test.sh`                                         | The whole life of a server with invented data. Needs only Docker and Node                              |
-| `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md                                               |
+| `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md. `/first-walk` is made for paper: one sheet for the door of the fridge |
 | `compose.*.yml`, `docker/`, `caddy/`, `postgres/` | What runs, and how                                                                                     |
 
 **Commands for every day**

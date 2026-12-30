@@ -13,13 +13,11 @@ import { loop } from '../loop.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
 import type { GlassLook } from './glass.ts';
-import { CLEAR_GLASS, glassColour, glassLook } from './glass.ts';
+import { CLEAR_GLASS, edgeDense, glassColour, glassLook } from './glass.ts';
 import { glassOf } from './view.ts';
 
 /** From here on the edge begins to shimmer. */
 const SHIMMER_M = 75;
-/** The whole globe from far away, and its edge from close by. */
-const GLASS = ['glass', 'dome'] as const;
 
 /** The glass that the family has chosen in the wardrobe, on both of its materials. */
 export function useGlass(): GlassLook {
@@ -30,7 +28,8 @@ export function useGlass(): GlassLook {
   useEffect(() => {
     const show = (seconds: number | null): void => {
       const [r, g, b] = glassColour(look, seconds);
-      for (const material of GLASS) paint(material, 'stage_glass', [r, g, b, look.dense]);
+      paint('glass', 'stage_glass', [r, g, b, look.dense]);
+      paint('dome', 'stage_glass', [r, g, b, edgeDense(look)]);
     };
     show(null);
     return look.second && !calm ? loop.onFrame(({ time }) => show(time)) : undefined;
@@ -38,7 +37,8 @@ export function useGlass(): GlassLook {
   // other scenes have glass of their own
   useEffect(
     () => () => {
-      for (const material of GLASS) paint(material, 'stage_glass', [...CLEAR_GLASS.rgb, CLEAR_GLASS.dense]);
+      for (const material of ['glass', 'dome'] as const)
+        paint(material, 'stage_glass', [...CLEAR_GLASS.rgb, CLEAR_GLASS.dense]);
     },
     [],
   );
@@ -82,8 +82,9 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
           kind={inside.kind}
           room={[glass * 0.45, glass * 0.26, glass * 0.45]}
           at={[0, glass * 0.42, 0]}
-          size={glass * 0.05}
-          amount={46 * inside.amount}
+          size={glass * inside.size}
+          amount={inside.amount}
+          colors={inside.colors}
         />
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>

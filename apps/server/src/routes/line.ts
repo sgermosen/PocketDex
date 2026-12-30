@@ -20,6 +20,11 @@ export const lineRoutes: Area = async ({ app, services: { lines, limiter, backgr
       done();
     },
   });
+  // The plugin hangs up when its own route says no. A website that app.ts refuses before that would keep its connection
+  // for ever: after an upgrade nobody reads there any more, and the process would wait for it when it stops
+  app.addHook('onResponse', async ({ raw }) => {
+    if (raw.headers.upgrade) raw.socket.destroy();
+  });
   const clock = setInterval(() => background.run(async () => lines.tick()), TICK_MS).unref();
 
   app.get(

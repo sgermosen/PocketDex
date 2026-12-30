@@ -5,7 +5,7 @@ phase: 3
 tier: haiku
 size: S
 area: content
-status: open
+status: done
 needs: []
 files: [docs/STORY_BIBLE.md, packages/content/src/realms/*, packages/content/src/festivals/*, packages/content/src/cosmetics.ts, packages/i18n/src/en/*, docs/store/LISTING_EN.md]
 verify: npm run content:check && npx vitest run --project content && npx vitest run --project i18n && npm run store:check
@@ -26,5 +26,8 @@ The English texts are British almost everywhere (colour, neighbours, trousers, l
 - Do not touch the Spanish files. The Spanish trick of Wheezebra is good already
 
 ## Done when
-- [ ] The search of step 2 finds only what step 3 names
-- [ ] The verify command is green
+- [x] The search of step 2 finds only what step 3 names
+- [x] The verify command is green
+
+## Where it stands
+Done. The texts were British already; what is kept on purpose stands in `docs/STORY_BIBLE.md` 3 (also *Cozy*, *Backyard* and *stove*). The words of the store page for the USA (`mom`) are search words and stay.

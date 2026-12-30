@@ -69,7 +69,7 @@ export const photo = {
     ready: 'Tu foto',
     another: 'Otra más',
     keep: 'Guardar',
-    show: 'Mostrar a alguien',
+    show: 'Mostrar',
     onlyHere: 'Todavía está solo aquí. Cuando sigan, desaparece.',
     kept: 'Guardada. La encuentras con tus fotos.',
     notKept: 'No se guardó. Sigue aquí.',

@@ -185,6 +185,8 @@ export interface AirProps {
   /** Usual width of one speck in metres. */
   size: number;
   amount: number;
+  /** Instead of its usual ones. */
+  colors?: readonly [string, string] | undefined;
   /** Moves the room along, for example with the player. */
   node?: RefObject<ViroNode | null>;
 }
@@ -192,7 +194,7 @@ export interface AirProps {
 const ONE: V3 = [1, 1, 1];
 const GONE: V3 = [0.001, 0.001, 1];
 
-export function Air({ kind, room, at = [0, 0, 0], size, amount, node }: AirProps) {
+export function Air({ kind, room, at = [0, 0, 0], size, amount, colors, node }: AirProps) {
   'use no memo'; // the engine changes the objects it is given: they must be new in every render
   const quality = useQuality();
   const drift = kind === 'none' ? null : DRIFTS[kind];
@@ -262,7 +264,7 @@ export function Air({ kind, room, at = [0, 0, 0], size, amount, node }: AirProps
                   ],
                 },
               }),
-          color: { initialRange: drift.colors },
+          color: { initialRange: colors ? [...colors] : drift.colors },
           ...(drift.spin
             ? {
                 rotation: {
