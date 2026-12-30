@@ -39,12 +39,15 @@ parts: []
 
    | Person | Set | The machine says no when |
    |---|---|---|
-   | Large letters | `letters: 2`, size `small`, both languages | `complaints`, or the big next step cannot be reached by scrolling |
+   | Large letters | `letters: 2`, size `small`, both languages | `complaints`, a word is torn apart, or the big next step cannot be reached by scrolling |
    | Calm | the switch, once more with `emulateMedia` | two pictures with two seconds between them differ (without the 3D picture; what may move stands in a list with its reason) |
    | One hand, the left, big buttons | both switches, size `wide` | `complaints`; a screen with a gesture (`Fingers`, `ThumbPad`, ribbon, mini games) has no button that does the same |
    | Ears only | `ariaSnapshot()` of the screen, saved as text beside the pictures | the first heading is missing, two controls in a row have the same name, a picture without a name lies between them |
    | Eyes without colours | `achromatopsia` | never: the picture is for people |
    | And a phone that is folded while they play | new sizes `square` 840 × 840, `book` 840 × 1120 (3 : 4), `closed` 400 × 640 (10 : 16) in `SIZES`; `setViewportSize` from `closed` to `book` and back | `complaints` in any of the three; afterwards another screen is on top, a typed text or the place in a list is gone. From August 2027 Google takes no new version of a game that loses something here (`docs/ROADMAP.md` 5) |
+
+   A torn word is easy to find: a `Range` around each word of each text, and `getClientRects()` with more than one `top`. A hyphen and an address may break. Known already: the names below rewards (`Rewards named` in
+   `apps/mobile/src/ui/game/Goal.tsx`, 96 points wide) become *Quiltimot-h* and *Mantaripos-a* from letters of 1.3 on. `rowIn` in `ui/game/people-row.ts` shows a way: fewer in a row, and more room for each.
 6. **Look and listen yourself.** Read each text of "ears only" aloud, line by line, and ask: would I know where I am, what I can do, and what has just happened? Look at each grey picture and ask: which card is chosen, which soft spot is right, what is locked? Repair the kit in `ui/`, and screens that nobody has taken. For a screen of a task that is in work write one line into its *Where it stands*.
 7. **3D in calm mode:** go through `stage/scenes/*`, `stage/camera/rig.ts` and `stage/effects/*`. Calm means: the camera cuts or glides slowly, nothing shakes, nothing flies at the face, particles are few. A creature still breathes and still does its trick, slowly; a dead picture is not calm.
 8. **Never more than three flashes in a second.** `flashes.test.ts` reads all `withRepeat` in `apps/mobile/src`: a full cycle under 334 ms needs a line in a small list with the reason (the only one today: the bobbing of a speaker in `CharacterPortrait.tsx` is a movement, not a light). Look at `fx/Celebrations.tsx`, `fx/Washes.tsx`, `stage/effects/*` by hand: a large bright area may come and go once.

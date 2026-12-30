@@ -129,7 +129,13 @@ export function QuestsScreen() {
             {cards(board.own)}
             {cards(board.pair)}
             {board.finished ? (
-              <Animated.View ref={guide.card(FINISHED)} layout={GLIDE} style={styles.finished}>
+              <Animated.View
+                ref={guide.card(FINISHED)}
+                layout={GLIDE}
+                // his place is free as soon as the last card has become small
+                {...(hung ? { entering: FadeIn.delay(DURATION.normal).duration(DURATION.normal) } : {})}
+                style={styles.finished}
+              >
                 <Speaker face="happy" text={t('quests.allDone')} />
               </Animated.View>
             ) : null}

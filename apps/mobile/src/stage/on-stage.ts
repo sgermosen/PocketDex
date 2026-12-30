@@ -18,6 +18,31 @@ const LEAST_PANEL = 128;
 const PANEL_EDGE = 15;
 const inSteps = (points: number): number => Math.ceil(points / STEP) * STEP;
 
+export interface Size {
+  width: number;
+  height: number;
+}
+/** Around a drawing. */
+const AIR = 8;
+/** As small as a button it says nothing any more, and with no room at all it would lie behind the words. */
+const LEAST_DRAWING = 0.2;
+
+/**
+ * Where a drawing stands when there is no 3D picture: in the middle, smaller when the middle is low, and as far to the side as the round
+ * buttons need. beside = points that they take, counted from their edge of the screen. shift = points away from them. scale 0 = not at all.
+ */
+export function drawingOf({ room, own, beside }: { room: Size; own: Size; beside: number }): {
+  scale: number;
+  shift: number;
+} {
+  const free = room.width - beside;
+  const low = (room.height - 2 * AIR) / own.height;
+  const narrow = beside > 0 ? (free - 2 * AIR) / own.width : 1;
+  const scale = Math.min(1, low, narrow);
+  if (scale < LEAST_DRAWING) return { scale: 0, shift: 0 };
+  return { scale, shift: Math.max(0, (room.width + own.width * scale) / 2 + AIR - free) };
+}
+
 /** panelMost = text on the panel; at least half of what is free belongs to the picture, longer texts scroll. covers = what the camera has to avoid. */
 export function frameOf({ height, top, bottom, head, panel, foot }: Measures): {
   panelMost: number;
