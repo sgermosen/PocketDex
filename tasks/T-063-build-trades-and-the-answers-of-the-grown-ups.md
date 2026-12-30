@@ -83,7 +83,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 13:05 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
+2026-12-30, 13:55 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
 
 **Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (29 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
@@ -97,7 +97,7 @@ begun and the grown-up of a child say no; two questions at once, one yes and one
 **Laid out between the bars of a real phone** (12:35 to 12:44, `belowTheEdge` in `e2e/support/bars.ts` and pictures of every state on 360 x 640, 360 x 740, 375 x 667 and 390 x 844 with their bars): the table with its two buttons was right, and both answers of a question lay below the edge on 360 x 640. They are seen on all of them now (*Both answers are seen with their
 question* under *Decisions*). Only the longest question there is (three lines of explanation) still scrolls to its answers on 360 x 640, and only with letters of 1.3.
 
-**Missing:** no child has played it yet. Nobody has seen these screens in the real apps. Their pictures are ready to be taken since 10:31 (`apps/mobile/src/debug/parade-together.ts`, tried in the browser), but taking them pushes to GitHub, and this lane must not. `npm run check` as one command was not run by this lane. GitHub has run all of it with the state of 12:52 (run 52754199729): types, lint, recipes, content, backlog, privacy and licences are green, and 7022 unit tests; the four red ones belong to others (`packages/globe/test/flat.test.ts`, E13 in `tools/test/charter.test.ts`, two in `tools/test/wrong-clock.test.ts`).
+**Missing:** no child has played it yet. Nobody has seen these screens in the real apps. Their pictures are ready to be taken since 10:31 (`apps/mobile/src/debug/parade-together.ts`, tried in the browser), but taking them pushes to GitHub, and this lane must not. `npm run check` as one command was not run by this lane. GitHub has run all of it with the state of 13:42 (run 52762256478): types, lint, recipes, content, backlog, privacy and licences are green, and 7127 unit tests; the only red one is `ui/gestures.test.ts`, about the flat globe of T-037. **The whole game was played there** with the state of 12:02 (run 52745828544, until 13:18, about 675 tests): all seven of `trades` and every part of `everybody` are green; the nine red ones belong to other screens.
 
 **Next step:** `npm run look -- phone -g together`, then `npm run look -- iphone -g together` (six pictures, see T-062). Then somebody else plays it, attacks it and says "done".
 

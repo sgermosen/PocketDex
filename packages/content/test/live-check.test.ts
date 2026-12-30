@@ -8,6 +8,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkLive, FORBIDDEN_WORDS, forbiddenWord, rawContent } from '../src/index.ts';
 import { first } from './support/break.ts';
 
+// one look at all festivals and offers takes a tenth of a second, and on a busy machine much longer
+vi.setConfig({ testTimeout: 20_000 });
+
 const NOW = Date.UTC(2027, 2, 10, 9);
 const check = (patch: Partial<LiveConfig>) => checkLive({ ...DEFAULT_LIVE, version: 7, ...patch }, rawContent, NOW);
 const say = (problems: Array<{ where: string; message: string }>): string[] =>
