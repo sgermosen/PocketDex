@@ -4,7 +4,9 @@ import { DEFAULT_AVATAR, FAMILY_CHAIRS, nickname, ONBOARDED_FLAG } from '@game/c
 import type { Locator } from '@playwright/test';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
+import { front } from './support/everybody.ts';
 import { addKid, inRealTime, pair, signUp } from './support/family.ts';
+import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
@@ -65,6 +67,20 @@ function listen(game: Game): CreateKidRequest[] {
     if (request.method() === 'POST' && request.url().endsWith('/v1/family/kids')) asked.push(request.postDataJSON());
   });
   return asked;
+}
+/** No word is cut or torn, and every button can be reached, also when it takes some scrolling. */
+async function fits(game: Game, page: string): Promise<void> {
+  const wrong: string[] = [];
+  for (const locale of ['es', 'en'] as const) {
+    await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+    await game.settled(350);
+    wrong.push(
+      ...(await complaints(game.page, THUMB)),
+      ...(await torn(front(game))),
+      ...(await unreachable(front(game))),
+    );
+  }
+  expect(wrong, page).toEqual([]);
 }
 const children = (game: Game) =>
   game.do((g) => (g.stores.session.getState().family?.members ?? []).filter((one) => one.role === 'kid'));
@@ -497,4 +513,73 @@ test('a child whose phone was disconnected comes back to its own chair, with eve
   await expect(at(mum, 'pairing-here')).toBeVisible();
   await mum.do((g) => g.stores.session.getState().refresh());
   expect((await children(mum))[0]).toMatchObject({ playerId: child.id, nickname: name });
+});
+
+test('two people with weak eyes find each other: the largest letters and big buttons on the smallest phones', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(240_000);
+  const eyes = { size: 'small', letters: 2 } as const;
+  const help = (game: Game): Promise<void> =>
+    game.do((g) => {
+      g.stores.device.getState().change({ bigButtons: true, leftHanded: true, calmMotion: true });
+    });
+  await mum.open(eyes);
+  await help(mum);
+  await openPairing(mum);
+  await fits(mum, 'the way to an account');
+  const { email } = await signUp(mum, { confirmed: false });
+  await isSeen(mum, 'Please open our letter first');
+  await isSeen(mum, email);
+  await fits(mum, 'our letter');
+  await openLetter(mum, email);
+  await touch(mum, 'pairing-opened');
+  await isSeen(mum, 'Who will play on the other phone?');
+  await fits(mum, 'who plays');
+  await mum.picture('large-who', { languages: ['es'] });
+  await touch(mum, 'pairing-add');
+  await fits(mum, 'the age');
+  await mum.picture('large-age', { languages: ['es'] });
+  await touch(mum, 'pairing-age-little');
+  await fits(mum, 'name and face');
+  await touch(mum, 'next');
+  await fits(mum, 'the consent');
+  for (const box of [boxes(mum).first(), boxes(mum).last()]) await box.click();
+  await touch(mum, 'pairing-agree');
+  await expect(at(mum, 'pairing-letters')).toBeVisible();
+  await fits(mum, 'the code');
+  const code = await readAloud(mum);
+
+  const kid = await anotherPhone({ age: 'kid', ...eyes });
+  await help(kid);
+  await kid.do(
+    (g, avatar) => {
+      g.run({ type: 'profile.update', patch: { avatar } });
+    },
+    { ...DEFAULT_AVATAR, hair: 'curly' as const },
+  );
+  await makeFriends(kid, ['plumpo']);
+  await openJoining(kid);
+  await kid.do((g) => g.permit('camera', 'unasked', 'granted'));
+  await fits(kid, 'who joins');
+  await touch(kid, 'pairing-join-child');
+  await fits(kid, 'the window before the camera');
+  await kid.picture('large-read', { languages: ['es'] });
+  await touch(kid, 'pairing-type');
+  await at(kid, 'pairing-typed').fill('BC0');
+  await fits(kid, 'a letter that is in no code');
+  await at(kid, 'pairing-typed').fill(code);
+  await fits(kid, 'the code once more');
+  await touch(kid, 'pairing-yes');
+  await isSeen(kid, 'Who do you want to be?');
+  await fits(kid, 'two faces');
+  await kid.picture('large-faces', { languages: ['es'] });
+  await touch(kid, 'pairing-theirs');
+  await isSeen(kid, /^Hello, /);
+  await expect(at(mum, 'pairing-here')).toBeVisible();
+  await fits(mum, 'somebody is here');
+  await touch(mum, 'done');
+  await expect(at(mum, 'pairing-child')).toBeVisible();
+  await fits(mum, 'who plays, with a child');
 });

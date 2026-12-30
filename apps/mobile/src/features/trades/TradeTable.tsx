@@ -103,6 +103,8 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
     style: stacked ? styles.whole : styles.half,
   };
   const { offer } = other;
+  const newer = offer !== null && !theirs.known;
+  const wish = turn === 'answer' ? trade.wants : undefined;
   return (
     <Page
       title={t('trade.title')}
@@ -167,21 +169,21 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
         swapped={feast.on}
         onChoose={turn === 'answer' && !doing ? onChoose : undefined}
       />
-      {turn === 'over' ? null : (
+      {turn !== 'over' && (newer || wish || !quiet) ? (
         <View style={styles.below}>
-          {offer && !theirs.known ? (
+          {newer ? (
             <Words kind="strong" align="center" testID="newer">
               {t('trade.newer')}
             </Words>
           ) : null}
-          {turn === 'answer' && trade.wants ? <Wish speciesId={trade.wants} name={name} /> : null}
+          {wish ? <Wish speciesId={wish} name={name} /> : null}
           {quiet ? null : (
             <Words kind="label" color="soft" align="center" testID="until">
               {t('trade.until', { day: t.date(trade.expiresAt) })}
             </Words>
           )}
         </View>
-      )}
+      ) : null}
     </Page>
   );
 }

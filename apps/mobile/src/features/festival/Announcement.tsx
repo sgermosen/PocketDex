@@ -77,7 +77,7 @@ function Stamp({ text, colour, size }: { text: string; colour: string; size: num
         <Path
           d={poly(
             [
-              [57, -1.5 + 1],
+              [57, -0.5],
               [77, 11.5],
               [57, 24],
             ],

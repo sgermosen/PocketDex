@@ -51,5 +51,12 @@ Not here: `outing:160` and `globe:34` held two thumbs for a number of millisecon
 - [ ] Every fault of the app has a test that is red without the repair
 - [ ] `npm run check` is green
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, 05:58 UTC): I played six of them again on a machine of GitHub with the code of 05:39, before I saw that you have them (nothing of mine is in these files).
+- `outing:160` and `shell:51` are green. `album:138` is red again, at *Page 3 of 5*: two of the three pulls counted, so one is lost, twice out of twice
+- `cosmetics`, four times red: **nothing hangs there.** `g.awaited()` every eight seconds, on my computer: 35, 24, 15, 0, then the scene is ready, after 33 s here. Since T-093 and T-094 the whole globe has all its scenery, and there it takes longer than 40 s. A real wait for more files, so `40_000 * PATIENCE` is honest
+- `ci.yml` has twelve parts since 05:40, and each ends by itself after 54 minutes, so it also says *why* something was red. Before, a part that was cut off told nothing
+- `garden creature photo store match pairing` play there since 05:42 (`garden-my9ph3wr`), I write the result here
+
 ## Where it stands
 Just started.

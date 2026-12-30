@@ -1,7 +1,7 @@
 /** Accounts of grown-ups: registration, login, email address, password. Children only ever get in with a pairing code. */
 import type { DevicePlatform, LoginRequest, MemberRole, PairRequest, RegisterRequest, SessionInfo } from '@game/core';
 import { HOUR, isNickname, MINUTE } from '@game/core';
-import type { Tx } from '../db/index.ts';
+import type { Queryable, Tx } from '../db/index.ts';
 import { HttpError, refuse } from '../http/errors.ts';
 import type { Allowance, Attempts, Counted } from '../http/limits.ts';
 import type { Background } from '../lib/background.ts';
@@ -9,7 +9,7 @@ import { cleanCode } from '../lib/codes.ts';
 import { randomToken, tokenHash } from '../lib/crypto.ts';
 import type { Passwords } from '../lib/passwords.ts';
 import { passwordProblem } from '../lib/passwords.ts';
-import { resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
+import { leaveMail, resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
 import type { Base } from './base.ts';
 import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
@@ -31,6 +31,12 @@ export interface Visitor {
 
 const VERIFY_HOURS = 72;
 const RESET_MINUTES = 60;
+const LEAVE_HOURS = 24;
+
+/** What a link in one of our letters is for. The page behind it has the same name. */
+export type LinkPurpose = 'verify' | 'reset' | 'consent' | 'leave';
+/** Of these only the newest one works. */
+const ONE_AT_A_TIME: readonly LinkPurpose[] = ['reset', 'leave'];
 
 /** Failed attempts that are allowed. Counted in the database for all processes. */
 const LIMITS = {
@@ -43,7 +49,10 @@ const LIMITS = {
   /** Whoever fails the age gate cannot simply try another year. */
   ageGate: { max: 2, windowS: 24 * 60 * 60 },
   mail: { max: 4, windowS: 60 * 60 },
-  /** Not for a new password of a confirmed address: a stranger could use it up, and the owner would wait until tomorrow. */
+  /**
+   * Not for a new password of a confirmed address: a stranger could use it up, and the owner would wait until tomorrow.
+   * A link to leave lives as long as this window, so there the last of the eight letters still works.
+   */
   mailDay: { max: 8, windowS: 24 * 60 * 60 },
   knownMail: { max: 1, windowS: 24 * 60 * 60 },
 } as const;
@@ -214,7 +223,7 @@ export class Accounts {
   async login(request: LoginRequest, visitor: Visitor): Promise<SessionInfo> {
     const { base, attempts, devices, passwords, sessions } = this.p;
     await devices.checkWork(visitor.deviceId, request.work);
-    const hash = base.lookup.hash('email', normalEmail(request.email));
+    const hash = this.addressHash(request.email);
     const here = `login:${hash}:${visitor.network}`;
     const limits: Counted[] = [
       [here, LIMITS.login],
@@ -276,7 +285,7 @@ export class Accounts {
     // confirmed in this second, or forgotten: there is nothing left to ask
     if (count === 0) return;
     const facts = {
-      link: await this.newLink(t, 'verify', who.id, VERIFY_HOURS * HOUR),
+      link: await this.link(t, 'verify', who.id, VERIFY_HOURS * HOUR),
       hours: VERIFY_HOURS,
       ...(emailVerification === 'required' ? { forgetAfterDays: UNCONFIRMED_DAYS } : {}),
       ...(operator ? { operator } : {}),
@@ -284,18 +293,41 @@ export class Accounts {
     await outbox.add(t, verifyEmailMail({ to: who.email, locale: who.locale }, facts));
   }
 
-  /** The token stands behind the #, so it never reaches a log or the address of another site. */
-  private async newLink(t: Tx, purpose: 'verify' | 'reset', playerId: string, lifetime: number): Promise<string> {
+  /**
+   * A new link for a letter to this grown-up. The token stands behind the #, so it never reaches a log or the address of
+   * another site. `about`: the child that a link of the kind 'consent' speaks of.
+   */
+  async link(t: Tx, purpose: LinkPurpose, playerId: string, lifetime: number, about?: string): Promise<string> {
     const token = randomToken();
-    if (purpose === 'reset')
-      await t.query("DELETE FROM email_tokens WHERE player_id = $1 AND purpose = 'reset'", [playerId]);
-    await t.query('INSERT INTO email_tokens (token_hash, purpose, player_id, expires_at) VALUES ($1, $2, $3, $4)', [
-      tokenHash(token),
-      purpose,
-      playerId,
-      this.p.base.clock.now() + lifetime,
-    ]);
+    if (ONE_AT_A_TIME.includes(purpose)) await this.endLinks(t, purpose, playerId);
+    await t.query(
+      'INSERT INTO email_tokens (token_hash, purpose, player_id, about, expires_at) VALUES ($1, $2, $3, $4, $5)',
+      [tokenHash(token), purpose, playerId, about ?? null, this.p.base.clock.now() + lifetime],
+    );
     return `${this.p.base.config.publicUrl}/link/${purpose}#${token}`;
+  }
+
+  /** Links of this kind that wait in the mailbox of this grown-up do nothing any more. */
+  async endLinks(t: Tx, purpose: LinkPurpose, playerId: string): Promise<void> {
+    await t.query('DELETE FROM email_tokens WHERE player_id = $1 AND purpose = $2', [playerId, purpose]);
+  }
+
+  /**
+   * Who got the letter with this link. Whoever can read the mails to an address owns the account, so this is all the
+   * proof that there is. Looking does not use the link up: some mail programs open every link before the reader does.
+   */
+  async holderOf(
+    db: Queryable,
+    purpose: LinkPurpose,
+    token: string,
+  ): Promise<{ playerId: string; familyId: string; about: string | null }> {
+    const [row] = await db.query<{ player_id: string; family_id: string; about: string | null }>(
+      `SELECT e.player_id, p.family_id, e.about FROM email_tokens e JOIN players p ON p.id = e.player_id
+       WHERE e.token_hash = $1 AND e.purpose = $2 AND e.expires_at > $3`,
+      [tokenHash(token), purpose, this.p.base.clock.now()],
+    );
+    if (!row) throw refuse('token');
+    return { playerId: row.player_id, familyId: row.family_id, about: row.about };
   }
 
   async resendVerification(playerId: string): Promise<void> {
@@ -329,24 +361,48 @@ export class Accounts {
     if (count === 0) throw refuse('token');
   }
 
-  // ---------------------------------------------------------------- password
+  // ---------------------------------------------------------------- letters that somebody asks for without logging in
 
-  /** Returns at once and works afterwards, so nobody learns from the answer or its duration who has an account. */
+  /** A link for a new password. Returns at once, whether anybody has this address or not. */
   async forgot(typed: string): Promise<void> {
-    const { base, attempts, background, outbox } = this.p;
-    const hash = base.lookup.hash('email', normalEmail(typed));
-    await attempts.take(`mail:reset:${hash}`, LIMITS.mail);
+    const hash = this.addressHash(typed);
+    await this.p.attempts.take(`mail:reset:${hash}`, LIMITS.mail);
+    this.writeTo(hash, 'reset');
+  }
+
+  /** The same for somebody who wants to delete the account and has no phone with the game any more. */
+  async askToLeave(typed: string): Promise<void> {
+    const hash = this.addressHash(typed);
+    await this.p.attempts.take(`mail:leave:${hash}`, LIMITS.mail);
+    await this.p.attempts.take(`mail:leave:day:${hash}`, LIMITS.mailDay);
+    this.writeTo(hash, 'leave');
+  }
+
+  /** Works behind the answer, so nobody learns from the answer or its duration who has an account. */
+  private writeTo(hash: string, purpose: 'reset' | 'leave'): void {
+    const { base, background, outbox } = this.p;
     background.run(async () => {
       if (await this.isEnough(hash)) return;
       await base.db.tx(async (t) => {
         const row = await this.byAddress(t, hash);
         if (!row) return;
-        const { email, locale } = await this.account(t, row.player_id);
-        const link = await this.newLink(t, 'reset', row.player_id, RESET_MINUTES * MINUTE);
-        await outbox.add(t, resetPasswordMail({ to: email, locale }, { link, minutes: RESET_MINUTES }));
+        const { email: to, locale } = await this.account(t, row.player_id);
+        const newLink = (lifetime: number) => this.link(t, purpose, row.player_id, lifetime);
+        await outbox.add(
+          t,
+          purpose === 'reset'
+            ? resetPasswordMail({ to, locale }, { link: await newLink(RESET_MINUTES * MINUTE), minutes: RESET_MINUTES })
+            : leaveMail({ to, locale }, { link: await newLink(LEAVE_HOURS * HOUR), hours: LEAVE_HOURS }),
+        );
       });
     });
   }
+
+  private addressHash(typed: string): string {
+    return this.p.base.lookup.hash('email', normalEmail(typed));
+  }
+
+  // ---------------------------------------------------------------- password
 
   /** Everybody who was logged in with the old password is out. Whoever can read the mail owns the address. */
   async reset(token: string, password: string): Promise<void> {
@@ -397,8 +453,8 @@ export class Accounts {
 
   /**
    * As long as nobody has confirmed an address, it may be a stranger's, who was promised that we do not write again. So a
-   * link for a new password comes out of the same eight a day as the link that confirms. Nobody can lock the owner out
-   * with that: each of these letters lets the owner in.
+   * link for a new password or for leaving comes out of the same eight a day as the link that confirms. Nobody can lock
+   * the owner out with that: each of these letters lets the owner in, and whoever is in can also leave.
    */
   private async isEnough(hash: string): Promise<boolean> {
     const [row] = await this.p.base.db.query<{ player_id: string }>(

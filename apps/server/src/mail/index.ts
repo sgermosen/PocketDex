@@ -103,4 +103,13 @@ const fileName = (subject: string): string =>
     .replace(/ +/g, '-')
     .slice(0, 50);
 
-export { approvalMail, deletionMail, resetPasswordMail, verifyEmailMail } from './templates.ts';
+export {
+  approvalMail,
+  childDeletedMail,
+  consentMail,
+  deletionMail,
+  leaveMail,
+  nameFor,
+  resetPasswordMail,
+  verifyEmailMail,
+} from './templates.ts';

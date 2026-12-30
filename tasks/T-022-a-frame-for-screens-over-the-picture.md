@@ -57,6 +57,9 @@ earlier this is done, the fewer screens have to be looked at again.**
 
 **Missing:** nothing.
 
+**Looked over by a second pair of eyes on 30 December:** all states on the small phone, the phone and the tablet, in both languages, with the left hand and with large letters. Nothing to repair in the frame. On phones of 320 points the round buttons may lie on a
+creature of the 3D picture when they need two columns; since 05:08 UTC the camera makes room for them (`coveredBeside` in `stage/on-stage.ts`, by the other account).
+
 **Decisions**
 - Border and gap of the panel (15 points) count as a part of the panel, and the shortest panel shows exactly four lines (128). With the numbers of step 1 the picture had 83 points on the smallest phone instead of 90: header and footer are higher
   than the test had guessed. It now uses what the browser test has measured.
