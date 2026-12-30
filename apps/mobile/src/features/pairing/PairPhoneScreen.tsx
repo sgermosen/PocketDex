@@ -36,7 +36,10 @@ const wayBack = createWayBack({
 export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
   const { status, role, problem, emailVerified, family } = useSession();
   const [chosen, setChosen] = useState<Guest | null>(null);
-  const [adding, setAdding] = useState(params?.add === true);
+  /** Without a free chair the list says so, before somebody has filled in three pages. */
+  const [adding, setAdding] = useState(
+    () => params?.add === true && freeChairs(useSession.getState().family).kids > 0,
+  );
   /** Somebody has said "Not now": the child plays without an account. */
   const [without, setWithout] = useState(false);
   // "Show a code" on the page of a child leads here
@@ -60,8 +63,7 @@ export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
       />
     );
   if (!family) return <NoFamilyYet />;
-  // without a free chair the list says so, before somebody has filled in three pages
-  if (adding && freeChairs(family).kids > 0)
+  if (adding)
     return (
       <AddChild
         onAdded={(child) => {

@@ -28,6 +28,7 @@ export interface TextFieldProps
     | 'maxLength'
     | 'onSubmitEditing'
     | 'returnKeyType'
+    | 'selectTextOnFocus'
     | 'textContentType'
     | 'autoFocus'
     | 'testID'
