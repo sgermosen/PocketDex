@@ -74,7 +74,7 @@ Both stores want eight pictures per language and size, and they must show **the 
 - [x] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
-(30 December, 14:45 UTC) **Done and looked at a second time.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon: 63 files in their exact size. All of
+(30 December, 14:34 UTC) **Done and looked at a second time.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon: 63 files in their exact size. All of
 them were made anew on machines of GitHub with the final code, all green: iPhone 16 minutes, iPad 24, Google Play 12, the rest 13 (the limit of the job `pictures` in `release.yml` is 90). Picture 6 stays `6-is-missing.png` until a person puts a photo
 into `.data/store/kitchen.png` (T-005 has the phones).
 
