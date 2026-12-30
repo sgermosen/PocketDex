@@ -2,6 +2,7 @@ import type { EventDef } from '@game/core';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Confetti } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -87,10 +88,9 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
     setWish(id);
     void show(CARD);
   };
-  const { arrived, rolled, onUnrolled } = useWelcome({
+  const { arrived, rolled, onUnrolled, party, onPartyOver } = useWelcome({
     event,
     poster,
-    tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]],
     waits: step.do === 'collect',
     onWaits: () => void show(CARD),
   });
@@ -102,6 +102,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const sheet = Math.min(width - 2 * (width < 360 ? 6 : 10), WIDEST);
   const sides = (width - sheet) / 2;
   const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
+  const paper = useMemo(() => [inks.key, inks.second, inks.third, look.accent, look.sky[1]], [inks, look]);
 
   return (
     <ThemeProvider realm={theme}>
@@ -163,6 +164,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
         >
           <NextStep step={step} busy={collected !== null} onCollect={collect} />
         </View>
+        {party ? <Confetti tints={paper} onDone={onPartyOver} /> : null}
       </Wall>
     </ThemeProvider>
   );

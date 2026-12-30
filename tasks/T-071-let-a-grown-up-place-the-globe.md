@@ -110,6 +110,7 @@ What was decided, and why:
   whole town only the libraries and museums: with every playground of a town the map was a pattern and no longer a map.
 - **Where the globe ends earlier for a child is written on the map, at that line** (*"Little Biscuit: up to 400 m"*), and not in a row below it: the line and its meaning are seen together. The way to the rules is a quiet button. On phones the name
   has a line of its own, so the box is only as wide as its words. **With large letters these words stand below the map**, in the same frame: on the glass they took four lines, and an arrow lay over them.
+  `wordsAt` in `placing.ts` knows where they begin: at the line, but never on the pin and never behind the arrow to the south. Tried with the longest name of all (*Champiñón con Suerte*), with usual and with slightly larger letters.
 - **The line that says who has made the map names only the squares in the window** (`credit` in `squares.ts`). It used to name all that the phone had loaded on this visit, also below a town without streets.
 - **Two fingers change the size of the globe**, because everybody tries that on a map. From 1 km on the size goes in steps of 100 m: "1.1 km" must not stand there for two sizes.
 - **"800 m, about 16 minutes to the edge"** instead of "from the middle to the edge": one line on every phone, and the picture above shows the middle.

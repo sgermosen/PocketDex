@@ -57,8 +57,8 @@ export const placeGlobe = {
     none: 'We have no map of this place yet. The globe can stand here all the same.',
     size: 'Size of the globe',
     reach: {
-      one: '{distance}, about {count} minute to the edge',
-      other: '{distance}, about {count} minutes to the edge',
+      one: '{distance}, about {count} minute to\u00a0the\u00a0edge',
+      other: '{distance}, about {count} minutes to\u00a0the\u00a0edge',
     },
     /** On the map, at the line where the rules of a player end earlier than the globe. */
     own: '{name}: up\u00a0to\u00a0{distance}',

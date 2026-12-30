@@ -530,9 +530,16 @@ describe('not possible', () => {
     }
   });
 
-  it('without the original app', async () => {
-    expect((await ada.call('POST /v1/trades', { body: { to: ben.id, giveUid: uid }, proof: null })).error).toBe(
-      'integrity',
-    );
+  it('without the original app, but anybody can leave', async () => {
+    const { id, give, get } = await shown(world, ada, ben);
+    const params = { id };
+    for (const step of [
+      ada.call('POST /v1/trades', { body: { to: ben.id, giveUid: uid }, proof: null }),
+      ben.call('POST /v1/trades/:id/answer', { params, body: { giveUid: get }, proof: null }),
+      ben.call('POST /v1/trades/:id/confirm', { params, body: { getUid: give }, proof: null }),
+    ])
+      expect((await step).error).toBe('integrity');
+    expect(await lights(id, ada, ben)).toEqual(['answered', false, false]);
+    await good(leave(ada, id));
   });
 });
