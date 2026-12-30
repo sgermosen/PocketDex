@@ -81,6 +81,353 @@ index 7a4b7e72b6d747884699e5487a27e7a36fabc219..290f5d96e568bb290fb3bb68b498ec73
  
    return { now, again: () => setNow({ at: 'making' }) };
  }
+diff --git a/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+index e77934e2a6773d52cdb72e7f43b07f4d7a1ba8b2..4842713c81fd2383d8c17396a3522420aff11b81 100644
+--- a/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
++++ b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+@@ -1,15 +1,24 @@
+ import { useState } from 'react';
+ import { StyleSheet, View } from 'react-native';
+ import type { Screens } from '../../contracts/nav.ts';
+-import { NetError } from '../../contracts/services.ts';
+-import { nav } from '../../nav/index.ts';
++import { familyCode, nav } from '../../nav/index.ts';
+ import { useGame, useSession } from '../../state/index.ts';
+-import { Button, Card, colours, KeeperMedallion, problemText, SPACE, useText, Words } from '../../ui/index.ts';
++import {
++  Button,
++  Card,
++  colours,
++  KeeperMedallion,
++  problemText,
++  SPACE,
++  useSaid,
++  useText,
++  Words,
++} from '../../ui/index.ts';
+ import { ChildOrGrownUp } from './Answers.tsx';
+ import type { Joining } from './joining.tsx';
+-import { useJoining } from './joining.tsx';
++import { isRefused, useJoining } from './joining.tsx';
+ import type { Answer, Face } from './pairing.ts';
+-import { hasFound, joinStep } from './pairing.ts';
++import { hasFound, joinStep, seated } from './pairing.ts';
+ import { Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
+ import { ReadCode } from './ReadCode.tsx';
+ 
+@@ -17,16 +26,22 @@ import { ReadCode } from './ReadCode.tsx';
+ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) {
+   const t = useText();
+   const { status, role, problem } = useSession();
++  /** This phone had no chair when somebody opened the page. */
++  const [cameAsGuest] = useState(status === 'guest');
+   const [answer, setAnswer] = useState<Answer | null>(null);
+   const [code, setCode] = useState<string | null>(params?.code ?? null);
+   const [byHand, setByHand] = useState(false);
++  const [typed, setTyped] = useState('');
++  const [refused, setRefused] = useState<string | null>(null);
+   const { now, join, choose, forget } = useJoining();
+ 
+   if (now.at === 'faces')
+     return <WhoAreYou mine={now.mine} theirs={now.theirs} onChosen={(face) => void choose(face)} />;
+   // the phone is signed in before the last answer is there: the page has to wait for it
+   const step = now.at === 'busy' ? 'child' : joinStep({ status, role, problem }, answer);
+-  if (step === 'atTable') return <AtTable />;
++  if (step === 'atTable')
++    // a grown-up has joined on the page of the account, and comes back here
++    return cameAsGuest && role === 'adult' && problem !== 'suspended' ? <Seated /> : <AtTable />;
+ 
+   /** To the page of the account: that is where an address and a password belong. */
+   const asGrownUp = (invitation: string): void => nav.push('account', { step: 'register', code: invitation });
+@@ -39,10 +54,16 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] })
+         }}
+       />
+     );
+-  const back = status === 'guest' ? () => setAnswer(null) : null;
++  const reading = {
++    back: status === 'guest' ? () => setAnswer(null) : null,
++    byHand,
++    onByHand: setByHand,
++    typed,
++    onTyped: setTyped,
++  };
+   if (step === 'grownUp')
+     return (
+-      <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={asGrownUp}>
++      <ReadCode {...reading} onCode={asGrownUp}>
+         <Button
+           label={t('pairing.join.have')}
+           icon="lantern"
+@@ -52,14 +73,15 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] })
+         />
+       </ReadCode>
+     );
+-  if (!code)
+-    return <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={setCode} again={status !== 'guest'} />;
++  if (!code) return <ReadCode {...reading} refused={refused} onCode={setCode} again={status !== 'guest'} />;
+   return (
+     <IsItRight
+       code={code}
++      isTyped={familyCode(typed) === code}
+       now={now}
+       onJoin={() => void join(code)}
+       onOther={() => {
++        if (isRefused(now)) setRefused(code);
+         forget();
+         setCode(null);
+       }}
+@@ -95,35 +117,38 @@ function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
+ 
+ interface IsItRightProps {
+   code: string;
++  /** Letter by letter, and not with the camera. */
++  isTyped: boolean;
+   now: Joining;
+   onJoin(): void;
+   onOther(): void;
+ }
+ /** Nobody joins by accident, and nobody because a picture on a wall said so: the last touch belongs to a person who compares two phones. */
+-function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
++function IsItRight({ code, isTyped, now, onJoin, onOther }: IsItRightProps) {
+   const t = useText();
++  const { low } = useRoomFor();
+   const guest = useSession((s) => s.status === 'guest');
+   const found = useGame(hasFound);
+   const busy = now.at === 'busy';
+   const error = now.at === 'problem' ? now.error : null;
+-  // this one will never work again, so the next step is another one
+-  const wrong = error instanceof NetError && error.code === 'code';
++  const wrong = isRefused(now);
++  const other = {
++    label: t(isTyped ? 'pairing.join.typeAgain' : 'pairing.join.other'),
++    icon: isTyped ? 'sign-edit' : 'sign-camera',
++    onPress: onOther,
++    testID: 'pairing-other',
++  } as const;
+   return (
+     <Leaf
+       title={t('pairing.join.title')}
+       back={busy ? wait : onOther}
+-      icon="phone-pair"
++      // a small phone has no room for a picture, a note and the way to another code
++      icon={low && (error || found || !guest) ? undefined : 'phone-pair'}
+       heading={t(wrong ? 'pairing.join.wrong' : 'pairing.join.check')}
++      state={wrong ? 'wrong' : 'check'}
+       footer={
+         wrong ? (
+-          <Button
+-            label={t('pairing.join.other')}
+-            icon="sign-camera"
+-            size="big"
+-            wide
+-            onPress={onOther}
+-            testID="pairing-other"
+-          />
++          <Button {...other} size="big" wide />
+         ) : (
+           <Button
+             label={t('pairing.join.yes')}
+@@ -140,22 +165,19 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
+     >
+       <Letters code={code} />
+       {error ? (
+-        <Note icon="sign-info" text={wrong ? t('pairing.join.wrongText') : problemText(t, error)} important />
++        <Note
++          icon="sign-info"
++          text={
++            wrong ? t(isTyped ? 'pairing.join.wrongTyped' : 'pairing.join.wrongText') : problemText(t, error)
++          }
++          important
++        />
+       ) : found ? (
+         <Note icon="sign-heart" text={t('pairing.join.comes')} />
+       ) : guest ? null : (
+         <Note icon="sign-heart" text={t('pairing.join.stays')} />
+       )}
+-      {wrong ? null : (
+-        <Button
+-          label={t('pairing.join.other')}
+-          icon="sign-camera"
+-          kind="quiet"
+-          disabled={busy}
+-          onPress={onOther}
+-          testID="pairing-other"
+-        />
+-      )}
++      {wrong ? null : <Button {...other} kind="quiet" disabled={busy} />}
+     </Leaf>
+   );
+ }
+@@ -165,6 +187,8 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
+   const t = useText();
+   const { low, high, crowded } = useRoomFor();
+   const [chosen, setChosen] = useState<Face | null>(null);
++  // the grown-up who has held the phone gives it back here, and nobody of four years can read this
++  useSaid(t('pairing.join.face'));
+   const size = crowded ? 76 : low ? 104 : high ? 168 : 124;
+   const align = crowded ? 'left' : 'center';
+   const card = (face: Face, where: string, testID: string) => {
+@@ -205,6 +229,31 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
+   );
+ }
+ 
++/** The good end for a grown-up: the page of the account speaks of letters and passwords, and nobody there has said welcome. */
++function Seated() {
++  const t = useText();
++  const { low, high } = useRoomFor();
++  const session = useSession();
++  const me = seated(
++    useGame((game) => game.player),
++    session,
++  );
++  const name = t.nickname(me.nickname);
++  return (
++    <Leaf
++      title={t('pairing.join.title')}
++      back={null}
++      picture={<KeeperMedallion avatar={me.avatar} size={low ? 124 : high ? 220 : 164} label={name} />}
++      heading={t('pairing.join.hello', { name })}
++      text={t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText')}
++      footer={
++        <Button label={t('common.button.done')} icon="sign-check" size="big" wide onPress={nav.back} testID="done" />
++      }
++      testID="pairing-seated"
++    />
++  );
++}
++
+ /** Somebody holds the wrong one of two phones. */
+ function AtTable() {
+   const t = useText();
+diff --git a/apps/mobile/src/features/pairing/ReadCode.tsx b/apps/mobile/src/features/pairing/ReadCode.tsx
+index df988d4ba7c02a117c5770312bf6bc85efeba359..12e92c391e12e20c50950888adb4f1f290912cf3 100644
+--- a/apps/mobile/src/features/pairing/ReadCode.tsx
++++ b/apps/mobile/src/features/pairing/ReadCode.tsx
+@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+ import { codeFromLink, familyCode } from '../../nav/index.ts';
+ import { ScanWindow } from '../../services/scanner/index.ts';
+ import { Button, feel, SPACE, TextField, useText } from '../../ui/index.ts';
+-import { strayLetter } from './pairing.ts';
++import { LETTERS, lettersIn, strayLetter } from './pairing.ts';
+ import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
+ 
+ export interface ReadCodeProps {
+@@ -13,6 +13,11 @@ export interface ReadCodeProps {
+   /** Somebody types. It is remembered outside: whoever has typed a wrong code types the next one, too. */
+   byHand: boolean;
+   onByHand(byHand: boolean): void;
++  /** The letters in the field. Remembered outside as well: whoever has misread one of them corrects this one, and not all eight. */
++  typed: string;
++  onTyped(typed: string): void;
++  /** The server has said no to this one. The camera often still points at it, and only a few wrong tries are free. */
++  refused?: string | null;
+   /** A code that looks right. Nobody has joined anything yet. */
+   onCode(code: string): void;
+   children?: React.ReactNode;
+@@ -22,37 +27,63 @@ export interface ReadCodeProps {
+  * The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without.
+  * A small phone has room for one of them, and a button leads to the other one.
+  */
+-export function ReadCode({ again = false, back, byHand, onByHand, onCode, children }: ReadCodeProps) {
++export function ReadCode({
++  again = false,
++  back,
++  byHand,
++  onByHand,
++  typed,
++  onTyped,
++  refused = null,
++  onCode,
++  children,
++}: ReadCodeProps) {
+   const t = useText();
+   const { low, high, crowded } = useRoomFor();
+   const way = wayToPhones(t);
+-  const [typed, setTyped] = useState('');
+-  /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
+-  const [strange, setStrange] = useState(false);
+-  const stray = strayLetter(typed);
+-  const hint = strange
+-    ? t('pairing.join.different', { phones: t('parents.door.phones.title') })
+-    : t('pairing.join.hint');
++  /** The camera has read something that does not help: a code of a friend, the one on a box of cereals, or the refused one once more. */
++  const [useless, setUseless] = useState<'different' | 'same' | null>(null);
++  const hint = t(`pairing.join.${useless ?? 'hint'}`, { phones: t('parents.door.phones.title') });
+   useEffect(() => {
+-    if (strange) AccessibilityInfo.announceForAccessibility(hint);
+-  }, [strange, hint]);
++    if (useless) AccessibilityInfo.announceForAccessibility(hint);
++  }, [useless, hint]);
+ 
+   const scanned = (seen: string): void => {
+     const code = codeFromLink(seen);
+-    if (code) {
++    if (code && code !== refused) {
+       feel.success();
+       onCode(code);
+-    } else if (!strange) {
+-      feel.softNo();
+-      setStrange(true);
++      return;
+     }
++    const why = code ? 'same' : 'different';
++    if (useless !== why) feel.softNo();
++    setUseless(why);
+   };
++
++  const code = familyCode(typed);
++  const isNew = code !== null && code !== refused;
++  /** Somebody has put the keyboard away: these are all letters. */
++  const [isAll, setIsAll] = useState(false);
++  const stray = strayLetter(typed);
++  const count = lettersIn(typed);
++  const problem = stray
++    ? t('pairing.join.stray', { letter: stray })
++    : count > LETTERS || (isAll && count > 0 && count < LETTERS)
++      ? t('pairing.join.count', { count })
++      : code && !isNew
++        ? t('pairing.join.wrong')
++        : undefined;
+   const write = (letters: string): void => {
+-    setTyped(letters);
+-    const code = familyCode(letters);
+-    if (!code) return;
++    onTyped(letters);
++    setIsAll(false);
++    const next = familyCode(letters);
++    if (!next || next === refused) return;
+     feel.tap();
+-    onCode(code);
++    onCode(next);
++  };
++  const finish = (): void => {
++    if (isNew) onCode(code);
++    else setIsAll(true);
+   };
+ 
+   const only = low ? (byHand ? 'hand' : 'camera') : null;
+@@ -82,6 +113,7 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
+           </>
+         ) : undefined
+       }
++      state={only ?? 'both'}
+       testID="pairing-read"
+     >
+       {only === 'hand' ? null : <ScanWindow hint={hint} onCode={scanned} />}
+@@ -93,9 +125,12 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
+             icon="sign-code"
+             value={typed}
+             onChangeText={write}
+-            problem={stray ? t('pairing.join.stray', { letter: stray }) : undefined}
++            onSubmitEditing={finish}
++            problem={problem}
+             autoCapitalize="characters"
+             autoComplete="off"
++            autoCorrect={false}
++            selectTextOnFocus
+             autoFocus={only === 'hand'}
+             // the only keyboard of Android that offers no words
+             keyboardType={Platform.OS === 'android' ? 'visible-password' : 'default'}
 diff --git a/apps/mobile/src/features/pairing/arrival.ts b/apps/mobile/src/features/pairing/arrival.ts
 index d103a84c97203c8932671e3baecf942ffd602cde..ae525b6850dd6675fd66459c01206ceedc423eb7 100644
 --- a/apps/mobile/src/features/pairing/arrival.ts
@@ -134,8 +481,59 @@ index d103a84c97203c8932671e3baecf942ffd602cde..ae525b6850dd6675fd66459c01206cee
      },
    };
  }
+diff --git a/apps/mobile/src/features/pairing/joining.tsx b/apps/mobile/src/features/pairing/joining.tsx
+index 01d034f047c62111d9a12f027729766e5de315f3..e3c3b333384caa483c892d385804bc25a6bc5fb1 100644
+--- a/apps/mobile/src/features/pairing/joining.tsx
++++ b/apps/mobile/src/features/pairing/joining.tsx
+@@ -2,12 +2,13 @@
+ import { ONBOARDED_FLAG } from '@game/core';
+ import { createTranslator } from '@game/i18n';
+ import { useState } from 'react';
++import { NetError } from '../../contracts/services.ts';
+ import { playFx } from '../../fx/index.ts';
+ import { nav } from '../../nav/index.ts';
+ import { useDevice, useGame, useSession } from '../../state/index.ts';
+ import { KeeperMedallion, tell } from '../../ui/index.ts';
+ import type { Face } from './pairing.ts';
+-import { faceOf, sameFace } from './pairing.ts';
++import { faceOf, sameFace, seated } from './pairing.ts';
+ 
+ export type Joining =
+   | { at: 'still' }
+@@ -16,6 +17,10 @@ export type Joining =
+   /** Somebody has played here before and looks different from the player at the table. */
+   | { at: 'faces'; mine: Face; theirs: Face };
+ 
++/** The server does not know this code, and never will again: the next step is another one. */
++export const isRefused = (now: Joining): boolean =>
++  now.at === 'problem' && now.error instanceof NetError && now.error.code === 'code';
++
+ export interface Joiner {
+   now: Joining;
+   join(code: string): Promise<void>;
+@@ -59,9 +64,9 @@ export function useJoining(): Joiner {
+ /** The rooms of the grown-ups close, the phone goes back to the child, and the game says hello. */
+ async function sitDown(): Promise<void> {
+   const t = createTranslator(useDevice.getState().locale);
+-  const { problem, playerId, family } = useSession.getState();
++  const session = useSession.getState();
+   const { player } = useGame.getState();
+-  const me = (player.guest && family?.members.find((one) => one.playerId === playerId)) || player.profile;
++  const me = seated(player, session);
+   useDevice.getState().closeParentArea();
+   nav.reset(player.flags[ONBOARDED_FLAG] ? 'globe' : 'welcome');
+   playFx('confetti');
+@@ -69,7 +74,7 @@ async function sitDown(): Promise<void> {
+   await tell({
+     picture: <KeeperMedallion avatar={me.avatar} size={132} label={name} />,
+     title: t('pairing.join.hello', { name }),
+-    text: t(problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText'),
++    text: t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText'),
+     yes: { label: t('common.button.letsGo'), icon: 'lantern' },
+   });
+ }
 diff --git a/apps/mobile/src/features/pairing/pairing.ts b/apps/mobile/src/features/pairing/pairing.ts
-index 8564aa39a6bf81f6180b3ed0043a683ac56a34f2..561653d43e6044c92ffe41eaec35ebd7035da817 100644
+index 8564aa39a6bf81f6180b3ed0043a683ac56a34f2..40fecdbc6bbae48d984e805130791b8dbff935d6 100644
 --- a/apps/mobile/src/features/pairing/pairing.ts
 +++ b/apps/mobile/src/features/pairing/pairing.ts
 @@ -83,6 +83,10 @@ export const spelt = (code: string): string =>
@@ -149,6 +547,19 @@ index 8564aa39a6bf81f6180b3ed0043a683ac56a34f2..561653d43e6044c92ffe41eaec35ebd7
  
  // ---------------------------------------------------------------- names and faces
  
+@@ -124,6 +128,12 @@ export function faceOf({ phase, player }: Pick<GameStore, 'phase' | 'player'>):
+ }
+ export const sameFace = (a: Face, b: Face): boolean => a.nickname === b.nickname && sameLook(a.avatar, b.avatar);
+ 
++/** Who sits on the chair of this phone. A guest is still here when the connection broke right after the code: the player of the table comes later. */
++export const seated = (
++  { guest, profile }: Pick<PlayerState, 'guest' | 'profile'>,
++  { family, playerId }: Pick<SessionStore, 'family' | 'playerId'>,
++): Face => (guest && family?.members.find((one) => one.playerId === playerId)) || profile;
++
+ /** There is something on this phone that nobody wants to lose. */
+ export const hasFound = ({ phase, player }: Pick<GameStore, 'phase' | 'player'>): boolean =>
+   phase === 'playing' && player.guest && (Object.keys(player.creatures).length > 0 || player.stats.meters > 0);
 diff --git a/apps/mobile/src/features/pairing/parts.tsx b/apps/mobile/src/features/pairing/parts.tsx
 index ea13a9ff4aefe05f0121364033cab0edcc16c759..0f64d487da17aec3166d3c50f425a4dcb475fd78 100644
 --- a/apps/mobile/src/features/pairing/parts.tsx
@@ -204,62 +615,6 @@ index 2dfa08bcf332722fcb5c9370c7c718ade9e63c69..edf413a4fb39a3a993e4f955028f1c04
          stop?.();
          stop = null;
          if (now() < until && !inside()) lead();
-diff --git a/apps/server/test/console/support-storm.test.ts b/apps/server/test/console/support-storm.test.ts
-index e07dc20dc0793d69584f073d4418057b89d47ce2..f05de056628dc9ef3bf6583f95ea9d4f4936533d 100644
---- a/apps/server/test/console/support-storm.test.ts
-+++ b/apps/server/test/console/support-storm.test.ts
-@@ -57,7 +57,6 @@ it('leaves everybody with what the books and the log say after a storm of help',
-   const treat = world.services.live.content.offers.find((o) => o.price.currency === 'buttons' && !o.minLevel)!;
-   const bought: Array<{ transactionId: string; orderId: string; productId: string }> = [];
- 
--  const circles = watchCircles(world.db);
-   const heard = new Map<string, number>();
-   const note = <A extends { status: number; error?: string | undefined }>(what: string, answer: A): A => {
-     const key = `${what} ${answer.error ?? answer.status}`;
-@@ -109,7 +108,7 @@ it('leaves everybody with what the books and the log say after a storm of help',
-   };
-   const step = async (): Promise<void> => {
-     const [me, player, parent] = [rng.pick(team), rng.pick(players), rng.pick(parents)];
--    const [params, what] = [{ id: player.id }, rng.int(0, 21)];
-+    const [params, what] = [{ id: player.id }, rng.int(0, steps)];
-     if (what < 5) await give(me, player, { type: 'buttons', amount: rng.int(1, 200) });
-     else if (what < 7) await give(me, player, { type: 'item', id: 'popcorn', qty: rng.int(1, 5) });
-     else if (what < 9) await give(me, player, { type: 'buttons', amount: rng.int(501, 900) });
-@@ -139,18 +138,24 @@ it('leaves everybody with what the books and the log say after a storm of help',
-       note('rules', await parent.call('PUT /v1/family/players/:id/safety', { params, body }));
-     }
-   };
--  for (let round = 0; round < ROUNDS; round++) {
--    world.clock.advance(10_000);
--    const work = Array.from({ length: AT_ONCE }, step);
--    // in the middle of it all one child leaves for good
--    if (round === Math.floor(ROUNDS * 0.6)) {
--      const [params, body] = [{ id: leaving.id }, { password: awake.password }];
--      await awake.ok('DELETE /v1/family/players/:id', { params, body });
-+  const storm = async (): Promise<void> => {
-+    for (let round = 0; round < ROUNDS / 2; round++) {
-+      world.clock.advance(10_000);
-+      await Promise.all(Array.from({ length: AT_ONCE }, step));
-     }
--    await Promise.all(work);
--  }
--  await world.settled();
-+    await world.settled();
-+  };
-+  // first the team, the phones and the store alone: none of them ever waits for somebody who waits for them
-+  for (const [i, player] of players.entries()) for (let n = 0; n < 2; n++) await buy(i % 3 ? parents[+(i > 3)]! : player, player);
-+  const circles = watchCircles(world.db);
-+  await storm();
-   expect(circles()).toBe(0);
-+
-+  // then the grown-ups change their rules and buy things as well, and in the middle of it one child leaves for good
-+  steps = 24;
-+  const [params, body] = [{ id: leaving.id }, { password: awake.password }];
-+  await Promise.all([storm(), awake.ok('DELETE /v1/family/players/:id', { params, body })]);
-+  await storm();
-   console.log(Object.fromEntries([...heard].sort()));
- 
-   const lines = await world.db.query<Line>(
 diff --git a/packages/core/src/creature.ts b/packages/core/src/creature.ts
 index b4cfa6e3f512ff4f0a436e6606f9b5390851890a..ce01321655d0ddb7231099a07e03c0c2a92e319b 100644
 --- a/packages/core/src/creature.ts
@@ -323,3 +678,76 @@ index d14a54b7db49d96ec4c9e5495e1a497e64366a2a..e5b1e9c9c232d9caf4f65ec4d7c724fe
    it('knows day, night and a kilometre together', () => {
      const species = (when: 'day' | 'night' | 'walked1km') => ({
        ...toy,
+diff --git a/packages/i18n/src/en/pairing.ts b/packages/i18n/src/en/pairing.ts
+index b92fe0659e68d6853cf5165b867d2f99f244c370..468b61bfbb244bb0587bf08478af22ed25afeb92 100644
+--- a/packages/i18n/src/en/pairing.ts
++++ b/packages/i18n/src/en/pairing.ts
+@@ -91,14 +91,21 @@ export const pairing = {
+     /** Both in one sentence, for the smallest phones. */
+     whereInShort: 'The code is on the other phone, under {family}, {grownUps}, {phones}.',
+     /** A child whose session has ended. */
+-    again: 'Everything on this phone is still there. A new code brings it back: {family}, {grownUps}, {phones}.',
++    again:
++      'Everything on this phone is still there. It only needs a new code. On the other phone: {family}, {grownUps}, {phones}.',
+     stays: 'Everything on this phone is still there.',
+     hint: 'Hold it in front of the code',
+     different: 'This is a different picture. Look for the one under “{phones}”.',
++    /** The camera still points at the code that was refused. */
++    same: 'This code does not fit. Let the other phone show a new one.',
+     type: 'Or type the letters',
+     /** The field on a page of its own, where nothing else explains it. */
+     letters: 'The eight letters below the picture',
+     stray: 'There is no {letter} in our codes. Have another look.',
++    count: {
++      one: 'A code has eight letters, and here is {count}.',
++      other: 'A code has eight letters, and here are {count}.',
++    },
+     have: 'I have an account',
+ 
+     check: 'Is this the code on the other phone?',
+@@ -109,6 +116,10 @@ export const pairing = {
+     other: 'Another code',
+     wrong: 'This code does not fit',
+     wrongText: 'It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
++    /** Somebody has typed it, and one misread letter is more likely than everything else. */
++    wrongTyped:
++      'Is every letter the same on the other phone? Then it is older than ten minutes, or one for a grown-up, and you need a new one.',
++    typeAgain: 'Type again',
+ 
+     atTable: 'This phone sits at the table of {family}',
+     atATable: 'This phone sits at a table already',
+diff --git a/packages/i18n/src/es/pairing.ts b/packages/i18n/src/es/pairing.ts
+index eee34d7ccb855a3ae115dd1b01fd8d139d690b78..7e8be78a8813c29e881c9a886f270e1a8d71d0b5 100644
+--- a/packages/i18n/src/es/pairing.ts
++++ b/packages/i18n/src/es/pairing.ts
+@@ -79,13 +79,19 @@ export const pairing = {
+     look: 'Ahora mira el otro teléfono',
+     where: 'El código está allí en {family}, {grownUps}, {phones}.',
+     whereInShort: 'Mira en el otro teléfono: {family}, {grownUps}, {phones}.',
+-    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta: {family}, {grownUps}, {phones}.',
++    again:
++      'Todo lo de este teléfono sigue aquí. Solo hace falta un código nuevo. En el otro teléfono: {family}, {grownUps}, {phones}.',
+     stays: 'Todo lo de este teléfono sigue aquí.',
+     hint: 'Ponlo frente al código',
+     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
++    same: 'Este código no sirve. Pide uno nuevo en el otro teléfono.',
+     type: 'O escribe las letras',
+     letters: 'Las ocho letras debajo del dibujo',
+     stray: 'En nuestros códigos no hay {letter}. Mira otra vez.',
++    count: {
++      one: 'Un código tiene ocho letras, y aquí hay {count}.',
++      other: 'Un código tiene ocho letras, y aquí hay {count}.',
++    },
+     have: 'Ya tengo una cuenta',
+ 
+     check: '¿Es este el código del otro teléfono?',
+@@ -95,6 +101,9 @@ export const pairing = {
+     other: 'Otro código',
+     wrong: 'Este código no sirve',
+     wrongText: 'Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
++    wrongTyped:
++      '¿Son iguales todas las letras en el otro teléfono? Entonces tiene más de diez minutos, o es uno para un adulto, y hace falta uno nuevo.',
++    typeAgain: 'Escribir otra vez',
+ 
+     atTable: 'Este teléfono está en la mesa de {family}',
+     atATable: 'Este teléfono ya está en una mesa',
