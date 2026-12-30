@@ -270,8 +270,8 @@ export const globe: GlobeText = {
       trick: 'Es para ti',
     },
     clamute: {
-      // calla + ostra. It grows out of Holostra: first it says hola, then nobody can hear it
-      name: 'Callostra',
+      // silencio + ostra. It grows out of Holostra: first it says hola, then nobody can hear it. ("Callostra" sounds like calostro)
+      name: 'Silenciostra',
       moment: 'Nació al final de la mejor historia de la tía, cuando toda la pantalla gritó: "¡No se te oye!".',
       mischief: 'Habla diez minutos sin sonido y luego pregunta: "¿Quedó claro?".',
       gift: 'Te oye hasta cuando no te sale la voz.',

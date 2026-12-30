@@ -149,7 +149,11 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
     await plate.scrollIntoViewIfNeeded();
     await plate.click();
   }
-  await game.picture('eight-stickers', { also: ['small', 'tablet'] });
+  // a sticker may lie on a friend: that is what it is for
+  await game.picture('eight-stickers', {
+    also: ['small', 'tablet'],
+    fine: [/^"\w+\. (Another|Otra) pose" and ".*" lie on top/],
+  });
 
   // a finger drags one, a touch chooses it
   const heart = game.control('Heart, top left');
@@ -224,6 +228,7 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
   await expect(game.control('Take the picture')).toBeVisible();
   await expect(game.control('Heart, top left')).toBeVisible();
   // and what the family has kept is what the child has seen
+  await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 15_000 });
   await game.settled();
   expect(await apart(game, copy)).toBeLessThan(8);
 });
@@ -256,7 +261,8 @@ for (const [name, friends, me] of [
     // the address lives a few seconds longer than the picture on the screen, so a copy is made first
     const { width, copy } = await develop(game, uri, `kept-${name}`);
     expect(width).toBe(1440);
-    await game.settled(2_000);
+    await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 40_000 });
+    await game.settled();
     // they breathe and look around, so it is never quite the same
     expect(await apart(game, copy)).toBeLessThan(16);
   });

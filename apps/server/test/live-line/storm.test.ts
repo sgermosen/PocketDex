@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { befriend, end as endFriendship, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { call, gone, pass, prepare, SECOND, STAGE, startLineWorld } from './support.ts';
+import { call, gone, MINUTE, pass, prepare, SECOND, STAGE, startLineWorld } from './support.ts';
 
 const ROUNDS = Number(process.env.ROUNDS ?? 100);
 const SEED = Number(process.env.SEED ?? 1);
@@ -149,6 +149,13 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   // a storm in which nothing happens proves nothing
   if (ROUNDS >= 100) for (const [what, count] of Object.entries(seen)) expect([what, count > 0]).toEqual([what, true]);
   for (const p of players) await p.talk?.hangUp();
+  for (const p of players) await gone(world, p.phone);
+  // when everybody is gone nothing stays in memory
+  await pass(world, 3 * MINUTE);
+  const { lines, parties } = world.services;
+  expect([lines.size, parties.size]).toEqual([0, 0]);
+  expect(Reflect.get(lines, 'byPlayer')).toEqual(new Map());
+  expect(Reflect.get(parties, 'tableOf')).toEqual(new Map());
   const mistakes = world.log.filter((line) => (JSON.parse(line) as { level: number }).level >= 50);
   expect(mistakes).toEqual([]);
 }, 600_000);

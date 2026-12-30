@@ -36,6 +36,8 @@ interface MistProps {
   hero: Extract<MaterialName, 'heroA' | 'heroB'>;
   /** Little lights drift in it. */
   covered: boolean;
+  /** Height of the feet in the world. */
+  floor?: number;
 }
 /** Silver in the Mist: somebody lovely is in there. */
 const GLINTS: Layer = {
@@ -54,7 +56,7 @@ const GLINTS: Layer = {
   shine: true,
 };
 
-export function Mist({ state, height, shell, hero, covered }: MistProps) {
+export function Mist({ state, height, shell, hero, covered, floor = 0 }: MistProps) {
   const shells = useRef<ViroNode>(null);
   const clouds = useRef(PUFFS.map(() => ({ current: null as ViroNode | null })));
   const sprites = useSprites(['spark']);
@@ -66,9 +68,9 @@ export function Mist({ state, height, shell, hero, covered }: MistProps) {
     const stop = loop.onFrame(({ dt, time }) => {
       const { amount, colours, burst } = state.current;
       shown = mix(shown, amount, ease(0.22, dt));
-      paint(hero, 'stage_mist', [shown, 0, height, colours]);
+      paint(hero, 'stage_mist', [shown, floor, height, colours]);
       const air = Math.max(0, shown * (1 - burst));
-      paint(shell, 'stage_mist', [air, 0, height, colours]);
+      paint(shell, 'stage_mist', [air, floor, height, colours]);
       const wide = (1 + burst * 1.6) * mix(0.8, 1, Math.min(1, shown * 1.6));
       const breath = 1 + Math.sin(time * 1.1) * 0.025;
       size(shells, air < 0.01 ? [0.0001, 0.0001, 0.0001] : [wide * breath, wide / breath, wide * breath]);
@@ -85,7 +87,7 @@ export function Mist({ state, height, shell, hero, covered }: MistProps) {
       stop();
       for (const leave of leaving) leave();
     };
-  }, [state, height, shell, hero]);
+  }, [state, height, shell, hero, floor]);
 
   const common = {
     materials: [engineName(shell)],

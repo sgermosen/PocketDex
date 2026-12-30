@@ -169,9 +169,12 @@ export class Lines {
     if (!still) throw refuse('session');
     if (still.suspended) throw refuse('suspended');
     if (!line.open) return;
+    // one line for each session, the newest one, in whatever order they get here
+    const twins = [...mine].filter((other) => other !== line && other.who?.sessionId === sessionId);
+    if (twins.some((other) => other.signedIn && other.number > line.number)) return this.end(line, 1000);
     line.signedIn = true;
     line.idleSince = this.now;
-    for (const old of [...mine]) if (old !== line && old.who?.sessionId === sessionId) this.end(old, 1000);
+    for (const old of twins) if (old.number < line.number) this.end(old, 1000);
     line.send({ t: 'ready', playerId });
     await this.desk?.opened(line);
     // something may have come while the line was closed, and nobody else tells

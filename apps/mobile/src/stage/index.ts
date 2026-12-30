@@ -1,4 +1,7 @@
 /** The door of the stage. Screens need nothing else. */
+export { RoomSigns } from './ar/RoomSigns.tsx';
+export type { RealRoom } from './ar/useRealRoom.ts';
+export { useRealRoom, useRoomSupport } from './ar/useRealRoom.ts';
 export type { StageOptions } from './hooks.ts';
 export { useStage, useStageApi, useStageMissing } from './hooks.ts';
 export type { OnStageProps } from './OnStage.tsx';

@@ -10,7 +10,7 @@
   "t": "#f0707c"
  },
  "mat": "gloss",
- "yaw": -14,
+ "yaw": -14, "portrait": {"clip": "idle", "at": 0},
  "parts": [
   {
    "id": "body",
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "id": "arm",
+   "id": "grip",
    "at": [
     0.52,
     0.38,

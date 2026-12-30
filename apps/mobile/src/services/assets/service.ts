@@ -32,7 +32,15 @@ function isBuiltIn(pack: string): boolean {
   return members.length > 0 && members.every((s) => builtIn.MODELS[s.id] !== undefined);
 }
 
-export function createAssets({ files, local, addressOf, net, now, temporary, discard }: AssetDeps): AssetServiceWithSounds {
+export function createAssets({
+  files,
+  local,
+  addressOf,
+  net,
+  now,
+  temporary,
+  discard,
+}: AssetDeps): AssetServiceWithSounds {
   let list: { at: number; manifest: AssetManifest } | null = null;
 
   async function manifest(): Promise<AssetManifest> {

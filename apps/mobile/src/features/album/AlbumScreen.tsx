@@ -162,7 +162,8 @@ function Book({ book, sides, chapter, turning }: BookProps) {
                   page={page}
                   turn={turn}
                   beneath={page !== at}
-                  fold={tight ? 20 : 34}
+                  // two festivals need every bit of a small page
+                  fold={!tight ? 34 : one.chapter.id === FESTIVAL_REALM ? 13 : 20}
                   corners={{ back: page > 0, next: page < sides.length - 1 }}
                 >
                   <Leaf

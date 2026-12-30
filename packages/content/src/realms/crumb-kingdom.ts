@@ -518,7 +518,7 @@ export const realm: RealmDef = {
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 3 }],
       match: {
         id: 'ck-12-m', name: 'Loafenstein', guardian: true,
-        foes: [{ speciesId: 'napkindly', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2.2 }],
+        foes: [{ speciesId: 'napkindly', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Bread needs a whole DAY to rise! Who has a day? So: Mist! No chairs, no table, no waiting!' },

@@ -80,13 +80,30 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 
 ## Done when
 - [ ] Two real phones or two browser windows of `npm run dev` find each other, once `coop` (T-052) is there; until then the tests play it
-- [ ] A phone that comes back in every phase (no table, table, open Cheer-Off, match, after the end) hears the truth within one second
+- [x] A phone that comes back in every phase (no table, table, open Cheer-Off, match, after the end) hears the truth within one second
 - [ ] A second agent has read the queue, the booking of a win and `familiesMayMeet`
 - [ ] The table in T-052 and the code say the same; `npm run status -- --details` no longer names `/v1/ws`; `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works, all six steps:** `routes/line.ts`; in `services/`: `line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (the match and writing down a
+win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; ARCHITECTURE section 6; the table in T-052.
+- `familySetup` and `leaveLane` (T-055) and `familiesMayMeet` (T-080) were there already and are used as they are.
+- The tests in `test/live-line/` are green in memory and on a real PostgreSQL 16. `storm.test.ts` lets eight phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
+- The real client of the app (`createRealtime` and `createParty`) was tried by hand against this server: two phones, one of them in a tunnel, won together.
 
-## Where it stands
-**Written:** `services/line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (matches and booking a win), `routes/line.ts`.
-**Tests green:** `sign-in`, `tables`. **Next step:** `cheer-offs.test.ts` and `processes.test.ts` in `test/live-line/`, then step 6 (documents), then the same tests on a real PostgreSQL.
+**Missing:** the second pair of eyes (box 3), and two real phones (box 1), which need `coop` (T-052).
+**Look at first:** `Parties.sitDown` and `remove` (a player may still have the old chair at one table while sitting at the next one: `tableOf` is the truth), `CheerOffs.book` and `isBooked`, `Parties.friendshipChanged`.
+
+**Not in the list of files above:** `docs/legal/DATA_MAP.md`, part E, belongs to T-080 and still says that playing on several phones is not built. Its row says "One Cheer-Off ... until it ends"; true is: a table is in memory until the last
+one has left it, at most three minutes after the last phone lost its line. New there: counters of wrong table codes (`attempts`, key `table:<player>` and `table:net:<shortened network>`, ten minutes).
+
+**Decided**
+- **A friendship is a matter of families.** The notice `friend` names two players, who may be at home while their children sit at the table. So the server looks up their families and asks again at every table where one of them sits. The
+  notice `family` does the same: a member who leaves takes the friendships along.
+- **`coop.update` and `coop.end` go only to those who have a lane.** Whoever sat down meanwhile would otherwise see "They are not tired yet" for a match that they never saw.
+- **`coop.begin` asks once more whether the stage is open for the host.** The host may be another one by now, and `tries` are the ones of the current host.
+- **Whoever leaves in the middle and comes back** gets no thanks and no lane: otherwise one could rest at home and still win.
+- **Exactly once, also when the answer of the database gets lost after the commit:** the transaction notes its number, and the next try first asks `pg_xact_status`. No table is needed for that.
+- **`ping` is answered at once,** also while another message of this phone still waits for the database. Otherwise the phone would believe after a minute that the line is dead.
+- **The path of a refused upgrade:** the plugin logs the path for every route that is registered after it, so `lineRoutes` stays the last one in `AREAS`. And `routes/line.ts` hangs up itself after a refusal in `app.ts` (a foreign website): otherwise
+  this connection stayed open for ever, and the process waited for it when it stopped. A test found that.

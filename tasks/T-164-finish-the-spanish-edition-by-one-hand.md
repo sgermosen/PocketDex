@@ -62,10 +62,19 @@ More than ten people wrote the Spanish texts, each of them one globe or one scre
 - An unfinished joke is no reason for an explanation. Find another joke
 
 ## Done when
-- [ ] Every line of steps 1 and 2 has a change, or a sentence in the comment of its file why it stays
-- [ ] The table in TRANSLATE.md names one word for each thing of step 3, and `git grep` finds no other
-- [ ] Letters, link pages and permission questions read like the game
-- [ ] The verify command is green
+- [x] Every line of steps 1 and 2 has a change, or a sentence in the comment of its file why it stays
+- [x] The table in TRANSLATE.md names one word for each thing of step 3, and `git grep` finds no other
+- [x] Letters, link pages and permission questions read like the game
+- [x] The verify command is green
 
 ## Where it stands
-Just started.
+**All six steps are done, a second pair of eyes is missing** (30 December).
+
+- **Names**: 22 new ones, the pun stands beside each in its file. The three second names for the lawyer are in T-001. *asale.org* could not be reached from this machine: **nobody has looked up the new names there yet**. *Telodijenchufe* stays; the album
+  makes long names smaller, but no picture shows the page with this one yet
+- **Single places**: each line of the table has a change or a sentence in the comment of its file. The festival is *El Sol Trasnochador*, the word in the globes is *en un ratito*
+- **Interface**: *persona adulta*, *pilas*, *anteojos*, *conversar*, *aquí dentro* are gone; the same English button has the same Spanish word everywhere (compared by a script). The shelf *Comida* in the stall means *golosinas*, which are too wide there
+- **Outside**: letters, link pages, permission questions, the web pages and the store page. `number-words.ts` and `infra/pages.mjs` were read and needed nothing
+- **Left alone on purpose**: *"Para jugar, nos paramos"* and *"Primero nos paramos"* repeat the safety concept and `docs/legal`. In half of America that is "we stand up"; *nos detenemos* is clear everywhere. T-114 reads it with the legal texts and changes all places at once
+- **Still to read when their screens exist** (files are empty today): `account`, `ar`, `bag`, `family`, `friends`, `garden`, `gifts`, `match`, `parents`, `saga`, `settings`, `together`, `trade`, `wardrobe`
+- **Look at first**: read the 22 names aloud (`git log -p -- packages/content/src/es`), and look at the page of the album with *Telodijenchufe* on the small phone

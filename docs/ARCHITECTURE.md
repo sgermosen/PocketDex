@@ -98,10 +98,12 @@ apps/mobile/
   members, sessions, devices, orders, ledger, trades, gifts, friends, approvals, audit, metrics per day.
 - **Sync:** `POST /v1/player/sync` locks the player row, replays the commands with the server clock, writes state, ledger and metrics in
   one transaction. Command ids make retries harmless.
-- **Realtime:** `/v1/ws` for family parties, picture messages and Cheer-Offs. The match runs on the server.
+- **Realtime:** `/v1/ws` for family parties, picture messages and Cheer-Offs. The match runs on the server. Tables live only in the memory of
+  one process. How it works: "The open line" in [`apps/server/README.md`](../apps/server/README.md#the-open-line).
 - **Jobs:** seeds of the day, expiries, inactivity deletion, risk scoring, metrics.
-- **Scaling:** stateless processes behind a load balancer. Rooms are pinned by family id; notifications travel over Postgres
-  `LISTEN/NOTIFY`. Tens of thousands of daily families fit on small machines because the phone does the heavy work.
+- **Scaling:** stateless processes behind a load balancer. Only the open lines all go to the first healthy one (`infra/caddy/Caddyfile`), because
+  whoever plays together has to meet in the same process; a line that no table needs begins anew after ten minutes, so a family finds together
+  again after a change. Notifications travel over Postgres `LISTEN/NOTIFY`. Tens of thousands of daily families fit on small machines because the phone does the heavy work.
 
 ## 7. Asset pipeline
 

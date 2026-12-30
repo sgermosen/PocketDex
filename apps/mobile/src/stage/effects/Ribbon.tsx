@@ -37,30 +37,37 @@ export interface RibbonRun {
   color: string;
 }
 
-export function Ribbon({ run, height, at = [0, 0, 0] }: { run: RefObject<RibbonRun | null>; height: number; at?: V3 }) {
+interface RibbonProps {
+  run: RefObject<RibbonRun | null>;
+  height: number;
+  at?: V3;
+  /** Height of the feet in the world, where the set itself does not lie at 0. */
+  floor?: number;
+}
+
+export function Ribbon({ run, height, at = [0, 0, 0], floor = at[1] }: RibbonProps) {
   const node = useRef<ViroNode>(null);
-  const [, base] = at;
   useEffect(() => {
-    paint('ribbon', 'stage_ribbon', [base, height * 1.12, 0, 0]);
+    paint('ribbon', 'stage_ribbon', [floor, height * 1.12, 0, 0]);
     return loop.onFrame(({ time }) => {
       const now = run.current;
       if (!now) return;
       const t = (time - now.start) / now.seconds;
       if (t > 1.1) {
         run.current = null;
-        paint('ribbon', 'stage_ribbon', [base, height * 1.12, 0, 0]);
+        paint('ribbon', 'stage_ribbon', [floor, height * 1.12, 0, 0]);
         return;
       }
       paint('ribbon', 'stage_glow', [...sceneLight(now.color), 1]);
       paint('ribbon', 'stage_ribbon', [
-        base,
+        floor,
         height * 1.12,
         1.04 * smooth(0, 0.78, t),
         1.1 * smooth(0.4, 1.05, t) - 0.45 * (1 - smooth(0.4, 1.05, t)),
       ]);
       turn(node, [0, -time * 130, 0]);
     });
-  }, [run, height, base]);
+  }, [run, height, floor]);
   return (
     <ViroNode ref={node} position={at} scale={[height, height * 1.12, height]}>
       <Made name="ribbon" build={spiral} material="ribbon" shadow={false} />

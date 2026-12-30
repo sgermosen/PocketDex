@@ -137,6 +137,9 @@ test('somebody in the Mist shows its feeling and what it is up to', async ({ gam
   await game.open({ age: 'kid' });
   await looked(game);
   await meetInTheMist(game, 'soxolo');
+  // going out together was a quest
+  await expect(game.text(/^Done: /)).toBeVisible();
+  await expect(game.page.getByText(/^Done: /)).toHaveCount(0, { timeout: 30_000 });
   await album(game);
   const place = game.control(/^Somebody in the Mist\. /);
   await expect(place).toBeVisible();

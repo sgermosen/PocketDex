@@ -58,7 +58,7 @@ route, the privacy guard, the schemas and, for all `PROOF_ROUTES`, the integrity
   needs stands only in `ADMIN_ACCESS` in core; `test/console/access.test.ts` tries every new route with every role by itself.
   Any `access` may be such a function: `(signed, network, route) => Promise<{ id, ... }>`. Beside it limits count by `session` (this `id`) or by
   `network`; one that would count nothing is refused when the server starts.
-- `reply` is there for headers and streams; return it when you have sent something yourself. `app` is there for WebSockets.
+- `reply` is there for headers and streams; return it when you have sent something yourself.
 
 ## Change a player
 
@@ -85,6 +85,41 @@ hears it. `{ ended: { session } }` means that open lines of this session have to
 
 `services.live` holds the live configuration. `live.content` is the content with all changes, `live.save(config, by)` checks it,
 gives it the next version and tells everybody. Never import `@game/content` directly for a decision.
+
+## The open line
+
+`/v1/ws` (`src/routes/line.ts`) is one WebSocket per phone. What is said on it: `ClientMessage` and `ServerMessage` in core; who hears what stands
+as a table in [T-052](../../tasks/T-052-the-family-cheer-off-on-up-to-four-phones.md).
+
+| File in `src/services/` | What |
+|---|---|
+| `line.ts`, `lines.ts` | Signing in, limits, silence, notices, the end. Knows nothing about tables |
+| `line-messages.ts` | What a phone may say. A new message needs a schema here, and the compiler says so |
+| `parties.ts`, `party-table.ts` | Tables: seats, codes, who may sit together. `inTurn(table, work)`: one after the other for each table |
+| `cheer-offs.ts` | The Cheer-Off of a table, and writing down that it was won |
+
+- **Another area tells phones something** with a notice, see above. Never write to a line yourself: the phone may have its line in another process.
+  Without a line nothing is lost, because a phone hears `notify state` after every sign-in and its screens load again.
+- **A new topic** needs one name in `ServerMessage` and nothing else. One for everybody goes out spread over half a minute.
+- **Who may sit together** is asked for every two families when somebody sits down, and again after every notice `friend` and `family`.
+- **After every `await` a table may look different**, so whatever changes one runs through `inTurn`. Never wait there for a second table.
+- **Won** is written in one transaction. If the database is away, again every second for a minute. If its answer got lost after the commit, the server asks
+  PostgreSQL what became of the transaction (`pg_xact_status`), so nobody is thanked twice.
+- **Time** is only compared in `lines.tick()`, which a timer calls every second. The log knows how many lines and tables there are, and nothing else.
+
+A test opens lines with `test/live-line/support.ts`. They need a real port, because `inject` cannot open them:
+
+```ts
+const world = await startLineWorld();                         // a world that listens; world.url
+const [mum, kid] = [await call(world, parent), await call(world, child)];   // signed in
+const code = await sitDown(mum, kid);                         // both at one table
+kid.say({ t: 'emote', id: 'hug' });
+expect(await mum.next('emote')).toMatchObject({ id: 'hug' }); // the next message of this kind
+await pass(world, 3 * MINUTE);                                // moves the clock and calls lines.tick()
+await kid.answered(world);                                    // everything said before has been answered
+```
+
+`ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm` lets eight phones press whatever they like at the same moment.
 
 ## Database
 

@@ -1,6 +1,7 @@
 import type { ElementId, Species } from '@game/core';
 import { SOFT_SPOTS } from '@game/core';
 import { useMemo, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import { playFx } from '../../fx/index.ts';
@@ -45,6 +46,8 @@ import { ReadAloud } from './ReadAloud.tsx';
 
 /** From this width on the sticker stands beside its story. */
 const WIDE = 520;
+/** Four words do not fit beside each other. */
+const NARROW = 360;
 
 /** The page of one Brumigo: the little moment it was born from, and something to talk about. Its family opens in the same sheet. */
 export function SpeciesScreen({ params }: { params: Screens['species'] }) {
@@ -119,7 +122,7 @@ function Hero({ species, colour, children }: { species: Species; colour: string;
           styles.felt,
           {
             borderColor: mix(colour, colours.paper, 0.4),
-            backgroundImage: `radial-gradient(circle at 50% 50%, ${colours.paperLight} 30%, ${mix(colour, colours.paper, 0.68)} 100%)`,
+            backgroundImage: `radial-gradient(circle at 50% 50%, ${colours.paperLight} 30%, ${mix(colour, colours.paper, 0.52)} 100%)`,
           },
         ]}
       />
@@ -137,6 +140,8 @@ function Friend({ species, look, onOpen }: BodyProps) {
   const realms = useGame((g) => g.player.realms);
   const content = useGame((g) => g.content);
   const treat = content.itemById.get(species.treat);
+  const { width } = useWindowDimensions();
+  const mark = [styles.mark, { width: width < NARROW || width >= WIDE ? '50%' : '25%' } as const];
   const [shimmer, setShimmer] = useState(false);
   const home = homeOf(species, { realms }, content);
   const [first, second] = SOFT_SPOTS[species.element];
@@ -150,16 +155,10 @@ function Friend({ species, look, onOpen }: BodyProps) {
             <Portrait species={species} size={170} prismatic={shimmer} />
           </Hero>
           <View style={styles.marks}>
-            <ElementBadge
-              element={element}
-              label={t(`common.element.${element}`)}
-              named
-              size={46}
-              style={styles.mark}
-            />
-            <RarityButton rarity={rarity} label={t(`common.rarity.${rarity}`)} named size={46} style={styles.mark} />
-            <RibbonShape seal={seal} label={t(`common.ribbon.${seal}`)} named size={46} style={styles.mark} />
-            <Feeling mood={mood} />
+            <ElementBadge element={element} label={t(`common.element.${element}`)} named size={46} style={mark} />
+            <RarityButton rarity={rarity} label={t(`common.rarity.${rarity}`)} named size={46} style={mark} />
+            <RibbonShape seal={seal} label={t(`common.ribbon.${seal}`)} named size={46} style={mark} />
+            <Feeling mood={mood} style={mark} />
           </View>
           {entry?.prismatic ? (
             <Rows>
@@ -259,11 +258,11 @@ function Stranger({ species, look, onOpen }: BodyProps) {
   );
 }
 
-const Feeling = ({ mood }: Pick<Species, 'mood'>) => {
+const Feeling = ({ mood, style = styles.mark }: Pick<Species, 'mood'> & { style?: StyleProp<ViewStyle> }) => {
   const t = useText();
   const label = t(`common.mood.${mood}`);
   return (
-    <View style={styles.mark} accessible accessibilityRole="image" accessibilityLabel={label}>
+    <View style={style} accessible accessibilityRole="image" accessibilityLabel={label}>
       <View style={[styles.face, { backgroundColor: mix(MOOD_COLOURS[mood], colours.paperLight, 0.7) }]}>
         <Icon name={`mood-${mood}`} size={42} />
       </View>
@@ -378,8 +377,9 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   number: { position: 'absolute', left: SPACE.small, top: SPACE.huge },
-  marks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: SPACE.small },
-  mark: { width: '25%', minWidth: 82, alignItems: 'center', gap: 2 },
+  marks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: SPACE.medium },
+  // four in a row, or two and two: never three and one
+  mark: { minWidth: 82, alignItems: 'center', gap: 2 },
   face: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   moment: { gap: SPACE.small, paddingVertical: SPACE.large - 4 },
   listen: { alignItems: 'center' },

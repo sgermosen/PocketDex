@@ -13,6 +13,8 @@ export interface StickerPlaceProps {
   size: number;
   /** Width of its place in the row, for the name. */
   room: number;
+  /** Size of the letters below it, the same for all in a row. */
+  letters: number;
   /** Not stuck in yet: only its empty place is there. */
   waiting: boolean;
   /** Milliseconds until it presses itself in. null = not now. */
@@ -30,6 +32,7 @@ export const StickerPlace = memo(function StickerPlace({
   label,
   size,
   room,
+  letters,
   waiting,
   press,
   onOpen,
@@ -55,8 +58,6 @@ export const StickerPlace = memo(function StickerPlace({
   const place = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.06 * down.value }] }));
 
   const inner = Math.round(size * 0.94);
-  // four in a row on a small phone: a long name gets smaller letters instead of running into the next one
-  const letters = friend ? Math.min(15, Math.max(11.6, room / (species.name.length * 0.56))) : 15;
   return (
     <Pressable
       accessibilityRole="button"
@@ -134,3 +135,9 @@ const styles = StyleSheet.create({
   },
   name: { lineHeight: NAME.line, marginTop: NAME.gap },
 });
+
+/** The longest name decides for all: four in a row on a small phone would run into each other in big letters. */
+export const lettersFor = (names: readonly string[], room: number): number => {
+  const longest = Math.max(1, ...names.map((name) => name.length));
+  return Math.min(15, Math.max(11.6, (room + OVERLAP / 2) / (longest * 0.54)));
+};

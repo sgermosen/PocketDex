@@ -20,7 +20,7 @@ import {
 import type { Group, Side, Sticker } from './book.ts';
 import { gridFor, STICKER } from './book.ts';
 import { coveredGlobe } from './little-globe.ts';
-import { NAME, NAME_GROWS, StickerPlace } from './StickerPlace.tsx';
+import { lettersFor, NAME, NAME_GROWS, StickerPlace } from './StickerPlace.tsx';
 
 /** One after the other, quick enough for eight of them. */
 const NEXT_MS = 90;
@@ -179,6 +179,10 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
   const name = Math.ceil(NAME.gap + NAME.line * Math.min(fontScale, NAME_GROWS));
   const { rows, sticker: size } = useMemo(() => gridFor(width, height, name, places), [width, height, name, places]);
   const room = Math.min(width / Math.max(...rows), STICKER.most + SPACE.large);
+  const letters = lettersFor(
+    stickers.filter(({ look }) => look === 'friend').map(({ species }) => species.name),
+    room,
+  );
   const firstOf = (row: number): number => rows.slice(0, row).reduce((sum, count) => sum + count, 0);
   return (
     <View style={styles.rows}>
@@ -194,6 +198,7 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
                   label={labelOf(sticker)}
                   size={size}
                   room={room}
+                  letters={letters}
                   waiting={turn >= 0}
                   press={open && turn >= 0 ? FIRST_MS + turn * NEXT_MS : null}
                   onOpen={onOpen}
@@ -209,7 +214,7 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
 
 /** Air inside of the coloured patch of a festival. */
 const PANEL = 10;
-const HEAD = { tight: 38, roomy: 56 } as const;
+const HEAD = { tight: 36, roomy: 56 } as const;
 
 function FestivalHead({ group: { festival }, tight, height }: { group: Group; tight: boolean; height: number }) {
   const t = useText();
