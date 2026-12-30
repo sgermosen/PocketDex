@@ -29,6 +29,8 @@ export const useFit = (width: number, height: number, fov: number, share = 0.8):
 
 const COME_IN = 0.34;
 const FOLLOW = 0.2;
+/** Seconds for half of the way. For calm eyes the camera only ever glides. */
+const GLIDE = 0.45;
 
 export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> = {}): void {
   const calm = useCalm();
@@ -45,7 +47,7 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
     );
     const come = (): void => {
       open.current = true;
-      rig.aim(wish.current, COME_IN);
+      rig.aim(wish.current, calm ? GLIDE : COME_IN);
     };
     if (director.store.getState().phase === 'open') come();
     return director.store.subscribe(({ phase }) => {
@@ -58,7 +60,7 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
     const turned = last.current !== width;
     last.current = width;
     if (!open.current) return;
-    rig.aim(wish.current, FOLLOW);
+    rig.aim(wish.current, calm ? GLIDE : FOLLOW);
     if (turned) rig.arrive();
-  }, [x, y, z, yaw, pitch, distance, fov, width]);
+  }, [x, y, z, yaw, pitch, distance, fov, width, calm]);
 }

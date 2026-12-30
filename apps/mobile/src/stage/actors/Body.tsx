@@ -14,6 +14,7 @@ import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { size, turn } from '../place.ts';
 import { createSpring } from '../spring.ts';
+import { useCalm } from '../use-quality.ts';
 import type { Clip, ClipPlayer } from './clips.ts';
 import { createClipPlayer } from './clips.ts';
 import { Model } from './Model.tsx';
@@ -72,6 +73,7 @@ export function Body({
   placeholder,
   onReady,
 }: BodyProps) {
+  const calm = useCalm();
   const [broken, setBroken] = useState(false);
   const body = useRef<ViroNode>(null);
   const model = useRef<Viro3DObject>(null);
@@ -108,13 +110,13 @@ export function Body({
         show(TRICK_EFFECTS[trick]);
       },
       hearts: () => show(HEARTS),
-      hop: () => spring.push(4.5),
-      push: (strength) => sway.push(-170 * strength),
+      hop: () => spring.push(calm ? 2 : 4.5),
+      push: (strength) => sway.push((calm ? -60 : -170) * strength),
     };
     return () => {
       actor.current = null;
     };
-  }, [actor, player, spring, sway, height, tint]);
+  }, [actor, player, spring, sway, height, tint, calm]);
 
   useEffect(
     () =>

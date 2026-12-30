@@ -11,6 +11,7 @@ import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { clamp, mix, smooth } from '../math.ts';
 import { turn } from '../place.ts';
+import { useCalm } from '../use-quality.ts';
 
 /** One metre tall, a little wider than whoever stands inside. */
 const spiral = (): Uint8Array => {
@@ -47,6 +48,7 @@ interface RibbonProps {
 
 export function Ribbon({ run, height, at = [0, 0, 0], floor = at[1] }: RibbonProps) {
   const node = useRef<ViroNode>(null);
+  const turns = useCalm() ? 40 : 130;
   useEffect(() => {
     paint('ribbon', 'stage_ribbon', [floor, height * 1.12, 0, 0]);
     return loop.onFrame(({ time }) => {
@@ -65,9 +67,9 @@ export function Ribbon({ run, height, at = [0, 0, 0], floor = at[1] }: RibbonPro
         1.04 * smooth(0, 0.78, t),
         1.1 * smooth(0.4, 1.05, t) - 0.45 * (1 - smooth(0.4, 1.05, t)),
       ]);
-      turn(node, [0, -time * 130, 0]);
+      turn(node, [0, -time * turns, 0]);
     });
-  }, [run, height, floor]);
+  }, [run, height, floor, turns]);
   return (
     <ViroNode ref={node} position={at} scale={[height, height * 1.12, height]}>
       <Made name="ribbon" build={spiral} material="ribbon" shadow={false} />
