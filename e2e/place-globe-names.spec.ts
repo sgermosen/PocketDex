@@ -117,7 +117,7 @@ test('names that nobody can draw are left out, and the map is the one that it wa
 
   const STRANGE = [
     'Οδός Ερμού',
-    'Невский проспект',
+    'شارع النيل',
     '中央通り',
     '🐸🐸🐸',
     '',
@@ -132,7 +132,7 @@ test('names that nobody can draw are left out, and the map is the one that it wa
 
   // the letters of most of Europe are there
   await renamed(game, (names) =>
-    names.map((name, i) => ({ ...name, t: ['Łódź 7', 'Peña', 'Größe', 'Žižka', 'Çeşme', 'Ștefan'][i % 6]! })),
+    names.map((name, i) => ({ ...name, t: ['Łódź 7', 'Peña', 'Größe', 'Žižka', 'Çeşme', 'Ștefan', 'Витоша'][i % 7]! })),
   );
   await lookAt(game, 'madrid', /^Madrid\. Spain/);
   await game.picture('europe', { languages: ['en'] });
