@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 07:28
 by: 2026-12-29-a
 needs: [T-084]
-files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/support-table.ts (new), apps/server/src/services/index.ts, apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
+files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), packages/core/src/routes.ts, packages/core/test/routes.test.ts, apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/support-table.ts (new), apps/server/src/services/index.ts, apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/console/gifts.test.ts (new), apps/server/test/console/pauses.test.ts (new), apps/server/test/console/support.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project core four-eyes && npx vitest run --project server console/ shop/ apple-store && npx vitest run --project admin
 parts: [routes/GET /admin/api/players, routes/GET /admin/api/players/:id, routes/POST /admin/api/players/:id/grant, routes/POST /admin/api/players/:id/suspend, routes/GET /admin/api/grants, routes/POST /admin/api/grants/:id, routes/GET /admin/api/risk, routes/POST /admin/api/risk/:id, routes/GET /admin/api/orders, routes/POST /admin/api/orders/:id/refund]
 ---
@@ -84,7 +84,7 @@ A family writes to us because a reward got lost, something was bought twice, or 
 - [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works, but without a test so far:** steps 1 to 8 and the export of step 10 are written (`four-eyes.ts` has its test). **Missing:** cleaning, `families.test.ts`, the two old tests of step 8, the Caddyfile, documents, the pages in a real browser. **Next step:** `apps/server/test/console/families.test.ts`.
+**Works, with tests on both databases:** steps 1 to 8, the export and the cleaning of step 10, and the two old tests of step 8. `families.test.ts` (looking, orders, export), `gifts.test.ts` (giving and deciding), `pauses.test.ts` (pause, risk queue). **Missing:** rubbish in every field and the limits (tests), a storm, the Caddyfile, documents, the pages in a real browser. **Next step:** `apps/server/test/console/rubbish.test.ts`: every field of the ten routes with rubbish says 400 and writes nothing, and the limits of the table with `RATE_LIMIT_SCALE: '1'`.
 
 ### Decided on the way
 - **What nobody knows is large.** `needsSecondPerson` says yes to every kind of gift that it does not name, and to a number that is no whole number above zero: a new kind in core can never slip through as small, and a minus can never make a sum smaller
@@ -98,6 +98,7 @@ A family writes to us because a reward got lost, something was bought twice, or 
 - **`POST risk/:id` has the limit of `suspend`** (60 an hour): it can pause as well, so without one it would be the way around the other
 - **`player.view` twice at the same moment is one line:** the own row in `staff` is the queue
 - **Export:** also `order.refund` lines about orders of this player, although their target is the order
+- **An apostrophe in a search is sent as `%27`** (`routeUrl` in core): that is how every browser sends it, and the signature is about what arrives. Before, the search for o'brien@example.com ended in "log in again"
 
 ### Seen from outside
 - From 2026-12-30-a, 30 December 03:40 UTC: `state.passUntil` is gone (T-223). `Belongings` in `pages/players/profile.tsx` says `t.passDays(state.passDays)` now, and `texts.ts` has the words. Both lines are changed on the branch already, nothing is left to do

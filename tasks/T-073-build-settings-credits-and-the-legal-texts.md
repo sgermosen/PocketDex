@@ -67,6 +67,14 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
+**The second pair of eyes is at work (30 December, 08:32 UTC).** It plays with `e2e/zz-settings-eyes-*.spec.ts` (scratch, deleted at the end). Found so far, each one is repaired with a test before the task is done:
+- With *Read to me* a card of *What we know about you* says its sentence only once: whoever goes back with the arrow hears nothing.
+- Whoever reads a text in the other language loses it with the next link.
+- *No, the old one* has no picture, and when it is gone the rows below move up under a finger that touches twice.
+- The list of the settings loses its place when a phone is folded near its end.
+- *Like the phone* is said in the old language with the voice of the new one.
+- On 320 points the name badge hides half of the first picture. The shadow of the highest bubble ends in a straight line.
+
 **Seen from outside (2026-12-30-a, 07:05 UTC), settled at 07:48:** the privacy page for children had a new text and an old date. The test takes the date from the text now, both languages say *2026-12-30*, and the longer sixth sentence was looked at in every size, in both languages and with the largest letters: all eight cards are as high
 as the longest sentence, and the arrows still stand on the first screenful of a phone of 320 x 568.
 

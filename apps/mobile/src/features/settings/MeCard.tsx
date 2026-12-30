@@ -7,6 +7,7 @@ import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  FirstMoments,
   Heard,
   Icon,
   IconButton,
@@ -50,6 +51,8 @@ export function MeCard() {
   const xp = useGame((g) => g.player.xp);
   /** The name from before the first throw. As long as this page is open nobody loses it. */
   const [old, setOld] = useState<string | null>(null);
+  /** How often it came back. Its button goes then, and the wardrobe comes up to where a quick finger touches once more. */
+  const [returns, setReturns] = useState(0);
 
   const rename = (next: string): void => {
     services.audio.play('sticker-press');
@@ -60,80 +63,94 @@ export function MeCard() {
     setOld(old ?? name);
     rename(otherThan(name));
   };
+  const goBack = (name: string): void => {
+    rename(name);
+    setOld(null);
+    setReturns(returns + 1);
+  };
   const levelText = t('common.word.keeperLevel', { level });
   const below = useNameBelow();
   return (
-    <Rows>
-      <View>
-        <View style={styles.me}>
-          <Heard text={t.nickname(name)} style={styles.who}>
-            <View style={below ? styles.oneBelowTheOther : styles.inside}>
-              <KeeperMedallion avatar={avatar} level={level} share={xp / xpToNext(level)} size={72} label={levelText} />
-              <View style={below ? undefined : styles.names}>
-                <Animated.View
-                  key={name}
-                  entering={old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)}
-                  accessibilityLiveRegion="polite"
-                >
-                  <Words kind="heading" accessibilityRole="text" testID="my-name">
-                    {t.nickname(name)}
+    <View>
+      <Rows>
+        <View>
+          <View style={styles.me}>
+            <Heard text={t.nickname(name)} style={styles.who}>
+              <View style={below ? styles.oneBelowTheOther : styles.inside}>
+                <KeeperMedallion
+                  avatar={avatar}
+                  level={level}
+                  share={xp / xpToNext(level)}
+                  size={72}
+                  label={levelText}
+                />
+                <View style={below ? undefined : styles.names}>
+                  <Animated.View
+                    key={name}
+                    entering={
+                      old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)
+                    }
+                    accessibilityLiveRegion="polite"
+                  >
+                    <Words kind="heading" accessibilityRole="text" testID="my-name">
+                      {t.nickname(name)}
+                    </Words>
+                  </Animated.View>
+                  <Words kind="label" color="soft" aria-hidden>
+                    {levelText}
                   </Words>
-                </Animated.View>
-                <Words kind="label" color="soft" aria-hidden>
-                  {levelText}
-                </Words>
+                </View>
               </View>
-            </View>
-          </Heard>
-          <IconButton
-            icon="dice"
-            label={t('onboarding.keeper.otherName')}
-            feeling={null}
-            onPress={roll}
-            testID="roll-name"
-          />
-        </View>
-        {old === null || old === name ? null : (
-          <Animated.View entering={FadeIn.duration(200)} style={styles.old}>
-            <Button
-              label={t('settings.me.oldName')}
-              hint={t.nickname(old)}
-              kind="quiet"
+            </Heard>
+            <IconButton
+              icon="dice"
+              label={t('onboarding.keeper.otherName')}
               feeling={null}
-              onPress={() => {
-                rename(old);
-                setOld(null);
-              }}
-              testID="old-name"
+              onPress={roll}
+              testID="roll-name"
             />
-          </Animated.View>
-        )}
-      </View>
-      {nav.has('wardrobe') ? (
+          </View>
+          {old === null || old === name ? null : (
+            <Animated.View entering={FadeIn.duration(200)} style={styles.old}>
+              <Button
+                label={t('settings.me.oldName')}
+                hint={t.nickname(old)}
+                icon="sign-undo"
+                kind="quiet"
+                feeling={null}
+                onPress={() => goBack(old)}
+                testID="old-name"
+              />
+            </Animated.View>
+          )}
+        </View>
+        {nav.has('wardrobe') ? (
+          <Row
+            picture={
+              <Picture narrow={below}>
+                <Icon name="slot-hat" size={40} />
+              </Picture>
+            }
+            title={t('garden.side.wardrobe')}
+            text={t('settings.me.clothes')}
+            onPress={() => nav.push('wardrobe')}
+            testID="to-wardrobe"
+          />
+        ) : null}
         <Row
           picture={
             <Picture narrow={below}>
-              <Icon name="slot-hat" size={40} />
+              <HelpPicture helper={helper} size={below ? 28 : 36} />
             </Picture>
           }
-          title={t('garden.side.wardrobe')}
-          text={t('settings.me.clothes')}
-          onPress={() => nav.push('wardrobe')}
-          testID="to-wardrobe"
+          title={t('settings.help.title')}
+          text={t(`settings.help.${helper}.name`)}
+          onPress={() => nav.tray(HelpTray)}
+          testID="to-help"
         />
-      ) : null}
-      <Row
-        picture={
-          <Picture narrow={below}>
-            <HelpPicture helper={helper} size={below ? 28 : 36} />
-          </Picture>
-        }
-        title={t('settings.help.title')}
-        text={t(`settings.help.${helper}.name`)}
-        onPress={() => nav.tray(HelpTray)}
-        testID="to-help"
-      />
-    </Rows>
+      </Rows>
+      {returns ? <FirstMoments key={returns} /> : null}
+    </View>
   );
 }
 

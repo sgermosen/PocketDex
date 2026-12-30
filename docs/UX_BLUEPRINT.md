@@ -170,6 +170,6 @@ to a price.
   really does. A touch on the words reads them out, the switch beside them changes it. Everything counts at once. The switches stay on this phone;
   name, help and language belong to the player. What the phone itself asks for (less motion) is on, and the page says why.
 - *How much help?*: Wick asks, with three answers and three, one or a sleeping flame. None is called easy, and none is better.
-- `legal`: one text of `docs/legal`, word for word, in each language of the game no matter which one is spoken here. *What we know about you* is made for children: eight cards, each with a picture and one sentence of Wick. *Purchases and
+- `legal`: one text of `docs/legal`, word for word, in each language of the game no matter which one is spoken here, and the next text opens in the one that was chosen. *What we know about you* is made for children: eight cards, each with a picture and one sentence of Wick. *Purchases and
   refunds* asks for a grown-up first.
 - `credits`: whose maps, towns, letters and tools are inside, each with its licence. It needs no network. Links ask for a grown-up.

@@ -10,7 +10,7 @@ import brand from '../brand.json' with { type: 'json' };
 import { addKid, pair, signUp } from './support/family.ts';
 import { torn } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const at = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -143,6 +143,10 @@ test('a finger on a line tells what it does, and "Read to me" says every change'
   expect(await said()).toBe('Big buttons: On');
   await touch(game, 'roll-name');
   expect(await said()).toBe((await profileOf(game)).nickname);
+  await touch(game, 'language-es');
+  expect(await said()).toBe('Español');
+  await touch(game, 'language-auto');
+  expect(await said(), 'in the words that this phone speaks from now on').toBe('Like the phone');
   await touch(game, 'switch-readAloud');
   await expect.poll(said, { message: 'and it is quiet again' }).toBeNull();
 });
@@ -165,9 +169,12 @@ test('the dice throw another name as often as somebody likes, and the old one co
     expect(thrown.size).toBeGreaterThan(i > 2 ? 2 : i);
   }
   await game.picture('another-name', { also: ['small'] });
-  await touch(game, 'old-name');
+  // a quick finger touches twice, and the wardrobe comes up to where that button was
+  await at(game, 'old-name').dblclick();
   expect((await profileOf(game)).nickname).toBe(old);
   await expect(at(game, 'old-name')).toHaveCount(0);
+  await game.settled(300);
+  await game.at('settings');
 
   await touch(game, 'roll-name');
   const { nickname: kept } = await profileOf(game);
@@ -220,6 +227,19 @@ test('another language changes every word, and the finger stays where it was', a
   await touch(game, 'language-auto');
   expect((await settingsOf(game)).locale).toBe('auto');
   await expect(game.text('Settings')).toBeVisible();
+});
+
+test('a phone that is folded at the end of the list is at its end afterwards', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'closed' });
+  await openSettings(game);
+  const end = at(game, 'version');
+  await end.scrollIntoViewIfNeeded();
+  await game.settled(300);
+  for (const size of ['book', 'closed'] as const) {
+    await game.page.setViewportSize(SIZES[size]);
+    await game.settled();
+    await expect(end, size).toBeInViewport();
+  }
 });
 
 // ---------------------------------------------------------------- something is broken
@@ -287,6 +307,16 @@ test('every text is there in both languages, and whoever comes back finds the li
   await expect(at(game, 'text-terms-of-use')).toBeVisible();
   await game.settled(300);
   expect(Math.abs((await link.boundingBox())!.y - line)).toBeLessThan(2);
+
+  // whoever has chosen another language reads the next text in it, too, and the first one is still as they left it
+  const terms = at(game, 'text-terms-of-use');
+  await terms.getByTestId('read-in-es').click();
+  await terms.getByRole('button', { name: 'Cómo nos tratamos' }).click();
+  await expect(at(game, 'text-community-rules').getByRole('heading').first()).toHaveText(
+    titleOf('community-rules', 'es'),
+  );
+  await leave(game, 'text-community-rules');
+  await expect(terms.getByRole('heading').first()).toHaveText(titleOf('terms-of-use', 'es'));
 });
 
 test('the text about money opens for a grown-up only, no matter who leads there', async ({ game }) => {
@@ -335,6 +365,17 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
     await expect.poll(last).toBe(sentence);
   }
   await game.picture('what-we-know-last', { also: ['small', 'tablet'] });
+  await touch(game, 'card-back');
+  await expect.poll(last, { message: 'whoever goes back hears it again' }).toBe(SENTENCES[6]);
+
+  // a page that lay under another one says nothing twice
+  const words = async () => (await spoken()).filter(Boolean).length;
+  const before = await words();
+  await game.do((g) => g.nav.push('credits'));
+  await game.at('credits');
+  await leave(game, 'credits');
+  await game.settled();
+  expect(await words()).toBe(before);
   await leave(game, 'text-privacy-for-children');
   await expect.poll(async () => (await spoken()).at(-1), { message: 'the voice goes with the page' }).toBeNull();
 });
@@ -431,6 +472,7 @@ test('letters twice as large as usual: nothing is cut on the smallest phone', as
       expect(name.x, `${picture}, ${locale}, ${letters}: beside it is the flame`).toBeGreaterThanOrEqual(felt.x - 0.5);
       expect(name.x + name.width, 'and the loudspeaker').toBeLessThanOrEqual(felt.x + felt.width + 0.5);
       expect(name.y + name.height, 'and below it the sentence').toBeLessThanOrEqual(felt.y + felt.height);
+      if (letters === 1) expect(name.y - felt.y, 'and above it there is room for a face').toBeGreaterThan(60);
       expect(await torn(at(game, 'text-privacy-for-children'))).toEqual([]);
     }
     await game.picture(picture, { languages: [locale] });

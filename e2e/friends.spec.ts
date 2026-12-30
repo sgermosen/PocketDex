@@ -1,7 +1,7 @@
 /** Friends in other families: a code is the only way to each other, and a grown-up on each side says yes. */
 import { addKid, becomeFriends, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const ALL = { also: ['small', 'tablet'] } as const;
@@ -69,6 +69,15 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await expect(letter).toContainText('Your letter is on its way.');
   await expect(at(dad, `asks-${kidId}`)).toBeVisible();
   await dad.picture('asking', all);
+  // very large letters on a very small phone: nothing lies over the two answers
+  await dad.page.setViewportSize(SIZES.small);
+  await dad.do((g) => g.letters(2));
+  await dad.settled();
+  await dad.page.screenshot({ path: '.shots/friends/asking-large.png' });
+  for (const which of ['yes', 'no'])
+    await expect(at(dad, `${which}-${kidId}`), 'seen without scrolling').toBeInViewport({ ratio: 0.5 });
+  await dad.do((g) => g.letters(1));
+  await dad.page.setViewportSize(SIZES.phone);
   await letter.click();
   await expect(at(kid, 'take-back')).toBeVisible();
   await at(dad, `yes-${kidId}`).click();
@@ -265,7 +274,9 @@ test('whoever cannot read hears who asks, and both grown-ups of a family may hav
 
   await openFriends(mum);
   await expect(at(mum, `asks-${auntId}`)).toBeVisible();
-  await expect.poll(async () => (await said()).at(-1)).toMatch(/Would like to be friends\.\sDo you know each\sother\?$/);
+  await expect
+    .poll(async () => (await said()).at(-1))
+    .toMatch(/Would like to be friends\.\sDo you know each\sother\?$/);
   await at(mum, `yes-${auntId}`).click();
   await expect(at(mum, `friend-${auntId}`)).toBeVisible();
   // the yes of one is not the yes of the other
