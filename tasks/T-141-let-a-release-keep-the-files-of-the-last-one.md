@@ -38,8 +38,8 @@ week and does not know the one of another tag, so sooner or later everything is 
 - Never take files from a branch or a pull request of somebody else: only from an image that this repository has published for a tag
 
 ## Done when
-- [ ] A run without changes since the last tag builds no model and has the same version of the list
-- [ ] The README of the factory and `infra/README.md` say where the files come from
+- [x] A run without changes since the last tag builds no model and has the same version of the list
+- [x] The README of the factory and `infra/README.md` say where the files come from
 
 ## Where it stands
 Just started.
@@ -50,3 +50,7 @@ Just started.
   newer recipe than the version that is being repaired
 - **The published file wins over the one of the cache, also when the cache has one.** The cache may come from another machine, and phones know the published one
 `tools/last-release.mjs` finds the image: the newest version that is not above our own, so a repair of 1.2 goes on from 1.2 although 1.3 is out. Our own version counts as well: the apps are built after the server, and bring exactly its files along. The folder is `build/published`.
+**Rehearsed** in a second copy of the repository, with the finished files as the published version and a cache in which 916 of 1,280 files had other bytes: nothing changed gives `0 built, 456 unchanged (456 from the published version)` and the same `packs` version with a newer time, in 9
+seconds. With two changed recipes: 2 built, 454 taken over.
+**Added:** `node infra/smoke.mjs … --replaces …` says how many files are new for the phones, and how many megabytes.
+**Not possible before the first real tag:** a run on GitHub that takes over from a real image. A one-time trial with the real image, a real Docker and a registry of its own runs on GitHub (`e2e/try-published.spec.ts`, only on request): when it is green, delete the file and say done.

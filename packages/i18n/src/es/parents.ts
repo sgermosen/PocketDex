@@ -44,7 +44,7 @@ export const parents = {
     privacy: { title: 'Privacidad', text: 'Lo que sabemos, y lo que nadie sabe.' },
   },
   remind: {
-    title: 'Recordarme un paseo',
+    title: 'Recordatorio de paseo',
     off: 'No',
     when: '{days}, {time}',
     note: 'Me pediste que te lo recordara: ¿un paseíto en familia?',

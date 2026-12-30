@@ -175,23 +175,25 @@ export function RemindTray() {
             <View style={styles.days}>{SCHOOL_DAYS.map((day) => plate(day, 'short'))}</View>
           </View>
           <View style={styles.part}>
-            <Words kind="strong">{t('parents.remind.hour')}</Words>
             <View style={styles.hour}>
-              <Stepper
-                value={minuteFor(days, wish.minute)}
-                min={from}
-                max={to}
-                step={REMINDER_STEP}
-                format={(value) => t.time(value)}
-                label={t('parents.remind.hour')}
-                lessLabel={t('parents.remind.earlier')}
-                moreLabel={t('parents.remind.later')}
-                onChange={changeHour}
-                testID="remind-hour"
-              />
+              <Words kind="strong">{t('parents.remind.hour')}</Words>
+              <View style={styles.beside}>
+                <Stepper
+                  value={minuteFor(days, wish.minute)}
+                  min={from}
+                  max={to}
+                  step={REMINDER_STEP}
+                  format={(value) => t.time(value)}
+                  label={t('parents.remind.hour')}
+                  lessLabel={t('parents.remind.earlier')}
+                  moreLabel={t('parents.remind.later')}
+                  onChange={changeHour}
+                  testID="remind-hour"
+                />
+              </View>
             </View>
             {from > hoursFor([]).from ? (
-              <Words kind="label" color="soft" align="center">
+              <Words kind="label" color="soft">
                 {t('parents.remind.school', { time: t.time(from) })}
               </Words>
             ) : null}
@@ -222,7 +224,9 @@ const styles = StyleSheet.create({
   part: { gap: SPACE.medium },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
   day: { flexGrow: 1, flexShrink: 1 },
-  hour: { alignItems: 'center' },
+  // beside its question, and below it where the letters are too large for that
+  hour: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACE.small },
+  beside: { marginLeft: 'auto' },
   quiet: { gap: SPACE.medium },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, gap: 2 },
