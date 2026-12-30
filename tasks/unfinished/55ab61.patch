@@ -1,8 +1,25 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/mobile/src/boot.ts b/apps/mobile/src/boot.ts
+index 006c298353acaa861120a51213194f32e768f5fb..6cd93cca27d3d6c9b209526ffc74fae367e9145c 100644
+--- a/apps/mobile/src/boot.ts
++++ b/apps/mobile/src/boot.ts
+@@ -1,10 +1,12 @@
+ import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
+ import { registerRootComponent } from 'expo';
++import { forgetPictures } from './fx/forget-pictures.ts';
+ 
+ /** Test harness: Skia's WebAssembly must be loaded before the first module that imports Skia. */
+ export async function start(): Promise<void> {
+   await LoadSkiaWeb({ locateFile: (file: string) => `/${file}` });
+   // `require` keeps everything in one bundle. A second one makes development exports look for Metro and reload for ever.
+   const { Root } = require('./Root.tsx') as typeof import('./Root.tsx');
++  forgetPictures(globalThis.SkiaViewApi as unknown as Parameters<typeof forgetPictures>[0]);
+   registerRootComponent(Root);
+ }
 diff --git a/apps/mobile/src/contracts/state.ts b/apps/mobile/src/contracts/state.ts
-index 664c4b7f0532e8b9a3bd48cb6c03d94812c2398d..e840ccf5dff155e2c63fd6e164a43070bc0162fa 100644
+index 664c4b7f0532e8b9a3bd48cb6c03d94812c2398d..8f91f0b0c84176a81f0f33bbdce1f29e7d18d495 100644
 --- a/apps/mobile/src/contracts/state.ts
 +++ b/apps/mobile/src/contracts/state.ts
 @@ -1,12 +1,14 @@
@@ -29,10 +46,10 @@ index 664c4b7f0532e8b9a3bd48cb6c03d94812c2398d..e840ccf5dff155e2c63fd6e164a43070
 +   * area is closed. Only the globe of another phone brings its `salt` along; otherwise the old one stays as long as the
 +   * middle has not moved, and a new place gets a new one. Rejects with the refused Result (`dailyCap`) when the globe has
 +   * moved often enough today: nothing has changed then. Rejects with a NetError when the map could not be loaded; the
-+   * globe is placed all the same.
++   * globe is placed all the same. `seen`: squares from lookAround, so that nobody loads them twice.
     */
 -  placeGlobe(globe: PlacedGlobe): Promise<void>;
-+  placeGlobe(place: { center: LatLng; radiusM: number; salt?: string }): Promise<void>;
++  placeGlobe(place: { center: LatLng; radiusM: number; salt?: string }, seen?: readonly AtlasPack[]): Promise<void>;
 +  /**
 +   * The map of one square ('12/x/y', see atlasPacks), for looking around before the globe stands. It comes from the phone
 +   * when it is there and otherwise from the server, and nothing is kept. Takes no position, so none can get lost.
@@ -42,7 +59,7 @@ index 664c4b7f0532e8b9a3bd48cb6c03d94812c2398d..e840ccf5dff155e2c63fd6e164a43070
    /** Until this time the parent area stays open. */
    parentUntil: number;
 diff --git a/apps/mobile/src/state/device.ts b/apps/mobile/src/state/device.ts
-index 23765ef13963c1de52b3243b83ee73cf5abfc53a..de3777e5eaeca81d95a8bfab7590ae887d3bcb93 100644
+index 23765ef13963c1de52b3243b83ee73cf5abfc53a..04fc820a1f8f18f29bdb04ba58d1b0a5cfe85b78 100644
 --- a/apps/mobile/src/state/device.ts
 +++ b/apps/mobile/src/state/device.ts
 @@ -1,7 +1,8 @@
@@ -88,12 +105,27 @@ index 23765ef13963c1de52b3243b83ee73cf5abfc53a..de3777e5eaeca81d95a8bfab7590ae88
    const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
    const now = (): number => services.clock.now();
  
+@@ -70,12 +80,12 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+     speak(localeOf(settings));
+   }
+ 
+-  async function loadRegions(): Promise<void> {
++  async function loadRegions(seen?: readonly AtlasPack[]): Promise<void> {
+     const { globe } = store.getState();
+     if (!globe) return;
+     store.setState({ region: 'loading' });
+     try {
+-      const packs = await regions.load(globe);
++      const packs = await regions.load(globe, seen);
+       if (store.getState().globe !== globe) return;
+       store.setState({ region: 'ready' });
+       maps.emit(globe, packs);
 @@ -126,8 +136,13 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
          run({ type: 'profile.update', patch: { locale } });
        }
      },
 -    async placeGlobe(globe) {
-+    async placeGlobe({ center, radiusM, salt }) {
++    async placeGlobe({ center, radiusM, salt }, seen) {
        if (!isOpen()) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
 +      const old = get().globe;
 +      const globe: PlacedGlobe =
@@ -103,14 +135,26 @@ index 23765ef13963c1de52b3243b83ee73cf5abfc53a..de3777e5eaeca81d95a8bfab7590ae88
        // first of all: the map must not move while the creatures stay where they were
        const moved = game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
        if (!moved.ok && moved.error === 'dailyCap') throw moved;
-@@ -137,6 +152,7 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+@@ -135,8 +150,9 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+       set({ globe, region: 'loading' });
+       // a calm meadow at once; the streets come as soon as they are here
        maps.emit(globe, []);
-       await loadRegions();
+-      await loadRegions();
++      await loadRegions(seen);
      },
 +    lookAround: (square) => regions.look(square),
      async removeGlobe() {
        set({ globe: null, region: 'none' });
        maps.emit(null, []);
+@@ -156,7 +172,7 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+   return {
+     store,
+     confirm,
+-    loadRegions,
++    loadRegions: () => loadRegions(),
+     onMap: (listener) => maps.add(listener),
+     async open() {
+       const saved = await services.local.get<Partial<DeviceSettings>>(SETTINGS);
 diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
 index a81d86622e0320bc79a2434b57c0e8f258d2405e..c4c6759ccfaa4e5e070de5ef3888afd95b6683d0 100644
 --- a/apps/mobile/src/state/index.ts
@@ -124,19 +168,23 @@ index a81d86622e0320bc79a2434b57c0e8f258d2405e..c4c6759ccfaa4e5e070de5ef3888afd9
      speak(locale);
      game.speak(languageOf(locale));
 diff --git a/apps/mobile/src/state/regions.ts b/apps/mobile/src/state/regions.ts
-index f06d01d9ad4475af3499cc6ef58b710cd86953be..353f1f4e1e0e727d585f41958158a054cd849e7d 100644
+index f06d01d9ad4475af3499cc6ef58b710cd86953be..919e01228d6d0562d005c1423d474f62b4cea11d 100644
 --- a/apps/mobile/src/state/regions.ts
 +++ b/apps/mobile/src/state/regions.ts
-@@ -11,6 +11,8 @@ import { regionKey, regionListKey } from '../services/shared/keys.ts';
+@@ -9,8 +9,10 @@ import type { LocalStorage, NetService } from '../contracts/services.ts';
+ import { regionKey, regionListKey } from '../services/shared/keys.ts';
+ 
  export interface Regions {
-   /** Everything that the globe needs, from the phone or from the server. */
-   load(globe: PlacedGlobe): Promise<AtlasPack[]>;
+-  /** Everything that the globe needs, from the phone or from the server. */
+-  load(globe: PlacedGlobe): Promise<AtlasPack[]>;
++  /** Everything that the globe needs, from the phone or from the server. `seen`: squares that somebody has just looked at. */
++  load(globe: PlacedGlobe, seen?: readonly AtlasPack[]): Promise<AtlasPack[]>;
 +  /** One square, for looking around before the globe stands. Nothing is kept: the phone does not know later where somebody has looked. */
 +  look(id: string): Promise<AtlasPack>;
    forget(): Promise<void>;
  }
  
-@@ -21,12 +23,20 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
+@@ -21,27 +23,36 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
      return regionKey(x!, y!);
    };
  
@@ -153,14 +201,24 @@ index f06d01d9ad4475af3499cc6ef58b710cd86953be..353f1f4e1e0e727d585f41958158a054
      if (fresh.id !== id) throw new Error('The server has sent another region');
 +    return fresh;
 +  }
-+  async function pack(id: string): Promise<AtlasPack> {
++  async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
 +    const old = await kept(id);
 +    if (old) return old;
-+    const fresh = await fetched(id);
++    const fresh = seen.find((one) => one.id === id) ?? (await fetched(id));
      await local().set(regionListKey, [...new Set([...(await known()), id])]);
      await local().set(keyOf(id), fresh);
      return fresh;
-@@ -42,6 +52,7 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
+   }
+ 
+   return {
+-    async load(globe) {
++    async load(globe, seen = []) {
+       const needed = packsFor(globe);
+       const packs: AtlasPack[] = [];
+-      for (const id of needed) packs.push(await pack(id));
++      for (const id of needed) packs.push(await pack(id, seen));
+       const old = (await known()).filter((id) => !needed.includes(id));
+       for (const id of old) await local().remove(keyOf(id));
        if (old.length) await local().set(regionListKey, needed);
        return packs;
      },
@@ -168,3 +226,369 @@ index f06d01d9ad4475af3499cc6ef58b710cd86953be..353f1f4e1e0e727d585f41958158a054
      async forget() {
        for (const id of await known()) await local().remove(keyOf(id));
        await local().remove(regionListKey);
+diff --git a/apps/mobile/test/device.test.ts b/apps/mobile/test/device.test.ts
+index b06eed2b5ce32ab7f1d32d55867caa8845a6e642..7e5228ae00847b6144a5997dd562117de0b9b994 100644
+--- a/apps/mobile/test/device.test.ts
++++ b/apps/mobile/test/device.test.ts
+@@ -1,7 +1,7 @@
+ import type { AtlasPack } from '@game/core';
+-import { DAY } from '@game/core';
++import { DAY, unproject } from '@game/core';
+ import type { PlacedGlobe } from '@game/globe';
+-import { flavourOf, packsFor } from '@game/globe';
++import { decodeShare, encodeShare, flavourOf, packsFor } from '@game/globe';
+ import { beforeEach, describe, expect, it } from 'vitest';
+ import type { Services } from '../src/contracts/services.ts';
+ import { NetError } from '../src/contracts/services.ts';
+@@ -28,6 +28,7 @@ describe('what belongs to this phone', () => {
+   let questions: Array<{ reason: string; question: boolean | undefined }>;
+   let kid: boolean;
+   let maps: Array<{ globe: PlacedGlobe | null; packs: number }>;
++  let salts: number;
+   const now = () => device.store.getState();
+ 
+   const open = async (): Promise<void> => {
+@@ -52,6 +53,7 @@ describe('what belongs to this phone', () => {
+         () => phone.server.net,
+       ),
+       isKid: () => kid,
++      random: (n) => new Uint8Array(n).fill(++salts),
+       speak: (locale) => spoken.push(locale),
+     });
+     device.onMap((globe, packs) => maps.push({ globe, packs: packs.length }));
+@@ -75,6 +77,7 @@ describe('what belongs to this phone', () => {
+     spoken = [];
+     questions = [];
+     maps = [];
++    salts = 0;
+     grownUpSays = true;
+     kid = false;
+     vibrates = null;
+@@ -278,6 +281,45 @@ describe('what belongs to this phone', () => {
+       expect(phone.player.flavour).toBe(flavourOf(fourth.center));
+     });
+ 
++    describe('its secret, which says where everybody stands', () => {
++      const { center, radiusM } = GLOBE;
++      const secret = () => now().globe!.salt;
++      beforeEach(() => now().askGrownUp('Place the globe'));
++
++      it('is a new one for every new place', async () => {
++        await now().placeGlobe({ center, radiusM });
++        const first = secret();
++        expect(decodeShare(encodeShare(now().globe!))).toEqual(now().globe);
++        await now().placeGlobe({ center: unproject(center, { x: 30, y: 0 }), radiusM });
++        expect(secret()).not.toBe(first);
++        await now().placeGlobe({ center, radiusM });
++        expect(new Set([first, secret()]).size).toBe(2);
++      });
++
++      it('stays with another size, also when the middle has been on a little trip', async () => {
++        await now().placeGlobe({ center, radiusM });
++        const first = now().globe!;
++        await now().placeGlobe({ center, radiusM: 1_200 });
++        expect(now().globe).toEqual({ ...first, radiusM: 1_200 });
++        // there and back again, and what the code for another phone has rounded
++        const north = unproject(center, { x: 0, y: 300 });
++        const east = unproject(north, { x: 300, y: 0 });
++        const back = unproject(unproject(east, { x: 0, y: -300 }), { x: -300, y: 0 });
++        expect(back).not.toEqual(center);
++        await now().placeGlobe({ center: back, radiusM: 400 });
++        expect(now().globe).toEqual({ ...first, radiusM: 400 });
++      });
++
++      it('comes along from another phone of the family', async () => {
++        await now().placeGlobe({ center, radiusM });
++        await now().placeGlobe(ELSEWHERE);
++        expect(now().globe).toEqual(ELSEWHERE);
++        const other = { ...ELSEWHERE, salt: 'b3RoZXJzYWx0b3RoZXJzYQ' };
++        await now().placeGlobe(other);
++        expect(now().globe).toEqual(other);
++      });
++    });
++
+     it('can be placed before anybody plays on this phone', async () => {
+       await phone.store.forget();
+       await now().askGrownUp('Place the globe');
+@@ -293,6 +335,52 @@ describe('what belongs to this phone', () => {
+       expect(now().region).toBe('missing');
+     });
+ 
++    describe('looking around before it stands', () => {
++      const [here] = packsFor(GLOBE) as [string];
++      const [there] = packsFor(ELSEWHERE) as [string];
++
++      it('shows a square of the map without a grown-up, and keeps nothing', async () => {
++        const before = [...phone.local.items.keys()];
++        expect(await now().lookAround(there)).toMatchObject({ id: there, attribution: 'OpenStreetMap' });
++        expect(phone.server.requests.filter(({ route }) => route === ATLAS)).toEqual([
++          { route: ATLAS, body: undefined },
++        ]);
++        expect([...phone.local.items.keys()]).toEqual(before);
++        expect(now()).toMatchObject({ globe: null, region: 'none' });
++        expect(maps).toEqual([]);
++      });
++
++      it('takes what the phone has, and leaves it alone', async () => {
++        await now().askGrownUp('Place the globe');
++        await now().placeGlobe(GLOBE);
++        const before = new Map(phone.local.items);
++        phone.server.online = false;
++        expect((await now().lookAround(here)).id).toBe(here);
++        await expect(now().lookAround(there)).rejects.toBeInstanceOf(NetError);
++        expect(phone.local.items).toEqual(before);
++        expect(now().region).toBe('ready');
++      });
++
++      it('refuses a square of another place', async () => {
++        const answer = phone.server.routes[ATLAS]!;
++        phone.server.routes[ATLAS] = (options) => ({ ...(answer(options) as AtlasPack), id: '12/1/1' });
++        await expect(now().lookAround(here)).rejects.toThrow(/another region/);
++      });
++
++      it('loads nothing twice: the streets are there at once, also when the network has gone', async () => {
++        const seen = await Promise.all(packsFor(GLOBE).map((id) => now().lookAround(id)));
++        phone.server.online = false;
++        await now().askGrownUp('Place the globe');
++        await now().placeGlobe(GLOBE, seen);
++        expect(now()).toMatchObject({ globe: GLOBE, region: 'ready' });
++        expect(phone.server.count(ATLAS)).toBe(seen.length);
++        // from now on the phone keeps them
++        await open();
++        await device.loadRegions();
++        expect(now().region).toBe('ready');
++      });
++    });
++
+     it('can be placed again when the saved one cannot be read', async () => {
+       secure.items.set(SECURE.globe, '{"center":{}}');
+       await open();
+diff --git a/apps/mobile/test/features/friends.test.ts b/apps/mobile/test/features/friends.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7746f56f44a10cb966684b7a194b105ee8c446d
+--- /dev/null
++++ b/apps/mobile/test/features/friends.test.ts
+@@ -0,0 +1,223 @@
++import { content } from '@game/content';
++import type { FriendInfo, GiftInfo } from '@game/core';
++import { BALANCE, DEFAULT_AVATAR } from '@game/core';
++import { createTranslator } from '@game/i18n';
++import { describe, expect, it } from 'vitest';
++import { NetError } from '../../src/contracts/services.ts';
++import { inHalves, outcomeOf, readCode, seatsIn, sorted, whyNot } from '../../src/features/friends/friends.ts';
++import type { Opening, Shake } from '../../src/features/friends/gifts.ts';
++import {
++  giveTo,
++  hadEnough,
++  lyingThere,
++  NOTHING_GIVEN,
++  opening,
++  STILL,
++  shake,
++  treatsOf,
++} from '../../src/features/friends/gifts.ts';
++import { inviteLink } from '../../src/nav/invite.ts';
++
++const en = createTranslator('en');
++const es = createTranslator('es-MX');
++const CODE = 'BCDF2345';
++
++const info = (nickname: string, more: Partial<FriendInfo> = {}): FriendInfo => ({
++  playerId: nickname,
++  nickname,
++  avatar: DEFAULT_AVATAR,
++  level: 7,
++  family: false,
++  status: 'friend',
++  ...more,
++});
++const names = (friends: readonly FriendInfo[]): string[] => friends.map(({ nickname }) => nickname);
++
++describe('the table of the friends', () => {
++  it('puts everybody into the group that says who decides now', () => {
++    const table = sorted(
++      [
++        info('Brave Otter', { status: 'incoming' }),
++        info('Kind Kite', { status: 'waitingParent' }),
++        info('Swift Acorn', { status: 'outgoing' }),
++        info('Merry Comet'),
++      ],
++      en,
++    );
++    expect(names(table.asking)).toEqual(['Brave Otter']);
++    expect(names(table.waiting)).toEqual(['Kind Kite']);
++    expect(names(table.asked)).toEqual(['Swift Acorn']);
++    expect(names(table.close)).toEqual(['Merry Comet']);
++  });
++
++  it('never shows the own family, whatever the server says about it', () => {
++    const table = sorted(
++      (['friend', 'incoming', 'outgoing', 'waitingParent'] as const).map((status) =>
++        info(`Kind ${status}`, { family: true, status }),
++      ),
++      en,
++    );
++    expect(Object.values(table).flat()).toEqual([]);
++  });
++
++  it('sits in the order of the names that people see, never of levels or of days', () => {
++    const friends = [
++      info('Brave Pancake', { level: 40 }),
++      info('Kind Acorn', { level: 0 }),
++      info('Merry Lantern', { level: 3 }),
++    ];
++    expect(names(sorted(friends, en).close)).toEqual(['Brave Pancake', 'Kind Acorn', 'Merry Lantern']);
++    // the same three in Spanish, where the noun comes first
++    const spanish = names(sorted(friends, es).close).map(es.nickname);
++    expect(spanish).toEqual([...spanish].sort((a, b) => a.localeCompare(b, 'es')));
++    expect(spanish).not.toEqual(friends.map(({ nickname }) => es.nickname(nickname)));
++  });
++
++  it('has three seats side by side on every phone, more on a tablet, and two with big letters', () => {
++    expect([288, 358, 560].map((width) => seatsIn(width, 1))).toEqual([3, 3, 5]);
++    expect(seatsIn(288, 1.4)).toBe(2);
++    expect(seatsIn(40, 1.7)).toBe(1);
++  });
++});
++
++describe('what the camera has seen', () => {
++  it('is the code of somebody, however it was typed', () => {
++    for (const typed of [CODE, 'bcdf2345', 'BCDF 2345', ' bcdf-2345 ']) expect(readCode(typed)).toEqual({ code: CODE });
++  });
++
++  it('is not the key for a family, which looks the same', () => {
++    expect(readCode(inviteLink(CODE))).toEqual({ family: true });
++  });
++
++  it('is nothing at all when it is a page of somebody, half a code, or a sign that no code has', () => {
++    for (const text of ['', 'https://example.com/BCDF2345', 'BCDF234', 'BCDF23456', 'BCDF2341', 'AEIOU234'])
++      expect(readCode(text)).toBeNull();
++  });
++
++  it('is shown in two halves', () => {
++    expect(inHalves(CODE)).toBe('BCDF 2345');
++    expect(readCode(inHalves(CODE))).toEqual({ code: CODE });
++  });
++});
++
++describe('what has become of a letter', () => {
++  it('is on its way, whoever decides next', () => {
++    expect(outcomeOf(info('Kind Kite', { status: 'waitingParent' }), [])).toBe('sent');
++    expect(outcomeOf(info('Kind Kite', { status: 'outgoing' }), [])).toBe('sent');
++  });
++  it('is a friendship at once when the others have said yes before', () => {
++    expect(outcomeOf(info('Kind Kite'), [info('Kind Kite', { status: 'incoming' })])).toBe('made');
++    expect(outcomeOf(info('Kind Kite'), [])).toBe('made');
++  });
++  it('was not needed for a friend, and not for the own family', () => {
++    expect(outcomeOf(info('Kind Kite'), [info('Kind Kite')])).toBe('already');
++    expect(outcomeOf(info('Kind Kite', { family: true }), [info('Kind Kite', { family: true })])).toBe('relative');
++  });
++});
++
++describe('a no of the server', () => {
++  const said = (code: string, status = 409): string => whyNot(en, new NetError(code, status, 'for developers'));
++
++  it('means something else here than on other pages', () => {
++    expect(said('code', 404)).toBe('Nobody has this code. Look at the picture again.');
++    expect(said('invalid', 400)).toContain('That is your own picture.');
++    expect(said('busy')).toContain(`${BALANCE.limits.friendRequestsOpen} letters`);
++    expect(said('lifetimeCap')).toContain(`${BALANCE.limits.friendsMax} friends`);
++  });
++  it('is a tired server, not five letters, when everything there is busy', () => {
++    expect(said('busy', 503)).not.toContain('letters');
++  });
++  it('has the words of all pages for everything else', () => {
++    expect(said('offline', 0)).toBe(en('problems.offline'));
++    expect(said('slowDown', 429)).not.toContain('slowDown');
++    expect(whyNot(es, new NetError('code', 404, ''))).toBe('Nadie tiene este código. Mira la imagen otra vez.');
++  });
++});
++
++describe('treats to give', () => {
++  it('are those in the bag, most first, and nothing else from it', () => {
++    const [few, many, gone] = content.items.filter(({ kind }) => kind === 'treat');
++    const other = content.items.find(({ kind }) => kind !== 'treat')!;
++    const bag = { [few!.id]: 1, [many!.id]: 6, [gone!.id]: 0, [other.id]: 9, 'from-the-future': 3 };
++    expect(treatsOf(content, bag)).toEqual([
++      { item: many, count: 6 },
++      { item: few, count: 1 },
++    ]);
++    expect(treatsOf(content, {})).toEqual([]);
++  });
++});
++
++describe('the parcels that lie there', () => {
++  const parcel = (id: string, day: number): GiftInfo => ({
++    id,
++    from: { playerId: 'p2', nickname: 'Kind Kite' },
++    emote: 'hi',
++    grants: [],
++    createdAt: day * 86_400_000,
++  });
++  it('come oldest first, and stay away once they were opened here', () => {
++    const list = [parcel('new', 3), parcel('old', 1), parcel('same day', 1)];
++    expect(lyingThere(list, new Set()).map(({ id }) => id)).toEqual(['old', 'same day', 'new']);
++    expect(lyingThere(list, new Set(['old'])).map(({ id }) => id)).toEqual(['same day', 'new']);
++  });
++});
++
++describe('shaking', () => {
++  const after = (...way: number[]): Shake => way.reduce(shake, STILL);
++
++  it('counts every time the finger turns round', () => {
++    expect(after(20, 45).turns).toBe(0);
++    expect(after(45, 10, -20).turns).toBe(1);
++    expect(after(45, -20, 45).turns).toBe(2);
++    expect(after(-45, 20, -45, 20).turns).toBe(3);
++  });
++  it('measures a turn from the furthest place, so a small hand that moves far counts like a big one', () => {
++    expect(after(60, 90, 61).turns).toBe(0);
++    expect(after(60, 90, 60).turns).toBe(1);
++  });
++  it('takes no notice of a finger that trembles, or that only pulls', () => {
++    expect(after(12, -12, 14, -9, 11, -15).turns).toBe(0);
++    expect(after(30, 60, 90, 140, 200).turns).toBe(0);
++  });
++});
++
++describe('a parcel', () => {
++  const after = (...actions: Parameters<typeof opening>[1][]): Opening => actions.reduce(opening, 'closed' as Opening);
++
++  it('opens with the second shake', () => {
++    expect(after('shake')).toBe('loose');
++    expect(after('shake', 'answer')).toBe('ready');
++    expect(after('shake', 'answer', 'shake')).toBe('open');
++  });
++  it('waits for a slow answer, and then opens by itself', () => {
++    expect(after('shake', 'shake')).toBe('wait');
++    expect(after('shake', 'shake', 'shake')).toBe('wait');
++    expect(after('shake', 'shake', 'answer')).toBe('open');
++  });
++  it('is closed again when nobody answered', () => {
++    expect(after('shake', 'problem')).toBe('closed');
++    expect(after('shake', 'shake', 'problem')).toBe('closed');
++    expect(after('shake', 'problem', 'shake', 'answer', 'shake')).toBe('open');
++  });
++  it('stays open, whatever comes', () => {
++    for (const late of ['shake', 'answer', 'problem'] as const) expect(opening('open', late)).toBe('open');
++  });
++});
++
++describe('one parcel a day for each person', () => {
++  it('is known before somebody has packed for nothing', () => {
++    const given = giveTo(NOTHING_GIVEN, '2026-05-30', 'ana');
++    expect(hadEnough(given, '2026-05-30', 'ana')).toBe(true);
++    expect(hadEnough(given, '2026-05-30', 'zoe')).toBe(false);
++  });
++  it('and only so many in all', () => {
++    const people = Array.from({ length: BALANCE.limits.giftsPerDay }, (_, i) => `person ${i}`);
++    const given = people.reduce((so, to) => giveTo(so, '2026-05-30', to), NOTHING_GIVEN);
++    expect(hadEnough(given, '2026-05-30', 'zoe')).toBe(true);
++  });
++  it('is forgotten on the next day', () => {
++    const given = giveTo(NOTHING_GIVEN, '2026-05-30', 'ana');
++    expect(hadEnough(given, '2026-05-31', 'ana')).toBe(false);
++    expect(giveTo(given, '2026-05-31', 'zoe')).toEqual({ day: '2026-05-31', to: ['zoe'] });
++  });
++});

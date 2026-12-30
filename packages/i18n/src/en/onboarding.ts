@@ -14,7 +14,7 @@ export const onboarding = {
     remember: 'What we remember',
   },
   keeper: {
-    ask: 'Is this you? Touch and try!',
+    ask: 'Is this you? Tap and see!',
     /** The dice roll hair and colours, never the person. */
     surprise: 'Surprise me',
     name: 'Your name in the game: {name}',

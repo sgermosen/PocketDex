@@ -214,9 +214,10 @@ export class Staff {
     const oneTime = await this.newOneTime();
     await base.db.tx(async (t) => {
       const owners = await this.lockOwners(t);
-      const [known] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE email_hash = $1 FOR NO KEY UPDATE`, [
-        base.lookup.hash('staff', normalEmail(person.email)),
-      ]);
+      const [known] = await t.query<StaffRow>(
+        `SELECT ${STAFF_COLUMNS} FROM staff WHERE email_hash = $1 FOR NO KEY UPDATE`,
+        [base.lookup.hash('staff', normalEmail(person.email))],
+      );
       if (known) {
         const change = { role: person.role, disabled: false, resetOtp: true, newPassword: true };
         needOwner(owners, known, change);
@@ -234,7 +235,9 @@ export class Staff {
     const oneTime = change.newPassword ? await this.newOneTime() : null;
     const row = await this.p.base.db.tx(async (t) => {
       const owners = await this.lockTeam(t, by);
-      const [person] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR NO KEY UPDATE`, [id]);
+      const [person] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR NO KEY UPDATE`, [
+        id,
+      ]);
       if (!person) throw refuse('notFound');
       needOwner(owners, person, change);
       // not the typed id, which may be the same one in capital letters

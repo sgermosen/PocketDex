@@ -65,20 +65,25 @@ describe('too many guesses', () => {
       expect(statuses(answers)).toEqual([401, 401, 401, 401, 401, 429, 429, 429, 429, 429, 429, 429]);
     }, env));
 
-  it('stop at six for the current password and at ten for the code of a new app', () =>
+  it('stop at ten for the code of a new app, and at six for the current password, whatever it is asked for', () =>
     office(async (world) => {
       const mia = await colleague(world, 'viewer');
-      const password = (current: string) =>
-        mia.phone.call('POST /admin/api/password', { body: { current, next: 'another good sentence' } });
-      for (let i = 0; i < 6; i++) expect((await password('wrong word')).status).toBe(401);
-      expect(await password(mia.password)).toMatchObject(slow);
+      const next = 'another good sentence';
       const { secret } = await mia.phone.ok('POST /admin/api/otp/setup');
-      const link = (otp: string) => mia.phone.call('POST /admin/api/otp/confirm', { body: { otp } });
-      for (let i = 0; i < 10; i++) expect(await link('123456')).toMatchObject({ status: 403, error: 'code' });
-      expect(await link(codeNow(world, secret))).toMatchObject(slow);
+      const link = (otp: string, password: string) =>
+        mia.phone.call('POST /admin/api/otp/confirm', { body: { otp, password } });
+      const save = (current: string) => mia.phone.call('POST /admin/api/password', { body: { current, next } });
+      for (let i = 0; i < 10; i++)
+        expect(await link('123456', mia.password)).toMatchObject({ status: 403, error: 'code' });
+      expect(await link(codeNow(world, secret), mia.password)).toMatchObject(slow);
+      for (let i = 0; i < 3; i++)
+        for (const guess of [save('wrong word'), link('123456', 'wrong word')])
+          expect(await guess).toMatchObject({ status: 401, error: 'credentials' });
+      expect(await save(mia.password)).toMatchObject(slow);
+      expect(await link(codeNow(world, secret), mia.password)).toMatchObject(slow);
       world.clock.advance(15 * MINUTE);
-      expect((await password(mia.password)).status).toBe(200);
-      expect((await link(codeNow(world, secret))).status).toBe(200);
+      expect((await link(codeNow(world, secret), mia.password)).status).toBe(200);
+      expect((await save(mia.password)).status).toBe(200);
     }, env));
 
   it('stop at sixty for a network, whatever address they are for', () =>

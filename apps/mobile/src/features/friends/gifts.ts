@@ -66,6 +66,7 @@ export interface Given {
   day: string;
   to: readonly string[];
 }
+export const NOTHING_GIVEN: Given = { day: '', to: [] };
 export const giveTo = (given: Given, day: string, to: string): Given => ({
   day,
   to: [...(given.day === day ? given.to : []), to],

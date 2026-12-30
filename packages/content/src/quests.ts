@@ -30,19 +30,19 @@ export const quests: QuestDef[] = [
   q('clear-circle', 'purify', 'Round and Round', 'Draw 2 circle ribbons.', { kind: 'ribbon', count: 2, seal: 'circle' }, [buttons(45), thread(30)]),
   q('clear-heart', 'purify', 'Heart Ribbon', 'Draw a heart ribbon.', { kind: 'ribbon', count: 1, seal: 'heart' }, [buttons(45), thread(30)]),
   q('clear-new', 'purify', 'A New Page', 'Fill 1 new album page.', { kind: 'discover', count: 1 }, [buttons(55), thread(30)]),
-  q('clear-uncommon', 'purify', 'Not Every Day', 'Help an uncommon Brumigo or rarer.', { kind: 'purify', count: 1, rarity: 'uncommon' }, [buttons(55), thread(35)]),
+  q('clear-uncommon', 'purify', 'Not Every Day', 'Help an uncommon Brumigo, or a rarer one.', { kind: 'purify', count: 1, rarity: 'uncommon' }, [buttons(55), thread(35)]),
 
   // --- care
   q('care-feed-three', 'care', 'Snack Time', 'Give 3 treats.', { kind: 'feed', count: 3 }, [buttons(35), thread(25)]),
   q('care-feed-five', 'care', 'Full Table', 'Give 5 treats.', { kind: 'feed', count: 5 }, [buttons(50), item('picnic-blanket')]),
   q('care-heart', 'care', 'One More Heart', 'Fill 1 heart.', { kind: 'hearts', count: 1 }, [buttons(45), thread(30)]),
-  q('care-level-two', 'care', 'A Little Brighter', 'Raise a level 2 times.', { kind: 'levelup', count: 2 }, [buttons(45), item('cinnamon-star', 2)]),
-  q('care-level-four', 'care', 'Much Brighter', 'Raise a level 4 times.', { kind: 'levelup', count: 4 }, [buttons(65), item('silver-thimble')]),
+  q('care-level-two', 'care', 'A Little Brighter', 'Let your Brumigos grow 2 levels.', { kind: 'levelup', count: 2 }, [buttons(45), item('cinnamon-star', 2)]),
+  q('care-level-four', 'care', 'Much Brighter', 'Let your Brumigos grow 4 levels.', { kind: 'levelup', count: 4 }, [buttons(65), item('silver-thimble')]),
   q('care-hatch', 'care', 'Good Morning, Seed', 'Open 1 dream seed.', { kind: 'hatch', count: 1 }, [buttons(60), thread(40)]),
   q('care-treats-apple', 'care', 'Picnic for Friends', 'Give 4 treats.', { kind: 'feed', count: 4 }, [buttons(42), item('apple-slice', 3)]),
 
   // --- together
-  q('together-once', 'together', 'Two Is More', 'Do one thing together: handshake, duet ribbon or a talk.', { kind: 'together', count: 1 }, [thread(35)]),
+  q('together-once', 'together', 'Two Is More', 'Do one thing together: a handshake, a duet ribbon or a talk.', { kind: 'together', count: 1 }, [thread(35)]),
   q('together-twice', 'together', 'Good Team', 'Do 2 things together.', { kind: 'together', count: 2 }, [thread(45), item('marshmallow', 2)]),
   q('together-three', 'together', 'Best Team', 'Do 3 things together.', { kind: 'together', count: 3 }, [thread(60), item('seed-small')]),
 
