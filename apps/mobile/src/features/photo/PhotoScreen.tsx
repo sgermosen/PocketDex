@@ -1,0 +1,399 @@
+import type { RealmId } from '@game/core';
+import type { ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { Screens } from '../../contracts/nav.ts';
+import type { StageCreature } from '../../contracts/stage.ts';
+import { askOnce, nav, useAwake, useLeaveGuard } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
+import { useGame } from '../../state/index.ts';
+import { creatureDrawing } from '../../ui/icons/creature.ts';
+import {
+  feel,
+  Icon,
+  IconButton,
+  Segmented,
+  SPACE,
+  TOUCH,
+  TOUCH_BIG,
+  Toy,
+  toast,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
+import { compose, throwAway } from './compose.ts';
+import type { FrameId } from './frames.ts';
+import { Print, PrintActions } from './Print.tsx';
+import type { PaintedFriend } from './painted.ts';
+import { paintedLayers, spotsOf } from './painted.ts';
+import type { Box, Pose, Sticker } from './picture.ts';
+import { guestsFor, inside, invite, marksOf, move, nextPose, peel, resize, shelfOf, stick } from './picture.ts';
+import { FramesShelf, FriendsShelf, GlobesShelf, StickersShelf, usePlate } from './Shelves.tsx';
+import type { Hill } from './Window.tsx';
+import { Window } from './Window.tsx';
+
+type Tab = 'friends' | 'globe' | 'stickers' | 'frame';
+const TABS = [
+  { id: 'friends', icon: 'team' },
+  { id: 'globe', icon: 'globe' },
+  { id: 'stickers', icon: 'star-sticker' },
+  { id: 'frame', icon: 'photo' },
+] as const;
+/** From the finger to the picture: long enough for everybody to jump for joy. */
+const CHEESE_MS = 450;
+/** How far an arrow pushes a sticker, as a share of the width. */
+const PUSH = 0.08;
+/** A globe that was just chosen may still be behind its curtain. */
+const CURTAIN_MS = 6_000;
+const METRES = { tiny: 0.8, normal: 1, big: 1.2 } as const;
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+/** Three friends, a globe, stickers and one big button. The picture stays here until a grown-up says that it may go. */
+export function PhotoScreen({ params }: { params: Screens['photo'] }) {
+  const t = useText();
+  const { bigButtons, leftHanded } = useTheme();
+  const stage = useStageApi();
+  const noPicture = useStageMissing();
+  const plate = usePlate();
+  const { width: screen } = useWindowDimensions();
+
+  const creatures = useGame((g) => g.player.creatures);
+  const speciesById = useGame((g) => g.content.speciesById);
+  const realms = useGame((g) => g.content.realms);
+  const { avatar } = useGame((g) => g.player.profile);
+  const { equipped } = useGame((g) => g.player.wardrobe);
+
+  const [guests, setGuests] = useState(() => guestsFor(params?.uids, useGame.getState().player));
+  const [shelf] = useState(() => shelfOf(useGame.getState().player, guests));
+  const [withKeeper, setWithKeeper] = useState(false);
+  const [last, setLast] = useState<string | null>(null);
+  const [poses, setPoses] = useState<Record<string, Pose>>({});
+  const [realm, setRealm] = useState<RealmId>(() => useGame.getState().player.realm);
+  const [frame, setFrame] = useState<FrameId>('none');
+  const [stickers, setStickers] = useState<Sticker[]>([]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('friends');
+  const [tall, setTall] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [picture, setPicture] = useState<{ uri: string; tall: number } | null>(null);
+  const [working, setWorking] = useState<'keep' | 'show' | null>(null);
+  const [refused, setRefused] = useState(false);
+  const reader = useScreenReader();
+  const glass = useRef<ComponentRef<typeof View>>(null);
+  useAwake();
+
+  const here = useMemo(
+    () => guests.filter((uid) => speciesById.has(creatures[uid]?.speciesId ?? '')),
+    [guests, creatures, speciesById],
+  );
+  // nobody has an empty picture: without a friend the keeper stands there alone
+  const keeperOn = withKeeper || here.length === 0;
+  const friends = useMemo(
+    () =>
+      here.map((uid): StageCreature & { clip: Pose } => {
+        const { speciesId, prismatic, size } = creatures[uid]!;
+        return { key: uid, speciesId, prismatic, size, clip: poses[uid] ?? 'idle' };
+      }),
+    [here, creatures, poses],
+  );
+  const globe = realms.find(({ id }) => id === realm) ?? realms[0];
+  const accent = globe?.theme.accent ?? '#e4574c';
+
+  // ---------------------------------------------------------------- playing
+
+  const pose = useCallback((uid: string): void => {
+    setPoses((old) => ({ ...old, [uid]: nextPose(old[uid]) }));
+  }, []);
+  const wave = useCallback((): void => stage.cue({ cue: 'clip', key: 'keeper', clip: 'wave' }), [stage]);
+  useEffect(
+    () =>
+      stage.onTap((tap) => {
+        if (tap.on !== 'creature' && tap.on !== 'keeper') return;
+        feel.tap();
+        setChosen(null);
+        if (tap.on === 'creature') pose(tap.key);
+        else wave();
+      }),
+    [stage, pose, wave],
+  );
+  function everybodyMoves(): void {
+    setChosen(null);
+    const next = nextPose(here[0] ? poses[here[0]] : 'idle');
+    setPoses((old) => ({ ...old, ...Object.fromEntries(here.map((uid) => [uid, next])) }));
+    if (keeperOn) wave();
+  }
+  const shape = useCallback((next: number): void => {
+    setTall(next);
+    setStickers((old) => old.map((one) => inside(one, next)));
+  }, []);
+  function glue(icon: Sticker['icon']): void {
+    services.audio.play('sticker-press');
+    services.haptics.play('tick');
+    const next = stick(stickers, icon, tall);
+    setStickers(next);
+    // for those who move it with buttons it is in the hand already
+    setChosen(bigButtons || reader ? next[next.length - 1]!.id : null);
+  }
+
+  // ---------------------------------------------------------------- the picture
+
+  const hill = useCallback(
+    (high: number): Hill => {
+      const painted = friends.map(
+        ({ key, speciesId, size = 'normal', clip }): PaintedFriend => ({
+          key,
+          picture: services.assets.image(speciesId) ?? creatureDrawing(speciesById.get(speciesId)!, 'friend'),
+          height: METRES[size],
+          pose: clip,
+        }),
+      );
+      return {
+        theme: globe!.theme,
+        layers: paintedLayers(globe!.theme, high, painted, keeperOn ? avatar : null),
+        friends: spotsOf(painted, high).map((spot) => ({
+          ...spot,
+          name: creatures[spot.key]?.nickname ?? speciesById.get(creatures[spot.key]!.speciesId)!.name,
+        })),
+      };
+    },
+    [friends, speciesById, globe, keeperOn, avatar, creatures],
+  );
+
+  async function look(): Promise<string | null> {
+    const window = await new Promise<Box>((found) =>
+      glass.current!.measureInWindow((x, y, width, height) => found({ x, y, width, height })),
+    );
+    const marks = marksOf(frame, stickers, tall, accent);
+    if (noPicture) {
+      const { theme, layers } = hill(tall);
+      return compose({ shot: null, painted: { sky: theme.sky, layers }, marks, tall });
+    }
+    for (let waited = 0; !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
+    const uri = (await stage.snapshot()) ?? (await stage.snapshot());
+    return uri && compose({ shot: { uri, window, screen }, painted: null, marks, tall });
+  }
+  async function shoot(): Promise<void> {
+    if (busy) return;
+    setBusy(true);
+    setChosen(null);
+    services.audio.play('sticker-press');
+    services.haptics.play('soft');
+    // whoever was told to sleep or to wave goes on with it: that is how the child wants the picture
+    for (const { key, clip } of friends) if (clip === 'idle') stage.cue({ cue: 'clip', key, clip: 'happy' });
+    if (keeperOn) stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
+    await pause(CHEESE_MS);
+    const uri = await look().catch(() => null);
+    if (!mounted.current) return void throwAway();
+    setBusy(false);
+    if (!uri) return toast({ text: t('photo.blurry'), icon: 'camera', key: 'photo' });
+    made.current = true;
+    setRefused(false);
+    setPicture({ uri, tall });
+    AccessibilityInfo.announceForAccessibility(t('photo.print.ready'));
+  }
+
+  const made = useRef(false);
+  const forget = useCallback((): void => {
+    if (made.current) void throwAway();
+    made.current = false;
+    setPicture(null);
+    setRefused(false);
+    setWorking(null);
+  }, []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      forget();
+    };
+  }, [forget]);
+  // the way back leads to the friends, not out of the screen
+  useLeaveGuard(
+    picture
+      ? () => {
+          forget();
+          return false;
+        }
+      : null,
+  );
+
+  /** The question comes every time, before the phone asks its own. No = nothing happens, and nobody says a word about it. */
+  async function handOver(how: 'keep' | 'show'): Promise<void> {
+    if (!picture || working) return;
+    setWorking(how);
+    try {
+      if (!(await askOnce())) return;
+      if (how === 'show') return await services.device.shareImage(picture.uri);
+      if (!(await services.device.saveImage(picture.uri))) return setRefused(true);
+      forget();
+      toast({ text: t('photo.print.kept'), icon: 'photo', key: 'photo' });
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  const scene = {
+    kind: 'photo' as const,
+    creatures: friends,
+    realm,
+    ...(keeperOn ? { keeper: { avatar, equipped } } : {}),
+  };
+  if (picture) {
+    return (
+      <View style={styles.screen}>
+        <View style={styles.dusk} />
+        <OnStage
+          scene={scene}
+          title={t('photo.print.ready')}
+          onBack={nav.back}
+          footer={
+            <PrintActions
+              working={working}
+              refused={refused}
+              onAnother={forget}
+              onKeep={() => void handOver('keep')}
+              onShow={() => void handOver('show')}
+            />
+          }
+        >
+          <Print uri={picture.uri} tall={picture.tall} />
+        </OnStage>
+      </View>
+    );
+  }
+
+  const push = (x: number, y: number) => () => {
+    if (chosen) setStickers((old) => move(old, chosen, { x: x * PUSH, y: y * PUSH }, tall));
+  };
+  const arrows = chosen !== null && (bigButtons || reader);
+  return (
+    <OnStage
+      scene={scene}
+      title={t('photo.title')}
+      onBack={nav.back}
+      panel={
+        <>
+          <Segmented
+            label={t('photo.choose')}
+            value={tab}
+            choices={TABS.map(({ id, icon }) => ({ id, icon, label: t(`photo.tabs.${id}`) }))}
+            onChange={(next) => {
+              setTab(next);
+              setChosen(null);
+            }}
+          />
+          <View style={[styles.shelf, { height: plate + SPACE.small }]}>
+            {arrows ? (
+              <View style={styles.arrows}>
+                <IconButton icon="sign-left" label={t('photo.left')} onPress={push(-1, 0)} />
+                <IconButton icon="sign-up" label={t('photo.up')} onPress={push(0, -1)} />
+                <IconButton icon="sign-down" label={t('photo.down')} onPress={push(0, 1)} />
+                <IconButton icon="sign-right" label={t('photo.right')} onPress={push(1, 0)} />
+              </View>
+            ) : tab === 'friends' ? (
+              <FriendsShelf
+                uids={shelf}
+                guests={here}
+                keeper={keeperOn}
+                last={last}
+                onFriend={(uid) => {
+                  setGuests(invite(here, uid));
+                  setLast(uid);
+                }}
+                onKeeper={() => {
+                  setWithKeeper(!keeperOn || here.length === 0);
+                  setLast('keeper');
+                }}
+              />
+            ) : tab === 'globe' ? (
+              <GlobesShelf realm={realm} onRealm={setRealm} />
+            ) : tab === 'stickers' ? (
+              <StickersShelf onSticker={glue} />
+            ) : (
+              <FramesShelf frame={frame} realm={globe} onFrame={setFrame} />
+            )}
+          </View>
+        </>
+      }
+      footer={
+        <View style={[styles.foot, leftHanded && styles.mirrored]}>
+          <View style={styles.beside} />
+          <Shutter label={t('photo.take')} busy={busy} onPress={() => void shoot()} />
+          <View style={styles.beside}>
+            <IconButton icon="emote-hi" label={t('photo.pose')} onPress={everybodyMoves} testID="photo-pose" />
+          </View>
+        </View>
+      }
+    >
+      <Window
+        glass={glass}
+        onShape={shape}
+        hill={noPicture && globe ? hill : null}
+        frame={frame}
+        accent={accent}
+        stickers={stickers}
+        chosen={chosen}
+        onChoose={setChosen}
+        onMove={(id, by) => setStickers((old) => move(old, id, by, tall))}
+        onResize={(id) => setStickers((old) => resize(old, id, tall))}
+        onPeel={(id) => {
+          setStickers((old) => peel(old, id));
+          setChosen(null);
+        }}
+        onFriend={pose}
+      />
+    </OnStage>
+  );
+}
+
+/** The one big button. Not the usual one: everybody knows how a camera looks. */
+function Shutter({ label, busy, onPress }: { label: string; busy: boolean; onPress: () => void }) {
+  const { accent } = useTheme();
+  const { height } = useWindowDimensions();
+  // on the smallest phones the picture needs every point
+  const size = height < 620 ? TOUCH_BIG : 84;
+  return (
+    <Toy
+      label={label}
+      onPress={onPress}
+      colour={accent}
+      round={size / 2}
+      thick={8}
+      disabled={busy}
+      state={{ busy }}
+      feeling={null}
+      style={{ width: size, height: size + 8 }}
+      testID="photo-take"
+    >
+      {busy ? (
+        <ActivityIndicator color={accent.on} size="large" />
+      ) : (
+        <Icon name="sign-camera" size={Math.round(size * 0.55)} />
+      )}
+    </Toy>
+  );
+}
+
+function useScreenReader(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    // a browser cannot know it and always says yes
+    if (Platform.OS === 'web') return;
+    void AccessibilityInfo.isScreenReaderEnabled().then(setOn);
+    const listening = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
+    return () => listening?.remove();
+  }, []);
+  return on;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  dusk: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(43,37,64,0.45)' },
+  shelf: { justifyContent: 'center' },
+  arrows: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
+  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
+  mirrored: { flexDirection: 'row-reverse' },
+  beside: { width: TOUCH, alignItems: 'center' },
+});

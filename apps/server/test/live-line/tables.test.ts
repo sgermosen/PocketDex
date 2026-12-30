@@ -27,8 +27,15 @@ const seen = (talk: Talk): string[] | null => {
   return last?.t === 'party' ? last.members.map((m) => m.playerId) : null;
 };
 const tables = (): number => world.services.parties.size;
-const bye = (...talks: Talk[]) =>
-  Promise.all(talks.map((t) => (t.say({ t: 'party.leave' }), t.answered(world), t.hangUp())));
+/** Gets up and waits for the answer. */
+async function getUp(talk: Talk): Promise<void> {
+  talk.say({ t: 'party.leave' });
+  await talk.next('party.closed');
+}
+async function bye(...talks: Talk[]): Promise<void> {
+  for (const talk of talks) await getUp(talk);
+  await Promise.all(talks.map((t) => t.hangUp()));
+}
 
 describe('a table', () => {
   it('has four chairs, a code of four signs and one host', async () => {
@@ -37,8 +44,8 @@ describe('a table', () => {
     const code = await sitDown(a, b, c, d);
     expect(code).toMatch(/^[BCDFGHJKMNPQRSTVWXYZ2-9]{4}$/);
     for (const talk of [a, b, c, d]) expect(seen(talk)).toEqual(ids(phones.slice(0, 4)));
-    const last = await a.next('party', () => true).catch(() => a.heard.findLast((m) => m.t === 'party')!);
-    expect(last.t === 'party' && last.members.map((m) => m.host)).toEqual([true, false, false, false]);
+    const last = d.heard.findLast((m) => m.t === 'party');
+    expect(last?.t === 'party' && last.members.map((m) => m.host)).toEqual([true, false, false, false]);
     e.say({ t: 'party.join', code });
     expect(await e.no()).toBe('full');
     // as a child types it
@@ -48,7 +55,7 @@ describe('a table', () => {
     await e.next('party');
     expect(seen(e)).toEqual(ids([phones[0]!, phones[2]!, phones[3]!, phones[4]!]));
     const before = tables();
-    await Promise.all([a, c, d, e].map((t) => (t.say({ t: 'party.leave' }), t.next('party.closed'))));
+    await Promise.all([a, c, d, e].map(getUp));
     expect(tables()).toBe(before - 1);
     await Promise.all(talks.map((t) => t.hangUp()));
   }, 20_000);
@@ -83,7 +90,12 @@ describe('a table', () => {
     const [mum, kid] = talks as [Talk, Talk];
     const tablet = world.phone();
     tablet.session = await tablet.ok('POST /v1/auth/login', {
-      body: { email: phones[0]!.email, password: phones[0]!.password, deviceId: tablet.deviceId },
+      body: {
+        email: phones[0]!.email,
+        password: phones[0]!.password,
+        deviceId: tablet.deviceId,
+        work: await tablet.work(),
+      },
     });
     const second = await call(world, tablet);
     // both at the same moment: one table

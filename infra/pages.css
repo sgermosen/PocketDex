@@ -104,3 +104,63 @@ td {
     min-width: 120px;
   }
 }
+/* On paper: the page "Before the first walk" is made for the door of the fridge, so it has to fit on one sheet. */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+  :root {
+    color-scheme: light;
+    --page: #fff;
+    --card: #fff;
+    --ink: #000;
+    --soft: #333;
+    --line: #bbb;
+    --accent: #000;
+    --alarm: #000;
+  }
+  body {
+    padding: 0;
+    background: none;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  header,
+  .draft {
+    display: none;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  h1 {
+    margin: 0 0 4pt;
+    font-size: 18pt;
+  }
+  h2 {
+    margin: 8pt 0 2pt;
+    font-size: 12pt;
+    break-after: avoid;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  p,
+  ul,
+  ol {
+    margin: 3pt 0;
+  }
+  li {
+    margin: 1pt 0;
+  }
+  table {
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+  th,
+  td {
+    padding: 2.5pt 8pt 2.5pt 0;
+  }
+}

@@ -86,3 +86,7 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Written:** `services/line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (matches and booking a win), `routes/line.ts`.
+**Tests green:** `sign-in`, `tables`. **Next step:** `cheer-offs.test.ts` and `processes.test.ts` in `test/live-line/`, then step 6 (documents), then the same tests on a real PostgreSQL.

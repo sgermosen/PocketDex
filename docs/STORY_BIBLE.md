@@ -59,6 +59,10 @@ the child gives him Tock back. He sits down. He stays for dinner. Hurry was the 
 | album | album | álbum | sticker album with one page spread per globe |
 | `chime` | wind chime | campanilla | calls Brumigos while you walk |
 
+**We write British English** (colour, neighbours, trousers, biscuit), because most texts are so and some puns need it (Covertorch, Vocabulorry, Staroplane). We leave out words that an American child does not know, unless the picture explains
+them. Kept on purpose: *Cozy* and *Backyard* (names of a globe and an element), *zucchini* (Zucchinini and Zuccolosso live from it), *Ice Pop* (the festival is called so, and the British word is a brand in some countries), *stove* (both sides
+of the ocean say it). The store page for the USA may have other search words ([`LISTING_EN.md`](store/LISTING_EN.md)).
+
 **Never write** words of other games ("catch the monster"), of hurry ("last chance, 3 days left") or of guilt ("it misses you").
 Tests read every text with one list that knows them all, in every language: [`words.ts`](../packages/content/src/words.ts), and
 [good and bad sentences](../packages/content/test/support/sentences.ts) for each of them. Two things only people can see: no place

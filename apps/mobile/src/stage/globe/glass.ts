@@ -9,8 +9,8 @@ export interface GlassLook {
   rgb: V3;
   /** 1 = clear glass. Everything stays readable through it. */
   dense: number;
-  /** What floats in it, in shares of the usual amount. */
-  inside: { kind: 'leaves' | 'stars' | 'snow'; amount: number } | null;
+  /** What floats in it: how many at once on a good phone, and how large, in shares of the radius of the glass. */
+  inside: { kind: 'leaves' | 'stars' | 'snow'; amount: number; size: number; colors?: [string, string] } | null;
   /** The glass swings slowly between its colour and this one. */
   second: V3 | null;
 }
@@ -28,10 +28,18 @@ type Make = (first: V3, second: V3) => Partial<GlassLook>;
 const GLASSES: Record<string, Make | undefined> = {
   clear: () => CLEAR_GLASS,
   tint: (first, second) => ({ rgb: mix3(first, second, 0.75), dense: 3.2 }),
-  leaves: (first, second) => ({ rgb: mix3(first, second, 0.7), dense: 2.6, inside: { kind: 'leaves', amount: 1 } }),
-  frost: (first, second) => ({ rgb: mix3(first, second, 0.25), dense: 3.4, inside: { kind: 'snow', amount: 0.35 } }),
+  leaves: (first, second) => ({
+    rgb: mix3(first, second, 0.7),
+    dense: 2.6,
+    inside: { kind: 'leaves', amount: 90, size: 0.1, colors: ['#a8322a', '#ffd84f'] },
+  }),
+  frost: (first, second) => ({
+    rgb: mix3(first, second, 0.25),
+    dense: 3.4,
+    inside: { kind: 'snow', amount: 22, size: 0.055 },
+  }),
   aurora: (first, second) => ({ rgb: first, dense: 3.2, second }),
-  stars: (first) => ({ rgb: first, dense: 3.8, inside: { kind: 'stars', amount: 1 } }),
+  stars: (first) => ({ rgb: first, dense: 3.8, inside: { kind: 'stars', amount: 90, size: 0.075 } }),
 };
 
 /** Whatever this version of the app does not know is clear. */
@@ -41,6 +49,9 @@ export function glassLook(style: CosmeticDef['style'] | undefined): GlassLook {
   const first = light(style.colors[0]!);
   return { ...CLEAR_GLASS, ...make(first, light(style.colors[1] ?? style.colors[0]!)) };
 }
+
+/** From close by the edge fills the whole picture, so it stays thinner than the ball on the table. */
+export const edgeDense = ({ dense }: GlassLook): number => 1 + (dense - 1) * 0.2;
 
 /** The colour at a moment. Without time it stands still in the middle. */
 export function glassColour({ rgb, second }: GlassLook, seconds: number | null): V3 {

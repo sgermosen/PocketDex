@@ -9,15 +9,17 @@
  * A new feature adds one import and one name to the list below. Features never import each other: nav.push('species', { id }).
  */
 import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
+import { screens as album } from './album/index.ts';
 import { screens as encounter } from './encounter/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as outing } from './outing/index.ts';
+import { screens as photo } from './photo/index.ts';
 import { screens as quests } from './quests/index.ts';
 import { screens as shop } from './shop/index.ts';
 import { screens as story } from './story/index.ts';
 import { screens as welcome } from './welcome/index.ts';
 
-const FEATURES: readonly ScreenTable[] = [encounter, globe, outing, quests, shop, story, welcome];
+const FEATURES: readonly ScreenTable[] = [album, encounter, globe, outing, photo, quests, shop, story, welcome];
 
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};

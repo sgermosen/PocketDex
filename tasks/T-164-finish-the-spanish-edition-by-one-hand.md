@@ -5,7 +5,9 @@ phase: 3
 tier: sonnet
 size: M
 area: translation
-status: open
+status: taken
+since: 2026-12-30 01:16
+by: 2026-12-30-a
 needs: []
 files: [packages/content/src/es/*, packages/i18n/src/es/*, apps/mobile/src/services/grown-up/number-words.ts, apps/mobile/plugins/texts/es.json, apps/server/src/services/letters.ts, apps/server/src/routes/link-texts.ts, apps/server/src/mail/texts.ts, tools/playable/words.json, infra/pages.mjs, docs/guides/TRANSLATE.md]
 verify: npm run content:check -- --language=es && npx vitest run --project i18n && npx vitest run --project content && npm run typecheck
@@ -64,3 +66,6 @@ More than ten people wrote the Spanish texts, each of them one globe or one scre
 - [ ] The table in TRANSLATE.md names one word for each thing of step 3, and `git grep` finds no other
 - [ ] Letters, link pages and permission questions read like the game
 - [ ] The verify command is green
+
+## Where it stands
+Just started.

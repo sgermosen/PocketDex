@@ -5,7 +5,9 @@ phase: 2
 tier: haiku
 size: S
 area: ops
-status: open
+status: taken
+since: 2026-12-30 01:18
+by: 2026-12-30-a
 needs: []
 files: [infra/pages.css, infra/README.md]
 verify: npm run legal && npx vitest run --project tools legal-texts
@@ -53,3 +55,6 @@ The page for families is made for the door of the fridge: read it together, tick
 ## Done when
 - [ ] The page is one sheet of A4 and one of US Letter in both languages, and you have looked at them
 - [ ] The privacy page still prints completely, on several sheets
+
+## Where it stands
+Just started.

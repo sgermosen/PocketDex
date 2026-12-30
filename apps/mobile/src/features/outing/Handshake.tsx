@@ -43,7 +43,7 @@ type Thumb = 'big' | 'small';
 export function HandshakeScreen() {
   const t = useText();
   const { leftHanded, bigButtons, calm } = useTheme();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const mustBeTwo = useGame((g) => g.player.safety.requireHandshake);
   const week = weekOf(services.clock.now());
@@ -138,6 +138,8 @@ export function HandshakeScreen() {
   // the camera puts the lantern into the middle of what is left between the bubble and the thumbs
   const lantern: Spot = { x: width / 2, y: (covers.top + height - covers.bottom) / 2 };
   const glass = Math.min(168, Math.max(72, height - covers.top - covers.bottom - SPACE.normal));
+  // beside the portrait and the cross one word stands below the other: there the bubble gets a row of its own
+  const narrow = width < 360 || fontScale > 1.2;
   const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
   const reach = (thumb: Thumb): number =>
     awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
@@ -171,8 +173,13 @@ export function HandshakeScreen() {
         onLayout={({ nativeEvent: { layout } }) => setCovers((now) => ({ ...now, top: layout.height }))}
         pointerEvents="box-none"
       >
-        <View style={styles.talk}>
-          <Speaker who="wick" face={awake ? 'laughing' : refused ? 'calm' : both ? 'happy' : 'calm'} text={line} />
+        <View style={[styles.talk, narrow && styles.talkWide]}>
+          <Speaker
+            who="wick"
+            face={awake ? 'laughing' : refused ? 'calm' : both ? 'happy' : 'calm'}
+            text={line}
+            {...(narrow ? { title: <View />, size: 60 } : {})}
+          />
         </View>
       </View>
 
@@ -268,6 +275,7 @@ const styles = StyleSheet.create({
   lantern: { position: 'absolute' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   talk: { width: '100%', maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 76 },
+  talkWide: { paddingRight: SPACE.normal },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
   play: { width: '100%', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },
   beats: { flexDirection: 'row', gap: SPACE.medium },
