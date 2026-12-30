@@ -111,7 +111,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | H5 | *Vibration* on and off | It can be felt, it frightens nobody, and off is off | – | – | – |
 | H6 | A meeting with the right hand, then *Left hand* and the same with the left one | The thumb reaches all that is important | – | – | – |
 | H7 | The largest letters of the phone, in both languages of the game: welcome, globe, a meeting, album, settings, and the page *Thank you* at the end of them | No word is cut or broken in the middle: a long one becomes smaller until it fits. No number on a badge or a button is only a dot. Every button can be reached, and where there is no room for words beside it, it moves below them | – | – | – |
-| H8 | VoiceOver or TalkBack: welcome, first walk, a meeting, the pots in the garden | It can be played without looking, and the order makes sense | – | – | – |
+| H8 | VoiceOver or TalkBack: welcome, first walk, a meeting, the pots in the garden | It can be played without looking, and the order makes sense. Somebody jumpy counts aloud before every hop (*Tippy Tap*): no browser knows that a screen reader is on | – | – | – |
 | H9 | *Read to me*, in both languages of the game | Each language has its own voice, and the music goes on below it | – | – | – |
 | H10 | Your own music before the game starts. An iPhone switched to silent | Your music goes on. A silent iPhone keeps the game silent | – | – | – |
 | H11 | Walk for ten minutes without touching the phone. Lay it down for six minutes in the middle of a walk. Look at the globe without a walk | On while you walk, off after about five minutes in which it lies still, and without a walk as always | – | – | – |

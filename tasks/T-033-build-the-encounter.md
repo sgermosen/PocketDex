@@ -211,7 +211,8 @@ trick, which is the best moment of this screen. The finished change with its pro
 - **"Read aloud" says the name and "A new page in your album" when the card opens**, not in the true colours: there the music is everything, and the card comes two seconds later. A touch on the words repeats only the story and the question
 - **85 milliseconds for each letter, for everybody**: the same as the notes of the game (`ui/shell/toasts.ts`). Only who listens had that time before, and a second-grader reads slower than a voice. Whoever is quicker touches
 - **A touch leads on 1.2 seconds after the name**, as after an answer and as in the welcome
-- **Five charms on a low phone leave a gap in their second row, and the treats lie in it** (`beside` of `CharmTable`), without their question: a row of its own had pushed the charms over the words from letters of 1.3 on
+- **Five charms on a low phone leave a gap in their second row, and the treats lie in it** (`beside` of `CharmTable`), without their question: a row of its own had pushed the charms over the words from letters of 1.3 on.
+  With large letters a phone counts as low up to 840 points: on 360 x 740 the friend had shrunk to a dot
 - **On the smallest phones (below 600 points) one sign on the card says both**, the new page and "Drawn together": the two people are its picture then, and the question is there at once
 - **With large letters on a narrow phone the button that is held has no word below it** (`HoldButton`): Wick says "Keep your finger on the button.", and the ribbon needs the room. A screen reader still hears it
 
