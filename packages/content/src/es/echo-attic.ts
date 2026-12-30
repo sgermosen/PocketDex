@@ -188,7 +188,7 @@ export const globe: GlobeText = {
       // soplo + cartucho
       name: 'Soplucho',
       moment: 'Nació cuando un videojuego no arrancaba y alguien sopló el cartucho como una armónica. Nadie sabe por qué, pero funcionó.',
-      mischief: 'Sopla todo lo que no funciona: la tostadora, el ascensor, tu tarea.',
+      mischief: 'Sopla todo lo que no funciona: el control remoto, el ascensor, tu tarea.',
       gift: 'Respira hondo contigo. Y después lo intentan otra vez.',
       askTogether: '¿Qué haces primero cuando algo no funciona?',
       trick: 'Un buen soplido',

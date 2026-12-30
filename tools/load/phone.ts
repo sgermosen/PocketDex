@@ -143,8 +143,11 @@ export class Phone {
     const { timers, book } = this.deps;
     let problem: string | null = null;
     for (let look = 0; look < LOOKS; look++) {
-      // somebody else of the family may just have done something for all of them
-      if (look > 0) await sleep(NEWS_MS, timers);
+      if (look > 0) {
+        // somebody else of the family may just have done something for all of them. Whose line is closed hears of it with the next beat
+        await sleep(NEWS_MS, timers);
+        this.game.sendSoon(0);
+      }
       const isThere = await this.settle();
       const { state } = await this.net.call('GET /v1/player');
       problem = isThere ? this.missing(state) : 'the server has not taken what was waiting on the phone';

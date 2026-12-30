@@ -11,10 +11,10 @@ const S = BALANCE.spawn;
 
 type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring'> & { mistShare: number };
 
-function addTrail(g: Engine, who: Found, meters: number): void {
+function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++): void {
   const { s } = g;
   s.trails.push({
-    id: `t${(s.nextUid++).toString(36)}`,
+    id: `t${number.toString(36)}`,
     speciesId: who.speciesId,
     prismatic: who.prismatic,
     size: who.size,
@@ -34,7 +34,8 @@ export function showWaitingTrails(g: Engine): void {
   for (const t of [...g.s.trails]) {
     if (t.metersLeft > 0) continue;
     const { speciesId, ring, prismatic, size, mistShare } = t;
-    if (!g.personal({ speciesId, kind: 'trail', ring, stay: 'waiting', prismatic, size, mistShare })) return;
+    const number = g.numberOf(t.id);
+    if (!g.personal({ speciesId, kind: 'trail', ring, stay: 'waiting', prismatic, size, mistShare, number })) return;
     g.s.trails = g.s.trails.filter((x) => x.id !== t.id);
   }
 }
@@ -45,6 +46,7 @@ export function showWaitingTrails(g: Engine): void {
  */
 export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0): void {
   const who = { ...e, mistShare: Math.max(leastMist, e.mist / e.mistMax) };
+  const number = g.numberOf(e.id);
   if (e.kind === 'stage') {
     const { speciesId, ring, prismatic, size, mistShare, stageId } = who;
     g.personal({
@@ -55,11 +57,12 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
       prismatic,
       size,
       mistShare,
+      number,
       ...(stageId ? { stageId } : {}),
     });
     return;
   }
-  addTrail(g, who, meters);
+  addTrail(g, who, meters, number);
   if (meters <= 0) showWaitingTrails(g);
 }
 

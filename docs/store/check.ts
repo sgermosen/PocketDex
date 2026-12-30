@@ -3,9 +3,10 @@
  * With `--release` every number in the texts must also be true for the content of this build.
  * A box is a code block that starts with ```text <field>. The limits and their sources are in README.md.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { forbiddenWord, rawContentIn, WHY_NOT } from '@game/content';
 import { storeProductId } from '@game/core';
+import { boxes, read } from './boxes.ts';
 
 const here = new URL('./', import.meta.url);
 const release = process.argv.includes('--release');
@@ -17,10 +18,6 @@ const error = (where: string, message: string): void => {
 /** True only when the game is finished. Before a release it is a reminder, at the release a mistake. */
 const promise = (where: string, message: string): void =>
   release ? error(where, message) : console.log(`later   ${where}: ${message}`);
-
-const read = (file: string): string => readFileSync(new URL(file, here), 'utf8');
-const boxes = (file: string): Map<string, string> =>
-  new Map([...read(file).matchAll(/^```text (\S+)\n([\s\S]*?)\n```$/gm)].map(([, field, text]) => [field!, text!]));
 
 interface Rule {
   /** Longest text, or longest text of each line. */

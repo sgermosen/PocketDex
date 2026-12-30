@@ -6,6 +6,7 @@
 import { Linking } from 'react-native';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
+import { navStore } from '../nav/nav.ts';
 import type { GameControls } from './controls.ts';
 
 type Step = (g: GameControls) => unknown;
@@ -20,11 +21,16 @@ const scene =
   (wanted: StageScene): Step =>
   (g) =>
     g.scene(wanted);
+/** Nothing plays its way out any more: a sheet that comes while another one still goes down would be photographed as the other one. */
+async function nobodyLeaves(): Promise<void> {
+  for (let i = 0; i < 300 && navStore.getState().stack.some((one) => one.leaving); i++) await pause(200);
+}
 /** Alone above the globe, and with the time that a sheet needs to come up where the processor draws. */
 const screen =
   <S extends ScreenId>(id: S, params?: Screens[S]): Step =>
   async ({ nav }) => {
     nav.reset('globe');
+    await nobodyLeaves();
     (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
     await pause(4_000);
   };
@@ -185,6 +191,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     try {
       g.scene(null);
       await step(g);
+      await nobodyLeaves();
       const ready = await g.stage(PATIENCE, 1);
       if (!ready) say(`waits ${name} ${g.awaited().slice(0, 8).join(' ')}`);
     } catch (error) {

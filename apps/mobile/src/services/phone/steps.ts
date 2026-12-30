@@ -28,7 +28,10 @@ function watchCounter(tell: (steps: number) => void): () => void {
 function watchAcceleration(tell: (steps: number) => void): () => void {
   const steps = new AccelerationSteps();
   Accelerometer.setUpdateInterval(40);
-  const subscription = Accelerometer.addListener(({ x, y, z }) => tell(steps.push(x, y, z, Date.now())));
+  // The clock of the sensor, not ours: while the phone draws, a second of walking arrives in one bunch, and two steps in the same moment are shaking.
+  const subscription = Accelerometer.addListener(({ x, y, z, timestamp }) =>
+    tell(steps.push(x, y, z, timestamp * 1000)),
+  );
   return () => subscription.remove();
 }
 

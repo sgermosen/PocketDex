@@ -53,8 +53,9 @@ function wildFamily(seed: number, commands: number, content: GameContent, report
     const { content: _, ...when } = p.ctx;
     p.tape.push({ cmd, ctx: when });
     p.state = r.state;
-    // messages of the server do not tidy up, so look at the state after the next tick
-    const next = cmd.type.startsWith('sys.') ? execute(p.state, { type: 'tick', activeMs: 0 }, p.ctx) : r;
+    // what comes from the server or from a grown-up does not tidy up, so look at the state after the next tick
+    const quiet = cmd.type.startsWith('sys.') || cmd.type === 'safety.update';
+    const next = quiet ? execute(p.state, { type: 'tick', activeMs: 0 }, p.ctx) : r;
     const broken = next.ok ? brokenPromises(next.state, content, p.now) : [`the next tick says ${next.error}`];
     if (broken.length) throw new Error(`Family ${seed}, command ${i} ${JSON.stringify(cmd)}: ${broken.join(', ')}`);
   }

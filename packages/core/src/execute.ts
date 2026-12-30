@@ -25,15 +25,24 @@ import { wellOpen } from './rules/wells.ts';
 import type { PlayerState } from './state.ts';
 import { isClock } from './time.ts';
 
+/** Far above everything that a player can count to, with room for whatever one message brings. */
+const NUMBERS_OF_THE_SERVER = 1e12;
+const NUMBERS_PER_MESSAGE = 1e4;
+
 export function execute(state: PlayerState, cmd: Command, ctx: Ctx): Result {
   if (!isClock(ctx)) return { ok: false, error: 'invalid', message: 'This clock cannot be right' };
   let events: GameEvent[] = [];
   try {
     const next = produce(state, (draft) => {
       const engine = new Engine(draft as PlayerState, ctx);
-      // a message of the server may arrive while the player sleeps: it must not start the day for them
-      if (!isSystemCommand(cmd)) rollCalendar(engine);
-      run(engine, cmd);
+      // What comes from somebody else may arrive while the player sleeps, or walks where no network is: it must neither
+      // start the day for them nor end their outing, and the friends of that walk keep the names that the phone gave them
+      if (isSystemCommand(cmd) || cmd.type === 'safety.update')
+        engine.as(NUMBERS_OF_THE_SERVER + draft.seq * NUMBERS_PER_MESSAGE, () => run(engine, cmd));
+      else {
+        rollCalendar(engine);
+        run(engine, cmd);
+      }
       draft.seq++;
       draft.updatedAt = ctx.now;
       // events may point at draft objects, which die with this function: detach them (they are plain data)

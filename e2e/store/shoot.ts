@@ -1,0 +1,174 @@
+/** Takes the picture of a state in both languages, writes its line above it and puts it where the person with the console finds it. */
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import type { Page } from '@playwright/test';
+import { boxes } from '../../docs/store/boxes.ts';
+import type { Game } from '../support/game.ts';
+import { expect, test } from '../support/game.ts';
+import { root } from '../support/ports.mjs';
+import type { Colour, Shape, ShapeName } from './frame.ts';
+import { bandOf, css, inTwo, LINE, letterSize, partsOf, SHAPES } from './frame.ts';
+
+export type Language = 'en' | 'es';
+const LANGUAGES: readonly Language[] = ['en', 'es'];
+const lines = Object.fromEntries(
+  LANGUAGES.map((one) => [one, boxes(`LISTING_${one.toUpperCase()}.md`).get('both.captions')!.split('\n')]),
+) as Record<Language, string[]>;
+
+const app = JSON.parse(readFileSync(join(root, 'apps/mobile/package.json'), 'utf8')) as { version: string };
+/** Drafts are too small for a store, so they never lie beside the real ones. */
+const version = process.env.STORE_DRAFT ? 'draft' : process.env.APP_VERSION || app.version;
+export const STORE = join(root, '.data/store');
+export const placeOf = (language: string, store: string, name: string): string =>
+  join(STORE, version, language, store, `${name}.png`);
+
+const FONT = readFileSync(
+  join(root, 'node_modules/@expo-google-fonts/baloo-2/800ExtraBold/Baloo2_800ExtraBold.ttf'),
+).toString('base64');
+
+/** A finger on the glass, in points of the app. The only thing that is ever drawn on top of a picture. */
+export interface Finger {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+/** 'data:' address of a picture file. */
+const address = (picture: Buffer): string => `data:image/png;base64,${picture.toString('base64')}`;
+
+/** Line and picture on one page, photographed in the exact size. */
+async function frame(
+  page: Page,
+  picture: string,
+  { line, shape, fingers = [], alien = false }: { line: string; shape: Shape; fingers?: Finger[]; alien?: boolean },
+): Promise<Buffer> {
+  const { band, app } = partsOf(shape);
+  await page.setViewportSize({ width: shape.width, height: shape.height });
+  await page.setContent(`<style>
+    @font-face { font-family: Baloo; src: url(data:font/ttf;base64,${FONT}) }
+    * { box-sizing: border-box; margin: 0 }
+    body { width: ${shape.width}px; height: ${shape.height}px; overflow: hidden; font-family: Baloo }
+    #line { height: ${band}px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; white-space: nowrap; line-height: ${LINE} }
+    #app { position: relative; height: ${app.height}px; overflow: hidden }
+    #app img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: ${alien ? 'contain' : 'fill'} }
+    #app img.behind { object-fit: cover; filter: blur(30px) brightness(.8); transform: scale(1.2) }
+    .finger { position: absolute; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 22%, #ffe9a6 36%, #ffc64d99 60%, #ffb02e00 100%) }
+  </style><div id="line"></div><div id="app">${alien ? `<img class="behind" src="${picture}">` : ''}<img id="picture" src="${picture}">${fingers
+    .map(
+      ({ x, y, radius }) =>
+        `<i class="finger" style="left:${x}px;top:${y}px;width:${radius * 2}px;height:${radius * 2}px"></i>`,
+    )
+    .join('')}</div>`);
+  const words = inTwo(line);
+  const { edge, widest } = await page.evaluate(async (words) => {
+    const image = document.querySelector<HTMLImageElement>('#picture')!;
+    await image.decode();
+    await document.fonts.load('100px Baloo');
+    const canvas = document.createElement('canvas');
+    const [width, height] = [(canvas.width = 32), (canvas.height = 1)];
+    const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+    pen.drawImage(image, 0, 0, image.naturalWidth, Math.max(1, image.naturalHeight * 0.004), 0, 0, width, height);
+    const { data } = pen.getImageData(0, 0, width, height);
+    const edge = [0, 1, 2].map((i) => {
+      const row = Array.from({ length: width }, (_, x) => data[x * 4 + i]!).sort((a, b) => a - b);
+      // the middle one: a branch that reaches into the sky has no say
+      return row[width / 2]!;
+    });
+    pen.font = '100px Baloo';
+    return { edge, widest: Math.max(...words.map((one) => pen.measureText(one).width)) / 100 };
+  }, words);
+  const { above, below, ink } = bandOf(edge as unknown as Colour);
+  await page.evaluate(
+    ({ words, size, ground, ink }) => {
+      const line = document.querySelector<HTMLElement>('#line')!;
+      line.style.cssText += `;font-size:${size}px;color:${ink};background:${ground}`;
+      line.replaceChildren(...words.map((one) => Object.assign(document.createElement('div'), { textContent: one })));
+    },
+    {
+      words,
+      size: letterSize(shape, words.length, widest),
+      ground: `linear-gradient(${css(above)}, ${css(below)})`,
+      ink: css(ink),
+    },
+  );
+  return page.screenshot({ scale: 'device' });
+}
+
+const write = (file: string, picture: Buffer): void => {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, picture);
+  console.log(`  ${relative(root, file)}`);
+};
+const shapeNow = (): { store: ShapeName; shape: Shape } => {
+  const store = test.info().project.name as ShapeName;
+  return { store, shape: SHAPES[store] };
+};
+
+/** The drawer at the edge belongs to the tests, not to the game. */
+export const withoutTools = (game: Game): Promise<unknown> =>
+  game.page.addStyleTag({ content: '[data-testid^="harness"]{display:none!important}' });
+/** "A new star", "Done": they come and go, and in a picture they would cover somebody. */
+export async function withoutNotes(game: Game): Promise<void> {
+  const notes = game.page.getByTestId('toast');
+  await expect(async () => {
+    for (let look = 0; look < 8; look++) {
+      expect(await notes.count()).toBe(0);
+      await game.page.waitForTimeout(150);
+    }
+  }).toPass({ timeout: 90_000 });
+}
+
+/** The state that is on the screen, as picture `number` of the listing, in both languages. */
+export async function shoot(
+  game: Game,
+  number: number,
+  { fingers, still = 700 }: { fingers?: Finger[]; still?: number } = {},
+): Promise<void> {
+  const { store, shape } = shapeNow();
+  await withoutTools(game);
+  await withoutNotes(game);
+  for (const language of LANGUAGES) {
+    await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
+    await game.settled(still);
+    const picture = address(await game.page.screenshot({ timeout: 180_000 }));
+    const table = await game.page.context().newPage();
+    write(
+      placeOf(language, store, String(number)),
+      await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),
+    );
+    await table.close();
+  }
+}
+
+/**
+ * Picture 6 is a photo of a real kitchen, made by a person with a real phone. kitchen.es.png wins over kitchen.png, because the words in the app
+ * are part of it. As long as there is none, a sign hangs in its place that nobody can upload by mistake.
+ */
+export async function shootKitchen(page: Page): Promise<void> {
+  const { store, shape } = shapeNow();
+  for (const language of LANGUAGES) {
+    const photo = [`kitchen.${language}.png`, 'kitchen.png'].map((name) => join(STORE, name)).find(existsSync);
+    const [done, missing] = [placeOf(language, store, '6'), placeOf(language, store, '6-is-missing')];
+    for (const old of [done, missing]) rmSync(old, { force: true });
+    if (!photo)
+      console.log(
+        `  MISSING: picture 6 is a photo of a real kitchen. Put it into .data/store/kitchen.png (${language}, ${store})`,
+      );
+    const sign = `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440"><rect width="440" height="440" fill="#fff3d9"/><g font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#a83a08"><text x="220" y="200">MISSING</text><text x="220" y="234">a photo of a real kitchen</text><text x="220" y="268">.data/store/kitchen.png</text></g></svg>`,
+    )}`;
+    write(
+      photo ? done : missing,
+      await frame(page, photo ? address(readFileSync(photo)) : sign, { line: lines[language][5]!, shape, alien: true }),
+    );
+  }
+}
+
+/** A picture that only testers see: the app alone, in the size of the store. */
+export async function shootFor(game: Game, folder: string, name: string): Promise<void> {
+  await withoutTools(game);
+  await withoutNotes(game);
+  await game.settled();
+  write(placeOf('.', folder, name), await game.page.screenshot());
+}

@@ -39,7 +39,7 @@ export async function walk({ server, book, families, tz, minutes, oneNetwork, sa
   const go = async ({ number, network, session }: ReturnType<typeof people>[number]): Promise<Phone> => {
     const where = { server, book, network: oneNetwork ? ONE_NETWORK : network };
     // brothers, sisters and parents leave the house together
-    await sleep(start + (arrivalMs(minutes) * number) / Math.max(1, families.length) - Date.now());
+    await sleep(Math.max(0, start + (arrivalMs(minutes) * number) / Math.max(1, families.length) - Date.now()));
     const keys = () => session;
     const phone = new Phone({ ...session, book, tz, net: openNet(where, keys), line: openLine(where, keys) });
     phones.push(phone);
@@ -85,7 +85,7 @@ export async function release(
   const start = Date.now();
   let without = 0;
   const one = async (number: number): Promise<void> => {
-    await sleep(start + (minutes * MINUTE * number) / phones - Date.now());
+    await sleep(Math.max(0, start + (minutes * MINUTE * number) / phones - Date.now()));
     const network = oneNetwork ? ONE_NETWORK : networkOf(number);
     const net = openNet({ server, network, book }, () => null);
     await net.call('GET /v1/live');

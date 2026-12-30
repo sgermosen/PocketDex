@@ -3,6 +3,8 @@ import type { LiveConfig, PlayerState, QueuedCommand } from '@game/core';
 import { DEFAULT_LIVE } from '@game/core';
 
 export const GAME_KEY = 'game';
+/** The game of a guest that the account did not take. There is no other copy of it, so it waits here for whoever signs out. */
+export const LEFT_KEY = 'game.left';
 export const GUEST = 'guest';
 
 export interface SavedGame {

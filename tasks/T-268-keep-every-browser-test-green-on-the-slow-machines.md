@@ -51,7 +51,7 @@ after the mother has switched it on. Three of three.
 
 ## Done when
 - [ ] All six files are green twice in a row on machines of GitHub
-- [ ] Every fault of the app has a test that is red without the repair
+- [x] Every fault of the app has a test that is red without the repair
 - [ ] `npm run check` is green
 
 **From the lead, 06:02 UTC.** `ci.yml` plays the browser part only two hours after the last time, or when a commit message says `[whole game]`: twelve machines behind every push left nobody else a place. Your twelve parts stay. For six files twice in a row use `npm run look`, and
@@ -67,7 +67,8 @@ at the very end one commit with `[whole game]` in its message.
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
 ## Where it stands
-What each of them was, and what was done. Green twice on GitHub is still missing for all of them: its machines had a long queue.
+What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
+Green twice on GitHub is still missing: its machines have a long queue. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 
 | Test | Whose fault | What was done |
 |---|---|---|

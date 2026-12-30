@@ -28,7 +28,7 @@ describe('meeting somebody', () => {
     }
   });
 
-  it('needs an outing, daylight, Light and free hands', () => {
+  it('needs an outing, daylight and Light', () => {
     const p = new Play();
     p.run({ type: 'starter.choose', speciesId: 'cozy' });
     const start = { type: 'purify.start', mode: 'steps', from: { kind: 'personal', id: p.visitor('play') } } as const;
@@ -38,11 +38,28 @@ describe('meeting somebody', () => {
     p.set((s) => void (s.light.current = 0));
     expect(p.refused(start)).toBe('notEnoughLight');
     p.set((s) => void (s.light.current = 5));
-    p.run(start);
-    expect(p.refused(start)).toBe('busy');
-    p.run({ type: 'purify.leave' });
     p.set((s) => void (s.outing!.sunset = true));
     expect(p.refused(start)).toBe('sleepy');
+  });
+
+  it('leaves the one before right here, with the cleared Mist still gone', () => {
+    const p = outside();
+    p.meet('kite');
+    p.run({ type: 'purify.feeling', guess: toy.speciesById.get('kite')!.mood });
+    p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 0.5 });
+    const { mist, mistMax } = p.state.encounter!;
+    const light = p.state.light.current;
+    p.meet('cozy');
+    expect(p.state.encounter!.speciesId).toBe('cozy');
+    expect(p.state.personal).toMatchObject([
+      { speciesId: 'kite', kind: 'trail', mistShare: Math.max(P.leaveMist, mist / mistMax) },
+    ]);
+    // it is the same one as before, and was paid for already
+    const [back] = p.state.personal;
+    p.run({ type: 'purify.start', from: { kind: 'personal', id: back!.id }, mode: 'steps' });
+    expect(p.state.encounter!.speciesId).toBe('kite');
+    expect(p.state.light.current).toBe(light - BALANCE.light.cost.common);
+    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['cozy']);
   });
 
   it('shows the right feeling among the choices and a soft spot in every round', () => {

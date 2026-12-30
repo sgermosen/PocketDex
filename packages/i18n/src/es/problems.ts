@@ -14,7 +14,8 @@ export const problems = {
   guest: 'Para esto hace falta una cuenta familiar. Un adulto puede crear una.',
   session: 'Este teléfono ya no está conectado con la familia. Todo lo que hay en él sigue aquí.',
   suspended: 'Nuestro equipo de ayuda puso en pausa a esta familia. Un adulto puede escribir a {email}.',
-  importRefused: 'La partida de este teléfono no pudo pasar a la cuenta. La cuenta sigue con la suya.',
+  importRefused:
+    'La partida de este teléfono no pudo pasar a la cuenta, así que la cuenta sigue con la suya. Esta espera aquí y vuelve cuando salgas de la cuenta.',
 
   clockWrong: 'La hora de este teléfono no es correcta. Activa la hora automática en sus ajustes y prueba otra vez.',
   notGenuine:

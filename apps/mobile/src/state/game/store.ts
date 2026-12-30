@@ -23,7 +23,7 @@ import { CommandQueue } from './queue.ts';
 import { NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
 import { samePlayer } from './same.ts';
 import type { SavedGame } from './saved.ts';
-import { GAME_KEY, GUEST, readSaved } from './saved.ts';
+import { GAME_KEY, GUEST, LEFT_KEY, readSaved } from './saved.ts';
 import { createSoon } from './soon.ts';
 import type { Game, GameDeps } from './types.ts';
 
@@ -91,18 +91,13 @@ export function createGame(deps: GameDeps): Game {
     return next;
   }
 
+  function everything(): SavedGame {
+    const { player, content } = store.getState();
+    return { v: 1, owner, state: player, rev, queue: queue.plain(), live: content.live };
+  }
   async function write(): Promise<void> {
-    const { phase, player, content } = store.getState();
-    if (phase !== 'playing') return;
-    const saved: SavedGame = {
-      v: 1,
-      owner,
-      state: player,
-      rev,
-      queue: queue.plain(),
-      live: content.live,
-      ...(joining ? { joining } : {}),
-    };
+    if (store.getState().phase !== 'playing') return;
+    const saved: SavedGame = { ...everything(), ...(joining ? { joining } : {}) };
     await deps.local().set(GAME_KEY, saved);
   }
 
@@ -204,16 +199,20 @@ export function createGame(deps: GameDeps): Game {
     const mine = epoch;
     const net = deps.net();
     let reply: PlayerResponse;
+    let left = false;
     if (joining === 'import' && owner === GUEST && store.getState().phase === 'playing') {
       reply = await net
         .call('POST /v1/player/import', { body: { state: store.getState().player } })
         .catch((error: unknown) => {
           if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
-          refusedImport = error.code !== 'alreadyImported';
+          left = error.code !== 'alreadyImported';
           return net.call('GET /v1/player');
         });
     } else reply = await net.call('GET /v1/player');
-    if (mine === epoch) take(reply);
+    if (left && mine === epoch) await deps.local().set(LEFT_KEY, everything());
+    if (mine !== epoch) return;
+    refusedImport = left;
+    take(reply);
   }
 
   /** Sends what is waiting and takes over what the server says. Also useful with an empty queue: is there anything new? */
@@ -315,16 +314,21 @@ export function createGame(deps: GameDeps): Game {
         return reply;
       }),
     async forget() {
+      // whoever signs out finds the game again that the account did not take. Whoever deletes the game of a guest means both
+      const left = owner === GUEST ? null : readSaved(await deps.local().get<unknown>(LEFT_KEY));
       epoch++;
       queue.clear();
       owner = GUEST;
       rev = 0;
       joining = undefined;
       shelf = null;
-      store.setState({ phase: 'new', player: nobody, sync: 'guest' });
+      if (left) restore(left, store.getState().content);
+      else store.setState({ phase: 'new', player: nobody, sync: 'guest' });
       void sender.drop();
       await saver.drop();
-      await deps.local().remove(GAME_KEY);
+      if (left) await write();
+      else await deps.local().remove(GAME_KEY);
+      await deps.local().remove(LEFT_KEY);
     },
   }));
 

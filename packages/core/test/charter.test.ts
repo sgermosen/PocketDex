@@ -60,7 +60,7 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
   });
 
   it('an encounter draws lots only for the charms and faces on the table', () => {
-    const labels = [...code('rules/encounters.ts').matchAll(/\brng\(([^)]*)\)/g)].map((m) => m[1]);
+    const labels = [...code('rules/encounters.ts').matchAll(/\brng\(([^),]*)/g)].map((m) => m[1]);
     expect(labels.sort()).toEqual(["'charms'", "'feelings'"]);
     expect(uses(/\.(chance|weighted|int|range|next)\(/g, ['rules/encounters.ts'])).toEqual([]);
     expect(uses(/Math\.random|Date\.now|new Date\(\)/g)).toEqual([]);
@@ -71,7 +71,8 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
       const p = new Play({ id });
       p.outside();
       p.run({ type: 'creature.buddy', uid: null });
-      p.set((s) => void (s.rng = luck));
+      // the dice of a meeting belong to whom one meets, so every number is another throw
+      p.set((s) => void (s.rng = s.nextUid = luck));
       p.meet('kite');
       const { mood } = toy.speciesById.get('kite')!;
       p.run({ type: 'purify.feeling', guess: mood });
@@ -88,8 +89,8 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
         xp: only(events, 'xp'),
       };
     };
-    const first = outcome('a', 1);
-    for (let i = 0; i < 25; i++) expect(outcome(`somebody-${i}`, i * 77 + 3)).toEqual(first);
+    const first = outcome('a', 100);
+    for (let i = 0; i < 25; i++) expect(outcome(`somebody-${i}`, i * 77 + 103)).toEqual(first);
   });
 
   it('an encounter always ends well: helped, or waiting on a trail', () => {
@@ -153,7 +154,12 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
     const { seq, passDays, wardrobe, flags } = nothing;
     const paid = walked(lasting);
     const day = { ...paid.day, pass: false };
-    expect({ ...paid, seq, passDays, wardrobe, flags, day }).toEqual(nothing);
+    // what the server gives is named after the message that brought it, and here it was another one
+    const seeds = (s: PlayerState) => s.seedBox.map((seed) => ({ ...seed, id: '' }));
+    expect({ ...paid, seq, passDays, wardrobe, flags, day, seedBox: seeds(paid) }).toEqual({
+      ...nothing,
+      seedBox: seeds(nothing),
+    });
   });
 
   it('two shortcuts a day are the end, whatever is in the bag', () => {
