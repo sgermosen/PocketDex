@@ -90,7 +90,7 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
       await g.walk(320, 45);
     },
   },
-  coop: { home: 'family', params: { stage: 'ch-04' } },
+  coop: { home: 'family', params: { stage: 'ch-04' }, until: 'know-code' },
   family: { home: 'family' },
   friends: { home: 'family' },
   trades: { home: 'family' },

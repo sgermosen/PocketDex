@@ -18,10 +18,12 @@ import {
   Icon,
   IconButton,
   READING_WIDTH,
+  ReadOn,
   SPACE,
   Speaker,
   SpokenTitle,
   ThumbPad,
+  useCrowded,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -143,6 +145,9 @@ export function HandshakeScreen() {
   const glass = Math.min(168, Math.max(72, free));
   // beside the portrait and the cross one word stands below the other: there the bubble gets a row of its own
   const narrow = width < 360 || fontScale > 1.2;
+  const crowded = useCrowded();
+  const forGrownUp =
+    evening !== 'light' ? t(`outing.handshake.evening.${evening}`) : askWeather ? t('outing.handshake.weather') : null;
   const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
   const reach = (thumb: Thumb): number =>
     awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
@@ -244,11 +249,16 @@ export function HandshakeScreen() {
               ))}
               {bigButtons ? <FirstMoments /> : null}
             </View>
-            {evening !== 'light' ? (
-              <GrownUpLine text={t(`outing.handshake.evening.${evening}`)} />
-            ) : askWeather ? (
-              <GrownUpLine text={t('outing.handshake.weather')} />
-            ) : null}
+            {!forGrownUp ? null : crowded ? (
+              // Wick's words and the thumbs come first. This one can be pulled
+              <View style={styles.low}>
+                <ReadOn>
+                  <GrownUpLine text={forGrownUp} />
+                </ReadOn>
+              </View>
+            ) : (
+              <GrownUpLine text={forGrownUp} />
+            )}
             {mustBeTwo ? null : (
               <OneTouch>
                 <Button
@@ -297,6 +307,7 @@ const styles = StyleSheet.create({
   talkWide: { paddingRight: SPACE.normal },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
   play: { width: '100%', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },
+  low: { alignSelf: 'stretch', maxHeight: 76 },
   beats: { flexDirection: 'row', gap: SPACE.medium },
   beat: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   full: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },

@@ -13,6 +13,10 @@
 #   phones    so many load an update, within ten minutes
 #   parts     walk: everybody in a network of their own, and one server is started anew in the middle, as deploy.sh does
 #             crowd: the same with all phones behind one address · release: the day of an update · line: only open lines
+#             wait: only starts everything and waits, for phones on another machine in the same private network. There:
+#                   ssh -N -L 18025:localhost:18025 MACHINE &
+#                   npm run load -- morning --server=http://10.0.0.2:18080 --mail=http://localhost:18025 --families=1000
+#                   npm run load -- walk --server=http://10.0.0.2:18080 --families=1000
 #
 # The numbers land in .data/load/report.md. Ends with code 1 when anything was refused, lost or answered with an error. "Too slow" is no
 # error: that is what we want to know.
@@ -87,6 +91,8 @@ done
 cd "$work/infra"
 sh setup.sh staging
 sed -i.old "s/^HTTP_PORT=.*/HTTP_PORT=18080/; s/^HTTPS_PORT=.*/HTTPS_PORT=18443/; s/^MAIL_PORT=.*/MAIL_PORT=18025/" staging.env
+# every name and address of this machine will do
+sed -i.old "s|^SITE_ADDRESS=.*|SITE_ADDRESS=http://|" staging.env
 sed -i.old "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${SERVER_IMAGE:-mirabrilla-server}|" staging.env
 # The front door of production throws away what a stranger says about the own address. This copy believes the tool, which comes through
 # the private network of Docker, so that every family has a network of its own
@@ -102,6 +108,13 @@ compose up --detach --no-build --wait
 sql 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements'
 compose ps --format 'table {{.Service}}\t{{.Status}}'
 since=$(date +%s)
+
+if [ "$parts" = wait ]; then
+  step 'Everything is ready on port 18080. Press Enter when the phones on the other machine have finished'
+  read -r _ || true
+  costs
+  exit 0
+fi
 
 mkdir -p "$results"
 : >"$results/report.md"

@@ -4,13 +4,15 @@ import { original } from 'immer';
 import { BALANCE } from '../balance.ts';
 import { activeEvents, eventRun } from '../calendar.ts';
 import type { Ctx } from '../commands.ts';
+import type { CosmeticDef, RealmDef } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { FREE_RIDE_FLAG } from '../flags.ts';
 import { newDay } from '../player.ts';
 import { syncEventQuests } from '../quests.ts';
 import { hash32 } from '../rng.ts';
+import { goalMet } from '../saga.ts';
 import type { PlayerState } from '../state.ts';
-import { clockOfDay, DAY, dayKey, daysBetween, HOUR, weekOf } from '../time.ts';
+import { clockOfDay, DAY, dayKey, daysBetween, HOUR, MINUTE, weekOf } from '../time.ts';
 import { finishOuting } from './outings.ts';
 import { nextFamilyQuest, putUpQuests, settleBoard } from './quest-board.ts';
 
@@ -33,6 +35,21 @@ const seedDays = ({ now, tz }: Ctx): string[] => [-1, 0, 1].map((n) => dayKey({ 
 /** Festivals follow the day of the game, so that a flight cannot open one a second time. */
 const festivalsOn = (c: Ctx['content'], day: string): string[] =>
   activeEvents(c, clockOfDay(day)).map((e) => eventRun(e, clockOfDay(day)));
+/** So much was the clock of a guest ahead before somebody has put it right. For an account the server keeps the time. */
+const wasAhead = (s: PlayerState, now: number): number =>
+  s.guest && s.updatedAt - now > MINUTE ? s.updatedAt - now : 0;
+/** An update may ask for less than somebody has already done. No step would ever move such a goal again. */
+const isMet = (s: PlayerState, realm: RealmDef): boolean => {
+  const progress = s.realms[realm.id];
+  const open = progress && realm.stages[progress.stage];
+  const known = open && progress.stages[open.id];
+  return !!known && !known.cleared && open.goals.every((_, i) => goalMet(open, known, i));
+};
+/** Looks that came with an update, for a level that somebody has reached long ago. */
+const isMissing =
+  (s: PlayerState) =>
+  (x: CosmeticDef): boolean =>
+    x.source === 'level' && x.unlockLevel !== undefined && x.unlockLevel <= s.level && !s.wardrobe.owned.includes(x.id);
 
 /**
  * Is there anything to roll? Asked before every command and nearly always answered with no. It reads the plain state,
@@ -40,7 +57,8 @@ const festivalsOn = (c: Ctx['content'], day: string): string[] =>
  */
 function due(s: PlayerState, ctx: Ctx): boolean {
   const { now, content } = ctx;
-  if (forgotten(s.outing, now) || isNewDay(s, dayKey(ctx))) return true;
+  if (wasAhead(s, now) || forgotten(s.outing, now) || isNewDay(s, dayKey(ctx))) return true;
+  if (content.realms.some((realm) => isMet(s, realm)) || content.cosmetics.some(isMissing(s))) return true;
   if (s.guest && seedDays(ctx).some((d) => s.seeds[d] === undefined)) return true;
   const week = weekOf(s.day.dayKey);
   if (s.quests.weekKey !== week || s.trail.weekKey !== week) return true;
@@ -59,12 +77,29 @@ export function rollCalendar(g: Engine): void {
     if (g.s.outing) g.s.outing.seenAt = g.now;
     return;
   }
+  putClockRight(g);
   endForgottenOuting(g);
   rollDay(g);
   issueGuestSeeds(g);
   rollWeek(g);
   rollFestivals(g);
   dropExpired(g);
+  followUpdate(g);
+}
+
+/** Whatever ends by the clock keeps the time that it had left. Wells would sleep and helpers would stay for months otherwise. */
+function putClockRight(g: Engine): void {
+  const { s } = g;
+  const ahead = wasAhead(s, g.now);
+  if (!ahead) return;
+  for (const x of [...s.boosts, s.chime, s.finder]) if (x) x.until -= ahead;
+  for (const x of [...s.personal, ...(s.walkWell ? [s.walkWell] : [])]) {
+    x.bornAt -= ahead;
+    x.expiresAt -= ahead;
+  }
+  for (const t of s.trails) t.expiresAt -= ahead;
+  // not those of the map: whoever was met there belongs to a certain half hour, and that one is still to come
+  for (const key of Object.keys(s.claims)) if (key.startsWith('w:')) s.claims[key]! -= ahead;
 }
 
 function endForgottenOuting(g: Engine): void {
@@ -145,4 +180,17 @@ function dropExpired(g: Engine): void {
   if (s.finder && !lasts(s.finder, now)) s.finder = null;
   if (s.walkWell && s.walkWell.expiresAt <= now) s.walkWell = null;
   for (const [key, until] of Object.entries(s.claims)) if (until <= now) delete s.claims[key];
+}
+
+/** What a new version of the content has changed for somebody who is further already. */
+function followUpdate(g: Engine): void {
+  const { s, c } = g;
+  for (const realm of c.realms) {
+    const progress = s.realms[realm.id];
+    realm.stages.forEach((stage, i) => {
+      if (progress?.stages[stage.id] && i <= progress.stage) g.settleStage(realm, i);
+    });
+  }
+  for (const { id, unlockLevel } of c.cosmetics.filter(isMissing(s)))
+    g.grant([{ type: 'cosmetic', id }], `level:${unlockLevel}`);
 }

@@ -87,6 +87,21 @@ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: 
   };
 }
 
+interface Friend {
+  oldUid: string;
+  creature: Creature;
+}
+
+/** Everybody comes along. If they are more than fit: buddy and team first, then the favourites, then those with the most love. */
+function closest(friends: Friend[], beside: ReadonlySet<string>): Friend[] {
+  if (friends.length <= LIMIT.creatures) return friends;
+  const rank = ({ oldUid, creature }: Friend): number => (beside.has(oldUid) ? 2 : creature.favourite ? 1 : 0);
+  const byLove = (a: Friend, b: Friend): number =>
+    rank(b) - rank(a) || b.creature.love - a.creature.love || b.creature.level - a.creature.level;
+  const kept = new Set([...friends].sort(byLove).slice(0, LIMIT.creatures));
+  return friends.filter((f) => kept.has(f));
+}
+
 function takeAlbum(content: GameContent, album: unknown, creatures: Creature[], now: number): PlayerState['album'] {
   const out: PlayerState['album'] = {};
   for (const [id, e] of entries(album)) {
@@ -193,15 +208,18 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
       next.wardrobe.equipped[slot] = worn;
   }
 
-  const newUids = new Map<string, string>();
-  for (const [oldUid, c] of entries(from['creatures']).slice(0, LIMIT.creatures)) {
+  const oldTeam = Array.isArray(from['team']) ? from['team'].map(String) : [];
+  const friends = entries(from['creatures']).flatMap(([oldUid, c]) => {
     const creature = takeCreature(content, c, next.level, time);
-    if (!creature) continue;
+    return creature ? [{ oldUid, creature }] : [];
+  });
+  const newUids = new Map<string, string>();
+  for (const { oldUid, creature } of closest(friends, new Set([String(from['buddy']), ...oldTeam]))) {
     creature.uid = newUid(next);
     next.creatures[creature.uid] = creature;
     newUids.set(oldUid, creature.uid);
   }
-  const team = Array.isArray(from['team']) ? from['team'].flatMap((uid) => newUids.get(String(uid)) ?? []) : [];
+  const team = oldTeam.flatMap((uid) => newUids.get(uid) ?? []);
   next.team = [...new Set(team)].slice(0, BALANCE.creature.teamSize);
   next.buddy = newUids.get(String(from['buddy'])) ?? null;
   next.album = takeAlbum(content, from['album'], Object.values(next.creatures), time);

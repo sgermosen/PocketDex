@@ -158,7 +158,8 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
       ref={heading}
       kind={tight ? 'label' : 'heading'}
       align="center"
-      lines={tight ? 2 : 1}
+      // in one line, also on the smallest phone: below it stands the page, and the globe of the tab bar begins there
+      lines={1}
       {...(tight ? LOW : {})}
     >
       {friends ? t('album.friends', { count: friends }) : t('album.nobody')}

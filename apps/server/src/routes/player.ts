@@ -5,6 +5,8 @@ import { syncSchema } from '../services/sync.ts';
 import type { Area } from './index.ts';
 
 const LARGE = 512 * 1024;
+/** Whoever has walked every day for three years without an account brings ten thousand friends: 2.5 MB. */
+const WHOLE_GAME = 4 * 1024 * 1024;
 
 export const playerRoutes: Area = ({ router, services: { players, sync, guestImport } }) => {
   router.route('GET /v1/player', {
@@ -23,8 +25,7 @@ export const playerRoutes: Area = ({ router, services: { players, sync, guestImp
   router.route('POST /v1/player/import', {
     access: 'player',
     body: importSchema,
-    // a guest with hundreds of friends
-    bodyLimit: 2 * LARGE,
+    bodyLimit: WHOLE_GAME,
     limits: [{ by: 'session', max: 10, windowS: 3_600 }],
     handler: ({ session, body }) => guestImport.run(session, body),
   });

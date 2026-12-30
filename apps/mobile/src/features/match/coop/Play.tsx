@@ -136,7 +136,12 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
   const [under, setUnder] = useState(0);
   const { rests: sendingRests, send } = useSending();
   const [pictures, setPictures] = useState(false);
-  const face = low ? 36 : 44;
+  const face = low ? 32 : 44;
+  // on a low phone the pictures lie over the toys, and a wind does not wait for them
+  const guards = lane.phase === 'guard' && !waits;
+  useEffect(() => {
+    if (low && guards) setPictures(false);
+  }, [low, guards]);
   const instead = line === 'away' || rests;
   const below = instead && under ? under : belowOf(insets.bottom) + row + plateOf(low) + SPACE.small;
   // the faces of the others hang below the plate of the guest
@@ -224,7 +229,10 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
         </View>
       )}
       {pictures && !instead ? (
-        <View style={[styles.tray, { bottom: below + 48 + 64 }]} pointerEvents="box-none">
+        <View
+          style={[styles.tray, { bottom: low ? belowOf(insets.bottom) : below + 48 + 64 }]}
+          pointerEvents="box-none"
+        >
           <EmoteTray
             onSend={(id) => {
               setPictures(false);

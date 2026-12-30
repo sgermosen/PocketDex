@@ -39,6 +39,13 @@ public final class Finger {
   public static void main(String[] unused) {
     // an accident in one of Android's own threads would take the whole program away without a word
     Thread.setDefaultUncaughtExceptionHandler((thread, problem) -> problem.printStackTrace());
+    // its eyes look for the letter box of the main thread, and a program of the shell has none by itself
+    Looper.prepareMainLooper();
+    new Thread(Finger::work, "orders").start();
+    Looper.loop();
+  }
+
+  private static void work() {
     try {
       listen();
     } catch (Throwable problem) {
@@ -46,7 +53,7 @@ public final class Finger {
       problem.printStackTrace();
       System.exit(1);
     }
-    // the connection has threads of its own that would never end
+    // the main thread and the connection would never end
     System.exit(0);
   }
 
