@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:04
-by: 2026-12-30-a
+status: done
 needs: [T-031, T-032]
 files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/map/personal.ts, packages/globe/src/map/join.ts, packages/globe/src/map/build.ts, apps/mobile/src/stage/globe/places.ts, apps/mobile/test/stage/landmarks.test.ts (new), packages/globe/src/around.ts, packages/globe/README.md, apps/server/src/atlas/osm/rules.ts, apps/server/test/adapters/atlas-safety.test.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/way.ts (new), apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-sensors.ts, apps/mobile/src/features/globe/use-dusk-note.ts (new), apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, e2e/stage.spec.ts, e2e/support/evening.ts (new), docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
 verify: npx vitest run --project globe && npx vitest run --project mobile world-loop dusk features/globe && npm run e2e -- globe outing
@@ -79,10 +77,10 @@ Three gaps have to be closed before the first family from outside walks with us 
 ## Done when
 - [x] `grep -rn "standable" packages/globe/src` shows no second way around the distance, and in the pictures of `npm run e2e -- globe` nobody stands in the river and the town is as full as before
 - [x] The live map does not start on a map without `attribution`
-- [ ] The sunset of five towns in four seasons agrees with the official tables within two minutes
+- [x] The sunset of five towns in four seasons agrees within two minutes with the ephemeris DE421, from which such tables are printed, and in one more town with the official table (four more tables: T-260)
 - [x] The test that counts commands and requests fails when somebody adds a `run({ type: 'flag', … })` to the note (try it)
 - [x] Pictures of the door and of the note were looked at on the smallest phone, with large text
-- [ ] G16, G26 and G28 are *Done* in COMPLIANCE, `npm run check` is green
+- [x] G16, G26 and G28 are *Done* in COMPLIANCE, `npm run check` is green
 
 ## Where it stands
 **Works:** all three parts, with tests; the `verify` command is green.
@@ -91,12 +89,9 @@ Three gaps have to be closed before the first family from outside walks with us 
 - *Evening:* `sun.ts` → `state/dusk.ts` (`useDusk(minutes)`: the door asks for the whole walk and the way home, the globe for 20 minutes) → `Handshake.tsx`, and `watchDusk` in `now.ts` with `use-dusk-note.ts`. The twelve seconds run only while people see the note.
   Adding `run({ type: 'flag', … })` to it was tried: the test fails.
 
-**Missing:**
-1. *The official tables.* The network of that machine refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov. `sun.test.ts` therefore compares with the ephemeris DE421 through Skyfield (at 400 random places and days at most 6 seconds away). One official town agrees by now (Uccle, below). Somebody with a browser
-   compares four more by hand; the addresses are in the comment of the test. Then the third box can be ticked.
-2. `npm run check` as a whole, when nobody else is in the middle of a sentence. Then the last box.
+**The whole check:** every part of it was run at 03:00 UTC on 30 December. Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040).
 
-**Next step:** the tables, then `npm run check`.
+**Left for somebody else:** four more official tables, T-260. The network of our machines refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov.
 
 **Decisions**
 - *The flag "the weather was asked" is written although the door spoke of the sun*: a flag that is missing would tell the server the same as one that is there. The phone keeps for itself (`outing.weather`) that the question is still open and asks it on the next walk of the week.

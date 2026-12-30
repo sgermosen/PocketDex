@@ -160,7 +160,7 @@ A turn-based contest where both teams cheer until the other side is so moved tha
   and screen readers need no ring: they always count as a great tap. Nobody has to have quick fingers.
 - Soft spots double, grumbles halve. Bringing the right friends matters more than level.
 - Losing costs nothing. Wick suggests three strong friends, first of all those whose element would help, and every try leaves the others
-  a little more moved: 10 % per try, at most half. Nobody is stuck for ever.
+  a little more moved: 15 % per try, at most half. Nobody is stuck for ever.
 - What was won stays won, even when a walk has given somebody a heart, or a new friend has joined the team in the meantime.
 - A guardian is tougher than its level says. It listens up to two and a half times as long and blows up to half as hard again.
 - **Family Cheer-Off:** up to four phones, each with its own lane, at every stage with a Cheer-Off, not only against the guardian. Joined
@@ -245,28 +245,34 @@ rainy weeks, two children, a four-year-old, gentle mode, and three kinds that pa
 the number, not the target.** With `npm run simulate -- --globe=<id>` or `-- --festival=<id>` the same families look at one globe or one festival, step by step, in
 seconds: that helps while you write one, and the full run judges.
 
-Measured on 30 December 2026 at commit `ea83d6d` with `npm run simulate`:
+Measured on 30 December 2026 at commit `36b68bd` with `npm run simulate`:
 
 | Measure | Target | Measured | Who is asked |
 |---|---|---|---|
-| Creatures per 25-minute outing of 1.2 km | 5-8 | 6 | A child of eight, three outings a week, the middle outing |
+| Creatures per 25-minute outing of 1.2 km | 5-8 | 7 | A child of eight, three outings a week, the middle outing |
 | New album pages in week 1 | 14-20 | 18 | The same child, the middle family |
-| Days for globe 1, three outings a week | 18-26 | 23 | The same |
+| Days for globe 1, three outings a week | 18-26 | 22 | The same |
 | First Glow-Up | outing 2 or 3 | outing 3, 80 % in time | The same, at least three of four families |
-| Buttons left after a typical week | 10-25 % of income | 18 % | The same, from week 2 on: what remains for clothes and pots after levels, treats and helpers |
-| Cheer-Offs won at the first try | at least 85 % | 99 % | The same (section 9) |
-| Gentle mode, days for globe 1 | at most a third more | 23, the same as on foot | A child who plays with the joystick, against the same child on foot. Whoever cannot walk much plays **fully** |
-| A four-year-old, Cheer-Offs won at the first try | at least 75 %, never more than three tries | 97 %, three tries | A child of four with 700 m an outing |
-| Free player finishes everything that is not a costume | yes | yes, after 93, 105 and 144 daily walks | Three children walk every day until all globes are free, and every album page must have a way without money |
+| Buttons left after a typical week | 10-25 % of income | 19 % | The same, from week 2 on: what remains for clothes and pots after levels, treats and helpers |
+| Cheer-Offs won at the first try | at least 85 % | 98 % | The same (section 9) |
+| Gentle mode, days for globe 1 | at most a third more | 21, on foot 22 | A child who plays with the joystick, against the same child on foot. Whoever cannot walk much plays **fully** |
+| A four-year-old, Cheer-Offs won at the first try | at least 75 %, never more than three tries | 97 %, two tries | A child of four with 700 m an outing |
+| Free player finishes everything that is not a costume | yes | yes, all 36, the last one after 137 daily walks | Twelve children of eight, twelve of four and twelve in gentle mode go out every day until all globes are free. Every album page must have a way without money |
+| No wall on the way | a stage takes the middle child 3 outings at most, a Cheer-Off nobody more than 5 tries | 3 outings, 4 tries | The same 36. Three outings are a week: whoever sees the same stage for longer believes that the game is broken. The average of a globe hides that |
 | Advantage of a paying family after 30 days: encounters | at most 10 % more | 0.1 % fewer | Against a free family with the same luck, days and weather, sixty of each kind |
-| Advantage of a paying family after 30 days: strength | 0 % | 1.4 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
+| Advantage of a paying family after 30 days: strength | 0 % | 1.5 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
 
 **What money does move.** A family that buys its way through weeks of rain has a team about 3 % stronger than a free one in the same rain, because it is a few
 stages further and has their gifts. It is as far as a free family in dry weather then, never farther. And a Lantern Key saves a walk: families who pay and use one
-whenever it is allowed, rain or not, free globe 2 after 40 to 42 days instead of 50.
+whenever it is allowed, rain or not, free globe 2 after 39 or 40 days instead of 47. Whether a key should open a gate on a dry day at all is [T-181](../tasks/T-181-decide-whether-a-key-opens-a-gate-on-a-dry-day.md).
 
 **What the middle family does not show.** For the usual child, the four-year-old and gentle mode there is no outing in which nobody was helped, no outing of the
 first week without anything new, and no week without a new page in the first 40 days. The run prints that for all ten kinds.
 
-**The way through all globes** (`--globe=<id> --families=12`, a child of eight): 10, 12, 11, 12, 13, 14, 14 and 13 outings, so about four weeks each. No stage takes
-more than three outings, and at least five of six children win against each guardian at the first try. A four-year-old needs up to half as many outings again.
+**The way through all globes** (`--globe=<id> --families=12`, a child of eight): 9, 11, 11, 12, 13, 12, 12 and 12 outings, so about four weeks each. About four of five children win against
+a guardian at the first try. A four-year-old needs about half as many outings again, 13 to 18 for a globe.
+
+**Brothers and sisters.** The gates of a stage are the same for all ages, only quests and walking goals follow the legs. That is on purpose: a family walks as far as its youngest, and then a
+child of four, one of nine and somebody of fifteen reach the next stage together. [A test](../packages/content/test/first-week.test.ts) plays such families: in the first week
+everybody helps somebody and meets a new face in every outing and has a dozen pages at the end, and after three weeks nobody has run ahead. The model families hold the phone in their hands all the way, so walking uses up their
+daylight. With the phone in the pocket more of it is left for meeting.

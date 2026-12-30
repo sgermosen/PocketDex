@@ -70,7 +70,7 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['peekaboo', 'Red Face'],
     },
     {
-      id: 'earlyberry', name: 'Earlyberry', tint: ['#2f3b57', '#e23d4b'], mood: 'grumpy', daypart: 'dawn',
+      id: 'earlyberry', name: 'Earlyberry', tint: ['#3c5a9e', '#e23d4b'], mood: 'grumpy', daypart: 'dawn',
       moment: 'Born the morning the first strawberry was ripe at last. The blackbird had been up earlier.',
       mischief: 'Gets up at five and tells everybody how early it is.',
       gift: 'Wakes you for the one quiet minute when the whole garden is yours.',
@@ -78,9 +78,9 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['notes', 'Blackbird Song'],
     },
     {
-      id: 'strawbelly', name: 'Strawbelly', tint: ['#c98b4e', '#e8404f'], mood: 'silly',
+      id: 'strawbelly', name: 'Strawbelly', tint: ['#eec173', '#e8404f'], mood: 'silly',
       moment: 'Born when four people picked strawberries all morning and brought home an empty basket.',
-      mischief: 'Says that it was the blackbird. Its own mouth is very red.',
+      mischief: 'Says that it was the blackbird. Its bib says something else.',
       gift: 'Has saved the last strawberry for you, behind its back. It is only a little bit bitten.',
       askTogether: 'Which food never makes it all the way home with us?',
       trick: ['juggle', 'Berry Juggle'],
@@ -202,7 +202,7 @@ export const species = inRealm('backyard-wilds', 41, [
   // ------------------------------------------------------------ the mud kitchen
   ...family({ element: 'pebble', mood: 'silly', seal: 'wave', treat: 'corn-cake', ring: 0, build: 'balanced' }, [
     {
-      id: 'mudumpling', name: 'Mudumpling', tint: ['#7a5138', '#fff3c9'],
+      id: 'mudumpling', name: 'Mudumpling', tint: ['#e2b464', '#d63f3a'],
       moment: 'Born in the mud kitchen, when a grown-up tried the soup, said "Mmm!" and was given a second helping.',
       mischief: 'Comes out of the bath clean. That lasts about four seconds.',
       gift: 'Cooks for you on grey, wet days. You only have to say "Mmm!"',
@@ -210,9 +210,9 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['splash', 'Mud Splat'],
     },
     {
-      id: 'mudame', name: 'Mudame', tint: ['#3d6fa8', '#a8714a'], mood: 'grumpy',
+      id: 'mudame', name: 'Mudame', tint: ['#3d6fa8', '#ee6f93'], mood: 'grumpy',
       moment: 'Born when a guest ordered pizza in the mud kitchen, and the cook said: "We have mud."',
-      mischief: 'Reads out the menu: mud soup, mud cake and the surprise. The surprise is mud.',
+      mischief: 'Reads out the menu: mud soup, mud mask and the surprise. The surprise is mud.',
       gift: 'Always has a table for you. It is a tree stump, and it is the best table in town.',
       askTogether: 'What would be on the menu in your restaurant?',
       trick: ['puff', 'Soup of the Day'], needs: { item: 'acorn-crown' },
@@ -262,7 +262,7 @@ export const species = inRealm('backyard-wilds', 41, [
   // ------------------------------------------------------------ the snail race
   ...family({ element: 'splash', mood: 'curious', seal: 'wave', treat: 'strawberry', ring: 1, build: 'sturdy' }, [
     {
-      id: 'escargogo', name: 'Escargogo', tint: ['#e7b98c', '#3fa7a0'],
+      id: 'escargogo', name: 'Escargogo', tint: ['#c4d94a', '#3fa7a0'],
       moment: 'Born at the start of a snail race, when somebody shouted "Go!" and nothing happened.',
       mischief: 'Turns round after ten centimetres, because it forgot to say goodbye.',
       gift: 'Shows you everything that can only be seen slowly.',
@@ -290,7 +290,7 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['glow', 'Torch Inside'],
     },
     {
-      id: 'tentrum', name: 'Tentrum', tint: ['#d94a2b', '#9fd06a'], mood: 'grumpy', daypart: 'dawn', build: 'zippy',
+      id: 'tentrum', name: 'Tentrum', tint: ['#e04a2c', '#8fc85a'], mood: 'grumpy', daypart: 'dawn', build: 'zippy',
       moment: 'Born the morning the tent had to go back into the little bag it came out of.',
       mischief: 'Lets you push in three corners and pops out at the fourth.',
       gift: 'Keeps everybody dry, as long as nobody mentions the bag.',
@@ -302,9 +302,9 @@ export const species = inRealm('backyard-wilds', 41, [
   // ------------------------------------------------------------ the cherry stone
   ...family({ element: 'bloom', mood: 'silly', seal: 'heart', treat: 'cocoa-drop', ring: 2, build: 'zippy' }, [
     {
-      id: 'pitooey', name: 'Pitooey', tint: ['#f3d7a2', '#b3263e'], rarity: 'uncommon',
+      id: 'pitooey', name: 'Pitooey', tint: ['#d62f49', '#74ad47'], rarity: 'uncommon',
       moment: 'Born the day grandma won the cherry-stone spitting contest by the length of a garden table.',
-      mischief: 'Fills its cheeks, looks at you, and waits for you to laugh first.',
+      mischief: 'Fills one cheek, looks at you, and waits for you to laugh first.',
       gift: 'Remembers exactly where it landed. Something is going to grow there.',
       askTogether: 'Which silly contest would you win?',
       trick: ['confetti', 'World Record'],
@@ -329,7 +329,7 @@ export const species = inRealm('backyard-wilds', 41, [
     trick: ['dance', 'Carrot Tango'],
   }),
   ...single({ element: 'pebble', mood: 'silly', seal: 'circle', treat: 'apple-slice', ring: 1, build: 'bright' }, {
-    id: 'compozart', name: 'Compozart', tint: ['#6b4a2f', '#f2c53d'], rarity: 'rare',
+    id: 'compozart', name: 'Compozart', tint: ['#efe06a', '#5fa06a'], rarity: 'rare',
     moment: 'Born under the lid of the compost bin, which only the bravest person in the family ever lifts.',
     mischief: 'Conducts its smells like an orchestra. The old cabbage has a solo.',
     gift: 'Takes the leftovers of a bad day and makes good, warm earth out of them.',

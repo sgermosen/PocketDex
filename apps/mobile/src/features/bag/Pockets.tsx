@@ -1,0 +1,183 @@
+/** The inside of the bag: helpers at work, and pockets of felt with round things in them. */
+import type { ItemDef } from '@game/core';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useGame } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import {
+  Card,
+  colours,
+  ELEMENT_COLOURS,
+  Icon,
+  iconOr,
+  Plate,
+  Portrait,
+  ProgressRibbon,
+  READING_WIDTH,
+  SPACE,
+  useText,
+  Words,
+} from '../../ui/index.ts';
+import type { Pocket, PocketId, Thing } from './pockets.ts';
+import type { Running } from './use.ts';
+
+const PLATE = 60;
+const GAP = SPACE.small;
+/** Between the edge of a pocket and its things. On 320 points four of them have to fit side by side. */
+const HEM = 10;
+const BORDER = 2;
+
+/** Each pocket is sewn from its own cloth, so that it is found again without reading. */
+const CLOTH: Record<PocketId, string> = {
+  lantern: colours.honey,
+  walk: colours.teal,
+  rainy: colours.sky,
+  treats: colours.berry,
+  seeds: colours.leaf,
+  keepsakes: ELEMENT_COLOURS.tune.main,
+};
+
+const fit = (width: number): number => Math.floor((width - 2 * (HEM + BORDER) + GAP) / (PLATE + GAP));
+
+/** The name of a thing in the words of the family. */
+export function useNameOf(): (thing: Pick<Thing, 'item' | 'seed'>) => string {
+  const t = useText();
+  const content = useGame((g) => g.content);
+  return ({ item, seed }) =>
+    item?.name ?? t('common.reward.seed', { name: content.speciesById.get(seed?.speciesId ?? '')?.name ?? '' });
+}
+
+export function Picture({ thing: { item, seed }, size }: { thing: Pick<Thing, 'item' | 'seed'>; size: number }) {
+  const content = useGame((g) => g.content);
+  const species = seed && content.speciesById.get(seed.speciesId);
+  // whoever is asleep in there is known, and lies in its pot already
+  if (species)
+    return (
+      <View style={{ width: size, height: size }}>
+        <Icon name="seed-bright" size={size} />
+        <View style={styles.inside}>
+          <Portrait species={species} size={Math.round(size * 0.58)} />
+        </View>
+      </View>
+    );
+  return <Icon name={iconOr(item?.icon, 'gift')} size={size} />;
+}
+
+export interface PocketsProps {
+  pockets: readonly Pocket[];
+  chosen: string | null;
+  onChoose(thing: Thing): void;
+}
+/** Small pockets share a row, like patches on a quilt. */
+export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
+  const t = useText();
+  const nameOf = useNameOf();
+  const width = Math.min(READING_WIDTH, useWindowDimensions().width - 2 * SPACE.normal);
+  const half = Math.floor((width - GAP) / 2);
+  return (
+    <View style={styles.quilt}>
+      {pockets.map(({ id, icon, things }) => (
+        <Card
+          key={id}
+          look="felt"
+          colour={CLOTH[id]}
+          stitched={false}
+          style={[styles.pocket, { flexBasis: things.length <= fit(half) ? half : width }]}
+          testID={`pocket-${id}`}
+        >
+          <View style={styles.title}>
+            <Icon name={icon} size={28} />
+            <Words kind="strong" lines={2} style={styles.words}>
+              {t(`bag.pocket.${id}`)}
+            </Words>
+          </View>
+          <View style={styles.things} accessibilityRole="radiogroup" accessibilityLabel={t(`bag.pocket.${id}`)}>
+            {things.map((thing) => (
+              <Plate
+                key={thing.key}
+                label={t('common.timesItem', { count: thing.count, item: nameOf(thing) })}
+                selected={thing.key === chosen}
+                round={PLATE / 2}
+                style={styles.plate}
+                onPress={() => onChoose(thing)}
+                testID={`thing-${thing.key}`}
+              >
+                <Picture thing={thing} size={40} />
+                {thing.count > 1 ? (
+                  <View style={styles.count} aria-hidden>
+                    <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
+                      {thing.count > 99 ? '99+' : t.number(thing.count)}
+                    </Words>
+                  </View>
+                ) : null}
+              </Plate>
+            ))}
+          </View>
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+/** What each helper makes more of. */
+const HELPS: Partial<Record<ItemDef['kind'], IconName>> = { chime: 'brumigo', finder: 'brumigo' };
+const STAT: Record<string, IconName> = { hearts: 'heart', xp: 'star', thread: 'thread', light: 'light' };
+
+/** Helpers at work. Never a number and never a word about the end: what runs out was fun, not a loss. */
+export function Helpers({ running }: { running: readonly Running[] }) {
+  const t = useText();
+  if (running.length === 0) return null;
+  return (
+    <Card style={styles.helpers} testID="helpers">
+      {running.map(({ key, item, share, resting }) => {
+        const helps = t('bag.running.helps', { name: item.name });
+        const rests = `${item.name}. ${t('bag.running.rests')}`;
+        const { effect } = item;
+        return (
+          <View key={key} style={styles.helper} testID={`helper-${key}`}>
+            <Icon name={iconOr(item.icon, 'gift')} size={44} style={resting && styles.resting} />
+            <View style={styles.words}>
+              <ProgressRibbon
+                value={share}
+                label={resting ? rests : helps}
+                icon={effect.type === 'boost' ? (STAT[effect.stat] ?? 'star') : (HELPS[item.kind] ?? 'star')}
+                height={20}
+              />
+              {resting ? (
+                <Words kind="label" color="soft" aria-hidden>
+                  {t('bag.running.rests')}
+                </Words>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  inside: { position: 'absolute', right: -3, bottom: -3 },
+  quilt: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  pocket: { flexGrow: 1, flexShrink: 1, padding: HEM, gap: 6 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
+  words: { flex: 1, gap: 2 },
+  things: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  plate: { width: PLATE, height: PLATE, flexGrow: 0 },
+  count: {
+    position: 'absolute',
+    top: -7,
+    right: -7,
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 4,
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: colours.paperLight,
+    backgroundColor: colours.honey,
+  },
+  helpers: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  helper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  resting: { opacity: 0.6 },
+});

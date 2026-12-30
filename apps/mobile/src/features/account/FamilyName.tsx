@@ -11,7 +11,13 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
   const shown = t.nickname(name);
   const [typed, setTyped] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<'wrong' | { error: unknown } | null>(null);
+  const words =
+    problem === 'wrong'
+      ? t('account.manage.nameWrong', { max: FAMILY_NAME_LENGTH })
+      : problem
+        ? problemText(t, problem.error)
+        : undefined;
 
   if (typed === null)
     return (
@@ -31,11 +37,11 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
 
   const close = (): void => {
     setTyped(null);
-    setProblem(undefined);
+    setProblem(null);
   };
   async function keep(text: string): Promise<void> {
     const next = familyName(text);
-    if (next === null) return setProblem(t('account.manage.nameWrong', { max: FAMILY_NAME_LENGTH }));
+    if (next === null) return setProblem('wrong');
     // an invented name is stored in English: whoever leaves it as it is must not send its translation
     if (next === shown) return close();
     setBusy(true);
@@ -44,7 +50,7 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
       await useSession.getState().refresh();
       close();
     } catch (error) {
-      setProblem(problemText(t, error));
+      setProblem({ error });
     } finally {
       setBusy(false);
     }
@@ -56,10 +62,10 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
         value={typed}
         onChangeText={(text) => {
           setTyped(text);
-          setProblem(undefined);
+          setProblem(null);
         }}
         hint={t('account.manage.nameHint')}
-        problem={problem}
+        problem={words}
         autoFocus
         autoCapitalize="words"
         maxLength={FAMILY_NAME_LENGTH}

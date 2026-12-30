@@ -27,6 +27,9 @@ The 10 % of E2 is the average of many families, so no single test can prove it. 
 [a workflow](../.github/workflows/balance.yml) does so after every change of a number or of the content: it turns red when the 10 % are passed. The last measurement
 stands in [section 16 of the game design](GAME_DESIGN.md).
 
+One thing does not fit E2 yet: a Lantern Key opens a gate on a dry day, too, and then it replaces effort. The sale of both shortcuts stays switched off until
+[T-181](../tasks/T-181-decide-whether-a-key-opens-a-gate-on-a-dry-day.md) is decided.
+
 The words of E10 and E11 are one list, `packages/content/src/words.ts`. Pictures have no test: that nobody in them suffers is looked at
 [before a creature is handed in](../packages/content/looks/README.md#14-before-you-hand-it-in).
 

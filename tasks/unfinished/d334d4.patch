@@ -1,0 +1,35 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/bag/index.ts b/apps/mobile/src/features/bag/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b51e534fe90b4f78fe198b463eeee5e39e436050
+--- /dev/null
++++ b/apps/mobile/src/features/bag/index.ts
+@@ -0,0 +1,6 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { BagScreen } from './BagScreen.tsx';
++
++export const screens = {
++  bag: { component: BagScreen, presentation: 'sheet' },
++} satisfies ScreenTable;
+diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
+index 4a7aaf69ed53cb9591082b2f088292901ab24154..04aa304279d11c4d015907917af54232376e5cbe 100644
+--- a/apps/mobile/src/features/index.ts
++++ b/apps/mobile/src/features/index.ts
+@@ -11,6 +11,7 @@
+ import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
+ import { screens as account } from './account/index.ts';
+ import { screens as album } from './album/index.ts';
++import { screens as bag } from './bag/index.ts';
+ import { screens as encounter } from './encounter/index.ts';
+ import { screens as globe } from './globe/index.ts';
+ import { screens as match } from './match/index.ts';
+@@ -25,6 +26,7 @@ import { screens as welcome } from './welcome/index.ts';
+ const FEATURES: readonly ScreenTable[] = [
+   account,
+   album,
++  bag,
+   encounter,
+   globe,
+   match,

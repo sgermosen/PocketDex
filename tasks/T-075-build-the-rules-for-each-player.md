@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:04
+by: 2026-12-30-a
 needs: [T-021, T-064]
 files: [apps/mobile/src/features/safety/index.ts (new), apps/mobile/src/features/safety/SafetyScreen.tsx (new), apps/mobile/src/features/safety/Rule.tsx (new), apps/mobile/src/features/safety/rules.ts (new), apps/mobile/src/features/safety/useRules.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/rules.ts (new), packages/i18n/src/es/rules.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/safety.test.ts (new), e2e/safety.spec.ts (new)]
 verify: npx vitest run --project mobile features/safety && npm run e2e -- safety
@@ -66,3 +68,6 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family â†’ Grown-ups â
 - [ ] Every change is on the other phone after its next sync, and the page shows what the server answered, not what was wished.
 - [ ] Money can only be switched on together with a limit (charter E9).
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

@@ -7,8 +7,9 @@ import { useDevice, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, LegalText, problemText, TextField, tell, toast, useText } from '../../ui/index.ts';
 import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
+import { Host } from './Doors.tsx';
 import { tellRefused } from './leaving.ts';
-import { AddressField, Leaf, Lines, Note, PasswordField } from './parts.tsx';
+import { AddressField, Leaf, Lines, Note, Paper, PasswordField, useLow } from './parts.tsx';
 import { readLegal } from './ReadLegal.tsx';
 
 const PAGES = 4;
@@ -25,10 +26,11 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   /** The server has said no. The words are for the page with the address. */
-  const [no, setNo] = useState<{ code: string; text: string } | null>(null);
+  const [no, setNo] = useState<{ code: string; error: unknown } | null>(null);
   const [notAdult, setNotAdult] = useState(false);
   /** Somebody has tried to go on: only then a page says what is missing. */
   const [tried, setTried] = useState(false);
+  const low = useLow();
   const second = useRef<TextFieldHandle>(null);
   const box = useMemo(() => agreement(t), [t]);
 
@@ -68,7 +70,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
       if (useSession.getState().status === 'signedIn') return toast({ text: problemText(t, error), key: 'refused' });
       const why = error instanceof NetError ? error.code : 'unknown';
       if (why === 'notAdult') return setNotAdult(true);
-      setNo({ code: why, text: problemText(t, error) });
+      setNo({ code: why, error });
       turnTo(2);
     } finally {
       setBusy(false);
@@ -80,7 +82,8 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
       <Leaf
         title={t('account.register.title')}
         back={null}
-        icon="parents"
+        picture={<Host who="wick" />}
+        middle
         heading={t('account.register.noTitle')}
         text={t('account.register.noText')}
         footer={
@@ -144,19 +147,21 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
         text={t('account.register.yearText')}
         footer={forward(right)}
       >
-        <TextField
-          label={t('account.register.year')}
-          value={year}
-          onChangeText={(text) => setYear(text.replace(/\D/g, ''))}
-          problem={tried && !right ? t('account.register.yearWrong') : undefined}
-          icon="sign-calendar"
-          keyboardType="number-pad"
-          autoComplete="off"
-          maxLength={4}
-          returnKeyType="next"
-          onSubmitEditing={() => next(right)}
-          testID="account-year"
-        />
+        <Paper>
+          <TextField
+            label={t('account.register.year')}
+            value={year}
+            onChangeText={(text) => setYear(text.replace(/\D/g, ''))}
+            problem={tried && !right ? t('account.register.yearWrong') : undefined}
+            icon="sign-calendar"
+            keyboardType="number-pad"
+            autoComplete="off"
+            maxLength={4}
+            returnKeyType="next"
+            onSubmitEditing={() => next(right)}
+            testID="account-year"
+          />
+        </Paper>
       </Leaf>
     );
   }
@@ -165,42 +170,51 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
     const address = emailLooksRight(email);
     const missing = passwordNote(password);
     const field = no && FIELD_OF[no.code];
+    const words = no ? problemText(t, no.error) : undefined;
     const right = address && missing === 0;
     return (
-      <Leaf key="address" {...frame} heading={t('account.register.addressTitle')} footer={forward(right)}>
-        {no && !field ? <Note icon="sign-careful" text={no.text} important /> : null}
-        <AddressField
-          value={email}
-          onChange={(text) => {
-            setEmail(text);
-            setNo(null);
-          }}
-          problem={field === 'email' ? no?.text : tried && !address ? t('account.field.emailWrong') : undefined}
-          onSubmit={() => second.current?.focus()}
-        />
-        <PasswordField
-          ref={second}
-          kind="new"
-          value={password}
-          onChange={(text) => {
-            setPassword(text);
-            if (field === 'password') setNo(null);
-          }}
-          problem={
-            field === 'password'
-              ? no?.text
-              : tried && missing > 0
+      <Leaf
+        key="address"
+        {...frame}
+        {...(low ? {} : { icon: 'handshake' as const })}
+        heading={t('account.register.addressTitle')}
+        footer={forward(right)}
+      >
+        {words && !field ? <Note icon="sign-careful" text={words} important /> : null}
+        <Paper>
+          <AddressField
+            value={email}
+            onChange={(text) => {
+              setEmail(text);
+              setNo(null);
+            }}
+            problem={field === 'email' ? words : tried && !address ? t('account.field.emailWrong') : undefined}
+            onSubmit={() => second.current?.focus()}
+          />
+          <PasswordField
+            ref={second}
+            kind="new"
+            value={password}
+            onChange={(text) => {
+              setPassword(text);
+              if (field === 'password') setNo(null);
+            }}
+            problem={
+              field === 'password'
+                ? words
+                : tried && missing > 0
+                  ? t('account.field.passwordShort', { count: missing })
+                  : undefined
+            }
+            // while somebody types, the same words are news and no complaint
+            hint={
+              password.length > 0 && missing > 0
                 ? t('account.field.passwordShort', { count: missing })
-                : undefined
-          }
-          // while somebody types, the same words are news and no complaint
-          hint={
-            password.length > 0 && missing > 0
-              ? t('account.field.passwordShort', { count: missing })
-              : t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })
-          }
-          onSubmit={() => next(right)}
-        />
+                : t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })
+            }
+            onSubmit={() => next(right)}
+          />
+        </Paper>
       </Leaf>
     );
   }

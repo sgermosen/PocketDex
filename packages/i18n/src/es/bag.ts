@@ -50,7 +50,7 @@ export const bag = {
   },
   key: {
     title: '¿Abrimos la puerta?',
-    text: 'La abre como si hubieras caminado {distance}. Esos metros no cuentan para nada más.',
+    text: 'La puerta se abre como si hubieras caminado {distance}. Esos metros no cuentan en ningún otro lugar.',
   },
   empty: {
     title: 'Todavía vacía',

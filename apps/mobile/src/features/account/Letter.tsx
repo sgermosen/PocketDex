@@ -13,7 +13,7 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
   const inFront = useInFront();
   const email = useSession((s) => s.email);
   const [busy, setBusy] = useState<'look' | 'send' | null>(null);
-  const [note, setNote] = useState<{ good: boolean; text: string } | null>(null);
+  const [note, setNote] = useState<'sent' | 'notYet' | { error: unknown } | null>(null);
   const latest = useRef(t);
   latest.current = t;
 
@@ -35,23 +35,22 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
     });
   }, [inFront, look]);
 
-  async function attempt(what: 'look' | 'send', work: () => Promise<string | null>): Promise<void> {
+  async function attempt(what: 'look' | 'send', work: () => Promise<'sent' | 'notYet' | null>): Promise<void> {
     setBusy(what);
     setNote(null);
     try {
-      const text = await work();
-      if (text) setNote({ good: what === 'send', text });
+      setNote(await work());
     } catch (error) {
-      setNote({ good: false, text: problemText(t, error) });
+      setNote({ error });
     } finally {
       setBusy(null);
     }
   }
-  const opened = (): Promise<void> => attempt('look', async () => ((await look()) ? null : t('account.letter.notYet')));
+  const opened = (): Promise<void> => attempt('look', async () => ((await look()) ? null : 'notYet'));
   const again = (): Promise<void> =>
     attempt('send', async () => {
       await services.net.call('POST /v1/account/verification');
-      return t('account.letter.sent');
+      return 'sent';
     });
 
   return (
@@ -59,6 +58,7 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
       title={t('account.title')}
       back={back}
       icon="envelope"
+      middle
       heading={t('account.letter.title')}
       text={email ? t('account.letter.textTo', { email }) : t('account.letter.text')}
       footer={
@@ -74,7 +74,13 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
         />
       }
     >
-      {note ? <Note icon={note.good ? 'postman' : 'sign-info'} text={note.text} important /> : null}
+      {note ? (
+        <Note
+          icon={note === 'sent' ? 'postman' : 'sign-info'}
+          text={typeof note === 'string' ? t(`account.letter.${note}`) : problemText(t, note.error)}
+          important
+        />
+      ) : null}
       <Button
         label={t('account.letter.again')}
         icon="sign-mail"

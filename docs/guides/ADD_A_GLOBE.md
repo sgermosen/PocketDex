@@ -27,7 +27,8 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
 - `realm.stages`: 12, in the rhythm easy, easy, a bit harder, easy again. The fourth, the eighth and the last are special. Every stage needs a walking goal somewhere
   close to it: 2 km at most at one gate, 8 km at most for all twelve together. Goals wait: a family may take as many outings as it likes.
-- A stage that asks for new pages stands late, when almost everybody of the globe has been met and only Glow-Ups are left: ask for 4 or fewer, in the last globe for 2.
+- A stage that asks for new pages stands late, when almost everybody of the globe has been met and only Glow-Ups are left: ask for 4 or fewer, from
+  the sixth globe on for 2, and give it a second goal that every walk brings closer, like three to help.
 - Story: at most 6 bubbles per scene, at most 140 characters each.
 - `unlockAfter`: the globe before it.
 
@@ -51,7 +52,7 @@ npm run simulate                        # the judge, about a minute: all habits,
 npm run assets && npm run dev           # then walk through it in the harness
 ```
 
-Read the table of your globe from top to bottom. A stage that takes more than three outings, or a Cheer-Off that needs more than three or four tries, is a wall:
-make it smaller. All twelve stages together take 10 to 14 outings.
+Read the table of your globe from top to bottom. A stage that takes more than three outings, or a Cheer-Off that needs more than five tries, is a wall:
+make it smaller. All twelve stages together take 9 to 14 outings.
 
 A pack with the same name is built automatically and downloads while the family is at the last stage of the globe before.
