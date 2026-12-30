@@ -329,7 +329,7 @@ test('large letters, big buttons and calm pictures fit on the smallest phone as 
   await game.settled();
   const [walked, talked] = [await game.text('a pie').boundingBox(), await game.text('de paseo').boundingBox()];
   expect(talked!.y).toBeGreaterThan(walked!.y + 20);
-  await game.page.screenshot({ path: '.shots/parents/large-numbers.es.png' });
+  await game.photo('large-numbers.es');
 });
 
 test('a child that drums on everything ends on the globe, with the door locked', async ({ game }) => {

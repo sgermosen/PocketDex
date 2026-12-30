@@ -212,6 +212,15 @@ export class Game {
     await this.settled(also.length ? 700 : 300);
     expect(wrong, `picture "${name}"`).toEqual([]);
   }
+  /**
+   * One picture of this state exactly as it is, for whoever has turned the phone into something that `picture` does not know. It has to lie still:
+   * settled() comes first. It is laid out as a phone does it, too.
+   */
+  async photo(name: string, { fine = [] }: Pick<PictureOptions, 'fine'> = {}): Promise<void> {
+    mkdirSync(this.#folder, { recursive: true });
+    await this.page.screenshot({ path: join(this.#folder, `${name}.png`) });
+    await this.#unlike(name, fine);
+  }
   /** What a phone would lay out in another way is only written down as long as the list is not empty (T-271). */
   async #unlike(picture: string, fine: RegExp[]): Promise<void> {
     const all = await unlikeOnAPhone(this.page).catch((error: Error) => [`the tool gave up: ${error.message}`]);

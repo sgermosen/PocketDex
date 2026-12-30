@@ -346,14 +346,14 @@ test('a place that is not safe, without a network, on the smallest phone with la
   await game.settled();
   await largeLetters(game);
   await game.settled(300);
-  await game.page.screenshot({ path: '.shots/globe/not-here-large-letters.es.png' });
+  await game.photo('not-here-large-letters.es');
   await friend.click();
   await game.tap('Que nadie espere aquí');
   await expect(game.text('Listo, en este teléfono')).toBeVisible();
   await game.settled();
   await largeLetters(game);
   await game.settled(300);
-  await game.page.screenshot({ path: '.shots/globe/not-here-done-large-letters.es.png' });
+  await game.photo('not-here-done-large-letters.es');
   await expect(game.control('Volver al paseo')).toBeInViewport({ ratio: 1 });
   const { quiet, live } = await game.do((g) => {
     const { map, mode, sensors } = g.stores.world.getState();

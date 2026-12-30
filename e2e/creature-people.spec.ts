@@ -206,7 +206,7 @@ test('tired eyes: the largest letters, big buttons, calm, on a small phone', asy
     await game.settled();
     await largeLetters(game);
     await game.page.waitForTimeout(250);
-    await game.page.screenshot({ path: `.shots/creature-people/large-${name}.png` });
+    await game.photo(`large-${name}`);
     wrong.push(...(await complaints(game.page)).map((one) => `${name}: ${one}`));
   };
   await look('page');
@@ -361,7 +361,7 @@ test('somebody who has everything, and the longest names', async ({ game }) => {
   await game.picture('long-name', { also: ['small'] });
   await game.page.setViewportSize({ width: 375, height: 667 });
   await game.settled();
-  await game.page.screenshot({ path: '.shots/creature-people/middle-phone.png' });
+  await game.photo('middle-phone');
   await game.page.setViewportSize(SIZES.phone);
   await toy(game, 'glow-up').click();
   await game.at('glowUp');

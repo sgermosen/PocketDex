@@ -336,7 +336,7 @@ test('the clock strikes five while somebody is still thinking', async ({ game })
     await game.at('creature');
     await expect(game.text(lines[language])).toBeVisible();
     await game.page.waitForTimeout(600);
-    await game.page.screenshot({ path: `.shots/creature/too-late.${size}.${language}.png` });
+    await game.photo(`too-late.${size}.${language}`);
     expect((await friend(game, uid))!.speciesId).toBe(early);
     await expect(game.page.getByTestId('glow-up')).toHaveCount(0, { timeout: 20_000 });
     await game.do((g) => g.nav.reset('globe'));
@@ -425,7 +425,7 @@ test('sending somebody home: every reason to stay, then a kind goodbye', async (
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await game.tap(/^Mandarlo a casa/);
   await game.settled();
-  await game.page.screenshot({ path: '.shots/creature/goodbye-spanish.png' });
+  await game.photo('goodbye-spanish');
   await game.tap('Ahora no');
   await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await game.tap(/^Send home/);
@@ -481,7 +481,7 @@ test('large letters', async ({ game }) => {
   await game.settled();
   await largeLetters(game);
   await game.settled();
-  await game.page.screenshot({ path: '.shots/creature/large-letters.png' });
+  await game.photo('large-letters');
 });
 
 test.describe('with the 3D picture', () => {

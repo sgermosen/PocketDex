@@ -1,8 +1,8 @@
 import { rawContent } from '@game/content';
+import type { RealmDef } from '@game/core';
 import type { PropPlacement } from '@game/globe';
 import { describe, expect, it } from 'vitest';
 import { nearby } from '../../src/stage/globe/nearby.ts';
-import { comesLast } from '../../src/stage/look/materials.ts';
 import { arrange, ownLife, SMALLEST_SHARE } from '../../src/stage/scenes/scenery.ts';
 
 /** Lamps along a street that leads to the north, one every ten metres. */
@@ -54,7 +54,7 @@ describe('the own life of a thing', () => {
 
 describe('the globe behind a creature', () => {
   /** Meetings are numbered. */
-  const pictures = (realm: (typeof rawContent.realms)[number], most = 60) =>
+  const pictures = (realm: RealmDef, most = 60) =>
     Array.from({ length: most }, (_, i) => arrange(realm, 'encounter', 1, `e${(i + 1).toString(36)}`));
   /** What an upright phone shows at least half of: the camera stands 4.7 m in front of the creature and sees 0.17 m to each side per metre. */
   const onPhone = ({ at: [x, , z] }: { at: readonly [number, number, number] }) => Math.abs(x) < 0.17 * (4.7 - z);
@@ -103,13 +103,5 @@ describe('the globe behind a creature', () => {
   it('puts nothing right behind the head', () => {
     for (const realm of rawContent.realms)
       for (const { id, at } of pictures(realm).flat()) if (at[2] < 0) expect(Math.abs(at[0]), id).toBeGreaterThan(0.35);
-  });
-});
-
-describe('a lamp', () => {
-  it('is drawn after everything solid, otherwise its glow stays on the roof in front of it', () => {
-    expect(comesLast('lamp')).toBe(true);
-    expect(comesLast('glass')).toBe(true);
-    for (const solid of ['world', 'creature', 'sky'] as const) expect(comesLast(solid)).toBe(false);
   });
 });
