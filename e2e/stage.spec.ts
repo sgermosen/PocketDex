@@ -532,6 +532,27 @@ test.describe('the globe from outside', () => {
     await touch('gate');
   });
 
+  // for example on a new phone, when the friend comes from a later globe
+  test('a friend whose model has not come yet sleeps in the house, and lies in front of it as soon as it is there', async ({
+    game,
+  }) => {
+    test.setTimeout(180_000);
+    const packs = '**/v1/assets/**';
+    await game.page.route(packs, (route) => route.abort());
+    await alone(game);
+    await game.do((g) => {
+      g.quality('low');
+      g.give([{ type: 'creature', speciesId: 'readish' }]);
+    });
+    await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
+    const answers = async (): Promise<string[]> =>
+      (await game.do((g) => g.touchables())).map(({ tap }) => tap.on).sort();
+    expect(await answers()).toEqual(['gate', 'home']);
+    await game.page.unroute(packs);
+    await game.do((g) => g.services.assets.ensure('dreamlight-library'));
+    await expect.poll(answers, { timeout: 20_000 * PATIENCE }).toEqual(['creature', 'gate', 'home']);
+  });
+
   test('the globe stands there as large as before when the map of the family comes, whatever its size is', async ({
     game,
   }) => {
