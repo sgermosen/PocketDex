@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 09:22
+by: 2026-12-30-a
 needs: [T-071]
 files: [apps/mobile/package.json, package-lock.json, apps/mobile/plugins/unwanted-permissions.json, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/place-globe/CopyGlobe.tsx, e2e/place-globe.spec.ts, docs/legal/SAFETY_CONCEPT.md]
 verify: npm run typecheck -- mobile && node apps/mobile/scripts/check-privacy.mjs && npm run e2e -- place-globe
@@ -38,3 +40,6 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - [ ] A screenshot and the list of open apps of an Android phone show no code.
 - [ ] The finished app asks for no permission more than before (`tools/native-privacy.mjs`).
 - [ ] Every other page can be photographed as before.
+
+## Where it stands
+Just started.
