@@ -1,0 +1,49 @@
+---
+id: T-265
+title: Let a finger play the first day in the real Android app, exactly as it is installed
+phase: 2
+tier: opus
+size: M
+area: tools
+status: taken
+since: 2026-12-30 05:16
+by: 2026-12-30-a
+needs: [T-261]
+files: [tools/finger/Finger.java (new), tools/finger/hand.ts (new), tools/finger/legs.ts (new), tools/finger/play.ts (new), tools/finger/command.ts (new), tools/test/finger.test.ts (new), tools/parade.mjs, tools/look.mjs, .github/workflows/look.yml, AGENTS.md]
+verify: npx vitest run --project tools finger look
+parts: []
+---
+
+## Goal
+The browser tests touch every button, but in a browser. The parade (T-261) shows the scenes of the real app, but nobody touches anything: the app is told what to do. What no machine has tried yet is the thing that a family will do on its first day: install the app,
+touch the lantern, draw a ribbon with a finger, put two thumbs on the glass, walk with real steps, close the app and find everybody still there.
+
+After this task `npm run look -- finger` does exactly that with the app **without test controls**, as it is installed: real storage, real sound, real sensors, real questions of the system. It says where it got stuck, takes a picture of every step and lists everything
+that can be touched and has no name for a screen reader.
+
+## How it works
+- The last app of "Native apps" gets the JavaScript of this commit, like in the parade, but without `EXPO_PUBLIC_HARNESS`. So it is what a store would get, only signed by nobody
+- **Eyes and fingers:** `Finger.java` runs beside the app as the user of `adb shell`, like Google's `uiautomator`. That one waits until nothing on the screen moves, and in this game something always moves. Ours reads what a screen reader reads, whenever it is asked, and
+  puts as many fingers on the glass as it is told, each on its own line
+- **Legs:** the emulator has no step counter, like many tablets. The app counts with the accelerometer then (`services/shared/step-meter.ts`), and the console of the emulator can shake that: `sensor set acceleration x:y:z`
+- Everything is found by its `testID`, which React Native hands to Android as the name of the view. The words are never compared: the same play works in Spanish
+
+## Steps
+1. `Finger.java`: `look` answers with every node of every window, `draw <ms> <points> / <points>` moves one finger for each line. A tap is a line with one point.
+2. `hand.ts` starts it and offers `see`, `tap`, `draw`, `hold`; `legs.ts` walks. What can be said without a phone is a pure function with a test: where the middle of a button is, who has no name, how the acceleration of a step looks.
+3. `play.ts`: the attic, the first friend, the two thumbs, the walk, a meeting, the campfire, the tabs, the end of the app and its new start, Spanish.
+4. The job: the one of the parade, with another word. A line in `AGENTS.md`.
+5. Every fault that it finds becomes a repair or a task.
+
+## Easy to get wrong
+- The emulator draws 3D on the processor and translates every ARM instruction. Nothing here may depend on speed: wait for what has to appear, never for a time
+- At night the globe sleeps. The phone gets a time zone in which it is morning
+- No line in the log may name a position, and none does: the walk goes without a map
+
+## Done when
+- [ ] One command plays the first day in the real app, from the attic to the new start, and is green
+- [ ] Everything that can be touched on the way has a name for a screen reader
+- [ ] Of the steps that were walked the app has counted nearly all
+
+## Where it stands
+Just started.

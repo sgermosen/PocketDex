@@ -5,14 +5,14 @@
  *   npm run e2e -- everybody -g garden             one screen as all of them
  *   npm run e2e -- everybody -g "ears only"        one of them everywhere
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import { ALL_SCREENS, everywhere, front, openAs } from './support/everybody.ts';
 import { complaints, torn, unreachable } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 
 const SHOTS = join(root, '.shots/everybody');
@@ -37,6 +37,7 @@ async function goAs(
   before: () => Promise<unknown> = async () => {},
 ): Promise<void> {
   test.setTimeout(240_000);
+  mkdirSync(SHOTS, { recursive: true });
   await game.open(openAs(options));
   await before();
   const wrong: string[] = [];
@@ -63,3 +64,188 @@ for (const locale of ['en', 'es'] as const)
       },
     );
   });
+
+/** Two pictures with two seconds between them. What is not the same is named by what lies in the middle of the change. */
+async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
+  await game.page.waitForTimeout(2_000);
+  const second = await game.page.screenshot();
+  if (first.equals(second)) return [];
+  return game.page.evaluate(
+    async (pictures) => {
+      const [a, b] = (await Promise.all(
+        pictures.map(async (data) => {
+          const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+          const canvas = new OffscreenCanvas(picture.width, picture.height);
+          const pen = canvas.getContext('2d')!;
+          pen.drawImage(picture, 0, 0);
+          return pen.getImageData(0, 0, picture.width, picture.height);
+        }),
+      )) as [ImageData, ImageData];
+      let [left, top, right, bottom] = [a.width, a.height, -1, -1];
+      for (let i = 0; i < a.data.length; i += 4) {
+        const far = [0, 1, 2].some((c) => Math.abs(a.data[i + c]! - b.data[i + c]!) > 8);
+        if (!far) continue;
+        const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
+        [left, right] = [Math.min(left, x), Math.max(right, x)];
+        [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+      }
+      if (right < 0) return [];
+      const scale = a.width / innerWidth;
+      const at = document.elementFromPoint((left + right) / 2 / scale, (top + bottom) / 2 / scale);
+      const mark = at?.closest('[data-testid]')?.getAttribute('data-testid');
+      const [w, h] = [Math.round((right - left) / scale), Math.round((bottom - top) / scale)];
+      return [
+        `something moves (${w} x ${h} points at ${Math.round(left / scale)}, ${Math.round(top / scale)}) near "${mark}"`,
+      ];
+    },
+    [first.toString('base64'), second.toString('base64')],
+  );
+}
+for (const [who, asks] of [
+  ['the switch of the game', 'switch'],
+  ['the phone asks for less motion', 'phone'],
+] as const)
+  test(`calm, ${who}`, everyScreen, async ({ game }) => {
+    // the app asks the phone once, when it starts
+    if (asks === 'phone') await game.page.emulateMedia({ reducedMotion: 'reduce' });
+    await goAs(
+      game,
+      {},
+      async (screen) => {
+        await settled(game);
+        const first = await shoot(game, `calm-${asks}`, screen);
+        return whatMoves(game, first);
+      },
+      async () => {
+        if (asks === 'switch') await calm(game);
+      },
+    );
+  });
+
+test('one hand, the left, with big buttons', everyScreen, async ({ game }) => {
+  await goAs(
+    game,
+    { size: 'wide' },
+    async (screen) => {
+      const wrong: string[] = [];
+      for (const locale of ['en', 'es'] as const) {
+        await speak(game, locale);
+        await settled(game);
+        if (locale === 'es') await shoot(game, 'left', screen);
+        wrong.push(...(await complaints(game.page)), ...(await torn(front(game))));
+      }
+      return [...wrong, ...(await unreachable(front(game)))];
+    },
+    () =>
+      game.do((g) =>
+        g.stores.device.getState().change({ bigButtons: true, leftHanded: true, readAloud: true, calmMotion: true }),
+      ),
+  );
+});
+
+/** What a screen reader says, one line for each stop of the finger. */
+async function heard(game: Game): Promise<string> {
+  // a phone says "selected" also for a button. Browsers know another word for that
+  const chosen = (from: string, to: string) =>
+    front(game).evaluate(
+      (layer, [old, fresh]) => {
+        for (const one of layer.querySelectorAll(`[role=button][${old}=true]`)) {
+          one.setAttribute(fresh!, 'true');
+          one.removeAttribute(old!);
+        }
+      },
+      [from, to],
+    );
+  await chosen('aria-selected', 'aria-pressed');
+  const text = await front(game).ariaSnapshot();
+  await chosen('aria-pressed', 'aria-selected');
+  return text;
+}
+const CONTROL = /^\s*- '?(button|link|switch|checkbox|radio|tab|slider|menuitem|textbox)\b(?: "((?:[^"\\]|\\.)*)")?/;
+function hardToHear(text: string): string[] {
+  const lines = text.split('\n');
+  const wrong: string[] = [];
+  if (!lines.some((line) => /^\s*- '?heading "/.test(line))) wrong.push('nothing says where I am: there is no heading');
+  let before: string | undefined;
+  for (const line of lines) {
+    if (/^\s*- (img|image)\s*:?$/.test(line)) wrong.push('a picture without a name');
+    const control = CONTROL.exec(line);
+    if (!control) continue;
+    const [, role, name] = control;
+    if (!name) wrong.push(`a ${role} without a name`);
+    else if (name === before) wrong.push(`two controls in a row are called "${name}"`);
+    before = name;
+  }
+  return wrong;
+}
+test('ears only', everyScreen, async ({ game }) => {
+  await goAs(game, {}, async (screen) => {
+    const wrong: string[] = [];
+    for (const locale of ['en', 'es'] as const) {
+      await speak(game, locale);
+      await settled(game);
+      const text = await heard(game);
+      writeFileSync(join(SHOTS, `ears-${locale}.${screen}.txt`), text);
+      wrong.push(...hardToHear(text));
+    }
+    return wrong;
+  });
+});
+
+test('eyes without colours', everyScreen, async ({ game }) => {
+  const eyes = await game.page.context().newCDPSession(game.page);
+  await eyes.send('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' });
+  await goAs(game, {}, async (screen) => {
+    await settled(game);
+    await shoot(game, 'grey', screen);
+    return [];
+  });
+});
+
+test('a phone that is folded while they play', everyScreen, async ({ game }) => {
+  await goAs(
+    game,
+    { size: 'closed' },
+    async (screen) => {
+      const wrong: string[] = [];
+      const look = async (size: 'closed' | 'book' | 'square'): Promise<void> => {
+        await game.page.setViewportSize(SIZES[size]);
+        await settled(game);
+        await shoot(game, `fold-${size}`, screen);
+        wrong.push(...(await complaints(game.page)).map((what) => `${size}, ${what}`));
+      };
+      await look('closed');
+      const typed = await front(game).locator('input:visible').all();
+      for (const field of typed) if ((await field.inputValue()) === '') await field.fill('lantern');
+      const written = await front(game)
+        .locator('input')
+        .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value));
+      const place = await scrollTo(game, 0.6);
+      await look('book');
+      await look('square');
+      await game.page.setViewportSize(SIZES.closed);
+      await settled(game);
+      if ((await game.state()).screen !== screen) wrong.push(`afterwards "${(await game.state()).screen}" is open`);
+      const left = await front(game)
+        .locator('input')
+        .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value));
+      if (left.join() !== written.join())
+        wrong.push(`typed was "${written.join()}", and now there is "${left.join()}"`);
+      const now = await scrollTo(game);
+      if (Math.abs(now - place) > 60) wrong.push(`the list has jumped from ${place} to ${now}`);
+      return wrong;
+    },
+    () => calm(game),
+  );
+});
+/** Moves the longest list of the page to a share of its way, and says where it is. */
+const scrollTo = (game: Game, share?: number): Promise<number> =>
+  front(game).evaluate((layer, to) => {
+    const lists = [...layer.querySelectorAll<HTMLElement>('*')].filter(
+      (one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1,
+    );
+    const longest = lists.sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+    if (!longest) return 0;
+    if (to !== undefined) longest.scrollTop = (longest.scrollHeight - longest.clientHeight) * to;
+    return Math.round(longest.scrollTop);
+  }, share);

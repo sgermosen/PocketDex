@@ -6,7 +6,16 @@
  *   for (const screen of await screensOf(game)) { await enter(game, screen); await game.picture(screen); }
  */
 import { content } from '@game/content';
-import type { ApprovalInfo, FriendInfo, GiftInfo, OfferedCreature, RouteId, RouteReply, TradeInfo } from '@game/core';
+import type {
+  ApprovalInfo,
+  Creature,
+  FriendInfo,
+  GiftInfo,
+  OfferedCreature,
+  RouteId,
+  RouteReply,
+  TradeInfo,
+} from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { ScreenId, Screens } from '../../apps/mobile/src/contracts/nav.ts';
@@ -182,11 +191,21 @@ const FRIEND = { nickname: 'Whispering Marmalade', avatar: LOOKS[3]!, level: 15,
 async function furnish(game: Game): Promise<void> {
   await game.do(
     (g, { here, bag }) => {
-      g.run({ type: 'starter.choose', speciesId: here[0]! });
       // written, not given: gifts are announced with notes, and those would lie over the pictures
       g.stores.game.setState(({ player, content }) => {
-        const [first] = Object.values(player.creatures);
-        const creature = (speciesId: string) => ({ ...first!, uid: `${speciesId}-0`, speciesId, level: 24, love: 800 });
+        const creature = (speciesId: string): Creature => ({
+          uid: `${speciesId}-0`,
+          speciesId,
+          level: 24,
+          love: 800,
+          prismatic: false,
+          size: 'normal',
+          metAt: g.now() - 864e5,
+          metRealm: 'cozy-hollow',
+          origin: 'wild',
+          buddyMeters: 2_400,
+          sinceGlowUp: 2_400,
+        });
         const met = content.species.slice(0, 60).map(({ id }) => id);
         return {
           player: {
@@ -266,7 +285,7 @@ export async function everywhere(
     if (way.home !== 'new' && home === 'new') {
       await game.do(async (g) => {
         g.guest({ ageBand: 'kid' });
-        g.parent(true);
+        g.grownUp('yes');
         g.permit('camera', 'granted');
       });
       await furnish(game);

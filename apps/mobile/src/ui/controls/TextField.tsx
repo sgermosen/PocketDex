@@ -6,7 +6,7 @@ import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useTyping } from '../keyboard.ts';
 // a phone has another file for this, so the import has no ending
-import { useLarger } from '../text/letters';
+import { useLetters } from '../text/letters';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -49,7 +49,7 @@ export interface TextFieldProps
 export function TextField({ label, hint, problem, icon, end, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const id = useId();
-  const larger = useLarger(GROWS);
+  const { by } = useLetters(GROWS);
   const typing = useTyping();
   const field = useRef<ComponentRef<typeof View>>(null);
   const note = problem ?? hint;
@@ -81,7 +81,7 @@ export function TextField({ label, hint, problem, icon, end, ref, ...input }: Te
           onBlur={() => setFocused(false)}
           placeholderTextColor={colours.inkFaint}
           selectionColor={colours.navy}
-          style={[styles.input, NO_RING, { fontSize: LETTERS * larger }]}
+          style={[styles.input, NO_RING, { fontSize: LETTERS * by }]}
         />
         {end}
       </View>
