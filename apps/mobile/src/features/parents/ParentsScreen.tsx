@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useDevice, useGame, useSession } from '../../state/index.ts';
 import { Button, Icon, Page, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
@@ -17,6 +17,7 @@ const giveBack = (): void => useDevice.getState().closeParentArea();
  */
 export function ParentsScreen() {
   const t = useText();
+  const { fontScale } = useWindowDimensions();
   const session = useSession();
   const family = useFamily();
   const species = useGame((g) => g.content.species);
@@ -40,8 +41,9 @@ export function ParentsScreen() {
         <Button
           label={t('parents.giveBack')}
           icon="sign-check"
-          size="big"
           wide
+          // on one line it looks like a farewell, on two like a warning. Large letters may need both
+          lines={fontScale > 1.15 ? 2 : 1}
           feeling="close"
           onPress={giveBack}
           testID="parents-give-back"

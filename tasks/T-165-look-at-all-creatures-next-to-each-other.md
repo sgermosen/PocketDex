@@ -194,9 +194,12 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [ ] robstacle: See Cardbeep. They are one family, so change both together; it sulks, it is not evil.
 - [ ] boalero: Feathers, not coils: long loose loops hung over a hook, pink with plum tips. No heap.
 
-**Remarks of the lead about the redrawn ones** (30 December, sheets of the festivals, the harbour, the kitchen and the cosy globe; for whoever finishes this task, together with what the strangers say):
+**Remarks of the lead about the redrawn ones** (30 December, sheets of the festivals, the harbour, the kitchen, the cosy globe, the garden, the snow and the library; for whoever finishes this task, together with what the strangers say):
 - *kneezer:* the printed pea pod between the legs reads as a big mouth with green teeth. Put it higher and smaller, or on the side of the bag.
 - *scorchibald:* four long limbs make a knot in front of the slice, and at the size of a sticker nobody finds the pose. Shorter legs, standing or sitting on the rim of a toaster; scarf and scraped lines are lovely.
 - *crumplet:* looks like a cat in bandages. *allofuss:* one thumb looks broken. *bravelly:* lumpy legs.
 - *yawnder:* the rosy ring around the mouth is thick; a thinner lip makes it a yawn. The moon in it is the right idea.
-- Everything else on these four sheets: keep. Castlump, Chorustacean, Stayfish, Boogentle, Cinnamonk, Hushabye, Nothinoodle and Insomnibat are now among the best of the album.
+- *tentrum:* inside of the zip there is a second small mouth with teeth. Only the zip should be the mouth.
+- *mistacle:* the brown chin with nose, smile and scarf is a second little face under the glasses. Nose on the bridge, smile straight on the scarf or on the rim, and no chin.
+- *justaminnow:* one sees a small whale in a jar. The joke needs the waist of the hourglass: narrower in the middle, and a little sand below.
+- Everything else on these seven sheets: keep. Castlump, Chorustacean, Stayfish, Boogentle, Cinnamonk, Hushabye, Nothinoodle and Insomnibat are now among the best of the album.

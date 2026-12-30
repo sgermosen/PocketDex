@@ -1,0 +1,119 @@
+/**
+ * The app shows itself: one scene or screen after the other, and each of them waits for a picture. Nobody can reach into an app on an emulator the
+ * way the tests do in the browser, so what has to happen is part of the bundle. Only with EXPO_PUBLIC_HARNESS=1 and a list in EXPO_PUBLIC_PARADE.
+ * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
+ */
+import type { ScreenId, Screens } from '../contracts/nav.ts';
+import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
+import type { GameControls } from './controls.ts';
+
+type Step = (g: GameControls) => unknown;
+
+const FRIENDS = ['snoozle', 'plumpo', 'fortling', 'flaplet', 'mallowink', 'blockle', 'pillowallop', 'lampkin'];
+const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
+const keeper = (g: GameControls): KeeperLook => {
+  const { profile, wardrobe } = g.state().player;
+  return { avatar: profile.avatar, equipped: wardrobe.equipped };
+};
+const scene =
+  (wanted: StageScene): Step =>
+  (g) =>
+    g.scene(wanted);
+const screen =
+  <S extends ScreenId>(id: S, params?: Screens[S]): Step =>
+  ({ nav }) =>
+    (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
+
+async function goForAWalk(g: GameControls): Promise<void> {
+  if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
+  await g.move('steps');
+  g.scene({ kind: 'globe', view: 'follow' });
+  await g.walk(40, 20);
+}
+
+/** Small names, the same as in e2e/stage.spec.ts where the scene is the same: then both pictures can lie side by side. */
+export const PARADE: Record<string, Step> = {
+  'title-dark': scene({ kind: 'title', lit: false }),
+  'title-lit': scene({ kind: 'title', lit: true }),
+  'globe-asleep': scene({ kind: 'globe', view: 'follow' }),
+  'encounter-mist': scene({ kind: 'encounter', creature: friend('snoozle'), mist: 1, realm: 'cozy-hollow' }),
+  'encounter-clear': scene({ kind: 'encounter', creature: friend('snoozle'), mist: 0, realm: 'cozy-hollow' }),
+  'showcase-creature': scene({ kind: 'showcase', subject: { creature: friend('plumpo') }, realm: 'cozy-hollow' }),
+  'showcase-keeper': (g) => g.scene({ kind: 'showcase', subject: { keeper: keeper(g) } }),
+  match: scene({
+    kind: 'match',
+    realm: 'cozy-hollow',
+    own: [friend('snoozle'), friend('plumpo'), friend('fortling')],
+    ownActive: 0,
+    foe: friend('flaplet'),
+    resting: [],
+  }),
+  campfire: (g) => g.scene({ kind: 'campfire', friends: [friend('snoozle'), friend('plumpo')], keeper: keeper(g) }),
+  'glowup-glow': scene({ kind: 'glowup', from: friend('snoozle'), to: 'duvetta', step: 'glow' }),
+  'glowup-after': scene({ kind: 'glowup', from: friend('snoozle'), to: 'duvetta', step: 'after' }),
+  photo: (g) =>
+    g.scene({
+      kind: 'photo',
+      creatures: [friend('snoozle'), friend('plumpo'), friend('fortling')],
+      realm: 'cozy-hollow',
+      keeper: keeper(g),
+    }),
+  'globe-walk': goForAWalk,
+  'globe-overview': async (g) => {
+    await goForAWalk(g);
+    g.scene({ kind: 'globe', view: 'overview' });
+  },
+  'globe-evening': async (g) => {
+    await g.setTime('20:15');
+    await goForAWalk(g);
+  },
+  garden: async (g) => {
+    await g.setTime('15:00');
+    g.give(FRIENDS.map((speciesId) => ({ type: 'creature', speciesId })));
+    g.give([{ type: 'pot' }, { type: 'item', id: 'seed-small', qty: 1 }]);
+    const pot = g.state().player.pots.at(-1);
+    if (pot) g.run({ type: 'pot.plant', pot: pot.id, item: 'seed-small' });
+    g.scene({ kind: 'garden' });
+  },
+  'screen-globe': (g) => g.nav.reset('globe'),
+  'screen-album': screen('album'),
+  'screen-species': screen('species', { id: 'snoozle' }),
+  'screen-shop': screen('shop'),
+  'screen-saga': screen('saga'),
+  'screen-quests': screen('quests'),
+  'screen-photo': screen('photo'),
+  'screen-gallery': screen('gallery'),
+};
+
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const say = (words: string): void => console.log(`PARADE ${words}`);
+
+/** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
+const PATIENCE = 240_000;
+/** As long as somebody outside needs to take a picture. */
+const STILL = 7_000;
+
+export async function parade(g: GameControls, wanted: string): Promise<void> {
+  const chosen = Object.entries(PARADE).filter(([name]) => new RegExp(wanted).test(name));
+  while (!g.ready()) await pause(200);
+  g.guest({ ageBand: 'kid' });
+  g.sandbox(true);
+  g.quality('high');
+  await g.setTime('2026-05-30T15:00');
+  say(`begins ${chosen.map(([name]) => name).join(' ')}`);
+  for (const [name, step] of chosen) {
+    const start = Date.now();
+    try {
+      g.scene(null);
+      await step(g);
+      const ready = await g.stage(PATIENCE, 1);
+      if (!ready) say(`waits ${name} ${g.awaited().slice(0, 8).join(' ')}`);
+    } catch (error) {
+      say(`stumbles ${name} ${error instanceof Error ? error.message : String(error)}`);
+    }
+    await pause(1_500);
+    say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}`);
+    await pause(STILL);
+  }
+  say('ends');
+}
