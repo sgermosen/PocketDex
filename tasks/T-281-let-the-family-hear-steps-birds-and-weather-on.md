@@ -101,4 +101,12 @@ Played with exactly these lines in the exported app of my own port: "right besid
 - The ten sounds, measured in the built files (`apps/mobile/assets/sounds`): the loudness is what the recipes promise, no tone howls in wind, rain or snow, no band below 1000 Hz swells like a car, and every loop closes without a jump
 - Six of the seven browser tests were green at 16:21, the one about wheels was red by one step. The game is right: whoever gets up while the keeper still glides walks the rest. The test waits now until it has arrived
 - Done (16:28 UTC): the four lines of T-181 stand in `GlobeScreen.tsx`. Their lasting test is "the visitor is the newest wish" in `e2e/bag.spec.ts`: red before, green now. Nothing in it is left to chance: it takes a seed of the day with which somebody lives 74 m north of the start, touches that one on the map, and then calls a visitor out of the real bag
-- Next: attack the screen with `e2e/zz-T-281-*.spec.ts` (wild tapping, all eight globes by day and at night, missing sound files, the sofa, the quiet hours, large letters)
+- Attacked and held (16:32 to 16:48 UTC), with the players of the browser watched twenty times a second:
+  - three monkeys with 234 actions in a row (pages, tabs, rain, snow, sounds to zero and back, the app put away in the middle of a fade, a meeting, another globe, the edge, home and out again): never two loops, never one on another page, with the sounds off or while nobody looks, and at the end the right one is back with its full voice
+  - all eight globes by day and in the evening: every one has its own step, birds, crickets, snow as the table says
+  - all ten files missing: no error, no flood of requests, the walk goes on. From the sofa: 42 steps on 35 m. Without the permission to count steps: birds and no steps. The clock over the quiet hours and midnight, and a page that dies in the middle of a fade: silent until the first touch
+  - in the 3D picture: feet, a page above it, wheels and feet again in the middle of the way, the evening, the sleeping globe
+  - each of the ten sounds taken out of a copy of `walk-sound.ts`: the lists of `walk-sound.test.ts` miss it every time
+- By a simple model of the ear birds, crickets and wind come through the music in most seconds, steps nearly always. The files in the app are the built ones, and their gains, too
+- A question that lies on the globe ("Go home now?") is no page: the birds go on under it. That is right, the globe can still be seen
+- Next: read `npm run look -- globe bag outing` (sent 16:50 UTC, with everything repaired), delete `e2e/zz-T-281-*`, say `done`

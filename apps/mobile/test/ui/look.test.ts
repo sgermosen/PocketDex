@@ -3,6 +3,7 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { LookPart } from '../../src/ui/game/look.ts';
 import { LOOK_CHOICES, LOOK_PARTS, rollLook } from '../../src/ui/game/look.ts';
+import { keeperDrawing } from '../../src/ui/icons/keeper.ts';
 
 describe('the parts of a keeper', () => {
   it.each(['en', 'es'] as const)('every part and every choice has a name in %s', (language) => {
@@ -26,6 +27,13 @@ describe('the parts of a keeper', () => {
         part,
       ).toBe(true);
   });
+});
+
+it('somebody of the family with a newer app, in a colour that was mixed later, has a face here as well', () => {
+  for (const part of LOOK_PARTS.filter((one) => one !== 'color')) {
+    const person = { ...DEFAULT_AVATAR, [part]: 'of-tomorrow' };
+    expect(keeperDrawing(person), part).toEqual(keeperDrawing(DEFAULT_AVATAR));
+  }
 });
 
 describe('the dice', () => {

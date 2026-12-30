@@ -221,6 +221,15 @@ export const unreachable = (layer: Locator): Promise<string[]> =>
     return found;
   });
 
+/** What stands in a window that is too low for it, so that somebody has to pull to read it to its end. */
+export const lowWindows = (layer: Locator): Promise<string[]> =>
+  layer.evaluate((root) =>
+    [...root.querySelectorAll<HTMLElement>('*')]
+      .filter((one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY))
+      .filter((one) => one.checkVisibility({ visibilityProperty: true }) && one.scrollHeight > one.clientHeight + 1)
+      .map((one) => (one.textContent ?? '').slice(0, 80)),
+  );
+
 /** About so many letters of a line can be read without losing the place, and wider than so many points a button is a beam. */
 const LINE = { letters: 75, button: 600 };
 /** On a tablet: a line of text that is too long to be read, and a button that is as wide as the table. */

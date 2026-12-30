@@ -112,3 +112,5 @@ Decisions so far, each with its reason:
 19. In the room of the grown-ups the card *too old* stands before "sign in again", because signing in needs the newer app as well. It has a button, the quiet row is one line at the end. The report says "the numbers come with the newer Mirabrilla" and has no "try again", which would never help.
 20. `ageOf` with three answers became two questions, `isTooOld` and `newerThan`: nobody needed all three at once. An app that is out keeps the address of its store for ever, so `brand.json` has to be filled in **before** the first version goes out (T-003, and the release refuses an empty one: letter in T-173).
 21. `common.network.update` ("Please update to go on") is gone. Nobody used it, and it says the opposite of what the game does.
+
+**Seen from outside** (2026-12-29-a, 16:50 UTC, from T-106, while running `npm run check`): `npm run typecheck -- tools` is red since `GameDeps.app` and `HearDeps.ask` exist. Three places need them: `tools/load/phone.ts:78` and `:104`, and `tools/test/wrong-clock.test.ts:94`.

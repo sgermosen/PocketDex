@@ -235,7 +235,7 @@ Together, outside, and home again. The same things as in the [charter, E14](ENGA
 | ----------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | **Families in which a grown-up and a child play on the same day** | 60 %, later 80 %       | Admin console: _Played together_. Sees only families with more than one phone                  |
 | Outings that begin with two thumbs, a big one and a small one     | 60 %                   | Admin console: _Set out as two_. Sees families with one phone as well                          |
-| Kilometres per active family and week                             | 4 or more              | Admin console: kilometres divided by active families                                           |
+| Kilometres per active family and week                             | 4 or more              | Admin console: the line below _Kilometres walked_                                              |
 | Outings that end at the campfire                                  | 70 %                   | Admin console: _Ended at the campfire_                                                         |
 | Metres per screen minute                                          | Goes up                | Admin console: _Metres per screen minute_, compared with the four weeks before                 |
 | Kilometres in week 6, compared with week 2                        | Half or more           | Admin console: _Week 6 against week 2_                                                         |
@@ -247,6 +247,7 @@ Together, outside, and home again. The same things as in the [charter, E14](ENGA
 
 - **Week 6 takes patience.** Families that begin in one week can be seen 48 days after its Monday: those of 22 March on 9 May, six days before the launch.
 - **Many families share one phone?** Then _Played together_ is too low, and _Set out as two_ is the fairer one for the gate of 60 %.
+- **Every phone counts its own way.** Two who walk one kilometre together, each with a phone, are two kilometres.
 - **A forgotten walk ends when somebody opens the game again.** Those who never come back leave one open, so _Ended at the campfire_ is a little too good.
 
 **Never a goal:** minutes on the screen, log-ins, days in a row, money per child, number of downloads alone.

@@ -342,7 +342,9 @@ export const LOOK: Arguments = {
   spine: maybe.numbers('[from, to] heights between which the body bends; found by itself'),
   pose: maybe.data('resting position: {"head": [nod, turn, tilt], "armR": [x, y, z]}'),
   life: maybe.data('character of the motion'),
-  detail: maybe.number('1 = normal; the factory finds the finest that fits the budget'),
+  detail: maybe.number(
+    'the factory finds the finest that fits; 1 or less = no finer than this, more than 1 = so many times the usual triangles, only for the few things that people stand in front of, like wells',
+  ),
   yaw: maybe.number('turn in the portrait, -18 = normal'),
   portrait: maybe.data('another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"}'),
   height: maybe.number('height in metres, when rarity and stage give the wrong one'),

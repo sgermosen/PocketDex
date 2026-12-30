@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { askOnce, nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Button, ECLIPSE_SIGN, SPACE, Speaker, useText } from '../../ui/index.ts';
+import { useShort } from './short.ts';
 
 /** null = the family may set out now. Asked again with every change of the player and every time this comes into view. */
 export const useWhyNot = (): GameErrorCode | null =>
@@ -72,6 +73,7 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
   const no = covered ? 'eclipse' : refused === 'eclipse' ? null : refused;
   // in the quiet hours and after a full day the rules refuse it: then nobody fetches a grown-up for it
   const canBeLonger = useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.extend' }) === null);
+  const short = useShort();
   const more = async (): Promise<void> => {
     if (!(await askOnce())) return;
     const longer = useGame.getState().run({ type: 'outing.extend' });
@@ -90,7 +92,7 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
         icon="campfire"
         size="big"
         wide
-        lines={tight ? 1 : 2}
+        lines={tight || short ? 1 : 2}
         onPress={() => nav.push('campfire')}
         testID="sunset-campfire"
       />

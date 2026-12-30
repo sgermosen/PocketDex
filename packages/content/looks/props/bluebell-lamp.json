@@ -9,7 +9,7 @@
     {
       "id": "glowPuddle", "bone": "ground", "shape": "lathe", "at": [0.5, 0, 0.32], "stretch": [1, 0.85],
       "prof": [[0, 0], [0.36, 0, 0.01], [0.34, 0.018, 0.01], [0, 0.022]], "c": "y", "mat": "glow", "nu": 30,
-      "paint": [{ "p": "grad", "from": "#ffc04a", "to": "#fff2b8", "v": [0.45, 1] }]
+      "paint": [{ "p": "grad", "from": "#ffc04a", "to": "#fff2b8", "v": [0.45, 1] }], "loose": true
     },
     {
       "id": "cup", "shape": "lathe", "mat": "wood", "at": [-0.2, 0, 0],

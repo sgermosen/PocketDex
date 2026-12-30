@@ -104,4 +104,15 @@ describe('the number of triangles', () => {
     expect(one.triangles).toBeGreaterThan(BUDGET.creatures.triangles - 2000);
     expect(three.triangles).toBeLessThanOrEqual(BUDGET.creatures.triangles - 2000);
   });
+
+  it('is larger for a landmark, and nobody gets coarser because it asks for the usual ones', () => {
+    const usual = BUDGET.props.triangles;
+    const of = (detail?: number) => assembleWithin(look(beads, detail ? { detail } : {}), usual);
+    const [plain, landmark] = [of(), of(1.5)];
+    expect(plain.triangles).toBeLessThanOrEqual(usual);
+    expect(landmark.triangles).toBeGreaterThan(usual * 1.2);
+    expect(landmark.triangles).toBeLessThanOrEqual(usual * 1.5);
+    expect(landmark.quality).toBeGreaterThan(plain.quality);
+    expect(of(1).triangles).toBe(plain.triangles);
+  });
 });

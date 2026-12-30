@@ -86,6 +86,8 @@ apps/mobile/
 - **The engine never gets a file that lies inside of the Android package**, only an address that begins with `file://`
   (`stage/files/unpack.ts`). It copies a packed file to one fixed place each time while other threads read it, and two equal tulips in one
   moment end the app. Models go through `<Model>`, which takes care of that; no other place may use `Viro3DObject`.
+- **On a phone all sets share one light from all sides** (`stage/look/StudioLight.tsx`), and the next one waits until the engine has drawn with the last one. The engine of
+  Android frees the picture of a light as soon as another one is loaded, also when its drawing thread has not taken it yet, and then the app is gone (T-325).
 - **What shines is never transparent.** Halos, beams and rings are pictures that are black around their shape and are added to what is behind them
   (`spriteMaterial(…, 'shine')`). Android multiplies the colours of a transparent picture before the engine does it, and soft light gets thin and
   dark. What covers (`'cover'`) may be transparent and needs a hard edge.

@@ -10,28 +10,22 @@ import type { IconName } from '../../ui/index.ts';
 import { Icon, IconButton, Live, Portrait, SPACE, toSay, useText, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { roughly } from './around.ts';
-
-const LARGE = 1.2;
-/** Large letters on a low screen. Whoever is within reach is close enough: the line with the metres would push the button behind the tabs. */
-function useShort(): boolean {
-  const { height, fontScale } = useWindowDimensions();
-  return height < 620 && fontScale > LARGE;
-}
+import { LARGE_LETTERS, useShort } from './short.ts';
 
 interface LineProps {
   picture: (size: number) => React.ReactNode;
   title: string;
   text: string;
-  /** There is no room for the text: only an ear gets it. */
-  unseen?: boolean;
+  /** Where there is no room for all of the text. An ear gets all of it. null = the title is enough. */
+  shown?: string | null;
   /** One more thing within reach. */
   other?: React.ReactNode;
 }
-function Line({ picture, title, text, unseen = false, other }: LineProps) {
+function Line({ picture, title, text, shown = text, other }: LineProps) {
   const { width, fontScale } = useWindowDimensions();
   const small = width < 360;
   /** Not everything fits beside each other. The words come first: what the picture shows can be seen above, and on the big button. */
-  const tight = small || fontScale > LARGE;
+  const tight = small || fontScale > LARGE_LETTERS;
   return (
     <View style={styles.line}>
       {tight && other ? null : picture(small ? 64 : 72)}
@@ -40,13 +34,13 @@ function Line({ picture, title, text, unseen = false, other }: LineProps) {
         style={styles.words}
         accessible
         says={toSay(title, text)}
-        {...(unseen ? { accessibilityLabel: toSay(title, text) } : {})}
+        {...(shown === text ? {} : { accessibilityLabel: toSay(title, text) })}
       >
         {/* a name is one word and cannot go on in a second line: it gets smaller */}
         <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
           {title}
         </Words>
-        {unseen ? null : <Words kind="body">{text}</Words>}
+        {shown ? <Words kind="body">{shown}</Words> : null}
       </Live>
       {other}
     </View>
@@ -66,7 +60,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
   const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
   const { reach, metres, item } = close;
   const waiting = reach && !calm;
-  const unseen = useShort() && reach && !waiting && !no;
+  const short = useShort();
   const away =
     item.from.kind === 'personal'
       ? t('home.near.here')
@@ -90,7 +84,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
               ? away
               : `${away}. ${t('home.near.closer')}.`
       }
-      unseen={unseen}
+      {...(short && !waiting && !no ? { shown: reach ? null : away } : {})}
       // whoever still walks has one thing to do: stand still
       other={waiting ? null : other}
     />
@@ -111,7 +105,7 @@ export function WellLine({
   const away =
     item.at.kind === 'walkby' ? t('home.near.here') : t('home.near.away', { distance: t.distance(roughly(metres)) });
   const { restsUntil } = item;
-  const unseen = useShort() && reach && restsUntil === undefined && !no;
+  const short = useShort();
   return (
     <Line
       picture={(size) => <Icon name="stage-well" size={size} />}
@@ -125,7 +119,7 @@ export function WellLine({
               ? away
               : `${away}. ${t('home.near.closer')}.`
       }
-      unseen={unseen}
+      {...(short && restsUntil === undefined && !no ? { shown: reach ? null : away } : {})}
       other={other}
     />
   );

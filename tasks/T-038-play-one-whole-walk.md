@@ -109,7 +109,9 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - *Decision:* a note that is cut off by a meeting or the campfire before anybody could read it comes again afterwards; that is meant (`ui/shell/toasts.ts`). Before the test enters such a screen it waits until all notes are read, otherwise `lookBack` finds one of them twice
 
 Test 5 is complete and green (16:45 UTC, with the repair of *hands* for the pictures that fade out): satellites, a meeting in a tunnel, somebody who waits at a place of the globe, *Is a place here not safe?*, the campfire, the app closed and opened, and the server knows the same metres
-and the same friend. Very next step: test 2, the grown-up alone in Spanish, with pictures of every screen.
+and the same friend. Test 2 (the grown-up alone, in Spanish) is being written.
+*Mine to repair, found while writing it* (`features/globe/GlobeScreen.tsx` and `around.ts`, small edits): whoever has wandered off and is no friend yet stands on the card of the globe in its **true colours and with its name**, before the family has ever seen them; and when the 150 metres
+are over, somebody else who has just come along may stand nearer, so that *Say hello* belongs to a stranger and costs Light.
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds

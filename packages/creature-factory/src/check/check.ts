@@ -1,4 +1,4 @@
-import { Assembly, assembleWithin, type Piece } from '../assemble.ts';
+import { Assembly, assembleWithin, type Piece, trianglesFor } from '../assemble.ts';
 import { planFaces } from '../bake/face.ts';
 import { BUDGET } from '../budget.ts';
 import { inherit } from '../look/inherit.ts';
@@ -100,7 +100,7 @@ function limits(assembly: Assembly, kind: Kind): Problem[] {
   const problems: Problem[] = [];
   // a grid of half the detail has about a quarter to a third of the triangles
   const full = assembly.triangles / SKETCH ** 1.7;
-  const wanted = BUDGET[kind].triangles;
+  const wanted = trianglesFor(assembly.look, BUDGET[kind].triangles);
   if (full > wanted * 6) {
     problems.push(error(`far too many parts: about ${Math.round(full / 1000)},000 triangles instead of ${wanted}`));
   }
@@ -150,7 +150,7 @@ function finished(
   const plan = planFaces(assembly, color);
   const cost = costOf(assembly, plan, kind);
   const nature = { alive: kind === 'creatures', mood, trick };
-  return { problems: [...tooMuch(cost, kind), ...moving(assembly, plan.features, nature)], cost };
+  return { problems: [...tooMuch(cost), ...moving(assembly, plan.features, nature)], cost };
 }
 
 const hueDistance = (a: Rgb, b: Rgb): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

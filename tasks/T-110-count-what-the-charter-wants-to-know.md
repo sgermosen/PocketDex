@@ -72,7 +72,7 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 
 ## Where it stands
 **Works** (16:55 UTC, 30 December): everything that the steps ask for.
-- **Core and server:** the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql` (on GitHub, so it is never changed any more), the day book, both jobs, `AdminNumbers`. Tests: `console/charter.test.ts` (11), `console/numbers.test.ts` (9), `play/sync.test.ts`, `jobs.test.ts`.
+- **Core and server:** the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql` (on GitHub, so it is never changed any more), the day book, both jobs, `AdminNumbers`. Tests: `console/charter.test.ts` (11), `console/numbers.test.ts` (11), `play/sync.test.ts`, `jobs.test.ts`.
 - **The page**, in small files in `apps/admin/src/pages/overview/`: the first row `charter.tsx`, `tiles.tsx`, nine charts that share `column-card.tsx`, `outings.tsx`, `together.tsx`, `since-the-start.tsx`. Tests: `overview.test.ts` and `charts.test.ts`. Looked at at 1440, 1024, 768 and 390 points, light and dark, for 7, 30 and 90 days, with many families, with few, with too few and on the first day.
 - **Texts:** DATA_MAP D and H, both privacy notices, STORE_FORMS, MARKETING 11, ENGAGEMENT E14, ROADMAP, ARCHITECTURE, README of the server. Letters to T-106 (what we keep of a day, and for how long) and to T-087 (the crowd needs days of play) are in their files.
 
@@ -93,7 +93,9 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 - **`playedTogetherShare` is `null`, too, with fewer than five families that played.** It is one of the four numbers of E14, and "0 %" of one family is a number about this family. T-086 said 0 when nobody played.
 - **The older numbers of the route obey the same rule.** T-086 wrote "no number about one family on this page" and the leader "no number may ever be about one person", but with 8 families in wave 1 the page would say "Today so far: 1 family, 2.4 km, 3 Brumigos helped". So everything that says what people DID on a day is `null` when only one to four families were out, and what has been done since
   the start is `null` until five were out on one and the same day. How many they are, how many are new and the money stay: the first says why the rest is missing, the last is in the books (DATA_MAP: every role sees the sum of money).
-- **"Since the start" waits for a day on which five were out** (`max(active_families)`), and not for five families that exist: five accounts of which one walks would be a number about that one.
+- **"Since the start" adds up only the days about which the page speaks**, also for the creatures and how rare they are, and says how many days are missing. With all days in it, whoever compares two evenings would know what the only family of that day did, and in wave 1 we know these families by name.
+- **`kilometresPerFamily` is new beside the contract above.** MARKETING 11, the gate of wave 4, asks for the kilometres of an active family in a week, and "kilometres divided by active families" never gave them: a family that goes out twice a week looked three times better than it is. The sums of the days cannot know whether the families of two days are the same, so it comes from `player_days`:
+  the last seven full days, all people of a family together. It stands below the title of *Kilometres walked*.
 - So the tile *Walked* is the average of a day and no sum any more, and in the 90 days every column of every card is the average of a day in this week. A sum with days missing in it would be wrong, and the number of the card and its columns have the same size now.
 - Averages under ten keep one digit: one new family in nine days is "0.1 a day". "0" would say that nobody came.
 - A share is good as soon as it READS like the goal: 59.6 % is written as 60 %, and "60 %, not yet: good is 60 % or more" would look like a mistake of the page.
@@ -104,4 +106,5 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 
 **Known limits**
 - Whoever never opens the game again has never ended the last walk, so that one is missing in "ended at the campfire". One per player at most.
-- The rule about small groups is a rule of the page and of its route. The table `metrics_days` keeps a day with one family as well, for ever (DATA_MAP says so, and T-106 has the question for the lawyer). And whoever writes down "since the start" every evening can subtract: on a day with one family the difference is what this family did.
+- The rule about small groups is a rule of the page and of its route. The table `metrics_days` keeps a day with one family as well, for ever (DATA_MAP says so, and T-106 has the question for the lawyer).
+- Whoever looks twice at the same day sees what has come in between. When that was one late family, it is what this family did, but nowhere stands which one it was.

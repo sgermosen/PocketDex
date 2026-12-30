@@ -1,29 +1,138 @@
 /**
  * Two more afternoons, both of grown-ups. How a walk is played with fingers stands in support/whole-walk.ts, and how letters are read in support/leaks.ts.
  */
-import type { AtlasPack } from '@game/core';
+import { content } from '@game/content';
+import type { AtlasPack, PersonalSpawn, SpeciesId } from '@game/core';
+import { BALANCE, DAY, effectOn, execute } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { encodeShare, packsFor } from '@game/globe';
 import { signUp } from './support/family.ts';
-import type { Game } from './support/game.ts';
+import type { Game, Size } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import type { Letter } from './support/leaks.ts';
 import { commandsIn, placesIn, readLetters, squareOf } from './support/leaks.ts';
 import { urls } from './support/ports.mjs';
+import { englishOn } from './support/tongue.ts';
 import {
   afterAllNotes,
+  become,
+  choose,
+  comfortTheFirst,
   everythingIsTold,
+  hearTheStory,
+  known,
   lookBack,
   meet,
   noCountdown,
   part,
+  playerOf,
   remember,
   sayHello,
   tellTheDay,
   toTheFire,
+  toTheHandshake,
+  turnTheFirstPage,
   twoThumbs,
+  wake,
+  walkAlone,
   walkToSomebody,
 } from './support/whole-walk.ts';
+
+/**
+ * Who comes along is luck, and what lies on the table, too. This one comes for certain, by itself and for as much Light as everybody of its kind,
+ * and among its first charms is one that it does not like.
+ */
+async function comesAlong(game: Game, who: SpeciesId): Promise<void> {
+  const { player, now, tz } = await game.do((g) => ({ ...g.state(), now: g.now(), tz: g.services.clock.tz() }));
+  const spawn = (id: string): PersonalSpawn => ({
+    ...{ id, speciesId: who, kind: 'walkby', ring: 0, prismatic: false, size: 'normal', placeSeed: 7 },
+    ...{ bornAt: now, expiresAt: now + DAY },
+  });
+  const grumblesAtFirst = (id: string): boolean => {
+    const hello = { type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' } as const;
+    const met = execute({ ...player, personal: [spawn(id)] }, hello, { now, tz, content });
+    if (!met.ok) throw new Error(met.message);
+    return met.state.encounter!.charms.some((charm) => effectOn(charm, known(who)) === 'prickly');
+  };
+  let number = 36 ** 4;
+  while (!grumblesAtFirst(`p${number.toString(36)}`)) number++;
+  await game.do((g, [species, id]) => g.call(species, { id }), [who, `p${number.toString(36)}`] as const);
+}
+
+test('a grown-up alone, in Spanish: somebody needs a little walk, and the second hello is free', async ({ game }) => {
+  test.slow();
+  const memory = await remember(game);
+  const look = async (name: string, also: Size[] = []) => {
+    expect(await englishOn(game), `still English: ${name}`).toEqual([]);
+    await game.picture(`alone-${name}`, { languages: ['es'], also });
+  };
+  const ALL: Size[] = ['small', 'tablet'];
+  await game.open({ as: 'new' });
+  await part(game, 'welcome-language').click();
+  await game.tap('Español');
+  await wake(game);
+  await look('01-who-plays');
+  await become(game, 'adult');
+  await hearTheStory(game);
+  await look('02-friends');
+  await choose(game, 'snoozle');
+  await comfortTheFirst(game, 'snoozle');
+  await look('03-first-page');
+  await turnTheFirstPage(game);
+  await look('04-door');
+  await toTheHandshake(game);
+  await look('05-handshake', ALL);
+  await walkAlone(game);
+  await look('06-globe', ALL);
+
+  // from a grown-up only somebody rare can wander off
+  const who: SpeciesId = 'hugworn';
+  const price = BALANCE.light.cost[known(who).rarity];
+  await comesAlong(game, who);
+  const hello = part(game, 'say-hello');
+  await expect(hello).toHaveAttribute('aria-label', new RegExp(`${price}`));
+  await look('07-somebody', ALL);
+  const light = async () => (await playerOf(game)).light.current;
+  const before = await light();
+  const first = await meet(game, {
+    guess: 'wrong',
+    charms: ['prickly', 'plain'],
+    look: async (phase) => {
+      if (phase === 'meet') expect(await light()).toBe(before - price);
+      if (phase === 'answer') expect(await englishOn(game)).toEqual([]);
+      else await look(`08-${phase}`, phase === 'walk' ? ALL : []);
+    },
+  });
+  expect(first).toMatchObject({ who, slipped: true, effects: ['prickly', 'plain', 'plain'] });
+  await everythingIsTold(memory, first.news);
+  await afterAllNotes(game);
+  await look('09-it-waits', ALL);
+
+  await game.do((g, metres) => g.walk(metres, 45), BALANCE.spawn.trailM + 5);
+  await expect(part(game, 'trail')).toHaveCount(0);
+  await expect(hello).toBeEnabled();
+  await afterAllNotes(game);
+  await look('10-there-it-is', ALL);
+  await expect(hello).toHaveAttribute('aria-label', /^\D+$/);
+  const again = await light();
+  const second = await meet(game, {
+    look: async (phase) => {
+      if (phase === 'meet') expect(await light(), 'whoever comes back is greeted for nothing').toBe(again);
+      if (phase === 'answer') expect(await englishOn(game)).toEqual([]);
+      else await look(`11-${phase}`, phase === 'card' ? ALL : []);
+    },
+  });
+  expect(second, 'what was cleared stays cleared').toMatchObject({ who, slipped: false, effects: ['soft'] });
+  await everythingIsTold(memory, second.news);
+  await noCountdown(game);
+  await afterAllNotes(game);
+  await look('12-globe-again');
+  await toTheFire(game);
+  await tellTheDay(game, { talks: true, look: (card) => look(`13-campfire-${card}`, ALL) });
+  await look('14-asleep', ALL);
+  await memory.reopen();
+  await lookBack(game, memory, { friends: 2 });
+});
 
 /** An invented place in the middle of an ocean. */
 const SOMEWHERE: PlacedGlobe = {

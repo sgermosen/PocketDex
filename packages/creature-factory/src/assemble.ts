@@ -471,13 +471,17 @@ interface RowSpec extends CopySpec {
 /** Simple figures may be finer than normal. */
 const RICH = 1.4;
 
+/** What a body may cost: more for the few things that people stand in front of, less for each further face. */
+export const trianglesFor = ({ detail = 1, faces = [] }: Look, usual: number): number =>
+  Math.round(usual * Math.max(1, detail)) - TRIANGLES_OF_A_FACE * faces.length;
+
 /**
  * Writers never count triangles: a busy design is simply built a little coarser until it fits. The search is
  * a handful of cheap geometry builds.
  */
 export function assembleWithin(look: Look, wanted: number): Assembly {
-  const budget = wanted - TRIANGLES_OF_A_FACE * (look.faces?.length ?? 0);
-  let quality = look.detail ?? RICH;
+  const budget = trianglesFor(look, wanted);
+  let quality = Math.min(look.detail ?? RICH, RICH);
   let fits: Assembly | undefined;
   let over: Assembly | undefined;
   for (let i = 0; i < 6; i++) {

@@ -38,12 +38,13 @@ Four small things that the second look at the other phones (T-061) found in room
 ## Done when
 - [x] A parent without the password deletes a child and the account in a browser test, with the letter in between
 - [x] No row and no card says a name twice (`g.heard()` or the ear texts in `.shots/everybody`)
-- [ ] The verify command is green
+- [x] The verify command is green
 
 ## Where it stands
-2026-12-30, 16:31 UTC, by 2026-12-29-a.
+2026-12-30, 16:50 UTC, by 2026-12-29-a.
 
-**Works**, all four steps. The whole files `account`, `parents` and `pairing` are green on a machine of GitHub (51 tests, 16:20 UTC), the unit tests as well, and all pictures of the pages that were touched were looked at in both languages and on three sizes:
+**Works**, all four steps. The whole files `account`, `parents`, `pairing` and `play-on` are green on a machine of GitHub (`account` and `play-on` with the last change, 16:49 UTC), the unit tests as well. The pictures of all pages that were touched were looked at in both languages and on
+three sizes, the login also in the real Android app (`.shots/phone/screen-login.png`):
 - Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen`, in the question about the age (`safety/Age.tsx`) and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).
 - Step 3: the envelope stands beside *A new letter is on its way*.
 - Step 4: T-278 has made `useReader` in `ui/reader.ts`, and three of the four places took it. `PhotoScreen.tsx` was the last one.

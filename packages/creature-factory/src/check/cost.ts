@@ -1,4 +1,4 @@
-import type { Assembly } from '../assemble.ts';
+import { type Assembly, trianglesFor } from '../assemble.ts';
 import type { Airbrush } from '../bake/airbrush.ts';
 import { sharpnessOf } from '../bake/cells.ts';
 import type { Feature } from '../bake/face.ts';
@@ -14,6 +14,8 @@ export interface Cost {
   detail: number;
   /** With all expressions. */
   triangles: number;
+  /** What the body alone may have. */
+  budget: number;
   /** The parts that take most of them. */
   most: [name: string, triangles: number][];
   /** 1 = every pattern is as sharp as it should be. */
@@ -45,6 +47,7 @@ export function costOf(
   return {
     detail: assembly.quality,
     triangles: assembly.triangles + faces * (kind === 'creatures' ? EXPRESSIONS.length : 1),
+    budget: trianglesFor(assembly.look, BUDGET[kind].triangles),
     most: [...by].sort((a, b) => b[1] - a[1]).slice(0, NAMED),
     sharp,
     largest: [...new Set(largest.map(nameOf))].slice(0, NAMED),
@@ -61,7 +64,7 @@ export const describeCost = ({ detail, triangles, most, sharp }: Cost): string =
     ...(sharp < 1 ? [`patterns ${percent(sharp)} sharp`] : []),
   ].join('; ');
 
-export function tooMuch({ detail, triangles, most, sharp, largest }: Cost, kind: Kind): Problem[] {
+export function tooMuch({ detail, triangles, budget, most, sharp, largest }: Cost): Problem[] {
   const problems: Problem[] = [];
   if (triangles > MOST_TRIANGLES) {
     problems.push(error(`${triangles} triangles: ${MOST_TRIANGLES} is the limit, faces included`));
@@ -69,7 +72,7 @@ export function tooMuch({ detail, triangles, most, sharp, largest }: Cost, kind:
     problems.push(
       warning(
         `so many parts that all are built at ${percent(detail)} of their detail`,
-        ` to fit into ${BUDGET[kind].triangles} triangles; most of them are in ${list(most.map(([name]) => name))}`,
+        ` to fit into ${budget} triangles; most of them are in ${list(most.map(([name]) => name))}`,
       ),
     );
   }

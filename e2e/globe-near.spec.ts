@@ -1,6 +1,7 @@
 /** Somebody and a well at the same time: two pictures, two buttons and a sentence share the narrowest line of the game. */
 
 import { largeLetters } from './support/evening.ts';
+import { lowWindows } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
@@ -28,13 +29,6 @@ test('large letters on the smallest phone: no line ends under the edge of the pa
   });
   await onlyWhoWasCalled(game);
   await expect(game.control(/^Say hello/)).toBeEnabled();
-  const underTheEdge = () =>
-    game.page.getByTestId('screen-globe').evaluate((screen) =>
-      [...screen.querySelectorAll<HTMLElement>('*')]
-        .filter((one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY))
-        .filter((one) => one.scrollHeight > one.clientHeight + 1)
-        .map((one) => one.textContent),
-    );
   for (const [locale, title, way] of [
     ['en', 'Somebody is there', 'right beside you'],
     ['es', 'Hay alguien ahí', 'a tu lado'],
@@ -42,7 +36,7 @@ test('large letters on the smallest phone: no line ends under the edge of the pa
     await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
     await expect(game.text(title)).toBeVisible();
     await game.settled();
-    expect(await underTheEdge()).toEqual([]);
+    expect(await lowWindows(game.page.getByTestId('screen-globe'))).toEqual([]);
     await expect(game.page.getByLabel(new RegExp(`${title}.*${way}`))).toBeVisible();
   }
   await game.picture('large-letters');

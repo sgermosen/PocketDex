@@ -2,6 +2,7 @@
  * One afternoon from the first touch to "Good night, phone", as families live it. Everything is done with fingers: only feet and time come from
  * outside. How it is done stands in support/whole-walk.ts, and what is true at the end of every walk as well.
  */
+import { lowWindows } from './support/friendly.ts';
 import { expect, test } from './support/game.ts';
 import {
   afterAllNotes,
@@ -104,6 +105,7 @@ test('calm, with big buttons, for the left hand and in large letters', async ({ 
     // a note goes by itself, and as long as it is there it lies over something
     await afterAllNotes(game);
     await everythingInReach(game);
+    if ((await game.state()).screen === 'globe') expect(await lowWindows(part(game, 'screen-globe'))).toEqual([]);
     await game.picture(`calm-${name}`);
   };
   await look('01-asleep');
