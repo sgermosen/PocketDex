@@ -67,6 +67,8 @@ function here(command, args) {
   const { status } = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit' });
   console.log('LOOK ENDS');
   const folder = join(ROOT, SHOTS);
+  // a test may have nothing to show
+  mkdirSync(folder, { recursive: true });
   const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => /\.(png|txt)$/.test(name));
   for (const name of all.sort()) console.log(asText(name, readFileSync(join(folder, name))));
   return status ?? 1;
