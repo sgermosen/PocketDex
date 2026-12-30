@@ -13,7 +13,10 @@ export interface SunsetWashProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** The light of the globe turns golden and then blue when an outing comes to its end. No clock, no countdown. */
+/**
+ * The light of the globe turns golden and then blue when an outing comes to its end. No clock, no countdown. The gold is thin: the 3D picture has
+ * an evening light of its own, and under more of it snow looks like sand.
+ */
 export function SunsetWash({ amount, style }: SunsetWashProps) {
   const now = useSharedValue(amount);
   useEffect(() => {
@@ -80,7 +83,7 @@ export function PageShine({ run, delay = 0, onDone, round = 0 }: PageShineProps)
 const styles = StyleSheet.create({
   gold: {
     backgroundImage:
-      'linear-gradient(180deg, rgba(255,116,96,0.34) 0%, rgba(255,176,66,0.42) 48%, rgba(255,140,48,0.30) 100%)',
+      'linear-gradient(180deg, rgba(255,116,96,0.20) 0%, rgba(255,176,66,0.16) 48%, rgba(255,140,48,0.14) 100%)',
   },
   night: {
     backgroundImage:

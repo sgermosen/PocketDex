@@ -145,6 +145,9 @@ function meaning(typed: string, lookup: Lookup): [condition: string, value: stri
   return [`(${conditions.join(' OR ')})`, text];
 }
 
+/** One player or one family, and nobody else. */
+export const isWholeId = (typed: string): boolean => WHOLE_ID.test(typed.toLowerCase());
+
 export const findPlayers = ({ db, lookup }: Base, typed?: string, cursor?: string): Promise<Page<AdminPlayerRow>> =>
   page(db, { from: PLAYERS, only: typed ? meaning(typed, lookup) : undefined, cursor }, playerRow);
 

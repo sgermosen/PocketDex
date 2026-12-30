@@ -179,7 +179,7 @@ const AWAY_M = { far: 10, near: 6, onIt: 3 } as const;
 export const DANGERS: Readonly<Record<string, Readonly<{ far?: string; near?: string }>>> = {
   aerialway: { near: 'zip_line drag_lift t-bar j-bar platter rope_tow magic_carpet' },
   amenity: { near: 'parking_entrance hunting_stand' },
-  barrier: { near: 'retaining_wall city_wall ditch cattle_grid' },
+  barrier: { far: 'retaining_wall', near: 'city_wall ditch cattle_grid' },
   hazard: { far: 'cliff falling_rocks landslide rock_slide avalanche' },
   highway: { far: 'construction' },
   leisure: { near: 'slipway' },
@@ -205,7 +205,7 @@ export function dangerReach(tags: Tags): number {
   if (!isFar && !dangers.some(([key, { near }]) => near && oneOf(tags[key], near))) return 0;
   const height = isDrop(tags) ? metresIn(tags.height) : Number.NaN;
   if (height < DROP_HEIGHT_M.least) return 0;
-  return isFar || height >= DROP_HEIGHT_M.high ? AWAY_M.far : AWAY_M.near;
+  return (Number.isNaN(height) ? isFar : height >= DROP_HEIGHT_M.high) ? AWAY_M.far : AWAY_M.near;
 }
 
 const isYes = (value: string | undefined): boolean => Boolean(value) && value !== 'no';

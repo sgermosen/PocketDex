@@ -36,12 +36,15 @@ const PACK: AtlasPack = {
 
 let world: World;
 let asked: string[];
+/** What the map itself knows: a cliff, a bridge, steps. */
+let steep: AtlasPack['quiet'];
 beforeEach(async () => {
   asked = [];
+  steep = undefined;
   const atlas: AtlasService = {
     async pack(x, y) {
       asked.push(`${x}/${y}`);
-      return { ...PACK, id: `12/${x}/${y}`, origin: tileAt(x, y).origin };
+      return { ...PACK, id: `12/${x}/${y}`, origin: tileAt(x, y).origin, ...(steep ? { quiet: steep } : {}) };
     },
   };
   world = await startWorld({ adapters: { atlas } });
@@ -65,6 +68,14 @@ describe('quiet places on the map', () => {
     expect(marked.statusCode).toBe(200);
     expect(marked.headers.etag).not.toBe(plain.headers.etag);
     expect(marked.json()).toEqual({ ...PACK, quiet: [{ x: 3_000, y: 3_000, r: 80 }] });
+  });
+
+  it('come on top of the steep edges that the map knows, and take none of them away', async () => {
+    steep = [{ x: 10, y: 20, r: 14 }];
+    expect(await circles()).toEqual(steep);
+    later();
+    await world.services.quiet.add(nest(at(500, 600)));
+    expect(await circles()).toEqual([...steep, { x: 500, y: 600, r: 80 }]);
   });
 
   it('is new for a phone that had the map before, and gone again after it was taken back', async () => {

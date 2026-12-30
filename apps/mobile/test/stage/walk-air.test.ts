@@ -18,3 +18,13 @@ describe('the fog', () => {
     }
   });
 });
+
+describe('the light of the evening', () => {
+  const lightOn = (id: string): string =>
+    outdoors(rawContent.realms.find((r) => r.id === id)!.theme, 0, { id }).key.color;
+  it('is less golden where the ground is snow or ink, because gold on blue is sand', () => {
+    for (const cold of ['snowdrift-lane', 'dreamlight-library'])
+      for (const warm of ['cozy-hollow', 'puddle-harbor'])
+        expect(blueOverRed(lightOn(cold)), cold).toBeGreaterThan(blueOverRed(lightOn(warm)) + 30);
+  });
+});

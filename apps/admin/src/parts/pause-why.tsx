@@ -18,6 +18,7 @@ const OPTIONS: ReadonlyArray<Option<Choice>> = [
 const hintOf = (why: Choice, who: PausedWho): string => {
   if (why === '') return t.pauseHints.none;
   if (why === 'danger') return t.pauseHints.danger;
+  if (why === 'contact' && who !== 'family') return `${t.pauseHints.letter[who]} ${t.pauseHints.contactAlone}`;
   return why === 'takenOver' ? t.pauseHints.takenOver[who] : t.pauseHints.letter[who];
 };
 

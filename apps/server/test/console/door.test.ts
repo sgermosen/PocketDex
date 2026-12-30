@@ -52,7 +52,7 @@ describe('signing in', () => {
         expiresAt: world.clock.now() + 8 * HOUR,
       },
     });
-    expect((await use(world.phone(), good.body).call('GET /admin/api/players')).status).not.toBe(401);
+    expect((await use(world.phone(), good.body).call('GET /admin/api/me')).status).not.toBe(401);
     expect((await story(world, mia.id)).slice(-5)).toEqual([
       'login.failed code',
       'login.failed code',

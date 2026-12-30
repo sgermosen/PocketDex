@@ -182,6 +182,8 @@ async function riskQueue(browser, options) {
   await visitor.inspect();
   await inDialog(page).getByRole('button', { name: 'Pause the account' }).click();
   await visitor.sees('is paused.');
+  // the new list comes a moment after the note about it
+  await paused.nth(before[1]).waitFor();
   await visitor.settle();
   assert.equal(await cards.count(), before[0] - 2);
   assert.equal(await paused.count(), before[1] + 1);

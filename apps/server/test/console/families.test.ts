@@ -308,6 +308,45 @@ describe('one player', () => {
     });
   });
 
+  it('is not the only thing that is written down: leafing through the lists is, too, and has an end', async () => {
+    const eva = await colleague(world, 'support');
+    const { phone } = eva;
+    const parent = await world.parent();
+    const lines = async () =>
+      (await log(world, boss))
+        .filter((l) => l.actor === eva.email && l.action.startsWith('list.'))
+        .map((l) => [l.action, l.target, l.detail]);
+    // our own pages ask for one player or one family, once for every line that they show
+    for (const query of [parent.id, parent.id.toUpperCase()])
+      await phone.ok('GET /admin/api/players', { query: { query } });
+    expect(await lines()).toEqual([]);
+
+    await phone.ok('GET /admin/api/players');
+    await phone.ok('GET /admin/api/players', { query: { query: parent.email } });
+    await phone.ok('GET /admin/api/orders');
+    for (let i = 0; i < 3; i++) await phone.ok('GET /admin/api/risk');
+    // one line an hour for each list, and never what was typed
+    expect((await lines()).sort()).toEqual([
+      ['list.orders', 'orders', undefined],
+      ['list.players', 'players', undefined],
+      ['list.risk', 'risk', undefined],
+    ]);
+
+    // both lists share 150 pages an hour, however slowly somebody turns them
+    for (let i = 3; i < 150; i++) {
+      if (i % 50 === 0) world.clock.advance(60_000);
+      await phone.ok(i % 2 ? 'GET /admin/api/players' : 'GET /admin/api/orders');
+    }
+    for (const route of ['GET /admin/api/players', 'GET /admin/api/orders'] as const)
+      expect(await phone.call(route)).toMatchObject({ status: 429, error: 'slowDown' });
+    // whoever is helping somebody goes on
+    expect((await phone.ok('GET /admin/api/players', { query: { query: parent.id } })).rows).toHaveLength(1);
+    expect((await phone.call('GET /admin/api/risk')).status).toBe(200);
+    world.clock.advance(HOUR);
+    expect((await phone.call('GET /admin/api/players')).status).toBe(200);
+    expect(await lines()).toHaveLength(4);
+  });
+
   it('is in the log once, also when the second look comes before the first one is written down', async () => {
     const parent = await world.parent();
     const { audit } = world.services;

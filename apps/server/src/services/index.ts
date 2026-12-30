@@ -203,7 +203,7 @@ export function createServices(
     sealedColumns: [...SEALED_COLUMNS],
     audit,
     staff: new Staff({ base, attempts, background, audit }),
-    support: new Support({ base, live, players, settlement, audit, pauses }),
+    support: new Support({ base, live, players, settlement, audit, pauses, limiter }),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),

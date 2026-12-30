@@ -3,6 +3,7 @@ import { overpassQuery } from '../../src/atlas/osm/query.ts';
 import {
   BIG_ROADS,
   CLOSED_GROUND,
+  DANGERS,
   isClosedGround,
   isLockedGate,
   PATHS,
@@ -214,6 +215,16 @@ describe('the question for the server', () => {
               ],
             ),
       ),
+      ...Object.entries(DANGERS).flatMap(([key, { far, near }]) =>
+        [far, near].flatMap((words) =>
+          (words?.split(' ') ?? []).flatMap(
+            (word): Array<[string, string]> => [
+              [key, word],
+              [key, `other;${word}`],
+            ],
+          ),
+        ),
+      ),
       ['waterway', 'ditch'],
       ['natural', 'wetland'],
       ['natural', 'coastline'],
@@ -224,7 +235,8 @@ describe('the question for the server', () => {
       ['building', 'yes'],
     ];
     for (const [key, value] of wanted) expect(isAskedFor(key, value), `${key}=${value}`).toBe(true);
-    expect(isAskedFor('highway', 'construction')).toBe(false);
+    expect(isAskedFor('highway', 'proposed')).toBe(false);
+    expect(isAskedFor('piste:type', 'nordic')).toBe(false);
     expect(isAskedFor('landuse', 'residential')).toBe(false);
     expect(query).toContain('node["amenity"~"^(school|kindergarten|childcare)$"];');
     for (const key of ['access', 'foot', 'locked'])
