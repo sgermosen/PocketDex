@@ -45,6 +45,9 @@ async function lightsOn(game: Game): Promise<void> {
     g.quality('high');
   });
 }
+/** Nobody is in a hurry here: with three pixels per point a machine without a graphics card draws each of them for seconds. `longer` in seconds of the stage. */
+const everything = (game: Game, longer: number): Promise<void> => game.everythingOnStage({ longer, seconds: 150 });
+
 /** Somebody sits in the Mist. calm = it has got everything it needs, and only the ribbon is missing. */
 async function meet(game: Game, who: SpeciesId, { calm = false } = {}): Promise<void> {
   await game.do(
@@ -75,7 +78,7 @@ test('1 · born from a sock', async ({ game }) => {
   await meet(game, 'soxolo', { calm: true });
   await lightsOn(game);
   await expect(part(game, 'ribbon-glass')).toBeVisible();
-  await game.everythingOnStage();
+  await everything(game, 0.5);
   // the big button draws the ribbon by itself: a finger needs fifty steps, and each of them waits for a picture of the stage
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true }));
   await part(game, 'ribbon-hold-1').hover();
@@ -86,7 +89,7 @@ test('1 · born from a sock', async ({ game }) => {
   await stopTime(game);
   await game.do((g) => g.stores.device.getState().change({ bigButtons: false }));
   await closer(game, 1.4, 0.2);
-  await game.everythingOnStage({ longer: 2 });
+  await everything(game, 2);
   await shoot(game, 1, { pose: () => laugh(game) });
 });
 
@@ -148,7 +151,7 @@ test('2 · the globe', async ({ game }) => {
     { left: seedAt(AROUND.left), right: seedAt(AROUND.right), well: seedAt(AROUND.well) },
   );
   // the keeper has come a long way, and a new part of the town is drawn
-  await game.everythingOnStage({ longer: 3, seconds: 150 });
+  await everything(game, 3);
   // "An invented town, not a real map" is for people who test, and it speaks only English
   await game.page.getByText(map.attribution).evaluateAll((notes) => {
     for (const note of notes) (note as HTMLElement).style.visibility = 'hidden';
@@ -165,13 +168,13 @@ test('3 · the campfire', async ({ game }) => {
   await lightsOn(game);
   await game.do((g) => g.nav.push('campfire'));
   await expect(part(game, 'campfire-home')).toBeVisible();
-  await game.everythingOnStage();
+  await everything(game, 0.5);
   // from "Our steps" to "Who we met"
   await game.tap('Next');
   await closer(game, 1.4, 0.2);
   await pull(game, -60, 0, 0.2);
   await pull(game, 0, 50, 0.2);
-  await game.everythingOnStage({ longer: 2 });
+  await everything(game, 2);
   await shoot(game, 3);
 });
 
@@ -180,7 +183,7 @@ test('4 · how it feels', async ({ game }) => {
   await meet(game, 'quiltimoth');
   await lightsOn(game);
   await expect(part(game, 'feeling-question')).toBeVisible();
-  await game.everythingOnStage({ longer: 2 });
+  await everything(game, 2);
   await shoot(game, 4);
 });
 
@@ -213,7 +216,7 @@ test('5 · one ribbon, two fingers', async ({ game }) => {
   await meet(game, 'blankito', { calm: true });
   await lightsOn(game);
   await expect(part(game, 'ribbon-glass')).toBeVisible();
-  await game.everythingOnStage({ longer: 2 });
+  await everything(game, 2);
   const fingers = await halfADuet(game, 'blankito', 0.6);
   await stopTime(game);
   await shoot(game, 5, { fingers });

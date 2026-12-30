@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BUNDLE = 'assets/index.android.bundle';
-const SHOTS = join(ROOT, '.shots', 'phone');
+const SHOTS = process.env.PARADE_SHOTS ?? join(ROOT, '.shots', 'phone');
 /** Half the points of the phone in each direction: the emulator draws on the processor, and this is four times less work. */
 export const SMALL = { size: '540x1200', density: '210' };
 /** The whole parade. The job of GitHub ends after 50 minutes. */
@@ -23,6 +23,10 @@ const MINUTES = 40;
 const SILENCE = 8;
 /** So often an app that is gone is started again. */
 const TRIES = 5;
+/** And so often the whole phone is switched on again. */
+const LIVES = 3;
+/** An emulator of GitHub needs half a minute until it is awake. */
+const BOOT_S = 300;
 
 /** What the app says in its log. null = something else. */
 export function heard(line) {
@@ -137,6 +141,27 @@ export const ask = (command) => {
   }
 };
 
+/** How the emulator was switched on, word for word. null = the phone is a real one, or its emulator has ended. */
+export function switchedOn() {
+  const line = execFileSync('ps', ['-eo', 'args='], { encoding: 'utf8', maxBuffer: 1e9 })
+    .split('\n')
+    .find((one) => /qemu-system\S* .*-avd /.test(one));
+  return line ? line.trim().split(/ +/).slice(1) : null;
+}
+/**
+ * An emulator that draws on the processor now and then ends by itself, in the middle of a scene and with everything on it (30 December: after 18
+ * minutes). It is switched on again with the same words. true = it is awake, and what it had installed is still there.
+ */
+export function revive(how) {
+  if (!how || !process.env.ANDROID_HOME || switchedOn()) return false;
+  spawn(join(process.env.ANDROID_HOME, 'emulator', 'emulator'), how, { detached: true, stdio: 'ignore' }).unref();
+  for (let second = 0; second < BOOT_S; second++) {
+    if (ask('getprop sys.boot_completed') === '1') return true;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_000);
+  }
+  return false;
+}
+
 /** What the phone itself says about the end of an app, and about whoever came to the front instead. */
 const FATE =
   /\b(Killing|Force (stopping|finishing|removing)|has died|ANR in|FATAL EXCEPTION|Fatal signal|Process: |START u\d|lowmemorykiller|Displayed)\b/;
@@ -169,6 +194,7 @@ export function install(apk) {
 }
 
 async function play(apk, large) {
+  const how = switchedOn();
   const app = install(apk);
   // twice as large is as far as the settings of Android go
   if (large) adb('shell', 'settings', 'put', 'system', 'font_scale', '2.0');
@@ -180,26 +206,36 @@ async function play(apk, large) {
   start();
 
   mkdirSync(SHOTS, { recursive: true });
-  const photo = (name) =>
-    writeFileSync(
-      join(SHOTS, `${name}${large ? '.large' : ''}.png`),
-      execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
-    );
+  /** false = the phone does not answer. */
+  const photo = (name) => {
+    try {
+      writeFileSync(
+        join(SHOTS, `${name}${large ? '.large' : ''}.png`),
+        execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  };
   let missing = null;
   let pid = '';
   let tries = 0;
   let stuck = '';
   let heardAt = Date.now();
   const [said, whole, ends, dump] = [[], [], [], []];
-  // one stream for everything: the memory of the phone holds only some minutes
-  const log = spawn('adb', ['logcat', '-v', 'threadtime'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let over = false;
+  let log = null;
   const stop = (why) => {
     if (why) said.push(`✘ ${why}`);
-    log.kill();
+    over = true;
+    log?.kill();
   };
   const late = setTimeout(() => stop(`Not finished after ${MINUTES} minutes`), MINUTES * 60_000);
   const guard = setInterval(() => {
     if (Date.now() - heardAt > SILENCE * 60_000) return stop(`The app has said nothing for ${SILENCE} minutes`);
+    // the whole phone is gone, and that is no news about the app: its log ends in the same moment
+    if (ask('echo here') !== 'here') return;
     const alive = ask(`pidof ${app}`);
     if (alive) {
       pid = alive;
@@ -226,48 +262,70 @@ async function play(apk, large) {
     start(missing ? [...missing][0] : '');
   }, 10_000);
 
-  for await (const line of createInterface({ input: log.stdout })) {
-    whole.push(line);
-    const end = fate(line, app, pid);
-    if (end) ends.push(end);
-    const where = dumped(line);
-    if (where) dump.push(where);
-    const news = heard(line);
-    if (!news) continue;
-    heardAt = Date.now();
-    if (news.kind === 'begins') missing ??= new Set(news.names);
-    if (news.kind === 'waits')
-      said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
-    if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
-    if (news.kind === 'photo') {
-      photo(news.name);
-      // white letters on white paper: nobody can read the clock and the battery of the phone
-      const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
-      let white = clock();
-      if (white) {
-        // the app has asked, but the phone paints its clock a moment later
-        await new Promise((done) => setTimeout(done, 3_000));
-        photo(news.name);
-        white = clock();
+  for (let life = 1; !over; life++) {
+    // one stream for everything: the memory of the phone holds only some minutes
+    log = spawn('adb', ['logcat', '-v', 'threadtime'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    for await (const line of createInterface({ input: log.stdout })) {
+      whole.push(line);
+      const end = fate(line, app, pid);
+      if (end) ends.push(end);
+      const where = dumped(line);
+      if (where) dump.push(where);
+      const news = heard(line);
+      if (!news) continue;
+      heardAt = Date.now();
+      if (news.kind === 'begins') missing ??= new Set(news.names);
+      if (news.kind === 'waits')
+        said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
+      if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
+      if (news.kind === 'photo') {
+        if (!photo(news.name)) continue;
+        // white letters on white paper: nobody can read the clock and the battery of the phone
+        const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
+        let white = clock();
+        if (white) {
+          // the app has asked, but the phone paints its clock a moment later
+          await new Promise((done) => setTimeout(done, 3_000));
+          photo(news.name);
+          white = clock();
+        }
+        if (white) {
+          // "apr=" is what a window has asked for: ours, or one that lies in front of it
+          const asked = ask(
+            `dumpsys window windows | grep -E "^ *Window #|apr=" | grep -o -E "Window\\{[^}]*\\}|apr=[A-Z_ ]*"`,
+          );
+          said.push(
+            `✘ ${news.name}: the clock of the phone is white on paper, ${white}`,
+            `    ${asked.split(/\s*\n/).join(' | ')}`,
+          );
+        }
+        missing?.delete(news.name);
+        if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
       }
-      if (white) {
-        // "apr=" is what a window has asked for: ours, or one that lies in front of it
-        const asked = ask(
-          `dumpsys window windows | grep -E "^ *Window #|apr=" | grep -o -E "Window\\{[^}]*\\}|apr=[A-Z_ ]*"`,
-        );
-        said.push(
-          `✘ ${news.name}: the clock of the phone is white on paper, ${white}`,
-          `    ${asked.split(/\s*\n/).join(' | ')}`,
-        );
+      if (news.kind === 'ends') {
+        over = true;
+        break;
       }
-      missing?.delete(news.name);
-      if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
     }
-    if (news.kind === 'ends') break;
+    log.kill();
+    if (over) break;
+    const next = missing ? [...missing][0] : '';
+    said.push(`· The phone itself has ended${next ? ` at ${next}` : ''}`);
+    if (life === LIVES || !revive(how)) {
+      stop('The phone did not come back');
+      break;
+    }
+    // twice at the same place: the others get their turn
+    if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
+    stuck = next;
+    if (missing && !missing.size) break;
+    install(apk);
+    pid = '';
+    heardAt = Date.now();
+    start(missing ? [...missing][0] : '');
   }
   clearTimeout(late);
   clearInterval(guard);
-  log.kill();
   // where the app is when it never got to its first scene
   if (!missing || missing.size) photo('at-the-end');
   if (!missing) said.push('✘ The app never began. See the picture "at-the-end".');

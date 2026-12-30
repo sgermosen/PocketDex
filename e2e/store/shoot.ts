@@ -4,7 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import type { Page } from '@playwright/test';
 import { boxes } from '../../docs/store/boxes.ts';
 import type { Game } from '../support/game.ts';
-import { expect, test } from '../support/game.ts';
+import { expect, PATIENCE, test } from '../support/game.ts';
 import { root } from '../support/ports.mjs';
 import type { Colour, Shape, ShapeName } from './frame.ts';
 import { bandOf, CORNER, css, inTwo, LINE, letterSize, partsOf, SHAPES } from './frame.ts';
@@ -123,7 +123,7 @@ export async function withoutNotes(game: Game): Promise<void> {
       expect(await notes.count()).toBe(0);
       await game.page.waitForTimeout(150);
     }
-  }).toPass({ timeout: 90_000 });
+  }).toPass({ timeout: 90_000 * PATIENCE });
 }
 
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
@@ -140,7 +140,7 @@ export async function shoot(
     await game.settled(still);
     // "and now smile"
     await pose?.();
-    const picture = address(await game.page.screenshot({ timeout: 180_000 }));
+    const picture = address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
     const table = await game.page.context().newPage();
     write(
       placeOf(language, store, String(number)),
