@@ -73,7 +73,8 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 
 3. Way back: the same with the old number. `deploy.sh` prints the command.
 
-   **The models go back as well**, because they are inside the image. `smoke.mjs` shows the version of their list and when it was made. Is it the same version as before the way back? Then nobody notices. Is it another one?
+   **The models go back as well**, because they are inside the image. `smoke.mjs` shows the version of their list and when it was made. Is it the same version as before the way back? Then nobody notices. That is so whenever no creature and no thing has changed in between, because GitHub
+   takes every model that has not changed out of the image of the last version, byte for byte. (The log of _Models and sounds → Create_ says how many. The page of the run warns when it could not read that image: then all families load everything once more.) Is it another one?
    Then every phone that has seen the newer list refuses the older one, on purpose: nobody shall bring old files back. It keeps the creatures that it has, but new globes and festivals wait as eggs. So publish the repaired version
    **within days**: its list is the newest again, and phones look for it every six hours and whenever the app starts.
 

@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 04:48
 by: 2026-12-30-a
 needs: []
-files: [.github/workflows/assets.yml, .github/workflows/containers.yml, tools/last-assets.mjs (new), tools/test/last-assets.test.ts (new), packages/creature-factory/README.md, infra/README.md]
-verify: npx vitest run --project tools last-assets && npx vitest run --project creature-factory packs
+files: [.github/workflows/assets.yml, .github/workflows/containers.yml, .github/workflows/release.yml, tools/last-release.mjs (new), tools/test/last-release.test.ts (new), packages/creature-factory/src/node/output.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/src/node/paths.ts, packages/creature-factory/src/node/report.ts, packages/creature-factory/test/output.test.ts (new), packages/creature-factory/README.md, infra/README.md]
+verify: npx vitest run --project tools last-release && npx vitest run --project creature-factory output packs
 parts: []
 ---
 
@@ -43,3 +43,10 @@ week and does not know the one of another tag, so sooner or later everything is 
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Built** (30 December, 05:00 UTC), a little differently from the steps above, for two reasons:
+- **The factory decides, not a script beside it** (`keep` in `packages/creature-factory/src/node/output.ts`). Only the factory knows the `key` that a model has to have now. A script could only compare two old lists with each other, and would leave the wrong file lying when the cache knows a
+  newer recipe than the version that is being repaired
+- **The published file wins over the one of the cache, also when the cache has one.** The cache may come from another machine, and phones know the published one
+`tools/last-release.mjs` finds the image: the newest version that is not above our own, so a repair of 1.2 goes on from 1.2 although 1.3 is out. Our own version counts as well: the apps are built after the server, and bring exactly its files along. The folder is `build/published`.
