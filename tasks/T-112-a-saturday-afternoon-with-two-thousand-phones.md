@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: ops
-status: open
+status: taken
+since: 2026-12-30 04:27
+by: 2026-12-30-a
 needs: []
 files: [tools/load.ts (new), tools/load/* (new), tools/test/load.test.ts (new), packages/content/test/family/model-player.ts, infra/compose.load.yml (new), infra/load.sh (new), .github/workflows/load.yml (new), infra/README.md, docs/DEPLOYMENT.md, package.json]
 verify: npx vitest run --project tools load && npx vitest run --project content finish && sh -n infra/load.sh
@@ -55,3 +57,6 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 - [ ] The tables with 100, 500 and 1,000 families, with date and version, stand in `infra/README.md`, and "More players" has numbers
 - [ ] The restart of one server in the middle of `walk` cost nobody a command: at the end the state of each phone and of the server are the same (`samePlayer` in `apps/mobile/src/state/game/same.ts` shows how the app compares)
 - [ ] `npm run check` is green, `load.yml` has run once
+
+## Where it stands
+Just started.

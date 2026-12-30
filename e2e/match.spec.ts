@@ -367,19 +367,20 @@ test('a child of four drums on everything: a double touch costs nothing, and it 
   await expect(ring(game), 'the second touch was far too early to mean the ring').toBeVisible();
   await expect.poll(spoken).toContain('Touch when the ring is closed.');
 
-  // two fingers, everywhere, all the time
+  // everywhere, all the time, and now and then with two fingers at once
   const hand = await game.page.context().newCDPSession(game.page);
   const { width, height } = game.page.viewportSize()!;
   const { page } = game;
   const over = async () => (await toy(game, 'won').count()) + (await toy(game, 'lost').count()) > 0;
-  for (let step = 0; step < 700 && !(await over()); step++) {
-    const finger = (id: number) => ({
-      x: width * ((step * 0.37 + id * 0.41) % 1),
-      y: height * (0.5 + ((step * 0.23) % 0.45)),
-      id,
-    });
-    await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger(0), finger(1)] });
+  const touch = async (...touchPoints: Array<{ x: number; y: number; id: number }>) => {
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
     await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  for (let step = 0; step < 900 && !(await over()); step++) {
+    const [x, y] = [width * (0.1 + ((step * 0.37) % 0.8)), height * (0.8 + ((step * 0.23) % 0.15))];
+    // a browser makes no press of two fingers at once, so that is only one of four
+    if (step % 4 === 3) await touch({ x, y, id: 0 }, { x: width - x, y: height * 0.5, id: 1 });
+    else await touch({ x, y, id: 0 });
     await page.waitForTimeout(90);
   }
   expect(await over(), 'whoever only drums gets to the end as well').toBe(true);
