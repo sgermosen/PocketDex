@@ -1,0 +1,16 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/store/index.ts b/apps/mobile/src/features/store/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..992bfe33d411b3058e076d8a6c5593fa74cfce7f
+--- /dev/null
++++ b/apps/mobile/src/features/store/index.ts
+@@ -0,0 +1,7 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { FamilyStoreScreen } from './FamilyStoreScreen.tsx';
++
++/** The only place with real prices. Nothing in the game points here: the one door is in the room of the grown-ups. */
++export const screens = {
++  familyStore: { component: FamilyStoreScreen, presentation: 'full', grownUp: true },
++} satisfies ScreenTable;

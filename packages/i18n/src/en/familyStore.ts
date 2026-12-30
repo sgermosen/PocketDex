@@ -37,8 +37,8 @@ export const familyStore = {
   },
   /** The pass of whoever holds this phone. */
   passLeft: {
-    one: '{count} day with a walk is still there.',
-    other: '{count} days with a walk are still there.',
+    one: 'The pass still has {count} day with a walk.',
+    other: 'The pass still has {count} days with a walk.',
   },
   has: '{name} has this already.',
   enough: '{name} got this today. That is enough for one day.',
