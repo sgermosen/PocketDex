@@ -48,8 +48,8 @@ export const games = {
   },
   /** Jumpy: hop when the ring meets the feet. */
   'tippy-tap': {
-    say: 'When the ring fits... tap!',
-    dots: 'One, two, three... and tap!',
+    say: 'When the ring fits...\u00a0tap!',
+    dots: 'One, two, three... and\u00a0tap!',
     feet: 'Two feet that want to hop',
   },
   /** Curious: repeat its little dance. */

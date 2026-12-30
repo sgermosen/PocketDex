@@ -60,7 +60,7 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   const much = useSharedValue(acts);
   const known = useRef(false);
   const to = room?.middle ?? 0;
-  const size = room ? Math.min(1, Math.max(0.4, (room.height - 12) / side)) : 0;
+  const size = room ? Math.min(1, Math.max(0.3, (room.height - 12) / side)) : 0;
   useEffect(() => {
     if (!size) return;
     // at first somebody appears there, afterwards it glides as the camera would

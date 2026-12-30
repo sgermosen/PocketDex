@@ -33,7 +33,9 @@ export interface FriendCardProps {
 }
 
 /** So much of the height always belongs to the friend itself, to its name and to the button below the card. */
-const REST = 268;
+const REST = 252;
+/** The button on the card. It stays where it is while a long text moves above it, so that nobody misses it. */
+const TALK = 66;
 /** A low phone gets smaller letters, so that the question and its button are there at once. */
 const LOW = 700;
 /** The name is sewn over the upper edge of the page. */
@@ -52,6 +54,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
   const [talked, setTalked] = useState(false);
   const closing = knew ? species.gift : species.askTogether;
+  const asks = !knew && !talked;
 
   const read = (): void => void say({ text: `${species.moment} ${closing}`, language });
   const first = useRef({ read, readAloud, isNew });
@@ -73,7 +76,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
         </View>
         <View>
           <ScrollView
-            style={{ maxHeight: height - insets.top - insets.bottom - REST }}
+            style={{ maxHeight: height - insets.top - insets.bottom - REST - (asks ? TALK : 0) }}
             contentContainerStyle={[styles.page, low && styles.lowPage]}
             showsVerticalScrollIndicator={false}
             {...scrolls}
@@ -95,23 +98,24 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
                 {talked ? t('encounter.card.heard', { name: species.name }) : closing}
               </Words>
             </Card>
-            {knew || talked ? null : (
-              <Button
-                label={t('encounter.card.talked')}
-                icon="emote-hug"
-                kind="secondary"
-                wide
-                feeling={null}
-                onPress={() => {
-                  setTalked(true);
-                  onTalk();
-                }}
-                testID="encounter-talked"
-              />
-            )}
           </ScrollView>
           <SoftEdges above={above} below={below} />
         </View>
+        {asks ? (
+          <Button
+            label={t('encounter.card.talked')}
+            icon="emote-hug"
+            kind="secondary"
+            wide
+            feeling={null}
+            onPress={() => {
+              setTalked(true);
+              onTalk();
+            }}
+            style={styles.asks}
+            testID="encounter-talked"
+          />
+        ) : null}
         {isNew ? <PageShine run={1} delay={700} round={ROUND.large} /> : null}
       </Card>
     </Animated.View>
@@ -129,4 +133,5 @@ const styles = StyleSheet.create({
   lowPage: { gap: SPACE.small, paddingTop: SPACE.tiny },
   lowTalk: { gap: SPACE.small, padding: SPACE.small },
   words: { flex: 1 },
+  asks: { marginTop: SPACE.small, marginHorizontal: SPACE.tiny },
 });

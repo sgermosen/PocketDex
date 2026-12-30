@@ -36,7 +36,9 @@ export function useGuide() {
       const below = wanted.bottom + SPACE.large - room.bottom;
       if (above <= 0 && below <= 0) return;
       const now = room.top - all.top;
-      list.current?.scrollTo({ y: Math.max(0, now + (above > 0 ? -above : below)), animated: !calm });
+      // a card that is higher than its window shows the beginning, not the end
+      const way = above > 0 ? -above : Math.min(below, -above);
+      list.current?.scrollTo({ y: Math.max(0, now + way), animated: !calm });
     },
     [calm],
   );

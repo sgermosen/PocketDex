@@ -15,7 +15,6 @@ import {
   READING_WIDTH,
   Row,
   Rows,
-  ScreenHeader,
   SoftEdges,
   SPACE,
   Speaker,
@@ -87,6 +86,10 @@ export function QuestsScreen() {
   const { next } = board;
   return (
     <Page
+      title={t('home.side.quests')}
+      icon="quests"
+      onBack={nav.back}
+      backSign="close"
       scroll={false}
       footer={
         <>
@@ -118,7 +121,6 @@ export function QuestsScreen() {
       <View ref={guide.window} collapsable={false} style={styles.window}>
         <ScrollView ref={guide.list} {...scrolls} showsVerticalScrollIndicator={false}>
           <View ref={guide.content} collapsable={false} style={styles.content}>
-            <ScreenHeader title={t('home.side.quests')} icon="quests" onBack={nav.back} backSign="close" />
             {board.finished ? null : (
               <Words color="soft" align="center">
                 {t('quests.waiting')}
@@ -173,14 +175,15 @@ function eyesOn(): string | undefined {
 }
 
 const styles = StyleSheet.create({
-  // the shadows of the cards need the edge of the sheet
-  window: { flex: 1, marginHorizontal: -SPACE.normal },
+  // the shadows of the cards need the edge of the sheet, and what scrolls away goes under the title
+  window: { flex: 1, marginTop: -SPACE.normal, marginHorizontal: -SPACE.normal },
   content: {
     width: '100%',
     // as wide as the footer of a page
     maxWidth: READING_WIDTH,
     alignSelf: 'center',
     paddingHorizontal: SPACE.normal,
+    paddingTop: SPACE.small,
     paddingBottom: SPACE.normal,
     gap: SPACE.medium,
   },

@@ -80,6 +80,8 @@ Decisions, each with its reason:
   before opens during an update; no such version was ever in production.
 - **A restored backup** would make families unconfirmed that have opened the link since, and this job would delete them within the hour. So `forget` also brings `verified_at` and `verify_sent_at` from the
   live database, and without one `restore` lets the 14 days begin again.
+- **One run erases up to 10,000 accounts, not 200:** a network may register 100 in an hour, so three of them were enough to make every address stay longer than the letter says. Measured on PostgreSQL: 10,000 in
+  24 seconds. The same number holds for deletions that somebody has asked for and for families who do not play any more. It needs the index that T-106 brings as soon as there are many orders.
 - **One account that cannot be erased does not keep the others:** the job goes on, erases the rest and then ends red. A letter now needs the address, so a missing data key could have stopped all deletions.
 - **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. A login or an export in the same second ends with `credentials` or `notFound`, and a link for a new
   password is not written any more. All of them were errors before (500, or a false alarm in the log).

@@ -33,6 +33,7 @@ import type { Spot } from '../room.ts';
 /** How long the arrow of a child's own move can be seen, in ms. */
 const MINE = 420;
 const SOUNDS = ['copy-move-1', 'copy-move-2', 'copy-move-3', 'copy-move-4'] as const;
+const PAPER = vinyl(colours.paper);
 
 interface Dance {
   move: number;
@@ -245,8 +246,6 @@ function ArrowButton({ move, label, floor: { button, thick, buttons }, held, wan
     </>
   );
 }
-
-const PAPER = vinyl(colours.paper);
 
 /** Felt below the four buttons, so that they are one thing. */
 function matOf({ button, thick, buttons }: DanceFloor) {
