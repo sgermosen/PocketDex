@@ -5,8 +5,10 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
 import {
+  forReading,
   inHalves,
   inRows,
+  isLarge,
   mayTryAgain,
   outcomeOf,
   readCode,
@@ -26,6 +28,7 @@ import {
   treatsOf,
 } from '../../src/features/friends/gifts.ts';
 import { createHands, handsOf } from '../../src/features/friends/hands.ts';
+import { LEGAL } from '../../src/generated/legal.ts';
 import { inviteLink } from '../../src/nav/invite.ts';
 
 const en = createTranslator('en');
@@ -92,6 +95,20 @@ describe('the table of the friends', () => {
       [4, 5],
     ]);
     expect(inRows([], 3)).toEqual([]);
+    expect([320, 430, 700, 744, 1024].map(isLarge)).toEqual([false, false, false, true, true]);
+  });
+});
+
+describe('the rules that everybody reads together', () => {
+  it.each(['en', 'es'] as const)('begin with the first rule in %s, and nothing of the text is lost', (language) => {
+    const text = LEGAL[language]['community-rules'];
+    const { title, blocks } = forReading(text);
+    expect(title.length).toBeGreaterThan(5);
+    expect(blocks).toHaveLength(text.blocks.length - 1);
+    expect(new Set(blocks)).toEqual(new Set(text.blocks.slice(1)));
+    expect(JSON.stringify(blocks.at(-1))).toContain(text.version);
+    expect(JSON.stringify(blocks.slice(0, -1))).not.toContain(text.version);
+    expect(blocks[1]).toMatchObject({ kind: 'list', style: 'numbers' });
   });
 });
 

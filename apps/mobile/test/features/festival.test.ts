@@ -73,7 +73,7 @@ describe('the poster of a festival', () => {
     const poster = only(player);
     expect(poster.tasks.map(({ status, have, need }) => [status, have, need])).toEqual([
       ['fetched', 2, 2],
-      ['open', 400, 1000],
+      ['open', 400, 800],
       ['full', 3, 3],
       ['full', 4, 4],
       ['open', 0, 5],

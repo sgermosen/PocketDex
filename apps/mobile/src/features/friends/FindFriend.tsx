@@ -1,6 +1,6 @@
 import type { FriendInfo } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { askOnce, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
@@ -10,6 +10,7 @@ import type { IconName } from '../../ui/index.ts';
 import { Button, EmptyState, feel, Icon, Page, useText } from '../../ui/index.ts';
 import type { Outcome } from './friends.ts';
 import { mayTryAgain, outcomeOf, readCode, whyNot } from './friends.ts';
+import { OtherPhone } from './OtherPhone.tsx';
 import { useSaid } from './parts.tsx';
 import { READ, Rules } from './Rules.tsx';
 import { TypeCode } from './TypeCode.tsx';
@@ -115,19 +116,37 @@ function Looking({ busy, note, letter, onType }: LookingProps) {
   const words = busy ? t('common.network.loading') : (note?.text ?? t('friends.find.hint'));
   useSaid(words);
   return (
-    <Page title={t('friends.find.title')} icon="friends" onBack={nav.back} backSign="close" testID="looking">
+    <Page
+      title={t('friends.find.title')}
+      icon="friends"
+      onBack={nav.back}
+      backSign="close"
+      testID="looking"
+      footer={
+        <>
+          {note?.again ? (
+            <Button
+              label={t('common.button.tryAgain')}
+              icon="sign-again"
+              kind="secondary"
+              wide
+              onPress={() => letter(note.again!)}
+              testID="again"
+            />
+          ) : null}
+          <Button
+            label={t('friends.find.grownUpTypes')}
+            icon="parents"
+            kind="quiet"
+            wide
+            onPress={onType}
+            testID="type"
+          />
+        </>
+      }
+    >
       <ScanWindow hint={words} onCode={letter} paused={busy} />
-      {note?.again ? (
-        <Button
-          label={t('common.button.tryAgain')}
-          icon="sign-again"
-          kind="secondary"
-          onPress={() => letter(note.again!)}
-          testID="again"
-        />
-      ) : null}
-      <View style={styles.rest} />
-      <Button label={t('friends.find.grownUpTypes')} icon="parents" kind="quiet" wide onPress={onType} testID="type" />
+      <OtherPhone />
     </Page>
   );
 }
@@ -166,9 +185,8 @@ function Result({ friend, outcome }: Found) {
         words={words}
         together={outcome === 'made' ? 'now' : outcome === 'already' || outcome === 'relative'}
         {...(SIGNS[outcome] ? { signs: SIGNS[outcome] } : {})}
-      >
-        <Icon name="envelope" size={68} />
-      </UnderWay>
+        travels={(size) => <Icon name="envelope" size={size} />}
+      />
     </Page>
   );
 }
@@ -194,5 +212,3 @@ function Unconfirmed() {
     </Page>
   );
 }
-
-const styles = StyleSheet.create({ rest: { flexGrow: 1 } });

@@ -1,7 +1,7 @@
 import type { AvatarLook } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,7 +14,8 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { colours, glide, Icon, SPACE, useTheme, Words } from '../../ui/index.ts';
+import { colours, glide, Icon, READING_WIDTH, SPACE, useTheme, Words } from '../../ui/index.ts';
+import { isLarge } from './friends.ts';
 import { Marked, useSaid } from './parts.tsx';
 
 export interface WayProps {
@@ -24,12 +25,10 @@ export interface WayProps {
   signs?: readonly [IconName | null, IconName | null];
   /** They sit together: nothing has to travel any more. 'now' = this very moment, and that is worth a few hearts. */
   together?: boolean | 'now';
-  /** What travels: an envelope, a parcel. */
-  children?: React.ReactNode;
+  /** What travels between them, an envelope or a parcel, in the size that suits the faces. */
+  travels(size: number): React.ReactNode;
 }
 
-/** Wider than this, and the two would lose sight of each other on a tablet. */
-const WIDEST = 380;
 /** The thread hangs up a little, like a line between two windows. */
 const RISE = 0.3;
 /** It stops where everybody can see it: on its way, not there yet. */
@@ -49,10 +48,11 @@ export function UnderWay({ words, ...way }: WayProps & { words: string }) {
 }
 
 /** Two faces and a thread between them, with something that travels along it. Nobody has to read where it goes. */
-function Way({ from, to, signs = [null, null], together = false, children }: WayProps) {
+function Way({ from, to, signs = [null, null], together = false, travels }: WayProps) {
   const { calm } = useTheme();
+  const large = isLarge(useWindowDimensions().width);
   const [width, setWidth] = useState(0);
-  const face = Math.round(Math.min(104, width * 0.27));
+  const face = Math.round(Math.min(large ? 156 : 104, width * 0.27));
   const thread = Math.max(0, width - 2 * face);
   const rise = face * RISE;
 
@@ -136,7 +136,9 @@ function Way({ from, to, signs = [null, null], together = false, children }: Way
               <Icon name="heart" size={Math.round(face * 0.44)} />
             </Animated.View>
           ) : (
-            <Animated.View style={[styles.middle, { height: face }, traveller]}>{children}</Animated.View>
+            <Animated.View style={[styles.middle, { height: face }, traveller]}>
+              {travels(Math.round(face * 0.65))}
+            </Animated.View>
           )}
         </>
       ) : null}
@@ -149,10 +151,11 @@ const MEET_MS = 700;
 
 const styles = StyleSheet.create({
   middleOfPage: { flexGrow: 1, justifyContent: 'center', gap: SPACE.large, paddingVertical: SPACE.large },
-  words: { alignSelf: 'center', maxWidth: 420 },
+  words: { alignSelf: 'center' },
   way: {
     width: '100%',
-    maxWidth: WIDEST,
+    // wider, and the two would lose sight of each other on a tablet
+    maxWidth: READING_WIDTH,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'flex-end',

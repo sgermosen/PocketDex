@@ -299,9 +299,12 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
         </>
       }
     >
-      <UnderWay from={own} to={person.avatar} words={t('gifts.onItsWay', { name: t.nickname(person.nickname) })}>
-        <Drawn drawing={parcelArt(own.color).whole} size={76} />
-      </UnderWay>
+      <UnderWay
+        from={own}
+        to={person.avatar}
+        words={t('gifts.onItsWay', { name: t.nickname(person.nickname) })}
+        travels={(size) => <Drawn drawing={parcelArt(own.color).whole} size={size * 1.1} />}
+      />
     </Page>
   );
 }

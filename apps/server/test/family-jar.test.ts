@@ -108,12 +108,16 @@ const silently = async (work: () => Promise<unknown>): Promise<void> => {
   look.mockRestore();
 };
 
-/** How often two transactions waited for each other: only then one of them runs a second time (db/client.ts). */
-async function circlesOf(work: () => Promise<unknown>): Promise<number> {
-  let circles = 0;
+/**
+ * How many transactions the server began, and how many of them waited for each other in a circle: only then one of them
+ * runs a second time (db/client.ts).
+ */
+async function transactionsOf(work: () => Promise<unknown>): Promise<{ begun: number; circles: number }> {
+  let [begun, circles] = [0, 0];
   const { tx } = world.db;
   world.db.tx = (inside) => {
     let runs = 0;
+    begun++;
     return tx((t) => {
       if (runs++) circles++;
       return inside(t);
@@ -122,7 +126,7 @@ async function circlesOf(work: () => Promise<unknown>): Promise<number> {
   await work().finally(() => {
     world.db.tx = tx;
   });
-  return circles;
+  return { begun, circles };
 }
 
 describe('a walk', () => {
@@ -245,7 +249,7 @@ describe('at the same moment', () => {
       world.clock.advance(pace(meters));
       await Promise.all(phones.map((phone) => send(phone, onFoot(meters))));
     };
-    const circles = await circlesOf(async () => {
+    const { circles } = await transactionsOf(async () => {
       for (let round = 0; round < 20; round++) await together(95);
       await world.settled();
       for (const [progress, others] of await jars(...phones)) {
@@ -260,6 +264,15 @@ describe('at the same moment', () => {
     expect(await full(...phones)).toEqual([true, true, true]);
     expect(circles).toBe(0);
   }, 60_000);
+
+  it('a step that is no news locks nobody', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 900);
+    // its own sync, and with news one more for everybody else
+    expect(await transactionsOf(() => walk(mum, STEP / 2))).toEqual({ begun: 1, circles: 0 });
+    expect(await transactionsOf(() => walk(mum, STEP / 2))).toEqual({ begun: 2, circles: 0 });
+    expect(await jars(kid)).toEqual([[0, 900 + STEP]]);
+  });
 
   it('two looks write once', async () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
@@ -285,7 +298,7 @@ describe('at the same moment', () => {
         .id;
     while ((await onDisk()) === first) await base.db.query('UPDATE players SET rev = rev WHERE id = $1', [first]);
     const held = await onDisk();
-    const circles = await circlesOf(() =>
+    const { circles } = await transactionsOf(() =>
       // a phone syncs, so both have to wait: first the deletion, then the look
       duringChange(base.db, ['SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [held]], async () => {
         const gone = base.db.tx((t) => farewell.eraseFamily(t, home.id));

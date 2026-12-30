@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: open
+status: taken
+since: 2026-12-30 04:11
+by: 2026-12-29-a
 needs: [T-096]
 files: [tools/native-privacy.mjs, tools/test/native-privacy.test.ts, apps/mobile/privacy-rules.json, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
 verify: npx vitest run --project tools native-privacy
@@ -88,3 +90,6 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] A run with `[native]` is green with all new steps, its number stands in your journal page
 - [ ] `apps/mobile/README.md` has the sheet, and T-005 points to it
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
