@@ -2,8 +2,8 @@ import type { SealId } from '@game/core';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { READING_WIDTH, SPACE, Speaker, useText, useTheme } from '../ui/index.ts';
+import { EDGE } from './edge.ts';
 import type { Glass } from './glass.ts';
-import { EDGE } from './tracing.ts';
 
 /** How long the finished ribbon needs to draw itself together around the friend. */
 const CLOSE_MS = 600;

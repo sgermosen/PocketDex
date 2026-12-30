@@ -28,15 +28,17 @@ interface Meeting {
 /** On a walk, with somebody in the Mist right in front of the family. */
 async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, times = 1, ...rest }: Meeting = {}) {
   await game.open({ age, ...rest });
+  // the first walk together has earned something: this note comes and goes before the meeting begins
+  const note = game.text('Done: Two Is More');
+  const earned = note.waitFor();
   await game.do(async (g, mode) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     if (mode) g.run({ type: 'profile.update', patch: { helper: mode } });
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
   }, helper);
-  // the first walk together has earned something: this note was there before the meeting
-  await expect(game.text('Done: Two Is More')).toBeVisible();
-  await expect(game.text('Done: Two Is More')).toBeHidden();
+  await earned;
+  await expect(note).toBeHidden();
   await takeTime(game, times);
   await game.do((g, id) => {
     g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });

@@ -22,6 +22,7 @@ import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts'
 import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
 import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
 import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
+import { gardenMood, nightDress } from '../../src/stage/scenes/garden-mood.ts';
 import type { Garden } from '../../src/stage/scenes/garden-places.ts';
 import {
   away,
@@ -408,8 +409,12 @@ describe('furniture of the garden', () => {
       expect(trianglesOf(kit).length).toBeLessThanOrEqual(most);
     });
 
-  it('stands on a lawn that is green in every globe', () => {
-    for (const { id, theme } of content.realms) {
+  it('stands on a lawn that is green in every globe, by day and at night', () => {
+    const lawns = content.realms.flatMap(({ id, theme }) => [
+      { id, theme },
+      { id: `${id} at night`, theme: nightDress(theme) },
+    ]);
+    for (const { id, theme } of lawns) {
       const part = meadow(theme).document('meadow').meshes[0]!.parts[0]!;
       let inside = 0;
       let green = 0;
@@ -423,6 +428,20 @@ describe('furniture of the garden', () => {
       }
       expect(inside, id).toBeGreaterThan(200);
       expect(green / inside, id).toBeGreaterThan(0.9);
+    }
+  });
+});
+
+describe('light of the garden', () => {
+  const brightness = (hex: string): number =>
+    [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0) / 3;
+  it('grows darker in the evening, also the curtain in front of it', () => {
+    for (const { id, theme } of content.realms) {
+      const [day, dusk, night] = (['day', 'dusk', 'night'] as const).map((part) =>
+        brightness(gardenMood(theme, part).fog.color),
+      );
+      expect(day, id).toBeGreaterThan(dusk!);
+      expect(dusk, id).toBeGreaterThan(night!);
     }
   });
 });

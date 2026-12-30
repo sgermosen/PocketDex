@@ -1,8 +1,8 @@
 import type { SealId, Vec2 } from '@game/core';
-import { distance, Rng, SEAL_PATHS, SEALS } from '@game/core';
+import { distance, Rng, SEAL_PATHS, SEALS, strandsOf } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Strand } from '../../src/meet/tracing.ts';
-import { anew, lifted, nearestOf, restOf, strandsOf, TRIES, untouched } from '../../src/meet/tracing.ts';
+import { anew, lifted, nearestOf, restOf, TRIES, untouched } from '../../src/meet/tracing.ts';
 
 const draw = (line: readonly Vec2[], drawn: readonly Vec2[], strand: Partial<Strand> = {}) =>
   lifted({ ...untouched(line), ...strand }, drawn, 1);

@@ -332,6 +332,9 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint`, `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
 How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
 
+For every screen in which somebody sits in the Mist, from `../../meet/index.ts`: `FeelingQuestion`, `CharmTable`, `RibbonBoard {seal, tint, tolerance, onDone}` (fills its room and brings Wick's help, the duet and the big
+buttons with it), and `Painted` with `usePainted` and `Middle` for phones without the 3D picture. They know no store. In use: `apps/mobile/src/features/encounter/EncounterScreen.tsx`.
+
 ## 10. Letters, colours, distances
 
 - `kind` of `Words`: `display` 38 (one word on a celebration), `title` 26, `heading` 21, `body` 17, `strong` 17, `label` 15 (captions), `button` 20, `number` 19, `story` 20. They grow with the text size of the phone, body up to
@@ -420,6 +423,8 @@ More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = a
 `e2e/support/family.ts`. Every error in the console fails the test. Test every state of section 13 that your screen can have.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
+
+A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. For pictures of a moment that ends by itself, `await takeTime(game, 10)`: from now on pauses last ten times as long.
 
 ## 16. Everything `__game` can do
 

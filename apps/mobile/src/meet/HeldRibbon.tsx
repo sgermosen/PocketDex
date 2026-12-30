@@ -1,4 +1,5 @@
 import type { Vec2 } from '@game/core';
+import { strandsOf } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import {
@@ -21,7 +22,6 @@ import { onGlass, useGlass } from './glass.ts';
 import { HoldButton } from './HoldButton.tsx';
 import { RibbonOnGlass } from './Ribbon.tsx';
 import { useRibbonSound } from './ribbon-sound.ts';
-import { strandsOf } from './tracing.ts';
 
 /** So long does a whole ribbon draw itself. Half of it for each half of a duet. */
 const WHOLE_MS = 3_000;

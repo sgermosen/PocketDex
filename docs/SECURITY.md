@@ -10,7 +10,7 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Children's data | A stranger learns who or where a child is | We do not have it: no real names, no birth dates, no places, no photos, no free text |
 | Purchases | Fake receipts, replayed receipts, a child buying | Server checks the signed receipt with Apple/Google, unique transaction ids, order binding, grown-up gate, monthly cap |
 | Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
-| 3D models, music, code | Repackaged clone with ads | Attestation: the API serves the genuine app only; signed packs; trademark and licence |
+| 3D models, music, code | Repackaged clone with ads | Attestation: accounts, sync and gifts work in the genuine app only; signed packs; trademark and licence. The files themselves are no secret, guests load them too |
 | Accounts | Password guessing, stolen sessions | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke |
 | Admin console | One stolen password | Separate accounts, mandatory one-time codes, roles, audit log, four-eyes rule for large grants |
 

@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useStore } from 'zustand';
 import { services } from '../../services/index.ts';
 import { useStageApi } from '../../stage/index.ts';
-import { colours, Drawn, mix, useText } from '../../ui/index.ts';
+import { colours, Drawn, mix, useText, useTheme } from '../../ui/index.ts';
 import { paw } from '../drawings/feet.ts';
 import type { Taps } from '../models/tippy-tap.ts';
 import { ringAt } from '../models/tippy-tap.ts';
@@ -39,6 +39,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
   const { store, big } = round;
   const t = useText();
   const stage = useStageApi();
+  const { calm } = useTheme();
   const { hands, scale } = room;
   const { gap, closes, steps, good } = store.getState().game;
   const hops = useStore(store, ({ game }) => game.hops);
@@ -47,6 +48,8 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
   const dotSize = Math.round(34 * Math.max(0.86, scale));
   const at: Spot = { x: hands.middle.x, y: hands.bottom - matSize / 2 };
 
+  /** In calm motion the feet only lift a little. */
+  const high = calm ? 0.25 : 1;
   const time = useAmbient();
   const lands = useSharedValue(0);
   const hop = useSharedValue(1);
@@ -69,7 +72,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
         met.value = last.hop;
         bloom.value = 0;
         bloom.value = withTiming(1, { duration: 320 });
-        strength.value = withTiming(last.grade === 'great' ? 1.5 : 1.15, { duration: 60 });
+        strength.value = withTiming((last.grade === 'great' ? 1.5 : 1.15) * high, { duration: 60 });
         glow.value = 1;
         glow.value = withTiming(0, { duration: 700 });
         if (last.grade === 'great') {
@@ -78,7 +81,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
         }
         stage.cue({ cue: 'mistPuff' });
       }),
-    [store, stage, met, bloom, strength, glow, stars],
+    [store, stage, high, met, bloom, strength, glow, stars],
   );
 
   const tap = (): void => {
@@ -93,7 +96,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
       // in the air it cannot hop again, the rules say the same
       if (clock.value < lands.value) return;
       lands.value = clock.value + TAPS.air;
-      strength.value = 0.7;
+      strength.value = 0.7 * high;
       hop.value = 0;
       hop.value = withTiming(1, { duration: TAPS.air * 1000, easing: Easing.linear });
     },

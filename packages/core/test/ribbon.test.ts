@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SealId, Vec2 } from '../src/index.ts';
-import { BALANCE, duetHalves, gradeOf, Rng, SEAL_PATHS, SEALS, scoreTrace } from '../src/index.ts';
+import { BALANCE, distance, duetHalves, gradeOf, Rng, SEAL_PATHS, SEALS, scoreTrace, strandsOf } from '../src/index.ts';
 
 const { helper, ribbonWidth } = BALANCE.purify;
 
@@ -143,6 +143,14 @@ describe('a duet', () => {
       expect(scoreTrace(half, half).ok).toBe(true);
       expect(scoreTrace(half, childStroke(half, 5, 0.03)).ok).toBe(true);
     }
+  });
+
+  it.each(SEALS)('%s: two fingers have room where they begin, and together they draw everything', (seal) => {
+    const [first, second] = strandsOf(seal, true);
+    expect(distance(first![0]!, second![0]!)).toBeGreaterThan(0.25);
+    const all = [...first!, ...second!];
+    expect(SEAL_PATHS[seal].every((p) => all.some((q) => distance(p, q) < 0.02))).toBe(true);
+    expect(strandsOf(seal, false)).toEqual([SEAL_PATHS[seal]]);
   });
 });
 

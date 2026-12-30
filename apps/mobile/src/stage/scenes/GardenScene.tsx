@@ -3,7 +3,7 @@ import type { RealmDef } from '@game/core';
 import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame } from '../../state/index.ts';
 import { castMember } from '../actors/cast.ts';
@@ -22,7 +22,7 @@ import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
-import { EVENING, gardenMood } from './garden-mood.ts';
+import { EVENING, gardenMood, nightDress } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
 import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
@@ -87,14 +87,17 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const mood = useMemo(() => gardenMood(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
 
-  const dress = [theme.ground, theme.groundAlt, theme.path, theme.accent, theme.fog, theme.sky[0]]
+  // whoever is here when the night comes sees another light, but nobody carries the lawn away under their feet
+  const [atNight] = useState(time.part === 'night');
+  const worn = useMemo(() => (atNight ? nightDress(theme) : theme), [atNight, theme]);
+  const dress = [worn.ground, worn.groundAlt, worn.path, worn.accent, worn.fog, worn.sky[0]]
     .map((color) => color.slice(1))
     .join('');
   const accent = theme.accent.slice(1);
   return (
     <>
       <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
-      <Made name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(theme).document('meadow'))} />
+      <Made name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(worn).document('meadow'))} lamps={false} />
       <GardenPots pots={pots} garden={garden} />
       <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
       <Way to="shop">
@@ -119,8 +122,9 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={0.34} />
       <Made
         name={`garden-hills-${dress}`}
-        build={() => writeGlb(hills(theme, 'garden', 10, 100).document('hills'))}
+        build={() => writeGlb(hills(worn, 'garden', 10, 100).document('hills'))}
         shadow={false}
+        lamps={false}
       />
       {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
       <GardenLights evening={EVENING[time.part]} />

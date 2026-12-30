@@ -31,6 +31,7 @@ export function GardenLights({ evening }: { evening: number }) {
   const { level } = useQuality();
   const sprites = useSprites(['glow']);
   const halo = sprites && spriteMaterial('glow', '#ffb45e', 'shine');
+  const pool = sprites && spriteMaterial('glow', '#ffe09a', 'shine');
   const lit = evening > 0;
   useEffect(() => paint('lamp', 'stage_lamp', [0.42 + 0.55 * evening, 0.03 * evening, 0, 0]), [evening]);
   return (
@@ -85,6 +86,17 @@ export function GardenLights({ evening }: { evening: number }) {
           ) : null}
         </ViroNode>
       ))}
+      {lit && pool ? (
+        <ViroQuad
+          {...FLAT}
+          position={[0, 0.015, -0.5]}
+          width={8}
+          height={7}
+          opacity={0.3 * evening}
+          materials={[pool]}
+          renderingOrder={1}
+        />
+      ) : null}
       {lit && level !== 'low' ? (
         <>
           <ViroOmniLight

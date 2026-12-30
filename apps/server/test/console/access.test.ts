@@ -86,11 +86,13 @@ describe('the routes of the console', () => {
         ).toBe(true);
   });
 
-  it('follow a new role with the very next request', async () => {
+  it('follow a new role, and the end of an account, with the very next request', async () => {
     const { phone, id } = await colleague(world, 'viewer');
     expect((await phone.call('GET /admin/api/staff')).status).toBe(403);
     await world.db.query("UPDATE staff SET role = 'owner' WHERE id = $1", [id]);
     expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
+    await world.db.query('UPDATE staff SET disabled = TRUE WHERE id = $1', [id]);
+    expect(await phone.call('GET /admin/api/staff')).toMatchObject({ status: 401, error: 'session' });
   });
 });
 

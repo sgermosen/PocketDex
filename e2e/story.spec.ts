@@ -69,6 +69,25 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   expect(words!.y, 'the text begins below the title').toBeGreaterThan(title!.y + title!.height);
   expect(onward!.y + onward!.height).toBeLessThanOrEqual(568);
   await game.picture('large-letters', { languages: ['es'] });
+
+  // nobody turns the page before the end of the sentence was there
+  const hidden = () =>
+    game.page
+      .getByTestId('story')
+      .getByText(/Tiene una historia/)
+      .evaluate((line) => {
+        const box = line.parentElement!.parentElement!;
+        return box.scrollHeight - box.clientHeight - box.scrollTop;
+      });
+  expect(await hidden()).toBeGreaterThan(8);
+  for (let i = 0; i < 6 && (await hidden()) > 8; i++) {
+    await touchTheStory(game);
+    await game.page.waitForTimeout(500);
+  }
+  await expect(game.page.getByTestId('story').getByText(/Tiene una historia/)).toBeVisible();
+  expect(await hidden()).toBeLessThanOrEqual(8);
+  await touchTheStory(game);
+  await expect(game.page.getByTestId('story').getByText(/Tiene una historia/)).toHaveCount(0);
 });
 
 const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
@@ -189,16 +208,16 @@ test('read to me: each line is spoken when it is its turn, and only once', async
 test('behind it stands the guardian, in the Mist until its last stage is over', async ({ game }) => {
   test.setTimeout(170_000);
   await game.open({ age: 'kid', stage: true });
-  for (const [name, story] of [
-    ['stage-mist', { beats: 'intro', stage: 'ch-12' }],
-    ['stage-free', { beats: 'outro', realm: 'cozy-hollow' }],
+  for (const [name, story, also] of [
+    ['stage-mist', { beats: 'intro', stage: 'ch-12' }, []],
+    ['stage-free', { beats: 'outro', realm: 'cozy-hollow' }, ['small']],
   ] as const) {
     await game.do((g, wanted) => g.nav.push('story', wanted), story);
     await game.at('story');
     await touchTheStory(game);
-    expect(await game.do((g) => g.stage(60_000)), 'the scene should be ready').toBe(true);
+    await game.do((g) => g.stage(40_000, true));
     await game.settled(4_000);
-    await game.picture(name, { languages: ['es'], also: ['small', 'tablet'] });
+    await game.picture(name, { languages: ['es'], also: [...also] });
     await game.tap('Skip');
     await game.at('globe');
   }

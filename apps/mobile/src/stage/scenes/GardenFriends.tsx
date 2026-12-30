@@ -175,7 +175,7 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
           <GardenFriend
             key={guest.friend.uid}
             guest={guest}
-            sleeps={asleep.includes(guest.friend.uid)}
+            sleeps={!guest.leaves && asleep.includes(guest.friend.uid)}
             onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
           />
         ))}

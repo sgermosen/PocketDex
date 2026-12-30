@@ -69,16 +69,18 @@ Everybody who continues here knows the project only from its documents. A comman
 
 ## Done when
 - [x] Every row of the table is done or was right already
-- [ ] A broken link, a wrong anchor, a wrong script and a wrong path in any document make `npm test` red with file and line; take them out again
-- [ ] The test takes less than two seconds
+- [x] A broken link, a wrong anchor, a wrong script and a wrong path in any document make `npm test` red with file and line; take them out again
+- [x] The test takes less than two seconds
 - [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
 
 ## Where it stands
-**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 193 documents in a quarter of a second and finds nothing wrong.
+**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 193 documents in a quarter of a second and finds nothing wrong, here and in a
+fresh copy where nothing is built. `tools/test/documents.test.ts` has an example for each kind of problem and each exception, 20 tests in a quarter of a second. In the fresh copy one broken link, heading, command
+and path in four real documents made it red with file and line. Another Markdown reader (`marked`) saw the same 451 links, 1,390 paths and 1,343 headings.
 
-**Missing:** its test `tools/test/documents.test.ts`, a try in a fresh copy (where nothing is built), and the line about it in ARCHITECTURE 9.
+**Missing:** the complete `verify` command and a last look at the whole change.
 
-**Next step:** the test (step 3).
+**Next step:** `verify`.
 
 **Decisions**
 - *ADR 003 also names the creature:* the part of the globe (`ring`) travels with a walk and with `purify.start` of a wild creature. "Anything more needs a new decision here" only works when the list is complete.

@@ -259,7 +259,7 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
         ) : null}
         {open ? (
           <Pressable
-            style={StyleSheet.absoluteFill}
+            style={styles.friend}
             // the stage knows better where its friend is, and a finger may turn the picture there
             pointerEvents={missing ? 'auto' : 'none'}
             onPress={touch}
@@ -294,4 +294,8 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
   );
 }
 
-const styles = StyleSheet.create({ screen: { flex: 1 } });
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  // as wide as somebody, so that the hint beside it has its own place
+  friend: { position: 'absolute', top: 0, bottom: 0, alignSelf: 'center', width: '50%', maxWidth: 300 },
+});

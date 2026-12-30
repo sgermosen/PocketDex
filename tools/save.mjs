@@ -14,12 +14,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cleanCopy } from './clean-copy.mjs';
 import { gitIn } from './git.mjs';
-import { readTasks, tasksOf } from './tasks.mjs';
+import { isNamed, readTasks, tasksOf } from './tasks.mjs';
 import { broken, toLeaveOut } from './type-errors.mjs';
 import { ownPatch, writePatch } from './unfinished.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-/** Pictures, models and archives are made by commands and do not belong into git. */
+/** Pictures, models and archives are made by commands and do not belong into git, except a file that a task names: the list of all towns. */
 const LARGE = 600_000;
 /** Seconds between the attempts when somebody else was quicker or the network is away for a moment. */
 const PATIENCE = [2, 4, 8, 16, 32];
@@ -98,8 +98,9 @@ export async function save({ root = ROOT, notes, trailers = [], patience = PATIE
   const copy = cleanCopy(root);
 
   rmSync(join(root, ownPatch(root)), { force: true });
+  const tasks = readTasks(join(root, 'tasks'));
   const large = names(git('ls-files', '-z', '--others', '--exclude-standard')).filter(
-    (file) => statSync(join(root, file)).size > LARGE,
+    (file) => statSync(join(root, file)).size > LARGE && !isNamed(file, tasks),
   );
   // an index of its own: nobody loses what they have prepared for a commit by hand
   const aside = gitIn(root, { GIT_INDEX_FILE: join(git('rev-parse', '--absolute-git-dir'), 'save-index') });
@@ -138,7 +139,7 @@ export async function save({ root = ROOT, notes, trailers = [], patience = PATIE
   if (files.length) {
     const pages = notes && existsSync(notes) ? readdirSync(notes).filter((name) => name.endsWith('.md')) : [];
     const said = pages.map((name) => readFileSync(join(notes, name), 'utf8').trim());
-    const message = [subject([...files, ...unfinished], readTasks(join(root, 'tasks'))), ...said, trailers.join('\n')];
+    const message = [subject([...files, ...unfinished], tasks), ...said, trailers.join('\n')];
     commit = git('commit-tree', saved, '-p', head, ...message.filter(Boolean).flatMap((part) => ['-m', part]));
     git('update-ref', '-m', 'save', `refs/heads/${branch}`, commit, head);
     git('reset', '--quiet');

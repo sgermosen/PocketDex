@@ -3,7 +3,7 @@ import type { Vec2 } from '@game/core';
 import { useCallback, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { SPACE } from '../ui/index.ts';
-import { EDGE } from './tracing.ts';
+import { EDGE } from './edge.ts';
 
 const MOST = 340;
 /** Room for a sentence of two lines, so that the pane stays where it is when the words change. */

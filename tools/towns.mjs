@@ -28,6 +28,7 @@ const TAGS = { es: 'es-419' };
  * Where people write with our letters we show their own name. Meant is the largest town of that name.
  */
 const NAMES = {
+  AR: 'Santiago del Estero = Santiago',
   AT: 'Vienna > Wien = Viena; Salzburg = Salzburgo',
   BE: `Brussels > Bruxelles = Brussel, Bruselas; Antwerpen = Antwerp, Anvers, Amberes; Gent = Ghent, Gand, Gante;
     Brugge = Bruges, Brujas; Liège = Luik, Lieja`,
@@ -37,12 +38,13 @@ const NAMES = {
   CL: 'Santiago = Santiago de Chile',
   CN: 'Beijing = Pekín, Peking',
   CR: 'Quesada > Ciudad Quesada',
-  CU: 'Havana > La Habana',
+  CO: 'Guadalajara de Buga = Buga',
+  CU: 'Havana > La Habana; Santiago de Cuba = Santiago',
   CZ: 'Prague > Praha = Praga; Pilsen > Plzeň',
   DE: `Munich > München; Nürnberg = Nuremberg; Köln = Cologne, Colonia; Hamburg = Hamburgo; Hannover = Hanover;
     Frankfurt am Main = Frankfurt, Fráncfort`,
   DK: 'Copenhagen > København = Copenhague; Århus > Aarhus',
-  DO: `Santiago de los Caballeros = Santiago; Villa Bisonó = Navarrete;
+  DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; Villa Bisonó = Navarrete;
     San Fernando de Monte Cristi = Monte Cristi, Montecristi`,
   EC: 'Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca',
   EG: 'Cairo = El Cairo',
@@ -55,15 +57,15 @@ const NAMES = {
     Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense; Palma = Palma de Mallorca, Majorca;
     Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol; Sagunto = Sagunt;
     San Vicent del Raspeig = San Vicente del Raspeig; Santa Eulària des Riu = Santa Eulalia del Río; Santurtzi = Santurce;
-    Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
+    Santiago de Compostela = Santiago; Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
     Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa; Vilalba = Villalba;
     Vilanova i la Geltrú = Villanueva y Geltrú; Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz; Xàtiva = Játiva;
     Xirivella = Chirivella; Zaragoza = Saragossa`,
   FI: 'Helsinki = Helsingfors',
   FR: 'Bordeaux = Burdeos; Marseille = Marsella; Nice = Niza; Strasbourg = Estrasburgo; Toulouse = Tolosa',
-  GB: 'Edinburgh = Edimburgo; Kingston upon Hull = Hull; London = Londres',
+  GB: 'Edinburgh = Edimburgo; Kingston upon Hull = Hull; London = Londres; Newcastle upon Tyne = Newcastle',
   GR: 'Athens = Athína, Atenas; Irákleion = Heraklion',
-  GT: 'Guatemala City > Ciudad de Guatemala; Petapa > San Miguel Petapa; Quetzaltenango = Xela',
+  GT: 'Guatemala City > Ciudad de Guatemala = Guatemala; Petapa > San Miguel Petapa; Quetzaltenango = Xela',
   HN: 'Puerto Cortez > Puerto Cortés',
   IE: `An Muileann gCearr > Mullingar; An Ros > Rush; Cill Airne > Killarney; Cluain Meala > Clonmel;
     Droichead Nua > Newbridge; Gaillimh > Galway; Loch Garman > Wexford; Luimneach > Limerick; Trá Mhór > Tramore`,
@@ -77,7 +79,8 @@ const NAMES = {
   MA: 'Tangier = Tánger; Marrakesh = Marrakech; Fès = Fez',
   MK: 'Арачиново > Aračinovo; Петровец > Petrovec; Сопиште > Sopište; Чучер - Сандево > Čučer-Sandevo',
   MN: 'Зуунмод > Zuunmod',
-  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Juárez > Ciudad Juárez; Mexico City > Ciudad de México = CDMX, México DF;
+  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Juárez > Ciudad Juárez; León de los Aldama = León;
+    Mexico City > Ciudad de México = México, CDMX, México DF;
     Tuxtla > Tuxtla Gutiérrez; Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
   NL: 'The Hague > Den Haag = La Haya',
   PA: 'Panamá > Ciudad de Panamá = Panama City',
@@ -103,7 +106,8 @@ const NOT_A_TOWN = new Set([
 /** Capital, seat of a region, seat of a district. Without a number of people they are towns all the same. */
 const SEATS = new Set(['PPLC', 'PPLA', 'PPLA2']);
 /** Quarters, single estates, places that nobody lives in any more: nobody finds the way by them. */
-const NO_LANDMARK = new Set(['PPLX', 'PPLL', 'PPLQ', 'PPLH', 'PPLW']);
+const NO_LANDMARK = new Set(['PPLA5', 'PPLX', 'PPLL', 'PPLQ', 'PPLH', 'PPLW']);
+const isLandmark = ({ kind, people }) => people >= 5000 && !NO_LANDMARK.has(kind);
 
 /** Every place of the package: a row of records, each with its length in front. */
 export function places(bytes) {
@@ -205,33 +209,42 @@ function called(towns, names) {
   return result;
 }
 
-function closest(town, others) {
-  let best = { name: '', far: Number.POSITIVE_INFINITY };
-  for (const { name, lat, lng } of others) {
-    const far = kilometres(town, { lat, lng });
-    if (far < best.far) best = { name, far };
-  }
-  return best;
+/** For every town the others of its country that share a spelling with it: *St. Louis* and *Saint Louis*. */
+function namesakes(towns) {
+  const keys = ({ country, name, others }) => [name, ...others].map((spelling) => `${country} ${fold(spelling)}`);
+  const named = new Map();
+  for (const town of towns) for (const key of keys(town)) named.set(key, [...(named.get(key) ?? []), town]);
+  return towns.map((town) => {
+    const same = new Set(keys(town).flatMap((key) => named.get(key)));
+    same.delete(town);
+    return [...same];
+  });
 }
 
-/** Tells apart what a country has twice: *Zaragoza, near Puebla*. Only the one that everybody means needs no hint. */
+/** The one that everybody means: not a quarter, and five times as large as any other town of its name. */
+const isMeant = (town, rivals) =>
+  isLandmark(town) && rivals.filter(isLandmark).every(({ people }) => town.people > 5 * Math.max(people, 5000));
+
+const closest = (towns) => towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name ?? '';
+
+/**
+ * Tells apart what a country has more than once: *Zaragoza, near Teziutlán*. That is the closest town with more than 50,000 people.
+ * Farther than 100 km away it says nothing, and the same one behind two of a name does not either: then it is the closest of any size.
+ */
 function hints(towns) {
-  const keyed = towns.map((town) => ({ ...town, key: `${town.country} ${fold(town.name)}` }));
-  const namesakes = Map.groupBy(keyed, ({ key }) => key);
-  const landmarks = Map.groupBy(
-    keyed.filter(({ kind, people }) => people >= 5000 && !NO_LANDMARK.has(kind)),
-    ({ country }) => country,
-  );
-  return keyed.map((town) => {
-    const [first, second] = namesakes.get(town.key);
-    if (!second || (town === first && town.people > 5 * Math.max(second.people, 5000))) return '';
-    const others = (landmarks.get(town.country) ?? []).filter(({ key }) => key !== town.key);
-    const large = closest(
-      town,
-      others.filter(({ people }) => people > 50_000),
-    );
-    return (large.far < 100 ? large : closest(town, others)).name;
+  const landmarks = Map.groupBy(towns.filter(isLandmark), ({ country }) => country);
+  const known = namesakes(towns).map((rivals, index) => {
+    const town = towns[index];
+    if (!rivals.length || isMeant(town, rivals)) return { rivals };
+    const around = (landmarks.get(town.country) ?? [])
+      .filter((other) => other !== town && !rivals.includes(other))
+      .map(({ name, people, lat, lng }) => ({ name, people, far: kilometres(town, { lat, lng }) }));
+    return { rivals, large: closest(around.filter(({ people, far }) => people > 50_000 && far < 100)), any: closest(around) };
   });
+  const largeOf = new Map(known.map(({ large }, index) => [towns[index], large]));
+  return known.map(({ rivals, large, any = '' }) =>
+    large && !rivals.some((other) => largeOf.get(other) === large) ? large : any,
+  );
 }
 
 /** The whole file, line by line. `services/towns/search.ts` in the app reads it. */

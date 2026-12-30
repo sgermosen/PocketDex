@@ -232,6 +232,20 @@ describe('when two accounts work at the same time', () => {
 });
 
 it(
+  'what is too large stays where it is, except a file that a task names',
+  () => {
+    const one = account('a');
+    one.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a');
+    one.put('film.mp4', 'x'.repeat(700_000));
+    one.put('src/T-001.ts', `// ${'x'.repeat(700_000)}`);
+    expect(one.run('save').says).toMatch(/too large, only here: film\.mp4$/m);
+    expect(onGitHub('film.mp4')).toBeNull();
+    expect(onGitHub('src/T-001.ts')).not.toBeNull();
+  },
+  SLOW,
+);
+
+it(
   'a task is not finished while one of its parts is missing',
   () => {
     const one = account('a');

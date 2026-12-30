@@ -6,8 +6,8 @@
  *   await takeTime(game, 10);
  */
 import type { SealId, Vec2 } from '@game/core';
-import { SEAL_PATHS } from '@game/core';
-import { EDGE, strandsOf } from '../../apps/mobile/src/meet/tracing.ts';
+import { SEAL_PATHS, strandsOf } from '@game/core';
+import { EDGE } from '../../apps/mobile/src/meet/edge.ts';
 import type { Game } from './game.ts';
 import { expect } from './game.ts';
 

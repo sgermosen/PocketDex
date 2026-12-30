@@ -1,7 +1,7 @@
-/** Who notices a server without models: a person with infra/smoke.mjs --packs, and at night infra/check.sh. Both talk to a small pretend server here. */
+/** Who notices a server without models: GitHub before it publishes a version, a person with infra/smoke.mjs --packs, and at night infra/check.sh. */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -30,7 +30,7 @@ afterEach(() => {
   stop = undefined;
 });
 
-/** Answers like our server, as far as somebody looks at it who does not log in. `calls` are the requests that came in. */
+/** A small pretend server. Answers like ours, as far as somebody looks at it who does not log in. `calls` are the requests that came in. */
 async function startServer(list: SignedManifest, files = models): Promise<{ port: number; calls: string[] }> {
   const calls: string[] = [];
   const answers: Record<string, [number, unknown]> = {
@@ -59,6 +59,21 @@ function run(command: string, args: string[], env: Record<string, string> = {}) 
     );
   });
 }
+
+it('GitHub tries a version with its models before anybody else can have it', () => {
+  const workflow = readFileSync(join(infra, '../.github/workflows/containers.yml'), 'utf8');
+  const publish = workflow.slice(workflow.indexOf('\n  publish:\n'));
+  expect(publish).toMatch(/\n {4}needs: \[rehearse, assets\]\n/);
+  const steps = [
+    'name: asset-packs',
+    'load: true',
+    'smoke.mjs http://localhost:8787 --register --packs "$KEY"',
+    'push: true',
+  ];
+  const places = steps.map((step) => publish.indexOf(step));
+  expect(places).not.toContain(-1);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+});
 
 describe('smoke.mjs --packs', () => {
   const smoke = (port: number, ...options: string[]) =>

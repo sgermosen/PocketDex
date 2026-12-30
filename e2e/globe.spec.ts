@@ -1,7 +1,22 @@
 /** The globe: the screen that is open while people really walk. Everything here is done without the 3D picture. */
+import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
 const MINUTE = 60_000;
+
+/**
+ * Who lives around a player is chosen by chance, and whoever stands within reach is talked about before everything else.
+ * Those have been met already here, so nobody is in the way of what the test wants to see.
+ */
+async function nobodyInReach(game: Game): Promise<void> {
+  await expect.poll(async () => (await game.state()).world.sensors).toBe('ok');
+  await game.do((g) => {
+    const reach = g.state().world.near.filter(({ metres }) => metres <= 50);
+    const met = reach.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+    const claims = Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER]));
+    g.stores.game.setState(({ player }) => ({ player: { ...player, claims: { ...player.claims, ...claims } } }));
+  });
+}
 
 test('from a sleeping globe through the door into the walk, and home again', async ({ game }) => {
   await game.open({ age: 'kid' });
@@ -12,6 +27,7 @@ test('from a sleeping globe through the door into the walk, and home again', asy
   await game.at('handshake');
   await game.hold(['Big thumb', 'Little thumb'], 2_600);
   await game.at('globe');
+  await nobodyInReach(game);
   await expect(game.text(/The map is a picture, not a guide/)).toBeVisible();
   await game.picture('first-steps', { also: ['small'] });
   expect((await game.state()).world.sensors).toBe('ok');
@@ -89,6 +105,7 @@ test('walks from the sofa without touching the map', async ({ game }) => {
   await expect(game.text('Live map')).toBeVisible();
   await game.picture('ways', { also: ['small'] });
   await game.tap(/^From the sofa/);
+  await nobodyInReach(game);
   const go = game.control(/Go there|Wander a little/);
   await expect(go).toBeVisible();
   await game.picture('sofa');

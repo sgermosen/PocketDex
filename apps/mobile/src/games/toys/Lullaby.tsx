@@ -134,6 +134,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
   const { pivot, cradle, cord } = place;
   const tips = TIPS.y * (cradle / 48);
   const high = cord + (KEEL / 48) * cradle - tips;
+  const thick = Math.max(1, room.scale);
   const tie = (x: number): string => `M${cradle / 2} 0L${(x / 48) * cradle} ${cord}`;
   const middle: Spot = { x: pivot.x, y: pivot.y + arm };
   return (
@@ -145,8 +146,8 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
           style={[styles.pendulum, { left: pivot.x - cradle / 2, top: pivot.y, width: cradle, height: high }, rocks]}
         >
           <Svg width={cradle} height={cord} style={styles.cords}>
-            <Path d={tie(TIPS.left) + tie(TIPS.right)} stroke="#3b2440" strokeWidth={4.6} />
-            <Path d={tie(TIPS.left) + tie(TIPS.right)} stroke="#e9c58c" strokeWidth={2} />
+            <Path d={tie(TIPS.left) + tie(TIPS.right)} stroke="#3b2440" strokeWidth={4.6 * thick} />
+            <Path d={tie(TIPS.left) + tie(TIPS.right)} stroke="#e9c58c" strokeWidth={2 * thick} />
           </Svg>
           <View style={{ position: 'absolute', left: 0, top: cord - tips }}>
             <Drawn drawing={CRADLE} size={cradle} />

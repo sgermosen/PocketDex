@@ -61,18 +61,21 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 - There is no way to ask for the kind of network without a new library, so packs also come over a mobile network: once per globe, as much as a few photos. Write this into *Where it stands* if a family complains
 
 ## Done when
-- [ ] A guest with an unlocked second globe has its models: a test with a guest and the real file route, or tried with `npm run dev` after `npm run assets`
-- [ ] `apps/mobile/test/packs.test.ts` proves the order and the calm of the keeper, the server test the open route with its limit
-- [ ] The sentence in `docs/ARCHITECTURE.md` section 7 and the privacy notice are true
+- [x] A guest with an unlocked second globe has its models: a test with a guest and the real file route, or tried with `npm run dev` after `npm run assets`
+- [x] `apps/mobile/test/packs.test.ts` proves the order and the calm of the keeper, the server test the open route with its limit
+- [x] The sentence in `docs/ARCHITECTURE.md` section 7 and the privacy notice are true
 - [ ] `npm run check` is green
 
 ## Where it stands
 **Works:** the server hands the files to everybody and counts by network (`public.test.ts`, also that neither the name of a file nor a complete address is written down); the app asks without saying who it is; `packsFor` and `createPackKeeper` in
 `state/packs.ts` with their tests, connected in `start.ts`.
 
-**Missing:** the look at a guest's second globe in the browser, with the real file route.
+Tried in the browser with a guest and the real file route (`build/assets` of `npm run assets`): a friend from the second globe brings all 94 files of its home with the next heart-beat, and the guardians of the globes 2, 3, 4 and 6 stood behind
+their stories in their own scenery. The egg turns into the figure as soon as its pack is complete.
 
-**Next step:** `e2e/zz-story-look.spec.ts` (scratch) shows the guardians of all globes for a guest.
+**Missing:** the review, and `npm run check` over everything.
+
+**Next step:** `npx vitest run --project mobile packs && npx vitest run --project server public`, then `done`.
 
 **Decisions**
 - *The keeper is asked with the heart-beat of the app (every 30 seconds in front) instead of watching the player* (step 6 said: when `realms`, `creatures` or the day are another object). With nothing to do it only compares a few names, so it is cheap, no change

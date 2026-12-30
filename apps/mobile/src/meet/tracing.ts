@@ -1,34 +1,13 @@
 /** What becomes of a ribbon when the finger is lifted. Pure: all points lie in the square of the shape, 0-1. */
-import type { SealId, Vec2 } from '@game/core';
-import { BALANCE, distance, duetHalves, SEAL_PATHS, scoreTrace } from '@game/core';
+import type { Vec2 } from '@game/core';
+import { BALANCE, distance, scoreTrace } from '@game/core';
 
-/** Points of the pane around the square of the shape: a finger may leave it a little, and the light of the ribbon needs room too. */
-export const EDGE = 26;
 /** After this many ribbons the last one is taken as it is. Nobody practises here. */
 export const TRIES = 3;
 /** A finger that hardly moves has not begun to draw. */
 const TAP = 0.12;
 /** Less than this share of a line is no beginning, and no rest, that somebody could go on with. */
 const PIECE = 0.12;
-
-const meet = (a: Vec2 | undefined, b: Vec2 | undefined): boolean => !!a && !!b && distance(a, b) < 0.1;
-
-/** The same loop, beginning at the place that is farthest from where it began before. */
-function turned(loop: Vec2[]): Vec2[] {
-  const far = loop.reduce((best, p, i) => (distance(p, loop[0]!) > distance(loop[best]!, loop[0]!) ? i : best), 0);
-  return [...loop.slice(far), ...loop.slice(1, far + 1)];
-}
-
-/**
- * One line for one finger, or two halves for two people. The first point of each is where its light waits. On a closed shape
- * both halves would begin at the same point, and two fingers have no room there: they chase each other round instead.
- */
-export function strandsOf(seal: SealId, duet: boolean): Vec2[][] {
-  if (!duet) return [SEAL_PATHS[seal]];
-  const [first, second] = duetHalves(seal);
-  if (!meet(first[0], second[0])) return [first, second];
-  return meet(first[0], first.at(-1)) ? [turned(first), turned(second)] : [first, [...second].reverse()];
-}
 
 const lengthOf = (line: readonly Vec2[]): number =>
   line.reduce((sum, p, i) => (i ? sum + distance(p, line[i - 1]!) : 0), 0);

@@ -85,4 +85,11 @@ share is built once, here, before they start: words for everything that a server
 - [ ] No other file contains a sentence about a server error.
 
 ## Where it stands
-Just started.
+**Next step:** the texts (`problems.ts` in both languages), then `ui/text/problem.ts` with its test, then the rest in the order of the steps.
+
+Decisions, each with its reason:
+- **`{time}` is "a moment" below one minute and days above two days.** `t.duration` knows only minutes and hours: *"Wait 1 min"* for two seconds and *"Wait 168 h"* for a week would both be odd.
+- **Friend codes have their own words in T-062.** `problems.code` speaks about codes of a family, which work for ten minutes. A friend code never gets old.
+- **`state/people.ts` is the one place to import from, the parts without React lie beside it** (`state/loaded.ts`, `state/people-of.ts`). The hook needs `nav/`, and with it React Native, which no unit test can load.
+  `state/index.ts` does not export it, because `nav/` imports `state/`.
+- **`PeoplePicker` takes everything that has `playerId`, `nickname` and `avatar`**, so T-070, T-074 and T-075 pass `family.members` as they are.

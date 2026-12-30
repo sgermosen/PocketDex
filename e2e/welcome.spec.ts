@@ -145,7 +145,7 @@ test('a grown-up plays in Spanish, tries the other answers first and stays at ho
     break;
   }
   // Wick says what the body does, and nobody says "wrong"
-  await expect(game.text(/Mírale/)).toBeVisible();
+  await expect(game.text(/^Mira para otro lado/)).toBeVisible();
   await part(game, `feeling-${mood}`).click();
 
   await expect(part(game, 'charm-table')).toBeVisible();

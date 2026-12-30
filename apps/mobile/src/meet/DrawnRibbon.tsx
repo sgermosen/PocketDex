@@ -1,3 +1,4 @@
+import { strandsOf } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GestureDetector } from 'react-native-gesture-handler';
 import type { RibbonPoint } from '../fx/index.ts';
@@ -11,7 +12,7 @@ import { RibbonOnGlass, SETTLE_MS, useRibbon } from './Ribbon.tsx';
 import type { RibbonBoardProps } from './RibbonBoard.tsx';
 import { useRibbonSound } from './ribbon-sound.ts';
 import type { Strand } from './tracing.ts';
-import { anew, lifted, strandsOf, untouched } from './tracing.ts';
+import { anew, lifted, untouched } from './tracing.ts';
 import { useFingers } from './use-fingers.ts';
 
 export interface RibbonWayProps extends RibbonBoardProps {

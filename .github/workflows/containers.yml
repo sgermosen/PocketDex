@@ -1,5 +1,6 @@
 # Builds the server image and rehearses a server's life with it: start, register a family, mail, backup, restore.
-# Needs no secret and no account. A tag such as v1.2.0 also publishes ghcr.io/OWNER/REPO/server:1.2.0 for Intel and ARM.
+# Needs no secret and no account. A tag such as v1.2.0 also publishes ghcr.io/OWNER/REPO/server:1.2.0 for Intel and ARM, with
+# all models inside. This part waits for your "yes", because it signs them with the key of the environment "stores".
 # How to bring it into production: docs/DEPLOYMENT.md, section 6.
 name: Containers
 on:
@@ -79,10 +80,17 @@ jobs:
           npm ci --no-audit --no-fund --ignore-scripts
           npx tsx infra/store-products.ts --check
 
+  assets:
+    name: Models and sounds
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/assets.yml
+    with: { environment: stores }
+    secrets: inherit
+
   publish:
     name: Publish
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: rehearse
+    needs: [rehearse, assets]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -92,15 +100,51 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      # the app brings only the first globe along, everything else comes from this image
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: asset-packs, path: build/assets }
+      - name: The models carry the key that the apps trust
+        env: { KEY: "${{ vars.ASSET_PUBLIC_KEY }}" }
+        run: |
+          [ -n "$KEY" ] && [ "$(jq -r .key build/assets/index.json)" = "$KEY" ] \
+            || { echo "::error::ASSET_PUBLIC_KEY (repository variable) and ASSET_SIGNING_KEY (secret of the environment) are not a pair"; exit 1; }
+      - id: name
+        env: { KEY: "${{ vars.ASSET_PUBLIC_KEY }}" }
+        run: |
+          {
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/server"
+            echo "version=${GITHUB_REF_NAME#v}"
+            # what is tried and what is published are built with the same values
+            echo "arguments<<END"
+            echo "VERSION=${GITHUB_REF_NAME#v}"
+            echo "REVISION=$GITHUB_SHA"
+            echo "CREATED=$(git log -1 --format=%cI)"
+            echo "ASSET_PUBLIC_KEY=$KEY"
+            echo "END"
+          } >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build it for this machine
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: infra/docker/server.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: mirabrilla-server
+          build-args: ${{ steps.name.outputs.arguments }}
+          cache-from: type=gha,scope=Intel
+      - name: Try it before anybody else has it
+        env: { KEY: "${{ vars.ASSET_PUBLIC_KEY }}" }
+        run: |
+          docker compose -f infra/compose.test.yml up --detach --no-build --wait
+          node infra/smoke.mjs http://localhost:8787 --register --packs "$KEY"
+          docker compose -f infra/compose.test.yml down
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - id: name
-        run: |
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/server" >> "$GITHUB_OUTPUT"
-          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          echo "created=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
-      - id: push
+      - name: Build it for everybody and publish it
+        id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
@@ -111,15 +155,17 @@ jobs:
           sbom: true
           provenance: mode=max
           tags: ${{ steps.name.outputs.image }}:${{ steps.name.outputs.version }}
-          build-args: |
-            VERSION=${{ steps.name.outputs.version }}
-            REVISION=${{ github.sha }}
-            CREATED=${{ steps.name.outputs.created }}
-            ASSET_PUBLIC_KEY=${{ vars.ASSET_PUBLIC_KEY }}
+          build-args: ${{ steps.name.outputs.arguments }}
           cache-from: type=gha,scope=Intel
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-name: ${{ steps.name.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
-      - run: echo "sh infra/deploy.sh ${{ steps.name.outputs.image }}:${{ steps.name.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: The commands for production
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}:${{ steps.name.outputs.version }}
+          SERVER: ${{ vars.API_URL || 'https://play.example.com' }}
+          KEY: ${{ vars.ASSET_PUBLIC_KEY }}
+        run: |
+          printf '```bash\nsh infra/deploy.sh %s\nnode infra/smoke.mjs %s --packs %s\n```\n' "$IMAGE" "$SERVER" "$KEY" >> "$GITHUB_STEP_SUMMARY"

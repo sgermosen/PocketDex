@@ -83,6 +83,9 @@ const covers = (named, file) => {
   return path.includes('*') ? file.startsWith(path.slice(0, path.indexOf('*'))) : path === file;
 };
 
+/** Somebody has written down that exactly this file is wanted. A pattern with a star does not count. */
+export const isNamed = (file, tasks) => tasks.some((t) => t.files?.some((f) => plain(f) === file));
+
 /** The tasks in work that these files belong to. Files of many say nothing about who has changed them. */
 export function tasksOf(files, tasks) {
   const unfinished = tasks.filter((t) => t.status !== 'done');

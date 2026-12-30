@@ -67,11 +67,11 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - The welcome plays the first intro by itself (T-030) and sets `introSeen`. This screen is not used there
 
 ## Done when
-- [ ] Unit tests: `storyOf` finds every story of `content` (a loop over all globes and stages) and gives null for `ch-05`; `markerOf` for all four kinds, and null for an older stage; `untoldStory` for a new player, after `ch-03`, after `ch-04` with the outro of `ch-03` not heard (→ `ch-04`),
+- [x] Unit tests: `storyOf` finds every story of `content` (a loop over all globes and stages) and gives null for `ch-05`; `markerOf` for all four kinds, and null for an older stage; `untoldStory` for a new player, after `ch-03`, after `ch-04` with the outro of `ch-03` not heard (→ `ch-04`),
       after `ch-05` (→ `ch-04`), after a finished globe, with everything heard
-- [ ] e2e: the intro of the first globe to the last bubble and back to the screen before; skipped in the first bubble; `{ beats: 'outro', stage: 'ch-05' }` comes back at once; a campfire after `ch-03` (one bubble) and one after the
+- [x] e2e: the intro of the first globe to the last bubble and back to the screen before; skipped in the first bubble; `{ beats: 'outro', stage: 'ch-05' }` comes back at once; a campfire after `ch-03` (one bubble) and one after the
       first globe is finished (four bubbles), with `realms` written into a copy of the player by `g.stores.game.setState(...)`: card, story, and the four other cards and *Home* are still right afterwards; the next campfire has no such card
-- [ ] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
+- [x] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
 
 ## Where it stands

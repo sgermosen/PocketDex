@@ -5,6 +5,7 @@
 
 import { BALANCE } from './balance.ts';
 import type { Vec2 } from './geo.ts';
+import { distance } from './geo.ts';
 import type { SealId } from './ids.ts';
 
 const TAU = Math.PI * 2;
@@ -103,6 +104,25 @@ export function duetHalves(seal: SealId): [Vec2[], Vec2[]] {
   const p = SEAL_PATHS[seal];
   const mid = Math.floor(p.length / 2);
   return [p.slice(0, mid + 1), p.slice(mid).reverse()];
+}
+
+const together = (a: Vec2 | undefined, b: Vec2 | undefined): boolean => !!a && !!b && distance(a, b) < 0.1;
+
+/** The same loop, beginning at the place that is farthest from where it began before. */
+function turned(loop: Vec2[]): Vec2[] {
+  const far = loop.reduce((best, p, i) => (distance(p, loop[0]!) > distance(loop[best]!, loop[0]!) ? i : best), 0);
+  return [...loop.slice(far), ...loop.slice(1, far + 1)];
+}
+
+/**
+ * One line for one finger, or two halves for two people. The first point of each is where its light waits. On a closed shape
+ * both halves would begin at the same point, and two fingers have no room there: they chase each other round instead.
+ */
+export function strandsOf(seal: SealId, duet: boolean): Vec2[][] {
+  if (!duet) return [SEAL_PATHS[seal]];
+  const [first, second] = duetHalves(seal);
+  if (!together(first[0], second[0])) return [first, second];
+  return together(first[0], first.at(-1)) ? [turned(first), turned(second)] : [first, [...second].reverse()];
 }
 
 export interface TraceResult {

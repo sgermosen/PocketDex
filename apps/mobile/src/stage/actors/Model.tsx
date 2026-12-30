@@ -16,6 +16,8 @@ export interface ModelProps {
   /** First clip. Later ones are played by command, because a new prop would start it again. */
   clip?: string;
   shadow?: boolean;
+  /** false: only the sun and the sky shine on it. A lamp over somebody else would only make a stain there. */
+  lamps?: boolean;
   /** false: may arrive later, nobody has to wait for it behind the curtain. */
   waits?: boolean;
   onReady?: () => void;
@@ -29,6 +31,7 @@ export function Model({
   node,
   clip,
   shadow = true,
+  lamps = true,
   waits = true,
   onReady,
   onFail,
@@ -51,7 +54,7 @@ export function Model({
       type="GLB"
       shaderOverrides={[engineName(material)]}
       {...(animation ? { animation } : {})}
-      lightReceivingBitMask={LIT}
+      lightReceivingBitMask={lamps ? LIT : SUN}
       shadowCastingBitMask={shadow ? SUN : 0}
       // the engine draws solid things first only when it knows that the others are not quite solid
       opacity={seeThrough(material) ? 0.98 : 1}
