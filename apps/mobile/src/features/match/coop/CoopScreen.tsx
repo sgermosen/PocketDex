@@ -1,10 +1,20 @@
 import type { PlayerState } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import type { Screens } from '../../../contracts/nav.ts';
 import type { PartyStore } from '../../../contracts/state.ts';
 import { nav, useAwake, useLeaveGuard } from '../../../nav/index.ts';
 import { useGame, useParty, useSession } from '../../../state/index.ts';
-import { ask, Loading, Page, problemText, realmColours, ThemeProvider, useText } from '../../../ui/index.ts';
+import {
+  ask,
+  FirstMoments,
+  Loading,
+  Page,
+  problemText,
+  realmColours,
+  ThemeProvider,
+  useText,
+} from '../../../ui/index.ts';
 import { useEmotes } from './Bubble.tsx';
 import { SignPad } from './CodePictures.tsx';
 import { Door, Guest } from './Door.tsx';
@@ -18,6 +28,9 @@ import { findStage, openAlone, phaseOf } from './room.ts';
 import { TablePage } from './TablePage.tsx';
 import { useLine } from './use-line.ts';
 import type { Truth } from './use-match.ts';
+
+/** So long somebody waits at the door. Then the answer has got lost in a tunnel, and nobody may stand there for ever. */
+const KNOCKS_MS = 6_000;
 
 /** One Cheer-Off as this phone shows it. It stays until somebody has read the last card, whatever the server has opened since. */
 interface Round {
@@ -80,7 +93,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
   const team = chosen ?? walking;
   /** A page inside of this one: the pad with the pictures, or the chairs of the own friends. "Back" closes it first. */
   const [inside, setInside] = useState<'pad' | 'team' | null>(null);
-  const [asked, setAsked] = useState<{ what: 'create' | 'join'; times: number } | null>(null);
+  const [asked, setAsked] = useState<{ what: 'create' | 'join'; times: number; lost?: true } | null>(null);
   const [asking, setAsking] = useState(false);
   useAwake(code !== null);
 
@@ -89,8 +102,13 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
     if (code) setAsked(null);
     setInside(null);
   }, [code]);
-  const waits = asked !== null && !code && !problem;
+  const waits = asked !== null && !asked.lost && !code && !problem;
   const times = asked?.times ?? 0;
+  useEffect(() => {
+    if (!waits || line !== 'open') return;
+    const timer = setTimeout(() => setAsked((now) => now && { ...now, lost: true }), KNOCKS_MS);
+    return () => clearTimeout(timer);
+  }, [waits, line]);
 
   const closeInside = (): boolean => {
     setInside(null);
@@ -133,6 +151,14 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
     return place ? realmColours(place.realm.theme) : undefined;
   }, [round, coop, content]);
 
+  /** Every page of this screen comes up where another one was. The second touch of a quick finger was meant for that one. */
+  const whole = (page: React.ReactNode) => (
+    <View style={styles.whole} pointerEvents="box-none">
+      {page}
+      <FirstMoments key={`${phase} ${inside}`} />
+    </View>
+  );
+
   if (phase === 'guest') {
     const login = account === 'expired' || account === 'suspended';
     return (
@@ -153,10 +179,10 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
           <Loading />
         </Page>
       );
-    const refused = asked && problem ? refusalText(t, problem) : null;
+    const refused = asked?.lost ? t('common.network.problem') : asked && problem ? refusalText(t, problem) : null;
     const needs = line === 'open' ? null : t('together.line.needs');
     if (inside === 'pad')
-      return (
+      return whole(
         <SignPad
           knocks={waits && line === 'open'}
           refused={refused ? { text: refused, times } : null}
@@ -166,9 +192,9 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
             useParty.getState().join(signs);
           }}
           onBack={nav.back}
-        />
+        />,
       );
-    return (
+    return whole(
       <Door
         says={needs ?? (asked?.what === 'create' ? refused : null)}
         shut={line !== 'open'}
@@ -183,7 +209,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
         }}
         onAlone={onAlone}
         onBack={nav.back}
-      />
+      />,
     );
   }
   const body =
@@ -242,7 +268,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
         onBack={nav.back}
       />
     );
-  return <ThemeProvider realm={theme}>{body}</ThemeProvider>;
+  return <ThemeProvider realm={theme}>{whole(body)}</ThemeProvider>;
 }
 
 /** Forgets the Cheer-Off that has been read to the end. A new one that the host has opened in the meantime stays. */
@@ -256,3 +282,5 @@ function leave(): true {
   leave();
   return true;
 }
+
+const styles = StyleSheet.create({ whole: { flex: 1 } });

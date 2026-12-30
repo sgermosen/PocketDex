@@ -1,8 +1,8 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { IconName } from '../../../ui/index.ts';
 import { Button, Card, colours, Icon, mix, Page, SPACE, useText, Words } from '../../../ui/index.ts';
 import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
+import { FourSigns } from './CodePictures.tsx';
 import { Table } from './Table.tsx';
 
 export interface GuestProps {
@@ -72,6 +72,9 @@ export interface DoorProps {
 export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: DoorProps) {
   const t = useText();
   useAloud(says ?? t('together.door.ask'));
+  const { height, fontScale } = useWindowDimensions();
+  // the table is nice to look at. On a low phone, or with large letters, the two ways need its room
+  const roomy = height / Math.max(1, fontScale) >= LOW;
   return (
     <Page
       title={t('together.title')}
@@ -79,6 +82,7 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
       testID="coop-door"
       {...(shut && onAlone ? { footer: <Alone onPress={onAlone} big /> } : {})}
     >
+      {roomy ? <Table people={[]} me={null} ready={[]} code={null} waits="plates" emotes={{}} /> : null}
       <Card style={styles.words}>
         {shut ? <Icon name="postman" size={64} /> : null}
         <Words kind="strong" align="center" accessibilityLiveRegion="polite" testID="door-says">
@@ -86,7 +90,7 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
         </Words>
       </Card>
       <Way
-        icon="table"
+        picture={(size) => <Icon name="table" size={size} />}
         title={t('together.door.create')}
         text={t('together.door.createText')}
         colour={colours.coral}
@@ -95,7 +99,7 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
         testID="lay-table"
       />
       <Way
-        icon="dice"
+        picture={(size) => <FourSigns size={size} />}
         title={t('together.door.join')}
         text={t('together.door.joinText')}
         colour={colours.sky}
@@ -108,7 +112,7 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
 }
 
 function Way({
-  icon,
+  picture,
   title,
   text,
   colour,
@@ -116,7 +120,7 @@ function Way({
   onPress,
   testID,
 }: {
-  icon: IconName;
+  picture(size: number): React.ReactNode;
   title: string;
   text: string;
   colour: string;
@@ -139,7 +143,7 @@ function Way({
       <View
         style={[styles.patch, { width: patch, height: patch, backgroundColor: mix(colour, colours.paperLight, 0.55) }]}
       >
-        <Icon name={icon} size={patch * 0.7} />
+        {picture(Math.round(patch * 0.7))}
       </View>
       <View style={styles.beside}>
         <Words kind="heading">{title}</Words>

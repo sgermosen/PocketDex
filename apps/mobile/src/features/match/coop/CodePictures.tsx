@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import {
@@ -68,18 +68,44 @@ export function CodePictures({ code, size }: { code: string; size: number }) {
       style={styles.code}
       testID="table-code"
     >
-      {signsOf(code).map((sign, i) => (
-        <SignPlate key={i} sign={sign} size={size} />
-      ))}
-      <View style={styles.speaks}>
-        <Icon name="sign-sound" size={18} color={colours.ink} />
+      <View style={styles.row}>
+        {signsOf(code).map((sign, i) => (
+          <SignPlate key={i} sign={sign} size={size} />
+        ))}
+        <View style={styles.speaks}>
+          <Icon name="sign-sound" size={18} color={colours.ink} />
+        </View>
       </View>
     </Pressable>
   );
 }
 
+/** Four plates before anybody has laid the table: that is what this is about. */
+export function EmptyPlates({ size }: { size: number }) {
+  return (
+    <View style={[styles.row, styles.waiting]} aria-hidden>
+      {Array.from({ length: CODE_LENGTH }, (_, i) => (
+        <SignPlate key={i} sign={undefined} size={size} letter={false} />
+      ))}
+    </View>
+  );
+}
+
+/** Four of the pictures on a small tray: says what is meant to somebody who cannot read. */
+export function FourSigns({ size }: { size: number }) {
+  return (
+    <View style={[styles.tray, { width: size }]}>
+      {(['S', 'P', '7', 'R'] as const).map((sign) => (
+        <Icon key={sign} name={SIGNS[sign]} size={Math.floor(size / 2) - 2} />
+      ))}
+    </View>
+  );
+}
+
 const COLUMNS = 5;
 const GAP = SPACE.tiny + 2;
+/** Children touch everything twice. The same picture so soon after itself was one touch; whoever means it twice needs longer. */
+const TWICE_MS = 280;
 
 /** Four places above, all pictures below. The fourth one knocks at the door by itself: there is nothing to type and nothing to send. */
 export function SignPad({
@@ -115,8 +141,12 @@ export function SignPad({
   const words = line ?? (signs.length === 0 && refused ? refused.text : knocks ? t('together.pad.knocks') : null);
   useAloud(words ?? t('together.pad.ask'));
 
+  const last = useRef<{ sign: Sign; at: number } | null>(null);
   const touch = (sign: Sign): void => {
     if (knocks || signs.length >= CODE_LENGTH) return;
+    const at = performance.now();
+    if (last.current?.sign === sign && at - last.current.at < TWICE_MS) return;
+    last.current = { sign, at };
     const next = [...signs, sign];
     setSigns(next);
     if (next.length === CODE_LENGTH) onCode(next.join(''));
@@ -198,8 +228,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colours.paperDeep,
   },
-  code: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
-  speaks: { position: 'absolute', right: SPACE.small, bottom: 2 },
+  code: { alignItems: 'center' },
+  row: { flexDirection: 'row', gap: SPACE.small },
+  // beside the last letter, and clear of the seam on the smallest table
+  speaks: { position: 'absolute', right: -6, bottom: 2 },
+  waiting: { justifyContent: 'center' },
+  tray: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 4 },
   slots: { gap: SPACE.small },
   lowSlots: { padding: SPACE.small, gap: SPACE.tiny },
   four: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.medium },

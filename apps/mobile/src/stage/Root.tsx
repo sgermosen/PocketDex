@@ -6,6 +6,7 @@ import type { StageCue, StageScene } from '../contracts/stage.ts';
 import { answerCue } from './actors/cast.ts';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
+import { ASKED } from './camera/seen.ts';
 import { poseOf } from './camera/shots.ts';
 import { scaleFor, scaleWorlds } from './camera/world.ts';
 import { tick } from './clock.ts';
@@ -73,7 +74,7 @@ export function Root() {
   const open = useStore(director.store, (state) => state.phase === 'open');
   // the two sets with the most in them show what the phone can do
   useMeter(open && !covered && (scene.kind === 'globe' || scene.kind === 'garden'), undisturbed);
-  const camera = useRef<ViroCamera>(null);
+  const camera = useRef<ViroNode>(null);
   const [fov, setFov] = useState(cameraNow.fov);
 
   useEffect(
@@ -102,9 +103,12 @@ export function Root() {
   useEffect(() => director.onCue(answer), []);
 
   return (
-    <ViroScene>
+    <ViroScene {...ASKED}>
       <ViroGameLoop onUpdate={tick} />
-      <ViroCamera ref={camera} active fieldOfView={fov} />
+      {/* Android tells a camera where it stands only when one of its properties changes. A node moves at once, and carries it. */}
+      <ViroNode ref={camera}>
+        <ViroCamera active fieldOfView={fov} />
+      </ViroNode>
       <GlobeMapLayer visible={!covered && scene.kind === 'globe'} />
       <ViroNode key={visit} visible={!covered}>
         <StageSet scene={scene} />

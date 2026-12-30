@@ -41,6 +41,12 @@ const axes = (yaw: number, pitch: number): { right: V3; up: V3; back: V3 } => {
   return { right: [cy, 0, -sy], up: [-sy * sp, cp, -cy * sp], back: [sy * cp, sp, cy * cp] };
 };
 
+/** The direction in which a camera with this rotation looks, one metre long. */
+export function aheadOf([pitch, yaw]: V3): V3 {
+  const { back } = axes(yaw, -pitch);
+  return [-back[0], -back[1], -back[2]];
+}
+
 /** Free part of the screen. Never smaller than a quarter of it, whatever the panels say. */
 export function freeArea(screen: Screen, margins: Margins): { x: number; y: number; width: number; height: number } {
   const width = Math.max(screen.width / 4, screen.width - margins.left - margins.right);

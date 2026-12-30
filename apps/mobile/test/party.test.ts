@@ -47,6 +47,10 @@ describe('playing together', () => {
     expect(now().problem).toBe('code');
     now().join('moss');
     expect(now().problem).toBeNull();
+    // whoever then lays a table of their own does not hear once more that nobody knows those pictures
+    hear({ t: 'error', code: 'code', message: 'Nobody has this code' });
+    now().create();
+    expect(now().problem).toBeNull();
   });
 
   it('shows picture messages for a moment', () => {

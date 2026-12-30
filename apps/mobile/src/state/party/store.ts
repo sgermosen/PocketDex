@@ -32,7 +32,10 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
   const store = createStore<PartyStore>()((set, get) => ({
     ...empty,
     emotes: [],
-    create: () => send({ t: 'party.create' }),
+    create() {
+      set({ problem: null });
+      send({ t: 'party.create' });
+    },
     join(code) {
       set({ problem: null });
       send({ t: 'party.join', code: code.trim().toUpperCase() });

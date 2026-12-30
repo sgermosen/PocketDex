@@ -192,6 +192,17 @@ export const PARADE: Record<string, Step> = {
   },
 };
 
+/** A camera that did not listen is hard to see in one picture, so the engine is asked. It has half a minute to get there. */
+async function cameraIn(g: GameControls): Promise<string | null> {
+  for (let i = 0; ; i++) {
+    const off = g.camera();
+    if (!off || (off.share < 0.05 && off.degrees < 3)) return null;
+    if (i === 150)
+      return `the camera of the engine stands ${off.metres.toFixed(2)} m and ${Math.round(off.degrees)} degrees away from its place`;
+    await pause(200);
+  }
+}
+
 const say = (words: string): void => console.log(`PARADE ${words}`);
 
 /** As long as somebody outside needs to take a picture. */
@@ -234,6 +245,8 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     await Promise.race([drawn(), pause(PATIENCE)]);
     await pause(1_500);
     await Promise.race([drawn(), pause(PATIENCE)]);
+    const lost = await cameraIn(g);
+    if (lost) say(`stumbles ${name} ${lost}`);
     say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}${g.state().stageRests ? ' s, on paper' : ' s'}`);
     await pause(STILL);
   }

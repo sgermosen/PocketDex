@@ -19,15 +19,17 @@ import {
 import { LOW } from '../measures.ts';
 import type { Sent } from './Bubble.tsx';
 import { Bubble } from './Bubble.tsx';
-import { CodePictures } from './CodePictures.tsx';
+import { CodePictures, EmptyPlates } from './CodePictures.tsx';
 
 export interface TableProps {
   /** Me first. */
   people: readonly PartyMember[];
   me: string | null;
   ready: readonly string[];
-  /** null = the table of somebody who has no account yet: nice to look at, and nobody can sit down. */
+  /** null = nobody has laid it yet. */
   code: string | null;
+  /** What lies there until then. envelope = somebody has no account yet, and a grown-up can help. plates = it waits for four pictures. */
+  waits?: 'envelope' | 'plates';
   emotes: Readonly<Record<string, Sent>>;
 }
 
@@ -37,7 +39,7 @@ const FRONT = [0, 3];
 const CUSHIONS = [colours.coral, colours.sky, colours.leaf, colours.berry];
 
 /** A party table from above. The four pictures lie on plates in the middle, and there is always a chair for the next one. */
-export function Table({ people, me, ready, code, emotes }: TableProps) {
+export function Table({ people, me, ready, code, waits = 'envelope', emotes }: TableProps) {
   const t = useText();
   const { realm } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -74,6 +76,8 @@ export function Table({ people, me, ready, code, emotes }: TableProps) {
         <View style={{ height: plate + (code || !low ? 34 : 4), justifyContent: 'center' }}>
           {code ? (
             <CodePictures code={code} size={plate} />
+          ) : waits === 'plates' ? (
+            <EmptyPlates size={plate} />
           ) : (
             <View style={styles.letter}>
               <Icon name="envelope" size={plate * 1.2} />

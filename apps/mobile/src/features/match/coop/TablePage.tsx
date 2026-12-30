@@ -22,7 +22,7 @@ import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
 import type { Sent } from './Bubble.tsx';
 import { spokenSigns } from './CodePictures.tsx';
-import { EmoteButton, EmoteTray, useSending } from './EmoteTray.tsx';
+import { EmoteButton, EmoteTray, useSending, useTray } from './EmoteTray.tsx';
 import { ChooseTeam, MyTeam, useFitting } from './MyTeam.tsx';
 import { refusalText } from './refusal.ts';
 import type { CheerOffOf } from './room.ts';
@@ -73,7 +73,7 @@ export function TablePage(props: TablePageProps) {
   const iAmReady = me !== null && ready.includes(me);
   const walks = useWorld((w) => !w.calm);
   const { rests, send } = useSending();
-  const [pictures, setPictures] = useState(false);
+  const { open: pictures, toggle, close } = useTray();
 
   // a refusal while everybody sits is a small matter: it is said once and gone
   useEffect(
@@ -160,7 +160,7 @@ export function TablePage(props: TablePageProps) {
       <Page
         title={t('together.title')}
         onBack={onBack}
-        action={<EmoteButton open={pictures} rests={rests} onPress={() => setPictures(!pictures)} />}
+        action={<EmoteButton open={pictures} rests={rests} onPress={toggle} />}
         footer={footer}
         testID="coop-table"
       >
@@ -181,7 +181,7 @@ export function TablePage(props: TablePageProps) {
         <EmoteTray
           style={styles.tray}
           onSend={(id) => {
-            setPictures(false);
+            close();
             send(id);
           }}
         />

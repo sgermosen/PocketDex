@@ -3,8 +3,12 @@ import { services } from '../../../services/index.ts';
 import type { Line } from './room.ts';
 import { lineAfter } from './room.ts';
 
-/** After a new line the server tells everything once more, in several sentences. Until then the old picture is the right one. */
-export const TELLS_MS = 500;
+/**
+ * After a new line the server tells everything once more, in several sentences: who sits where, and right behind it for whom they cheer. Until
+ * then the old picture is the right one. The first sentence may take a while, because the server looks into its books before.
+ */
+const TELLS_MS = 500;
+const SAYS_NOTHING_MS = 6_000;
 const LOOK_EVERY_MS = 500;
 
 /**
@@ -26,15 +30,22 @@ export function useLine(on: boolean): { line: Line; fresh: boolean; known: boole
     };
     look();
     const looking = setInterval(look, LOOK_EVERY_MS);
+    let tells = false;
+    const over = (): void => {
+      tells = false;
+      setFresh(false);
+      setKnown(true);
+    };
     const deaf = services.realtime.listen(({ t }) => {
-      if (t !== 'ready') return;
-      setFresh(true);
-      look();
+      const begins = t === 'ready';
+      if (!begins && !(tells && (t === 'party' || t === 'party.closed'))) return;
+      if (begins) {
+        tells = true;
+        setFresh(true);
+        look();
+      }
       clearTimeout(told);
-      told = setTimeout(() => {
-        setFresh(false);
-        setKnown(true);
-      }, TELLS_MS);
+      told = setTimeout(over, begins ? SAYS_NOTHING_MS : TELLS_MS);
     });
     return () => {
       clearInterval(looking);

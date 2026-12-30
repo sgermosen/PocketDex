@@ -93,7 +93,7 @@ test('1 · born from a sock', async ({ game }) => {
 /** A street of the invented town that runs west, with a well at its end and lights in the windows. */
 const STREET = { x: -127.1, y: 111.9, heading: 273 };
 /** Meters from the keeper: `ahead` along the street, `side` to the right. */
-const AROUND = { left: { ahead: 14, side: -5 }, right: { ahead: 20, side: 2.5 } };
+const AROUND = { left: { ahead: 14, side: -6 }, right: { ahead: 17, side: 0 }, well: { ahead: 25, side: 3 } };
 
 test('2 · the globe', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
@@ -138,11 +138,14 @@ test('2 · the globe', async ({ game }) => {
     );
   };
   await game.do(
-    (g, { left, right }) => {
+    (g, { left, right, well }) => {
       g.call('plumpo', { placeSeed: left });
       g.call('blankito', { placeSeed: right });
+      const now = g.now();
+      const walkWell = { id: 'w-picture', placeSeed: well, bornAt: now, expiresAt: now + 3_600_000 };
+      g.stores.game.setState(({ player }) => ({ player: { ...player, walkWell } }));
     },
-    { left: seedAt(AROUND.left), right: seedAt(AROUND.right) },
+    { left: seedAt(AROUND.left), right: seedAt(AROUND.right), well: seedAt(AROUND.well) },
   );
   // the keeper has come a long way, and a new part of the town is drawn
   await game.everythingOnStage({ longer: 3, seconds: 150 });

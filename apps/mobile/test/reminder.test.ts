@@ -53,6 +53,13 @@ describe('the next four times', () => {
     expect(first('10:01')).toBe('2027-01-03 10');
   });
 
+  it('leave out an hour in which the moon covers the sun', () => {
+    // Wednesday 26 January 2028, half past four in Spain
+    const plan = nextReminders({ days: [3], minute: 16 * 60 + 30 }, at('2028-01-20', '12:00', 60));
+    expect(written(plan, 60)[0]).toBe('2028-02-02 16.5');
+    expect(plan).toHaveLength(4);
+  });
+
   it('leave today out when there was a walk already', () => {
     const first = (lastDay: string) => written(nextReminders(WEEKEND, at('2027-01-02', '08:00'), lastDay))[0];
     expect(first('2027-01-02')).toBe('2027-01-03 10');

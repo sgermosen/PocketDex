@@ -23,7 +23,10 @@ import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
 import { backstage, services } from '../services/index.ts';
 import { batteryOf } from '../services/shared/battery.ts';
+import { cameraNow } from '../stage/camera/now.ts';
 import { rig } from '../stage/camera/rig.ts';
+import type { Astray } from '../stage/camera/seen.ts';
+import { astray } from '../stage/camera/seen.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
@@ -361,6 +364,15 @@ export const controls = {
   snapshot: (): Promise<string | null> => stageApi.snapshot(),
   /** Files that are still missing in the picture. */
   awaited: director.awaited,
+  /**
+   * How far the camera of the engine is from the place that the game has sent it to, as the engine itself says. `share` = of the way to what it
+   * looks at. null = it says nothing, or nobody can see the stage.
+   */
+  camera(): (Astray & { share: number }) | null {
+    const { absent, covered, engine: draws } = director.store.getState();
+    const off = absent || covered || draws !== 'stage' ? null : astray();
+    return off && { ...off, share: off.metres / (rig.shot.distance * cameraNow.scale) };
+  },
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,
   /** What the stage has told the screens about touches since the start. */

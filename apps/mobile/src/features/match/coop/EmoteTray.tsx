@@ -1,6 +1,6 @@
 import type { EmoteId } from '@game/core';
 import { EMOTES } from '@game/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -25,6 +25,25 @@ export function useSending(): { rests: boolean; send(id: EmoteId): void } {
       setRests(true);
       useParty.getState().emote(id);
     },
+  };
+}
+
+/** The heart turns into a cross under the finger. Children touch twice, and the second touch must not take the pictures away again. */
+const JUST_OPEN_MS = 450;
+
+/** Are the twelve pictures there? */
+export function useTray(): { open: boolean; toggle(): void; close(): void } {
+  const [open, setOpen] = useState(false);
+  const since = useRef(0);
+  return {
+    open,
+    toggle() {
+      const now = performance.now();
+      if (now - since.current < JUST_OPEN_MS) return;
+      since.current = now;
+      setOpen(!open);
+    },
+    close: () => setOpen(false),
   };
 }
 

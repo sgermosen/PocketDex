@@ -4,7 +4,7 @@
  * nothing: it cannot call anybody back. Nobody else in the app rings (tools/test/charter.test.ts).
  */
 import type { Clock, PlayerState } from '@game/core';
-import { DAY, dayKey, MINUTE } from '@game/core';
+import { DAY, dayKey, MINUTE, sunIsCovered } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import type { StoreApi } from 'zustand/vanilla';
 import type { NotificationService, Services, Unsubscribe } from '../contracts/services.ts';
@@ -53,7 +53,8 @@ export function nextReminders(reminder: Reminder | null, { now, tz }: Clock, las
   const moments: number[] = [];
   for (let day = over ? today + 1 : today; moments.length < IDS.length; day++) {
     const at = day * DAY + (minute - tz) * MINUTE;
-    if (days.includes(weekdayOf(day)) && at > now) moments.push(at);
+    // nobody is called outside while the moon covers the sun: the globe would send them home again
+    if (days.includes(weekdayOf(day)) && at > now && !sunIsCovered(at)) moments.push(at);
   }
   return moments;
 }

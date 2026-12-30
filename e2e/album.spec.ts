@@ -6,10 +6,13 @@ const heard = async (game: Game, sound: string): Promise<number> =>
   (await game.do((g) => g.diary().sounds)).filter((id) => id === sound).length;
 /** In the real game the page has told it long ago when somebody opens the album. */
 const befriend = async (game: Game, ids: string[]): Promise<void> => {
-  await game.do((g, all) => void g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), ids);
+  const names = await game.do((g, all) => {
+    g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId })));
+    return all.map((id) => g.stores.game.getState().content.speciesById.get(id)!.name);
+  }, ids);
   // one note after the other, with a moment of silence between them
-  for (const id of ids) {
-    const note = game.page.getByText(new RegExp(`^${id} moves into your garden`, 'i'));
+  for (const name of names) {
+    const note = game.page.getByText(new RegExp(`^${name} moves into your garden`, 'i'));
     await expect(note).toBeVisible();
     await expect(note).toHaveCount(0);
   }
