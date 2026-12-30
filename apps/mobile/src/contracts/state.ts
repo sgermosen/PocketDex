@@ -1,12 +1,14 @@
 /** The five stores of the app. Screens read them with selectors and call their actions; they never write them directly. */
 import type {
   ApprovalInfo,
+  AtlasPack,
   Command,
   EmoteId,
   FamilyInfo,
   GameContent,
   GameErrorCode,
   GameEvent,
+  LatLng,
   Match,
   MatchAction,
   MatchEvent,
@@ -76,10 +78,17 @@ export interface DeviceStore {
   region: 'none' | 'loading' | 'ready' | 'missing';
   /**
    * Tells the engine the flavour, saves the place and loads its region packs. Grown-ups only: throws while the parent
-   * area is closed. Rejects with the refused Result (`dailyCap`) when the globe has moved often enough today: nothing
-   * has changed then. Rejects with a NetError when the map could not be loaded; the globe is placed all the same.
+   * area is closed. Only the globe of another phone brings its `salt` along; otherwise the old one stays as long as the
+   * middle has not moved, and a new place gets a new one. Rejects with the refused Result (`dailyCap`) when the globe has
+   * moved often enough today: nothing has changed then. Rejects with a NetError when the map could not be loaded; the
+   * globe is placed all the same. `seen`: squares from lookAround, so that nobody loads them twice.
    */
-  placeGlobe(globe: PlacedGlobe): Promise<void>;
+  placeGlobe(place: { center: LatLng; radiusM: number; salt?: string }, seen?: readonly AtlasPack[]): Promise<void>;
+  /**
+   * The map of one square ('12/x/y', see atlasPacks), for looking around before the globe stands. It comes from the phone
+   * when it is there and otherwise from the server, and nothing is kept. Takes no position, so none can get lost.
+   */
+  lookAround(square: string): Promise<AtlasPack>;
   removeGlobe(): Promise<void>;
   /** Until this time the parent area stays open. */
   parentUntil: number;

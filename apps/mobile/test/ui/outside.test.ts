@@ -60,6 +60,7 @@ beforeEach(async () => {
       () => phone.server.net,
     ),
     isKid: () => true,
+    random: (n) => new Uint8Array(n),
     speak: () => undefined,
   });
   door = device.store.getState;

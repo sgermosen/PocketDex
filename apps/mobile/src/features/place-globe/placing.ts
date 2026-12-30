@@ -1,0 +1,75 @@
+/** Where the globe comes to stand, in numbers. The one file that knows how points on the screen and metres in the streets belong together. */
+import type { LatLng, Vec2 } from '@game/core';
+import { atlasPacks, BALANCE, unproject } from '@game/core';
+
+/** The glass takes this share of the shorter side of the map, whatever size the globe has: the streets get smaller, not the glass larger. */
+export const GLASS_SHARE = 0.72;
+/** The map ends here, as every map of this kind. */
+const MAX_LAT = 85;
+/** More squares are never looked at together. Only near the poles, where they are small, there would be more. */
+export const MOST_SQUARES = 9;
+
+export interface Size {
+  width: number;
+  height: number;
+}
+export type Direction = 'north' | 'east' | 'south' | 'west';
+
+/** Points per metre. */
+export function scaleFor(radiusM: number, side: number): number {
+  'worklet';
+  return (side * GLASS_SHARE) / (2 * radiusM);
+}
+
+/** The middle in metres after a finger has pushed the map by so many points. Whoever pushes it to the right looks further to the west. */
+export function moved(from: Vec2, dx: number, dy: number, scale: number): Vec2 {
+  'worklet';
+  return { x: from.x - dx / scale, y: from.y + dy / scale };
+}
+
+/** So many metres east and north of a place: a place again, also on the other side of the 180th meridian. */
+export function placeAt(origin: LatLng, metres: Vec2): LatLng {
+  const { lat, lng } = unproject(origin, metres);
+  return {
+    lat: Math.min(MAX_LAT, Math.max(-MAX_LAT, lat)),
+    lng: lng >= 180 ? lng - 360 : lng < -180 ? lng + 360 : lng,
+  };
+}
+
+const AWAY: Record<Direction, Vec2> = {
+  north: { x: 0, y: 1 },
+  east: { x: 1, y: 0 },
+  south: { x: 0, y: -1 },
+  west: { x: -1, y: 0 },
+};
+/** One touch of an arrow: a quarter of the way to the edge. */
+export function step(center: LatLng, direction: Direction, radiusM: number): LatLng {
+  const { x, y } = AWAY[direction];
+  return placeAt(center, { x: (x * radiusM) / 4, y: (y * radiusM) / 4 });
+}
+
+/** The squares of the map that can be seen in a window of this size, the one in the middle first. */
+export function squaresFor(center: LatLng, radiusM: number, { width, height }: Size): string[] {
+  if (width <= 0 || height <= 0) return [];
+  const side = Math.min(width, height);
+  const half = side / 2 / scaleFor(radiusM, side);
+  const ids = new Set<string>();
+  const add = (at: LatLng, reach: number): void => {
+    for (const id of atlasPacks(at, reach)) ids.add(id);
+  };
+  for (const share of [0.01, 0.25, 0.5, 0.75, 1]) add(center, half * share);
+  // the longer side of the window sees further: the same window, pushed along it
+  const further = half * (Math.max(width, height) / side - 1);
+  const steps = Math.ceil(further / half);
+  for (let i = 1; i <= steps; i++) {
+    const metres = (further * i) / steps;
+    for (const way of width > height ? (['east', 'west'] as const) : (['north', 'south'] as const))
+      add(placeAt(center, { x: AWAY[way].x * metres, y: AWAY[way].y * metres }), half);
+  }
+  return [...ids].slice(0, MOST_SQUARES);
+}
+
+export const minutesToEdge = (radiusM: number): number => Math.round(radiusM / BALANCE.movement.familyPaceMPerMin);
+
+/** Where the globe ends for somebody whose rules end earlier than the glass. null = for this player it is all of it. */
+export const ownEdge = (radiusM: number, allowedM: number): number | null => (allowedM < radiusM ? allowedM : null);
