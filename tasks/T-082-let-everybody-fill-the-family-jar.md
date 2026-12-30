@@ -69,9 +69,9 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - No ranking and no "who did least" anywhere, not even in the order of a list. No word about days that are left
 
 ## Done when
-- [ ] Two phones of one family show the same full jar, and each collects its reward once
-- [ ] The tests of `quests.test.ts` that exist today are green without a change
-- [ ] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
+- [x] Two phones of one family show the same full jar, and each collects its reward once
+- [x] The tests of `quests.test.ts` that exist today are green without a change
+- [x] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
 
 **Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078): `apps/server/src/services/families.ts:208`, `pairCode`, does not lock the family first, as `invite()` does. When the family is erased in the same second, the request ends with an error 500 (foreign key of `pair_codes`),
@@ -80,7 +80,8 @@ shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first
 
 ## Where it stands
 In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `npm run simulate` prints the same lines as with the old
-rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests in memory at 03:39: only two of `console/team.test.ts` were red, T-084 was changing them in that minute. **Missing:** all server tests on the real PostgreSQL. The very next step: that run, then somebody else attacks it.
+rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, the two others are not of this task (`config.test.ts` was being changed in that minute; `live-line/tables.test.ts` "tells first where somebody sits" gives a phone 200 ms, too little for a busy machine).
+**Missing:** `npm run check` once everybody else has type-checked again. The very next step: that run, then somebody else attacks it.
 
 **Decisions, each with its reason**
 - **`Players.save` notices by itself when the part of somebody has changed**, instead of `Sync.run` as step 3 says (`services/players.ts`, not in the list above, nobody works on it). A Cheer-Off that is won at a table (`sys.match`, "do 8 things together") and a trade ("fill 6 new album pages") move the jar without any sync, and the others

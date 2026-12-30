@@ -1,10 +1,9 @@
-/** What the settings show, and what the pages with the legal texts are made of. Pure. */
-import type { Clock } from '@game/core';
-import { DAY, dayKey } from '@game/core';
-import type { Translator } from '@game/i18n';
+/**
+ * What the settings show, and what the pages with the legal texts are made of. Pure. The browser tests read it as well, so nothing here takes
+ * anything from `@game/core`: see tools/test/browser-tests.test.ts.
+ */
 import type { LegalBlock, LegalId } from '../../contracts/legal.ts';
 import type { DeviceSettings } from '../../contracts/state.ts';
-import type { Stumble } from '../../nav/stumbles.ts';
 import type { IconName } from '../../ui/icons/names.ts';
 import { filled, plain } from '../../ui/text/legal.ts';
 import { colours, ELEMENT_COLOURS } from '../../ui/theme/colours.ts';
@@ -82,26 +81,6 @@ export function rowsOf({ ar, reducedMotion, isKid }: Facts): SettingsRows {
     // who can see something about a child is said to the child itself, on its own page
     read: TO_READ.map((one) => ({ ...one, words: isKid && one.id === 'privacy-for-children' ? 'seen' : one.id })),
   };
-}
-
-// ---------------------------------------------------------------- mishaps
-
-export interface Mishap {
-  code: string;
-  day: string;
-}
-/** The codes that somebody could tell us, the newest first. The same mistake has the same code, and one line is enough for it. */
-export function mishapsOf(stumbles: readonly Stumble[], tz: number): Mishap[] {
-  const last = new Map<string, number>();
-  for (const { code, at } of stumbles) last.set(code, Math.max(at, last.get(code) ?? 0));
-  return [...last].sort((a, b) => b[1] - a[1]).map(([code, at]) => ({ code, day: dayKey({ now: at, tz }) }));
-}
-
-/** "Today", "Yesterday", "December 27". */
-export function dayText(t: Translator, day: string, clock: Clock): string {
-  if (day === dayKey(clock)) return t('common.day.today');
-  if (day === dayKey({ ...clock, now: clock.now - DAY })) return t('common.day.yesterday');
-  return t.date(day);
 }
 
 // ---------------------------------------------------------------- the texts of docs/legal

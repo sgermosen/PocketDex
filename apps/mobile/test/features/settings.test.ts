@@ -2,10 +2,9 @@ import type { Locale } from '@game/i18n';
 import { createTranslator, LANGUAGES } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { LegalId } from '../../src/contracts/legal.ts';
+import { dayText, mishapsOf } from '../../src/features/settings/mishaps.ts';
 import {
   aroundPictures,
-  dayText,
-  mishapsOf,
   picturesOf,
   rowsOf,
   SCENE_COUNT,

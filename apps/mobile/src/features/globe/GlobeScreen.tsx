@@ -258,7 +258,7 @@ export function GlobeScreen() {
         }
         testID="globe"
       >
-        {attribution ? (
+        {attribution && trouble !== 'tooFast' ? (
           <Words
             kind="label"
             color="#ffffff"

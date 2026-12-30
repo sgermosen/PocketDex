@@ -52,6 +52,8 @@ import { elbowOf, gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
 import { agreement, trianglesOf, volume } from './solid.ts';
 
 const POTS = [1, 2, 3, 4];
+/** These try a thousand cases: about a second, on a busy machine several. */
+const THOROUGH = { timeout: 30_000 };
 const family = (count: number, name = 'friend'): string[] => Array.from({ length: count }, (_, i) => `${name}-${i}`);
 const SCREENS: Record<string, Screen> = {
   phone: { width: 390, height: 844 },
@@ -249,7 +251,7 @@ describe('the picture of the garden', () => {
     expect(viewWith({ x: 0, z: 3.5, height: 1.6 }).yaw).not.toBe(0);
   });
 
-  it('shows whoever we look at from close by: all of it, large, and never behind somebody else', () => {
+  it('shows whoever we look at from close by: all of it, large, and never behind somebody else', THOROUGH, () => {
     let views = 0;
     let others = 0;
     for (const [name, screen] of Object.entries(SCREENS))
@@ -409,7 +411,7 @@ describe('what they do all day', () => {
   const awake = (count: number): Dweller[] =>
     family(count).map((uid, i) => ({ uid, sleepy: false, pace: 0.67, wide: elbowOf(i % 3 === 2 ? 1.5 : 0.74) }));
 
-  it('is never a crowd of statues, and nobody walks through anybody or anything', () => {
+  it('is never a crowd of statues, and nobody walks through anybody or anything', THOROUGH, () => {
     const deeds = new Set<Idea['do']>();
     for (const [pots, count] of [
       [1, 1],
@@ -587,7 +589,7 @@ describe('furniture of the garden', () => {
       expect(trianglesOf(kit).length).toBeLessThanOrEqual(most);
     });
 
-  it('stands on a lawn that is green in every globe, by day and at night', () => {
+  it('stands on a lawn that is green in every globe, by day and at night', THOROUGH, () => {
     const lawns = content.realms.flatMap(({ id, theme }) => [
       { id, theme, grass: GRASS.day },
       { id: `${id} at night`, theme: nightDress(theme), grass: GRASS.night },

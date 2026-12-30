@@ -127,7 +127,7 @@ Friends, questions and gifts are built, trades and playing on several phones not
 | Random device number, made by the app. No serial number, no advertising number | `devices.id` | Stay logged in, list of phones, slow down misuse | I | With the login, then up to 60 days | Support. Parents see "a phone, iOS, last used on Sunday" |
 | iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support, own export |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
-| Counters against guessing | `attempts` and memory, by player, device or **shortened** address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
+| Counters against guessing | `attempts` and memory, by player, device, email address (only as a keyed hash) or **shortened** network address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
 | Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
 
 ### H. Without a person
@@ -154,7 +154,10 @@ A guest, also a child, causes only these. None of them carries a name, a device 
 |---|---|---|
 | News and switches, `GET /v1/live` | That somebody, somewhere, opened the game | Time and shortened address |
 | 3D figures, `/v1/assets` | Which globe or festival somebody plays | Same, without the name of the file |
-| Map, `GET /v1/atlas/12/x/y` | When the globe is placed, afterwards **once a day** on days on which the app is opened: one square with sides of 5 to 10 km (4 to 5 km in the far north) | **Time only.** No address and no square, neither at the front door nor in the server. A place that a grown-up has marked as "not safe" stays on the phone |
+| Map, `GET /v1/atlas/12/x/y` | When the globe is placed, afterwards **once a day** on days on which the app is opened: one square with sides of 5 to 10 km (4 to 5 km in the far north) | **Time only.** No address and no square, neither at the front door nor in the server. The folder with the maps tells nothing either: in production every square of a country is in it before the first family comes (`ATLAS_PROVIDER=files`). A place that a grown-up has marked as "not safe" stays on the phone |
+
+**On staging, or wherever `ATLAS_PROVIDER=overpass`,** a square is made when somebody asks for it. So its folder shows for which squares somebody has asked, and since which day, until somebody deletes it.
+With a handful of families that is where they live: this folder goes into no backup and to nobody else.
 
 **Four squares at once?** That happens near a corner of the squares and says more: the globe lies within 2 km of this corner. Even then the area is 4 x 4 km. That is
 above the 3 km² which [Google calls "approximate"](https://developer.android.com/privacy-and-security/declare-data-use).

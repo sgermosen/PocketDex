@@ -1,6 +1,7 @@
 /** All English texts, one file per area of the app. A new area is a new file, one import and one name here and in src/es/index.ts. */
 import { account } from './account.ts';
 import { album } from './album.ts';
+import { approvals } from './approvals.ts';
 import { ar } from './ar.ts';
 import { bag } from './bag.ts';
 import { common } from './common.ts';
@@ -37,6 +38,7 @@ import { wardrobe } from './wardrobe.ts';
 export const en = {
   account,
   album,
+  approvals,
   ar,
   bag,
   common,

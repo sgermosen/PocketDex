@@ -7,7 +7,7 @@ size: M
 area: server
 status: open
 needs: [T-080, T-062, T-063]
-files: [packages/core/src/routes.ts, packages/core/src/api.ts, apps/server/src/db/migrations/013_no_thanks.sql (new), apps/server/src/services/friends.ts, apps/server/src/services/friends-table.ts, apps/server/src/services/approvals.ts, apps/server/src/services/players.ts, apps/server/src/routes/friends.ts, apps/server/test/friends/codes.test.ts, apps/server/test/friends/attacks.test.ts, apps/server/test/friends/no-thanks.test.ts (new), apps/mobile/src/features/friends/ChildFriends.tsx, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md]
+files: [packages/core/src/routes.ts, packages/core/src/api.ts, apps/server/src/db/migrations/014_no_thanks.sql (new), apps/server/src/services/friends.ts, apps/server/src/services/friends-table.ts, apps/server/src/services/approvals.ts, apps/server/src/services/players.ts, apps/server/src/routes/friends.ts, apps/server/test/friends/codes.test.ts, apps/server/test/friends/attacks.test.ts, apps/server/test/friends/no-thanks.test.ts (new), apps/mobile/src/features/friends/ChildFriends.tsx, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md]
 verify: npx vitest run --project server friends/ leaving && npm run e2e -- friends
 parts: []
 ---
@@ -30,7 +30,7 @@ agrees. The game is not in danger, because nothing happens without the own grown
 ## Steps
 1. **A new code.** `'POST /v1/friends/code': { body: { player?: string }; reply: { friendCode: string } }`, access `adult`: for oneself or for a child of the own family (`whose` in `friends.ts`), limit 10 a day by family. The old code is dead at once. Friends and open requests stay: they do not depend on it.
    The notice `family` brings the new code to the phone of the child, which shows it with the next `GET /v1/me`.
-2. **Never again.** `013_no_thanks.sql`: `no_thanks(by_id, who_id UUID → players CASCADE, at BIGINT, PRIMARY KEY (by_id, who_id))`. It is written with the no: `DELETE /v1/friends/:id?never=1` and `POST /v1/approvals/:id { approve: false, never: true }`, there for the child. Only a grown-up may say it, for himself or for an own child: for a
+2. **Never again.** `014_no_thanks.sql`: `no_thanks(by_id, who_id UUID → players CASCADE, at BIGINT, PRIMARY KEY (by_id, who_id))`. It is written with the no: `DELETE /v1/friends/:id?never=1` and `POST /v1/approvals/:id { approve: false, never: true }`, there for the child. Only a grown-up may say it, for himself or for an own child: for a
    child a no is for today.
 3. **Nobody hears about it.** Whoever is meant asks as before and gets the same answers as before (`waitingParent`, `outgoing`), and the request rests until it goes after 90 days. The other side sees nothing: no entry, no notice, no question. So it is one more reason in `statusFor`, next to `othersPaused`, and not a refusal in `ask`.
 4. **A way back.** `GET /v1/friends/never[?player=]`, access `adult`: names and figures, and `DELETE /v1/friends/never/:id[?player=]`. Asking somebody oneself, or accepting, takes it away as well: whoever says yes means yes.

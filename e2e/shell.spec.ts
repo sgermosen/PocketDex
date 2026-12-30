@@ -110,6 +110,21 @@ test('two touches in one moment are one: they come before the glass has changed'
   expect((await game.state()).screen).toBe('gallery');
 });
 
+test('a note leaves the title of a sheet and the way back free', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await game.do((g) => g.nav.push('bag'));
+  const back = game.page.getByTestId('back').filter({ visible: true });
+  await expect(back).toBeVisible();
+  await game.do((g) => g.give([{ type: 'xp', amount: 4_000 }]));
+  const note = game.control(/^Keeper level \d/);
+  await expect(note).toBeVisible();
+  await game.settled();
+  const [above, below] = [(await note.boundingBox())!, (await back.boundingBox())!];
+  expect(above.y).toBeGreaterThan(0);
+  expect(above.y + above.height).toBeLessThanOrEqual(below.y);
+  await game.picture('a-note-over-a-sheet', { languages: ['en'], also: ['phone'] });
+});
+
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({
   game,
 }) => {

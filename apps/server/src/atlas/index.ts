@@ -47,7 +47,10 @@ const DAY = 24 * 60 * 60_000;
 const HOUR = 60 * 60_000;
 /** Packs that stay in memory: a family with three phones asks for the same ones within a minute. */
 const REMEMBERED = 6;
-/** Counts up when the conversion changes, so that old packs are made again. */
+/**
+ * Counts up when the conversion changes, so that old packs are made again. The maps of whole countries are not in this folder: the notes of
+ * the version have to say that somebody makes them again (docs/DEPLOYMENT.md, section 2.5).
+ */
 const CACHE_VERSION = 'v1';
 /** Their operators ask commercial and automated users to run their own server. */
 const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;

@@ -3,11 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classesBefore, classesIn, filesIn, pageSizeOf } from './bytes.mjs';
-import { decided, leftovers } from './rules.mjs';
+import { CONFIGURATION, decided, leftovers } from './shared.mjs';
 
 const SCRIPT = 'assets/index.android.bundle';
+/** What a phone with a processor of 64 bit loads. Older phones have small memory pages for ever. */
 const LIBRARY = /^lib\/arm64-v8a\/.+\.so$/;
 const LOCATION = /\.ACCESS_\w*LOCATION$/;
+const FEATURES = 'NOT_NEEDED in apps/mobile/plugins/family-game.ts';
 
 function permissionProblems(asked, rules) {
   const own = (name) => rules.ownPermissions.some((ending) => name.endsWith(`.${ending}`));
@@ -16,96 +18,100 @@ function permissionProblems(asked, rules) {
     .map((name) => `asks for ${name}: apps/mobile/plugins/unwanted-permissions.json takes it out`);
 }
 
-/** Every value that is given to this name. A <meta-data> entry spans two lines: its name, then its value. */
-function metaData(manifest, name) {
-  const lines = manifest.split('\n');
-  return lines.flatMap((line, i) =>
-    line.includes('android:name') && line.includes(`"${name}"`)
-      ? [lines[i + 1]?.match(/android:value\(\w+\)="?([^"\s]*)/)?.[1]]
-      : [],
-  );
+/** Is there a <meta-data> entry with this name, and does it say this wherever it is? The name alone also stands in the list of apps that ours looks for. */
+function says(manifest, name, value) {
+  const entries = manifest.matchAll(/E: meta-data .*\n.*:name[^=]*="([^"]*)".*\n.*:value[^=]*="?([^"\s]*)/g);
+  const values = [...entries].filter((entry) => entry[1] === name).map((entry) => entry[2]);
+  return values.length > 0 && values.every((found) => found === value);
 }
-const says = (manifest, name, value) => {
-  const values = metaData(manifest, name);
-  return values.length > 0 && values.every((one) => one === value);
-};
 
-/** Where one of these is wrong, the store does not show the game to phones that could play it, or takes no upload. No family would ever tell us. */
-function phoneProblems({ badging, manifest }, rules) {
-  // newer build tools say minSdkVersion, older ones sdkVersion
+/** Where something is wrong here, the store takes no upload or does not show the game to phones that could play it. No family would ever tell us. */
+function storeProblems({ badging, manifest }, rules, link) {
+  // older build tools call the first one sdkVersion
   const version = (name) => badging.match(new RegExp(`^(?:${name})Version:'([^']+)'`, 'm'))?.[1];
   const openGl = Number(badging.match(/uses-gl-es: '(0x[0-9a-f]+)'/)?.[1] ?? 0);
-  const plugin = 'apps/mobile/plugins/family-game.ts';
-  const problems = [
-    ...decided('starts on Android with API level', version('sdk|minSdk'), rules.minSdk, 'apps/mobile/app.config.ts'),
-    ...decided('is made for Android with API level', version('targetSdk'), rules.targetSdk, 'React Native sets it'),
-    ...decided('needs OpenGL ES', `${openGl >> 16}.${openGl & 0xffff}`, rules.openGl, `NEEDED in ${plugin}`),
+  // also what the system concludes from a permission stands here as needed
+  const needed = [...badging.matchAll(/^\s*uses-feature: name='([^']+)'/gm)].map(([, name]) => name);
+  return [
+    ...decided('starts from API level', version('sdk|minSdk'), rules.minSdk, `minSdkVersion in ${CONFIGURATION}`),
+    ...decided('is made for API level', version('targetSdk'), rules.targetSdk, 'an update of React Native changes it'),
+    ...decided('needs OpenGL ES', `${openGl >> 16}.${openGl & 0xffff}`, rules.openGl, `NEEDED next to ${FEATURES}`),
+    ...needed
+      .filter((name) => !(name in rules.features))
+      .map((name) => `needs ${name}, so phones without it do not find the game: add it to ${FEATURES}`),
+    ...(says(manifest, 'com.google.ar.core', 'optional')
+      ? []
+      : [
+          `does not call com.google.ar.core optional, so phones without AR do not find the game: xRMode in ${CONFIGURATION}`,
+        ]),
+    ...(new RegExp(`android:scheme[^\\n]*="${link}"`).test(manifest)
+      ? []
+      : [`does not open ${link}:// links, so no invitation into a family works: scheme in ${CONFIGURATION}`]),
   ];
-  // what the system concludes from a permission or from the way somebody holds the phone stands here as well
-  for (const [, name] of badging.matchAll(/^\s*uses-feature: name='([^']+)'/gm))
-    if (!(name in rules.features))
-      problems.push(`needs ${name}, so phones without it do not find the game: add it to NOT_NEEDED in ${plugin}`);
-  if (!says(manifest, 'com.google.ar.core', 'optional'))
-    problems.push(
-      'does not call com.google.ar.core "optional", so phones without the AR service of Google do not find the game: look at xRMode in apps/mobile/app.config.ts',
-    );
-  return problems;
 }
 
-/** libraries: what a phone with a processor of 64 bit loads. place: null when it is packed, because the phone unpacks it then. */
+/** place: where the library begins in the package, null = packed. Then the phone unpacks it first, and the place does not matter. */
 function pageProblems(libraries, { value, reason }) {
-  if (!libraries.length) return ['has no libraries for processors of 64 bit, and Google Play takes none without them'];
-  return libraries.flatMap(({ name, align, place }) => {
-    const problems = [];
-    if (align < value)
-      problems.push(
-        `has ${name} for memory pages of ${align} bytes, not ${value} (${reason}): what brings it along needs a newer version`,
-      );
-    if (place !== null && place % value)
-      problems.push(
-        `has ${name} at a place in the package that is not a multiple of ${value} bytes (${reason}): the Gradle plugin of Android has to be 8.5.1 or newer`,
-      );
-    return problems;
-  });
+  if (!libraries.length) return ['contains no libraries for processors of 64 bit, and Google Play demands them'];
+  return [
+    ...libraries
+      .filter(({ align }) => align < value)
+      .map(
+        ({ name, align }) =>
+          `contains ${name} for memory pages of ${align} instead of ${value} bytes (${reason}): update what brings it along`,
+      ),
+    ...libraries
+      .filter(({ place }) => place !== null && place % value)
+      .map(
+        ({ name }) =>
+          `keeps ${name} at a place that is no multiple of ${value} bytes (${reason}): the Gradle plugin of Android is too old`,
+      ),
+  ];
 }
 
 /**
  * permissions, manifest and badging: the texts of `aapt2 dump permissions`, `xmltree` and `badging`. classes: the names of all classes in one text.
- * script: the JavaScript, null when there is none. libraries: [{ name, align, place }].
+ * script: the JavaScript, null = none. libraries: [{ name, align, place }]. link: what stands before the :// of our own links.
  */
-export function androidProblems({ permissions, manifest, badging, classes, script, libraries }, all) {
+export function androidProblems({ permissions, manifest, badging, classes, script, libraries }, all, { link }) {
   const rules = all.android;
   const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map(([, name]) => name);
   const problems = permissionProblems(asked, rules);
   for (const code of rules.forbiddenCode) {
-    const verb = manifest.includes(code) ? 'declares' : classes.includes(`L${code.replaceAll('.', '/')}/`) && 'contains';
-    if (verb) problems.push(`${verb} ${code}: a library brings it along (docs/COMPLIANCE.md, section 5.4)`);
+    if (manifest.includes(code)) problems.push(`declares ${code}`);
+    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}`);
   }
   for (const [name, why] of Object.entries(rules.mustBeOff))
     if (!says(manifest, name, 'false')) problems.push(`does not switch off ${name}: ${why}`);
   if (/android:allowBackup[^\n]*=true/.test(manifest)) problems.push('lets the system copy its data to a cloud backup');
   if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest)) problems.push('allows connections without encryption');
   if (/android:debuggable[^\n]*=true/.test(manifest)) problems.push('can be debugged');
-  if (!new RegExp(`android:scheme\\(\\w+\\)="${all.link.value}"`).test(manifest))
-    problems.push(`does not open links with ${all.link.value}:// (${all.link.reason}): "scheme" in apps/mobile/app.config.ts`);
   return [
     ...problems,
-    ...phoneProblems({ badging, manifest }, rules),
+    ...storeProblems({ badging, manifest }, rules, link),
     ...pageProblems(libraries, rules.pageSize),
     ...leftovers(script, SCRIPT, all.neverInside),
   ];
 }
 
-/** manifest: the AndroidManifest.xml that Gradle has put together out of ours and those of all libraries, for a build with LOCATION=off. */
+/** manifest: the AndroidManifest.xml of a build with LOCATION=off, after Gradle has put those of all libraries into ours. */
 export function withoutLocationProblems(manifest, { android }) {
-  const elements = manifest.replace(/<!--.*?-->/gs, '').match(/<uses-permission[^>]*>/g) ?? [];
-  const asked = elements.map((element) => element.match(/android:name="([^"]+)"/)?.[1] ?? element);
-  if (!asked.length) return ['has a manifest without a single permission, so this is not the one that everything was put into'];
+  const lines = manifest.replace(/<!--.*?-->/gs, '').match(/<uses-permission[^>]*>/g) ?? [];
+  const asked = lines.map((line) => line.match(/android:name="([^"]*)"/)?.[1] ?? line);
+  if (!asked.length) return ['asks for nothing at all: this is not the manifest that Gradle has put together'];
   return [
     ...permissionProblems(asked, android),
-    ...asked.filter((name) => LOCATION.test(name)).map((name) => `asks for ${name}, although LOCATION=off`),
+    ...asked.filter((name) => LOCATION.test(name)).map((name) => `asks for ${name} although LOCATION=off`),
   ];
 }
+
+/** For the person who looks at a green build and ticks the list. */
+export const androidFacts = ({ badging, libraries }) => [
+  ...badging.split('\n').filter((line) => /^\s*(package:|\w*[sS]dkVersion:|uses-)/.test(line)),
+  ...libraries.map(
+    ({ name, align, place }) => `${name}: pages of ${align}, ${place === null ? 'packed' : `at ${place}`}`,
+  ),
+];
 
 export function readAndroid(apk, mapping) {
   const tools = join(process.env.ANDROID_HOME ?? '', 'build-tools');
@@ -114,17 +120,20 @@ export function readAndroid(apk, mapping) {
     .at(-1);
   const aapt = (...args) => execFileSync(join(tools, newest, 'aapt2'), args, { encoding: 'utf8', maxBuffer: 1 << 28 });
   const files = [...filesIn(readFileSync(apk))];
-  const named = (pattern) => files.filter(([name]) => pattern.test(name));
-  const script = files.find(([name]) => name === SCRIPT)?.[1];
+  const like = (pattern) => files.filter(([name]) => pattern.test(name));
   return {
     permissions: aapt('dump', 'permissions', apk),
     manifest: aapt('dump', 'xmltree', '--file', 'AndroidManifest.xml', apk),
     badging: aapt('dump', 'badging', apk),
     classes: [
-      ...named(/^classes\d*\.dex$/).flatMap(([, file]) => classesIn(file.read())),
+      ...like(/^classes\d*\.dex$/).flatMap(([, file]) => classesIn(file.read())),
       ...(mapping ? classesBefore(readFileSync(mapping, 'utf8')) : []),
     ].join('\n'),
-    script: script ? script.read().toString('latin1') : null,
-    libraries: named(LIBRARY).map(([name, { place, read }]) => ({ name, align: pageSizeOf(read()), place })),
+    script:
+      files
+        .find(([name]) => name === SCRIPT)?.[1]
+        .read()
+        .toString('latin1') ?? null,
+    libraries: like(LIBRARY).map(([name, file]) => ({ name, align: pageSizeOf(file.read()), place: file.place })),
   };
 }

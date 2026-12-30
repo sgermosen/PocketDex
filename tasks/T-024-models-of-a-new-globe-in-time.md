@@ -73,7 +73,7 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 Tried in the browser with a guest and the real file route (`build/assets` of `npm run assets`): a friend from the second globe brings all 94 files of its home with the next heart-beat, and the guardians of the globes 2, 3, 4 and 6 stood behind
 their stories in their own scenery. The egg turns into the figure as soon as its pack is complete.
 
-**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 02:10: types, looks, content and backlog were green; lint and four unit tests were red in files that others were writing at that minute (T-050, T-078, T-103, T-109), nothing of this task.
+**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 04:19: looks, content and backlog were green; types, lint and 3 of 5088 unit tests were red in files that others were writing at that minute (T-025, T-042, T-053, T-061, T-071, T-073, `creature-factory`), nothing of this task.
 `infra/smoke.mjs` asks for its file as a guest now; that was not run against a server that is out in the world.
 
 **Next step:** the `verify` command, `npm run check`, then `done`.

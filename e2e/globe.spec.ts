@@ -352,6 +352,8 @@ test('waits for somebody who is riding, and names the source of the map', async 
   await expect(game.text(/An invented town/)).toBeVisible();
   await game.do((g) => g.walk(200, 90, { speed: 9 }));
   await expect(game.text(/Never play while riding or driving/)).toBeVisible();
+  // the map lies in the dark now, and on a small phone half of the line would look out between the two cards
+  await expect(game.text(/An invented town/)).toBeHidden();
   await game.picture('too-fast', { also: ['small'] });
 });
 

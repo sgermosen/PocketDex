@@ -65,11 +65,11 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 
 ## Where it stands
 **Works, all steps.**
-- `useAwake()`: `nav/awake.ts` decides, `nav/bright.ts` is the one instance that talks to the phone (like `jukebox.ts` and `music.ts`), `useSignsOfLife` in `nav/Screens.tsx` counts steps and the way back into the app as a touch. `globe`,
-  `handshake` and `campfire` use it. The other screens of step 6 did not exist yet: whoever builds them calls `useAwake()`, the guide says so.
+- `useAwake()`: `nav/awake.ts` decides, `nav/bright.ts` is the one instance that talks to the phone (like `jukebox.ts` and `music.ts`), `useSignsOfLife` in `nav/Screens.tsx` counts steps and the way back into the app as a touch. All screens of
+  step 6 that exist use it (looked up on 30 December, `coop` is still to come), and so do the scanner, the welcome and the page that copies the globe. The guide says so to whoever builds one more.
 - The door: `nav/door.ts`, connected in `useGrownUpDoor`. T-070 adds its half there (`leftTheRoom`).
 - `e2e/shell.spec.ts` plays both in the real app: bright from the first thumb to the good night without a gap, the question with yes and no while something was typed, and an empty room that closes in silence.
-  No page is `grownUp: true` yet, so the test makes the gallery one for itself.
+  The gallery is the only page with a field in every test build, so the test makes it a page of the grown-ups for itself.
 
 **Missing:** nothing of this task. Try it once on real phones: does the screen stay on during a walk, and does the system question (face, finger) come up well above a half-finished form?
 

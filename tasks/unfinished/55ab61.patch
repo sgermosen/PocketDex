@@ -1,75 +1,104 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index c2d93cb5237a0eed52feae7569efa19f38b6fb01..26fe16a15ff6eef50fd15dfdc497947042079e22 100644
---- a/apps/mobile/src/App.tsx
-+++ b/apps/mobile/src/App.tsx
-@@ -3,6 +3,7 @@ import { ONBOARDED_FLAG } from '@game/core';
- import { reloadAppAsync } from 'expo';
- import { StatusBar } from 'expo-status-bar';
- import { useEffect, useMemo, useState } from 'react';
-+import type { GestureResponderEvent } from 'react-native';
- import { Platform, StyleSheet, View } from 'react-native';
- import { GestureHandlerRootView } from 'react-native-gesture-handler';
- import { debugTargets } from './debug/registry.ts';
-@@ -32,6 +33,7 @@ import { useDevice, useGame } from './state/index.ts';
- import { startStores } from './state/start.ts';
- import { connectUi } from './ui/bridge.ts';
- import { measureFloor } from './ui/keyboard.ts';
-+import { fingerAt } from './ui/shell/flights.ts';
- import { RewardFlights } from './ui/shell/RewardFlight.tsx';
- import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
- import { luminance } from './ui/theme/colour-math.ts';
-@@ -50,7 +52,7 @@ export function App() {
-   const tripped = useStart();
-   const ready = letters && phase !== 'loading';
-   return (
--    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched} onLayout={measureFloor}>
-+    <GestureHandlerRootView style={styles.app} onTouchStart={touched} onLayout={measureFloor}>
-       <Look>
-         <Careful where="app">
-           <Backdrop />
-@@ -63,6 +65,13 @@ export function App() {
-   );
- }
- 
-+/** Hears of every finger before anybody else: the phone stays bright, and a present knows where it comes from. */
-+function touched({ nativeEvent }: GestureResponderEvent): void {
-+  awake.touched();
-+  const finger = nativeEvent.changedTouches[0];
-+  if (finger) fingerAt({ x: finger.pageX, y: finger.pageY });
-+}
-+
- /** The stores read the phone first. When that fails, nobody shall look at the opening picture for ever. */
- function useStart(): string | null {
-   const [tripped, setTripped] = useState<string | null>(null);
-@@ -96,22 +105,21 @@ function Look({ children }: { children: React.ReactNode }) {
- }
- 
- /** The first screen. The welcome ends with a flag, so whoever closed the app in the middle of it sees it again. */
--function useFirstScreen(): boolean {
-+function useFirstScreen(): void {
-   const met = useGame((g) => g.phase === 'playing' && (g.player.flags[ONBOARDED_FLAG] ?? 0) > 0);
-   useEffect(() => {
-     const next = firstScreen({ met, stack: navStore.getState().stack, hasWelcome: nav.has('welcome') });
-     if (next) nav.reset(next);
-   }, [met]);
--  return met;
- }
- 
- function Game() {
--  const met = useFirstScreen();
-+  useFirstScreen();
-   useSystemBack();
-   useSignsOfLife();
-   useEndOfTyping();
-   useGrownUpDoor();
--  useInvitations(met);
-+  useInvitations();
-   useReactions();
-   return (
-     <>
+diff --git a/apps/mobile/privacy-rules.json b/apps/mobile/privacy-rules.json
+index 913a5056e99bb161d61ba69bd070122cbee286d6..81308eda59793acf50d4e8c232eaa6227302ff7e 100644
+--- a/apps/mobile/privacy-rules.json
++++ b/apps/mobile/privacy-rules.json
+@@ -1,5 +1,9 @@
+ {
+-  "about": "What the finished apps may ask for and contain. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
++  "about": "What the finished apps may ask for and contain, and what they tell the stores. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
++  "neverInside": {
++    "__game": "the switches with which our tests steer the game: EXPO_PUBLIC_HARNESS was set for this build",
++    "sandbox.payments": "the pretend shop: EXPO_PUBLIC_STORE was set for this build, or it is one for programmers"
++  },
+   "android": {
+     "permissions": {
+       "android.permission.INTERNET": "server",
+@@ -21,6 +25,26 @@
+     "mustBeOff": {
+       "com.reactvision.ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
+     },
++    "features": {
++      "android.hardware.faketouch": "the system asks it of every app: something to touch or to point with",
++      "android.hardware.screen.portrait": "the game is held upright, and every phone and tablet can do that"
++    },
++    "openGl": {
++      "value": "3.0",
++      "reason": "there is no 3D world without it, and with more the store would hide the game from phones that can play it"
++    },
++    "minSdk": {
++      "value": 26,
++      "reason": "Android 8. More shuts out families with older phones, less lets in phones that nobody has tried"
++    },
++    "targetSdk": {
++      "value": 36,
++      "reason": "Google Play takes no upload with less, and with more the system treats the game in a new way that nobody has tried"
++    },
++    "pageSize": {
++      "value": 16384,
++      "reason": "newer phones have memory pages of 16 KB, and Google Play takes no upload that cannot live with them"
++    },
+     "forbiddenCode": [
+       "com.google.android.gms.ads",
+       "com.google.android.gms.measurement",
+@@ -52,6 +76,55 @@
+     "mustBeOff": {
+       "ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
+     },
++    "features": {
++      "arm64": "the processor of every iPhone and iPad for which there is an iOS that we support"
++    },
++    "minVersion": {
++      "value": "16.4",
++      "reason": "more shuts out families with older phones, less lets in phones that nobody has tried"
++    },
++    "sdk": { "value": 26, "reason": "Apple takes no upload that was built with an older one" },
++    "encryption": {
++      "value": false,
++      "reason": "only what the system and the open standards bring, so no upload has to wait for a form about encryption"
++    },
++    "entitlements": {
++      "com.apple.developer.devicecheck.appattest-environment": {
++        "value": "production",
++        "reason": "our server takes no other proof that this is the genuine app"
++      }
++    },
++    "privacyData": {
++      "EmailAddress": "address of the grown-up",
++      "Name": "name of the family, which many write as it is",
++      "Fitness": "metres and minutes walked per day",
++      "GameplayContent": "saved game, names of creatures, gifts, trades, picture messages",
++      "UserID": "player number, invented name, friend code",
++      "DeviceID": "random number that the app makes up, key of the genuine app check",
++      "PurchaseHistory": "orders and receipts",
++      "ProductInteraction": "days with the game, outings, hints already seen",
++      "OtherDataTypes": "age group, language, time zone, rules of the parents, record of the consent"
++    },
++    "libraryData": {
++      "ViroReact": {
++        "value": ["DeviceID", "ProductInteraction", "OtherDiagnosticData"],
++        "reason": "the maker of the AR library declares them for its usage report, which is off (mustBeOff). docs/legal/STORE_FORMS.md, section 2"
++      }
++    },
++    "forbiddenCode": [
++      "FIRAnalytics",
++      "FIRCrashlytics",
++      "APMMeasurement",
++      "FBSDKAppEvents",
++      "FBAdView",
++      "AppsFlyerLib",
++      "ADJActivityHandler",
++      "UnityAds",
++      "ALSdk",
++      "SentrySDK",
++      "ASIdentifierManager",
++      "ATTrackingManager"
++    ],
+     "forbiddenFrameworks": [
+       "GoogleAppMeasurement",
+       "FirebaseAnalytics",
 diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
@@ -164,53 +193,211 @@ index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a729608
 +  );
 +  return found?.uid ?? null;
 +}
-diff --git a/apps/mobile/src/nav/Screens.tsx b/apps/mobile/src/nav/Screens.tsx
-index 120551a4fc9931b2af2737d0e058fa7dc226d1ea..d21d90f8e2208fc9f21246b6dce1ea5c2fdf78e7 100644
---- a/apps/mobile/src/nav/Screens.tsx
-+++ b/apps/mobile/src/nav/Screens.tsx
-@@ -11,7 +11,7 @@ import { dismissGrownUpQuestions, dismissQuestion } from '../ui/surfaces/Dialog.
- import { FirstMoments } from '../ui/surfaces/FirstMoments.tsx';
- import { awake } from './bright.ts';
- import { createDoor } from './door.ts';
--import { codeFromLink } from './invite.ts';
-+import { codeFromLink, startedWith } from './invite.ts';
- import { Layer } from './Layer.tsx';
- import { askGrownUp, grownUpsInside, moves, nav, navStore } from './nav.ts';
- import { front, isShown, leftTheRoom } from './stack.ts';
-@@ -105,23 +105,22 @@ export function useGrownUpDoor(): void {
- }
- 
- /**
-- * Invitations into a family. A link can come from anybody, so a grown-up is asked first and the page shows what is about to
-- * happen. ready = the first screen is there.
-+ * Invitations into a family. A link can come from anybody, so a grown-up is asked first and the page shows what is about to happen. They are heard
-+ * during the welcome, too: that is where a new phone stands when somebody holds its camera in front of the code.
-  */
--export function useInvitations(ready: boolean): void {
-+export function useInvitations(): void {
-   useEffect(() => {
--    if (!ready) return;
-     let on = true;
--    const open = async (url: string | null | undefined): Promise<void> => {
--      const code = url && codeFromLink(url);
--      if (!code) return;
--      if ((await askGrownUp()) && on) nav.push('joinFamily', { code });
-+    const open = async (code: string | null): Promise<void> => {
-+      if (code && (await askGrownUp()) && on) nav.push('joinFamily', { code });
-     };
--    void Linking.getInitialURL().then(open);
--    const listener = Linking.addEventListener('url', ({ url }) => void open(url));
-+    void Linking.getInitialURL()
-+      .then((url) => startedWith(url, services.local, services.clock.now()))
-+      .then(open);
-+    const listener = Linking.addEventListener('url', ({ url }) => void open(codeFromLink(url)));
-     return () => {
-       on = false;
-       listener.remove();
-     };
--  }, [ready]);
-+  }, []);
- }
+diff --git a/apps/mobile/test/features/trades.test.ts b/apps/mobile/test/features/trades.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ad66c2e659fd89a4437bc67141c953a72926b56
+--- /dev/null
++++ b/apps/mobile/test/features/trades.test.ts
+@@ -0,0 +1,199 @@
++import { content } from '@game/content';
++import type { Creature, OfferedCreature, PlayerState, TradeInfo } from '@game/core';
++import { DEFAULT_AVATAR, newPlayer, offeredCreature } from '@game/core';
++import { describe, expect, it } from 'vitest';
++import {
++  isSame,
++  lights,
++  movedIn,
++  myTurn,
++  offers,
++  onTables,
++  partners,
++  sidesOf,
++  sortTrades,
++} from '../../src/features/trades/trades.ts';
++import type { Person } from '../../src/state/people-of.ts';
++
++const creature = (uid: string, speciesId = 'soxolo', patch: Partial<Creature> = {}): Creature => ({
++  uid,
++  speciesId,
++  level: 3,
++  love: 0,
++  prismatic: false,
++  size: 'normal',
++  metAt: 0,
++  metRealm: 'cozy-hollow',
++  origin: 'wild',
++  buddyMeters: 0,
++  sinceGlowUp: 0,
++  ...patch,
++});
++const player = (creatures: Creature[], patch: Partial<PlayerState> = {}): PlayerState => ({
++  ...newPlayer(content, { id: 'me', now: 0, guest: false }),
++  creatures: Object.fromEntries(creatures.map((one) => [one.uid, one])),
++  ...patch,
++});
++
++const MINE = offeredCreature(creature('m1'));
++const THEIRS = offeredCreature(creature('t1', 'snoozle'));
++interface Table {
++  status?: TradeInfo['status'];
++  mine?: OfferedCreature | null;
++  theirs?: OfferedCreature | null;
++  nods?: [me: boolean, other: boolean];
++}
++/** A trade that this player has begun. */
++const begun = ({ status = 'open', mine = MINE, theirs = null, nods = [false, false] }: Table = {}): TradeInfo => ({
++  id: `${status}-${nods}`,
++  from: { playerId: 'me', nickname: 'Brave Lantern', offer: mine!, confirmed: nods[0] },
++  to: { playerId: 'you', nickname: 'Kind Kite', offer: theirs, confirmed: nods[1] },
++  status,
++  createdAt: 0,
++  expiresAt: 0,
++});
++/** The same table from the other side. */
++const asked = (table: Table = {}): TradeInfo => {
++  const { from, to, ...rest } = begun(table);
++  return { ...rest, from: { ...from, playerId: 'you' }, to: { ...to, playerId: 'me' } };
++};
++const both = { mine: MINE, theirs: THEIRS };
++
++describe('whose turn it is', () => {
++  it('goes from one side to the other, and nobody can do two things at once', () => {
++    expect(myTurn(null, 'me')).toBe('show');
++    expect(myTurn(begun(), 'me')).toBe('wait');
++    expect(myTurn(asked(), 'me')).toBe('answer');
++    const answered = { status: 'answered', ...both } as const;
++    expect(myTurn(begun(answered), 'me')).toBe('nod');
++    expect(myTurn(asked(answered), 'me')).toBe('nod');
++    expect(myTurn(begun({ ...answered, nods: [true, false] }), 'me')).toBe('wait');
++    expect(myTurn(begun({ ...answered, nods: [false, true] }), 'me')).toBe('nod');
++    expect(myTurn(asked({ ...answered, nods: [true, false] }), 'me')).toBe('nod');
++  });
++
++  it('ends with the grown-ups, and nothing is left to do afterwards', () => {
++    expect(myTurn(begun({ status: 'waitingParent', ...both, nods: [true, true] }), 'me')).toBe('grownUp');
++    for (const status of ['done', 'cancelled', 'expired'] as const)
++      for (const trade of [begun({ status, ...both }), asked({ status, ...both })])
++        expect(myTurn(trade, 'me')).toBe('over');
++  });
++
++  it('knows which side is mine', () => {
++    expect(sidesOf(begun(), 'me')).toMatchObject({ mine: { playerId: 'me' }, other: { playerId: 'you' } });
++    expect(sidesOf(asked(both), 'me')).toMatchObject({ mine: { playerId: 'me' }, other: { playerId: 'you' } });
++  });
++});
++
++describe('the four lights', () => {
++  it('go on one after the other', () => {
++    expect(lights(null)).toEqual(['now', 'off', 'off', 'off']);
++    expect(lights(begun())).toEqual(['on', 'now', 'off', 'off']);
++    expect(lights(begun({ status: 'answered', ...both }))).toEqual(['on', 'on', 'now', 'off']);
++    expect(lights(begun({ status: 'waitingParent', ...both }))).toEqual(['on', 'on', 'on', 'now']);
++    expect(lights(begun({ status: 'done', ...both }))).toEqual(['on', 'on', 'on', 'on']);
++  });
++
++  it('are dark when nothing came of it, and tell nobody how far it was', () => {
++    for (const status of ['cancelled', 'expired'] as const)
++      expect(lights(begun({ status, ...both, nods: [true, true] }))).toEqual(['off', 'off', 'off', 'off']);
++  });
++});
++
++describe('who may lie on the table', () => {
++  it('is never anybody who is loved most, helps right now, or belongs to the beginning', () => {
++    const stays: Record<string, [Partial<Creature>, Partial<PlayerState>?]> = {
++      'a favourite': [{ favourite: true }],
++      'one of the team': [{}, { team: ['x'] }],
++      'the buddy': [{}, { buddy: 'x' }],
++      'the first friend': [{ origin: 'starter' }],
++      'a friend from the time without an account': [{ bound: true }],
++      'the first friend, long after it was imported': [{ origin: 'starter', bound: true }],
++    };
++    for (const [who, [patch, state]] of Object.entries(stays)) {
++      const owner = player([creature('x', 'soxolo', patch), creature('y')], state);
++      expect(
++        offers(owner, content, new Set()).map(({ uid }) => uid),
++        who,
++      ).toEqual(['y']);
++    }
++  });
++
++  it('is nobody who lies on another table already, and everybody again when that one is over', () => {
++    const owner = player([creature('m1'), creature('m2')]);
++    const away = (trade: TradeInfo) => offers(owner, content, onTables([trade], 'me')).map(({ uid }) => uid);
++    expect(away(begun())).toEqual(['m2']);
++    expect(away(asked({ status: 'answered', mine: THEIRS, theirs: MINE }))).toEqual(['m2']);
++    expect(away(begun({ status: 'cancelled' }))).toEqual(['m1', 'm2']);
++    // what lies there from the other side has nothing to do with my friends
++    expect(onTables([asked()], 'me').size).toBe(0);
++  });
++
++  it('stands in the order of the album, the highest level first', () => {
++    const [first, second] = [content.species[0]!.id, content.species[5]!.id];
++    const owner = player([
++      creature('a', second, { level: 9 }),
++      creature('b', first, { level: 2 }),
++      creature('c', first, { level: 7 }),
++      creature('d', 'from-a-newer-game', { level: 30 }),
++      creature('e', first, { level: 2 }),
++    ]);
++    expect(offers(owner, content, new Set()).map(({ uid }) => uid)).toEqual(['c', 'b', 'e', 'a', 'd']);
++  });
++});
++
++describe('with whom', () => {
++  const person = (playerId: string, family: boolean): Person => ({
++    playerId,
++    nickname: playerId,
++    avatar: DEFAULT_AVATAR,
++    family,
++  });
++  it('follows the rules of the family', () => {
++    const people = [person('mum', true), person('friend', false)];
++    const names = (trading: 'off' | 'family' | 'approved') => partners({ trading }, people).map((one) => one.playerId);
++    expect(names('off')).toEqual([]);
++    expect(names('family')).toEqual(['mum']);
++    expect(names('approved')).toEqual(['mum', 'friend']);
++  });
++});
++
++describe('the list of the tables', () => {
++  it('begins with what is asked of me, and keeps the order of the server inside of each group', () => {
++    const trades = [
++      begun({ status: 'done', ...both }),
++      begun(),
++      asked(),
++      begun({ status: 'waitingParent', ...both }),
++      begun({ status: 'answered', ...both }),
++      begun({ status: 'expired' }),
++    ];
++    const { mine, running, over } = sortTrades(trades, 'me');
++    expect(mine).toEqual([trades[2], trades[4]]);
++    expect(running).toEqual([trades[1], trades[3]]);
++    expect(over).toEqual([trades[0], trades[5]]);
++  });
++});
++
++describe('what a nod is for', () => {
++  it('is this one and no other, however alike they are', () => {
++    expect(isSame(THEIRS, { ...THEIRS })).toBe(true);
++    expect(isSame(THEIRS, { ...THEIRS, uid: 't2' })).toBe(false);
++    expect(isSame(THEIRS, null)).toBe(false);
++    expect(isSame(null, null)).toBe(true);
++  });
++});
++
++describe('who has moved in', () => {
++  it('is the new one of this species, not one that came by an earlier trade', () => {
++    const owner = player([
++      creature('old', 'snoozle', { origin: 'trade' }),
++      creature('found', 'snoozle'),
++      creature('new', 'snoozle', { origin: 'trade' }),
++      creature('other', 'soxolo', { origin: 'trade' }),
++    ]);
++    const before = new Set(['old', 'found', 'other']);
++    expect(movedIn(owner.creatures, before, 'snoozle')).toBe('new');
++    expect(movedIn(owner.creatures, new Set([...before, 'new']), 'snoozle')).toBeNull();
++  });
++});
 diff --git a/apps/mobile/test/privacy-gate.test.ts b/apps/mobile/test/privacy-gate.test.ts
 index d22b90e1147004ae8048391c8d380687644aca09..884f54f2f9c61f062fb6a62650a72afa076ed312 100644
 --- a/apps/mobile/test/privacy-gate.test.ts
@@ -313,3 +500,185 @@ index 8a155e7b8c1693045c25a3fe517c77a7303ac586..6636111dc6a10fd510902f211f79691a
  });
  
  describe('the garden', () => {
+diff --git a/tools/native-privacy.mjs b/tools/native-privacy.mjs
+index b5fac0751b8ac92afb1f4959edda84c081bd8b5f..1d438953a93f8f983cdacbe331f2614cec5dfa3e 100644
+--- a/tools/native-privacy.mjs
++++ b/tools/native-privacy.mjs
+@@ -1,119 +1,63 @@
+ /**
+- * Looks into a finished app and refuses permissions, trackers and background work that nobody decided on.
+- * Libraries like to bring such things along silently. Rules: apps/mobile/privacy-rules.json.
++ * Looks into a finished app before a store does: what it asks for, what it contains, and what it tells the stores about itself. Libraries like to bring
++ * such things along silently, and a store says so days later. Rules, with their reasons: apps/mobile/privacy-rules.json.
+  *
+- *   node tools/native-privacy.mjs --apk=app-release.apk      needs ANDROID_HOME
+- *        --mapping=<mapping.txt of the same build>           names of the classes before R8 made them short
+- *   node tools/native-privacy.mjs --app=Mirabrilla.app       needs macOS
++ *   node tools/native-privacy.mjs --apk=app-release.apk                      needs ANDROID_HOME
++ *        --mapping=<mapping.txt of the same build>                           names of the classes before R8 made them short
++ *   node tools/native-privacy.mjs --manifest=AndroidManifest.xml             of a build with LOCATION=off, as Gradle has put it together
++ *   node tools/native-privacy.mjs --app=Mirabrilla.app                       needs macOS
++ *   node tools/native-privacy.mjs --entitlements=Mirabrilla.entitlements     needs macOS. They belong to the signature and not to the app
+  */
+-import { execFileSync } from 'node:child_process';
+-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+-import { join } from 'node:path';
+-import { fileURLToPath, pathToFileURL } from 'node:url';
+-
+-/**
+- * Names of the classes that a piece of Android code (classes.dex) really contains, as "Lcom/example/Thing;". What it only mentions does not count:
+- * the camera mentions Google's scanner, although it was built without it.
+- */
+-export function classesIn(dex) {
+-  const at = (offset) => dex.readUInt32LE(offset);
+-  const [strings, types, count, classes] = [0x3c, 0x44, 0x60, 0x64].map(at);
+-  return Array.from({ length: count }, (_, i) => {
+-    const type = at(classes + i * 32);
+-    let start = at(strings + at(types + type * 4) * 4);
+-    // in front of the text stands its length, in as many bytes as it needs
+-    while (dex[start] & 0x80) start++;
+-    return dex.toString('latin1', start + 1, dex.indexOf(0, start + 1));
+-  });
++import { readFileSync } from 'node:fs';
++import { androidFacts, androidProblems, readAndroid, withoutLocationProblems } from './native-privacy/android.mjs';
++import { entitlementProblems, iosFacts, iosProblems, readIos, readPlist } from './native-privacy/ios.mjs';
++
++const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
++const option = (name) => process.argv.find((text) => text.startsWith(`--${name}=`))?.slice(name.length + 3);
++
++const rules = json('apps/mobile/privacy-rules.json');
++const ours = {
++  // the same as `scheme` in apps/mobile/app.config.ts
++  link: json('brand.json')
++    .game.toLowerCase()
++    .replace(/[^a-z0-9]+/g, ''),
++  texts: { en: json('apps/mobile/plugins/texts/en.json'), es: json('apps/mobile/plugins/texts/es.json') },
++};
++
++const FINE =
++  'It asks only for what was decided, contains no known tracker and nothing of our tests, and phones that can play it will find it.';
++const CHECKS = {
++  apk(path) {
++    const app = readAndroid(path, option('mapping'));
++    return { facts: androidFacts(app), problems: androidProblems(app, rules, ours), fine: FINE };
++  },
++  manifest: (path) => ({
++    problems: withoutLocationProblems(readFileSync(path, 'utf8'), rules),
++    fine: 'It asks for no position.',
++  }),
++  app(path) {
++    const app = readIos(path);
++    return { facts: iosFacts(app), problems: iosProblems(app, rules, ours), fine: FINE };
++  },
++  entitlements: (path) => ({
++    problems: entitlementProblems(readPlist(path), rules),
++    fine: 'It asks Apple only for what was decided.',
++  }),
++};
++
++const wanted = Object.keys(CHECKS).filter((name) => option(name) !== undefined);
++if (!wanted.length || !wanted.every(option))
++  throw new Error('Needs a path behind --apk, --manifest, --app or --entitlements. See the top of this file.');
++for (const name of wanted) {
++  const { facts = [], problems, fine } = CHECKS[name](option(name));
++  console.log(`::group::${option(name)}`);
++  for (const fact of facts) console.log(fact);
++  console.log('::endgroup::');
++  for (const problem of problems) console.log(`::error::The app ${problem}.`);
++  if (!problems.length) console.log(fine);
++  else process.exitCode = 1;
+ }
+-
+-/** The same names out of the list of R8, which gives most classes a short one: "com.example.Thing -> a.b:" */
+-export const classesBefore = (mapping) =>
+-  [...mapping.matchAll(/^(\S+) -> \S+:$/gm)].map(([, name]) => `L${name.replaceAll('.', '/')};`);
+-
+-/** A <meta-data> entry spans two lines: its name, then its value. */
+-function isOffInManifest(manifest, name) {
+-  const lines = manifest.split('\n');
+-  const at = lines.findIndex((line) => line.includes('android:name') && line.includes(`"${name}"`));
+-  return at >= 0 && /android:value[^\n]*="?false"?/.test(lines[at + 1] ?? '');
+-}
+-
+-/** permissions and manifest: the texts of `aapt2 dump permissions` and `aapt2 dump xmltree`. classes: the names of all classes in one text. */
+-export function androidProblems({ permissions, manifest, classes = '' }, rules) {
+-  const problems = [];
+-  const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map((m) => m[1]);
+-  const own = (name) => rules.ownPermissions.some((ending) => name.endsWith(`.${ending}`));
+-  for (const name of new Set(asked)) if (!(name in rules.permissions) && !own(name)) problems.push(`asks for ${name}`);
+-  for (const code of rules.forbiddenCode) {
+-    if (manifest.includes(code)) problems.push(`declares ${code}`);
+-    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}`);
+-  }
+-  for (const [name, why] of Object.entries(rules.mustBeOff))
+-    if (!isOffInManifest(manifest, name)) problems.push(`does not switch off ${name}: ${why}`);
+-  if (/android:allowBackup[^\n]*=true/.test(manifest)) problems.push('lets the system copy its data to a cloud backup');
+-  if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest)) problems.push('allows connections without encryption');
+-  if (/android:debuggable[^\n]*=true/.test(manifest)) problems.push('can be debugged');
+-  return problems;
+-}
+-
+-/** plist: the content of Info.plist. frameworks: names of everything that is linked or embedded. */
+-export function iosProblems({ plist, frameworks }, rules) {
+-  const problems = [];
+-  for (const [key, text] of Object.entries(plist)) {
+-    if (!/^NS\w+UsageDescription$/.test(key) || key in rules.usageDescriptions) continue;
+-    // a library with its own text would replace our "never"
+-    if (!(key in rules.neverAsked) || !/\bnever\b/.test(text)) problems.push(`asks for ${key}`);
+-  }
+-  for (const mode of plist.UIBackgroundModes ?? [])
+-    if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode})`);
+-  for (const [name, why] of Object.entries(rules.mustBeOff))
+-    if (plist[name] !== false) problems.push(`does not switch off ${name}: ${why}`);
+-  if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads) problems.push('allows connections without encryption');
+-  for (const name of rules.forbiddenFrameworks)
+-    if (frameworks.some((f) => f.includes(name))) problems.push(`contains ${name}`);
+-  return problems;
+-}
+-
+-function readAndroid(apk, mapping) {
+-  const tools = join(process.env.ANDROID_HOME ?? '', 'build-tools');
+-  const newest = readdirSync(tools)
+-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+-    .at(-1);
+-  const aapt = (...args) => execFileSync(join(tools, newest, 'aapt2'), args, { encoding: 'utf8', maxBuffer: 1 << 28 });
+-  const entries = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
+-  const classes = entries
+-    .filter((name) => /^classes\d*\.dex$/.test(name))
+-    .flatMap((name) => classesIn(execFileSync('unzip', ['-p', apk, name], { maxBuffer: 1 << 30 })));
+-  const before = mapping ? classesBefore(readFileSync(mapping, 'utf8')) : [];
+-  return {
+-    permissions: aapt('dump', 'permissions', apk),
+-    manifest: aapt('dump', 'xmltree', '--file', 'AndroidManifest.xml', apk),
+-    classes: [...classes, ...before].join('\n'),
+-  };
+-}
+-
+-function readIos(app) {
+-  const plist = JSON.parse(
+-    execFileSync('plutil', ['-convert', 'json', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }),
++if (process.exitCode)
++  console.log(
++    'What is allowed stands in apps/mobile/privacy-rules.json. A new line there needs a reason in docs/COMPLIANCE.md, section 5.3, and new answers in both store forms.',
+   );
+-  const embedded = existsSync(join(app, 'Frameworks')) ? readdirSync(join(app, 'Frameworks')) : [];
+-  const linked = execFileSync('otool', ['-L', join(app, plist.CFBundleExecutable)], { encoding: 'utf8' }).split('\n');
+-  return { plist, frameworks: [...embedded, ...linked] };
+-}
+-
+-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+-  const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+-  const rules = JSON.parse(
+-    readFileSync(fileURLToPath(new URL('../apps/mobile/privacy-rules.json', import.meta.url)), 'utf8'),
+-  );
+-  const apk = option('apk');
+-  const app = option('app');
+-  if (!apk && !app) throw new Error('Needs --apk or --app. See the top of this file.');
+-  const problems = apk
+-    ? androidProblems(readAndroid(apk, option('mapping')), rules.android)
+-    : iosProblems(readIos(app), rules.ios);
+-  for (const problem of problems)
+-    console.log(`::error::The app ${problem}, which apps/mobile/privacy-rules.json does not allow.`);
+-  if (!problems.length) console.log('The app asks only for what we decided, and contains no known tracker.');
+-  process.exit(problems.length ? 1 : 0);
+-}

@@ -331,17 +331,18 @@ on their own phone they take the place out at once, _How shall we walk?_ → _Is
 **2. Repair the map, if it is wrong.** Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). Most of the time that is all: the maps are made again
 [every half year](../docs/DEPLOYMENT.md#2-staging-in-one-evening), the place stays quiet until then, and phones that have the old map get the new one within a day after it is on the server.
 
-Does it have to be sooner? Then make this one square again, on the machine that makes the maps, with an extract that is newer than the correction. Geofabrik has a new one every day.
+Does it have to be sooner? Then make this one square again, on another machine as in [DEPLOYMENT.md, 2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening), _Whole countries_.
 
 1. Which square is it? `quiet add` has printed it, for example `12/2047/1362`.
-2. Take it away **there, never on the server**: the server does not get a new one by itself, and until then the families of this town would have no streets.
+2. Unpack the maps of this country there, and take the square out. **Never on the server:** it does not get a new one by itself, and the families of this town would have no streets.
 
    ```bash
+   mkdir -p infra/maps/great-britain && tar -C infra/maps/great-britain -xf great-britain.tar
    rm infra/maps/great-britain/12/2047/1362.json.gz
    ```
 
-3. Then the steps 2 to 4 of _Whole countries_ in [DEPLOYMENT.md, 2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening). The command makes only what is missing. `sh infra/deploy.sh` at the end, because the servers
-   remember what they had.
+3. Then steps 2 to 4 of that section. The outline and the long line are the same as the first time, so only this square is made. As extract the region around the place is enough. It has to be newer than the
+   correction: Geofabrik has a new one every day. At the end `sh infra/deploy.sh`, because the servers remember what they had.
 4. Is the new map right? Then `game quiet remove ID`.
 
 On staging, with `ATLAS_PROVIDER=overpass`, the server makes the square itself as soon as the old one is gone, if the map service runs:
@@ -363,7 +364,7 @@ Also the plan for the day on which the machine is gone.
 4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
    `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
    And it does not know who has changed their mind: a family that chose "Keep my account" after the backup is still deleted on the day in its letter, unless somebody chooses it again.
-5. The maps, from the machine with the backups. They are in no backup, and without them every new family plays in a meadow. For each country:
+5. The maps. They are in no backup, but their `.tar` files lie on the same machine. Fetch them, and for each country:
 
    ```bash
    sh infra/stack.sh production exec -T server-1 sh -c "mkdir -p /data/maps && tar -xf - -C /data/maps" <ireland.tar

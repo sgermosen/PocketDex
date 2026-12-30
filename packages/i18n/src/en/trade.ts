@@ -1,2 +1,66 @@
-/** Texts for trades. Same keys in src/es/trade.ts. */
-export const trade = {} as const;
+/**
+ * Texts for trades. Same keys in src/es/trade.ts.
+ * Nobody is hurried, nobody has to explain a no, and no word says what somebody is worth: no "good trade", no comparison.
+ */
+export const trade = {
+  title: 'Trade',
+  begin: 'Trade',
+  /** One line for each table on the list. The faces stand beside it. */
+  line: {
+    answer: '{name} shows you somebody.',
+    nod: '{name} has answered. Look who is there.',
+    nodToo: '{name} has nodded.',
+    waitAnswer: '{name} is choosing.',
+    waitNod: '{name} is still looking.',
+    grownUp: 'Now a grown-up says yes or no.',
+    done: '{species} lives with you now.',
+    cancelled: 'Not this time. Everybody stayed at home.',
+    expired: 'The trade has gone to sleep. Nobody has lost anything.',
+  },
+  before: 'Before',
+
+  whom: 'With whom?',
+  choose: 'Who may move?',
+  stay: 'Your team, your buddy, favourites and your first friend always stay.',
+  show: 'Show it to {name}',
+  /** Everybody who is at home belongs to those who stay. */
+  nobodyFree: 'Everybody stays with you.',
+
+  /** Four lights above the table, in the order in which they go on. */
+  light: { show: 'Show', answer: 'Answer', nod: 'Both nod', grownUp: 'Grown-up nods' },
+  /** For the ear: "Answer, now". */
+  lit: { on: 'done', now: 'now', off: 'later' },
+  wish: '{name} would like {species}.',
+  until: 'It lies on the table until {day}.',
+  /** The big step on the table. */
+  answer: 'Choose somebody',
+  nod: 'Nod',
+  notThisTime: 'Not this time',
+  /** Before the nod. {mine} and {theirs} are species. */
+  honest: {
+    title: 'Do you both like it?',
+    text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album stays.',
+    notYet: 'Not yet',
+  },
+  changed: 'Look, there is somebody else on the table now.',
+  newer: 'Somebody from a newer game lies here. It shows its face after the next update.',
+
+  arrived: '{species} moves in with you.',
+  look: 'Look at it',
+  lovely: 'Lovely!',
+
+  off: 'Trading is switched off.',
+  offText: 'A grown-up can change it in the rules.',
+  onlyFamily: 'You trade with your family.',
+  onlyFamilyText: 'Trades with friends outside the family: a grown-up can allow them.',
+  nobody: 'First somebody sits down at your table.',
+  guest: 'Trades come with a family account. A grown-up makes one, and everything you have found stays with you.',
+
+  no: {
+    busy: '{count} offers are on the table already. Take one back first.',
+    notReady: 'That is not possible with {name} right now.',
+    dailyCap: '{count} trades are enough for one day.',
+    taken: 'It lies on another table already.',
+    gone: 'Nobody sits at this table any more.',
+  },
+} as const;
