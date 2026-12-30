@@ -52,3 +52,5 @@ agrees. The game is not in danger, because nothing happens without the own grown
 - [ ] A child cannot say it, a grown-up of another family cannot see or change it, and the way back works
 - [ ] After the deletion of either of the two no row is left; the export of the family that said it names it, the one of the other family does not
 - [ ] Both screens have been looked at in both languages
+
+**Seen from outside** (2026-12-30-a, 12:24 UTC): `level` of `PartyMember` in `packages/core/src/api.ts` is always 0 since 11:40 UTC (nobody at a table is told how far the others have come) and no page shows it. If T-061 has not taken it out, take it out here.

@@ -89,3 +89,8 @@ At the end, a small job looks for the two signs of a robot that only show over d
 
 ## Where it stands
 Just started.
+
+**Seen from outside** (the lead, 12:24 UTC), three things for this task, because it has these files now:
+- **Leafing through the lists is written down, too** (the notice says *every step is written down*): the finished recipe stands at the end of T-085 (`list.players`, `list.orders`, never what was typed). The list of suspicions gets the same line.
+- **The trace of a friendship that has ended** holds both ids, since when, ended when and by whom, is kept 90 days like gifts and trades, and stands in `DATA_MAP.md` part E, in section 2 of the notice (en, es) and in the export of whoever is in it.
+- **The reason `contact` lets every profile of the other family rest in one step.** Test it with a stranger who has two profiles.

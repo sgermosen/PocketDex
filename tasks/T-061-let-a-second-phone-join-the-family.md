@@ -147,3 +147,8 @@ seen by a camera.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
 **The very next step:** a second pair of eyes plays it with two phones, then `npm run check`.
+
+**Seen from outside** (2026-12-30-a, 12:24 UTC), please before you say `done`: **an invitation for a second grown-up asks for the password of whoever invites**, as `DELETE /v1/family/players/:id` does. Everything around it is built since 12:20: every other grown-up with a confirmed address gets a letter when somebody joins, and until the new one has
+confirmed an address nothing about a child can be changed (`families.ts`, `accounts.ts`). The recipe: `packages/core/src/routes.ts` gives `POST /v1/family/invite` the body `{ password: string }`; `apps/server/src/routes/family.ts` reads `z.strictObject({ password: givenPassword })` and calls `accounts.needPassword(session.playerId, body.password)`
+before `families.invite(session)`; `features/pairing/CodePage.tsx` makes its code as soon as it opens, so for a grown-up as guest `PasswordField` (`features/account/parts.tsx`) comes first, as in `features/account/Leave.tsx`. Who sends it today: `e2e/account.spec.ts`, `e2e/friends.spec.ts`, `e2e/support/family.ts`, 16 test files of the server, `packages/core/test/charter.test.ts`.
+Test: without a password or with a wrong one there is no code. Small, in the same file `packages/core/src/api.ts`: `level` of `PartyMember` is always 0 since 11:40 and no page shows it, it can go.

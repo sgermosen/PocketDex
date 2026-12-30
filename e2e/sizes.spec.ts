@@ -193,38 +193,34 @@ test('a screen that slept while the phone was unfolded wakes up in the new size'
   expect(wrong).toEqual([]);
 });
 
-/** Somebody who has bought twelve things opens the family store. Only the list of receipts knows how many there are. */
-async function openReceipts(game: Game, size: OpenOptions['size'] & string): Promise<void> {
-  await game.open(openAs({ size }));
-  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
-  await everywhere(game, ['familyStore'], async () => {
-    await game.do((g) => {
-      const { net } = g.services;
-      const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
-      const orders = Array.from({ length: 12 }, (_, i) => ({
-        id: `o${i}`,
-        offerId: g.stores.game.getState().content.offers[i % 4]!.id,
-        forPlayerId: 'p1',
-        provider: 'apple',
-        status: 'granted',
-        createdAt: g.now() - i * 864e5,
-      }));
-      net.call = ((route: string, ...rest: unknown[]) =>
-        route === 'GET /v1/shop/orders' ? Promise.resolve(orders) : real(route, ...rest)) as never;
-      g.nav.reset('globe');
-      g.nav.push('familyStore');
-    });
-    await expect(game.page.getByTestId('store-order')).toHaveCount(3);
-    await game.settled();
-  });
-}
-
 test('a card deep inside of a page gets longer after a touch, and the page around it hears of it', async ({ game }) => {
   test.setTimeout(240_000);
   const seen: Thing[][] = [];
   for (const silent of [false, true]) {
     if (silent) await loseSizes(game);
-    await openReceipts(game, 'tablet');
+    // somebody who has bought twelve things. Only the list of receipts knows how many there are
+    await game.open(openAs({ size: 'tablet' }));
+    await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+    await everywhere(game, ['familyStore'], async () => {
+      await game.do((g) => {
+        const { net } = g.services;
+        const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
+        const orders = Array.from({ length: 12 }, (_, i) => ({
+          id: `o${i}`,
+          offerId: g.stores.game.getState().content.offers[i % 4]!.id,
+          forPlayerId: 'p1',
+          provider: 'apple',
+          status: 'granted',
+          createdAt: g.now() - i * 864e5,
+        }));
+        net.call = ((route: string, ...rest: unknown[]) =>
+          route === 'GET /v1/shop/orders' ? Promise.resolve(orders) : real(route, ...rest)) as never;
+        g.nav.reset('globe');
+        g.nav.push('familyStore');
+      });
+      await expect(game.page.getByTestId('store-order')).toHaveCount(3);
+      await game.settled();
+    });
     await game.control('Show all').tap();
     await expect(game.page.getByTestId('store-order')).toHaveCount(12);
     await game.settled(1_600);
@@ -236,14 +232,25 @@ test('a card deep inside of a page gets longer after a touch, and the page aroun
 
 test('an old size that comes late takes nothing back', async ({ game }) => {
   test.setTimeout(240_000);
-  const seen: Thing[][] = [];
-  for (const late of [false, true]) {
-    if (late) await tellOldSizes(game);
-    // the receipts come a moment after the page, which was short until then
-    await openReceipts(game, 'phone');
-    seen.push(await thingsOn(game));
-  }
-  expect(unlike(seen[0]!, seen[1]!)).toEqual([]);
+  mkdirSync(SHOTS, { recursive: true });
+  await sameDice(game);
+  const screens: ScreenId[] = [
+    'globe',
+    'quests',
+    'album',
+    'bag',
+    'shop',
+    'wardrobe',
+    'photo',
+    'saga',
+    'story',
+    'settings',
+  ];
+  const told = await visit(game, screens, { size: 'phone' }, '.told');
+  await tellOldSizes(game);
+  const late = await visit(game, screens, { size: 'phone' }, '.late');
+  const wrong = screens.flatMap((id) => unlike(told.get(id)!, late.get(id)!).map((what) => `${id}, ${what}`));
+  expect(wrong).toEqual([]);
 });
 
 test('whoever opens a screen never sees something grow from nothing to its size', async ({ game }) => {

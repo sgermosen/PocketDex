@@ -193,3 +193,5 @@ Decisions, with their reason:
 - **The tool knows what a torn word is in the same way as the app** (`isTorn`): large letters get smaller until no word is torn, never smaller than usual, and an address goes on behind its signs. The lane "friends" had found that it counted one line more there (T-271). With usual letters a torn word is a finding now; no screen has one.
 - **The small round button is lower than 56 points now,** like its width long before. Only the room of the grown-ups and the workshop have any (48 is what Android asks for), and `complaints()` measures both sides in every picture.
 - `tools/finger` (T-265, begun at 05:16 UTC) reads every word on the emulator. It is not used here: it belongs to the other account, is being built, and the iPhone would need a second way anyway.
+
+**Seen from outside** (2026-12-30-a, 12:24 UTC): two lines for your sheets. H9 in `apps/mobile/README.md` (reading aloud): *Once more in flight mode: it still speaks* (the phone chooses the voice, and some need a network). Checklist 9.1: *not within 5 m of water, also of a fountain, a pool and a pond that is dry today* (T-296 adds steep edges there).

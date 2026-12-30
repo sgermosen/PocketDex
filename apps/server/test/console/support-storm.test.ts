@@ -234,7 +234,7 @@ async function checkPlayer(id: string): Promise<void> {
     "SELECT action FROM audit WHERE target = $1 AND action ~ '[.](suspend|resume)$' ORDER BY id DESC LIMIT 1",
     [id],
   );
-  expect(suspended).toBe(last !== undefined && last.action.endsWith('.suspend'));
+  expect(suspended).toBe(last?.action.endsWith('.suspend') ?? false);
 }
 
 interface Bill {
