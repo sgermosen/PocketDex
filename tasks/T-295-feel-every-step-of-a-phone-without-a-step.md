@@ -56,7 +56,7 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 ## Where it stands
 **Built on 30 December 2026, 12:00 UTC, looked at and repaired at 12:20. What is missing is the native build and the finger.** A build that was sent before 12:20 has the older Kotlin and loses metres when it is busy. Next step: a commit message with `[native]`, then `npm run look -- finger`.
 
-**(12:46 UTC, the lead)** The first native build with the module is green on Android (run 52746772567, code of 12:08, before the repairs of the Kotlin), and `native-privacy` found no new permission in the finished app: fourteen as before, none for sensors. The thirteenth try of the finger plays with it and with the repaired TypeScript. The next `[native]` brings the repaired Kotlin; it is sent as soon as the iPhone half of the first one has ended.
+**(12:46 UTC, the lead)** The first native build with the module is green on Android (run 52746772567, code of 12:08, before the repairs of the Kotlin), and `native-privacy` found no new permission in the finished app: fourteen as before, none for sensors. The thirteenth try of the finger plays with it and with the repaired TypeScript. The iPhone half ended green at 12:56 UTC. The next `[native]`, sent at 12:58 UTC, brings the repaired Kotlin.
 
 **(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
 

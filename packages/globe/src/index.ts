@@ -8,7 +8,7 @@ export { heightAt } from './map/relief.ts';
 export type { MapModelOptions, MapModelStep } from './models/build.ts';
 export { buildMapModels, mapModelSteps } from './models/build.ts';
 export type { FlatLook, FlatPiece, FlatTree } from './models/flat.ts';
-export { FLAT_M, flatLook, flatPieces, flatThreads, flatTrees } from './models/flat.ts';
+export { FLAT_M, flatGroves, flatLook, flatPieces, flatThreads, flatTrees } from './models/flat.ts';
 export { hillsWidth } from './models/island.ts';
 export { CHUNK_M, MAX_CHUNK_TRIANGLES, MAX_TRIANGLES } from './models/plan.ts';
 export { propPlacements } from './models/props.ts';
