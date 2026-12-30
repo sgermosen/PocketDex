@@ -48,3 +48,7 @@ every open phone with an account within a minute; a guest's phone asks when the 
 give away anything large: all its quests together at most what one person of the team may give to a player alone (`BALANCE.support`), no Keeper Pass, no dream pot, and
 creatures of this festival only to meet or to grow. Page and server refuse everything else in the same words. Its poster gets a general print: the icon of the festival in
 front of rays, in its own colours.
+
+Not everybody has the newest version of the app, and the console does not know who has which. An older one leaves out a creature that it does not know, shows a small light for
+a kind of task and a parcel for a thing, and what somebody has earned waits under its name until the update. So nothing is lost, but it is nicer to give away what is new when
+most phones know it.
