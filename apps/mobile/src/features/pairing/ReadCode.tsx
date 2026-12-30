@@ -109,8 +109,23 @@ export function ReadCode({
   const next = ready ? (
     <Button label={t('common.button.next')} icon="sign-next" wide onPress={() => onCode(ready)} testID="next" />
   ) : null;
-  // half of it would lie below the edge there. With large letters or a third button it would fill the screen from below, and it is better to scroll
-  const atEdge = only === 'camera' && !crowded && !next;
+  const type =
+    only === 'camera' ? (
+      <Button
+        label={t('pairing.join.type')}
+        icon="sign-edit"
+        kind="secondary"
+        wide
+        onPress={() => onByHand(true)}
+        testID="pairing-type"
+      />
+    ) : null;
+  // below the window of a small phone nobody would find the other ways, and its lower edge has room for two of them.
+  // With large letters for one: they would fill the screen from below, and it is better to scroll
+  const first = next ?? type;
+  const second = next && !children ? type : children;
+  const third = next && children ? type : null;
+  const atEdge = only === 'camera' && !crowded;
   return (
     <Leaf
       title={t('pairing.join.title')}
@@ -119,22 +134,12 @@ export function ReadCode({
       heading={only === 'camera' ? undefined : t('pairing.join.look')}
       text={t(again && only !== 'hand' ? 'pairing.join.again' : where, way)}
       footer={
-        only === 'camera' ? (
+        first ? (
           <>
-            {next}
-            <Button
-              label={t('pairing.join.type')}
-              icon="sign-edit"
-              kind="secondary"
-              wide
-              onPress={() => onByHand(true)}
-              testID="pairing-type"
-            />
-            {atEdge ? children : null}
+            {first}
+            {atEdge ? second : null}
           </>
-        ) : (
-          next
-        )
+        ) : undefined
       }
       state={`${only} ${seen}`}
       testID="pairing-read"
@@ -163,7 +168,8 @@ export function ReadCode({
           />
         </View>
       )}
-      {atEdge ? null : children}
+      {atEdge ? null : second}
+      {third}
     </Leaf>
   );
 }

@@ -130,8 +130,8 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
 the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
 
-**Every test of `e2e/encounter.spec.ts` was played once more on 30 December**, each one for the last time after the last change of what it touches: the 3D picture (Mist, need, card) between 08:07 and 08:25 UTC, ribbon and colours in 3D at 09:46,
-everything without it between 09:47 and 10:30. The meeting as five people (large letters, calm, left hand with big buttons, only by ear, without colours, a hurried finger, a phone that is folded in the middle of it): 08:12 to 08:30.
+**All 18 tests of `e2e/encounter.spec.ts` were played once more on 30 December, all green:** the four with the 3D picture between 10:29 and 10:35 UTC, the others between 09:48 and 10:28, each part by itself (`npm run e2e -- encounter -g "..."`), because
+together they take a quarter of an hour. The meeting as five people (large letters, calm, left hand with big buttons, only by ear, without colours, a hurried finger, a phone that is folded in the middle of it): 08:12 to 08:30.
 
 **The faces in 3D wait for the factory (T-233).** The engine shows only the first and the last change of face of a clip: Snoozle never shuts its eyes in the Mist, nobody blinks, and 208 of 365 have no face at all for a moment in the middle of their
 trick, which is the best moment of this screen. The finished change with its proof lies in the task of the factory. Nothing has to change here, and the pictures get better by themselves.

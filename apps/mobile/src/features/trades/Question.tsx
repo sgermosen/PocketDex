@@ -53,7 +53,8 @@ export function Question({ question, onSaid }: QuestionProps) {
   const known = useGame(
     (g) => !trade || [trade.give, trade.get].every(({ speciesId }) => g.content.speciesById.has(speciesId)),
   );
-  const own = other && (kind === 'friend' || (kind === 'trade' && trade)) ? kind : null;
+  /** null = a newer server asks for something that this phone does not know yet. It can only be refused here. */
+  const about = other && (kind === 'friend' || (kind === 'trade' && trade)) ? kind : null;
   /** A child asks its mother about the trade with her. Nobody has to know that the invented name on the card is the own one. */
   const withMe = kind === 'trade' && other?.playerId === me;
   const [doing, setDoing] = useState<'yes' | 'no' | null>(null);
@@ -101,14 +102,14 @@ export function Question({ question, onSaid }: QuestionProps) {
         ) : null}
       </View>
       <Words kind="heading" align="center">
-        {own
-          ? t(withMe ? 'approvals.tradeWithYou' : `approvals.${own}`, {
+        {about
+          ? t(withMe ? 'approvals.tradeWithYou' : `approvals.${about}`, {
               kid: whole(names.kid),
               other: whole(names.other),
             })
           : t('approvals.newer', { kid: whole(names.kid) })}
       </Words>
-      {own ? null : (
+      {about ? null : (
         <Words align="center" color="soft">
           {question.title}
         </Words>
@@ -152,7 +153,7 @@ export function Question({ question, onSaid }: QuestionProps) {
             icon={which === 'yes' ? 'sign-check' : 'sign-close'}
             kind="secondary"
             busy={doing === which}
-            disabled={doing !== null || (which === 'yes' && !(known && own))}
+            disabled={doing !== null || (which === 'yes' && !(known && about))}
             onPress={() => void answer(which === 'yes')}
             style={styles.half}
             testID={`${which}-${id}`}

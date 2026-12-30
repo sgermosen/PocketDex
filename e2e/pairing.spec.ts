@@ -483,6 +483,9 @@ test('a second grown-up needs another code, and an address of their own', async 
   await isSeen(dad, 'This is the code from before.');
   await dad.at('joinFamily');
   await dad.picture('read-grown-up-before', { also: ['small'] });
+  await dad.page.setViewportSize(SIZES.small);
+  for (const way of ['next', 'pairing-login']) await expect(at(dad, way)).toBeInViewport({ ratio: 1 });
+  await dad.page.setViewportSize(SIZES.phone);
   await touch(dad, 'next');
   await dad.at('account');
   await fillIn(dad);
