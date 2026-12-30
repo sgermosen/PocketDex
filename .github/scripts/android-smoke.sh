@@ -13,6 +13,8 @@ if [ -n "${APP_DRIVER:-}" ]; then
   adb shell settings put global angle_gl_driver_selection_pkgs "$package"
   adb shell settings put global angle_gl_driver_selection_values "$APP_DRIVER"
 fi
+# another app of the emulator that hangs would put its question over our picture
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 sleep 25 && adb exec-out screencap -p > smoke/1-start.png
