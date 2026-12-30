@@ -89,8 +89,8 @@ Many expressions become visible in motion with this for the first time, so look 
 **Taken into the program on 30 December**, with its test (*one face at every moment*); `write.ts` leaves out `LINEAR`.
 
 ## Where it stands
-**15:40 UTC, 30 December: forms and faces are done, the movement is written and measured, but its tests and pictures are missing.** On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`; `pair.mts` next to it draws every
-creature with the old and the new program side by side, `deep.mts` measures every clip.
+**16:10 UTC, 30 December: forms, faces and movement are done and tested. Next: the checker** (`src/check/`), then all warnings with their pictures. On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in
+`/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`; `pair.mts` next to it draws every creature with the old and the new program side by side, `deep.mts` measures every clip.
 
 - **Forms, with tests:** the lost corner of `arch` (points of an outline that lie on each other count once: five more outlines of recipes profit); the closed `row` (its last leg takes the short way over the seam); the baked shadow of open shapes (an open shape is a wall one cell thick, not a filled block; 27 of 456 recipes get
   visibly cleaner, most of all `covertorch`, `well-dreamlight-library`, `kindspector`)
@@ -101,11 +101,12 @@ creature with the old and the new program side by side, `deep.mts` measures ever
   repair it. `noonight` and `siestory` had chosen a light ink and got blind white pupils in `sad` and `grumpy`: they have dark ink with `chalk` now
 - **Colours of the skin come from the part on which each eye really lies** (`hatishoo`, `mittamigo`, `siestory`, `sledward`, `swapwich` had the shade of the wrong part)
 - **The faces of the clips** (T-033) are in. `LINEAR` is not written any more, only `STEP`: still to be seen once in the browser with the real engine
-- **Movement, written, measured, without tests yet:** before, 200 clips of 88 creatures went more than 0.05 below the ground, now none does. Four rules, in `src/rig/`:
+- **Movement, with tests** (`test/movement.test.ts`): before, 200 clips of 88 creatures went more than 0.05 below the ground, now none does. The rules are in `src/rig/`, and `perform.ts` is everything that a model does, exactly as its file gets it:
   1. `float` is a height. Everything that is not on the bone `ground` is at least so high above the ground; whoever was drawn higher stays there. It swings by 0.4 of it. What lies on the bone `ground` (the slippers of `zappyjama`, the light of `rewindle`) stays below. Who hovers keeps its size, the air comes on top of it
-  2. The greeting arm goes to a raised position (50 degrees up, on its own side, a little forwards) from wherever it rests; who has its hand up already only waves. Long arms wave less far. `cartonaut` and `postalgia` have arms that cannot greet and hop now
-  3. Wide creatures lean and nod less: rocking on an edge may lift nobody by more than 0.08
-  4. What still touches the ground: a tail or an arm is bent by it, everybody else is lifted
+  2. The greeting arm goes to a raised position (50 to 62 degrees up, on its own side, a little forwards) from wherever it rests, and the body leans away from it; who has its hand up already only waves. Long arms wave less far. `cartonaut` and `postalgia` have arms that cannot greet and hop now
+  3. Wide creatures lean and nod less: rocking on an edge may lift nobody by more than 0.08. Nobody is made of rubber for this
+  4. What still touches the ground: a tail or an arm is bent by it (at most 30 degrees), everybody else is lifted. Both begin three frames before the touch, so nobody twitches
+- **Automatic numbers of segments have a floor** (`geometry/profile.ts`): at a very low quality some shapes had points that are no numbers
 
 **The plan, in this order:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →
 all warnings with pictures → both READMEs, T-166 → all sheets again.

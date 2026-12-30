@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 15:47
 by: 2026-12-29-a
 needs: [T-086]
-files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts (new), apps/admin/src/pages/overview/*, apps/admin/test/fake/metrics.ts, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
+files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
 verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
 parts: []
 ---
@@ -71,4 +71,19 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.
 
 ## Where it stands
-Just started.
+**Plan** (16:10 UTC, 30 December), in this order: rule and contract in `core` · `023_charter_numbers.sql`, day book, job, `AdminNumbers.charter` · tests of the server · tiles and charts · documents · letters to T-106 and T-087.
+**Very next step:** write all of the first two at once, because the contract breaks the types of the console.
+
+**Decided, with the reason**
+- **`GREATEST` for the weeks, too** (families, walked, metres), as T-086 decided it for the days. A family of the Monday can leave in its week 4 while week 2 of the family of the Sunday is still open: a plain replacement would lose the metres of week 2. It stays harmless to run twice.
+- **`metrics_weeks.families` comes from `sum(new_families)` of `metrics_days`**, not from `families`: the row of week 6 is written for the first time when some of them have left already, and would know only those who stayed.
+- The daily job `old metrics` looks at the weeks of the last 90 days again. A phone that comes back from a long holiday counts in the days, so it has to count in the weeks. Nothing can become less by it.
+- **Fewer than five FAMILIES, not outings, are `null`**: five outings can be one family. For week 6 five of them must have walked in week 2, because five accounts of which one walks are a number about that one.
+- **The four new numbers of a single day are `null`, too, when only one to four families were out.** The task says "never a number for one family, in no route", and the page of wave 1 (8 families) would say on most days what one of them did.
+- `charter.metersPerMinuteBefore` is new beside the contract above: the page loads 15 days when somebody looks at one week, so it cannot compare 28 days with the 28 before by itself.
+- **Children can be left out with one line:** `COUNTED_ROLES` in `services/numbers.ts` (question L3 for the lawyer, asked by T-106). All sums and shares use it.
+- **Trades leave `player_days`** (the letter above). The export lists every trade anyway, and the report never showed them. The column itself goes with a later version: the older server still writes it while the new one starts.
+- Whoever only opens the game, so that a forgotten walk of yesterday ends, has not played today: `active_players` and `playedTogetherShare` do not count a day with nothing else in it.
+- The three new columns are in the family's own copy of its data (`export.ts`), because Art. 15 GDPR asks for it. "No export" above means the lists of the console. The report of the parents stays as it is.
+
+**Known limit:** whoever never opens the game again has never ended the last walk, so that one is missing in "ended at the campfire". One per player at most.

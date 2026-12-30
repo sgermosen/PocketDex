@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 03:07
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-064, T-081]
 files: [apps/mobile/src/features/trades/* (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/trade.ts, packages/i18n/src/es/trade.ts, packages/i18n/src/en/approvals.ts (new), packages/i18n/src/es/approvals.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/core/src/creature.ts, packages/core/src/rules/system.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/features/trades.test.ts (new), e2e/support/family.ts, e2e/support/tremble.ts (new), e2e/trades.spec.ts (new), apps/mobile/src/nav/Screens.tsx]
 verify: npx vitest run --project mobile features/trades && npm run e2e -- trades
@@ -76,7 +74,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [x] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
 - [x] *Not this time* can be reached in every state before `done`.
 - [x] All states were looked at in both languages.
-- [ ] `npm run check` is green. (For the lead. GitHub ran all of it with the state of 15:08, which has everything of this task, run 52777336183: 7459 unit tests are green, and what was red (eleven tests, one file of tests that could not begin, two files for the linter) belongs to others. At 15:20 one of all these is left: the guide of the creature factory, `vocabulary.test.ts`, of T-233, which is in work.)
+- [ ] `npm run check` is green. (For the lead. GitHub ran all of it with the state of 15:48, which has everything of this task, run 52784536428: types, lint, recipes, content, backlog, privacy, licences and 7614 unit tests are green. Three were red, all of them in tasks that somebody else has in work: two about the letters to parents (T-106, green again at 16:00) and the guide of the creature factory, `vocabulary.test.ts` (T-233).)
 
 ## Where it stands
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
@@ -95,7 +93,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
   out while there is something to do, and somebody who does not see never heard that the other one has nodded: there the four lights tell it (`said` in `Lights.tsx`).
 - **Why nobody can nod at somebody from a newer game** stood below the table, and on a low phone the buttons cut it after its first line. There it takes the place of the lights now, like every other note (`above` in `TradeTable.tsx`). Whoever has not updated yet meets this page whenever new Brumigos arrive.
 - **The longest test is two now** (`e2e/trades.spec.ts`): from the first touch until both have nodded, and from her yes to the arrival. With 48 pictures it needed 102 of its 150 seconds on a calm machine, and with a load of 22 it was stopped before its end (15:23, no fault of the page). What one phone does without a touch are three small helpers (`showOnServer`, `answerOnServer`, `nodOnServer`).
-- **The honest sentence before the nod was wrong in Spanish.** *Te conoce desde el principio* means "has known you from the beginning". It says *empieza a conocerte desde cero* now. The title *¿Quién puede mudarse?* had three lines on 320 points: *¿Quién se muda?* And an empty page for a grown-up says *No hay preguntas pendientes*.
+- **The honest sentence before the nod was wrong in Spanish.** *Te conoce desde el principio* means "has known you from the beginning". It says *empieza a conocerte desde cero* now. The title *¿Quién puede mudarse?* had three lines on 320 points: *¿Quién se muda?* And an empty page for a grown-up says *No hay preguntas pendientes*. In *quiere intercambiar contigo* the last word no longer stands alone in its line, as in English (measured 15:53 on three phones with letters of 1, 1.3 and 2).
 
 **Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (29 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
@@ -109,7 +107,7 @@ begun and the grown-up of a child say no; two questions at once, one yes and one
 **Laid out between the bars of a real phone** (12:35 to 12:44, `belowTheEdge` in `e2e/support/bars.ts` and pictures of every state on 360 x 640, 360 x 740, 375 x 667 and 390 x 844 with their bars): the table with its two buttons was right, and both answers of a question lay below the edge on 360 x 640. They are seen on all of them now (*Both answers are seen with their
 question* under *Decisions*). Only the longest question there is (three lines of explanation) still scrolls to its answers on 360 x 640, and only with letters of 1.3.
 
-**Missing:** no real child has played it yet (T-004). In the real Android app the six scenes `together-…` were taken and looked at by 2026-12-30-a at 13:24 (see the end): everything stands as in the browser. In the iPhone app nobody has seen them, and taking them pushes to GitHub, which this lane must not. **The whole game was played there** with the state of 12:02 (run 52745828544, until 13:18, about 675 tests): all seven of `trades` and every part of `everybody` are green; the nine red ones belong to other screens.
+**Missing:** no real child has played it yet (T-004). In `npm run check` one test of somebody else is red at 16:00, the guide of the creature factory (T-233, in work); see the last box above. In the real Android app the six scenes `together-…` were taken and looked at by 2026-12-30-a at 13:24 (see the end): everything stands as in the browser. In the iPhone app nobody has seen them, and taking them pushes to GitHub, which this lane must not. **The whole game was played there** with the state of 12:02 (run 52745828544, until 13:18, about 675 tests): all seven of `trades` and every part of `everybody` are green; the nine red ones belong to other screens.
 
 **Next step:** none that this task waits for. When a Mac of GitHub is free: `npm run look -- iphone -g together` (six pictures, see T-062).
 

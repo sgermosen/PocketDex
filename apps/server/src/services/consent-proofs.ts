@@ -9,8 +9,12 @@ import type { Lookup } from '../lib/crypto.ts';
 import { newId } from '../lib/ids.ts';
 import { normalEmail } from './accounts.ts';
 
-/** Our proposal until a lawyer has answered L17 in docs/COMPLIANCE.md. With 0 no line is written, and all others go tonight. */
-export const PROOF_DAYS: number = 3 * 365;
+/**
+ * Our proposal until a lawyer has answered L17 in docs/COMPLIANCE.md. With 0 no line is written, and all others go tonight:
+ * then the sentences about it go as well, see docs/legal/README.md, section 3.
+ */
+export const PROOF_YEARS: number = 3;
+const PROOF_DAYS = PROOF_YEARS * 365;
 
 export interface ConsentProof {
   /** The text, as in /consent/<version> on our website. */

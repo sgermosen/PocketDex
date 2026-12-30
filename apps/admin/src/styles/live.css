@@ -120,6 +120,23 @@
   margin-top: 6px;
 }
 
+/* ---- versions of the app ---- */
+
+.version-row {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.version-row .setting-text {
+  flex-basis: 260px;
+}
+
+.version-fields {
+  display: grid;
+  grid-template-columns: repeat(2, 178px);
+  gap: 14px;
+}
+
 /* ---- resting creatures ---- */
 
 .add-resting {

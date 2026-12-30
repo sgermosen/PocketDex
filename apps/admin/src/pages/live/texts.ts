@@ -9,6 +9,7 @@ export const t = {
     shop: 'Shop',
     creatures: 'Creatures',
     numbers: 'Numbers and switches',
+    versions: 'Versions',
   } as const,
   version: (n: number): string => (n ? `Version ${n} is live` : 'Nothing has been changed so far'),
 
@@ -225,6 +226,26 @@ export const creatureTexts = {
   emptyText: 'All creatures of all globes are out and about.',
   back: 'Wake up',
   of: (home: string): string => `lives in ${home}`,
+} as const;
+
+export const versionTexts = {
+  title: 'Versions of the app',
+  text: 'Families keep an old app for a long time. Two numbers for each store say when it hears about a newer one. Everybody can read them.',
+  newest: 'Newest in the store',
+  oldest: 'Oldest that still saves',
+  example: '1.2.0',
+  form: 'Three numbers, such as 1.2.0',
+  above: 'Above the newest one',
+  nobody: 'No numbers yet: nobody hears about a newer app.',
+  unclear: 'With two right numbers, this line says what families notice of them.',
+  both: (newest: string, oldest: string): string =>
+    `Grown-ups with an app before ${newest} find a quiet line in their room. An app before ${oldest} plays on without our server, and says so.`,
+  onlyNewest: (newest: string): string => `Every app before ${newest} plays on without our server, and says so.`,
+  when: 'When to change them',
+  whenNewest:
+    'When everybody can get it there: no longer only testers, and in Google Play at 100 percent. Before that, families look for something that they cannot find.',
+  whenOldest:
+    'Rarely, and two weeks after that at the earliest. Nobody loses anything: what a family plays stays on its phone and arrives here after the update. But until then a new phone would not have it.',
 } as const;
 
 export const numberTexts = {

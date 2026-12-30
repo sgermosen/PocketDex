@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: taken
-since: 2026-12-29 23:03
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-047]
 files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new), docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile features/encounter test/meet && npm run e2e -- encounter
@@ -115,7 +113,7 @@ All four were the tests, and are repaired: the first one said hello on the globe
 languages, on small, phone and tablet: a new friend, a face that does not fit, a grumble, the little walk, *Later*, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. The meeting waits while
 somebody walks on (`StandStill.tsx`), and G24 is written into the documents.
 
-**Second pair of eyes** (30 December, 10:45 to 15:20 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, as somebody who touches everything twice, with the left hand and big buttons, on 320 x 568, closed
+**Second pair of eyes** (30 December, 10:45 to 16:00 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, as somebody who touches everything twice, with the left hand and big buttons, on 320 x 568, closed
 and opened again at the worst moments, without a network, without steps, over the quiet hours and midnight, with a camera that loses its way, with a model that does not come. Found and repaired:
 - [x] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
 - [x] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
@@ -130,6 +128,12 @@ and opened again at the worst moments, without a network, without steps, over th
 - [x] **"How does it feel?", and the Mist hides the face.** With the 3D picture a streak of it stood in front of the eyes for seconds. The welcome had seen it for its first friend, here it was the same for all others
 - [x] Whoever listens to the reader of the phone: an iPhone never said the name, a pause did not wait for a sentence, and nobody was told that the card has come
 - [x] The treats between five charms were 141 points too high on a real phone and pushed the charms down, a browser does not do that: a list that moves sideways grows by itself (`flexGrow` of `ScrollView`). Found by `unlikeOnAPhone` (T-271), the test with large letters asks it now
+
+**Repaired beside it:** in the quiet hours and after a full day the globe offered *15 more minutes*, a child fetched a grown-up for it, and then the rules refused (`features/globe/Edges.tsx`, held by `e2e/globe.spec.ts`).
+
+**Checked with the finished code** (14:49 to 16:00 UTC): all 29 tests of `e2e/encounter.spec.ts`, the camera that loses its way (`e2e/room.spec.ts`), ears only (`e2e/everybody.spec.ts`), 182 unit tests of the meeting, the globe and the welcome. The steps of `npm run check`
+one by one: types, lint, recipes, content and backlog are green, and so are 7620 of 7622 unit tests. One is red because T-233 is just writing the guide for artists anew, the other one (`tools/test/turn.test.ts`) needed more than its five seconds on the busy machine and is green
+alone.
 
 **The last pictures of the real apps are older than two repairs** (Android 08:13 UTC, iPhone 05:27): there the face in the Mist is white, and of the eyes only a thin line is left. The browser shows the same as soon as one takes both out again: the thin line was
 black behind the picture (`stage/look/Seal.tsx`, 12:43), the white was the veil (`stage/effects/veil.ts`, 14:22). With both of them the sleepy eyes are there in every picture, also with `quality('low')`. To be seen once more in the real apps:

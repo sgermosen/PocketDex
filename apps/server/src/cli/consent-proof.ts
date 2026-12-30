@@ -4,7 +4,7 @@
  */
 import brand from '../../../../brand.json' with { type: 'json' };
 import { utcDay } from '../lib/clock.ts';
-import { PROOF_DAYS } from '../services/consent-proofs.ts';
+import { PROOF_YEARS } from '../services/consent-proofs.ts';
 import type { KnownYes } from '../services/consents.ts';
 import type { CliCommand } from './command.ts';
 import { withServer } from './command.ts';
@@ -27,7 +27,7 @@ export const consentProof: CliCommand = {
     if (yeses.length) say(`${yeses.map(line).join('\n')}\n\nDays are in UTC. The texts: ${brand.website}/consent/DATE`);
     else
       say(
-        `Nothing is known. Nobody with this address has said yes for a child, the address was never confirmed, or it is more than ${PROOF_DAYS / 365} years ago`,
+        `Nothing is known. Nobody with this address has said yes for a child, the address was never confirmed, or it is more than ${PROOF_YEARS} years ago`,
       );
     return 0;
   },

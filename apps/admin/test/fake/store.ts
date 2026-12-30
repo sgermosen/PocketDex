@@ -66,6 +66,7 @@ function firstLive(now: number): LiveConfig {
         to: now + 9 * DAY,
       },
     ],
+    apps: { ios: { newest: '1.2.0', oldest: '1.0.0' } },
     flags: { sellShortcuts: true },
   };
 }

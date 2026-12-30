@@ -5,7 +5,7 @@
 import { DAY, HOUR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
-import { PROOF_DAYS, proofsOf } from '../../src/services/consent-proofs.ts';
+import { PROOF_YEARS, proofsOf } from '../../src/services/consent-proofs.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { confirmAddress } from '../friends/support.ts';
 import { forget, restoredCopy } from '../support/backup.ts';
@@ -109,6 +109,21 @@ describe('the proof of a yes', () => {
     ]);
   });
 
+  it.each([
+    ['en', 'For 3 years we also keep the proof of a yes for a child: which text, the two days, and a code in place of'],
+    ['es', 'Además guardamos durante 3 años la prueba de un sí para un menor: qué texto, los dos días y un código en'],
+  ])('stands in the last letter, and only when there is one: %s', async (locale, words) => {
+    const lastLetter = async (kids: number): Promise<string> => {
+      const parent = await reader({ locale });
+      for (let kid = 0; kid < kids; kid++) await world.kid(parent);
+      await leaves(parent);
+      await world.settled();
+      return world.mails.findLast((mail) => mail.to === parent.email)!.text.replace(/\s+/g, ' ');
+    };
+    expect(await lastLetter(1)).toContain(words);
+    expect(await lastLetter(0)).not.toMatch(/proof|prueba/);
+  });
+
   it('stays when a family has not played for a year', async () => {
     const parent = await reader();
     const at = world.clock.now();
@@ -202,8 +217,8 @@ describe('the proof of a yes', () => {
     const parent = await reader();
     const kid = await world.kid(parent);
     await remove(parent, kid);
-    expect(PROOF_DAYS).toBe(3 * 365);
-    world.clock.advance(PROOF_DAYS * DAY - 1);
+    expect(PROOF_YEARS).toBe(3);
+    world.clock.advance(PROOF_YEARS * 365 * DAY - 1);
     await removeOld(world.services.base);
     expect(await proofs(parent)).toHaveLength(1);
     world.clock.advance(1);

@@ -121,6 +121,36 @@ async function messagesAndShop(browser, options) {
   await visitor.stop();
 }
 
+/** One number can make thousands of phones stop saving. So the page says what it means, and nobody publishes it without a question. */
+async function appVersions(browser, options) {
+  const visitor = await Visitor.start(browser, { ...options, role: 'editor' });
+  const { page } = visitor;
+  await visitor.open('live/versions');
+  await visitor.sees('No numbers yet: nobody hears about a newer app.');
+  const [newest, oldest] = ['Newest in the store', 'Oldest that still saves'].map((name) =>
+    page.getByLabel(`${name}: iPhone and iPad`),
+  );
+  await oldest.fill('1.3');
+  await visitor.sees('Three numbers, such as 1.2.0');
+  await oldest.fill('1.3.0');
+  await visitor.sees('Above the newest one');
+  await visitor.picture('live-versions-wrong');
+  await visitor.inspect();
+  await newest.fill('1.3.0');
+  await visitor.sees('Every app before 1.3.0 plays on without our server, and says so.');
+
+  await page.getByRole('button', { name: 'Review and publish' }).click();
+  await visitor.sees(/Is the new one in both stores for two weeks\?/);
+  await visitor.picture('live-versions-review');
+  await visitor.inspect();
+  const publishButton = inDialog(page).getByRole('button', { name: /^Publish/ });
+  assert.equal(await publishButton.isDisabled(), true);
+  await page.getByLabel(/I have read this/).check();
+  await publishButton.click();
+  await visitor.sees(/^Version \d+ is live\.$/);
+  await visitor.stop();
+}
+
 async function team(browser, options) {
   const visitor = await Visitor.start(browser, { ...options, role: 'owner' });
   const { page } = visitor;
@@ -204,4 +234,4 @@ async function contentBrowser(browser, options) {
   await visitor.stop();
 }
 
-module.exports = { flows: { newFestival, publish, messagesAndShop, team, contentBrowser } };
+module.exports = { flows: { newFestival, publish, messagesAndShop, appVersions, team, contentBrowser } };

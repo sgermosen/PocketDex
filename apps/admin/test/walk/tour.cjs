@@ -34,6 +34,7 @@ const STOPS = [
   { name: 'live-shop', hash: 'live/shop', full: true },
   { name: 'live-creatures', hash: 'live/creatures' },
   { name: 'live-numbers', hash: 'live/numbers', full: true },
+  { name: 'live-versions', hash: 'live/versions' },
   { name: 'content', hash: 'content' },
   { name: 'content-creature', hash: 'content', first: link('.row-link'), full: true },
   { name: 'content-globes', hash: 'content/globes' },

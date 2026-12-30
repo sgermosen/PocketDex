@@ -2,6 +2,7 @@
 import { PASSWORD_LENGTH } from '@game/core';
 import brand from '../../../../brand.json' with { type: 'json' };
 import { LEAVE_HOURS } from '../services/accounts.ts';
+import { PROOF_YEARS } from '../services/consent-proofs.ts';
 import { CONSENT_LINK_DAYS } from '../services/consents.ts';
 import { GRACE_DAYS } from '../services/farewell.ts';
 
@@ -97,7 +98,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       wrong: `Please use at least ${min} characters.`,
     },
     consent: {
-      title: 'Your yes',
+      title: 'Your decision',
       from: {
         you: {
           title: 'You said yes for {nickname}',
@@ -149,7 +150,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       },
       sure: {
         title: 'Delete your account?',
-        text: `This goes away: your profile, your Brumigos, your album, your friends and this email address.\n\nIs there no other grown-up in your family? Then the profiles of the children go along. Otherwise the others keep everything, as long as one of them has confirmed the email address.\n\nReceipts of purchases stay, because the tax law wants it. They no longer lead to you.\n\nWe do it in ${GRACE_DAYS} days. Until then you can change your mind.`,
+        text: `This goes away: your profile, your Brumigos, your album, your friends and this email address.\n\nIs there no other grown-up in your family? Then the profiles of the children go along. Otherwise the others keep everything, as long as one of them has confirmed the email address.\n\nReceipts of purchases stay, because the tax law wants it. They no longer lead to you. If you said yes for a child, the proof of it stays for ${PROOF_YEARS} years, with a code instead of your address.\n\nWe do it in ${GRACE_DAYS} days. Until then you can change your mind.`,
         keep: 'Keep my account',
         erase: 'Delete my account',
       },
@@ -201,7 +202,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       wrong: `Usa al menos ${min} caracteres.`,
     },
     consent: {
-      title: 'Tu sí',
+      title: 'Tu decisión',
       from: {
         you: {
           title: 'Dijiste que sí para {nickname}',
@@ -253,7 +254,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       },
       sure: {
         title: '¿Borrar tu cuenta?',
-        text: `Esto se va: tu perfil, tus Brumigos, tu álbum, tus amistades y esta dirección de correo.\n\n¿No hay otro adulto en tu familia? Entonces se van también los perfiles de los menores. Si lo hay, los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.\n\nLos recibos de compras se quedan, porque lo pide la ley fiscal. Ya no llevan a ti.\n\nLo hacemos dentro de ${GRACE_DAYS} días. Hasta entonces puedes cambiar de idea.`,
+        text: `Esto se va: tu perfil, tus Brumigos, tu álbum, tus amistades y esta dirección de correo.\n\n¿No hay otro adulto en tu familia? Entonces se van también los perfiles de los menores. Si lo hay, los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.\n\nLos recibos de compras se quedan, porque lo pide la ley fiscal. Ya no llevan a ti. Si dijiste que sí para un menor, la prueba se queda ${PROOF_YEARS} años, con un código en lugar de tu dirección.\n\nLo hacemos dentro de ${GRACE_DAYS} días. Hasta entonces puedes cambiar de idea.`,
         keep: 'Conservar mi cuenta',
         erase: 'Borrar mi cuenta',
       },

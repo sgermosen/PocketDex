@@ -12,7 +12,7 @@ import type { Accounts } from './accounts.ts';
 import { normalEmail } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { ConsentProof } from './consent-proofs.ts';
-import { keepProof, PROOF_DAYS, proofsOf } from './consent-proofs.ts';
+import { keepProof, PROOF_YEARS, proofsOf } from './consent-proofs.ts';
 import { CONSENT_VERSIONS } from './consent-versions.ts';
 import { each } from './farewell.ts';
 import type { Reader } from './letters.ts';
@@ -177,7 +177,7 @@ export class Consents {
 
   /** Each yes `c` that is ending leaves a line, whoever may hear of it now. The first one of `values` is $2. */
   private async prove(t: Tx, which: string, values: readonly unknown[]): Promise<void> {
-    if (PROOF_DAYS === 0) return;
+    if (PROOF_YEARS === 0) return;
     const { clock, lookup } = this.base;
     const yeses = await t.query<{ id: string; version: string; at: number; own: boolean }>(
       `SELECT g.id, c.version, c.at, c.given_by IS NOT NULL AS own FROM ${YES_AND_GROWN_UPS}

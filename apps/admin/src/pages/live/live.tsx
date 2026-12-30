@@ -19,6 +19,7 @@ import { Numbers } from './numbers.tsx';
 import { ReviewDialog } from './review.tsx';
 import { Shop } from './shop.tsx';
 import { t } from './texts.ts';
+import { Versions } from './versions.tsx';
 
 export type Edit = (change: (old: LiveConfig) => LiveConfig) => void;
 export interface PartProps {
@@ -70,6 +71,7 @@ export default function LivePage() {
           {tab === 'shop' && <Shop {...props} />}
           {tab === 'creatures' && <RestingCreatures {...props} canEdit={canEdit} />}
           {tab === 'numbers' && <Numbers {...props} canEdit={canEdit} />}
+          {tab === 'versions' && <Versions {...props} />}
         </fieldset>
       </Tabs>
     </WithDraftBar>

@@ -1,6 +1,6 @@
 /** Reading and changing a LiveConfig. Every function returns a new object; the original is never touched. */
 import { sameData } from '@game/content';
-import type { EventDef, LiveConfig, RawContent } from '@game/core';
+import type { AppVersions, DevicePlatform, EventDef, LiveConfig, RawContent } from '@game/core';
 
 export { contentWithDraft, festivalsOf, offersOf, sameData } from '@game/content';
 
@@ -31,6 +31,12 @@ export const dropFestival = (live: LiveConfig, id: string, raw: RawContent): Liv
   events: dropById(live.events, id),
   disabledEvents: byId(raw.events, id) ? live.disabledEvents : live.disabledEvents.filter((x) => x !== id),
 });
+
+/** An app without any number is not mentioned at all. */
+export function putVersions(live: LiveConfig, platform: DevicePlatform, versions: AppVersions): LiveConfig {
+  const { [platform]: _, ...others } = live.apps;
+  return { ...live, apps: versions.newest || versions.oldest ? { ...others, [platform]: versions } : others };
+}
 
 // ---------------------------------------------------------------- somebody else has published
 

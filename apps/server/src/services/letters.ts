@@ -4,6 +4,7 @@ import type { PauseReason } from '@game/core';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../adapters.ts';
 import { mailDay, mailLanguage } from '../mail/texts.ts';
+import { PROOF_YEARS } from './consent-proofs.ts';
 
 export interface Reader {
   to: string;
@@ -95,9 +96,10 @@ export const leavingMail = letter<{ deleteAfter: number }>({
 /**
  * The day has come and nothing is left. `family`: the last grown-up has left. `othersStay`: somebody plays on for sure.
  * Neither of them when two leave together and this one goes first, or when we may still forget the other one.
+ * `proofs`: this is the last letter to this address, so it also says what we still know of it.
  */
-export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
-  en: ({ family, othersStay }) => ({
+export const goneMail = letter<{ family: boolean; othersStay: boolean; proofs: boolean }>({
+  en: ({ family, othersStay, proofs }) => ({
     subject: family ? 'Everything is deleted' : 'Your access is deleted',
     body: [
       ...(family
@@ -105,10 +107,15 @@ export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
         : ['We have deleted your own access today: your profile, your creatures, your album and this address.']),
       ...(othersStay ? ['The others in your family keep everything.'] : []),
       'The encrypted safety copies forget it within 14 days. Bills stay as long as the tax law wants, without any link to you.',
+      ...(proofs
+        ? [
+            `For ${PROOF_YEARS} years we also keep the proof of a yes for a child: which text, the two days, and a code in place of this address.`,
+          ]
+        : []),
       'You are welcome at any time.',
     ],
   }),
-  es: ({ family, othersStay }) => ({
+  es: ({ family, othersStay, proofs }) => ({
     subject: family ? 'Todo está borrado' : 'Tu acceso está borrado',
     body: [
       ...(family
@@ -116,6 +123,11 @@ export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
         : ['Hoy borramos tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.']),
       ...(othersStay ? ['Las demás personas de tu familia lo conservan todo.'] : []),
       'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo.',
+      ...(proofs
+        ? [
+            `Además guardamos durante ${PROOF_YEARS} años la prueba de un sí para un menor: qué texto, los dos días y un código en lugar de esta dirección.`,
+          ]
+        : []),
       'Puedes volver cuando quieras.',
     ],
   }),

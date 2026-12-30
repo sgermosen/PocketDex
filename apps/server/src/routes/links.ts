@@ -65,7 +65,7 @@ body { margin: 0; padding: 24px 16px; background: var(--page); color: var(--ink)
 main { max-width: 440px; margin: 8vh auto 0; padding: 28px; border-radius: 22px; background: var(--card); overflow-wrap: break-word }
 @media (max-width: 360px) { body { padding: 10px } main { margin-top: 0; padding: 22px 18px } }
 .game { margin: 0; color: var(--soft); font-weight: bold }
-h1 { margin: 4px 0 16px; font-size: 26px; line-height: 1.25 }
+h1 { margin: 4px 0 16px; font-size: 26px; line-height: 1.25; text-wrap: balance }
 h1:focus { outline: 0 }
 #text { margin: 0; white-space: pre-line }
 #more { margin: 14px 0 0 }
@@ -73,7 +73,7 @@ h1:focus { outline: 0 }
 a { display: inline-block; padding: 9px 0; color: inherit; font-weight: bold; text-underline-offset: 3px }
 label { display: block; margin: 18px 0 6px; font-weight: bold }
 input { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit }
-button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; cursor: pointer }
+button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; text-wrap: balance; cursor: pointer; -webkit-user-select: none; user-select: none }
 #buttons { margin-top: 26px }
 #buttons:empty, #problem:empty { display: none }
 .waiting button { opacity: .5 }

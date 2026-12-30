@@ -1,8 +1,8 @@
 /**
- * Leaving. A family can go at any time and nothing personal stays behind, except the bills that the tax office wants
- * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind, whether it was
- * asked for in the app or with a link out of a letter; families who have not played for a year are asked first and then
- * deleted; an address that nobody confirms is forgotten.
+ * Leaving. A family can go at any time and nothing personal stays behind, except the proof of a yes for a child
+ * (consent-proofs.ts) and the bills that the tax office wants to see, which lose every link to the family. Deleting an
+ * account has 14 days to change one's mind, whether it was asked for in the app or with a link out of a letter; families
+ * who have not played for a year are asked first and then deleted; an address that nobody confirms is forgotten.
  */
 import { DAY } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
@@ -11,6 +11,7 @@ import { addDays, utcDay } from '../lib/clock.ts';
 import { deletionMail } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
+import { proofsOf } from './consent-proofs.ts';
 import type { Consents, Member } from './consents.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
@@ -287,7 +288,10 @@ export class Farewell {
       await this.sessions.endKidsBeside(t, [playerId]);
       await this.eraseMember(t, { playerId, familyId });
     }
-    if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: staying > 0 }));
+    if (reader) {
+      const proofs = (await proofsOf(t, this.base.lookup, reader.to)).length > 0;
+      await this.outbox.add(t, goneMail(reader, { family: last, othersStay: staying > 0, proofs }));
+    }
     return last ? 'families' : 'members';
   }
 
