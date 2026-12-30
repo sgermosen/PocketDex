@@ -6,7 +6,7 @@ import type { CommandOf } from '../commands.ts';
 import type { Grant } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
-import { boughtFlag } from '../flags.ts';
+import { boughtFlag, FREE_RIDE_FLAG } from '../flags.ts';
 import { COSMETIC_SLOTS } from '../ids.ts';
 
 /** Would this give anything that the player does not have yet? */
@@ -34,10 +34,14 @@ export function shopBuy(g: Engine, cmd: CommandOf<'shop.buy'>): void {
   g.emit({ type: 'bought', offer: offer.id, grants: offer.grants });
 }
 
-/** A paid order is always delivered, also when the offer has disappeared from the shelf in the meantime. */
+/**
+ * A paid order is delivered, also when the offer has disappeared from the shelf in the meantime. Only a look that is
+ * there already is not: two grown-ups can pay for the same one at the same moment, and the second money has to go back.
+ */
 export function sysPurchase(g: Engine, cmd: CommandOf<'sys.purchase'>): void {
   const offer = g.c.allOffersById.get(cmd.offer);
   need(offer, 'notFound', 'Unknown offer');
+  if (!offer.grants.some((x) => useful(g, x))) fail('lifetimeCap', 'Paid twice: it was there already');
   const key = boughtFlag(offer.id);
   g.s.flags[key] = (g.s.flags[key] ?? 0) + 1;
   g.grant(offer.grants, `store:${cmd.orderId}`, true);
@@ -53,7 +57,9 @@ export function sysRevoke(g: Engine, cmd: CommandOf<'sys.revoke'>): void {
   for (const x of cmd.grants) {
     switch (x.type) {
       case 'item': {
-        const qty = Math.min(s.bag[x.id] ?? 0, count(x.qty));
+        // nobody has paid for the free ride of the week
+        const free = s.flags[FREE_RIDE_FLAG] && g.c.itemById.get(x.id)?.effect.type === 'ride' ? 1 : 0;
+        const qty = Math.min((s.bag[x.id] ?? 0) - free, count(x.qty));
         if (qty > 0) g.take(x.id, qty);
         break;
       }
