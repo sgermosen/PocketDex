@@ -90,14 +90,13 @@ interface Friend {
   creature: Creature;
 }
 
-/** If they are more than fit, those come along who are closest to the player: buddy, team and favourites before all others. */
+/** Everybody comes along. If they are more than fit: buddy and team first, then the favourites, then those with the most love. */
 function closest(friends: Friend[], beside: ReadonlySet<string>): Friend[] {
   if (friends.length <= LIMIT.creatures) return friends;
-  const [own, favourite, others] = [2, 1, 0].map((n) => n * (maxLove() + 1));
-  const near = ({ oldUid, creature: c }: Friend): number =>
-    c.love + (beside.has(oldUid) ? own! : c.favourite ? favourite! : others!);
-  const byNear = (a: Friend, b: Friend): number => near(b) - near(a) || b.creature.level - a.creature.level;
-  const kept = new Set([...friends].sort(byNear).slice(0, LIMIT.creatures));
+  const rank = ({ oldUid, creature }: Friend): number => (beside.has(oldUid) ? 2 : creature.favourite ? 1 : 0);
+  const byLove = (a: Friend, b: Friend): number =>
+    rank(b) - rank(a) || b.creature.love - a.creature.love || b.creature.level - a.creature.level;
+  const kept = new Set([...friends].sort(byLove).slice(0, LIMIT.creatures));
   return friends.filter((f) => kept.has(f));
 }
 
