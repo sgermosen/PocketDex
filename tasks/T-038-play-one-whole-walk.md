@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 05:03
+by: 2026-12-29-a
 needs: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 files: [e2e/whole-walk.spec.ts (new), apps/mobile/src/features/*, packages/core/src/commands.ts, packages/core/src/state.ts, docs/UX_BLUEPRINT.md, docs/GAME_DESIGN.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
 verify: npm run e2e -- whole-walk
@@ -72,3 +74,6 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - On small phones the round button of the quest board lies on top of a creature that stands at the right edge of the globe
 - *"... moves into your garden"* (`ui/shell/Toasts.tsx`) covers the bookmarks of the album for a few seconds, if somebody opens it right after a friend has come along
 - The tab *Friends* was cut on the smallest phone in English. T-046 made the letters of tabs shrink (`ui/text/shrink.ts`): see whether every row of tabs uses it
+
+## Where it stands
+Just started.
