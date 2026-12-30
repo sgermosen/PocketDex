@@ -44,12 +44,15 @@ export function useStage(scene: StageScene | null, options: StageOptions = {}): 
   );
 }
 
+/** The globe of the family, on the screen or on the table: these are the streets around the home, and a picture can leave the phone. */
+const showsTheStreets = (): boolean =>
+  roomStore.getState().mode?.mode === 'tabletop' || director.store.getState().scene.kind === 'globe';
+
 export const stageApi: StageApi = {
   cue: director.cue,
   onTap: director.onTap,
   ready: director.ready,
-  // the globe on the table shows the streets around the home, and a picture can leave the phone
-  snapshot: async () => (roomStore.getState().mode?.mode === 'tabletop' ? null : takePicture()),
+  snapshot: async () => (showsTheStreets() ? null : takePicture()),
   forgetPicture,
 };
 export const useStageApi = (): StageApi => stageApi;
