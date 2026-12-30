@@ -65,10 +65,12 @@ export class Export {
     const hasAll = isVerified && (!session.suspended || !(await this.families.hasOtherGrownUp(db, session)));
     // they hang on the address alone: whoever has only typed it must not see what its owner once agreed to
     const ended = isVerified ? await proofsOf(db, this.base.lookup, account.email) : [];
-    const [dates] = await db.query<{ verified_at: number | null; verify_sent_at: number | null; terms_at: number }>(
-      'SELECT verified_at, verify_sent_at, terms_at FROM accounts WHERE player_id = $1',
-      [session.playerId],
-    );
+    const [dates] = await db.query<{
+      verified_at: number | null;
+      verify_sent_at: number | null;
+      terms_at: number;
+      asked_on: string | null;
+    }>('SELECT verified_at, verify_sent_at, terms_at, asked_on FROM accounts WHERE player_id = $1', [session.playerId]);
     const [family] = await db.query<{
       created_at: number;
       last_day: string;
@@ -112,6 +114,7 @@ export class Export {
         createdAt: iso(account.createdAt),
         locale: account.locale,
         deleteAfter: iso(account.deleteAfter),
+        lastLetterAboutAQuestion: dates.asked_on,
         endedConsents: ended.map(({ version, at, endedAt, own }) => ({
           version,
           at: iso(at),

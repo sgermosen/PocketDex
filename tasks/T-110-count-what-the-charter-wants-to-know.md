@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 15:47
 by: 2026-12-29-a
 needs: [T-086]
-files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
+files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts, apps/server/test/console/charter.test.ts (new), apps/server/test/console/played.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), apps/admin/test/tokens.test.ts, packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
 verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
 parts: []
 ---
@@ -61,9 +61,9 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 - The mode "sandbox" and invented families of `seed-demo` exist only outside of production; the page shows them like real ones
 
 ## Done when
-- [ ] Tests with a chosen clock: an outing of 100 m does not count, a forgotten one counts as ended without a campfire, the same sync twice counts once
-- [ ] Six families, two of them deleted in week 4: `weekSix.share` counts their metres of week 2 and nothing afterwards; with four families it is `null`
-- [ ] The old rows of `metrics_days` still open the page (zeros, no error)
+- [x] Tests with a chosen clock: an outing of 100 m does not count, a forgotten one counts as ended without a campfire, the same sync twice counts once
+- [x] Six families, two of them deleted in week 4: `weekSix.share` counts their metres of week 2 and nothing afterwards; with four families it is `null`
+- [x] The old rows of `metrics_days` still open the page (zeros, no error)
 - [ ] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
 - [ ] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green
 
@@ -71,8 +71,9 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.
 
 ## Where it stands
-**Plan** (16:10 UTC, 30 December), in this order: rule and contract in `core` · `023_charter_numbers.sql`, day book, job, `AdminNumbers.charter` · tests of the server · tiles and charts · documents · letters to T-106 and T-087.
-**Very next step:** write all of the first two at once, because the contract breaks the types of the console.
+**Works** (16:15 UTC, 30 December): the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql`, the day book, both jobs, `AdminNumbers.charter`; 19 tests in `test/console/charter.test.ts` and `numbers.test.ts` are green. The page is written and type-checks: first row `overview/charter.tsx`, three cards day by day `overview/outings.tsx`.
+**Missing:** nobody has looked at the page yet · tests of the page and of the border of 150 m in `core` · documents · letters to T-106 and T-087.
+**Very next step:** pictures of `#/overview` at 1440 and 390 points, light and dark, with enough and with too few families.
 
 **Decided, with the reason**
 - **`GREATEST` for the weeks, too** (families, walked, metres), as T-086 decided it for the days. A family of the Monday can leave in its week 4 while week 2 of the family of the Sunday is still open: a plain replacement would lose the metres of week 2. It stays harmless to run twice.

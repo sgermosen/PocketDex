@@ -10,7 +10,9 @@ import { lookAt } from './raster.ts';
  */
 export function inspect(assembly: Assembly, onWater: boolean): Problem[] {
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
-  return [...hidden(solid), ...floating(solid), ...pivots(assembly), ...ground(assembly, onWater)];
+  // what lies below somebody who hovers does not touch it
+  const together = assembly.pieces.filter((p) => !(assembly.look.life?.float && p.bone === 'ground'));
+  return [...hidden(solid), ...floating(together), ...pivots(assembly), ...ground(assembly, onWater)];
 }
 
 /** Parts that are swallowed by others from every side. */
@@ -49,9 +51,9 @@ function samplesOf(patch: Patch): Float32Array {
 }
 
 /** Parts that touch nothing. Surfaces are sampled into a grid of small cells; neighbours belong together. */
-function floating(solid: readonly Piece[]): Problem[] {
+function floating(pieces: readonly Piece[]): Problem[] {
   const cells = new Map<number, number>();
-  const group = solid.map((_, i) => i);
+  const group = pieces.map((_, i) => i);
   const root = (i: number): number => {
     let at = i;
     while (group[at] !== at) at = group[at];
@@ -59,7 +61,7 @@ function floating(solid: readonly Piece[]): Problem[] {
     return at;
   };
   const key = (x: number, y: number, z: number) => (x + 200) * 160000 + (y + 200) * 400 + z + 200;
-  const samples = solid.map((p) => samplesOf(p.patch));
+  const samples = pieces.map((p) => samplesOf(p.patch));
   samples.forEach((list, i) => {
     for (let s = 0; s < list.length; s += 3) {
       const [x, y, z] = [list[s], list[s + 1], list[s + 2]].map((v) => Math.floor(v / CELL));
@@ -77,10 +79,10 @@ function floating(solid: readonly Piece[]): Problem[] {
   });
   // the largest connected group is the toy, everything else has come off
   const size = new Map<number, number>();
-  solid.forEach((_, i) => size.set(root(i), (size.get(root(i)) ?? 0) + samples[i].length));
+  pieces.forEach((_, i) => size.set(root(i), (size.get(root(i)) ?? 0) + samples[i].length));
   const main = [...size].sort((a, b) => b[1] - a[1])[0]?.[0];
   const names = new Set<string>();
-  return solid.flatMap((piece, i) => {
+  return pieces.flatMap((piece, i) => {
     const name = nameOf(piece);
     if (root(i) === main || piece.loose || names.has(name)) return [];
     names.add(name);
@@ -125,7 +127,7 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
 /** Boats lie in the water, and its surface is their zero. */
 function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
   if (look.life?.float) return [];
-  const [place, highest] = onWater ? ['water', 0] : ['ground', 0.05];
+  const [place, highest] = onWater ? ['water', 0.01] : ['ground', 0.05];
   if (base > highest) {
     return [warning(`the model hovers ${base.toFixed(2)} above the ${place}: lower it, add feet or set life.float`)];
   }
