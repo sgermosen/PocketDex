@@ -30,6 +30,9 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
   Set one of them back for a moment: your first run has to find it
 
 - **Every screen as it opens agrees** on a usual phone with letters of 1, 1.15 and 1.3 and on a small one with 2, and so do the pages with every building block (`e2e/gallery.spec.ts`, since 10:13 UTC). Those were 9 points lower on a phone: a round button of 48 asked for a `height` under the smallest height of a toy (the guide, section 15, third exception)
+- **Friends, parcels, tables and questions were tried with every page inside of them** (lane "friends", 30 December, 10:12 to 10:26 UTC: about 60 states, on 320 points with letters of 2 and on 360 with 1). Two sentences came, both only with letters of 2, and both are right on a phone, so expect them:
+  *Somebody you know* on its ribbon has 130 points there, *Somebody* needs 140. A phone makes the letters smaller (`whole.native.ts`), the tool counts one more line: `standsOut` forgives the width of such words, not yet the height of what is around them. And `trades`: beside a face a browser moves a sentence
+  below it when its longest word has no room, a phone keeps it beside the face with smaller letters
 - Borders of half a point and rounded lines are no differences any more: a name drawn by lot (17 of 480) fitted here and not in the second layout. All 480 agree since 09:51 UTC
 
 ## Steps

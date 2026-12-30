@@ -8,8 +8,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | **Where the answers come from** | [DATA_MAP.md](DATA_MAP.md). If the form and the app disagree, stop and correct the wrong one |
 | **When again** | New data, library, permission, product or country. And once a year |
 
-**A form describes the build that you upload, not our plans.** Friends and gifts are in it since 30 December 2026. Trades are in it as soon as [T-063](../../tasks/T-063-build-trades-and-the-answers-of-the-grown-ups.md) and
-[T-081](../../tasks/T-081-let-friends-trade-with-a-yes-of-their-grown-ups.md) are done. If the build does not have something, leave it out.
+**A form describes the build that you upload, not our plans.** Friends, gifts and trades are in it since 30 December 2026. If the build does not have something, leave it out.
 
 ## 1. These answers are true only if
 

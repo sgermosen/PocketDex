@@ -83,7 +83,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 10:05 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete.
+2026-12-30, 10:45 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete.
 
 **Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (28 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
@@ -92,10 +92,11 @@ core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`,
 **Played with two and three phones** in the browser, against the real server of T-081, with the newest state (all seven tests of `e2e/trades.spec.ts` in parts, 09:33 to 10:10): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has
 begun and the grown-up of a child say no; two questions at once, one yes and one no; somebody leaves while a Brumigo is chosen; a level that gets lower; what has gone to sleep is one quiet line.
 **Tried as other people** (`everybody` with these two screens, 08:38 to 09:12): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
+**Laid out a second time as a real phone does it** (`unlikeOnAPhone`, 10:18 to 10:31): every state of the table, the list and the questions, on 320 points with letters of 2 and on 360 with usual ones, and the longest names. Nothing is wrong there; the one place that differs is explained in T-271.
 
-**Missing:** no child has played it yet. Nobody has seen these screens in the real apps: there the parade has only the page of a guest (`screen-trades`, `screen-approvals` in `apps/mobile/src/debug/parade-rooms.ts`). `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate), `core` (`friends`) and `i18n` were.
+**Missing:** no child has played it yet. Nobody has seen these screens in the real apps. Their pictures are ready to be taken since 10:31 (`apps/mobile/src/debug/parade-together.ts`, tried in the browser), but taking them pushes to GitHub, and this lane must not. `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate), `core` (`friends`) and `i18n` were.
 
-**Next step:** somebody else plays it, attacks it and says "done". When T-081 is done as well, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
+**Next step:** `npm run look -- phone -g together`, then `npm run look -- iphone -g together` (six pictures, see T-062). Then somebody else plays it, attacks it and says "done".
 
 **Decisions**
 - The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low
