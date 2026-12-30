@@ -261,10 +261,8 @@ test('a careful grown-up reads first, and comes back to the same place', async (
   await become(game, 'kid');
   await expect(beat(game, 4)).toBeVisible();
 
-  await game.do((g) => {
-    g.run({ type: 'starter.choose', speciesId: 'plumpo' });
-    g.nav.reset('welcome');
-  });
+  await game.do((g) => g.run({ type: 'starter.choose', speciesId: 'plumpo' }));
+  await game.reopen();
   await expect(part(game, 'door-lets-go')).toBeVisible({ timeout: 15_000 });
   await part(game, 'door-read').click();
   await game.at('legal');
@@ -294,10 +292,13 @@ test('the light wakes up for every hand', async ({ game }) => {
 
   // a small child does not aim: the dark beside the lantern makes sparks as well
   await asleep();
-  const [left, right, top, bottom] = [box.x + 24, box.x + box.width - 24, box.y + 24, box.y + box.height - 24];
-  await mouse.click(left, top);
-  await mouse.click(right, top);
-  await mouse.click(left, bottom);
+  const [right, bottom] = [box.width - 24, box.height - 24];
+  for (const position of [
+    { x: 24, y: 24 },
+    { x: right, y: 24 },
+    { x: 24, y: bottom },
+  ])
+    await part(game, 'wake').click({ position });
   await expect(part(game, 'welcome-next')).toBeVisible();
 
   // a screen reader activates it, without any finger on it. One time is enough

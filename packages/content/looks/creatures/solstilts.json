@@ -286,7 +286,7 @@
     }
   ],
   "face": {
-    "on": "body", "skin": "#ffd873", "x": 0.048, "y": 1.45, "gap": 0.345,
+    "on": "body", "skin": "#ffde89", "x": 0.048, "y": 1.45, "gap": 0.345,
     "eye": {
       "kind": "round", "size": 0.25, "odd": 0.02, "dome": 0.13, "ink": "k", "glow": "#ff7a2e",
       "shape": { "brow": true }
@@ -296,7 +296,7 @@
   },
   "faces": [
     {
-      "on": "body", "skin": "#ffd873", "x": 0.22, "y": 1.44, "eyes": 1,
+      "on": "body", "skin": "#ffde89", "x": 0.22, "y": 1.44, "eyes": 1,
       "eye": { "kind": "sleepy", "size": 0.235, "ink": "k", "glow": "#ff7a2e" }, "mouth": false, "blush": false
     }
   ],

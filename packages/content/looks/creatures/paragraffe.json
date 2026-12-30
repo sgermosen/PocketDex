@@ -229,7 +229,7 @@
       "shape": { "look": [-0.05, 0.35], "lid": 0.34 }
     },
     "mouth": "flat", "happy": "smile", "sad": "frown", "mouthY": -0.305, "mouthSize": 0.125, "blush": "#f0935c",
-    "blushX": 0.29, "blushY": -0.12, "blushSize": 0.08
+    "blushX": 0.29, "blushY": -0.12, "blushSize": 0.08, "skin": "#f8d98f"
   },
   "pose": { "head": [1, 0, -4] }
 }

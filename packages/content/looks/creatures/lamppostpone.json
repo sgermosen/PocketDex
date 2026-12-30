@@ -194,7 +194,7 @@
       "kind": "sleepy", "size": 0.36, "ink": "k", "glow": "#ff9a3c",
       "shape": { "look": [-0.16, 0.06], "tilt": 0.06, "lid": 0.27, "arch": 0.34, "bag": false, "worry": true }
     },
-    "skin": "#f6cf7e", "mouth": "smirk", "happy": "open", "sad": "wobble", "mouthX": -0.05, "mouthY": -0.28,
+    "skin": "#fddb98", "mouth": "smirk", "happy": "open", "sad": "wobble", "mouthX": -0.05, "mouthY": -0.28,
     "mouthSize": 0.125, "blush": "#ff8f5c", "blushX": 0.2, "blushY": -0.2, "blushSize": 0.06
   },
   "pose": { "head": [0, 0, -3] },

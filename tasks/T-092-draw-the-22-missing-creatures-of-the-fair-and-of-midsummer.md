@@ -140,6 +140,6 @@ Two artists drew them. Then somebody who had not seen how looked at every card, 
 - The studio has no floor, so no picture shows what dips into the ground while it moves. A flat `lathe` of radius 1.1 at height 0 on the bone `ground`, only in a trial, shows it at once.
 - `wag` grows threefold in `wave` and `sway` throws a part far out with every jump: hands, tails and hems move with `flap`. `pose` `root` does nothing in the factory.
 - A flat or round front that looks up mirrors the lamp in both eyes. Nod the head a few degrees forwards or turn it, and take the sticker from `idle`, before you change the colour of the eyes.
-- The shade around closed eyes is made from `face` `skin`: choose it lighter than the body and look at `asleep` and `happy`.
+- The shade around closed eyes and the lids are made from `face` `skin`, and without it from the colour of the body: then closed eyes look bruised or tearful. A little lighter than the body is right (nine of these 22 have it now); much lighter, and `sad` and `grumpy` get white lids.
 - A `ball` with two values in `sq` looks square from the front. A round, flat head is a `lathe` with `"rot": [90, 0, 0]`, and its `bands` become rings on the back.
 - `stripes` with a `slant` over 2 leave one end of a tube unpainted: ropes of sweets and beads are made with `bands`.
