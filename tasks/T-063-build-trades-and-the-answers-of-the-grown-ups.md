@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:07
 by: 2026-12-29-a
 needs: [T-021, T-064, T-081]
-files: [apps/mobile/src/features/trades/* (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/trade.ts, packages/i18n/src/es/trade.ts, packages/i18n/src/en/approvals.ts (new), packages/i18n/src/es/approvals.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/core/src/creature.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/features/trades.test.ts (new), e2e/support/family.ts, e2e/support/tremble.ts (new), e2e/trades.spec.ts (new), apps/mobile/src/nav/Screens.tsx]
+files: [apps/mobile/src/features/trades/* (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/trade.ts, packages/i18n/src/es/trade.ts, packages/i18n/src/en/approvals.ts (new), packages/i18n/src/es/approvals.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/core/src/creature.ts, packages/core/src/rules/system.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/features/trades.test.ts (new), e2e/support/family.ts, e2e/support/tremble.ts (new), e2e/trades.spec.ts (new), apps/mobile/src/nav/Screens.tsx]
 verify: npx vitest run --project mobile features/trades && npm run e2e -- trades
 parts: [screens/trades, screens/approvals, texts/trade]
 ---
