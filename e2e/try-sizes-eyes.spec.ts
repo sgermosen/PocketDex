@@ -111,11 +111,12 @@ test('eyes rest.', async ({ game }) => {
 
 /** Everything that can be pressed, and what it opens, to its end, and unfolded while it is open. */
 const PARTS = 6;
-for (let part = 0; part < PARTS; part++)
-  test(`eyes press ${part + 1}.`, async ({ game }) => {
+const LEFT: ScreenId[][] = [['friends', 'coop', 'gifts'], ['placeGlobe', 'approvals', 'safety', 'pairPhone']];
+for (let part = 0; part < PARTS + 2; part++)
+  test(`eyes ${part < PARTS ? 'press' : 'left'} ${part + 1}.`, async ({ game }) => {
     test.setTimeout(1_500_000);
     mkdirSync(SHOTS, { recursive: true });
-    const mine = ALL_SCREENS.filter((id, i) => i % PARTS === part && id !== 'welcome' && id !== 'credits');
+    const mine = part >= PARTS ? LEFT[part - PARTS]! : ALL_SCREENS.filter((id, i) => i % PARTS === part && id !== 'welcome' && id !== 'credits');
     const how: How = part % 2 ? 'first' : 'none';
     const crawl = async (kind: How): Promise<Map<string, Thing[]>> => {
       const seen = new Map<string, Thing[]>();
@@ -168,6 +169,14 @@ for (let part = 0; part < PARTS; part++)
               g.setTime('2026-10-30T15:30');
               g.nav.reset('globe');
             });
+            for (let i = 0; i < 3; i++) {
+              const ask = game.page.getByTestId('dialog').filter({ visible: true });
+              if (!(await ask.count())) break;
+              const no = game.page.getByTestId('dialog-no').filter({ visible: true });
+              const yes = game.page.getByTestId('dialog-yes').filter({ visible: true });
+              await ((await no.count()) ? no : yes).first().click({ timeout: 4_000 });
+              await game.page.waitForTimeout(600);
+            }
             await enterAgain(game, place);
             const one = front(game)
               .locator(`[data-testid="${name}"], [aria-label="${name.replaceAll('"', '\\"')}"]`)
@@ -186,7 +195,7 @@ for (let part = 0; part < PARTS; part++)
             }
             if (await toTheEnd()) await look(`${place} > ${name} > end`);
           } catch (error) {
-            console.log(`SKIP ${kind} ${place} > ${name}: ${String(error).split('\n')[0]!.slice(0, 160)}`);
+            console.log(`SKIP ${kind} ${place} > ${name}: ${String(error).replace(/\s+/g, ' ').slice(0, 700)}`);
             await game.page.setViewportSize(SIZES.phone);
           }
         }

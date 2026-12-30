@@ -193,6 +193,43 @@ test('a screen that slept while the phone was unfolded wakes up in the new size'
   expect(wrong).toEqual([]);
 });
 
+test('a card deep inside of a page gets longer after a touch, and the page around it hears of it', async ({ game }) => {
+  test.setTimeout(240_000);
+  const seen: Thing[][] = [];
+  for (const silent of [false, true]) {
+    if (silent) await loseSizes(game);
+    await game.open(openAs({ size: 'tablet' }));
+    await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+    await everywhere(game, ['familyStore'], async () => {
+      await game.do((g) => {
+        const { net } = g.services;
+        const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
+        const orders = Array.from({ length: 12 }, (_, i) => ({
+          id: `o${i}`,
+          offerId: g.stores.game.getState().content.offers[i % 4]!.id,
+          forPlayerId: 'p1',
+          provider: 'apple',
+          status: 'granted',
+          createdAt: g.now() - i * 864e5,
+        }));
+        net.call = ((route: string, ...rest: unknown[]) =>
+          route === 'GET /v1/shop/orders' ? Promise.resolve(orders) : real(route, ...rest)) as never;
+        g.nav.reset('globe');
+        g.nav.push('familyStore');
+      });
+      await expect(game.page.getByTestId('store-order')).toHaveCount(3);
+      await game.settled();
+      // only the list of receipts draws itself anew: nobody else knows that somebody wants to see all of them
+      await game.control('Show all').tap();
+      await expect(game.page.getByTestId('store-order')).toHaveCount(12);
+      await game.settled(1_600);
+      seen.push(await thingsOn(game));
+      await game.page.screenshot({ path: join(SHOTS, `receipts${silent ? '' : '.told'}.png`) });
+    });
+  }
+  expect(unlike(seen[0]!, seen[1]!)).toEqual([]);
+});
+
 test('whoever opens a screen never sees something grow from nothing to its size', async ({ game }) => {
   await game.open({ size: 'phone' });
   /** How wide these things are in every picture since the screen was opened. `inside` says where in the first one the second one lies. */

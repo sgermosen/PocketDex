@@ -123,8 +123,8 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       pointerEvents={shown ? 'box-none' : 'none'}
       aria-hidden={!front}
       onAccessibilityEscape={nav.back}
-      onTouchEnd={askAgainSoon}
-      onTouchCancel={askAgainSoon}
+      onTouchEnd={undefined}
+      onTouchCancel={undefined}
       testID={`${tray ? 'tray' : 'screen'}-${id}`}
     >
       <Activity mode={asleep ? 'hidden' : 'visible'}>
