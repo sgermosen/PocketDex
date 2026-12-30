@@ -72,8 +72,8 @@ export function Root() {
   const visit = useStore(director.store, (state) => state.visit);
   const covered = useStore(director.store, (state) => state.covered);
   const open = useStore(director.store, (state) => state.phase === 'open');
-  // the two sets with the most in them show what the phone can do
-  useMeter(open && !covered && (scene.kind === 'globe' || scene.kind === 'garden'), undisturbed);
+  // the two sets with the most in them show what the phone can do. That one is much too slow shows in the attic already
+  useMeter(open && !covered, scene.kind === 'globe' || scene.kind === 'garden', undisturbed);
   const camera = useRef<ViroNode>(null);
   const [fov, setFov] = useState(cameraNow.fov);
 

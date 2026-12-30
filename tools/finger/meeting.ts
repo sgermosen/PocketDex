@@ -58,7 +58,9 @@ export async function comfort(player: Player, end: string, pictures = true): Pro
     const id = now.id!;
     if (id === end) return;
     if (id === 'ribbon-glass') {
-      const pane = await player.still(id);
+      // a slow phone shows the pane for a while after the last line was drawn
+      const pane = await player.stillThere(id);
+      if (!pane) continue;
       const seal = sealIn(pane.label ?? '') ?? player.stuck(`nobody knows the shape of "${pane.label}"`);
       await look('ribbon');
       await player.hand.draw(RIBBON_MS, onGlass(seal, pane, player.phone.density));

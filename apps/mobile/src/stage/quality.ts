@@ -39,20 +39,31 @@ const SAMPLE = 150;
 /** Milliseconds per frame. Phones with a faster screen simply stay below. */
 const TOO_SLOW = 24;
 const EASY = 17.5;
+/** Seconds for one frame. This is no picture that moves any more, and nobody needs 150 of them to know it. One alone is a hiccup. */
+const CRAWLS = 0.2;
+const IN_A_ROW = 8;
 
 /**
  * Give it the time of every frame. It answers once with a better level, or null when the level fits. The slowest tenth decides,
  * because a child sees the stutter and not the average. undisturbed = false while models or the map arrive: every phone is slow then,
- * so these frames do not count, and the next ones only after a new warm-up.
+ * so these frames do not count, and the next ones only after a new warm-up. full = false in a set with little in it: that says nothing
+ * about the globe, unless the phone crawls already here.
  */
 export function createMeter(level: QualityLevel) {
   let frames = 0;
+  let crawling = 0;
   let sample: number[] = [];
   let done = false;
   return {
-    push(dt: number, undisturbed = true): QualityLevel | null | undefined {
+    push(dt: number, undisturbed = true, full = true): QualityLevel | null | undefined {
+      if (done) return undefined;
+      crawling = undisturbed && dt >= CRAWLS ? crawling + 1 : 0;
+      if (crawling === IN_A_ROW) {
+        done = true;
+        return level === 'low' ? null : 'low';
+      }
       if (!undisturbed) frames = 0;
-      if (done || !undisturbed || ++frames <= WARM_UP || dt > 0.5) return undefined;
+      if (!full || !undisturbed || ++frames <= WARM_UP || dt > 0.5) return undefined;
       sample.push(dt * 1000);
       if (sample.length < SAMPLE) return undefined;
       done = true;

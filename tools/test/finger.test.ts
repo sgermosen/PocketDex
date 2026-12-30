@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SealId } from '@game/core';
@@ -7,12 +8,14 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { lullaby } from '../../apps/mobile/src/games/models/lullaby.ts';
 import { AccelerationSteps } from '../../apps/mobile/src/services/shared/step-meter.ts';
+import type { Phone } from '../finger/body.ts';
 import { toyOn } from '../finger/games.ts';
 import { order } from '../finger/hand.ts';
 import { STEP_MS, swing } from '../finger/legs.ts';
-import { onGlass, sealIn } from '../finger/meeting.ts';
+import { comfort, onGlass, sealIn } from '../finger/meeting.ts';
 import { busiest, wakingPlace } from '../finger/phone.ts';
 import { metres } from '../finger/play.ts';
+import { Player } from '../finger/player.ts';
 import type { Thing } from '../finger/reading.ts';
 import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from '../finger/reading.ts';
 
@@ -149,6 +152,35 @@ describe('the fingers', () => {
     expect([...ids].filter((id) => !app(id))).toEqual([]);
   });
 });
+
+it('goes on when the ribbon is finished and a slow phone still shows its pane', async () => {
+  const t = createTranslator('en');
+  const pane = thing({
+    id: 'ribbon-glass',
+    label: t('encounter.ribbon.glass', { shape: t('common.ribbon.wave') }),
+    at: [0, 0, 300, 300],
+  });
+  const end = thing({ id: 'first-page' });
+  // it is there, it holds still, and after the line it is there once more in an old picture. Then come the true colours, and the page
+  const looks = [[pane], [pane], [pane], [pane], [], [end]];
+  let [look, lines] = [0, 0];
+  const phone = { app: 'the game', density: 1, patience: 3_000 } as Phone;
+  const player = new Player(
+    phone,
+    mkdtempSync(join(tmpdir(), 'finger-')),
+    {
+      looks: { count: 0, ms: 0 },
+      look: async () => [{ app: phone.app, system: false, things: looks[Math.min(look++, looks.length - 1)]! }],
+      draw: async () => void lines++,
+      end: () => {},
+    },
+    { steps: () => 0, walk: () => {}, stand: async () => {}, end: () => {} },
+  );
+  await comfort(player, 'first-page', false);
+  expect(lines).toBe(1);
+  // whatever has to come is still missed
+  await expect(player.still('meeting-go-on')).rejects.toThrow('there is no meeting-go-on');
+}, 15_000);
 
 describe('the legs', () => {
   it('are counted by the app as they are walked', () => {
