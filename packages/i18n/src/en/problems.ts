@@ -29,7 +29,7 @@ export const problems = {
   /** Never a fact about somebody: anybody can type any address. */
   emailTaken: 'This address cannot be used. Perhaps it already has an account.',
   weakPassword: 'That password is too easy to guess. Take a longer one, without anything from your address.',
-  emailUnverified: 'Confirm your email address first. The link is in the letter that we sent you.',
+  emailUnverified: 'Confirm your email address first. The link is in the letter that we sent\u00a0you.',
   token: 'This link does not work any more. You can ask for a new one.',
 
   /** Codes of a family. Friend codes never get old and have their own words. */

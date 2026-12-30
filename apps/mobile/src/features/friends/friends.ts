@@ -9,7 +9,7 @@ import { plain } from '../../ui/text/legal.ts';
 import { problemText } from '../../ui/text/problem.ts';
 
 export interface Table {
-  /** They ask, and a grown-up over there has agreed already. */
+  /** They ask, and a grown-up over there has agreed already. Whoever came first stays first: a new question must not push another one away from under a finger. */
   asking: FriendInfo[];
   /** This player has said yes, and the own grown-up decides. */
   waiting: FriendInfo[];
@@ -28,7 +28,7 @@ const PLACES = {
 export function sorted(friends: readonly FriendInfo[], t: Pick<Translator, 'nickname' | 'locale'>): Table {
   const table: Table = { asking: [], waiting: [], asked: [], close: [] };
   for (const friend of friends) if (!friend.family) table[PLACES[friend.status]].push(friend);
-  for (const group of Object.values(table) as FriendInfo[][])
+  for (const group of [table.waiting, table.asked, table.close])
     group.sort((a, b) => t.nickname(a.nickname).localeCompare(t.nickname(b.nickname), t.locale));
   return table;
 }

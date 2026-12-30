@@ -1,13 +1,13 @@
 ---
 document: privacy-for-children
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Lo que sabemos de ti
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/privacy-for-children.md) · [Para personas adultas](privacy-notice.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/privacy-for-children.md) · [Para personas adultas](privacy-notice.md)
 
 Ocho dibujos, ocho frases. Wick las lee en voz alta. Para mirar en familia.
 

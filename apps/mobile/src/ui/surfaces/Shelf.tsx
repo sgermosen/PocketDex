@@ -68,8 +68,9 @@ export function Shelf<T>({
   useEffect(() => {
     if (room <= 0) return;
     if (place !== null) list.current?.scrollToOffset({ offset: place, animated: opened.current && !calm });
-    if (!opened.current) latest.current(place ?? 0);
-    else if (place !== null && Math.abs(place - now.current) > MORE) setMoving(true);
+    if (opened.current && place !== null && Math.abs(place - now.current) > MORE) setMoving(true);
+    // also when a phone was turned or unfolded: then there is more, or nothing more
+    latest.current(opened.current ? now.current : (place ?? 0));
     opened.current = true;
   }, [place, room, calm]);
   useEffect(() => {

@@ -87,6 +87,11 @@ describe('the table of the friends', () => {
     expect(spanish).not.toEqual(friends.map(({ nickname }) => es.nickname(nickname)));
   });
 
+  it('leaves questions in the order in which they came, so that none slides away from under a finger', () => {
+    const asks = ['Merry Lantern', 'Brave Pancake'].map((name) => info(name, { status: 'incoming' }));
+    expect(names(sorted(asks, en).asking)).toEqual(['Merry Lantern', 'Brave Pancake']);
+  });
+
   it('has three seats side by side on every phone, more on a tablet, and two with big letters', () => {
     expect([288, 358, 560].map((width) => seatsIn(width, 1))).toEqual([3, 3, 5]);
     expect(seatsIn(288, 1.4)).toBe(2);
