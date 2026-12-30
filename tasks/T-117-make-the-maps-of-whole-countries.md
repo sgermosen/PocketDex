@@ -82,6 +82,7 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - A and C with unit tests, B also through `npm run cli` against a pretended map service that was busy at first.
 - **Seen with real containers** on GitHub, on Intel and on ARM (run 52677653497 of _Containers_, and after every push since): the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
 - `check.sh` and `setup.sh` were tried with a stand-in for docker (`tools/test/maps-alarm.test.ts`), not yet on a real production machine.
+- **Nobody has seen yet:** the real map service (`wiktorn/overpass-api`) with a real extract. In the rehearsal a small program with one street in every square stands in for it. If it stops while reading, the reason is in `logs maps`.
 
 **The very next step: step 10, by whoever has a machine without families, with Docker and this repository.** These are the lines. The addresses of Geofabrik are from memory and need one look.
 

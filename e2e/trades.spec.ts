@@ -1,5 +1,5 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
-import type { TradeInfo } from '@game/core';
+import type { OfferedCreature, TradeInfo } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -243,4 +243,39 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await expect(mum.page.getByTestId(/^said-no-/)).toBeVisible();
   await expect.poll(async () => (await moved(kid)).length).toBe(1);
   expect(await kid.do((g) => g.services.net.call('GET /v1/friends', {}))).toEqual([]);
+});
+
+test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({
+  game,
+}) => {
+  await game.open();
+  await signUp(game);
+  const me = (await game.state()).session.playerId!;
+  const offer: OfferedCreature = {
+    uid: 'c1',
+    speciesId: 'soxolo',
+    level: 3,
+    prismatic: false,
+    size: 'normal',
+    metRealm: 'cozy-hollow',
+  };
+  const asleep: TradeInfo = {
+    id: 'asleep',
+    from: { playerId: me, nickname: 'Brave Lantern', offer, confirmed: false },
+    to: { playerId: 'somebody', nickname: 'Kind Kite', offer: null, confirmed: false },
+    status: 'expired',
+    createdAt: Date.now(),
+    expiresAt: Date.now(),
+  };
+  // a week does not pass in a test, so this one answer is made up
+  await game.page.route(/\/v1\/trades$/, (route) => route.fulfill({ json: [asleep] }));
+  await openTrades(game);
+  await expect(at(game, 'over-asleep')).toContainText('The trade has gone to sleep. Nobody has lost anything.');
+  await expect(at(game, 'begin')).toBeVisible();
+  await game.picture('asleep', ALL);
+
+  await game.do((g) => g.run({ type: 'safety.update', patch: { trading: 'off' } }, { parent: true }));
+  await expect(at(game, 'trades')).toContainText('Trading is switched off. A grown-up can change it in the rules.');
+  await expect(at(game, 'begin')).toHaveCount(0);
+  await game.picture('switched-off', ALL);
 });

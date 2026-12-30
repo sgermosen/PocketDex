@@ -1,10 +1,10 @@
 /** What the second pair of eyes tried: sessions that end while somebody uses them, stolen ones, and the same moment twice. */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Passwords } from '../../src/lib/passwords.ts';
-import { duringChange } from '../support/during.ts';
 import type { Answer } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, use } from '../support/staff.ts';
+import { untilOthersWait, whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import type { Change } from './support.ts';
@@ -79,7 +79,7 @@ describe('a session that an owner is just ending', () => {
     const mia = await colleague(world, 'viewer');
     const otp = await waitingApp(mia);
     const answers: Array<Answer<unknown>> = [];
-    await duringChange(
+    await whileChanging(
       world.db,
       [
         `WITH ended AS (DELETE FROM staff_sessions WHERE staff_id = $1)
@@ -90,6 +90,7 @@ describe('a session that an owner is just ending', () => {
         const next = mia.phone.call('POST /admin/api/password', { body: { current: mia.password, next: NEXT } });
         answers.push(...(await Promise.all([next, link(mia, otp, mia.password)])));
       },
+      2,
     );
     expect(answers).toEqual([expect.objectContaining(over), expect.objectContaining(over)]);
     expect((await wayIn(mia)).done).toEqual(['login', 'password.changed', 'otp.linked']);
@@ -231,11 +232,11 @@ describe('leaving in the moment of a change', () => {
     const halfWay = new Promise<void>((resolve) => {
       reached = resolve;
     });
-    const lines = vi.spyOn(audit, 'write').mockImplementationOnce(async (...line) => {
+    const lines = vi.spyOn(audit, 'write').mockImplementationOnce(async (t, ...line) => {
       // the session is gone, and nothing says so yet. Now the owner comes, holds the person, and wants the session
       reached();
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      await write(...line);
+      await untilOthersWait(world.db, t);
+      await write(t, ...line);
     });
     const leaving = mia.phone.call('POST /admin/api/logout');
     await halfWay;

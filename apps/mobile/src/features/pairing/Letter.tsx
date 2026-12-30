@@ -5,6 +5,7 @@ import { watchForeground } from '../../state/foreground.ts';
 import { useSession } from '../../state/index.ts';
 import { Button, feel, problemText, toast, useText } from '../../ui/index.ts';
 import { Leaf, Note } from './parts.tsx';
+import { wayBack } from './way-back.ts';
 
 /**
  * Nobody can say yes for a child before we know that the letters arrive. The link opens in the browser, so the app asks whenever somebody comes
@@ -31,6 +32,7 @@ export function Letter() {
   }, []);
   useEffect(() => {
     if (!inFront) return;
+    wayBack.wait();
     const quietly = (): void => void look().catch(() => undefined);
     // the link may have been opened long ago, on another phone
     quietly();

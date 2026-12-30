@@ -15,6 +15,7 @@ import { Letter } from './Letter.tsx';
 import type { Guest } from './pairing.ts';
 import { childrenOf, freeChairs, pairStep, phonesOf } from './pairing.ts';
 import { Leaf, Note, useRoomFor, wayToPhones } from './parts.tsx';
+import { wayBack } from './way-back.ts';
 
 /** The phone of the grown-up. It asks the same question as the other phone, and shows a code for the answer. */
 export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
@@ -192,7 +193,11 @@ function NeedsAccount({ expired }: { expired: boolean }) {
           icon="tab-family"
           size="big"
           wide
-          onPress={() => (expired ? nav.push('account') : nav.push('account', { step: 'register' }))}
+          onPress={() => {
+            if (expired) return nav.push('account');
+            wayBack.wait();
+            nav.push('account', { step: 'register' });
+          }}
           testID="pairing-account"
         />
       }
