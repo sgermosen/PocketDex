@@ -30,6 +30,7 @@ import { astray } from '../stage/camera/seen.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
+import { mapWork } from '../stage/globe/MapLayer.tsx';
 import { stageApi } from '../stage/hooks.ts';
 import { upperEdge } from '../stage/look/upper-edge.ts';
 import { loop } from '../stage/loop.ts';
@@ -347,6 +348,8 @@ export const controls = {
     /** When the last piece had arrived, on the clock of the stage. */
     let since: number | null = null;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
+      // the map grows by one slice in every picture: where one takes a minute (the simulator of an iPhone), it grows between them as well
+      mapWork.step(10);
       const ready = director.ready();
       const { absent, covered, engine } = director.store.getState();
       if (ready && (whole === false || absent || covered)) return true;

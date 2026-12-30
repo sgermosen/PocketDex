@@ -251,6 +251,10 @@ here, new answers in both store forms, and a yes of the owner.**
 
 **Never:** microphone, reading photos, contacts, location in the background, Bluetooth, advertising number, health data of the phone, exact alarms.
 
+**Not needed:** `HIGH_SAMPLING_RATE_SENSORS`. Android wants it from apps that hear a sensor more than 200 times a second
+([Android](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview), read on 30 December 2026). Our own module `motion` hears the pushes of the ground 25 times a
+second and how the phone is held 20 times. The numbers stay in the memory of the phone; only the count of the steps goes on.
+
 ### 5.4 Libraries that want more than we do
 
 Read in the installed packages. [`app.config.ts`](../apps/mobile/app.config.ts) and its plug-in `quiet-libraries.ts` switch everything in this table off since 24 December.
