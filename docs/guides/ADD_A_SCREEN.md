@@ -419,7 +419,9 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 - What only listens to gestures gets `{...doubleTap(act)}`: the double tap of a screen reader, which each phone tells in its own way. It never gets `pointerEvents="none"`, because then the finger that reads the screen of an Android phone does not find it: lay it below whatever takes the touch.
 - Something important changes by itself: one text gets `<Words accessibilityLiveRegion="polite">`, everything else stands in `<Live says={text}>`, `how="assertive"` where only the newest counts (a number that somebody makes larger). Both phones say it, and a test refuses every other way.
   What the screen brings along is not said, what comes later is. Put `<Live>` around whatever has a `key` or comes and goes, with `says={null}` while there is nothing. Something that nobody can see: `tellListener(text)` in the handler, never with words that a live text says as well. `toast`, `Note`, `Speaker` and `TextField` do it by themselves.
-- Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`.
+  Words that are there already but have to wait for their turn: `<Speaker silent>` or `<Live silent>`.
+- Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`. When another `Page` comes on the same screen they begin at its title again, and at the title of every question (`ask`), so never announce a title yourself.
+- What goes on by itself after a while waits longer for `useListens()`: somebody hears our voice or the one of the phone, and neither is cut off.
 - Never colour alone, never sound alone. A child who cannot read finishes every flow: picture first, then the word.
 - Children touch everything twice. `<FirstMoments />` catches the second touch on whatever has just come up; a new button on the same page must not come to lie where the old one was.
 

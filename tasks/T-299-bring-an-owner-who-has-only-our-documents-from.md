@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 14:18
 by: 2026-12-30-a
 needs: []
-files: [README.md, infra/setup.sh, infra/deploy.sh, infra/production.env.example, infra/compose.production.yml, infra/test.sh, infra/README.md, docs/DEPLOYMENT.md, docs/store/REVIEW_NOTES.md, docs/store/README.md, tools/release/play-upload.mjs, tools/test/play-upload.test.ts, .github/workflows/release.yml, apps/mobile/eas.json]
-verify: node tools/tasks.mjs check && npx vitest run --project tools play-upload documents
+files: [README.md, infra/setup.sh, infra/deploy.sh, infra/production.env.example, infra/test.sh, infra/test-production.sh (new), infra/compose.base.yml, infra/compose.staging.yml, .github/workflows/containers.yml, infra/README.md, docs/DEPLOYMENT.md, docs/store/REVIEW_NOTES.md, docs/store/README.md, tools/release/play-upload.mjs, tools/release/ios-rights.sh (new), tools/test/ios-rights.test.ts (new), tools/test/play-upload.test.ts, .github/workflows/release.yml, apps/mobile/eas.json, tasks/T-119-settle-what-only-the-owner-can-settle.md, .env.example]
+verify: node tools/tasks.mjs check && npx vitest run --project tools play-upload documents first-start ios-rights
 parts: []
 ---
 
@@ -62,8 +62,88 @@ something was ready although it was not. An owner who stumbles here loses days, 
 Part A is done since 30 December, 13:55 UTC. `tools/test/first-start.test.ts` plays `setup.sh production` and `deploy.sh` with stand-ins for Docker, `play-upload.test.ts` a Google that takes only drafts, `promises.test.ts` counts the products in the notes for the testers.
 In `eas.json` the number is a sentence now: whoever forgets to replace it is stopped by `app.config.ts` before the build. Part B, 20 loses the place of `GOOGLE_CERT_SHA256` in `production.env.example`; the same words still stand in `.env.example`.
 
-**Part B has begun (30 December, 14:20 UTC)** in the files that are free: `docs/DEPLOYMENT.md` (T-112 adds its tables there at the same time), `infra/test.sh`, `release.yml`, `docs/store/`. `infra/README.md`, `infra/compose.production.yml` and `.env.example` belong to T-106 until it is done:
-what goes there (steps 8, 16, 17, 18) stands in this file, ready to paste.
+**Part B, 30 December, 14:35 UTC: everything is built that could be built without two files of T-106** (`infra/README.md`, `.env.example`). What belongs into them stands below, ready to paste.
+- **Step 8** needed no paste: the server's `build` moved from `compose.base.yml` to `compose.staging.yml`, so production has nothing to build. `build: !reset null` in `x-server` does nothing in Compose 2.40 (tried).
+- **Step 19:** `infra/test-production.sh`, called by `infra/test.sh`: `setup.sh` names what is missing, a version that does not exist stops the start, first start, `check.sh` misses models and maps, a new version, one that cannot change the database, one that does not start. Meanwhile somebody asks all the time.
+- **Step 20:** `release.yml` archives without a signature and signs on the way out (`IOS_SIGNING` = `archive` is the old way). `tools/release/ios-rights.sh` gives the archive its entitlements back and looks for them again in the finished `.ipa` before anything is uploaded. The rehearsal does both halves that need no account.
+  **Not seen on a Mac yet:** look at the step *The archive remembers …* in the next rehearsal.
+- **Steps 7, 9 to 15, 21** are in `docs/DEPLOYMENT.md`, `docs/store/README.md`, `release.yml` and T-119. The first families are 6.5 and not 4a: they need production, and an owner reads from above to below. Prices of machines, mail and alarm: *ask for an offer*, because none of these pages opened here.
+- **Step 18** was tried on 30 December with a real `sshd`: the line of today in `infra/README.md` does **not** work with `rrsync`, whose paths begin at its own folder.
+
+**The very next step:** when T-106 is done, paste (five minutes), run `verify`, then somebody who did not write it follows `docs/DEPLOYMENT.md` on a fresh clone.
+
+## Ready to paste, as soon as T-106 is done
+**1. `infra/README.md`, table of the files, instead of the line `test.sh`, `test-maps.sh`:**
+
+~~~~md
+| `test.sh`, `test-production.sh`, `test-maps.sh` | The whole life of a server with invented data, the first start of production with a new and two broken versions, and the way of the maps. Need only Docker and Node |
+~~~~
+
+**2. `infra/README.md`, "Commands for every day", behind "Write to a parent again …":**
+
+~~~~md
+| Delete a family that asks for it | No command. Open `https://play.example.com/link/leave`, type the address of its account, and the parent decides in the letter. [The whole answer](../docs/legal/SAFETY_CONCEPT.md#a-parent-wants-to-delete) |
+~~~~
+
+**3. `infra/README.md`, "New version, and the way back", at the end of the paragraph "First the server, then the app in the stores …":**
+
+~~~~md
+Before the app: a higher `version` and the frozen ids, [DEPLOYMENT.md, way A](../docs/DEPLOYMENT.md#way-a-github), step 3.
+~~~~
+
+**4. `infra/README.md`, "Backups and restore", instead of the block with the crontab of the second machine.** The sentence above it stays:
+
+~~~~md
+Once, on the second machine: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/copy && cat ~/.ssh/copy.pub`. Once, on the server, as root:
+
+```bash
+apt install rsync
+useradd --create-home --shell /bin/sh copy && install -d -m 700 -o copy -g copy /home/copy/.ssh
+nano /home/copy/.ssh/authorized_keys        # one line. This key opens this one folder, only for reading:
+# restrict,command="rrsync -ro /srv/mirabrilla/infra/backups/production" ssh-ed25519 AAAA... (the line that you have just seen)
+```
+
+Then on the second machine. The path is only `/`, because the key sees nothing else:
+
+```bash
+rsync -a -e 'ssh -i ~/.ssh/copy' copy@play.example.com:/ /backup/        # by hand the first time: it asks whether you know this machine
+crontab -e
+```
+
+```cron
+40 * * * * rsync -a --ignore-existing -e 'ssh -i ~/.ssh/copy' copy@play.example.com:/ /backup/ && find /backup -name 'mirabrilla-*' -mtime +14 -delete
+```
+
+**Look on the next day** whether there are new files: nobody tells you when there are none.
+~~~~
+
+**5. `infra/README.md`, at the end of "Keys", before "## Alarms":**
+
+~~~~md
+### What ends, and when
+
+Into your calendar on the day on which you make it, and once more a month before.
+
+| What | When | And then |
+| --- | --- | --- |
+| Apple's membership | Every year. It renews by itself only with _Auto-renew_, and only in some countries ([Apple](https://developer.apple.com/support/renewal/)) | Nobody can load the app any more. Who has it goes on |
+| Agreement for paid apps | With each new version of it, and after a gap in the membership ([Apple](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements)) | Nobody can buy until the Account Holder accepts it |
+| A build in TestFlight | After 90 days ([Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview)) | Test families need a new one |
+| Target API level at Google | Every year in August. Level 36 since 31 August 2026, 37 from August 2027 ([Google](https://developer.android.com/google/play/requirements/target-sdk), [2027](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)) | Google takes no new version |
+| Token with which the server fetches its image | On the day that you chose when you made it. A public package needs none | `deploy.sh` says "denied", the old version goes on |
+| Domain | Every year, at your registrar: let it renew by itself | Everything stands still, and somebody else may buy the name |
+| Restore drill | Every three months, by a different person | You do not know whether you have backups |
+| Maps | Every half year | New streets are missing |
+| List of eclipses | End of 2030, `packages/core/src/eclipses.ts` | Walks go on under a covered sun |
+
+The certificate of the website renews by itself, and `check.sh` calls when it does not.
+~~~~
+
+**6. `.env.example`, the line above `#GOOGLE_CERT_SHA256`:**
+
+~~~~bash
+# SHA-256 of the app signing key: docs/DEPLOYMENT.md, section 3.3, line 5. Several (upload key, test builds) are separated by commas.
+~~~~
 
 ## What the pages say
 Looked up on 30 December 2026. *Page* was read. *Excerpt* is an official page that only a search engine showed us (`support.google.com`, `developers.google.com`): open it once before you repeat it. *Reported* is said by developers.
@@ -82,6 +162,7 @@ Looked up on 30 December 2026. *Page* was read. *Excerpt* is an official page th
 | 16 | Google: API 36 since 31 August 2026 (we build for 36), API 37 from August 2027 | Page: [target API](https://developer.android.com/google/play/requirements/target-sdk), [2027](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) |
 | 15 | Google's share: the 15 % are not automatic, an *Account Group* has to be made and its terms accepted. Since 30 June 2026 in the EEA, the UK and the US 10 % on the first million a year, and 5 % more when Google takes the payment | Excerpt: [15 %](https://support.google.com/googleplay/android-developer/answer/10632485). Page: [2026](https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play) |
 | 20 | Archiving with automatic signing on a new machine | Reported: [no device](https://github.com/apohor/rivolt/pull/781), [new certificates](https://github.com/nasa9084/kanaria/pull/4), [an engineer of Apple, 2024](https://developer.apple.com/forums/thread/763225), [the way out](https://github.com/sarbloc/ardaas-app/pull/145) |
+| 15, 20 | Read by the builder of part B: [fee at Apple](https://developer.apple.com/support/enrollment/), [fees at Google](https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play), [versions only go up](https://developer.apple.com/library/archive/technotes/tn2420/_index.html) (page of 2017). Three projects sign the archive ad hoc and look into the `.ipa`, none shows an upload that worked: [1](https://github.com/marmot-protocol/whitenoise-ios/pull/1453), [2](https://github.com/Nicolapps/let-it-go/pull/5), [3](https://github.com/alexberardi/jarvis-node-mobile/pull/225) | As it says |
 | Dates | 27 January 2027: the form for the precise location. April 2027: new games need three pictures from a foldable device. August 2027: games have to fit large screens, "Tier 3" | Page: [location](https://developer.android.com/distribute/play-policies), [foldables](https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play) |
 
 **Seen from outside** (2026-12-29-a, T-173, 14:30 UTC), because you have both files in your hands:

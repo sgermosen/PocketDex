@@ -87,4 +87,11 @@ In most families the child gets the old phone. Everything was built and looked a
 Measure on the cheap phone how many seconds pass from "Start our walk" until seams and grass are there, and whether walking stutters meanwhile.
 
 ## Where it stands
-Just started.
+Steps 1 to 9 and 11 are built. Step 10 needs a person with three phones: that is T-315 now, and lines V16 and V17 of the sheet are its way.
+
+- **Map (3, 4):** `mapOf(quality)` hands 60,000 / 110,000 / 150,000 triangles and `viewM` to the builder, a new level plans again. `globeMapSteps` in `packages/globe` yields between small pieces, `drawMap` in the world store runs them in slices of 8 ms
+- **Level (5, 6, 7):** `createCare`, `recallLevel`, `settleLevel` and `onLowPower`; `viewOf(quality)` is all that the engine hears. Smooth edges change only with the next view, react-viro cannot do it otherwise
+- **Who is there (11):** `stage/actors/arrivals.ts` and `useStandIn`. Used by `OnStage` for every showcase with `instead`, by `useModelMissing` (meeting, first meeting, story) and by the garden. Tests that hold the models back: `e2e/slow-phone.spec.ts`
+- **Numbers (1, 2, 8, 9):** ARCHITECTURE 5 and 9, `stage/speed.ts`, the page `speed` of the gallery, `.github/scripts/package-size.sh`
+
+Look at this first: nothing here was seen on a real phone.

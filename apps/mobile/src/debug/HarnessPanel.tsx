@@ -168,6 +168,13 @@ export function HarnessPanel() {
           <Chip label="Grown-up: yes" onPress={() => controls.grownUp('yes')} />
           <Chip label="Grown-up: ask" onPress={() => controls.grownUp('ask')} />
           <Chip label="No quiet hours" onPress={() => controls.sandbox(true)} />
+          <Chip
+            label="Speed"
+            onPress={() => {
+              setOpen(false);
+              controls.nav.push('gallery', { page: 'speed' });
+            }}
+          />
         </Group>
       </ScrollView>
     </View>

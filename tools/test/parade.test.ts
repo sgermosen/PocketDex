@@ -46,11 +46,16 @@ const ps = `#!/bin/sh
 [ -f "$PHONE/on" ] && echo "/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window"
 echo "node tools/parade.mjs"
 `;
+/** Like the real one it lets nobody else have its phone as long as the computer knows it, and that is until somebody has heard of its end. */
 const emulator = `#!/bin/sh
 cd "$PHONE"
 echo "emulator $*" >> asked
+if [ -f lock ] && kill -0 "$(cat lock)" 2> /dev/null; then echo "this phone is taken"; exit 1; fi
+if [ -f stumbles ]; then rm stumbles; echo "no room for a phone"; exit 1; fi
+echo $$ > lock
 echo $(($(cat life) + 1)) > life
 touch on
+while [ -f on ]; do sleep 0.05; done
 `;
 const tool = (path: string, text: string): void => {
   writeFileSync(path, text);
@@ -134,6 +139,7 @@ function parade(...lives: string[]) {
       ANDROID_HOME: join(phone, 'sdk'),
       PARADE_SHOTS: join(phone, 'shots'),
       PARADE_LIST_MS: '1',
+      PARADE_APPEARS_S: '1',
       PHONE: phone,
     },
   });
@@ -163,6 +169,18 @@ describe('an emulator that ends in the middle of the parade', () => {
       'install',
       'shell am start -n com.example.mirabrilla/.MainActivity -a android.intent.action.VIEW -d mirabrilla://parade/coop',
     ]);
+  });
+
+  it('is started once more when it ends before it is awake, and its own words are kept', () => {
+    writeFileSync(join(phone, 'stumbles'), '');
+    const { status, said, asked } = parade(
+      says('begins garden coop', 'photo garden 3 s'),
+      says('begins garden coop', 'photo coop 5 s', 'ends'),
+    );
+    expect(said.at(-1)).toBe('✓ coop (5 s)');
+    expect(status).toBe(0);
+    expect(asked.filter((one) => one.startsWith('emulator '))).toHaveLength(2);
+    expect(readFileSync(join(phone, 'shots', 'emulator.txt'), 'utf8')).toBe('no room for a phone\n');
   });
 
   it('leaves out a scene in which it ends every time, and says so', () => {

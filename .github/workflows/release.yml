@@ -20,6 +20,7 @@
 # Two ways to sign the iPhone app. No account has tried either of them yet: whoever sends the first one writes here which one worked, and when.
 #   IOS_SIGNING is not set    archived without a signature, which every rehearsal does. Signed only on the way out, with the certificate that Apple keeps
 #   IOS_SIGNING = archive     Xcode signs the archive, too. Reported: it wants a registered iPhone and makes a new certificate in every run
+# Reported: https://developer.apple.com/forums/thread/763225 (Apple), https://github.com/Nicolapps/let-it-go/pull/5, https://github.com/marmot-protocol/whitenoise-ios/pull/1453
 name: Release to test tracks
 on:
   workflow_dispatch:

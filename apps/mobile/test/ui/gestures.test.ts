@@ -101,8 +101,19 @@ it('answers to the double tap of both readers: Android tells it in another way t
     .filter((file) => file !== 'ui/double-tap.ts')
     .filter((file) => /onAccessibilityTap|name: 'activate'/.test(readFileSync(resolve(SOURCE, file), 'utf8')));
   expect(halves, 'one of the two readers can do nothing there').toEqual([]);
-  for (const file of ['ui/surfaces/Sheet.tsx', 'ui/game/ThumbPad.tsx', 'features/photo/Window.tsx'])
-    expect(readFileSync(resolve(SOURCE, file), 'utf8'), file).toContain('{...doubleTap(');
+});
+
+it('answers at all where a box says that it is a button or a switch: only a Pressable does that by itself', () => {
+  const deaf = globSync('**/*.tsx', { cwd: SOURCE }).filter((file) => {
+    // the ring is not there when a reader is on, see WAYS
+    if (file === 'features/match/ClosingRing.tsx') return false;
+    const code = readFileSync(resolve(SOURCE, file), 'utf8');
+    const boxes = [...code.matchAll(/accessibilityRole="(?:button|switch)"/g)].filter(({ index }) =>
+      /^(?:Animated\.)?View$/.test([...code.slice(0, index).matchAll(/<([A-Z][\w.]*)\s/g)].at(-1)?.[1] ?? ''),
+    );
+    return boxes.length > (code.match(/\{\.\.\.doubleTap\(/g)?.length ?? 0);
+  });
+  expect(deaf, 'give it {...doubleTap(act)}').toEqual([]);
 });
 
 for (const [file, { how, file: where, has }] of Object.entries(WAYS))
