@@ -148,7 +148,8 @@ test('a grown-up plays in Spanish, tries the other answers first and stays at ho
   await expect(game.text(/^Mira para otro lado/)).toBeVisible();
   await part(game, `feeling-${mood}`).click();
 
-  await expect(part(game, 'charm-table')).toBeVisible();
+  // the charms come one after the other, and whoever counts at once finds none
+  await expect(part(game, 'charm-table').getByRole('button').filter({ visible: true })).toHaveCount(3);
   for (const charm of ELEMENTS.filter((one) => charmEffect(one, element) === 'plain')) {
     if (!(await part(game, `charm-${charm}`).count())) continue;
     await part(game, `charm-${charm}`).click();

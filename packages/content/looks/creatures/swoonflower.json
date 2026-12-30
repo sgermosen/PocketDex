@@ -203,6 +203,7 @@
   "face": {
     "on": "disc", "x": -0.37, "y": 0.465, "roll": 22, "gap": 0.37, "wink": -1,
     "eye": { "kind": "dreamy", "size": 0.198, "ink": "k", "glow": "#8fd77a", "shape": { "brow": true } },
-    "mouth": "smirk", "mouthY": -0.137, "mouthSize": 0.112, "happy": "open", "sad": "frown", "blush": false
+    "mouth": "smirk", "mouthY": -0.137, "mouthSize": 0.112, "happy": "open", "sad": "frown", "blush": false,
+    "skin": "#fffaec"
   }
 }

@@ -176,7 +176,8 @@ export interface ApiRoutes {
   };
   /** uri is an otpauth:// address for an authenticator app. */
   'POST /admin/api/otp/setup': { reply: { secret: string; uri: string } };
-  'POST /admin/api/otp/confirm': { body: { otp: string }; reply: { recoveryCodes: string[] } };
+  /** `password`, the current one, when another app is linked already: a stolen session alone must not replace it. */
+  'POST /admin/api/otp/confirm': { body: { otp: string; password?: string }; reply: { recoveryCodes: string[] } };
   'GET /admin/api/metrics': { query: { days?: string }; reply: AdminMetrics };
   'GET /admin/api/players': { query: { query?: string; cursor?: string }; reply: Page<AdminPlayerRow> };
   'GET /admin/api/players/:id': { reply: AdminPlayerDetail };

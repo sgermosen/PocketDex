@@ -184,7 +184,7 @@
     "y": 0.59, "gap": 0.47,
     "eye": { "kind": "stern", "size": 0.222, "ink": "k", "glow": "#6fcdf2", "shape": { "brow": false } },
     "mouth": "flat", "happy": "smile", "sad": "frown", "mouthY": -0.135, "mouthSize": 0.12, "blush": "#e58a6a",
-    "blushX": 0.34, "blushY": -0.09, "skin": "#eda57c"
+    "blushX": 0.34, "blushY": -0.09, "skin": "#e9ba9a"
   },
   "pose": { "head": [0, 0, -3] }
 }

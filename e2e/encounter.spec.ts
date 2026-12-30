@@ -146,6 +146,8 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   // the rules know it at once: whoever closes the game now has this friend all the same
   await expect.poll(() => encounter(game)).toBeNull();
   await expect(part(game, 'encounter-name')).toBeVisible();
+  // its voice is the last thing before the end of this moment
+  await expect.poll(async () => (await game.do((g) => g.diary())).sounds).toContain('voice-happy');
   await stopTime(game);
   await game.picture('true-colours', { also: ['small', 'tablet'] });
   // whoever cannot wait touches the picture
@@ -402,9 +404,12 @@ test('somebody who is known already has a present instead of the question', asyn
   await game.picture('card-again', { also: ['small'] });
 });
 
-// one test for each: on a machine without a graphics card the scenery alone needs a minute
+// one test for each: on a machine without a graphics card every scenery takes its time
 test.describe('with the 3D picture', () => {
   test.setTimeout(160_000);
+  /** Everybody is there, the camera stands still, and somebody has begun to breathe. */
+  const complete = async (game: Game) =>
+    expect(await game.do((g) => g.stage(80_000, 1)), 'the scene should be there').toBe(true);
   const onStage = async (game: Game, until: Phase, who: Meeting = {}) => {
     await meetAt(game, until, who);
     await game.reopen({ stage: true });
@@ -412,15 +417,15 @@ test.describe('with the 3D picture', () => {
     await expect(part(game, until === 'ribbon' ? 'ribbon-glass' : 'charm-table')).toBeVisible({
       timeout: 60_000 * PATIENCE,
     });
-    await game.settled(4_000);
+    await complete(game);
   };
 
   test('the Mist, and the face in it', async ({ game }) => {
     await meet(game, { stage: true, stopped: true });
-    await game.settled(4_000);
+    await complete(game);
     await game.picture('stage-meet', { languages: ['en'] });
     await part(game, 'encounter-on').click();
-    await game.settled(4_000);
+    await complete(game);
     await game.picture('stage-feel', { languages: ['es'] });
   });
 
@@ -442,7 +447,7 @@ test.describe('with the 3D picture', () => {
     await onStage(game, 'ribbon');
     await drawRibbon(game, known('snoozle').seal);
     await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 * PATIENCE });
-    await game.settled(4_000);
+    await complete(game);
     await game.picture('stage-card');
   });
 });

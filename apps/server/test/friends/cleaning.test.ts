@@ -1,6 +1,6 @@
 /** What is over between families disappears after 90 days (docs/legal/DATA_MAP.md, part E). A friendship stays. */
 import { DAY } from '@game/core';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -58,6 +58,49 @@ it('a request that nobody has finished goes in silence, with its question', asyn
   await world.settled();
   expect(world.mails).toEqual([]);
   expect([await count('friendships'), await count('approvals')]).toEqual([0, 0]);
+});
+
+describe('every side has 90 days of its own', () => {
+  const later = async (days: number) => {
+    world.clock.advance(days * DAY + 1);
+    await clean();
+  };
+
+  it('so a fresh request does not go with an old one that nobody could see', async () => {
+    const [one, two] = [await family(world), await family(world)];
+    await ask(one.kid, two.kid);
+    await later(80);
+    await ask(two.kid, one.kid);
+    await later(10);
+    // the first child is asked again when it asks again, and the other one has not lost its place
+    expect(await seenBy(one.kid, two.kid)).toBeNull();
+    expect(await one.parent.ok('GET /v1/approvals')).toEqual([]);
+    expect(await seenBy(two.kid, one.kid)).toBe('waitingParent');
+    expect(await two.parent.ok('GET /v1/approvals')).toHaveLength(1);
+    await sign(world, two.kid);
+    expect(await seenBy(one.kid, two.kid)).toBe('incoming');
+    await accept(one.kid, two.kid);
+    await sign(world, one.kid);
+    expect(await seenBy(two.kid, one.kid)).toBe('friend');
+  });
+
+  it('from the last yes, and whoever asks again afterwards is asked again as well', async () => {
+    const [one, two] = [await family(world), await family(world)];
+    await ask(one.kid, two.kid);
+    await later(89);
+    await sign(world, one.kid);
+    await later(80);
+    expect((await accept(two.kid, one.kid)).body.status).toBe('waitingParent');
+    await later(10);
+    expect(await seenBy(one.kid, two.kid)).toBeNull();
+    expect(await seenBy(two.kid, one.kid)).toBe('waitingParent');
+    expect((await ask(one.kid, two.kid)).body.status).toBe('waitingParent');
+    expect(await one.parent.ok('GET /v1/approvals')).toHaveLength(1);
+    await sign(world, one.kid);
+    expect(await seenBy(one.kid, two.kid)).toBe('outgoing');
+    await sign(world, two.kid);
+    expect(await seenBy(one.kid, two.kid)).toBe('friend');
+  });
 });
 
 it('a question about somebody who has been deleted goes at the next cleaning', async () => {

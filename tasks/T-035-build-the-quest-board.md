@@ -96,12 +96,15 @@ Decisions, each with its reason:
   little under the finger. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the same without a touch. Wick says the good end, so that this can be heard as well.
 - **A second touch within 0.4 s belongs to the first.** A small or trembling finger touches twice, and *Collect* stands in the same place for the next quest: without this one trembling touch would take two presents, or change two cards.
 - **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
+- **Wick comes with his good end when the last card has become small,** not before: his bubble used to lie over the line that was still gliding into its place.
 - **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on. After a full card it is there for 1.9 s even if something else rings:
   with one more touch the card would be empty before anybody has seen it full.
 - **A button that is sewn on can be heard** (`sticker-press` after 0.5 s, `ui-success` for the third one). The sounds of the rewards themselves come from `reactions.ts`.
 - **`GoalPatch` and `GoalRow` have `ringing`** (glow, 0.8 s of swinging every 4 s, only the glow in calm mode), so that a festival (T-053) and a stage can ring in the same way.
 - **A refused claim or swap is a soft "no" without words.** It only happens when the board has changed under the finger, and then the new board is there already. The words of the rules say "today", which has no place here.
 - The title is `home.side.quests`, the very same word as on the button of the globe, not a second copy of it.
+- **Two texts of the content write their element as a name:** "Help 1 Cozy Brumigo", "Help 1 Play Brumigo", as a stage with the same goal says it. `test/ui/goal.test.ts` compares them in every language.
+- **The footer of every `Page` is as wide as what lies above it** (`ui/surfaces/Page.tsx`): on tablets the button card and *Collect* were 32 points narrower than the cards. This concerns every screen with a footer.
 - New cards turn over with `FlipInEasyX`, the others glide with `LinearTransition`: first use of layout animations in the app. They follow "reduce motion" of the phone by themselves.
 - **The mark on the globe** counted collected quests as well. Now each button counts the presents behind it: the board those of `walk` and `family`, the festival its own (`presentsIn` in `features/globe/now.ts`).
 - **Two tests of the globe failed now and then** ("from a sleeping globe", "walks from the sofa"), because by chance somebody stood within reach at the first step. `nobodyInReach` in `e2e/globe.spec.ts` lets those have been met already.

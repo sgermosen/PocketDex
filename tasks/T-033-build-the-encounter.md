@@ -99,6 +99,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - `:398`, with the 3D picture: after the ribbon `encounter-name` does not come within 30 seconds; the machines there draw 3D on the processor
 - **Run 52661397443** (commit `a2a0556`, 02:16 UTC): `:367` and `:398` are green now. Still red, both for the third time, so it is not luck: `:279` after `encounter-on` the button `feeling-sleepy` never comes (six minutes), `:301` "Go on from the light."
   never comes after `drawLine(game, circle(0, 0.4))`. New: `:115` reaches the last lines, but one of `voice-happy`, `new-page`, `heart-up` was not heard. The log shows only the first ten sounds: compare a filtered list, then it says which one is missing
+- **Found and repaired (03:09 UTC):** `:301` drew beside the glass, because the window had not taken its size back after the picture before (`picture()` and `places()` wait now). `:115`: on a fast machine `stopTime` came before the friend had used its voice, and
+  the touch that follows ends this moment, so it was never heard; the test waits for the voice first
 
 All four were the tests, and are repaired (02:35 UTC, not seen on GitHub yet): the first one touched away the beat that was just ending; the second one began to draw while the pane still moved back from the small window (`places` in
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the 3D engine only comes in when the state is reached (`game.reopen({ stage: true })`).

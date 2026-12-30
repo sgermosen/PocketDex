@@ -18,8 +18,8 @@ export const quests: QuestDef[] = [
 
   // --- clear the Mist
   q('clear-three', 'purify', 'Three Hellos', 'Help 3 Brumigos remember.', { kind: 'purify', count: 3 }, [buttons(45), thread(30)]),
-  q('clear-cozy', 'purify', 'Something Warm', 'Help 1 cozy Brumigo.', { kind: 'purify', count: 1, element: 'cozy' }, [buttons(35), item('marshmallow', 2)]),
-  q('clear-play', 'purify', 'Playtime', 'Help 1 play Brumigo.', { kind: 'purify', count: 1, element: 'play' }, [buttons(35), item('popcorn', 2)]),
+  q('clear-cozy', 'purify', 'Something Warm', 'Help 1 Cozy Brumigo.', { kind: 'purify', count: 1, element: 'cozy' }, [buttons(35), item('marshmallow', 2)]),
+  q('clear-play', 'purify', 'Playtime', 'Help 1 Play Brumigo.', { kind: 'purify', count: 1, element: 'play' }, [buttons(35), item('popcorn', 2)]),
   q('clear-sleepy', 'purify', 'Good Night, Mist', 'Help a sleepy Brumigo.', { kind: 'purify', count: 1, mood: 'sleepy' }, [buttons(40), item('warm-milk', 2)]),
   q('clear-shy', 'purify', 'Soft Voice', 'Help a shy Brumigo.', { kind: 'purify', count: 1, mood: 'shy' }, [buttons(40), item('blueberry', 2)]),
   q('clear-grumpy', 'purify', 'Deep Breath', 'Help a grumpy Brumigo.', { kind: 'purify', count: 1, mood: 'grumpy' }, [buttons(40), item('honey-toast', 2)]),

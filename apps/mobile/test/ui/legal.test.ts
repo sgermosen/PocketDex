@@ -82,8 +82,8 @@ describe('all legal texts', () => {
                 // an address may break
                 .map((word) => (/[@/]|\w\.\w/.test(word) ? 0 : word.length)),
             );
-            // 8 points for a letter, 10 for the air at each side
-            expect(share * 288 - 20).toBeGreaterThanOrEqual(longest * 8);
+            // 8 points for a letter. Of the 288 the paper takes 45: its edges, a line, and the air in both cells
+            expect(share * (288 - 45)).toBeGreaterThanOrEqual(longest * 8);
           }
         }
     });
@@ -215,6 +215,28 @@ describe('tables', () => {
   it('knows that some letters need more room than others', () => {
     const [mum, lily] = sharesOf(table([], ['mmmmmmmm', 'lilililili']), 100);
     expect(mum).toBeGreaterThan(lily! * 1.7);
+  });
+
+  it('keeps an address in one piece where there is room for it', () => {
+    const contact = table(['What', 'Where'], ['Everything else', 'support@example.com']);
+    const forAddress = (width: number): number => sharesOf(contact, roomOn(width))[1]! * (roomOn(width) - 45);
+    // 19 letters of 9 points
+    for (const width of [360, 390, 820]) expect(forAddress(width)).toBeGreaterThan(171);
+    // the smallest phone has room for one of them only, and a word matters more
+    expect(shapeOf(contact, 320)).toBe('columns');
+    expect(forAddress(320)).toBeLessThan(171);
+    expect(sharesOf(contact, roomOn(320))[0]! * 243).toBeGreaterThan(90);
+  });
+
+  it('knows that bold letters are a little wider', () => {
+    const cell = (text: string, bold: boolean): LegalWords => [bold ? { text, bold } : { text }];
+    const row: LegalTable = {
+      kind: 'table',
+      head: [],
+      rows: [[cell('Guardafarol', true), cell('Guardafarol', false)]],
+    };
+    const [heavy, light] = sharesOf(row, 200);
+    expect(heavy).toBeGreaterThan(light! * 1.04);
   });
 
   it('gives more room to the column where more is written', () => {

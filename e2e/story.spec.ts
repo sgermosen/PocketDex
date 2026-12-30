@@ -178,7 +178,7 @@ test('the longest story at the fire in very large letters: the way home stays, a
 }) => {
   await game.open({ age: 'adult', size: 'small' });
   await goToStage(game, 'bw-07', { done: true });
-  await walkToTheFire(game, 'snoozle');
+  await walkToTheFire(game);
   for (let card = 1; card < 4; card++) await turnCard(game);
   const edges = await game.page
     .getByTestId('campfire-card')

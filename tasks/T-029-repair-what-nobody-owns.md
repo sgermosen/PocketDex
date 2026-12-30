@@ -29,7 +29,7 @@ The readers of the backlog found faults between the screens. Each is small, none
 
 ## Done when
 - [x] Each of the six has a test or, for 2, a picture before and after
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (30 December, 02:53 to 03:11 UTC, each part to its end: types, lint, 4,383 of 4,384 tests, recipes, content, backlog. The one red test, `apps/server/test/db.test.ts`, had run out of its 20 seconds while twenty others used the machine; alone it is green in 7)
 
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: "Somebody is there" is cut in English on the smallest phone, and with large letters on the usual one (`e2e/globe.spec.ts`, four pictures). Since then `Panel.tsx` has been repaired by both accounts; the version with `tight` is on the branch.
@@ -45,7 +45,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **6, shared files:** done. `npm run tasks -- check` prints "Careful: ..." and still ends well. `handover.test.ts`.
 - **Seen on GitHub:** repaired in `features/globe/Panel.tsx`, `e2e/globe-near.spec.ts` (new). "Somebody is there" had 167 points and needs 165, so one machine with slightly wider letters was enough. The picture is a little smaller on narrow phones now, a sentence
   may take a second line there, and with a well beside somebody (91 points were left for the words) the picture makes room.
-- **Next step:** `npm run check`, then somebody else may look at it and say `done`.
+- **Next step:** somebody else looks at it and says `done`. On real phones: step 5 of T-005 (lamps, wells and the voice).
 
 **Decisions**
 - *The meter counts no frame while a model or a piece of the map is on its way, and warms up again afterwards* (`push(dt, undisturbed)`): on the globe something still arrives long after the curtain has opened, and a phone would be called slow for the rest of the day because of it.
