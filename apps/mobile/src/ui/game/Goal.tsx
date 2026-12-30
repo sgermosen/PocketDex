@@ -2,7 +2,7 @@
 import type { GameContent, Grant, Objective } from '@game/core';
 import { useEffect } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Icon } from '../icons/Icon.tsx';
+import { useCrowded } from '../text/crowded.ts';
 import { inSentences } from '../text/sentences.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
@@ -22,6 +23,7 @@ import { colours, vinyl } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
+import { TYPE } from '../theme/type.ts';
 import type { Met } from './goal.ts';
 import { pictureOf, progressOf, rewardOf, sentenceOf } from './goal.ts';
 import { Portrait } from './Portrait.tsx';
@@ -139,14 +141,22 @@ export function GoalRow({ goal, have, content, quiet = false, title, words, ring
   const { met, share, done, text } = progressOf(goal, have, t);
   const { need, metres } = pictureOf(goal, content);
   const sentence = words ?? sentenceOf(goal, content, t);
+  const crowded = useCrowded();
   return (
     <View
-      style={[styles.row, style]}
+      style={[styles.row, crowded && styles.close, style]}
       accessible
       accessibilityRole="text"
       accessibilityLabel={inSentences([title, sentence, text, met ? t('common.button.done') : undefined])}
     >
-      <GoalPatch goal={goal} content={content} met={met} quiet={quiet} ringing={ringing} size={quiet ? 48 : 64} />
+      <GoalPatch
+        goal={goal}
+        content={content}
+        met={met}
+        quiet={quiet}
+        ringing={ringing}
+        size={quiet || crowded ? 48 : 64}
+      />
       <View style={styles.words}>
         {title ? <Words kind="heading">{title}</Words> : null}
         <Words kind={title ? 'body' : quiet ? 'label' : 'strong'} color={title ? 'soft' : 'ink'}>
@@ -219,6 +229,7 @@ export interface RewardsProps {
 /** What there is to get, as a row of pictures. */
 export function Rewards({ grants, content, size = 40, named = false, met = () => true, style }: RewardsProps) {
   const t = useText();
+  const letters = Math.min(useWindowDimensions().fontScale, TYPE.label.grow);
   return (
     <View style={[styles.rewards, style]}>
       {grants.map((grant, i) => {
@@ -239,7 +250,7 @@ export function Rewards({ grants, content, size = 40, named = false, met = () =>
               </View>
             )}
             {named ? (
-              <Words kind="label" align="center" style={{ maxWidth: size + 56 }}>
+              <Words kind="label" align="center" style={{ maxWidth: (size + 56) * letters }}>
                 {label}
               </Words>
             ) : null}
@@ -267,6 +278,7 @@ const styles = StyleSheet.create({
   about: { bottom: -4, backgroundColor: colours.paperLight, borderWidth: 2, borderColor: colours.paperEdge },
   check: { top: -4, backgroundColor: colours.good, borderWidth: 2, borderColor: colours.paperLight },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  close: { gap: SPACE.small },
   words: { flex: 1, gap: SPACE.tiny },
   pieces: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   hole: {

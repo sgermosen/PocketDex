@@ -46,7 +46,7 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { width, fontScale } = useWindowDimensions();
   /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. With large ones the picture gives way. */
   const letters = Math.min(fontScale, TYPE[look.kind].grow);
-  const tight = width < 360 && look.lines === 1 && title.length * letters > 11;
+  const tight = width < 360 && look.lines === 1 && title.length * letters > (letters > 1 ? 9 : 11);
   const picture = look.icon && !(tight && letters > 1);
   return (
     <View style={styles.ribbon}>

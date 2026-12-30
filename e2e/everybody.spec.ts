@@ -14,6 +14,7 @@ import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
+import { quickFinger } from './support/quick-finger.ts';
 
 const SHOTS = join(root, '.shots/everybody');
 /** -g with the name of a screen finds everybody by these marks, and `wanted` then goes only there. */
@@ -56,7 +57,11 @@ for (const locale of ['en', 'es'] as const)
       async (screen) => {
         await settled(game);
         await shoot(game, `letters-${locale}`, screen);
-        return [...(await complaints(game.page, THUMB)), ...(await torn(front(game))), ...(await unreachable(front(game)))];
+        return [
+          ...(await complaints(game.page, THUMB)),
+          ...(await torn(front(game))),
+          ...(await unreachable(front(game))),
+        ];
       },
       async () => {
         await calm(game);
@@ -200,6 +205,17 @@ test('eyes without colours', everyScreen, async ({ game }) => {
     await shoot(game, 'grey', screen);
     return [];
   });
+});
+
+test('a quick finger', everyScreen, async ({ game }) => {
+  // a page of the internet opens outside of the app
+  game.page.context().on('page', (page) => void page.close());
+  await goAs(
+    game,
+    {},
+    (screen) => quickFinger(game, screen),
+    () => calm(game),
+  );
 });
 
 test('a phone that is folded while they play', everyScreen, async ({ game }) => {

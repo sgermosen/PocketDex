@@ -90,6 +90,7 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
           style={styles.press}
           accessibilityRole="button"
           accessibilityLabel={note.text}
+          testID="toast"
           onPress={() => {
             feel.tap();
             leave();

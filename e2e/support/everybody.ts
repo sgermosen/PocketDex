@@ -321,7 +321,7 @@ export async function enter(game: Game, id: ScreenId): Promise<void> {
   const { until } = WAYS[id as Screen];
   if (until) await expect(game.page.getByTestId(until)).toBeVisible();
   // a star of the walk before would lie over the picture
-  await expect(game.page.getByTestId('note')).toHaveCount(0, { timeout: 20_000 });
+  await expect(game.page.getByTestId('toast')).toHaveCount(0, { timeout: 20_000 });
 }
 /** What lies in front: the screen, or a small sheet over it. */
 export const front = (game: Game): Locator =>
