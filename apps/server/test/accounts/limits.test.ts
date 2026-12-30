@@ -237,6 +237,19 @@ describe('mails', () => {
     expect(world.mails.slice(before).map((mail) => mail.to)).toEqual(Array(9).fill(owner.email));
   });
 
+  it.each(['POST /v1/auth/leave-link', 'POST /v1/auth/forgot'] as const)(
+    'to one address after the other are not sent for somebody who goes through a list: %s',
+    async (route) => {
+      const network = route.endsWith('forgot') ? '192.0.2.1' : '192.0.3.1';
+      const ask = (i: number) => from(network).call(route, { body: { email: `address.${i}@example.com` } });
+      for (let i = 0; i < 20; i++) expect(await ask(i)).toMatchObject({ status: 200 });
+      expect(await ask(20)).toMatchObject({ status: 429, error: 'slowDown' });
+      expect(await world.phone().call(route, { body: { email: 'address.20@example.com' } })).toMatchObject({
+        status: 200,
+      });
+    },
+  );
+
   it('with a link to leave are left out when an address that nobody has confirmed has had enough for today', async () => {
     const owner = await world.parent();
     await world.settled();

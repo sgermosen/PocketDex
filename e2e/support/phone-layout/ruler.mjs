@@ -31,7 +31,8 @@ export function twinOf(text) {
       text.parentNode.appendChild(twin);
       // not getBoundingClientRect: a drawing that is shown smaller than it is would make its words smaller, too
       const [wide, high] = ['width', 'height'].map((what) => Number.parseFloat(getComputedStyle(twin)[what]));
-      known.set(width, { width: Math.ceil(wide - 0.01), height: high });
+      // to the hundredth: names are drawn by lot, and one that just fits into its line has to fit here as well
+      known.set(width, { width: wide, height: high });
       twin.remove();
     }
     return known.get(width);
@@ -46,7 +47,7 @@ export function ruler(ask, higher = 1, heard = () => undefined) {
   return (width, how, height, howHigh) => {
     if (howHigh !== MeasureMode.Undefined) heard(height);
     const free = ask('max-content');
-    const fits = how === MeasureMode.Undefined || free.width <= width + 0.01;
+    const fits = how === MeasureMode.Undefined || free.width <= width + 0.05;
     const lines = higher * (fits ? free : ask(`${Math.max(1, width)}px`)).height;
     const most = howHigh === MeasureMode.AtMost ? Math.min(lines, height) : lines;
     return {
