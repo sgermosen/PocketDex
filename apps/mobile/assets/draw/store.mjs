@@ -10,8 +10,8 @@ import { globe, NIGHT, PICTURES } from './art.mjs';
 
 const root = join(import.meta.dirname, '../../../..');
 const target = resolve(process.argv[2] ?? join(root, '.data/store/graphic'));
-const portrait = join(root, 'build/assets/creatures/soxolo.webp');
-if (!existsSync(portrait)) throw new Error('There is no portrait of Soxolo yet: npm run assets:creatures');
+const portrait = join(import.meta.dirname, '../generated/images/soxolo.webp');
+if (!existsSync(portrait)) throw new Error('There is no portrait of Soxolo yet: npm run assets');
 const soxolo = `data:image/webp;base64,${readFileSync(portrait).toString('base64')}`;
 
 /** A rubber boot, its toe to the left. 200 wide, 290 high, the sole at y = 290. `id` keeps the colours of two of them apart. */

@@ -3,14 +3,14 @@ import { BALANCE, miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { StageCue, StageScene } from '../../contracts/stage.ts';
+import type { StageCreature, StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
 import { Covered } from '../../nav/Covered.tsx';
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
+import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import { Button, FirstMoments, GrownUpLine, IconButton, Speaker, useText, useTheme } from '../../ui/index.ts';
 import { Answer } from './Answer.tsx';
@@ -50,10 +50,38 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { beat, e } = scene;
   const mist = mistShown(scene);
 
-  const asking = useLater(canWait(beat), over);
+  /** It has what it needed. Nobody can draw around somebody who stomps. */
+  const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';
+  const creature: StageCreature = {
+    key: e.id,
+    speciesId: e.speciesId,
+    prismatic: e.prismatic,
+    size: e.size,
+    ...(still ? { clip: 'idle' } : {}),
+  };
+  const charm = scene.charm ? { charm: scene.charm } : {};
+  const picture: StageScene = {
+    kind: 'encounter',
+    creature,
+    mist,
+    realm,
+    ...charm,
+  };
+  // the same meeting in front of the camera, until the end or until somebody closes it
+  const camera = useRealRoom({ mode: 'encounter', creature, mist, ...charm });
+  const [entering, setEntering] = useState(false);
+  const enter = async (): Promise<void> => {
+    setEntering(true);
+    await camera.enter();
+    setEntering(false);
+  };
+  /** Wick still looks for the floor, and says so. One sentence at a time. */
+  const looks = camera.open && !camera.there;
+
+  const { asking, away } = useLater(canWait(beat), over, camera);
   const walksOn = useWorld((w) => !w.calm) && canWait(beat);
-  /** Nobody misses a beat while a question is open, or while feet and eyes are needed for the way. */
-  const waits = asking || walksOn;
+  /** Nobody misses a beat while a question is open, or while feet and eyes are needed for the way or for the floor. */
+  const waits = asking || entering || looks || walksOn;
   const runs = inFront && !waits;
   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
@@ -67,26 +95,11 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     services.audio.play(`voice-${species.mood}`);
   }, [species.mood]);
 
-  /** It has what it needed. Nobody can draw around somebody who stomps. */
-  const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';
   const touchable = beat === 'feel' || beat === 'soothe' || beat === 'card';
   const touch = useFriendTouch(species, e.id, { friend: still, on: touchable, cue });
   const leave = useCallback(() => cue({ cue: 'leave', key: first.id }), [cue, first.id]);
 
-  const picture: StageScene = {
-    kind: 'encounter',
-    creature: {
-      key: e.id,
-      speciesId: e.speciesId,
-      prismatic: e.prismatic,
-      size: e.size,
-      ...(still ? { clip: 'idle' } : {}),
-    },
-    mist,
-    realm,
-    ...(scene.charm ? { charm: scene.charm } : {}),
-  };
-  const footer = walksOn ? (
+  const footer = looks ? null : walksOn ? (
     says && <StandStill />
   ) : says ? (
     <>
@@ -115,19 +128,12 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
           />
         </>
       ) : null}
-      {beat === 'walk' ? <Walk onLeave={leave} onEnd={nav.back} /> : null}
+      {beat === 'walk' ? <Walk onLeave={leave} onEnd={away} /> : null}
     </>
   ) : beat === 'card' && scene.friend ? (
     <>
       <FriendCard species={species} friend={scene.friend} onTalk={talk} />
-      <Button
-        label={t('encounter.card.goOn')}
-        icon="walk"
-        size="big"
-        wide
-        onPress={nav.back}
-        testID="encounter-go-on"
-      />
+      <Button label={t('encounter.card.goOn')} icon="walk" size="big" wide onPress={away} testID="encounter-go-on" />
     </>
   ) : null;
 
@@ -140,18 +146,26 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         scene={picture}
         under={
           // the card needs the whole height, and there is nothing left that could wait
-          beat === 'card' ? null : (
-            <TopRow
-              later={canWait(beat)}
-              rounds={
-                beat === 'soothe' || beat === 'answer' ? { round: Math.min(e.round, e.rounds), rounds: e.rounds } : null
-              }
-              numbers={ageBand !== 'little'}
-            />
-          )
+          <>
+            {beat === 'card' ? null : (
+              <TopRow
+                later={canWait(beat)}
+                onLater={away}
+                onRoom={camera.can && !camera.open && canWait(beat) ? () => void enter() : null}
+                rounds={
+                  beat === 'soothe' || beat === 'answer'
+                    ? { round: Math.min(e.round, e.rounds), rounds: e.rounds }
+                    : null
+                }
+                numbers={ageBand !== 'little'}
+              />
+            )}
+            {/* on the way the sign with the shoe says it already */}
+            <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} />
+          </>
         }
         side={
-          beat === 'soothe' && soft && !scene.charm && help < 2 && !walksOn ? (
+          beat === 'soothe' && soft && !scene.charm && help < 2 && !walksOn && !looks ? (
             <IconButton icon="hint" label={t('encounter.soothe.help')} onPress={more} testID="encounter-help" />
           ) : null
         }
@@ -159,10 +173,10 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         testID={`beat-${beat}`}
       >
         <Middle onRoom={setRoom} />
-        {(beat === 'meet' || beat === 'answer') && !walksOn ? (
+        {(beat === 'meet' || beat === 'answer') && !walksOn && !looks ? (
           <Onward key={beat} after={TOUCH_MS[beat]} onPress={go} />
         ) : null}
-        {touchable && !walksOn ? (
+        {touchable && !walksOn && !looks ? (
           <Pressable
             style={styles.friend}
             // the stage knows better where its friend is, and a finger may turn the picture there

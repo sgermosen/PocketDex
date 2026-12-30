@@ -31,12 +31,10 @@ export function FriendsShelf({ uids, guests, keeper, last, onFriend, onKeeper }:
   const { avatar } = useGame((g) => g.player.profile);
   const creatures = useGame((g) => g.player.creatures);
   const speciesById = useGame((g) => g.content.speciesById);
+  const alone = keeper === null;
   const everybody = useMemo(
-    () => [
-      ...(keeper === null ? [] : [KEEPER]),
-      ...uids.filter((uid) => speciesById.has(creatures[uid]?.speciesId ?? '')),
-    ],
-    [keeper === null, uids, creatures, speciesById],
+    () => [...(alone ? [] : [KEEPER]), ...uids.filter((uid) => speciesById.has(creatures[uid]?.speciesId ?? ''))],
+    [alone, uids, creatures, speciesById],
   );
   return (
     <Shelf

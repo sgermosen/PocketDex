@@ -5,7 +5,9 @@ phase: 2
 tier: haiku
 size: M
 area: content
-status: open
+status: taken
+since: 2026-12-30 07:05
+by: 2026-12-30-a
 needs: []
 files: [tasks/T-001-search-and-register-the-names.md, packages/content/src/es/*, tools/test/given-up-names.test.ts]
 verify: npx vitest run --project tools given-up && npm run content:check
@@ -40,3 +42,6 @@ Every name of a Brumigo should be ours. The English names and the names of the g
 - [ ] The list *Not searched yet* is empty
 - [ ] Every find has a row with a link, and every name that was given up has a new one that was searched as well
 - [ ] `npx vitest run --project tools given-up` and `npm run content:check` are green
+
+## Where it stands
+Just started.

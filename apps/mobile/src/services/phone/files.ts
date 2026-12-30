@@ -75,6 +75,16 @@ export async function discard(name: string, keep: readonly string[] = []): Promi
   }
 }
 
+/** Reads a file that the 3D engine has written where it likes, and takes it away from there. */
+export async function pickUp(path: string): Promise<Uint8Array> {
+  const file = new File(path.startsWith('file:') ? path : `file://${encodeURI(path)}`);
+  try {
+    return await file.bytes();
+  } finally {
+    if (file.exists) file.delete();
+  }
+}
+
 /** Pictures of the stage are JPEG, drawn ones PNG. */
 export const pictureType = (uri: string): string => (/\.jpe?g$/i.test(uri) ? 'image/jpeg' : 'image/png');
 
