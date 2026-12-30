@@ -5,11 +5,11 @@
 import type { EventDef, SpeciesId } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useRef } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { type ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../../nav/index.ts';
 import { useGame } from '../../../state/index.ts';
-import { IconButton, SPACE, useSize } from '../../../ui/index.ts';
+import { IconButton, Scroller, SPACE, useSize } from '../../../ui/index.ts';
 import { Gate } from '../../festival/Gate.tsx';
 import { Guests } from '../../festival/Guests.tsx';
 import { colourOf, PAPER } from '../../festival/on-paper.ts';
@@ -45,7 +45,7 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
 
   return (
     <View style={styles.wall}>
-      <ScrollView
+      <Scroller
         ref={list}
         contentContainerStyle={[styles.content, { paddingTop: top + GAP }]}
         onContentSizeChange={() => list.current?.scrollTo({ y: (Number(first) - 1) * height, animated: false })}
@@ -89,7 +89,7 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
             </View>
           </Smaller>
         ))}
-      </ScrollView>
+      </Scroller>
     </View>
   );
 }

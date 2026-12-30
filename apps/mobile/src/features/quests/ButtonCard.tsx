@@ -3,6 +3,7 @@ import { BALANCE } from '@game/core';
 import type { ComponentRef } from 'react';
 import { Fragment, useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
@@ -98,16 +99,17 @@ function Thread({ sewn }: { sewn: boolean }) {
   useEffect(() => {
     way.value = withTiming(sewn ? 1 : 0, { duration: THREAD_MS });
   }, [sewn, way]);
-  // the dashes are pulled through behind a window, like a real thread
-  const pulled = useAnimatedStyle(() => ({ transform: [{ translateX: (way.value - 1) * width }] }));
   return (
     <View {...line} style={styles.thread}>
       <View style={[styles.dashes, styles.faint]} />
-      <View style={styles.window}>
-        <Animated.View style={[styles.dashes, styles.strong, pulled]} />
-      </View>
+      <View style={styles.window}>{width ? <Pulled way={way} width={width} /> : null}</View>
     </View>
   );
+}
+/** The dashes are pulled through behind a window, like a real thread. Made when its width is known, or it would lie there for a blink. */
+function Pulled({ way, width }: { way: SharedValue<number>; width: number }) {
+  const pulled = useAnimatedStyle(() => ({ transform: [{ translateX: (way.value - 1) * width }] }));
+  return <Animated.View style={[styles.dashes, styles.strong, pulled]} />;
 }
 
 const HOLES = [
