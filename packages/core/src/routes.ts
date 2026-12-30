@@ -256,7 +256,8 @@ export function routeUrl<R extends RouteId>(
   });
   const search = Object.entries(query ?? {})
     .filter((e): e is [string, string] => e[1] !== undefined)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    // a browser sends ' as %27, and the signature is about what arrives
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v).replaceAll("'", '%27')}`)
     .join('&');
   return [method, search ? `${filled}?${search}` : filled];
 }

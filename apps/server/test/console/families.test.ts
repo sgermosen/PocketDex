@@ -6,7 +6,7 @@ import { removeOld } from '../../src/jobs/cleaning.ts';
 import { GRACE_DAYS } from '../../src/services/farewell.ts';
 import { signal } from '../../src/services/signals.ts';
 import { crowd } from '../friends/support.ts';
-import { buy, buyer, order, outfit, pack } from '../shop/support.ts';
+import { buy, buyer, order, outfit, pack, sellShortcuts } from '../shop/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
@@ -19,6 +19,7 @@ let mia: Colleague;
 let boss: Colleague;
 beforeAll(async () => {
   world = await startWorld();
+  await sellShortcuts(world, true);
   mia = await colleague(world, 'support');
   boss = await colleague(world, 'owner');
 });
@@ -42,7 +43,7 @@ describe('somebody is found', () => {
   it('by a part of the name in the game, however it is typed', async () => {
     const parent = await world.parent({ nickname: 'Velvet Radish' });
     const kid = await world.kid(parent, { nickname: 'Coral Whistle' });
-    for (const typed of ['Velvet Radish', 'velvet', '  RADISH ', 'et ra', 'velvet \u0000\t radish\ud83d'])
+    for (const typed of ['Velvet Radish', 'velvet', '  RADISH ', 'et ra', '\u202evelvet \u0000\t radish'])
       expect(await found(typed), typed).toEqual([parent.id]);
     expect(await found('l Whist')).toEqual([kid.id]);
     expect(await found('Velvet Whistle')).toEqual([]);
@@ -71,19 +72,19 @@ describe('somebody is found', () => {
   });
 
   it('by the whole address of the grown-up, together with the children', async () => {
-    const parent = await world.parent({ email: 'Rose.Garden@Example.com' });
+    const parent = await world.parent({ email: "Rose.O'Garden@Example.com" });
     const kid = await world.kid(parent);
     const partner = await world.parent({
       familyCode: (await parent.ok('POST /v1/family/invite')).code,
       email: 'partner@example.com',
     });
     const everybody = [parent.id, kid.id, partner.id].sort();
-    for (const typed of ['rose.garden@example.com', '  ROSE.garden@example.COM ', 'partner@example.com'])
+    for (const typed of ["rose.o'garden@example.com", "  ROSE.O'garden@example.COM ", 'partner@example.com'])
       expect((await found(typed)).sort(), typed).toEqual(everybody);
     // with less than all of it, a stolen session could guess its way to somebody
-    for (const typed of ['rose.garden@', '@example.com', 'garden@example.com', '%@example.com', '@', mia.email])
+    for (const typed of ["rose.o'garden@", '@example.com', 'garden@example.com', '%@example.com', '@', mia.email])
       expect(await found(typed), typed).toEqual([]);
-    expect(world.log.join('\n').toLowerCase()).not.toContain('rose.garden');
+    expect(world.log.join('\n').toLowerCase()).not.toMatch(/garden|partner/);
   });
 
   it('never by the names that a family gives itself', async () => {
