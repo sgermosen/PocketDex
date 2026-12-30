@@ -1,0 +1,483 @@
+/**
+ * One jar for the whole family: what one of them walks, everybody has, on every phone. When something is news and when a
+ * jar is full is tested with the rules (packages/core/test/quests.test.ts). Here it is about who is told, that nobody
+ * waits for anybody else, and that a reward comes once.
+ *
+ * In memory the requests only come close together. On a real PostgreSQL they overlap: TEST_DATABASE_URL=...
+ */
+import { rawContentIn } from '@game/content';
+import type { Command, PlayerState } from '@game/core';
+import { BALANCE, DAY, DEFAULT_LIVE, dayKey, HOUR, questDone, weekOf } from '@game/core';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Play } from '../../../packages/core/test/support/play.ts';
+import { findMismatches } from '../src/cli/reconcile.ts';
+import { noticesOf } from './friends/support.ts';
+import { duringChange } from './support/during.ts';
+import type { Phone } from './support/phone.ts';
+import type { World } from './support/world.ts';
+import { START, startWorld } from './support/world.ts';
+
+/** The family walks 6 kilometres together. */
+const QUEST = 'family-six-k';
+const GOAL = 6000;
+const STEP = GOAL * BALANCE.quests.familyStep;
+
+let world: World;
+beforeAll(async () => {
+  world = await startWorld();
+});
+afterAll(() => world?.close());
+/** Every story begins in the morning, because children do not walk at night. */
+beforeEach(() => world.clock.set(START + Math.ceil((world.clock.now() - START) / DAY) * DAY));
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await world.settled();
+  expect(world.log.filter((line) => line.includes('background work failed'))).toEqual([]);
+});
+
+const familyQuests = () => world.services.live.content.quests.filter((q) => q.tier === 'family');
+const thisWeek = () => weekOf(dayKey({ now: world.clock.now(), tz: 0 }));
+
+/** A grown-up and children who have finished the quests before the one with the metres. Nobody has walked yet. */
+async function family(kids = 1): Promise<Phone[]> {
+  const parent = await world.parent();
+  const phones = [parent];
+  for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
+  const { base, players } = world.services;
+  const number = familyQuests().findIndex((q) => q.id === QUEST);
+  await base.db.tx(async (t) => {
+    for (const row of (await players.lock(t, idsOf(phones))).values()) {
+      players.give(row, { type: 'sys.family', number, week: thisWeek(), others: 0 });
+      await players.save(t, row);
+    }
+  });
+  return phones;
+}
+const idsOf = (phones: readonly Phone[]): string[] => phones.map((phone) => phone.id);
+
+const pace = (meters: number): number => Math.ceil((meters / 1.2) * 1000);
+/** An outing that is running already refuses to start again, and that changes nothing. */
+const onFoot = (meters: number): Command[] => [
+  { type: 'outing.start', together: true },
+  { type: 'walk', meters, ms: pace(meters), mode: 'steps', ring: 0 },
+];
+async function send(phone: Phone, commands: Command[]): Promise<PlayerState> {
+  const { results, state } = await phone.ok('POST /v1/player/sync', {
+    body: { rev: 0, commands: phone.queue(commands) },
+  });
+  expect(results.at(-1)).toMatchObject({ ok: true });
+  return state!;
+}
+async function walk(phone: Phone, meters: number): Promise<void> {
+  world.clock.advance(pace(meters));
+  await send(phone, onFoot(meters));
+  await world.settled();
+}
+
+const questsOf = async (phone: Phone) => (await phone.ok('GET /v1/player')).state.quests;
+/** What each of them did and what each has heard of the others. */
+const jars = (...phones: Phone[]) =>
+  Promise.all(
+    phones.map(async (phone) => {
+      const [q] = (await questsOf(phone)).family;
+      return [q!.progress, q!.others ?? 0];
+    }),
+  );
+const full = (...phones: Phone[]) =>
+  Promise.all(phones.map(async (phone) => questDone((await questsOf(phone)).family[0]!)));
+const revisions = async (phones: readonly Phone[]): Promise<number[]> => {
+  const rows = await world.db.query<{ id: string; rev: number }>(
+    'SELECT id, rev FROM players WHERE id = ANY($1::UUID[])',
+    [idsOf(phones)],
+  );
+  return phones.map((phone) => rows.find((row) => row.id === phone.id)!.rev);
+};
+/** How often somebody got the buttons of this quest. */
+const rewards = async (phone: Phone, quest = QUEST): Promise<number> =>
+  (
+    await world.db.query("SELECT 1 FROM ledger WHERE player_id = $1 AND currency = 'buttons' AND reason = $2", [
+      phone.id,
+      `quest:${quest}`,
+    ])
+  ).length;
+/** The server falls over between the walk of somebody and the news about it. */
+const silently = async (work: () => Promise<unknown>): Promise<void> => {
+  const look = vi.spyOn(world.services.familyNews, 'look').mockImplementation(() => {});
+  await work();
+  look.mockRestore();
+};
+
+describe('a walk', () => {
+  it('fills the jar of everybody, and is no news for whoever walks and for other families', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    const strangers = await family();
+    const heard = await noticesOf(world, () => walk(mum, 900));
+    expect(heard).toEqual([{ topic: 'state', players: [kid.id] }]);
+    expect(await jars(mum, kid, ...strangers)).toEqual([
+      [900, 0],
+      [0, 900],
+      [0, 0],
+      [0, 0],
+    ]);
+    await walk(kid, 600);
+    expect(await jars(mum, kid)).toEqual([
+      [900, 600],
+      [600, 900],
+    ]);
+  });
+
+  it('the last metre makes it full on both phones, and each collects the reward once', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 3400);
+    await walk(kid, 2599);
+    expect(await full(mum, kid)).toEqual([false, false]);
+    await walk(kid, 1);
+    expect(await full(mum, kid)).toEqual([true, true]);
+    for (const phone of [mum, kid]) {
+      const claim = () =>
+        phone.ok('POST /v1/player/sync', {
+          body: { rev: 0, commands: phone.queue([{ type: 'quest.claim', id: QUEST }]) },
+        });
+      const both = await Promise.all([claim(), claim()]);
+      expect(both.flatMap(({ results }) => results.map((r) => r.error ?? 'collected')).sort()).toEqual([
+        'alreadyClaimed',
+        'collected',
+      ]);
+      expect(await rewards(phone)).toBe(1);
+    }
+    // the next one comes with the next week, for both at the same time, and nothing is paid twice
+    world.clock.advance(7 * DAY);
+    await send(kid, [{ type: 'tick', activeMs: 0 }]);
+    await world.settled();
+    const [first, second] = [await questsOf(mum), await questsOf(kid)];
+    expect(first.familyWeek).toBe(thisWeek());
+    expect(first.family).toMatchObject([{ progress: 0, claimed: false }]);
+    expect(first.family[0]!.id).not.toBe(QUEST);
+    expect([second.familyNumber, second.familyWeek]).toEqual([first.familyNumber, first.familyWeek]);
+    expect([await rewards(mum), await rewards(kid)]).toEqual([1, 1]);
+    expect((await findMismatches(world.db)).mismatches).toEqual([]);
+  });
+
+  it('in forty small pieces is told at most twenty times, and the last piece at once', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(kid, 100);
+    const [before] = await revisions([kid]);
+    for (let piece = 1; piece < 40; piece++) {
+      await walk(mum, 150);
+      expect(await full(mum, kid)).toEqual([false, false]);
+    }
+    await walk(mum, 60);
+    expect(await full(mum, kid)).toEqual([true, true]);
+    const [after] = await revisions([kid]);
+    expect(after! - before!).toBe(20);
+  }, 60_000);
+
+  it('of an hour with four phones costs fewer than a hundred saves more', async () => {
+    const phones = await family(3);
+    const before = await revisions(phones);
+    const heard = await noticesOf(world, async () => {
+      // 4 km/h, and every phone tells the server twice a minute
+      for (let i = 0; i < 120; i++) {
+        world.clock.advance(HOUR / 120);
+        const commands = onFoot(4000 / 120).map((c) => (c.type === 'walk' ? { ...c, ms: HOUR / 120 } : c));
+        for (const phone of phones) await send(phone, commands);
+        await world.settled();
+      }
+    });
+    expect(await full(...phones)).toEqual([true, true, true, true]);
+    const after = await revisions(phones);
+    const more = after.reduce((sum, rev, i) => sum + rev - before[i]! - 120, 0);
+    expect(more).toBe(heard.length);
+    expect(more).toBeGreaterThan(40);
+    expect(more).toBeLessThan(100);
+  }, 120_000);
+});
+
+describe('at the same moment', () => {
+  it('three phones, twenty times: nobody waits in a circle, and all sums are right', async () => {
+    const phones = await family(2);
+    // a transaction only runs a second time when two of them have waited for each other (db/client.ts)
+    let circles = 0;
+    const { tx } = world.db;
+    world.db.tx = (work) => {
+      let runs = 0;
+      return tx((t) => {
+        if (runs++) circles++;
+        return work(t);
+      });
+    };
+    const together = async (meters: number): Promise<void> => {
+      world.clock.advance(pace(meters));
+      await Promise.all(phones.map((phone) => send(phone, onFoot(meters))));
+    };
+    for (let round = 0; round < 20; round++) await together(95);
+    await world.settled();
+    for (const [progress, others] of await jars(...phones)) {
+      expect(progress).toBe(1900);
+      expect(others).toBeLessThanOrEqual(3800);
+      expect(others).toBeGreaterThan(3800 - STEP);
+    }
+    expect(await full(...phones)).toEqual([false, false, false]);
+    await together(100);
+    await world.settled();
+    world.db.tx = tx;
+    expect(await full(...phones)).toEqual([true, true, true]);
+    expect(circles).toBe(0);
+  }, 60_000);
+
+  it('two looks write once', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await silently(() => walk(mum, 900));
+    const { familyNews, families } = world.services;
+    const { id } = await families.info(world.db, (await mum.ok('GET /v1/me')).family.id);
+    const [before] = await revisions([kid]);
+    for (let i = 0; i < 5; i++) familyNews.look(id);
+    await world.settled();
+    expect(await revisions([kid])).toEqual([before! + 1]);
+    expect(await jars(kid)).toEqual([[0, 900]]);
+  });
+
+  it('a family that is just being deleted is left in peace', async () => {
+    const [mum] = (await family()) as [Phone];
+    const { family: home } = await mum.ok('GET /v1/me');
+    await silently(() => walk(mum, 900));
+    const erase = "DELETE FROM families WHERE id = $1 AND set_config('game.erase', 'on', TRUE) = 'on'";
+    await duringChange(world.db, [erase, [home.id]], async () => {
+      world.services.familyNews.look(home.id);
+      await world.settled();
+    });
+    expect(await world.db.query('SELECT 1 FROM players WHERE family_id = $1', [home.id])).toHaveLength(0);
+  });
+});
+
+describe('what got lost on the way', () => {
+  it('comes with the next step of anybody', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await silently(() => walk(mum, 900));
+    expect(await jars(kid)).toEqual([[0, 0]]);
+    await walk(kid, 1);
+    expect(await jars(mum, kid)).toEqual([
+      [900, 0],
+      [1, 900],
+    ]);
+  });
+
+  it('a phone without a network fills the jar on Sunday and goes on on Monday: the others get their reward all the same', async () => {
+    while (new Date(world.clock.now()).getUTCDay() !== 0) world.clock.advance(DAY);
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 3500);
+    await walk(kid, 2000);
+    world.clock.advance(pace(500));
+    const sunday = kid.queue(onFoot(500));
+    world.clock.advance(DAY);
+    const monday = kid.queue([{ type: 'tick', activeMs: 0 }]);
+    const { state } = await kid.ok('POST /v1/player/sync', { body: { rev: 0, commands: [...sunday, ...monday] } });
+    expect(state!.quests.family[0]!.id).not.toBe(QUEST);
+    await world.settled();
+    expect([await rewards(mum), await rewards(kid)]).toEqual([1, 1]);
+    const [first, second] = [await questsOf(mum), await questsOf(kid)];
+    expect(first).toMatchObject({ familyNumber: second.familyNumber, familyWeek: thisWeek() });
+    // Monday on the phone of the mother: nothing goes on a second time
+    await send(mum, [{ type: 'tick', activeMs: 0 }]);
+    await world.settled();
+    expect(await questsOf(mum)).toMatchObject({ familyNumber: second.familyNumber, family: [{ progress: 0 }] });
+    expect(await rewards(mum)).toBe(1);
+  });
+});
+
+describe('who comes', () => {
+  /** Somebody who has played without an account for a long time and was alone with it. */
+  const guest = (): PlayerState => {
+    const p = new Play({
+      content: world.services.live.content,
+      now: world.clock.now() - 2 * HOUR,
+      id: 'guest-phone',
+      profile: { ageBand: 'tween' },
+    });
+    p.set((s) => void (s.quests.familyNumber = 6));
+    p.outside(true);
+    p.walk(900);
+    p.run({ type: 'outing.end' });
+    p.set((s) => void (s.quests.family[0]!.progress = 2));
+    return JSON.parse(JSON.stringify(p.state)) as PlayerState;
+  };
+
+  it('a new child and a second grown-up find the jar as it is', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 1200);
+    await walk(kid, 500);
+    const baby = await world.kid(mum);
+    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    await world.settled();
+    expect(await jars(baby, dad)).toEqual([
+      [0, 1700],
+      [0, 1700],
+    ]);
+    // they have never played, and still nobody has to begin again because of them
+    expect(await jars(mum, kid)).toEqual([
+      [1200, 500],
+      [500, 1200],
+    ]);
+    await walk(baby, 300);
+    expect(await jars(mum, kid, dad)).toEqual([
+      [1200, 800],
+      [500, 1500],
+      [0, 2000],
+    ]);
+  });
+
+  it('somebody with an old game leaves the own family quest behind, also when the news was late', async () => {
+    const [mum] = (await family()) as [Phone];
+    await walk(mum, 1200);
+    let kid!: Phone;
+    await silently(async () => {
+      kid = await world.kid(mum);
+    });
+    expect((await questsOf(kid)).family).toEqual([]);
+    const save = guest();
+    const { state } = await kid.ok('POST /v1/player/import', { body: { state: save } });
+    expect(state.quests.walk).toHaveLength(save.quests.walk.length);
+    expect(state.quests.family).toEqual([]);
+    await world.settled();
+    expect(await jars(mum, kid)).toEqual([
+      [1200, 0],
+      [0, 1200],
+    ]);
+    expect(await rewards(mum)).toBe(0);
+  });
+
+  it('the first one with an old game brings the quest along, and the others join it', async () => {
+    const mum = await world.parent();
+    const early = await world.kid(mum);
+    const save = guest();
+    await mum.ok('POST /v1/player/import', { body: { state: save } });
+    const late = await world.kid(mum);
+    await world.settled();
+    const { familyNumber, family: board } = save.quests;
+    for (const kid of [early, late])
+      expect(await questsOf(kid)).toMatchObject({
+        familyNumber,
+        family: [{ id: board[0]!.id, progress: 0, others: 2 }],
+      });
+  });
+});
+
+describe('who leaves', () => {
+  it('takes the own share out of an open jar', async () => {
+    const [mum, kid, other] = (await family(2)) as [Phone, Phone, Phone];
+    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    await walk(mum, 1000);
+    await walk(kid, 800);
+    await walk(other, 700);
+    await walk(dad, 600);
+    await mum.ok('DELETE /v1/family/players/:id', { params: { id: other.id }, body: { password: mum.password } });
+    await world.settled();
+    expect(await jars(mum, kid, dad)).toEqual([
+      [1000, 1400],
+      [800, 1600],
+      [600, 1800],
+    ]);
+    await dad.ok('DELETE /v1/account', { body: { password: dad.password } });
+    world.clock.advance(15 * DAY);
+    expect(await world.services.farewell.deleteDue()).toContain('1 single accounts');
+    await world.settled();
+    expect(await jars(mum, kid)).toEqual([
+      [1000, 800],
+      [800, 1000],
+    ]);
+  });
+
+  it('takes nothing out of a full one', async () => {
+    const [mum, kid, other] = (await family(2)) as [Phone, Phone, Phone];
+    await walk(mum, 2000);
+    await walk(kid, 1900);
+    await walk(other, 2100);
+    expect(await full(mum, kid, other)).toEqual([true, true, true]);
+    const before = await revisions([mum, kid]);
+    await mum.ok('DELETE /v1/family/players/:id', { params: { id: other.id }, body: { password: mum.password } });
+    await world.settled();
+    expect(await revisions([mum, kid])).toEqual(before);
+    for (const phone of [mum, kid]) {
+      await send(phone, [{ type: 'quest.claim', id: QUEST }]);
+      expect(await rewards(phone)).toBe(1);
+    }
+  });
+});
+
+describe('GET /v1/family/quest', () => {
+  it('says what everybody did, in the order of the family and in the language of whoever asks', async () => {
+    const [mum, tall, small] = (await family(2)) as [Phone, Phone, Phone];
+    await walk(small, 1500.5);
+    await walk(tall, 300);
+    const { title, text, rewards: grants } = rawContentIn('en').quests.find((q) => q.id === QUEST)!;
+    const answer = await tall.ok('GET /v1/family/quest');
+    expect(answer).toEqual({
+      weekKey: thisWeek(),
+      title,
+      text,
+      objective: { kind: 'walk', meters: GOAL },
+      progress: 1800,
+      byMember: { [mum.id]: 0, [tall.id]: 300, [small.id]: 1500 },
+      rewards: grants,
+      claimedBy: [],
+    });
+    const order = (await mum.ok('GET /v1/me')).family.members.map((m) => m.playerId);
+    expect(Object.keys(answer!.byMember)).toEqual(order);
+
+    await send(small, [{ type: 'profile.update', patch: { locale: 'es-MX' } }]);
+    const spanish = rawContentIn('es').quests.find((q) => q.id === QUEST)!;
+    expect(spanish.title).not.toBe(title);
+    expect(await small.ok('GET /v1/family/quest')).toEqual({ ...answer, title: spanish.title, text: spanish.text });
+    // a language that the game does not speak
+    await send(small, [{ type: 'profile.update', patch: { locale: 'xx' } }]);
+    expect(await small.ok('GET /v1/family/quest')).toEqual(answer);
+  });
+
+  it('never shows more than a full jar, and who has collected', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 4000);
+    await walk(kid, 3000);
+    await send(kid, [{ type: 'quest.claim', id: QUEST }]);
+    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({
+      progress: GOAL,
+      byMember: { [mum.id]: 4000, [kid.id]: 3000 },
+      claimedBy: [kid.id],
+    });
+  });
+
+  it('is null when there is none, and when the game does not know it any more', async () => {
+    const mum = await world.parent();
+    const answer = await mum.call('GET /v1/family/quest');
+    expect(answer).toMatchObject({ status: 200, body: null });
+    expect(answer.headers['content-type']).toContain('application/json');
+    await send(mum, [{ type: 'tick', activeMs: 0 }]);
+    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({ progress: 0 });
+    await world.db.query(
+      `UPDATE players SET state = jsonb_set(state, '{quests,family,0,id}', '"from-an-old-release"') WHERE id = $1`,
+      [mum.id],
+    );
+    expect(await mum.ok('GET /v1/family/quest')).toBeNull();
+    expect(await world.phone().call('GET /v1/family/quest')).toMatchObject({ status: 401 });
+  });
+});
+
+it('content in another language is made once for every version of the live settings', async () => {
+  const own = await startWorld();
+  try {
+    const { live } = own.services;
+    expect(live.contentIn('en')).toBe(live.content);
+    for (const unknown of ['xx', '', 'constructor']) expect(live.contentIn(unknown)).toBe(live.content);
+    const spanish = live.contentIn('es');
+    expect(spanish).not.toBe(live.content);
+    expect(live.contentIn('es')).toBe(spanish);
+    const [event] = live.content.events;
+    await live.save({ ...DEFAULT_LIVE, disabledEvents: [event!.id] }, 'editor@example.com');
+    const next = live.contentIn('es');
+    expect(next).not.toBe(spanish);
+    expect(next.questById.get(QUEST)!.title).toBe(spanish.questById.get(QUEST)!.title);
+    expect(next.events.length).toBe(live.content.events.length);
+    expect(live.contentIn('en')).toBe(live.content);
+  } finally {
+    await own.close();
+  }
+});

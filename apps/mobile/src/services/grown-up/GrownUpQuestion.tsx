@@ -30,6 +30,8 @@ const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
 /** Below this height the picture stands beside the title, so that "Cancel" can be seen without scrolling. */
 const ROOMY = 640;
+/** A tap in the first moments was meant for the page behind: the second one of a quick finger, or one in the middle of a word. */
+const FIRST_MOMENTS = 400;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
 export function GrownUpQuestion() {
@@ -51,6 +53,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const [typed, setTyped] = useState('');
   const tight = height < ROOMY;
   const resting = useResting(question.restUntil);
+  const [since] = useState(Date.now);
+  const early = useResting(since + FIRST_MOMENTS);
   const nudge = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
 
@@ -92,7 +96,10 @@ function Sheet({ question }: { question: OpenQuestion }) {
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
       <View style={styles.middle}>
-        <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
+        <Animated.View
+          style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}
+          pointerEvents={early ? 'none' : 'auto'}
+        >
           <Ink value={colours.ink}>
             <ScrollView
               contentContainerStyle={[styles.content, tight && styles.contentTight]}

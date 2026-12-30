@@ -138,6 +138,8 @@ export function wick(awake: boolean): Modeller {
   return kit.tube(smile, 0.0021, { finish: 'glow', color: ink }, 5);
 }
 
+/** A plank is twenty times as long as it is wide and reaches far beyond the picture. The simulator of the iPhone leaves such triangles out. */
+const PIECES = 8;
 /** Old table of long planks, top at y = 0. */
 export function table(): Modeller {
   const kit = modeller();
@@ -157,6 +159,7 @@ export function table(): Modeller {
         shade: 0.6,
       },
       3,
+      PIECES,
     );
     z -= depth;
   }

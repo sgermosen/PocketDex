@@ -90,7 +90,11 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
   for await (const _ of play(game, played)) break;
   await game.page.mouse.up();
   await pass(game, 5);
-  await game.picture('enough', { also: ['small'] });
+  await game.picture('enough');
+  await game.page.setViewportSize(SIZES.small);
+  // the friend walks over to its new place
+  await pass(game, 1);
+  await game.picture('enough.small');
   await enough.click();
   const reached = await score(game);
   expect(reached).toBeGreaterThan(0.2);

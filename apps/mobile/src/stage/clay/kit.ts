@@ -130,8 +130,8 @@ export interface Modeller {
   /** Turned on a potter's wheel. outline = [radius, height] from the bottom to the top. */
   lathe(outline: ReadonlyArray<readonly [number, number]>, look: Placed, segments?: number): Modeller;
   ball(radius: number | V3, look: Placed, detail?: number): Modeller;
-  /** Box with soft edges. size = full width, height, depth; stands on the ground. */
-  box(size: V3, round: number, look: Placed, detail?: number): Modeller;
+  /** Box with soft edges. size = full width, height, depth; stands on the ground. pieces = into how many fields its width is cut. */
+  box(size: V3, round: number, look: Placed, detail?: number, pieces?: number): Modeller;
   /** Rope, branch, handle: a tube along a line of points. radius may change along the way. */
   tube(path: V3[], radius: number | ((t: number) => number), look: Placed, segments?: number): Modeller;
   /** A flat ribbon along a line of points, `wide` metres across in the direction `up`. Seen from both sides only with a material that allows it. */
@@ -253,16 +253,17 @@ export function modeller(): Modeller {
       return put({ points, normals, indices: gridIndices(detail + 1, columns) }, look);
     },
 
-    box([width, height, depth], round, look, detail = 3) {
+    box([width, height, depth], round, look, detail = 3, pieces = 1) {
       const half: V3 = [width / 2, height / 2, depth / 2];
       const r = Math.min(round, ...half);
       // the grid is dense at the edges where the box bends, and has one big field between them
-      const steps: Array<[number, number]> = [];
-      for (let i = 0; i <= detail; i++) steps.push([-1, i / detail]);
-      for (let i = detail; i >= 0; i--) steps.push([1, i / detail]);
-      const along = ([side, t]: [number, number], axis: 0 | 1 | 2): number => side * (half[axis] - r + r * (1 - t));
+      const lines = half.map((end, axis) => {
+        const bend = Array.from({ length: detail + 1 }, (_, i) => end - (r * i) / detail);
+        const cuts =
+          axis === 0 ? Array.from({ length: pieces - 1 }, (_, i) => (end - r) * ((2 * (i + 1)) / pieces - 1)) : [];
+        return [...bend.map((at) => -at), ...cuts, ...bend.reverse()];
+      });
       const raw: Raw = { points: [], normals: [], indices: [] };
-      const count = steps.length;
       for (const [u, v, w, sign] of [
         [0, 1, 2, 1],
         [2, 1, 0, -1],
@@ -270,11 +271,11 @@ export function modeller(): Modeller {
       ] as Array<[0 | 1 | 2, 0 | 1 | 2, 0 | 1 | 2, number]>) {
         for (const side of [1, -1]) {
           const first = raw.points.length;
-          for (const b of steps) {
-            for (const a of steps) {
+          for (const b of lines[v]!) {
+            for (const a of lines[u]!) {
               const outer: V3 = [0, 0, 0];
-              outer[u] = along(a, u);
-              outer[v] = along(b, v);
+              outer[u] = a;
+              outer[v] = b;
               outer[w] = side * half[w];
               const inner = outer.map((value, k) => clamp(value, -(half[k]! - r), half[k]! - r)) as V3;
               const n = unit([outer[0] - inner[0], outer[1] - inner[1], outer[2] - inner[2]]);
@@ -283,7 +284,7 @@ export function modeller(): Modeller {
             }
           }
           const flip = side * sign < 0;
-          for (let i = 0, grid = gridIndices(count, count); i < grid.length; i += 3) {
+          for (let i = 0, grid = gridIndices(lines[v]!.length, lines[u]!.length); i < grid.length; i += 3) {
             const [a, b, c] = [first + grid[i]!, first + grid[i + 1]!, first + grid[i + 2]!];
             raw.indices.push(a, flip ? c : b, flip ? b : c);
           }

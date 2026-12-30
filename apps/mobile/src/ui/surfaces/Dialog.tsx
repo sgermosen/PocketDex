@@ -257,7 +257,8 @@ const styles = StyleSheet.create({
   },
   window: { flexShrink: 1 },
   content: { alignItems: 'center', gap: SPACE.medium },
-  words: { gap: SPACE.medium },
+  // as wide as the card: an address without a gap in it would push the text out on both sides
+  words: { alignSelf: 'stretch', gap: SPACE.medium },
   patch: {
     width: 112,
     height: 112,
