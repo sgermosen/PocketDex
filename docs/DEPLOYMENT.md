@@ -259,8 +259,8 @@ own computer. It holds no secret and needs none.
 6. The next country: `docker compose -f infra/compose.maps.yml down --volumes`, then again from step 2. The squares in `infra/maps` stay.
 
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
-that the maps have to be made again? Then `--older 1`, and not 0: with it every new start would begin from the beginning. **On a new machine unpack the last `.tar` first**, and again whenever you have thrown the folder
-away. Only beside the old maps does the command notice a town that has lost its streets:
+that the maps have to be made again? Then `--older 1`, and not 0: with it every new start would begin from the beginning. **On a new machine unpack the last `.tar` first** (it lies on the machine with the backups), and
+again whenever you have thrown the folder away. Only beside the old maps does the command notice a town that has lost its streets:
 
 ```bash
 mkdir -p infra/maps/ireland && tar -C infra/maps/ireland -xf ireland.tar
