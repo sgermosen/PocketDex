@@ -1,4 +1,4 @@
-import type { AtlasPack, LatLng } from '@game/core';
+import type { AtlasPack, LatLng, StreetName } from '@game/core';
 import { atlasPacks, BALANCE, project } from '@game/core';
 import { decodeShare, encodeShare } from '@game/globe';
 import { createTranslator } from '@game/i18n';
@@ -7,6 +7,7 @@ import { NetError } from '../../src/contracts/services.ts';
 import type { Bunch } from '../../src/features/place-globe/cells.ts';
 import { cut, lying } from '../../src/features/place-globe/cells.ts';
 import { marksOf, withRoom } from '../../src/features/place-globe/marks.ts';
+import { lengthOf, mayFit, namesOf, touch, WORD, wordsWithRoom } from '../../src/features/place-globe/names.ts';
 import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
 import {
   covers,
@@ -316,6 +317,121 @@ describe('places that everybody knows', () => {
     expect(kinds(maxGlobeM)).toEqual(['library']);
     expect(kinds(defaultGlobeM)).toEqual(['library', 'playground']);
     expect(kinds(minGlobeM)).toEqual(['library', 'playground', 'fountain']);
+  });
+});
+
+describe('the names of the streets', () => {
+  /** Letters that are all as wide as half of their height. Those of Greece have no picture. */
+  const latin = (letter: string): number | null => (letter < '\u0250' ? 0.5 : null);
+  const { size } = WORD;
+  /** In points. "Oak Street" is 55 points long. */
+  const name = (t: string, more: Partial<StreetName> = {}): StreetName => ({
+    c: 'street',
+    t,
+    x: 0,
+    y: 0,
+    a: 0,
+    l: 1_000,
+    ...more,
+  });
+  const shown = (names: StreetName[], signs: Array<{ x: number; y: number }> = []): string[] =>
+    wordsWithRoom(names, signs, size, latin).map(({ t }) => t);
+
+  it('only stand on a piece of street that is as long as the word', () => {
+    expect(lengthOf('Oak Street', latin)! * size).toBeCloseTo(55);
+    expect(shown([name('Oak Street', { l: 56 })])).toEqual(['Oak Street']);
+    expect(shown([name('Oak Street', { l: 54 })])).toEqual([]);
+  });
+
+  it('never stand over each other, the large road chooses first and then the longer street', () => {
+    const cross = [name('Oak Street', { l: 200 }), name('Elm Street', { a: 90, l: 300 })];
+    expect(shown(cross)).toEqual(['Elm Street']);
+    expect(shown([...cross, name('Broad Road', { c: 'major', a: 45, l: 60 })])).toEqual(['Broad Road']);
+    // two streets side by side
+    expect(shown([name('Oak Street'), name('Elm Street', { y: 12 })])).toHaveLength(1);
+    expect(shown([name('Oak Street'), name('Elm Street', { y: 16 })])).toHaveLength(2);
+    // the boxes around both of them overlap, but the turned words do not
+    expect(shown([name('Oak Street', { a: 45 }), name('Elm Street', { a: 45, x: 20, y: 20 })])).toHaveLength(2);
+  });
+
+  it('leave the signs of libraries and playgrounds free', () => {
+    expect(shown([name('Oak Street')], [{ x: 30, y: 5 }])).toEqual([]);
+    expect(shown([name('Oak Street')], [{ x: 0, y: 25 }])).toEqual(['Oak Street']);
+    expect(shown([name('Oak Street', { a: 90 })], [{ x: 0, y: 25 }])).toEqual([]);
+  });
+
+  it('say the same street again only further away', () => {
+    expect(shown([name('Oak Street'), name('Oak Street', { x: 150 })])).toHaveLength(1);
+    expect(shown([name('Oak Street'), name('Oak Street', { x: 200 })])).toHaveLength(2);
+  });
+
+  it('do not change places when the map is pushed', () => {
+    const many = Array.from({ length: 300 }, (_, i) =>
+      name(`Street ${i % 90}`, {
+        x: (i * 137) % 900,
+        y: (i * 211) % 900,
+        a: ((i * 37) % 180) - 89,
+        l: 60 + (i % 50) * 7,
+      }),
+    );
+    const before = shown(many);
+    expect(before.length).toBeGreaterThan(20);
+    expect(shown(many.map((one) => ({ ...one, x: one.x - 300, y: one.y + 40 })))).toEqual(before);
+    expect(shown([...many].reverse())).toEqual(before);
+    const placed = wordsWithRoom(many, [], size, latin);
+    for (const [i, one] of placed.entries())
+      for (const other of placed.slice(i + 1)) expect(touch(one, other)).toBe(false);
+  });
+
+  it('are those of the big roads as long as half a town can be seen, and of all streets in a neighbourhood', () => {
+    const fits = (c: StreetName['c'], radiusM: number) =>
+      mayFit(name('Oak', { c, l: 5_000 }), scaleFor(radiusM, 350), size);
+    for (const radiusM of [minGlobeM, defaultGlobeM, 1_000]) expect(fits('street', radiusM)).toBe(true);
+    expect(fits('street', maxGlobeM)).toBe(false);
+    expect(fits('path', maxGlobeM)).toBe(false);
+    expect(fits('major', maxGlobeM)).toBe(true);
+  });
+
+  it('are left out as a whole when one of their letters has no picture', () => {
+    expect(shown([name('Οδός Ερμού'), name('Rue 🐸 Bleue', { y: 50 }), name('Rue Bleue', { y: 100 })])).toEqual([
+      'Rue Bleue',
+    ]);
+  });
+
+  it('are missing in an older square, and what nobody can read does no harm', () => {
+    expect(cut(packOf('12/1/1')).names).toEqual([]);
+    const good = name('Oak Street');
+    const strange = [
+      name(''),
+      name('x'.repeat(100_000)),
+      name('Two\nLines'),
+      name('\u202eBackwards'),
+      name('Canal', { c: 'canal' as 'street' }),
+      name('Nowhere', { x: Number.NaN }),
+      { c: 'street', x: 1, y: 1, a: 0, l: 9 } as unknown as StreetName,
+      good,
+    ];
+    expect(namesOf(strange)).toEqual([good]);
+    expect(cut(packOf('12/1/1', { names: strange })).names).toEqual([good]);
+  });
+
+  it('are chosen in a moment, also in a square with 3,000 of them', () => {
+    const town = Array.from({ length: 3_000 }, (_, i) =>
+      name(`Street of number ${i}`, {
+        x: (i * 7_919) % 8_000,
+        y: (i * 104_729) % 8_000,
+        a: (i % 180) - 89,
+        l: 40 + (i % 900),
+      }),
+    );
+    // the picture of a globe of 800 m on a phone holds a quarter of such a square
+    const scale = scaleFor(defaultGlobeM, 350);
+    const start = performance.now();
+    const words = town
+      .filter((one) => mayFit(one, scale, size))
+      .map((one) => ({ ...one, x: one.x * scale, y: one.y * scale, l: one.l * scale }));
+    expect(wordsWithRoom(words, [], size, latin).length).toBeGreaterThan(50);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 });
 

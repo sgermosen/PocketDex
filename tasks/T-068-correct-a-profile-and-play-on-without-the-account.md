@@ -27,7 +27,7 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 ## What is there already
 - `profile.update { nickname?, avatar?, ageBand?, helper?, locale? }`. Name and figure only from the lists. `ageBand` needs `ctx.parent`. It also sets the helper mode, brings the rules of the new age (nothing gets looser by itself) and refits the walking quests. All tested in `packages/core/test/profile.test.ts`.
 - `players.give(row, cmd)` runs a command as the server with `{ parent: true, confirmed: true }`. Its type only allows `sys.*` and `safety.update`.
-- Only a guest makes its own `seeds`. An account gets them from the server, for yesterday, today and the next two days.
+- Only a guest makes its own `seeds`. An account gets them from the server, for yesterday, today and the next nine days (two, when this task was written).
 - A deleted child: every call of its phone answers 401 `session`, `useSession().problem` becomes `'expired'`, the game stays on the phone, and the commands wait for ever. The same happens after 12 months, after a new password, and when a grown-up signs the phone out in the list of phones.
 - **And when nobody has confirmed the address within 14 days** (T-078). Then there is nothing left to sign in to: the page `again` says *"Sign in with the same address and go on"*, and the server answers `credentials`, as to a stranger. In that state the refusal needs one sentence more: *"If nobody has opened the link in our letter, we have forgotten the
   address, as the letter said. Play on without the account, or make a new one: the game on this phone comes along."*
@@ -69,7 +69,7 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - **Server and rules:** `PATCH /v1/family/players/:id` (`families.changeKid`), `leaveAccount` in `packages/core/src/guest.ts`. Tests: `accounts/family.test.ts` ("the profile of a child"), `saves.test.ts` ("a phone that goes on without its account").
 - **App:** `Game.playOn`, `SessionStore.playOn`; one way for both pages in `apps/mobile/src/state/play-on.ts` (sentence, grown-up, toast, globe). The age is `safety/Age.tsx`, name and figure are `account/NameAndFigure.tsx`. The sentence about the thread stands
   in Wick's place before a walk and with the troubles during it; it keeps quiet while there is something within reach.
-- **Played in the browser:** `e2e/play-on.spec.ts`, six tests with two real phones: deleted, third day offline, app closed and opened, a new chair with a new code; and what a grown-up corrects arrives on the phone of the child.
+- **Played in the browser:** `e2e/play-on.spec.ts`, seven tests, most of them with two real phones: deleted, eleventh day offline, app closed and opened, a new chair with a new code; and what a grown-up corrects arrives on the phone of the child.
   All of `account`, `safety`, `family` and `globe` ran again on GitHub with it.
 
 **Known, and on purpose:** a session that is over is not written down (nothing new is stored). After the app was closed, a phone without a network learns it only with its next answer from the server, and until then neither the buttons nor the thread are there. Whoever wants it
@@ -83,5 +83,6 @@ otherwise needs a line in the data map.
 4. The app closed in the last step of *Play on* left the name of the family on the phone. The next start clears it.
 5. Correcting a child to an **older** age said "the rules follow", and no rule changed. It has its own sentence now. The question shows which age was touched, and the card is chosen at once instead of after the answer.
 6. The test for "the third day" was green without *Play on*, because phones know nine days ahead since this morning. It plays the eleventh day now.
+7. The page for a new account sometimes lost a touch on "back" on a slow phone (red on GitHub twice, `account.spec.ts` line 119): it counted from the page that was drawn last. Every touch is one page now, and the test touches quicker than anything is drawn.
 
 **Seen from outside, and answered** (reviews of the app and of the rules, 07:30 and 08:08 UTC; both notes had got lost here): metres are written every two minutes instead of every 15 seconds; a move that is refused later in the background is told (`stayedOutside`); the clock that falls behind is **T-276**; the trails that `adoptGuest` leaves behind are **T-277**.
