@@ -9,6 +9,7 @@ export const photo = {
   poseOf: '{name}. Otra pose',
   me: 'Yo',
   choose: 'Lo que sale en la foto',
+  where: 'Dónde la hacemos',
   tabs: {
     friends: 'Amigos',
     globe: 'Globo',

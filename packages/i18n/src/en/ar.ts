@@ -4,6 +4,7 @@ export const ar = {
     enter: 'See it right here',
     room: 'In our room',
     table: 'On our table',
+    open: 'Open the camera',
     leave: 'Close the camera',
   },
   safety: {
