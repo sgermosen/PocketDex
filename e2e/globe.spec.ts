@@ -210,11 +210,15 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     await g.place();
     g.parent(false);
+    g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
     g.run({ type: 'outing.start', together: true });
-    await g.move('gps');
-    g.run({ type: 'flag', key: 'ui:mode', value: 0 });
     g.call('snoozle');
   });
+  await game.tap('How shall we walk?');
+  await expect(game.control(/^Live map/)).toBeVisible();
+  // steps know nothing of a place out there
+  await expect(game.control(/Is a place here not safe/)).toBeHidden();
+  await game.tap(/^Live map/);
   const sent: string[] = [];
   game.page.on('request', (request) => {
     if (request.url().includes('/v1/')) sent.push(`${request.url()} ${request.postData() ?? ''}`);
