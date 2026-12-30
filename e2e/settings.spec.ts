@@ -419,7 +419,7 @@ test('letters twice as large as usual: nothing is cut on the smallest phone', as
   const patch = badge.locator('xpath=ancestor::*[@role="img"]');
   for (const [nickname, locale] of [
     ['Wandering Mushroom', 'en'],
-    ['Lucky Firefly', 'es'],
+    ['Lucky Ladybird', 'es'],
   ] as const) {
     await call(nickname);
     await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
