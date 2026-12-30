@@ -84,17 +84,15 @@ export class Farewell {
   /**
    * The same without the app, with a link that somebody has asked for with their address. It works until it is too old,
    * so a second tap on the button finds the same day. It does not confirm the address: it ends an account, it begins none.
+   * Its letter needs no counter of its own: every link was counted when it was sent, and keep() ends it.
    */
   async leave(token: string): Promise<{ deleteAfter: number }> {
     const { db } = this.base;
-    const holder = await this.accounts.holderOf(db, 'leave', token);
-    const { deleteAfter } = await this.accounts.account(db, holder.playerId);
-    if (deleteAfter !== null) return { deleteAfter };
-    await this.accounts.mayWrite('deletion', holder.playerId);
+    const { playerId, familyId } = await this.accounts.holderOf(db, 'leave', token);
     return db.tx(async (t) => {
-      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [holder.familyId]);
-      // keep() ends these links without waiting for the family, so the row of the account is held as well
-      await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [holder.playerId]);
+      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [familyId]);
+      // keep() does not wait for the family, so the row of the account is held as well before the link is read again
+      await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [playerId]);
       return this.beginDeletion(t, await this.accounts.holderOf(t, 'leave', token));
     });
   }

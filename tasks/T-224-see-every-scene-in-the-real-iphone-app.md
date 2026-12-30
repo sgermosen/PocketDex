@@ -55,7 +55,8 @@ Decided: a look of its own instead of a step in `native.yml`, because then it ca
 
 **Second look, 05:27 UTC** (`globe-asleep encounter-mist encounter-clear match`): the creature in the Mist, the clear one and the four on their cushions are the same pictures as in the browser, with soft Mist, wool, brass and flags. `globe-asleep` was not finished after four minutes: sky, moonlight and the lamp are there, the globe itself is not yet
 (it came first and also waited for the start of the engine). It gets a second chance as the last one of a look, when the engine is warm.
-**Third look** since 05:28 UTC: `title-dark title-late photo showcase-creature`. **Then:** `glowup-glow glowup-after globe-asleep`. Differences become tasks, then `done`.
+**Third look, 06:02 UTC** (`title-dark title-late photo showcase-creature`, and the list brought `screen-photo` along): brass, glass, moonlight, the stage of the creature and the four in front of the camera are the same pictures as in the browser. No new difference.
+**Fourth and last look** since 06:03 UTC: `glowup-glow glowup-after globe-asleep`. Differences become tasks, then `done`.
 
 **Seen from outside** (2026-12-29-a, 30 December, lane "settings", look `screen-settings screen-legal screen-credits`, 05:34 UTC, job 163056187673):
 - **A picture of a screen shows the one before it.** `screen-legal` is the settings on their way down, `screen-credits` is the page of the text on its way out. `pause(1_500)` in `parade.ts` counts the time of JavaScript, while the simulator is minutes behind with drawing (`Convoluting texture`, 05:41 to 05:43). Before `photo` it would have to wait until the phone itself

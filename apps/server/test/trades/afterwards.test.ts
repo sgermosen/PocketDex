@@ -1,0 +1,197 @@
+/** What becomes of a trade: the end by itself, the last trace after 90 days, the export, and somebody who leaves. */
+import { BALANCE, DAY } from '@game/core';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { removeExpired, removeOld } from '../../src/jobs/cleaning.ts';
+import { confirmAddress, noticesOf, questionsOf, sign } from '../friends/support.ts';
+import type { Phone } from '../support/phone.ts';
+import type { World } from '../support/world.ts';
+import { startWorld } from '../support/world.ts';
+import {
+  change,
+  creaturesOf,
+  good,
+  guests,
+  leave,
+  neighbours,
+  nodded,
+  offer,
+  seen,
+  shown,
+  statusOf,
+} from './support.ts';
+
+const { tradeDays } = BALANCE.limits;
+
+let world: World;
+beforeEach(async () => {
+  world = await startWorld();
+});
+afterEach(() => world?.close());
+
+const everyFewMinutes = () => removeExpired(world.services.base);
+const everyNight = () => removeOld(world.services.base);
+const count = async (table: string): Promise<number> =>
+  (await world.db.query<{ n: number }>(`SELECT count(*) AS n FROM ${table}`))[0]!.n;
+
+it('what is out of time is written down in silence, and nobody is asked any more', async () => {
+  const { one, two } = await neighbours(world);
+  const [ada, ben] = [one.kid, two.kid];
+  const old = await nodded(world, ada, ben);
+  await sign(world, ada);
+  world.clock.advance(DAY);
+  const [young, waiting] = [await shown(world, ben, ada), await nodded(world, ben, ada)];
+  world.clock.advance((tradeDays - 1) * DAY);
+  const before = await seen(old.id, ada, ben);
+  expect(before.status).toBe('expired');
+
+  world.mails.length = 0;
+  const heard = await noticesOf(world, async () => {
+    expect(await everyFewMinutes()).toMatch(/ 1 trades out of time$/);
+    expect(await everyFewMinutes()).toMatch(/ 0 trades out of time$/);
+  });
+  expect(heard).toEqual([]);
+  await world.settled();
+  expect(world.mails).toEqual([]);
+
+  // everybody saw it like this already
+  expect(await seen(old.id, ada, ben)).toEqual(before);
+  expect(
+    await world.db.query('SELECT status, ended_at - expires_at AS late FROM trades WHERE id = $1', [old.id]),
+  ).toEqual([{ status: 'expired', late: 0 }]);
+  // and nothing else was touched
+  expect(await statusOf(young.id, ada, ben)).toBe('answered');
+  expect(await statusOf(waiting.id, ada, ben)).toBe('waitingParent');
+  for (const kid of [ada, ben]) expect(await questionsOf(world, kid)).toHaveLength(1);
+});
+
+it('the job goes past a table where somebody is busy, and does not make anybody wait', async () => {
+  // the embedded database has one connection, so nobody can ever be busy there
+  if (world.db.kind === 'embedded') return;
+  const { one, two } = await neighbours(world);
+  const [busy, quiet] = [await nodded(world, one.kid, two.kid), await nodded(world, two.kid, one.kid)];
+  world.clock.advance(tradeDays * DAY);
+  let said = '';
+  let done = (): void => {};
+  const jobIsDone = new Promise<void>((resolve) => {
+    done = resolve;
+  });
+  await Promise.all([
+    world.db.tx(async (t) => {
+      await t.query('SELECT 1 FROM trades WHERE id = $1 FOR UPDATE', [busy.id]);
+      await jobIsDone;
+    }),
+    // in a turn of its own, outside of that transaction
+    new Promise((resolve) => setTimeout(resolve, 200)).then(async () => {
+      said = await everyFewMinutes();
+      done();
+    }),
+  ]);
+  expect(said).toMatch(/ 1 trades out of time$/);
+  const statusInTheTable = async (id: string) =>
+    (await world.db.query<{ status: string }>('SELECT status FROM trades WHERE id = $1', [id]))[0]!.status;
+  expect([await statusInTheTable(busy.id), await statusInTheTable(quiet.id)]).toEqual(['waitingParent', 'expired']);
+  expect(await everyFewMinutes()).toMatch(/ 1 trades out of time$/);
+  expect(await count("approvals WHERE kind = 'trade'")).toBe(0);
+});
+
+it('ninety days after the end nothing is left of a trade, and those that are not over stay', async () => {
+  const { one, two } = await neighbours(world);
+  const [ada, ben] = [one.kid, two.kid];
+  await nodded(world, ada, ben);
+  await sign(world, ada);
+  await sign(world, ben);
+  await good(leave(ben, (await shown(world, ada, ben)).id));
+  await shown(world, ada, ben);
+  world.clock.advance(tradeDays * DAY);
+  await everyFewMinutes();
+  expect(await count('trades')).toBe(3);
+
+  // two have ended on the first day and one a week later
+  world.clock.advance((90 - tradeDays) * DAY);
+  expect(await everyNight()).toMatch(/, 0 trades, /);
+  world.clock.advance(1);
+  expect(await everyNight()).toMatch(/, 2 trades, /);
+  expect(await count("approvals WHERE kind = 'trade'")).toBe(0);
+  world.clock.advance(tradeDays * DAY);
+  expect(await everyNight()).toMatch(/, 1 trades, /);
+  expect(await count('trades')).toBe(0);
+});
+
+it('is in the export of the family: what lay there, without anything that was not shown', async () => {
+  const { one, two } = await neighbours(world);
+  const [ada, ben] = [one.kid, two.kid];
+  await two.parent.ok('PATCH /v1/family', { body: { name: 'Quagga456' } });
+  const [[give], [get]] = [await guests(world, ada, 'soxolo'), await guests(world, ben, 'fortling')];
+  await ben.play({ type: 'creature.rename', uid: get!, nickname: 'Zebra123' });
+  await change(world, ada, give!, { level: 3 });
+  const { id } = await good(offer(ada, ben, give!, { wants: 'fortling' }));
+  await good(ben.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid: get! } }));
+  await good(ada.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid: get! } }));
+  await good(ben.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid: give! } }));
+  await sign(world, ada);
+  await sign(world, ben);
+  world.clock.advance(DAY);
+  const [another] = await guests(world, ben, 'soxolo');
+  await good(offer(ben, ada, another!));
+
+  const read = async (parent: Phone, kid: Phone) => {
+    const { players } = (await parent.ok('GET /v1/account/export')) as { players: Array<Record<string, unknown>> };
+    return players.find(({ playerId }) => playerId === kid.id)!.trades as Array<Record<string, unknown>>;
+  };
+  const [soxolo, fortling] = [
+    { speciesId: 'soxolo', level: 3, prismatic: false, size: 'normal', metRealm: expect.any(String) },
+    { speciesId: 'fortling', level: 1, prismatic: false, size: 'normal', metRealm: expect.any(String) },
+  ];
+  const time = expect.stringMatching(/^2027-03-1\dT/);
+  const [first, second] = ['2027-03-10', '2027-03-11'];
+  const done = { nodded: true, status: 'done', endedOn: first, movedOn: first };
+  const open = { nodded: false, status: 'open', endedOn: null, movedOn: null };
+  expect(await read(one.parent, ada)).toEqual([
+    { with: 'Brave Marmot', day: first, beganAt: time, wishedFor: 'fortling', gave: soxolo, got: fortling, ...done },
+    // that the other child was there on this day is what the screen says, too. At what time is not in here
+    { with: 'Brave Marmot', day: second, gave: null, got: { ...soxolo, level: 1 }, ...open },
+  ]);
+  expect(await read(two.parent, ben)).toEqual([
+    { with: 'Brave Marmot', day: first, gave: fortling, got: soxolo, ...done },
+    {
+      with: 'Brave Marmot',
+      day: second,
+      beganAt: time,
+      wishedFor: null,
+      gave: { ...soxolo, level: 1 },
+      got: null,
+      ...open,
+    },
+  ]);
+  const text = JSON.stringify(await one.parent.ok('GET /v1/account/export'));
+  for (const word of ['Zebra123', 'Quagga456', get!]) expect(text).not.toContain(word);
+});
+
+it('goes with either of the two, and the other family is not asked about it any more', async () => {
+  const { one, two } = await neighbours(world);
+  const [ada, ben] = [one.kid, two.kid];
+  const { get } = await nodded(world, ada, ben);
+  expect(await two.parent.ok('GET /v1/approvals')).toHaveLength(1);
+  await confirmAddress(world, one.parent);
+  await one.parent.ok('DELETE /v1/family/players/:id', {
+    params: { id: ada.id },
+    body: { password: one.parent.password },
+  });
+  expect(await count('trades')).toBe(0);
+  expect(await ben.ok('GET /v1/trades')).toEqual([]);
+  expect(await two.parent.ok('GET /v1/approvals')).toEqual([]);
+  expect((await two.parent.ok('GET /v1/me')).pendingApprovals).toBe(0);
+  // nobody has moved, and the friend is free to show it to somebody else
+  expect(Object.keys(await creaturesOf(ben))).toContain(get);
+  await good(offer(ben, two.parent, get));
+
+  // no foreign key leads from the question to the trade: the job finds it
+  const [question] = await questionsOf(world, ben);
+  const late = await two.parent.call('POST /v1/approvals/:id', {
+    params: { id: question!.id },
+    body: { approve: true },
+  });
+  expect(late.error).toBe('notFound');
+  await everyFewMinutes();
+  expect(await questionsOf(world, ben)).toEqual([]);
+});

@@ -12,6 +12,7 @@ import type { ServerConfig } from '../../src/config.ts';
 import { loadConfig } from '../../src/config.ts';
 import type { Db } from '../../src/db/index.ts';
 import { createIntegrityVerifier } from '../../src/integrity/index.ts';
+import type { LinkPurpose } from '../../src/services/accounts.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import type { Services } from '../../src/services/index.ts';
 import { createStoreVerifiers } from '../../src/store/index.ts';
@@ -40,7 +41,7 @@ export interface World {
   /** Waits for mails and other work behind the replies. */
   settled(): Promise<void>;
   /** The secret part of the newest link of this kind in the mails to somebody. */
-  token(kind: 'verify' | 'reset', to: string): string;
+  token(kind: LinkPurpose, to: string): string;
   close(): Promise<void>;
 }
 

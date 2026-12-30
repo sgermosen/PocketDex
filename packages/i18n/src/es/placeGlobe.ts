@@ -26,7 +26,7 @@ export const placeGlobe = {
     stays: 'Lo que averigua se queda en él. El mapa se abre ahí, y tú eliges el punto exacto.',
     look: 'Mirar una vez',
     looking: 'Mirando…',
-    window: 'Va más rápido cerca de una ventana o al aire libre.',
+    window: 'Va más rápido cerca de una ventana o\u00a0al\u00a0aire\u00a0libre.',
   },
   town: {
     title: 'Buscar mi ciudad',

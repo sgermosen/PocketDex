@@ -8,8 +8,8 @@ export interface Task {
   /** What has been done, never more than `need`. */
   have: number;
   need: number;
-  /** full = finished, its present waits. fetched = the present was collected. */
-  status: 'open' | 'full' | 'fetched';
+  /** full = finished, its present waits. collected = the present was taken. */
+  status: 'open' | 'full' | 'collected';
 }
 
 export interface Poster {
@@ -53,7 +53,7 @@ const firstDay = (event: EventDef, { profile }: Pick<PlayerState, 'profile'>): Q
 
 function taskOf(quest: QuestDef, state: QuestState): Task {
   const need = targetOf(state.objective);
-  const status = state.claimed ? 'fetched' : questDone(state) ? 'full' : 'open';
+  const status = state.claimed ? 'collected' : questDone(state) ? 'full' : 'open';
   return { quest, state, need, have: status === 'open' ? state.progress : need, status };
 }
 
@@ -71,24 +71,24 @@ export type Whereabouts = 'path' | 'waiting' | 'been';
 
 export function whereIsLegend({ tasks, legend }: Poster, { personal }: Pick<PlayerState, 'personal'>): Whereabouts {
   if (personal.some(({ speciesId }) => speciesId === legend)) return 'waiting';
-  return tasks.some((task) => task.status === 'fetched' && guestOf(task) === legend) ? 'been' : 'path';
+  return tasks.some((task) => task.status === 'collected' && guestOf(task) === legend) ? 'been' : 'path';
 }
 
-export type Step = { do: 'fetch'; id: string } | { do: 'walk' };
+export type Step = { do: 'collect'; id: string } | { do: 'walk' };
 
 /** The one big next step. The present of the open card comes first. */
 export function stepOf({ tasks }: Pick<Poster, 'tasks'>, open?: string | null): Step {
   const full = tasks.filter(({ status }) => status === 'full').map(({ quest }) => quest.id);
   const id = full.find((one) => one === open) ?? full[0];
-  return id ? { do: 'fetch', id } : { do: 'walk' };
+  return id ? { do: 'collect', id } : { do: 'walk' };
 }
 
 /** The task whose card lies open when nobody has touched one: its present waits, or it is the first one that is not done. */
 export const cardOf = ({ tasks }: Pick<Poster, 'tasks'>): Task | null =>
   tasks.find(({ status }) => status === 'full') ?? tasks.find(({ status }) => status === 'open') ?? null;
 
-export const allFetched = ({ tasks }: Pick<Poster, 'tasks'>): boolean =>
-  tasks.length > 0 && tasks.every(({ status }) => status === 'fetched');
+export const allCollected = ({ tasks }: Pick<Poster, 'tasks'>): boolean =>
+  tasks.length > 0 && tasks.every(({ status }) => status === 'collected');
 
 /** A yearly festival has days without a year: '12-15'. */
 export const datesOf = ({ window }: Pick<EventDef, 'window'>): { from: string; to: string; yearly: boolean } =>

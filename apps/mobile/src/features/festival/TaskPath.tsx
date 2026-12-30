@@ -147,7 +147,7 @@ function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPres
           goal={state.objective}
           content={content}
           size={size - 2 * RING - 4}
-          met={status === 'fetched'}
+          met={status === 'collected'}
           ringing={full}
         />
         {full ? (

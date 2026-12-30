@@ -4,7 +4,7 @@ import { execute, newPlayer } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Poster } from '../../src/features/festival/poster.ts';
 import {
-  allFetched,
+  allCollected,
   cardOf,
   coloursOf,
   datesOf,
@@ -66,7 +66,7 @@ describe('the poster of a festival', () => {
     expect(seenOf({ event, run })).toEqual({ key: 'seen:festival:home-lights', value: 2026 });
   });
 
-  it('knows what is open, what waits to be fetched and what was fetched', () => {
+  it('knows what is open, what waits to be collected and what was collected', () => {
     const player = having(on('2026-03-20'), 'color-day:2026', {
       'cd-1': { progress: 2, claimed: true },
       'cd-2': { progress: 400 },
@@ -75,18 +75,18 @@ describe('the poster of a festival', () => {
     });
     const poster = only(player);
     expect(poster.tasks.map(({ status, have, need }) => [status, have, need])).toEqual([
-      ['fetched', 2, 2],
+      ['collected', 2, 2],
       ['open', 400, 800],
       ['full', 3, 3],
       ['full', 4, 4],
       ['open', 0, 5],
     ]);
-    expect(stepOf(poster)).toEqual({ do: 'fetch', id: 'cd-3' });
+    expect(stepOf(poster)).toEqual({ do: 'collect', id: 'cd-3' });
     expect(cardOf(poster)?.quest.id).toBe('cd-3');
-    expect(allFetched(poster)).toBe(false);
+    expect(allCollected(poster)).toBe(false);
   });
 
-  it('has one step after the other: fetch what is full, otherwise go for a walk', () => {
+  it('has one step after the other: collect what is full, otherwise go for a walk', () => {
     const player = on('2026-03-20');
     expect(stepOf(only(player))).toEqual({ do: 'walk' });
     expect(cardOf(only(player))?.quest.id).toBe('cd-1');
@@ -94,7 +94,7 @@ describe('the poster of a festival', () => {
       player.quests.events['color-day:2026']!.map(({ id }) => [id, { progress: 9_999, claimed: true }]),
     );
     const poster = only(having(player, 'color-day:2026', done));
-    expect(allFetched(poster)).toBe(true);
+    expect(allCollected(poster)).toBe(true);
     expect(stepOf(poster)).toEqual({ do: 'walk' });
     expect(cardOf(poster)).toBeNull();
   });
@@ -102,11 +102,11 @@ describe('the poster of a festival', () => {
   it('knows where the one at the end of the path is', () => {
     const player = on('2026-03-20');
     const poster = only(player);
-    const fetched = only(having(player, 'color-day:2026', { 'cd-5': { progress: 5, claimed: true } }));
+    const collected = only(having(player, 'color-day:2026', { 'cd-5': { progress: 5, claimed: true } }));
     const waits = [{ id: 'p1', speciesId: 'noonight' }] as PersonalSpawn[];
     expect(whereIsLegend(poster, { personal: [] })).toBe('path');
-    expect(whereIsLegend(fetched, { personal: waits })).toBe('waiting');
-    expect(whereIsLegend(fetched, { personal: [] })).toBe('been');
+    expect(whereIsLegend(collected, { personal: waits })).toBe('waiting');
+    expect(whereIsLegend(collected, { personal: [] })).toBe('been');
     // somebody else who waits says nothing about it
     expect(whereIsLegend(poster, { personal: [{ ...waits[0]!, speciesId: 'thumblot' }] })).toBe('path');
   });

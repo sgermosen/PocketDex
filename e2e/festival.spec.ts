@@ -20,8 +20,8 @@ const ALL = [
 /** A phone so long that the whole poster fits on it. */
 const LONG = { width: 390, height: 2_300 };
 
-/** Every task in the order of the path: so much was done, full = its present waits, fetched = it was collected. */
-type Path = Array<number | 'full' | 'fetched'>;
+/** Every task in the order of the path: so much was done, full = its present waits, collected = it was taken. */
+type Path = Array<number | 'full' | 'collected'>;
 async function walked(game: Game, path: Path): Promise<void> {
   await game.do((g, wish) => {
     g.stores.game.setState(({ player }) => {
@@ -30,7 +30,11 @@ async function walked(game: Game, path: Path): Promise<void> {
       const now = tasks.map((task, i) => {
         const { count, meters } = task.objective as { count?: number; meters?: number };
         const done = wish[i] ?? 0;
-        return { ...task, progress: typeof done === 'number' ? done : (count ?? meters)!, claimed: done === 'fetched' };
+        return {
+          ...task,
+          progress: typeof done === 'number' ? done : (count ?? meters)!,
+          claimed: done === 'collected',
+        };
       });
       return { player: { ...player, quests: { ...quests, events: { ...quests.events, [run]: now } } } };
     });
@@ -101,7 +105,7 @@ test('whoever cannot read touches the path and hears it', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.festival('home-lights'));
   await seenBefore(game, 'home-lights');
-  await walked(game, [300, 'fetched', 2]);
+  await walked(game, [300, 'collected', 2]);
   await open(game);
   // the first one that is not done lies open
   await expect(game.page.getByTestId('card-hl-1')).toBeVisible();
@@ -129,7 +133,7 @@ test('every full task has its present, and one touch takes one of them', async (
   await game.open({ age: 'kid', size: 'small' });
   await game.do((g) => g.festival('ice-pop-parade'));
   await seenBefore(game, 'ice-pop-parade');
-  await walked(game, ['fetched', 'full', 1, 'full', 'fetched']);
+  await walked(game, ['collected', 'full', 1, 'full', 'collected']);
   await open(game);
   // the eye is led to the present, also on the smallest phone
   await expect(game.page.getByTestId('card-pp-2')).toBeInViewport({ ratio: 0.99 });
@@ -153,7 +157,7 @@ test('the last present opens the gate', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.festival('ice-pop-parade'));
   await seenBefore(game, 'ice-pop-parade');
-  await walked(game, ['fetched', 'fetched', 'fetched', 'fetched', 'full']);
+  await walked(game, ['collected', 'collected', 'collected', 'collected', 'full']);
   await open(game);
   await game.control(COLLECT).click();
   await expect(game.text('Sipphony is waiting for you on the next walk')).toBeInViewport({ ratio: 1 });
@@ -255,7 +259,7 @@ for (const third of [0, 1, 2])
     for (const id of ALL.filter((_, i) => i % 3 === third)) {
       await game.do((g, festival) => g.festival(festival), id);
       await seenBefore(game, id);
-      await walked(game, ['fetched', 1]);
+      await walked(game, ['collected', 1]);
       await game.page.setViewportSize(LONG);
       await open(game);
       const words = await game.page.getByTestId('poster').innerText();

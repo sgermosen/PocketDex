@@ -122,7 +122,12 @@ async function send(path, body) {
   main.className = 'waiting';
   problem.textContent = '';
   try {
-    const reply = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const reply = await fetch(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout?.(20000),
+    });
     const answer = await reply.json().catch(() => ({}));
     return reply.ok ? { answer } : { error: answer.error || 'internal' };
   } catch {
@@ -211,7 +216,8 @@ if (form) {
   const field = form.querySelector('input');
   form.querySelector('label').textContent = words[kind].label;
   form.querySelector('button').textContent = words[kind].button;
-  field.addEventListener('invalid', (event) => { event.preventDefault(); problem.textContent = words[kind].wrong; });
+  // in the words of the page, not of the browser
+  field.addEventListener('invalid', (event) => { event.preventDefault(); problem.textContent = words[kind].wrong; field.focus(); });
 }
 const typed = pages[kind](words[kind]);
 form?.addEventListener('submit', (event) => {

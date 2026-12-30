@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961ba595f9e 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..689b1082e6fc58233644d2eedd08ce982337faad 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -162,7 +162,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -344,6 +374,19 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+@@ -344,6 +374,28 @@ test('a second phone reads the same globe from a code, and the code covers itsel
    await expect.poll(async () => (await second.state()).world.map).toEqual((await game.state()).world.map);
  });
  
@@ -175,14 +175,23 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
 +  await game.picture('no-camera', { also: ['small'] });
 +  await at(game, 'place-without').click();
 +  await expect(at(game, 'place-first')).toBeVisible();
-+  await chooseTown(game, 'bogota', /^Bogotá\. Colombia/);
++
++  await at(game, 'place-town').click();
++  await game.picture('town', { also: ['small', 'tablet'] });
++  await at(game, 'place-typed').click();
++  await game.do((g) => g.keyboard(260));
++  await at(game, 'place-typed').fill('bogota');
++  await expect(game.control(/^Bogotá\. Colombia/)).toBeVisible();
++  await game.picture('typing', { also: ['small'] });
++  await game.tap(/^Bogotá\. Colombia/);
++  await game.do((g) => g.keyboard(0));
 +  await streetsAreThere(game);
 +});
 +
  test('after a move the other phones of the family are not forgotten, and nothing jumps on the way', async ({
    game,
  }) => {
-@@ -373,10 +416,15 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -373,10 +425,15 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -199,7 +208,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
  });
  
  test('the fourth move of a day waits until tomorrow, but another size and the next street do not', async ({ game }) => {
-@@ -384,9 +432,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -384,9 +441,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const { globeMovesPerDay } = BALANCE.limits;
    await game.do((g) => g.place());
    const home = (await globeOf(game))!;
@@ -211,7 +220,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
      const center = { lat: home.center.lat + i * 0.1, lng: home.center.lng };
      const last = areas.at(-1) ?? home.center;
      if (flavourOf(center) !== flavourOf(last)) areas.push(center);
-@@ -399,11 +447,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +456,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -228,7 +237,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -419,6 +468,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -419,6 +477,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
  }) => {
    await game.open({ age: 'little' });
    await game.do((g) => g.place());
@@ -243,7 +252,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
    await game.do((g) => {
      g.parent(false);
      g.grownUp('ask');
-@@ -426,27 +483,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -426,27 +492,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
    });
    await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
    await expect(at(game, 'place-map')).toHaveCount(0);
@@ -285,7 +294,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961
  });
  
  test('the globe can be taken away, and the phone forgets the place', async ({ game }) => {
-@@ -454,20 +515,31 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,20 +524,31 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

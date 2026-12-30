@@ -15,7 +15,7 @@ export function FestivalScreen() {
   const music = useGame((g) => g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null;
   const { now, next } = useMemo(() => postersOf({ day, quests, profile }, content), [day, quests, profile, content]);
   /** Several at once: the one with a present comes first, and it stays until somebody touches another one. */
-  const [front, setFront] = useState(() => now.find((one) => stepOf(one).do === 'fetch')?.event.id);
+  const [front, setFront] = useState(() => now.find((one) => stepOf(one).do === 'collect')?.event.id);
   const poster = now.find(({ event }) => event.id === front) ?? now[0];
   useMusic(poster ? 'festival' : music);
   useCoversStage();
