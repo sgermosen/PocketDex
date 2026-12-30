@@ -61,7 +61,8 @@ export function IconButton({
         held={held}
         feeling={feeling}
         testID={testID}
-        style={{ width: size, height: size + thick, minWidth: size }}
+        // a toy is 56 points high at least: that would make an egg of a small round one
+        style={{ width: size, height: size + thick, minWidth: size, minHeight: size + thick }}
       >
         <Icon name={icon} size={Math.round(size * (isSign(icon) ? 0.46 : 0.66))} />
       </Toy>

@@ -64,7 +64,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | Write to a child | No text. Twelve fixed pictures, only between approved friends | Built |
 | Learn a real name | Names come from lists. Names of creatures are free text and **never leave the family**: another family sees a picture without the name, and who moves out leaves its name at home | Built |
 | Learn where home is | The code for a second phone contains the place of the globe. It is only shown in the grown-ups' area. Next to it: *"This code knows where your globe is. Only let phones of your family scan it, and take no photo of it."* It covers itself as soon as another page or another app is in front, or the five minutes of the grown-ups are over. While it can be seen, an Android phone refuses screenshots and shows an empty page in its list of open apps. An iPhone lets no app refuse a screenshot: there the sentence next to the code has to do it, and the code covers itself before the phone takes the picture for its list | Built. The picture in the list of open apps has not been looked at on a real phone yet: [T-205](../../tasks/T-205-keep-the-code-of-the-globe-out-of-the-list-of-open-apps.md) |
-| A family member who must not know where the child is | The report shows **how far and how long, never where**. One grown-up cannot put the other one out of the family; today only our support can stop an access (*Players → Suspend*). Letters from courts go to the lawyer | Built |
+| A family member who must not know where the child is | The report shows **how far and how long, never where**. One grown-up cannot put the other one out of the family; today only our support can stop an access (*Players → Pause the account*). Letters from courts go to the lawyer | Built |
 | Push a child into a trade or a purchase | Children trade inside the family only, unless a grown-up allows friends. A grown-up says yes to each trade, also to one with the own mother, and sees both creatures before. Either side can leave at any moment and nobody hears why. The same person can be asked at most twenty times a day, however often it says no. No message says that somebody waits. Purchases are off and never visible to a child | Built |
 
 ## 4. The eclipses
@@ -169,7 +169,7 @@ when it catches a family on the way, and when somebody wants to open the camera.
 
 1. **Is somebody in danger now?** Answer: call the emergency number (112, 999, 911). Then everything else.
 2. Write down the time, who told us, and what. **No name of a child, no address, no photo.**
-3. Stop it: [emergency switches](../DEPLOYMENT.md#8-emergency-switches), *Players → Suspend*, all sessions of the account.
+3. Stop it: [emergency switches](../DEPLOYMENT.md#8-emergency-switches), *Players → Pause the account*, all sessions of the account.
 4. **Delete nothing.** Keep logs and backups, otherwise nobody can find out what happened.
 5. Call the deputy and the lawyer. Ask: whom do we have to tell, and by when?
 6. Do not investigate people yourself. Suspicion of a crime against a child belongs to the police.

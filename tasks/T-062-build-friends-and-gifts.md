@@ -86,12 +86,12 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 
 **Works and was looked at** in both languages, on a small phone, a phone and a tablet, on the common Android phones of 360 points, and with letters of 1.3, 1.4 and 2.0: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed
 address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal; the longest invented names.
-**Played with two families** in the browser, against the real server, with the newest state: all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` (LAST), all four of `e2e/scanner.spec.ts` (08:03, because `ScanWindow.tsx` has changed). `features/friends` is green.
+**Played with two families** in the browser, against the real server, with the newest state: all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` (in parts, 09:26 to 10:08), all four of `e2e/scanner.spec.ts` (08:03, because `ScanWindow.tsx` has changed). `features/friends` is green.
 **Tried as other people** (`everybody` with these two screens, 08:38 to 09:12): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
 **Release checklist:** 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
 **The documents** say that friends and gifts exist: `STORE_FORMS.md`, `SAFETY_CONCEPT.md` section 3, `docs/store/README.md`, `docs/UX_BLUEPRINT.md` section 10; the new shared parts stand in `docs/guides/ADD_A_SCREEN.md`.
 
-**Missing:** no child has played it yet (first box above), and `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate) and `i18n` were.
+**Missing:** no child has played it yet (first box above). Nobody has seen these screens in the real apps: there the parade has only the page of a guest (`screen-friends`, `screen-gifts` in `apps/mobile/src/debug/parade-rooms.ts`). `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate) and `i18n` were.
 
 **Next step:** somebody else plays it, attacks it and says "done".
 

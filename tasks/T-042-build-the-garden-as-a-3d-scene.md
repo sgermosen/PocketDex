@@ -92,9 +92,9 @@ the side, somebody who was let go and walks out, close-ups of friends and pots, 
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
 **Works in unit tests** (`test/stage/garden.test.ts`, 42 tests; `rig.test.ts`, `moves.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
-**Works in the browser with a real finger:** two friends, three pots, three doors and the grass, with their sounds (`-g answers`, 09:18 UTC); a turned garden that comes back, with the small buttons of T-043 (`-g turned`, 08:13); a garden in which somebody stays until the
+**Works in the browser with a real finger:** two friends, three pots, three doors and the grass, with their sounds (`-g answers`, 09:18 UTC); a turned garden that comes back, with the small buttons of T-043 (`-g turned`, 10:02); a garden in which somebody stays until the
 night (`-g until`, 09:11) and until the day after (`-g after`, 09:14).
-**The final pictures** (30 December, after all repairs: day 08:24, night 08:27, close-up 08:31, just begun 08:34 UTC): all of these browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
+**The final pictures** (30 December, played once more after everything else had changed around them: day 09:56, close-up 09:59, turned 10:02, night 10:05 UTC): their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
 **Under the real screen** (T-043, looked at on a phone at 05:19 and 05:28): the small buttons lie right below their pots, a friend who is touched stands free between the numbers at the top and its card, and whoever hatches laughs in its own pot above the card, then goes
 back to the others.
 **On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (04:54 UTC). In the Android app the whole screen stands where it should (08:10), and so do the
