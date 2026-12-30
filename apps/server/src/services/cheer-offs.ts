@@ -197,8 +197,14 @@ export class CheerOffs {
   }
 
   /** Somebody has left the table. The others go on, and nobody has it harder. */
-  left(table: Table, { member, uids }: Seat): void {
+  left(table: Table, { member, uids }: Seat, hosted: boolean): void {
     const { game } = table;
+    if (!game && hosted) {
+      // what was open was open for the one who has gone. Every phone knows that from the new host, and the new host chooses
+      table.stage = null;
+      for (const seat of table.seats) seat.uids = [];
+      return;
+    }
     if (!game) {
       if (uids.length) this.tellRoom(table);
       return;

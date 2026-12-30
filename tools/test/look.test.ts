@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { alone } from '../alone.mjs';
-import { asText, PHONES, readLog, wish, wishesIn } from '../look.mjs';
+import { asText, onePhone, PHONES, readLog, wish, wishesIn } from '../look.mjs';
 import { dumped, fate, heard, troubles, whiteClock } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -74,6 +74,20 @@ describe('a look at a screen on a machine of GitHub', () => {
     const browser = { name: 'web-album-3', files: 'album', titles: 'new' };
     expect(titles('phone', garden, browser, games)).toBe('garden|title|game-');
     expect(titles('phone', garden, { ...games, titles: '' })).toBe('');
+  });
+
+  it('gives a phone the largest letters when everybody who asked for it wants them', () => {
+    const settings = { name: 'phone-1', files: 'phone', titles: 'large letters: settings|credits' };
+    const garden = { name: 'phone-2', files: 'phone', titles: 'garden' };
+    expect(onePhone([settings])).toEqual({ titles: 'settings|credits', large: true, waits: [] });
+    expect(onePhone([garden])).toEqual({ titles: 'garden', large: false, waits: [] });
+    // one phone has one size for everybody, and whoever is left out hears about it
+    expect(onePhone([settings, garden])).toEqual({
+      titles: 'settings|credits|garden',
+      large: false,
+      waits: ['phone-1'],
+    });
+    expect(onePhone([])).toEqual({ titles: '', large: false, waits: [] });
   });
 });
 

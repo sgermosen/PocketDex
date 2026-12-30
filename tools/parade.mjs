@@ -168,8 +168,10 @@ export function install(apk) {
   return app;
 }
 
-async function play(apk) {
+async function play(apk, large) {
   const app = install(apk);
+  // twice as large is as far as the settings of Android go
+  if (large) adb('shell', 'settings', 'put', 'system', 'font_scale', '2.0');
   /** With a name it goes on there: src/debug/parade.ts reads the link that the app was opened with. */
   const start = (from) =>
     ask(
@@ -179,7 +181,10 @@ async function play(apk) {
 
   mkdirSync(SHOTS, { recursive: true });
   const photo = (name) =>
-    writeFileSync(join(SHOTS, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }));
+    writeFileSync(
+      join(SHOTS, `${name}${large ? '.large' : ''}.png`),
+      execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
+    );
   let missing = null;
   let pid = '';
   let tries = 0;
@@ -291,8 +296,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [what, file, wanted = ''] = process.argv.slice(2);
   const apk = file && resolve(file);
   if (!apk || !existsSync(apk)) {
-    console.error('node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk>');
+    console.error('node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk> [large]');
     process.exitCode = 2;
   } else if (what === '--pack') pack(apk, { EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' });
-  else process.exitCode = await play(apk);
+  else process.exitCode = await play(apk, wanted === 'large');
 }

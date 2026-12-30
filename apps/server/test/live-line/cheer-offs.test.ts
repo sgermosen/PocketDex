@@ -186,16 +186,22 @@ describe('before it begins', () => {
     await hangUp(players);
   });
 
-  it('is not begun by a new host for whom it is not open', async () => {
+  it('goes home with the host for whom it was open, and the new host chooses', async () => {
     const players = await family(3);
     const [host, a, b] = players as [Player, Player, Player];
     host.talk.say({ t: 'coop.open', stage: STAGE });
     for (const p of players) p.talk.say({ t: 'coop.ready', uids: p.uids });
     await a.talk.next('coop.room', (r) => r.ready.length === 3);
+    await b.talk.next('coop.room', (r) => r.ready.length === 3);
+    const since = b.talk.mark();
     host.talk.say({ t: 'party.leave' });
-    expect((await a.talk.next('coop.room')).ready).toEqual([a.phone.id, b.phone.id]);
+    await a.talk.next('party', (r) => r.members.length === 2);
     a.talk.say({ t: 'coop.begin' });
     expect(await a.talk.no()).toBe('notReady');
+    // nobody goes on waiting for guests who do not come any more
+    b.talk.say({ t: 'coop.ready', uids: b.uids });
+    expect(await b.talk.no()).toBe('notReady');
+    expect(kinds(since())).toEqual(['party', 'error']);
     await hangUp(players);
   });
 });

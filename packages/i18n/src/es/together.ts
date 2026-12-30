@@ -83,7 +83,7 @@ export const together = {
     readyOff: 'Elegir otra vez',
     start: 'Empezar',
     says: '{name} dice cuándo empieza.',
-    soon: 'Con todas las marcas, empiezas tú.',
+    soon: 'Cuando todos tengan su marca, empiezas tú.',
   },
   play: {
     rest: 'Tus amigos descansan. ¡Anima tú a los demás!',
