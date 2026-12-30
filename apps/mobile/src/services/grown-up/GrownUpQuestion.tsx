@@ -103,6 +103,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const sum = question.factors.map((n) => numberWord(n, languageOf(language))).join(' × ');
   /** An ear hears the numbers and its own answer in one go: a phone reads nothing else that lies in there. */
   const heard = [sum, note ?? typed].filter(Boolean).join('. ');
+  /** After a wrong answer the numbers are others, and whoever listens is on the keys by then. */
+  const news = note && !resting ? `${note}. ${sum}` : (note ?? (typed || null));
   const press = (key: string): void => setTyped((old) => (old.length < DIGITS ? old + key : old).replace(/^0+/, ''));
   function check(): void {
     if (grownUpGate.answer(Number(typed))) feel.success();
@@ -156,7 +158,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
               </Words>
               <Live
                 style={[styles.answer, cramped && styles.answerCramped]}
-                says={note ?? (typed || null)}
+                says={news}
+                {...(news ? { accessibilityLabel: news } : {})}
                 how="assertive"
               >
                 {note ? (

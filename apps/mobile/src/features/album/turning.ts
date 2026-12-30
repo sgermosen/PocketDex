@@ -1,3 +1,5 @@
+import type { Course } from '../../ui/index.ts';
+
 /**
  * Which page lies on top and which one is coming. Pure: fingers and animations live on another thread than this, and on a slow phone their
  * messages wait in a queue. So each of them only says what has happened, in the order in which it happened, and is never too late.
@@ -34,23 +36,9 @@ export const land = (now: Now): Now => (now.next !== null && now.by !== 'hand' ?
 /** So far, or quickly, and the page goes over by itself. Otherwise it falls back. */
 const OVER = 0.35;
 const QUICK = 600;
-/** Only whoever comes back this far has turned round: a finger rolls a little when it leaves the glass. */
-const ROUND = 14;
-
-/** Which way a finger is going, counted along the way of its page: 1 = on, -1 = back again. `edge` is the farthest it has come on that way. */
-export interface Course {
-  way: 1 | -1;
-  edge: number;
-}
-/** The finger has moved, and is `pulled` points away from where it began. */
-export function follow({ way, edge }: Course, pulled: number): Course {
-  'worklet';
-  if ((edge - pulled) * way >= ROUND) return { way: way === 1 ? -1 : 1, edge: pulled };
-  return { way, edge: way === 1 ? Math.max(edge, pulled) : Math.min(edge, pulled) };
-}
 /**
- * The finger lets go. The speed says how quick it was, but never which way: phones lay a parabola through its last points, and for a finger that
- * runs and slows down before it leaves the glass, that parabola already comes back. So a child lost pages that it had pulled across half the book.
+ * The finger lets go. Its course is counted along the way of the page: 1 = on, -1 = back again. The speed says how quick it was, but never which
+ * way (ui/course.ts): so a child lost pages that it had pulled across half the book.
  */
 export function goesOver({ way }: Course, speed: number, amount: number): boolean {
   'worklet';

@@ -197,7 +197,7 @@ Dates of the moon calendar can differ by a day from country to country: look aga
 
 |         | Language                                                         | Why here                                                                                                                                                                                        |
 | ------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | Portuguese (Brazil)                                              | Tasks [T-010](../tasks/T-010-open-the-portuguese-edition.md) to T-018 are ready. ⚖ Brazil has its own law for children online ([research 06](research/06-market-and-positioning.md), source 45) |
+| 1       | Portuguese (Brazil)                                              | Tasks [T-010](../tasks/T-010-open-the-portuguese-edition.md) to T-018 and T-302 to T-306 are ready. ⚖ Brazil has its own law for children online ([research 06](research/06-market-and-positioning.md), source 45) |
 | 2, 3, 4 | French, German, Italian                                          | Neighbours of our two test towns, same law                                                                                                                                                      |
 | 5       | The language of a partner town: Galician, Catalan, Basque, Irish | Few people, much love. The town reads it aloud to itself                                                                                                                                        |
 | 6       | Polish, Dutch                                                    | -                                                                                                                                                                                               |
@@ -206,7 +206,7 @@ Dates of the moon calendar can differ by a day from country to country: look aga
 
 - About 27,000 words for each language, counted on 24 December 2026. `local` or `haiku` writes, **a native grown-up reads it aloud to a child** and changes what
   nobody laughs at. ◇ €800 to €1,350 for the reader.
-- Size: the nine tasks T-010 to T-018 for every language, then a reader for two days.
+- Size: fourteen tasks like T-010 to T-018 and T-302 to T-306 for every language, then a reader for two days.
 - **Not if** nobody can answer a letter in this language, or we may not open the stores in its countries yet.
 - How: [TRANSLATE](guides/TRANSLATE.md).
 

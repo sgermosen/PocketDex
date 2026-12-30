@@ -6,13 +6,13 @@ People decide in about three pictures. So the order is: laugh (1), understand (2
 **One command makes them, from the version that lies here:**
 
 ```bash
-npm run store:pictures                             # everything in this document but the video and picture 6. Half an hour and more without a graphics card
+npm run store:pictures                             # everything in this document but the video and picture 6. A good hour without a graphics card
 npm run store:pictures -- --project=iphone -g 3    # one of them, in both languages. Projects: iphone ipad play fold-square fold-book fold-closed rest
 STORE_DRAFT=1 npm run store:pictures -- -g 3       # small and quick, to look at a state: they go into .data/store/draft
 ```
 
 It needs the models of the game: `npm ci`, `npm run assets` and `npx playwright install chromium` once before. **Nothing on this computer?** GitHub makes them, too: _Actions_,
-_Release to test tracks_, _Run workflow_, mode _rehearse_. An hour later four parcels called `store-pictures-…` lie at the end of the page of this run. Unpack them into one folder.
+_Release to test tracks_, _Run workflow_, mode _rehearse_. When this run is over (allow an hour, the iPad takes 25 minutes) four parcels called `store-pictures-…` lie at the end of the page of this run. Unpack them into one folder.
 
 They lie in `.data/store/<version>/`, never in git: they show one version, and the next one makes them again. A second run writes over the first one, and a picture that could not be made
 is **missing**, never an old one. The states are in [`e2e/store/eight.pictures.ts`](../../e2e/store/eight.pictures.ts), the frame and all sizes in `frame.ts` beside it.
