@@ -92,14 +92,20 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 04:25 UTC.** Everything was read and the generated projects of both systems were looked at. `tools/native-privacy/{bytes,android,rules}.mjs` are drafts that nobody calls yet; `bytes.mjs` was
-compared with `readelf` and `unzip` on the 33 libraries of the AR engine: no difference. **Next step:** `tools/native-privacy/iphone.mjs`, the new rules in `privacy-rules.json`, then the tests.
+**30 December, 04:35 UTC.** Steps 1, 2 and 3 work: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests. Tried here from end to end on two folders that look like our apps (made
+from the generated projects, with the real `aapt2` and stand-ins for `plutil` and `otool`), and with two real release bundles: ours is accepted, one of the test harness is refused. **Not yet seen on a real app.**
+**Next step:** the workflows: `native.yml` (entitlements before they are emptied, job without the position), the links in both smoke scripts, `release.yml`.
 
 Decisions, with their reason:
-- The tool is split like `tools/licences.mjs`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 400 lines.
+- The tool is split like `tools/simulate.ts`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 450 lines.
 - A number in the rules has its reason next to it (`"targetSdk": { "value": 36, "reason": "…" }`), so that the sentence in the log can say why.
 - `features` names what every upright game needs by itself (`faketouch`, `screen.portrait`: the system adds both). Everything else that is needed is a fault, so a new feature of a library is red, not only the eleven of `NOT_NEEDED`.
 - Finding nothing is always a fault: no script, no library of 64 bit, no merged manifest, no privacy manifest. A check that reads the wrong place would be green for ever otherwise.
 - 16 KB: beside the alignment of the parts, a library that lies in the package as it is has to begin at a multiple of 16384. That is how the store build keeps them, and Google Play looks at both.
 - iPhone texts without a second list: the English text in `Info.plist` says which line of `en.json` it is, and the same line is demanded in both languages. So `LOCATION=off` (`locationNever`) is covered, too.
 - Without the position: a function with a test (`--manifest=`) instead of a `grep` in the workflow, over every merged manifest that is found.
+- `neverInside` stands once for both apps. Beside `__game` it names `sandbox.payments`, the key of the pretend shop: an app with `EXPO_PUBLIC_STORE=sandbox` must not reach a store either.
+- The link is not in the rules but comes out of `brand.json`, because T-001 promises that a new name needs no other file.
+- **The old check of the iPhone could not see most trackers.** It read the names of frameworks, but with Expo nearly every library is built into the program itself and has no framework of its own. Now the names of
+  the classes in the machine code are read, too (`ios.forbiddenCode`), and with them the only door to the advertising number (`ASIdentifierManager`), which such libraries look up by name.
+- Two more things that a store refuses and that cost one line each: the SDK with which the iPhone app was built (row "Uploads need Xcode 26" in `docs/DEPLOYMENT.md`), and the lowest iOS.

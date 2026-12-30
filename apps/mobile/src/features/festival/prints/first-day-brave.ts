@@ -1,6 +1,6 @@
 /** Big shoes, a big bag, a wobbly smile, and one hand that is there. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { box, curve, inside, line as straight, oval, poly, star } from '../../../ui/icons/draw.ts';
+import { box, curve, inside, oval, poly, star, line as straight } from '../../../ui/icons/draw.ts';
 import { head } from './people.ts';
 import { field, grain, hatch, press, rays, ridges, worn } from './press.ts';
 import type { Print } from './print.ts';
@@ -22,7 +22,7 @@ const YARD = 'M-10 226C60 212 250 212 330 226V280H-10Z';
 
 export function firstDayBrave(): Print {
   const tools = press(INK);
-  const { flat, line, piece, dark, shade, limb } = tools;
+  const { line, piece, dark, shade, limb } = tools;
   const x = 150;
   const face = head(tools, x, 104, 31, { skin: SKIN, hair: '#5b3423', cut: 'short', cheeks: '#f08a6a', wobbly: true });
   const window = (wx: number, wy: number): Drawing => [

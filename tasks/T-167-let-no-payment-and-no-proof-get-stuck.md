@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:50
 by: 2026-12-29-a
 needs: [T-078]
-files: [apps/server/src/services/devices.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/google.ts, apps/server/src/config.ts, apps/server/test/adapters/google-store.test.ts, apps/server/test/adapters/fake-google.ts, apps/server/test/accounts/login.test.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/config.test.ts, apps/server/test/db.test.ts, apps/server/test/build.test.ts, apps/server/README.md]
+files: [apps/server/src/services/devices.ts, apps/server/src/services/settlement.ts, apps/server/src/services/orders.ts, apps/server/src/adapters.ts, apps/server/src/store/google.ts, apps/server/src/config.ts, apps/server/test/adapters/google-store.test.ts, apps/server/test/adapters/fake-google.ts, apps/server/test/accounts/login.test.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/config.test.ts, apps/server/test/db.test.ts, apps/server/test/build.test.ts, apps/server/README.md]
 verify: npx vitest run --project server adapters shop config accounts/login && npm run typecheck
 parts: []
 ---
@@ -60,7 +60,7 @@ A builder works on it since 03:50 UTC, before T-085 changes the same `settlement
 - The receipt of an order whose family has left is not written down again (`keepReceipt`): it names their account at the store
 - `environment` travels with the message, so that the purchase of a tester whose phone never came back is not counted as money
 - `repair()` takes every order for itself and `findRefunds()` every store. One that is broken would otherwise cost all the others behind it their three days. The job still ends red, and the log names the order
-- A store that somebody has taken out of `STORE_PROVIDERS` (an emergency switch) does not count as told about a delivery. Before, `finish()` wrote down that everything was done, and Google would have paid the money back
+- A store that somebody has taken out of `STORE_PROVIDERS` (an emergency switch) does not count as told about a delivery. Before, `finish()` wrote down that everything was done, and Google would have paid the money back. And `confirm` in `orders.ts` says `receiptPending` meanwhile, no longer `receiptRefused`: a family that had just paid was told that the store does not confirm it
 - A second payment for an order that is paid already is written into the log and answered with 200. Nobody finishes it, so Google gives that money back. A repeated message would change nothing
 - `APPLE_APP_ID` is asked for in every environment that checks purchases of the real App Store, not only in production: `createAppleStore` stops everywhere without it
-- The app ends in an error when the server was faster at Google than the phone (`deliver()` in `apps/mobile/src/state/payments.ts`). That was possible before and gets more frequent now. Not our file: it stands in [T-074](T-074-build-the-family-store.md)
+- The app ended in an error when the server was faster at Google than the phone (`deliver()` in `apps/mobile/src/state/payments.ts`). That gets more frequent now. [T-074](T-074-build-the-family-store.md) has repaired it, with two tests

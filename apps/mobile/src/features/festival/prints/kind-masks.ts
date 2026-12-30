@@ -1,18 +1,6 @@
 /** A tomato, a cat that is a tiger tonight, and soup for both of them. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import {
-  arc,
-  blob,
-  box,
-  curve,
-  inside,
-  leaf,
-  line as straight,
-  oval,
-  poly,
-  scallop,
-  star,
-} from '../../../ui/icons/draw.ts';
+import { arc, blob, curve, inside, leaf, oval, star, line as straight } from '../../../ui/icons/draw.ts';
 import { dot, field, grain, press, rays, ridges, screen, turned, worn } from './press.ts';
 import type { Print } from './print.ts';
 
@@ -130,7 +118,8 @@ export function kindMasks(): Print {
     ],
     276,
     206,
-    9,
+    4,
+    [-7, 0],
   );
   const tomato = blob([
     [88, 126],
@@ -206,7 +195,7 @@ export function kindMasks(): Print {
             3,
           ),
           ...limb('M90 116C90 108 94 104 98 102', GREEN, 4.4, 2.2),
-          ...cat,
+          ...turned(cat, 0, 0, 0, [-6, 0]),
         ],
       },
       { life: 'bob', marks: tiger },

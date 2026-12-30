@@ -3,7 +3,7 @@ import type { Creature } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { createPilot } from '../../src/stage/actors/pilot.ts';
 import type { Pose, Screen } from '../../src/stage/camera/shots.ts';
-import { fitDistance, freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
+import { fitDistance, freeArea, groundAt, poseOf, project } from '../../src/stage/camera/shots.ts';
 import {
   blanket,
   butterflyBody,
@@ -16,7 +16,7 @@ import {
   seedling,
   stall,
 } from '../../src/stage/clay/garden.ts';
-import { meadow } from '../../src/stage/clay/meadow.ts';
+import { fromMiddle, meadow } from '../../src/stage/clay/meadow.ts';
 import type { V3 } from '../../src/stage/math.ts';
 import { seeded, turnBetween } from '../../src/stage/math.ts';
 import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts';
@@ -288,18 +288,22 @@ describe('the picture of the garden', () => {
             ];
             const face = boxOf(spot, [tall * 0.3, tall * 0.9], wide * 0.35, pose, screen)!;
             expect(seenOf(face, inFront), where).toBeGreaterThan(0.7);
-            // the picture belongs to this friend, not to the back of somebody else
-            const picture = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
+            // the picture belongs to this friend, not to the back of somebody else, also around the buttons at the bottom
+            const picture = { left: 0, right: screen.width, top: free.y, bottom: screen.height };
             const ours = seenOf({ ...picture, near: box.near }, inFront);
             expect(ours, where).toBeGreaterThan(0.45);
             others += 1 - ours;
             views++;
-            // and the camera stands in nobody, and where neither the fence nor the edge of the lawn is close
+            // the camera stands in nobody
             const [x, , z] = pose.position;
             for (const other of around)
               if (other.height > pose.position[1] - 0.2)
                 expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
-            expect(Math.abs(x), where).toBeLessThan(Math.max(2.65, 1.45 + z * 0.7));
+            // and nobody sees where the lawn ends
+            for (const corner of [0, screen.width]) {
+              const [grassX, , grassZ] = groundAt(corner, screen.height, pose, screen)!;
+              expect(fromMiddle(grassX, grassZ), where).toBeLessThan(0.95);
+            }
           }
         }
     // somebody at the edge is cosy, a back that fills the corner is not

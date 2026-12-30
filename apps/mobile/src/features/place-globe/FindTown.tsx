@@ -88,7 +88,7 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
           </Rows>
         </Card>
       ) : nothing ? (
-        <Card look="felt" style={styles.nothing}>
+        <Card look="felt" colour={colours.navy} style={styles.nothing}>
           <Icon name="sign-place" size={26} color={colours.navy} />
           <View style={styles.words}>
             <Words kind="strong">{t('placeGlobe.town.nothing')}</Words>

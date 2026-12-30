@@ -81,7 +81,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
           </Words>
         </>
       ) : null}
-      <Card look="felt" style={styles.promise}>
+      <Card look="felt" colour={colours.navy} style={styles.promise}>
         <Icon name="sign-lock" size={26} color={colours.navy} />
         <View style={styles.words}>
           <Words kind="strong">{t('placeGlobe.here.once')}</Words>

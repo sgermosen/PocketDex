@@ -114,14 +114,14 @@ function shareOf(box: Box, other: Box): number {
 
 /** How the camera may look at one friend: from which side, and how much from above. */
 const SIDES = [0, -12, 12, -24, 24, -36, 36, -48, 48];
-const HEIGHTS = [15, 26, 36];
-/** What a view costs. 1 = the friend is hidden completely. */
+const HEIGHTS = [15, 22, 29, 36];
+/** What a view costs. 1 = the picture is full of others who stand in front. */
 const COST = {
-  /** Every degree beside the straight view, and above it: from up there one sees less of a face. */
-  aside: 0.004,
-  above: 0.01,
-  /** Somebody in front takes the whole picture, but hides nothing of our friend. */
-  inFront: 0.7,
+  /** Our friend is hidden completely. */
+  hidden: 2,
+  /** Every degree beside the straight view, and above it: from up there one sees hats and lids instead of faces. */
+  aside: 0.003,
+  above: 0.013,
   never: 10,
 };
 /** The camera needs room of its own: so far away from everybody, or so far above them. */
@@ -158,7 +158,7 @@ export function freeView(
       if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + COST.never;
       const closer = (other.x - place.x) * Math.sin(yaw * RAD) + (other.z - place.z) * Math.cos(yaw * RAD);
       const box = closer > 0.15 ? boxOf(other, pose, screen) : null;
-      return box ? sum + shareOf(friend, box) + shareOf(picture, box) * COST.inFront : sum;
+      return box ? sum + shareOf(friend, box) * COST.hidden + shareOf(picture, box) : sum;
     }, 0);
   };
   return HEIGHTS.flatMap((pitch) => SIDES.map((yaw) => ({ yaw, pitch })))

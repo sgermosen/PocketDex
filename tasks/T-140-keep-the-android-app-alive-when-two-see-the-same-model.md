@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: S
 area: app
-status: taken
-since: 2026-12-30 04:02
-by: 2026-12-29-a
+status: done
 needs: [T-096]
 files: [apps/mobile/src/stage/files/unpack.ts (new), apps/mobile/src/stage/files/use-file.ts (new), apps/mobile/src/stage/files/copy-out.ts (new), apps/mobile/src/stage/files/copy-out.native.ts (new), apps/mobile/src/stage/actors/Model.tsx, apps/mobile/test/stage/unpack.test.ts (new), apps/mobile/test/two-versions.test.ts (new), docs/ARCHITECTURE.md]
 verify: npx vitest run --project mobile unpack && npm run look -- phone -g "globe-asleep|campfire|showcase"
@@ -45,13 +43,13 @@ An address that begins with `file://` goes another way: `downloadURLToTempFile` 
 - The engine loads again only when `source` changes. After a second copy the address is the same, so the view needs a new `key`
 
 ## Done when
-- [ ] `globe-asleep`, `showcase-creature`, `showcase-keeper`, `match`, `campfire` have a picture from the real Android app
-- [ ] The log of that run has no `Copied resource` and no `Fatal signal`
+- [x] `globe-asleep`, `showcase-creature`, `showcase-keeper`, `match`, `campfire` have a picture from the real Android app
+- [x] The log of that run has no `Copied resource` and no `Fatal signal`
 - [x] A test holds two views, one copy, and the second try
 
 ## Where it stands
-**The code is there** since 04:04 UTC on 30 December (`stage/files/unpack.ts`, `use-file.ts`, `copy-out.native.ts`, `<Model>`), and it reaches the phone since 04:16. **Missing:** the proof on the real app. Look `phone-my9mj009` (04:18 UTC) plays `globe-asleep campfire garden match showcase-creature showcase-keeper`.
-`npm run look -- phone -g "campfire|match"` repeats it, `.shots/phone/log.txt` has the answer.
+**Done and proven on the real app** (look `phone-my9mj009`, 04:32 UTC on 30 December): `globe-asleep`, `showcase-creature`, `showcase-keeper`, `match`, `campfire` and `garden` in one go. 0 × `Copied resource`, 0 × `Fatal signal`, 82 files of its own. Before, the campfire ended the app in each of two looks.
+`npm run look -- phone -g "campfire|match"` repeats it, `.shots/phone/log.txt` has the answer. The code: `stage/files/unpack.ts`, `use-file.ts`, `copy-out.native.ts`, `<Model>`.
 
 **The first proof was worth nothing.** Look `phone-my9m0q03` had three pictures and no crash, and still 44 × `Copied resource`: the app had the version for the browser of `copy-out.ts`, which does nothing. A file with a version for the phone has to be imported **without its ending** (`'./copy-out'`), otherwise the
 bundler takes it by its name. Types, unit tests and browser tests are green with both. `test/two-versions.test.ts` finds it now, in all of `apps/mobile/src`; this was the only one. A race that does not happen once proves nothing: count the copies, not the crashes.

@@ -11,6 +11,7 @@ import type { IconName } from '../../ui/index.ts';
 import {
   Button,
   colours,
+  Icon,
   IconButton,
   Page,
   READING_WIDTH,
@@ -28,7 +29,7 @@ import type { GlassProps } from './Glass.tsx';
 import { LANDS_MS } from './Glass.tsx';
 import { MapView } from './MapView.tsx';
 import { useRoomFor } from './parts.tsx';
-import { isFarAway, isSameGlobe, minutesToEdge, ownEdge, sizeNear } from './placing.ts';
+import { isFarAway, isSameGlobe, minutesToEdge, ownEdge, sizeNear, stepOfSize } from './placing.ts';
 import type { Place } from './put.ts';
 import type { Squares } from './squares.ts';
 
@@ -80,7 +81,13 @@ export function MapPage({
   const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
   const endsAt = ownEdge(radiusM, allowedM);
-  const rest = useCallback((to: LatLng): void => setCenter(to), []);
+  /** On a low phone the sentence lies on the map until somebody does what it says. */
+  const [touched, setTouched] = useState(false);
+  const hold = useCallback((): void => setTouched(true), []);
+  const rest = useCallback((to: LatLng): void => {
+    setTouched(true);
+    setCenter(to);
+  }, []);
   // the flat ground is only flat for a while
   useEffect(() => {
     if (isFarAway(ground, center)) setGround(center);
@@ -104,6 +111,7 @@ export function MapPage({
     setBusy(false);
   };
   const extra = Math.max(0, Math.min(width - 2 * SPACE.large, WIDEST) - READING_WIDTH);
+  const say = t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
   const waiting = streets === 'here' ? null : t(`placeGlobe.map.${streets}`);
   const below =
     region === 'missing'
@@ -152,7 +160,7 @@ export function MapPage({
             <Button
               label={t('placeGlobe.map.place')}
               icon="place-globe"
-              size="big"
+              size={low ? 'normal' : 'big'}
               wide
               busy={busy}
               onPress={() => void place()}
@@ -175,9 +183,9 @@ export function MapPage({
       testID="place-page"
     >
       <View style={[styles.page, low && styles.tight]}>
-        {put ? null : (
-          <Words kind={low ? 'label' : 'body'} align="center" color="soft" testID="place-say">
-            {t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find')}
+        {put || low ? null : (
+          <Words align="center" color="soft" testID="place-say">
+            {say}
           </Words>
         )}
         <View style={[styles.frame, { marginHorizontal: -extra / 2 }]}>
@@ -189,9 +197,18 @@ export function MapPage({
             old={put || same ? null : globe}
             own={endsAt === null ? null : endsAt / radiusM}
             stands={stands}
+            onHeld={hold}
             onRest={rest}
             onRadius={setRadiusM}
           />
+          {low && !put && !touched ? (
+            <View style={styles.note}>
+              <Icon name="pointing-hand" size={30} />
+              <Words kind="label" style={styles.grow} testID="place-say">
+                {say}
+              </Words>
+            </View>
+          ) : null}
           {waiting || credit ? (
             <View style={styles.strip}>
               {waiting && !put ? (
@@ -229,14 +246,14 @@ export function MapPage({
           </View>
         ) : (
           <View style={styles.size}>
-            <Words kind="strong" align="center" testID="place-reach">
+            <Words kind={low ? 'label' : 'strong'} align="center" testID="place-reach">
               {t('placeGlobe.map.reach', { distance: t.distance(radiusM), count: minutesToEdge(radiusM) })}
             </Words>
             <Slider
               value={radiusM}
               min={minGlobeM}
               max={maxGlobeM}
-              step={50}
+              step={stepOfSize(radiusM)}
               label={t('placeGlobe.map.size')}
               spoken={(metres) =>
                 t('placeGlobe.map.reach', { distance: t.distance(metres), count: minutesToEdge(metres) })
@@ -285,6 +302,23 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.toy,
     overflow: 'hidden',
   },
+  note: {
+    // the finger goes through it to the map
+    pointerEvents: 'none',
+    position: 'absolute',
+    left: SPACE.small,
+    right: SPACE.small,
+    bottom: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.small,
+    paddingVertical: 6,
+    paddingHorizontal: SPACE.small,
+    borderRadius: ROUND.small,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.float,
+  },
+  grow: { flex: 1 },
   strip: {
     flexDirection: 'row',
     flexWrap: 'wrap',

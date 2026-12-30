@@ -70,24 +70,49 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - A square on the sea is 200 bytes. Keep it, otherwise families at the coast have no streets
 
 ## Done when
-- [ ] Tests: an outline with two islands and a hole, a broken one with the number of the line; the second run makes nothing; an empty answer never replaces a map; ten failures and a hundred empty squares stop it; `retryAfter: 3600` ends at once and 30 is waited for; a square that is not in the folder answers 404
-- [ ] `game maps` in the image makes the squares of a small outline against a pretended map service, and a server with `ATLAS_PROVIDER=files` hands them out
+- [x] Tests: an outline with two islands and a hole, a broken one with the number of the line; the second run makes nothing; an empty answer never replaces a map; ten failures and a hundred empty squares stop it; `retryAfter: 3600` ends at once and 30 is waited for; a square that is not in the folder answers 404
+- [x] `game maps` in the image makes the squares of a small outline against a pretended map service, and a server with `ATLAS_PROVIDER=files` hands them out
 - [ ] Ireland and the second country are made, the table has its numbers, and a globe in two towns of each shows the streets on a real phone (or this is handed over, see above)
 - [ ] `npm run check` is green
 
 ## Where it stands
-**In work (lane "maps", 30 December 2026).** Order: the three repairs (A), the command (B), the files of the machines and the documents (C). Step 10 cannot be done from here: the files of Geofabrik are refused.
+**Steps 1 to 9 are built, tested and written down (30 December 2026). Step 10, the real run, is handed over:** the files of Geofabrik cannot be reached from here.
 
-**What works:** steps 1 to 8, each with tests. The command was also tried through `npm run cli` against a pretended map service that was busy at first. **Seen with real containers** on GitHub, on Intel and on ARM (30 December, run 52677653497 of _Containers_): the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
+**What works**
+- A and C with unit tests, B also through `npm run cli` against a pretended map service that was busy at first.
+- **Seen with real containers** on GitHub, on Intel and on ARM (run 52677653497 of _Containers_, and after every push since): the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
+- `check.sh` and `setup.sh` were tried with a stand-in for docker (`tools/test/maps-alarm.test.ts`), not yet on a real production machine.
 
-**What is missing, in this order:** step 9 (documents), step 10.
+**The very next step: step 10, by whoever has a machine without families, with Docker and this repository.** These are the lines. The addresses of Geofabrik are from memory and need one look.
 
-What was decided, and why:
+```bash
+docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
+curl --fail --location --create-dirs --output infra/maps/ireland.poly https://download.geofabrik.de/europe/ireland-and-northern-ireland.poly
+export MAPS_EXTRACT_URL=https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf
+docker compose -f infra/compose.maps.yml up -d maps
+docker compose -f infra/compose.maps.yml logs -f -t maps      # until "Overpass container ready". Note the hours since the first line
+docker compose -f infra/compose.maps.yml run --rm squares /maps/ireland.poly /maps/ireland --edge      # says the number of squares first, and how long it takes
+docker stats --no-stream; docker system df -v; du -sh infra/maps/ireland      # memory while it works, disk, size
+tar -C infra/maps/ireland -cf ireland.tar . && ls -lh ireland.tar
+docker compose -f infra/compose.maps.yml down --volumes
+```
+
+If the connection breaks, start the same line again. Then the same with `europe/spain` **without** `--edge` (it has borders on land), and with `africa/canary-islands` with it. Then:
+1. Put the numbers into the table in DEPLOYMENT 2.5, and decide there how the EU is made.
+2. Copy the `.tar` into a server (2.5, step 4) and look at two towns of each country on a real phone, one of them at the coast (_Find our town_).
+3. Keep the `.tar` files: they are what production needs on its first day.
+
+**What was decided, and why**
 - **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
 - **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets. When only the sea is left to make (a second run with `--edge`), it asks once more for a square that had streets.
 - **The command goes through a country in a random order, not from west to east.** The first hundred squares of Ireland are the Atlantic, and it would stop for no reason. The time that is left is honest that way, too.
+- **"Had streets before and has none now" counts as not made**, so the command ends with 1 and somebody looks at it.
+- **Two rings that lie on top of each other count as the edge, and an outline without its last `END` is refused.** Both could hide a missing piece of a country.
 - **The command always refuses public map servers, the service only warns on the machine of a developer, as before** (there is a test for it).
 - **The service `maps` is written down in `compose.maps.yml` now, and `compose.base.yml` extends it, not the other way round.** Compose reads the whole file that it extends, and `compose.base.yml` stops without a `DOMAIN`. For staging and production `docker compose config` says exactly the same as before.
+- **`squares` runs as root, with nothing but the right to write into a folder of somebody else.** `infra/maps` belongs to whoever has started the command, and nobody should have to think about that.
 - **`infra/test-maps.sh` is new:** the whole way with the real containers and an invented island, after every push. Without it nobody would know whether the image can do it.
+- **The `tar` is a file, not a pipe from machine to machine.** It is needed twice, for the server and for the machine with the backups, and this way no key of the server lies on a rented machine.
 - **Production does not start with an invented town any more** (`createAtlasService`). `setup.sh` only says so, and nobody has to run it. An empty `ATLAS_PROVIDER` means the invented town as well, and with it the live map leads a family across real streets.
 - **`check.sh` looks into the folder only when a server is healthy.** Otherwise one trouble would ring twice, and the second message would send somebody to the wrong place.
+- **A square is never deleted on the server any more to repair it** (`infra/README.md`). With files no new one comes, and the families of that town would have no streets.

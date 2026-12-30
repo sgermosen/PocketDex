@@ -148,7 +148,9 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
     transform: [{ scale: 0.8 + here.value * 0.2 }, { translateY: (1 - here.value) * 40 }],
   }));
 
-  const no = asked.no === true ? { label: t('common.button.notNow') } : asked.no;
+  // the sign of every sheet: whoever cannot read knows it
+  const notNow: Answer = { label: t('common.button.notNow'), ...(grownUp ? {} : { icon: 'sign-close' }) };
+  const no = asked.no === true ? notNow : asked.no;
   const yes = asked.yes ?? { label: t('common.button.ok'), icon: 'sign-check' as const };
   return (
     <View

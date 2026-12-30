@@ -55,6 +55,9 @@ const check = (change: Partial<typeof CLEAN> = {}): string[] =>
   iosProblems({ ...CLEAN, ...change }, rules, { link: 'mirabrilla', texts: { en, es } });
 const withPlist = (change: Record<string, unknown>): string[] => check({ plist: { ...PLIST, ...change } });
 
+/** What is wrong, without what to do about it. */
+const wrongIn = (problems: string[]) => problems.map((problem) => problem.split(':')[0]);
+
 describe('the rules for the finished iPhone app', () => {
   it('say the same as the configuration of the app', () => {
     const { ios, scheme, plugins = [] } = configuration;
@@ -92,18 +95,17 @@ describe('the check of the finished iPhone app', () => {
 
   it('refuses questions that nobody has decided on, background work, open connections and trackers', () => {
     expect(withPlist({ NSContactsUsageDescription: 'x' }).join()).toContain('asks for NSContactsUsageDescription');
-    expect(withPlist({ UIBackgroundModes: ['location'] })).toEqual(['works in the background (location)']);
-    expect(withPlist({ NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } })).toEqual([
+    expect(wrongIn(withPlist({ UIBackgroundModes: ['location'] }))).toEqual(['works in the background (location)']);
+    expect(wrongIn(withPlist({ NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } }))).toEqual([
       'allows connections without encryption',
     ]);
-    expect(check({ frameworks: ['/System/Library/Frameworks/AdSupport.framework/AdSupport'] })).toEqual([
-      'contains AdSupport',
-    ]);
+    const frameworks = ['/System/Library/Frameworks/AdSupport.framework/AdSupport'];
+    expect(wrongIn(check({ frameworks }))).toEqual(['contains AdSupport']);
   });
 
   it('finds trackers that were built into the program itself', () => {
-    expect(check({ code: '_OBJC_CLASS_$_FIRAnalytics' })).toEqual(['contains FIRAnalytics']);
-    expect(check({ code: 'NSClassFromString ASIdentifierManager' })).toEqual(['contains ASIdentifierManager']);
+    expect(wrongIn(check({ code: '_OBJC_CLASS_$_FIRAnalytics' }))).toEqual(['contains FIRAnalytics']);
+    expect(wrongIn(check({ code: 'x ASIdentifierManager x' }))).toEqual(['contains ASIdentifierManager']);
     // a word of Google's protobuf in the AR engine, and nothing of the company that collects crashes
     expect(check({ code: '22SentrySerialArenaChunkEv' })).toEqual([]);
   });
@@ -132,9 +134,8 @@ describe('the check of the finished iPhone app', () => {
   });
 
   it('accepts the texts that the store wants although the game never asks, but only while they say "never"', () => {
-    expect(withPlist({ NSMicrophoneUsageDescription: 'Your Brumigos can hear you.' })).toContain(
-      'asks for NSMicrophoneUsageDescription',
-    );
+    const problems = withPlist({ NSMicrophoneUsageDescription: 'Your Brumigos can hear you.' });
+    expect(wrongIn(problems)).toContain('asks for NSMicrophoneUsageDescription, and nobody has decided on it');
   });
 
   it('knows a build with LOCATION=off by its text, and wants the same one in both languages', () => {
@@ -171,8 +172,8 @@ describe('the check of the finished iPhone app', () => {
       { NSPrivacyTrackingDomains: ['ads.example'] },
       { NSPrivacyCollectedDataTypes: [{ ...first, NSPrivacyCollectedDataTypeTracking: true }, ...others] },
     ])
-      expect(check({ manifests: { ...MANIFESTS, [OURS]: { ...MANIFESTS[OURS], ...change } } })).toEqual([
-        'says in PrivacyInfo.xcprivacy that it tracks people, and that is never true',
+      expect(wrongIn(check({ manifests: { ...MANIFESTS, [OURS]: { ...MANIFESTS[OURS], ...change } } }))).toEqual([
+        'says in PrivacyInfo.xcprivacy that it tracks people',
       ]);
     expect(
       check({ manifests: { ...MANIFESTS, 'Other.framework/PrivacyInfo.xcprivacy': { NSPrivacyTracking: true } } }),

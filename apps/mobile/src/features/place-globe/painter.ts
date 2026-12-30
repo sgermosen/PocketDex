@@ -9,20 +9,20 @@ import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
 import type { Frame } from './placing.ts';
 
-/** Felt and paper, all of it quiet: the glass in the middle is what counts. */
-export const GROUND = '#f7ebd2';
+/** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
+export const GROUND = '#f3e4c5';
 const COLOURS = {
-  park: '#cfe0ab',
-  parkEdge: '#b3cc8c',
-  water: '#a8d3e6',
-  waterEdge: '#86bfd8',
-  house: '#e6cda6',
-  houseEdge: '#c9a878',
-  path: '#d9c094',
-  street: '#fffdf7',
-  streetEdge: '#d6bf97',
-  major: '#ffdc93',
-  majorEdge: '#cf9f4a',
+  park: '#c4dc9c',
+  parkEdge: '#9dbf77',
+  water: '#98cbe4',
+  waterEdge: '#6eb0d1',
+  house: '#e0c69b',
+  houseEdge: '#bf9b66',
+  path: '#cdb07c',
+  street: '#ffffff',
+  streetEdge: '#c6a877',
+  major: '#ffd37d',
+  majorEdge: '#c48d35',
 } as const;
 
 /** Fewer points per metre than this: a house is a dot, a footpath a scratch, and the edges of a thousand streets are only grey. */

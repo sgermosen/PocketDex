@@ -154,8 +154,10 @@ function Sheet({ question }: { question: OpenQuestion }) {
                 />
               </View>
             </View>
+            {/* with a sign: children come here, too, and most of them cannot read the word */}
             <Button
               label={t('common.button.cancel')}
+              icon="sign-close"
               kind="quiet"
               feeling="back"
               onPress={() => grownUpGate.cancel()}

@@ -1,6 +1,6 @@
 /** One umbrella for two, held by both of them. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { heart, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
+import { heart, inside, oval, line as straight } from '../../../ui/icons/draw.ts';
 import { neighbour } from './people.ts';
 import { field, grain, press, screen, seeded, worn } from './press.ts';
 import type { Print } from './print.ts';
@@ -86,10 +86,6 @@ export function kindnessWeek(): Print {
         life: 'sway',
         about: [162, 176],
         marks: [
-          ...splash(66, 78, -34),
-          ...splash(112, 44, -18),
-          ...splash(214, 47, 20),
-          ...splash(262, 88, 40),
           ...limb(straight([162, 30], [162, 176]), '#d9a066', 4.6),
           ...piece(DOME, RED, 3.2),
           ...flat(
@@ -102,6 +98,10 @@ export function kindnessWeek(): Print {
           ),
           { d: 'M58 92C64 74 80 58 98 50', stroke: '#ff9a96', width: 5 },
           ...line(DOME, 3.2),
+          ...splash(43, 82, -62),
+          ...splash(84, 46, -34),
+          ...splash(206, 34, 16),
+          ...splash(262, 64, 46),
           ...piece(heart(TOP[0], TOP[1] - 3, 19), LEMON, 2.8),
         ],
       },

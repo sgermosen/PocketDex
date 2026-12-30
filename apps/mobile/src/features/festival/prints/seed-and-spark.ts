@@ -1,6 +1,6 @@
 /** A cup that was broken, was mended with gold, and has a new job. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { arc, box, curve, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
+import { arc, box, curve, inside, oval, star, line as straight } from '../../../ui/icons/draw.ts';
 import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 

@@ -1,6 +1,6 @@
 /** Two who hold each other by the hand, and above them the largest lantern of the street. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { box, curve, heart, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
+import { box, curve, heart, inside, oval, star, line as straight } from '../../../ui/icons/draw.ts';
 import { neighbour } from './people.ts';
 import { field, grain, hatch, press, rings, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
@@ -20,7 +20,7 @@ const HILL = 'M-10 236C50 214 110 220 160 222C214 220 270 212 330 234V280H-10Z';
 
 export function lanternFriends(): Print {
   const tools = press(INK);
-  const { flat, line, piece, dark, shade } = tools;
+  const { flat, line, piece, dark } = tools;
   const [cx, cy] = MIDDLE;
   /** A small lantern on a thread: its shape, and the light in it. */
   const small = (x: number, y: number, shape: string, colour: string): Drawing => [

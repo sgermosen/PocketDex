@@ -64,6 +64,8 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
   const spot = useAnimatedStyle(() => ({ opacity: 0.32 + 0.4 * Math.max(held.value, lift.value) }));
   if (r <= 0) return null;
 
+  /** The pin of a tablet is seen from further away. */
+  const large = r > 170 ? 1.4 : r < 90 ? 0.85 : 1;
   const box = 2 * (r + AIR);
   const middle = box / 2;
   const place = { left: width / 2 - middle, top: height / 2 - middle, width: box, height: box };
@@ -178,17 +180,19 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
           <Circle cx={middle} cy={middle} r={r} fill="none" stroke={colours.honey} strokeWidth={5} />
         </Svg>
       </Animated.View>
-      <Animated.View style={[styles.layer, { left: width / 2 - 12, top: height / 2 - 6 }, spot]}>
-        <Svg width={24} height={12}>
+      <Animated.View style={[styles.layer, { left: width / 2 - 12 * large, top: height / 2 - 6 * large }, spot]}>
+        <Svg width={24 * large} height={12 * large} viewBox="0 0 24 12">
           <Ellipse cx={12} cy={6} rx={9} ry={4} fill={colours.ink} />
         </Svg>
       </Animated.View>
-      <Animated.View style={[styles.layer, { left: width / 2 - PIN.width / 2, top: height / 2 - PIN.height }, pin]}>
-        <Svg width={PIN.width} height={PIN.height}>
+      <Animated.View
+        style={[styles.layer, { left: width / 2 - (PIN.width / 2) * large, top: height / 2 - PIN.height * large }, pin]}
+      >
+        <Svg width={PIN.width * large} height={PIN.height * large} viewBox={`0 0 ${PIN.width} ${PIN.height}`}>
           <Path d={PIN.shape} fill={colours.paperLight} stroke={colours.navy} strokeWidth={3} strokeLinejoin="round" />
         </Svg>
-        <View style={styles.house}>
-          <Icon name="home" size={30} />
+        <View style={[styles.layer, { left: 9 * large, top: 7 * large }]}>
+          <Icon name="home" size={30 * large} />
         </View>
       </Animated.View>
     </View>
@@ -207,5 +211,4 @@ const PIN = {
 const styles = StyleSheet.create({
   untouched: { pointerEvents: 'none' },
   layer: { position: 'absolute' },
-  house: { position: 'absolute', left: 9, top: 7 },
 });

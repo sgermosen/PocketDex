@@ -89,5 +89,7 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
   pages are answered with "no" now when the room closes (`dismissGrownUpQuestions` in `ui/surfaces/Dialog.tsx`, `e2e/shell.spec.ts` "goes with them").
 - **The door promised too much.** "Nothing on this page gets lost" is true after the answer and false after *Cancel*, which is what a tired grown-up touches. It says now: "Is a grown-up still here? Then everything stays as it is."
 - **With large letters on a small phone *Cancel* was out of sight**, and an iPhone has no other way out. Only the words of the question scroll now; the numbers, the keys and *Cancel* are always there. The small layout begins earlier when the letters are large.
+- ***Cancel* was only a word.** The one who meets this question by mistake is a child who cannot read. It has the cross now that every sheet has. The dark ground still does nothing, unlike in other questions: a thumb that rests beside the card would
+  close the rooms and throw away what a grown-up has typed.
 - **An invitation got lost during the welcome**, although that is where a new phone stands when somebody holds its camera in front of the code: `useInvitations` listened only after the introduction. It listens at any time now and asks for a grown-up
   first, as before. And an Android phone that fetches the app from its list of recent ones starts it with the old link again, weeks later, too: a code that is older than its ten minutes on the server asks nobody any more (`startedWith` in `nav/invite.ts`).

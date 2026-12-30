@@ -174,7 +174,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ karaoke
   ...family({ element: 'tune', mood: 'shy', seal: 'star', treat: 'strawberry', ring: 1, build: 'bright' }, [
     {
-      id: 'hairoke', name: 'Hairoke', tint: ['#b5743f', '#f48fb1'], rarity: 'uncommon',
+      id: 'hairoke', name: 'Hairoke', tint: ['#a9e3cc', '#f48fb1'], rarity: 'uncommon',
       moment: 'Born in front of the bathroom mirror, with a hairbrush for a microphone and a towel for long hair.',
       mischief: 'Gives a very long concert while the whole family hops from foot to foot outside the door.',
       gift: 'Tells the mirror how wonderful you are, until you both believe it.',

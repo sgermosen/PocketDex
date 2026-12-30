@@ -1,6 +1,6 @@
 /** A candle on the window sill, the street outside, and somebody who is nearly there. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { arc, box, curve, drop, inside, line as straight, oval, poly } from '../../../ui/icons/draw.ts';
+import { arc, box, curve, drop, inside, oval, poly, line as straight } from '../../../ui/icons/draw.ts';
 import { neighbour } from './people.ts';
 import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';

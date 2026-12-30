@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classesBefore, classesIn, filesIn, pageSizeOf } from './bytes.mjs';
-import { CONFIGURATION, decided, leftovers } from './shared.mjs';
+import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT } from './shared.mjs';
 
 const SCRIPT = 'assets/index.android.bundle';
 /** What a phone with a processor of 64 bit loads. Older phones have small memory pages for ever. */
@@ -78,14 +78,17 @@ export function androidProblems({ permissions, manifest, badging, classes, scrip
   const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map(([, name]) => name);
   const problems = permissionProblems(asked, rules);
   for (const code of rules.forbiddenCode) {
-    if (manifest.includes(code)) problems.push(`declares ${code}`);
-    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}`);
+    if (manifest.includes(code)) problems.push(`declares ${code}: ${TAKE_IT_OUT}`);
+    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}: ${TAKE_IT_OUT}`);
   }
   for (const [name, why] of Object.entries(rules.mustBeOff))
-    if (!says(manifest, name, 'false')) problems.push(`does not switch off ${name}: ${why}`);
-  if (/android:allowBackup[^\n]*=true/.test(manifest)) problems.push('lets the system copy its data to a cloud backup');
-  if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest)) problems.push('allows connections without encryption');
-  if (/android:debuggable[^\n]*=true/.test(manifest)) problems.push('can be debugged');
+    if (!says(manifest, name, 'false')) problems.push(`does not switch off ${name} (${why}): ${CONFIGURATION}`);
+  if (/android:allowBackup[^\n]*=true/.test(manifest))
+    problems.push(`lets the system copy its data to a cloud backup: allowBackup in ${CONFIGURATION}`);
+  if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest))
+    problems.push(`allows connections without encryption: usesCleartextTraffic in ${CONFIGURATION}`);
+  if (/android:debuggable[^\n]*=true/.test(manifest))
+    problems.push('can be debugged: only :app:assembleRelease makes a real one');
   return [
     ...problems,
     ...storeProblems({ badging, manifest }, rules, link),

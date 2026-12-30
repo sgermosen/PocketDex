@@ -23,12 +23,14 @@ export interface MovingOptions {
   /** The globe stands: nobody moves the map any more. */
   still: boolean;
   streets: Streets;
+  /** A finger has touched the map. */
+  onHeld(): void;
   /** The map has come to rest with this place in the middle, or is on its last few points there. */
   onRest(center: LatLng): void;
   onRadius(radiusM: number): void;
 }
 
-export function useMoving({ ground, radiusM, size, still, streets, onRest, onRadius }: MovingOptions) {
+export function useMoving({ ground, radiusM, size, still, streets, onHeld, onRest, onRadius }: MovingOptions) {
   const { calm } = useTheme();
   const { width, height } = size;
   const side = Math.min(width, height);
@@ -86,6 +88,7 @@ export function useMoving({ ground, radiusM, size, still, streets, onRest, onRad
       x.value = x.value + 0;
       y.value = y.value + 0;
       held.value = glide(1, calm, 'pop');
+      scheduleOnRN(onHeld);
     },
     onUpdate: ({ changeX, changeY }) => {
       'worklet';

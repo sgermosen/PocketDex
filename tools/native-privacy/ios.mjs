@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { CONFIGURATION, decided, leftovers } from './shared.mjs';
+import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT } from './shared.mjs';
 
 const SCRIPT = 'main.jsbundle';
 /** Ours lies on top, those of the libraries in their own folders. */
@@ -19,7 +19,8 @@ function questionProblems(plist, texts, ours, rules) {
   for (const key of Object.keys(known)) {
     const text = plist[key];
     // a library with its own text would replace our "never"
-    if (key in rules.neverAsked && text && !/\bnever\b/.test(text)) problems.push(`asks for ${key}`);
+    if (key in rules.neverAsked && text && !/\bnever\b/.test(text))
+      problems.push(`asks for ${key}, and nobody has decided on it: its text has to say that the game never does`);
     // so nobody has to write down a second time which line belongs to which question
     const line = Object.keys(ours.en).find((name) => ours.en[name] === text);
     if (!line) {
@@ -61,7 +62,7 @@ function manifestProblems(manifests, rules) {
         );
     const tracks = manifest.NSPrivacyCollectedDataTypes?.some((type) => type.NSPrivacyCollectedDataTypeTracking);
     if (manifest.NSPrivacyTracking || manifest.NSPrivacyTrackingDomains?.length || tracks)
-      problems.push(`says in ${place} that it tracks people, and that is never true`);
+      problems.push(`says in ${place} that it tracks people: ${TAKE_IT_OUT}`);
   }
   return problems;
 }
@@ -103,13 +104,16 @@ export function iosProblems({ plist, frameworks, code, script, manifests, texts 
   const rules = all.ios;
   const problems = questionProblems(plist, texts, ours.texts, rules);
   for (const mode of plist.UIBackgroundModes ?? [])
-    if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode})`);
+    if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode}): ${CONFIGURATION}`);
   for (const [name, why] of Object.entries(rules.mustBeOff))
-    if (plist[name] !== false) problems.push(`does not switch off ${name}: ${why}`);
-  if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads) problems.push('allows connections without encryption');
-  for (const name of rules.forbiddenFrameworks)
-    if (frameworks.some((framework) => framework.includes(name))) problems.push(`contains ${name}`);
-  for (const name of rules.forbiddenCode) if (code.includes(name)) problems.push(`contains ${name}`);
+    if (plist[name] !== false) problems.push(`does not switch off ${name} (${why}): ${CONFIGURATION}`);
+  if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads)
+    problems.push(`allows connections without encryption: NSAppTransportSecurity in ${CONFIGURATION}`);
+  const forbidden = [
+    ...rules.forbiddenFrameworks.filter((name) => frameworks.some((framework) => framework.includes(name))),
+    ...rules.forbiddenCode.filter((name) => code.includes(name)),
+  ];
+  problems.push(...forbidden.map((name) => `contains ${name}: ${TAKE_IT_OUT}`));
   return [
     ...problems,
     ...storeProblems(plist, rules, ours.link),
@@ -122,7 +126,7 @@ export function iosProblems({ plist, frameworks, code, script, manifests, texts 
 export function entitlementProblems(entitlements, { ios }) {
   const problems = Object.keys(entitlements)
     .filter((name) => !(name in ios.entitlements))
-    .map((name) => `asks Apple for ${name}, and nobody has decided on it: a library brings it along`);
+    .map((name) => `asks Apple for ${name}, and nobody has decided on it: ${TAKE_IT_OUT}`);
   for (const [name, rule] of Object.entries(ios.entitlements))
     problems.push(...decided(`has ${name}`, entitlements[name], rule, `entitlements in ${CONFIGURATION}`));
   return problems;
@@ -151,14 +155,14 @@ export function readIos(app) {
   const embedded = existsSync(join(app, 'Frameworks')) ? readdirSync(join(app, 'Frameworks')) : [];
   const program = join(app, plist.CFBundleExecutable);
   const linked = execFileSync('otool', ['-L', program], { encoding: 'utf8' }).split('\n');
-  const programs = [program, ...embedded.map((name) => join(app, 'Frameworks', name, basename(name, '.framework')))];
-  const read = (path) => (existsSync(path) ? readFileSync(path, 'latin1') : '');
+  const libraries = embedded.map((name) => join(name, name.endsWith('.framework') ? basename(name, '.framework') : ''));
+  const read = (path) => readFileSync(path, 'latin1');
   return {
     plist,
     // a library that was built into the program itself often leaves a folder with its files
     frameworks: [...embedded, ...linked, ...inside.filter((name) => name.endsWith('.bundle'))],
-    code: programs.map(read).join('\n'),
-    script: read(join(app, SCRIPT)) || null,
+    code: [program, ...libraries.map((name) => join(app, 'Frameworks', name))].map(read).join('\n'),
+    script: existsSync(join(app, SCRIPT)) ? read(join(app, SCRIPT)) : null,
     manifests: Object.fromEntries(
       inside.filter((name) => basename(name) === MANIFEST).map((name) => [name, readPlist(join(app, name))]),
     ),
