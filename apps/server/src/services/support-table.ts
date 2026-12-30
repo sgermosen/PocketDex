@@ -5,7 +5,7 @@ import { refuse } from '../http/errors.ts';
 import type { Lookup } from '../lib/crypto.ts';
 import { normalEmail } from './accounts.ts';
 import type { Base } from './base.ts';
-import type { OrderRow, OrderStatus } from './orders.ts';
+import type { OrderRow } from './orders.ts';
 import { ORDER_COLUMNS, orderInfo } from './orders.ts';
 import type { Players } from './players.ts';
 import { RISK_QUEUE_FROM } from './signals.ts';
@@ -54,10 +54,10 @@ async function page<R extends { id: string; created_at: number }, T>(
   };
 }
 
-export const findOrders = ({ db }: Base, status?: OrderStatus, cursor?: string): Promise<Page<OrderInfo>> =>
+export const findOrders = ({ db }: Base, status?: string, cursor?: string): Promise<Page<OrderInfo>> =>
   page(
     db,
-    { from: `SELECT ${ORDER_COLUMNS} FROM orders`, only: status && ['status = $1', status], cursor },
+    { from: `SELECT ${ORDER_COLUMNS} FROM orders`, only: status ? ['status = $1', status] : undefined, cursor },
     (row: OrderRow) => orderInfo(row),
   );
 

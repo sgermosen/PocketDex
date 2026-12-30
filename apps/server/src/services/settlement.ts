@@ -132,8 +132,11 @@ export class Settlement {
     ]);
   }
 
-  /** The money went back, so what is left of the content goes back too. Never below zero, never twice. */
-  async refund(orderId: string, note: string): Promise<OrderInfo> {
+  /**
+   * The money went back, so what is left of the content goes back too. Never below zero, never twice. `also` belongs to
+   * the same transaction, and is left out when somebody else was quicker.
+   */
+  async refund(orderId: string, note: string, also?: (t: Tx) => Promise<void>): Promise<OrderInfo> {
     return this.base.db.tx(async (t) => {
       const { player, order } = await this.lock(t, orderId);
       if (order.status === 'refunded') return orderInfo(order);
@@ -147,6 +150,7 @@ export class Settlement {
         this.base.clock.now(),
         note.slice(0, 200),
       ]);
+      await also?.(t);
       return orderInfo({ ...order, status: 'refunded' });
     });
   }
@@ -178,10 +182,9 @@ export class Settlement {
       log.warn({ provider, order: order.id }, 'store notification for another product');
       return;
     }
-    const { transactionId, environment, receipt } = notice;
+    const { transactionId, environment, receipt, again } = notice;
     try {
-      // a refund that Apple took back arrives as "bought", and Apple's messages bring no receipt
-      await this.paid(order.id, { transactionId, environment, receipt, again: !receipt });
+      await this.paid(order.id, { transactionId, environment, receipt, again });
     } catch (error) {
       if (!(error instanceof HttpError && error.code === 'receiptUsed')) throw error;
       // nobody finishes this second payment, so Google gives the money back. Apple does not: a person has to look at it

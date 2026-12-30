@@ -93,11 +93,12 @@ For the last box: 3.4 to 3.6 of the release checklist hold for the app, the test
 - **What ends is said before joining, not afterwards**: only when the child already has a game on another phone, that one goes on and the one of this phone ends. The note stands there only when a guest has something to lose.
 - **For a child of 4 to 6 joining switches on *Read to me***, because the welcome skips the question for the age that does it otherwise.
 - The figures for the ages are in `ui/game/figures.ts`, and the welcome (T-030, beat 2) takes them from there as well: people find themselves again.
-- **As long as nobody is at the table, both phones show the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and
+- **As long as nobody is at the table, both phones show the same picture and the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and
   *Add a child* and *Invite another grown-up* become two rows below them.
 - **Pages with little on them stand in the middle.** Only what grows while people look at it begins at the top: the code, and the window of the camera. On a tablet pictures, cards and letters are larger, because it lies on the table and not in a hand.
 - **The smallest phones have room for one way at a time** (`ReadCode.tsx`): the window of the camera with the button *Or type the letters* at the lower edge, or the field on a page of its own that stands between title and keyboard. "Back" leads from the
-  field to the camera. At first both stood on one long page there, and nobody without a camera would have known that it works by hand, too. Who has typed a wrong code comes back to the field and not to the camera. A finger in the field counts as this choice, too: the
+  field to the camera. At first both stood on one long page there, and nobody without a camera would have known that it works by hand, too. Who has typed a wrong code comes back to the field and not to the camera. *I have an account* stands below that button there,
+  because it lay below the edge where no second grown-up would have looked for it. A finger in the field counts as this choice, too: the
   keyboard of a browser makes the window itself smaller, and the field would vanish under the finger.
 - **With large letters every phone is a small one** (`useRoomFor`): pictures give way to words, and what stands side by side stands below each other as soon as there is no room for two columns (`useCrowded`, now in `ui/index.ts` for everybody). `everybody.spec.ts`
   sees only the first page of a screen, so *two people with weak eyes find each other* walks through all of them with letters of 2.0 on 320 x 568.

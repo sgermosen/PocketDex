@@ -65,6 +65,7 @@
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vite": "8.4.6",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yoga-layout": "3.2.1"
   }
 }

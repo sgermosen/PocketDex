@@ -5,15 +5,19 @@
  */
 import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/load';
 import { dress, length } from './dress.mjs';
-import { ruler } from './ruler.mjs';
+import { longestWord, ruler } from './ruler.mjs';
 
 /** Letters are rounded in another way. A mistake is a gap, a line or the whole screen: nothing on our screens is closer together than 8 points. */
 const TOLERANCE = 6;
 /** Points of the screen for one of ours, on the phone of tools/look.mjs. */
 const SHARPNESS = 2.625;
 
-/** React keeps what it knows about an element on the element. */
-const fibreOf = (element) => element[Object.keys(element).find((key) => key.startsWith('__reactFiber$')) ?? ''];
+/** React keeps what it knows about an element on the element: two versions in turns, and its newest properties say which one counts. */
+function fibreOf(element) {
+  const kept = (start) => element[Object.keys(element).find((key) => key.startsWith(start)) ?? ''];
+  const [fibre, newest] = [kept('__reactFiber$'), kept('__reactProps$')];
+  return fibre?.alternate?.memoizedProps === newest ? fibre.alternate : fibre;
+}
 function nameOf(type) {
   if (!type || typeof type === 'string') return '';
   return type.displayName || type.name || nameOf(type.render ?? type.type);
@@ -102,9 +106,12 @@ function build(element, above, rules, yoga, pieces) {
 
 /** How far the phone is off, in points: { width: 34, left: -17 }. */
 function differences({ element, box, above, kind }) {
-  if (element.offsetWidth === undefined) return [];
+  // what nobody sees needs no place either: a picture for which there is no room at all, a note that has not come yet
+  if (element.offsetWidth === undefined || !element.checkVisibility({ opacityProperty: true })) return [];
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
+  // here the longest word stands out of a box that is too narrow, a phone makes its letters smaller (apps/mobile/src/ui/text/whole.native.ts)
+  if (kind === 'Text' && off.width < 0 && element.offsetWidth <= longestWord(element) + 1) off.width = 0;
   const around = above?.element;
   if (kind && around && element.offsetParent === around) {
     off.left = left - element.offsetLeft - around.clientLeft;
