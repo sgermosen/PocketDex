@@ -68,6 +68,37 @@ async function touchTwice(game: Game, id: string): Promise<void> {
   await game.page.waitForTimeout(120);
   await game.page.mouse.click(x + width / 2, y + height / 2);
 }
+/** Two touches on the way back, and the second one comes before the page of the first is there: a busy phone can do that. */
+const goBackTwice = (game: Game): Promise<void> =>
+  game.do(async (g) => {
+    g.nav.back();
+    for (let i = 0; i < 6; i++) await Promise.resolve();
+    g.nav.back();
+  });
+/** A corner of the map without the glass and without an arrow. The map is only a picture: nothing else tells what it shows. */
+async function corner(game: Game): Promise<string> {
+  const { x, y } = (await at(game, 'place-map').boundingBox())!;
+  const picture = await game.page.screenshot({ clip: { x: x + 4, y: y + 4, width: 110, height: 54 } });
+  return `data:image/png;base64,${picture.toString('base64')}`;
+}
+/** How far the colours of two such corners are from each other: 0 = the same one, 255 = black and white. */
+const difference = (game: Game, one: string, other: string): Promise<number> =>
+  game.page.evaluate(
+    async (pictures) => {
+      const [first, second] = await Promise.all(
+        pictures.map(async (url) => {
+          const picture = new Image();
+          picture.src = url;
+          await picture.decode();
+          const sheet = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
+          sheet.drawImage(picture, 0, 0);
+          return sheet.getImageData(0, 0, picture.width, picture.height).data;
+        }),
+      );
+      return first!.reduce((sum, value, i) => sum + Math.abs(value - second![i]!), 0) / first!.length;
+    },
+    [one, other],
+  );
 async function place(game: Game): Promise<PlacedGlobe> {
   await touchTwice(game, 'place-it');
   await expect(at(game, 'place-go')).toBeVisible();
@@ -216,10 +247,20 @@ test('the phone looks once where it is, and only the numbers of large squares le
 test('whoever says no finds the town in a list that lies in the phone', async ({ game }) => {
   await game.open();
   await enter(game);
+  // a first "no" on Android: the phone would ask once more, so nobody has to go to its settings
+  await game.do((g) => g.permit('location', 'unasked', 'unasked'));
+  await at(game, 'place-here').click();
+  await at(game, 'place-look').click();
+  await expect(game.text('No problem')).toBeVisible();
+  await expect(at(game, 'place-settings')).toHaveCount(0);
+  await goBackTwice(game);
+  await expect(at(game, 'place-first')).toBeVisible();
+
   await game.do((g) => g.permit('location', 'unasked', 'denied'));
   await at(game, 'place-here').click();
   await at(game, 'place-look').click();
   await expect(game.text('No problem')).toBeVisible();
+  await expect(at(game, 'place-settings')).toBeVisible();
   await game.picture('denied', { also: ['small', 'tablet'] });
 
   const sent = listen(game);
@@ -274,6 +315,16 @@ test('a phone that does not know where it is asks for the town, and one that can
   await game.do((g) => g.nav.back());
   await expect(at(game, 'place-first')).toBeVisible();
 
+  // a phone that cannot even ask
+  await game.do((g) => {
+    g.permit('location', 'unasked');
+    g.services.location.request = () => Promise.reject(new Error('No answer'));
+  });
+  await at(game, 'place-here').click();
+  await at(game, 'place-look').click();
+  await expect(game.text('Not this time')).toBeVisible();
+  await game.do((g) => g.nav.back());
+
   await game.do((g) => {
     g.nav.back();
     Object.assign(g.services.location, { supported: false });
@@ -301,6 +352,12 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
   await expect(at(game, 'place-reach')).toHaveText('200 m, about 4 minutes to the edge');
   await streetsAreThere(game);
   await game.picture('tiny', { languages: ['en'] });
+  // whoever does not catch the bead touches its signs
+  await at(game, 'place-size-more').click();
+  await at(game, 'place-size-more').click();
+  await expect(at(game, 'place-reach')).toHaveText('300 m, about 6 minutes to the edge');
+  for (let i = 0; i < 3; i++) await at(game, 'place-size-less').click();
+  await expect(at(game, 'place-reach')).toHaveText('200 m, about 4 minutes to the edge');
 
   // two fingers draw together: more streets, a larger globe
   const box = (await at(game, 'place-map').boundingBox())!;
@@ -323,6 +380,77 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
   // three times as many streets, less what the fingers need until it is clear that they mean it
   expect(radiusM).toBeGreaterThan(300);
   expect(radiusM).toBeLessThanOrEqual(600);
+});
+
+test('nothing moves the globe by accident: not the words on the map, and no finger while it is put down', async ({
+  game,
+}) => {
+  await game.open({ size: 'small' });
+  await game.do((g) => g.place());
+  await enter(game);
+  await streetsAreThere(game);
+  // on a low phone the words lie on the map, just where the arrow to the south stands
+  const words = (await at(game, 'place-say').boundingBox())!;
+  await expect(at(game, 'place-north')).toBeVisible();
+  await expect(at(game, 'place-south')).toHaveCount(0);
+  await game.page.mouse.click(words.x + words.width / 2, words.y + words.height / 2);
+  await expect(at(game, 'place-say')).toHaveCount(0);
+  await expect(at(game, 'place-south')).toBeVisible();
+  await game.settled();
+  await expect(at(game, 'place-it')).toHaveCount(0);
+
+  await game.page.setViewportSize(SIZES.phone);
+  const { center, radiusM } = (await globeOf(game))!;
+  /** It stands where the map was at rest, and that is also what the page shows. */
+  const standsAt = async (east: number, north: number): Promise<void> => {
+    await expect(at(game, 'place-go')).toBeVisible();
+    await game.settled(1_000);
+    const { x, y } = project(center, (await globeOf(game))!.center);
+    expect([Math.round(x), Math.round(y)]).toEqual([east, north]);
+    const shown = await corner(game);
+    await game.do((g) => g.nav.back());
+    await enter(game);
+    await streetsAreThere(game);
+    expect(await difference(game, shown, await corner(game))).toBeLessThan(5);
+  };
+  const step = radiusM / 4;
+
+  // one finger holds the map and pushes it, another one puts the globe down
+  await at(game, 'place-north').click();
+  await streetsAreThere(game);
+  const map = (await at(game, 'place-map').boundingBox())!;
+  const hand = await game.page.context().newCDPSession(game.page);
+  const finger = (way: number) => [{ x: map.x + map.width / 2 + way, y: map.y + map.height / 2 + way, id: 0 }];
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(0) });
+  for (let way = 6; way <= 60; way += 6)
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(way) });
+  await at(game, 'place-it').press('Enter');
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(70) });
+  await expect(at(game, 'place-go')).toBeVisible();
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await hand.detach();
+  await standsAt(0, step);
+
+  // a phone that takes its time to write the place down
+  await game.do((g) => {
+    const { secure } = g.services;
+    const { set } = secure;
+    secure.set = async (key, value) => {
+      secure.set = set;
+      await new Promise<void>((done) => Object.assign(globalThis, { writes: done }));
+      return set.call(secure, key, value);
+    };
+  });
+  await at(game, 'place-west').click();
+  await streetsAreThere(game);
+  await at(game, 'place-it').click();
+  await expect(at(game, 'place-north')).toHaveCount(0);
+  await push(game, 70, 50);
+  const bead = (await at(game, 'place-size').boundingBox())!;
+  await game.page.mouse.click(bead.x + bead.width - 20, bead.y + bead.height / 2);
+  await game.page.evaluate(() => (globalThis as unknown as { writes(): void }).writes());
+  await standsAt(-step, step);
+  expect((await globeOf(game))!.radiusM).toBe(radiusM);
 });
 
 test('with the largest letters on the smallest phone every page can be read and used', async ({ game }) => {
@@ -470,7 +598,17 @@ test('a closed camera is no dead end: without a code it goes on with the town', 
   await at(game, 'place-without').click();
   await expect(at(game, 'place-first')).toBeVisible();
 
+  // the list of towns does not open: it can be tried again, and what was typed is still there
+  const list = /\/towns\./;
+  await game.page.route(list, (route) => route.abort());
   await at(game, 'place-town').click();
+  await at(game, 'place-typed').fill('bogota');
+  await expect(game.text(/^Something wobbled/)).toBeVisible();
+  await game.picture('no-list', { also: ['small'] });
+  await game.page.unroute(list);
+  await game.tap('Try again');
+  await expect(game.control(/^Bogotá\. Colombia/)).toBeVisible();
+  await at(game, 'place-typed').fill('');
   await game.picture('town', { also: ['small', 'tablet'] });
   await at(game, 'place-typed').click();
   await game.do((g) => g.keyboard(260));
@@ -556,6 +694,21 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
   await streetsAreThere(game);
   await at(game, 'place-north').click();
   await place(game);
+
+  // taken away meanwhile: then there is nothing that stays where it was
+  await game.do(async (g) => {
+    g.nav.back();
+    await g.stores.device.getState().removeGlobe();
+  });
+  await enter(game);
+  await chooseTown(game, 'madrid', /^Madrid\. Spain/);
+  await question(game, 'enough-none', () => at(game, 'place-it').click());
+  await expect(game.text('Enough for today')).toBeVisible();
+  await at(game, 'dialog-yes').click();
+  expect(await globeOf(game)).toBeNull();
+  // the next morning
+  await game.do((g) => g.setTime(`${new Date(g.now() + 86_400_000).toISOString().slice(0, 10)}T09:00`));
+  await place(game);
 });
 
 test('on the phone of a small child it asks for a grown-up, and says where the globe ends for this child', async ({
@@ -599,9 +752,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
   const after = await place(game);
   expect(project(before.center, after.center).y).toBeCloseTo(before.radiusM / 4, 0);
 
-  // without an answer the page is gone, and the globe stays where it is
+  // without an answer the page is gone, and the globe stays where it is. While they ask nobody can read the code
+  await at(game, 'place-show').click();
+  const code = game.page.getByRole('img', { name: 'Code with the place of your globe' });
+  await expect(code).toBeVisible();
   await timeIsOver();
   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+  await expect(code).toHaveCount(0);
+  await expect(at(game, 'place-again')).toHaveCount(1);
   await game.tap('Cancel');
   await game.at('globe');
   expect(await globeOf(game)).toEqual(after);

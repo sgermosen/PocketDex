@@ -5,13 +5,14 @@
  *
  *   TEST_DATABASE_URL=... npx vitest run --project server trades/same-moment
  */
-import { DAY } from '@game/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { befriend, end, family, sign } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
-import { watchCircles, whileChanging } from '../support/waiting.ts';
+import { watchCircles } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
+import type { Door } from './at-once.ts';
+import { everyDay, familyOf, players, reply as replyTo, atOnce as together } from './at-once.ts';
 import type { Shown } from './support.ts';
 import {
   allow,
@@ -62,30 +63,9 @@ afterEach(() => {
   expect(circles()).toBe(0);
 });
 
-type Door = [sql: string, params: readonly unknown[]];
-/** Where a step on a trade has to wait first. */
-const players = (...phones: Phone[]): Door => [
-  'SELECT 1 FROM players WHERE id = ANY($1::UUID[]) ORDER BY id FOR UPDATE',
-  [phones.map((phone) => phone.id)],
-];
-/** Where somebody has to wait who answers a question or deletes a child. */
-const familyOf = (phone: Phone): Door => [
-  'SELECT 1 FROM families WHERE id = (SELECT family_id FROM players WHERE id = $1) FOR UPDATE',
-  [phone.id],
-];
-
 /** All steps wait at this door until everybody is there. Every other time they come in the other order. */
-async function atOnce<T extends unknown[]>(
-  round: number,
-  door: Door,
-  steps: { [K in keyof T]: () => Promise<T[K]> },
-): Promise<T> {
-  const results = [] as unknown as T;
-  const order = steps.map((step, i) => async () => void (results[i] = await step()));
-  if (round % 2) order.reverse();
-  await whileChanging(world.db, door, () => Promise.all(order.map((step) => step())), order.length);
-  return results;
-}
+const atOnce = <T extends unknown[]>(round: number, door: Door, steps: { [K in keyof T]: () => Promise<T[K]> }) =>
+  together<T>(world, round, door, steps);
 
 /** Again and again with the same people, every round on a new day. */
 function rounds<P extends Record<string, Phone>>(
@@ -95,23 +75,12 @@ function rounds<P extends Record<string, Phone>>(
 ): void {
   it(what, { timeout: 180_000 }, async () => {
     const people = await who();
-    for (let round = 0; round < ROUNDS; round++) {
-      // the first request of a day writes the day down, and a second one of the same phone would wait there
-      for (const phone of Object.values(people)) await phone.ok('GET /v1/me');
-      await play(people, round);
-      world.clock.advance(DAY);
-    }
+    await everyDay(world, ROUNDS, Object.values(people), (round) => play(people, round));
   });
 }
 
-/** What a grown-up touches: the answer to the question about this child and this table. */
-async function reply({ id }: Shown, kid: Phone, grownUp: Phone, approve = true) {
-  const [question] = await world.db.query<{ id: string }>(
-    "SELECT id FROM approvals WHERE kind = 'trade' AND subject = $1 AND kid_id = $2",
-    [id, kid.id],
-  );
-  return () => grownUp.call('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve } });
-}
+const reply = (table: Shown, kid: Phone, grownUp: Phone, approve = true) =>
+  replyTo(world, table, kid, grownUp, approve);
 
 describe('the second nod', () => {
   rounds('both nod: both move once, and both hear it', grownUps, async ({ mia, tom }, round) => {

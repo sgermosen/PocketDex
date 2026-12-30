@@ -54,7 +54,7 @@ interface Table {
   to: PlayerRow;
 }
 
-const { tradesOpen, tradesPerDay, tradeDays } = BALANCE.limits;
+const { tradeAsksPerDay, tradesOpen, tradesPerDay, tradeDays } = BALANCE.limits;
 /** So long somebody can see what became of a trade. */
 const SHOWN_DAYS = 7;
 /** Trades in one reply. Those that are not over come first. */
@@ -133,6 +133,7 @@ export class Trades {
       if (known) return this.view({ trade: known, from: mine, to: other });
       const creature = await this.check(t, mine, other, giveUid);
       if (open.length >= tradesOpen) throw refuseGame('busy', 'Too many own offers are on a table');
+      if (await this.askedEnough(t, me, to)) throw refuseGame('notReady', 'This is not possible right now');
       const trade: Trade = {
         id: newId(),
         from: { playerId: me, offer: offeredCreature(creature), nod: false, day: null },
@@ -236,6 +237,15 @@ export class Trades {
       [id, dayOf(guard, this.base.clock.now())],
     );
     return row!.n >= tradesPerDay;
+  }
+
+  /** A no stays a no for a while: nobody lays one table after the other before the same person. */
+  private async askedEnough(t: Tx, me: string, other: string): Promise<boolean> {
+    const [row] = await t.query<{ n: number }>(
+      'SELECT count(*) AS n FROM trades WHERE from_id = $1 AND to_id = $2 AND created_at > $3',
+      [me, other, this.base.clock.now() - DAY],
+    );
+    return row!.n >= tradeAsksPerDay;
   }
 
   /** The two who are about to move, when everything is still as it was shown and allowed. Otherwise null. */
@@ -401,7 +411,9 @@ export class Trades {
       return {
         with: row.nickname,
         day: utcDay(trade.createdAt),
-        ...(side === 'from' ? { beganAt: iso(trade.createdAt), wishedFor: trade.wants } : {}),
+        ...(side === 'from'
+          ? { beganAt: iso(trade.createdAt), wishedFor: trade.wants }
+          : { showed: Object.values(trade.shown).sort() }),
         gave: picture(offer),
         got: picture(trade[OTHER[side]].offer),
         nodded: nod,

@@ -46,7 +46,8 @@ describe('the question', () => {
         give: { uid: give, speciesId: 'soxolo', ...picture },
         get: { uid: get, speciesId: 'blanketeer', ...picture },
       },
-      createdAt: world.clock.now(),
+      // the last nod may be the one of the other side, and at what time it plays is nobody's business
+      createdAt: Date.UTC(2027, 2, 10, 12),
     });
     const [english] = await dad.ok('GET /v1/approvals');
     expect(english).toEqual({

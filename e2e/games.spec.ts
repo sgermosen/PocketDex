@@ -154,6 +154,18 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
   expect(reached).toBeLessThan(0.9);
 });
 
+test('the statue hides in its Mist, also on a phone that does not tell how large it is', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await holdTime(game);
+  // an Android phone loses this when an animation moves something in the same moment
+  await game.page.evaluate(() => {
+    ResizeObserver.prototype.observe = () => undefined;
+  });
+  await start(game, 'shy');
+  // the Mist that lies around every friend, and the one it hides in
+  await expect(game.page.locator('canvas')).toHaveCount(2);
+});
+
 test('a game waits while something else lies over it', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);

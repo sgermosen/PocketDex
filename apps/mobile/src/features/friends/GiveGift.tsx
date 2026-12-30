@@ -14,6 +14,7 @@ import {
   Button,
   Drawn,
   EmptyState,
+  FirstMoments,
   feel,
   iconOr,
   Loading,
@@ -211,69 +212,73 @@ function Pages({
   );
   const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
-    <Page
-      title={question}
-      icon="gift"
-      onBack={back}
-      backSign={isFirst && !onBack ? 'close' : 'back'}
-      testID={`give-${leaf}`}
-      footer={
-        <>
-          {said ? <Note text={said} /> : null}
-          {leaf === 'treat' ? (
-            <Button
-              label={treat ? t('gifts.send') : t('gifts.onlyPicture')}
-              picture={<Drawn drawing={parcelArt(own.color).whole} size={44} />}
-              size="big"
-              wide
-              busy={sending}
-              onPress={() => void send()}
-              testID="send"
-            />
-          ) : enough && leaf === 'whom' ? null : (
-            <Button
-              label={t('common.button.next')}
-              icon="sign-next"
-              size="big"
-              wide
-              disabled={leaf === 'whom' ? !person : !emote}
-              onPress={() => turn(leaf === 'whom' ? 'picture' : 'treat')}
-              testID="next"
-            />
-          )}
-        </>
-      }
-    >
-      {/* while nothing looks out of the box it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
-      <View style={[styles.packed, leaf === 'whom' && !emote && { marginTop: -size * 0.36 }]} aria-hidden>
-        <OpenBox
-          colour={own.color}
-          to={person?.avatar ?? null}
-          emote={emote}
-          treat={treat ? iconOr(treat.icon) : null}
-          closed={sending}
-          size={size}
-        />
-        <Words kind="heading" align="center" lines={1} style={styles.word}>
-          {leaf === 'whom'
-            ? person
-              ? t.nickname(person.nickname)
-              : NO_WORD_YET
-            : leaf === 'picture'
-              ? emote
-                ? t(`common.emote.${emote}`)
+    <>
+      <Page
+        title={question}
+        icon="gift"
+        onBack={back}
+        backSign={isFirst && !onBack ? 'close' : 'back'}
+        testID={`give-${leaf}`}
+        footer={
+          <>
+            {said ? <Note text={said} /> : null}
+            {leaf === 'treat' ? (
+              <Button
+                label={treat ? t('gifts.send') : t('gifts.onlyPicture')}
+                picture={<Drawn drawing={parcelArt(own.color).whole} size={44} />}
+                size="big"
+                wide
+                busy={sending}
+                onPress={() => void send()}
+                testID="send"
+              />
+            ) : enough && leaf === 'whom' ? null : (
+              <Button
+                label={t('common.button.next')}
+                icon="sign-next"
+                size="big"
+                wide
+                disabled={leaf === 'whom' ? !person : !emote}
+                onPress={() => turn(leaf === 'whom' ? 'picture' : 'treat')}
+                testID="next"
+              />
+            )}
+          </>
+        }
+      >
+        {/* while nothing looks out of the box it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
+        <View style={[styles.packed, leaf === 'whom' && !emote && { marginTop: -size * 0.36 }]} aria-hidden>
+          <OpenBox
+            colour={own.color}
+            to={person?.avatar ?? null}
+            emote={emote}
+            treat={treat ? iconOr(treat.icon) : null}
+            closed={sending}
+            size={size}
+          />
+          <Words kind="heading" align="center" lines={1} style={styles.word}>
+            {leaf === 'whom'
+              ? person
+                ? t.nickname(person.nickname)
                 : NO_WORD_YET
-              : (treat?.name ?? NO_WORD_YET)}
-        </Words>
-      </View>
-      {leaf === 'whom' ? (
-        <PeoplePicker people={people} value={who} onChange={choose} label={t('gifts.whom')} testID="whom" />
-      ) : leaf === 'picture' ? (
-        <Pictures value={emote} onChange={setEmote} />
-      ) : (
-        <Treats value={item} onChange={setItem} />
-      )}
-    </Page>
+              : leaf === 'picture'
+                ? emote
+                  ? t(`common.emote.${emote}`)
+                  : NO_WORD_YET
+                : (treat?.name ?? NO_WORD_YET)}
+          </Words>
+        </View>
+        {leaf === 'whom' ? (
+          <PeoplePicker people={people} value={who} onChange={choose} label={t('gifts.whom')} testID="whom" />
+        ) : leaf === 'picture' ? (
+          <Pictures value={emote} onChange={setEmote} />
+        ) : (
+          <Treats value={item} onChange={setItem} />
+        )}
+      </Page>
+      {/* "Only the picture" lies where "Next" was: the second touch of a quick finger would send the parcel */}
+      <FirstMoments key={leaf} />
+    </>
   );
 }
 

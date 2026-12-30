@@ -7,7 +7,7 @@ import { ScanWindow } from '../../services/scanner/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import { useFriends } from '../../state/people.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, EmptyState, feel, Icon, Page, useSaid, useText } from '../../ui/index.ts';
+import { Button, EmptyState, FirstMoments, feel, Icon, Page, useSaid, useText } from '../../ui/index.ts';
 import type { Outcome } from './friends.ts';
 import { mayTryAgain, outcomeOf, readCode, whyNot } from './friends.ts';
 import { OtherPhone } from './OtherPhone.tsx';
@@ -39,35 +39,48 @@ export function FindFriend() {
   });
 
   // the signature of a grown-up counts for the whole family, so we have to know that the letter arrives
-  if (role === 'adult' && confirmed === false) return <Unconfirmed />;
-  if (!knows) return <Rules />;
-  if (found) return <Result {...found} />;
-  if (typing)
-    return (
-      <TypeCode
-        busy={busy}
-        note={note?.text ?? null}
-        letter={letter}
-        clear={clear}
-        onBack={() => {
-          clear();
-          setTyping(false);
-        }}
-      />
-    );
+  const at =
+    role === 'adult' && confirmed === false
+      ? 'unconfirmed'
+      : !knows
+        ? 'rules'
+        : found
+          ? 'found'
+          : typing
+            ? 'typing'
+            : 'looking';
+  const type = (): void => {
+    void askOnce().then((yes) => {
+      if (!yes) return;
+      clear();
+      setTyping(true);
+    });
+  };
   return (
-    <Looking
-      busy={busy}
-      note={note}
-      letter={letter}
-      onType={() => {
-        void askOnce().then((yes) => {
-          if (!yes) return;
-          clear();
-          setTyping(true);
-        });
-      }}
-    />
+    <>
+      {at === 'unconfirmed' ? (
+        <Unconfirmed />
+      ) : at === 'rules' ? (
+        <Rules />
+      ) : found ? (
+        <Result {...found} />
+      ) : typing ? (
+        <TypeCode
+          busy={busy}
+          note={note?.text ?? null}
+          letter={letter}
+          clear={clear}
+          onBack={() => {
+            clear();
+            setTyping(false);
+          }}
+        />
+      ) : (
+        <Looking busy={busy} note={note} letter={letter} onType={type} />
+      )}
+      {/* these pages take each other's place, and each has a button at the bottom */}
+      <FirstMoments key={at} />
+    </>
   );
 }
 

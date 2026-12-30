@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:02
 by: 2026-12-29-a
 needs: [T-021]
-files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new), e2e/support/games.ts (new), apps/mobile/src/ui/double-tap.ts (new), apps/mobile/test/ui/double-tap.test.ts (new), apps/mobile/src/fx/forget-pictures.ts (new), apps/mobile/test/ui/forget-pictures.test.ts (new)]
+files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new), e2e/support/games.ts (new), apps/mobile/src/ui/double-tap.ts (new), apps/mobile/test/ui/double-tap.test.ts (new), apps/mobile/src/fx/forget-pictures.ts (new), apps/mobile/test/ui/forget-pictures.test.ts (new), apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/fx/MistVeil.tsx, apps/mobile/src/fx/Particles.tsx, apps/mobile/src/fx/Washes.tsx]
 verify: npx vitest run --project mobile test/games && npm run e2e -- games
 parts: [texts/games]
 ---
@@ -94,7 +94,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
 - [x] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [x] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
-- [ ] `npm run check` is green
+- [x] `npm run check` is green: run 52705679083 of `ci.yml` on GitHub, commit `77f04f2`, 30 December 07:45 UTC, with everything of the games
 
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
@@ -120,8 +120,11 @@ letters, the night and the warm light are the same as in the browser. A message 
 - **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
   the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
 
-**`npm run check`, 30 December, 07:20 to 07:34 UTC, on the tree that everybody works on:** nothing of the games is red. Types, recipes, content and backlog are green, 5,945 unit tests passed. What was red belongs to work that others had in their hands in
-these minutes: the format of `.github/workflows/release.yml` (T-173), and `outing/Handshake.tsx`, which reaches into `features/globe` (`test/features/rules.test.ts`). So the last box waits for a minute in which nobody builds.
+**Seen from outside** (2026-12-29-a, T-099, 08:28 UTC): the rule for that button no longer stands in `src/Root.tsx` but in `ui/controls/Toy.tsx` (since 07:12 UTC, only the box of a toy; for the whole app it broke two other pages). *That is enough* is right with it: the four pictures of "whoever has had enough can stop after a while", laid out once
+more as a phone does, agree with the browser to the point. Without the rule the button would be 72 to 93 points higher there.
+
+**`npm run check` is green on GitHub** (run 52705679083, commit `77f04f2`, 07:45 UTC, all steps). On the tree that everybody works on it was never green as a whole, because somebody is always in the middle of a file; in two runs (07:20 and 08:09 UTC, the second
+one with 6,045 tests) nothing of the games was red.
 
 **Missing:** a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
@@ -193,5 +196,8 @@ other four).
   the whole screen stumbled. It was found by "a game waits while something else lies over it", but it concerned every screen with Mist or stars on it. `src/fx/forget-pictures.ts`, called in `boot.ts`, lets each canvas forget its
   picture when it falls asleep: one place for all canvases, also for those that are still to come. On phones
   the picture belongs to the view and stays with it (`Container.native.ts` of Skia; read, not tried on a phone)
+- **Nobody has to tell the Mist how large it is.** On Android the report of a size gets lost when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling anything: all eight games lie right, because a game
+  asks for its room (`measureInWindow` in `Play.tsx`), but the statue stood in the open with two painted eyes on it: its Mist was waiting. `useSize` in the UI kit asks, and `src/fx` uses it, so hearts and puffs come as well. `e2e/games.spec.ts` has a test
+  for it
 - **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
   portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed

@@ -1,9 +1,10 @@
 /** Light that lies over a whole picture. Only gradients that are moved or faded: no canvas, nothing to draw again. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 
 export interface SunsetWashProps {
@@ -42,7 +43,7 @@ export interface PageShineProps {
 /** A band of light glides over a page or a sticker. Put it as last child into the thing that shall shine. */
 export function PageShine({ run, delay = 0, onDone, round = 0 }: PageShineProps) {
   const { calm } = useTheme();
-  const [width, setWidth] = useState(0);
+  const [{ width }, view] = useSize();
   const way = useSharedValue(0);
   // a new function of the parent is no reason to shine again
   const after = useRef(onDone);
@@ -66,10 +67,10 @@ export function PageShine({ run, delay = 0, onDone, round = 0 }: PageShineProps)
   }));
   return (
     <View
+      {...view}
       style={[StyleSheet.absoluteFill, styles.window, { borderRadius: round }]}
       pointerEvents="none"
       aria-hidden
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <Animated.View style={[styles.band, { width: band }, move]} />
     </View>

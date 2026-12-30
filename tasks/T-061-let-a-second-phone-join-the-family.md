@@ -75,7 +75,7 @@ A child gets its own chair at the table without an address, a password or a name
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
-**Works**, on both phones and in both languages. All 11 tests of `e2e/pairing.spec.ts` are green with this code (30 December, played in parts between 07:36 and 08:05 UTC). They play the whole way with two phones (picture, typing, a guest whose game comes along, a second
+**Works**, on both phones and in both languages. All 11 tests of `e2e/pairing.spec.ts` are green with this code (on a machine of GitHub, 30 December, 08:27 UTC). They play the whole way with two phones (picture, typing, a guest whose game comes along, a second
 grown-up, a disconnected child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone), and the whole way once more with the
 largest letters and big buttons on 320 x 568. The pictures were looked at on a small phone, a phone and a tablet, those of the main way also on a phone that folds.
 

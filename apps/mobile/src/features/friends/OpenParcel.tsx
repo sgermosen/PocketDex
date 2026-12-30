@@ -8,6 +8,7 @@ import { useGame } from '../../state/index.ts';
 import {
   Button,
   Drawn,
+  FirstMoments,
   inSentences,
   Note,
   Page,
@@ -63,64 +64,68 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
   const line =
     state === 'closed' ? t('gifts.shake') : state === 'wait' ? t('common.network.loading') : t('gifts.again');
   return (
-    <Page
-      title={t('gifts.title')}
-      icon="gift"
-      onBack={nav.back}
-      backSign="close"
-      footer={
-        open ? (
-          <Lovely onPress={onDone} />
-        ) : (
-          <>
-            {steady ? (
-              <Button label={t('gifts.shakeButton')} icon="parcel" size="big" wide onPress={shake} testID="shake" />
-            ) : null}
-            <Button
-              label={t('gifts.give')}
-              icon="hand-in-hand"
-              kind={steady ? 'quiet' : 'secondary'}
-              wide
-              onPress={onGive}
-              testID="give"
-            />
-          </>
-        )
-      }
-    >
-      <View style={styles.stage}>
-        <View style={{ width: size, height: size }}>
-          {open ? null : <Pile behind={behind} size={size} />}
-          <Parcel
-            from={sender}
-            state={state}
-            size={size}
-            label={inSentences([t('gifts.parcel', { name }), line])}
-            hint={state === 'closed' && !steady && (!knows || idle)}
-            onShake={shake}
-          >
-            {open ? <Picture parcel={parcel} size={size} /> : null}
-          </Parcel>
-        </View>
-        {open ? (
-          <Inside parcel={parcel} name={name} />
-        ) : (
-          <View style={styles.words}>
-            {error && state === 'closed' ? (
-              // it asks for the same thing as the line whose place it takes
-              <Note text={problemText(t, error)} testID="trouble" />
-            ) : (
-              <Words kind="title" align="center">
-                {line}
-              </Words>
-            )}
-            <Words align="center" color="soft">
-              {t('gifts.from', { name })}
-            </Words>
+    <>
+      <Page
+        title={t('gifts.title')}
+        icon="gift"
+        onBack={nav.back}
+        backSign="close"
+        footer={
+          open ? (
+            <Lovely onPress={onDone} />
+          ) : (
+            <>
+              {steady ? (
+                <Button label={t('gifts.shakeButton')} icon="parcel" size="big" wide onPress={shake} testID="shake" />
+              ) : null}
+              <Button
+                label={t('gifts.give')}
+                icon="hand-in-hand"
+                kind={steady ? 'quiet' : 'secondary'}
+                wide
+                onPress={onGive}
+                testID="give"
+              />
+            </>
+          )
+        }
+      >
+        <View style={styles.stage}>
+          <View style={{ width: size, height: size }}>
+            {open ? null : <Pile behind={behind} size={size} />}
+            <Parcel
+              from={sender}
+              state={state}
+              size={size}
+              label={inSentences([t('gifts.parcel', { name }), line])}
+              hint={state === 'closed' && !steady && (!knows || idle)}
+              onShake={shake}
+            >
+              {open ? <Picture parcel={parcel} size={size} /> : null}
+            </Parcel>
           </View>
-        )}
-      </View>
-    </Page>
+          {open ? (
+            <Inside parcel={parcel} name={name} />
+          ) : (
+            <View style={styles.words}>
+              {error && state === 'closed' ? (
+                // it asks for the same thing as the line whose place it takes
+                <Note text={problemText(t, error)} testID="trouble" />
+              ) : (
+                <Words kind="title" align="center">
+                  {line}
+                </Words>
+              )}
+              <Words align="center" color="soft">
+                {t('gifts.from', { name })}
+              </Words>
+            </View>
+          )}
+        </View>
+      </Page>
+      {/* the next parcel lies where "Lovely!" was a moment ago */}
+      <FirstMoments />
+    </>
   );
 }
 

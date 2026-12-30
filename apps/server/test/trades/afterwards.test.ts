@@ -8,12 +8,14 @@ import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import {
+  answer,
   change,
   creaturesOf,
   good,
   guests,
   leave,
   neighbours,
+  nod,
   nodded,
   offer,
   seen,
@@ -137,9 +139,11 @@ it('is in the export of the family: what lay there, without anything that was no
   await ben.play({ type: 'creature.rename', uid: get!, nickname: 'Zebra123' });
   await change(world, ada, give!, { level: 3 });
   const { id } = await good(offer(ada, ben, give!, { wants: 'fortling' }));
-  await good(ben.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid: get! } }));
-  await good(ada.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid: get! } }));
-  await good(ben.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid: give! } }));
+  // somebody else lay there for a moment, and only the own family is told
+  const [other] = await guests(world, ben, 'blanketeer');
+  for (const uid of [other!, get!]) await good(answer(ben, id, uid));
+  await good(nod(ada, id, get!));
+  await good(nod(ben, id, give!));
   await sign(world, ada);
   await sign(world, ben);
   world.clock.advance(DAY);
@@ -161,10 +165,10 @@ it('is in the export of the family: what lay there, without anything that was no
   expect(await read(one.parent, ada)).toEqual([
     { with: 'Brave Marmot', day: first, beganAt: time, wishedFor: 'fortling', gave: soxolo, got: fortling, ...done },
     // that the other child was there on this day is what the screen says, too. At what time is not in here
-    { with: 'Brave Marmot', day: second, gave: null, got: { ...soxolo, level: 1 }, ...open },
+    { with: 'Brave Marmot', day: second, showed: [], gave: null, got: { ...soxolo, level: 1 }, ...open },
   ]);
   expect(await read(two.parent, ben)).toEqual([
-    { with: 'Brave Marmot', day: first, gave: fortling, got: soxolo, ...done },
+    { with: 'Brave Marmot', day: first, showed: ['blanketeer', 'fortling'], gave: fortling, got: soxolo, ...done },
     {
       with: 'Brave Marmot',
       day: second,
@@ -176,7 +180,7 @@ it('is in the export of the family: what lay there, without anything that was no
     },
   ]);
   const text = JSON.stringify(await one.parent.ok('GET /v1/account/export'));
-  for (const word of ['Zebra123', 'Quagga456', get!]) expect(text).not.toContain(word);
+  for (const word of ['Zebra123', 'Quagga456', 'blanketeer', get!]) expect(text).not.toContain(word);
 });
 
 it('goes with either of the two, and the other family is not asked about it any more', async () => {

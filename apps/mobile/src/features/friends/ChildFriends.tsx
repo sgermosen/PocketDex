@@ -7,6 +7,7 @@ import { useLoaded } from '../../state/use-loaded.ts';
 import {
   Button,
   EmptyState,
+  FirstMoments,
   feel,
   KeeperMedallion,
   Loading,
@@ -40,23 +41,27 @@ export function ChildFriends({ params: kid }: { params: Kid }) {
   const all = [...waiting, ...close, ...asked, ...asking];
   const name = t.nickname(kid.nickname);
   return (
-    <Page title={t('friends.child.title', { name })} onBack={nav.back} backSign="close" testID="child-friends">
-      {state === 'problem' ? <Trouble error={error} again={again} /> : null}
-      {all.length ? (
-        <>
-          <Words>{t('friends.child.text')}</Words>
-          <Rows>
-            {all.map((friend) => (
-              <Line key={friend.playerId} kid={kid} friend={friend} again={again} />
-            ))}
-          </Rows>
-        </>
-      ) : state === 'loading' ? (
-        <Loading />
-      ) : state === 'ready' ? (
-        <EmptyState large icon="friends" title={t('friends.child.nobody', { name })} />
-      ) : null}
-    </Page>
+    <>
+      <Page title={t('friends.child.title', { name })} onBack={nav.back} backSign="close" testID="child-friends">
+        {state === 'problem' ? <Trouble error={error} again={again} /> : null}
+        {all.length ? (
+          <>
+            <Words>{t('friends.child.text')}</Words>
+            <Rows>
+              {all.map((friend) => (
+                <Line key={friend.playerId} kid={kid} friend={friend} again={again} />
+              ))}
+            </Rows>
+          </>
+        ) : state === 'loading' ? (
+          <Loading />
+        ) : state === 'ready' ? (
+          <EmptyState large icon="friends" title={t('friends.child.nobody', { name })} />
+        ) : null}
+      </Page>
+      {/* whoever goes makes room, and the next name comes to lie under the same finger */}
+      <FirstMoments key={all.map(({ playerId }) => playerId).join()} />
+    </>
   );
 }
 

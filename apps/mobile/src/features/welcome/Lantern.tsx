@@ -1,5 +1,4 @@
 import { languageOf } from '@game/i18n';
-import type { ComponentRef } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -27,6 +26,7 @@ import {
   Speaker,
   TOUCH,
   TOUCH_BIG,
+  useSize,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -75,9 +75,7 @@ export function Lantern({ lit, onLight, onNext, onFoot }: LanternProps) {
   const [help, setHelp] = useState(false);
   const [talks, setTalks] = useState(lit);
   const [choosing, setChoosing] = useState(false);
-  /** Height of the free place. */
-  const [room, setRoom] = useState(0);
-  const place = useRef<ComponentRef<typeof View>>(null);
+  const [{ height: room }, free] = useSize();
   /** Two quick thumbs may strike before the picture has changed. */
   const count = useRef(strikes);
   const finger = useRef({ x: 0, y: 0, rubbed: 0, down: false });
@@ -92,7 +90,7 @@ export function Lantern({ lit, onLight, onNext, onFoot }: LanternProps) {
     services.haptics.play('soft');
     if (count.current < STRIKES) return services.audio.play('rub-warm', { rate: 0.95 + count.current * 0.12 });
     services.audio.play('wick-wakes');
-    place.current?.measureInWindow((x, y, w, h) => playFx('burst', { at: { x: x + w / 2, y: y + h / 2 } }));
+    free.ref.current?.measureInWindow((x, y, w, h) => playFx('burst', { at: { x: x + w / 2, y: y + h / 2 } }));
     onLight();
   };
   useEffect(() => {
@@ -162,13 +160,7 @@ export function Lantern({ lit, onLight, onNext, onFoot }: LanternProps) {
       instead={<Drawing lit={lit} strikes={strikes} />}
       testID="lantern"
     >
-      <View
-        ref={place}
-        style={styles.middle}
-        pointerEvents="box-none"
-        collapsable={false}
-        onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
-      >
+      <View {...free} style={styles.middle} pointerEvents="box-none" collapsable={false}>
         {missing ? null : <Glow strikes={strikes} rest={lit ? LIGHT_BESIDE_THE_PICTURE : undefined} />}
         {strikes ? <Sparks key={strikes} count={4 + strikes * 5} /> : null}
         {lit ? null : (

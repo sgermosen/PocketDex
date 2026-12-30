@@ -30,7 +30,7 @@ export interface BoardProps {
 export function Board({ seal, glass, word, closing, children, buttons, touch, onItself }: BoardProps) {
   const t = useText();
   const { calm } = useTheme();
-  const { place, onRoom, onWords, onButtons } = glass;
+  const { place } = glass;
   const around = useAnimatedStyle(() => ({ opacity: withTiming(closing ? 0 : 1, { duration: 260 }) }));
   const ribbons = useAnimatedStyle(() => {
     const timing = { duration: CLOSE_MS, easing: Easing.in(Easing.cubic) };
@@ -58,8 +58,8 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
   ) : null;
   return (
     <View
+      {...glass.room}
       style={StyleSheet.absoluteFill}
-      onLayout={onRoom}
       pointerEvents="box-none"
       aria-hidden={closing}
       testID="ribbon-board"
@@ -69,13 +69,13 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
         style={[styles.words, { height: place ? place.top - SPACE.small : undefined }, around]}
         pointerEvents={closing ? 'none' : 'box-none'}
       >
-        <View style={styles.line} onLayout={onWords} pointerEvents="box-none">
+        <View {...glass.words} style={styles.line} pointerEvents="box-none">
           <Speaker text={t(`encounter.ribbon.${word}`)} size={60} />
         </View>
       </Animated.View>
       <Animated.View
+        {...glass.buttons}
         style={[styles.buttons, { top: place ? place.top + place.pane + SPACE.medium : 0 }, around]}
-        onLayout={onButtons}
         pointerEvents={closing ? 'none' : 'box-none'}
       >
         {buttons}

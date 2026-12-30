@@ -8,6 +8,7 @@ import { useFriends } from '../../state/people.ts';
 import {
   Button,
   DURATION,
+  FirstMoments,
   feel,
   glide,
   inSentences,
@@ -72,64 +73,68 @@ function Table() {
   const letters = [...waiting, ...asked];
   const somebody = asking.length + letters.length + close.length > 0;
   return (
-    <Page
-      title={t('friends.title')}
-      icon="friends"
-      ground="paper"
-      onBack={nav.back}
-      scroll={false}
-      footer={
-        <Button
-          label={t('friends.find.button')}
-          icon="camera"
-          size="big"
-          // whoever asks comes first: a page has only one next step
-          kind={first ? 'secondary' : 'primary'}
-          wide
-          onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
-          testID="find"
-        />
-      }
-    >
-      <LongList
-        data={rows}
-        keyExtractor={([one]) => one!.playerId}
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            {item.map((friend) => (
-              <Seat key={friend.playerId} friend={friend} width={place} face={large ? 120 : 96} />
-            ))}
-          </View>
-        )}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          <View style={styles.above}>
-            {state === 'problem' ? <Trouble error={error} again={again} /> : null}
-            {asking.map((friend) => (
-              <Animated.View key={friend.playerId} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>
-                <Asking friend={friend} again={again} />
-              </Animated.View>
-            ))}
-            {code ? (
-              <Animated.View layout={GLIDE}>
-                <OwnCard code={code} />
-              </Animated.View>
-            ) : null}
-            {letters.length ? (
-              <Animated.View layout={GLIDE}>
-                <Rows>
-                  {letters.map((friend) => (
-                    <Letter key={friend.playerId} friend={friend} />
-                  ))}
-                </Rows>
-              </Animated.View>
-            ) : null}
-            {somebody || state === 'problem' ? null : state === 'loading' ? <Loading size={56} /> : <NobodyYet />}
-          </View>
+    <>
+      <Page
+        title={t('friends.title')}
+        icon="friends"
+        ground="paper"
+        onBack={nav.back}
+        scroll={false}
+        footer={
+          <Button
+            label={t('friends.find.button')}
+            icon="camera"
+            size="big"
+            // whoever asks comes first: a page has only one next step
+            kind={first ? 'secondary' : 'primary'}
+            wide
+            onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
+            testID="find"
+          />
         }
-        {...(kids.length ? { ListFooterComponent: <Children kids={kids} /> } : {})}
-      />
-    </Page>
+      >
+        <LongList
+          data={rows}
+          keyExtractor={([one]) => one!.playerId}
+          renderItem={({ item }) => (
+            <View style={styles.row}>
+              {item.map((friend) => (
+                <Seat key={friend.playerId} friend={friend} width={place} face={large ? 120 : 96} />
+              ))}
+            </View>
+          )}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <View style={styles.above}>
+              {state === 'problem' ? <Trouble error={error} again={again} /> : null}
+              {asking.map((friend) => (
+                <Animated.View key={friend.playerId} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>
+                  <Asking friend={friend} again={again} />
+                </Animated.View>
+              ))}
+              {code ? (
+                <Animated.View layout={GLIDE}>
+                  <OwnCard code={code} />
+                </Animated.View>
+              ) : null}
+              {letters.length ? (
+                <Animated.View layout={GLIDE}>
+                  <Rows>
+                    {letters.map((friend) => (
+                      <Letter key={friend.playerId} friend={friend} />
+                    ))}
+                  </Rows>
+                </Animated.View>
+              ) : null}
+              {somebody || state === 'problem' ? null : state === 'loading' ? <Loading size={56} /> : <NobodyYet />}
+            </View>
+          }
+          {...(kids.length ? { ListFooterComponent: <Children kids={kids} /> } : {})}
+        />
+      </Page>
+      {/* an answered question makes room for the next one, and a yes belongs to one person only */}
+      <FirstMoments key={first?.playerId ?? 'nobody'} />
+    </>
   );
 }
 
