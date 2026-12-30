@@ -1,0 +1,155 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/packages/core/src/content-types.ts b/packages/core/src/content-types.ts
+index 8119ec08b2beeedb0c625feb414b326415bed50d..ac973b5390204e325e85f55afd4b8f2ca3a1af1c 100644
+--- a/packages/core/src/content-types.ts
++++ b/packages/core/src/content-types.ts
+@@ -398,6 +398,14 @@ export interface Announcement {
+   to: number;
+ }
+ 
++/** The versions of our app in one store. Everybody can read them. */
++export interface AppVersions {
++  /** Is really there, for everybody. */
++  newest: string;
++  /** Older ones play on without our server, see apps/mobile/src/state/game/age.ts. */
++  oldest: string;
++}
++
+ /** Changes made from the admin console. Merged over the shipped content by createContent(). */
+ export interface LiveConfig {
+   version: number;
+@@ -409,6 +417,8 @@ export interface LiveConfig {
+   offers: OfferDef[];
+   hiddenOffers: OfferId[];
+   announcements: Announcement[];
++  /** Empty until the first version is in a store. */
++  apps: Partial<Record<DevicePlatform, AppVersions>>;
+   flags: Record<string, boolean>;
+ }
+ 
+@@ -421,6 +431,7 @@ export const DEFAULT_LIVE: LiveConfig = {
+   offers: [],
+   hiddenOffers: [],
+   announcements: [],
++  apps: {},
+   flags: {},
+ };
+ 
+diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
+index 0d78e6267d152c23408aa41494307833427eb35b..232813158630d60487831e50d40eb906b6736bed 100644
+--- a/packages/core/src/index.ts
++++ b/packages/core/src/index.ts
+@@ -34,3 +34,4 @@ export * from './saga.ts';
+ export * from './spawn.ts';
+ export * from './state.ts';
+ export * from './time.ts';
++export * from './version.ts';
+diff --git a/packages/core/src/version.ts b/packages/core/src/version.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1a2cab1e73432f4409f715554cf04831a5e8cef
+--- /dev/null
++++ b/packages/core/src/version.ts
+@@ -0,0 +1,41 @@
++/**
++ * Which app is asking? A family keeps an old one for a year, while the server gets new creatures, rules and commands every few
++ * weeks. Every request names platform and version (`HEADERS.client`: "ios/1.2.0"), and phone and server compare them alike.
++ */
++import type { DevicePlatform } from './api.ts';
++
++export const PLATFORMS: readonly DevicePlatform[] = ['ios', 'android', 'web'];
++
++export interface AppClient {
++  platform: DevicePlatform;
++  version: string;
++}
++
++/** The stores take three numbers. A build that was never meant for them calls itself 0.0.0. */
++function numbersOf(version: string): number[] | null {
++  const found = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.exec(version);
++  const numbers = found?.slice(1).map(Number) ?? [];
++  return numbers.some((n) => n > 0) ? numbers : null;
++}
++
++export const isVersion = (text: string): boolean => numbersOf(text) !== null;
++
++/** Below 0 when `a` is the older one. Whatever is no version counts as the newest: a build for tests is never too old. */
++export function compareVersions(a: string, b: string): number {
++  const x = numbersOf(a);
++  const y = numbersOf(b);
++  if (!x || !y) return Number(!x) - Number(!y);
++  const at = x.findIndex((n, i) => n !== y[i]);
++  return at < 0 ? 0 : x[at]! - y[at]!;
++}
++
++/** False as well when nobody can read the limit: a wrong word in the console must not lock out every phone. */
++export const isOlder = (version: string, limit: string): boolean =>
++  isVersion(limit) && compareVersions(version, limit) < 0;
++
++/** null for everybody who is not one of our apps, such as the console. */
++export function clientOf(header: string | undefined): AppClient | null {
++  const [platform, version, ...more] = (header ?? '').split('/');
++  const known = PLATFORMS.find((one) => one === platform);
++  return known && version && !more.length ? { platform: known, version } : null;
++}
+diff --git a/packages/core/test/version.test.ts b/packages/core/test/version.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1683e172d1a657c3416b1a846a8664c4bb87c0c
+--- /dev/null
++++ b/packages/core/test/version.test.ts
+@@ -0,0 +1,54 @@
++/** Versions of the app: which one is older, and who is asking. */
++import { describe, expect, it } from 'vitest';
++import { clientOf, compareVersions, isOlder, isVersion } from '../src/index.ts';
++
++/** What a build for tests calls itself, and everything that nobody can read. */
++const NO_VERSION = ['0.0.0', '', '1', '1.2', '1.2.3.4', 'v1.2.3', '1.2.3-beta', '1.02.3', '-1.2.3', '1.2.x', ' 1.2.3', '1.2.1234567'];
++
++describe('two versions', () => {
++  it('are compared number by number, not letter by letter', () => {
++    const inOrder = ['0.0.1', '0.1.0', '0.9.9', '1.0.0', '1.0.1', '1.9.2', '1.10.0', '1.10.10', '2.0.0', '10.0.0'];
++    for (const [i, a] of inOrder.entries())
++      for (const [j, b] of inOrder.entries()) expect(Math.sign(compareVersions(a, b)), `${a} ${b}`).toBe(Math.sign(i - j));
++    expect(compareVersions('1.10.0', '1.9.2')).toBeGreaterThan(0);
++    expect([...inOrder].reverse().sort(compareVersions)).toEqual(inOrder);
++  });
++
++  it.each(NO_VERSION)('"%s" is no version and counts as the newest', (text) => {
++    expect(isVersion(text)).toBe(false);
++    expect(compareVersions(text, '999.0.0')).toBeGreaterThan(0);
++    expect(compareVersions('999.0.0', text)).toBeLessThan(0);
++    expect(compareVersions(text, '0.0.0')).toBe(0);
++  });
++});
++
++describe('too old', () => {
++  it('is only what stands before the limit', () => {
++    expect(isOlder('1.9.2', '1.10.0')).toBe(true);
++    expect(isOlder('1.10.0', '1.10.0')).toBe(false);
++    expect(isOlder('1.10.1', '1.10.0')).toBe(false);
++  });
++
++  it('is never a build for tests', () => {
++    for (const text of NO_VERSION) expect(isOlder(text, '999.0.0'), text).toBe(false);
++  });
++
++  it('is nobody when the limit cannot be read', () => {
++    for (const text of NO_VERSION) expect(isOlder('1.0.0', text), text).toBe(false);
++  });
++});
++
++describe('who is asking', () => {
++  it('names platform and version of our apps', () => {
++    expect(clientOf('ios/1.2.0')).toEqual({ platform: 'ios', version: '1.2.0' });
++    expect(clientOf('android/1.10.3')).toEqual({ platform: 'android', version: '1.10.3' });
++    expect(clientOf('web/0.0.0')).toEqual({ platform: 'web', version: '0.0.0' });
++  });
++
++  it.each([undefined, '', 'console/1', 'ios', 'ios/', '/1.2.0', 'iOS/1.2.0', 'ios/1.2.0/7', 'constructor/1.2.0'])(
++    'is nobody that we know: %s',
++    (header) => {
++      expect(clientOf(header)).toBeNull();
++    },
++  );
++});

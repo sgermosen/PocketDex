@@ -1,26 +1,54 @@
 import type { Assembly } from '../assemble.ts';
-import { applyPoint, type Frame, multiplyFrames, type Vec3 } from '../geometry/math.ts';
+import { applyPoint, type Frame, multiplyFrames, range, type Vec3 } from '../geometry/math.ts';
 import type { JointPose } from './motion.ts';
 import { rotate } from './quaternion.ts';
 import { type Skeleton, weightsOf } from './skeleton.ts';
 
-/** The skin of a creature, sorted by the joint that carries most of each point: x, y, z, the other joint, its share. */
+/**
+ * All of the skin that can ever be the lowest point, sorted by the joint that carries most of it: x, y, z, the other joint, its share.
+ */
 export type Skin = Float32Array[];
 const NUMBERS = 5;
 
+/** Spread evenly over a ball. */
+const DIRECTIONS = range(400).map((i): Vec3 => {
+  const y = 1 - (2 * i + 1) / 400;
+  const around = Math.sqrt(1 - y * y);
+  return [Math.cos(i * 2.39996) * around, y, Math.sin(i * 2.39996) * around];
+});
+
+/** Points of a stiff part that lie farthest out in some direction. Of a ball with 2,000 points that is every fifth. */
+function outermost(points: readonly number[][]): number[][] {
+  if (points.length < DIRECTIONS.length / 4) return [...points];
+  const kept = DIRECTIONS.map(([a, b, c]) => {
+    let far = Number.NEGATIVE_INFINITY;
+    let at = 0;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const d = a * p[0] + b * p[1] + c * p[2];
+      if (d <= far) continue;
+      far = d;
+      at = i;
+    }
+    return points[at];
+  });
+  return [...new Set(kept)];
+}
+
 export function skinOf({ pieces, spine }: Assembly, skeleton: Skeleton): Skin {
-  const points = skeleton.joints.map((): number[] => []);
+  const stiff = skeleton.joints.map((): number[][] => []);
+  const soft = skeleton.joints.map((): number[][] => []);
   for (const piece of pieces) {
     const { positions, columns, vs } = piece.patch;
     const weights = weightsOf(piece, skeleton, spine);
     for (let i = 0, k = 0; k < positions.length; i++, k += 3) {
       const [x, y, z] = [positions[k], positions[k + 1], positions[k + 2]];
       const [a, first, b, second] = weights(y, vs[Math.floor(i / columns)]);
-      if (first >= second) points[a].push(x, y, z, b, second / 255);
-      else points[b].push(x, y, z, a, first / 255);
+      const [joint, other, share] = first >= second ? [a, b, second] : [b, a, first];
+      (share ? soft : stiff)[joint].push([x, y, z, other, share / 255]);
     }
   }
-  return points.map((list) => Float32Array.from(list));
+  return stiff.map((points, joint) => Float32Array.from([...outermost(points), ...soft[joint]].flat()));
 }
 
 /** What brings every point of a joint from its place at rest to the place where it is in this moment. */
