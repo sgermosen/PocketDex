@@ -101,8 +101,9 @@ of 5 seconds while many worked at the same time; its heaviest test may take 30 n
 **Next step:** `npm run check` in one piece as soon as the folder is quiet, and a look at the garden on real phones with the newest app (`npm run look -- phone -g garden`): how many pictures per second does it paint with 14 friends?
 
 **Looked at by fresh eyes** (30 December, from 07:00 UTC): somebody who did not build it read every line, played the real screen in the browser and repaired what was wrong. Each repair has a test:
-- *The camera comes back by itself* (`returns` in `Limits`, `rig.ts`): after a drag the small buttons lay up to 227 points beside their pots, and stayed there for ever. Five seconds without a finger, then it turns back slowly. Only a set that
-  asks for it does that; the close-up does not, there nothing lies on the picture. Until then the small buttons are gone (`useTurned` in `stage/hooks.ts`, `PotChips.tsx` of T-043): "380 m" lay on the bare grass. The pots can be touched meanwhile
+- *The camera comes back by itself* (`returns` in `Limits`, `rig.ts`): after a drag the small buttons lay up to 227 points beside their pots, and stayed there for ever. Eight seconds without a finger (a chat of two friends, on which somebody has
+  zoomed in, takes seven), then it turns back slowly. Only a set that asks for it does that; the close-up does not, there nothing lies on the picture. Until then the small buttons are gone (`useTurned` in `stage/hooks.ts`, `PotChips.tsx` of T-043): "380 m" lay on
+  the bare grass. The pots can be touched meanwhile
 - *Every friend is seen from a side of its own*: the turn of a finger at friend A was still in the picture of friend B, and between two friends the camera started for the whole meadow for a moment
 - *Nobody steps between our eyes and the friend that we look at* (`SIGHT` in `garden-life.ts`): strollers kept away from the friend, not from the line to the camera. In 26 of 540 looks somebody hid more than a third of a face, now in 1 of 1,080
 - *Friends, pots and doors are heard* (`useAnswers`): with 3D a touch made neither a sound nor a tick, without 3D it did

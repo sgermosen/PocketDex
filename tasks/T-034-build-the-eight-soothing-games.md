@@ -120,10 +120,14 @@ letters, the night and the warm light are the same as in the browser. A message 
 - **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
   the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
 
-**Missing:** `npm run check` as a whole, then a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
+**`npm run check`, 30 December, 07:20 to 07:34 UTC, on the tree that everybody works on:** nothing of the games is red. Types, recipes, content and backlog are green, 5,945 unit tests passed. What was red belongs to work that others had in their hands in
+these minutes: the format of `.github/workflows/release.yml` (T-173), and `outing/Handshake.tsx`, which reaches into `features/globe` (`test/features/rules.test.ts`). So the last box waits for a minute in which nobody builds.
+
+**Missing:** a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
 
-**Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone, and looks at the pictures of the iPhone.
+**Next step:** somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone, and looks at the pictures of the iPhone (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the
+other four).
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock

@@ -79,3 +79,6 @@ Just started.
 - **Sources:** the pages could not be opened from here, only read through a search engine. Whoever has a free network opens the two links of 2 August 2027 and 26 January 2028 once
 - **Not touched:** the welcome (T-030, `features/welcome/Door.tsx`) still asks "Shall we go?" during an eclipse; the handshake behind it says the sentence. One line in `questionNow` would do it, and it belongs to T-030
 - **On a real phone (T-005):** `expo-battery` was tried with a pretended one only
+
+**Seen from outside** (2026-12-29-a, whoever looked over T-028, 07:36 UTC): `apps/mobile/test/features/rules.test.ts` is red since `cb21b33`, the only red one of 5,967 tests. `outing/Handshake.tsx` takes `ECLIPSE_SIGN` and `useSleepyBattery` out of `features/globe`, and a feature may not look into another one.
+What both need lives beside the features: `state/dusk.ts` is how they share the evening, and the sign could be two words in each of them (`<Icon name="eclipse-glasses" size={72} />`).

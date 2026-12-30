@@ -66,7 +66,7 @@ export function Dates({ text, again, inks, room }: DatesProps) {
   const crowded = useCrowded();
   const { letters, stamp } = PRINTED[crowded ? 'normal' : room];
   return (
-    <View style={[styles.dates, crowded && styles.below]}>
+    <View style={[styles.dates, crowded && styles.below, (crowded || !again) && styles.high]}>
       <View
         style={[styles.when, crowded && styles.whole]}
         accessible
@@ -218,6 +218,8 @@ const styles = StyleSheet.create({
   dates: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   // large letters need the whole width
   below: { flexDirection: 'column', gap: SPACE.medium },
+  // without the stamp beside it, the rule would touch the ribbon
+  high: { marginTop: SPACE.medium },
   when: { flexShrink: 1, flexGrow: 1, maxWidth: 420, gap: 6 },
   whole: { alignSelf: 'stretch' },
   rule: { height: 6 },
