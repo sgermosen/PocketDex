@@ -122,8 +122,8 @@ export function QuestCard({ entry, onCollect, onSwap }: QuestCardProps) {
   );
 }
 
-/** Narrower phones have no room for an arrow beside two presents. */
-const NARROW = 360;
+/** Narrower phones, and many are 360 points wide, have no room for an arrow beside two presents. */
+const NARROW = 375;
 
 /** How long the picture answers a touch. */
 const ANSWER_MS = 900;

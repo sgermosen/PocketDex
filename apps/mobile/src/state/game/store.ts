@@ -373,7 +373,11 @@ export function createGame(deps: GameDeps): Game {
       const now = deps.now();
       const activeMs = playing ? Math.max(0, now - lastBeat) : 0;
       lastBeat = now;
-      if (store.getState().phase === 'playing') run({ type: 'tick', activeMs });
+      const { phase, player } = store.getState();
+      if (phase !== 'playing') return;
+      run({ type: 'tick', activeMs });
+      // some answers of the rules change with the clock alone: at seven the globe wakes up. So every screen asks again
+      if (store.getState().player === player) store.setState({});
     },
     refreshLive,
     sendSoon(ms) {

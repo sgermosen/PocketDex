@@ -100,6 +100,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
 half minutes.
 Repaired: the test laid the settings over the game, and that screen (T-073) does not exist yet, so its "back" closed the game itself. It takes a page of the gallery now and looks whether the game is really covered.
+Run 52661397443 (commit `a2a0556`, 02:16 UTC) was red at the same place, but it still had the old test. All other games are green there.
 
 ## Where it stands
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can

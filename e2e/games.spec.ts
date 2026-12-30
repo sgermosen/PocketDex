@@ -52,14 +52,16 @@ for (const mood of moods)
       await game.open({ age: 'kid' });
       await holdTime(game);
       for (const size of sizes) {
-        const picture = (moment: string, languages: Array<'en' | 'es'>) =>
+        const picture = (moment: string, languages?: Array<'en' | 'es'>) =>
           game.picture([`${id}-${way}-${moment}`, size].filter((part) => part !== 'phone').join('.'), { languages });
         await game.page.setViewportSize(SIZES[size]);
         const played = await start(game, mood, way);
         if (whole) await picture('begins', [size === 'small' ? 'es' : 'en']);
+        // the same as on a phone, only larger, and drawing it takes three times as long: one look is enough
+        if (size === 'tablet') break;
         const toTheEnd = whole && size === 'phone';
         for await (const moment of play(game, played)) {
-          await picture(moment, size === 'tablet' ? ['es'] : ['en', 'es']);
+          await picture(moment);
           if (moment === 'plays' && !toTheEnd) break;
         }
         await game.page.mouse.up();

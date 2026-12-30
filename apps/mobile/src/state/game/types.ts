@@ -34,7 +34,7 @@ export interface Game {
    * refused = the server does not believe the guest's progress. Rejects without network; the player arrives later.
    */
   join(playerId: string, how: 'import' | 'load', keep: () => Promise<void>): Promise<{ refused: boolean }>;
-  /** Tells the rules how late it is. playing = the time since the last call was spent in front of the screen. */
+  /** Tells the rules how late it is, and every screen that asks them. playing = the time since the last call was spent in front of the screen. */
   beat(playing: boolean): void;
   refreshLive(): Promise<void>;
   /** The network is back, the line said that something is new, or the app comes back. */

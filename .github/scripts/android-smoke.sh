@@ -28,7 +28,7 @@ grep -iE "viro|vrt|texture|surface" smoke/views.txt | cut -c1-200 | head -40 || 
 echo "--- what the app said"
 if [ -n "$pid" ]; then grep -E " +$pid +" smoke/logcat.txt | grep -vE "TrustedTime|ziparchive|nativeloader" | cut -c1-260 | head -260 || true; fi
 echo "--- what the engine could not draw"
-grep -iE "not registered yet|did you create it|could not (draw|make)|unable to (load|generate)|failed to (load|compile|link)" smoke/logcat.txt | sed -E 's/^.{31}//' | cut -c1-220 | sort | uniq -c | sort -rn | head -40 || true
+grep -iE "not registered yet|did you create it|could not (draw|make|download)|unable to (load|generate)|failed to (load|compile|link)|error loading|cannot update shader" smoke/logcat.txt | sed -E 's/^.{31}//' | cut -c1-220 | sort | uniq -c | sort -rn | head -40 || true
 if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant|Stumble )" smoke/logcat.txt; then
   echo "--- the app crashed or logged an error"
   tail -150 smoke/crash.txt

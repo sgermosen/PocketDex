@@ -25,7 +25,7 @@ export async function turnCard(game: Game, way: 'Next' | 'Back' = 'Next'): Promi
 export const afterTheNotes = (game: Game) =>
   expect(game.page.getByText(/^(A new star for|Keeper level)/)).toHaveCount(0, { timeout: 15_000 });
 
-/** The charter: home is the biggest button at the campfire, on every card, also on the smallest phone. */
+/** The charter: home is the biggest button at the campfire and nobody has to look for it, on every card, also on the smallest phone. */
 export async function homeIsTheBiggest(game: Game): Promise<void> {
   await afterTheNotes(game);
   const before = game.page.viewportSize()!;
@@ -36,10 +36,10 @@ export async function homeIsTheBiggest(game: Game): Promise<void> {
       all
         .map((one) => ({ id: one.dataset.testid ?? one.ariaLabel, box: one.getBoundingClientRect() }))
         .filter(({ box }) => box.right > 0 && box.left < innerWidth && box.width > 0)
-        .map(({ id, box }) => ({ id, area: Math.round(box.width * box.height) }))
+        .map(({ id, box }) => ({ id, area: Math.round(box.width * box.height), whole: box.bottom <= innerHeight }))
         .sort((a, b) => b.area - a.area),
     );
-    expect(areas[0]?.id, JSON.stringify(areas.slice(0, 3))).toBe('campfire-home');
+    expect(areas[0], JSON.stringify(areas.slice(0, 3))).toMatchObject({ id: 'campfire-home', whole: true });
   }
   await game.page.setViewportSize(before);
 }

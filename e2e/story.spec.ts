@@ -1,6 +1,7 @@
 /** The stories of the globes: on a screen of their own, and at the campfire when one was earned on the way. */
 import type { Screens } from '../apps/mobile/src/contracts/nav.ts';
 import { afterTheNotes, homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
+import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage } from './support/journey.ts';
@@ -170,6 +171,27 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await game.at('globe');
   await walkToTheFire(game);
   await expect(cards(game)).toHaveAttribute('aria-label', '1 of 4');
+});
+
+test('the longest story at the fire in very large letters: the way home stays, and the story goes on', async ({
+  game,
+}) => {
+  await game.open({ age: 'adult', size: 'small' });
+  await goToStage(game, 'bw-07', { done: true });
+  await walkToTheFire(game, 'snoozle');
+  for (let card = 1; card < 4; card++) await turnCard(game);
+  const edges = await game.page
+    .getByTestId('campfire-card')
+    .evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().bottom)));
+  expect(edges).toHaveLength(5);
+  expect(new Set(edges), 'all cards stand on the same line').toHaveProperty('size', 1);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await expect(game.text(/Cuatro horas para un metro/)).toBeInViewport();
+  await largeLetters(game, 1.7);
+  await homeIsTheBiggest(game);
+  await game.picture('fire-large-letters', { languages: ['es'] });
+  await game.tap('¿Y después?');
+  await game.at('story');
 });
 
 test('read to me: each line is spoken when it is its turn, and only once', async ({ game }) => {

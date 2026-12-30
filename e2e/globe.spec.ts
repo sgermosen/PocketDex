@@ -192,6 +192,15 @@ test('at night there is no walk, and nobody is left at a closed door', async ({ 
   await game.picture('night');
 });
 
+test('in the morning the globe wakes up by itself, also for somebody who was there too early', async ({ game }) => {
+  await game.open({ age: 'kid', at: '2026-05-31T06:40' });
+  await expect(game.text(/The globe is sleeping now/)).toBeVisible();
+  // the phone lies on the breakfast table: nobody touches it, and nothing about the player changes
+  await game.do((g) => g.setTime('2026-05-31T07:01'));
+  await expect(game.control('Start our walk')).toBeVisible();
+  await expect(game.text(/The globe is sleeping now/)).toHaveCount(0);
+});
+
 const SOON = /Soon it gets dark/;
 
 /** Everything that the phone does so that somebody else hears of it: commands of the screens, flags, and requests. */

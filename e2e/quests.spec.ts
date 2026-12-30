@@ -237,6 +237,34 @@ test('a note on the walk leads to the board, and the card that rings can be touc
   await expect(game.page.getByLabel('The Long Way Home. Done.')).toBeVisible();
 });
 
+test('two presents lie side by side on every phone', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await putUp(game, [
+    ['walk-lamp-posts', 430],
+    ['clear-three', 1],
+    ['care-heart', 0],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.nav.push('quests'));
+  const presents = ['50 buttons', '25 thread'].map((name) =>
+    game.page.getByTestId('quest-walk-lamp-posts').getByLabel(name),
+  );
+  for (const width of [320, 360, 375, 390, 430]) {
+    await game.page.setViewportSize({ width, height: 740 });
+    await expect
+      .poll(
+        async () => {
+          const [first, second] = await Promise.all(presents.map((present) => present.boundingBox()));
+          return second!.y - first!.y;
+        },
+        { message: `${width} points wide` },
+      )
+      .toBe(0);
+  }
+  await game.page.setViewportSize({ width: 360, height: 740 });
+  await game.picture('on-360-points');
+});
+
 test('on the smallest phone a second quest looks in from below', async ({ game }) => {
   await game.open({ age: 'kid', size: 'small' });
   await putUp(game, [
