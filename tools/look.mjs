@@ -35,10 +35,6 @@ export const PHONES = {
   finger: 'tools/finger/command.ts',
   iphone: 'tools/parade-iphone.mjs',
 };
-/** The kind of machine: its job in look.yml, and what it can be asked for. */
-const MACHINES = { phone: ['phone', 'finger'], iphone: ['iphone'] };
-/** The name of a wish begins with the machine that it needs, because GitHub can look for words in a message, but cannot take it apart. */
-const kindOf = (files) => (PHONES[files] ? '' : process.env.LOOK_ON === 'arm' ? 'arm-' : 'web-');
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
@@ -185,7 +181,9 @@ async function job(name) {
 }
 
 async function look({ files, titles }, trailers) {
-  const name = `${kindOf(files)}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
+  // it begins with the kind of machine: GitHub can look for words in a message, but it cannot take one apart
+  const kind = PHONES[files] ? '' : 'web-';
+  const name = `${kind}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
   await send(wish({ name, files, titles }), trailers);
   console.log(`On its way to GitHub: ${name}\nIf this program is stopped too early: npm run look -- --answer ${name}`);
   return answer(name);
@@ -220,17 +218,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
   const asked = (kind) => all.filter(({ name }) => name.startsWith(`${kind}-`));
-  if (args[0] === '--wishes') {
-    console.log(`wishes=${JSON.stringify(all.filter(({ files }) => !PHONES[files]))}`);
-    for (const [machine, words] of Object.entries(MACHINES))
-      console.log(`${machine}s=${JSON.stringify(all.filter(({ files }) => words.includes(files)))}`);
-  } else if (args[0] === '--titles') {
+  if (args[0] === '--titles') {
     // several people may have asked for the same phone in one push: it shows what any of them wants to see
     const titles = asked(args[1]).map((one) => one.titles);
     console.log(titles.includes('') ? '' : titles.join('|'));
-  } else if (args[0] === '--here' && ['web', 'arm'].includes(args[1]))
-    process.exitCode = Math.max(...asked(args[1]).map(play));
-  else if (args[0] === '--here') process.exitCode = play({ files: args[1], titles: args[2] });
+  } else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
   else if (PHONES[args[0]?.slice(2)])
     process.exitCode = here('npx', ['tsx', PHONES[args[0].slice(2)], '--play', args[1]]);
   else if (args[0] === '--answer' || wishesIn(wish(wanted)).length)

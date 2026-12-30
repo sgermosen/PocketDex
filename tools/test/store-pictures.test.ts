@@ -1,6 +1,7 @@
 /** What can go wrong with the pictures for the stores before anybody has drawn one: sizes, lines and colours. */
 import { describe, expect, it } from 'vitest';
 import { boxes } from '../../docs/store/boxes.ts';
+import { buttonsMissingIn } from '../../docs/store/buttons.ts';
 import type { Colour, ShapeName } from '../../e2e/store/frame.ts';
 import { bandOf, contrast, inTwo, letterSize, partsOf, pixels, READABLE, SHAPES } from '../../e2e/store/frame.ts';
 
@@ -85,5 +86,25 @@ describe('the colours of the band', () => {
   it('counts contrast as everybody does', () => {
     expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
     expect(contrast([255, 255, 255], [118, 118, 118])).toBeCloseTo(4.54, 1);
+  });
+});
+
+describe('the notes for the testers', () => {
+  const notes = boxes('REVIEW_NOTES.md');
+
+  it.each(['apple.review', 'google.access'])('%s calls every button by its name in the app', (field) => {
+    expect(buttonsMissingIn(notes.get(field)!)).toEqual([]);
+  });
+
+  it('notices a button that is called something else', () => {
+    expect(buttonsMissingIn('Tap a creature, then "Say hallo".')).toEqual(['Say hallo']);
+    expect(buttonsMissingIn('Tap a creature, then "Say hello".')).toEqual([]);
+    expect(buttonsMissingIn('PURCHASES\nFamily tab > teacup > Family shop. Only adults can open it.')).toEqual([
+      'Family shop',
+    ]);
+    expect(buttonsMissingIn('Household tab > teacup > Family store')).toEqual(['Household tab']);
+    expect(buttonsMissingIn('Family tab > teacup > Bank account > Sign in.')).toEqual(['Bank account']);
+    // the way as it is now, in the middle of a sentence
+    expect(buttonsMissingIn('Change it: Family tab > teacup > Rules > Quiet hours.')).toEqual([]);
   });
 });

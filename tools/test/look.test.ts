@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { alone } from '../alone.mjs';
-import { asText, readLog, wish, wishesIn } from '../look.mjs';
+import { asText, PHONES, readLog, wish, wishesIn } from '../look.mjs';
 import { dumped, fate, heard, troubles, whiteClock } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -78,30 +78,21 @@ describe('a look at a screen on a machine of GitHub', () => {
 });
 
 describe('a look at the real app on an emulator', () => {
-  it('goes to another machine than a look with the browser, and an iPhone to a third one', () => {
-    const messages = [
-      wish({ name: 'a', files: 'album', titles: '' }),
-      wish({ name: 'b', files: 'phone', titles: 'title|garden' }),
-      wish({ name: 'c', files: 'iphone', titles: '' }),
-      wish({ name: 'd', files: 'finger', titles: '' }),
-    ];
-    const said = execFileSync('node', ['tools/look.mjs', '--wishes'], {
-      cwd: root,
-      encoding: 'utf8',
-      env: { ...process.env, MESSAGES: JSON.stringify(messages) },
-    });
-    const [wishes, phones, iphones] = said
-      .trim()
-      .split('\n')
-      .map((line) => JSON.parse(line.slice(line.indexOf('=') + 1)));
-    expect(said).toMatch(/^wishes=.*\nphones=.*\niphones=/);
-    expect(wishes.map((one: { name: string }) => one.name)).toEqual(['a']);
-    // the finger touches the same kind of phone
-    expect(phones).toEqual([
-      { name: 'b', files: 'phone', titles: 'title|garden' },
-      { name: 'd', files: 'finger', titles: '' },
-    ]);
-    expect(iphones).toEqual([{ name: 'c', files: 'iphone', titles: '' }]);
+  it('finds the machine for its kind by the first word of its name, in the same words here and there', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/look.yml'), 'utf8');
+    const jobs = workflow
+      .slice(workflow.indexOf('\njobs:'))
+      .split(/\n {2}(?=[a-z]+:\n)/)
+      .slice(1);
+    const [web, phone, iphone] = jobs;
+    expect(jobs).toHaveLength(3);
+    // the name of the job is what the sender waits for, the word in the condition is what it has written
+    expect(web).toMatch(/^web:\n {4}name: Look web\n {4}if: .*'Look web-'\)/);
+    expect(phone).toMatch(
+      /^phone:\n {4}name: Look \$\{\{ matrix\.kind \}\}\n {4}if: .*'Look phone-'\).*'Look finger-'\)/,
+    );
+    expect(iphone).toMatch(/^iphone:\n {4}name: Look iphone\n {4}if: .*'Look iphone-'\)/);
+    expect(Object.keys(PHONES)).toEqual(['phone', 'finger', 'iphone']);
   });
 
   it('takes the newest app, because the list of GitHub is not in the order of time', () => {

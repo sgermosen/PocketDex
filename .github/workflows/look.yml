@@ -1,5 +1,7 @@
 # The browser tests of one screen on a machine of GitHub, for somebody whose own computer is busy or has no browser: npm run look -- album -g "new"
 # The wish stands in the message of a pushed commit ("Look <name>: <files> | <titles>"), results and pictures come back in the log (tools/look.mjs).
+# Its name begins with the kind of machine that it needs. A first job that reads the wish would be easier to understand, but on a busy day each job
+# waits for a machine of its own, up to twenty minutes.
 name: Look
 on:
   push:
@@ -13,33 +15,15 @@ env:
   CI: 1
   # scratch tests (e2e/try-*.spec.ts) are played here and nowhere else
   LOOK: 1
+  MESSAGES: ${{ toJSON(github.event.commits.*.message) }}
 
 jobs:
-  wishes:
-    name: Wishes
-    if: contains(join(github.event.commits.*.message), 'Look ')
-    runs-on: ${{ contains(join(github.event.commits.*.message), 'Look arm-') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
-    timeout-minutes: 5
-    outputs:
-      wishes: ${{ steps.read.outputs.wishes }}
-      phones: ${{ steps.read.outputs.phones }}
-      iphones: ${{ steps.read.outputs.iphones }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - id: read
-        env: { MESSAGES: "${{ toJSON(github.event.commits.*.message) }}" }
-        run: node tools/look.mjs --wishes >> "$GITHUB_OUTPUT"
-
-  look:
-    name: Look ${{ matrix.wish.name }}
-    needs: wishes
-    if: needs.wishes.outputs.wishes != '[]'
-    strategy:
-      fail-fast: false
-      matrix: { wish: "${{ fromJSON(needs.wishes.outputs.wishes) }}" }
-    # GitHub has two kinds of machines for everybody, each with its own queue: LOOK_ON=arm npm run look -- album
-    runs-on: ${{ startsWith(matrix.wish.name, 'arm-') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
-    timeout-minutes: 35
+  # all wishes of one push, one after the other
+  web:
+    name: Look web
+    if: contains(join(github.event.commits.*.message), 'Look web-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -55,18 +39,17 @@ jobs:
           key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
           restore-keys: assets-
       - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
-      - env: { FILES: "${{ matrix.wish.files }}", TITLES: "${{ matrix.wish.titles }}" }
-        run: node tools/look.mjs --here "$FILES" "$TITLES"
+      - run: node tools/look.mjs --here
 
   # npm run look -- phone -g "garden|encounter": every scene of apps/mobile/src/debug/parade.ts in the real Android app, on an emulator
   # npm run look -- finger: touches and steps play the first day in it, as a family has it (tools/finger)
   phone:
-    name: Look ${{ matrix.wish.name }}
-    needs: wishes
-    if: needs.wishes.outputs.phones != '[]'
+    name: Look ${{ matrix.kind }}
+    if: contains(join(github.event.commits.*.message), 'Look phone-') || contains(join(github.event.commits.*.message), 'Look finger-')
     strategy:
       fail-fast: false
-      matrix: { wish: "${{ fromJSON(needs.wishes.outputs.phones) }}" }
+      matrix:
+        kind: ${{ fromJSON(!contains(join(github.event.commits.*.message), 'Look finger-') && '["phone"]' || contains(join(github.event.commits.*.message), 'Look phone-') && '["phone","finger"]' || '["finger"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -87,10 +70,9 @@ jobs:
           # npm ci has written empty lists there, and gh never writes over a file
           gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
       - name: Give it the JavaScript of this commit
-        env: { TITLES: "${{ matrix.wish.titles }}" }
         run: |
-          if [ "${{ matrix.wish.files }}" = finger ]; then npx tsx tools/finger/command.ts --pack "$(ls app/*.apk)"
-          else node tools/parade.mjs --pack "$(ls app/*.apk)" "$TITLES"; fi
+          if [ "${{ matrix.kind }}" = finger ]; then npx tsx tools/finger/command.ts --pack "$(ls app/*.apk)"
+          else node tools/parade.mjs --pack "$(ls app/*.apk)" "$(node tools/look.mjs --titles phone)"; fi
       - name: Allow the emulator to use the processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -104,16 +86,12 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
-          script: node tools/look.mjs --${{ matrix.wish.files }} "$(ls app/*.apk)"
+          script: node tools/look.mjs --${{ matrix.kind }} "$(ls app/*.apk)"
 
   # npm run look -- iphone -g "garden|encounter": the same scenes in the real iPhone app, in a simulator
   iphone:
-    name: Look ${{ matrix.wish.name }}
-    needs: wishes
-    if: needs.wishes.outputs.iphones != '[]'
-    strategy:
-      fail-fast: false
-      matrix: { wish: "${{ fromJSON(needs.wishes.outputs.iphones) }}" }
+    name: Look iphone
+    if: contains(join(github.event.commits.*.message), 'Look iphone-')
     runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
@@ -133,6 +111,5 @@ jobs:
           # npm ci has written empty lists there, and gh never writes over a file
           gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
       - name: Give it the scenes of this commit
-        env: { TITLES: "${{ matrix.wish.titles }}" }
-        run: node tools/parade-iphone.mjs --pack app/*.app "$TITLES"
+        run: node tools/parade-iphone.mjs --pack app/*.app "$(node tools/look.mjs --titles iphone)"
       - run: node tools/look.mjs --iphone app/*.app

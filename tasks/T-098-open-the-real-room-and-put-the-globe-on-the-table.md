@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: open
-needs: [T-097, T-031, T-033, T-046]
+needs: [T-097, T-031, T-046]
 files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room && npm run e2e -- room
 parts: [room/tabletop]
@@ -75,3 +75,7 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - [ ] Pictures were looked at: globe on the table and on the carpet, snow, encounter in the room from Mist to true colours, three friends, `small` and `phone`, both languages
 - [ ] G10 and G24 in `docs/COMPLIANCE.md` say what is done and what only a real phone can prove (T-005)
 - [ ] `npm run check` is green
+
+## Where it stands
+Not begun. **Changed by the lead (30 December, 06:56 UTC):** it waited for T-033 (the meeting), but only step 5 needs that screen, and everything there is built and green; its last box is one whole `npm run check`. So steps 1 to 4 and 6 to 8 begin now, and step 5 comes last. While T-033 is still `taken` by the other page, change only the few lines
+in `features/encounter` that open and close the room, read the file again right before, and write one line about it under *Seen from outside* there.
