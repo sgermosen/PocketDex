@@ -14,7 +14,7 @@ export function DrawnLantern({ size, lit = true }: { size: number; lit?: boolean
   const { calm } = useTheme();
   const flame = Math.round(size * FLAME.size);
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={{ width: size, height: size }} testID="lantern-drawn">
       <Icon name={lit ? 'light' : 'lantern-asleep'} size={size} />
       {lit ? (
         <Animated.View

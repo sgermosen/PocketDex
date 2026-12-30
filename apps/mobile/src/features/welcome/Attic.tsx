@@ -62,7 +62,7 @@ export function Attic({ lit, globe = true, foot = null }: AtticProps) {
         <View style={{ position: 'absolute', left: width / 2 - unit * 0.49, top: table - unit * 0.17 }}>
           <Books size={unit * 0.24} />
         </View>
-        <View style={[styles.table, { top: table, height }]}>
+        <View style={[styles.table, { top: table, height }]} testID="attic-table">
           <View style={styles.edge} />
           {[0.13, 0.28, 0.43, 0.58].map((at) => (
             <View key={at} style={[styles.seam, { top: `${at * 100}%` }]} />

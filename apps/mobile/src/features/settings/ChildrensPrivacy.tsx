@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   // as wide as the screen: the cards cut off what lies outside of them, also the shadow of a bubble
   cards: { marginHorizontal: -SPACE.normal },
   // the picture stays where it is, however long the sentence below it: all of them are as high as the longest
-  card: { flexGrow: 1, paddingBottom: SPACE.small },
+  card: { flexGrow: 1, paddingVertical: SPACE.small },
   show: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   mirrored: { flexDirection: 'row-reverse' },
 });

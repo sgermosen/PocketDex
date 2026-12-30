@@ -30,6 +30,8 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
   const [index, setIndex] = useState(0);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const last = cards.length - 1;
+  /** Many dots on a small phone would push the arrows to the very edge of the screen. */
+  const tight = cards.length > 6 && width > 0 && width < 360;
 
   const go = (to: number): void => {
     feel.page();
@@ -71,7 +73,7 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
           </View>
         ))}
       </ScrollView>
-      <View style={styles.foot}>
+      <View style={[styles.foot, tight && styles.tight]}>
         <IconButton
           icon="sign-back"
           label={t('common.card.before')}
@@ -114,6 +116,7 @@ const styles = StyleSheet.create({
   scroller: { flexGrow: 0, flexShrink: 1 },
   card: { flexGrow: 1, flexShrink: 1, justifyContent: 'flex-end', paddingBottom: SPACE.small },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
+  tight: { gap: SPACE.medium },
   dots: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 24 },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(43,37,64,0.35)' },
   now: { width: 16, height: 16, borderRadius: 8 },

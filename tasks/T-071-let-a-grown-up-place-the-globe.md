@@ -65,11 +65,11 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - No "exact address" anywhere. *"The middle is where you usually start. It does not have to be your front door."*
 
 ## Done when
-- [ ] With the network inspector of the browser test: only requests to `/v1/atlas/12/...` leave the phone while the globe is placed.
-- [ ] Moving the map stays at 60 pictures per second in the browser with four squares of a town.
-- [ ] The credit for the map can be seen on every picture of the map (G13).
-- [ ] The whole way works without location permission, without camera and without a network.
-- [ ] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green.
+- [x] With the network inspector of the browser test: only requests to `/v1/atlas/12/...` leave the phone while the globe is placed.
+- [x] Moving the map stays at 60 pictures per second in the browser with four squares of a town.
+- [x] The credit for the map can be seen on every picture of the map (G13).
+- [x] The whole way works without location permission, without camera and without a network.
+- [ ] All states were looked at in both languages at 320 and 390 points and on a tablet (done); `npm run check` is green (not run as a whole here).
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-117). **A region without a map answers 404 `notFound` now**, at once and without `retryAfter`. In production the squares are files that were made before (`ATLAS_PROVIDER=files`), so asking again does not bring any. Two things on your page depend on it:
@@ -79,15 +79,21 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `placeGlobe`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
-**In work (lane "place", 30 December 2026).**
+**All steps are built, played in the browser and looked at (lane "place", 30 December 2026).** The task stays taken until somebody who has not built it has played it.
 
-**Works** (type-checked, unit tests green, pictures looked at): the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
+**Works:** the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
 `Glass.tsx`, `Meadow.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage` (with `MapCard`, `HowFar` and `Standing`), `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
-the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`).
+the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`). The 13 browser tests are green, played in groups of three or four.
 
-**Missing:** `e2e/place-globe.spec.ts` is written and is played part by part (about three tests fit into one run of 170 seconds here); the speed of the map is not measured yet; nobody has seen the page on a real phone (asked for in T-261).
+**Missing:**
+- Nobody has seen the page on a real phone. How smooth the map is there, the two fingers and a real camera are asked for in T-261.
+- The map has no names of streets, because the squares have none: [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md).
+- `npm run check` as a whole was not run here, only its parts for these files.
 
-**The very next step:** play the browser test, one group after the other, look at every picture in `.shots/place-globe`, and repair.
+**The very next step:** a second pair of eyes: `npm run e2e -- place-globe`, then the pictures in `.shots/place-globe`, as a parent who does not trust us yet.
+
+**Measured** with four squares of a town, in a browser without a graphics card, while about twenty others used the same 4 processors: 62 pictures a second while a finger pushes the map (half of them after 16.6 ms, 95 of 100 after 21 ms, the longest 75 ms, when a new picture of the streets is laid down). The page itself
+needs 1.7 ms for each of them.
 
 What was decided, and why:
 - **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.
@@ -96,18 +102,24 @@ What was decided, and why:
 - **When only some squares of a globe have no map, the streets of the others are used** (a town at the edge of a region). All refused = meadow.
 - **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
 - **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone. It is painted in slices of 8 ms, and a newer wish ends an older one.
-- **The glass takes 70 % of the shorter side and not 72 %, and less on a narrow map** (`glassOf`): the arrows stand beside it, never on its edge.
+- **The glass takes 70 % of the shorter side and not 72 %, and less on a narrow map** (`glassOf`): the arrows need 66 points beside it, and never lie on its edge.
 - **The map has a fixed height, and both lines below it have their room all the time.** It never moves or changes its size when words, buttons or streets come and go, and the glass comes down exactly where it has been.
 - **Below the globe that has just been placed stands one row that says what the code is for**, and after a move why it is needed again. It replaces a button without an explanation.
 - **The way back never leads into *Here* or *No problem* again** once the phone has answered: both would answer at once and push somebody forward again.
 - **Library, museum, playground and fountain are drawn on the map** (`marks.ts`), because the squares have no names of streets. Names are [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md). Few of them, 64 points apart, and of a
   whole town only the libraries and museums: with every playground of a town the map was a pattern and no longer a map.
-- **Where the globe ends earlier for a child is written on the map, at that line** (*"Little Biscuit: up to 400 m"*), and not in a row below it: the line and its meaning are seen together. The way to the rules is a quiet button.
+- **Where the globe ends earlier for a child is written on the map, at that line** (*"Little Biscuit: up to 400 m"*), and not in a row below it: the line and its meaning are seen together. The way to the rules is a quiet button. On phones the name
+  has a line of its own, so the box is only as wide as its words and does not cover the ring.
 - **Two fingers change the size of the globe**, because everybody tries that on a map. From 1 km on the size goes in steps of 100 m: "1.1 km" must not stand there for two sizes.
 - **"800 m, about 16 minutes to the edge"** instead of "from the middle to the edge": one line on every phone, and the picture above shows the middle.
 - **On a phone lower than 700 points the sentence lies on the map until a finger touches it.** Above the map it would take a third of the map away. With large letters it stands above the map all the same, because it would cover all of the map: then the page scrolls.
 - **Grass and flowers grow inside the glass as long as a globe that stands has no streets** (`Meadow.tsx`). *"Until then it is a meadow"* is seen before it is read.
 - **"What is sent?"** instead of *"What leaves this phone?"*: one line on every phone, so *Copy from another phone* is not hidden below the edge of a small one. A small old phone is just the one that somebody copies the globe to.
+- **The number from 0 to 63 is named as well.** `globe.place` sends `flavour`, and an account keeps it. *"What is sent?"* says so in one sentence, and the privacy notice behind it too: it said "we only know how big the globe is". One area shares its number with about
+  300,000 others, so the title *"Never the place of your globe"* stays true.
+- **The question for a grown-up right before the globe is put down stays**, although the rooms of the grown-ups ask by themselves now as soon as their time is over: only the store decides whether they are open, and it throws when they are not.
+- **The page of the towns has the picture of the globe until towns appear, and its field corrects nothing**: a phone knows "book" better than "Nuuk".
+- **Behind *"It stays where it was"* the map shows already where that is**, and no wheel turns any more.
 - **`notFound` is final for this visit** (remark from outside, see above): the map says *"We have no map of this place yet"*, and so does the page when the globe stands there.
 - **No `clear()` in `work.ts`.** The layer shows the meadow in the same moment in which the globe goes, and a `clear()` after that would leave the stage empty. Instead `show()` itself forgets every map of another globe (another salt) and deletes its files, also what is still on
   its way to the disk and what lies there from an earlier day.
@@ -117,3 +129,4 @@ What was decided, and why:
 
 **Seen from outside** (2026-12-29-a, 05:42 UTC): `e2e/place-globe.spec.ts` line 9 takes `scaleFor` from `placing.ts`, which leads to `@game/core`. Newer versions of Node refuse that way back into `packages/`, so **no** browser test would start on GitHub: the save keeps the file back in `tasks/unfinished/55ab61.patch`, and nobody has played it there yet.
 Measure the distance on the screen instead (two known places and their pixels), or move `glassOf` and `scaleFor` into a file of their own that takes nothing from a package. `node tools/typecheck.mjs e2e` says when it is good.
+→ repaired at 06:11: the test measures the glass on the screen (`place-glass`), which is as wide as the globe. `node tools/typecheck.mjs e2e` says "ok".

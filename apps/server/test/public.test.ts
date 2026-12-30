@@ -7,6 +7,9 @@ import type { AssetManifest, AtlasPack, SignedManifest } from '@game/core';
 import { DEFAULT_LIVE, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAtlasService, packFolder } from '../src/atlas/index.ts';
+import { LINK_TEXTS } from '../src/routes/link-texts.ts';
+import type { OpenPage } from './support/page.ts';
+import { openPage } from './support/page.ts';
 import type { World } from './support/world.ts';
 import { startWorld } from './support/world.ts';
 
@@ -219,19 +222,92 @@ describe('region packs', () => {
 });
 
 describe('web pages', () => {
-  it('behind the links in mails keep the token to themselves', async () => {
-    for (const kind of ['verify', 'reset']) {
+  const kinds = ['verify', 'reset', 'consent', 'leave'] as const;
+  const script = async (): Promise<string> => (await world.app.inject('/link/page.js')).payload;
+
+  it('behind the links in mails are strict, and never older than the server', async () => {
+    for (const kind of kinds) {
       const page = await world.app.inject(`/link/${kind}`);
       expect(page.statusCode).toBe(200);
       expect(page.headers['content-type']).toContain('text/html');
       expect(page.headers['content-security-policy']).toContain("script-src 'self'");
       expect(page.headers['content-security-policy']).not.toContain('unsafe');
       expect(page.headers['referrer-policy']).toBe('no-referrer');
-      expect(page.payload).toContain('/link/page.js');
+      expect(page.headers['cache-control']).toBe('no-store');
+      const [style, code] = [...page.payload.matchAll(/(?:href|src)="(\/link\/page\.(?:css|js)\?[0-9a-f]{12})"/g)];
+      expect((await world.app.inject(style![1]!)).headers['content-type']).toContain('css');
+      expect((await world.app.inject(code![1]!)).headers['content-type']).toContain('javascript');
+      // whoever has switched off JavaScript learns whom to ask
+      expect(page.payload).toMatch(/<noscript>.*write to us.*escríbenos.*<\/noscript>/);
     }
-    const script = await world.app.inject('/link/page.js');
-    expect(script.headers['content-type']).toContain('javascript');
-    expect(() => new Function(`async () => {${script.payload}}`)).not.toThrow();
+  });
+
+  it('do nothing by being opened: a mail program and the filter of a company open every link before the reader', async () => {
+    const code = await script();
+    for (const kind of kinds) {
+      const page = await openPage(code, { kind, hash: `#${'s'.repeat(43)}` });
+      // only the second letter asks what it is about, and that changes nothing: accounts/letters.test.ts
+      expect(page.sent.map(({ path }) => path)).toEqual(kind === 'consent' ? ['/v1/auth/consent'] : []);
+      expect(page.address()).toBe(`/link/${kind}`);
+    }
+    for (const kind of kinds) expect((await openPage(code, { kind })).sent).toEqual([]);
+  });
+
+  it('do what somebody presses, and nothing else', async () => {
+    const [code, token] = [await script(), 's'.repeat(43)];
+    const { verify, consent, leave } = LINK_TEXTS.en;
+    const open = (kind: string, answer?: Parameters<typeof openPage>[2]) =>
+      openPage(code, { kind, hash: `#${token}` }, answer);
+    const yours = () => ({
+      status: 200,
+      body: { nickname: 'Brave Marmot', at: Date.UTC(2027, 2, 10, 12), yours: true },
+    });
+    const requests = (page: OpenPage) => page.sent.map(({ path }) => path.replace('/v1/auth/', ''));
+
+    const address = await open('verify');
+    await address.press(verify.button);
+    expect(address.sent).toEqual([{ path: '/v1/auth/verify-email', body: { token } }]);
+    expect(address.title()).toBe(verify.done.title);
+
+    const fine = await open('consent', yours);
+    expect(fine.title()).toBe('You said yes for Brave Marmot');
+    await fine.press(consent.yours.fine);
+    expect([requests(fine), fine.buttons()]).toEqual([['consent'], []]);
+
+    const back = await open('consent', yours);
+    await back.press(consent.yours.takeBack);
+    expect(requests(back)).toEqual(['consent']);
+    await back.press(consent.sure.erase);
+    expect(back.sent.at(-1)).toEqual({ path: '/v1/auth/consent/take-back', body: { token } });
+    expect(back.title()).toBe(consent.done);
+
+    const deleteAfter = Date.UTC(2027, 2, 24, 12);
+    const goodbye = await open('leave', () => ({ status: 200, body: { deleteAfter } }));
+    expect(goodbye.hasForm()).toBe(false);
+    await goodbye.press(leave.sure.erase);
+    expect(goodbye.sent).toEqual([{ path: '/v1/auth/leave', body: { token } }]);
+    expect(goodbye.title()).toBe('We delete it on March 24, 2027.');
+  });
+
+  it('help on when a link is used up or too old, or was cut off on its way', async () => {
+    const [code, hash] = [await script(), '#abc'];
+    for (const error of ['token', 'invalid'])
+      for (const [kind, button] of [
+        ['verify', LINK_TEXTS.es.verify.button],
+        ['consent', null],
+        ['leave', LINK_TEXTS.es.leave.sure.erase],
+      ] as const) {
+        const page = await openPage(code, { kind, hash, language: 'es-MX' }, () => ({ status: 400, body: { error } }));
+        if (button) await page.press(button);
+        expect(page.title(), `${kind} ${error}`).toBe('Este enlace ya no funciona');
+        expect(page.buttons()).toEqual([]);
+        // here somebody without a phone can ask for another letter
+        expect(page.hasForm()).toBe(kind === 'leave');
+      }
+    const leave = await openPage(code, { kind: 'leave' });
+    await leave.type('parent@example.com');
+    expect(leave.sent).toEqual([{ path: '/v1/auth/leave-link', body: { email: 'parent@example.com' } }]);
+    expect([leave.title(), leave.hasForm()]).toEqual([LINK_TEXTS.en.leave.sent.title, false]);
   });
 
   it('of the console are served under /admin/', async () => {

@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import type { Met } from '../../ui/index.ts';
-import { Card, GoalRow, Heard, inSentences, progressOf, Rewards, rewardOf, SPACE, useText } from '../../ui/index.ts';
+import { Card, GoalRow, Heard, inSentences, progressOf, rewardOf, SPACE, useText } from '../../ui/index.ts';
+import { Presents } from './Presents.tsx';
 import type { Task } from './poster.ts';
 
 export interface TaskCardProps {
@@ -30,7 +31,7 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
       style={styles.goal}
     />
   );
-  const rewards = <Rewards grants={quest.rewards} content={content} met={met} size={32} style={styles.presents} />;
+  const rewards = <Presents grants={quest.rewards} met={met} />;
   if (status === 'full')
     return (
       <Card
@@ -65,6 +66,5 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
 const styles = StyleSheet.create({
   card: { padding: 14, gap: SPACE.medium },
   goal: { alignItems: 'flex-start' },
-  presents: { justifyContent: 'flex-end' },
   gone: { opacity: 0 },
 });

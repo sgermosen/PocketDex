@@ -140,7 +140,7 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await signUp(dad);
   await becomeFriends(mum, aunt);
   await becomeFriends(mum, dad);
-  const [me, auntId] = [await playerOf(mum), await playerOf(aunt)];
+  const [me, auntId, dadId] = [await playerOf(mum), await playerOf(aunt), await playerOf(dad)];
   await openGifts(mum);
   await expect(at(mum, 'give-whom')).toBeVisible();
   await expect(at(mum, 'next')).toBeDisabled();
@@ -151,6 +151,17 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await at(mum, 'next').click();
   await at(mum, 'send').click();
   await expect(at(mum, 'gift-sent')).toBeVisible();
+
+  // a friendship ends while its parcel is packed: nobody is chosen any more, and no button does nothing
+  await at(mum, 'another').click();
+  await at(mum, `whom-${dadId}`).click();
+  await at(mum, 'next').click();
+  await at(mum, 'emote-hi').click();
+  await dad.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), me);
+  await expect(at(mum, 'give-whom')).toBeVisible();
+  await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
+  await expect(at(mum, 'next')).toBeDisabled();
+  await becomeFriends(mum, dad);
 
   // a parcel lies there, and one more behind it. Then a friendship ends: what was on its way is gone, without a word
   await give(aunt, me, 'wow');

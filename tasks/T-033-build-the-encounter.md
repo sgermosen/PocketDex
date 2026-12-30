@@ -120,10 +120,10 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 
 **Missing:** `npm run check` at the end.
 
-**Built, not green in the browser yet (05:38 UTC):** a second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places
-(`twice` in `e2e/encounter.spec.ts`). Before that all 17 tests were green (05:19 UTC), and `npm run check` was red only in files of others (05:32 UTC, see below).
+A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
+the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
 
-**Next step:** play `a new friend`, `two people`, `whoever only listens`, `it waits while`, `big buttons` and `a ribbon may be shaky` once more, because every one of them meets the new first moments.
+**Next step:** somebody who has not built it plays it (it is an `opus` task). All tests of `e2e/encounter.spec.ts` have passed since the last change (06:15 UTC), and their pictures were looked at in both languages.
 
 **`npm run check`, 05:32 UTC:** nothing of this task is red. Red were unfinished tasks of others: T-117 (`apps/server/src/cli/maps.ts` with its tests, `tools/test/maps-alarm.test.ts`, `packs-alarm.test.ts`), T-071 (`e2e/place-globe.spec.ts`),
 T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is called `fetch`), T-041 and T-045 (`Date.now()` in `CreatureScreen.tsx` and `WardrobeScreen.tsx`), T-104 (lint in `flashes.test.ts`), T-233 (lint in `assemble.ts`).

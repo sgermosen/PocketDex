@@ -61,20 +61,20 @@ export class FamilyNews {
     });
   }
 
-  /** The jar with everybody who fills it, in the language of whoever asks. */
+  /** How full the jar is, in the language of whoever asks. */
   async quest({ familyId, playerId }: PlayerSession): Promise<FamilyQuestInfo | null> {
     const boards = await this.boards(familyId);
     const language = boards.find((board) => board.id === playerId)?.locale.slice(0, 2) ?? 'en';
     return familyQuestInfo(boards, this.live.contentIn(language));
   }
 
-  /** What everybody has on the board, in the order of Families.members, read without a lock. */
+  /** What everybody has on the board, read without a lock. */
   private async boards(familyId: string): Promise<Board[]> {
     // the whole state only of somebody who has not been here since an older release
     const rows = await this.base.db.query<Board & { old: PlayerState | null }>(
       `SELECT id, state -> 'quests' AS quests, state -> 'profile' ->> 'locale' AS locale,
               CASE WHEN state ->> 'schema' = $2 THEN NULL ELSE state END AS old
-       FROM players WHERE family_id = $1 ORDER BY role, created_at, id`,
+       FROM players WHERE family_id = $1 ORDER BY id`,
       [familyId, String(SCHEMA_VERSION)],
     );
     return rows.map(({ id, quests, locale, old }) => ({

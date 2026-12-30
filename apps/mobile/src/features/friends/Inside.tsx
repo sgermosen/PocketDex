@@ -91,13 +91,12 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   );
 }
 
-/** The satchel, and the treat that looks out of it. */
-const usualSize = { satchel: 64, treat: 52 };
-const smallSize = { satchel: 52, treat: 42 };
+const USUAL = { satchel: 64, treat: 52 };
+const SMALL = { satchel: 52, treat: 42 };
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
-  const { satchel: bag, treat: small } = isLow(useWindowDimensions().height) ? smallSize : usualSize;
+  const { satchel: bag, treat: small } = isLow(useWindowDimensions().height) ? SMALL : USUAL;
   const way = useSharedValue(0);
   const hop = useSharedValue(1);
   useEffect(() => {

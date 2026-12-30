@@ -7,7 +7,7 @@ import type { AgeBand, SpeciesId } from '@game/core';
 import { charmEffect, ELEMENTS, SOFT_SPOTS } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { drawRibbon, takeTime } from './support/meet.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -52,6 +52,15 @@ async function comfort(game: Game, id: SpeciesId): Promise<void> {
 async function tie(game: Game, id: SpeciesId): Promise<void> {
   await drawRibbon(game, known(id).seal);
   await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 });
+}
+/** Children touch everything twice, and so does a hand that trembles. The second touch was meant for what was there before. */
+async function twice({ page }: Game, where: Locator): Promise<void> {
+  await where.click({ trial: true });
+  const { x, y, width, height } = (await where.boundingBox())!;
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.waitForTimeout(140);
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.waitForTimeout(500);
 }
 /** Where somebody is who does not go for a walk: in the garden, as soon as this build has one. */
 const atHome = (game: Game): Promise<void> =>
@@ -241,6 +250,79 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
   await expect(part(game, 'friend-fortling')).toHaveAttribute('aria-checked', 'true');
   await expect(part(game, 'friends-come')).toBeVisible();
   await expect(game.text(known('fortling').moment)).toBeVisible();
+});
+
+test('a finger that touches everything twice opens nothing and misses nothing', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new' });
+  for (let touches = 0; touches < 3; touches++) await part(game, 'wake').click();
+  await twice(game, part(game, 'welcome-next'));
+  // the page about privacy lies where the button was
+  await game.at('welcome');
+  await twice(game, part(game, 'age-adult'));
+  await expect(part(game, 'look-skin')).toHaveAttribute('aria-selected', 'true');
+  await twice(game, part(game, 'keeper-done'));
+  await expect(game.page.getByText(content.realms[0]!.intro[0]!.text)).toBeVisible();
+  await listen(game);
+
+  await part(game, 'friend-plumpo').click();
+  await twice(game, part(game, 'friends-come'));
+  await part(game, `feeling-${known('plumpo').mood}`).click();
+  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await twice(game, part(game, 'game-enough'));
+  // what helped, and why
+  await expect(part(game, 'meeting-because')).toBeVisible();
+  await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
+  await drawRibbon(game, known('plumpo').seal);
+  await expect(game.text('Plumpo comes with you!')).toBeVisible({ timeout: 20_000 });
+  const { width, height } = game.page.viewportSize()!;
+  for (let touches = 0; touches < 2; touches++) {
+    await game.page.mouse.click(width / 2, height - 60);
+    await game.page.waitForTimeout(140);
+  }
+  // nobody can turn back to the first page of the album
+  await expect(part(game, 'first-page')).toBeVisible();
+  await game.page.waitForTimeout(500);
+  await twice(game, part(game, 'meeting-go-on'));
+  await expect(part(game, 'door')).toBeVisible();
+  await game.at('welcome');
+});
+
+test('nothing floats: the keeper is as tall as somebody says, and stands on the table like the lantern and the globe', async ({
+  game,
+}) => {
+  const box = async (id: string) => (await part(game, id).boundingBox())!;
+  const foot = async (id: string): Promise<number> => {
+    const { y, height } = await box(id);
+    return y + height;
+  };
+  /** The edge of the table is behind what stands on it, and never far below or above its foot. */
+  const onTheTable = async (id: string): Promise<void> => {
+    for (const size of ['small', 'phone', 'tablet'] as const) {
+      await game.page.setViewportSize(SIZES[size]);
+      await expect(async () => {
+        const [edge, stands] = [(await box('attic-table')).y, await foot(id)];
+        expect(edge, `${id}, ${size}`).toBeLessThan(stands - 12);
+        expect(edge, `${id}, ${size}`).toBeGreaterThan(stands - 180);
+      }).toPass({ timeout: 5_000 });
+    }
+    await game.page.setViewportSize(SIZES.phone);
+  };
+  await game.open({ as: 'new' });
+  await onTheTable('lantern-drawn');
+  await wake(game);
+  await onTheTable('lantern-drawn');
+  await part(game, 'age-little').click();
+  await onTheTable('keeper-drawn');
+  const small = await box('keeper-drawn');
+  await part(game, 'look-body').click();
+  await part(game, 'look-body-tall').click();
+  await expect.poll(async () => (await box('keeper-drawn')).height).toBeGreaterThan(small.height * 1.25);
+  await expect.poll(() => foot('keeper-drawn')).toBeCloseTo(small.y + small.height, 0);
+  await part(game, 'keeper-done').click();
+  await onTheTable('shelf-globe');
+  await listen(game);
+  await onTheTable('lantern-drawn');
 });
 
 test('a careful grown-up reads first, and comes back to the same place', async ({ game }) => {

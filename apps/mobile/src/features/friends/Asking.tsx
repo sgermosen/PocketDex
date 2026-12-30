@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
   names: { alignSelf: 'stretch', gap: SPACE.hair },
   answers: { flexDirection: 'row', alignSelf: 'stretch', gap: SPACE.medium },
   under: { flexDirection: 'column', gap: SPACE.small },
-  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  // both as high as the higher one, also when only one of them needs two lines
+  half: { alignSelf: 'stretch', flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   whole: { alignSelf: 'stretch' },
 });

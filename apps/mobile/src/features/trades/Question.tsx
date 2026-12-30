@@ -35,6 +35,7 @@ export function Question({ question, onSaid }: QuestionProps) {
   const { width, fontScale } = useWindowDimensions();
   const large = width > 700;
   const family = useSession((s) => s.family);
+  const me = useSession((s) => s.playerId);
   const { id, kind, kid, other, trade } = question;
   const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
   const names = { kid: t.nickname(kid.nickname), other: other ? t.nickname(other.nickname) : '' };
@@ -45,6 +46,8 @@ export function Question({ question, onSaid }: QuestionProps) {
     (g) => !trade || [trade.give, trade.get].every(({ speciesId }) => g.content.speciesById.has(speciesId)),
   );
   const own = other && (kind === 'friend' || (kind === 'trade' && trade)) ? kind : null;
+  /** A child asks its mother about the trade with her. Nobody has to know that the invented name on the card is the own one. */
+  const withMe = kind === 'trade' && other?.playerId === me;
   const [doing, setDoing] = useState<'yes' | 'no' | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -91,7 +94,10 @@ export function Question({ question, onSaid }: QuestionProps) {
       </View>
       <Words kind="heading" align="center">
         {own
-          ? t(`approvals.${own}`, { kid: whole(names.kid), other: whole(names.other) })
+          ? t(withMe ? 'approvals.tradeWithYou' : `approvals.${own}`, {
+              kid: whole(names.kid),
+              other: whole(names.other),
+            })
           : t('approvals.newer', { kid: whole(names.kid) })}
       </Words>
       {own ? null : (
@@ -103,7 +109,11 @@ export function Question({ question, onSaid }: QuestionProps) {
         <Moves
           size={large ? 100 : width < 360 ? 60 : 72}
           moves={[
-            { offer: trade.give, to: other.avatar, text: t('approvals.moves', { name: names.other }) },
+            {
+              offer: trade.give,
+              to: other.avatar,
+              text: withMe ? t('approvals.movesToYou') : t('approvals.moves', { name: names.other }),
+            },
             { offer: trade.get, to: child, text: t('approvals.moves', { name: names.kid }) },
           ]}
         />
@@ -143,5 +153,5 @@ const styles = StyleSheet.create({
   card: { gap: SPACE.medium },
   faces: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
   answers: { flexDirection: 'row', gap: SPACE.medium },
-  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  half: { alignSelf: 'stretch', flexGrow: 1, flexShrink: 1, flexBasis: 0 },
 });
