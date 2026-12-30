@@ -1,5 +1,5 @@
 /** Throws away what nobody needs any more. Data that is not there cannot be stolen. */
-import { DAY } from '@game/core';
+import { BALANCE, DAY } from '@game/core';
 import { addDays, utcDay } from '../lib/clock.ts';
 import type { Base } from '../services/base.ts';
 import { forgetExpiredSessions } from '../services/sessions.ts';
@@ -16,6 +16,8 @@ const CONTACT_DAYS = 90;
 const WAITING_GRANT_DAYS = 90;
 /** 24 months: what somebody of our own team did in the operations console. */
 const AUDIT_DAYS = 730;
+/** Bookings that forget their hour in one transaction. Whoever wants to erase one of them waits only for these. */
+const BOOKINGS_AT_ONCE = 5_000;
 
 /** Every few minutes: things with a time of their own. */
 export async function removeExpired({ db, clock }: Base): Promise<string> {
@@ -66,7 +68,32 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
   ]);
   // after the requests: they name the colleague who has asked
   const team = await forgetOldTeam(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
+  const hours = await forgetHours(db, now);
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log and ${team.people} former colleagues removed, ${hours} bookings without their hour`;
+}
+
+/**
+ * Of what came in and went out long ago only the day is kept, as in the saved game (forgetHours in calendar-roll.ts). It
+ * is the day in UTC: nobody knows any more in which time zone somebody was. A row that an erasure holds in this moment
+ * has gone a moment later, or waits until tomorrow: a job that waits while it holds others makes everybody wait.
+ */
+async function forgetHours(db: Base['db'], now: number): Promise<number> {
+  const before = now - BALANCE.limits.exactTimesDays * DAY;
+  let rows = 0;
+  for (;;) {
+    const { count } = await db.tx(async (t) => {
+      // the numbers of the index `ledger_exact`: see 008_limits.sql
+      await t.query("SELECT set_config('game.forget_hours', 'on', TRUE)");
+      return t.query(
+        `UPDATE ledger SET at = at / 86400000 * 86400000 + 43200000 WHERE id IN (
+           SELECT id FROM ledger WHERE at < $1 AND at % 86400000 <> 43200000
+           ORDER BY at LIMIT ${BOOKINGS_AT_ONCE} FOR UPDATE SKIP LOCKED)`,
+        [before],
+      );
+    });
+    rows += count;
+    if (count < BOOKINGS_AT_ONCE) return rows;
+  }
 }
 
 /** What is over between families. It happens in silence: nobody has to hear that a request was never answered. */

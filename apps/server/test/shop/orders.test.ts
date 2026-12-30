@@ -172,6 +172,18 @@ describe('the monthly limit', () => {
     expect(row!.cents).toBeLessThanOrEqual(cap);
   });
 
+  it('belongs to the whole family, also when an order for each of them arrives at once', async () => {
+    const parent = await buyer(world);
+    const family = [parent];
+    for (let i = 0; i < 3; i++) family.push(await world.kid(parent));
+    const offer = pass(world);
+    const possible = Math.floor(1000 / offer.cents);
+    expect(possible).toBeLessThan(family.length);
+    const answers = await Promise.all(family.map(({ id }) => order(parent, offer.id, id)));
+    expect(answers.filter((a) => a.status === 200)).toHaveLength(possible);
+    expect(answers.flatMap((a) => a.error ?? [])).toEqual(Array(family.length - possible).fill('monthlyCap'));
+  });
+
   it('gives money back to the month after a refund', async () => {
     const parent = await buyer(world);
     const offer = pass(world);
