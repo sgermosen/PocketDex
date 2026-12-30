@@ -77,7 +77,7 @@ const LOW = 700;
 /** Purchases are off. First what this is, then the limit, and both together switch them on (charter E9). */
 export function Off({ capCents, children }: { capCents: number; children: React.ReactNode }) {
   const t = useText();
-  const { accent } = useTheme();
+  const { realm } = useTheme();
   const low = useWindowDimensions().height < LOW;
   const [cents, setCents] = useState(capCents >= DOLLAR ? Math.min(capCents, USUAL) : USUAL);
   const [busy, setBusy] = useState(false);
@@ -105,7 +105,7 @@ export function Off({ capCents, children }: { capCents: number; children: React.
   }
 
   const later = waits();
-  const size = low ? 76 : 116;
+  const size = low ? 60 : 116;
   return (
     <Page
       title={t('familyStore.title')}
@@ -114,7 +114,7 @@ export function Off({ capCents, children }: { capCents: number; children: React.
       testID="store-off"
       footer={
         <Button
-          label={t('familyStore.off.button')}
+          label={t('rules.money.askYes')}
           icon="purse"
           size="big"
           wide
@@ -132,8 +132,8 @@ export function Off({ capCents, children }: { capCents: number; children: React.
               width: size,
               height: size,
               borderRadius: size / 2,
-              backgroundColor: mix(accent.face, colours.paperLight, 0.8),
-              borderColor: mix(accent.face, colours.paper, 0.4),
+              backgroundColor: mix(realm.accent, colours.paperLight, 0.8),
+              borderColor: mix(realm.accent, colours.paper, 0.4),
             },
           ]}
         >

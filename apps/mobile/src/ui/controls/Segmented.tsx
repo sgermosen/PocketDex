@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 24,
     borderWidth: 2,
-    // solid colours and a hard edge: a soft shadow that lets something through was drawn twice in places while the tile slides above it
+    // solid colours and a hard edge: with a soft shadow that lets something through, browsers left black lines here while the tile was sliding
     borderColor: mix(colours.paperDeep, colours.ink, 0.18),
     backgroundColor: colours.paperDeep,
     boxShadow: `inset 0px 3px 0px ${mix(colours.paperDeep, colours.ink, 0.09)}`,

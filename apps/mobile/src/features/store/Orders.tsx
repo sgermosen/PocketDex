@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import brand from '../../../../../brand.json';
 import { payments, useGame } from '../../state/index.ts';
-import { Button, Icon, Row, Rows, SPACE, toast, useText, Words } from '../../ui/index.ts';
+import { Button, Icon, Rows, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { OfferPicture } from './OfferCard.tsx';
 import type { Bought } from './store.ts';
 
@@ -51,18 +51,18 @@ export function Orders({ orders, people, look }: OrdersProps) {
             date: t.date(order.createdAt, 'full'),
           });
           return (
-            <Row
-              key={order.id}
-              picture={offer ? <OfferPicture offer={offer} size={52} /> : <Icon name="gift" size={40} />}
-              title={offer?.name ?? t('familyStore.bought.something')}
-              text={line}
-              end={
-                <Words kind="label" color={order.status === 'granted' ? 'good' : 'soft'}>
+            <View key={order.id} style={styles.order} testID="store-order">
+              {offer ? <OfferPicture offer={offer} size={56} /> : <Icon name="gift" size={56} />}
+              <View style={styles.words}>
+                <Words kind="strong">{offer?.name ?? t('familyStore.bought.something')}</Words>
+                <Words kind="label" color="soft">
+                  {line}
+                </Words>
+                <Words kind="label" color={order.status === 'granted' ? 'good' : 'ink'}>
                   {t(`familyStore.bought.${order.status}`)}
                 </Words>
-              }
-              testID="store-order"
-            />
+              </View>
+            </View>
           );
         })}
       </Rows>
@@ -90,5 +90,13 @@ export function Orders({ orders, people, look }: OrdersProps) {
 const styles = StyleSheet.create({
   group: { gap: SPACE.small },
   heading: { marginLeft: SPACE.tiny },
+  order: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.medium,
+    paddingVertical: SPACE.small,
+    paddingHorizontal: SPACE.medium,
+  },
+  words: { flex: 1, minWidth: 0, gap: 2 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
 });

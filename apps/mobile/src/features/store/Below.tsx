@@ -32,13 +32,13 @@ export function Below({ books, till }: { books: Books; till: Till }) {
       {bought.length > 0 ? <Orders orders={bought} people={people} look={till.look} /> : null}
       <Rows>
         <Row
-          icon="sign-info"
+          icon="purse"
           title={t('familyStore.refunds')}
           onPress={() => nav.push('legal', { text: 'refunds' })}
           testID="store-refunds"
         />
         <Row
-          icon="sign-info"
+          icon="approvals"
           title={t('familyStore.terms')}
           onPress={() => nav.push('legal', { text: 'terms-of-use' })}
           testID="store-terms"
