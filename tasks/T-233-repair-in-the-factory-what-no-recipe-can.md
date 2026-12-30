@@ -72,11 +72,241 @@ without a word (`runsDown()`) · *Unexpected end of JSON input* when somebody el
 only one side, all between 0.58 and 0.74 of its height, and that is this roof. `lantern-gate` has 56, `gold-lantern-post` 146. Of the 86 things and 365 creatures that are built, 216 have an edge on which a corner of the neighbour lies in the middle, and there a point of the background can shine through; the most in Tiptoegether (160), Alphacrobat (112),
 Beaterix (105), Allofuss and Pufftridge (104). Not proven: that this is the reason in the roof, where no such corner was found. On a phone one sees it hardly, on a tablet from close by perhaps. A count of open edges in `inspect.ts` would show it for every model.
 
-**Seen from outside** (2026-12-29-a, lane "encounter", T-033, 09:05 UTC): ***no face moves while a clip plays*, please take it into this rebuild.** `faceChannel` (`src/export/animation.ts:101`) writes the expressions as channels with `"STEP"`, and of such a channel the engine shows only the first and the last key.
-Counted in the 365 finished files: **nobody ever blinks** (`idle`) or moves the mouth (`talk`), nobody smiles in `wave`, 319 show only the first face in the Mist (Snoozle never shuts its eyes there: exactly what a child has to recognise), and **208 have no face at all for 0.8 s in the middle of their trick**, only the shade around the eyes
-(1.46 s in Knozzle, Nopaw, Napkindly). Seen frame by frame in the browser, which plays the same engine: 29 frames of `misted`, 22 of `idle`, 17 of `talk`, 12 tricks. Nobody has looked at it on a phone.
-**The cure, proven with the same frames:** the same keys as `"LINEAR"`, with the old value once more a thousandth of a second before each change (`0 on · 1.249 on · 1.25 off · 1.416 off · 1.417 on`). Then Snoozle falls asleep, its head sinks, it is startled with wide eyes, it blinks, and it talks. A channel with one single key can stay as it is.
-Worth a test in `test/`: no channel with more than one key is a `STEP`, and at every moment of every clip exactly one expression is shown. The other expressions become visible with this for the first time in motion, so look at `misted`, `talk` and `trick` in the "after".
+**Seen from outside** (2026-12-29-a, lane "encounter", T-033, 09:45 UTC): ***the faces do not do what the clips say*, please take the finished change below into this rebuild.** Seen frame by frame in the browser, which plays the same engine as the phones (on a phone nobody has looked yet), counted in the 365 finished files:
+
+| What one sees | Why | Cure |
+|---|---|---|
+| **Nobody ever blinks** (`idle`) or moves the mouth (`talk`), nobody smiles in `wave`, 319 show only their first face in the Mist (Snoozle never shuts its eyes there: exactly what a child has to recognise), and **208 have no face at all for 0.8 s in the middle of their trick**, only the shade around the eyes | `faceChannel` (`src/export/animation.ts:101`) writes `"STEP"`, and of many steps the engine shows only the first and the last one | the same keys as `"LINEAR"`, with the old value once more a thousandth of a second before each change |
+| **Somebody jumps for joy without eyes and mouth, for seconds**: whenever `happy` or `sleep` cuts off a clip that was just changing the same face (a finger on a friend that shows its trick) | a face with one single key is not put on then | a key at both ends of the clip, for every face |
+| **Eyes and mouth sit on the forehead**, until the next calm clip: whenever a clip is cut off in the middle of a jump | the face hangs on a joint. The factory leaves out what does not move, and what a clip leaves out stays where the clip before was cut off | the joints that carry a face are in every clip |
+
+**Tried on a copy of the factory:** all 123 tests are green, with one new one (*one face at every moment*). Snoozle built with it was played in the game, 306 frames: `misted`, `talk`, and eight times one clip that cuts off another. Everything is right: it falls asleep, its head sinks, it is startled with wide eyes, it blinks and it talks.
+**Costs 7.6 KB for each model.** `tentrum` (495.5 KB) and `halfalion` (495.1) would then be above the limit of 500, where `brrmuda` (569) and `lampadour` (501) are already. 4.8 KB come back when `packages/glb/src/write.ts:208` does not write `"interpolation":"LINEAR"`: it is what the standard takes for granted anyway (not tried).
+Many expressions become visible in motion with this for the first time, so look at `misted`, `talk` and `trick` in the "after". And the dark spots behind closed eyes are seen more often then, because everybody blinks.
+
+To put it in: `sed -n '/^```diff$/,/^```$/p' tasks/T-233-*.md | sed '1d;$d' | patch -p1`
+
+```diff
+--- a/packages/creature-factory/src/export/animation.ts
++++ b/packages/creature-factory/src/export/animation.ts
+@@ -35,39 +35,52 @@
+   return true;
+ }
+ 
+-/** Shared time lines: every channel with the same spacing uses the same key times. */
+-class TimeLines {
+-  readonly #known = new Map<string, Float32Array>();
++/** What many channels share is stored once: the key times of the same spacing, and everything that rests for a whole clip. */
++class Tracks {
++  readonly #times = new Map<string, Float32Array>();
++  readonly #resting = new Map<string, Float32Array>();
+ 
+   even(frames: number, stride: number): Float32Array {
+     const key = `${frames}/${stride}`;
+-    let times = this.#known.get(key);
++    let times = this.#times.get(key);
+     if (!times) {
+       times = Float32Array.from({ length: frames / stride + 1 }, (_, i) => (i * stride) / FRAMES_PER_SECOND);
+-      this.#known.set(key, times);
++      this.#times.set(key, times);
+     }
+     return times;
+   }
++
++  /** The same value in the first and in the last moment. */
++  resting(value: readonly number[]): Float32Array {
++    const key = value.join();
++    let values = this.#resting.get(key);
++    if (!values) {
++      values = Float32Array.of(...value, ...value);
++      this.#resting.set(key, values);
++    }
++    return values;
++  }
+ }
+ 
+ function channel(
+-  lines: TimeLines,
++  tracks: Tracks,
+   node: number,
+   path: Path,
+   values: Float32Array,
+   rest: readonly number[],
+   frames: number,
++  needed: boolean,
+ ): GlbChannel | null {
+   const size = rest.length;
+   const tolerance = TOLERANCE[path];
+   let still = true;
+   for (let i = 0; i < values.length && still; i++) still = Math.abs(values[i] - rest[i % size]) <= tolerance;
+-  if (still) return null;
++  if (still) return needed ? { node, path, times: tracks.even(frames, frames), values: tracks.resting(rest) } : null;
+   const stride = divisors(frames).find((s) => fits(values, size, s, tolerance)) ?? 1;
+   const keys = new Float32Array((frames / stride + 1) * size);
+   for (let i = 0; i <= frames / stride; i++)
+     keys.set(values.subarray(i * stride * size, (i * stride + 1) * size), i * size);
+-  return { node, path, times: lines.even(frames, stride), values: keys, interpolation: 'LINEAR' };
++  return { node, path, times: tracks.even(frames, stride), values: keys, interpolation: 'LINEAR' };
+ }
+ 
+ /** The shortest way between two turns needs neighbours on the same half of the sphere. */
+@@ -90,35 +103,37 @@
+ export interface FaceNodes {
+   node: number;
+   name: Expression;
++  /** Hangs on this joint of the skeleton. */
++  joint: number;
+ }
+ 
+-const shown = Float32Array.of(1, 1, 1);
+-const hidden = Float32Array.of(SMALL, SMALL, SMALL);
+-const start = Float32Array.of(0);
+-
+ export const faceScale = (visible: boolean): [number, number, number] => (visible ? [1, 1, 1] : [SMALL, SMALL, SMALL]);
+ 
+-function faceChannel(clip: SampledClip, face: FaceNodes): GlbChannel {
+-  const times: number[] = [];
+-  const values: number[] = [];
+-  let last: boolean | undefined;
+-  clip.faces.forEach((name, frame) => {
+-    const visible = name === face.name;
+-    if (visible === last) return;
+-    last = visible;
+-    times.push(frame / FRAMES_PER_SECOND);
++/**
++ * Seconds for a change of face. A sudden step would be right, but the engine shows only the first and the last step of a clip: nobody would
++ * blink, and in the middle of a trick there would be no face at all.
++ */
++const CHANGE = 0.001;
++
++/** Has a key at both ends of the clip. With a single one the engine leaves the face as the clip before has left it when it was cut off. */
++function faceChannel(clip: SampledClip, face: FaceNodes, tracks: Tracks): GlbChannel {
++  const seen = clip.faces.map((name) => name === face.name);
++  const channel = { node: face.node, path: 'scale', interpolation: 'LINEAR' } as const;
++  if (seen.every((visible) => visible === seen[0]))
++    return { ...channel, times: tracks.even(clip.frames, clip.frames), values: tracks.resting(faceScale(seen[0])) };
++  const times = [0];
++  const values: number[] = faceScale(seen[0]);
++  const add = (time: number, visible: boolean): void => {
++    times.push(time);
+     values.push(...faceScale(visible));
+-  });
+-  const path = 'scale' as const;
+-  if (times.length === 1)
+-    return { node: face.node, path, times: start, values: last ? shown : hidden, interpolation: 'STEP' };
+-  return {
+-    node: face.node,
+-    path,
+-    times: Float32Array.from(times),
+-    values: Float32Array.from(values),
+-    interpolation: 'STEP',
+   };
++  seen.forEach((visible, frame) => {
++    if (!frame || visible === seen[frame - 1]) return;
++    add(frame / FRAMES_PER_SECOND - CHANGE, !visible);
++    add(frame / FRAMES_PER_SECOND, visible);
++  });
++  if (times[times.length - 1] < clip.seconds) add(clip.seconds, seen[seen.length - 1]);
++  return { ...channel, times: Float32Array.from(times), values: Float32Array.from(values) };
+ }
+ 
+ export function animate(
+@@ -128,7 +143,10 @@
+   faces: readonly FaceNodes[],
+   space: FileSpace,
+ ): GlbAnimation[] {
+-  const lines = new TimeLines();
++  const tracks = new Tracks();
++  // a joint that a clip leaves out stays where the clip before was cut off. The body does not mind, but a face would hang in the air
++  const carriers = new Set<number>();
++  for (const { joint } of faces) for (let j = joint; j >= 0; j = skeleton.joints[j].parent) carriers.add(j);
+   return Object.entries(clips).map(([name, clip]) => {
+     const { frames, poses } = clip;
+     const channels: GlbChannel[] = [];
+@@ -147,9 +165,9 @@
+       const turned = continuous(read(4, (p) => p.turn));
+       const scaled = read(3, (p) => p.scale);
+       for (const made of [
+-        channel(lines, node, 'translation', moved, offset, frames),
+-        channel(lines, node, 'rotation', turned, [0, 0, 0, 1], frames),
+-        channel(lines, node, 'scale', scaled, [1, 1, 1], frames),
++        channel(tracks, node, 'translation', moved, offset, frames, carriers.has(j)),
++        channel(tracks, node, 'rotation', turned, [0, 0, 0, 1], frames, carriers.has(j)),
++        channel(tracks, node, 'scale', scaled, [1, 1, 1], frames, carriers.has(j)),
+       ]) {
+         if (made) channels.push(made);
+       }
+@@ -157,10 +175,14 @@
+     // one channel always spans the whole clip, so that players know its length
+     if (!channels.some((c) => c.times[c.times.length - 1] >= clip.seconds - 1e-4)) {
+       const rest = placeJoint(skeleton.joints[0].offset, true, space);
+-      const values = Float32Array.from([...rest, ...rest]);
+-      channels.push({ node: jointNodes[0], path: 'translation', times: lines.even(frames, frames), values });
++      channels.push({
++        node: jointNodes[0],
++        path: 'translation',
++        times: tracks.even(frames, frames),
++        values: tracks.resting(rest),
++      });
+     }
+-    for (const face of faces) channels.push(faceChannel(clip, face));
++    for (const face of faces) channels.push(faceChannel(clip, face, tracks));
+     return { name, channels };
+   });
+ }
+--- a/packages/creature-factory/src/export/model.ts
++++ b/packages/creature-factory/src/export/model.ts
+@@ -233,7 +233,7 @@
+       first ??= part;
+       const node = addMesh(`face${group ? group + 1 : ''}-${name}`, part, jointNodes[joint]);
+       document.nodes[node].scale = faceScale(name === 'open');
+-      return { node, name };
++      return { node, name, joint };
+     });
+   });
+ }
+--- a/packages/creature-factory/test/export.test.ts
++++ b/packages/creature-factory/test/export.test.ts
+@@ -107,6 +107,38 @@
+     }
+   });
+ 
++  it('one face at every moment, in the way in which the engine really shows it', async () => {
++    const { glb, info } = await make(findRecipe('snoozle'));
++    const { nodes, animations } = readGlb(glb);
++    const all = nodes.map((_, i) => i);
++    const faces = all.filter((i) => nodes[i].name?.startsWith('face-'));
++    const above = (node: number): number[] => all.filter((i) => nodes[i].children?.includes(node));
++    const carriers = new Set<number>();
++    for (let level = faces.flatMap(above); level.length; level = level.flatMap(above))
++      for (const joint of level) carriers.add(joint);
++    expect(carriers.size).toBeGreaterThan(0);
++
++    for (const { name, channels } of animations) {
++      const of = (node: number, path: string) => channels.filter((c) => c.node === node && c.path === path);
++      const scales = faces.map((face) => of(face, 'scale')[0]);
++      for (const { times, interpolation } of scales) {
++        expect(interpolation, `${name}: of many steps it shows only the first and the last`).toBe('LINEAR');
++        expect([times[0], times[times.length - 1]], `${name}: a face without an end keeps the clip before`).toEqual([
++          0,
++          expect.closeTo(info.clips[name], 2),
++        ]);
++      }
++      for (let t = 0.02; t < info.clips[name]; t += 1 / 24) {
++        const seen = scales.filter(({ times, values }) => values[3 * times.findLastIndex((at) => at <= t)] === 1);
++        expect(seen.length, `${name} after ${t.toFixed(2)} s`).toBe(1);
++      }
++      // otherwise the face stays in the air when a clip is cut off in the middle of a jump
++      for (const joint of carriers)
++        for (const path of ['translation', 'rotation', 'scale'])
++          expect(of(joint, path).length, `${name}: ${path} of ${nodes[joint].name}`).toBe(1);
++    }
++  });
++
+   it('are the same bytes every time, on a fresh page and after other recipes', async () => {
+     const recipe = findRecipe('snoozle');
+     const [first, , second] = await Promise.all([make(recipe), make(findRecipe('cocoamoo')), make(recipe)]);
+```
 
 ## Where it stands
 Just started.

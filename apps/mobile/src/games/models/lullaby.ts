@@ -13,14 +13,14 @@ export interface Lullaby extends Timed {
   /** Big buttons: the cushion that is next, and when the last one was touched. */
   cushion: 0 | 1;
   touched: number;
-  /** How often somebody was too quick. Every new one is whispered. */
+  /** How often somebody was too quick, as far as Wick has said something about it. */
   hasty: number;
   whispered: number;
 }
 export type LullabyInput = { move: number } | { lift: true } | { cushion: 0 | 1 };
 
 const swing = (state: Lullaby): Lullaby => ({ ...state, swings: Math.min(state.steps, state.swings + 1) });
-/** "Slowly...", but nobody hears it all the time. */
+/** "Slowly...", but nobody hears it all the time, and never the half of it. */
 const whisper = (state: Lullaby): Lullaby =>
   state.time - state.whispered < LULLABY.whispers ? state : { ...state, hasty: state.hasty + 1, whispered: state.time };
 
@@ -45,7 +45,7 @@ export const lullaby: Model<Lullaby, LullabyInput> = {
     cushion: 0,
     touched: -9,
     hasty: 0,
-    whispered: -9,
+    whispered: LULLABY.first - LULLABY.whispers,
   }),
   advance: (state, ms) => {
     const s = ms / 1000;

@@ -8,6 +8,7 @@ import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play, restAThumb, touch } from './support/games.ts';
+import { listen } from './support/voice.ts';
 
 const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[]; whole: boolean }> = {
   gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'], whole: true },
@@ -105,20 +106,56 @@ test('a finger that never lifts pops what laughs and spares the bubble with a co
   expect(await score(game)).toBeGreaterThanOrEqual(0.8);
 });
 
+/** How brightly each lantern shines. */
+const lights = (game: Game): Promise<number[]> =>
+  game.page
+    .getByTestId('lantern-light')
+    .evaluateAll((all) => all.map((light) => Number(getComputedStyle(light).opacity)));
+
 test('a lantern that is lit shines on when somebody touches it once more', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);
-  const lights = () =>
-    game.page
-      .getByTestId('lantern-light')
-      .evaluateAll((all) => all.map((light) => Number(getComputedStyle(light).opacity)));
   for await (const moment of play(game, await start(game, 'scared'))) {
     if (moment !== 'plays') continue;
-    const lit = (await lights()).indexOf(1);
+    const lit = (await lights(game)).indexOf(1);
     await touch(game, game.control(/ lantern$/).nth(lit));
     await pass(game, 1);
-    expect((await lights())[lit]).toBe(1);
+    expect((await lights(game))[lit]).toBe(1);
     await game.picture('a-lantern-once-more');
+    break;
+  }
+});
+
+/** So often has a light that was on become brighter again, by at least a tenth. */
+function flashes(light: readonly number[]): number {
+  let count = 0;
+  let rises = true;
+  let turn = 0;
+  for (const now of light) {
+    if (rises ? now >= turn : now <= turn) turn = now;
+    if (Math.abs(now - turn) < 0.1) continue;
+    rises = !rises;
+    turn = now;
+    if (rises) count++;
+  }
+  return count;
+}
+
+test('a lantern never flashes more than three times in one second, however wildly somebody taps', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await holdTime(game);
+  for await (const moment of play(game, await start(game, 'scared'))) {
+    if (moment !== 'plays') continue;
+    const lit = (await lights(game)).indexOf(1);
+    const light: number[] = [];
+    // two seconds
+    for (let i = 0; i < 25; i++) {
+      await touch(game, game.control(/ lantern$/).nth(lit));
+      await pass(game, 0.08);
+      light.push((await lights(game))[lit]!);
+    }
+    expect(flashes(light)).toBeGreaterThan(0);
+    expect(flashes(light), JSON.stringify(light)).toBeLessThanOrEqual(6);
     break;
   }
 });
@@ -152,6 +189,25 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
   const reached = await score(game);
   expect(reached).toBeGreaterThan(0.2);
   expect(reached).toBeLessThan(0.9);
+});
+
+test('a child who rocks wildly hears every sentence of Wick to its end', async ({ game }) => {
+  const spoken = await listen(game);
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await holdTime(game);
+  await start(game, 'sleepy');
+  const { x, y, width, height } = (await game.page.getByTestId('game-glass').boundingBox())!;
+  const { mouse } = game.page;
+  await mouse.move(x + width * 0.3, y + height * 0.8);
+  await mouse.down();
+  for (let turn = 1; turn <= 40; turn++) {
+    await mouse.move(x + width * (turn % 2 ? 0.7 : 0.3), y + height * 0.8, { steps: 3 });
+    await pass(game, 0.25);
+  }
+  await mouse.up();
+  const heard = (await spoken()).filter((one) => one !== null);
+  expect(heard).toEqual(['Rock the moon, very slowly.', 'Slowly... very slowly...', 'Rock the moon, very slowly.']);
 });
 
 test('the statue hides in its Mist, also on a phone that does not tell how large it is', async ({ game }) => {

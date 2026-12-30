@@ -35,6 +35,7 @@ vi.mock('@expo/app-integrity', () => ({
   isSupported: true,
   generateAssertionAsync: async () => 'signed by the phone',
 }));
+vi.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'a new number' }));
 vi.mock('@reactvision/react-viro', () => ({ isARSupportedOnDevice: vi.fn() }));
 vi.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0' }));

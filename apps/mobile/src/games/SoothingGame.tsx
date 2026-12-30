@@ -1,7 +1,6 @@
 /** One small game for each feeling. It fills its parent, lies over the 3D picture and leaves the middle third free for the creature. */
 import type { MiniGameId, MiniGameSpec } from '@game/core';
 import { MODELS } from './models/index.ts';
-import { LULLABY } from './numbers.ts';
 import { Play } from './Play.tsx';
 import { BigBreaths } from './toys/BigBreaths.tsx';
 import { Copycat } from './toys/Copycat.tsx';
@@ -74,7 +73,8 @@ const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement
       {...props}
       model={MODELS.lullaby}
       Toys={Lullaby}
-      say={({ time, whispered }) => (time - whispered < LULLABY.whisper ? 'games.slowly' : 'games.lullaby.say')}
+      // the same in other words, whenever somebody is in a hurry. What nobody has to hear again only stays there
+      say={({ hasty }) => (hasty % 2 ? 'games.slowly' : 'games.lullaby.say')}
     />
   ),
 };

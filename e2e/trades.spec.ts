@@ -3,7 +3,7 @@ import type { ApprovalInfo, FriendInfo, OfferedCreature, TradeInfo } from '@game
 import { DEFAULT_AVATAR } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
@@ -243,13 +243,10 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await expect(questions.nth(1)).toContainText('would like to be friends with');
   await expect(questions.nth(1).getByTestId('know')).toBeVisible();
   await mum.picture('two-questions', ALL);
-  // the card gets lower with its answer, and on a small phone the "Yes" of the other one comes up below the same finger
-  await mum.page.setViewportSize(SIZES.small);
-  await mum.settled();
-  const yes = questions.nth(0).getByTestId(/^yes-/);
-  await tremble(yes, (await yes.getAttribute('data-testid'))!.replace('yes-', 'said-yes-'));
+  // the card gets lower with its answer, and with some names the other "Yes" comes up below the same finger
+  const [yes, other] = [questions.nth(0).getByTestId(/^yes-/), questions.nth(1).getByTestId(/^yes-/)];
+  await tremble(yes, (await yes.getAttribute('data-testid'))!.replace('yes-', 'said-yes-'), other);
   await expect(questions, 'the other one is not answered along with it').toHaveCount(1);
-  await mum.page.setViewportSize(SIZES.phone);
   await questions.getByTestId(/^no-/).click();
   await expect(mum.page.getByTestId(/^said-no-/)).toBeVisible();
   await expect.poll(async () => (await moved(kid)).length).toBe(1);
