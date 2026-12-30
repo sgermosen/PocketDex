@@ -150,3 +150,6 @@ Two tests of half the length are better than a larger number: the packing with i
 Smaller, in `services/scanner/ScanWindow.tsx`: the button to the settings of the phone (camera refused) asks first when the profile is the one of a child.
 
 **Seen from outside** (2026-12-30-a, 11:25 UTC, `npm run e2e -- everybody -g "most common phone"`, 360 points and letters of 1.3): in `features/friends/Asking.tsx:59` the two answers lie side by side from 360 points on, so *Sí, por favor* needs three lines there. `useCrowded()` does not help (277 points). `width / fontScale < 360` would put them below each other.
+
+**Seen from outside** (2026-12-29-a, 11:40 UTC, from the look at T-061): in `services/scanner/ScanWindow.tsx` `share` counts the whole height of the phone. A cheap Android phone has 360 x 640 points and a closed one that folds 400 x 640, and the bars at both ends take 48 to 72 of them. With two buttons at the lower edge (a grown-up who joins a
+family) the window is 288 points high there, and the sentence below it, *This is the code from before*, lies behind the buttons. `share(height - top - bottom)` with `useSafeAreaInsets()` makes it 243: tried with a window of 639 points, and the sentence stands free in all four states. On an iPhone SE (667, one bar of 20) nothing changes.

@@ -30,7 +30,7 @@ export const shell = {
     tip: 'Sostenlo a una mano de distancia.\nLa buena luz ayuda.',
     locked: 'La cámara está bloqueada para esta aplicación.',
     settings: 'Abrir los ajustes',
-    stuck: 'La cámara no se abre en este momento.',
+    stuck: 'La cámara no se abre en este\u00a0momento.',
   },
   tripped: {
     title: 'Me tropecé. ¿Probamos otra vez?',

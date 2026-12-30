@@ -14,7 +14,7 @@ import type { Phase } from '../director.ts';
 import { director } from '../director.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
-import { ease, turnBetween } from '../math.ts';
+import { ease, scaled, turnBetween } from '../math.ts';
 import { turn } from '../place.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useCalm } from '../use-quality.ts';
@@ -179,12 +179,15 @@ export function useGlobeView(
       rig.allow(limits());
     };
     /** The map of the family is here, or a grown-up has changed it: another globe stands there, as large on the screen as the one before. */
-    const exchange = (): void => {
-      const waits = flight !== null && flight.seconds <= 0;
-      if (flight ? !waits : !sentWide) return;
-      rig.jump(outsideShot());
-      if (waits) take(false, LOOK_S);
-      else rig.allow(limits());
+    const exchange = (before: number): void => {
+      if (flight ? flight.through || sentWide : !sentWide) return;
+      const { target, distance } = rig.shot;
+      const times = glassOf(latest.current.radiusM) / glassOf(before);
+      rig.jump({ ...rig.shot, target: scaled(target, times), distance: distance * times });
+      if (!flight) return rig.allow(limits());
+      flight.from = rig.shot;
+      // the camera waits for the new streets in the air. Calm eyes have mist before them by then, and that stays
+      if (!latest.current.calm || flight.seconds <= 0) take(false, flight.seconds > 0 ? 0 : LOOK_S);
     };
 
     // the first picture of the set
@@ -203,8 +206,8 @@ export function useGlobeView(
       const { screen } = latest.current.frame;
       const now = follower.now;
       if (reach !== size) {
+        exchange(size);
         size = reach;
-        exchange();
       }
       if (wanted !== sentWide) take(wanted, 0);
       let veil = 0;

@@ -242,7 +242,7 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await expect(questions.nth(0)).toContainText('would like to trade with\u00a0you');
   await expect(questions.nth(1)).toContainText('would like to be friends with');
   // the name is an invented one: the card says how to find out who it is, and what the yes opens
-  await expect(questions.nth(1).getByTestId('know')).toContainText(/Ask them first: is .+ yours\?/);
+  await expect(questions.nth(1).getByTestId('know')).toContainText(/Ask them first: is .+\syours\?/);
   await expect(questions.nth(1)).toContainText('both families can also cheer together');
   await expect(questions.nth(0)).not.toContainText('cheer together');
   await mum.picture('two-questions', ALL);

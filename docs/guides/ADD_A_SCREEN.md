@@ -516,11 +516,12 @@ phones with their bars and names what can be touched there and is cut off until 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 
 What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(game)` before `open()`, then `await spoken()`, the oldest line first, `null` = silence.
+From the same file, for what only listens to gestures: `await doubleTap(game.control('A cold little heart'))` does what the double tap of a screen reader does on a phone.
 
 A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
 
 A soothing game, from `e2e/support/games.ts`. A busy computer draws slowly, so time stands still after `await holdTime(game)` and passes only when you say so: `await pass(game, 1.5)`. A hand then plays any of the eight games and
-stops where a picture is worth it: `for await (const moment of play(game, { spec })) await game.picture(moment)`.
+stops where a picture is worth it: `for await (const moment of play(game, { spec })) await game.picture(moment)`. With `{ spec, reader: true }` it plays by double taps alone.
 
 **Your screen as other people.** Add its line to `WAYS` in `e2e/support/everybody.ts`: parameters, and what has to be true before it opens. Without it nothing compiles. Then `npm run e2e -- everybody -g "bag"` opens it with large letters on a small phone
 (both languages), in calm mode (the switch, and the wish of the phone), with one hand and big buttons, without colours, with a finger that touches everything twice, and on a phone that is folded meanwhile. All of them look at the whole page, not only at its first picture. Pictures: `.shots/everybody/<person>.bag.png`.
