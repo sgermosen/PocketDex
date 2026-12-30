@@ -1,6 +1,7 @@
 /** The poster of a festival. It makes everybody look forward to a walk, and it never says how long there is time. */
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
+import { unlikeOnAPhone } from './support/phone-layout.ts';
 import { listen } from './support/voice.ts';
 
 const ALL = [
@@ -303,4 +304,22 @@ test('large letters, a left hand, big buttons, a voice and calm pictures on the 
   await game.picture('large-letters');
   await game.page.setViewportSize({ width: 320, height: 3_200 });
   await game.picture('large-letters-whole');
+});
+
+test('no word is too long for its line, and a phone lays everything out as this browser does', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small', letters: 2 });
+  // the one with the longest words
+  await game.do((g) => g.festival('first-day-brave'));
+  await seenBefore(game, 'first-day-brave');
+  await walked(game, ['collected', 'full', 1]);
+  await open(game);
+  for (const [locale, name] of [
+    ['en', 'First-Day Brave'],
+    ['es', 'Valientes del Primer Día'],
+  ] as const) {
+    await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
+    await expect(game.page.getByRole('heading', { name })).toBeVisible();
+    await game.settled(700);
+    expect(await unlikeOnAPhone(game.page), locale).toEqual([]);
+  }
 });

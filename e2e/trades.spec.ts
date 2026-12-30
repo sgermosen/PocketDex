@@ -141,6 +141,7 @@ test('a no needs no reason, from both sides and at any time', async ({ game: mum
   await expect(at(kid, 'table-nod')).toBeVisible();
   await at(kid, 'not-this-time').click();
   await expect(at(kid, 'trades')).toBeVisible();
+  await expect(kid.page.getByTestId(/^over-/), 'two times no with the same person is one line').toHaveCount(1);
   await kid.picture('ended', ALL);
 
   // and the grown-up of the child
