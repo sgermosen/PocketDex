@@ -4,7 +4,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useInFront } from '../nav/index.ts';
 import type { IconName } from '../ui/index.ts';
-import { doubleTap, glide, Icon, SHADOW, SPACE, useTheme, vinyl, Words } from '../ui/index.ts';
+import { doubleTap, glide, Icon, SHADOW, SPACE, useCrowded, useTheme, vinyl, Words } from '../ui/index.ts';
 
 export interface HoldButtonProps {
   label: string;
@@ -26,6 +26,7 @@ const THICK = 8;
  */
 export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: HoldButtonProps) {
   const { calm } = useTheme();
+  const crowded = useCrowded();
   const down = useSharedValue(0);
   const toy = vinyl(colour);
   const hold = (on: boolean): void => {
@@ -74,11 +75,14 @@ export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: 
           </Animated.View>
         </View>
       </GestureDetector>
-      <View style={styles.word} aria-hidden>
-        <Words kind="label" align="center">
-          {label}
-        </Words>
-      </View>
+      {/* Wick says it already, and with large letters the ribbon needs that room */}
+      {crowded ? null : (
+        <View style={styles.word} aria-hidden>
+          <Words kind="label" align="center">
+            {label}
+          </Words>
+        </View>
+      )}
     </View>
   );
 }

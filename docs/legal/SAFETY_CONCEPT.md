@@ -169,7 +169,7 @@ when it catches a family on the way, and when somebody wants to open the camera.
 
 1. **Is somebody in danger now?** Answer: call the emergency number (112, 999, 911). Then everything else.
 2. Write down the time, who told us, and what. **No name of a child, no address, no photo.**
-3. Stop it: [emergency switches](../DEPLOYMENT.md#8-emergency-switches), *Players → Pause the account*, all sessions of the account.
+3. Stop it: [emergency switches](../DEPLOYMENT.md#8-emergency-switches), *Players → Pause the account*, all sessions of the account. Is it somebody from another family? The page of the child has a tab *Friends*: who it is, since when, and which grown-ups have said yes.
 4. **Delete nothing.** Keep logs and backups, otherwise nobody can find out what happened.
 5. Call the deputy and the lawyer. Ask: whom do we have to tell, and by when?
 6. Do not investigate people yourself. Suspicion of a crime against a child belongs to the police.

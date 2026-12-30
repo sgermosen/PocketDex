@@ -35,6 +35,11 @@ export interface CharmTableProps {
   /** Was taken into the hand. The others wait until it is put back. */
   chosen?: ElementId | null | undefined;
   onChoose(charm: ElementId): void;
+  /**
+   * What lies with the charms, in a row of its own: then `room` is null. Five charms leave a gap in the second row of a low phone, and
+   * there it needs no row. It may be so many points wide.
+   */
+  beside?: (room: number | null) => React.ReactNode;
 }
 
 const SIZE = 96;
@@ -43,26 +48,32 @@ const LOW = { below: 700, size: 76 };
 const GAP = SPACE.medium;
 
 /** What could it need? Every charm is a toy that a child knows from home. */
-export function CharmTable({ charms, glow = null, chosen = null, onChoose }: CharmTableProps) {
+export function CharmTable({ charms, glow = null, chosen = null, onChoose, beside }: CharmTableProps) {
   const { width, height } = useWindowDimensions();
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   // three lie side by side on every phone; five need a second row there
-  const size = Math.min(charms.length > 3 && height < LOW.below ? LOW.size : SIZE, Math.floor((room - GAP * 2) / 3));
+  const low = charms.length > 3 && height < LOW.below;
+  const size = Math.min(low ? LOW.size : SIZE, Math.floor((room - GAP * 2) / 3));
+  const gap = low && room < (size + GAP) * charms.length - GAP ? room - (size + GAP) * (charms.length - 3) : null;
   return (
-    <View style={styles.table} testID="charm-table">
-      {charms.map((charm, i) => (
-        <Charm
-          key={charm}
-          charm={charm}
-          turn={i}
-          size={size}
-          glows={glow === charm}
-          chosen={chosen === charm}
-          waits={chosen !== null && chosen !== charm}
-          onPress={() => onChoose(charm)}
-        />
-      ))}
-    </View>
+    <>
+      <View style={styles.table} testID="charm-table">
+        {charms.map((charm, i) => (
+          <Charm
+            key={charm}
+            charm={charm}
+            turn={i}
+            size={size}
+            glows={glow === charm}
+            chosen={chosen === charm}
+            waits={chosen !== null && chosen !== charm}
+            onPress={() => onChoose(charm)}
+          />
+        ))}
+        {gap === null ? null : beside?.(gap)}
+      </View>
+      {gap === null ? beside?.(null) : null}
+    </>
   );
 }
 
@@ -170,7 +181,7 @@ function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps)
 }
 
 const styles = StyleSheet.create({
-  table: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: GAP },
+  table: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: GAP },
   face: { gap: 2, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 4 },
   window: {
     alignItems: 'center',

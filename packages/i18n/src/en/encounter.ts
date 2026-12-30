@@ -44,7 +44,7 @@ export const encounter = {
     nearly: 'Almost. Slowly, along the light.',
     duet: 'One light for each of you.',
     half: 'And now the other half.',
-    hold: 'Hold the button. The ribbon draws itself.',
+    hold: 'Keep your finger on the button.',
     holdDuet: 'One button for each of you.',
     /** For a screen reader. {shape} is one of common.ribbon. */
     glass: 'Ribbon: {shape}. Draw along the light.',

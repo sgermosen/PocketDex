@@ -30,6 +30,7 @@ export function Pad({ at, size, glow, down, colour = colours.paper, children }: 
       <Animated.View style={[styles.glow, light]} />
       <Animated.View
         style={[styles.patch, round, { backgroundColor: colour, borderColor: mix(colour, '#6b3d1c', 0.45) }, patch]}
+        testID="pad"
       >
         <View style={[styles.seam, round, { borderColor: mix(colour, '#6b3d1c', 0.28) }]} />
         {children}
