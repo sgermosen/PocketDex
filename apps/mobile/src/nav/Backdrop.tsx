@@ -1,9 +1,14 @@
 import { Component, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useStore } from 'zustand';
 import { HARNESS } from '../config.ts';
 import { services } from '../services/index.ts';
 import { director } from '../stage/director.ts';
+import { FlatGlobe } from '../stage/flat/FlatGlobe.tsx';
+import { ground } from '../stage/flat/ground.ts';
 import { Stage } from '../stage/index.ts';
+import { useWorld } from '../state/index.ts';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { useStageHidden } from './hooks.ts';
 import { remember } from './stumbles.ts';
@@ -20,39 +25,76 @@ const ONLY_SKY =
 /** The 3D picture is the background of everything. When a phone cannot show it, the game goes on in front of a painted sky. */
 export function Backdrop() {
   const covered = useStageHidden();
-  if (ONLY_SKY) return <Sky />;
+  if (ONLY_SKY) return <Sky covered={covered} />;
   return (
-    <OrSky>
+    <OrSky covered={covered}>
       <Stage covered={covered} />
     </OrSky>
   );
 }
 
-class OrSky extends Component<{ children: React.ReactNode }, { broken: boolean }> {
+class OrSky extends Component<{ covered: boolean; children: React.ReactNode }, { broken: boolean }> {
   override state = { broken: false };
   static getDerivedStateFromError = (): { broken: boolean } => ({ broken: true });
   override componentDidCatch(error: unknown): void {
     void remember(services.local, error, { where: 'stage', version: services.device.version, at: Date.now() });
   }
   override render(): React.ReactNode {
-    return this.state.broken ? <Sky /> : this.props.children;
+    return this.state.broken ? <Sky covered={this.props.covered} /> : this.props.children;
   }
 }
 
-function Sky() {
+function Sky({ covered }: { covered: boolean }) {
   const { realm } = useTheme();
   useEffect(() => director.missing(), []);
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundImage: `linear-gradient(180deg, ${realm.sky[0]} 0%, ${realm.sky[1]} 62%)` },
-        ]}
-      />
-      <View style={[styles.hill, { backgroundColor: realm.ground }]} />
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundImage: `linear-gradient(180deg, ${realm.sky[0]} 0%, ${realm.sky[1]} 62%)` },
+          ]}
+        />
+        <View style={[styles.hill, { backgroundColor: realm.ground }]} />
+      </View>
+      <Flat covered={covered} />
     </View>
   );
+}
+
+/** The other scenes are drawn by their screens. The globe is not: without it there would be no streets and nobody to walk to. */
+function Flat({ covered }: { covered: boolean }) {
+  const [screen, view] = useSize();
+  const scene = useStore(director.store, (state) => state.scene);
+  const margins = useStore(director.store, (state) => state.margins);
+  const map = useWorld((state) => state.map);
+  // whoever has moved the globe, or gives the phone to somebody else, leaves no streets behind
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every other map is a reason
+  useEffect(() => () => ground.forget(), [map]);
+  return (
+    <View {...view} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {scene.kind === 'globe' && !covered && screen.width > 0 ? (
+        <OrNothing>
+          <FlatGlobe screen={screen} scene={scene} margins={margins} />
+        </OrNothing>
+      ) : null}
+    </View>
+  );
+}
+
+/** Everything works without this picture: when it breaks, the painted sky is enough. */
+class OrNothing extends Component<{ children: React.ReactNode }, { broken: boolean }> {
+  override state = { broken: false };
+  static getDerivedStateFromError = (): { broken: boolean } => ({ broken: true });
+  override componentDidCatch(error: unknown): void {
+    // only what kind of mistake it was: its words could hold a place
+    const kind = new Error(`The flat globe broke: ${error instanceof Error ? error.name : 'unknown'}`);
+    void remember(services.local, kind, { where: 'stage', version: services.device.version, at: Date.now() });
+  }
+  override render(): React.ReactNode {
+    return this.state.broken ? null : this.props.children;
+  }
 }
 
 const styles = StyleSheet.create({

@@ -20,9 +20,9 @@ import { useMap } from '../globe/use-map.ts';
 import { themeOf } from '../scenes/colours.ts';
 import { Ball, footOf } from './Ball.tsx';
 import type { FlatView } from './flat.ts';
-import { besideKeeper, flatTap, flatView, frameOf } from './flat.ts';
+import { besideKeeper, flatTap, flatView, frameOf, SIZE } from './flat.ts';
 import { ground, lookOf, outsideOf } from './ground.ts';
-import { Keeper } from './Keeper.tsx';
+import { buddyAt, Keeper } from './Keeper.tsx';
 import type { Kind, OnHop, Place } from './place.ts';
 import { keeperOf, usePlace } from './place.ts';
 import { Thing } from './Thing.tsx';
@@ -72,18 +72,32 @@ export function FlatGlobe({ screen, scene, margins }: FlatGlobeProps) {
   useEffect(
     () =>
       listen((point) => {
-        const { things: all, view: from, kind: how } = latest.current;
+        const { things: there, view: from, kind: how } = latest.current;
         const { pos } = useWorld.getState();
         const middle = how === 'follow' ? pos : { x: 0, y: 0 };
-        const touchable = all.flatMap(({ key, tap: means, points, pos: true_, close }) => {
+        const touchable = there.flatMap(({ key, tap: means, points, pos: at, close }) => {
           const least = points + keeperOf(how) / 2 - 4;
-          const drawn = close ? shownAt(true_, pos, from.scale, least) : true_;
+          const drawn = close ? shownAt(at, pos, from.scale, least) : at;
           return means ? [{ key, tap: means, points, pos: drawn }] : [];
         });
-        const keeper = { key: 'keeper', tap: { on: 'keeper' } as const, pos, points: keeperOf(how) / 2 };
-        const hit = flatTap(point, [...touchable, keeper], from, middle);
+        const { buddy } = useGame.getState().player;
+        const own = [
+          { key: 'keeper', tap: { on: 'keeper' } as const, pos, points: keeperOf(how) / 2 },
+          ...(buddy && how === 'follow'
+            ? [
+                {
+                  key: buddy,
+                  tap: { on: 'creature', key: buddy } as const,
+                  pos: buddyAt(pos, from.scale),
+                  points: SIZE.small / 2,
+                },
+              ]
+            : []),
+        ];
+        const all = [...touchable, ...own];
+        const hit = flatTap(point, all, from, middle);
         // the drawing answers first, and then the screen
-        const key = [...touchable, keeper].find((one) => one.tap === hit)?.key;
+        const key = all.find((one) => one.tap === hit)?.key;
         if (key) hops.current.get(key)?.();
         director.tap(hit);
       }),

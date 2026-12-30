@@ -77,3 +77,6 @@ In most families the child gets the old phone. Everything was built and looked a
 - [ ] A model that never comes (test: its file is held back) leaves no question alone: a portrait stands there in the welcome, at the door and in the first garden
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): while the *statue* is played, two sheets of Mist as large as the screen are painted at once, the one of the meeting and the one of the game (`games/toys/Statue.tsx`). Measure that moment first on a cheap phone: one of the two could wait.
+
+**Done already** (30 December, 13:00 UTC): the time for building the map in one picture is no fixed 3 ms any more (`sliceMs` in `apps/mobile/src/stage/globe/work.ts`): 15 % of the last picture, at least 3 ms and at most 150 ms, behind the curtain 30 % and at least 14 ms. The meter of the quality does not count these pictures.
+Measure on the cheap phone how many seconds pass from "Start our walk" until seams and grass are there, and whether walking stutters meanwhile.

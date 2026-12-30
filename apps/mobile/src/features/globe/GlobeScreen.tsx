@@ -17,7 +17,6 @@ import {
   ask,
   Button,
   Card,
-  Icon,
   Portrait,
   SPACE,
   Speaker,
@@ -347,13 +346,6 @@ export function GlobeScreen() {
         }
         panel={panel}
         footer={footer}
-        instead={
-          moment === 'asleep' ? (
-            <Icon name="place-globe" size={168} />
-          ) : species && moment === 'walking' && !stuck ? (
-            <Portrait species={species} size={132} look={player.album[species.id]?.purified ? 'friend' : 'shape'} />
-          ) : null
-        }
         testID="globe"
       >
         {/* on a low screen a third button would lie on the globe and on the names of those who made the map */}
@@ -362,7 +354,8 @@ export function GlobeScreen() {
             <TableButton onPress={onTable} />
           </View>
         ) : null}
-        {attribution && trouble !== 'tooFast' ? (
+        {/* while the globe sleeps its glass holds an invented little world, and no street of that map can be seen */}
+        {attribution && trouble !== 'tooFast' && (moment !== 'asleep' || table.open) ? (
           <Words
             kind="label"
             color="#ffffff"

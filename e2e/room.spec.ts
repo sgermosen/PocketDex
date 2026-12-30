@@ -516,11 +516,14 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   await globeAgain(game);
   await expect(onTable(game)).toBeVisible();
   await game.everythingOnStage({ seconds: 60 });
+  await expect(game.text(/An invented town/)).toHaveCount(0);
   await game.picture('door-table', { also: ['small'] });
 
   await onTable(game).click();
   await allClear(game);
   await says(game, 'Tap the glass');
+  // now the streets of the map can be seen, and with them stands who made it
+  await expect(game.text(/An invented town/)).toBeVisible();
   expect(await game.do((g, ms) => g.stage(ms, 3), 60_000 * PATIENCE)).toBe(true);
   // the shelf is gone, and its place belongs to the only button
   const close = (await closeTable(game).boundingBox())!;

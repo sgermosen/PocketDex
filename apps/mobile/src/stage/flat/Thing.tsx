@@ -35,7 +35,7 @@ export const Thing = memo(function Thing({
     return { transform: [{ translateX: kx + at.x }, { translateY: ky + at.y }, { scale: hop.value }] };
   });
   return (
-    <Animated.View style={[styles.spot, style]} entering={FadeIn.duration(300)}>
+    <Animated.View style={[styles.spot, style]} entering={FadeIn.duration(300)} testID={`flat-${drawing}`}>
       {drawing === 'creature' && neighbour ? (
         <Creature speciesId={neighbour.spawn.speciesId} prismatic={neighbour.spawn.prismatic === true} />
       ) : (

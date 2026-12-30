@@ -420,6 +420,11 @@ test('waits for somebody who is riding, and names the source of the map', async 
   await game.do(async (g) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     await g.place();
+  });
+  // under the glass of the sleeping globe stands an invented little world: no street of the map, and nobody to name
+  expect((await game.state()).world.map?.attribution).toMatch(/An invented town/);
+  await expect(game.text(/An invented town/)).toHaveCount(0);
+  await game.do(async (g) => {
     g.run({ type: 'outing.start', together: false });
     await g.move('gps');
     g.run({ type: 'flag', key: 'ui:mode', value: 0 });

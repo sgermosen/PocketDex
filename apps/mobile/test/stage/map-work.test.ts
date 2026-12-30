@@ -4,7 +4,7 @@ import type { GlobeMap } from '@game/globe';
 import { emptyGlobeMap } from '@game/globe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MapWish } from '../../src/stage/globe/work.ts';
-import { createMapWork, keyOf } from '../../src/stage/globe/work.ts';
+import { createMapWork, keyOf, sliceMs } from '../../src/stage/globe/work.ts';
 
 const HOME = 'AAECAwQFBgcICQoLDA0ODw';
 const ELSEWHERE = 'Dw4NDAsKCQgHBgUEAwIBAA';
@@ -113,5 +113,25 @@ describe('the files of the drawn map', () => {
     work.show(third, HERE);
     expect(of(first)).toBeGreaterThan(4);
     expect(of(second)).toBe(0);
+  });
+});
+
+describe('the time for building in one picture', () => {
+  it('is short on a fast phone, and nobody waits for minutes on a slow one', () => {
+    expect(sliceMs(16.7, false)).toBe(3);
+    expect(sliceMs(66, false)).toBeCloseTo(9.9);
+    expect(sliceMs(1_000, false)).toBe(150);
+  });
+
+  it('is longer behind the curtain, and never more than half of what the picture takes anyway', () => {
+    for (const picture of [16.7, 33, 66, 200, 400]) {
+      expect(sliceMs(picture, true)).toBeGreaterThan(sliceMs(picture, false));
+      if (picture > 30) expect(sliceMs(picture, true)).toBeLessThan(picture / 2);
+    }
+  });
+
+  it('does not freeze the first picture after a pause', () => {
+    for (const hurry of [true, false]) expect(sliceMs(600_000, hurry)).toBe(150);
+    expect(sliceMs(0, false)).toBe(3);
   });
 });
