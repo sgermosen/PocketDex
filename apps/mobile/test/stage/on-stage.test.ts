@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameOf } from '../../src/stage/on-stage.ts';
+import { drawingOf, frameOf } from '../../src/stage/on-stage.ts';
 
 const phone = { height: 844, top: 135, bottom: 122, head: 64, panel: 120, foot: 84 };
 /** Border of the paper and the gap below it. */
@@ -24,5 +24,39 @@ describe('the frame of a screen over the 3D picture', () => {
     const { panelMost } = frameOf(small);
     expect(panelMost).toBe(128);
     expect(568 - 88 - 72 - panelMost - EDGE - 80 - 94).toBeGreaterThanOrEqual(90);
+  });
+});
+
+describe('a drawing where the 3D picture would be', () => {
+  const own = { width: 200, height: 200 };
+  /** Left and right edge on the screen. */
+  const edges = (room: { width: number; height: number }, beside: number): [number, number] => {
+    const { scale, shift } = drawingOf({ room, own, beside });
+    const middle = room.width / 2 - shift;
+    return [middle - (own.width * scale) / 2, middle + (own.width * scale) / 2];
+  };
+
+  it('stands in the middle, as large as it is meant', () => {
+    expect(drawingOf({ room: { width: 390, height: 400 }, own, beside: 72 })).toEqual({ scale: 1, shift: 0 });
+    // as wide as the whole screen and nothing beside it
+    expect(drawingOf({ room: { width: 320, height: 400 }, own: { width: 320, height: 200 }, beside: 0 }).scale).toBe(1);
+  });
+
+  it('is smaller when the middle is low, and stays away when nobody could see what it is', () => {
+    expect(drawingOf({ room: { width: 390, height: 116 }, own, beside: 0 })).toEqual({ scale: 0.5, shift: 0 });
+    expect(drawingOf({ room: { width: 390, height: 40 }, own, beside: 0 }).scale).toBe(0);
+  });
+
+  it('makes room for the round buttons of the smallest phone', () => {
+    // one, two and three columns of them, as measured by e2e/on-stage.spec.ts
+    for (const [height, beside] of [
+      [270, 72],
+      [196, 136],
+      [90, 200],
+    ] as const) {
+      const [left, right] = edges({ width: 320, height }, beside);
+      expect(left).toBeGreaterThanOrEqual(8);
+      expect(right).toBeLessThanOrEqual(320 - beside - 8);
+    }
   });
 });

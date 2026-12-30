@@ -132,7 +132,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, askOnce, nav, openOutside, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
+`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -159,6 +159,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.
+- **A full screen glides in from 20 points below.** Whoever measures a place in the window (`measureInWindow`) before it stands still gets a wrong one: wait for `useArrived()`.
 - **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: a component with a `<Page onBack={nav.back} backSign="close">` that gets `{ params }`. It is a screen without a name: "back", music, sleep and
   `nav.current` work as if it were a part of the screen below, in tests its testID is `tray-<that screen>`. `params` stay as they were when it opened: whatever changes comes from the stores, an answer goes back through a setter in
   `params` or through a store. It never asks for a grown-up by itself: `if (await askGrownUp()) nav.tray(...)`.

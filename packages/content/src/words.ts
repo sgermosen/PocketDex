@@ -118,7 +118,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       `please,? come back${notBefore('in|inside|later|to|tomorrow|when|with')}`, 'come back,? please', `${START}come back (soon|to us)${END}`,
     ],
     // Innocent on one side of the ocean. Nobody writes the other rude words by mistake
-    rude: ['fann(y|ies)', 'spunk(y|ier|iest)?', 'bugger(s|ed|ing)?', 'randy', 'shag(s|ged|ging)?', 'spa(z|zz|zzes|stic)'],
+    rude: ['fann(y|ies)', 'spunk(y|ier|iest)?', 'bugger(s|ed|ing)?', 'spa(z|zz|zzes|stic)', 'root(ing)? for (me|you|us|them|your|our|their)'],
     secrets: ['secrets?', 'secretly'],
   },
   es: {

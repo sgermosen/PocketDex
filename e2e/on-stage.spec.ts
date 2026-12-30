@@ -30,10 +30,12 @@ test('the picture keeps its place under everything that the shell can show', asy
   await game.settled();
   const middle = await boxOf(game, 'frame-middle');
   expect(middle.height).toBeGreaterThanOrEqual(90);
-  // what is drawn instead of the picture fits into it
+  // what is drawn instead of the picture fits into it, beside all three buttons
   const drawing = await boxOf(game, 'frame-instead');
   expect(drawing.y).toBeGreaterThan(middle.y);
   expect(drawing.y + drawing.height).toBeLessThan(middle.y + middle.height);
+  expect(drawing.x).toBeGreaterThan(0);
+  expect(drawing.x + drawing.width).toBeLessThan((await game.control('A note').boundingBox())!.x);
   await game.picture('everything', { also: ['phone', 'tablet'] });
 });
 

@@ -156,9 +156,8 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
       ['A tiny [fanny] pack for biscuits.', 'A tiny belt bag for biscuits.'],
       ['What a [spunky] little fellow!', 'What a chunky little fellow!'],
       ['The little [bugger] took my sock.', 'The little burglar took my sock.'],
-      ['Uncle [Randy] tells the best jokes.', 'Uncle Andy tells the best jokes.'],
-      ['Under the [shag] rug it is warm.', 'Under the shaggy rug it is warm.'],
       ['It [spazzes] out when the bell rings.', 'It bounces when the bell rings.'],
+      ['Everybody is [rooting for you]!', 'Everybody cheers for you, and the oak needs strong roots for that.'],
     ],
     secrets: [
       ['Which [secret] will you tell only me?', 'Which surprise will you never forget?'],

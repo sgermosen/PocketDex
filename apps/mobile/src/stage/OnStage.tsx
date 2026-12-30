@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import type { ComponentRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +13,8 @@ import { SoftEdges, useEdges } from '../ui/surfaces/SoftEdges.tsx';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
 import { useStage, useStageMissing } from './hooks.ts';
-import { frameOf } from './on-stage.ts';
+import type { Size } from './on-stage.ts';
+import { drawingOf, frameOf } from './on-stage.ts';
 
 export interface OnStageProps extends Partial<ScreenHeaderProps> {
   scene: StageScene | null;
@@ -24,7 +26,10 @@ export interface OnStageProps extends Partial<ScreenHeaderProps> {
   panel?: React.ReactNode;
   /** The one big next step, below the panel. Also for everything that brings its own ground. */
   footer?: React.ReactNode;
-  /** Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>. Gets smaller by itself when the middle is low. */
+  /**
+   * Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>. By itself it gets smaller when the middle is low
+   * and makes room for the round buttons.
+   */
   instead?: React.ReactNode;
   /** Toys over the free middle: a ribbon to draw, faces to choose. */
   children?: React.ReactNode;
@@ -73,6 +78,12 @@ export function OnStage({
   useStage(scene, { covers });
   useNotesBelow(room.top + (title || under ? size.head : 0));
 
+  const buttons = useRef<Box | null>(null);
+  const [beside, setBeside] = useState(0);
+  const draws = missing && !!instead;
+  // a button more or less changes the size of nothing that would tell us
+  useLayoutEffect(() => setBeside(draws ? reachOf(buttons.current, leftHanded) : 0));
+
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>
       {title || under ? (
@@ -82,10 +93,10 @@ export function OnStage({
         </View>
       ) : null}
       <View style={styles.free} pointerEvents="box-none">
-        {missing && instead ? <Instead>{instead}</Instead> : null}
+        {draws ? <Instead beside={beside}>{instead}</Instead> : null}
         {children}
         {side ? (
-          <View style={[styles.side, leftHanded ? styles.left : styles.right]} pointerEvents="box-none">
+          <View ref={buttons} style={[styles.side, leftHanded ? styles.left : styles.right]} pointerEvents="box-none">
             {side}
           </View>
         ) : null}
@@ -117,22 +128,32 @@ export function OnStage({
   );
 }
 
+type Box = ComponentRef<typeof View>;
+/** How far the round buttons come into the middle, counted from the edge of the screen. */
+function reachOf(place: Box | null, leftHanded: boolean): number {
+  if (!place) return 0;
+  const edge = place.getBoundingClientRect();
+  const reach = Array.from(place.children, (one) => {
+    const { left, right } = one.getBoundingClientRect();
+    return leftHanded ? right - edge.left : edge.right - left;
+  });
+  return reach.length ? SPACE.normal + Math.max(...reach) : 0;
+}
+
 /** Small phones have the lowest middle, and they are the ones without a 3D picture. */
-function Instead({ children }: { children: React.ReactNode }) {
-  const [room, setRoom] = useState<number | null>(null);
-  const [own, setOwn] = useState<number | null>(null);
-  const share = own && room !== null ? Math.min(1, (room - 2 * SPACE.small) / own) : 1;
-  // as small as a button it says nothing any more, and with no room at all it would lie behind the words
-  const hidden = own === null || room === null || share < 0.2;
+function Instead({ beside, children }: { beside: number; children: React.ReactNode }) {
+  const { leftHanded } = useTheme();
+  const [room, setRoom] = useState<Size | null>(null);
+  const [own, setOwn] = useState<Size | null>(null);
+  const { scale, shift } = room && own?.height ? drawingOf({ room, own, beside }) : { scale: 0, shift: 0 };
   return (
-    <View
-      style={styles.instead}
-      pointerEvents="none"
-      onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
-    >
+    <View style={styles.instead} pointerEvents="none" onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout)}>
       <View
-        style={{ opacity: hidden ? 0 : 1, transform: [{ scale: Math.max(0.2, share) }] }}
-        onLayout={({ nativeEvent }) => setOwn(nativeEvent.layout.height)}
+        style={{
+          opacity: scale > 0 ? 1 : 0,
+          transform: [{ translateX: leftHanded ? shift : -shift }, { scale: scale || 1 }],
+        }}
+        onLayout={({ nativeEvent }) => setOwn(nativeEvent.layout)}
       >
         {children}
       </View>
