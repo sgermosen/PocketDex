@@ -177,6 +177,8 @@ export class Game {
     }
     await this.do((g, locale) => g.stores.device.getState().change({ locale }), language);
     if (before) await this.page.setViewportSize(before);
+    // a fast machine measures the next thing before everything is back in its place, and then a finger lands beside it
+    await this.settled(300);
     expect(wrong, `picture "${name}"`).toEqual([]);
   }
   /** Models are loaded, letters are there, and panels have finished their way. */

@@ -259,7 +259,7 @@
     }
   ],
   "face": {
-    "y": 0.965, "gap": 0.46, "skin": "#b4c3f2",
+    "y": 0.965, "gap": 0.46, "skin": "#c8d2ee",
     "eye": { "kind": "puppy", "size": 0.245, "ink": "k", "glow": "#8fc4ff", "shape": { "look": [0.08, -0.22] } },
     "mouth": "shy", "happy": "open", "sad": "frown", "mouthY": -0.175, "mouthSize": 0.155, "line": 0.15,
     "blush": "#f08fb4", "blushX": 0.36, "blushY": -0.14

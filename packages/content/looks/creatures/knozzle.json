@@ -66,7 +66,7 @@
   "face": {
     "x": -0.15, "y": 1.085, "gap": 0.41,
     "eye": { "kind": "wide", "size": 0.205, "iris": "#3fb4e0", "ink": "k", "glow": "q", "odd": 1.08 }, "mouth": "o",
-    "happy": "o", "sad": "wobble", "mouthY": -0.237, "mouthSize": 0.1, "blush": false
+    "happy": "o", "sad": "wobble", "mouthY": -0.237, "mouthSize": 0.1, "blush": false, "skin": "#f8e196"
   },
   "pose": { "head": [2, 0, 5] }
 }

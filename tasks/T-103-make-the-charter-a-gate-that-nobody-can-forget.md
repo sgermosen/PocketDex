@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: tools
-status: taken
-since: 2026-12-30 00:02
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/content/test/support/sentences.ts (new), packages/content/test/validate.test.ts, packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md, docs/guides/TRANSLATE.md, docs/guides/ADD_A_SCREEN.md, packages/content/looks/README.md]
 verify: npx vitest run --project tools words charter && npx vitest run --project content && npx vitest run --project i18n && npx vitest run --project core charter && npm run store:check

@@ -76,17 +76,17 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 ## Done when
 - [ ] The four pictures were looked at on `phone`, `small` and `tablet`: everybody inside, nothing cut, pots and doors can be told apart at a glance
 - [x] Touching friend, pot, door and ground reports the right `StageTap` (unit test of the targets or e2e with `stage: true` and a click on the canvas)
-- [ ] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
+- [x] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
 
 ## Where it stands
-**Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), 300 friends with four pots, planting and hatching while somebody looks, a new friend who walks in from
+**Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), dusk, 300 friends with four pots, also with low quality and in calm mode, planting and hatching while somebody looks, a new friend who walks in from
 the side, a close-up of a friend, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
 **Works in unit tests** (`test/stage/garden.test.ts`, 37 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
-**Written, but not yet seen:** the close-up after its last change, somebody who is let go, `quality('low')`, dusk, other globes.
+**Written, but not yet seen:** the close-up of a pot, hatching after its last change, somebody who is let go, other globes, friends who are still eggs.
 **Next step:** play the five browser tests one after the other (each needs up to 170 s without a graphics card) and look at their pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
 
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a

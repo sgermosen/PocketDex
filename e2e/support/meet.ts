@@ -19,6 +19,7 @@ async function places(game: Game): Promise<(p: Vec2) => Vec2> {
   await expect
     .poll(async () => {
       const before = JSON.stringify(box);
+      await game.page.waitForTimeout(120);
       box = await glass.boundingBox();
       return JSON.stringify(box) === before;
     })

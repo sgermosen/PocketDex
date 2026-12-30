@@ -1,13 +1,13 @@
 import { contentWith } from '@game/content';
 import type { GameContent, Grant, Objective } from '@game/core';
 import { BALANCE, DEFAULT_LIVE, targetOf } from '@game/core';
-import { createTranslator } from '@game/i18n';
+import { createTranslator, languageOf } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from '../../src/ui/game/goal.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 
 const LANGUAGES = ['en', 'es', 'es-MX'] as const;
-const contentIn = Object.fromEntries(LANGUAGES.map((id) => [id, contentWith(DEFAULT_LIVE, id)])) as Record<
+const contentIn = Object.fromEntries(LANGUAGES.map((id) => [id, contentWith(DEFAULT_LIVE, languageOf(id))])) as Record<
   string,
   GameContent
 >;
@@ -138,6 +138,16 @@ describe('goals as pictures', () => {
     expect(pictureOf({ kind: 'ribbon', count: 2, seal: 'heart' }, content).icon).toBe('ribbon-heart');
     expect(pictureOf({ kind: 'levelup', count: 1 }, content)).toMatchObject({ icon: 'brumigo', about: 'thread' });
     expect(pictureOf({ kind: 'feeling', count: 2, mood: 'shy' }, content).icon).toBe('mood-shy');
+  });
+
+  it('a quest calls an element by the same name as a stage does', () => {
+    for (const language of LANGUAGES) {
+      const { quests: board, events } = contentIn[language]!;
+      const t = createTranslator(language);
+      for (const { id, text, objective } of [...board, ...events.flatMap((event) => event.quests)])
+        if (objective.kind === 'purify' && objective.element)
+          expect(text, id).toContain(t(`common.element.${objective.element}`));
+    }
   });
 
   it('Spanish bends feelings and rarities with their number', () => {

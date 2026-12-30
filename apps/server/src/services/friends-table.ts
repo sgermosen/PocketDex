@@ -63,6 +63,13 @@ export function statusFor(f: Friendship | null, side: Side, othersPaused: boolea
   return complete(f[OTHER[side]]) && !othersPaused ? 'incoming' : null;
 }
 
+/**
+ * Since when one side sees the other one: since its own yes, or since the other side agrees. Lists go by this and never
+ * by created_at, because that order would tell that the other one had asked before, unseen.
+ */
+export const seenSince = (f: Friendship, side: Side): number =>
+  Math.min(f[side].saidAt ?? Number.POSITIVE_INFINITY, f[OTHER[side]].okAt ?? Number.POSITIVE_INFINITY);
+
 /** `ids` as inOrder() gives them. */
 export async function lockFriendship(t: Tx, ids: [string, string]): Promise<Friendship | null> {
   const [row] = await t.query<FriendshipRow>(

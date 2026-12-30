@@ -96,6 +96,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - `:381`, with the 3D picture: three touches on the lantern, and `welcome-next` does not come within 20 seconds. The machines there draw 3D on the processor
 - The emulator of Android (run 52657292233, a tall screen of 1080 x 2400): the attic with the lantern stands there in 3D, but the label *Wake the light* covers the foot of the lantern
 - **Run 52661397443** (commit `a2a0556`, 02:16 UTC): `:381` with the 3D picture is green now. Still red, both for the third time: `:139` "Eso le gusta. Mira, uno de ellos brilla." is never there, `:344` "Plumpo comes with you!" never comes
+- **Found and repaired (03:09 UTC):** the game is right, the tests were faster than it. `:139` counted the charms in the same instant in which their table appeared; they come one after the other from nothing, so it found none and touched none. `:344` measured the glass right
+  after the last picture, when the window had not taken its size back yet, and drew beside the ribbon. `picture()` waits now until everything is back in its place (`e2e/support/game.ts`), and so does `places()` in `meet.ts`
 
 ## Where it stands
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.

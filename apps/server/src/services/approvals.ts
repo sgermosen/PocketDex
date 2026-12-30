@@ -149,9 +149,11 @@ export class Approvals {
     const { playerId, familyId } = session;
     await this.base.db.tx(async (t) => {
       await this.hold(t, familyId);
+      // nobody leaves a family while it is held, so a grown-up who is still here stays until the answer is written
       const [question] = await t.query<Question>(
-        `SELECT ${COLUMNS} FROM approvals q WHERE q.id = $1 AND q.family_id = $2`,
-        [id, familyId],
+        `SELECT ${COLUMNS} FROM approvals q JOIN players g ON g.id = $3 AND g.family_id = q.family_id
+         WHERE q.id = $1 AND q.family_id = $2`,
+        [id, familyId, playerId],
       );
       const desk = question && this.desks.get(question.kind);
       if (!desk) throw refuse('notFound');

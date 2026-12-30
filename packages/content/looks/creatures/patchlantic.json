@@ -353,7 +353,7 @@
     }
   ],
   "face": {
-    "on": "floor", "y": 0.784, "gap": 0.45, "skin": "l+20",
+    "on": "floor", "y": 0.784, "gap": 0.45, "skin": "#cfe7fd",
     "eye": { "kind": "shy", "size": 0.205, "ink": "k", "glow": "#ffb08a", "shape": { "look": [-0.4, 0.02] } },
     "mouth": "smirk", "happy": "open", "sad": "wobble", "mouthY": -0.28, "mouthSize": 0.165, "blush": "#ff7f73",
     "blushX": 0.26, "blushY": -0.15, "blushSize": 0.12

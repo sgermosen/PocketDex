@@ -11,6 +11,7 @@ import { BALANCE, DAY, DEFAULT_LIVE, dayKey, HOUR, questDone, weekOf } from '@ga
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Play } from '../../../packages/core/test/support/play.ts';
 import { findMismatches } from '../src/cli/reconcile.ts';
+import { removeOld } from '../src/jobs/cleaning.ts';
 import { noticesOf } from './friends/support.ts';
 import { duringChange } from './support/during.ts';
 import type { Phone } from './support/phone.ts';
@@ -382,6 +383,26 @@ describe('who comes', () => {
         familyNumber,
         family: [{ id: board[0]!.id, progress: 0, others: 2 }],
       });
+  });
+});
+
+describe('who is away', () => {
+  it('hears the news, and the numbers of the last day stay deleted', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    const days = () => world.db.query('SELECT day, meters FROM player_days WHERE player_id = $1', [kid.id]);
+    await walk(kid, 500);
+    expect(await days()).toEqual([{ day: dayKey({ now: world.clock.now(), tz: 0 }), meters: 500 }]);
+    // the mother goes on alone, and after 90 days the server forgets when the child was outside
+    for (let month = 0; month < 4; month++) {
+      world.clock.advance(23 * DAY);
+      await send(mum, [{ type: 'tick', activeMs: 0 }]);
+    }
+    await removeOld(world.services.base);
+    expect(await days()).toEqual([]);
+    const [before] = await revisions([kid]);
+    await walk(mum, 900);
+    expect(await revisions([kid])).toEqual([before! + 1]);
+    expect(await days()).toEqual([]);
   });
 });
 

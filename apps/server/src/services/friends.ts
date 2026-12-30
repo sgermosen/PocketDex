@@ -32,6 +32,7 @@ import {
   OTHER,
   readFriendship,
   saveFriendship,
+  seenSince,
   silent,
   statusFor,
 } from './friends-table.ts';
@@ -129,7 +130,7 @@ export class Friends {
 
   // ---------------------------------------------------------------- read
 
-  /** The family first, then everybody else, oldest first. `whose`: a grown-up looks at the list of an own child. */
+  /** The family first, then the others as this player got to see them. `whose`: a grown-up looks at an own child. */
   async list(session: PlayerSession, whose?: string): Promise<FriendInfo[]> {
     const { db } = this.base;
     const me = await this.whose(session, whose);
@@ -169,14 +170,14 @@ export class Friends {
       [playerId, 2 * friendsMax],
     );
     return rows
-      .sort((x, y) => x.created_at - y.created_at)
       .flatMap((row) => {
         const f = readFriendship(row);
         const side = f.a.playerId === playerId ? 'a' : 'b';
         const status = statusFor(f, side, row.suspended);
         const other = { ...row, playerId: f[OTHER[side]].playerId };
-        return status ? [{ other, status, own: f[side], since: f.since }] : [];
-      });
+        return status ? [{ other, status, own: f[side], since: f.since, seenAt: seenSince(f, side) }] : [];
+      })
+      .sort((x, y) => x.seenAt - y.seenAt);
   }
 
   // ---------------------------------------------------------------- yes
