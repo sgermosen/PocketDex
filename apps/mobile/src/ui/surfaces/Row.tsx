@@ -131,7 +131,8 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: colours.paperDeep },
   off: { opacity: 0.5 },
   words: { flexGrow: 1, flexShrink: 1, gap: 2 },
-  end: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
+  // flexShrink: otherwise the row never wraps on a phone (test/ui/rows-that-wrap.test.ts)
+  end: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', flexShrink: 1 },
   list: {
     borderRadius: ROUND.large,
     borderWidth: 2,

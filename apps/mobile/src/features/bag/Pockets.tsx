@@ -18,6 +18,7 @@ import {
   READING_WIDTH,
   SPACE,
   toSay,
+  useCrowded,
   useIntoView,
   useText,
   Words,
@@ -80,6 +81,8 @@ export function Pockets({ pockets, chosen, wish, onChoose }: PocketsProps) {
   const nameOf = useNameOf();
   const width = Math.min(READING_WIDTH, useWindowDimensions().width - 2 * SPACE.normal);
   const half = Math.floor((width - GAP) / 2);
+  // in large letters half a small phone is narrower than the word "lantern"
+  const crowded = useCrowded();
   return (
     <View style={styles.quilt}>
       {pockets.map(({ id, icon, things }) => (
@@ -88,7 +91,7 @@ export function Pockets({ pockets, chosen, wish, onChoose }: PocketsProps) {
           look="felt"
           colour={CLOTH[id]}
           stitched={false}
-          style={[styles.pocket, { flexBasis: things.length <= fit(half) ? half : width }]}
+          style={[styles.pocket, { flexBasis: things.length <= fit(half) && !crowded ? half : width }]}
           testID={`pocket-${id}`}
         >
           <View style={styles.title}>
