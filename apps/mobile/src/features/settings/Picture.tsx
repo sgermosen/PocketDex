@@ -11,6 +11,7 @@ import {
   KeeperMedallion,
   mix,
   SHADOW,
+  SPACE,
   Tag,
   useCrowded,
   useText,
@@ -59,12 +60,7 @@ export function Picture({ index, label, front, size }: PictureProps) {
   const rise = useAnimatedStyle(() => ({ transform: [{ scale: calm ? 1 : 0.82 + 0.18 * up.value }] }));
 
   return (
-    <View
-      style={{ width: size, height: size }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={withName(label, name)}
-    >
+    <View style={{ width: size }} accessible accessibilityRole="image" accessibilityLabel={withName(label, name)}>
       <View
         style={[
           styles.patch,
@@ -75,7 +71,7 @@ export function Picture({ index, label, front, size }: PictureProps) {
           },
         ]}
       />
-      <Animated.View style={[styles.middle, rise]}>
+      <Animated.View style={[styles.middle, { minHeight: size }, rise]}>
         {main ? (
           <Icon name={main} size={size * 0.64} />
         ) : (
@@ -118,7 +114,8 @@ function Beside({ icon, above, size, colour }: { icon: IconName; above: boolean;
 
 const styles = StyleSheet.create({
   patch: { ...StyleSheet.absoluteFill, borderWidth: 3, borderStyle: 'dashed' },
-  middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  // a name of three words in large letters makes the patch longer
+  middle: { alignItems: 'center', justifyContent: 'center', paddingVertical: SPACE.tiny },
   // like a badge that is pinned to a jacket. It never gets wider than the patch: beside it are the flame and the loudspeaker
   name: { marginTop: -14 },
   beside: {

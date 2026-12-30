@@ -4,7 +4,7 @@
  * and no two requests have waited for each other. In memory the requests only come close together; on a real PostgreSQL
  * they overlap:
  *
- *   ROUNDS=400 TEST_DATABASE_URL=... npx vitest run --project server trades/storm
+ *   ROUNDS=400 SEED=7 TEST_DATABASE_URL=... npx vitest run --project server trades/storm
  */
 import type { TradeInfo } from '@game/core';
 import { BALANCE, canTrade, DAY, Rng } from '@game/core';
@@ -19,6 +19,7 @@ import { startWorld } from '../support/world.ts';
 import { answer, census, change, guests, leave, neighbours, nod, offer } from './support.ts';
 
 const ROUNDS = Number(process.env['ROUNDS'] ?? 40);
+const SEED = Number(process.env['SEED'] ?? 20270310);
 const AT_ONCE = 8;
 
 let world: World;
@@ -28,15 +29,17 @@ beforeAll(async () => {
 afterAll(() => world?.close());
 
 it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_000 }, async () => {
-  const rng = new Rng(20270310);
+  const rng = new Rng(SEED);
   const { one, two } = await neighbours(world);
   // two children of two families, the mother of the first one, and somebody whom all of them know
   const [ada, ben, mum, uncle] = [one.kid, two.kid, one.parent, await world.parent()];
   await befriend(world, ben, mum);
   for (const phone of [ada, ben, mum]) await befriend(world, phone, uncle);
   const people = [ada, ben, mum, uncle];
+  // more than fit on the own tables, so that somebody is left to answer with
+  const eight = Array.from({ length: 8 }, (_, i) => (i % 2 ? 'soxolo' : 'fortling'));
   for (const phone of people)
-    for (const uid of await guests(world, phone, 'soxolo', 'fortling', 'soxolo'))
+    for (const uid of await guests(world, phone, ...eight))
       await change(world, phone, uid, { prismatic: rng.chance(0.5), size: rng.pick(['tiny', 'normal', 'big']) });
   const before = await census(world, ...people);
 

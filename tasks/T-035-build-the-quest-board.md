@@ -75,8 +75,9 @@ and what rings because it is done.
 - [x] `npm run check` is green, except for unfinished files of others (see below)
 
 ## Where it stands
-**Works:** everything of this task. `e2e/quests.spec.ts` plays it (14 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Not visible yet:** the row of a festival and the door to the kitchen table are
-built and were looked at (with a made-up `nav.has`), but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
+**Works:** everything of this task. `e2e/quests.spec.ts` plays it (15 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. The row of a festival leads to its poster since T-053 is there, and back again:
+*during a festival the board leads to its poster* plays it after `await g.festival('home-lights')`. The door to the kitchen table is there as well (T-060). `use-guide.ts`, which leads the eye, lives in `apps/mobile/src/ui/surfaces/` now, because the
+poster does the same.
 
 **Somebody else has played and attacked it on 30 December:** all 39 quests open, ringing and collected at 320 and 390 points in both languages, the open ones also at 360; left hand, big buttons, calm, reading aloud, large letters; card, button and arrow touched
 twice and too early; closed in the middle of a full card, of a question and right after a claim; without network, late in the evening and over midnight; quests that this phone does not know. No present was ever lost or paid twice. What was repaired then is marked "(Review)".

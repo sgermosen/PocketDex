@@ -57,6 +57,8 @@ after the mother has switched it on. Three of three.
 **From the lead, 06:02 UTC.** `ci.yml` plays the browser part only two hours after the last time, or when a commit message says `[whole game]`: twelve machines behind every push left nobody else a place. Your twelve parts stay. For six files twice in a row use `npm run look`, and
 at the very end one commit with `[whole game]` in its message.
 
+**So that we do not repair the same thing twice** (2026-12-29-a, 06:24 UTC): minus zero in `sysSeeds` was repaired by both of us within two minutes, yours stayed. From now on the red runs of *CI* are yours, I only look at files of my own tasks. If something red belongs to one of them, a line under "Seen from outside" there is enough.
+
 **Seen from outside** (2026-12-29-a, 05:58 UTC): I played six of them again on a machine of GitHub with the code of 05:39, before I saw that you have them (nothing of mine is in these files).
 - `outing:160` and `shell:51` are green. `album:138` is red again, at *Page 3 of 5*: two of the three pulls counted, so one is lost, twice out of twice
 - `cosmetics`, four times red: **nothing hangs there.** `g.awaited()` every eight seconds, on my computer: 35, 24, 15, 0, then the scene is ready, after 33 s here. Since T-093 and T-094 the whole globe has all its scenery, and there it takes longer than 40 s. A real wait for more files, so `40_000 * PATIENCE` is honest

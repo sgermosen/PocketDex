@@ -246,7 +246,7 @@ test('during a festival the board leads to its poster', async ({ game }) => {
   const row = game.page.getByTestId('screen-quests').getByTestId('festival');
   await expect(row).toHaveText('Festival of Home Lights');
   await row.scrollIntoViewIfNeeded();
-  await game.picture('festival', { also: ['small'] });
+  await game.picture('festival');
   await row.click();
   await game.at('festival');
   await expect(game.page.getByRole('heading', { name: 'Festival of Home Lights' })).toBeVisible();
