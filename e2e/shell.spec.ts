@@ -32,8 +32,8 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   await game.at('welcome');
 });
 
-/** Touches the same place again as soon as `next` is there, long before anybody can have read it. */
-const touchTwice = (game: Game, id: string, next: string): Promise<void> =>
+/** Touches the same place again as soon as `next` is there, long before anybody can have read it. Gives the colour of what has caught it. */
+const touchTwice = (game: Game, id: string, next: string): Promise<string> =>
   game.page
     .getByTestId(id)
     .filter({ visible: true })
@@ -43,12 +43,15 @@ const touchTwice = (game: Game, id: string, next: string): Promise<void> =>
       const { x, y, width, height } = one.getBoundingClientRect();
       one.click();
       while (!document.querySelector(selector)) await new Promise(requestAnimationFrame);
-      (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
+      const caught = document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement;
+      caught.click();
+      return getComputedStyle(caught).backgroundColor;
     }, next);
 
 test('the second touch of a quick finger never reaches what has just come', async ({ game }) => {
   await game.open({ age: 'little' });
-  await touchTwice(game, 'hud-light', '[data-testid=screen-bag]');
+  const ground = await touchTwice(game, 'hud-light', '[data-testid=screen-bag]');
+  expect(ground, 'without a colour Android hands drags and taps on the stage through').not.toBe('rgba(0, 0, 0, 0)');
   await game.settled();
   await expect(game.page.getByTestId('screen-bag'), 'the ground of a sheet').toBeVisible();
   await game.page.getByTestId('back').click();

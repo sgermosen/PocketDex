@@ -24,6 +24,7 @@ import { ScrollWindow } from './ScrollWindow.tsx';
 
 export interface Answer {
   label: string;
+  /** Whoever cannot read chooses by it. Only plain questions for grown-ups do without. */
   icon?: IconName;
   kind?: ButtonKind;
 }

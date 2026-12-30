@@ -16,7 +16,7 @@ export function useLater(canWait: boolean, over: boolean): boolean {
       title: t('encounter.leave.ask'),
       icon: 'emote-wait',
       yes: { label: t('encounter.leave.yes'), icon: 'emote-hi' },
-      no: { label: t('encounter.leave.no') },
+      no: { label: t('encounter.leave.no'), icon: 'stand-still' },
     });
     if (yes) useGame.getState().run({ type: 'purify.leave' });
     else setAsking(false);

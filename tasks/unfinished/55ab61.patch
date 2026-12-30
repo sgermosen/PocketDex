@@ -127,10 +127,10 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..8d522766a01c54e5ffc0c3bd7a630686
            ...dark(oval(280, 103, 4)),
 diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
+index 0000000000000000000000000000000000000000..3fc22241f534802100ae8db5c8fe87e7984c6382
 --- /dev/null
 +++ b/apps/mobile/src/features/trades/trades.ts
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,92 @@
 +/** Whose turn it is at a table where two people trade, and who may lie on it. Nothing here knows React. */
 +import type { Creature, GameContent, OfferedCreature, PlayerState, SafetySettings, TradeInfo } from '@game/core';
 +import { canTrade, tradesWith } from '@game/core';
@@ -205,6 +205,10 @@ index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a729608
 +  return tables;
 +}
 +
++/** A table as it stands now, at its old place in the list. A new one is the newest. */
++export const laid = (trades: readonly TradeInfo[], now: TradeInfo): TradeInfo[] =>
++  trades.some(({ id }) => id === now.id) ? trades.map((one) => (one.id === now.id ? now : one)) : [now, ...trades];
++
 +/** Is it still the one that was looked at? A nod is for exactly this one. */
 +export const isSame = (a: OfferedCreature | null, b: OfferedCreature | null): boolean => a?.uid === b?.uid;
 +
@@ -219,6 +223,73 @@ index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a729608
 +  );
 +  return found?.uid ?? null;
 +}
+diff --git a/apps/mobile/src/features/trades/use-trades.ts b/apps/mobile/src/features/trades/use-trades.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6facf218a465f43074a272287684d3fa9e5dc49b
+--- /dev/null
++++ b/apps/mobile/src/features/trades/use-trades.ts
+@@ -0,0 +1,61 @@
++/** Everything that lies on a table of this player, and what can be done there. */
++import type { TradeInfo } from '@game/core';
++import { useEffect } from 'react';
++import { useInFront } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { useGame, useSession } from '../../state/index.ts';
++import type { Loaded } from '../../state/loaded.ts';
++import { createLoaded } from '../../state/loaded.ts';
++import { useLoaded } from '../../state/use-loaded.ts';
++import { laid } from './trades.ts';
++
++const tables = createLoaded<readonly TradeInfo[]>([], () => services.net.call('GET /v1/trades'));
++const look = (): Promise<void> => tables.load(useSession.getState().playerId);
++const lay = (trade: TradeInfo): void =>
++  tables.shelf.setState((shelf) => ({ ...shelf, seen: { ...shelf.seen, value: laid(shelf.seen.value, trade) } }));
++
++/** Two people look at one table on two phones. The open line calls when something moves, and this is for the times when it is closed. */
++const EVERY_MS = 5_000;
++
++/** atTable = one of them is open: then it is looked at again and again. */
++export function useTrades(atTable: boolean): Loaded<readonly TradeInfo[]> & { again(): void } {
++  const inFront = useInFront();
++  useEffect(() => {
++    if (!atTable || !inFront) return;
++    const timer = setInterval(look, EVERY_MS);
++    return () => clearInterval(timer);
++  }, [atTable, inFront]);
++  return useLoaded(tables, 'trade');
++}
++
++/** A no, or no answer at all: only a look can tell how the table stands now. A second try could do the same thing twice. */
++async function ask<T>(call: () => Promise<T>): Promise<T> {
++  try {
++    return await useGame.getState().onServer(call);
++  } catch (error) {
++    await look();
++    throw error;
++  }
++}
++/** The answer shows the table as it is now. It counts more than a list that somebody asked for before. */
++async function move(call: () => Promise<TradeInfo>): Promise<TradeInfo> {
++  const trade = await ask(call);
++  lay(trade);
++  void look();
++  return trade;
++}
++
++export const trading = {
++  begin: (to: string, giveUid: string): Promise<TradeInfo> =>
++    move(() => services.net.call('POST /v1/trades', { body: { to, giveUid } })),
++  answer: (id: string, giveUid: string): Promise<TradeInfo> =>
++    move(() => services.net.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid } })),
++  /** getUid = whoever was seen on the other side in this moment. The server says no when somebody else lies there by now. */
++  nod: (id: string, getUid: string): Promise<TradeInfo> =>
++    move(() => services.net.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid } })),
++  async leave(trade: TradeInfo): Promise<void> {
++    await ask(() => services.net.call('DELETE /v1/trades/:id', { params: { id: trade.id } }));
++    lay({ ...trade, status: 'cancelled' });
++    void look();
++  },
++};
 diff --git a/apps/mobile/test/features/trades.test.ts b/apps/mobile/test/features/trades.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..2ad66c2e659fd89a4437bc67141c953a72926b56

@@ -28,3 +28,24 @@ test('read to me: a question is heard, again after a touch, and what grown-ups a
   await game.picture('grown-up');
   expect((await spoken()).slice(before).filter(Boolean)).toEqual([]);
 });
+
+test('whoever cannot read finds the way out of every question by its cross', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.run({ type: 'outing.start', together: true }));
+  await game.tap('To the campfire');
+  const notNow = game.page.getByTestId('dialog-no');
+  await expect(notNow.locator('svg')).toBeVisible();
+  await game.picture('not-now', { also: ['small', 'tablet'] });
+  await notNow.click();
+  await expect(game.page.getByTestId('dialog')).toHaveCount(0);
+  expect((await game.state()).screen).toBe('globe');
+
+  // a child that opens the door of the grown-ups by mistake
+  await game.do((g) => g.nav.push('parents'));
+  const cancel = game.page.getByTestId('grown-up-cancel');
+  await expect(cancel.locator('svg')).toBeVisible();
+  await game.picture('for-your-grown-up', { also: ['small', 'tablet'] });
+  await cancel.click();
+  await expect(game.page.getByTestId('grown-up-question')).toHaveCount(0);
+  expect((await game.state()).screen).toBe('globe');
+});
