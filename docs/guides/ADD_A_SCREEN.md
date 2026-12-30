@@ -234,7 +234,7 @@ const love = result.events.find((event) => event.type === 'love'); // what has h
 ```
 
 - `result.message` is English and for developers. Never show it.
-- What only a grown-up may do (`safety.update`, another age): `run(command, { parent: true })` after the question. With an account, purchases and other children: `PUT /v1/family/players/:id/safety`.
+- What only a grown-up may do (`safety.update`, another age): `run(command, { parent: true })` after the question. With an account, purchases and other children: `PUT /v1/family/players/:id/safety`. Name, figure and age of a child: `PATCH /v1/family/players/:id`.
 - "Is it possible now?" is a question for the rules: `useGame.getState().wouldRefuse(command)` is the code of the refusal or null, and nothing happens. So no button leads to a closed door. For more than yes and no: `glowUpCheck`,
   `matchOpen`, `lightCap`... Never copy a number: `BALANCE` from `@game/core` has them all.
 - Something was seen: `run({ type: 'flag', key: 'tip:garden', value: 1 })`, then `player.flags['tip:garden']`. Keys begin with `seen`, `tip` or `ui`.

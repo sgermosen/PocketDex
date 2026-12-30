@@ -206,13 +206,16 @@ without a restart. Without a folder the list is empty and the app plays with wha
 - Commands older than seven days or from the future are refused. The time that counts is in the `Date` header of every reply.
 - `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
   counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
+- A grown-up may correct the name, the figure and the age group of a child: `PATCH /v1/family/players/:id`, only with what has changed. The rules
+  of the new age come along, and nothing gets looser by itself. The phone of the child hears it with its next sync.
 - An order that nobody has paid counts for this limit for an hour. `DELETE /v1/shop/orders/:id` gives it back at once: call it when the
   payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
 - An order is delivered and finished by whatever comes first, the receipt of the phone or Google's own message, and the job `orders` repeats
   what fails. So the phone may hear from Google that its purchase is finished already: once our server says `granted`, that is no error.
   After `receiptUsed` never finish the purchase: somebody may have paid twice, and Google gives only the money of an unfinished one back.
 - An address that nobody confirms is forgotten 14 days after the last letter, and the family with it when nobody else is there. Then this phone
-  hears `session` (401), like after a logout from afar.
+  hears `session` (401), like after a logout from afar and after a child was deleted. The server never says which of them it was. The game stays
+  on the phone: a grown-up ties it to an account again, or lets it play on without one (`playOn()`), and after that no request leaves it.
 - While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion
   and logout work.
 - `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds. After a
