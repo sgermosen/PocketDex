@@ -5,11 +5,11 @@ import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, LegalText, problemText, TextField, tell, toast, useText } from '../../ui/index.ts';
+import { Button, LegalText, PasswordField, problemText, TextField, tell, toast, useText } from '../../ui/index.ts';
 import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
 import { Host } from './Doors.tsx';
 import { tellRefused } from './leaving.ts';
-import { AddressField, Leaf, Lines, Note, Paper, PasswordField, useLow } from './parts.tsx';
+import { AddressField, Leaf, Lines, Note, Paper, useLow } from './parts.tsx';
 
 const PAGES = 4;
 const DOUBLE_TAP = 500;

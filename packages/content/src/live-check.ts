@@ -189,7 +189,7 @@ function announcementProblems(live: LiveConfig, now: number): ContentProblem[] {
   });
 }
 
-// ---------------------------------------------------------------- numbers and creatures
+// ---------------------------------------------------------------- numbers, creatures and ids
 
 function multiplierProblems(live: LiveConfig): ContentProblem[] {
   const { min, max, calm } = MULTIPLIER_LIMITS;
@@ -229,10 +229,19 @@ function unknownIds(live: LiveConfig, raw: RawContent): ContentProblem[] {
   ];
 }
 
+/** The page shows the first of two with the same id, and the game would play the second one. */
+const twice = (what: string, list: readonly ById[]): ContentProblem[] => {
+  const again = new Set(list.filter((x, i) => list.findIndex((other) => other.id === x.id) < i).map((x) => x.id));
+  return [...again].map((id) => ({ level: 'error', where: `${what} ${id}`, message: 'exists twice' }));
+};
+
 /** `raw` is the shipped content in English, `now` decides which announcements are over. */
 export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveCheck {
   const changed = contentWithDraft(raw, live);
   const problems = [
+    ...twice('festival', live.events),
+    ...twice('offer', live.offers),
+    ...twice('announcement', live.announcements),
     ...multiplierProblems(live),
     ...newProblems(raw, changed),
     ...typedTexts(live),

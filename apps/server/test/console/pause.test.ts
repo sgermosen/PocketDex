@@ -58,7 +58,7 @@ const confirmed = async (more = {}): Promise<Phone> => {
 };
 /** A second grown-up in the family of the first one. */
 async function partnerOf(parent: Phone, isConfirmed = true, more = {}): Promise<Phone> {
-  const { code } = await parent.ok('POST /v1/family/invite');
+  const code = await parent.invite();
   const partner = await world.parent({ ...more, familyCode: code });
   if (isConfirmed) await confirmAddress(world, partner);
   await world.settled();
@@ -172,7 +172,7 @@ describe('when somebody else got into an account', () => {
     const kid = await world.kid(parent);
     const stranger = await secondPhone(world, parent);
     const { code } = await stranger.ok('POST /v1/family/players/:id/pair-code', params(kid));
-    const { code: invitation } = await stranger.ok('POST /v1/family/invite');
+    const invitation = await stranger.invite();
 
     expect((await pause(parent, 'takenOver')).letters).toBe(2);
     expect(lettersTo(parent)[0]!.text).toContain('"New password"');
@@ -262,7 +262,7 @@ describe('a pause for a whole family', () => {
     const partner = await partnerOf(parent, true, { locale: 'es' });
     const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
     const everybody = [parent, partner, kid, sibling];
-    const { code } = await parent.ok('POST /v1/family/invite');
+    const code = await parent.invite();
     world.mails.length = 0;
 
     expect(await pause(kid, 'contact', true)).toEqual({ ok: true, letters: 2 });

@@ -1,27 +1,11 @@
-/** What the pages of the account share: one frame, one kind of note, and the two fields in which a grown-up types. */
-
-import { PASSWORD_LENGTH } from '@game/core';
+/** What the pages of the account share: one frame, one kind of note, and the field for an address. */
 import type { Ref } from 'react';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
 import type { IconName, TextFieldHandle } from '../../ui/index.ts';
-import {
-  Card,
-  colours,
-  feel,
-  glide,
-  Icon,
-  mix,
-  Page,
-  SPACE,
-  TextField,
-  TOUCH,
-  useText,
-  useTheme,
-  Words,
-} from '../../ui/index.ts';
+import { Card, colours, glide, Icon, mix, Page, SPACE, TextField, useText, useTheme, Words } from '../../ui/index.ts';
 
 /** Less than this: the picture gets smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
@@ -204,51 +188,6 @@ export function AddressField({ value, onChange, problem, onSubmit, autoFocus = f
   );
 }
 
-export interface PasswordFieldProps extends FieldProps {
-  label?: string;
-  hint?: string;
-  /** new = the phone offers to make one and to remember it. */
-  kind: 'new' | 'current';
-}
-/** Whoever types a long password on a small phone may look at it. */
-export function PasswordField({ value, onChange, problem, onSubmit, label, hint, kind, ref }: PasswordFieldProps) {
-  const t = useText();
-  const [open, setOpen] = useState(false);
-  return (
-    <TextField
-      {...(ref ? { ref } : {})}
-      label={label ?? t('account.field.password')}
-      value={value}
-      onChangeText={onChange}
-      problem={problem}
-      {...(hint ? { hint } : {})}
-      icon="sign-lock"
-      secureTextEntry={!open}
-      autoCapitalize="none"
-      autoComplete={kind === 'new' ? 'new-password' : 'current-password'}
-      textContentType={kind === 'new' ? 'newPassword' : 'password'}
-      maxLength={PASSWORD_LENGTH.max}
-      returnKeyType="done"
-      {...(onSubmit ? { onSubmitEditing: onSubmit } : {})}
-      end={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(open ? 'account.field.hide' : 'account.field.show')}
-          onPress={() => {
-            feel.tap();
-            setOpen(!open);
-          }}
-          style={styles.eye}
-          testID="account-eye"
-        >
-          <Icon name={open ? 'sign-eye-off' : 'sign-eye'} size={28} color={colours.inkSoft} />
-        </Pressable>
-      }
-      testID="account-password"
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
   middle: { justifyContent: 'center' },
@@ -266,11 +205,4 @@ const styles = StyleSheet.create({
   sign: { width: 44, alignItems: 'center' },
   smallSign: { width: 34, alignItems: 'center' },
   grow: { flex: 1, minWidth: 0 },
-  eye: {
-    width: TOUCH - 8,
-    height: TOUCH - 8,
-    marginRight: -SPACE.small,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

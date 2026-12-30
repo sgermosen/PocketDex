@@ -5,9 +5,9 @@ import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, problemText, toast, useText, Words } from '../../ui/index.ts';
+import { Button, PasswordField, problemText, toast, useText, Words } from '../../ui/index.ts';
 import { farewellText, lastDayFrom } from './account.ts';
-import { Leaf, Lines, Paper, PasswordField } from './parts.tsx';
+import { Leaf, Lines, Paper } from './parts.tsx';
 
 const whyNot = (t: Translator, error: unknown): string =>
   error instanceof NetError && error.code === 'credentials' ? t('account.field.passwordWrong') : problemText(t, error);

@@ -59,10 +59,41 @@ describe('an offer', () => {
     const grants: Grant[] = [
       { type: 'cosmetic', id: look.type === 'cosmetic' ? look.id : '' },
       { type: 'pot' },
-      { type: 'item', id: itemWith('treat'), qty: 12 },
-      { type: 'thread', amount: 50 },
+      { type: 'item', id: itemWith('treat'), qty: BALANCE.support.items },
+      { type: 'thread', amount: BALANCE.support.amount },
     ];
     expect(errors(offer(forButtons, { grants }))).toEqual([]);
+  });
+
+  it('never gives so much at once that it would be a present', () => {
+    const { items, amount } = BALANCE.support;
+    const message = `gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
+    const treat = itemWith('treat');
+    const large: Grant[][] = [
+      [{ type: 'item', id: treat, qty: items + 1 }],
+      [
+        { type: 'item', id: treat, qty: items },
+        { type: 'item', id: itemWith('ride'), qty: 1 },
+      ],
+      [{ type: 'thread', amount: amount + 1 }],
+      [
+        { type: 'light', amount },
+        { type: 'light', amount: 1 },
+      ],
+      [{ type: 'xp', amount: 1_000_000 }],
+    ];
+    for (const grants of large)
+      expect(errors(offer(forButtons, { grants, price: { currency: 'buttons', amount: 1 } }))).toEqual([
+        at(forButtons) + message,
+      ]);
+    expect(errors(offer(shortcut, { grants: [{ type: 'item', id: itemWith('ride'), qty: items + 1 }] }))).toEqual([
+      at(shortcut) + message,
+    ]);
+  });
+
+  it('gives something', () => {
+    expect(errors(offer(forButtons, { grants: [] }))).toEqual([`${at(forButtons)}gives nothing`]);
+    expect(errors(offer(shortcut, { grants: [] }))).toEqual([`${at(shortcut)}gives nothing`]);
   });
 
   it('never leaves anything to luck, also not for buttons', () => {
@@ -174,27 +205,46 @@ describe('the quests of a festival', () => {
     }
   });
 
-  it('give as much as one person of the team may give alone, and not a button more', () => {
+  it('give together as much as one person of the team may give alone, and not a button more', () => {
     const treat = itemWith('treat');
-    const seed = itemWith('seed');
+    const [last] = [...festival.quests].sort((a, b) => b.order! - a.order!);
+    const legend = first(last!.rewards, (g) => g.type === 'meet');
+    /** The first quest gives `rewards`, all others nothing but the way to the legend. */
+    const giving = (rewards: Grant[], more: Grant[] = []) => ({
+      events: [
+        {
+          ...festival,
+          quests: festival.quests.map((q) => ({
+            ...q,
+            rewards: q.id === quest.id ? rewards : q === last ? [legend, ...more] : [],
+          })),
+        },
+      ],
+    });
     const most: Grant[] = [
       { type: 'buttons', amount },
       { type: 'thread', amount },
       { type: 'light', amount },
       { type: 'xp', amount },
       { type: 'item', id: treat, qty: items - 1 },
-      { type: 'item', id: seed, qty: 1 },
+      { type: 'item', id: itemWith('seed'), qty: 1 },
     ];
-    expect(errors(changed({ rewards: most }))).toEqual([]);
-    const message = `${at}gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
-    const more: Grant[] = [
+    // the looks of this festival are missing now, and the content check says so
+    const isAboutMuch = (text: string): boolean => text.includes('more than one person');
+    expect(errors(giving(most)).filter(isAboutMuch)).toEqual([]);
+    const message = `festival ${festival.id}: gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
+    const oneMore: Grant[] = [
       { type: 'buttons', amount: 1 },
       { type: 'thread', amount: 1 },
       { type: 'light', amount: 1 },
       { type: 'xp', amount: 1 },
       { type: 'item', id: treat, qty: 1 },
     ];
-    for (const grant of more) expect(errors(changed({ rewards: [...most, grant] })), grant.type).toEqual([message]);
+    for (const grant of oneMore) {
+      expect(errors(giving([...most, grant])).filter(isAboutMuch), grant.type).toEqual([message]);
+      // nor in another quest of the same festival
+      expect(errors(giving(most, [grant])).filter(isAboutMuch), grant.type).toEqual([message]);
+    }
   });
 
   it('belong to it, so that none of them fills the button card or counts for another one', () => {
@@ -202,6 +252,21 @@ describe('the quests of a festival', () => {
     expect(errors(changed({ tier: 'walk' }))).toEqual([message]);
     expect(errors(changed({ eventId: 'another-one' }))).toEqual([message]);
     expect(errors(changed({ eventId: undefined }))).toEqual([message]);
+  });
+});
+
+describe('an id', () => {
+  it('belongs to one festival, one offer and one piece of news', () => {
+    const [festival, offer] = [rawContent.events[0]!, rawContent.offers[0]!];
+    const news: Announcement = { id: 'hello', title: 'Hello!', body: 'A new page.', from: NOW, to: NOW + DAY };
+    expect(errors({ events: [festival, { ...festival }, festival] })).toEqual([
+      `festival ${festival.id}: exists twice`,
+    ]);
+    expect(errors({ offers: [offer, rawContent.offers[1]!, { ...offer }] })).toEqual([
+      `offer ${offer.id}: exists twice`,
+    ]);
+    expect(errors({ announcements: [news, { ...news, title: 'Bye!' }] })).toEqual(['announcement hello: exists twice']);
+    expect(errors({ announcements: [news, { ...news, id: 'bye' }] })).toEqual([]);
   });
 });
 

@@ -28,6 +28,7 @@ import {
 } from '../../ui/index.ts';
 import type { Arrival } from './arrival.ts';
 import { watchFor } from './arrival.ts';
+import { Password } from './Password.tsx';
 import type { Guest } from './pairing.ts';
 import { FAR, Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
 
@@ -35,6 +36,7 @@ import { FAR, Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './pa
 const LOOK_MS = 5_000;
 
 type Now =
+  | { at: 'password' }
   | { at: 'making' }
   | { at: 'code'; code: string; expiresAt: number }
   | { at: 'over' }
@@ -49,7 +51,7 @@ export interface CodePageProps {
 /** Both phones lie side by side: this one shows a code, and it says so when the other one has come in. */
 export function CodePage({ guest, back }: CodePageProps) {
   const t = useText();
-  const { now, again } = useCode(guest);
+  const { now, make, again } = useCode(guest);
   const { high } = useRoomFor();
   const name = guest === 'grownUp' ? null : t.nickname(guest.nickname);
   const failed = now.at === 'problem';
@@ -58,6 +60,7 @@ export function CodePage({ guest, back }: CodePageProps) {
   useUndisturbed(now.at === 'code' || now.at === 'here');
 
   if (now.at === 'here') return <Here who={now.who} back={back} />;
+  if (now.at === 'password') return <Password back={back} onTyped={make} />;
   return (
     <Leaf
       title={t('pairing.title')}
@@ -75,7 +78,7 @@ export function CodePage({ guest, back }: CodePageProps) {
           <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={again} testID="pairing-again" />
         </>
       ) : now.at === 'over' ? (
-        <Asleep onAgain={again} />
+        <Asleep text={name ? t('pairing.code.overText') : t('pairing.password.again')} onAgain={again} />
       ) : (
         <Shown {...(now.at === 'code' ? now : {})} />
       )}
@@ -85,9 +88,10 @@ export function CodePage({ guest, back }: CodePageProps) {
 }
 
 /** Makes one code, and looks who comes in with it. A page that has slept goes on with the code that it has. */
-function useCode(guest: Guest): { now: Now; again(): void } {
+function useCode(guest: Guest): { now: Now; make(password: string): Promise<void>; again(): void } {
   const inFront = useInFront();
-  const [now, setNow] = useState<Now>({ at: 'making' });
+  const first = guest === 'grownUp' ? 'password' : 'making';
+  const [now, setNow] = useState<Now>({ at: first });
   const [arrival] = useState<Arrival>(() =>
     watchFor(guest, {
       phones: () => services.net.call('GET /v1/sessions'),
@@ -99,30 +103,33 @@ function useCode(guest: Guest): { now: Now; again(): void } {
     feel.success();
     setNow({ at: 'here', who });
   }, []);
-  const making = useRef(false);
-  const make = useCallback(async (): Promise<void> => {
-    if (making.current) return;
-    making.current = true;
-    try {
+  /** Only a code for a grown-up needs the password. */
+  const make = useCallback(
+    async (password = ''): Promise<void> => {
       const came = await arrival.remember();
       if (came) return welcome(came);
       const { code, expiresAt } =
         guest === 'grownUp'
-          ? await services.net.call('POST /v1/family/invite')
+          ? await services.net.call('POST /v1/family/invite', { body: { password } })
           : await services.net.call('POST /v1/family/players/:id/pair-code', { params: { id: guest.playerId } });
       setNow({ at: 'code', code, expiresAt });
-    } catch (error) {
-      setNow({ at: 'problem', error });
-    } finally {
-      making.current = false;
-    }
-  }, [arrival, guest, welcome]);
+    },
+    [arrival, guest, welcome],
+  );
+  const making = useRef(false);
   const empty = now.at === 'making';
   useEffect(() => {
-    if (empty) void make();
+    if (!empty || making.current) return;
+    making.current = true;
+    make()
+      .catch((error: unknown) => setNow({ at: 'problem', error }))
+      .finally(() => {
+        making.current = false;
+      });
   }, [empty, make]);
 
-  const waits = now.at === 'code' || now.at === 'over';
+  // somebody may still come in with the code from before while this phone asks for the password
+  const waits = now.at === 'password' || now.at === 'code' || now.at === 'over';
   const until = now.at === 'code' ? now.expiresAt : null;
   useEffect(() => {
     if (!waits || !inFront) return;
@@ -150,7 +157,7 @@ function useCode(guest: Guest): { now: Now; again(): void } {
     };
   }, [waits, until, inFront, arrival, welcome]);
 
-  return { now, again: () => setNow({ at: 'making' }) };
+  return { now, make, again: () => setNow({ at: first }) };
 }
 
 /** The patch around the picture: air, and a sewn edge. */
@@ -186,7 +193,7 @@ function Shown({ code, expiresAt }: { code?: string; expiresAt?: number }) {
 const LINE = 24;
 
 /** Nobody was too slow. The picture has gone to sleep, and one touch wakes up another one. */
-function Asleep({ onAgain }: { onAgain(): void }) {
+function Asleep({ text, onAgain }: { text: string; onAgain(): void }) {
   const t = useText();
   const size = usePictureSize();
   return (
@@ -197,7 +204,7 @@ function Asleep({ onAgain }: { onAgain(): void }) {
           {t('pairing.code.over')}
         </Words>
         <Words align="center" color="soft">
-          {t('pairing.code.overText')}
+          {text}
         </Words>
       </View>
       <Button

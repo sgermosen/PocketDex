@@ -50,7 +50,7 @@ async function family(locale = 'en'): Promise<{ parent: Phone; kid: Phone }> {
   const parent = await reader({ locale });
   return { parent, kid: await world.kid(parent) };
 }
-const invitedBy = async (parent: Phone) => ({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+const invitedBy = async (parent: Phone) => ({ familyCode: await parent.invite() });
 const familyOf = async (who: Phone): Promise<string> => (await who.ok('GET /v1/me')).family.id;
 const playersOf = async (who: Phone) => (await who.ok('GET /v1/me')).family.members.map((m) => m.playerId);
 

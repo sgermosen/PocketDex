@@ -140,7 +140,7 @@ describe('cleaning up', () => {
   it('removes everything whose time is over', async () => {
     const parent = await world.parent();
     await world.phone().work();
-    await parent.ok('POST /v1/family/invite');
+    await parent.invite();
     await parent.play({ type: 'tick', activeMs: 0 });
     for (const table of ['challenges', 'nonces', 'pair_codes', 'command_ids'])
       expect(await count(table), table).toBeGreaterThan(0);

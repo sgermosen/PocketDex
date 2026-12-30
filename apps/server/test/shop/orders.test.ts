@@ -271,7 +271,7 @@ describe('an order whose payment sheet was closed', () => {
     expect(await cancel(await buyer(world), body.orderId)).toMatchObject(unknown);
     expect(await cancel(parent, randomUUID())).toMatchObject(unknown);
     expect(await statusOf(parent, body.orderId)).toBe('created');
-    const { code } = await parent.ok('POST /v1/family/invite');
+    const code = await parent.invite();
     expect(await cancel(await world.parent({ familyCode: code }), body.orderId)).toMatchObject(done);
     expect(await statusOf(parent, body.orderId)).toBe('expired');
   });

@@ -33,7 +33,7 @@ const complaints = (id: string) => world.log.filter((l) => l.includes('could not
 /** Two grown-ups with a phone each, and a child. */
 async function family() {
   const mum = await buyer(world);
-  const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+  const dad = await world.parent({ familyCode: await mum.invite() });
   await world.settled();
   await world.phone().ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', dad.email) } });
   const kid = await world.kid(mum);

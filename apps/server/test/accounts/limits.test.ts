@@ -75,12 +75,14 @@ describe('guessing', () => {
     expect(await pair(code)).toMatchObject({ status: 429, error: 'slowDown' });
   });
 
-  it('of the own password before a deletion stops as well', async () => {
+  it('of the own password before a deletion or an invitation stops as well, and both count together', async () => {
     const parent = await world.parent();
     const leave = (password: string) => parent.call('DELETE /v1/account', { body: { password } });
+    const invite = (password: string) => parent.call('POST /v1/family/invite', { body: { password } });
     for (let i = 0; i < 6; i++)
-      expect(await leave(`guess number ${i}`)).toMatchObject({ status: 401, error: 'credentials' });
-    expect(await leave(parent.password)).toMatchObject({ status: 429 });
+      expect(await (i % 2 ? leave : invite)(`guess number ${i}`)).toMatchObject({ status: 401, error: 'credentials' });
+    for (const way of [leave, invite])
+      expect(await way(parent.password)).toMatchObject({ status: 429, error: 'slowDown' });
   });
 });
 

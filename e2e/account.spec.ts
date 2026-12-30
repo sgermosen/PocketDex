@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
-import { addKid, inRealTime, joinAsGrownUp, pair, signUp } from './support/family.ts';
+import { addKid, inRealTime, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
@@ -626,10 +626,7 @@ test('a guest deletes the game on this phone', async ({ game }) => {
 test('a second grown-up takes a chair with a code', async ({ game: mum, anotherPhone }) => {
   await mum.open();
   await signUp(mum);
-  const { code } = await mum.do((g) => {
-    g.parent(true);
-    return g.services.net.call('POST /v1/family/invite');
-  });
+  const code = await invite(mum);
   const dad = await anotherPhone();
   await inRealTime(dad);
   await dad.do((g, word) => {

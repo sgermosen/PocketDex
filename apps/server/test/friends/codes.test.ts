@@ -303,7 +303,7 @@ describe('a grown-up without a confirmed address', () => {
       expect(await seenBy(stranger, friend)).toBe('incoming');
       expect(await accept(stranger, friend)).toMatchObject({ status: 403, error: 'emailUnverified' });
 
-      const partner = await strict.parent({ familyCode: (await friend.ok('POST /v1/family/invite')).code });
+      const partner = await strict.parent({ familyCode: await friend.invite() });
       const other = await strict.parent();
       await ask(kid, other);
       const [question] = await partner.ok('GET /v1/approvals');
