@@ -73,8 +73,8 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
   const t = useText();
   useAloud(says ?? t('together.door.ask'));
   const { height, fontScale } = useWindowDimensions();
-  // the table is nice to look at. On a low phone, or with large letters, the two ways need its room
-  const roomy = height / Math.max(1, fontScale) >= LOW;
+  // the table is nice to look at. On a low phone, with large letters or beside a sleeping postman the rest needs its room
+  const roomy = !shut && height / Math.max(1, fontScale) >= LOW;
   return (
     <Page
       title={t('together.title')}

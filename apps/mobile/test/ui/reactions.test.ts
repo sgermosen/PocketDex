@@ -70,6 +70,17 @@ describe('answers to what happens in the game', () => {
     ]);
   });
 
+  it('nobody says good night when the moon covers the sun', () => {
+    const covered = [{ type: 'sleepy', reason: 'eclipse' }] as GameEvent[];
+    // there Wick says it
+    expect(answerTo(covered, scene('globe')).notes).toEqual([]);
+    expect(answerTo(covered, scene('encounter')).notes).toEqual([
+      expect.objectContaining({ text: createTranslator('en')('common.error.eclipse'), icon: 'eclipse-glasses' }),
+    ]);
+    const evening = [{ type: 'sleepy', reason: 'minutes' }] as GameEvent[];
+    expect(answerTo(evening, scene('globe')).notes).toHaveLength(1);
+  });
+
   it('a note does not repeat what the screen already shows', () => {
     const up = [{ type: 'creature.level', uid: 'c1', level: 4 }] as GameEvent[];
     expect(answerTo(up, scene('globe')).notes).toHaveLength(1);

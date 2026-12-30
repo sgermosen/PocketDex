@@ -6,7 +6,7 @@ import type { SessionStore } from '../../contracts/state.ts';
 import type { OnItsWay } from '../../state/payments.ts';
 
 type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'createdAt'> & {
-  /** Somebody still has to agree. The server has forgotten the order after an hour, this phone has not. */
+  /** Somebody still has to agree. For the server the order is over after an hour, but its price counts as long as here. */
   waits?: boolean;
 };
 
@@ -27,19 +27,22 @@ const isWaiting = (order: Order, now: number): boolean => order.waits === true |
 const counts = (order: Order, now: number): boolean =>
   order.status === 'paid' || order.status === 'granted' || isOpen(order, now);
 
+/** For the limit of the month, also what waits for cash or for the yes of somebody else. The server does the same. */
+const mayCost = (order: Order, now: number): boolean => order.waits === true || counts(order, now);
+
 const monthOf = (at: number): string => new Date(at).toISOString().slice(0, 7);
 const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
 
 /** In our cents. A month begins at its first midnight in UTC, like on the server. */
 export const spentThisMonth = (orders: readonly Order[], now: number): number =>
   orders
-    .filter((order) => counts(order, now) && monthOf(order.createdAt) === monthOf(now))
+    .filter((order) => mayCost(order, now) && monthOf(order.createdAt) === monthOf(now))
     .reduce((sum, { price }) => sum + (price.currency === 'real' ? price.cents : 0), 0);
 export const left = (cap: number, spent: number): number => Math.max(0, cap - spent);
 /** Does it fit into the limit? An order for the very same thing that nobody has paid yet makes room: the server puts the new one in its place. */
 export function fits(offer: OfferDef, playerId: string, orders: readonly Order[], cap: number, now: number): boolean {
   const others = orders.filter(
-    (one) => !(one.status === 'created' && one.offerId === offer.id && one.forPlayerId === playerId),
+    (one) => !(one.status === 'created' && !one.waits && one.offerId === offer.id && one.forPlayerId === playerId),
   );
   return offer.price.currency === 'real' && offer.price.cents <= left(cap, spentThisMonth(others, now));
 }

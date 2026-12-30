@@ -361,9 +361,20 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       scene={scene}
       title={t('photo.title')}
       onBack={nav.back}
+      action={
+        room.open ? (
+          <IconButton
+            icon="sign-close"
+            label={t('ar.button.leave')}
+            feeling="close"
+            onPress={room.leave}
+            testID="photo-leave-room"
+          />
+        ) : null
+      }
       under={
         room.open ? (
-          <RoomSigns room={room} />
+          <RoomSigns room={room} small />
         ) : room.can ? (
           <Segmented
             label={t('photo.where')}

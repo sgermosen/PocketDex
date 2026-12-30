@@ -81,3 +81,6 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 ## Where it stands
 **In work** (page 2026-12-30-a). Written: the globe on the table (`stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, `SNOW`), its door on the globe (`features/globe`: `useWhyNot`, `Side`, `GlobeScreen`), the detail `room/tabletop` of the gallery.
 **The very next step:** look at its pictures (`npm run e2e -- room -g "kitchen table"`), then the door in the photo, then the one in the encounter, then the rest of step 8.
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules), because `features/photo/PhotoScreen.tsx` is in your hands: `speciesById.get(...)!` (around lines 198 and 210) throws for a friend whom this version of the app does not know, and that will happen: the server gets a new festival, the phone of a sister has not
+been updated, and a friend from there stands in her garden. Leave out friends with `!speciesById.has(speciesId)`, with a test that is red without it.

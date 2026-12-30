@@ -176,6 +176,8 @@ export interface ApiRoutes {
   'POST /v1/shop/orders': { body: CreateOrderRequest; reply: CreateOrderResponse };
   /** The payment sheet was closed: the limit of the month is free again. Never while the store still decides. */
   'DELETE /v1/shop/orders/:id': { reply: Ok };
+  /** The store has the order, and somebody still has to agree or to pay in cash. It counts for the limit for three days. */
+  'POST /v1/shop/orders/:id/waits': { reply: Ok };
   'POST /v1/shop/orders/:id/confirm': {
     body: ConfirmOrderRequest;
     reply: { order: OrderInfo; player?: PlayerResponse };

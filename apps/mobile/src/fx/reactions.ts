@@ -101,7 +101,11 @@ export const REACTIONS: Table = {
     sound: 'wind-chime',
     ...unless(s, 'bag', { text: s.t('shell.note.chime'), icon: 'wind-chime', key: 'chime' }),
   }),
-  sleepy: (_, s) => ({ note: { text: s.t('shell.note.sleepy'), icon: 'moon', key: 'sun' } }),
+  // it is the middle of the day then, and on the globe Wick says it himself
+  sleepy: ({ reason }, s) =>
+    reason === 'eclipse'
+      ? unless(s, 'globe', { text: s.t('common.error.eclipse'), icon: 'eclipse-glasses', key: 'sun' })
+      : { note: { text: s.t('shell.note.sleepy'), icon: 'moon', key: 'sun' } },
 
   // ---------------------------------------------------------------- goods
   wallet: ({ currency, amount }) => {

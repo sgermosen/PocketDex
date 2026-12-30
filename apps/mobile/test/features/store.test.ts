@@ -102,8 +102,9 @@ describe('on its way', () => {
     const [seen] = withNews([asking({ status: 'expired', createdAt: NOON - 2 * DAY })], { cash: 'pending' });
     expect(latest([seen!], NOON).map(({ id, status }) => [id, status])).toEqual([['cash', 'created']]);
     expect(onItsWay(BEE, 'leo', [seen!], NOON)).toBe(true);
-    // but it takes nothing away from the limit any more, like on the server
-    expect(spentThisMonth([seen!], NOON)).toBe(0);
+    // it may still cost money, so it counts for the limit, like on the server
+    expect(spentThisMonth([seen!], NOON)).toBe(299);
+    expect(fits(BEE, 'leo', [seen!], 597, NOON)).toBe(false);
   });
 
   it('is there already when it was paid and only the receipt is missing: nobody pays twice', () => {

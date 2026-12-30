@@ -87,3 +87,6 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 
 ## Where it stands
 Just started.
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules): commands that are older than seven days count now when they cannot have been played before (`services/guard.ts`, a holiday without network). So `player_days` may change later than eight days afterwards, and `metrics_days` is rewritten only for tomorrow to eight days ago.
+Let whoever writes an old day say which days have changed, or let the job look at a month once a day.

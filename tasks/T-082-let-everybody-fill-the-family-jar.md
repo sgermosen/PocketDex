@@ -86,6 +86,98 @@ today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that
 **Seen from outside (2026-12-30-a, 06:38 UTC):** `cli.test.ts`, *the demo family (840 minutes from UTC)*, was red on GitHub by chance, one time in about forty. Nothing of yours is wrong, and nobody loses a reward: the news of the others came while the next one was
 already playing, so the server had opened the full jar for him on Monday, and his phone asked for it once more (`notFound`). `seed-demo.ts` waits for the news now (`background.idle()`): 0 of 198, before 1 of 5, 1 of 78, 3 of 400.
 
+**Seen from outside** (2026-12-30-a, 08:01 UTC, review of the purchases), because `services/import.ts` is in your hands: **a grown-up who has bought something for a child before the child brings its own phone loses it for the child.** `adopt()` takes the bag, the wardrobe and the days of the Keeper Pass of the guest, and what lay in the account is gone.
+It has to be in before anybody can buy. Tried here on both databases, with a test that is red without it: please put this in while you are there, and tell us, or say that we may. It fits on the file of 07:45 UTC (`git apply`):
+
+```diff
+--- a/apps/server/src/services/import.ts
++++ b/apps/server/src/services/import.ts
+@@ -3,8 +3,8 @@
+  * played yet. The save was written by a phone that nobody checked, so adoptGuest() in the rules keeps only what can
+  * exist and cuts everything to BALANCE.guestLimits.
+  */
+-import type { ImportRequest, PlayerResponse, PlayerState } from '@game/core';
+-import { adoptGuest, BALANCE, DAY, SCHEMA_VERSION } from '@game/core';
++import type { GameContent, ImportRequest, PlayerResponse, PlayerState } from '@game/core';
++import { adoptGuest, BALANCE, DAY, FREE_RIDE_FLAG, SCHEMA_VERSION } from '@game/core';
+ import { z } from 'zod';
+ import { refuse } from '../http/errors.ts';
+ import type { Base } from './base.ts';
+@@ -49,7 +49,8 @@
+         [row.familyId],
+       );
+       const { quests: before } = row.state;
+-      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now));
++      const { content } = this.live;
++      const next = adopt(save, row, withPresents(row.state, adoptGuest(save, row.id, content, now), content));
+       row.booking.replace(row.state, next, 'import');
+       row.days.record(row.state, next, []);
+       row.state = next;
+@@ -80,6 +81,20 @@
+ 
+ const hasPlayed = (s: PlayerState): boolean => s.stats.meters > 0 || Object.keys(s.creatures).length > 0;
+ 
++/**
++ * Nobody has played here yet, so whatever is there was bought or given, and it stays: a grown-up can buy for a child that
++ * has no phone yet. Only the free ride of the week does not, because the guest has had its own.
++ */
++function withPresents(old: PlayerState, taken: PlayerState, content: GameContent): PlayerState {
++  const bag = { ...taken.bag };
++  for (const [id, qty] of Object.entries(old.bag)) {
++    const free = old.flags[FREE_RIDE_FLAG] && content.itemById.get(id)?.effect.type === 'ride' ? 1 : 0;
++    if (qty > free) bag[id] = (bag[id] ?? 0) + qty - free;
++  }
++  const owned = [...new Set([...taken.wardrobe.owned, ...old.wardrobe.owned])];
++  return { ...taken, bag, passDays: old.passDays, wardrobe: { ...taken.wardrobe, owned } };
++}
++
+ /** What the account already knows better than the phone: who this is, and what the grown-up has decided. */
+ function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: PlayerState): PlayerState {
+   const { purchases, monthlyCapCents } = old.safety;
+--- a/apps/server/test/play/import.test.ts
++++ b/apps/server/test/play/import.test.ts
+@@ -4,6 +4,7 @@
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+ import { Play } from '../../../../packages/core/test/support/play.ts';
+ import { compareLedger } from '../../src/services/ledger.ts';
++import { buy, buyer, outfit, pack, pass, sellShortcuts } from '../shop/support.ts';
+ import type { Phone } from '../support/phone.ts';
+ import type { World } from '../support/world.ts';
+ import { startWorld } from '../support/world.ts';
+@@ -71,6 +72,25 @@
+     expect(results.every((r) => r.ok)).toBe(true);
+   });
+ 
++  it('keeps what a grown-up has bought before the child came along with its phone', async () => {
++    await sellShortcuts(world, true);
++    const parent = await buyer(world);
++    const kid = await world.kid(parent);
++    const offers = [outfit(world), pass(world), pack(world)];
++    for (const { id } of offers) expect((await buy(world, parent, id, kid.id)).answer.status).toBe(200);
++    const p = guest();
++    const { body } = await bring(kid, copy(p.state));
++    for (const x of offers.flatMap((o) => o.grants)) {
++      if (x.type === 'pass') expect(body.state.passDays).toBe(x.days);
++      if (x.type === 'cosmetic') expect(body.state.wardrobe.owned).toContain(x.id);
++      // the free ride of the week does not come twice
++      if (x.type === 'item') expect(body.state.bag[x.id], x.id).toBe((p.state.bag[x.id] ?? 0) + x.qty);
++    }
++    expect(Object.keys(body.state.creatures)).toHaveLength(Object.keys(p.state.creatures).length);
++    expect(await compareLedger(world.db, kid.id, body.state)).toEqual([]);
++    await sellShortcuts(world, false);
++  });
++
+   it('has room for everybody whom a guest has met in three years', async () => {
+     const save = copy(guest().state);
+     const [friend] = Object.values(save.creatures);
+```
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules), two small things in your files:
+1. `services/import.ts`, *written by a newer version of the app*: that means *not yet*, and the app takes `importRefused` for *never*. An answer that is not in the app's `NO_IMPORT` (`state/game/replies.ts`), for example 503, lets it try again. The game itself is no longer lost, the phone keeps it since today
+2. `packages/core/src/rules/family-quest.ts`: `familyQuest` is `pool[number % pool.length]`, so after a new family quest an older app shows another one than the server. Send the id together with the number
+
+**Taken over by the page 2026-12-29-a at 08:14 UTC**, now that this task is finished: all three are being put in.
+
 ## Where it stands
 Built on 30 December 2026, 02:22 to 05:45 UTC, then attacked and repaired until 08:10 UTC by somebody who had not built it.
 

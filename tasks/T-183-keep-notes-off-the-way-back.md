@@ -36,11 +36,12 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - over a sheet: in the middle; too high for the room above the way back = smaller letters; still too high (three lines, large letters, a keyboard) = it begins right of the way back
 - over the 3D picture on a phone below 700 points: small letters, and the side of the thumb stays free (the note had covered the bag as well), mirrored for left-handed people
 - **why the campfire was covered**: the note already stood below the bar, but it flew over the button when it came and when it went. Now it takes a small step up from below, and on its way out it no longer catches touches
-- tests: `ui/notes`; `shell` "a long note over a full bag" (four tests: letters 1 and 2, both languages; the way back is touched while the note is there); `globe` "the evening comes" watches the note picture by picture from the first to the last
+- tests: `ui/notes`; `shell` "a long note over a full bag" (four tests: letters 1 and 2, both languages; a finger on the way back finds it while the note lies there); `globe` "the evening comes" watches the note picture by picture from the first to the last
 
 **What is missing, outside of these files.** When the phone was away and dusk and sunset are told in the same moment, the note "The sun is getting low" lies for four seconds on the words of Wick that say the same. The answer to `outing.sunset` in
 `fx/reactions.ts` should send away the note with the key `sun`; T-053 has that file.
 
-Every test of `shell` and `globe` has been green in the browser. `npm run check` as a whole has not been run here, only `ui/notes`, `ui/words`, `threads`, types, biome and the backlog.
+**What was run.** All 17 tests of `shell` here; all of `globe` on a machine of GitHub; the five that this task has changed there once more in their last version, all green. In the run on GitHub two tests of `shell` that belong to T-267 and T-268 were red
+("the second touch of a quick finger", "words that a browser writes"), here they are green. `npm run check` as a whole has not been run, only `ui/notes`, `ui/words`, `threads`, types, biome and the backlog.
 
 **Look at first:** `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.
