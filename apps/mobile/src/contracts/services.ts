@@ -129,6 +129,7 @@ export interface NotificationService {
 
 /** Keychain / Keystore. For session secrets and the placed globe. Excluded from backups. */
 export interface SecureStorage {
+  /** null = there is nothing. Rejects when the phone does not give out its key at the moment: that is not the same. */
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
   remove(key: string): Promise<void>;

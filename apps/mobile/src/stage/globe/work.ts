@@ -95,7 +95,10 @@ export function createMapWork({ write, discard, now }: WorkTools) {
   let shelf: Site[] = [];
   let site: Site | null = null;
 
-  /** The streets around a home do not stay on this phone when the globe has gone from there. */
+  /**
+   * The streets around a home do not stay on this phone when the globe has gone from there. The copies of the 3D engine
+   * follow when the app leaves the front (services/phone/leftovers.ts).
+   */
   function tidy(): void {
     discard(
       'map-*',
