@@ -27,6 +27,8 @@ export function Login({ back, again, onRegister }: LoginProps) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'login' | 'forgot' | null>(null);
   const [problem, setProblem] = useState<Problem>(null);
+  /** Stays while they try again: whoever has a typing error loses nothing by it, and whoever has none finds the way on. */
+  const [refusedOnce, setRefusedOnce] = useState(false);
   const second = useRef<TextFieldHandle>(null);
   const replaces = hasFriends && !again;
   const words = problem && (typeof problem.say === 'string' ? t(problem.say) : problemText(t, problem.say.error));
@@ -56,6 +58,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
       if (error instanceof NetError && error.code === 'suspended') return;
       const wrong = error instanceof NetError && error.code === 'credentials';
       setProblem({ at: wrong ? 'password' : 'page', say: { error } });
+      if (wrong) setRefusedOnce(true);
       // brings the empty field with the reason into view
       if (wrong) second.current?.focus();
     } finally {
@@ -145,6 +148,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
           onSubmit={() => void login()}
         />
       </Paper>
+      {again && refusedOnce ? <Note icon="sign-info" text={t('account.login.forgotten')} important /> : null}
       <Button
         label={t('account.login.forgot')}
         icon="sign-mail"

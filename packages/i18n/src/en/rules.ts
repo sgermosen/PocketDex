@@ -12,6 +12,20 @@ export const rules = {
   on: 'On',
   off: 'Off',
 
+  /** First on the page, because the usual rules follow from it. Only the three ages of children are offered. */
+  age: {
+    title: 'Age group',
+    text: 'The usual rules and the walking goals follow from it.',
+    /** The phone of a guest who plays as a grown-up. */
+    adult: 'A grown-up plays on this phone. Is it a child? Then choose the age here.',
+    ask: 'Change the age group?',
+    askText:
+      'The rules and the walking goals follow the new age. What you have set yourself stays when it is stricter.',
+    /** There is no way back on this page: a child could take it as well. */
+    askChild:
+      'From then on a child plays on this phone, with the rules of this age. Only a family account makes it the phone of a grown-up again.',
+    yes: 'Change it',
+  },
   time: {
     title: 'Time',
     day: 'Time for one day',

@@ -72,6 +72,8 @@ export const home = {
     weak: 'I cannot see the sky well.',
     /** Said once, twenty minutes before the real sunset. Never a time. */
     dusk: 'Soon it gets dark. Shall we walk home?',
+    /** The account does not know this phone any more, and the days that it had from there are used up. Never why, and nobody did it. */
+    thread: 'The thread to your family has come off. A grown-up can tie it on again.',
   },
   sunset: {
     home: 'Time to walk home. The light comes with us.',

@@ -1,5 +1,5 @@
 /** What matters at this moment of a walk. Pure. */
-import type { Outing, QuestState } from '@game/core';
+import type { Outing, PlayerState, QuestState } from '@game/core';
 import { BALANCE, MINUTE, questDone } from '@game/core';
 import type { WorldStore } from '../../contracts/state.ts';
 import type { Dusk } from '../../state/dusk.ts';
@@ -8,19 +8,25 @@ export type Moment = 'asleep' | 'walking' | 'sunset';
 export const momentOf = (outing: Pick<Outing, 'sunset'> | null): Moment =>
   outing ? (outing.sunset ? 'sunset' : 'walking') : 'asleep';
 
-export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk';
+export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk' | 'thread';
 /** Only the one thing that has to be said first. Whoever rides a bicycle does not need to know about satellites. */
 export function troubleOf({
   tooFast,
   sensors,
   outside,
   dusk,
-}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & { dusk: boolean }): Trouble | null {
+  cutOff = false,
+}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & { dusk: boolean; cutOff?: boolean }): Trouble | null {
   if (tooFast) return 'tooFast';
   if (sensors === 'denied' || sensors === 'asking' || sensors === 'noMap' || sensors === 'weak') return sensors;
   if (outside) return 'outside';
-  return dusk ? 'dusk' : null;
+  if (dusk) return 'dusk';
+  return cutOff ? 'thread' : null;
 }
+
+/** The account does not know this phone any more, and it has never said who comes today: nobody will, until somebody ties the thread again. */
+export const isCutOff = (expired: boolean, seeds: PlayerState['seeds'], today: string): boolean =>
+  expired && seeds[today] === undefined;
 
 /** What is known about the evening of one walk. */
 export interface DuskWatch {

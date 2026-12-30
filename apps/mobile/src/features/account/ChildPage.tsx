@@ -7,8 +7,14 @@ import { phonesOf } from './account.ts';
 import { PhoneRow, usePhones } from './Phones.tsx';
 import { Leaf } from './parts.tsx';
 
-/** One child: its phones, its rules, and its way out of our books. */
-export function ChildPage({ kid, back, onDelete }: { kid: MemberInfo; back(): void; onDelete(): void }) {
+export interface ChildPageProps {
+  kid: MemberInfo;
+  back(): void;
+  onFigure(): void;
+  onDelete(): void;
+}
+/** One child: its name and figure, its phones, its rules, and its way out of our books. */
+export function ChildPage({ kid, back, onFigure, onDelete }: ChildPageProps) {
   const t = useText();
   const paused = useSession((s) => s.problem === 'suspended');
   const phones = usePhones();
@@ -27,6 +33,15 @@ export function ChildPage({ kid, back, onDelete }: { kid: MemberInfo; back(): vo
       text={t(`common.ageBand.${kid.ageBand}`)}
     >
       <Rows>
+        {paused ? null : (
+          <Row
+            icon="keeper"
+            title={t('account.child.figure')}
+            text={t('account.child.figureText')}
+            onPress={onFigure}
+            testID="account-child-figure"
+          />
+        )}
         {own.map((phone) => (
           <PhoneRow key={phone.id} phone={phone} member={kid} onGone={phones.again} />
         ))}

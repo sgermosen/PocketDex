@@ -1,5 +1,5 @@
 import type { GameErrorCode, Grant } from '@game/core';
-import { BALANCE, isFree } from '@game/core';
+import { BALANCE, dayKey, isFree } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -8,13 +8,14 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import type { StageTap } from '../../contracts/stage.ts';
 import { SunsetWash } from '../../fx/index.ts';
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
 import { OnStage, useStageApi } from '../../stage/index.ts';
-import { useGame, useWorld } from '../../state/index.ts';
+import { useGame, useSession, useWorld } from '../../state/index.ts';
 import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { aroundOf, focusOf, wander } from './around.ts';
 import { Asleep, Sunset } from './Edges.tsx';
-import { duskOf, momentOf, troubleOf } from './now.ts';
+import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
 import { Side } from './Side.tsx';
@@ -72,7 +73,9 @@ export function GlobeScreen() {
   const { creature, well } = around;
   const focus = focusOf(around, chosen);
   const evening = useDuskNote(outing, mode);
-  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside, dusk: evening.waits });
+  const expired = useSession((s) => s.problem === 'expired');
+  const cutOff = isCutOff(expired, player.seeds, dayKey({ now: services.clock.now(), tz: services.clock.tz() }));
+  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside, dusk: evening.waits, cutOff });
   // the time runs only while people see it, not behind another screen or a more important word
   const saysDusk = inFront && moment === 'walking' && trouble === 'dusk';
   const { said: duskSaid } = evening;
@@ -234,7 +237,11 @@ export function GlobeScreen() {
             <>
               <OutingRibbon outing={outing} live={mode === 'gps' && sensors === 'ok'} onHome={goHome} />
               {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
-                <TroubleNote trouble={trouble} mode={mode} />
+                <TroubleNote
+                  trouble={trouble}
+                  mode={mode}
+                  {...(trouble === 'thread' ? { onPress: () => nav.reset('family') } : {})}
+                />
               ) : trail && waiting ? (
                 <Card look="felt" round={18} style={styles.trail}>
                   <Portrait species={waiting} size={36} bare />
@@ -244,6 +251,9 @@ export function GlobeScreen() {
                 </Card>
               ) : null}
             </>
+          ) : cutOff ? (
+            // before they put on their shoes: nobody would be out there
+            <TroubleNote trouble="thread" mode={mode} onPress={() => nav.reset('family')} />
           ) : null
         }
         side={trouble === 'tooFast' ? null : <Side moment={moment} way={WAY_ICONS[mode]} />}

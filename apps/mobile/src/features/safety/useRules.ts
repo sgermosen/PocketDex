@@ -11,6 +11,7 @@ import { useLoaded } from '../../state/use-loaded.ts';
 import { feel, problemText, toast } from '../../ui/index.ts';
 import type { Patch, RuleBook } from './rule-book.ts';
 import { createLane, createRuleBook, wishedCap, withWishes } from './rule-book.ts';
+import type { KidBand } from './rules.ts';
 
 /** For the whole app: also a page that was closed and opened again waits until its last change has arrived. */
 const lane = createLane();
@@ -64,6 +65,8 @@ export interface Rules {
   askedCap: number | null;
   /** Shows the new value at once. Refused: a note says why, and the old one is back. */
   change(patch: Patch): void;
+  /** Another age of this child. The rules of that age come back with the answer. */
+  changeAge(ageBand: KidBand): Promise<void>;
   again(): void;
 }
 
@@ -99,11 +102,24 @@ export function useRules(playerId: string | null): Rules {
         const answer = useGame.getState().run({ type: 'safety.update', patch }, { parent: true });
         if (!answer.ok) refused(answer);
       },
+      async changeAge(ageBand) {
+        const answer = useGame.getState().run({ type: 'profile.update', patch: { ageBand } }, { parent: true });
+        if (!answer.ok) refused(answer);
+      },
       again,
     };
   // the phone of a child knows its own rules, with a connection or without
   if (role === 'kid' && own)
-    return { rules: value ?? mine, state: 'ready', error: null, saving: false, askedCap: null, change() {}, again };
+    return {
+      rules: value ?? mine,
+      state: 'ready',
+      error: null,
+      saving: false,
+      askedCap: null,
+      change() {},
+      changeAge: async () => {},
+      again,
+    };
   // deleted on another phone a moment ago
   const gone = state === 'ready' && value === null;
   return {
@@ -113,6 +129,19 @@ export function useRules(playerId: string | null): Rules {
     saving: waiting.length > 0,
     askedCap: wishedCap(waiting),
     change: (patch) => void change(patch),
+    async changeAge(ageBand) {
+      try {
+        // behind the changes that are on their way: the rules of the new age count on top of them
+        await lane(() => services.net.call('PATCH /v1/family/players/:id', { params: { id }, body: { ageBand } }));
+      } catch (error) {
+        return refused(error);
+      }
+      again();
+      await useSession
+        .getState()
+        .refresh()
+        .catch(() => undefined);
+    },
     again,
   };
 }

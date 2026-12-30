@@ -12,6 +12,9 @@ const DAY_MINUTES = 24 * 60;
 /** Small legs, with a stop at every snail. */
 const METRES_A_MINUTE = 50;
 
+export type KidBand = Exclude<AgeBand, 'adult'>;
+/** What this page offers. Nobody becomes a grown-up by it: that would take every rule away, and children find the page as well. */
+export const CHILD_AGES: readonly KidBand[] = ['little', 'kid', 'tween'];
 export const isChild = (ageBand: AgeBand): boolean => KID_BANDS.includes(ageBand);
 
 const range = (from: number, to: number, step: number): number[] =>

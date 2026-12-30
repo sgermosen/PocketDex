@@ -24,11 +24,12 @@ import { ChildPage } from './ChildPage.tsx';
 import { FamilyName } from './FamilyName.tsx';
 import { Leave } from './Leave.tsx';
 import { signOut } from './leaving.ts';
+import { NameAndFigure } from './NameAndFigure.tsx';
 import { PhoneRow, usePhones } from './Phones.tsx';
 import { Leaf, Note } from './parts.tsx';
 
 /** A page inside of this one. Ids, not people: whoever is deleted on another phone is gone here as well. */
-type Inside = { page: 'child' | 'leave'; kid?: string } | null;
+type Inside = { page: 'child' | 'figure' | 'leave'; kid?: string } | null;
 
 /** For grown-ups: the family, its phones, what we know, and the way out. Everything that leaves is two touches away. */
 export function Manage({ back, onLetter }: { back: (() => void) | null; onLetter(): void }) {
@@ -42,11 +43,14 @@ export function Manage({ back, onLetter }: { back: (() => void) | null; onLetter
         onGone={() => setInside(null)}
       />
     );
+  if (inside?.page === 'figure' && member)
+    return <NameAndFigure kid={member} back={() => setInside({ page: 'child', kid: member.playerId })} />;
   if (inside?.page === 'child' && member)
     return (
       <ChildPage
         kid={member}
         back={() => setInside(null)}
+        onFigure={() => setInside({ page: 'figure', kid: member.playerId })}
         onDelete={() => setInside({ page: 'leave', kid: member.playerId })}
       />
     );

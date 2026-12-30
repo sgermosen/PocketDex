@@ -100,6 +100,9 @@ export const account = {
     keepButton: 'Make a new account',
     /** The session is over: nothing was lost. */
     sameAddress: 'Use the same address as before, and everything comes back.',
+    /** Below a refusal then. The server never says whether it knows an address, so this is said to everybody. */
+    forgotten:
+      'If nobody has opened the link in our letter, we have forgotten the address, as the letter said. Play on without the account, or make a new one: the game on this phone comes along.',
     go: 'Sign in',
     forgot: 'New password',
     forgotFirst: 'Write your address here first. Then we know where the letter has to go.',
@@ -151,7 +154,10 @@ export const account = {
   },
   child: {
     rules: 'Rules',
-    rulesText: 'Minutes, quiet hours, friends and trades.',
+    rulesText: 'Age, minutes, quiet hours, friends and trades.',
+    figure: 'Name and figure',
+    figureText: 'Another name, other hair or another favourite colour.',
+    figureDone: 'Done! {name} sees it on the own phone, too.',
     code: 'Show a code',
     codeText: 'Brings one more phone of {name} to the table.',
     deleteText: 'Everything about {name}, at once.',
@@ -208,6 +214,13 @@ export const account = {
     kid: 'A new code of your grown-up brings it back to the table.',
     signIn: 'Sign in again',
     join: 'Read a new code',
+    /** The other way: quiet, and it never says who has ended what. The phone does not know it. */
+    playOn: 'Play on without the account',
+    playOnAsk: 'Play on without the account?',
+    playOnText:
+      'Everything on this phone stays. It no longer belongs to the family table. If you connect it again later, the game of the account counts.',
+    playOnYes: 'Play on',
+    playOnDone: 'Here you go on, with everybody who is here.',
   },
   /** The account has played before, so the game of this phone stayed outside. */
   refused: { title: 'Two games met', yes: 'Understood' },
