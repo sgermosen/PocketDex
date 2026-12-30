@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: art
-status: taken
-since: 2026-12-29 23:48
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/content/looks/creatures/dramatree.json (new), packages/content/looks/creatures/blankespeare.json (new), packages/content/looks/creatures/flopera.json (new), packages/content/looks/creatures/potatatam.json (new), packages/content/looks/creatures/tantadrum.json (new), packages/content/looks/creatures/rumpustra.json (new), packages/content/looks/creatures/rerollo.json (new), packages/content/looks/creatures/paragraffe.json (new), packages/content/looks/creatures/boardquake.json (new), packages/content/looks/creatures/mopolka.json (new), packages/content/looks/creatures/discolander.json (new), packages/content/looks/creatures/tiptoegether.json (new), packages/content/looks/creatures/hairoke.json (new), packages/content/looks/creatures/fantenor.json (new), packages/content/looks/creatures/microphoenix.json (new), packages/content/looks/creatures/tiglitter.json (new), packages/content/looks/creatures/carouselle.json (new), packages/content/looks/creatures/encora.json (new), packages/content/looks/creatures/puffollow.json (new), packages/content/looks/creatures/smellover.json (new), packages/content/looks/creatures/lamppostpone.json (new), packages/content/looks/creatures/solstilts.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=dramatree,blankespeare,flopera,potatatam,tantadrum,rumpustra,rerollo,paragraffe,boardquake,mopolka,discolander,tiptoegether,hairoke,fantenor,microphoenix,tiglitter,carouselle,encora,puffollow,smellover,lamppostpone,solstilts
