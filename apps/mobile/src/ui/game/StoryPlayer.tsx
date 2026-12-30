@@ -1,6 +1,6 @@
 import type { StoryBeat } from '@game/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -22,9 +22,10 @@ import { SPACE } from '../theme/tokens.ts';
 import { hush, say } from '../voice.ts';
 import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
+import type { ReadOnHandle } from './ReadOn.tsx';
+import { ReadOn } from './ReadOn.tsx';
 import { revealed } from './reveal.ts';
 import { SpeechBubble } from './SpeechBubble.tsx';
-import { useReadOn } from './use-read-on.ts';
 
 export interface StoryPlayerProps {
   beats: readonly StoryBeat[];
@@ -60,7 +61,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const complete = shown >= text.length;
   const speaker = beat?.speaker ?? 'narrator';
 
-  const { view, watch, readOn } = useReadOn();
+  const words = useRef<ReadOnHandle>(null);
 
   const stop = useRef<(() => void) | null>(null);
   const read = useCallback(() => {
@@ -109,7 +110,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
       return;
     }
     feel.page();
-    if (readOn(!calm)) return;
+    if (words.current?.readOn()) return;
     hush();
     setSpeaking(false);
     if (index + 1 < beats.length) setIndex(index + 1);
@@ -141,7 +142,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
         </Animated.View>
         <Pressable style={styles.shrinks} onPress={forward} accessible={false}>
           <SpeechBubble name={name} tint={tint} side={side} style={styles.shrinks}>
-            <ScrollView key={index} ref={view} {...watch} style={styles.words} alwaysBounceVertical={false}>
+            <ReadOn key={index} ref={words}>
               <Words
                 kind="story"
                 style={styles.text}
@@ -153,7 +154,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
                   {text.slice(shown)}
                 </Words>
               </Words>
-            </ScrollView>
+            </ReadOn>
             <View style={styles.foot}>
               <IconButton
                 icon="sign-sound"
@@ -229,7 +230,6 @@ const styles = StyleSheet.create({
   },
   speaker: { marginHorizontal: 6, marginBottom: 14, zIndex: 1 },
   shrinks: { flexShrink: 1 },
-  words: { flexGrow: 0 },
   text: { minHeight: 84 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },

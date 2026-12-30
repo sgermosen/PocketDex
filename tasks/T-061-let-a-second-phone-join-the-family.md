@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:24
+by: 2026-12-29-a
 needs: [T-021, T-064, T-069]
 files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
 verify: npx vitest run --project mobile features/pairing && npm run e2e -- pairing
@@ -69,3 +71,7 @@ A child gets its own chair at the table without an address, a password or a name
 - [ ] Two phones find each other by picture and by typing; a wrong code costs one try and says what to do.
 - [ ] After joining, the way of *My game was here before* and of a fresh phone both end on the right screen.
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
+
+## Where it stands
+**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Nothing is written yet, the builder reads.
+**The very next step:** step 1.

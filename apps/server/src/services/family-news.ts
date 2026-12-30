@@ -7,7 +7,7 @@
  * Always after the commit: a phone that syncs holds its own player, and two of them would wait for each other here.
  */
 import type { FamilyQuestInfo, PlayerState } from '@game/core';
-import { familyNews, familyQuestInfo } from '@game/core';
+import { familyNews, familyQuestInfo, migrate, SCHEMA_VERSION } from '@game/core';
 import type { Background } from '../lib/background.ts';
 import type { Base } from './base.ts';
 import type { LiveStore } from './live.ts';
@@ -65,11 +65,18 @@ export class FamilyNews {
   }
 
   /** What everybody has on the board, in the order of Families.members, read without a lock. */
-  private boards(familyId: string): Promise<Board[]> {
-    return this.base.db.query<Board>(
-      `SELECT id, state -> 'quests' AS quests, state -> 'profile' ->> 'locale' AS locale
+  private async boards(familyId: string): Promise<Board[]> {
+    // the whole state only of somebody who has not been here since an older release
+    const rows = await this.base.db.query<Board & { old: PlayerState | null }>(
+      `SELECT id, state -> 'quests' AS quests, state -> 'profile' ->> 'locale' AS locale,
+              CASE WHEN state ->> 'schema' = $2 THEN NULL ELSE state END AS old
        FROM players WHERE family_id = $1 ORDER BY role, created_at, id`,
-      [familyId],
+      [familyId, String(SCHEMA_VERSION)],
     );
+    return rows.map(({ id, quests, locale, old }) => ({
+      id,
+      locale,
+      quests: old ? migrate(old, this.live.content).quests : quests,
+    }));
   }
 }

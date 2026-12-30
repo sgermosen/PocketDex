@@ -43,24 +43,33 @@ interface SoftEdgesProps {
   inset?: number;
   /** Points at the top that belong to the clock and the camera of the phone: paper only. */
   clock?: number;
+  /** Colour of the paper, if it is not that of pages and cards. */
+  paper?: string;
 }
 /** Lies over the window: a view of its own around the ScrollView, and nothing else in it. Only on paper. */
-export function SoftEdges({ above = false, below = false, inset = 0, clock = 0 }: SoftEdgesProps) {
+export function SoftEdges({
+  above = false,
+  below = false,
+  inset = 0,
+  clock = 0,
+  paper = colours.paper,
+}: SoftEdgesProps) {
   const sides = { left: inset, right: inset };
   const height = SOFT + clock;
-  const backgroundImage = `linear-gradient(to top, ${clear}, ${colours.paper} ${Math.round((SOFT / height) * 100)}%, ${colours.paper})`;
+  const clear = alpha(paper, 0);
+  const upwards = `linear-gradient(to top, ${clear}, ${paper} ${Math.round((SOFT / height) * 100)}%, ${paper})`;
+  const downwards = `linear-gradient(to bottom, ${clear}, ${paper})`;
   return (
     <>
-      {above ? <View style={[styles.edge, styles.above, sides, { height, backgroundImage }]} /> : null}
-      {below ? <View style={[styles.edge, styles.below, sides]} /> : null}
+      {above ? <View style={[styles.edge, styles.above, sides, { height, backgroundImage: upwards }]} /> : null}
+      {below ? <View style={[styles.edge, styles.below, sides, { backgroundImage: downwards }]} /> : null}
     </>
   );
 }
 
 const SOFT = SPACE.large;
-const clear = alpha(colours.paper, 0);
 const styles = StyleSheet.create({
   edge: { position: 'absolute', height: SOFT, pointerEvents: 'none' },
   above: { top: 0 },
-  below: { bottom: 0, backgroundImage: `linear-gradient(to bottom, ${clear}, ${colours.paper})` },
+  below: { bottom: 0 },
 });
