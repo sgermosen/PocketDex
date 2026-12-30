@@ -71,4 +71,11 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 
 **Found and repaired (06:20):** the front door had 256 MB; 2,000 open lines need 200 of them, and after the restart of a server Caddy only collected garbage and was killed in the end. Now 1 GB and two processors in `infra/compose.base.yml`.
 
+**1,000 families, 25 minutes** (run 52693891043, 06:34 UTC, before the next two repairs): 158,000 requests, no error, no "try again", middle 9 ms, both servers under 15 % of their processor on average. Two things were not good:
+- After the restart of one server all 2,000 lines were back in two seconds and every phone asked two things: slowest 5 % 3.5 s, slowest 1 % 8 s. Repaired in `services/lines.ts` (`welcome`), with a test in `live-line/processes.test.ts`.
+- The day of an update (2,000 phones in ten minutes) was too much: both servers at 100 %, 9,600 errors. 80 squares of the map did not fit into the memory for squares (64 MB) and were made again 1,026 times, half a second each. Inventing the town was most of it, so the squares come from a folder now, as in production.
+- 5 of 4,000 phones "lost" a creature: the tool tapped a second late, and the creature had moved on by the rules. A tap counts for the moment in the plan now.
+
+**On its way since 08:11 UTC:** run 52709375934 with 100, 500, 1,000 families and all other parts. Its tables belong into `infra/README.md`.
+
 **Missing:** the runs of 25 minutes with 100, 500 and 1,000 families, the tables in `infra/README.md` and `docs/DEPLOYMENT.md`.
