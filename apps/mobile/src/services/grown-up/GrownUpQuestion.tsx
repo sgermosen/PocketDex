@@ -58,6 +58,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const free = height - insets.top - insets.bottom;
   const tight = free / fontScale < ROOMY;
   const cramped = free / fontScale < CRAMPED;
+  /** A long title or "diecisiete × veinticuatro" would take a second line from the reason. Now they shrink a little. */
+  const line = cramped ? { lines: 1 } : {};
   const around = cramped ? SPACE.small : SPACE.normal;
   const resting = useResting(question.restUntil);
   const nudge = useSharedValue(0);
@@ -107,7 +109,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
             <ScrollWindow style={styles.window} contentStyle={styles.words} soft={{ above: true, below: true }}>
               <View style={[styles.head, tight && styles.headTight]}>
                 {cramped ? null : <Icon name="grown-up-gate" size={tight ? 28 : 56} />}
-                <Words kind="heading" align="center" style={styles.title}>
+                <Words kind="heading" align="center" style={styles.title} {...line}>
                   {t('common.button.askGrownUp')}
                 </Words>
               </View>
@@ -118,7 +120,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
               ) : null}
             </ScrollWindow>
             <View style={[styles.sum, cramped && styles.sumCramped]} accessible accessibilityLabel={sum}>
-              <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum">
+              <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum" {...line}>
                 {sum}
               </Words>
               <View style={[styles.answer, cramped && styles.answerCramped]} accessibilityLiveRegion="polite">

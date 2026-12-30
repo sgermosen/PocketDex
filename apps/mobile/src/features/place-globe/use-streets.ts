@@ -5,17 +5,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PixelRatio, useWindowDimensions } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { useSharedValue } from 'react-native-reanimated';
+import { retire } from '../../fx/painting.ts';
 import { createPainter } from './painter.ts';
 import type { Frame } from './placing.ts';
 import type { Squares } from './squares.ts';
 
 /** So much wider and higher than the window is the picture: a finger can push it for a while before the next one is needed. */
 const ROOM = 1.7;
-/** The old picture is still on the screen in the moment when the new one is laid down. */
-const FAREWELL_MS = 1_000;
-const retire = (image: SkImage | null): void => {
-  if (image) setTimeout(() => image.dispose(), FAREWELL_MS);
-};
 
 export interface Laid extends Frame {
   image: SkImage;

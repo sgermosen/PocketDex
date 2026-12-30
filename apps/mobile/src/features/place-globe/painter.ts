@@ -4,7 +4,8 @@
  */
 import type { LatLng, StreetName, Vec2 } from '@game/core';
 import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-skia';
-import { FontHinting, PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
+import { FontHinting, Skia } from '@shopify/react-native-skia';
+import { fill, line, paintSlowly, pathOf } from '../../fx/painting.ts';
 import { colours } from '../../ui/index.ts';
 import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
@@ -35,10 +36,8 @@ const COLOURS = {
 const HOUSES_FROM = 0.2;
 const WIDE_STREETS_FROM = 0.09;
 const HOUSE_EDGES_FROM = 0.3;
-/** Pixels. A tablet gets a picture that is a little softer before a phone runs out of memory. */
+/** Pixels. */
 const MOST_PIXELS = 8_000_000;
-/** Painting makes a pause after so many milliseconds, so that the slider and everything else that lives beside it goes on. */
-const SLICE_MS = 8;
 /** Points. The middle of a long word may lie so far outside of the picture. */
 const BEYOND = 140;
 
@@ -51,21 +50,6 @@ export interface Sheet extends Frame {
   letters: number;
 }
 
-const line = (colour: string, width: number): SkPaint => {
-  const paint = fill(colour);
-  paint.setStyle(PaintStyle.Stroke);
-  paint.setStrokeWidth(width);
-  paint.setStrokeCap(StrokeCap.Round);
-  paint.setStrokeJoin(StrokeJoin.Round);
-  return paint;
-};
-const fill = (colour: string): SkPaint => {
-  const paint = Skia.Paint();
-  paint.setAntiAlias(true);
-  paint.setColor(Skia.Color(colour));
-  return paint;
-};
-
 const meets = (a: Box, b: Box): boolean =>
   a.west <= b.east && a.east >= b.west && a.south <= b.north && a.north >= b.south;
 
@@ -74,17 +58,8 @@ export function createPainter() {
   const paths = new Map<Bunch | MarkKind, SkPath>();
   let reading: Promise<Letters | null> | null = null;
 
-  function pathOf(bunch: Bunch, closed: boolean): SkPath {
-    const known = paths.get(bunch);
-    if (known) return known;
-    const builder = Skia.PathBuilder.Make();
-    for (const p of bunch.lines) {
-      builder.moveTo(p[0]!, p[1]!);
-      for (let i = 2; i < p.length; i += 2) builder.lineTo(p[i]!, p[i + 1]!);
-      if (closed) builder.close();
-    }
-    const path = builder.build();
-    builder.dispose();
+  function known(bunch: Bunch, closed: boolean): SkPath {
+    const path = paths.get(bunch) ?? pathOf(bunch.lines, closed);
     paths.set(bunch, path);
     return path;
   }
@@ -175,7 +150,7 @@ export function createPainter() {
           canvas.scale(at.stretch, 1);
           for (const bunch of bunches(square)) {
             if (!meets(bunch.box, seen)) continue;
-            canvas.drawPath(pathOf(bunch, closed), paint);
+            canvas.drawPath(known(bunch, closed), paint);
             yield;
           }
           canvas.restore();
@@ -243,28 +218,14 @@ export function createPainter() {
     /** null = somebody wanted another picture meanwhile, or this phone could not do it. */
     async paint(squares: readonly CutSquare[], sheet: Sheet): Promise<SkImage | null> {
       const mine = ++newest;
-      const { width, height } = sheet;
-      const density = Math.min(sheet.density, Math.sqrt(MOST_PIXELS / (width * height)));
-      const surface = Skia.Surface.Make(Math.ceil(width * density), Math.ceil(height * density));
-      if (!surface) return null;
-      try {
-        reading ??= readLetters();
-        const letters = await reading;
-        if (mine !== newest) return null;
-        const canvas = surface.getCanvas();
-        canvas.scale(density, density);
-        let since = performance.now();
-        for (const _ of draw(canvas, squares, sheet, letters)) {
-          if (performance.now() - since < SLICE_MS) continue;
-          await new Promise((done) => setTimeout(done, 0));
-          if (mine !== newest) return null;
-          since = performance.now();
-        }
-        surface.flush();
-        return surface.makeImageSnapshot();
-      } finally {
-        surface.dispose();
-      }
+      reading ??= readLetters();
+      const letters = await reading;
+      if (mine !== newest) return null;
+      return paintSlowly(
+        { ...sheet, mostPixels: MOST_PIXELS },
+        () => mine === newest,
+        (canvas) => draw(canvas, squares, sheet, letters),
+      );
     },
     /** Nobody looks at the map any more. The next picture begins from nothing. */
     forget(): void {

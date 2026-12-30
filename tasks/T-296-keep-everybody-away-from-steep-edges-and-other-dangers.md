@@ -5,12 +5,10 @@ phase: 2
 tier: opus
 size: M
 area: server
-status: taken
-since: 2026-12-30 12:24
-by: 2026-12-30-a
+status: done
 needs: []
-files: [apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/edges.ts (new), apps/server/src/atlas/osm/spots.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/osm/types.ts, apps/server/src/atlas/index.ts, apps/server/src/services/atlas.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/join.ts, packages/globe/src/map/personal.ts, packages/globe/test/quiet.test.ts, apps/server/test/adapters/atlas-edges.test.ts (new), apps/server/test/adapters/osm-hills.ts (new), apps/server/test/adapters/atlas-rules.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/test/quiet.test.ts, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, docs/legal/en/before-the-first-walk.md, docs/legal/es/before-the-first-walk.md]
-verify: npx vitest run --project server adapters/ quiet && npx vitest run --project globe && npx vitest run --project tools documents
+files: [apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/edges.ts (new), apps/server/src/atlas/osm/spots.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/osm/types.ts, apps/server/src/atlas/index.ts, apps/server/src/services/atlas.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/join.ts, packages/globe/src/map/personal.ts, packages/globe/test/quiet.test.ts, apps/mobile/src/stage/globe/places.ts, apps/mobile/test/stage/landmarks.test.ts, apps/server/test/adapters/atlas-edges.test.ts (new), apps/server/test/adapters/osm-hills.ts (new), apps/server/test/adapters/atlas-rules.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/test/quiet.test.ts, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, docs/legal/en/before-the-first-walk.md, docs/legal/es/before-the-first-walk.md]
+verify: npx vitest run --project server adapters/ quiet && npx vitest run --project globe && npx vitest run --project tools documents && npx vitest run --project mobile stage/landmarks
 parts: []
 ---
 
@@ -114,7 +112,7 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 - [x] `SAFETY_CONCEPT.md` and the checklist say what is built, in the same words
 
 ## Where it stands
-**Built on 30 December 2026 (12:45 UTC), waits for somebody with a fresh head who attacks it.** Everything in the list works, with tests: `atlas-edges.test.ts` and its invented town `osm-hills.ts` (four by four kilometres; cliff, walls with and without a height, weirs, a dam with a path on it, a quarry, steps, bridges).
+**Built on 30 December 2026 (12:45 UTC), attacked and repaired on the same day, see the end.** Everything in the list works, with tests: `atlas-edges.test.ts` and its invented town `osm-hills.ts` (four by four kilometres; cliff, walls with and without a height, weirs, a dam with a path on it, a quarry, steps, bridges).
 
 - **Red before:** with the rules of the morning the same 200 globes have somebody at every kind of danger (the test also counts that by itself, by taking the circles out of the square).
 - **Measured** (60 globes of 500 m each, about 9,950 places): the hilly town loses 1.0 % of its places, the flat one with 41 bridges over a canal 0.03 %, that is three places on its bridges and its quay. A town without any of these things has the same square as before, without a single word more. So the full 10 m stay for walls without a height
@@ -132,7 +130,7 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 - **What stays open, on purpose:** the map does not know every wall, and we do not guess. Whoever finds a drop that is not on it uses `game quiet add`, or repairs the map
 - **For whoever goes on:** look up the lines marked **k** in the wiki, if your machine can open it, first of all how often each word is used. This machine cannot
 
-**Looked at by 2026-12-30-a (12:55 UTC):** attacked with sixteen villages that the builder did not know (a path on a sea cliff, a town wall with a street at its foot, a playground above a wall, a harbour, a footbridge over a weir, a platform, a hill of steps, a quarry that is a park, cliffs in two pieces, as areas, across two squares). Six real mistakes, each repaired with a test:
+**Looked at by 2026-12-30-a (12:54 UTC):** attacked with sixteen villages that the builder did not know (a path on a sea cliff, a town wall with a street at its foot, a playground above a wall, a harbour, a footbridge over a weir, a platform, a hill of steps, a quarry that is a park, cliffs in two pieces, as areas, across two squares). Seven real mistakes, each one in the code repaired with a test:
 
 1. **The middle of a dam.** Drawn with both slopes, a dam is wider than twice ten metres, and a fifth of the places around it lay on the path along its top. The same for a rock, falling stones and a breakwater drawn as areas. Now their inside is full of circles, big ones in the middle (`filling` in `edges.ts`), and the path stays
 2. **A visitor beyond the cliff.** Whoever stood 4 m from the edge got 29 of 100 visitors on the other side of it, and a child runs straight to whom it sees. Every step through a quiet place costs now, so somebody comes on this side as long as there is room (`wayCost` in `personal.ts`): 0 of 400
@@ -140,6 +138,9 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 4. **The way out of a garage with `level=-1`** (and a cave or shaft below the ground) counted as underground and was no danger
 5. **`height=-8`** counted as lower than a step, so a cliff was none. `40 cm` and `6 ft` are read now as well
 6. **What we tell families** about edges stood only in the safety concept. The page before the first walk has a line for it now, in both languages. And the concept says now that somebody may wait below a cliff, and that hello reaches down there
+7. **The gate in a circle.** It stood 9 m from the lantern or nowhere good: in 1 to 2 of 300 homes between walls it stood beside one. Now it goes up to 18 m away (`gatePlace` in `stage/globe/places.ts`): 0 of 1,200
 
 *The other way round:* a village on a slope with 16 streets, in globes of 300 m. Walls without a height beside 30 % of the streets take 7 % of the places, beside 60 % a third, beside 90 % two thirds. Even then the next Brumigo is never farther than 104 m, half of the time within 30 m, and every visitor finds a place. The same walls with `height=0.4` take nothing, with 1.5 m 3 %. So the full distance stays for a wall whose height nobody knows.
-*Size and time* are as in the table above (hilly town 96.7 KB, flat 84.2 KB); a whole mountainside of falling stones costs fewer than 4,000 circles. MUTATIONS
+*Size and time* are as in the table above (hilly town 96.7 KB, flat 84.2 KB); a whole mountainside of falling stones costs fewer than 4,000 circles. The time of a square is that of the table within what it changes from run to run.
+*Rules broken on purpose* in a copy, one after the other: 23: cliff, wall, weir, dam, quarry, bridge, steps, the 10 m, the filling, the seam, the question, the visitor, the circles beside a place noted by hand and more. Every one turns a test red; the filling only when its smallest squares become three and a half times as large, twice as large still leaves no gap. The seldom words (geyser, beehive, slipway ...) were not broken one by one.
+*Left as it is, on purpose:* a whole park that carries `sport=archery` stays closed; somebody may wait at the foot of a cliff, 10 m from it, and hello reaches down there. *Not known:* the lines marked **k** and the time of a real map service (T-213)

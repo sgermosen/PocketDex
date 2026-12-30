@@ -12,7 +12,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
-import { colours, Icon, mix, SPRING, useTheme } from '../../ui/index.ts';
+import { RoundGlass } from '../../fx/RoundGlass.tsx';
+import { colours, Icon, SPRING, useTheme } from '../../ui/index.ts';
 import { Meadow } from './Meadow.tsx';
 import { heightOfTag, OwnTag, useRoomFor } from './parts.tsx';
 import type { Size } from './placing.ts';
@@ -102,10 +103,6 @@ export function Glass({ width, height, own, held, searching, stands, meadow }: G
   const box = 2 * (r + AIR);
   const middle = box / 2;
   const place = { left: width / 2 - middle, top: height / 2 - middle, width: box, height: box };
-  const at = (degrees: number, share: number): string => {
-    const angle = (degrees * Math.PI) / 180;
-    return `${middle + Math.cos(angle) * r * share} ${middle + Math.sin(angle) * r * share}`;
-  };
   return (
     <View style={[StyleSheet.absoluteFill, styles.untouched]} aria-hidden>
       <Animated.View style={[StyleSheet.absoluteFill, veil]}>
@@ -123,82 +120,28 @@ export function Glass({ width, height, own, held, searching, stands, meadow }: G
           {grass ? <Meadow side={box} r={r - RIM / 2} /> : null}
         </Animated.View>
         <Svg width={box} height={box} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <RadialGradient id="glass-body" cx="0.4" cy="0.34" r="0.68">
-              <Stop offset="0" stopColor="#ffffff" stopOpacity={0.2} />
-              <Stop offset="0.45" stopColor="#ffffff" stopOpacity={0.02} />
-              <Stop offset="0.8" stopColor="#bcd3f5" stopOpacity={0.06} />
-              <Stop offset="1" stopColor="#6f95d6" stopOpacity={0.3} />
-            </RadialGradient>
-          </Defs>
-          {[13, 9, 5].map((wide) => (
-            <Circle
-              key={wide}
-              cx={middle + 1.5}
-              cy={middle + 4}
-              r={r}
-              fill="none"
-              stroke={colours.ink}
-              strokeOpacity={0.07}
-              strokeWidth={RIM + wide}
-            />
-          ))}
-          <Circle cx={middle} cy={middle} r={r} fill="url(#glass-body)" testID="place-glass" />
-          {own === null ? null : (
-            <G>
-              <Path
-                d={`${circle(middle, middle, r)}${circle(middle, middle, r * own.share)}`}
-                fillRule="evenodd"
-                fill={colours.paperLight}
-                fillOpacity={searching ? PALER * SEARCHING : 0.4}
-              />
-              <Circle
-                cx={middle}
-                cy={middle}
-                r={r * own.share}
-                fill="none"
-                stroke={colours.honeyDeep}
-                strokeWidth={3}
-                strokeDasharray="7 7"
-                strokeLinecap="round"
-              />
-            </G>
-          )}
-          <Circle
-            cx={middle}
-            cy={middle}
-            r={r}
-            fill="none"
-            stroke={mix(colours.navy, colours.ink, 0.4)}
-            strokeWidth={RIM}
-          />
-          <Circle cx={middle} cy={middle} r={r} fill="none" stroke={colours.navy} strokeWidth={RIM - 2.5} />
-          <Circle
-            cx={middle}
-            cy={middle}
-            r={r}
-            fill="none"
-            stroke="#f4dfae"
-            strokeWidth={1.8}
-            strokeDasharray="6.5 5.5"
-            strokeLinecap="round"
-          />
-          <Path
-            d={`M${at(197, 0.87)}A${r * 0.87} ${r * 0.87} 0 0 1 ${at(243, 0.87)}`}
-            stroke="#ffffff"
-            strokeOpacity={0.85}
-            strokeWidth={Math.max(5, r * 0.055)}
-            strokeLinecap="round"
-            fill="none"
-          />
-          <Path
-            d={`M${at(253, 0.87)}A${r * 0.87} ${r * 0.87} 0 0 1 ${at(258, 0.87)}`}
-            stroke="#ffffff"
-            strokeOpacity={0.85}
-            strokeWidth={Math.max(5, r * 0.055)}
-            strokeLinecap="round"
-            fill="none"
-          />
+          <RoundGlass middle={middle} r={r} rim={RIM} testID="place-glass">
+            {own === null ? null : (
+              <G>
+                <Path
+                  d={`${circle(middle, middle, r)}${circle(middle, middle, r * own.share)}`}
+                  fillRule="evenodd"
+                  fill={colours.paperLight}
+                  fillOpacity={searching ? PALER * SEARCHING : 0.4}
+                />
+                <Circle
+                  cx={middle}
+                  cy={middle}
+                  r={r * own.share}
+                  fill="none"
+                  stroke={colours.honeyDeep}
+                  strokeWidth={3}
+                  strokeDasharray="7 7"
+                  strokeLinecap="round"
+                />
+              </G>
+            )}
+          </RoundGlass>
         </Svg>
         <Animated.View style={[StyleSheet.absoluteFill, lit]}>
           <Svg width={box} height={box}>

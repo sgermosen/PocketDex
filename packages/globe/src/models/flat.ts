@@ -3,6 +3,7 @@
  * phone recognises the globe. Every call is a small piece of work.
  */
 import type { RealmTheme } from '@game/core';
+import { hash32, Rng } from '@game/core';
 import { groundOf } from '../map/ground.ts';
 import type { GlobeMap } from '../types.ts';
 import type { Colour } from './colour.ts';
@@ -75,8 +76,8 @@ export function flatLook(theme: RealmTheme): FlatLook {
 export const FLAT_M = 128;
 /** Pieces of neighbouring squares overlap this much, or a line as thin as a hair would shine through between them. */
 const OVERLAP_M = 4;
-/** The narrowest pieces are boards of six metres: some corners lie on every one of them. */
-const STEP_M = 3;
+/** Some corners have to lie on every piece, or it would break apart: boards are six metres wide, and what a wave leaves behind three. */
+const stepOf = (theme: RealmTheme): number => (theme.floor?.pattern === 'sand' ? 2 : 3);
 const TOLERANCE_M = 0.35;
 
 export interface FlatPiece {
@@ -86,23 +87,18 @@ export interface FlatPiece {
   rings: number[][];
 }
 
-/**
- * The pieces of the pattern in one square: column 0, row 0 begins in the middle of the globe. `times` = the pattern is drawn so many times larger,
- * for the globe as a toy in the hand.
- */
-export function* flatPieces(theme: RealmTheme, column: number, row: number, times = 1): Generator<FlatPiece[]> {
+/** The pieces of the pattern in one square. Column 0, row 0 begins in the middle of the globe. */
+export function* flatPieces(theme: RealmTheme, column: number, row: number): Generator<FlatPiece[]> {
   const { pieces, colourAt } = patternOf(theme.floor?.pattern);
-  const grid = new Grid((column * FLAT_M) / times, (row * FLAT_M) / times, FLAT_M / times + OVERLAP_M, STEP_M);
+  const grid = new Grid(column * FLAT_M, row * FLAT_M, FLAT_M + OVERLAP_M, stepOf(theme));
   for (const piece of pieces) {
     const field = grid.fill(piece);
+    yield [];
     const line = refined(contour(grid, field, 0, TOLERANCE_M), piece, TOLERANCE_M);
     yield between(grid, field, line, null).map(({ points, holes }) => {
       const starts = [0, ...holes, points.length / 2];
       const rings = starts.slice(1).map((end, i) => points.slice(starts[i]! * 2, end * 2));
-      return {
-        colour: colourAt(...insideOf(rings[0]!, piece)),
-        rings: times === 1 ? rings : rings.map((ring) => ring.map((v) => v * times)),
-      };
+      return { colour: colourAt(...insideOf(rings[0]!, piece)), rings };
     });
   }
 }
@@ -123,8 +119,9 @@ function insideOf(ring: readonly number[], piece: (x: number, y: number) => numb
 }
 
 /** Lines of warm thread that cross the sheets of a page: x, y, x, y. The other patterns have none. */
-export function flatThreads(theme: RealmTheme, radiusM: number, times = 1): number[][] {
-  const every = (patternOf(theme.floor?.pattern).marginM ?? Number.POSITIVE_INFINITY) * times;
+export function flatThreads(theme: RealmTheme, radiusM: number): number[][] {
+  const every = patternOf(theme.floor?.pattern).marginM;
+  if (!every) return [];
   const lines: number[][] = [];
   for (let u = Math.floor(1 - radiusM / every) * every; u < radiusM; u += every) {
     const half = Math.sqrt(radiusM ** 2 - u ** 2);
@@ -147,4 +144,22 @@ export function flatTrees(map: GlobeMap, column: number, row: number): FlatTree[
   for (const { x, y, roll, seed } of spotsIn(groundOf(map), column * FLAT_M, row * FLAT_M, FLAT_M, 'green'))
     if (roll < TREE_SHARE.green) trees.push({ x, y, r: 2.6 + (seed % 100) / 55, leaves: (seed >> 8) % 2 ? 1 : 0 });
   return trees;
+}
+
+/** Trees for the globe as a toy in the hand: only a few, and as large as `everyM` allows. */
+export function* flatGroves(map: GlobeMap, everyM: number): Generator<FlatTree> {
+  const ground = groundOf(map);
+  const r = everyM * 0.26;
+  const most = Math.floor(map.radiusM / everyM);
+  for (let j = -most; j <= most; j++)
+    for (let i = -most; i <= most; i++) {
+      const rng = new Rng(hash32(map.globe.salt, 'grove', i, j));
+      const [x, y] = [(i + rng.range(-0.25, 0.25)) * everyM, (j + rng.range(-0.25, 0.25)) * everyM];
+      const size = r * rng.range(0.75, 1.1);
+      if (Math.hypot(x, y) > map.radiusM - 2 * size) continue;
+      const wild = ground.parks.inside(x, y) || (ground.openLand && rng.chance(0.2));
+      if (!wild || ground.water.inside(x, y) || ground.onRoad(x, y, size * 0.7, () => true)) continue;
+      if (ground.water.borderDistance(x, y, size) < size) continue;
+      yield { x, y, r: size, leaves: rng.chance(0.5) ? 1 : 0 };
+    }
 }
