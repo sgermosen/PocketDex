@@ -590,7 +590,7 @@ test('the account goes without the old password as well, also with an address th
   await expect(at(game, 'account-export')).toBeVisible();
 });
 
-test('whoever has left the page meanwhile is only led to the login, and letters have an end', async ({ game }) => {
+test('whoever has left the page meanwhile comes back to the overview, and letters have an end', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open();
   const { email } = await signUp(game);
@@ -606,12 +606,12 @@ test('whoever has left the page meanwhile is only led to the login, and letters 
   await isSeen(game, '¿Entrar con la contraseña nueva?');
   await game.picture('forgotten-back', { also: ['small', 'tablet'], languages: ['es'] });
   await answer(game, true);
-  await isSeen(game, 'Usa la misma dirección de antes');
-  await expect(at(game, 'account-email')).toHaveValue('');
-  await signIn(game, email, PASSWORD);
-  await isSeen(game, /^¡Hola de nuevo/);
-  await answer(game, true);
+  await isSeen(game, 'Ahora la contraseña nueva, y vuelves adonde estabas.');
+  await expect(at(game, 'account-email')).toHaveValue(email);
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-login');
   await expect(at(game, 'account-export')).toBeVisible();
+  await expect(at(game, 'account-delete-now')).toBeHidden();
 
   // four letters an hour are enough. This server never counts that far
   await game.page.route('**/v1/auth/forgot', async (route) => {

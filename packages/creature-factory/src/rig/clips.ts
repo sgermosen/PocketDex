@@ -25,8 +25,8 @@ export interface Character {
   breath: number;
   sway: number;
   float: number;
-  /** Side of the arm that greets, 0 when it has none. */
-  arm: -1 | 0 | 1;
+  /** Side of each arm that greets, -1 is the left of the viewer. */
+  arms: readonly number[];
   hasFeet: boolean;
 }
 
@@ -363,7 +363,11 @@ const greet = (c: Character): Clip => ({
   drive(t) {
     const up = during(t, 0.05, 1.95, 0.3);
     const beat = wave(t, 2.5) * during(t, 0.35, 1.65, 0.2);
-    if (c.arm) return { hand: up, beat, lean: c.arm * (up * -5 + beat * 1.5), nod: up * -3, squash: up * 0.02 };
+    if (c.arms.length) {
+      // leans away from its raised hand, so that the hand has room beside the face
+      const side = Math.sign(c.arms.reduce((sum, arm) => sum + arm));
+      return { hand: up, beat: -beat, lean: side * (up * 5 - beat * 1.5), nod: up * -3, squash: up * 0.02 };
+    }
     const h = hop(clamp((t - 0.1) / 0.75));
     return {
       y: h.y * c.hop * 0.5,

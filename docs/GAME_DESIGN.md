@@ -218,9 +218,10 @@ monthly cap (10 US dollars, at most 30) and no random content.
 
 **The two rainy-day shortcuts.** Only the first one is sold, because it replaces the rain and nothing else:
 
-- A **Cloud Ride** brings a visitor from the edge of the globe to the door. The child chooses among three who are shown before, so nothing
-  is left to luck, and greets it for Light like everybody else. It is a *better* visitor and not *one more*: it counts among the six new
-  faces a day without walking (section 3), and it joins as small as somebody from around the corner.
+- A **Cloud Ride** brings a visitor from the edge of the globe to the door. Nobody takes a step for it, only the lantern has to be awake.
+  The child chooses among three who are shown before, so nothing is left to luck, and greets it for Light like everybody else. It is a
+  *better* visitor and not *one more*: it counts among the six new faces a day without walking (section 3), and it joins as small as
+  somebody from around the corner.
 - A **Lantern Key** fills the walking goals of the current stage (section 9). It is **never sold**: the game does not know the weather, so a
   key opens the gate on a dry day as well, and then money would replace the walk. It is a gift of the family quests, for everybody alike: the
   first one of all gives a key, and gives one again each time the round begins anew.

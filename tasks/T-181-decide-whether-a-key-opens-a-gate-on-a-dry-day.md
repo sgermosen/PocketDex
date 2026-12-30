@@ -40,8 +40,8 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 4. `npm run simulate`, then the paragraph "What money does move" in section 16, and the sentence above the table of the charter that names this task goes.
 
 ## Done when
-- [ ] The charter, the shelf and section 13 say the same
-- [ ] All targets are met, and section 16 has the new numbers
+- [x] The charter, the shelf and section 13 say the same
+- [x] All targets are met, and section 16 has the new numbers
 
 ## Where it stands
 **Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:50 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them (how: [journal](../docs/journal/2026-12-29-a.md), *Decided, and why*).
@@ -70,4 +70,7 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - After the child had picked its visitor, the globe talked about whoever stood closest, and "Say hello" greeted that one. Now the visitor comes first, for as long as the keeper is within reach of it (45 m, `features/globe/around.ts`). Further on the others have their turn again: nobody has to say hello
 - `e2e/bag.spec.ts`, "on a rainy day a Cloud Ride sends nobody outside", plays all of it with 0 m on the counter
 
-**Next:** the last browser runs (the bag, and the scratch test that buys the pack: no lasting test can, their server does not sell it), the last unit tests, `npm run check`.
+**Bought once in the real app** (15:39 UTC), with a scratch test against a server whose switch *Sell rainy-day shortcuts* was on: a grown-up buys it, the bag goes from one ride to six and holds no key, the card says "That is enough for one day", the ride brings the visitor that was picked, and the meeting opens. Bought for a child, it arrives on the phone of the child. All pictures looked at, both languages, small, phone and tablet.
+**No lasting browser test buys the pack**, because their server does not sell it, as in the real world. The purchase itself is held by the tests of the server (`apps/server/test/shop/`). Whoever switches the sale on for the first release starts the server of `e2e/support/stand.mjs` with the switch on as well (`live.save` with `flags.sellShortcuts: true` after `buildApp`) and adds the purchase to `e2e/store.spec.ts`.
+
+**Next:** the last unit tests and `npm run check`, then the fresh eyes.

@@ -33,7 +33,7 @@ export const tuneQuality = (quality: number, radius: number): number =>
 
 /** Explicit segment counts are written for quality 1 and follow it, like the automatic ones. */
 export const segments = (wanted: number | undefined, automatic: number, quality: number, least = 5): number =>
-  wanted === undefined ? automatic : Math.max(least, Math.round(wanted * quality));
+  Math.max(least, wanted === undefined ? automatic : Math.round(wanted * quality));
 
 /** Ribs only stay crisp when the grid is a multiple of their number. */
 export const onRibs = (flute: Flute | undefined, n: number): number =>
