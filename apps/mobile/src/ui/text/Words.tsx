@@ -107,8 +107,11 @@ export const Words = memo(function Words({
   );
 });
 
-/** Android adds empty space above and below letters; without it text sits in the middle of buttons on both systems. */
-const FLAT: TextStyle = Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: 'center' } : {};
+/**
+ * Android adds empty space above and below letters; without it text sits in the middle of buttons on both systems. Never `textAlignVertical`:
+ * only Android knows it, and in a box that is taller than its words they would stand somewhere else than on an iPhone and in the browser.
+ */
+const FLAT: TextStyle = Platform.OS === 'android' ? { includeFontPadding: false } : {};
 /** Android cuts a shadow at the edge of its text, and a glow becomes a box. */
 const GLOWS: TextStyle = Platform.OS === 'android' ? { overflow: 'visible' } : {};
 const GROWN_UP: TextStyle = { fontSize: 16, lineHeight: 23 };

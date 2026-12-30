@@ -116,9 +116,19 @@ for (const [what, person, locale, size, letters] of [
 /** The words that say why a grown-up is asked are the only thing that gives way there, and one line of them says nothing. */
 test('large letters and the question for grown-ups on the smallest phone', async ({ game }) => {
   mkdirSync(SHOTS, { recursive: true });
-  await game.open(openAs({ size: 'small', letters: 1.3 }));
+  await game.open(openAs({ size: 'small' }));
   await calm(game);
-  for (const locale of ['en', 'es'] as const) {
+  const phone = await game.page.context().newCDPSession(game.page);
+  for (const [letters, bar, locale] of [
+    [1.3, 0, 'en'],
+    [1.3, 0, 'es'],
+    // a phone that keeps an edge at the top and at the bottom for itself. With usual letters the question was larger there, and its reason one line
+    [1, 24, 'es'],
+    [2, 24, 'en'],
+    [2, 24, 'es'],
+  ] as const) {
+    await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: bar, bottom: bar } });
+    await game.do((g, times) => g.letters(times), letters);
     await speak(game, locale);
     const reason = createTranslator(locale)('shell.door.stillHere');
     await game.do((g, why) => {
@@ -128,7 +138,7 @@ test('large letters and the question for grown-ups on the smallest phone', async
     const question = game.page.getByTestId('grown-up-question');
     await expect(question).toBeVisible();
     await settled(game);
-    await shoot(game, `letters-${locale}`, 'question');
+    await shoot(game, `letters-${locale}`, `question${bar ? `-bars-${letters}` : ''}`);
     const words = question.getByText(reason);
     expect(await linesInSight(words), 'lines of the reason that can be read').toBeGreaterThanOrEqual(2);
     // only grown-ups press these keys
@@ -138,6 +148,9 @@ test('large letters and the question for grown-ups on the smallest phone', async
     await expect(title).toBeInViewport({ ratio: 1 });
     for (const id of ['grown-up-sum', 'grown-up-answer', 'grown-up-key-sign-check', 'grown-up-cancel'])
       await expect(game.page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+    // what an ear hears between the reason and the keys: the numbers, and what was typed
+    await game.page.getByTestId('grown-up-key-7').click();
+    await expect(question.getByLabel(/ × .*\. 7$/)).toBeVisible();
     await game.page.getByTestId('grown-up-cancel').click();
     await expect(question).toHaveCount(0);
   }

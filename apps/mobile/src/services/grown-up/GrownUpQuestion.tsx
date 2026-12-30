@@ -63,8 +63,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const free = height - insets.top - insets.bottom;
   const tight = free / fontScale < ROOMY;
   const cramped = free < NEEDS.usual + NEEDS.larger * (fontScale - 1);
-  /** A long title or "diecisiete × veinticuatro" would take a second line from the reason. Now they shrink a little. */
-  const line = cramped ? { lines: 1 } : {};
+  /** A long title or "diecisiete × veinticuatro" would take a second line from the reason, and leave its picture alone in a corner. Now they shrink a little. */
+  const line = tight || cramped ? { lines: 1 } : {};
   const around = cramped ? SPACE.small : SPACE.normal;
   const resting = useResting(question.restUntil);
   const nudge = useSharedValue(0);

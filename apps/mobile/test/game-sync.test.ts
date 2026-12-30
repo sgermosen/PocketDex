@@ -348,13 +348,18 @@ describe('a walk without network', () => {
     await meet(phone, 4);
     const friends = friendsOf(phone.player);
     phone.server.online = true;
-    // the greeting is answered, and the answer to the walk is lost
+    // the greeting is answered, and the answer to the walk is lost. Even if the app ended right then, it would know what it has sent
+    let known = false;
     phone.server.onTheWay = () => {
-      if (!(phone.server.requests.at(-1)?.body as SyncRequest)?.commands.length) return;
+      const { commands = [] } = (phone.server.requests.at(-1)?.body as SyncRequest | undefined) ?? {};
+      if (!commands.length) return;
+      const { queue } = JSON.parse(phone.local.items.get(GAME_KEY)!) as SavedGame;
+      known = JSON.stringify(queue.slice(0, commands.length)) === JSON.stringify(commands);
       phone.server.loseReplies = 1;
       phone.server.onTheWay = () => undefined;
     };
     await phone.game.settle();
+    expect(known).toBe(true);
     phone.time.now += 4 * HOUR;
     await phone.restart();
     await comeHome(phone);

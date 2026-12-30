@@ -97,12 +97,14 @@ All nine steps are built, and the three wishes of the lead: a pause for a whole 
 - A pause of the whole family for a danger gave each grown-up the full export and the right to delete a child. Now nobody has that while there is another grown-up
 - When the player whom a danger was about had left, the export of the others named the days on which we had looked again. The line in the log holds the family now (`026_danger.sql`)
 - Codes made just before the pause of one grown-up still opened the door, and a child could be added in that second
-- A log-in locked the account before the family, a pause the other way round: enough log-ins made the pause fail. `families.hold` comes first everywhere now, and `console/pause-storm` finds no circle in 100 rounds
+- A log-in locked the account before the family, a pause the other way round. On PostgreSQL they waited for each other in circles: 40 rounds of `console/pause-storm` were not over after 120 s. No pause was seen to fail, but `tx` gives up after four tries. Log-in, pairing and pause take `families.hold` first now: 100 rounds in 11 s, no circle. The circle of a pause and an order, below, is still there (T-222)
 - The letters said "The rest of the family plays on" to somebody who is alone, "got a letter, too" of somebody who did not get one, and at the end of a big pause that all is well while a child was still paused
 - The Spanish letters were read aloud as a whole and smoothed: *El motivo* instead of *Por qué*, *programas automáticos*, *en un plazo de 14 días*. A person whose first language it is should still read them once before the release, together with all other letters
 
 **Missing**
-- The whole `npm run check`: it may not run here while so many share the machine. The job *Types, lint, tests, content* of GitHub counts as well, when it is green for a commit with the last change of this task
+- **`npm run check` is not green yet, and only this keeps the task open.** The job *Types, lint, tests, content* on GitHub ran for `ef356094`, which has the last change of this task's code: everything is green except one test, `apps/mobile/test/ui/gestures.test.ts` ("stage/flat/FlatGlobe.tsx" is not in its list). That is T-037, which knows it.
+  Next step: when that job is green for a later commit, tick the last box and say `done`
+- `console/health.test.ts:136` (T-086) is red by luck: it looks for `550` in the whole log, and in run `66ba7cc4` a random id ended in `550`. It should look for the answer of the mail server as a whole, not for three digits
 - After a restored backup, pauses and forgotten passwords that came later are missing: T-298
 
 **Seen from outside** (the lead, 12:24 UTC), three things for this task, because it has these files now:
