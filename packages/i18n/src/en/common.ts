@@ -347,6 +347,8 @@ export const common = {
     noEncounter: 'Nobody is here right now. Let’s look around.',
     invalid: 'That did not quite fit. Let’s try something else.',
     quietHours: 'The globe is sleeping now. Good night!',
+    /** Sentence 9 of docs/legal/SAFETY_CONCEPT.md, word for word. */
+    eclipse: 'Today the moon covers the sun. Put me away, and look up only with eclipse glasses.',
     sleepy: 'The Brumigos have gone to bed. Time for the campfire.',
     noOuting: 'First we go for a walk. Ready?',
     strollCap: 'That is plenty for the sofa today. The others will come another day.',

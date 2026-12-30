@@ -353,6 +353,7 @@ export const common = {
     noEncounter: 'Ahora no hay nadie aquí. Miremos alrededor.',
     invalid: 'Eso no encajó del todo. Probemos otra cosa.',
     quietHours: 'El globo está durmiendo. ¡Buenas noches!',
+    eclipse: 'Hoy la Luna tapa el Sol. Guárdame, y mira arriba solo con gafas de eclipse.',
     sleepy: 'Los Brumigos ya se fueron a la cama. Es hora de la fogata.',
     noOuting: 'Primero salimos de paseo. ¿Vamos?',
     strollCap: 'El sofá ya paseó bastante por hoy. Los demás vendrán otro día.',

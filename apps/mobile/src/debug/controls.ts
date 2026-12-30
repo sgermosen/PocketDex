@@ -11,6 +11,7 @@ import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { airplane } from '../services/harness/airplane.ts';
+import { pretendBattery } from '../services/harness/battery.ts';
 import { pretendCodes } from '../services/harness/codes.ts';
 import { diary } from '../services/harness/diary.ts';
 import { grownUpAnswer } from '../services/harness/grown-up.ts';
@@ -21,6 +22,7 @@ import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
 import { backstage, services } from '../services/index.ts';
+import { batteryOf } from '../services/shared/battery.ts';
 import { rig } from '../stage/camera/rig.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
@@ -176,6 +178,8 @@ export const controls = {
     const browser = Linking as unknown as { _dispatchEvent(event: 'url', data: { url: string }): void };
     browser._dispatchEvent('url', { url });
   },
+  /** How full the battery is: 0.1 = ten percent. -1 = this phone does not say it. */
+  battery: (level: number, charging = false): void => pretendBattery.setState({ now: batteryOf(level, charging) }),
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
   /** The text size of the pretend phone: 1 = as drawn, 2 = the largest letters of most phones. Until the page is loaded again. Only in a browser. */

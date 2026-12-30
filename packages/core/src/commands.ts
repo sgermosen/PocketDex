@@ -148,6 +148,8 @@ export type GameErrorCode =
   | 'noEncounter'
   | 'invalid'
   | 'quietHours'
+  /** The moon covers the sun somewhere on Earth: nobody shall hold up a phone and look past it. */
+  | 'eclipse'
   /** Daily minutes used up or the globe's daylight is over. */
   | 'sleepy'
   | 'noOuting'
@@ -231,7 +233,7 @@ export type GameEvent =
   | { type: 'bought'; offer: OfferId; grants: Grant[] }
   | { type: 'boost'; stat: string; until: number }
   | { type: 'chime'; until: number }
-  | { type: 'sleepy'; reason: 'minutes' | 'quiet' }
+  | { type: 'sleepy'; reason: 'eclipse' | 'minutes' | 'quiet' }
   | { type: 'trade.done'; gave: SpeciesId; got: SpeciesId };
 
 export type GameEventType = GameEvent['type'];

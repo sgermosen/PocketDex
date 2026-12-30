@@ -72,6 +72,8 @@ export const home = {
     weak: 'I cannot see the sky well.',
     /** Said once, twenty minutes before the real sunset. Never a time. */
     dusk: 'Soon it gets dark. Shall we walk home?',
+    /** Sentence 7 of docs/legal/SAFETY_CONCEPT.md. Once in a walk, and never a number. */
+    battery: 'The battery is getting sleepy. Let us keep the rest for calling.',
     /** The account does not know this phone any more, and the days that it had from there are used up. Never why, and nobody did it. */
     thread: 'The thread to your family has come off. A grown-up can tie it on again.',
   },

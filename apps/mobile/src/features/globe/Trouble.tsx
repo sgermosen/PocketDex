@@ -8,6 +8,7 @@ import type { Trouble } from './now.ts';
 
 const SIGN: Record<Trouble, IconName> = {
   tooFast: 'walk',
+  battery: 'sign-battery',
   outside: 'place-globe',
   asking: 'steps',
   denied: 'steps',

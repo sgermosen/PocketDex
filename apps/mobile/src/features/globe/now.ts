@@ -1,6 +1,7 @@
 /** What matters at this moment of a walk. Pure. */
 import type { Outing, PlayerState, QuestState } from '@game/core';
 import { BALANCE, MINUTE, questDone } from '@game/core';
+import type { BatteryState } from '../../contracts/services.ts';
 import type { WorldStore } from '../../contracts/state.ts';
 import type { Dusk } from '../../state/dusk.ts';
 
@@ -8,20 +9,33 @@ export type Moment = 'asleep' | 'walking' | 'sunset';
 export const momentOf = (outing: Pick<Outing, 'sunset'> | null): Moment =>
   outing ? (outing.sunset ? 'sunset' : 'walking') : 'asleep';
 
-export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk' | 'thread';
+export type Trouble = 'tooFast' | 'battery' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk' | 'thread';
 /** Only the one thing that has to be said first. Whoever rides a bicycle does not need to know about satellites. */
 export function troubleOf({
   tooFast,
   sensors,
   outside,
   dusk,
+  battery = false,
   cutOff = false,
-}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & { dusk: boolean; cutOff?: boolean }): Trouble | null {
+}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & {
+  dusk: boolean;
+  battery?: boolean;
+  cutOff?: boolean;
+}): Trouble | null {
   if (tooFast) return 'tooFast';
+  if (battery) return 'battery';
   if (sensors === 'denied' || sensors === 'asking' || sensors === 'noMap' || sensors === 'weak') return sensors;
   if (outside) return 'outside';
   if (dusk) return 'dusk';
   return cutOff ? 'thread' : null;
+}
+
+/** Sleepy below one number, awake again above another: a battery that swings between 14 and 15 percent changes nothing on the screen. */
+export function isBatterySleepy(before: boolean, state: BatteryState): boolean {
+  if (!state) return before;
+  const { batterySleepy, batteryRested } = BALANCE.limits;
+  return !state.charging && state.level < (before ? batteryRested : batterySleepy);
 }
 
 /** The account does not know this phone any more, and it has never said who comes today: nobody will, until somebody ties the thread again. */

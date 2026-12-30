@@ -74,6 +74,7 @@ export const home = {
     countSteps: 'Contar pasos',
     weak: 'No veo bien el cielo.',
     dusk: 'Pronto será de noche. ¿Volvemos a casa?',
+    battery: 'La batería tiene sueño. Guardamos lo que queda para llamar.',
     thread: 'Se soltó el hilo que te une a tu familia. Un adulto puede atarlo otra vez.',
   },
   sunset: {

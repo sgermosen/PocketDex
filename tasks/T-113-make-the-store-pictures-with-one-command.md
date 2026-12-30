@@ -77,4 +77,4 @@ Both stores want eight pictures per language and size, and they must show **the 
 (30 December, 07:10 UTC) **Built, being made beautiful.** `npm run store:pictures` makes all of it; with `STORE_DRAFT=1` small and quick. States: `e2e/store/eight.pictures.ts`, testers + graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`,
 fingers on the camera: `camera.ts`. Button names in the notes: `docs/store/buttons.ts` (a wrong one was tried by hand: the check fails). Documents are up to date.
 
-**In `release.yml` since 07:20 UTC** (put in by the lead): the job `pictures`. It runs when somebody starts the release by hand, or when a commit says `[rehearse-release] [store pictures]`. The next rehearsal proves it.
+**In `release.yml` since 07:16 UTC** (put in by the lead): the job `pictures`. It runs when somebody starts the release by hand, or when a commit says `[rehearse-release] [store pictures]`. The next rehearsal proves it.

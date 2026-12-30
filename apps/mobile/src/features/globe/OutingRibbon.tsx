@@ -9,13 +9,15 @@ export interface OutingRibbonProps {
   outing: Outing;
   /** The position of the phone is being used: whoever holds it has to know that. */
   live: boolean;
+  /** A small picture beside the metres. No number, and never red: nobody has done anything wrong. */
+  sleepyBattery: boolean;
   onHome: () => void;
 }
 
 const SUN = 34;
 
 /** The walk of today: a sun on its way to the campfire, and the metres so far. No minutes, no numbers for time. */
-export function OutingRibbon({ outing, live, onHome }: OutingRibbonProps) {
+export function OutingRibbon({ outing, live, sleepyBattery, onHome }: OutingRibbonProps) {
   const t = useText();
   const { calm } = useTheme();
   const sun = useSharedValue(sunOf(outing));
@@ -34,6 +36,7 @@ export function OutingRibbon({ outing, live, onHome }: OutingRibbonProps) {
           t.distance(outing.meters),
           t(`home.walk.daylight.${daylightOf(outing)}`),
           ...(live ? [t('home.walk.live')] : []),
+          ...(sleepyBattery ? [t('home.trouble.battery')] : []),
         ].join('. ')}
       >
         <View style={styles.metres}>
@@ -45,6 +48,11 @@ export function OutingRibbon({ outing, live, onHome }: OutingRibbonProps) {
             <Words kind="label" lines={1} color="soft" style={styles.live}>
               {t('common.walkMode.gps')}
             </Words>
+          ) : null}
+          {sleepyBattery ? (
+            <View style={styles.battery} testID="sleepy-battery">
+              <Icon name="sign-battery" size={24} color={colours.inkSoft} />
+            </View>
           ) : null}
         </View>
         <View style={styles.sky}>
@@ -84,6 +92,7 @@ const styles = StyleSheet.create({
   walk: { flex: 1, gap: 2 },
   metres: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   live: { flexShrink: 1 },
+  battery: { marginLeft: 'auto', marginRight: SPACE.tiny },
   sky: {
     height: 14,
     borderRadius: 7,

@@ -13,6 +13,7 @@ import { grownUpGate } from '../grown-up/gate.ts';
 import { texts } from '../language.ts';
 import { SECURE } from '../shared/keys.ts';
 import { sleep } from '../shared/timing.ts';
+import { onBattery } from './battery.ts';
 import { copyToChosenFolder, pictureType } from './files.ts';
 
 const AWAKE = 'game';
@@ -71,6 +72,7 @@ export function createDevice(secure: SecureStorage): DeviceService {
     keepAwake(on) {
       (on ? activateKeepAwakeAsync(AWAKE) : deactivateKeepAwake(AWAKE)).catch(() => undefined);
     },
+    onBattery,
     async confirmGrownUp(reason, options) {
       const level = options?.question
         ? SecurityLevel.NONE

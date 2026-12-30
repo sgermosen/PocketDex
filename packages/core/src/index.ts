@@ -6,6 +6,7 @@ export * from './commands.ts';
 export * from './content.ts';
 export * from './content-types.ts';
 export * from './creature.ts';
+export * from './eclipses.ts';
 export { isWaiting, masteryLevel } from './engine.ts';
 export * from './errors.ts';
 export * from './execute.ts';
