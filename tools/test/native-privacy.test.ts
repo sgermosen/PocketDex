@@ -189,8 +189,8 @@ const CLEAN = {
   ),
   manifest: MANIFEST,
   badging: BADGING,
-  classes: 'Lexpo/modules/camera/View;',
-  script: 'the whole game',
+  classes: 'Lcom/facebook/react/bridge/ReactContext;',
+  script: 'the whole game, getInitialURL',
   libraries: [{ name: 'lib/arm64-v8a/libgame.so', align: 16384, place: 32768 as number | null }],
 };
 const check = (change: Partial<{ [Key in keyof typeof CLEAN]: (typeof CLEAN)[Key] | null }> = {}): string[] =>
@@ -218,8 +218,9 @@ describe('the check of the finished Android app', () => {
   it('finds trackers in the manifest and in the code', () => {
     const declared = check({ manifest: `${MANIFEST}\nandroid:name="com.google.firebase.analytics.Something"` });
     expect(wrongIn(declared)).toEqual(['declares com.google.firebase.analytics']);
-    expect(wrongIn(check({ classes: 'xxLcom/appsflyer/Tracker;xx' }))).toEqual(['contains com.appsflyer']);
-    expect(wrongIn(check({ classes: 'xxLcom/google/mlkit/vision/Scanner;xx' }))).toEqual(['contains com.google.mlkit']);
+    const alsoWith = (name: string) => wrongIn(check({ classes: `${CLEAN.classes}\n${name}` }));
+    expect(alsoWith('Lcom/appsflyer/Tracker;')).toEqual(['contains com.appsflyer']);
+    expect(alsoWith('Lcom/google/mlkit/vision/Scanner;')).toEqual(['contains com.google.mlkit']);
   });
 
   it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
@@ -303,6 +304,13 @@ describe('the check of the finished Android app', () => {
     expect(check({ script: 'sandbox.payments' }).join()).toContain('contains "sandbox.payments", the pretend shop');
     for (const script of [null, ''])
       expect(check({ script }).join()).toContain('assets/index.android.bundle is missing');
+  });
+
+  it('says so when it cannot read an app any more, and does not call it clean', () => {
+    const newWords = CLEAN.permissions.replaceAll("name='", "called='");
+    expect(wrongIn(check({ permissions: newWords }))).toEqual(['asks for nothing at all, and that cannot be']);
+    expect(check({ classes: 'La/b;' }).join()).toContain('shows no Lcom/facebook/react/bridge/ in its classes');
+    expect(check({ script: 'packed in a new way' }).join()).toContain('shows no getInitialURL in assets/index.android');
   });
 
   it('refuses an app that does not open our own links', () => {

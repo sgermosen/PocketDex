@@ -95,5 +95,7 @@ export interface ScreenDef<S extends ScreenId = ScreenId> {
   tab?: 'globe' | 'garden' | 'album' | 'saga' | 'family';
   /** Keeper, Light and buttons at the top. Default: only on screens with a tab bar. 'thread' = thread instead of Light, where it is spent (garden, creature). */
   hud?: boolean | 'thread';
+  /** Thumbs are held on it, and one that comes at once counts. What answers to a short touch gets its <FirstMoments> from the screen itself. */
+  holds?: boolean;
 }
 export type ScreenTable = { [S in ScreenId]?: ScreenDef<S> };

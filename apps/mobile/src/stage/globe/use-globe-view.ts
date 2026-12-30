@@ -62,7 +62,7 @@ interface Flight {
   way: Way;
   /** Below 0: it waits, and everybody looks. */
   seconds: number;
-  /** Nothing but mist lies behind the camera. */
+  /** The camera has been where there is nothing but mist. */
   through: boolean;
   landed(): void;
 }
@@ -72,6 +72,8 @@ export interface GlobeView {
   outside: boolean;
   /** The snow globe turns on its table, and the light of the room stays where it is. */
   globe: RefObject<ViroNode | null>;
+  /** How often the camera has gone through the glass. */
+  passed: number;
   fog: RefObject<[number, number]>;
 }
 
@@ -91,6 +93,7 @@ export function useGlobeView(
   });
   const [begins] = useState(() => !wide && !calm && justBegun());
   const [outside, setOutside] = useState(wide || begins);
+  const [passed, setPassed] = useState(0);
   const globe = useRef<ViroNode>(null);
   const fog = useRef<[number, number]>([60, 200]);
 
@@ -140,24 +143,30 @@ export function useGlobeView(
     /** The streets must be there before somebody arrives in them. */
     const mayFly = (): boolean => sentWide || (mapWork.store.getState().near && curtain() === 'open');
 
+    const goal = (): Shot => (sentWide ? outsideShot() : insideShot(lazy.yaw, 1));
+    /** Nobody sees anything now: the camera turns to where the phone looks, or the globe shows its face again. */
+    const hide = (now: Flight): void => {
+      now.through = true;
+      if (sentWide) front = shown = TABLE_YAW;
+      else lazy.set(ahead());
+    };
     const fly = (now: Flight, dt: number, quiet: boolean): number => {
-      if (now.seconds > 0 || mayFly()) now.seconds += dt;
-      const to = sentWide ? outsideShot() : insideShot(lazy.yaw, 1);
-      if (quiet) {
-        rig.jump(now.seconds < VEIL_S / 2 ? now.from : to);
-        if (now.seconds >= VEIL_S) end(now);
-        return veilAt(now.seconds);
-      }
+      const waited = now.seconds <= 0;
+      if (!waited || mayFly()) now.seconds += dt;
+      if (waited && now.seconds > 0) setPassed((times) => times + 1);
       const { from, way, seconds } = now;
+      if (quiet) {
+        if (!now.through && seconds >= VEIL_S / 2) hide(now);
+        rig.jump(now.through ? goal() : from);
+        if (seconds >= VEIL_S) end(now);
+        return veilAt(seconds);
+      }
       const glass = glassOf(latest.current.radiusM);
       const away = seconds <= 0 ? from.distance : way.distance(seconds);
       if (!now.through && isThrough(from.distance, away, glass)) {
-        // nobody sees anything now: the camera turns to where the phone looks, or the globe shows its face again
-        now.through = true;
-        if (sentWide) front = shown = TABLE_YAW;
-        else lazy.set(ahead());
-        rig.jump(shotOnWay(from, sentWide ? to : insideShot(lazy.yaw, 1), away, glass));
-      } else rig.aim(seconds <= 0 ? from : shotOnWay(from, to, away, glass), 0.05);
+        hide(now);
+        rig.jump(shotOnWay(from, goal(), away, glass));
+      } else rig.aim(seconds <= 0 ? from : shotOnWay(from, goal(), away, glass), 0.05);
       if (seconds >= way.seconds) end(now);
       return 0;
     };
@@ -223,5 +232,5 @@ export function useGlobeView(
     };
   }, [follower, begins]);
 
-  return { outside, globe, fog };
+  return { outside, globe, passed, fog };
 }

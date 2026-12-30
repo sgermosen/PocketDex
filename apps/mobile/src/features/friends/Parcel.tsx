@@ -108,7 +108,14 @@ export function Parcel({ from, state, size, label, hint, onShake, children }: Pa
       </GestureDetector>
       {children}
       {from ? <Label avatar={from} size={size} swing={x} /> : null}
-      {hint ? <CoachMark gesture={{ kind: 'rub', width: size * 0.6 }} at={{ x: size / 2, y: size * 0.62 }} /> : null}
+      {/* never on the words below: they say the same */}
+      {hint ? (
+        <CoachMark
+          gesture={{ kind: 'rub', width: size * 0.6 }}
+          at={{ x: size / 2, y: size * 0.52 }}
+          size={Math.min(92, Math.round(size * 0.44))}
+        />
+      ) : null}
     </View>
   );
 }

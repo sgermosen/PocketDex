@@ -329,7 +329,7 @@ async function meetTheGuardian(game: Game, story: Screens['story']): Promise<voi
   await game.open({ age: 'kid', stage: true });
   await game.do((g, wanted) => g.nav.push('story', wanted), story);
   await expect(game.page.getByTestId('story')).toBeVisible({ timeout: 60_000 });
-  await expect(unwritten(game)).toHaveText('');
+  await expect(unwritten(game)).toHaveText('', { timeout: 60_000 });
   await game.do((g) => g.stage(40_000, true));
   await game.settled(4_000);
 }

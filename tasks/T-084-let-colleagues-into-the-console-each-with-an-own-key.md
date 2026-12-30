@@ -89,39 +89,35 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works:** all steps. Seen on 30 December: `test/console/`, `jobs`, `cli` on the database in memory and on PostgreSQL (82 tests on each); the page tests; the walks `team` and `firstVisit`; a whole first visit in a real browser in front of the real server (`create-admin`, own password, the QR code read from the screen, codes from an independent program, recovery codes, invite, forgotten password, a used code, a recovery code), and the pictures of it. The ten routes are not under `missing` in the status any more; they stand under `begun` until this task is done. **The attack is over, its repairs are in** (section below). **Missing:** the last complete runs (the `verify` command on both databases, the whole server project, `npm run check`), and one visit with a real phone in the hand. **Next step:** these runs, then `done`.
+**Works:** all steps. Looked at by 2026-12-29-a: on 30 December somebody who did not build it attacked it, repaired what was open and wrote a test for each hole.
 
-**The whole check on 30 December,** while a dozen people changed files: types, lint, recipes, content and backlog green; of 4,287 unit tests 16 were red in that one run (15 in files that were being changed or ran out of time, one of this task that ran out of time), and all 16 were green when they were repeated. The `verify` command of this task is green word by word. So the fourth box waits for one complete green run, and for `done`.
+**Seen on 30 December:** the `verify` command on both databases (101 tests of `console/`, `jobs` and `cli`, 359 of the pages); the walks `team`, `firstVisit` and `anotherPhone`; and a whole visit in a real browser in front of the real server with an app that reads the QR code from the screen: `create-admin`, own password, invite, a one-time password
+typed in small letters with spaces, a forgotten password, a used code, a recovery code, another phone with a wrong and then the right password. **Missing:** nobody has held a real phone in front of it yet.
 
-Is each protection proven? In a copy of the server 63 of them were taken away one at a time (a nonce, a lock, a condition in a statement, a limit, a rule of the database): a test notices every single one, the lock of the owners only on PostgreSQL. Six had no test before, among them a password change that began before an owner gave out a new password, and a sealed column that is missing in `jobs/keys.ts`.
+**Is each protection proven?** In a copy of the server 63 of them were taken away one at a time by the builder and 13 by the attack (a nonce, a lock, a condition in a statement, a limit, a rule of the database): a test notices every single one, those about locks only on PostgreSQL.
 
-**Decided by the page 2026-12-29-a (30 December, 03:05 UTC), for whoever attacks this task to build:**
-- **Another app needs the password.** When an app is linked already, `POST otp/confirm` asks for the current password as well and refuses with `credentials` without it. A stolen session could otherwise lock out the person it belongs to. The first visit stays as it
-  is: there is no app yet, and the password was typed a minute ago. The page asks for it only in that case.
-- **One-time passwords without look-alikes.** People read them to each other on the phone: the same letters as `newCode()` for friend codes, long enough for the same strength.
+**What the attack found and repaired** (tests in `test/console/attacks.test.ts`):
+- **A session that an owner was just ending could still finish what was under way:** save another password, link another app, invite another owner. The person was locked out, or a thief had a way back in, although all sessions had ended. Now each of these asks once more for the own session after it holds the lock of the person (`stillIn` in `staff.ts`), in
+  a statement of its own, because one that has waited for a lock still sees the sessions of before
+- **A crowd in front of the console could keep all families from logging in.** `POST /admin/api/login` is the only public route that checks a password without a work challenge, and all passwords waited in one queue with two places. The console now has a queue of its own with one place (`staff.passwords`). `ADMIN_NETWORKS` is still the first door
+- **Circles in the database:** a log-out and a change of the same person waited for each other for a second (PostgreSQL stopped one, `tx` tried it again). `FOR NO KEY UPDATE` instead of `FOR UPDATE` for everybody in `staff`: a line in the log only needs the id of a person, and no change here touches it. The locks still keep changes apart
+- **A known address answered later than an unknown one,** by 0.1 to 0.2 ms (600 tries each, PostgreSQL): the line `login.failed` was begun before the answer. Now it begins when the answer has left, and both take the same time
+- The emergency command "log everybody out" in `infra/README.md` had forgotten the colleagues
 
-**The attack (since 30 December, 03:00 UTC, by somebody who did not build it).** Found and repaired, each with a test in `test/console/attacks.test.ts`:
-- **A session that an owner was just ending could still finish what was under way:** save another password, link another app, invite another owner. The person was locked out, or a thief had a way back in, although all sessions had ended. Now each of these asks
-  once more for the own session after it holds the lock of the person (`stillIn` in `staff.ts`), in a statement of its own, because one that has waited for a lock still sees the sessions of before
-- **Two circles in the database:** a log-out against a change of the same person waited for each other for a second (PostgreSQL stopped one, `tx` tried it again). `FOR NO KEY UPDATE` instead of `FOR UPDATE` in `staff.ts` and `staff-door.ts`: a line in the log only needs the id of a person, and no change here touches it. The locks still
-  keep changes apart. T-222 wanted the same for these rows
-- **`POST otp/confirm` takes `password`** (decision above): the guesses count together with those of `POST password`, so nobody gets six more. The password comes first: without it nobody hears whether the code was right
-- **A crowd in front of the console could keep all families from logging in.** `POST /admin/api/login` is the only public route that checks a password without a work challenge, and all passwords waited in one queue with two places. The console now has a queue of its own with one place
-  (`staff.passwords`). `ADMIN_NETWORKS` is still the first door
-- **A known address answered later than an unknown one,** by 0.1 to 0.2 ms (600 tries each, PostgreSQL): the line `login.failed` was written behind the answer, but begun before it. Now it begins when the answer has left, and both take the same time
-- **`test/support/waiting.ts`:** a test about the same moment keeps its transaction open until PostgreSQL says that somebody waits for it, and circles are counted by the transactions that have to begin again. The first version of my own test slept for 300 ms and counted lines of the log: two of the protections could be taken away, and it stayed green
-- **Proven:** each of the thirteen protections of this attack was taken away once, in a copy, in front of PostgreSQL, and a test noticed every one. The storm was green with 12 seeds on each database
-- **`test/console/storm.test.ts`:** six people sign in and out, change passwords, apps and each other at random, twelve at the same moment. At the end every account is what the log says when it is read from the beginning, there is an owner, and nobody has waited in a circle. `ROUNDS=300` on PostgreSQL is green as well
-- **One-time passwords are twenty letters of `newCode()`** in groups of five, 96 bits as before. Whoever types them needs no dashes and no capital letters: that is only true as long as the one-time password waits for an own one (`passwordOf`)
+**Decided by the page 2026-12-29-a and built by the attack:**
+- **Another app needs the password** (`POST otp/confirm`, field `password`), otherwise a stolen session could lock out the person it belongs to. The first visit stays as it is: there is no app yet, and the password was typed a minute ago. The guesses count together with those of `POST password`, so nobody gets six more. The password comes first:
+  without it nobody hears whether the code was right
+- **One-time passwords without look-alikes:** twenty letters of `newCode()` in groups of five, 96 bits as before. Whoever types them needs no dashes and no capital letters: that is only true as long as the one-time password waits for an own one (`passwordOf`)
 
-What to know when you attack: with a **stolen password** somebody can try 20 codes in an hour from many networks, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log. And 20 wrong tries in an hour, also by a stranger who only knows the address, lock this address for everybody until the hour is over. Both need
-the door to be open: `ADMIN_NETWORKS` (T-222, step 6, lets `check.sh` complain about an open one).
+**Two new helpers for tests:** `storm.test.ts` lets six people sign in and out, change passwords, apps and each other at random, twelve at the same moment. At the end every account is what the log says when it is read from the beginning, there is an owner, and nobody has waited in a circle (`ROUNDS=300 SEED=7`; green with 12 seeds on each database).
+`test/support/waiting.ts` keeps a transaction open until PostgreSQL says that somebody waits for it: my first test about circles slept for 300 ms and counted lines of the log, and it stayed green when the protection was taken away.
 
-Found, but too big for this visit, so each has a task of its own:
-- **T-142:** a restored backup brings back who was switched off since then, with role, password, app and living session (seen with the real script and two databases). The guide for the emergency "log everybody out" had forgotten the colleagues; that line is repaired
-- **T-143:** with nothing but a stolen session of an owner somebody can invite another owner or get into the account of one, and is then two people for the rule of T-085. The team should ask for the password as well, as `otp/confirm` does
+**What stays open, with a task of its own:**
+- **T-142:** a restored backup brings back who was switched off since then, with role, password, app and living session (seen with the real script and two databases)
+- **T-143:** with nothing but a stolen session of an owner somebody can invite another owner or get into the account of one, and is then two people for the rule of T-085. The team should ask for the password as well
+- **T-222, step 6:** an open `ADMIN_NETWORKS`. Then somebody with a stolen password can try 20 codes in an hour, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log. And 20 wrong tries in an hour, also by a stranger who only knows the address, lock this address for everybody until the hour is over
 
-The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
+The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
 
 Decisions, each with its reason:
 - **Order of the noes in `PATCH staff/:id`:** whoever asks is no owner any more -> `forbidden`; nobody has this id -> `notFound`; the last owner would go -> `conflict`; the own account -> `forbidden`. With the own account first, `conflict` could never happen, because the only other owner is always somebody else

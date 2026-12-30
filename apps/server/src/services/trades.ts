@@ -7,7 +7,8 @@
  *   - finish() compares it with the living one while nobody else can touch either of the two players;
  *   - nothing is reserved. Phones play offline: whoever has gone into the team meanwhile is a normal case, no attack.
  *
- * Whoever changes a trade holds the families of its children, both players and the row, always in this order.
+ * Whoever changes a trade holds both players first and then the row. A step that may ask grown-ups something holds the
+ * families of the children before all of them.
  */
 import type { AvatarLook, Creature, OfferedCreature, SpeciesId, TradeInfo } from '@game/core';
 import { BALANCE, canTrade, DAY, offeredCreature, stillAsShown, tradesWith } from '@game/core';
@@ -35,6 +36,7 @@ import {
   readTradeOf,
   saveTrade,
   sideOf,
+  statusOf,
   TRADE_COLUMNS,
   tradeInfo,
 } from './trades-table.ts';
@@ -76,14 +78,7 @@ export class Trades {
   private readonly approvals: Approvals;
   private readonly notices: Notices;
 
-  constructor(
-    base: Base,
-    live: LiveStore,
-    players: Players,
-    friends: Friends,
-    approvals: Approvals,
-    notices: Notices,
-  ) {
+  constructor(base: Base, live: LiveStore, players: Players, friends: Friends, approvals: Approvals, notices: Notices) {
     this.base = base;
     this.live = live;
     this.players = players;
@@ -190,9 +185,9 @@ export class Trades {
       // otherwise somebody nods on many tables first and lets all the others finish them
       if (!children.length && (await this.hasEnough(t, other)))
         throw refuseGame('notReady', 'This is not possible right now');
-      const agreed = { ...table, trade: nodded };
+      if (!children.length) return this.finish(t, { ...table, trade: nodded });
       // nobody asks a grown-up about something that cannot happen any more
-      if (!children.length || !(await this.pair(t, agreed))) return this.finish(t, agreed);
+      if (!(await this.pair(t, table))) return this.cancelled(t, nodded);
       for (const kid of children) await this.approvals.ask(t, { kid, kind: 'trade', subject: id });
       const expiresAt = this.base.clock.now() + tradeDays * DAY;
       return this.put(t, { ...nodded, status: 'waitingParent', expiresAt });
@@ -213,7 +208,8 @@ export class Trades {
   private async check(t: Tx, me: PlayerRow, other: PlayerRow, uid: string, here?: string): Promise<Creature> {
     const relation = await this.friends.related(t, me.id, other.id);
     if (!relation) throw refuse('notFound');
-    if (!tradesWith(me.state.safety, relation)) throw refuseGame('forbidden', 'The rules of the family do not allow it');
+    if (!tradesWith(me.state.safety, relation))
+      throw refuseGame('forbidden', 'The rules of the family do not allow it');
     if (other.suspended || !tradesWith(other.state.safety, relation))
       throw refuseGame('notReady', 'This is not possible right now');
     const creature = ownOne(me, uid);
@@ -344,7 +340,9 @@ export class Trades {
     };
     return {
       describe: async (db, { kidId, subject }, language) => {
-        const [row] = await db.query<TradeRow & { kid: string; playerId: string; nickname: string; avatar: AvatarLook }>(
+        const [row] = await db.query<
+          TradeRow & { kid: string; playerId: string; nickname: string; avatar: AvatarLook }
+        >(
           `SELECT ${TRADE_COLUMNS}, k.nickname AS kid, o.id AS "playerId", o.nickname, o.avatar
            FROM trades t JOIN players k ON k.id = $2 AND k.id IN (t.from_id, t.to_id)
            JOIN players o ON o.id = CASE WHEN t.from_id = k.id THEN t.to_id ELSE t.from_id END
@@ -413,9 +411,9 @@ export class Trades {
         gave: picture(offer),
         got: picture(trade[OTHER[side]].offer),
         nodded: nod,
-        status: trade.status,
+        status: statusOf(trade, this.base.clock.now()),
         endedOn: trade.endedAt === null ? null : utcDay(trade.endedAt),
-        countedOn: day,
+        movedOn: day,
       };
     });
   }

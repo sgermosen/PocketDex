@@ -273,8 +273,8 @@ test.describe('the globe from outside', () => {
         const [first] = Object.keys(g.state().player.creatures);
         if (!first) g.give([{ type: 'creature', speciesId: 'snoozle' }]);
         g.run({ type: 'creature.buddy', uid: Object.keys(g.state().player.creatures)[0]! });
-        // the things of a later globe travel only when somebody is on the way to it
-        await g.services.assets.ensure(realm);
+        // the things of the first globe are in the app, those of a later one travel when somebody is on the way to it
+        await g.services.assets.ensure(realm).catch(() => undefined);
         g.stores.game.setState(({ player }) => ({ player: { ...player, realm } }));
         g.scene({ kind: 'globe', view: 'overview' }, covers);
         return [await g.stage(ms, 1), g.awaited()] as const;

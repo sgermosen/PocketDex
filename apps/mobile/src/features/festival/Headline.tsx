@@ -32,7 +32,7 @@ export const Headline = memo(function Headline({ name, print, width }: { name: s
         {name}
       </Words>
     );
-  const height = set.height + SHADE + 2;
+  const height = set.height + SHADE + 1;
   return (
     <View
       // screen readers begin here, as they do with every title
@@ -42,22 +42,22 @@ export const Headline = memo(function Headline({ name, print, width }: { name: s
       accessibilityLabel={name}
       style={[styles.whole, { height }]}
     >
-      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden>
+      <Svg width={width} height={height} viewBox={`0 ${set.top - 0.5} ${width} ${height}`} aria-hidden>
         {Array.from({ length: COPIES }, (_, i) => {
           const far = (SHADE * (i + 1)) / COPIES;
           return (
-            <G key={i} x={far} y={far + 1} fill={inks.second}>
+            <G key={i} x={far} y={far} fill={inks.second}>
               <Path d={set.letters} />
               <Path d={set.bars} />
             </G>
           );
         })}
-        <G y={1} fill={inks.key}>
+        <G fill={inks.key}>
           <Path d={set.letters} />
           <Path d={set.bars} />
         </G>
         {set.free.map(({ x, y, size }) => (
-          <G key={x} y={1}>
+          <G key={x}>
             <Path d={star(x, y, size / 2, size / 5, 8, 1)} fill={inks.second} />
             <Path d={star(x, y, size / 4, size / 9, 4, 0.6)} fill={inks.key} />
           </G>

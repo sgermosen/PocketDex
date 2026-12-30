@@ -96,13 +96,15 @@ interface SnowGlobeProps {
   globe: RefObject<ViroNode | null>;
   /** Somebody holds the globe and has touched its glass. Without it the glass gives no answer. */
   onTouch?: (() => void) | undefined;
+  /** Counts how often somebody has gone through the glass. */
+  passed: number;
   /** What can be seen of the room behind the table. Unit: the radius of the glass, like everything here. */
   room: ReactNode;
   /** What stands under the glass. */
   children: ReactNode;
 }
 /** The whole snow globe on its table. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, room, children }: SnowGlobeProps) {
+export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, passed, room, children }: SnowGlobeProps) {
   const glass = glassOf(radiusM);
   const far = useFar();
   useEffect(() => materialInUse('glass'), []);
@@ -133,6 +135,7 @@ export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, room, ch
           colors={inside?.colors}
           floating={inside ? 0 : FLOATING}
           onTouch={onTouch}
+          passed={passed}
         >
           <ViroNode ref={globe}>
             <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />

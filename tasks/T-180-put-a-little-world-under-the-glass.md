@@ -51,11 +51,12 @@ door to the edge, two or three things that exist only in this globe. A child wan
 ## Where it stands
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
-dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (15).
-The own tests at the end of `e2e/stage.spec.ts` ("the globe from outside", four of them) and the paragraph in `ADD_A_GLOBE.md` are written, the tests have not been played yet.
-**Missing:** a film of the flight with held time (`holdTime`, `pass` in `e2e/support/games.ts`), pictures of all globes with the friend, the lamps of the room and the clearer glass in the real engine, on small and tablet, too, a run of `stage`, `cosmetics` and
-`story`, the numbers "after".
-**The very next step:** look at the pictures of `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end): `node tools/look.mjs zz-little-world-look -g "look film|look asleep|look day|look screens"`.
+dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (16).
+A film of the flight with held time was looked at (05:34, 20 pictures): the whole globe, through the glass, the little world sinks, only mist, the streets come out of it, down to the keeper. No two worlds, no flash, no gap.
+The own tests at the end of `e2e/stage.spec.ts` ("the globe from outside", four of them) and the paragraph in `ADD_A_GLOBE.md` are written, the tests have not been green yet.
+**Missing:** pictures of all globes with the friend, the lamps of the room and the clearer glass in the real engine, on small and tablet, too (two runs are on their way since 05:40), a run of `stage`, `cosmetics` and `story`, the numbers "after".
+**The very next step:** look at the pictures of `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end): `node tools/look.mjs zz-little-world-look -g "look world|look film|look shake|look screens"`, never more than about 25 minutes in one run,
+because a run that is cut off after 35 brings no picture back.
 
 What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
 
@@ -90,6 +91,10 @@ Decisions, each with its reason:
   costs 9,000 triangles. Whoever has no friend yet sees the house itself snore
 - *"Has just begun" is measured by the clock* (`outing.startedAt`), not by the playing time: that one is counted in steps of many seconds, and on a slow computer the flight never came
 - *In the evening the glass is clearer* (`CLEARER` in `Around.tsx`): the pale veil that makes it glass by day looks like dust in front of lit windows
+- *The camera looks at the table always from the same side* (`TABLE_YAW` in `view.ts`) *and turns only where there is nothing but mist* (`isThrough` in `flight.ts`): at the beginning of a walk it stood where the phone looks, and then the window that is
+  mirrored in the glass lay as a white band across pond and landmark. Nobody sees a turn in the mist
+- *Whoever flies through the glass makes a breath of wind* (`passed`): the wind chime, and the flakes whirl once around the camera. So the way in belongs to the same toy that one has just touched
+- *The smoke drifts towards the middle*, away from the glass: a test had found that it nearly touched it. For the same reason flakes start closer to the ground and fall more slowly
 - *The picture is composed for globe and foot together* (`overviewShot`): the foot is wider than the glass and reaches further down, so the middle lies a little lower than the ground of the little world
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)

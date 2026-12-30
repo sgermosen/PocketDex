@@ -81,7 +81,7 @@ export const friends = {
 
   /** Friends and gifts need the server. */
   guest:
-    'Friends and gifts come with a family account. A grown-up makes it, and everything that you have found stays with you.',
+    'Friends and gifts come with a family account. A grown-up makes it, and you keep everything you\u00a0have\u00a0found.',
   /** A grown-up without a confirmed address cannot sign for anybody. */
   letter: 'To our letter',
 } as const;

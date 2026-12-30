@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classesBefore, classesIn, filesIn, pageSizeOf } from './bytes.mjs';
-import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT } from './shared.mjs';
+import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT, unread } from './shared.mjs';
 
 const SCRIPT = 'assets/index.android.bundle';
 /** What a phone with a processor of 64 bit loads. Older phones have small memory pages for ever. */
@@ -12,6 +12,8 @@ const LOCATION = /\.ACCESS_\w*LOCATION$/;
 const FEATURES = 'NOT_NEEDED in apps/mobile/plugins/family-game.ts';
 
 function permissionProblems(asked, rules) {
+  if (!asked.length)
+    return ['asks for nothing at all, and that cannot be: this is no list of permissions that we can read'];
   const own = (name) => rules.ownPermissions.some((ending) => name.endsWith(`.${ending}`));
   return [...new Set(asked)]
     .filter((name) => !(name in rules.permissions) && !own(name))
@@ -91,6 +93,8 @@ export function androidProblems({ permissions, manifest, badging, classes, scrip
     problems.push('can be debugged: only :app:assembleRelease makes a real one');
   return [
     ...problems,
+    // R8 leaves these their names, because the machine code calls them
+    ...unread(classes, 'Lcom/facebook/react/bridge/', 'its classes'),
     ...storeProblems({ badging, manifest }, rules, link),
     ...pageProblems(libraries, rules.pageSize),
     ...leftovers(script, SCRIPT, all.neverInside),
@@ -101,7 +105,6 @@ export function androidProblems({ permissions, manifest, badging, classes, scrip
 export function withoutLocationProblems(manifest, { android }) {
   const lines = manifest.replace(/<!--.*?-->/gs, '').match(/<uses-permission[^>]*>/g) ?? [];
   const asked = lines.map((line) => line.match(/android:name="([^"]*)"/)?.[1] ?? line);
-  if (!asked.length) return ['asks for nothing at all: this is not the manifest that Gradle has put together'];
   return [
     ...permissionProblems(asked, android),
     ...asked.filter((name) => LOCATION.test(name)).map((name) => `asks for ${name} although LOCATION=off`),
