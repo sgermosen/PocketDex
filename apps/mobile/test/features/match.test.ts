@@ -13,6 +13,7 @@ import {
   suggestTeam,
   targetOf,
 } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Beat, View } from '../../src/features/match/beats.ts';
 import { beatsOf, guestKey, viewOf } from '../../src/features/match/beats.ts';
@@ -20,6 +21,7 @@ import { heartsNow, outcomeOf } from '../../src/features/match/outcome.ts';
 import { friendsOf } from '../../src/features/match/people.ts';
 import type { Move, Solo } from '../../src/features/match/solo.ts';
 import { begin, byFit, fitOf, justRight, move, report, sitDown, whoWouldHelp } from '../../src/features/match/solo.ts';
+import { heardOf, wordsOf } from '../../src/features/match/words.ts';
 
 const NOW = Date.parse('2026-05-30T15:00:00Z');
 const globe = content.realms[0]!;
@@ -173,6 +175,7 @@ describe('the last card', () => {
     for (const { before, after } of end.team) expect(after).toBeGreaterThan(before);
     expect(end.helper).toBeNull();
     expect(end.guardian).toBeNull();
+    expect(end.guest?.id).toBe('flaplet');
   });
   it('won against a guardian: it waits outside, and the presents come when it has been helped', () => {
     const end = ending(QUILT, ['snoozle', 'fortling', 'plumpo'], 30, 0.9);
@@ -192,17 +195,21 @@ describe('the last card', () => {
 
 describe('the beats', () => {
   const begun = () => begin(at(QUILT, ['snoozle', 'fortling', 'plumpo'], 8), QUILT, content)!;
-  const tell = (before: Solo, one: Move) => {
+  const tell = (before: Solo, one: Move, known = false) => {
     const step = move(before, one)!;
-    return { ...step, beats: beatsOf(before.match, step.events, step.solo.match, 0, trickOf) };
+    return { ...step, beats: beatsOf(before.match, step.events, step.solo.match, 0, trickOf, known) };
   };
+  const GLAD = { cue: 'clip', clip: 'happy' };
   const times = (beats: Beat[]) => beats.map(({ ms }) => ms).filter((ms) => ms > 0);
   const cues = (beats: Beat[]) => beats.flatMap(({ cue }) => cue ?? []);
 
   it('a cheer travels, the ribbon of the guest sinks, and then its wind is on the way', () => {
     const { beats, solo } = tell(begun(), { do: 'cheer', timing: 1 });
     expect(times(beats)).toEqual([930, 500, 600]);
-    expect(beats[0]).toMatchObject({ sound: 'cheer-perfect', cue: { cue: 'cheer', side: 'own', power: 0.8 } });
+    expect(beats[0]).toMatchObject({
+      sound: 'cheer-perfect',
+      cue: [{ cue: 'cheer', side: 'own', power: 0.8 }, GLAD, GLAD],
+    });
     expect(beats[0]!.view.courage[guestKey(0)]).toBe(1);
     expect(beats[1]!.view.courage[guestKey(0)]).toBeLessThan(1);
     expect(beats[2]).toMatchObject({
@@ -221,6 +228,64 @@ describe('the beats', () => {
     expect(beats.at(-1)!.view.fan).toBeNull();
   });
 
+  it('tells once what a friend does to a guest, and then praises the cheer, never twice in the same words', () => {
+    const solo = begin(at(PYJAMA, ['flaplet', 'fortling'], 2), PYJAMA, content)!;
+    solo.match.foes[0]!.courageMax = 1_000;
+    solo.match.foes[0]!.courage = 1_000;
+    const said = (known: boolean, log: number) => {
+      solo.match.log = log;
+      return tell(solo, { do: 'cheer', timing: 1 }, known).beats[1]!.words;
+    };
+    expect(said(false, 0)).toEqual({ say: 'effect', effect: 'soft' });
+    expect(said(true, 2)).toEqual({ say: 'grade', grade: 'perfect', take: 2 });
+    expect(said(true, 4)).toEqual({ say: 'grade', grade: 'perfect', take: 1 });
+  });
+
+  it('a guest that is half moved begins to smile, once', () => {
+    const solo = begun();
+    const { courageMax } = solo.match.foes[0]!;
+    solo.match.foes[0]!.courageMax = 1_000;
+    solo.match.foes[0]!.courage = 501;
+    expect(courageMax).toBeGreaterThan(0);
+    const first = tell(solo, { do: 'cheer', timing: 1 }, true);
+    expect(first.beats[1]).toMatchObject({ words: { say: 'warms' }, cue: { ...GLAD, key: guestKey(0) } });
+    const { solo: calm } = tell(first.solo, { do: 'guard', timing: 1 });
+    expect(tell(calm, { do: 'cheer', timing: 1 }, true).beats[1]!.words).toMatchObject({ say: 'grade' });
+  });
+
+  it('only those who are awake hop along, and only for the best cheers', () => {
+    const solo = begun();
+    solo.match.lanes[0]!.team[2]!.resting = true;
+    const glad = (timing: number) => cues(tell(solo, { do: 'cheer', timing }).beats.slice(0, 1)).slice(1);
+    expect(glad(1)).toEqual([{ ...GLAD, key: solo.match.lanes[0]!.team[1]!.key }]);
+    expect(glad(0.7)).toEqual([]);
+  });
+
+  it('whoever only listens hears the ribbons and what kind of wind it is', () => {
+    const { beats, solo } = tell(begun(), { do: 'cheer', timing: 0.7 });
+    expect(beats[1]!.ear).toMatchObject({ ear: 'courage', key: null, species: 'tinpostor' });
+    expect(beats[2]!.ear).toEqual({ ear: 'wind', move: 'puff', element: 'cozy', to: 'dream' });
+    const hug = tell(solo, { do: 'guard', timing: 0.7 }).beats;
+    expect(hug[1]!.ear).toMatchObject({ ear: 'courage', species: 'snoozle' });
+    const t = createTranslator('en');
+    expect(heardOf(beats[2]!.ear!, t, [], content)).toBe('Hug the wind. This wind goes right to the heart.');
+    expect(heardOf(hug[1]!.ear!, t, [], content)).toMatch(/^Snoozle: \d+% courage$/);
+  });
+
+  it.each(['en', 'es-MX'])('has words for everything in %s', (language) => {
+    const t = createTranslator(language);
+    const lines = (['nice', 'great', 'perfect'] as const).flatMap((grade) =>
+      ([0, 1, 2] as const).flatMap((take) => [
+        wordsOf({ say: 'grade', grade, take }, t, [], content).text,
+        wordsOf({ say: 'hug', grade, take }, t, [], content).text,
+      ]),
+    );
+    expect(new Set(lines).size).toBe(18);
+    const last = QUILT.match!.foes.at(-1)!.speciesId;
+    const comes = (species: string) => wordsOf({ say: 'comes', species }, t, [], content).text;
+    expect(comes(last)).not.toBe(comes('snoozle').replace(/Snoozle/, content.speciesById.get(last)!.name));
+  });
+
   it('never says a word about a wind that nobody has hugged', () => {
     const { solo } = tell(begun(), { do: 'cheer', timing: 0 });
     const { beats } = tell(solo, { do: 'guard', timing: 0 });
@@ -236,10 +301,10 @@ describe('the beats', () => {
     expect(beats[0]).toMatchObject({
       sound: 'cheer-special',
       words: { say: 'trick', species: 'snoozle' },
-      cue: { cue: 'trick', trick: trickOf('snoozle') },
+      cue: [{ cue: 'trick', trick: trickOf('snoozle') }, GLAD, GLAD],
       view: { sparkle: 0 },
     });
-    expect(beats[1]).toMatchObject({ cue: { cue: 'cheer', power: 1 } });
+    expect(beats[1]).toMatchObject({ cue: [{ cue: 'cheer', power: 1 }] });
   });
 
   it('a snack brings hearts, another friend steps on the rug', () => {

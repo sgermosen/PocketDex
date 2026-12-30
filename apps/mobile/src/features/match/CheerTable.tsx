@@ -22,10 +22,11 @@ import { ClosingRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
 import { PaperFan } from './PaperFan.tsx';
 import type { Friend } from './people.ts';
-import { feelsOf, SayLine } from './SayLine.tsx';
+import { SayLine } from './SayLine.tsx';
 import type { Move } from './solo.ts';
 import { CheerToy, FriendToy, SideToy, SnackToy, SpecialToy } from './Toys.tsx';
 import { useAloud } from './use-ease.ts';
+import { feelsOf } from './words.ts';
 
 export interface CheerTableProps {
   /** How the table looks right now. It walks behind the rules. */

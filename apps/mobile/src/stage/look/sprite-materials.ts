@@ -76,6 +76,8 @@ export function spriteMaterial(sprite: SpriteName, color: string, blend: Blend):
         diffuseTexture: source as { uri: string },
         diffuseColor: color,
         blendMode: blend === 'shine' ? 'Add' : 'Alpha',
+        // or slow phones draw a dark edge around everything soft: see THROUGH in materials.ts
+        colorWriteMask: ['Red', 'Green', 'Blue'],
         writesToDepthBuffer: false,
         cullMode: 'None',
         wrapS: 'Clamp',

@@ -10,6 +10,7 @@ import {
   ElementBadge,
   feel,
   Icon,
+  IconButton,
   LongList,
   mix,
   Page,
@@ -63,7 +64,7 @@ export function TeamTable({
   footer,
 }: TeamTableProps) {
   const t = useText();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   const columns = Math.max(3, Math.floor((room + GAP) / (PLATE + GAP)));
   const plate = Math.floor((room - GAP * (columns - 1)) / columns);
@@ -77,7 +78,7 @@ export function TeamTable({
         keyExtractor={({ uid }) => uid}
         columnWrapperStyle={styles.columns}
         ListHeaderComponent={
-          <View style={styles.above}>
+          <View style={[styles.above, height < LOW && styles.lowAbove]}>
             <Guests guests={guests} />
             <Chairs friends={friends} chosen={chosen} advice={advice} onToggle={onToggle} onAdvice={onAdvice} />
             <View style={styles.heading}>
@@ -109,7 +110,7 @@ function Guests({ guests }: { guests: readonly Species[] }) {
   const at = touched ?? (low ? null : 0);
   const guest = at === null ? null : (guests[at] ?? null);
   const word = (element: ElementId): string => t(`common.element.${element}`);
-  const size = low ? 52 : guests.length > 3 ? 54 : 66;
+  const size = low ? 44 : guests.length > 3 ? 54 : 66;
   return (
     <Card look="felt" colour={realm.sky[0]} style={[styles.guests, low && styles.lowGuests]}>
       <View style={styles.row} accessibilityRole="radiogroup">
@@ -165,10 +166,19 @@ function Chairs({
   onAdvice,
 }: Pick<TeamTableProps, 'friends' | 'chosen' | 'advice' | 'onToggle' | 'onAdvice'>) {
   const t = useText();
+  // on a low phone Wick stands beside the question: his long button would push the friends below the edge
+  const low = useWindowDimensions().height < LOW;
   return (
-    <Card style={styles.table}>
+    <Card style={[styles.table, low && styles.lowTable]}>
       {advice ? (
-        <Speaker who="wick" face="happy" text={advice} size={52} />
+        <Speaker who="wick" face="happy" text={advice} size={low ? 42 : 52} />
+      ) : low ? (
+        <View style={styles.question}>
+          <View style={styles.words}>
+            <Words kind="heading">{t('match.team.ask')}</Words>
+          </View>
+          <IconButton icon="wick" label={t('match.team.advice')} onPress={onAdvice} testID="match-advice" />
+        </View>
       ) : (
         <Words kind="heading" align="center">
           {t('match.team.ask')}
@@ -180,7 +190,7 @@ function Chairs({
           return <Chair key={chair} friend={friend} onPress={onToggle} />;
         })}
       </View>
-      {advice ? null : (
+      {advice || low ? null : (
         <Button
           label={t('match.team.advice')}
           icon="wick"
@@ -294,10 +304,11 @@ function Sign({ fit }: { fit: Fit }) {
 
 const styles = StyleSheet.create({
   above: { gap: SPACE.medium },
+  lowAbove: { gap: SPACE.small },
   columns: { gap: GAP, justifyContent: 'flex-start' },
   heading: { alignItems: 'center', marginBottom: SPACE.tiny },
   guests: { gap: SPACE.small, padding: SPACE.medium },
-  lowGuests: { paddingVertical: SPACE.small },
+  lowGuests: { padding: SPACE.small },
   row: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.tiny },
   guest: {
     flexGrow: 1,
@@ -318,6 +329,8 @@ const styles = StyleSheet.create({
   because: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
   words: { flex: 1 },
   table: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  lowTable: { paddingVertical: SPACE.small },
+  question: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
   chairs: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.tiny },
   chair: { flexGrow: 1, flexBasis: 0, maxWidth: 140, alignItems: 'center' },
   seat: { height: SEAT, justifyContent: 'center' },

@@ -229,6 +229,22 @@ test('read to me: a sleeping globe, and every goal after a touch', async ({ game
   await expect.poll(async () => (await spoken()).at(-1), { message: 'a closed card is quiet' }).toBeNull();
 });
 
+test('two quick touches on the Lantern Key are one question', async ({ game }) => {
+  await game.open({ age: 'little' });
+  await goToStage(game, 'ch-06');
+  await game.do((g) => g.give([{ type: 'item', id: 'lantern-key', qty: 2 }]));
+  await game.do((g) => g.nav.push('stage', { id: 'ch-06' }));
+  await game.at('stage');
+  await game.settled();
+  await game.page.getByTestId('lantern-key').scrollIntoViewIfNeeded();
+  await together(game, 'lantern-key', 'lantern-key');
+  await expect(game.page.getByText('Not now')).toHaveCount(1);
+  await game.tap('Not now');
+  await game.settled();
+  await expect(game.page.getByText('Not now'), 'nobody asks a second time').toHaveCount(0);
+  expect(await game.do((g) => g.stores.game.getState().player.bag['lantern-key'])).toBe(2);
+});
+
 test('a Spanish family without network, somebody who has everything, and a tablet that lies on its side', async ({
   game,
 }) => {
