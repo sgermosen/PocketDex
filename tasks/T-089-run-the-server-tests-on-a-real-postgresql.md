@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: server
 status: taken
-since: 2026-12-30 01:14
+since: 2026-12-30 10:43
 by: 2026-12-29-a
 needs: []
 files: [.github/workflows/ci.yml, apps/server/test/db.test.ts, apps/server/test/shop/orders.test.ts, e2e/support/stand.mjs, apps/server/README.md, docs/ARCHITECTURE.md]
