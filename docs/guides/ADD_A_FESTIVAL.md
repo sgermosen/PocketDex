@@ -31,7 +31,7 @@ The app hangs up a poster that was printed for exactly this festival. A child of
 
 - **One large thing in the middle, one small story around it.** The sheet is 320 points wide and 270 high; the lowest 30 lie under the ribbon with the tagline.
 - **Few inks:** flat colours a hair beside a dark line (`press.ts` does it), rays, screen dots, short cuts of the gouge. No gradients. `inks.key` is the ink of the line, the name and the ribbon: at least 7 : 1 on the paper.
-- **It lives a little:** parts that move are `layers` with a `life` of their own (sway, flicker, bob, hop, turn, twinkle, stream, pass). The rest stands still, and in calm mode everything does.
+- **It lives a little:** parts that move are `layers` with a `life` of their own (sway, flicker, bob, hop, turn, twinkle, stream, pass, rise). The rest stands still, and in calm mode everything does. `pass` is for something short, such as a drop: the next one follows close behind it. What is long, such as steam, takes `rise`, one layer for each wisp: two that cross each other look like a rope.
 - **People** come from `people.ts`: every colour of skin and hair, every age, and nobody is only watching.
 - What comes in from outside, such as an arm or the stick of a flag, goes through `inside(SKY, …)`: then it ends where the print ends. A test finds every arm that stops in mid-air.
 - Two small ornaments for the edge in `prints/edge.ts`, and one line in `prints/index.ts`. `festival-print.test.ts` is red until both are there.
