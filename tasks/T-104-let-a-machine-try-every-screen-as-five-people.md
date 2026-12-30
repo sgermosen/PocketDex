@@ -179,5 +179,5 @@ letters is what an Android phone draws. **Proven at 11:13 UTC** (`phone-mya0q2v8
 without the words and one with loud ones, so it knows the ground behind each letter. **Green on GitHub since 12:06 UTC in both sizes** (look `web-pale-mya348l4`, a little more than two minutes each): no word on any of the 38 screens is too pale. Nothing to do here; `complaints()` does not need to look at colours.
 
 **Seen from outside** (2026-12-30-a, second pair of eyes of T-280, 12:10 UTC), two lines in `debug/controls.ts`, nothing changed there:
-- `g.weather(...)` and the buttons for it in `HarnessPanel.tsx` do nothing: `useDebugWeather` is written and never read, neither today nor in any earlier version of `stage/`. So `low-petals` in `e2e/stage.spec.ts` shows fireflies. One line in `stage/look/Air.tsx` would give it a reader. No globe of the game has rain, so nobody ever walks in it
+- (Settled: `Air.tsx` reads `useDebugWeather` now.) No globe of the game has rain, so nobody ever walks in it
 - (Settled at 12:06 UTC: `g.stage` builds the map between the pictures now, `mapWork.step(10)`.)

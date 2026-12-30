@@ -288,6 +288,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
   than half of what is free, and on a phone of 320 x 568 the picture keeps 90 points under HUD, title, panel, footer and tab bar. If that is not enough for your subject, the texts are too long.
 - Small notes (`toast`) find their place by themselves (`noteSpot` and `noteShape` in `apps/mobile/src/ui/shell/toasts.ts`): over the HUD, because below it the buttons of the screen begin; on a high phone over the 3D picture below
   the title and `under`; over a sheet above the way back; while somebody types over the title. A frame of your own over the picture says where its top ends: `useNotesBelow(points)`, counted from the safe edge.
+  A screen with a great moment of its own (somebody comes out of a pot) lets the news wait until it is over: `useNewsWait(true)`. A refusal still comes at once.
 - By hand only when the parts lie differently (`features/outing/Handshake.tsx`): `useStage(scene, { covers: { top, bottom } })` with the points that are hidden at the edges, and `useSafeAreaInsets()` with `useRoom()`.
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
 - **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.

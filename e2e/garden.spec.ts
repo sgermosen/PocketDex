@@ -3,7 +3,7 @@ import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
-import { makeFriends as befriend } from './support/journey.ts';
+import { makeFriends as befriend, notesAreGone } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
 const MAY = '2026-05-25T15:00';
@@ -13,9 +13,8 @@ const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoz
 /** The first one as a new player gets it. The others have lived here for a while: no note about each of them lies on the pictures. */
 async function makeFriends(game: Game, species: readonly string[]): Promise<string[]> {
   const [first] = await befriend(game, species.slice(0, 1));
-  const note = game.page.getByText(/ moves into your garden$/);
-  await expect(note).toBeVisible();
-  await expect(note).toHaveCount(0);
+  await expect(game.page.getByText(/ moves into your garden$/)).toBeVisible();
+  await notesAreGone(game);
   return game.do(
     (g, { first, others }) => {
       const { player, content } = g.stores.game.getState();
@@ -175,12 +174,15 @@ test('a ready pot waits, and whoever was inside says hello', async ({ game }) =>
   await expect(id(game, 'newcomer')).toContainText('Grandoze');
   await expect(id(game, 'newcomer')).toContainText('A new page');
   await expect(id(game, 'hello')).toHaveAttribute('aria-label', 'Hello, Grandoze!');
+  await expect(game.page.getByTestId('toast')).toHaveCount(0);
   expect(await spokenNow(spoken)).toMatch(/^Grandoze\. A new page\. /);
   await game.picture('hatched', ALL);
   // a touch beside it ends the celebration, and the friend stands in the meadow
   await id(game, 'painted-ground').click({ position: { x: 5, y: 5 } });
   await expect(id(game, 'newcomer')).toHaveCount(0);
   await expect(id(game, 'step-care')).toBeVisible();
+  // the note about the new level has waited: on a small phone it lay on the face that had just come out
+  await expect(game.page.getByTestId('toast')).toContainText('Keeper level 2!');
 
   // somebody whom the album knows already
   await grow(game, [0]);

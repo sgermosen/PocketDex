@@ -23,6 +23,15 @@ function tearsIn(node: HTMLElement): boolean {
   return false;
 }
 
+/** The words that together.tsx keeps in one line. */
+const hyphenated = (node: HTMLElement): HTMLElement[] =>
+  [...node.querySelectorAll('span')].filter((one) => one.style.whiteSpace);
+/** Such a word is longer than its line. A phone would break it anywhere, a browser lets it stand out. */
+function standsOut(node: HTMLElement, words: readonly HTMLElement[]): boolean {
+  const room = node.getBoundingClientRect().width;
+  return words.some((one) => one.getBoundingClientRect().width > room + 0.01);
+}
+
 /**
  * A phone also shrinks a line that is higher than the room around it. The height of a line does not shrink with its letters, so nothing stops that
  * before they are a dot of four points: adjustSpannableFontToFit on Android, scaleFontSizeToFitSize on an iPhone. Neither knows minimumFontScale.
@@ -49,7 +58,7 @@ function squeezedBy(node: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** Several lines: letters may shrink to `least` of their size until no word is torn apart any more. line = height of a line. */
+/** Several lines: letters may shrink to `least` of their size until no word is torn apart any more. line = height of a line. As in whole.native.ts. */
 export interface KeepWhole {
   least: number;
   line: number;
@@ -105,12 +114,22 @@ export function useShrink(
         node.style.fontSize = `${size * now}px`;
         node.style.lineHeight = `${line * now}px`;
       };
+      const shrinkWhile = (wrong: () => boolean): void => {
+        now = 1;
+        show();
+        while (now > smallest && wrong()) {
+          now = Math.max(smallest, now * SMALLER);
+          show();
+        }
+      };
+      const words = hyphenated(node);
+      for (const one of words) one.style.whiteSpace = 'nowrap';
       show();
       if (node.clientWidth === 0) return;
-      while (now > smallest && tearsIn(node)) {
-        now = Math.max(smallest, now * SMALLER);
-        show();
-      }
+      shrinkWhile(() => standsOut(node, words) || tearsIn(node));
+      if (!standsOut(node, words)) return;
+      for (const one of words) one.style.whiteSpace = 'normal';
+      shrinkWhile(() => tearsIn(node));
     };
     fit();
     // only a new width is a reason to look again: the height follows from what is done here

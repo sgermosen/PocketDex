@@ -19,7 +19,7 @@ import {
   useTheme,
 } from '../../ui/index.ts';
 import { ChildrensPrivacy } from './ChildrensPrivacy.tsx';
-import { titleIn, unbroken } from './settings.ts';
+import { titleIn } from './settings.ts';
 
 const openLink = (url: string): void => void openOutside(url);
 
@@ -47,7 +47,7 @@ export function LegalScreen({ params }: { params: Screens['legal'] }) {
   if (!open) return <Locked />;
   const edition = <Edition draft={document.draft} shown={shown} onChoose={setChosen} />;
   return (
-    <Page title={unbroken(title)} onBack={nav.back} ground="paper" testID={`text-${id}`}>
+    <Page title={title} onBack={nav.back} ground="paper" testID={`text-${id}`}>
       <ThemeProvider language={shown}>
         {id === 'privacy-for-children' ? (
           <ChildrensPrivacy blocks={document.blocks} onDocument={openText} onLink={openLink} forGrownUps={edition} />

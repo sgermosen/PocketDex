@@ -68,11 +68,5 @@ function One({ i, color, sprite, blend, move, turned }: Omit<SwarmProps, 'colors
 export function Swarm({ colors, ...way }: SwarmProps) {
   const ready = useSprites([way.sprite]);
   const [first] = useState(colors);
-  return ready ? (
-    <>
-      {first.map((color, i) => (
-        <One key={i} i={i} color={color} {...way} />
-      ))}
-    </>
-  ) : null;
+  return ready ? first.map((color, i) => <One key={i} i={i} color={color} {...way} />) : null;
 }

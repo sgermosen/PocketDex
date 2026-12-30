@@ -6,9 +6,10 @@ import { colours, vinyl } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
-// a phone has other files for these three, so the imports have no ending
+// a phone has other files for these four, so the imports have no ending
 import { useLetters } from './letters';
 import { useShrink } from './shrink';
+import { together } from './together';
 import { useWhole } from './whole';
 
 export interface WordsProps extends Omit<TextProps, 'style'> {
@@ -33,7 +34,16 @@ const MEANINGS = {
 const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);
 
 /** All text of the app. Follows the text size of the phone and the ink of the surface it stands on. */
-export const Words = memo(function Words({ kind = 'body', color, align, lines, style, ref, ...rest }: WordsProps) {
+export const Words = memo(function Words({
+  kind = 'body',
+  color,
+  align,
+  lines,
+  style,
+  ref,
+  children,
+  ...rest
+}: WordsProps) {
   const { accent, grownUp } = useTheme();
   const surface = useInk();
   const { grow, ...type } = TYPE[kind];
@@ -47,7 +57,10 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
   const most = rest.maxFontSizeMultiplier ?? grow;
   const { asked, ours } = useLetters(most);
   const several = lines !== 1;
-  const whole = useWhole(rest.children, most, asked, several);
+  // whoever copies a code wants nothing in it that cannot be seen
+  const joined = several && !rest.selectable ? together(children) : children;
+  const hyphens = joined !== children;
+  const whole = useWhole(children, most, asked, several, hyphens);
   const by = ours ? Math.min(asked, whole.most) : 1;
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
@@ -59,7 +72,7 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     ref,
     fontSize,
     several ? null : least,
-    several && by > 1 ? { least: 1 / by, line: lineHeight } : null,
+    several && (by > 1 || hyphens) ? { least: Math.min(1, 1 / by), line: lineHeight } : null,
   );
   return (
     <Text
@@ -70,6 +83,8 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
         : lines === 1
           ? { numberOfLines: 1, adjustsFontSizeToFit: true }
           : { numberOfLines: Math.ceil(lines * Math.max(1, asked)) })}
+      // the sign that keeps a word together is for the eyes, and not every voice knows it
+      {...(hyphens && typeof children === 'string' && Platform.OS !== 'web' ? { accessibilityLabel: children } : {})}
       {...rest}
       allowFontScaling={!ours}
       maxFontSizeMultiplier={whole.most}
@@ -83,7 +98,9 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
         !!drawn.textShadowRadius && GLOWS,
         by !== 1 && { fontSize, lineHeight },
       ]}
-    />
+    >
+      {whole.apart ? children : joined}
+    </Text>
   );
 });
 

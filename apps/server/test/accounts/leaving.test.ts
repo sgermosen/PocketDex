@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Mail } from '../../src/adapters.ts';
 import { deletionMail } from '../../src/mail/index.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
-import { inactivityMail, knownAddressMail, leavingMail } from '../../src/services/letters.ts';
+import { inactivityMail, knownAddressMail, leavingMail, pausedMail } from '../../src/services/letters.ts';
 import { ask, befriend, confirmAddress, family, seenBy, sign } from '../friends/support.ts';
 import { buy, pass } from '../shop/support.ts';
 import { duringChange } from '../support/during.ts';
@@ -321,6 +321,10 @@ describe('a letter that sends somebody back into the game', () => {
     const quoted = (mail: Mail) =>
       [...mail.text.replace(/\s+/g, ' ').matchAll(/["“](.+?)["”]/g)].map(([, words]) => words);
     expect(quoted(knownAddressMail(reader, {}))).toEqual([t('account.login.forgot')]);
+    for (const who of ['adult', 'family'] as const)
+      expect(quoted(pausedMail(reader, { nickname: 'Sunny Otter', why: 'takenOver', who }))).toEqual([
+        t('account.login.forgot'),
+      ]);
     for (const mail of [leavingMail(reader, { deleteAfter }), deletionMail(reader, { deleteAfter })])
       expect(quoted(mail)).toEqual([t('account.manage.keep')]);
   });

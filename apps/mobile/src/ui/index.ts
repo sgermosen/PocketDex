@@ -57,7 +57,7 @@ export { useIntoView, useKeyboard } from './keyboard.ts';
 export type { FlightTarget, Reward, Spot } from './shell/flights.ts';
 export { flyRewards } from './shell/flights.ts';
 export type { Toast } from './shell/toasts.ts';
-export { toast } from './shell/toasts.ts';
+export { toast, useNewsWait } from './shell/toasts.ts';
 export { useFlightTarget } from './shell/useFlightTarget.ts';
 export type { CardProps } from './surfaces/Card.tsx';
 export { Card } from './surfaces/Card.tsx';

@@ -1,0 +1,44 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/e2e/everybody.spec.ts b/e2e/everybody.spec.ts
+index 4a3b533d7712b7a68784dd149733cd41373080bf..0185f388c059181214a0dcaa775f84ba215b5bfb 100644
+--- a/e2e/everybody.spec.ts
++++ b/e2e/everybody.spec.ts
+@@ -115,6 +115,23 @@ for (const [what, person, locale, size, letters] of [
+     );
+   });
+ 
++/** The words that say why a grown-up is asked are the only thing that gives way there, and one line of them says nothing. */
++test('large letters and the question for grown-ups on the smallest phone', async ({ game }) => {
++  mkdirSync(SHOTS, { recursive: true });
++  await game.open(openAs({ size: 'small', letters: 1.3 }));
++  await calm(game);
++  for (const locale of ['en', 'es'] as const) {
++    await speak(game, locale);
++    const reason = createTranslator(locale)('settings.legal.locked');
++    await game.do((g) => {
++      g.grownUp('ask');
++      g.nav.push('legal', { text: 'refunds' });
++    });
++    const question = game.page.getByTestId('grown-up-question');
++    await expect(question).toBeVisible();
++  }
++});
++
+ /** Calm is not dead. What may still move, and why nobody gets dizzy from it. */
+ const MAY_MOVE: Partial<Record<ScreenId, string>> = {
+   welcome: 'a third of the dust floats in the moonlight: specks of three points, slower than breath',
+@@ -429,6 +446,12 @@ test('it says no: every kind of mistake is found, also at the lower end of a pag
+       () => torn(front(game)),
+       /"Wardrobes" is torn apart/,
+     ],
++    [
++      'a word that ends a line behind its hyphen',
++      block('width:100px;font-size:20px', 'For your grown-ups'),
++      () => torn(front(game)),
++      /"grown-ups" is torn apart/,
++    ],
+     [
+       'a button that nobody can reach',
+       '<div style="height:60px;overflow:hidden"><div role="button" aria-label="Far" style="margin-top:90px;height:60px"></div></div>',
