@@ -5,7 +5,7 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import type { ScreenId } from '../../src/contracts/nav.ts';
 import type { Facts, Who } from '../../src/features/parents/doors.ts';
-import { doors, newsOf } from '../../src/features/parents/doors.ts';
+import { doors, newsOf, reasonOf } from '../../src/features/parents/doors.ts';
 import {
   bars,
   dayName,
@@ -193,6 +193,12 @@ describe('the doors', () => {
     for (const door of doors(guest)) door.open({ push });
     expect(push).toHaveBeenCalledWith('account', { step: 'register' });
     expect(push).toHaveBeenCalledWith('legal', { text: 'privacy-notice' });
+  });
+
+  it('say why there are no numbers, when it is not the connection', () => {
+    expect(reasonOf(['suspended', 'letter'])).toBe('suspended');
+    expect(reasonOf(['expired'])).toBe('expired');
+    expect(reasonOf(['ending', 'questions'])).toBeNull();
   });
 
   it('are called as in the legal texts', () => {

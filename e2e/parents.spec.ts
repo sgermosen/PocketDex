@@ -211,6 +211,25 @@ test('without a connection the faces stay, and the numbers come later', async ({
   await expect(at(game, 'no-numbers')).toBeHidden();
 });
 
+test('a paused family and a phone that has to sign in again read why, and nothing else is asked of them', async ({
+  game,
+}) => {
+  await game.open();
+  await signUp(game);
+  await addKid(game, { name: 'Brave Lantern' });
+  await game.page.route('**/v1/family/report?*', (route) => route.abort());
+  await goIn(game);
+  await expect(at(game, 'no-numbers')).toBeVisible();
+  for (const problem of ['suspended', 'expired'] as const) {
+    await game.do((g, one) => g.stores.session.setState({ problem: one }), problem);
+    await expect(at(game, `news-${problem}`)).toBeVisible();
+    await expect(at(game, 'no-numbers')).toBeHidden();
+    await game.picture(problem, { also: ['small'] });
+  }
+  await at(game, 'news-expired').click();
+  await game.at('account');
+});
+
 test('whoever leaves the last room locks the door', async ({ game }) => {
   await game.open({ age: 'kid' });
   const until = () => game.do((g) => g.stores.device.getState().parentUntil);

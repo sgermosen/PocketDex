@@ -3,7 +3,7 @@ import { nav } from '../../nav/index.ts';
 import { useDevice, useGame, useSession } from '../../state/index.ts';
 import { Button, Icon, Page, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
 import { ChildCard } from './ChildCard.tsx';
-import { doors, newsOf } from './doors.ts';
+import { doors, newsOf, reasonOf } from './doors.ts';
 import { NewsCard, NoNumbers } from './News.tsx';
 import { lastWalk, lastWalkText, questionFor } from './report.ts';
 import { choose, useFamily } from './use-days.ts';
@@ -61,7 +61,7 @@ export function ParentsScreen() {
         <NewsCard key={one} news={one} />
       ))}
       {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
-      {family.state === 'problem' && !session.problem ? <NoNumbers again={family.again} /> : null}
+      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} /> : null}
 
       {shown.map((person) => (
         <ChildCard

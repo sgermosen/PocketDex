@@ -114,5 +114,5 @@ const styles = StyleSheet.create({
     backgroundImage: `linear-gradient(180deg, #bfc6f2, #dcd5f3 30%, #f8e3e4 58%, #ffeecb 80%, ${colours.paperLight})`,
   },
   star: { position: 'absolute' },
-  words: { maxWidth: 300 },
+  words: { maxWidth: 252 },
 });

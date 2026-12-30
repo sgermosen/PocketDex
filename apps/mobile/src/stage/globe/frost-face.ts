@@ -6,7 +6,7 @@ import type { V3 } from '../math.ts';
 const RAD = Math.PI / 180;
 /** Beside the reflection of the window, where the camera of the first picture looks. */
 const [ASIDE, UP] = [30 * RAD, 44 * RAD];
-const SIZE = 0.23;
+const SIZE = 0.18;
 
 /** A place of the flat drawing, lying on the ball. */
 function onGlass(x: number, y: number): V3 {
@@ -25,9 +25,10 @@ const stroke = (from: number, to: number, radius: number, middle: number): V3[] 
     return onGlass(Math.sin(angle) * r, middle + Math.cos(angle) * r);
   });
 
+/** Drawn, not built: no light and no shadow on it. */
 export function frostFace(): Modeller {
-  const line: Placed = { color: '#ffffff', finish: 'cloth', shade: 0 };
-  const finger = (t: number): number => 0.021 * Math.min(1, 0.35 + 5 * Math.min(t, 1 - t));
+  const line: Placed = { color: '#ffffff', finish: 'glow' };
+  const finger = (t: number): number => 0.016 * Math.min(1, 0.35 + 5 * Math.min(t, 1 - t));
   const kit = modeller()
     .tube(stroke(14, 366, 1, 0), finger, line, 7)
     .tube(stroke(118, 242, 0.56, 0), finger, line, 7);

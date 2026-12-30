@@ -35,6 +35,7 @@ Release: ________ Reviewer: ________ Date: ________
 ## 3. Grown-ups and consent
 
 - [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too.
+      Then leave the room with "back" and open it again at once: it asks again. The same after *Done, give the phone back*. (G29)
 - [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no. After two tries the phone has to wait a day.
 - [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. Two tests compare it with the
       legal text: `mail.test.ts` and `unconfirmed.test.ts` in `apps/server/test`. By hand: register with an address of your own in production and read name, address and phone.

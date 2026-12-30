@@ -141,7 +141,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | go back or close a sheet | `nav.back()`. On the last screen it leads to `globe` |
 | open a small sheet that only your screen needs | `nav.tray(PotTray, { pot })`, for a list `nav.tray(Everybody, undefined, { tall: true })`. See below |
 | ask before somebody leaves | `useLeaveGuard(playing ? () => ask({ title, no: true }) : null)`. Counts for "back", not for `nav.reset` |
-| ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button on a page that everybody can open: `if (!(await askOnce())) return;` It asks every time, and the door is closed behind the answer. `askGrownUp()` opens the rooms of the grown-ups for five minutes: only in front of their own pages and trays |
+| ask for the grown-up | `grownUp: true` in `index.ts` asks by itself, and whoever leaves the last of these pages in any way locks the door. For one button on a page that everybody can open: `if (!(await askOnce())) return;` It asks every time, and the door is closed behind the answer. `askGrownUp()` opens the rooms of the grown-ups for five minutes: only in front of their own pages and trays |
 | leave the app | `openOutside('https://...')`, `openOutside('mailto:...')`, from every page: the question for the grown-up is part of it. Only fixed addresses, never one that somebody typed or that the server sent |
 | hand over a file | After the question `services.device.shareFile(uri, 'application/json')`, with `uri` from `services.assets.temporary(name, bytes)`. false = this phone cannot share |
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
@@ -398,7 +398,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 - `const t = useText();`, then `t('bag.title')`, `t('bag.inside', { count })`, `` t(`common.element.${species.element}`) ``. Outside of components `createTranslator(useDevice.getState().locale)` from `@game/i18n`.
   A text that depends on a number is an object with exactly `one` and `other`, and `{count}` is a number.
 - The name of a player or a family is stored in English and shown with `t.nickname(name)`: *Brave Lantern*, *Farol Valiente*. Send and compare only the stored one; sort by the one that is shown.
-- Numbers and units only with `t.number(v)`, `t.percent(share)`, `t.distance(metres)`, `t.minutes(n)`, `t.duration(ms)`, `t.time(minuteOfDay)`, `t.price(cents, currency)`, `t.date(day, 'short')`, `t.list(parts)`.
+- Numbers and units only with `t.number(v)`, `t.percent(share)`, `t.distance(metres)`, `t.minutes(n)`, `t.duration(ms)`, `t.time(minuteOfDay)`, `t.price(cents, currency)`, `t.date(day, 'short')`, `t.weekday(day)`, `t.list(parts)`.
 - **Already in `common`:** `button.*` (ok back next close cancel notNow yes no done start continue tryAgain save change remove choose open show more skip help send accept decline settings home letsGo askGrownUp), `word.*`
   (every name of the game: Light, thread, soft spot, dream pot, keeperLevel...), `element mood ribbon rarity daypart ring size walkMode ageBand slot effect grade cast emote`, `because.<element>.first` and
   `.second` (why a soft spot helps, in the order of `SOFT_SPOTS`), `grumble.<element>`, `count.*` (brumigos pages hearts stars buttons

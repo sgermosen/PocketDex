@@ -126,6 +126,15 @@ test('our own edge from close by', async ({ game }) => {
   }
 });
 
+test('a picture that cannot be opened leaves its drawing on the plate', async ({ game }) => {
+  await game.page.route(/hat-sun[^/]*\.webp/, (route) => route.abort());
+  await game.open();
+  await game.do((g) => g.nav.push('gallery', { page: 'cosmetics' }));
+  const plate = game.page.getByText('Big Sun Hat', { exact: true }).locator('..');
+  await expect(plate.locator('svg')).toBeVisible();
+  await expect(plate.locator('img')).toHaveCount(0);
+});
+
 test('in calm motion the aurora stands still', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ age: 'kid', stage: true });
@@ -137,7 +146,7 @@ test('in calm motion the aurora stands still', async ({ game }) => {
   expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
   await game.picture('globe-aurora-calm', { languages: ['en'] });
   // the upper edge of the ball, where nothing else moves
-  const edge = () => game.page.screenshot({ clip: { x: 120, y: 270, width: 150, height: 50 } });
+  const edge = () => game.page.screenshot({ clip: { x: 120, y: 176, width: 150, height: 40 } });
   const before = await edge();
   await game.page.waitForTimeout(3_000);
   expect((await edge()).equals(before)).toBe(true);
