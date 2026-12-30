@@ -23,6 +23,9 @@ export function CodeScanner({ onCode, onProblem, paused = false, style }: CodeSc
   const found = useMemo(() => onceUntilGone((text) => latest.current(text)), []);
 
   useEffect(() => {
+    if (!paused) found.goOn();
+  }, [paused, found]);
+  useEffect(() => {
     if (Platform.OS !== 'android' || paused || !ready) return;
     let looking = true;
     (async () => {
@@ -31,7 +34,7 @@ export function CodeScanner({ onCode, onProblem, paused = false, style }: CodeSc
           const picture = await camera.current?.takePictureAsync({ skipProcessing: true, shutterSound: false });
           const pixels = picture ? await pixelsOf(picture.uri) : null;
           const text = pixels && looking ? codeIn(pixels) : null;
-          if (text) found(text);
+          if (text) found.see(text);
         } catch {
           // the camera was busy or the app went away: the next look will tell
         }
@@ -45,7 +48,7 @@ export function CodeScanner({ onCode, onProblem, paused = false, style }: CodeSc
 
   const onIphone =
     Platform.OS === 'ios' && !paused
-      ? { barcodeScannerSettings: QR_ONLY, onBarcodeScanned: ({ data }: { data: string }) => found(data) }
+      ? { barcodeScannerSettings: QR_ONLY, onBarcodeScanned: ({ data }: { data: string }) => found.see(data) }
       : {};
   return (
     <CameraView
