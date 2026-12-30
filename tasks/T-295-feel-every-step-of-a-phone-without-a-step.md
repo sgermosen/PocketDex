@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 11:48
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/mobile/modules/motion/ (new), apps/mobile/src/services/phone/motion.ts (new), apps/mobile/src/services/phone/steps.ts, apps/mobile/src/services/phone/compass.ts, apps/mobile/test/steps.test.ts, apps/mobile/test/compass.test.ts, apps/mobile/test/motion.test.ts (new), apps/mobile/src/services/shared/step-meter.ts, apps/mobile/test/sensors.test.ts, apps/mobile/src/state/world/guides.ts, packages/globe/src/walk/steps.ts, packages/globe/test/steps.test.ts, docs/ARCHITECTURE.md, docs/COMPLIANCE.md, tasks/T-119-settle-what-only-the-owner-can-settle.md]
 verify: npm run typecheck -- mobile && npx vitest run --project mobile steps compass motion sensors && npx vitest run --project globe steps && node apps/mobile/scripts/check-privacy.mjs
@@ -50,8 +48,8 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 
 ## Done when
 - [x] `motion.test.ts`, `steps.test.ts` and `compass.test.ts` are green, and each of the ways above has a test
-- [ ] The finished app asks for no permission more than before (`node apps/mobile/scripts/check-privacy.mjs`, and `tools/native-privacy.mjs` in the native build)
-- [ ] A native build is green, and the finger walks with it: the metres on the globe are what was walked
+- [x] The finished app asks for no permission more than before (`node apps/mobile/scripts/check-privacy.mjs`, and `tools/native-privacy.mjs` in the native build)
+- [x] A native build is green, and the finger walks with it: the metres on the globe are what was walked
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-099, 13:01 UTC): your native run 52754700017 is the first one with the stricter checks of the finished apps (backups, screens, encryption, the questions of the iPhone). When its step *What the finished app asks for, contains and tells the store* is red,
@@ -106,3 +104,11 @@ In the browser on GitHub (12:15 to 12:35 UTC): `outing` 12 of 12, and the whole 
    `package=game.motion.MotionModule` may read like `package=a1.b`. `pushes()` in `tools/finger/phone.ts` recognises us by the number of the app since 12:46 UTC. If `samplingPeriod=200000us` is there for the accelerometer instead, the library was taken: then `Motion` is missing in the app or Android has refused
 3. The metres of the walk on the globe: at least 95 of 100 of what the legs walked, also on this slow machine, and no *You are hurrying* on the way. Then the picture of the globe while the phone is turned: no jerks, north stays north
 4. The app goes away and comes back in the middle of the walk, and is ended: no crash in a thread called `game.motion`
+
+**(15:45 UTC, the lead) Seen in the real Android app; this task is done.** Run 52759565744 (code of 13:26 UTC) is green in all four jobs, with the same 14 permissions as before. The fifteenth try of the finger (run 52767000701) walked with that app on a machine that needed 22 seconds for one look at the screen:
+1. No new permission, see above
+2. The pushes come 0.040 s apart (`ts=3477.016`, `.056`, `.096`, ...), and Android has written down `samplingPeriod=40000us batchingPeriod=500000us`: ours, not the library
+3. 159 steps are 87 m, and the globe said 88 m, with *Plenty of daylight* and no word about hurrying. (The program of the finger had looked a few seconds too early, at 61 m, and called that red. It gives a busy phone time to draw now.)
+4. The app was ended and opened again twice: not one line about `game.motion` in the log, and no crash
+
+What no machine shows is in the sheet for real phones (`apps/mobile/README.md`): how many of 100 steps a phone feels in a hand, a pocket and a bag (H3), and whether the globe turns as the hand does (H4).

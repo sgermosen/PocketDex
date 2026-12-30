@@ -43,8 +43,11 @@ test('a full phone says so in the middle of the game, and forgets nothing as soo
   await game.open({ age: 'kid' });
   const buttons = (await game.state()).player.wallet.buttons;
   await refuse(game, 'game');
-  await game.do((g) => g.give([{ type: 'buttons', amount: 7 }]));
-  await game.do((g) => g.save());
+  // both at once: a second later the game would try to keep it by itself, and on a slow machine our first time was its second one
+  await game.do((g) => {
+    g.give([{ type: 'buttons', amount: 7 }]);
+    return g.save();
+  });
   // the first time the phone tidies up by itself, and perhaps that is enough
   await expect(game.page.getByText(note)).toHaveCount(0);
   await game.do((g) => g.save());
