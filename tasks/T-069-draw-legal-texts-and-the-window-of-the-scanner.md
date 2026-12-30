@@ -85,11 +85,14 @@ Written: `ui/text/legal.ts` with its test (all seven texts in both languages), `
 window, `type/refunds` only that text), `e2e/scanner.spec.ts`, the guide (sections 9, 11, 13 and 15).
 
 Decisions, each with its reason:
-- **The first fourteen blocks are drawn at once, the others right after the page has opened** (`useDeferredValue`). A `FlatList` cannot stand in a scrolling `Page`, and the notice has 42 blocks with some 250 pieces of text.
-  Blocks are `memo` and `filled` gives back the same object for a block without a gap, so a tick draws nothing but its own line.
+- **Eight blocks are drawn at once, the others in steps of eight, one step for each picture** (`useSteps`). A `FlatList` cannot stand in a scrolling `Page`, and the notice has 42 blocks with some 250 pieces of text. The consent
+  has seven blocks, so it is never seen without its boxes. Blocks are `memo` and `filled` gives back the same object for a block without a gap, so a tick draws nothing but its own line.
 - **Columns are not equally wide**: every column first gets room for its longest word, the rest goes where most is written (`sharesOf`). Equal ones broke *consentimiento* in the middle at 320 points, and the table "If ... then ..."
   was a quarter longer.
-- **`shapeOf` counts in letters**: with letters twice as large, a tablet is only half as wide.
+- **`shapeOf` counts in letters**: with letters twice as large, a tablet is only half as wide. The width of a word is an estimate with three widths of letters, compared with the real font: *Somebody* needs a
+  quarter more for each letter than *Representative*, and one point decides whether a word breaks.
+- **Two columns stay together as long as no word breaks.** With normal letters that is true for every table at 320 points, a test holds it. With letters of 1.7 on the smallest phone, *Guardamo-s* and *languag-e* stood there: then
+  the pair stands below each other, and **both** cells carry the name of their column. The steps wanted "always beside each other", because "We never store" is not understood without its name. Now it always has it.
 - **A button says whose page it opens when its word does not**: *List*, below it *edpb.europa.eu*. "list" alone tells nobody anything.
 - **A block that is nothing but a way ("Read the whole privacy notice") is only its button.** Underlined and again below it, it looked like a mistake.
 - **An underlined word can be touched as well**, for those who try it. The button remains the way for thumbs and switches.

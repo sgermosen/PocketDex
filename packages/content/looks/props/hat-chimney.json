@@ -48,7 +48,8 @@
     },
     {
       "shape": "fluff", "r": [0.1, 0.085, 0.09], "bumps": 7, "amp": 0.24, "at": [1, 1.86, 0.05],
-      "c": ["#e3edf9", "#ffffff"], "mat": "matte", "nu": 11, "nv": 7, "loose": true
+      "c": ["#e3edf9", "#ffffff"], "mat": "matte", "nu": 11, "nv": 7, "loose": true, "id": "puff",
+      "move": ["bob", 0.04, 0.25]
     },
     {
       "shape": "lathe", "smooth": true, "prof": [[0.593, 0], [0.6, 0.036], [0.488, 0.109], [0.279, 0.172], [0, 0.19]],

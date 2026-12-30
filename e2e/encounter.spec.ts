@@ -123,7 +123,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await game.picture('meet', { also: ['small'] });
 
   await part(game, 'encounter-on').click();
-  await game.picture('feel', { also: ['small', 'tablet'] });
+  await game.picture('feel', { also: ['small'] });
   await part(game, 'feeling-sleepy').click();
   await expect(game.text('Yes! Sleepy.')).toBeVisible();
   expect(await encounter(game)).toMatchObject({ phase: 'soothe', feeling: 'right', mist: 80 });
@@ -133,7 +133,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await expect(part(game, 'charm-table')).toBeVisible();
   await stopTime(game);
   await part(game, 'treat-popcorn').click();
-  await game.picture('soothe', { also: ['small', 'tablet'] });
+  await game.picture('soothe', { also: ['small'] });
   await goOn(game);
   await soothe(game, 'snoozle', 'soft');
   await stopTime(game);
@@ -144,13 +144,13 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   // nobody has to touch anything to go on
   await expect(part(game, 'answer-soft')).toBeHidden();
   await sootheTheRest(game, 'snoozle');
-  await game.picture('ribbon', { also: ['small', 'tablet'] });
+  await game.picture('ribbon');
   await drawRibbon(game, known('snoozle').seal);
   // the rules know it at once: whoever closes the game now has this friend all the same
   await expect.poll(() => encounter(game)).toBeNull();
   await expect(part(game, 'encounter-name')).toBeVisible();
   await stopTime(game);
-  await game.picture('true-colours', { also: ['small'] });
+  await game.picture('true-colours', { also: ['small', 'tablet'] });
   await goOn(game);
   await part(game, 'encounter-on').click();
 

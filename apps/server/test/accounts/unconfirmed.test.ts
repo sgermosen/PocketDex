@@ -313,6 +313,24 @@ describe('a parent who leaves', () => {
     await confirm(partner);
     expect(await ask()).toMatch(/^Your access will be deleted/);
   });
+
+  it('does not take the children away from somebody who can still confirm, but nobody keeps them without', async () => {
+    const parent = await world.parent();
+    await confirm(parent);
+    const kid = await world.kid(parent);
+    await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
+    world.clock.advance(10 * DAY);
+    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    world.clock.advance(4 * DAY);
+    await world.services.farewell.deleteDue();
+    await world.settled();
+    // the last letter says what has really happened, also when it is not what the first one expected
+    expect(letters(parent).at(-1)!.subject).toBe('Your access is deleted');
+    expect((await partner.ok('GET /v1/me')).family.members.map((m) => m.playerId)).toEqual([partner.id, kid.id]);
+    world.clock.advance(10 * DAY);
+    await job();
+    expect(await kid.call('GET /v1/player')).toMatchObject({ status: 401, error: 'session' });
+  });
 });
 
 describe('where nobody has to confirm', () => {

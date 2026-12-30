@@ -293,5 +293,6 @@
     "mouth": "flat", "mouthY": -0.225, "mouthSize": 0.15, "blush": "#d890c4", "blushX": 0.375, "blushY": -0.13,
     "blushSize": 0.095, "line": 0.21, "skin": "#a9b4ea"
   },
-  "life": { "breath": 0.5, "speed": 0.8, "hop": 0.22, "sway": 0.8 }
+  "life": { "breath": 0.5, "speed": 0.8, "hop": 0.22, "sway": 0.8 },
+  "portrait": { "clip": "idle", "at": 0 }
 }

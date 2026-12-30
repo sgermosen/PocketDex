@@ -1,7 +1,7 @@
 {
   "id": "monotome",
   "name": "Monotome",
-  "memory": "Chapter four was about the lint filter. At half past three in the morning it was the most beautiful book in the world.",
+  "memory": "Chapter four was about the lint filter, and at half past three in the morning it was the most beautiful book in the world.",
   "pal": { "a": "#c3b69e", "b": "#8d8375", "r": "#e2574c", "t": "#2f9db0", "k": "#3d3024" },
   "mat": "cloth",
   "yaw": -20,

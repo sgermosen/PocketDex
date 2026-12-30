@@ -449,7 +449,7 @@ What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(g
 A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
 
 A soothing game, from `e2e/support/games.ts`. A busy computer draws slowly, so time stands still after `await holdTime(game)` and passes only when you say so: `await pass(game, 1.5)`. A hand then plays any of the eight games and
-stops where a picture is worth it: `for await (const moment of play(game, { spec, seed })) await game.picture(moment)`.
+stops where a picture is worth it: `for await (const moment of play(game, { spec })) await game.picture(moment)`.
 
 ## 16. Everything `__game` can do
 

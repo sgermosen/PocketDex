@@ -114,14 +114,19 @@ colours and one clear shape.
   many parts coarse: round things get corners. Soft boxes (`ball` with `sq` 5 or 6) need `nu` 16 and `nv` 8, or their corners are cut off.
 - **Echo Attic: 7 of 7 finished** (`feather-duster-tree`, `dust-sheet-chair`, `hatbox-tower`, `birdcage-lamp`, `photo-lily-pad`, `tv-aerial`, `suitcase-cliff`), all without a warning, seen from all sides, small and on their ground.
   Decided: the lamp in the birdcage is a glowing egg in a nest, because a ball in a cage could be anything. The bird on the television aerial has the blue of the lost feather below the birdcage: it moved there. The bird has no
-  eyes (no faces). The photo shows a big and a small round shape with a balloon. Not perfect: the fallen feather of the duster looks a little like a banana from the front.
+  eyes (no faces). The photo shows a big and a small round shape with a balloon. The fallen feather of the duster is coral and lies flat, because in ochre it was a banana.
 - **Snowdrift Lane: 8 of 8 finished** (`mitten-tree`, `too-big-snowball`, `snow-fort`, `scarf-bollard`, `gold-lantern-post`, `puzzled-ice-duck`, `hat-chimney`, `gold-window-house`), all without a warning, one sheet with all
   eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
-  an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its corners at few segments. Weakest: the steam of the chimney is a little solid.
+  an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its
+  corners at few segments. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge. Weakest: the steam of the chimney is a little solid.
 - **Dreamlight Library: 8 of 8 finished** (`page-leaf-tree`, `potted-star`, `rolling-library-ladder`, `open-book-bench`, `lidded-telescope`, `inkwell-boat`, `page-corner-moon`, `book-canyon-wall`), all without a warning, one
   sheet with all eight looked at. Decided: the pages of the bench follow a wave and have lines at their edges, because flat pages made a laptop. The boat has a row of lit portholes instead of a label (the label was an eye)
   and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and gold is its reverse, so the folded tip shows the reverse as real paper does. The two books in the
-  middle of the wall lean together like a tent, so the light between them can be seen from both sides. Weakest: from exactly the side the tree is thin, because its pages face the front and the back.
+  middle of the wall lean together like a tent, so the light between them can be seen from both sides. Weakest: from exactly the
+  side the tree is narrower than from the front, although some of its pages were turned that way.
 - **The two wells: finished** (`well-snowdrift-lane`, `well-dreamlight-library`), no warnings, looked at from all sides. Decided: the pot carries a knitted row of snowflakes (`nordic`), and one slice of carrot is a heart, because this
   is a wishing well. The inkwell stands on a letter, because dark blue glass disappears on the dark blue ground of the library; the inside of its lid is a night sky, so the open lid says something from the front as well.
   With this all 25 recipes exist.
+- **Movement:** sixteen things have one part with `move`, where it tells something: the top mitten waves, the nightcap of the telescope breathes, the moon rocks on its books, the cat moves its tail. The ice duck has none on
+  purpose, it is frozen. Each costs about 19 KB (joints). All 25 were drawn again afterwards and stand as before; the movement itself was not seen, because sheets show one moment only.
+- **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.

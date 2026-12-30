@@ -9,8 +9,6 @@ import { expect, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play } from './support/games.ts';
 
-/** The gallery gives the same game every time. */
-const SEED = 7;
 const WAYS = {
   gesture: {},
   big: { bigButtons: true },
@@ -29,11 +27,14 @@ async function start(game: Game, mood: MoodId, way: Way = 'gesture'): Promise<Pl
   });
   const id = MINI_GAMES[mood];
   await game.do((g, page) => g.nav.push('gallery', { page }), `games/${id}`);
-  await pass(game, 1);
-  await expect(game.page.getByTestId('game-glass')).toBeVisible();
+  await expect(async () => {
+    await pass(game, 0.1);
+    expect(await game.page.getByTestId('game-glass').isVisible()).toBe(true);
+  }).toPass({ intervals: [0] });
+  // everything has come in, and nothing has happened yet
+  await pass(game, 0.6);
   return {
     spec: miniGameFor(mood, 'classic', 'common'),
-    seed: SEED,
     big: way === 'big' || (way === 'calm' && STILL.includes(id)),
   };
 }

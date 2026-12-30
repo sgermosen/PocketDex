@@ -1,7 +1,7 @@
 {
   "id": "goudanight",
   "name": "Goudanight",
-  "memory": "Nobody could find a bookmark. Three weeks later, everybody could find the book.",
+  "memory": "Nobody could find a bookmark, and three weeks later everybody could find the book.",
   "pal": { "a": "#fbc63f", "b": "#c8352e", "n": "#2b3a78", "y": "#f3cf6b", "c": "#fbeed3", "k": "#4a2413" },
   "mat": "satin",
   "yaw": -16,

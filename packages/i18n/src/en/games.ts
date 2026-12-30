@@ -26,7 +26,7 @@ export const games = {
   /** Scared: lanterns light up, one after the other. */
   'night-lights': {
     say: 'Watch which one lights up...',
-    turn: 'Now you! In the same order.',
+    turn: 'Now you!\nIn the same order.',
     lantern: {
       round: 'Round lantern',
       star: 'Star lantern',

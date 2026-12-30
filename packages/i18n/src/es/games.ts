@@ -24,7 +24,7 @@ export const games = {
   },
   'night-lights': {
     say: 'Mira qué farol se enciende...',
-    turn: '¡Ahora tú! En el mismo orden.',
+    turn: '¡Ahora tú!\nEn el mismo orden.',
     lantern: {
       round: 'Farol redondo',
       star: 'Farol de estrella',
