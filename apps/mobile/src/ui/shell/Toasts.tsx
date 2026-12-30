@@ -103,6 +103,13 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const pulled = useSharedValue(0);
   /** A finger pulls at it. Its time begins again when that one lets go: whoever pulls a note down wants to read it. */
   const [held, setHeld] = useState(false);
+  /** In a browser the end of a pull is a touch as well, and comes right after it. */
+  const wasPulled = useRef(false);
+  const hold = (on: boolean): void => {
+    setHeld(on);
+    if (on) wasPulled.current = true;
+    else setTimeout(() => (wasPulled.current = false), 100);
+  };
   /** How much time there was to read these words. */
   const read = useRef({ text: note.text, ms: 0 });
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
@@ -171,7 +178,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
       'worklet';
       course.value = setOut(event.absoluteY - from.value);
       moved.value = performance.now();
-      scheduleOnRN(setHeld, true);
+      scheduleOnRN(hold, true);
     },
     onUpdate: (event) => {
       'worklet';
@@ -189,7 +196,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     },
     onFinalize: () => {
       'worklet';
-      scheduleOnRN(setHeld, false);
+      scheduleOnRN(hold, false);
     },
   });
   const style = useAnimatedStyle(() => ({
@@ -218,7 +225,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
           accessibilityLabel={note.text}
           testID="toast"
           onPress={() => {
-            if (!sendAway(id)) return;
+            if (wasPulled.current || !sendAway(id)) return;
             feel.tap();
             note.onPress?.();
           }}

@@ -41,7 +41,6 @@ that is half filled in. Two families must feel at home there as well: the grandm
 - Many colleagues work in `ui/` at the same time. Read a file again right before every change, and look at the phone once more after it: 390 x 844 must stay exactly as it was
 
 ## Done when
-- [ ] Things that can be checked.
 
 - [ ] Somebody has looked at every screen in the four sizes, side by side, and has said in *Where it stands* what was changed
 - [ ] `e2e/fold.spec.ts` unfolds and folds in the middle of all the things of step 3, and is green
