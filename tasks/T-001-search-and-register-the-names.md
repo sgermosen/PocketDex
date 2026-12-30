@@ -78,7 +78,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 
    Then the Spanish name with its pun in `packages/content/src/es/cozy-hollow.ts` (`snoozle`) and in the one Spanish line of `e2e/globe.spec.ts`, two rows in the table above, `npm run check` and the browser tests that `git diff --stat` names.
 
-   **Not searched yet.** We counted our own searches. Every English name was searched on the web once, most of them by whoever wrote them. Of the 320 names that only the Spanish edition has, 185 were not:
+   **Not searched yet.** We counted our own searches. Every English name was searched on the web once, most of them by whoever wrote them, and so were the Spanish names of the globes and festivals. 173 Spanish names of creatures were not:
 
    Castillojín, Parejaíso, Chocoalce, Subcamarino, Escalocruje, Plumpeón, Latimpostor, Piezólogo, Medianoñam, Canelonje, Mantariposa, Piedrecuerdo, Pinzacuac,
    Camisalto, Sabanoceronte, Manguerumba, Regamenco, Secardo, Geraniunfo, Pisciflop, Parchelántico, Piscidrilo, Atascometa, Ramarchivo, Barroñuelo, Cespeleón,
@@ -92,9 +92,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    Garavaho, Ovejagua, Cremallorín, Pañunieve, Pantafrío, Botaqueso, Nievinocente, Nievenir, Nublentes, Angelups, Postelado, Nopata, Palmiguante, Coposolo,
    Alcapítulo, Mantinterna, Travieluz, Nadiecito, Alguiencito, Todomundito, Alfacróbata, Silampiés, Avistrella, Damestrella, Regalestrella, Papaguiño, Vocamión,
    Perrombra, Arruganauta, Jabúpiter, Minutiburón, Prometalvez, Lejosleo, Vientocente, Monotomo, Matriokoala, Enredaluz, Enredalucero, Arrugapel, Arrugarol,
-   Principalma, Germinuto, Germinorme, Parpafoto, Orejabuelo, Suetufo, Arcoblep, Porfanasta, Graciasta, Tomabrigo, Boinabuelo, Paraguicienta, Feria Alboroto,
-   Festival de las Luces de Casa, Faroles de la Amistad, El Día de Todos los Colores, Días de Mesa Larga, El Sol Trasnochador, El Viaje de la Luna,
-   El Desfile de los Helados, Valientes del Primer Día, La Cosecha de Gracias, La Noche de las Máscaras Amables, La Semana Amable.
+   Principalma, Germinuto, Germinorme, Parpafoto, Orejabuelo, Suetufo, Arcoblep, Porfanasta, Graciasta, Tomabrigo, Boinabuelo, Paraguicienta.
 
    And only about fifteen names were looked up in the registers, which is how the registrations above were found: one name for each search, only in trademarks.justia.com, trademark.justia.com, markinton.com and trademarkelite.com. A machine can
    do both. The dictionaries (*dle.rae.es*, *asale.org*, *wiktionary.org*) cannot be reached from our machines, only what a web search quotes from them.
