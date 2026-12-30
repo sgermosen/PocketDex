@@ -191,7 +191,7 @@ export const mistFragment: ShaderPiece = {
   ),
 };
 
-/** A low cloud of Mist on a flat sign that always looks at us. Drawn by numbers, because the engine darkens soft edges of pictures. */
+/** A low cloud of Mist on a flat sign that always looks at us. Drawn by numbers, because a picture would stand still. */
 export const cloudFragment: ShaderPiece = {
   uniforms: vec4('stage_fog_shape'),
   body: lines(

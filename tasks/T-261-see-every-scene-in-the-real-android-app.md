@@ -54,6 +54,8 @@ is short. Since then `tools/parade.mjs` keeps the whole log, looks every ten sec
 that kills it twice.
 **The rest of the scenes goes in parts,** because one emulator needs two to four minutes for a scene.
 **A small flaw:** two looks that are started in the same moment need something new each, otherwise the second one says that nothing is new since the last save and ends with 3.
+**04:38 UTC:** a new Android app with the repaired light (run 52677084281) is there, and T-140 is done. `phone-my9n7s70` shows attic, meeting and campfire in it, the first run with the new guard. Eight more screens are in the list: garden, family, wardrobe, bag, a meeting, and the three
+that are mostly letters (settings, a legal text, credits), as T-073 has asked for.
 **Missing:** step 5 for the rest.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and

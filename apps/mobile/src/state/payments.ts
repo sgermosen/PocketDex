@@ -204,6 +204,7 @@ export function createPayments({
           .get<Notes>(ON_ITS_WAY)
           .catch(() => null)) ?? {};
       const fresh = Object.entries(notes).filter(([, { at }]) => now() - at < FORGET_MS);
+      for (const id of Object.keys(notes)) if (!fresh.some(([one]) => one === id)) void note(id, null);
       return Object.fromEntries(fresh.map(([id, { is }]) => [id, is]));
     },
   };

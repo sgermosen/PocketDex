@@ -38,6 +38,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
 | Game of a guest. With an account: a copy, and up to 7 days of moves that wait for the network | `game.db` | Until the app is removed |
 | Login, random device number | Keychain or Keystore | Until logout. The number: until a new installation |
+| Purchases that are not finished: number of the order, *pending* or *paid*. Only on the phone that began them | `game.db`, `state/payments.ts` | Until they are finished, at most 3 days, looked at when the family store opens |
 | Sound, big buttons, calm mode, read aloud, left hand | `game.db` | Until the app is removed |
 
 ## 3. On our server

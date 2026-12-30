@@ -93,7 +93,20 @@ export const PARADE: Record<string, Step> = {
   'screen-saga': screen('saga'),
   'screen-quests': screen('quests'),
   'screen-photo': screen('photo'),
+  'screen-garden': (g) => g.nav.reset('garden'),
+  'screen-family': (g) => g.nav.reset('family'),
+  'screen-wardrobe': screen('wardrobe'),
+  'screen-bag': screen('bag'),
+  // mostly letters
+  'screen-settings': screen('settings'),
+  'screen-legal': screen('legal', { text: 'privacy-for-children' }),
+  'screen-credits': screen('credits'),
   'screen-gallery': screen('gallery'),
+  /** The last one, because whoever is in the middle of a meeting is taken back to it from everywhere. */
+  'screen-encounter': (g) => {
+    if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
+    g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call('snoozle') }, mode: 'steps' });
+  },
 };
 
 const say = (words: string): void => console.log(`PARADE ${words}`);

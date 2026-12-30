@@ -81,13 +81,17 @@ haircut in real life finds the same thing here, so the figure can always be the 
 - The `profile.update` of a child is allowed, no grown-up is asked: a figure is not a name. The nickname is not changed here (that is `settings`)
 
 ## Done when
-- [ ] A child who cannot read finds the drawer, puts on a hat, takes it off and gives the keeper its own glasses
-- [ ] No look for real money, no price and no hint at the family store is on this screen (unit test and pictures)
+- [x] A child who cannot read finds the drawer, puts on a hat, takes it off and gives the keeper its own glasses
+- [x] No look for real money, no price and no hint at the family store is on this screen (unit test and pictures)
 - [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
-Built, the pictures are being looked at.
+Built and tried in the browser. Nobody else has played it yet: that is the next step.
 
-- **There:** `features/wardrobe/` (`drawers.ts` pure, `use-dressing.ts` = what is worn, a breath ahead of the store, `Things.tsx`, `WardrobeScreen.tsx`), words in both languages, `CosmeticMedallion` in the UI kit (it came out of the stall, which uses it as well), the sign `sign-undo`,
-  `apps/mobile/test/features/wardrobe.test.ts`, `e2e/wardrobe.spec.ts`.
-- **Next step:** `npm run e2e -- wardrobe`, look at `.shots/wardrobe/`.
+- **Works:** every step. `features/wardrobe/`: `drawers.ts` (pure: what lies where, where it waits, both dice), `use-dressing.ts` (what is worn, a breath ahead of the store; sends 150 ms after the last touch and when the screen goes), `Things.tsx` (drawers, plates, the line of words),
+  `WardrobeScreen.tsx`. Words in both languages. Unit tests over the whole content in `apps/mobile/test/features/wardrobe.test.ts`, thirteen flows in `e2e/wardrobe.spec.ts`, two of them with the 3D picture. All pictures were looked at on `phone`, `small` and `tablet`.
+- **Shared parts:** `CosmeticMedallion` came out of the stall into the UI kit (`CosmeticPicture.tsx`, both screens use it, row in the guide), and there is a new sign `sign-undo`. `LookPicker`, `Shelf` and `CosmeticPicture` were there already and were not changed.
+- **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the paper is the *footer* of `OnStage` and the words stand above the drawers, so nothing moves below the finger. It opens at the first drawer in which something can be done, for a new keeper *Me*. No dice while they could do
+  nothing. The way back from the dice has a bent arrow, because `sign-back` is already the way out. A sleeping thing lies in the round card beside the keeper as well. In *Me* the favourite colours are those of `LookPicker`.
+- **Missing:** one whole `npm run check` (with many people in one folder only the lead runs it), and the door from the garden, which appears by itself with T-043: whoever finishes that should open and leave it once.
+- **Look at first:** the dice several times with many clothes, then *Like before*; a finger that drums while the 3D picture is loading; the largest letters of a real phone (tested by hand-made letters at 1.3 times); a real screen reader.

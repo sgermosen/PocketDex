@@ -330,6 +330,8 @@ describe('the family store', () => {
       await payments.buy('keeper-pass-30', 'player-1', 'Buying');
       await phone.time.pass(3 * 86_400_000);
       expect(await payments.onItsWay()).toEqual({});
+      await phone.settled();
+      expect([...phone.local.items.entries()].find(([key]) => key.startsWith('payments'))?.[1]).toBe('{}');
     });
 
     it('says paid as long as our server could not look at the receipt', async () => {
