@@ -1,5 +1,5 @@
 import type { AvatarLook, OfferedCreature } from '@game/core';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colours, Icon, inSentences, KeeperMedallion, SPACE, Words } from '../../ui/index.ts';
 import { Somebody, useFacts } from './Somebody.tsx';
 
@@ -24,6 +24,8 @@ export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: num
 
 function Line({ move: { offer, to, text }, size }: { move: Move; size: number }) {
   const { name, facts, said } = useFacts(offer);
+  // on a very small phone the arrow and the face have to be enough, otherwise one line becomes five
+  const narrow = useWindowDimensions().width < 360;
   return (
     <View style={styles.line} accessible accessibilityLabel={inSentences([said, ...(text ? [text] : [])])}>
       <Somebody offer={offer} size={size} />
@@ -33,7 +35,7 @@ function Line({ move: { offer, to, text }, size }: { move: Move; size: number })
           <Words kind="label" color="soft">
             {facts}
           </Words>
-          <Words kind="label">{text}</Words>
+          {narrow ? null : <Words kind="label">{text}</Words>}
         </View>
       ) : null}
       <Icon name="sign-next" size={Math.round(size * 0.36)} color={colours.inkSoft} />

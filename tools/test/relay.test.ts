@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { free, parse, problems, warnings } from '../tasks.mjs';
 
 const tools = fileURLToPath(new URL('../', import.meta.url));
 const world = mkdtempSync(join(tmpdir(), 'relay-'));
@@ -238,6 +239,43 @@ describe('when two accounts work at the same time', () => {
       ]);
       expect(other.read('src/user.ts')).toBe('other says\n');
       expect(other.read('tasks/T-001-dig.md')).toMatch(/by: 2026-12-29-b[\s\S]*Stones\.[\s\S]*Just started\./);
+    },
+    SLOW,
+  );
+
+  it(
+    'every new task gets a number of its own, also when they ask in the same second',
+    async () => {
+      const all = ['a', 'b', 'c'].map(account);
+      const asked = await Promise.all(
+        all.map((of, i) => of.start('tasks', 'new', `Plant tree number ${i}, near "the well"`, '--size', 'S')),
+      );
+      expect(asked.map(({ ok }) => ok)).toEqual([true, true, true]);
+      const files = asked.map(({ says }) => says.match(/tasks\/T-\d{3}-[a-z0-9-]+\.md/)![0]);
+      const numbers = files.map((file) => file.slice(6, 11));
+      const highest = Math.max(
+        ...readdirSync(join(all[0]!.folder, 'tasks')).map((name) => Number(name.slice(2, 5)) || 0),
+      );
+      expect(new Set(numbers).size, 'nobody shares a number').toBe(3);
+      expect(Math.max(...numbers.map((id) => Number(id.slice(2))))).toBeGreaterThanOrEqual(highest);
+      for (const [i, file] of files.entries()) {
+        const text = onGitHub(file)!;
+        expect(text).toBe(all[i]!.read(file));
+        const made = parse(file.slice(6), text);
+        expect(made).toMatchObject({ id: numbers[i], size: 'S', title: `Plant tree number ${i}, near "the well"` });
+        expect(problems([made])).toEqual([]);
+        expect(free(made, [made]), 'nobody begins what is not written yet').toBe(false);
+        expect(warnings([made])).toEqual([
+          `Careful: ${numbers[i]} has a number and no text yet, so nobody can begin it`,
+        ]);
+      }
+      const written = all[0]!.read(files[0]!)!.replace(/Somebody is writing.*/, 'Shade.');
+      all[0]!.put(files[0]!, written);
+      expect(all[0]!.run('save')).toMatchObject({ ok: true });
+      expect(onGitHub(files[0]!)).toContain('Shade.');
+      expect(free(parse(files[0]!.slice(6), written), [])).toBe(true);
+      expect(all[0]!.run('tasks', 'new', 'Plant', '--size', 'XXL').says).toMatch(/unknown size "XXL"/);
+      expect(all[0]!.run('tasks', 'new').says).toMatch(/What is there to do\?/);
     },
     SLOW,
   );

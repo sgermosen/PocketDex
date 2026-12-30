@@ -79,13 +79,13 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 ## Where it stands
 **In work (lane "place", 30 December 2026).**
 
-**Works** (type-checked, unit tests green, first pictures looked at): the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
-`Glass.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage`, `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
+**Works** (type-checked, unit tests green, pictures looked at): the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
+`Glass.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage` (with `MapCard` and `HowFar`), `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
 the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`).
 
-**Missing:** pictures of all states in both languages and three sizes, repairs after them, `e2e/place-globe.spec.ts`, the speed of the map, the documents.
+**Missing:** `e2e/place-globe.spec.ts` is written and is played part by part (about three tests fit into one run of 170 seconds here); the speed of the map is not measured yet; nobody has seen the page on a real phone (asked for in T-261).
 
-**The very next step:** look at the pictures of `e2e/zz-place-look.spec.ts` (a scratch test, not in git) and repair what is ugly. Then write the browser test.
+**The very next step:** play the browser test, one group after the other, look at every picture in `.shots/place-globe`, and repair.
 
 What was decided, and why:
 - **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.
@@ -94,7 +94,11 @@ What was decided, and why:
 - **When only some squares of a globe have no map, the streets of the others are used** (a town at the edge of a region). All refused = meadow.
 - **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
 - **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone. It is painted in slices of 8 ms, and a newer wish ends an older one.
-- **70 % and not 72 % for the glass:** what is left of a phone of 390 points is just enough for the arrows beside it.
+- **The glass takes 70 % of the shorter side and not 72 %, and less on a narrow map** (`glassOf`): the arrows stand beside it, never on its edge.
+- **The map has a fixed height, and both lines below it have their room all the time.** It never moves or changes its size when words, buttons or streets come and go, and the glass comes down exactly where it has been.
+- **Below the globe that has just been placed stands one row that says what the code is for**, and after a move why it is needed again. It replaces a button without an explanation.
+- **The way back never leads into *Here* or *No problem* again** once the phone has answered: both would answer at once and push somebody forward again.
+- **Library, museum, playground and fountain are drawn on the map** (`marks.ts`), because the squares have no names of streets. Names are [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md).
 - **Two fingers change the size of the globe**, because everybody tries that on a map. From 1 km on the size goes in steps of 100 m: "1.1 km" must not stand there for two sizes.
 - **"800 m, about 16 minutes to the edge"** instead of "from the middle to the edge": one line on every phone, and the picture above shows the middle.
 - **On a phone lower than 700 points the sentence lies on the map until a finger touches it.** Above the map it would take a third of the map away.

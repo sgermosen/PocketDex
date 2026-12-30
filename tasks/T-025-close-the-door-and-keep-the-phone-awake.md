@@ -93,3 +93,5 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
   close the rooms and throw away what a grown-up has typed.
 - **An invitation got lost during the welcome**, although that is where a new phone stands when somebody holds its camera in front of the code: `useInvitations` listened only after the introduction. It listens at any time now and asks for a grown-up
   first, as before. And an Android phone that fetches the app from its list of recent ones starts it with the old link again, weeks later, too: a code that is older than its ten minutes on the server asks nobody any more (`startedWith` in `nav/invite.ts`).
+- **An invitation also got lost in rooms that were still open.** A grown-up is inside, takes the camera of the phone for more than a minute and touches the link. The phone tells the app about the link first and only then that it is in front again: the page
+  opened without a question, and the clean-up after the long absence closed it in the same moment. It waits now until the app is in front (`whenInFront` in `state/foreground.ts`, `e2e/shell.spec.ts` "fetches the app back").

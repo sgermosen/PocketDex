@@ -7,7 +7,7 @@ export const placeGlobe = {
 
   first: {
     title: 'Un globo sobre tus calles',
-    text: 'Las calles de afuera se vuelven las calles del juego. En el borde del cristal termina.',
+    text: 'Las calles bajo el cristal se vuelven las calles del juego.',
     promise: 'El lugar se queda en este teléfono. Nosotros nunca lo sabremos.',
     here: 'Aquí, donde estamos',
     town: 'Buscar mi ciudad',

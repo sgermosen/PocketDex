@@ -31,5 +31,5 @@ const Shield = memo(function Shield({ onEnd }: { onEnd: () => void }) {
 
 const styles = StyleSheet.create({
   // Android looks for sliders, drags and taps on the stage behind everything that has no ground. Nobody sees this one
-  shield: { ...StyleSheet.absoluteFill, backgroundColor: '#00000001' },
+  shield: { ...StyleSheet.absoluteFill, backgroundColor: '#00000002' },
 });

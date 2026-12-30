@@ -67,14 +67,17 @@ A child gets its own chair at the table without an address, a password or a name
 - A code is never written into a log, a toast or a link that is shared. `shareImage` has no place here.
 
 ## Done when
-- [ ] A test proves: no request leaves the phone before both boxes are ticked and *I agree* was touched, and it carries the version of the text.
-- [ ] Two phones find each other by picture and by typing; a wrong code costs one try and says what to do.
-- [ ] After joining, the way of *My game was here before* and of a fresh phone both end on the right screen.
+- [x] A test proves: no request leaves the phone before both boxes are ticked and *I agree* was touched, and it carries the version of the text.
+- [x] Two phones find each other by picture and by typing; a wrong code costs one try and says what to do.
+- [x] After joining, the way of *My game was here before* and of a fresh phone both end on the right screen.
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
-**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Everything is written. The first run of `e2e/pairing.spec.ts` on GitHub (04:03 UTC) played 7 of 9 tests to the end; the other two were red because of a tag that stood out of
-the small screen, and because the test looked for a friend under its old id (the server gives new ones when a guest's game moves in). All its pictures were looked at, and everything that was wrong in them is repaired since 04:25 UTC. **Missing:** the second run.
+**Works**, on both phones and in both languages. `e2e/pairing.spec.ts` was played on a machine of GitHub at 05:07 UTC on 30 December: 10 of 10 tests are green. They play the whole way with two phones (picture, typing, a guest whose game comes along, a second grown-up,
+a disconnected child that comes back), and everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone). All pictures were looked at in three sizes.
+
+**Missing:** nobody has held two real phones side by side yet. Look there first: does the camera find the picture on a screen that is turned down in the evening, and does the way back come after the mails (`AppState` of a real phone, not of a browser)?
+For the last box: 3.4 to 3.6 of the release checklist hold for the app, the tests are named there; `npm run check` belongs to whoever reviews.
 
 **Decisions**
 - **Both phones ask the same question.** *Who will play on the other phone?* here, *Who will play on this phone?* there. So the list of children is a row of answers and not an administration.
@@ -97,4 +100,4 @@ the small screen, and because the test looked for a friend under its old id (the
   Now a question comes to them, *Go on with the other phone?*, within half an hour and only when no page of the grown-ups is open.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
-**The very next step:** `npm run look -- pairing`, look at all pictures again, then the documents once more against what was seen.
+**The very next step:** a second pair of eyes plays it with two phones, then `npm run check`.

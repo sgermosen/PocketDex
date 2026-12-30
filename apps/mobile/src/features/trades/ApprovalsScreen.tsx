@@ -19,8 +19,8 @@ import {
   Words,
 } from '../../ui/index.ts';
 import { Question } from './Question.tsx';
-import type { Answered, Said } from './questions.ts';
-import { cardsOf } from './questions.ts';
+import type { Answers, Said } from './questions.ts';
+import { cardsOf, withNew } from './questions.ts';
 
 const GLIDE = LinearTransition.duration(DURATION.normal);
 
@@ -30,12 +30,15 @@ export function ApprovalsScreen() {
   const role = useSession((s) => s.role);
   const open = useSession((s) => s.approvals);
   const { problem, looked, look } = useLook();
-  const [answered, setAnswered] = useState<Answered[]>([]);
-  const cards = cardsOf(open, answered);
+  const [seen, setSeen] = useState<readonly ApprovalInfo[]>(open);
+  useEffect(() => setSeen((now) => withNew(now, open)), [open]);
+  const [answers, setAnswers] = useState<Answers>({});
+  const cards = cardsOf(seen, open, answers);
 
-  function settle(question: ApprovalInfo, said: Said): void {
-    setAnswered((now) => [...now, { question, said }]);
-    AccessibilityInfo.announceForAccessibility(lineFor(said, t.nickname(question.kid.nickname)));
+  function settle({ id, kid }: ApprovalInfo, said: Said | 'sending' | null): void {
+    setAnswers(({ [id]: _, ...others }) => (said ? { ...others, [id]: said } : others));
+    if (!said || said === 'sending') return;
+    AccessibilityInfo.announceForAccessibility(lineFor(said, t.nickname(kid.nickname)));
     look();
   }
   const lineFor = (said: Said, kid: string): string =>
@@ -71,7 +74,7 @@ export function ApprovalsScreen() {
 }
 
 /** What was said stands there for as long as the page is open. After a no, the child should hear the reason from somebody it loves. */
-function Settled({ question, said, text }: Required<Answered> & { text: string }) {
+function Settled({ question, said, text }: { question: ApprovalInfo; said: Said; text: string }) {
   const family = useSession((s) => s.family);
   const face = family?.members.find(({ playerId }) => playerId === question.kid.playerId)?.avatar ?? DEFAULT_AVATAR;
   return (
