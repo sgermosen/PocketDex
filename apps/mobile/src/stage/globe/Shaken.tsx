@@ -102,9 +102,11 @@ export function Shaken({ glass, air, colors, floating, onTouch, passed, children
         {flakes && floating ? (
           <Air kind={air} room={[0.55, 0.3, 0.55]} at={[0, 0.36, 0]} size={SPECK} amount={floating} />
         ) : null}
-        {flakes && whirls && drift && files ? (
-          <Particles key={whirls} layer={whirlOf(drift, colors)} file={files[drift.sprite]!} height={1} grow={1} />
-        ) : null}
+        {flakes && whirls && drift && files
+          ? whirlOf(drift, colors).map((layer, i) => (
+              <Particles key={`${whirls}-${i}`} layer={layer} file={files[drift.sprite]!} height={1} grow={1} />
+            ))
+          : null}
       </ViroNode>
     </ViroNode>
   );

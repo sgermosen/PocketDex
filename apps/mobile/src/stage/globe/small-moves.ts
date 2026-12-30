@@ -1,6 +1,6 @@
 /** How the small things of the little world move, in seconds and in radii of the glass. Pure. */
 import { CHIMNEY } from '../clay/little-world.ts';
-import type { Layer } from '../effects/recipes.ts';
+import type { Layer, Recipe } from '../effects/recipes.ts';
 import type { Drift } from '../look/Air.tsx';
 import type { V3 } from '../math.ts';
 import { mix, smooth } from '../math.ts';
@@ -20,27 +20,34 @@ export function puffAt(way: number, inward: number): { at: V3; width: number } {
 /** Usual width of what floats under the glass. */
 export const SPECK = 0.02;
 
-/** The specks of this globe, thrown up from the ground. They come down again before they are gone. */
-export function whirlOf(drift: Drift, colors: readonly [string, string] | undefined): Layer {
-  const width = SPECK * drift.size;
-  return {
+/** The specks of this globe, thrown up from the ground: high in the middle, lower all around. They come down again before they are gone. */
+export function whirlOf(drift: Drift, colors: readonly [string, string] | undefined): Recipe {
+  const width = SPECK * drift.size * 1.35;
+  const layer = (
+    many: number,
+    aside: number,
+    up: [slow: number, fast: number],
+    fall: number,
+    seconds: number,
+  ): Layer => ({
     sprite: drift.sprite,
     colors: colors ? [...colors] : drift.colors,
-    count: Math.round(70 * drift.many),
+    count: Math.round(many * drift.many),
     over: 0.7,
-    life: [5.2, 7],
+    life: [seconds - 0.8, seconds + 0.8],
     size: [width, width],
     // even the last corner of them stays under the glass
-    room: [0.35, 0.05, 0.35],
+    room: [aside, 0.05, aside],
     height: 0.1,
     speed: [
-      [-0.03, 0.2, -0.03],
-      [0.03, 0.34, 0.03],
+      [-0.03, up[0], -0.03],
+      [0.03, up[1], 0.03],
     ],
-    fall: 0.11,
+    fall,
     spin: drift.spin,
     shine: drift.shine,
-  };
+  });
+  return [layer(80, 0.35, [0.2, 0.34], 0.11, 6.1), layer(110, 0.52, [0.12, 0.22], 0.08, 5.2)];
 }
 
 const RAD = Math.PI / 180;

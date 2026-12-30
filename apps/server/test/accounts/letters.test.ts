@@ -10,7 +10,7 @@ import { LINK_TEXTS } from '../../src/routes/link-texts.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { confirmAddress } from '../friends/support.ts';
 import type { Answer, Phone } from '../support/phone.ts';
-import { whileChanging } from '../support/waiting.ts';
+import { untilOthersWait, watchCircles, whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 
@@ -175,6 +175,29 @@ describe('the second letter to a parent', () => {
     await world.settled();
     for (const who of [parent, other.parent])
       expect(subjects(who).filter((subject) => subject.startsWith('You said yes'))).toEqual([]);
+  });
+
+  it('waits for a family that is leaving in this moment: the two never stand in the way of each other', async () => {
+    const { parent } = await family();
+    const id = await familyOf(parent);
+    world.clock.advance(DAY);
+    const circles = watchCircles(world.db);
+    let begins = (): void => {};
+    const isHeld = new Promise<void>((resolve) => {
+      begins = resolve;
+    });
+    const leaving = world.db.tx(async (t) => {
+      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [id]);
+      await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [id]);
+      begins();
+      await untilOthersWait(world.db, t);
+      await world.services.farewell.eraseFamily(t, id);
+    });
+    await Promise.race([isHeld, leaving]);
+    await Promise.all([leaving, remind()]);
+    expect(circles()).toBe(0);
+    await world.settled();
+    expect(subjects(parent).filter((subject) => subject.startsWith('You said yes'))).toEqual([]);
   });
 
   it('goes to the grown-ups who are left when the one who said yes has gone, and does not say that it was them', async () => {

@@ -25,6 +25,7 @@ second try costs time exactly when many families are there, and a circle that ha
 |---|---|---|
 | about 130 | `DELETE FROM families` (`farewell.ts`, `eraseFamily`) against `UPDATE families SET last_day` (`sessions.ts`, `markActive`) and `UPDATE accounts SET password_hash` (`accounts.ts`, reset) | the deletion goes from the family down to its sessions, letters and accounts. The other two hold such a row already and then want the family, or the next row |
 | about 15 | `families.lock` against `players.load`, which writes new `family_seeds` | `FOR UPDATE` stands in the way of a foreign key. It wants to change the family, not its id |
+| about 10 in one storm of a family (attack on T-082) | `families.lock` against an import (`import.ts`) | nothing there asks for the family. But whoever writes the same row a second time in one transaction lets PostgreSQL check its foreign keys again, with `FOR KEY SHARE`: `save` writes the player, then `imported_at` follows. Shown with two small tables: `FOR NO KEY UPDATE` on the family (step 2) lets it through |
 | 3 | two colleagues who change each other in the same moment (`staff.ts`, `audit.ts`) | each holds the row of the other one with `FOR UPDATE`, and the line in the log has a foreign key to its own row |
 
 ## Steps

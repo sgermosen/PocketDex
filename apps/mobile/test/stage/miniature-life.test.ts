@@ -42,16 +42,25 @@ describe('what moves in the little world', () => {
   });
 
   it('throws the flakes up below the glass, and lets them settle before they are gone', () => {
-    const { speed, fall = 0, height = 0, life, room = [0, 0, 0] } = whirlOf(SNOW, undefined);
-    const gone = (life[0] + life[1]) / 2;
-    for (const up of [speed[0][1], speed[1][1]]) {
-      const top = height + (up * up) / (2 * fall);
-      expect(Math.hypot(room[0] + speed[1][0] * gone, top, room[2] + speed[1][2] * gone)).toBeLessThan(1);
-      expect(height + up * gone - (fall * gone * gone) / 2).toBeLessThan(0.3);
+    for (const layer of whirlOf(SNOW, undefined)) {
+      const { speed, fall = 0, height = 0, life, room = [0, 0, 0], size } = layer;
+      const gone = (life[0] + life[1]) / 2;
+      const at = (seconds: number, up: number): number => height + up * seconds - (fall * seconds * seconds) / 2;
+      for (const up of [speed[0][1], speed[1][1]]) {
+        for (const seconds of steps(0, gone, 40)) {
+          const aside = Math.hypot(room[0] + speed[1][0] * seconds, room[2] + speed[1][2] * seconds);
+          // under the ground nobody sees them any more
+          if (at(seconds, up) > 0) expect(Math.hypot(aside, at(seconds, up)) + size[0] / 2).toBeLessThan(1);
+        }
+        expect(at(gone, up)).toBeLessThan(0.3);
+      }
     }
-    expect(whirlOf(SNOW, ['#ff0000', '#00ff00']).colors).toEqual(['#ff0000', '#00ff00']);
+    for (const { colors } of whirlOf(SNOW, ['#ff0000', '#00ff00'])) expect(colors).toEqual(['#ff0000', '#00ff00']);
     // half as many when the globe has few of them
-    expect(whirlOf({ ...SNOW, many: 0.5 }, undefined).count).toBe(35);
+    const all = (many: number): number =>
+      whirlOf({ ...SNOW, many }, undefined).reduce((sum, { count }) => sum + count, 0);
+    expect(all(0.5)).toBe(all(1) / 2);
+    expect(all(1)).toBeGreaterThan(150);
   });
 
   it('knows where a place of the little world is while the globe turns', () => {

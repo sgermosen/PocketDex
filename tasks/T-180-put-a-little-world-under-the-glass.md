@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), apps/mobile/test/stage/miniature-view.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -51,12 +51,12 @@ door to the edge, two or three things that exist only in this globe. A child wan
 ## Where it stands
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
-dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (16).
-A film of the flight with held time was looked at (05:34, 20 pictures): the whole globe, through the glass, the little world sinks, only mist, the streets come out of it, down to the keeper. No two worlds, no flash, no gap.
-The own tests at the end of `e2e/stage.spec.ts` ("the globe from outside", four of them) and the paragraph in `ADD_A_GLOBE.md` are written, the tests have not been green yet.
-**Missing:** pictures of all globes with the friend, the lamps of the room and the clearer glass in the real engine, on small and tablet, too (two runs are on their way since 05:40), a run of `stage`, `cosmetics` and `story`, the numbers "after".
-**The very next step:** look at the pictures of `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end): `node tools/look.mjs zz-little-world-look -g "look world|look film|look shake|look screens"`, never more than about 25 minutes in one run,
-because a run that is cut off after 35 brings no picture back.
+dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (18).
+**Looked at on machines of GitHub, 06:39 to 06:52 UTC:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, normal), the same on small and tablet (low), the globe screen with all its panels in both languages, the
+story page, shaking with and without the pack of the globe, a film of the way in and back out with held time, and the calm way. No two worlds, no flash, no gap. Repaired after that and not seen in the engine yet: windows that shone through
+roofs, faint boxes in the glass by day, a thin whirl, a tiny globe on the smallest phone.
+**Missing:** pictures of these four repairs, a run of `stage`, `cosmetics` and `story`, the numbers "after".
+**The very next step:** play `e2e/zz-little-world-look.spec.ts` again (scratch, is deleted at the end), one globe per test and never more than about 12 minutes in one run, because a run that is cut off after 35 brings no picture back.
 
 What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
 
@@ -99,8 +99,20 @@ Decisions, each with its reason:
 - *The smoke drifts towards the middle*, away from the glass: a test had found that it nearly touched it. For the same reason flakes start closer to the ground and fall more slowly
 - *The picture is composed for globe and foot together* (`overviewShot`): the foot is wider than the glass and reaches further down, so the middle lies a little lower than the ground of the little world
 
+- *Windows are painted last* (`opacity={0.98}` around them in `Miniature.tsx`): the engine collects everything bright in a picture of its own for the soft glow, and a roof that is painted later does not cover it there. So the windows of the back
+  shone through the roof as four fuzzy balls. What is not quite solid comes after everything solid, and then a window that nobody sees leaves nothing behind
+- *The lamps of the room cover and do not shine* (`blend="cover"`): the engine writes for every point how much of the film curve it gets. A picture that shines raises this in its clear corners, too, and the glass in front of it mixes it: by day three
+  faint boxes stood in the glass. Found by reading every point after every single step of the painter
+- *A shaken globe fills up* (`whirlOf`): two rings of flakes, high in the middle and lower all around, because the glass is lower there. A test follows the last flake in the last corner
+- *Where little room is left, the foot stands behind the panel* (`overviewShot`): on the smallest phone two rows of buttons and five lines of Wick leave 184 by 133 points, and with its foot the glass was only 115 wide. Everybody wants to see the
+  world, and nobody the wood. On every other phone nothing changes
+- *The camera arrives at once when somebody turns the phone*: everything on the screen has another place then, and a slow swing would look like a mistake
+
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)
 The eight little worlds are lovely, and one recognises each of them at once. Two things to look at before this is finished:
 - **The window that is mirrored in the glass lies exactly on the front of the house** wherever the house stands on the left (backyard, crumb, echo, snowdrift). Together with its lit windows it looks like an explosion in the pictures of the night, and hides the door by day. Beside
   the house, as in cozy and dreamlight, it is beautiful: let the mirrored plan mirror the reflection too, or put it where only trees are
 - In the pictures `flight-03` to `flight-25` nothing moves any more: on a slow machine the way into the walk is over before the second picture. If you want to judge it, let time stand still (`holdTime`, `pass` in `e2e/support/games.ts`)
+
+**Done** (06:58 UTC): the camera always looks at the table from the same side, so the window lies on the shoulder of the glass in all eight globes, beside the roof and never on the door; in the evening it is half as bright. The way in and the way
+back were looked at with held time, 0.3 seconds from picture to picture.
