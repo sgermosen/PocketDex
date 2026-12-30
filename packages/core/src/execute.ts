@@ -40,7 +40,7 @@ export function execute(state: PlayerState, cmd: Command, ctx: Ctx): Result {
       if (isSystemCommand(cmd) || cmd.type === 'safety.update')
         engine.as(NUMBERS_OF_THE_SERVER + draft.seq * NUMBERS_PER_MESSAGE, () => run(engine, cmd));
       else {
-        rollCalendar(engine);
+        rollCalendar(engine, cmd.type === 'walk' ? cmd.ms : 0);
         run(engine, cmd);
       }
       draft.seq++;

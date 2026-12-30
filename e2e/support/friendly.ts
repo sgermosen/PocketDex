@@ -159,7 +159,11 @@ export const torn = (layer: Locator): Promise<string[]> =>
       if (text.trim() && element.closest('[aria-hidden=true]') && !pulled(element)) {
         if (box.width && (box.left < -2 || box.right > innerWidth + 2))
           found.add(`a text sticks out of the screen: "${text.trim().slice(0, 50)}"`);
-        if (textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth + 1)
+      }
+      if (textOverflow === 'ellipsis' && getComputedStyle(element).whiteSpaceCollapse !== 'collapse' && box.width) {
+        part.selectNodeContents(element);
+        // the browser says that everything is there when only a hundredth of a point is missing, and draws three dots
+        if (part.getClientRects().length === 1 && part.getBoundingClientRect().width > box.width + 0.01)
           found.add(`a text is cut: "${text.trim().slice(0, 50)}"`);
       }
       for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']{2,}/gu)) {

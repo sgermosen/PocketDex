@@ -18,6 +18,7 @@ import { secure } from './phone/secure.ts';
 import { steps } from './phone/steps.ts';
 import { createPhoneStore } from './phone/store.ts';
 import type { Socket } from './realtime/client.ts';
+import { createClock } from './shared/clock.ts';
 
 /**
  * Android's emulator cannot walk, so an automated run on it simulates the sensors and keeps everything else real.
@@ -44,13 +45,9 @@ function store(): Services['store'] {
 }
 
 export function createServices(): { services: Services; backstage: Backstage } {
-  // families whose phone has a wrong clock play by the time of the server
-  let wrongBy = 0;
+  const phone = { now: () => Date.now(), tz: () => -new Date().getTimezoneOffset() };
   return assemble({
-    clock: { now: () => Date.now() + wrongBy, tz: () => -new Date().getTimezoneOffset() },
-    correctClock(ms) {
-      wrongBy += ms;
-    },
+    ...createClock(phone, local, secure),
     location,
     steps,
     compass,

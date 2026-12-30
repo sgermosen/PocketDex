@@ -76,7 +76,10 @@ set before the new size now, and the home screen is closed once.
 **`phone-my9qckj1`** (06:20 to 06:25 UTC): **the white clock was no fault of the app.** On the first screen (`screen-family`) it is dark on cream, as it should be. On `screen-credits` the picture of that moment still shows the settings from before: the log says that one picture took the emulator 24 seconds, so the photo
 came before the page, and the page tells the clock what it is made of only when it has arrived. The app now lets the drawing thread count some pictures before it asks for a photo (`drawn` in `debug/parade.ts`), and `tools/parade.mjs` looks at the clock a second time after three seconds. That also explains
 `screen-legal`, and two sheets in a row wait for each other now (`nobodyLeaves`).
-**Next:** `phone-my9px4ur` plays them again, together with the second phone (`screen-join`, `screen-pair`, for T-061) and the welcome (four steps, for T-030). Then compare them with the browser, and this is done.
+**`phone-my9px4ur`** (06:09 to 06:33 UTC): the message of the emulator is gone, but another question lies over 14 of the 15 pictures: *twelve × twenty-three*, ours. The page with the map asks for a grown-up, a phone without a lock asks for a product, and nobody was there to say it. The parade answers now by itself
+(`grownUpGate.onChange` in `parade.ts`) and says so when a question is still open at the moment of the photo.
+
+**Next:** games, welcome, map, second phone, and `credits|family|settings|legal` once more, all in one run. Look at the pictures, compare them with those of the browser.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.

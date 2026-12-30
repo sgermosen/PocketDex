@@ -44,7 +44,9 @@ export function useShrink(
     const share = (): number => {
       words.selectNodeContents(node);
       const [room, long] = [node.getBoundingClientRect().width, words.getBoundingClientRect().width];
-      return Math.min(room / long, node.clientWidth / node.scrollWidth);
+      const cut = node.clientWidth / node.scrollWidth;
+      // a hundredth of a point too much, and the browser puts three dots in the place of two letters
+      return long > room + 0.01 ? Math.min(room / long, cut, 0.998) : cut;
     };
     const fit = (): void => {
       node.style.fontSize = `${size}px`;

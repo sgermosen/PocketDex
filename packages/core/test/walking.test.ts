@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../src/index.ts';
-import { AGE_BANDS, BALANCE, DAY, MAX_SLOTS, MINUTE, wellAt } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, DAY, HOUR, MAX_SLOTS, MINUTE, wellAt } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -116,6 +116,30 @@ describe('walking', () => {
       ).toEqual([easy, good, great, easy]);
       expect(p.state.walkGoal).toEqual({ meters: goals[0], reached: 1 });
     }
+  });
+});
+
+describe('a phone in the pocket', () => {
+  const news = (minutes: number) =>
+    ({ type: 'walk', meters: minutes * 60, ms: minutes * MINUTE, mode: 'steps', ring: 0 }) as const;
+
+  it('tells of a long walk afterwards: whoever walked has not forgotten the outing', () => {
+    const p = new Play().outside();
+    p.wait(4 * HOUR);
+    p.run(news(90));
+    expect(p.state.outing).toMatchObject({ meters: 90 * 60, seenAt: p.now });
+  });
+
+  it('cannot bring back an outing that was silent for longer than that', () => {
+    const p = new Play().outside();
+    p.walk(400);
+    p.wait(4 * HOUR);
+    expect(p.refused(news(10))).toBe('noOuting');
+    // nor does a phone that claims to have walked for a week
+    p.wait(HOUR);
+    expect(p.refused({ ...news(10), ms: 7 * 24 * HOUR })).toBe('noOuting');
+    p.tick();
+    expect(p.state).toMatchObject({ outing: null, trail: { outings: 1 } });
   });
 });
 

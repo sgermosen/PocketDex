@@ -13,7 +13,7 @@ import type {
   Result,
   SyncResponse,
 } from '@game/core';
-import { BALANCE, DEFAULT_LIVE, execute, isSystemCommand, migrate, newPlayer } from '@game/core';
+import { BALANCE, DEFAULT_LIVE, execute, HOUR, isSystemCommand, migrate, newPlayer } from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
@@ -29,6 +29,8 @@ import type { Game, GameDeps } from './types.ts';
 
 const SOON = { save: 1_000, saveWalk: 15_000, send: 2_000, sendWalk: 60_000 };
 const RETRY = { first: 5_000, max: 5 * 60_000 };
+/** The step counter of a phone needs some seconds to tell what has happened in the pocket. */
+const WAKING_MS = 12_000;
 const refused = (error: Extract<Result, { ok: false }>['error'], message: string): Result => ({
   ok: false,
   error,
@@ -51,6 +53,7 @@ export function createGame(deps: GameDeps): Game {
   /** The server has answered since the app came to the front and since the last failure: this phone knows the time. */
   let greeted = false;
   let lastBeat = deps.now();
+  let wakingUntil = 0;
   let lane: Promise<unknown> = Promise.resolve();
 
   const shipped = contentWith(DEFAULT_LIVE, language);
@@ -379,7 +382,12 @@ export function createGame(deps: GameDeps): Game {
       lastBeat = now;
       const { phase, player } = store.getState();
       if (phase !== 'playing') return;
-      run({ type: 'tick', activeMs });
+      const { outing } = player;
+      const silence = outing ? now - (outing.seenAt ?? outing.startedAt) : 0;
+      // hours in the pocket may have been one long walk: the rules would end the outing a moment before its steps arrive
+      if (!playing && silence > BALANCE.limits.forgottenOutingHours * HOUR) wakingUntil = now + WAKING_MS;
+      const waking = wakingUntil - now;
+      if (waking <= 0 || waking > WAKING_MS) run({ type: 'tick', activeMs });
       // some answers of the rules change with the clock alone: at seven the globe wakes up. So every screen asks again
       if (store.getState().player === player) store.setState({});
     },

@@ -80,6 +80,8 @@ export async function seedDemo(
   for (let daysAgo = AFTERNOONS; daysAgo > 0; daysAgo--) {
     for (const [i, member] of members.entries()) {
       clock.at = fourPm(daysAgo);
+      // a phone that has not heard yet what the others did opens a jar that the server has opened for it already
+      await services.background.idle();
       const { state, rev } = await services.players.load(member.playerId);
       const player = new DemoPlayer({
         state,
