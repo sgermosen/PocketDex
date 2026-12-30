@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 15:47
+by: 2026-12-29-a
 needs: [T-070, T-086]
 files: [packages/core/src/content-types.ts, packages/core/test/announcements.test.ts (new), apps/mobile/src/features/parent/*, apps/mobile/test/features/news.test.ts (new), packages/i18n/src/en/*, packages/i18n/src/es/*, apps/admin/src/pages/live/messages.tsx, packages/content/src/live-check.ts, packages/content/test/live-check.test.ts, apps/server/src/services/live-schema.ts, packages/content/src/validate.ts, e2e/parent.spec.ts (new)]
 verify: npx vitest run --project mobile news && npx vitest run --project core announcements && npm run e2e -- parent
@@ -35,3 +37,6 @@ In the console colleagues can write news with a title, a text, a beginning and a
 - [ ] A test with a live configuration shows one of three news in Spanish, one in English because Spanish is missing, and hides one that is over
 - [ ] A child never sees them, in no place
 - [ ] The console asks for both languages, and an old configuration without `texts` does not break the start of the app
+
+## Where it stands
+Just started.
