@@ -1,4 +1,4 @@
-import type { ItemDef, NamedSeed, Species } from '@game/core';
+import type { ItemDef, Species } from '@game/core';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
@@ -18,7 +18,7 @@ const SIZE = 34;
 export function PictureSentence({ thing: { item, seed } }: { thing: Pick<Thing, 'item' | 'seed'> }) {
   return (
     <View style={styles.sentence} testID="picture-sentence">
-      {item ? <Item item={item} /> : seed ? <Seed metres={seed.meters} seed={seed} /> : null}
+      {item ? <Item item={item} /> : seed ? <Seed metres={seed.meters} /> : null}
     </View>
   );
 }
@@ -127,16 +127,14 @@ function Lovers({ treat }: { treat: ItemDef }) {
   );
 }
 
-function Seed({ metres, seed }: { metres: number; seed?: NamedSeed }) {
+/** Who is asleep inside is seen on the seed, or is a surprise. */
+function Seed({ metres }: { metres: number }) {
   const t = useText();
-  const species = useGame((g) => g.content.speciesById.get(seed?.speciesId ?? ''));
   return (
     <>
       <Together icons={['pot']} />
       <Then />
       <Together icons={['steps']} text={t.distance(metres)} />
-      <Then />
-      {species ? <Portrait species={species} size={42} /> : <Together icons={['brumigo']} />}
     </>
   );
 }
@@ -160,7 +158,7 @@ function Owner({ keepsake }: { keepsake: ItemDef }) {
 }
 
 const styles = StyleSheet.create({
-  sentence: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, minHeight: 44 },
+  sentence: { flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, minHeight: 44 },
   together: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   lovers: { flexDirection: 'row', gap: SPACE.medium },
   lover: { width: 48 },

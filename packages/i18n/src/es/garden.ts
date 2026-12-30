@@ -57,8 +57,7 @@ export const garden = {
     ask: { one: '¿Nos despedimos de {count} amigo?', other: '¿Nos despedimos de {count} amigos?' },
     memories: {
       one: 'Se muda al jardín de los recuerdos. Su página del álbum se queda para siempre. Recibes {thread}.',
-      other:
-        'Se mudan al jardín de los recuerdos. Sus páginas del álbum se quedan para siempre. Recibes {thread}.',
+      other: 'Se mudan al jardín de los recuerdos. Sus páginas del álbum se quedan para siempre. Recibes {thread}.',
     },
     sent: '¡Adiós! Los buenos momentos se quedan.',
   },

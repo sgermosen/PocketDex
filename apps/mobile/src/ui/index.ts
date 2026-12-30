@@ -18,7 +18,7 @@ export { ElementBadge, MoodFace, RarityButton, RibbonShape } from './game/Badges
 export { CharacterPortrait } from './game/CharacterPortrait.tsx';
 export type { Gesture } from './game/CoachMark.tsx';
 export { CoachMark } from './game/CoachMark.tsx';
-export { CosmeticPicture } from './game/CosmeticPicture.tsx';
+export { CosmeticMedallion, CosmeticPicture } from './game/CosmeticPicture.tsx';
 export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx';
 export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';
 export { GrownUpLine } from './game/GrownUpLine.tsx';
@@ -40,6 +40,8 @@ export type { SpeakerProps } from './game/Speaker.tsx';
 export { Speaker } from './game/Speaker.tsx';
 export { SpeechBubble } from './game/SpeechBubble.tsx';
 export { StoryPlayer } from './game/StoryPlayer.tsx';
+export type { ThumbPadProps } from './game/ThumbPad.tsx';
+export { ThumbPad } from './game/ThumbPad.tsx';
 export { Wick } from './game/Wick.tsx';
 export { Icon } from './icons/Icon.tsx';
 export { keeperDrawing } from './icons/keeper.ts';

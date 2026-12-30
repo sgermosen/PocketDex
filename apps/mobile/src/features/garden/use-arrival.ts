@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { playFx } from '../../fx/index.ts';
 
 /** In the picture somebody climbs out of the pot first, and nobody has to read meanwhile. */
@@ -33,5 +33,6 @@ export function useArrival(painted: boolean) {
     if (painted) playFx('burst', tints ? { tints } : {});
     setArrival({ uid, isNew, beat: painted ? 'seen' : 'climbs' });
   };
-  return { arrival, begin, end: () => setArrival(null) };
+  const end = useCallback(() => setArrival(null), []);
+  return { arrival, begin, end };
 }

@@ -14,6 +14,7 @@ import { screens as album } from './album/index.ts';
 import { screens as bag } from './bag/index.ts';
 import { screens as encounter } from './encounter/index.ts';
 import { screens as friends } from './friends/index.ts';
+import { screens as garden } from './garden/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as match } from './match/index.ts';
 import { screens as outing } from './outing/index.ts';
@@ -24,6 +25,7 @@ import { screens as safety } from './safety/index.ts';
 import { screens as saga } from './saga/index.ts';
 import { screens as shop } from './shop/index.ts';
 import { screens as story } from './story/index.ts';
+import { screens as wardrobe } from './wardrobe/index.ts';
 import { screens as welcome } from './welcome/index.ts';
 
 const FEATURES: readonly ScreenTable[] = [
@@ -32,6 +34,7 @@ const FEATURES: readonly ScreenTable[] = [
   bag,
   encounter,
   friends,
+  garden,
   globe,
   match,
   outing,
@@ -42,6 +45,7 @@ const FEATURES: readonly ScreenTable[] = [
   saga,
   shop,
   story,
+  wardrobe,
   welcome,
 ];
 

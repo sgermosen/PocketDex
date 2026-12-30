@@ -4,6 +4,7 @@ import { album } from './album.ts';
 import { ar } from './ar.ts';
 import { bag } from './bag.ts';
 import { common } from './common.ts';
+import { creature } from './creature.ts';
 import { encounter } from './encounter.ts';
 import { family } from './family.ts';
 import { friends } from './friends.ts';
@@ -36,6 +37,7 @@ export const es = {
   ar,
   bag,
   common,
+  creature,
   encounter,
   family,
   friends,

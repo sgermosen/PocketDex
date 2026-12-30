@@ -3,7 +3,7 @@
   "name": "Zipsqueak",
   "memory": "Zipped up to the chin at last. And then a small voice from inside: my nose itches.",
   "pal": {
-    "a": "#1fa6a0", "b": "#ffd23f", "r": "#ee6f7f", "d": "#b9a7a6", "w": "#f4faff", "e": "#fff1d8", "f": "#f7ece2",
+    "a": "#1fa6a0", "b": "#ffd23f", "r": "#ee6f7f", "d": "#cdbab2", "w": "#f4faff", "e": "#fff1d8", "f": "#f7ece2",
     "q": "#f6a5a8"
   },
   "mat": "satin",
@@ -124,10 +124,6 @@
       "r": 0.062, "asp": [1, 0.34], "up": [0, 0, 1], "c": "b", "mat": "gloss", "nu": 12
     },
     {
-      "id": "teeth", "shape": "row", "host": "tape", "n": 9, "path": [[0.5, 0.06], [0.5, 0.92]], "sink": 0.004,
-      "item": { "shape": "ball", "r": [0.034, 0.014, 0.012], "sq": 3, "c": "b-24", "mat": "metal", "nu": 6, "nv": 4 }
-    },
-    {
       "id": "slider", "at": [0, 0.955, 0.375], "rot": [-10, 0, 0], "move": ["dangle", 9, 0.9],
       "parts": [
         { "shape": "ball", "r": [0.05, 0.05, 0.03], "sq": 3, "c": "b-10", "mat": "metal", "nu": 12, "nv": 8 },
@@ -142,7 +138,7 @@
       "c": "f", "mat": "flock", "nu": 20, "nv": 13
     },
     {
-      "id": "mouseEar", "mirror": true, "at": [0.32, 1.56, 0.12], "rot": [0, -12, -34], "move": ["sway", 6, 0.9],
+      "id": "mouseEar", "mirror": true, "at": [0.32, 1.56, 0.12], "rot": [0, -12, -34],
       "parts": [
         {
           "shape": "slab", "out": "circle", "size": [0.36, 0.36], "depth": 0.13, "bevel": 0.055, "at": [0, 0.12, 0],

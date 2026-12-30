@@ -351,6 +351,28 @@ describe('the walk through the globe', () => {
       expect(now().sensors).toBe('denied');
       expect(sensors.fixes.size).toBe(0);
     });
+    it('asks a phone that says "no, but ask me again" at the beginning and after a touch, never by itself', async () => {
+      sensors.allowed.steps = 'unasked';
+      sensors.answer = 'unasked';
+      await now().start('steps');
+      expect(sensors.asked).toEqual(['steps']);
+      expect(now()).toMatchObject({ sensors: 'denied', askable: true });
+      // the app comes back to the front, for example from the question itself
+      for (let i = 0; i < 3; i++) await now().start('steps', { ask: false });
+      expect(sensors.asked).toEqual(['steps']);
+      expect(now()).toMatchObject({ sensors: 'denied', askable: true });
+      // a finger asks, and the second "no" is for good
+      sensors.answer = 'denied';
+      await now().start('steps');
+      expect(sensors.asked).toEqual(['steps', 'steps']);
+      expect(now()).toMatchObject({ sensors: 'denied', askable: false });
+      await now().start('steps');
+      expect(sensors.asked).toHaveLength(2);
+      // yes in the settings of the phone needs no question
+      sensors.allowed.steps = 'granted';
+      await now().start('steps', { ask: false });
+      expect(now()).toMatchObject({ sensors: 'ok', askable: false });
+    });
     it('does not even ask when the grown-ups have switched a way to walk off', async () => {
       const { safety } = phone.player;
       phone.game.store.setState({

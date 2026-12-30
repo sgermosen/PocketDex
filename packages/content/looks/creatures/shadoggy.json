@@ -114,8 +114,9 @@
     }
   ],
   "face": {
-    "x": 0.09, "y": 1.04, "gap": 0.31, "eye": { "kind": "round", "size": 0.15, "ink": "#2c2560", "glow": "#ffc45e" },
-    "mouth": false, "blush": "#ff9fb0", "blushX": 0.22, "blushY": -0.16, "blushSize": 0.065
+    "x": 0.18, "y": 1.1300000000000001, "gap": 0.31,
+    "eye": { "kind": "round", "size": 0.15, "ink": "#2c2560", "glow": "#ffc45e" }, "mouth": false, "blush": "#ff9fb0",
+    "blushX": 0.22, "blushY": -0.16, "blushSize": 0.065
   },
   "pose": { "head": [0, 0, 5] },
   "life": { "speed": 1.2, "hop": 0.3, "breath": 0.5 }

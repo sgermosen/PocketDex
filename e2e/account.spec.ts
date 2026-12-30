@@ -1,6 +1,7 @@
 /** The door to everything that grown-ups and children do together: coming, the first letter, managing, and leaving. */
 import { randomUUID } from 'node:crypto';
 import type { Locator } from '@playwright/test';
+import { largeLetters } from './support/evening.ts';
 import { addKid, inRealTime, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -490,4 +491,20 @@ test('a second grown-up takes a chair with a code', async ({ game: mum, anotherP
   await fillIn(dad, { email: newAddress() });
   await isSeen(dad, 'A letter for you');
   expect((await session(dad)).family?.members).toHaveLength(2);
+});
+
+test('large letters fit as well', async ({ game }) => {
+  await game.open();
+  await openAccount(game, 'register');
+  await largeLetters(game);
+  await game.picture('large-register', { languages: ['en'] });
+  await game.do((g) => g.nav.back());
+  await signUp(game);
+  await openAccount(game);
+  await largeLetters(game);
+  await game.picture('large-manage', { languages: ['en'] });
+  await touch(game, 'account-delete');
+  await isSeen(game, 'What goes away');
+  await largeLetters(game);
+  await game.picture('large-delete', { languages: ['en'] });
 });

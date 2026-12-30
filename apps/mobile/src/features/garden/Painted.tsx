@@ -33,7 +33,10 @@ export function Painted({ room, friends, star, onFriend, onGround }: PaintedProp
           testID="painted-ground"
         />
       ) : null}
-      <View style={[styles.meadow, { left: room.left, width: room.width, height: room.height }]} pointerEvents="box-none">
+      <View
+        style={[styles.meadow, { left: room.left, width: room.width, height: room.height }]}
+        pointerEvents="box-none"
+      >
         {star ? (
           <Sticker friend={star} size={big} x={room.width / 2} y={room.height / 2} turn={0} onPress={onFriend} />
         ) : (

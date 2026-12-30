@@ -50,6 +50,11 @@ export const home = {
     outside: 'Aquí termina nuestro globo. ¿Damos la vuelta?',
     asking: 'El teléfono pregunta si puedo sentir tus pasos.',
     denied: 'No puedo sentir tus pasos.',
+    place: {
+      asking: 'El teléfono pregunta si el mapa puede ver dónde estamos.',
+      denied: 'El mapa no puede ver dónde estamos.',
+    },
+    askAgain: 'Preguntar otra vez',
     phoneSettings: 'Ajustes del teléfono',
     noMap: 'Todavía no tenemos calles aquí en el mapa. Así que contamos pasos.',
     countSteps: 'Contar pasos',

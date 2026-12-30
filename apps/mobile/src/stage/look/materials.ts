@@ -45,6 +45,9 @@ const LAMP: ShaderPieces = { surface: shaders.lampSurface, fragment: shaders.fog
 const THROUGH: Definition = {
   lightingModel: 'Constant',
   blendMode: 'Alpha',
+  // Without bloom (slow phones, battery saver) the engine lays its picture over black in the end. Every soft place would let some of that
+  // through, and silver Mist turned into soot: so nothing that is soft may touch how solid the picture is
+  colorWriteMask: ['Red', 'Green', 'Blue'],
   writesToDepthBuffer: false,
   diffuseColor: '#ffffff',
 };

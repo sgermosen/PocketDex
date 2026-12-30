@@ -2,6 +2,7 @@ import type { LatLng } from '@game/core';
 import { distance, HOUR, project } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GpsFix } from '../src/contracts/services.ts';
+import { diary } from '../src/services/harness/diary.ts';
 import type { Simulation } from '../src/services/harness/simulation.ts';
 import { createSimulation } from '../src/services/harness/simulation.ts';
 
@@ -73,5 +74,11 @@ describe('the pretend phone', () => {
     expect(await phone.steps.request()).toBe('granted');
     phone.setPermission('steps', 'denied');
     expect(await phone.steps.request()).toBe('denied');
+    // Android after a first "no"
+    phone.setPermission('steps', 'unasked', 'unasked');
+    expect(await phone.steps.request()).toBe('unasked');
+    expect(await phone.steps.status()).toBe('unasked');
+    // who has answered for good is not asked, so only the two others were questions
+    expect(diary.asked.splice(0)).toEqual(['steps', 'steps']);
   });
 });

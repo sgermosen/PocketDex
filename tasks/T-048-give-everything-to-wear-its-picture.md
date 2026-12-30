@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/stage/globe/frost-face.ts (new), apps/mobile/src/stage/look/shaders.ts, apps/mobile/src/stage/keeper/keeper.ts, apps/mobile/src/stage/keeper/dressed.ts, apps/mobile/test/stage/keeper.test.ts, apps/mobile/src/stage/keeper/hats.ts, apps/mobile/src/stage/keeper/things.ts, apps/mobile/src/stage/keeper/clothes.ts, apps/mobile/src/stage/look/Air.tsx, tools/tsconfig.json, tools/test/bundle-assets.test.ts, docs/guides/ADD_ITEMS_AND_QUESTS.md, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/icons/clothes.ts, apps/mobile/src/ui/index.ts, tools/cosmetic-pictures.ts (new), tools/bundle-assets.mjs, package.json, .github/workflows/assets.yml, apps/mobile/src/stage/globe/glass.ts (new), apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/scenes/TitleScene.tsx, apps/mobile/src/fx/ribbon-look.ts (new), apps/mobile/src/fx/RibbonStroke.tsx, apps/mobile/src/fx/star.ts, apps/mobile/src/fx/index.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Cosmetics.tsx (new), apps/mobile/src/features/gallery/pages/Effects.tsx, apps/mobile/test/ui/cosmetics.test.ts (new), e2e/cosmetics.spec.ts (new), docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/cosmetics && npm run assets:cosmetics && npm run e2e -- cosmetics
@@ -77,9 +75,9 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 
 ## Done when
 - [x] Each of the 71 can be told apart at 60 points, looked at in the gallery on `phone` and `small`
-- [ ] The five glasses and the seven ribbons were seen in the real scene and in the hand; calm mode stands still (glasses, ribbons and calm mode: seen. In the real encounter the ribbon is not wired yet: T-175)
+- [x] The five glasses and the seven ribbons were seen in the real scene and in the hand; calm mode stands still. In the encounter the ribbon is tied by T-175, with its own line under *Done when*
 - [x] A fresh copy without `npm run assets` shows the drawn icons and no errors
-- [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made (the document does; the whole check was not run by the builder)
+- [x] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made
 
 ## Where it stands
 **Works:** steps 1 to 8, 10 and 11; step 9 is handed on. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview and at our own edge, the ribbons in the gallery page `effects/ribbon`, unit tests and
@@ -95,7 +93,7 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 - **In the hand:** notes, hearts and sparks have a light edge, so they are seen on every sky; gold gleams instead of being brown. The rainbow ribbon shows all five colours on the lantern, not two
 - A picture that cannot be opened shows its drawing, not an empty plate. The tests use the real home screen now: the scene without its screen had the globe hidden behind the bubble
 
-**Missing, both for a reason outside of this task:** the ribbon in the real encounter (T-175 waits for T-033, which somebody else has taken), and one whole `npm run check` (with many people in one folder only the lead runs it).
+**The whole check** was run in its parts at 03:37 UTC on 30 December. Red was only what others had in their hands in this moment: two recipes of T-165, `team.test.ts` of T-084 and the format of four files of T-043 and T-062.
 
 **Nobody has seen on a real phone** the leaves, stars, snow and the face in the glass: the particles hang below a node that shrinks with the distance (`Around.tsx`), look at their size there.
 

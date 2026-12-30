@@ -20,6 +20,15 @@ async function nobodyInReach(game: Game): Promise<void> {
   });
 }
 
+/** Another app lies in front for a moment, or a question of the phone. */
+const away = (game: Game): Promise<void> =>
+  game.page.evaluate(() => {
+    for (const state of ['hidden', 'visible']) {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+  });
+
 test('from a sleeping globe through the door into the walk, and home again', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.at('globe');
@@ -129,6 +138,55 @@ test('a phone that may not feel steps offers another way', async ({ game }) => {
   await game.tap('From the sofa');
   await expect(game.text('I cannot feel your steps.')).toBeHidden();
   expect((await game.state()).world).toMatchObject({ mode: 'stroll', sensors: 'ok' });
+});
+
+test('a phone that would ask again needs one touch, and nobody is asked behind their back', async ({ game }) => {
+  await game.open({ age: 'adult' });
+  await game.do((g) => {
+    g.permit('steps', 'unasked', 'unasked');
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: false });
+  });
+  const asked = async (): Promise<string[]> => [...(await game.do((g) => g.diary())).asked];
+  await expect(game.text('I cannot feel your steps.')).toBeVisible();
+  expect(await asked()).toEqual(['steps']);
+  await game.picture('ask-again', { also: ['small'] });
+
+  // the question of the phone sends the app to the background, and so does a message from grandma
+  for (let i = 0; i < 2; i++) await away(game);
+  await expect(game.text('I cannot feel your steps.')).toBeVisible();
+  expect(await asked()).toEqual(['steps']);
+
+  // the second "no" is for good: now only the settings of the phone help
+  await game.do((g) => g.permit('steps', 'unasked', 'denied'));
+  await game.tap('Ask once more');
+  await expect(game.control('Ask once more')).toBeHidden();
+  await expect(game.control('Settings of the phone')).toBeVisible();
+  expect(await asked()).toEqual(['steps', 'steps']);
+
+  // somebody says yes there and comes back
+  await game.do((g) => g.permit('steps', 'granted'));
+  await away(game);
+  await expect(game.text('I cannot feel your steps.')).toBeHidden();
+  expect((await game.state()).world).toMatchObject({ mode: 'steps', sensors: 'ok' });
+  expect(await asked()).toHaveLength(2);
+});
+
+test('the live map speaks of the place and not of steps, and asks again after one touch', async ({ game }) => {
+  await game.open({ age: 'adult' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    await g.place();
+    g.permit('location', 'unasked', 'unasked');
+    g.run({ type: 'outing.start', together: false });
+    await g.move('gps');
+  });
+  await expect(game.text('The map cannot see where we are.')).toBeVisible();
+  await game.picture('ask-again-for-the-map', { also: ['small'] });
+  await game.do((g) => g.permit('location', 'unasked', 'granted'));
+  await game.tap('Ask once more');
+  await expect(game.text('The map cannot see where we are.')).toBeHidden();
+  expect((await game.state()).world).toMatchObject({ mode: 'gps', sensors: 'ok' });
 });
 
 test('without real streets there is no live map, and steps count', async ({ game }) => {

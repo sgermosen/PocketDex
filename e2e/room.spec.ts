@@ -43,6 +43,25 @@ const away = (game: Game, hidden: boolean) =>
     });
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
+/** 0 = black, 255 = white: the darkest of 144 soft pieces of this part of the screen. */
+async function darkest(game: Game, clip: { x: number; y: number; width: number; height: number }): Promise<number> {
+  const png = (await game.page.screenshot({ clip })).toString('base64');
+  return game.page.evaluate(async (text) => {
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${text}`;
+    await picture.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 12;
+    const pen = canvas.getContext('2d')!;
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(picture, 0, 0, 12, 12);
+    const { data } = pen.getImageData(0, 0, 12, 12);
+    let least = 255;
+    for (let i = 0; i < data.length; i += 4)
+      least = Math.min(least, 0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!);
+    return least;
+  }, png);
+}
 
 test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ game }) => {
   test.setTimeout(240_000);
@@ -306,6 +325,8 @@ test('a four-year-old drums on everything', async ({ game }) => {
 
   await goIn(game);
   await says(game, 'Tap the floor');
+  // on a slow phone nothing glows, and the Mist was soot there
+  expect(await darkest(game, { x: 90, y: 300, width: 210, height: 180 }), 'silver, never dark').toBeGreaterThan(115);
   const { width, height } = game.page.viewportSize()!;
   // it changes its way again and again, and the last finger wins. One in the corner is the wall behind the carpet
   for (const [x, y] of [

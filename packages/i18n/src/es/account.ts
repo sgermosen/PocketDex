@@ -187,7 +187,7 @@ export const account = {
   again: {
     title: 'Ya no está conectado',
     text: 'Este teléfono ya no está conectado. Todo lo que hay en él sigue aquí.',
-    adult: 'Entra con la misma dirección y sigan jugando.',
+    adult: 'Entra con la misma dirección y sigue jugando.',
     kid: 'Un código nuevo de tu adulto lo trae de vuelta a la mesa.',
     signIn: 'Entrar otra vez',
     join: 'Leer un código nuevo',

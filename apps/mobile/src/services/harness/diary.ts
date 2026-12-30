@@ -10,6 +10,8 @@ export interface Diary {
   opened: string[];
   /** true = the screen was told to stay on, false = it may go dark. */
   awake: boolean[];
+  /** What the phone has asked for with a question of its own. */
+  asked: string[];
 }
 export const diary: Diary = {
   sounds: [],
@@ -20,6 +22,7 @@ export const diary: Diary = {
   saved: [],
   opened: [],
   awake: [],
+  asked: [],
 };
 
 export function write<K extends keyof Diary>(page: K, entry: Diary[K][number]): void {

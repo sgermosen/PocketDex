@@ -10,6 +10,9 @@ const BUTTON_TALL = 61;
 export const EDGE = 16;
 const AIR = 8;
 
+/** On a low phone the round buttons need every point above them: there the small ones lie as deep on the grass as they can. */
+const LOW = 340;
+
 export interface Box {
   width: number;
   height: number;
@@ -24,25 +27,27 @@ export interface Point {
  * none, then the buttons stand side by side in the middle, like pots on a wall.
  */
 export function chipsAt(count: number, room: Box, pots: readonly Point[] | null): Point[] {
-  const lowest = Math.max(0, room.height - CHIP - 4);
+  const lowest = Math.max(0, room.height - CHIP);
+  const low = room.height < LOW;
   const half = CHIP / 2 + 4;
   return Array.from({ length: count }, (_, i) => {
     const pot = pots?.[i];
     const x = pot?.x ?? room.width / 2 + (i - (count - 1) / 2) * PITCH;
     return {
       x: Math.min(room.width - half, Math.max(half, x)),
-      y: pot ? Math.min(lowest, Math.max(0, pot.y + 2)) : lowest,
+      y: pot && !low ? Math.min(lowest, Math.max(0, pot.y + 2)) : lowest,
     };
   });
 }
 
-/** The round buttons at the edge of the thumb: how far they stand above the lower edge, and the gap between them. */
+/** The round buttons at the edge of the thumb: how far they stand above the lower edge, in how many columns, and the gap between them. */
 export function sideAt(buttons: number, room: Box, chips: readonly Point[], leftHanded: boolean) {
   const inner = leftHanded ? EDGE + ROUND_BUTTON : room.width - EDGE - ROUND_BUTTON;
   const meets = chips.some(({ x }) => (leftHanded ? x - CHIP / 2 < inner + 4 : x + CHIP / 2 > inner - 4));
   const bottom = meets ? room.height - Math.min(...chips.map(({ y }) => y)) + AIR / 2 : AIR;
   const spare = room.height - bottom - buttons * BUTTON_TALL;
-  return { bottom, gap: buttons > 1 ? Math.min(AIR, Math.max(0, spare / (buttons - 1))) : 0 };
+  if (spare < 0) return { bottom, columns: 2, gap: 0 };
+  return { bottom, columns: 1, gap: buttons > 1 ? Math.min(AIR, spare / (buttons - 1)) : 0 };
 }
 
 export interface Seat extends Point {

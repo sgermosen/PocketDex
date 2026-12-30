@@ -17,7 +17,7 @@ const NOT_NOW = says('denied', true);
 const NEVER = says('denied', false);
 
 describe('the permissions of the phone', () => {
-  it('the camera is locked only when the phone would not ask any more', () => {
+  it('camera, steps and position are locked only when the phone would not ask any more', () => {
     expect([NOBODY_ASKED, YES, NOT_NOW, NEVER].map(permissionOnTouch)).toEqual([
       'unasked',
       'granted',
@@ -26,7 +26,7 @@ describe('the permissions of the phone', () => {
     ]);
   });
 
-  it('what begins by itself takes every "no" as an answer, and does not ask again', () => {
+  it('the reminders take every "no" as an answer, and do not ask again', () => {
     expect([NOBODY_ASKED, YES, NOT_NOW, NEVER].map(permissionOf)).toEqual(['unasked', 'granted', 'denied', 'denied']);
   });
 });

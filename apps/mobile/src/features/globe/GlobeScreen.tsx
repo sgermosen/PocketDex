@@ -55,6 +55,7 @@ export function GlobeScreen() {
   const tooFast = useWorld((w) => w.tooFast);
   const outside = useWorld((w) => w.outside);
   const sensors = useWorld((w) => w.sensors);
+  const askable = useWorld((w) => w.askable);
   const attribution = useWorld((w) => w.map?.attribution);
 
   /** Touched on the map. */
@@ -152,8 +153,8 @@ export function GlobeScreen() {
   else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} />;
   else if (said && 'found' in said) panel = <Found grants={said.found} />;
   else if (trouble && stuck) {
-    panel = <TroubleLine trouble={trouble} />;
-    footer = <WaysOut trouble={trouble} modes={modes} onMode={choose} />;
+    panel = <TroubleLine trouble={trouble} mode={mode} />;
+    footer = <WaysOut trouble={trouble} mode={mode} askable={askable} modes={modes} onMode={choose} />;
   } else if (explains && !(focus === 'creature' && creature?.reach))
     footer = <Speaker who="wick" face="happy" text={t('home.tip')} />;
   else if (focus === 'creature' && creature && species) {
@@ -233,7 +234,7 @@ export function GlobeScreen() {
             <>
               <OutingRibbon outing={outing} live={mode === 'gps' && sensors === 'ok'} onHome={goHome} />
               {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
-                <TroubleNote trouble={trouble} />
+                <TroubleNote trouble={trouble} mode={mode} />
               ) : trail && waiting ? (
                 <Card look="felt" round={18} style={styles.trail}>
                   <Portrait species={waiting} size={36} bare />

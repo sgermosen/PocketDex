@@ -1,5 +1,5 @@
 /** One thing of the stall: small on its shelf, larger on the card, and what can be done with it. */
-import type { CosmeticDef, CosmeticSlot, OfferDef } from '@game/core';
+import type { OfferDef } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
@@ -13,7 +13,6 @@ import {
   Plate,
   ProgressRibbon,
   ROUND,
-  SHADOW,
   SPACE,
   useRoom,
   useText,
@@ -79,23 +78,6 @@ export function OfferPlate({ offer, state, selected, low, onPress }: OfferPlateP
     </Plate>
   );
 }
-
-/** Bows and footprints float, everything else lies on the table of the stall. */
-const FLOATS: ReadonlySet<CosmeticSlot> = new Set(['ribbon', 'trail']);
-
-/** Footprints and the glass of the globe cannot be seen on the podium: they lie beside it. */
-export const BigPicture = ({ look, size }: { look: CosmeticDef; size: number }) => (
-  <View style={[styles.big, { width: size, height: size, borderRadius: size / 2 }]}>
-    {FLOATS.has(look.slot) ? null : (
-      <View style={[StyleSheet.absoluteFill, styles.window, { borderRadius: size / 2 - RIM }]}>
-        <View style={styles.table} />
-      </View>
-    )}
-    <View>
-      <CosmeticPicture cosmetic={look} size={Math.round(size * 0.74)} />
-    </View>
-  </View>
-);
 
 /**
  * What somebody has touched: picture, name, what it does, what is in it. On a small phone its picture is on the shelf right below, and
@@ -246,25 +228,11 @@ export function Saving({
   );
 }
 
-/** Of the round picture. */
-const RIM = 4;
-
 const styles = StyleSheet.create({
-  window: { overflow: 'hidden', justifyContent: 'flex-end' },
-  // the things in the pictures stand on their lower edge
-  table: { height: '30%', backgroundColor: colours.paperDeep, borderTopWidth: 2, borderTopColor: colours.paperEdge },
   plate: { justifyContent: 'flex-start', paddingTop: 6, paddingBottom: 3, paddingHorizontal: 3 },
   // at least two lines, and as high as the longest one: all prices stand side by side
   name: { flexGrow: 1, minHeight: 40, alignSelf: 'stretch', justifyContent: 'center' },
   price: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 26 },
-  big: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colours.paperLight,
-    borderWidth: RIM,
-    borderColor: colours.paper,
-    boxShadow: SHADOW.float,
-  },
   chosen: { gap: SPACE.small },
   chosenLow: { gap: SPACE.tiny, paddingHorizontal: SPACE.tiny },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },

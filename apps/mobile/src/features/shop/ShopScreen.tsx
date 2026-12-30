@@ -12,6 +12,7 @@ import type { IconName } from '../../ui/index.ts';
 import {
   Button,
   Card,
+  CosmeticMedallion,
   feel,
   IconButton,
   KeeperMedallion,
@@ -25,7 +26,7 @@ import {
   useText,
   useTheme,
 } from '../../ui/index.ts';
-import { BigPicture, Chosen, KindLine, lineOf, OfferPlate, Saving } from './Offer.tsx';
+import { Chosen, KindLine, lineOf, OfferPlate, Saving } from './Offer.tsx';
 import type { OfferState, ShelfId } from './shelves.ts';
 import { lookOf, priceOf, shelfFor, shelves, stateOf } from './shelves.ts';
 
@@ -181,7 +182,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
         <Button
           label={t(WORN.has(look.slot) ? 'shop.putOn' : 'shop.useIt')}
           hint={offer.name}
-          picture={<BigPicture look={look} size={low ? 40 : 50} />}
+          picture={<CosmeticMedallion cosmetic={look} size={low ? 40 : 50} />}
           size={low ? 'normal' : 'big'}
           wide
           onPress={() => putOn(look)}
@@ -277,14 +278,14 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
       instead={
         <View style={styles.instead}>
           <KeeperMedallion avatar={avatar} size={look ? 132 : 160} label={t.nickname(player.profile.nickname)} />
-          {look ? <BigPicture look={look} size={132} /> : null}
+          {look ? <CosmeticMedallion cosmetic={look} size={132} /> : null}
         </View>
       }
       testID="shop"
     >
       {look && beside && !noPicture ? (
         <View style={[styles.big, leftHanded ? styles.left : styles.right]} pointerEvents="none">
-          <BigPicture look={look} size={bigSize} />
+          <CosmeticMedallion cosmetic={look} size={bigSize} />
         </View>
       ) : null}
     </OnStage>

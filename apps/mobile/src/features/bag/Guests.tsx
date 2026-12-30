@@ -22,13 +22,16 @@ import {
 import { stepFor } from './use.ts';
 import { readClock, useNow } from './use-now.ts';
 
+/** On a lower phone all three and the button are seen at once. */
+const LOW = 640;
+
 /**
  * Three visitors at the edge of the globe. All of them are shown as they are, also the new ones: a ride can be bought, so it is
  * never a surprise who comes.
  */
 export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
   const t = useText();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   const { clock, look } = useNow();
@@ -109,7 +112,7 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
               onPress={() => setWish(species.id)}
               testID={`guest-${species.id}`}
             >
-              <Portrait species={species} size={below ? 70 : 92} element />
+              <Portrait species={species} size={!below ? 92 : height < LOW ? 56 : 70} element />
               <View style={below ? styles.beside : styles.under}>
                 <Words
                   kind={below ? 'heading' : 'strong'}
@@ -142,8 +145,11 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
 const styles = StyleSheet.create({
   guests: { gap: SPACE.small, paddingTop: SPACE.small },
   row: { flexDirection: 'row', alignItems: 'stretch' },
+  // not `flex`: a phone that is turned makes a low card of it, and the plate has a flexGrow of its own
   high: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
     justifyContent: 'flex-start',
     gap: SPACE.small,
     paddingVertical: SPACE.medium,
@@ -152,7 +158,7 @@ const styles = StyleSheet.create({
   low: {
     flexDirection: 'row',
     gap: SPACE.normal,
-    paddingVertical: SPACE.small,
+    paddingVertical: 6,
     paddingHorizontal: SPACE.medium,
   },
   beside: { flex: 1, gap: SPACE.hair },

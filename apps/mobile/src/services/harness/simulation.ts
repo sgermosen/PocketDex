@@ -15,6 +15,7 @@ import type {
 } from '../../contracts/services.ts';
 import { circle } from '../shared/heading.ts';
 import { createListeners } from '../shared/listeners.ts';
+import { write } from './diary.ts';
 
 /** An easy family pace. */
 const PACE_MS = 1.3;
@@ -51,7 +52,8 @@ export interface Simulation {
   setTime(time: string): void;
   /** Moves the clock forward without walking. */
   skip(ms: number): void;
-  setPermission(which: Asked, permission: Permission): void;
+  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again". */
+  setPermission(which: Asked, permission: Permission, answer?: Permission): void;
 }
 
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
@@ -62,6 +64,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
   const fixListeners = createListeners<[GpsFix]>();
   const seconds = createListeners<[]>();
   const permissions: Record<Asked, Permission> = { steps: 'granted', location: 'granted', camera: 'granted' };
+  const answers: Record<Asked, Permission> = { ...permissions };
   let offset = 0;
   let heading = 0;
   let strideM: number = BALANCE.movement.strideM.kid;
@@ -84,7 +87,10 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
   const sensor = (which: Asked) => ({
     status: async (): Promise<Permission> => permissions[which],
     async request(): Promise<Permission> {
-      if (permissions[which] === 'unasked') permissions[which] = 'granted';
+      if (permissions[which] === 'unasked') {
+        write('asked', which);
+        permissions[which] = answers[which];
+      }
       return permissions[which];
     },
   });
@@ -165,8 +171,9 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
     skip(ms) {
       offset += ms;
     },
-    setPermission(which, permission) {
+    setPermission(which, permission, answer = 'granted') {
       permissions[which] = permission;
+      answers[which] = answer;
     },
   };
 }
