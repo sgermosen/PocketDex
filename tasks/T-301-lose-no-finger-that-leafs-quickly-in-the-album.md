@@ -54,7 +54,7 @@ A short, quick finger that slows down turns its page now as well. Whoever comes 
 - New in `album-turning.test.ts`: four tests; the two that play whole fingers are red with the old code
 - All 15 tests of `album` on GitHub, after the last change
 
-**Looked at by 2026-12-30-a (15:30 UTC):** played with real touches of the browser, 38 stories on a quick phone, one 6 times and one 20 times as slow, in calm mode, with a keyboard, with the largest letters on the smallest phone and on a tablet. Eight stories went wrong, all repaired:
+**Looked at by 2026-12-30-a (15:30 UTC):** played with real touches of the browser, 38 stories on a quick phone, one 6 times and one 20 times as slow, in calm mode, with a keyboard, with the largest letters on the smallest phone and on a tablet. Eleven went wrong, all repaired:
 - **The phone took the finger away, and a page turned** ("back" from the edge, a letter that comes in). `onDeactivate` asks `canceled` now
 - **A finger was lost when a slow phone heard of it only once or twice on its way.** The way was counted from the moment when the gesture was sure; now it counts from the touch
 - **A finger that trembled at its beginning was lost:** one point back decided for the wrong side. Whoever goes 14 points beyond its beginning gets the page on the other side now, also at the first and the last page

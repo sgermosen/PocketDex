@@ -476,7 +476,8 @@ test('the way back never moves and nothing hides it, not even on a tablet or in 
   // somebody shy hides in a Mist that fills the whole screen
   await expect(game.text(/Rest a finger here/)).toBeVisible({ timeout: 15_000 });
   await look();
-  expect(await above(part(game, 'welcome-back')), 'no game lies over it').toBe(over);
+  // the table of the charms may still be fading away
+  await expect.poll(() => above(part(game, 'welcome-back')), { message: 'no game lies over it' }).toBe(over);
   expect(places).toEqual(places.map(() => places[0]));
   await part(game, 'welcome-back').click();
   await expect(beat(game, 5)).toBeVisible();

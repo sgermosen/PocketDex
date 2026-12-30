@@ -39,6 +39,8 @@ const MEMBERS: Record<Where, [least: number, most: number]> = {
   roof: [1, 1],
   edge: [1, 1],
 };
+/** The smaller, the sooner it has its turn. There is room for a roof or a pond only here and there, and beside a way everybody comes by. */
+const TURN: Record<Where, number> = { edge: 0, water: 0, roof: 0, pavement: 0.4, green: 1 };
 /** Free space between two groups, in addition to the size of their things. */
 const APART_M = 6;
 /** From a thing to the next one of its kind, where another one could stand instead. */
@@ -88,8 +90,9 @@ export function* propSteps(
     yield;
   }
 
-  // the seed decides who comes first, so that a full globe loses groups evenly
-  candidates.sort((a, b) => a.seed - b.seed || a.x - b.x || a.y - b.y);
+  // The seed decides who comes first, so that a full globe loses groups evenly: most of them where no walk leads
+  const turn = ({ on, seed }: Candidate): number => seed * TURN[on];
+  candidates.sort((a, b) => turn(a) - turn(b) || a.x - b.x || a.y - b.y);
   yield;
   const down = new Crowd(yield* waysideSteps(ground, specs));
   const up = new Crowd();

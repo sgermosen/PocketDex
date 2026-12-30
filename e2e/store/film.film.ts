@@ -94,8 +94,9 @@ async function soothe(game: Game, { calm }: { calm: boolean }): Promise<void> {
       const now = () => g.stores.game.getState().player.encounter;
       while (now()?.phase === 'soothe' && (calm || now()!.round < now()!.rounds)) {
         const { charms } = now()!;
-        const charm = charms.find((one) => soft.includes(one)) ?? charms[0]!;
-        const done = g.run({ type: 'purify.round', charm, score: 1 });
+        // before the camera runs nobody plays so well that nothing is left to do
+        const charm = charms.find((one) => soft.includes(one) === calm) ?? charms[0]!;
+        const done = g.run({ type: 'purify.round', charm, score: calm ? 1 : 0.3 });
         if (!done.ok) throw new Error(`${done.error}: ${done.message}`);
       }
     },
