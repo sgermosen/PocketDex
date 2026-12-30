@@ -125,5 +125,5 @@ export function inventMeadow(globe: PlacedGlobe): Joined {
         ),
       );
   });
-  return { roads, parks, water, buildings: [], spots: [], attribution: '' };
+  return { roads, parks, water, buildings: [], spots: [], quiet: [], attribution: '' };
 }

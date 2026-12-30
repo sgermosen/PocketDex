@@ -57,8 +57,12 @@ export const packsFor = (globe: PlacedGlobe): string[] => {
 
 export const walkable = (map: GlobeMap, pos: Vec2): boolean => groundOf(map).walkable(pos.x, pos.y);
 
-/** Nothing that children run to stands closer to water than this. Creatures and wells keep the distance by themselves. */
+/**
+ * For everything that children run to, such as the gate: a few big steps away from water, and not where a place is not safe. Creatures
+ * and wells keep away by themselves.
+ */
 export function isDry(map: GlobeMap, { x, y }: Vec2): boolean {
-  const { water } = groundOf(map);
-  return !water.inside(x, y) && water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M;
+  const ground = groundOf(map);
+  const { water } = ground;
+  return !ground.isQuiet(x, y) && !water.inside(x, y) && water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M;
 }

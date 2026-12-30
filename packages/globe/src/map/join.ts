@@ -1,5 +1,5 @@
 /** Puts region packs together: one flat plane in metres around the centre of the globe. */
-import type { AtlasPack, RoadClass, SpotKind, Vec2 } from '@game/core';
+import type { AtlasPack, LatLng, QuietCircle, RoadClass, SpotKind, Vec2 } from '@game/core';
 import { project } from '@game/core';
 import type { Box } from '../geometry/lines.ts';
 import { cutLineToBox, cutLineToDisc, exact, hypot, lengthOf } from '../geometry/lines.ts';
@@ -13,6 +13,7 @@ export interface Joined {
   water: number[][];
   buildings: Array<{ h: number; p: number[] }>;
   spots: Array<{ pos: Vec2; k: SpotKind }>;
+  quiet: QuietCircle[];
   attribution: string;
 }
 
@@ -32,20 +33,32 @@ const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly n
   return (p) => p.map((v, i) => exact(i % 2 ? v + at.y : v * scale + at.x));
 };
 
-/** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
-function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
-  const match = /^(\d+)\/(\d+)\/(\d+)$/.exec(pack.id);
+/** The edges of a tile in degrees and how wide it is, or null for a name that is not a tile. */
+function edgesOf(id: string): { south: number; west: number; north: number; degrees: number } | null {
+  const match = /^(\d+)\/(\d+)\/(\d+)$/.exec(id);
   if (!match) return null;
   const [z, x, y] = match.slice(1).map(Number) as [number, number, number];
   const n = 2 ** z;
   const latOf = (row: number): number => Math.atan(Math.sinh(Math.PI * (1 - (2 * row) / n))) / RAD;
-  const west = (x / n) * 360 - 180;
-  const south = latOf(y + 1);
+  return { south: latOf(y + 1), west: (x / n) * 360 - 180, north: latOf(y), degrees: 360 / n };
+}
+
+/** Where the metres of a tile begin: its corner in the south-west. */
+export function cornerOf(id: string): LatLng | null {
+  const tile = edgesOf(id);
+  return tile && { lat: tile.south, lng: tile.west };
+}
+
+/** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
+function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
+  const tile = edgesOf(pack.id);
+  if (!tile) return null;
+  const { south, west, degrees } = tile;
   const off = Math.abs(((pack.origin.lng - west + 540) % 360) - 180) + Math.abs(pack.origin.lat - south);
   if (off > 0.01) return null;
   const a = project(globe.center, { lat: south, lng: west });
-  const width = (360 / n) * project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x;
-  const north = project(globe.center, { lat: latOf(y), lng: west }).y;
+  const width = degrees * project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x;
+  const north = project(globe.center, { lat: tile.north, lng: west }).y;
   return { x0: exact(a.x), y0: exact(a.y), x1: exact(a.x + width), y1: exact(north) };
 }
 
@@ -160,6 +173,7 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
   const parks: number[][] = [];
   const water: number[][] = [];
   const spots: Joined['spots'] = [];
+  const quiet: QuietCircle[] = [];
   packs.forEach((pack, k) => {
     const move = mover(globe, pack.origin);
     const box = several ? boxes[k] : null;
@@ -177,6 +191,13 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
       if (!spots.some((o) => o.k === s.k && hypot(o.pos.x - x, o.pos.y - y) < SEAM_M))
         spots.push({ pos: { x, y }, k: s.k });
     }
+    for (const { x: east, y: north, r } of pack.quiet ?? []) {
+      if (![east, north, r].every(Number.isFinite)) continue;
+      const [x, y] = move([east, north]) as [number, number];
+      // a circle at a seam is in both squares
+      const known = quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
+      if (!known && hypot(x, y) < radiusM + r) quiet.push({ x, y, r });
+    }
   });
   if (several) roads = stitch(roads, boxes);
   const unite = { radiusM, closeM: SEAM_M, minAreaM2: 40 };
@@ -190,6 +211,7 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
     water: uniteRings(water, { ...unite, stepM: WATER_STEP_M }),
     buildings: joinBuildings(globe, packs, boxes),
     spots,
+    quiet,
     attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),
   };
 }

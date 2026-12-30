@@ -16,13 +16,15 @@ emptyGlobeMap(globe): GlobeMap                                               // 
 interface GlobeMap {
   globe: PlacedGlobe; radiusM: number; attribution: string
   roads: Array<{ c: RoadClass; p: number[] }>; parks: number[][]; water: number[][]; buildings: Array<{ h: number; p: number[] }>
+  quiet: Array<{ x: number; y: number; r: number }>                          // circles around places that are not safe: nobody waits in them
   places: Place[]                                                            // at most one for each 70 m square, with its opaque slot number
 }
 interface Place { slot: number; pos: Vec2; ring: Ring; well: boolean; spot?: SpotKind }
 placesNear(map, pos: Vec2, radiusM: number): Place[]
 personalPlace(map, player: Vec2, placeSeed: number): Vec2                    // 12-28 m away on public ground; longer ways from gardens and big roads
 walkable(map, pos: Vec2): boolean
-isDry(map, pos: Vec2): boolean                                               // 5 m from water: for everything that children run to
+isDry(map, pos: Vec2): boolean                                               // 5 m from water and in no quiet circle: for everything that children run to
+quietSpot(globe, pos: Vec2, radiusM: number): { id: string; x; y; r }        // "not here" on the own phone, in the metres of its square. Never leaves the phone
 
 // who is around --------------------------------------------------------------------------------------------
 interface Neighbour { key: string; pos: Vec2; ring: Ring; from: {kind:'wild';slot;window;ring} | {kind:'personal';id}; spawn: WildSpawn | PersonalSpawn; endsAt: number }

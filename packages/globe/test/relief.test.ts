@@ -27,6 +27,7 @@ describe('heights', () => {
     parks: [[-90, -90, -20, -90, -20, -20, -90, -20]],
     water: [[20, -120, 120, -120, 120, -40, 20, -40]],
     buildings: [],
+    quiet: [],
     places: [{ slot: 1, pos: { x: -200, y: -100 }, ring: 0, well: true }],
   };
   const at = (x: number, y: number): number => heightAt(map, { x, y });

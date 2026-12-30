@@ -2,6 +2,8 @@ export { neighbours, wellsNear } from './around.ts';
 export { buildGlobeMap, emptyGlobeMap, isDry, packsFor, walkable } from './map/build.ts';
 export { personalPlace } from './map/personal.ts';
 export { placesNear } from './map/places.ts';
+export type { QuietSpot } from './map/quiet.ts';
+export { quietSpot } from './map/quiet.ts';
 export { heightAt } from './map/relief.ts';
 export type { MapModelOptions, MapModelStep } from './models/build.ts';
 export { buildMapModels, mapModelSteps } from './models/build.ts';
