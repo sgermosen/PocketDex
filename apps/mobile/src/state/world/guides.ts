@@ -43,7 +43,7 @@ const WAKING_MS = 10 * SECOND;
 const NO_FIX_MS = 20 * SECOND;
 
 function stepGuide(map: GlobeMap, start: Vec2, deps: GuideDeps): Guide {
-  const walker = new StepWalker(map, start, { ageBand: deps.ageBand });
+  const walker = new StepWalker(map, start, { ageBand: deps.ageBand, since: deps.clock.now() });
   let steps = 0;
   let heading = 0;
   let turns: number[] = [];

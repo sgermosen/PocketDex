@@ -29,7 +29,9 @@ export const compass: CompassService = {
   watch(onHeading) {
     const filter = new HeadingFilter();
     const tell: Tell = (heading, t) => {
-      const calm = heading === null ? null : filter.push(heading, t);
+      // Android rounds, and upright a phone is sometimes more than upright: then it answers with something that is no number,
+      // and the filter would never forget it
+      const calm = heading === null || !Number.isFinite(heading) ? null : filter.push(heading, t);
       if (calm !== null) onHeading(calm);
     };
     let sensor: typeof watchTurns | null = null;

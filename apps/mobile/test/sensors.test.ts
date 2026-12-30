@@ -162,6 +162,12 @@ describe('the step counter', () => {
     expect(counted).toBeLessThan(20);
   });
 
+  it('goes on when the clock of the sensor jumps back', () => {
+    const counter = new AccelerationSteps();
+    walk(counter, 20, 500, 9_000_000);
+    expect(walk(counter, 20, 500, 1_000)).toBeGreaterThan(17);
+  });
+
   it('counts nothing for shaking, for a table and for three steps to the fridge', () => {
     expect(walk(new AccelerationSteps(), 100, 140)).toBeLessThan(60);
     expect(walk(new AccelerationSteps(), 3, 550)).toBe(0);

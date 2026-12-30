@@ -52,6 +52,57 @@ describe('StepWalker', () => {
     expect(steps[59]!.tooFast).toBe(true);
   });
 
+  it('counts every metre when a busy phone hands over the steps of several seconds at once, and never more time than has passed', () => {
+    for (const ageBand of ['little', 'kid', 'adult'] as const)
+      for (const [seconds, early] of [
+        [3, 0],
+        [4, 1],
+        [7, 3],
+        [12, 2],
+      ] as const) {
+        const walker = new StepWalker(map, { x: 0, y: 0 }, { ageBand });
+        const got: WalkStep[] = [];
+        const push = (steps: number, t: number) => got.push(walker.push({ steps, headingDeg: 30, t: t * 1000 })!);
+        push(0, 0);
+        let made = 0;
+        for (let t = 0; t < 120; t += seconds + 5) {
+          // the phone draws, and the first beat afterwards comes before the steps do
+          push(early, t + seconds);
+          push(seconds * 2 + 2 - early, t + seconds + 1);
+          for (let i = 2; i <= 5; i++) push(2, t + seconds + i);
+          made += (seconds + 5) * 2;
+          expect(got.reduce((n, s) => n + s.ms, 0)).toBeLessThanOrEqual((t + seconds + 5) * 1000);
+        }
+        const what = `${ageBand}, ${early} of ${seconds} seconds early`;
+        expect(
+          got.reduce((n, s) => n + s.meters, 0),
+          what,
+        ).toBeCloseTo(made * stride[ageBand], 6);
+        expect(got.some((s) => s.tooFast)).toBe(false);
+      }
+  });
+
+  it('counts the steps of the first sample when it knows since when they were counted', () => {
+    const first = { steps: 5, headingDeg: 200, t: 14_000 };
+    const knows = new StepWalker(map, { x: 0, y: 0 }, { strideM: 0.6, since: 10_000 }).push(first)!;
+    expect(knows.meters).toBeCloseTo(3, 6);
+    expect(knows.ms).toBe(4_000);
+    // it looks where the family looks from the first moment on
+    const still = new StepWalker(map, { x: 0, y: 0 }, { since: 10_000 }).push({ ...first, steps: 0 })!;
+    expect(still.headingDeg).toBeCloseTo(200, 6);
+    expect(new StepWalker(map, { x: 0, y: 0 }).push(first)!.meters).toBe(0);
+  });
+
+  it('saves up no time for a phone that is shaken after a rest', () => {
+    const walker = new StepWalker(map, { x: 0, y: 0 }, { ageBand: 'adult' });
+    const push = (steps: number, t: number) => walker.push({ steps, headingDeg: 0, t: t * 1000 })!;
+    for (let t = 0; t <= 600; t++) push(0, t);
+    const shaken = Array.from({ length: 60 }, (_, i) => push(9, 601 + i));
+    // what could have been walked in the last twenty seconds, however long the rest was
+    expect(shaken.reduce((n, s) => n + s.meters, 0)).toBeLessThan(90);
+    expect(shaken[59]!.tooFast).toBe(true);
+  });
+
   it('follows the compass and does not shake with it', () => {
     const rng = new Rng(4);
     const meadow = emptyGlobeMap();
