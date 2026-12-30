@@ -16,6 +16,7 @@ import {
 } from '../../src/features/creature/care.ts';
 import { middleBeside, mouthReach } from '../../src/features/creature/mouth.ts';
 import { namesOf, surprise } from '../../src/features/creature/names.ts';
+import { createRest } from '../../src/features/creature/rest.ts';
 
 const at = (time: string): Clock => ({ now: Date.parse(`${time}Z`), tz: 0 });
 const NOON = at('2026-05-25T15:00');
@@ -244,5 +245,31 @@ describe('the mouth', () => {
     expect(mouthReach(320)).toBe(110);
     expect(mouthReach(390)).toBe(110);
     expect(mouthReach(820)).toBe(164);
+  });
+});
+
+describe('the rest after a new level', () => {
+  it('swallows all touches that a busy phone hands over too late, and then lasts for its time', () => {
+    let now = 0;
+    let picture = (): void => {};
+    const rest = createRest(
+      1_000,
+      () => now,
+      (then) => {
+        picture = then;
+      },
+    );
+    expect(rest.lasts()).toBe(false);
+    rest.begin();
+    // two more touches came 90 ms after each other, but the phone was busy with the new page for a second and a half
+    now = 1_500;
+    expect(rest.lasts()).toBe(true);
+    now = 1_510;
+    picture();
+    expect(rest.lasts()).toBe(true);
+    now = 2_505;
+    expect(rest.lasts()).toBe(true);
+    now = 2_510;
+    expect(rest.lasts()).toBe(false);
   });
 });

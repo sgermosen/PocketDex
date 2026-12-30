@@ -16,6 +16,7 @@ import type {
   SpeciesId,
   StageId,
 } from './ids.ts';
+import type { SoftSpot } from './chart.ts';
 import type { PropSpec } from './look.ts';
 
 // ---------------------------------------------------------------- creatures
@@ -49,6 +50,8 @@ export interface Species {
   line: SpeciesId;
   stage: 1 | 2 | 3;
   glowUp?: GlowUp;
+  /** What only this one needs, in addition to the two soft spots of its element. Counts in meetings, never in a Cheer-Off. */
+  softSpot?: SoftSpot;
   /** Favourite treat (item id of kind 'treat'). Works like a strong soft spot. */
   treat: ItemId;
   /** Ring where it feels at home. It may also show up elsewhere, less often. */

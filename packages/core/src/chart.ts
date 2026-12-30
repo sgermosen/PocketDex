@@ -4,6 +4,7 @@
  */
 
 import { BALANCE } from './balance.ts';
+import type { Species } from './content-types.ts';
 import type { ElementId } from './ids.ts';
 import { ELEMENTS } from './ids.ts';
 
@@ -87,15 +88,31 @@ export function charmEffect(charm: ElementId, target: ElementId): CharmEffect {
   return GRUMBLES[target].at === charm ? 'prickly' : 'plain';
 }
 
-export function charmMultiplier(charm: ElementId, target: ElementId): number {
-  const effect = charmEffect(charm, target);
-  return effect === 'soft' ? BALANCE.purify.soft : effect === 'prickly' ? BALANCE.purify.prickly : 1;
-}
+export const multiplierOf = (effect: CharmEffect): number =>
+  effect === 'soft' ? BALANCE.purify.soft : effect === 'prickly' ? BALANCE.purify.prickly : 1;
+
+export const charmMultiplier = (charm: ElementId, target: ElementId): number =>
+  multiplierOf(charmEffect(charm, target));
 
 export const softSpotsOf = (element: ElementId): [ElementId, ElementId] => [
   SOFT_SPOTS[element][0].needs,
   SOFT_SPOTS[element][1].needs,
 ];
+
+type Wishes = Pick<Species, 'element' | 'softSpot'>;
+
+/**
+ * What helps this one in a meeting: its own soft spot first, then the two of its element. The own one only ever comes in
+ * addition, so what a child has learned from the chart stays true. A Cheer-Off asks charmEffect(): there only the element counts.
+ */
+export const softSpotsFor = ({ element, softSpot }: Wishes): ElementId[] => [
+  ...(softSpot ? [softSpot.needs] : []),
+  ...softSpotsOf(element),
+];
+
+/** What a charm does to this one in a meeting. */
+export const effectOn = (charm: ElementId, species: Wishes): CharmEffect =>
+  species.softSpot?.needs === charm ? 'soft' : charmEffect(charm, species.element);
 
 /** Elements whose soft spot is this charm. */
 export const neededBy = (charm: ElementId): ElementId[] => ELEMENTS.filter((e) => charmEffect(charm, e) === 'soft');
