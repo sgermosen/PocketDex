@@ -98,9 +98,9 @@ or make the dice friendlier: a storm in which eight trades are finished proves l
 **Which file has what:** `services/trades-table.ts` the row and its picture for the players, `services/trades.ts` the rules (`check` before anybody lies on the table, `pair` whether both can still move, `finish` the moment itself), `services/approval-texts.ts` the sentence for a grown-up,
 `routes/trades.ts` the five routes. In `test/trades/`: `support.ts` everything that a test needs, `at-once.ts` several requests in the very same moment, `same-moment.test.ts` two of them, `crowd.test.ts` many, `storm.test.ts` all of it at random, `attacks.test.ts` what the second pair of eyes tried.
 
-**Seen green** (30 December, 09:28 to 09:47 UTC): `verify` on PostgreSQL (162 tests of the server) and in memory (161, one of them needs PostgreSQL), the whole server in memory (1,246 tests), and every part of `npm run check` to its end, one after the other: types, lint, 5,042 other tests, looks, content,
-tasks. Three storms of 3,200 random steps on PostgreSQL (`ROUNDS=400`, `SEED` 11, 12 and 13). **The tests can turn red:** 71 rules were broken one after the other in a copy by the one who built this, and 23 more by the second one. One of these was noticed by no test and is not needed: that `lock` in the desk asks for
-`waitingParent`, because a question is never open in any other state that is not over.
+**Seen green** (30 December, 09:36 to 10:19 UTC): `verify` on PostgreSQL (163 tests of the server) and in memory (162, one more needs PostgreSQL), the whole server in memory (1,246 tests), and every other part of `npm run check` to its end, one after the other: types, lint, 5,042 tests, looks, content,
+tasks. Three storms of 3,200 random steps on PostgreSQL (`ROUNDS=400`, `SEED` 11, 12 and 13). **The tests can turn red:** 71 rules were broken one after the other in a copy by the one who built this, and 25 more by the second one. 23 of these were noticed, some of them only after sharper tests. The other two change nothing:
+`lock` in the desk asks for `waitingParent`, but a question is never open in any other state that is not over; and a trade that takes a number from the counter of the phone harms nobody, because every visitor brings its own.
 
 **The second pair of eyes** (somebody who has not built this, 30 December, 08:00 to 09:50 UTC) found no way to double or lose a Brumigo, to get one without the yes of a grown-up, or to find out whether somebody exists. It found four smaller holes, and all four are repaired, each with a test:
 - **The exact time at which the other child nodded** stood in the question to the grown-ups (`createdAt`) and in the export (`askedAt`), while DATA_MAP promises the day and never the time. Decided: a question shows noon of its day, all kinds alike, because
@@ -110,6 +110,9 @@ tasks. Three storms of 3,200 random steps on PostgreSQL (`ROUNDS=400`, `SEED` 11
 - **Everybody whom the second one has shown on a table** (`to_shown`) was stored, and neither the export nor DATA_MAP said so. Now both do, for the own family only
 - **An answer in the very last millisecond of its week** ended with `500`: `decide` asked for the time once more, and between two statements it had run out. Nothing was lost, but a grown-up read that our server is broken. Decided: the time counts at the moment
   in which the table is locked (`lock`), and whoever came in the last moment has come in time
+
+**The most ordinary moment for a yes** is while the child is out without network. Eight long walks at random (up to 28 new friends each) were played against the server, and a calm one is a test now (`changes.test.ts`): everybody whom the child has met comes home with it. Refused is only what it did with the traded one, and what follows from that:
+if the phone has let the same one go meanwhile, the thread for it never came, and neither does what was paid with it.
 
 **Left as it is, on purpose:** the list and the export name somebody with whom the friendship has ended for 7 and 90 days, by the invented name of today. A table whose Brumigo has had a Glow-Up since can only end as `cancelled`: whoever wants to offer it again leaves that table first.
 

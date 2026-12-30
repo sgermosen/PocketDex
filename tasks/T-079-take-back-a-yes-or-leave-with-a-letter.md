@@ -101,7 +101,8 @@ Twenty-six lines were broken on purpose, one after the other (who gets the lette
 Accepted, with the reason: whoever has lost the session **and** the password of an address that was never confirmed can still be kept out by a stranger who asks for four letters a day. Such an account is at most 14 days old and has no children, friends or purchases. More letters for it would be more letters into the mailbox of somebody who may never have heard of us.
 Repelled: everything else that was tried at the same moment on PostgreSQL, with rubbish, with old, forged and foreign links, and in the tables and logs afterwards. What still waits in a circle there is healed by the second try of `tx` and belongs to T-222, which has the ring in its table.
 **Seen in a real browser:** `e2e/letters.spec.ts` 9 of 9, the letter in `account.spec.ts` and `pairing.spec.ts`; all pictures of the four pages in both languages, on the phone and on the small one, and the two screens of the app with their new sentence.
-**Next step:** the whole verify command on both databases, then the whole server project once.
+**Seen for real, once, by hand:** the server on PostgreSQL, a real second letter, the letter lost, `game second-letter`, the new link in a browser that speaks Spanish, two taps. One child gone, its brother still there, both links dead, and the phone of the child plays on with all its friends. So the last sentence of text 3 is true as well.
+**Next step:** the whole server project once, then `npm run check` part by part.
 
 **Decided while building:**
 - *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.
