@@ -146,6 +146,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | V7 | Cheer-Off: touch when the ring fits | It counts as you have seen it. Otherwise change `lateMs` in `balance.ts` | – | – | – |
 | V8 | Count the seconds from the touch on the icon to the first page, and on to the globe | The limits stand in T-105 | – | – | – |
 | V9 | Fingers that are quicker than the glass: touch the Light at the top twice as fast as you can, *Back* twice, the ground beside a sheet twice | Each time one thing happens, not two. On Android no friend hops behind it and no slider moves in the first moment | – | – | – |
+| V10 | *Where the globe stands*: push the map with one finger, draw two fingers together, touch *Place it here* with a finger still on the map. Then *Show the code*, and press the button for the open apps | The map follows the finger without a jerk, is sharp when it rests, and the globe stands where the pin was. The small picture of the game shows no code (Android: [T-205](../../tasks/T-205-keep-the-code-of-the-globe-out-of-the-list-of-open-apps.md)) | – | – | – |
 
 ### M. Money and proofs, only with the store accounts
 
