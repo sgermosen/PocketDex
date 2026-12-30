@@ -43,7 +43,7 @@ Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its 
 | `needs` (later forms) | `{ hearts, thread, item, when: 'day' / 'night' / 'together' / 'walked1km' }`, all optional |
 
 Album numbers are counted automatically. **Never insert in the middle of a released globe:** players have those numbers. Add at the end of a
-new globe or as a festival creature.
+new globe or as a festival creature. The `id` of a released creature stays for ever, its `name` may change: [why](README.md#names-may-change-ids-never-do).
 
 ## 3. Give it a body
 

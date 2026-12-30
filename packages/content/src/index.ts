@@ -53,6 +53,8 @@ export function rawContentIn(language: string): RawContent {
 /** Shipped content with the changes made in the admin console, in the language of the player. */
 export const contentWith = (live: LiveConfig, language = 'en'): GameContent => createContent(rawContentIn(language), live);
 
+export { goneIds, idsOf } from './released.ts';
+export type { Ids } from './released.ts';
 export { validateContent } from './validate.ts';
 export type { ContentProblem } from './validate.ts';
 export type { FestivalModule } from './festivals/index.ts';
