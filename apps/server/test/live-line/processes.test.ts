@@ -18,6 +18,7 @@ import {
   SECOND,
   sitDown,
   startLineWorld,
+  stateOf,
   Talk,
 } from './support.ts';
 
@@ -57,6 +58,36 @@ describe('two processes', () => {
     } finally {
       await other.app.close();
     }
+  });
+});
+
+describe('a stop in the middle', () => {
+  it('forgets the table, but never a Cheer-Off that has just been won', async () => {
+    world = await startLineWorld();
+    const other = await another(world);
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    const uids = [await prepare(world, parent, { open: true }), await prepare(world, kid)];
+    const talks = [await call(world, parent, other.url), await call(world, kid, other.url)] as [Talk, Talk];
+    await sitDown(...talks);
+    const players = talks.map((talk, i) => ({ talk, uids: uids[i]! }));
+    const starts = await begin(talks[0], players);
+    // the database is slow, and the process has to stop right after the last hug
+    const { players: book } = other.app.services;
+    const save = book.save.bind(book);
+    book.save = async (...args) => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return save(...args);
+    };
+    const before = (await stateOf(world, kid)).stats.together;
+    expect(await playOut(talks.map((talk, i) => ({ talk, start: starts[i]! })))).toBe(true);
+    await other.app.close();
+    for (const talk of talks) expect(await talk.end()).toBe(1001);
+    for (const phone of [parent, kid]) expect((await stateOf(world, phone)).stats.together).toBe(before + 1);
+    // the next process knows nothing about the table, and says so
+    const back = await call(world, kid);
+    await back.next('party.closed');
+    await back.hangUp();
   });
 });
 

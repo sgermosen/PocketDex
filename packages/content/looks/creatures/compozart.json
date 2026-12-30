@@ -2,7 +2,7 @@
   "id": "compozart",
   "name": "Compozart",
   "memory": "Only the bravest of us ever lifted that lid. Underneath, somebody was conducting.",
-  "pal": { "a": "#6b4a2f", "b": "#f2c53d", "w": "#c99a62", "c": "#fff6e2", "r": "#d8412f", "g": "#a9cf78", "k": "#6b2433" },
+  "pal": { "a": "#6f6a3c", "b": "#f2c53d", "w": "#c99a62", "c": "#fff6e2", "r": "#d8412f", "g": "#a9cf78", "k": "#6b2433" },
   "mat": "matte",
   "yaw": -14,
   "parts": [

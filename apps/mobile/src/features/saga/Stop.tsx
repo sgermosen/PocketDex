@@ -197,7 +197,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
   const gap = PATCH.usual / 2 + (here ? SPACE.medium : SPACE.small);
   const free = (right ? width * (1 - x) : width * x) - gap - SPACE.medium;
   const box = last
-    ? { left: SPACE.large, right: SPACE.large, top: top + y + (state === 'near' ? 62 : 86) }
+    ? { left: SPACE.large, right: SPACE.large, top: top + y + (state === 'near' ? 62 : 82) }
     : {
         [right ? 'left' : 'right']: (right ? width * x : width * (1 - x)) + gap,
         top: top + y - ROW / 2,

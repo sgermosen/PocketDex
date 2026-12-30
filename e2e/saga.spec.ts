@@ -4,12 +4,15 @@ import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage, makeFriends, STRONG, STRONG_TEAM, winCheerOff } from './support/journey.ts';
 
-const next = (game: Game) => game.page.getByTestId('next-step');
+const next = (game: Game) => game.page.getByTestId('next-step').last();
 const big = (game: Game) => game.page.getByTestId('big-step');
 /** Some screens come from other tasks. Until they are there, their buttons are left out. */
 const has = (game: Game, screen: 'match' | 'garden' | 'coop') =>
   game.do((g, id) => (g.nav as typeof g.nav & { has(id: string): boolean }).has(id), screen);
 const player = async (game: Game) => (await game.state()).player;
+/** Notes about new friends lie over the way for a moment. */
+const notesAreGone = (game: Game) =>
+  expect(game.page.getByText(/moves into your garden/)).toHaveCount(0, { timeout: 40_000 });
 const openCard = async (game: Game, id: StageId) => {
   await game.do((g, stage) => g.nav.push('stage', { id: stage }), id);
   await expect(next(game)).toBeVisible();
@@ -69,6 +72,7 @@ test('a new player hears the story, sees one stop to go to, and goes there', asy
 test('in the middle of a globe: a finished way above, friends beside it, a present and a story', async ({ game }) => {
   await game.open({ age: 'kid' });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle', 'flaplet', 'blockle']);
+  await notesAreGone(game);
   await goToStage(game, 'ch-06');
   await write(game, 'cozy-hollow', { 'ch-05': { bonus: [1, 800], stars: 3 }, 'ch-04': { bonus: [2, 0], stars: 2 } });
   await game.tap('Journey');
@@ -107,6 +111,7 @@ test('in the middle of a globe: a finished way above, friends beside it, a prese
 test('the shelf: a finished globe, the one after it, and one that is still asleep', async ({ game }) => {
   await game.open({ age: 'kid' });
   await makeFriends(game, ['quiltimoth', 'fortling', 'plumpo', 'snoozle']);
+  await notesAreGone(game);
   await goToStage(game, 'ch-12', { done: true });
   await game.tap('Journey');
   await expect(big(game)).toHaveAccessibleName('What happened then');
@@ -164,6 +169,7 @@ test('all eight globes shine: the way is finished, and a walk is always right', 
 test('the postcard of a Cheer-Off, before and after its goals', async ({ game }) => {
   await game.open({ age: 'kid' });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle']);
+  await notesAreGone(game);
   await goToStage(game, 'ch-04');
   await openCard(game, 'ch-04');
   await expect(next(game)).toHaveAccessibleName('Let’s go!');
@@ -199,6 +205,7 @@ test('whoever looks ahead is led to the stop that comes first, and one touch lea
 test('after its Cheer-Off the guardian waits for the next walk', async ({ game }) => {
   await game.open({ age: 'kid' });
   await makeFriends(game, STRONG_TEAM, STRONG);
+  await notesAreGone(game);
   await goToStage(game, 'ch-12', { ready: true });
   await winCheerOff(game, 'ch-12');
   await openCard(game, 'ch-12');

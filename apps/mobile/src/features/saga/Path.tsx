@@ -15,26 +15,29 @@ import { Beside, StopPatch, Title } from './Stop.tsx';
 
 export interface PathProps {
   realm: RealmDef;
-  /** Points that the shelf hides at the top, and the big button with the tab bar at the bottom. */
-  covers: { top: number; bottom: number };
+  /** The window between the shelf and the front hill through which one looks at the way. */
+  height: number;
+  /** Points at the top of it in which the sign with the name hangs. */
+  sign: number;
 }
 
-/** From the edge of the shelf to the book with which every globe begins, and from there to the first stop. */
-const BOOK = 58;
-const FIRST = 104;
+/** From the sign to the book with which every globe begins, and from there to the first stop. */
+const BOOK = 46;
+const FIRST = 100;
 /** From the last stop that can be seen to the edge of the Mist, and how far one looks into it. */
 const TO_MIST = 64;
-const MIST = 240;
+const MIST = 170;
 /** Below the last stop of a finished way. */
-const END = 150;
-/** Where the stop that is on stands when the page opens, as a share of the free window. */
+const END = 136;
+/** Where the stop that is on stands when the page opens, as a share of the free window. Never closer to the sign than ROOF. */
 const THIRD = 0.3;
+const ROOF = 58;
 
 /** The way through one globe: its hills, its stops, the friends who live there, and the Mist in which it goes on. */
-export function Path({ realm, covers }: PathProps) {
+export function Path({ realm, height, sign }: PathProps) {
   const t = useText();
   const { calm } = useTheme();
-  const { width: window, height } = useWindowDimensions();
+  const { width: window } = useWindowDimensions();
   const width = Math.min(window, READING_WIDTH);
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
@@ -48,25 +51,38 @@ export function Path({ realm, covers }: PathProps) {
   const misty = seen.length < stops.length;
   const last = seen.at(-1)?.y ?? 0;
   /** The middle of the first stop, counted from the top of the picture. */
-  const start = covers.top + BOOK + FIRST;
+  const start = sign + BOOK + FIRST;
   const mistAt = start + last + TO_MIST;
-  const tall = Math.max(height, misty ? mistAt + MIST + covers.bottom * 0.6 : start + last + END + covers.bottom);
+  const tall = Math.max(height, misty ? mistAt + MIST : start + last + END);
 
   // the first time the way simply lies there. When a stage is cleared on its postcard, everybody sees how it goes on
+  // the beginning belongs to the book, as long as the first stop can be seen as well
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const here = seen.findIndex(({ state }) => state === 'here');
   const at = here < 0 ? seen.length - 1 : here;
-  const goal = at <= 0 ? 0 : start + seen[at]!.y - covers.top - (height - covers.top - covers.bottom) * THIRD;
-  const laid = useRef<number | null>(null);
+  const middle = start + (seen[at]?.y ?? 0);
+  const goal = Math.max(
+    0,
+    at <= 0 ? middle + ROOF + 8 - height : middle - sign - Math.max(ROOF, (height - sign) * THIRD),
+  );
+  const laid = useRef<{ at: number; goal: number } | null>(null);
   useEffect(() => {
-    if (laid.current === null || laid.current === at) return;
-    laid.current = at;
-    list.current?.scrollTo({ y: goal, animated: !calm });
+    const old = laid.current;
+    if (!old || (old.at === at && old.goal === goal)) return;
+    laid.current = { at, goal };
+    list.current?.scrollTo({ y: goal, animated: !calm && old.at !== at });
   }, [at, goal, calm]);
   const arrived = useArrived();
 
   const book = (beats: 'intro' | 'outro') => (
-    <View style={[styles.book, { top: beats === 'intro' ? covers.top + BOOK - 34 : start + last + 104 }]}>
+    <View
+      style={[
+        styles.book,
+        beats === 'intro'
+          ? { top: sign + BOOK - 34, left: width / 2 - 30 }
+          : { top: start + last - 34, left: width / 2 + 72 },
+      ]}
+    >
       <IconButton
         icon="story"
         label={t(beats === 'intro' ? 'story.before' : 'story.after')}
@@ -84,12 +100,12 @@ export function Path({ realm, covers }: PathProps) {
       contentContainerStyle={{ height: tall }}
       onContentSizeChange={() => {
         if (laid.current !== null) return;
-        laid.current = at;
+        laid.current = { at, goal };
         list.current?.scrollTo({ y: goal, animated: false });
       }}
       testID="way"
     >
-      <Landscape theme={realm.theme} width={window} height={tall} sky={covers.top + BOOK} />
+      <Landscape theme={realm.theme} width={window} height={tall} sky={sign + BOOK} />
       <View style={[styles.column, { width, height: tall }]}>
         <Way
           width={width}
@@ -237,7 +253,7 @@ function Bank({ width }: { width: number }) {
 
 const styles = StyleSheet.create({
   column: { alignSelf: 'center' },
-  book: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  book: { position: 'absolute', width: 60, alignItems: 'center' },
   prop: { position: 'absolute' },
   shade: {
     position: 'absolute',

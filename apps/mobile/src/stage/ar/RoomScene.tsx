@@ -166,6 +166,7 @@ const KEEP_OFF = 0.7;
 /** Everybody who was asked into the room. Their +z looks at the phone. */
 function Place({ spot }: { spot: Spot }) {
   const mode = useStore(roomStore, (view) => view.mode);
+  useEffect(() => materialInUse('shade'), []);
   const [middle, setMiddle] = useState<Pose2>({ x: 0, z: 0, yaw: 0 });
   const comeHere = useCallback(
     (touched: V3): void => {
@@ -186,6 +187,7 @@ function Place({ spot }: { spot: Spot }) {
     <>
       <ViroQuad
         arShadowReceiver
+        materials={[engineName('shade')]}
         position={[0, 0.003, 0]}
         rotation={[-90, 0, 0]}
         width={5}
@@ -211,7 +213,7 @@ function Guests({ mode, ...where }: { mode: ArMode; middle: Pose2; floor: number
 }
 
 /** Two metres and a puff, because there is a wall. */
-const LEAVES: EncounterCastProps['leaveTo'] = { x: 1.1, z: -1.65, yaw: 146, after: 2.6, puff: true };
+const LEAVES: EncounterCastProps['leaveTo'] = { x: 0.7, z: -1.75, yaw: 158, after: 2.6, puff: true };
 
 interface Where {
   middle: Pose2;

@@ -1,11 +1,12 @@
 import type { RealmDef, RealmId } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Screens } from '../../contracts/nav.ts';
 import { nav, useMusic } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
@@ -28,6 +29,7 @@ import {
 } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import { GlobeShelf, shelfHeight } from './GlobeShelf.tsx';
+import { FrontHill } from './Landscape.tsx';
 import { bigStep } from './next-step.ts';
 import { Path } from './Path.tsx';
 import { StepButton } from './StepButton.tsx';
@@ -38,6 +40,8 @@ const LOW = 640;
 /** Distance of the sign with the name from the shelf: it hangs on two threads. */
 const THREAD = 12;
 const SIGN = 40;
+/** The way begins a little behind the board of the shelf. */
+const UNDER = 4;
 
 /** The journey: on top a shelf with all globes, below it the way through the one that is looked at, and one big step. */
 export function SagaScreen({ params }: { params: Screens['saga'] }) {
@@ -57,12 +61,13 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
 
   const globe = height < LOW ? 66 : 84;
   const shelf = room.top + shelfHeight(globe);
-  const sign = shelf + THREAD + SIGN;
-  useNotesBelow(sign);
-  const covers = useMemo(
-    () => ({ top: insets.top + sign, bottom: room.bottom + TOUCH_BIG + 2 * SPACE.normal }),
-    [insets.top, sign, room.bottom],
-  );
+  const sign = THREAD + SIGN;
+  useNotesBelow(shelf + sign);
+  // a big button with a long name has two lines on narrow phones
+  const [button, setButton] = useState<number>(TOUCH_BIG);
+  const front = room.bottom + SPACE.normal + button;
+  const window = { top: insets.top + shelf - UNDER, height: height - insets.top - shelf + UNDER - front };
+  usePictures();
   const answer = useAsleep();
   const look = (one: RealmDef): void => {
     if (useGame.getState().player.realms[one.id]?.unlocked) setLooked(one.id);
@@ -72,9 +77,10 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   return (
     <ThemeProvider realm={theme}>
       <View style={[styles.screen, { backgroundColor: realm.theme.sky[0] }]} testID="saga">
-        <Animated.View key={realm.id} entering={FadeIn.duration(DURATION.normal)} style={StyleSheet.absoluteFill}>
-          <Path realm={realm} covers={covers} />
+        <Animated.View key={realm.id} entering={FadeIn.duration(DURATION.normal)} style={[styles.window, window]}>
+          <Path realm={realm} height={window.height} sign={sign + UNDER} />
         </Animated.View>
+        <FrontHill theme={realm.theme} height={front} />
         <View style={[styles.sign, { top: insets.top + shelf - 4 }]} pointerEvents="none">
           <View style={styles.threads}>
             <View style={styles.thread} />
@@ -95,11 +101,22 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
           <GlobeShelf size={globe} looked={realm.id} onLook={look} />
         </View>
         <View style={[styles.footer, { bottom: room.bottom + SPACE.normal }]} pointerEvents="box-none">
-          <BigStep looked={realm.id} onTravelled={setLooked} />
+          <View onLayout={({ nativeEvent }) => setButton((old) => Math.ceil(nativeEvent.layout.height) || old)}>
+            <BigStep looked={realm.id} onTravelled={setLooked} />
+          </View>
         </View>
       </View>
     </ThemeProvider>
   );
+}
+
+/** Guardians stand in their globes as soon as the pictures of these globes are on the phone. */
+function usePictures(): void {
+  const realms = useGame((g) => g.player.realms);
+  useEffect(() => {
+    for (const [id, { unlocked }] of Object.entries(realms))
+      if (unlocked && services.assets.pack(id).state === 'missing') services.assets.ensure(id).catch(() => undefined);
+  }, [realms]);
 }
 
 /** A globe that still sleeps says when it wakes up. The page stays where it was. */
@@ -175,6 +192,7 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  window: { position: 'absolute', left: 0, right: 0 },
   cabinet: {
     backgroundColor: colours.wood,
     backgroundImage: `linear-gradient(180deg, ${colours.woodLight}, ${colours.wood} 70%, #c5854a)`,

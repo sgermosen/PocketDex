@@ -2,7 +2,7 @@
   "id": "tentrum",
   "name": "Tentrum",
   "memory": "It came out of that little bag. Nobody on earth has ever got it back in.",
-  "pal": { "a": "#d94a2b", "b": "#9fd06a", "n": "#26315f", "c": "#fff0d2", "m": "#dbe2ea", "s": "#4a5fae", "y": "#ffc64a" },
+  "pal": { "a": "#d94a2b", "b": "#9fd06a", "n": "#ffd07a", "c": "#fff0d2", "m": "#dbe2ea", "s": "#4a5fae", "y": "#ffc64a" },
   "mat": "cloth",
   "yaw": -15,
   "life": { "speed": 1.25, "hop": 0.44 },
@@ -49,7 +49,7 @@
   ],
   "face": {
     "y": 0.93, "gap": 0.4, "eye": { "kind": "wide", "size": 0.17, "iris": "#6f86d8", "ink": "#1a2148", "glow": "#ffd98a", "shape": { "lid": 0.3, "tilt": -0.36, "arch": 0.02, "brow": true } },
-    "skin": "#5063ab", "mouth": "zigzag", "happy": "laugh", "sad": "zigzag", "mouthY": -0.32, "mouthSize": 0.2, "line": 1.5, "blush": false
+    "skin": "#ffd07a", "mouth": "zigzag", "happy": "laugh", "sad": "zigzag", "mouthY": -0.2, "mouthSize": 0.17, "line": 0.17, "blush": false
   },
   "pose": { "head": [4, 0, -4] }
 }

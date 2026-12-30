@@ -1,7 +1,7 @@
 /**
- * Nine phones, two of them of the same player, press whatever they like at the same moment, some of them in a tunnel, while a friendship comes and
- * goes. After every wave all phones have to tell the same story. `ROUNDS=300 npx vitest run --project server
- * live-line/storm` plays longer, `SEED=7` plays one storm again.
+ * Nine phones, two of them of the same player, press whatever they like at the same moment. Some are in a tunnel, a
+ * friendship comes and goes, and the database takes its time. After every wave all phones have to tell the same story.
+ * `ROUNDS=300 npx vitest run --project server live-line/storm` plays longer, `SEED=7` plays one storm again.
  */
 import type { ClientMessage, Match, PartyMember } from '@game/core';
 import { autoAction, BALANCE } from '@game/core';
@@ -73,6 +73,16 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   await befriend(world, a, b);
   await befriend(world, b, c);
   let bcKnow = true;
+  // answers that overtake each other
+  const { friends, players: book } = world.services;
+  const slowly = async <T>(answer: Promise<T>): Promise<T> => {
+    const value = await answer;
+    if (random() < 0.5) await new Promise((resolve) => setTimeout(resolve, random() * 8));
+    return value;
+  };
+  const [mayMeet, read] = [friends.familiesMayMeet.bind(friends), book.read.bind(book)];
+  friends.familiesMayMeet = (one, two) => slowly(mayMeet(one, two));
+  book.read = (db, id) => slowly(read(db, id));
   const seen = { full: 0, together: 0, matches: 0, ends: 0 };
 
   for (let round = 0; round < ROUNDS; round++) {
@@ -155,8 +165,10 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   if (process.env.ROUNDS) console.info(seen);
   // where somebody sits comes before everything else that happens there
   for (const { heard } of talks) {
-    expect(heard[0]!.t).toBe('ready');
-    expect(['party', 'party.closed']).toContain(heard[1]!.t);
+    // a ping is answered at once, wherever somebody sits
+    const [first, second] = heard.map((m) => m.t).filter((t) => t !== 'pong');
+    expect(first).toBe('ready');
+    expect(['party', 'party.closed']).toContain(second);
   }
   // a storm in which nothing happens proves nothing
   if (ROUNDS >= 100) for (const [what, count] of Object.entries(seen)) expect([what, count > 0]).toEqual([what, true]);

@@ -36,7 +36,7 @@ export function Picture({ realm, def, progress }: PictureProps) {
 
   const { match } = def;
   const low = window < 640;
-  const height = match ? (low ? 172 : 204) : low ? 136 : 164;
+  const height = match ? (low ? 158 : 204) : low ? 116 : 164;
   // a tired guest has its colours back
   const look = wonMatch(def, progress) ? 'friend' : 'misted';
   const guests = (match?.foes ?? []).flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []);
@@ -56,7 +56,7 @@ export function Picture({ realm, def, progress }: PictureProps) {
         ) : (
           <View style={styles.kind} pointerEvents="none">
             <View style={styles.shade} />
-            <Icon name={`stage-${def.kind}`} size={low ? 84 : 104} />
+            <Icon name={`stage-${def.kind}`} size={low ? 68 : 104} />
           </View>
         )}
         {match ? (
