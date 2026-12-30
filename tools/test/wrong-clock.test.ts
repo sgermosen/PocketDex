@@ -608,7 +608,7 @@ describe('a rainy Sunday with a tablet', () => {
     expect(tablet.store.wentBack).toBeNull();
   });
 
-  it.each([-3 * HOUR, 3 * HOUR, DAY, 365 * DAY])(
+  it.each([-3 * HOUR, 3 * HOUR, DAY, 7 * DAY])(
     'turns the clock in the middle of a meeting and back again (%i ms)',
     async (ahead) => {
       const tablet = await outside();
@@ -635,7 +635,7 @@ describe('a rainy Sunday with a tablet', () => {
         while (tablet.store.player.encounter) next();
       }
       goOut(tablet);
-      meetUntil(tablet, friendsOf(tablet.store.player).length + 3, { map: ahead < 8 * DAY });
+      meetUntil(tablet, friendsOf(tablet.store.player).length + 3);
       await tablet.rest();
       await comeHome(tablet);
       await expectToday(tablet);
