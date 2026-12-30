@@ -5,10 +5,10 @@ export type Step = 'cloud' | 'feel' | 'need' | 'game' | 'because' | 'ribbon' | '
 /** The Mist in each step, 0-1. It only ever gets less. */
 const MIST: Record<Step, number> = {
   cloud: 1,
-  // nobody can tell the feeling of a grey cloud
-  feel: 0.66,
-  need: 0.6,
-  game: 0.6,
+  // thinner than in any later meeting: it is the first face that somebody has to read here
+  feel: 0.5,
+  need: 0.46,
+  game: 0.46,
   because: 0.35,
   // so much stays until the ribbon is tied, otherwise there is nothing left for the big moment
   ribbon: 0.35,
@@ -16,7 +16,7 @@ const MIST: Record<Step, number> = {
   page: 0,
 };
 /** The most that a running game takes away. */
-const PLAYED = 0.15;
+const PLAYED = 0.1;
 
 /** played = 0-1, how much of the game is done. */
 export const mistIn = (step: Step, played = 0): number =>

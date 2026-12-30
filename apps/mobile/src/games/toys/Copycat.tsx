@@ -115,7 +115,7 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
             run={stars}
             colour={ARROW_COLOURS[dance.move]!}
           />
-          <Dancer key={dance.count} dance={dance} floor={floor} middle={room.middle} scale={room.scale} />
+          <Dancer key={dance.count} dance={dance} floor={floor} middle={room.middle} />
         </>
       ) : null}
       <Steps floor={floor} order={order} at={at} />
@@ -151,18 +151,15 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
 /** One arrow jumps out of the creature's shadow, in its own direction. */
 function Dancer({
   dance: { move, ms },
-  floor,
+  floor: { stages, dancer: size },
   middle,
-  scale,
 }: {
   dance: Dance;
   floor: DanceFloor;
   middle: Spot;
-  scale: number;
 }) {
   const { calm } = useTheme();
-  const size = 96 * scale;
-  const to = floor.stages[move]!;
+  const to = stages[move]!;
   const [dx, dy] = [to.x - middle.x, to.y - middle.y];
   const upright = move % 2 === 0;
   const seen = useSharedValue(0);

@@ -33,7 +33,7 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
     pressure: [
       ['[Hurry up], the globe is closing!', 'There is no hurry, and a no is fine too.'],
       ['Everybody is there. [Hurry]!', 'Count Hurry, as always, is late.'],
-      ["You [need to hurry].", "You don't need to hurry."],
+      ['You [need to hurry].', "You don't need to hurry."],
       ['[Please hurry]!', 'And now Hurry himself sits down.'],
       ['Your [last chance] to see it.', 'Even the last biscuit gets a chance.'],
       ['The [final chance]!', 'The final picture, and nobody wants to go home.'],
@@ -93,7 +93,10 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
     guilt: [
       ['Mofflin is [sad because you were away].', 'Nobody is sad because you were away.'],
       ['The knot is [sad because you left].', "It isn't sad because you left."],
-      ['Nobody came, and Mofflin [cried because you were away].', 'None of these Brumigos is sad because you were away.'],
+      [
+        'Nobody came, and Mofflin [cried because you were away].',
+        'None of these Brumigos is sad because you were away.',
+      ],
       ['It is [lonely and cold since you left].', 'When you leave, wave.'],
       ['Wick is [disappointed that you did not pay].', 'You do not have to pay for anything.'],
       ['It is [sad when you do not open the game].', 'What helps when you are sad because you left your bear at home?'],

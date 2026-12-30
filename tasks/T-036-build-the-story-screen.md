@@ -76,7 +76,8 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
-`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts`. The helpers for tests at the fire are in `e2e/support/campfire.ts`.
+`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (two of its tests show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
+`docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
 **Missing:** the review.
 

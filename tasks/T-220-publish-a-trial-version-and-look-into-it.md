@@ -30,8 +30,6 @@ The workflow that publishes the server together with its models is written and w
    docker run --rm --entrypoint ls ghcr.io/OWNER/REPO/server:0.0.1-packs build/assets      # audio, cosmetics, creatures, index.json, manifest.json, props
    ```
 5. Write the number of the run into the journal. Is something red? The page of the step says why; an agent repairs it, then the same with `v0.0.2-packs`.
-   The step `npm run assets` in the job _Models and sounds_ ends with `packs` and the version of the list. An agent builds the models of the same commit on another machine and compares: is it the same version? Then a release
-   without a changed model costs no family a download, and a way back disturbs nobody. If not, that is a new task.
 6. Take it away again: _Package settings → Delete this package_ (there is nothing else in it), and `git push origin --delete v0.0.1-packs && git tag -d v0.0.1-packs`. So the repository can still get its new name before the first
    real version (T-119).
 

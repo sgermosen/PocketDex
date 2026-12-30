@@ -77,6 +77,8 @@ export function Effects() {
 }
 
 const DEFAULT_TINT: [string, string] = ['#ffd9a0', '#ffffff'];
+/** So many drops in one round. The engine needs three frames to begin a new round: with one drop in each nothing would ever fall on a slow computer. */
+const DROPS = 8;
 const scale3 = (v: V3, f: number): V3 => [v[0] * f, v[1] * f, v[2] * f];
 
 interface ParticlesProps {
@@ -96,7 +98,7 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   const f = height * grow;
   const count = Math.max(1, Math.round(layer.count * Math.min(1, 0.25 + quality.particles)));
   const over = (layer.over ?? 0) * 1000;
-  // the engine loses everything in a stream of less than about two in a second: such a stream drips, one in every round
+  // the engine loses everything in a stream of less than about two in a second: such a stream drips, one after the other
   const drips = endless && (count * 1000) / over < 3;
   // the engine turns a fading picture dark instead of clear: only light fades, everything else grows, shrinks and is gone
   const middle = (layer.life[0] + layer.life[1]) * 500;
@@ -112,7 +114,7 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   return (
     <ViroParticleEmitter
       position={[0, (layer.height ?? 0.5) * height, 0]}
-      duration={drips ? over / count : endless ? 2000 : Math.max(300, over)}
+      duration={drips ? (over / count) * DROPS : endless ? 2000 : Math.max(300, over)}
       run
       loop={endless}
       // what does not travel with its source keeps the size of its first moment as its measure, so it cannot grow from nothing
@@ -128,7 +130,11 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
         maxParticles: count * 2 + 2,
         ...(over === 0 || drips
           ? {
-              emissionBurst: [{ time: 0, min: drips ? 1 : count, max: drips ? 1 : count, cycles: 1 }],
+              emissionBurst: [
+                drips
+                  ? { time: 0, min: 1, max: 1, cycles: DROPS, cooldownPeriod: over / count }
+                  : { time: 0, min: count, max: count, cycles: 1 },
+              ],
               emissionRatePerSecond: [0, 0] as [number, number],
             }
           : {

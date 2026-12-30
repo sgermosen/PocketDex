@@ -2,7 +2,7 @@
 import type { RealmDef } from '@game/core';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { Model } from '../actors/Model.tsx';
 import { useModel } from '../files/models.ts';
 import type { V3 } from '../math.ts';
@@ -27,6 +27,7 @@ interface ThingProps {
 export function Thing({ id, at, yaw = 0, height, waits = true, still = false, children }: ThingProps) {
   const found = useModel(id);
   const allStill = useStillThings();
+  const key = useId();
   if (!found && !children) return null;
   return (
     <ViroNode position={at} rotation={[0, yaw, 0]}>
@@ -37,7 +38,7 @@ export function Thing({ id, at, yaw = 0, height, waits = true, still = false, ch
             name={id}
             source={found.source}
             waits={waits}
-            {...ownLife(found.clips, at)}
+            {...ownLife(found.clips, key)}
             still={still || allStill}
           />
         </ViroNode>

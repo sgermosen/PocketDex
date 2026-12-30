@@ -94,8 +94,17 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 
    ```bash
    git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
-   # now on your laptop: the models of the later globes, made by "npm run assets"
-   #   scp -r build/assets you@staging.example.com:/srv/mirabrilla/build/
+   ```
+
+   **On your laptop**, in the folder of the project: the models of the later globes, made by `npm run assets` (1.1). Without them everybody sees eggs from the second globe on, and nothing complains.
+
+   ```bash
+   scp -r build/assets you@staging.example.com:/srv/mirabrilla/build/
+   ```
+
+   On the machine again:
+
+   ```bash
    docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
    sh infra/setup.sh staging
    nano infra/staging.env

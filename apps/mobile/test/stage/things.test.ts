@@ -28,13 +28,13 @@ describe('the things around the player', () => {
 
 describe('the own life of a thing', () => {
   it('is its clip, and nothing for a bench that has none', () => {
-    expect(ownLife({ idle: 5 }, [1, 0, 2]).clip).toBe('idle');
-    expect(ownLife({}, [1, 0, 2])).toEqual({});
+    expect(ownLife({ idle: 5 }, '_r_1_').clip).toBe('idle');
+    expect(ownLife({}, '_r_1_')).toEqual({});
   });
-  it('begins at another time in every place, and always at the same one in the same place', () => {
-    const times = street.map(({ pos }) => ownLife({ idle: 5 }, [pos.x, 0, -pos.y]).late!);
+  it('is out of time with its neighbours, and always in the same way', () => {
+    const times = street.map((_, i) => ownLife({ idle: 5 }, `_r_${i.toString(32)}_`).late!);
     expect(new Set(times).size).toBeGreaterThan(20);
     expect(Math.max(...times)).toBeLessThanOrEqual(1800);
-    expect(ownLife({ idle: 5 }, [0, 0, -10]).late).toBe(times[1]);
+    expect(ownLife({ idle: 5 }, '_r_1_').late).toBe(times[1]);
   });
 });

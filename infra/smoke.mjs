@@ -125,6 +125,7 @@ await check('list of models and pictures', async () => {
 if (list && options.replaces !== undefined) {
   await check('phones take these models after those that they know', async () => {
     const reply = await ask(`${withoutSlash(options.replaces)}/v1/assets/manifest`);
+    if (!reply.ok) throw new Error(`${options.replaces} does not show its list (${reply.status})`);
     const known = JSON.parse((await reply.json()).payload);
     // the same rule as in apps/mobile/src/services/assets/service.ts
     if (known.version !== list.version && known.createdAt > list.createdAt)

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSync } from 'vite';
 import { describe, expect, it } from 'vitest';
+import vitest from '../../vitest.config.ts';
 import { readTasks } from '../tasks.mjs';
 
 /** Nobody takes a rule out by accident. */
@@ -15,14 +16,15 @@ const RULES = 14;
 /** `file`: "a test", "another one in the same file", T-110 */
 const PROOF = /(?:`([^`]+)`: )?"([^"]+)"|\b(T-\d+)\b/g;
 const HOW = 'Write `path/of/the.test.ts`: "name of the test", or the task that will bring it';
-/** What vitest.config.ts and e2e/playwright.config.ts look for. A test in another place is never run. */
-const RUN = /^((apps|packages)\/[^/]+|tools)\/test\/.+\.test\.ts$|^e2e\/.+\.spec\.ts$/;
-const SWITCHED_OFF = /\.(skip|only|todo|fixme|fails|skipIf|runIf)\b/;
+/** `it.skip`, or `skip()` in the middle of a test. */
+const SWITCHED_OFF = /^(it|test|describe)\b.*\.(skip|only|todo|fixme|fails|skipIf|runIf)\b|(^|\.)(skip|fixme)$/;
+/** `{ skip: true }` behind the name of a test. */
+const SWITCH = /^(skip|only|todo|fails)$/;
 
 type Files = Record<string, string>;
 type Read = (file: string) => string | undefined;
 type Task = { id: string; status: string };
-type Node = { type: string; [part: string]: unknown };
+type Node = { type: string; start: number; end: number; [part: string]: unknown };
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read: Read = (file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : undefined);
@@ -42,18 +44,47 @@ function called(node: Node): string {
   return String(node.name);
 }
 
+/** The rows that `each` goes through: written into it, kept under a name before it, or handed to a helper around it. */
+function rowsIn(nodes: Node[]): Node[] {
+  const calls = nodes.filter((node) => node.type === 'CallExpression');
+  const tables = calls
+    .filter((call) => (call.callee as Node).type === 'MemberExpression' && called(call).endsWith('.each'))
+    .flatMap((each) => {
+      const before = nodes.filter((node) => node.type === 'VariableDeclarator' && node.start < each.start);
+      const last = (fits: (named: Node) => boolean) => before.findLast(fits);
+      const helper = last((named) => named.end >= each.end)?.id as Node | undefined;
+      return [
+        each.arguments,
+        [...nodesOf(each.arguments)].map(({ name }) => last((named) => (named.id as Node).name === name)?.init),
+        calls.filter((call) => helper && (call.callee as Node).name === helper.name).map((call) => call.arguments),
+      ];
+    });
+  return [...nodesOf(tables)].filter((node) => node.type === 'ArrayExpression');
+}
+
 /** Everything with a name: tests, groups of tests, and the rows of a table with examples. */
 function testsIn(file: string, source: string): { names: unknown[]; off?: string } {
   const nodes = nodesIn(file, source);
-  const calls = nodes.filter((node) => node.type === 'CallExpression' && /^(it|test|describe)\b/.test(called(node)));
-  const rows = nodes.filter((node) => node.type === 'ArrayExpression');
+  const calls = nodes.filter((node) => node.type === 'CallExpression');
+  const tests = calls.filter((call) => /^(it|test|describe)\b/.test(called(call)));
+  const switches = tests
+    .flatMap((test) => test.arguments as Node[])
+    .flatMap((part) => (part.type === 'ObjectExpression' ? (part.properties as Node[]) : []))
+    .map((property) => String((property.key as Node | undefined)?.name));
   return {
-    names: [...calls.map((call) => call.arguments), ...rows.map((row) => row.elements)].map(
-      (list) => (list as Array<Node | undefined>)[0]?.value,
+    names: [...tests.map((test) => test.arguments), ...rowsIn(nodes).map((row) => row.elements)].map(
+      (list) => (list as Array<Node | null | undefined>)[0]?.value,
     ),
-    off: calls.map(called).find((name) => SWITCHED_OFF.test(name)),
+    off: calls.map(called).find((name) => SWITCHED_OFF.test(name)) ?? switches.find((name) => SWITCH.test(name)),
   };
 }
+
+/** A test in another place than vitest.config.ts and e2e/playwright.config.ts name is run by nobody. */
+const FOLDERS = (vitest.test!.projects as Array<{ test: { include: string[] } }>)
+  .flatMap((project) => project.test.include)
+  .map((files) => files.replace('**/*.test.ts', ''));
+const isRun = (file: string): boolean =>
+  file.endsWith('.test.ts') ? FOLDERS.some((folder) => file.startsWith(folder)) : /^e2e\/.+\.spec\.ts$/.test(file);
 
 function faultsOfProof(proof: string, read: Read, tasks: readonly Task[]): string[] {
   const words = proof.replace(PROOF, '').replace(/^[,\s]+|[,\s]+$/g, '');
@@ -67,7 +98,7 @@ function faultsOfProof(proof: string, read: Read, tasks: readonly Task[]): strin
     }
     file = path ?? file;
     if (!file) return [`in which file is "${name}"? ${HOW}`];
-    if (!RUN.test(file)) return [`nobody runs ${file}. Tests are in the folder "test" of a package or in e2e`];
+    if (!isRun(file)) return [`nobody runs ${file}. Tests are in the folder "test" of a package or in e2e`];
     const source = read(file);
     if (source === undefined) return [`there is no ${file}`];
     const { names, off } = testsIn(file, source);
@@ -103,10 +134,17 @@ describe('the gate', () => {
       import { describe, it } from 'vitest';
       // it('never ends', () => {});
       const SHELVES = [['nothing is sold', 1], ['nothing is lost', 2]];
+      const snacks = [['nothing is eaten', 1]];
+      const check = (rows) => void it.each(rows)('%s', () => {});
       describe('a walk', () => {
         it('ends at the campfire', () => expect('it.skip is a word here').toBeTruthy());
         it.each<[string, number]>([['a short one', 1], ['a long one', 2]])('is counted: %s', () => {});
         it.each(SHELVES)('%s', () => {});
+        check([['nobody runs', 1]]);
+      });
+      describe('a picnic', () => {
+        const snacks = [['nothing is left over', 1]];
+        it.each(snacks)('%s', () => {});
       });`,
     [HOME]: `test('home is the biggest button', async ({ game }) => { await game.tap('Home'); });`,
   };
@@ -127,6 +165,7 @@ describe('the gate', () => {
     ['several of one file', proof(WALK, 'ends at the campfire', 'a walk')],
     ['tests of several files', `${good}, ${proof(HOME, 'home is the biggest button')}`],
     ['examples, one by one or all together', proof(WALK, 'a long one', 'nothing is sold', 'is counted: %s')],
+    ['examples that a helper goes through', proof(WALK, 'nobody runs')],
     ['an open task', 'T-101'],
     ['a test for one half and a task for the other', `${good}, T-101`],
   ])('is content with %s', (_, last) => expect(faults(table(last))).toEqual([]));
@@ -139,21 +178,24 @@ describe('the gate', () => {
     ['a file that is gone', proof('tools/test/talk.test.ts', 'ends'), 'there is no tools/test/talk.test.ts'],
     ['a test with another name', proof(WALK, 'ends at the fire'), `${WALK} has no test "ends at the fire"`],
     ['a test in a comment', proof(WALK, 'never ends'), `${WALK} has no test "never ends"`],
+    ['examples that nobody tries', proof(WALK, 'nothing is eaten'), `${WALK} has no test "nothing is eaten"`],
     ['a task that nobody knows', 'T-999', 'there is no task T-999'],
     ['a finished task', `${good}, T-102`, 'T-102 is done, so its test belongs here'],
   ])('refuses %s', (_, last, fault) => {
     expect(faults(table(last))).toEqual([expect.stringContaining(`E14: ${fault}`)]);
   });
 
-  it.each(['packages/core/src/walk.test.ts', 'packages/core/test/support/walk.ts', 'e2e/walk.test.ts'])(
-    'refuses a test in %s, where nobody runs it',
-    (file) => {
-      const elsewhere = { [file]: files[WALK]! };
-      expect(faults(table(proof(file, 'a walk')), elsewhere)).toEqual([
-        expect.stringContaining(`E14: nobody runs ${file}`),
-      ]);
-    },
-  );
+  it.each([
+    'packages/core/src/walk.test.ts',
+    'packages/core/test/support/walk.ts',
+    'packages/attic/test/walk.test.ts',
+    'e2e/walk.test.ts',
+  ])('refuses a test in %s, where nobody runs it', (file) => {
+    const elsewhere = { [file]: files[WALK]! };
+    expect(faults(table(proof(file, 'a walk')), elsewhere)).toEqual([
+      expect.stringContaining(`E14: nobody runs ${file}`),
+    ]);
+  });
 
   it.each([
     ['it.skip', `it.skip('takes nothing', () => {});`],
@@ -162,6 +204,10 @@ describe('the gate', () => {
     ['it.only', `it.only('takes nothing', () => {});`],
     ['it.todo', `it.todo('is quiet');`],
     ['test.fixme', `test('the lamp goes out', async () => { test.fixme(true, 'too slow'); });`],
+    ['skip', `it('takes nothing', { skip: true }, () => {});`],
+    ['todo', `describe('a race', { timeout: 9_000, todo: true }, () => {});`],
+    ['context.skip', `it('takes nothing', (context) => { context.skip(); });`],
+    ['skip', `it('takes nothing', ({ skip }) => skip('too slow'));`],
   ])('refuses a file with %s: a proof has to run', (off, test) => {
     const more = { [HOME]: `${files[HOME]}\n${test}` };
     expect(faults(table(proof(HOME, 'home is the biggest button')), more)).toEqual([
