@@ -194,7 +194,7 @@ test('4 · how it feels', async ({ game }) => {
   await expect(part(game, 'feeling-question')).toBeVisible();
   await everything(game, 2);
   // "Ask each other" what? Its face has to be free
-  await shoot(game, 4, { clear: { left: 0.4, right: 0.6, top: 0.27, bottom: 0.41 } });
+  await shoot(game, 4, { clear: { left: 0.4, right: 0.6, top: 0.27, bottom: 0.41, below: 180 } });
 });
 
 /** Two fingers begin at their ends of the ribbon and stop in the middle of their way. They stay on the glass. */

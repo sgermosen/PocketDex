@@ -5,7 +5,9 @@ phase: 2
 tier: haiku
 size: S
 area: content
-status: open
+status: taken
+since: 2026-12-30 11:07
+by: 2026-12-30-a
 needs: [T-279]
 files: [packages/content/src/realms/dreamlight-library.ts, packages/content/src/es/dreamlight-library.ts]
 verify: npm run content:check -- --only=dreamlight-library && npm run content:check -- --language=es && npm test -- --project content
@@ -49,3 +51,8 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [ ] No charm is the own soft spot of more than five
 - [ ] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+
+**Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
+
+## Where it stands
+Just started.

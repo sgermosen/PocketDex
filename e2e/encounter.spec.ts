@@ -321,6 +321,17 @@ test('Wick knows what only this one needs, and says why', async ({ game }) => {
   await game.picture('own-reason', { also: ['small', 'tablet'] });
 });
 
+test('the longest reason leaves room for the face, also above five charms', async ({ game }) => {
+  await meetAt(game, 'soothe', { who: 'sockrates', helper: 'explorer' });
+  // "Una pregunta tan grande pide una buena piedra para sentarse." has the sixty letters that a reason may have
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await part(game, 'encounter-help').click();
+  await game.settled();
+  expect((await part(game, 'encounter-friend').boundingBox())!.height).toBeGreaterThan(60);
+  await game.picture('long-reason', { also: ['small'] });
+});
+
 test('it needs a little walk when the last round was not enough', async ({ game }) => {
   await meetAt(game, 'last round', { who: 'hushabye' });
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 4 of 4');

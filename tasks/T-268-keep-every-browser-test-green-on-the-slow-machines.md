@@ -145,7 +145,8 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 
 - `match.spec.ts:186` (part 6): the same trap as `less-motion`: the shield of the first moments ends by the clock that this test has stopped. **Repaired** (10:43 UTC): it lets time pass until the shield is gone
 - `match.spec.ts:453` (part 6): **the app.** The ring of the Cheer-Off went on by the clock, so a phone that was stuck for half a second took it from "nearly closed" to "gone", and the child got a miss for a ring that nobody had seen close. **Repaired** in `features/match/ClosingRing.tsx`: like the clock of the games, one picture takes it on by a tenth of a second at most.
-  The new test keeps the phone stuck for two seconds
+  The new test keeps the phone stuck for two seconds. The whole file on GitHub with it (10:44 to 11:01 UTC): 15 of 16 green, both tests of the ring among them
+- `match.spec.ts:321`, *with the 3D picture* (the sixteenth): three new friends are three notes one after the other, and with the 3D picture on a machine without a graphics card they need more than 40 seconds to go by. **Repaired:** `notesAreGone` stands once in `e2e/support/journey.ts` and has the patience of all other waits
 - `pairing.spec.ts:618` (part 6): the test. A page that is covered before its first moments are over keeps its shield as long as it sleeps, and the test counted that one, too. **Repaired** since in `settled()` of `e2e/support/game.ts`: only shields that can be seen count
 
 **Twelve parts are not enough any more.** Parts 2, 3, 8 and 11 were stopped after 54 minutes, and 39 tests were never played. Nine parts have 6.2 hours of tests in them. The longest files: `stage` 41 minutes, `everybody` 35, `room` 27, `bag` 19, `games` 18, `gifts` 18, `rest` 17, `garden` 17. The request for sixteen parts lies with T-089, which has `ci.yml`.

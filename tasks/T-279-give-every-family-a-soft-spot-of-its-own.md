@@ -62,12 +62,12 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - No reason may shame anybody or use fear. The voice stands in `docs/STORY_BIBLE.md`, the one for Spanish at the top of `packages/content/src/es/cozy-hollow.ts`
 
 ## Done when
-- [ ] Each of the 40 of Cozy Hollow has a soft spot of its own with a sentence that fits nobody else, in both languages
-- [ ] In Cozy Hollow no later form has the same feeling and the same ribbon as the form before it
-- [ ] The own soft spot doubles in a meeting and changes nothing in a Cheer-Off; both are tested
-- [ ] `npm run simulate` meets all targets without a change in `balance.ts`
+- [x] Each of the 40 of Cozy Hollow has a soft spot of its own with a sentence that fits nobody else, in both languages
+- [x] In Cozy Hollow no later form has the same feeling and the same ribbon as the form before it
+- [x] The own soft spot doubles in a meeting and changes nothing in a Cheer-Off; both are tested
+- [x] `npm run simulate` meets all targets without a change in `balance.ts`
 - [ ] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
-- [ ] The tasks for the other globes and the festivals exist
+- [x] The tasks for the other globes and the festivals exist
 
 **Seen from outside** (2026-12-29-a, who built the meeting, T-033, 10:35 UTC), three things that you would otherwise have to find out:
 - **Who else asks the chart about a meeting:** `e2e/encounter.spec.ts` (`softFor`, `soothe`), `apps/mobile/test/features/encounter.test.ts`, `e2e/less-motion.spec.ts`, `e2e/room.spec.ts`. The welcome plays its first meeting by itself, without the rules (`features/welcome/FirstMeeting.tsx`, `rehearsal.ts`), with the first soft spot of the element
@@ -75,4 +75,12 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - The pause after an answer is as long as its sentence needs, also when it is read aloud (`pauseOf`). Nothing to do there
 
 ## Where it stands
-Just started.
+**Everything of the steps is built** (2026-12-30-a, 11:05 UTC). Unit tests of core, content, i18n, app, server and console, types, content check in both languages and simulate are green.
+
+- **The rule:** `softSpotsFor` and `effectOn` in `chart.ts`, the table in `offerCharms`, `facesOf` for a meeting that was begun before an update changed the feeling. The Cheer-Off still asks `charmEffect`
+- **The words:** forty in each language, at most 60 letters in both, which `content:check` holds. The longest is that of sockrates in Spanish
+- **Where one sees it:** Wick's hint and answer, the card "Only Dozibel has this one" on the page in the album, the console, the album as a web page. Pictures: `own-hint`, `own-reason`, `long-reason` (`encounter`), `friend-middle` (`album`)
+- **Later forms:** as in the table above, except plumpion (stays jumpy, star: it hops like a champion), sewprise (jumpy, spiral) and bedgehog (grumpy, star). 14 models were built here and looked at in both clips; T-233 knows that they have to go into the next native build
+- **The other 328:** T-286 to T-293. When the last of them is done the warning in `validate.ts` becomes an error
+
+**Look here first when you play it:** a Brumigo of another globe (no own one yet, must be as before); a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.

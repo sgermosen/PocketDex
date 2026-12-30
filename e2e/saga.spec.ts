@@ -2,7 +2,7 @@
 import type { RealmId, StageId, StageProgress } from '@game/core';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
-import { goToStage, makeFriends, STRONG, STRONG_TEAM, winCheerOff } from './support/journey.ts';
+import { goToStage, makeFriends, notesAreGone, STRONG, STRONG_TEAM, winCheerOff } from './support/journey.ts';
 
 const next = (game: Game) => game.page.getByTestId('next-step').last();
 const big = (game: Game) => game.page.getByTestId('big-step');
@@ -15,9 +15,6 @@ const scrollWay = (game: Game, share: number) =>
   game.page.getByTestId('way').evaluate((way, to) => {
     way.scrollTop = way.scrollHeight * to;
   }, share);
-/** Notes about new friends lie over the way for a moment. */
-const notesAreGone = (game: Game) =>
-  expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
 const openCard = async (game: Game, id: StageId) => {
   await game.do((g, stage) => g.nav.push('stage', { id: stage }), id);
   await expect(next(game)).toBeVisible();

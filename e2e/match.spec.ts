@@ -8,7 +8,7 @@ import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
-import { goToStage, makeFriends, STRONG, STRONG_TEAM } from './support/journey.ts';
+import { goToStage, makeFriends, notesAreGone, STRONG, STRONG_TEAM } from './support/journey.ts';
 import { goOn, stopTime, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
@@ -53,10 +53,6 @@ async function myTurn(game: Game): Promise<void> {
     else await pass(game, 0.2);
   await expect(toy(game, 'cheer')).toBeEnabled();
 }
-/** Notes about new friends lie over everything for a moment. */
-const notesAreGone = (game: Game) =>
-  expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
-
 /** Stands on the postcard of a stage whose other goals are met, and touches its big step. */
 async function toTheCheerOff(game: Game, stage: StageId): Promise<void> {
   await goToStage(game, stage, { ready: true });
@@ -433,7 +429,7 @@ test('a family without network, with the left hand and sixty friends, against a 
     { like: first!, kinds: crowd.map(({ id }) => id) },
   );
   await goToStage(game, 'ch-12', { ready: true });
-  await expect(game.page.getByText(/se muda a tu jardín/)).toHaveCount(0, { timeout: 40_000 });
+  await notesAreGone(game);
   await game.do((g) => g.nav.push('match', { stage: 'ch-12' }));
   await expect(toy(game, 'team')).toBeVisible();
   await game.picture('sixty', { languages: ['es'], also: ['phone', 'small'] });

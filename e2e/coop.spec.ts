@@ -7,7 +7,7 @@ import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
-import { goToStage, makeFriends, STRONG, STRONG_TEAM } from './support/journey.ts';
+import { goToStage, makeFriends, notesAreGone, STRONG, STRONG_TEAM } from './support/journey.ts';
 import { goOn, stopTime, takeTime } from './support/meet.ts';
 
 const mark = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true });
@@ -18,9 +18,6 @@ const toCoop = async (game: Game, stage?: string): Promise<void> => {
   await game.do((g, stage) => g.nav.push('coop', stage ? { stage } : undefined), stage);
   await game.at('coop');
 };
-/** Notes about new friends lie over everything for a moment. */
-const notesAreGone = (game: Game) =>
-  expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
 const big = (game: Game) => game.do((g) => g.stores.device.getState().change({ bigButtons: true }));
 
 /** A grown-up with an account who stands right in front of the first Cheer-Off. */

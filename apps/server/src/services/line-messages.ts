@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
 import type { KnownWord } from '../http/privacy.ts';
 import { refusePlaces } from '../http/privacy.ts';
+import { refuseBrokenTexts } from '../http/texts.ts';
 
 const id = z.string().min(1).max(80);
 const timing = z.number();
@@ -58,5 +59,6 @@ export function readMessage(text: string, known: KnownWord): ClientMessage {
     throw refuse('invalid', 'This is not JSON');
   }
   refusePlaces(message, known);
+  refuseBrokenTexts(message);
   return MESSAGE.parse(message);
 }

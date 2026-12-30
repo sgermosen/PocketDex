@@ -12,7 +12,7 @@ export interface ContentProblem {
   message: string;
 }
 
-const LIMITS = { name: 14, moment: 130, mischief: 110, gift: 110, askTogether: 90, trick: 24, line: 140 } as const;
+const LIMITS = { name: 14, moment: 130, mischief: 110, gift: 110, askTogether: 90, trick: 24, line: 140, wish: 60 } as const;
 
 /** How much longer than the English texts those of another language may be. */
 const ROOM: Record<string, number> = { en: 1, es: 1.3 };
@@ -156,7 +156,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
       if (!softSpot) continue;
       const at = `creature ${id} own soft spot`;
       const { needs, because } = softSpot;
-      text(at, because, LIMITS.line);
+      // no room for longer languages: on the smallest phone each line more takes a piece of the face above it
+      text(at, because, LIMITS.wish / room);
       if (!ELEMENTS.includes(needs)) error(at, `unknown element ${needs}`);
       else if (ELEMENTS.includes(element)) {
         if (needs === element) error(at, `is "${needs}", its own element`);
