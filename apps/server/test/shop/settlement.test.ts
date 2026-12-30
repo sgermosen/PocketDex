@@ -646,10 +646,11 @@ describe('a purchase in Google Play whose phone never comes back', () => {
     expect(sea.log.some((l) => l.includes('second payment') && l.includes(id))).toBe(true);
     // a phone that hears "delivered" finishes the purchase, and then Google keeps the money
     const receipt = { provider: 'google', productId: body.productId, purchaseToken } as const;
-    expect(await confirm(parent, id, { ...receipt, purchaseToken: second })).toMatchObject({
-      status: 409,
-      error: 'receiptUsed',
-    });
+    const secondReceipt = { ...receipt, purchaseToken: second };
+    google.answer = () => Promise.reject(new TypeError('fetch failed'));
+    expect(await confirm(parent, id, secondReceipt)).toMatchObject({ status: 503, error: 'receiptPending' });
+    google.answer = (call) => google.play(call);
+    expect(await confirm(parent, id, secondReceipt)).toMatchObject({ status: 409, error: 'receiptUsed' });
     expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
   });
 
