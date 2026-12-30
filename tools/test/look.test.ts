@@ -44,6 +44,37 @@ describe('a look at a screen on a machine of GitHub', () => {
     expect([...pictures.keys()]).toEqual(['album/new.en.png']);
     expect(pictures.get('album/new.en.png')?.equals(picture)).toBe(true);
   });
+
+  it('finds its own part when one machine has played for two people', () => {
+    const log = [
+      'LOOK BEGINS web-album-1',
+      '✘ new',
+      'LOOK ENDS 1',
+      asText('album/new.en.png', Buffer.from('one')),
+      'LOOK BEGINS web-shop-2',
+      '✓ empty',
+      'LOOK ENDS 0',
+      asText('shop/empty.en.png', Buffer.from('two')),
+    ].join('\n');
+    const album = readLog(log, 'web-album-1');
+    expect([album.said, album.status, [...album.pictures.keys()]]).toEqual(['✘ new', 1, ['album/new.en.png']]);
+    const shop = readLog(log, 'web-shop-2');
+    expect([shop.said, shop.status, [...shop.pictures.keys()]]).toEqual(['✓ empty', 0, ['shop/empty.en.png']]);
+  });
+
+  it('shows a phone everything that anybody has asked for', () => {
+    const titles = (kind: string, ...wishes: { name: string; files: string; titles: string }[]) =>
+      execFileSync('node', ['tools/look.mjs', '--titles', kind], {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, MESSAGES: JSON.stringify(wishes.map((one) => wish(one))) },
+      }).trim();
+    const garden = { name: 'phone-1', files: 'phone', titles: 'garden|title' };
+    const games = { name: 'phone-2', files: 'phone', titles: 'game-' };
+    const browser = { name: 'web-album-3', files: 'album', titles: 'new' };
+    expect(titles('phone', garden, browser, games)).toBe('garden|title|game-');
+    expect(titles('phone', garden, { ...games, titles: '' })).toBe('');
+  });
 });
 
 describe('a look at the real app on an emulator', () => {

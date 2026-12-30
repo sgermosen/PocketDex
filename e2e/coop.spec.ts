@@ -1,8 +1,8 @@
 /** The family Cheer-Off: every player on the own phone, at one table. Phones find each other by touching four pictures. */
 
 import { content } from '@game/content';
-import type { Match, PartyMember } from '@game/core';
-import { createMatch, DEFAULT_AVATAR, playMatch } from '@game/core';
+import type { Match, MatchEvent, PartyMember } from '@game/core';
+import { autoAction, createMatch, DEFAULT_AVATAR, playMatch } from '@game/core';
 import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -242,7 +242,12 @@ const LONG = ['Marshmallow Hedgehog 88', 'Sprinkling Dragonfly 74', 'Whispering 
 const LOOKS = ['#7cc6e8', '#a5d06b', '#d79ae0'];
 async function fourChairs(
   game: Game,
-  { match, ready = [], emotes = true }: { match?: Match | undefined; ready?: number[]; emotes?: boolean } = {},
+  {
+    stage = 'ch-04',
+    match,
+    ready = [],
+    emotes = true,
+  }: { stage?: string; match?: Match | undefined; ready?: number[]; emotes?: boolean } = {},
 ): Promise<string> {
   const me = await game.do((g) => g.state().session.playerId!);
   const others = LONG.map((nickname, i) => ({
@@ -253,14 +258,14 @@ async function fourChairs(
     host: false,
   }));
   await game.do(
-    (g, { others, match, ready, emotes }) => {
+    (g, { others, stage, match, ready, emotes }) => {
       const { party } = g.stores;
       const [mine] = party.getState().members;
       const members = [{ ...mine!, nickname: 'Butterscotch Woodpecker 100'.slice(0, 22) }, ...others] as PartyMember[];
       party.setState({
         members,
         coop: {
-          stage: 'ch-04',
+          stage,
           ready: ready.map((seat) => members[seat]!.playerId),
           lane: 0,
           match: match ?? null,
@@ -273,7 +278,7 @@ async function fourChairs(
           emotes: [{ from: 'them-1', id: 'cheer', at: g.now() }],
         } as unknown as Parameters<typeof party.setState>[0]);
     },
-    { others, match, ready, emotes },
+    { others, stage, match, ready, emotes },
   );
   return me;
 }
@@ -289,6 +294,22 @@ const lanes = (me: string, uids: readonly string[]) =>
       hearts: 1,
     })),
   }));
+
+/** What the server says while the other three cheer, until the first guest sits down. */
+function untilMoved(start: Match): Array<{ match: Match; events: MatchEvent[] }> {
+  const steps: Array<{ match: Match; events: MatchEvent[] }> = [];
+  let match = start;
+  for (let turn = 0; turn < 200; turn++) {
+    const lane = 1 + (turn % 3);
+    const action = autoAction(match, lane);
+    const step = action && playMatch(match, action);
+    if (!step) continue;
+    steps.push(step);
+    match = step.match;
+    if (step.events.some(({ type }) => type === 'foe.next')) return steps;
+  }
+  throw new Error('nobody has moved the guest');
+}
 
 test('four chairs with long names', async ({ game }) => {
   test.setTimeout(300_000);
@@ -326,6 +347,16 @@ test('four chairs with long names', async ({ game }) => {
   for (let step = 0; step < 50 && !(await mark(game, 'match-ring').count()); step++) await pass(game, 0.2);
   await pass(game, 1);
   await game.picture('four-ring', { also: ['small'] });
+
+  // the others are quicker: the ring opens again, and nobody hears that something was late
+  const quicker = untilMoved(match);
+  await game.do((g, steps) => {
+    const { party } = g.stores;
+    for (const step of steps) party.setState({ coop: { ...party.getState().coop!, ...step } });
+  }, quicker);
+  await expect(mark(game, 'match-ring-opens')).toBeVisible();
+  await expect(mark(game, 'match-ring')).toHaveCount(0);
+  await game.picture('four-ring-opens', { languages: ['en'] });
 });
 
 /** The last word of the server, as this phone hears it. */
@@ -366,6 +397,38 @@ test('they are not tired yet, and an end that nobody has seen', async ({ game })
   await game.do((g) => g.stores.party.setState({ coop: null }));
   await expect(mark(game, 'coop-over')).toBeVisible();
   await game.picture('over', { also: ['small'] });
+
+  // the guardian of this stage waits outside, because the Cheer-Off was not its last goal
+  await mark(game, 'coop-again').click();
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  const [globe] = content.realms;
+  const def = globe!.stages.find(({ goals }) => goals.some(({ kind }, i) => kind === 'match' && i < goals.length - 1))!;
+  const guests = def.match!.foes;
+  await fourChairs(game, {
+    stage: def.id,
+    match: createMatch({ seed: 7, foes: guests, lanes: lanes(me, uids) }, content),
+    emotes: false,
+  });
+  await expect(mark(game, 'coop-play')).toBeVisible();
+  await endsWith(game, true);
+  await expect(mark(game, 'coop-won')).toBeVisible({ timeout: 20_000 });
+  await game.do(
+    (g, { realm, stage, goals, bonus }) => {
+      const { player } = g.stores.game.getState();
+      const here = player.realms[realm]!;
+      const progress = { goals, bonus, cleared: false, stars: 0 } as unknown as (typeof here.stages)[string];
+      const realms = { ...player.realms, [realm]: { ...here, stages: { ...here.stages, [stage]: progress } } };
+      g.stores.game.setState({ player: { ...player, realms } });
+    },
+    {
+      realm: globe!.id,
+      stage: def.id,
+      goals: def.goals.map((goal) => (goal.kind === 'match' ? 1 : 0)),
+      bonus: (def.bonus ?? []).map(() => 0),
+    },
+  );
+  await expect(mark(game, 'thanks-step')).toBeVisible();
+  await game.picture('won-step', { also: ['small'] });
   await mark(game, 'coop-done').click();
   await expect.poll(() => game.do((g) => g.state().screen)).not.toBe('coop');
 });

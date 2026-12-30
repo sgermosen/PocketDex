@@ -295,6 +295,8 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
         .locator('input')
         .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value));
       const place = await scrollTo(game, 0.6);
+      // the finger is gone before anybody folds: in the same picture the app would never hear of the way
+      await game.page.waitForTimeout(250);
       await look('book');
       await look('square');
       await game.page.setViewportSize(SIZES.closed);
