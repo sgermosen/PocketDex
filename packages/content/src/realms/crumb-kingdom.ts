@@ -453,7 +453,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ck-05', title: 'Who Has Been Eating Here?', kind: 'album',
-      goals: [{ kind: 'discover', count: 5 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'feed', count: 4 }, { kind: 'walk', meters: 1200 }],
       intro: [{ speaker: 'stirlock', face: 'proud', text: 'Somebody has been eating here! Do not worry. I have licked all the evidence.' }],
       outro: [{ speaker: 'wick', face: 'worried', text: 'A birthday candle! They smile at you, they sing for you, and then they BLOW. Who does that?' }],

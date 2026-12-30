@@ -497,7 +497,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-09', title: 'A Shelf Full of Friends', kind: 'album',
-      goals: [{ kind: 'discover', count: 2 }],
+      goals: [{ kind: 'discover', count: 1 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
       rewards: [{ type: 'item', id: 'star-bookmark', qty: 2 }, { type: 'item', id: 'looking-glass', qty: 1 }],
       outro: [

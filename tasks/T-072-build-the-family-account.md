@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 02:46
+by: 2026-12-30-a
 needs: [T-021, T-064, T-066]
 files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
 verify: npx vitest run --project mobile features/account && npm run e2e -- account
@@ -69,3 +71,6 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 - [ ] A test proves that nothing of the password or the address reaches `local`, `secure`, the diary or the console.
 - [ ] The way guest → account → sign out → login on another phone brings back every friend.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

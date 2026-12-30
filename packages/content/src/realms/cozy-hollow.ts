@@ -485,7 +485,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ch-10', title: 'A Page Full of Friends', kind: 'album',
-      goals: [{ kind: 'discover', count: 5 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'heart' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 120 }],
     },

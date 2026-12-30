@@ -481,7 +481,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-08', title: 'New Faces, Painted Faces', kind: 'album',
-      goals: [{ kind: 'discover', count: 4 }],
+      goals: [{ kind: 'discover', count: 3 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'feeling', count: 3 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'That tiger over there said hello to me. And that hat sneezed! Look twice, please!' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],

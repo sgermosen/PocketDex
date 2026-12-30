@@ -86,11 +86,18 @@ const strengthIn = (content: GameContent, c: Creature): number => strengthOf(con
 const strongest = (p: ModelPlayer): Creature[] =>
   Object.values(p.state.creatures).sort((a, b) => strengthIn(p.content, b) - strengthIn(p.content, a));
 
+/** Wants the moon or the sun, and the family is never at home at that hour: hearts do not help it any more. */
+const wrongHour = (p: ModelPlayer, c: Creature): boolean => {
+  const check = glowUpCheck(p.state, c, p.content, p, true)!;
+  return check.hearts.have >= check.hearts.need && ['day', 'night'].includes(check.when?.need ?? '') && !check.when!.ok;
+};
+
 /** The friend that is closest to a Glow-Up, new pages first. */
 function nextToGlow(p: ModelPlayer): Creature | undefined {
   const missing = (c: Creature): number => {
     const g = p.species(c.speciesId).glowUp!;
     return (
+      (wrongHour(p, c) ? 2000 : 0) +
       Math.max(0, C.hearts[g.hearts - 1]! - c.love) +
       (p.met(g.to) ? 500 : 0) +
       (g.item && !p.state.bag[g.item] ? 2000 : 0)

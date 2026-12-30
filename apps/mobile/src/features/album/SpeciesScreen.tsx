@@ -161,13 +161,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
             <Feeling mood={mood} style={mark} />
           </View>
           {entry?.prismatic ? (
-            <Rows>
-              <Row
-                icon="spark"
-                title={t('album.species.shimmer')}
-                end={<Toggle value={shimmer} onChange={setShimmer} label={t('album.species.shimmer')} />}
-              />
-            </Rows>
+            <Shimmer on={shimmer} onChange={setShimmer} beside={width >= WIDE} />
           ) : null}
         </>
       }
@@ -201,6 +195,30 @@ function Friend({ species, look, onOpen }: BodyProps) {
       <Living species={species} />
       <Talk species={species} talked={entry?.talked ?? false} />
     </Spread>
+  );
+}
+
+/** The switch for the shimmering colours. Beside the story its column is narrow: there the words stand below. */
+function Shimmer({ on, onChange, beside }: { on: boolean; onChange: (on: boolean) => void; beside: boolean }) {
+  const t = useText();
+  const words = t('album.species.shimmer');
+  const toggle = <Toggle value={on} onChange={onChange} label={words} />;
+  if (!beside)
+    return (
+      <Rows>
+        <Row icon="spark" title={words} end={toggle} />
+      </Rows>
+    );
+  return (
+    <View style={styles.shimmer}>
+      <View style={styles.switch}>
+        <Icon name="spark" size={36} />
+        {toggle}
+      </View>
+      <Words kind="label" align="center">
+        {words}
+      </Words>
+    </View>
   );
 }
 
@@ -381,6 +399,8 @@ const styles = StyleSheet.create({
   // four in a row, or two and two: never three and one
   mark: { minWidth: 82, alignItems: 'center', gap: 2 },
   face: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  shimmer: { alignItems: 'center', gap: SPACE.tiny },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   moment: { gap: SPACE.small, paddingVertical: SPACE.large - 4 },
   listen: { alignItems: 'center' },
   story: { gap: SPACE.medium },

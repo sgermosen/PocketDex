@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 02:46
+by: 2026-12-30-a
 needs: [T-021, T-054, T-064]
 files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]
 verify: npx vitest run --project mobile features/family && npm run e2e -- family
@@ -68,3 +70,6 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - [ ] Guest, family, away, paused and loading were looked at in both languages at 320 and 390 points and on a tablet.
 - [ ] With large letters all names can be read, with a screen reader the table is a list of names.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

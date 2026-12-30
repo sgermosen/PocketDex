@@ -1,25 +1,13 @@
 import type { GameContent } from '@game/core';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { PageShine } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
-import {
-  alpha,
-  colours,
-  Drawn,
-  Icon,
-  iconOr,
-  mix,
-  ROUND,
-  SHADOW,
-  SPACE,
-  seam,
-  useText,
-  Words,
-} from '../../ui/index.ts';
+import { alpha, colours, Icon, iconOr, mix, ROUND, SHADOW, SPACE, seam, useText, Words } from '../../ui/index.ts';
+import { Asleep } from './Asleep.tsx';
 import type { Group, Side, Sticker } from './book.ts';
 import { gridFor, STICKER } from './book.ts';
-import { coveredGlobe } from './little-globe.ts';
 import { lettersFor, NAME, NAME_GROWS, StickerPlace } from './StickerPlace.tsx';
 
 /** One after the other, quick enough for eight of them. */
@@ -83,6 +71,9 @@ export const Leaf = memo(function Leaf({
 
   const name = chapter.name ?? t('album.festivals');
   const [box, setBox] = useState({ width: 0, height: 0 });
+  // a sleeping screen has no size, but its leaf keeps its pattern
+  const measure = ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
+    setBox((old) => (layout.width ? { width: layout.width, height: layout.height } : old));
   const draw = (group: Group, places: number, height: number) => (
     <Stickers
       stickers={group.stickers}
@@ -121,13 +112,7 @@ export const Leaf = memo(function Leaf({
               </View>
             </View>
           )}
-          <View
-            style={styles.body}
-            onLayout={({ nativeEvent: { layout } }) =>
-              // a sleeping screen has no size, but its leaf keeps its pattern
-              setBox((old) => (layout.width ? { width: layout.width, height: layout.height } : old))
-            }
-          >
+          <View style={styles.body} onLayout={measure}>
             {box.width
               ? leaf.groups.map((group) =>
                   group.festival ? (
@@ -158,7 +143,9 @@ export const Leaf = memo(function Leaf({
           </View>
         </>
       ) : (
-        <Asleep side={{ chapter }} content={content} tight={tight} />
+        <View style={styles.body} onLayout={measure}>
+          {box.width ? <Asleep chapter={chapter} content={content} open={open} {...box} /> : null}
+        </View>
       )}
       <PageShine run={shine} delay={120} round={ROUND.medium} />
     </View>
@@ -250,32 +237,6 @@ function FestivalHead({ group: { festival }, tight, height }: { group: Group; ti
   );
 }
 
-/** The globe under its cloth. Nothing to load, nothing to touch, and no lock. */
-function Asleep({
-  side: { chapter },
-  content,
-  tight,
-}: {
-  side: Pick<Side, 'chapter'>;
-  content: GameContent;
-  tight: boolean;
-}) {
-  const t = useText();
-  const realm = content.realmById.get(chapter.id);
-  const drawing = useMemo(() => (realm ? coveredGlobe(realm) : null), [realm]);
-  const globe = chapter.name ?? '';
-  return (
-    <View style={styles.asleep}>
-      {drawing ? <Drawn drawing={drawing} size={tight ? 112 : 176} /> : null}
-      <Words kind="heading" align="center" style={styles.sleeping}>
-        {chapter.waitsFor
-          ? t('album.asleep.text', { globe, before: chapter.waitsFor })
-          : t('album.asleep.alone', { globe })}
-      </Words>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   paper: {
     ...StyleSheet.absoluteFill,
@@ -302,6 +263,4 @@ const styles = StyleSheet.create({
   medal: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   words: { flex: 1 },
   low: { lineHeight: 17 },
-  asleep: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.normal, padding: SPACE.normal },
-  sleeping: { maxWidth: 300 },
 });

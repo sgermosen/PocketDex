@@ -9,6 +9,8 @@ export interface TurningLeafProps {
   turn: Turn;
   /** Lies below the one that is being turned. */
   beneath: boolean;
+  /** The page below this one. When that one is turned already, this one has gone: whoever leafs quickly does not see it again. */
+  below: number | null;
   /** Which corners are folded: only where there is another page. */
   corners: { back: boolean; next: boolean };
   /** Size of the folds. */
@@ -20,11 +22,12 @@ export interface TurningLeafProps {
  * Holds one leaf and turns it around the edge that is opposite to the finger, towards whoever is looking: a positive depth, so that it stays in
  * front of the page beneath on both systems.
  */
-export function TurningLeaf({ page, turn, beneath, corners, fold, children }: TurningLeafProps) {
+export function TurningLeaf({ page, turn, beneath, below, corners, fold, children }: TurningLeafProps) {
   const { calm } = useTheme();
   const { page: turned, amount, way } = turn;
   const sheet = useAnimatedStyle(() => {
     const a = turned.value === page ? amount.value : 0;
+    if (below !== null && turned.value === below) return { opacity: 0 };
     if (calm) return { opacity: 1 - a };
     return {
       opacity: a > 0.86 ? Math.max(0, (1 - a) / 0.14) : 1,

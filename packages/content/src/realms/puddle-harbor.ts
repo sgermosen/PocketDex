@@ -469,7 +469,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ph-07', title: 'Who Lives Under the Pier?', kind: 'album',
-      goals: [{ kind: 'discover', count: 5 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'feeling', count: 3 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'At low water you can look under the pier. Somebody is waving. With a claw!' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'buttons', amount: 100 }],

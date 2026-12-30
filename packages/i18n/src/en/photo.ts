@@ -72,7 +72,7 @@ export const photo = {
     keep: 'Keep\u00a0it',
     show: 'Show\u00a0it',
     /** For the grown-up. */
-    onlyHere: 'It is still only here. When you go on, it is gone.',
+    onlyHere: 'It is only here. When you go on, it is gone.',
     kept: 'Kept. You find it with your photos.',
     notKept: 'It was not kept. It is still here.',
     settings: 'Phone settings',
