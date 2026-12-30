@@ -91,7 +91,7 @@ export function addHair(kit: Modeller, b: Build, look: AvatarLook, underHat: boo
       cap();
       fringe(40, 4, 0.36);
       // on one side, as in the drawing: at the back nobody would see it who looks at their own face
-      const root = onHead(b, 122, underHat ? 8 : 38, 1.1);
+      const root = onHead(b, 122, underHat ? -8 : 38, 1.1);
       tie(root, h * 0.2);
       rope(
         [
@@ -100,7 +100,8 @@ export function addHair(kit: Modeller, b: Build, look: AvatarLook, underHat: boo
           [root[0] + h * 0.66, root[1] - h * 0.62, root[2] - h * 0.02],
           [root[0] + h * 0.42, root[1] - h * 1.42, root[2] + h * 0.16],
         ],
-        (t) => h * (0.12 + 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.12)) + 0.02 * (1 - t)),
+        (t) =>
+          h * (0.12 + 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.12)) + 0.02 * (1 - t)) * Math.min(1, (1.05 - t) * 6),
       );
     },
     braids: () => {

@@ -64,6 +64,10 @@ export const forbidden = (message: string): HttpError => new HttpError(403, 'for
 export const recoveryHash = (lookup: Lookup, staffId: string, code: string): string =>
   lookup.hash('recovery', `${staffId}\n${cleanCode(code)}`);
 
+/** A one-time password is a code that people read to each other: small letters, spaces and dashes do not matter. */
+export const passwordOf = (person: StaffRow | undefined, typed: string): string =>
+  person?.must_change ? cleanCode(typed) : typed;
+
 export class StaffDoor {
   private readonly p: StaffParts;
   /** Stands in for an unknown address and for an account without an app, so that they take as long as all others. */
@@ -133,8 +137,9 @@ export class StaffDoor {
     const { base, passwords, background, audit } = this.p;
     const now = base.clock.now();
     const [person] = await base.db.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE email_hash = $1`, [hash]);
+    const password = passwordOf(person, typed.password);
     // both in every case, so that nobody can measure which of them was right
-    const { ok, outdated } = await passwords.verify(typed.password, person?.password_hash ?? null);
+    const { ok, outdated } = await passwords.verify(password, person?.password_hash ?? null);
     const fit = this.findFit(person, typed.otp ?? '', now);
 
     // The answer does not wait for this line: that would tell that the address is known. An unknown address leaves
@@ -149,7 +154,7 @@ export class StaffDoor {
     if (person.otp_enc !== null && !fit) return wrong('code');
     const session = await base.db.tx((t) => this.open(t, person, fit));
     if (!session) return wrong('code');
-    if (outdated) background.run(() => this.hashAgain(person, typed.password));
+    if (outdated) background.run(() => this.hashAgain(person, password));
     return session;
   }
 
@@ -178,7 +183,7 @@ export class StaffDoor {
       ]);
     const [row] =
       fit === null
-        ? await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE ${same} FOR UPDATE`, values)
+        ? await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE ${same} FOR NO KEY UPDATE`, values)
         : 'step' in fit
           ? await take('otp_step = $4', 'otp_step < $4', fit.step)
           : await take('recovery = array_remove(recovery, $4::TEXT)', '$4::TEXT = ANY (recovery)', fit.recovery);

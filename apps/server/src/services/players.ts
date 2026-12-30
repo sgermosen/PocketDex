@@ -219,7 +219,7 @@ export class Players {
     });
     if (!result.ok) return result;
     row.booking.record(row.state, result.state, cmd, result.events);
-    row.days.record(result.state, result.events);
+    row.days.record(row.state, result.state, result.events);
     row.state = result.state;
     row.changed = true;
     return result;

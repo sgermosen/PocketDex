@@ -44,8 +44,8 @@ export const consoleTeamRoutes: Area = ({ router, services: { audit, staff } }) 
 
   router.route('POST /admin/api/otp/confirm', {
     access,
-    body: z.strictObject({ otp: typedCode }),
-    handler: ({ session, body }) => staff.linkApp(session, body.otp),
+    body: z.strictObject({ otp: typedCode, password: givenPassword.optional() }),
+    handler: ({ session, body }) => staff.linkApp(session, body),
   });
 
   // ---------------------------------------------------------------- the team, for owners
