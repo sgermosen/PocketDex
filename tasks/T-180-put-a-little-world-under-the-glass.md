@@ -49,6 +49,16 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - [ ] Somebody who did not build it has looked at the pictures
 
 ## Where it stands
+**The fresh eyes** (somebody who did not build it, page 2026-12-29-a) are at work since 11:05 UTC, 30 December. Pictures and films of the builder are good; what they found by reading and by counting, and repair now:
+1. *Two fingers can come so close that the little world turns into mist* on tablets of 4:3 and on phones that fold (zoom 0.3 is 1.16 to 1.67 radii there, the little world stands whole from 1.7 on). On phones it never happens
+2. *Who has pulled the globe close never gets it back*: only turning comes back by itself, closeness and tilt do not (the garden brings both back after 8 seconds)
+3. *A second touch lets all flakes in the air vanish* and begins again at the ground
+4. `Landmarks.tsx` has a bounce of its own that does not know calm eyes; `stage/use-bounce.ts` does
+5. *The shadow of the foot does not begin at the foot*: pale strips on the mat at its lower left, best seen on a tablet in the evening
+6. To be filmed: what the glass does when a grown-up changes the size of the globe while everybody looks at it from outside
+
+**The very next step of the fresh eyes:** scratch tests `e2e/zz-little-world-eyes-*.spec.ts` for every state, then the repairs with a test each.
+
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
 dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (18).
