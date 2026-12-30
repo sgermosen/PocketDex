@@ -296,6 +296,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
   Who wants to show how much of a globe or a festival has arrived: `usePack(species.eventId ?? species.realm)` from `../../services/use-pack.ts` is 1 = there, 0 to 0.99 = on its way, -1 = missing;
   `services.assets.ensure(id)` loads it and rejects without a network.
 - A screen with an opaque ground of its own calls `useCoversStage()`: the hidden picture rests and the phone stays cool. `<Page ground="paper">` does it by itself.
+  The app takes such a ground for paper and writes the clock and the battery of the phone in dark letters. If it is dark up there, bring a `<StatusBar style="light" />` of your own (`features/festival/Wall.tsx`). A browser shows nothing of that, only the real apps do.
 
 | You want to | Write |
 |---|---|

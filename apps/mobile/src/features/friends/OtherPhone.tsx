@@ -14,7 +14,7 @@ import { isLarge } from './friends.ts';
 import { OTHER_PHONE } from './other-phone-art.ts';
 
 /** Smaller than this, nobody would see what is on it. */
-const SMALLEST = 104;
+const SMALLEST = 48;
 const LIFT = 14;
 
 /** What the sentence above it says, for whoever cannot read: another phone, held up to the window. It takes the room that is left. */

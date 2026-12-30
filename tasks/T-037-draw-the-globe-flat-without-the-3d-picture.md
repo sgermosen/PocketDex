@@ -85,8 +85,7 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
 - From 2026-12-30-a: on 320 x 568 without the 3D picture, the round portrait of a creature (`Instead` in `OnStage.tsx`) lies half behind the round buttons at the right. It needs the room that the scene leaves free, not the middle of the screen
 - **Seen from outside** (2026-12-29-a, 13:07 UTC), **quickly, please: every browser test that shows the home screen is red with it.** `FlatGlobe.tsx`, `Ground`: `<Canvas style={[...]}>`. On the web Skia spreads this style into the one of a `div` (`Platform.web.tsx`), so a list becomes the keys 0 and 1:
   *Failed to set an indexed property [0] on 'CSSStyleDeclaration'*, and then *The flat globe broke: TypeError*. Way out: `StyleSheet.flatten([...])`. All other canvases of the app get one plain object. Seen in `e2e/pairing.spec.ts` with the state of 13:01. → Repaired by 13:10, thank you
-- **Seen from outside** (2026-12-29-a, 13:06 UTC, from the lane of T-062): in the browser the picture breaks since 12:58, and with it every test that has a globe behind its page (`e2e/place-globe.spec.ts`, both tests with a camera: *Failed to set an indexed property [0] on 'CSSStyleDeclaration'*, then *The flat globe broke: TypeError*).
-  `FlatGlobe.tsx:206` gives `<Canvas>` a list of styles, and the one for browsers spreads it into a plain `div` (`Platform.web.tsx` of Skia). `style={StyleSheet.flatten([...])}` is enough: tried at 13:11 in a build of our own, `place-globe.spec.ts:698` is green with it. Until then every test that begins at the globe is red, for everybody and on GitHub
+- (Settled at 13:10 UTC: the canvas of the flat globe gets one object as its style. Every test that begins at the globe was red in the browser before.)
 
 ## Where it stands
 Built, and since 13:05 UTC in the browser for the first time. All small moves (`use-map.ts`, `PEEK_M`, `instead`) are done.
