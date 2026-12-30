@@ -61,6 +61,18 @@ async function tie(game: Game, id: SpeciesId): Promise<void> {
   await drawRibbon(game, known(id).seal);
   await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 });
 }
+/** Nobody can draw around somebody who hops or turns away. It may breathe. */
+async function standsStill(game: Game): Promise<void> {
+  const friend = part(game, 'painted-friend').locator('> *').first();
+  // until it has come to its place
+  await game.page.waitForTimeout(1_500);
+  const widths: number[] = [];
+  for (let looks = 0; looks < 25; looks++) {
+    widths.push((await friend.boundingBox())!.width);
+    await game.page.waitForTimeout(200);
+  }
+  expect(Math.max(...widths) / Math.min(...widths)).toBeLessThan(1.06);
+}
 /** Children touch everything twice, and so does a hand that trembles. The second touch was meant for what was there before. */
 async function twice({ page }: Game, where: Locator): Promise<void> {
   await where.click({ trial: true });
@@ -239,6 +251,7 @@ test('a grown-up plays in Spanish, tries the other answers first and stays at ho
   await give(game, 'fortling');
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
+  await standsStill(game);
   await tie(game, 'fortling');
   await part(game, 'meeting-go-on').click();
 
@@ -585,6 +598,32 @@ const friendIsSeen = async (game: Game): Promise<void> => {
   await expect(part(game, 'feeling-question')).toBeVisible();
   expect((await part(game, 'meeting-friend').boundingBox())!.height).toBeGreaterThan(110);
 };
+test('whoever comes along, on the smallest phone every sentence of the first meeting stays whole', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ as: 'new', size: 'small' });
+  await wake(game);
+  await become(game, 'kid');
+  await listen(game);
+  for (const id of content.starters) {
+    await part(game, `friend-${id}`).click();
+    await nothingIsLost(game, `${id}, where it was born`);
+    await part(game, 'friends-come').click();
+    await nothingIsLost(game, `${id}, how does it feel`);
+    const { mood } = known(id);
+    await part(game, 'feeling-question')
+      .locator(`[data-testid^="feeling-"]:not([data-testid="feeling-${mood}"])`)
+      .first()
+      .click();
+    await nothingIsLost(game, `${id}, what its body does`);
+    await part(game, `feeling-${mood}`).click();
+    await give(game, id);
+    await part(game, 'game-enough').click({ timeout: 40_000 });
+    await expect(part(game, 'meeting-because')).toBeVisible({ timeout: 20_000 });
+    await nothingIsLost(game, `${id}, why it helped`);
+    await part(game, 'welcome-back').click();
+  }
+});
+
 test('with letters a third larger the smallest phone still has room for the two texts of the grown-ups, and for the friend', async ({
   game,
 }) => {

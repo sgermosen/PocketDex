@@ -37,7 +37,7 @@ describe('the command line', () => {
   it('lists its commands and refuses unknown ones', async () => {
     const good = terminal();
     expect(await runCli([], good)).toBe(0);
-    for (const name of ['keys', 'migrate', 'reconcile', 'create-admin', 'maps', 'seed-demo'])
+    for (const name of ['keys', 'migrate', 'reconcile', 'create-admin', 'second-letter', 'maps', 'seed-demo'])
       expect(good.out).toContain(name);
     const bad = terminal();
     expect(await runCli(['drop-everything'], bad)).toBe(2);
@@ -89,6 +89,10 @@ describe('the command line', () => {
       expect(demo).toMatchObject({ code: 0, err: '' });
       expect(demo.out).toMatch(/demo@example\.com, password \S{16}\n[\s\S]*pairing code [A-Z0-9]{8}/);
       expect(await run('reconcile')).toEqual({ code: 0, out: '3 players checked, everything adds up\n', err: '' });
+      // a parent has answered our letter
+      expect(await run('second-letter', DEMO_EMAIL)).toMatchObject({ code: 0, out: expect.stringMatching(/^Letters: 1/) });
+      expect(await run('second-letter', 'nobody@example.com')).toMatchObject({ code: 1, out: '' });
+      expect(await run('second-letter')).toMatchObject({ code: 2, err: expect.stringContaining('<email>') });
 
       const db = await openDb(loadConfig(env));
       const [kid] = await db.query<{ id: string }>("SELECT id FROM players WHERE role = 'kid' LIMIT 1");
