@@ -363,13 +363,10 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     ];
   });
 
-  // A legend walks ahead of somebody who has freed its globe and filled a family jar, see legendTrail(). A guardian never
-  // leaves a trail, it stays where it was cheered up
-  const jarWasFull = next.quests.familyNumber > 0 || next.quests.family.some((q) => q.claimed);
+  // A legend walks at the edge of a globe that is free, and ahead of somebody who has filled a family jar. The save cannot
+  // prove it, so `bound` is the answer to a made-up one. A guardian never leaves a trail, it stays where it was cheered up
   const legends = new Set(
-    content.realms.flatMap((r) =>
-      jarWasFull && next.realms[r.id]?.cleared ? (legendOf(content, r.id)?.id ?? []) : [],
-    ),
+    content.realms.flatMap((r) => (next.realms[r.id]?.cleared ? (legendOf(content, r.id)?.id ?? []) : [])),
   );
   const mayCome = (speciesId: string): boolean => {
     const species = content.speciesById.get(speciesId);

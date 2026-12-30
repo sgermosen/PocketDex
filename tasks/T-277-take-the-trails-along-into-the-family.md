@@ -48,10 +48,10 @@ walking after at that moment. Found by the review of the rules on 30 December, a
 - An id in a save that cannot be turned into letters (`{"toString": 1}`) ended the import with an unexpected error, also for creatures, quests and seeds. Now it is nobody.
 - Tried and in order: 200,000 trails (a quarter of a second), the same save three times at once, the mark in the database, slipping away again in the family.
 - Green: all of `packages/core` (551), 848 tests of the app, `play/`, `trades/` and `family-jar` of the server (174), all types, biome on the files.
-- Point 1 below is still a question for whoever leads, and nothing waits for it: the letter of step 2 is built. To know when deciding: the same save may bring the legend as a *friend* without any question, because every friend is bound. So the rule stops nobody who lies.
+- Both decisions of the lead (at the end of this page) are built: `mayCome` asks a legend for its free globe alone, and the legend of a full jar is followed in a test from the trail to the friend, who cannot be traded. Not only a full jar carries the mark, but every jar that was begun: otherwise one that is a metre short does the same.
 
 **What the builder left to look at:**
-1. Step 2 as it is written leaves an honest wild legend behind: a globe is free, a legend of its edge slips away, and no family jar was full yet. Asking only for the free globe would bring it along. This is a decision, so the letter of the step was kept.
+1. (Decided and built, see below.) Step 2 as it is written leaves an honest wild legend behind: a globe is free, a legend of its edge slips away, and no family jar was full yet. Asking only for the free globe would bring it along. This is a decision, so the letter of the step was kept.
 2. (Closed, see above.) A jar that a guest has filled but not opened brings its legend when the account opens it (`quest.claim`, or `leaveOwnJar` in `apps/server/src/services/import.ts`). That trail is made by the account and has no mark, so this legend can be traded. It was so before this task. A mark on the jar of the save would close it.
 
 ## Decided by the lead (30 December, 10:40 UTC), for whoever looks at it now

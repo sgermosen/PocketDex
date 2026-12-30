@@ -322,21 +322,17 @@ describe('moving a guest into a family account', () => {
     expect(brought(track('fake'), track('meadow-guardian'), track('meadow-legend'), null, 5)).toEqual([]);
   });
 
-  it('a legend walks ahead only of somebody whose globe is free and whose family jar was full', () => {
-    const legends = (cleared: boolean, familyNumber: number, claimed = false) => {
+  it('a legend walks ahead only of somebody whose globe is free', () => {
+    const legends = (cleared: boolean) => {
       const p = played();
       p.set((s) => {
         s.trails = [track('meadow-legend', { metersLeft: 640 }), track('harbor-legend')];
         if (cleared) Object.assign(s.realms['meadow']!, { stage: 4, cleared: true });
-        s.quests.familyNumber = familyNumber;
-        s.quests.family[0]!.claimed = claimed;
       });
       return adopt(p.state, p.now).trails;
     };
-    expect(legends(true, 1)).toMatchObject([{ speciesId: 'meadow-legend', metersLeft: 640, bound: true }]);
-    expect(legends(true, 0, true)).toHaveLength(1);
-    expect(legends(true, 0)).toEqual([]);
-    expect(legends(false, 1)).toEqual([]);
+    expect(legends(true)).toMatchObject([{ speciesId: 'meadow-legend', metersLeft: 640, bound: true }]);
+    expect(legends(false)).toEqual([]);
   });
 
   it('somebody in the middle of a meeting is not forgotten when the phone was closed just then', () => {
@@ -376,6 +372,12 @@ describe('moving a guest into a family account', () => {
     const claimed = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, family.state));
     claimed.run({ type: 'quest.claim', id: 'family-walk' });
     expect(claimed.state.trails).toMatchObject([{ speciesId: 'meadow-legend', bound: true }]);
+    claimed.outside(true).walk(BALANCE.spawn.legendTrailM + 1);
+    const { id } = claimed.state.personal.find((x) => x.speciesId === 'meadow-legend')!;
+    claimed.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    claimed.soothe();
+    const legend = Object.values(claimed.state.creatures).find((c) => c.speciesId === 'meadow-legend')!;
+    expect(canTrade({ ...claimed.state, team: [] }, legend)).toBe(false);
 
     // also when the family is already further, and the jar is opened on the way
     family.run({ type: 'sys.family', number: 7, week: '2026-W43', others: 0 });
