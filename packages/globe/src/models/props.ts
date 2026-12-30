@@ -12,6 +12,7 @@ import { TREE_SHARE } from './garden.ts';
 import { CHUNK_M } from './plan.ts';
 import { spotsIn } from './scatter.ts';
 import { toyHeight } from './toy.ts';
+import { waysideSteps } from './wayside.ts';
 
 type Where = PropSpec['on'];
 
@@ -58,7 +59,11 @@ export function* propSteps(
   yield;
   const cell = 24;
   const taken = new Map<string, PropPlacement[]>();
-  const out: PropPlacement[] = [];
+  const out: PropPlacement[] = yield* waysideSteps(ground, specs);
+  for (const prop of out) {
+    const key = `${Math.floor(prop.pos.x / cell)}:${Math.floor(prop.pos.y / cell)}`;
+    taken.set(key, [...(taken.get(key) ?? []), prop]);
+  }
   let tried = 0;
   for (const c of candidates) {
     if (out.length >= most) break;

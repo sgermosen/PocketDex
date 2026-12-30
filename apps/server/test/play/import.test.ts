@@ -151,6 +151,31 @@ describe('POST /v1/player/import', () => {
     expect(body.state.safety.modes.gps).toBe(false);
   });
 
+  it('brings who was on the way to the child, and a legend that somebody has written into the jar is nobody to trade', async () => {
+    const parent = await world.parent();
+    await parent.play({ type: 'tick', activeMs: 0 });
+    const kid = await world.kid(parent);
+    const { content } = world.services.live;
+    const found = content.species.find((x) => x.rarity === 'rare' && x.role !== 'guardian')!;
+    const save = copy(guest().state);
+    const trail = { prismatic: true, size: 'normal', ring: 1, metersLeft: 90, mistShare: 0.5, expiresAt: 1 } as const;
+    save.trails = [{ id: 't1', speciesId: found.id, ...trail }];
+    // a phone that lies: the first globe is free and the jar is full
+    const [first] = [...content.realms].sort((a, b) => a.order - b.order);
+    Object.assign(save.realms[first!.id]!, { stage: first!.stages.length, cleared: true });
+    save.quests.family[0]!.progress = 1e9;
+    save.quests.familyWeek = '2020-W01';
+    const { status, body } = await bring(kid, save);
+    expect(status).toBe(200);
+    const [own, legend, ...more] = body.state.trails;
+    expect(own).toMatchObject({ speciesId: found.id, metersLeft: 90, prismatic: false, bound: true });
+    expect(legend).toMatchObject({ metersLeft: BALANCE.spawn.legendTrailM, bound: true });
+    expect(content.speciesById.get(legend!.speciesId)?.rarity).toBe('legendary');
+    expect(more).toEqual([]);
+    // the mark is in the database as well, not only in the answer
+    expect((await kid.ok('GET /v1/player')).state.trails).toEqual(body.state.trails);
+  });
+
   it('works once, and only for somebody who has not played yet', async () => {
     const phone = await world.parent();
     const save = copy(guest().state);
@@ -244,6 +269,7 @@ describe('POST /v1/player/import', () => {
         stats: 'x',
         wallet: null,
       },
+      { trails: [{ speciesId: { toString: 1, valueOf: 1 } }], encounter: { speciesId: { toString: 1 } } },
     ];
     for (const more of rubbish) {
       const phone = await world.parent();

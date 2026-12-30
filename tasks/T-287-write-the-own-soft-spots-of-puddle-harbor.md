@@ -6,17 +6,46 @@ tier: haiku
 size: S
 area: content
 status: open
-needs: []
-files: []
-verify: npm run check
+needs: [T-279]
+files: [packages/content/src/realms/puddle-harbor.ts, packages/content/src/es/puddle-harbor.ts]
+verify: npm run content:check -- --only=puddle-harbor && npm run content:check -- --language=es && npm test -- --project content
 parts: []
 ---
 
 ## Goal
-Somebody is writing this task right now.
+Every Brumigo of Puddle Harbor gets one soft spot that is its own, with a sentence that fits nobody else, in English and in Spanish. The rule, the check and every screen that shows it are there since T-279; only the words are missing. Cozy Hollow has all forty and is the example to copy.
+
+## Read first
+- [`docs/guides/ADD_A_CREATURE.md`](../docs/guides/ADD_A_CREATURE.md#its-own-soft-spot), "Its own soft spot": what makes a sentence good, and what is refused
+- `packages/content/src/realms/cozy-hollow.ts` and `packages/content/src/es/cozy-hollow.ts`: every `wish`, with the `moment`, the `mischief` and the `gift` above it. Then the voice at the top of the Spanish file
+- `docs/STORY_BIBLE.md` section 4 (tone test, copy test)
+
+## Who may need what
+The last column is what is allowed: the two that the element needs anyway, its grumble and the element itself are left out already.
+
+| Element | Creatures | One of these |
+|---|---|---|
+| splash | plippet, squelchior, splajesty, brrmuda, modestowel, soggabond, rubberta, armaduck, leakaboo, pailgrim, bootswain | cozy, bloom, pebble, frost, tune, sweet, dream, shine |
+| breeze | yetyet, muchlonger, seahoy, skippaper, origamiral, paragusto, umbrellope, critigull, wheezebra | cozy, splash, frost, zap, tune, sweet, dream, shine |
+| pebble | castlump, moatilda, castleaway, grittle, sandalune, dunevan, spadoodle, holedini, portakid, cargoat, stayfish | cozy, breeze, frost, zap, sweet, dream, shine, play |
+| tune | hummit, crabaret, chorustacean, helloyster, clamute, farawave, foghankie, ringadinghy, tidelia | cozy, splash, bloom, frost, zap, dream, shine, play |
 
 ## Steps
-1. Concrete steps with file names.
+1. Read `moment`, `mischief` and `gift` of one creature and ask: *what would help exactly this one?* Write `wish: ['breeze', 'A pancake only turns when it flies.'],` on the line below its `gift`. About 60 characters, one or two short sentences that stand alone.
+2. In the Spanish file `wish: '...',` below `gift`. Read the Spanish `moment` and the Spanish name first and write a Spanish joke. Nobody is a boy or a girl there.
+3. Spread the charms: every one of the twelve is somebody's own soft spot (where the table allows it), none of them more than five times. No two forms of one family need the same.
+4. Read all of them aloud, one after the other. Would a sentence also fit its neighbour? Write it again.
+5. In these families a later form has the same feeling **and** the same ribbon as the form before it: crabaret → chorustacean. Give the later one another `seal` that fits (only the feeling is built into the model, the ribbon is not).
+
+## Easy to get wrong
+- A general truth ("Everybody likes flowers.") is the most frequent mistake. Something from **its** story has to be in it
+- Children copy what helps a funny creature: nothing with sockets, candles, ice in the mouth or climbing
+- Do not change `mood`, `element`, names or numbers. Other people may work in the same file: change only your lines
+- Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] Things that can be checked.
+- [ ] `npm run content:check` no longer names globe puddle-harbor, and has no errors in both languages
+- [ ] Each sentence was read aloud and fits only this one
+- [ ] No charm is the own soft spot of more than five
+- [ ] No later form has the feeling and the ribbon of the form before it
+- [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)

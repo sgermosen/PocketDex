@@ -1,6 +1,6 @@
 /** Lines of equal height in a distance field, and the areas between two of them inside a square chunk. */
 
-import { simplify, simplifyRing } from '../geometry/lines.ts';
+import { hypot, simplify, simplifyRing } from '../geometry/lines.ts';
 import { followLinks, LINKS } from '../geometry/march.ts';
 import { contains, reversed, signedArea } from '../geometry/rings.ts';
 import type { Field, Grid } from './grid.ts';
@@ -55,6 +55,54 @@ export function contour(grid: Grid, field: Field, level: number, tolerance: numb
       .map((l) => simplifyRing(toPoints(l), tolerance))
       .filter((r) => r.length >= 6 && Math.abs(signedArea(r)) > DUST_M2),
   };
+}
+
+/** Longer than this no piece of a curve can be wrong by more than a crumb. */
+const SHORT_M = 0.8;
+/** Never moves a point farther than this: next to a corner the slope does not know where the line is. */
+const MOST_M = 1.4;
+
+/** Lets every line bend where the real curve between two of its points is farther away than `tolerance`. Its ends stay. */
+export function refined(c: Contour, height: (x: number, y: number) => number, tolerance: number): Contour {
+  const moved = (x: number, y: number): [x: number, y: number, by: number] => {
+    let [px, py] = [x, y];
+    for (let k = 0; k < 2; k++) {
+      const h = height(px, py) - c.level;
+      const [gx, gy] = [height(px + 0.1, py) - height(px - 0.1, py), height(px, py + 0.1) - height(px, py - 0.1)];
+      const l2 = gx * gx + gy * gy;
+      if (l2 < 0.004) return [x, y, 0];
+      px -= (h * gx * 0.2) / l2;
+      py -= (h * gy * 0.2) / l2;
+    }
+    const by = hypot(px - x, py - y);
+    return by > MOST_M ? [x, y, 0] : [px, py, by];
+  };
+  const bend = (out: number[], bx: number, by: number, depth: number): void => {
+    const [ax, ay] = [out[out.length - 2]!, out[out.length - 1]!];
+    if (depth > 0 && hypot(bx - ax, by - ay) > SHORT_M) {
+      const [x, y, off] = moved((ax + bx) / 2, (ay + by) / 2);
+      if (off > tolerance) {
+        bend(out, x, y, depth - 1);
+        bend(out, bx, by, depth - 1);
+        return;
+      }
+    }
+    out.push(bx, by);
+  };
+  const line = (p: number[], closed: boolean): number[] => {
+    const last = p.length - 2;
+    const points = p.slice();
+    for (let k = closed ? 0 : 2; k < (closed ? p.length : last); k += 2)
+      [points[k], points[k + 1]] = moved(p[k]!, p[k + 1]!);
+    const out = [points[0]!, points[1]!];
+    for (let k = 2; k < points.length; k += 2) bend(out, points[k]!, points[k + 1]!, 3);
+    if (closed) {
+      bend(out, points[0]!, points[1]!, 3);
+      out.length -= 2;
+    }
+    return out;
+  };
+  return { level: c.level, open: c.open.map((p) => line(p, false)), closed: c.closed.map((p) => line(p, true)) };
 }
 
 /** One area with its holes, ready for triangulation. */

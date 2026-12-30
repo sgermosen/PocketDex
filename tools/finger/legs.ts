@@ -24,6 +24,8 @@ export async function legs(port = 5554): Promise<Legs> {
   // it answers OK to every line, and nobody has to read that
   console_.resume();
   await new Promise<void>((ready, no) => console_.once('connect', ready).once('error', no));
+  // a phone that ends hangs up, and then nobody stands on these legs any more
+  console_.on('error', () => undefined);
   console_.write(`auth ${readFileSync(join(homedir(), '.emulator_console_auth_token'), 'utf8').trim()}\r\n`);
   const feel = (up: number): void => void console_.write(`sensor set acceleration 0:${up.toFixed(3)}:0\r\n`);
   feel(GRAVITY);

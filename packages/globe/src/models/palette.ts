@@ -18,7 +18,10 @@ export interface Palette {
   kerb: Colour;
   kerbSide: Colour;
   dash: Colour;
+  /** The brightest thing on the ground. */
   trail: Colour;
+  /** Its border, a little darker than the land. */
+  trailRim: Colour;
   stone: Colour;
   green: Colour;
   greenRim: Colour;
@@ -68,7 +71,14 @@ export function paletteOf(theme: RealmTheme): Palette {
   const wallLight = dark ? 0.84 : 0.93;
   const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
   const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
-  const stone = tone(mix(path, CREAM, 0.45), 0.02);
+  // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes
+  const brightest = Math.max(...land.map(lightness));
+  const way = mix(path, CREAM, 0.35);
+  const trail = apartFrom(
+    atLightness(way, Math.min(0.965, Math.max(lightness(way), brightest + 0.05))),
+    [...land, green],
+    0.065,
+  );
   return {
     ground,
     farGround: middle,
@@ -81,8 +91,9 @@ export function paletteOf(theme: RealmTheme): Palette {
     kerb,
     kerbSide: mix(path, alt, 0.6),
     dash: tone(mix(path, CREAM, 0.7), 0.03),
-    trail: apartFrom(dark ? mix(path, ground, 0.45) : mix(path, alt, 0.5), [...land, green, stone], 0.065),
-    stone,
+    trail,
+    trailRim: tone(mix(trail, middle, 0.6), -0.1, 1.1),
+    stone: apartFrom(tone(mix(trail, alt, 0.3), -0.02), [trail], 0.06),
     green,
     greenRim: tone(green, -0.13, 1.1),
     shoreTop: tone(mix(path, CREAM, 0.4), 0.02),

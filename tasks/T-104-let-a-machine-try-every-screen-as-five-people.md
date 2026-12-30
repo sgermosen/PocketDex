@@ -88,17 +88,17 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - The whole spec must stay under six minutes, it runs with every push
 
 ## Done when
-- [ ] `npm run e2e -- everybody` is green for every registered screen, and forgetting a screen in `everybody.ts` does not compile
-- [ ] The pictures of large letters in both languages, the grey ones and the texts for the ears were gone through one by one; the journal says what was repaired
-- [ ] With "reduce motion" switched on in the phone (`emulateMedia`), the 3D stage is as calm as with the switch of the game
+- [x] `npm run e2e -- everybody` is green for every registered screen, and forgetting a screen in `everybody.ts` does not compile
+- [x] The pictures of large letters in both languages, the grey ones and the texts for the ears were gone through one by one; the journal says what was repaired
+- [x] With "reduce motion" switched on in the phone (`emulateMedia`), the 3D stage is as calm as with the switch of the game
 - [ ] The guide and the checklist say how it works, `npm run check` is green
 
 ## Where it stands
-**Built and repaired, 30 December. A second pair of eyes may look now.**
+**Built and repaired, 30 December. A second pair of eyes may look now.** All twelve tests were green on this machine between 09:50 and 10:35 UTC, with an empty `WAITS`.
 
 **Works**
 - `e2e/support/everybody.ts` knows every screen with its parameters (a new `ScreenId` without a line does not compile), `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without
-  colours, a quick finger in four parts, a folded phone. `npm run e2e -- everybody -g garden` shows one screen as all of them, `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
+  colours, a quick finger in four parts, a folded phone. `npm run e2e -- everybody -g garden` shows one screen as all of them (1.6 minutes), `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
 - Each test is one start of the app, one to three minutes here: about twenty minutes one after the other, so the twelve machines of `ci.yml` share them. That is more than the six minutes that the task wanted; the quick finger alone needs eight minutes
 - `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
 - `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
@@ -109,31 +109,19 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
 - (09:06 UTC, `phone-my9wfq53`) *settings*, *bag*, *legal* and *credits* on a real Android app with the largest letters: no word is torn and nothing is cut. What was found there stands under *Seen from the lead* below
 - `npm run check` as a whole
+- `e2e/phone-layout.spec.ts` was not played after `Row` got its `flexShrink: 1`: `yoga-layout` came into `package.json` later than the packages of this machine. `rows-that-wrap.test.ts` is green
 
 **Next step:** a second pair of eyes: `npm run e2e -- everybody`, the sheets of `letters-es.*`, then *Missing* above.
 
-**Seen from outside** (2026-12-29-a, T-099, 07:53 UTC): **with large letters no switch and no button moves below the words on a real phone, only in the browser.** `Row` (`ui/surfaces/Row.tsx`, `wraps`) is right by all rules, but Yoga has a shortcut: when exactly one child of a row may both grow and shrink, it counts as nothing wide
-(`singleFlexChild` in `node_modules/react-native/ReactCommon/yoga/yoga/algorithm/CalculateLayout.cpp`), so the row always fits and never wraps. Calculated with Yoga and measured in Chromium, small phone, letters 2, a switch: words 208 points wide here, 128 there; a wide button on a phone of 390: 278 here, **20 there, one letter below the other**. Also with
-usual letters, when the button is wide. The repair is one word, because with two such children the shortcut is off: `end: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', flexShrink: 1 }`. With it both engines agree to the point in all four cases that I tried, and the browser shows what it shows today.
-`e2e/phone-layout.spec.ts` finds it in *settings*, `apps/mobile/test/ui/rows-that-wrap.test.ts` in the code. Both have it in a list `WAITS`: whoever repairs it deletes those two lines. Your wish for a long word with the largest letters is line H7 of the sheet in `apps/mobile/README.md` now.
-
-**Seen from outside** (the builder of T-183, 08:04 UTC): in the bag, with letters 2 on 320 points, English, *"For the lantern"* runs over the edge of its pocket (`features/bag/`, probably `Pockets.tsx`). `complaints()` does not notice it. Picture: `.shots/shell/a-long-note-large-letters.en.png`.
-
-**Seen from outside** (2026-12-29-a, second pair of eyes for T-073, 08:55 UTC), three things:
-- `ui/game/Speaker.tsx` speaks also when its page lies below a sheet. With *Read to me* on, somebody chooses *Español* in the settings, and the globe below talks into them: *"Shhh, aquí adentro todo el mundo duerme …"* (measured in the browser). In the effect of `Speaker`, `useRoom().inFront?.()` knows it at
-  that moment. Until then `settings/LanguageGroup.tsx` speaks one picture later, so that its own word is the last one.
-- *"a phone that is folded while they play"* cannot see a list without `useSamePlace`: Chromium holds the place by itself (scroll anchoring), and a phone does not. The settings had none and passed. `style.overflowAnchor = 'none'` on the list before the fold makes the browser like a phone, as in `e2e/settings.spec.ts`.
-- **Cards jump back to the first one when another page opens while they still move** (09:52 UTC; `ui/surfaces/Swiper.tsx`, T-274 has it as well). An arrow, and within 160 ms a touch on *Privacy notice*: back on *What we know about you* it is card 1 of 8 instead of 6, every time. 100 ms after the last movement the
-  browser version of `ScrollView` reports where it stands, a page that sleeps by then has no width and says 0, and `settle` believes it. Proved by a list that keeps its `scrollLeft` while it sleeps: right every time. The repair in `settle`: `if (width <= 0 || event.nativeEvent.layoutMeasurement.width <= 0) return;`. A test:
-  `card-next`, at once `nav.push('legal', { text: 'privacy-notice' })`, `settled()`, `nav.back()`, and the dots still say *2 of 8*. The campfire and the table of the Cheer-Off have the same cards. Then the `settled()` before `const before` in `e2e/settings.spec.ts` (eight pictures) can go.
-
-**Seen from outside** (2026-12-29-a, 08:58 UTC): **with a mouse nobody can begin a walk**, because one mouse cannot hold two thumbs, and *big buttons* is off by default. `ui/game/ThumbPad.tsx` is yours, so only the page for friends (`npm run playable`) is repaired, from outside, with 25 lines in `tools/playable/boot.js`: a click
-leaves the thumb there, the next click lifts it. Better in the kit: `toggles || MOUSE` with `const MOUSE = Platform.OS === 'web' && navigator.maxTouchPoints === 0`. Browser tests keep their fingers, because they play with `hasTouch: true`. Then those lines and their test in `tools/test/playable.test.ts` can go. The next place with
-the same two thumbs is `features/creature/GlowUpScreen.tsx`.
-
-**Seen from outside** (2026-12-29-a, second pair of eyes for T-030, 09:10 UTC): **`npm run e2e -- everybody -g garden` plays every screen and not one**, so each person takes minutes. A test does not learn what `-g` asked for: `config.grep` in `wanted()` is always `/.*/` (tried with
-Playwright 1.63 and a file of three lines; the filter stays in the process that hands out the tests). A worker inherits the environment of that process, and this was tried as well. In `e2e/playwright.config.ts`:
-`const at = process.argv.findIndex((word) => word === '-g' || word === '--grep'); if (at > 0) process.env.E2E_ASKED = process.argv[at + 1];` and in `wanted()` instead of `config.grep`: `new RegExp(process.env.E2E_ASKED ?? '')`.
+**Seen from outside and repaired** (10:35 UTC)
+- *With large letters no switch moves below its words on a real phone* (T-099): `end` in `Row.tsx` has its `flexShrink: 1`, both lines in the two lists `WAITS` are gone
+- *"For the lantern" runs over the edge of its pocket* (T-183): with crowded letters every pocket of the bag has the whole width (`Pockets.tsx`)
+- *`Speaker` talks into the sheet above it* (T-073): it says nothing while its page is not in front
+- *The fold cannot see a list without `useSamePlace`*: the test takes `overflowAnchor` from every list now, and no screen jumps
+- *Cards jump back to the first one*: repaired in `Swiper.tsx` by T-274
+- *With a mouse nobody can begin a walk*: a click puts a thumb down and the next one lifts it (`MOUSE` in `ThumbPad.tsx`, the test is in `outing.spec.ts`). The 25 lines in `tools/playable/boot.js` and their test may go when somebody builds the page for friends again; they do no harm
+- *`-g garden` played every screen*: `playwright.config.ts` hands over what was asked for
+- *An `<input>` with a `<label for>` has no name*: `complaints()` reads the label
 
 **Seen from outside** (2026-12-29-a, T-099, 09:10 UTC): **with the largest letters a text with `lines={1}` becomes a dot on both systems when its box is lower than its line.** You can see it in your own photos `phone-my9wfq53`, *settings* and *bag*: enlarge the yellow badge on the portrait, its level is one point wide. No browser shows it.
 A phone makes a text with `adjustsFontSizeToFit` smaller until it fits, also into its **height** (Android: `adjustSpannableFontToFit`, `exceedsHeight`, called by `ReactTextView.onDraw`; iPhone: `NSTextStorage+FontScaling.m`, `fitsSize`). The line of that number is 19 × 1.5 = 28.5 points high, the badge has room for 23, and a line with a `lineHeight` stays as high however
@@ -154,7 +142,7 @@ were in danger with normal letters as well. `friends/Packing.tsx` has the same n
 **All 35 screens, small phone, largest letters, both languages (09:18 UTC, `web-everybody-my9x1lv5`):** the level beside the face was the worst place, and only one other was left: the number on a round button (*family*: *Gift* 1, the grown-ups' room 2). Both are repaired. The harness said so of the way on a dream pot as well, and that was wrong:
 where the things in a column have a little too little room, a browser takes it from the text, a phone lets them stand out by a point. So the box of the text itself counts only when somebody has given it a height.
 
-**Seen from outside** (2026-12-29-a, 09:19 UTC): `complaints()` in `e2e/support/friendly.ts` calls an `<input>` with a native `<label for>` "a control without a name" (the web pages for parents, T-079). `(element as HTMLInputElement).labels?.[0]?.textContent ??` before `element.textContent` should do. And `accessibilityLiveRegion` is silent on every iPhone:
+**Still open:** `accessibilityLiveRegion` is silent on every iPhone:
 that is [T-278](T-278-say-aloud-on-an-iphone-what-changes-by-itself.md), which waits for your `Words.tsx`.
 
 **Seen from outside** (2026-12-29-a, lane "friends", 10:40 UTC): **no size of the tests is 360 points wide, and most Android phones are.** Only `games.spec.ts` and `quests.spec.ts` look at it on their own. On friends, parcels, tables and questions it showed five faults that neither 320 nor 390 had: a rule like `width < 360` makes

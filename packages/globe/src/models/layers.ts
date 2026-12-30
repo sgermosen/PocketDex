@@ -113,7 +113,7 @@ export function* layersOf(
   const major = least(grid.roads(ground, [look.major, 0, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
   const roads = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
-  const ways = detail ? roads : grid.blur(roads, 1);
+  const ways = detail ? roads : grid.blur(roads, 2, 0.08);
   if (detail < 2) grid.addDiscs(ways, ground.wells, WELL_PLAZA_M);
   const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
   yield;
@@ -171,10 +171,13 @@ export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, se
     Colour[],
   ];
   const tint = (x: number, y: number, c: Colour): Colour => low[pattern.colourAt(x, y)] ?? c;
-  for (const piece of l.pieces) {
+  for (const [i, piece] of l.pieces.entries()) {
     yield;
+    const pieceAt = pattern.pieces[i]!;
     draw(least(land, piece), flatAt(0, 0, p.ground), {
       tint,
+      // the grid knows the way and the water, but it would cut the corners of a piece
+      ...(detail ? {} : { exact: (x, y) => Math.min(grid.sample(land, x, y), pieceAt(x, y)) }),
       ...(soft ? { middle: (x, y, c) => high[pattern.colourAt(x, y)] ?? c } : {}),
     });
   }
@@ -191,7 +194,7 @@ export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, se
   draw(least(street, outside(major, -2 * kerb - 0.4)), flatAt(kerb, roadZ + 0.012, p.street));
   draw(least(major, street), flatAt(kerb, roadZ + 0.024, p.major));
   yield;
-  draw(l.trail, detail ? flatAt(0, TRAIL[1]![1], p.trail) : edgesOf(TRAIL, [tone(p.trail, -0.03), p.trail]));
+  draw(l.trail, detail ? flatAt(0, TRAIL[1]![1], p.trail) : edgesOf(TRAIL, [p.trailRim, p.trail]));
   yield;
 
   const colours = [p.greenRim, tone(p.greenRim, 0.05), tone(p.green, -0.02), p.green, tone(p.green, 0.02)];

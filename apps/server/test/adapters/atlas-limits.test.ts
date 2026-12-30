@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib';
 import type { AtlasPack } from '@game/core';
 import { Rng } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import { distanceToLine } from '../../src/atlas/geometry.ts';
 import { convertOsm } from '../../src/atlas/osm/convert.ts';
 import type { RoughPack } from '../../src/atlas/osm/limits.ts';
 import { fitIntoLimit, MAX_COMPRESSED_BYTES } from '../../src/atlas/osm/limits.ts';
@@ -129,6 +130,38 @@ describe('a dense city', () => {
     // so little room that not even the streets fit
     const { names = [], roads } = await convert(v, 900);
     expect(roads.length).toBeLessThan(all.roads.length);
-    expect(names.every(({ c }) => c === 'major')).toBe(true);
+    expect(new Set(names.flatMap(({ c, t }) => (c === 'major' ? [t] : [])))).toEqual(new Set(['Broad Road']));
+    // every word lies on a street that is still there
+    const lies = ({ c, x, y }: (typeof names)[number]): boolean =>
+      roads.some(
+        (r) =>
+          r.c === c &&
+          distanceToLine(
+            { x, y },
+            r.p.flatMap((_, i) => (i % 2 ? [] : [{ x: r.p[i]!, y: r.p[i + 1]! }])),
+          ) < 6,
+      );
+    expect(names.length).toBeLessThan(all.names!.length);
+    expect(names.filter((one) => !lies(one))).toEqual([]);
+  });
+
+  it('keeps the names of the old streets for walkers when only footpaths have to go', async () => {
+    const v = village();
+    const rng = new Rng(9);
+    for (let i = 0; i < 20; i++) {
+      const [y, corners] = [
+        100 + 200 * i,
+        Array.from({ length: 41 }, (_, k): [number, number] => [100 + 20 * k, 100 + 200 * i]),
+      ];
+      v.way({ highway: 'pedestrian', name: `Old Lane ${i}` }, ...corners);
+      for (const [x] of corners) v.way({ highway: 'footway' }, [x, y], [x + rng.int(1, 9), y + rng.int(40, 150)]);
+    }
+    for (let i = 0; i < 3_000; i++)
+      v.field({ building: 'yes' }, [2000 + rng.int(0, 3000), rng.int(0, 5000)], rng.int(5, 30), rng.int(5, 30));
+    const all = await convert(v);
+    const some = await convert(v, Math.round(bytesOf(all) / 3));
+    expect(some.roads.length).toBeLessThan(all.roads.length * 0.8);
+    expect(new Set(all.names!.map(({ t }) => t)).size).toBe(20);
+    expect(some.names).toEqual(all.names);
   });
 });

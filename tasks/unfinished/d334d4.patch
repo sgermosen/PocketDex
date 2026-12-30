@@ -1,0 +1,452 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/packages/core/src/engine.ts b/packages/core/src/engine.ts
+index 9d036246f2594e6b74d089487ee36649c1c34770..4b44d6a9b85bef42542c2bc935f4c95629a95246 100644
+--- a/packages/core/src/engine.ts
++++ b/packages/core/src/engine.ts
+@@ -283,7 +283,7 @@ export class Engine {
+ 
+   // -------------------------------------------------------------- rewards
+ 
+-  /** Applies any list of rewards. `bound` marks creatures that came from the store. */
++  /** Applies any list of rewards. `bound` marks creatures that came from the store or out of the save of a guest. */
+   grant(grants: readonly Grant[], reason: string, bound = false): void {
+     for (const g of grants) {
+       switch (g.type) {
+@@ -320,7 +320,13 @@ export class Engine {
+           break;
+         }
+         case 'meet':
+-          this.personal({ speciesId: this.species(g.speciesId).id, kind: 'stage', ring: 2, stay: 'waiting' });
++          this.personal({
++            speciesId: this.species(g.speciesId).id,
++            kind: 'stage',
++            ring: 2,
++            stay: 'waiting',
++            bound: bound || undefined,
++          });
+           break;
+         case 'seed':
+           this.s.seedBox.push({
+diff --git a/packages/core/src/guest.ts b/packages/core/src/guest.ts
+index 25ed07816b25368db85b6a3a87a2abb67526d00b..d7abc30196ef70d0b64e42162b8f11ae9e7d2095 100644
+--- a/packages/core/src/guest.ts
++++ b/packages/core/src/guest.ts
+@@ -28,6 +28,8 @@ type Loose = Record<string, unknown>;
+ const dict = (v: unknown): Loose => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Loose) : {});
+ const list = (v: unknown): Loose[] => (Array.isArray(v) ? v.map(dict) : []);
+ const entries = (v: unknown): Array<[string, Loose]> => Object.entries(dict(v)).map(([k, x]) => [k, dict(x)]);
++/** An id, or nothing. String() would throw at an object that says it is one. */
++const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+ const number = (v: unknown, max: number, min = 0): number =>
+   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+ const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
+@@ -67,7 +69,7 @@ function takeBag(content: GameContent, bag: unknown): PlayerState['bag'] {
+ }
+ 
+ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: number): Creature | null {
+-  const species = content.speciesById.get(String(c['speciesId']));
++  const species = content.speciesById.get(text(c['speciesId']));
+   if (!species) return null;
+   const name = cleanPetName(c['nickname']);
+   const origins: Array<Creature['origin']> = ['wild', 'walkby', 'trail', 'called', 'stage', 'seed', 'gift', 'starter'];
+@@ -81,7 +83,7 @@ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now:
+     ...(name ? { nickname: name } : {}),
+     ...(c['favourite'] === true ? { favourite: true } : {}),
+     metAt: whole(c['metAt'], now),
+-    metRealm: content.realmById.has(String(c['metRealm'])) ? String(c['metRealm']) : content.realms[0]!.id,
++    metRealm: content.realmById.has(text(c['metRealm'])) ? text(c['metRealm']) : content.realms[0]!.id,
+     origin: origins.find((o) => o === c['origin']) ?? 'gift',
+     buddyMeters: number(c['buddyMeters'], 1e7),
+     sinceGlowUp: number(c['sinceGlowUp'], 1e7),
+@@ -151,11 +153,18 @@ function takeRealms(content: GameContent, realms: unknown, now: number): PlayerS
+   return out;
+ }
+ 
+-/** Keeps what was done and claimed, so that nothing is lost and nothing is given twice. */
++/** Is there somebody among the rewards? For a family jar it is the legend, see legendTrail(). */
++const bringsSomebody = ({ tier, rewards }: QuestDef): boolean =>
++  tier === 'family' || rewards.some((r) => r.type === 'meet' || r.type === 'creature' || r.type === 'seed');
++
++/**
++ * Keeps what was done and claimed, so that nothing is lost and nothing is given twice. Whoever comes for something that
++ * was done on the phone is `bound`: otherwise a made-up full jar would bring a legend to trade.
++ */
+ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<QuestDef['tier']>): QuestState[] {
+   const taken = new Set<string>();
+   return list(board).flatMap((q) => {
+-    const def = content.questById.get(String(q['id']));
++    const def = content.questById.get(text(q['id']));
+     if (!def || !tiers.includes(def.tier) || taken.has(def.id)) return [];
+     taken.add(def.id);
+     const target = targetOf(def.objective);
+@@ -165,24 +174,36 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
+     const meters = whole(asked['meters'], target * 2, target / 4);
+     const fitted = def.objective.kind === 'walk' && def.tier !== 'family';
+     const objective = fitted ? { ...def.objective, meters } : def.objective;
+-    return [
+-      { id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true },
+-    ];
++    const progress = number(q['progress'], targetOf(objective));
++    const claimed = q['claimed'] === true;
++    const bound = progress > 0 && !claimed && bringsSomebody(def);
++    return [{ id: def.id, objective, progress, claimed, ...(bound ? { bound: true as const } : {}) }];
+   });
+ }
+ 
++/** Whom the player was just meeting when the phone was closed. It waits right here, with the cleared Mist still gone. */
++function justMet(from: Loose): Loose[] {
++  const met = dict(from['encounter']);
++  return [{ ...met, metersLeft: 0, mistShare: number(met['mist'], 1e6) / number(met['mistMax'], 1e6, 1) }];
++}
++
+ /**
+  * Whoever the player is walking after, one of each kind and the nearest first. Who has come to the end of its trail and
+- * already stands there counts as well.
++ * already stands there counts as well, and so does somebody in the middle of a meeting.
+  * @param mayCome Asked once for each kind.
+  */
+ function takeTrails(from: Loose, mayCome: (speciesId: string) => boolean, now: number): Array<Omit<Trail, 'id'>> {
+   const { maxTrails, trailM, legendTrailM, waitDays } = BALANCE.spawn;
+-  const found = list(from['personal']).filter((p) => p['kind'] === 'trail');
++  const here: Loose[] = [
++    ...justMet(from).filter((p) => p['kind'] !== 'stage'),
++    ...list(from['personal'])
++      .filter((p) => p['kind'] === 'trail')
++      .map((p) => ({ ...p, metersLeft: 0 })),
++  ];
+   const metersOf = (t: Loose): number => number(t['metersLeft'], Math.max(trailM, legendTrailM));
+   const nearest = new Map<string, Loose>();
+-  for (const t of [...found, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
+-    const speciesId = String(t['speciesId']);
++  for (const t of [...here, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
++    const speciesId = text(t['speciesId']);
+     if (!nearest.has(speciesId)) nearest.set(speciesId, t);
+   }
+   return [...nearest]
+@@ -234,25 +255,25 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     ...new Set([...next.wardrobe.owned, ...earnedLooks(content, old.wardrobe['owned'], next.level)]),
+   ];
+   for (const slot of COSMETIC_SLOTS) {
+-    const worn = String(dict(old.wardrobe['equipped'])[slot]);
++    const worn = text(dict(old.wardrobe['equipped'])[slot]);
+     if (next.wardrobe.owned.includes(worn) && content.cosmeticById.get(worn)?.slot === slot)
+       next.wardrobe.equipped[slot] = worn;
+   }
+ 
+-  const oldTeam = Array.isArray(from['team']) ? from['team'].map(String) : [];
++  const oldTeam = Array.isArray(from['team']) ? from['team'].map(text) : [];
+   const friends = entries(from['creatures']).flatMap(([oldUid, c]) => {
+     const creature = takeCreature(content, c, next.level, time);
+     return creature ? [{ oldUid, creature }] : [];
+   });
+   const newUids = new Map<string, string>();
+-  for (const { oldUid, creature } of closest(friends, new Set([String(from['buddy']), ...oldTeam]))) {
++  for (const { oldUid, creature } of closest(friends, new Set([text(from['buddy']), ...oldTeam]))) {
+     creature.uid = newUid(next);
+     next.creatures[creature.uid] = creature;
+     newUids.set(oldUid, creature.uid);
+   }
+   const team = oldTeam.flatMap((uid) => newUids.get(uid) ?? []);
+   next.team = [...new Set(team)].slice(0, BALANCE.creature.teamSize);
+-  next.buddy = newUids.get(String(from['buddy'])) ?? null;
++  next.buddy = newUids.get(text(from['buddy'])) ?? null;
+   next.album = takeAlbum(content, from['album'], Object.values(next.creatures), time);
+   const mastered = BALANCE.mastery.thresholds.at(-1)!;
+   next.charms = Object.fromEntries(ELEMENTS.map((e) => [e, whole(old.charms[e], mastered)])) as Record<
+@@ -261,7 +282,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+   >;
+ 
+   next.realms = takeRealms(content, from['realms'], time);
+-  if (next.realms[String(from['realm'])]?.unlocked) next.realm = String(from['realm']);
++  if (next.realms[text(from['realm'])]?.unlocked) next.realm = text(from['realm']);
+   next.quests = {
+     walk: takeQuests(content, old.quests['walk'], [...OWN_TIERS, 'together']).slice(0, OWN_TIERS.length + 1),
+     page: whole(old.quests['page'], 1e9),
+@@ -287,7 +308,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+ 
+   // seeds that were earned keep growing; what they contain is known to the player already
+   const isSeed = (x: Loose): boolean => {
+-    const s = content.speciesById.get(String(x['speciesId']));
++    const s = content.speciesById.get(text(x['speciesId']));
+     return !!s && s.rarity !== 'legendary' && s.role !== 'guardian';
+   };
+   const longest = BALANCE.garden.meters.epic;
+@@ -296,7 +317,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     .map((pot, i) => {
+       const seed = dict(pot['seed']);
+       if (!isSeed(seed)) return { id: i + 1, seed: null };
+-      const speciesId = String(seed['speciesId']);
++      const speciesId = text(seed['speciesId']);
+       const meters = whole(seed['meters'], longest, BALANCE.garden.meters.common);
+       const walked = number(seed['walked'], meters);
+       return { id: i + 1, seed: { speciesId, pool: [speciesId], meters, walked, plantedAt: time, bound: true } };
+@@ -307,7 +328,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     .slice(0, LIMIT.seeds)
+     .map((x) => ({
+       id: `s${(next.nextUid++).toString(36)}`,
+-      speciesId: String(x['speciesId']),
++      speciesId: text(x['speciesId']),
+       meters: whole(x['meters'], longest, BALANCE.garden.meters.common),
+       bound: true,
+     }));
+@@ -319,8 +340,8 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+       q.rewards.flatMap((r) => (r.type === 'meet' ? [r.speciesId] : [])),
+     ),
+   ]);
+-  next.personal = list(from['personal']).flatMap((p) => {
+-    const speciesId = String(p['speciesId']);
++  next.personal = [...justMet(from), ...list(from['personal'])].flatMap((p) => {
++    const speciesId = text(p['speciesId']);
+     if (p['kind'] !== 'stage' || !promised.delete(speciesId) || next.album[speciesId]?.purified) return [];
+     const n = next.nextUid++;
+     const stageId = content.realms.flatMap((r) => r.stages).find((s) => s.id === p['stageId'])?.id;
+diff --git a/packages/core/src/rules/quest-board.ts b/packages/core/src/rules/quest-board.ts
+index 1b368fdf33b5e334d39e4717d14dc4d8930d427c..c0ec676521714f50987f7e5bced2e985142a2331 100644
+--- a/packages/core/src/rules/quest-board.ts
++++ b/packages/core/src/rules/quest-board.ts
+@@ -30,10 +30,10 @@ function collect(g: Engine, q: QuestState): void {
+   const def = g.c.questById.get(q.id);
+   need(def, 'notFound', 'Unknown quest');
+   q.claimed = true;
+-  g.grant(def.rewards, `quest:${q.id}`);
++  g.grant(def.rewards, `quest:${q.id}`, q.bound);
+   const bonus = OWN_TIERS.some((tier) => tier === def.tier) ? stitch(g) : [];
+   g.emit({ type: 'quest.claimed', id: q.id, grants: def.rewards, ...(bonus.length ? { bonus } : {}) });
+-  if (def.tier === 'family') legendTrail(g);
++  if (def.tier === 'family') legendTrail(g, q.bound);
+ }
+ 
+ export function questClaim(g: Engine, cmd: CommandOf<'quest.claim'>): void {
+diff --git a/packages/core/src/rules/trails.ts b/packages/core/src/rules/trails.ts
+index db026a91552da70a005c96ae06586e2893f57606..d26adf6c85a8b62278e6d2fe36752efc34cd11ac 100644
+--- a/packages/core/src/rules/trails.ts
++++ b/packages/core/src/rules/trails.ts
+@@ -72,8 +72,9 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
+ /**
+  * A finished family quest shows the way to a legend once the guardian of its globe is free: first to one that is still
+  * missing in the album, if possible the one of this globe.
++ * @param bound The quest was begun on a phone that nobody has checked.
+  */
+-export function legendTrail(g: Engine): void {
++export function legendTrail(g: Engine, bound?: true): void {
+   const { s, c } = g;
+   const free = c.realms.filter((r) => s.realms[r.id]?.cleared).flatMap((r) => legendOf(c, r.id) ?? []);
+   const onTheWay = new Set([...s.trails, ...s.personal].map((x) => x.speciesId));
+@@ -82,6 +83,7 @@ export function legendTrail(g: Engine): void {
+   const wanted = missing.length ? missing : away;
+   const legend = wanted.find((x) => x.realm === s.realm) ?? wanted[0];
+   if (!legend) return;
+-  addTrail(g, { speciesId: legend.id, prismatic: false, size: 'normal', ring: 2, mistShare: 1 }, S.legendTrailM);
++  const who = { speciesId: legend.id, prismatic: false, size: 'normal', ring: 2, mistShare: 1, bound } as const;
++  addTrail(g, who, S.legendTrailM);
+   g.events.push({ type: 'trail.found', speciesId: legend.id, trailMeters: S.legendTrailM });
+ }
+diff --git a/packages/core/src/state.ts b/packages/core/src/state.ts
+index e01a886130dceab5d748d2bf04f491583874d350..ba9e6b7a53f59cb19cfec77320f40bc919ec0ef2 100644
+--- a/packages/core/src/state.ts
++++ b/packages/core/src/state.ts
+@@ -200,6 +200,8 @@ export interface QuestState {
+   /** Progress of the other family members, sent by the server. Only for the family quest, whose goal is the same for all. */
+   others?: number;
+   claimed: boolean;
++  /** Was begun in the save of a guest, which nobody has checked: whoever comes for it can never be traded. */
++  bound?: true;
+ }
+ 
+ /** Nothing here is tied to a day. Whoever stays away for a month finds everything as it was. */
+diff --git a/packages/core/test/saves.test.ts b/packages/core/test/saves.test.ts
+index c02306dc2f23b221891a78ae1f3ea8f8f3abbb0b..76cd5f453ad8dc71254dc0bf6db460ae03fc3e60 100644
+--- a/packages/core/test/saves.test.ts
++++ b/packages/core/test/saves.test.ts
+@@ -58,13 +58,15 @@ describe('moving a guest into a family account', () => {
+       'trail',
+       'stats',
+       'album',
+-      'quests',
+       'day',
+       'wardrobe',
+       'flags',
+       'createdAt',
+     ] as const)
+       expect(next[key], key).toEqual(old[key]);
++    // the legend that comes for a jar of the phone cannot be traded either
++    const [jar] = old.quests.family;
++    expect(next.quests).toEqual({ ...old.quests, family: [{ ...jar, bound: true }] });
+     const look = (s: PlayerState) => Object.values(s.creatures).map(({ uid: _, bound: __, ...c }) => c);
+     expect(look(next)).toEqual(look(old));
+     expect(next.creatures[next.buddy!]!.nickname).toBe('Bob');
+@@ -337,6 +339,66 @@ describe('moving a guest into a family account', () => {
+     expect(legends(false, 1)).toEqual([]);
+   });
+ 
++  it('somebody in the middle of a meeting is not forgotten when the phone was closed just then', () => {
++    const p = played();
++    p.outside(true);
++    p.meet('comet', { size: 'big' });
++    p.set((s) => void Object.assign(s.encounter!, { mist: 30, mistMax: 120 }));
++    const next = adopt(p.state, p.now);
++    expect(next.encounter).toBeNull();
++    expect(next.trails).toMatchObject([
++      { speciesId: 'comet', size: 'big', metersLeft: 0, mistShare: 0.25, bound: true },
++    ]);
++    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, next));
++    family.outside(true).walk(1);
++    expect(family.state.personal).toMatchObject([{ speciesId: 'comet', kind: 'trail', bound: true }]);
++
++    // a guardian goes back to its place, and can be met without another Cheer-Off
++    p.set((s) => {
++      Object.assign(s.encounter!, { speciesId: 'meadow-guardian', kind: 'stage', stageId: 'm-guardian' });
++    });
++    expect(adopt(p.state, p.now)).toMatchObject({
++      trails: [],
++      personal: [{ speciesId: 'meadow-guardian', stageId: 'm-guardian', mistShare: 0.25, bound: true }],
++    });
++    // nobody becomes a legend by standing there
++    p.set((s) => void Object.assign(s.encounter!, { speciesId: 'meadow-legend', kind: 'wild' }));
++    expect(adopt(p.state, p.now)).toMatchObject({ trails: [], personal: [] });
++  });
++
++  it('the legend of a jar that was filled on the phone can never be traded, one of the family can', () => {
++    const p = played();
++    p.set((s) => {
++      Object.assign(s.realms['meadow']!, { stage: 4, cleared: true });
++      s.quests.family[0]!.progress = 2000;
++    });
++    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
++    const claimed = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, family.state));
++    claimed.run({ type: 'quest.claim', id: 'family-walk' });
++    expect(claimed.state.trails).toMatchObject([{ speciesId: 'meadow-legend', bound: true }]);
++
++    // also when the family is already further, and the jar is opened on the way
++    family.run({ type: 'sys.family', number: 7, week: '2026-W43', others: 0 });
++    expect(family.state.trails).toMatchObject([{ speciesId: 'meadow-legend', bound: true }]);
++    expect(family.state.quests.family[0]).not.toHaveProperty('bound');
++    family.set((s) => {
++      s.trails = [];
++      s.quests.family[0]!.progress = 2000;
++    });
++    family.run({ type: 'quest.claim', id: 'family-walk' });
++    expect(family.state.trails).toMatchObject([{ speciesId: 'meadow-legend' }]);
++    expect(family.state.trails[0]).not.toHaveProperty('bound');
++  });
++
++  it('the legend of a festival whose quests were done on the phone can never be traded', () => {
++    const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
++    p.walk(300);
++    p.set((s) => void (s.quests.events['winter:2026']!.find((q) => q.id === 'winter-last')!.progress = 2));
++    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
++    family.run({ type: 'quest.claim', id: 'winter-last' });
++    expect(family.state.personal).toMatchObject([{ speciesId: 'winter-legend', kind: 'stage', bound: true }]);
++  });
++
+   it('keeps a walking goal that was fitted to the own legs, but a family has one goal for everybody', () => {
+     const p = played();
+     p.set((s) => {
+@@ -392,6 +454,7 @@ describe('moving a guest into a family account', () => {
+   });
+ 
+   it('survives any kind of rubbish', () => {
++    const noText = { toString: 1, valueOf: 1 };
+     const rubbish: unknown[] = [
+       null,
+       undefined,
+@@ -401,6 +464,15 @@ describe('moving a guest into a family account', () => {
+       {},
+       { creatures: 7, realms: [], bag: 'x', quests: null },
+       { creatures: { a: null }, album: { cozy: 5 }, personal: [null, 3] },
++      { trails: 'x', encounter: [] },
++      { trails: [null, 3, {}], encounter: { kind: 'stage', mist: 'x', mistMax: 0 } },
++      // an id that cannot be turned into letters
++      ...['trails', 'personal', 'creatures', 'pots', 'seedBox'].map((key) => ({
++        [key]: [{ speciesId: noText, seed: { speciesId: noText } }],
++      })),
++      { creatures: { a: { speciesId: noText }, b: { speciesId: 'cozy', metRealm: noText, nickname: noText } } },
++      { buddy: noText, team: [noText], realm: noText, encounter: { speciesId: noText } },
++      { quests: { walk: [{ id: noText }] }, wardrobe: { equipped: { hat: noText } } },
+     ];
+     for (const save of rubbish) {
+       const next = adopt(save, WEDNESDAY);
+diff --git a/packages/core/test/smoke.test.ts b/packages/core/test/smoke.test.ts
+index b6587d98060084d2a472c9caae646c025042c54c..4af2c1d4d39676682cc4a6e7c4369c792c076ef8 100644
+--- a/packages/core/test/smoke.test.ts
++++ b/packages/core/test/smoke.test.ts
+@@ -3,7 +3,7 @@
+ import { content } from '@game/content';
+ import { describe, expect, it } from 'vitest';
+ import type { Command, GameEvent, PlayerState } from '../src/index.ts';
+-import { charmEffect, ELEMENTS, execute, newPlayer, SEALS, spawnWindow, wildAt } from '../src/index.ts';
++import { ELEMENTS, effectOn, execute, newPlayer, SEALS, spawnWindow, wildAt } from '../src/index.ts';
+ 
+ const START = Date.parse('2026-12-24T14:00:00Z');
+ 
+@@ -39,7 +39,7 @@ function clearTheMist(g: ReturnType<typeof play>): void {
+   g.run({ type: 'purify.feeling', guess: species.mood });
+   for (let i = 0; i < 6 && g.state.encounter?.phase === 'soothe'; i++) {
+     g.wait(15_000);
+-    const charm = g.state.encounter.charms.find((c) => charmEffect(c, species.element) === 'soft')!;
++    const charm = g.state.encounter.charms.find((c) => effectOn(c, species) === 'soft')!;
+     g.run({ type: 'purify.round', charm, score: 0.8 });
+   }
+   g.run({ type: 'purify.seal', quality: 0.9, duet: true });
+diff --git a/tools/finger/body.ts b/tools/finger/body.ts
+index 34269e0b1002feb682f7e2464cd61418528dfa4c..168f8b76925665d04aa69452a291fbc0f0c9b55a 100644
+--- a/tools/finger/body.ts
++++ b/tools/finger/body.ts
+@@ -39,4 +39,9 @@ export interface Phone {
+   photo(): Promise<Buffer> | Buffer;
+   /** Who keeps it busy at this moment, in a few words. */
+   busy(): string;
++  /** The phone itself has ended, and that is no news about the app. */
++  gone(): boolean;
+ }
++
++/** Nobody can go on playing: the whole phone has ended. */
++export class PhoneGone extends Error {}
+diff --git a/tools/finger/player.ts b/tools/finger/player.ts
+index 6a625b841a942292d254260eacbb115c6f05702a..2084c33847248a47e03e22b30592c1c13ff26a63 100644
+--- a/tools/finger/player.ts
++++ b/tools/finger/player.ts
+@@ -4,6 +4,7 @@ import { join } from 'node:path';
+ import { setTimeout as sleep } from 'node:timers/promises';
+ import type { Vec2 } from '@game/core';
+ import type { Hand, Legs, Phone } from './body.ts';
++import { PhoneGone } from './body.ts';
+ import type { Thing } from './reading.ts';
+ import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from './reading.ts';
+ 
+@@ -11,6 +12,8 @@ import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from '.
+ const AGAIN = 2 / 15;
+ /** The machine of GitHub is taken away after 95 minutes (look.yml), and with it everything that was not written down yet. */
+ const DAY_MS = 75 * 60_000;
++/** For everybody who plays in this program: a phone that is switched on again does not get a longer day. */
++const BEDTIME = Date.now() + DAY_MS;
+ /** A quick finger. */
+ const TOUCH_MS = 70;
+ const LOOK_MS = 400;
+@@ -26,7 +29,6 @@ export class Player {
+   /** Everything that was there at the last look. A busy phone needs half a minute for one. */
+   seen: Thing[] = [];
+   private pictures = 0;
+-  private readonly bedtime = Date.now() + DAY_MS;
+ 
+   constructor(
+     readonly phone: Phone,
+@@ -62,7 +64,7 @@ export class Player {
+ 
+   /** The first of the wanted things that is there now. */
+   async there(...wanted: Wanted[]): Promise<Thing | undefined> {
+-    if (Date.now() > this.bedtime) this.stuck(`${DAY_MS / 60_000} minutes were not enough for the whole day`);
++    if (Date.now() > BEDTIME) this.stuck(`${DAY_MS / 60_000} minutes were not enough for the whole day`);
+     const things = await this.things();
+     for (const one of wanted) {
+       const found = things.findLast((thing) => matches(thing.id, one) && canBeMet(thing));
+@@ -182,6 +184,7 @@ export class Player {
+       this.say(`✓ ${name} (${time()})`);
+       return true;
+     } catch (problem) {
++      if (this.phone.gone()) throw new PhoneGone(name);
+       await this.legs.stand();
+       this.say(`✘ ${name}: ${(problem as Error).message} (${time()})`);
+       await this.picture(`stuck-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}`);

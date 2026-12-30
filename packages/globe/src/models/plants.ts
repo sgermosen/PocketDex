@@ -76,33 +76,54 @@ export function puff(
   for (const [a, b, d] of FACES) mesh.triangle(first + a, first + b, first + d);
 }
 
-/** A rounder ball for the crowns close to the player, 48 triangles. */
-function crown(mesh: Mesh, x: number, y: number, z: number, r: number, flat: number, turn: number, c: Colour): void {
+/** How a crown is built: heights of its rings, from below, and how many corners each of them has. */
+const CROWNS = {
+  /** 48 triangles. */
+  round: { rings: [-0.6, 0.08, 0.7], sides: 8 },
+  /** 112 triangles, for the few trees right beside the player. */
+  full: { rings: [-0.8, -0.32, 0.24, 0.72], sides: 14 },
+  /** 60 triangles. */
+  small: { rings: [-0.55, 0.12, 0.72], sides: 10 },
+} as const;
+
+/** A rounder ball for the crowns close to the player. */
+function crown(
+  mesh: Mesh,
+  at: readonly [x: number, y: number, z: number],
+  r: number,
+  flat: number,
+  turn: number,
+  c: Colour,
+  { rings: heights, sides }: (typeof CROWNS)[keyof typeof CROWNS],
+): void {
+  const [x, y, z] = at;
   const bottom = mesh.vertex(x, y, z - r * flat, 0, 0, -1, tone(c, -0.17));
-  const top = mesh.vertex(x, y, z + r * flat, 0, 0, 1, tone(c, 0.07));
-  const rings = [-0.6, 0.08, 0.7].map((w, ring) => {
+  const top = mesh.vertex(x, y, z + r * flat, 0, 0, 1, tone(c, 0.08));
+  const rings = heights.map((w, ring) => {
     const wide = Math.sqrt(1 - w * w);
-    const shade = tone(c, [-0.12, -0.01, 0.045][ring]!);
-    return Array.from({ length: 8 }, (_, k) => {
-      const a = turn + ((k + ring / 2) * Math.PI) / 4;
+    // dark below and light above, as if the sun shone through its upper half
+    const shade = tone(c, w < 0 ? w * 0.19 : w * 0.075);
+    return Array.from({ length: sides }, (_, k) => {
+      const a = turn + ((k + ring / 2) * 2 * Math.PI) / sides;
       const [nx, ny] = [Math.cos(a) * wide, Math.sin(a) * wide];
       return mesh.vertex(x + nx * r * 1.04, y + ny * r * 1.04, z + w * r * flat, nx, ny, w / flat, shade);
     });
   });
-  for (let k = 0; k < 8; k++) {
-    const n = (k + 1) % 8;
+  for (let k = 0; k < sides; k++) {
+    const n = (k + 1) % sides;
     mesh.triangle(bottom, rings[0]![n]!, rings[0]![k]!);
-    for (const ring of [0, 1]) {
-      mesh.triangle(rings[ring]![k]!, rings[ring]![n]!, rings[ring + 1]![k]!);
-      mesh.triangle(rings[ring]![n]!, rings[ring + 1]![n]!, rings[ring + 1]![k]!);
+    for (let ring = 1; ring < rings.length; ring++) {
+      const [low, high] = [rings[ring - 1]!, rings[ring]!];
+      mesh.triangle(low[k]!, low[n]!, high[k]!);
+      mesh.triangle(low[n]!, high[n]!, high[k]!);
     }
-    mesh.triangle(rings[2]![k]!, rings[2]![n]!, top);
+    mesh.triangle(rings.at(-1)![k]!, rings.at(-1)![n]!, top);
   }
 }
 
-export type TreeLook = 'round' | 'simple' | 'ball';
+export type TreeLook = 'full' | 'round' | 'simple' | 'ball';
 
-/** size = height of the tree in metres. round = up to 76 triangles, simple = 26, ball = 20. */
+/** size = height of the tree in metres. full = up to 184 triangles, round = 76, simple = 26, ball = 20. */
 export function tree(
   mesh: Mesh,
   x: number,
@@ -119,24 +140,19 @@ export function tree(
   );
   const r = size * rng.range(0.3, 0.36);
   const turn = rng.range(0, 6.28);
-  if (look !== 'ball') trunk(mesh, x, y, z, size - r * 1.5, size * 0.045, look === 'round' ? 4 : 3, turn, p.trunk);
-  if (look !== 'round') {
+  if (look !== 'ball')
+    trunk(mesh, x, y, z, size - r * 1.5, size * 0.045, look === 'full' ? 6 : look === 'round' ? 4 : 3, turn, p.trunk);
+  if (look !== 'round' && look !== 'full') {
     puff(mesh, x, y, z + size - r * 1.05, r * 1.12, 1, turn, leaf);
     return;
   }
-  crown(mesh, x, y, z + size - r, r, 0.95, turn, leaf);
+  crown(mesh, [x, y, z + size - r], r, 0.95, turn, leaf, CROWNS[look]);
   if (rng.chance(0.3)) return;
   const a = turn + rng.range(1, 2);
-  puff(
-    mesh,
-    x + Math.cos(a) * r * 0.75,
-    y + Math.sin(a) * r * 0.75,
-    z + size - r * 1.55,
-    r * rng.range(0.6, 0.72),
-    0.92,
-    turn + 1,
-    tone(leaf, -0.02),
-  );
+  const [px, py, pz] = [x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75, z + size - r * 1.55];
+  const [small, c] = [r * rng.range(0.6, 0.72), tone(leaf, -0.02)];
+  if (look === 'full') crown(mesh, [px, py, pz], small, 0.92, turn + 1, c, CROWNS.small);
+  else puff(mesh, px, py, pz, small, 0.92, turn + 1, c);
 }
 
 function trunk(
@@ -165,8 +181,11 @@ function trunk(
   });
 }
 
-export const bush = (mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette): void =>
-  puff(mesh, x, y, z + r * 0.45, r, 0.75, rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!);
+export function bush(mesh: Mesh, x: number, y: number, z: number, r: number, rng: Rng, p: Palette, full = false): void {
+  const [turn, leaf] = [rng.range(0, 6.28), p.leaves[rng.int(0, p.leaves.length - 1)]!];
+  if (full) crown(mesh, [x, y, z + r * 0.45], r, 0.75, turn, leaf, CROWNS.small);
+  else puff(mesh, x, y, z + r * 0.45, r, 0.75, turn, leaf);
+}
 
 /** For the far distance: four triangles. */
 export function farTree(mesh: Mesh, x: number, y: number, z: number, size: number, rng: Rng, p: Palette): void {
@@ -260,15 +279,15 @@ export function wave(
   for (let k = 2; k < 6; k++) mesh.triangle(v[0]!, v[k - 1]!, v[k]!);
 }
 
-/** A flat round stone with 4 triangles. */
+/** A flat round stone with 6 triangles. */
 export function stone(mesh: Mesh, x: number, y: number, z: number, r: number, turn: number, c: Colour): void {
   const first = mesh.vertices;
-  for (let k = 0; k < 6; k++) {
-    const a = turn + (k * Math.PI) / 3;
+  for (let k = 0; k < 8; k++) {
+    const a = turn + (k * Math.PI) / 4;
     const [nx, ny] = [Math.cos(a), Math.sin(a)];
     mesh.vertex(x + nx * r, y + ny * r, z + 0.05, nx * 0.3, ny * 0.3, 1, c, k % 2 ? 0.95 : 1);
   }
-  for (let k = 2; k < 6; k++) mesh.triangle(first, first + k - 1, first + k);
+  for (let k = 2; k < 8; k++) mesh.triangle(first, first + k - 1, first + k);
 }
 
 /** A painted line on the road. */

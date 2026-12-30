@@ -304,6 +304,23 @@ test('a charm that makes it grumble, and the next round has others', async ({ ga
   await game.picture('hint-and-glow', { languages: ['es'] });
 });
 
+test('Wick knows what only this one needs, and says why', async ({ game }) => {
+  // explorers have five charms, and the own soft spot is always among them
+  await meetAt(game, 'soothe', { who: 'flaplet', helper: 'explorer' });
+  const { needs, because } = known('flaplet').softSpot!;
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await expect(game.text(because)).toBeHidden();
+  await game.tap('A hint');
+  await expect(game.text(because)).toBeVisible();
+  await game.picture('own-hint', { also: ['small'] });
+  await part(game, `charm-${needs}`).click();
+  await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
+  await stopTime(game);
+  await expect(part(game, 'answer-soft')).toBeVisible();
+  await expect(game.text(because)).toBeVisible();
+  await game.picture('own-reason', { also: ['small', 'tablet'] });
+});
+
 test('it needs a little walk when the last round was not enough', async ({ game }) => {
   await meetAt(game, 'last round', { who: 'hushabye' });
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 4 of 4');

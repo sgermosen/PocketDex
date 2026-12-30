@@ -11,6 +11,7 @@ import { greenShade, soilAt } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
+import { offPattern, stitchesIn } from './pattern.ts';
 import type { ChunkPlan } from './plan.ts';
 import { CHUNK_M } from './plan.ts';
 import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
@@ -21,7 +22,12 @@ import { spotsIn } from './scatter.ts';
 export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.32, garden: 0.44 };
 /** Up to here a garden spot has a real tree, then a bush. */
 const GARDEN_TREES = 0.2;
-const FULL_TREE = 85;
+/** Triangles of a tree close to the player, and of the few right beside the player. */
+const ROUND_TREE = 85;
+const FULL_TREE = 190;
+const BUSH = 60;
+/** Farther away than this nobody counts the corners of a crown. */
+const FULL_WITHIN_M = 95;
 /** Triangles of one tree in the three levels of detail; close ones are simple when there are too many. */
 const PLAIN_TREE = { 0: 26, 1: 20, 2: 4 } as const;
 const STONE_EVERY_M = 2.6;
@@ -30,6 +36,10 @@ const DASH_EVERY_M = 7;
 const FLOWER_CELL_M = 6.5;
 const WAVE_CELL_M = 13;
 const TUFT_CELL_M = 11;
+const [STITCH_M, STITCH_EVERY_M, THREAD_M, THREAD_Z] = [1.3, 2.5, 0.26, 0.05];
+/** Thread is too thin to be seen from farther away. */
+const SEWN_WITHIN_M = 75;
+const ONE_STITCH = new Rng(1);
 /** Six flowers. */
 const MOST_PER_TRIFLE = 24;
 /** Farther away than this nobody misses a flower, also after a few more steps. */
@@ -81,18 +91,22 @@ export function* drawTrees(
     const lawn = s.site === 'green' && ground.parks.inside(s.x, s.y);
     const size = s.site === 'green' ? rng.range(4.6, 7) : rng.range(3.6, 4.8);
     const low = s.site === 'garden' ? s.roll > GARDEN_TREES : s.site === 'green' && !lawn && rng.chance(0.3);
-    const rich = plan.detail === 0 && left >= FULL_TREE - each;
+    const close = plan.detail === 0 && hypot(s.x - focus.x, s.y - focus.y) < FULL_WITHIN_M;
+    const full = close && left >= FULL_TREE - each;
+    const rich = plan.detail === 0 && left >= ROUND_TREE - each;
     if (plan.detail === 2) farTree(mesh, s.x, s.y, z, size, rng, p);
-    else if (low) bush(mesh, s.x, s.y, z, rng.range(0.8, 1.35), rng, p);
-    else {
+    else if (low) {
+      if (full) left -= BUSH - each;
+      bush(mesh, s.x, s.y, z, rng.range(0.8, 1.35), rng, p, full);
+    } else {
       if (rich) {
-        left -= FULL_TREE - each;
+        left -= (full ? FULL_TREE : ROUND_TREE) - each;
         const land = soilAt(p, l, s.x, s.y);
         // beside a street the shadow would lie on the kerb
         if (s.site !== 'pavement')
           spot(mesh, s.x, s.y, size * 0.33, height, tone(lawn ? shade(s.x, s.y) : land, -0.07, 1.05));
       }
-      tree(mesh, s.x, s.y, z, size, rng, p, rich ? 'round' : plan.detail ? 'ball' : 'simple');
+      tree(mesh, s.x, s.y, z, size, rng, p, full ? 'full' : rich ? 'round' : plan.detail ? 'ball' : 'simple');
     }
     if (++done % PER_STEP === 0) yield;
   }
@@ -171,6 +185,9 @@ export function* drawTrifles(
   const height = (x: number, y: number): number => heightOn(ground, x, y);
   const wild = (x: number, y: number): boolean => grid.sample(l.land, x, y) > 1.8 && !ground.inHouse(x, y, 1.6);
   const all: Trifle[] = [];
+  const [[ux, uy], [vx, vy]] = [offPattern(1, 0), offPattern(0, 1)];
+  const threadU = (x: number, y: number): void => dash(mesh, x, y, THREAD_Z, ux, uy, STITCH_M, THREAD_M, p.thread);
+  const threadV = (x: number, y: number): void => dash(mesh, x, y, THREAD_Z, vx, vy, STITCH_M, THREAD_M, p.thread);
 
   // wild flowers grow together: fields in one colour, and only a few between them
   const [field, hue] = [new Noise(seed + 5, 34), new Noise(seed + 6, 60)];
@@ -207,6 +224,14 @@ export function* drawTrifles(
     if (rng.chance(0.5) && wild(x, y)) all.push({ x, y, rng, draw: blades });
   yield;
 
+  // the seams of a quilt are sewn by hand, with thread that one can see
+  let unsewn = false;
+  for (const s of l.pattern.sewnM ? stitchesIn(plan, l.pattern.sewnM, STITCH_EVERY_M) : []) {
+    if (hypot(s.x - focus.x, s.y - focus.y) > SEWN_WITHIN_M) unsewn = true;
+    else if (wild(s.x, s.y)) all.push({ ...s, rng: ONE_STITCH, draw: s.alongU ? threadU : threadV });
+  }
+  yield;
+
   all.sort((a, b) => hypot(a.x - focus.x, a.y - focus.y) - hypot(b.x - focus.x, b.y - focus.y));
   let done = 0;
   for (const t of all) {
@@ -214,7 +239,7 @@ export function* drawTrifles(
     t.draw(t.x, t.y, t.rng);
     if (++done % PER_STEP === 0) yield;
   }
-  return true;
+  return !unsewn;
 }
 
 function* cells(plan: ChunkPlan, seed: number, cell: number): Generator<[x: number, y: number, rng: Rng]> {

@@ -3,7 +3,7 @@ import { hypot } from '../geometry/lines.ts';
 import type { Colour } from './colour.ts';
 import { mix } from './colour.ts';
 import type { Contour } from './contour.ts';
-import { between, contour } from './contour.ts';
+import { between, contour, refined } from './contour.ts';
 import type { Field, Grid } from './grid.ts';
 import type { Mesh } from './mesh.ts';
 import { crossOver, triangulate } from './triangulate.ts';
@@ -27,6 +27,8 @@ export interface ReliefOptions {
   tint?: (x: number, y: number, c: Colour) => Colour;
   /** Colour of the middle of the inner area, if it has one: its triangles meet there like the folds of a cushion. */
   middle?: (x: number, y: number, c: Colour) => Colour;
+  /** The height of the field at any point, if it is known better than its grid: curves become as round as they are. */
+  exact?: (x: number, y: number) => number;
   /** Leaves out the inner area. */
   hollow?: boolean;
 }
@@ -34,7 +36,8 @@ export interface ReliefOptions {
 export function relief(mesh: Mesh, grid: Grid, field: Field, edges: readonly Edge[], o: ReliefOptions): void {
   let lower: Contour | null = null;
   edges.forEach((edge, i) => {
-    const here = contour(grid, field, edge.at, o.tolerance);
+    const rough = contour(grid, field, edge.at, o.tolerance);
+    const here = o.exact ? refined(rough, o.exact, o.tolerance) : rough;
     if (lower) band(mesh, grid, field, edges, i, lower, here, o);
     lower = here;
   });
