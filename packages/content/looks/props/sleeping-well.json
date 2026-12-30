@@ -20,5 +20,6 @@
       "use": "nightcap", "id": "cap", "on": null, "at": [0.02, 1.6, 0], "rot": [-6, 0, -4], "R": 0.2, "c": "b-12",
       "trim": "#fff6ea", "pom": 0.07, "bands": [[0.2, 0.3, "#f3dcb4"], [0.5, 0.6, "#f3dcb4"]]
     }
-  ]
+  ],
+  "detail": 1.5
 }

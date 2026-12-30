@@ -1,8 +1,9 @@
 /** Builds the indexed, immutable content that the engine works with. */
 
 import { BALANCE } from './balance.ts';
-import type { GameContent, LiveConfig, RawContent, Species } from './content-types.ts';
+import type { EventDef, GameContent, LiveConfig, OfferDef, RawContent, Species } from './content-types.ts';
 import { DEFAULT_LIVE } from './content-types.ts';
+import { isKnownGoal } from './objectives.ts';
 
 const index = <T extends { id: string }>(list: readonly T[], what: string): Map<string, T> => {
   const map = new Map<string, T>();
@@ -32,12 +33,47 @@ function completeLive(live: Partial<LiveConfig>): LiveConfig {
   };
 }
 
+// The operators make festivals and offers for the newest app, and an older one hears of them as well. It leaves out what it cannot show.
+
+/** A festival with the tasks that can be done here. Their presents may be unknown: they wait under their names, see Engine.grant(). */
+const doable = (event: EventDef): EventDef => ({
+  ...event,
+  quests: event.quests.filter(({ objective }) => isKnownGoal(objective)),
+});
+
+/** An offer with an unknown thing would have no picture, and the rules would say no to the child who wants it. */
+function knowsAllOf({ grants }: OfferDef, raw: RawContent): boolean {
+  const has = (list: ReadonlyArray<{ id: string }>, id: string): boolean => list.some((one) => one.id === id);
+  return grants.every((grant) => {
+    switch (grant.type) {
+      case 'item':
+        return has(raw.items, grant.id);
+      case 'cosmetic':
+        return has(raw.cosmetics, grant.id);
+      case 'creature':
+      case 'meet':
+      case 'seed':
+        return has(raw.species, grant.speciesId);
+      case 'buttons':
+      case 'thread':
+      case 'light':
+      case 'xp':
+      case 'pot':
+      case 'pass':
+        return true;
+      default:
+        // a kind of present that was invented later
+        return false;
+    }
+  });
+}
+
 export function createContent(raw: RawContent, changes: Partial<LiveConfig> = DEFAULT_LIVE): GameContent {
   const live = completeLive(changes);
   const offDuty = new Set(live.disabledSpecies);
   const allOffers = override(raw.offers, live.offers);
-  const offers = allOffers.filter((o) => !live.hiddenOffers.includes(o.id));
-  const allEvents = override(raw.events, live.events);
+  const offers = allOffers.filter((o) => !live.hiddenOffers.includes(o.id) && knowsAllOf(o, raw));
+  const allEvents = override(raw.events, live.events.map(doable));
   const events = allEvents.filter((e) => !live.disabledEvents.includes(e.id));
 
   const wildByRealm = new Map<string, Species[]>();

@@ -21,6 +21,7 @@ describe('what the server calls on the open line', () => {
       { t: 'notify', topic },
       {
         sync: () => void calls.push('sync'),
+        ask: () => void calls.push('ask'),
         refresh: session.store.getState().refresh,
         refreshApprovals: session.refreshApprovals,
         refreshLive: async () => void calls.push('live'),
@@ -72,6 +73,12 @@ describe('what the server calls on the open line', () => {
     expect(session.store.getState().approvals).toEqual([]);
   });
 
+  it('new rules from a grown-up reach every phone, also one with an app that is too old', async () => {
+    await call('safety');
+    expect(calls).toEqual(['ask']);
+    expect(family()).toEqual(['Fern']);
+  });
+
   it('looks only where something has changed', async () => {
     phone.server.requests.length = 0;
     await call('gift');
@@ -92,6 +99,7 @@ describe('what the server calls on the open line', () => {
       { t: 'ready', playerId: 'player-1' },
       {
         sync: () => void calls.push('sync'),
+        ask: () => void calls.push('ask'),
         refresh: async () => void calls.push('refresh'),
         refreshApprovals: async () => void calls.push('approvals'),
         refreshLive: async () => void calls.push('live'),

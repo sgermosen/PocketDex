@@ -531,6 +531,33 @@ describe('the family store', () => {
     expect(store.paid.size).toBe(0);
   });
 
+  it('hands in what was paid also from an app that is too old for everything else, once', async () => {
+    const { thread } = phone.player.wallet;
+    store.pay(ORDER.orderId);
+    phone.server.outdated = {};
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    expect(phone.store.sync).toBe('outdated');
+    await payments.settle();
+    await phone.time.pass(10 * 60_000);
+    expect(phone.server.count(confirm)).toBe(1);
+    expect(store.paid.size).toBe(0);
+    // what was bought waits in the account for the newer app
+    phone.server.outdated = null;
+    await phone.restart();
+    await phone.time.pass(1);
+    expect(phone.player.wallet.thread).toBe(thread + 100);
+    expect(phone.player.flags.onboarded).toBe(1);
+  });
+
+  it('sells nothing that this app could not show', async () => {
+    phone.server.outdated = {};
+    phone.game.ask();
+    await phone.time.pass(1);
+    await expect(payments.buy('keeper-pass-30', 'player-1', 'Buying')).rejects.toMatchObject({ code: 'outdated' });
+    expect([asked, store.sheets, phone.server.count('POST /v1/shop/orders')]).toEqual([[], 0, 0]);
+  });
+
   it('finishes what an earlier start of the app has left open, but not on the phone of a child', async () => {
     store.pay('order-7');
     grownUp = false;

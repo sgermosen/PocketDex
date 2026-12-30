@@ -3,7 +3,7 @@
  * each minute in front of the screen, and whether families still walk in their sixth week. Never about one of them.
  */
 import type { AdminMetrics, Command } from '@game/core';
-import { HOUR, MINUTE } from '@game/core';
+import { DAY, HOUR, MINUTE } from '@game/core';
 import { expect, it } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
 import { rollUpMetrics, rollUpOldDays } from '../../src/jobs/metrics.ts';
@@ -124,9 +124,10 @@ it('nothing is said about fewer than five families, neither for the month nor fo
     const enough = await numbers(world);
     expect(enough.charter).toEqual({
       ...unknown,
-      together: 10 / 11,
-      campfire: 6 / 11,
-      metersPerMinute: 7_000 / 125,
+      // ten and six of eleven. More digits would tell that there were eleven
+      together: 0.91,
+      campfire: 0.55,
+      metersPerMinute: 56,
     });
     expect(enough.days.find((d) => d.dayKey === yesterday)).toMatchObject({
       activeFamilies: 5,
@@ -318,6 +319,11 @@ it('children can be left out of all sums with one line', () =>
       helped: 15,
       weeks: { walked: 5, meters: 7_500 },
     });
+    // the way of a family is told when the day is over
+    world.clock.advance(DAY);
+    const perFamily = async (numbers: AdminNumbers) => (await numbers.of(1)).kilometresPerFamily;
+    expect(await perFamily(new AdminNumbers(base, live, ['adult']))).toBe(0.5);
+    expect(await perFamily(world.services.numbers)).toBe(1.5);
   }));
 
 it('a trade is no day of play, for neither of the two', () =>

@@ -96,6 +96,10 @@ export function dressedAs(current: AvatarLook, change: Partial<Record<keyof Avat
   return next as unknown as AvatarLook;
 }
 
+/** The look as far as this version can draw it. Somebody with a newer app may wear a colour that was mixed later. */
+export const drawable = (look: AvatarLook): AvatarLook =>
+  Object.entries(look).reduce((own, [part, value]) => dressedAs(own, { [part]: value }) ?? own, DEFAULT_AVATAR);
+
 /** Decoration that a globe scatters on its map. The model is looks/props/<id>.json. */
 export interface PropSpec {
   id: string;

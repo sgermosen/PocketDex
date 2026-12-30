@@ -108,7 +108,6 @@ export const pillow = definePart({
         depth: 0.05,
         bevel: 0.024,
         puff: [puff, puff * 0.8],
-        rings: 5,
         rot: [-90, 0, 0],
         c,
         paint,

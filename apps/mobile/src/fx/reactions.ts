@@ -134,7 +134,8 @@ export const REACTIONS: Table = {
   item: ({ id, qty }, s) =>
     qty > 0 ? { sound: 'reward', touch: 'light', fly: [{ icon: itemIcon(s, id), amount: qty, to: 'bag' }] } : null,
   cosmetic: () => ({ sound: 'reward', touch: 'light', fly: [{ icon: 'slot-outfit', amount: 1, to: 'keeper' }] }),
-  bought: () => ({ sound: 'reward', touch: 'success' }),
+  // a few buttons fall into the jar of the stall, and that is all
+  bought: () => ({ sound: 'buttons-in-jar', touch: 'light' }),
 
   // ---------------------------------------------------------------- growing
   'level.up': ({ level }, s) => ({
@@ -294,6 +295,8 @@ export function answerTo(events: readonly GameEvent[], scene: Scene): Answer {
   });
   const sounds = new Map<SoundId, number>();
   for (const { sound, volume = 1 } of all) if (sound) sounds.set(sound, Math.max(volume, sounds.get(sound) ?? 0));
+  // praise is for whoever has walked or understood something, never for spending: first line of docs/ENGAGEMENT.md
+  if (events.some(({ type }) => type === 'bought')) sounds.delete('reward');
   const touches = all.flatMap(({ touch }) => (touch ? [touch] : []));
   return {
     sounds: [...sounds]

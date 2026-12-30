@@ -115,6 +115,13 @@ export function DayChartCard({
   figure?: ReactNode;
   firstColumn: string;
 }) {
+  // On the first day of the game there is nothing to sum up, and nothing for a table.
+  if (!chart.places.length)
+    return (
+      <ChartCard title={title} {...(text ? { text } : {})}>
+        <DayChart {...chart} />
+      </ChartCard>
+    );
   return (
     <ChartCard
       title={title}

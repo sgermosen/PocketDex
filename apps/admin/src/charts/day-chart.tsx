@@ -82,7 +82,7 @@ export function DayChart({
     <div
       className="chart"
       ref={ref}
-      style={{ height }}
+      style={count ? { height } : undefined}
       onPointerMove={point}
       onPointerDown={point}
       onPointerLeave={() => setActive(null)}

@@ -70,6 +70,7 @@ describe('the numbers of two families, and of four who only talk', () => {
       days: [{ ...nothing, dayKey: first, trades: 0, revenueCents: 0 }],
       totals: { players: 0, families: 0, kilometres: 0, purified: 0, revenueCents: 0, daysLeftOut: 0 },
       playedTogetherShare: null,
+      kilometresPerFamily: null,
       charter: { together: null, campfire: null, metersPerMinute: null, metersPerMinuteBefore: null, weekSix: null },
       topSpecies: [],
       rarity: Object.fromEntries(RARITIES.map((rarity) => [rarity, 0])),
@@ -192,7 +193,7 @@ describe('the numbers of two families, and of four who only talk', () => {
     expect(after.topSpecies).toEqual(before.topSpecies);
     expect(after.rarity).toEqual(before.rarity);
     // who is not here any more goes out with nobody
-    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([1 / 6, 0]);
+    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([0.17, 0]);
   });
 });
 
@@ -218,21 +219,45 @@ it('say how many families go out together: big and small on the same day', () =>
     expect(await share(5)).toBe(1 / 5);
     await play(world, last, day(4), { meters: 10 });
     // Ana and Bo on the third day. Cleo and Dan both played, but not on the same day
-    expect(await share(5)).toBe(1 / 6);
+    expect(await share(5)).toBe(0.17);
     await play(world, cleo, day(5), { meters: 10 });
-    expect(await share(5)).toBe(2 / 6);
+    expect(await share(5)).toBe(0.33);
     // two children are not enough, and neither is a grown-up whose walk of yesterday ends
     evening(world, 9);
     await play(world, dan, day(9), { talks: 1 });
     await play(world, await world.kid(cleo), day(9), { talks: 1 });
     await play(world, cleo, day(9), { ended: 1 });
     // the last seven days are 3 to 9: Bo alone, and Cleo with Dan
-    expect(await share(9)).toBe(1 / 6);
+    expect(await share(9)).toBe(0.17);
     for (const who of [last, ...others]) await play(world, who, day(11), { meters: 10 });
-    expect(await share(11)).toBe(1 / 6);
+    expect(await share(11)).toBe(0.17);
     // now they are 6 to 12: Bo alone on one, two children on another
     expect(await share(12)).toBe(0);
     expect(await share(30)).toBeNull();
+  }));
+
+it('say how far a family walks in a week, all of its people and all of its days together', () =>
+  office(async (world) => {
+    const [ana, cleo, last, ...others] = (await parents(world, 6)) as [Phone, Phone, Phone, ...Phone[]];
+    const bo = await world.kid(ana);
+    const perFamily = async (n: number) => {
+      evening(world, n);
+      return (await world.services.numbers.of(1)).kilometresPerFamily;
+    };
+    await play(world, ana, day(1), { meters: 2_000 });
+    await play(world, bo, day(1), { meters: 1_000 });
+    await play(world, ana, day(4), { meters: 3_000 });
+    await play(world, cleo, day(5), { meters: 1_000 });
+    for (const who of others) await play(world, who, day(7), { meters: 1_000 });
+    // she has only opened the game, so she was not out
+    await play(world, last, day(6), { ended: 1 });
+    // ten kilometres of five families. The day that is still running does not count
+    await play(world, ana, day(8), { meters: 90_000 });
+    expect(await perFamily(8)).toBe(2);
+    // the first of the seven days is gone, and the long one is over
+    expect(await perFamily(9)).toBe(19.4);
+    // Ana and the three others: only four
+    expect(await perFamily(13)).toBeNull();
   }));
 
 it('say of fewer than five families how many they are and what was paid, and nothing about what they did', () =>

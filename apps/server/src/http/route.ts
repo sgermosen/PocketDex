@@ -130,7 +130,7 @@ export function createRouter(
     limiter.take(`all:session:${session.id}`, GENERAL.session);
     limiter.take(`all:family:${session.familyId}`, GENERAL.family);
     if (session.suspended && !whileSuspended) throw refuse('suspended');
-    if (!fromOldApps) await oldApps.refuse(request.headers[HEADERS.client], session.familyId);
+    if (!fromOldApps) await oldApps.refuse(request.headers[HEADERS.client], session);
     if (access === 'adult' && session.role !== ('adult' satisfies MemberRole)) throw parentOnly();
     return { session, requestHash };
   }

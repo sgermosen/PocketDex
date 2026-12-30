@@ -25,6 +25,8 @@ export class Phone {
   ahead = 0;
   /** What it adds to UTC, in minutes. */
   tz = 0;
+  /** Of the app. restart() with another one is what an update does. */
+  version = '1.0.0';
   clock: GameClock;
   game: Game;
   private ids = 0;
@@ -63,6 +65,7 @@ export class Phone {
       notBefore: (time, atLeast) => this.clock.notBefore(time, atLeast),
       aheadBy: () => this.clock.aheadBy(),
       id: () => `${this.name}-command-${++this.ids}`,
+      app: () => ({ platform: 'ios', version: this.version }),
       session: () => this.session,
       confirmed: () => this.confirmed,
       paused: () => {

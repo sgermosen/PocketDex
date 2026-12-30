@@ -18,6 +18,8 @@ export interface SavedGame {
   /** When the last thing happened that the server knows of. */
   after?: number;
   live: LiveConfig;
+  /** Version of the app that has written this down. A newer one asks for the whole player: the old one may have left somebody out. */
+  app?: string;
   /**
    * Somebody has signed in, but the player has not arrived yet (no network in that moment).
    * import = the progress of this phone moves into the account. load = the account has its own.
@@ -38,6 +40,7 @@ export function readSaved(value: unknown): SavedGame | null {
     queue: Array.isArray(saved.queue) ? saved.queue : [],
     ...(Number.isFinite(saved.after) ? { after: saved.after! } : {}),
     live: saved.live ?? DEFAULT_LIVE,
+    ...(typeof saved.app === 'string' ? { app: saved.app } : {}),
     ...(saved.joining === 'import' || saved.joining === 'load' ? { joining: saved.joining } : {}),
   };
 }

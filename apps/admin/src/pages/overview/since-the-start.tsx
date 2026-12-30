@@ -8,22 +8,22 @@ import { kilometres, moneyShort, number } from '../../lib/format.ts';
 import { RARITY_COLORS, speciesName, title } from '../../lib/names.ts';
 import { Card } from '../../ui/card.tsx';
 import { t } from './texts.ts';
-import { TooFew } from './too-few.tsx';
+import { TooFew, without } from './too-few.tsx';
 
 export const SinceTheStart = ({ data }: { data: AdminMetrics }) => (
   <div className="grid columns-2">
     <div className="top-species">
-      <TopSpecies list={data.topSpecies} />
+      <TopSpecies list={data.topSpecies} missing={data.totals.daysLeftOut} />
     </div>
     <div className="stack side-by-side">
-      <RarityCard rarity={data.rarity} />
+      <RarityCard rarity={data.rarity} missing={data.totals.daysLeftOut} />
       <Totals totals={data.totals} />
     </div>
   </div>
 );
 
-const TopSpecies = ({ list }: { list: AdminMetrics['topSpecies'] }) => (
-  <Card title={t.topTitle} text={t.topText}>
+const TopSpecies = ({ list, missing }: { list: AdminMetrics['topSpecies']; missing: number }) => (
+  <Card title={t.topTitle} text={list ? `${t.topText} ${without(missing)}` : t.topText}>
     {list === null && <TooFew />}
     {list?.length === 0 && <p className="muted">{t.topEmpty}</p>}
     {list !== null && list.length > 0 && (
@@ -40,13 +40,13 @@ const TopSpecies = ({ list }: { list: AdminMetrics['topSpecies'] }) => (
   </Card>
 );
 
-const RarityCard = ({ rarity }: { rarity: AdminMetrics['rarity'] }) =>
+const RarityCard = ({ rarity, missing }: { rarity: AdminMetrics['rarity']; missing: number }) =>
   rarity === null ? (
     <Card title={t.rarityTitle} text={t.rarityText}>
       <TooFew />
     </Card>
   ) : (
-    <ChartCard title={t.rarityTitle} text={t.rarityText}>
+    <ChartCard title={t.rarityTitle} text={`${t.rarityText} ${without(missing)}`}>
       <PartsBar
         label={t.rarityTitle}
         parts={RARITIES.map((r) => ({ label: title(r), value: rarity[r], color: RARITY_COLORS[r] }))}
@@ -66,9 +66,15 @@ const Totals = ({ totals }: { totals: AdminMetrics['totals'] }) => {
     [t.totalHelped, say(totals.purified, number)],
     [t.totalRevenue, moneyShort(totals.revenueCents)],
   ] as const;
+  const text = totals.kilometres === null ? '' : without(totals.daysLeftOut, t.totalsLeftOut);
   return (
     <section className="card totals">
-      <h2>{t.totals}</h2>
+      <div className="card-head">
+        <div className="grow">
+          <h2>{t.totals}</h2>
+          {text && <p>{text}</p>}
+        </div>
+      </div>
       <dl>
         {list.map(([name, value]) => (
           <div key={name}>

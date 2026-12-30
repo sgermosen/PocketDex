@@ -2,17 +2,19 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { content } from '@game/content';
-import type { SpeciesId, Vec2 } from '@game/core';
-import { ELEMENTS, effectOn, SEAL_PATHS } from '@game/core';
+import type { MoodId, SpeciesId, Vec2 } from '@game/core';
+import { ELEMENTS, effectOn, MINI_GAMES, miniGameFor, MOODS, SEAL_PATHS } from '@game/core';
 import type { CDPSession, Page } from '@playwright/test';
 import type {} from '../apps/mobile/src/debug/view.ts';
 import { EDGE } from '../apps/mobile/src/meet/edge.ts';
 import { filmClock } from './store/clock.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
+import { play } from './support/games.ts';
 import { root } from './support/ports.mjs';
 
-const STEP_MS = 50;
+const STEP_MS = 62.5;
+const LOOKS_MS = 125;
 const EVERY_MS = 250;
 const BEGINS = Date.parse('2026-05-30T13:00:00Z');
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -43,6 +45,8 @@ interface Look {
 async function look([ms, from, whole]: readonly [number, number, boolean]): Promise<Look> {
   const film = window.film!;
   if (ms) await film.step(ms);
+  // the browser says only then that an animation is over
+  if (whole) await film.drawn();
   const g = globalThis.__game!;
   const words: string[] = [];
   const parts: string[] = [];
@@ -209,7 +213,7 @@ class Film {
         this.#say(`${at} - ${one}${lived < 700 ? `   <<<<<< only ${lived} ms` : ''}`);
       }
     this.#before = seen;
-    await this.page.evaluate(() => window.film!.drawn());
+    if (Math.round(this.#at) % LOOKS_MS) return seen;
     const { data } = await this.#hand.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
     await this.#flashes(data, `${at} ${seen.screen} · ${seen.scene} ${seen.phase}`);
     if (Math.round(this.#at) % EVERY_MS === 0) await this.#shoot(seen, data);
@@ -242,12 +246,12 @@ class Film {
     this.#flash.push(...[a, b, c].map(({ data, note }) => ({ picture: data, note: `<b>FLASH</b> ${note}` })));
   }
   #flash: Array<{ picture: string; note: string }> = [];
-  async #shoot({ scene, phase, screen, parts }: Look, data: string): Promise<void> {
+  async #shoot({ scene, phase, screen, parts }: Look, data: string, name = ''): Promise<void> {
     const sounds = this.#sounds.filter((one) => !/^step/.test(one));
     this.#say(`${(this.#at / 1000).toFixed(2)} [] ${parts.filter((one) => !/^(hud|tab-)/.test(one)).join(' ')}`);
     this.#shown.push({
       picture: data,
-      note: `<b>${(this.#at / 1000).toFixed(2)}</b> ${screen} · ${scene} ${phase} · ${this.#moved.toFixed(1)}°<br>${sounds.length ? `♪ ${sounds.join(', ')}` : ''}`,
+      note: `<b>${name || (this.#at / 1000).toFixed(2)}</b> ${screen} · ${scene} ${phase} · ${this.#moved.toFixed(1)}°<br>${sounds.length ? `♪ ${sounds.join(', ')}` : ''}`,
     });
     this.#moved = 0;
     this.#sounds = [];
@@ -280,9 +284,14 @@ class Film {
     }
     for (let left = seconds * 1000; left > 0; left -= STEP_MS) await this.#step();
   }
-  cut(): void {
-    this.#rolling = false;
-    this.#words.clear();
+  /** One single picture with a name. */
+  async snap(name: string): Promise<void> {
+    const seen = await this.page.evaluate(look, [0, this.#heard, true] as const);
+    this.#heard += seen.heard.length;
+    this.#sounds.push(...seen.heard.filter((one) => one && !one.startsWith('(')));
+    const { data } = await this.#hand.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+    this.#say(`-- ${name}: ${seen.words.join(' | ')}`);
+    await this.#shoot(seen, data, name);
   }
 
   isThere(id: string): Promise<boolean> {
@@ -290,7 +299,7 @@ class Film {
   }
   /** Time passes until this is there. */
   async until(id: string, seconds = 20): Promise<void> {
-    for (let i = 0; i < seconds * 20 && !(await this.isThere(id)); i++) await this.#step();
+    for (let i = 0; i < (seconds * 1000) / STEP_MS && !(await this.isThere(id)); i++) await this.#step();
     expect(await this.isThere(id), `${id} should be there`).toBe(true);
   }
   async spot(id: string): Promise<Vec2> {
@@ -312,7 +321,7 @@ class Film {
     await this.fingers([]);
     await this.#step();
   }
-  /** Fingers along these ways, one point in every picture. */
+  /** Fingers along these ways, one point in every step. */
   async draw(ways: readonly (readonly Vec2[])[]): Promise<void> {
     const longest = Math.max(...ways.map((way) => way.length));
     for (let i = 0; i < longest; i++) {
@@ -390,7 +399,56 @@ const nobodyElse = (game: Game): Promise<void> =>
     g.stores.game.setState(({ player }) => ({ player: { ...player, claims: { ...player.claims, ...claims } } }));
   });
 
+/** The most common one with this feeling, whose model is on this machine. */
+const oneWith = (mood: MoodId): SpeciesId =>
+  content.species
+    .filter((one) => one.mood === mood && one.rarity === 'common' && existsSync(join(root, 'build/assets/creatures', `${one.id}.glb`)))
+    .sort((a, b) => Number(b.realm === 'cozy-hollow') - Number(a.realm === 'cozy-hollow'))[0]?.id ??
+  content.species.find((one) => one.mood === mood)!.id;
+
+/** A meeting that has come as far as the charms, and then its game with real hands. */
+const gameOf =
+  (mood: MoodId) =>
+  async (game: Game, film: Film, size: Shape): Promise<void> => {
+    const who = oneWith(mood);
+    const species = known(who);
+    console.log(`   ${mood}: ${who} plays ${MINI_GAMES[mood]}`);
+    await family(game, size);
+    await outside(game);
+    await game.do(
+      (g, [who, mood]) => {
+        g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(who) }, mode: 'steps' });
+        g.run({ type: 'purify.feeling', guess: mood });
+      },
+      [who, mood] as const,
+    );
+    await film.open('2026-05-30T15:05');
+    await film.until('charm-table');
+    await film.everybody(1);
+    await film.snap('charms');
+    const { charms } = (await game.state()).player.encounter!;
+    const soft = charms.find((one) => effectOn(one, species) === 'soft') ?? charms[0]!;
+    await film.tap(`charm-${soft}`);
+    await film.pass(0.4);
+    await film.snap('chosen');
+    await film.until('game-glass');
+    await film.snap('comes');
+    await film.pass(0.7);
+    await film.snap('begins');
+    const spec = miniGameFor(mood, 'classic', species.rarity);
+    for await (const moment of play(game, { spec })) await film.snap(moment);
+    await game.page.mouse.up();
+    await film.snap('is over');
+    await film.pass(0.6);
+    await film.snap('answer');
+    await film.pass(1.5);
+    await film.snap('later');
+    await film.pass(3);
+    await film.snap('next');
+  };
+
 const STORIES: Record<string, (game: Game, film: Film, size: Shape) => Promise<void>> = {
+  ...Object.fromEntries(MOODS.map((mood) => [`play-${mood}`, gameOf(mood)])),
   async door(game, film, size) {
     await family(game, size);
     await film.open('2026-05-30T15:05');

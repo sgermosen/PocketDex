@@ -10,7 +10,7 @@
  *   await meet(game, { plays: true });
  *   await untilSunset(game);
  *   await tellTheDay(game);
- *   await lookBack(memory, { friends: 2 });                               what is true at the end of every walk
+ *   await lookBack(game, memory, { friends: 2 });                         what is true at the end of every walk
  */
 import { content } from '@game/content';
 import type { AgeBand, CharmEffect, ElementId, PlayerState, Species, SpeciesId } from '@game/core';
@@ -333,6 +333,13 @@ export async function giveACharm(
   else await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
   return really;
 }
+/** Wick says what the charm did, from the first word to the last. Only then it is clear what comes next: one more charm, the ribbon, or a little walk. */
+export async function hearTheAnswer(game: Game, look: () => Promise<void> = async () => {}): Promise<void> {
+  const answer = part(game, /^answer-/);
+  await expect(answer).toBeVisible();
+  await look();
+  await expect(answer).toHaveCount(0, { timeout: 20_000 * PATIENCE });
+}
 /** They come one after the other, and whoever counts at once finds none. */
 async function charmsOn(game: Game): Promise<ElementId[]> {
   const look = async () =>
@@ -383,9 +390,7 @@ export async function meet(game: Game, how: How = {}): Promise<Met> {
     await look('soothe');
     const round = effects.length;
     effects.push(await giveACharm(game, who, { effect: charms[round] ?? charms.at(-1), plays: plays && round === 0 }));
-    await expect(part(game, /^answer-/)).toBeVisible();
-    await look('answer');
-    await expect(part(game, /^answer-/)).toHaveCount(0, { timeout: 20_000 * PATIENCE });
+    await hearTheAnswer(game, () => look('answer'));
   }
   const slipped = (await encounterOf(game)) === null;
   if (slipped) await expect(part(game, 'walk-way')).toBeVisible();
@@ -588,6 +593,8 @@ export async function lookBack(
     const { content: all, player } = g.stores.game.getState();
     return all.realmById.get(player.realm)!.theme.music;
   });
+  const silences = lives.flatMap(({ diary }) => diary.music).filter((theme) => theme === null);
+  expect(silences, 'the music only holds its breath for the great moment of a friend').toHaveLength(friends);
   for (const { diary } of lives) {
     expect(placesIn(diary.music), 'each place has its own music, in the order of the walk').toMatch(
       new RegExp(`^(main-theme )?(${globe} )?(campfire )?(${globe} )?$`),

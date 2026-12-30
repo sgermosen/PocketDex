@@ -23,12 +23,14 @@ import {
   migrate,
   newPlayer,
   withClockPutBack,
+  withoutStrangers,
 } from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
 import { createListeners } from '../../services/shared/listeners.ts';
 import { backoff } from '../../services/shared/timing.ts';
+import { foreign, isTooOld } from './age.ts';
 import { CommandQueue } from './queue.ts';
 import { hasAll, NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
 import { samePlayer } from './same.ts';
@@ -65,6 +67,8 @@ export function createGame(deps: GameDeps): Game {
   let refusedImport = false;
   /** The server has answered since the app came to the front and since the last failure: this phone knows the time. */
   let greeted = false;
+  /** The server needs a newer app than this one. Nothing is sent by itself any more, and everything waits here. */
+  let refusesUs = false;
   /** The clock was ahead when something was played that the server does not know yet. */
   let movedBack = false;
   let lastBeat = deps.now();
@@ -95,13 +99,18 @@ export function createGame(deps: GameDeps): Game {
         return RETRY.max;
       }
       if (error.code === 'suspended') deps.paused?.();
-      // nothing changes by itself: somebody has to sign in again
-      if (error.status === 401 || error.code === 'suspended') return null;
+      // nothing changes by itself: somebody has to sign in again, or to bring a newer app
+      if (error.status === 401 || error.code === 'suspended' || error.code === 'outdated') return null;
       return Math.max(backoff(failures++, RETRY.first, RETRY.max), (error.retryAfter ?? 0) * 1000);
     },
     deps.timers,
     deps.now,
   );
+
+  function send(ms: number): void {
+    // whoever only ever hears a no would pay for it with the battery
+    if (!refusesUs) sender.within(ms);
+  }
 
   /** One conversation with the server at a time: two answers about the same player must never overtake each other. */
   function exclusive<T>(job: () => Promise<T>): Promise<T> {
@@ -112,7 +121,9 @@ export function createGame(deps: GameDeps): Game {
 
   function everything(): SavedGame {
     const { player, content } = store.getState();
-    return { v: 1, owner, state: player, rev, queue: queue.plain(), after: queue.after, live: content.live };
+    const { live } = content;
+    const { version: app } = deps.app();
+    return { v: 1, owner, state: player, rev, queue: queue.plain(), after: queue.after, live, app };
   }
   async function write(): Promise<void> {
     if (store.getState().phase !== 'playing') return;
@@ -122,6 +133,7 @@ export function createGame(deps: GameDeps): Game {
 
   function syncState(): GameStore['sync'] {
     if (!deps.session()) return 'guest';
+    if (refusesUs || isTooOld(deps.app(), store.getState().content.live)) return 'outdated';
     if (!deps.net().online()) return 'offline';
     return queue.length || joining ? 'waiting' : 'synced';
   }
@@ -180,7 +192,7 @@ export function createGame(deps: GameDeps): Game {
     let next = result.state;
     if (owner !== GUEST) {
       next = queue.add({ id: deps.id(), at: now, tz, cmd }, player, next, content);
-      sender.within(quiet ? SOON.sendWalk : SOON.send);
+      send(quiet ? SOON.sendWalk : SOON.send);
     }
     keepTime(next);
     store.setState({ player: next, sync: syncState() });
@@ -229,6 +241,36 @@ export function createGame(deps: GameDeps): Game {
   async function refreshLive(): Promise<void> {
     const { live } = await deps.net().call('GET /v1/live');
     takeLive(live);
+    showSync();
+  }
+
+  /** The player as this app can show it. Rejects one that needs a newer app before anything here has changed. */
+  function readable(state: PlayerState): PlayerState {
+    const { content } = store.getState();
+    if (foreign(content, state)) throw new NetError('outdated', 'This player needs a newer app', 426, undefined, state);
+    return withoutStrangers(state, content);
+  }
+
+  /**
+   * The server needs a newer app. The game goes on as without a network, with what the answer has brought along for that. The first answer
+   * that is a yes again begins with the player as the server has it.
+   */
+  function goOnAlone({ seeds, safety }: NonNullable<NetError['alone']>): void {
+    refusesUs = true;
+    greeted = false;
+    rev = 0;
+    if (seeds) obey({ type: 'sys.seeds', seeds });
+    if (safety) obey({ type: 'safety.update', patch: safety });
+    showSync();
+    saver.within(SOON.save);
+  }
+  /** Something that was decided on the server already, so it does not wait in the queue. */
+  function obey(cmd: Command): void {
+    const { player, content } = store.getState();
+    if (owner !== deps.session()?.playerId) return;
+    const result = execute(player, cmd, { now: deps.now(), tz: deps.tz(), content, parent: true, confirmed: true });
+    // a newer server may mean something else by it, and then this phone stays with what it has
+    if (result.ok) store.setState({ player: result.state });
   }
 
   /** The server has sent the whole player. Commands that it does not know yet run again on top. */
@@ -236,6 +278,7 @@ export function createGame(deps: GameDeps): Game {
     const playerId = deps.session()?.playerId;
     // an order for another member of the family answers with that member
     if (!playerId || reply.state.id !== playerId) return;
+    const state = readable(reply.state);
     if (owner !== playerId) queue.clear();
     const content = takeLive(reply.live);
     const arrived = owner !== playerId;
@@ -243,7 +286,7 @@ export function createGame(deps: GameDeps): Game {
     rev = reply.rev;
     joining = undefined;
     shelf = null;
-    store.setState({ phase: 'playing', player: queue.replay(reply.state, content, who()) });
+    store.setState({ phase: 'playing', player: queue.replay(state, content, who()) });
     // it may be a new day since this player was seen last
     if (arrived) run({ type: 'tick', activeMs: 0 });
     showSync();
@@ -276,6 +319,10 @@ export function createGame(deps: GameDeps): Game {
     const comesBack = owner !== GUEST;
     const here = await onlyHere();
     if (mine !== epoch) return;
+    const load = async (): Promise<PlayerResponse> => {
+      const own = await net.call('GET /v1/player');
+      return { ...own, state: readable(own.state) };
+    };
     let reply: PlayerResponse;
     let left = false;
     if (joining === 'import' && here) {
@@ -283,13 +330,13 @@ export function createGame(deps: GameDeps): Game {
         .call('POST /v1/player/import', { body: { state: here().state } })
         .catch(async (error: unknown) => {
           if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
-          const own = await net.call('GET /v1/player');
+          const own = await load();
           // it may have moved in before, and only the answer got lost
           left = error.code !== 'alreadyImported' || !hasAll(own.state, store.getState().player);
           return own;
         });
     } else {
-      reply = await net.call('GET /v1/player');
+      reply = await load();
       // a guest has read that the account counts before signing in. Whoever had an account was only asked for the same address
       left = comesBack && here !== null && !hasAll(reply.state, store.getState().player);
     }
@@ -302,13 +349,23 @@ export function createGame(deps: GameDeps): Game {
 
   /** Sends what is waiting and takes over what the server says. Also useful with an empty queue: is there anything new? */
   async function talk(): Promise<void> {
+    const mine = epoch;
+    try {
+      await converse();
+    } catch (error) {
+      if (mine === epoch && error instanceof NetError && error.code === 'outdated') goOnAlone(error.alone ?? {});
+      throw error;
+    }
+  }
+  async function converse(): Promise<void> {
     const session = deps.session();
     if (!session) return;
     if (owner !== session.playerId) {
       await arrive();
       greeted = true;
+      refusesUs = false;
       failures = 0;
-      return;
+      return showSync();
     }
     if (queue.length) store.setState({ wentBack: null });
     let size: number = BALANCE.trust.batch;
@@ -339,10 +396,16 @@ export function createGame(deps: GameDeps): Game {
       }
       if (mine !== epoch) return;
       if (!greeted) {
+        // nothing is sent to a player whom this app cannot read
+        if (reply.state) readable(reply.state);
         greeted = true;
+        refusesUs = false;
         // this answer may contain something that was sent before and never confirmed: the next one is clear about it
         if (queue.length) {
-          if (reply.state) rev = 0;
+          if (reply.state) {
+            rev = 0;
+            queue.startOn(store.getState().player.realm, reply.state, deps.id);
+          }
           continue;
         }
       }
@@ -359,10 +422,11 @@ export function createGame(deps: GameDeps): Game {
   function settle(ids: string[], reply: SyncResponse): void {
     const { player: before, content } = store.getState();
     const { since = Number.POSITIVE_INFINITY } = queue;
+    // these have arrived, also when the player who comes back needs a newer app
     queue.settle(ids);
     rev = reply.rev;
     if (reply.state) {
-      const player = queue.replay(reply.state, content, who());
+      const player = queue.replay(readable(reply.state), content, who());
       // nobody whom the family has met just now disappears without a word
       const species = Object.values(before.creatures)
         .filter((one) => one.metAt >= since && !player.creatures[one.uid])
@@ -414,11 +478,12 @@ export function createGame(deps: GameDeps): Game {
     onServer: (call) =>
       exclusive(async () => {
         // the server has to know what was found a moment ago before somebody gives it away
-        if (queue.length || owner !== deps.session()?.playerId) await talk();
+        if (queue.length || refusesUs || owner !== deps.session()?.playerId) await talk();
         const reply = await call();
         const player = playerIn(reply);
-        if (player) take(player);
-        else await talk().catch(() => sender.within(RETRY.first));
+        // it is done, so nothing that comes now may look like a no. A player who needs a newer app waits on the server
+        if (player && !foreign(store.getState().content, player.state)) take(player);
+        else await talk().catch(() => send(RETRY.first));
         return reply;
       }),
     async forget() {
@@ -476,9 +541,10 @@ export function createGame(deps: GameDeps): Game {
       await keep();
       failures = 0;
       refusedImport = false;
+      refusesUs = false;
       showSync();
       await exclusive(() => talk()).catch((error: unknown) => {
-        sender.within(RETRY.first);
+        send(RETRY.first);
         throw error;
       });
       return { refused: refusedImport };
@@ -515,13 +581,20 @@ export function createGame(deps: GameDeps): Game {
       // some answers of the rules change with the clock alone: at seven the globe wakes up. So every screen asks again
       if (store.getState().player === player) store.setState({});
     },
-    refreshLive,
+    async refreshLive() {
+      await refreshLive();
+      // the operators may have put the limit back
+      if (refusesUs) sender.within(0);
+    },
     sendSoon(ms) {
-      if (deps.session()) sender.within(ms);
+      if (deps.session()) send(ms);
+    },
+    ask() {
+      if (deps.session()) sender.within(0);
     },
     async settle() {
       saver.within(0);
-      if (queue.length || joining) sender.within(0);
+      if (queue.length || joining) send(0);
       await Promise.all([saver.flush(), sender.flush()]);
       // the conversation may have changed something once more
       await saver.flush();
@@ -534,6 +607,7 @@ export function createGame(deps: GameDeps): Game {
   function restore(saved: SavedGame, content: GameContent): void {
     epoch++;
     ({ owner, rev, joining } = saved);
+    if (saved.app !== deps.app().version) rev = 0;
     queue = new CommandQueue(saved.queue, saved.after);
     shelf = null;
     begin(migrate(saved.state, content));

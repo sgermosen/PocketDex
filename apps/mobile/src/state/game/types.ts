@@ -1,4 +1,4 @@
-import type { MemberRole } from '@game/core';
+import type { AppClient, MemberRole } from '@game/core';
 import type { StoreApi } from 'zustand/vanilla';
 import type { LocalStorage, NetService } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
@@ -16,6 +16,8 @@ export interface GameDeps {
   aheadBy?(): Ahead;
   /** A new id for a command or a guest. */
   id(): string;
+  /** What this app calls itself. */
+  app(): AppClient;
   session(): { playerId: string; role: MemberRole } | null;
   /** The grown-up on this phone has confirmed the address of the account. */
   confirmed(): boolean;
@@ -50,8 +52,14 @@ export interface Game {
   /** Tells the rules how late it is, and every screen that asks them. playing = the time since the last call was spent in front of the screen. */
   beat(playing: boolean): void;
   refreshLive(): Promise<void>;
-  /** The network is back, the line said that something is new, or the app comes back. */
+  /** The line said that something is new. An app that is too old for our server stays silent. */
   sendSoon(ms: number): void;
+  /**
+   * Speaks to the server at once, also when it has said that this app is too old. Only for a reason, never by a clock: the app comes to the
+   * front, the network is back, or a grown-up has changed the rules. The answer brings those rules and the seeds of the coming days, and the
+   * operators may have put the limit back.
+   */
+  ask(): void;
   /** The app goes to the background: save and send everything. */
   settle(): Promise<void>;
   /** Tells the screens again whether everything is with the server. */

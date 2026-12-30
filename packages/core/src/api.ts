@@ -16,8 +16,11 @@ export interface ApiError {
   retryAfter?: number;
   /** What the content check found, when 'PUT /admin/api/live' is refused. Same shape as ContentProblem in @game/content. */
   problems?: Array<{ level: 'error' | 'warning'; where: string; message: string }>;
-  /** With 'outdated': the seeds of the coming days, so that somebody waits on the map of an old app as well. */
-  seeds?: Record<string, number>;
+  /**
+   * With 'outdated': what a phone needs to go on playing without us, for weeks perhaps. The seeds of the coming days, or nobody would wait on
+   * its map any more, and the rules of the grown-up, which count on every phone. Apps read this for as long as they exist: it only ever grows.
+   */
+  alone?: { seeds?: Record<string, number>; safety?: SafetySettings };
 }
 
 /** Values of ApiError.error that a client can react to. A refused game command carries its GameErrorCode instead. */
@@ -599,8 +602,8 @@ export interface AdminSession {
   needsPasswordChange?: boolean;
 }
 /**
- * Sums over everybody. Whatever is `null` would be about fewer than BALANCE.limits.smallGroup families: that says nothing
- * about the game, only something about people whom we know.
+ * Sums over everybody. How many they are and what was paid is always there. What they did is `null` when it would be about
+ * fewer than BALANCE.limits.smallGroup families: that says nothing about the game, only something about people whom we know.
  */
 export interface AdminMetrics {
   days: Array<{
@@ -608,22 +611,36 @@ export interface AdminMetrics {
     activePlayers: number;
     activeFamilies: number;
     newFamilies: number;
-    kilometres: number;
+    revenueCents: number;
+    kilometres: number | null;
     /** With the game in front, on an outing. More of them and the same metres is a bad day. */
     screenMinutes: number | null;
     /** Real outings (isRealOuting) that ended on this day, and how many of them at the campfire and begun by two. */
     ended: number | null;
     campfires: number | null;
     outingsTogether: number | null;
-    purified: number;
-    talks: number;
-    trades: number;
-    revenueCents: number;
+    purified: number | null;
+    talks: number | null;
+    trades: number | null;
   }>;
-  totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
+  /**
+   * Since the start. What was done, also in `topSpecies` and `rarity`, is added up without the days that are `null` above:
+   * otherwise whoever compares two evenings would know what the only family of that day did.
+   */
+  totals: {
+    players: number;
+    families: number;
+    revenueCents: number;
+    kilometres: number | null;
+    purified: number | null;
+    /** So many days are missing in it. */
+    daysLeftOut: number;
+  };
   /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
   playedTogetherShare: number | null;
-  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
+  /** What a family that was out walked in the last 7 full days, on average. */
+  kilometresPerFamily: number | null;
+  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1, in whole percents. */
   charter: {
     /** Outings that began with two thumbs. */
     together: number | null;
@@ -635,8 +652,8 @@ export interface AdminMetrics {
     /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
     weekSix: { share: number; families: number } | null;
   };
-  topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
-  rarity: Record<Rarity, number>;
+  topSpecies: Array<{ speciesId: SpeciesId; count: number }> | null;
+  rarity: Record<Rarity, number> | null;
 }
 /**
  * Why somebody is paused. It chooses the letter to the family: `danger` sends none, because it could harm somebody.

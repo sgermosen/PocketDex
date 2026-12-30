@@ -4,6 +4,7 @@
  */
 import { contentWith } from '@game/content';
 import type {
+  ApiError,
   GameErrorCode,
   LiveConfig,
   PlayerResponse,
@@ -18,6 +19,8 @@ import { NetError } from '../../src/contracts/services.ts';
 import { createListeners } from '../../src/services/shared/listeners.ts';
 
 type Outcome = SyncResponse['results'][number];
+/** What an app may ask that is too old for everything else. */
+const FROM_OLD_APPS: ReadonlySet<RouteId> = new Set(['GET /v1/live', 'GET /v1/me', 'POST /v1/shop/orders/:id/confirm']);
 interface Options {
   body?: unknown;
   params?: Record<string, string>;
@@ -40,6 +43,8 @@ export class PretendServer {
   onTheWay: () => void = () => undefined;
   /** The work is done, but the phone never hears about it. */
   loseReplies = 0;
+  /** The app of this phone is too old for the server, which says so and gives this along. null = it is fine. */
+  outdated: NonNullable<ApiError['alone']> | null = null;
   readonly routes: Partial<Record<RouteId, (options: Options) => unknown>> = {};
   private readonly known = new Map<string, Outcome>();
   private readonly changes = createListeners<[boolean]>();
@@ -96,6 +101,11 @@ export class PretendServer {
     const body: unknown = options.body === undefined ? undefined : JSON.parse(JSON.stringify(options.body));
     this.requests.push({ route, body });
     await this.before(route, body);
+    if (this.outdated && !FROM_OLD_APPS.has(route)) {
+      this.tellTime(this.clock());
+      const alone = JSON.parse(JSON.stringify(this.outdated)) as typeof this.outdated;
+      throw new NetError('outdated', 'This app is too old', 426, undefined, alone);
+    }
     const reply = this.work(route, { ...options, body });
     const written = this.clock();
     this.onTheWay();

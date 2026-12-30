@@ -1,12 +1,13 @@
 /** Families in which big and small were out on the same day. */
 import { percent } from '../../lib/format.ts';
 import { t } from './texts.ts';
+import { TooFew } from './too-few.tsx';
 
 export const Together = ({ share }: { share: number | null }) => (
   <section className="card together">
     <h2>{t.together}</h2>
     {share === null ? (
-      <p className="too-few">{t.tooFew}</p>
+      <TooFew />
     ) : (
       <>
         <p className="together-value">{percent(share)}</p>

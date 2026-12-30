@@ -2,6 +2,7 @@
 import { DAY, HOUR, MINUTE } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import {
+  averaged,
   bytes,
   date,
   dateTime,
@@ -32,6 +33,18 @@ describe('numbers', () => {
   it('have separators and at most two digits behind the point', () => {
     expect(number(1234567.8)).toBe('1,234,568');
     expect([1, 1.25, 1.255, 0.5].map(decimal)).toEqual(['1', '1.25', '1.26', '0.5']);
+  });
+
+  it('keep a digit while they are small averages, because "0 a day" would be nothing at all', () => {
+    expect([0, 0.13, 4, 4.29, 9.96, 43.2, 1_545.4].map(averaged)).toEqual([
+      '0',
+      '0.1',
+      '4',
+      '4.3',
+      '10',
+      '43',
+      '1,545',
+    ]);
   });
 
   it('are short on an axis only when they are long', () => {

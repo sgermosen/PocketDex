@@ -23,7 +23,9 @@ const MOVED_BY: Record<Objective['kind'], readonly GameEventType[]> = {
   match: ['match.result'],
   together: ['together'],
 };
-export const caresAbout = (o: Objective, e: GameEvent): boolean => MOVED_BY[o.kind].includes(e.type);
+/** false = a newer server or its operators have put it up for a later version: nobody can do it here, and there are no words for it. */
+export const isKnownGoal = (o: Objective): boolean => Object.hasOwn(MOVED_BY, o.kind);
+export const caresAbout = (o: Objective, e: GameEvent): boolean => isKnownGoal(o) && MOVED_BY[o.kind].includes(e.type);
 
 export const targetOf = (o: Objective): number => (o.kind === 'walk' ? o.meters : o.count);
 

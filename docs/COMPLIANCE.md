@@ -139,7 +139,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 |---|---|---|---|
 | 1 | Best interests of the child | [Charter](ENGAGEMENT.md): rest costs nothing, the biggest button is *Home* | - |
 | 2 | Risk assessment | See Art. 35 above | Owner |
-| 3 | Right for the age | Everybody counts as a child until an adult has proved the opposite. Three age groups | G1 |
+| 3 | Right for the age | Everybody counts as a child until an adult has proved the opposite. Four cards: 4 to 6, 7 to 9, 10 to 17 years, 18 or older | - |
 | 4 | Clear words | Eight sentences with pictures, read aloud | - |
 | 5 | No harmful use of data | Used for the game and for nothing else | - |
 | 6 | Keep your own rules | [Rules](legal/en/community-rules.md), answer times in the safety concept | - |
@@ -219,8 +219,8 @@ Numbers belong to the [App Review Guidelines](https://developer.apple.com/app-st
 | Rule | What it asks | Where we do it | Open |
 |---|---|---|---|
 | [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159) | Tick every age group that the app is made for | 6-8, 9-12 and all older groups. **Our first card says "4 to 6 years"**: tick "5 and under" too, or let the card start at 6 | Owner decides |
-| [Families](https://support.google.com/googleplay/android-developer/answer/9893335): mixed audience | A neutral question about age, before anything that is not for children | "Who is playing?", four equal cards. **A card is not a proof:** "Grown-up" alone must open nothing | G2 |
-| Families: **location** | Apps only for children may not ask for location. Google also writes "don't request device location for apps directed at children" | A child never sees the question. **Still our biggest risk in the review.** Way out: build with `LOCATION=off` | G2 |
+| [Families](https://support.google.com/googleplay/android-developer/answer/9893335): mixed audience | A neutral question about age, before anything that is not for children | "Who is playing?", four equal cards. **A card is not a proof:** "Grown-up" alone opens nothing | Built |
+| Families: **location** | Apps only for children may not ask for location. Google also writes "don't request device location for apps directed at children" | A child never sees the question. **Still our biggest risk in the review.** Way out: build with `LOCATION=off` | Owner decides |
 | [Precise location](https://support.google.com/googleplay/android-developer/answer/17033915), from 27 January 2027 | Explain why an approximate position is not enough | [Ready text](legal/STORE_FORMS.md#4-google-the-other-forms) | Owner |
 | [Health apps](https://support.google.com/googleplay/android-developer/answer/14738291) form | Every app answers | "Activity and fitness", because we count steps | Owner |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Declare what is stored | [STORE_FORMS, section 3](legal/STORE_FORMS.md#3-google-data-safety). **Metres per day are "Fitness info"** | Owner |

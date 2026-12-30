@@ -12,6 +12,8 @@ const cash = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRE
 const cashRound = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 });
 
 export const number = (value: number): string => whole.format(value);
+/** 0.1, 4.3 and 43. Without its digit a small average would read like nothing, or like the one before. */
+export const averaged = (value: number): string => (value < 10 ? oneDigit : whole).format(value);
 /** At most two digits behind the point: 1.25 */
 export const decimal = (value: number): string => twoDigits.format(value);
 /** 12.9K, 4.2M; small numbers stay as they are. */

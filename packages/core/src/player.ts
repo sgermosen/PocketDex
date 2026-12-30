@@ -4,10 +4,19 @@ import { BALANCE, KID_BANDS } from './balance.ts';
 import type { GameContent, RealmDef } from './content-types.ts';
 import type { AgeBand, ElementId, RealmId } from './ids.ts';
 import { AGE_BANDS, ELEMENTS } from './ids.ts';
-import { DEFAULT_AVATAR, dressedAs } from './look.ts';
+import { DEFAULT_AVATAR, drawable, dressedAs } from './look.ts';
 import { isNickname, nickname } from './nicknames.ts';
+import { isKnownGoal } from './objectives.ts';
 import { hash32 } from './rng.ts';
-import type { DayCounters, PlayerState, Profile, RealmProgress, SafetySettings, StageProgress } from './state.ts';
+import type {
+  DayCounters,
+  PlayerState,
+  Profile,
+  QuestState,
+  RealmProgress,
+  SafetySettings,
+  StageProgress,
+} from './state.ts';
 import { SCHEMA_VERSION } from './state.ts';
 import { DAY } from './time.ts';
 
@@ -257,11 +266,31 @@ export function migrate(state: PlayerState, content: GameContent): PlayerState {
   }
   if (!content.realmById.has(next.realm)) next.realm = first.id;
 
+  for (const pot of next.pots) if (pot.seed && !content.speciesById.has(pot.seed.speciesId)) pot.seed = null;
+  return withoutStrangers(next, content);
+}
+
+/**
+ * Leaves out whoever waits on the map, follows a trail, lies in the seed box or stands in front of the player and is not known here, tasks
+ * that nobody can do yet and colours that were mixed later: there are neither words nor pictures for them. An app that is older than the
+ * server does that with every answer. The server keeps them all.
+ */
+export function withoutStrangers(state: PlayerState, content: GameContent): PlayerState {
   const exists = (x: { speciesId: string }): boolean => content.speciesById.has(x.speciesId);
-  if (next.encounter && !exists(next.encounter)) next.encounter = null;
-  next.personal = next.personal.filter(exists);
-  next.trails = next.trails.filter(exists);
-  next.seedBox = next.seedBox.filter(exists);
-  for (const pot of next.pots) if (pot.seed && !exists(pot.seed)) pot.seed = null;
-  return next;
+  const doable = (board: QuestState[]): QuestState[] => board.filter(({ objective }) => isKnownGoal(objective));
+  const { encounter, quests, profile } = state;
+  return {
+    ...state,
+    profile: { ...profile, avatar: drawable(profile.avatar) },
+    encounter: encounter && exists(encounter) ? encounter : null,
+    personal: state.personal.filter(exists),
+    trails: state.trails.filter(exists),
+    seedBox: state.seedBox.filter(exists),
+    quests: {
+      ...quests,
+      walk: doable(quests.walk),
+      family: doable(quests.family),
+      events: Object.fromEntries(Object.entries(quests.events).map(([run, board]) => [run, doable(board)])),
+    },
+  };
 }

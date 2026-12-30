@@ -63,7 +63,7 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
   camera flies through the glass, the little world folds into the ground and the real streets come out of it. Calm eyes see mist that comes and goes instead.
 - **On our table** (round button with a table, only while the globe sleeps, not when the grown-ups have closed for today, and only on phones that can do it): the own globe stands as a small snow globe on the kitchen table or the carpet, with the real
   streets in it. A finger on the glass lets it snow for three seconds. No people, no creatures, no reward, no picture of it. While the camera is open only Wick and **Close the camera** are there; "back" closes the camera first.
-- **Sunset:** the sky turns orange, Wick: *"Time to walk home. The light comes with us."* → **To the campfire**.
+- **Sunset:** the sky turns orange, Wick: *"Time to walk home. The light comes with us."* → **To the campfire**. A smaller button gives *15 more minutes*, once in a walk, after a grown-up has agreed. In the quiet hours and after a full day it is not there.
 
 ## 5. `handshake` and `campfire`
 

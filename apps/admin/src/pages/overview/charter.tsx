@@ -7,6 +7,7 @@ import { Meter } from '../../charts/small.tsx';
 import { percent, plural } from '../../lib/format.ts';
 import { Icon } from '../../ui/icon.tsx';
 import { t } from './texts.ts';
+import { TooFew } from './too-few.tsx';
 
 /** From here on they are good: docs/MARKETING.md, section 11. */
 const GOOD = { together: 0.6, campfire: 0.7, weekSix: 0.5 } as const;
@@ -59,7 +60,7 @@ function Steer({
   return (
     <div>
       <h3>{name}</h3>
-      {value === null ? <p className="too-few">{t.tooFew}</p> : <p className="tile-value">{value}</p>}
+      {value === null ? <TooFew /> : <p className="tile-value">{value}</p>}
       {children}
       <p className="muted small">{text}</p>
     </div>

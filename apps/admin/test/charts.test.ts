@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { DayChartProps } from '../src/charts/day-chart.tsx';
 import { DayChart } from '../src/charts/day-chart.tsx';
 import { change, evenShares, groupsOf, labelledPlaces, niceTicks, sum } from '../src/charts/scale.ts';
-import type { Day } from '../src/pages/overview/numbers.ts';
+import type { Day, Reading } from '../src/pages/overview/numbers.ts';
 import { columnsOf, dayPlaces, figureOf, splitDays } from '../src/pages/overview/numbers.ts';
 
 describe('the axis', () => {
@@ -102,6 +102,9 @@ describe('the overview', () => {
       trades: 1,
       revenueCents: 499,
     }));
+  const players: Reading = (day) => day.activePlayers;
+  const walked: Reading = (day) => day.kilometres;
+  const revenue: Reading = (day) => day.revenueCents;
 
   it('leaves the running day out, because it is not over yet', () => {
     const all = daysWith(61);
@@ -117,32 +120,48 @@ describe('the overview', () => {
     expect(period.days).toHaveLength(30);
     expect(period.before).toEqual([]);
     expect(period.today).toBeUndefined();
-    expect(figureOf(period, 'kilometres', 'sum')).toMatchObject({ value: 3000, before: undefined, change: undefined });
+    expect(figureOf(period, revenue, 'sum')).toMatchObject({ value: 30 * 499, before: null, change: undefined });
   });
 
   it('adds up what happened and averages who was there', () => {
     const period = splitDays(daysWith(4), 2, 'z');
-    expect(figureOf(period, 'kilometres', 'sum')).toMatchObject({ value: 200, before: 200, change: 0 });
-    expect(figureOf(period, 'activePlayers', 'average')).toMatchObject({ value: 12.5, before: 10.5, values: [12, 13] });
+    expect(figureOf(period, revenue, 'sum')).toMatchObject({ value: 998, before: 998, change: 0 });
+    expect(figureOf(period, players, 'average')).toMatchObject({ value: 12.5, before: 10.5, values: [12, 13] });
+  });
+
+  it('a day that says nothing is no day without kilometres', () => {
+    const days = daysWith(6).map((day, i) => ({ ...day, kilometres: [10, null, 30, null, 50, null][i]! }));
+    expect(figureOf(splitDays(days, 3, 'z'), walked, 'average')).toEqual({
+      value: 50,
+      before: 20,
+      change: 1.5,
+      values: [50],
+    });
+    expect(figureOf(splitDays(days, 1, 'z'), walked, 'average')).toMatchObject({
+      value: null,
+      before: 50,
+      change: undefined,
+    });
+    expect(figureOf(splitDays(days, 2, days[5]!.dayKey), walked, 'average')).toMatchObject({ value: 50, before: 30 });
+    expect(figureOf(splitDays(days.slice(3), 1, days[5]!.dayKey), walked, 'average')).toMatchObject({ before: null });
   });
 
   it('works on the first day of the game', () => {
     const period = splitDays([], 30, '2026-01-01');
-    expect(figureOf(period, 'activePlayers', 'average')).toEqual({
-      value: 0,
-      before: undefined,
-      change: undefined,
-      values: [],
-    });
-    expect(columnsOf([], 'kilometres', () => '')).toEqual({ places: [], values: [], weekly: false });
+    const nothing = { value: 0, before: null, change: undefined, values: [] };
+    expect(figureOf(period, players, 'average')).toEqual(nothing);
+    expect(figureOf(period, walked, 'average')).toEqual(nothing);
+    expect(figureOf(period, revenue, 'sum')).toEqual(nothing);
+    expect(columnsOf([], walked, () => '')).toEqual({ places: [], values: [], weekly: false });
   });
 
-  it('draws whole weeks when there would be too many days', () => {
+  it('draws whole weeks when there would be too many days, each as high as a day of it', () => {
     const week = (from: string, to: string): string => `${from} to ${to}`;
-    expect(columnsOf(daysWith(45), 'kilometres', week)).toMatchObject({ weekly: false, places: { length: 45 } });
-    const weekly = columnsOf(daysWith(90), 'kilometres', week);
+    expect(columnsOf(daysWith(45), walked, week)).toMatchObject({ weekly: false, places: { length: 45 } });
+    const weekly = columnsOf(daysWith(90), players, week);
     expect(weekly.weekly).toBe(true);
-    expect(weekly.values).toEqual(Array(12).fill(700));
+    // 90 days are twelve weeks and six days: the first six are left out, and the seventh has 16 players
+    expect(weekly.values).toEqual(Array.from({ length: 12 }, (_, i) => 19 + 7 * i));
     expect(weekly.places.at(-1)).toEqual({ short: '25 Mar', long: '25 Mar to 31 Mar' });
     expect(dayPlaces(daysWith(1))).toEqual([{ short: '1 Jan', long: 'Thu 1 Jan' }]);
   });

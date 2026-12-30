@@ -1,17 +1,18 @@
 /**
- * The first row of the overview and the cards behind it: what is good, what is not there yet, and what nobody may say
- * because only a few families were out. More minutes on the screen are never praised (docs/ENGAGEMENT.md, E14).
+ * The overview: what is good, what is not there yet, and what nobody may say because only a few families were out. More
+ * minutes on the screen are never praised (docs/ENGAGEMENT.md, E14).
  */
 import type { AdminMetrics } from '@game/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DayTable } from '../src/charts/chart-card.tsx';
 import { DayChart } from '../src/charts/day-chart.tsx';
 import { Charter } from '../src/pages/overview/charter.tsx';
 import type { Day } from '../src/pages/overview/numbers.ts';
-import { average, columnsOf, splitDays } from '../src/pages/overview/numbers.ts';
+import { columnsOf, splitDays } from '../src/pages/overview/numbers.ts';
 import { OutingCards } from '../src/pages/overview/outings.tsx';
+import { Numbers } from '../src/pages/overview/overview.tsx';
 import { Together } from '../src/pages/overview/together.tsx';
 
 // a page that nobody looks at has no width, and then no chart is drawn
@@ -24,16 +25,52 @@ const words = (markup: string): string =>
     .replaceAll('&#x27;', "'");
 const count = (markup: string, part: string | RegExp): number => markup.split(part).length - 1;
 
+const charter: AdminMetrics['charter'] = {
+  together: 0.68,
+  campfire: 0.65,
+  metersPerMinute: 52.41,
+  metersPerMinuteBefore: 50.6,
+  weekSix: { share: 0.574, families: 1621 },
+};
+const noCharter: AdminMetrics['charter'] = {
+  together: null,
+  campfire: null,
+  metersPerMinute: null,
+  metersPerMinuteBefore: null,
+  weekSix: null,
+};
+/** The i-th day of 2027. */
+const day = (i: number, change: Partial<Day> = {}): Day => ({
+  dayKey: new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+  activePlayers: 20,
+  activeFamilies: 9,
+  newFamilies: 1,
+  revenueCents: 499,
+  kilometres: 40,
+  screenMinutes: 900,
+  ended: 20,
+  campfires: 14,
+  outingsTogether: 12,
+  purified: 40,
+  talks: 3,
+  trades: 1,
+  ...change,
+});
+/** What the server says about what was done on a day on which only a few families were out. */
+const unknown = {
+  kilometres: null,
+  screenMinutes: null,
+  ended: null,
+  campfires: null,
+  outingsTogether: null,
+  purified: null,
+  talks: null,
+  trades: null,
+};
+
 describe('what we steer by', () => {
-  const known: AdminMetrics['charter'] = {
-    together: 0.68,
-    campfire: 0.65,
-    metersPerMinute: 52.41,
-    metersPerMinuteBefore: 50.6,
-    weekSix: { share: 0.574, families: 1621 },
-  };
-  const row = (change: Partial<typeof known> = {}): string =>
-    renderToStaticMarkup(createElement(Charter, { charter: { ...known, ...change } }));
+  const row = (change: Partial<typeof charter> = {}): string =>
+    renderToStaticMarkup(createElement(Charter, { charter: { ...charter, ...change } }));
 
   it('says of each share from where on it is good, and whether it has got there', () => {
     const said = words(row());
@@ -61,13 +98,7 @@ describe('what we steer by', () => {
   });
 
   it('says that there are too few families, and why, instead of a number about one of them', () => {
-    const none = row({
-      together: null,
-      campfire: null,
-      metersPerMinute: null,
-      metersPerMinuteBefore: null,
-      weekSix: null,
-    });
+    const none = row(noCharter);
     expect(count(none, 'Too few families to say')).toBe(4);
     expect(none).not.toMatch(/\d%|role="img"|data-up|data-good/);
     expect(words(none)).toContain('A number needs at least 5 families.');
@@ -86,23 +117,6 @@ describe('what we steer by', () => {
 });
 
 describe('the outings of each day', () => {
-  const day = (i: number, change: Partial<Day> = {}): Day => ({
-    dayKey: new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
-    activePlayers: 20,
-    activeFamilies: 9,
-    newFamilies: 1,
-    kilometres: 40,
-    screenMinutes: 900,
-    ended: 20,
-    campfires: 14,
-    outingsTogether: 12,
-    purified: 40,
-    talks: 3,
-    trades: 1,
-    revenueCents: 499,
-    ...change,
-  });
-  const unknown = { screenMinutes: null, ended: null, campfires: null, outingsTogether: null };
   const cards = (days: Day[]): string[] => {
     const period = splitDays(days, days.length, 'z');
     return renderToStaticMarkup(createElement(OutingCards, { period })).split(/(?=<section)/);
@@ -126,34 +140,123 @@ describe('the outings of each day', () => {
   it('a day on which only a few families were out stays empty, and does not count as a quiet one', () => {
     const all = cards([day(0), day(1, unknown), day(2)]);
     expect(all).toHaveLength(3);
-    for (const card of all) expect(words(card)).toContain('Days with too few families are left out.');
+    for (const card of all) expect(words(card)).toContain('Without 1 day with too few families.');
     expect(words(all[0]!)).toContain('14 of 20 a day on average');
     expect(count(all[2]!, '<path class="chart-column"')).toBe(2);
-    expect(words(cards([day(0), day(1)])[0]!)).not.toContain('left out');
+    expect(words(cards([day(0), day(1)])[0]!)).not.toMatch(/too few|without/i);
   });
 
   it('nobody hears anything when it was like that all the time', () => {
     const all = cards([day(0, unknown), day(1, unknown)]);
-    for (const card of all) expect(words(card)).toContain('Too few families to say');
+    for (const card of all) expect(words(card)).toContain('Too few families on each day');
     expect(all.join()).not.toMatch(/<svg class="chart|chart-column|average/);
   });
 
   it('a week is what a day of it was like, and a day that nobody may talk about does not make it a quiet one', () => {
     const quiet = (i: number): boolean => i === 12 || i >= 56;
     const days = Array.from({ length: 63 }, (_, i) => day(i, quiet(i) ? unknown : { ended: i < 7 ? 30 : 20 }));
-    const ended = (group: readonly Day[]) => average(group, (d) => d.ended);
-    expect(columnsOf(days, ended, () => '')).toMatchObject({
-      weekly: true,
-      values: [30, 20, 20, 20, 20, 20, 20, 20, null],
-    });
+    const { weekly, values } = columnsOf(
+      days,
+      (d) => d.ended,
+      () => '',
+    );
+    expect(weekly).toBe(true);
+    expect(values).toEqual([30, 20, 20, 20, 20, 20, 20, 20, null]);
     const [card] = cards(days);
-    expect(words(card!)).toContain('Days with too few families are left out.');
+    expect(words(card!)).toContain('Without 8 days with too few families.');
     expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
   });
 
   it('days from before anybody counted are zeros', () => {
     const old = day(0, { screenMinutes: 0, ended: 0, campfires: 0, outingsTogether: 0 });
     expect(words(cards([old])[0]!)).toContain('0 of 0 a day on average');
+  });
+});
+
+describe('the whole page', () => {
+  /** Noon of the 31st day. */
+  beforeEach(() => void vi.useFakeTimers({ now: Date.UTC(2027, 0, 31, 12) }));
+  afterEach(() => void vi.useRealTimers());
+
+  const month = (change: Partial<Day> = {}): Day[] => Array.from({ length: 31 }, (_, i) => day(i, change));
+  const many: AdminMetrics = {
+    days: month(),
+    totals: { players: 40, families: 12, revenueCents: 15_469, kilometres: 1_240, purified: 1_240, daysLeftOut: 0 },
+    playedTogetherShare: 0.7,
+    kilometresPerFamily: 8.27,
+    charter,
+    topSpecies: [{ speciesId: 'soxolo', count: 31 }],
+    rarity: { common: 900, uncommon: 300, rare: 40, epic: 0, legendary: 0 },
+  };
+  const page = (data: AdminMetrics, length = 7): string =>
+    renderToStaticMarkup(createElement(Numbers, { data, length }));
+
+  it('says how far everybody walked on a day, and what is different from the days before', () => {
+    const days = month().map((d, i) => (i >= 23 && i < 30 ? { ...d, kilometres: 50 } : d));
+    const said = words(page({ ...many, days }));
+    expect(said).toContain('Walked a day 50 km 25% more from 40 km');
+    expect(said).toContain('New families 7 Like before (7)');
+    expect(said).toContain('Kilometres walked 8.3 km per family in the last 7 days. 50 km a day on average');
+    expect(said).toContain('Today so far 9 families 40 km 40 Brumigos helped $4.99');
+    expect(said).not.toMatch(/too few/i);
+  });
+
+  it('says how many days are missing in a number, with every number in which some are', () => {
+    const days = month().map((d, i) => (i === 25 || i === 28 ? { ...d, ...unknown, activeFamilies: 3 } : d));
+    const said = words(page({ ...many, days, totals: { ...many.totals, daysLeftOut: 1 } }));
+    // three cards about the outings, the way, who was helped, the talks and the trades. Not who is new, and not the money
+    expect(count(said, 'Without 2 days with too few families.')).toBe(7);
+    expect(said).toContain('New families 1 a day on average');
+    expect(said).toContain('Since the start, all globes and festivals. Without 1 day with too few families.');
+    expect(said).toContain('How the friendships so far are spread. Without 1 day with too few families.');
+    expect(said).toContain('Since the start Walked and helped: without 1 day with too few families.');
+  });
+
+  it('says of a few families how many they are and what was paid, and nothing about what they did', () => {
+    const quiet: AdminMetrics = {
+      days: month({ ...unknown, activeFamilies: 4, activePlayers: 7 }),
+      totals: { players: 9, families: 4, revenueCents: 15_469, kilometres: null, purified: null, daysLeftOut: 31 },
+      playedTogetherShare: null,
+      kilometresPerFamily: null,
+      charter: noCharter,
+      topSpecies: null,
+      rarity: null,
+    };
+    for (const length of [7, 90]) {
+      const markup = page(quiet, length);
+      const said = words(markup);
+      expect(said).toContain('Active families a day 4');
+      expect(said).toContain('Today so far 4 families too few to say what they did $4.99');
+      expect(said).toContain(
+        'Since the start Families 4 Players 9 Walked too few families Brumigos helped too few families',
+      );
+      // four numbers to steer by, the tile, played together, the creatures and how rare they are
+      expect(count(markup, 'Too few families to say')).toBe(8);
+      expect(count(markup, 'Too few families on each day')).toBe(7);
+      expect(said).not.toMatch(/\d km|null|NaN|undefined|Nobody has befriended/);
+    }
+  });
+
+  it('says how far a family walks in a week, also when never five of them were out on the same day', () => {
+    const few = { ...many, days: month({ ...unknown, activeFamilies: 3, activePlayers: 7 }) };
+    expect(words(page(few))).toContain(
+      'Kilometres walked 8.3 km per family in the last 7 days. Too few families on each day',
+    );
+  });
+
+  it('does not call it nothing when a family comes every few days', () => {
+    const days = month({ newFamilies: 0 }).map((d, i) => (i % 9 ? d : { ...d, newFamilies: 1 }));
+    expect(words(page({ ...many, days }, 30))).toContain('New families 0.1 a day on average');
+  });
+
+  it('opens on the first day, when no day is over yet', () => {
+    const none = { ...many, days: [day(30, { ...unknown, activeFamilies: 1, activePlayers: 2 })], charter: noCharter };
+    const said = words(page(none, 30));
+    expect(said).toContain('Walked a day 0 km Nothing earlier to compare with');
+    expect(said).toContain('Today so far 1 family too few to say what they did');
+    expect(count(said, 'The first whole day is not over yet.')).toBe(10);
+    // "0 of 0 a day on average" would only be in the way
+    expect(said).not.toContain('a day on average');
   });
 });
 

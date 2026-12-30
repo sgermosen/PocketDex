@@ -27,6 +27,7 @@ function hear(message: ServerMessage): void {
   quietly(
     hearNotice(message, {
       sync: () => game.sendSoon(0),
+      ask: () => game.ask(),
       refresh: () => useSession.getState().refresh(),
       refreshApprovals: session.refreshApprovals,
       refreshLive: game.refreshLive,
@@ -78,7 +79,7 @@ async function start(): Promise<void> {
     else services.realtime.close();
   }
   function news(): void {
-    game.sendSoon(0);
+    game.ask();
     quietly(figures.look());
     quietly(reminders.plan());
     if (signedIn()) {

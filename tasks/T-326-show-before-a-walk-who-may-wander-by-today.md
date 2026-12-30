@@ -31,7 +31,7 @@ nobody hopes for something that cannot come.
 2. `Around.tsx` on the quest board, below the quests: *Who may wander by*, three pairs of faces, below each pair the place in the words of the album (*close to the porch*, *in the meadow*, *at the edge*). A touch on a face opens its page (`species`)
 3. It asks for the hour of the phone when the board opens, and once more when it comes back into view. In the evening others stand there than at noon
 4. Texts in both languages, and one sentence for the reader aloud: names of those who are known, "somebody new" for the others
-5. The row in `docs/ENGAGEMENT.md` says *with a forecast on the quest board* again, and `docs/UX_BLUEPRINT.md` 9 gets one line
+5. The row in `docs/ENGAGEMENT.md` says *with a forecast on the quest board* again, and `docs/UX_BLUEPRINT.md` 10 (`quests`) gets one line
 
 ## Easy to get wrong
 - **May, never will.** No per cent, no stars, no word like "rare" or "only today": that would be a bait (rules E1 and E10). The forbidden words are in `packages/content/src/words.ts`

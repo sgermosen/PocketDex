@@ -63,6 +63,24 @@ describe('answers to what happens in the game', () => {
     expect([fly, sounds, notes]).toEqual([[], [], []]);
   });
 
+  it('what was bought goes to its place, and nobody is praised for it', () => {
+    const hat = content.cosmetics[0]!.id;
+    const paid = { type: 'wallet', currency: 'buttons', amount: -60, reason: 'shop' };
+    const things = [
+      { type: 'item', id: content.items[0]!.id, qty: 1 },
+      { type: 'cosmetic', id: hat },
+    ];
+    for (const thing of things) {
+      const bought = [paid, thing, { type: 'bought', offer: 'any', grants: [] }] as unknown as GameEvent[];
+      const { fly, sounds, touch, notes, fx } = answerTo(bought, scene('shop'));
+      expect(fly).toHaveLength(1);
+      expect(sounds.map(({ id }) => id)).toEqual(['buttons-in-jar']);
+      expect([touch, notes, fx]).toEqual(['light', [], null]);
+      // the same thing as a present is a reward
+      expect(answerTo([thing] as unknown as GameEvent[], scene('shop')).sounds.map(({ id }) => id)).toEqual(['reward']);
+    }
+  });
+
   it('never more than two sounds and one tick in the hand at once', () => {
     const events = [
       { type: 'level.up', level: 4 },

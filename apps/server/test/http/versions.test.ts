@@ -1,6 +1,6 @@
 /** An app that is too old for this server: what it hears, what it may do all the same, and that nothing gets lost on the way. */
 import { randomUUID } from 'node:crypto';
-import type { Command, LiveConfig } from '@game/core';
+import type { ApiError, Command, LiveConfig } from '@game/core';
 import { BALANCE, HEADERS } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, utcDay } from '../../src/lib/clock.ts';
@@ -30,6 +30,8 @@ async function family(platform: 'ios' | 'android' = 'ios'): Promise<Phone> {
 }
 const greet = (phone: Phone, headers: Record<string, string> = {}) =>
   phone.call('POST /v1/player/sync', { body: { rev: 0, commands: [] }, headers });
+/** What a refusal gives to a phone that goes on without us. */
+const aloneIn = ({ body }: { body: unknown }) => (body as { alone: Required<NonNullable<ApiError['alone']>> }).alone;
 
 describe('an app below the limit', () => {
   it('hears that it is too old, and gets the seeds of the coming days along', async () => {
@@ -40,7 +42,7 @@ describe('an app below the limit', () => {
     world.clock.advance(4 * 86_400_000);
     const answer = await greet(phone);
     expect(answer).toMatchObject(OUTDATED);
-    const { seeds } = answer.body as unknown as { seeds: Record<string, number> };
+    const { seeds } = aloneIn(answer);
     const today = utcDay(world.clock.now());
     expect(Object.keys(seeds)).toEqual(
       Array.from({ length: BALANCE.limits.seedDays }, (_, n) => addDays(today, n - 1)),
@@ -162,6 +164,17 @@ describe('an app below the limit', () => {
     expect((await kid.ok('GET /v1/player')).state.safety).toMatchObject({ trading: 'off', purchases: 'off' });
   });
 
+  it('brings the rules of a grown-up to the phone of a child, however old that one is', async () => {
+    const parent = await family();
+    const kid = await world.kid(parent);
+    await onlyFrom('2.0.0');
+    const rules = async () => aloneIn(await greet(kid, { [HEADERS.client]: 'ios/1.0.0' })).safety;
+    const before = await rules();
+    expect(before.radiusM).toBeGreaterThan(300);
+    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 300 } });
+    expect(await rules()).toEqual({ ...before, radiusM: 300 });
+  });
+
   it('gets no session that would be no help, and nobody has begun anything', async () => {
     const parent = await family();
     const { playerId } = await parent.ok('POST /v1/family/kids', { body: child() });
@@ -179,8 +192,8 @@ describe('an app below the limit', () => {
     expect(await login()).toMatchObject(OUTDATED);
     const pair = () => phone.call('POST /v1/auth/pair', { body: { code, deviceId } });
     expect(await pair()).toMatchObject(OUTDATED);
-    // without a session there is no family whose seeds they could be
-    expect((await pair()).body).not.toHaveProperty('seeds');
+    // without a session there is no family whose seeds and rules they could be
+    expect((await pair()).body).not.toHaveProperty('alone');
     expect(await count()).toEqual(before);
 
     // the code still works, and so does the password

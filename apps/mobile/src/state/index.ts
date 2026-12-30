@@ -43,6 +43,7 @@ const game = createGame({
   notBefore: (time, atLeast) => backstage.notBefore(time, atLeast),
   aheadBy: () => backstage.aheadBy(),
   id: () => toBase64Url(backstage.random(12)),
+  app: () => services.device,
   session: () => vault.current(),
   confirmed: () => vault.current()?.role === 'adult' && session.store.getState().emailVerified,
   // the pages say why nothing works any more, not only after the next start

@@ -3,6 +3,7 @@
  * (EXPO_PUBLIC_HARNESS=1), so that screens and tests never touch sensors, stores or the network directly.
  */
 import type {
+  ApiError,
   AttestDeviceRequest,
   ClientMessage,
   ConfirmOrderRequest,
@@ -173,11 +174,14 @@ export class NetError extends Error {
   readonly code: string;
   readonly status: number;
   readonly retryAfter: number | undefined;
-  constructor(code: string, message: string, status = 0, retryAfter?: number) {
+  /** With 'outdated': what this phone needs to go on playing without the server. */
+  readonly alone: ApiError['alone'];
+  constructor(code: string, message: string, status = 0, retryAfter?: number, alone?: ApiError['alone']) {
     super(message);
     this.code = code;
     this.status = status;
     this.retryAfter = retryAfter;
+    this.alone = alone;
   }
 }
 /** Routes whose answers have a name (`etag`) on our server. */

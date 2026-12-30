@@ -25,6 +25,7 @@ export const t = {
   hideJobs: 'Hide jobs',
 
   today: 'Today so far',
+  fewToday: 'too few to say what they did',
   more: 'more',
   less: 'less',
   from: (before: string): string => `from ${before}`,
@@ -53,7 +54,7 @@ export const t = {
 
   activeFamilies: 'Active families a day',
   newFamilies: 'New families',
-  kilometres: 'Walked',
+  kilometres: 'Walked a day',
   revenue: 'Revenue',
 
   together: 'Played together',
@@ -71,13 +72,15 @@ export const t = {
   minutesTitle: 'Minutes on the screen',
   minutesText: 'Good only when the way grows as well.',
   fewThatDay: 'too few families',
-  fewDays: 'Days with too few families are left out.',
+  fewEachDay: 'Too few families on each day',
+  leftOut: (days: string): string => `Without ${days} with too few families.`,
 
   activeTitle: 'Active every day',
   activeText: 'Everybody who took at least one step in the game.',
   players: 'Players',
   families: 'Families',
   walkedTitle: 'Kilometres walked',
+  perFamily: (way: string): string => `${way} per family in the last 7 days.`,
   newTitle: 'New families',
   revenueTitle: 'Revenue',
   helpedTitle: 'Brumigos helped',
@@ -86,8 +89,7 @@ export const t = {
   each: 'a day on average',
   day: 'Day',
   week: 'Week',
-  weekOf: (from: string, to: string): string => `${from} to ${to}`,
-  weekEach: (from: string, to: string): string =>
+  weekOf: (from: string, to: string): string =>
     // in a narrow table the line may only break between the two dates
     `${from.replace(' ', '\u00a0')} to ${to.replace(' ', '\u00a0')}, a\u00a0day`,
 
@@ -103,5 +105,6 @@ export const t = {
   totalKilometres: 'Walked',
   totalHelped: 'Brumigos helped',
   totalRevenue: 'Revenue',
+  totalsLeftOut: (days: string): string => `Walked and helped: without ${days} with too few families.`,
   helpedToday: 'Brumigos helped',
 } as const;

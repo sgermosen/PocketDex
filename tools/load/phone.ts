@@ -83,6 +83,8 @@ export class Phone {
       id: () => `load-${run}-${++this.ids}`,
       session: () => ({ playerId, role }),
       confirmed: () => role === 'adult',
+      // a test build is never too old for a server
+      app: () => ({ platform: 'android', version: '0.0.0' }),
       timers,
     });
   }
@@ -103,6 +105,7 @@ export class Phone {
       quietly(
         hearNotice(message, {
           sync: () => this.game.sendSoon(0),
+          ask: this.game.ask,
           refresh: async () => void (await net.call('GET /v1/me')),
           refreshApprovals: async () =>
             void (this.deps.role === 'adult' ? await net.call('GET /v1/approvals') : undefined),

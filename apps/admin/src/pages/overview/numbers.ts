@@ -4,10 +4,7 @@ import { change, groupsOf, sum } from '../../charts/scale.ts';
 import { dayOfShort, dayOfWeek } from '../../lib/format.ts';
 
 export type Day = AdminMetrics['days'][number];
-/** `null` on a day on which only a few families were out. */
-type GuardedNumber = 'screenMinutes' | 'ended' | 'campfires' | 'outingsTogether';
-export type DayNumber = Exclude<keyof Day, 'dayKey' | GuardedNumber>;
-/** What a chart takes from a day. */
+/** Takes a number from a day. `null`: only a few families were out, so the server does not say what they did. */
 export type Reading = (day: Day) => number | null;
 
 export interface Period {
@@ -26,26 +23,33 @@ export function splitDays(all: readonly Day[], length: number, todayKey: string)
   return { days, before: before.length === length ? before : [], today: all.find((d) => d.dayKey === todayKey) };
 }
 
+const known = (days: readonly Day[], read: Reading): number[] => days.map(read).filter((value) => value !== null);
+
+/** Per day, over all those that say something. `null` when none of them does. */
+export function average(days: readonly Day[], read: Reading): number | null {
+  const values = known(days, read);
+  if (values.length) return sum(values) / values.length;
+  return days.length ? null : 0;
+}
+
 export interface Figure {
-  /** Sum of the period, or the daily average for numbers of people, who come again. */
-  value: number;
-  /** The same for the period before. Undefined when there are not enough days. */
-  before: number | undefined;
+  value: number | null;
+  /** The same for the period before. `null` as well when there are not enough days. */
+  before: number | null;
   change: number | undefined;
   values: number[];
 }
 
-export function figureOf(period: Period, key: DayNumber, how: 'sum' | 'average'): Figure {
-  const values = period.days.map((d) => d[key]);
-  const old = period.before.map((d) => d[key]);
-  const of = (list: readonly number[]): number => (list.length ? sum(list) / (how === 'sum' ? 1 : list.length) : 0);
-  return { value: of(values), before: old.length ? of(old) : undefined, change: change(of(values), of(old)), values };
-}
-
-/** For a day, over all those about which something may be said. */
-export function average(days: readonly Day[], read: Reading): number | null {
-  const known = days.map(read).filter((value) => value !== null);
-  return known.length ? sum(known) / known.length : null;
+/** `sum` only for what every day says: with a day missing in it, it would be wrong. */
+export function figureOf({ days, before }: Period, read: Reading, how: 'sum' | 'average'): Figure {
+  const of = (list: readonly Day[]): number | null => (how === 'sum' ? sum(known(list, read)) : average(list, read));
+  const [now, old] = [of(days), before.length ? of(before) : null];
+  return {
+    value: now,
+    before: old,
+    change: now === null || old === null ? undefined : change(now, old),
+    values: known(days, read),
+  };
 }
 
 export interface Place {
@@ -56,11 +60,13 @@ export interface Place {
 export const dayPlaces = (days: readonly Day[]): Place[] =>
   days.map((d) => ({ short: dayOfShort(d.dayKey), long: dayOfWeek(d.dayKey) }));
 
-/** Columns for single days, or for whole weeks when there would be too many of them. */
+/**
+ * A column for each day, or for each week when there would be too many of them. The one of a week is as high as a day of it was
+ * on average: as a sum it would look like a quiet week when some of its days say nothing.
+ */
 export function columnsOf(
   days: readonly Day[],
-  /** What adds up, or what else to make of the days of one column. */
-  read: DayNumber | ((days: readonly Day[]) => number | null),
+  read: Reading,
   weekText: (from: string, to: string) => string,
 ): { places: Place[]; values: Array<number | null>; weekly: boolean } {
   const weekly = days.length > 45;
@@ -71,7 +77,7 @@ export function columnsOf(
   };
   return {
     places: weekly ? groups.map(placeOf) : dayPlaces(days),
-    values: groups.map(typeof read === 'string' ? (group) => sum(group.map((d) => d[read])) : read),
+    values: groups.map((group) => average(group, read)),
     weekly,
   };
 }

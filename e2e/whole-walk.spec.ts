@@ -15,6 +15,7 @@ import {
   everythingInReach,
   everythingIsTold,
   giveACharm,
+  hearTheAnswer,
   hearTheStory,
   lookBack,
   meet,
@@ -185,12 +186,16 @@ test('the phone is closed all the time', async ({ game }) => {
   await expect(part(game, 'answer-soft')).toBeVisible();
   await close('while Wick was telling what it did');
   await game.at('encounter');
-  while ((await encounterOf(game))?.phase === 'soothe') await giveACharm(game, who);
+  while ((await encounterOf(game))?.phase === 'soothe') {
+    await giveACharm(game, who);
+    await hearTheAnswer(game);
+  }
   await expect(part(game, 'ribbon-glass')).toBeVisible();
   await close('in front of the ribbon');
   await game.at('encounter');
   await tieTheRibbon(game, who);
-  await expect.poll(() => encounterOf(game)).toBeNull();
+  // the Mist has burst, and nobody has read its name yet
+  await expect.poll(() => game.do((g) => g.diary().sounds)).toContain('true-colours');
   await close('in the best second of the game');
   await game.at('globe');
   const { album, light } = await playerOf(game);
@@ -208,5 +213,6 @@ test('the phone is closed all the time', async ({ game }) => {
   const { outing, trail } = await playerOf(game);
   expect(outing).toBeNull();
   expect(trail.outings, 'one walk has one campfire').toBe(1);
-  await lookBack(game, memory, { friends: 1, pages: 1 });
+  // the second one has its page in the album, but the phone was closed before it could be told
+  await lookBack(game, memory, { friends: 2, pages: 1 });
 });

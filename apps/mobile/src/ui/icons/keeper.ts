@@ -1,6 +1,6 @@
 /** Drawn head of a keeper for medallions, member lists and lobbies: skin, hair, aid and favourite colour as chosen. */
 import type { AvatarLook } from '@game/core';
-import { HAIR_COLORS, SKIN_TONES } from '@game/core';
+import { drawable, HAIR_COLORS, SKIN_TONES } from '@game/core';
 import { mix } from '../theme/colour-math.ts';
 import type { Drawing, Tone } from './draw.ts';
 import { blob, box, fill, oval, scallop, solid, stroke, T, tone, twin } from './draw.ts';
@@ -226,7 +226,9 @@ const aidOf = (aid: AvatarLook['aid'], own: Tone): Drawing => {
   }
 };
 
-export function keeperDrawing(look: AvatarLook): Drawing {
+export function keeperDrawing(person: AvatarLook): Drawing {
+  // friends and family may have a newer app than this phone
+  const look = drawable(person);
   const skin = tone(SKIN_TONES[look.skin]);
   const hair = hairOf(look.hair, tone(HAIR_COLORS[look.hairColor]), tone(look.color));
   const own = tone(look.color);

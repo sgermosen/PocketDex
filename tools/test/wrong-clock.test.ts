@@ -101,6 +101,7 @@ class Tablet {
       id: () => `${this.name}-${++this.ids}`,
       session: () => ({ playerId: this.account.id, role: 'adult' }),
       confirmed: () => false,
+      app: () => ({ platform: 'android', version: '1.0.0' }),
       timers: this.time,
     });
     await this.game.open('en');

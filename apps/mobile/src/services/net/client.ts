@@ -258,5 +258,6 @@ function readProblem(reply: Response, text: string): NetError {
   const header = Number(reply.headers.get('retry-after'));
   const wait = problem?.retryAfter ?? (Number.isFinite(header) && header > 0 ? header : undefined);
   const code = typeof problem?.error === 'string' ? problem.error : `http${reply.status}`;
-  return new NetError(code, problem?.message ?? `The server answered ${reply.status}`, reply.status, wait);
+  const message = problem?.message ?? `The server answered ${reply.status}`;
+  return new NetError(code, message, reply.status, wait, problem?.alone);
 }

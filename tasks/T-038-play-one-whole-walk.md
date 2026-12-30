@@ -76,6 +76,22 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - *"... moves into your garden"* (`ui/shell/Toasts.tsx`) covers the bookmarks of the album for a few seconds, if somebody opens it right after a friend has come along
 - The tab *Friends* was cut on the smallest phone in English. T-046 made the letters of tabs shrink (`ui/text/shrink.ts`): see whether every row of tabs uses it
 - In the game *statue* the clock of the phone is white on the pale Mist, so nobody can read it (`game-statue`, real Android app, 14:40 UTC on 30 December). `SystemBar` in `App.tsx` asks how light the picture of the engine is, and this Mist is painted by the game (`games/toys/Statue.tsx`) and covers everything. The game could say so as long as the Mist is thick, beside `settle` in `stage/look/upper-edge.ts`
+- **A hello that was refused holds the panel for the rest of the walk** (2026-12-29-a, 17:05 UTC, the fresh eyes of T-181; whoever has `GlobeScreen.tsx` and `around.ts` open). A family has had its six new faces on the sofa, and somebody whom it called with a Cloud Ride is still waiting. *Say hello* answers
+  "That is plenty for the sofa today", and that is right. Then the rain stops and they go out: the large button still greets that one and says no, also when somebody else stands one metre away. Played with real steps, 20 m every five seconds: 18 of 18 hellos on two walks. Only a touch on another shape of the map helps, and no
+  small child finds that out. `hello` remembers whom it has asked (`setChosen`) and forgets it only when that one is gone, and a visitor never goes. With these lines, tried in an exported app, whoever stands closest is greeted again (the visitor of the same walk had the word only while it was the closest one itself):
+
+  ```tsx
+  // GlobeScreen.tsx, below `visitor`
+  /** Enough new faces for the sofa today: the visitor waits until tomorrow, and on the way it is the turn of the others. */
+  const full = useGame(
+    ({ wouldRefuse }) =>
+      !!visitor && wouldRefuse({ type: 'purify.start', from: { kind: 'personal', id: visitor }, mode }) === 'strollCap',
+  );
+  // `said` is { no: GameErrorCode; to: string } | { found: Grant[] } | null, `hello` and `open` add `to: item.key`, and its timer ends with
+  if ('to' in said) setChosen((now) => (now === said.to ? null : now));
+  // aroundOf({ near, wells, pos }, chosen, !full), and in around.ts: visitorFirst ? visitorOf(seen, pos) : null
+  ```
+- Whoever is invited in the bag has a name and all its colours (`features/bag/Guests.tsx`). A second later it is a frosted *Somebody* among other frosted ones on the globe. A child of five looks for the one that it has just picked. Decide it together with whoever comes back from its trail
 
 ## Where it stands
 **Not begun yet** (30 December, 05:15 UTC): it waits for the last fresh eyes on T-030, T-033, T-034, T-036 and T-028, because two people must not change these screens at the same time.
@@ -89,15 +105,20 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 6. **the bad day**, after 1 to 4: no network, no permission, 4 % battery, the phone locked for twenty minutes in a meeting, a call, the app killed while something is given, the clock a day ahead or an hour back, quiet hours in the middle of a walk, a full memory, no 3D engine, no models, two fingers on two buttons, turning back at every single
    point. The last one says `done`
 
-**charter** (30 December, begun 16:02 UTC). Three things that were wrong are repaired, each with a test:
+**charter** (30 December, begun 16:02 UTC). Four things that were wrong are repaired, each with a test:
 - *The clock of the phone on painted Mist and in the painted evening* (*Seen from outside*, point 5): the edge asked only the 3D picture how light it is. Now whatever lies on top says so, too: `useOverTheEdge` in `stage/look/upper-edge.ts`, used by the statue,
-  the night lights and the painted meeting. *Decided:* the dark veil of *Too fast* and the glow of the sunset do not tell, because dark letters stay readable there (calculated: about 5 to 1). Tests: `test/stage/upper-edge.test.ts`, `e2e/games.spec.ts` "the clock of the phone..."
+  the night lights and the painted meeting. Seen in the real Android app (`.shots/phone/game-statue.png`, `game-night-lights.png`): dark on the pale Mist, white in the evening. *Decided:* the dark veil of *Too fast* and the glow of the sunset do not tell, because
+  dark letters stay readable there (calculated: about 5 to 1). Tests: `test/stage/upper-edge.test.ts`, `e2e/games.spec.ts` "the clock of the phone..."
 - *Whoever denies the live map had to ask again, and only that.* Now the large button is **Count steps**, because steps need no place (`globe/Trouble.tsx`, `e2e/globe.spec.ts` "whoever keeps their place to themselves...")
 - *The sleeping globe on the smallest phone* (point 1): Wick needed six lines, and the globe had no room left. Shorter in both languages (`home.asleep.hello`; T-114 knows it), and a test measures the room (`e2e/globe.spec.ts` "on the smallest phone Wick is brief...")
+- *The real Android app died once* on the way from one scene to the next, while I was looking at the first point. Found, repaired and written down in **T-325**: two lights in one second. The proof in the real app is on its way
 
-*Documents:* `UX_BLUEPRINT.md` (map of the screens, welcome, globe, handshake, meeting, troubles) and `GAME_DESIGN.md` (sections 4, 5 and 15) say what the game does. Still to do: `SAFETY_CONCEPT.md` (2 and 6), `COMPLIANCE.md` (4.1, 4.2), `ENGAGEMENT.md`.
-*On its way:* three scratch tests on GitHub (`e2e/zz-charter-*.spec.ts`, answer: `npm run look -- --answer web-try-charter-claims-myabzzz2`) play every line of the charter and the points 2, 3 and 4 of *Seen from outside*; the real Android app shows the three little games
-(`npm run look -- --answer phone-myacb6h5`). **Very next step:** correct the safety concept, then judge each line of the charter with what these runs say, and delete the scratch tests.
+*Documents:* `UX_BLUEPRINT.md` (map of the screens, welcome, globe, handshake, meeting, troubles), `GAME_DESIGN.md` (4, 5, 15), `SAFETY_CONCEPT.md` (2 and 6: every sentence with its place in the game, and `tools/test/safety-words.test.ts` compares both languages word by word) and
+`COMPLIANCE.md` (2, 4.1, 4.2, 5.1, G6) say what the game does. *Decided:* COMPLIANCE says "Built" and "-" where section 8 said *Done* already, G6 included: both places where somebody agrees open their texts, seen in `e2e/account.spec.ts` and `Consent.tsx`.
+*Found in the charter:* "with a forecast" is not true, no screen uses `forecast()`. The sentence will say what is there (the clues of the album), and **T-326** brings the forecast.
+*Also:* `tools/test/charter.test.ts` E13 was red, because `state/game/queue.ts` now looks at the command `purify.start`. The test tells "looks at" from "gives" now, and stays red for every second way into a meeting.
+*On its way:* three scratch tests on GitHub (`e2e/zz-charter-*.spec.ts`, answer: `npm run look -- --answer web-try-charter-claims-myabzzz2`) play every line of the charter and the points 2, 3 and 4 of *Seen from outside*; the real Android app shows twelve scenes
+(`npm run look -- --answer phone-myaczxbs`). **Very next step:** judge each line of `ENGAGEMENT.md` with what the first run says, correct it there, then delete the scratch tests.
 
 **family** (30 December, begun 16:10 UTC). `e2e/support/leaks.ts` reads every address, header, body, word on the live line and line in the log as a stranger in the middle would, and names whatever is a place: the names of the task and their relatives, the numbers of the globe
 (cut, rounded, without a point), positions and directions inside of it, its salt, its code, its square, the names of its streets, also when they are packed into each other. It does not ask our own two gates, because they are what it looks after.
