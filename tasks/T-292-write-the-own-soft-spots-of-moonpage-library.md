@@ -55,7 +55,7 @@ The last column is what is allowed: the two that the element needs anyway, its g
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
 ## Where it stands
-**Written** (2026-12-30-a, 11:20 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: cozy and splash 5 each; frost, tune and sweet 4 each; bloom, breeze, dream, shine and play 3 each; pebble 2; zap 1. No family has a charm twice.
+**Written** (2026-12-30-a, 11:16 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: cozy and splash 5 each; frost, tune and sweet 4 each; bloom, breeze, dream, shine and play 3 each; pebble 2; zap 1. No family has a charm twice.
 Ribbons of the seven later forms: Pageturnip `spiral` (it grows round and round), Shineanigan `moon` (an eye that is shut), Somebodear `circle` (the wheel of the bus), Whatiffin `triangle` (a wing), Idunnocorn `wave` (shoulders that shrug), Vocabulorry `zigzag` (the tour of a delivery), Elephands `spiral` (the trunk).
 
 **What the editor looks at first:**

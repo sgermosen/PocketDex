@@ -10,7 +10,7 @@ export const species = inFestival('moon-journey', 345, [
       moment: 'Born ten minutes after the big present was unpacked, when everybody was playing with the box.',
       mischief: 'Sits in the hall, says "I am a rocket" and waits for take-off.',
       gift: 'Is sure that it will work. That is already half a rocket.',
-      wish: ['cozy', 'A cushion inside? Then this rocket flies first class!'],
+      wish: ['cozy', 'Put a cushion inside, and this rocket flies first class!'],
       askTogether: 'What can an empty box turn into?',
       trick: ['backflip', 'Test Flight'],
     },
