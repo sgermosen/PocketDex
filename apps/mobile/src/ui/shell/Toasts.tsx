@@ -5,6 +5,8 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import type { Course } from '../course.ts';
+import { follow, quickWay, setOut } from '../course.ts';
 import { feel } from '../feel.ts';
 import { Portrait } from '../game/Portrait.tsx';
 import { Icon } from '../icons/Icon.tsx';
@@ -152,16 +154,28 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     };
   }, [rests, text, others, id]);
 
+  /** Where the finger has touched the note, and which way it goes: -1 = up. */
+  const from = useSharedValue(0);
+  const course = useSharedValue<Course>(setOut(0));
   const swipe = usePanGesture({
     activeOffsetY: [-6, 6],
     runOnJS: false,
+    onBegin: (event) => {
+      'worklet';
+      from.value = event.absoluteY;
+    },
+    onActivate: (event) => {
+      'worklet';
+      course.value = setOut(event.absoluteY - from.value);
+    },
     onUpdate: (event) => {
       'worklet';
+      course.value = follow(course.value, event.translationY);
       pulled.value = event.translationY < 0 ? event.translationY : event.translationY * 0.15;
     },
     onDeactivate: (event) => {
       'worklet';
-      if (event.translationY < -18 || event.velocityY < -400) scheduleOnRN(leave);
+      if (event.translationY < -18 || quickWay(course.value, event.velocityY, 400) === -1) scheduleOnRN(leave);
       else pulled.value = glide(0, calm, 'pop');
     },
   });

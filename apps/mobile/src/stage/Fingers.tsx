@@ -17,6 +17,7 @@ export function Fingers() {
     maxPointers: 2,
     minDistance: 8,
     averageTouches: true,
+    onBegin: hands.begin,
     onActivate: hands.down,
     onUpdate: hands.drag,
     onDeactivate: hands.letGo,

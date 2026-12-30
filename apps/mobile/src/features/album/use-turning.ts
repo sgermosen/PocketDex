@@ -4,9 +4,10 @@ import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { feel, glide, useTheme } from '../../ui/index.ts';
-import type { Course, Now } from './turning.ts';
-import { fallBack, follow, goalOf, goesOver, goOver, land, lift } from './turning.ts';
+import type { Course } from '../../ui/index.ts';
+import { feel, follow, glide, useTheme } from '../../ui/index.ts';
+import type { Now } from './turning.ts';
+import { fallBack, goalOf, goesOver, goOver, land, lift } from './turning.ts';
 
 const TURN_MS = 480;
 /** Calm mode: one page fades into the other. */

@@ -4,6 +4,8 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import type { Course } from '../course.ts';
+import { follow, quickWay, setOut } from '../course.ts';
 import { doubleTap } from '../double-tap.ts';
 import { feel } from '../feel.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
@@ -59,16 +61,29 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       if (latest.current) away.value = glide(0, calm, 'settle');
     }, 120);
   };
+  /** Where the finger has touched the handle, and which way it goes: 1 = down. */
+  const from = useSharedValue(0);
+  const course = useSharedValue<Course>(setOut(0));
   const drag = usePanGesture({
     activeOffsetY: [-8, 8],
+    onBegin: (event) => {
+      'worklet';
+      from.value = event.absoluteY;
+    },
+    onActivate: (event) => {
+      'worklet';
+      course.value = setOut(event.absoluteY - from.value);
+    },
     onUpdate: (event) => {
       'worklet';
+      course.value = follow(course.value, event.translationY);
       // upwards it only gives a little, like paper that is held at the table's edge
       away.value = event.translationY > 0 ? event.translationY : event.translationY * 0.12;
     },
     onDeactivate: (event) => {
       'worklet';
-      if (event.translationY > Math.min(160, own.value * 0.32) || event.velocityY > 900) scheduleOnRN(close);
+      const far = event.translationY > Math.min(160, own.value * 0.32);
+      if (far || quickWay(course.value, event.velocityY, 900) === 1) scheduleOnRN(close);
       else away.value = glide(0, calm, 'settle');
     },
   });

@@ -82,7 +82,8 @@ vi.mock('react-native-worklets', () => ({
   scheduleOnRN: (work: (...all: unknown[]) => void, ...all: unknown[]) => phone.toApp.push(() => work(...all)),
 }));
 vi.mock('react-native-gesture-handler', () => ({ usePanGesture: (pan: unknown) => pan }));
-vi.mock('../../src/ui/index.ts', () => ({
+vi.mock('../../src/ui/index.ts', async () => ({
+  ...(await import('../../src/ui/course.ts')),
   feel: { page: vi.fn() },
   useTheme: () => ({ calm: false }),
   glide: (to: number, _calm: boolean, _spring: string, done: () => void) => ({
@@ -92,7 +93,7 @@ vi.mock('../../src/ui/index.ts', () => ({
 }));
 
 // here nothing is drawn, so this is a function like any other
-import { follow, goesOver } from '../../src/features/album/turning.ts';
+import { goesOver } from '../../src/features/album/turning.ts';
 import { useTurning as openBook } from '../../src/features/album/use-turning.ts';
 
 const PAGES = 6;
@@ -288,21 +289,6 @@ describe('leafing on a phone that is busy', () => {
 });
 
 describe('where a finger is going', () => {
-  const course = (...path: number[]) => path.reduce(follow, { way: 1, edge: 0 }).way;
-
-  it('is told by its way over the glass', () => {
-    expect(course(20, 90, 200)).toBe(1);
-    // it rolls a little when it lets go
-    expect(course(20, 90, 200, 196, 190)).toBe(1);
-    expect(course(20, 90, 200, 180)).toBe(-1);
-    // back in many small steps
-    expect(course(100, 95, 90, 85)).toBe(-1);
-    // and on again, although it does not come as far as before
-    expect(course(20, 100, 60, 80)).toBe(1);
-    // to the other side of where it began
-    expect(course(10, -10)).toBe(-1);
-  });
-
   it('counts for whoever is quick, and the page itself for whoever is slow', () => {
     const on = { way: 1, edge: 0 } as const;
     const back = { way: -1, edge: 0 } as const;

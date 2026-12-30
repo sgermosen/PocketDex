@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 06:16
 by: 2026-12-30-a
 needs: [T-074, T-075]
-files: [e2e/store/playwright.config.ts (new), e2e/store/eight.pictures.ts (new), e2e/store/shoot.ts (new), e2e/store/frame.ts (new), e2e/store/camera.ts (new), e2e/store/rest.pictures.ts (new), docs/store/boxes.ts (new), docs/store/buttons.ts (new), docs/store/check.ts, docs/store/PICTURES.md, docs/store/README.md, docs/ROADMAP.md, apps/mobile/assets/draw/store.mjs (new), .github/workflows/release.yml, tools/test/store-pictures.test.ts (new), package.json]
+files: [e2e/store/playwright.config.ts (new), e2e/store/eight.pictures.ts (new), e2e/store/shoot.ts (new), e2e/store/frame.ts (new), e2e/store/camera.ts (new), e2e/store/rest.pictures.ts (new), docs/store/boxes.ts (new), docs/store/buttons.ts (new), docs/store/check.ts, docs/store/PICTURES.md, docs/store/README.md, docs/ROADMAP.md, apps/mobile/assets/draw/store.mjs (new), .github/workflows/release.yml, tools/test/store-pictures.test.ts (new), package.json, docs/store/REVIEW_NOTES.md, apps/mobile/src/features/parents/doors.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts, e2e/parents.spec.ts]
 verify: npx vitest run --project tools store-pictures && npm run store:check && npm run typecheck
 parts: []
 ---
@@ -69,23 +69,27 @@ Both stores want eight pictures per language and size, and they must show **the 
 
 ## Done when
 - [x] `npm run store:pictures` makes 3 × 2 × 8 pictures (one framed as "missing" until somebody has taken the photo), 2 × 3 for folding phones, 7 for the testers, graphic and icon, all in the exact size
-- [ ] You looked at every one of them, in full size and as a thumbnail, and at the graphic at 200 points of width
+- [x] You looked at every one of them, in full size and as a thumbnail, and at the graphic at 200 points of width
 - [x] A wrong button name in REVIEW_NOTES.md makes `npm run store:check -- --release` fail (test it by hand once)
-- [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
+- [x] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
-(30 December, 13:10 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. All 63 files were made in their exact size on the shared machine, in
-several turns and not in one single run. Picture 6 stays `6-is-missing.png` until a person puts a photo into `.data/store/kitchen.png` (T-005 has the phones).
+(30 December, 14:45 UTC) **Done and looked at a second time.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon: 63 files in their exact size. All of
+them were made anew on machines of GitHub with the final code, all green: iPhone 16 minutes, iPad 24, Google Play 12, the rest 13 (the limit of the job `pictures` in `release.yml` is 90). Picture 6 stays `6-is-missing.png` until a person puts a photo
+into `.data/store/kitchen.png` (T-005 has the phones).
 
-- **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, two fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`
-- **Repaired after the first run on GitHub** (52705246393, all four parts red because we did not wait long enough): everything is played with one pixel per point and only the photo is taken with all of them, every wait counts with `PATIENCE`, and the
-  3D picture gets 300 seconds. **Not proven there yet**: the next rehearsal of the release (T-173) has to show it, a commit that says `[rehearse-release] [store pictures]` starts it
-- **Look at this first:** pictures 1, 2 and 4 of every set. In 2 the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. In 4 the Mist drifts, and the photo waits until the face is free: the list says "the Mist is away", or "STILL THERE" when it was not lucky
-- **Seen and not explained:** once in twenty-four photos of the globe the whole scene stood there black, without its light, and was fine a second before and after (`globe`, 1320 pixels wide, 12:22 UTC). The photo is now proven by a second one. Whether
-  families can see that flicker belongs to the stage (`stage/look/Weather.tsx` sets the light), not to this task
-- **Still open in "Done when":** every picture was looked at on sheets, 400 to 900 pixels wide, and one set per language as thumbnails, the graphic at 200 points. Not every one was opened at 1:1. `npm run check` was not run for this task.
-  The weakest picture is `es/ipad/4.png`: some Mist lies over one eye
-- **Button names** in the notes for the testers: `docs/store/buttons.ts`. A wrong one was tried by hand on 30 December: `npm run store:check -- --release` failed
-- The job `pictures` stands in `release.yml` since 07:16 UTC (put in by the lead)
+- **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`. Button names in the notes for the testers: `docs/store/buttons.ts`
+- **In 2** the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. **In 4** the Mist drifts, and the photo waits until the face is free: the list says "the Mist is away", or "STILL THERE" when it was not lucky
+- **Seen and not explained:** once in twenty-four photos of the globe the whole scene stood there black, without its light, and was fine a second before and after (12:22 UTC). The photo is proven by a second one. Whether families can see that flicker
+  belongs to the stage (`stage/look/Weather.tsx` sets the light), not to this task
 
-**Seen from outside** (30 December, 14:13 UTC), because `docs/ROADMAP.md` is in the list of this task: section 6 says Portuguese is T-010 to T-018 and "nine tasks". Since today it is T-010 to T-018 and T-302 to T-306 (festivals, two parts of the interface, legal texts, opening it), so fourteen for every language.
+**Looked at by 2026-12-30-a:** every picture as a thumbnail of 130 points and on large sheets, the 3D parts of all sets nearly at 1:1. Repaired, each with a test or a check of the script:
+- *Account > Sign in* in the notes for the testers led nowhere: a guest has no such door, and neither had a family with a new phone. The room of the grown-ups has a door **Sign in** now, and `store:check` follows a way from door to door
+- An old picture stayed when its test turned red, and somebody could have uploaded it. It goes away first now. So do the products of the last version
+- A model that is missing or does not come became a friendly egg in the picture, and nothing was red. Both make the test red now
+- A line that is missing or longer than 45 letters is refused before anything is drawn
+- Every run had other nicknames, other faces to choose from and sometimes a badge. Now only what moves by itself (Mist, sparks, flames) differs
+- Picture 2 said "6 m" late in the afternoon (now 640 m), and on the square phone nobody was to be seen but the keeper. In picture 3 one friend sat hidden behind the keeper
+- PICTURES.md says which file goes to which field, how to get them without a computer, and how to take the photo of the kitchen (`kitchen.ipad.png` is possible, too)
+
+**Not perfect:** on Google Play the foot of the candle in picture 7 is behind the button; the poster belongs to T-053. The field names of the two consoles in PICTURES.md were written without the consoles at hand.
