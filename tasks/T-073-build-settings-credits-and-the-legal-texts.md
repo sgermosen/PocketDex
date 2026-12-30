@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:24
+by: 2026-12-29-a
 needs: [T-021, T-066, T-069, T-077]
 files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
 verify: npx vitest run --project mobile features/settings && npm run e2e -- settings
@@ -63,3 +65,7 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] Every text of `docs/legal` that the app needs can be reached in at most three touches from the globe.
 - [ ] A child of five can make the game louder, calmer and read aloud without reading.
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
+
+## Where it stands
+**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). Nothing is written yet, the builder reads.
+**The very next step:** step 1.

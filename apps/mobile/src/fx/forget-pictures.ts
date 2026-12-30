@@ -1,5 +1,5 @@
 /** The part of Skia in the browser that knows all canvases. */
-interface Canvases {
+export interface Canvases {
   views: Record<string, { setPicture(picture: null): void }>;
   unregisterView(id: string): void;
 }

@@ -78,7 +78,10 @@ Steps 1 to 4 are done. Runs so far:
 
 **What a code means:** `apps/mobile/src/nav/stumbles.ts` makes it from the message. The console of the phone has the line `Stumble DRW6X in start: …`, on GitHub it is in the log of "Start it once".
 
-Next: read the pictures of the iPhone in the run of the next commit with `[native]` (`2-first-page.png`, `3-later.png`): the lantern has to be there. Then the three probes go, the number of the run goes into the journal, and the task is done. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
+**Run 52665321906** (`7dec3d1`, 02:45 UTC): all three jobs green. iPhone: the glow, both beams of moonlight and the dust are light now, no `Unknown Material Name` in the log; only the table has dark stripes. Android: the glow is there, the beams are not (looked at with lifted
+shadows), the dust is too small to be seen in a picture of 400 points. The run after it (03:24 UTC) has the table in short pieces, says what the engine could not draw, and keeps the app for the simulator.
+
+Next (written before run 52665321906): read the pictures of the iPhone in the run of the next commit with `[native]` (`2-first-page.png`, `3-later.png`): the lantern has to be there. Then the three probes go, the number of the run goes into the journal, and the task is done. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
 
 **Seen from outside** (2026-12-30-a, 02:45 UTC, pictures of run 52657292233, both jobs green):
 - iPhone: the lantern is there, but its glow and the moonlight are grey sheets over half of the picture. Cause and repair are in T-176 (a sheet overtakes its own material on the main thread), please say `done` only after a run that has it.
@@ -87,4 +90,4 @@ Next: read the pictures of the iPhone in the run of the next commit with `[nativ
 - Android: beams, glow and dust of the attic are missing in `3-later.png` (compare with `.shots/stage/title-dark.en.png`), and the log cannot say why, because `head -260` ends before the attic is built. Please print what matters separately:
   `grep -iE "not registered yet|could not draw|could not make|Could not download|unable to load" smoke/logcat.txt | sort | uniq -c | head -40 || true`
 - Later (03:20 UTC, run 52665321906): Android is green and shows the glow of the lantern now (T-176). `npm run look -- phone` (T-261) puts a new JavaScript bundle into the app of the last green run and photographs all scenes in it. The same would work on
-  an iPhone if the job "ios" kept its app: please add a step that uploads `apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app` as a `.tar.gz` named `mirabrilla-ios-simulator`
+  an iPhone if the job "ios" kept its app: please add a step that uploads `apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app` as a `.tar.gz` named `mirabrilla-ios-simulator`. **Done** (03:24 UTC), the first one comes from the run after 52665321906; the parade on the iPhone is T-224
