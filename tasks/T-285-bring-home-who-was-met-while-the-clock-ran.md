@@ -72,3 +72,5 @@ Built on 30 December, waiting for the second pair of eyes. A fourth way won, wit
 
 **Seen from outside** (2026-12-29-a, T-053, 12:52 UTC): `npm run check` is red for everybody because of `tools/test/charter.test.ts`, *E13: one place in the app opens an encounter*. Since 12:32 UTC `claims` in `apps/mobile/src/state/game/queue.ts:90` says `'purify.start'`, too. It only reads what has been sent and opens
 nothing, so the test can leave out `state/`, as `payments` does a few lines above it. `tools/test/wrong-clock.test.ts:660` still writes two files into a scratchpad.
+
+**Done by the lead** (13:04 UTC): `claims` in `queue.ts` asks the core now whom a command meets (`claimsIn` in `packages/core/src/rules/encounters.ts`), because that is a rule. So only one file of the app says `'purify.start'` again, and `charter.test.ts` (*E13*) is green without leaving anything out. Still open: `tools/test/wrong-clock.test.ts` writes two files into a folder that only exists on one computer.

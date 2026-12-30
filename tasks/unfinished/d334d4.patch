@@ -1,0 +1,129 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/admin/src/pages/players/dialogs.tsx b/apps/admin/src/pages/players/dialogs.tsx
+index efc6f066437f084a72919a4e7a9cdab762d78736..0c48e113ccf721eb3c8c37be1e7df987e1b8be7e 100644
+--- a/apps/admin/src/pages/players/dialogs.tsx
++++ b/apps/admin/src/pages/players/dialogs.tsx
+@@ -6,7 +6,7 @@ import { hrefOf } from '../../hooks/use-route.ts';
+ import { describeGrants, emptyGrant, grantProblem } from '../../lib/grants.ts';
+ import { GrantEditor } from '../../parts/grant-editor.tsx';
+ import type { Choice } from '../../parts/pause-why.tsx';
+-import { lettersSaid, PauseWhy, pauseReasonHint } from '../../parts/pause-why.tsx';
++import { lettersSaid, PauseWhy, pauseReasonHint, worseThan } from '../../parts/pause-why.tsx';
+ import { t as words } from '../../parts/texts.ts';
+ import { useWaiting } from '../../shell/use-counts.ts';
+ import { Button } from '../../ui/button.tsx';
+@@ -91,17 +91,58 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
+   );
+ }
+ 
++const sendPause = (client: Client, { playerId: id }: AdminPlayerDetail, whole: boolean, body: PauseRequest) =>
++  whole
++    ? client.call('POST /admin/api/players/:id/suspend-family', { params: { id }, body })
++    : client.call('POST /admin/api/players/:id/suspend', { params: { id }, body });
++
++/** Somebody is paused already, and now we hear that a stranger got in, or that somebody could be in danger. */
++export function WorseDialog({ player, onClose, onDone }: DialogProps) {
++  const client = useClient();
++  const toast = useToast();
++  const [why, setWhy] = useState<Choice>('');
++  const { nickname, pause } = player;
++  const whole = pause?.family === true;
++  const silent = pause?.why === 'danger' || why === 'danger';
++  return (
++    <ConfirmDialog
++      title={whole ? t.worseFamilyTitle(nickname) : t.worseTitle(nickname)}
++      confirm={t.confirmWorse}
++      kind="danger"
++      effects={[
++        { icon: 'stop', text: whole ? t.worseEffects.family : t.worseEffects.stays },
++        { icon: 'mail', text: silent ? t.worseEffects.silent : t.worseEffects.letter },
++      ]}
++      ready={why !== ''}
++      reason={{ label: t.reasonWorse, hint: pauseReasonHint(silent ? 'danger' : why) }}
++      onConfirm={async (reason) => {
++        if (why === '') return;
++        const { letters } = await sendPause(client, player, whole, { suspended: true, reason, why });
++        toast.good(`${t.worse} ${lettersSaid(letters, silent ? 'danger' : why)}`);
++        onDone();
++      }}
++      onClose={onClose}
++    >
++      {(tried) => (
++        <PauseWhy
++          value={why}
++          who={whole ? 'family' : player.role}
++          tried={tried}
++          reasons={worseThan(pause?.why)}
++          onChange={setWhy}
++        />
++      )}
++    </ConfirmDialog>
++  );
++}
++
+ /** Pauses an account, or everybody in the family, or takes that pause back. */
+ export function PauseDialog({ player, whole, onClose, onDone }: DialogProps & { whole: boolean }) {
+   const client = useClient();
+   const toast = useToast();
+   const [why, setWhy] = useState<Choice>('');
+   const { nickname, household } = player;
+-  const params = { id: player.playerId };
+-  const send = (body: PauseRequest) =>
+-    whole
+-      ? client.call('POST /admin/api/players/:id/suspend-family', { params, body })
+-      : client.call('POST /admin/api/players/:id/suspend', { params, body });
++  const send = (body: PauseRequest) => sendPause(client, player, whole, body);
+ 
+   if (whole ? household.paused : player.suspended) {
+     return (
+diff --git a/apps/admin/src/pages/players/player.tsx b/apps/admin/src/pages/players/player.tsx
+index d60be5ee2f9cc0184f92f92e49be61e2b8337f03..fc2baef06fedd6e1b06e132117be16be82dfd4eb 100644
+--- a/apps/admin/src/pages/players/player.tsx
++++ b/apps/admin/src/pages/players/player.tsx
+@@ -14,7 +14,7 @@ import { RiskMark } from '../../ui/risk-mark.tsx';
+ import { Empty, LoadView, Note } from '../../ui/states.tsx';
+ import { Tabs } from '../../ui/tabs.tsx';
+ import { CreatureList } from './creatures.tsx';
+-import { GiveDialog, PauseDialog } from './dialogs.tsx';
++import { GiveDialog, PauseDialog, WorseDialog } from './dialogs.tsx';
+ import { DeviceList, FriendList, LedgerList, SignalList } from './lists.tsx';
+ import { Profile } from './profile.tsx';
+ import { t } from './texts.ts';
+@@ -54,7 +54,7 @@ function PlayerView({
+ }) {
+   const may = useMay();
+   const { query } = usePlace();
+-  const [dialog, setDialog] = useState<'give' | 'pause' | 'pauseFamily' | null>(null);
++  const [dialog, setDialog] = useState<'give' | 'pause' | 'pauseFamily' | 'worse' | null>(null);
+   const tab = (query.tab && query.tab in t.tabs ? query.tab : 'profile') as TabName;
+   const counts: Partial<Record<TabName, number>> = {
+     creatures: Object.keys(player.state.creatures).length,
+@@ -105,7 +105,17 @@ function PlayerView({
+       </PageHead>
+       {player.suspended && (
+         <div style={{ marginBottom: 20 }}>
+-          <Note tone="bad" title={t.pausedNote}>
++          <Note
++            tone="bad"
++            title={t.pausedNote}
++            action={
++              may('POST /admin/api/players/:id/suspend') && (
++                <Button small onClick={() => setDialog('worse')}>
++                  {t.changeReason}
++                </Button>
++              )
++            }
++          >
+             {player.pause && (
+               <p>
+                 {t.pausedSince(
+@@ -150,6 +160,7 @@ function PlayerView({
+         </div>
+       </Tabs>
+       {dialog === 'give' && <GiveDialog player={player} onClose={close} onDone={onChanged} />}
++      {dialog === 'worse' && <WorseDialog player={player} onClose={close} onDone={onChanged} />}
+       {(dialog === 'pause' || dialog === 'pauseFamily') && (
+         <PauseDialog player={player} whole={dialog === 'pauseFamily'} onClose={close} onDone={onChanged} />
+       )}

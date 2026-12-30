@@ -114,6 +114,12 @@ describe('the audit log', () => {
       'Reason: Play that no person can do',
       '1 letter',
     ]);
+    const danger = { why: 'danger', family: 'f1', letters: 0, loggedOut: true };
+    expect(describeDetail({ action: 'player.suspend', detail: danger })).toEqual([
+      'Reason: No letter: somebody could be in danger',
+      '0 letters',
+      'Logged out of all phones, password forgotten',
+    ]);
     // a reason that came later than this console
     expect(describeDetail({ action: 'player.suspend', detail: { why: 'moon', letters: 0 } })).toEqual([
       'Reason: moon',

@@ -397,9 +397,16 @@ describe('data', () => {
     const seen = await client.call('GET /admin/api/players/:id', { params: { id: kid.state.id } });
     expect(seen.household).toEqual({ players: everybody.length, playing: 0, paused: true });
     expect(seen.pause).toMatchObject({ why: 'contact', family: true });
+    // somebody got in as well: the same pause, another letter, and whoever is alone keeps the own reason
+    expect((await send(kid.state.id, { suspended: true, reason, why: 'takenOver' })).letters).toBeGreaterThan(0);
+    expect(kid.pause).toEqual({ ...seen.pause, why: 'takenOver' });
+    expect(alone.pause!.why).toBe('robot');
     await send(kid.state.id, { suspended: false, reason });
     expect(everybody.filter((p) => p.suspended)).toEqual([alone]);
     expect((await send(alone.state.id, { suspended: true, reason, why: 'danger' })).letters).toBe(0);
+    expect(alone.pause!.why).toBe('danger');
+    expect((await send(alone.state.id, { suspended: true, reason, why: 'takenOver' }, false)).letters).toBe(0);
+    expect(alone.pause!.why).toBe('danger');
   });
 
   it('is the same every time, so that pictures can be compared', () => {

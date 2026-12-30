@@ -28,7 +28,7 @@ export * from './ribbon.ts';
 export * from './rng.ts';
 export * from './routes.ts';
 export { isForgotten, withClockPutBack } from './rules/calendar-roll.ts';
-export { claimOf, facesOf } from './rules/encounters.ts';
+export { claimsIn, facesOf } from './rules/encounters.ts';
 export * from './saga.ts';
 export * from './spawn.ts';
 export * from './state.ts';

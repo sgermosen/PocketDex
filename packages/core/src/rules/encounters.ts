@@ -2,7 +2,7 @@
 
 import { BALANCE } from '../balance.ts';
 import { effectOn, multiplierOf, softSpotsFor, softSpotsOf } from '../chart.ts';
-import type { CommandOf, GameEvent } from '../commands.ts';
+import type { Command, CommandOf, GameEvent } from '../commands.ts';
 import type { Species } from '../content-types.ts';
 import { addCreature, buddyElement, joinLevel, markAlbum } from '../creature.ts';
 import type { Engine } from '../engine.ts';
@@ -26,10 +26,13 @@ const MEMORY = 5 * MINUTE;
 const WILD_NUMBERS = 1e10;
 
 /** What the player remembers of somebody who was met on the map, so that nobody is met twice. */
-export const claimOf = ({ slot, window }: { slot: number; window: number }): [key: string, until: number] => [
+const claimOf = ({ slot, window }: { slot: number; window: number }): [key: string, until: number] => [
   `s:${slot}:${window}`,
   windowEnd(window) + MEMORY,
 ];
+/** Whom this command meets on the map: nobody or one. For a phone whose server has not heard of it yet. */
+export const claimsIn = (cmd: Command): Array<ReturnType<typeof claimOf>> =>
+  cmd.type === 'purify.start' && cmd.from.kind === 'wild' ? [claimOf(cmd.from)] : [];
 
 interface Met {
   /** See Engine.numberOf(). */
