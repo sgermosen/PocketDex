@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { LegalBlock, LegalId } from '../../contracts/legal.ts';
-import { Card, Heard, hush, IconButton, LegalText, SPACE, Speaker, Swiper, useText, useTheme } from '../../ui/index.ts';
+import { Heard, hush, IconButton, LegalText, SPACE, Speaker, Swiper, useText, useTheme } from '../../ui/index.ts';
 import { Picture } from './Picture.tsx';
 import type { Told } from './settings.ts';
 import { aroundPictures, picturesOf } from './settings.ts';
@@ -43,10 +43,10 @@ export function ChildrensPrivacy({ blocks, onDocument, onLink, forGrownUps }: Ch
   );
 }
 
-/** Points of the patch. It gets what the voice beside it and the flame leave. */
+/** Points of the patch. It gets what the flame on its left and the voice on its right leave, and on a tablet it is a big picture. */
 function useSize(): number {
   const { width, height } = useWindowDimensions();
-  return Math.round(Math.max(104, Math.min(232, width - 222, height * 0.24)));
+  return Math.round(Math.max(108, Math.min(320, width - 212, height * 0.26)));
 }
 
 function Sentence({ told: { label, sentence }, index, front }: { told: Told; index: number; front: boolean }) {
@@ -55,7 +55,7 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
   const tell = useVoice();
   const size = useSize();
   return (
-    <Card style={styles.card}>
+    <View style={styles.card}>
       <Speaker
         text={sentence}
         silent={!front}
@@ -76,13 +76,13 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
           </View>
         }
       />
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // all of them are as high as the one with the longest sentence
-  card: { flexGrow: 1, paddingHorizontal: SPACE.small },
-  show: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-evenly' },
+  // the picture stays where it is, however long the sentence below it: all of them are as high as the longest
+  card: { flexGrow: 1, paddingHorizontal: SPACE.small, paddingBottom: SPACE.small },
+  show: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   mirrored: { flexDirection: 'row-reverse' },
 });

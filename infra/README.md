@@ -350,6 +350,7 @@ Also the plan for the day on which the machine is gone.
 3. `sh infra/stack.sh production up -d --wait`. The game starts with an empty database.
 4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
    `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
+   And it does not know who has changed their mind: a family that chose "Keep my account" after the backup is still deleted on the day in its letter, unless somebody chooses it again.
 5. Change the address at the domain seller. Caddy fetches the certificate when the name points to the new machine.
 6. `sh infra/check.sh`, cron lines, second machine for the backups.
 

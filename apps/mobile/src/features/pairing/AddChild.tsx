@@ -5,12 +5,13 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import { Button, FIGURES, glide, KeeperMedallion, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { FigureCard } from './Answers.tsx';
 import type { Adding } from './adding.ts';
 import { createAdding } from './adding.ts';
 import { Consent } from './Consent.tsx';
 import type { KidBand } from './pairing.ts';
 import { childrenOf, freeName, randomLook } from './pairing.ts';
-import { FigureCard, Leaf, useRoomFor } from './parts.tsx';
+import { Leaf, useRoomFor } from './parts.tsx';
 
 export interface AddChildProps {
   onAdded(child: MemberInfo): void;

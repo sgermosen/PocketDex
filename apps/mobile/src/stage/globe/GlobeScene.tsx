@@ -92,7 +92,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   );
   useEffect(() => paint('lamp', 'stage_lamp', [dark ? 1 : 0.6, 0, 0, 0]), [dark]);
 
-  const { outside, facing, fog } = useGlobeView(scene, map.radiusM, ground, follower);
+  const { outside, globe, fog } = useGlobeView(scene, map.radiusM, ground, follower);
   const [streets, standing] = useRising('streets');
   const unit = useUnit(glassOf(map.radiusM), 0.2);
   // whoever comes down into the streets needs them behind the curtain already
@@ -138,7 +138,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
         fogAt={fog}
       />
       <ViroNode ref={world}>
-        <SnowGlobe radiusM={map.radiusM} accent={theme.accent} look={glass} air={theme.particles} facing={facing}>
+        <SnowGlobe radiusM={map.radiusM} accent={theme.accent} look={glass} air={theme.particles} globe={globe}>
           {outside && toys ? <Miniature realm={toys} dark={dark} glass={glassOf(map.radiusM)} /> : null}
         </SnowGlobe>
         <ViroNode ref={streets} visible={standing}>

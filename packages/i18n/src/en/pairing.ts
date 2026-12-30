@@ -38,9 +38,9 @@ export const pairing = {
   child: {
     age: 'How old is your child?',
     ageText: 'The first rules follow from this. You can change them at any time.',
-    little: 'A voice reads everything aloud, and the globe is small.',
-    kid: 'Every outing starts together with a grown-up.',
-    tween: 'An outing can also start alone. You set the times.',
+    little: 'A voice reads everything, and the globe is small.',
+    kid: 'Every outing starts with a grown-up.',
+    tween: 'An outing can also start alone.',
     name: 'Name and face in the game',
     nameText: 'Nobody uses a real name here.',
     otherName: 'Another name',

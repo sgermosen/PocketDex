@@ -29,7 +29,7 @@ import {
 import type { Arrival } from './arrival.ts';
 import { watchFor } from './arrival.ts';
 import type { Guest } from './pairing.ts';
-import { Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
+import { FAR, Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
 
 /** Without the live line somebody is noticed this late at most. */
 const LOOK_MS = 5_000;
@@ -208,6 +208,7 @@ function Asleep({ onAgain }: { onAgain(): void }) {
 /** Three things to do there, in this order. Whoever plays on it already takes another way to the same page. */
 function OnTheOtherPhone() {
   const t = useText();
+  const { high } = useRoomFor();
   const steps: ReadonlyArray<{ icon: IconName; text: string }> = [
     { icon: 'lantern', text: t('pairing.code.open') },
     { icon: 'tab-family', text: t('pairing.code.already', { button: t('onboarding.who.already') }) },
@@ -218,8 +219,8 @@ function OnTheOtherPhone() {
       <Words kind="heading">{t('pairing.code.other')}</Words>
       {steps.map(({ icon, text }, i) => (
         <View key={icon} style={styles.step} accessible accessibilityLabel={`${i + 1}. ${text}`}>
-          <Icon name={icon} size={40} />
-          <Words style={styles.grow}>{text}</Words>
+          <Icon name={icon} size={high ? 52 : 40} />
+          <Words style={[styles.grow, high && FAR]}>{text}</Words>
         </View>
       ))}
       <Words kind="label" color="soft">

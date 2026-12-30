@@ -84,8 +84,10 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 - When the rooms close while a question of theirs is open, the question goes with them: nobody is left who could answer it.
 - The question puts the keyboard away when it opens, because it may come in the middle of a word and has keys of its own. On phones of less than 640 points its picture stands beside the title, so that *Cancel* can be seen.
 
-**Attacked by a second pair of eyes on 30 December.** Three faults, all repaired:
+**Attacked by a second pair of eyes on 30 December.** What was wrong, all repaired:
 - **A question of the grown-ups outlived their room.** The door closed, the child stood on the globe, and *Remove this phone?* still lay over it with its red button: a touch would have done it, and the same with *Switch purchases on?*. The questions of these
   pages are answered with "no" now when the room closes (`dismissGrownUpQuestions` in `ui/surfaces/Dialog.tsx`, `e2e/shell.spec.ts` "goes with them").
 - **The door promised too much.** "Nothing on this page gets lost" is true after the answer and false after *Cancel*, which is what a tired grown-up touches. It says now: "Is a grown-up still here? Then everything stays as it is."
 - **With large letters on a small phone *Cancel* was out of sight**, and an iPhone has no other way out. Only the words of the question scroll now; the numbers, the keys and *Cancel* are always there. The small layout begins earlier when the letters are large.
+- **An invitation got lost during the welcome**, although that is where a new phone stands when somebody holds its camera in front of the code: `useInvitations` listened only after the introduction. It listens at any time now and asks for a grown-up
+  first, as before. And an Android phone that fetches the app from its list of recent ones starts it with the old link again, weeks later, too: a code that is older than its ten minutes on the server asks nobody any more (`startedWith` in `nav/invite.ts`).

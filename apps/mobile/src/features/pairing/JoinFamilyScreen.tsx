@@ -4,12 +4,13 @@ import type { Screens } from '../../contracts/nav.ts';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
-import { Button, Card, colours, FIGURES, KeeperMedallion, problemText, SPACE, useText, Words } from '../../ui/index.ts';
+import { Button, Card, colours, KeeperMedallion, problemText, SPACE, useText, Words } from '../../ui/index.ts';
+import { ChildOrGrownUp } from './Answers.tsx';
 import type { Joining } from './joining.tsx';
 import { useJoining } from './joining.tsx';
 import type { Answer, Face } from './pairing.ts';
 import { hasFound, joinStep } from './pairing.ts';
-import { FigureCard, Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
+import { Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
 import { ReadCode } from './ReadCode.tsx';
 
 /** The phone that comes to the table. A code does not say for whom it is, so the first question saves one of the few tries. */
@@ -68,21 +69,17 @@ function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
   const t = useText();
   return (
     <Leaf title={t('pairing.join.title')} back={null} heading={t('pairing.join.who')} testID="pairing-join">
-      <FigureCard
-        looks={[FIGURES.kid.look, FIGURES.little.look]}
-        colour={FIGURES.little.colour}
-        title={t('pairing.join.child')}
-        text={t('pairing.join.childText')}
-        onPress={() => onAnswer('child')}
-        testID="pairing-join-child"
-      />
-      <FigureCard
-        looks={[FIGURES.adult.look]}
-        colour={FIGURES.adult.colour}
-        title={t('pairing.join.grownUp')}
-        text={t('pairing.join.grownUpText')}
-        onPress={() => onAnswer('grownUp')}
-        testID="pairing-join-grown-up"
+      <ChildOrGrownUp
+        child={{
+          text: t('pairing.join.childText'),
+          onPress: () => onAnswer('child'),
+          testID: 'pairing-join-child',
+        }}
+        grownUp={{
+          text: t('pairing.join.grownUpText'),
+          onPress: () => onAnswer('grownUp'),
+          testID: 'pairing-join-grown-up',
+        }}
       />
     </Leaf>
   );

@@ -95,7 +95,7 @@ export const settings = {
     title: 'Thank you',
     /** Wick says it. */
     hello: 'So many people let us use what they made: maps, letters, tools. Thank you!',
-    code: 'Its code is open: everybody may read it, learn from it and build on it.',
+    code: 'Its code is open: everybody may read it and build on it.',
     /** Word for word, as OpenStreetMap wants to be named. */
     map: '© OpenStreetMap contributors',
     mapText: 'They draw the streets and the parks of the whole world.',

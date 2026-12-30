@@ -3,6 +3,8 @@ import type { EventId } from '@game/core';
 import { colorDay } from './color-day.ts';
 import { homeLights } from './home-lights.ts';
 import { lanternFriends } from './lantern-friends.ts';
+import { longLight } from './long-light.ts';
+import { moonJourney } from './moon-journey.ts';
 import type { Print } from './print.ts';
 import { seedAndSpark } from './seed-and-spark.ts';
 import { togetherDays } from './together-days.ts';
@@ -13,6 +15,8 @@ const PRESSES: Readonly<Record<EventId, () => Print>> = {
   'color-day': colorDay,
   'seed-and-spark': seedAndSpark,
   'together-days': togetherDays,
+  'long-light': longLight,
+  'moon-journey': moonJourney,
 };
 
 const printed = new Map<EventId, Print>();

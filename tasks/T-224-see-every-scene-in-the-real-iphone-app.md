@@ -41,5 +41,6 @@ built, so what a simulator shows is the first look that anybody gets.
 - [ ] Every picture was compared, and every difference is written down
 
 ## Where it stands
-**In work** since 03:31 UTC. `tools/parade-iphone.mjs` is written. **Missing:** the first app in the store of GitHub (run 52671161532 makes it), the job in `look.yml` and the word in `look.mjs`. Both files are in the hands of T-261 (page 2026-12-30-a) until its first run was green.
-Decided: a look of its own instead of a step in `native.yml`, because then it can be repeated within minutes, by both accounts, without a build.
+**The word is there** since 04:18 UTC: `npm run look -- iphone -g "garden|title"`, job `iphone` in `look.yml`, `PHONES` in `tools/look.mjs`, `tools/parade-iphone.mjs`. **Next step:** read the first look (`title-lit garden campfire showcase-keeper`, on its way since 04:19), then the other scenes four at a time.
+A scene takes up to four minutes: in the first start of run 52671161532 the simulator needed three minutes for the light of one studio alone (`Convoluting texture`), so all fourteen do not fit into the 40 minutes of one parade.
+Decided: a look of its own instead of a step in `native.yml`, because then it can be repeated within minutes, by both accounts, without a build. The app comes from the newest run of *Native apps* that made one.

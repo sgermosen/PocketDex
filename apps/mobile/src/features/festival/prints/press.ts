@@ -152,6 +152,14 @@ export function field(x: number, y: number, w: number, h: number, seed = 5, roun
   return `${points.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join('')}Z`;
 }
 
+/** Something that hangs crooked: turned around a point. */
+export function turned(marks: Drawing, cx: number, cy: number, degrees: number): Drawing {
+  const a = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  const place = [cos, sin, -sin, cos, cx - cx * cos + cy * sin, cy - cx * sin - cy * cos] as const;
+  return marks.map((mark) => ({ ...mark, place }));
+}
+
 /** How far the colours lie beside the lines. */
 const OFF: Point = [1.3, 1.1];
 
