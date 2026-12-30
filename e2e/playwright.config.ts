@@ -39,7 +39,9 @@ export default defineConfig({
     hasTouch: true,
     locale: 'en-US',
     timezoneId: 'Europe/Madrid',
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+    // WebGL without a graphics card. Never --use-angle=swiftshader: it lets the same slow stand-in draw every page as well, letters and all, and a
+    // page on which something moves takes minutes for the pictures that take seconds without it (measured, see T-268)
+    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   webServer: {
     command: 'node e2e/support/stand.mjs',

@@ -6,7 +6,9 @@ import { removeExpired, removeOld } from '../src/jobs/cleaning.ts';
 import { sealAgain } from '../src/jobs/keys.ts';
 import { rollUpMetrics } from '../src/jobs/metrics.ts';
 import { JobRunner } from '../src/jobs/runner.ts';
+import { noonOf } from '../src/lib/clock.ts';
 import { parseKeyRing, Vault } from '../src/lib/crypto.ts';
+import { compareLedger } from '../src/services/ledger.ts';
 import { Outbox } from '../src/services/outbox.ts';
 import { buy, buyer, pass } from './shop/support.ts';
 import { colleague, invited } from './support/staff.ts';
@@ -173,6 +175,84 @@ describe('cleaning up', () => {
     world.clock.advance(DAY);
     await removeOld(world.services.base);
     expect(await days()).toBe(0);
+  });
+
+  describe('forgets after 90 days at what hour something came in or went out', () => {
+    const bookings = () => world.db.query<{ at: number }>('SELECT * FROM ledger ORDER BY id');
+    const atNoon = (at: number) => at % DAY === DAY / 2;
+    const starter = () => ({ type: 'starter.choose', speciesId: world.services.live.content.starters[0]! }) as const;
+
+    it('and nothing else of it', async () => {
+      const { base, players } = world.services;
+      const kid = await world.kid(await world.parent());
+      world.clock.advance(37 * MINUTE);
+      await kid.play(starter());
+      const exact = await bookings();
+      expect(exact.length).toBeGreaterThan(0);
+      expect(exact.some(({ at }) => atNoon(at))).toBe(false);
+      const differences = async () => compareLedger(base.db, kid.id, (await players.read(base.db, kid.id)).state);
+      expect(await differences()).toEqual([]);
+
+      world.clock.advance(89 * DAY);
+      expect(await removeOld(base)).toContain(', 0 bookings without their hour');
+      expect(await bookings()).toEqual(exact);
+      world.clock.advance(2 * DAY);
+      expect(await removeOld(base)).toContain(`, ${exact.length} bookings without their hour`);
+      const rounded = exact.map((row) => ({ ...row, at: noonOf(row.at) }));
+      expect(await bookings()).toEqual(rounded);
+      expect(await differences()).toEqual([]);
+      // a second night finds nothing to do
+      expect(await removeOld(base)).toContain(', 0 bookings without their hour');
+      expect(await bookings()).toEqual(rounded);
+    });
+
+    it('however many there are', async () => {
+      const { id } = await world.parent();
+      const { length: first } = await bookings();
+      const days = 12;
+      // a row every 80 seconds: one of each day is at noon by itself
+      const many = days * 1_080;
+      await world.db.query(
+        `INSERT INTO ledger (player_id, at, currency, delta, reason)
+         SELECT $1, $2::BIGINT + n * 80000, 'buttons', 1, 'test' FROM generate_series(0, $3::INTEGER - 1) AS n`,
+        [id, Date.UTC(2027, 2, 11), many],
+      );
+      world.clock.advance((days + 91) * DAY);
+      expect(await removeOld(world.services.base)).toContain(`, ${first + many - days} bookings without their hour`);
+      expect((await bookings()).every(({ at }) => atNoon(at))).toBe(true);
+    });
+
+    // the embedded database has one connection: there nobody ever holds anything while the job runs
+    it.runIf(process.env.TEST_DATABASE_URL)('and leaves out what an erasure holds in this moment', async () => {
+      const { base } = world.services;
+      const [goes, stays] = [await world.kid(await world.parent()), await world.kid(await world.parent())];
+      for (const kid of [goes, stays]) await kid.play(starter());
+      world.clock.advance(91 * DAY);
+      const exact = async () => {
+        const rows = await world.db.query<{ player_id: string; at: number }>('SELECT player_id, at FROM ledger');
+        return new Set(rows.filter(({ at }) => !atNoon(at)).map((row) => row.player_id));
+      };
+      expect(await exact()).toContain(stays.id);
+      let [held, done] = [(): void => {}, (): void => {}];
+      const isHeld = new Promise<void>((resolve) => {
+        held = resolve;
+      });
+      const isDone = new Promise<void>((resolve) => {
+        done = resolve;
+      });
+      const holding = world.db.tx(async (t) => {
+        await t.query('SELECT 1 FROM ledger WHERE player_id = $1 FOR UPDATE', [goes.id]);
+        held();
+        await isDone;
+      });
+      await isHeld;
+      await removeOld(base);
+      expect(await exact()).toEqual(new Set([goes.id]));
+      done();
+      await holding;
+      await removeOld(base);
+      expect(await exact()).toEqual(new Set());
+    });
   });
 
   it('ends the sessions of the console', async () => {

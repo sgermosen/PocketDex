@@ -244,6 +244,27 @@ describe('migrations', () => {
     ]) {
       await expect(db.query(sql), sql).rejects.toThrow('append-only');
     }
+    // one switch lets a row forget its hour, for one transaction and nothing else: jobs/cleaning.ts
+    const withoutHour = (sql: string) =>
+      db.tx(async (t) => {
+        await t.query("SELECT set_config('game.forget_hours', 'on', TRUE)");
+        return (await t.query(sql)).count;
+      });
+    const noon = 43_200_000;
+    for (const sql of [
+      `UPDATE ledger SET at = ${noon}, delta = 500`,
+      `UPDATE ledger SET at = ${noon}, reason = 'other'`,
+      `UPDATE ledger SET at = ${noon + 1}`,
+      `UPDATE ledger SET at = ${noon + 86_400_000}`,
+      'UPDATE ledger SET at = at',
+      'DELETE FROM ledger',
+      'TRUNCATE ledger',
+    ]) {
+      await expect(withoutHour(sql), sql).rejects.toThrow('append-only');
+    }
+    expect(await withoutHour(`UPDATE ledger SET at = ${noon}`)).toBe(1);
+    expect(await db.query('SELECT at, delta, reason FROM ledger')).toEqual([{ at: noon, delta: 5, reason: 'test' }]);
+    await expect(db.query(`UPDATE ledger SET at = ${noon}`)).rejects.toThrow('append-only');
     await db.tx(async (t) => {
       await t.query("SELECT set_config('game.erase', 'on', TRUE)");
       await t.query('DELETE FROM families');

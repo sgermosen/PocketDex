@@ -770,6 +770,31 @@ test('pictures: the door', async ({ game }) => {
   }
 });
 
+test('at the door of a low phone the new friend stands above the rules, not behind them', async ({ game }) => {
+  await game.open({ as: 'new', size: 'small' });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'starter.choose', speciesId: 'snoozle' });
+    g.nav.reset('welcome');
+  });
+  await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 15_000 });
+  const phone = await game.page.context().newCDPSession(game.page);
+  // the smallest one, and a common one with the bar of its clock and the bar of its three buttons
+  for (const [width, height, top, bottom] of [
+    [320, 568, 0, 0],
+    [360, 640, 24, 48],
+  ] as const) {
+    await game.page.setViewportSize({ width, height });
+    await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
+    for (const locale of ['en', 'es'] as const) {
+      await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
+      await expect
+        .poll(async () => (await part(game, 'door-rules').boundingBox())!.y - top, { message: `${width}, ${locale}` })
+        .toBeGreaterThan(98);
+    }
+  }
+});
+
 /** Until the last model is there and the camera stands still. On a slow computer the curtain opens long before. */
 const whole = async (game: Game): Promise<void> =>
   expect(await game.do((g) => g.stage(80_000, 1)), 'the scene should be there').toBe(true);
@@ -823,4 +848,8 @@ test('with the 3D picture: the door', async ({ game }) => {
   await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 30_000 });
   await whole(game);
   await game.picture('stage-7-door');
+  // there the friend has the least room of all
+  await game.page.setViewportSize(SIZES.small);
+  await whole(game);
+  await game.picture('stage-7-door-small');
 });
