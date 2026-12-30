@@ -4,7 +4,7 @@
  * nothing: it cannot call anybody back. Nobody else in the app rings (tools/test/charter.test.ts).
  */
 import type { Clock, PlayerState } from '@game/core';
-import { DAY, dayKey, MINUTE, sunIsCovered } from '@game/core';
+import { BALANCE, DAY, dayKey, MINUTE, sunIsCovered } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import type { StoreApi } from 'zustand/vanilla';
 import type { NotificationService, Services, Unsubscribe } from '../contracts/services.ts';
@@ -34,6 +34,11 @@ export const minuteFor = (days: readonly number[], minute: number): number => {
 export const daysWith = (days: readonly number[], day: number): number[] =>
   days.includes(day) ? days.filter((one) => one !== day) : [...days, day].slice(-DAYS_A_WEEK);
 
+const { defaultOutingMinutes, outingExtendMinutes, wayHomeMinutes } = BALANCE.limits;
+const A_WHOLE_WALK = (defaultOutingMinutes + outingExtendMinutes + wayHomeMinutes) * MINUTE;
+/** The moon covers the sun when it rings, or before a walk that begins now is over. Every eclipse lasts longer than a walk, so none hides in between. */
+const meetsAnEclipse = (at: number): boolean => sunIsCovered(at) || sunIsCovered(at + A_WHOLE_WALK);
+
 /** 1 January 1970 was a Thursday. */
 const weekdayOf = (day: number): number => (day + 4) % 7;
 
@@ -53,8 +58,8 @@ export function nextReminders(reminder: Reminder | null, { now, tz }: Clock, las
   const moments: number[] = [];
   for (let day = over ? today + 1 : today; moments.length < IDS.length; day++) {
     const at = day * DAY + (minute - tz) * MINUTE;
-    // nobody is called outside while the moon covers the sun: the globe would send them home again
-    if (days.includes(weekdayOf(day)) && at > now && !sunIsCovered(at)) moments.push(at);
+    // nobody is called outside when the globe would send them home again
+    if (days.includes(weekdayOf(day)) && at > now && !meetsAnEclipse(at)) moments.push(at);
   }
   return moments;
 }

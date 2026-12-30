@@ -74,6 +74,11 @@ Both stores want eight pictures per language and size, and they must show **the 
 - [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
+**Seen from outside (08:26 UTC, the first run on GitHub, 52705246393):** the part for folding phones is red, only because that machine draws 1,680 points by hand and we do not wait long enough. Two places:
+- `shoot.ts:143`: `page.screenshot({ timeout: 180_000 })` was not enough for *2 · the globe* (`fold-square`). There `PATIENCE` is 3 on GitHub and belongs into that number
+- `eight.pictures.ts:176`: `everythingOnStage({ longer: 2 })` waits 40 seconds times 3, not enough for *4 · how it feels* (`fold-book`). `seconds: 150`, as in *2 · the globe*, is a safe number for every motif
+- *3 · the campfire*, the products for the testers, the graphic and the icon were made. The parts for iphone, ipad and play are still drawing after 30 minutes: their answer comes here
+
 (30 December, 07:10 UTC) **Built, being made beautiful.** `npm run store:pictures` makes all of it; with `STORE_DRAFT=1` small and quick. States: `e2e/store/eight.pictures.ts`, testers + graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`,
 fingers on the camera: `camera.ts`. Button names in the notes: `docs/store/buttons.ts` (a wrong one was tried by hand: the check fails). Documents are up to date.
 
