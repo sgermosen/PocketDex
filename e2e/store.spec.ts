@@ -541,7 +541,7 @@ test('a father in Mexico reaches the limit in the middle of a purchase, and read
   await mum.open();
   await signUp(mum);
   const dad = await anotherPhone({ size: 'small' });
-  await joinAsGrownUp(mum, dad);
+  await confirm(dad, (await joinAsGrownUp(mum, dad)).email);
   for (const phone of [mum, dad]) await inPesos(phone);
   await openShelves(mum);
   await openStore(dad);
