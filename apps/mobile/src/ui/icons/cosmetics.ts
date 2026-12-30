@@ -152,7 +152,13 @@ const FLOATS: Record<string, ((first: string, second: string) => Drawing) | unde
         turn,
       ),
     ),
-    ...place([...stroke(star(24, 24, 20, 7, 6, 1), '#ffffff', 5)], 35, 12.4, 9),
+    // and somebody has drawn a face
+    ...place(
+      [...stroke(oval(24, 24, 20), '#ffffff', 4.6), ...stroke('M17 15V21M31 15V21M14 28Q24 39 34 28', '#ffffff', 4.6)],
+      34,
+      12.6,
+      13,
+    ),
   ],
   aurora: (first, second) => [
     ...stroke('M2 19C9 9 15 21 23 13S38 5 47 13', second, 8, 0.75),

@@ -11,11 +11,13 @@ export interface GlassLook {
   dense: number;
   /** What floats in it: how many at once on a good phone, and how large, in shares of the radius of the glass. */
   inside: { kind: 'leaves' | 'stars' | 'snow'; amount: number; size: number; colors?: [string, string] } | null;
+  /** Somebody has drawn a face on it with a finger. */
+  face: boolean;
   /** The glass swings slowly between its colour and this one. */
   second: V3 | null;
 }
 
-export const CLEAR_GLASS: GlassLook = { rgb: [0.85, 0.93, 1], dense: 1, inside: null, second: null };
+export const CLEAR_GLASS: GlassLook = { rgb: [0.85, 0.93, 1], dense: 1, inside: null, face: false, second: null };
 /** Seconds from one colour to the other and back. */
 export const SWING_S = 9;
 
@@ -31,12 +33,14 @@ const GLASSES: Record<string, Make | undefined> = {
   leaves: (first, second) => ({
     rgb: mix3(first, second, 0.7),
     dense: 2.6,
-    inside: { kind: 'leaves', amount: 90, size: 0.1, colors: ['#ff3d1c', '#ffc21f'] },
+    // the engine shows them much lighter: this becomes red and gold
+    inside: { kind: 'leaves', amount: 130, size: 0.1, colors: ['#b80a04', '#ff7a05'] },
   }),
   frost: (first, second) => ({
     rgb: mix3(first, second, 0.25),
     dense: 3.4,
-    inside: { kind: 'snow', amount: 22, size: 0.055 },
+    inside: { kind: 'snow', amount: 40, size: 0.055 },
+    face: true,
   }),
   aurora: (first, second) => ({ rgb: first, dense: 3.2, second }),
   stars: (first) => ({ rgb: first, dense: 3.8, inside: { kind: 'stars', amount: 90, size: 0.075 } }),

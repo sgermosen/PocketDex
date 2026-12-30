@@ -57,7 +57,7 @@ test('every ribbon in the hand', async ({ game }) => {
   await game.picture('rainbow-ribbon-calm', { languages: ['en'] });
 });
 
-/** The whole snow globe on its table. It is the same picture that waits for a family before the handshake. */
+/** The whole snow globe on its table, as it waits for a family before the handshake. */
 async function overview(game: Game): Promise<void> {
   expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
 }
@@ -67,7 +67,6 @@ test('every glass around the globe', async ({ game }) => {
   test.setTimeout(240_000);
   await game.open({ age: 'kid', stage: true });
   await game.do((g, ids) => g.give(ids.map((id) => ({ type: 'cosmetic', id }))), GLASSES);
-  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }));
   for (const id of GLASSES) {
     const answer = await game.do((g, id) => g.run({ type: 'wardrobe.equip', slot: 'globe', id }), id);
     expect(answer, id).toBeTruthy();
@@ -92,7 +91,6 @@ test('glass that this version does not know is clear', async ({ game }) => {
         ),
       },
     }));
-    g.scene({ kind: 'globe', view: 'overview' });
   });
   await overview(game);
   // a small finger drums on the shelf, and the globe goes away in the middle of it
@@ -101,7 +99,7 @@ test('glass that this version does not know is clear', async ({ game }) => {
     for (let i = 0; i < 24; i++) {
       g.run({ type: 'wardrobe.equip', slot: 'globe', id: i % 2 ? 'globe-starry' : 'globe-berry' });
       if (i === 11) g.scene({ kind: 'title', lit: true });
-      if (i === 17) g.scene({ kind: 'globe', view: 'overview' });
+      if (i === 17) g.scene(null);
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
     g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-berry' });
@@ -135,7 +133,6 @@ test('in calm motion the aurora stands still', async ({ game }) => {
     g.stores.device.getState().change({ calmMotion: true });
     g.give([{ type: 'cosmetic', id: 'globe-aurora' }]);
     g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-aurora' });
-    g.scene({ kind: 'globe', view: 'overview' });
   });
   expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
   await game.picture('globe-aurora-calm', { languages: ['en'] });

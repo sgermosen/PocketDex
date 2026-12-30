@@ -12,6 +12,7 @@ import { engineName, materialInUse, paint } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
+import { frostFace } from './frost-face.ts';
 import type { GlassLook } from './glass.ts';
 import { CLEAR_GLASS, edgeLight, glassColour, glassLook } from './glass.ts';
 import { glassOf } from './view.ts';
@@ -90,6 +91,9 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
       <ViroNode visible={far} scale={[glass, glass, glass]}>
         <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
+        {look.face ? (
+          <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} shadow={false} />
+        ) : null}
         <ViroSphere
           radius={1}
           widthSegmentCount={72}

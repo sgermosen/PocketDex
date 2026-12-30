@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:05
 by: 2026-12-30-a
 needs: [T-021, T-064]
-files: [apps/mobile/src/features/safety/index.ts (new), apps/mobile/src/features/safety/SafetyScreen.tsx (new), apps/mobile/src/features/safety/Rule.tsx (new), apps/mobile/src/features/safety/rules.ts (new), apps/mobile/src/features/safety/useRules.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/rules.ts (new), packages/i18n/src/es/rules.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/safety.test.ts (new), e2e/safety.spec.ts (new)]
+files: [apps/mobile/src/features/safety/index.ts (new), apps/mobile/src/features/safety/SafetyScreen.tsx (new), apps/mobile/src/features/safety/Rule.tsx (new), apps/mobile/src/features/safety/rules.ts (new), apps/mobile/src/features/safety/useRules.ts (new), apps/mobile/src/features/safety/rule-book.ts (new), apps/mobile/src/features/safety/PlayerRules.tsx (new), apps/mobile/src/features/safety/QuietHours.tsx (new), apps/mobile/src/features/safety/Ways.tsx (new), apps/mobile/src/features/safety/Money.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/rules.ts (new), packages/i18n/src/es/rules.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/safety.test.ts (new), e2e/safety.spec.ts (new)]
 verify: npx vitest run --project mobile features/safety && npm run e2e -- safety
 parts: [screens/safety]
 ---
@@ -70,4 +70,5 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family â†’ Grown-ups â
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+The whole page is written, with its words in both languages, and the tests without a browser are green. `rules.ts` = the steps of the controls, `rule-book.ts` = what is on its way to the server, `useRules.ts` = guest, child or grown-up,
+`PlayerRules.tsx`, `QuietHours.tsx`, `Ways.tsx`, `Money.tsx` = the page. Next: play `e2e/safety.spec.ts`, look at every picture, tick the boxes.

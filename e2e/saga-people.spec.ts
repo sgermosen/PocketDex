@@ -132,13 +132,15 @@ const LEVEL = /a text is cut: "1"/;
 const LONG = ['dl-08', 'sl-09', 'ck-12', 'ch-11'] as const;
 
 test('large letters, big buttons and calm: a grandmother reads everything on the smallest phone', async ({ game }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(200_000);
   await game.open({ age: 'adult', size: 'small' });
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
   for (const locale of ['en', 'es'] as const) {
     await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
     for (const id of LONG) {
       await goToStage(game, id);
+      // the tab bar stays from picture to picture, and its letters would grow each time
+      await game.reopen();
       await game.do((g) => g.nav.reset('saga'));
       await game.settled();
       await largeLetters(game);
@@ -171,7 +173,6 @@ test('with a screen reader: names and order of the journey and of a postcard', a
           .map((one) => one.getAttribute('aria-label') ?? one.textContent ?? ''),
       );
   const journey = await order('saga');
-  console.log(JSON.stringify(journey, null, 1));
   const place = (words: RegExp): number => {
     const at = journey.findIndex((one) => words.test(one));
     expect(at, `${words} is said`).toBeGreaterThanOrEqual(0);
@@ -194,7 +195,6 @@ test('with a screen reader: names and order of the journey and of a postcard', a
   await expect(next(game)).toBeVisible();
   await game.settled();
   const card = await order('stage');
-  console.log(JSON.stringify(card, null, 1));
   expect(card).toContain('1 star. For three stars.');
 });
 
