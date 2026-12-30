@@ -115,14 +115,14 @@ export class Friends {
     return row?.family ? 'family' : row?.friend ? 'friend' : null;
   }
 
-  /** The same family, or two families with a friendship between them. */
+  /** The same family, or two families with a friendship between them. One with somebody who is paused opens nothing. */
   async familiesMayMeet(one: string, two: string): Promise<boolean> {
     if (one === two) return true;
     const [row] = await this.base.db.query<{ yes: boolean }>(
       `SELECT EXISTS (
          SELECT 1 FROM players p JOIN players q ON q.family_id = $2
          JOIN friendships f ON f.a_id = LEAST(p.id, q.id) AND f.b_id = GREATEST(p.id, q.id)
-         WHERE p.family_id = $1 AND f.since IS NOT NULL) AS yes`,
+         WHERE p.family_id = $1 AND f.since IS NOT NULL AND NOT p.suspended AND NOT q.suspended) AS yes`,
       [one, two],
     );
     return row!.yes;

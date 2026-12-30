@@ -603,7 +603,7 @@ test('the phone of a child, and a family that is paused', async ({ game: mum, an
   await mum.picture('refused');
   await answer(mum, true);
   await mum.do((g) => g.stores.session.setState({ problem: 'suspended' }));
-  await isSeen(mum, 'Our support team has paused this family.');
+  await isSeen(mum, 'Our support team has paused this profile.');
   await expect(at(mum, 'account-export')).toBeEnabled();
   await expect(at(mum, 'account-delete')).toBeEnabled();
   await mum.picture('paused');

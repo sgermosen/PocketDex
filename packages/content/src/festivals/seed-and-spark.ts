@@ -30,7 +30,7 @@ export const species = inFestival('seed-and-spark', 333, [
     moment: 'Born the minute the toaster worked again, and there was still one screw on the table.',
     mischief: 'Rolls off the table and says: "I am not left over. You forgot me."',
     gift: 'Turns up years later, exactly when something wobbles.',
-    wish: ['play', 'Our game has lost a piece. Come on, screw, you are red!'],
+    wish: ['play', 'Musical chairs! And it knows which one is going to wobble.'],
     askTogether: 'What did you take apart just to see what was inside?',
     trick: ['spin', 'Righty Tighty'],
   }),

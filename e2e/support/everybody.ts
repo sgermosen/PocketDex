@@ -46,7 +46,12 @@ interface Way<S extends ScreenId> {
   /** The mark of what comes a moment later, when the greeting is over. */
   until?: string;
   /** Other pages of the same screen that look nothing like the first one, by a short name: somebody writes there, or answers. */
-  more?: Record<string, Screens[S]>;
+  more?: Record<string, Page<S>>;
+}
+interface Page<S extends ScreenId> {
+  params?: Screens[S];
+  /** The mark of the button that leads there. */
+  touch?: string;
 }
 /** A screen, or one more page of it: "account", "account-login". The name of its pictures. */
 export type Place = ScreenId | `${ScreenId}-${string}`;
@@ -74,9 +79,19 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   festival: { home: 'guest', after: () => new Promise((done) => setTimeout(done, 3_000)) },
   settings: { home: 'guest' },
   credits: { home: 'guest' },
-  legal: { home: 'guest', params: { text: 'privacy-for-children' }, more: { grownUps: { text: 'privacy-notice' } } },
-  account: { home: 'guest', params: { step: 'register' }, more: { login: { step: 'login' } } },
-  joinFamily: { home: 'guest', more: { code: { code: 'ABCD2345' } } },
+  legal: {
+    home: 'guest',
+    params: { text: 'privacy-for-children' },
+    more: { grownUps: { params: { text: 'privacy-notice' } } },
+  },
+  account: { home: 'guest', params: { step: 'register' }, more: { login: { params: { step: 'login' } } } },
+  joinFamily: {
+    home: 'guest',
+    more: {
+      read: { touch: 'pairing-join-child' },
+      code: { params: { code: 'ABCD2345' }, touch: 'pairing-join-child' },
+    },
+  },
   placeGlobe: { home: 'guest' },
   handshake: { home: 'guest' },
   encounter: {
@@ -108,7 +123,7 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   report: { home: 'family' },
   approvals: { home: 'family' },
   familyStore: { home: 'family' },
-  pairPhone: { home: 'family', more: { code: { kid: 'p1' }, add: { add: true } } },
+  pairPhone: { home: 'family', more: { code: { params: { kid: 'p1' } }, add: { params: { add: true } } } },
 };
 
 type Screen = keyof typeof WAYS;
@@ -338,17 +353,22 @@ export async function enterAgain(game: Game, place: Place): Promise<void> {
 async function enter(game: Game, place: Place): Promise<void> {
   const id = screenOf(place);
   const way: Way<Screen> = WAYS[id];
+  const page = place === id ? null : way.more?.[place.slice(id.length + 1)];
   await game.do(
     ({ nav }, { id, params }) => {
       if (nav.current === id && id === 'welcome') return;
       nav.reset('globe');
       if (id !== 'globe') (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
     },
-    { id, params: place === id ? way.params : way.more?.[place.slice(id.length + 1)] },
+    { id, params: page ? page.params : way.params },
   );
   await game.at(id);
   await expect(front(game)).toBeVisible();
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  if (page?.touch) {
+    await game.page.getByTestId(page.touch).click();
+    await expect(game.page.getByTestId(page.touch)).toHaveCount(0);
+  }
   const { until } = way;
   if (until) await expect(game.page.getByTestId(until)).toBeVisible();
   await notesAreGone(game);

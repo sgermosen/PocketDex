@@ -85,6 +85,13 @@ const NEVER_AGAIN: Array<[why: string, lines: Record<string, Line>]> = [
     { es: ['Si ves un guante perdido, ponlo bien alto para que lo encuentren.', /\bponlo\b[^.]*\balto\b/i] },
   ],
   [
+    'a screw among the toys ends up in the mouth of a little sister',
+    {
+      en: ['Our game has lost a piece. Come on, screw, you are red!', /\bpiece\b.*\bscrew\b/i],
+      es: ['Al juego le falta una ficha. ¡Ven, tornillo, eres la roja!', /\bficha\b.*\btornillo\b/i],
+    },
+  ],
+  [
     'what comes out of a well belongs to whoever made the wish',
     { es: ['Tú pides, y la sorpresa se la lleva otra persona.', /\bsorpresa se la lleva\b/i] },
   ],

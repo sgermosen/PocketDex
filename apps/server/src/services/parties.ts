@@ -211,7 +211,8 @@ export class Parties implements Desk {
     const { state } = await this.p.players.read(this.p.base.db, playerId);
     const { nickname, avatar } = state.profile;
     return {
-      member: { playerId, nickname, avatar, level: state.level },
+      // the level is for friends, and whoever sits here may only be the sister of one. No table shows it
+      member: { playerId, nickname, avatar, level: 0 },
       familyId,
       lostAt: null,
       lastSession: null,
@@ -338,6 +339,8 @@ export class Parties implements Desk {
           if (gone) this.soon(table, () => this.remove(table, playerId));
         }
       }
+      // whoever is paused takes along what a friendship has opened to the others of the family
+      if (player) this.friendshipChanged([player]);
     } else if (notice.topic === 'friend') this.friendshipChanged(notice.players);
     // a member who leaves the family takes the friendships along
     else if (notice.topic === 'family') this.askAgain(notice.family ? [notice.family] : null);
