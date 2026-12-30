@@ -213,7 +213,7 @@ test('tired eyes: the largest letters, big buttons, calm, on a small phone', asy
   await expect(toy(game, 'glow-hello')).toBeVisible({ timeout: 12_000 });
   await look('hello');
   expect((await friend(game, uid))!.speciesId).toBe('sockrates');
-  console.log(wrong.join('\n'));
+  expect(wrong).toEqual([]);
 });
 
 test('by ear: every sheet in the order in which it is read', async ({ game }) => {
@@ -221,27 +221,89 @@ test('by ear: every sheet in the order in which it is read', async ({ game }) =>
   await open(game);
   await game.do((g) => g.stores.device.getState().change({ readAloud: true, leftHanded: true }));
   await visit(game, 'zucchinini', { love: 300, sinceGlowUp: 420 }, { ...RICH, ...BAG });
-  const tell = async (name: string, id: string): Promise<void> =>
-    console.log(`--- ${name}\n${await toy(game, id).ariaSnapshot()}`);
-  await tell('page', 'screen-creature');
+  const heard = (id: string, order: string): Promise<void> => expect(toy(game, id)).toMatchAriaSnapshot(order);
+  await heard(
+    'screen-creature',
+    `
+    - button "Back"
+    - heading "Zucchinini" [level=1]
+    - button "More"
+    - text: Level 1
+    - img "2 of 5 hearts"
+    - button "What it can grow into"
+    - button "Its trick: Baby Photo"
+    - button "Make it your buddy"
+    - button "Put it on your team"
+    - img "0 of 3 treats eaten today"
+    - list "Something tasty?":
+      - button "Cheese Moon, 1 in the bag. Its favourite"
+      - button "Marshmallow, 2 in the bag"
+    - button "To level 2, 20 thread and 30 buttons"
+    `,
+  );
   await toy(game, 'next-form').click();
   await game.settled();
-  await tell('card', 'tray-creature');
+  await heard(
+    'tray-creature',
+    `
+    - heading "Glow-Up" [level=1]
+    - text: 1 km side by side It counts while it is your buddy.
+    - progressbar "420 m of 1 km"
+    - text: 2 hearts Treats and walks as your buddy fill them.
+    - img "It is there"
+    - button "Make it your buddy"
+    `,
+  );
+  // the grip and the cross; the ground behind the sheet is silent
+  await expect(toy(game, 'tray-creature').getByRole('button', { name: 'Close' })).toHaveCount(2);
   await game.do((g) => g.nav.back());
   await game.settled();
   await toy(game, 'more').click();
   await game.settled();
-  await tell('more', 'tray-creature');
+  await heard(
+    'tray-creature',
+    `
+    - heading "More about Zucchinini" [level=1]
+    - button "Its name. Zucchinini"
+    - switch "Close to my heart"
+    - button "Take a picture"
+    - button "Its album page. Zucchinini"
+    `,
+  );
   await game.do((g) => g.nav.reset('globe'));
   await visit(game, 'pieceful', { love: 300 }, RICH);
   await toy(game, 'glow-up').click();
   await game.at('glowUp');
   await game.settled();
-  await tell('two thumbs', 'screen-glowUp');
+  await heard(
+    'screen-glowUp',
+    `
+    - button "Back"
+    - heading "Ready, Pieceful?" [level=1]
+    - text: "Two thumbs: yours and somebody you love."
+    - switch "And one more"
+    - switch "One thumb"
+    - button "Not now"
+    `,
+  );
   await game.hold(['One thumb', 'And one more'], 1_500);
   await expect(toy(game, 'glow-hello')).toBeVisible({ timeout: 12_000 });
-  await tell('hello', 'screen-glowUp');
-  console.log(await spoken());
+  await heard(
+    'screen-glowUp',
+    `
+    - heading "Jigsawyer" [level=1]
+    - button "Hello, Jigsawyer!"
+    `,
+  );
+  // whoever cannot read is told the one thing that is missing, what to do with the thumbs, and who came out of the light
+  const lines = (await spoken()).filter((one) => one !== null);
+  expect(lines).toEqual([
+    '1 km side by side. It counts while it is your buddy.',
+    'Two thumbs: yours and somebody you love.',
+    'One thumb is there. Now the other one!',
+    'Hold on, both of you...',
+    expect.stringMatching(/^Jigsawyer\. Born when everyone/),
+  ]);
 });
 
 test('a Spanish family without network', async ({ game }) => {

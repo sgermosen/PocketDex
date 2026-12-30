@@ -65,7 +65,7 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
   await at(game, 'remind-row').click();
   await isSwitched(game, false);
   await game.settled();
-  await expect(at(game, 'remind-hour')).toBeHidden();
+  await expect(game.page.locator('[data-testid^="remind-day-"][aria-checked="true"]')).toHaveCount(0);
   await game.picture('off', { also: ['small'] });
   // nobody was asked for anything until now
   expect(await game.do((g) => g.diary().asked)).toEqual([]);
@@ -129,7 +129,6 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
   await at(game, 'remind-switch').click();
   await isSwitched(game, false);
   await isPlanned(game, []);
-  await expect(at(game, 'remind-hour')).toBeHidden();
 });
 
 test('without a day it is off, and the days stay for another choice', async ({ game }) => {
@@ -231,8 +230,14 @@ test('fingers that drum on everything leave a plan that somebody could have wish
   await isSwitched(game, false);
   await isPlanned(game, []);
   expect(await game.do((g) => g.diary().asked)).toEqual(['notes']);
+  await expect(at(game, 'remind-hour')).toContainText('10:00');
+  // nothing jumps below the finger when it goes on
+  const place = () => at(game, 'remind-switch').boundingBox();
+  const before = await place();
   await at(game, 'remind-switch').click();
   await isPlanned(game, WEEKENDS);
+
+  expect(await place()).toEqual(before);
 
   // two days in the same moment: both count
   await game.hold(['Monday', 'Tuesday'], 80);
@@ -240,6 +245,7 @@ test('fingers that drum on everything leave a plan that somebody could have wish
   await expect(day(game, 2)).toHaveAttribute('aria-checked', 'true');
   await expect(game.page.locator('[data-testid^="remind-day-"][aria-checked="true"]')).toHaveCount(2);
   await isPlanned(game, ['2026-06-01T16:00', '2026-06-02T16:00', '2026-06-08T16:00', '2026-06-09T16:00']);
+  expect(await place()).toEqual(before);
   for (let i = 0; i < 6; i++) await game.tap('Later');
   await expect(game.control('Later')).toBeDisabled();
   await isPlanned(game, ['2026-06-01T19:00', '2026-06-02T19:00', '2026-06-08T19:00', '2026-06-09T19:00']);

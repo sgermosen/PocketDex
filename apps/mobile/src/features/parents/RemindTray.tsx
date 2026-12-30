@@ -40,8 +40,6 @@ export function RemindTray() {
   const isOn = reminder !== null;
   /** What was chosen last. Whoever takes the last day away or switches it off and on again finds the rest as it was. */
   const [wish, setWish] = useState(reminder ?? SUGGESTION);
-  /** Without a day it is off, but the days stay where they are: somebody is about to choose another one. */
-  const [open, setOpen] = useState(isOn);
   const [quiet, setQuiet] = useState(false);
   const asking = useRef(false);
 
@@ -82,7 +80,6 @@ export function RemindTray() {
     const before = latest() ?? { days: [], minute: minuteFor([], wish.minute) };
     const next = { days, minute: minuteFor(days, wish.minute) };
     setWish((old) => ({ ...old, days }));
-    setOpen(true);
     useDevice.getState().change({ reminder: next });
     // for the ear: what else has moved, because nobody sees it from here
     if (touched !== undefined && movesMore(before, next, touched))
@@ -146,7 +143,6 @@ export function RemindTray() {
               onChange={(on) => {
                 if (on) return void save(wish.days);
                 switchOff();
-                setOpen(false);
               }}
               testID="remind-switch"
             />
@@ -167,39 +163,34 @@ export function RemindTray() {
         </Card>
       ) : null}
 
-      {isOn || open ? (
-        <>
-          <View style={styles.part}>
-            <Words kind="strong">{t('parents.remind.days')}</Words>
-            <View style={styles.days}>{WEEKEND.map((day) => plate(day, 'long'))}</View>
-            <View style={styles.days}>{SCHOOL_DAYS.map((day) => plate(day, 'short'))}</View>
+      {/* always there, also when it is off: a sheet that grows puts another button under the second tap of a quick finger */}
+      <View style={styles.part}>
+        <Words kind="strong">{t('parents.remind.days')}</Words>
+        <View style={styles.days}>{WEEKEND.map((day) => plate(day, 'long'))}</View>
+        <View style={styles.days}>{SCHOOL_DAYS.map((day) => plate(day, 'short'))}</View>
+      </View>
+      <View style={styles.part}>
+        <View style={styles.hour}>
+          <Words kind="strong">{t('parents.remind.hour')}</Words>
+          <View style={styles.beside}>
+            <Stepper
+              value={minuteFor(days, wish.minute)}
+              min={from}
+              max={to}
+              step={REMINDER_STEP}
+              format={(value) => t.time(value)}
+              label={t('parents.remind.hour')}
+              lessLabel={t('parents.remind.earlier')}
+              moreLabel={t('parents.remind.later')}
+              onChange={changeHour}
+              testID="remind-hour"
+            />
           </View>
-          <View style={styles.part}>
-            <View style={styles.hour}>
-              <Words kind="strong">{t('parents.remind.hour')}</Words>
-              <View style={styles.beside}>
-                <Stepper
-                  value={minuteFor(days, wish.minute)}
-                  min={from}
-                  max={to}
-                  step={REMINDER_STEP}
-                  format={(value) => t.time(value)}
-                  label={t('parents.remind.hour')}
-                  lessLabel={t('parents.remind.earlier')}
-                  moreLabel={t('parents.remind.later')}
-                  onChange={changeHour}
-                  testID="remind-hour"
-                />
-              </View>
-            </View>
-            {from > hoursFor([]).from ? (
-              <Words kind="label" color="soft">
-                {t('parents.remind.school', { time: t.time(from) })}
-              </Words>
-            ) : null}
-          </View>
-        </>
-      ) : null}
+        </View>
+        <Words kind="label" color="soft">
+          {t('parents.remind.school', { time: t.time(hoursFor(SCHOOL_DAYS).from) })}
+        </Words>
+      </View>
 
       <View style={styles.part}>
         <Words kind="strong">{t('parents.remind.how')}</Words>

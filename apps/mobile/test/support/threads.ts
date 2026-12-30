@@ -55,7 +55,7 @@ export const MARKED = {
     ...['cancelAnimation', 'clamp', 'interpolate', 'interpolateColor'],
     ...['withDecay', 'withDelay', 'withRepeat', 'withSequence', 'withSpring', 'withTiming'],
   ],
-  'react-native-worklets': ['scheduleOnRN', 'scheduleOnUI'],
+  'react-native-worklets': ['scheduleOnRN'],
   '@shopify/react-native-skia': ['notifyChange', 'rect', 'rrect', 'vec'],
 } as const;
 const LIBRARY = new Set<string>([...Object.values(MARKED).flat(), 'Easing', 'Skia']);
@@ -203,8 +203,8 @@ export function createThreads(code: Code) {
   }
 
   /** A parameter that is a worklet, because everybody who calls this hook is asked for one. */
-  function promised({ path }: Binding): boolean {
-    const hook = path.scope.path;
+  function promised({ path, scope }: Binding): boolean {
+    const hook = scope.path;
     return hook.isFunctionDeclaration() && path.listKey === 'params' && path.key === TAKES_HANDS[nameOf(hook.node.id)];
   }
 

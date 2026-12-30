@@ -90,7 +90,7 @@ export function OnStage({
           {under}
         </View>
       ) : null}
-      <View style={styles.free} pointerEvents="box-none">
+      <View style={[styles.free, !!side && styles.oneRow]} pointerEvents="box-none">
         {missing && instead ? <Instead beside={beside}>{instead}</Instead> : null}
         {children}
         {side ? (
@@ -178,6 +178,8 @@ const styles = StyleSheet.create({
   // very large letters: what can scroll in here gives way, so that the button below it stays on the screen
   foot: { flexShrink: 1 },
   free: { flex: 1, alignSelf: 'stretch' },
+  // of the round buttons, whatever else is there
+  oneRow: { minHeight: TOUCH + 2 * SPACE.small },
   instead: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   side: {
     position: 'absolute',

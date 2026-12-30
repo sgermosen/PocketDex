@@ -86,6 +86,12 @@ describe('a task', () => {
     expect(check(`${stranger}\n## Where it stands\nHalf.\n`).join()).toMatch(/no page in docs\/journal/);
   });
 
+  it('may have its list in one line or below its name', () => {
+    const below = TASK.replace('files: [there.ts, later.ts (new)]', 'files:\n  - there.ts\n  - later.ts (new)');
+    expect(parse('T-1.md', below)).toMatchObject({ files: ['there.ts', 'later.ts (new)'] });
+    expect({ ...parse('T-1.md', below), body: '' }).toEqual({ ...parse('T-1.md', TASK), body: '' });
+  });
+
   it('forgets its owner when it is given back', () => {
     const taken = change(TASK, { status: 'taken', by: '2026-12-29-a', since: '2026-12-29 21:40' });
     expect(change(taken, { status: 'open', by: undefined, since: undefined })).toBe(TASK);

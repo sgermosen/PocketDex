@@ -1,5 +1,6 @@
 /** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, the rooms of the grown-ups, and links. */
 import { largeLetters } from './support/evening.ts';
+import { complaints } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 
@@ -310,4 +311,12 @@ test('an invitation fetches the app back to the front, and is not closed togethe
   await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
   await answerAsGrownUp(game);
   await game.at('joinFamily');
+});
+
+test('words that a browser writes and no phone would show are noticed in every picture', async ({ game }) => {
+  await game.open();
+  expect(await complaints(game.page)).toEqual([]);
+  // as if somebody had written {name} into a view instead of a text
+  await game.page.getByTestId('tab-bar').evaluate((bar) => bar.append('Nana'));
+  expect(await complaints(game.page)).toContain('a text lies outside of <Text>, and no phone shows it: "Nana"');
 });

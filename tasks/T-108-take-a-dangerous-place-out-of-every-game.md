@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 03:54
-by: 2026-12-30-a
+status: done
 needs: [T-066, T-109]
 files: [packages/core/src/api.ts, packages/globe/src/types.ts, packages/globe/src/map/join.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/build.ts, packages/globe/src/map/quiet.ts (new), packages/globe/src/index.ts, packages/globe/test/quiet.test.ts (new), apps/server/src/db/migrations/013_quiet.sql (new), apps/server/src/services/quiet.ts (new), apps/server/src/services/atlas.ts, apps/server/src/services/index.ts, apps/server/src/routes/public.ts, apps/server/src/cli/quiet.ts (new), apps/server/src/cli/index.ts, apps/server/test/quiet.test.ts (new), apps/mobile/src/contracts/services.ts, apps/mobile/src/services/net/client.ts, apps/mobile/src/services/shared/keys.ts, apps/mobile/src/state/regions.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/start.ts, apps/mobile/src/features/globe/WaysSheet.tsx, apps/mobile/src/features/globe/NotHere.tsx (new), apps/mobile/test/regions.test.ts (new), apps/mobile/test/net-client.test.ts, apps/mobile/test/support/server.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/globe.spec.ts, infra/README.md, docs/DEPLOYMENT.md, docs/COMPLIANCE.md, docs/ROADMAP.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project globe && npx vitest run --project server quiet public cli && npx vitest run --project mobile regions device net-client && npm run e2e -- globe
@@ -61,7 +59,8 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - [x] Checklist 9.5 played on a real phone or in the browser harness with a moved clock: `quiet add` on Monday, on Tuesday nobody waits there, the phone had the map before. Write down what you did in your page of the journal
 - [x] `git grep -n "never asks\|never ask for it again\|same square twice"` finds nothing that is no longer true
 - [x] A second agent has read what leaves the phone in this change
-- [ ] `npm run check` is green, pictures of the sheet in both languages were looked at
+- [ ] `npm run check` is green as a whole: for the lead, not run here
+- [x] Pictures of the sheet in both languages were looked at
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-117). These things have changed today, in files that you name as well. All of it is pushed, and I do not touch these code files any more:
@@ -86,6 +85,6 @@ Everything of steps 1 to 8 is built: the command, the circles in the map, asking
   streets at a start without a network, and "Nobody waits here" waited for that square; a full phone did not draw the new map; a square that arrived after its globe was removed was still written down.
 - *Repaired in the sheet:* a double tap on "Is a place here not safe?" also touched "Nobody waits here" below the same finger (`FirstMoments`, now in `ui/index.ts`). VoiceOver and TalkBack hear that it is done. Spanish said "nobody else waits
   there"; hint, button and "straight ahead" are clearer.
-- *New in `e2e/globe.spec.ts`:* double taps, and the whole way in Spanish on the smallest phone without a network, left-handed, calm, large letters, a known friend in the list, and nobody close by.
+- *New in `e2e/globe.spec.ts`:* double taps, and the whole way in Spanish on the smallest phone without a network, left-handed, calm, large letters, a known friend in the list, and nobody close by. The test of the greeting now expects the price that the button names, because chance may send somebody rare.
 
 **Not tried:** a real phone (T-005). `npm run check` as a whole is run by the lead; types, biome and the unit tests of globe, server, mobile and i18n for these files are green.

@@ -34,7 +34,8 @@ function useSlide(shown: boolean, away: number) {
     out.value = glide(shown ? 0 : 1, calm, 'settle');
   }, [shown, calm, out]);
   return useAnimatedStyle(() => ({
-    transform: [{ translateY: calm ? 0 : out.value * away }],
+    // in calm mode it fades, and only then it goes away: a browser would still find it over the button of the next screen
+    transform: [{ translateY: calm && out.value < 0.99 ? 0 : out.value * away }],
     opacity: 1 - Math.min(1, Math.max(0, out.value)),
   }));
 }

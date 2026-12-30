@@ -5,10 +5,36 @@
 import type { ComponentRef, Ref } from 'react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { Text } from 'react-native';
+import { SMALLER } from './torn.ts';
 
 type Node = ComponentRef<typeof Text>;
 
-export function useShrink(ref: Ref<Node> | undefined, size: number, least: number | null): Ref<Node> | undefined {
+/** A word that has letters in two lines. */
+function tearsIn(node: HTMLElement): boolean {
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const part = document.createRange();
+  for (let one = walker.nextNode(); one; one = walker.nextNode())
+    for (const word of (one.textContent ?? '').matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+      part.setStart(one, word.index);
+      part.setEnd(one, word.index + word[0].length);
+      const boxes = [...part.getClientRects()].filter((box) => box.width > 0);
+      if (boxes.some((box) => box.top > boxes[0]!.top + boxes[0]!.height / 2)) return true;
+    }
+  return false;
+}
+
+/** Several lines: letters may shrink to `least` of their size until no word is torn apart any more. line = height of a line. */
+export interface KeepWhole {
+  least: number;
+  line: number;
+}
+
+export function useShrink(
+  ref: Ref<Node> | undefined,
+  size: number,
+  least: number | null,
+  whole: KeepWhole | null = null,
+): Ref<Node> | undefined {
   const text = useRef<Node | null>(null);
   useLayoutEffect(() => {
     const node = text.current as unknown as HTMLElement | null;
@@ -31,6 +57,34 @@ export function useShrink(ref: Ref<Node> | undefined, size: number, least: numbe
     };
     fit();
     const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    return () => watch.disconnect();
+  });
+  const [smallest, line] = [whole?.least ?? null, whole?.line ?? 0];
+  useLayoutEffect(() => {
+    const node = text.current as unknown as HTMLElement | null;
+    if (smallest === null || !node) return;
+    const fit = (): void => {
+      let now = 1;
+      const show = (): void => {
+        node.style.fontSize = `${size * now}px`;
+        node.style.lineHeight = `${line * now}px`;
+      };
+      show();
+      if (node.clientWidth === 0) return;
+      while (now > smallest && tearsIn(node)) {
+        now = Math.max(smallest, now * SMALLER);
+        show();
+      }
+    };
+    fit();
+    // only a new width is a reason to look again: the height follows from what is done here
+    let width = node.clientWidth;
+    const watch = new ResizeObserver(() => {
+      if (node.clientWidth === width) return;
+      width = node.clientWidth;
+      fit();
+    });
     watch.observe(node);
     return () => watch.disconnect();
   });
