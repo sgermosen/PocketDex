@@ -1,9 +1,11 @@
-import type { ChangeKidRequest, Command } from '@game/core';
+import type { ChangeKidRequest, Command, SafetySettings } from '@game/core';
 import { DAY, DEFAULT_AVATAR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { confirmAddress } from '../friends/support.ts';
+import { secondPhone } from '../live-line/support.ts';
 import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
+import { colleague } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { child, person, startWorld } from '../support/world.ts';
 
@@ -225,6 +227,53 @@ describe('a grown-up who has just come in', () => {
     expect(letterTo(dad).map(({ subject }) => subject)).toEqual(["Your yes or no for your child's game"]);
   });
 
+  it('reads whose family it is as soon as the address is confirmed: somebody else may have typed it', async () => {
+    const stranger = await confirmed({ nickname: 'Quiet Teapot' });
+    const letterTo = async (who: Phone) => {
+      await strict.settled();
+      return strict.mails.filter(({ to }) => to === who.email).map(({ subject, text }) => ({ subject, text }));
+    };
+    // with the link of the first letter, once
+    const partner = await strict.parent({ ...(await invitedBy(stranger)), locale: 'es' });
+    for (let i = 0; i < 2; i++) await confirmAddress(strict, partner);
+    expect((await letterTo(partner)).map(({ subject }) => subject)).toEqual([
+      expect.stringContaining('sí o'),
+      'Ahora eres parte de una familia de Mirabrilla',
+    ]);
+
+    // whoever knows nothing of all this tries to register, and then takes the way that our letter names
+    const victim = await strict.parent(await invitedBy(stranger));
+    await expect(strict.parent({ email: victim.email })).rejects.toThrow('emailTaken');
+    const known = (await letterTo(victim)).at(-1)!;
+    expect(known.subject).toBe('You already have a Mirabrilla account');
+    expect(known.text).toContain('Quiet Teapot');
+    expect(known.text).toContain('do not add a child there');
+    await victim.ok('POST /v1/auth/forgot', { body: { email: victim.email } });
+    await strict.settled();
+    const body = { token: strict.token('reset', victim.email), password: 'a new pair of boots' };
+    await victim.ok('POST /v1/auth/reset', { body });
+    const { subject, text } = (await letterTo(victim)).at(-1)!;
+    expect(subject).toBe('You are part of a Mirabrilla family now');
+    expect(text).toContain('Quiet Teapot');
+    expect(text).toContain('can open their game on another phone');
+    // the next new password is nothing special
+    await victim.ok('POST /v1/auth/forgot', { body: { email: victim.email } });
+    await strict.settled();
+    const before = strict.mails.length;
+    await victim.ok('POST /v1/auth/reset', { body: { ...body, token: strict.token('reset', victim.email) } });
+    await strict.settled();
+    expect(strict.mails).toHaveLength(before);
+
+    // nobody has invited the first one, and an own family needs no such words
+    const alone = await confirmed();
+    await expect(strict.parent({ email: alone.email })).rejects.toThrow('emailTaken');
+    expect((await letterTo(alone)).map(({ subject }) => subject)).toEqual([
+      "Your yes or no for your child's game",
+      'You already have a Mirabrilla account',
+    ]);
+    expect((await letterTo(alone)).at(-1)!.text).not.toContain('together with');
+  });
+
   it('decides nothing about a child before the own address is confirmed', async () => {
     const mum = await confirmed();
     const kid = await strict.kid(mum, { ageBand: 'little' });
@@ -247,6 +296,67 @@ describe('a grown-up who has just come in', () => {
 
     await confirmAddress(strict, dad);
     expect(await change()).toMatchObject({ status: 200, body: looser });
+  });
+
+  it('logs nobody else out and lets nobody spend more before the own address is confirmed', async () => {
+    const mum = await confirmed();
+    const kid = await strict.kid(mum);
+    const dad = await strict.parent(await invitedBy(mum));
+    const phones = await dad.ok('GET /v1/sessions');
+    const logOut = (who: Phone) =>
+      dad.call('DELETE /v1/sessions/:id', { params: { id: phones.find((s) => s.playerId === who.id)!.id } });
+    const change = (body: Partial<SafetySettings>) =>
+      dad.call('PUT /v1/family/players/:id/safety', { params: { id: dad.id }, body });
+    const money = async () => {
+      const { safety, nextCap } = await mum.ok('GET /v1/me');
+      return [safety.purchases, safety.monthlyCapCents, nextCap?.cents];
+    };
+    const [, cap] = await money();
+    for (const refused of [
+      await logOut(mum),
+      await logOut(kid),
+      await change({ purchases: 'on' }),
+      await change({ monthlyCapCents: Number(cap) + 100 }),
+      await change({ radiusM: 300, purchases: 'on', monthlyCapCents: 100 }),
+    ])
+      expect(refused).toMatchObject({ status: 403, error: 'emailUnverified' });
+    for (const phone of [mum, kid]) expect((await phone.call('GET /v1/me')).status).toBe(200);
+    expect(await money()).toEqual(['off', cap, undefined]);
+    // less is fine for everybody, also when the page sends along what is there already
+    expect(await change({ purchases: 'off', monthlyCapCents: 500 })).toMatchObject({ status: 200 });
+    expect(await money()).toEqual(['off', 500, undefined]);
+    expect((await logOut(dad)).status).toBe(200);
+
+    dad.session = (await secondPhone(strict, dad)).session;
+    await confirmAddress(strict, dad);
+    expect(await change({ purchases: 'on', monthlyCapCents: 900 })).toMatchObject({ status: 200 });
+    expect(await money()).toEqual(['on', 500, 900]);
+    expect((await logOut(kid)).status).toBe(200);
+    expect(await kid.call('GET /v1/me')).toMatchObject({ error: 'session' });
+  });
+
+  it('does not count as the one who decides while the other grown-up is paused', async () => {
+    const mum = await confirmed();
+    const kid = await strict.kid(mum);
+    const dad = await strict.parent(await invitedBy(mum));
+    const mia = await colleague(strict, 'support');
+    await mia.phone.ok('POST /admin/api/players/:id/suspend', {
+      params: { id: mum.id },
+      body: { suspended: true, reason: 'Plays around the clock', why: 'robot' },
+    });
+    const playersOf = async () =>
+      ((await mum.ok('GET /v1/account/export')) as { players: Array<{ playerId: string }> }).players.map(
+        ({ playerId }) => playerId,
+      );
+    const remove = (who: Phone) =>
+      who.call('DELETE /v1/family/players/:id', { params: { id: kid.id }, body: { password: who.password } });
+    expect(await playersOf()).toContain(kid.id);
+    expect(await remove(dad)).toMatchObject({ error: 'emailUnverified' });
+    await confirmAddress(strict, dad);
+    expect(await playersOf()).toEqual([mum.id]);
+    expect(await remove(mum)).toMatchObject({ error: 'suspended' });
+    await strict.db.query('UPDATE accounts SET verified_at = NULL WHERE player_id = $1', [dad.id]);
+    expect((await remove(mum)).status).toBe(200);
   });
 });
 

@@ -212,12 +212,7 @@ export class Accounts {
    * The names of the other grown-ups in the family, in the words of this reader. `confirmed`: only those who have confirmed
    * their address. Nobody can invite without it, so for a new member these are the ones who were there before.
    */
-  private async othersOf(
-    t: Tx,
-    playerId: string,
-    reader: { locale: string },
-    confirmed = false,
-  ): Promise<string[]> {
+  private async othersOf(t: Tx, playerId: string, reader: { locale: string }, confirmed = false): Promise<string[]> {
     const rows = await t.query<{ nickname: string }>(
       `SELECT o.nickname FROM players me JOIN players o ON o.family_id = me.family_id AND o.id <> me.id
        JOIN accounts a ON a.player_id = o.id WHERE me.id = $1 AND (a.verified_at IS NOT NULL OR NOT $2) ORDER BY o.id`,

@@ -144,8 +144,10 @@ export const PARADE: Record<string, Step> = {
       keeper: keeper(g),
     }),
   'globe-walk': goForAWalk,
-  /** The flat ground is a sketch first. So much later the slowest phone has painted all of it. */
+  /** The flat ground is a sketch first. So much later the slowest phone has painted all of it. A page that arrives late would stop the steps again. */
   'globe-felt': async (g) => {
+    g.nav.reset('globe');
+    await pause(10_000);
     await goForAWalk(g);
     await pause(30_000);
   },
