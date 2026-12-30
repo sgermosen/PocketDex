@@ -86,6 +86,6 @@ Built, then played by somebody else.
 - Screen readers said "Buy, 70": it is "Buy, 70 buttons" now, and what a thing does and why it cannot be had is said when it is touched. Families with *Read aloud* hear it as well
 - The same hat lay on the screen four times, and the button showed another one. *"It suits you"* about the glass of a globe became *"Oh, how lovely."* Hats lie on a table in the round picture
 
-**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 6,000 unit tests, recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040).
+**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 3,787 unit tests (without the two factories and the console; all of them, 4,431, ran on GitHub at 03:04), recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040).
 
 **Cannot be tried here:** real screen readers and the letter size of a real phone (tested by hand-made letters at 1.3 times). *To the garden* appears by itself with the garden screen (T-043), whose test should touch it once.

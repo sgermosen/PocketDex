@@ -90,7 +90,7 @@ win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; A
   them, and `sits` in the list of winners only matters in the instant in which somebody changes tables. `live-line/` is green in memory and on a real PostgreSQL 16. `storm.test.ts` lets nine phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
 - The real client of the app (`createRealtime` and `createParty`) was tried by hand against this server: two phones, one of them in a tunnel, won together.
 
-**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 6,000 unit tests, recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040). Two windows with the real screen are played by `e2e/coop.spec.ts` of T-052.
+**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 3,787 unit tests (without the two factories and the console; all of them, 4,431, ran on GitHub at 03:04), recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040). Two windows with the real screen are played by `e2e/coop.spec.ts` of T-052.
 
 **Looked at by 2026-12-30-a**, somebody who did not build it. Four mistakes were found, each with a test in `attacks.test.ts` that failed before:
 - **A stranger could stay at a table.** A child is taken out of its family, and its friendship was the only one between that family and another one. If somebody of the family was sitting down in that very

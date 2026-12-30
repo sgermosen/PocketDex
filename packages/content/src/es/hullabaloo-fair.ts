@@ -149,7 +149,7 @@ export const globe: GlobeText = {
     cardbeep: {
       // cartón + bip
       name: 'Cartobip',
-      moment: 'Nació de una caja de zapatos, dos cartones de huevos, un rollo entero de cinta adhesiva y la palabra "bip".',
+      moment: 'Nació de una caja de zapatos, una lata de galletas, un rollo entero de cinta adhesiva y la palabra "bip".',
       mischief: 'Le piden que ordene su cuarto, parpadea dos veces y contesta: "Orden desconocida".',
       gift: 'Te entiende perfectamente, hasta los días en que solo quieres decir "bip".',
       askTogether: 'Si construyéramos un robot, ¿qué trabajo le daríamos primero?',
