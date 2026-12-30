@@ -238,7 +238,7 @@ test('nobody touches the wind: a soft cheer, no second ring and not a word about
   await toy(game, 'start').click();
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
   await toy(game, 'cheer').click();
-  await expect(game.text('A soft cheer. That counts too.').or(game.text('That is its soft spot!'))).toBeVisible({
+  await expect(game.text(/A soft cheer. That counts too.|begins to smile/)).toBeVisible({
     timeout: 10_000,
   });
   await expect(game.page.getByTestId('fan-miss')).toBeVisible({ timeout: 20_000 });

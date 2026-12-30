@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import type { ModelInfo } from '../export/info.ts';
 import { KINDS, type Kind } from '../look/types.ts';
 import { sha256 } from './hash.ts';
-import { OUTPUT } from './paths.ts';
+import { OUTPUT, PUBLISHED } from './paths.ts';
 import { type AssetKey, assetKey } from './signing.ts';
 
 export interface FileEntry {
@@ -36,13 +36,11 @@ export interface AssetIndex {
   assets: AssetEntry[];
 }
 
-const INDEX = `${OUTPUT}index.json`;
-
-/** What the last build has left, without entries whose files are gone or damaged. */
-export function readIndex(): Map<string, AssetEntry> {
-  if (!existsSync(INDEX)) return new Map();
-  const { assets } = JSON.parse(readFileSync(INDEX, 'utf8')) as AssetIndex;
-  const there = ({ file, bytes }: FileEntry) => existsSync(OUTPUT + file) && statSync(OUTPUT + file).size === bytes;
+/** What a build has left in its folder, without entries whose files are gone or damaged. */
+export function readIndex(folder = OUTPUT): Map<string, AssetEntry> {
+  if (!existsSync(`${folder}index.json`)) return new Map();
+  const { assets } = JSON.parse(readFileSync(`${folder}index.json`, 'utf8')) as AssetIndex;
+  const there = ({ file, bytes }: FileEntry) => existsSync(folder + file) && statSync(folder + file).size === bytes;
   return new Map(
     assets
       .filter(there)
@@ -56,6 +54,22 @@ export function readIndex(): Map<string, AssetEntry> {
 }
 
 export const nameOf = ({ id, kind }: { id: string; kind: Kind }): string => `${kind}/${id}`;
+
+/**
+ * A phone knows a file by the hash of its bytes, and another computer never draws the same bytes again. So a model that the published
+ * version has made from the same things goes into this one byte for byte. Nothing, when its file is not what the list says.
+ */
+export function takeOver(entry: AssetEntry, folder = PUBLISHED): AssetEntry | undefined {
+  const { picture, mist, ...model } = entry;
+  const take = (wanted: FileEntry | undefined): FileEntry | undefined => {
+    if (!wanted) return undefined;
+    const data = readFileSync(folder + wanted.file);
+    return sha256(data) === wanted.sha256 ? writeOutput(wanted.file, data) : undefined;
+  };
+  if (!take(model)) return undefined;
+  const [front, shape] = [take(picture), take(mist)];
+  return { ...model, ...(front ? { picture: front } : {}), ...(shape ? { mist: shape } : {}) };
+}
 
 /** In one step: whoever stops a build in the middle leaves the old file behind, and never half a new one. */
 export function writeOutput(file: string, data: string | Uint8Array): FileEntry {

@@ -107,9 +107,16 @@ function choicesIn(slot: CosmeticSlot, player: Wardrobe, content: GameContent): 
   return comesOff(slot) ? [null, ...things] : things;
 }
 
+/** The drawers that the dice open. What somebody wears from a newer version of the app stays on: nobody could bring it back. */
+export const rolledIn = (player: Wardrobe, content: GameContent) =>
+  DRESSED.filter((slot) => {
+    const id = player.wardrobe.equipped[slot];
+    return !id || content.cosmeticById.has(id);
+  });
+
 /** With one lantern and an empty drawer the dice would do nothing: then there are none. */
 export const canDressUp = (player: Wardrobe, content: GameContent): boolean =>
-  DRESSED.some((slot) => choicesIn(slot, player, content).length > 1);
+  rolledIn(player, content).some((slot) => choicesIn(slot, player, content).length > 1);
 
 /** The drawer that is open at the beginning: one in which something can be done. A new keeper begins with itself. */
 export const firstDrawer = (player: Wardrobe, content: GameContent): DrawerId =>
@@ -118,7 +125,7 @@ export const firstDrawer = (player: Wardrobe, content: GameContent): DrawerId =>
 /** The dice: one owned thing or nothing from each drawer, and always something else than now. */
 export function dressUp(player: Wardrobe, content: GameContent, seed: number): Dress {
   const rng = new Rng(seed);
-  const drawers = DRESSED.map((slot) => ({ slot, choices: choicesIn(slot, player, content) }));
+  const drawers = rolledIn(player, content).map((slot) => ({ slot, choices: choicesIn(slot, player, content) }));
   const several = drawers.filter(({ choices }) => choices.length > 1);
   const other = several.length ? rng.pick(several).slot : null;
   return Object.fromEntries(

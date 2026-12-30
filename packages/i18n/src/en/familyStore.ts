@@ -40,6 +40,8 @@ export const familyStore = {
     other: 'The pass still has {count} days with a walk.',
   },
   has: '{name} has this already.',
+  /** Paid, and our server has not seen the receipt yet. */
+  coming: 'Paid, and on its way to {name}.',
   enough: '{name} got this today. That is enough for one day.',
 
   /** What the phone shows while it asks for the grown-up. */
@@ -60,7 +62,7 @@ export const familyStore = {
   /** The same thing for the same person is not finished yet, and somebody touches the price once more. */
   again: {
     title: 'The first one is still on its way',
-    text: '{offer} for {name} comes by itself as soon as it is paid. If you pay again, you pay for it twice.',
+    text: 'It comes to {name} by itself as soon as it is paid. If you pay again, you pay for it twice.',
     yes: 'Pay again',
     no: 'I will wait',
   },

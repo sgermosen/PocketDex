@@ -1,5 +1,6 @@
 import type { AvatarLook, CosmeticDef, CosmeticId } from '@game/core';
 import { COSMETIC_SLOTS } from '@game/core';
+import type { TextKey } from '@game/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import {
   feel,
   IconButton,
   KeeperMedallion,
+  LOOK_CHOICES,
   LookPicker,
   Shelf,
   SPACE,
@@ -25,7 +27,19 @@ import {
   Words,
 } from '../../ui/index.ts';
 import type { DrawerId, Dress, Thing } from './drawers.ts';
-import { canDressUp, comesOff, DRESSED, drawerOf, dressUp, firstDrawer, inOrder, surprise } from './drawers.ts';
+import {
+  canDressUp,
+  comesOff,
+  DRESSED,
+  drawerOf,
+  dressUp,
+  firstDrawer,
+  inOrder,
+  rolledIn,
+  surprise,
+  wear,
+  wornIn,
+} from './drawers.ts';
 import { About, DrawerButton, ON_WALKS, ThingPlate, whereOf } from './Things.tsx';
 import { useDressing } from './use-dressing.ts';
 
@@ -34,9 +48,15 @@ const DRAWERS: readonly DrawerId[] = ['me', ...COSMETIC_SLOTS];
 const LOW = 700;
 /** Six tabs of "Me" side by side need a little more than the usual column of the smallest phones. */
 const NARROW = 340;
+/** Whoever chooses hair wants to see it, and a favourite colour is the colour of the coat: in "Me" these two hang beside the keeper. */
+const COVERS = ['hat', 'outfit'] as const;
+/** The second tap of a double tap does not take off again what the first one has put on. */
+const DOUBLE_TAP_MS = 450;
 /** A tablet has room for a larger drawing. */
 const WIDE = 700;
 
+/** Every choice has its name there. */
+type LookText = Extract<TextKey, `onboarding.look.${string}`>;
 /** What the dice have changed, as it was before them. */
 interface Before {
   avatar?: AvatarLook;
@@ -67,6 +87,7 @@ export function WardrobeScreen() {
   const [before, setBefore] = useState<Before>({});
   /** Several throws in a row are one: what comes back is the last thing that somebody chose. */
   const rolled = useRef({ avatar: false, dress: false });
+  const putOnAt = useRef(0);
 
   function orderOf(id: DrawerId): readonly CosmeticId[] {
     return id === 'me' ? [] : drawerOf(id, dressed, content).map(({ look }) => look.id);
@@ -89,6 +110,17 @@ export function WardrobeScreen() {
     AccessibilityInfo.announceForAccessibility(text);
     speak(text);
   };
+  /** What is in a drawer, for whoever cannot read. */
+  const introduce = (id: DrawerId): string => {
+    if (id === 'me') return t('wardrobe.me');
+    const inside = drawerOf(id, dressed, content);
+    const on = inside.find(({ state }) => state === 'worn');
+    const awake = inside.some(({ state }) => state !== 'asleep');
+    return toSay(t(`common.slot.${id}`), on?.look.name ?? t(awake ? 'wardrobe.idle.tryOn' : 'wardrobe.idle.asleep'));
+  };
+  /** A screen reader reads the title of the page now, so only the voice of the game speaks. */
+  const first = useRef(() => speak(introduce(open)));
+  useEffect(() => first.current(), []);
   const cheer = (): void => {
     services.audio.play('sticker-press');
     services.haptics.play('tick');
@@ -100,7 +132,7 @@ export function WardrobeScreen() {
     setOpen(id);
     setOrder(orderOf(id));
     setLooked(null);
-    speak(id === 'me' ? t('wardrobe.me') : t(`common.slot.${id}`));
+    speak(introduce(id));
   };
   const touch = ({ look, state, origin }: Thing): void => {
     if (state === 'asleep') {
@@ -110,10 +142,15 @@ export function WardrobeScreen() {
     setLooked(null);
     if (DRESSED.some((slot) => slot === look.slot)) rolled.current.dress = false;
     if (state === 'worn' && comesOff(look.slot)) {
+      if (Date.now() - putOnAt.current < DOUBLE_TAP_MS) return;
       feel.off();
-      return putOn({ [look.slot]: null });
+      putOn({ [look.slot]: null });
+      return tell(t('wardrobe.off', { name: look.name }));
     }
-    if (state === 'owned') putOn({ [look.slot]: look.id });
+    if (state === 'owned') {
+      putOnAt.current = Date.now();
+      putOn({ [look.slot]: look.id });
+    }
     cheer();
     tell(toSay(look.name, look.description, ON_WALKS.has(look.slot) ? t('wardrobe.nextWalk') : undefined));
   };
@@ -122,26 +159,54 @@ export function WardrobeScreen() {
     become(next);
   };
 
+  /** The dice change several things at once: whoever does not see them hears what they are. */
+  const tellDress = (dress: Dress): void => {
+    const next = { wardrobe: { ...player.wardrobe, equipped: wear(worn, dress) } };
+    tell(toSay(...DRESSED.map((slot) => content.cosmeticById.get(wornIn(slot, next) ?? '')?.name)));
+  };
+  const tellLook = (next: AvatarLook): void =>
+    tell(
+      toSay(
+        ...(['hair', 'hairColor', 'color'] as const).map((part) => {
+          const id = LOOK_CHOICES[part].find(({ value }) => value === next[part])?.id;
+          return id && toSay(t(`onboarding.look.parts.${part}`), t(`onboarding.look.${part}.${id}` as LookText));
+        }),
+      ),
+    );
+
   const roll = (): void => {
     const seed = services.clock.now();
     setLooked(null);
     if (open === 'me') {
       if (!rolled.current.avatar) setBefore((old) => ({ ...old, avatar }));
       rolled.current.avatar = true;
-      become(surprise(avatar, seed));
+      const next = surprise(avatar, seed);
+      become(next);
+      tellLook(next);
     } else {
-      const dress = Object.fromEntries(DRESSED.map((slot) => [slot, worn[slot] ?? null]));
+      const dress = Object.fromEntries(rolledIn(dressed, content).map((slot) => [slot, worn[slot] ?? null]));
       if (!rolled.current.dress) setBefore((old) => ({ ...old, dress }));
       rolled.current.dress = true;
-      putOn(dressUp(dressed, content, seed));
+      const next = dressUp(dressed, content, seed);
+      putOn(next);
+      tellDress(next);
     }
     cheer();
   };
+  /** The dice of this drawer: nobody loses the clothes because of a haircut. */
+  const back = open === 'me' ? before.avatar : before.dress;
   const undo = (): void => {
-    if (before.avatar) become(before.avatar);
-    if (before.dress) putOn(before.dress);
-    rolled.current = { avatar: false, dress: false };
-    setBefore({});
+    if (open === 'me' && before.avatar) {
+      become(before.avatar);
+      tellLook(before.avatar);
+      rolled.current.avatar = false;
+      setBefore(({ dress }) => (dress ? { dress } : {}));
+    } else if (before.dress) {
+      putOn(before.dress);
+      tellDress(before.dress);
+      rolled.current.dress = false;
+      setBefore(({ avatar: own }) => (own ? { avatar: own } : {}));
+    }
     setLooked(null);
     cheer();
   };
@@ -152,13 +217,17 @@ export function WardrobeScreen() {
     const look = slot === beside?.slot || slot === open ? undefined : content.cosmeticById.get(worn[slot] ?? '');
     return look ? [look] : [];
   });
-  const drawer = bigButtons ? TOUCH + 8 : TOUCH;
+  // a tablet has room for all eight, if each of them is a little smaller
+  const drawer = bigButtons ? TOUCH + 8 : width < WIDE ? TOUCH : TOUCH - 2;
   const plate = bigButtons ? 88 : 76;
   const drawn = width < WIDE ? 1 : 1.6;
+  /** What the keeper has taken off for a moment to look at itself. */
+  const hung = open === 'me' ? COVERS.flatMap((slot) => content.cosmeticById.get(worn[slot] ?? '') ?? []) : [];
+  const figure = useMemo(() => (open === 'me' ? wear(worn, { hat: null, outfit: null }) : worn), [open, worn]);
 
   return (
     <OnStage
-      scene={{ kind: 'showcase', subject: { keeper: { avatar, equipped: worn } }, realm: player.realm }}
+      scene={{ kind: 'showcase', subject: { keeper: { avatar, equipped: figure } }, realm: player.realm }}
       title={t('wardrobe.title')}
       onBack={nav.back}
       side={
@@ -177,7 +246,7 @@ export function WardrobeScreen() {
           {nav.has('photo') ? (
             <IconButton icon="photo" label={t('wardrobe.photo')} onPress={() => nav.push('photo')} testID="to-photo" />
           ) : null}
-          {before.avatar || before.dress ? (
+          {back ? (
             <IconButton icon="sign-undo" label={t('wardrobe.undo')} feeling={null} onPress={undo} testID="undo" />
           ) : null}
         </>
@@ -226,12 +295,12 @@ export function WardrobeScreen() {
         <View style={styles.instead}>
           <View style={styles.line}>
             <KeeperMedallion avatar={avatar} size={160 * drawn} label={t.nickname(player.profile.nickname)} />
-            {beside ? <CosmeticMedallion cosmetic={beside} size={132 * drawn} /> : null}
+            {beside ? <CosmeticMedallion cosmetic={beside} size={116 * drawn} /> : null}
           </View>
           {others.length ? (
             <View style={styles.line}>
               {others.map((look) => (
-                <CosmeticMedallion key={look.id} cosmetic={look} size={64 * drawn} />
+                <CosmeticMedallion key={look.id} cosmetic={look} size={60 * drawn} />
               ))}
             </View>
           ) : null}
@@ -239,6 +308,13 @@ export function WardrobeScreen() {
       }
       testID="wardrobe"
     >
+      {hung.length && !noPicture ? (
+        <View style={[styles.beside, leftHanded ? styles.right : styles.left]} pointerEvents="none" testID="hung">
+          {hung.map((look) => (
+            <CosmeticMedallion key={look.id} cosmetic={look} size={low ? 60 : 72} />
+          ))}
+        </View>
+      ) : null}
       {beside && !noPicture ? (
         <View style={[styles.beside, leftHanded ? styles.right : styles.left]} pointerEvents="none">
           <CosmeticMedallion cosmetic={beside} size={low ? 96 : 104} />
@@ -256,7 +332,7 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: SPACE.tiny },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', gap: SPACE.small },
   left: { left: SPACE.normal },
   right: { right: SPACE.normal },
 });

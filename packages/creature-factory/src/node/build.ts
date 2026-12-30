@@ -4,10 +4,10 @@ import type { Kind, Look } from '../look/types.ts';
 import { Examiner } from './examine.ts';
 import { sha256, stable } from './hash.ts';
 import { completeLook, optionsFor } from './make.ts';
-import { type AssetEntry, nameOf, readIndex, tidyOutput, writeIndex, writeOutput } from './output.ts';
+import { type AssetEntry, nameOf, readIndex, takeOver, tidyOutput, writeIndex, writeOutput } from './output.ts';
 import { makePacks, writeManifest } from './packs.ts';
 import { bundlePage, bundleProduct, PagePool } from './pages.ts';
-import { OUTPUT } from './paths.ts';
+import { OUTPUT, PUBLISHED } from './paths.ts';
 import { allRecipes, type Recipe } from './recipes.ts';
 import { printReport, type Reported } from './report.ts';
 import { loadWorld, type World } from './species.ts';
@@ -33,6 +33,8 @@ interface Workshop {
   /** Hash of the program that builds the models. */
   version: string;
   before: ReadonlyMap<string, AssetEntry>;
+  /** What the phones of the families have: the last published version. Only a real release knows it. */
+  published: ReadonlyMap<string, AssetEntry>;
   portraits: boolean;
 }
 
@@ -53,7 +55,8 @@ export async function build({ only, kinds, jobs, portraits }: BuildOptions): Pro
   const reported: Reported[] = [];
   let noted = Date.now();
   try {
-    const shop: Workshop = { world, examiner, pool, version: sha256(product), before, portraits };
+    const published = readIndex(PUBLISHED);
+    const shop: Workshop = { world, examiner, pool, version: sha256(product), before, published, portraits };
     // all are examined first, so that every recipe is compared with all others
     const problems = new Map(chosen.map((r) => [r, examiner.examine(r)]));
     for (const r of chosen) problems.set(r, examiner.examine(r));
@@ -91,7 +94,9 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
     const look = completeLook(recipe);
     const options = optionsFor(recipe, shop.world);
     const key = sha256(shop.version + stable([look, options]));
-    let entry = shop.before.get(nameOf(recipe));
+    const known = shop.published.get(nameOf(recipe));
+    const published = known?.key === key ? takeOver(known) : undefined;
+    let entry = published ?? shop.before.get(nameOf(recipe));
     let built = false;
     if (entry?.key !== key) {
       const { glb, info, warnings } = await shop.pool.run('model', look, options);
@@ -106,7 +111,7 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
       built = true;
     }
     problems.push(...limits(entry));
-    return { recipe, problems, built, entry };
+    return { recipe, problems, built, published: !built && published !== undefined, entry };
   } catch (problem) {
     return { recipe, problems: [...problems, error((problem as Error).message)], built: false };
   }

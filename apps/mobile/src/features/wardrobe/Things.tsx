@@ -18,7 +18,6 @@ import {
   TOUCH,
   Toy,
   toyColour,
-  useRoom,
   useText,
   useTheme,
   vinyl,
@@ -142,7 +141,6 @@ export interface AboutProps {
 /** Always as high as two lines, so that the keeper does not jump from hat to hat. */
 export function About({ thing, drawer, something, low }: AboutProps) {
   const t = useText();
-  const { heading } = useRoom();
   const waits = thing?.state === 'asleep' ? thing.origin : null;
   const text = thing
     ? (whereOf(waits, t) ?? thing.look.description)
@@ -152,7 +150,7 @@ export function About({ thing, drawer, something, low }: AboutProps) {
     <View style={styles.about} testID="about">
       {waits ? <Where origin={waits} /> : null}
       <View style={[styles.words, { minHeight: low ? 60 : 68 }]}>
-        <Words kind={low ? 'strong' : 'heading'} ref={heading} {...grows}>
+        <Words kind={low ? 'strong' : 'heading'} {...grows}>
           {thing?.look.name ?? t(`common.slot.${drawer}`)}
         </Words>
         <Words kind={low ? 'label' : 'body'} {...grows}>
