@@ -152,6 +152,8 @@ async function everything(): Promise<string[]> {
 
 /** The server ends in the middle of this step, every time a little later, until it lives through all of it. */
 async function untilItLives(step: () => Promise<{ status: number; error?: string | undefined }>): Promise<void> {
+  // a family hears of a new child after the reply
+  await world.settled();
   const before = await everything();
   for (let n = 0; ; n++) {
     const stop = from(n, () => {

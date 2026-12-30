@@ -545,17 +545,21 @@ test.describe('the globe from outside', () => {
     }
   });
 
-  test('the light in the globe stays until the next one has arrived', async ({ game }) => {
+  test('the light of the day stays until the next one has arrived', async ({ game }) => {
     test.setTimeout(180_000);
     await alone(game);
-    await game.do((g) => g.quality('low'));
+    await game.do((g) => {
+      g.quality('low');
+      g.run({ type: 'outing.start', together: true });
+    });
     await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
+    /** Of the globe on its table, 0 to 255. */
     const brightness = async (): Promise<number> => {
       const points = await colours(game, [6, 6], { x: 80, y: 280, width: 230, height: 230 });
       return points.reduce((sum, one) => sum + one, 0) / points.length;
     };
-    const asleep = await brightness();
-    // on a tired machine the engine waits for a new light a little longer
+    const before = await brightness();
+    // a tired machine: the engine waits long for everything that it is given from now on
     await game.page.evaluate(() => {
       const { fetch } = window;
       window.fetch = async (...asked) => {
@@ -563,13 +567,18 @@ test.describe('the globe from outside', () => {
         return fetch(...asked);
       };
     });
-    await game.do((g) => g.run({ type: 'outing.start', together: true }));
+    await game.do((g) =>
+      g.stores.game.setState(({ player }) => {
+        const outing = player!.outing!;
+        return { player: { ...player!, outing: { ...outing, activeMs: outing.daylightMs / 6 } } };
+      }),
+    );
     const seen: number[] = [];
-    for (let i = 0; i < 6; i++) {
-      await game.page.waitForTimeout(500);
+    for (let i = 0; i < 8; i++) {
+      await game.page.waitForTimeout(400);
       seen.push(await brightness());
     }
-    expect(Math.min(...seen), [asleep, ...seen].map(Math.round).join()).toBeGreaterThan(asleep * 0.9);
+    expect(Math.min(...seen), [before, ...seen].map(Math.round).join()).toBeGreaterThan(before * 0.9);
   });
 
   test('for calm eyes nothing flies: mist covers everything, also what shines, before the globe turns into the streets', async ({

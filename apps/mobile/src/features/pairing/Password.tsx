@@ -4,7 +4,7 @@ import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, Card, PasswordField, problemText, tell, useText } from '../../ui/index.ts';
-import { Leaf, wait } from './parts.tsx';
+import { Leaf, useRoomFor, wait } from './parts.tsx';
 
 export interface PasswordProps {
   back: (() => void) | null;
@@ -14,6 +14,7 @@ export interface PasswordProps {
 /** Another grown-up may do everything that this one may do. So a phone that lies on the table is not enough to invite one. */
 export function Password({ back, onTyped }: PasswordProps) {
   const t = useText();
+  const { low } = useRoomFor();
   const email = useSession((s) => s.email);
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<{ error: unknown } | null>(null);
@@ -58,7 +59,8 @@ export function Password({ back, onTyped }: PasswordProps) {
     <Leaf
       title={t('pairing.title')}
       back={busy ? wait : back}
-      icon="parents"
+      // on a small phone the way to a new password would lie below the edge, just when somebody needs it
+      icon={low ? undefined : 'parents'}
       heading={t('pairing.password.title')}
       text={t('pairing.password.text')}
       footer={

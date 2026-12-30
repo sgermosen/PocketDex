@@ -103,6 +103,11 @@ export class Attempts {
     await this.db.query('DELETE FROM attempts WHERE key = $1', [key]);
   }
 
+  /** Also from every network: `login:<address>` and `login:<address>:<network>`. It reads the whole table, so only for rare requests. */
+  async clearEverywhere(key: string): Promise<void> {
+    await this.db.query("DELETE FROM attempts WHERE key = $1 OR starts_with(key, $1 || ':')", [key]);
+  }
+
   private async add(key: string, { windowS }: Allowance, now: number): Promise<Counter> {
     const [row] = await this.db.query<{ count: number; reset_at: number }>(
       `INSERT INTO attempts AS a (key, count, reset_at) VALUES ($1, 1, $2)

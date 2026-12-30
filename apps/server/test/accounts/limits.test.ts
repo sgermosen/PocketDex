@@ -86,6 +86,37 @@ describe('guessing', () => {
   });
 });
 
+describe('a new password', () => {
+  it('works at once for whoever reads the letter, however many old ones were tried before', async () => {
+    const owner = await world.parent();
+    const home = '203.0.113.90';
+    const login = async (password: string) => {
+      const phone = from(home);
+      return phone.call('POST /v1/auth/login', {
+        body: { email: owner.email, password, work: await phone.work(), deviceId: phone.deviceId },
+      });
+    };
+    const invite = (phone: Phone, password: string) => phone.call('POST /v1/family/invite', { body: { password } });
+    for (let i = 0; i < 6; i++) await invite(owner, `an old one ${i}`);
+    for (let i = 0; i < 8; i++) await login(`an old one ${i}`);
+    expect(await invite(owner, owner.password)).toMatchObject({ status: 429, error: 'slowDown' });
+    expect(await login(owner.password)).toMatchObject({ status: 429, error: 'slowDown' });
+
+    await from(home).ok('POST /v1/auth/forgot', { body: { email: owner.email } });
+    await world.settled();
+    const password = 'a new pair of boots';
+    const reset = (token: string) => from(home).call('POST /v1/auth/reset', { body: { token, password } });
+    // a letter that nobody has written opens nothing, and forgives nothing
+    expect(await reset('A'.repeat(43))).toMatchObject({ status: 400, error: 'token' });
+    expect(await login(owner.password)).toMatchObject({ status: 429 });
+    expect(await reset(world.token('reset', owner.email))).toMatchObject({ status: 200 });
+    const back = await login(password);
+    expect(back).toMatchObject({ status: 200 });
+    const phone = Object.assign(from(home), { session: back.body });
+    expect(await invite(phone, password)).toMatchObject({ status: 200 });
+  });
+});
+
 describe('age gate', () => {
   it('remembers a phone that has failed twice for a day', async () => {
     const phone = world.phone();
