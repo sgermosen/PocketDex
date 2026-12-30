@@ -76,7 +76,7 @@ const LANTERN: V3 = [-0.52, 0, 0.5];
 const ROOF: V3 = [0, 0.84, -0.02];
 
 const HILLS: readonly Hill[] = [
-  { x: 0.12, z: -0.5, radius: 0.37, high: 0.085 },
+  { x: 0.12, z: -0.5, radius: 0.39, high: 0.085 },
   { x: 0.63, z: -0.4, radius: 0.185, high: 0.05 },
   { x: -0.55, z: -0.55, radius: 0.15, high: 0.06 },
 ];

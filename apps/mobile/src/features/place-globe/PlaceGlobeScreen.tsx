@@ -4,7 +4,7 @@
  */
 import type { LatLng } from '@game/core';
 import { BALANCE } from '@game/core';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { askGrownUp, useLeaveGuard } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { realTimers } from '../../services/shared/timing.ts';
@@ -58,14 +58,15 @@ export function PlaceGlobeScreen() {
   };
   const [way, setWay] = useState(start);
   const here = way.at(-1)!;
-  const go = useCallback((to: NewStop): void => {
-    // whoever comes back to the globe does not see it come down once more
+  const go = (to: NewStop): void =>
     setWay((all) => [
+      // whoever comes back to the globe does not see it come down once more
       ...all.map((one) => (one.on === 'map' && one.stands === 'now' ? { ...one, stands: 'already' as const } : one)),
       stop(to),
     ]);
-  }, []);
   const back = (): void => setWay((all) => all.slice(0, -1));
+  /** The way back leads past the page that is there now: it would ask at once again. */
+  const instead = (to: NewStop): void => setWay((all) => [...all.slice(0, -1), stop(to)]);
   useLeaveGuard(
     way.length > 1
       ? () => {
@@ -75,10 +76,8 @@ export function PlaceGlobeScreen() {
       : null,
   );
 
-  const open = (center: LatLng): void => {
-    const { globe } = useDevice.getState();
-    go(onMap({ center, radiusM: globe?.radiusM ?? BALANCE.reach.defaultGlobeM }));
-  };
+  const mapAt = (center: LatLng): NewStop =>
+    onMap({ center, radiusM: useDevice.getState().globe?.radiusM ?? BALANCE.reach.defaultGlobeM });
   const place = async (where: Place): Promise<void> => {
     const old = useDevice.getState().globe;
     try {
@@ -129,9 +128,8 @@ export function PlaceGlobeScreen() {
     case 'here':
       return (
         <Here
-          onFound={open}
-          // the way back does not lead through a page that would ask at once again
-          onNothing={(because) => setWay((all) => [...all.slice(0, -1), stop({ on: 'town', because })])}
+          onFound={(center) => instead(mapAt(center))}
+          onNothing={(because) => instead({ on: 'town', because })}
           onTown={toTown('asked')}
         />
       );
@@ -139,8 +137,8 @@ export function PlaceGlobeScreen() {
       return (
         <FindTown
           because={here.because}
-          onChosen={open}
-          onAllowed={() => setWay((all) => [...all.slice(0, -1), stop({ on: 'here' })])}
+          onChosen={(center) => go(mapAt(center))}
+          onAllowed={() => instead({ on: 'here' })}
         />
       );
     case 'show':
