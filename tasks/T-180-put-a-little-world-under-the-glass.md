@@ -55,8 +55,11 @@ dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), t
 **Looked at on machines of GitHub:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, small, tablet), the globe screen with all its panels in both languages, the story page, shaking with and without the pack of the
 globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03), and the seven tests of the globe on the
 stage with the land that throws no shadow (08:21). In the real Android app the globe is as beautiful as in the browser and stands above Wick with its whole foot (08:08, look `phone-my9uecux`: globe, garden, first page and encounter).
-**On its way (08:42 UTC):** the last look at everything together on two machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe`, and the screens that share the frame with the globe (`encounter wardrobe shop globe on-stage outing less-motion`).
-**The very next step:** read what they say, look at their pictures, delete `e2e/zz-little-world-*`. Then somebody who did not build it looks at the pictures (last box).
+**The last look at everything together** on machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe` 7 of 7 (08:57), and the screens that share the frame with the globe 18 of 18 (09:01: encounter, wardrobe, stall, globe, `on-stage`, handshake and campfire).
+**On its way (09:22 UTC):** all eight globes once more in both lights and from three sides, the real screens in both languages, and the globe in the real Android app with the frame that asks with `useSize` since 08:43.
+**The very next step:** look at these pictures, delete `e2e/zz-little-world-*`. Then somebody who did not build it looks at the pictures (last box):
+`E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`, and `npm run look -- phone -g "^screen-globe$"`.
+Repaired on the way, because they were red on slow machines of GitHub and waited for a time instead of for what happens: `turnCard` in `e2e/support/campfire.ts`, the held ribbon in `e2e/less-motion.spec.ts`, the double touches in `e2e/story.spec.ts`.
 
 What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
 said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):
@@ -120,6 +123,7 @@ Decisions, each with its reason:
 - *The floor of the island comes up behind its raised edge* (`packages/globe/src/models/island.ts`): the camera that lands behind the keeper saw a thin bright line of sky across the whole evening, because no chunk is drawn far away. A test looks from four heights
 - *The heart on the brass plate is made of two long drops* that lean on each other: three balls looked like berries on a tablet
 - *Tests take a picture of the globe only when the flight is over* (`everythingOnStage({ seconds: 60 })`), and a finger waits for a drawn picture: on a slow machine the flight takes longer than any fixed time
+- *Pictures of the day wait until the light has turned* (`longer: 4` in `e2e/stage.spec.ts`): the lamps of the room are made anew for the day, and on a slow machine the first two pictures had none and a grey sky. In the game nobody sees this moment, the handshake lies in between
 - *Light that shines through roofs in the streets* is the same fault as the one of the little windows. The cure is tried and stands in T-266, not in `MapLayer.tsx`, because T-098 holds that file
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)

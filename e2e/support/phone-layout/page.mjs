@@ -5,12 +5,10 @@
  */
 import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/load';
 import { dress, length } from './dress.mjs';
-import { longestWord, ruler } from './ruler.mjs';
+import { lineOf, longestWord, ruler, SHARPNESS } from './ruler.mjs';
 
 /** Letters are rounded in another way. A mistake is a gap, a line or the whole screen: nothing on our screens is closer together than 8 points. */
 const TOLERANCE = 6;
-/** Points of the screen for one of ours, on the phone of tools/look.mjs. */
-const SHARPNESS = 2.625;
 
 /** React keeps what it knows about an element on the element: two versions in turns, and its newest properties say which one counts. */
 function fibreOf(element) {
@@ -73,13 +71,13 @@ function build(element, above, rules, yoga, pieces) {
 
   const native = nativeOf(element);
   const box = yoga.Node.create(yoga.rules[mode]);
-  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks };
+  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks, room: Number.POSITIVE_INFINITY };
   pieces.push(piece);
   if (native) dress(box, native.style);
   if (native?.kind === 'Text') {
     box.setMeasureFunc(
       ruler(element, (height) => {
-        piece.room = Math.min(piece.room ?? height, height);
+        piece.room = Math.min(piece.room, height);
       }),
     );
     return [box];
@@ -125,20 +123,19 @@ function differences({ element, box, above, kind }) {
     if (off.left > 0 && off.left <= standsOut + 1) off.left = 0;
     off.top = top - element.offsetTop - around.clientTop;
   }
-  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same
+  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same, or see missingFor
   const line = kind === 'Text' ? Number.parseFloat(getComputedStyle(element).lineHeight) || 0 : 0;
   const enough = { height: Math.max(TOLERANCE, line - 1), top: Math.max(TOLERANCE, line / 2) };
   return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));
 }
 /**
  * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
- * box that is too low they end as dots of 4 points (TextLayoutManager.kt and NSTextStorage+FontScaling.m of React Native). How much is missing, in points.
+ * box that is too low they end as a dot (apps/mobile/src/ui/text/shrink.ts draws it here, too). How much is missing, in points.
  */
 function missingFor({ element, room, shrinks }) {
-  if (!shrinks || room === undefined || !element.checkVisibility({ opacityProperty: true })) return 0;
-  // Android has only whole points of the screen for a line, and takes one more
-  const line = Math.ceil(Number.parseFloat(getComputedStyle(element).lineHeight) * SHARPNESS - 0.01) / SHARPNESS;
-  return Math.max(0, line - room - 0.01);
+  if (!shrinks || !element.checkVisibility({ opacityProperty: true })) return 0;
+  // `|| 0`: nobody has said how high its line is, so its letters do, and it shrinks with them
+  return Math.max(0, lineOf(element) - room - 0.01) || 0;
 }
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };

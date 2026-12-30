@@ -20,25 +20,32 @@ const BARE = {
   animation: 'none',
 };
 
+/** Pixels of the screen for one of our points, on the phone of tools/look.mjs. */
+export const SHARPNESS = 2.625;
+/** How high a line of this text is on that phone: Android counts it in whole pixels, rounded up. NaN = nobody has said it, its letters do. */
+export const lineOf = (text) =>
+  Math.ceil(Number.parseFloat(getComputedStyle(text).lineHeight) * SHARPNESS - 0.01) / SHARPNESS;
+
 /** Asks a twin beside the text. Nobody ever sees it: it is gone again before the browser paints. */
 function twinOf(text) {
   const twin = text.cloneNode(true);
   Object.assign(twin.style, BARE);
+  const higher = lineOf(text) / Number.parseFloat(getComputedStyle(text).lineHeight) || 1;
   const known = new Map();
   return (width) => {
     if (!known.has(width)) {
       twin.style.width = width;
       text.parentNode.appendChild(twin);
       // not getBoundingClientRect: a drawing that is shown smaller than it is would make its words smaller, too
-      const wide = Number.parseFloat(getComputedStyle(twin).width);
-      known.set(width, { width: Math.ceil(wide - 0.01), height: twin.offsetHeight });
+      const [wide, high] = ['width', 'height'].map((what) => Number.parseFloat(getComputedStyle(twin)[what]));
+      known.set(width, { width: Math.ceil(wide - 0.01), height: high * higher });
       twin.remove();
     }
     return known.get(width);
   };
 }
 
-/** heard: gets every height that the text has to do with. */
+/** heard: is told how much room there is for its height, each time that there is an end to it. */
 export function ruler(text, heard) {
   const ask = twinOf(text);
   return (width, how, height, howHigh) => {

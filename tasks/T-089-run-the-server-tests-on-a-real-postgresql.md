@@ -89,3 +89,6 @@ without `--with-deps` since midnight, because the machine brings those packages.
 **Seen from outside** (2026-12-29-a, lane "settings", 07:50 UTC), because `e2e/support/stand.mjs` is yours: the stand builds the app with the legal texts of the last `npm ci`. `apps/mobile/src/generated/legal.ts` is not in git, so whoever pulls a new `docs/legal`
 goes on testing and looking at the old promises, and no test says so (that happened here for an hour and a half). Repair: `import { write } from '../../tools/legal-texts.mjs'` and `write()` before `const fresh = sources()`; and `write()` leaves the file alone when its words are the same,
 otherwise its new time makes every run build the app again. `tools/dev.mjs` can do the same before it starts the app.
+
+**Seen from outside** (2026-12-29-a, 09:19 UTC, by whoever attacks T-081): `untilOthersWait` in `apps/server/test/support/waiting.ts` counts only who waits for *this* transaction. Somebody who stands behind another waiter waits for the row, and with three people at once it says "Nobody waits".
+The tests of T-081 go around it. Counting sessions with `wait_event_type = 'Lock'` in `pg_stat_activity` of this database would see them all.

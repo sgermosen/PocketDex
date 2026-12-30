@@ -146,3 +146,6 @@ counts a line in whole pixels, rounded up, and its box not: 22.8 points in a box
 were in danger with normal letters as well. `friends/Packing.tsx` has the same number as the bag and belongs to T-062: `style={{ lineHeight: 17 }}` is enough there.
 **All 35 screens, small phone, largest letters, both languages (09:18 UTC, `web-everybody-my9x1lv5`):** the level beside the face was the worst place, and only one other was left: the number on a round button (*family*: *Gift* 1, the grown-ups' room 2). Both are repaired. The harness said so of the way on a dream pot as well, and that was wrong:
 where the things in a column have a little too little room, a browser takes it from the text, a phone lets them stand out by a point. So the box of the text itself counts only when somebody has given it a height.
+
+**Seen from outside** (2026-12-29-a, 09:19 UTC): `complaints()` in `e2e/support/friendly.ts` calls an `<input>` with a native `<label for>` "a control without a name" (the web pages for parents, T-079). `(element as HTMLInputElement).labels?.[0]?.textContent ??` before `element.textContent` should do. And `accessibilityLiveRegion` is silent on every iPhone:
+that is [T-278](T-278-say-aloud-on-an-iphone-what-changes-by-itself.md), which waits for your `Words.tsx`.

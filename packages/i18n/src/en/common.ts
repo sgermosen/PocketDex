@@ -33,7 +33,8 @@ export const common = {
     settings: 'Settings',
     home: 'Home',
     letsGo: 'Let’s go!',
-    askGrownUp: 'Ask your grown-up',
+    // a hyphen that never breaks: a button has room for few words in a line, and "grown-/up" is none of them
+    askGrownUp: 'Ask your grown\u2011up',
   },
 
   /** The words of the game. Never write them by hand in another text file. */
@@ -312,7 +313,7 @@ export const common = {
   /** For screen readers: the wooden toggle at the upper edge of a sheet. The big button beside the title is only called "Close". */
   handle: 'Handle. Pull it down to close',
   /** For screen readers: the cards of a stack, so that they are not mistaken for the way back to the last screen. */
-  card: { before: 'Card before', next: 'Next card' },
+  card: { before: 'Previous card', next: 'Next card' },
   timesItem: '{count} x {item}',
 
   day: {

@@ -111,7 +111,7 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 behind every toy, and only a bubble on its way up passes in front of its face.
 
 `e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`. All of it was played once more on 30 December,
-after the games had learned to follow the finger that plays (`parts/finger.ts`).
+after the games had learned to follow the finger that plays (`parts/finger.ts`), and all eight with a gesture and everything special once more at 09:00 to 09:17 UTC, after T-274 had given the frame its new way to ask for its size (`useRoomOfGame` in `Play.tsx`).
 
 **The real Android app has shown all eight** (run `phone-my9ohntx` of T-261, 30 December, 05:31 to 05:46 UTC, on an emulator of GitHub, pictures and log were read). No crash. Lanterns, string, moon, cradle, stars, arrows, cushions, mat, small lights, Wick,
 letters, the night and the warm light are the same as in the browser. A message of the emulator covered the middle of every picture. Two things were different, and neither is a fault of a game:
@@ -185,8 +185,8 @@ other four).
   `ReactViewGroup.kt`), so a blind child would only have found the toys by swiping through all of them
 - **`doubleTap` in the UI kit.** The iPhone tells the double tap of a screen reader as `onAccessibilityTap` and never as the action `activate` (`accessibilityActivate` in `RCTViewComponentView.mm`), so nobody could have laid the hand down
   on the pad of the breaths or on the statue. The games, `meet/HoldButton.tsx` and `meet/Board.tsx` use it now. Read in the source of React Native, not tried with a voice.
-  Four places outside of the games still tell it to one of the two systems only, and somebody has each of these files in work: `ui/game/ThumbPad.tsx:148`, `features/friends/Parcel.tsx:99` and `features/photo/Window.tsx:305` (an iPhone hears nothing),
-  `ui/surfaces/Sheet.tsx:108` (Android hears nothing). Each is one line, `{...doubleTap(what it does)}`; `test/ui/gestures.test.ts` then has to look for that word
+  Four places outside of the games still tell it to one of the two systems only, and somebody has each of these files in work: `ui/game/ThumbPad.tsx:148`, `features/friends/Parcel.tsx:99` and `features/photo/Window.tsx:302` (an iPhone hears nothing),
+  `ui/surfaces/Sheet.tsx:111` (Android hears nothing). Each is one line, `{...doubleTap(what it does)}`; `test/ui/gestures.test.ts` then has to look for that word
 - **tickle-bubbles:** a finger that slides from one bubble to the next pops what laughs, as small hands do. The one with a cold is spared then: only a finger that comes down on it means it
 - **night-lights:** a lantern that is lit flickers when it is touched once more, and then it shines on. It went dark, although it still counted
 - **lullaby:** the glove takes hold of the moon itself, not of the air beside it

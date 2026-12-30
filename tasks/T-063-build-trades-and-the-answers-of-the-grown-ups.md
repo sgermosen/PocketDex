@@ -78,6 +78,9 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
+**Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
+`Math.min(offer.level, levelLimit(player.level))` for whoever receives, with a short line when it is less. The love goes down to one heart as well.
+
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
 2026-12-30, 08:15 UTC (lane "friends", after T-062).
@@ -108,7 +111,7 @@ the grown-up of a child say no; what has gone to sleep is one quiet line. At 07:
 - **Large letters** (more than 1.15 times the usual size, `LARGE_LETTERS` in `table.ts`): on the table every text has one line, the rainbow is seen and not said, and the lights lose their small labels and grow instead. Otherwise the words of both sides ran into each
   other. In a question the words stand below the pictures then, with the whole width for them, and also on a phone of 360 points: beside them, *Moves to Whistling Tortoise* had three lines. The felt has no seam then: large words need all of it, and a dashed line behind letters is hard on weak eyes.
 - **A second touch never answers anything:** an answered question gets lower, and the *Yes* of the next one comes up below the same finger. `<FirstMoments>` rests the page for 0.4 seconds after each answer, and also between the pages of a trade (*Not this time* lies where *Show it* was).
-  **For everybody:** below a question that has just been answered the page rests as well (`BetweenScreens` in `nav/Screens.tsx`), because on a very small phone *Not this time* lies below *Not yet*. Played with `tremble()` in `e2e/trades.spec.ts`.
+  Played with `tremble()` in `e2e/trades.spec.ts`, "two children ask".
 - **A *Not this time* is told until something else has ended with the same person** (`sortTrades`): twenty tables a day are allowed with one friend (T-081, `tradeAsksPerDay`), and a page full of refusals tells a child only that it is not wanted. Every Brumigo that has come keeps its line.
 - **Whoever leaves while a Brumigo is chosen is not replaced without a word:** *With whom?* comes back and stays, also when only one is left and `<PeoplePicker>` has chosen that one by itself (`choose` in `BeginTrade.tsx`, `e2e/trades.spec.ts`, "whoever leaves").
 - **A low table** begins at 146 points for a side (160 with large letters): below that, the face and the level lay on the seam. It was found on a phone of 360 x 640, with a sentence of two lines above the table.
