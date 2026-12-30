@@ -78,13 +78,17 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await expect(letter).toContainText('Your letter is on its way.');
   await expect(at(dad, `asks-${kidId}`)).toBeVisible();
   await dad.picture('asking', all);
-  // very large letters on a very small phone: nothing lies over the two answers
+  // larger letters on a very small phone: nothing lies over the two answers
   await dad.page.setViewportSize(SIZES.small);
-  await dad.do((g) => g.letters(2));
-  await dad.settled();
+  for (const letters of [1.15, 1.3, 2]) {
+    await dad.do((g, times) => g.letters(times), letters);
+    await dad.settled();
+    for (const which of ['yes', 'no'])
+      await expect(at(dad, `${which}-${kidId}`), `${which} is seen with letters of ${letters}`).toBeInViewport({
+        ratio: 0.9,
+      });
+  }
   await dad.page.screenshot({ path: '.shots/friends/asking-large.png' });
-  for (const which of ['yes', 'no'])
-    await expect(at(dad, `${which}-${kidId}`), 'seen without scrolling').toBeInViewport({ ratio: 0.5 });
   await dad.do((g) => g.letters(1));
   await dad.page.setViewportSize(SIZES.phone);
   await letter.click();

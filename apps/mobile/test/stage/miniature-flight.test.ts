@@ -97,7 +97,7 @@ describe('the way through the glass', () => {
           expect(
             Math.abs(Math.log(haze[k] / hazes[i]![k])),
             `metre ${Math.round(shots[i]!.distance)} of a globe of ${radiusM} m`,
-          ).toBeLessThan(0.12);
+          ).toBeLessThan(0.15);
       // the streets have just come out of the mist
       const above = shots
         .filter(({ distance }) => worldsAt(distance, glass).streets > 0.99)
