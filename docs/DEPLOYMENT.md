@@ -146,8 +146,9 @@ Staging runs an image from GitHub (6.2)? Then build the app with the key of the 
 sh infra/stack.sh staging exec server game create-admin you@example.com          # production: exec server-1
 ```
 
-It prints a one-time password that is good for seven days. Log in at `/admin/`, choose your own password, scan the code with an authenticator app and keep the ten recovery
-codes on paper. Everybody else is invited in the console, page _Staff_, each with the smallest role that is enough; their one-time passwords also wait for seven days.
+It prints a one-time password that is good for seven days; its dashes and capital letters do not matter. Log in at `/admin/`, choose your own password, scan the code with an authenticator
+app and keep the ten recovery codes on paper. A new phone later: page _My account_, _Link another phone_, which asks for your password. Everybody else is invited in the console, page _Staff_,
+each with the smallest role that is enough; their one-time passwords also wait for seven days.
 Nobody can log in any more? The same command makes a new one-time password, unlinks the old app and makes you an owner.
 
 **2.5 Real maps**

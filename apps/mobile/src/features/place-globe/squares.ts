@@ -66,7 +66,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
       if (!wanted.includes(id)) known.delete(id);
     }
   }
-  async function fetch(id: string): Promise<void> {
+  async function bring(id: string): Promise<void> {
     underWay.add(id);
     try {
       const pack = await load(id);
@@ -87,7 +87,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
   }
   function look(): void {
     stop();
-    for (const id of wanted) if (!known.has(id) && !blank.has(id) && !underWay.has(id)) void fetch(id);
+    for (const id of wanted) if (!known.has(id) && !blank.has(id) && !underWay.has(id)) void bring(id);
     tell();
   }
   function later(): void {

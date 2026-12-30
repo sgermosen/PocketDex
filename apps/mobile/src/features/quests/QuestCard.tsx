@@ -5,6 +5,7 @@ import {
   Card,
   GoalPatch,
   GoalRow,
+  Heard,
   IconButton,
   inSentences,
   progressOf,
@@ -18,7 +19,6 @@ import {
   Words,
 } from '../../ui/index.ts';
 import type { Entry } from './board.ts';
-import { Heard } from './Heard.tsx';
 
 export interface QuestCardProps {
   entry: Entry;

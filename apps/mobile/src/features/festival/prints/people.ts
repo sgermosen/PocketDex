@@ -166,7 +166,7 @@ export function head(
       ...top,
       // the nose is one small stroke, and only a face that is large enough has one
       ...(r > 12
-        ? [{ d: arc(x + look * r * 0.18, y + r * 0.26, r * 0.12, 20, 160), stroke: ink, width: r * 0.07 }]
+        ? [{ d: arc(x + look * r * 0.18, y + r * 0.17, r * 0.1, 20, 160), stroke: ink, width: r * 0.07 }]
         : []),
     ],
   };

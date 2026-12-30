@@ -78,4 +78,16 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-Just started.
+2026-12-30, 04:35 UTC (lane "friends", after T-062).
+
+**Works:** `trades.ts` with its test (whose turn it is, lights, whom I may choose, who may lie on the table, order of the list, who has moved in). The words in both languages (`trade.ts`, `approvals.ts`). `hand-art.ts` draws the open hand in the skin
+and the sleeve of whoever holds it out. In core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081, which has not written its server yet).
+
+**Missing:** both screens, `befriendOnServer`, `e2e/trades.spec.ts`. As long as T-081 has no routes, only answers that a test makes up (`page.route`) can play the screens.
+
+**Next step:** `use-trades.ts` (the list and the calls), then `TradeTable.tsx`.
+
+**Decisions**
+- The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps.
+- The nod asks once more with `ask()`, because the honest sentence belongs to that moment: whoever touches *Nod* by mistake has lost nothing yet. *Not this time* never asks.
+- No thumb goes to whoever waits: a side that has nodded shows a small tick at its face and nothing else.

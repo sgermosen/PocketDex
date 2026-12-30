@@ -2,9 +2,8 @@
  * A small printing shop. A poster is printed from a few blocks, one for each ink: flat colours first, the dark lines last and a hair beside
  * them, as it happens on a fair morning. Marks of the gouge do what gradients do elsewhere. Data without React, on a sheet of 320 x 270.
  */
-import type { Drawing, Mark, Point } from '../../../ui/icons/draw.ts';
-import { arc, leaf, oval } from '../../../ui/icons/draw.ts';
-import { alpha } from '../../../ui/theme/colour-math.ts';
+import type { Drawing, Point } from '../../../ui/icons/draw.ts';
+import { arc, curve, leaf, oval } from '../../../ui/icons/draw.ts';
 
 export const SHEET = { width: 320, height: 270 } as const;
 
@@ -91,10 +90,10 @@ export function ridges(
   return d;
 }
 
-/** Side by side, like shading with a comb: rows of slivers inside of a box, to be cut out with a shape. */
+/** Side by side, like shading with a comb: rows of slivers around a middle, to be cut out with a shape. */
 export function hatch(
-  x: number,
-  y: number,
+  mx: number,
+  my: number,
   w: number,
   h: number,
   {
@@ -108,7 +107,6 @@ export function hatch(
   const random = seeded(seed);
   const a = (turn * Math.PI) / 180;
   const [cos, sin] = [Math.cos(a), Math.sin(a)];
-  const [mx, my] = [x + w / 2, y + h / 2];
   const point = (u: number, v: number): Point => [mx + u * cos - v * sin, my + u * sin + v * cos];
   let d = '';
   for (let v = -h / 2; v <= h / 2; v += gap) {
@@ -226,7 +224,11 @@ export function press(ink: string) {
     const eye = w * 0.24;
     const shift = look * w * 0.5;
     const mouth = wobbly
-      ? `M${n(x - w * 0.62 + shift)} ${n(y + w * 0.92)}q${n(w * 0.2)} ${n(-w * 0.34)} ${n(w * 0.42)} 0t${n(w * 0.42)} 0t${n(w * 0.42)} ${n(-w * 0.1)}`
+      ? curve(
+          [-0.8, -0.48, -0.16, 0.16, 0.48, 0.8].map(
+            (k, i): Point => [n(x + shift + w * k), n(y + w * [0.66, 1.04, 0.82, 1.12, 0.86, 0.6][i]!)],
+          ),
+        )
       : arc(x + shift, y + w * 0.38, w * 0.62, 24, 156);
     return [
       ...(cheeks
@@ -257,6 +259,3 @@ export function press(ink: string) {
   return { ink, flat, line, dark, piece, limb, shade, smile };
 }
 export type Press = ReturnType<typeof press>;
-
-/** Thin colour over a finished picture: morning, dusk, the glow of a lamp. */
-export const glaze = (d: string, colour: string, amount: number): Mark => ({ d, fill: alpha(colour, amount) });

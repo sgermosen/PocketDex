@@ -2,8 +2,9 @@
 import type { Locale } from '@game/i18n';
 import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
-import type { LegalId, LegalWords } from '../apps/mobile/src/contracts/legal.ts';
+import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
+import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { largeLetters } from './support/evening.ts';
@@ -18,17 +19,10 @@ const settingsOf = async (game: Game): Promise<DeviceSettings> => (await game.st
 const profileOf = async (game: Game) => (await game.state()).player.profile;
 const opened = (game: Game): Promise<string[]> => game.do((g) => g.diary().opened);
 
-const plain = (words: LegalWords = []): string => words.map((word) => word.text).join('');
-/** What the ribbon of a text says: its first line, for any child, and "grown-ups" in one piece. */
-function titleOf(id: LegalId, language: Locale): string {
-  const [first] = LEGAL[language][id].blocks;
-  const title = first && 'words' in first ? plain(first.words) : '';
-  return title.replace('{nickname}', createTranslator(language)('settings.legal.child')).replaceAll('-', '\u2011');
-}
-/** The eight sentences for children, without their quotation marks. */
-const SENTENCES = LEGAL.en['privacy-for-children'].blocks.flatMap((block) =>
-  block.kind === 'table' ? block.rows.map(([, sentence]) => plain(sentence).replace(/["“”]/g, '')) : [],
-);
+/** What the ribbon of a text says: it speaks of any child. */
+const titleOf = (id: LegalId, language: Locale): string =>
+  unbroken(titleIn(LEGAL[language][id].blocks, { nickname: createTranslator(language)('settings.legal.child') }));
+const SENTENCES = picturesOf(LEGAL.en['privacy-for-children'].blocks).map((told) => told.sentence);
 
 async function openSettings(game: Game): Promise<void> {
   await touch(game, 'hud-keeper');

@@ -57,7 +57,7 @@ export function firstDayBrave(): Print {
             { d: rays(40, 42, 25, 34, 12, { share: 0.4 }), fill: LEMON },
             // the school, with a bell instead of a clock
             ...piece(box(206, 106, 104, 122, 2), CREAM, 2.8),
-            ...shade(box(206, 106, 104, 122, 2), hatch(300, 166, 30, 116, { gap: 6, belly: 1, seed: 13 })),
+            ...shade(box(206, 106, 104, 122, 2), hatch(304, 166, 26, 116, { gap: 6, belly: 1, seed: 13 })),
             ...piece(
               poly(
                 [
@@ -104,7 +104,7 @@ export function firstDayBrave(): Print {
         marks: [
           // the bag is as wide as its owner is high
           ...piece(box(x - 66, 122, 132, 86, 16), LEATHER, 3.2),
-          ...shade(box(x - 66, 122, 132, 86, 16), hatch(x + 52, 166, 34, 78, { gap: 6, belly: 1.2, seed: 7 })),
+          ...shade(box(x - 66, 122, 132, 86, 16), hatch(x + 58, 166, 26, 78, { gap: 6, belly: 1.2, seed: 7 })),
           ...line(box(x - 58, 130, 116, 70, 12), 1.6),
           ...piece(star(x - 50, 152, 9, 4.4, 5, 1.6), LEMON, 2),
           ...piece(box(x - 60, 172, 18, 22, 4), DARK_LEATHER, 2.4),
@@ -144,7 +144,6 @@ export function firstDayBrave(): Print {
           ...piece(oval(x - 17, 169, 8), SKIN, 2.6),
           ...face.behind,
           ...face.front,
-          ...flat(`M${x + 4} 72C${x + 2} 60 ${x + 12} 58 ${x + 14} 62`, 'none'),
           ...line(`M${x + 2} 70C${x} 60 ${x + 8} 56 ${x + 12} 60`, 3),
         ],
       },

@@ -424,13 +424,13 @@ describe('a purchase in Google Play whose phone never comes back', () => {
     await sea.settled();
 
     google.answer = (call) => google.play(call);
+    sea.clock.advance(3 * MINUTE);
     const stores = sea.services.stores as Map<string, StoreVerifier>;
     const play = stores.get('google')!;
     stores.delete('google');
-    sea.clock.advance(3 * MINUTE);
-    expect(await sea.services.settlement.repair()).toContain(' 0 of 1 reported to the store');
+    const done = await sea.services.settlement.repair().finally(() => stores.set('google', play));
+    expect(done).toContain(' 0 of 1 reported to the store');
     expect((await billOf(id)).finished_at).toBeNull();
-    stores.set('google', play);
     expect(await sea.services.settlement.repair()).toContain(' 1 of 1 reported to the store');
     expect(google.isConsumed(purchaseToken)).toBe(true);
   });

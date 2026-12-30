@@ -88,8 +88,7 @@ export function togetherDays(): Print {
             ...piece(box(42, 48, 236, 186, 8), GOLD, 3.2),
             ...shade(
               box(42, 48, 236, 186, 8),
-              grain(48, 226, 224, 7, 34, 5) +
-                hatch(270, 140, 14, 176, { gap: 6, belly: 0.9, seed: 9 }),
+              grain(48, 226, 224, 7, 34, 5) + hatch(275, 140, 12, 176, { gap: 6, belly: 0.9, seed: 9 }),
             ),
             ...line(box(52, 57, 216, 168, 5), 1.8),
             ...piece(GLASS, BUTTER, 3),

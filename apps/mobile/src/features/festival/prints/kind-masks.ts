@@ -1,7 +1,19 @@
 /** A tomato, a cat that is a tiger tonight, and soup for both of them. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { arc, blob, box, curve, inside, leaf, line as straight, oval, poly, scallop, star } from '../../../ui/icons/draw.ts';
-import { dot, field, grain, press, rays, ridges, screen, worn } from './press.ts';
+import {
+  arc,
+  blob,
+  box,
+  curve,
+  inside,
+  leaf,
+  line as straight,
+  oval,
+  poly,
+  scallop,
+  star,
+} from '../../../ui/icons/draw.ts';
+import { dot, field, grain, press, rays, ridges, screen, turned, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#10343a';
@@ -26,15 +38,28 @@ function cutPaper(x: number, y: number, w: number, h: number, figure: string): s
   const dots = [0.2, 0.4, 0.6, 0.8].map((k) => dot(x + w * k, y + h * 0.14, 1.9)).join('');
   return `M${x} ${y}H${x + w}V${y + h}${hem}Z${figure}${dots}${dot(x + w * 0.16, y + h * 0.8, 2.4)}${dot(x + w * 0.84, y + h * 0.8, 2.4)}`;
 }
-const marigold = (x: number, y: number, r: number): string => scallop(x, y, r, 11, r * 0.2);
+/** Petals of a full flower, one ring of them. */
+const petals = (x: number, y: number, far: number, size: number, many: number, turn = 0): string =>
+  Array.from({ length: many }, (_, i) => {
+    const a = (i * Math.PI * 2) / many + turn;
+    return dot(x + Math.cos(a) * far, y + Math.sin(a) * far, Math.round(size * 10) / 10);
+  }).join('');
 
 export function kindMasks(): Print {
-  const { line, piece, dark, limb, smile } = press(INK);
-  const flower = (x: number, y: number, r: number, colour: string): Drawing => [
-    ...piece(marigold(x, y, r), colour, 2.4),
-    ...line(scallop(x, y, r * 0.62, 8, r * 0.14), 1.6),
-    ...dark(oval(x, y, r * 0.14)),
-  ];
+  const { flat, line, piece, dark, limb, smile } = press(INK);
+  /** A marigold: three rings of petals, each one in front of the other. */
+  const flower = (x: number, y: number, r: number, colour: string, heartColour: string): Drawing => {
+    const rings: readonly (readonly [string, string])[] = [
+      [petals(x, y, r * 0.74, r * 0.3, 11), colour],
+      [petals(x, y, r * 0.42, r * 0.27, 8, 0.3), colour],
+      [dot(x, y, Math.round(r * 3.2) / 10), heartColour],
+    ];
+    return rings.flatMap(([d, ink]) => [
+      { d, stroke: INK, width: 4 },
+      { d: dot(x, y, Math.round(r * 5) / 10), fill: ink },
+      { d, fill: ink },
+    ]);
+  };
   const flags = [
     [10, 16, PINK, star(45, 44, 11, 5, 8, 1)],
     [86, 24, AMBER, `${oval(121, 48, 9, 11)}M117 60h8v5h-8Z`],
@@ -43,43 +68,81 @@ export function kindMasks(): Print {
   ] as const;
   /** The cat behind the tiger: grey, and rather pleased with itself. */
   const cat: Drawing = [
-    ...limb(curve([[284, 214], [306, 206], [302, 176], [288, 170]]), GREY, 12),
-    ...piece('M206 254C198 214 208 184 236 180C268 180 284 212 278 254Z', GREY, 3),
-    ...line('M262 208l12 -3M264 220l13 -1M263 232l13 1', 2.6),
-    ...piece('M208 128L204 92L232 108Z', GREY, 3),
-    ...piece('M264 128L268 92L240 108Z', GREY, 3),
-    ...piece(oval(236, 142, 36, 33), GREY, 3),
-    ...piece('M213 104L210 99L222 108Z', PINK, 0),
-    ...line('M228 112v8M236 110v10M244 112v8', 2.6),
-    ...dark(oval(222, 140, 4.6, 6)),
-    ...dark(oval(250, 140, 4.6, 6)),
-    { d: oval(220.6, 137, 1.5, 2), fill: CREAM },
-    { d: oval(248.6, 137, 1.5, 2), fill: CREAM },
-    ...piece('M231 149h10l-5 6Z', PINK, 2),
-    ...line('M236 155V159M236 159Q229 166 223 160M236 159Q243 166 249 160M204 150l-16 -3M204 157l-15 3M268 150l16 -3M268 157l15 3', 2),
-    ...piece(oval(222, 252, 13, 8), CREAM, 2.6),
-    ...piece(oval(252, 252, 13, 8), CREAM, 2.6),
+    ...limb(
+      curve([
+        [270, 236],
+        [300, 236],
+        [306, 206],
+        [292, 196],
+      ]),
+      GREY,
+      12,
+    ),
+    ...piece('M196 254C188 214 198 184 226 180C258 180 274 212 268 254Z', GREY, 3),
+    ...line('M252 214l13 -3M254 227l14 -1M253 240l14 1', 2.6),
+    ...piece('M197 130L190 92L221 108Z', GREY, 3),
+    ...piece('M253 126L262 94L231 107Z', GREY, 3),
+    ...flat('M201 118L197 101L211 109Z', PINK),
+    ...piece(oval(226, 142, 37, 34), GREY, 3),
+    ...line('M218 111v8M226 109v11M234 111v8', 2.6),
+    ...dark(oval(211, 140, 5, 6.6)),
+    ...dark(oval(241, 140, 5, 6.6)),
+    { d: oval(209.4, 137, 1.7, 2.2), fill: CREAM },
+    { d: oval(239.4, 137, 1.7, 2.2), fill: CREAM },
+    { d: oval(201, 153, 6, 4.4), fill: PINK, opacity: 0.8 },
+    ...piece('M221 149h10l-5 6Z', PINK, 2),
+    ...line('M226 155V159M226 159Q218 167 211 160M226 159Q234 167 241 160M196 150l-15 -3M196 157l-14 3', 2.2),
+    ...piece(oval(211, 252, 13, 8), CREAM, 2.6),
+    ...piece(oval(243, 252, 13, 8), CREAM, 2.6),
   ];
-  const mask = blob([[206, 116], [236, 104], [266, 116], [276, 144], [262, 168], [236, 178], [210, 168], [196, 144]]);
-  const tiger: Drawing = [
-    ...limb(straight([272, 160], [296, 226]), '#d9a066', 4.4),
-    ...piece(oval(202, 116, 11), ORANGE, 2.8),
-    ...piece(oval(270, 116, 11), ORANGE, 2.8),
-    ...piece(mask, ORANGE, 3.2),
-    ...inside(mask, [
-      { d: 'M230 100h12l-6 18ZM214 104l10 -2l-2 16ZM258 104l-10 -2l2 16ZM190 134l18 4l-18 6ZM192 152l17 0l-15 8ZM282 134l-18 4l18 6ZM280 152l-17 0l15 8Z', fill: INK },
-      ...piece('M236 146C220 142 214 158 222 168C228 176 244 176 250 168C258 158 252 142 236 146Z', CREAM, 2.4),
-    ]),
-    ...piece(oval(221, 138, 8.4, 9), CREAM, 2.6),
-    ...piece(oval(251, 138, 8.4, 9), CREAM, 2.6),
-    ...dark(oval(222, 139, 3.6, 4.6)),
-    ...dark(oval(250, 139, 3.6, 4.6)),
-    ...dark('M229 149h14l-7 7Z'),
-    ...line('M236 156v4M236 160q-7 6 -12 0M236 160q7 6 12 0', 2.2),
-    ...line(mask, 3.2),
-    ...piece(oval(291, 212, 9), GREY, 2.8),
-  ];
-  const tomato = blob([[88, 126], [126, 130], [150, 160], [146, 204], [118, 228], [58, 228], [30, 204], [26, 160], [50, 130]]);
+  const mask = blob([
+    [250, 112],
+    [276, 102],
+    [302, 112],
+    [311, 138],
+    [299, 160],
+    [276, 169],
+    [253, 160],
+    [241, 138],
+  ]);
+  /** The tiger that is held beside the face, so that everybody knows who it is. */
+  const tiger: Drawing = turned(
+    [
+      ...limb(straight([276, 160], [276, 226]), '#d9a066', 5),
+      ...piece(oval(248, 112, 10), ORANGE, 2.8),
+      ...piece(oval(304, 112, 10), ORANGE, 2.8),
+      ...piece(mask, ORANGE, 3.2),
+      ...inside(mask, [
+        {
+          d: 'M270 98h12l-6 17ZM256 102l9 -2l-2 15ZM296 102l-9 -2l2 15ZM234 128l17 4l-17 6ZM236 145l16 0l-14 8ZM318 128l-17 4l17 6ZM316 145l-16 0l14 8Z',
+          fill: INK,
+        },
+        ...piece('M276 140C262 136 256 150 263 160C269 167 283 167 289 160C296 150 290 136 276 140Z', CREAM, 2.4),
+      ]),
+      ...piece(oval(262, 131, 7.4, 8), CREAM, 2.6),
+      ...piece(oval(290, 131, 7.4, 8), CREAM, 2.6),
+      ...dark(oval(262, 132, 3.2, 4.2)),
+      ...dark(oval(290, 132, 3.2, 4.2)),
+      ...dark('M270 142h12l-6 6Z'),
+      ...line('M276 148v4M276 152q-6 5 -11 0M276 152q6 5 11 0', 2.2),
+      ...line(mask, 3.2),
+      ...piece(oval(276, 206, 9.4), GREY, 2.8),
+    ],
+    276,
+    206,
+    9,
+  );
+  const tomato = blob([
+    [88, 126],
+    [126, 130],
+    [150, 160],
+    [146, 204],
+    [118, 228],
+    [58, 228],
+    [30, 204],
+    [26, 160],
+    [50, 130],
+  ]);
   return {
     bend: 'wave',
     inks: { key: INK, second: ORANGE, third: VIOLET },
@@ -90,7 +153,13 @@ export function kindMasks(): Print {
           ...inside(SKY, [
             { d: rays(...LAMP, 0, 330, 22, { turn: 6 }), fill: TEAL },
             { d: ridges(...LAMP, 100, 240, { rows: 6, per: 32, long: 15, seed: 88 }), fill: AMBER, opacity: 0.5 },
-            { d: screen(...LAMP, 10, 108, 8.6, 3.2), fill: ORANGE },
+            { d: screen(...LAMP, 26, 112, 8.6, 3.4), fill: ORANGE },
+            ...piece(oval(...LAMP, 27), CREAM, 2.8),
+            ...[
+              [150, 110, 6],
+              [168, 122, 8],
+              [154, 130, 4],
+            ].map(([cx, cy, r]) => ({ d: oval(cx!, cy!, r!), fill: AMBER, opacity: 0.8 })),
             ...piece('M-10 236C70 226 250 226 330 236V280H-10Z', '#144248', 3),
             { d: grain(4, 242, 312, 24, 44, 5), fill: TEAL },
           ]),
@@ -115,7 +184,15 @@ export function kindMasks(): Print {
           ...limb('M108 224V246', '#5b74b8', 11),
           ...piece(oval(62, 250, 14, 8), '#7a4a34', 2.8),
           ...piece(oval(112, 250, 14, 8), '#7a4a34', 2.8),
-          ...limb(curve([[34, 168], [16, 184], [22, 202]]), RED, 12),
+          ...limb(
+            curve([
+              [34, 168],
+              [16, 184],
+              [22, 202],
+            ]),
+            RED,
+            12,
+          ),
           ...piece(oval(23, 206, 8), SKIN, 2.6),
           ...piece(tomato, RED, 3.2),
           ...line('M56 140C44 160 42 196 54 220M120 142C134 162 134 196 122 220', 2),
@@ -123,7 +200,11 @@ export function kindMasks(): Print {
           ...piece(oval(88, 172, 31, 32), SKIN, 3),
           ...smile(88, 172, 12, { cheeks: '#ee6a50', open: true, look: 0.3 }),
           ...line(arc(91, 178, 3.4, 20, 160), 2),
-          ...piece('M88 144C76 150 62 150 52 142C62 140 68 136 72 130C62 130 54 124 50 116C64 118 74 120 82 126C80 116 82 106 90 98C96 108 98 116 96 126C104 120 114 116 126 118C120 126 112 130 104 132C108 138 114 142 124 144C112 150 98 150 88 144Z', GREEN, 3),
+          ...piece(
+            'M88 144C76 150 62 150 52 142C62 140 68 136 72 130C62 130 54 124 50 116C64 118 74 120 82 126C80 116 82 106 90 98C96 108 98 116 96 126C104 120 114 116 126 118C120 126 112 130 104 132C108 138 114 142 124 144C112 150 98 150 88 144Z',
+            GREEN,
+            3,
+          ),
           ...limb('M90 116C90 108 94 104 98 102', GREEN, 4.4, 2.2),
           ...cat,
         ],
@@ -145,13 +226,11 @@ export function kindMasks(): Print {
           { d: `${dot(146, 219, 2.6)}${dot(160, 222, 2.2)}${dot(170, 218, 2.6)}`, fill: RED },
           ...line('M134 236q11 6 22 0t22 0', 2.2),
           ...piece(leaf(10, 262, 34, 246, 7), GREEN, 2.2),
-          ...flower(18, 250, 14, ORANGE),
-          ...flower(42, 260, 11, AMBER),
+          ...flower(20, 248, 16, ORANGE, AMBER),
+          ...flower(47, 259, 12, AMBER, ORANGE),
           ...piece(leaf(310, 262, 286, 246, 7), GREEN, 2.2),
-          ...flower(302, 250, 14, AMBER),
-          ...flower(280, 261, 11, ORANGE),
-          { d: poly([[0, 0], [0, 0], [0, 0]]), fill: 'none' },
-          ...line(box(0, 0, 0, 0), 0),
+          ...flower(300, 248, 16, AMBER, ORANGE),
+          ...flower(273, 260, 12, ORANGE, AMBER),
           { d: worn(4, 4, 312, 262, 100, 149), fill: CREAM, opacity: 0.55 },
         ],
       },

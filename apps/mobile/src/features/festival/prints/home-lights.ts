@@ -58,7 +58,10 @@ export function homeLights(): Print {
   ): Drawing => [
     ...piece(box(x + w * 0.62, y - h - w * 0.5, 6, 18, 1), wall, 2.2),
     ...piece(box(x, y - h, w, h, 1), wall, 2.4),
-    ...shade(box(x, y - h, w, h, 1), hatch(x + w * 0.84, y - h, w * 0.36, h, { gap: 4.6, belly: 0.8, seed: x + 1 })),
+    ...shade(
+      box(x, y - h, w, h, 1),
+      hatch(x + w * 0.96, y - h / 2, w * 0.36, h, { gap: 4.6, belly: 0.8, seed: x + 1 }),
+    ),
     ...piece(
       poly(
         [
@@ -92,7 +95,7 @@ export function homeLights(): Print {
             // the street comes out of the houses and passes below the window
             { d: 'M-6 262C30 236 76 220 124 204L142 204C122 224 96 246 84 280H-6Z', fill: APRICOT, opacity: 0.9 },
             {
-              d: hatch(40, 236, 120, 44, { gap: 9, turn: -34, belly: 0.7, seed: 5 }),
+              d: hatch(80, 240, 120, 44, { gap: 9, turn: -34, belly: 0.7, seed: 5 }),
               fill: NIGHT,
               opacity: 0.5,
               clip: 'M-6 262C30 236 76 220 124 204L142 204C122 224 96 246 84 280H-6Z',
@@ -146,7 +149,7 @@ export function homeLights(): Print {
           ...limb(arc(222, 241, 11, -100, 130), LIGHT, 4.4),
           ...piece('M122 236C122 230 218 230 218 236C218 248 200 252 170 252C140 252 122 248 122 236Z', LIGHT),
           ...piece(WAX, CREAM),
-          ...shade(WAX, hatch(190, 178, 26, 120, { gap: 5.4, belly: 1.1, seed: 4 })),
+          ...shade(WAX, hatch(195, 184, 30, 120, { gap: 5.4, belly: 1.1, seed: 4 })),
           ...piece(DRIPS, '#ffffff'),
           ...line('M170 112C170 106 168 102 170 98', 3),
           { d: worn(4, 4, 312, 262, 110, 31), fill: CREAM, opacity: 0.55 },

@@ -14,6 +14,7 @@ import {
   colours,
   feel,
   glide,
+  Heard,
   inSentences,
   Rewards,
   SHADOW,
@@ -22,7 +23,6 @@ import {
   useTheme,
   vinyl,
 } from '../../ui/index.ts';
-import { Heard } from './Heard.tsx';
 
 const PLACES = BALANCE.quests.stitchesPerCard;
 const { buttons, thread } = BALANCE.reward.buttonCard;

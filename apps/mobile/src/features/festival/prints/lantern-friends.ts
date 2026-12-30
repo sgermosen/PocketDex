@@ -120,7 +120,7 @@ export function lanternFriends(): Print {
               ]),
               1.6,
             ),
-            { d: hatch(cx + 50, cy + 4, 34, 90, { gap: 6, belly: 1.1, seed: 2 }), fill: INK },
+            { d: hatch(cx + 52, cy + 6, 38, 90, { gap: 6, belly: 1.1, seed: 2 }), fill: INK },
           ]),
           ...line(body, 3),
           ...flat(heart(cx, cy + 3, 46), RED),
