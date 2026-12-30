@@ -187,7 +187,7 @@ export function Hud({
           <Animated.View
             entering={FadeIn.duration(calm ? 0 : 160)}
             exiting={FadeOut.duration(260)}
-            style={styles.visitor}
+            style={leftHanded ? styles.visitorAtLeft : styles.visitor}
           >
             {visitor}
           </Animated.View>
@@ -210,8 +210,9 @@ const styles = StyleSheet.create({
   mirrored: { flexDirection: 'row-reverse' },
   pills: { gap: SPACE.small, paddingTop: 6 },
   line: { flexDirection: 'row', gap: SPACE.small },
-  // for the left hand as well: at the left edge, right below the pills, is the way back of many screens
-  visitor: { alignSelf: 'flex-end' },
+  // on the side of the keeper: at the edge, right below the pills, are the ways out. The campfire at the right, the way back of many screens at the left
+  visitor: { alignSelf: 'flex-start' },
+  visitorAtLeft: { alignSelf: 'flex-end' },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

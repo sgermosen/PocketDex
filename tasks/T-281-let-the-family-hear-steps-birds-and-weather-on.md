@@ -98,7 +98,7 @@ Played with exactly these lines in the exported app of my own port: "right besid
 
 ### The second look (from 16:16 UTC)
 - The verify command is green as it was handed over: 34 tests
-- The ten sounds, measured in the built files (`apps/mobile/assets/sounds`): the loudness is what the recipes promise, no tone howls in wind, rain or snow, no band below 1000 Hz swells like a car, and every loop closes without a jump
+- The ten sounds, measured in the built files (`apps/mobile/assets/generated/sounds`): the loudness is what the recipes promise, no tone howls in wind, rain or snow, no band below 1000 Hz swells like a car, and every loop closes without a jump
 - Six of the seven browser tests were green at 16:21, the one about wheels was red by one step. The game is right: whoever gets up while the keeper still glides walks the rest. The test waits now until it has arrived
 - Done (16:28 UTC): the four lines of T-181 stand in `GlobeScreen.tsx`. Their lasting test is "the visitor is the newest wish" in `e2e/bag.spec.ts`: red before, green now. Nothing in it is left to chance: it takes a seed of the day with which somebody lives 74 m north of the start, touches that one on the map, and then calls a visitor out of the real bag
 - Attacked and held (16:32 to 16:48 UTC), with the players of the browser watched twenty times a second:

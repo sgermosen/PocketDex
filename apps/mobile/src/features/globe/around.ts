@@ -33,6 +33,9 @@ function best<T extends { key: string; pos: Vec2 }>(
   return first;
 }
 
+/** Called with a Cloud Ride or a Memory Lantern, for a day at home. */
+const isVisitor = ({ spawn }: Neighbour): boolean => 'atHome' in spawn && spawn.atHome === true;
+
 /**
  * Whoever is here for this family alone: called with a Cloud Ride or a Memory Lantern, found again at the end of its trail, or won in a Cheer-Off. A
  * child who greets whoever stands closer has missed the one it has walked for, and gives Light to a stranger. Of two of them the one who came last is
@@ -51,9 +54,11 @@ function visitorOf(near: readonly Neighbour[], keeper: Vec2): string | null {
 export function aroundOf(
   { near, wells, pos }: { near: readonly Neighbour[]; wells: readonly WellPlace[]; pos: Vec2 },
   chosen: string | null,
+  /** Enough new faces at home: no visitor is let in before tomorrow. Only the finger that touches one hears that, and the walk belongs to the others. */
+  visitorsWait = false,
 ): Around {
   // a heap of snow is a surprise: nobody talks about it before it is open
-  const seen = near.filter(({ hidden }) => !hidden);
+  const seen = near.filter((one) => !one.hidden && !(visitorsWait && isVisitor(one) && one.key !== chosen));
   const wanted = seen.some(({ key }) => key === chosen) ? chosen : visitorOf(seen, pos);
   return {
     creature: best(seen, pos, wanted, ({ from }) => from.kind === 'personal'),

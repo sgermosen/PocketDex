@@ -87,6 +87,18 @@ describe('who is close', () => {
     expect(around([brothers, mine], [], 'of my brother').creature?.item.key).toBe('of my brother');
   });
 
+  it('leaves a visitor alone who has to wait until tomorrow, and talks about whoever is outside', () => {
+    const near = [visitor('mine', 12), own('from the trail', 30, { kind: 'trail', bornAt: 1 }), wild('a', 60)];
+    const later = (some: Neighbour[], chosen: string | null = null, wells: WellPlace[] = []) =>
+      aroundOf({ near: some, wells, pos: HERE }, chosen, true);
+    expect(later(near).creature?.item.key).toBe('from the trail');
+    expect(later([visitor('mine', 12), wild('a', 60)]).creature).toMatchObject({ item: { key: 'a' }, reach: false });
+    const water = later([visitor('mine', 12)], null, [well('w', 20)]);
+    expect([water.creature, focusOf(water, null)]).toEqual([null, 'well']);
+    // the finger that touches it hears why
+    expect(later(near, 'mine').creature?.item.key).toBe('mine');
+  });
+
   it('talks about what can be done now, then about friends, then about water', () => {
     const [a, w] = [wild('a', 100), well('w', 20)];
     expect(focusOf(around([a], [w]), null)).toBe('well');

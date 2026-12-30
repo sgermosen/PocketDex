@@ -94,15 +94,27 @@ export function GlobeScreen() {
   useEffect(() => {
     if (visitor) setChosen(null);
   }, [visitor]);
+  const visitorsWait = useGame(
+    ({ wouldRefuse }) =>
+      visitor !== undefined &&
+      wouldRefuse({ type: 'purify.start', from: { kind: 'personal', id: visitor }, mode }) === 'strollCap',
+  );
   /** What a button has answered. It stays for a moment. */
-  const [said, setSaid] = useState<{ no: GameErrorCode } | { found: Grant[] } | null>(null);
+  const [said, setSaid] = useState<{ no: GameErrorCode; to: string } | { found: Grant[] } | null>(null);
   useEffect(() => {
     if (!said) return;
-    const timer = setTimeout(() => setSaid(null), SAID_MS);
+    const timer = setTimeout(() => {
+      setSaid(null);
+      // a few steps bring the Light, and then it is still this one whom they want to greet. Whoever has said no for another reason is over
+      if ('no' in said && said.no !== 'notEnoughLight') setChosen((now) => (now === said.to ? null : now));
+    }, SAID_MS);
     return () => clearTimeout(timer);
   }, [said]);
 
-  const around = useMemo(() => aroundOf({ near, wells, pos }, chosen), [near, wells, pos, chosen]);
+  const around = useMemo(
+    () => aroundOf({ near, wells, pos }, chosen, visitorsWait),
+    [near, wells, pos, chosen, visitorsWait],
+  );
   const { creature, well } = around;
   const focus = focusOf(around, chosen);
   const evening = useDuskNote(outing, mode);
@@ -162,13 +174,13 @@ export function GlobeScreen() {
     setChosen(item.key);
     if (!reach || !useWorld.getState().calm) return;
     const met = run({ type: 'purify.start', from: item.from, mode });
-    if (!met.ok) setSaid({ no: met.error });
+    if (!met.ok) setSaid({ no: met.error, to: item.key });
   };
   const open = ({ item, reach }: Close<WellPlace>): void => {
     setChosen(item.key);
     if (!reach || item.restsUntil !== undefined) return;
     const opened = run({ type: 'well.open', at: item.at });
-    if (!opened.ok) return setSaid({ no: opened.error });
+    if (!opened.ok) return setSaid({ no: opened.error, to: item.key });
     setSaid({ found: opened.events.find((event) => event.type === 'well')?.grants ?? [] });
     setChosen(null);
   };
