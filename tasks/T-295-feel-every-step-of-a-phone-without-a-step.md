@@ -71,5 +71,6 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 
 **What the next one should look at first**
 1. `tools/native-privacy.mjs` in the native build: no new permission (second box above, its other half)
-2. In the log of the finger, *who listens*: 40000us for the accelerometer instead of 200000us, and batches of 500000us. If it says 200000us, the library is listening, so the module is missing or was refused
+2. In the log of the finger, the last pushes: `ts` 0.04 apart instead of 0.2. The line with `samplingPeriod` will be missing: Android writes the class that listens there (`package=game.motion.MotionModule`, for the library `package=expo.modules.sensors.SensorSubscription` or alike) and not the name of the app, and `pushes()` in
+   `tools/finger/phone.ts` (T-265) looks for the name of the app. With `|| line.includes('game.motion')` it would say 40000us. Read in `SystemSensorManager` of Android 15
 3. The metres of the walk on the globe, and the picture of the globe while the phone is turned

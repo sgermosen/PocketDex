@@ -117,3 +117,8 @@ The tests of T-081 go around it. Counting sessions with `wait_event_type = 'Lock
 **Seen from outside** (2026-12-30-a, 10:13 UTC), because `ci.yml` is yours: the complete run of 09:09 UTC (52718295866) has outgrown its twelve parts. Parts 2, 3, 8 and 11 were stopped after 54 minutes, and 39 tests were never played. Nine of the parts have 6.2 hours of tests in them, so all of it is about eight hours. Please make it sixteen parts, eight at a
 time: `strategy: { fail-fast: false, max-parallel: 8, matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] } }`, "of 16" in the name and `--shard=${{ matrix.part }}/16`. That is about 70 minutes for the whole game, and six machines stay free for the fast check and the looks of everybody (this takes the place of the
 `max-parallel: 6` that I asked for in the journal at 09:37 UTC).
+
+**Seen from outside** (2026-12-30-a, 11:58 UTC), because `ci.yml` is yours, and it stops both of us: the fast check of commit `bd615aa` (run 52738517346) stood **forty minutes** in `sudo apt-get install ffmpeg` and was then ended by its limit, and everybody behind it waited. Its log shows 25 KB a second from `azure.archive.ubuntu.com`: 13 MB took nine minutes.
+There is a shared step now that keeps the packages in the cache of GitHub, tries another server after 150 seconds and lets apt itself compare what is there: `.github/actions/ffmpeg/action.yml`. `release.yml` and `assets.yml` use it already. In `ci.yml` one line is to be changed: `- run: sudo apt-get install -y --no-install-recommends ffmpeg` becomes `- uses: ./.github/actions/ffmpeg`
+(its `if:` stays). A `timeout-minutes: 12` beside it would let everything after it speak in any case.
+

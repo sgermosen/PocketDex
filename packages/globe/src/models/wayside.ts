@@ -29,11 +29,13 @@ const FARTHEST_M = 9;
 const BOTH_SIDES_M = 95;
 /** Large things alone in the middle distance, so that nobody ever looks at bare ground. */
 const BEHIND_M: [least: number, most: number] = [13, 30];
-const BEHIND_SHARE = 0.95;
+const BEHIND_SHARE = 1;
 const BEHIND_APART_M = 9;
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
 const TREE_FREE_M = 2.2;
+/** Two of a kind side by side look like a shop. */
+const TWINS_APART_M = 16;
 /** Something is in the way: a few steps on, a few steps back, or over to the other side. */
 const TRIES = [
   [0, 1],
@@ -53,12 +55,15 @@ interface Stop extends Vec2 {
   seed: number;
 }
 
-/** Everything has its turn before something comes again. */
-function bagOf(specs: readonly PropSpec[]): (rng: Rng) => PropSpec | undefined {
+/** Everything has its turn before something comes again, and whoever has a twin close by lets others go first. */
+function bagOf(specs: readonly PropSpec[], hasTwin: (id: string, at: Vec2) => boolean) {
   let bag: PropSpec[] = [];
-  return (rng) => {
-    if (!bag.length) bag = rng.shuffle([...specs]);
-    return bag.pop();
+  return (rng: Rng, at: Vec2): PropSpec | undefined => {
+    const first = (): number => bag.findLastIndex((s) => !hasTwin(s.id, at));
+    // the next round begins a little early when only twins are left
+    if (first() < 0) bag = [...rng.shuffle([...specs]), ...bag];
+    const next = first();
+    return next < 0 ? bag.pop() : bag.splice(next, 1)[0];
   };
 }
 
@@ -68,7 +73,9 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
   if (!ground.openLand) return out;
   const dry = specs.filter((s) => s.weight > 0 && (s.on === 'green' || s.on === 'pavement' || s.on === 'edge'));
   const isLarge = (s: PropSpec): boolean => s.on === 'edge' || (s.on === 'green' && s.size[1] > LARGE_M);
-  const [large, small] = [bagOf(dry.filter(isLarge)), bagOf(dry.filter((s) => !isLarge(s)))];
+  const hasTwin = (id: string, at: Vec2): boolean =>
+    out.some((o) => o.id === id && hypot(o.pos.x - at.x, o.pos.y - at.y) < TWINS_APART_M);
+  const [large, small] = [bagOf(dry.filter(isLarge), hasTwin), bagOf(dry.filter((s) => !isLarge(s)), hasTwin)];
 
   const put = (spec: PropSpec, size: number, pos: Vec2, way: Vec2, rng: Rng, apart = 0): boolean => {
     const half = size * HALF_WIDTH;
@@ -94,7 +101,7 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
     const rng = new Rng(stop.seed);
     /** A large thing beside the way. Where it stands now, or null. */
     const stand = (side: number): { size: number; off: number; step: number; side: number } | null => {
-      const spec = large(rng);
+      const spec = large(rng, beside(stop, 0, 7 * side));
       if (!spec) return null;
       const size = Math.min(LARGEST_M, rng.range(spec.size[0], spec.size[1]));
       const off = Math.min(FARTHEST_M, ROAD_HALF_M.path + BESIDE_M + size * HALF_WIDTH + rng.range(0.4, 2));
@@ -104,7 +111,7 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
     const main = stand(stop.side);
     if (!main) continue;
     for (let n = rng.int(1, 2); n > 0; n--) {
-      const spec = small(rng);
+      const spec = small(rng, stop);
       if (!spec) break;
       const high = rng.range(spec.size[0], spec.size[1]);
       // small things stand at the border of the way or around the large one
@@ -120,7 +127,7 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
     yield;
     const rng = new Rng(hash32(stop.seed, 'behind'));
     for (const side of [stop.side, -stop.side]) {
-      const spec = rng.chance(BEHIND_SHARE) ? large(rng) : undefined;
+      const spec = rng.chance(BEHIND_SHARE) ? large(rng, beside(stop, 0, 21 * side)) : undefined;
       if (!spec) continue;
       const size = Math.min(LARGEST_M, rng.range(spec.size[0], spec.size[1]));
       for (let tries = 0; tries < 4; tries++)

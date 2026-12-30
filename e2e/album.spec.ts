@@ -301,6 +301,34 @@ test('the page of a friend tells its moment, and a family talks about it', async
   await game.at('album');
 });
 
+test('with the largest letters every soft spot can be read on the smallest phone, and is one thing for a screen reader', async ({
+  game,
+}) => {
+  await game.open({ age: 'adult', size: 'small', letters: 2 });
+  await befriend(game, ['snoozle', 'blockle']);
+  for (const id of ['blockle', 'snoozle']) {
+    await game.do((g, one) => {
+      g.nav.reset('album');
+      g.nav.push('species', { id: one });
+    }, id);
+    await game.at('species');
+    const own = game.page.getByTestId('own-spot').filter({ visible: true });
+    await own.evaluate((card) => card.scrollIntoView({ block: 'start' }));
+    await game.picture(`own-spot-${id}`);
+  }
+  // sign, reason and whose it is belong together: three sentences for three charms, the own one first
+  const labels = await game.page
+    .getByTestId('soft-spots')
+    .filter({ visible: true })
+    .locator('[aria-label]')
+    .evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')));
+  expect(labels).toEqual([
+    'Shine. No alarm clock is as gentle as a sunbeam on the nose. Only Dozibel has this one.',
+    'Cozy. Dreams come easily under a blanket.',
+    'Tune. A lullaby makes eyes heavy.',
+  ]);
+});
+
 test('without a network the book can be read, and the postman sleeps', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.offline(true));

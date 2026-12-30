@@ -40,6 +40,8 @@ export interface Layers {
   water: Field;
   /** Everything that is left. */
   land: Field;
+  /** What the pattern covers: the land, and on below streets, paths and the edges of parks. A piece that ended beside a way would show its cut corner. */
+  floor: Field;
   pattern: Pattern;
   /** The pieces of the pattern on the land, positive where one lies. */
   pieces: Field[];
@@ -91,6 +93,9 @@ const LOOKS: Record<Detail, Look> = {
 /** So far the slopes of streets, paths, cushions and shores are higher than the land beside them. */
 const HEM_M = 0.35;
 
+/** So far the pattern goes on below the edge of a park. */
+const UNDER_M = 1;
+
 const move = (f: Field, by: number): Field => shift(f, by);
 /** Positive outside of an area, at least `by` metres away from it. */
 const outside = (f: Field, by = 0): Field => shift(f, -by, -1);
@@ -112,8 +117,7 @@ export function* layersOf(
   yield;
   const major = least(grid.roads(ground, [look.major, 0, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
-  const roads = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
-  const ways = detail ? roads : roads;
+  const ways = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
   if (detail < 2) grid.addDiscs(ways, ground.wells, WELL_PLAZA_M);
   const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
   yield;
@@ -131,12 +135,13 @@ export function* layersOf(
   const green = grid.dropScraps(detail ? cushions : least(grid.blur(cushions, 1), free));
   yield;
   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
+  const floor = least(move(rim, -1), outside(green, -UNDER_M), outside(water, 0.45));
   const pieces: Field[] = [];
   for (const piece of detail === 0 ? pattern.pieces : detail === 1 ? pattern.pieces.slice(0, pattern.far) : []) {
     yield;
     pieces.push(grid.fill(piece));
   }
-  return { grid, rim, street, major, trail, green, water, land, pattern, pieces };
+  return { grid, rim, street, major, trail, green, water, land, floor, pattern, pieces };
 }
 
 const edgesOf = (profile: Profile, colours: readonly Colour[]): Edge[] =>
@@ -150,7 +155,7 @@ export function greenShade(p: Palette, seed: number): (x: number, y: number, c?:
   return (x, y, c = top) => tone(c, 0.018 * sun.at(x, y));
 }
 
-/** The seams between the pieces of a pattern lie a little lower than the pieces, and reach under the borders of streets and parks. */
+/** The seams between the pieces of a pattern lie a little lower than the pieces. */
 const SEAM_Z = -0.03;
 
 /** Colour of the flat land at a point. */
@@ -169,14 +174,14 @@ export function* drawLayers(
   seed: number,
   fine = true,
 ): Generator<void> {
-  const { grid, land, street, major, pattern } = l;
+  const { grid, floor, street, major, pattern } = l;
   const { tolerance } = LOOKS[detail];
   const draw = (field: Field, edges: Edge[], more: Partial<ReliefOptions> = {}): void =>
     relief(mesh, grid, field, edges, { tolerance, ...more });
 
   const between = detail ? p.farGround : p.seam;
   const base = pattern.covers ? between : pattern.marginM && !detail ? p.line : p.floor[0]!;
-  draw(move(land, HEM_M), flatAt(0, SEAM_Z, base));
+  draw(move(floor, HEM_M), flatAt(0, SEAM_Z, base));
   const cloths = p.floor.map((plain) =>
     detail === 0 && pattern.puffy
       ? { plain, rim: tone(plain, -0.045, 1.05), heart: tone(plain, 0.03, 0.97) }
@@ -185,7 +190,7 @@ export function* drawLayers(
   const cloth = (x: number, y: number): Cloth => cloths[pattern.colourAt(x, y)] ?? { plain: p.ground };
   for (const [i, piece] of l.pieces.entries()) {
     yield;
-    draw(least(move(land, HEM_M), piece), flatAt(0, 0, p.ground), {
+    draw(least(move(floor, HEM_M), piece), flatAt(0, 0, p.ground), {
       cloth,
       // the grid would cut the corners of a piece
       ...(detail || !fine ? { tolerance: ROUGH_M } : { exact: pattern.pieces[i]! }),
