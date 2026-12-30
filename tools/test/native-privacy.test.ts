@@ -162,6 +162,7 @@ const MANIFEST = [
   `        A: ${ANDROID}:name(0x01010003)="com.google.ar.core" (Raw: "com.google.ar.core")`,
   '    E: application (line=30)',
   `      A: ${ANDROID}:allowBackup(0x01010280)=false`,
+  `      A: ${ANDROID}:dataExtractionRules(0x0101063e)=@0x7f140001`,
   AR,
   QUIET,
   '          E: data (line=60)',
@@ -171,6 +172,7 @@ const BADGING = [
   "package: name='com.example.mirabrilla' versionCode='1' versionName='0.1.0' compileSdkVersion='36'",
   "minSdkVersion:'26'",
   "targetSdkVersion:'36'",
+  "uses-library-not-required:'androidx.window.sidecar'",
   "feature-group: label=''",
   "  uses-gl-es: '0x30000'",
   "  uses-feature-not-required: name='android.hardware.camera'",
@@ -178,6 +180,7 @@ const BADGING = [
   "  uses-feature: name='android.hardware.faketouch'",
   "  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'",
   "  uses-feature: name='android.hardware.screen.portrait'",
+  "supports-screens: 'small' 'normal' 'large' 'xlarge'",
 ].join('\n');
 const permissions = (...names: string[]) =>
   ['package: com.example.mirabrilla', ...names.map((n) => `uses-permission: name='${n}'`)].join('\n');
@@ -244,6 +247,26 @@ describe('the check of the finished Android app', () => {
     ]);
   });
 
+  it('refuses copies in a cloud or on the next phone when nobody forbids them, because the system makes them then', () => {
+    const without = (word: string) => MANIFEST.replace(new RegExp(`.*${word}.*\\n`), '');
+    expect(wrongIn(check({ manifest: without('allowBackup') }))).toEqual([
+      'lets the system copy its data to a cloud backup',
+    ]);
+    expect(wrongIn(check({ manifest: without('dataExtractionRules') }))).toEqual([
+      'lets Android 12 copy its data to another phone',
+    ]);
+  });
+
+  it('refuses rules for connections that a library brings along: they win against our word', () => {
+    const manifest = [
+      `${MANIFEST}\nA: ${ANDROID}:usesCleartextTraffic(0x010104ec)=false`,
+      `A: ${ANDROID}:networkSecurityConfig(0x01010527)=@0x7f140002`,
+    ].join('\n');
+    expect(wrongIn(check({ manifest }))).toEqual([
+      'has rules of its own for connections (networkSecurityConfig), and with them usesCleartextTraffic counts no more',
+    ]);
+  });
+
   it('refuses a camera that is required, and everything else that hides the game from simple phones', () => {
     for (const name of ['android.hardware.camera', 'android.hardware.sensor.gyroscope', 'android.hardware.telephony']) {
       const badging = `${BADGING.replace(`-not-required: name='${name}'`, '')}\n  uses-feature: name='${name}'`;
@@ -252,6 +275,25 @@ describe('the check of the finished Android app', () => {
       expect(problems[0]).toContain(`needs ${name}, so phones without it do not find the game`);
       expect(problems[0]).toContain('NOT_NEEDED in apps/mobile/plugins/family-game.ts');
     }
+  });
+
+  it('refuses a camera that the system concludes from a permission in its newer form', () => {
+    const badging = `${BADGING}\n  uses-feature-sdk-23: name='android.hardware.camera'`;
+    expect(check({ badging }).join()).toContain('needs android.hardware.camera, so phones without it');
+  });
+
+  it.each([
+    "uses-library:'com.example.only.on.some.phones'",
+    "uses-native-library:'libOpenCL.so'",
+    "uses-configuration: reqHardKeyboard='-1'",
+    "compatible-screens:'400/320'",
+    "supports-gl-texture:'GL_KHR_texture_compression_astc_ldr'",
+    "supports-screens: 'normal' 'large' 'xlarge'",
+    "maxSdkVersion:'35'",
+  ])('refuses an app that is only for some phones: %s', (line) => {
+    const problems = check({ badging: `${BADGING.replace(/^supports-screens.*$/m, '')}\n${line}` });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain(`is not for every phone (${line}), and the others do not find it`);
   });
 
   it('refuses the AR service of Google as something that a phone has to have, also when nobody said otherwise', () => {
@@ -374,6 +416,12 @@ describe('a build with LOCATION=off', () => {
       const lost = run(...options);
       expect(lost.code).toBe(1);
       expect(lost.said).toContain('Needs a path');
+    }
+    // with the names that R8 has made short nothing forbidden would be found, and it would be called clean
+    for (const options of [['--apk=app-release.apk'], ['--apk=app-release.apk', '--mapping=']]) {
+      const blind = run(...options);
+      expect(blind.code).toBe(1);
+      expect(blind.said).toContain('--apk needs --mapping, too');
     }
   });
 });

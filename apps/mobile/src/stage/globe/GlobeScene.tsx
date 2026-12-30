@@ -19,7 +19,7 @@ import { clamp } from '../math.ts';
 import { place } from '../place.ts';
 import { themeOf } from '../scenes/colours.ts';
 import { useGround } from '../targets.ts';
-import { useQuality } from '../use-quality.ts';
+import { useCalm, useQuality } from '../use-quality.ts';
 import { Edge, SnowGlobe, useGlass } from './Around.tsx';
 import type { Walk } from './follow.ts';
 import { createFollower } from './follow.ts';
@@ -32,6 +32,7 @@ import { useRising } from './rising.ts';
 import { Trail } from './Trail.tsx';
 import { useGlobeView } from './use-globe-view.ts';
 import { useUnit } from './use-unit.ts';
+import { Veil } from './Veil.tsx';
 import { glassOf } from './view.ts';
 import { Buddy, KeeperOutside, LanternLight, playerSpot, Way } from './Walkers.tsx';
 import { Wild } from './Wild.tsx';
@@ -57,6 +58,7 @@ function useDaylight(): number | null {
 
 export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'globe' }> }) {
   const quality = useQuality();
+  const calm = useCalm();
   const map = useMap();
   const world = useWorldNode();
   const realm = useGame((state) => state.player?.realm) ?? '';
@@ -95,7 +97,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
     [theme, id, daylight],
   );
 
-  const { outside, globe, passed, fog } = useGlobeView(scene, map.radiusM, ground, follower);
+  const { outside, low, globe, passed, fog } = useGlobeView(scene, map.radiusM, ground, follower);
   const swell = useLampLight(dark, outside);
   /** Nobody walks: the whole globe lies in the hands of somebody. */
   const held = scene.view === 'overview';
@@ -136,12 +138,13 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
     <>
       <Weather
         mood={mood}
-        shadowAt={outside ? MIDDLE : shadowAt}
-        shadowWidth={outside ? LITTLE_SHADOW * unit : SHADOW_M}
+        shadowAt={low ? shadowAt : MIDDLE}
+        shadowWidth={low ? SHADOW_M : LITTLE_SHADOW * unit}
         shadowMap={quality.shadowMap}
-        shadowBias={outside ? LITTLE_BIAS : undefined}
+        shadowBias={low ? undefined : LITTLE_BIAS}
         fogAt={fog}
       />
+      {outside && calm ? <Veil /> : null}
       <ViroNode ref={world}>
         <SnowGlobe
           radiusM={map.radiusM}

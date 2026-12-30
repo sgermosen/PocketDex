@@ -16,7 +16,7 @@ Release: ________ Reviewer: ________ Date: ________
 _Checked by every build_ = a machine has read the finished app (`tools/native-privacy.mjs`, called by _Native apps_ and by _Release to test tracks_) and would have stopped. You look at the run: it is green, and it belongs to exactly this commit.
 
 - [ ] **1.1 Only permissions with a reason.** _Checked by every build._ It also refuses trackers, cloud backups, an AR library that reports to its maker, a privacy manifest that says something else than our forms, and a question of the
-      iPhone without its Spanish text. By hand: `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing. (G5)
+      iPhone without its Spanish text. Was the app built on a computer of ours and not on GitHub? Then nobody has looked yet: the commands stand in [way B](../DEPLOYMENT.md#way-b-your-computer). (G5)
 - [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
 - [ ] **1.3 The app talks to nobody else.** iPhone: switch on *Settings → Privacy & Security → App Privacy Report*, play 15 minutes with AR, look at the network activity: only our
       server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google.

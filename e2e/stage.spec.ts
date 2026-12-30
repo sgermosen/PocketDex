@@ -38,6 +38,24 @@ async function stroll(game: Game): Promise<void> {
   // a walk begins outside of the globe, and the camera flies in
   await game.everythingOnStage({ seconds: 60 });
 }
+/** The picture through half-closed eyes: red, green and blue of so many places, 0 to 255. */
+async function colours(
+  game: Game,
+  [columns, rows]: readonly [number, number],
+  clip?: { x: number; y: number; width: number; height: number },
+): Promise<number[]> {
+  const data = (await game.page.screenshot(clip ? { clip } : {})).toString('base64');
+  return game.page.evaluate(
+    async ([data, columns, rows]) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const paint = new OffscreenCanvas(columns, rows).getContext('2d')!;
+      paint.imageSmoothingQuality = 'high';
+      paint.drawImage(picture, 0, 0, columns, rows);
+      return [...paint.getImageData(0, 0, columns, rows).data].filter((_, i) => i % 4 !== 3);
+    },
+    [data, columns, rows] as const,
+  );
+}
 const keeperOf = (game: Game): Promise<KeeperLook> =>
   game.do((g) => {
     const { profile, wardrobe } = g.state().player;
@@ -369,16 +387,7 @@ test.describe('garden', () => {
     await game.open({ age: 'kid', stage: true, at: '2026-05-25T19:30' });
     await calmGarden(game, ['snoozle']);
     /** Red, green and blue of the lawn in front of the pots. */
-    const lawn = async (): Promise<number[]> => {
-      const data = (await game.page.screenshot({ clip: { x: 90, y: 325, width: 60, height: 20 } })).toString('base64');
-      return game.page.evaluate(async (data) => {
-        const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-        const paint = new OffscreenCanvas(1, 1).getContext('2d')!;
-        paint.imageSmoothingQuality = 'high';
-        paint.drawImage(picture, 0, 0, 1, 1);
-        return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3);
-      }, data);
-    };
+    const lawn = () => colours(game, [1, 1], { x: 90, y: 325, width: 60, height: 20 });
     // the light needs a moment
     await at(game, '2026-05-25T20:30', 9);
     const grown = await lawn();
@@ -533,6 +542,44 @@ test.describe('the globe from outside', () => {
         expect(Math.hypot(atX - x, atY - y), `${on}, in a globe of ${metres} m`).toBeLessThan(5);
       }
     }
+  });
+
+  test('for calm eyes nothing flies: mist covers everything, also what shines, before the globe turns into the streets', async ({
+    game,
+  }) => {
+    test.setTimeout(240_000);
+    await alone(game);
+    await game.do((g) => {
+      g.quality('low');
+      g.stores.device.getState().change({ calmMotion: true });
+    });
+    // while it sleeps, its glass and the lamps of the room shine brightest
+    await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
+    await holdTime(game);
+    await game.do((g) => {
+      g.run({ type: 'outing.start', together: true });
+      g.scene({ kind: 'globe', view: 'follow' }, { top: 20, bottom: 40 });
+    });
+    /** Between the lightest and the darkest place of the picture, 0 to 255. */
+    const contrast = async (): Promise<number> => {
+      const points = await colours(game, [12, 18]);
+      const spread = [0, 1, 2].map((which) => {
+        const those = points.filter((_, i) => i % 3 === which);
+        return Math.max(...those) - Math.min(...those);
+      });
+      return Math.max(...spread);
+    };
+    const inTheStreets = () => game.do((g) => g.touchables().some(({ tap }) => tap.on === 'keeper'));
+    const seen = [await contrast()];
+    for (let i = 0; i < 120 && !(await inTheStreets()); i++) {
+      await pass(game, 0.08);
+      seen.push(await contrast());
+    }
+    expect(seen[0]).toBeGreaterThan(60);
+    // the last picture of the globe and the first one of the streets
+    expect(Math.max(...seen.slice(-2)), seen.map(Math.round).join()).toBeLessThan(6);
+    await pass(game, 1.2);
+    expect(await contrast()).toBeGreaterThan(60);
   });
 
   test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {

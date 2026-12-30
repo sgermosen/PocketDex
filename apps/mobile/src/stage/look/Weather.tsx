@@ -47,8 +47,8 @@ export interface WeatherProps {
   shadowMap: number;
   /** How far behind its thing a shadow begins, in 3.5 widths. With too little of it slopes get stripes, with too much of it everything floats. */
   shadowBias?: number;
-  /** Where the fog begins and ends right now, for a camera that flies far away. */
-  fogAt?: RefObject<readonly [from: number, to: number] | null>;
+  /** Where the fog begins and ends right now, for a camera that flies far away. thicker: 1 = it also hides what the mood lets through. */
+  fogAt?: RefObject<readonly [from: number, to: number, thicker: number]>;
 }
 
 export function Weather({
@@ -92,8 +92,9 @@ export function Weather({
               sunColor: mixAll(from.sunColor, to.sunColor, t),
             };
       shown.current = now;
-      paintAll('stage_fog', now.fog);
-      const [begins, ends] = fogAt?.current ?? now.shape;
+      const [begins, ends, thicker] = fogAt?.current ?? [now.shape[0], now.shape[1], 0];
+      const [red, green, blue, most] = now.fog;
+      paintAll('stage_fog', [red, green, blue, mix(most, 1, thicker)]);
       paintAll('stage_fog_shape', [begins, ends, now.shape[2], time % 3600]);
       paint('sky', 'stage_sky_top', now.top);
       paint('sky', 'stage_sky_low', now.low);

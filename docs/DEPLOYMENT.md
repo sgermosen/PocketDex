@@ -434,8 +434,8 @@ cd apps/mobile
 export BUILD_NUMBER=2                                      # higher every time: the stores never take a number twice
 export EXPO_PUBLIC_API_URL=https://play.example.com EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT=123456789012
 npx expo prebuild --clean
-(cd android && ./gradlew :app:bundleRelease)      # result: android/app/build/outputs/bundle/release
-(cd ios && pod install) && open ios/*.xcworkspace # then Product → Archive → Distribute App
+(cd android && ./gradlew :app:bundleRelease :app:assembleRelease)   # result: android/app/build/outputs, there bundle/release is for the store
+(cd ios && pod install) && open ios/*.xcworkspace # then Product → Archive, the check below, Distribute App
 ```
 
 Gradle signs with the upload key when these lines are in `~/.gradle/gradle.properties`:
@@ -446,6 +446,19 @@ android.injected.signing.store.password=...
 android.injected.signing.key.alias=upload
 android.injected.signing.key.password=...
 ```
+
+**Before you upload:** GitHub looks into every app like a store does, and into this one nobody has looked. So do it yourself, in the root of the project:
+
+```bash
+# Android. ANDROID_HOME is the folder of its SDK
+out=apps/mobile/android/app/build/outputs
+node tools/native-privacy.mjs --apk="$(ls $out/apk/release/*.apk)" --mapping=$out/mapping/release/mapping.txt
+# iPhone, on the Mac: the newest archive of Xcode
+node tools/native-privacy.mjs --entitlements="$(ls apps/mobile/ios/*/*.entitlements)" \
+  --app="$(ls -dt ~/Library/Developer/Xcode/Archives/*/*.xcarchive/Products/Applications/*.app | head -1)"
+```
+
+A line with `::error::` says what a store would refuse, or which promise to the parents this app breaks, and where to repair it.
 
 ### Way C: EAS
 
@@ -475,7 +488,8 @@ android.injected.signing.key.password=...
 
    `operator.env` has to travel along: Expo's machine writes the legal texts again and would show drafts without your name. What stands in it can be read in the app anyway.
 
-4. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
+4. Nobody looks into an app that EAS has built. So start _Actions → Native apps → Run workflow_ on this branch first, and wait until it is green.
+5. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
 
 The profile `preview` makes an app for staging that you can install without a store. `eas build --local` builds on your own computer, one platform at a time.
 

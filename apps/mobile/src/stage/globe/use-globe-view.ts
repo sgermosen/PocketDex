@@ -11,6 +11,7 @@ import { rig, STILL } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
 import type { Phase } from '../director.ts';
 import { director } from '../director.ts';
+import { paint } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { ease, scaled, turnBetween } from '../math.ts';
@@ -18,7 +19,7 @@ import { turn } from '../place.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Way } from './flight.ts';
-import { fogIn, hazeAt, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
+import { fogIn, hazeAt, isLow, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
 import type { Follower, Walk } from './follow.ts';
 import { cameraOfHeading, cameraTowards, createLazyTurn, headingOfYaw } from './follow.ts';
 import { mapWork } from './MapLayer.tsx';
@@ -70,9 +71,12 @@ export interface GlobeView {
   outside: boolean;
   /** The snow globe turns on its table, and the light of the room stays where it is. */
   globe: RefObject<ViroNode | null>;
+  /** The shadows are those of the streets around the keeper. */
+  low: boolean;
   /** How often the camera has gone through the glass. */
   passed: number;
-  fog: RefObject<[number, number]>;
+  /** For the weather. */
+  fog: RefObject<[from: number, to: number, thicker: number]>;
 }
 
 export function useGlobeView(
@@ -91,9 +95,10 @@ export function useGlobeView(
   });
   const [begins] = useState(() => !wide && !calm && justBegun());
   const [outside, setOutside] = useState(wide || begins);
+  const [low, setLow] = useState(!outside);
   const [passed, setPassed] = useState(0);
   const globe = useRef<ViroNode>(null);
-  const fog = useRef<[number, number]>([60, 200]);
+  const fog = useRef<[number, number, number]>([60, 200, 0]);
 
   useEffect(() => {
     const ahead = (): number => cameraOfHeading(useWorld.getState().headingDeg);
@@ -121,9 +126,14 @@ export function useGlobeView(
       return followShot(feet(), yaw, zoom, area.screen, area.margins);
     };
     const showWorlds = (veil: number): void => {
-      const worlds = worldsAt(rig.shot.distance, glassOf(latest.current.radiusM));
-      Object.assign(worldsNow, worlds, { mist: Math.max(worlds.mist, veil) });
+      const { distance } = rig.shot;
+      const glass = glassOf(latest.current.radiusM);
+      const worlds = worldsAt(distance, glass);
+      const mist = Math.max(worlds.mist, veil);
+      Object.assign(worldsNow, worlds, { mist });
+      paint('glass', 'stage_mist', [mist, 0, 1, 0]);
       setOutside(sentWide || flight !== null || worlds.little > 0);
+      setLow(isLow(distance, glass));
     };
 
     const take = (toWide: boolean, look: number): void => {
@@ -244,13 +254,15 @@ export function useGlobeView(
       const { distance } = rig.shot;
       const { scale } = cameraNow;
       const [near, far] = hazeAt(distance, reach, glassOf(reach));
-      fog.current = fogIn([near * scale, far * scale], distance * scale, worldsNow.mist);
+      const { mist } = worldsNow;
+      fog.current = [...fogIn([near * scale, far * scale], distance * scale, mist), mist];
     });
     return () => {
       stop();
       flight?.landed();
+      paint('glass', 'stage_mist', [0, 0, 1, 0]);
     };
   }, [follower, begins]);
 
-  return { outside, globe, passed, fog };
+  return { outside, low, globe, passed, fog };
 }

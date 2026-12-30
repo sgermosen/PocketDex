@@ -49,6 +49,7 @@ The commands of C stand in [DEPLOYMENT, 2.3](../../docs/DEPLOYMENT.md#2-staging-
 
 - **Gradle does not notice when one of these variables changes** and packs the program of the last build again. So `rm -rf android/app/build` in between. Xcode notices it.
 - An app with test controls or with the pretend shop must never reach a store. Both workflows look into the finished app (`tools/native-privacy.mjs`) and stop when they find them.
+  Into an app that was built on your own computer nobody looks but you: [DEPLOYMENT, way B](../../docs/DEPLOYMENT.md#way-b-your-computer).
 
 ## The sheet
 

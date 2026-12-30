@@ -3,7 +3,7 @@
  * such things along silently, and a store says so days later. Rules, with their reasons: apps/mobile/privacy-rules.json.
  *
  *   node tools/native-privacy.mjs --apk=app-release.apk                      needs ANDROID_HOME
- *        --mapping=<mapping.txt of the same build>                           names of the classes before R8 made them short
+ *        --mapping=<mapping.txt of the same build>                           names of the classes before R8 made them short. Without them no tracker is found
  *   node tools/native-privacy.mjs --manifest=AndroidManifest.xml             of a build with LOCATION=off, as Gradle has put it together
  *   node tools/native-privacy.mjs --app=Mirabrilla.app                       needs macOS
  *   node tools/native-privacy.mjs --entitlements=Mirabrilla.entitlements     needs macOS. They belong to the signature and not to the app
@@ -46,6 +46,10 @@ const CHECKS = {
 const wanted = Object.keys(CHECKS).filter((name) => option(name) !== undefined);
 if (!wanted.length || !wanted.every(option))
   throw new Error('Needs a path behind --apk, --manifest, --app or --entitlements. See the top of this file.');
+if (option('apk') && !option('mapping'))
+  throw new Error(
+    '--apk needs --mapping, too: the list of R8 out of app/build/outputs/mapping/release. Without it no tracker would be found, because R8 has given all classes short names.',
+  );
 for (const name of wanted) {
   const { facts = [], problems, fine } = CHECKS[name](option(name));
   console.log(`::group::${option(name)}`);

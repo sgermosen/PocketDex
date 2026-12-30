@@ -26,6 +26,13 @@ export function worldsAt(distance: number, glass: number): Worlds {
 }
 
 /**
+ * The camera is so low above the streets that the crisp shadows around the keeper fill the picture. They come while everything still moves: at the end
+ * of the flight everybody looks at the keeper, and would see how they jump in.
+ */
+export const isLow = (distance: number, glass: number): boolean =>
+  distance <= TRUE_M && worldsAt(distance, glass).streets === 1;
+
+/**
  * Metres to where the haze begins and where nothing else is left. Down in the streets it hides what is far away. From high above everybody sees
  * the whole town, and on the way between the two the haze comes and goes as evenly as the camera flies.
  */

@@ -229,9 +229,12 @@ export const lampSurface: ShaderPiece = {
   ),
 };
 
-/** Thin glass: nearly invisible in the middle, a bright line at the edge, one soft window reflected in it. stage_lamp: x = light of this window. */
+/**
+ * Thin glass: nearly invisible in the middle, a bright line at the edge, one soft window reflected in it. stage_lamp: x = light of this window,
+ * stage_mist: x = how much of it lies in the mist.
+ */
 export const glassFragment: ShaderPiece = {
-  uniforms: vec4('stage_glass', 'stage_lamp'),
+  uniforms: vec4('stage_glass', 'stage_lamp', 'stage_mist'),
   body: lines(
     'highp vec3 stage_out = normalize(_surface.normal);',
     'highp float stage_edge = pow(1.0 - clamp(abs(dot(stage_out, _surface.view)), 0.0, 1.0), 2.6);',
@@ -246,8 +249,14 @@ export const glassFragment: ShaderPiece = {
     'stage_window *= smoothstep(0.012, 0.045, abs(stage_pane.x)) * smoothstep(0.012, 0.045, abs(stage_pane.y - 0.04)) * (0.65 + 0.35 * smoothstep(-0.4, 0.4, stage_pane.y));',
     '_output_color.rgb = stage_glass.rgb * (0.7 + 0.8 * stage_edge) + vec3(0.9) * stage_window;',
     // coloured glass is denser, but the window in it stays a reflection: it must not cover the streets
-    '_output_color.a = clamp((0.05 + 0.66 * stage_edge) * stage_glass.a + stage_lamp.x * stage_window * min(stage_glass.a, 1.4), 0.0, 1.0);',
+    '_output_color.a = clamp((0.05 + 0.66 * stage_edge) * stage_glass.a + stage_lamp.x * stage_window * min(stage_glass.a, 1.4), 0.0, 1.0) * (1.0 - stage_mist.x);',
   ),
+};
+
+/** Mist before our own eyes, in the colour of the haze. stage_mist: x = how much of the picture it hides. */
+export const veilFragment: ShaderPiece = {
+  uniforms: vec4('stage_fog', 'stage_mist'),
+  body: '_output_color = vec4(stage_fog.rgb, stage_mist.x);',
 };
 
 /** Edge of our own globe: only the part near the player can be seen. stage_dome: xyz = player, w = how far it shines (m). */
