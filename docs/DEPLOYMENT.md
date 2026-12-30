@@ -195,7 +195,8 @@ The credit "© OpenStreetMap contributors" is in the app and must stay there ([l
 4. Wait. `sh infra/stack.sh staging logs -f maps` says "Overpass container ready" when it has read the file. A city takes minutes, a big country hours. Watch the disk.
 
 The server keeps every map that it has fetched once, for half a year. So the map service may be off most of the time: known towns go on, and a family in a new town plays in a meadow without streets
-until it runs again.
+until it runs again. When the rules for the map change, the server begins with an empty folder
+(`v4` since 30 December 2026: steep edges). Then switch the map service on before you deploy, and leave it on until the known towns are there again.
 
 **Whole countries**
 
@@ -260,7 +261,7 @@ own computer. It holds no secret and needs none.
 6. The next country: `docker compose -f infra/compose.maps.yml down --volumes`, then again from step 2. The squares in `infra/maps` stay.
 
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
-that the maps have to be made again? Then `--older 1`, and not 0: with it every new start would begin from the beginning. **On a new machine unpack the last `.tar` first** (it lies on the machine with the backups), and
+that the maps have to be made again, or is the number of `CACHE_VERSION` in `apps/server/src/atlas/index.ts` higher than when the squares were made? Then `--older 1`, and not 0: with it every new start would begin from the beginning. **On a new machine unpack the last `.tar` first** (it lies on the machine with the backups), and
 again whenever you have thrown the folder away. Only beside the old maps does the command notice a town that has lost its streets:
 
 ```bash
@@ -694,7 +695,7 @@ Everything in the console works within a minute, without a new app, and is writt
 | **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                                                       | "Try again later". Playing without an account goes on                                                             |
 | **A creature**                                          | Console → Live → Creatures → switch                                                                                    | It does not come any more. Who has it keeps it                                                                    |
 | **A festival**                                          | Console → Live → Festivals → switch                                                                                    | It ends. Finished quests still give their reward                                                                  |
-| **One player**                                          | Console → Players → Pause the account, with a reason                                                                   | "Paused". Export and deletion still work                                                                          |
+| **One player, or a whole family**                       | Console → Players → Pause the account, or _Pause this whole family_ ([which reason?](#which-reason-for-a-pause))       | "Paused". Export and deletion still work                                                                          |
 | **A wrong place on the map**                            | `game quiet add LATITUDE LONGITUDE METRES WHY` ([how](../infra/README.md#a-wrong-or-dangerous-place-on-the-map))       | Within a day nobody waits there any more, on phones that have the map, too. A corrected map arrives the same way  |
 | **New maps**                                            | `CLOSED_PATHS=/v1/atlas/*`                                                                                             | Without a map the live map does not start. _Steps_ and _From the sofa_ go on. Phones that have the square keep it |
 | **Everybody's sessions** (a leak)                       | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys)                                                     | Everybody has to log in again. Nothing is lost                                                                    |
@@ -705,6 +706,22 @@ Everything in the console works within a minute, without a new app, and is writt
 ```bash
 sh infra/stack.sh production up -d --no-deps caddy
 ```
+
+### Which reason for a pause?
+
+Each confirmed grown-up of the family gets a letter with the reason that you choose, and can answer it. What you write yourself is for our log; the family reads it in its export,
+so never write there who told us something.
+
+| What happened | Choose |
+|---|---|
+| Somebody bothers a child of another family | _Pause this whole family_, with _A question about contact with another family_. Whoever has a second profile could go on with that one otherwise |
+| A family writes that a stranger is in its account | _Somebody else got into the account_. All phones are logged out and the password is forgotten. Only the mailbox opens the door again |
+| The risk queue shows play around the clock, a changed app or a receipt of somebody else | The line with these words |
+| A letter could put somebody in danger, for example after a separation | _No letter: somebody could be in danger_. Nobody gets a letter, also not at the end. Write down who decided it, and call the lawyer |
+
+The page _Risk queue_ lists below everybody who is paused, the longest pause first. Whoever answers us gets a second look within 14 days. Ended the wrong pause, or chosen the wrong
+reason? End it and pause again: a reason never changes. After a restored backup, pauses and ends of friendships that came later than the backup are missing: look into the mailbox and
+into your notes, and set the pauses again.
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
 [within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).

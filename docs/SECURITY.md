@@ -20,7 +20,7 @@ comes out of it) or a pot, more than 10 items, or more than 500 buttons, thread,
 that is how somebody takes a request back. Every gift, every decision, every pause and every refund stands in the audit log with a reason that a person can read. One hole
 is known: an owner of bad will can invite a second account of their own and say yes with it. Only the log shows that, so somebody else reads it from time to time.
 The support team sees no address, no name of a family, no name that a child has given to a creature and no words that a changed app has sent. With a stolen session
-somebody can turn the pages of the list (invented names, levels, days), but opens at most 300 players an hour, and each of them leaves a line in the log. Every family reads
+somebody can turn the pages of the list (invented names, levels, days), but opens at most 300 players and turns at most 150 pages an hour, and both leave a line in the log, never with what was typed. Every family reads
 in its export on which days somebody of the team has opened one of its players.
 
 ## 2. Anti-automation, in layers
@@ -41,9 +41,17 @@ in its export on which days somebody of the team has opened one of its players.
    seen, and before both move they are compared with what was shown. A gift is harmless when it comes twice, because there is one row per pair and day.
 7. **Append-only ledger** of every coin, item and creature that enters or leaves an account, with the reason. It can be reconciled with the
    state (`npm run cli -w @game/server -- reconcile`).
-8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
-   device, refund loops. It *never blocks alone*: from 40 points on, a person sees the reasons in the admin console and decides. Children get the benefit of the
-   doubt. "Harmless" forgets the points, and only what happens afterwards counts again. A pause is for one player, not for the family, and leaves export and deletion open.
+8. **Risk score** (0-100). The rules, with their points in `services/signals.ts`: a command that only the server gives (40), the receipt of another purchase (40), a guest's
+   game with more than anybody can have (20), a command that our app cannot write (20), no proof of the genuine app (15), 20 hours of play on one day (15), more of something on one day than
+   anybody can do (10), encounters faster than two thumbs (10), grown-ups of four families on one phone (10), more time than has passed (5). The two that only show over days are found
+   once a night (`jobs/risk.ts`). It *never blocks alone*: from 40 points on, a person sees the reasons in the admin console and decides. Children get the benefit of the
+   doubt. "Harmless" forgets the points, and only what happens afterwards counts again.
+   Three signs are left out on purpose. *Perfect timing*: a careful child has a full score, and that is no fault. *Impossible luck*: the server draws the luck. *Asking for money
+   back again and again*: that is a right, and our page about refunds says "we are on your side".
+9. **A pause** is decided by a person, for one player or for the whole family at once. Whoever is chosen, each confirmed grown-up gets one letter with the reason and a way to
+   answer, except when a letter could harm somebody (`danger`). Export and deletion stay open. For `takenOver` the password, all sessions and all codes are gone as well, so only the
+   mailbox opens the door again. For everybody else somebody who is paused is only not here at the moment: trades that wait go home as after a no, parcels and requests are not
+   there until the pause ends, a code leads to nobody, and nothing ever says why (`services/pauses.ts`).
 
 **Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
 for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is
