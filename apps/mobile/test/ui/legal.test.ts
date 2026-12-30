@@ -3,7 +3,18 @@ import type { LegalBlock, LegalId, LegalWords } from '../../src/contracts/legal.
 import { LEGAL } from '../../src/generated/legal.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 import type { LegalTable } from '../../src/ui/text/legal.ts';
-import { boxesIn, filled, leadsTo, plain, shapeOf, sharesOf, signpost, spoken } from '../../src/ui/text/legal.ts';
+import {
+  boxesIn,
+  filled,
+  hasTitles,
+  leadsTo,
+  plain,
+  roomOn,
+  shapeOf,
+  sharesOf,
+  signpost,
+  spoken,
+} from '../../src/ui/text/legal.ts';
 
 const words = (...texts: string[]): LegalWords => texts.map((text) => ({ text }));
 const table = (head: string[], ...rows: string[][]): LegalTable => ({
@@ -58,10 +69,11 @@ describe('all legal texts', () => {
       }
     });
 
-    it('gives every word of a table enough room on the smallest phone', () => {
+    it('keeps two columns side by side on the smallest phone, with enough room for every word', () => {
       for (const block of blocks)
-        if (block.kind === 'table' && shapeOf(block, 320) === 'columns') {
-          const shares = sharesOf(block, 288);
+        if (block.kind === 'table' && block.rows[0]!.length === 2) {
+          expect(shapeOf(block, 320)).toBe('columns');
+          const shares = sharesOf(block, roomOn(320));
           expect(shares.reduce((all, one) => all + one)).toBeCloseTo(1);
           for (const [i, share] of shares.entries()) {
             const longest = Math.max(
@@ -186,6 +198,23 @@ describe('tables', () => {
       expect(shapes('privacy-notice')).toEqual(['cards', 'columns']);
       expect(shapes('refunds')).toEqual(['columns']);
     }
+  });
+
+  it('puts a pair below each other before letters get so large that a word breaks', () => {
+    for (const language of ['en', 'es'] as const) {
+      const pair = LEGAL[language]['parental-consent'].blocks.find((block) => block.kind === 'table')!;
+      expect([1, 1.7, 2].map((letters) => shapeOf(pair, 320, letters))).toEqual(['columns', 'cards', 'cards']);
+      expect(shapeOf(pair, 820, 1.7)).toBe('columns');
+      // "the real name" alone would say the opposite of "We never store: the real name"
+      expect(hasTitles(pair)).toBe(false);
+    }
+    expect(hasTitles(four)).toBe(true);
+    expect(hasTitles(table([], ['1. Eyes up', 'The street comes first.']))).toBe(true);
+  });
+
+  it('knows that some letters need more room than others', () => {
+    const [mum, lily] = sharesOf(table([], ['mmmmmmmm', 'lilililili']), 100);
+    expect(mum).toBeGreaterThan(lily! * 1.7);
   });
 
   it('gives more room to the column where more is written', () => {

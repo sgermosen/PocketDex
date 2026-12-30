@@ -1,1 +1,98 @@
-{"id": "flowerpot-house", "name": "Flowerpot house", "memory": "To let: one room, very bright, with a garden on the roof. Snails welcome.", "pal": {"a": "#cd6f48", "b": "#fff2dc", "c": "#3a9c84", "d": "#ffd45c", "f": "#ffd034", "g": "#5da552", "s": "#cfc8c6"}, "mat": "matte", "yaw": -20, "parts": [{"id": "body", "shape": "lathe", "c": ["a-14", "a+6"], "prof": [[0.7, 0], [0.77, 0.02, 0.04], [0.78, 0.24, 0.05], [0.65, 0.27, 0.03], [0.5, 1.12]], "paint": [{"p": "spray", "c": "b", "at": [0.7, 0.3], "r": 0.3, "squash": 0.6, "a": 0.42}, {"p": "spray", "c": "b", "at": [0.16, 0.22], "r": 0.34, "squash": 0.5, "a": 0.38}], "nu": 32, "nv": 4}, {"id": "roof", "shape": "lathe", "at": [0, 1.06, 0], "rot": [3, 0, -5], "c": ["a+8", "a+26"], "prof": [[0.4, 0], [0.77, -0.02, 0.04], [0.77, 0.07, 0.05], [0.56, 0.2, 0.03], [0.53, 0.26, 0.03], [0, 0.27]], "nu": 32, "nv": 4}, {"id": "pot", "shape": "lathe", "at": [0.22, 1.27, -0.06], "c": ["a-10", "a+8"], "prof": [[0.13, 0], [0.175, 0.2], [0.215, 0.21, 0.02], [0.21, 0.31, 0.03], [0.15, 0.3], [0, 0.27]], "nu": 14, "nv": 3}, {"id": "stem", "shape": "tube", "path": [[0.22, 1.5, -0.06], [0.24, 1.66, -0.06], [0.22, 1.84, -0.04]], "r": 0.026, "c": "g", "nv": 4}, {"id": "heart", "shape": "ball", "r": [0.105, 0.06, 0.105], "at": [0.22, 1.86, 0], "rot": [72, 0, 0], "c": "#a8562c", "mat": "flock", "nu": 11, "nv": 6}, {"id": "petals", "shape": "row", "host": "heart", "n": 8, "path": [[0, 0.46], [0.25, 0.46], [0.5, 0.46], [0.75, 0.46], [1, 0.46]], "sink": 0.05, "item": {"shape": "ball", "r": [0.03, 0.12, 0.072], "at": [0, 0.13, 0], "c": "f", "mat": "satin", "nu": 7, "nv": 5}}, {"id": "door", "at": [-0.1, 0.62, 0.59], "rot": [-10, -9, 0], "parts": [{"shape": "slab", "out": "circle", "size": [0.56, 0.56], "depth": 0.1, "bevel": 0.02, "half": true, "c": "c", "mat": "wood", "paint": [{"p": "planks", "c": "c-24", "n": 5}], "nu": 22}, {"shape": "loop", "out": "circle", "size": [0.6, 0.6], "r": 0.055, "at": [0, 0, 0.02], "c": "b", "mat": "vinyl", "nu": 24, "nv": 7}, {"shape": "ball", "r": 0.045, "at": [0.17, 0, 0.08], "c": "d", "mat": "metal", "nu": 9, "nv": 6}]}, {"id": "window", "at": [0.44, 0.74, 0.36], "rot": [-10, 51, 0], "parts": [{"shape": "slab", "out": "circle", "size": [0.26, 0.26], "depth": 0.08, "bevel": 0.01, "half": true, "c": "d", "mat": "ember", "glow": 0.8, "nu": 14}, {"shape": "loop", "out": "circle", "size": [0.29, 0.29], "r": 0.038, "at": [0, 0, 0.02], "c": "b", "mat": "vinyl", "nu": 16, "nv": 6}]}, {"id": "windowBack", "at": [-0.2, 0.7, -0.55], "rot": [-10, 200, 0], "parts": [{"shape": "slab", "out": "circle", "size": [0.26, 0.26], "depth": 0.08, "bevel": 0.01, "half": true, "c": "d", "mat": "ember", "glow": 0.8, "nu": 14}, {"shape": "loop", "out": "circle", "size": [0.29, 0.29], "r": 0.038, "at": [0, 0, 0.02], "c": "b", "mat": "vinyl", "nu": 16, "nv": 6}]}, {"id": "moss", "shape": "fluff", "r": [0.25, 0.1, 0.15], "bumps": 7, "amp": 0.26, "seed": 3, "at": [-0.6, 0.27, 0.34], "rot": [8, -60, 0], "c": ["g-8", "g+16"], "mat": "flock", "nu": 19, "nv": 10}, {"id": "mossTop", "shape": "fluff", "r": [0.25, 0.1, 0.18], "bumps": 7, "amp": 0.26, "seed": 5, "at": [-0.44, 1.27, -0.36], "rot": [-16, 34, 18], "c": ["g-8", "g+16"], "mat": "flock", "nu": 19, "nv": 10}, {"id": "step", "shape": "slab", "out": "scrap", "seed": 5, "size": [0.62, 0.38], "depth": 0.12, "bevel": 0.03, "at": [-0.16, 0.06, 0.9], "rot": [-90, 0, 8], "c": "s", "mat": "stone", "nu": 16}]}
+{
+  "id": "flowerpot-house",
+  "name": "Flowerpot house",
+  "memory": "To let: one room, very bright, with a garden on the roof. Snails welcome.",
+  "pal": {
+    "a": "#cd6f48", "b": "#fff2dc", "c": "#3a9c84", "d": "#ffd45c", "f": "#ffd034", "g": "#5da552", "s": "#cfc8c6"
+  },
+  "mat": "matte",
+  "yaw": -20,
+  "parts": [
+    {
+      "id": "body", "shape": "lathe", "c": ["a-14", "a+6"],
+      "prof": [[0.7, 0], [0.77, 0.02, 0.04], [0.78, 0.24, 0.05], [0.65, 0.27, 0.03], [0.5, 1.12]],
+      "paint": [
+        { "p": "spray", "c": "b", "at": [0.7, 0.3], "r": 0.3, "squash": 0.6, "a": 0.42 },
+        { "p": "spray", "c": "b", "at": [0.16, 0.22], "r": 0.34, "squash": 0.5, "a": 0.38 }
+      ],
+      "nu": 32, "nv": 4
+    },
+    {
+      "id": "roof", "shape": "lathe", "at": [0, 1.06, 0], "rot": [3, 0, -5], "c": ["a+8", "a+26"],
+      "prof": [[0.4, 0], [0.77, -0.02, 0.04], [0.77, 0.07, 0.05], [0.56, 0.2, 0.03], [0.53, 0.26, 0.03], [0, 0.27]],
+      "nu": 32, "nv": 4
+    },
+    {
+      "id": "pot", "shape": "lathe", "at": [0.22, 1.27, -0.06], "c": ["a-10", "a+8"],
+      "prof": [[0.13, 0], [0.175, 0.2], [0.215, 0.21, 0.02], [0.21, 0.31, 0.03], [0.15, 0.3], [0, 0.27]], "nu": 14,
+      "nv": 3
+    },
+    {
+      "id": "stem", "shape": "tube", "path": [[0.22, 1.5, -0.06], [0.24, 1.66, -0.06], [0.22, 1.84, -0.04]],
+      "r": 0.026, "c": "g", "nv": 4
+    },
+    {
+      "id": "heart", "shape": "ball", "r": [0.105, 0.06, 0.105], "at": [0.22, 1.86, 0], "rot": [72, 0, 0],
+      "c": "#a8562c", "mat": "flock", "nu": 11, "nv": 6
+    },
+    {
+      "id": "petals", "shape": "row", "host": "heart", "n": 8,
+      "path": [[0, 0.46], [0.25, 0.46], [0.5, 0.46], [0.75, 0.46], [1, 0.46]], "sink": 0.05,
+      "item": {
+        "shape": "ball", "r": [0.03, 0.12, 0.072], "at": [0, 0.13, 0], "c": "f", "mat": "satin", "nu": 7, "nv": 5
+      }
+    },
+    {
+      "id": "door", "at": [-0.1, 0.62, 0.59], "rot": [-10, -9, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "circle", "size": [0.56, 0.56], "depth": 0.1, "bevel": 0.02, "half": true, "c": "c",
+          "mat": "wood", "paint": [{ "p": "planks", "c": "c-24", "n": 5 }], "nu": 22
+        },
+        {
+          "shape": "loop", "out": "circle", "size": [0.6, 0.6], "r": 0.055, "at": [0, 0, 0.02], "c": "b",
+          "mat": "vinyl", "nu": 24, "nv": 7
+        },
+        { "shape": "ball", "r": 0.045, "at": [0.17, 0, 0.08], "c": "d", "mat": "metal", "nu": 9, "nv": 6 }
+      ]
+    },
+    {
+      "id": "window", "at": [0.44, 0.74, 0.36], "rot": [-10, 51, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "circle", "size": [0.26, 0.26], "depth": 0.08, "bevel": 0.01, "half": true, "c": "d",
+          "mat": "ember", "glow": 0.8, "nu": 14
+        },
+        {
+          "shape": "loop", "out": "circle", "size": [0.29, 0.29], "r": 0.038, "at": [0, 0, 0.02], "c": "b",
+          "mat": "vinyl", "nu": 16, "nv": 6
+        }
+      ]
+    },
+    {
+      "id": "windowBack", "at": [-0.2, 0.7, -0.55], "rot": [-10, 200, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "circle", "size": [0.26, 0.26], "depth": 0.08, "bevel": 0.01, "half": true, "c": "d",
+          "mat": "ember", "glow": 0.8, "nu": 14
+        },
+        {
+          "shape": "loop", "out": "circle", "size": [0.29, 0.29], "r": 0.038, "at": [0, 0, 0.02], "c": "b",
+          "mat": "vinyl", "nu": 16, "nv": 6
+        }
+      ]
+    },
+    {
+      "id": "moss", "shape": "fluff", "r": [0.25, 0.1, 0.15], "bumps": 7, "amp": 0.26, "seed": 3,
+      "at": [-0.6, 0.27, 0.34], "rot": [8, -60, 0], "c": ["g-8", "g+16"], "mat": "flock", "nu": 19, "nv": 10
+    },
+    {
+      "id": "mossTop", "shape": "fluff", "r": [0.25, 0.1, 0.18], "bumps": 7, "amp": 0.26, "seed": 5,
+      "at": [-0.44, 1.27, -0.36], "rot": [-16, 34, 18], "c": ["g-8", "g+16"], "mat": "flock", "nu": 19, "nv": 10
+    },
+    {
+      "id": "step", "shape": "slab", "out": "scrap", "seed": 5, "size": [0.62, 0.38], "depth": 0.12, "bevel": 0.03,
+      "at": [-0.16, 0.06, 0.9], "rot": [-90, 0, 8], "c": "s", "mat": "stone", "nu": 16
+    }
+  ]
+}

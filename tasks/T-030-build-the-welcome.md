@@ -83,7 +83,7 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - Beat 6 never calls `purify.*` and never says how good somebody was
 
 ## Done when
-- [ ] Unit tests: `firstScreen` for nothing open, the welcome alone, globe and handshake open, signed in from inside, a screen of the grown-ups on top; `beatOf` for every flag; the rehearsal gives one soft and two plain charms for all three friends
+- [x] Unit tests: `firstScreen` for nothing open, the welcome alone, globe and handshake open, signed in from inside, a screen of the grown-ups on top; `beatOf` for every flag; the rehearsal gives one soft and two plain charms for all three friends
 - [ ] e2e with `game.open({ as: 'new' })`: a `little` one at 15:00, a `kid` at 21:00 and an adult in Spanish play all seven beats without a word typed (ribbon with `drawRibbon` of `e2e/support/meet.ts` from T-033, the game with *That is enough* after 8 s); closed in beat 4, 5 and 7 and opened again; back to another age; *Not today*; *Let's go* ends at the handshake
 - [ ] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
 - [ ] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
@@ -94,9 +94,12 @@ question of the phone. Everything for grown-ups comes after the first smile.
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
 `keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
 
-**Missing:** `e2e/welcome.spec.ts`, pictures with `stage: true`, a look at big buttons, calm motion, left hand and read-aloud, `npm run check`.
+`e2e/welcome.spec.ts`: a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand, big buttons with calm motion on the smallest phone, and the pictures of all beats without the
+3D picture. All of them have passed, the pictures were looked at in both languages and three sizes.
 
-**Next step:** the pictures with the 3D engine, then the browser tests.
+**Missing:** the two tests *with the 3D picture* have not run yet, `npm run check`.
+
+**Next step:** `npm run e2e -- welcome -g "with the 3D picture"`, look at `.shots/welcome/stage-*.png`.
 
 Decisions:
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.
@@ -114,4 +117,6 @@ Decisions:
 - Beat 6 says the sentences of the encounter (`encounter.*`): one place for the same words. When a face does not fit, Wick says what the body does instead of "almost".
 - Beat 6 without the 3D picture uses `Painted`, `usePainted` and `COLOURS` from `src/meet/index.ts`. They began in the encounter and moved to `src/meet/` for this, the encounter takes them from there as well.
 - **A gesture of a screen reader for "back" led from the welcome to the globe, without a player.** Repaired in `nav/create.ts` (T-028 had finished): nothing lies behind the welcome.
+- `LookPicker` has no card of its own and uses `Shelf` and `Plate` of the UI kit, so that the wardrobe (T-045) can lay it on its panel.
+- **Nobody is asked about somebody who has not come yet:** the first question of beat 6 waits until the curtain of the 3D picture is open, at most 6 seconds (`use-curtain.ts`).
 - Beat 7: the three pictures come before the question, also in the evening. Both answers are pictures of the same size (sofa, shoe), because a child decides here.

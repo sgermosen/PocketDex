@@ -332,6 +332,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |
 | `CosmeticPicture` | Something to wear or to hold: hat, outfit, backpack, lantern, ribbon, footprints, glass. The parent has the name for the ear | `cosmetic` = one of `content.cosmetics`, `size` (64) |
 | `PeoplePicker` | Faces to choose from: the family, friends. Whoever is the only one is chosen at once | `people` = everything with `playerId nickname avatar`, so `family.members` as well as `peopleOf(...)`, `value` (null = nobody yet), `onChange(playerId)`, `label` = the question, spoken |
+| `LookPicker` | Makes a keeper: size, skin, hair, helpers, favourite colour, everything in pictures. Lies on a `Card` or on the `panel` of `OnStage` | `look onChange`. The dice beside it: `rollLook(look, Math.random)` changes hair and colours, never what belongs to the person (body, skin, helpers, a headscarf) |
 | `CharacterPortrait`, `Wick` | The cast, the flame that helps | `speaker species face speaking label` · `size face hurt` |
 | `Speaker` | Somebody says one line in the middle of the game | `text`, `who` 'wick' (default) 'nana' 'hurry' 'rushling' or a species id with `species`, `face side size` |
 | `StoryPlayer`, `SpeechBubble` | A whole story, a bubble alone | `beats onDone onSkip onBeat`, `speciesOf={(id) => content.speciesById.get(id)}` · `name tint side`, `tail` 'up' 'down' 'beside' 'none' |
@@ -444,6 +445,9 @@ Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await 
 What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(game)` before `open()`, then `await spoken()`, the oldest line first, `null` = silence.
 
 A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
+
+A soothing game, from `e2e/support/games.ts`. A busy computer draws slowly, so time stands still after `await holdTime(game)` and passes only when you say so: `await pass(game, 1.5)`. A hand then plays any of the eight games and
+stops where a picture is worth it: `for await (const moment of play(game, { spec, seed })) await game.picture(moment)`.
 
 ## 16. Everything `__game` can do
 

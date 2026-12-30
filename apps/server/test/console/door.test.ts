@@ -352,6 +352,14 @@ describe('the one-time password', () => {
     expect(await signIn(late)).toMatchObject(wrong);
     expect(await story(world, late.id)).toEqual(['login.failed password']);
   });
+
+  it('always has an end in the database, and an own password never has one', async () => {
+    const { id } = await invited(world, 'viewer');
+    const save = (change: string) => world.db.query(`UPDATE staff SET ${change} WHERE id = $1`, [id]);
+    await expect(save('password_until = NULL')).rejects.toThrow(/violates check constraint/);
+    await expect(save('must_change = FALSE')).rejects.toThrow(/violates check constraint/);
+    await save('must_change = FALSE, password_until = NULL');
+  });
 });
 
 describe('a new pepper', () => {

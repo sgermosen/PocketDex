@@ -33,12 +33,13 @@ The readers of the backlog found faults between the screens. Each is small, none
 
 ## Where it stands
 - **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6).
-- **2, things move:** built, `things.test.ts` (4) is green; the picture before and after is still missing. The other account has joined it with its models for the gate, the lantern of home and sleeping wells.
-- **3, dialogs speak:** built, `voice.test.ts` (1 new) is green, `e2e/dialog.spec.ts` is written and has not been played yet.
-- **4, the start:** `App.tsx` caught it already and shows "I tripped"; the second call in `Root.tsx`, the one without a catch, is gone. The new test in `e2e/shell.spec.ts` ("when the phone cannot be read") has not been played yet.
+- **2, things move:** done. `things.test.ts` (4). Seen in the browser with the wind chime of Puddle Harbor on its podium, two pictures 1.7 s apart: on quality `low` nothing of it changes, on `normal` the chimes and the star do. The other account has
+  joined it with its models for the gate, the lantern of home and sleeping wells.
+- **3, dialogs speak:** done. `voice.test.ts` (1 new), `e2e/dialog.spec.ts` (1).
+- **4, the start:** done. `App.tsx` caught it already and shows "I tripped"; the second call in `Root.tsx`, the one without a catch, is gone. `e2e/shell.spec.ts`, "when the phone cannot be read".
 - **5, wells:** done. Each globe plans `props/well-<globe>`; the parts of T-093 and T-094 name theirs. `handover.test.ts`.
 - **6, shared files:** done. `npm run tasks -- check` prints "Careful: ..." and still ends well. `handover.test.ts`.
-- **Next step:** play `dialog` and `shell`, take the pictures of 2 with `e2e/zz-shell-things.spec.ts` (scratch, delete it afterwards), then `npm run check`.
+- **Next step:** `npm run check`, then somebody else may look at it and say `done`.
 
 **Decisions**
 - *The meter counts no frame while a model or a piece of the map is on its way, and warms up again afterwards* (`push(dt, undisturbed)`): on the globe something still arrives long after the curtain has opened, and a phone would be called slow for the rest of the day because of it.

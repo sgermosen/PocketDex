@@ -107,7 +107,7 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
           key={rolls}
           entering={rolls && !calm ? ZoomIn.springify().damping(11).stiffness(260) : FadeIn.duration(200)}
         >
-          <Drawn drawing={keeperDrawing(look)} size={Math.min(MOST, room * 0.94)} />
+          <Drawn drawing={keeperDrawing(look)} size={Math.min(MOST, room * 0.94, width * 0.76)} />
         </Animated.View>
       }
     >
@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
   mirrored: { alignItems: 'flex-start' },
   name: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   ribbon: { flexShrink: 1 },
-  card: { paddingVertical: SPACE.small },
+  card: { paddingVertical: SPACE.small, overflow: 'hidden' },
   wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small },
 });

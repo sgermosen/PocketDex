@@ -48,13 +48,13 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - The file must not end up in the JavaScript bundle. Only `readBytes(require(...))` touches it.
 
 ## Done when
-- [ ] `apps/mobile/assets/licences.data` is smaller than 120 KB, has more than 150 parts, and each one has an owner and a text.
-- [ ] After `npm ci` on another machine `npm run licences -- --check` says nothing.
-- [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
+- [x] `apps/mobile/assets/licences.data` is smaller than 120 KB, has more than 150 parts, and each one has an owner and a text.
+- [x] After `npm ci` on another machine `npm run licences -- --check` says nothing.
+- [x] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
 
 ## Where it stands
-**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (117 KB, 320 parts, 48 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`. A fresh `npm ci` for a Mac gave exactly the same two files.
-**Missing:** the types of the whole repository, one last look at everything. Next step: the `verify` command.
+**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (117 KB, 320 parts, 48 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`. On two other machines `--check` said nothing: a fresh `npm ci` for a Mac, and GitHub (run 52651515490 of `ci.yml`).
+**Missing:** nothing. T-073 shows the page.
 
 **Decisions and their reasons**
 

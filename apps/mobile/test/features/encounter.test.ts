@@ -247,9 +247,10 @@ describe.each(['en', 'es'])('what Wick says (%s)', (language) => {
     expect(said(meeting)).toBe(t('encounter.meet.somebody'));
     meeting.step({ step: 'go' });
     expect(said(meeting)).toBe(t('encounter.feel.ask'));
-    // whoever cannot read has to hear the three words
-    for (const mood of meeting.scene.e.feelings)
-      expect(said(meeting, { aloud: true })?.toLowerCase()).toContain(t(`common.mood.${mood}`).toLowerCase());
+    // whoever cannot read has to hear the three words, in a sentence that begins as sentences do
+    const [first, second, third] = meeting.scene.e.feelings.map((mood) => t(`common.mood.${mood}`));
+    const aloud = said(meeting, { aloud: true });
+    for (const word of [first!, second!.toLowerCase(), third!.toLowerCase()]) expect(aloud).toContain(word);
     expect(said(meeting.feel('wrong'))).toBe(t('encounter.hint.sleepy'));
     expect(said(meeting.step({ step: 'found' }))).toContain(t('common.mood.sleepy'));
   });

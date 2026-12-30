@@ -1,11 +1,11 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { LegalWord } from '../../contracts/legal.ts';
 import { colours } from '../theme/colours.ts';
-import { READING_WIDTH, ROUND, SPACE } from '../theme/tokens.ts';
+import { ROUND, SPACE } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
 import { LegalLine } from './LegalLine.tsx';
 import type { LegalTable as Table } from './legal.ts';
-import { isWide, plain, shapeOf, sharesOf, spoken } from './legal.ts';
+import { hasTitles, isWide, plain, roomOn, shapeOf, sharesOf, spoken } from './legal.ts';
 
 interface LegalTableProps {
   table: Table;
@@ -15,10 +15,10 @@ interface LegalTableProps {
 export function LegalTable({ table, onFollow }: LegalTableProps) {
   const { width, fontScale } = useWindowDimensions();
   const letters = Math.min(fontScale, TYPE.body.grow);
-  if (shapeOf(table, width / letters) === 'cards')
-    return <Cards table={table} onFollow={onFollow} wide={isWide(width / letters)} />;
+  if (shapeOf(table, width, letters) === 'cards')
+    return <Cards table={table} onFollow={onFollow} wide={isWide(width, letters)} />;
 
-  const shares = sharesOf(table, Math.min(width - 2 * SPACE.normal, READING_WIDTH) / letters);
+  const shares = sharesOf(table, roomOn(width, letters));
   const place = (i: number) => [styles.cell, { flexGrow: shares[i]! }, i > 0 && styles.beside];
   return (
     <View style={styles.table}>
@@ -52,12 +52,15 @@ export function LegalTable({ table, onFollow }: LegalTableProps) {
 
 const Cards = ({ table, onFollow, wide }: LegalTableProps & { wide: boolean }) => (
   <View style={styles.cards}>
-    {table.rows.map(([title = [], ...cells], r) => (
+    {table.rows.map((row, r) => (
       <View key={r} style={styles.card}>
-        {/* a title that has bold words of its own is loud enough */}
-        <LegalLine kind={title.some((word) => word.bold) ? 'body' : 'strong'} words={title} onFollow={onFollow} />
-        {cells.map((words, i) => {
-          const column = table.head[i + 1] ?? [];
+        {row.map((words, i) => {
+          if (i === 0 && hasTitles(table)) {
+            // a title that has bold words of its own is loud enough
+            const kind = words.some((word) => word.bold) ? 'body' : 'strong';
+            return <LegalLine key={i} kind={kind} words={words} onFollow={onFollow} />;
+          }
+          const column = table.head[i] ?? [];
           return (
             <View key={i} accessible style={wide && styles.named}>
               {plain(column) ? (

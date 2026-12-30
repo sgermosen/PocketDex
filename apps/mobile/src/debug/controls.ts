@@ -38,8 +38,6 @@ let rehearsal: ReturnType<typeof director.wish> | null = null;
 const touched: StageTap[] = [];
 
 const pause = (ms = 0): Promise<void> => new Promise((done) => setTimeout(done, ms));
-/** Seconds on stage until everybody has begun to do something, and the first letters rise from those who sleep. */
-const WARM_UP_S = 3;
 const clock = simulation.clock;
 const localTime = (): string => new Date(clock.now() + clock.tz() * MINUTE).toISOString().slice(0, 16);
 
@@ -304,18 +302,22 @@ export const controls = {
     return debugTargets.nav;
   },
   /**
-   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there, the camera
-   * stands still and life has begun: on a slow computer the curtain opens long before that, and time passes slowly behind it.
+   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there and the camera
+   * stands still: on a slow computer the curtain opens long before that. A number = and so many seconds of the stage longer, until everybody
+   * has begun to do something. They pass slowly where every frame takes its time.
    */
-  async stage(timeoutMs = 30_000, whole = false): Promise<boolean> {
+  async stage(timeoutMs = 30_000, whole: boolean | number = false): Promise<boolean> {
+    // what may come later is asked for when the curtain opens, a moment after it is ready
+    const longer = typeof whole === 'number' ? whole : 0.3;
     /** When the last piece had arrived, on the clock of the stage. */
     let since: number | null = null;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
       const ready = director.ready();
-      if (ready && !whole) return true;
+      const { absent, covered } = director.store.getState();
+      if (ready && (whole === false || absent || covered)) return true;
       const { time } = loop.frame;
       since = ready && director.awaited().length === 0 && rig.arrived() ? (since ?? time) : null;
-      if (since !== null && time - since > WARM_UP_S) return true;
+      if (since !== null && time - since > longer) return true;
     }
     return false;
   },

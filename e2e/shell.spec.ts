@@ -27,6 +27,7 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   // one note for a grown-up, and nobody else stumbled over the same mistake
   expect(game.trouble.splice(0)).toEqual([expect.stringMatching(/Stumble \w{5} in start: Error: disk/)]);
   await game.tap('Try again');
+  await page.waitForFunction(() => globalThis.__game?.ready());
   await game.at('welcome');
 });
 

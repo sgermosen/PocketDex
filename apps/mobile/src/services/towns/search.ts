@@ -1,6 +1,6 @@
 /**
- * The list of towns that is inside the app, and the search in it. A grown-up picks a town to place the globe, and nobody
- * has to be asked where that is. What somebody types here is a hint about a home: it is not kept, not logged and not sent.
+ * The list of towns inside the app, and the search in it. A grown-up picks a town to place the globe, and nobody has
+ * to be asked where that is. What somebody types here is a hint about a home: it is not kept, not logged and not sent.
  *
  * `tools/towns.mjs` writes the file: a line about its source, a line for every country, an empty line, and then the
  * places, the largest first.
@@ -48,7 +48,7 @@ const SHORT = new Map([
   ['sto', 'santo'],
 ]);
 
-/** *Łódź* becomes *lodz*. Line breaks stay: on a phone a whole list at once takes a third of the time of name by name. */
+/** *Łódź* becomes *lodz*. Line breaks stay: a whole list at once takes a phone a third of the time of name by name. */
 export const fold = (text: string): string =>
   text
     .toLowerCase()

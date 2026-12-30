@@ -98,11 +98,15 @@ function moveIn(g: GameControls, family: readonly string[]): void {
     },
   }));
 }
-const everybody = async (game: Game): Promise<void> => {
-  const wait = async (g: GameControls, ms: number) => [await g.stage(ms, true), g.awaited()] as const;
-  const [there, awaited] = await game.do(wait, 90_000 * PATIENCE);
+type Touchables = ReturnType<GameControls['touchables']>;
+/** `alive` = until something goes on, too: somebody waves, and letters rise from those who sleep. */
+async function everybody(game: Game, alive = false): Promise<void> {
+  const [there, awaited] = await game.do(async (g, { ms, whole }) => [await g.stage(ms, whole), g.awaited()] as const, {
+    ms: 90_000 * PATIENCE,
+    whole: alive ? 3 : true,
+  });
   expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
-};
+}
 /** The garden without a screen in front of it, but with the camera that leaves room for one. */
 async function garden(game: Game, focus?: string): Promise<void> {
   // a small picture is painted fast: so everybody arrives sooner
@@ -115,7 +119,7 @@ async function garden(game: Game, focus?: string): Promise<void> {
     (g, wanted) => g.scene({ kind: 'garden', ...wanted }, { top: 127, bottom: 196 }),
     focus ? { focus } : {},
   );
-  await everybody(game);
+  await everybody(game, true);
 }
 /** A picture on every size, each when the camera stands still. */
 async function look(game: Game, name: string): Promise<void> {
@@ -139,19 +143,21 @@ test.describe('garden', () => {
 
     const { pots, creatures } = (await game.state()).player;
     const friend = Object.values(creatures).find(({ speciesId }) => speciesId === 'mallowink')!;
-    const touch = (wanted: StageTap): Promise<void> =>
-      // friends walk about, so every touch asks again where they are
+    /** Friends walk about, so every touch asks again where everybody is. On a slow computer the answer takes a moment. */
+    const touch = (wanted: Partial<StageTap>, where: (all: Touchables) => { x: number; y: number }): Promise<void> =>
       expect(async () => {
-        const all = await game.do((g) => g.touchables());
-        const spot = all.find(({ tap }) => JSON.stringify(tap) === JSON.stringify(wanted))!;
-        await game.page.mouse.click(spot.x, spot.y);
-        expect(await game.do((g) => g.touched().at(-1))).toEqual(wanted);
+        const { x, y } = where(await game.do((g) => g.touchables()));
+        await game.page.mouse.click(x, y);
+        expect(await game.do((g) => g.touched().at(-1))).toMatchObject(wanted);
       }).toPass({ timeout: 30_000 * PATIENCE });
-    for (const { id } of pots) await touch({ on: 'pot', id });
-    for (const to of ['shop', 'wardrobe', 'photo'] as const) await touch({ on: 'door', to });
-    await touch({ on: 'creature', key: friend.uid });
-    await game.page.mouse.click(195, 630);
-    expect(await game.do((g) => g.touched().at(-1))).toMatchObject({ on: 'ground' });
+    for (const wanted of [
+      ...pots.map(({ id }) => ({ on: 'pot' as const, id })),
+      ...(['shop', 'wardrobe', 'photo'] as const).map((to) => ({ on: 'door' as const, to })),
+      { on: 'creature' as const, key: friend.uid },
+    ])
+      await touch(wanted, (all) => all.find(({ tap }) => JSON.stringify(tap) === JSON.stringify(wanted))!);
+    // the grass in front of the pots, where nobody ever stands
+    await touch({ on: 'ground' }, () => ({ x: 195, y: 630 }));
   });
 
   test('garden from close by: a friend that somebody looks at', async ({ game }) => {
