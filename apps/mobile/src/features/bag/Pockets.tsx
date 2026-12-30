@@ -117,7 +117,7 @@ export function Pockets({ pockets, chosen, wish, onChoose }: PocketsProps) {
                 </Plate>
                 {thing.count > 1 ? (
                   <View style={styles.count} aria-hidden>
-                    <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
+                    <Words kind="label" lines={1} color={colours.ink} style={styles.number} maxFontSizeMultiplier={1.1}>
                       {thing.count > 99 ? '99+' : t.number(thing.count)}
                     </Words>
                   </View>
@@ -239,6 +239,8 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
     backgroundColor: colours.honey,
   },
+  // a line that is as high as its box may become a dot on a phone (ui/text/shrink.ts)
+  number: { lineHeight: 17 },
   helpers: { gap: 6, paddingVertical: SPACE.medium },
   helper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   ribbons: { gap: 6 },

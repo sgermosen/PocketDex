@@ -94,6 +94,22 @@ describe('the fingers', () => {
     expect(toyOn([thing({ id: 'game-glass' }), thing({ press: true, label: 'Bag' })])).toBeUndefined();
   });
 
+  it('pop the bubble that is far from every edge, never the one with a cold', () => {
+    const glass = thing({ id: 'game-glass', at: [0, 100, 400, 900] });
+    // what a screen reader finds in the place of all bubbles
+    const handle = thing({
+      press: true,
+      label: createTranslator('en')('games.tickle-bubbles.laughs'),
+      at: [160, 460, 240, 540],
+    });
+    const leaving = thing({ id: 'bubble', at: [90, 100, 170, 160] });
+    const gone = thing({ id: 'bubble', at: [180, 498, 230, 500] });
+    const near = thing({ id: 'bubble', at: [230, 560, 310, 640] });
+    const cold = thing({ id: 'bubble-with-a-cold', at: [160, 460, 240, 540] });
+    expect(toyOn([glass, handle, cold, leaving, near, gone])?.thing).toBe(near);
+    expect(toyOn([glass, handle, cold])?.thing).toBe(handle);
+  });
+
   it.each([16, 100, 500, 1_000])('rock the moon until it sleeps, on a phone with a picture every %i ms', (picture) => {
     const label = createTranslator('en')('games.lullaby.cradle');
     const toy = toyOn([thing({ press: true, label, at: [100, 500, 260, 640] })])!;
