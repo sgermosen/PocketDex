@@ -106,4 +106,10 @@ another name, a game without an end, a page that waits for somebody) is found th
    - *the five tabs* and *in Spanish* touched the tabs behind the sheet of the garden, which was still open. Every chapter closes what the one before has left open
    Seen in its pictures: the podium at the door is still empty when the page is there already, and the garden after a cold start as well, because the models of the friend take their time on this machine. The four processors made the attic no faster (5.1 seconds for a look, as with two)
 
-**Next step:** read the ninth try (sent 09:34 UTC, `finger-my9xtujr`). The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps; if it is JavaScript, look there.
+9. **(09:42 to 10:18 UTC, `finger-my9xtujr`)** The attic (897 seconds, 121 looks of 7.0), then feeling, charm, *Lullaby*, ribbon, and Dozibel stands there in its true colours with its page. Then the finger believed that the ribbon is still to be drawn: its look was half a minute old, and it waited for a pane that had gone. **Repaired:** what goes by itself
+   may be gone (`stillThere`, with a test that pretends such a phone). No crash, every picture right, no copy of a model left for too long.
+   **A look took 32.4 seconds during the meeting** (11.2 in the eighth try), and the processors of the phone were idle: all threads together below 10 %. The phone waits for its picture, which a machine without a graphics card paints. The first idea of below was right, and the reason is a fault of **the game**: `createMeter` threw away every frame longer than half a
+   second, and it measured only on the globe and in the garden, so the slowest phones of all kept shadows and glow for ever, and nobody was measured in the first minutes. **Repaired (10:22 UTC):** eight pictures in a row that take a fifth of a second each, in whatever set, and the answer is *low* at once (`stage/quality.ts`, two tests). In a browser without a
+   graphics card *low* paints the globe two and a half times as fast (T-180)
+
+**Next step:** read the tenth try (sent 10:25 UTC). If a look during a meeting takes much less than half a minute now, the walk with the second friend fits into the day.

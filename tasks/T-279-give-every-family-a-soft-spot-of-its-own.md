@@ -1,6 +1,6 @@
 ---
 id: T-279
-title: Give every family a soft spot of its own, and meet later forms in another way
+title: Give every Brumigo a soft spot of its own, and meet later forms in another way
 phase: 1
 tier: sonnet
 size: L
@@ -14,7 +14,8 @@ parts: []
 
 ## Goal
 What a Brumigo needs depends only on its element today, so all eleven cozy friends of the first globe want the same two charms for the same two reasons. And whoever has won the first form of a family there knows everything about the other two.
-After this task every family has one soft spot that is its own, with a reason that only fits this family, and in Cozy Hollow, the globe that everybody sees first, a later form is met in another way than the first one.
+After this task every Brumigo of Cozy Hollow, the globe that everybody sees first, has one soft spot that is its own, with a reason that only fits this one, and a later form is met in another way than the first one. The order for this game says it in so many words: at least 350 creatures, *each with its own weaknesses*.
+**One for each creature, not one for each family** (decided by the lead, 30 December 10:25 UTC): whoever has grown has other wishes, and that is a reason to be curious about somebody whom one has met as a child.
 
 ## What is there already
 - `packages/core/src/chart.ts`: `SOFT_SPOTS` (two per element, each with a reason), `GRUMBLES`, `charmEffect`, `charmMultiplier`, `softSpotsOf`
@@ -25,12 +26,12 @@ After this task every family has one soft spot that is its own, with a reason th
 - Who asks it about a **Cheer-Off**: `match.ts` and `features/match/`. They stay as they are
 
 ## Steps
-1. **The rule.** `softSpot?: { needs: ElementId; because: string }` in `Species` (`content-types.ts`) and in `FamilyTraits` (one per family, all forms have it). It comes **in addition** to the two of the element: what a child has learned from the chart stays true everywhere. In `chart.ts` two small functions,
+1. **The rule.** `softSpot?: { needs: ElementId; because: string }` in `Species` (`content-types.ts`), written at each form in the content (`define.ts`: in the shortest way that stays readable, for example `wish: ['breeze', 'A pancake only turns when it flies.']`). It comes **in addition** to the two of the element: what a child has learned from the chart stays true everywhere. In `chart.ts` two small functions,
    for example `softSpotsFor(species)` and `effectOn(charm, species)`; without an own soft spot they say what the chart says. In a Cheer-Off only the element counts.
 2. **The charms on the table** (`offerCharms`). One soft spot is always there, now one of three, and the other places are filled with charms that are none, exactly as today. So the chance to find one does not change. Whoever sees more than three charms always finds the own one. Tests: with and without own soft spot, every helper.
-3. **`validate.ts`**: `needs` is not the element itself, not its grumble and not one of its two soft spots; the reason keeps the limit of a story line. `translate.ts`: `because?` for the creature texts, the first form of a family carries it. A missing one is a warning for now.
+3. **`validate.ts`**: `needs` is not the element itself, not its grumble and not one of its two soft spots; the reason keeps the limit of a story line. No two creatures of a globe have the same sentence, and within one family no two forms need the same. `translate.ts`: the sentence is a text of the creature like its `moment`. A missing one is a warning for now, one line for each globe and not one for each creature.
 4. **Everybody who shows it.** `helpFor` prefers the own soft spot when it is on the table, Wick says its reason, the page in the album and the console show it as a third one. These sentences come with the content and not from `packages/i18n`.
-5. **Twenty sentences** for the twenty families of Cozy Hollow, in English and Spanish, as short and concrete as those in `chart.ts`, and about this family only. Ideas: flaplet breeze (*A pancake only turns when it flies.*), undabed shine (*One night light, and it is only dust down there.*),
+5. **Forty sentences** for the forty of Cozy Hollow, in English and Spanish, as short and concrete as those in `chart.ts`, and about this one only: read its `moment`, `mischief` and `gift` first. Spread the elements: every charm is somebody's own soft spot, none of them more than five times. Ideas: flaplet breeze (*A pancake only turns when it flies.*), undabed shine (*One night light, and it is only dust down there.*),
    lampkin zap, blockle pebble (*A tower wants firm ground.*), plumpo breeze (feathers want to fly), mallowink cozy (two hands around the cup).
 6. **The later forms of Cozy Hollow.** First forms stay as they are, because the welcome is built on them. The feeling has to fit what the creature does (`mischief`), later ones may have harder ribbons. A proposal, better it where you know better:
 
@@ -48,7 +49,7 @@ After this task every family has one soft spot that is its own, with a reason th
    | bedgehog | grumpy, triangle | midnibble | curious, moon |
 
 7. `docs/GAME_DESIGN.md` (*Twelve elements*) and `docs/guides/ADD_A_CREATURE.md` say it.
-8. **Make one task for each of the other seven globes and one for the festivals** (`npm run tasks -- new "Write the own soft spots of Backyard Wilds" --phase 2 --tier haiku --size S --area content`): only sentences and one element per family, with your Cozy Hollow as the example to copy. When all are done, the warning of step 3 becomes an error.
+8. **Make one task for each of the other seven globes and one for the festivals** (`npm run tasks -- new "Write the own soft spots of Backyard Wilds" --phase 2 --tier haiku --size S --area content`): only one element and one sentence for each creature, in both languages, with your Cozy Hollow as the example to copy. When all are done, the warning of step 3 becomes an error.
 
 ## Easy to get wrong
 - **The feeling is baked into the model** (its `misted` clip). After step 6 run `npm run assets`, it builds only what has changed. T-233 builds every model again: be earlier than its last step, or tell it
@@ -59,7 +60,7 @@ After this task every family has one soft spot that is its own, with a reason th
 - No reason may shame anybody or use fear. The voice stands in `docs/STORY_BIBLE.md`, the one for Spanish at the top of `packages/content/src/es/cozy-hollow.ts`
 
 ## Done when
-- [ ] Each of the 20 families of Cozy Hollow has a soft spot that no other family there explains the same way, in both languages
+- [ ] Each of the 40 of Cozy Hollow has a soft spot of its own with a sentence that fits nobody else, in both languages
 - [ ] In Cozy Hollow no later form has the same feeling and the same ribbon as the form before it
 - [ ] The own soft spot doubles in a meeting and changes nothing in a Cheer-Off; both are tested
 - [ ] `npm run simulate` meets all targets without a change in `balance.ts`

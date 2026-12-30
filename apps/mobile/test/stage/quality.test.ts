@@ -36,6 +36,30 @@ describe('the meter of the speed', () => {
     expect(measure('normal', (i) => (i < 40 ? 0.1 : FAST))).toBe('high');
     expect(measure('normal', (i) => (i % 5 === 0 ? 0.8 : FAST))).toBe('high');
   });
+  it('sees at once that a phone crawls: such a phone would never get its sample together', () => {
+    const meter = createMeter('normal');
+    const answers = Array.from({ length: 12 }, () => meter.push(0.7));
+    expect(answers.findIndex((answer) => answer !== undefined)).toBe(7);
+    expect(answers[7]).toBe('low');
+    expect(measure('high', () => 0.25)).toBe('low');
+    // it has the least to do already
+    expect(measure('low', () => 0.7)).toBeNull();
+  });
+  it('believes a small set only that it is too slow, never that it is fast enough', () => {
+    const inTheAttic = (dt: number, undisturbed = true) => {
+      const meter = createMeter('normal');
+      for (let i = 0; i < 400; i++) {
+        const answer = meter.push(dt, undisturbed, false);
+        if (answer !== undefined) return answer;
+      }
+      return 'nothing';
+    };
+    expect(inTheAttic(0.4)).toBe('low');
+    expect(inTheAttic(FAST)).toBe('nothing');
+    expect(inTheAttic(0.05)).toBe('nothing');
+    // while the models arrive, every phone is slow
+    expect(inTheAttic(0.4, false)).toBe('nothing');
+  });
   it('waits while something is being loaded, and a moment longer', () => {
     const meter = createMeter('normal');
     const push = (dt: number, times: number, undisturbed = true) =>

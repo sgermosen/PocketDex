@@ -121,6 +121,22 @@ test('nothing was ever told: a slider can be moved, a shelf is full, and cards t
   await game.picture('card', { languages: ['en'] });
 });
 
+test('cards that were still moving when another page opened stay where they were', async ({ game }) => {
+  const { page } = game;
+  await game.open({ size: 'phone' });
+  await game.do((g) => g.nav.push('legal', { text: 'privacy-for-children' }));
+  await game.at('legal');
+  await game.settled();
+  const place = page.getByLabel(/^2 of \d+$/).filter({ visible: true });
+  await expect(place).toHaveCount(0);
+  await page.getByTestId('card-next').filter({ visible: true }).click();
+  await game.do((g) => g.nav.push('legal', { text: 'privacy-notice' }));
+  await game.settled();
+  await game.do((g) => g.nav.back());
+  await game.settled();
+  await expect(place).toBeVisible();
+});
+
 test('a screen that slept while the phone was unfolded wakes up in the new size', async ({ game }) => {
   test.setTimeout(150_000);
   await openSilent(game, 'settings');

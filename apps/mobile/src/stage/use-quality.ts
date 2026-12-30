@@ -12,20 +12,20 @@ import { createMeter, qualityFor } from './quality.ts';
 export const measured = createStore<{ level: QualityLevel; fixed: boolean }>(() => ({ level: 'normal', fixed: false }));
 
 /**
- * Measures while a set with a lot in it can be seen, until the level fits. Runs once in the life of the app. undisturbed() is asked in
- * every frame: false = models or the map are on their way.
+ * Measures while a set can be seen, until the level fits. Runs once in the life of the app. undisturbed() is asked in every frame:
+ * false = models or the map are on their way. full = a set with a lot in it: only there a phone can prove that it is fast enough.
  */
-export function useMeter(running: boolean, undisturbed: () => boolean): void {
+export function useMeter(running: boolean, full: boolean, undisturbed: () => boolean): void {
   const { level, fixed } = useStore(measured);
   useEffect(() => {
     if (!running || fixed) return;
     const meter = createMeter(level);
     return loop.watch((dt) => {
-      const better = meter.push(dt, undisturbed());
+      const better = meter.push(dt, undisturbed(), full);
       if (better === undefined) return;
       measured.setState({ level: better ?? level, fixed: true });
     });
-  }, [running, fixed, level, undisturbed]);
+  }, [running, full, fixed, level, undisturbed]);
 }
 
 /** Somebody wants it calm: the switch of the game, or the phone, which asks this of every app. */

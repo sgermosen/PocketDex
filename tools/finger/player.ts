@@ -88,13 +88,19 @@ export class Player {
 
   /** Waits until it does not move any more and answers to touches. */
   async still(id: string): Promise<Thing> {
+    return (await this.stillThere(id, true)) ?? this.stuck(`there is no ${id}`);
+  }
+  /** The same for something that goes by itself when it is finished: undefined = it is gone. comes = it may still be on its way. */
+  async stillThere(id: string, comes = false): Promise<Thing | undefined> {
     let before = '';
     for (const end = Date.now() + this.phone.patience; ; await sleep(LOOK_MS)) {
       const thing = await this.there(id);
       if (thing && !thing.off && String(thing.at) === before) return thing;
+      if (!thing && !comes) return undefined;
       before = String(thing?.at);
-      if (Date.now() > end)
-        this.stuck(!thing ? `there is no ${id}` : thing.off ? `${id} does not wake up` : `${id} never holds still`);
+      if (Date.now() < end) continue;
+      if (!thing) return undefined;
+      this.stuck(thing.off ? `${id} does not wake up` : `${id} never holds still`);
     }
   }
 
