@@ -98,8 +98,9 @@ export function pictureOf(goal: Objective, content: GameContent): GoalPicture {
   // a spool alone is only a spool: somebody who gets thread grows
   const about = goal.kind === 'levelup' ? 'thread' : cornerOf(wanted);
   return {
-    icon: iconOf(goal),
-    ...(about ? { about } : {}),
+    // a newer server may ask for something that this version cannot draw. The words of the task are there all the same
+    icon: iconOr(iconOf(goal)),
+    ...(about ? { about: iconOr(about) } : {}),
     ...(wanted?.by === 'species' ? { speciesId: wanted.id } : {}),
     need: targetOf(goal),
     metres: goal.kind === 'walk',
@@ -222,5 +223,14 @@ export function rewardOf(grant: Grant, content: GameContent, t: Translator, met:
         amount: 1,
         label: t('common.reward.pass', { days: t('common.count.days', { count: grant.days }) }),
       };
+    default:
+      return unknownReward(grant, t);
   }
 }
+
+/** A newer server may give something that this version does not know. `never`: a new kind in the rules is an error here until it is drawn above. */
+const unknownReward = (_: never, t: Translator): RewardPicture => ({
+  icon: 'gift',
+  amount: 1,
+  label: t('common.reward.present'),
+});
