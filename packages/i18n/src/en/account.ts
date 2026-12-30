@@ -157,7 +157,7 @@ export const account = {
     rulesText: 'Age, minutes, quiet hours, friends and trades.',
     figure: 'Name and figure',
     figureText: 'Another name, other hair or another favourite colour.',
-    figureDone: 'Done! {name} sees it on the own phone, too.',
+    figureDone: 'Done! {name} sees it on their own phone, too.',
     code: 'Show a code',
     codeText: 'Brings one more phone of {name} to the table.',
     deleteText: 'Everything about {name}, at once.',

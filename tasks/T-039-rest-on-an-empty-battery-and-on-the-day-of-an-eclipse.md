@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 07:14
 by: 2026-12-30-a
 needs: [T-031, T-032]
-files: [packages/core/src/eclipses.ts (new), packages/core/src/index.ts, packages/core/src/commands.ts, packages/core/src/balance.ts, packages/core/src/rules/guards.ts, packages/core/src/rules/outings.ts, packages/core/test/outings.test.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/battery.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/outing/Handshake.tsx, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/rest.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
+files: [packages/core/src/eclipses.ts (new), packages/core/src/index.ts, packages/core/src/commands.ts, packages/core/src/balance.ts, packages/core/src/rules/guards.ts, packages/core/src/rules/outings.ts, packages/core/test/outings.test.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/phone/battery.ts (new), apps/mobile/src/services/shared/battery.ts (new), apps/mobile/test/battery.test.ts (new), apps/mobile/src/stage/ar/entrance.ts, apps/mobile/src/stage/ar/room.ts, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/battery.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/outing/Handshake.tsx, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/rest.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project core outings && npx vitest run --project mobile features/globe && npm run e2e -- rest
 parts: []
 ---
@@ -69,3 +69,13 @@ eye, and it does not hurt when it happens. The page for families already promise
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Written and type-correct (07:25 UTC), unit tests green; the browser tests play for the first time.**
+- Rules: ten eclipses from 2027 to 2030 in `packages/core/src/eclipses.ts`. `outing.start`, `outing.extend` and `tick` know them, before quiet hours and a full day. The server needs no list of codes: it takes the type, and `ui/text/problem.ts` says "Something wobbled" for a code that an app does not know
+- The camera: `stage/ar/entrance.ts` asks first of all and once more at the end, `useRealRoom` closes an open one within five seconds. Both say the sentence
+- The battery: `services.device.onBattery`, `g.battery(0.1)`, `g.battery(0.1, true)` = plugged in, `g.battery(-1)` = the phone does not say it. `use-sleepy-battery.ts` has the two hooks
+- A picture of its own, `eclipse-glasses`: paper and black foil. The pink `glasses` of the wardrobe would tell a child that ordinary glasses are enough
+- **Sources:** the pages could not be opened from here, only read through a search engine. Whoever has a free network opens the two links of 2 August 2027 and 26 January 2028 once
+- **Not touched:** the welcome (T-030, `features/welcome/Door.tsx`) still asks "Shall we go?" during an eclipse; the handshake behind it says the sentence. One line in `questionNow` would do it, and it belongs to T-030
+- **On a real phone (T-005):** `expo-battery` was tried with a pretended one only

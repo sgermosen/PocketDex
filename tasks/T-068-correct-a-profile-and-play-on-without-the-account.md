@@ -68,3 +68,9 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 **Built, 30 December, from 06:46 UTC.** Every step is there: route and service with tests, `leaveAccount`, `Game.playOn`, `SessionStore.playOn`, the age on the rules page (`safety/Age.tsx`), name and figure (`account/NameAndFigure.tsx`), the button on both pages
 (one way for both: `apps/mobile/src/state/play-on.ts`), the sentence about the thread on the globe, the sentence after a refused sign-in, English and Spanish, `e2e/play-on.spec.ts`.
 **What comes next:** the first run of `e2e/play-on.spec.ts` on GitHub, a look at its pictures, then `account`, `safety`, `family` and `globe` again, because their pages have one thing more now.
+
+## Seen from outside
+**From the review of the app (30 December, 07:30 UTC). Small, and no reason to keep this task open: it is only here because `state/game/store.ts` belongs to it.** After a year of daily play a save has 748 KB (played with the real rules: 3209 friends, 704 KB of it are theirs). During a walk the whole of it is written every 15 seconds: 88 MB in half an hour, and a
+moment every 15 seconds in which a cheap phone draws nothing. Nobody needs that: `settle()` saves when the app leaves the front, and whatever is not a step or a tick is kept after one second. So one number is enough: `saveWalk: 2 * 60_000` in `SOON`, with the comment *"Only metres wait that long. Whoever leaves the app has them kept at once, and a crash costs two
+minutes of a walk at most."* Test: walk for five minutes in steps of a few seconds, and the storage was written three times at most; `settle()` in between keeps the last metre.
+A full phone needs nothing here: whoever writes in vain is heard by `services/shared/room-left.ts`, and `saver` tries again as before.
