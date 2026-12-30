@@ -106,7 +106,7 @@ Leave out while friends, gifts and trades are switched off.
 
 ## 9. Outside
 
-- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, also of a fountain, a pool and a pond that is dry today;
+- [ ] **9.1 One kilometre in a real town** that has a slope or a quay. Write down every place where something waits: not on a road, not within 5 m of water, also of a fountain, a pool and a pond that is dry today;
       not beside a drop, not on a bridge or on steps, not behind a fence, not at a school.
 - [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. Walk on in the middle of an encounter: it waits
       with the same words, and goes on where it was.
@@ -120,6 +120,8 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **9.9 Eclipse.** Clock of the phone on 2 August 2027, 10:45 in Spain: the globe sleeps, and the camera stays closed. (G12)
       **Once a year, in January:** does the list in `packages/core/src/eclipses.ts` reach at least two years ahead? It ends with 2030, and an old app learns nothing new. Two sources that agree, the table in
       [SAFETY_CONCEPT, section 4](SAFETY_CONCEPT.md#4-the-eclipses), then a new version. Does the page for families name the next one?
+  - [ ] **Before the first public test:** open the links of the table and compare the first and the last contact of 6 February 2027, 2 August 2027 and 26 January 2028. Does a time differ by more than a minute?
+        Then correct `packages/core/src/eclipses.ts` and the table.
 - [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
       A machine opens every screen like this with each push (`e2e/everybody.spec.ts`, pictures and spoken texts in `.shots/everybody/`): text that is cut or torn, controls without a name or too small, what moves or flashes in calm mode, a second touch, a phone that folds. Its test *it says no* makes each mistake once and has to find it.
       A person still does: a real phone with **its own** text size and **its own** screen reader, on both systems, on the sheet in `apps/mobile/README.md`; the 3D picture in calm mode; and whether the spoken words make sense.

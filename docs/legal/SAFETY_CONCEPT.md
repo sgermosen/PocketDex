@@ -19,7 +19,8 @@ What can go wrong when families walk with our game, what we do about it, and who
 4. **Every outing ends by itself**, after 25 minutes. For children there are also 60 minutes a day and quiet hours at night.
 5. **Turning round costs nothing.** No countdown, no loss, and somebody waits on this side of the street, too.
 6. **Everybody can play everything:** slowly, on wheels, or from the sofa.
-7. **When the map is wrong, we take the place out of the game within a day**, and a grown-up does it at once on the own phone. The map itself is repaired within days.
+7. **When the map is wrong, we take the place out of the game within a day**, and a grown-up does it at once on the own phone. The map itself is
+   [repaired with its next run](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map), at the latest after half a year, and where it matters by hand within days.
 
 ## 2. Dangers outside
 
@@ -95,6 +96,8 @@ The scanner for QR codes stays, it is used at the kitchen table. The hours are i
 
 The seconds are those of E, EclipseWise by Fred Espenak. M (Moonblink) and K (the Korean institute for astronomy, KASI) calculate for themselves and differ by less than twenty seconds. A calculation of our own found the same ten days
 and times within 45 seconds. The pause is rounded outwards to a quarter of an hour. **Careful with Wikipedia:** its tables say "UTC", but the times are those of the astronomers (TD), 73 seconds later.
+
+**Nobody has opened these pages yet.** They could only be read through a search engine. A person opens the links and compares the times before the first public test: [checklist, 9.9](RELEASE_CHECKLIST.md#9-outside).
 
 **The list ends with 2030, and an old app does not know a longer one.** Once a year somebody looks at it: [checklist, 9.9](RELEASE_CHECKLIST.md#9-outside). The first day lies before our first public test. If the app starts later,
 take this day out of the page for families.

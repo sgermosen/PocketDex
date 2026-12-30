@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
-files: [infra/pages.css, e2e/first-walk-paper.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, tools/test/promises.test.ts, tasks/T-213-make-the-maps-of-ireland-and-spain.md]
-verify: npx vitest run --project tools promises documents && npm run e2e -- first-walk-paper
+files: [infra/pages.css, infra/pages.mjs, tools/test/first-walk-paper.test.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, tools/test/promises.test.ts, tasks/T-213-make-the-maps-of-ireland-and-spain.md]
+verify: npx vitest run --project tools promises documents first-walk-paper
 ---
 
 ## Goal
@@ -30,8 +30,18 @@ And three sentences of the safety pages say more than we do.
    nobody waits within 10 m. `RELEASE_CHECKLIST.md`, 9.1: the town of the first test has a slope or a quay.
 
 ## Done when
-- [ ] Both languages in both sizes are one sheet each, and a test holds it
-- [ ] The pages say what we do, and `npx vitest run --project tools promises documents` is green
+- [x] Both languages in both sizes are one sheet each, and a test holds it
+- [x] The pages say what we do, and `npx vitest run --project tools promises documents` is green
 
 ## Where it stands
-Just started.
+**Built on 30 December 2026 (14:06 UTC), everything in the steps. Nobody else has looked at it yet.**
+
+- **Measured before:** only the English A4 page was still one sheet. English on Letter and Spanish on both had two.
+- **Now** one sheet each, looked at, with the letters of this container (Inter). Room left: English 40 mm (A4) and 23 mm (Letter), Spanish 25 mm and 15 mm. One more line of two rows takes 9 mm. No letters below 9 points.
+- **Step 3 is a test of `tools` and not of `e2e`:** it needs no game, takes two seconds, and GitHub runs it after every push. `tools/test/first-walk-paper.test.ts` makes the pages in a copy, so `infra/site` and `operator.env` of a computer
+  stay as they are. With the old rules it is red three times
+- **Changed beside the steps:** the paper has no fixed size any more, because `size: A4` made a printer in America shrink the page. On paper Verdana is left out, its wide letters took a second sheet in Spanish. A line to tick off has its box and no dot
+  in front of it any more (`infra/pages.mjs`), also on the screen
+- **The privacy page** prints completely, three sheets in English and four in Spanish, looked at
+- **Not done, on purpose:** the links of the eclipse table are not opened, the network of this session refuses them. That is the new box in checklist 9.9
+- **To look at first:** the page from a real printer with Trebuchet (Windows, Mac). These letters are not in this container, so nobody has seen that

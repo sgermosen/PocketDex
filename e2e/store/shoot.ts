@@ -316,12 +316,12 @@ export async function shoot(
 
 /**
  * Picture 6 is a photo of a real kitchen, made by a person with a real phone. kitchen.es.png wins over kitchen.png, because the words in the app
- * are part of it, and a .jpg is as good. As long as there is none, a sign hangs in its place that nobody can upload by mistake.
+ * are part of it, kitchen.ipad.png wins on the iPad, and a .jpg is as good. As long as there is none, a sign hangs in its place that nobody can upload by mistake.
  */
 export async function shootKitchen(page: Page): Promise<void> {
   const { store, shape } = shapeNow();
   for (const language of LANGUAGES) {
-    const photo = [`kitchen.${language}`, 'kitchen']
+    const photo = [`kitchen.${store}.${language}`, `kitchen.${store}`, `kitchen.${language}`, 'kitchen']
       .flatMap((name) => ['png', 'jpg', 'jpeg'].map((kind) => join(STORE, `${name}.${kind}`)))
       .find(existsSync);
     const [done, missing] = [placeOf(language, store, '6'), placeOf(language, store, '6-is-missing')];
