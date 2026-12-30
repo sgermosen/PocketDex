@@ -335,3 +335,66 @@ index 0000000000000000000000000000000000000000..776dc65d37233ef442f0669472a8baa0
 +    expect([t('pairing.child.agree'), t('pairing.child.notNow')]).toEqual(buttons?.slice(1));
 +  });
 +});
+diff --git a/e2e/settings.spec.ts b/e2e/settings.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..999d6f290f471dd64529e94f09ede68fb120d3cb
+--- /dev/null
++++ b/e2e/settings.spec.ts
+@@ -0,0 +1,57 @@
++/** The page of everybody: louder, calmer, bigger, read to me. Behind it the texts with our promises, and a thank you. */
++import { nicknameIn } from '@game/i18n';
++import type { Locator } from '@playwright/test';
++import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
++import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
++import { picturesOf, titleIn } from '../apps/mobile/src/features/settings/settings.ts';
++import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
++import { largeLetters } from './support/evening.ts';
++import { addKid, pair, signUp } from './support/family.ts';
++import type { Game } from './support/game.ts';
++import { expect, test } from './support/game.ts';
++import { listen } from './support/voice.ts';
++
++const at = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
++const touch = (game: Game, id: string | RegExp): Promise<void> => at(game, id).click();
++const settingsOf = async (game: Game): Promise<DeviceSettings> => (await game.state()).device.settings;
++const profileOf = async (game: Game) => (await game.state()).player.profile;
++const opened = (game: Game): Promise<string[]> => game.do((g) => g.diary().opened);
++
++async function openSettings(game: Game): Promise<void> {
++  await touch(game, 'hud-keeper');
++  await game.at('settings');
++}
++/** Lays a finger on this place of the string: 0 = where it is quiet. */
++async function slide(game: Game, id: string, share: number): Promise<void> {
++  const { width, height } = (await at(game, id).boundingBox())!;
++  await at(game, id).click({ position: { x: 19 + share * (width - 38), y: height / 2 } });
++}
++
++test('every switch counts at once, and stays as it is when the phone was off', async ({ game }) => {
++  await game.open({ age: 'kid' });
++  await game.do((g) => g.room({ support: 'full' }));
++  const start = (await at(game, 'hud-keeper').boundingBox())!.x;
++  await openSettings(game);
++  await game.picture('open', { also: ['small', 'tablet'] });
++
++  const before = await settingsOf(game);
++  const switches = ['haptics', 'readAloud', 'calmMotion', 'bigButtons', 'leftHanded', 'batterySaver', 'arEncounters'] as const;
++  for (const id of switches) {
++    const one = at(game, `switch-${id}`);
++    await expect(one).toHaveAttribute('aria-checked', String(before[id]));
++    await one.click();
++    await expect(one).toHaveAttribute('aria-checked', String(!before[id]));
++    expect((await settingsOf(game))[id], id).toBe(!before[id]);
++  }
++  await game.picture('changed', { also: ['small', 'tablet'] });
++
++  const shaken = await game.do((g) => g.diary().haptics.length);
++  await touch(game, 'back');
++  await game.at('globe');
++  expect(await game.do((g) => g.diary().haptics.length), 'the phone lies still in the hand').toBe(shaken);
++  expect((await at(game, 'hud-keeper').boundingBox())!.x, 'on the side of the left hand').toBeGreaterThan(start + 100);
++
++  await game.reopen();
++  await openSettings(game);
++  for (const id of switches) await expect(at(game, `switch-${id}`)).toHaveAttribute('aria-checked', String(!before[id]));
++});

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:24
 by: 2026-12-29-a
 needs: [T-021, T-064, T-069]
-files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
+files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/Letter.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/Consent.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/ReadCode.tsx (new), apps/mobile/src/features/pairing/parts.tsx (new), apps/mobile/src/features/pairing/joining.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/pairing/adding.ts (new), apps/mobile/src/features/pairing/arrival.ts (new), apps/mobile/src/ui/game/figures.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/nav.ts, packages/core/src/api.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
 verify: npx vitest run --project mobile features/pairing && npm run e2e -- pairing
 parts: [screens/pairPhone, screens/joinFamily]
 ---
@@ -73,5 +73,19 @@ A child gets its own chair at the table without an address, a password or a name
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
-**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Nothing is written yet, the builder reads.
-**The very next step:** step 1.
+**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Both screens, the pure part and its unit test are written and have no type errors. Nobody has seen them in the browser yet.
+
+**Decisions**
+- **Both phones ask the same question.** *Who will play on the other phone?* here, *Who will play on this phone?* there. So the list of children is a row of answers and not an administration.
+- **`pairPhone { add: true }`** (new in `contracts/nav.ts`) begins with the new child: whoever touches *Add a child* somewhere else does not have to touch it a second time.
+- **The number of chairs stands in `FAMILY_CHAIRS` in `packages/core/src/api.ts`.** It lived only inside of the server (`families.ts`), and the phone has to know it to say "all chairs are taken" before somebody has filled in three pages.
+- **After a lost answer nobody adds a second child** (`adding.ts`): we ask the server who is there, and look before we ask again. Going back leads to the list then, because the child may be on it.
+- **The dice also roll the skin** in `randomLook`, unlike the ones of the welcome: there somebody rolls about themselves, here a parent looks for a face that resembles a child who is not in the room. Helpers, a bald head and a headscarf never come from a dice.
+- ***Not now, play without it* leads to the list with one sentence** that says what happens now: nothing was stored, and the other phone can play right away.
+- **A second grown-up reads the invitation on the same page as a child.** The task sends them to `account` without a code, and from there *Join a family with a code* leads back here: a circle in which nobody could ever type the code. *I have an account already* leads to signing in.
+- **A code that was read is always shown once more**, also after a scan and after a link from outside: *Is this the code on the other phone?* That is the protection against a link that a stranger has sent.
+- **What ends is said before joining, not afterwards**: only when the child already has a game on another phone, that one goes on and the one of this phone ends. The note stands there only when a guest has something to lose.
+- **For a child of 4 to 6 joining switches on *Read to me***, because the welcome skips the question for the age that does it otherwise.
+- The figures for the ages are in `ui/game/figures.ts`: the same ones as on the first page of the welcome, so that people find themselves again.
+
+**The very next step:** `npx vitest run --project mobile features/pairing`, then `e2e/pairing.spec.ts` with pictures of every page.

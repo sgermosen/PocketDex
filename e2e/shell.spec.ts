@@ -38,6 +38,7 @@ const touchTwice = (game: Game, id: string, next: string): Promise<void> =>
     .filter({ visible: true })
     .last()
     .evaluate(async (one: HTMLElement, selector) => {
+      one.scrollIntoView({ block: 'center' });
       const { x, y, width, height } = one.getBoundingClientRect();
       one.click();
       while (!document.querySelector(selector)) await new Promise(requestAnimationFrame);
@@ -153,7 +154,7 @@ test('what was asked in the rooms of the grown-ups goes with them: a child finds
   await expect(game.text('Remove this phone?')).toBeVisible();
   await game.do((g) => g.grownUp('ask'));
   await timeIsOver(game);
-  await game.tap('Cancel');
+  await game.page.getByTestId('grown-up-cancel').click();
   await game.at('globe');
   await expect(game.page.getByTestId('dialog')).toHaveCount(0);
   expect((await game.state()).device.parentOpen).toBe(false);
