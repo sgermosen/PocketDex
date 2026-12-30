@@ -79,7 +79,7 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
     >
       {note ? (
         <Note
-          icon={note === 'sent' ? 'postman' : 'sign-info'}
+          icon={note === 'sent' ? 'envelope' : 'sign-info'}
           text={typeof note === 'string' ? t(`account.letter.${note}`) : problemText(t, note.error)}
           important
         />

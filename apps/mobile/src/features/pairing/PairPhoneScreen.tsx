@@ -1,9 +1,11 @@
+import { MINUTE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import type { Screens } from '../../contracts/nav.ts';
 import { grownUpsInside, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useSession } from '../../state/index.ts';
+import { createWayBack } from '../../state/way-back.ts';
 import { ask, Button, Loading, problemText, useText } from '../../ui/index.ts';
 import { AddChild } from './AddChild.tsx';
 import { CodePage } from './CodePage.tsx';
@@ -12,13 +14,14 @@ import type { Guest } from './pairing.ts';
 import { childrenOf, freeChairs, pairStep } from './pairing.ts';
 import { Leaf, Note, wayToPhones } from './parts.tsx';
 import { WhoIsNext } from './WhoIsNext.tsx';
-import { createWayBack } from './way-back.ts';
 
 const wayBack = createWayBack({
   follow: useSession.subscribe,
+  done: ({ emailVerified }) => emailVerified,
   now: () => services.clock.now(),
+  patienceMs: 30 * MINUTE,
   inside: grownUpsInside,
-  async lead() {
+  async lead(goOn) {
     const t = createTranslator(useDevice.getState().locale);
     const goesOn = await ask({
       icon: 'phone-pair',
@@ -28,7 +31,7 @@ const wayBack = createWayBack({
       no: true,
       grownUp: true,
     });
-    if (goesOn) nav.push('pairPhone');
+    if (goesOn) goOn();
   },
 });
 
@@ -47,7 +50,7 @@ export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
   const step = pairStep({ status, role, problem, emailVerified, family }, guest);
   const needsLetter = step === 'letter' || (step === 'account' && status === 'guest');
   useEffect(() => {
-    if (needsLetter) wayBack.wait();
+    if (needsLetter) wayBack.wait(() => nav.push('pairPhone'));
   }, [needsLetter]);
   if (step === 'account') return <NeedsAccount expired={status === 'signedIn'} />;
   if (step === 'notHere') return <NotHere />;

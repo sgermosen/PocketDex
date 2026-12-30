@@ -15,6 +15,7 @@ import { content } from '@game/content';
 import type { AssetManifest, SignedManifest } from '@game/core';
 import { activeEvents, DAY } from '@game/core';
 import { transform } from 'esbuild';
+import { isStarted } from '../started.mjs';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const run = promisify(execFile);
@@ -192,5 +193,4 @@ async function build(folder: string): Promise<void> {
   console.log(`Ready: ${folder}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url))
-  await build(resolve(process.argv[2] ?? at('../../build/playable')));
+if (isStarted(import.meta.url)) await build(resolve(process.argv[2] ?? at('../../build/playable')));

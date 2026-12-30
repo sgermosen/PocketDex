@@ -97,6 +97,9 @@ export const account = {
     forgotFirst: 'Primero escribe aquí tu dirección. Así sabemos adónde va la carta.',
     forgotTitle: 'Mira tu correo',
     forgotSent: 'Si esta dirección tiene una cuenta, una carta va en camino. Su enlace funciona durante una hora.',
+    backTitle: '¿Entrar con la contraseña nueva?',
+    backText: 'Este teléfono ya no está conectado. Entra y puedes seguir.',
+    newPassword: 'Ahora la contraseña nueva, y vuelves adonde estabas.',
     doneTitle: '¡Hola de nuevo, {name}!',
     doneText: 'Todo lo de tu cuenta ya está en este teléfono.',
   },
@@ -180,6 +183,12 @@ export const account = {
     staysBills: 'Los recibos de compras, porque lo pide la ley fiscal. Ya no llevan a ti.',
     staysPhone: 'Lo que hay en el teléfono de {name} se queda ahí hasta que borres la aplicación.',
     type: 'Para saber que eres tú, te pedimos tu contraseña.',
+    forgotAsk: '¿Una contraseña nueva?',
+    forgotText:
+      'Enviamos una carta a {email}. Una contraseña nueva cierra tu sesión en todos tus teléfonos, también en este.',
+    forgotYes: 'Enviar la carta',
+    forgotSent:
+      'Una carta va en camino. Su enlace funciona durante una hora. Luego entra aquí con la contraseña nueva, y esta página se abre otra vez.',
     button: 'Borrar',
     goneChild: 'Todo sobre {name} está borrado.',
   },

@@ -3,10 +3,10 @@ import { add, normalize, type Vec3 } from '../geometry/math.ts';
 import type { Patch } from '../geometry/patch.ts';
 import { raycast, sticker } from '../geometry/surface.ts';
 import type { FaceMeasures } from '../kit/fit.ts';
-import type { FaceSpec, StickerSpec } from '../look/types.ts';
+import type { FaceSpec, Look, StickerSpec } from '../look/types.ts';
 import type { ColorLookup, Rgb } from '../paint/color.ts';
-import { css } from '../paint/color.ts';
-import { drawEye, type EyeArt, type EyeFrame, type Socket, socketOf } from '../paint/eyes.ts';
+import { css, luminance, mix } from '../paint/color.ts';
+import { drawEye, type EyeArt, type EyeFrame, type Side, type Socket, socketOf } from '../paint/eyes.ts';
 import { CHEEK, drawCheekMarks, drawMouth } from '../paint/mouths.ts';
 import { paintLayers } from '../paint/patterns.ts';
 import { type Canvas2d, Pen } from '../paint/pen.ts';
@@ -55,6 +55,8 @@ const EYES_OF: Record<Expression, EyeFrame> = {
 };
 const INK = '#33202c';
 const GLOW = '#c98a5a';
+/** A skin that is darker than this swallows dark lines: nobody would see that its eyes are closed, or that it smiles. */
+const DARK = 0.33;
 const EYE_PIXELS = 148;
 const MOUTH_PIXELS = 100;
 /** A canvas without a page clips along whole pixels. Drawn this much larger and shrunk again, the white of an eye has a smooth edge. */
@@ -121,10 +123,27 @@ function eyeArt(
     size: eye.size,
     dy: eye.dy ?? 0,
     ink: color(eye.ink ?? INK),
+    ...(eye.chalk ? { chalk: color(eye.chalk) } : {}),
     glow: color(eye.glow ?? GLOW),
     ...(eye.iris ? { iris: color(eye.iris) } : {}),
     skin: color(skin),
   };
+}
+
+/** The colour for lines on a dark part, where the ink would not be seen. */
+function chalkOn({ spec }: Piece, ink: Rgb, color: ColorLookup): Rgb | undefined {
+  const { c = 'a' } = spec;
+  const ground = color(Array.isArray(c) ? c[1] : c);
+  return Math.max(luminance(ground), luminance(ink)) < DARK ? mix(ground, [1, 1, 1], 0.7) : undefined;
+}
+
+/** One eye alone is the left or the right one of its head, or stands in the middle and is neither. Two of them with a face each are a pair. */
+function sideOfOne({ face, faces = [] }: Look, x: number, size: number, host: Piece): Side {
+  const pair = [face, ...faces].filter((f) => f?.eyes === 1).length > 1;
+  const [left, , , right] = host.patch.bounds();
+  const aside = x - (left + right) / 2;
+  if (!pair && Math.min(Math.abs(x), Math.abs(aside)) < size / 2) return 0;
+  return (pair ? x : aside) < 0 ? -1 : 1;
 }
 
 type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean; role?: 'eye' | 'mouth' };
@@ -140,12 +159,9 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const skinHosts = eyesApart ? (ids.length > 1 ? ids.slice(1) : ['body']) : ids;
   const art = eyeArt(assembly, fit.face, face, color);
   const { size } = art;
-  // faces that look the same share their pictures
-  const look = JSON.stringify([art, face.tongue, face.line]);
   const given = typeof face.eye === 'object' ? face.eye : {};
   const { x: middle, y: height, gap, mouthY, mouthSize: natural } = fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
-  const tongue: Rgb = color(face.tongue ?? '#f0838c');
   const turned = ((face.roll ?? 0) * Math.PI) / 180;
   const at = (hosts: string[], dx: number, dy: number, options: Parameters<Assembly['sticker']>[3]) => {
     const x = middle + dx * Math.cos(turned) - dy * Math.sin(turned);
@@ -166,19 +182,22 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
     talk: idle === 'o' ? 'smile' : 'open',
     wink: 'smirk',
   };
-  const sides = face.eyes === 1 ? [0] : [-1, 1];
-  const eyes = sides.map((side) => ({
-    side: side || 1,
-    ...at(eyeHosts, (side * gap) / 2, art.dy * side, {
-      w: span * (side > 0 ? (given.odd ?? 1) : 1),
-      h: span * (side > 0 ? (given.odd ?? 1) : 1),
-      roll: (given.roll ?? 0) * side,
+  const alone = face.eyes === 1;
+  const eyes = (alone ? [0] : [-1, 1]).map((place) => {
+    const eye = at(eyeHosts, (place * gap) / 2, art.dy * place, {
+      w: span * (place > 0 ? (given.odd ?? 1) : 1),
+      h: span * (place > 0 ? (given.odd ?? 1) : 1),
+      roll: (given.roll ?? 0) * place,
       dome: (given.dome ?? 0.16) * size,
       lift: 0.006,
       res: cells.eye,
       hug: given.hug,
-    }),
-  }));
+    });
+    return { ...eye, side: alone ? sideOfOne(assembly.look, middle, size, eye.host) : (place as Side) };
+  });
+  art.chalk ??= chalkOn(eyes[0].host, art.ink, color);
+  // whoever always keeps one eye shut winks with the other one
+  const winking = face.wink ? -face.wink : 1;
   const mouthSize = face.mouthSize ?? natural;
   const mouth =
     face.mouth === false
@@ -191,13 +210,21 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
           res: cells.mouth,
           hug: 0.9,
         });
+  const lips = {
+    ink: art.ink,
+    chalk: mouth && chalkOn(mouth.host, art.ink, color),
+    tongue: color(face.tongue ?? '#f0838c'),
+    line: face.line,
+  };
+  // faces that look the same share their pictures
+  const look = JSON.stringify([art, lips]);
   const faces = new Map(
     names.map((name) => {
       const parts: Pending[] = eyes.map(({ side, patch, host }) => {
-        const shut = (name === 'wink' && side > 0) || (face.wink === side && EYES_OF[name] === 'open');
+        const shut = name === 'wink' ? alone || side === winking : side === face.wink && EYES_OF[name] === 'open';
         const frame = shut ? 'happy' : EYES_OF[name];
         // strokes without highlights are painted once and mirrored
-        const shared = MIRRORED.includes(frame);
+        const shared = side !== 0 && MIRRORED.includes(frame);
         const drawn = shared ? 1 : side;
         const job = sheet.add(`eye ${frame} ${drawn} ${look}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
           drawEye(c, w, h, frame, drawn, art),
@@ -206,7 +233,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       });
       if (mouth) {
         const job = sheet.add(`mouth ${mouths[name]} ${look}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
-          drawMouth(c, w, h, mouths[name], { ink: art.ink, tongue, line: face.line }),
+          drawMouth(c, w, h, mouths[name], lips),
         );
         parts.push({ ...mouth, job, role: 'mouth' });
       }

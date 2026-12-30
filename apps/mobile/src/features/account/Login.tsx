@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
-import { services } from '../../services/index.ts';
+import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
@@ -72,15 +72,10 @@ export function Login({ back, again, onRegister }: LoginProps) {
     setBusy('forgot');
     setProblem(null);
     try {
-      await services.net.call('POST /v1/auth/forgot', { body: { email: email.trim() } });
+      await askForNewPassword(email.trim());
       setBusy(null);
       // on a small phone everything that this page could say about it would stand outside of the screen
-      await tell({
-        title: t('account.login.forgotTitle'),
-        text: t('account.login.forgotSent'),
-        icon: 'envelope',
-        grownUp: true,
-      });
+      await tellAboutLetter(t('account.login.forgotSent'));
     } catch (error) {
       setProblem({ at: 'page', say: { error } });
     } finally {

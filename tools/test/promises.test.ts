@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rawContent, rawContentIn } from '@game/content';
 import type { Grant } from '@game/core';
-import { daysBetween } from '@game/core';
+import { daysBetween, storeProductId } from '@game/core';
 import { createTranslator, LANGUAGES } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 
@@ -19,19 +19,24 @@ function part(file: string, pattern: RegExp): string {
   return found[0]![0].toLowerCase();
 }
 
+/** The row of a table that begins with this name. */
+const row = (file: string, name: string): string => part(file, new RegExp(`^\\| \\*\\*${name}\\*\\*.*$`));
+
 /** The words that a text needs for each language. A new language brings its own. */
-const WORDS: Record<string, { friends: RegExp[]; together: RegExp; room: RegExp; street: RegExp }> = {
+const WORDS: Record<string, { friends: RegExp[]; together: RegExp; room: RegExp; street: RegExp; numbers: string }> = {
   en: {
     friends: [/picture/, /treat/, /trade/],
     together: /cheer.*together/,
     room: /room for/,
     street: /a run across the street/,
+    numbers: 'no one two three four five six seven eight nine ten',
   },
   es: {
     friends: [/dibujo/, /golosina/, /intercambi/],
     together: /animar junt/,
     room: /caben/,
     street: /se cruza corriendo/,
+    numbers: 'ningún un dos tres cuatro cinco seis siete ocho nueve diez',
   },
 };
 
@@ -41,22 +46,41 @@ describe.each(languages)('what costs money, in %s', (language) => {
   const { items, cosmetics, offers } = rawContentIn(language);
   const forSale = offers.filter((offer) => offer.section === 'family');
   const listing = (id: string) => part(`store/LISTING_${language.toUpperCase()}.md`, new RegExp(`^${id} \\|.*$`));
+  const isThing = (grant: Grant) => (grant.type === 'item' ? [grant] : []);
 
   it('comes back when the game ends', () => {
-    const terms = part(`legal/${language}/terms-of-use.md`, /^## 9\.[^#]*/);
-    const things = (grant: Grant) =>
-      grant.type === 'item'
-        ? items.filter((item) => item.id === grant.id).map((item) => item.plural.toLowerCase())
-        : [];
-    const sold = forSale.flatMap((offer) => offer.grants.flatMap(things));
-    expect(sold.length).toBeGreaterThan(0);
-    expect(sold.filter((plural) => !terms.replace(/\s+/g, ' ').includes(plural))).toEqual([]);
+    const terms = part(`legal/${language}/terms-of-use.md`, /^## 9\.[^#]*/).replace(/\s+/g, ' ');
+    const sold = new Set(forSale.flatMap((offer) => offer.grants.flatMap(isThing).map((grant) => grant.id)));
+    expect(sold.size).toBeGreaterThan(0);
+    const promised = items.filter((item) => terms.includes(item.plural.toLowerCase())).map((item) => item.id);
+    expect(promised.sort()).toEqual([...sold].sort());
+  });
+
+  it('is as much as the shop, the stores and the rules for refunds say, and nothing else', () => {
+    const numbers = WORDS[language]!.numbers.split(' ');
+    /** What a text says is in the pack: { 'cloud-ride': 5 }. */
+    const said = (text: string): Record<string, number> =>
+      Object.fromEntries(
+        items.flatMap(({ id, name, plural }) => {
+          const found = new RegExp(`(\\S+) (?:${plural}|${name})\\b`, 'i').exec(text.replaceAll('*', ''));
+          return found ? [[id, Number(found[1]) || numbers.indexOf(found[1]!.toLowerCase())]] : [];
+        }),
+      );
+    const packs = forSale.filter((offer) => offer.grants.some((grant) => grant.type === 'item'));
+    expect(packs.length).toBeGreaterThan(0);
+    for (const { id, name, description, grants } of packs) {
+      const inside = Object.fromEntries(grants.flatMap(isThing).map((grant) => [grant.id, grant.qty]));
+      expect(said(description), 'the shop').toEqual(inside);
+      expect(said(listing(storeProductId(id))), 'the stores').toEqual(inside);
+      expect(said(row(`legal/${language}/refunds.md`, name)), 'the rules for refunds').toEqual(inside);
+      if (language === 'en') expect(said(row('GAME_DESIGN.md', name)), 'the game design').toEqual(inside);
+    }
   });
 
   it('has the name that the wardrobe gives it: nobody buys "a globe"', () => {
     const [glass] = cosmetics.filter((look) => look.id === 'globe-starry').map((look) => look.name.toLowerCase());
     const [pack] = forSale.filter((offer) => offer.id === 'supporter-pack');
-    const refunds = part(`legal/${language}/refunds.md`, new RegExp(`^\\| \\*\\*${pack!.name}\\*\\*.*$`));
+    const refunds = row(`legal/${language}/refunds.md`, pack!.name);
     for (const text of [pack!.description.toLowerCase(), listing('supporter_pack'), refunds])
       expect(text).toContain(glass);
   });

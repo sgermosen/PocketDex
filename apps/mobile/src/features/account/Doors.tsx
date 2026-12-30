@@ -89,15 +89,15 @@ export function Choose({ onStep }: { onStep(step: Step): void }) {
   );
 }
 
-/** Who sits in front of this phone, big enough to be recognised by somebody who cannot read. */
-function Me() {
+/** Who sits in front of this phone, big enough to be recognised by somebody who cannot read. named: the words below it say who that is. */
+function Me({ named = false }: { named?: boolean }) {
   const t = useText();
   const { avatar, nickname } = useGame((g) => g.player.profile);
   const low = useLow();
   const name = t.nickname(nickname);
   return (
     <View style={styles.me}>
-      <KeeperMedallion avatar={avatar} size={low ? 104 : 148} label={name} />
+      <KeeperMedallion avatar={avatar} size={low ? 104 : 148} label={named ? '' : name} />
     </View>
   );
 }
@@ -110,7 +110,7 @@ export function Child() {
     <Leaf
       title={t('account.kid.title')}
       back={null}
-      picture={<Me />}
+      picture={<Me named />}
       middle
       heading={t.nickname(nickname)}
       text={t('account.kid.text')}

@@ -122,7 +122,7 @@ family_outfit_bee | Bumblebee Suit | Technically it should not be able to fly.
 family_lantern_toast | Toaster Lantern | Glows. Then: ding!
 family_pack_cloud | Cloud Backpack | Weighs less than nothing.
 keeper_pass_30 | Keeper Pass, 30 days | Room for ten more Light. Never renews.
-cloud_rides_5 | Rainy-Day Pack | 5 Cloud Rides and 2 Lantern Keys
+cloud_rides_5 | Rainy-Day Pack | 5 Cloud Rides, for when you cannot go out.
 supporter_pack | Friend of the Project | A hat, a ribbon and starry glass. Thank you!
 ```
 

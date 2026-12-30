@@ -9,8 +9,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { gitIn } from './git.mjs';
+import { isStarted } from './started.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 /** Where infra/docker/server.Dockerfile puts them, and where packages/creature-factory looks for them. */
@@ -71,7 +72,7 @@ export function fetchPublished({ image, tags, own, folder = HERE, say = console.
   return undefined;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const { GITHUB_REPOSITORY, GITHUB_REF_NAME, GITHUB_ACTOR = 'github', GH_TOKEN } = process.env;
   if (!GITHUB_REPOSITORY) throw new Error('GITHUB_REPOSITORY is missing: this belongs into a workflow, see assets.yml');
   if (GH_TOKEN)

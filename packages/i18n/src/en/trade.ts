@@ -26,7 +26,7 @@ export const trade = {
 
   whom: 'With whom?',
   choose: 'Who may move?',
-  stay: 'Your team, your buddy, favourites and your first friend always stay.',
+  stay: 'Your team, your buddy, favourites and your first friend always\u00a0stay.',
   show: 'Show it to {name}',
   /** On a narrow phone a long name would be cut, and the face on the button says the same. */
   showIt: 'Show it',

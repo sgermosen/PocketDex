@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { isStarted } from './started.mjs';
 
 export const LANGUAGES = ['en', 'es'];
 /** "Delete your account" is a web page only: inside the app there is a button. */
@@ -190,7 +191,7 @@ export function write() {
   return problems;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isStarted(import.meta.url)) {
   const release = process.argv.includes('--release');
   const problems = write();
   if (release && problems.length) {

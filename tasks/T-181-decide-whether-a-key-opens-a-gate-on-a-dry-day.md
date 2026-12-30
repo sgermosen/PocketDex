@@ -44,6 +44,10 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - [ ] All targets are met, and section 16 has the new numbers
 
 ## Where it stands
-**Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:55 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them.
+**Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:50 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them.
 
-Being built. Order: first the run of `npm run simulate` with the old pack for the comparison, then `offers.ts` and `es/shared.ts`, the guards, all texts that name a bought key, the second run, sections 13 and 16 of the game design, the charter, the journal.
+- Done (15:01 UTC): the shelf in both languages, the console refuses a key for money (`live-gifts.ts`), both legal texts, both store listings, `COMPLIANCE.md`, `DEPLOYMENT.md`, sections 13 and 14 of the game design, the charter, the journal. `promises.test.ts` compares every text about the pack with what is in it
+- Running: `npm run simulate` with the new pack and the model families as they were
+- Next: the model families keep a key for the rain, whoever they are (`shortcuts()` in `model-outing.ts`: until now those who pay used one on dry days as well, because it was bought); then the second run, section 16, pictures of the pack in the store
+
+**True and not as written above:** not every family quest gives a key. One of eight does, `family-ten-hellos`, the first one of the round. So a free family has one in its first weeks and the next one after about two months.

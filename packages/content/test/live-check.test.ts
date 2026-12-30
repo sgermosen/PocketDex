@@ -290,6 +290,14 @@ describe('an offer', () => {
       expect(errors(offer(pass, { grants: pass.grants.filter((g) => g !== gone) })), gone.type).toContain(less(pass));
   });
 
+  it('for money holds what was promised, and not something else of the same kind', () => {
+    const looks = first(rawContent.offers, (o) => o.price.currency === 'real' && o.grants.filter(isLook).length > 1);
+    // the content check misses the look as well: nobody sells it any more
+    expect(errors(offer(looks, { grants: looks.grants.slice(1) }))).toContain(
+      `${at(looks)}gives less than the stores promise`,
+    );
+  });
+
   it('for money that the stores do not know yet comes with a warning', () => {
     const message = 'has to exist in both stores first';
     const patch = { id: 'family-new-hat', grants: [paidLook], price: { currency: 'real', cents: 299 } } as const;

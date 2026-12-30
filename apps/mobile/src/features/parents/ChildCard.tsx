@@ -25,7 +25,7 @@ export function ChildCard({ person, day, loading, question, onPress }: ChildCard
   const inside = (
     <>
       <View style={styles.top}>
-        <KeeperMedallion avatar={person.avatar} size={72} label={name} />
+        <KeeperMedallion avatar={person.avatar} size={72} label="" />
         <View style={styles.words}>
           <Words kind="heading">{name}</Words>
           {numbers ? (

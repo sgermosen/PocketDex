@@ -7,9 +7,10 @@
  * Build tools (dev dependencies) are not shipped and only have to be free of charge.
  * npm does not know whose libraries and code its packages carry along. That stands in tools/licences/by-hand.json.
  */
-import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isStarted } from './started.mjs';
 
 const APP = 'apps/mobile';
 const BY_HAND = 'tools/licences/by-hand.json';
@@ -311,5 +312,4 @@ function main(check) {
   process.exitCode = problems.length ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
-  main(process.argv.includes('--check'));
+if (isStarted(import.meta.url)) main(process.argv.includes('--check'));

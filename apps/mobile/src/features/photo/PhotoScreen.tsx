@@ -1,7 +1,7 @@
 import type { RealmId } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
 import { askOnce, nav, useAwake, useLeaveGuard } from '../../nav/index.ts';
@@ -20,6 +20,7 @@ import {
   TOUCH_BIG,
   Toy,
   toast,
+  useReader,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -97,7 +98,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const [refused, setRefused] = useState(false);
   /** How often the keeper has waved. The painted one leans to the other side every time. */
   const [waves, setWaves] = useState(0);
-  const reader = useScreenReader();
+  const reader = useReader();
   const glass = useRef<ComponentRef<typeof View>>(null);
   useAwake();
 
@@ -558,18 +559,6 @@ function usePictures(): number {
       }),
     () => arrivals,
   );
-}
-
-function useScreenReader(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    // a browser cannot know it and always says yes
-    if (Platform.OS === 'web') return;
-    void AccessibilityInfo.isScreenReaderEnabled().then(setOn);
-    const listening = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
-    return () => listening?.remove();
-  }, []);
-  return on;
 }
 
 const styles = StyleSheet.create({

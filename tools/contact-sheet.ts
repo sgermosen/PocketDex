@@ -20,6 +20,7 @@ import { parseArgs } from 'node:util';
 import { rawContent } from '@game/content';
 import type { GameContent, Species } from '@game/core';
 import { chromium } from 'playwright';
+import { isStarted } from './started.mjs';
 
 const PORTRAITS = fileURLToPath(new URL('../build/assets/creatures/', import.meta.url));
 const PAPER = '#f3ece2';
@@ -111,4 +112,4 @@ async function draw(): Promise<void> {
   if (missing.length) console.log(`without a picture, npm run assets:creatures makes them: ${missing.join(', ')}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await draw();
+if (isStarted(import.meta.url)) await draw();

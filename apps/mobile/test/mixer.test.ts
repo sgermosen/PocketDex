@@ -144,7 +144,7 @@ describe('the mixing desk', () => {
     expect(live()).toEqual([]);
   });
 
-  it('starts a loop that was closed before the first tap never', async () => {
+  it('never starts a loop that was closed before the first tap', async () => {
     mixer.loop(id('encounter-hum')).stop();
     mixer.unlock();
     await time.pass(2_000);
@@ -155,7 +155,8 @@ describe('the mixing desk', () => {
     mixer.unlock();
     mixer.loop(id('encounter-hum'), { volume: 0.5 });
     expect(of(30)!.level).toBe(0.5);
-    expect(time.waiting).toBe(0);
+    await time.pass(100);
+    expect(of(30)!.level).toBe(0.5);
   });
 
   it('lets a loop that goes into the background keep still, also while its file is still being opened', async () => {

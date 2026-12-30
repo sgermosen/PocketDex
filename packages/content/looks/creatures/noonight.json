@@ -128,8 +128,9 @@
   },
   "faces": [
     {
-      "x": 0.235, "y": 0.71, "eyes": 1, "eye": { "kind": "asleep", "size": 0.22, "ink": "#dfe4ff" }, "mouth": false,
-      "blush": false
+      "x": 0.235, "y": 0.71, "eyes": 1,
+      "eye": { "kind": "asleep", "size": 0.22, "ink": "#23265c", "glow": "s", "chalk": "#dfe4ff" }, "skin": "n",
+      "mouth": false, "blush": false
     }
   ],
   "stickers": [

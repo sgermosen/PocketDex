@@ -12,8 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { heard } from './parade.mjs';
+import { isStarted } from './started.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SHOTS = join(ROOT, '.shots', 'iphone');
@@ -159,7 +160,7 @@ async function play(app, way) {
   return said.some((one) => one.startsWith('✘')) ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const [what, folder, wanted = ''] = process.argv.slice(2);
   const app = folder && resolve(folder);
   if (!app || !existsSync(app)) {

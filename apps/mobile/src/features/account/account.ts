@@ -41,6 +41,23 @@ export function backward(who: Who, trail: Trail): Trail | null {
   return other < 0 ? null : trail.slice(0, other + 1);
 }
 
+/**
+ * The page that is open inside of the account, and whom it is about: a child, or whoever holds this phone and wants to go. Ids, not people: whoever is
+ * deleted on another phone is gone here as well. letter: the one with a new password is on its way, and that password signs out this phone.
+ */
+export type Inside = { page: 'child' | 'figure' | 'leave'; who: string; letter?: true } | null;
+/** Without `kid`: the own account. null = that page is about nobody any more, for example because somebody else has signed in meanwhile. */
+export function whose(
+  inside: Inside,
+  { family, playerId, deleteAfter }: Pick<SessionStore, 'family' | 'playerId' | 'deleteAfter'>,
+): { kid?: MemberInfo } | null {
+  if (!inside) return null;
+  // whoever has asked for it already finds on the first page when it is, and how to change that
+  if (inside.page === 'leave' && inside.who === playerId) return deleteAfter === null ? {} : null;
+  const kid = family?.members.find((one) => one.playerId === inside.who && one.role === 'kid');
+  return kid ? { kid } : null;
+}
+
 // ---------------------------------------------------------------- what people type
 
 /** The oldest year that the server takes for a person. */

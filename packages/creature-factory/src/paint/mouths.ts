@@ -4,6 +4,8 @@ import type { Canvas2d } from './pen.ts';
 
 export interface MouthArt {
   ink: Rgb;
+  /** Light colour for the lines, where the ink would be dark on dark. */
+  chalk?: Rgb;
   tongue: Rgb;
   /** Width of the line. */
   line?: number;
@@ -69,12 +71,14 @@ function row(c: Canvas2d, art: MouthArt, [w, h]: number[], gaps: number): void {
   c.closePath();
   c.fillStyle = '#fffdf6';
   c.fill();
+  c.save();
   c.strokeStyle = css(art.ink);
   c.lineWidth = 0.045;
   for (let i = 1; i <= gaps; i++) {
     const x = -w + (2 * w * i) / (gaps + 1);
     curve(c, [x, -h * 0.76, x, 0, x * 0.98, h * 0.98]);
   }
+  c.restore();
   c.lineWidth = 0.1;
   c.beginPath();
   c.moveTo(-w, -h);
@@ -149,11 +153,8 @@ export const MOUTHS: Record<string, Mouth> = {
     },
   },
   whistle: {
-    about: 'tiny round o, pursed to one side',
-    draw(c, a) {
-      open(c, a, () => ellipse(c, 0.06, 0.02, 0.12, 0.13), 0.3);
-      curve(c, [-0.2, -0.12, -0.27, 0.02, -0.2, 0.16]);
-    },
+    about: 'tiny round o, pursed lips that whistle',
+    draw: (c, a) => open(c, a, () => ellipse(c, 0, 0, 0.13, 0.14), 0.3),
   },
   kiss: {
     about: 'pursed lips like a small 3',
@@ -184,6 +185,7 @@ export const MOUTHS: Record<string, Mouth> = {
     about: 'clenched, chattering teeth: cold or very scared',
     draw(c, a) {
       row(c, a, [0.44, 0.2], 0);
+      c.strokeStyle = css(a.ink);
       c.lineWidth = 0.055;
       c.beginPath();
       for (let i = 0; i <= 8; i++) c.lineTo(-0.44 + i * 0.11, i % 2 ? 0.06 : -0.05);
@@ -306,7 +308,7 @@ export function drawMouth(c: Canvas2d, w: number, h: number, name: string, art: 
   c.scale(Math.min(w, h) / 2, Math.min(w, h) / 2);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  c.strokeStyle = css(art.ink);
+  c.strokeStyle = css(art.chalk ?? art.ink);
   c.lineWidth = art.line ?? 0.14;
   mouth.draw(c, art);
 }

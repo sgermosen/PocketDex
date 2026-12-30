@@ -213,17 +213,19 @@ monthly cap (10 US dollars, at most 30) and no random content.
 |---|---|---|
 | Four special looks (two outfits, a lantern, a backpack) | 1.99-2.99 | Only looks. All other clothes cost buttons or are found |
 | Keeper Pass, 30 days **with a walk**. A day at home is not counted, and it never renews | 4.99 | Ten more Light fit into the lantern, golden album pages, a golden lantern to keep. The Light still comes from walking |
-| **Rainy-Day Pack** | 1.99 | The "walk **or** pay" option: five *Cloud Rides* and two *Lantern Keys*. See below |
+| **Rainy-Day Pack** | 1.99 | The "walk **or** pay" option: five *Cloud Rides*. See below |
 | Supporter pack | 9.99 | Thanks for keeping the project open source |
 
-**The two rainy-day shortcuts** replace the rain and nothing else:
+**The two rainy-day shortcuts.** Only the first one is sold, because it replaces the rain and nothing else:
 
 - A **Cloud Ride** brings a visitor from the edge of the globe to the door. The child chooses among three who are shown before, so nothing
   is left to luck, and greets it for Light like everybody else. It is a *better* visitor and not *one more*: it counts among the six new
   faces a day without walking (section 3), and it joins as small as somebody from around the corner.
-- A **Lantern Key** fills the walking goals of the current stage (section 9).
+- A **Lantern Key** fills the walking goals of the current stage (section 9). It is **never sold**: the game does not know the weather, so a
+  key opens the gate on a dry day as well, and then money would replace the walk. It is a gift of the family quests, for everybody alike: the
+  first one of all gives a key, and gives one again each time the round begins anew.
 - Rides and keys share one allowance of **two a day**. Neither adds metres to goals, dream pots or the Family Trail. One ride a week is a
-  gift for everybody, and a family quest gives a key.
+  gift for everybody.
 
 The pack follows the live flag `sellShortcuts`. It can be switched off in the admin console without a release, for example per law
 changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reasons in [`ENGAGEMENT.md`](ENGAGEMENT.md).
@@ -231,8 +233,8 @@ changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reas
 ## 14. Accounts
 
 - **Guest:** everything offline on one phone. Progress can be moved into a family account once: album, friends, stages, quests, bag and
-  looks. Nobody checked that phone, so amounts are cut far above honest play, things that are sold for money only come along in the
-  number that is given for free, and friends of a guest can never be traded. Trails come along with the metres that are left, one for each kind of
+  looks. Nobody checked that phone, so amounts are cut far above honest play, things that are sold for money and Lantern Keys only come along
+  in the number that is given for free, and friends of a guest can never be traded. Trails come along with the metres that are left, one for each kind of
   Brumigo and without a shimmer, and who is met at their end can never be traded either. Somebody whose meeting was interrupted waits
   right there. Passers-by stay behind, and so does the own family quest when the family is working on one already. A jar that was full
   is opened first. Whoever comes for a quest that was begun on that phone, like the legend of a jar, can never be traded.

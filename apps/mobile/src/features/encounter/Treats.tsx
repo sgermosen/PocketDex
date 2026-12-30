@@ -41,7 +41,12 @@ export function Treats({ chosen, closed, room, onTreat }: TreatsProps) {
         </Words>
       ) : null}
       <View style={styles.window}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.list}
+          contentContainerStyle={styles.row}
+        >
           {treats.map(({ id, icon, plural }) => (
             <View key={id}>
               <IconButton
@@ -91,6 +96,8 @@ const styles = StyleSheet.create({
   },
   question: { marginLeft: SPACE.normal },
   window: { flexShrink: 1 },
+  // on a phone it would grow as high as the whole table
+  list: { flexGrow: 0 },
   // a full bag runs out softly on both sides
   edge: { position: 'absolute', top: 0, bottom: 0, width: SPACE.medium, pointerEvents: 'none' },
   start: { left: 0, backgroundImage: `linear-gradient(to left, ${CLEAR}, ${colours.paperLight})` },

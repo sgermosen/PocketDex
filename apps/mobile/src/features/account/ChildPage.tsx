@@ -26,7 +26,7 @@ export function ChildPage({ kid, back, onFigure, onDelete }: ChildPageProps) {
       back={back}
       picture={
         <View style={styles.me}>
-          <KeeperMedallion avatar={kid.avatar} size={112} label={name} />
+          <KeeperMedallion avatar={kid.avatar} size={112} label="" />
         </View>
       }
       heading={name}

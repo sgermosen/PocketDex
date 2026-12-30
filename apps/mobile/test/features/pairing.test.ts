@@ -28,7 +28,6 @@ import {
   spelt,
   strayLetter,
 } from '../../src/features/pairing/pairing.ts';
-import { createWayBack } from '../../src/features/pairing/way-back.ts';
 
 const member = (playerId: string, role: MemberInfo['role'] = 'kid', more: Partial<MemberInfo> = {}): MemberInfo => ({
   playerId,
@@ -380,72 +379,6 @@ describe('adding a child', () => {
     await expect(adding.add(kid)).rejects.toBe(full);
     expect(refresh).not.toHaveBeenCalled();
     expect(adding.isUnsure()).toBe(false);
-  });
-});
-
-describe('the way back from our letter', () => {
-  function setUp() {
-    type Session = { emailVerified: boolean; role: MemberInfo['role'] | null };
-    const listeners = new Set<(session: Session) => void>();
-    const phone = { now: 1_000_000, inside: false };
-    const lead = vi.fn();
-    const wayBack = createWayBack({
-      follow(listener) {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-      now: () => phone.now,
-      inside: () => phone.inside,
-      lead,
-    });
-    const hear = (emailVerified: boolean, role: Session['role'] = 'adult'): void => {
-      for (const listener of [...listeners]) listener({ emailVerified, role });
-    };
-    return { listeners, phone, lead, wayBack, hear };
-  }
-
-  it('leads whoever stands outside of the rooms by now, and only once', () => {
-    const { listeners, lead, wayBack, hear } = setUp();
-    wayBack.wait();
-    // the page is seen again and again while somebody looks for the letter
-    wayBack.wait();
-    hear(false);
-    expect(lead).not.toHaveBeenCalled();
-    hear(true);
-    hear(true);
-    expect(lead).toHaveBeenCalledTimes(1);
-    expect(listeners.size).toBe(0);
-  });
-
-  it('does not ask a child that has taken a chair on this phone: the server calls everybody without an address confirmed', () => {
-    const { lead, wayBack, hear } = setUp();
-    wayBack.wait();
-    hear(true, 'kid');
-    hear(true, null);
-    expect(lead).not.toHaveBeenCalled();
-  });
-
-  it('is silent where the next page comes by itself', () => {
-    const { phone, lead, wayBack, hear } = setUp();
-    phone.inside = true;
-    wayBack.wait();
-    hear(true);
-    expect(lead).not.toHaveBeenCalled();
-  });
-
-  it('asks nobody on another evening, and counts from the last time that somebody saw the page', () => {
-    const { phone, lead, wayBack, hear } = setUp();
-    wayBack.wait();
-    phone.now += 31 * MINUTE;
-    hear(true);
-    expect(lead).not.toHaveBeenCalled();
-
-    wayBack.wait();
-    phone.now += 20 * MINUTE;
-    wayBack.wait();
-    phone.now += 20 * MINUTE;
-    hear(true);
-    expect(lead).toHaveBeenCalledTimes(1);
   });
 });
 

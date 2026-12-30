@@ -123,8 +123,8 @@
   ],
   "face": {
     "on": ["front", "body"], "y": 0.8, "gap": 0.62,
-    "eye": { "kind": "asleep", "size": 0.24, "ink": "#f2c04a", "glow": "#ffc88a" }, "mouth": "smirk", "mouthSize": 0.1,
-    "mouthY": -0.565, "blush": "#e98a7a", "blushX": 0.3, "blushY": -0.5, "happy": "smile"
+    "eye": { "kind": "asleep", "size": 0.24, "ink": "k", "glow": "#ffc88a", "chalk": "y" }, "mouth": "smirk",
+    "mouthSize": 0.1, "mouthY": -0.565, "blush": "#e98a7a", "blushX": 0.3, "blushY": -0.5, "happy": "smile"
   },
   "life": { "breath": 1.7, "hop": 0.12, "speed": 0.75 }
 }
