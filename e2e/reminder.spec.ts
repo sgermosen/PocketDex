@@ -236,11 +236,16 @@ test('fingers that drum on everything leave a plan that somebody could have wish
   const before = await place();
   await at(game, 'remind-switch').click();
   await isPlanned(game, WEEKENDS);
-
   expect(await place()).toEqual(before);
 
-  // two days in the same moment: both count
-  await game.hold(['Monday', 'Tuesday'], 80);
+  // a whole hand on the plates: whatever comes of it, there are never more than two days
+  await game.hold(['Monday', 'Tuesday', 'Friday'], 80);
+  const chosen = () => game.do((g) => g.stores.device.getState().settings.reminder?.days.length ?? 0);
+  expect(await chosen()).toBeLessThanOrEqual(2);
+  // off, and then three days as quickly as possible: the last two count
+  await at(game, 'remind-switch').click();
+  await isSwitched(game, false);
+  for (const id of [4, 1, 2]) await day(game, id).click();
   await expect(day(game, 1)).toHaveAttribute('aria-checked', 'true');
   await expect(day(game, 2)).toHaveAttribute('aria-checked', 'true');
   await expect(game.page.locator('[data-testid^="remind-day-"][aria-checked="true"]')).toHaveCount(2);

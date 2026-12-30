@@ -36,7 +36,19 @@ public final class Finger {
 
   private static UiAutomation phone;
 
-  public static void main(String[] unused) throws Exception {
+  public static void main(String[] unused) {
+    try {
+      listen();
+    } catch (Throwable problem) {
+      // left alone, Android writes it into the log of the phone and nothing at all here
+      problem.printStackTrace();
+      System.exit(1);
+    }
+    // the connection has threads of its own that would never end
+    System.exit(0);
+  }
+
+  private static void listen() throws Exception {
     PrintStream answers = new PrintStream(System.out, true, "UTF-8");
     phone = connect();
     answers.println(new JSONObject().put("ready", true));
@@ -48,8 +60,6 @@ public final class Finger {
         answers.println(new JSONObject().put("problem", problem.toString()));
       }
     }
-    // the connection has threads of its own that would never end
-    System.exit(0);
   }
 
   /** The way of uiautomator. Android hides it from apps, not from the shell. */

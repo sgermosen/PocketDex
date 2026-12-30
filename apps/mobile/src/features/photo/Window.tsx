@@ -314,7 +314,7 @@ function Glued({ sticker, width, tall, chosen, onChoose, onMove }: GluedProps) {
     </GestureDetector>
   );
 }
-const LEAST_TOUCH = 48;
+const LEAST_TOUCH = TOUCH;
 
 interface ToolsProps {
   sticker: Sticker;

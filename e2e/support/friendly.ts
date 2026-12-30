@@ -137,7 +137,10 @@ export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Pro
     return [...new Set(found)];
   }, thumbs);
 
-/** Words that are broken in the middle because they are longer than their line. A hyphen, an address and a number with its unit may break. */
+/**
+ * Words that are broken in the middle because they are longer than their line. A hyphen, an address and a number with its unit may break.
+ * And words that end at the edge of the screen or in three dots where `complaints` does not look: a screen reader hears them from somebody else.
+ */
 export const torn = (layer: Locator): Promise<string[]> =>
   layer.evaluate((root) => {
     const found = new Set<string>();
@@ -148,7 +151,17 @@ export const torn = (layer: Locator): Promise<string[]> =>
       if (!element?.checkVisibility({ visibilityProperty: true }) || ['SCRIPT', 'STYLE'].includes(element.tagName))
         continue;
       const text = node.textContent ?? '';
-      const high = Number.parseFloat(getComputedStyle(element).fontSize);
+      const { fontSize, textOverflow } = getComputedStyle(element);
+      const high = Number.parseFloat(fontSize);
+      const box = element.getBoundingClientRect();
+      const pulled = (one: Element | null): boolean =>
+        !!one && (['auto', 'scroll'].includes(getComputedStyle(one).overflowX) || pulled(one.parentElement));
+      if (text.trim() && element.closest('[aria-hidden=true]') && !pulled(element)) {
+        if (box.width && (box.left < -2 || box.right > innerWidth + 2))
+          found.add(`a text sticks out of the screen: "${text.trim().slice(0, 50)}"`);
+        if (textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth + 1)
+          found.add(`a text is cut: "${text.trim().slice(0, 50)}"`);
+      }
       for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']{2,}/gu)) {
         // part of an address
         if (/[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1))) continue;

@@ -170,7 +170,8 @@ export function HandshakeScreen() {
       {awake ? <Sparkles at={lantern} /> : null}
 
       <View
-        style={[styles.top, { paddingTop: insets.top + SPACE.small }]}
+        // large letters on a small phone: the bubble ends where the thumbs begin, and its words can be pulled
+        style={[styles.top, { paddingTop: insets.top + SPACE.small, maxHeight: height - covers.bottom }]}
         onLayout={({ nativeEvent: { layout } }) => setCovers((now) => ({ ...now, top: layout.height }))}
         pointerEvents="box-none"
       >
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   lantern: { position: 'absolute' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
-  talk: { width: '100%', maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 84 },
+  talk: { width: '100%', flexShrink: 1, maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 84 },
   talkWide: { paddingRight: SPACE.normal },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
   play: { width: '100%', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },

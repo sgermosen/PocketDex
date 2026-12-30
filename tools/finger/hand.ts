@@ -63,6 +63,8 @@ export async function hand(): Promise<Hand> {
     else next?.yes(answer);
   });
   there.on('exit', (code) => {
+    // a class that is not found and a crash of Android itself are told to nobody but the log of the phone
+    if (code) console.log(adb('logcat', '-d', '-t', '60', '-s', 'AndroidRuntime', 'appproc', 'art'));
     for (const one of waiting.splice(0)) one.no(new Error(`The finger is gone (${code})`));
   });
   const answer = (): Promise<Record<string, unknown>> => new Promise((yes, no) => waiting.push({ yes, no }));
