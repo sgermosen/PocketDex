@@ -128,7 +128,11 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 
 **The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9. Red:
 - `album.spec.ts:168` (part 1): *Page 4 of 5* never came. That is the fault that the second pair of eyes has repaired here since (`album-turning.test.ts`)
-- `account.spec.ts:63` (part 1): *What we store* never came. It was red once before; T-068 has it in its hands
+- `account.spec.ts:63` (part 1): *What we store* never came: a touch on "back" was lost on a slow phone. Repaired with T-068 since (every touch is one page now)
+- `everybody.spec.ts:276` (part 3): when a phone is unfolded, the list of the Cheer-Off jumps from 288 to 0. In the hands of T-104
+- `rest.spec.ts:47` (part 8): nothing hung, 270 seconds were just not enough. It takes pictures of the 3D globe in three sizes, and two other tests of that file end 6 and 12 seconds before their limit. **Every test has 120 seconds now instead of 90, so 360 on GitHub** (`e2e/playwright.config.ts`)
 - `less-motion.spec.ts:13` (part 5): *first-moments* never became 0. They end by the clock of the pictures (`FirstMoments.tsx`), and the test had already stopped it with `holdTime`. **Repaired by the lead at 09:57 UTC:** it waits for them before it stops the clock. The same trap waits for everybody who calls `holdTime` right after a page has come
 - `gifts.spec.ts:43` (part 5): 450 seconds were not enough, it stood at the picture in line 86. In the hands of T-062
 - `sizes.spec.ts:64`, part 1 of 4 (part 10): the friends in the garden were others, and the lantern in the attic swings. In the hands of T-274, which has the same dice for both phones since 09:30
+
+**Twelve parts are not enough any more.** Parts 3, 8 and 11 were stopped after 54 minutes, and 28 tests were never played. Nine parts have 6.2 hours of tests in them. The longest files: `stage` 41 minutes, `everybody` 35, `room` 27, `bag` 19, `games` 18, `gifts` 18, `rest` 17, `garden` 17. The request for sixteen parts lies with T-089, which has `ci.yml`.

@@ -12,22 +12,22 @@ export interface HiddenDeps {
  */
 export function createHidden({ set, gone }: HiddenDeps) {
   const wishes = new Set<symbol>();
-  let done: Promise<unknown> | null = null;
+  let on = false;
 
   return {
     wish() {
       const mine = Symbol();
       wishes.add(mine);
-      done ??= set(true);
+      on = true;
       return {
-        /** Now it may be drawn. */
-        done,
+        /** Now it may be drawn. Everybody asks the phone anew: an answer from before may have been about a window that is no longer there. */
+        done: set(true),
         async end(): Promise<void> {
           wishes.delete(mine);
           await gone();
           // somebody may have opened it again in the meantime, and two may have waited here
-          if (wishes.size > 0 || !done) return;
-          done = null;
+          if (wishes.size > 0 || !on) return;
+          on = false;
           await set(false);
         },
       };

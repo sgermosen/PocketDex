@@ -9,6 +9,8 @@ export interface GameDeps {
   net(): NetService;
   now(): number;
   tz(): number;
+  /** Something has happened at this time, so now() is never earlier again, even if the clock of the phone has lost days. 0 = nobody knows. */
+  notBefore?(time: number): void;
   /** A new id for a command or a guest. */
   id(): string;
   session(): { playerId: string; role: MemberRole } | null;

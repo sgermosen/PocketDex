@@ -1,6 +1,6 @@
 /** The same globe on two phones: one shows a code, the other one reads it. The place goes through the air of a kitchen and not through the internet. */
 import { decodeShare, encodeShare } from '@game/globe';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native';
 import { useAwake, useHidden, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -22,9 +22,12 @@ export function ShowCode() {
   }, [inFront]);
   useEffect(() => {
     // not only in the background: an iPhone takes the picture for its list of open apps a moment after it is "inactive"
-    const watching = AppState.addEventListener('change', (state) => {
+    const look = (state: string): void => {
       if (state !== 'active') setOpen(false);
-    });
+    };
+    // whoever leaves in the moment in which this page opens has left before anybody was listening
+    look(AppState.currentState ?? 'active');
+    const watching = AppState.addEventListener('change', look);
     return () => watching.remove();
   }, []);
   const until = useDevice((d) => d.parentUntil);
@@ -36,7 +39,16 @@ export function ShowCode() {
   const shown = open && inFront && globe !== null;
   useAwake(shown);
   const hidden = useHidden(shown);
+  const label = t('placeGlobe.code.label');
+  /** Touched "Show it again": the button under the finger has gone, and whoever listens hears what came instead. */
+  const again = useRef(false);
+  useEffect(() => {
+    if (hidden && again.current) AccessibilityInfo.announceForAccessibility(label);
+    again.current = false;
+  }, [hidden, label]);
   const side = Math.min(width - 2 * SPACE.large, low ? 216 : high ? 380 : 288);
+  /** As high as the patch with the code, whatever stands here: nothing jumps. */
+  const room = { minHeight: side + 2 * SPACE.medium + 5 };
   return (
     <Leaf title={t('placeGlobe.code.title')} middle testID="place-code">
       <Card look="felt" colour={colours.honey} style={styles.careful}>
@@ -46,12 +58,12 @@ export function ShowCode() {
         </Words>
       </Card>
       {hidden && globe ? (
-        <QrCode value={encodeShare(globe)} size={side} label={t('placeGlobe.code.label')} />
+        <QrCode value={encodeShare(globe)} size={side} label={label} />
       ) : shown ? (
-        // the phone draws its curtain before the window, that takes less than a blink. As high as the patch: nothing jumps
-        <View style={{ height: side + 2 * SPACE.medium }} />
+        // the phone draws its curtain before the window, that takes less than a blink
+        <View style={room} />
       ) : (
-        <View style={[styles.covered, { minHeight: side }]}>
+        <View style={[styles.covered, room]}>
           <Patch icon="sign-eye-off" size={low ? 76 : 100} />
           <Words align="center" color="soft">
             {t('placeGlobe.code.covered')}
@@ -60,7 +72,10 @@ export function ShowCode() {
             label={t('placeGlobe.code.again')}
             icon="sign-eye"
             kind="secondary"
-            onPress={() => setOpen(true)}
+            onPress={() => {
+              again.current = true;
+              setOpen(true);
+            }}
             testID="place-again"
           />
         </View>

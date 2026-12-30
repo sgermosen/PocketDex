@@ -23,6 +23,8 @@ import { createSessionVault } from './session-vault.ts';
 export interface Parts extends Omit<Services, 'net' | 'realtime' | 'assets' | 'audio'> {
   /** The server knows better what time it is. */
   correctClock?(ms: number): void;
+  /** See createClock(). */
+  notBefore?(time: number): void;
   fetch: Fetch;
   socket(url: string): Socket;
   random(bytes: number): Uint8Array;
@@ -37,6 +39,8 @@ export interface Backstage {
   vault: SessionVault;
   attestation: Attestation;
   random(bytes: number): Uint8Array;
+  /** So late it was when something happened in the game: the clock of the phone may have lost days since. */
+  notBefore(time: number): void;
   onSignedOut(listener: () => void): Unsubscribe;
   /** Finds out which asset packs are already on the phone. */
   openAssets(): Promise<void>;
@@ -48,7 +52,7 @@ const FOR_A_MOMENT = ['photo.jpg', 'stage-picture.jpg', 'family.json'];
 const client = (device: DeviceService): string => `${device.platform}/${device.version}`;
 
 export function assemble(parts: Parts): { services: Services; backstage: Backstage } {
-  const { fetch, socket, random, packFiles, temporary, discard, audio, correctClock, ...rest } = parts;
+  const { fetch, socket, random, packFiles, temporary, discard, audio, correctClock, notBefore, ...rest } = parts;
   const { clock, device, integrity } = rest;
   // looked up at call time, so that setServices() in a test reaches the inner parts too
   const secure = (): SecureStorage => services.secure;
@@ -105,6 +109,7 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
       vault,
       attestation,
       random,
+      notBefore: (time) => notBefore?.(time),
       onSignedOut: (listener) => net.onSignedOut(listener),
       openAssets() {
         // an app that was closed in the middle of a photo, or while the family was looking for a place for its file, has left it here
