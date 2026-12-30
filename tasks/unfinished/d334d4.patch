@@ -1,0 +1,35 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/tools/test/look.test.ts b/tools/test/look.test.ts
+index 3a1b39406bbcea4831c515a0410c7934ad3ac916..13ba42c8a61fda5c230b91b4a585495ba77ef590 100644
+--- a/tools/test/look.test.ts
++++ b/tools/test/look.test.ts
+@@ -93,7 +93,11 @@ describe('a look at the real app on an emulator', () => {
+ 
+   it('hears what the app says about itself, and nothing else', () => {
+     expect(heard('PARADE begins title-dark garden')).toEqual({ kind: 'begins', names: ['title-dark', 'garden'] });
+-    expect(heard('PARADE photo title-dark 31')).toEqual({ kind: 'photo', name: 'title-dark', words: '31' });
++    expect(heard('PARADE photo credits 31 s, on paper')).toEqual({
++      kind: 'photo',
++      name: 'credits',
++      words: '31 s, on paper',
++    });
+     expect(heard("'PARADE stumbles garden no pot is free'")).toEqual({
+       kind: 'stumbles',
+       name: 'garden',
+@@ -103,6 +107,14 @@ describe('a look at the real app on an emulator', () => {
+     expect(heard("'VRTMaterialManager lookup:', 'FOUND'")).toBeNull();
+   });
+ 
++  it('sees that nobody can read the clock of the phone on a page of paper', () => {
++    const edge = (words: string) => `  DisplayPolicy\n    mLastStatusBarAppearanceRegions=\n      ${words}\n    mSafeMode=false`;
++    const white = 'AppearanceRegion{ bounds=[0,0][540,1200]}';
++    expect(whiteClock(edge(white))).toBe(white);
++    expect(whiteClock(edge('AppearanceRegion{LIGHT_STATUS_BARS bounds=[0,0][540,1200]}'))).toBeNull();
++    expect(whiteClock('an older Android')).toBeNull();
++  });
++
+   it('collects complaints of the engine, each of them once', () => {
+     const line = (at: string, address: string) =>
+       `12-30 03:07:${at}.100  2931  2994 E Viro    : Unable to load texture ${address}`;
