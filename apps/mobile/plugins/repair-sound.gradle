@@ -10,6 +10,8 @@
  * After an update of the library: if this script says that it did not find its places, look at `buildBasicMediaSession` in AudioUtils.kt. If it
  * is gone, or asks whether somebody wants the lock screen, this file and plugins/repair-sound.ts can go.
  */
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -178,7 +180,10 @@ allprojects {
         // a file that is written anew would be unpacked and translated anew
         if (target.exists() && target.bytes == content) continue
         target.parentFile.mkdirs()
-        target.bytes = content
+        // in one move: a second build in the same folder, or one that is cut off here, never leaves half an archive to anybody
+        def half = File.createTempFile('half', null, target.parentFile)
+        half.bytes = content
+        Files.move(half.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
       }
       logger.lifecycle('expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family')
     }
