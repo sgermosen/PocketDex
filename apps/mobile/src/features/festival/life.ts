@@ -54,7 +54,8 @@ export function stateOf(life: Life, time: number, after: number, joy: number): S
     case 'stream':
       state.way = part(14);
       break;
-    case 'pass': {
+    case 'pass':
+    case 'rise': {
       state.way = part(10);
       state.alpha = Math.min(1, Math.sin(state.way * Math.PI) * 1.6);
       break;

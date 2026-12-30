@@ -10,8 +10,10 @@ const NOTCH = 18;
 const LINE = 2;
 /** An iPhone draws a dashed line forth and back when its box is no wider than the line, and the way back can close the gaps. */
 const TEAR = 2 * LINE;
-/** What the words have to share their line with. */
-const BESIDE = 2 * (LINE + NOTCH) + PICTURE + TEAR + 2 * SPACE.medium;
+/** What the words have to share their line with, and the two gaps between them. */
+const BESIDE = 2 * (LINE + NOTCH) + PICTURE + TEAR;
+/** On a narrower poster everything moves a little closer together. Otherwise "Los Guardafaroles" breaks into two lines. */
+const NARROW = 260;
 /** The longest word on a ticket in letters of the usual size: "Guardafaroles". */
 const LONGEST = 118;
 
@@ -26,12 +28,15 @@ export interface TicketProps {
 /** What everybody gets a little more of these days, on a ticket as at the entrance of a fair. */
 export function Ticket({ icon, text, width, inks }: TicketProps) {
   const { fontScale } = useWindowDimensions();
+  const gap = width < NARROW ? SPACE.small : SPACE.medium;
   // large letters need a line for themselves
-  const above = (width - BESIDE) / fontScale < LONGEST;
+  const above = (width - BESIDE - 2 * gap) / fontScale < LONGEST;
   const ink = { borderColor: inks.key };
   const notch = [styles.notch, above && styles.atTear, ink];
   return (
-    <View style={[styles.ticket, above && styles.above, { backgroundColor: mix(inks.second, PAPER, 0.62) }, ink]}>
+    <View
+      style={[styles.ticket, { gap, backgroundColor: mix(inks.second, PAPER, 0.62) }, above && styles.above, ink]}
+    >
       <Icon name={icon} size={PICTURE} />
       <View style={[styles.tear, above ? styles.across : styles.down, ink]} />
       <Printed kind="strong" align={above ? 'center' : 'left'} color={inks.key} style={styles.words}>
@@ -50,7 +55,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     maxWidth: '100%',
     minHeight: 56,
-    gap: SPACE.medium,
     paddingHorizontal: NOTCH,
     paddingVertical: SPACE.small,
     borderWidth: LINE,

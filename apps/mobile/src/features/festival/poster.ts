@@ -83,6 +83,10 @@ export function stepOf({ tasks }: Pick<Poster, 'tasks'>, open?: string | null): 
   return id ? { do: 'collect', id } : { do: 'walk' };
 }
 
+/** How many presents wait on it. */
+export const presentsOf = ({ tasks }: Pick<Poster, 'tasks'>): number =>
+  tasks.filter(({ status }) => status === 'full').length;
+
 /** The task whose card lies open when nobody has touched one: its present waits, or it is the first one that is not done. */
 export const cardOf = ({ tasks }: Pick<Poster, 'tasks'>): Task | null =>
   tasks.find(({ status }) => status === 'full') ?? tasks.find(({ status }) => status === 'open') ?? null;

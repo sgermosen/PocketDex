@@ -1,9 +1,8 @@
-import { activeEvents } from '@game/core';
+import { activeEvents, clockOfDay } from '@game/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FlipInEasyX, LinearTransition } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
-import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
@@ -48,7 +47,8 @@ export function QuestsScreen() {
   const day = useGame((g) => g.player.day);
   const content = useGame((g) => g.content);
   const board = useMemo(() => boardOf({ quests, day }, content), [quests, day, content]);
-  const [festival] = activeEvents(content, { now: services.clock.now(), tz: services.clock.tz() });
+  // as the rules and the poster do: after a flight to the west the phone may still say yesterday
+  const [festival] = activeEvents(content, clockOfDay(day.dayKey));
 
   const guide = useGuide();
   const { above, below, scrolls } = useEdges();

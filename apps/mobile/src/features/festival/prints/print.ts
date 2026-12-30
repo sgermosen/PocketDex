@@ -18,8 +18,10 @@ export type Life =
   | 'twinkle'
   /** Goes on and on `by` this much, and looks as before then: rain. */
   | 'stream'
-  /** Goes `by` this much and is gone, and the next one follows: a drop, steam. */
-  | 'pass';
+  /** Goes `by` this much and is gone, and the next one follows half a way behind it: a drop. It is shorter than that. */
+  | 'pass'
+  /** Goes `by` this much and is gone. Then it begins again, and its neighbours are there meanwhile: a wisp of steam. */
+  | 'rise';
 
 /** One sheet of the picture. The first one lies at the back. */
 export interface Layer {
@@ -28,7 +30,7 @@ export interface Layer {
   life?: Life;
   /** The nail, the wick, the middle: what does not move. In points of the sheet. */
   about?: Point;
-  /** How far 'stream' and 'pass' go. */
+  /** How far 'stream', 'pass' and 'rise' go. */
   by?: Point;
   /** 0-1: where in its movement it begins, so that neighbours do not move together. */
   after?: number;

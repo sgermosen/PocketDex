@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-29 23:07
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-033]
 files: [apps/mobile/src/features/welcome/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/App.tsx, apps/mobile/src/nav/first.ts (new), apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/game/look.ts (new), apps/mobile/src/ui/icons/look.ts (new), apps/mobile/src/ui/game/CoachMark.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/nav/create.ts, apps/mobile/src/stage/keeper/hair.ts, apps/mobile/test/ui/look.test.ts (new), apps/mobile/test/stage/hair.test.ts (new), apps/mobile/test/features/welcome.test.ts (new), apps/mobile/test/ui/first.test.ts (new), packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, e2e/welcome.spec.ts (new)]
 verify: npx vitest run --project mobile features/welcome ui/first ui/look stage/hair && npm run e2e -- welcome
@@ -87,7 +85,7 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - [x] e2e with `game.open({ as: 'new' })`: a `little` one at 15:00, a `kid` at 21:00 and an adult in Spanish play all seven beats without a word typed (ribbon with `drawRibbon` of `e2e/support/meet.ts` from T-033, the game with *That is enough* after 8 s); closed in beat 4, 5 and 7 and opened again; back to another age; *Not today*; *Let's go* ends at the handshake
 - [x] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
 - [x] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: 16 of 19 tests in that part are green, three of `e2e/welcome.spec.ts` are red. They were red in the run before as well, so it is not luck:
@@ -103,7 +101,17 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
-**The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
+**Built, then played, attacked and repaired by somebody who had not built it** (2026-12-29-a, 30 December, 05:55 to 12:06 UTC). The whole welcome can be played, from the dark attic to the door, with and without the 3D picture.
+Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`, `keeper.ts`, `meeting.ts`,
+`rehearsal.ts`, `question.ts`, `beside.ts`, `ui/game/look.ts`). `e2e/welcome.spec.ts` has 26 tests: all of them were played once more after the last repairs (11:00 to 12:02 UTC) and are green, and every picture was looked at in both languages and three sizes.
+**`npm run check`** is green from the first to the last step on GitHub for commit `1be7dde0` (run 52737370700, 11:08 UTC, 6,532 tests). After it came only the 1.2 seconds in beat 6 and the voice for *Plumpo comes with you!*; commit `4067c0a0` (run 52744833649, 11:56) has them:
+types, 6,646 tests, recipes, content, backlog, privacy and licences are green, and the lint was red for one line break of somebody else in `apps/server`, which is repaired (`npm run lint` green at 12:05).
+
+**In the real Android app** the finger of T-265 has played all of it, from the attic to the two thumbs (GitHub runs 52715694541 and 52722259932). Its pictures were looked at: everything lies where it lies in the browser, the ribbon and the glow of the name
+as well. That emulator draws 3D on its processor, so a picture is often taken before somebody has come: **the friend at the door is the one thing that nobody has seen on a phone yet**. `npm run look -- phone -g "welcome"` shows it, and `iphone` in the same
+line what nobody has seen in the iPhone app. A whole first meeting in 3D takes two to three minutes on a computer without a graphics card: that is no test for every day, it was looked at with scratch tests on 320 x 568 and 390 x 844.
+
+**What the second pair of eyes repaired,** nearly all of it with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
 - **A child who drums does not stop because the game has ended,** and tapped the reason why it helped away before anybody had seen it (hint of the reviewer of the encounter). With the ribbon it was worse: a touch led on half a second before the name came, so the same child jumped over
@@ -125,7 +133,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   belong to everybody: `Shelf.tsx` (an empty card below the keeper) and `Instead` in `OnStage.tsx` (no lantern and no keeper on phones without the 3D picture)
 - **With letters a third larger the first friend was 75 points small on the smallest phone**, below four lines of question. On low screens the question comes without its first sentence (`LOW` in `FirstMeeting.tsx`)
 - **In the real Android app the name of the game stood in a row of brown boxes:** a phone cuts the glow of a letter at the edge of its text (seen in the pictures of the finger, T-265, 08:15 UTC). `GlowingName.tsx` gives each letter a larger box, which is all that an iPhone needs, and
-  `Words.tsx` lets every text with a shadow draw over its edge on Android. Read in the sources of React Native 0.88; nobody has looked at it on a phone since
+  `Words.tsx` lets every text with a shadow draw over its edge on Android. Read in the sources of React Native 0.88, and seen in the app since (run 52722259932): the name glows without boxes. On an iPhone nobody has looked at it
 - **With the shy friend the way back was gone while the game was played:** the Mist of its game fills the whole screen and lay over the button (hint of the builder of the games). The game lies in the free middle of `OnStage` now, as in the encounter: the way back stays bright, and
   the toys stand exactly below the friend. The test for the way back plays the shy one
 - **While a child drew the first ribbon, the friend below it still hopped or turned away.** From the ribbon on it stands still and only breathes, as in the encounter (`still` in `FirstMeeting.tsx`, painted and in 3D)
@@ -140,21 +148,10 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows them apart now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats
 
-**Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
-Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
-`keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
+**Seen and left as it is:** whoever closes the game in the middle of beat 3 gets a fresh look when they come back, everything else is kept. On phones up to 384 points the sixth tab of the look only peeks in, and with big buttons on 320 points the next faces are slices: both say that there is
+more. While the moon covers the sun, the sky at the door without the 3D picture stays blue.
 
-`e2e/welcome.spec.ts` (16 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand (rubbing, touching beside the lantern, a screen reader), a careful grown-up who reads
-the texts first and comes back to the same place, big buttons with calm motion and the left hand on the smallest phone, the pictures of all beats without the 3D picture, and lantern, keeper, friend in the Mist and door with it. Every
-one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at in 3D with a scratch test: a whole meeting with the 3D picture takes three minutes on a computer
-without a graphics card, that is no test for every day.
-
-**Missing:** `npm run check` is not green, but nothing of this task is red in it (30 December, 05:30 to 05:37 UTC: lint, recipes, content and backlog green, 5,377 of 5,380 tests). Red are only tasks that others are working on:
-`e2e/place-globe.spec.ts:9` takes a file that leads into a package (T-071), a function in `features/festival` is called `fetch` like the one of the network (T-053), `Date.now()` in `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045).
-
-**Next step:** the second pair of eyes. On a real phone only the dark attic was seen so far: four lines for the parade (`npm run look -- phone`) are written down in T-261, whose file the list of scenes is.
-
-Decisions:
+**Decided while it was built:**
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.
 - The dice of the look always change something that can be seen, and **never roll into or out of a headscarf or a bald head**: these can have a reason that is nobody's business. Body, skin and helpers are not rolled either (task).
 - The tabs of the picker show the present choice (own skin, own hair, own colour), each choice is the keeper itself with that one thing changed. So it works without reading.

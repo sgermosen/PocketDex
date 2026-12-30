@@ -31,13 +31,12 @@ beforeEach(() => {
 });
 
 const big = (who: Partial<Player>): string[] => {
-  const nobody: Player = { bigButtons: false, little: false, calm: false, reader: false };
+  const nobody: Player = { big: false, calm: false, reader: false };
   return Object.entries(MODELS).flatMap(([id, model]) => (playsBig(model, { ...nobody, ...who }) ? [id] : []));
 };
-it('are all games for the youngest and with big buttons, and otherwise only what would fly, close in or be silent', () => {
+it('are all games for whoever needs it, and otherwise only what would fly, close in or be silent', () => {
   expect(big({})).toEqual([]);
-  expect(big({ bigButtons: true })).toHaveLength(8);
-  expect(big({ little: true })).toHaveLength(8);
+  expect(big({ big: true })).toHaveLength(8);
   expect(big({ calm: true })).toEqual(['tickle-bubbles', 'tippy-tap']);
   expect(big({ reader: true })).toEqual(['tippy-tap']);
 });

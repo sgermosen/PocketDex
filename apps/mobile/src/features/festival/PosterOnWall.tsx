@@ -30,7 +30,7 @@ import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import { NextStep } from './NextStep.tsx';
 import { CARD, GATE_PLACE, Poster } from './Poster.tsx';
 import type { Poster as PosterOf } from './poster.ts';
-import { allCollected, cardOf, coloursOf, postersOf, stepOf } from './poster.ts';
+import { allCollected, cardOf, coloursOf, postersOf, presentsOf, stepOf } from './poster.ts';
 import { printFor } from './prints/index.ts';
 import { Unrolled } from './Unrolled.tsx';
 import { useCollecting } from './use-collecting.ts';
@@ -47,8 +47,8 @@ export interface PosterOnWallProps {
   event: EventDef;
   /** Without it the festival has not begun yet. */
   poster?: PosterOf;
-  /** All festivals of today, when there is more than one. */
-  several: readonly EventDef[];
+  /** All posters of today, when there is more than one. */
+  several: readonly PosterOf[];
   onTurn: (id: string) => void;
 }
 
@@ -119,17 +119,22 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
             testID="back"
           />
           <View style={styles.several} pointerEvents="box-none">
-            {several.map(({ id, name, theme: { icon } }) => (
-              <IconButton
-                key={id}
-                icon={iconOr(icon, 'sun')}
-                label={name}
-                held={id === event.id}
-                {...(id === event.id ? { colour: look.accent } : {})}
-                onPress={() => onTurn(id)}
-                testID={`turn-${id}`}
-              />
-            ))}
+            {several.map((one) => {
+              const { id, name, theme: made } = one.event;
+              const held = id === event.id;
+              const presents = presentsOf(one);
+              return (
+                <IconButton
+                  key={id}
+                  icon={iconOr(made.icon, 'sun')}
+                  label={name}
+                  held={held}
+                  {...(held ? { colour: look.accent } : presents ? { badge: presents } : {})}
+                  onPress={() => onTurn(id)}
+                  testID={`turn-${id}`}
+                />
+              );
+            })}
           </View>
         </View>
         <View ref={guide.window} collapsable={false} style={[styles.window, { marginTop: top }]}>

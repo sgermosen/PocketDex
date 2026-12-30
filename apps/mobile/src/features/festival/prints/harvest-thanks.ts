@@ -2,7 +2,7 @@
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { box, curve, inside, leaf, oval, scallop } from '../../../ui/icons/draw.ts';
 import { field, hatch, press, rays, ridges, screen, worn } from './press.ts';
-import type { Print } from './print.ts';
+import type { Layer, Print } from './print.ts';
 
 const INK = '#43182f';
 const PLUM = '#74375a';
@@ -80,14 +80,15 @@ export function harvestThanks(): Print {
       },
       { life: 'sway', about: [46, 214], after: 0.1, marks: sheaf(44, 1) },
       { life: 'sway', about: [274, 214], after: 0.6, marks: sheaf(274, -1) },
-      {
-        life: 'pass',
-        by: [0, -16],
-        marks: [124, 160, 196].flatMap((x, i) => [
-          ...line(`M${x} ${128 - (i % 2) * 6}c-9 -9 9 -17 0 -26s9 -17 0 -26`, 9),
-          { d: `M${x} ${128 - (i % 2) * 6}c-9 -9 9 -17 0 -26s9 -17 0 -26`, stroke: CREAM, width: 4.6 },
-        ]),
-      },
+      ...[124, 160, 196].map((x, i): Layer => {
+        const steam = `M${x} ${128 - (i % 2) * 6}c-9 -9 9 -17 0 -26s9 -17 0 -26`;
+        return {
+          life: 'rise',
+          by: [0, -16],
+          after: i / 3,
+          marks: [...line(steam, 9), { d: steam, stroke: CREAM, width: 4.6 }],
+        };
+      }),
       {
         marks: [
           // the pumpkin that wanted to be in the picture

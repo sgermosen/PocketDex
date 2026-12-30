@@ -255,6 +255,21 @@ test('during a festival the board leads to its poster', async ({ game }) => {
   await game.at('quests');
 });
 
+test('after a flight to the west the board knows the festivals of the game, not those of the clock', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  const door = game.page.getByTestId('screen-quests').getByTestId('festival');
+  await game.do((g) => g.setTime('2028-01-07T23:20+01:00'));
+  await game.do((g) => g.nav.push('quests'));
+  await game.at('quests');
+  await expect(door).toHaveText('Festival of Home Lights');
+  // the last midnight passes. Then they land where it is still the evening before
+  await game.do((g) => g.setTime('2028-01-08T00:20+01:00'));
+  await expect(door).toHaveCount(0);
+  await game.do((g) => g.setTime('2028-01-07T18:40-05:00'));
+  await game.settled();
+  await expect(door, 'it would lead to the poster of the next one').toHaveCount(0);
+});
+
 test('two presents lie side by side on every phone', async ({ game }) => {
   await game.open({ age: 'kid' });
   await putUp(game, [
