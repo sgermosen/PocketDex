@@ -1,4 +1,7 @@
-/** Camera of a set: it comes in from a little farther away when the curtain opens, and follows new wishes softly. */
+/**
+ * Camera of a set: it comes in from a little farther away when the curtain opens, and follows new wishes softly. When somebody turns a
+ * tablet everything on the screen has another place at once, and so has the camera.
+ */
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
 import type { Limits } from '../camera/rig.ts';
@@ -29,6 +32,8 @@ const FOLLOW = 0.2;
 
 export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> = {}): void {
   const calm = useCalm();
+  const width = useStore(screenStore, (screen) => screen.width);
+  const last = useRef(width);
   const wish = useRef(home);
   const open = useRef(false);
   const { target, yaw, pitch, distance, fov } = home;
@@ -50,6 +55,10 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
   const [x, y, z] = target;
   useEffect(() => {
     wish.current = { target: [x, y, z], yaw, pitch, distance, fov };
-    if (open.current) rig.aim(wish.current, FOLLOW);
-  }, [x, y, z, yaw, pitch, distance, fov]);
+    const turned = last.current !== width;
+    last.current = width;
+    if (!open.current) return;
+    rig.aim(wish.current, FOLLOW);
+    if (turned) rig.arrive();
+  }, [x, y, z, yaw, pitch, distance, fov, width]);
 }

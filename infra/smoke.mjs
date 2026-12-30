@@ -3,6 +3,7 @@
  *
  *   node infra/smoke.mjs https://play.example.com                      looks only, safe for production
  *   node infra/smoke.mjs https://play.example.com --packs KEY          also wants all models. KEY is ASSET_PUBLIC_KEY
+ *   node infra/smoke.mjs https://staging.example.com --replaces https://play.example.com    will phones take these models after those?
  *   node infra/smoke.mjs http://localhost:8787 --register              also creates a test family and deletes it again
  *   node infra/smoke.mjs http://localhost --register --mail http://localhost:8025    also follows the link in the mail
  *
@@ -14,12 +15,18 @@ import { packProblems } from './packs.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { register: { type: 'boolean' }, mail: { type: 'string' }, packs: { type: 'string' } },
+  options: {
+    register: { type: 'boolean' },
+    mail: { type: 'string' },
+    packs: { type: 'string' },
+    replaces: { type: 'string' },
+  },
 });
-const server = positionals[0]?.replace(/\/+$/, '');
+const withoutSlash = (address) => address?.replace(/\/+$/, '');
+const server = withoutSlash(positionals[0]);
 if (!server) {
   console.error(
-    'Which server? node infra/smoke.mjs https://play.example.com [--packs KEY] [--register] [--mail http://localhost:8025]',
+    'Which server? node infra/smoke.mjs https://play.example.com [--packs KEY] [--replaces ADDRESS] [--register] [--mail ADDRESS]',
   );
   process.exit(2);
 }
@@ -102,22 +109,28 @@ await check('server and database are well', async () => {
 await check('live settings', async () => `version ${expect(await call('GET', '/v1/live'), 200).live.version}`);
 // an empty key is a variable that nobody has set: it must fail, not switch the check off
 const wantsModels = options.packs !== undefined;
-let packs = [];
+let list;
 let models = [];
+const made = ({ createdAt }) => `made ${new Date(createdAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 await check('list of models and pictures', async () => {
   const signed = expect(await call('GET', '/v1/assets/manifest'), 200);
   const problems = wantsModels ? packProblems(signed, options.packs) : [];
   if (problems.length) throw new Error(problems.join(', '));
-  const list = JSON.parse(signed.payload);
-  packs = list.packs;
-  models = packs.flatMap((p) => p.files);
+  list = JSON.parse(signed.payload);
+  models = list.packs.flatMap((p) => p.files);
   const seal = models.length && !signed.signature ? ', NOT SIGNED' : '';
-  // phones refuse other models than those that they have seen when this time is older
-  const made = models.length
-    ? `, made ${new Date(list.createdAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`
-    : '';
-  return `version ${list.version}${made}, ${packs.length} packs, ${models.length} files${seal}`;
+  const age = models.length ? `, ${made(list)}` : '';
+  return `version ${list.version}${age}, ${list.packs.length} packs, ${models.length} files${seal}`;
 });
+if (list && options.replaces !== undefined) {
+  await check('phones take these models after those that they know', async () => {
+    const reply = await ask(`${withoutSlash(options.replaces)}/v1/assets/manifest`);
+    const known = JSON.parse((await reply.json()).payload);
+    // the same rule as in apps/mobile/src/services/assets/service.ts
+    if (known.version !== list.version && known.createdAt > list.createdAt)
+      throw new Error(`no: ${made(list)}, but theirs was ${made(known)}. Build this version again with a new number`);
+  });
+}
 if (models.length) {
   await check('a file arrives as it was made, also for guests', async () => {
     const smallest = models.reduce((a, b) => (b.bytes < a.bytes ? b : a));
@@ -131,7 +144,7 @@ if (models.length && wantsModels) {
   // One lost file, and no phone finishes this pack. List and files are made in one go, so what gets lost follows a rule: a folder, an
   // ending, everything that is too large. The biggest file of each kind shows that. All thousand would be too many for our own limit
   await check('every pack has its models and pictures', async () => {
-    const samples = packs.flatMap(({ id, files }) => biggestOfEachKind(files).map((file) => ({ id, ...file })));
+    const samples = list.packs.flatMap(({ id, files }) => biggestOfEachKind(files).map((file) => ({ id, ...file })));
     const lost = [];
     const look = async ({ id, path, sha256 }) => {
       const { ok, status } = await ask(`${server}/v1/assets/files/${sha256}`, { method: 'HEAD' });
@@ -139,7 +152,7 @@ if (models.length && wantsModels) {
     };
     await Promise.all(samples.map(look));
     if (lost.length) throw new Error(`${lost.length} of ${samples.length} files do not arrive, for example ${lost[0]}`);
-    return packs.map(({ id }) => id).join(', ');
+    return list.packs.map(({ id }) => id).join(', ');
   });
 }
 await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));

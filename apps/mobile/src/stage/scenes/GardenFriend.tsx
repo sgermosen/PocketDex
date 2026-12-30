@@ -104,6 +104,7 @@ export function GardenFriend({
   useEffect(() => {
     let left = PATIENCE_S;
     let fading = false;
+    if (!leaves && shown.current) seen.go(1, 0.5);
     return loop.onFrame(({ dt }) => {
       seen.step(dt);
       show.step(dt);

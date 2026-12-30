@@ -41,16 +41,22 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 
 ## New version, and the way back
 
+**First the server, then the app in the stores.** A new app looks for the models of its new creatures on the server. An old app gets along with a newer server.
+
 1. Read the release notes. Try the version on staging:
 
    ```bash
    git fetch --tags && git checkout v1.2.0
    nano infra/staging.env                     # SERVER_IMAGE=ghcr.io/OWNER/REPO/server:1.2.0
    sh infra/stack.sh staging up -d --wait
-   node infra/smoke.mjs https://staging.example.com --register --packs KEY
+   # from your laptop, because the machine has no Node:
+   node infra/smoke.mjs https://staging.example.com --register --packs KEY --replaces https://play.example.com
    ```
 
    `KEY` is the repository variable `ASSET_PUBLIC_KEY`. With it, the test also wants the models of all later globes and festivals: they are inside the image that GitHub has published.
+
+   `--replaces` asks whether phones will take these models after those that production has now. They refuse a list that is older than theirs, and no alarm tells you: new creatures would stay eggs. It happens when a repair,
+   v1.2.1, has overtaken v1.3.0 while that one was waiting on staging. Does v1.3.0 have the repair in it as well? Then let GitHub build it again with a new number: `git tag v1.3.1 v1.3.0 && git push origin v1.3.1`.
 
 2. Production:
 
@@ -58,15 +64,15 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
    git fetch --tags && git checkout v1.2.0
    sh infra/deploy.sh ghcr.io/OWNER/REPO/server:1.2.0
    sh infra/check.sh
-   node infra/smoke.mjs https://play.example.com --packs KEY
+   node infra/smoke.mjs https://play.example.com --packs KEY      # from your laptop
    ```
 
    Both long lines, with the right names and the key, stand on the page of the run on GitHub.
 
 3. Way back: the same with the old number. `deploy.sh` prints the command.
 
-   **The models go back as well**, because they are inside the image. `smoke.mjs` shows the version of their list. Is it the same as before the way back? Then nobody notices. Is it another one? Then every phone that
-   has seen the newer list refuses the older one, on purpose: nobody shall bring old files back. It keeps the creatures that it has, but new globes and festivals wait as eggs. So publish the repaired version
+   **The models go back as well**, because they are inside the image. `smoke.mjs` shows the version of their list and when it was made. Is it the same version as before the way back? Then nobody notices. Is it another one?
+   Then every phone that has seen the newer list refuses the older one, on purpose: nobody shall bring old files back. It keeps the creatures that it has, but new globes and festivals wait as eggs. So publish the repaired version
    **within days**: its list is the newest again, and phones look for it every six hours and whenever the app starts.
 
 `deploy.sh` makes a backup, brings the database up to date, then changes one server after the other. A wrong setting or a bad change of the database stops it before any server is touched.
@@ -203,7 +209,7 @@ sh infra/deploy.sh          # also ends the lines that are open right now
 ## Alarms
 
 `check.sh` runs every five minutes (cron line in [DEPLOYMENT.md, 6.3](../docs/DEPLOYMENT.md#63-the-first-start)). When all is well it calls `CHECK_PING_URL`. When the call stays away,
-the service behind that address writes to you. So you also hear about a machine that is dead.
+the service behind that address writes to you. So you also hear about a machine that is dead. What is wrong, that letter does not say: `sh infra/check.sh` on the machine does.
 
 | Alarm                        | What it means                                                                                      | First step                                           |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -235,7 +241,7 @@ Take the first line that helps. Look before and after: `docker stats`, and the s
 | 1. A bigger machine      | Processor above 60 % in the afternoon, or the database reads a lot from the disk | Rent it, [move](#moving-to-another-machine). `DB_MEMORY=4G`, `DB_SHARED_BUFFERS=1GB`                                                                                 |
 | 2. More server processes | One process is at 100 % of one processor                                         | In `compose.production.yml` copy `server-2` to `server-3` and add it to `SERVERS`. `up -d --wait`. Up to 8: each one opens 11 of the 100 connections of the database |
 | 3. A provider's database | Six lost hours are too many, or you want to sleep                                | Below                                                                                                                                                                |
-| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy the files of `build/assets` to a CDN in the EU, each one **named like its SHA-256** (see `manifest.json`), and build the app with `EXPO_PUBLIC_ASSETS_URL`. They are signed, so a stranger cannot change them |
+| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy them to a CDN in the EU, [below](#models-from-elsewhere). They are signed, so a stranger cannot change them |
 
 Server processes keep nothing for themselves; they tell each other news through PostgreSQL. Only people who play together at this moment have to meet in the same process:
 Caddy sends all open lines to the first healthy one. When this one process is not enough for the open lines, a change in the server is needed.
@@ -261,6 +267,19 @@ PostgreSQL as in `compose.base.yml`. A pooler between must work in _session_ mod
 
 Our own encrypted backups go on, as a copy that does not belong to the provider. A restore is then done with the provider's tools.
 
+### Models from elsewhere
+
+The files are inside the image of the server. A CDN gets them without folders, each one **named like its SHA-256**; the list itself still comes from our server.
+
+```bash
+rm -rf models cdn && mkdir cdn
+docker create --name models ghcr.io/OWNER/REPO/server:1.2.0 && docker cp models:/app/build/assets models && docker rm models
+jq -r '.payload | fromjson | .packs[].files[] | "\(.sha256) \(.path)"' models/manifest.json |
+  while read -r name path; do cp "models/$path" "cdn/$name"; done
+```
+
+Upload `cdn`, then build the app with `EXPO_PUBLIC_ASSETS_URL=https://cdn.example.com`. From then on do this **before** every new version of the server starts, and never delete the old files: phones use a list for up to six hours.
+
 ## When something is wrong
 
 | You see                                   | Probably                                          | Do                                                                                                             |
@@ -272,7 +291,7 @@ Our own encrypted backups go on, as a copy that does not belong to the provider.
 | Everybody hears "the clock is wrong"      | The clock of the machine                          | `timedatectl`: is the time synchronised?                                                                       |
 | No mails                                  | The mail provider refuses                         | Console → Overview → job `mail`, then `logs server-1 \| grep mail`. Nothing is lost: it tries for almost a day |
 | No maps in a new town                     | The map service is off or still reading           | `sh infra/stack.sh production --profile maps up -d`, `logs maps`. Known towns go on                            |
-| Eggs instead of creatures, for everybody  | No models, or none that the apps take             | `node infra/smoke.mjs https://play.example.com --packs KEY` says which. "All well"? Then a [way back](#new-version-and-the-way-back), or an app that was built with another key |
+| Eggs instead of creatures, for everybody  | No models, or none that the apps take             | From your laptop: `node infra/smoke.mjs https://play.example.com --packs KEY` says which. "All well"? Then the list is older than the one that phones know ([why, and what to do](#new-version-and-the-way-back)), or the app is newer than the server, or it was built with another key |
 | Eggs instead of creatures, on one phone   | The phone is full, or was offline                 | It tries again every minute while the app is open. A globe needs 70 MB of free space                           |
 | Purchases hang                            | A store is down, or a key has expired             | Console → Orders. The server asks the stores again by itself                                                   |
 | Somebody attacks                          | -                                                 | [Emergency switches](../docs/DEPLOYMENT.md#8-emergency-switches), first `CLOSED_PATHS`                         |

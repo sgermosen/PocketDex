@@ -80,7 +80,7 @@ Leave out while friends, gifts and trades are switched off.
 
 - [ ] **7.1 Purchases are off** in a new family.
 - [ ] **7.2 Real price next to every product,** as the store says it. No countdown, no "only today".
-- [ ] **7.3 The limit holds.** 10 at the start, never above 30, a higher one works after 24 hours.
+- [ ] **7.3 The limit holds.** 10 US dollars at the start, never above 30, a higher one works after 24 hours.
 - [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication. Two purchases within five minutes: two questions. (G29)
 - [ ] **7.5 Money back works.** Buy and refund one product in each store: it disappears, everything earned stays.
 - [ ] **7.6 Terms and "Purchases and refunds"** can be opened from the family store. (G6)

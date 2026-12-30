@@ -128,5 +128,5 @@ colours and one clear shape.
   is a wishing well. The inkwell stands on a letter, because dark blue glass disappears on the dark blue ground of the library; the inside of its lid is a night sky, so the open lid says something from the front as well.
   With this all 25 recipes exist.
 - **Movement:** sixteen things have one part with `move`, where it tells something: the top mitten waves, the nightcap of the telescope breathes, the moon rocks on its books, the cat moves its tail. The ice duck has none on
-  purpose, it is frozen. Each costs about 19 KB (joints). All 25 were drawn again afterwards and stand as before; the movement itself was not seen, because sheets show one moment only.
+  purpose, it is frozen. Looked at with `--clips`: nothing tears off. All 25 were drawn again afterwards and stand as before.
 - **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.

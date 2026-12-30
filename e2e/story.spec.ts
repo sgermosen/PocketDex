@@ -1,4 +1,5 @@
 /** The stories of the globes: on a screen of their own, and at the campfire when one was earned on the way. */
+import type { Screens } from '../apps/mobile/src/contracts/nav.ts';
 import { homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -205,20 +206,24 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   expect(await times(/This patch/)).toBe(2);
 });
 
-test('behind it stands the guardian, in the Mist until its last stage is over', async ({ game }) => {
-  test.setTimeout(170_000);
+/** With the 3D picture, which takes its time without a graphics card: until the guardian is there and the camera stands still. */
+async function meetTheGuardian(game: Game, story: Screens['story']): Promise<void> {
   await game.open({ age: 'kid', stage: true });
-  for (const [name, story, also] of [
-    ['stage-mist', { beats: 'intro', stage: 'ch-12' }, []],
-    ['stage-free', { beats: 'outro', realm: 'cozy-hollow' }, ['small']],
-  ] as const) {
-    await game.do((g, wanted) => g.nav.push('story', wanted), story);
-    await game.at('story');
-    await touchTheStory(game);
-    await game.do((g) => g.stage(40_000, true));
-    await game.settled(4_000);
-    await game.picture(name, { languages: ['es'], also: [...also] });
-    await game.tap('Skip');
-    await game.at('globe');
-  }
+  await game.do((g, wanted) => g.nav.push('story', wanted), story);
+  await expect(game.page.getByTestId('story')).toBeVisible({ timeout: 60_000 });
+  await touchTheStory(game);
+  await game.do((g) => g.stage(40_000, true));
+  await game.settled(4_000);
+}
+
+test('with the 3D picture: the guardian waits in the Mist until its last stage is over', async ({ game }) => {
+  test.setTimeout(170_000);
+  await meetTheGuardian(game, { beats: 'intro', stage: 'ch-12' });
+  await game.picture('stage-mist', { languages: ['es'] });
+});
+
+test('with the 3D picture: afterwards it tells the end in its true colours', async ({ game }) => {
+  test.setTimeout(170_000);
+  await meetTheGuardian(game, { beats: 'outro', realm: 'cozy-hollow' });
+  await game.picture('stage-free', { languages: ['es'], also: ['small'] });
 });

@@ -263,6 +263,13 @@ describe('a new data key', () => {
     // with an app, and with another one that waits for its first code
     await (await colleague(world, 'owner')).phone.ok('POST /admin/api/otp/setup');
     const { base, sealedColumns } = world.services;
+    // asked of the database: a column that is missing in the list would not miss itself
+    const columns = await world.db.query<{ name: string }>(
+      `SELECT table_name || '.' || column_name AS name FROM information_schema.columns
+       WHERE table_schema = current_schema() AND column_name ~ '(_enc|^sealed)$'`,
+    );
+    const listed = sealedColumns.map(({ table, column }) => `${table}.${column}`);
+    expect(listed.sort()).toEqual(columns.map(({ name }) => name).sort());
     const old = base.config.keys.data;
     const fresh = `new:${Buffer.alloc(32, 'n').toString('base64')}`;
     const both = parseKeyRing(`${fresh},${old.newest.id}:${old.newest.key.toString('base64')}`);

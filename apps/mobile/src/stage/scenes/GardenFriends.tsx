@@ -130,10 +130,12 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
         const at = stand.get(uid) ?? garden.spots[spots.get(uid) ?? 0]!;
         const gate = calm ? at : gateFor({ ...at, wide: elbowOf(friendWidth(guest.friend)) }, garden, others);
         const side = Math.sign(gate.x - at.x) * 90;
-        if (same) return { ...same, ...guest, gate: guest.leaves ? { ...gate, yaw: side } : null };
-        const pot = garden.pots[pots.findIndex(({ id }) => id === guest.comes)];
+        if (same && guest.leaves) return { ...same, ...guest, gate: { ...gate, yaw: side } };
+        const pot = same ? undefined : garden.pots[pots.findIndex(({ id }) => id === guest.comes)];
         const home = pot ?? garden.spots[spots.get(uid) ?? 0]!;
         life.arrives(uid, pot ? HATCHED_S : calm ? 1 : away(gate, at) / paceOf(guest.friend) + 2, pot);
+        // it was on its way out, and may stay after all
+        if (same) return { ...same, ...guest, home, gate: null };
         return { ...guest, home, from: pot || calm ? null : { ...gate, yaw: -side }, gate: null, waits: false };
       }),
     );

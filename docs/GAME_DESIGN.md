@@ -199,7 +199,7 @@ Festivals bring five quests of their own, and the same festival returns every ye
 | **Thread** | Encounters, stages, quests, letting creatures go | Levels, Glow-Ups | **Never** |
 
 **The family store** (real money) is only in the parent area, off until a grown-up switches it on, with a real price on every item, a
-monthly cap (10, at most 30) and no random content.
+monthly cap (10 US dollars, at most 30) and no random content.
 
 | Offer | Price | Why it is fair |
 |---|---|---|

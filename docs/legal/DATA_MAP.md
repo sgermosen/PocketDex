@@ -65,7 +65,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Figure | `profile.avatar` | Same. It can wear glasses or a hearing aid or use a wheelchair. That is a choice of a toy; we draw no conclusion from it | C / P | Profile | Family, friends, support |
 | Age group: 4-6, 7-9, 10-17, 18 and older | `profile.ageBand` | Protection, texts, walking goals | C / P | Profile | Family, support |
 | Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
-| Friend code | `players.friend_code` | Friends type it. Whoever has it sees the invented name and the figure, nothing else | C / P | Profile | Own family |
+| Friend code | `players.friend_code` | A child holds it in front of the camera of a friend, a grown-up can type it. Whoever has it sees the invented name and the figure, nothing else | C / P | Profile | Own family |
 | First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
 | Paused | `suspended` | Fair play | I | Profile | Own, the grown-ups of the family, support |
 

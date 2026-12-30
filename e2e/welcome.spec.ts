@@ -1,6 +1,6 @@
 /**
  * The first five minutes, from the dark attic to the door. Nobody types a word, and the phone asks for nothing. Everything is done
- * without the 3D picture; the last two tests look at it.
+ * without the 3D picture; the last tests look at it.
  */
 import { content } from '@game/content';
 import type { AgeBand, SpeciesId } from '@game/core';
@@ -41,11 +41,11 @@ async function choose(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `friend-${id}`).click();
   await part(game, 'friends-come').click();
 }
-/** Beat 6, up to the ribbon. */
+/** Beat 6, up to the ribbon. The clock of the little game counts pictures, and with the 3D picture this machine draws only a few. */
 async function comfort(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `feeling-${known(id).mood}`).click();
   await part(game, `charm-${softCharm(id)}`).click({ force: true });
-  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await part(game, 'game-enough').click({ timeout: 80_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
 }
 /** Beat 6, from the ribbon to the first page of the album. */
@@ -378,8 +378,8 @@ test('pictures: the door', async ({ game }) => {
   }
 });
 
-test('with the 3D picture: the lantern and the keeper', async ({ game }) => {
-  test.setTimeout(170_000);
+test('with the 3D picture: the lantern', async ({ game }) => {
+  test.setTimeout(150_000);
   await game.open({ as: 'new', stage: true });
   await game.settled(3_000);
   await game.picture('stage-1-asleep', { languages: ['en'] });
@@ -387,10 +387,21 @@ test('with the 3D picture: the lantern and the keeper', async ({ game }) => {
   await expect(part(game, 'welcome-next')).toBeVisible({ timeout: 20_000 });
   await game.settled(2_000);
   await game.picture('stage-1-awake');
-  await part(game, 'welcome-next').click();
+});
+
+test('with the 3D picture: the keeper', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ as: 'new', stage: true });
+  await wake(game);
   await part(game, 'age-little').click();
   await game.settled(5_000);
   await game.picture('stage-3-keeper');
+  // what the finger chooses is what the keeper on the table wears
+  await part(game, 'look-hair').click();
+  await part(game, 'look-hair-ponytail').click();
+  await part(game, 'keeper-surprise').click();
+  await game.settled(3_000);
+  await game.picture('stage-3-surprise', { languages: ['es'] });
 });
 
 test('with the 3D picture: the first friend and the door', async ({ game }) => {
