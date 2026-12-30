@@ -128,7 +128,10 @@ test('the phone looks once where it is, and only the numbers of large squares le
   await expect(game.text('Now your own streets are waiting for you.')).toBeVisible();
   await game.picture('stands', { also: ['small', 'tablet'] });
   // the second look was the one of this test
-  expect(await game.page.evaluate(() => (globalThis as unknown as { looks: object }).looks)).toEqual({ once: 2, watch: 0 });
+  expect(await game.page.evaluate(() => (globalThis as unknown as { looks: object }).looks)).toEqual({
+    once: 2,
+    watch: 0,
+  });
 
   expect(sent.length).toBeGreaterThan(0);
   const secrets = [globe.salt, ...[home!, globe.center].flatMap(({ lat, lng }) => [lat, lng]).map((n) => n.toFixed(3))];
@@ -341,7 +344,9 @@ test('a second phone reads the same globe from a code, and the code covers itsel
   await expect.poll(async () => (await second.state()).world.map).toEqual((await game.state()).world.map);
 });
 
-test('after a move the other phones of the family are not forgotten, and nothing jumps on the way', async ({ game }) => {
+test('after a move the other phones of the family are not forgotten, and nothing jumps on the way', async ({
+  game,
+}) => {
   await game.open();
   await game.do((g) => g.place());
   await enter(game);
