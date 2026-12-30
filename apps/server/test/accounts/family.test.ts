@@ -1,5 +1,5 @@
-import type { Command } from '@game/core';
-import { DAY } from '@game/core';
+import type { ChangeKidRequest, Command } from '@game/core';
+import { DAY, DEFAULT_AVATAR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
@@ -75,6 +75,7 @@ describe("children's phones", () => {
       kid.call('POST /v1/family/invite'),
       kid.call('PATCH /v1/family', { body: { name: 'Mine' } }),
       kid.call('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 2000 } }),
+      kid.call('PATCH /v1/family/players/:id', { params: { id: kid.id }, body: { ageBand: 'tween' } }),
       kid.call('GET /v1/family/players/:id/safety', { params: { id: parent.id } }),
       kid.call('GET /v1/family/report'),
       kid.call('GET /v1/account/export'),
@@ -169,6 +170,7 @@ describe('families', () => {
       ours.call('POST /v1/family/players/:id/pair-code', { params }),
       ours.call('GET /v1/family/players/:id/safety', { params }),
       ours.call('PUT /v1/family/players/:id/safety', { params, body: { radiusM: 2000 } }),
+      ours.call('PATCH /v1/family/players/:id', { params, body: { nickname: 'Swift Otter' } }),
       ours.call('DELETE /v1/family/players/:id', { params, body: { password: ours.password } }),
     ]);
     for (const answer of attacks) expect(answer).toMatchObject({ status: 404, error: 'notFound' });
@@ -203,6 +205,81 @@ describe('families', () => {
     } finally {
       await strict.close();
     }
+  });
+});
+
+describe('the profile of a child', () => {
+  const patch = (parent: Phone, id: string, body: ChangeKidRequest) =>
+    parent.call('PATCH /v1/family/players/:id', { params: { id }, body });
+
+  it('gets another name and another figure from a grown-up, and the phone of the child hears about it', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent, { nickname: 'Brave Lantern', ageBand: 'kid' });
+    const before = await kid.ok('GET /v1/player');
+    const avatar = { ...DEFAULT_AVATAR, hair: 'braids', color: '#27aca0' } as const;
+    const answer = await patch(parent, kid.id, { nickname: 'Swift Otter', avatar });
+    expect(answer).toMatchObject({
+      status: 200,
+      body: { playerId: kid.id, role: 'kid', nickname: 'Swift Otter', ageBand: 'kid', avatar },
+    });
+    const after = await kid.ok('GET /v1/player');
+    expect(after.rev).toBeGreaterThan(before.rev);
+    expect(after.state.profile).toEqual({ ...before.state.profile, nickname: 'Swift Otter', avatar });
+    expect(after.state.safety).toEqual(before.state.safety);
+    const { family } = await kid.ok('GET /v1/me');
+    expect(family.members.find((m) => m.playerId === kid.id)).toMatchObject({ nickname: 'Swift Otter', avatar });
+    // what waited on the phone of the child arrives as well
+    expect((await kid.play({ type: 'flag', key: 'ui:later', value: 1 })).results).toMatchObject([{ ok: true }]);
+    expect((await kid.ok('GET /v1/player')).state.profile.nickname).toBe('Swift Otter');
+  });
+
+  it('gets the rules of the right age, and what a grown-up has set stays when it is stricter', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent, { ageBand: 'tween' });
+    const params = { id: kid.id };
+    await parent.ok('PUT /v1/family/players/:id/safety', {
+      params,
+      body: { radiusM: 300, trading: 'off', purchases: 'on' },
+    });
+    expect((await patch(parent, kid.id, { ageBand: 'little' })).status).toBe(200);
+    const { state } = await kid.ok('GET /v1/player');
+    expect(state.profile).toMatchObject({ ageBand: 'little', helper: 'little' });
+    // money belongs to the family, not to an age
+    expect(state.safety).toMatchObject({ requireHandshake: true, radiusM: 300, trading: 'off', purchases: 'on' });
+    // back again: nothing gets looser by itself
+    await patch(parent, kid.id, { ageBand: 'tween' });
+    expect((await kid.ok('GET /v1/player')).state).toMatchObject({
+      profile: { ageBand: 'tween', helper: 'explorer' },
+      safety: { requireHandshake: true, radiusM: 300, trading: 'off' },
+    });
+  });
+
+  it('takes nothing that is not on offer, and changes nobody else', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    const other = await world.kid(parent);
+    const before = await kid.ok('GET /v1/player');
+    const wishes: unknown[] = [
+      {},
+      { nickname: 'Emma' },
+      { ageBand: 'adult' },
+      { avatar: { ...DEFAULT_AVATAR, hair: 'mohawk' } },
+      { avatar: { hair: 'bob' } },
+      { nickname: 'Swift Otter', helper: 'little' },
+      { nickname: 'Swift Otter', avatar: { ...DEFAULT_AVATAR, note: 'our street' } },
+    ];
+    for (const wish of wishes)
+      expect(await patch(parent, kid.id, wish as ChangeKidRequest), JSON.stringify(wish)).toMatchObject({
+        status: 400,
+        error: 'invalid',
+      });
+    // a grown-up has an own phone and an own word in it
+    expect(await patch(parent, parent.id, { ageBand: 'little' })).toMatchObject({ status: 400, error: 'invalid' });
+    expect((await parent.ok('GET /v1/me')).me.ageBand).toBe('adult');
+    expect(await kid.ok('GET /v1/player')).toEqual(before);
+    const seen = await other.ok('GET /v1/player');
+    await patch(parent, kid.id, { nickname: 'Swift Otter' });
+    expect(await other.ok('GET /v1/player')).toEqual(seen);
   });
 });
 
