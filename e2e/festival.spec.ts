@@ -162,7 +162,7 @@ test('whoever cannot read touches the path and hears it', async ({ game }) => {
   expect(await last()).toMatch(/^Candles, balconies, windows\./);
   // the picture is glad about a finger, and says what stands around it
   await game.page.getByTestId('print').click();
-  expect(await last()).toBe('Festival of Home Lights. A light for everyone who is still on the way');
+  expect(await last()).toBe('Festival of Home Lights. A light for everyone who is still on the way.');
   await game.page.getByTestId('back').click();
   await expect.poll(last, { message: 'the voice goes with the poster' }).toBeNull();
 });
@@ -179,6 +179,7 @@ test('every full task has its present, and one touch takes one of them', async (
     await inSight(game, 'card-pp-2');
     if (locale === 'es') await game.do((g) => g.nav.back());
   }
+  expect(await mute(game)).toEqual([]);
   await game.picture('present', { also: ['phone', 'tablet'] });
 
   const { buttons } = (await player(game)).wallet;
@@ -215,6 +216,7 @@ test('the last present opens the gate', async ({ game }) => {
     g.stores.game.setState(({ player }) => ({ player: { ...player, personal: [] } }));
   });
   await expect(game.text('Sipphony was happy to see you')).toBeVisible();
+  expect(await mute(game)).toEqual([]);
   await game.page.setViewportSize(LONG);
   await game.picture('friends');
   await game.page.getByTestId('guest-rainblep').click();
@@ -255,6 +257,7 @@ test('between two festivals the poster of the next one hangs there, and nothing 
   });
   await game.page.setViewportSize({ width: 390, height: 1_300 });
   await expect(game.page.getByTestId('memory')).toBeInViewport({ ratio: 1 });
+  expect(await mute(game)).toEqual([]);
   await game.picture('next-memory');
   await game.page.setViewportSize({ width: 320, height: 1_400 });
   await game.picture('next-memory-narrow');
@@ -294,6 +297,7 @@ test('two festivals at once: the present comes first, and a touch turns to the o
   await expect(game.page.getByLabel('Comes back every year'), 'this one comes once').toHaveCount(0);
   await expect(game.control(GO)).toBeVisible();
   await game.settled();
+  expect(await mute(game)).toEqual([]);
   await game.picture('made-up', { languages: ['en'], also: ['small', 'tablet'] });
 });
 

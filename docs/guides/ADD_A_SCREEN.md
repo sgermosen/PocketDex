@@ -510,6 +510,9 @@ because the server refuses what is older than a week. So a real festival may be 
 From the same file: `becomeFriends(mum, dad)` for two families who know each other, `befriendOnServer(game)` for a Brumigo that may be traded. **`tremble(control, 'mark-of-what-comes')`** from `e2e/support/tremble.ts` touches a button and then the same place again in every picture of the next third of a second:
 play it wherever one page of yours takes the place of another one. A third word, `tremble(yes, mark, otherYes)`, lets the hand follow something that lies there only on some phones or with some names. Take the guard away once and see the test turn red: only then it proves anything.
 
+**A real phone has a bar at both ends**, together up to a hundred points, and a browser has none: *I have an account* stood well above the edge in every picture, and on most phones nobody would have seen it. `await belowTheEdge(game)` from `e2e/support/bars.ts` lays the page on five
+phones with their bars and names what can be touched there and is cut off until somebody pulls: `expect(await belowTheEdge(game)).toEqual([])`. A list or a long text may go on below the edge, another way in may not.
+
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 
 What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(game)` before `open()`, then `await spoken()`, the oldest line first, `null` = silence.

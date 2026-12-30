@@ -88,12 +88,13 @@ festivals. The row of a festival on the board of quests leads here (T-035). `fes
 **Played on GitHub** (10:55 UTC, code of 10:31): all 12 stories of `e2e/festival.spec.ts`, among them the twelve posters in both languages, and all twelve posters laid out as phones do it with letters 1, 1.3 and 2 in both languages: no difference. At 10:09 UTC
 everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12; at 08:25 UTC all 15 of `quests`, among them the way from the board to the poster. Every poster was also taken twice, as it is and with nothing cut: only the road
 under its card differs, and that is meant.
-**Seen in the real Android app** (08:42 and 10:21 UTC): the wall of the year with gates, guests and both shapes of the ticket, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn. **Seen in the real iPhone app** (08:49 UTC): the wall (`posters-1`, `posters-3`) and `screen-festival`, the same picture as in the browser. The scene with a present stopped the app in the 3D engine behind the poster: that is not a
-fault of the poster, cause and cure stand in T-099, *Seen from outside*.
+**Seen in the real Android app** (08:42 and 10:21 UTC): the wall of the year with gates, guests and both shapes of the ticket, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn.
+**Seen in the real iPhone app** (08:49 and 11:03 UTC): the wall (`posters-1`, `posters-3`, `posters-4`), `screen-festival` and `screen-festival-present`, the same pictures as in the browser. With the app of before the last one had stopped in the 3D engine behind the poster; the cure is in the app since run 52723400509 (T-099, *Seen from
+outside*). Only the words in Baloo sit three points too high there, on this screen as on all others: T-104 has the reason and the repair.
 
-**Missing:** the iPhone with a present and with the tickets. The app that takes the cure of its 3D engine (T-099, *Seen from outside*) was built at 10:25 UTC, the look `iphone -g "globe-asleep|posters-4|screen-festival"` is on its way since 10:31.
+**Missing:** `npm run check` in one go (the last box): this builder may not start it on the machine that everybody shares. Types, lint and the tests of its own files are green.
 
-**Next step:** read its answer.
+**Next step:** somebody who did not build it plays the poster: `npm run e2e -- festival`, then looks at `.shots/festival/poster-*.png` side by side, and at the page `posters` of the gallery.
 
 **How it is made:** `FestivalScreen.tsx` (which festival, its music) > `PosterOnWall.tsx` (way back, the list, leading the eye; `NextStep.tsx` is the footer, `use-welcome.ts` the first visit, `use-collecting.ts` one touch and one present) >
 `Wall.tsx` + `Unrolled.tsx` > `Poster.tsx` on `PosterPaper.tsx`: `Headline`, `PrintPicture`, `Announcement` (ribbon, dates, stamp), `TaskPath`, `TaskCard` with `Presents`, `Gate`, `Guests`, `Ticket`. The pictures are data in `prints/` (one
@@ -150,3 +151,6 @@ with the key `sun` before Wick speaks. Read in the code and seen in older pictur
 
 **Seen from outside** (10:05 UTC, by the finger that plays the first day in the real Android app, T-265): on the festival page there is an area of 300 x 253 points that can be touched and has no name for a screen reader; its report calls it `Poster`. In the folder every `Pressable` has a label, so look for what else takes a touch there
 (a gesture, a scroll area, a sheet). If the picture is only another way to touch a button that is there anyway: `accessible={false} focusable={false} aria-hidden`, as in `Dialog` and `Sheet`.
+*Answer:* repaired at 11:12 UTC, thank you. It was the picture itself: a finger makes it glad (`Heard` in `PrintPicture.tsx`), and there are only drawings in it. It is hidden from a screen reader now: the name stands above it, its sentence below, and the story tells what it shows.
+`e2e/festival.spec.ts` looks at five states of the poster with your eyes (`bodyOf` and `nameless`), and was red with *something of 300 × 253* before. The same gap is wherever `Heard` lies around drawings alone: `accessible={false}` is not enough on Android, a `Pressable` stays clickable until it says `focusable={false}` (`setFocusable` in
+`ReactViewManager.kt`). A line in ADD_A_SCREEN says so.
