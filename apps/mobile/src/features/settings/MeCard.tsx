@@ -12,6 +12,7 @@ import {
   Icon,
   IconButton,
   KeeperMedallion,
+  Live,
   Row,
   Rows,
   SPACE,
@@ -85,17 +86,18 @@ export function MeCard() {
                   label={levelText}
                 />
                 <View style={below ? undefined : styles.names}>
-                  <Animated.View
-                    key={name}
-                    entering={
-                      old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)
-                    }
-                    accessibilityLiveRegion="polite"
-                  >
-                    <Words kind="heading" accessibilityRole="text" testID="my-name">
-                      {t.nickname(name)}
-                    </Words>
-                  </Animated.View>
+                  <Live says={t.nickname(name)}>
+                    <Animated.View
+                      key={name}
+                      entering={
+                        old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)
+                      }
+                    >
+                      <Words kind="heading" accessibilityRole="text" testID="my-name">
+                        {t.nickname(name)}
+                      </Words>
+                    </Animated.View>
+                  </Live>
                   <Words kind="label" color="soft" aria-hidden>
                     {levelText}
                   </Words>

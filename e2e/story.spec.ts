@@ -8,7 +8,7 @@ import { goToStage } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
 /** The words of the open bubble. What is not written yet is there already, but nobody can see it. */
-const bubble = (game: Game) => game.page.getByTestId('story').locator('[aria-live]');
+const bubble = (game: Game) => game.page.getByTestId('story-words');
 // a word with a hyphen is an element of its own (ui/text/together.tsx), so it is always the last one
 const unwritten = (game: Game) => bubble(game).locator(':scope > *').last();
 /** Right after something new has come a touch does nothing yet: nobody can have read it. */
@@ -137,7 +137,7 @@ async function tellInVeryLargeLetters(game: Game): Promise<void> {
   await game.open({ age: 'adult', size: 'small' });
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await game.page.addStyleTag({
-    content: '[data-testid=story] [aria-live] { font-size: 30px !important; line-height: 42px !important }',
+    content: '[data-testid=story-words] { font-size: 30px !important; line-height: 42px !important }',
   });
   await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
   await hear(game, /Tiene una historia para cada foto/);

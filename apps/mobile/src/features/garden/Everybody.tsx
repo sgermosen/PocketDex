@@ -76,7 +76,8 @@ export function Everybody({ params: { visit } }: { params: { visit(uid: string):
         const why = t(`garden.everybody.stays.${tie ?? 'last'}`, { name: friend.name });
         feel.softNo();
         setSaid(why);
-        AccessibilityInfo.announceForAccessibility(why);
+        // the line above the friends says every new reason by itself, but not the same one again
+        if (why === said) AccessibilityInfo.announceForAccessibility(why);
         if (readAloud) say({ text: why, language });
         return;
       }
@@ -84,7 +85,7 @@ export function Everybody({ params: { visit } }: { params: { visit(uid: string):
       setSaid(null);
       setMarked(new Set(isMarked ? going.filter((one) => one !== uid) : [...going, uid]));
     },
-    [choosing, marked, visit, t, language, readAloud],
+    [choosing, marked, said, visit, t, language, readAloud],
   );
 
   const send = async (): Promise<void> => {

@@ -9,7 +9,19 @@ import { nav, useInFront, useMusic } from '../../../nav/index.ts';
 import { services } from '../../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../../stage/index.ts';
 import { useGame, useWorld } from '../../../state/index.ts';
-import { Button, Card, Icon, READING_WIDTH, SPACE, say, useSize, useText, useTheme, Words } from '../../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Icon,
+  READING_WIDTH,
+  SPACE,
+  say,
+  tellListener,
+  useSize,
+  useText,
+  useTheme,
+  Words,
+} from '../../../ui/index.ts';
 import { useNotesBelow } from '../../../ui/shell/toasts.ts';
 import type { Beat, View as Sight } from '../beats.ts';
 import { Duo } from '../Duo.tsx';
@@ -19,7 +31,7 @@ import type { Friend } from '../people.ts';
 import { friendOf, guestOnStage } from '../people.ts';
 import type { Move } from '../solo.ts';
 import { useDuo } from '../use-duo.ts';
-import { tellListener, useAloud, useForeground, useHint, useSteady } from '../use-ease.ts';
+import { useAloud, useForeground, useHint, useSteady } from '../use-ease.ts';
 import { heardOf, wordsOf } from '../words.ts';
 import type { Sent } from './Bubble.tsx';
 import { Bubble } from './Bubble.tsx';

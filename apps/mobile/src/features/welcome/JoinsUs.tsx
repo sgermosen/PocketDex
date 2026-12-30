@@ -1,12 +1,12 @@
 import type { Species } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { COLOURS, pauseFor } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
-import { RibbonTitle, SPACE, say, useText, useTheme } from '../../ui/index.ts';
+import { Live, RibbonTitle, SPACE, say, useText, useTheme } from '../../ui/index.ts';
 
 export interface JoinsUsProps {
   species: Species;
@@ -73,7 +73,7 @@ export function JoinsUs({ species, creature, music, cue, onEnd }: JoinsUsProps) 
         testID="meeting-on"
       />
       {/* beside the button and not inside of it: there a screen reader would not say who comes along */}
-      <View style={styles.all} pointerEvents="none" accessibilityLiveRegion="assertive">
+      <Live style={styles.all} pointerEvents="none" says={named ? joined : null} how="assertive">
         {named ? (
           <Animated.View
             style={styles.name}
@@ -82,7 +82,7 @@ export function JoinsUs({ species, creature, music, cue, onEnd }: JoinsUsProps) 
             <RibbonTitle title={joined} colour={species.tint[0]} />
           </Animated.View>
         ) : null}
-      </View>
+      </Live>
     </>
   );
 }

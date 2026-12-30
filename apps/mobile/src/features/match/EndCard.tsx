@@ -11,13 +11,13 @@ import {
   SPACE,
   Speaker,
   say,
+  tellListener,
   toSay,
   useText,
   useTheme,
   Words,
 } from '../../ui/index.ts';
 import type { Friend } from './people.ts';
-import { tellListener } from './use-ease.ts';
 
 export interface Outcome {
   won: boolean;

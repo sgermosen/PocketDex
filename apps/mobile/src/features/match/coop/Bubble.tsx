@@ -14,8 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { services } from '../../../services/index.ts';
 import { useParty } from '../../../state/index.ts';
-import { colours, Icon, SHADOW, useText, useTheme } from '../../../ui/index.ts';
-import { tellListener } from '../use-ease.ts';
+import { colours, Icon, SHADOW, tellListener, useText, useTheme } from '../../../ui/index.ts';
 
 /** Long enough to look up from the ring and find it. */
 const FLOATS_MS = 6_000;

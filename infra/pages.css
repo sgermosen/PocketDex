@@ -66,6 +66,12 @@ h2 {
 li {
   margin: 0.3em 0;
 }
+/* the empty box to tick is the point of its line */
+.boxes {
+  padding-left: 1.2em;
+  list-style: none;
+  text-indent: -1.2em;
+}
 .table {
   overflow-x: auto;
 }
@@ -104,11 +110,11 @@ td {
     min-width: 120px;
   }
 }
-/* On paper: the page "Before the first walk" is made for the door of the fridge, so it has to fit on one sheet. */
+/* On paper: the page "Before the first walk" is made for the door of the fridge, so it has to fit on one sheet, with room for one more line.
+   tools/test/first-walk-paper.test.ts prints it. No size of the paper here: every printer knows its own, and America has another one. */
 @media print {
   @page {
-    size: A4;
-    margin: 11mm 14mm;
+    margin: 9mm 14mm;
   }
   :root {
     color-scheme: light;
@@ -123,8 +129,10 @@ td {
   body {
     padding: 0;
     background: none;
-    font-size: 10pt;
-    line-height: 1.35;
+    /* without Verdana: its wide letters need a second sheet */
+    font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.25;
   }
   header,
   .draft {
@@ -136,12 +144,14 @@ td {
     border-radius: 0;
   }
   h1 {
-    margin: 0 0 4pt;
-    font-size: 18pt;
+    margin: 0 0 3pt;
+    font-size: 17pt;
+    line-height: 1.1;
   }
   h2 {
-    margin: 8pt 0 2pt;
+    margin: 7pt 0 1.5pt;
     font-size: 12pt;
+    line-height: 1.2;
     break-after: avoid;
   }
   tr {
@@ -150,17 +160,17 @@ td {
   p,
   ul,
   ol {
-    margin: 3pt 0;
+    margin: 2.5pt 0;
   }
   li {
-    margin: 1pt 0;
+    margin: 0.5pt 0;
   }
   table {
     font-size: 9pt;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   th,
   td {
-    padding: 2.5pt 8pt 2.5pt 0;
+    padding: 2pt 8pt 2pt 0;
   }
 }

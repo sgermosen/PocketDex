@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { feel } from '../feel.ts';
+import { Live } from '../text/Live.tsx';
 import { Words } from '../text/Words.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { IconButton } from './IconButton.tsx';
@@ -44,11 +45,12 @@ export function Stepper({
         feeling={null}
         onPress={() => to(value - step)}
       />
-      <View style={styles.value} accessibilityLiveRegion="polite">
+      {/* whoever touches five times wants to hear the fifth number, not all of them */}
+      <Live style={styles.value} says={format(value)} how="assertive">
         <Words kind="heading" lines={1} align="center">
           {format(value)}
         </Words>
-      </View>
+      </Live>
       <IconButton
         icon="sign-plus"
         label={moreLabel}

@@ -134,7 +134,8 @@ function html(markdown, language) {
           else throw new Error(`docs/legal/${language}: leave an empty line before "${line}"`);
         }
         const tag = first.startsWith('- ') ? 'ul' : 'ol';
-        return `<${tag}>${items.map((text) => `<li>${inline(text, language)}</li>`).join('\n')}</${tag}>`;
+        const boxes = items.every((text) => text.startsWith('☐ ')) ? ' class="boxes"' : '';
+        return `<${tag}${boxes}>${items.map((text) => `<li>${inline(text, language)}</li>`).join('\n')}</${tag}>`;
       }
       if (/^(#|```|&gt; |!\[|\s)/.test(first))
         throw new Error(`docs/legal/${language}: infra/pages.mjs cannot show "${first}"`);

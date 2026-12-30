@@ -15,6 +15,7 @@ import {
   SPACE,
   Speaker,
   say,
+  tellListener,
   toSay,
   useSize,
   useText,
@@ -26,7 +27,6 @@ import { LOW } from '../measures.ts';
 import { friendOf } from '../people.ts';
 import { whoWouldHelp } from '../solo.ts';
 import { useDuo } from '../use-duo.ts';
-import { tellListener } from '../use-ease.ts';
 import type { Smiles } from './Play.tsx';
 import type { CheerOffOf } from './room.ts';
 import { thanksOf } from './room.ts';

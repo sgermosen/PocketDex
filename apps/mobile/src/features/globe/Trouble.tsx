@@ -1,9 +1,9 @@
 /** One thing that is not right, in one sentence. */
 import type { WalkMode } from '@game/core';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { services } from '../../services/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, Icon, SPACE, useText, Words } from '../../ui/index.ts';
+import { Button, Card, Icon, Live, SPACE, useText, Words } from '../../ui/index.ts';
 import type { Trouble } from './now.ts';
 
 const SIGN: Record<Trouble, IconName> = {
@@ -22,13 +22,14 @@ export function TroubleLine({ trouble, mode, size = 56 }: { trouble: Trouble; mo
   const t = useText();
   // the live map asks for the place, everybody else for the steps
   const place = mode === 'gps' && (trouble === 'asking' || trouble === 'denied');
+  const text = t(place ? `home.trouble.place.${trouble}` : `home.trouble.${trouble}`);
   return (
-    <View style={styles.line} accessible accessibilityLiveRegion="polite">
+    <Live style={styles.line} accessible says={text}>
       <Icon name={place ? 'map' : SIGN[trouble]} size={size} />
       <Words kind="strong" style={styles.words}>
-        {t(place ? `home.trouble.place.${trouble}` : `home.trouble.${trouble}`)}
+        {text}
       </Words>
-    </View>
+    </Live>
   );
 }
 

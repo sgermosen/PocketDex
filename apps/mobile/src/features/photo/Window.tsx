@@ -10,6 +10,7 @@ import {
   alpha,
   colours,
   Drawn,
+  doubleTap,
   feel,
   glide,
   IconButton,
@@ -299,8 +300,7 @@ function Glued({ sticker, width, tall, chosen, onChoose, onMove }: GluedProps) {
           place: t(`photo.place.${cornerOf(sticker, tall)}`),
         })}
         aria-selected={chosen}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={choose}
+        {...doubleTap(choose)}
         testID={`sticker-${id}`}
       >
         {chosen ? <View style={[styles.chosen, { borderRadius: touch }]} /> : null}

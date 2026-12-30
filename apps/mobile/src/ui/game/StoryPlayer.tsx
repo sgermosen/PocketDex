@@ -1,6 +1,6 @@
 import type { StoryBeat } from '@game/core';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -15,7 +15,9 @@ import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
 import { FirstMoments } from '../surfaces/FirstMoments.tsx';
+import { useRoom } from '../surfaces/room.ts';
 import { useSize } from '../surfaces/use-size.ts';
+import { tellListener } from '../text/live.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -93,17 +95,17 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
     stop.current = say({ text, who: speaker, language, onDone: over, onStopped: over });
   }, [text, speaker, language]);
 
+  const { stands } = useRoom();
   // a new bubble starts the voice; a changed setting does not start it again
-  const latest = useRef({ onBeat, read, readAloud, line, calm });
-  latest.current = { onBeat, read, readAloud, line, calm };
+  const latest = useRef({ onBeat, read, readAloud, line, stands });
+  latest.current = { onBeat, read, readAloud, line, stands };
   useEffect(() => {
     setLetters(0);
     latest.current.onBeat?.(index);
     if (latest.current.readAloud) latest.current.read();
-    // a finger that finds its way by listening stays on the arrow. Android reads what is being written by itself, but calm words are
-    // there at once, and an iPhone never does it
-    else if (index > 0 && (latest.current.calm || Platform.OS === 'ios'))
-      AccessibilityInfo.announceForAccessibility(latest.current.line);
+    // a finger that finds its way by listening stays on the arrow and hears the next one. No live region here: the words come letter by
+    // letter, and Android would begin the sentence again with every one of them. The first bubble belongs to a screen that is read anyway
+    else if (index > 0 || latest.current.stands?.()) tellListener(latest.current.line, 'assertive');
   }, [index]);
   useEffect(
     () => () => {
@@ -180,7 +182,7 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
         <Pressable style={styles.shrinks} onPress={forward} accessible={false}>
           <SpeechBubble name={name} tint={tint} side={side} style={styles.shrinks}>
             <ReadOn key={index} ref={words}>
-              <Words kind="story" style={styles.text} accessibilityLabel={line} accessibilityLiveRegion="polite">
+              <Words kind="story" style={styles.text} accessibilityLabel={line} testID="story-words">
                 {text.slice(0, shown)}
                 <Words kind="story" color="transparent">
                   {text.slice(shown)}

@@ -1,7 +1,20 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { colours, feel, Icon, IconButton, Rows, Slider, SPACE, TOUCH, Toggle, useText, Words } from '../../ui/index.ts';
+import {
+  colours,
+  feel,
+  Icon,
+  IconButton,
+  Live,
+  Rows,
+  Slider,
+  SPACE,
+  TOUCH,
+  Toggle,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 
 export interface RuleProps {
   icon: IconName;
@@ -156,11 +169,11 @@ export function Steps({ word, shown, lessLabel, moreLabel, onLess, onMore, testI
         <IconButton icon="sign-minus" label={lessLabel} disabled={!onLess} feeling={null} onPress={step(onLess)} />
         <View style={styles.shown}>
           {narrow ? name : null}
-          <View accessibilityLiveRegion="polite">
+          <Live says={shown} how="assertive">
             <Words kind="heading" accessibilityRole="text" lines={1} align="center">
               {shown}
             </Words>
-          </View>
+          </Live>
         </View>
         <IconButton icon="sign-plus" label={moreLabel} disabled={!onMore} feeling={null} onPress={step(onMore)} />
       </View>

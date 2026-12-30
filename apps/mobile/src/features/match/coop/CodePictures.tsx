@@ -6,6 +6,7 @@ import {
   colours,
   feel,
   Icon,
+  Live,
   Page,
   ROUND,
   SHADOW,
@@ -151,25 +152,29 @@ export function SignPad({
     setSigns(next);
     if (next.length === CODE_LENGTH) onCode(next.join(''));
   };
+  const laid = signs.map((sign) => t(`together.sign.${sign}`)).join(', ');
   return (
     <Page title={t('together.title')} onBack={onBack} testID="sign-pad">
       <Card style={[styles.slots, low && styles.lowSlots]}>
-        <View
+        <Live
           style={styles.four}
           accessible
-          accessibilityLabel={signs.map((sign) => t(`together.sign.${sign}`)).join(', ') || t('together.pad.ask')}
-          accessibilityLiveRegion="polite"
+          accessibilityLabel={laid || t('together.pad.ask')}
+          says={laid || null}
+          how="assertive"
           testID="sign-slots"
         >
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
             <SignPlate key={i} sign={signs[i]} size={low ? 44 : 64} letter={false} />
           ))}
-        </View>
-        <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
-          <Words kind="strong" align="center" testID="pad-says" accessibilityLiveRegion="polite">
-            {words ?? t('together.pad.ask')}
-          </Words>
-        </Animated.View>
+        </Live>
+        <Live says={words ?? t('together.pad.ask')}>
+          <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
+            <Words kind="strong" align="center" testID="pad-says">
+              {words ?? t('together.pad.ask')}
+            </Words>
+          </Animated.View>
+        </Live>
       </Card>
       <View style={[styles.pad, { width: room }]}>
         {PAD.map((sign) => (

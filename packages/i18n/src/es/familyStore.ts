@@ -58,9 +58,9 @@ export const familyStore = {
     apple: 'Pídele el dinero a Apple: reportaproblem.apple.com',
   },
   again: {
-    title: 'El primero todavía está en camino',
-    text: 'A {name} le llega solo en cuanto esté pagado. Si pagas otra vez, lo pagas dos veces.',
-    yes: 'Pagar otra vez',
+    title: 'Ya está en camino',
+    text: 'Alguien de tu familia ya lo eligió. A {name} le llega solo en cuanto esté pagado. Si ahora pagas tú también, tu familia paga dos veces.',
+    yes: 'Pagar igualmente',
     no: 'Voy a esperar',
   },
   nothingPaid: 'No se pagó nada.',

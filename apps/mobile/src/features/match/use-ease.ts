@@ -1,19 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
 import { watchForeground } from '../../state/foreground.ts';
-import { say, useTheme } from '../../ui/index.ts';
+import { say, useReader, useTheme } from '../../ui/index.ts';
 
 /** true = no ring: whoever has big buttons or listens to a screen reader plays with one touch, and nobody waits for it. */
 export function useSteady(): boolean {
   const { bigButtons } = useTheme();
-  const [listens, setListens] = useState(false);
-  useEffect(() => {
-    // a browser always says yes
-    if (Platform.OS === 'web') return;
-    void AccessibilityInfo.isScreenReaderEnabled().then(setListens);
-    const watching = AccessibilityInfo.addEventListener('screenReaderChanged', setListens);
-    return () => watching.remove();
-  }, []);
+  const listens = useReader();
   return bigButtons || listens;
 }
 
@@ -21,12 +13,6 @@ export function useSteady(): boolean {
 export function useAloud(text: string | null): void {
   const { readAloud, language } = useTheme();
   useEffect(() => (readAloud && text ? say({ text, language }) : undefined), [readAloud, text, language]);
-}
-
-/** Tells whoever listens to a screen reader, one after the other: on an iPhone the next one would cut the last one off. */
-export function tellListener(text: string): void {
-  if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
-  else AccessibilityInfo.announceForAccessibility(text);
 }
 
 /** false while the app is away. */

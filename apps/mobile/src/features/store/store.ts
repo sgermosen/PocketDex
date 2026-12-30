@@ -5,17 +5,21 @@ import type { StorePrice } from '../../contracts/services.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 import type { OnItsWay } from '../../state/payments.ts';
 
-type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'needless' | 'createdAt'> & {
-  /** Somebody still has to agree. For the server the order is over after an hour, but its price counts as long as here. */
-  waits?: boolean;
-};
+type Order = Pick<
+  OrderInfo,
+  'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'needless' | 'waits' | 'createdAt'
+>;
 
-/** Puts what this phone knows beside what the server knows: a payment in cash may take days, and a receipt may be on its way. */
+/**
+ * Puts what this phone knows beside what the server knows: a payment in cash may take days, and a receipt may be on its way.
+ * The server knows what waits on the phone of another grown-up. This phone knows its own also while nobody has heard of it yet.
+ */
 export const withNews = <O extends Order>(orders: readonly O[], onItsWay: Readonly<Record<string, OnItsWay>>): O[] =>
   orders.map((order) => {
+    if (order.status !== 'created' && order.status !== 'expired') return order;
     const news = onItsWay[order.id];
-    if (!news || (order.status !== 'created' && order.status !== 'expired')) return order;
-    return news === 'paid' ? { ...order, status: 'paid' } : { ...order, status: 'created', waits: true };
+    if (news === 'paid') return { ...order, status: 'paid' };
+    return news || order.waits ? { ...order, status: 'created', waits: true } : order;
   });
 
 /** The server counts an order that nobody has paid yet for so long. */
@@ -81,6 +85,15 @@ export const onItsWay = (offer: OfferDef, playerId: string, orders: readonly Ord
       one.forPlayerId === playerId &&
       ((one.status === 'paid' && !one.needless) || isWaiting(one, now)),
   );
+
+/** Paid, and not there yet. What only waits for cash is not paid, and beside one that has arrived it is no news. */
+export function isComing(offer: OfferDef, buyer: Buyer, orders: readonly Order[], now: number): boolean {
+  const bought = boughtBy(offer, buyer, orders, now);
+  return (
+    bought.some(({ status, needless }) => status === 'paid' && !needless) &&
+    !bought.some(({ status }) => status === 'granted')
+  );
+}
 
 /** How the money for something that was not needed comes back. Google does it by itself, Apple wants to be asked. */
 export const wayBack = (

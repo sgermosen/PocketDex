@@ -17,7 +17,7 @@ export interface Theme {
   grownUp: boolean;
   /** Language of the texts, for example 'es-MX'. */
   language: string;
-  /** Story lines are read out by themselves. */
+  /** Story lines are read out by themselves. Never while a screen reader is on: that one says them. */
   readAloud: boolean;
 }
 
