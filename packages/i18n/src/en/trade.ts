@@ -48,7 +48,7 @@ export const trade = {
   /** Before the nod. {mine} and {theirs} are species. */
   honest: {
     title: 'Do you both like\u00a0it?',
-    text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album stays.',
+    text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album\u00a0stays.',
     notYet: 'Not yet',
   },
   changed: 'Look, there is somebody else on the table now.',

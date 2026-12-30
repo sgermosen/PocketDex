@@ -96,8 +96,11 @@ For the last box: 3.4 to 3.6 of the release checklist hold for the app, the test
 - **As long as nobody is at the table, both phones show the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and
   *Add a child* and *Invite another grown-up* become two rows below them.
 - **Pages with little on them stand in the middle.** Only what grows while people look at it begins at the top: the code, and the window of the camera. On a tablet pictures, cards and letters are larger, because it lies on the table and not in a hand.
-- **On the smallest phones a button at the lower edge leads to the field for the letters** (`ReadCode.tsx`). Text and window of the camera fill the whole screen there, so nobody without a camera would know that it works by hand, too. Title and sentence
-  are one there, and the button goes as soon as the keyboard is open.
+- **The smallest phones have room for one way at a time** (`ReadCode.tsx`): the window of the camera with the button *Or type the letters* at the lower edge, or the field on a page of its own that stands between title and keyboard. "Back" leads from the
+  field to the camera. At first both stood on one long page there, and nobody without a camera would have known that it works by hand, too. Who has typed a wrong code comes back to the field and not to the camera.
+- **With large letters every phone is a small one** (`useRoomFor`): pictures give way to words, and what stands side by side stands below each other as soon as there is no room for two columns (`useCrowded`, now in `ui/index.ts` for everybody). `everybody.spec.ts`
+  sees only the first page of a screen, so *two people with weak eyes find each other* walks through all of them with letters of 2.0 on 320 x 568.
+- **A card for an answer never holds a single word on its last line**, and all cards of a page are lined up, with figures of the same width: a tired parent reads the pictures first, then the bold word, and nothing else.
 - **Whoever had to look for our letter is led back** (`way-back.ts`). The rooms of the grown-ups close after a minute in another app, and a letter takes longer than that: people came back to the globe, had done everything right, and nothing said how it goes on.
   Now a question comes to them, *Go on with the other phone?*, within half an hour and only when no page of the grown-ups is open.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.

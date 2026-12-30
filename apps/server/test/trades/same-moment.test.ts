@@ -14,6 +14,7 @@ import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import type { Shown } from './support.ts';
 import {
+  allow,
   answer,
   census,
   creaturesOf,
@@ -192,6 +193,25 @@ describe('the second nod', () => {
     expect(await whereAre(table, mia, tom)).toBe(nodding.status === 200 ? 'moved' : 'at home');
     await befriend(world, mia, tom);
   });
+});
+
+rounds('the second nod asks the grown-ups while one of them changes the rules', children, async (people, round) => {
+  const { ada, adasMum, ben, bensDad } = people;
+  const table = await shown(world, ada, ben);
+  await good(nod(ada, table.id, table.get));
+  const [nodding, ruling] = await atOnce(round, familyOf(ada), [
+    () => nod(ben, table.id, table.give),
+    () => adasMum.call('PUT /v1/family/players/:id/safety', { params: { id: ada.id }, body: { trading: 'family' } }),
+  ]);
+  expect([nodding.status, ruling.status]).toEqual([200, 200]);
+  if (nodding.body.status === 'waitingParent') {
+    // it was still allowed when they asked, and is not any more when the last one says yes
+    await good((await reply(table, ada, adasMum))());
+    await good((await reply(table, ben, bensDad))());
+  }
+  expect(await statusOf(table.id, ada, ben)).toBe('cancelled');
+  expect(await whereAre(table, ada, ben)).toBe('at home');
+  await allow(adasMum, ada, 'approved');
 });
 
 describe('the last yes', () => {

@@ -12,7 +12,7 @@ import type { GlassProps } from './Glass.tsx';
 import { LANDS_MS } from './Glass.tsx';
 import { HowFar } from './HowFar.tsx';
 import { MapCard } from './MapCard.tsx';
-import { useRoomFor } from './parts.tsx';
+import { OwnTag, useRoomFor } from './parts.tsx';
 import { isFarAway, isSameGlobe, ownEdge } from './placing.ts';
 import type { Place } from './put.ts';
 import type { StandingProps } from './Standing.tsx';
@@ -157,6 +157,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           onRest={setCenter}
           onRadius={setRadiusM}
         />
+        {own && largeLetters ? <OwnTag size={1.2}>{own.label}</OwnTag> : null}
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
         {own && hasRules && !put && (same || !low) ? (
           <Button

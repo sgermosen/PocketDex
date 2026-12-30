@@ -143,7 +143,13 @@ describe('the second letter to a parent', () => {
     world.clock.advance(DAY - HOUR);
     await remind();
     await world.settled();
-    expect(subjects(parent).slice(-2).sort()).toEqual(['You said yes for Brave Marmot', 'You said yes for Merry Kite']);
+    // each has a link of its own, and one does not end the other
+    const links = letters(parent)
+      .slice(-2)
+      .map((mail) => /#([\w-]{40,})/.exec(mail.text)![1]!);
+    const names = await Promise.all(links.map(async (token) => (await look(token)).body.nickname));
+    expect(subjects(parent).slice(-2)).toEqual(names.map((name) => `You said yes for ${name}`));
+    expect(names.sort()).toEqual(['Brave Marmot', 'Merry Kite']);
     const { players } = (await parent.ok('GET /v1/account/export')) as {
       players: Array<{ playerId: string; consents: Array<{ secondLetterAt: string | null }> }>;
     };

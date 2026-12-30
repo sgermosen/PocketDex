@@ -92,8 +92,8 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Seen from outside
-**Seen from outside** (2026-12-29-a, T-224, 06:35 UTC): the sheet for real phones needs one more line for the iPhone, near the top: *walk with the globe for a minute and look at the edge of the picture: is a piece of the sky, of the ground or of a wall black or missing?* The simulator of GitHub leaves out large triangles that reach far out of the picture (every other piece of the
-ground of the globe). A real graphics card should not, and nobody has seen it yet.
+**Seen from outside** (2026-12-29-a, T-224, 06:31 UTC): line V1 of the sheet covers it, only its explanation in "Where to look first" can say more now: the simulator leaves out large triangles that reach far out of the picture. In the sky it is one piece, on the ground of the globe every other one (a fan around the player). A real graphics card should cut them properly;
+if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces.
 
 ## Where it stands
 **30 December, 06:25 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.

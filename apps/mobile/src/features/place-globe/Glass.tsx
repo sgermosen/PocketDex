@@ -12,13 +12,17 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
-import { colours, Icon, mix, SPRING, useTheme, Words } from '../../ui/index.ts';
+import { colours, Icon, mix, SPRING, useTheme } from '../../ui/index.ts';
 import { Meadow } from './Meadow.tsx';
+import { OwnTag, useRoomFor } from './parts.tsx';
 import type { Size } from './placing.ts';
 import { glassOf } from './placing.ts';
 
 export interface GlassProps extends Size {
-  /** Where the globe ends already for a player with rules of its own: at this share of the way to the edge. The words stand beside that line. */
+  /**
+   * Where the globe ends already for a player with rules of its own: at this share of the way to the edge. The words stand at that line. Large
+   * letters would cover the glass, they stand below the map.
+   */
   own: { share: number; label: string } | null;
   /** 1 = a finger has the map. */
   held: SharedValue<number>;
@@ -41,6 +45,7 @@ export const LANDS_MS = LIFT_MS + 210;
 
 export function Glass({ width, height, own, held, stands, meadow }: GlassProps) {
   const { calm } = useTheme();
+  const { largeLetters } = useRoomFor();
   const r = glassOf(Math.min(width, height)) / 2;
   /** 0 = held over the map, 1 = it stands. */
   const there = useSharedValue(stands === 'already' ? 1 : 0);
@@ -194,16 +199,11 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
             <Circle cx={middle} cy={middle} r={r - RIM / 2} fill="url(#glass-light)" />
           </Svg>
         </Animated.View>
-        {own ? (
-          <View style={[styles.tag, { top: middle + r * own.share - (TAG * readable) / 2 }]}>
-            <Words
-              kind="label"
-              align="center"
-              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable, maxWidth: 1.5 * r }]}
-              testID="place-own"
-            >
+        {own && !largeLetters ? (
+          <View style={[styles.own, { top: middle + r * own.share - (TAG * readable) / 2 }]}>
+            <OwnTag size={readable} maxWidth={1.5 * r}>
               {large > 1 ? own.label : inTwoLines(own.label)}
-            </Words>
+            </OwnTag>
           </View>
         ) : null}
       </Animated.View>
@@ -245,13 +245,5 @@ const PIN = {
 const styles = StyleSheet.create({
   untouched: { pointerEvents: 'none' },
   layer: { position: 'absolute' },
-  tag: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  said: {
-    paddingHorizontal: 7,
-    borderWidth: 2,
-    borderColor: colours.honeyDeep,
-    borderRadius: 9,
-    backgroundColor: colours.paperLight,
-    overflow: 'hidden',
-  },
+  own: { position: 'absolute', left: 0, right: 0 },
 });
