@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -77,8 +77,15 @@ Decisions, each with its reason:
 - *The globe rocks, the table does not*: this is how one sees that somebody has touched it
 - *Smoke of cotton wool*, as in puppet films, instead of particles: it is soft on every phone and stands still for calm eyes
 - *Shadows only as wide as the glass*, and always switched on from `normal` upwards: the engine builds its shaders anew when a light with a shadow comes or goes
-- *Things in the streets give no answer from outside* (`Landmarks.tsx`): otherwise a tap on the glass opens a well that nobody can see
-- *As long as a model is on its way a tree of clay stands in its place*, in the colours of the globe: a guest without a network sees a small wood and not a gap
+- *Things and people in the streets give no answer from outside* (`Landmarks.tsx`, `Figure.tsx`, `Wild.tsx`): otherwise a tap on the glass opens a well that nobody can see, or the keeper answers instead of the glass
+- *As long as a model is on its way a tree or a round bush of clay stands in its place*, in the colours of the globe: a guest without a network sees a small garden and not a gap
+- *The glass answers a finger only when the globe is seen from outside* (`view: 'overview'`): in the middle of a walk the tap `home` means "Go home?", and that question may not come because somebody has patted the glass on the way in
+- *A finger rocks the globe directly* and does not go through the cue `shake`, because the cue shakes the camera too, and then it looks as if the room trembled. The answer to the finger: a wind chime, a soft tick in the hand, the light in all windows swells,
+  flakes whirl. In calm mode only the light swells
+- *The gate in the little world is the same door as the one in the streets* (`{ on: 'gate' }`): it opens the saga, also while the globe is asleep
+- *A crocheted mat between the globe and the table*, in the colours of the globe: a brown foot on a brown table cannot be told apart. The table is not glossy any more, because it mirrored a bright blue patch next to the globe
+- *Lamps of a room far behind, out of focus* (`RoomLights.tsx`): the camera looks down, so it never sees the sky, and behind the globe there was one flat colour
+- *The picture is composed for globe and foot together* (`overviewShot`): the foot is wider than the glass and reaches further down, so the middle lies a little lower than the ground of the little world
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)
 The eight little worlds are lovely, and one recognises each of them at once. Two things to look at before this is finished:

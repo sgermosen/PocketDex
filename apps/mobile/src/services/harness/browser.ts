@@ -113,19 +113,26 @@ export async function discard(name: string, keep: readonly string[] = []): Promi
 
 // ---------------------------------------------------------------- touch and reminders
 
+/** The diary has only what a hand would have felt. */
+let vibrates = true;
+const felt = (what: string): void => {
+  if (vibrates) write('haptics', what);
+};
 export const haptics: HapticsService = {
-  enable: () => undefined,
-  play: (kind) => write('haptics', kind),
+  enable(on) {
+    vibrates = on;
+  },
+  play: felt,
   heartbeat(onBeat) {
     const beat = (): void => {
-      write('haptics', 'heartbeat');
+      felt('heartbeat');
       onBeat?.();
     };
     beat();
     const timer = setInterval(beat, HEART_MS.beat);
     return () => {
       clearInterval(timer);
-      write('haptics', 'heartbeat.end');
+      felt('heartbeat.end');
     };
   },
 };
