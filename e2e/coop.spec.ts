@@ -550,7 +550,8 @@ const heard = (game: Game): Promise<ServerMessage[]> =>
 async function drum(game: Game, until: () => boolean): Promise<void> {
   const hand = await game.page.context().newCDPSession(game.page);
   const { width, height } = game.page.viewportSize()!;
-  for (let step = 0; !until(); step++) {
+  // it looks before every touch: on a slow machine the last page is there for seconds before whoever watches from outside says so
+  for (let step = 0; !until() && !(await over(game)); step++) {
     const [x, y] = [width * (0.1 + ((step * 0.37) % 0.8)), height * (0.8 + ((step * 0.23) % 0.15))];
     const touchPoints = [{ x, y, id: 0 }, ...(step % 4 === 3 ? [{ x: width - x, y: height * 0.5, id: 1 }] : [])];
     await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });

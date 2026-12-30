@@ -56,11 +56,25 @@ describe('the curtain before a window with a secret in it', () => {
       drawn = true;
     });
     await all(gone);
+    expect(told).toEqual([true, true]);
+    // the answer from before was about a window that Android may have made anew since then
+    expect(drawn).toBe(false);
+    await all(answers);
     expect(drawn).toBe(true);
-    expect(told).toEqual([true]);
     void again.end();
     await all(gone);
-    expect(told).toEqual([true, false]);
+    expect(told).toEqual([true, true, false]);
+  });
+
+  it('stays closed until the last of two pages has gone', async () => {
+    const one = secret.wish();
+    const two = secret.wish();
+    void one.end();
+    await all(gone);
+    expect(told).not.toContain(false);
+    void two.end();
+    await all(gone);
+    expect(told.at(-1)).toBe(false);
   });
 
   it('opens once when it is let go twice', async () => {

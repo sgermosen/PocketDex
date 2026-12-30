@@ -35,13 +35,17 @@ export class PretendServer {
   before: (route: RouteId, body: unknown) => void | Promise<void> = () => undefined;
   clock: () => number = () => Number.POSITIVE_INFINITY;
   /** Every signed answer has the time in it. */
-  tellTime: () => void = () => undefined;
+  tellTime: (written: number) => void = () => undefined;
+  /** Runs while an answer is on its way: a test can let the phone sleep. */
+  onTheWay: () => void = () => undefined;
   /** The work is done, but the phone never hears about it. */
   loseReplies = 0;
   readonly routes: Partial<Record<RouteId, (options: Options) => unknown>> = {};
   private readonly known = new Map<string, Outcome>();
   private readonly changes = createListeners<[boolean]>();
   private isOnline = true;
+  /** As in apps/server/src/services/guard.ts: the time never goes back, and nobody meets twenty Brumigos at once. */
+  private readonly guard = { at: 0, meets: BALANCE.trust.encounterBurst as number };
 
   constructor(id = 'player-1', now = Date.parse('2026-10-14T08:00:00Z')) {
     this.state = {
@@ -93,11 +97,13 @@ export class PretendServer {
     this.requests.push({ route, body });
     await this.before(route, body);
     const reply = this.work(route, { ...options, body });
+    const written = this.clock();
+    this.onTheWay();
     if (this.loseReplies > 0) {
       this.loseReplies--;
       throw new NetError('timeout', 'The server did not answer in time');
     }
-    if (route !== 'GET /v1/live') this.tellTime();
+    if (route !== 'GET /v1/live') this.tellTime(written);
     return reply === undefined ? undefined : JSON.parse(JSON.stringify(reply));
   }
 
@@ -116,6 +122,15 @@ export class PretendServer {
       default:
         throw new NetError('notFound', `No answer for ${route}`, 404);
     }
+  }
+
+  private believe(at: number): number {
+    const { guard } = this;
+    const now = Math.max(at, guard.at);
+    const { encounterBurst, encounterMs } = BALANCE.trust;
+    guard.meets = Math.min(encounterBurst, guard.meets + (now - guard.at) / encounterMs);
+    guard.at = now;
+    return now;
   }
 
   view(): PlayerResponse {
@@ -149,7 +164,13 @@ export class PretendServer {
       if (isSystemCommand(cmd)) error = 'forbidden';
       else if (at > this.clock() + BALANCE.trust.futureMs) error = 'invalid';
       else {
-        const result = execute(this.state, cmd, { now: at, tz, content, parent: this.parent });
+        const now = this.believe(at);
+        if (now !== at) replace = true;
+        const tooFast = cmd.type === 'purify.start' && this.guard.meets < 1;
+        if (cmd.type === 'purify.start' && !tooFast) this.guard.meets--;
+        const result = tooFast
+          ? ({ ok: false, error: 'notReady' } as const)
+          : execute(this.state, cmd, { now, tz, content, parent: this.parent });
         if (result.ok) this.state = result.state;
         else error = result.error;
       }

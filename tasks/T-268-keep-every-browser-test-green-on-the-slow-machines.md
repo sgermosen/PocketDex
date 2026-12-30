@@ -126,9 +126,18 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.
 | `album`, seven tests at 07:50 | Four times **the app**: since 06:22 the line between the arrows of the smallest phone is one line, and "Here is room for all your friends" and "368 Brumigos live in your album" were cut there. Three times the test: it made the name of a friend from its id, and Snoozle is called Dozibel now | Shorter words in both languages. The test reads names from the content |
 
-**The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9. Red:
+**The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9; part 6 was still playing at 10:18. Red:
 - `album.spec.ts:168` (part 1): *Page 4 of 5* never came. That is the fault that the second pair of eyes has repaired here since (`album-turning.test.ts`)
-- `account.spec.ts:63` (part 1): *What we store* never came. It was red once before; T-068 has it in its hands
+- `account.spec.ts:63` (part 1): *What we store* never came: a touch on "back" was lost on a slow phone. Repaired with T-068 since (every touch is one page now)
+- `everybody.spec.ts:276` (part 3): when a phone is unfolded, the list of the Cheer-Off jumps from 288 to 0. In the hands of T-104
+- `rest.spec.ts:47` (part 8): nothing hung, 270 seconds were just not enough. It takes pictures of the 3D globe in three sizes, and two other tests of that file end 6 and 12 seconds before their limit. **Every test has 120 seconds now instead of 90, so 360 on GitHub** (`e2e/playwright.config.ts`)
 - `less-motion.spec.ts:13` (part 5): *first-moments* never became 0. They end by the clock of the pictures (`FirstMoments.tsx`), and the test had already stopped it with `holdTime`. **Repaired by the lead at 09:57 UTC:** it waits for them before it stops the clock. The same trap waits for everybody who calls `holdTime` right after a page has come
 - `gifts.spec.ts:43` (part 5): 450 seconds were not enough, it stood at the picture in line 86. In the hands of T-062
 - `sizes.spec.ts:64`, part 1 of 4 (part 10): the friends in the garden were others, and the lantern in the attic swings. In the hands of T-274, which has the same dice for both phones since 09:30
+
+- `coop.spec.ts:337` (part 2): `stopTime` had also stopped the call to the server every 25 seconds. After 75 the server closed the line, and the new line said that there is no Cheer-Off. **Repaired** in `e2e/support/meet.ts`: what takes longer than 21 seconds is no beat
+- `coop.spec.ts:589` (part 2): the child of four drummed on when the last page had been there for seconds, touched *Done* and was gone. **Repaired:** the hand looks before every touch
+- `creature-people.spec.ts:58` (part 2): from outside, three taps took more than the second in which the button rests, so the second level was right. **Repaired:** this finger lives inside the page
+- `welcome.spec.ts:369` (part 12): in the hands of T-030, which knows why
+
+**Twelve parts are not enough any more.** Parts 2, 3, 8 and 11 were stopped after 54 minutes, and 39 tests were never played. Nine parts have 6.2 hours of tests in them. The longest files: `stage` 41 minutes, `everybody` 35, `room` 27, `bag` 19, `games` 18, `gifts` 18, `rest` 17, `garden` 17. The request for sixteen parts lies with T-089, which has `ci.yml`.

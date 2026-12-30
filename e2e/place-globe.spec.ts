@@ -511,6 +511,12 @@ test('with the largest letters on the smallest phone every page can be read and 
   await look('stands');
   await at(game, 'place-show').click();
   await look('code');
+  await game.picture('code-large', { languages: ['es'] });
+  await lookAway(game, true);
+  await lookAway(game, false);
+  await expect(at(game, 'place-again')).toBeVisible();
+  await look('covered');
+  await game.picture('covered-large', { languages: ['es'] });
   await game.do((g) => g.nav.back());
   await game.do((g) => g.nav.back());
 
@@ -592,7 +598,8 @@ test('a second phone reads the same globe from a code, and the code covers itsel
       });
   });
   await at(game, 'place-show').click();
-  await expect(game.text(/This code knows where your globe is\./)).toBeVisible();
+  const careful = game.text(/This code knows where your globe is\./);
+  await expect(careful).toBeVisible();
   const code = game.page.getByRole('img', { name: 'Code with the place of your globe' });
   await game.settled(300);
   await expect(code).toHaveCount(0);
@@ -611,13 +618,36 @@ test('a second phone reads the same globe from a code, and the code covers itsel
   await expect(code).toHaveCount(0);
   await expect.poll(() => curtain(game)).toEqual([true, false]);
   await game.picture('covered', { also: ['small'] });
+  const before = (await careful.boundingBox())!.y;
   await at(game, 'place-again').click();
   await expect(code).toBeVisible();
+  // covered or not, nothing around it has jumped
+  expect((await careful.boundingBox())!.y).toBeCloseTo(before, 0);
   expect(await curtain(game)).toEqual([true, false, true]);
-  // the page is closed with the code on it, and every other one can be photographed
+  // whoever opens the page and is gone in the same moment finds it covered
   await game.do((g) => g.nav.back());
   await expect(at(game, 'place-show')).toBeVisible();
   await expect.poll(() => curtain(game)).toEqual([true, false, true, false]);
+  await game.settled(500);
+  await at(game, 'place-show').evaluate((button) => {
+    const leave = (): void => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    (button as HTMLElement).click();
+    leave();
+  });
+  await lookAway(game, false);
+  await expect(at(game, 'place-again')).toBeVisible();
+  await expect(code).toHaveCount(0);
+  await at(game, 'place-again').click();
+  await expect(code).toBeVisible();
+  const told = await curtain(game);
+  expect(told.at(-1)).toBe(true);
+  // the page is closed with the code on it, and every other one can be photographed
+  await game.do((g) => g.nav.back());
+  await expect(at(game, 'place-show')).toBeVisible();
+  await expect.poll(() => curtain(game)).toEqual([...told, false]);
   const first = (await globeOf(game))!;
 
   const second = await anotherPhone({ age: 'kid' });

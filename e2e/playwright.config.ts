@@ -18,7 +18,8 @@ export default defineConfig({
   // try-*.spec.ts: a scratch test that somebody has sent to a machine of GitHub (npm run look). It is in git for a few minutes, and no check plays it
   testIgnore: ci && !process.env.LOOK ? '**/try-*' : [],
   outputDir: folders.results,
-  timeout: 90_000 * PATIENCE,
+  // pictures of one 3D scene in three sizes take four and a half minutes on a machine of GitHub
+  timeout: 120_000 * PATIENCE,
   expect: { timeout: 15_000 * PATIENCE },
   // the 3D engine draws without a graphics card and needs all processors for itself
   workers: 1,

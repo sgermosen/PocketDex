@@ -1,7 +1,9 @@
-import type { SyncRequest } from '@game/core';
-import { DEFAULT_LIVE } from '@game/core';
+import type { Command, QueuedCommand, SyncRequest } from '@game/core';
+import { DAY, DEFAULT_LIVE, HOUR, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
+import type { SavedGame } from '../src/state/game/saved.ts';
+import { GAME_KEY } from '../src/state/game/saved.ts';
 import { Phone } from './support/phone.ts';
 import { settled } from './support/time.ts';
 
@@ -171,6 +173,156 @@ describe('without network', () => {
     phone.server.before = () => undefined;
     await phone.time.pass(2_000);
     expect(phone.server.state.flags.onboarded).toBe(1);
+  });
+});
+
+describe('a walk without network', () => {
+  type From = Extract<Command, { type: 'purify.start' }>['from'];
+
+  /** A family on a sunny day, with Light for everybody. */
+  const outside = async (): Promise<Phone> => {
+    const phone = new Phone();
+    phone.server.change((state) => ({ ...state, light: { ...state.light, current: 1_000 } }));
+    await phone.signIn();
+    phone.run({ type: 'outing.start', together: true });
+    await phone.time.pass(5_000);
+    await phone.game.settle();
+    phone.server.online = false;
+    return phone;
+  };
+  const play = (phone: Phone, command: Command): void => {
+    phone.time.now += 4_000;
+    expect(phone.run(command), command.type).toMatchObject({ ok: true });
+  };
+  /** Somebody who waits on the map, as the globe finds them. */
+  const onTheMap = ({ player, store, clock }: Phone): From => {
+    const window = spawnWindow(clock.clock.now() + 4_000);
+    for (let slot = 0; ; slot++) {
+      if (player.claims[`s:${slot}:${window}`] || !wildAt(store.content, player, 0, slot, window, 0)) continue;
+      return { kind: 'wild', slot, window, ring: 0 };
+    }
+  };
+  const makeFriends = (phone: Phone, from: From): void => {
+    play(phone, { type: 'purify.start', from, mode: 'steps' });
+    play(phone, { type: 'purify.feeling', guess: phone.player.encounter!.feelings[0]! });
+    while (phone.player.encounter?.phase === 'soothe')
+      play(phone, { type: 'purify.round', charm: phone.player.encounter.charms[0]!, score: 1 });
+    if (phone.player.encounter) play(phone, { type: 'purify.seal', quality: 1 });
+  };
+  const friends = ({ creatures }: Phone['player']): string[] =>
+    Object.values(creatures).map((c) => `${c.uid} ${c.speciesId}`);
+  /** Walks until so many live here. Every second one waits on the map, the others come along. */
+  const meet = async (phone: Phone, count: number): Promise<void> => {
+    while (friends(phone.player).length < count) {
+      phone.time.now += 60_000;
+      phone.walk(70);
+      for (const { id } of phone.player.personal) makeFriends(phone, { kind: 'personal', id });
+      if (friends(phone.player).length < count) makeFriends(phone, onTheMap(phone));
+    }
+    expect(friends(phone.player)).toHaveLength(count);
+    await phone.game.settle();
+  };
+  const waiting = async (phone: Phone): Promise<QueuedCommand[]> => (await phone.local.get<SavedGame>(GAME_KEY))!.queue;
+  const comeHome = async (phone: Phone): Promise<void> => {
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(100);
+    expect(phone.store.sync).toBe('synced');
+    expect(phone.agrees).toBe(true);
+  };
+  /** Time of every command that has arrived. */
+  const arrived = (phone: Phone): Map<string, number> =>
+    new Map(phone.server.requests.flatMap((r) => ((r.body as SyncRequest)?.commands ?? []).map((c) => [c.id, c.at])));
+  /** Everybody is with the server, and every command has the time at which it was made. */
+  const expectAll = (phone: Phone, made: QueuedCommand[], count: number): void => {
+    expect(friends(phone.server.state)).toHaveLength(count);
+    expect(friends(phone.server.state)).toEqual(friends(phone.player));
+    const times = arrived(phone);
+    expect(made.map((c) => times.get(c.id))).toEqual(made.map((c) => c.at));
+  };
+
+  /** The tablet lies in a drawer until its battery is empty. When it wakes up, its clock has lost three days. */
+  const emptyBattery = async (phone: Phone): Promise<void> => {
+    await phone.game.settle();
+    phone.time.now += DAY + 2 * HOUR;
+    phone.ahead = -3 * DAY;
+    await phone.restart();
+    if (!phone.player.outing) phone.run({ type: 'outing.start', together: true });
+  };
+
+  it('brings all friends home when the clock was right', async () => {
+    const phone = await outside();
+    await meet(phone, 15);
+    const made = await waiting(phone);
+    await comeHome(phone);
+    expectAll(phone, made, 15);
+  });
+
+  it.each(['the server', 'the phone itself', 'nobody'])(
+    'brings fifteen friends home after an empty battery, when %s puts the clock right',
+    async (who) => {
+      const phone = await outside();
+      await emptyBattery(phone);
+      await meet(phone, 8);
+      // closed on the way home and opened again
+      await phone.restart();
+      await meet(phone, 15);
+      const made = await waiting(phone);
+      if (who === 'the phone itself') phone.ahead = 0;
+      if (who === 'nobody') phone.server.tellTime = () => undefined;
+      await comeHome(phone);
+      expectAll(phone, made, 15);
+      if (who !== 'nobody') expect(phone.clock.clock.now()).toBe(phone.time.now);
+      // and the next walk is one of today
+      phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+      await phone.time.pass(5_000);
+      expect(phone.agrees).toBe(true);
+      if (who !== 'nobody') expect(phone.server.state.day.dayKey).toBe('2026-10-15');
+    },
+  );
+
+  it('leaves alone what was played before the battery was empty', async () => {
+    const phone = await outside();
+    await meet(phone, 7);
+    const before = await waiting(phone);
+    await emptyBattery(phone);
+    await meet(phone, 15);
+    const made = await waiting(phone);
+    expect(made.slice(0, before.length)).toEqual(before);
+    await comeHome(phone);
+    expectAll(phone, made, 15);
+  });
+
+  it('moves nothing when the phone has slept for half an hour between question and answer', async () => {
+    const phone = await outside();
+    await emptyBattery(phone);
+    await meet(phone, 15);
+    const made = await waiting(phone);
+    // the answer was written before the phone fell asleep, so it seems to say that the clock is half an hour ahead
+    phone.server.onTheWay = () => {
+      phone.time.now += 30 * MINUTE;
+      phone.server.onTheWay = () => undefined;
+    };
+    await comeHome(phone);
+    expectAll(phone, made, 15);
+    // the next answer takes that back
+    expect(phone.clock.clock.now()).toBe(phone.time.now);
+  });
+
+  it('moves nothing when somebody has put a clock right that the phone knew to be wrong', async () => {
+    const phone = await outside();
+    phone.server.online = true;
+    phone.ahead = 3 * HOUR;
+    phone.game.sendSoon(0);
+    await phone.time.pass(10);
+    phone.server.online = false;
+    await meet(phone, 7);
+    phone.ahead = 0;
+    await phone.restart();
+    await meet(phone, 15);
+    const made = await waiting(phone);
+    await comeHome(phone);
+    expectAll(phone, made, 15);
   });
 });
 

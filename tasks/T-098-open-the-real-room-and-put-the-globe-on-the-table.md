@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 06:59
 by: 2026-12-30-a
 needs: [T-097, T-031, T-046]
-files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
+files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/stage/picture.native.ts, apps/mobile/src/services/phone/leftovers.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room && npm run e2e -- room
 parts: [room/tabletop]
 ---
@@ -85,5 +85,12 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - **Photo:** `features/photo/PhotoScreen.tsx`. On phones the picture of the room comes from the engine, `stage/picture.native.ts` and `pickUp` in `services/phone/files.ts`
 - **Tests:** the last five in `e2e/room.spec.ts` (all 19 of it, and `encounter` and `photo`, green on GitHub), `test/stage/room.test.ts`
 
-**Missing:** the whole `npm run check`, and somebody else who plays it. **Only a real phone can prove (T-005):** `takeScreenshot` with the camera in it, without a file left behind and without the mark that the engine can print on pictures (`RVStudioWatermarkState`), whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet.
-**Look first at:** the snow. The browser on a machine without a graphics card shows ten flakes at once, because the engine lets out one portion in each picture; a phone shows about a hundred. If that is too much, change the counts in `SNOW`.
+**Looked at by 2026-12-30-a** (a second agent, who did not build it). Repaired, each with a test:
+- **A photo of the own room could stay on the phone for ever** when the app died before the file of the engine was picked up. `services/phone/leftovers.ts` now empties both places after every start (looked up in the engine 3.6.0). An engine that never answers no longer locks the shutter (`stage/picture.native.ts`, `test/stage/room-picture.test.ts`)
+- **No picture of the streets:** `snapshot()` is null for the globe on the screen too, not only on the table (`stage/hooks.ts`, `test/stage/snapshot.test.ts`). When the camera closes in the middle of a photo, the picture waits for the curtain
+- **Table:** the phone stays bright while everybody bends over it, *Close the camera* takes the place of the shelf, who has no table is led back to the globe (`ar.sign.noTable`), and the light at the own place can be seen by day
+- **Meeting:** two Wicks talked at the same time after the floor was found. Now the beat waits, five seconds at most
+- **Photo on 320 x 568:** the two tiles cut the friends in half. There one round button in the upper corner does the same
+
+**Only a real phone can prove (T-005):** the camera in the picture, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet, how the snow looks with all its flakes (the browser shows ten at once, by calculation a phone shows about a hundred: `SNOW` in `recipes.ts`).
+Looked up, so no question any more: `takeScreenshot(name, false)` asks for no permission, and the engine prints its mark only for scenes of its own cloud.

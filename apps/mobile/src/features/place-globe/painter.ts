@@ -13,7 +13,7 @@ import { readLetters } from './letters.ts';
 import type { Mark, MarkKind } from './marks.ts';
 import { APART, MARK_R, MARKS, withRoom } from './marks.ts';
 import { mayFit, WORD, wordsWithRoom } from './names.ts';
-import type { Frame } from './placing.ts';
+import type { Frame, Size } from './placing.ts';
 
 /** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
 export const GROUND = '#f3e4c5';
@@ -118,13 +118,17 @@ export function createPainter() {
     signs: readonly Mark[],
     { face, advance }: Letters,
     size: number,
+    { width, height }: Size,
   ): Generator<void> {
     const font = Skia.Font(face, size);
     font.setSubpixel(true);
     font.setHinting(FontHinting.None);
     const [rim, ink] = [line(colours.paper, 3 * (size / WORD.size)), fill(colours.inkSoft)];
     try {
-      const words = wordsWithRoom(names, signs, size, advance);
+      // a word beyond the edge has kept its place free from the others, so that they stay where they are when somebody pushes the map
+      const words = wordsWithRoom(names, signs, size, advance).filter(
+        ({ x, y, long }) => x > -long && y > -long && x < width + long && y < height + long,
+      );
       yield;
       for (const [i, { t, x, y, a, long }] of words.entries()) {
         canvas.save();
@@ -232,7 +236,7 @@ export function createPainter() {
       for (const name of inPoints(seen, at, BEYOND)) names.push({ ...name, l: name.l * scale });
       yield;
     }
-    yield* drawNames(canvas, names, signs, letters, size);
+    yield* drawNames(canvas, names, signs, letters, size, sheet);
   }
 
   let newest = 0;

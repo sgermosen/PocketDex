@@ -154,13 +154,20 @@ export function createGame(deps: GameDeps): Game {
       next = queue.add({ id: deps.id(), at: now, tz, cmd }, player, next, content);
       sender.within(quiet ? SOON.sendWalk : SOON.send);
     }
+    keepTime(next);
     store.setState({ player: next, sync: syncState() });
     saver.within(quiet ? SOON.saveWalk : SOON.save);
     if (result.events.length) events.emit(result.events, next);
     return { ok: true, state: next, events: result.events };
   }
 
+  /** The server never lets the time of a player go back. A guest plays by the clock of the phone, whatever happens to it. */
+  function keepTime(player: PlayerState): void {
+    deps.notBefore?.(owner === GUEST ? 0 : player.updatedAt);
+  }
+
   function begin(player: PlayerState): void {
+    keepTime(player);
     store.setState({ phase: 'playing', player, sync: syncState() });
     run({ type: 'tick', activeMs: 0 });
   }

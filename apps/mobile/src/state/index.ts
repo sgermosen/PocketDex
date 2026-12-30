@@ -40,6 +40,7 @@ const game = createGame({
   net,
   now: () => services.clock.now(),
   tz: () => services.clock.tz(),
+  notBefore: (time) => backstage.notBefore(time),
   id: () => toBase64Url(backstage.random(12)),
   session: () => vault.current(),
   confirmed: () => vault.current()?.role === 'adult' && session.store.getState().emailVerified,
