@@ -1,4 +1,4 @@
-/** The real room, before the screens have their doors: one friend in the Mist, or three for a photo. 'room/photo' begins with the three. */
+/** The real room by itself: one friend in the Mist, three for a photo ('room/photo'), or the globe on the table ('room/tabletop'). */
 import type { ElementId } from '@game/core';
 import { useState } from 'react';
 import type { ArMode, StageCreature, StageScene } from '../../../contracts/stage.ts';
@@ -21,74 +21,81 @@ export function Room({ first }: { first?: string | undefined }) {
   const [charm, setCharm] = useState(0);
   const [many, setMany] = useState(3);
   const ribbon = CHARMS[charm];
+  const tabletop = first === 'tabletop';
 
-  const scene: StageScene = photo
-    ? { kind: 'showcase', subject: { creature: guest } }
-    : { kind: 'encounter', creature: guest, mist, realm: 'cozy-hollow', ...(ribbon ? { charm: ribbon } : {}) };
-  const mode: ArMode = photo
-    ? { mode: 'photo', creatures: guests.slice(0, many) }
-    : { mode: 'encounter', creature: guest, mist, ...(ribbon ? { charm: ribbon } : {}) };
+  const scene: StageScene = tabletop
+    ? { kind: 'globe', view: 'overview' }
+    : photo
+      ? { kind: 'showcase', subject: { creature: guest } }
+      : { kind: 'encounter', creature: guest, mist, realm: 'cozy-hollow', ...(ribbon ? { charm: ribbon } : {}) };
+  const mode: ArMode = tabletop
+    ? { mode: 'tabletop' }
+    : photo
+      ? { mode: 'photo', creatures: guests.slice(0, many) }
+      : { mode: 'encounter', creature: guest, mist, ...(ribbon ? { charm: ribbon } : {}) };
   const room = useRealRoom(mode);
 
   return (
     <OnStage
       testID="room"
       scene={scene}
-      title={photo ? 'Three friends' : friends[2]!.name}
+      title={tabletop ? 'Our globe' : photo ? 'Three friends' : friends[2]!.name}
       icon="room"
       onBack={nav.back}
       under={<RoomSigns room={room} />}
       side={
-        <>
-          <IconButton
-            icon="friends"
-            label="Encounter or photo"
-            held={photo}
-            onPress={() => setPhoto(!photo)}
-            testID="room-photo"
-          />
-          {photo ? (
+        tabletop ? null : (
+          <>
             <IconButton
-              icon="team"
-              label="One more or fewer"
-              onPress={() => setMany((many % 3) + 1)}
-              testID="room-many"
+              icon="friends"
+              label="Encounter or photo"
+              held={photo}
+              onPress={() => setPhoto(!photo)}
+              testID="room-photo"
             />
-          ) : (
-            <>
+            {photo ? (
               <IconButton
-                icon="mist"
-                label="Less Mist"
-                onPress={() => setMist(mist <= 0 ? 1 : Math.max(0, Math.round((mist - 0.25) * 100) / 100))}
-                testID="room-mist"
+                icon="team"
+                label="One more or fewer"
+                onPress={() => setMany((many % 3) + 1)}
+                testID="room-many"
               />
-              <IconButton
-                icon="ribbon-heart"
-                label="Another ribbon"
-                onPress={() => setCharm((charm + 1) % CHARMS.length)}
-                testID="room-charm"
-              />
-            </>
-          )}
-          <IconButton
-            icon="spark"
-            label="A trick"
-            onPress={() => stage.cue({ cue: 'trick', key: guest.key, trick: 'spin' })}
-            testID="room-trick"
-          />
-          <IconButton
-            icon="medal"
-            label="Confetti"
-            onPress={() => stage.cue({ cue: 'confetti' })}
-            testID="room-confetti"
-          />
-        </>
+            ) : (
+              <>
+                <IconButton
+                  icon="mist"
+                  label="Less Mist"
+                  onPress={() => setMist(mist <= 0 ? 1 : Math.max(0, Math.round((mist - 0.25) * 100) / 100))}
+                  testID="room-mist"
+                />
+                <IconButton
+                  icon="ribbon-heart"
+                  label="Another ribbon"
+                  onPress={() => setCharm((charm + 1) % CHARMS.length)}
+                  testID="room-charm"
+                />
+              </>
+            )}
+            <IconButton
+              icon="spark"
+              label="A trick"
+              onPress={() => stage.cue({ cue: 'trick', key: guest.key, trick: 'spin' })}
+              testID="room-trick"
+            />
+            <IconButton
+              icon="medal"
+              label="Confetti"
+              onPress={() => stage.cue({ cue: 'confetti' })}
+              testID="room-confetti"
+            />
+          </>
+        )
       }
       footer={
         room.open ? null : room.can ? (
           <Button
-            label={photo ? t('ar.button.room') : t('ar.button.enter')}
-            icon="room"
+            label={t(tabletop ? 'ar.button.table' : photo ? 'ar.button.room' : 'ar.button.enter')}
+            icon={tabletop ? 'table' : 'room'}
             size="big"
             wide
             onPress={() => void room.enter()}

@@ -11,6 +11,7 @@ import { createDevice } from './phone/device.ts';
 import { discard, packFiles, temporary } from './phone/files.ts';
 import { haptics } from './phone/haptics.ts';
 import { createIntegrity } from './phone/integrity.ts';
+import { keepSwept } from './phone/leftovers.ts';
 import { local } from './phone/local.ts';
 import { location } from './phone/location.ts';
 import { notifications } from './phone/notifications.ts';
@@ -46,6 +47,7 @@ function store(): Services['store'] {
 
 export function createServices(): { services: Services; backstage: Backstage } {
   const phone = { now: () => Date.now(), tz: () => -new Date().getTimezoneOffset() };
+  keepSwept();
   return assemble({
     ...createClock(phone, local, secure),
     location,

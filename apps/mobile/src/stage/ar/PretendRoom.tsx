@@ -26,10 +26,12 @@ const PLANES = {
   table: found('table', TABLE.middle, TABLE.long, TABLE.wide),
 };
 /** Down at the rug, as Wick asks for it. For a picture of three one steps back, and holds the phone a little higher. */
-const LOOKS: Record<'encounter' | 'photo' | 'tabletop', { from: V3; to: V3 }> = {
+const LOOKS: Record<'encounter' | 'photo' | 'tabletop' | 'carpet', { from: V3; to: V3 }> = {
   encounter: { from: [0, 0, 0], to: [0, -0.72, -1.3] },
   photo: { from: [0, 0, 0.35], to: [0, -0.62, -1.6] },
-  tabletop: { from: [0, 0, 0], to: TABLE.middle },
+  tabletop: { from: [-0.75, 0.12, -1.35], to: [TABLE.middle[0], TABLE.middle[1] + 0.1, TABLE.middle[2] + 0.05] },
+  // somebody has knelt down
+  carpet: { from: [0.15, -0.2, -0.85], to: [0.15, FLOOR + 0.1, -1.85] },
 };
 
 interface Controls {
@@ -46,7 +48,10 @@ export function usePretendCamera(): object {
       webRendererOptions: { assetBaseUrl: '/viro/' },
       virtualCamera: {
         planes: [...(floor ? [PLANES.floor] : []), ...(table ? [PLANES.table] : [])],
-        onReady: ({ lookFrom }: Controls) => lookFrom(LOOKS[mode].from, LOOKS[mode].to),
+        onReady: ({ lookFrom }: Controls) => {
+          const { from, to } = LOOKS[mode === 'tabletop' && !table ? 'carpet' : mode];
+          lookFrom(from, to);
+        },
       },
     }),
     [floor, table, mode],

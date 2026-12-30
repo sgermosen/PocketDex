@@ -7,14 +7,14 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import type { StageTap } from '../../contracts/stage.ts';
 import { SunsetWash } from '../../fx/index.ts';
-import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
+import { nav, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage, useStageApi } from '../../stage/index.ts';
+import { OnStage, RoomSigns, useRealRoom, useStageApi } from '../../stage/index.ts';
 import { useGame, useSession, useWorld } from '../../state/index.ts';
 import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { aroundOf, focusOf, wander } from './around.ts';
-import { Asleep, Sunset } from './Edges.tsx';
+import { Asleep, Sunset, useWhyNot } from './Edges.tsx';
 import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
@@ -44,6 +44,17 @@ export function GlobeScreen() {
   const { outing } = player;
 
   const moment = momentOf(outing);
+  // the kitchen table is at home: only before a walk, and not when it is time to sleep
+  const maySetOut = useWhyNot() === null;
+  const table = useRealRoom(moment === 'asleep' && maySetOut ? { mode: 'tabletop' } : null);
+  useLeaveGuard(
+    table.open
+      ? () => {
+          table.leave();
+          return false;
+        }
+      : null,
+  );
   const { mode, modes, choose } = useWay();
   useSensors(outing !== null, mode);
   // while they walk nobody touches the phone, and in the dark some phones stop counting steps
@@ -150,7 +161,8 @@ export function GlobeScreen() {
 
   let panel: React.ReactNode = null;
   let footer: React.ReactNode = null;
-  if (moment === 'asleep') footer = <Asleep />;
+  if (table.open) footer = <RoomSigns room={table} />;
+  else if (moment === 'asleep') footer = <Asleep />;
   else if (trouble === 'tooFast') footer = <TooFast />;
   else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} />;
   else if (said && 'found' in said) panel = <Found grants={said.found} />;
@@ -233,7 +245,7 @@ export function GlobeScreen() {
           ...(creature?.reach && moment === 'walking' ? { lookAt: creature.item.key } : {}),
         }}
         under={
-          outing ? (
+          table.open ? null : outing ? (
             <>
               <OutingRibbon outing={outing} live={mode === 'gps' && sensors === 'ok'} onHome={goHome} />
               {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
@@ -256,7 +268,11 @@ export function GlobeScreen() {
             <TroubleNote trouble="thread" mode={mode} onPress={() => nav.reset('family')} />
           ) : null
         }
-        side={trouble === 'tooFast' ? null : <Side moment={moment} way={WAY_ICONS[mode]} />}
+        side={
+          trouble === 'tooFast' || table.open ? null : (
+            <Side moment={moment} way={WAY_ICONS[mode]} onTable={table.can ? () => void table.enter() : undefined} />
+          )
+        }
         panel={panel}
         footer={footer}
         instead={

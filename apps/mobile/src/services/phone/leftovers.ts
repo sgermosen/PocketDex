@@ -12,6 +12,8 @@ const COPY = Platform.OS === 'ios' ? /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}
 const SPARE_MS = 60_000;
 /** Somebody who walks with the screen on makes about 20 MB in this time. */
 const EVERY_MS = 10 * 60_000;
+/** The first screen comes first. */
+const START_MS = 10_000;
 
 /** iPhones have a folder of their own for temporary files. Expo has no name for it, but it lies beside the cache. */
 const copies = (): Directory =>
@@ -31,7 +33,7 @@ function sweep(): void {
 
 /** Sweeps now, for what a crash has left, then every few minutes and whenever the app leaves the front. */
 export function keepSwept(): void {
-  setTimeout(sweep, SPARE_MS / 6);
+  setTimeout(sweep, START_MS);
   setInterval(sweep, EVERY_MS);
   AppState.addEventListener('change', (state) => {
     // everybody else who hears of it has begun to save by then

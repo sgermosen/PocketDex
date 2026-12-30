@@ -41,6 +41,7 @@ import { useQuality } from '../use-quality.ts';
 import type { Spot } from './floor.ts';
 import { arcOf, fromPlace } from './floor.ts';
 import { room, roomStore } from './room.ts';
+import { TableGlobe, TableMap } from './TableGlobe.tsx';
 
 /** Tests have no camera: a painted room stands around the friends. Phones do not contain it. */
 const Pretend =
@@ -71,6 +72,7 @@ const senses: Pick<SceneProps, 'onTrackingUpdated' | 'onAmbientLightUpdate'> = P
 export function RoomScene() {
   const spot = useStore(roomStore, (view) => view.spot);
   const awake = useStore(roomStore, (view) => view.awake);
+  const tabletop = useStore(roomStore, (view) => view.mode?.mode === 'tabletop');
 
   useEffect(() => {
     if (!awake) return director.loading(true, 'camera');
@@ -87,7 +89,8 @@ export function RoomScene() {
   return (
     <ViroARScene anchorDetectionTypes={['planesHorizontal']} {...eyes} {...floors} {...senses}>
       <ViroGameLoop onUpdate={tick} />
-      <Light at={spot?.position ?? null} yaw={spot?.yaw ?? 0} />
+      <Light at={spot?.position ?? null} yaw={spot?.yaw ?? 0} width={tabletop ? TABLE_WIDTH : SHADOW_WIDTH} />
+      {tabletop ? <TableMap /> : null}
       {Pretend ? <Pretend /> : null}
       {spot ? (
         // a direct child of the scene: the engine ties it to the real floor
@@ -102,10 +105,12 @@ export function RoomScene() {
 
 /** Metres around the place in which shadows are sharp. */
 const SHADOW_WIDTH = 3.2;
+/** Around the globe on the table: its houses are as small as crumbs, and so are their shadows. */
+const TABLE_WIDTH = 0.8;
 /** The sun of the window: as bright as the phone says, but never so dark that a face is lost, and never so bright that it burns. */
 const sunOf = (measured: number): number => clamp(measured / 1000, 0.35, 1.3);
 
-function Light({ at, yaw }: { at: V3 | null; yaw: number }) {
+function Light({ at, yaw, width }: { at: V3 | null; yaw: number; width: number }) {
   const quality = useQuality();
   const measured = useStore(roomStore, (view) => view.light);
   const [level, setLevel] = useState<RoomLight>(() => roomLightOf(measured, 'normal'));
@@ -137,7 +142,7 @@ function Light({ at, yaw }: { at: V3 | null; yaw: number }) {
   const [x, y, z] = key.from;
   const from: V3 = [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
   const [px, py, pz] = at ?? [0, 0, 0];
-  const far = SHADOW_WIDTH * 1.6;
+  const far = width * 1.6;
   return (
     <>
       {environment ? <ViroLightingEnvironment source={environment as { uri: string }} /> : null}
@@ -149,11 +154,11 @@ function Light({ at, yaw }: { at: V3 | null; yaw: number }) {
         castsShadow={quality.shadowMap > 0}
         shadowMapSize={Math.max(512, quality.shadowMap)}
         shadowOpacity={key.shadow}
-        shadowOrthographicSize={SHADOW_WIDTH}
+        shadowOrthographicSize={width}
         shadowOrthographicPosition={[px + from[0] * far, py + from[1] * far, pz + from[2] * far]}
         shadowNearZ={far * 0.2}
         shadowFarZ={far * 2.4}
-        shadowBias={0.004}
+        shadowBias={0.00125 * width}
       />
     </>
   );
@@ -162,6 +167,8 @@ function Light({ at, yaw }: { at: V3 | null; yaw: number }) {
 /** Metres. Behind a small carpet there is a wall, so nobody goes further than this from the first place, and nobody runs into the phone. */
 const REACH = 1.4;
 const KEEP_OFF = 0.7;
+/** Everything of the floor that can be called to, and that takes a shadow. */
+const FLOOR_WIDTH = 5;
 
 /** Everybody who was asked into the room. Their +z looks at the phone. */
 function Place({ spot }: { spot: Spot }) {
@@ -180,6 +187,8 @@ function Place({ spot }: { spot: Spot }) {
     },
     [spot],
   );
+  const tabletop = mode?.mode === 'tabletop';
+  const floor = tabletop ? TABLE_WIDTH : FLOOR_WIDTH;
   const away = Math.hypot(...(Object.values(fromPlace(spot, cameraNow.position)) as [number, number]));
   const [distance] = useState(() => clamp(away, 1.2, 3));
 
@@ -190,11 +199,11 @@ function Place({ spot }: { spot: Spot }) {
         materials={[engineName('shade')]}
         position={[0, 0.003, 0]}
         rotation={[-90, 0, 0]}
-        width={5}
-        height={5}
+        width={floor}
+        height={floor}
         lightReceivingBitMask={SUN}
         shadowCastingBitMask={0}
-        onClick={(position) => comeHere(position as V3)}
+        {...(tabletop ? { ignoreEventHandling: true } : { onClick: (at) => comeHere(at as V3) })}
       />
       {mode ? <Guests mode={mode} middle={middle} floor={spot.position[1]} distance={distance} /> : null}
     </>
@@ -207,8 +216,8 @@ function Guests({ mode, ...where }: { mode: ArMode; middle: Pose2; floor: number
       return <Encounter key={mode.creature.key} mode={mode} {...where} />;
     case 'photo':
       return <Group creatures={mode.creatures} {...where} />;
-    default:
-      return null;
+    case 'tabletop':
+      return <TableGlobe />;
   }
 }
 
