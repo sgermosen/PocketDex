@@ -169,7 +169,8 @@ export function HandshakeScreen() {
         : askWeather
           ? t('outing.handshake.weather')
           : null;
-  const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
+  // large letters on a low screen: the places are still larger than any button, and Wick's first line stays above the hearts
+  const roomy = crowded && height < 620 ? 0.62 : Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
   const reach = (thumb: Thumb): number =>
     awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
   const pads: Thumb[] = leftHanded ? ['small', 'big'] : ['big', 'small'];

@@ -301,7 +301,7 @@ export function GlobeScreen() {
         }}
         under={
           // the metres are told again at the campfire, the words about the sun are not
-          table.open || (tight && eclipse) ? null : outing ? (
+          table.open || (tight && eclipse && moment === 'sunset') ? null : outing ? (
             <>
               <OutingRibbon
                 outing={outing}

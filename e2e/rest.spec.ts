@@ -33,6 +33,17 @@ const aboveTheShelf = async (game: Game, button: string): Promise<void> => {
   expect(lower.y + lower.height, `${button} above the shelf`).toBeLessThanOrEqual(shelf.y);
 };
 
+/** What protects an eye stands there whole: nobody has to find out that a finger can pull it. */
+const readToTheEnd = async (game: Game, words: RegExp): Promise<void> => {
+  await game.settled();
+  const hidden = await game.text(words).evaluate((line) => {
+    let window = line.parentElement;
+    while (window && !/auto|scroll/.test(getComputedStyle(window).overflowY)) window = window.parentElement;
+    return window ? line.getBoundingClientRect().bottom - window.getBoundingClientRect().bottom : 0;
+  });
+  expect(hidden, 'points of the sentence below the edge').toBeLessThanOrEqual(2);
+};
+
 test('on the day of an eclipse no walk begins, everything else is open, and in the afternoon the globe wakes up', async ({
   game,
 }) => {
@@ -231,7 +242,9 @@ test('the largest letters, big buttons and calm pictures on the smallest phone: 
   await game.open({ age: 'adult', at: IN_THE_MIDDLE, size: 'small', letters: 2 });
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
   await expect(game.text(ECLIPSE)).toBeVisible();
-  await aboveTheShelf(game, 'to-garden');
+  // the garden stands on the shelf: the words need the room of its large button
+  await expect(game.page.getByTestId('to-garden')).toHaveCount(0);
+  await readToTheEnd(game, ECLIPSE);
   await game.picture('large-eclipse');
   await game.do((g) => g.nav.push('handshake'));
   await game.at('handshake');
@@ -283,6 +296,7 @@ test('the largest letters, big buttons and calm pictures on the smallest phone: 
   });
   await expect(game.text(ECLIPSE)).toBeVisible();
   await aboveTheShelf(game, 'sunset-campfire');
+  await readToTheEnd(game, ECLIPSE);
   await game.picture('large-eclipse-on-the-way');
 });
 
