@@ -1,5 +1,5 @@
 /** Pages that wait and pages with nothing on them yet. */
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { ButtonProps } from '../controls/Button.tsx';
 import { Button } from '../controls/Button.tsx';
 import { ProgressRibbon } from '../game/ProgressRibbon.tsx';
@@ -12,6 +12,7 @@ import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { ROUND, SPACE } from '../theme/tokens.ts';
+import { useFreeWindow } from './free-window.ts';
 
 export interface LoadingProps {
   /** Default: "One moment...". */
@@ -61,8 +62,10 @@ export interface EmptyStateProps {
 /** Nothing here yet: says why, kindly, and what to do. */
 export function EmptyState({ icon = 'spark', picture, large = false, title, text, action }: EmptyStateProps) {
   const { realm } = useTheme();
-  const { width, height } = useWindowDimensions();
-  const size = !large ? 132 : height < 640 ? 108 : width > 700 ? 232 : 176;
+  const { width, height, fontScale } = useFreeWindow();
+  // with large letters every phone is a small one
+  const low = height < 640 * Math.min(1.5, Math.max(1, fontScale));
+  const size = !large ? 132 : low ? 108 : width > 700 ? 232 : 176;
   return (
     <View style={styles.middle}>
       {picture ?? (

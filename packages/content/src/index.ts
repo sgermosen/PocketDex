@@ -10,8 +10,7 @@ import { offers } from './offers.ts';
 import { quests } from './quests.ts';
 import { realmModules } from './realms/index.ts';
 import { seedPools } from './seed-pools.ts';
-import { es } from './es/index.ts';
-import type { ContentTranslation } from './translate.ts';
+import { translations } from './languages.ts';
 import { translateContent } from './translate.ts';
 
 /** Puts globes and festivals together with the shared data. */
@@ -35,9 +34,6 @@ export const rawContent: RawContent = assemble(realmModules, festivalModules);
 /** Shipped content without live changes. */
 export const content: GameContent = createContent(rawContent);
 
-/** Texts in other languages. English is part of the data itself. */
-export const translations: Record<string, ContentTranslation> = { es };
-
 const translated = new Map<string, RawContent>([['en', rawContent]]);
 /** The authored data with the texts of a language (two letters). Unknown languages get English. */
 export function rawContentIn(language: string): RawContent {
@@ -53,8 +49,24 @@ export function rawContentIn(language: string): RawContent {
 /** Shipped content with the changes made in the admin console, in the language of the player. */
 export const contentWith = (live: LiveConfig, language = 'en'): GameContent => createContent(rawContentIn(language), live);
 
+export { translations } from './languages.ts';
 export { goneIds, idsOf } from './released.ts';
 export type { Ids } from './released.ts';
+export type { LiveCheck } from './live-check.ts';
+export {
+  ANNOUNCEMENT_LIMITS,
+  BONUS_LIMITS,
+  checkLive,
+  contentWithDraft,
+  festivalsOf,
+  isDay,
+  isMonthDay,
+  MULTIPLIER_LIMITS,
+  MULTIPLIER_NAMES,
+  newProblems,
+  offersOf,
+  windowProblem,
+} from './live-check.ts';
 export { validateContent } from './validate.ts';
 export type { ContentProblem } from './validate.ts';
 export type { FestivalModule } from './festivals/index.ts';

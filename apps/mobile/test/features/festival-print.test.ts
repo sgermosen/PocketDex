@@ -211,6 +211,12 @@ describe('the lines of a poster', () => {
       'se derrite igual. ¿Y\u00a0dónde? Por\u00a0allá, y\u00a0a\u00a0nadie le\u00a0importa',
     );
   });
+  it('do not end with a number: it stays with what it counts', () => {
+    expect(tied('Encuentra la debilidad 3 veces. Todo el mundo tiene una.')).toBe(
+      'Encuentra la debilidad 3\u00a0veces. Todo el mundo tiene\u00a0una.',
+    );
+    expect(tied('It is only 12 kilometres away'), 'a long word is free').toBe('It is only 12 kilometres away');
+  });
   it('do not leave a short word alone at the end', () => {
     expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with\u00a0a\u00a0hat.');
     expect(tied('But Put a Coat On')).toBe('But Put a\u00a0Coat\u00a0On');

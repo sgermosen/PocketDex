@@ -374,8 +374,12 @@ export const BALANCE = {
     outings: 2_000,
   },
 
-  /** Bounds for the multipliers in the admin console: a slip of the finger must not break the economy. */
-  live: { min: 0.25, max: 4 },
+  /**
+   * Bounds for what the admin console changes in the running game: a slip of the finger must not break the economy.
+   * `min` and `max` hold for the multipliers, `calm` is the part of them that was played through with the simulator,
+   * `bonus` holds for festivals.
+   */
+  live: { min: 0.25, max: 4, calm: [0.5, 2], bonus: { min: 0.5, max: 3 } },
 
   /**
    * The most that one person of the support team gives to a player alone: items together, and buttons, thread, Light and
