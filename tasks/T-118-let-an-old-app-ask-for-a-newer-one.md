@@ -52,6 +52,8 @@ Nobody is thrown out of a walk: a child in the park cannot install anything. Gue
 9. **ARCHITECTURE** (a paragraph "Old apps") and **DEPLOYMENT 4**: first the server, then the app; the server understands apps for 90 days; when `newest` is changed (the new version really is in both stores) and when `oldest` (rarely, two weeks later).
 
 ## Easy to get wrong
+- **The number of a family quest is not its name.** `familyQuest` in `packages/core/src/quests.ts` is `pool[number % pool.length]`. After a release with one more family quest the same number means another one, so on Monday an old app shows quest A until the answer of the server brings quest B, and the metres of that first minute were counted for A (seen by 2026-12-30-a). What the server says wins, that is right.
+  Decide here whether new family quests may only be added at the end of the list **and** the pool keeps its old length for running numbers, or whether the server sends the id together with the number
 - `outdated` is not an error of the network: no "try again" every five minutes, the battery would pay for it
 - After the update the waiting moves are sent as usual (`rev` and queue are still there). Test it: old app, 20 moves, `outdated`, a new store on the same saved game, everything is on the server
 - `newest` changes minutes after the store says "released", but not every phone sees the version at once: the row says *is in the store*, never *you must*

@@ -176,7 +176,10 @@ It has to be in before anybody can buy. Tried here on both databases, with a tes
 1. `services/import.ts`, *written by a newer version of the app*: that means *not yet*, and the app takes `importRefused` for *never*. An answer that is not in the app's `NO_IMPORT` (`state/game/replies.ts`), for example 503, lets it try again. The game itself is no longer lost, the phone keeps it since today
 2. `packages/core/src/rules/family-quest.ts`: `familyQuest` is `pool[number % pool.length]`, so after a new family quest an older app shows another one than the server. Send the id together with the number
 
-**Taken over by the page 2026-12-29-a at 08:14 UTC**, now that this task is finished: all three are being put in.
+**Answer** (2026-12-29-a, 08:20 UTC), all three taken over:
+- What was bought before the child came along stays: your patch is in as it was, green in memory and on the real PostgreSQL. Thank you, nobody here had seen it.
+- A save from a newer app is answered with `busy` (503, `retryAfter` 60), so the phone comes again. Test: "asks an app that is newer than this server to come again".
+- The number of a family quest means another quest in an older app: that belongs to everything else that an old app does not know, and is written into T-118 (step 4 finds the unknown id, and the note there says why the number is not enough).
 
 ## Where it stands
 Built on 30 December 2026, 02:22 to 05:45 UTC, then attacked and repaired until 08:10 UTC by somebody who had not built it.

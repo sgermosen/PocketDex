@@ -53,8 +53,7 @@ export const trade = {
   onlyFamily: 'Intercambias con tu\u00a0familia.',
   onlyFamilyText: 'Para intercambiar con amistades de otras familias, un adulto puede\u00a0permitirlo.',
   nobody: 'Primero alguien se sienta a\u00a0tu\u00a0mesa.',
-  guest:
-    'Los intercambios vienen con una cuenta familiar. La crea un adulto, y todo lo que encontraste se queda\u00a0contigo.',
+  guest: 'Los intercambios vienen con una cuenta familiar. La crea un adulto, y no pierdes\u00a0nada.',
 
   no: {
     busy: 'Ya hay {count} ofertas en la mesa. Primero recoge\u00a0una.',

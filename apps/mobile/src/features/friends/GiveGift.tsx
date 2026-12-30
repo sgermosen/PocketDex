@@ -280,6 +280,7 @@ function Pages({
 function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; onAnother?: (() => void) | undefined }) {
   const t = useText();
   const own = useGame((g) => g.player.profile.avatar);
+  const name = t.nickname(person.nickname);
   return (
     <Page
       title={t('gifts.title')}
@@ -299,7 +300,8 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
       <UnderWay
         from={own}
         to={person.avatar}
-        words={t('gifts.onItsWay', { name: t.nickname(person.nickname) })}
+        words={t('gifts.onItsWay', { name })}
+        name={name}
         travels={(size) => <Drawn drawing={parcelArt(own.color).whole} size={size * 1.1} />}
       />
     </Page>

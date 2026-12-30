@@ -379,10 +379,11 @@ test.describe('garden', () => {
     // whoever looks into the album and comes back is there for another visit
     await game.do((g) => g.nav.reset('album'));
     await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(true);
-    await game.do((g) => g.nav.reset('globe'));
+    await game.do((g) => g.nav.reset('garden'));
     await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(false);
     await game.everythingOnStage({ longer: 3 });
     const invited = await guests();
+    expect(invited).toHaveLength(here.length);
 
     await game.do(async (g, ms) => {
       g.scene({ kind: 'showcase', subject: { creature: { key: 'one', speciesId: 'snoozle' } } });
