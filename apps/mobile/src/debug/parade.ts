@@ -31,8 +31,18 @@ async function goForAWalk(g: GameControls): Promise<void> {
   await g.walk(40, 20);
 }
 
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+/** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
+const PATIENCE = 240_000;
+
 /** Small names, the same as in e2e/stage.spec.ts where the scene is the same: then both pictures can lie side by side. */
 export const PARADE: Record<string, Step> = {
+  /** The first scene that the app ever shows, a minute later: what was only slow is there by then. */
+  'title-late': async (g) => {
+    g.scene({ kind: 'title', lit: false });
+    await g.stage(PATIENCE, 1);
+    await pause(60_000);
+  },
   'title-dark': scene({ kind: 'title', lit: false }),
   'title-lit': scene({ kind: 'title', lit: true }),
   'globe-asleep': scene({ kind: 'globe', view: 'follow' }),
@@ -85,11 +95,8 @@ export const PARADE: Record<string, Step> = {
   'screen-gallery': screen('gallery'),
 };
 
-const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const say = (words: string): void => console.log(`PARADE ${words}`);
 
-/** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
-const PATIENCE = 240_000;
 /** As long as somebody outside needs to take a picture. */
 const STILL = 7_000;
 

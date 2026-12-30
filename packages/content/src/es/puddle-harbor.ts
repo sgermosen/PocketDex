@@ -422,7 +422,7 @@ export const globe: GlobeText = {
       // ¡me quedo! + estrella
       name: 'Quedestrella',
       moment: 'Nació de un "ya es hora de irnos", cuando una persona pequeña se acostó en la arena y empezó a pesar como un piano.',
-      mischief: 'Dice "yo ya vivo aquí" y ya le puso puerta a la piedra.',
+      mischief: 'Dice "yo ya vivo aquí" y ya puso su propio buzón.',
       gift: 'Se despide como se debe: de esta ola, y de esta, y de esta otra.',
       askTogether: '¿De qué lugar te cuesta más irte?',
       trick: 'Voltereta en cámara lenta',

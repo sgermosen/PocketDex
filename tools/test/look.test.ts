@@ -66,6 +66,17 @@ describe('a look at the real app on an emulator', () => {
     expect(phones).toEqual([{ name: 'b', files: 'phone', titles: 'title|garden' }]);
   });
 
+  it('leaves out what an emulator mumbles in between', () => {
+    const log = [
+      'LOOK BEGINS',
+      '../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000',
+      'ERROR        | Timeout when waiting for the Qsri fence.',
+      '✓ garden (32 s)',
+      'LOOK ENDS',
+    ];
+    expect(readLog(log.join('\n')).said).toBe('✓ garden (32 s)');
+  });
+
   it('hears what the app says about itself, and nothing else', () => {
     expect(heard('PARADE begins title-dark garden')).toEqual({ kind: 'begins', names: ['title-dark', 'garden'] });
     expect(heard('PARADE photo title-dark 31')).toEqual({ kind: 'photo', name: 'title-dark', words: '31' });

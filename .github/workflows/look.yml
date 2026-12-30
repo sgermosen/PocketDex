@@ -76,7 +76,8 @@ jobs:
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-android&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id')
           echo "from run $run"
           gh run download "$run" --name mirabrilla-android --dir app
-          gh run download "$run" --name app-assets --dir apps/mobile || echo "the lists of its models are gone: names that are missing below may come from that"
+          # npm ci has written empty lists there, and gh never writes over a file
+          gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
       - name: Give it the scenes of this commit
         env: { TITLES: "${{ matrix.wish.titles }}" }
         run: node tools/parade.mjs --pack "$(ls app/*.apk)" "$TITLES"
