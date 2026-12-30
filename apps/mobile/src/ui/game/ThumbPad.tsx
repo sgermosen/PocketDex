@@ -125,7 +125,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
           style={place}
           accessibilityRole="switch"
           accessibilityLabel={label}
-          accessibilityState={{ checked: held }}
+          aria-checked={held}
           onPress={() => hold(!held)}
           testID={testID}
         >
@@ -140,7 +140,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
             accessible
             accessibilityRole="switch"
             accessibilityLabel={label}
-            accessibilityState={{ checked: held }}
+            aria-checked={held}
             // a screen reader cannot hold two places: its double tap puts the thumb down and lifts it again
             accessibilityActions={[{ name: 'activate' }]}
             onAccessibilityAction={() => hold(!held)}

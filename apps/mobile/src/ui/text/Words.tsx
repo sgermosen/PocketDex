@@ -6,7 +6,8 @@ import { colours } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
-// a phone has another file for this, so the import has no ending
+// a phone has other files for these two, so the imports have no ending
+import { useLarger } from './letters';
 import { useShrink } from './shrink';
 
 export interface WordsProps extends Omit<TextProps, 'style'> {
@@ -38,11 +39,11 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     careful: colours.careful,
     stop: colours.stop,
   };
-  const text = useShrink(
-    ref,
-    StyleSheet.flatten(style)?.fontSize ?? type.fontSize,
-    lines === 1 ? (rest.minimumFontScale ?? LEAST) : null,
-  );
+  const larger = useLarger(rest.maxFontSizeMultiplier ?? grow);
+  // grown-up places read like a letter, not like a toy
+  const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
+  const fontSize = drawn.fontSize * larger;
+  const text = useShrink(ref, fontSize, lines === 1 ? (rest.minimumFontScale ?? LEAST) : null);
   return (
     <Text
       ref={text}
@@ -53,13 +54,11 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
         : { numberOfLines: lines, adjustsFontSizeToFit: lines === 1, minimumFontScale: LEAST })}
       {...rest}
       style={[
-        type,
         FLAT,
         { color: color ? (named[color] ?? color) : surface },
         align && { textAlign: align },
-        // grown-up places read like a letter, not like a toy
-        grownUp && kind === 'body' && GROWN_UP,
-        style,
+        drawn,
+        larger !== 1 && { fontSize, lineHeight: drawn.lineHeight * larger },
       ]}
     />
   );

@@ -1,5 +1,5 @@
 /** Rules of docs/UX_BLUEPRINT.md, section 1, that a machine can check on every picture. */
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** Smallest side of a place to touch in points. */
 const THUMB = 44;
@@ -123,3 +123,56 @@ export const complaints = (page: Page): Promise<string[]> =>
     }
     return [...new Set(found)];
   }, THUMB);
+
+/** Words that are broken in the middle because they are longer than their line. A hyphen, an address and a number with its unit may break. */
+export const torn = (layer: Locator): Promise<string[]> =>
+  layer.evaluate((root) => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const part = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const element = node.parentElement;
+      if (!element?.checkVisibility({ visibilityProperty: true }) || ['SCRIPT', 'STYLE'].includes(element.tagName))
+        continue;
+      const text = node.textContent ?? '';
+      const high = Number.parseFloat(getComputedStyle(element).fontSize);
+      for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']{2,}/gu)) {
+        // part of an address
+        if (/[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1))) continue;
+        part.setStart(node, word.index);
+        part.setEnd(node, word.index + word[0].length);
+        const tops = [...part.getClientRects()].filter((box) => box.width > 0).map((box) => box.top);
+        if (Math.max(...tops) - Math.min(...tops) > high * 0.5)
+          found.add(`the word "${word[0]}" is torn apart in "${text.trim().slice(0, 50)}"`);
+      }
+    }
+    return [...found];
+  });
+
+/** Everything to touch that nobody can bring into the picture by scrolling. */
+export const unreachable = (layer: Locator): Promise<string[]> =>
+  layer.evaluate((root) => {
+    const found: string[] = [];
+    const windows = [...root.querySelectorAll<HTMLElement>('*')].filter(
+      (one) => one.scrollHeight > one.clientHeight + 1,
+    );
+    const places = windows.map((one) => [one, one.scrollTop] as const);
+    const scrolls = (one: Element) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY);
+    for (const one of root.querySelectorAll<HTMLElement>(
+      '[role=button],[role=switch],[role=checkbox],[role=radio],input',
+    )) {
+      if (one.closest('[aria-hidden=true]') || one.getAttribute('aria-disabled') === 'true') continue;
+      if (!one.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      one.scrollIntoView({ block: 'center', inline: 'center' });
+      // a browser also pushes what no finger can push
+      for (const window of windows) if (!scrolls(window)) window.scrollTop = 0;
+      const { left, top, right, bottom, width, height } = one.getBoundingClientRect();
+      const name = (one.getAttribute('aria-label') ?? one.textContent ?? '').slice(0, 60);
+      const inside = top > -1 && left > -1 && bottom < innerHeight + 1 && right < innerWidth + 1;
+      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+      if (!inside && height < innerHeight) found.push(`"${name}" stays outside of the picture, also after scrolling`);
+      else if (hit && !one.contains(hit) && !hit.contains(one)) found.push(`something always lies over "${name}"`);
+    }
+    for (const [one, top] of places) one.scrollTop = top;
+    return found;
+  });

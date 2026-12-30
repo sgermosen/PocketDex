@@ -45,6 +45,7 @@ import { ThemeProvider, useTheme } from './ui/theme/theme.tsx';
 connectUi(services);
 connectScreens(screens);
 debugTargets.nav = nav;
+debugTargets.screens = screens;
 
 export function App() {
   const letters = useLetters();

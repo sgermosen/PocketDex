@@ -6,7 +6,7 @@ import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, Spec
 import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
 import { Linking, Platform } from 'react-native';
-import type { Nav } from '../contracts/nav.ts';
+import type { Nav, ScreenId } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
@@ -32,6 +32,8 @@ import { measured } from '../stage/use-quality.ts';
 import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
 import { pretendKeyboard } from '../ui/keyboard.ts';
+// a phone has another file for this, so the import has no ending
+import { setLetters } from '../ui/text/letters';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
 
@@ -175,6 +177,8 @@ export const controls = {
   },
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
+  /** The text size of the pretend phone: 1 = as drawn, 2 = the largest letters of most phones. Until the page is loaded again. Only in a browser. */
+  letters: (times: number): void => setLetters(times),
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
   grownUp(answer: 'ask' | 'yes' | 'no'): void {
     grownUpAnswer.current = answer;
@@ -314,6 +318,11 @@ export const controls = {
     if (!debugTargets.nav) throw new Error('The navigation is not there yet');
     return debugTargets.nav;
   },
+  /** Every screen of this build, and which of them ask for a grown-up at this moment. */
+  screens: (): Partial<Record<ScreenId, { grownUp: boolean }>> =>
+    Object.fromEntries(
+      Object.entries(debugTargets.screens ?? {}).map(([id, def]) => [id, { grownUp: def.grownUp === true }]),
+    ),
   /**
    * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there and the camera
    * stands still: on a slow computer the curtain opens long before that. A number = and so many seconds of the stage longer, until everybody

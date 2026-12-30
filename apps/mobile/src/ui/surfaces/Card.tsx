@@ -87,7 +87,8 @@ export function Card({
       testID={testID}
       accessibilityRole="button"
       {...(label ? { accessibilityLabel: label } : {})}
-      accessibilityState={{ selected, disabled }}
+      // unlike accessibilityState, browsers hear this as well
+      aria-selected={selected}
       disabled={disabled}
       onPressIn={() => {
         down.value = glide(1, calm, 'press');

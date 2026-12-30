@@ -29,6 +29,10 @@ export const SIZES = {
   small: { width: 320, height: 568 },
   wide: { width: 430, height: 932 },
   tablet: { width: 820, height: 1180 },
+  /** A phone that folds: closed, open like a book, and open to both sides. */
+  closed: { width: 400, height: 640 },
+  book: { width: 840, height: 1120 },
+  square: { width: 840, height: 840 },
 } as const;
 export type Size = keyof typeof SIZES;
 
@@ -39,6 +43,8 @@ export interface OpenOptions {
   /** Local time of the phone. Default: a Saturday afternoon in May without a festival. */
   at?: string;
   size?: Size;
+  /** The text size of the phone. 1 = as drawn, 2 = the largest letters of most phones. */
+  letters?: number;
   /**
    * With the 3D picture behind the screens. Costs about ten seconds per scene, because this computer has no graphics card. Without it (default)
    * a painted sky is there: right for flows, and a proof that they work without touching the picture. Take true for pictures that people judge.
@@ -81,12 +87,13 @@ export class Game {
 
   /** A phone that knows nothing of this game. A second time in the same test it is another phone; reopen() is the same one. */
   async open(options: OpenOptions = {}): Promise<void> {
-    const { as = 'guest', age = 'adult', at = '2026-05-30T15:00', size, stage = false } = options;
+    const { as = 'guest', age = 'adult', at = '2026-05-30T15:00', size, letters = 1, stage = false } = options;
     if (size) await this.page.setViewportSize(SIZES[size]);
     await this.forget();
     await this.page.goto(stage ? '/' : '/?sky');
     await this.ready();
     await this.do((g, time) => g.setTime(time), at);
+    if (letters !== 1) await this.do((g, times) => g.letters(times), letters);
     if (as === 'guest') await this.do((g, ageBand) => g.guest({ ageBand }), age);
   }
   /**

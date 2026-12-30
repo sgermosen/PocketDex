@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: S
 area: app
-status: taken
-since: 2026-12-30 02:39
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/mobile/src/stage/look/heard.ts (new), apps/mobile/src/stage/look/materials.ts, apps/mobile/src/stage/look/sprite-materials.ts, apps/mobile/src/stage/look/sprites.ts, apps/mobile/src/stage/look/Air.tsx, apps/mobile/src/stage/Stage.tsx, apps/mobile/src/stage/effects/Effects.tsx, apps/mobile/src/stage/effects/Mist.tsx, apps/mobile/src/stage/effects/Swarm.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/plugins/repair-engine.ts (new), apps/mobile/plugins/repair-engine.gradle (new), apps/mobile/app.config.ts, apps/mobile/test/stage/heard.test.ts (new), apps/mobile/test/stage/sprites.test.ts (new), docs/ARCHITECTURE.md]
 verify: npm run typecheck -- mobile && npx vitest run --project mobile stage/heard stage/sprites && npm run e2e -- stage -g title
@@ -43,8 +41,8 @@ that: rings on the ground, beams over wells, soft shadows, footprints, the fire.
 6. A push with `[native]`, then read the pictures in the log of "Start it once": the glow is soft, the beam is blue, and the log has no `Unknown Material Name`.
 
 ## Done when
-- [ ] The pictures of the iPhone and of the Android emulator show the attic as `.shots/stage/title-dark.en.png` does
-- [ ] No picture of the browser has changed
+- [x] The pictures of the iPhone and of the Android emulator show the attic as `.shots/stage/title-dark.en.png` does
+- [x] No picture of the browser has changed
 
 ## Where it stands
 **Works:** `stage/look/heard.ts` knows which names the engine has really heard of. The stage opens when that is true for ours, and a sheet with light on it is drawn when that is true for its material (`useSprites`, `spriteMaterial`). Four unit tests, one of them
@@ -55,6 +53,6 @@ darker than in the browser. Perhaps the picture was taken a moment too early, be
 another matter, T-005 and T-224.)
 **Android, first parade (`phone-my9ker99`):** in the lit attic both beams, the glow and the warm walls are there, so the material works. In the dark attic, the very first scene after the start, the beam is still missing. The step `title-late` of the parade shows the
 same scene a minute later: if the beam is there, a slow emulator was only late; if not, the first mount is at fault.
-**Written, not yet seen on a phone:** the pictures without transparency and the repair of the library (steps 4 and 5). Unit tests for both kinds of pictures are green, the repair was tried with Gradle 9.4.1, `expo prebuild` hangs it in.
-**Missing:** the pictures of the browser before and after (`npm run look -- stage`), a native build with the repair, and a parade with that app.
-**Next step:** read `.shots/phone/title-late.png`, `encounter-clear.png` and `campfire.png` of that parade: coloured petals and sparks, wide soft halos. Then tick the boxes.
+**Finished (05:12 UTC).** The native builds of run 52677084281 have the repaired library, and the parade `phone-my9nsnys` has walked through that app: the dust in the attic is as small and as warm as in the browser (compared at full size), stars and coloured lamps at the
+campfire, petals and sparks in the meeting, the pink circle of a Glow-Up, both beams of the moon also in the very first scene. The iPhone shows the same attic (run 52677084281). No picture of the browser has changed (all of `.shots/stage` before and after). What a processor of a real
+phone makes of it is T-005.

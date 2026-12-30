@@ -5,6 +5,8 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useTyping } from '../keyboard.ts';
+// a phone has another file for this, so the import has no ending
+import { useLarger } from '../text/letters';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -47,6 +49,7 @@ export interface TextFieldProps
 export function TextField({ label, hint, problem, icon, end, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const id = useId();
+  const larger = useLarger(GROWS);
   const typing = useTyping();
   const field = useRef<ComponentRef<typeof View>>(null);
   const note = problem ?? hint;
@@ -73,12 +76,12 @@ export function TextField({ label, hint, problem, icon, end, ref, ...input }: Te
           accessibilityLabel={label}
           accessibilityLabelledBy={id}
           {...(note ? { accessibilityHint: note } : {})}
-          maxFontSizeMultiplier={1.5}
+          maxFontSizeMultiplier={GROWS}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholderTextColor={colours.inkFaint}
           selectionColor={colours.navy}
-          style={[styles.input, NO_RING]}
+          style={[styles.input, NO_RING, { fontSize: LETTERS * larger }]}
         />
         {end}
       </View>
@@ -99,6 +102,8 @@ export function TextField({ label, hint, problem, icon, end, ref, ...input }: Te
   );
 }
 
+const LETTERS = 18;
+const GROWS = 1.5;
 /** A browser would draw a ring of its own into our box. */
 const NO_RING = Platform.OS === 'web' ? { outlineStyle: 'none' as 'solid' } : null;
 const styles = StyleSheet.create({
@@ -124,7 +129,6 @@ const styles = StyleSheet.create({
     minHeight: TOUCH - 4,
     color: colours.ink,
     fontFamily: TYPE.body.fontFamily,
-    fontSize: 18,
     paddingVertical: 0,
     outlineWidth: 0,
   },
