@@ -11,7 +11,7 @@ import type {
   ReportDay,
   SafetySettings,
 } from '@game/core';
-import { BALANCE, DAY, dayKey, isNickname, MINUTE } from '@game/core';
+import { BALANCE, DAY, dayKey, FAMILY_CHAIRS, isNickname, MINUTE } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { parentOnly, refuse } from '../http/errors.ts';
 import { addDays } from '../lib/clock.ts';
@@ -23,8 +23,6 @@ import type { Notices } from './notices.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
 
-export const MAX_ADULTS = 4;
-export const MAX_KIDS = 8;
 const CODE_MS = 10 * MINUTE;
 const RAISE_MS = DAY;
 
@@ -171,7 +169,7 @@ export class Families {
       familyId,
       role,
     ]);
-    if (row!.n >= (role === 'adult' ? MAX_ADULTS : MAX_KIDS)) throw refuse('familyFull');
+    if (row!.n >= FAMILY_CHAIRS[role]) throw refuse('familyFull');
   }
 
   async addKid(session: PlayerSession, kid: CreateKidRequest): Promise<MemberInfo> {

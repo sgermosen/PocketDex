@@ -18,6 +18,8 @@ export const friends = {
     question: 'Do you know each other?',
     yes: 'Yes, please',
     no: 'No, thanks',
+    /** They have taken it back, or their grown-up has. Nobody says who. */
+    gone: 'This question is not here any more.',
   },
   /** The yes of a child is one half. The other half is said by its grown-up. */
   waiting: 'Your grown-up still says yes or no.',
@@ -32,7 +34,7 @@ export const friends = {
     grownUpTypes: 'A grown-up can type the code',
     field: 'The eight signs',
     short: 'A code has eight signs: letters and numbers.',
-    look: 'Send the letter',
+    send: 'Send the letter',
     /** Why this code does not lead to somebody. */
     code: 'Nobody has this code. Look at the picture again.',
     own: 'That is your own picture. Hold the other phone in front of it.',
@@ -41,8 +43,6 @@ export const friends = {
     familyKey: 'That one is for joining a family. The picture for friends is on this page of the other phone.',
     open: '{count} letters are on their way already. Let one arrive first, or take one back.',
     full: 'Your table is full: {count} friends.',
-    relative: '{name} belongs to your family already.',
-    already: '{name} is your friend already.',
   },
   sent: {
     /** A child has asked, and a grown-up on each side decides. */
@@ -50,13 +50,9 @@ export const friends = {
     /** A grown-up has asked: this side is complete. */
     other: 'Now they say yes or no on the other side.',
     made: '{name} sits at your table now.',
+    already: '{name} is your friend already.',
+    relative: '{name} belongs to your family already.',
     lovely: 'Lovely!',
-    /** For screen readers, who do not see the ticks beside the faces. */
-    saidYes: '{who}: yes',
-    decides: '{who}: not yet',
-    me: 'You',
-    myGrownUp: 'Your grown-up',
-    theirGrownUp: 'A grown-up on the other side',
   },
 
   friend: {
@@ -75,10 +71,12 @@ export const friends = {
     title: 'Friends of {name}',
     text: 'You can end each of these friendships at any time, just as easily as you said yes.',
     nobody: '{name} has no friends in other families yet.',
-    waits: 'Waits for your answer.',
-    asks: 'Would like to be friends.',
+    waits: 'Needs your yes or no.',
+    asks: 'Would like to be friends. {kid} has not answered yet.',
+    asked: '{kid} would like to be friends. Over there nobody has answered yet.',
     answer: 'Answer',
     end: 'End',
+    no: 'Say no',
     ask: 'End the friendship between {kid} and {name}?',
   },
 

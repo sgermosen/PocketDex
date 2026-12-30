@@ -34,7 +34,8 @@ export interface Screens {
   family: undefined;
   friends: undefined;
   trades: { id?: string } | undefined;
-  gifts: undefined;
+  /** to: this friend or member of the family is chosen already. */
+  gifts: { to?: string } | undefined;
   // grown-ups (behind the parent gate)
   parents: undefined;
   placeGlobe: undefined;

@@ -15,6 +15,8 @@ const ci = !!process.env.CI;
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
+  // try-*.spec.ts: a scratch test that somebody has sent to a machine of GitHub (npm run look). It is in git for a few minutes, and no check plays it
+  testIgnore: ci && !process.env.LOOK ? '**/try-*' : [],
   outputDir: folders.results,
   timeout: 90_000 * PATIENCE,
   expect: { timeout: 15_000 * PATIENCE },

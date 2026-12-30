@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:07
 by: 2026-12-29-a
 needs: [T-021, T-054, T-064, T-069, T-080]
-files: [apps/mobile/src/features/friends/index.ts (new), apps/mobile/src/features/friends/FriendsScreen.tsx (new), apps/mobile/src/features/friends/FindFriend.tsx (new), apps/mobile/src/features/friends/GiftsScreen.tsx (new), apps/mobile/src/features/friends/Parcel.tsx (new), apps/mobile/src/features/friends/GiveGift.tsx (new), apps/mobile/src/features/friends/friends.ts (new), apps/mobile/src/features/friends/gifts.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, packages/i18n/src/en/gifts.ts, packages/i18n/src/es/gifts.ts, apps/mobile/test/features/friends.test.ts (new), e2e/friends.spec.ts (new), e2e/gifts.spec.ts (new)]
+files: [apps/mobile/src/features/friends/index.ts (new), apps/mobile/src/features/friends/FriendsScreen.tsx (new), apps/mobile/src/features/friends/FindFriend.tsx (new), apps/mobile/src/features/friends/GiftsScreen.tsx (new), apps/mobile/src/features/friends/Parcel.tsx (new), apps/mobile/src/features/friends/GiveGift.tsx (new), apps/mobile/src/features/friends/friends.ts (new), apps/mobile/src/features/friends/gifts.ts (new), apps/mobile/src/features/friends/hands.ts (new), apps/mobile/src/features/friends/parcel-art.ts (new), apps/mobile/src/features/friends/parts.tsx (new), apps/mobile/src/features/friends/Way.tsx (new), apps/mobile/src/features/friends/OpenParcel.tsx (new), apps/mobile/src/features/friends/OpenBox.tsx (new), apps/mobile/src/features/friends/FriendTray.tsx (new), apps/mobile/src/features/friends/ChildFriends.tsx (new), apps/mobile/src/features/friends/use-steady.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, packages/i18n/src/en/gifts.ts, packages/i18n/src/es/gifts.ts, apps/mobile/test/features/friends.test.ts (new), e2e/friends.spec.ts (new), e2e/gifts.spec.ts (new)]
 verify: npx vitest run --project mobile features/friends && npm run e2e -- friends gifts
 parts: [screens/friends, screens/gifts, texts/friends, texts/gifts]
 ---
@@ -77,11 +77,20 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-**In work** since 30 December, 03:10 (page 2026-12-29-a, lane "friends"). Read: everything named above, the server (`services/friends.ts`, `gifts.ts`, `approvals.ts`) and the common ground of T-064 and T-069.
-**Next step:** the words of `friends` and `gifts`, then the pure modules `friends.ts` and `gifts.ts` with `apps/mobile/test/features/friends.test.ts`, then the screens.
+**In work** since 30 December, 03:10 (page 2026-12-29-a, lane "friends").
+**Written, types and unit tests are green (52):** the words in both languages, the pure modules `friends.ts`, `gifts.ts`, `hands.ts`, the drawing of the parcel, both screens with all their trays, registered in `features/index.ts`.
+**Nobody has looked at it yet.** Next step: one scratch browser test with every state (`e2e/zz-friends-*.spec.ts`, port 32500), look at all pictures, repair, then `e2e/friends.spec.ts` and `e2e/gifts.spec.ts`, then the three documents.
 
 **Decisions** (each with its reason):
 - Who is asking stands **above** the own card, not below it: it is the only thing on the page that needs an answer, and on a small phone it would lie below the edge.
 - *Find somebody you know* and the page of one friend are trays (`nav.tray`) of `friends`: a sheet of our own would lie below the tab bar, and nobody else opens them.
 - *Send a gift* chooses the friend at once: `Screens.gifts` takes `{ to?: playerId }`.
 - A tap on the parcel counts as one shake. Whoever cannot drag opens it with two taps, without any setting.
+- A question is a **letter**, a gift is a **parcel** (*"Your letter is on its way."* instead of "The parcel with your question…"): two words for two things, otherwise a child looks for a gift.
+- Friends sit as faces in a grid, not in rows: pictures first, twelve people on a page instead of four, and one touch opens the page of a friend.
+- *Yes, please* and *No, thanks* have the same kind and the same size: a no is as fine as a yes, and nothing pulls to one side.
+- The parcel in the hands (`hands.ts`) outlives the sheet: the server hands over the content with the first shake, so whoever closes the sheet then finds the loose paper again later. Nothing that somebody has sent stays unseen.
+- The treat hops into a small satchel on the sheet itself instead of `<Rewards>` and `flyRewards`: the bag of the frame lies behind the veil of a sheet, and a treat would fly into nothing.
+- Parcels wear the favourite colour of whoever has sent them, and the face hangs on a tag: a child who cannot read sees from whom it is.
+- A refusal while scanning takes the place of the hint below the window: always visible, and nothing jumps.
+- `dailyCap` is remembered on the phone for this player and this day, so that the first page says it before somebody packs for nothing. The server still decides.

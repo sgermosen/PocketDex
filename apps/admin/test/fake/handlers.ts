@@ -1,5 +1,5 @@
 /** What the server does for every admin route, on the data in memory. The types come from the contract. */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { rawContent, validateContent } from '@game/content';
 import type { AdminRouteId, Grant, LiveConfig, Page, RouteBody, RouteParams, RouteQuery, RouteReply } from '@game/core';
 import { ADMIN_ROLES, HOUR, MINUTE, PASSWORD_LENGTH } from '@game/core';
@@ -75,7 +75,11 @@ const publicStaff = (s: FakeStaff) => ({
   createdAt: s.createdAt,
 });
 
-const newPassword = (): string => randomBytes(12).toString('base64url');
+/** Four groups of letters that cannot be mistaken for each other, as people read them aloud. */
+const newPassword = (): string =>
+  Array.from({ length: 4 }, () =>
+    Array.from({ length: 5 }, () => 'BCDFGHJKMNPQRSTVWXYZ23456789'[randomInt(28)]).join(''),
+  ).join('-');
 
 function endSessions(store: Store, staffId: string, except?: string): void {
   for (const [token, session] of store.sessions)
@@ -155,6 +159,8 @@ export const handlers: Handlers = {
     return { secret: staff.newSecret, uri: appLink(staff.newSecret, staff.email, 'Mirabrilla Console') };
   },
   'POST /admin/api/otp/confirm': ({ store, staff, body }) => {
+    if (staff.otp && body.password !== staff.password)
+      throw new Refusal(401, 'credentials', 'The current password is not right.');
     if (!staff.newSecret || !(body.otp === DEMO_CODE || fitsNow(staff.newSecret, body.otp, store.now())))
       throw new Refusal(403, 'code', 'This code does not fit.');
     staff.secret = staff.newSecret;

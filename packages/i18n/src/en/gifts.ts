@@ -13,14 +13,11 @@ export const gifts = {
   bag: '{treat}: into your bag',
   lovely: 'Lovely!',
   give: 'Give something',
-  parcels: 'Your parcels',
 
   whom: 'For whom?',
   picture: 'Which picture?',
   treat: 'Something tasty with it?',
   noTreats: 'There is no treat in your bag right now. A picture alone is lovely, too.',
-  /** What lies in the parcel so far. Touched, it can be changed. */
-  change: '{thing}. Change it',
   treatCount: '{treat}, {count} in your bag',
   onlyPicture: 'Only the picture',
   send: 'Off it goes!',

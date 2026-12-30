@@ -25,7 +25,7 @@ describe('roles', () => {
     const theirGrant = store.pending.find((g) => g.requestedBy !== emailOf(role))!;
     const paid = store.orders.find((o) => o.status === 'granted')!;
     return {
-      'POST /admin/api/otp/confirm': { body: { otp: CODE } },
+      'POST /admin/api/otp/confirm': { body: { otp: CODE, password: PASSWORD } },
       'POST /admin/api/password': { body: { current: PASSWORD, next: PASSWORD } },
       'GET /admin/api/players/:id': player,
       'POST /admin/api/players/:id/grant': {
@@ -141,6 +141,17 @@ describe('the first visit', () => {
     expect(await login(next, recoveryCodes[0]!)).toMatchObject({ needsOtpSetup: false });
     expect(await failureOf(login(next, recoveryCodes[0]!))).toMatchObject({ code: 'credentials' });
   });
+
+  it('is the only time that an app is linked without the password', async () => {
+    const { client, signIn } = openConsole();
+    await signIn('viewer');
+    await client.call('POST /admin/api/otp/setup');
+    const link = (password?: string) =>
+      client.call('POST /admin/api/otp/confirm', { body: { otp: CODE, ...(password ? { password } : {}) } });
+    for (const guess of [undefined, 'not my password'])
+      expect(await failureOf(link(guess))).toMatchObject({ kind: 'refused', code: 'credentials' });
+    expect((await link(PASSWORD)).recoveryCodes).toHaveLength(10);
+  });
 });
 
 describe('the team', () => {
@@ -157,6 +168,7 @@ describe('the team', () => {
     await signIn('viewer');
     await signIn('owner');
     const { oneTimePassword, ...member } = await change('viewer', { newPassword: true });
+    expect(oneTimePassword).toMatch(/^([B-Z2-9]{5}-){3}[B-Z2-9]{5}$/);
     expect(member).toMatchObject({ email: emailOf('viewer'), role: 'viewer', otp: true, disabled: false });
     expect([...server.store.sessions.values()].map((s) => s.staffId)).toEqual([person('owner').id]);
     const [line] = (await client.call('GET /admin/api/audit')).rows;

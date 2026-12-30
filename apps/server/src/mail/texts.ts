@@ -1,5 +1,6 @@
 /** All words of our mails. Short, warm and plain; a mail never hurries anybody and never says what somebody missed. */
 import type { ApprovalKind } from '@game/core';
+import { MINUTE } from '@game/core';
 
 export type MailLanguage = 'en' | 'es';
 
@@ -213,3 +214,7 @@ export const MAIL_WORDS: Record<MailLanguage, MailWords> = { en, es };
 
 /** 'es-MX' -> 'es'. Languages without own texts get English. */
 export const mailLanguage = (locale: string | undefined): MailLanguage => (/^es\b/i.test(locale ?? '') ? 'es' : 'en');
+
+/** The day where the reader lives, like in the app. In the evening, UTC would already name tomorrow to all of America. */
+export const mailDay = (at: number, { locale, tz = 0 }: { locale?: string; tz?: number }): string =>
+  new Intl.DateTimeFormat(mailLanguage(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(at + tz * MINUTE);

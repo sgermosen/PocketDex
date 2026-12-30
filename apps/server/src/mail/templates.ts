@@ -7,12 +7,14 @@ import { createTranslator } from '@game/i18n';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../adapters.ts';
 import type { MailText, VerifyFacts } from './texts.ts';
-import { MAIL_WORDS, mailLanguage } from './texts.ts';
+import { MAIL_WORDS, mailDay, mailLanguage } from './texts.ts';
 
 export interface Recipient {
   to: string;
   /** Language of the family, for example 'es-MX'. */
   locale?: string;
+  /** Minutes to add to UTC, for a letter that names a day. */
+  tz?: number;
 }
 
 /** Also the first notice to a parent. The optional facts belong in it as soon as the server knows them. */
@@ -31,10 +33,8 @@ export const approvalMail = (who: Recipient, d: { nickname: string; kind: Approv
 };
 
 /** deleteAfter: epoch milliseconds. */
-export const deletionMail = (who: Recipient, d: { deleteAfter: number; link?: string }): Mail => {
-  const format = new Intl.DateTimeFormat(mailLanguage(who.locale), { dateStyle: 'long', timeZone: 'UTC' });
-  return build(who, wordsFor(who).deletion({ date: format.format(d.deleteAfter) }), d.link);
-};
+export const deletionMail = (who: Recipient, d: { deleteAfter: number; link?: string }): Mail =>
+  build(who, wordsFor(who).deletion({ date: mailDay(d.deleteAfter, who) }), d.link);
 
 const wordsFor = (who: Recipient) => MAIL_WORDS[mailLanguage(who.locale)];
 

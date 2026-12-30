@@ -9,7 +9,7 @@ import { useLoad } from '../../hooks/use-load.ts';
 import { Button } from '../../ui/button.tsx';
 import { CopyButton } from '../../ui/copy.tsx';
 import { useAction } from '../../ui/dialog.tsx';
-import { Checkbox, TextField } from '../../ui/field.tsx';
+import { Checkbox, PasswordField, TextField } from '../../ui/field.tsx';
 import { QrCode } from '../../ui/qr.tsx';
 import { FailureNote, LoadView, Skeleton } from '../../ui/states.tsx';
 import { t } from './texts.ts';
@@ -35,15 +35,20 @@ function useNewKey(): Loaded<NewKey> {
 export function LinkApp({ onLinked }: { onLinked: (recoveryCodes: string[]) => void }) {
   const setup = useNewKey();
   const client = useClient();
+  // Another app takes the place of the one that is linked: then the server wants to know that it is really this person.
+  const replaces = !useSession().needsOtpSetup;
+  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const { busy, failure, run } = useAction();
   const digits = code.replace(/\s/g, '');
+  const complete = digits.length === 6 && (!replaces || password !== '');
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
-    if (digits.length !== 6) return;
+    if (!complete) return;
     void run(async () => {
-      const { recoveryCodes } = await client.call('POST /admin/api/otp/confirm', { body: { otp: digits } });
+      const body = { otp: digits, ...(replaces ? { password } : {}) };
+      const { recoveryCodes } = await client.call('POST /admin/api/otp/confirm', { body });
       onLinked(recoveryCodes);
     });
   };
@@ -65,6 +70,16 @@ export function LinkApp({ onLinked }: { onLinked: (recoveryCodes: string[]) => v
               </div>
             </div>
           </div>
+          {replaces && (
+            <PasswordField
+              label={t.current}
+              hint={t.currentHint}
+              autoComplete="current-password"
+              value={password}
+              onChange={setPassword}
+              error={failure?.code === 'credentials' ? t.currentWrong : undefined}
+            />
+          )}
           <TextField
             label={t.otpCode}
             className="input-code"
@@ -73,11 +88,11 @@ export function LinkApp({ onLinked }: { onLinked: (recoveryCodes: string[]) => v
             maxLength={7}
             value={code}
             onChange={setCode}
-            error={failure?.kind === 'refused' ? t.otpWrong : undefined}
+            error={failure?.code === 'code' ? t.otpWrong : undefined}
           />
-          {failure && failure.kind !== 'refused' && <FailureNote failure={failure} />}
+          {failure && failure.code !== 'code' && failure.code !== 'credentials' && <FailureNote failure={failure} />}
           <div>
-            <Button kind="primary" type="submit" busy={busy} disabled={digits.length !== 6}>
+            <Button kind="primary" type="submit" busy={busy} disabled={!complete}>
               {t.otpConfirm}
             </Button>
           </div>

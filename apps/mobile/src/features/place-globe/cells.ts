@@ -117,6 +117,7 @@ export function cut({ id, origin, attribution, roads, parks, water, buildings }:
  */
 export function lying(square: Pick<CutSquare, 'origin'>, ground: LatLng): Vec2 & { stretch: number } {
   const { lat, lng } = square.origin;
-  const east = (origin: LatLng): number => project(origin, { lat, lng: lng + 0.01 }).x - project(origin, { lat, lng }).x;
+  const east = (origin: LatLng): number =>
+    project(origin, { lat, lng: lng + 0.01 }).x - project(origin, { lat, lng }).x;
   return { ...project(ground, square.origin), stretch: east(ground) / east(square.origin) };
 }
