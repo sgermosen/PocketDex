@@ -34,7 +34,7 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   await game.at('welcome');
 });
 
-/** The fingers of these tests do not wait for anything by themselves, and right after the start the bars are still on their way in. */
+/** The start is over: its picture is gone and everything has come to rest. What touches or measures by itself does not wait for that. */
 const opened = async (game: Game): Promise<void> => {
   await game.open({ age: 'little' });
   await expect(game.page.getByTestId('opening')).toHaveCount(0);
