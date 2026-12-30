@@ -43,6 +43,7 @@ const about = (game: Game) => at(game, 'about');
 const notDouble = (game: Game) => game.page.waitForTimeout(500);
 /** Two taps on the same place, without looking where things have gone in between. */
 const twice = async (game: Game, id: string, ms: number) => {
+  await at(game, id).scrollIntoViewIfNeeded();
   await game.settled();
   const box = (await at(game, id).boundingBox())!;
   const x = Math.min(box.x + box.width / 2, game.page.viewportSize()!.width - 40);
