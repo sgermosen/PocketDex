@@ -14,7 +14,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['backflip', 'Ding!'],
     },
     {
-      id: 'scorchibald', name: 'Scorchibald', tint: ['#3b3230', '#e39a3f'], mood: 'grumpy', build: 'sturdy',
+      id: 'scorchibald', name: 'Scorchibald', tint: ['#d3923f', '#4b2f22'], mood: 'grumpy', build: 'sturdy',
       moment: 'Born over the sink, while a grown-up scraped off the black and said: "There. As good as new."',
       mischief: 'Insists that it is not burnt. It is "dark gold".',
       gift: 'Shows you how to scrape off a bad start and keep the good rest.',
@@ -42,7 +42,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['wink', 'Case Closed'],
     },
     {
-      id: 'beaterix', name: 'Beaterix', tint: ['#f4a9b8', '#7a4030'], mood: 'silly', build: 'zippy',
+      id: 'beaterix', name: 'Beaterix', tint: ['#f4a9b8', '#fde6b0'], mood: 'silly', build: 'zippy',
       moment: 'Born when two people got one beater each, and both were sure the other one had more on it.',
       mischief: 'Has two heads, and both of them shout "Not fair!" at the same time.',
       gift: 'Lets two people lick at once, until their noses touch.',
@@ -146,7 +146,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ something cold on a hot day
   ...family({ element: 'frost', mood: 'scared', seal: 'drop', treat: 'mango-cube', ring: 1, build: 'bright' }, [
     {
-      id: 'oopsorbet', name: 'Oopsorbet', tint: ['#ff9f3f', '#cfeef7'],
+      id: 'oopsorbet', name: 'Oopsorbet', tint: ['#ff9f3f', '#8fdcf2'],
       moment: 'Born from the last bite of an ice lolly, the one that was almost in your mouth when it fell.',
       mischief: 'Holds on to its own stick with both arms and slides off anyway.',
       gift: 'Shares its last bite with you when yours is on the pavement.',
@@ -154,7 +154,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['shrink', 'Slip and Plop'],
     },
     {
-      id: 'drippopotamus', name: 'Drippopotamus', tint: ['#f2637e', '#ffd166'], mood: 'silly', daypart: 'day', build: 'sturdy',
+      id: 'drippopotamus', name: 'Drippopotamus', tint: ['#a98fe6', '#7fdccb'], mood: 'silly', daypart: 'day', build: 'sturdy',
       moment: 'Born on the hottest day, when the ice lolly reached the elbow before it reached the mouth.',
       mischief: 'Dares you to lick your own elbow. Nobody can. Go on, try.',
       gift: 'Leaves a cool puddle that is big enough for everybody’s feet.',
@@ -262,7 +262,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ the smoke alarm at three in the morning
   ...family({ element: 'zap', mood: 'scared', seal: 'zigzag', treat: 'blueberry', ring: 2, daypart: 'night', build: 'zippy' }, [
     {
-      id: 'insomnibat', name: 'Insomnibat', tint: ['#f1f3f4', '#e5483d'], rarity: 'uncommon',
+      id: 'insomnibat', name: 'Insomnibat', tint: ['#a6dcc8', '#5d6a9c'], rarity: 'uncommon',
       moment: 'Born on the ceiling in the middle of the night, from one tiny "beep". Then nothing. Then "beep".',
       mischief: 'Beeps once and holds its breath, so that nobody knows which ceiling it was.',
       gift: 'Stays awake all night, so that you do not have to.',
@@ -270,7 +270,7 @@ export const species = inRealm('crumb-kingdom', 121, [
       trick: ['peekaboo', 'Which Ceiling?'],
     },
     {
-      id: 'falsalarma', name: 'Falsalarma', tint: ['#3f5fa8', '#ffd34d'], rarity: 'epic', mood: 'jumpy', daypart: 'dawn', build: 'bright',
+      id: 'falsalarma', name: 'Falsalarma', tint: ['#a6dcc8', '#3f5fa8'], rarity: 'epic', mood: 'jumpy', daypart: 'dawn', build: 'bright',
       moment: 'Born at breakfast, when the toast set off the alarm, and a stepdad, a great-grandma and a dog danced under it with tea towels.',
       mischief: 'Shouts "FIRE!" at toast, at candles and at one very red tomato.',
       gift: 'Would rather be wrong a hundred times than miss the one time that matters.',
@@ -302,7 +302,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ the drawer full of sachets
   ...family({ element: 'zap', mood: 'jumpy', seal: 'drop', treat: 'popcorn', ring: 1, build: 'zippy' }, [
     {
-      id: 'ketchuproar', name: 'Ketchuproar', tint: ['#e23b2e', '#f3e2c2'],
+      id: 'ketchuproar', name: 'Ketchuproar', tint: ['#e8432f', '#ffc94a'],
       moment: 'Born when the ketchup would not come out, would not come out, and then did. All of it. On a clean white shirt.',
       mischief: 'Says "Tear here", but will not tell you where "here" is.',
       gift: 'Has one squeeze ready for every boring potato.',
