@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { journal } from './journal.mjs';
 import { between, measure } from './measure.mjs';
 import { isStarted } from './started.mjs';
-import { begun, clashes, free, inOrder, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
+import { begun, clashes, free, halfway, inOrder, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
 import { unfinished } from './unfinished.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -93,11 +93,15 @@ function print({ rows, tasks, pages, tree, pieces }, details) {
     line('half', `${piece.changes.join(', ')}: saved in the middle of a sentence, does not pass the type check yet`);
     line('', piece.takeOver);
   }
+  const halves = halfway(tasks);
+  for (const t of halves) line('begun', `${t.id} ${t.title} · ${t.tier} · ${t.size} · nobody works on it`);
+  if (halves.length)
+    line('', 'Finish one of these before you begin another: its very next step stands under "Where it stands"');
   const last = pages.find((page) => page.next);
   const open = inOrder(tasks, last?.next).filter((t) => t.tier !== 'human' && free(t, tasks));
   // what somebody else is changing right now is free, but not now
-  for (const t of open.filter((t) => !clashes(t, tasks).length).slice(0, 5))
-    line('next', `${t.id} ${t.title} · ${t.tier} · ${t.size}${begun(t) ? ' · begun' : ''}`);
+  for (const t of open.filter((t) => !begun(t) && !clashes(t, tasks).length).slice(0, 5))
+    line('next', `${t.id} ${t.title} · ${t.tier} · ${t.size}`);
   const people = tasks.filter((t) => t.tier === 'human' && t.status !== 'done').length;
   line('', `${plural(open.length, 'free task')}, ${people} for people: npm run tasks`);
 

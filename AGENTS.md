@@ -20,7 +20,7 @@ git fetch origin claude/hopeful-lamport-b1xenn && git switch claude/hopeful-lamp
    [`docs/journal/`](docs/journal/README.md): it says *why*.
 2. **Has the other account stopped?** The owner says so, or `status` calls its tasks "silent". Then free them. Nothing of what it wrote is lost:
    `node tools/tasks.mjs stopped 2026-12-29-a`
-3. **Choose** what *Next* in that page names, otherwise the first line of `next` in the status. `2026-12-30-a` is your own page in the journal (today, first free letter):
+3. **Choose** what *Next* in that page names, or what the status calls `begun`: somebody had to stop in the middle of it, so finish it before something new begins. Otherwise the first line of `next`. `2026-12-30-a` is your own page in the journal (today, first free letter):
    `node tools/tasks.mjs take T-030 --by 2026-12-30-a`
 4. **Read its answer.** *"T-030 is yours, and everybody can see it"* stands on GitHub at that moment. Otherwise somebody was quicker: choose again. Never begin, and never send an agent, before you have read it.
 5. **Prepare:** `npm ci`, then `npm run assets` in the background. Read *Where it stands* in your task and `git log -3 --stat -- <its files>`, run its `verify` command. If the last one was

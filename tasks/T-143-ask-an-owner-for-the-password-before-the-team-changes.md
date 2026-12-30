@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: admin
-status: taken
-since: 2026-12-30 15:47
-by: 2026-12-29-a
+status: open
 needs: [T-084, T-085, T-086]
 files: [packages/core/src/routes.ts, apps/server/src/services/staff.ts, apps/server/src/routes/console-team.ts, apps/server/test/support/staff.ts, apps/server/test/console/support.ts, apps/server/test/console/team.test.ts, apps/server/test/console/attacks.test.ts, apps/server/test/console/guesses.test.ts, apps/server/test/console/audit.test.ts, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/own-password.tsx (new), apps/admin/src/pages/staff/texts.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/walk/flows-basics.cjs, docs/SECURITY.md]
 verify: npx vitest run --project server console/ && npx vitest run --project admin

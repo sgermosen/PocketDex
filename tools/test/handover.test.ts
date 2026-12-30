@@ -14,6 +14,7 @@ import {
   clashes,
   free,
   gaps,
+  halfway,
   inOrder,
   mayBeTakenOver,
   parse,
@@ -165,6 +166,22 @@ describe('what comes next', () => {
     const half = { ...waiting, body: started.replace('Just started.', 'Half of it works.') };
     expect([begun(waiting), begun(half), begun({ ...half, status: 'done' })]).toEqual([false, true, false]);
     expect([free(waiting, [task('T-1'), waiting]), free(half, [task('T-1'), half])]).toEqual([false, true]);
+  });
+
+  it('what somebody had to leave in the middle is named for whoever comes next, what was only reserved or written is not', () => {
+    const says = (id: string, text: string, more = {}) =>
+      task(id, { body: `## Goal\n\n## Where it stands\n${text}`, ...more });
+    const tasks = [
+      says('T-1', 'PAUSED since Wednesday. The rope is missing.'),
+      says('T-2', 'Not begun. It was only reserved.\n\n**Seen from outside:** the well is deep.'),
+      says('T-3', 'Nobody has begun. Found while playing.'),
+      says('T-4', ''),
+      says('T-5', 'Half of it works.', { status: 'taken' }),
+      says('T-6', 'Half of it works.', { status: 'done' }),
+      says('T-7', 'The first letter is written.', { tier: 'human' }),
+      task('T-8'),
+    ];
+    expect(ids(halfway(tasks as never[]))).toEqual(['T-1']);
   });
 
   it('two tasks that change the same file are not done at the same time, except when everybody adds a line to it', () => {

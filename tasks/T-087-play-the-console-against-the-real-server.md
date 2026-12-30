@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: admin
-status: taken
-since: 2026-12-30 15:47
-by: 2026-12-29-a
+status: open
 needs: [T-021, T-084, T-085, T-086]
 files: [apps/server/src/cli/seed-demo.ts, apps/server/src/cli/demo-crowd.ts (new), apps/server/test/cli.test.ts, apps/server/test/console/pretend.test.ts (new), e2e/console.spec.ts (new), e2e/support/console.ts (new), e2e/support/ports.mjs, apps/admin/test/walk/visitor.cjs, apps/admin/test/walk/flows-basics.cjs, apps/admin/test/fake/guard.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/admin/README.md]
 verify: npx vitest run --project server console/pretend cli && npx vitest run --project admin && npm run e2e -- console

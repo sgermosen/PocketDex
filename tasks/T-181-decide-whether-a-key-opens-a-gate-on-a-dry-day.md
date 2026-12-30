@@ -5,9 +5,7 @@ phase: 3
 tier: sonnet
 size: S
 area: content
-status: taken
-since: 2026-12-30 14:47
-by: 2026-12-29-a
+status: open
 needs: [T-102]
 files: [packages/content/src/offers.ts, packages/content/src/es/shared.ts, packages/content/test/finish.test.ts, docs/GAME_DESIGN.md, docs/ENGAGEMENT.md, docs/store/LISTING_EN.md, docs/legal/en/refunds.md]
 verify: npm run simulate && npx vitest run --project content finish

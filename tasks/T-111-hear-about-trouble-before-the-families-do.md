@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: taken
-since: 2026-12-30 15:47
-by: 2026-12-29-a
+status: open
 needs: [T-086]
 files: [apps/server/src/db/migrations/009_trouble.sql (new), apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/services/outbox.ts, apps/server/src/services/settlement.ts, apps/server/src/cli/health.ts (new), apps/server/src/cli/index.ts, apps/server/test/jobs.test.ts, apps/server/test/cli.test.ts, apps/server/test/shop/settlement.test.ts, infra/check.sh, infra/test.sh, infra/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server jobs cli shop/settlement && sh -n infra/check.sh && sh -n infra/test.sh

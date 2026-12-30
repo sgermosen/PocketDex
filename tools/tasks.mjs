@@ -77,11 +77,15 @@ export const readTasks = (from = folder) =>
     .map((f) => parse(f, readFileSync(join(from, f), 'utf8')))
     .sort((a, b) => String(a.phase).localeCompare(String(b.phase)) || String(a.id).localeCompare(String(b.id)));
 
+/** The words with which people say that a task was only written, or only reserved. Remarks of others may follow. */
+const UNTOUCHED = /^(?:$|Just started\.$|Not begun\b|Nobody has begun\b)/;
 /** Somebody has worked on it and had to stop: the text under "Where it stands" says how far it is. */
 export function begun(task) {
   const [, text = ''] = task.body.split(STANDS);
-  return task.status !== 'done' && !['', 'Just started.'].includes(text.trim());
+  return task.status !== 'done' && !UNTOUCHED.test(text.trim());
 }
+/** In the middle of the work, and nobody is there. To finish one of these is worth more than to begin another one. */
+export const halfway = (tasks) => tasks.filter((t) => t.status === 'open' && t.tier !== 'human' && begun(t));
 
 /**
  * Whoever had it before was allowed to begin, so only a task that nobody has begun waits for others.
@@ -455,7 +459,7 @@ async function main(args) {
     for (const t of theirs) {
       const file = join(folder, t.file);
       writeFileSync(file, change(readFileSync(file, 'utf8'), { status: 'open', by: undefined, since: undefined }));
-      console.log(`${t.id} is free again · ${t.title}`);
+      console.log(`${t.id} is free again · ${t.title}${begun(t) ? '' : ' · nobody has begun it, says its page'}`);
     }
     console.log('Now: npm run save');
     return;
@@ -486,6 +490,10 @@ async function main(args) {
       const empty = task.body.match(/^- \[ \] .*$/gm) ?? [];
       if (empty.length) console.log(`Not ticked. Say why under "Where it stands":\n${empty.join('\n')}\n`);
     }
+    if (command === 'leave' && !begun(task))
+      console.log(
+        `Its page says that nobody has begun. Have you done something? Write it under "Where it stands" first.\n`,
+      );
     const file = join(folder, task.file);
     const status = command === 'done' ? 'done' : 'open';
     writeFileSync(file, change(readFileSync(file, 'utf8'), { status, by: undefined, since: undefined }));

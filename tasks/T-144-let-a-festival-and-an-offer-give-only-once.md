@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: server
-status: taken
-since: 2026-12-30 15:47
-by: 2026-12-29-a
+status: open
 needs: [T-086]
 files: [packages/core/src/quests.ts, packages/core/src/state.ts, packages/core/src/player.ts, packages/core/src/guest.ts, packages/core/src/rules/calendar-roll.ts, packages/core/test/quests.test.ts, packages/core/test/saves.test.ts, packages/content/src/live-check.ts, packages/content/src/live-gifts.ts, packages/content/test/live-check.test.ts, apps/server/src/services/live.ts, apps/server/test/live.test.ts, apps/server/test/console/game.test.ts, apps/admin/src/pages/live/texts.ts, docs/SECURITY.md, docs/guides/ADD_A_FESTIVAL.md]
 verify: npx vitest run --project core quests saves && npx vitest run --project content live-check && npx vitest run --project server console/game live

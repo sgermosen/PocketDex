@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 14:47
-by: 2026-12-29-a
+status: open
 needs: []
 files: [apps/mobile/src/features/account/Leave.tsx, apps/mobile/src/features/account/Letter.tsx, apps/mobile/src/features/account/ChildPage.tsx, apps/mobile/src/features/account/Manage.tsx, apps/mobile/src/features/account/Phones.tsx, apps/mobile/src/features/account/AccountScreen.tsx, apps/mobile/src/features/account/Login.tsx, apps/mobile/src/features/account/Doors.tsx, apps/mobile/src/features/account/NameAndFigure.tsx, apps/mobile/src/features/account/account.ts, apps/mobile/src/features/pairing/Password.tsx, apps/mobile/src/features/pairing/PairPhoneScreen.tsx, apps/mobile/src/features/parents/ChildCard.tsx, apps/mobile/src/features/parents/ReportScreen.tsx, apps/mobile/src/features/parents/doors.ts, apps/mobile/src/features/photo/PhotoScreen.tsx, apps/mobile/src/features/safety/Age.tsx, apps/mobile/src/state/way-back.ts (new), apps/mobile/src/state/forgotten.ts (new), apps/mobile/src/contracts/nav.ts, apps/mobile/src/ui/surfaces/Together.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/test/way-back.test.ts (new), apps/mobile/test/features/account.test.ts, apps/mobile/test/features/parents.test.ts, apps/mobile/test/features/pairing.test.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, e2e/account.spec.ts, e2e/parents.spec.ts, e2e/pairing.spec.ts, e2e/play-on.spec.ts, e2e/ears.spec.ts, e2e/support/letters.ts (new), docs/UX_BLUEPRINT.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile account parents && npm run e2e -- account && npm run e2e -- parents

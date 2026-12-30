@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 15:47
-by: 2026-12-29-a
+status: open
 needs: [T-066, T-070, T-086]
 files: [packages/core/src/version.ts (new), packages/core/src/index.ts, packages/core/src/api.ts, packages/core/src/content-types.ts, packages/core/test/version.test.ts (new), packages/core/test/strange-input.test.ts, packages/content/src/live-check.ts (new), packages/content/test/live-check.test.ts (new), apps/server/src/http/errors.ts, apps/server/src/http/route.ts, apps/server/src/app.ts, apps/server/src/services/live-schema.ts (new), apps/server/test/http/versions.test.ts (new), apps/server/test/old-apps/* (new), apps/mobile/src/contracts/state.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/age.ts (new), apps/mobile/src/nav/newer.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/test/game-sync.test.ts, apps/admin/src/pages/live/live.tsx, apps/admin/src/pages/live/versions.tsx (new), apps/admin/src/live/diff.ts, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, e2e/newer.spec.ts (new), brand.json, apps/mobile/src/config.ts, .github/workflows/release.yml, docs/ARCHITECTURE.md, docs/DEPLOYMENT.md]
 verify: npx vitest run --project core version strange && npx vitest run --project server versions && npx vitest run --project mobile game-sync && npm run e2e -- newer

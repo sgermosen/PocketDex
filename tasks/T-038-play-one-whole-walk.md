@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: M
 area: app
-status: taken
-since: 2026-12-30 05:03
-by: 2026-12-29-a
+status: open
 needs: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 files: [e2e/whole-walk.spec.ts (new), apps/mobile/src/features/*, packages/core/src/commands.ts, packages/core/src/state.ts, docs/UX_BLUEPRINT.md, docs/GAME_DESIGN.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
 verify: npm run e2e -- whole-walk

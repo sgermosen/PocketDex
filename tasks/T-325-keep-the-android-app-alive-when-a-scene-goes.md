@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: S
 area: app
-status: taken
-by: 2026-12-29-a
-since: 2026-12-30 16:31
+status: open
 needs: [T-096]
 files: [apps/mobile/src/stage/look/next-light.ts (new), apps/mobile/src/stage/look/StudioLight.tsx (new), apps/mobile/src/stage/look/Weather.tsx, apps/mobile/src/stage/Root.tsx, apps/mobile/test/stage/next-light.test.ts (new)]
 verify: npx vitest run --project mobile next-light && npm run look -- phone -g "globe-asleep|encounter|game-statue|game-night-lights|campfire|garden"

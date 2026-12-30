@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: art
-status: taken
-since: 2026-12-30 05:26
-by: 2026-12-29-a
+status: open
 needs: [T-090, T-091, T-092, T-093, T-094, T-165]
 files: [packages/creature-factory/src/**, packages/creature-factory/test/**, packages/creature-factory/README.md, packages/content/looks/**, packages/glb/src/write.ts, packages/glb/test/glb.test.ts, tasks/T-166-decide-on-rounder-models.md]
 verify: npx vitest run --project creature-factory && npm run looks:check
