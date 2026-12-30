@@ -30,9 +30,6 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 - [ ] `npm run check` is green, and the pictures were looked at
 
 ## Where it stands
-Just started.
-
-## Where it stands
 - **Hyphens: built.** `<Words>` keeps every word with a hyphen in one line: `ui/text/hyphens.ts` finds them, `together.native.ts` writes U+2060 behind the hyphen, `together.tsx` (browser) uses a style, so tests find the text as it is written. A word that is too long gives back what large letters have added, then it may break at its hyphen (`whole.native.ts`, `shrink.ts`).
   `unbroken()` and every U+2011 are gone; tests in `packages/i18n` and `test/ui/hyphens.test.ts` keep them out. `torn` looks at the whole word now, and *it says no* in `everybody.spec.ts` proves it.
 - **Gate: built.** Below 500 points of height for each time the letters grow, the picture goes, title and sum stay in one line (they shrink a little) and the rest moves closer together. On 320 x 568 with letters of 1.3 the whole reason is there in English and three of four lines in Spanish. The card also stays away from the clock and the buttons of the phone now
@@ -48,3 +45,11 @@ Just started.
 **Seen from outside** (the lead, 13:32 UTC), two things about your files:
 - **The sign U+2060 is invisible on a real Android phone.** `phone -g "without 3D: screen-hyphens"` (look `phone-mya5zb0b`, a new scene in `src/debug/parade.ts`): *Privacy notice for / grown-ups* stands in two lines, "grown-ups" is whole, with no box and no gap behind the hyphen. The gate (`question-grown-up`) is right there, too. The same on an iPhone waits for a free Mac.
 - The same picture showed the dots of a list in the middle of their paragraph instead of beside its first line. `FLAT` in `Words.tsx` said `textAlignVertical: 'center'`, which only Android knows: words in a box that is taller than they are stood somewhere else than on an iPhone and in the browser. It is gone, and a test in `words.test.ts` keeps it out. All screens of the real app are being photographed again.
+
+**Looked at by 2026-12-30-a (13:50 UTC), played with six sizes of phones, six sizes of letters, both languages and the edges that a phone keeps for its clock and buttons.** Repaired:
+- *¿Cómo caminamos / ?*: with large letters the question mark stood alone in its line, in the browser and by the same rule on a phone, and no test said a word. Signs belong to their word now (`CLOSING`, `OPENING` in `hyphens.ts`, `torn.ts`, `shrink.ts`, `torn` in `friendly.ts`); *it says no* proves it.
+- The gate showed one of three lines on 320 x 568 with **usual** letters and an edge of 24 points above and below, and with letters of 1.1. Now it is at least two lines everywhere, and in Spanish with 1.3 the whole reason. Its test plays with these edges (`Emulation.setSafeAreaInsetsOverride`), so the safe area has been seen.
+- By ear nobody could check what was typed: a phone reads the box of the sum as one thing, and that said only the numbers. Now it says the answer and *Try again*, too.
+- Titles with one line (*A new account*, *Intercambio*) stood 4 points from the round button; now 8.
+- A text in several pieces began again with its largest letters whenever its page was drawn anew, and was read aloud with the hidden sign in it (`plainText`).
+- In a browser with our own three fonts U+2060 has no width and leaves no gap. The real phone is still to be looked at: `screen-hyphens` stands in `src/debug/parade.ts`, `npm run look -- phone -g screen-hyphens`, then `-- iphone`.

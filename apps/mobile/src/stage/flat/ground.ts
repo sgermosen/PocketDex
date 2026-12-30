@@ -13,9 +13,11 @@ import { fill, line, paintSlowly, pathOf, retire } from '../../fx/painting.ts';
 import { alpha, mix, shadow } from '../../ui/theme/colour-math.ts';
 import type { Frame } from './flat.ts';
 import { cut, stillFits } from './flat.ts';
+import { paintInOrder } from './order.ts';
 
-/** Pixels. The phones that need this picture have little memory. */
-const MOST_PIXELS = 4_000_000;
+/** Pixels. The phones that need this picture have little memory, and paint it without help of their graphics chip. */
+const MOST_PIXELS = 2_600_000;
+const SKETCH_PIXELS = 700_000;
 /** Metres in reality, but never thinner than so many points. */
 const ROADS = { path: 3, street: 7, major: 10 } as const;
 const THINNEST = { path: 1.4, street: 1.6, major: 2.4 } as const;
@@ -58,8 +60,6 @@ const same = (a: GroundWish, b: GroundWish): boolean => a.map === b.map && a.the
 
 export function createGround() {
   const store = createStore<{ laid: LaidGround | null }>(() => ({ laid: null }));
-  let coming: GroundWish | null = null;
-  let newest = 0;
   /** Pieces of the pattern and trees by square. They belong to one theme and one map. */
   const pieces = new Map<string, FlatPiece[]>();
   const trees = new Map<string, FlatTree[]>();
@@ -98,7 +98,7 @@ export function createGround() {
       }
   }
 
-  /** `quick` = without the pattern, which takes the longest. */
+  /** `quick` = without the pattern and the trees, which take the longest. */
   function* draw(canvas: SkCanvas, { map, theme, whole, frame }: GroundWish, quick: boolean): Generator<unknown> {
     const look = lookOf(theme);
     const { scale } = frame;
@@ -225,18 +225,20 @@ export function createGround() {
         }
       }
 
-      const [shade, ...leaves] = [alpha(shadow(look.green, 0.6), 0.42), ...look.leaves].map((colour) =>
-        own(fill(colour)),
-      );
-      const lit = look.leaves.map((colour) => own(fill(mix(colour, '#fff6d8', 0.24))));
-      const planted = whole ? [[...flatGroves(map, GROVE_POINTS / scale)]] : treesIn(map, frame);
-      for (const some of planted) {
-        for (const { x, y, r } of some) canvas.drawCircle(x + r * 0.16, y - r * 0.34, r * 1.04, shade!);
-        for (const { x, y, r, leaves: kind } of some) {
-          canvas.drawCircle(x, y, r, leaves[kind]!);
-          canvas.drawCircle(x - r * 0.2, y + r * 0.24, r * 0.64, lit[kind]!);
+      if (!quick) {
+        const [shade, ...leaves] = [alpha(shadow(look.green, 0.6), 0.42), ...look.leaves].map((colour) =>
+          own(fill(colour)),
+        );
+        const lit = look.leaves.map((colour) => own(fill(mix(colour, '#fff6d8', 0.24))));
+        const planted = whole ? [[...flatGroves(map, GROVE_POINTS / scale)]] : treesIn(map, frame);
+        for (const some of planted) {
+          for (const { x, y, r } of some) canvas.drawCircle(x + r * 0.16, y - r * 0.34, r * 1.04, shade!);
+          for (const { x, y, r, leaves: kind } of some) {
+            canvas.drawCircle(x, y, r, leaves[kind]!);
+            canvas.drawCircle(x - r * 0.2, y + r * 0.24, r * 0.64, lit[kind]!);
+          }
+          yield;
         }
-        yield;
       }
       canvas.restore();
       if (!whole) canvas.drawPath(island, own(line(alpha('#ffffff', 0.55), 2.4)));
@@ -245,47 +247,34 @@ export function createGround() {
     }
   }
 
-  function lay(wish: GroundWish, image: SkImage): void {
-    const { laid } = store.getState();
-    store.setState({ laid: { ...wish, image } });
-    retire(laid?.image);
-  }
+  const order = paintInOrder<GroundWish, SkImage>({
+    same,
+    enough: (laid, wish) => stillFits(laid.frame, wish.frame),
+    paint: (wish, quick, wanted) => {
+      const { width, height, scale } = wish.frame;
+      const easel = {
+        width: width * scale,
+        height: height * scale,
+        density: PixelRatio.get(),
+        mostPixels: quick ? SKETCH_PIXELS : MOST_PIXELS,
+      };
+      return paintSlowly(easel, wanted, (canvas) => draw(canvas, wish, quick)).catch(() => null);
+    },
+    lay: (wish, image) => {
+      const { laid } = store.getState();
+      store.setState({ laid: { ...wish, image } });
+      retire(laid?.image);
+    },
+    drop: (image) => image.dispose(),
+  });
 
   return {
     store,
-    /** Paints this piece of the map, unless what is there or on its way is enough for it. */
-    async want(wish: GroundWish): Promise<void> {
-      const { laid } = store.getState();
-      if (coming && same(coming, wish) && stillFits(coming.frame, wish.frame)) return;
-      if (!coming && laid && same(laid, wish) && stillFits(laid.frame, wish.frame)) return;
-      const mine = ++newest;
-      coming = wish;
-      const paint = (quick: boolean): Promise<SkImage | null> =>
-        paintSlowly(
-          {
-            width: wish.frame.width * wish.frame.scale,
-            height: wish.frame.height * wish.frame.scale,
-            density: PixelRatio.get(),
-            mostPixels: MOST_PIXELS,
-          },
-          () => mine === newest,
-          (canvas) => draw(canvas, wish, quick),
-        ).catch(() => null);
-      // nobody looks at an empty table: first everything without the pattern, which a slow phone needs a moment for
-      for (const quick of laid && same(laid, wish) ? [false] : [true, false]) {
-        const image = await paint(quick);
-        if (mine !== newest) {
-          image?.dispose();
-          return;
-        }
-        if (image) lay(wish, image);
-      }
-      coming = null;
-    },
+    /** Paints this piece of the map, unless what is there is enough for it. */
+    want: order.want,
     /** The globe has moved, or somebody else plays: nothing of the old streets stays. */
     forget(): void {
-      newest++;
-      coming = null;
+      order.forget();
       const { laid } = store.getState();
       store.setState({ laid: null });
       retire(laid?.image);
