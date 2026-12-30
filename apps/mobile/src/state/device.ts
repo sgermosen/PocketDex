@@ -9,7 +9,6 @@ import { createStore } from 'zustand/vanilla';
 import type { Services } from '../contracts/services.ts';
 import type { DeviceSettings, DeviceStore, GameStore } from '../contracts/state.ts';
 import { SECURE } from '../services/shared/keys.ts';
-import { createListeners } from '../services/shared/listeners.ts';
 import type { Timers } from '../services/shared/timing.ts';
 import { realTimers } from '../services/shared/timing.ts';
 import type { Regions } from './regions.ts';
@@ -61,9 +60,11 @@ export interface Device {
    * a child: call it again when the walk is over. What has arrived meanwhile is drawn then.
    */
   renewRegions(): Promise<void>;
-  /** The map of the placed globe can be drawn now, or there is another globe. */
-  onMap(listener: (globe: PlacedGlobe | null, packs: AtlasPack[]) => void): () => void;
+  /** The map of the placed globe can be drawn now, or there is another globe. The region is ready when everybody has drawn it. */
+  onMap(listener: MapListener): () => void;
 }
+/** Answers false, perhaps later, when this map was not wanted any more in the moment it was finished. */
+type MapListener = (globe: PlacedGlobe | null, packs: AtlasPack[], isWanted?: () => boolean) => unknown;
 
 const isGlobe = (v: unknown): v is PlacedGlobe => {
   const g = v as Partial<PlacedGlobe> | null;
@@ -89,7 +90,7 @@ export function createDeviceStore({
   speak,
   timers = realTimers,
 }: DeviceDeps): Device {
-  const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
+  const maps = new Set<MapListener>();
   /** There is something to see of this globe: its streets, or the meadow. */
   let shown: PlacedGlobe | null = null;
   const now = (): number => services.clock.now();
@@ -103,9 +104,14 @@ export function createDeviceStore({
     speak(localeOf(settings));
   }
 
-  function show(globe: PlacedGlobe | null, packs: AtlasPack[]): void {
+  async function show(globe: PlacedGlobe | null, packs: AtlasPack[], isWanted?: () => boolean): Promise<boolean> {
     shown = globe;
-    maps.emit(globe, packs);
+    const drawn = await Promise.all([...maps].map((draw) => draw(globe, packs, isWanted)));
+    return !drawn.includes(false);
+  }
+  /** Nobody waits for the meadow: the streets take its place whenever they are here. */
+  function showMeadow(globe: PlacedGlobe | null): void {
+    show(globe, []).catch((error: unknown) => console.error('No meadow', error));
   }
 
   /** New squares are on the phone, but the map was not drawn again. */
@@ -120,8 +126,8 @@ export function createDeviceStore({
     late = true;
     const packs = fresh ?? (await regions.load(globe));
     if (store.getState().globe !== globe || isWalking()) return;
-    late = false;
-    show(globe, packs);
+    // nobody disappears in front of a child who has set off while the map was being drawn
+    if (await show(globe, packs, () => !isWalking())) late = false;
   }
 
   async function loadRegions(seen?: readonly AtlasPack[]): Promise<void> {
@@ -130,15 +136,17 @@ export function createDeviceStore({
     const isStillHere = (): boolean => store.getState().globe === globe;
     store.setState({ region: 'loading' });
     const patience = timers.set(() => {
-      if (isStillHere() && shown !== globe) show(globe, []);
+      if (isStillHere() && shown !== globe) showMeadow(globe);
     }, PATIENCE_MS);
     try {
       const packs = await regions.load(globe, seen);
       const quietPlaces = (await regions.quiet()).length;
       if (!isStillHere()) return;
+      // an old phone may draw longer than the patience lasts
+      timers.clear(patience);
+      if (!(await show(globe, packs))) return;
       store.setState({ region: 'ready', quietPlaces });
       late = false;
-      show(globe, packs);
     } catch (error) {
       if (isStillHere()) store.setState({ region: 'missing' });
       throw error;
@@ -202,7 +210,7 @@ export function createDeviceStore({
       await services.secure.set(SECURE.globe, JSON.stringify(globe));
       set({ globe, region: 'loading' });
       // a calm meadow at once; the streets come as soon as they are here
-      show(globe, []);
+      showMeadow(globe);
       await loadRegions(seen);
     },
     lookAround: (square) => regions.look(square),
@@ -210,7 +218,7 @@ export function createDeviceStore({
       // first of all: otherwise a place that this phone could not forget would be back at the next start
       await services.secure.remove(SECURE.globe);
       set({ globe: null, region: 'none', quietPlaces: 0 });
-      show(null, []);
+      showMeadow(null);
       await regions.forget();
     },
     async keepQuiet(pos) {
@@ -243,7 +251,10 @@ export function createDeviceStore({
       });
       return renewing;
     },
-    onMap: (listener) => maps.add(listener),
+    onMap(listener) {
+      maps.add(listener);
+      return () => void maps.delete(listener);
+    },
     async open() {
       const saved = await services.local.get<Partial<DeviceSettings>>(SETTINGS);
       const settings = { ...DEFAULT_SETTINGS, ...saved };

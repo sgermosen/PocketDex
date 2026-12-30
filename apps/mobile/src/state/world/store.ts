@@ -4,14 +4,14 @@
  */
 import type { AtlasPack, PlayerState, Ring, Vec2, WalkMode } from '@game/core';
 import { BALANCE } from '@game/core';
-import type { GlobeMap, Neighbour, PlacedGlobe, WalkStep, WellPlace } from '@game/globe';
-import { buildGlobeMap, emptyGlobeMap, neighbours, wellsNear } from '@game/globe';
+import type { GlobeMap, Neighbour, PlacedGlobe, Steps, WalkStep, WellPlace } from '@game/globe';
+import { globeMapSteps, meadowSteps, neighbours, wellsNear } from '@game/globe';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
 import type { Services } from '../../contracts/services.ts';
 import type { DeviceStore, GameStore, WorldStore } from '../../contracts/state.ts';
 import type { Timers } from '../../services/shared/timing.ts';
-import { realTimers } from '../../services/shared/timing.ts';
+import { realTimers, sleep } from '../../services/shared/timing.ts';
 import type { Guide } from './guides.ts';
 import { createGuide } from './guides.ts';
 
@@ -23,8 +23,13 @@ export interface WorldDeps {
 }
 export interface World {
   store: StoreApi<WorldStore>;
-  /** Draws the map. Takes a moment on a phone, so it is not done at the very start. */
+  /** Draws the map at once. Only for tests: a globe of two kilometres holds an old phone for seconds. */
   setMap(globe: PlacedGlobe | null, packs: AtlasPack[]): void;
+  /**
+   * Draws the map in small pieces, and shows the old one until the new one is finished. False: something newer came in between, or `isWanted`
+   * said no at the end.
+   */
+  drawMap(globe: PlacedGlobe | null, packs: AtlasPack[], isWanted?: () => boolean): Promise<boolean>;
   /** The app goes to the background and comes back. */
   pause(): void;
   resume(): void;
@@ -39,6 +44,9 @@ const LOOK_SAVING_MS = 3_000;
 const STEP_LASTS_MS = 2_500;
 /** Standing still is measured over this time. Step counters of phones answer with a delay. */
 const CALM_MS = 4_000;
+/** The map is drawn in slices like this. In the pause between two of them a finger is heard and a picture appears. */
+const SLICE_MS = 8;
+const PAUSE_MS = 4;
 
 const sameNear = (a: Neighbour[], b: Neighbour[]): boolean =>
   a.length === b.length && a.every((x, i) => x.key === b[i]!.key && x.hidden === b[i]!.hidden && x.pos === b[i]!.pos);
@@ -73,11 +81,52 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   const now = (): number => services.clock.now();
   const show = (change: Partial<WorldStore>): void => store.setState(change);
 
-  function mapOf(globe: PlacedGlobe | null, packs: AtlasPack[]): GlobeMap {
-    if (!globe) return emptyGlobeMap();
+  function stepsOf(globe: PlacedGlobe | null, packs: AtlasPack[]): Steps<GlobeMap> {
+    if (!globe) return meadowSteps();
     // the family's rules for this phone may be stricter than the globe that a QR code has brought
     const radiusM = Math.min(globe.radiusM, game.getState().player.safety.radiusM);
-    return packs.length ? buildGlobeMap({ ...globe, radiusM }, packs) : emptyGlobeMap({ ...globe, radiusM });
+    return packs.length ? globeMapSteps({ ...globe, radiusM }, packs) : meadowSteps({ ...globe, radiusM });
+  }
+
+  /** Only the newest order for a map counts. */
+  let orders = 0;
+  let drawing: Promise<boolean> | null = null;
+  function drawMap(globe: PlacedGlobe | null, packs: AtlasPack[], isWanted = () => true): Promise<boolean> {
+    const mine = ++orders;
+    const draw = async (): Promise<boolean> => {
+      const steps = stepsOf(globe, packs);
+      for (;;) {
+        const until = performance.now() + SLICE_MS;
+        let step = steps.next();
+        while (!step.done && performance.now() < until) step = steps.next();
+        if (step.done) {
+          if (!isWanted()) return false;
+          use(step.value, packs.length > 0);
+          return true;
+        }
+        await sleep(PAUSE_MS, timers);
+        if (mine !== orders) return false;
+      }
+    };
+    const job = draw().finally(() => {
+      if (drawing === job) drawing = null;
+    });
+    drawing = job;
+    return job;
+  }
+
+  function use(map: GlobeMap, hasPacks: boolean): void {
+    const old = store.getState().map;
+    const running = guide?.mode;
+    if (running) end();
+    const elsewhere = old?.globe.salt !== map.globe.salt;
+    show({ map, near: [], wells: [], ...(elsewhere ? { pos: { x: 0, y: 0 } } : {}) });
+    // a globe at another place: its streets are still on their way, and useSensors begins again when they are here. Or the streets are here,
+    // and too few places are left on them
+    const lost = running === 'gps' && !hasStreets(map) && (elsewhere || hasPacks);
+    if (lost) show({ sensors: 'noMap', moving: false, route: [] });
+    if (running && !lost) begin(running);
+    else look();
   }
 
   // ---------------------------------------------------------------- metres
@@ -239,7 +288,10 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
         if (mine !== starts) return;
         if (permission !== 'granted') return set({ sensors: 'denied', askable: permission === 'unasked' });
       }
-      if (!get().map) set({ map: mapOf(device.getState().globe, []) });
+      while (!get().map) {
+        await (drawing ?? drawMap(device.getState().globe, []));
+        if (mine !== starts) return;
+      }
       set({ sensors: 'ok' });
       begin(mode);
     },
@@ -266,19 +318,13 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   return {
     store,
     setMap(globe, packs) {
-      const old = store.getState().map;
-      const map = mapOf(globe, packs);
-      const running = guide?.mode;
-      if (running) end();
-      const elsewhere = old?.globe.salt !== map.globe.salt;
-      show({ map, near: [], wells: [], ...(elsewhere ? { pos: { x: 0, y: 0 } } : {}) });
-      // a globe at another place: its streets are still on their way, and useSensors begins again when they are here. Or the streets are here,
-      // and too few places are left on them
-      const lost = running === 'gps' && !hasStreets(map) && (elsewhere || packs.length > 0);
-      if (lost) show({ sensors: 'noMap', moving: false, route: [] });
-      if (running && !lost) begin(running);
-      else look();
+      orders++;
+      const steps = stepsOf(globe, packs);
+      let step = steps.next();
+      while (!step.done) step = steps.next();
+      use(step.value, packs.length > 0);
     },
+    drawMap,
     pause() {
       if (paused) return;
       paused = true;

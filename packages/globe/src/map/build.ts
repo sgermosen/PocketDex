@@ -46,7 +46,8 @@ export function* globeMapSteps(globe: PlacedGlobe, packs: readonly AtlasPack[]):
 /** No map: a calm meadow with paths, a pond and little woods. Without a globe it is the same one for everybody. */
 export const emptyGlobeMap = (globe: PlacedGlobe = NOWHERE): GlobeMap => finish(meadowSteps(globe));
 
-function* meadowSteps(globe: PlacedGlobe): Steps<GlobeMap> {
+/** The same with pauses. */
+export function* meadowSteps(globe: PlacedGlobe = NOWHERE): Steps<GlobeMap> {
   const settled = settle(globe);
   const joined = inventMeadow(settled);
   yield;
