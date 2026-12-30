@@ -71,7 +71,7 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
       testID="place-first"
     >
       {low ? (
-        <>
+        <View style={styles.what}>
           <View style={styles.beside}>
             <OverTheStreets width={100} />
             <Words kind="heading" style={styles.grow}>
@@ -79,7 +79,7 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
             </Words>
           </View>
           <Words color="soft">{t('placeGlobe.first.text')}</Words>
-        </>
+        </View>
       ) : null}
       <Card look="felt" colour={colours.navy} style={styles.promise}>
         <View style={styles.said}>
@@ -88,17 +88,34 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
             {t('placeGlobe.first.promise')}
           </Words>
         </View>
-        <Button label={t('placeGlobe.leaves.open')} kind="quiet" onPress={explain} testID="place-leaves" />
+        <Button
+          label={t('placeGlobe.leaves.open')}
+          kind="quiet"
+          onPress={explain}
+          style={low && styles.close}
+          testID="place-leaves"
+        />
       </Card>
-      <Button label={t('placeGlobe.first.copy')} icon="phone-pair" kind="quiet" onPress={onCopy} testID="place-copy" />
+      <Button
+        label={t('placeGlobe.first.copy')}
+        icon="phone-pair"
+        kind="quiet"
+        lines={low ? 1 : 2}
+        onPress={onCopy}
+        style={low && styles.close}
+        testID="place-copy"
+      />
     </Leaf>
   );
 }
 
 const styles = StyleSheet.create({
   picture: { alignItems: 'center' },
+  what: { gap: SPACE.tiny },
   beside: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   promise: { gap: 0, paddingBottom: SPACE.tiny },
   said: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   grow: { flex: 1 },
+  /** So that the last way, to copy a globe, is not hidden behind the next step. A small old phone is just the one that needs it. */
+  close: { marginVertical: -SPACE.small },
 });

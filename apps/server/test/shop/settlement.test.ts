@@ -423,6 +423,9 @@ describe('the repair job', () => {
   });
 
   it('gives a silent store a minute, because the other jobs wait behind this one', async () => {
+    // the tests before have left deliveries open, and only chance knows how many
+    world.clock.advance(3 * MINUTE);
+    await world.services.settlement.repair();
     const { finish } = world.store;
     world.store.finish = notReported;
     for (let i = 0; i < 9; i++) await buy(world, await buyer(world), outfit(world).id);

@@ -73,10 +73,10 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 Tried in the browser with a guest and the real file route (`build/assets` of `npm run assets`): a friend from the second globe brings all 94 files of its home with the next heart-beat, and the guardians of the globes 2, 3, 4 and 6 stood behind
 their stories in their own scenery. The egg turns into the figure as soon as its pack is complete.
 
-**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 04:19: looks, content and backlog were green; types, lint and 3 of 5088 unit tests were red in files that others were writing at that minute (T-025, T-042, T-053, T-061, T-071, T-073, `creature-factory`), nothing of this task.
-`infra/smoke.mjs` asks for its file as a guest now; that was not run against a server that is out in the world.
+**Played by a second pair of eyes** (30 December, 05:58, in the browser with the real files): a guest whose second globe has just woken up, and a tunnel after 24 files. Nothing is said and nothing is shown. After the tunnel the app goes on where it stopped: 136 answers for 136
+files, nothing is loaded twice, no request says who asks, the list is read once. Behind the story of that globe its guardian stands as itself, and as a shape while it is still in the Mist. The code was read from the first to the last line: no fault found.
 
-**Next step:** the `verify` command, `npm run check`, then `done`.
+**Not tried:** `infra/smoke.mjs`, which asks for its file as a guest now, against a server that is out in the world.
 
 **Seen from outside** (30 December, 04:12, by the second pair of eyes of T-064)
 - `hear()` in `apps/mobile/src/state/start.ts`: the topic `state` only sends what waits. But the server says `state` whenever the live line has opened again, so everything that was said on `family` and `approval` while it was closed is lost: a child who joined, a yes of a grown-up. The lists of T-064 load on `state` since

@@ -13,6 +13,7 @@ import type { AgeBand, Command, Creature } from '@game/core';
 import { charmEffect, DEFAULT_AVATAR, nickname } from '@game/core';
 import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import type { Game } from './game.ts';
+import { expect } from './game.ts';
 
 /**
  * Phones with an account live in the real time: the server refuses whatever is older than a week, and open() goes to a day in May.
@@ -123,5 +124,13 @@ export async function befriendOnServer(game: Game): Promise<Creature> {
   // a new friend sits down in the team by itself, and nobody from the team can be traded
   await run({ type: 'creature.team', uids: [] });
   await game.do((g) => g.stores.game.getState().syncNow());
+  // what the game says about it hangs over the next pages, one note after the other with a breath in between
+  const notes = game.page.getByTestId('toast');
+  await expect(async () => {
+    for (let look = 0; look < 4; look++) {
+      expect(await notes.count()).toBe(0);
+      await game.page.waitForTimeout(120);
+    }
+  }).toPass({ timeout: 40_000 });
   return Object.values(creatures).find(({ uid }) => !before[uid])!;
 }

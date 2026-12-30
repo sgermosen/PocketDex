@@ -18,6 +18,7 @@ import { Assets } from './assets.ts';
 import { AtlasCache } from './atlas.ts';
 import { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
+import { Consents } from './consents.ts';
 import { Devices } from './devices.ts';
 import { Export } from './export.ts';
 import { Families } from './families.ts';
@@ -66,6 +67,8 @@ export interface Services {
   families: Families;
   outbox: Outbox;
   accounts: Accounts;
+  /** The yes of a parent for a child: the second letter, and taking it back. */
+  consents: Consents;
   farewell: Farewell;
   /** Other areas register here what they store about a player: `exporter.exporters.set('friends', ...)`. */
   exporter: Export;
@@ -139,7 +142,8 @@ export function createServices(
     outbox,
     notices,
   });
-  const farewell = new Farewell(base, accounts, familyNews, families, sessions, notices, outbox);
+  const consents = new Consents(base, accounts, outbox, (t, kid) => farewell.eraseMember(t, kid));
+  const farewell: Farewell = new Farewell(base, accounts, consents, familyNews, families, sessions, notices, outbox);
   const exporter = new Export(base, accounts, families, sessions);
   const stores = new Map(adapters.stores.map((s) => [s.provider, s]));
   const settlement = new Settlement(base, live, players, background, stores);
@@ -168,6 +172,7 @@ export function createServices(
     families,
     outbox,
     accounts,
+    consents,
     farewell,
     exporter,
     stores,

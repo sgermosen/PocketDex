@@ -105,6 +105,17 @@ export interface ApiRoutes {
   'POST /v1/auth/forgot': { body: { email: string }; reply: Ok };
   'POST /v1/auth/reset': { body: { token: string; password: string }; reply: Ok };
   'POST /v1/auth/verify-email': { body: { token: string }; reply: Ok };
+  /**
+   * The next four are for the pages behind the links in our letters, without the app. This one only looks: which child the
+   * second letter speaks of, and since when we have a yes. yours: this grown-up said it, and nobody who has left since.
+   */
+  'POST /v1/auth/consent': { body: { token: string }; reply: { nickname: string; at: number; yours: boolean } };
+  /** Deletes the profile of this child at once. */
+  'POST /v1/auth/consent/take-back': { body: { token: string }; reply: Ok };
+  /** Always answers ok, whether the address is known or not. */
+  'POST /v1/auth/leave-link': { body: { email: string }; reply: Ok };
+  /** The same as DELETE /v1/account, for whoever can read the letters to this address. */
+  'POST /v1/auth/leave': { body: { token: string }; reply: { deleteAfter: number } };
   'GET /v1/assets/manifest': { reply: SignedManifest };
   /** Region pack of one zoom 12 tile. Never logged together with a session or an address. */
   'GET /v1/atlas/12/:x/:y': { reply: AtlasPack };

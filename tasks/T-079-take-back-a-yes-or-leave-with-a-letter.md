@@ -84,14 +84,17 @@ app with accounts. Whoever can read the letters of an address owns the account: 
   Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
-**Works:** nothing yet, the plan stands.
-**Missing:** everything below.
-**Next step:** `006_letters.sql`, the four routes in `packages/core/src/routes.ts` together with their handlers in `routes/auth.ts` (the check of the backlog refuses a route that nobody answers, and then nobody's work is saved), `services/consents.ts`, `accounts.ts`, `farewell.ts`, the job; then letters, pages, tests, browser, documents.
+**Works (types only, nothing is tested yet):** `006_letters.sql`, the four routes with their handlers, `services/consents.ts` (`remind`, `look`, `takeBack`, `tellDeleted`), `Farewell.leave` and `eraseMember`, `Accounts.link`, `holderOf`, `endLinks`, `askToLeave`, the three letters in `mail/texts.ts`, the job `second letters`, the export.
+**Missing:** the pages `/link/consent` and `/link/leave`, the button on `/link/verify` (together with `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` and `e2e/pairing.spec.ts`), all tests, the browser, the documents.
+**Next step:** `routes/link-texts.ts` and `routes/links.ts`.
 
 **Decided while building:**
+- *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.
+- *`Consents` gets the erasure as a function* (`Farewell.eraseMember`): each of the two needs the other. T-106 lets `eraseFamily` call `Consents.keepProof`, and this way that is one more line.
+- *The answer to the look says `yours`* besides name and day: the letter also goes to the grown-ups who are left when the one who said yes is gone, and then "you allowed us" would not be true. T-106 needs the same difference for its button. The letter has the sentence of T-106 for them already.
 - *The name of the child in the answer to the look is the one of the letter*: already in the language of the account. The page may be open in another language, and a parent has to recognise the child.
-- *A letter only goes to somebody who is there to read it*: `given_by`, otherwise the grown-ups who are left, and only with a confirmed address where confirming is asked for. An address that nobody has confirmed was promised that we do not write again. Rows without such a reader wait: they are not marked as told, and they must not stand in the way of the others.
+- *A letter only goes to somebody who is there to read it*: `given_by`, otherwise the grown-ups who are left, and only with a confirmed address where confirming is asked for. An address that nobody has confirmed was promised that we do not write again. Rows without such a reader wait: they are not marked as told, and they do not stand in the way of the others.
 - *Every row is locked behind its family*, like in `removeKid` and `deleteDue`: family, players, everything else. Otherwise a parent who deletes and the job wait for each other in a circle.
-- *A letter that asks whether somebody wants to leave is counted for the day, too*, not only for the hour: a stranger who types the address of somebody else must not fill the mailbox for ever.
+- *A letter that asks whether somebody wants to leave is counted for the day, too*, not only for the hour: a stranger who types the address of somebody else must not fill the mailbox for ever. The owner is not locked out: the link lives 24 hours, as long as the counter, so the last of the eight letters works.
 - *A link to leave does not confirm the address.* It ends an account, it does not begin one.
 - *Dates on the pages are days of the browser*, dates in letters are days of the reader (`mailDay`), as the attacker of T-078 found out.

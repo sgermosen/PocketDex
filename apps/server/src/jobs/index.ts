@@ -5,7 +5,8 @@ import { prepareSeeds, removeExpired, removeOld } from './cleaning.ts';
 import { sealAgain } from './keys.ts';
 import { rollUpMetrics } from './metrics.ts';
 
-export function addJobs({ base, jobs, outbox, settlement, farewell, families, sealedColumns }: Services): void {
+export function addJobs(services: Services): void {
+  const { base, jobs, outbox, settlement, consents, farewell, families, sealedColumns } = services;
   jobs.add(
     { name: 'mail', everyMs: MINUTE, run: () => outbox.flush().then(() => 'mail queue looked through') },
     { name: 'orders', everyMs: 5 * MINUTE, run: () => settlement.repair() },
@@ -16,6 +17,7 @@ export function addJobs({ base, jobs, outbox, settlement, farewell, families, se
     { name: 'old orders', everyMs: DAY, run: () => settlement.forgetOld() },
     { name: 'seeds', everyMs: 3 * HOUR, run: () => prepareSeeds(base) },
     { name: 'metrics', everyMs: 10 * MINUTE, run: () => rollUpMetrics(base) },
+    { name: 'second letters', everyMs: 10 * MINUTE, run: () => consents.remind() },
     { name: 'deletions', everyMs: HOUR, run: () => farewell.deleteDue() },
     { name: 'unconfirmed', everyMs: HOUR, run: () => farewell.forgetUnconfirmed() },
     { name: 'inactive families', everyMs: DAY, run: () => farewell.deleteInactive() },

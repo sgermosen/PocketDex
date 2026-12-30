@@ -1,61 +1,80 @@
 /**
- * The web pages behind the links in our mails, for people who read their mail on a computer. The token stands behind
- * the # of the address, which browsers never send to a server; the script passes it to the API in a body.
+ * The web pages behind the links in our mails, for people who read their mail on a computer or have no phone with the
+ * game any more. The secret stands behind the # of the address, which browsers never send to a server; the script passes
+ * it to the API in a body.
+ *
+ * Nothing happens by opening a page: mail programs and the filters of companies open every link before the reader does.
+ * Before somebody presses a button, the script sends nothing but the question what the link of a second letter is about.
  */
 
 import { PASSWORD_LENGTH } from '@game/core';
 import type { FastifyReply } from 'fastify';
 import brand from '../../../../brand.json' with { type: 'json' };
+import { sha256Hex } from '../lib/crypto.ts';
+import type { LinkPurpose } from '../services/accounts.ts';
 import type { Area } from './index.ts';
-import { LINK_TEXTS } from './link-texts.ts';
+import { LINK_TEXTS, WITHOUT_SCRIPT } from './link-texts.ts';
 
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-const page = (kind: 'verify' | 'reset'): string => `<!doctype html>
+/** What somebody has to type on a page. */
+const FIELDS: Partial<Record<LinkPurpose, string>> = {
+  reset: `type="password" autocomplete="new-password" minlength="${PASSWORD_LENGTH.min}" maxlength="${PASSWORD_LENGTH.max}"`,
+  leave: 'type="email" autocomplete="email" maxlength="254"',
+};
+
+const page = (kind: LinkPurpose): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${brand.game}</title>
-<link rel="stylesheet" href="/link/page.css">
-<script src="/link/page.js" defer></script>
+<link rel="stylesheet" href="/link/page.css?${VERSION}">
+<script src="/link/page.js?${VERSION}" defer></script>
 </head>
 <body data-page="${kind}">
 <main>
 <p class="game">${brand.game}</p>
-<h1></h1>
+<h1 tabindex="-1"></h1>
 <p id="text" role="status"></p>
 ${
-  kind === 'reset'
+  FIELDS[kind]
     ? `<form hidden>
-<label for="password"></label>
-<input id="password" type="password" autocomplete="new-password" minlength="${PASSWORD_LENGTH.min}" maxlength="${PASSWORD_LENGTH.max}" required>
+<label for="field"></label>
+<input id="field" ${FIELDS[kind]} required>
 <button type="submit"></button>
-<p id="problem" role="alert"></p>
 </form>`
     : ''
 }
-<noscript>This page needs JavaScript.</noscript>
+<div id="buttons"></div>
+<p id="problem" role="alert"></p>
+<noscript>${WITHOUT_SCRIPT.map((text) => `<p>${text}</p>`).join('')}</noscript>
 </main>
 </body>
 </html>
 `;
 
+/** Where something is decided, both buttons look the same: no answer is the one that we would like better. */
 const STYLE = `
 :root { color-scheme: light dark; --page: #fdf6e9; --card: #fff; --ink: #3b2f4a; --soft: #6d6080; --accent: #5b3fa8; --bad: #a3263c }
 @media (prefers-color-scheme: dark) { :root { --page: #211a2c; --card: #2e2540; --ink: #f6efe2; --soft: #c5bad6; --accent: #7f62d6; --bad: #ffa3b1 } }
 body { margin: 0; padding: 24px 16px; background: var(--page); color: var(--ink); font: 18px/1.55 "Trebuchet MS", "Segoe UI", Verdana, sans-serif }
-main { max-width: 440px; margin: 8vh auto 0; padding: 28px; border-radius: 22px; background: var(--card) }
+main { max-width: 440px; margin: 8vh auto 0; padding: 28px; border-radius: 22px; background: var(--card); overflow-wrap: break-word }
+@media (max-width: 360px) { body { padding: 10px } main { margin-top: 0; padding: 22px 18px } }
 .game { margin: 0; color: var(--soft); font-weight: bold }
 h1 { margin: 4px 0 16px; font-size: 26px; line-height: 1.25 }
+h1:focus { outline: 0 }
+#text { margin: 0; white-space: pre-line }
 label { display: block; margin: 18px 0 6px; font-weight: bold }
 input { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit }
-button { margin-top: 18px; padding: 13px 26px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; cursor: pointer }
-button:disabled { opacity: .5 }
+button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; cursor: pointer }
+#buttons { margin-top: 26px }
+#buttons:empty, #problem:empty { display: none }
+.waiting button { opacity: .5 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-#problem { color: var(--bad) }
+#problem { margin: 18px 0 0; color: var(--bad) }
 `;
 
 const SCRIPT = `
@@ -63,49 +82,144 @@ const TEXTS = ${JSON.stringify(LINK_TEXTS)};
 const language = navigator.language.startsWith('es') ? 'es' : 'en';
 const words = TEXTS[language];
 const kind = document.body.dataset.page;
-const text = document.getElementById('text');
-const token = location.hash.slice(1);
-// the token must not stay in the history of a shared computer
+const [main, heading, text, form, buttons, problem] = ['main', 'h1', '#text', 'form', '#buttons', '#problem'].map((one) => document.querySelector(one));
+const secret = location.hash.slice(1);
+// the secret must not stay in the history of a shared computer: from here on only this script knows it
 history.replaceState(null, '', location.pathname);
+// somebody copies the link of another letter into the same page
+addEventListener('hashchange', () => location.reload());
 document.documentElement.lang = language;
-document.querySelector('h1').textContent = words[kind].title;
 
-async function send(path, body) {
-  const reply = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  return reply.ok ? null : (await reply.json().catch(() => ({}))).error || 'internal';
-}
-const finished = () => { text.textContent = words[kind].done + ' ' + words[kind].next; };
+const fill = (sentence, values) => sentence.replace(/{(\\w+)}/g, (_, name) => values[name]);
+const dayOf = (at) => new Date(at).toLocaleDateString(language, { dateStyle: 'long' });
 
-if (!token) text.textContent = words.token;
-else if (kind === 'verify') {
-  text.textContent = words.verify.wait;
-  send('/v1/auth/verify-email', { token }).then(
-    (error) => { if (error) text.textContent = error === 'token' ? words.token : words.problem; else finished(); },
-    () => { text.textContent = words.problem; },
-  );
-} else {
-  const form = document.querySelector('form');
-  const input = document.getElementById('password');
-  const button = form.querySelector('button');
-  const problem = document.getElementById('problem');
-  text.textContent = words.reset.intro;
-  form.querySelector('label').textContent = words.reset.label;
-  button.textContent = words.reset.button;
-  form.hidden = false;
-  input.addEventListener('invalid', (event) => { event.preventDefault(); problem.textContent = words.reset.short; });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+let steps = 0;
+/** Everything that stands on the page. choices: what can be pressed, each with what it does. */
+function show({ title, text: words, field = false, choices = [] }) {
+  heading.textContent = title;
+  text.textContent = words;
+  problem.textContent = '';
+  document.title = title + ' · ' + ${JSON.stringify(brand.game)};
+  if (form) form.hidden = !field;
+  buttons.replaceChildren(...choices.map(([label, press]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => { if (!waiting) press(); });
+    // many people tap everything twice, and the second tap is no answer to a question that they have not read yet
     button.disabled = true;
-    problem.textContent = '';
-    const error = await send('/v1/auth/reset', { token, password: input.value }).catch(() => 'offline');
-    button.disabled = false;
-    if (error === 'weakPassword') problem.textContent = words.weak;
-    else if (error === 'token') { form.hidden = true; text.textContent = words.token; }
-    else if (error) problem.textContent = words.problem;
-    else { form.hidden = true; finished(); }
-  });
+    setTimeout(() => { button.disabled = false; }, 600);
+    return button;
+  }));
+  // a screen reader goes on from here. It has read the first step by itself
+  if (steps++) heading.focus();
 }
+
+let waiting = false;
+/** One request at a time. Comes back with the answer, or with the word for what went wrong. */
+async function send(path, body) {
+  waiting = true;
+  main.className = 'waiting';
+  problem.textContent = '';
+  try {
+    const reply = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const answer = await reply.json().catch(() => ({}));
+    return reply.ok ? { answer } : { error: answer.error || 'internal' };
+  } catch {
+    return { error: 'offline' };
+  } finally {
+    waiting = false;
+    main.className = '';
+  }
+}
+const say = (error, own = {}) => { problem.textContent = own[error] || words[error === 'slowDown' ? 'slow' : 'problem']; };
+const end = (title) => show({ title, text: words.close });
+
+const pages = {
+  verify({ title, ask, button, done }) {
+    if (!secret) return show({ title, text: words.again });
+    const confirm = async () => {
+      const { error } = await send('/v1/auth/verify-email', { token: secret });
+      if (!error) show(done);
+      else if (error === 'token') show(words.old);
+      else say(error);
+    };
+    show({ title, text: ask, choices: [[button, confirm]] });
+  },
+
+  reset({ title, intro, done, wrong }) {
+    if (!secret) return show({ title, text: words.again });
+    show({ title, text: intro, field: true });
+    return async (password) => {
+      const { error } = await send('/v1/auth/reset', { token: secret, password });
+      if (!error) show(done);
+      else if (error === 'token') show(words.old);
+      else say(error, { weakPassword: words.weak, invalid: wrong });
+    };
+  },
+
+  async consent({ title, yours, theirs, thanks, sure, kept, done, old }) {
+    if (!secret) return show({ title, text: words.again });
+    show({ title, text: words.wait });
+    const { error, answer } = await send('/v1/auth/consent', { token: secret });
+    const gone = () => show({ title: words.old.title, text: old });
+    if (error === 'token') return gone();
+    if (error) {
+      show({ title, text: '', choices: [[words.retry, () => pages.consent(words.consent)]] });
+      return say(error);
+    }
+    const names = { nickname: answer.nickname, date: dayOf(answer.at) };
+    const erase = async () => {
+      const { error } = await send('/v1/auth/consent/take-back', { token: secret });
+      if (!error) end(done);
+      else if (error === 'token') gone();
+      else say(error);
+    };
+    const ask = () => show({
+      title: sure.title,
+      text: fill(sure.text, names),
+      choices: [[sure.keep, () => end(kept)], [sure.erase, erase]],
+    });
+    const first = answer.yours ? yours : theirs;
+    show({
+      title: fill(first.title, names),
+      text: fill(first.text, names),
+      choices: [[first.fine, () => end(thanks)], [first.takeBack, ask]],
+    });
+  },
+
+  leave({ title, intro, sure, kept, done, sent, old, wrong, slow }) {
+    const erase = async () => {
+      const { error, answer } = await send('/v1/auth/leave', { token: secret });
+      if (!error) show({ title: fill(done.title, { date: dayOf(answer.deleteAfter) }), text: done.text });
+      else if (error === 'token') show({ title: words.old.title, text: old, field: true });
+      else say(error);
+    };
+    if (secret) show({ ...sure, choices: [[sure.keep, () => show(kept)], [sure.erase, erase]] });
+    else show({ title, text: intro, field: true });
+    return async (email) => {
+      const { error } = await send('/v1/auth/leave-link', { email });
+      if (error) say(error, { invalid: wrong, slowDown: slow });
+      else show(sent);
+    };
+  },
+};
+
+if (form) {
+  const field = form.querySelector('input');
+  form.querySelector('label').textContent = words[kind].label;
+  form.querySelector('button').textContent = words[kind].button;
+  field.addEventListener('invalid', (event) => { event.preventDefault(); problem.textContent = words[kind].wrong; });
+}
+const typed = pages[kind](words[kind]);
+form?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!waiting) typed(form.querySelector('input').value);
+});
 `;
+
+/** A page never meets the script or the style of another version of the server in the memory of a browser. */
+const VERSION = sha256Hex(SCRIPT + STYLE).slice(0, 12);
 
 export const linkPages: Area = ({ app }) => {
   const send = (type: string, text: string, cache: string) => (_: unknown, reply: FastifyReply) =>
@@ -114,8 +228,8 @@ export const linkPages: Area = ({ app }) => {
       .header('content-security-policy', POLICY)
       .header('cache-control', cache)
       .send(text);
-  app.get('/link/verify', send('text/html', page('verify'), 'no-store'));
-  app.get('/link/reset', send('text/html', page('reset'), 'no-store'));
+  for (const kind of ['verify', 'reset', 'consent', 'leave'] as const)
+    app.get(`/link/${kind}`, send('text/html', page(kind), 'no-store'));
   app.get('/link/page.js', send('text/javascript', SCRIPT, 'public, max-age=300'));
   app.get('/link/page.css', send('text/css', STYLE, 'public, max-age=300'));
 };

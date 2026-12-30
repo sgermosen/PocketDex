@@ -1,4 +1,4 @@
-/** Getting in and out: registration, login, pairing codes, forgotten passwords, sessions. */
+/** Getting in and out: registration, login, pairing codes, forgotten passwords, links out of our letters, sessions. */
 import type { DevicePlatform } from '@game/core';
 import { HEADERS } from '@game/core';
 import type { FastifyRequest } from 'fastify';
@@ -14,7 +14,7 @@ function platformOf(request: FastifyRequest): DevicePlatform {
   return client.startsWith('ios/') ? 'ios' : client.startsWith('android/') ? 'android' : 'web';
 }
 
-export const authRoutes: Area = ({ router, services: { accounts, sessions, base } }) => {
+export const authRoutes: Area = ({ router, services: { accounts, consents, farewell, sessions, base } }) => {
   const visitor = (call: { body: { deviceId: string }; request: FastifyRequest; network: string }): Visitor => ({
     deviceId: call.body.deviceId,
     platform: platformOf(call.request),
@@ -87,6 +87,42 @@ export const authRoutes: Area = ({ router, services: { accounts, sessions, base 
       await accounts.verifyEmail(body.token);
       return { ok: true };
     },
+  });
+
+  // ---------------------------------------------------------------- with nothing but a letter
+
+  router.route('POST /v1/auth/consent', {
+    access: 'public',
+    body: z.strictObject({ token }),
+    limits: [{ by: 'network', max: 100, windowS: 3_600 }],
+    handler: ({ body }) => consents.look(body.token),
+  });
+
+  router.route('POST /v1/auth/consent/take-back', {
+    access: 'public',
+    body: z.strictObject({ token }),
+    limits: [{ by: 'network', max: 30, windowS: 3_600 }],
+    async handler({ body }) {
+      await consents.takeBack(body.token);
+      return { ok: true };
+    },
+  });
+
+  router.route('POST /v1/auth/leave-link', {
+    access: 'public',
+    body: z.strictObject({ email }),
+    limits: [{ by: 'network', max: 20, windowS: 3_600 }],
+    async handler({ body }) {
+      await accounts.askToLeave(body.email);
+      return { ok: true };
+    },
+  });
+
+  router.route('POST /v1/auth/leave', {
+    access: 'public',
+    body: z.strictObject({ token }),
+    limits: [{ by: 'network', max: 30, windowS: 3_600 }],
+    handler: ({ body }) => farewell.leave(body.token),
   });
 
   // ---------------------------------------------------------------- sessions

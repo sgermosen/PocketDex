@@ -148,7 +148,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
           globe={globe}
           onTouch={held ? swell : undefined}
           passed={passed}
-          room={outside && quality.level !== 'low' ? <RoomLights theme={theme} dark={dark} /> : null}
+          room={outside ? <RoomLights theme={theme} dark={dark} /> : null}
         >
           {outside && toys ? (
             <Miniature realm={toys} friend={buddy} dark={dark} held={held} glass={glassOf(map.radiusM)} />

@@ -84,8 +84,8 @@ log that you build here, so both have to be right the first time.
 
 ## Done when
 - [x] `npm run cli -w @game/server create-admin you@example.com`, then `npm run dev`: a first visit with a real authenticator app works at http://localhost:5173 (seen on 30 December with a program that reads the QR code from the screen and computes the codes by RFC 6238; nobody has held a phone in front of it yet)
-- [x] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change (also `door`, `guesses`, `audit` and `jobs`: 82 tests on each)
-- [ ] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code
+- [x] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change (with `door`, `guesses`, `audit`, `attacks`, `storm` and `jobs`: 101 tests on each)
+- [x] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code (30 December: nobody got in without one; what was open elsewhere is listed below)
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands

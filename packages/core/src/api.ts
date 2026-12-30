@@ -354,8 +354,8 @@ export interface GiftInfo {
   createdAt: number;
 }
 
-/** Nothing makes a `purchase`: children see no store and cannot ask for one (charter E9). */
-export type ApprovalKind = 'friend' | 'trade' | 'purchase';
+/** Nobody asks for a purchase: children see no store, and there is nothing that they could ask for (charter E9). */
+export type ApprovalKind = 'friend' | 'trade';
 export interface ApprovalInfo {
   id: string;
   kind: ApprovalKind;

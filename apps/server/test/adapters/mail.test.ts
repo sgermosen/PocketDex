@@ -17,7 +17,6 @@ const all = (locale?: string): Record<string, Mail> => {
     reset: resetPasswordMail(who, { link: LINK, minutes: 30 }),
     friend: approvalMail(who, { nickname: 'BraveOtter', kind: 'friend', link: LINK }),
     trade: approvalMail(who, { nickname: 'BraveOtter', kind: 'trade' }),
-    purchase: approvalMail(who, { nickname: 'BraveOtter', kind: 'purchase', link: LINK }),
     deletion: deletionMail(who, { deleteAfter: Date.UTC(2027, 0, 7), link: LINK }),
   };
 };
@@ -80,7 +79,7 @@ describe('the words of our mails', () => {
 
   it('call a child as the parent reads its name in the game', () => {
     const asks = (locale: string): Mail =>
-      approvalMail({ to: 'a@example.com', locale }, { nickname: 'Brave Lantern', kind: 'purchase' });
+      approvalMail({ to: 'a@example.com', locale }, { nickname: 'Brave Lantern', kind: 'trade' });
     for (const part of ['subject', 'text', 'html'] as const) {
       expect(asks('es-MX')[part], part).toContain('Farol Valiente');
       expect(asks('es-MX')[part], part).not.toContain('Brave Lantern');
