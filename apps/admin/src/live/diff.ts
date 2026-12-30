@@ -1,4 +1,5 @@
 /** Says in words what a draft changes. Everything that differs shows up, also fields that no form knows. */
+import { MULTIPLIER_NAMES } from '@game/content';
 import type { Announcement, EventDef, LiveConfig, OfferDef, QuestDef, RawContent } from '@game/core';
 import { dateTime, dayOf, decimal, monthDay, percent, price } from '../lib/format.ts';
 import { describeGrants } from '../lib/grants.ts';
@@ -31,12 +32,7 @@ export const AREA_NAMES: Record<Area, string> = {
   festivals: 'Festivals',
 };
 
-export const MULTIPLIER_NAMES: Record<keyof LiveConfig['multipliers'], string> = {
-  light: 'Light from walking',
-  buttons: 'Buttons',
-  xp: 'Experience',
-  spawn: 'Creatures on the map',
-};
+export { MULTIPLIER_NAMES };
 
 /** Named texts of one entry, in reading order. */
 type Fields = Array<[field: string, text: string]>;

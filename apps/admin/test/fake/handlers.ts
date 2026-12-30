@@ -1,10 +1,9 @@
 /** What the server does for every admin route, on the data in memory. The types come from the contract. */
 import { randomBytes, randomInt } from 'node:crypto';
-import { content, rawContent, validateContent } from '@game/content';
+import { checkLive, content, rawContent } from '@game/content';
 import type {
   AdminRouteId,
   Grant,
-  LiveConfig,
   Page,
   PauseReason,
   PauseRequest,
@@ -113,20 +112,6 @@ function codeFits(store: Store, staff: FakeStaff, code: string): boolean {
   const used = staff.recoveryCodes.indexOf(code.toUpperCase());
   if (used >= 0) staff.recoveryCodes.splice(used, 1);
   return used >= 0;
-}
-
-/** Same check as the console, because nobody may trust a browser. */
-function liveProblems(live: LiveConfig) {
-  const merge = <T extends { id: string }>(old: readonly T[], extra: readonly T[]): T[] => [
-    ...old.filter((x) => !extra.some((y) => y.id === x.id)),
-    ...extra,
-  ];
-  const known = new Set(validateContent(rawContent).map((p) => JSON.stringify(p)));
-  return validateContent({
-    ...rawContent,
-    events: merge(rawContent.events, live.events),
-    offers: merge(rawContent.offers, live.offers),
-  }).filter((p) => p.level === 'error' && !known.has(JSON.stringify(p)));
 }
 
 export const handlers: Handlers = {
@@ -368,7 +353,8 @@ export const handlers: Handlers = {
   'PUT /admin/api/live': ({ store, staff, body }) => {
     if (body.version !== store.live.version)
       throw new Refusal(409, 'conflict', `Version ${store.live.version} was published in the meantime.`);
-    const problems = liveProblems(body);
+    // the check of the page once more, because nobody may trust a browser
+    const problems = checkLive(body, rawContent, store.now()).errors;
     if (problems.length) throw new Refusal(400, 'invalid', 'The content check has found problems.', { problems });
     store.live = { ...body, version: body.version + 1 };
     log(store, staff.email, 'live.publish', 'live', { version: store.live.version });
