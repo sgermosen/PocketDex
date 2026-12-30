@@ -56,6 +56,8 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 ## Where it stands
 **Built on 30 December 2026, 12:00 UTC. What is missing is the native build and the finger.** Next step: a commit message with `[native]`, then `npm run look -- finger`.
 
+**(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
+
 **What is there**
 - `apps/mobile/modules/motion`: `MotionModule.kt`, 170 lines, no permission. Its thread begins with the first wish and ends with the module. Every change of a sensor happens on that thread; only the thread itself and the end are behind a lock, so nothing is said to a JavaScript that is being taken apart. Events `pushes` and `turned` carry
   `{ values: number[] }`, or `{ values: null }` when Android did not switch the sensor on

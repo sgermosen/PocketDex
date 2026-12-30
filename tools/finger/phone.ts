@@ -113,10 +113,7 @@ export function pushes(sensors: string, app: string): string[] {
   }
   // Android writes down the class that listens in place of the app: our own module (apps/mobile/modules/motion), or the library of Expo
   const isOurs = (line: string): boolean => line.includes(app) || /package=(game|expo)\./.test(line);
-  return [
-    ...lines.filter((line) => isOurs(line) && line.includes('samplingPeriod')).slice(0, 8),
-    ...felt.slice(-12),
-  ];
+  return [...lines.filter((line) => isOurs(line) && line.includes('samplingPeriod')).slice(0, 8), ...felt.slice(-12)];
 }
 
 export function phone(apk: string): RealPhone {
