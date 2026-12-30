@@ -1,9 +1,10 @@
+import type { AvatarLook } from '@game/core';
 import { nickname } from '@game/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
-import { OnStage } from '../../stage/index.ts';
+import { OnStage, useStageApi } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
@@ -43,14 +44,25 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
   const look = lookOf(profile, draft);
   const name = draft.name ?? profile.nickname;
   const { width } = useWindowDimensions();
+  const stage = useStageApi();
   /** Counts what the dice have done, so that the drawing can jump. */
   const [rolls, setRolls] = useState(0);
   /** Free height for the drawing. */
   const [room, setRoom] = useState(0);
 
+  const move = (clip: 'wave' | 'happy'): void => {
+    if (!calm) stage.cue({ cue: 'clip', key: 'keeper', clip });
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it says hello once, as soon as the curtain opens
+  useEffect(() => move('wave'), []);
+
+  const change = (next: AvatarLook): void => {
+    onChange(withLook(draft, look, next));
+    move('happy');
+  };
   const roll = (): void => {
     services.audio.play('sticker-press');
-    onChange(withLook(draft, look, rollLook(look, Math.random)));
+    change(rollLook(look, Math.random));
     setRolls(rolls + 1);
   };
   const rename = (): void => {
@@ -89,7 +101,7 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
           </View>
           {/* six tabs need a little more than the usual column of the smallest phones */}
           <Card stitched={false} style={[styles.card, narrow && styles.wider]}>
-            <LookPicker look={look} onChange={(next) => onChange(withLook(draft, look, next))} />
+            <LookPicker look={look} onChange={change} />
           </Card>
           <Button
             label={t('onboarding.keeper.done')}

@@ -17,18 +17,20 @@ interface Day {
 export class DayBook {
   private readonly days = new Map<string, Day>();
 
-  record(after: PlayerState, events: readonly GameEvent[]): void {
+  record(before: PlayerState, after: PlayerState, events: readonly GameEvent[]): void {
     const { dayKey, meters, activeMs, purified, talks, outings } = after.day;
-    if (!dayKey) return;
-    const before = this.days.get(dayKey);
+    const counts = events.some((e) => e.type === 'purified' || e.type === 'trade.done');
+    // presents and news reach people who are away, too: numbers of their last day that were deleted must not come back
+    if (!dayKey || (after.day === before.day && !counts)) return;
+    const known = this.days.get(dayKey);
     const day: Day = {
       meters,
       activeMs,
       purified,
       talks,
       outings,
-      trades: before?.trades ?? 0,
-      species: before?.species ?? {},
+      trades: known?.trades ?? 0,
+      species: known?.species ?? {},
     };
     for (const e of events) {
       if (e.type === 'purified') day.species[e.speciesId] = (day.species[e.speciesId] ?? 0) + 1;

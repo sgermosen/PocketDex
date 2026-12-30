@@ -77,4 +77,11 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-Just started.
+**In work** since 30 December, 03:10 (page 2026-12-29-a, lane "friends"). Read: everything named above, the server (`services/friends.ts`, `gifts.ts`, `approvals.ts`) and the common ground of T-064 and T-069.
+**Next step:** the words of `friends` and `gifts`, then the pure modules `friends.ts` and `gifts.ts` with `apps/mobile/test/features/friends.test.ts`, then the screens.
+
+**Decisions** (each with its reason):
+- Who is asking stands **above** the own card, not below it: it is the only thing on the page that needs an answer, and on a small phone it would lie below the edge.
+- *Find somebody you know* and the page of one friend are trays (`nav.tray`) of `friends`: a sheet of our own would lie below the tab bar, and nobody else opens them.
+- *Send a gift* chooses the friend at once: `Screens.gifts` takes `{ to?: playerId }`.
+- A tap on the parcel counts as one shake. Whoever cannot drag opens it with two taps, without any setting.

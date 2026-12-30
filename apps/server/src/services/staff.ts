@@ -9,13 +9,12 @@ import type { Tx } from '../db/index.ts';
 import type { HttpError } from '../http/errors.ts';
 import { refuse } from '../http/errors.ts';
 import type { Guard } from '../http/route.ts';
-import { checkOtp, newCode, newOtpSecret, otpUri } from '../lib/codes.ts';
-import { randomToken } from '../lib/crypto.ts';
+import { checkOtp, cleanCode, newCode, newOtpSecret, otpUri } from '../lib/codes.ts';
 import { newId } from '../lib/ids.ts';
 import { passwordProblem } from '../lib/passwords.ts';
 import { normalEmail } from './accounts.ts';
 import type { StaffParts, StaffSession } from './staff-door.ts';
-import { forbidden, recoveryHash, StaffDoor } from './staff-door.ts';
+import { forbidden, passwordOf, recoveryHash, StaffDoor } from './staff-door.ts';
 import type { StaffRow } from './staff-table.ts';
 import { aboutMe, addressOf, newOtpContext, otpContext, STAFF_COLUMNS, sealAddress } from './staff-table.ts';
 
@@ -26,10 +25,17 @@ const LIMITS = {
 } as const;
 /** How long a one-time password waits for the person. */
 const ONE_TIME_MS = 7 * DAY;
+/** More possibilities than 96 random bits have. */
+const ONE_TIME_LETTERS = 20;
 const RECOVERY_CODES = 10;
+
+/** 'XXXXX-XXXXX', so that nobody gets lost while reading it to somebody else. */
+const inFives = (code: string): string => code.replace(/.{5}(?=.)/g, '$&-');
+const wrongPassword = (): HttpError => refuse('credentials', 'The current password is not right');
 
 type Person = { email: string; role: AdminRole };
 type Change = RouteBody<'PATCH /admin/api/staff/:id'>;
+type NewApp = RouteBody<'POST /admin/api/otp/confirm'>;
 interface OneTime {
   password: string;
   hash: string;
@@ -81,16 +87,23 @@ export class Staff {
   }
 
   /** The recovery codes leave the server only here. */
-  async linkApp({ staffId }: StaffSession, typed: string): Promise<{ recoveryCodes: string[] }> {
+  async linkApp(who: StaffSession, { otp, password }: NewApp): Promise<{ recoveryCodes: string[] }> {
     const { base, attempts, audit } = this.p;
     const { vault, clock, lookup } = base;
+    const { staffId } = who;
+    const known = password === undefined ? null : await this.checkPassword(staffId, password);
     const codes = Array.from({ length: RECOVERY_CODES }, () => newCode(10));
     const linked = await attempts.guess([[`staff:app:${staffId}`, LIMITS.newApp]], () =>
       base.db.tx(async (t) => {
-        const [row] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR UPDATE`, [staffId]);
+        const [row] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR NO KEY UPDATE`, [
+          staffId,
+        ]);
+        await this.stillIn(t, who);
+        // otherwise a stolen session could take the place of the app, and lock out the person it belongs to
+        if (row?.otp_enc && row.password_hash !== known?.password_hash) throw wrongPassword();
         if (!row?.otp_new_enc) return null;
         const secret = vault.open(row.otp_new_enc, newOtpContext(staffId));
-        const step = checkOtp(secret, typed, clock.now());
+        const step = checkOtp(secret, otp, clock.now());
         if (step === null) return null;
         // with the step, so that nobody who has looked over the shoulder can log in with this code
         await t.query(
@@ -107,23 +120,16 @@ export class Staff {
       }),
     );
     if (!linked) throw refuse('code');
-    return { recoveryCodes: codes.map((code) => `${code.slice(0, 5)}-${code.slice(5)}`) };
+    return { recoveryCodes: codes.map(inFives) };
   }
 
   /** Whoever else is signed in with the old password is out. */
-  async changePassword({ id, staffId, email }: StaffSession, current: string, next: string): Promise<void> {
-    const { base, attempts, passwords, audit } = this.p;
-    const key = `staff:password:${staffId}`;
-    const wrong = (): HttpError => refuse('credentials', 'The current password is not right');
-    const row = await attempts.guess([[key, LIMITS.password]], async () => {
-      const [found] = await base.db.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1`, [staffId]);
-      const { ok } = await passwords.verify(current, found?.password_hash ?? null);
-      return found && ok ? found : null;
-    });
-    if (!row) throw wrong();
-    await attempts.clear(key);
+  async changePassword(who: StaffSession, current: string, next: string): Promise<void> {
+    const { base, passwords, audit } = this.p;
+    const { id, staffId, email } = who;
+    const row = await this.checkPassword(staffId, current);
     const problem =
-      row.must_change && next.normalize('NFKC') === current.normalize('NFKC')
+      row.must_change && cleanCode(next) === cleanCode(current)
         ? 'Choose another password than the one that you were given'
         : passwordProblem(next, email);
     if (problem) throw refuse('weakPassword', problem);
@@ -135,10 +141,34 @@ export class Staff {
         [staffId, hash, row.password_hash],
       );
       // an owner has given out a new one while this one was checked
-      if (count === 0) throw wrong();
+      if (count === 0) throw wrongPassword();
+      await this.stillIn(t, who);
       await this.endSessions(t, staffId, id);
       await audit.write(t, { staff: staffId }, 'password.changed');
     });
+  }
+
+  /** The person whose password this is. Wrong guesses count together, whatever the password was asked for. */
+  private async checkPassword(staffId: string, typed: string): Promise<StaffRow> {
+    const { base, attempts, passwords } = this.p;
+    const key = `staff:password:${staffId}`;
+    const row = await attempts.guess([[key, LIMITS.password]], async () => {
+      const [found] = await base.db.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1`, [staffId]);
+      const { ok } = await passwords.verify(passwordOf(found, typed), found?.password_hash ?? null);
+      return found && ok ? found : null;
+    });
+    if (!row) throw wrongPassword();
+    await attempts.clear(key);
+    return row;
+  }
+
+  /**
+   * An owner who ends all sessions of somebody also ends what is under way. Ask after the lock of the person, and not in
+   * the statement that has waited for it: that one still sees the sessions of before.
+   */
+  private async stillIn(t: Tx, { id }: StaffSession): Promise<void> {
+    const [session] = await t.query('SELECT 1 FROM staff_sessions WHERE id = $1', [id]);
+    if (!session) throw refuse('session');
   }
 
   private async endSessions(t: Tx, staffId: string, except?: string): Promise<void> {
@@ -184,7 +214,7 @@ export class Staff {
     const oneTime = await this.newOneTime();
     await base.db.tx(async (t) => {
       const owners = await this.lockOwners(t);
-      const [known] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE email_hash = $1 FOR UPDATE`, [
+      const [known] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE email_hash = $1 FOR NO KEY UPDATE`, [
         base.lookup.hash('staff', normalEmail(person.email)),
       ]);
       if (known) {
@@ -204,7 +234,7 @@ export class Staff {
     const oneTime = change.newPassword ? await this.newOneTime() : null;
     const row = await this.p.base.db.tx(async (t) => {
       const owners = await this.lockTeam(t, by);
-      const [person] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR UPDATE`, [id]);
+      const [person] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR NO KEY UPDATE`, [id]);
       if (!person) throw refuse('notFound');
       needOwner(owners, person, change);
       // not the typed id, which may be the same one in capital letters
@@ -223,22 +253,23 @@ export class Staff {
    */
   private async lockOwners(t: Tx): Promise<string[]> {
     const rows = await t.query<Pick<StaffRow, 'id'>>(
-      "SELECT id FROM staff WHERE role = 'owner' AND NOT disabled ORDER BY id FOR UPDATE",
+      "SELECT id FROM staff WHERE role = 'owner' AND NOT disabled ORDER BY id FOR NO KEY UPDATE",
     );
     return rows.map((row) => row.id);
   }
 
-  /** For whoever is signed in: another owner may have taken this right away after the guard had looked. */
+  /** For whoever is signed in: another owner may have taken the right or the session away since the guard looked. */
   private async lockTeam(t: Tx, by: StaffSession): Promise<string[]> {
     const owners = await this.lockOwners(t);
     if (!owners.includes(by.staffId)) throw forbidden('Only an owner can change the team');
+    await this.stillIn(t, by);
     return owners;
   }
 
   private async newOneTime(): Promise<OneTime> {
-    const password = randomToken(12);
-    const hash = await this.p.passwords.hash(password);
-    return { password, hash, until: this.p.base.clock.now() + ONE_TIME_MS };
+    const code = newCode(ONE_TIME_LETTERS);
+    const hash = await this.p.passwords.hash(code);
+    return { password: inFives(code), hash, until: this.p.base.clock.now() + ONE_TIME_MS };
   }
 
   private async insert(t: Tx, person: Person, { hash, until }: OneTime): Promise<StaffRow> {

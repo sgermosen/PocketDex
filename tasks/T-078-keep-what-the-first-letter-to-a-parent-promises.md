@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, apps/server/README.md, docs/SECURITY.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
+files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/lib.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, apps/server/README.md, docs/SECURITY.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
 parts: []
 ---
@@ -64,10 +64,13 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** all six steps. The tests of the server pass in memory and on a real PostgreSQL, `e2e/family-phones` too. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
+**Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
 log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500. Then each of 27 requests of the app while the deletion
 of its family is written, but not yet committed: one is left that answers 500, see *Missing*.
+**Checked on 30 December:** all tests of the server in memory (850, one red: a measurement of time in `test/lib.test.ts`, repaired since) and on a real PostgreSQL (851, two red: `live-line/tables.test.ts` of
+T-083), the other projects (3,516), `e2e/family-phones`, looks, content and backlog; the races of this task six times in a row on PostgreSQL. `npm run check` is red only in files of others: types in
+`apps/mobile/test/ui/legal.test.ts` (T-069) and `e2e/outside.spec.ts` (T-066), format in `SpeciesScreen.tsx` (T-040). So the last box is still open.
 **Missing:** the page *letter* of T-072 does not exist yet (its task has the sentence now); the attack of somebody else; one line in a file of T-082: `pairCode` in `families.ts` does not lock the family first, as
 `invite` does, so in that second the code for the phone of a child ends with an error 500 (tried out: `await this.lock(t, session.familyId);` as its first line cures it). Next step: read `eraseOne` in
 `farewell.ts` and try to lose a confirmed family.
@@ -95,4 +98,6 @@ Decisions, each with its reason:
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
 - **Letters that an account can cause again and again are limited** to four an hour and eight a day (first letter, deletion), because its address may be a stranger's who was promised that we do not write
   again. Not the letter for a new password: a stranger could use up the eight, and the owner would wait until tomorrow.
+  So somebody who opened an account with the address of a stranger can still make us write: four links for a new password an hour, and with a new first letter every 13 days the account stays. Closing that
+  needs one budget for all letters to an address that nobody has confirmed.
 - **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh`, `pages.mjs` and `npm run legal -- --release` also name a value with a `#` and no quotes.

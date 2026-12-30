@@ -74,9 +74,9 @@ describe('every side has 90 days of its own', () => {
     await later(10);
     // the first child is asked again when it asks again, and the other one has not lost its place
     expect(await seenBy(one.kid, two.kid)).toBeNull();
-    expect(await one.parent.ok('GET /v1/approvals')).toEqual([]);
+    expect(await questionsOf(world, one.kid)).toEqual([]);
     expect(await seenBy(two.kid, one.kid)).toBe('waitingParent');
-    expect(await two.parent.ok('GET /v1/approvals')).toHaveLength(1);
+    expect(await questionsOf(world, two.kid)).toHaveLength(1);
     await sign(world, two.kid);
     expect(await seenBy(one.kid, two.kid)).toBe('incoming');
     await accept(one.kid, two.kid);
@@ -95,7 +95,7 @@ describe('every side has 90 days of its own', () => {
     expect(await seenBy(one.kid, two.kid)).toBeNull();
     expect(await seenBy(two.kid, one.kid)).toBe('waitingParent');
     expect((await ask(one.kid, two.kid)).body.status).toBe('waitingParent');
-    expect(await one.parent.ok('GET /v1/approvals')).toHaveLength(1);
+    expect(await questionsOf(world, one.kid)).toHaveLength(1);
     await sign(world, one.kid);
     expect(await seenBy(one.kid, two.kid)).toBe('outgoing');
     await sign(world, two.kid);

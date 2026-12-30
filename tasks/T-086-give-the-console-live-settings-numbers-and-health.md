@@ -73,6 +73,8 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 - `this.use(next)` only after the commit, as today: otherwise this process plays with settings that nobody else has
 - Everything in the live settings is public (`GET /v1/live` needs no session): no names, no addresses, no plans that nobody should know yet
 - A festival that is switched off still owes its rewards, so the check looks at it as well (`contentWithDraft`, not `contentWith`)
+- **Seen by the attacker of T-103 (03:09 UTC, 30 December):** today none of the twelve festivals can be switched off, each is refused with five errors ("creature knotlight unknown festival home-lights"), because the check looks at the content without the festival. One server test switches off each of the twelve and switches it on again
+- An announcement goes to children without anybody comparing it with the list of forbidden words. The console shows the words (`packages/content/src/words.ts`), the server does not refuse them yet: both languages, each with its own list
 - `check.test.ts` compares whole sentences. If you have to change one, you have moved something wrongly
 - `test/live.test.ts` sends an object in place of the list of offers and expects a problem, not a crash
 - No number about one family and no names on this page: it is open for the lowest role
