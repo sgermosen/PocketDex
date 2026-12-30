@@ -3,7 +3,7 @@ import type { Creature, PlayerState } from '@game/core';
 import { largeLetters } from './support/evening.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const RICH = { wallet: { thread: 9_000, buttons: 9_000 } };
