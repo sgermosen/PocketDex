@@ -359,7 +359,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `IconButton` | A round toy with a picture | `icon`, `label` (spoken), `caption` (shows it), `badge` number or true, `held size kind` |
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
 | `Segmented`, `Toggle` | 2 to 4 choices, on and off | `choices` [{id, label, icon?}] · `value onChange label` |
-| `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)` · `lessLabel moreLabel format(value)` |
+| `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)`, `less more` (two signs, a touch is one step) · `lessLabel moreLabel format(value)` |
 | `TextField` | For grown-ups. In a screen for children it appears only after the question for the grown-up. `Page`, sheets and `ask()` move the field, its note and the next step above the keyboard by themselves (gallery page `form`) | `label hint problem value onChangeText` and the usual ones of a `TextInput`. To the next field: `returnKeyType="next" onSubmitEditing={() => second.current?.focus()}`, and `ref={second}` there |
 | `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
 | `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size`. Somebody of an age, the same one everywhere: `FIGURES[ageBand]` {look, colour} |

@@ -249,13 +249,21 @@ describe('looking purchases up at Apple', () => {
 describe('App Store notifications', () => {
   const send = (body: unknown, shop = store()) => shop.notification({ headers: {}, body });
   const inner = (change = {}) => jws(transaction(ORDER.toUpperCase(), PRODUCT, change));
-  const notice = { transactionId: '2000000123456789', orderId: ORDER, productId: PRODUCT };
+  const notice = {
+    transactionId: '2000000123456789',
+    orderId: ORDER,
+    productId: PRODUCT,
+    environment: 'production',
+  };
 
   it('take content back and give it again', async () => {
     const revoked = inner({ revocationDate: Date.now(), revocationReason: 1 });
     expect(await send(notification('REFUND', revoked))).toEqual([{ kind: 'refund', ...notice }]);
     expect(await send(notification('REVOKE', revoked))).toEqual([{ kind: 'refund', ...notice }]);
-    expect(await send(notification('REFUND_REVERSED', inner()))).toEqual([{ kind: 'purchase', ...notice }]);
+    // the only message that brings back what was refunded: the one about the payment may come late, or twice
+    expect(await send(notification('REFUND_REVERSED', inner()))).toEqual([
+      { kind: 'purchase', ...notice, again: true },
+    ]);
     expect(await send(notification('ONE_TIME_CHARGE', inner()))).toEqual([{ kind: 'purchase', ...notice }]);
     // a late message about a payment that went back in the meantime
     expect(await send(notification('ONE_TIME_CHARGE', revoked))).toEqual([]);
@@ -272,7 +280,8 @@ describe('App Store notifications', () => {
       environment: 'Sandbox',
       appAppleId: undefined,
     });
-    expect(await send(body)).toEqual([{ kind: 'refund', ...notice }]);
+    // what a tester buys is not counted as money, also when only a message tells us about it
+    expect(await send(body)).toEqual([{ kind: 'refund', ...notice, environment: 'sandbox' }]);
     await expect(send(body, store({ storeEnvironments: ['production'] }))).rejects.toThrow('refused');
   });
 

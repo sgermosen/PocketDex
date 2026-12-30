@@ -23,7 +23,7 @@ export const placeGlobe = {
     once: 'This phone looks once where it is, and then not again.',
     stays: 'What it finds out stays in it. The map opens there, and you choose the exact\u00a0spot.',
     look: 'Look once',
-    looking: 'Looking …',
+    looking: 'Looking…',
     window: 'It is quicker by a window or outside.',
   },
   town: {
@@ -39,12 +39,12 @@ export const placeGlobe = {
     quiet: 'The list is on this phone. Nobody hears what you look for.',
     near: '{country}, near {town}',
     nothing: 'It is not in our list',
-    nothingText: 'Take the next larger town. From there you can move the map.',
+    nothingText: 'Take the next larger town. From there you can move\u00a0the\u00a0map.',
   },
 
   map: {
     find: 'Now move the map until the middle is where you usually start. It does not have to be your\u00a0front\u00a0door.',
-    stands: 'Here it stands. Move the map if it should stand somewhere else.',
+    stands: 'Here it stands. Move the map if it should stand somewhere\u00a0else.',
     /** For the ear. */
     picture: 'Map with the glass in the middle',
     north: 'Further north',
@@ -84,7 +84,9 @@ export const placeGlobe = {
   /** The fourth move of a day. Nothing has changed. */
   enough: {
     title: 'It stays where it was',
-    text: 'The globe has moved three times today. Tomorrow it can move again.',
+    /** Three times placed and taken away: there is nothing that could stay. */
+    none: 'Enough for today',
+    text: 'The globe has moved three times today. Tomorrow it can move\u00a0again.',
   },
 
   code: {
@@ -98,11 +100,11 @@ export const placeGlobe = {
   },
   copy: {
     title: 'Copy from another phone',
-    hint: 'Hold it over the code on the other phone',
+    hint: 'Hold it over the code on the other\u00a0phone',
     where: 'The other phone opens the same page and touches “Show the code”.',
     not: 'This is not a globe.',
     ask: 'Put the same globe on this phone?',
-    askText: 'Then both phones walk in the same streets and meet the same Brumigos.',
+    askText: 'Then both phones walk in the same streets and meet the same\u00a0Brumigos.',
     yes: 'Yes, the same one',
     without: 'Without a code',
   },
@@ -110,9 +112,9 @@ export const placeGlobe = {
   away: {
     button: 'Take the globe away',
     ask: 'Take the globe away?',
-    text: 'This phone forgets the place, and you play in the meadow. All friends stay.',
+    text: 'This phone forgets the place, and you play in the meadow. All\u00a0friends\u00a0stay.',
     yes: 'Take it away',
-    title: 'Now you play in the meadow.',
+    title: 'Now you play in\u00a0the\u00a0meadow.',
     done: 'All friends stay.',
   },
 } as const;

@@ -2,7 +2,7 @@ import type { ElementId, Species } from '@game/core';
 import { miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
@@ -28,6 +28,8 @@ const KEY = 'first-friend';
 const TOLERANCE = 1.5;
 /** With less than this the sticker on the page is picture enough. */
 const NO_ROOM = 120;
+/** On a lower screen, counted in letters, two sentences would hide the one that they talk about. */
+const LOW = 500;
 
 export interface FirstMeetingProps {
   species: Species;
@@ -46,6 +48,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const { readAloud } = useTheme();
   const inFront = useInFront();
   const crowded = useCrowded();
+  const { height, fontScale } = useWindowDimensions();
   const stage = useStageApi();
   const missing = useStageMissing();
   const curtain = useCurtain();
@@ -77,8 +80,8 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
       const question = readAloud
         ? t('encounter.feel.askAloud', { first, second: second.toLocaleLowerCase(), third: third.toLocaleLowerCase() })
         : t('encounter.feel.ask');
-      // with very large letters both sentences would hide the one that they talk about
-      const look = crowded ? '' : `${t('onboarding.meeting.mist', { name: species.name })} `;
+      const look =
+        crowded || height / fontScale < LOW ? '' : `${t('onboarding.meeting.mist', { name: species.name })} `;
       return { text: `${look}${question}`, face: 'calm' };
     }
     if (step === 'need')

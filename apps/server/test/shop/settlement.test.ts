@@ -276,11 +276,16 @@ describe('messages from the store', () => {
     const offer = outfit(world);
     const { id, receipt } = await buy(world, parent, offer.id);
     const transactionId = world.store.transactionOf(receipt);
+    const owns = async () => (await stateOf(parent)).wardrobe.owned.includes((offer.grants[0] as { id: string }).id);
+    const bought: StoreNotice = { kind: 'purchase', transactionId, orderId: id, productId: storeProductId(offer.id) };
     await fromTheStore([{ kind: 'refund', transactionId }]);
-    expect((await stateOf(parent)).wardrobe.owned).not.toContain((offer.grants[0] as { id: string }).id);
-    await fromTheStore([{ kind: 'purchase', transactionId, orderId: id, productId: storeProductId(offer.id) }]);
-    expect(await statusOf(id)).toBe('granted');
-    expect((await stateOf(parent)).wardrobe.owned).toContain((offer.grants[0] as { id: string }).id);
+    expect(await owns()).toBe(false);
+    // stores repeat and mix up their messages: the one about the payment may come after the one about the refund
+    await fromTheStore([bought, bought]);
+    expect([await statusOf(id), await owns()]).toEqual(['refunded', false]);
+    await fromTheStore([{ ...bought, again: true }]);
+    expect([await statusOf(id), await owns()]).toEqual(['granted', true]);
+    expect(await compareLedger(world.db, parent.id, await stateOf(parent))).toEqual([]);
   });
 });
 

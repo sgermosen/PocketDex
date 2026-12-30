@@ -18,7 +18,7 @@ const WIDEST = 860;
  */
 const ONE_LINE = 480;
 
-export interface MapCardProps extends Omit<MapViewProps, 'onHeld'> {
+export interface MapCardProps extends Omit<MapViewProps, 'onHeld' | 'noted'> {
   height: number;
   /** What to do. It lies on the map until somebody does it. */
   note: string | null;
@@ -45,7 +45,7 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
   return (
     <View style={[styles.frame, { height, marginHorizontal: -wider / 2 }]}>
       <View style={styles.map}>
-        <MapView {...map} own={noted ? null : map.own} onHeld={hold} onRest={rest} />
+        <MapView {...map} noted={noted} own={noted ? null : map.own} onHeld={hold} onRest={rest} />
         {noted ? (
           <View style={styles.note}>
             <Icon name="pointing-hand" size={30} />

@@ -40,7 +40,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
 
   const look = async (permission: Promise<Permission>): Promise<void> => {
     setLooking(true);
-    const allowed = await permission;
+    const allowed = await permission.catch((): Permission => 'unavailable');
     const found =
       allowed === 'granted'
         ? await Promise.race([services.location.once(), sleep(PATIENCE_MS).then(() => null)])

@@ -40,7 +40,10 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
   const { height, low, largeLetters } = useRoomFor();
   const [ground, setGround] = useState(start.center);
   const [center, setCenter] = useState<LatLng>(start.center);
-  const [radiusM, setRadiusM] = useState(start.radiusM);
+  const [chosenM, setRadiusM] = useState(start.radiusM);
+  const put = stands !== 'no';
+  /** What stands is what was put down, also when a finger was still on the bead. */
+  const radiusM = put ? start.radiusM : chosenM;
   const [busy, setBusy] = useState(false);
   const globe = useDevice((d) => d.globe);
   const [hadOne] = useState(globe !== null);
@@ -58,7 +61,6 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
   );
   /** Also when the globe is still small enough for this player: the slider would push the map away otherwise. */
   const hasRules = allowedM < BALANCE.reach.maxGlobeM && nav.has('safety');
-  const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
 
   // the flat ground is only flat for a while
@@ -150,6 +152,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           ground={ground}
           radiusM={radiusM}
           squares={squares}
+          busy={busy}
           old={put || same ? null : globe}
           own={own}
           stands={stands}

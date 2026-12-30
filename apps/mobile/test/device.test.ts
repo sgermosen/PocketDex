@@ -334,6 +334,20 @@ describe('what belongs to this phone', () => {
       expect(now()).toMatchObject({ globe: null, region: 'none' });
     });
 
+    it('does not say that it has gone when the phone could not forget it', async () => {
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      const { remove } = secure;
+      secure.remove = () => Promise.reject(new Error('The safe of the phone does not open'));
+      await expect(now().removeGlobe()).rejects.toThrow('does not open');
+      expect(now()).toMatchObject({ globe: GLOBE, region: 'ready' });
+      expect(maps.at(-1)!.globe).toEqual(GLOBE);
+      secure.remove = remove;
+      await now().removeGlobe();
+      expect(now().globe).toBeNull();
+      expect(secure.items.has(SECURE.globe)).toBe(false);
+    });
+
     it('moves to three other places a day. The fourth is refused before anything has changed', async () => {
       const places = [GLOBE, ELSEWHERE, { lat: -33.9, lng: 18.4 }, { lat: 60.2, lng: 24.9 }].map((place) =>
         'center' in place ? place : { ...GLOBE, center: place },

@@ -207,9 +207,10 @@ export function createDeviceStore({
     },
     lookAround: (square) => regions.look(square),
     async removeGlobe() {
+      // first of all: otherwise a place that this phone could not forget would be back at the next start
+      await services.secure.remove(SECURE.globe);
       set({ globe: null, region: 'none', quietPlaces: 0 });
       show(null, []);
-      await services.secure.remove(SECURE.globe);
       await regions.forget();
     },
     async keepQuiet(pos) {
