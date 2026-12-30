@@ -39,9 +39,16 @@ Every name of a Brumigo should be ours. The English names and the names of the g
 - No name of another game or series in code, content or a commit message. Only the table of T-001 may name them, with a link
 
 ## Done when
-- [ ] The list *Not searched yet* is empty
-- [ ] Every find has a row with a link, and every name that was given up has a new one that was searched as well
-- [ ] `npx vitest run --project tools given-up` and `npm run content:check` are green
+- [x] The list *Not searched yet* is empty
+- [x] Every find has a row with a link, and every name that was given up has a new one that was searched as well
+- [x] `npx vitest run --project tools given-up` and `npm run content:check` are green
 
 ## Where it stands
-Just started.
+Finished on 30 December 2026. Four quick readers looked up all 173 names, an editor judged the 19 finds and read the whole list aloud for a second meaning in seven countries.
+
+- **No name was given up.** Nobody sells a toy, a game or a book under one of these names as far as the search shows, and none is rude.
+- **One new row for the lawyer:** *Cortorrisa*, one letter away from a comedy podcast for adults. The second name, *Chisporrisa*, was searched: nothing. *Hoyudini* stood in the table of real people already.
+- **The other 17 finds need nothing:** they share a syllable or two with something in another trade (a cereal, a medicine, a supplier of electricity), or are the ordinary word inside the pun (impostor, matrioska).
+- *Pantafrío*: one reader remembered a haulier with this name. Four searches did not show one. It would be another trade, so the name stays.
+- *Sombrachís* stays although *Deseachís* went: there the whole name was a sentence about a drug, here everybody hears the sneeze.
+- What nobody can say from here: whether a name stands in a register. That is the lawyer's part, in T-001.
