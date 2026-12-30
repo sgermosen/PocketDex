@@ -91,6 +91,11 @@ export function finishOuting(g: Engine, forgotten = false): void {
     s.trail.outings++;
     s.trail.thisWeek++;
     s.trail.lastDay = s.day.dayKey;
+    // here and not at the start, so that a wrong tap costs nothing. The calendar never takes one: whoever rests keeps the whole pass
+    if (s.passDays > 0 && !s.day.pass) {
+      s.passDays--;
+      s.day.pass = true;
+    }
     if (g.allowed('campfire', BALANCE.limits.campfiresPerDay)) {
       const { campfireButtons, campfireTogetherButtons } = BALANCE.reward;
       grants.push({ type: 'buttons', amount: campfireButtons + (o.together ? campfireTogetherButtons : 0) });

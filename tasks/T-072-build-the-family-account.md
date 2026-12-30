@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 02:47
 by: 2026-12-30-a
 needs: [T-021, T-064, T-066]
-files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
+files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/account/Doors.tsx (new), apps/mobile/src/features/account/ChildPage.tsx (new), apps/mobile/src/features/account/FamilyName.tsx (new), apps/mobile/src/features/account/Phones.tsx (new), apps/mobile/src/features/account/ReadLegal.tsx (new), apps/mobile/src/features/account/parts.tsx (new), apps/mobile/src/features/account/leaving.ts (new), apps/mobile/src/ui/controls/TextField.tsx, e2e/support/family.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
 verify: npx vitest run --project mobile features/account && npm run e2e -- account
 parts: [screens/account, texts/account]
 ---
@@ -73,4 +73,10 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+Everything in *Steps* is built, with unit tests and a browser test for every way.
+
+- **How it is made:** `AccountScreen` keeps the trail of steps and asks `page()` which page is right. Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
+- **Waits for others:** *Join a family with a code*, *Read a new code*, *Add a child*, *Show a code* (T-061: `joinFamily`, `pairPhone`) and *Rules* (T-075: `safety`) appear by themselves as soon as these screens exist (`nav.has`).
+  The legal texts open in a sheet until T-073 brings `legal`: then `LegalTray` in `ReadLegal.tsx` can go.
+- **Found, not mine:** while a family is paused, the server refuses `DELETE /v1/family/players/:id` (`apps/server/src/routes/family.ts`), although *What is there already* says that it works. The whole account can be deleted in a pause.
+- **Look here first:** play it once with `largeLetters` and with the keyboard of a real small phone; the browser has no keyboard that covers something.

@@ -137,7 +137,7 @@ describe('POST /v1/player/import', () => {
     Object.assign(save, {
       level: 50,
       wallet: { buttons: 9_999_999, thread: 9_999_999 },
-      passUntil: world.clock.now() + 900 * DAY,
+      passDays: 900,
     });
     Object.assign(save.safety, {
       purchases: 'on',
@@ -151,7 +151,7 @@ describe('POST /v1/player/import', () => {
     expect(body.state).toMatchObject({
       level: LIMIT.level,
       wallet: { buttons: LIMIT.buttons, thread: LIMIT.thread },
-      passUntil: 0,
+      passDays: 0,
       safety: { purchases: 'off', monthlyCapCents: BALANCE.limits.monthlyCapCents },
     });
     expect(Object.values(body.state.creatures).every((c) => c.bound)).toBe(true);

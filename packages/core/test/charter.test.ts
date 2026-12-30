@@ -127,7 +127,7 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
       p.run({ type: 'sys.purchase', offer: o.id, orderId: o.id });
     expect(strength(p.state, toy)).toEqual(before);
     expect(p.state).toMatchObject({ wallet, xp, level });
-    expect(lightCap(p.state, p.now) - lightCap(new Play().state, p.now)).toBe(BALANCE.light.passCapBonus);
+    expect(lightCap(p.state) - lightCap(new Play().state)).toBe(BALANCE.light.passCapBonus);
   });
 
   it('a look and the pass change nothing that a walk brings', () => {
@@ -146,12 +146,14 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
       p.soothe();
       p.run({ type: 'outing.end' });
       // still room in the lantern, so the Light of both can be compared
-      expect(p.state.light.current).toBeLessThan(lightCap(new Play().state, p.now));
+      expect(p.state.light.current).toBeLessThan(lightCap(new Play().state));
       return p.state;
     };
     const nothing = walked([]);
-    const { seq, passUntil, wardrobe, flags } = nothing;
-    expect({ ...walked(lasting), seq, passUntil, wardrobe, flags }).toEqual(nothing);
+    const { seq, passDays, wardrobe, flags } = nothing;
+    const paid = walked(lasting);
+    const day = { ...paid.day, pass: false };
+    expect({ ...paid, seq, passDays, wardrobe, flags, day }).toEqual(nothing);
   });
 
   it('two shortcuts a day are the end, whatever is in the bag', () => {
@@ -241,6 +243,16 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
       walkWell: null,
     });
     expect(wallet.buttons).toBeGreaterThanOrEqual(before.wallet.buttons);
+  });
+
+  it('a pass that was paid for waits as well: only a day with a walk uses up one of its days', () => {
+    const p = new Play();
+    p.run({ type: 'sys.purchase', offer: 'pass', orderId: 'a' });
+    p.outside().walk(400);
+    p.run({ type: 'outing.end' });
+    expect(p.state.passDays).toBe(29);
+    for (let i = 0; i < 30; i++) p.wait(DAY).tick();
+    expect(p.state.passDays).toBe(29);
   });
 });
 

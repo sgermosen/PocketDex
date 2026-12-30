@@ -45,7 +45,7 @@ export function itemUse(g: Engine, cmd: CommandOf<'item.use'>): void {
 }
 
 function lightDrop(g: Engine, e: EffectOf<'light'>): void {
-  if (g.s.light.current >= lightCap(g.s, g.now)) fail('notReady', 'Your lantern is already full');
+  if (g.s.light.current >= lightCap(g.s)) fail('notReady', 'Your lantern is already full');
   g.light(e.amount, 'item');
 }
 

@@ -42,7 +42,9 @@ export const t = {
   thread: 'Thread',
   light: 'Light',
   pass: 'Keeper Pass',
-  passUntil: (day: string): string => `until ${day}`,
+  /** A day of it is used up by a walk, never by the calendar. */
+  passDays: (days: number): string =>
+    days ? `${days} more ${days === 1 ? 'day' : 'days'} with a walk` : 'until tonight',
   noPass: 'none',
   bag: 'Bag',
   bagEmpty: 'The bag is empty.',

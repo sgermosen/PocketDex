@@ -295,7 +295,7 @@ test('a family with the Keeper Pass has a golden seam, and a full page is a full
     g.stores.game.setState(({ player, content }) => ({
       player: {
         ...player,
-        passUntil: g.services.clock.now() + 86_400_000,
+        passDays: 1,
         flags: { ...player.flags, 'ui:album': g.services.clock.now() },
         album: Object.fromEntries(
           content.species.map(({ id }) => [id, { seen: 1, purified: 1, prismatic: 0, firstAt: 1 }]),

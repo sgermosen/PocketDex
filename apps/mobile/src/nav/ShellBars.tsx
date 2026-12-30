@@ -78,7 +78,7 @@ export function HudBar() {
   const level = useGame((g) => g.player.level);
   const xp = useGame((g) => g.player.xp);
   const light = useGame((g) => g.player.light.current);
-  const cap = useGame((g) => lightCap(g.player, services.clock.now()));
+  const cap = useGame((g) => lightCap(g.player));
   const { buttons, thread } = useGame((g) => g.player.wallet);
   return (
     <Animated.View

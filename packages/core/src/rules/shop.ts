@@ -8,7 +8,6 @@ import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import { boughtFlag } from '../flags.ts';
 import { COSMETIC_SLOTS } from '../ids.ts';
-import { DAY } from '../time.ts';
 
 /** Would this give anything that the player does not have yet? */
 const useful = (g: Engine, x: Grant): boolean =>
@@ -68,7 +67,8 @@ export function sysRevoke(g: Engine, cmd: CommandOf<'sys.revoke'>): void {
         break;
       }
       case 'pass':
-        s.passUntil = Math.max(0, s.passUntil - count(x.days) * DAY);
+        s.passDays = Math.max(0, s.passDays - count(x.days));
+        if (s.passDays === 0) s.day.pass = false;
         break;
       default:
         break;

@@ -77,7 +77,8 @@ function rollDay(g: Engine): void {
   const { s } = g;
   const today = dayKey(g.ctx);
   if (!isNewDay(s, today)) return;
-  s.day = newDay(today);
+  // a walk past midnight ends as it began
+  s.day = { ...newDay(today), pass: !!s.outing && s.day.pass };
   // only a new player has none; later ones come with a walk and not with a day
   if (!s.quests.page) putUpQuests(g);
   forgetHours(g);

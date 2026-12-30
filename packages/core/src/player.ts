@@ -9,15 +9,16 @@ import { isNickname, nickname } from './nicknames.ts';
 import { hash32 } from './rng.ts';
 import type { DayCounters, PlayerState, Profile, RealmProgress, SafetySettings, StageProgress } from './state.ts';
 import { SCHEMA_VERSION } from './state.ts';
+import { DAY } from './time.ts';
 
 /** Keeper XP needed to go from `level` to `level + 1`. */
 export const xpToNext = (level: number): number => BALANCE.xp.forLevel(level);
 
-export const hasPass = (state: PlayerState, now: number): boolean => state.passUntil > now;
+export const hasPass = ({ passDays, day }: PlayerState): boolean => passDays > 0 || day.pass;
 
-export function lightCap(state: PlayerState, now: number): number {
+export function lightCap(state: PlayerState): number {
   const l = BALANCE.light;
-  return l.cap + Math.floor(state.level / 5) * l.capPer5Levels + (hasPass(state, now) ? l.passCapBonus : 0);
+  return l.cap + Math.floor(state.level / 5) * l.capPer5Levels + (hasPass(state) ? l.passCapBonus : 0);
 }
 
 /**
@@ -71,6 +72,7 @@ export const newDay = (dayKeyValue: string): DayCounters => ({
   strollPurified: 0,
   talks: 0,
   outings: 0,
+  pass: false,
   uses: {},
 });
 
@@ -171,7 +173,7 @@ export function newPlayer(content: GameContent, spec: NewPlayer): PlayerState {
     walkWell: null,
     chime: null,
     boosts: [],
-    passUntil: 0,
+    passDays: 0,
     day: newDay(''),
     claims: {},
     safety: defaultSafety(profile.ageBand),
@@ -222,6 +224,11 @@ const GROUPS = [
   'profile',
 ] as const;
 
+/** Before schema 2 a pass ended at a moment. What was left of it when the family played last is theirs, rounded up. */
+function daysOfOldPass({ passUntil, updatedAt }: Plain): number {
+  return typeof passUntil === 'number' ? Math.max(0, Math.ceil((passUntil - Number(updatedAt)) / DAY)) || 0 : 0;
+}
+
 /**
  * Brings an older save to the current schema: adds what is new since then, globes included, and forgets creatures
  * on the map that do not exist any more. Never removes anything a player owns.
@@ -234,6 +241,9 @@ export function migrate(state: PlayerState, content: GameContent): PlayerState {
   for (const group of GROUPS) {
     Object.assign(next, { [group]: { ...(blank[group] as object), ...(isPlain(old[group]) ? old[group] : {}) } });
   }
+
+  if (old.passDays === undefined) next.passDays = daysOfOldPass(old as unknown as Plain);
+  delete (next as unknown as Plain)['passUntil'];
 
   const cleared = new Set(
     Object.entries(next.realms)

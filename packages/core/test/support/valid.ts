@@ -23,7 +23,8 @@ export function brokenPromises(s: PlayerState, content: GameContent, now: number
     must(Number.isInteger(n), `${n} is not a whole number`);
   }
   must(s.light.carryMeters < BALANCE.light.metersPerLight, 'uncounted metres pile up');
-  must(s.light.current <= lightCap(s, 0) + BALANCE.light.passCapBonus, 'the lantern holds too much');
+  must(s.light.current <= lightCap(s) + BALANCE.light.passCapBonus, 'the lantern holds too much');
+  must(Number.isInteger(s.passDays) && s.passDays >= 0, 'days of the pass');
   must(s.level >= 1 && s.level <= BALANCE.xp.maxLevel, 'keeper level');
   for (const id of Object.keys(s.bag)) must(content.itemById.has(id) && s.bag[id]! > 0, `bag holds ${id}`);
 

@@ -171,7 +171,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     buttons: whole(old.wallet['buttons'], LIMIT.buttons),
     thread: whole(old.wallet['thread'], LIMIT.thread),
   };
-  next.light = { current: whole(dict(from['light'])['current'], lightCap(next, time)), carryMeters: 0 };
+  next.light = { current: whole(dict(from['light'])['current'], lightCap(next)), carryMeters: 0 };
   next.bag = takeBag(content, from['bag']);
 
   next.wardrobe.owned = [

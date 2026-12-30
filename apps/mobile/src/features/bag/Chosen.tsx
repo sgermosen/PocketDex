@@ -103,7 +103,7 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
 function Lantern() {
   const t = useText();
   const have = useGame((g) => g.player.light.current);
-  const need = useGame((g) => lightCap(g.player, g.player.updatedAt));
+  const need = useGame((g) => lightCap(g.player));
   const text = t('common.progress', { have: t.number(have), need: t.number(need) });
   return (
     <View style={styles.lantern}>
