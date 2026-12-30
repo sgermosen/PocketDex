@@ -5,7 +5,9 @@ phase: 2
 tier: opus
 size: M
 area: art
-status: open
+status: taken
+since: 2026-12-30 05:26
+by: 2026-12-29-a
 needs: [T-090, T-091, T-092, T-093, T-094, T-165]
 files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/paint/mouths.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/geometry/*, packages/creature-factory/src/export/model.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
 verify: npx vitest run --project creature-factory && npm run looks:check
@@ -63,3 +65,6 @@ without a word (`runsDown()`) · *Unexpected end of JSON input* when somebody el
 - [ ] No clip of any creature goes more than 0.05 below the ground, and the checker says so by itself
 - [ ] `looks:check` has no warning left that nobody has decided about
 - [ ] The two sheets were looked at by somebody who did not make the change
+
+## Where it stands
+Just started.
