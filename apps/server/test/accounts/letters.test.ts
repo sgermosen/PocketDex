@@ -380,6 +380,25 @@ describe('taking back a yes', () => {
     expect((await playersOf(parent)).sort()).toEqual([parent.id, kid.id].sort());
   });
 
+  it('works for a parent who answers our letter later: the next one goes to the address of the account', async () => {
+    const { parent, kid } = await family();
+    const partner = await reader(await invitedBy(parent));
+    const again = (address: string) => world.services.consents.writeAgain(address);
+    const old = await secondLetter(parent);
+    world.clock.advance(30 * DAY);
+    expect(await look(old)).toMatchObject(DEAD);
+    // somebody else in the family said this yes, and nobody has the other addresses
+    for (const address of [partner.email, 'nobody@example.com', '%', '']) expect(await again(address)).toBe(0);
+    const before = letters(parent).length;
+    expect(await again(` ${parent.email.toUpperCase()}`)).toBe(1);
+    await Promise.all([remind(), remind()]);
+    await world.settled();
+    expect(subjects(parent).slice(before)).toEqual(['You said yes for Brave Marmot']);
+    expect(await takeBack(world.token('consent', parent.email))).toMatchObject({ status: 200 });
+    expect(await playersOf(parent)).not.toContain(kid.id);
+    expect(await again(parent.email)).toBe(0);
+  });
+
   it('is all that this link can do, and no other link can do it', async () => {
     const { parent, kid } = await family();
     const verify = world.token('verify', parent.email);

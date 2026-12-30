@@ -29,13 +29,17 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 - It also says where a line is higher than its box: on a phone such a word ends as a dot. The screens as they open are clean. Behind a touch three such words were found only by reading the code: on a parcel (T-062) and on the lantern of `big-breaths` (T-034), both repaired, and in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
   Set one of them back for a moment: your first run has to find it
 
+- **One difference is known:** every page of the gallery is 9 points lower on a phone, because of its three rows of round buttons. `IconButton` asks for `height: size + 5`, a toy has `minHeight: 56`, and Yoga measures a row with the first number and draws it with the second. So it needs a `size` under 51 in a row that wraps, and only pages of the workshop have
+  that. `minHeight: size + thick` in `ui/controls/IconButton.tsx` repairs it, and these buttons are really round then: today they are 3 points higher than wide (also the arrows on the map of *Where the globe stands*)
+- Borders of half a point and rounded lines are no differences any more: a name drawn by lot (17 of 480) fitted here and not in the second layout. All 480 agree since 09:51 UTC
+
 ## Steps
 1. **Look before anything can be red.** In `picture()`, right after `complaints(this.page)`, ask `unlikeOnAPhone(this.page)` as well and only write what it says into `.shots/<file>/unlike-on-a-phone.txt`, with the name of the picture. Play all files: here one after the other, or with `npm run look -- <files>` on the machines of GitHub,
    which brings `.shots` home. Tried by hand on 30 December with the shop (25 pictures, three sizes, the largest letters) and with the end of a game (4): nothing is different there.
 2. Go through the sentences, the most frequent first (`cat .shots/*/unlike-on-a-phone.txt | sort | uniq -c | sort -rn`). Each one is one of three things:
    - **a fault of the app**: something grows in a box without a height, or a row does not wrap. Both repairs are one word, see the guide. In a file that somebody holds it goes into their task
    - **right on a phone and wrong in the browser**, like the place to touch a friend in `Meeting.tsx` (T-033): repair it as well, because the page to try the game out (`npm run playable`) is a browser. Otherwise it goes into `fine` with its reason
-   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Three were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), and the longest word that sticks out of its box (`standsOut`)
+   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Four were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), the longest word that sticks out of its box (`standsOut`), and borders of half a point (`SIDES` in `build`)
 3. When the list is empty: hand the sentences to the same `expect` as `complaints`, so that a picture is red like for a button without a name. `fine` of a picture counts for both.
 4. Say it in the guide, section 15, in the row of `picture(name, …)`.
 

@@ -13,6 +13,7 @@ import { maps } from './maps.ts';
 import { migrateDatabase } from './migrate.ts';
 import { quietPlaces } from './quiet.ts';
 import { reconcile } from './reconcile.ts';
+import { secondLetter } from './second-letter.ts';
 import { seedDemoFamily } from './seed-demo.ts';
 
 export const COMMANDS: readonly CliCommand[] = [
@@ -20,6 +21,7 @@ export const COMMANDS: readonly CliCommand[] = [
   migrateDatabase,
   reconcile,
   createAdmin,
+  secondLetter,
   maps,
   seedDemoFamily,
   quietPlaces,

@@ -8,6 +8,7 @@ import type { Queryable, Tx } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
 import { childDeletedMail, consentMail, nameFor } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
+import { normalEmail } from './accounts.ts';
 import type { Base } from './base.ts';
 import { each } from './farewell.ts';
 import type { Reader } from './letters.ts';
@@ -90,6 +91,22 @@ export class Consents {
       );
     }
     return readers.length;
+  }
+
+  /**
+   * A parent has answered the second letter, or comes when its link is too old: the job writes it once more. It goes to
+   * the address of the account and never to the one above the answer, which anybody can invent. Returns for how many
+   * children.
+   */
+  async writeAgain(address: string): Promise<number> {
+    const { db, lookup } = this.base;
+    const { count } = await db.query(
+      `UPDATE consents SET told_at = NULL WHERE (player_id, version) IN (
+         SELECT DISTINCT ON (c.player_id) c.player_id, c.version FROM ${YES_AND_READERS}
+         WHERE a.email_hash = $2 ORDER BY c.player_id, c.at DESC, c.version DESC)`,
+      [this.anyAddress, lookup.hash('email', normalEmail(address))],
+    );
+    return count;
   }
 
   /**
