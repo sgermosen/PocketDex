@@ -90,8 +90,5 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
-
-## Where it stands
 - Built: everything of steps 1 to 11 is written (`features/creature`, texts in both languages, unit tests green, `e2e/creature.spec.ts`).
 - Next: play `npm run e2e -- creature`, look at every picture, polish. Then the row for `ThumbPad` in the guide (step 12).

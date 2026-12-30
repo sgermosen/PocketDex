@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:46
+by: 2026-12-30-a
 needs: [T-021, T-048, T-064, T-223]
 files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new), docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile features/store payments && npm run e2e -- store
@@ -60,3 +62,6 @@ no badge, no news, no picture that a child would ask for.
 - [ ] A test proves that no screen without `grownUp: true` contains a price: search the drawn text of `shop`, `wardrobe`, `family` for the price texts of the store. Its name stands in the row E9 of `docs/ENGAGEMENT.md` instead of `T-074`.
 - [ ] Limit and sum are in the currency of the store in both languages.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.
