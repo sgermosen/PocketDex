@@ -134,24 +134,34 @@ export function createNet(deps: NetDeps): NetClient {
     return { reply, text: () => inTime(REST_MS, abort, () => reply.text()) };
   }
 
-  /** The server compares timestamps, of requests and of commands. A phone with a wrong clock takes over the difference. */
-  function learnClock(reply: Response): boolean {
-    const wrongBy = Date.parse(reply.headers.get('date') ?? '') - (deps.now() + clockOffset);
-    if (!(Math.abs(wrongBy) > CLOCK_TOLERANCE)) return false;
-    if (deps.correctClock) deps.correctClock(wrongBy);
-    else clockOffset += wrongBy;
-    return true;
+  /**
+   * The server compares timestamps, of requests and of commands. A phone with a wrong clock takes over the difference.
+   * Returns whether the request had a wrong time, so that it is worth to sign it again.
+   */
+  function learnClock(reply: Response, signedAt: number): boolean {
+    const written = Date.parse(reply.headers.get('date') ?? '');
+    if (Number.isNaN(written)) return false;
+    const now = deps.now() + clockOffset;
+    // written between question and answer: the clock is right, and the phone has slept until somebody took it out of the pocket
+    const hasSlept = written >= signedAt - CLOCK_TOLERANCE && written <= now;
+    if (Math.abs(written - now) > CLOCK_TOLERANCE && !hasSlept) {
+      if (deps.correctClock) deps.correctClock(written - now);
+      else clockOffset += written - now;
+    }
+    // several requests are often under way when the app starts: the first answer puts the clock right for all of them
+    return Math.abs(written - signedAt) > CLOCK_TOLERANCE;
   }
 
   async function send({ route, method, path, body, tag }: Attempt): Promise<Answer> {
     const headers: Record<string, string> = { accept: 'application/json', [HEADERS.client]: deps.client };
     if (body) headers['content-type'] = 'application/json';
     if (tag) headers['if-none-match'] = tag;
+    const signedAt = deps.now() + clockOffset;
     if (!isPublic(route)) {
       const keys = deps.session();
       if (!keys) throw new NetError('session', 'Nobody is signed in on this phone', 401);
       const nonce = bytesToHex(deps.random(16));
-      const signed = signRequest(keys, { method, path, body, now: deps.now() + clockOffset, nonce });
+      const signed = signRequest(keys, { method, path, body, now: signedAt, nonce });
       Object.assign(headers, signed.headers);
       if (needsProof(route)) {
         const proof = await deps.prove(signed.hash);
@@ -161,12 +171,12 @@ export function createNet(deps: NetDeps): NetClient {
     const request = { method, headers, ...(body ? { body } : {}) };
     const { reply, text } = await exchange(deps.baseUrl + path, request, timeoutOf(route));
     // public replies may come out of a cache with an old date
-    const corrected = !isPublic(route) && learnClock(reply);
+    const hadWrongTime = !isPublic(route) && learnClock(reply, signedAt);
     if (tag && reply.status === 304) return { reply: undefined, tag, same: true };
     const words = await text();
     if (reply.ok) return { reply: readJson(words), tag: reply.headers.get('etag'), same: false };
     const problem = readProblem(reply, words);
-    if (problem.code === 'clock' && !corrected) throw new NetError('clockWrong', problem.message, problem.status);
+    if (problem.code === 'clock' && !hadWrongTime) throw new NetError('clockWrong', problem.message, problem.status);
     throw problem;
   }
 

@@ -70,18 +70,16 @@ Both stores want eight pictures per language and size, and they must show **the 
 ## Done when
 - [ ] `npm run store:pictures` makes 3 × 2 × 8 pictures (one framed as "missing" until somebody has taken the photo), 2 × 3 for folding phones, 7 for the testers, graphic and icon, all in the exact size
 - [ ] You looked at every one of them, in full size and as a thumbnail, and at the graphic at 200 points of width
-- [ ] A wrong button name in REVIEW_NOTES.md makes `npm run store:check -- --release` fail (test it by hand once)
+- [x] A wrong button name in REVIEW_NOTES.md makes `npm run store:check -- --release` fail (test it by hand once)
 - [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
-**Seen from outside (08:26 UTC, the first run on GitHub, 52705246393):** the part for folding phones is red, only because that machine draws 1,680 points by hand and we do not wait long enough. Two places:
-- `shoot.ts:143`: `page.screenshot({ timeout: 180_000 })` was not enough for *2 · the globe* (`fold-square`). There `PATIENCE` is 3 on GitHub and belongs into that number
-- `eight.pictures.ts:176`: `everythingOnStage({ longer: 2 })` waits 40 seconds times 3, not enough for *4 · how it feels* (`fold-book`). `seconds: 150`, as in *2 · the globe*, is a safe number for every motif
-- *3 · the campfire*, the products for the testers, the graphic and the icon were made. The parts for iphone, ipad and play are still drawing after 30 minutes: their answer comes here
+(30 December, 10:35 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. Everything was made once in full size on the shared machine, one
+project per turn, and looked at. Picture 6 stays `6-is-missing.png` until a person puts a photo into `.data/store/kitchen.png` (T-005 has the phones).
 
-(30 December, 07:10 UTC) **Built, being made beautiful.** `npm run store:pictures` makes all of it; with `STORE_DRAFT=1` small and quick. States: `e2e/store/eight.pictures.ts`, testers + graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`,
-fingers on the camera: `camera.ts`. Button names in the notes: `docs/store/buttons.ts` (a wrong one was tried by hand: the check fails). Documents are up to date.
-
-**In `release.yml` since 07:16 UTC** (put in by the lead): the job `pictures`. It runs when somebody starts the release by hand, or when a commit says `[rehearse-release] [store pictures]`. The next rehearsal proves it.
-
-**Seen from outside** (2026-12-29-a, T-099, 08:43 UTC): `npm run check` stops at its lint since your save of 08:36 UTC, for everybody: `e2e/store/shoot.ts:136` assigns inside of an expression (`noAssignInExpressions`). Two lines in braces are enough: `eyes = await game.page.context().newCDPSession(game.page);` and `cameras.set(game.page, eyes);`
+- **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, two fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`
+- **Repaired after the first run on GitHub** (52705246393, all four parts red because we did not wait long enough): everything is played with one pixel per point and only the photo is taken with all of them, every wait counts with `PATIENCE`, and the
+  3D picture gets 150 seconds. **Not proven there yet**: the next rehearsal of the release (T-173) has to show it, a commit that says `[rehearse-release] [store pictures]` starts it
+- **Look at this first:** pictures 1, 2 and 4 of every set. In 2 the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. In 4 the Mist drifts, and of ten photos the one with the clearest face is taken
+- **Button names** in the notes for the testers: `docs/store/buttons.ts`. A wrong one was tried by hand on 30 December: `npm run store:check -- --release` failed
+- The job `pictures` stands in `release.yml` since 07:16 UTC (put in by the lead)
