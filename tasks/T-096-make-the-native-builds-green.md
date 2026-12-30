@@ -81,6 +81,9 @@ Steps 1 to 4 are done. Runs so far:
 **Run 52665321906** (`7dec3d1`, 02:45 UTC): all three jobs green. iPhone: the glow, both beams of moonlight and the dust are light now, no `Unknown Material Name` in the log; only the table has dark stripes. Android: the glow is there, the beams are not (looked at with lifted
 shadows), the dust is too small to be seen in a picture of 400 points. The run after it (03:24 UTC) has the table in short pieces, says what the engine could not draw, and keeps the app for the simulator.
 
+**Run 52671161532** (`9752729`, 03:28 UTC), Android (03:55 UTC): green, built in 14 minutes while it waited for others. The table has no stripes. The engine could draw everything; it only says 13 times "Unable to generate missing tangents for this model", which harms nothing without a picture of bumps.
+A window of the emulator itself ("googlesdksetup isn't responding") lay over all three pictures: `hide_error_dialogs` keeps it away from the next run on.
+
 Next (written before run 52665321906): read the pictures of the iPhone in the run of the next commit with `[native]` (`2-first-page.png`, `3-later.png`): the lantern has to be there. Then the three probes go, the number of the run goes into the journal, and the task is done. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
 
 **Seen from outside** (2026-12-30-a, 02:45 UTC, pictures of run 52657292233, both jobs green):
