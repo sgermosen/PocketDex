@@ -87,7 +87,9 @@ somebody who waits: nobody is hidden). Evening and night were looked at for all 
 - **Fewer squares drawn again while walking:** `SPARE` in `plan.ts`, for example 27 instead of 34
 
 **Real apps.** Android, code of 12:06 UTC: `globe-walk` shows quilt, armchair, floor lamp, coat stands and yarn; `globe-asleep` the quilt at night. `globe-evening` shows only the sleeping globe on the table, because 20:15 lies in the quiet hours (`debug/parade.ts:151`). iPhone, code of 13:52 UTC (look `iphone-mya71yxm`, the fourth): `globe-walk` shows quilt, armchair, lamp tree, coat stand, yarn, round trees and the hills.
-The tool puts a cross on it (*not ready in time, still waits for the camera*): the simulator needed 14 minutes. Pieces of the way are missing in that picture, as large triangles always are there (T-224); on Android and in the browser the way is whole. No photo of a real app has the paler evening yet, only the browser.
+The tool puts a cross on it (*not ready in time, still waits for the camera*): the simulator needed 14 minutes. Pieces of the way are missing in that picture; on Android and in the browser the way is whole.
+**What it is (lead, 14:35 UTC):** nothing is missing there, the quilt lies *above* the way in stripes across the picture. The way is 7 cm higher than the quilt, and the camera stands 27 m behind the keeper. The engine asks for 24 bits of depth, on a real iPhone as in the simulator (looked up in both of its programs), and one step of them is 4 mm there, with the
+quilt 10 to 20 cm behind the way. So a real phone has much room, but the drawing program of the simulator reckons as if it had 16 bits. Nothing has to be changed. Line V1 of the sheet asks a person with a real iPhone. No photo of a real app has the paler evening yet, only the browser.
 
 **Still to be seen by others:** stripes in `globe-water` (did not come back in the last run) and `stroll` in `e2e/stage.spec.ts` stand in T-180.
 

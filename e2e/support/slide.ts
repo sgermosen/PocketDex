@@ -4,7 +4,10 @@
  */
 import type { Locator } from '@playwright/test';
 
-/** Slides over the middle of something: `path` = how many points it is away from there, one after the other. The first one is the touch. */
+/**
+ * Slides over the middle of something: `path` = how many points it is away from there, one after the other. The first one is the touch.
+ * The gesture does not count the first point outside of the thing for its speed.
+ */
 export const slide = (on: Locator, along: 'x' | 'y', path: readonly number[]): Promise<void> =>
   on.evaluate(
     async (one, { along, path }) => {

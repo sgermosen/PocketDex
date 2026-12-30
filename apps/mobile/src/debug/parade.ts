@@ -164,8 +164,9 @@ export const PARADE: Record<string, Step> = {
     await g.stage(PATIENCE, 1);
     change({ calmMotion: false });
   },
+  /** From eight on it is quiet for children, and then the globe sleeps on its table. */
   'globe-evening': async (g) => {
-    await g.setTime('20:15');
+    await g.setTime('19:15');
     await goForAWalk(g);
   },
   /** On a slow phone: soft flakes must not get a dark edge (stage/look/Seal.tsx). */

@@ -69,6 +69,8 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
   let timer: unknown = null;
   let paused = false;
   let starts = 0;
+  /** The newest start, until it knows whether it may. */
+  let starting = Promise.resolve();
   let lastBeat = 0;
   let lastLook = 0;
   let lastFlush = 0;
@@ -260,7 +262,7 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     route: [],
     sensors: 'idle',
     askable: false,
-    async start(mode, { ask } = { ask: true }) {
+    start(mode, { ask } = { ask: true }) {
       end();
       const mine = starts;
       lately = [];
@@ -274,28 +276,35 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
         sensors: 'idle',
         askable: false,
       });
-      const { safety } = game.getState().player;
-      if (!safety.modes[mode]) return set({ sensors: 'denied' });
-      if (mode === 'gps' && !(device.getState().region === 'ready' && hasStreets(get().map)))
-        return set({ sensors: 'noMap' });
-      if (mode !== 'stroll') {
-        const sensor = mode === 'gps' ? services.location : services.steps;
-        let permission = await sensor.status();
-        if (permission === 'unasked' && ask) {
-          if (mine === starts) set({ sensors: 'asking' });
-          permission = await sensor.request();
+      const go = async (): Promise<void> => {
+        const { safety } = game.getState().player;
+        if (!safety.modes[mode]) return set({ sensors: 'denied' });
+        if (mode === 'gps' && !(device.getState().region === 'ready' && hasStreets(get().map)))
+          return set({ sensors: 'noMap' });
+        if (mode !== 'stroll') {
+          const sensor = mode === 'gps' ? services.location : services.steps;
+          let permission = await sensor.status();
+          if (permission === 'unasked' && ask) {
+            if (mine === starts) set({ sensors: 'asking' });
+            permission = await sensor.request();
+          }
+          if (mine !== starts) return;
+          if (permission !== 'granted') return set({ sensors: 'denied', askable: permission === 'unasked' });
         }
-        if (mine !== starts) return;
-        if (permission !== 'granted') return set({ sensors: 'denied', askable: permission === 'unasked' });
-      }
-      while (!get().map) {
-        await (drawing ?? drawMap(device.getState().globe, []));
-        if (mine !== starts) return;
-      }
-      set({ sensors: 'ok' });
-      begin(mode);
+        while (!get().map) {
+          await (drawing ?? drawMap(device.getState().globe, []));
+          if (mine !== starts) return;
+        }
+        set({ sensors: 'ok' });
+        begin(mode);
+      };
+      // the screen and somebody else may both ask while the first map is being drawn: then both wait for the later one
+      const job: Promise<void> = go().then(() => (mine === starts || starting === job ? undefined : starting));
+      starting = job;
+      return job;
     },
     stop() {
+      starting = Promise.resolve();
       end();
       set({ sensors: 'idle', moving: false, calm: true, route: [] });
     },

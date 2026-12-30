@@ -105,6 +105,7 @@ test('globe-walk and globe-overview', async ({ game }) => {
 });
 
 test('globe-water: the water of a town, and nobody at its edge', async ({ game }) => {
+  test.setTimeout(170_000);
   await game.open({ age: 'adult', stage: true });
   await game.do(async (g) => {
     await g.place();
@@ -139,6 +140,11 @@ test('globe-water: the water of a town, and nobody at its edge', async ({ game }
   });
   await game.everythingOnStage({ seconds: 60 });
   await game.picture('globe-water', { languages: ['en'] });
+  // a cheap phone gets less than half of it. Streets, water and whoever waits there stay
+  await game.do((g) => g.quality('low'));
+  await game.do((g) => g.walk(12, 0));
+  await game.everythingOnStage({ seconds: 60 });
+  await game.picture('low-water', { languages: ['en'] });
 });
 
 test('showcase-keeper and campfire', async ({ game }) => {
