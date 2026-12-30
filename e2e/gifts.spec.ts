@@ -71,6 +71,11 @@ test('a picture and a treat are packed, and the parcel lies on the other phone',
   await at(mum, 'treat-strawberry').click();
   await mum.picture('which-treat', all);
   await expect(at(mum, 'send')).toHaveText('Off it goes!');
+  // the way back of the phone leads to the page before, and everything stays in the box
+  await mum.do((g) => g.phoneBack());
+  await expect(at(mum, 'emote-hug')).toHaveAttribute('aria-checked', 'true');
+  await at(mum, 'next').click();
+  await expect(at(mum, 'send')).toHaveText('Off it goes!');
   await at(mum, 'send').click();
   await expect(at(mum, 'gift-sent')).toContainText('On its way to Brave Lantern.');
   expect(await inBag(mum, 'strawberry')).toBe(before - 1);
@@ -86,6 +91,8 @@ test('a picture and a treat are packed, and the parcel lies on the other phone',
   await expect(at(mum, 'note')).toContainText('One parcel a day for each person');
   await expect(at(mum, 'next')).toHaveCount(0);
   await mum.picture('enough-for-today', all);
+  await mum.do((g) => g.phoneBack());
+  await mum.at('globe');
 });
 
 test('a parcel is shaken open, and the treat is in the bag', async ({ game: mum, anotherPhone }) => {

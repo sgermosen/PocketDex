@@ -61,6 +61,7 @@ export function GiveGift(props: GiveGiftProps) {
   const people = useMemo(() => peopleOf(family, me, friends), [family, me, friends]);
   const back = onBack ?? nav.back;
   const frame = { icon: 'gift', onBack: back, backSign: onBack ? 'back' : 'close' } as const;
+  useWayBack(people.length ? null : back);
 
   if (people.length) return <Pages {...props} people={people} friendsAgain={again} />;
   return (

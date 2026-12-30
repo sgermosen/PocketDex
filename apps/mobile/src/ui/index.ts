@@ -80,7 +80,7 @@ export { Page } from './surfaces/Page.tsx';
 export { EmptyState, Loading } from './surfaces/Quiet.tsx';
 export { RibbonTitle } from './surfaces/RibbonTitle.tsx';
 export { Row, Rows } from './surfaces/Row.tsx';
-export { useCoversStage, useRoom } from './surfaces/room.ts';
+export { useCoversStage, useHeading, useRoom } from './surfaces/room.ts';
 export { ScreenHeader } from './surfaces/ScreenHeader.tsx';
 export { Scroller, scroller } from './surfaces/Scroller.tsx';
 export { Sheet } from './surfaces/Sheet.tsx';

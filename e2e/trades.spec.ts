@@ -101,6 +101,13 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await expect(at(mum, 'table-answer')).toBeVisible();
   await mum.picture('asked', PHONES);
   await at(mum, 'choose').click();
+  // the way back of the phone leads one page back at a time, as the arrow does
+  await expect(at(mum, 'choose-friend')).toBeVisible();
+  await mum.do((g) => g.phoneBack());
+  await expect(at(mum, 'table-answer')).toBeVisible();
+  await mum.do((g) => g.phoneBack());
+  await at(mum, `trade-${id}`).click();
+  await at(mum, 'choose').click();
   await show(mum, taken.uid, 'table-nod');
   // nobody touches the other phone, and the light goes on there, too
   await expect(at(kid, 'table-nod')).toBeVisible();
@@ -307,6 +314,10 @@ test('whoever leaves while a Brumigo is chosen is not replaced without a word', 
   await at(game, 'next').click();
   await expect(at(game, 'choose-friend')).toBeVisible();
   await hears(/^Everybody stays with\syou\. Your team/);
+  await game.do((g) => g.phoneBack());
+  await expect(at(game, 'whom-kite'), 'the page before still knows who it was').toHaveAttribute('aria-checked', 'true');
+  await at(game, 'next').click();
+  await expect(at(game, 'choose-friend')).toBeVisible();
   // the phone was in a pocket for a moment, and the first one has gone
   friends = friends.slice(1);
   for (const state of ['hidden', 'visible'])
@@ -318,6 +329,9 @@ test('whoever leaves while a Brumigo is chosen is not replaced without a word', 
   await expect(at(game, 'whom-ladybird'), 'the only one is chosen at once').toHaveAttribute('aria-checked', 'true');
   await at(game, 'next').click();
   await expect(at(game, 'choose-friend')).toBeVisible();
+  // with one person there was no page before this one
+  await game.do((g) => g.phoneBack());
+  await game.at('globe');
 });
 
 test('whoever has a lower level in the new home is shown with it, before anybody nods', async ({ game }) => {

@@ -334,6 +334,8 @@ export const controls = {
     if (!debugTargets.nav) throw new Error('The navigation is not there yet');
     return debugTargets.nav;
   },
+  /** The way back of an Android phone, its button or a finger from the edge. false = nothing is open, and the phone puts the app away. */
+  phoneBack: (): boolean => debugTargets.nav?.systemBack() ?? false,
   /** Every screen of this build, and which of them ask for a grown-up at this moment. */
   screens: (): Partial<Record<ScreenId, { grownUp: boolean }>> =>
     Object.fromEntries(

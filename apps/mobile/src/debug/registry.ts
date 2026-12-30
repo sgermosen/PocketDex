@@ -1,11 +1,12 @@
 /** Where the shell puts its handle, so that automated tests can use it. Unused in release builds. */
 import type { RealmTheme } from '@game/core';
 import { create } from 'zustand';
-import type { Nav, ScreenTable } from '../contracts/nav.ts';
+import type { ScreenTable } from '../contracts/nav.ts';
+import type { Navigator } from '../nav/create.ts';
 
 export const debugTargets: {
   /** Set by the navigation when it is mounted. */
-  nav?: Nav;
+  nav?: Navigator;
   /** Every screen that this build has. Set together with it. */
   screens?: ScreenTable;
 } = {};

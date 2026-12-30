@@ -36,6 +36,7 @@ export function BeginTrade(props: BeginTradeProps) {
   const { friends, state, error, again } = useFriends();
   const everybody = useMemo(() => peopleOf(family, props.me, friends), [family, props.me, friends]);
   const people = useMemo(() => partners(safety, everybody), [safety, everybody]);
+  useWayBack(people.length ? null : props.onBack);
   if (people.length) return <Pages {...props} people={people} />;
 
   const { trading: rule } = safety;
