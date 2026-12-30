@@ -1,11 +1,11 @@
 /** What a rehearsal plays: everybody out for a walk, the day of an update, open lines, and strangers at the door. */
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { AssetManifest, ServerMessage } from '@game/core';
+import type { AssetManifest, PlayerState, ServerMessage } from '@game/core';
 import { MINUTE } from '@game/core';
 import { measured, openLine, openNet } from './door.ts';
 import type { PretendFamily } from './families.ts';
-import { minutesUntilEvening, networkOf, proveRehearsal, signUp, solve } from './families.ts';
+import { longSaves, minutesUntilEvening, networkOf, proveRehearsal, signUp, solve } from './families.ts';
 import { squaresOf, TOWNS } from './maps.ts';
 import { Phone } from './phone.ts';
 import { planOuting } from './recorder.ts';
@@ -197,4 +197,47 @@ export async function doors({ server, book }: Pick<Playing, 'server' | 'book'>):
     book.lost.push(
       `the server takes different networks for one: it asked for ${[...first].join(', ')} bits of work. Is TRUST_PROXY right?`,
     );
+}
+
+const GUESTS = { phones: 30, networks: 8, bytes: 2.5 * 1024 * 1024 };
+
+/** A game that is as heavy as a phone can make it: the same friends again and again, each with a name of its own. */
+export function heavySave(save: PlayerState, bytes: number): PlayerState {
+  const friends = Object.values(save.creatures);
+  const creatures = { ...save.creatures };
+  const each = JSON.stringify(save.creatures).length / friends.length;
+  for (let i = 0; i < bytes / each; i++) {
+    const uid = `again-${i}`;
+    creatures[uid] = { ...friends[i % friends.length]!, uid };
+  }
+  return { ...save, creatures };
+}
+
+/** Families who have played without an account register at the same moment and bring their whole games: does the memory suffice? */
+export async function guests({ server, book, say }: Pick<Playing, 'server' | 'book' | 'say'>): Promise<number> {
+  const state = heavySave(longSaves(1, Date.now())[0]!, GUESTS.bytes);
+  const phones = await Promise.all(
+    Array.from({ length: GUESTS.phones }, async (_, i) => {
+      const where = { server, network: networkOf(12_000 + (i % GUESTS.networks)), book };
+      const { session } = await signUp({ ...where, book: new Book() });
+      if (i === 0) await proveRehearsal({ ...where, book: new Book() }, session);
+      return openNet(where, () => session);
+    }),
+  );
+  say(`${GUESTS.phones} phones bring ${(JSON.stringify(state).length / 1e6).toFixed(1)} MB each`);
+  const bring = async (net: (typeof phones)[number], number: number): Promise<void> => {
+    let code: string | undefined = 'busy';
+    // the server says itself when there is room again
+    for (let look = 0; look < 24 && code === 'busy'; look++) {
+      if (look > 0) await sleep(5_000);
+      code = await net.call('POST /v1/player/import', { body: { state } }).then(
+        () => undefined,
+        (error: { code?: string }) => error.code ?? 'no answer',
+      );
+    }
+    if (code) book.lost.push(`guest ${number} heard "${code}" instead of getting the own game back`);
+    book.finished++;
+  };
+  await Promise.all(phones.map(bring));
+  return GUESTS.phones;
 }

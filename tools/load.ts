@@ -2,6 +2,7 @@
  * How many families does a server carry? Pretended phones with the real code of the app play with it, in real time:
  *
  *   npm run load -- doors   --server=http://localhost:18080                                two hundred strangers with wrong passwords
+ *   npm run load -- guests  --server=http://localhost:18080                                thirty phones bring a whole game at once
  *   npm run load -- morning --server=http://localhost:18080 --families=100 --mail=http://localhost:18025
  *   npm run load -- walk    --server=http://localhost:18080 --families=100 --minutes=25 [--one-network]
  *   npm run load -- release --server=http://localhost:18080 --phones=2000 --minutes=10
@@ -18,12 +19,12 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { morning, networkOf, proveRehearsal, readFamilies, writeFamilies } from './load/families.ts';
 import type { Playing } from './load/kinds.ts';
-import { doors, line, release, walk } from './load/kinds.ts';
+import { doors, guests, line, release, walk } from './load/kinds.ts';
 import { watch } from './load/machine.ts';
 import type { Result } from './load/report.ts';
 import { Book, failures, limits, markdown, uses } from './load/report.ts';
 
-const KINDS = ['doors', 'morning', 'walk', 'release', 'line'] as const;
+const KINDS = ['doors', 'guests', 'morning', 'walk', 'release', 'line'] as const;
 type Kind = (typeof KINDS)[number];
 
 const { values: options, positionals } = parseArgs({
@@ -88,6 +89,10 @@ async function play(): Promise<Pick<Result, 'title' | 'phones' | 'isRush'>> {
     case 'doors':
       await doors(playing);
       return { title: 'Two hundred wrong passwords', phones: 200, isRush: true };
+    case 'guests': {
+      const phones = await guests(playing);
+      return { title: `${phones} phones bring a whole game at the same moment`, phones, isRush: true };
+    }
     case 'morning': {
       const pace = whole('pace', options.pace);
       const all = await morning({ server, book, families: count, pace, say, ...(mail ? { mail } : {}) });

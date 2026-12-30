@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: server
-status: taken
-since: 2026-12-30 13:31
-by: 2026-12-30-a
+status: done
 needs: [T-088]
 files: [infra/backup/backup.sh, infra/backup/forget.sql, infra/test.sh, infra/README.md, apps/server/test/accounts/leaving.test.ts, docs/DEPLOYMENT.md]
 verify: npx vitest run --project server accounts/leaving

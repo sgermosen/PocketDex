@@ -11,6 +11,7 @@ import type { ClientCommand } from '../../apps/server/src/services/command-schem
 import { admit, newGuard } from '../../apps/server/src/services/guard.ts';
 import { syncSchema } from '../../apps/server/src/services/sync.ts';
 import { longSaves, minutesUntilEvening, noonFor, proveRehearsal } from '../load/families.ts';
+import { heavySave } from '../load/kinds.ts';
 import { megabytes, readUse } from '../load/machine.ts';
 import { Phone } from '../load/phone.ts';
 import type { Plan } from '../load/recorder.ts';
@@ -201,6 +202,18 @@ describe('the afternoon', () => {
       expect(tz).toBeLessThanOrEqual(14 * 60);
       expect(minutesUntilEvening(tz, now)).toBe(7 * 60 + 20);
     }
+  });
+});
+
+describe('a guest with a whole game', () => {
+  it('has two and a half megabytes of friends, none of them twice, and fits through the door', () => {
+    const save = longSaves(1, WEDNESDAY)[0]!;
+    const heavy = heavySave(save, 2.5 * 1024 * 1024);
+    const size = JSON.stringify({ state: heavy }).length;
+    expect(size).toBeGreaterThan(2.5 * 1024 * 1024);
+    expect(size).toBeLessThan(4 * 1024 * 1024);
+    expect(Object.entries(heavy.creatures).every(([uid, friend]) => friend.uid === uid)).toBe(true);
+    expect(Object.keys(save.creatures).length).toBeLessThan(Object.keys(heavy.creatures).length);
   });
 });
 
