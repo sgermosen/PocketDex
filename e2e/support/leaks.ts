@@ -8,6 +8,7 @@
  *
  * It does not ask our own privacy gates (`privacy-gate.ts` of the app, `privacy.ts` of the server): they are what it looks after.
  */
+import { setTimeout as sleep } from 'node:timers/promises';
 import type { PlacedGlobe } from '@game/globe';
 import { encodeShare, packsFor } from '@game/globe';
 import type { Game } from './game.ts';
@@ -28,28 +29,33 @@ export interface Here {
   words: readonly string[];
 }
 
+/** A request that was cut off, because somebody has closed the app, never says what the browser has added to it. */
+const OVERDUE_MS = 2_000;
+
 /** Everything that leaves this page from now on. What lies inside of the page itself (blob:, data:) goes nowhere. */
 export function readLetters({ page }: Game): () => Promise<Letter[]> {
-  const letters: Array<Letter | Promise<Letter>> = [];
+  const letters: Array<{ seen: Letter; whole: Promise<Letter> }> = [];
+  const add = (seen: Letter, whole = Promise.resolve(seen)) => letters.push({ seen, whole });
   page.on('request', (request) => {
     if (/^(blob|data):/.test(request.url())) return;
-    const letter = { to: `${request.method()} ${request.url()}`, body: request.postData() ?? '' };
-    const seen = { ...letter, headers: request.headers() };
-    // with those that the browser adds by itself. A request that was called back in time has none
-    letters.push(
-      request.allHeaders().then(
-        (headers) => ({ ...letter, headers }),
-        () => seen,
-      ),
+    const seen = {
+      to: `${request.method()} ${request.url()}`,
+      headers: request.headers(),
+      body: request.postData() ?? '',
+    };
+    const whole = request.allHeaders().then(
+      (headers) => ({ ...seen, headers }),
+      () => seen,
     );
+    add(seen, whole);
   });
   page.on('websocket', (line) => {
     const to = `LINE ${line.url()}`;
-    letters.push({ to, headers: {}, body: '' });
-    line.on('framesent', ({ payload }) => letters.push({ to, headers: {}, body: payload.toString() }));
+    add({ to, headers: {}, body: '' });
+    line.on('framesent', ({ payload }) => add({ to, headers: {}, body: payload.toString() }));
   });
-  page.on('console', (message) => letters.push({ to: 'LOG', headers: {}, body: message.text() }));
-  return () => Promise.all(letters);
+  page.on('console', (message) => add({ to: 'LOG', headers: {}, body: message.text() }));
+  return () => Promise.all(letters.map(({ seen, whole }) => Promise.race([whole, sleep(OVERDUE_MS, seen)])));
 }
 
 /** One of these words in a name is enough: 'homeLat', 'last_position'. */

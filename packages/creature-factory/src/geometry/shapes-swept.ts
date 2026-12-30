@@ -1,4 +1,16 @@
-import { clamp, cross, normalize, range, splineAt, splinePointAt, steps, subtract, TAU, type Vec3 } from './math.ts';
+import {
+  clamp,
+  cross,
+  dot,
+  normalize,
+  range,
+  splineAt,
+  splinePointAt,
+  steps,
+  subtract,
+  TAU,
+  type Vec3,
+} from './math.ts';
 import { outline } from './outlines.ts';
 import { Patch } from './patch.ts';
 import {
@@ -89,10 +101,24 @@ export function tube(s: TubeSpec, quality: number): Patch {
   return patch;
 }
 
+/** The outside of the curl at every point, seen over a third of a turn, and how much it curls there: 0 is straight. */
+function turnsOf(points: Row[], coils: number): { side: Vec3; bend: number }[] {
+  const m = points.length - 1;
+  const w = Math.max(1, Math.round(m / coils / 6));
+  return points.map((_, i) => {
+    const k = Math.min(m - w, Math.max(w, i));
+    const [a, b, c] = [points[k - w], points[k + w], points[k]];
+    const bow: Vec3 = [2 * c[0] - a[0] - b[0], 2 * c[1] - a[1] - b[1], 2 * c[2] - a[2] - b[2]];
+    const straight = Math.hypot(...subtract(b, a)) || 1;
+    return { side: normalize(bow), bend: Math.min(1, (Math.hypot(...bow) / straight) * 8) };
+  });
+}
+
 /** Rows of [point, radius, thickness axis, width axis, tangent] with as little twist as possible. */
 function sweepRows(points: Row[], radii: number[], s: TubeSpec): Row[] {
   const m = points.length - 1;
   const along = lengthParameters(points);
+  const turns = s.up === 'out' ? turnsOf(points, s.coils ?? 3) : [];
   const rows: Row[] = [];
   let normal: Vec3 | null = null;
   for (let i = 0; i <= m; i++) {
@@ -100,14 +126,16 @@ function sweepRows(points: Row[], radii: number[], s: TubeSpec): Row[] {
     let reference: readonly number[] =
       s.up && s.up !== 'out' ? s.up : (normal ?? (Math.abs(tangent[2]) < 0.9 ? [0, 0, -1] : [0, 1, 0]));
     if (s.up === 'out') {
-      // curvature direction over a third of a turn, eased along the ribbon so that it never snaps
-      const w = Math.max(1, Math.round(m / (s.coils ?? 3) / 6));
-      const k = Math.min(m - w, Math.max(w, i));
-      const [a, b, c] = [points[k - w], points[k + w], points[k]];
-      const bow = normalize([2 * c[0] - a[0] - b[0], 2 * c[1] - a[1] - b[1], 2 * c[2] - a[2] - b[2]]);
-      reference = normal ? normalize([normal[0] + bow[0], normal[1] + bow[1], normal[2] + bow[2]]) : bow;
+      const { side, bend } = turns[i];
+      if (normal) {
+        // where the ribbon curls the other way, its other flat side is the outside: turning it round would pinch it
+        const other = dot(normal, side) < 0 ? -bend : bend;
+        reference = normalize([normal[0] + side[0] * other, normal[1] + side[1] * other, normal[2] + side[2] * other]);
+      } else {
+        reference = turns.find((t) => t.bend > 0.2 && Math.abs(dot(t.side, tangent)) < 0.9)?.side ?? reference;
+      }
     }
-    const d = reference[0] * tangent[0] + reference[1] * tangent[1] + reference[2] * tangent[2];
+    const d = dot(reference, tangent);
     normal = normalize([reference[0] - tangent[0] * d, reference[1] - tangent[1] * d, reference[2] - tangent[2] * d]);
     const side = cross(tangent, normal);
     rows.push([...points[i], Math.max(0.002, splineAt(radii, along[i])), ...normal, ...side, ...tangent]);

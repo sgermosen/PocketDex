@@ -17,6 +17,7 @@ import { CONFETTI } from './effects/recipes.ts';
 import { GlobeScene } from './globe/GlobeScene.tsx';
 import { GlobeMapLayer, mapWork } from './globe/MapLayer.tsx';
 import { Seal } from './look/Seal.tsx';
+import { nextLight, StudioLight } from './look/StudioLight.tsx';
 import { loop } from './loop.ts';
 import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
@@ -66,6 +67,12 @@ function answer(cue: StageCue): void {
   }
 }
 
+/** Every picture that the engine draws. */
+function drawn(frame: { dt: number }): void {
+  nextLight.drawn();
+  tick(frame);
+}
+
 /** Nothing is on its way that would make the best phone stutter. */
 const undisturbed = (): boolean => director.complete() && !mapWork.busy;
 
@@ -106,7 +113,8 @@ export function Root() {
 
   return (
     <ViroScene {...ASKED}>
-      <ViroGameLoop onUpdate={tick} />
+      <ViroGameLoop onUpdate={drawn} />
+      <StudioLight />
       {/* Android tells a camera where it stands only when one of its properties changes. A node moves at once, and carries it. */}
       <ViroNode ref={camera}>
         <ViroCamera active fieldOfView={fov} />

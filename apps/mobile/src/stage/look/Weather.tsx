@@ -14,6 +14,7 @@ import { SUN } from './groups.ts';
 import type { Vec4 } from './materials.ts';
 import { engineName, materialInUse, paint, paintAll } from './materials.ts';
 import type { Mood } from './moods.ts';
+import { nextLight } from './StudioLight.tsx';
 import { paintStudio } from './studio.ts';
 import { sceneLight } from './tone.ts';
 import { lightAtTheEdge, upperEdge } from './upper-edge.ts';
@@ -57,16 +58,15 @@ interface Light {
   source: AssetSource;
 }
 /**
- * The old light stays until the new one is there. A phone does that by itself when a light gets another source. A browser puts the light out as soon
- * as one of them goes, and everything would stand in the dark for a moment: there all of them stay as long as the place does, and the last one shines.
+ * The old light stays until the new one is there. On a phone one lamp does that for all sets. A browser puts the light out as soon as one of them goes,
+ * and everything would stand in the dark for a moment: there all of them stay as long as the place does, and the last one shines.
  */
 function useLights(wanted: AssetSource | null): readonly Light[] {
   const [lights, setLights] = useState<readonly Light[]>([]);
   useEffect(() => {
     if (!wanted) return;
-    setLights((before) =>
-      Platform.OS === 'web' ? [...before, { turn: before.length, source: wanted }] : [{ turn: 0, source: wanted }],
-    );
+    if (Platform.OS === 'web') setLights((before) => [...before, { turn: before.length, source: wanted }]);
+    else nextLight.want(wanted);
   }, [wanted]);
   return lights;
 }

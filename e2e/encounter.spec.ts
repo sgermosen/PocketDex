@@ -534,6 +534,32 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
   expect(mist).toBeLessThan(100);
 });
 
+test('whoever goes on takes the whole meeting along: nothing of it lies over the globe for a blink', async ({
+  game,
+}) => {
+  await meetAt(game, 'ribbon');
+  await drawRibbon(game, known('snoozle').seal);
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
+  await game.page.evaluate(() => {
+    const left: string[] = [];
+    Object.assign(globalThis, { leftBehind: left });
+    // in a browser the library goes on with a copy of what fades out (src/fx/take-along.ts)
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const one of addedNodes as NodeListOf<HTMLElement & { isDummy?: boolean }>) {
+          if (!one.isDummy || !one.checkVisibility({ opacityProperty: true })) continue;
+          const { width, height } = one.getBoundingClientRect();
+          if (height > innerHeight / 2) left.push(`${width} x ${height}`);
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await part(game, 'encounter-go-on').click();
+  await game.at('globe');
+  await expect(game.page.getByTestId('screen-encounter')).toHaveCount(0);
+  await game.settled(400);
+  expect(await game.page.evaluate(() => (globalThis as unknown as { leftBehind: string[] }).leftBehind)).toEqual([]);
+});
+
 test('goes on where it was after the game was closed', async ({ game }) => {
   test.setTimeout(120_000);
   await meet(game);

@@ -116,9 +116,12 @@ what has just come lies under its shield, all three faults of my hands and corre
   does not go by the reason `starter`: I had that first, and it needed one line less in `e2e/garden.spec.ts`, which no part of T-038 may do. That line is back as it was, and it was right: whoever comes outside of the welcome is still announced
 - *Decision:* step 2 says that the diary never has the same theme twice in a row. It has, in every meeting: the jukebox asks for the same theme again when instruments join or leave. `lookBack` therefore only checks that each place has its own music in the order of the walk. It
   would **not** notice a theme that begins again. For that the diary would have to write down the instruments too (`services/create.ts`, in work with T-281)
-- *Being looked into:* `NotFoundError: removeChild` in browsers, from the library that lets things fade out, when a screen goes in the middle of it; and *Start our walk* half under the tabs on 320 x 568 with large letters
+- *Repaired, only in browsers* (tests and the web page of `npm run playable`, no phone has this): at the end of a meeting a copy of the whole painted meeting, 390 x 844 and 100 % visible, hung over the globe for up to 300 ms, and sometimes `NotFoundError: removeChild` was
+  thrown. The library that moves things hangs up again whatever was fading out inside of a screen that goes. `fx/take-along.ts`, called in `boot.ts`, lets it go along. Test: *whoever goes on takes the whole meeting along* in `e2e/encounter.spec.ts`. Seen red with the repair
+  muted (two copies and the error) and green with it. It has to be the way after the **card**: leaving with *Later* never had the fault, so a test there proves nothing
+- *Being looked into:* *Start our walk* half under the tabs on 320 x 568 with large letters
 
-Very next step: prove the first of these two, repair the second, play again.
+Very next step: look at that one on the smallest phone, repair it, play all three again.
 
 **film** (30 December, begun 16:02 UTC). A scratch test films every seam with the clock of T-269 (`e2e/store/clock.ts`), in which time stands still between two pictures: a picture every 250 ms, a list of every sound, every word that comes or goes, and every step of the camera
 (`debug/view.ts` tells where it is). Seen so far: the door of a guest on a phone. The curtain of Mist has a hard round edge in front of the dark attic; nothing is repaired yet. Very next step: the films of the Mist, the true colours, the campfire and the way back on `phone`, then on

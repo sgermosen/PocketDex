@@ -81,8 +81,9 @@ Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.t
 **Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, and the tab *Versions* there (played through, pictures looked at), each with tests. **The server** (step 3): `services/old-apps.ts` refuses with `outdated` (426) and sends the seeds of the coming days with it, `fromOldApps: true` marks the routes that stay open,
 `apps/server/test/http/versions.test.ts` asks every route of the phone.
 **The game of the app** (step 4): `state/game/age.ts` (`foreign`, `ageOf`), and in `store.ts` the flag `refusesUs`: everything waits on the phone, nothing is sent by itself, `sync` is `outdated`. `apps/mobile/test/game-sync-too-old.test.ts` plays the ways into it with a phone that really lacks the newest globe.
-**Missing:** payments of an app that is too old (`state/payments.ts`), the notice of Wick and the row for grown-ups (5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
-**Next:** `handIn` in `apps/mobile/src/state/payments.ts`: hand in what was paid although `onServer` says `outdated`. Then the texts (`problems.outdated`, `shell`, `parents`) and `apps/mobile/src/nav/newer.ts`.
+**Payments** (`state/payments.ts`): what was paid is handed in by an app that is too old as well, and such an app sells nothing new.
+**Missing:** the notice of Wick and the row for grown-ups (5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
+**Next:** the texts (`problems.outdated`, `shell.newer`, `parents.news`) in both languages, then `apps/mobile/src/nav/newer.ts` with `useAge()`, its hook in `App.tsx` and the row in `features/parents`.
 
 Decisions so far, each with its reason:
 1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
@@ -102,3 +103,4 @@ Decisions so far, each with its reason:
 13. **What waits belongs to the globe where it was played** (`CommandQueue.startOn`). With a globe that the app does not know, the phone goes on on its own one, and after the update the server would have looked for those friends on the new globe: four of five were lost in the test. Now the first word is "back to this globe". It is right for two devices of one child in general, so it is no special case.
     Only when somebody has walked or met somebody: a new day alone calls nobody back.
 14. Whoever only passes by, follows a trail or lies in the seed box and is not known here is left out of the copy of the phone (`withoutStrangers`), and the server keeps them. So a saved game knows which version has written it, and a newer app asks for the whole player once (`SavedGame.app`). Otherwise they would stay away after the update, too.
+15. **Money of an app that is too old.** What was paid goes to the server at once although the letter before it is refused (Google gives the money back after three days when nobody confirms), and it is in the game after the update. And nothing new is sold as long as `sync` is `outdated`, which is said before a grown-up is asked: a family pays only for what this app can show.

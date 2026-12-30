@@ -150,6 +150,7 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 
 **Seen from outside** (2026-12-29-a, 16:35 UTC, from T-316), one sentence for `docs/legal/{en,es}/delete-your-account.md`, behind *Type your password* in step 3, because the app helps there now: *Forgotten? "New password" below the field sends you a letter. Sign in with the
 new one, and you go on right there.* / *¿La olvidaste? «Nueva contraseña», debajo del campo, te envía una carta. Entra con la nueva y sigues ahí mismo.* Not in bold: `namesInTheLegalText` in `e2e/account.spec.ts` takes the first three names in bold for buttons.
+**Done** at 16:40 UTC, as a paragraph of its own behind the three steps, so that they stay short for everybody else.
 
 **Seen from outside** (2026-12-30-a, 15:10 UTC, from the second look at the server): `services/families.ts`, `pauses.ts`, `letters.ts`, `sessions.ts` and `accounts.ts` have new rules since 14:58 UTC, with tests (`console/danger.test.ts`, `console/pause-doors.test.ts`, `accounts/family.test.ts`; reasons in the journal of 2026-12-30-a).
 These places in your files should ask the same questions. The first four were tried in a copy: an own test and all tests of `accounts/` and `console/pause` stayed green.

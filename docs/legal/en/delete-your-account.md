@@ -17,6 +17,8 @@ This page is for the game **Mirabrilla** by **{{OPERATOR_NAME}}**. Public addres
 2. Open **Account → Delete**.
 3. Type your password. You see the day on which we delete everything: 14 days from now. You also get an email.
 
+You have forgotten the password? "New password" below the field sends you a letter. Sign in with the new one, and you go on right there.
+
 You changed your mind? Until that day: log in and choose **Keep my account**.
 
 **Only one child:** Account → the child → Delete. This happens at once.

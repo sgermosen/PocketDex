@@ -113,7 +113,7 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.
 - [ ] **9.4 Phone in the pocket for ten minutes:** the metres arrive, on both phones. If not, change rule 1 in the page for families.
 - [ ] **9.5 "This place is not safe."** Report one on Monday: on Tuesday nothing waits there any more, also on a phone that had the map already. (G11)
-- [ ] **9.6 The sentences** of [SAFETY_CONCEPT, section 6](SAFETY_CONCEPT.md#6-sentences-for-the-app) appear at their moment, read aloud, in both languages.
+- [ ] **9.6 The sentences** of [SAFETY_CONCEPT, section 6](SAFETY_CONCEPT.md#6-the-sentences-of-the-game) appear at their moment, read aloud, in both languages.
 - [ ] **9.7 Battery.** One outing of 25 minutes with a two-year-old phone: write the percentage here: ____ .
 - [ ] **9.8 No flashing.** Film the true colours, the Glow-Up, the Cheer-Off and *Night Lights* (with a hand that taps wildly on all lanterns) in slow motion: never
       more than three flashes in one second. Calm mode is calm.

@@ -1,6 +1,19 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/admin/src/lib/format.ts b/apps/admin/src/lib/format.ts
+index d79a3c08568619e87eb09f168233bb8da86765f2..579591cf801960943ea6939b0bec509fd63b856a 100644
+--- a/apps/admin/src/lib/format.ts
++++ b/apps/admin/src/lib/format.ts
+@@ -12,6 +12,8 @@ const cash = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRE
+ const cashRound = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 });
+ 
+ export const number = (value: number): string => whole.format(value);
++/** 0.1, 4.3 and 43. Without its digit a small average would read like nothing, or like the one before. */
++export const averaged = (value: number): string => (value < 10 ? oneDigit : whole).format(value);
+ /** At most two digits behind the point: 1.25 */
+ export const decimal = (value: number): string => twoDigits.format(value);
+ /** 12.9K, 4.2M; small numbers stay as they are. */
 diff --git a/apps/admin/src/pages/overview/charter.tsx b/apps/admin/src/pages/overview/charter.tsx
 index a46e69670b3777f74f5487eae3ea4d007a072bd9..98e49e24dfbc3815c1b140034284a3ba56345746 100644
 --- a/apps/admin/src/pages/overview/charter.tsx
@@ -24,14 +37,14 @@ index a46e69670b3777f74f5487eae3ea4d007a072bd9..98e49e24dfbc3815c1b140034284a3ba
      </div>
 diff --git a/apps/admin/src/pages/overview/column-card.tsx b/apps/admin/src/pages/overview/column-card.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..4f3db531ea16bbda18bdcccb35a6698dbe483481
+index 0000000000000000000000000000000000000000..6961e873d5d94b4e163bec52b3cabc7c9fd81b72
 --- /dev/null
 +++ b/apps/admin/src/pages/overview/column-card.tsx
 @@ -0,0 +1,63 @@
 +/** One number of each day, or several that add up. */
 +import { DayChartCard } from '../../charts/chart-card.tsx';
 +import type { Series } from '../../charts/day-chart.tsx';
-+import { number, short } from '../../lib/format.ts';
++import { averaged, short } from '../../lib/format.ts';
 +import { Card } from '../../ui/card.tsx';
 +import type { Period, Reading } from './numbers.ts';
 +import { average, columnsOf } from './numbers.ts';
@@ -48,7 +61,7 @@ index 0000000000000000000000000000000000000000..4f3db531ea16bbda18bdcccb35a6698d
 +  text,
 +  parts,
 +  what = t.each,
-+  format = number,
++  format = averaged,
 +  axis = short,
 +}: {
 +  period: Period;
@@ -183,7 +196,7 @@ index 0bffe53280796b14cc024db29e3fb00614e1924c..ccda897ca47494cad8fe489fbcca6bbe
    };
  }
 diff --git a/apps/admin/src/pages/overview/outings.tsx b/apps/admin/src/pages/overview/outings.tsx
-index 2251b263d713a1cbf35330504796f36cd894a5bb..aff310e1261011b6aeb28a1b30c9a981da76c845 100644
+index 2251b263d713a1cbf35330504796f36cd894a5bb..5c36bb57387621ce2e5b54e8b532055a2940c002 100644
 --- a/apps/admin/src/pages/overview/outings.tsx
 +++ b/apps/admin/src/pages/overview/outings.tsx
 @@ -1,10 +1,8 @@
@@ -194,7 +207,7 @@ index 2251b263d713a1cbf35330504796f36cd894a5bb..aff310e1261011b6aeb28a1b30c9a981
 -import { Card } from '../../ui/card.tsx';
 -import type { Day, Period, Reading } from './numbers.ts';
 -import { average, columnsOf } from './numbers.ts';
-+import { number } from '../../lib/format.ts';
++import { averaged } from '../../lib/format.ts';
 +import { ColumnCard, one } from './column-card.tsx';
 +import type { Period } from './numbers.ts';
 +import { average } from './numbers.ts';
@@ -237,7 +250,7 @@ index 2251b263d713a1cbf35330504796f36cd894a5bb..aff310e1261011b6aeb28a1b30c9a981
        title={title}
 -      days={days}
 -      figure={some === null || all === null ? null : [number(some), t.ofEach(number(all))]}
-+      what={t.ofEach(number(average(period.days, (day) => day.ended) ?? 0))}
++      what={t.ofEach(averaged(average(period.days, (day) => day.ended) ?? 0))}
        parts={[
 -        { label: wanted, color: WANTED, read },
 -        { label: others, color: QUIET, read: readOthers },
@@ -593,13 +606,13 @@ index 128f5c49d722d46343ef6d6437221c72fede5121..4ef29d6375ca86c8218abc365b33c44d
  
 diff --git a/apps/admin/src/pages/overview/tiles.tsx b/apps/admin/src/pages/overview/tiles.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..16a20eda67a3f0ac8f6ad7dc4a1f1b158e57e202
+index 0000000000000000000000000000000000000000..56cb749a61c7596c6d9671a348fe1c1f9e260755
 --- /dev/null
 +++ b/apps/admin/src/pages/overview/tiles.tsx
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,78 @@
 +/** The period in four numbers, each compared with the one before, and the running day on a line of its own. */
 +import { Sparkline } from '../../charts/small.tsx';
-+import { kilometres, money, moneyShort, number, percent, plural } from '../../lib/format.ts';
++import { averaged, kilometres, money, moneyShort, number, percent, plural } from '../../lib/format.ts';
 +import { Icon } from '../../ui/icon.tsx';
 +import type { Figure, Period } from './numbers.ts';
 +import { figureOf } from './numbers.ts';
@@ -608,7 +621,11 @@ index 0000000000000000000000000000000000000000..16a20eda67a3f0ac8f6ad7dc4a1f1b15
 +
 +export const Tiles = ({ period }: { period: Period }) => (
 +  <div className="grid tiles">
-+    <Tile label={t.activeFamilies} figure={figureOf(period, (day) => day.activeFamilies, 'average')} format={number} />
++    <Tile
++      label={t.activeFamilies}
++      figure={figureOf(period, (day) => day.activeFamilies, 'average')}
++      format={averaged}
++    />
 +    <Tile label={t.newFamilies} figure={figureOf(period, (day) => day.newFamilies, 'sum')} format={number} />
 +    <Tile label={t.kilometres} figure={figureOf(period, (day) => day.kilometres, 'average')} format={kilometres} />
 +    <Tile label={t.revenue} figure={figureOf(period, (day) => day.revenueCents, 'sum')} format={moneyShort} />
@@ -776,8 +793,39 @@ index dad21737318d4ace44424b5a7bb9f1f7965cdd2c..13a7968ce3bda4f296fd71f8214b8179
      expect(weekly.places.at(-1)).toEqual({ short: '25 Mar', long: '25 Mar to 31 Mar' });
      expect(dayPlaces(daysWith(1))).toEqual([{ short: '1 Jan', long: 'Thu 1 Jan' }]);
    });
+diff --git a/apps/admin/test/format.test.ts b/apps/admin/test/format.test.ts
+index b874d1f82b97ad8ad715bf334c32b3865689f679..b18da9f28967eb1964460fc2e0f55f80c2c28885 100644
+--- a/apps/admin/test/format.test.ts
++++ b/apps/admin/test/format.test.ts
+@@ -2,6 +2,7 @@
+ import { DAY, HOUR, MINUTE } from '@game/core';
+ import { describe, expect, it } from 'vitest';
+ import {
++  averaged,
+   bytes,
+   date,
+   dateTime,
+@@ -34,6 +35,18 @@ describe('numbers', () => {
+     expect([1, 1.25, 1.255, 0.5].map(decimal)).toEqual(['1', '1.25', '1.26', '0.5']);
+   });
+ 
++  it('keep a digit while they are small averages, because "0 a day" would be nothing at all', () => {
++    expect([0, 0.13, 4, 4.29, 9.96, 43.2, 1_545.4].map(averaged)).toEqual([
++      '0',
++      '0.1',
++      '4',
++      '4.3',
++      '10',
++      '43',
++      '1,545',
++    ]);
++  });
++
+   it('are short on an axis only when they are long', () => {
+     expect([0, 850, 9999, 12_900, 4_200_000].map(short)).toEqual(['0', '850', '9,999', '12.9K', '4.2M']);
+   });
 diff --git a/apps/admin/test/overview.test.ts b/apps/admin/test/overview.test.ts
-index e41d49aa39c44a7be716bb37f305e055d846d6ec..c96b0ba252255efcf1ae3981f8178b37ecaa214c 100644
+index e41d49aa39c44a7be716bb37f305e055d846d6ec..175b32bb3ec7caefc1c981cbfcbcae48a2352ec2 100644
 --- a/apps/admin/test/overview.test.ts
 +++ b/apps/admin/test/overview.test.ts
 @@ -1,17 +1,18 @@
@@ -923,7 +971,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..c96b0ba252255efcf1ae3981f8178b37
      const [card] = cards(days);
      expect(words(card!)).toContain('Days with too few families are left out.');
      expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
-@@ -157,6 +173,65 @@ describe('the outings of each day', () => {
+@@ -157,6 +173,70 @@ describe('the outings of each day', () => {
    });
  });
  
@@ -975,6 +1023,11 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..c96b0ba252255efcf1ae3981f8178b37
 +      expect(count(markup, 'Too few families to say')).toBe(15);
 +      expect(said).not.toMatch(/\d km|null|NaN|undefined|Nobody has befriended/);
 +    }
++  });
++
++  it('does not call it nothing when a family comes every few days', () => {
++    const days = month({ newFamilies: 0 }).map((d, i) => (i % 9 ? d : { ...d, newFamilies: 1 }));
++    expect(words(page({ ...many, days }, 30))).toContain('New families 0.1 a day on average');
 +  });
 +
 +  it('opens on the first day, when no day is over yet', () => {
@@ -2263,43 +2316,6 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
      expect(await count()).toEqual(before);
  
      // the code still works, and so does the password
-diff --git a/e2e/encounter.spec.ts b/e2e/encounter.spec.ts
-index a1e88ad6b6ce5b24e2f8a32630b2a301111aa629..be3c3f845afda958bb67e1460bdd60deec26975b 100644
---- a/e2e/encounter.spec.ts
-+++ b/e2e/encounter.spec.ts
-@@ -534,6 +534,32 @@ test('it waits for later, and somebody may change their mind', async ({ game })
-   expect(mist).toBeLessThan(100);
- });
- 
-+test('whoever leaves takes the whole meeting along: nothing of it lies over the globe for a blink', async ({
-+  game,
-+}) => {
-+  await meetAt(game, 'feel');
-+  await expect(part(game, 'feeling-question')).toBeVisible();
-+  await game.page.evaluate(() => {
-+    const left: string[] = [];
-+    Object.assign(globalThis, { leftBehind: left });
-+    // in a browser the library goes on with a copy of what fades out (src/fx/take-along.ts)
-+    new MutationObserver((changes) => {
-+      for (const { addedNodes } of changes)
-+        for (const one of addedNodes as NodeListOf<HTMLElement & { isDummy?: boolean }>) {
-+          if (!one.isDummy || !one.checkVisibility({ opacityProperty: true })) continue;
-+          const { width, height } = one.getBoundingClientRect();
-+          if (height > innerHeight / 2) left.push(`${width} x ${height}`);
-+        }
-+    }).observe(document.body, { childList: true, subtree: true });
-+  });
-+  await game.tap('Later');
-+  await game.tap('See you soon');
-+  await game.at('globe');
-+  await expect(part(game, 'screen-encounter')).toHaveCount(0);
-+  await game.settled(400);
-+  expect(await game.page.evaluate(() => (globalThis as unknown as { leftBehind: string[] }).leftBehind)).toEqual([]);
-+});
-+
- test('goes on where it was after the game was closed', async ({ game }) => {
-   test.setTimeout(120_000);
-   await meet(game);
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
 index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b8847603b 100644
 --- a/packages/core/src/api.ts

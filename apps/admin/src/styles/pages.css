@@ -65,7 +65,10 @@
   font-weight: 550;
 }
 
-.steer .muted,
+.steer .muted {
+  text-wrap: balance;
+}
+
 .together .muted {
   text-wrap: pretty;
 }
@@ -239,7 +242,7 @@
 
 .totals dl {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, auto));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 14px 24px;
   margin-top: 14px;
 }

@@ -40,20 +40,21 @@ const TopSpecies = ({ list }: { list: AdminMetrics['topSpecies'] }) => (
   </Card>
 );
 
-const RarityCard = ({ rarity }: { rarity: AdminMetrics['rarity'] }) => (
-  <ChartCard title={t.rarityTitle} text={t.rarityText}>
-    {rarity === null ? (
+const RarityCard = ({ rarity }: { rarity: AdminMetrics['rarity'] }) =>
+  rarity === null ? (
+    <Card title={t.rarityTitle} text={t.rarityText}>
       <TooFew />
-    ) : (
+    </Card>
+  ) : (
+    <ChartCard title={t.rarityTitle} text={t.rarityText}>
       <PartsBar
         label={t.rarityTitle}
         parts={RARITIES.map((r) => ({ label: title(r), value: rarity[r], color: RARITY_COLORS[r] }))}
         digits={1}
         format={(value, share) => `${number(value)} · ${share}`}
       />
-    )}
-  </ChartCard>
-);
+    </ChartCard>
+  );
 
 const Totals = ({ totals }: { totals: AdminMetrics['totals'] }) => {
   const say = (value: number | null, format: (value: number) => string) =>

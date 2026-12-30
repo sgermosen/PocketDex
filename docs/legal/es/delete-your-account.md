@@ -17,6 +17,8 @@ Esta página es del juego **Mirabrilla** de **{{OPERATOR_NAME}}**. Dirección p�
 2. Abre **Cuenta → Borrar**.
 3. Escribe tu contraseña. Verás el día en que lo borramos todo: dentro de 14 días. También recibes un correo.
 
+¿Olvidaste la contraseña? «Nueva contraseña», debajo del campo, te envía un correo. Entra con la nueva y sigues ahí mismo.
+
 ¿Has cambiado de idea? Hasta ese día, entra y elige **Conservar mi cuenta**.
 
 **Solo un menor:** Cuenta → el menor → Borrar. Ocurre enseguida.

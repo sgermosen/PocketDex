@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Assembly } from '../src/assemble.ts';
+import { Assembly, assembleWithin } from '../src/assemble.ts';
 import { DensityField } from '../src/geometry/occlusion.ts';
 import { OUTLINES, outline, type Point2 } from '../src/geometry/outlines.ts';
+import { roundings } from '../src/geometry/profile.ts';
+import { buildShape } from '../src/geometry/shapes.ts';
 
 /** Distance of a point from the closed line through the others. */
 const away = ([x, y]: Point2, line: Point2[]): number =>
@@ -36,6 +38,78 @@ describe('an outline', () => {
     ];
     const square = outline(own, { size: [1, 1] }, 16);
     for (const corner of own) expect(away(corner, square)).toBeLessThan(0.05);
+  });
+});
+
+describe('a part of a busy model', () => {
+  const token = { shape: 'slab', out: 'circle', size: [0.7, 0.7], depth: 0.2, bevel: 0.05, puff: 0.04 };
+  const pot = {
+    shape: 'lathe',
+    prof: [
+      [0, 0],
+      [0.3, 0, 0.06],
+      [0.4, 0.3, 0.06],
+      [0.35, 0.6, 0.06],
+      [0, 0.6],
+    ],
+  };
+  const sausage = {
+    shape: 'tube',
+    path: [
+      [0, 0, 0],
+      [0, 0.6, 0],
+    ],
+    r: 0.15,
+  };
+
+  it.each([
+    ['slab', token],
+    ['lathe', pot],
+    ['tube', sausage],
+  ])('gives up rows of its roundings too, and not only points of its outline: %s', (_, spec) => {
+    const [fine, busy] = [1, 0.4].map((quality) => buildShape(spec, quality));
+    expect(busy.rows).toBeLessThan(fine.rows * 0.85);
+  });
+
+  it('therefore stays rounder in a full model', () => {
+    const boxes = Array.from({ length: 24 }, (_, i) => ({
+      shape: 'slab',
+      out: 'rect',
+      radius: 0.05,
+      size: [0.3, 0.3],
+      depth: 0.2,
+      bevel: 0.04,
+      at: [(i % 6) * 0.4, Math.floor(i / 6) * 0.4 + 0.2, 0],
+      c: 'a',
+    }));
+    // with all rows of every bevel it was 0.16
+    expect(assembleWithin({ id: 'pip', pal: { a: '#f2b14c' }, parts: boxes }, 3600).quality).toBeGreaterThan(0.5);
+  });
+
+  it('keeps every rounding while nothing has to be saved', () => {
+    for (const full of [2, 3, 4, 5]) {
+      expect(roundings(full, 1)).toBe(full);
+      expect(roundings(full, 3)).toBe(full);
+      expect(roundings(full, 0.05)).toBe(1);
+    }
+  });
+
+  it.each([
+    ['round lobes with valleys', { n: 8, a: 0.2, crest: true }],
+    ['waves', { n: 8, a: 0.2 }],
+  ])('keeps every rib as high as it was: %s', (_, flute) => {
+    const height = (quality: number) => {
+      const ribbed = { ...pot, flute };
+      const patch = buildShape(ribbed, quality);
+      // half way up, where the ribs are complete
+      const row = Math.floor(patch.rows / 2);
+      const wide = Array.from({ length: patch.columns }, (_, i) => {
+        const at = (row * patch.columns + i) * 3;
+        return Math.hypot(patch.positions[at], patch.positions[at + 2]);
+      });
+      return 1 - Math.min(...wide) / Math.max(...wide);
+    };
+    for (const quality of [0.15, 0.3, 0.5, 0.8]) expect(height(quality)).toBeGreaterThan(height(1) * 0.9);
   });
 });
 
