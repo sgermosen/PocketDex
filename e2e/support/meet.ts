@@ -71,8 +71,8 @@ export async function drawDuet(game: Game, seal: SealId): Promise<void> {
 const BEAT_MS = 500;
 
 /**
- * Beats that end by themselves last so many times longer from now on, also those that have begun already. What moves keeps its speed.
- * 1 = as in the game.
+ * Beats that end by themselves last so many times longer from now on, also those that have begun since the first call. What moves keeps
+ * its speed. 1 = as in the game.
  */
 export const takeTime = (game: Game, times: number): Promise<void> =>
   game.page.evaluate(
@@ -113,6 +113,9 @@ export const takeTime = (game: Game, times: number): Promise<void> =>
     [times, BEAT_MS] as const,
   );
 
-/** Time for pictures in both languages: no beat ends by itself until goOn(), and then each one runs on from where it was. */
+/**
+ * Time for pictures in both languages: no beat ends by itself until goOn(), and then each one runs on from where it was. To stop in the
+ * middle of a beat, call goOn() once before it begins.
+ */
 export const stopTime = (game: Game): Promise<void> => takeTime(game, Number.POSITIVE_INFINITY);
 export const goOn = (game: Game): Promise<void> => takeTime(game, 1);

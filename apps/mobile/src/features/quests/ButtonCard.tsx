@@ -72,7 +72,9 @@ export function ButtonCard({ stitches, full }: { stitches: number; full: boolean
             <Thread sewn={sewn >= PLACES} />
           </View>
         </Heard>
-        <Rewards grants={PRESENT} content={content} size={24} />
+        <Heard text={words}>
+          <Rewards grants={PRESENT} content={content} size={24} />
+        </Heard>
       </Card>
     </View>
   );

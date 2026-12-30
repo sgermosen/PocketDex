@@ -138,7 +138,7 @@
   "face": {
     "on": "face", "x": -0.32, "y": 1.53, "gap": 0.37,
     "eye": { "kind": "round", "size": 0.172, "ink": "k", "glow": "#3cc8c0", "odd": 1.1 }, "mouth": false,
-    "blush": "#ff5f8a", "blushX": 0.27, "blushY": -0.15
+    "blush": "#ff5f8a", "blushX": 0.27, "blushY": -0.15, "skin": "#ffd3de"
   },
   "pose": { "head": [9, 0, 11] }
 }

@@ -212,9 +212,10 @@ test('a charm that makes it grumble, and the next round has others', async ({ ga
   await game.at('encounter');
   await expect(part(game, 'charm-table')).toBeVisible();
   await game.picture('five-charms', { also: ['small', 'tablet'] });
+  await goOn(game);
   await soothe(game, who, 'prickly');
-  await expect(part(game, 'answer-prickly')).toBeVisible();
   await stopTime(game);
+  await expect(part(game, 'answer-prickly')).toBeVisible();
   await expect(game.page.getByRole('alert')).toHaveCount(0);
   await game.picture('grumble', { also: ['small'] });
   await goOn(game);
@@ -405,6 +406,7 @@ test.describe('with the 3D picture', () => {
   const onStage = async (game: Game, until: Phase, who: Meeting = {}) => {
     await meetAt(game, until, who);
     await game.reopen({ stage: true });
+    await goOn(game);
     await expect(part(game, until === 'ribbon' ? 'ribbon-glass' : 'charm-table')).toBeVisible({
       timeout: 60_000 * PATIENCE,
     });

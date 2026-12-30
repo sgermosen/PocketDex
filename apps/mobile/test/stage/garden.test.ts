@@ -18,19 +18,20 @@ import {
 } from '../../src/stage/clay/garden.ts';
 import { meadow } from '../../src/stage/clay/meadow.ts';
 import type { V3 } from '../../src/stage/math.ts';
-import { seeded } from '../../src/stage/math.ts';
+import { seeded, turnBetween } from '../../src/stage/math.ts';
 import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts';
 import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
 import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
 import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
 import { GRASS, gardenMood, nightDress } from '../../src/stage/scenes/garden-mood.ts';
-import type { Garden } from '../../src/stage/scenes/garden-places.ts';
+import type { Garden, Point } from '../../src/stage/scenes/garden-places.ts';
 import {
   away,
   closestPlaces,
   DOORS,
   FRONT,
   gardenWith,
+  glance,
   MOST_FRIENDS,
   POT,
   placesFor,
@@ -91,6 +92,26 @@ describe('places in the garden', () => {
     for (const uid of twelve) expect(more.get(uid)).toBe(before.get(uid));
     const fewer = placesFor(garden, twelve.slice(3), null, more);
     for (const uid of twelve.slice(3)) expect(fewer.get(uid)).toBe(before.get(uid));
+  });
+
+  it('lets friends look at each other without turning their backs on us', () => {
+    const { spots } = gardenWith(3);
+    const yawTo = (from: Point, to: Point): number => (Math.atan2(to.x - from.x, to.z - from.z) * 180) / Math.PI;
+    // in front, and after a finger has turned the camera to both sides
+    for (const viewer of [
+      { x: 0, z: 11 },
+      { x: -9, z: 6 },
+      { x: 9, z: 6 },
+    ])
+      for (const me of spots)
+        for (const other of spots) {
+          if (me === other) continue;
+          const looks = turnBetween(yawTo(me, viewer), yawTo(me, glance(me, other, viewer)));
+          const wanted = turnBetween(yawTo(me, viewer), yawTo(me, other));
+          expect(Math.abs(looks)).toBeLessThan(51);
+          expect(looks * wanted).toBeGreaterThanOrEqual(0);
+          if (Math.abs(wanted) < 50) expect(looks).toBeCloseTo(wanted, 5);
+        }
   });
 
   it('puts the buddy in front, or the oldest friend', () => {
