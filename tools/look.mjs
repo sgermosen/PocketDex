@@ -117,6 +117,10 @@ function here(command, args, name = '') {
 const play = ({ files, titles, name }) =>
   here('npm', ['run', '-s', 'e2e', '--', ...files.split(' '), ...(titles ? ['-g', titles] : [])], name);
 
+const NOBODY_CAME = 'GitHub had no free machine of this kind.';
+/** GitHub gives up after a quarter of an hour. Mostly it is a Mac that is missing: there are few of them. */
+export const nobodyCame = (annotations) => annotations.some(({ message }) => /not acquired by Runner/i.test(message));
+
 const repository = () =>
   JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository.url.match(/([^/]+\/[^/]+?)(?:\.git)?$/)[1];
 const gh = (path) =>
@@ -202,18 +206,26 @@ async function job(name) {
   throw new Error(begun ? `Not ready after ${MINUTES} minutes.` : 'GitHub has found no machine for it in three hours.');
 }
 
-async function look({ files, titles }, trailers) {
+async function look({ files, titles }, trailers, tries = 3) {
   // it begins with the kind of machine: GitHub can look for words in a message, but it cannot take one apart
   const kind = PHONES[files] ? '' : 'web-';
   const name = `${kind}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
   await send(wish({ name, files, titles }), trailers);
   console.log(`On its way to GitHub: ${name}\nIf this program is stopped too early: npm run look -- --answer ${name}`);
-  return answer(name);
+  try {
+    return await answer(name);
+  } catch (problem) {
+    if (problem.message !== NOBODY_CAME || tries < 2) throw problem;
+    console.log(`${problem.message} So it goes once more.`);
+    return look({ files, titles }, trailers, tries - 1);
+  }
 }
 
 /** Brings home what a machine has found out. */
 async function answer(name) {
   const { id, conclusion, html_url } = await job(name);
+  if (conclusion === 'cancelled' && nobodyCame(JSON.parse(gh(`check-runs/${id}/annotations`))))
+    throw new Error(NOBODY_CAME);
   const { said, pictures, status } = readLog(gh(`actions/jobs/${id}/logs`), name);
   for (const [picture, bytes] of pictures) {
     const path = join(ROOT, SHOTS, picture);

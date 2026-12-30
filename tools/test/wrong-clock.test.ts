@@ -536,3 +536,63 @@ describe('a clock that is ahead', () => {
     await expectToday(tablet);
   });
 });
+
+describe('a rainy Sunday with a tablet', () => {
+  /** What the phone shows before it comes home, and what is left of it afterwards. */
+  const home = async (tablet: Tablet): Promise<string> => {
+    const before = friendsOf(tablet.store.player);
+    tablet.online = true;
+    await tablet.talk();
+    const after = new Set(friendsOf(tablet.store.player));
+    const { state } = await tablet.account.ok('GET /v1/player');
+    expect(samePlayer(tablet.store.player, state)).toBe(true);
+    return `${before.filter((one) => after.has(one)).length} of ${before.length}`;
+  };
+  const onlyBeats = async (tablet: Tablet, ms: number): Promise<void> => {
+    for (let gone = 0; gone < ms; gone += 30_000) {
+      tablet.time.now += 30_000;
+      tablet.beat();
+    }
+  };
+
+  it.each([
+    ['three minutes', 3 * MINUTE],
+    ['four minutes', 4.5 * MINUTE],
+    ['an hour', HOUR],
+    ['a day', DAY],
+  ])('the clock is turned forward by %s next to the game, with a network', async (_, ahead) => {
+    const tablet = await atHome();
+    await tablet.talk();
+    tablet.ahead = ahead;
+    tablet.beat();
+    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+    meetUntil(tablet, 5);
+    expect(await home(tablet)).toBe('5 of 5');
+  });
+
+  it.each([
+    ['put right by hand five hours later, with the game closed', 5 * HOUR, true],
+    ['put right by hand five hours later, with the game open', 5 * HOUR, false],
+    ['put right by hand at once', MINUTE, true],
+    ['put right by hand the next morning', 17 * HOUR, true],
+  ])('a day ahead, %s: the globe sleeps from eight', async (_, later, closed) => {
+    const tablet = await atHome();
+    await tablet.account.play({ type: 'safety.update', patch: { quietFrom: 20 * 60, quietTo: 7 * 60 } });
+    await tablet.talk();
+    await tablet.rest();
+    tablet.online = false;
+    tablet.ahead = DAY;
+    await meet(tablet, 10);
+    if (closed) {
+      tablet.time.now += later;
+      tablet.ahead = 0;
+      await tablet.open();
+    } else {
+      await onlyBeats(tablet, later);
+      tablet.ahead = 0;
+      tablet.beat();
+      await onlyBeats(tablet, MINUTE);
+    }
+    expect(await home(tablet)).toBe('10 of 10');
+  });
+});

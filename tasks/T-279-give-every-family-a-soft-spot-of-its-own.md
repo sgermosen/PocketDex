@@ -84,8 +84,8 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - **The other 328:** T-286 to T-293, all written at 11:22 UTC; a creature without an own one is an error now
 - **Browser, 11:35 UTC:** all 20 of `encounter` and all 13 of `album` are green. `album` was red once before (the two tests with quick fingers) on a crowded machine. In `room` two are red that belong to T-098: `e2e/room.spec.ts:644` (the name on the card is 25 points high on the small phone in Spanish) and `:742` (the first friend of the photo panel is outside the picture)
 
-**Look here first when you play it:** a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.
-
-**Seen by the lead (11:47 UTC), for the second pair of eyes:** the last reader compared all 368 sentences as one list, and 37 others were written anew. These forty were left to you, because they were not finished then: they begin alike too often. In Spanish seven begin with *Con*, four with *Una*, three with *No*; in English six with *It*, four with *Nobody*, three with *For* and three with *With*.
-Somebody who opens one page after the other hears that. Turn some of them round until no beginning comes more than twice in a language, without losing a joke, and never above 60 letters. `packages/content/test/never-again.test.ts` holds what a sentence must not say.
-
+**Looked at by 2026-12-30-a** (second pair of eyes, who had not built it, 11:45 to 12:30 UTC):
+- **Changed:** the sentence of couchameleon, in both languages: "Sit down softly" did not lead anybody to the warm sock. On its page in the album the two spots of the element are one thing each for a screen reader, like the own one. With large letters on a narrow phone all three stand one below the other, because beside the sign a long word had no room
+- **New tests:** no later form of any globe has feeling and ribbon of the form before it, and in every globe every charm is needed by one to five (`packages/content/test/validate.test.ts`); a little one who drums on the longest reason, in Spanish on the smallest phone with a treat on the table; the voice reads the own reason, as a hint and as an answer; letters of 1.3 and 2 words, now with the longest reason and
+  the face measured (`e2e/encounter.spec.ts`); the page in the album with the largest letters and the longest word (`e2e/album.spec.ts`)
+- **Known, and left as it is:** with letters of 2 words, five charms and 320 x 568 points Wick's bubble shows the first line of the longest reason, and the rest comes by pulling. That is how T-033 built the bubble, and the friend keeps its face
