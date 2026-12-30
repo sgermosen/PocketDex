@@ -9,8 +9,8 @@ export const COLOURS = {
   /** Its name, for the first time. */
   name: 600 + 2_900,
   trick: 600 + 3_500,
-  /** From here on a touch goes on. */
-  touch: 3_000,
+  /** From here on a touch goes on. Fingers that have just drawn do not stop at once, and nobody shall miss who it is. */
+  touch: 600 + 2_900 + 1_200,
   end: 600 + 5_600,
 } as const;
 

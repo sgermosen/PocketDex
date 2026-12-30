@@ -512,8 +512,51 @@ test.describe('the globe from outside', () => {
     await touch('gate');
   });
 
+  test('the globe stands there as large as before when the map of the family comes, whatever its size is', async ({
+    game,
+  }) => {
+    test.setTimeout(180_000);
+    await alone(game);
+    await game.do((g) => g.quality('low'));
+    await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
+    await holdTime(game);
+    const places = async () =>
+      new Map((await game.do((g) => g.touchables())).map(({ tap, x, y }) => [tap.on, { x, y }] as const));
+    const before = await places();
+    expect([...before.keys()].sort()).toEqual(['creature', 'gate', 'home']);
+    for (const metres of [400, 1600]) {
+      await game.do((g, metres) => g.place(metres), metres);
+      await pass(game, 0.2);
+      const now = await places();
+      for (const [on, { x, y }] of before) {
+        const { x: atX = 0, y: atY = 0 } = now.get(on) ?? {};
+        expect(Math.hypot(atX - x, atY - y), `${on}, in a globe of ${metres} m`).toBeLessThan(5);
+      }
+    }
+  });
+
   test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {
     test.setTimeout(240_000);
+    /** Two fingers draw together: whoever may do that sees more of the place. */
+    const pinch = async (): Promise<void> => {
+      const hand = await game.page.context().newCDPSession(game.page);
+      const fingers = (apart: number) => [-1, 1].map((side, id) => ({ x: 120 + side * apart, y: 180, id }));
+      await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100).slice(0, 1) });
+      await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100) });
+      for (let apart = 90; apart >= 20; apart -= 10) {
+        await hand.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) });
+        await game.page.waitForTimeout(16);
+      }
+      await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await hand.detach();
+      await pass(game, 1);
+    };
+    /** From the keeper to the gate, in points on the screen. */
+    const toTheGate = async (): Promise<number> => {
+      const spots = await game.do((g) => g.touchables());
+      const [keeper, gate] = (['keeper', 'gate'] as const).map((on) => spots.find(({ tap }) => tap.on === on)!);
+      return Math.hypot(keeper!.x - gate!.x, keeper!.y - gate!.y);
+    };
     await alone(game);
     await game.do(async (g) => {
       g.quality('low');
@@ -534,11 +577,17 @@ test.describe('the globe from outside', () => {
     // for a moment everybody sees the whole globe
     expect(await answers()).not.toContain('keeper');
     await game.picture('globe-begins', { languages: ['en'] });
+    // they would pull the camera out of the mist in which it turns, and nobody has asked for the way back afterwards
+    await pinch();
+    expect(await flying()).toBe(true);
     await expect(async () => {
       await pass(game, 0.4);
       expect(await flying()).toBe(false);
     }).toPass({ timeout: 60_000 * PATIENCE });
     expect(await answers()).toContain('keeper');
     await game.picture('globe-begun', { languages: ['en'] });
+    const arrived = await toTheGate();
+    await pinch();
+    expect(await toTheGate()).toBeLessThan(arrived * 0.8);
   });
 });

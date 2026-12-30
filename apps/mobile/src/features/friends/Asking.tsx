@@ -10,8 +10,8 @@ import { useSession } from '../../state/index.ts';
 import { ask, Button, Card, colours, feel, KeeperMedallion, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { whyNot } from './friends.ts';
 
-/** So wide is the card at least, counted in the letters of its owner, when both answers stand side by side. */
-const SIDE_BY_SIDE = 360;
+/** So wide is a window at least, counted in the letters of its owner, when both answers have room side by side, each in one line. */
+const SIDE_BY_SIDE = 440;
 
 /** Both answers weigh the same: a no is as fine as a yes. Over there the letter is gone then, and no word says why. */
 export function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {

@@ -32,7 +32,7 @@ export const shell = {
     tip: 'Hold it a hand’s width away.\nBright light helps.',
     locked: 'The camera is locked for this app.',
     settings: 'Open the settings',
-    stuck: 'The camera does not open right now.',
+    stuck: 'The camera does not open right\u00a0now.',
   },
   /** Something in the app went wrong. Nothing the player did. */
   tripped: {

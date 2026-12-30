@@ -527,6 +527,16 @@ test('a touch throws no half ribbon away, and the thumb that holds the phone tak
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
 });
 
+test('whoever cannot stop touching sees its name all the same', async ({ game }) => {
+  await meetAt(game, 'ribbon', { who: 'fortling' });
+  await drawRibbon(game, known('fortling').seal);
+  const { width, height } = game.page.viewportSize()!;
+  await expect(async () => {
+    await game.page.mouse.click(width / 2, height - 60);
+    expect(await part(game, 'encounter-name').isVisible()).toBe(true);
+  }).toPass({ intervals: [140], timeout: 20_000 });
+});
+
 test('it waits while somebody walks on, and half a ribbon is still there afterwards', async ({ game }) => {
   await meetAt(game, 'ribbon', { who: 'fortling' });
   // with the finger still on the glass

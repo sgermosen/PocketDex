@@ -204,7 +204,8 @@ const HANDS: Record<MiniGameId, Hand> = {
     yield 'plays';
     const glass = (await seen(game, 'game-glass').boundingBox())!;
     while (reader && (await plays(game))) {
-      await doubleTap(laughs);
+      // with big buttons only the one with a cold may be there for a moment
+      if (await laughs.isVisible()) await doubleTap(laughs);
       await pass(game, 0.5);
     }
     while (await plays(game)) {

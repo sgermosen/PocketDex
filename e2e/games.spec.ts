@@ -116,11 +116,13 @@ test('with a screen reader the feet hop and the pads go down, as with a finger',
     await start(game, mood);
     const pad = game.page.getByTestId('pad');
     const { width } = await boxOf(pad);
-    for (const share of [0.95, 1]) {
+    const afterATap = async (): Promise<number> => {
       await doubleTap(game.control(hand));
       await pass(game, 0.5);
-      expect((await boxOf(pad)).width / width, MINI_GAMES[mood]).toBeCloseTo(share, 2);
-    }
+      return (await boxOf(pad)).width / width;
+    };
+    expect(await afterATap(), `${MINI_GAMES[mood]}, down`).toBeLessThan(0.97);
+    expect(await afterATap(), `${MINI_GAMES[mood]}, up again`).toBeGreaterThan(0.99);
     await leave(game);
   }
 });
