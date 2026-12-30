@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 15:47
 by: 2026-12-29-a
 needs: [T-086]
-files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts, apps/server/test/console/charter.test.ts (new), apps/server/test/console/played.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), apps/admin/test/tokens.test.ts, packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
+files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts, apps/server/test/console/charter.test.ts (new), apps/server/test/console/played.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/src/styles/charts.css, apps/admin/src/styles/base.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), apps/admin/test/tokens.test.ts, packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
 verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
 parts: []
 ---
@@ -64,16 +64,16 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 - [x] Tests with a chosen clock: an outing of 100 m does not count, a forgotten one counts as ended without a campfire, the same sync twice counts once
 - [x] Six families, two of them deleted in week 4: `weekSix.share` counts their metres of week 2 and nothing afterwards; with four families it is `null`
 - [x] The old rows of `metrics_days` still open the page (zeros, no error)
-- [ ] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
+- [x] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
 - [ ] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green
 
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081, read and not tried): `DayBook.record` books a `trade.done` on `after.day.dayKey`, and that is the last day on which somebody played, because an approval reaches people who are away. So a trade counts on an old day, never for somebody who has not played yet, and it can bring back the
 line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.
 
 ## Where it stands
-**Works** (16:15 UTC, 30 December): the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql`, the day book, both jobs, `AdminNumbers.charter`; 19 tests in `test/console/charter.test.ts` and `numbers.test.ts` are green. The page is written and type-checks: first row `overview/charter.tsx`, three cards day by day `overview/outings.tsx`.
-**Missing:** nobody has looked at the page yet · tests of the page and of the border of 150 m in `core` · documents · letters to T-106 and T-087.
-**Very next step:** pictures of `#/overview` at 1440 and 390 points, light and dark, with enough and with too few families.
+**Works** (16:30 UTC, 30 December): the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql`, the day book, both jobs, `AdminNumbers.charter`; 61 tests of the server are green on the embedded database and on PostgreSQL 16. The page: first row `overview/charter.tsx`, three cards day by day `overview/outings.tsx`, `overview/together.tsx`, 15 tests in `apps/admin/test/overview.test.ts`; looked at at 1440, 1024, 768 and 390 points, light and dark, with many, with few and with no families.
+**Missing:** documents (step 6) · letters to T-106 and T-087 · the task about the older numbers of a day (last point below) · `npm run check`.
+**Very next step:** `docs/legal/DATA_MAP.md` and both privacy notices, right before that read what T-106 has changed in them.
 
 **Decided, with the reason**
 - **`GREATEST` for the weeks, too** (families, walked, metres), as T-086 decided it for the days. A family of the Monday can leave in its week 4 while week 2 of the family of the Sunday is still open: a plain replacement would lose the metres of week 2. It stays harmless to run twice.
@@ -86,5 +86,10 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 - **Trades leave `player_days`** (the letter above). The export lists every trade anyway, and the report never showed them. The column itself goes with a later version: the older server still writes it while the new one starts.
 - Whoever only opens the game, so that a forgotten walk of yesterday ends, has not played today: `active_players` and `playedTogetherShare` do not count a day with nothing else in it.
 - The three new columns are in the family's own copy of its data (`export.ts`), because Art. 15 GDPR asks for it. "No export" above means the lists of the console. The report of the parents stays as it is.
+- **`playedTogetherShare` is `null`, too, with fewer than five families that played.** It is one of the four numbers of E14, and "0 %" of one family is a number about this family. T-086 said 0 when nobody played.
+- **Charts of the outings are columns of two parts** (what we want in colour below, everything else in grey above) and not three lines: two of the lines would lie on each other. The minutes stand alone, in the same grey, without an arrow.
+- **In the 90 days each column of these three cards is the average of a day in this week, not a sum.** With few families almost every week has a day about which nothing may be said; as sums all weeks would be empty, or look like quiet ones.
+- The colour `--chart-quiet` was measured, not chosen by eye: 3:1 on the card, and far enough from the blue for people who do not see red or green.
+- A legend stands under the title when the card is narrow, and in a grid of two columns the odd last card takes the whole line. Nine cards would leave a hole there.
 
 **Known limit:** whoever never opens the game again has never ended the last walk, so that one is missing in "ended at the campfire". One per player at most.

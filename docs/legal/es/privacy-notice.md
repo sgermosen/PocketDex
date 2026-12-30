@@ -5,7 +5,7 @@ language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
-# Aviso de privacidad para personas adultas
+# Aviso de privacidad
 
 Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/privacy-notice.md) · [Versión con dibujos](privacy-for-children.md)
 
@@ -44,7 +44,7 @@ Esta es la lista completa. Empieza cuando creas una cuenta familiar.
 | **Perfil de cada persona**: nombre inventado, figura, grupo de edad como «de 7 a 9 años», idioma, código de amistad, primer y último día en el juego | Para jugar y para que la familia se reconozca | Tú: contrato. Menores: tu consentimiento | Con el perfil o la cuenta |
 | **Partida guardada**: criaturas y los nombres que les pone tu familia, álbum, objetos, misiones, una lista de lo que entró y salió (con fecha y hora), y tus reglas, como los minutos, las horas de silencio y el tamaño del globo | Para que no se pierda nada y nadie haga trampas en un intercambio | Tú: contrato. Menores: tu consentimiento | Con el perfil o la cuenta. A los 90 días guardamos solo el día, no la hora. Solo el último paseo conserva sus horas, para que un teléfono que estuvo sin red pueda traer el resto |
 | **Qué Brumigos del mapa ya encontró alguien.** Solo números, sin ningún lugar | Para que nadie encuentre dos veces al mismo | Tú: contrato. Menores: tu consentimiento | Después de minutos u horas, como máximo un día más tarde |
-| **Actividad**: metros caminados, forma de caminar (pasos, mapa en vivo, sofá), minutos de juego, criaturas ayudadas, número de conversaciones | Caminar es el motor del juego. En el informe ves los números de tus hijos | Tú: contrato. Menores: tu consentimiento | Los números de un día: a los 90 días. Los totales: con la partida |
+| **Actividad**: metros caminados, forma de caminar (pasos, mapa en vivo, sofá), minutos de juego, criaturas ayudadas, conversaciones contadas, paseos (¿los empezaron dos? ¿terminaron en la fogata?) | Caminar es el motor del juego. En el informe ves los números de tus hijos | Tú: contrato. Menores: tu consentimiento | Los números de un día: a los 90 días. Los totales: con la partida |
 | **Amistades, mensajes con dibujos, regalos e intercambios**, y tu sí o tu no | Para jugar con gente conocida | Tú: contrato. Menores: tu consentimiento | 90 días después de terminar. Las amistades: hasta que las quitas, y 90 días más solo nuestro equipo de ayuda ve quién era, para poder ayudar cuando alguien molesta a un menor |
 | **Compras**: qué, cuándo, precio, quién lo pidió y para quién, y recibo de la tienda. Nunca datos de tarjetas | Para entregar, para devolver el dinero y para los impuestos | Contrato, obligación legal | Después de {{RECEIPT_YEARS}} años. Si borras la cuenta, solo quedan el producto, el precio, las fechas y el número de pago, sin relación con tu familia |
 | **Tus teléfonos**: un número al azar creado por la aplicación, iOS o Android, prueba de que la aplicación es auténtica, día del último uso, zona horaria, números de los últimos mensajes | Para que no tengas que entrar cada vez y nadie extraño entre, y para que un mensaje que llega dos veces cuente una sola. La zona horaria le dice al juego cuándo empieza un día nuevo | Interés legítimo | La sesión termina cuando la cierras, o 90 días después del último uso (en el teléfono de un menor, 12 meses). Lo demás se borra como máximo 60 días después. Los números de los mensajes: a los 8 días |

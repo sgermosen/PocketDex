@@ -2,8 +2,6 @@
  * One afternoon from the first touch to "Good night, phone", as families live it. Everything is done with fingers: only feet and time come from
  * outside. How it is done stands in support/whole-walk.ts, and what is true at the end of every walk as well.
  */
-import { unreachable } from './support/friendly.ts';
-import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import {
   become,
@@ -12,6 +10,7 @@ import {
   collectAPresent,
   comfortTheFirst,
   encounterOf,
+  everythingInReach,
   everythingIsTold,
   giveACharm,
   hearTheStory,
@@ -94,10 +93,6 @@ test('the first afternoon of a little one', async ({ game }) => {
   await picture('15-half-past-eight');
   await lookBack(game, memory, { friends: 2, pages: new Set(['plumpo', who]).size });
 });
-
-/** Everything to touch is inside of the picture, or can be brought there by scrolling. */
-const everythingInReach = async (game: Game): Promise<void> =>
-  expect(await unreachable(game.page.locator('body'))).toEqual([]);
 
 test('calm, with big buttons, for the left hand and in large letters', async ({ game }) => {
   test.slow();

@@ -271,13 +271,14 @@ test('the visitor is the newest wish: whom the child has touched on the map befo
   await game.do((g) => g.run({ type: 'flag', key: 'tip:map', value: 1 }));
   await walk(game);
   await onlySomebodyFurtherOn(game);
-  const mist = game.page.getByTestId('flat-mist');
-  await expect(mist).toHaveCount(1);
+  const somebody = game.page.getByTestId('flat-creature');
+  await expect(somebody).toHaveCount(1);
+  await expect(game.page.getByTestId('flat-mist')).toHaveCount(0);
   await game.settled();
-  const { x, y } = await mist.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+  const { x, y } = await somebody.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
   await game.page.mouse.click(x, y);
   expect(await game.do((g) => g.touched().at(-1))).toMatchObject({ on: 'creature' });
-  await expect(game.text(/^about \d+ m away$/)).toBeVisible();
+  await expect(game.text(/^about \d+ m away/)).toBeVisible();
   await expect(game.control('Say hello')).toHaveCount(0);
 
   await open(game, 'cloud-ride');

@@ -103,7 +103,7 @@ Table `players`.
 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
-| **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, family quest, numbers for everybody together | C / P | **90 days**, also those of the last day of somebody who stays away | Parents. We tell the child that they can see it |
+| **Metres and minutes per day**, creatures helped, talks, kinds that were met, outings: how many began, how many ended, how many of these were begun by two and ended at the campfire | `player_days`, today also in `state.day` | Family report, family quest, numbers for everybody together | C / P | **90 days**, also those of the last day of somebody who stays away | Parents. We tell the child that they can see it |
 | Metres since the start, by steps, live map or sofa | `stats.*Meters` | Goals of the game | C / P | Profile | Parents, support |
 | Part of the globe (inner, middle, outer) with each stretch of walking | Command `walk`, `ring` | How rare a creature may be | C / P | Not stored. Only with the encounter that is running | Nobody |
 | Time zone, time of the last move, when the present talk with the phone began | `players.guard` | When a new day and the quiet hours start, which day a letter to a grown-up names, and that an old move which arrives twice counts once | I | Overwritten all the time | Own export |

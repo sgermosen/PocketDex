@@ -39,8 +39,11 @@ export interface GameStore {
   /** Everything that happened, in order. Sounds, toasts and celebrations listen here. */
   onEvents(listener: (events: GameEvent[], player: PlayerState) => void): Unsubscribe;
   startGuest(profile: Partial<PlayerState['profile']>): void;
-  /** guest = this phone only; synced; waiting = commands not sent yet; offline. */
-  sync: 'guest' | 'synced' | 'waiting' | 'offline';
+  /**
+   * guest = this phone only; synced; waiting = commands not sent yet; offline; outdated = our server needs a newer app. Then the game goes on
+   * as without a network, everything waits on this phone, and useAge() of nav/index.ts knows what to say about it.
+   */
+  sync: 'guest' | 'synced' | 'waiting' | 'offline' | 'outdated';
   syncNow(): Promise<void>;
   /**
    * For every call that changes the player on the server (gifts, trades, orders): sends the waiting commands first and

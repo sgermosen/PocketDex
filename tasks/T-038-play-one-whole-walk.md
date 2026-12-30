@@ -97,7 +97,15 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds
-everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 is written and was not played yet. Very next step: play them, look at every picture, repair.
+everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 was played once on GitHub (16:20 UTC) and all three were red: a well only gets its button when they stand, the first page is heard half a second after it came, and
+what has just come lies under its shield, all three faults of my hands and corrected; and one of the game in a browser, see below.
+- *Repaired:* the first friend was announced a second time, with its sound, at the beginning of the first walk ("Plumpo moves into your garden"). `waitsAfter` in `fx/still-news.ts` leaves it out when it came on the screen of the **welcome**, which has shown its page. It
+  does not go by the reason `starter`: I had that first, and it needed one line less in `e2e/garden.spec.ts`, which no part of T-038 may do. That line is back as it was, and it was right: whoever comes outside of the welcome is still announced
+- *Decision:* step 2 says that the diary never has the same theme twice in a row. It has, in every meeting: the jukebox asks for the same theme again when instruments join or leave. `lookBack` therefore only checks that each place has its own music in the order of the walk. It
+  would **not** notice a theme that begins again. For that the diary would have to write down the instruments too (`services/create.ts`, in work with T-281)
+- *Being looked into:* `NotFoundError: removeChild` in browsers, from the library that lets things fade out, when a screen goes in the middle of it; and *Start our walk* half under the tabs on 320 x 568 with large letters
+
+Very next step: prove the first of these two, repair the second, play again.
 
 **film** (30 December, begun 16:02 UTC). A scratch test films every seam with the clock of T-269 (`e2e/store/clock.ts`), in which time stands still between two pictures: a picture every 250 ms, a list of every sound, every word that comes or goes, and every step of the camera
 (`debug/view.ts` tells where it is). Seen so far: the door of a guest on a phone. The curtain of Mist has a hard round edge in front of the dark attic; nothing is repaired yet. Very next step: the films of the Mist, the true colours, the campfire and the way back on `phone`, then on

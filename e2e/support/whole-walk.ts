@@ -14,12 +14,13 @@
  */
 import { content } from '@game/content';
 import type { AgeBand, CharmEffect, ElementId, PlayerState, Species, SpeciesId } from '@game/core';
-import { effectOn, MINUTE, miniGameFor, questDone } from '@game/core';
+import { BALANCE, effectOn, MINUTE, miniGameFor, questDone } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
 import type { GameControls } from '../../apps/mobile/src/debug/controls.ts';
 import { homeIsTheBiggest, turnCard } from './campfire.ts';
+import { unreachable } from './friendly.ts';
 import type { Game } from './game.ts';
 import { expect, PATIENCE } from './game.ts';
 import { holdTime, letTimeRun, play } from './games.ts';
@@ -150,6 +151,8 @@ export async function comfortTheFirst(game: Game, friend: SpeciesId, how: How = 
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 * PATIENCE });
   await tieTheRibbon(game, friend, ribbon);
   await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 * PATIENCE });
+  // the sticker lands a moment later, and nobody turns a page before that
+  await expect.poll(() => game.do((g) => g.diary().sounds)).toContain('new-page');
 }
 /** From the first page to the door. */
 export async function turnTheFirstPage(game: Game, { talks = true }: Pick<How, 'talks'> = {}): Promise<void> {
@@ -218,11 +221,22 @@ export async function walkToSomebody(game: Game, { most = 900 } = {}): Promise<v
   await walkUntil(game, () => hello.isVisible(), 'somebody to greet', most);
   await expect(hello).toBeEnabled();
 }
-/** Walks on until there is a well, and opens it. Whoever comes by on the way may stand beside it. */
+/** Walks on until a well is within reach, stands still and opens it. Somebody may stand beside it: then its button is the small one. */
 export async function openAWell(game: Game, { most = 900 } = {}): Promise<void> {
   const words = await wordsOf(game);
   const well = game.control(words('home.well.open'));
-  await walkUntil(game, () => well.isVisible(), 'a well', most);
+  const isHere = () =>
+    game.do((g, reach) => {
+      const { wells, pos } = g.stores.world.getState();
+      return wells.some(
+        (one) =>
+          one.restsUntil === undefined &&
+          (one.at.kind === 'walkby' || Math.hypot(one.pos.x - pos.x, one.pos.y - pos.y) <= reach),
+      );
+    }, BALANCE.reach.interactM);
+  await walkUntil(game, isHere, 'a well', most);
+  // whoever still walks is only told to stand still
+  await expect(well).toBeVisible();
   const { wells } = (await playerOf(game)).outing!;
   await well.click();
   await expect(game.text(words('home.well.found'))).toBeVisible();
@@ -484,6 +498,12 @@ export async function goodNight(game: Game): Promise<void> {
 
 // ------------------------------------------------------------------------------------------------ what is true at the end
 
+/** Everything to touch is inside of the picture and under nothing else, or can be brought there by scrolling. */
+export async function everythingInReach(game: Game): Promise<void> {
+  await hears(game);
+  expect(await unreachable(game.page.locator('body'))).toEqual([]);
+}
+
 /** A number with a unit of time, or a clock. */
 const TIME = /\d\s?(?:min|mins|minutes?|minutos?|sec|secs|seconds?|seg|segundos?|h|hours?|horas?)\b|\d:\d\d/i;
 /** Rule of the charter: nothing on the globe counts down. No words about time, and no number that changes while everybody stands still. */
@@ -533,7 +553,10 @@ function onlyOnce(words: Translator): RegExp {
   return new RegExp(texts.map((text) => `^${text.replace(/[.?!]/g, '\\$&').replace(ANY, '.+')}$`).join('|'));
 }
 const twice = (all: readonly string[]): string[] => all.filter((one, i) => all.indexOf(one) !== i);
-/** The themes one after the other. More instruments, or silence for a breath, and the same theme goes on. */
+/**
+ * The themes one after the other. The diary writes the same one again whenever instruments join or leave and when it comes back after the silence of
+ * the true colours, so this finds a wrong theme between two places, and not one that begins again.
+ */
 const placesIn = (music: readonly (string | null)[]): string =>
   music
     .filter((theme) => theme !== null)
@@ -560,7 +583,7 @@ export async function lookBack(
     return all.realmById.get(player.realm)!.theme.music;
   });
   for (const { diary } of lives) {
-    expect(placesIn(diary.music), 'each place has its own music, and it never begins again for nothing').toMatch(
+    expect(placesIn(diary.music), 'each place has its own music, in the order of the walk').toMatch(
       new RegExp(`^(main-theme )?(${globe} )?(campfire )?(${globe} )?$`),
     );
     expect(diary.notes, 'nobody is called back').toHaveLength(reminders);

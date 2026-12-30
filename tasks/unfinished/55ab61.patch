@@ -1,0 +1,643 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/contracts/services.ts b/apps/mobile/src/contracts/services.ts
+index 0198fd9d30cede061075e8d88833411f1fcf9952..8c22b88af08b0424e635e6e269f815f7805679cb 100644
+--- a/apps/mobile/src/contracts/services.ts
++++ b/apps/mobile/src/contracts/services.ts
+@@ -3,6 +3,7 @@
+  * (EXPO_PUBLIC_HARNESS=1), so that screens and tests never touch sensors, stores or the network directly.
+  */
+ import type {
++  ApiError,
+   AttestDeviceRequest,
+   ClientMessage,
+   ConfirmOrderRequest,
+@@ -173,11 +174,14 @@ export class NetError extends Error {
+   readonly code: string;
+   readonly status: number;
+   readonly retryAfter: number | undefined;
+-  constructor(code: string, message: string, status = 0, retryAfter?: number) {
++  /** With 'outdated': what this phone needs to go on playing without the server. */
++  readonly alone: ApiError['alone'];
++  constructor(code: string, message: string, status = 0, retryAfter?: number, alone?: ApiError['alone']) {
+     super(message);
+     this.code = code;
+     this.status = status;
+     this.retryAfter = retryAfter;
++    this.alone = alone;
+   }
+ }
+ /** Routes whose answers have a name (`etag`) on our server. */
+diff --git a/apps/mobile/src/features/bag/use.ts b/apps/mobile/src/features/bag/use.ts
+index 91651fbe80dee2d37b21f090cddb8c2d1fd26945..935043bbffca7847738a8248e16812be6197730b 100644
+--- a/apps/mobile/src/features/bag/use.ts
++++ b/apps/mobile/src/features/bag/use.ts
+@@ -8,6 +8,10 @@ export type Why =
+   | 'walk'
+   /** Like 'walk' for whatever is made for a rainy day: the lantern has to be awake, and everybody can stay at home. */
+   | 'home'
++  /** No walk begins any more, not even one on the sofa: the quiet hours, a full day, the moon in front of the sun. */
++  | 'night'
++  | 'fullDay'
++  | 'eclipse'
+   | 'full'
+   | 'gate'
+   | 'visitors'
+@@ -69,6 +73,13 @@ function today(player: PlayerState, content: GameContent, clock: Clock): PlayerS
+   return rolled.ok ? rolled.state : player;
+ }
+ 
++/** Why the lantern stays asleep, also when somebody goes and wakes it. The globe would say the same. */
++function restsNow(player: PlayerState, content: GameContent, clock: Clock): Why | null {
++  const start = execute(player, { type: 'outing.start', together: true }, { ...clock, content });
++  if (start.ok) return null;
++  return { quietHours: 'night', sleepy: 'fullDay', eclipse: 'eclipse' }[start.error as string] as Why | undefined ?? null;
++}
++
+ function whyOf(item: ItemDef, code: GameErrorCode): Why {
+   switch (code) {
+     case 'noOuting':
+diff --git a/apps/mobile/src/services/net/client.ts b/apps/mobile/src/services/net/client.ts
+index 9809b91941031482f6e7554efb7dcff44a258750..c80fc9710773048ae5082b0dbc0ee88a75ad62e6 100644
+--- a/apps/mobile/src/services/net/client.ts
++++ b/apps/mobile/src/services/net/client.ts
+@@ -258,5 +258,6 @@ function readProblem(reply: Response, text: string): NetError {
+   const header = Number(reply.headers.get('retry-after'));
+   const wait = problem?.retryAfter ?? (Number.isFinite(header) && header > 0 ? header : undefined);
+   const code = typeof problem?.error === 'string' ? problem.error : `http${reply.status}`;
+-  return new NetError(code, problem?.message ?? `The server answered ${reply.status}`, reply.status, wait);
++  const message = problem?.message ?? `The server answered ${reply.status}`;
++  return new NetError(code, message, reply.status, wait, problem?.alone);
+ }
+diff --git a/apps/mobile/src/state/game/store.ts b/apps/mobile/src/state/game/store.ts
+index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014350ac2da 100644
+--- a/apps/mobile/src/state/game/store.ts
++++ b/apps/mobile/src/state/game/store.ts
+@@ -23,12 +23,14 @@ import {
+   migrate,
+   newPlayer,
+   withClockPutBack,
++  withoutStrangers,
+ } from '@game/core';
+ import { createStore } from 'zustand/vanilla';
+ import { NetError } from '../../contracts/services.ts';
+ import type { GameStore } from '../../contracts/state.ts';
+ import { createListeners } from '../../services/shared/listeners.ts';
+ import { backoff } from '../../services/shared/timing.ts';
++import { ageOf, foreign } from './age.ts';
+ import { CommandQueue } from './queue.ts';
+ import { hasAll, NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
+ import { samePlayer } from './same.ts';
+@@ -65,6 +67,8 @@ export function createGame(deps: GameDeps): Game {
+   let refusedImport = false;
+   /** The server has answered since the app came to the front and since the last failure: this phone knows the time. */
+   let greeted = false;
++  /** The server needs a newer app than this one. Nothing is sent by itself any more, and everything waits here. */
++  let refusesUs = false;
+   /** The clock was ahead when something was played that the server does not know yet. */
+   let movedBack = false;
+   let lastBeat = deps.now();
+@@ -95,14 +99,19 @@ export function createGame(deps: GameDeps): Game {
+         return RETRY.max;
+       }
+       if (error.code === 'suspended') deps.paused?.();
+-      // nothing changes by itself: somebody has to sign in again
+-      if (error.status === 401 || error.code === 'suspended') return null;
++      // nothing changes by itself: somebody has to sign in again, or to bring a newer app
++      if (error.status === 401 || error.code === 'suspended' || error.code === 'outdated') return null;
+       return Math.max(backoff(failures++, RETRY.first, RETRY.max), (error.retryAfter ?? 0) * 1000);
+     },
+     deps.timers,
+     deps.now,
+   );
+ 
++  function send(ms: number): void {
++    // whoever only ever hears a no would pay for it with the battery
++    if (!refusesUs) sender.within(ms);
++  }
++
+   /** One conversation with the server at a time: two answers about the same player must never overtake each other. */
+   function exclusive<T>(job: () => Promise<T>): Promise<T> {
+     const next = lane.then(job);
+@@ -122,6 +131,7 @@ export function createGame(deps: GameDeps): Game {
+ 
+   function syncState(): GameStore['sync'] {
+     if (!deps.session()) return 'guest';
++    if (ageOf(deps.app(), store.getState().content.live, refusesUs) === 'old') return 'outdated';
+     if (!deps.net().online()) return 'offline';
+     return queue.length || joining ? 'waiting' : 'synced';
+   }
+@@ -180,7 +190,7 @@ export function createGame(deps: GameDeps): Game {
+     let next = result.state;
+     if (owner !== GUEST) {
+       next = queue.add({ id: deps.id(), at: now, tz, cmd }, player, next, content);
+-      sender.within(quiet ? SOON.sendWalk : SOON.send);
++      send(quiet ? SOON.sendWalk : SOON.send);
+     }
+     keepTime(next);
+     store.setState({ player: next, sync: syncState() });
+@@ -229,6 +239,36 @@ export function createGame(deps: GameDeps): Game {
+   async function refreshLive(): Promise<void> {
+     const { live } = await deps.net().call('GET /v1/live');
+     takeLive(live);
++    showSync();
++  }
++
++  /** The player as this app can show it. Rejects one that needs a newer app before anything here has changed. */
++  function readable(state: PlayerState): PlayerState {
++    const { content } = store.getState();
++    if (foreign(content, state)) throw new NetError('outdated', 'This player needs a newer app', 426, undefined, state);
++    return withoutStrangers(state, content);
++  }
++
++  /**
++   * The server needs a newer app. The game goes on as without a network, with what the answer has brought along for that. The first answer
++   * that is a yes again begins with the player as the server has it.
++   */
++  function goOnAlone({ seeds, safety }: NonNullable<NetError['alone']>): void {
++    refusesUs = true;
++    greeted = false;
++    rev = 0;
++    if (seeds) obey({ type: 'sys.seeds', seeds });
++    if (safety) obey({ type: 'safety.update', patch: safety });
++    showSync();
++    saver.within(SOON.save);
++  }
++  /** Something that was decided on the server already, so it does not wait in the queue. */
++  function obey(cmd: Command): void {
++    const { player, content } = store.getState();
++    if (owner !== deps.session()?.playerId) return;
++    const result = execute(player, cmd, { now: deps.now(), tz: deps.tz(), content, parent: true, confirmed: true });
++    // a newer server may mean something else by it, and then this phone stays with what it has
++    if (result.ok) store.setState({ player: result.state });
+   }
+ 
+   /** The server has sent the whole player. Commands that it does not know yet run again on top. */
+@@ -236,6 +276,7 @@ export function createGame(deps: GameDeps): Game {
+     const playerId = deps.session()?.playerId;
+     // an order for another member of the family answers with that member
+     if (!playerId || reply.state.id !== playerId) return;
++    const state = readable(reply.state);
+     if (owner !== playerId) queue.clear();
+     const content = takeLive(reply.live);
+     const arrived = owner !== playerId;
+@@ -243,7 +284,7 @@ export function createGame(deps: GameDeps): Game {
+     rev = reply.rev;
+     joining = undefined;
+     shelf = null;
+-    store.setState({ phase: 'playing', player: queue.replay(reply.state, content, who()) });
++    store.setState({ phase: 'playing', player: queue.replay(state, content, who()) });
+     // it may be a new day since this player was seen last
+     if (arrived) run({ type: 'tick', activeMs: 0 });
+     showSync();
+@@ -276,6 +317,10 @@ export function createGame(deps: GameDeps): Game {
+     const comesBack = owner !== GUEST;
+     const here = await onlyHere();
+     if (mine !== epoch) return;
++    const load = async (): Promise<PlayerResponse> => {
++      const own = await net.call('GET /v1/player');
++      return { ...own, state: readable(own.state) };
++    };
+     let reply: PlayerResponse;
+     let left = false;
+     if (joining === 'import' && here) {
+@@ -283,13 +328,13 @@ export function createGame(deps: GameDeps): Game {
+         .call('POST /v1/player/import', { body: { state: here().state } })
+         .catch(async (error: unknown) => {
+           if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
+-          const own = await net.call('GET /v1/player');
++          const own = await load();
+           // it may have moved in before, and only the answer got lost
+           left = error.code !== 'alreadyImported' || !hasAll(own.state, store.getState().player);
+           return own;
+         });
+     } else {
+-      reply = await net.call('GET /v1/player');
++      reply = await load();
+       // a guest has read that the account counts before signing in. Whoever had an account was only asked for the same address
+       left = comesBack && here !== null && !hasAll(reply.state, store.getState().player);
+     }
+@@ -302,13 +347,23 @@ export function createGame(deps: GameDeps): Game {
+ 
+   /** Sends what is waiting and takes over what the server says. Also useful with an empty queue: is there anything new? */
+   async function talk(): Promise<void> {
++    const mine = epoch;
++    try {
++      await converse();
++    } catch (error) {
++      if (mine === epoch && error instanceof NetError && error.code === 'outdated') goOnAlone(error.alone ?? {});
++      throw error;
++    }
++  }
++  async function converse(): Promise<void> {
+     const session = deps.session();
+     if (!session) return;
+     if (owner !== session.playerId) {
+       await arrive();
+       greeted = true;
++      refusesUs = false;
+       failures = 0;
+-      return;
++      return showSync();
+     }
+     if (queue.length) store.setState({ wentBack: null });
+     let size: number = BALANCE.trust.batch;
+@@ -339,7 +394,10 @@ export function createGame(deps: GameDeps): Game {
+       }
+       if (mine !== epoch) return;
+       if (!greeted) {
++        // nothing is sent to a player whom this app cannot read
++        if (reply.state) readable(reply.state);
+         greeted = true;
++        refusesUs = false;
+         // this answer may contain something that was sent before and never confirmed: the next one is clear about it
+         if (queue.length) {
+           if (reply.state) rev = 0;
+@@ -359,10 +417,11 @@ export function createGame(deps: GameDeps): Game {
+   function settle(ids: string[], reply: SyncResponse): void {
+     const { player: before, content } = store.getState();
+     const { since = Number.POSITIVE_INFINITY } = queue;
++    // these have arrived, also when the player who comes back needs a newer app
+     queue.settle(ids);
+     rev = reply.rev;
+     if (reply.state) {
+-      const player = queue.replay(reply.state, content, who());
++      const player = queue.replay(readable(reply.state), content, who());
+       // nobody whom the family has met just now disappears without a word
+       const species = Object.values(before.creatures)
+         .filter((one) => one.metAt >= since && !player.creatures[one.uid])
+@@ -414,11 +473,12 @@ export function createGame(deps: GameDeps): Game {
+     onServer: (call) =>
+       exclusive(async () => {
+         // the server has to know what was found a moment ago before somebody gives it away
+-        if (queue.length || owner !== deps.session()?.playerId) await talk();
++        if (queue.length || refusesUs || owner !== deps.session()?.playerId) await talk();
+         const reply = await call();
+         const player = playerIn(reply);
+-        if (player) take(player);
+-        else await talk().catch(() => sender.within(RETRY.first));
++        // it is done, so nothing that comes now may look like a no. A player who needs a newer app waits on the server
++        if (player && !foreign(store.getState().content, player.state)) take(player);
++        else await talk().catch(() => send(RETRY.first));
+         return reply;
+       }),
+     async forget() {
+@@ -476,9 +536,10 @@ export function createGame(deps: GameDeps): Game {
+       await keep();
+       failures = 0;
+       refusedImport = false;
++      refusesUs = false;
+       showSync();
+       await exclusive(() => talk()).catch((error: unknown) => {
+-        sender.within(RETRY.first);
++        send(RETRY.first);
+         throw error;
+       });
+       return { refused: refusedImport };
+@@ -515,13 +576,20 @@ export function createGame(deps: GameDeps): Game {
+       // some answers of the rules change with the clock alone: at seven the globe wakes up. So every screen asks again
+       if (store.getState().player === player) store.setState({});
+     },
+-    refreshLive,
++    async refreshLive() {
++      await refreshLive();
++      // the operators may have put the limit back
++      if (refusesUs) sender.within(0);
++    },
+     sendSoon(ms) {
+-      if (deps.session()) sender.within(ms);
++      if (deps.session()) send(ms);
++    },
++    ask() {
++      if (deps.session()) sender.within(0);
+     },
+     async settle() {
+       saver.within(0);
+-      if (queue.length || joining) sender.within(0);
++      if (queue.length || joining) send(0);
+       await Promise.all([saver.flush(), sender.flush()]);
+       // the conversation may have changed something once more
+       await saver.flush();
+diff --git a/apps/mobile/src/state/game/types.ts b/apps/mobile/src/state/game/types.ts
+index 61965623115caeb1d8fc4fbac9a5944b55ff3ebf..28e709533ed8dc5aff23cb297a2119b5c2f83d6c 100644
+--- a/apps/mobile/src/state/game/types.ts
++++ b/apps/mobile/src/state/game/types.ts
+@@ -1,4 +1,4 @@
+-import type { MemberRole } from '@game/core';
++import type { AppClient, MemberRole } from '@game/core';
+ import type { StoreApi } from 'zustand/vanilla';
+ import type { LocalStorage, NetService } from '../../contracts/services.ts';
+ import type { GameStore } from '../../contracts/state.ts';
+@@ -16,6 +16,8 @@ export interface GameDeps {
+   aheadBy?(): Ahead;
+   /** A new id for a command or a guest. */
+   id(): string;
++  /** What this app calls itself. */
++  app(): AppClient;
+   session(): { playerId: string; role: MemberRole } | null;
+   /** The grown-up on this phone has confirmed the address of the account. */
+   confirmed(): boolean;
+@@ -50,8 +52,14 @@ export interface Game {
+   /** Tells the rules how late it is, and every screen that asks them. playing = the time since the last call was spent in front of the screen. */
+   beat(playing: boolean): void;
+   refreshLive(): Promise<void>;
+-  /** The network is back, the line said that something is new, or the app comes back. */
++  /** The line said that something is new. An app that is too old for our server stays silent. */
+   sendSoon(ms: number): void;
++  /**
++   * Speaks to the server at once, also when it has said that this app is too old. Only for a reason, never by a clock: the app comes to the
++   * front, the network is back, or a grown-up has changed the rules. The answer brings those rules and the seeds of the coming days, and the
++   * operators may have put the limit back.
++   */
++  ask(): void;
+   /** The app goes to the background: save and send everything. */
+   settle(): Promise<void>;
+   /** Tells the screens again whether everything is with the server. */
+diff --git a/apps/mobile/src/state/hear.ts b/apps/mobile/src/state/hear.ts
+index 171c15d67700ecf6f4b140e4ac5546ff77ac1d89..1d93a9f83267b77a80fb195bfa8226d1066fdf3f 100644
+--- a/apps/mobile/src/state/hear.ts
++++ b/apps/mobile/src/state/hear.ts
+@@ -4,6 +4,8 @@ import type { ServerMessage } from '@game/core';
+ export interface HearDeps {
+   /** Sends what waits, and brings what has happened to the player. */
+   sync(): void;
++  /** The same, also from an app that is too old for our server: see Game.ask(). */
++  ask(): void;
+   /** Family, rules and account, and for grown-ups also the questions that wait for them. */
+   refresh(): Promise<void>;
+   refreshApprovals(): Promise<void>;
+@@ -22,9 +24,11 @@ export async function hearNotice(message: ServerMessage, deps: HearDeps): Promis
+       return deps.refresh();
+     // state is also the first word on a line that has opened again. What was called while it was closed is lost, and nobody calls twice
+     case 'state':
+-    case 'safety':
+       deps.sync();
+       return deps.refresh();
++    case 'safety':
++      deps.ask();
++      return deps.refresh();
+     default:
+       // gift, trade, friend: the player may have changed
+       deps.sync();
+diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
+index 3baf4728f644c073df423e6ae826f465649d2697..5a5d57e92669cdcb65f374e25bbef86c5838ccb6 100644
+--- a/apps/mobile/src/state/index.ts
++++ b/apps/mobile/src/state/index.ts
+@@ -43,6 +43,7 @@ const game = createGame({
+   notBefore: (time, atLeast) => backstage.notBefore(time, atLeast),
+   aheadBy: () => backstage.aheadBy(),
+   id: () => toBase64Url(backstage.random(12)),
++  app: () => services.device,
+   session: () => vault.current(),
+   confirmed: () => vault.current()?.role === 'adult' && session.store.getState().emailVerified,
+   // the pages say why nothing works any more, not only after the next start
+diff --git a/apps/mobile/src/state/start.ts b/apps/mobile/src/state/start.ts
+index bae9b5754dcc6287038eb28c1780a071f9b9e37c..8539fdac5e953b7ac765e5b73eccb8e0422c267b 100644
+--- a/apps/mobile/src/state/start.ts
++++ b/apps/mobile/src/state/start.ts
+@@ -27,6 +27,7 @@ function hear(message: ServerMessage): void {
+   quietly(
+     hearNotice(message, {
+       sync: () => game.sendSoon(0),
++      ask: () => game.ask(),
+       refresh: () => useSession.getState().refresh(),
+       refreshApprovals: session.refreshApprovals,
+       refreshLive: game.refreshLive,
+@@ -78,7 +79,7 @@ async function start(): Promise<void> {
+     else services.realtime.close();
+   }
+   function news(): void {
+-    game.sendSoon(0);
++    game.ask();
+     quietly(figures.look());
+     quietly(reminders.plan());
+     if (signedIn()) {
+diff --git a/apps/mobile/test/hear.test.ts b/apps/mobile/test/hear.test.ts
+index 37f352de275dc223e2d81d7997b19846751e5880..fbb4c4eb777e80a259b5b968756aad451acffedc 100644
+--- a/apps/mobile/test/hear.test.ts
++++ b/apps/mobile/test/hear.test.ts
+@@ -21,6 +21,7 @@ describe('what the server calls on the open line', () => {
+       { t: 'notify', topic },
+       {
+         sync: () => void calls.push('sync'),
++        ask: () => void calls.push('ask'),
+         refresh: session.store.getState().refresh,
+         refreshApprovals: session.refreshApprovals,
+         refreshLive: async () => void calls.push('live'),
+@@ -72,6 +73,12 @@ describe('what the server calls on the open line', () => {
+     expect(session.store.getState().approvals).toEqual([]);
+   });
+ 
++  it('new rules from a grown-up reach every phone, also one with an app that is too old', async () => {
++    await call('safety');
++    expect(calls).toEqual(['ask']);
++    expect(family()).toEqual(['Fern']);
++  });
++
+   it('looks only where something has changed', async () => {
+     phone.server.requests.length = 0;
+     await call('gift');
+@@ -92,6 +99,7 @@ describe('what the server calls on the open line', () => {
+       { t: 'ready', playerId: 'player-1' },
+       {
+         sync: () => void calls.push('sync'),
++        ask: () => void calls.push('ask'),
+         refresh: async () => void calls.push('refresh'),
+         refreshApprovals: async () => void calls.push('approvals'),
+         refreshLive: async () => void calls.push('live'),
+diff --git a/apps/mobile/test/support/phone.ts b/apps/mobile/test/support/phone.ts
+index 7dcf2fa74c60f662faa8c93ac5f70026c78091f1..c3183c46f4b1be4dafaec0550c7d8ba604fa5729 100644
+--- a/apps/mobile/test/support/phone.ts
++++ b/apps/mobile/test/support/phone.ts
+@@ -25,6 +25,8 @@ export class Phone {
+   ahead = 0;
+   /** What it adds to UTC, in minutes. */
+   tz = 0;
++  /** Of the app. restart() with another one is what an update does. */
++  version = '1.0.0';
+   clock: GameClock;
+   game: Game;
+   private ids = 0;
+@@ -63,6 +65,7 @@ export class Phone {
+       notBefore: (time, atLeast) => this.clock.notBefore(time, atLeast),
+       aheadBy: () => this.clock.aheadBy(),
+       id: () => `${this.name}-command-${++this.ids}`,
++      app: () => ({ platform: 'ios', version: this.version }),
+       session: () => this.session,
+       confirmed: () => this.confirmed,
+       paused: () => {
+diff --git a/apps/server/src/http/route.ts b/apps/server/src/http/route.ts
+index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3d16e4f74 100644
+--- a/apps/server/src/http/route.ts
++++ b/apps/server/src/http/route.ts
+@@ -130,7 +130,7 @@ export function createRouter(
+     limiter.take(`all:session:${session.id}`, GENERAL.session);
+     limiter.take(`all:family:${session.familyId}`, GENERAL.family);
+     if (session.suspended && !whileSuspended) throw refuse('suspended');
+-    if (!fromOldApps) await oldApps.refuse(request.headers[HEADERS.client], session.familyId);
++    if (!fromOldApps) await oldApps.refuse(request.headers[HEADERS.client], session);
+     if (access === 'adult' && session.role !== ('adult' satisfies MemberRole)) throw parentOnly();
+     return { session, requestHash };
+   }
+diff --git a/apps/server/src/services/old-apps.ts b/apps/server/src/services/old-apps.ts
+index a5bf4eeb522dcb117404228a268ee015ad0411a8..f4eee57c77a29f0cbfb67a6927df955e1cb7ff07 100644
+--- a/apps/server/src/services/old-apps.ts
++++ b/apps/server/src/services/old-apps.ts
+@@ -2,12 +2,14 @@
+  * Apps that are too old for this server. The limit stands in the live settings, one for each store, and only a person raises it. What an app
+  * says about its age is a courtesy to families, never a lock: whoever wants to can say anything, and the rules refuse what nobody may do.
+  */
++import type { SafetySettings } from '@game/core';
+ import { clientOf, isOlder } from '@game/core';
+ import { refuse } from '../http/errors.ts';
+ import { utcDay } from '../lib/clock.ts';
+ import type { Base } from './base.ts';
+ import type { LiveStore } from './live.ts';
+ import { familySeeds, seedDays } from './seeds.ts';
++import type { PlayerSession } from './sessions.ts';
+ 
+ export class OldApps {
+   private readonly base: Pick<Base, 'db' | 'clock'>;
+@@ -19,17 +21,25 @@ export class OldApps {
+   }
+ 
+   /**
+-   * Throws 'outdated' for an app below the limit. A family goes on playing without us, for weeks perhaps, so it gets the
+-   * seeds of the coming days along: without them nobody waits on the map any more once the last ones are used up.
++   * Throws 'outdated' for an app below the limit. The family goes on playing without us, for weeks perhaps, so the answer
++   * brings what a phone needs for that: see ApiError.alone.
+    * @param client What the app calls itself, see HEADERS.client.
+    */
+-  async refuse(client: string | string[] | undefined, familyId?: string): Promise<void> {
++  async refuse(
++    client: string | string[] | undefined,
++    who?: Pick<PlayerSession, 'familyId' | 'playerId'>,
++  ): Promise<void> {
+     const app = clientOf(String(client ?? ''));
+     const limit = app && this.live.config.apps[app.platform]?.oldest;
+     if (!app || !limit || !isOlder(app.version, limit)) return;
+-    if (!familyId) throw refuse('outdated');
++    if (!who) throw refuse('outdated');
++    const { db, clock } = this.base;
+     // yesterday and tomorrow are among them, so the day of Greenwich is good enough for every family
+-    const days = seedDays(utcDay(this.base.clock.now()));
+-    throw refuse('outdated', undefined, { seeds: await familySeeds(this.base.db, familyId, days) });
++    const seeds = await familySeeds(db, who.familyId, seedDays(utcDay(clock.now())));
++    const [player] = await db.query<{ safety: SafetySettings }>(
++      "SELECT state -> 'safety' AS safety FROM players WHERE id = $1",
++      [who.playerId],
++    );
++    throw refuse('outdated', undefined, { alone: { seeds, ...player } });
+   }
+ }
+diff --git a/apps/server/test/http/versions.test.ts b/apps/server/test/http/versions.test.ts
+index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c597650b3 100644
+--- a/apps/server/test/http/versions.test.ts
++++ b/apps/server/test/http/versions.test.ts
+@@ -1,6 +1,6 @@
+ /** An app that is too old for this server: what it hears, what it may do all the same, and that nothing gets lost on the way. */
+ import { randomUUID } from 'node:crypto';
+-import type { Command, LiveConfig } from '@game/core';
++import type { ApiError, Command, LiveConfig } from '@game/core';
+ import { BALANCE, HEADERS } from '@game/core';
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+ import { addDays, utcDay } from '../../src/lib/clock.ts';
+@@ -30,6 +30,8 @@ async function family(platform: 'ios' | 'android' = 'ios'): Promise<Phone> {
+ }
+ const greet = (phone: Phone, headers: Record<string, string> = {}) =>
+   phone.call('POST /v1/player/sync', { body: { rev: 0, commands: [] }, headers });
++/** What a refusal gives to a phone that goes on without us. */
++const aloneIn = ({ body }: { body: unknown }) => (body as { alone: Required<NonNullable<ApiError['alone']>> }).alone;
+ 
+ describe('an app below the limit', () => {
+   it('hears that it is too old, and gets the seeds of the coming days along', async () => {
+@@ -40,7 +42,7 @@ describe('an app below the limit', () => {
+     world.clock.advance(4 * 86_400_000);
+     const answer = await greet(phone);
+     expect(answer).toMatchObject(OUTDATED);
+-    const { seeds } = answer.body as unknown as { seeds: Record<string, number> };
++    const { seeds } = aloneIn(answer);
+     const today = utcDay(world.clock.now());
+     expect(Object.keys(seeds)).toEqual(
+       Array.from({ length: BALANCE.limits.seedDays }, (_, n) => addDays(today, n - 1)),
+@@ -162,6 +164,17 @@ describe('an app below the limit', () => {
+     expect((await kid.ok('GET /v1/player')).state.safety).toMatchObject({ trading: 'off', purchases: 'off' });
+   });
+ 
++  it('brings the rules of a grown-up to the phone of a child, however old that one is', async () => {
++    const parent = await family();
++    const kid = await world.kid(parent);
++    await onlyFrom('2.0.0');
++    const rules = async () => aloneIn(await greet(kid, { [HEADERS.client]: 'ios/1.0.0' })).safety;
++    const before = await rules();
++    expect(before.radiusM).toBeGreaterThan(300);
++    await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 300 } });
++    expect(await rules()).toEqual({ ...before, radiusM: 300 });
++  });
++
+   it('gets no session that would be no help, and nobody has begun anything', async () => {
+     const parent = await family();
+     const { playerId } = await parent.ok('POST /v1/family/kids', { body: child() });
+@@ -179,8 +192,8 @@ describe('an app below the limit', () => {
+     expect(await login()).toMatchObject(OUTDATED);
+     const pair = () => phone.call('POST /v1/auth/pair', { body: { code, deviceId } });
+     expect(await pair()).toMatchObject(OUTDATED);
+-    // without a session there is no family whose seeds they could be
+-    expect((await pair()).body).not.toHaveProperty('seeds');
++    // without a session there is no family whose seeds and rules they could be
++    expect((await pair()).body).not.toHaveProperty('alone');
+     expect(await count()).toEqual(before);
+ 
+     // the code still works, and so does the password
+diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
+index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..18d2e8bdd47de211b2b2fc1d032d2563bc4c4067 100644
+--- a/packages/core/src/api.ts
++++ b/packages/core/src/api.ts
+@@ -16,8 +16,11 @@ export interface ApiError {
+   retryAfter?: number;
+   /** What the content check found, when 'PUT /admin/api/live' is refused. Same shape as ContentProblem in @game/content. */
+   problems?: Array<{ level: 'error' | 'warning'; where: string; message: string }>;
+-  /** With 'outdated': the seeds of the coming days, so that somebody waits on the map of an old app as well. */
+-  seeds?: Record<string, number>;
++  /**
++   * With 'outdated': what a phone needs to go on playing without us, for weeks perhaps. The seeds of the coming days, or nobody would wait on
++   * its map any more, and the rules of the grown-up, which count on every phone. Apps read this for as long as they exist: it only ever grows.
++   */
++  alone?: { seeds?: Record<string, number>; safety?: SafetySettings };
+ }
+ 
+ /** Values of ApiError.error that a client can react to. A refused game command carries its GameErrorCode instead. */
+diff --git a/packages/core/src/player.ts b/packages/core/src/player.ts
+index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3cf16d4681 100644
+--- a/packages/core/src/player.ts
++++ b/packages/core/src/player.ts
+@@ -257,11 +257,22 @@ export function migrate(state: PlayerState, content: GameContent): PlayerState {
+   }
+   if (!content.realmById.has(next.realm)) next.realm = first.id;
+ 
++  for (const pot of next.pots) if (pot.seed && !content.speciesById.has(pot.seed.speciesId)) pot.seed = null;
++  return withoutStrangers(next, content);
++}
++
++/**
++ * Leaves out whoever waits on the map, follows a trail, lies in the seed box or stands in front of the player and is not known here: there
++ * is neither a name nor a picture for them. An app that is older than the server does that with every answer. The server keeps them all.
++ */
++export function withoutStrangers(state: PlayerState, content: GameContent): PlayerState {
+   const exists = (x: { speciesId: string }): boolean => content.speciesById.has(x.speciesId);
+-  if (next.encounter && !exists(next.encounter)) next.encounter = null;
+-  next.personal = next.personal.filter(exists);
+-  next.trails = next.trails.filter(exists);
+-  next.seedBox = next.seedBox.filter(exists);
+-  for (const pot of next.pots) if (pot.seed && !exists(pot.seed)) pot.seed = null;
+-  return next;
++  const { encounter } = state;
++  return {
++    ...state,
++    encounter: encounter && exists(encounter) ? encounter : null,
++    personal: state.personal.filter(exists),
++    trails: state.trails.filter(exists),
++    seedBox: state.seedBox.filter(exists),
++  };
+ }

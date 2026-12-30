@@ -142,6 +142,22 @@ test('walks from the sofa without touching the map', async ({ game }) => {
     .toBeGreaterThan(5);
 });
 
+test('on the smallest phone Wick is brief, and the sleeping globe stands free above his words', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  for (const locale of ['en', 'es'] as const) {
+    await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+    await expect(game.text(/^Shh/)).toBeVisible();
+    await game.settled();
+    const words = (await game.text(/^Shh/).last().boundingBox())!;
+    const light = (await game.page
+      .getByLabel(/^(Light|Luz)/)
+      .first()
+      .boundingBox())!;
+    // with two more lines the glass was as small as a button
+    expect(words.y - (light.y + light.height), locale).toBeGreaterThan(200);
+  }
+});
+
 test('a phone that may not feel steps offers another way', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => {

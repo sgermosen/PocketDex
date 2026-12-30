@@ -233,8 +233,10 @@ test('the page of the account has the same way on, for a child and for a grown-u
   await at(mum, 'account-email').fill(email);
   await at(mum, 'account-password').fill('not this one at all');
   await touch(mum, 'account-login');
-  await isSeen(mum, /If nobody has opened the link in our letter/);
-  await mum.picture('login-forgotten', { also: ['small'] });
+  // in sight without any search, and the shorter way as well
+  await expect(mum.text(/If nobody has opened the link in our letter/)).toBeInViewport({ ratio: 1 });
+  await expect(at(mum, 'account-forgot')).toBeInViewport({ ratio: 1 });
+  await mum.picture('login-forgotten', { also: ['small', 'tablet'] });
   await mum.do((g) => g.nav.back());
   await touch(mum, 'account-play-on');
   await answer(mum, true);
