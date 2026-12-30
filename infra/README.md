@@ -265,7 +265,9 @@ PostgreSQL as in `compose.base.yml`. A pooler between must work in _session_ mod
 
 4. Two weeks later delete the old data: `docker volume rm mirabrilla_db-data`.
 
-Our own encrypted backups go on, as a copy that does not belong to the provider. A restore is then done with the provider's tools.
+Our own encrypted backups go on, as a copy that does not belong to the provider. A restore is then done with the provider's tools, and those do not know `forget`: whoever has left
+since that moment would be back, and whoever has confirmed an address since then would lose the account after 14 days. So let the provider restore into a **new** database on the
+same server and run `forget` before the switch, as [above](#backups-and-restore). If it can only turn back the whole server, restore our own backup into a new database instead.
 
 ### Models from elsewhere
 

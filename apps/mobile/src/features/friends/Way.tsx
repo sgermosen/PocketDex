@@ -45,9 +45,7 @@ export function Way({ from, to, signs = [null, null], together = false, children
   const bob = useSharedValue(0);
   useEffect(() => {
     if (together) return;
-    way.value = calm
-      ? STOP
-      : withDelay(250, withTiming(STOP, { duration: 1100, easing: Easing.out(Easing.cubic) }));
+    way.value = calm ? STOP : withDelay(250, withTiming(STOP, { duration: 1100, easing: Easing.out(Easing.cubic) }));
     if (calm) return;
     const swing = (to: number) => withTiming(to, { duration: 1200, easing: Easing.inOut(Easing.sin) });
     bob.value = withDelay(1350, withRepeat(withSequence(swing(1), swing(0)), -1));

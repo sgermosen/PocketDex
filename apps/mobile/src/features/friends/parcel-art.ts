@@ -38,6 +38,8 @@ export interface ParcelArt {
   right: Drawing;
   lid: Drawing;
   bow: Drawing;
+  /** All of it, closed: for a parcel that only stands or travels somewhere. */
+  whole: Drawing;
 }
 
 const made = new Map<string, ParcelArt>();
@@ -57,7 +59,7 @@ export function parcelArt(colour: string): ParcelArt {
     ...inside(BODY, fill(box(4, 20, 40, 6.2), paper.rim, 0.32)),
     ...stroke(BODY, paper.rim, 2.1),
   ];
-  const art: ParcelArt = {
+  const pieces: Omit<ParcelArt, 'whole'> = {
     inside: [
       ...solid(box(7, 18, 34, 12, 3), dark(paper), { depth: 1.4 }),
       ...inside(box(7, 18, 34, 12, 3), fill(oval(24, 28, 15, 5), '#fff3d9', 0.28)),
@@ -78,6 +80,7 @@ export function parcelArt(colour: string): ParcelArt {
       ...solid(oval(24, 13, 3.4, 3.1), thread, { rim: 1.9, depth: 1 }),
     ],
   };
+  const art: ParcelArt = { ...pieces, whole: [...body, ...pieces.lid, ...pieces.bow] };
   made.set(colour, art);
   return art;
 }

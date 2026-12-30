@@ -111,6 +111,7 @@ Decisions, each with its reason:
 - **`rewardOf(..., met)`** and `<Rewards met>`: the legend of a festival is a reward, and T-053 keeps it a surprise until it was met. Without `met` everybody is shown.
 - **The dots are honey, not the colour of the globe.** In Cozy Hollow that is red, and a red dot with a cross looks like a mistake. A reached goal turns green, and a check sits on its picture.
 - **A guardian shows its face**, with the Mist in the corner. In the Mist (`look="misted"`) it is a grey cloud that no child would recognise.
+- **Growing levels shows a Brumigo with the thread in its corner** (since T-050, instead of the spool of step 2): a spool alone is only a spool.
 - **`GoalPatch`**, the round picture alone, is exported too: the path of a festival (T-053) needs it in 72 points. `GoalRow title words` is there already for T-035.
 - **`ringing`** on `GoalPatch` and `GoalRow` (added while T-035 was built): a present waits, so the picture glows and swings like a small bell. A festival can use it, too.
 - **`inSentences(parts)`** joins what a screen reader says: quests bring their own full stop, the made-up sentences have none, and nobody should hear two.

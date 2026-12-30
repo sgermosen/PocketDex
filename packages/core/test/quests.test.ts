@@ -325,6 +325,19 @@ describe('the family quest', () => {
       });
     });
 
+    it('takes somebody along who has begun alone, without a reward for a quest that nobody did', () => {
+      const mum = new Play({ id: 'mum', guest: false }).set((s) => void (s.quests.familyNumber = 4));
+      const kid = new Play({ id: 'kid', guest: false });
+      // the new phone was quicker than the server
+      for (const p of [mum, kid]) p.tick();
+      expect(kid.state.quests).toMatchObject({ familyNumber: 0, familyWeek: mum.state.quests.familyWeek });
+      const { buttons } = kid.state.wallet;
+      tell([mum, kid]);
+      expect(kid.state.quests).toMatchObject({ familyNumber: 4, family: [{ progress: 0, others: 0 }] });
+      expect(kid.events('quest.claimed')).toEqual([]);
+      expect(kid.state.wallet.buttons).toBe(buttons);
+    });
+
     const others = (family: Play[]) => family.map((p) => p.state.quests.family[0]?.others);
     const full = (family: Play[]) => family.map((p) => questDone(p.state.quests.family[0]!));
     const collected = (p: Play) => p.events('quest.claimed').map((e) => e.id);
