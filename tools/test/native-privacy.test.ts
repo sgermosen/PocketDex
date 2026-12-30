@@ -396,6 +396,7 @@ describe('a build with LOCATION=off', () => {
         const said = execFileSync(process.execPath, [join(root, 'tools/native-privacy.mjs'), ...options], {
           encoding: 'utf8',
           stdio: 'pipe',
+          env: { ...process.env, ANDROID_HOME: '' },
         });
         return { code: 0, said };
       } catch (error) {
@@ -423,5 +424,6 @@ describe('a build with LOCATION=off', () => {
       expect(blind.code).toBe(1);
       expect(blind.said).toContain('--apk needs --mapping, too');
     }
+    expect(run('--apk=app-release.apk', '--mapping=mapping.txt').said).toContain('Needs ANDROID_HOME, the folder of');
   });
 });
