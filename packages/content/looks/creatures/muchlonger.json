@@ -43,7 +43,11 @@
           ],
           "c": "a", "bands": [[0.4, 1, "m"]]
         },
-        { "id": "steel", "shape": "ring", "R": 0.285, "r": 0.05, "at": [0, 0.1, 0], "c": "b", "mat": "gloss" }
+        { "id": "steel", "shape": "ring", "R": 0.285, "r": 0.05, "at": [0, 0.1, 0], "c": "b", "mat": "gloss" },
+        {
+          "id": "cap", "shape": "ball", "r": [0.28, 0.09, 0.28], "at": [0, 0.07, 0], "c": "m", "mat": "cloth",
+          "relief": 0.4, "nu": 24, "nv": 14
+        }
       ]
     },
     {
@@ -97,9 +101,9 @@
     }
   ],
   "face": {
-    "x": -0.11, "gap": 0.44, "on": ["eyeball", "body"],
+    "x": -0.11, "gap": 0.44, "on": ["eyeball", "cap"],
     "eye": { "kind": "round", "size": 0.17, "ink": "k", "glow": "#6fb6f2", "shape": { "worry": true } },
-    "mouth": false, "blush": false
+    "mouth": "wobble", "blush": false, "happy": "laugh", "mouthY": -0.36, "mouthSize": 0.2
   },
   "pose": { "head": [0, 0, 3] }
 }

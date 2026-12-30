@@ -157,7 +157,18 @@ async function play(apk) {
   if (!missing) said.push('✘ The app never began. See the picture "at-the-end".');
   else for (const name of missing) said.push(`✘ ${name}: no picture`);
   console.log(said.join('\n'));
-  const complaints = troubles(adb('logcat', '-d', '-v', 'threadtime'));
+  const whole = adb('logcat', '-d', '-v', 'threadtime');
+  const complaints = troubles(whole);
+  // everything that the app itself said, to look something up: .shots/phone/log.txt
+  const own = whole.match(/ (\d+) +\d+ I ReactNativeJS: '?PARADE begins/)?.[1];
+  const lines = whole.split(/\r?\n/).filter((line) => own && new RegExp(`^\\S+ \\S+ +${own} `).test(line));
+  writeFileSync(
+    join(SHOTS, 'log.txt'),
+    `${lines
+      .map((line) => line.slice(0, 300))
+      .join('\n')
+      .slice(-1_500_000)}\n`,
+  );
   if (complaints.length)
     console.log(`\nWhat the app and the engine complained about:\n${complaints.slice(0, 60).join('\n')}`);
   return said.some((one) => one.startsWith('✘')) ? 1 : 0;

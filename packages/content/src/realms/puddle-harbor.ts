@@ -62,7 +62,7 @@ export const species = inRealm('puddle-harbor', 81, [
   // ------------------------------------------------------------ sandcastle against tide
   ...family({ element: 'pebble', mood: 'scared', seal: 'triangle', treat: 'honey-toast', ring: 1, build: 'sturdy' }, [
     {
-      id: 'castlump', name: 'Castlump', tint: ['#f1b893', '#2c6db0'], rarity: 'uncommon',
+      id: 'castlump', name: 'Castlump', tint: ['#2c6db0', '#f1b893'], rarity: 'uncommon',
       moment: 'Born under a bucket that was lifted very, very slowly. Half of the castle stayed inside.',
       mischief: 'Says it is a palace. Everybody is too polite to say "bucket".',
       gift: 'Falls over, gets up, and puts a seashell on top.',
@@ -70,7 +70,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['shrink', 'Small Landslide'],
     },
     {
-      id: 'moatilda', name: 'Moatilda', tint: ['#e8a680', '#3a9fd8'], rarity: 'rare', mood: 'grumpy',
+      id: 'moatilda', name: 'Moatilda', tint: ['#3a9fd8', '#e8a680'], rarity: 'rare', mood: 'grumpy',
       moment: 'Born ten minutes before the sea arrived, when four people dug with one spade, two spoons and a flip-flop.',
       mischief: 'Shouts "Deeper! Deeper!" from the top tower and never touches the spade.',
       gift: 'Keeps the waves away until you have finished your sentence.',
@@ -331,7 +331,7 @@ export const species = inRealm('puddle-harbor', 81, [
   ...single({ element: 'pebble', mood: 'gloomy', seal: 'heart', treat: 'cinnamon-star', ring: 1, daypart: 'dusk', build: 'sturdy' }, {
     id: 'stayfish', name: 'Stayfish', tint: ['#ff9a35', '#2e8c86'], rarity: 'rare',
     moment: 'Born at the words "Time to go", when a small person lay down in the sand and became as heavy as a piano.',
-    mischief: 'Says "I live here now" and has already put a door in the stone.',
+    mischief: 'Says "I live here now" and has already put up a letterbox.',
     gift: 'Says goodbye properly: to this wave, and this one, and this one.',
     askTogether: 'Which place is the hardest to leave?',
     trick: ['spin', 'Slow Cartwheel'],

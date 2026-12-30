@@ -33,6 +33,9 @@ export const wishesIn = (message) =>
 export const asText = (name, bytes) =>
   [`PICTURE ${name}`, ...(bytes.toString('base64').match(/.{1,4000}/g) ?? []).map((part) => `P|${part}`)].join('\n');
 
+/** An emulator talks to itself in between, about every fence that it waits for. */
+const NOISE = /^(INFO|WARNING|ERROR|USER_\w+) +\| |third_party\/SwiftShader/;
+
 /** What a log tells: what the tests said, and the pictures by their name. GitHub writes the time in front of every line. */
 export function readLog(log) {
   const said = [];
@@ -43,8 +46,9 @@ export function readLog(log) {
     const line = stripVTControlCharacters(raw.replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z /, ''));
     if (line === 'LOOK BEGINS') inside = true;
     else if (line === 'LOOK ENDS') inside = false;
-    else if (inside) said.push(line);
-    else if (line.startsWith('PICTURE ')) {
+    else if (inside) {
+      if (!NOISE.test(line)) said.push(line);
+    } else if (line.startsWith('PICTURE ')) {
       picture = normalize(line.slice(8));
       if (!picture.startsWith('..')) pictures.set(picture, '');
     } else if (line.startsWith('P|') && pictures.has(picture))
@@ -56,13 +60,13 @@ export function readLog(log) {
   };
 }
 
-/** On the machine of GitHub: the tests, then every picture that they have made. */
+/** On the machine of GitHub: the tests, then every picture that they have made, and what a phone has written into its log. */
 function here(command, args) {
   console.log('LOOK BEGINS');
   const { status } = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit' });
   console.log('LOOK ENDS');
   const folder = join(ROOT, SHOTS);
-  const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.png'));
+  const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => /\.(png|txt)$/.test(name));
   for (const name of all.sort()) console.log(asText(name, readFileSync(join(folder, name))));
   return status ?? 1;
 }
