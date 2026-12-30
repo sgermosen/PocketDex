@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:08
 by: 2026-12-30-a
 needs: []
-files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md]
+files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/surfaces/LongList.tsx, apps/mobile/src/ui/surfaces/same-place.ts (new), apps/mobile/src/ui/surfaces/use-same-place.ts (new), apps/mobile/src/ui/game/Goal.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project mobile ui stage && npm run e2e -- everybody
 parts: []
 ---
@@ -76,4 +76,10 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 - [ ] The guide and the checklist say how it works, `npm run check` is green
 
 ## Where it stands
-Just started.
+**The machine is built and runs, 30 December. Not green yet.**
+- `e2e/support/everybody.ts` has every screen with its parameters, `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without colours, folded phone.
+  `npm run e2e -- everybody -g garden` shows one screen as all of them, `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
+- `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
+- `ui/surfaces/same-place.ts` keeps the place in a list when a phone is folded; `apps/mobile/test/ui/flashes.test.ts` reads every `withRepeat`
+- **Missing:** the quick finger, the review of the 3D stage in calm mode, going through the pictures and ear texts, the guide, the checklist, the lines for screens of tasks in work
+- **Next step:** run every person, repair the kit in `ui/`, then the screens

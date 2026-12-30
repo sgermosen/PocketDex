@@ -5,6 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { uiServices } from '../bridge.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
 import type { Face } from '../icons/expression.ts';
+import { useCrowded } from '../text/crowded.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -47,6 +48,8 @@ export function Speaker({
 }: SpeakerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
+  // a column beside the picture would be too narrow for a long word in large letters
+  const below = useCrowded() || !!title;
   const [speaking, setSpeaking] = useState(false);
   const cast = isCast(who) ? who : null;
   const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
@@ -92,13 +95,13 @@ export function Speaker({
       species={species}
       {...(face ? { face } : {})}
       speaking={speaking}
-      size={size}
+      size={below && !title ? Math.min(size, 56) : size}
       label={name}
     />
   );
   const bubble = (
-    <Pressable style={!title && styles.bubble} onPress={read} accessible={false}>
-      <SpeechBubble tail={title ? 'up' : 'beside'} side={side} tint={tint} style={styles.paper}>
+    <Pressable style={!below && styles.bubble} onPress={read} accessible={false}>
+      <SpeechBubble tail={below ? 'up' : 'beside'} side={side} tint={tint} style={styles.paper}>
         <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
           <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
             {text}
@@ -108,7 +111,7 @@ export function Speaker({
     </Pressable>
   );
   const mirrored = side === 'right' && styles.mirrored;
-  if (!title)
+  if (!below)
     return (
       <View style={[styles.row, mirrored]}>
         {portrait}
@@ -119,7 +122,7 @@ export function Speaker({
     <View style={styles.column}>
       <View style={[styles.head, mirrored]}>
         <View style={styles.above}>{portrait}</View>
-        <View style={styles.title}>{title}</View>
+        {title ? <View style={styles.title}>{title}</View> : null}
       </View>
       {bubble}
     </View>

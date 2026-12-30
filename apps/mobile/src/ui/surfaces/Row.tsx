@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { useCrowded } from '../text/crowded.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { ROUND, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -40,11 +41,12 @@ export function Row({
   testID,
 }: RowProps) {
   const { fontScale } = useWindowDimensions();
+  const crowded = useCrowded();
   // room for the longest words; with large letters the right side moves below them
   const words = { flexBasis: Math.round(100 * Math.min(fontScale, 1.7)) };
   const inside = (
     <>
-      {picture ?? (icon ? <Icon name={icon} size={40} /> : null)}
+      {picture ?? (icon ? <Icon name={icon} size={crowded ? 30 : 40} /> : null)}
       <View style={[styles.words, words]}>
         <Words kind="strong">{title}</Words>
         {text ? (
@@ -62,7 +64,7 @@ export function Row({
   );
   if (!onPress) {
     return (
-      <View testID={testID} style={[styles.row, style]}>
+      <View testID={testID} style={[styles.row, crowded && styles.close, style]}>
         {inside}
       </View>
     );
@@ -83,6 +85,7 @@ export function Row({
       style={({ pressed }) => [
         styles.row,
         styles.touch,
+        crowded && styles.close,
         selected && styles.selected,
         pressed && styles.pressed,
         disabled && styles.off,
@@ -121,6 +124,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.small,
     paddingHorizontal: SPACE.medium,
   },
+  close: { columnGap: SPACE.small },
   touch: { borderRadius: ROUND.medium },
   pressed: { backgroundColor: colours.paperDeep },
   selected: { backgroundColor: colours.paperDeep },
