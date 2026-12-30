@@ -15,10 +15,10 @@ export const family = {
   jar: {
     /** The jar itself, before its goal is read. */
     ours: 'We fill it together.',
-    full: 'It is full! All of you did that.',
+    full: 'It is full! You filled it together.',
     open: 'Open the jar',
     /** After it was opened. The next one comes by itself. */
-    opened: 'That was all of you!',
+    opened: 'Hooray for all of you!',
     next: 'A new jar will stand here soon.',
   },
 

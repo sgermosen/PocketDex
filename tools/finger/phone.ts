@@ -1,0 +1,72 @@
+/** The phone around the app: it opens and closes apps, has a button "back", and it is morning on it. */
+import { adb, ask, install, SMALL } from '../parade.mjs';
+
+/** Places without summer time, one for every hour of the day in which it can be morning somewhere. */
+const PLACES: Record<number, string> = {
+  [-10]: 'Pacific/Honolulu',
+  [-9]: 'Pacific/Gambier',
+  [-8]: 'Pacific/Pitcairn',
+  [-7]: 'America/Phoenix',
+  [-6]: 'America/Costa_Rica',
+  [-5]: 'America/Bogota',
+  [-4]: 'America/Puerto_Rico',
+  [-3]: 'America/Sao_Paulo',
+  [-2]: 'America/Noronha',
+  [-1]: 'Atlantic/Cape_Verde',
+  0: 'Africa/Abidjan',
+  1: 'Africa/Lagos',
+  2: 'Africa/Johannesburg',
+  3: 'Africa/Nairobi',
+  4: 'Asia/Dubai',
+  5: 'Asia/Karachi',
+  6: 'Asia/Dhaka',
+  7: 'Asia/Bangkok',
+  8: 'Asia/Singapore',
+  9: 'Asia/Tokyo',
+  10: 'Australia/Brisbane',
+  11: 'Pacific/Guadalcanal',
+  12: 'Pacific/Tarawa',
+  13: 'Pacific/Tongatapu',
+};
+const MORNING = 10;
+/** A place where it is between ten and eleven now. The globe sleeps at night, and nobody asks for a walk when the sun goes down. */
+export function wakingPlace(now: Date): string {
+  const hours = MORNING - now.getUTCHours();
+  return PLACES[hours < -10 ? hours + 24 : hours]!;
+}
+
+export interface Phone {
+  app: string;
+  width: number;
+  height: number;
+  /** Pixels of one point. */
+  density: number;
+  open(): void;
+  /** As if somebody had wiped it away: nothing of it is left in the memory. */
+  close(): void;
+  back(): void;
+}
+
+export function phone(apk: string): Phone {
+  // the emulator lets us, a phone of somebody would not
+  ask('true');
+  try {
+    adb('root');
+    adb('wait-for-device');
+  } catch {
+    console.log('  this phone keeps its own time');
+  }
+  const app = install(apk);
+  adb('shell', 'cmd', 'alarm', 'set-timezone', wakingPlace(new Date()));
+  console.log(`  on the phone it is ${ask('date')}`);
+  const [width, height] = SMALL.size.split('x').map(Number) as [number, number];
+  return {
+    app,
+    width,
+    height,
+    density: Number(SMALL.density) / 160,
+    open: () => void adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`),
+    close: () => void adb('shell', 'am', 'force-stop', app),
+    back: () => void adb('shell', 'input', 'keyevent', '4'),
+  };
+}

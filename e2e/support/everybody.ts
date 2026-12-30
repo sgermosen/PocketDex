@@ -41,6 +41,8 @@ interface Way<S extends ScreenId> {
   before?: (g: GameControls) => unknown;
   /** Leaves the world as it was. */
   after?: (g: GameControls) => unknown;
+  /** The mark of what comes a moment later, when the greeting is over. */
+  until?: string;
 }
 /** Who nobody has built yet is left out by itself. The order is the order of the visit: a walk and an account do not go away again. */
 const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
@@ -76,6 +78,7 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
       await g.move('steps');
       g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call('flaplet') }, mode: 'steps' });
     },
+    until: 'feeling-question',
     after: (g) => g.run({ type: 'purify.leave' }),
   },
   // the walk of the encounter is still on
@@ -243,8 +246,9 @@ async function sitDown(game: Game): Promise<void> {
       g.offline(true);
       const { net } = g.services;
       const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
-      net.call = ((route: string, ...rest: unknown[]) =>
-        route in answers ? Promise.resolve(answers[route as keyof typeof answers]) : real(route, ...rest)) as never;
+      const replies: Answers = { ...answers, 'GET /v1/family/players/:id/safety': g.state().player.safety };
+      net.call = ((route: RouteId, ...rest: unknown[]) =>
+        route in replies ? Promise.resolve(replies[route]) : real(route, ...rest)) as never;
       g.run({ type: 'sys.family', week: '2026-W44', others: 9, number: 0 });
       g.stores.session.setState({
         status: 'signedIn',
@@ -314,6 +318,10 @@ export async function enter(game: Game, id: ScreenId): Promise<void> {
   await game.at(id);
   await expect(front(game)).toBeVisible();
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  const { until } = WAYS[id as Screen];
+  if (until) await expect(game.page.getByTestId(until)).toBeVisible();
+  // a star of the walk before would lie over the picture
+  await expect(game.page.getByTestId('note')).toHaveCount(0, { timeout: 20_000 });
 }
 /** What lies in front: the screen, or a small sheet over it. */
 export const front = (game: Game): Locator =>

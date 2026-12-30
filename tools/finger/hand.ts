@@ -1,0 +1,80 @@
+/** Eyes and fingers on a phone that is connected with adb. The half that runs on the phone is Finger.java. */
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import type { Vec2 } from '@game/core';
+import { adb } from '../parade.mjs';
+import type { Pane } from './reading.ts';
+
+const SOURCE = fileURLToPath(new URL('Finger.java', import.meta.url));
+const ON_THE_PHONE = '/data/local/tmp/finger.jar';
+
+/** "sdk/platforms" and "sdk/build-tools" have a folder for each version. */
+const newest = (folder: string): string =>
+  join(
+    folder,
+    readdirSync(folder)
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+      .at(-1)!,
+  );
+
+/** From Java to what a phone can run. */
+function build(): string {
+  const sdk = process.env.ANDROID_HOME;
+  if (!sdk) throw new Error('Set ANDROID_HOME to the folder of the Android SDK');
+  const work = mkdtempSync(join(tmpdir(), 'finger-'));
+  const android = join(newest(join(sdk, 'platforms')), 'android.jar');
+  execFileSync('javac', ['-cp', android, '-d', work, SOURCE], { stdio: 'inherit' });
+  const jar = join(work, 'finger.jar');
+  const d8 = join(newest(join(sdk, 'build-tools')), 'd8');
+  execFileSync(d8, ['--lib', android, '--min-api', '26', '--output', jar, join(work, 'Finger.class')], {
+    stdio: 'inherit',
+  });
+  return jar;
+}
+
+/** Points of one finger as the phone wants to have them. */
+const line = (points: readonly Vec2[]): string => points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+export const order = (ms: number, lines: readonly (readonly Vec2[])[]): string =>
+  `draw ${Math.round(ms)} ${lines.map(line).join(' / ')}`;
+
+export interface Hand {
+  look(): Promise<Pane[]>;
+  /** Every line has a finger of its own, and all of them are on the glass from the beginning to the end. */
+  draw(ms: number, ...lines: (readonly Vec2[])[]): Promise<void>;
+  end(): void;
+}
+
+export async function hand(): Promise<Hand> {
+  adb('push', build(), ON_THE_PHONE);
+  const there = spawn('adb', ['shell', '-T', `CLASSPATH=${ON_THE_PHONE} exec app_process /system/bin Finger`], {
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  const waiting: { yes(answer: Record<string, unknown>): void; no(problem: Error): void }[] = [];
+  createInterface({ input: there.stdout }).on('line', (said) => {
+    // whatever else is written there is for the log
+    if (!said.startsWith('{')) return console.log(`  finger: ${said}`);
+    const answer = JSON.parse(said) as Record<string, unknown>;
+    const next = waiting.shift();
+    if (typeof answer.problem === 'string') next?.no(new Error(answer.problem));
+    else next?.yes(answer);
+  });
+  there.on('exit', (code) => {
+    for (const one of waiting.splice(0)) one.no(new Error(`The finger is gone (${code})`));
+  });
+  const answer = (): Promise<Record<string, unknown>> => new Promise((yes, no) => waiting.push({ yes, no }));
+  const ask = (words: string): Promise<Record<string, unknown>> => {
+    const soon = answer();
+    there.stdin.write(`${words}\n`);
+    return soon;
+  };
+  await answer();
+  return {
+    look: async () => (await ask('look')).windows as Pane[],
+    draw: async (ms, ...lines) => void (await ask(order(ms, lines))),
+    end: () => there.stdin.end(),
+  };
+}

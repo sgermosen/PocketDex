@@ -8,6 +8,7 @@ import { Words } from '../text/Words.tsx';
 import { vinyl } from '../theme/colours.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
+import { TYPE } from '../theme/type.ts';
 import { titleLook } from './title-look.ts';
 
 const TAIL = 24;
@@ -43,10 +44,10 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const c = colour ? vinyl(colour) : accent;
   const look = titleLook(title);
   const { width, fontScale } = useWindowDimensions();
-  /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. */
-  const tight = width < 360 && look.lines === 1 && title.length > 11;
-  /** With large letters that is true for every word, and the picture gives way. */
-  const crowded = width < 360 && fontScale > 1.1;
+  /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. With large ones the picture gives way. */
+  const letters = Math.min(fontScale, TYPE[look.kind].grow);
+  const tight = width < 360 && look.lines === 1 && title.length * letters > 11;
+  const picture = look.icon && !(tight && letters > 1);
   return (
     <View style={styles.ribbon}>
       <Tail side="left" colour={c.lip} fold={c.rim} />
@@ -64,7 +65,7 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
         <View style={[styles.thread, { top: 6, borderColor: c.on }]} />
         <View style={[styles.thread, { bottom: 7, borderColor: c.on }]} />
         <Ink value={c.on}>
-          {icon && look.icon && !crowded ? <Icon name={icon} size={30} /> : null}
+          {icon && picture ? <Icon name={icon} size={30} /> : null}
           <Words
             ref={ref}
             kind={look.kind}

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import { ALL_SCREENS, everywhere, front, openAs } from './support/everybody.ts';
-import { complaints, torn, unreachable } from './support/friendly.ts';
+import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
@@ -56,7 +56,7 @@ for (const locale of ['en', 'es'] as const)
       async (screen) => {
         await settled(game);
         await shoot(game, `letters-${locale}`, screen);
-        return [...(await complaints(game.page)), ...(await torn(front(game))), ...(await unreachable(front(game)))];
+        return [...(await complaints(game.page, THUMB)), ...(await torn(front(game))), ...(await unreachable(front(game)))];
       },
       async () => {
         await calm(game);
@@ -132,7 +132,7 @@ test('one hand, the left, with big buttons', everyScreen, async ({ game }) => {
         await speak(game, locale);
         await settled(game);
         if (locale === 'es') await shoot(game, 'left', screen);
-        wrong.push(...(await complaints(game.page)), ...(await torn(front(game))));
+        wrong.push(...(await complaints(game.page, THUMB)), ...(await torn(front(game))));
       }
       return [...wrong, ...(await unreachable(front(game)))];
     },
@@ -212,7 +212,7 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
         await game.page.setViewportSize(SIZES[size]);
         await settled(game);
         await shoot(game, `fold-${size}`, screen);
-        wrong.push(...(await complaints(game.page)).map((what) => `${size}, ${what}`));
+        wrong.push(...(await complaints(game.page, THUMB)).map((what) => `${size}, ${what}`));
       };
       await look('closed');
       const typed = await front(game).locator('input:visible').all();

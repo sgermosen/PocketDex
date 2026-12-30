@@ -1,11 +1,20 @@
 /** Rules of docs/UX_BLUEPRINT.md, section 1, that a machine can check on every picture. */
 import type { Locator, Page } from '@playwright/test';
+import type { ScreenId } from '../../apps/mobile/src/contracts/nav.ts';
 
-/** Smallest side of a place to touch in points. */
-const THUMB = 44;
+/** Smallest side of a place to touch in points: TOUCH of ui/theme/tokens.ts for children, and what Android asks for in the rooms of the grown-ups. */
+export const THUMB = { child: 56, grownUp: 48 };
 
-export const complaints = (page: Page): Promise<string[]> =>
-  page.evaluate((thumb) => {
+export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Promise<string[]> =>
+  page.evaluate((thumbs) => {
+    /** Questions, HUD and tabs belong to the screen in front. */
+    const thumbOf = (element: Element): number => {
+      const game = globalThis.__game;
+      if (!game) return thumbs.child;
+      const mark = element.closest<HTMLElement>('[data-testid^="screen-"],[data-testid^="tray-"]')?.dataset.testid;
+      const screen = mark?.replace(/^(screen|tray)-/, '') ?? game.nav.current;
+      return game.screens()[screen as ScreenId]?.grownUp ? thumbs.grownUp : thumbs.child;
+    };
     const found: string[] = [];
     const width = document.documentElement.clientWidth;
     const TOUCHABLE =
@@ -72,6 +81,7 @@ export const complaints = (page: Page): Promise<string[]> =>
         continue;
       }
       const disabled = element.getAttribute('aria-disabled') === 'true';
+      const thumb = thumbOf(element);
       if (!disabled && (box.width < thumb - 0.5 || box.height < thumb - 0.5))
         found.push(`"${short(name)}" is only ${Math.round(box.width)} x ${Math.round(box.height)} points big`);
       if (!scrolls(element, 'x') && (box.left < -1 || box.right > width + 1))
@@ -122,7 +132,7 @@ export const complaints = (page: Page): Promise<string[]> =>
       if (size < 11.5) found.push(`a text is too small to read (${size} px): "${short(text)}"`);
     }
     return [...new Set(found)];
-  }, THUMB);
+  }, thumbs);
 
 /** Words that are broken in the middle because they are longer than their line. A hyphen, an address and a number with its unit may break. */
 export const torn = (layer: Locator): Promise<string[]> =>

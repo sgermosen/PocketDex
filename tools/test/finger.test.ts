@@ -1,0 +1,123 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { SealId } from '@game/core';
+import { BALANCE, SEAL_PATHS } from '@game/core';
+import { createTranslator } from '@game/i18n';
+import { describe, expect, it } from 'vitest';
+import { AccelerationSteps } from '../../apps/mobile/src/services/shared/step-meter.ts';
+import { order } from '../finger/hand.ts';
+import { STEP_MS, swing } from '../finger/legs.ts';
+import { onGlass, sealIn } from '../finger/meeting.ts';
+import { wakingPlace } from '../finger/phone.ts';
+import { metres } from '../finger/play.ts';
+import type { Thing } from '../finger/reading.ts';
+import { canBeMet, find, listed, middle, nameless, spoken } from '../finger/reading.ts';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+/** Does something in the app have this testID? Some are put together: `tab-${tab}`. */
+function names(folder: string): (id: string) => boolean {
+  const code = readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.tsx'))
+    .map((name) => readFileSync(join(folder, name), 'utf8'))
+    .join('\n');
+  const whole = new Set([...code.matchAll(/["']([a-z][a-z-]+)["']/g)].map(([, id]) => id));
+  const begun = [...code.matchAll(/`([a-z][a-z-]*-)\$\{/g)].map(([, start]) => start!);
+  return (id) => whole.has(id) || begun.some((start) => id.startsWith(start));
+}
+const thing = (one: Partial<Thing>): Thing => ({ in: -1, at: [0, 0, 100, 50], read: true, ...one });
+
+describe('what a screen reader finds', () => {
+  const things = [
+    thing({ id: 'screen', at: [0, 0, 540, 1200] }),
+    thing({ in: 0, id: 'say-hello', press: true, at: [40, 900, 500, 1000] }),
+    thing({ in: 1, text: 'Say hello' }),
+    thing({ in: 1, text: '3' }),
+    thing({ in: 0, id: 'bag', press: true, label: 'Bag' }),
+    thing({ in: 0, id: 'round', press: true }),
+    thing({ in: 5, press: true, label: 'Inside' }),
+    thing({ in: 0, id: 'hidden', press: true, read: false }),
+  ];
+
+  it('is the label, the text, or the words inside that nobody can touch by themselves', () => {
+    expect(spoken(things, 1)).toBe('Say hello, 3');
+    expect(spoken(things, 4)).toBe('Bag');
+    expect(spoken(things, 5)).toBe('');
+  });
+
+  it('is nothing for a button without words, and that is a fault', () => {
+    expect(nameless(things).map(({ id }) => id)).toEqual(['round']);
+  });
+
+  it('is the last one with a name, because it lies above the others, and never a sliver at the edge', () => {
+    const two = [thing({ id: 'next', at: [0, 0, 80, 80] }), thing({ id: 'next', at: [100, 0, 180, 80] })];
+    expect(middle(find(two, 'next')!)).toEqual({ x: 140, y: 40 });
+    expect(find([...two, thing({ id: 'next', at: [0, 1196, 80, 1200] })], 'next')).toBe(two[1]);
+    expect(canBeMet(thing({ at: [0, 0, 4, 90] }))).toBe(false);
+  });
+
+  it('can be read by whoever wants to know where a play got stuck', () => {
+    expect(listed(things)).toContain('say-hello (press): Say hello, 3');
+  });
+});
+
+describe('the fingers', () => {
+  it('get one line each, and a tap is a line with one point', () => {
+    expect(order(70, [[{ x: 12, y: 30.25 }]])).toBe('draw 70 12.0,30.3');
+    const thumbs = [[{ x: 100, y: 900 }], [{ x: 300, y: 900 }]];
+    expect(order(9_000, thumbs)).toBe('draw 9000 100.0,900.0 / 300.0,900.0');
+  });
+
+  it('follow the light of every ribbon, whatever language the pane speaks', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const t = createTranslator(locale);
+      for (const seal of Object.keys(SEAL_PATHS) as SealId[])
+        expect(sealIn(t('encounter.ribbon.glass', { shape: t(`common.ribbon.${seal}`) }))).toBe(seal);
+    }
+    expect(sealIn('A picture')).toBeUndefined();
+    const pane: [number, number, number, number] = [40, 300, 500, 760];
+    for (const { x, y } of onGlass('heart', { at: pane }, 1.3125)) {
+      expect(x).toBeGreaterThan(40 + 26);
+      expect(x).toBeLessThan(500 - 26);
+      expect(y).toBeGreaterThan(300 + 26);
+      expect(y).toBeLessThan(760 - 26);
+    }
+  });
+
+  it('find on the way only what the app really has', () => {
+    const wanted = readFileSync(join(root, 'tools/finger/play.ts'), 'utf8').matchAll(
+      /\.(?:tap|see|there|within|hold)\(([^\n]*)/g,
+    );
+    const ids = new Set(
+      [...wanted].flatMap(([, all = '']) => [...all.matchAll(/'([a-z][a-z-]+)'/g)].map(([, id]) => id!)),
+    );
+    expect(ids.size).toBeGreaterThan(20);
+    const app = names(join(root, 'apps/mobile/src'));
+    expect([...ids].filter((id) => !app(id))).toEqual([]);
+  });
+});
+
+describe('the legs', () => {
+  it('are counted by the app as they are walked', () => {
+    const counter = new AccelerationSteps();
+    let counted = 0;
+    for (let ms = 0; ms < 100 * STEP_MS; ms += 40) counted += counter.push(0, swing(ms) / 9.81, 0, 1_000 + ms);
+    expect(counted).toBeGreaterThanOrEqual(98);
+    expect(counted).toBeLessThanOrEqual(100);
+  });
+
+  it('know how far they went', () => {
+    expect(metres('310 m')).toBe(310);
+    expect(metres('1.2 km')).toBe(1_200);
+    expect(metres('1,2 km')).toBe(1_200);
+    expect(createTranslator('en').distance(100 * BALANCE.movement.strideM.kid)).toMatch(/^55\sm$/);
+  });
+});
+
+it('is always morning somewhere', () => {
+  for (let hour = 0; hour < 24; hour++) {
+    const now = new Date(Date.UTC(2026, 11, 30, hour, 20));
+    const there = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: wakingPlace(now) });
+    expect(there.format(now)).toBe('10');
+  }
+});
