@@ -27,6 +27,7 @@ import { screens as safety } from './safety/index.ts';
 import { screens as saga } from './saga/index.ts';
 import { screens as settings } from './settings/index.ts';
 import { screens as shop } from './shop/index.ts';
+import { screens as store } from './store/index.ts';
 import { screens as story } from './story/index.ts';
 import { screens as wardrobe } from './wardrobe/index.ts';
 import { screens as welcome } from './welcome/index.ts';
@@ -50,6 +51,7 @@ const FEATURES: readonly ScreenTable[] = [
   saga,
   settings,
   shop,
+  store,
   story,
   wardrobe,
   welcome,

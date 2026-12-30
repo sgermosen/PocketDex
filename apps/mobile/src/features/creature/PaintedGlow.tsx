@@ -12,8 +12,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { glide, Portrait, useTheme } from '../../ui/index.ts';
+import { usePaintedSize } from './Painted.tsx';
 
-const SIZE = 200;
 /** Somebody grown up is a little taller. */
 const GROWN = 1.12;
 
@@ -31,6 +31,7 @@ export function PaintedGlow({
   seconds: number;
 }) {
   const { calm } = useTheme();
+  const size = usePaintedSize();
   const light = useSharedValue(step === 'before' ? 0.25 : 1);
   const breath = useSharedValue(0);
   const grown = useSharedValue(step === 'after' ? 1 : 0);
@@ -58,16 +59,16 @@ export function PaintedGlow({
   const young = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.05 * breath.value + 0.08 * light.value }] }));
   const old = useAnimatedStyle(() => ({ transform: [{ scale: 0.6 + (GROWN - 0.6) * grown.value }] }));
   return (
-    <View style={styles.room}>
-      <Animated.View style={[styles.halo, halo]} />
+    <View style={[styles.room, { width: size * 1.2, height: size * 1.2 }]}>
+      <Animated.View style={[styles.halo, { width: size * 1.6, height: size * 1.6, borderRadius: size }, halo]} />
       {step === 'after' ? (
         <Animated.View key={to.id} style={old}>
-          <Portrait species={to} prismatic={prismatic} size={SIZE} />
+          <Portrait species={to} prismatic={prismatic} size={size} />
         </Animated.View>
       ) : (
         <Animated.View key={from.id} style={young}>
-          <Portrait species={from} prismatic={prismatic} size={SIZE} />
-          <Animated.View style={[styles.wrap, wrap]} />
+          <Portrait species={from} prismatic={prismatic} size={size} />
+          <Animated.View style={[styles.wrap, { borderRadius: size }, wrap]} />
         </Animated.View>
       )}
     </View>
@@ -75,19 +76,15 @@ export function PaintedGlow({
 }
 
 const styles = StyleSheet.create({
-  room: { width: SIZE * 1.2, height: SIZE * 1.2, alignItems: 'center', justifyContent: 'center' },
+  room: { alignItems: 'center', justifyContent: 'center' },
   halo: {
     position: 'absolute',
-    width: SIZE * 1.6,
-    height: SIZE * 1.6,
-    borderRadius: SIZE,
     backgroundImage:
       'radial-gradient(circle, rgba(255,247,220,1) 0%, rgba(255,222,140,0.85) 38%, rgba(255,200,90,0.3) 58%, rgba(255,200,90,0) 70%)',
   },
   // the coat of light: at the end nobody can see who is in it
   wrap: {
     ...StyleSheet.absoluteFill,
-    borderRadius: SIZE,
     backgroundImage: 'radial-gradient(circle, #ffffff 0%, #fff6d8 55%, #ffe29a 100%)',
   },
 });

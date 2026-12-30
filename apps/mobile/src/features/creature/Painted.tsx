@@ -2,7 +2,7 @@
 import type { Creature, Species } from '@game/core';
 import type { ComponentRef, Ref } from 'react';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -19,6 +19,9 @@ export interface Move {
   what: 'hop' | 'trick';
 }
 
+/** On a tablet there is room for a big friend; a small phone makes it smaller by itself. */
+export const usePaintedSize = (): number => (useWindowDimensions().width >= 700 ? 340 : 200);
+
 export function PaintedFriend({
   creature,
   species,
@@ -32,6 +35,7 @@ export function PaintedFriend({
   place: Ref<ComponentRef<typeof View>>;
 }) {
   const { calm } = useTheme();
+  const size = usePaintedSize();
   const up = useSharedValue(0);
   const turned = useSharedValue(0);
   useEffect(() => {
@@ -57,7 +61,7 @@ export function PaintedFriend({
   return (
     <View ref={place} collapsable={false}>
       <Animated.View style={[styles.friend, jump]}>
-        <Portrait species={species} prismatic={creature.prismatic} nickname={creature.nickname} size={200} />
+        <Portrait species={species} prismatic={creature.prismatic} nickname={creature.nickname} size={size} />
       </Animated.View>
     </View>
   );

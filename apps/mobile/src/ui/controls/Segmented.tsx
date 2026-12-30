@@ -5,6 +5,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { Words } from '../text/Words.tsx';
+import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -96,9 +97,10 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: 'rgba(43,37,64,0.18)',
+    // solid colours and a hard edge: a soft shadow that lets something through was drawn twice in places while the tile slides above it
+    borderColor: mix(colours.paperDeep, colours.ink, 0.18),
     backgroundColor: colours.paperDeep,
-    boxShadow: SHADOW.pressedIn,
+    boxShadow: `inset 0px 3px 0px ${mix(colours.paperDeep, colours.ink, 0.09)}`,
   },
   tile: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 19, borderWidth: 2 },
   choice: {

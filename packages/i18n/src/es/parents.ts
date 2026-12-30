@@ -4,7 +4,7 @@ import type { Translation } from '../types.ts';
 
 export const parents = {
   title: 'Personas adultas',
-  last: { today: 'Último paseo: hoy', yesterday: 'Último paseo: ayer', day: 'Último paseo: {day}' },
+  last: { today: 'Último paseo: hoy', yesterday: 'Último paseo: ayer', day: 'Último paseo: el {day}' },
 
   news: {
     questions: { one: '{count} pregunta para ti', other: '{count} preguntas para ti' },
@@ -24,6 +24,7 @@ export const parents = {
   tonight: 'Una pregunta para esta noche',
   tonightIs: 'Una pregunta para esta noche: {question}',
   later: 'Los números llegan cuando vuelva la conexión.',
+  older: 'Estos números son de antes. Los nuevos llegan cuando vuelva la conexión.',
 
   elsewhere: 'Todo lo demás está en tu propio teléfono.',
   door: {
@@ -55,10 +56,11 @@ export const parents = {
     minutes: 'de paseo',
     purified: { one: 'Brumigo ayudado', other: 'Brumigos ayudados' },
     talks: { one: 'charla', other: 'charlas' },
-    measure: { meters: 'Camino', minutes: 'Minutos', talks: 'Charlas' },
+    measure: { meters: 'Metros', minutes: 'Minutos', talks: 'Charlas' },
     day: '{day}: {numbers}',
     noOuting: 'Sin paseo',
     hint: {
+      restDay: 'Un día tranquilo. Descansar también cuenta.',
       restWeek: 'Una semana tranquila. Descansar también cuenta.',
       restMonth: 'Un mes tranquilo. Descansar también cuenta.',
       talk: 'Una idea para la próxima vez: cada Brumigo tiene una pregunta para ustedes dos.',

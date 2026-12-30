@@ -7,7 +7,7 @@ size: M
 area: art
 status: open
 needs: [T-090, T-091, T-092, T-093, T-094, T-165]
-files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
+files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/paint/mouths.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
 verify: npx vitest run --project creature-factory && npm run looks:check
 parts: []
 ---
@@ -28,6 +28,7 @@ ones on top. The factory makes all of them, so one repair there mends hundreds o
 | **The checker never looks at a movement**, and skips the ground for everybody who hovers | `inspect.ts`, `ground` | Wide creatures sink in when they lean: Floppool 0.16 (`misted`), Avalaunt 0.13 (`wave`), Knozzle, Thirstle, Ladderador 0.09 |
 | **Painted eyebrows cannot be switched off** in `sad`, `grumpy`, `wow` | `eyes.ts` | Two pairs of brows on creatures with built ones: Thirstle, Palmitten, Smallegend, Yarnstick |
 | **One eye alone is always a right eye** | `face.ts`, faces with `"eyes": 1` | On the left it slants the wrong way when sad or grumpy. And the trick `wink` always shuts the same eye: with `"wink": -1` both are shut |
+| **The mouth `whistle` looks like the letters "lo"**: beside the round lips stands a curve for the breath, and from a distance it is part of the mouth | `mouths.ts`, `whistle` | Two people who saw the creatures for the first time took it for a broken or crossed-out mouth, weight 4 of 4. Pufftridge and Soxolo got another mouth for it (T-165). Wheezebra, Undercarrot, Windnocent, Gnomotion, Drawlrus, Covertorch, Splatrick, Mushrumour and Thumblot still have it |
 | *"not drawn yet"* | `--near`, `--globe` | Stands on recipes that exist and are only not built. Say "not built yet" |
 
 Told by the artists, **not checked by anybody else**: the greeting adds 112 degrees also to an arm that is up already (`motion.ts:191`, `clips.ts:362`) · the spine is limited below the chin without a word (`assemble.ts:165-179`) · how far something sways does not grow with springs · bands get blurred
@@ -37,7 +38,7 @@ Told by the artists, **not checked by anybody else**: the greeting adds 112 degr
 1. **Look before you touch anything**: one sheet with the twelve creatures named above, all expressions, and a second one with the lowest point of each clip against the ground. Keep both, they are the "before".
 2. **The shade**: leave its middle free (an open eye covers it anyway), or let it fade with the lid. Idea of the judge, not tried. The creatures with a lid colour of their own have to look right afterwards too.
 3. **Hover**: `float` becomes what the README says: the height of the lowest point, and the swing is a part of it. `ground` in the checker looks at the lowest point of **every clip**, says who sinks in by more than 0.05, and by how much.
-4. Eyebrows, one eye alone, the wink, the word on the sheet: each with a test.
+4. Eyebrows, one eye alone, the wink, the word on the sheet: each with a test. The mouth `whistle` keeps its round lips and loses the curve beside them.
 5. `looks:check` has 92 warnings. Read all of them with the pictures beside you, repair what is wrong and write `"meant": true` or the word that the checker knows for what is right, so that a new warning is seen again.
 6. The README of the looks: `face.skin` also decides the shade around closed eyes; the size of icons is in units, and icons are stretched on a ball; half balls have polar coordinates, so rings at a place do not show.
 7. `npm run assets`, then the same two sheets as in step 1: "after". Look at the whole sheet of all 368 once more.
