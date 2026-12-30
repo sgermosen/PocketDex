@@ -7,11 +7,12 @@
  *     await game.picture(`${spec.id}-${moment}`);
  *
  * The games count drawn frames, and a busy computer draws only few of them. With held time every run is the same run, and a picture shows the
- * same moment in both languages. The hands know things by their English names, as a screen reader says them.
+ * same moment in both languages. The hands know things by their English names, as a screen reader says them. They play with the mouse, or
+ * with a finger beside a thumb that rests on the glass: `play(game, { spec, finger: await besideAThumb(game) })`.
  */
 import type { MiniGameId, MiniGameSpec, Vec2 } from '@game/core';
 import { Rng } from '@game/core';
-import type { Locator } from '@playwright/test';
+import type { Locator, Mouse } from '@playwright/test';
 import { lullaby } from '../../apps/mobile/src/games/models/lullaby.ts';
 import { MOVES } from '../../apps/mobile/src/games/models/row.ts';
 import { tippyTap } from '../../apps/mobile/src/games/models/tippy-tap.ts';
@@ -70,14 +71,18 @@ export const holdTime = (game: Game): Promise<void> =>
 export const pass = (game: Game, seconds: number): Promise<void> =>
   game.page.evaluate((ms) => window.letPass!(ms), seconds * 1000);
 
+/** What touches the glass: the mouse, or a finger. */
+export type Finger = Pick<Mouse, 'move' | 'down' | 'up' | 'click'>;
 export interface Played {
   spec: MiniGameSpec;
   /** With big buttons: touches things instead of the gesture. */
   big?: boolean;
+  /** Left out: the mouse. */
+  finger?: Finger;
 }
 /** shows = the game shows what has to be repeated. plays = in the middle of it, each hand comes here once. */
 export type Moment = 'shows' | 'plays';
-type Hand = (game: Game, played: Played) => AsyncGenerator<Moment>;
+type Hand = (game: Game, played: Played, finger: Finger) => AsyncGenerator<Moment>;
 
 const seen = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
 /** Is there still something to play with? */
@@ -89,16 +94,50 @@ async function middleOf(thing: Locator): Promise<Vec2> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 /** A touch at the place of something. The glass above it takes the finger. */
-async function touch(game: Game, thing: Locator): Promise<void> {
+export async function touch(finger: Finger, thing: Locator): Promise<void> {
   const { x, y } = await middleOf(thing);
-  await game.page.mouse.click(x, y);
+  await finger.click(x, y);
 }
 /** The finger lies down on something and stays there. */
-async function layOn(game: Game, thing: Locator): Promise<Vec2> {
+async function layOn(finger: Finger, thing: Locator): Promise<Vec2> {
   const at = await middleOf(thing);
-  await game.page.mouse.move(at.x, at.y);
-  await game.page.mouse.down();
+  await finger.move(at.x, at.y);
+  await finger.down();
   return at;
+}
+
+/** A child holds the phone with both hands: one thumb lies at the edge of the glass all the time, and a finger beside it plays. */
+export async function besideAThumb(game: Game): Promise<Finger> {
+  const glass = (await seen(game, 'game-glass').boundingBox())!;
+  const thumb = { x: glass.x + 14, y: glass.y + glass.height * 0.7, id: 0 };
+  const hands = await game.page.context().newCDPSession(game.page);
+  let at: Vec2 = { x: 0, y: 0 };
+  let rests = false;
+  // what is missing in the list has been lifted
+  const tell = (type: 'touchStart' | 'touchMove') =>
+    hands.send('Input.dispatchTouchEvent', { type, touchPoints: rests ? [thumb, { ...at, id: 1 }] : [thumb] });
+  await tell('touchStart');
+  const finger: Finger = {
+    async move(x, y) {
+      at = { x, y };
+      if (rests) await tell('touchMove');
+    },
+    async down() {
+      rests = true;
+      await tell('touchStart');
+    },
+    async up() {
+      if (!rests) return;
+      rests = false;
+      await tell('touchMove');
+    },
+    async click(x, y) {
+      await finger.move(x, y);
+      await finger.down();
+      await finger.up();
+    },
+  };
+  return finger;
 }
 
 /** Watches what is shown, and remembers it, until it is the child's turn. */
@@ -124,59 +163,57 @@ async function* watch(game: Game): AsyncGenerator<Moment, number[]> {
 
 const HANDS: Record<MiniGameId, Hand> = {
   /** Holds as long as the lantern says "in". With big buttons it only touches when the word changes. */
-  async *'big-breaths'(game, { big }) {
-    const { mouse } = game.page;
+  async *'big-breaths'(game, { big }, finger) {
     const pad = await middleOf(game.control('Hold here to breathe in'));
-    await mouse.move(pad.x, pad.y);
+    await finger.move(pad.x, pad.y);
     let holds = false;
     for (let turn = 0; await plays(game); turn++) {
       const inward = await game.text('Breathe in').isVisible();
       if (inward !== holds) {
-        if (inward || big) await mouse.down();
-        if (!inward || big) await mouse.up();
+        if (inward || big) await finger.down();
+        if (!inward || big) await finger.up();
         holds = inward;
       }
       if (turn === 7) yield 'plays';
       await pass(game, 0.3);
     }
-    await mouse.up();
+    await finger.up();
   },
 
   /** Rubs from side to side, or pats without any hurry. */
-  async *'warm-heart'(game, { big }) {
-    const { mouse } = game.page;
+  async *'warm-heart'(game, { big }, finger) {
     const heart = game.control('A cold little heart');
-    const { x, y } = big ? await middleOf(heart) : await layOn(game, heart);
+    const { x, y } = big ? await middleOf(heart) : await layOn(finger, heart);
     for (let turn = 1; await plays(game); turn++) {
-      if (big) await mouse.click(x, y);
-      else for (const side of [48, -48]) await mouse.move(x + side, y + (turn % 3) * 6);
+      if (big) await finger.click(x, y);
+      else for (const side of [48, -48]) await finger.move(x + side, y + (turn % 3) * 6);
       if (turn === (big ? 6 : 11)) yield 'plays';
       await pass(game, big ? 0.7 : 0.35);
     }
-    await mouse.up();
+    await finger.up();
   },
 
   /** Rests. With big buttons it does not even do that. */
-  async *statue(game, { big }) {
-    if (!big) await layOn(game, game.control('Rest a finger here'));
+  async *statue(game, { big }, finger) {
+    if (!big) await layOn(finger, game.control('Rest a finger here'));
     await pass(game, 2);
     yield 'plays';
     while (await plays(game)) await pass(game, 0.5);
-    await game.page.mouse.up();
+    await finger.up();
   },
 
-  async *'night-lights'(game) {
+  async *'night-lights'(game, _, finger) {
     const order = yield* watch(game);
     for (const [i, choice] of order.entries()) {
-      await touch(game, game.control(/ lantern$/).nth(choice));
+      await touch(finger, game.control(/ lantern$/).nth(choice));
       await pass(game, 0.4);
       if (i === 1) yield 'plays';
     }
   },
 
   /** Lets the sky fill for a while, then pops everything that laughs. */
-  async *'tickle-bubbles'(game) {
-    await touch(game, seen(game, 'bubble'));
+  async *'tickle-bubbles'(game, _, finger) {
+    await touch(finger, seen(game, 'bubble'));
     await pass(game, 1.7);
     yield 'plays';
     const glass = (await seen(game, 'game-glass').boundingBox())!;
@@ -184,7 +221,7 @@ const HANDS: Record<MiniGameId, Hand> = {
       for (const bubble of await seen(game, 'bubble').all()) {
         const box = await bubble.boundingBox({ timeout: 500 }).catch(() => null);
         if (!box || box.y < glass.y || box.y + box.height > glass.y + glass.height) continue;
-        await game.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await finger.click(box.x + box.width / 2, box.y + box.height / 2);
         break;
       }
       await pass(game, 0.2);
@@ -192,21 +229,20 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** The first touch starts the rhythm, then one touch in every beat. */
-  async *'tippy-tap'(game, { spec, big = false }) {
+  async *'tippy-tap'(game, { spec, big = false }, finger) {
     const { gap, steps } = tippyTap.begin(spec, new Rng(0), big);
     const feet = game.control('Two feet that want to hop');
-    await touch(game, feet);
+    await touch(finger, feet);
     for (let hop = 1; hop <= steps; hop++) {
       await pass(game, gap - 0.16);
       if (hop === 2) yield 'plays';
       await pass(game, 0.16);
-      await touch(game, feet);
+      await touch(finger, feet);
     }
   },
 
   /** Swipes over the picture, or presses the arrows. */
-  async *copycat(game, { big }) {
-    const { mouse } = game.page;
+  async *copycat(game, { big }, finger) {
     const order = yield* watch(game);
     const { x, y } = await middleOf(seen(game, 'game-glass'));
     const ways: readonly Vec2[] = [
@@ -218,10 +254,10 @@ const HANDS: Record<MiniGameId, Hand> = {
     for (const [i, move] of order.entries()) {
       if (big) await seen(game, `game-${MOVES[move]!}`).click();
       else {
-        await mouse.move(x, y);
-        await mouse.down();
-        for (const far of [20, 45, 70]) await mouse.move(x + ways[move]!.x * far, y + ways[move]!.y * far);
-        await mouse.up();
+        await finger.move(x, y);
+        await finger.down();
+        for (const far of [20, 45, 70]) await finger.move(x + ways[move]!.x * far, y + ways[move]!.y * far);
+        await finger.up();
       }
       await pass(game, 0.25);
       if (i === 1) yield 'plays';
@@ -230,13 +266,12 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** From side to side, slowly. With big buttons to the moon and to the star. */
-  async *lullaby(game, { spec, big = false }) {
-    const { mouse } = game.page;
+  async *lullaby(game, { spec, big = false }, finger) {
     const { slow, steps } = lullaby.begin(spec, new Rng(0), big);
     const [half, parts] = [LULLABY.way * 0.6, 8];
-    const { x, y } = big ? { x: 0, y: 0 } : await layOn(game, game.control('A moon that wants to be rocked'));
+    const { x, y } = big ? { x: 0, y: 0 } : await layOn(finger, game.control('A moon that wants to be rocked'));
     let side = -1;
-    if (!big) await mouse.move(x - half, y);
+    if (!big) await finger.move(x - half, y);
     for (let swing = 0; swing <= steps && (await plays(game)); swing++) {
       side = -side;
       if (big) {
@@ -247,18 +282,18 @@ const HANDS: Record<MiniGameId, Hand> = {
         continue;
       }
       for (let part = 1; part <= parts; part++) {
-        await mouse.move(x + side * half * ((part * 2) / parts - 1), y);
+        await finger.move(x + side * half * ((part * 2) / parts - 1), y);
         await pass(game, (slow * 1.15) / parts);
       }
       if (swing === 2) yield 'plays';
     }
-    await mouse.up();
+    await finger.up();
   },
 };
 
 /** Plays until the end. Whoever only wants to get through does nothing at the moments. */
 export async function* play(game: Game, played: Played): AsyncGenerator<Moment> {
-  yield* HANDS[played.spec.id](game, played);
+  yield* HANDS[played.spec.id](game, played, played.finger ?? game.page.mouse);
   // a small joy, then the game goes away
   while (await plays(game)) await pass(game, 0.3);
 }

@@ -10,11 +10,13 @@
  *                                            <page> is your page in docs/journal without .md, it is opened when it is missing
  *                                            add --now when the owner of the project says that the other one has stopped,
  *                                            --trailer "A: b" for a line at the end of the message, may be given several times
+ *   npm run tasks -- new "Dig the well"      a file for something new to do, with a number that nobody else has. Then write it.
+ *                                            --phase 2 --tier sonnet --size M --area app say what kind of work it is
  *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
  *   npm run tasks -- done T-012              finished
  *   npm run tasks -- stopped <page>          an account has stopped: all of its tasks are free again, with everything it wrote into them
  *   npm run tasks -- check                   validates every file (used by CI), and warns when two people change the same file
- * leave, done and stopped only change files. Save at once: others see it on GitHub or not at all.
+ * take and new write on GitHub by themselves. leave, done and stopped only change files: save at once, others see it on GitHub or not at all.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,6 +39,8 @@ const PHASES = ['1', '2', '3', '4', '5'];
 const FIELDS = ['id', 'title', 'phase', 'tier', 'size', 'area', 'status', 'needs', 'files', 'verify'];
 const SECTIONS = ['## Goal', '## Steps', '## Done when'];
 const STANDS = '## Where it stands';
+/** Stands in a task that has a number and no text yet. Nobody can begin it. */
+const UNWRITTEN = 'Somebody is writing this task right now.';
 
 /** The small subset of YAML that task files use: strings and one-line lists. */
 export function parse(file, text) {
@@ -81,7 +85,8 @@ export const waitsFor = (task, tasks, by) => {
   const isOpen = (needed) => needed?.status !== 'done' && !(by && needed?.status === 'taken' && needed.by === by);
   return (task.needs ?? []).filter((id) => isOpen(tasks.find((t) => t.id === id)));
 };
-export const free = (task, tasks) => task.status === 'open' && !waitsFor(task, tasks).length;
+export const free = (task, tasks) =>
+  task.status === 'open' && !waitsFor(task, tasks).length && !task.body.includes(UNWRITTEN);
 
 const plain = (file) => file.replace(/ \(new\)$/, '');
 /** Everybody adds a line to such a file, for example to the list of all screens. It belongs to nobody. */
@@ -119,11 +124,12 @@ export function clashes(task, tasks) {
     .map((t) => t.id);
 }
 
-/** Two people have the same file in their hands. That is no mistake and stops nobody, but both have to know it. */
+/** Two people have the same file in their hands, or a new task was forgotten. That stops nobody, but somebody has to know it. */
 export function warnings(tasks) {
   const unfinished = tasks.filter((t) => t.status !== 'done');
   const taken = unfinished.filter((t) => t.status === 'taken');
-  return taken.flatMap((one, i) =>
+  const unwritten = unfinished.filter((t) => t.body?.includes(UNWRITTEN));
+  const twice = taken.flatMap((one, i) =>
     taken.slice(i + 1).flatMap((other) => {
       const files = one.by === other.by ? [] : sharedFiles(one, other, unfinished);
       return files.length
@@ -131,6 +137,7 @@ export function warnings(tasks) {
         : [];
     }),
   );
+  return [...twice, ...unwritten.map((t) => `Careful: ${t.id} has a number and no text yet, so nobody can begin it`)];
 }
 
 /** What to do first: the tasks that the last one has named, in that order, then half-finished ones, then phase and number. */
@@ -184,17 +191,62 @@ export function taken(text, by, now = new Date()) {
   return mine.includes(STANDS) ? mine : `${mine.trimEnd()}\n\n${STANDS}\nJust started.\n`;
 }
 
+/** Somebody was quicker, or this is not the place for it. */
+class Refused extends Error {}
+
+const local = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
+const localNames = (path) => readdirSync(join(root, path));
+
 /**
- * Two accounts may have looked at the same list a minute ago. So the task is taken on GitHub first, in the newest version of its file, and then
- * this folder gets the same. Without a network it is only taken here. Returns why not, or whether everybody can see it.
+ * Two accounts may look at the same list in the same minute. So a word that only one of them can have is written on GitHub first, on top of the
+ * newest version, and then this folder gets the same. Without a network it is only written here. Returns whether everybody can see it.
+ *   why(read)           a reason against it, as things are at this moment
+ *   texts(read, names)  what is written: { path: text }
+ *   here(told)          what this folder gets when it cannot simply follow. `told` is what GitHub has got, if it has
  */
-async function take(task, by, { now, trailers }) {
+async function tell({ message, trailers, why = () => '', texts, here = (told) => told ?? texts(local, localNames) }) {
   const { branch } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).config;
   const git = gitIn(root);
-  const here = git('rev-parse', '--abbrev-ref', 'HEAD');
-  if (here !== branch) return { refused: `You are on "${here}". Everybody works on "${branch}": git switch ${branch}` };
+  const place = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (place !== branch)
+    throw new Refused(`You are on "${place}". Everybody works on "${branch}": git switch ${branch}`);
+  const ask = (read, names) => {
+    const reason = why(read);
+    if (reason) throw new Refused(reason);
+    return texts(read, names);
+  };
+  let told;
+  let isTold = false;
+  await alone(root, () => {
+    try {
+      const newest = claim(
+        root,
+        branch,
+        () => [message(), trailers.join('\n')].filter(Boolean),
+        (read, names) => {
+          told = ask(read, names);
+          return told;
+        },
+      );
+      isTold = true;
+      // with commits that nobody else has yet, the next save puts both together
+      const isBehind = git('rev-list', '--count', `${newest}..HEAD`) === '0';
+      if (isBehind && !catchUp(root, git('rev-parse', 'HEAD'), newest).length) return;
+    } catch (problem) {
+      if (problem instanceof Refused) throw problem;
+      if (!isTold) {
+        console.log(
+          `GitHub did not answer: perhaps somebody else has the same already. ${problem.stderr ?? problem.message}`,
+        );
+        ask(local, localNames);
+      }
+    }
+    for (const [path, text] of Object.entries(here(isTold ? told : undefined))) writeFileSync(join(root, path), text);
+  });
+  return isTold;
+}
 
-  const local = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
+async function take(task, by, { now, trailers }) {
   const file = `tasks/${task.file}`;
   const page = `docs/journal/${by}.md`;
   const isNew = local(page) === null;
@@ -202,40 +254,74 @@ async function take(task, by, { now, trailers }) {
   // somebody has said here that the other one has stopped, and GitHub does not know it yet
   const before = parse(task.file, fileAt(root, 'HEAD', file) ?? '');
   const isFreed = (there) => task.status === 'open' && before.status === 'taken' && before.by === there.by;
-  let refused = '';
-  const decide = (read) => {
-    const text = read(file) ?? local(file);
-    const there = parse(task.file, text);
-    if (isNew && read(page) !== null)
-      refused = `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
-    else if (there.status === 'done' && task.status !== 'done')
-      refused = `Somebody has just finished ${task.id}: git pull --no-rebase.`;
-    else refused = now || isFreed(there) ? '' : refusal(there, by);
-    if (refused) throw new Error(refused);
-    return { [file]: taken(text, by), ...(read(page) === null ? { [page]: firstPage } : {}) };
-  };
-
-  let isTold = false;
-  await alone(root, () => {
-    try {
-      const message = [`${task.id}: ${by} begins`, trailers.join('\n')].filter(Boolean);
-      const newest = claim(root, branch, message, decide);
-      isTold = true;
-      // with commits that nobody else has yet, the next save puts both together
-      const isBehind = git('rev-list', '--count', `${newest}..HEAD`) === '0';
-      if (isBehind && !catchUp(root, git('rev-parse', 'HEAD'), newest).length) return;
-    } catch (problem) {
-      if (refused) return;
-      if (!isTold)
-        console.log(
-          `GitHub did not answer: perhaps somebody else has this task already. ${problem.stderr ?? problem.message}`,
-        );
-    }
-    writeFileSync(join(root, file), taken(local(file), by));
-    if (local(page) === null) writeFileSync(join(root, page), firstPage);
+  const texts = (read) => ({
+    [file]: taken(read(file) ?? local(file), by),
+    ...(read(page) === null ? { [page]: firstPage } : {}),
   });
-  if (isNew && !refused) console.log(`${page} is your page now: write its first line.`);
-  return { refused, isTold };
+  const isTold = await tell({
+    message: () => `${task.id}: ${by} begins`,
+    trailers,
+    why: (read) => {
+      const there = parse(task.file, read(file) ?? local(file));
+      if (isNew && read(page) !== null)
+        return `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
+      if (there.status === 'done' && task.status !== 'done')
+        return `Somebody has just finished ${task.id}: git pull --no-rebase.`;
+      return now || isFreed(there) ? '' : refusal(there, by);
+    },
+    texts,
+    // what somebody has written into the task here is newer than what GitHub knows
+    here: () => texts(local),
+  });
+  if (isNew) console.log(`${page} is your page now: write its first line.`);
+  return isTold;
+}
+
+const newTask = (id, title, { phase = '2', tier = 'sonnet', size = 'M', area = 'app' }) => `---
+id: ${id}
+title: ${title}
+phase: ${phase}
+tier: ${tier}
+size: ${size}
+area: ${area}
+status: open
+needs: []
+files: []
+verify: npm run check
+parts: []
+---
+
+## Goal
+${UNWRITTEN}
+
+## Steps
+1. Concrete steps with file names.
+
+## Done when
+- [ ] Things that can be checked.
+`;
+
+/** A new file with a number that nobody else has, also when two accounts ask in the same second. */
+async function create(title, values, trailers) {
+  const words =
+    title
+      .normalize('NFKD')
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? [];
+  const mine = readdirSync(folder);
+  let id = '';
+  let file = '';
+  const isTold = await tell({
+    message: () => `${id}: ${title}`,
+    trailers,
+    texts: (_, names) => {
+      const used = [...names('tasks'), ...mine].map((name) => Number(/^T-(\d+)/.exec(name)?.[1] ?? 0));
+      id = `T-${String(Math.max(...used) + 1).padStart(3, '0')}`;
+      file = `tasks/${[id, ...words.slice(0, 9)].join('-')}.md`;
+      return { [file]: newTask(id, title, values) };
+    },
+  });
+  return { id, file, isTold };
 }
 
 export function problems(tasks, exists = (path) => existsSync(join(root, path))) {
@@ -329,8 +415,20 @@ async function main(args) {
     console.error(message);
     process.exit(1);
   };
+  const trailers = args.filter((_, i) => args[i - 1] === '--trailer');
   const [command, id] = args;
 
+  if (command === 'new') {
+    if (!id || id.startsWith('-'))
+      fail('What is there to do? A short sentence with a verb: npm run tasks -- new "Dig the well"');
+    const values = Object.fromEntries(
+      ['phase', 'tier', 'size', 'area'].flatMap((name) => (option(`--${name}`) ? [[name, option(`--${name}`)]] : [])),
+    );
+    const wrong = problems([parse('T-000-new.md', newTask('T-000', id, values))]);
+    if (wrong.length) fail(wrong.join('\n'));
+    const made = await create(id, values, trailers);
+    return console.log(`${made.id} is yours to write: ${made.file}${made.isTold ? '' : '\nThen: npm run save'}`);
+  }
   if (command === 'check') {
     for (const warning of warnings(tasks)) console.log(warning);
     const found = [...problems(tasks), ...gaps(tasks)];
@@ -363,9 +461,7 @@ async function main(args) {
       if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
       const waits = waitsFor(task, tasks, by);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
-      const trailers = args.filter((_, i) => args[i - 1] === '--trailer');
-      const { refused, isTold } = await take(task, by, { now: args.includes('--now'), trailers });
-      if (refused) fail(refused);
+      const isTold = await take(task, by, { now: args.includes('--now'), trailers });
       const newest = readTasks();
       const others = clashes(
         newest.find((t) => t.id === id),
@@ -415,4 +511,9 @@ async function main(args) {
   console.log(`\n${tasks.length - done} open, ${done} done. Details: npm run tasks -- show <id>`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  await main(process.argv.slice(2)).catch((problem) => {
+    if (!(problem instanceof Refused)) throw problem;
+    console.error(problem.message);
+    process.exitCode = 1;
+  });

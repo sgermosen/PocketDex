@@ -5,7 +5,7 @@ import { useStore } from 'zustand';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { services } from '../services/index.ts';
 import { realTimers } from '../services/shared/timing.ts';
-import { watchForeground } from '../state/foreground.ts';
+import { watchForeground, whenInFront } from '../state/foreground.ts';
 import { useDevice, useWorld } from '../state/index.ts';
 import { dismissGrownUpQuestions, dismissQuestion } from '../ui/surfaces/Dialog.tsx';
 import { FirstMoments } from '../ui/surfaces/FirstMoments.tsx';
@@ -117,7 +117,11 @@ export function useInvitations(): void {
     void Linking.getInitialURL()
       .then((url) => startedWith(url, services.local, services.clock.now()))
       .then(open);
-    const listener = Linking.addEventListener('url', ({ url }) => void open(codeFromLink(url)));
+    // whoever was away for a minute finds the rooms of the grown-ups closed. An invitation that comes in before that would be closed with them
+    const listener = Linking.addEventListener(
+      'url',
+      ({ url }) => void whenInFront().then(() => open(codeFromLink(url))),
+    );
     return () => {
       on = false;
       listener.remove();

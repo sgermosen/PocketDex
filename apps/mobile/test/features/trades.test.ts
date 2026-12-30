@@ -4,7 +4,8 @@ import { BALANCE, DEFAULT_AVATAR, newPlayer, offeredCreature } from '@game/core'
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
-import { cardsOf, isStranger } from '../../src/features/trades/questions.ts';
+import type { Answers } from '../../src/features/trades/questions.ts';
+import { cardsOf, isStranger, withNew } from '../../src/features/trades/questions.ts';
 import { refusal } from '../../src/features/trades/refusal.ts';
 import { hopAt, LOWEST, tableIn } from '../../src/features/trades/table.ts';
 import {
@@ -307,21 +308,36 @@ describe('the questions for a grown-up', () => {
     ...(other ? { other: { playerId: other, nickname: other, avatar: DEFAULT_AVATAR } } : {}),
   });
 
+  const [first, second, third] = [question('a', 1), question('b', 2), question('c', 3)];
+  const seen = [third, first, second];
+  const shown = (open: ApprovalInfo[], answers: Answers = {}) =>
+    cardsOf(seen, open, answers).map(({ question: { id }, said }) => [id, said]);
+
   it('come oldest first, and one that was answered stays in its place', () => {
-    const [first, second, third] = [question('a', 1), question('b', 2), question('c', 3)];
-    expect(cardsOf([third, first, second], []).map(({ question: { id } }) => id)).toEqual(['a', 'b', 'c']);
+    expect(shown(seen)).toEqual([
+      ['a', null],
+      ['b', null],
+      ['c', null],
+    ]);
     // the server has not heard of the answer yet, or has forgotten the question already: it is the same page
-    for (const open of [
-      [third, first, second],
-      [third, first],
-    ]) {
-      const cards = cardsOf(open, [{ question: second, said: 'no' }]);
-      expect(cards.map(({ question: { id }, said }) => [id, said])).toEqual([
-        ['a', undefined],
+    for (const open of [seen, [third, first]])
+      expect(shown(open, { b: 'no' })).toEqual([
+        ['a', null],
         ['b', 'no'],
-        ['c', undefined],
+        ['c', null],
       ]);
-    }
+  });
+
+  it('stay there with a word when somebody else was quicker, but not while the own answer is on its way', () => {
+    expect(shown([third, first])[1]).toEqual(['b', 'gone']);
+    expect(shown([third, first], { b: 'sending' })[1]).toEqual(['b', null]);
+  });
+
+  it('are remembered as long as the page is open, and none of them twice', () => {
+    expect(withNew([first], [first, third])).toEqual([first, third]);
+    expect(withNew([], [second])).toEqual([second]);
+    const known = [first, second];
+    expect(withNew(known, [second]), 'nothing new: the same list, so that nothing is drawn again').toBe(known);
   });
 
   it('warn about everybody who does not sit at the own table', () => {

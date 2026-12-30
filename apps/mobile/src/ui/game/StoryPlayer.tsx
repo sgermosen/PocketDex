@@ -79,14 +79,16 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   }, [text, speaker, language]);
 
   // a new bubble starts the voice; a changed setting does not start it again
-  const latest = useRef({ onBeat, read, readAloud, line });
-  latest.current = { onBeat, read, readAloud, line };
+  const latest = useRef({ onBeat, read, readAloud, line, calm });
+  latest.current = { onBeat, read, readAloud, line, calm };
   useEffect(() => {
     setLetters(0);
     latest.current.onBeat?.(index);
     if (latest.current.readAloud) latest.current.read();
-    // Android reads new words in a live region by itself. An iPhone does not, and the finger stays on the arrow
-    else if (index > 0 && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(latest.current.line);
+    // a finger that finds its way by listening stays on the arrow. Android reads what is being written by itself, but calm words are
+    // there at once, and an iPhone never does it
+    else if (index > 0 && (latest.current.calm || Platform.OS === 'ios'))
+      AccessibilityInfo.announceForAccessibility(latest.current.line);
   }, [index]);
   useEffect(
     () => () => {

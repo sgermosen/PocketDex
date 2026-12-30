@@ -257,25 +257,47 @@ test('the rooms close without a question when nobody is inside', async ({ game }
   expect(await game.do((g) => g.question())).toBeNull();
 });
 
+const invite = (game: Game): Promise<void> => game.do((g) => g.link('mirabrilla://join?code=7KQ2M9XW'));
+
 test('an invitation is heard at any time: a new phone stands in the welcome when its camera reads the code', async ({
   game,
 }) => {
-  const invited = (): Promise<void> => game.do((g) => g.link('mirabrilla://join?code=7KQ2M9XW'));
   await game.open({ as: 'new' });
   await game.at('welcome');
   // anybody can send a link: a grown-up is asked first, and "no" is the end of it
-  await invited();
+  await invite(game);
   await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
   await game.page.getByTestId('grown-up-cancel').click();
   await expect(game.page.getByTestId('grown-up-question')).toHaveCount(0);
   await game.settled();
   expect((await game.state()).screen).toBe('welcome');
 
-  await invited();
+  await invite(game);
   await answerAsGrownUp(game);
   await game.at('joinFamily');
   await game.do((g) => g.nav.back());
   await game.at('welcome');
   await game.settled();
   await expect(game.page.getByTestId('screen-joinFamily'), 'touched twice, opened once').toHaveCount(0);
+});
+
+test('an invitation fetches the app back to the front, and is not closed together with the rooms that were left open', async ({
+  game,
+}) => {
+  const appIs = (state: 'hidden' | 'visible'): Promise<void> =>
+    game.page.evaluate((now) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: now });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await game.open({ age: 'kid' });
+  // a grown-up was inside and has taken the camera of the phone. It needs longer than the minute in which the rooms stay open
+  await game.do((g) => g.parent(true));
+  await appIs('hidden');
+  await game.do((g) => g.passTime(2 * 60_000));
+  // a phone tells about the link first, and then that the app is in front
+  await invite(game);
+  await appIs('visible');
+  await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
+  await answerAsGrownUp(game);
+  await game.at('joinFamily');
 });

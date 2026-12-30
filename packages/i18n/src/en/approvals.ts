@@ -18,6 +18,6 @@ export const approvals = {
   answered: 'Somebody has already answered.',
 
   nobody: 'No question is waiting.',
-  nobodyText: 'When a child asks for something, it is here.',
+  nobodyText: 'When a child asks for something, it\u00a0is\u00a0here.',
   onPhone: 'This works on the phone of a grown-up.',
 } as const;

@@ -12,3 +12,15 @@ export function watchForeground(listener: (inFront: boolean) => void): Unsubscri
   });
   return () => watching.remove();
 }
+
+/** Once the app is in front and everybody who watches has heard of it. A phone tells the app about a link a moment before that. */
+export function whenInFront(): Promise<void> {
+  if (AppState.currentState !== 'background') return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = watchForeground((inFront) => {
+      if (!inFront) return;
+      stop();
+      resolve();
+    });
+  });
+}

@@ -1,6 +1,6 @@
 /**
- * Writes a word on the shared branch at once: "this task is mine". Alone, without anything else that is open in this folder. Of two pushes that
- * begin at the same commit git takes only one, and the other one looks again: so two accounts can never have the same task.
+ * Writes a word on the shared branch at once: "this task is mine", "this number is used". Alone, without anything else that is open in this
+ * folder. Of two pushes that begin at the same commit git takes only one, and the other one looks again: so two accounts never get the same.
  */
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -37,20 +37,20 @@ function commitOn(root, parent, files, message) {
 }
 
 /**
- * decide(read) looks at the branch as it is now and returns the new texts: { 'tasks/T-001-dig.md': '…' }. It is asked again whenever somebody
- * else was quicker with anything, and throws when there is nothing to be had any more. Returns the commit that is on GitHub now.
+ * decide(read, names) looks at the branch as it is now, at the text of a file and at the names in a folder, and returns the new texts:
+ * { 'tasks/T-001-dig.md': '…' }. It is asked again whenever somebody else was quicker with anything, and throws when there is nothing to be had
+ * any more. `message` is asked after that. Returns the commit that is on GitHub now.
  */
 export function claim(root, branch, message, decide) {
   const git = gitIn(root, {}, 30_000);
   for (let i = 0; i < TRIES; i++) {
     git('fetch', '--quiet', 'origin', branch);
     const there = git('rev-parse', `origin/${branch}`);
-    const commit = commitOn(
-      root,
-      there,
-      decide((path) => fileAt(root, there, path)),
-      message,
+    const files = decide(
+      (path) => fileAt(root, there, path),
+      (folder) => git('ls-tree', '--name-only', `${there}:${folder}`).split('\n'),
     );
+    const commit = commitOn(root, there, files, message());
     try {
       git('push', '--quiet', 'origin', `${commit}:refs/heads/${branch}`);
       return commit;

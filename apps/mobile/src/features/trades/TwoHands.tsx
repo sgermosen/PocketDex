@@ -186,7 +186,7 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
         </View>
       </View>
       {offer ? (
-        <Animated.View style={[styles.free, place, standing]} aria-hidden>
+        <Animated.View style={[styles.free, styles.above, place, standing]} aria-hidden>
           <Arriving key={offer.uid}>
             <Somebody offer={offer} size={table.sticker} />
           </Arriving>
@@ -253,6 +253,8 @@ const styles = StyleSheet.create({
     backgroundColor: mix(FELT, colours.paperLight, 0.78),
   },
   free: { position: 'absolute' },
+  // whoever hops over passes in front of both hands and stands on the other one
+  above: { zIndex: 1 },
   mirror: { transform: [{ scaleX: -1 }] },
   beside: { alignItems: 'center', justifyContent: 'center', gap: SPACE.tiny, paddingHorizontal: SPACE.small },
   low: { flexDirection: 'row', gap: SPACE.small },

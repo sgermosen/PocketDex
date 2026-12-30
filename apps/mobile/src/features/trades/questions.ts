@@ -1,22 +1,37 @@
 /** Questions that wait for a grown-up. Nothing here knows React. */
 import type { ApprovalInfo, FamilyInfo } from '@game/core';
 
-/** gone = the other grown-up was quicker. */
+/** gone = it was answered on another phone, or the child has taken it back. */
 export type Said = 'yes' | 'no' | 'gone';
-export interface Answered {
+/** sending = the answer is on its way. */
+export type Answers = Readonly<Record<string, Said | 'sending'>>;
+export interface QuestionCard {
   question: ApprovalInfo;
-  said: Said;
+  /** null = it can be answered. */
+  said: Said | null;
 }
 
-/** Oldest first. One that was answered here keeps its place until the page is left, so that no other card slides under a finger. */
+/** Everything that was on the page since it was opened. */
+export function withNew(seen: readonly ApprovalInfo[], open: readonly ApprovalInfo[]): readonly ApprovalInfo[] {
+  const known = new Set(seen.map(({ id }) => id));
+  const more = open.filter(({ id }) => !known.has(id));
+  return more.length ? [...seen, ...more] : seen;
+}
+
+/** Oldest first. None of them leaves its place while the page is open, so no other card slides under a finger that is on its way. */
 export function cardsOf(
+  seen: readonly ApprovalInfo[],
   open: readonly ApprovalInfo[],
-  answered: readonly Answered[],
-): (Partial<Answered> & Pick<Answered, 'question'>)[] {
-  const done = new Set(answered.map(({ question }) => question.id));
-  return [...open.filter(({ id }) => !done.has(id)).map((question) => ({ question })), ...answered].sort(
-    (a, b) => a.question.createdAt - b.question.createdAt,
-  );
+  answers: Answers,
+): QuestionCard[] {
+  const waiting = new Set(open.map(({ id }) => id));
+  return [...seen]
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .map((question) => {
+      const answer = answers[question.id];
+      if (answer === 'sending') return { question, said: null };
+      return { question, said: answer ?? (waiting.has(question.id) ? null : 'gone') };
+    });
 }
 
 /** Somebody from the own table is known. Everybody else has to be known by the grown-up. */

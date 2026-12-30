@@ -18,7 +18,7 @@ import { services } from '../../services/index.ts';
 import { Drawn, glide, SPRING, useText, useTheme } from '../../ui/index.ts';
 import { DARK_LANTERNS, LANTERNS, LIT_LANTERNS } from '../drawings/lanterns.ts';
 import type { Row, RowInput } from '../models/row.ts';
-import { hint, shown } from '../models/row.ts';
+import { hint, repeated, shown } from '../models/row.ts';
 import type { ToysProps } from '../Play.tsx';
 import { Again } from '../parts/Again.tsx';
 import { useAmbient } from '../parts/ambient.ts';
@@ -148,7 +148,7 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
   const mood = useStore(store, ({ game }) => {
     if (shown(game)?.choice === index) return 'shown';
     if (hint(game) === index) return 'wanted';
-    if (!game.order.slice(0, game.at).includes(index)) return 'dark';
+    if (!repeated(game, index)) return 'dark';
     // what is lit already steps back while the others are shown
     return game.showing === null ? 'lit' : 'dim';
   });
@@ -172,9 +172,13 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
   }, [mood, calm, light, large]);
   useEffect(() => {
     if (!wrong) return;
-    const flame = (to: number) => withTiming(to, { duration: 80 });
-    light.value = withSequence(flame(0.6), flame(0.1), flame(0.4), flame(0.05), flame(0.25), flame(0));
-  }, [wrong, light]);
+    const flame = (to: number, duration = 80) => withTiming(to, { duration });
+    // one that is lit already goes on shining afterwards
+    const after = repeated(store.getState().game, index) ? 1 : 0;
+    light.value = calm
+      ? withSequence(flame(0.4, 260), flame(after, 420))
+      : withSequence(flame(0.6), flame(0.1), flame(0.4), flame(0.05), flame(0.25), flame(after));
+  }, [wrong, calm, store, index, light]);
   // now it is the child's turn: all of them wave for a moment
   useEffect(() => {
     if (showing || calm) return;

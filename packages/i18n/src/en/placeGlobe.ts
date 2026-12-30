@@ -4,7 +4,7 @@ export const placeGlobe = {
 
   first: {
     title: 'A globe over your streets',
-    text: 'The streets outside become the streets in the game. At the edge of the glass it ends.',
+    text: 'The streets inside the glass become the streets in the game.',
     promise: 'The place stays on this phone. We never get to know it.',
     here: 'Here, where we are',
     town: 'Find our town',

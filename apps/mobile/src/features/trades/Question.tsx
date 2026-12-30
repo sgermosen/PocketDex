@@ -1,7 +1,7 @@
 import type { ApprovalInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -25,12 +25,15 @@ import { isStranger } from './questions.ts';
 
 export interface QuestionProps {
   question: ApprovalInfo;
-  onSaid(said: Said): void;
+  /** null = the answer did not arrive, and everything is as before. */
+  onSaid(said: Said | 'sending' | null): void;
 }
 
 /** Everything that a grown-up needs for one answer: who asks, what for, and with whom. Both answers weigh the same. */
 export function Question({ question, onSaid }: QuestionProps) {
   const t = useText();
+  const { width } = useWindowDimensions();
+  const large = width > 700;
   const family = useSession((s) => s.family);
   const { id, kind, kid, other, trade } = question;
   const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
@@ -46,6 +49,7 @@ export function Question({ question, onSaid }: QuestionProps) {
   async function answer(yes: boolean): Promise<void> {
     setDoing(yes ? 'yes' : 'no');
     setNote(null);
+    onSaid('sending');
     try {
       await services.net.call('POST /v1/approvals/:id', { params: { id }, body: { approve: yes } });
       feel.success();
@@ -54,6 +58,7 @@ export function Question({ question, onSaid }: QuestionProps) {
       setDoing(null);
       const problem = error instanceof NetError ? error.code : '';
       if (problem === 'notFound' || problem === 'conflict') return onSaid('gone');
+      onSaid(null);
       feel.softNo();
       if (problem === 'emailUnverified') return letter(error);
       setNote(problemText(t, error));
@@ -74,11 +79,11 @@ export function Question({ question, onSaid }: QuestionProps) {
   return (
     <Card style={styles.card} testID={`question-${id}`}>
       <View style={styles.faces} aria-hidden>
-        <KeeperMedallion avatar={child} size={76} label="" />
+        <KeeperMedallion avatar={child} size={large ? 108 : 76} label="" />
         {other ? (
           <>
-            <Icon name={kind === 'trade' ? 'trade' : 'hand-in-hand'} size={44} />
-            <KeeperMedallion avatar={other.avatar} size={76} label="" />
+            <Icon name={kind === 'trade' ? 'trade' : 'hand-in-hand'} size={large ? 60 : 44} />
+            <KeeperMedallion avatar={other.avatar} size={large ? 108 : 76} label="" />
           </>
         ) : null}
       </View>
@@ -92,6 +97,7 @@ export function Question({ question, onSaid }: QuestionProps) {
       )}
       {trade && other ? (
         <Moves
+          size={large ? 100 : width < 360 ? 60 : 72}
           moves={[
             { offer: trade.give, to: other.avatar, text: t('approvals.moves', { name: names.other }) },
             { offer: trade.get, to: child, text: t('approvals.moves', { name: names.kid }) },

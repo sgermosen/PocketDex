@@ -41,6 +41,9 @@ export function shown({ showing, at, order, each }: Row): { place: number; choic
 export const hint = ({ showing, at, order, clean, waits }: Row): number | null =>
   showing === null && at < order.length && (!clean || waits >= ROW.help) ? order[at]! : null;
 
+/** Somebody has repeated it already. What was right stays right, whatever is touched afterwards. */
+export const repeated = ({ order, at }: Row, choice: number): boolean => order.slice(0, at).includes(choice);
+
 const rowModel = (begin: (spec: MiniGameSpec, rng: Rng, big: boolean) => Row): Model<Row, RowInput> => ({
   beginsAtOnce: () => true,
   begin,

@@ -4,7 +4,7 @@ import { MINI_GAMES, miniGameFor, Rng } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { bigBreaths } from '../../src/games/models/big-breaths.ts';
 import { lullaby } from '../../src/games/models/lullaby.ts';
-import { copycat, hint, nightLights, shown } from '../../src/games/models/row.ts';
+import { copycat, hint, nightLights, repeated, shown } from '../../src/games/models/row.ts';
 import type { StatueInput } from '../../src/games/models/statue.ts';
 import { statue } from '../../src/games/models/statue.ts';
 import { tickleBubbles } from '../../src/games/models/tickle-bubbles.ts';
@@ -150,6 +150,14 @@ describe('night lights and copycat', () => {
     });
     expect(nightLights.score(end)).toBe(0.75);
     expect(nightLights.share(end)).toBe(1);
+  });
+  it('a lantern that was right stays lit when somebody touches it once more', () => {
+    let state = { ...nightLights.begin(spec('scared'), rng(), false), showing: null };
+    const [first, ...others] = state.order;
+    for (let i = 0; i < 2; i++) state = { ...nightLights.touch(state, { choose: first! }), showing: null };
+    expect(state.last?.right).toBe(false);
+    expect(repeated(state, first!)).toBe(true);
+    expect(others.some((one) => repeated(state, one))).toBe(false);
   });
   it('helps whoever waits, so everybody can finish it', () => {
     const end = playOn(copycat, copycat.begin(spec('curious'), rng(), false), (state) => {
