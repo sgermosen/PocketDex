@@ -107,11 +107,28 @@ interface SnowGlobeProps {
   room: ReactNode;
   /** What stands under the glass. */
   children: ReactNode;
+  /** false = it stands on a real one. */
+  table?: boolean;
+  /** Seen from every distance, not only from far above the streets. */
+  always?: boolean;
 }
 /** The whole snow globe on its table. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, passed, room, children }: SnowGlobeProps) {
+export function SnowGlobe({
+  radiusM,
+  accent,
+  look,
+  air,
+  globe,
+  onTouch,
+  passed,
+  room,
+  children,
+  table = true,
+  always = false,
+}: SnowGlobeProps) {
   const glass = glassOf(radiusM);
-  const far = useFar();
+  const away = useFar();
+  const far = always || away;
   useEffect(() => materialInUse('glass'), []);
   const { inside } = look;
   return (
@@ -128,11 +145,13 @@ export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, passed, 
         />
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>
-        <Made
-          name={`globe-table-${accent.slice(1)}`}
-          build={() => writeGlb(globeTable('#8a5a44', accent).document('table'))}
-          shadow={false}
-        />
+        {table ? (
+          <Made
+            name={`globe-table-${accent.slice(1)}`}
+            build={() => writeGlb(globeTable('#8a5a44', accent).document('table'))}
+            shadow={false}
+          />
+        ) : null}
         {room}
         <Shaken
           glass={glass}

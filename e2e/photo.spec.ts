@@ -115,8 +115,8 @@ test('one, two, three friends and the keeper, and a fourth takes the place of th
   await open(game, THREE.slice(0, 1));
   await game.picture('one', { also: ['small', 'tablet'] });
   // the last one cannot be sent away
-  await game.tap('Snoozle');
-  await expect(checked(game, 'Snoozle')).toHaveAttribute('aria-checked', 'true');
+  await game.tap('Dozibel');
+  await expect(checked(game, 'Dozibel')).toHaveAttribute('aria-checked', 'true');
   await game.do((g) => g.nav.back());
 
   await open(game, [...THREE, { speciesId: 'hellolo', prismatic: true }]);
@@ -124,7 +124,7 @@ test('one, two, three friends and the keeper, and a fourth takes the place of th
   const fourth = game.page.getByRole('checkbox').last();
   await fourth.click();
   await expect(fourth).toHaveAttribute('aria-checked', 'true');
-  await expect(checked(game, 'Snoozle')).toHaveAttribute('aria-checked', 'false');
+  await expect(checked(game, 'Dozibel')).toHaveAttribute('aria-checked', 'false');
   await game.tap(/^Me$/);
   await game.picture('three-and-me');
   // one goes, two are left
@@ -517,7 +517,7 @@ test('for the ear: everything has a name, in the order in which it is needed', a
       .filter((one) => !one.closest('[aria-hidden=true]') && !one.closest('[data-testid^=harness]') && one.offsetParent)
       .map((one) => one.getAttribute('aria-label') ?? one.textContent ?? ''),
   );
-  const order = ['Snoozle. Another pose', 'Heart, top left', 'Friends', 'Heart', 'Take the picture', 'Another pose'];
+  const order = ['Dozibel. Another pose', 'Heart, top left', 'Friends', 'Heart', 'Take the picture', 'Another pose'];
   const places = order.map((name) => names.indexOf(name));
   expect(places.every((place) => place >= 0)).toBe(true);
   expect(places).toEqual([...places].sort((a, b) => a - b));

@@ -51,7 +51,7 @@ test('all 49 things have their pocket, and every one says what it is', async ({ 
   test.setTimeout(240_000);
   await game.open({ age: 'kid', at: MAY });
   await makeFriends(game, ['snoozle', 'plumpo', 'fortling']);
-  await quiet(game, ['Snoozle', 'Plumpo', 'Fortling']);
+  await quiet(game, ['Dozibel', 'Plumpo', 'Fortling']);
   await fill(game, EVERYTHING);
   await open(game);
   // the first one that helps right now lies in the hand
@@ -94,7 +94,7 @@ test('every picture sentence, on the smallest phone', async ({ game }) => {
   const treat = species.find(({ id }) => id === 'snoozle')!.treat;
   const needs = species.find(({ glowUp }) => glowUp?.item)!;
   await makeFriends(game, ['snoozle', needs.id]);
-  await quiet(game, ['Snoozle', needs.name]);
+  await quiet(game, ['Dozibel', needs.name]);
   await fill(game, EVERYTHING);
   await game.do((g) =>
     g.stores.game.setState(({ player: before }) => ({
@@ -233,7 +233,7 @@ test('somebody from before is a friend, and six of a day are plenty for the sofa
 test('a key opens a gate after a question, and stays inside when there is none', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle']);
-  await quiet(game, ['Fortling', 'Plumpo', 'Snoozle']);
+  await quiet(game, ['Fortling', 'Plumpo', 'Dozibel']);
   const { stages } = content.realms[0]!;
   const gate = stages.find(({ goals }) => goals.some(({ kind }) => kind === 'walk') && goals.length > 1)!;
   await goToStage(game, gate.id);
@@ -281,7 +281,7 @@ test('treats, seeds and keepsakes lead to the place where they are good for some
   const needs = content.species.find(({ glowUp }) => glowUp?.item)!;
   const { treat } = content.speciesById.get('snoozle')!;
   const [snoozle, other] = await makeFriends(game, ['snoozle', needs.id]);
-  await quiet(game, ['Snoozle', needs.name]);
+  await quiet(game, ['Dozibel', needs.name]);
   await game.do((g, uid) => g.run({ type: 'creature.rename', uid, nickname: 'Little Bear' }), snoozle!);
   const inside = { [treat]: 2, 'seed-small': 1, [needs.glowUp!.item!]: 1 };
   await fill(game, inside);
@@ -291,7 +291,7 @@ test('treats, seeds and keepsakes lead to the place where they are good for some
   await game.picture('feed', { also: ['small', 'tablet'] });
   await button(game).click();
   await game.at('creature');
-  await expect(front()).toContainText(/Snoozle|Little Bear/);
+  await expect(front()).toContainText(/Dozibel|Little Bear/);
   // the page of the friend lies on top: the bag is still open below it
   await game.do((g) => g.nav.back());
   await game.at('bag');

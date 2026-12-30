@@ -171,6 +171,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ five more minutes (first friend)
     snoozle: {
+      // despertar + tarde
+      name: 'Despertarde',
       moment: 'Nació un lunes a las 7:02, entre el primer despertador y "cinco minutitos más".',
       mischief: 'Manda a dormir a los despertadores. Hasta a los de la casa de al lado.',
       gift: 'Tararea bajito hasta que la mañana se pone suavecita.',

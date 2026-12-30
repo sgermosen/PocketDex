@@ -339,7 +339,7 @@ test('a place that is not safe, without a network, on the smallest phone with la
     await game.tap(/¿Hay aquí un lugar que no es seguro/);
     await expect(friend).toBeVisible({ timeout: 2_000 });
   }).toPass();
-  await expect(friend).toHaveAccessibleName(/^Snoozle\. a unos/);
+  await expect(friend).toHaveAccessibleName(/^Despertarde\. a unos/);
   await game.settled();
   await largeLetters(game);
   await game.settled(300);

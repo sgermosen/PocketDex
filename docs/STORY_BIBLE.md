@@ -74,7 +74,7 @@ Each species needs these fields (`packages/core/src/content-types.ts`):
 
 | Field | Rule | Good | Bad |
 |---|---|---|---|
-| `name` | Invented, 2-3 syllables if possible, says what it is, works in English, readable in Spanish. No `-mon`, no `-ping`, no name of an existing character | Sockrates, Snoozle, Fortling, Cocoamoo | Sockmon, Fluffy, Dragonix |
+| `name` | Invented, 2-3 syllables if possible, says what it is, works in English, readable in Spanish. No `-mon`, no `-ping`, no name of an existing character | Sockrates, Dozibel, Fortling, Cocoamoo | Sockmon, Fluffy, Dragonix |
 | `moment` | One sentence, at most 130 characters. The exact family moment it was born from | "Born the morning one sock of the pair decided to see the world." | "It is a sock creature." |
 | `mischief` | One sentence, at most 110 characters, present tense. What it does while misted. Harmless and funny | "Hides one sock of every pair and pretends to be surprised." | "Attacks people's feet." |
 | `gift` | One sentence, at most 110 characters. What it does once it remembers | "Warms your left foot, then your right foot, then asks to swap." | "Gives +10 defence." |

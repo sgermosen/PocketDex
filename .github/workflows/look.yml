@@ -22,7 +22,8 @@ jobs:
   web:
     name: Look web
     if: contains(join(github.event.commits.*.message), 'Look web-')
-    runs-on: ubuntu-latest
+    # free for public repositories like the others, as quick, and hardly anybody stands in this queue
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

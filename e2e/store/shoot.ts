@@ -7,7 +7,7 @@ import type { Game } from '../support/game.ts';
 import { expect, test } from '../support/game.ts';
 import { root } from '../support/ports.mjs';
 import type { Colour, Shape, ShapeName } from './frame.ts';
-import { bandOf, css, inTwo, LINE, letterSize, partsOf, SHAPES } from './frame.ts';
+import { bandOf, CORNER, css, inTwo, LINE, letterSize, partsOf, SHAPES } from './frame.ts';
 
 export type Language = 'en' | 'es';
 const LANGUAGES: readonly Language[] = ['en', 'es'];
@@ -43,13 +43,15 @@ async function frame(
   { line, shape, fingers = [], alien = false }: { line: string; shape: Shape; fingers?: Finger[]; alien?: boolean },
 ): Promise<Buffer> {
   const { band, app } = partsOf(shape);
+  const corner = Math.round(Math.min(shape.width, 600) * CORNER);
   await page.setViewportSize({ width: shape.width, height: shape.height });
   await page.setContent(`<style>
     @font-face { font-family: Baloo; src: url(data:font/ttf;base64,${FONT}) }
     * { box-sizing: border-box; margin: 0 }
     body { width: ${shape.width}px; height: ${shape.height}px; overflow: hidden; font-family: Baloo }
     #line { height: ${band}px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; white-space: nowrap; line-height: ${LINE} }
-    #app { position: relative; height: ${app.height}px; overflow: hidden }
+    #app { position: relative; height: ${app.height}px; overflow: hidden; border-radius: ${corner}px ${corner}px 0 0;
+      box-shadow: 0 -${corner / 6}px ${corner}px rgb(23 26 58 / .28) }
     #app img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: ${alien ? 'contain' : 'fill'} }
     #app img.behind { object-fit: cover; filter: blur(30px) brightness(.8); transform: scale(1.2) }
     .finger { position: absolute; translate: -50% -50%; border-radius: 50%;
@@ -81,16 +83,20 @@ async function frame(
   }, words);
   const { above, below, ink } = bandOf(edge as unknown as Colour);
   await page.evaluate(
-    ({ words, size, ground, ink }) => {
+    ({ words, size, ground, ink, paper }) => {
       const line = document.querySelector<HTMLElement>('#line')!;
-      line.style.cssText += `;font-size:${size}px;color:${ink};background:${ground}`;
+      line.style.cssText += `;font-size:${size}px;color:${ink}`;
+      document.body.style.background = ground;
+      // paper goes on without an edge
+      if (paper) document.querySelector<HTMLElement>('#app')!.style.cssText += ';box-shadow:none;border-radius:0';
       line.replaceChildren(...words.map((one) => Object.assign(document.createElement('div'), { textContent: one })));
     },
     {
       words,
       size: letterSize(shape, words.length, widest),
-      ground: `linear-gradient(${css(above)}, ${css(below)})`,
+      ground: `linear-gradient(${css(above)}, ${css(below)} ${partsOf(shape).band}px)`,
       ink: css(ink),
+      paper: ink[0] < 128,
     },
   );
   return page.screenshot({ scale: 'device' });

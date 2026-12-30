@@ -233,7 +233,7 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await expect(game.text('Thank you')).toBeInViewport();
   await turnCard(game, 'Back');
   await turnCard(game, 'Back');
-  await expect(game.text(/Snoozle heard every word/)).toBeInViewport();
+  await expect(game.text(/Dozibel heard every word/)).toBeInViewport();
   await turnCard(game, 'Back');
   await turnCard(game, 'Back');
   await expect(game.text('Our steps')).toBeInViewport();

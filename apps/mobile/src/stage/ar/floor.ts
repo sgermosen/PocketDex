@@ -126,6 +126,28 @@ export function spotFor(planes: Iterable<Plane>, eye: Eye, { near, far, wish, sp
   return best?.spot ?? null;
 }
 
+/** A table begins this far above the lowest surface that the phone knows. */
+const TABLE_M = 0.3;
+/** Its foot is wider than its glass. On a small table it may look over the edge by the width of a finger. */
+const GLOBE_SPACE: readonly number[] = [0.48, 0.4];
+export interface TableSpot {
+  spot: Spot;
+  /** false = the carpet, or a table that the phone cannot tell from it yet. */
+  raised: boolean;
+}
+/** Where the globe of the family can stand: on a table if there is one, but the carpet is fine as well. */
+export function tableFor(planes: Iterable<Plane>, eye: Eye): TableSpot | null {
+  const all = [...planes];
+  const lowest = Math.min(...all.map(({ middle }) => middle[1]));
+  const raised = all.filter(({ middle }) => middle[1] - lowest >= TABLE_M);
+  for (const some of [raised, all])
+    for (const space of GLOBE_SPACE) {
+      const spot = spotFor(some, eye, { near: 0.5, far: 2, wish: 0.9, space });
+      if (spot) return { spot, raised: some === raised };
+    }
+  return null;
+}
+
 /** A point of the room, seen from the place: how far to its right and towards the phone. */
 export function fromPlace({ position, yaw }: Spot, [x, , z]: V3): { x: number; z: number } {
   const a = (yaw * Math.PI) / 180;

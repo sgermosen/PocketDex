@@ -269,7 +269,7 @@ describe('the beats', () => {
     expect(hug[1]!.ear).toMatchObject({ ear: 'courage', species: 'snoozle' });
     const t = createTranslator('en');
     expect(heardOf(beats[2]!.ear!, t, [], content)).toBe('Hug the wind. This wind goes right to the heart.');
-    expect(heardOf(hug[1]!.ear!, t, [], content)).toMatch(/^Snoozle: \d+% courage$/);
+    expect(heardOf(hug[1]!.ear!, t, [], content)).toMatch(/^Dozibel: \d+% courage$/);
   });
 
   it.each(['en', 'es-MX'])('has words for everything in %s', (language) => {
@@ -283,7 +283,7 @@ describe('the beats', () => {
     expect(new Set(lines).size).toBe(18);
     const last = QUILT.match!.foes.at(-1)!.speciesId;
     const comes = (species: string) => wordsOf({ say: 'comes', species }, t, [], content).text;
-    expect(comes(last)).not.toBe(comes('snoozle').replace(/Snoozle/, content.speciesById.get(last)!.name));
+    expect(comes(last)).not.toBe(comes('snoozle').replace(/Dozibel/, content.speciesById.get(last)!.name));
   });
 
   it('never says a word about a wind that nobody has hugged', () => {

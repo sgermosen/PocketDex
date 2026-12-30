@@ -94,7 +94,7 @@ first version.
 - **Risk:** Apple may say that a thing you keep for ever must be _non-consumable_ with a button "Restore purchases" [A5, 3.1.1]. The answer for the tester is in
   [REVIEW_NOTES](REVIEW_NOTES.md). If they insist, the app needs that button first.
 - Test in the sandbox that the app finds `keeper_pass_30`. If a non-renewing subscription does not appear in the list of products, make it a consumable.
-- Each product needs one screenshot for the tester: the family store with this offer.
+- Each product needs one screenshot for the tester, the family store with this offer: `npm run store:pictures -- --project=rest`.
 
 ## 6. Is it true? Check on the day of the release
 
@@ -120,7 +120,8 @@ A store text is a promise. One wrong line can stop the review, or worse, disappo
 2. [ ] Lawyer has looked at the name, the age rating and the trader question ([T-001](../../tasks/T-001-search-and-register-the-names.md)).
 3. [ ] Texts read by one native speaker from Spain and one from Latin America.
 4. [ ] `npm run store:check -- --release` says "Everything fits."
-5. [ ] Eight pictures, video and graphic made as in [PICTURES](PICTURES.md).
+5. [ ] `npm run store:pictures` has made pictures, graphic and icon in `.data/store/<version>/`; the photo of a kitchen and the video are made by a person as in [PICTURES](PICTURES.md).
+       Somebody has held a real phone beside all of them.
 6. [ ] Products created, each with price, text and picture.
 7. [ ] Age rating and privacy forms filled in.
 8. [ ] Demo family ready ([REVIEW_NOTES](REVIEW_NOTES.md#1-prepare-the-demo-family)).

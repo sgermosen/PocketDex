@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import type { StageApi, StageScene } from '../contracts/stage.ts';
 import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
+import { roomStore } from './ar/room.ts';
 import { director } from './director.ts';
 import { forgetPicture, takePicture } from './picture';
 
@@ -45,7 +46,8 @@ export const stageApi: StageApi = {
   cue: director.cue,
   onTap: director.onTap,
   ready: director.ready,
-  snapshot: takePicture,
+  // the globe on the table shows the streets around the home, and a picture can leave the phone
+  snapshot: async () => (roomStore.getState().mode?.mode === 'tabletop' ? null : takePicture()),
   forgetPicture,
 };
 export const useStageApi = (): StageApi => stageApi;

@@ -159,8 +159,11 @@ async function job(name) {
   let end = Date.now() + QUEUE_MINUTES * 60_000;
   let begun = false;
   let id = 0;
+  let pause = 15_000;
   while (Date.now() < end) {
-    await sleep(12_000);
+    await sleep(pause);
+    // GitHub answers 15,000 questions an hour, and everybody who works here shares them
+    pause = Math.min(pause * 1.3, 60_000);
     try {
       if (!id) {
         const run = runOf({ commit, made: seconds * 1000 });
@@ -174,7 +177,8 @@ async function job(name) {
         end = Date.now() + MINUTES * 60_000;
       }
     } catch {
-      // GitHub does not answer every time
+      // it does not answer every time, and nobody at all when the hour is used up
+      pause = 120_000;
     }
   }
   throw new Error(begun ? `Not ready after ${MINUTES} minutes.` : 'GitHub has found no machine for it in three hours.');

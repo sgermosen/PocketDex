@@ -82,13 +82,20 @@ const NIGHT: Colour = [23, 26, 58];
 /** What is written has to be readable at arm's length. */
 export const READABLE = 4.5;
 
+/** The sky of the game after a warm day. */
+const DUSK: Colour = [84, 88, 156];
+
 /**
- * The band goes on where the picture ends: `edge` is the colour of its uppermost pixels. Over a sky it gets darker towards the top and the letters
- * are cream, over paper it stays paper and they are ink.
+ * The band belongs to the time of day of the picture. `edge` is the colour of its uppermost pixels: over paper it stays paper and the letters are ink,
+ * a blue sky just goes on and gets darker, and above the orange of an afternoon lies the blue of its evening. Orange made dark is only mud.
  */
 export function bandOf(edge: Colour): { above: Colour; below: Colour; ink: Colour } {
-  if (contrast(edge, INK) >= 9) return { above: between(edge, CREAM, 0.4), below: edge, ink: INK };
-  let below = edge;
+  const [red, green, blue] = edge;
+  const isPaper = Math.min(red, green, blue) > 200 && contrast(edge, INK) >= 9;
+  if (isPaper) return { above: between(edge, CREAM, 0.4), below: edge, ink: INK };
+  let below = blue >= red ? edge : DUSK;
   for (let i = 0; i < 40 && contrast(below, CREAM) < READABLE; i++) below = between(below, NIGHT, 0.06);
-  return { above: between(below, NIGHT, 0.45), below, ink: CREAM };
+  return { above: between(below, NIGHT, 0.5), below, ink: CREAM };
 }
+/** The app comes up from below like a page: only its two upper corners are round, and there is nothing but sky or paper in them. */
+export const CORNER = 0.05;

@@ -39,7 +39,7 @@ keeper medallion, top left ─► settings (sheet) ─► wardrobe · legal · c
 | 2 | Four picture cards: *Who is playing?* | little, kid, tween, grown-up. Decides texts, tempo and defaults. No birthday |
 | 3 | The keeper on a turntable | Body, skin, hair, hair colour, glasses/hearing aid/wheelchair, favourite colour. Dice for a surprise. The name is a **generated** nickname with a dice button, never typed |
 | 4 | Nana Mira takes a snow globe from the shelf | Three lines of story, Count Hurry rushes through the picture and loses a watch |
-| 5 | Three misted little creatures on cushions: *Who comes with you?* | Fortling, Plumpo, Snoozle. Tap: it shows itself for a second and its moment is told |
+| 5 | Three misted little creatures on cushions: *Who comes with you?* | Fortling, Plumpo, Dozibel. Tap: it shows itself for a second and its moment is told |
 | 6 | First encounter, guided | The soft spot glows softly. Ends with true colours and the first sticker |
 | 7 | The door opens, light from outside: *"Shall we go for a walk?"* | Three pictures: eyes up, hand in hand at the street, stand still to play. Then `handshake`. "Not today" leads to the garden. While the globe of a child sleeps nobody is asked: in the evening one button *Good night*, before breakfast *To the garden* |
 
@@ -111,7 +111,7 @@ and half a ribbon are still there.
   stops are visible, the rest lies in Mist. Stars are sewing buttons.
 - `stage`: a postcard with the goals as pictures and progress, bonus goals, reward, story lines, and **Let's go** (to the place of the first open goal: globe or garden) or **Cheer-Off**.
 - `match`: see [GAME_DESIGN section 10](GAME_DESIGN.md#10-cheer-offs). Own team in front left, guest at the back right. Three toys: Cheer, Special, more (swap, snack). A closing ring
-  asks for the tap; a paper fan shows how much the wind was hugged. A tired guest sits down with a smile. Defeat: *"They are not tired yet. Snoozle would love to help."*
+  asks for the tap; a paper fan shows how much the wind was hugged. A tired guest sits down with a smile. Defeat: *"They are not tired yet. Dozibel would love to help."*
 - `coop`: a table with four chairs. Host shows a code of four pictures plus letters. The others touch the same four pictures, nobody types. Everybody picks three friends and says **Ready**. Only the host starts. In play the faces of the others stand small at the edge and hop when their friends cheer; while the own friends rest, twelve picture messages take the place of the toys. Nobody is counted, and nobody is told that others wait.
 - `story`: characters in front of the scenery, one bubble at a time, tap to go on, read aloud. Never more than six bubbles.
 

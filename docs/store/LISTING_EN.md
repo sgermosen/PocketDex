@@ -49,7 +49,7 @@ outdoor,creatures,collect,explore,steps,nature,park,pet,grandma,dad,mom,together
 Both stores, 4000 characters. Plain text. The first three lines are what most people read.
 
 ```text both.description
-Snoozle was born on a Monday at 7:02, between the first alarm and "five more minutes". It is probably pressing somebody's snooze button in your street right now. Shall we go and look?
+Dozibel was born on a Monday at 7:02, between the first alarm and "five more minutes". It is probably pressing somebody's snooze button in your street right now. Shall we go and look?
 
 Mirabrilla is a walking game for one big hand, one small hand and one phone. Your own streets become a magic globe, full of little creatures called Brumigos. Each one was born from a tiny moment of family life: a lost sock, a crooked photo, a biscuit tin that never has biscuits in it.
 
