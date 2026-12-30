@@ -1,5 +1,5 @@
 import { TAU } from './math.ts';
-import { OUTLINES, type OutlineOptions, type Point2, roundPolygon } from './outline-shapes.ts';
+import { distinct, OUTLINES, type OutlineOptions, type Point2, roundPolygon } from './outline-shapes.ts';
 
 export { OUTLINES, type OutlineOptions, type Point2 };
 
@@ -41,7 +41,7 @@ export function outline(name: string | readonly Point2[], options: OutlineOption
     if (!make) throw new Error(`Unknown outline "${name}"`);
     dense = make(options);
   } else dense = roundPolygon(name, options.radius ?? 0.06);
-  dense = counterClockwise(dense);
+  dense = counterClockwise(distinct(dense));
   const m = dense.length;
   const cost = [0];
   for (let i = 0; i < m; i++) {

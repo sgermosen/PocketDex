@@ -43,11 +43,17 @@ them: `__game.nav.push('gallery', { page: 'posters' })`. `npm run look -- phone 
 
 ## Without a release
 
-Operators can also create a festival in the admin console (*Live → Festivals*) with creatures that are already in the app. It is stored as live configuration and reaches
-every open phone with an account within a minute; a guest's phone asks when the app comes to the front, at most once an hour. One editor publishes it alone, so it cannot
-give away anything large: all its quests together at most what one person of the team may give to a player alone (`BALANCE.support`), no Keeper Pass, no dream pot, and
-creatures of this festival only to meet or to grow. Page and server refuse everything else in the same words. Its poster gets a general print: the icon of the festival in
-front of rays, in its own colours.
+Operators can also create a festival in the admin console (*Live → Festivals*), or change a shipped one. A new one has a name, days, colours, quests and a bonus, but no creatures of
+its own: they always come with an update of the app. It is stored as live configuration and reaches every open phone with an account within a minute; a guest's phone asks when the
+app comes to the front, at most once an hour. Its poster gets a general print: the icon of the festival in front of rays, in its own colours.
+
+One editor publishes it alone, so it cannot give away anything large. Page and server refuse everything else in the same words:
+
+- All its quests together give at most what one person of the team may give to a player alone (`BALANCE.support`: 10 things and looks, 500 buttons). No Keeper Pass, no dream pot, no look
+  that families pay for. The creatures of a shipped festival only come to meet or to grow, each of them once.
+- One walk counts for every festival of the day. So changed ones that share a day give that much together. Those that are as shipped take no room.
+
+**To take a festival back while it is on, switch it off.** Families then get what they have finished. If you delete it, those presents are lost.
 
 Not everybody has the newest version of the app, and the console does not know who has which. An older one leaves out a creature that it does not know, shows a small light for
 a kind of task and a parcel for a thing, and what somebody has earned waits under its name until the update. So nothing is lost, but it is nicer to give away what is new when

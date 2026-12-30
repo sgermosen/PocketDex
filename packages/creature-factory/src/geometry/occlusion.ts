@@ -2,8 +2,8 @@ import { clamp } from './math.ts';
 import type { Patch } from './patch.ts';
 
 /**
- * Painted contact shading. The whole toy is voxelised into a tiny density grid (closed meshes, signed
- * crossings along z) and reduced to three levels. Every vertex looks it up along its normal. It is what
+ * Painted contact shading. The whole toy is voxelised into a tiny density grid (signed crossings
+ * along z) and reduced to three levels. Every vertex looks it up along its normal. It is what
  * makes touching parts look moulded instead of glued.
  */
 interface Level {
@@ -62,7 +62,12 @@ export class DensityField {
   }
 }
 
+/**
+ * Each shape fills its own space, from where a line along z goes into it to where the same line leaves it. A shape that is open there
+ * (a horn that looks to the front, half a ball) has no other side: it is a wall, and does not fill everything in front of it.
+ */
 function voxelise(patches: readonly Patch[], origin: number[], cell: number, [nx, ny, nz]: number[]): Float32Array {
+  const grid = new Float32Array(nx * ny * nz);
   const row = nz + 1;
   const crossings = new Int8Array(nx * ny * row);
   for (const patch of patches) {
@@ -74,6 +79,7 @@ function voxelise(patches: readonly Patch[], origin: number[], cell: number, [nx
       q[k + 1] = (positions[k + 1] - origin[1]) / cell - 0.50037;
       q[k + 2] = (positions[k + 2] - origin[2]) / cell;
     }
+    const lines = new Set<number>();
     patch.eachTriangle((a, b, c) => {
       const ax = q[a * 3];
       const ay = q[a * 3 + 1];
@@ -100,18 +106,22 @@ function voxelise(patches: readonly Patch[], origin: number[], cell: number, [nx
           if (u < 0 || v < 0 || u + v > 1) continue;
           const z = Math.round(az * (1 - u - v) + bz * u + cz * v);
           crossings[(y * nx + x) * row + clamp(z, 0, nz)] += sign;
+          lines.add(y * nx + x);
         }
       }
     });
-  }
-  const grid = new Float32Array(nx * ny * nz);
-  for (let y = 0; y < ny; y++) {
-    for (let x = 0; x < nx; x++) {
-      let inside = 0;
-      for (let z = 0; z < nz; z++) {
-        inside += crossings[(y * nx + x) * row + z];
-        if (inside > 0) grid[(z * ny + y) * nx + x] = 1;
+    for (const line of lines) {
+      const fill = (from: number, to: number) => {
+        for (let z = from; z < to; z++) grid[z * nx * ny + line] = 1;
+      };
+      const entered: number[] = [];
+      for (let z = 0; z <= nz; z++) {
+        const change = crossings[line * row + z];
+        for (let k = 0; k < change; k++) entered.push(z);
+        for (let k = 0; k > change; k--) fill(entered.pop() ?? Math.max(0, z - 1), z);
+        crossings[line * row + z] = 0;
       }
+      for (const z of entered) fill(z, Math.min(nz, z + 1));
     }
   }
   return grid;

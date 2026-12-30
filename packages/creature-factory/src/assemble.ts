@@ -394,7 +394,9 @@ export class Assembly {
       while (i < legs - 1 && starts[i + 1] < wanted) i++;
       const f = (wanted - starts[i]) / (starts[i + 1] - starts[i] || 1);
       const [a, b] = [path[i], path[(i + 1) % path.length]];
-      return host.at(lerp(a[0], b[0], f), lerp(a[1], b[1], f));
+      // from u 0.75 the short way to the first point at u 0 goes on over the seam, and not back through the whole ring
+      const seam = i === path.length - 1 && host.wrapU ? Math.round(a[0] - b[0]) : 0;
+      return host.at(lerp(a[0], b[0] + seam, f), lerp(a[1], b[1], f));
     };
     for (let i = 0; i < n; i++) {
       const t = closed ? i / n : (i + 0.5) / n;

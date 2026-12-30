@@ -521,6 +521,37 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
   await expect(game.control('15 more minutes')).toHaveCount(0);
 });
 
+test('in the quiet hours and after a full day nobody is asked for more time, because it would be refused', async ({
+  game,
+}) => {
+  const walkFor = (minutes: number) =>
+    game.do((g, ms) => {
+      g.run({ type: 'outing.end' });
+      g.run({ type: 'outing.start', together: true });
+      return g.passTime(ms);
+    }, minutes * MINUTE);
+  const timeToGo = async () => {
+    await expect(game.text(/Time to walk home/)).toBeVisible();
+    await expect(game.page.getByTestId('sunset-campfire')).toBeVisible();
+  };
+  const more = game.page.getByTestId('more-daylight');
+
+  await game.open({ age: 'kid', at: '2026-05-30T19:50' });
+  await game.do((g) => g.run({ type: 'flag', key: 'tip:map', value: 1 }));
+  await walkFor(12);
+  await timeToGo();
+  await expect(more, 'the globe sleeps from eight o’clock on').toHaveCount(0);
+
+  await game.do((g) => g.setTime('2026-05-31T10:00'));
+  await walkFor(26);
+  await timeToGo();
+  await expect(more, 'in the morning it is there').toBeVisible();
+  await walkFor(26);
+  await walkFor(10);
+  await timeToGo();
+  await expect(more, 'sixty minutes are a full day').toHaveCount(0);
+});
+
 test('at night there is no walk, and nobody is left at a closed door', async ({ game }) => {
   await game.open({ age: 'kid', at: '2026-05-30T21:15' });
   await expect(game.text(/The globe is sleeping now/)).toBeVisible();

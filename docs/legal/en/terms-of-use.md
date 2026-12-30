@@ -79,7 +79,7 @@ Somebody looks at it again and replies within 14 days. You can export and delete
 
 - You can stop on any day: delete the account in the app or here: {{DELETION_URL}}.
 - If we end the game, we tell you at least 90 days before and stop selling on the same day. You can export your data until the end. You get money back for the days of a Keeper
-  Pass that are left and for Cloud Rides and Lantern Keys that you bought and did not use.
+  Pass that are left and for Cloud Rides that you bought and did not use.
 
 ## 10. If we change these terms
 

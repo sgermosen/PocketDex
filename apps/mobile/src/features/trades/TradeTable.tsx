@@ -121,13 +121,17 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
     ? t('trade.arrived', { species: theirs.name })
     : t(`trade.line.${lineOf(trade, me)}`, { name, species: theirs.name });
   const { offer } = other;
-  const newer = offer !== null && !theirs.known && turn !== 'over';
-  useSaid(newer ? toSay(sentence, t('trade.newer')) : sentence);
+  /** Why nobody can nod at whoever lies there. */
+  const newer = offer !== null && !theirs.known && turn !== 'over' ? t('trade.newer') : undefined;
+  useSaid(toSay(sentence, newer));
   // after the sentence, so that it is the one who speaks when both are new
   useSaid(note);
   const acts = turn === 'answer' || turn === 'nod' || turn === 'sign';
   // on a very small phone the hands and two buttons need all the room, and the big button says the same
   const quiet = acts && low;
+  /** There one of them stands where the lights were. Below the table it would lie behind the buttons. */
+  const above = low ? (note ?? newer) : undefined;
+  const below = above === newer ? undefined : newer;
   /** Side by side they leave more room for the hands. Where the words would be cut, both of them are lower, or they stand on each other. */
   const stacked = width < 360;
   const button = {
@@ -196,7 +200,11 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
         )
       }
     >
-      {note && low ? <Note text={note} icon="trade" /> : <Lights trade={trade} said={quiet ? sentence : undefined} />}
+      {above ? (
+        <Note text={above} icon="trade" testID={note ? 'note' : 'newer'} />
+      ) : (
+        <Lights trade={trade} said={quiet ? sentence : undefined} />
+      )}
       {quiet ? null : (
         <Words kind={low ? 'strong' : 'heading'} align="center" accessibilityLiveRegion="polite" testID="sentence">
           {sentence}
@@ -208,11 +216,11 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
         swapped={feast.on}
         onChoose={turn === 'answer' && !doing ? onChoose : undefined}
       />
-      {turn !== 'over' && (newer || wish || !quiet) ? (
+      {turn !== 'over' && (below || wish || !quiet) ? (
         <View style={styles.below}>
-          {newer ? (
+          {below ? (
             <Words kind="strong" align="center" testID="newer">
-              {t('trade.newer')}
+              {below}
             </Words>
           ) : null}
           {wish ? <Wish speciesId={wish} name={name} /> : null}

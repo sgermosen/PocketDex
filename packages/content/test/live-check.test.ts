@@ -30,6 +30,7 @@ const paidLook = looksFor('real')[0]!;
 
 const { items, amount } = BALANCE.support;
 const TOO_MUCH = `more than one person may give alone: at most ${items} items and looks, and ${amount} each of buttons, thread, Light and experience`;
+const SOLD = 'only looks, the Keeper Pass and Cloud Rides are sold';
 
 describe('what is shipped', () => {
   it('may be published again as a change, every festival and every offer of it', () => {
@@ -169,6 +170,8 @@ describe('an offer', () => {
     ]);
     // one that is refused already is not the fault of the others
     expect(errors({ offers: [...most, small('three', items + 1)] })).toEqual([`offer three: gives ${TOO_MUCH}`]);
+    // nobody can buy what is hidden: whoever takes one out of the shop gets its room
+    expect(errors({ offers: [...most, small('three', 1)], hiddenOffers: ['one'] })).toEqual([]);
   });
 
   it('never gives so much at once that it would be a present', () => {
@@ -226,7 +229,14 @@ describe('an offer', () => {
     [`"${itemWith('glowup')}"`, { type: 'item', id: itemWith('glowup'), qty: 1 }],
   ])('for money never gives %s', (what, grant) => {
     expect(errors(offer(forMoney, { grants: [...forMoney.grants, grant] }))).toEqual([
-      `${at(forMoney)}sells ${what} for money: only looks, the Keeper Pass and a way through a rainy day are sold`,
+      `${at(forMoney)}sells ${what} for money: ${SOLD}`,
+    ]);
+  });
+
+  it('for money never gives a key: it opens a gate on a dry day as well', () => {
+    const id = itemWith('gate');
+    expect(errors(offer(shortcut, { grants: [...shortcut.grants, { type: 'item', id, qty: 1 }] }))).toEqual([
+      `${at(shortcut)}sells "${id}" for money: ${SOLD}`,
     ]);
   });
 
@@ -264,17 +274,20 @@ describe('an offer', () => {
   });
 
   it('for money never gives less than the stores promise', () => {
-    const message = `${at(shortcut)}gives less than the stores promise`;
-    const [one, ...others] = shortcut.grants;
-    if (one?.type !== 'item' || !others.length) throw new Error('The shipped shortcut has changed');
-    const rides = (qty: number) => offer(shortcut, { grants: [...others, { ...one, qty }] });
-    expect(errors(rides(one.qty))).toEqual([]);
-    expect(errors(rides(one.qty + 1))).toEqual([]);
-    expect(errors(rides(one.qty - 1))).toEqual([message]);
-    expect(errors(offer(shortcut, { grants: [one] }))).toEqual([message]);
+    const less = (o: OfferDef): string => `${at(o)}gives less than the stores promise`;
+    const [rides] = shortcut.grants;
+    if (rides?.type !== 'item') throw new Error('The shipped shortcut has changed');
+    const withRides = (qty: number) => offer(shortcut, { grants: [{ ...rides, qty }] });
+    expect(errors(withRides(rides.qty))).toEqual([]);
+    expect(errors(withRides(rides.qty + 1))).toEqual([]);
+    expect(errors(withRides(rides.qty - 1))).toEqual([less(shortcut)]);
     const pass = first(rawContent.offers, (o) => o.grants.some((g) => g.type === 'pass'));
     const shorter = pass.grants.map((g) => (g.type === 'pass' ? { ...g, days: g.days - 1 } : g));
-    expect(errors(offer(pass, { grants: shorter }))).toEqual([`${at(pass)}gives less than the stores promise`]);
+    expect(errors(offer(pass, { grants: shorter }))).toEqual([less(pass)]);
+    // none of several things is left out
+    expect(pass.grants.length).toBeGreaterThan(1);
+    for (const gone of pass.grants)
+      expect(errors(offer(pass, { grants: pass.grants.filter((g) => g !== gone) })), gone.type).toContain(less(pass));
   });
 
   it('for money that the stores do not know yet comes with a warning', () => {

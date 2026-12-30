@@ -37,6 +37,7 @@ import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
 import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
 import { useBatteryNote } from './use-sleepy-battery.ts';
+import { useWalkSound } from './use-walk-sound.ts';
 import { WAY_ICONS } from './WaysSheet.tsx';
 
 /** Wick explains the map until the family has walked this far for the first time. */
@@ -155,6 +156,7 @@ export function GlobeScreen() {
   useEffect(() => {
     if (inFront && meeting) nav.push('encounter');
   }, [inFront, meeting]);
+  useWalkSound(inFront && !meeting && !tooFast);
 
   const explains = moment === 'walking' && !player.flags[MAP_TIP];
   const enough = (outing?.meters ?? 0) >= FIRST_M;

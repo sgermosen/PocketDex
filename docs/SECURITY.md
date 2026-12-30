@@ -24,9 +24,11 @@ somebody can turn the pages of the list (invented names, levels, days), but open
 in its export on which days somebody of the team has opened one of its players.
 
 **A change of the running game** (role _editor_: festivals, offers, news, switches) has one author and reaches everybody, so nothing large can hide in it. The server refuses an offer for
-buttons that contains a pass, a creature, anything that is left to luck, or more than one person may give alone; quests of a festival that give more than that; an offer
-for money with another price than in the stores, or with something that money must not buy; every word of the lists that we do not write, in all languages; and web addresses, mail addresses and telephone numbers in any text, so that nobody leads all
-families to a stranger. The page shows the same check first (`checkLive` in `packages/content`). Every version stays in the database with the id of the colleague, and in the audit log. What is published is public at once: never put a plan or a name there.
+buttons that contains a pass, a creature, a look that families pay for, or anything that is left to luck; an offer for money with another price or with less in it than in the
+stores, or with something that money must not buy; every word of the lists that we do not write, in all languages; and web addresses, mail addresses and telephone numbers in any text, so that nobody leads all
+families to a stranger. What is new counts by the day, because many small presents are a large one here as well: all new offers for buttons together, and all changed festivals that share a
+day, give at most what one person may give alone. One hole is known: that holds for one version of the settings. Several after each other, or a festival that is switched off and on again, give it once more
+([T-144](../tasks/T-144-let-a-festival-and-an-offer-give-only-once.md)), and only the log shows that. The page shows the same check first (`checkLive` in `packages/content`). Every version stays in the database with the id of the colleague, and in the audit log. What is published is public at once: never put a plan or a name there.
 
 ## 2. Anti-automation, in layers
 

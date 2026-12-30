@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:26
 by: 2026-12-29-a
 needs: [T-090, T-091, T-092, T-093, T-094, T-165]
-files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/paint/mouths.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/geometry/*, packages/creature-factory/src/export/model.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
+files: [packages/creature-factory/src/**, packages/creature-factory/test/**, packages/creature-factory/README.md, packages/content/looks/**, packages/glb/src/write.ts, packages/glb/test/glb.test.ts, tasks/T-166-decide-on-rounder-models.md]
 verify: npx vitest run --project creature-factory && npm run looks:check
 parts: []
 ---

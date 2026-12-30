@@ -1,6 +1,10 @@
 /** What a pretend phone has played, shaken, shown, shared and opened, so that tests can look it up. */
 export interface Diary {
+  /** Without the steps: hundreds of them would push everything else off this page. */
   sounds: string[];
+  steps: string[];
+  /** All loops that were on, noted whenever one begins or ends. The last entry is what goes on now. */
+  loops: string[][];
   music: Array<string | null>;
   haptics: string[];
   notes: Array<{ id: string; title: string; body: string; at: number }>;
@@ -17,6 +21,8 @@ export interface Diary {
 }
 export const diary: Diary = {
   sounds: [],
+  steps: [],
+  loops: [],
   music: [],
   haptics: [],
   notes: [],

@@ -406,14 +406,23 @@ test('whoever nods too late sees what has become of the table, and no word is wr
       ? route.fulfill({ status: 409, json: { error: 'conflict', message: 'made up' } })
       : route.abort('connectionreset');
   });
-  const nodAt = async (next: TradeInfo): Promise<void> => {
-    [now, after] = [before, next];
-    await game.do((g) => {
+  const sitDown = async (table: TradeInfo): Promise<void> => {
+    now = table;
+    await game.do((g, id) => {
       g.nav.reset('globe');
-      g.nav.push('trades', { id: 'far' });
-    });
+      g.nav.push('trades', { id });
+    }, table.id);
+  };
+  const nodAt = async (next: TradeInfo): Promise<void> => {
+    after = next;
+    await sitDown(before);
     await nod(game);
   };
+
+  // on so small a phone the sentence has no room. Whoever cannot see finds it on the lights, and hears it when it changes
+  await sitDown(before);
+  await expect(at(game, 'lights')).toHaveAccessibleName(/^Kind Kite has answered\. .+ Both nod: now\./);
+  await expect(at(game, 'lights')).toHaveAttribute('aria-live', 'polite');
 
   // the other one had enough while the question was open
   await nodAt({ ...before, status: 'cancelled' });
@@ -436,19 +445,12 @@ test('whoever nods too late sees what has become of the table, and no word is wr
   await expect(at(game, 'note')).toHaveCount(0);
 
   // nobody agrees to a surprise: whoever is not in this version of the game cannot be nodded at
-  now = { ...before, id: 'near', to: { ...before.to, offer: offer('new', 'somebody-of-tomorrow') } };
-  await game.do((g) => {
-    g.nav.reset('globe');
-    g.nav.push('trades', { id: 'near' });
-  });
+  await sitDown({ ...before, id: 'near', to: { ...before.to, offer: offer('new', 'somebody-of-tomorrow') } });
   await expect(at(game, 'newer')).toBeVisible();
   await expect(at(game, 'nod')).toBeDisabled();
   await expect.poll(async () => (await said()).at(-1)).toMatch(/Somebody from a newer game lies here\./);
-  // on so small a phone the sentence has no room. Whoever cannot see finds it on the lights, and hears it when it changes
-  await expect(at(game, 'lights')).toHaveAccessibleName(/^Kind Kite has answered\. .+ Both nod: now\./);
-  await expect(at(game, 'lights')).toHaveAttribute('aria-live', 'polite');
   await game.picture('newer', ALL);
-  expect(await belowTheEdge(game)).toEqual([]);
+  expect(await belowTheEdge(game, '[data-testid=newer]'), 'nobody has to look for the reason').toEqual([]);
 });
 
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({

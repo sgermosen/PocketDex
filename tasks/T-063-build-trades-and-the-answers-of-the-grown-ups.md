@@ -85,6 +85,16 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 2026-12-30, 14:01 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
 
+**Looked at by 2026-12-29-a** (the second pair of eyes: somebody who had built nothing of it, since 14:03 UTC). Read from the first line to the last and played like T-062 (see there), with made-up answers for what two real phones rarely do at the same moment. **Repaired, each with a test:**
+- **Whoever nods too late finds no wrong word.** The other one has left while the question was open, or the nod has arrived and only the answer to it was lost: the page said *Look, there is somebody else on the table now* or *The postman is asleep* above a table that was long over or had both nods. `trading.nod` and `trading.leave` look at the table once more
+  after a refusal: when this nod is not asked for any more, the table speaks for itself.
+- **A note belongs to one turn** (`useNote`): it stayed although the table had gone on.
+- **The way back of an Android phone** goes from *Choose a Brumigo* to the table and from there to the list, one page at a time (`useWayBack`, see T-062). Before, it closed all of it.
+- **Read to me:** the table says its sentence and what is wrong, *With whom?* and the name that was touched, *Everybody stays with you*, and a line of the list when it is touched. **VoiceOver and TalkBack:** a Brumigo that may move says its species and its level as on the table. On a phone lower than 640 points the sentence above the table is left
+  out while there is something to do, and somebody who does not see never heard that the other one has nodded: there the four lights tell it (`said` in `Lights.tsx`).
+- **Why nobody can nod at somebody from a newer game** stood below the table, and on a low phone the buttons cut it after its first line. There it takes the place of the lights now, like every other note (`above` in `TradeTable.tsx`). Whoever has not updated yet meets this page whenever new Brumigos arrive.
+- **The honest sentence before the nod was wrong in Spanish.** *Te conoce desde el principio* means "has known you from the beginning". It says *empieza a conocerte desde cero* now. The title *¿Quién puede mudarse?* had three lines on 320 points: *¿Quién se muda?* And an empty page for a grown-up says *No hay preguntas pendientes*.
+
 **Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (29 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
 core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081), `levelWith()`.

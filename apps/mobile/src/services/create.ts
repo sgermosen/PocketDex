@@ -58,6 +58,14 @@ const device: Services['device'] = {
 /** The real mixer and player, plus a note of what was played. */
 function audio(sounds: Parameters<typeof createAudio>[0]): Services['audio'] {
   const real = createAudio(sounds);
+  let loops: Array<{ id: string }> = [];
+  function goesOn(next: typeof loops): void {
+    loops = next;
+    write(
+      'loops',
+      loops.map(({ id }) => id),
+    );
+  }
   return {
     ...real,
     music(id, options) {
@@ -65,8 +73,20 @@ function audio(sounds: Parameters<typeof createAudio>[0]): Services['audio'] {
       real.music(id, options);
     },
     play(id, options) {
-      write('sounds', id);
+      write(id.startsWith('footstep-') ? 'steps' : 'sounds', id);
       real.play(id, options);
+    },
+    loop(id, options) {
+      const loop = real.loop(id, options);
+      const entry = { id };
+      goesOn([...loops, entry]);
+      return {
+        set: loop.set,
+        stop() {
+          loop.stop();
+          goesOn(loops.filter((one) => one !== entry));
+        },
+      };
     },
   };
 }
