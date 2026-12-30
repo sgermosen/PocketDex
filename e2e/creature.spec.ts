@@ -3,6 +3,7 @@ import type { Creature, PlayerState } from '@game/core';
 import { largeLetters } from './support/evening.ts';
 import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
+import { fingers } from './support/slide.ts';
 import { listen } from './support/voice.ts';
 
 const NOON = '2026-05-25T15:00';
@@ -85,6 +86,19 @@ test('three treats: by touch, by hand to its mouth, and then it is full and happ
   await drag(game, 'treat-popcorn', { x: 20, y: 200 });
   await game.settled();
   expect((await friend(game, uid))!.fedCount).toBe(1);
+  // already at its mouth, and then the phone shows something else and takes the finger away
+  const popcorn = game.page.getByTestId('treat-popcorn');
+  const mouth = await middle(game);
+  const from = (await popcorn.boundingBox())!;
+  const [right, down] = [mouth.x - from.x - from.width / 2, mouth.y - from.y - from.height / 2];
+  await fingers(popcorn, [
+    [1, 'down', 0, 0],
+    [1, 'move', 0, -20],
+    [1, 'move', right, down],
+    [1, 'cancel', right, down],
+  ]);
+  await game.settled();
+  expect((await friend(game, uid))!.fedCount, 'nobody has given it').toBe(1);
   await drag(game, 'treat-popcorn', await middle(game));
   await expect.poll(async () => (await friend(game, uid))!.fedCount).toBe(2);
   expect((await game.state()).player.bag.popcorn).toBe(11);

@@ -175,8 +175,9 @@ function Treat({ treat: { item, count, favourite }, size, resting, carry, reache
       carry.lift(item, { x: absoluteX, y: absoluteY });
     },
     onUpdate: ({ absoluteX, absoluteY }) => carry.move({ x: absoluteX, y: absoluteY }),
-    onDeactivate: ({ absoluteX, absoluteY }) => {
-      if (!reaches({ x: absoluteX, y: absoluteY }) || !onFeed(item)) carry.putBack(home.current);
+    onDeactivate: ({ absoluteX, absoluteY, canceled }) => {
+      // when the phone takes the finger away, nobody has given it
+      if (canceled || !reaches({ x: absoluteX, y: absoluteY }) || !onFeed(item)) carry.putBack(home.current);
     },
   });
   const name = { name: item.name, count };
