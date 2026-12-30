@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/album/StickerPlace.tsx, apps/mobile/test/features/album-turning.test.ts (new), apps/mobile/test/ui/rows-that-wrap.test.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---

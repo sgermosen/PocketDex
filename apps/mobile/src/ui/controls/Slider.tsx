@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
+import type { SharedValue } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -125,10 +126,6 @@ export function Slider({
   );
 
   const track = Math.max(0, width - KNOB);
-  const bead = useAnimatedStyle(() => ({
-    transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }],
-  }));
-  const filled = useAnimatedStyle(() => ({ width: KNOB / 2 + at.value * track }));
 
   return (
     <View style={styles.row}>
@@ -149,14 +146,33 @@ export function Slider({
           onAccessibilityAction={(event) => nudge(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
         >
           <View style={styles.groove} />
-          <Animated.View style={[styles.groove, styles.filled, { backgroundColor: colour ?? accent.face }, filled]} />
-          <Animated.View style={[styles.bead, bead]}>
-            <View style={[styles.dot, { backgroundColor: colour ?? accent.face }]} />
-          </Animated.View>
+          {track ? <Bead at={at} held={held} track={track} colour={colour ?? accent.face} /> : null}
         </View>
       </GestureDetector>
       {more ? sign(more, 1) : null}
     </View>
+  );
+}
+
+interface BeadProps {
+  at: SharedValue<number>;
+  held: SharedValue<number>;
+  track: number;
+  colour: string;
+}
+/** Made when the length of the string is known: a style that moves keeps the numbers of its first picture for a moment, and the bead would jump. */
+function Bead({ at, held, track, colour }: BeadProps) {
+  const bead = useAnimatedStyle(() => ({
+    transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }],
+  }));
+  const filled = useAnimatedStyle(() => ({ width: KNOB / 2 + at.value * track }));
+  return (
+    <>
+      <Animated.View style={[styles.groove, styles.filled, { backgroundColor: colour }, filled]} />
+      <Animated.View style={[styles.bead, bead]}>
+        <View style={[styles.dot, { backgroundColor: colour }]} />
+      </Animated.View>
+    </>
   );
 }
 

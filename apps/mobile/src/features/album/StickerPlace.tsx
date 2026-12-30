@@ -154,5 +154,5 @@ const styles = StyleSheet.create({
 /** The longest name decides for all: four in a row on a small phone would run into each other in big letters. */
 export const lettersFor = (names: readonly string[], room: number): number => {
   const longest = Math.max(1, ...names.map((name) => name.length));
-  return Math.min(15, Math.max(11.6, (room + OVERLAP / 2) / (longest * LETTER)));
+  return Math.min(15, Math.max(11.6, room / (longest * LETTER)));
 };

@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useSize } from '../surfaces/use-size.ts';
 import { Words } from '../text/Words.tsx';
+import type { Vinyl } from '../theme/colours.ts';
 import { colours, vinyl } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -35,11 +37,6 @@ export function ProgressRibbon({ value, label, text, icon, colour, height = 24 }
   }, [share, calm, at]);
   const roll = height + 6;
   const way = Math.max(0, width - roll);
-  // the whole ribbon is moved behind a window: no layout work while it runs
-  const band = useAnimatedStyle(() => ({ transform: [{ translateX: (at.value - 1) * way }] }));
-  const spool = useAnimatedStyle(() => ({
-    transform: [{ translateX: at.value * way }, { rotate: `${at.value * 720}deg` }],
-  }));
 
   return (
     <View
@@ -51,33 +48,9 @@ export function ProgressRibbon({ value, label, text, icon, colour, height = 24 }
     >
       <View {...box} style={[styles.box, { height: roll }]}>
         <View style={[styles.groove, { height, borderRadius: height / 2 }]}>
-          {width ? (
-            <Animated.View
-              style={[
-                styles.band,
-                {
-                  width: way + roll / 2,
-                  backgroundColor: c.face,
-                  boxShadow: `inset 0px 3px 0px ${c.light}, inset 0px -3px 0px ${c.shade}`,
-                },
-                band,
-              ]}
-            >
-              <View style={[styles.thread, { borderColor: c.on }]} />
-            </Animated.View>
-          ) : null}
+          {width ? <Band at={at} way={way} roll={roll} c={c} /> : null}
         </View>
-        {width ? (
-          <Animated.View
-            style={[
-              styles.spool,
-              { width: roll, height: roll, borderRadius: roll / 2, backgroundColor: c.face, borderColor: c.rim },
-              spool,
-            ]}
-          >
-            <View style={[styles.core, { backgroundColor: c.light, borderColor: c.rim }]} />
-          </Animated.View>
-        ) : null}
+        {width ? <Spool at={at} way={way} roll={roll} c={c} /> : null}
         {text ? (
           <View style={styles.text}>
             <View style={styles.plate}>
@@ -90,6 +63,49 @@ export function ProgressRibbon({ value, label, text, icon, colour, height = 24 }
       </View>
       {icon ? <Icon name={icon} size={height + 14} /> : null}
     </View>
+  );
+}
+
+interface RollProps {
+  at: SharedValue<number>;
+  way: number;
+  roll: number;
+  c: Vinyl;
+}
+// both are made when the width is known: a style that moves keeps the numbers of its first picture for a moment, and the spool would jump
+/** The whole ribbon is moved behind a window: no layout work while it runs. */
+function Band({ at, way, roll, c }: RollProps) {
+  const band = useAnimatedStyle(() => ({ transform: [{ translateX: (at.value - 1) * way }] }));
+  return (
+    <Animated.View
+      style={[
+        styles.band,
+        {
+          width: way + roll / 2,
+          backgroundColor: c.face,
+          boxShadow: `inset 0px 3px 0px ${c.light}, inset 0px -3px 0px ${c.shade}`,
+        },
+        band,
+      ]}
+    >
+      <View style={[styles.thread, { borderColor: c.on }]} />
+    </Animated.View>
+  );
+}
+function Spool({ at, way, roll, c }: RollProps) {
+  const spool = useAnimatedStyle(() => ({
+    transform: [{ translateX: at.value * way }, { rotate: `${at.value * 720}deg` }],
+  }));
+  return (
+    <Animated.View
+      style={[
+        styles.spool,
+        { width: roll, height: roll, borderRadius: roll / 2, backgroundColor: c.face, borderColor: c.rim },
+        spool,
+      ]}
+    >
+      <View style={[styles.core, { backgroundColor: c.light, borderColor: c.rim }]} />
+    </Animated.View>
   );
 }
 
