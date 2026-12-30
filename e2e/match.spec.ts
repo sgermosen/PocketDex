@@ -130,7 +130,7 @@ test('tray, snack, wind and special', async ({ game }) => {
   await expect(toy(game, 'snack'), 'nobody is tired yet').toBeDisabled();
   await game.picture('tray', { also: ['small', 'tablet'] });
   await toy(game, 'friend-snoozle').click();
-  await expect(game.text('Your turn, Snoozle!')).toBeVisible();
+  await expect(game.text('Your turn, Dozibel!')).toBeVisible();
 
   // the guest does not wait while they change places
   await hold(game);

@@ -6,7 +6,7 @@
  *     await game.do((g) => g.give([{ type: 'creature', speciesId: 'snoozle' }]));
  *     await game.do((g) => g.nav.push('album'));
  *     await game.picture('one-friend');
- *     await game.tap('Snoozle');
+ *     await game.tap('Dozibel');
  *   });
  *
  * All controls inside of the app: apps/mobile/src/debug/controls.ts.

@@ -3,14 +3,27 @@
 People decide in about three pictures. So the order is: laugh (1), understand (2), trust (3). The lines on the pictures stand in the listing files, box
 `both.captions`, in the same order.
 
+**One command makes them, from the version that lies here:**
+
+```bash
+npm run store:pictures                             # everything in this document but the video and picture 6. Half an hour and more without a graphics card
+npm run store:pictures -- --project=iphone -g 3    # one of them, in both languages. Projects: iphone ipad play fold-square fold-book fold-closed rest
+STORE_DRAFT=1 npm run store:pictures -- -g 3       # small and quick, to look at a state
+```
+
+They lie in `.data/store/<version>/<language>/<store>/1.png`, never in git: they show one version, and the next one makes them again. The states are in
+[`e2e/store/eight.pictures.ts`](../../e2e/store/eight.pictures.ts), the frame and all sizes in `frame.ts` beside it.
+
+**What a person still does:** the photo for picture 6, the video, and once per release a real phone beside the eight pictures: does it look the same?
+
 ## 1. Rules for every picture
 
 - [ ] Real app, version that we send. Drawn additions only as in the plan: the line of text and two points of light where fingers touch.
 - [ ] **Never the globe of a real home.** Use the invented town (server with `ATLAS_PROVIDER=synthetic`).
 - [ ] No people, no hands, no faces, no drawing of a phone around the picture. Invented nicknames from the game.
 - [ ] No price, no other brand, no "new" or "best", no word that names children.
-- [ ] 10:00 on the clock, full battery, no notifications, no debug panel.
-- [ ] Text at the top, at most two lines, contrast 4.5 to 1, readable on a phone at arm's length. Font of the app (Baloo 2).
+- [ ] No clock, no battery, no notifications, no debug panel.
+- [ ] Text above the app and never on top of it, at most two lines, contrast 4.5 to 1, readable on a phone at arm's length. Font of the app (Baloo 2).
 - [ ] One set in English, one in Spanish. Also the texts **inside** the app are in that language.
 
 ## 2. The eight pictures
@@ -33,12 +46,21 @@ If only three pictures are seen: 1, 2, 3. For a Christmas or summer campaign, mo
 | Store                 | Files                                                                                                             | Notes                                                                                                                                                                              |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | App Store, iPhone     | 8 × **1320 × 2868** (6.9 inch) [P1]                                                                               | JPG or PNG, no transparency. Smaller iPhones use the same files                                                                                                                    |
-| App Store, iPad       | 8 × 2064 × 2752, only if the app runs on iPad [P1]                                                                | Today it does not                                                                                                                                                                  |
+| App Store, iPad       | 8 × 2064 × 2752, because the app runs on iPad, and then Apple takes no version without them [P1]                                                                | A set of its own, never the enlarged one of the phone                                                                                                                                                                  |
 | Google Play, phone    | 8 × **1080 × 1920** (9 : 16) [P2]                                                                                 | JPG or 24-bit PNG. The iPhone files would be accepted too, but Google recommends games only with at least three pictures of exactly this shape                                     |
 | Google Play, foldable | From **April 2027** at least three: 1 × 1 : 1 and 1 × 3 : 4 of the open phone, 1 × 10 : 16 of the closed one [P3] | Pictures 2, 4 and 3. Upright, because our game is played upright. An emulator is fine. **The app must first work on large screens**, see [ROADMAP](../ROADMAP.md#5-under-the-hood) |
 
-**How:** iPhone simulator and Android emulator for 1 to 5, 7 and 8, with a prepared save. A real phone for 6. Work for `sonnet` with a short script; a person chooses
-the final ones.
+**How:** the browser version draws with the same 3D engine, the same models and the same screens as the phone ([ADR 001](../adr/001-native-app-with-react-native-and-viro.md)), so its
+pictures are pictures of the app. That needs no Mac, runs everywhere and speaks both languages. A simulator has neither our lights nor our speed either.
+
+**Picture 6 is a photo of a real kitchen**, because augmented reality without a real room would be a lie. Take it with a real phone, daylight, tidy table, nothing private
+or branded in view, and put it into `.data/store/kitchen.png` (or `kitchen.es.png` for the Spanish set: words of the app are part of it). The command puts the line
+above it. Until then it writes `6-is-missing.png` and says so.
+
+### For the testers of Apple
+
+Each product needs one picture of the family store with this offer on the screen. The same command puts them into `.data/store/<version>/apple-review/<product id>.png`.
+They show prices, so they never go anywhere else.
 
 ## 3. Video, 25 seconds
 
@@ -64,6 +86,8 @@ YouTube asks whether a video is "made for kids". Ours speaks to grown-ups; ask t
 
 ## 4. Feature graphic for Google Play
 
+Drawn by [`apps/mobile/assets/draw/store.mjs`](../../apps/mobile/assets/draw/store.mjs), which the command calls: `.data/store/<version>/graphic/graphic.png`, and `icon.png` beside it.
+
 1024 × 500, JPG or 24-bit PNG, no transparency [P2]. Without it the page cannot go live.
 
 > A snow globe stands on a doormat in the evening. Inside: a small street with warm windows. From the left, out of silver-blue Mist, looks Soxolo, already in full
@@ -80,7 +104,7 @@ YouTube asks whether a video is "made for kids". Ours speaks to grown-ups; ask t
 ## 5. Icon
 
 First version: [`apps/mobile/assets/icon.png`](../../apps/mobile/assets/icon.png), 1024 × 1024, drawn by the scripts in `apps/mobile/assets/draw`. Wick, the small
-flame, looks out of a glass globe. Apple takes it from the app. Google wants the same picture once more as 512 × 512 PNG [P2].
+flame, looks out of a glass globe. Apple takes it from the app. Google wants the same picture once more as 512 × 512 PNG [P2]: `npm run store:pictures` makes it.
 
 - [ ] Show it to ten grown-ups: "What is this app about, and who is it for?" If three of them say "for small children", make the eyes smaller and take away the
       pink cheeks. The icon may not say it either.

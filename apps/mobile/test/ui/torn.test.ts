@@ -3,7 +3,7 @@ import { isTorn } from '../../src/ui/text/torn.ts';
 
 it('sees half a word at the end of a line', () => {
   expect(isTorn(['Mantaripos', 'a'])).toBe(true);
-  expect(isTorn(['¿Empezamo', 's, Snoozle?'])).toBe(true);
+  expect(isTorn(['¿Empezamo', 's, Despertarde?'])).toBe(true);
 });
 
 it('leaves whole words, hyphens and addresses alone', () => {

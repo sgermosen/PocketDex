@@ -61,7 +61,7 @@ test('a new friend presses itself in once, on its own page', async ({ game }) =>
   await befriend(game, ['snoozle', 'grandoze']);
   await album(game);
   await expect(game.text('Page 2 of 5')).toBeVisible();
-  await expect(sticker(game, 'snoozle')).toHaveAttribute('aria-label', 'Snoozle');
+  await expect(sticker(game, 'snoozle')).toHaveAttribute('aria-label', 'Dozibel');
   await expect.poll(() => heard(game, 'sticker-press')).toBe(2);
   await game.picture('fresh', { also: ['small', 'tablet'] });
   expect(await heard(game, 'sticker-press')).toBe(2);

@@ -76,7 +76,7 @@ export function Sheets() {
         <Sheet key={shown} open={open === shown} onClose={close}>
           {shown === 'small' ? (
             <Page
-              title="Snoozle"
+              title="Dozibel"
               icon="tab-garden"
               onBack={close}
               backSign="close"

@@ -85,7 +85,7 @@ test('the first visit: one friend, one empty pot, and one kind thing to do', asy
   const [first] = await makeFriends(game, ['snoozle']);
   await game.tap('Garden');
   await game.at('garden');
-  await expect(id(game, 'step-care')).toHaveAttribute('aria-label', 'Look after Snoozle');
+  await expect(id(game, 'step-care')).toHaveAttribute('aria-label', 'Look after Dozibel');
   await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', 'Empty dream pot');
   await game.picture('first', ALL);
 
@@ -99,8 +99,8 @@ test('the first visit: one friend, one empty pot, and one kind thing to do', asy
   // whoever is touched comes closer, and "back" lets it go again
   await garden(game);
   await id(game, `painted-${first}`).click();
-  await expect(id(game, 'visit')).toHaveAttribute('aria-label', 'Visit Snoozle');
-  await expect(id(game, 'who')).toContainText('Snoozle');
+  await expect(id(game, 'visit')).toHaveAttribute('aria-label', 'Visit Dozibel');
+  await expect(id(game, 'who')).toContainText('Dozibel');
   await game.picture('friend', ALL);
   await game.do((g) => g.nav.back());
   await expect(id(game, 'visit')).toHaveCount(0);
@@ -122,7 +122,7 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   await garden(game);
   await game.tap('Plant a seed');
   await expect(game.text(/^Somebody of these \d+ is asleep inside\.$/)).toBeVisible();
-  await expect(id(game, 'sleepers').getByLabel('Snoozle')).toHaveCount(1);
+  await expect(id(game, 'sleepers').getByLabel('Dozibel')).toHaveCount(1);
   await game.picture('seeds', ALL);
   // another seed, other dreams
   const words = await game.text(/^Somebody of these/).textContent();
@@ -282,7 +282,7 @@ test('a screen reader hears every way once and no row of question marks', async 
   await expect(game.page.getByRole('button', { name: 'Back to the garden' })).toHaveCount(1);
   await id(game, 'back-to-garden').click();
   await id(game, 'pot-1').click();
-  await expect(id(game, 'sleepers').getByRole('img', { name: 'Snoozle' })).toHaveCount(1);
+  await expect(id(game, 'sleepers').getByRole('img', { name: 'Dozibel' })).toHaveCount(1);
   await expect(id(game, 'sleepers').getByRole('img', { name: '?', exact: true })).toHaveCount(0);
 });
 

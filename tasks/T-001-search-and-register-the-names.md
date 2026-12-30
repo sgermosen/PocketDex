@@ -53,6 +53,8 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 
    | In | Given up | Now | Why |
    |---|---|---|---|
+   | en | Snoozle | Dozibel | [Snoozles](https://www.target.com/p/aurora-large-dragon-snoozles-laid-back-stuffed-animal-blue-18/-/A-1001191721) are sleeping plush animals, and SNOOZLE is registered in the United States in [classes 24 and 41](https://markinton.com/trademark/snoozle-98337693) and in [class 16](https://markinton.com/trademark/snoozle-98575365), the class of an album |
+   | es | Snoozle | Despertarde | The same |
    | en | Stackaroo | Pancaroo | [Stack-a-Roos](https://thetoyinsider.com/toys/stack-a-roos), animals to stack for toddlers |
    | en | Blockle | Blockturnal | [A game of 2017](https://www.gamespot.com/games/blockle/) and [two in the browser](https://playgama.com/game/blockle) |
    | es | Blockle | Tropezoide | The same |
@@ -69,16 +71,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | es | Canguqueque | Pancanguro | "Queque" is a behind in Chile |
    | es | Deseachís | Soplideseo | One sound away from "desea hachís" |
 
-   **Snoozle has to go, too.** [Snoozles](https://www.target.com/p/aurora-large-dragon-snoozles-laid-back-stuffed-animal-blue-18/-/A-1001191721) are sleeping plush animals, and SNOOZLE is registered in the United States in
-   [classes 24 and 41](https://markinton.com/trademark/snoozle-98337693) and in [class 16](https://markinton.com/trademark/snoozle-98575365), which is the class of an album. The new names: **Dozibel** (doze + decibel; ask about
-   [DOZIEES](https://trademark.justia.com/792/24/doziees-79224578.html)), in Spanish **Despertarde** (despertar + tarde). It is one of the three first friends and stands in the browser tests of many screens, so it changes **in one go,
-   while nobody works on them, and before the pictures for the stores (T-113)**:
-
-   ```bash
-   git grep -l Snoozle -- . ':!docs/journal' ':!tasks' | xargs sed -i 's/Snoozle/Dozibel/g'
-   ```
-
-   Then the Spanish name with its pun in `packages/content/src/es/cozy-hollow.ts` (`snoozle`) and in the one Spanish line of `e2e/globe.spec.ts`, two rows in the table above, `npm run check` and the browser tests that `git diff --stat` names.
+   **Dozibel** (doze + decibel) has its name only since 30 December, 07:00 UTC: ask about [DOZIEES](https://trademark.justia.com/792/24/doziees-79224578.html). It is one of the three first friends and will be on many pictures. The lawyer should look at this one first.
 
    **Not searched yet.** We counted our own searches. Every English name was searched on the web once, most of them by whoever wrote them, and so were the Spanish names of the globes and festivals. 173 Spanish names of creatures were not:
 

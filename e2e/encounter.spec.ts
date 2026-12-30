@@ -196,7 +196,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await game.picture('card', { also: ['small', 'tablet'] });
   expect(await liesOn(below, part(game, 'encounter-go-on'))).toBe(true);
   await game.tap('We talked about it');
-  await expect(game.text('Snoozle heard every word.')).toBeVisible();
+  await expect(game.text('Dozibel heard every word.')).toBeVisible();
   await game.picture('card-talked', { languages: ['es'] });
   const { player } = await game.state();
   expect(player.album.snoozle).toMatchObject({ purified: 1, talked: true });
@@ -465,7 +465,7 @@ test('whoever only listens hears the page and the answer, and the voice leaves t
   await expect.poll(last, { timeout: 20_000 * PATIENCE }).toBe(`${moment} ${askTogether}`);
   // the second touch lies on the words that have moved there, and does not begin all over again
   await twice(game, await middleOf(game.control('We talked about it')));
-  await expect.poll(last).toBe('Snoozle heard every word.');
+  await expect.poll(last).toBe('Dozibel heard every word.');
   await game.tap('On we go');
   await expect.poll(last).toBeNull();
 });

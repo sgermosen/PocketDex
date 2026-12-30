@@ -90,7 +90,7 @@ export const species = inRealm('cozy-hollow', 1, [
   // ------------------------------------------------------------ five more minutes (first friend)
   ...family({ element: 'dream', mood: 'sleepy', seal: 'wave', treat: 'warm-milk', ring: 0, daypart: 'dawn', build: 'bright' }, [
     {
-      id: 'snoozle', name: 'Snoozle', tint: ['#8f9ade', '#f2b84b'],
+      id: 'snoozle', name: 'Dozibel', tint: ['#8f9ade', '#f2b84b'],
       moment: 'Born on a Monday at 7:02, between the first alarm and "five more minutes".',
       mischief: 'Presses the snooze button of clocks that are not even yours.',
       gift: 'Hums until the morning feels less sharp.',

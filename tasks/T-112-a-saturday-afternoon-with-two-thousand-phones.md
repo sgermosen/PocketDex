@@ -64,9 +64,6 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 - A server with `APP_ENV=production` refuses the invented town. `APP_ENV=staging` still takes it, so pretended phones that ask for squares get some there. The example for production reads a folder (`ATLAS_PROVIDER=files`), and without maps in it every square is a 404.
 
 ## Where it stands
-Just started.
-
-## Where it stands
 **Works** (2026-12-30, tried against one server with its small database): `npm run load -- doors|morning|walk|release|line` (`tools/load.ts`, parts in `tools/load/`), the report, `tools/test/load.test.ts`.
 `infra/load.sh`, `infra/compose.load.yml` and `.github/workflows/load.yml` are written; a small run with containers is on its way on GitHub.
 

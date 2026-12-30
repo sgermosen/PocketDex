@@ -3,7 +3,7 @@ export const photo = {
   title: 'Photo spot',
   take: 'Take the picture',
   pose: 'Another pose',
-  /** What a finger on a friend does: "Snoozle. Another pose". */
+  /** What a finger on a friend does: "Dozibel. Another pose". */
   poseOf: '{name}. Another pose',
   me: 'Me',
   /** Above the shelf, for the ear. */

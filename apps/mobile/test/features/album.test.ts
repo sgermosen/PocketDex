@@ -177,7 +177,7 @@ describe('a clue', () => {
     });
     expect(key('snoozle')).toEqual({ key: 'place', ring: 0, daypart: 'dawn' });
     expect(key('duvetta')).toMatchObject({ key: 'place' });
-    expect(key('duvetta', met(['snoozle']))).toEqual({ key: 'grows', name: 'Snoozle' });
+    expect(key('duvetta', met(['snoozle']))).toEqual({ key: 'grows', name: 'Dozibel' });
     expect(homeOf(species('duvetta'), nobody, content)).toMatchObject({ key: 'place' });
     expect(clueOf({ ...species('snoozle'), role: 'gift' }, nobody, content)).toEqual({ key: 'present' });
   });

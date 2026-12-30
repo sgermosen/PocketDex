@@ -72,14 +72,14 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
   await game.picture('campfire-steps', { also: ['small', 'tablet'] });
   await homeIsTheBiggest(game);
   await game.tap('Next');
-  await expect(game.text('Snoozle')).toBeVisible();
+  await expect(game.text('Dozibel')).toBeVisible();
   await game.picture('campfire-friends');
   await homeIsTheBiggest(game);
   await game.tap('Next');
   await game.picture('campfire-talk', { also: ['small'] });
   await homeIsTheBiggest(game);
   await game.tap('We talked about it');
-  await expect(game.text(/Snoozle heard every word/)).toBeVisible();
+  await expect(game.text(/Dozibel heard every word/)).toBeVisible();
   await game.tap('Next');
   await game.picture('campfire-thanks');
   await homeIsTheBiggest(game);
