@@ -23,6 +23,8 @@ export type Origin =
   | { kind: 'stage'; realm: RealmDef; stage: StageDef }
   | { kind: 'festival'; event: EventDef };
 
+export type DrawerId = 'me' | CosmeticSlot;
+
 export interface Thing {
   look: CosmeticDef;
   /** worn = on the keeper, owned = in the drawer, asleep = still waits somewhere. */
@@ -108,6 +110,10 @@ function choicesIn(slot: CosmeticSlot, player: Wardrobe, content: GameContent): 
 /** With one lantern and an empty drawer the dice would do nothing: then there are none. */
 export const canDressUp = (player: Wardrobe, content: GameContent): boolean =>
   DRESSED.some((slot) => choicesIn(slot, player, content).length > 1);
+
+/** The drawer that is open at the beginning: one in which something can be done. A new keeper begins with itself. */
+export const firstDrawer = (player: Wardrobe, content: GameContent): DrawerId =>
+  COSMETIC_SLOTS.find((slot) => choicesIn(slot, player, content).length > 1) ?? 'me';
 
 /** The dice: one owned thing or nothing from each drawer, and always something else than now. */
 export function dressUp(player: Wardrobe, content: GameContent, seed: number): Dress {

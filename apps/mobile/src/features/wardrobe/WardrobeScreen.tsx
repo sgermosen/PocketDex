@@ -24,9 +24,8 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import type { Dress, Thing } from './drawers.ts';
-import { canDressUp, comesOff, DRESSED, drawerOf, dressUp, inOrder, surprise } from './drawers.ts';
-import type { DrawerId } from './Things.tsx';
+import type { DrawerId, Dress, Thing } from './drawers.ts';
+import { canDressUp, comesOff, DRESSED, drawerOf, dressUp, firstDrawer, inOrder, surprise } from './drawers.ts';
 import { About, DrawerButton, ON_WALKS, ThingPlate, whereOf } from './Things.tsx';
 import { useDressing } from './use-dressing.ts';
 
@@ -55,9 +54,9 @@ export function WardrobeScreen() {
   const { worn, avatar, putOn, become } = useDressing();
 
   const dressed = useMemo(() => ({ wardrobe: { ...player.wardrobe, equipped: worn } }), [player.wardrobe, worn]);
-  const [open, setOpen] = useState<DrawerId>('hat');
+  const [open, setOpen] = useState(() => firstDrawer(player, content));
   /** The order of the drawer from when it was opened: nothing jumps away under the finger. */
-  const [order, setOrder] = useState<readonly CosmeticId[]>(() => orderOf('hat'));
+  const [order, setOrder] = useState<readonly CosmeticId[]>(() => orderOf(open));
   /** A sleeping thing that was touched last. */
   const [looked, setLooked] = useState<CosmeticId | null>(null);
   const [before, setBefore] = useState<Before>({});

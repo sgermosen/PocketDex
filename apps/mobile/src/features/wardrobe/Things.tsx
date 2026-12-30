@@ -24,10 +24,8 @@ import {
   vinyl,
   Words,
 } from '../../ui/index.ts';
-import type { Origin, Thing } from './drawers.ts';
+import type { DrawerId, Origin, Thing } from './drawers.ts';
 import { comesOff } from './drawers.ts';
-
-export type DrawerId = 'me' | CosmeticSlot;
 
 export function DrawerButton({
   id,
