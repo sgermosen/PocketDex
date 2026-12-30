@@ -47,7 +47,7 @@ delete what belongs to this family, the whole account only after 14 days with a 
 and nobody learns whether an address has an account.
 
 Even a perfect bot gains little: no market, no gifts of value to strangers, trades only between approved families, bound starters and store
-creatures, no leaderboards.
+creatures, everybody bound who comes out of the save of a guest or for a quest begun there, no leaderboards.
 
 ### Policies
 

@@ -83,7 +83,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     ground,
     farGround: middle,
     floor,
-    seam: tone(middle, -0.1, 1.05),
+    seam: tone(middle, -0.07, 1.05),
     thread: tone(mix(middle, CREAM, 0.75), 0.02),
     street,
     farStreet: mix(street, kerb, 0.5),

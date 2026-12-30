@@ -98,7 +98,7 @@ export function* patchesIn(
 function quilt(): Pattern {
   const size = 16;
   return {
-    pieces: [0, 3, 1, 2].map((k) => squares(size, 0.5, 2.4)[k]!),
+    pieces: [0, 3, 1, 2].map((k) => squares(size, 0.4, 2.2)[k]!),
     far: 2,
     puffy: true,
     sewnM: size,

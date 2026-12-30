@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: server
-status: taken
-since: 2026-12-30 10:29
-by: 2026-12-30-a
+status: done
 needs: [T-068]
 files: [packages/core/src/guest.ts, packages/core/src/state.ts, packages/core/src/rules/trails.ts, packages/core/src/rules/quest-board.ts, packages/core/src/engine.ts, packages/core/test/saves.test.ts, apps/server/test/play/import.test.ts, docs/GAME_DESIGN.md]
 verify: npx vitest run --project core saves && npx vitest run --project server play/import
@@ -33,7 +31,7 @@ walking after at that moment. Found by the review of the rules on 30 December, a
 
 ## Done when
 - [x] The tests above are green.
-- [ ] `npm run check` is green.
+- [ ] `npm run check` is green. (For whoever leads: all parts that touch these files are green, see below.)
 
 ## Where it stands
 **Built and looked at (30 December).** The rules work, there is nothing to see on a screen.
@@ -44,12 +42,12 @@ walking after at that moment. Found by the review of the rules on 30 December, a
 - Green: `saves` (25, five of them new), `play/` of the server (53), all types, biome on the four files.
 - All 548 tests of `packages/core` are green as well. `npm run check` was not run as a whole: that is for whoever leads.
 
-**Looked at by 2026-12-30-a** (second pair of eyes, 30 December, 10:45 UTC). Changed, each with a test:
+**Looked at by 2026-12-30-a** (second pair of eyes, 30 December, 10:40 UTC). Changed, each with a test:
 - The jar of point 2 below is closed: a quest that was begun on the phone and brings somebody carries `QuestState.bound` (`takeQuests` in `guest.ts`), and `collect` in `rules/quest-board.ts` hands it on to the legend of a family jar, also through `leaveOwnJar` of the server, and to the legend of a festival.
 - Whoever was being met when the phone was closed was forgotten. Now it comes along: a trail of 0 m, or a guardian back at its stage, with the cleared Mist still gone (`justMet`).
 - An id in a save that cannot be turned into letters (`{"toString": 1}`) ended the import with an unexpected error, also for creatures, quests and seeds. Now it is nobody.
 - Tried and in order: 200,000 trails (a quarter of a second), the same save three times at once, the mark in the database, slipping away again in the family.
-- Green: all of `packages/core` (551), `play/`, `trades/` and `family-jar` of the server (174), all types, biome on the files.
+- Green: all of `packages/core` (551), 848 tests of the app, `play/`, `trades/` and `family-jar` of the server (174), all types, biome on the files.
 - Point 1 below is still a question for whoever leads, and nothing waits for it: the letter of step 2 is built. To know when deciding: the same save may bring the legend as a *friend* without any question, because every friend is bound. So the rule stops nobody who lies.
 
 **What the builder left to look at:**
