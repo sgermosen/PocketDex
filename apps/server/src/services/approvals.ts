@@ -116,6 +116,17 @@ export class Approvals {
     for (const { family_id } of gone) await this.notices.send(t, { topic: 'approval', family: family_id });
   }
 
+  /** Questions about these players come or go, because somebody is paused or plays again. The answer stays with the desk. */
+  async lookAgain(t: Tx, playerIds: string[]): Promise<void> {
+    const rows = await t.query<{ family_id: string }>(
+      `SELECT DISTINCT q.family_id FROM approvals q JOIN friendships f ON f.id = q.subject
+       WHERE q.kind = 'friend' AND q.answered_at IS NULL
+         AND (CASE WHEN f.a_id = q.kid_id THEN f.b_id ELSE f.a_id END) = ANY($1::UUID[]) ORDER BY q.family_id`,
+      [playerIds],
+    );
+    for (const { family_id } of rows) await this.notices.send(t, { topic: 'approval', family: family_id });
+  }
+
   // ---------------------------------------------------------------- for the grown-ups
 
   /** Open questions of the own family, oldest first; whoever answers makes room for the next. A child has none. */
@@ -158,8 +169,8 @@ export class Approvals {
       if (yes) await this.families.needVerified(t, playerId);
       const there = await desk.lock(t, question, playerId);
       // the grown-up may have been deleted since the request began, and then nobody is there who could sign
-      const [row] = await t.query<{ answer: boolean | null }>(
-        'SELECT q.answer FROM approvals q JOIN players g ON g.id = $2 WHERE q.id = $1 FOR UPDATE OF q',
+      const [row] = await t.query<{ answer: boolean | null; suspended: boolean }>(
+        'SELECT q.answer, g.suspended FROM approvals q JOIN players g ON g.id = $2 WHERE q.id = $1 FOR UPDATE OF q',
         [id, playerId],
       );
       if (row && row.answer !== null) {
@@ -167,6 +178,8 @@ export class Approvals {
         throw refuse('conflict', 'Somebody has already answered');
       }
       if (!row || !there) throw refuse('notFound');
+      // paused since this request began
+      if (row.suspended) throw refuse('suspended');
       await t.query('UPDATE approvals SET answered_at = $2, answer = $3, answered_by = $4 WHERE id = $1', [
         id,
         this.base.clock.now(),

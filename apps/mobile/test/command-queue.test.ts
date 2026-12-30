@@ -181,7 +181,7 @@ describe('the queue', () => {
     it('goes back to the hour in which it was, when the server has said by how much the clock was wrong', () => {
       // three hours ahead, and the network came back an hour after the walk
       const queue = queueOf([5, 190, 191, 200]);
-      queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE);
+      queue.noLaterThan(WEDNESDAY + 80 * MINUTE, { ms: 180 * MINUTE, isSure: true });
       const minute = (time?: number) => time && (time - WEDNESDAY) / MINUTE;
       expect(queue.plain().map((e) => [minute(e.at), minute(e.shownAt)])).toEqual([
         [5, undefined],
@@ -191,7 +191,7 @@ describe('the queue', () => {
       ]);
       // asked again, everything stays, and so does what the clock showed
       const moved = queue.plain();
-      expect(queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE)).toBe(false);
+      expect(queue.noLaterThan(WEDNESDAY + 80 * MINUTE, { ms: 180 * MINUTE, isSure: true })).toBe(false);
       expect(queue.plain()).toEqual(moved);
       queue.noLaterThan(WEDNESDAY + 15 * MINUTE);
       expect(minute(queue.last!.shownAt)).toBe(200);
@@ -209,12 +209,12 @@ describe('the queue', () => {
       }));
       const minute = (time: number) => (time - WEDNESDAY) / MINUTE;
       const queue = new CommandQueue(entries, WEDNESDAY);
-      queue.noLaterThan(WEDNESDAY + 40 * MINUTE, 2 * DAY);
+      queue.noLaterThan(WEDNESDAY + 40 * MINUTE, { ms: 2 * DAY, isSure: true });
       expect(queue.plain().map((e) => minute(e.at))).toEqual([0, 1, 30, 31]);
       expect(queue.plain().map((e) => minute(e.shownAt!))).toEqual(minutes);
       // a time that has not come yet is no time to hold on to
       const lost = new CommandQueue(entries, WEDNESDAY + 9 * DAY);
-      lost.noLaterThan(WEDNESDAY + 40 * MINUTE, 2 * DAY);
+      lost.noLaterThan(WEDNESDAY + 40 * MINUTE, { ms: 2 * DAY, isSure: true });
       expect(lost.plain().map((e) => minute(e.at))).toEqual([5 - day, 6 - day, 30, 31]);
     });
 

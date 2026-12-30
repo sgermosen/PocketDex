@@ -29,6 +29,8 @@ export const familyRoutes: Area = ({ router, services }) => {
       const { db } = base;
       const row = await players.read(db, session.playerId);
       const family = await families.info(db, session.familyId, session.role);
+      // when the children were here last is nothing for somebody who may have got in by force
+      if (row.suspended) for (const m of family.members) if (m.playerId !== session.playerId) delete m.lastDay;
       const { purchases, monthlyCapCents, raise } = await families.read(db, session.familyId);
       // children have no address, and money that waits is nothing for them
       const account = session.role === 'adult' ? await accounts.account(db, session.playerId) : null;
@@ -79,6 +81,7 @@ export const familyRoutes: Area = ({ router, services }) => {
 
   router.route('DELETE /v1/family/players/:id', {
     access: 'adult',
+    whileSuspended: true,
     body: z.strictObject({ password: givenPassword }),
     async handler({ session, params, body }) {
       await farewell.removeKid(session, params.id, body.password);

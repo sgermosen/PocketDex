@@ -15,6 +15,7 @@ import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
 import { GlobeScene } from './globe/GlobeScene.tsx';
 import { GlobeMapLayer, mapWork } from './globe/MapLayer.tsx';
+import { Seal } from './look/Seal.tsx';
 import { loop } from './loop.ts';
 import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
@@ -114,6 +115,7 @@ export function Root() {
         <StageSet scene={scene} />
         <Effects />
       </ViroNode>
+      <Seal />
     </ViroScene>
   );
 }

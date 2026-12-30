@@ -3,7 +3,8 @@
  * makes no difference to anybody: an afternoon outside would otherwise be thousands of them.
  */
 import type { Command, GameContent, PlayerState, QueuedCommand } from '@game/core';
-import { execute, MINUTE } from '@game/core';
+import { DAY, execute, HOUR, MINUTE } from '@game/core';
+import type { Ahead } from '../../services/shared/clock.ts';
 import { samePlayer } from './same.ts';
 
 export interface Entry extends QueuedCommand {
@@ -18,6 +19,8 @@ type Tick = Extract<Command, { type: 'tick' }>;
 const LONGEST_TICK = 2 * MINUTE;
 const LONGEST_WALK = 10 * MINUTE;
 const A_BREATH = 1_000;
+/** Whoever is mistaken by more than this has turned the day and not the hour. */
+const WRONG_DAY = 6 * HOUR;
 /**
  * So much time lies before a command at least: the minutes that it says have passed. The server believes no more play than there was time.
  * A longer tick only says that the app has slept or that its clock has jumped.
@@ -107,19 +110,26 @@ export class CommandQueue {
    * The clock of this phone was ahead and has been corrected: nothing that is waiting can have happened later than now,
    * and the server refuses what comes from the future. The time between two commands stays as it was, or a whole walk would
    * have happened in one moment, and the server does not believe that either. aheadBy: by how much the clock was wrong, when that is
-   * known: whoever has played before supper and finds the network after it has not played in the quiet hours.
+   * known: whoever has played before supper and finds the network after it has not played in the quiet hours. When it is not sure, because
+   * the clock was put back by hand hours after the walk, whole days are tried first: then the hour was the right one.
    *
    * A moved command remembers what the clock showed. The rules find those who were met there by it (Engine.seen), and count everything
    * else in the true time. Returns whether anything was changed.
    */
-  noLaterThan(now: number, aheadBy = 0): boolean {
+  noLaterThan(now: number, { ms: aheadBy, isSure }: Ahead = { ms: 0, isSure: false }): boolean {
     let next = now;
     let ahead = 0;
     let changed = false;
-    for (const entry of [...this.entries].reverse()) {
+    for (let i = this.entries.length - 1; i >= 0; i--) {
+      const entry = this.entries[i]!;
       // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
       if (entry.at <= next) ahead = 0;
-      else ahead = Math.max(ahead, aheadBy, entry.at - next);
+      else {
+        const isFirst = !ahead;
+        ahead = Math.max(ahead, aheadBy, entry.at - next);
+        const days = Math.ceil(ahead / DAY) * DAY;
+        if (isFirst && !isSure && ahead > WRONG_DAY && this.hasRoom(i, days)) ahead = days;
+      }
       if (ahead) {
         changed = true;
         entry.shownAt ??= entry.at;
@@ -129,6 +139,12 @@ export class CommandQueue {
     }
     if (ahead) this.notTooEarly();
     return changed;
+  }
+
+  /** Can the walk that ends here have been so much earlier? Not when it would have begun before something that came before it. */
+  private hasRoom(last: number, ahead: number): boolean {
+    for (let i = last; i > 0; i--) if (this.entries[i - 1]!.at <= this.entries[i]!.at - ahead) return true;
+    return this.entries[0]!.at - ahead >= this.after;
   }
 
   /**

@@ -254,19 +254,19 @@ export class Accounts {
         [hash],
       );
       const { ok, outdated } = await passwords.verify(request.password, row?.password_hash ?? null);
-      return row && ok ? { id: row.player_id, outdated } : null;
+      return row && ok ? { id: row.player_id, outdated, checked: row.password_hash } : null;
     });
     if (!account) throw refuse('credentials');
     await attempts.clear(here);
-    if (account.outdated)
-      await base.db.query('UPDATE accounts SET password_hash = $2 WHERE player_id = $1', [
-        account.id,
-        await passwords.hash(request.password),
-      ]);
+    const fresh = account.outdated ? await passwords.hash(request.password) : account.checked;
     return base.db.tx(async (t) => {
-      // the 14 days of farewell.ts may be over in this very second
-      const [still] = await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR KEY SHARE', [account.id]);
-      if (!still) throw refuse('credentials');
+      // the 14 days of farewell.ts may be over in this very second, somebody may have chosen a new password, or the support
+      // team has forgotten this one (pauses.ts). Without a look here the old password would open the door once more
+      const { count } = await t.query(
+        'UPDATE accounts SET password_hash = $3 WHERE player_id = $1 AND password_hash = $2',
+        [account.id, account.checked, fresh],
+      );
+      if (count === 0) throw refuse('credentials');
       await devices.remember(t, visitor.deviceId, visitor.platform);
       return sessions.create(t, { id: account.id, role: 'adult' }, visitor.deviceId);
     });

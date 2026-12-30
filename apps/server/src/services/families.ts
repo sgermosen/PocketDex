@@ -156,6 +156,18 @@ export class Families {
 
   // ---------------------------------------------------------------- members and codes
 
+  /** Is there another grown-up in the family who is not paused, and can do all of it instead? */
+  async hasOtherGrownUp(
+    db: Queryable,
+    { playerId, familyId }: { playerId: string; familyId: string },
+  ): Promise<boolean> {
+    const rows = await db.query(
+      "SELECT 1 FROM players WHERE family_id = $1 AND id <> $2 AND role = 'adult' AND NOT suspended LIMIT 1",
+      [familyId, playerId],
+    );
+    return rows.length > 0;
+  }
+
   /** Has this grown-up confirmed the address? A child has no address. */
   async isVerified(db: Queryable, playerId: string): Promise<boolean> {
     const [row] = await db.query<{ verified: boolean }>(

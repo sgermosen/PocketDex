@@ -171,19 +171,19 @@ describe('the time of the game', () => {
     const ahead = opened(3 * HOUR);
     await settled();
     ahead.notBefore(NOON + 3 * HOUR);
-    expect(ahead.aheadBy()).toBe(0);
+    expect(ahead.aheadBy().ms).toBe(0);
     ahead.correctClock(-2 * HOUR);
     ahead.correctClock(-HOUR);
-    expect(ahead.aheadBy()).toBe(3 * HOUR);
+    expect(ahead.aheadBy().ms).toBe(3 * HOUR);
     const again = opened(3 * HOUR);
     await settled();
     again.notBefore(NOON + 3 * HOUR);
-    expect(again.aheadBy()).toBe(3 * HOUR);
+    expect(again.aheadBy().ms).toBe(3 * HOUR);
     again.notBefore(NOON + MINUTE);
-    expect(again.aheadBy()).toBe(0);
+    expect(again.aheadBy().ms).toBe(0);
     // behind is something else
     again.correctClock(HOUR);
-    expect(again.aheadBy()).toBe(0);
+    expect(again.aheadBy().ms).toBe(0);
   });
 
   it('believes an answer of the server more than what it remembers', async () => {

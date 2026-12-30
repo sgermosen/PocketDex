@@ -1,26 +1,393 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
+diff --git a/apps/server/src/routes/console-families.ts b/apps/server/src/routes/console-families.ts
+index f48662e232678da0bcaa81661e94bb97fba8dca9..e71888ef33330b7613189d2d8ec9233496ef0381 100644
+--- a/apps/server/src/routes/console-families.ts
++++ b/apps/server/src/routes/console-families.ts
+@@ -1,4 +1,5 @@
+ /** Operations console, second part: one family has written to us. Who may do what stands in ADMIN_ACCESS. */
++import { PAUSE_REASONS } from '@game/core';
+ import { z } from 'zod';
+ import type { Limit } from '../http/route.ts';
+ import { grantSchema } from '../services/grant-schema.ts';
+@@ -40,6 +41,13 @@ const status = z.enum({
+   expired: 'expired',
+ } satisfies { [S in OrderStatus]: S });
+ 
++/** It chooses the letter to the family. */
++const why = z.enum(PAUSE_REASONS);
++const pause = z.discriminatedUnion('suspended', [
++  z.strictObject({ suspended: z.literal(true), reason, why }),
++  z.strictObject({ suspended: z.literal(false), reason }),
++]);
++
+ const perHour = (max: number): Limit[] => [{ by: 'session', max, windowS: 3_600 }];
+ 
+ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff, support } }) => {
+@@ -73,12 +81,20 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
+   router.route('POST /admin/api/players/:id/suspend', {
+     access,
+     params,
+-    body: z.strictObject({ suspended: z.boolean(), reason }),
++    body: pause,
+     limits: perHour(60),
+-    async handler({ session, params, body }) {
+-      await support.suspend(session, params.id, body);
+-      return { ok: true };
+-    },
++    handler: async ({ session, params, body }) => ({ ok: true, ...(await support.suspend(session, params.id, body)) }),
++  });
++
++  router.route('POST /admin/api/players/:id/suspend-family', {
++    access,
++    params,
++    body: pause,
++    limits: perHour(60),
++    handler: async ({ session, params, body }) => ({
++      ok: true,
++      ...(await support.suspendFamily(session, params.id, body)),
++    }),
+   });
+ 
+   // ---------------------------------------------------------------- what waits for a person
+@@ -100,13 +116,13 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
+   router.route('POST /admin/api/risk/:id', {
+     access,
+     params,
+-    body: z.strictObject({ decision: z.enum(['clear', 'suspend']), note: reason }),
++    body: z.discriminatedUnion('decision', [
++      z.strictObject({ decision: z.literal('suspend'), note: reason, why }),
++      z.strictObject({ decision: z.literal('clear'), note: reason }),
++    ]),
+     // it can pause somebody as well, so it is no way around the limit above
+     limits: perHour(60),
+-    async handler({ session, params, body }) {
+-      await support.settle(session, params.id, body);
+-      return { ok: true };
+-    },
++    handler: async ({ session, params, body }) => ({ ok: true, ...(await support.settle(session, params.id, body)) }),
+   });
+ 
+   // ---------------------------------------------------------------- orders
+diff --git a/apps/server/src/routes/friends.ts b/apps/server/src/routes/friends.ts
+index 4e915d74fa74fe2eb78dbe40d87e63cf6ca2c447..f58cf52d772f3241f64ae923dc27120f0c14588a 100644
+--- a/apps/server/src/routes/friends.ts
++++ b/apps/server/src/routes/friends.ts
+@@ -85,6 +85,7 @@ export const friendRoutes: Area = ({ router, services }) => {
+ 
+   exporter.exporters
+     .set('friends', (db, playerId) => friends.stored(db, playerId))
++    .set('endedFriends', (db, playerId) => friends.storedEnded(db, playerId))
+     .set('gifts', (db, playerId) => gifts.stored(db, playerId))
+     .set('questions', (db, playerId) => approvals.stored(db, playerId))
+     .set('lastQuestionMail', (db, playerId) => approvals.lastMail(db, playerId));
+diff --git a/apps/server/src/services/export.ts b/apps/server/src/services/export.ts
+index b896f88c4a1f808bb280f1d3df68e39edad89f25..27661a3ce715c795ceecbc903984ef79181ccf43 100644
+--- a/apps/server/src/services/export.ts
++++ b/apps/server/src/services/export.ts
+@@ -1,5 +1,5 @@
+ /** Everything that we know about a family, as one JSON text that people and programs can read. */
+-import type { DevicePlatform, DeviceTrust, MemberRole, PlayerState } from '@game/core';
++import type { DevicePlatform, DeviceTrust, MemberRole, PauseReason, PlayerState } from '@game/core';
+ import type { Queryable } from '../db/index.ts';
+ import { refuse } from '../http/errors.ts';
+ import type { Accounts } from './accounts.ts';
+@@ -8,12 +8,26 @@ import type { Families } from './families.ts';
+ import type { Guard } from './guard.ts';
+ import type { PlayerSession, Sessions } from './sessions.ts';
+ 
++/** For a grown-up who is paused and not the only one. */
++const ONLY_YOU =
++  'This account is paused, so this file has only your own part. Another grown-up of the family can export what belongs to the children.';
++
+ /** Another area adds what it stores about a player: `farewell` deletes it, `export` has to show it. */
+ export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
+ 
+ /** How times look in the file. */
+ export const iso = (at: number | null): string | null => (at === null ? null : new Date(at).toISOString());
+ 
++/** Has somebody of this family been paused because a letter could put somebody in danger? */
++export async function dangerIn(db: Queryable, playerId: string): Promise<boolean> {
++  const rows = await db.query(
++    `SELECT 1 FROM players p JOIN players q ON q.family_id = p.family_id JOIN audit a ON a.target = q.id::TEXT
++     WHERE p.id = $1 AND a.detail ->> 'why' = 'danger' LIMIT 1`,
++    [playerId],
++  );
++  return rows.length > 0;
++}
++
+ export class Export {
+   /** Name in the file -> reader. */
+   readonly exporters = new Map<string, Exporter>();
+@@ -29,11 +43,16 @@ export class Export {
+     this.sessions = sessions;
+   }
+ 
+-  /** The own data and that of the children. Another grown-up appears only with what the family sees anyway. */
++  /**
++   * The own data and that of the children. Another grown-up appears only with what the family sees anyway. A grown-up who
++   * is paused gets only the own part as long as another one can export the children: the file tells the exact time of
++   * the last move of each child, and whoever is paused may have got in by force. A single parent keeps the whole file.
++   */
+   async run(session: PlayerSession): Promise<Record<string, unknown>> {
+     const { db, clock } = this.base;
+     const account = await this.accounts.account(db, session.playerId);
+     const info = await this.families.info(db, session.familyId);
++    const hasAll = !session.suspended || !(await this.families.hasOtherGrownUp(db, session));
+     const [dates] = await db.query<{ verified_at: number | null; verify_sent_at: number | null; terms_at: number }>(
+       'SELECT verified_at, verify_sent_at, terms_at FROM accounts WHERE player_id = $1',
+       [session.playerId],
+@@ -60,16 +79,17 @@ export class Export {
+     >(
+       `SELECT id, player_id, ordered_by, offer_id, price_cents, provider, status, transaction_id, note,
+               created_at, paid_at, granted_at, refunded_at
+-       FROM orders WHERE family_id = $1 ORDER BY created_at`,
+-      [session.familyId],
++       FROM orders WHERE family_id = $1 AND ($2 OR player_id = $3 OR ordered_by = $3) ORDER BY created_at`,
++      [session.familyId, hasAll, session.playerId],
+     );
+     const members = await db.query<{ id: string; role: MemberRole }>(
+-      'SELECT id, role FROM players WHERE family_id = $1 AND (id = $2 OR role = $3) ORDER BY created_at, id',
+-      [session.familyId, session.playerId, 'kid'],
++      'SELECT id, role FROM players WHERE family_id = $1 AND (id = $2 OR (role = $3 AND $4)) ORDER BY created_at, id',
++      [session.familyId, session.playerId, 'kid', hasAll],
+     );
+     return {
+       about:
+-        'Everything that is stored about this family, except passwords and keys, which nobody can read, and technical numbers that disappear after some days. There are no names of children, no birthdays, no addresses and no places, because the game never collects them.',
++        'Everything that is stored about this family, except passwords and keys, which nobody can read, and technical numbers that disappear after some days. There are no names of children, no birthdays, no addresses and no places, because the game never collects them. We leave out what would tell something about another family or could put somebody in danger.',
++      ...(hasAll ? {} : { onlyYou: ONLY_YOU }),
+       exportedAt: iso(clock.now()),
+       account: {
+         email: account.email,
+@@ -83,14 +103,17 @@ export class Export {
+       },
+       family: {
+         ...info,
++        ...(hasAll
++          ? {}
++          : { members: info.members.map(({ playerId, role, nickname }) => ({ playerId, role, nickname })) }),
+         createdAt: iso(family.created_at),
+-        lastDay: family.last_day,
++        ...(hasAll ? { lastDay: family.last_day } : {}),
+         purchases: family.purchases ? 'on' : 'off',
+         monthlyCapCents: family.cap_cents,
+         nextMonthlyCapCents: family.next_cap_cents,
+         nextMonthlyCapFrom: iso(family.next_cap_at),
+       },
+-      devices: (await this.sessions.list(session)).map((d) => ({ ...d, createdAt: iso(d.createdAt) })),
++      devices: (await this.sessions.list(session, hasAll)).map((d) => ({ ...d, createdAt: iso(d.createdAt) })),
+       orders: orders.map(({ created_at, paid_at, granted_at, refunded_at, ...o }) => ({
+         ...o,
+         created_at: iso(created_at),
+@@ -110,10 +133,12 @@ export class Export {
+       last_day: string | null;
+       imported_at: number | null;
+       suspended: boolean;
++      paused_at: number | null;
++      paused_why: PauseReason | null;
+       state: PlayerState;
+       guard: Guard;
+     }>(
+-      'SELECT role, friend_code, created_at, last_day, imported_at, suspended, state, guard FROM players WHERE id = $1',
++      'SELECT role, friend_code, created_at, last_day, imported_at, suspended, paused_at, paused_why, state, guard FROM players WHERE id = $1',
+       [id],
+     );
+     if (!row) throw refuse('notFound');
+@@ -148,7 +173,8 @@ export class Export {
+     );
+     const more: Record<string, unknown> = {};
+     for (const [name, read] of this.exporters) more[name] = await read(db, id);
+-    const { role, friend_code, created_at, last_day, imported_at, suspended, state, guard } = row;
++    const { role, friend_code, created_at, last_day, imported_at, suspended, paused_at, paused_why, state, guard } =
++      row;
+     return {
+       playerId: id,
+       role,
+@@ -157,6 +183,7 @@ export class Export {
+       lastDay: last_day,
+       importedAt: iso(imported_at),
+       suspended,
++      ...(suspended ? { pausedAt: iso(paused_at), pausedWhy: paused_why === 'danger' ? null : paused_why } : {}),
+       clock: { minutesFromUtc: guard.tz, lastMoveAt: iso(guard.at) },
+       consents: consents.map((c) => ({
+         version: c.version,
+diff --git a/apps/server/src/services/farewell.ts b/apps/server/src/services/farewell.ts
+index 5b4ad44619a23d0dda6c99917ed3c5b4899a4aa5..1224449a5a22659c63adf684021f32652d9e6347 100644
+--- a/apps/server/src/services/farewell.ts
++++ b/apps/server/src/services/farewell.ts
+@@ -152,6 +152,7 @@ export class Farewell {
+     await this.base.db.tx(async (t) => {
+       await this.families.lock(t, session.familyId);
+       await this.families.needVerified(t, session.playerId);
++      await this.needSay(t, session);
+       const [kid] = await t.query<{ role: string; nickname: string }>(
+         'SELECT role, nickname FROM players WHERE id = $1 AND family_id = $2',
+         [kidId, session.familyId],
+@@ -164,6 +165,15 @@ export class Farewell {
+     });
+   }
+ 
++  /**
++   * A parent who is paused keeps this right when nobody else in the family can use it. Otherwise the other grown-up decides:
++   * it cannot be undone, and the pause may be there because of this grown-up.
++   */
++  private async needSay(t: Tx, session: PlayerSession): Promise<void> {
++    const [paused] = await t.query('SELECT 1 FROM players WHERE id = $1 AND suspended', [session.playerId]);
++    if (paused && (await this.families.hasOtherGrownUp(t, session))) throw refuse('suspended');
++  }
++
+   // ---------------------------------------------------------------- the end
+ 
+   /** One leaves, the family stays. The caller holds the family and has made sure that this is allowed. */
+diff --git a/apps/server/src/services/friends.ts b/apps/server/src/services/friends.ts
+index 28e166859cb51054a45b92d83c9e2bd4119fb93b..7ed9afc428453a5b22918f051792e99c32077deb 100644
+--- a/apps/server/src/services/friends.ts
++++ b/apps/server/src/services/friends.ts
+@@ -21,7 +21,7 @@ import { newId } from '../lib/ids.ts';
+ import { APPROVAL_TEXTS } from './approval-texts.ts';
+ import type { Approvals, Desk } from './approvals.ts';
+ import type { Base } from './base.ts';
+-import { iso } from './export.ts';
++import { dangerIn, iso } from './export.ts';
+ import type { Families } from './families.ts';
+ import type { Friendship, FriendshipRow, Side, Voice } from './friends-table.ts';
+ import {
+@@ -31,6 +31,7 @@ import {
+   lockFriendship,
+   OTHER,
+   readFriendship,
++  rememberEnded,
+   saveFriendship,
+   seenSince,
+   silent,
+@@ -264,7 +265,10 @@ export class Friends {
+   private async hold(t: Tx, me: PlayerSession, otherId: string): Promise<(Pair & { side: Side }) | null> {
+     if (me.role === 'kid') await this.approvals.hold(t, me.familyId);
+     const pair = await this.lock(t, me.playerId, otherId);
+-    return pair && { ...pair, side: pair.a.id === me.playerId ? 'a' : 'b' };
++    const side = pair?.a.id === me.playerId ? 'a' : 'b';
++    // paused since this request began
++    if (pair?.[side].suspended) throw refuse('suspended');
++    return pair && { ...pair, side };
+   }
+ 
+   /** `by`: the grown-up who is about to sign. null: one of the two does not exist. */
+@@ -322,13 +326,15 @@ export class Friends {
+     await this.base.db.tx(async (t) => {
+       const pair = await this.lock(t, me, otherId);
+       // what this player cannot see is not there: a second touch must not throw away a new request
+-      if (pair && this.seen(pair, pair.a.id === me ? 'a' : 'b')) await this.remove(t, pair);
++      if (pair && this.seen(pair, pair.a.id === me ? 'a' : 'b')) await this.remove(t, pair, session.playerId);
+     });
+   }
+ 
+-  private async remove(t: Tx, pair: Pair): Promise<void> {
+-    const { id } = pair.friendship!;
++  private async remove(t: Tx, pair: Pair, by: string): Promise<void> {
++    const { id, since } = pair.friendship!;
+     await t.query('DELETE FROM friendships WHERE id = $1', [id]);
++    if (since !== null)
++      await rememberEnded(t, { id, a: pair.a.id, b: pair.b.id, since, at: this.base.clock.now(), by });
+     await this.approvals.drop(t, 'friend', id);
+     for (const work of this.ending) await work(t, pair.a.id, pair.b.id);
+     await this.tell(t, pair, null);
+@@ -374,7 +380,7 @@ export class Friends {
+       },
+       decide: async (t, { kidId, subject }, yes, by) => {
+         const pair = (await lock(t, subject, by))!;
+-        if (!yes) return this.remove(t, pair);
++        if (!yes) return this.remove(t, pair, by);
+         const voice = { okAt: this.base.clock.now(), okBy: by };
+         await this.write(t, pair, pair.a.id === kidId ? 'a' : 'b', voice);
+       },
+@@ -394,4 +400,19 @@ export class Friends {
+       grownUp: own.okBy,
+     }));
+   }
++
++  /**
++   * Friendships that have ended: only from which day until which. Who has ended it is about the other family, and so we
++   * leave it out, like the name (Art. 15(4) GDPR). Whoever asks us sees that there is a line, and what it is for.
++   * Nothing at all in a family that we have paused because somebody could be in danger: the days alone would show there
++   * who has cut a contact.
++   */
++  async storedEnded(db: Queryable, playerId: string): Promise<unknown[]> {
++    if (await dangerIn(db, playerId)) return [];
++    const rows = await db.query<{ since: number; ended_at: number }>(
++      'SELECT since, ended_at FROM ended_friendships WHERE a_id = $1 OR b_id = $1 ORDER BY since, id',
++      [playerId],
++    );
++    return rows.map(({ since, ended_at }) => ({ since: utcDay(since), until: utcDay(ended_at) }));
++  }
+ }
+diff --git a/apps/server/src/services/index.ts b/apps/server/src/services/index.ts
+index 7780e1aede0bfadc74f67b93952cff7621fbaca8..53f200c82b2299399606968b9ddafac2e103c8ea 100644
+--- a/apps/server/src/services/index.ts
++++ b/apps/server/src/services/index.ts
+@@ -33,6 +33,7 @@ import { Notices } from './notices.ts';
+ import { Orders } from './orders.ts';
+ import { Outbox } from './outbox.ts';
+ import { Parties } from './parties.ts';
++import { Pauses } from './pauses.ts';
+ import { Players } from './players.ts';
+ import { Quiet } from './quiet.ts';
+ import type { PlayerSession } from './sessions.ts';
+@@ -154,6 +155,19 @@ export function createServices(
+   const approvals = new Approvals(base, accounts, families, outbox, notices);
+   const friends = new Friends(base, players, families, approvals, attempts, notices);
+   const audit = new AuditLog(base);
++  const trades = new Trades(base, live, players, friends, approvals, notices);
++  const pauses = new Pauses({
++    base,
++    players,
++    families,
++    accounts,
++    sessions,
++    approvals,
++    trades,
++    audit,
++    notices,
++    outbox,
++  });
+   const quiet = new Quiet(base);
+   const familiesMayMeet: Services['familiesMayMeet'] = (a, b) => friends.familiesMayMeet(a, b);
+   const isOurWord = ourWords(() => live.content);
+@@ -190,11 +204,11 @@ export function createServices(
+     sealedColumns: [...SEALED_COLUMNS],
+     audit,
+     staff: new Staff({ base, attempts, background, audit }),
+-    support: new Support({ base, live, players, settlement, audit, notices }),
++    support: new Support({ base, live, players, settlement, audit, pauses }),
+     approvals,
+     friends,
+     gifts: new Gifts(base, live, players, friends, notices),
+-    trades: new Trades(base, live, players, friends, approvals, notices),
++    trades,
+     pendingApprovals: async (session) => (await approvals.open(session)).length,
+     familiesMayMeet,
+     lines,
 diff --git a/apps/server/src/services/letters.ts b/apps/server/src/services/letters.ts
-index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431187b9d85 100644
+index b1f36e57e46a16a321662a5f491716debac1ccca..6e89db48ccc552a31264e735d4be0e89e11e2559 100644
 --- a/apps/server/src/services/letters.ts
 +++ b/apps/server/src/services/letters.ts
-@@ -1,5 +1,6 @@
+@@ -1,4 +1,6 @@
  /** Short mails about the account itself, in plain text. The templates with buttons are in src/mail. */
- import brand from '../../../../brand.json' with { type: 'json' };
++
 +import type { PauseReason } from '@game/core';
+ import brand from '../../../../brand.json' with { type: 'json' };
  import type { Mail } from '../adapters.ts';
  import { mailDay, mailLanguage } from '../mail/texts.ts';
- 
-@@ -155,3 +156,114 @@ export const knownAddressMail = letter<Record<string, never>>({
+@@ -155,3 +157,113 @@ export const knownAddressMail = letter<Record<string, never>>({
      ],
    }),
  });
 +
 +/** Every reason that gets a letter. For `danger` there is none, and nobody can write one by mistake. */
 +export type ToldReason = Exclude<PauseReason, 'danger'>;
-+/** Whom it is about: a grown-up with an account of their own, a child, or everybody in the family. */
-+export type PausedWho = 'adult' | 'kid' | 'family';
++/** Whom it is about: the reader, another grown-up of the family, a child, or everybody in the family. */
++export type PausedWho = 'adult' | 'otherAdult' | 'kid' | 'family';
 +
 +/** The same for one player and for a whole family. What happens to the log-in when somebody got in is in the letters below. */
 +const WHY: Record<'en' | 'es', Record<Exclude<ToldReason, 'takenOver'>, string>> = {
@@ -37,8 +404,7 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +    robot:
 +      'Por qué: se jugó de una manera que solo conocemos de los programas, por ejemplo muchas horas sin descanso o más rápido de lo que pueden dos pulgares (condiciones de uso, punto 5).',
 +    app: 'Por qué: a nuestro servidor llegaron mensajes que nuestra aplicación nunca escribe. Eso pasa cuando alguien cambia la aplicación (condiciones de uso, punto 5).',
-+    receipt:
-+      'Por qué: aquí se usó un recibo de la tienda que es de otra compra (condiciones de uso, punto 5).',
++    receipt: 'Por qué: aquí se usó un recibo de la tienda que es de otra compra (condiciones de uso, punto 5).',
 +    contact:
 +      'Por qué: tenemos una pregunta sobre un contacto con otra familia. Hasta que se aclare, ese contacto tiene que descansar (condiciones de uso, punto 5).',
 +  },
@@ -48,6 +414,8 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +  en: {
 +    adult: () =>
 +      'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter.',
++    otherAdult: (nickname) =>
++      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones, and the old password does not work any more. ${nickname} got a letter, too, and can choose a new password. Please answer this letter if you know more about it.`,
 +    kid: (nickname) =>
 +      `Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones. Please answer this letter; after that you connect the phone of ${nickname} again with a new code.`,
 +    family: () =>
@@ -56,6 +424,8 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +  es: {
 +    adult: () =>
 +      'Por qué: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta.',
++    otherAdult: (nickname) =>
++      `Por qué: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. ${nickname} también recibe una carta y puede poner una contraseña nueva. Si sabes algo más, contesta a esta carta, por favor.`,
 +    kid: (nickname) =>
 +      `Por qué: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de ${nickname} con un código nuevo.`,
 +    family: () =>
@@ -91,9 +461,7 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +  }),
 +  es: ({ nickname, why, who }) => ({
 +    subject:
-+      who === 'family'
-+        ? `Pusimos en pausa a tu familia de ${brand.game}`
-+        : `Pusimos en pausa la cuenta de ${nickname}`,
++      who === 'family' ? `Pusimos en pausa a tu familia de ${brand.game}` : `Pusimos en pausa la cuenta de ${nickname}`,
 +    body: [
 +      who === 'family'
 +        ? 'Pusimos en pausa las cuentas de toda tu familia. No se borra nada: las criaturas, los álbumes y todo lo que compraste siguen ahí.'
@@ -117,9 +485,7 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +  }),
 +  es: ({ nickname }) => ({
 +    subject:
-+      nickname === undefined
-+        ? `Tu familia de ${brand.game} puede volver a jugar`
-+        : `${nickname} puede volver a jugar`,
++      nickname === undefined ? `Tu familia de ${brand.game} puede volver a jugar` : `${nickname} puede volver a jugar`,
 +    body: [
 +      nickname === undefined
 +        ? 'La pausa de tu familia terminó: las cuentas funcionan como antes, con todo lo que había. Gracias por tu paciencia. Si fue un error nuestro, lo sentimos.'
@@ -127,8 +493,542 @@ index b1f36e57e46a16a321662a5f491716debac1ccca..0339f76aeea216626707a5e591934431
 +    ],
 +  }),
 +});
+diff --git a/apps/server/src/services/pauses.ts b/apps/server/src/services/pauses.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..29fe39d8a9ed1dcc26fc0683d7bdd4f06b23bda1
+--- /dev/null
++++ b/apps/server/src/services/pauses.ts
+@@ -0,0 +1,255 @@
++/**
++ * A pause: a person of the support team stops one player, or a whole family. Nothing is deleted, and the sessions stay,
++ * because with them somebody can still export and delete everything. Our terms promise a letter that says why.
++ *
++ * What the others see: whoever is paused is not here at the moment. Never that there was a pause, and never why.
++ */
++import type { PauseReason, RouteBody } from '@game/core';
++import type { Mail } from '../adapters.ts';
++import type { Tx } from '../db/index.ts';
++import { nameFor } from '../mail/index.ts';
++import type { Accounts } from './accounts.ts';
++import type { Approvals } from './approvals.ts';
++import type { AuditLog } from './audit.ts';
++import type { Base } from './base.ts';
++import type { Families } from './families.ts';
++import type { PausedWho, Reader, ToldReason } from './letters.ts';
++import { pausedMail, playsAgainMail, readerOf } from './letters.ts';
++import type { Notices } from './notices.ts';
++import type { Outbox } from './outbox.ts';
++import type { PlayerRow, Players } from './players.ts';
++import type { Sessions } from './sessions.ts';
++import type { StaffSession } from './staff-door.ts';
++import type { Trades } from './trades.ts';
++
++export interface PausesParts {
++  base: Base;
++  players: Players;
++  families: Families;
++  accounts: Accounts;
++  sessions: Sessions;
++  approvals: Approvals;
++  trades: Trades;
++  audit: AuditLog;
++  notices: Notices;
++  outbox: Outbox;
++}
++
++/** What the console gets to know: 0 letters also when nothing has changed. */
++export interface Told {
++  letters: number;
++}
++const NOBODY: Told = { letters: 0 };
++
++/** For the log: which action it was, and the words that the colleague has written. */
++interface Entry {
++  action: string;
++  words: { reason: string } | { note: string };
++}
++
++const isTold = (why: PauseReason | null): why is ToldReason => why !== null && why !== 'danger';
++
++export class Pauses {
++  private readonly p: PausesParts;
++
++  constructor(parts: PausesParts) {
++    this.p = parts;
++  }
++
++  // ---------------------------------------------------------------- one player
++
++  /** The same again changes nothing, and nobody gets a second letter. */
++  begin({ staffId }: StaffSession, playerId: string, why: PauseReason, { action, words }: Entry): Promise<Told> {
++    return this.p.base.db.tx(async (t) => {
++      // the account first, as whoever logs in does
++      if (why === 'takenOver') await this.holdAccounts(t, [playerId]);
++      const row = await this.p.players.lockOne(t, playerId);
++      if (row.suspended) return NOBODY;
++      await this.stop(t, [row], why, false);
++      if (why === 'takenOver') await this.lockOut(t, row.familyId, [row.id]);
++      const letters = isTold(why)
++        ? await this.write(t, row.familyId, (reader, readerId) => {
++            const who: PausedWho = row.role === 'kid' ? 'kid' : readerId === row.id ? 'adult' : 'otherAdult';
++            return pausedMail(reader, { nickname: nameFor(reader, row.state.profile.nickname), why, who });
++          })
++        : 0;
++      await this.p.audit.write(t, { staff: staffId }, action, row.id, { ...words, why, letters });
++      return { letters };
++    });
++  }
++
++  /** Whoever was not told about the beginning is not told about the end either. */
++  end({ staffId }: StaffSession, playerId: string, { action, words }: Entry): Promise<Told> {
++    return this.p.base.db.tx(async (t) => {
++      const row = await this.p.players.lockOne(t, playerId);
++      if (!row.suspended) return NOBODY;
++      const why = (await this.goOn(t, [row])).get(row.id) ?? null;
++      const letters = isTold(why)
++        ? await this.write(t, row.familyId, (reader) =>
++            playsAgainMail(reader, { nickname: nameFor(reader, row.state.profile.nickname) }),
++          )
++        : 0;
++      await this.p.audit.write(t, { staff: staffId }, action, row.id, { ...words, ...(why ? { why } : {}), letters });
++      return { letters };
++    });
++  }
++
++  // ---------------------------------------------------------------- everybody in a family
++
++  /**
++   * Whoever bothers a child does it with the next profile, too. One letter for all, one line in the log for each player.
++   * Whoever was paused alone before stays so, and plays again only when somebody has decided it for this player.
++   */
++  family(
++    { staffId }: StaffSession,
++    playerId: string,
++    request: RouteBody<'POST /admin/api/players/:id/suspend-family'>,
++  ): Promise<Told> {
++    const { base, players, families, audit } = this.p;
++    return base.db.tx(async (t) => {
++      const { familyId } = await players.read(t, playerId);
++      // nobody comes in while we count who is there: a new member needs this row as well
++      await families.lock(t, familyId);
++      if (request.suspended && request.why === 'takenOver')
++        await this.holdAccounts(t, await this.membersOf(t, familyId));
++      const everybody = await players.lockFamily(t, familyId);
++      const { reason } = request;
++      if (request.suspended) {
++        const rows = everybody.filter((row) => !row.suspended);
++        if (!rows.length) return NOBODY;
++        const { why } = request;
++        await this.stop(t, rows, why, true);
++        const ids = everybody.map(({ id }) => id);
++        if (why === 'takenOver') await this.lockOut(t, familyId, ids);
++        // with a code somebody could come in who is not paused
++        else await t.query('DELETE FROM pair_codes WHERE family_id = $1', [familyId]);
++        const letters = isTold(why)
++          ? await this.write(t, familyId, (reader) => pausedMail(reader, { nickname: '', why, who: 'family' }))
++          : 0;
++        for (const { id } of rows)
++          await audit.write(t, { staff: staffId }, 'family.suspend', id, { reason, why, letters });
++        return { letters };
++      }
++      const together = await this.pausedTogether(t, familyId);
++      const rows = everybody.filter(({ id }) => together.has(id));
++      if (!rows.length) return NOBODY;
++      const reasons = await this.goOn(t, rows);
++      const letters = [...reasons.values()].some(isTold)
++        ? await this.write(t, familyId, (reader) => playsAgainMail(reader, {}))
++        : 0;
++      for (const { id } of rows) {
++        const why = reasons.get(id);
++        await audit.write(t, { staff: staffId }, 'family.resume', id, { reason, ...(why ? { why } : {}), letters });
++      }
++      return { letters };
++    });
++  }
++
++  private async membersOf(t: Tx, familyId: string): Promise<string[]> {
++    const rows = await t.query<{ id: string }>('SELECT id FROM players WHERE family_id = $1', [familyId]);
++    return rows.map(({ id }) => id);
++  }
++
++  private async pausedTogether(t: Tx, familyId: string): Promise<Set<string>> {
++    const rows = await t.query<{ id: string }>(
++      'SELECT id FROM players WHERE family_id = $1 AND suspended AND paused_with_family',
++      [familyId],
++    );
++    return new Set(rows.map(({ id }) => id));
++  }
++
++  // ---------------------------------------------------------------- both, with these players locked
++
++  private async stop(t: Tx, rows: PlayerRow[], why: PauseReason, withFamily: boolean): Promise<void> {
++    const { base, notices, trades } = this.p;
++    const ids = rows.map(({ id }) => id);
++    await t.query(
++      `UPDATE players SET suspended = TRUE, paused_at = $2, paused_why = $3, paused_with_family = $4
++       WHERE id = ANY($1::UUID[])`,
++      [ids, base.clock.now(), why, withFamily],
++    );
++    // an open line ends, and the same phone hears `suspended` when it asks for the next one
++    for (const player of ids) await notices.send(t, { ended: { player } });
++    await trades.clear(t, ids);
++    await this.lookAgain(t, ids);
++  }
++
++  /** Gives back why each of them was paused. */
++  private async goOn(t: Tx, rows: PlayerRow[]): Promise<Map<string, PauseReason | null>> {
++    const ids = rows.map(({ id }) => id);
++    const before = await t.query<{ id: string; paused_why: PauseReason | null }>(
++      'SELECT id, paused_why FROM players WHERE id = ANY($1::UUID[])',
++      [ids],
++    );
++    await t.query(
++      `UPDATE players SET suspended = FALSE, paused_at = NULL, paused_why = NULL, paused_with_family = FALSE
++       WHERE id = ANY($1::UUID[])`,
++      [ids],
++    );
++    await this.lookAgain(t, ids);
++    return new Map(before.map((row) => [row.id, row.paused_why]));
++  }
++
++  /**
++   * Requests and presents of somebody who is paused are not to be seen, and come back afterwards. These phones ask again;
++   * the notice says nothing else. Nobody hears of a request that was not visible before either: that would tell that
++   * somebody waits.
++   */
++  private async lookAgain(t: Tx, ids: string[]): Promise<void> {
++    const { approvals, notices } = this.p;
++    const friends = await t.query<{ id: string }>(
++      `SELECT DISTINCT o.id FROM friendships f
++       JOIN players p ON p.id = ANY($1::UUID[]) AND p.id IN (f.a_id, f.b_id)
++       JOIN players o ON o.id = CASE WHEN f.a_id = p.id THEN f.b_id ELSE f.a_id END
++       WHERE f.since IS NULL
++         AND (CASE WHEN f.a_id = p.id THEN f.a_ok_at ELSE f.b_ok_at END) IS NOT NULL
++         AND (CASE WHEN f.a_id = p.id THEN f.b_said_at ELSE f.a_said_at END) IS NULL ORDER BY o.id`,
++      [ids],
++    );
++    if (friends.length) await notices.send(t, { topic: 'friend', players: friends.map(({ id }) => id) });
++    const receivers = await t.query<{ to_id: string }>(
++      'SELECT DISTINCT to_id FROM gifts WHERE from_id = ANY($1::UUID[]) AND opened_at IS NULL ORDER BY to_id',
++      [ids],
++    );
++    if (receivers.length) await notices.send(t, { topic: 'gift', players: receivers.map(({ to_id }) => to_id) });
++    await approvals.lookAgain(t, ids);
++    const families = await t.query<{ family_id: string }>(
++      'SELECT DISTINCT family_id FROM players WHERE id = ANY($1::UUID[])',
++      [ids],
++    );
++    for (const { family_id } of families) await notices.send(t, { topic: 'family', family: family_id });
++  }
++
++  // ---------------------------------------------------------------- somebody else got in
++
++  private async holdAccounts(t: Tx, playerIds: string[]): Promise<void> {
++    await t.query('SELECT 1 FROM accounts WHERE player_id = ANY($1::UUID[]) ORDER BY player_id FOR UPDATE', [
++      playerIds,
++    ]);
++  }
++
++  /**
++   * Only somebody who can read the mailbox comes in again, with a new password. A stored text that is no hash fits to no
++   * password, and the answer takes as long as for a wrong one. A child has no account: there it is only its phones.
++   */
++  private async lockOut(t: Tx, familyId: string, playerIds: string[]): Promise<void> {
++    await t.query("UPDATE accounts SET password_hash = '' WHERE player_id = ANY($1::UUID[])", [playerIds]);
++    await t.query('DELETE FROM pair_codes WHERE family_id = $1', [familyId]);
++    for (const id of playerIds) await this.p.sessions.revokeAll(t, id);
++  }
++
++  // ---------------------------------------------------------------- letters
++
++  /** To every grown-up of the family with a confirmed address: only there we know that it is one of the family. */
++  private async write(t: Tx, familyId: string, mail: (reader: Reader, readerId: string) => Mail): Promise<number> {
++    const { accounts, outbox } = this.p;
++    const readers = await t.query<{ player_id: string }>(
++      `SELECT a.player_id FROM accounts a JOIN players p ON p.id = a.player_id
++       WHERE p.family_id = $1 AND a.verified_at IS NOT NULL ORDER BY a.player_id FOR KEY SHARE OF a`,
++      [familyId],
++    );
++    for (const { player_id } of readers)
++      await outbox.add(t, mail(readerOf(await accounts.account(t, player_id)), player_id));
++    return readers.length;
++  }
++}
+diff --git a/apps/server/src/services/support-table.ts b/apps/server/src/services/support-table.ts
+index 805c6a9c6d741ca96c8158723a001b9b0f3f0931..334b945e8b37faac7f47f6cb813a0b69e32c8d29 100644
+--- a/apps/server/src/services/support-table.ts
++++ b/apps/server/src/services/support-table.ts
+@@ -7,6 +7,7 @@ import type {
+   GrownUpYes,
+   MemberRole,
+   Page,
++  PauseReason,
+   PlayerState,
+   RiskRow,
+ } from '@game/core';
+@@ -95,11 +96,15 @@ interface PlayerLine {
+   created_at: number;
+   last_day: string | null;
+   suspended: boolean;
++  paused_at: number | null;
++  paused_why: PauseReason | null;
++  paused_with_family: boolean;
+   points: number;
+ }
+ /** Signals `s` of a player `p` that nobody has called harmless yet. */
+ const OPEN_SIGNAL = 's.player_id = p.id AND s.at > COALESCE(p.risk_cleared_at, 0)';
+ const PLAYERS = `SELECT p.id, p.family_id, p.role, p.nickname, p.level, p.created_at, p.last_day, p.suspended,
++  p.paused_at, p.paused_why, p.paused_with_family,
+   COALESCE((SELECT sum(s.points) FROM signals s WHERE ${OPEN_SIGNAL}), 0) AS points FROM players p`;
+ 
+ const playerRow = (r: PlayerLine): AdminPlayerRow => ({
+@@ -111,6 +116,15 @@ const playerRow = (r: PlayerLine): AdminPlayerRow => ({
+   createdAt: r.created_at,
+   ...(r.last_day === null ? {} : { lastDay: r.last_day }),
+   suspended: r.suspended,
++  ...(r.suspended && r.paused_at !== null
++    ? {
++        pause: {
++          at: r.paused_at,
++          ...(r.paused_why === null ? {} : { why: r.paused_why }),
++          ...(r.paused_with_family ? { family: true as const } : {}),
++        },
++      }
++    : {}),
+   risk: Math.min(100, r.points),
+ });
+ 
+@@ -165,7 +179,7 @@ async function readFriends(db: Queryable, id: string): Promise<AdminFriend[]> {
+      ORDER BY f.since DESC NULLS LAST, f.created_at DESC, o.id LIMIT ${SHOWN.friends}`,
+     [id],
+   );
+-  return rows.map((r) => {
++  const living = rows.map((r): AdminFriend => {
+     const yesHere = grownUpYes(r.here_at, r.here_id, r.here_name);
+     const yesThere = grownUpYes(r.there_at, r.there_id, r.there_name);
+     return {
+@@ -177,6 +191,37 @@ async function readFriends(db: Queryable, id: string): Promise<AdminFriend[]> {
+       ...(yesThere ? { yesThere } : {}),
+     };
+   });
++  return [...living, ...(await readEnded(db, id))];
++}
++
++/** Whoever has bothered somebody ends the friendship first. The newest ones, below all that is still there. */
++async function readEnded(db: Queryable, id: string): Promise<AdminFriend[]> {
++  const rows = await db.query<{
++    id: string;
++    nickname: string;
++    since: number;
++    ended_at: number;
++    by_id: string | null;
++    by_name: string | null;
++  }>(
++    `SELECT o.id, o.nickname, f.since, f.ended_at, w.id AS by_id, w.nickname AS by_name
++     FROM ended_friendships f
++     JOIN players o ON o.id = CASE WHEN f.a_id = $1 THEN f.b_id ELSE f.a_id END
++     LEFT JOIN players w ON w.id = f.ended_by
++     WHERE f.a_id = $1 OR f.b_id = $1
++     ORDER BY f.ended_at DESC, f.id LIMIT ${SHOWN.friends}`,
++    [id],
++  );
++  return rows.map((r) => ({
++    playerId: r.id,
++    nickname: r.nickname,
++    status: 'ended',
++    since: r.since,
++    ended: {
++      at: r.ended_at,
++      ...(r.by_id === null || r.by_name === null ? {} : { by: { playerId: r.by_id, nickname: r.by_name } }),
++    },
++  }));
+ }
+ 
+ /** The only text in it that a child types. It belongs to the family: here it can be seen that there is one. */
+@@ -210,8 +255,14 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
+      ORDER BY d.last_day DESC, d.id`,
+     [id, clock.now()],
+   );
++  const [household] = await db.query<AdminPlayerDetail['household']>(
++    `SELECT count(*) AS players, count(*) FILTER (WHERE NOT suspended) AS playing,
++       bool_or(suspended AND paused_with_family) AS paused FROM players WHERE family_id = $1`,
++    [line.family_id],
++  );
+   return {
+     ...playerRow(line),
++    household: household!,
+     state: withoutPetNames(state),
+     friends: await readFriends(db, id),
+     orders: orders.map(adminOrder),
+@@ -221,18 +272,22 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
+   };
+ }
+ 
+-/** Everybody whose signals a person should look at, most points first. Whoever is paused is settled for now. */
++/**
++ * Everybody whose signals a person should look at, most points first, and behind them everybody who is paused, the longest
++ * pause first: our terms promise an answer within 14 days, and nobody may be forgotten.
++ */
+ export async function riskQueue({ db }: Base): Promise<RiskRow[]> {
+   const rows = await db.query<PlayerLine & Pick<RiskRow, 'signals'>>(
+     `SELECT q.*, (
+-       SELECT json_agg(json_build_object('at', n.at, 'rule', n.rule, 'points', n.points, 'detail', n.detail) ORDER BY n.id DESC)
++       SELECT COALESCE(json_agg(json_build_object('at', n.at, 'rule', n.rule, 'points', n.points, 'detail', n.detail) ORDER BY n.id DESC), '[]')
+        FROM (SELECT s.* FROM signals s JOIN players p ON ${OPEN_SIGNAL}
+              WHERE s.player_id = q.id ORDER BY s.id DESC LIMIT ${SHOWN.queueSignals}) n) AS signals
+-     FROM (${PLAYERS} WHERE p.id IN (
++     FROM ((${PLAYERS} WHERE p.id IN (
+              SELECT s.player_id FROM signals s JOIN players p ON ${OPEN_SIGNAL}
+              WHERE NOT p.suspended GROUP BY s.player_id HAVING sum(s.points) >= $1)
+-           ORDER BY points DESC, p.id LIMIT ${QUEUE}) q
+-     ORDER BY q.points DESC, q.id`,
++           ORDER BY points DESC, p.id LIMIT ${QUEUE})
++           UNION ALL (${PLAYERS} WHERE p.suspended ORDER BY p.paused_at, p.id LIMIT ${QUEUE})) q
++     ORDER BY q.suspended, CASE WHEN q.suspended THEN q.paused_at ELSE -q.points END, q.id`,
+     [RISK_QUEUE_FROM],
+   );
+   return rows.map((row) => ({ ...playerRow(row), signals: row.signals }));
+diff --git a/apps/server/src/services/support.ts b/apps/server/src/services/support.ts
+index 532a31608f26ef778c1417ca89af9f1df7ad8363..f183cc173992d5fdbc92505e5831c0809c877de7 100644
+--- a/apps/server/src/services/support.ts
++++ b/apps/server/src/services/support.ts
+@@ -22,9 +22,9 @@ import { utcDay } from '../lib/clock.ts';
+ import { newId } from '../lib/ids.ts';
+ import type { AuditLog } from './audit.ts';
+ import type { Base } from './base.ts';
+-import { iso } from './export.ts';
++import { dangerIn, iso } from './export.ts';
+ import type { LiveStore } from './live.ts';
+-import type { Notices } from './notices.ts';
++import type { Pauses, Told } from './pauses.ts';
+ import type { PlayerRow, Players } from './players.ts';
+ import type { Settlement } from './settlement.ts';
+ import type { StaffSession } from './staff-door.ts';
+@@ -51,7 +51,7 @@ export interface SupportParts {
+   players: Players;
+   settlement: Settlement;
+   audit: AuditLog;
+-  notices: Notices;
++  pauses: Pauses;
+ }
+ 
+ export class Support {
+@@ -172,35 +172,26 @@ export class Support {
+     });
+   }
+ 
+-  // ---------------------------------------------------------------- pause
++  // ---------------------------------------------------------------- pause, see pauses.ts
+ 
+   suspend(
+     who: StaffSession,
+     playerId: string,
+-    { suspended, reason }: RouteBody<'POST /admin/api/players/:id/suspend'>,
+-  ): Promise<void> {
+-    return this.pause(who, playerId, suspended, suspended ? 'player.suspend' : 'player.resume', { reason });
++    request: RouteBody<'POST /admin/api/players/:id/suspend'>,
++  ): Promise<Told> {
++    const { pauses } = this.p;
++    const words = { reason: request.reason };
++    return request.suspended
++      ? pauses.begin(who, playerId, request.why, { action: 'player.suspend', words })
++      : pauses.end(who, playerId, { action: 'player.resume', words });
+   }
+ 
+-  /**
+-   * One player, never the family. The sessions stay: with them the phone can still export and delete everything. An open
+-   * line ends, and the same phone hears `suspended` when it asks for the next one.
+-   */
+-  private async pause(
+-    { staffId }: StaffSession,
++  suspendFamily(
++    who: StaffSession,
+     playerId: string,
+-    suspended: boolean,
+-    action: string,
+-    detail: object,
+-  ): Promise<void> {
+-    const { base, players, audit, notices } = this.p;
+-    await base.db.tx(async (t) => {
+-      const row = await players.lockOne(t, playerId);
+-      if (row.suspended === suspended) return;
+-      await t.query('UPDATE players SET suspended = $2 WHERE id = $1', [row.id, suspended]);
+-      if (suspended) await notices.send(t, { ended: { player: row.id } });
+-      await audit.write(t, { staff: staffId }, action, row.id, detail);
+-    });
++    request: RouteBody<'POST /admin/api/players/:id/suspend-family'>,
++  ): Promise<Told> {
++    return this.p.pauses.family(who, playerId, request);
+   }
+ 
+   // ---------------------------------------------------------------- suspicions
+@@ -210,18 +201,17 @@ export class Support {
+   }
+ 
+   /** Harmless: all points until now are forgotten. The signals stay, so that the next person can read them. */
+-  async settle(
+-    who: StaffSession,
+-    playerId: string,
+-    { decision, note }: RouteBody<'POST /admin/api/risk/:id'>,
+-  ): Promise<void> {
+-    if (decision === 'suspend') return this.pause(who, playerId, true, 'risk.suspend', { note });
+-    const { base, players, audit } = this.p;
++  async settle(who: StaffSession, playerId: string, request: RouteBody<'POST /admin/api/risk/:id'>): Promise<Told> {
++    const { base, players, audit, pauses } = this.p;
++    const words = { note: request.note };
++    if (request.decision === 'suspend')
++      return pauses.begin(who, playerId, request.why, { action: 'risk.suspend', words });
+     await base.db.tx(async (t) => {
+       const row = await players.lockOne(t, playerId);
+       await t.query('UPDATE players SET risk_cleared_at = $2 WHERE id = $1', [row.id, base.clock.now()]);
+-      await audit.write(t, { staff: who.staffId }, 'risk.clear', row.id, { note });
++      await audit.write(t, { staff: who.staffId }, 'risk.clear', row.id, words);
+     });
++    return { letters: 0 };
+   }
+ 
+   // ---------------------------------------------------------------- orders
+@@ -245,6 +235,10 @@ export class Support {
+    * What the team has done for this player and why, without a word about who it was. A gift that a second person has
+    * to look at says so: it has not arrived. A family may also know on which days somebody has only looked, and what
+    * for (European Court of Justice, C-579/21).
++   *
++   * After a pause because somebody could be in danger there are neither the words of the colleague nor these days: either
++   * could show to one person of the family that another one has asked us for help (Art. 15(4) GDPR). The first lines of
++   * every export say that we leave out such things, so that they betray nothing about this one.
+    */
+   async stored(db: Queryable, playerId: string): Promise<object> {
+     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
+@@ -252,16 +246,24 @@ export class Support {
+       [playerId],
+     );
+     const lines = await db.query<{ at: number; action: string; reason: string | null; status: string | null }>(
+-      `SELECT at, action, COALESCE(detail ->> 'reason', detail ->> 'note') AS reason, detail ->> 'status' AS status FROM audit
++      `SELECT at, action, detail ->> 'status' AS status,
++         CASE WHEN detail ->> 'why' = 'danger' THEN NULL ELSE COALESCE(detail ->> 'reason', detail ->> 'note') END AS reason
++       FROM audit
+        WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
+       [playerId],
+     );
+-    const days = new Set(lines.filter(isLook).map(({ at }) => utcDay(at)));
++    const quiet = await dangerIn(db, playerId);
++    const days = new Set(quiet ? [] : lines.filter(isLook).map(({ at }) => utcDay(at)));
+     return {
+       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),
+       done: lines
+         .filter((line) => !isLook(line))
+-        .map(({ at, status, ...line }) => ({ at: iso(at), ...line, ...(status === null ? {} : { status }) })),
++        .map(({ at, action, status, reason }) => ({
++          at: iso(at),
++          action,
++          reason,
++          ...(status === null ? {} : { status }),
++        })),
+       looked: [...days].map((day) => ({ day, why: LOOKED })),
+     };
+   }
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index d586506f11cfadbf5232905017008941b867ff4d..6988d1ce6f16e8693d681cb8b1cc7e3c10232097 100644
+index d586506f11cfadbf5232905017008941b867ff4d..1f2d24c92d90bac7dffd5b9172e747391896804f 100644
 --- a/packages/core/src/api.ts
 +++ b/packages/core/src/api.ts
 @@ -605,6 +605,19 @@ export interface AdminMetrics {
@@ -176,8 +1076,8 @@ index d586506f11cfadbf5232905017008941b867ff4d..6988d1ce6f16e8693d681cb8b1cc7e3c
    yesThere?: GrownUpYes;
  }
  export interface AdminPlayerDetail extends AdminPlayerRow {
-+  /** How many players the family has, and whether they were paused all together. */
-+  household: { players: number; paused: boolean };
++  /** How many players the family has, how many of them are not paused, and whether somebody was paused with all of them. */
++  household: { players: number; playing: number; paused: boolean };
    state: PlayerState;
    friends: AdminFriend[];
    orders: AdminOrder[];
@@ -199,7 +1099,7 @@ index da986a328e8f9e4a8687d3ed971113dafb893dd9..fe001fbc22482abd249e8470982c04fc
  
    /** Most that a guest can bring into an account. Far above honest play; everything else is cut off. */
 diff --git a/packages/core/src/routes.ts b/packages/core/src/routes.ts
-index a13326457a25b88434543b9a8f45b382f7d9145b..407b6eeee5022bde740bb572f7c660219f402156 100644
+index a13326457a25b88434543b9a8f45b382f7d9145b..efb80a0b41929749920eb50d20e9682af4a4ca41 100644
 --- a/packages/core/src/routes.ts
 +++ b/packages/core/src/routes.ts
 @@ -43,6 +43,7 @@ import type {
@@ -210,20 +1110,18 @@ index a13326457a25b88434543b9a8f45b382f7d9145b..407b6eeee5022bde740bb572f7c66021
    PlayerResponse,
    RegisterRequest,
    RiskSignal,
-@@ -88,6 +89,12 @@ export interface StaffMember {
+@@ -88,6 +89,10 @@ export interface StaffMember {
    disabled: boolean;
    createdAt: number;
  }
 +/** `reason`: words for our log, which the family can read in its export. */
-+export type PauseRequest =
-+  | { suspended: true; reason: string; why: PauseReason }
-+  | { suspended: false; reason: string };
++export type PauseRequest = { suspended: true; reason: string; why: PauseReason } | { suspended: false; reason: string };
 +/** How many letters are on their way to grown-ups of the family. */
 +export type PauseReply = Ok & { letters: number };
  export interface RiskRow extends AdminPlayerRow {
    signals: RiskSignal[];
  }
-@@ -200,11 +207,18 @@ export interface ApiRoutes {
+@@ -200,11 +205,18 @@ export interface ApiRoutes {
    'GET /admin/api/players': { query: { query?: string; cursor?: string }; reply: Page<AdminPlayerRow> };
    'GET /admin/api/players/:id': { reply: AdminPlayerDetail };
    'POST /admin/api/players/:id/grant': { body: AdminGrantRequest; reply: { status: 'granted' | 'pending' } };
@@ -244,7 +1142,7 @@ index a13326457a25b88434543b9a8f45b382f7d9145b..407b6eeee5022bde740bb572f7c66021
    'GET /admin/api/orders': { query: { status?: string; cursor?: string }; reply: Page<AdminOrder> };
    'POST /admin/api/orders/:id/refund': { body: { reason: string }; reply: AdminOrder };
    'GET /admin/api/live': { reply: LiveConfig };
-@@ -305,6 +319,7 @@ export const ADMIN_ACCESS: Record<Exclude<AdminRouteId, 'POST /admin/api/login'>
+@@ -305,6 +317,7 @@ export const ADMIN_ACCESS: Record<Exclude<AdminRouteId, 'POST /admin/api/login'>
    'GET /admin/api/players/:id': 'support',
    'POST /admin/api/players/:id/grant': 'support',
    'POST /admin/api/players/:id/suspend': 'support',

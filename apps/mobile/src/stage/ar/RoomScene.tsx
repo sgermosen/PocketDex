@@ -29,6 +29,7 @@ import { SUN } from '../look/groups.ts';
 import { engineName, materialInUse, paintAll } from '../look/materials.ts';
 import type { RoomLight } from '../look/moods.ts';
 import { realRoom, roomLightOf } from '../look/moods.ts';
+import { Seal } from '../look/Seal.tsx';
 import { paintStudio } from '../look/studio.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -99,6 +100,7 @@ export function RoomScene() {
           <Effects />
         </ViroNode>
       ) : null}
+      <Seal />
     </ViroARScene>
   );
 }
