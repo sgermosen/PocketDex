@@ -157,7 +157,8 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
           </View>
         </View>
         <Rows>
-          {steps.map((step) => (
+          {/* what is still missing stands first: a low phone shows only two of them */}
+          {[...steps.filter(({ ok }) => !ok), ...steps.filter(({ ok }) => ok)].map((step) => (
             <Need key={step.kind} step={step} />
           ))}
         </Rows>
