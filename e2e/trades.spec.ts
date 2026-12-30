@@ -412,7 +412,7 @@ test('whoever nods too late sees what has become of the table, and no word is wr
   await nodAt({ ...before, to: { ...before.to, offer: offer('other', 'plumpo') } });
   await expect(at(game, 'note')).toHaveText('Look, there is somebody else on the table now.');
   await expect.poll(async () => (await said()).at(-1)).toMatch(/^Look, there is somebody else on the table\snow\.$/);
-  await game.picture('somebody-else', PHONES);
+  await game.picture('somebody-else');
 
   // the nod has arrived, and only the answer to it was lost: what the postman has to say is over then
   refuse = false;
@@ -422,10 +422,10 @@ test('whoever nods too late sees what has become of the table, and no word is wr
   await expect(at(game, 'note')).toHaveCount(0);
 
   // nobody agrees to a surprise: whoever is not in this version of the game cannot be nodded at
-  now = { ...before, to: { ...before.to, offer: offer('new', 'somebody-of-tomorrow') } };
+  now = { ...before, id: 'near', to: { ...before.to, offer: offer('new', 'somebody-of-tomorrow') } };
   await game.do((g) => {
     g.nav.reset('globe');
-    g.nav.push('trades', { id: 'far' });
+    g.nav.push('trades', { id: 'near' });
   });
   await expect(at(game, 'newer')).toBeVisible();
   await expect(at(game, 'nod')).toBeDisabled();
