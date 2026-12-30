@@ -83,7 +83,7 @@ export const together = {
     readyOff: 'Elegir otra vez',
     start: 'Empezar',
     says: '{name} dice cuándo empieza.',
-    soon: 'Cuando cada quien tenga su marca, empiezas tú.',
+    soon: 'Con todas las marcas, empiezas tú.',
   },
   play: {
     rest: 'Tus amigos descansan. ¡Anima tú a los demás!',
@@ -98,7 +98,7 @@ export const together = {
     looking: 'Wick está buscando la señal...',
     away: 'El cartero está dormido. Los demás siguen, y tú puedes volver.',
     home: 'A casa',
-    needs: 'Para esto hace falta conexión. Sin compañía funciona también sin ella.',
+    needs: 'Para esto hace falta conexión. A solas funciona sin ella.',
   },
   leave: {
     ask: '¿Dejamos la mesa?',

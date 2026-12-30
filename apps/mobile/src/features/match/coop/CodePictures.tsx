@@ -17,12 +17,13 @@ import {
   useTheme,
   Words,
 } from '../../../ui/index.ts';
+import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
 import type { Sign } from './signs.ts';
 import { CODE_LENGTH, PAD, SIGNS, signsOf } from './signs.ts';
 
 /** A plate with one picture, and its letter below: whoever reads can also call out letters. */
-function SignPlate({ sign, size }: { sign: Sign | undefined; size: number }) {
+function SignPlate({ sign, size, letter = true }: { sign: Sign | undefined; size: number; letter?: boolean }) {
   const { calm } = useTheme();
   return (
     <View style={styles.sign}>
@@ -36,9 +37,11 @@ function SignPlate({ sign, size }: { sign: Sign | undefined; size: number }) {
           </>
         ) : null}
       </View>
-      <Words kind="strong" align="center" maxFontSizeMultiplier={1.15} aria-hidden>
-        {sign ?? ' '}
-      </Words>
+      {letter ? (
+        <Words kind="strong" align="center" maxFontSizeMultiplier={1.15} aria-hidden>
+          {sign}
+        </Words>
+      ) : null}
     </View>
   );
 }
@@ -77,7 +80,6 @@ export function CodePictures({ code, size }: { code: string; size: number }) {
 
 const COLUMNS = 5;
 const GAP = SPACE.tiny + 2;
-const LOW = 700;
 
 /** Four places above, all pictures below. The fourth one knocks at the door by itself: there is nothing to type and nothing to send. */
 export function SignPad({
@@ -108,7 +110,7 @@ export function SignPad({
   }
   const low = height < LOW;
   const room = Math.min(width, 460) - SPACE.normal * 2;
-  const key = { width: Math.floor((room - GAP * (COLUMNS - 1)) / COLUMNS), height: low ? 58 : 74 };
+  const key = { width: Math.floor((room - GAP * (COLUMNS - 1)) / COLUMNS), height: low ? 51 : 74 };
   const colour = toyColour('secondary', accent);
   const words = line ?? (signs.length === 0 && refused ? refused.text : knocks ? t('together.pad.knocks') : null);
   useAloud(words ?? t('together.pad.ask'));
@@ -120,7 +122,7 @@ export function SignPad({
     if (next.length === CODE_LENGTH) onCode(next.join(''));
   };
   return (
-    <Page title={t('together.door.join')} onBack={onBack} testID="sign-pad">
+    <Page title={t('together.title')} onBack={onBack} testID="sign-pad">
       <Card style={[styles.slots, low && styles.lowSlots]}>
         <View
           style={styles.four}
@@ -130,7 +132,7 @@ export function SignPad({
           testID="sign-slots"
         >
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
-            <SignPlate key={i} sign={signs[i]} size={low ? 48 : 60} />
+            <SignPlate key={i} sign={signs[i]} size={low ? 44 : 64} letter={false} />
           ))}
         </View>
         <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
@@ -152,7 +154,7 @@ export function SignPad({
             style={[styles.key, key, styles.seen]}
             testID={`sign-${sign}`}
           >
-            <Icon name={SIGNS[sign]} size={low ? 30 : 40} />
+            <Icon name={SIGNS[sign]} size={low ? 27 : 40} />
             <Words kind="label" lines={1} maxFontSizeMultiplier={1.1} style={styles.letter}>
               {sign}
             </Words>

@@ -79,7 +79,7 @@ there is always one kind thing to do and nothing that has to be done.
 - [x] `npm run check` is green
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `garden`: a screen reader finds no heading (en, es): give `OnStage` `spoken={t('shell.tabs.garden')}`, it is new.
+**Found by `everybody` (T-104, 30 December):** `garden`: a screen reader found no heading; `OnStage` has `spoken` for that now. Repaired.
 
 **Works:** every step above, on phones with and without the 3D picture, both hands, both languages. All 17 browser tests of `e2e/garden.spec.ts` pass, and the pictures were looked at.
 

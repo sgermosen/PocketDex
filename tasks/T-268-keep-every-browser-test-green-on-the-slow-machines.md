@@ -68,17 +68,17 @@ at the very end one commit with `[whole game]` in its message.
 
 ## Where it stands
 **From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). All eight parts are read: 419 green, 29 red, and five parts were cut off after 45 minutes, so nobody knows about the rest (since 05:49 there are twelve parts, and they say what they know before they are stopped).
-- `reminder:226` (*fingers that drum on everything*): `dblclick()` on `remind-switch` came while the shield of the first moments still lay on the new sheet. It took the first touch, the second one counted, and the switch stayed on. Tests cannot all think of that: let `settled()` in `e2e/support/game.ts` wait until `first-moments` is gone, because *still* means that a touch counts
+- `reminder:226` (*fingers that drum on everything*): `dblclick()` on `remind-switch` came while the shield of the first moments still lay on the new sheet. It took the first touch, the second one counted, and the switch stayed on. Tests cannot all think of that: let `settled()` in `e2e/support/game.ts` wait until `first-moments` is gone, because *still* means that a touch counts. **Done**
 - `settings:258`: the same reason, repaired by its owner since then
 - `outing:160`: a hand that stays for 2.6 seconds was too short for a slow machine. Repaired at 05:46, it stays until the lantern is awake
 - Seven of `place-globe` (T-071), five of `everybody` (T-104) and `festival:252` (T-053): being written at that hour
 - `garden:159, 225`, `album:138`, `cosmetics:66, 79, 111, 138`: in your table already, that code was older than your repairs
 - `encounter:285` (*goes on where it was after the game was closed*): needed more than its six minutes for three starts. Its owner has made the way shorter since then
-- **`stage:77`** (*globe-walk and globe-overview*): red after 1.4 minutes, the machine was stopped before it could say why. Nobody has looked at it yet
+- **`stage:77`** (*globe-walk and globe-overview*): red after 1.4 minutes, the machine was stopped before it could say why. It has the same reason as `cosmetics`: `stroll()` in `stage.spec.ts` line 39 gives the globe 60 s, and there it needs more. That file is in work in T-042 and T-180, so it is not changed here: `await game.everythingOnStage({ seconds: 60 })` instead of the `expect` is the whole repair
 - `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
 
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
-Green twice on GitHub is still missing: its machines have a long queue. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
+On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. The whole files `garden`, `photo album shell` and `store` are on their way. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 
 | Test | Whose fault | What was done |
 |---|---|---|
@@ -86,6 +86,6 @@ Green twice on GitHub is still missing: its machines have a long queue. `album:1
 | `cosmetics` | The test: 40 s for a picture without a graphics card | `game.everythingOnStage()` in `e2e/support/game.ts` knows how slow a machine is |
 | `garden:440` | The test: whoever does nothing for 20 s gets the whole meadow back, and the machine drew the picture of the friend for longer. The button "back" was gone then | The test waits for the meadow to come back by itself, which nothing had tested before |
 | `photo:526` | The test: the name in its log is that of another test. The picture was there, but a minute was over | `PATIENCE` |
-| `shell:51` | **The app**, repaired already in `FirstMoments.tsx`: the shield counted from the moment when it was made, and was gone before a slow phone had drawn the sheet | Nothing left to do, see the test "a slow phone counts from the first picture" |
+| `shell:51` | **The app**, repaired already in `FirstMoments.tsx`: the shield counted from the moment when it was made, and was gone before a slow phone had drawn the sheet | See the test "a slow phone counts from the first picture". The test itself measured the lantern in the HUD while the bar was still sliding in: `atRest()` waits for it |
 | `store:536` | The test: in that commit nobody opened the letter of the father. The same evening `store.spec.ts` got its `confirm()` | Nothing left to do for it. What the search found is better now all the same: `refresh()` keeps the answer to the newest question, and the closed door looks again when the app comes back and every ten seconds, with a unit test and a browser test |
 | `garden:159, 225` | **The app.** The celebration ended when the garden fell asleep, a moment after it was left. Whoever came back before that found it again, and on a slow machine everybody does | `use-arrival.ts` ends it when somebody comes back to the front. The test turns round on the doorstep now |

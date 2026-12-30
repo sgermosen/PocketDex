@@ -1,7 +1,7 @@
 /** The Keeper Pass is thirty days with a walk: neither a fever nor a holiday uses up a day that somebody has paid for. */
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../src/index.ts';
-import { DAY, HOUR, hasPass, MINUTE, migrate, SCHEMA_VERSION } from '../src/index.ts';
+import { BALANCE, DAY, HOUR, hasPass, MINUTE, migrate, SCHEMA_VERSION } from '../src/index.ts';
 import { Play } from './support/play.ts';
 import { toy } from './support/toy-content.ts';
 import { brokenPromises } from './support/valid.ts';
@@ -42,6 +42,38 @@ describe('a day of the pass', () => {
     const p = keeper(30);
     walk(p, 20);
     expect(p.state.passDays).toBe(30);
+  });
+
+  it('is not used up at home, neither by the joystick nor by somebody who came to the door', () => {
+    const p = keeper(30).has('ride');
+    for (let day = 0; day < 5; day++) {
+      p.outside();
+      p.walk(BALANCE.limits.strollMetersPerDay, { mode: 'stroll' });
+      p.run({ type: 'outing.end' });
+      p.wait(DAY);
+    }
+    p.outside();
+    p.run({ type: 'item.use', item: 'ride' });
+    p.run({
+      type: 'purify.start',
+      from: { kind: 'personal', id: p.state.personal.find((x) => x.atHome)!.id },
+      mode: 'steps',
+    });
+    p.soothe();
+    p.run({ type: 'outing.end' });
+    // they were outings all the same, with their campfire
+    expect(p.state.trail.outings).toBe(6);
+    expect(p.state.passDays).toBe(30);
+    expect(hasPass(p.state)).toBe(true);
+  });
+
+  it('is used up with the joystick by a child who cannot walk much, because that is its walk', () => {
+    const p = keeper(30);
+    p.asParent({ type: 'safety.update', patch: { gentle: true } });
+    p.outside();
+    p.walk(400, { mode: 'stroll' });
+    p.run({ type: 'outing.end' });
+    expect(p.state.passDays).toBe(29);
   });
 
   it('lasts until midnight, also the last one', () => {

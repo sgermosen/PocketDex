@@ -37,9 +37,10 @@ const shoot = (game: Game, person: string, screen: string) =>
 const FINE = [
   // the handle of a sheet does what the big button beside the title does
   /^"(Handle|Asa)\. [^"]*" is only \d+ x 48 points/,
-  // a phone hears a finger 8 points above and below the pills of the HUD as well (hitSlop, which a browser does not know)
+  // a phone hears a finger 8 points above and below the pills of the HUD, and around the picture beside the hearts (hitSlop, which a browser does not know)
   /^"(Light|Luz): .*" is only \d+ x 44 points/,
   /^"[\d.,]+ (buttons|botones)" is only \d+ x 44 points/,
+  /^"(What it can grow into|En quién se puede convertir)" is only (44 x 44|50 x 50) points/,
 ];
 const beyond = async (game: Game): Promise<string[]> =>
   (await complaints(game.page, THUMB)).filter((what) => !FINE.some((fine) => fine.test(what)));
@@ -50,11 +51,7 @@ const beyond = async (game: Game): Promise<string[]> =>
  */
 const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
   ['T-033', 'encounter', /there is no heading/],
-  ['T-041', 'creature', /"(What it can grow into|En quién se puede convertir)" is only/],
-  ['T-043', 'garden', /there is no heading/],
   ['T-045', 'wardrobe', /is only (4\d|5[0-5]) x (4\d|5\d) points/],
-  ['T-051', 'match', /the list has jumped/],
-  ['T-051', 'match', /the second touch of ".* (sits here\. Touch to get up\.|está aquí.*)" lands on/],
   ['T-063', 'approvals', /a picture without a name/],
 ];
 const waits = (screen: ScreenId, what: string): boolean =>
@@ -68,7 +65,8 @@ async function goAs(
   before: () => Promise<unknown> = async () => {},
   among: readonly ScreenId[] = ALL_SCREENS,
 ): Promise<void> {
-  test.setTimeout(240_000);
+  // under three minutes here; the machines of GitHub are slower
+  test.setTimeout(420_000);
   mkdirSync(SHOTS, { recursive: true });
   await game.open(openAs(options));
   await before();

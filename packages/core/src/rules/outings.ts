@@ -5,6 +5,7 @@ import type { CommandOf } from '../commands.ts';
 import type { Grant } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
+import { FRESH_QUESTS_FLAG } from '../flags.ts';
 import { MINUTE } from '../time.ts';
 import { leaveEncounter } from './encounters.ts';
 import { finite, minutesUsedUp, quietNow } from './guards.ts';
@@ -44,7 +45,11 @@ export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
   if (quietNow(g)) fail('quietHours', 'The globe is sleeping now');
   if (minutesUsedUp(g)) fail('sleepy', 'That was a full day. The globe is resting');
   if (s.safety.requireHandshake && !cmd.together) fail('parentOnly', 'This adventure starts with two');
-  putUpQuests(g);
+  // the next ones belong to the next walk: starting again without having gone anywhere brings none
+  if (!s.flags[FRESH_QUESTS_FLAG]) {
+    putUpQuests(g);
+    s.flags[FRESH_QUESTS_FLAG] = 1;
+  }
   s.outing = {
     startedAt: g.now,
     seenAt: g.now,
@@ -86,17 +91,20 @@ export function finishOuting(g: Engine, forgotten = false): void {
     x.until = end;
   }
   const grants: Grant[] = [];
-  if (o.meters >= BALANCE.limits.campfireMinMeters || o.purified.length > 0) {
+  const { campfireMinMeters, campfiresPerDay } = BALANCE.limits;
+  if (o.meters >= campfireMinMeters || o.purified.length > 0) {
+    delete s.flags[FRESH_QUESTS_FLAG];
     s.stats.outings++;
     s.trail.outings++;
     s.trail.thisWeek++;
     s.trail.lastDay = s.day.dayKey;
-    // here and not at the start, so that a wrong tap costs nothing. The calendar never takes one: whoever rests keeps the whole pass
-    if (s.passDays > 0 && !s.day.pass) {
+    // Here and not at the start, so that a wrong tap costs nothing. The calendar never takes one, and neither does a rainy
+    // day with the joystick: these metres are the real ones. Whoever stays at home keeps the whole pass
+    if (s.passDays > 0 && !s.day.pass && s.day.meters >= campfireMinMeters) {
       s.passDays--;
       s.day.pass = true;
     }
-    if (g.allowed('campfire', BALANCE.limits.campfiresPerDay)) {
+    if (g.allowed('campfire', campfiresPerDay)) {
       const { campfireButtons, campfireTogetherButtons } = BALANCE.reward;
       grants.push({ type: 'buttons', amount: campfireButtons + (o.together ? campfireTogetherButtons : 0) });
       g.grant(grants, 'campfire');

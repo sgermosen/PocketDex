@@ -19,6 +19,12 @@ const ROOM: Record<string, number> = { en: 1, es: 1.3 };
 /** Endings and names of other franchises. */
 const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
 
+/**
+ * Whoever has a full album, grown-up friends and free globes cannot do these any more. An own quest makes room for another
+ * one then. The jar of the family cannot, and a festival comes back every year.
+ */
+const RUNS_OUT: ReadonlySet<Objective['kind']> = new Set(['discover', 'glowup', 'match']);
+
 /** "800 metres", "1,2 kilómetros". The way to the moon is allowed: nobody has to walk it. */
 const namesDistance = (text: string): boolean => {
   const found = /(\d+(?:[.,]\d+)?)\s*(k|m)/i.exec(text);
@@ -228,6 +234,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const at = `quest ${q.id}`;
     if (q.objective.kind === 'walk' && q.tier !== 'family' && namesDistance(q.text))
       error(at, 'names a distance, but walking goals are fitted to the age of the player');
+    if ((q.tier === 'family' || q.tier === 'event') && RUNS_OUT.has(q.objective.kind)) error(at, `asks for "${q.objective.kind}", which runs out one day: nothing would ever come after it`);
     text(`${at} title`, q.title, 34);
     text(`${at} text`, q.text, 90);
     objective(at, q.objective);

@@ -149,6 +149,7 @@ export function GardenScreen() {
     <>
       {painted ? <Meadow /> : null}
       <OnStage
+        spoken={t('shell.tabs.garden')}
         scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}) }}
         panel={
           newcomer && star ? (

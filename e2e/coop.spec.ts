@@ -37,10 +37,10 @@ async function grownUp(
 }
 type AnotherPhone = (options?: { age?: 'kid' | 'adult' }) => Promise<Game>;
 /** A child of this family with friends of its own. */
-async function child(mum: Game, anotherPhone: AnotherPhone, name: string): Promise<Game> {
+async function child(mum: Game, anotherPhone: AnotherPhone): Promise<Game> {
   const kid = await anotherPhone({ age: 'kid' });
   await makeFriends(kid, STRONG_TEAM, STRONG);
-  await pair(kid, await addKid(mum, { name }));
+  await pair(kid, await addKid(mum));
   await notesAreGone(kid);
   return kid;
 }
@@ -107,7 +107,7 @@ test('two phones find each other by four pictures, win, and each gets what belon
 }) => {
   test.setTimeout(300_000);
   await grownUp(mum);
-  const kid = await child(mum, anotherPhone, 'Sunny Otter 12');
+  const kid = await child(mum, anotherPhone);
   await toCoop(mum, 'ch-04');
   await expect(mark(mum, 'lay-table')).toBeVisible();
   await mum.picture('door', { also: ['small', 'tablet'] });
@@ -174,7 +174,7 @@ test('two phones find each other by four pictures, win, and each gets what belon
 test('a closed app, a tunnel and somebody who gets up do not end it', async ({ game: mum, anotherPhone }) => {
   test.setTimeout(300_000);
   await grownUp(mum);
-  const kid = await child(mum, anotherPhone, 'Sunny Otter 12');
+  const kid = await child(mum, anotherPhone);
   const code = await layTable(mum);
   await toCoop(kid);
   await touchCode(kid, code);

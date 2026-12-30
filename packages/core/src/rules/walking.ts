@@ -10,7 +10,7 @@ import { lightCap } from '../player.ts';
 import { hash32 } from '../rng.ts';
 import { rollCreature } from '../spawn.ts';
 import { daysBetween, MINUTE } from '../time.ts';
-import { finite, ringOf } from './guards.ts';
+import { finite, ringOf, SOFA } from './guards.ts';
 import { showWaitingTrails } from './trails.ts';
 
 const L = BALANCE.limits;
@@ -34,6 +34,9 @@ export function walk(g: Engine, cmd: CommandOf<'walk'>): void {
   const m = Math.min(meters, (ms / 1000) * L.maxSpeedMs, g.ctx.sandbox ? L.metersPerDay : cap - used);
   if (m <= 0) fail(stroll ? 'strollCap' : 'dailyCap', 'That is enough walking for today');
   if (stroll) s.day.uses['stroll'] = used + m;
+  // whoever the joystick has reached was met with the joystick, also when a child changes over just for the hello
+  if (stroll) s.day.uses[SOFA] = 1;
+  else delete s.day.uses[SOFA];
 
   g.events.push({ type: 'walked', meters: m, mode: cmd.mode, ring });
   for (let left = m; left > 0; left -= L.walkStepM) step(g, Math.min(left, L.walkStepM), cmd.mode, ring);

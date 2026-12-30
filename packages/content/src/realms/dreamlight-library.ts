@@ -371,7 +371,7 @@ export const species = inRealm('dreamlight-library', 281, [
     trick: ['stars', 'The Long Hour'],
   }),
   ...legend({ element: 'tune', mood: 'shy', seal: 'heart', treat: 'jam-sandwich', daypart: 'dusk', build: 'bright' }, {
-    id: 'tock', name: 'Tock', tint: ['#e5484f', '#ffe2a8'],
+    id: 'tock', name: 'Smalltock', tint: ['#e5484f', '#ffe2a8'],
     moment: 'Born the day a boy of seven painted a heart on a broken clock and said: "Now it is always time to play."',
     mischief: 'Says "tock" and waits for somebody to say "tick".',
     gift: 'Sits on your knee, and suddenly there is enough time.',
@@ -412,7 +412,7 @@ export const realm: RealmDef = {
     { speaker: 'tock', face: 'happy', text: 'Tock.' },
     { speaker: 'hurry', face: 'surprised', text: '...Tick? It is you! I ran to look for you. Then I forgot why, and only the running was left.' },
     { speaker: 'nana', face: 'happy', text: 'Take off your watches, my boy. The soup is hot, and your chair is still your chair.' },
-    { speaker: 'wick', face: 'laughing', text: 'Six watches off! And then he asked for seconds. Of SOUP! Now he goes for walks with Tock. Slowly. Wave if you meet them!' },
+    { speaker: 'wick', face: 'laughing', text: 'Six watches off! And then he asked for seconds. Of SOUP! Now he goes for walks with Smalltock. Slowly. Wave if you meet them!' },
     { speaker: 'nana', face: 'proud', text: 'On Sunday we used that old ticket. Admit two: one big, one small. We are still arguing about who is the small one.' },
   ],
   stages: [

@@ -14,7 +14,7 @@ import { gradeOf } from '../ribbon.ts';
 import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
-import { metEnoughAtHome, needOuting, ringOf, share } from './guards.ts';
+import { metEnoughAtHome, needOuting, ringOf, SOFA, share } from './guards.ts';
 import { putBack } from './trails.ts';
 
 const P = BALANCE.purify;
@@ -97,7 +97,7 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
   const met = cmd.from.kind === 'wild' ? meetWild(g, cmd.from) : meetPersonal(g, cmd.from.id);
   const species = g.species(met.speciesId);
   if (!met.free) {
-    if (cmd.mode === 'stroll' || met.atHome) {
+    if (cmd.mode === 'stroll' || met.atHome || s.day.uses[SOFA]) {
       if (metEnoughAtHome(g)) fail('strollCap', 'The rest are waiting outside');
       s.day.strollPurified++;
     }

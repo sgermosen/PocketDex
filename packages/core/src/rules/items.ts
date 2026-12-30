@@ -111,7 +111,10 @@ function ride(g: Engine, e: EffectOf<'ride'>, wish: string | undefined): void {
 /** Festival friends that are still missing come first. A lantern is only ever earned. */
 function memory(g: Engine): void {
   needOuting(g);
-  const friends = g.c.species.filter((x) => x.eventId && x.rarity !== 'legendary' && x.stage === 1);
+  const { disabledSpecies } = g.c.live;
+  const friends = g.c.species.filter(
+    (x) => x.eventId && x.rarity !== 'legendary' && x.stage === 1 && !disabledSpecies.includes(x.id),
+  );
   const missing = friends.filter((x) => !g.s.album[x.id]?.purified);
   const pool = missing.length ? missing : friends;
   if (!pool.length) fail('notReady', 'No festival memories yet');
