@@ -107,11 +107,13 @@ export const familyRoutes: Area = ({ router, services }) => {
 
   router.route('GET /v1/family/players/:id/safety', {
     access: 'player',
+    fromOldApps: true,
     handler: ({ session, params }) => families.safety(session, params.id),
   });
 
   router.route('PUT /v1/family/players/:id/safety', {
     access: 'adult',
+    fromOldApps: true,
     body: safetySchema.partial(),
     limits: [{ by: 'family', max: 120, windowS: 3_600 }],
     handler: ({ session, params, body }) => families.changeSafety(session, params.id, body),

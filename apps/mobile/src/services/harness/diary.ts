@@ -5,6 +5,7 @@ export interface Diary {
   steps: string[];
   /** All loops that were on, noted whenever one begins or ends. The last entry is what goes on now. */
   loops: string[][];
+  /** Every piece that was asked for: "cozy-hollow" alone, "cozy-hollow-wonder" with all of its instruments, null = silence. */
   music: Array<string | null>;
   haptics: string[];
   notes: Array<{ id: string; title: string; body: string; at: number }>;

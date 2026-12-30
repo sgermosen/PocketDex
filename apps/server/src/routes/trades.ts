@@ -39,6 +39,7 @@ export const tradeRoutes: Area = ({ router, services: { exporter, trades } }) =>
 
   router.route('DELETE /v1/trades/:id', {
     access: 'player',
+    fromOldApps: true,
     params,
     limits: [{ by: 'session', max: 120, windowS: 3_600 }],
     async handler({ session, params }) {

@@ -21,7 +21,12 @@ const receipt = z.discriminatedUnion('provider', [
 export const shopRoutes: Area = ({ router, services }) => {
   const { base, orders, players, settlement, stores } = services;
 
-  router.route('GET /v1/shop/orders', { access: 'adult', handler: ({ session }) => orders.list(session) });
+  // a payment that has begun comes to its end with every app. Only a new one needs an app that is not too old
+  router.route('GET /v1/shop/orders', {
+    access: 'adult',
+    fromOldApps: true,
+    handler: ({ session }) => orders.list(session),
+  });
 
   router.route('POST /v1/shop/orders', {
     access: 'adult',
@@ -37,6 +42,7 @@ export const shopRoutes: Area = ({ router, services }) => {
 
   router.route('DELETE /v1/shop/orders/:id', {
     access: 'adult',
+    fromOldApps: true,
     limits: [{ by: 'family', max: 60, windowS: 3_600 }],
     async handler({ session, params }) {
       await orders.cancel(session, params.id);
@@ -46,6 +52,7 @@ export const shopRoutes: Area = ({ router, services }) => {
 
   router.route('POST /v1/shop/orders/:id/waits', {
     access: 'adult',
+    fromOldApps: true,
     limits: [{ by: 'family', max: 60, windowS: 3_600 }],
     async handler({ session, params }) {
       await orders.wait(session, params.id);
@@ -55,6 +62,7 @@ export const shopRoutes: Area = ({ router, services }) => {
 
   router.route('POST /v1/shop/orders/:id/confirm', {
     access: 'adult',
+    fromOldApps: true,
     body: z.strictObject({ receipt }),
     limits: [{ by: 'family', max: 120, windowS: 3_600 }],
     async handler({ session, params, body }) {

@@ -9,6 +9,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { deviceId } from '../routes/schemas.ts';
 import type { Devices } from '../services/devices.ts';
+import type { OldApps } from '../services/old-apps.ts';
 import type { PlayerSession, Sessions } from '../services/sessions.ts';
 import { readBody, SMALL_BODY, USUAL_BODY } from './bodies.ts';
 import { parentOnly, refuse } from './errors.ts';
@@ -64,8 +65,17 @@ type QueryOf<R extends RouteId> = [RouteQuery<R>] extends [undefined]
   ? { query?: undefined }
   : { query: z.ZodType<RouteQuery<R>> };
 
+/** Who may come in although others with the same session have to wait. */
+interface Exceptions {
+  /** Also works for players that the support team has paused, and with every app: nobody loses a right with an old one. */
+  whileSuspended?: boolean;
+  /** Also works with an app that is too old to play along: what protects a child, and what somebody has paid for. */
+  fromOldApps?: boolean;
+}
+
 export type RouteOptions<R extends RouteId, A extends Access | AnyGuard> = BodyOf<R> &
-  QueryOf<R> & {
+  QueryOf<R> &
+  Exceptions & {
     access: A;
     /** Without a schema every parameter called 'id' must be a UUID. */
     params?: z.ZodType<RouteParams<R>>;
@@ -73,8 +83,6 @@ export type RouteOptions<R extends RouteId, A extends Access | AnyGuard> = BodyO
     limits?: Limit[];
     /** Bytes. Default 16 KB for a public route, 256 KB with a session. */
     bodyLimit?: number;
-    /** Also works for players that the support team has paused. */
-    whileSuspended?: boolean;
     /** Return `reply` when it was already used, for example for a 304. */
     handler: (call: Call<R, A>) => Promise<RouteReply<R> | FastifyReply> | RouteReply<R> | FastifyReply;
   };
@@ -89,6 +97,7 @@ export interface RouterParts {
   sessions: Sessions;
   devices: Devices;
   limiter: Limiter;
+  oldApps: Pick<OldApps, 'refuse'>;
   /** Names of our own content that only look like places, such as a creature called "street-musician". */
   isOurWord: KnownWord;
 }
@@ -106,14 +115,22 @@ const proofRoutes: ReadonlySet<string> = new Set(PROOF_ROUTES);
 const phoneIn = (sent: unknown): string | undefined =>
   deviceId.safeParse((sent as { deviceId?: unknown } | undefined)?.deviceId).data;
 
-export function createRouter(app: FastifyInstance, { sessions, devices, limiter, isOurWord }: RouterParts): Router {
+export function createRouter(
+  app: FastifyInstance,
+  { sessions, devices, limiter, oldApps, isOurWord }: RouterParts,
+): Router {
   const registered = new Set<RouteId>();
 
-  async function openSession(access: Exclude<Access, 'public'>, signed: SignedRequest, whileSuspended: boolean) {
-    const { session, requestHash } = await sessions.authenticate(signed);
+  async function openSession(
+    access: Exclude<Access, 'public'>,
+    request: FastifyRequest,
+    { whileSuspended = false, fromOldApps = whileSuspended }: Exceptions,
+  ) {
+    const { session, requestHash } = await sessions.authenticate(readSignature(request));
     limiter.take(`all:session:${session.id}`, GENERAL.session);
     limiter.take(`all:family:${session.familyId}`, GENERAL.family);
     if (session.suspended && !whileSuspended) throw refuse('suspended');
+    if (!fromOldApps) await oldApps.refuse(request.headers[HEADERS.client], session.familyId);
     if (access === 'adult' && session.role !== ('adult' satisfies MemberRole)) throw parentOnly();
     return { session, requestHash };
   }
@@ -148,7 +165,7 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
             session = await access(readSignature(request), network, id);
             limiter.take(`all:session:${session.id}`, GENERAL.session);
           } else if (access !== 'public') {
-            player = await openSession(access, readSignature(request), options.whileSuspended ?? false);
+            player = await openSession(access, request, options);
             session = player.session;
           }
 

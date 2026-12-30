@@ -31,6 +31,7 @@ import { Lines } from './lines.ts';
 import { LiveStore } from './live.ts';
 import { Notices } from './notices.ts';
 import { AdminNumbers } from './numbers.ts';
+import { OldApps } from './old-apps.ts';
 import { Orders } from './orders.ts';
 import { Outbox } from './outbox.ts';
 import { Parties } from './parties.ts';
@@ -61,6 +62,8 @@ export interface Services {
   background: Background;
   notices: Notices;
   live: LiveStore;
+  /** Which apps are too old to play along. */
+  oldApps: OldApps;
   passwords: Passwords;
   devices: Devices;
   sessions: Sessions;
@@ -184,6 +187,7 @@ export function createServices(
     background,
     notices,
     live,
+    oldApps: new OldApps(base, live),
     passwords,
     devices,
     sessions,

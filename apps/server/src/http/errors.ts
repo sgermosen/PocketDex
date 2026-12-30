@@ -37,6 +37,7 @@ const TABLE: Record<ApiErrorCode, [status: number, message: string]> = {
   challenge: [403, 'This challenge is unknown, used or too old'],
   work: [403, 'Solve a work challenge first'],
   suspended: [403, 'This player is paused. Write to the support team'],
+  outdated: [426, 'This app is too old. There is a newer one in the store'],
   credentials: [401, 'The email address or the password is wrong'],
   notAdult: [403, 'A grown-up has to create the family account'],
   emailTaken: [409, 'This address cannot be used. If you have an account, log in or ask for a new password'],

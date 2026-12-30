@@ -1,6 +1,5 @@
 /** Getting in and out: registration, login, pairing codes, forgotten passwords, links out of our letters, sessions. */
-import type { DevicePlatform } from '@game/core';
-import { HEADERS } from '@game/core';
+import { clientOf, HEADERS } from '@game/core';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Visitor } from '../services/accounts.ts';
@@ -9,18 +8,20 @@ import { CONSENT_VERSIONS } from '../services/consent-versions.ts';
 import type { Area } from './index.ts';
 import { deviceId, email, givenPassword, locale, newPassword, token, typedCode, work } from './schemas.ts';
 
-/** Only used for devices that never introduced themselves; an attested device keeps what it has proven. */
-function platformOf(request: FastifyRequest): DevicePlatform {
-  const client = String(request.headers[HEADERS.client] ?? '');
-  return client.startsWith('ios/') ? 'ios' : client.startsWith('android/') ? 'android' : 'web';
+interface Entering {
+  body: { deviceId: string };
+  request: FastifyRequest;
+  network: string;
 }
 
-export const authRoutes: Area = ({ router, services: { accounts, consents, farewell, sessions, base } }) => {
-  const visitor = (call: { body: { deviceId: string }; request: FastifyRequest; network: string }): Visitor => ({
-    deviceId: call.body.deviceId,
-    platform: platformOf(call.request),
-    network: call.network,
-  });
+export const authRoutes: Area = ({ router, services: { accounts, consents, farewell, oldApps, sessions, base } }) => {
+  /** With an app that is too old a session would be no help. It hears so before there is an account, and before a code is used up. */
+  async function enter<T>({ body, request, network }: Entering, as: (visitor: Visitor) => Promise<T>): Promise<T> {
+    const client = request.headers[HEADERS.client];
+    await oldApps.refuse(client);
+    // the platform is only used for devices that never introduced themselves; an attested device keeps what it has proven
+    return as({ deviceId: body.deviceId, platform: clientOf(String(client ?? ''))?.platform ?? 'web', network });
+  }
 
   router.route('POST /v1/auth/register', {
     access: 'public',
@@ -40,7 +41,7 @@ export const authRoutes: Area = ({ router, services: { accounts, consents, farew
       { by: 'device', max: 10, windowS: 3_600 },
       { by: 'network', max: 100, windowS: 3_600 },
     ],
-    handler: (call) => accounts.register(call.body, visitor(call)),
+    handler: (call) => enter(call, (visitor) => accounts.register(call.body, visitor)),
   });
 
   router.route('POST /v1/auth/login', {
@@ -50,14 +51,14 @@ export const authRoutes: Area = ({ router, services: { accounts, consents, farew
       { by: 'device', max: 20, windowS: 900 },
       { by: 'network', max: 300, windowS: 900 },
     ],
-    handler: (call) => accounts.login(call.body, visitor(call)),
+    handler: (call) => enter(call, (visitor) => accounts.login(call.body, visitor)),
   });
 
   router.route('POST /v1/auth/pair', {
     access: 'public',
     body: z.strictObject({ code: typedCode, deviceId }),
     limits: [{ by: 'network', max: 100, windowS: 600 }],
-    handler: (call) => accounts.pair(call.body, visitor(call)),
+    handler: (call) => enter(call, (visitor) => accounts.pair(call.body, visitor)),
   });
 
   router.route('POST /v1/auth/forgot', {

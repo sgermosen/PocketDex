@@ -16,6 +16,8 @@ export interface ApiError {
   retryAfter?: number;
   /** What the content check found, when 'PUT /admin/api/live' is refused. Same shape as ContentProblem in @game/content. */
   problems?: Array<{ level: 'error' | 'warning'; where: string; message: string }>;
+  /** With 'outdated': the seeds of the coming days, so that somebody waits on the map of an old app as well. */
+  seeds?: Record<string, number>;
 }
 
 /** Values of ApiError.error that a client can react to. A refused game command carries its GameErrorCode instead. */
@@ -54,6 +56,8 @@ export const API_ERROR_CODES = [
   'work',
   /** 403: paused by the support team. Export and deletion still work. */
   'suspended',
+  /** 426: this app is older than the server takes, see LiveConfig.apps. Asking again never helps; everything waits on the phone. */
+  'outdated',
   // --- accounts (adult-only routes answer 'parentOnly')
   /** 401: address or password is wrong. */
   'credentials',

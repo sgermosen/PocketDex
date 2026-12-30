@@ -40,7 +40,12 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
     const { audio, haptics } = services;
     const now = latest.current;
     const at = (ms: number, then: () => void) => setTimeout(then, ms);
+    let silent = true;
     audio.music(null);
+    const play = () => {
+      if (silent) audio.music(now.music, { wonder: 1 });
+      silent = false;
+    };
     const timers = [
       at(COLOURS.silence, () => now.cue({ cue: 'trueColours', tint: now.species.tint })),
       at(COLOURS.burst, () => {
@@ -48,7 +53,7 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
         audio.play('true-colours');
         haptics.play('medium');
       }),
-      at(COLOURS.burst + 900, () => audio.music(now.music, { wonder: 1 })),
+      at(COLOURS.burst + 900, play),
       at(COLOURS.name, () => {
         setNamed(true);
         audio.play(`ribbon-${now.friend.grade}`);
@@ -63,7 +68,7 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
     ];
     return () => {
       for (const timer of timers) clearTimeout(timer);
-      audio.music(now.music, { wonder: 1 });
+      play();
     };
   }, []);
 

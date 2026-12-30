@@ -36,6 +36,7 @@ export const friendRoutes: Area = ({ router, services }) => {
 
   router.route('DELETE /v1/friends/:id', {
     access: 'player',
+    fromOldApps: true,
     params,
     query,
     limits: [{ by: 'session', max: 60, windowS: 3_600 }],

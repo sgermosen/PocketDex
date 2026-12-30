@@ -124,7 +124,12 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
   });
 }
 
-/** Boats lie in the water, and its surface is their zero. */
+const lowEnd = (p: Piece): number => p.patch.bounds()[1];
+
+/**
+ * The lowest point of a model is its ground. Whoever was drawn to stand at zero hovers when another part reaches deeper.
+ * Boats lie in the water, and its surface is their zero.
+ */
 function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
   if (look.life?.float) return [];
   const [place, highest] = onWater ? ['water', 0.01] : ['ground', 0.05];
@@ -132,6 +137,8 @@ function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
     return [warning(`the model hovers ${base.toFixed(2)} above the ${place}: lower it, add feet or set life.float`)];
   }
   if (onWater || base > -0.04) return [];
-  const lowest = pieces.reduce((a, b) => (b.patch.bounds()[1] < a.patch.bounds()[1] ? b : a));
-  return [warning(`"${nameOf(lowest)}" reaches ${(-base).toFixed(2)} below the ground: everything else will hover`)];
+  const lowest = nameOf(pieces.reduce((a, b) => (lowEnd(b) < lowEnd(a) ? b : a)));
+  const standing = pieces.find((p) => Math.abs(lowEnd(p)) < 0.03 && nameOf(p) !== lowest);
+  if (!standing) return [];
+  return [warning(`"${lowest}" reaches ${(-base).toFixed(2)} below the ground: "${nameOf(standing)}" will hover`)];
 }

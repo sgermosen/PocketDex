@@ -12,6 +12,7 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
 | 3D models, music, code | Repackaged clone with ads | Attestation: accounts, sync and gifts work in the genuine app only; signed packs; trademark and licence. The files themselves are no secret, guests load them too |
 | Accounts | Password guessing, stolen sessions, a phone that somebody has lent or left on a table | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke. The password once more before another grown-up is invited, a child is deleted or the account ends |
+| A stranger in the family | An invitation from a phone that lies around, or for somebody who takes a wrong address | Whoever joins as a grown-up: every other grown-up with a confirmed address gets a letter with the invented name and the day. Before the own address is confirmed nothing about a child can be changed (`families.needVerified`), and the export has only the own part. Whoever was invited reads before confirming who will see and change everything |
 | Admin console | One stolen password | Separate accounts, mandatory one-time codes, another app only with the password, a new password or app ends every other log-in, eight hours per log-in, roles, audit log. Nobody gives away something large alone, see below |
 
 **What is large** says one function for everybody, `needsSecondPerson` in core: a pass, a creature, a meeting, a look, a seed (also one from the bag, because a creature
@@ -50,7 +51,7 @@ day, give at most what one person may give alone. One hole is known: that holds 
    state (`npm run cli -w @game/server -- reconcile`).
 8. **Risk score** (0-100). The rules, with their points in `services/signals.ts`: a command that only the server gives (40), the receipt of another purchase (40), a guest's
    game with more than anybody can have (20), a command that our app cannot write (20), no proof of the genuine app (15), 20 hours of play on one day (15), more of something on one day than
-   anybody can do (10), encounters faster than two thumbs (10), grown-ups of four families on one phone (10), more time than has passed (5). The two that only show over days are found
+   anybody can do (10), encounters faster than two thumbs (10), grown-ups of four families on one phone (10), more time than has passed (5). One more is no suspicion: somebody wants to leave, and nobody else could decide about the children, or the account is paused and would take the whole family along (40, `leaving`). The two that only show over days are found
    once a night (`jobs/risk.ts`). It *never blocks alone*: from 40 points on, a person sees the reasons in the admin console and decides. Children get the benefit of the
    doubt. "Harmless" forgets the points, and only what happens afterwards counts again.
    Three signs are left out on purpose. *Perfect timing*: a careful child has a full score, and that is no fault. *Impossible luck*: the server draws the luck. *Asking for money
@@ -67,7 +68,8 @@ day, give at most what one person may give alone. One hole is known: that holds 
 
 **Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
 for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is
-delete what belongs to this family, the whole account only after 14 days with a letter that says so. Opening a page changes nothing, because mail filters open every link,
+delete what belongs to this family, the whole account only after 14 days with a letter that says so. When the grown-up who had said yes for a child has left, the same page asks
+whoever stayed for a new yes: it counts for the version of the text that the page has shown, and the proof of the old one is written first (`services/consents.ts`). Opening a page changes nothing, because mail filters open every link,
 and nobody learns whether an address has an account.
 
 Even a perfect bot gains little: no market, no gifts of value to strangers, trades only between approved families, bound starters and store
@@ -114,7 +116,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► a paid ord
 |---|---|---|---|
 | Grown-up's email | server | AES-256-GCM, plus a keyed hash (HMAC) for look-up | until deletion; 14 days when nobody confirms it |
 | Password | server | scrypt with a unique salt and a pepper from the environment (`apps/server/src/lib/passwords.ts`) | until deletion |
-| Child | server | generated nickname, age band, figure, progress | until deletion; inactive families 12 months |
+| Child | server | generated nickname, age band, figure, progress | until deletion; inactive families 12 months. Of what is older than 90 days only the day, not the hour |
+| What stays of a yes for a child | server | keyed hash of the address, version of the text, two days. No child, no family | 3 years after it has ended |
 | Position, route, home | **device only**, secure storage, excluded from backups | never sent, blocked by schema and test | until the globe is moved |
 | Camera, photos, microphone | device only | AR frames are never saved unless a grown-up taps "save" | - |
 | IP address | server logs | truncated | 7 days |

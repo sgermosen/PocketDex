@@ -26,6 +26,8 @@ declare global {
   interface Window {
     /** Held time: lets so many milliseconds pass and answers when they are drawn. */
     letPass?(ms: number): Promise<void>;
+    /** The time runs on by itself, from where it stands. */
+    letGo?(): void;
   }
 }
 
@@ -33,7 +35,9 @@ declare global {
 export const holdTime = (game: Game): Promise<void> =>
   game.page.evaluate(async (frame) => {
     const draw = window.requestAnimationFrame.bind(window);
+    const clock = performance.now.bind(performance);
     let now = await new Promise<number>(draw);
+    let held = true;
     let left = 0;
     let drawn = now;
     let passed: (() => void) | null = null;
@@ -51,7 +55,7 @@ export const holdTime = (game: Game): Promise<void> =>
     };
     const keepDrawing = (stamp: number): void => {
       turn(stamp);
-      draw(keepDrawing);
+      if (held) draw(keepDrawing);
     };
     draw(keepDrawing);
     performance.now = () => now;
@@ -65,7 +69,15 @@ export const holdTime = (game: Game): Promise<void> =>
         left = ms;
         passed = done;
       });
+    window.letGo = () => {
+      held = false;
+      const behind = clock() - now;
+      performance.now = () => clock() - behind;
+      window.requestAnimationFrame = (then) => draw((stamp) => then(stamp - behind));
+    };
   }, FRAME_MS);
+/** The time runs again, for whatever comes after the game. */
+export const letTimeRun = (game: Game): Promise<void> => game.page.evaluate(() => window.letGo!());
 
 /** So many seconds pass in the app. */
 export const pass = (game: Game, seconds: number): Promise<void> =>

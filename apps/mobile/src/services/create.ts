@@ -69,7 +69,8 @@ function audio(sounds: Parameters<typeof createAudio>[0]): Services['audio'] {
   return {
     ...real,
     music(id, options) {
-      write('music', id);
+      // the same theme with all of its instruments is another one for the ear
+      write('music', id && options?.wonder ? `${id}-wonder` : id);
       real.music(id, options);
     },
     play(id, options) {

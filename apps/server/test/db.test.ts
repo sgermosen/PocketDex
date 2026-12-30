@@ -1,7 +1,8 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { projectRoot } from '../src/config.ts';
 import { createDb } from '../src/db/client.ts';
 import { embeddedDriver } from '../src/db/embedded.ts';
 import type { Db, Tx } from '../src/db/index.ts';
@@ -273,6 +274,20 @@ describe('migrations', () => {
     });
     expect((await db.query('SELECT count(*) AS n FROM ledger'))[0]).toEqual({ n: 0 });
   });
+});
+
+it('has no table that the data map does not know: what, why, for how long and who sees it', async () => {
+  const fresh = await testDb();
+  const tables = await fresh.query<{ name: string }>(
+    "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
+  );
+  await fresh.close();
+  const map = readFileSync(join(projectRoot(), 'docs/legal/DATA_MAP.md'), 'utf8');
+  // `ledger`, or one of its columns: `accounts.email_enc`
+  const known = new Set([...map.matchAll(/`([a-z_]+)[`.]/g)].map(([, name]) => name));
+  expect(tables.length).toBeGreaterThan(25);
+  const missing = tables.map(({ name }) => name).filter((name) => !known.has(name));
+  expect(missing, 'write a line about each of these into docs/legal/DATA_MAP.md').toEqual([]);
 });
 
 // a database is created on the disk and opened again: seconds on a quiet computer, a minute on one that has no time

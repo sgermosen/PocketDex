@@ -97,7 +97,7 @@ Table `players`.
 | **Gentle mode** | `safety.gentle` | Children who cannot walk much play fully | C / P | Profile | Family, support. May point to an illness: L3 |
 | Flavour of the neighbourhood, 0 to 63 | `flavour` | Which creatures are more common | C / P | Profile | Support. About 300,000 areas of the Earth share each number |
 | **Exact times** of meetings, album pages, plants, changes | `metAt`, `firstAt`, `clearedAt`, `plantedAt`, `createdAt`, `updatedAt` | Order and duration | C / P | Profile. After 90 days only the day, at noon (`rules/old-times.ts`), also of whoever does not play any more (job `old hours`). Exact stay only the times of the last walk and of what runs in it, however old they are: a phone without a network brings the rest of it whenever it is opened again | Support |
-| Counters of the program | `flags` (with the last look into the album), `seq`, `rng`, `nextUid`, `seeds`, `schema`, `echoes`, `players.rev`, `players.live_version` | So that phone and server agree | C / P | Profile | Support |
+| Counters of the program | `flags` (with the last look into the album), `seq`, `rng`, `nextUid`, `seeds`, `schema`, `echoes`, `nextWalkBy`, `nextWell`, `lastElement`, `players.rev`, `players.live_version` | So that phone and server agree | C / P | Profile | Support |
 
 ### D. Activity
 
@@ -152,7 +152,7 @@ The rules below are the promise of the notice.
 
 | Data | Kept | Sees |
 |---|---|---|
-| Numbers of all players together per day (`metrics_days`). Families are never compared | For ever | Every role in the console |
+| Numbers of all players together per day (`metrics_days`), and of all families together that began in the same week, for the twelve weeks after it (`metrics_weeks`). Families are never compared | For ever | Every role in the console |
 | Public places where nobody waits, because it is dangerous there or an animal has young (`quiet_places`): the point on the map, how far around it, why, until which day. Never the place of a family, and nowhere stands who has told us | Until somebody of our team takes the line out. After its last day it does nothing | Our team, with `game quiet` |
 | What the server does by itself (`jobs`: when it ran last, how it ended, numbers), every version of the live settings (`live_config`), which changes this database has had (`schema_migrations`) | For ever | Our team |
 | Encrypted backups of all tables | 14 days | Only who has the key |

@@ -118,6 +118,7 @@ const RULES: Record<string, string> = {
   save: 'More in the save than anybody can have',
   awake: 'Played for almost a whole day and night',
   phones: 'Many families on one phone',
+  leaving: 'Wants to leave: look before it is done',
 };
 export const ruleName = (rule: string): string => RULES[rule] ?? spaced(rule);
 
