@@ -61,7 +61,7 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed }
   const plates = <Eaten count={eaten} upright={low} />;
   if (low)
     return (
-      <View style={[styles.row, { minHeight: plate + SPACE.small }]}>
+      <View style={[styles.row, styles.flat, { minHeight: plate + SPACE.small }]}>
         {plates}
         {full || treats.length === 0 ? (
           <Words kind={full ? 'strong' : 'label'} style={styles.words} accessibilityLiveRegion="polite">
@@ -185,6 +185,8 @@ function Eaten({ count, upright }: { count: number; upright: boolean }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  // the friend above needs these points more than the paper does
+  flat: { marginVertical: -SPACE.tiny },
   words: { flex: 1 },
   shelf: { flexGrow: 1, flexShrink: 1 },
   resting: { opacity: 0.45 },

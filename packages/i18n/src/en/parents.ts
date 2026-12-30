@@ -29,6 +29,8 @@ export const parents = {
   tonight: 'A question for tonight',
   tonightIs: 'A question for tonight: {question}',
   later: 'The numbers come when there is a connection again.',
+  /** There are numbers on the page, from before. */
+  older: 'These numbers are from before. New ones come when there is a connection again.',
 
   /** On the phone of a child. */
   elsewhere: 'Everything else is on your own phone.',
@@ -64,11 +66,12 @@ export const parents = {
     minutes: 'on outings',
     purified: { one: 'Brumigo helped', other: 'Brumigos helped' },
     talks: { one: 'talk together', other: 'talks together' },
-    measure: { meters: 'Way', minutes: 'Minutes', talks: 'Talks' },
+    measure: { meters: 'Metres', minutes: 'Minutes', talks: 'Talks' },
     /** "Sunday, December 27: 1.2 km, 34 min" */
     day: '{day}: {numbers}',
     noOuting: 'No outing',
     hint: {
+      restDay: 'A quiet day. Rest counts too.',
       restWeek: 'A quiet week. Rest counts too.',
       restMonth: 'A quiet month. Rest counts too.',
       talk: 'An idea for next time: every Brumigo has a question for the two of you.',

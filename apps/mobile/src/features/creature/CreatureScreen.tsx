@@ -11,6 +11,7 @@ import { useGame } from '../../state/index.ts';
 import type { IconName, Spot } from '../../ui/index.ts';
 import {
   Button,
+  Card,
   colours,
   feel,
   Icon,
@@ -18,6 +19,7 @@ import {
   realmColours,
   SPACE,
   ThemeProvider,
+  TOUCH,
   toast,
   useText,
   useTheme,
@@ -260,28 +262,18 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
         }
         instead={<PaintedFriend creature={creature} species={species} move={move} place={painted} />}
         panel={
-          <>
-            <Treats
-              creature={creature}
-              species={species}
-              clock={clock}
-              carry={carry}
-              low={low && fontScale < 1.3}
-              reaches={(at) => {
-                const middle = mouth();
-                return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= MOUTH;
-              }}
-              onFeed={feed}
-            />
-            {why && !ready ? (
-              <View style={styles.why} testID="level-why">
-                <Icon name={why.icon} size={low ? 30 : 40} />
-                <Words kind={low ? 'label' : 'body'} style={styles.words}>
-                  {why.text}
-                </Words>
-              </View>
-            ) : null}
-          </>
+          <Treats
+            creature={creature}
+            species={species}
+            clock={clock}
+            carry={carry}
+            low={low && fontScale < 1.3}
+            reaches={(at) => {
+              const middle = mouth();
+              return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= MOUTH;
+            }}
+            onFeed={feed}
+          />
         }
         footer={
           step ? (
@@ -305,6 +297,14 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
                 <LevelButton level={creature.level} size="big" low={low} onPress={grow} />
               )}
             </View>
+          ) : why ? (
+            // where the button was: whoever looks for it finds the reason
+            <Card stitched={false} round={24} style={styles.why} testID="level-why">
+              <Icon name={why.icon} size={low ? 30 : 40} />
+              <Words kind={low ? 'label' : 'body'} style={styles.words} accessibilityLiveRegion="polite">
+                {why.text}
+              </Words>
+            </Card>
           ) : null
         }
       >
@@ -322,10 +322,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.medium,
-    paddingTop: SPACE.small,
-    borderTopWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: colours.paperEdge,
+    paddingVertical: SPACE.small,
+    paddingHorizontal: SPACE.normal,
+    minHeight: TOUCH,
   },
   words: { flex: 1 },
   steps: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },

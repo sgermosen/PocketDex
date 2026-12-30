@@ -21,22 +21,21 @@ interface Setting {
 async function visit(game: Game, { speciesId, creature = {}, player = {}, others = [] }: Setting): Promise<string> {
   const uid = await game.do(
     (g, { speciesId, creature, player, others }) => {
-      const came: string[] = [];
-      for (const id of [speciesId, ...others]) {
-        const before = new Set(Object.keys(g.state().player.creatures));
-        g.give([{ type: 'creature', speciesId: id }]);
-        came.push(Object.keys(g.state().player.creatures).find((one) => !before.has(one))!);
-      }
-      const [uid] = came as [string];
-      g.stores.game.setState((state) => ({
-        player: {
-          ...state.player,
-          team: [],
-          buddy: null,
-          ...player,
-          creatures: { ...state.player.creatures, [uid]: { ...state.player.creatures[uid]!, ...creature } },
-        },
-      }));
+      const uids = [speciesId, ...others].map((id, i) => `${id}-${i}`);
+      const uid = uids[0]!;
+      // written, not given: gifts are announced with notes, and those would lie over the pictures
+      g.stores.game.setState((state) => {
+        const [model] = Object.values(state.player.creatures);
+        const [seen] = Object.values(state.player.album);
+        const creatures = { ...state.player.creatures };
+        const album = { ...state.player.album };
+        for (const [i, id] of [speciesId, ...others].entries()) {
+          creatures[uids[i]!] = { ...model!, uid: uids[i]!, speciesId: id, prismatic: false, favourite: false };
+          album[id] ??= { ...seen!, prismatic: 0 };
+        }
+        creatures[uid] = { ...creatures[uid]!, love: 0, level: 1, nickname: undefined, ...creature };
+        return { player: { ...state.player, team: [], buddy: null, ...player, album, creatures } };
+      });
       g.nav.push('creature', { uid });
       return uid;
     },
@@ -66,7 +65,7 @@ async function drag(game: Game, testId: string, to: { x: number; y: number }): P
   await game.page.mouse.up();
 }
 const middle = async (game: Game): Promise<{ x: number; y: number; height: number }> => {
-  const box = (await game.page.getByTestId('creature-middle').boundingBox())!;
+  const box = (await game.page.getByTestId('creature-middle').last().boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, height: box.height };
 };
 
@@ -125,6 +124,9 @@ test('the friend keeps its room on the smallest phone, in every state of the pag
   await start(game, { speciesId: 'pieceful', player: { ...BAG, ...RICH } }, { size: 'small' });
   await game.settled();
   expect((await middle(game)).height).toBeGreaterThanOrEqual(160);
+  await visit(game, { speciesId: 'soxolo', creature: { love: HEARTS[2] }, player: { ...BAG, ...RICH } });
+  await game.settled();
+  expect((await middle(game)).height).toBeGreaterThanOrEqual(160);
   await game.do((g) =>
     g.stores.game.setState(({ player }) => ({ player: { ...player, wallet: { thread: 0, buttons: 0 } } })),
   );
@@ -172,7 +174,7 @@ test('the cards: what every kind of Glow-Up asks for', async ({ game }) => {
   await start(game, { speciesId: 'soxolo', creature: { love: 70 }, player: { wallet: { thread: 45, buttons: 0 } } });
   const card = async (name: string): Promise<void> => {
     await game.page.getByTestId('next-form').last().click();
-    await expect(game.page.getByTestId('glow-card')).toBeVisible();
+    await expect(game.page.getByTestId('glow-card').last()).toBeVisible();
     await game.picture(name, ALL_SIZES);
   };
   await card('card-hearts-and-thread');
@@ -192,7 +194,7 @@ test('the cards: what every kind of Glow-Up asks for', async ({ game }) => {
       player: { ...RICH, buddy: null, team: [] },
     });
     await card(picture);
-    await expect(game.page.getByTestId(`need-${kind}`)).toBeVisible();
+    await expect(game.page.getByTestId(`need-${kind}`).last()).toBeVisible();
     if (speciesId === 'zucchinini') {
       await game.tap('Make it your buddy');
       await expect(game.page.getByTestId('glow-card-buddy')).toHaveCount(0);
@@ -236,9 +238,9 @@ test('Soxolo grows up, and its page is another one afterwards', async ({ game })
   await game.at('creature');
   expect((await friend(game, uid))!.speciesId).toBe('soxolo');
 
-  await game.page.getByTestId('glow-up').click();
+  await game.page.getByTestId('glow-up').last().click();
   await game.at('glowUp');
-  await game.page.getByTestId('glow-start').click();
+  await game.page.getByTestId('glow-start').last().click();
   // the light cannot be left, and nothing is lost if the phone goes out now
   await game.do((g) => g.nav.back());
   await game.page.waitForTimeout(400);
@@ -259,7 +261,7 @@ test('Soxolo grows up, and its page is another one afterwards', async ({ game })
 test('Pieceful grows up with two thumbs, and with two touches for big buttons', async ({ game }) => {
   const setting: Setting = { speciesId: 'pieceful', creature: { love: HEARTS[2] }, player: RICH };
   const uid = await start(game, setting);
-  await game.page.getByTestId('glow-up').click();
+  await game.page.getByTestId('glow-up').last().click();
   await game.at('glowUp');
   await game.picture('two-thumbs', ALL_SIZES);
   // too short
@@ -275,7 +277,7 @@ test('Pieceful grows up with two thumbs, and with two touches for big buttons', 
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
   const second = await visit(game, setting);
   await game.picture('left-handed');
-  await game.page.getByTestId('glow-up').click();
+  await game.page.getByTestId('glow-up').last().click();
   await game.tap('One thumb');
   await expect(game.text('One thumb is there. Now the other one!')).toBeVisible();
   await game.picture('one-thumb', { also: ['small'] });
@@ -292,10 +294,10 @@ test('the clock strikes five while somebody is still thinking', async ({ game })
     (g) => g.stores.game.getState().content.species.find((one) => one.glowUp?.when === 'day')!.id,
   );
   const uid = await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
-  await game.page.getByTestId('glow-up').click();
+  await game.page.getByTestId('glow-up').last().click();
   await game.at('glowUp');
   await game.do((g) => g.setTime('17:01'));
-  await game.page.getByTestId('glow-start').click();
+  await game.page.getByTestId('glow-start').last().click();
   await game.at('creature');
   await expect(game.text('Not yet. Everything in its own time.')).toBeVisible();
   expect((await friend(game, uid))!.speciesId).toBe(early);
@@ -447,10 +449,10 @@ test.describe('with the 3D picture', () => {
     await game.page.getByTestId('trick').click();
     await game.page.waitForTimeout(700);
     await game.picture('stage-trick', { languages: ['en'] });
-    await game.page.getByTestId('glow-up').click();
+    await game.page.getByTestId('glow-up').last().click();
     await game.at('glowUp');
     await game.picture('stage-glow-before', { also: ['small'] });
-    await game.page.getByTestId('glow-start').click();
+    await game.page.getByTestId('glow-start').last().click();
     for (const [i, ms] of [600, 1_400, 1_400].entries()) {
       await game.page.waitForTimeout(ms);
       await game.page.screenshot({ path: `.shots/creature/stage-glow-${i}.png` });

@@ -24,7 +24,7 @@ export function LevelButton({ level, onPress, size, low }: LevelButtonProps) {
     t('common.count.buttons', { count: cost.buttons }),
   ]);
   const big = size === 'big';
-  const height = low ? TOUCH + 4 : TOUCH_BIG;
+  const height = low ? TOUCH : TOUCH_BIG;
   const stacked = !big || width < 400;
   return (
     <Toy
@@ -32,10 +32,16 @@ export function LevelButton({ level, onPress, size, low }: LevelButtonProps) {
       onPress={onPress}
       colour={big ? accent : PAPER}
       round={low ? 24 : 28}
-      thick={big ? 8 : 6}
+      thick={big && !low ? 8 : 6}
       feeling="success"
       style={[{ minHeight: height }, big && styles.wide]}
-      faceStyle={[styles.face, { paddingHorizontal: big && !low ? SPACE.large : SPACE.medium }]}
+      faceStyle={[
+        styles.face,
+        {
+          paddingHorizontal: big && !low ? SPACE.large : low ? SPACE.small : SPACE.medium,
+          gap: low ? SPACE.tiny : SPACE.small,
+        },
+      ]}
       testID="level-up"
     >
       {big ? (
@@ -88,7 +94,7 @@ const PAPER = {
 
 const styles = StyleSheet.create({
   wide: { flex: 1 },
-  face: { flexDirection: 'row', gap: SPACE.small, paddingVertical: 2 },
+  face: { flexDirection: 'row', paddingVertical: 2 },
   next: { alignItems: 'center' },
   label: { flexShrink: 1 },
   number: { fontSize: 15, lineHeight: 18 },

@@ -1,365 +1,386 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
-index 01522f4a152bb465b01d3aecccb9762883ca9a1f..b6aa30f42c81dc96662be024e23f7ab65ba42e10 100644
---- a/apps/mobile/src/features/index.ts
-+++ b/apps/mobile/src/features/index.ts
-@@ -27,6 +27,7 @@ import { screens as safety } from './safety/index.ts';
- import { screens as saga } from './saga/index.ts';
- import { screens as settings } from './settings/index.ts';
- import { screens as shop } from './shop/index.ts';
-+import { screens as store } from './store/index.ts';
- import { screens as story } from './story/index.ts';
- import { screens as wardrobe } from './wardrobe/index.ts';
- import { screens as welcome } from './welcome/index.ts';
-@@ -50,6 +51,7 @@ const FEATURES: readonly ScreenTable[] = [
-   saga,
-   settings,
-   shop,
-+  store,
-   story,
-   wardrobe,
-   welcome,
-diff --git a/apps/mobile/src/features/store/FamilyStoreScreen.tsx b/apps/mobile/src/features/store/FamilyStoreScreen.tsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..6d8471e5522e6389c8fa35a64cc852bebbffa3c3
---- /dev/null
-+++ b/apps/mobile/src/features/store/FamilyStoreScreen.tsx
-@@ -0,0 +1,323 @@
-+import type { OfferDef, OfferId } from '@game/core';
-+import { useRef, useState } from 'react';
-+import { StyleSheet, View } from 'react-native';
-+import type { Screens } from '../../contracts/nav.ts';
-+import { NetError } from '../../contracts/services.ts';
-+import { nav } from '../../nav/index.ts';
-+import { services } from '../../services/index.ts';
-+import type { PurchaseResult } from '../../state/index.ts';
-+import { payments, useGame, useSession } from '../../state/index.ts';
-+import { useAbout } from '../../state/use-about.ts';
-+import {
-+  Button,
-+  Card,
-+  EmptyState,
-+  feel,
-+  Loading,
-+  Page,
-+  PeoplePicker,
-+  problemText,
-+  Row,
-+  Rows,
-+  SPACE,
-+  tell,
-+  toast,
-+  useText,
-+  Words,
-+} from '../../ui/index.ts';
-+import { Closed, Off } from './Doors.tsx';
-+import { OfferCard, OfferPicture } from './OfferCard.tsx';
-+import { Orders } from './Orders.tsx';
-+import { readLegal } from './read-legal.tsx';
-+import type { Buyer } from './store.ts';
-+import { door, enoughToday, kindOf, latest, left, mine, shown, spentThisMonth } from './store.ts';
-+import type { Books, Till } from './use-till.ts';
-+import { changeRules, usePrices, useTill } from './use-till.ts';
-+import { Who } from './Who.tsx';
+diff --git a/apps/mobile/src/features/parents/Bars.tsx b/apps/mobile/src/features/parents/Bars.tsx
+index 8e47c8fc8b3f46fbd11aec01c28228350df7b585..895ae512a8c5a490bf9469c3fccc38318f189987 100644
+--- a/apps/mobile/src/features/parents/Bars.tsx
++++ b/apps/mobile/src/features/parents/Bars.tsx
+@@ -17,20 +17,20 @@ const LINE = 3;
+ const ARROW = 10;
+ 
+ export interface BarsProps {
+-  /** Oldest first, the last one is today. */
++  /** Oldest first. The last one is today, or an older day while there is no connection. */
+   days: readonly ReportDay[];
++  now: string;
+   measure: Measure;
+ }
+ 
+ /** One bar for each day, and one line in words about the day below the finger. No scale, no goal, no average: a picture of days, not a race. */
+-export function Bars({ days, measure }: BarsProps) {
++export function Bars({ days, now, measure }: BarsProps) {
+   const t = useText();
+   const { accent, calm } = useTheme();
+   const [width, setWidth] = useState(0);
+   const last = days.length - 1;
+-  const now = days[last]!.dayKey;
+   // by its name, not by its place: with 30 days instead of 7 the same day stays chosen
+-  const [day, setDay] = useState(now);
++  const [day, setDay] = useState(days[last]!.dayKey);
+   const found = days.findIndex((one) => one.dayKey === day);
+   const chosen = found < 0 ? last : found;
+ 
+@@ -46,6 +46,9 @@ export function Bars({ days, measure }: BarsProps) {
+   }, [shape, calm, grown]);
+   const grows = useAnimatedStyle(() => ({ transform: [{ scaleY: grown.value }] }));
+ 
++  const said = days.map((one) => dayText(t, one));
++  const longest = said.reduce((a, b) => (b.length > a.length ? b : a));
 +
-+/**
-+ * The family store: seven quiet things with a real price. It explains more than it sells. No badge and no news leads here, and nothing in it is
-+ * larger, newer or better than the rest.
-+ */
-+export function FamilyStoreScreen({ params }: { params: Screens['familyStore'] }) {
-+  const status = useSession((s) => s.status);
-+  const role = useSession((s) => s.role);
-+  const emailVerified = useSession((s) => s.emailVerified);
-+  // whoever cannot buy here asks nobody for orders and prices
-+  const outside = door({ status, role, emailVerified, purchases: 'off' });
-+  if (outside === 'account' || outside === 'child' || outside === 'letter') return <Closed door={outside} />;
-+  return <Inside wanted={params?.offer} />;
-+}
-+
-+function Inside({ wanted }: { wanted: OfferId | undefined }) {
-+  const t = useText();
-+  const till = useTill();
-+  const { books, problem, again } = till;
-+  if (!books)
-+    return (
-+      <Page title={t('familyStore.title')} ground="paper" onBack={nav.back} testID="store-waits">
-+        {problem ? (
-+          <EmptyState
-+            icon="postman"
-+            title={problemText(t, problem)}
-+            action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}
-+          />
-+        ) : (
-+          <Loading />
-+        )}
-+      </Page>
-+    );
-+  if (books.purchases === 'off')
-+    return (
-+      <Off capCents={books.capCents}>
-+        <Below books={books} till={till} />
-+      </Off>
-+    );
-+  return <Open books={books} till={till} wanted={wanted} />;
-+}
-+
-+type Refusal = { offer: OfferId; is: 'limit' | 'notOnSale' } | { offer: OfferId; is: 'problem'; error: unknown };
-+
-+function Open({ books, till, wanted }: { books: Books; till: Till; wanted: OfferId | undefined }) {
-+  const t = useText();
-+  const { prices, state, again } = usePrices();
-+  const content = useGame((g) => g.content);
-+  const playerId = useSession((s) => s.playerId);
-+  const owned = useGame((g) => g.player.wardrobe.owned);
-+  const passDays = useGame((g) => g.player.passDays);
-+  const people = useSession((s) => s.family?.members) ?? [];
-+  const [chosen, choose] = useState<string | null>(null);
-+  const [busy, setBusy] = useState<OfferId | null>(null);
-+  const [refusal, setRefusal] = useState<Refusal | null>(null);
-+  /** Two quick touches come before the page knows that it is busy. */
-+  const paying = useRef(false);
-+
-+  const now = services.clock.now();
-+  const { orders, capCents } = books;
-+  const offers = shown(content.offers, prices, content.live.flags, wanted);
-+  const person = people.find((one) => one.playerId === chosen);
-+  const buyer = (id: string): Buyer => ({ playerId: id, ...(id === playerId ? { owned } : {}) });
-+
-+  function instead(offer: OfferDef): string | null {
-+    if (!person) return null;
-+    const name = t.nickname(person.nickname);
-+    if (mine(offer, buyer(person.playerId), orders, now)) return t('familyStore.has', { name });
-+    if (enoughToday(offer, buyer(person.playerId), orders, now)) return t('familyStore.enough', { name });
-+    return null;
-+  }
-+
-+  async function buy(offer: OfferDef, forId: string): Promise<void> {
-+    const one = people.find(({ playerId: id }) => id === forId);
-+    const price = prices[offer.id];
-+    if (!one || !price || paying.current || offer.price.currency !== 'real') return;
-+    setRefusal(null);
-+    const who = buyer(forId);
-+    if (mine(offer, who, orders, now) || enoughToday(offer, who, orders, now)) return;
-+    if (offer.price.cents > left(capCents, spentThisMonth(orders, now))) {
-+      feel.softNo();
-+      setRefusal({ offer: offer.id, is: 'limit' });
-+      // another grown-up may have changed it a moment ago
-+      return till.look();
-+    }
-+    paying.current = true;
-+    setBusy(offer.id);
-+    const name = t.nickname(one.nickname);
-+    try {
-+      const reason = t('familyStore.reason', { offer: offer.name, name, price: price.text });
-+      const result = await payments.buy(offer.id, forId, reason);
-+      void till.look();
-+      say(offer, name, result);
-+    } catch (error) {
-+      feel.softNo();
-+      const code = error instanceof NetError ? error.code : null;
-+      if (code === 'monthlyCap') setRefusal({ offer: offer.id, is: 'limit' });
-+      else if (code === 'offerUnavailable') setRefusal({ offer: offer.id, is: 'notOnSale' });
-+      else setRefusal({ offer: offer.id, is: 'problem', error });
-+      // switched off, owned, or bought on another phone: the page shows how it is now, also what the operators have changed
-+      void till.look();
-+      void useGame
-+        .getState()
-+        .syncNow()
-+        .catch(() => undefined);
-+    } finally {
-+      paying.current = false;
-+      setBusy(null);
-+    }
-+  }
-+
-+  function say(offer: OfferDef, name: string, result: PurchaseResult): void {
-+    const picture = <OfferPicture offer={offer} size={128} />;
-+    switch (result.status) {
-+      // somebody has changed their mind, and that needs no words
-+      case 'cancelled':
-+        return;
-+      case 'delivered': {
-+        const pass = offer.grants.find((grant) => grant.type === 'pass');
-+        const text = t(`familyStore.there.${kindOf(offer)}`, { name, days: pass?.days ?? 0 });
-+        return void tell({ title: t('familyStore.there.title'), text, picture, grownUp: true });
-+      }
-+      case 'pending':
-+      case 'checking': {
-+        const text = t(`familyStore.${result.status}.text`);
-+        return void tell({ title: t(`familyStore.${result.status}.title`), text, picture, grownUp: true });
-+      }
-+      case 'failed': {
-+        const text = result.paid ? problemText(t, 'receiptRefused') : t('familyStore.failed.text');
-+        return void tell({ title: t('familyStore.failed.title'), text, icon: 'purse', grownUp: true });
-+      }
-+    }
-+  }
-+
-+  function touch(offer: OfferDef): void {
-+    if (paying.current) return;
-+    if (chosen) return void buy(offer, chosen);
-+    nav.tray(Who, {
-+      people,
-+      onPick(id: string) {
-+        choose(id);
-+        nav.back();
-+        void buy(offer, id);
-+      },
-+    });
-+  }
-+
-+  return (
-+    <Page title={t('familyStore.title')} ground="paper" onBack={nav.back} testID="store-open">
-+      <Month books={books} now={now} />
-+      {people.length > 1 && offers.length > 0 ? (
-+        <View style={styles.who} pointerEvents={busy ? 'none' : 'auto'}>
-+          <Words kind="heading" align="center">
-+            {t('familyStore.who')}
+   const part = width / days.length;
+   const thick = Math.min(28, part * 0.68);
+   const everyDay = days.length <= 7;
+@@ -60,14 +63,21 @@ export function Bars({ days, measure }: BarsProps) {
+ 
+   return (
+     <View style={styles.all}>
+-      {/* two lines on every day, so that nothing below jumps under the finger */}
++      {/* as high as the longest day needs, so that the bars stay where they are while a finger slides over them */}
+       <View testID="day-line" accessible accessibilityRole="text" accessibilityLiveRegion="polite">
+         <Words kind="label" align="center" color="soft" lines={1}>
+           {dayName(t, days[chosen]!.dayKey, now)}
+         </Words>
+-        <Words kind="strong" align="center">
+-          {dayText(t, days[chosen]!)}
+-        </Words>
++        <View>
++          <Words kind="strong" align="center" style={styles.room} aria-hidden>
++            {longest}
 +          </Words>
-+          <PeoplePicker
-+            people={people}
-+            value={chosen}
-+            onChange={(id) => {
-+              choose(id);
-+              setRefusal(null);
-+            }}
-+            label={t('familyStore.who')}
-+            testID="store-who"
-+          />
++          <View style={styles.said}>
++            <Words kind="strong" align="center">
++              {said[chosen]}
++            </Words>
++          </View>
 +        </View>
-+      ) : null}
-+      {offers.map((offer) => (
-+        <OfferCard
-+          key={offer.id}
-+          offer={offer}
-+          price={prices[offer.id]!.text}
-+          instead={instead(offer)}
-+          more={
-+            kindOf(offer) === 'pass' && chosen === playerId && passDays > 0
-+              ? t('familyStore.passLeft', { count: passDays })
-+              : undefined
-+          }
-+          busy={busy === offer.id}
-+          resting={busy !== null && busy !== offer.id}
-+          onBuy={() => touch(offer)}
-+        >
-+          {refusal?.offer === offer.id ? (
-+            <View style={styles.refusal}>
-+              <Words kind="strong" align="center" accessibilityLiveRegion="polite" testID="store-refusal">
-+                {refusal.is === 'problem' ? problemText(t, refusal.error) : t(`familyStore.${refusal.is}`)}
+       </View>
+       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}
+       <View
+@@ -104,7 +114,7 @@ export function Bars({ days, measure }: BarsProps) {
+                         fill={
+                           share === 0
+                             ? colours.paperEdge
+-                            : i === last
++                            : days[i]!.dayKey === now
+                               ? accent.face
+                               : mix(accent.face, colours.paperLight, 0.45)
+                         }
+@@ -146,7 +156,7 @@ export function Bars({ days, measure }: BarsProps) {
+                 {t.date(days[0]!.dayKey, 'short')}
+               </Words>
+               <Words kind="label" color="soft">
+-                {t.date(now, 'short')}
++                {t.date(days[last]!.dayKey, 'short')}
+               </Words>
+             </>
+           )}
+@@ -158,6 +168,8 @@ export function Bars({ days, measure }: BarsProps) {
+ 
+ const styles = StyleSheet.create({
+   all: { gap: SPACE.medium },
++  room: { opacity: 0 },
++  said: { ...StyleSheet.absoluteFillObject, justifyContent: 'center' },
+   touch: { alignSelf: 'stretch' },
+   window: { height: HIGH + ARROW },
+   bars: { height: HIGH, transformOrigin: 'bottom' },
+diff --git a/apps/mobile/src/features/parents/ChildCard.tsx b/apps/mobile/src/features/parents/ChildCard.tsx
+index 05d562329a1ae736d4792bc6c269219d4b936215..6c8301fc342d4a8ef7598399a5273b9528196524 100644
+--- a/apps/mobile/src/features/parents/ChildCard.tsx
++++ b/apps/mobile/src/features/parents/ChildCard.tsx
+@@ -6,8 +6,8 @@ import type { Person } from './use-days.ts';
+ 
+ export interface ChildCardProps {
+   person: Person;
+-  /** null = not known (yet). */
+-  days: readonly ReportDay[] | null;
++  /** Today. null = not known (yet). */
++  day: ReportDay | null;
+   loading: boolean;
+   question: string | null;
+   /** To the report of this child. */
+@@ -15,10 +15,9 @@ export interface ChildCardProps {
+ }
+ 
+ /** One child on one card: the face, the day in one line, and something to ask before the light goes out. */
+-export function ChildCard({ person, days, loading, question, onPress }: ChildCardProps) {
++export function ChildCard({ person, day, loading, question, onPress }: ChildCardProps) {
+   const t = useText();
+   const name = t.nickname(person.nickname);
+-  const day = days?.at(-1);
+   const numbers = day ? todayText(t, day) : loading ? t('common.network.loading') : null;
+   const talks = day && day.talks > 0 ? t('parents.talks', { count: day.talks }) : null;
+   const said = [name, numbers, talks, question && t('parents.tonightIs', { question })].filter(Boolean).join('. ');
+diff --git a/apps/mobile/src/features/parents/News.tsx b/apps/mobile/src/features/parents/News.tsx
+index f9b04ddf299adb7ca179e541bd2bf4792e3e6582..874fa253bbbfa02de99243b2d54d4f26b69cfab1 100644
+--- a/apps/mobile/src/features/parents/News.tsx
++++ b/apps/mobile/src/features/parents/News.tsx
+@@ -77,14 +77,14 @@ export function NewsCard({ news }: { news: News }) {
+   );
+ }
+ 
+-/** Offline or refused. Everything that is known stays where it is. */
+-export function NoNumbers({ again }: { again(): void }) {
++/** Offline or refused. Everything that is known stays where it is. old = there are numbers on this page, from before. */
++export function NoNumbers({ again, old }: { again(): void; old: boolean }) {
+   const t = useText();
+   return (
+     <Card style={styles.none} testID="no-numbers">
+       <View style={styles.why}>
+         <Icon name="sign-offline" size={30} color={colours.navy} />
+-        <Words style={styles.words}>{t('parents.later')}</Words>
++        <Words style={styles.words}>{t(old ? 'parents.older' : 'parents.later')}</Words>
+       </View>
+       <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
+     </Card>
+diff --git a/apps/mobile/src/features/parents/ParentsScreen.tsx b/apps/mobile/src/features/parents/ParentsScreen.tsx
+index 5fcc122b9263136dbd8c187edcee44c0722b6b3e..738158706c581656e3d33ce40ccb36d32e1740ae 100644
+--- a/apps/mobile/src/features/parents/ParentsScreen.tsx
++++ b/apps/mobile/src/features/parents/ParentsScreen.tsx
+@@ -53,7 +53,9 @@ export function ParentsScreen() {
+       {last ? (
+         <View style={styles.last} accessible accessibilityRole="text" accessibilityLabel={last} testID="last-walk">
+           <Icon name="steps" size={28} />
+-          <Words kind="strong">{last}</Words>
++          <Words kind="strong" style={styles.shrink}>
++            {last}
++          </Words>
+         </View>
+       ) : null}
+ 
+@@ -61,13 +63,13 @@ export function ParentsScreen() {
+         <NewsCard key={one} news={one} />
+       ))}
+       {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
+-      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} /> : null}
++      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} old={family.report !== null} /> : null}
+ 
+       {shown.map((person) => (
+         <ChildCard
+           key={person.playerId}
+           person={person}
+-          days={family.daysOf(person.playerId)}
++          day={family.daysOf(person.playerId)?.findLast((one) => one.dayKey === now) ?? null}
+           loading={family.state === 'loading'}
+           question={questionFor(person.playerId, now, species)}
+           {...(holder === 'child'
+@@ -109,4 +111,5 @@ export function ParentsScreen() {
+ 
+ const styles = StyleSheet.create({
+   last: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
++  shrink: { flexShrink: 1 },
+ });
+diff --git a/apps/mobile/src/features/parents/ReportScreen.tsx b/apps/mobile/src/features/parents/ReportScreen.tsx
+index ff5ab2c5bda28d64c054385af7e697a14499d4b6..74603c9e0f6c71dde9aef9f039c8ec6a05c41e79 100644
+--- a/apps/mobile/src/features/parents/ReportScreen.tsx
++++ b/apps/mobile/src/features/parents/ReportScreen.tsx
+@@ -51,7 +51,7 @@ export function ReportScreen() {
+         <Alone person={person} />
+       )}
+ 
+-      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} />}
++      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} old={days !== null} />}
+ 
+       {!days ? (
+         family.state === 'loading' ? (
+@@ -61,12 +61,16 @@ export function ReportScreen() {
+         ) : null
+       ) : guest ? (
+         <>
+-          <Card style={styles.card}>
+-            <Words kind="heading" align="center">
+-              {t('parents.report.today')}
+-            </Words>
+-            <Numbers days={days} />
+-          </Card>
++          {days.every(isEmpty) ? (
++            <Quiet words={t('parents.report.hint.restDay')} />
++          ) : (
++            <Card style={styles.card}>
++              <Words kind="heading" align="center">
++                {t('parents.report.today')}
 +              </Words>
-+              {refusal.is === 'limit' ? (
-+                <Button
-+                  label={t('familyStore.rules')}
-+                  kind="quiet"
-+                  onPress={() => nav.push('safety')}
-+                  testID="store-rules"
-+                />
-+              ) : null}
-+            </View>
-+          ) : null}
-+        </OfferCard>
-+      ))}
-+      {offers.length === 0 && state === 'loading' ? <Loading /> : null}
-+      {offers.length === 0 && state !== 'loading' ? (
-+        <Card style={styles.silent} testID="store-silent">
-+          <Words align="center">{t('familyStore.silent')}</Words>
-+          <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
-+        </Card>
-+      ) : null}
-+      <Below books={books} till={till} />
-+    </Page>
-+  );
++              <Numbers days={days} />
++            </Card>
++          )}
+           <Rows>
+             <Row
+               icon="calendar"
+@@ -77,13 +81,13 @@ export function ReportScreen() {
+           </Rows>
+         </>
+       ) : (
+-        <Days key={person.playerId} days={days} span={span} onSpan={setSpan} />
++        <Days key={person.playerId} days={days} now={family.now} span={span} onSpan={setSpan} />
+       )}
+ 
+       <View style={styles.nobody}>
+         <Icon name="sign-lock" size={22} color={colours.inkSoft} />
+         {/* two short sentences on two lines, on every phone */}
+-        <Words kind="label" color="soft" style={{ maxWidth: 225 * Math.min(fontScale, 1.5) }}>
++        <Words kind="label" color="soft" style={{ flexShrink: 1, maxWidth: 225 * Math.min(fontScale, 1.5) }}>
+           {t('parents.report.nobodyKnows')}
+         </Words>
+       </View>
+@@ -93,7 +97,13 @@ export function ReportScreen() {
+ 
+ const MEASURES: readonly Measure[] = ['meters', 'minutes', 'talks'];
+ 
+-function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: Span; onSpan(span: Span): void }) {
++interface DaysProps {
++  days: readonly ReportDay[];
++  now: string;
++  span: Span;
++  onSpan(span: Span): void;
 +}
-+
-+/** How much of the limit is used, in one calm line. In the money of this store, or in dollars as long as nobody knows better. */
-+function Month({ books: { orders, capCents }, now }: { books: Books; now: number }) {
-+  const t = useText();
-+  const spent = spentThisMonth(orders, now);
-+  const about = useAbout(spent, capCents);
++function Days({ days: all, now, span, onSpan }: DaysProps) {
+   const t = useText();
+   const [measure, setMeasure] = useState<Measure>('meters');
+   const days = all.slice(-SPAN[span]);
+@@ -114,13 +124,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
+         onChange={onSpan}
+       />
+       {days.every(isEmpty) ? (
+-        // four zeros and a picture without bars would look like a reproach
+-        <Card style={styles.quiet} testID="hint">
+-          <Icon name="parents" size={92} />
+-          <Words kind="heading" align="center">
+-            {words}
+-          </Words>
+-        </Card>
++        <Quiet words={words} />
+       ) : (
+         <>
+           <Card style={styles.card}>
+@@ -133,7 +137,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
+               value={measure}
+               onChange={setMeasure}
+             />
+-            <Bars days={days} measure={measure} />
++            <Bars days={days} now={now} measure={measure} />
+           </Card>
+           <View style={styles.hint} testID="hint">
+             <Icon name="parents" size={40} />
+@@ -145,6 +149,18 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
+   );
+ }
+ 
++/** Nothing happened. Four zeros and a picture without bars would look like a reproach. */
++function Quiet({ words }: { words: string }) {
 +  return (
-+    <Rows>
-+      <Row
-+        icon="calendar"
-+        title={
-+          about
-+            ? t('familyStore.month', { spent: about[0]!, cap: about[1]! })
-+            : t('familyStore.monthDollars', { spent: t.number(spent / 100), cap: t.number(capCents / 100) })
-+        }
-+        text={t('familyStore.monthText')}
-+        onPress={() => nav.push('safety')}
-+        testID="store-month"
-+      />
-+    </Rows>
++    <Card style={styles.quiet} testID="hint">
++      <Icon name="parents" size={92} />
++      <Words kind="heading" align="center">
++        {words}
++      </Words>
++    </Card>
 +  );
 +}
 +
-+/** Below everything, also while purchases are off: what was bought, how the money comes back, and the way out. */
-+function Below({ books, till }: { books: Books; till: Till }) {
-+  const t = useText();
-+  const people = useSession((s) => s.family?.members) ?? [];
-+  const bought = latest(books.orders, services.clock.now());
-+  const [busy, setBusy] = useState(false);
-+
-+  async function switchOff(): Promise<void> {
-+    setBusy(true);
-+    try {
-+      await changeRules({ purchases: 'off' });
-+      feel.off();
-+    } catch (error) {
-+      feel.softNo();
-+      toast({ text: problemText(t, error), key: 'refused' });
-+    }
-+    setBusy(false);
-+  }
-+
-+  return (
-+    <>
-+      {bought.length > 0 ? <Orders orders={bought} people={people} look={till.look} /> : null}
-+      <Rows>
-+        <Row
-+          icon="sign-info"
-+          title={t('familyStore.refunds')}
-+          onPress={() => readLegal('refunds')}
-+          testID="store-refunds"
-+        />
-+        <Row
-+          icon="sign-info"
-+          title={t('familyStore.terms')}
-+          onPress={() => readLegal('terms-of-use')}
-+          testID="store-terms"
-+        />
-+      </Rows>
-+      {books.purchases === 'on' ? (
-+        <Button
-+          label={t('familyStore.switchOff')}
-+          kind="quiet"
-+          busy={busy}
-+          onPress={() => void switchOff()}
-+          testID="store-switch-off"
-+        />
-+      ) : null}
-+    </>
-+  );
+ /** Four plain numbers, two by two. */
+ function Numbers({ days }: { days: readonly ReportDay[] }) {
+   const t = useText();
+@@ -160,11 +176,14 @@ function Numbers({ days }: { days: readonly ReportDay[] }) {
+ }
+ /** "12 h 34 min" has to fit beside its picture on the narrowest phone. */
+ const NARROW = 360;
++/** Points for letters of the normal size. Below that "Brumigos" does not fit into half a card, and every number gets a line of its own. */
++const TWO = 250;
+ function Plain({ icon, value, text }: { icon: IconName; value: string; text: string }) {
+-  const narrow = useWindowDimensions().width < NARROW;
++  const { width, fontScale } = useWindowDimensions();
++  const narrow = width < NARROW;
+   return (
+     <View
+-      style={[styles.number, narrow && styles.close]}
++      style={[styles.number, narrow && styles.close, width / fontScale < TWO && styles.whole]}
+       accessible
+       accessibilityRole="text"
+       accessibilityLabel={`${value} ${text}`}
+@@ -201,6 +220,7 @@ const styles = StyleSheet.create({
+   numbers: { flexDirection: 'row', flexWrap: 'wrap', rowGap: SPACE.normal, columnGap: SPACE.small },
+   number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
+   close: { gap: 6 },
++  whole: { flexBasis: '100%', alignItems: 'center' },
+   big: { fontSize: 23, lineHeight: 28 },
+   grow: { flex: 1, minWidth: 0 },
+   quiet: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.large },
+diff --git a/apps/mobile/src/features/parents/report.ts b/apps/mobile/src/features/parents/report.ts
+index f2a8e56b7b8ce9dce7b32cedc2428fd116554490..ddb8ee97c8f4222768e77d32fe8e67ef863141e4 100644
+--- a/apps/mobile/src/features/parents/report.ts
++++ b/apps/mobile/src/features/parents/report.ts
+@@ -19,6 +19,24 @@ export const daysOf = (report: FamilyReport | null, playerId: string | null): re
+ export const today = (report: FamilyReport | null, playerId: string | null): ReportDay | null =>
+   daysOf(report, playerId)?.at(-1) ?? null;
+ 
++/**
++ * Which day is "today". The report says it, because the days come from other phones. Only numbers of yesterday that are still here without a
++ * connection must not be called "today": then the clock of this phone (`here`) is right.
++ */
++export function dayOf(report: FamilyReport | null, here: string, fresh: boolean): string {
++  const told = report?.members[0]?.days.at(-1)?.dayKey;
++  return told && (fresh || told > here) ? told : here;
 +}
 +
-+const styles = StyleSheet.create({
-+  who: { gap: SPACE.medium },
-+  refusal: { alignItems: 'center', gap: SPACE.tiny },
-+  silent: { alignItems: 'center', gap: SPACE.medium },
-+});
-diff --git a/apps/mobile/src/features/store/index.ts b/apps/mobile/src/features/store/index.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..992bfe33d411b3058e076d8a6c5593fa74cfce7f
---- /dev/null
-+++ b/apps/mobile/src/features/store/index.ts
-@@ -0,0 +1,7 @@
-+import type { ScreenTable } from '../../contracts/nav.ts';
-+import { FamilyStoreScreen } from './FamilyStoreScreen.tsx';
++/** Children first, then whoever holds this phone: in a family without children the first card is their own. */
++export const inOrder = <One extends { playerId: string; role: 'adult' | 'kid' }>(
++  members: readonly One[],
++  own: string,
++): One[] => {
++  const place = ({ playerId, role }: One): number => (role === 'kid' ? 0 : playerId === own ? 1 : 2);
++  return [...members].sort((a, b) => place(a) - place(b));
++};
 +
-+/** The only place with real prices. Nothing in the game points here: the one door is in the room of the grown-ups. */
-+export const screens = {
-+  familyStore: { component: FamilyStoreScreen, presentation: 'full', grownUp: true },
-+} satisfies ScreenTable;
+ /** The day that lies on this phone, for a guest and on the phone of a child. A new day begins with the first thing that somebody does. */
+ export function ownDay(day: PlayerState['day'], dayKey: string): ReportDay {
+   const { meters, activeMs, purified, talks } = day;
+diff --git a/apps/mobile/src/features/parents/use-days.ts b/apps/mobile/src/features/parents/use-days.ts
+index 14d55a73da657504b0242a28f82ebcbcbb905d15..46c29e068900e14d093a49b6d7e9142fe1ae9f24 100644
+--- a/apps/mobile/src/features/parents/use-days.ts
++++ b/apps/mobile/src/features/parents/use-days.ts
+@@ -9,7 +9,7 @@ import { createLoaded } from '../../state/loaded.ts';
+ import { useLoaded } from '../../state/use-loaded.ts';
+ import type { Holder } from './doors.ts';
+ import { holderOf } from './doors.ts';
+-import { daysOf, ownDay, SPAN } from './report.ts';
++import { dayOf, daysOf, inOrder, ownDay, SPAN } from './report.ts';
+ 
+ const report = createLoaded<FamilyReport | null>(null, () =>
+   // the server tells these numbers to grown-ups only: the phone of a child does not ask
+@@ -21,12 +21,12 @@ const report = createLoaded<FamilyReport | null>(null, () =>
+ export type Person = Pick<MemberInfo, 'playerId' | 'nickname' | 'avatar' | 'role'>;
+ export interface Family {
+   holder: Holder;
+-  /** Children first, then the grown-ups. A guest and the phone of a child know only themselves. */
++  /** Children first, then whoever holds this phone, then the others. A guest and the phone of a child know only themselves. */
+   people: readonly Person[];
+   report: FamilyReport | null;
+   state: 'loading' | 'ready' | 'problem';
+   again(): void;
+-  /** Today here, for the words "today" and "yesterday" and for the question of tonight. Numbers never use it as long as there is a report. */
++  /** Today, for the words "today" and "yesterday" and for the question of tonight. */
+   now: string;
+   /** Oldest first. null = the numbers are not there yet. */
+   daysOf(playerId: string): readonly ReportDay[] | null;
+@@ -43,10 +43,10 @@ export function useFamily(): Family {
+   const people = useMemo((): readonly Person[] => {
+     const self: Person = { playerId: id, ...profile, role: role ?? 'adult' };
+     if (holder !== 'grownUp' || !members?.length) return [self];
+-    return [...members].sort((a, b) => Number(a.role === 'adult') - Number(b.role === 'adult'));
++    return inOrder(members, id);
+   }, [holder, members, id, profile, role]);
+ 
+-  const now = value?.members[0]?.days.at(-1)?.dayKey ?? dayKey({ now: services.clock.now(), tz: services.clock.tz() });
++  const now = dayOf(value, dayKey({ now: services.clock.now(), tz: services.clock.tz() }), state === 'ready');
+   return {
+     holder,
+     people,
