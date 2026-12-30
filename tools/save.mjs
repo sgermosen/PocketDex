@@ -1,7 +1,7 @@
 /**
  * Saves unfinished work on GitHub, so that nothing is lost when somebody is cut off: npm run save
  *   --every 5            again and again every five minutes, for example while several agents work in the same folder
- *   --notes <folder>     the text of its *.md files goes into the message of the commit; the files are removed afterwards
+ *   --notes <folder>     the text of its *.md files goes into the message of the commit; the files are removed afterwards. May be given several times
  *   --trailer "A: b"     a line at the end of the message, may be given several times
  * Only the branch for everybody is used. Its source files are type-checked before, in a clean copy of exactly what is pushed.
  * A change with an error goes into a patch in tasks/unfinished instead, together with the changes that belong to it. So nobody has to
@@ -92,7 +92,7 @@ async function publish(copy, commit, branch, patience) {
 /** Saves once and says what is on GitHub now. */
 export const save = ({ root = ROOT, ...how } = {}) => alone(root, () => saveNow({ root, ...how }));
 
-async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
+async function saveNow({ root, notes = [], trailers = [], patience = PATIENCE }) {
   const git = gitIn(root);
   const { branch } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).config;
   const here = git('rev-parse', '--abbrev-ref', 'HEAD');
@@ -140,15 +140,18 @@ async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
 
   const files = changed(saved);
   let commit = head;
-  const pages = notes && existsSync(notes) ? readdirSync(notes).filter((name) => name.endsWith('.md')) : [];
-  const said = pages.map((name) => readFileSync(join(notes, name), 'utf8').trim());
+  const pages = [notes].flat().flatMap((folder) => {
+    const files = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.md')) : [];
+    return files.map((name) => join(folder, name));
+  });
+  const said = pages.map((page) => readFileSync(page, 'utf8').trim());
   // a wish for a machine of GitHub (look.mjs) travels alone when everything else is there already
   if (files.length || said.some((text) => text.startsWith('Look '))) {
     const message = [files.length && subject([...files, ...unfinished], tasks), ...said, trailers.join('\n')];
     commit = git('commit-tree', saved, '-p', head, ...message.filter(Boolean).flatMap((part) => ['-m', part]));
     git('update-ref', '-m', 'save', `refs/heads/${branch}`, commit, head);
     git('reset', '--quiet');
-    for (const name of pages) rmSync(join(notes, name));
+    for (const page of pages) rmSync(page);
   }
 
   const result = { commit: null, files, unfinished, patch, large, brokenBefore, news: 0, warnings: [] };
@@ -203,7 +206,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const once = async () => {
     const time = new Date().toISOString().slice(11, 16);
     try {
-      const done = await save({ notes: all('--notes')[0], trailers: all('--trailer') });
+      const done = await save({ notes: all('--notes'), trailers: all('--trailer') });
       if (done.commit) console.log(`${time} ${done.commit} is on GitHub, ${done.files.length} files`);
       else console.log(`${time} no news${done.news ? ' from here, and what the others have pushed came in' : ''}`);
       if (done.patch) console.log(`      with type errors, so only in ${done.patch}: ${done.unfinished.join(', ')}`);

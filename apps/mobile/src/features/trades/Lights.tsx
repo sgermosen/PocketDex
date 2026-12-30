@@ -17,6 +17,7 @@ import {
   glide,
   Icon,
   inSentences,
+  Live,
   mix,
   SPACE,
   useFreeWindow,
@@ -32,8 +33,13 @@ import { lights, STEPS } from './trades.ts';
 const FIRST = brumigo(T.leaf);
 const SECOND = brumigo(T.violet);
 
+export interface LightsProps {
+  trade: TradeInfo;
+  /** What the page has no room to write. The ear hears it here. */
+  said?: string | undefined;
+}
 /** How far the two have come. It counts nothing and hurries nobody: a light that is on stays on. */
-export function Lights({ trade }: { trade: TradeInfo }) {
+export function Lights({ trade, said }: LightsProps) {
   const t = useText();
   const { width, height, fontScale } = useFreeWindow();
   const low = height < 640;
@@ -43,9 +49,16 @@ export function Lights({ trade }: { trade: TradeInfo }) {
   const size = low ? 40 : large ? 64 : plain ? 56 : 48;
   const now = lights(trade);
   const last = now.lastIndexOf('on');
-  const label = inSentences(STEPS.map((step, i) => `${t(`trade.light.${step}`)}: ${t(`trade.lit.${now[i]!}`)}`));
+  const steps = STEPS.map((step, i) => `${t(`trade.light.${step}`)}: ${t(`trade.lit.${now[i]!}`)}`);
   return (
-    <View style={styles.row} accessible accessibilityLabel={label} testID="lights">
+    <Live
+      says={said ?? null}
+      silent={!said}
+      style={styles.row}
+      accessible
+      accessibilityLabel={inSentences([said, ...steps])}
+      testID="lights"
+    >
       <View style={[styles.thread, { top: size / 2 - 2 }]} aria-hidden>
         {STEPS.slice(1).map((step, i) => (
           <View key={step} style={[styles.piece, i <= last && styles.lit]} />
@@ -67,7 +80,7 @@ export function Lights({ trade }: { trade: TradeInfo }) {
           )}
         </View>
       ))}
-    </View>
+    </Live>
   );
 }
 

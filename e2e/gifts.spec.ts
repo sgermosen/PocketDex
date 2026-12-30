@@ -8,7 +8,7 @@ import { unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
-import { doubleTap, listen } from './support/voice.ts';
+import { doubleTap, listen, news } from './support/voice.ts';
 
 const all: Parameters<Game['picture']>[1] = { also: ['small', 'tablet'] };
 const at = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true }).last();
@@ -314,7 +314,7 @@ test('the double tap of a screen reader opens a parcel', async ({ game: mum, ano
   await give(mum, await playerOf(kid), 'cheer');
   await openGifts(kid);
   await doubleTap(at(kid, 'parcel'));
-  await expect(kid.text('Once more!')).toBeVisible();
+  await expect(news(kid, 'Once more!'), 'whoever cannot see it is told').toBeVisible();
   await doubleTap(at(kid, 'parcel'));
   await expect(kid.text('Hooray!')).toBeVisible();
 });

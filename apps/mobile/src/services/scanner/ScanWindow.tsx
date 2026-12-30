@@ -151,7 +151,9 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
           {shut ? (
             <>
               {drawn ? <Lens size={tight ? 48 : 64} locked={shut === 'locked'} /> : null}
-              <Words align="center">{t(`shell.scan.${shut}`)}</Words>
+              <Words align="center" accessibilityLiveRegion="polite">
+                {t(`shell.scan.${shut}`)}
+              </Words>
               <Button {...buttons[shut]} />
             </>
           ) : camera ? (

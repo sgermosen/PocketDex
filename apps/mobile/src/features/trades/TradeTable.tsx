@@ -196,7 +196,7 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
         )
       }
     >
-      {note && low ? <Note text={note} icon="trade" /> : <Lights trade={trade} />}
+      {note && low ? <Note text={note} icon="trade" /> : <Lights trade={trade} said={quiet ? sentence : undefined} />}
       {quiet ? null : (
         <Words kind={low ? 'strong' : 'heading'} align="center" accessibilityLiveRegion="polite" testID="sentence">
           {sentence}

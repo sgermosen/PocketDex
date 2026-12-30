@@ -119,7 +119,7 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
                 // it asks for the same thing as the line whose place it takes
                 <Note text={trouble} testID="trouble" />
               ) : (
-                <Words kind="title" align="center">
+                <Words kind="title" align="center" accessibilityLiveRegion="polite">
                   {line}
                 </Words>
               )}

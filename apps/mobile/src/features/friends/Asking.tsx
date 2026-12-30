@@ -7,7 +7,20 @@ import { playFx } from '../../fx/index.ts';
 import { askOnce, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
-import { ask, Button, Card, colours, feel, KeeperMedallion, SPACE, toast, useText, Words } from '../../ui/index.ts';
+import {
+  ask,
+  Button,
+  Card,
+  colours,
+  feel,
+  inSentences,
+  KeeperMedallion,
+  Live,
+  SPACE,
+  toast,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { whyNot } from './friends.ts';
 
 /** So wide is a window at least, counted in the letters of its owner, when both answers have room side by side, each in one line. */
@@ -22,6 +35,7 @@ export function Asking({ friend, again }: { friend: FriendInfo; again(): void })
   const place = useRef<ComponentRef<typeof View>>(null);
   const params = { id: friend.playerId };
   const name = t.nickname(friend.nickname);
+  const question = t('friends.asks.question');
 
   async function answer(yes: boolean): Promise<void> {
     // the yes of a grown-up counts at once, and a child often has this phone in its hands. The yes of a child is asked about later anyway
@@ -68,12 +82,13 @@ export function Asking({ friend, again }: { friend: FriendInfo; again(): void })
     <View ref={place} collapsable={false}>
       <Card look="felt" colour={colours.honey} style={styles.card} testID={`asks-${friend.playerId}`}>
         <KeeperMedallion avatar={friend.avatar} size={96} label="" />
-        <View style={styles.names}>
+        {/* a letter may arrive while somebody listens to this page */}
+        <Live says={inSentences([name, question])} style={styles.names}>
           <Words kind="heading" align="center">
             {name}
           </Words>
-          <Words align="center">{t('friends.asks.question')}</Words>
-        </View>
+          <Words align="center">{question}</Words>
+        </Live>
         <View style={[styles.answers, under && styles.under]}>
           {(['yes', 'no'] as const).map((which) => (
             <Button

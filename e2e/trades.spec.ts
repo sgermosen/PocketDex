@@ -444,6 +444,9 @@ test('whoever nods too late sees what has become of the table, and no word is wr
   await expect(at(game, 'newer')).toBeVisible();
   await expect(at(game, 'nod')).toBeDisabled();
   await expect.poll(async () => (await said()).at(-1)).toMatch(/Somebody from a newer game lies here\./);
+  // on so small a phone the sentence has no room. Whoever cannot see finds it on the lights, and hears it when it changes
+  await expect(at(game, 'lights')).toHaveAccessibleName(/^Kind Kite has answered\. .+ Both nod: now\./);
+  await expect(at(game, 'lights')).toHaveAttribute('aria-live', 'polite');
   await game.picture('newer', ALL);
   expect(await belowTheEdge(game)).toEqual([]);
 });

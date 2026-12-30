@@ -6,7 +6,7 @@
 import type { EventDef, LiveConfig, OfferDef, RawContent } from '@game/core';
 import { BALANCE } from '@game/core';
 import { translations } from './languages.ts';
-import { offerProblems, questProblems } from './live-gifts.ts';
+import { festivalsTogether, offerProblems, offersTogether, questProblems } from './live-gifts.ts';
 import type { ContentProblem } from './validate.ts';
 import { validateContent } from './validate.ts';
 import type { Why } from './words.ts';
@@ -269,7 +269,10 @@ export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveC
     ...changed.events.flatMap((e) =>
       byId(live.events, e.id) || e.species.some((id) => live.disabledSpecies.includes(id)) ? festivalProblems(e, raw, live) : [],
     ),
+    // whoever switches one off to make room for another one gets the room
+    ...festivalsTogether(live.events.filter((e) => !live.disabledEvents.includes(e.id) && !windowProblem(e.window)), raw),
     ...live.offers.flatMap((offer) => offerProblems(offer, raw)),
+    ...offersTogether(live.offers, raw),
     ...announcementProblems(live, now),
     ...creatureProblems(live, raw),
     ...unknownIds(live, raw),

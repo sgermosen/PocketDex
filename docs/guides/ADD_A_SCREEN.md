@@ -532,7 +532,8 @@ phones with their bars and names what can be touched there and is cut off until 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 
 What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(game)` before `open()`, then `await spoken()`, the oldest line first, `null` = silence.
-From the same file, for what only listens to gestures: `await doubleTap(game.control('A cold little heart'))` does what the double tap of a screen reader does on a phone.
+From the same file, for what only listens to gestures: `await doubleTap(game.control('A cold little heart'))` does what the double tap of a screen reader does on a phone. And `await expect(news(game, 'Once more!')).toBeVisible()`: these words
+are told to the reader of the phone when they come by themselves.
 
 A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
 
