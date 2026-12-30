@@ -37,11 +37,11 @@ export function createSoon(
     return running;
   }
   function within(ms: number): void {
-    const wanted = now() + ms;
-    // the clock of the phone may have been set back meanwhile, so an old date is not trusted for ever
-    if (timer !== null && wanted >= due && due - now() <= ms) return;
+    // the clock of the phone may have been put back or forward meanwhile, and the timer knows nothing about that
+    const left = due - now();
+    if (timer !== null && left >= 0 && left <= ms) return;
     if (timer !== null) timers.clear(timer);
-    due = wanted;
+    due = now() + ms;
     timer = timers.set(start, ms);
   }
   return {
