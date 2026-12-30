@@ -235,7 +235,9 @@ export function createThreads(code: Code) {
     const named = worklet.parentPath;
     if (!named?.isVariableDeclarator()) return isAtHome(named?.parentPath);
     const uses = origin(nameOf(named.node.id), named.scope)?.referencePaths ?? [];
-    const pressed = (use: Path): boolean => is.isJSXExpressionContainer(use.parent);
+    // a touch, and the double tap of a screen reader, are both answered at home
+    const pressed = ({ parent }: Path): boolean =>
+      is.isJSXExpressionContainer(parent) || (is.isCallExpression(parent) && nameOf(parent.callee) === 'doubleTap');
     return (
       uses.some((use) => isAtHome(use.parentPath?.parentPath)) &&
       uses.every((use) => isAtHome(use.parentPath?.parentPath) || pressed(use))

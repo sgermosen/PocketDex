@@ -197,6 +197,47 @@ test('three fingers that come before a slow phone has drawn once turn three page
   await expect(game.text('Page 4 of 5')).toBeVisible();
 });
 
+test('a finger that slows down before it lets go turns its page, and one that comes back quickly keeps it', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await looked(game);
+  await album(game);
+  await expect(game.text('Page 1 of 5')).toBeVisible();
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  const book = (await game.page.getByTestId('book').boundingBox())!;
+  /** Where the finger is every 8 ms, in shares of the page. The times are told to the gesture, so a slow computer changes nothing. */
+  const fingers = (path: number[], times: number) =>
+    game.page.evaluate(
+      async ({ x, y, width, height, path, times }) => {
+        const start = performance.now();
+        let moment = 0;
+        const finger = (type: string, share: number, buttons: number): void => {
+          const [clientX, clientY] = [x + width * share, y + height * 0.6];
+          const about = { clientX, clientY, buttons, button: type === 'pointermove' ? -1 : 0, pointerId: 1 };
+          const event = new PointerEvent(type, { ...about, pointerType: 'mouse', bubbles: true, isPrimary: true });
+          Object.defineProperty(event, 'timeStamp', { value: start + moment++ * 8 });
+          document.elementFromPoint(clientX, clientY)!.dispatchEvent(event);
+        };
+        for (let i = 0; i < times; i++) {
+          finger('pointerdown', path[0]!, 1);
+          for (const share of path.slice(1)) finger('pointermove', share, 1);
+          finger('pointerup', path.at(-1)!, 0);
+          for (let tick = 0; tick < 5; tick++) await Promise.resolve();
+        }
+      },
+      { ...book, path, times },
+    );
+  // the gesture believes that this one flies backwards
+  await fingers([0.9, 0.7, 0.54, 0.42, 0.34, 0.3, 0.299, 0.298, 0.297], 3);
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await game.settled();
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await fingers([0.9, 0.7, 0.5, 0.3, 0.3, 0.36, 0.44, 0.52], 1);
+  await game.settled();
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+});
+
 test('a globe that sleeps says when it wakes up, and the book stays open when it does', async ({ game }) => {
   await game.open({ age: 'little' });
   await looked(game);

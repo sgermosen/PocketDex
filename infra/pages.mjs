@@ -46,7 +46,7 @@ const texts = Object.keys(LANGUAGES).flatMap((language) =>
         problems.push(
           `docs/legal/${language}/${name} is a draft. After the approval of the lawyer: "status: APPROVED"`,
         );
-      return { file: `${language}/${name}`, language, address: LANGUAGES[language] + address(about.version), body };
+      return { file: `${language}/${name}`, kind: about.document, language, address: LANGUAGES[language] + address(about.version), body };
     }),
 );
 const addressOf = new Map(texts.map((text) => [text.file, text.address]));
@@ -85,6 +85,9 @@ if (problems.length && !draft) {
 
 const safe = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+/** What a printed page needs: a number stays with its degrees, and dots at the end of a line are a line to write on. */
+const forPaper = (text) =>
+  text.replace(/(\d) (?=°)/g, '$1\u00a0').replace(/ \.{6}$/gm, ' <span class="write"></span>');
 const INLINE =
   /`([^`]+)`|\*\*(.+?)\*\*|(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\3(?![\w*])|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s()]*[^\s().,;:])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
@@ -116,7 +119,8 @@ function table(rows, language) {
 }
 
 function html(markdown, language) {
-  const blocks = safe(markdown.replace(/{{([A-Z_]+)}}/g, (all, name) => values[name] || all)).split(/\n{2,}/);
+  const filledIn = markdown.replace(/{{([A-Z_]+)}}/g, (all, name) => values[name] || all);
+  const blocks = forPaper(safe(filledIn)).split(/\n{2,}/);
   return blocks
     .map((block) => {
       const lines = block.trim().split('\n');
@@ -161,7 +165,7 @@ const WORDS = {
     code: 'Código fuente',
   },
 };
-const page = (language, title, content) => `<!doctype html>
+const page = (language, title, content, kind) => `<!doctype html>
 <html lang="${language}">
 <head>
 <meta charset="utf-8">
@@ -169,7 +173,7 @@ const page = (language, title, content) => `<!doctype html>
 ${draft ? '<meta name="robots" content="noindex">\n' : ''}<title>${title}</title>
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body${kind ? ` class="${kind}"` : ''}>
 ${draft ? `<p class="draft">${WORDS[language].draft}</p>\n` : ''}<header><a href="${LANGUAGES[language] || '/'}">${safe(brand.game)}</a></header>
 <main>
 ${content}
@@ -185,8 +189,8 @@ const write = (address, text) => {
 rmSync(path('site'), { recursive: true, force: true });
 mkdirSync(path('site'));
 cpSync(path('pages.css'), path('site/style.css'));
-for (const { language, address, body } of texts)
-  write(address, page(language, `${/^# (.+)$/m.exec(body)[1]} · ${brand.game}`, html(body, language)));
+for (const { language, address, body, kind } of texts)
+  write(address, page(language, `${/^# (.+)$/m.exec(body)[1]} · ${brand.game}`, html(body, language), kind));
 for (const [language, prefix] of Object.entries(LANGUAGES)) {
   const list = texts
     .filter((text) => text.language === language)
