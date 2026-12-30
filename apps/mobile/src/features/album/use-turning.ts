@@ -47,6 +47,8 @@ export function useTurning(first: number, count: number, width: number) {
   /** The page that the finger has begun to pull, and its direction: 0 = nothing that turns a page. */
   const held = useSharedValue(first);
   const pull = useSharedValue(0);
+  /** A finger pulls sideways, but nobody knows yet which way. */
+  const asked = useSharedValue(false);
 
   // in all of these a quicker finger or arrow may have begun another turn in the meantime
   const isStill = (from: number, to: number): boolean => latest.current.at === from && latest.current.next === to;
@@ -102,25 +104,31 @@ export function useTurning(first: number, count: number, width: number) {
   const drag = usePanGesture({
     activeOffsetX: [-14, 14],
     failOffsetY: [-20, 20],
-    onActivate: (event) => {
+    // the way of the finger is counted from here: which direction it takes is only known at the next move
+    onActivate: () => {
       'worklet';
-      const step = event.translationX < 0 ? 1 : -1;
-      const there = goal + step >= 0 && goal + step < count;
-      pull.value = free && there ? step : 0;
-      if (!pull.value) return;
-      held.value = goal;
-      page.value = goal;
-      way.value = step;
-      amount.value = 0;
-      scheduleOnRN(lift, goal, goal + step);
+      pull.value = 0;
+      asked.value = free;
     },
-    onUpdate: (event) => {
+    onUpdate: ({ translationX }) => {
       'worklet';
-      if (pull.value) amount.value = Math.min(0.98, Math.max(0, (-event.translationX * pull.value) / (width * 0.85)));
+      if (asked.value && translationX !== 0) {
+        asked.value = false;
+        const step = translationX < 0 ? 1 : -1;
+        if (goal + step < 0 || goal + step >= count) return;
+        pull.value = step;
+        held.value = goal;
+        page.value = goal;
+        way.value = step;
+        amount.value = 0;
+        scheduleOnRN(lift, goal, goal + step);
+      }
+      if (pull.value) amount.value = Math.min(0.98, Math.max(0, (-translationX * pull.value) / (width * 0.85)));
     },
     onDeactivate: (event) => {
       'worklet';
       const step = pull.value;
+      asked.value = false;
       if (!step) return;
       pull.value = 0;
       const from = held.value;

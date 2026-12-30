@@ -128,7 +128,8 @@ without a lock, for the answer to a multiplication.
 - `parents`: one card per child (minutes and metres of today, number of talks, one question for tonight), things to approve, and doors to the rest. On top: *"Your last walk together: Sunday."* No red numbers.
 - `placeGlobe`: map with a dome. *Here, where we are* (one position, stays on this phone) or choose a town from a list that is inside the app. Drag the dome, radius slider 200-2000 m with walking time.
   Buttons: *Copy to another family phone* (code on the screen, scanned by the other phone).
-- `safety`: per child: minutes, quiet hours, radius, handshake, ways to move, trading, gentle mode, purchases. Every switch says in one sentence what it does.
+- `safety`: per player: minutes, quiet hours, radius, handshake, trading, ways to move, gentle mode; for the whole family: purchases and their limit. Every rule says in one sentence what it does, exactly as it is set now, and counts at once.
+  The page of a child has no live map, not even a grey one. On its own phone a child reads its rules without a question at the door, and can change nothing.
 - `report`: week view with walks, minutes, talks. Suggestions, never grades.
 - `approvals`: who, what, with whom, yes or no.
 - `familyStore`: only here real prices. Cap of the month on top. Every offer says what it is **not** ("does not make anybody stronger").

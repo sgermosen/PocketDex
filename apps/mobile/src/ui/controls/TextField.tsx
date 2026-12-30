@@ -119,6 +119,8 @@ const styles = StyleSheet.create({
   wrong: { borderColor: colours.careful },
   input: {
     flex: 1,
+    // otherwise it is never narrower than twenty letters, and pushes out what stands behind it
+    minWidth: 0,
     minHeight: TOUCH - 4,
     color: colours.ink,
     fontFamily: TYPE.body.fontFamily,

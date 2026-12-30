@@ -76,10 +76,15 @@ export function createRuleBook({ lane, load, send, refused }: RuleBookDeps): Rul
 }
 
 /** The rules as they are shown while something is on its way. A higher limit of the month never counts at once, so it is not shown as if it did. */
-export const withWishes = (rules: SafetySettings, wishes: readonly Wish[]): SafetySettings =>
-  wishes.reduce((now, { patch: { monthlyCapCents = now.monthlyCapCents, ...rest } }) => {
-    return { ...now, ...rest, monthlyCapCents: Math.min(monthlyCapCents, now.monthlyCapCents) };
-  }, rules);
+export function withWishes(rules: SafetySettings, wishes: readonly Wish[]): SafetySettings {
+  const now = { ...rules };
+  for (const { patch } of wishes) {
+    const { monthlyCapCents } = now;
+    Object.assign(now, patch);
+    now.monthlyCapCents = Math.min(monthlyCapCents, now.monthlyCapCents);
+  }
+  return now;
+}
 
 /** The limit that somebody has asked for and that is still on its way. */
 export const wishedCap = (wishes: readonly Wish[]): number | null =>

@@ -3,6 +3,7 @@ import { rawContent } from '@game/content';
 import type { CosmeticDef } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { KNOWN_RIBBONS, ribbonLook, ribbonTint } from '../../src/fx/ribbon-look.ts';
+import { frostFace } from '../../src/stage/globe/frost-face.ts';
 import { CLEAR_GLASS, edgeLight, glassColour, glassLook, KNOWN_GLASSES, SWING_S } from '../../src/stage/globe/glass.ts';
 import { HATS } from '../../src/stage/keeper/hats.ts';
 import { slotIcons } from '../../src/ui/icons/clothes.ts';
@@ -72,6 +73,13 @@ describe('the glass around the globe', () => {
       // and close by even the darkest one is light
       expect(Math.max(...edgeLight(rgb))).toBeCloseTo(1);
     }
+  });
+
+  it('the face on the frosted one lies on the glass, and only there', () => {
+    for (const { id, style } of inDrawer('globe')) expect(glassLook(style).face, id).toBe(style.fx === 'frost');
+    const { positions } = frostFace().document('face').meshes[0]!.parts[0]!;
+    for (let v = 0; v < positions.length; v += 3)
+      expect(Math.abs(Math.hypot(positions[v]!, positions[v + 1]!, positions[v + 2]!) - 1)).toBeLessThan(0.03);
   });
 
   it('aurora swings between its colours, and stands still in the middle without time', () => {

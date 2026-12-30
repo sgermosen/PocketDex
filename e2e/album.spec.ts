@@ -124,6 +124,70 @@ test('pages are turned with two arrows, nine bookmarks or a finger', async ({ ga
   await expect(game.control('Turn the page')).toBeDisabled();
 });
 
+/** One finger, quick or slow, from here to there across the page. Shares of its width. */
+async function pull(game: Game, from: number, to: number, { steps = 5, rests = 0 } = {}): Promise<void> {
+  const book = (await game.page.getByTestId('book').boundingBox())!;
+  const y = book.y + book.height * 0.6;
+  await game.page.mouse.move(book.x + book.width * from, y);
+  await game.page.mouse.down();
+  await game.page.mouse.move(book.x + book.width * to, y, { steps });
+  if (rests) await game.page.waitForTimeout(rests);
+  await game.page.mouse.up();
+}
+
+test('whoever is in a hurry leafs with quick fingers, and no touch gets lost', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await looked(game);
+  await album(game);
+  await expect(game.text('Page 1 of 5')).toBeVisible();
+  // forwards, three times, without waiting for the page before
+  for (let i = 0; i < 3; i++) await pull(game, 0.85, 0.4);
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await game.settled();
+  await pull(game, 0.15, 0.6);
+  await expect(game.text('Page 3 of 5')).toBeVisible();
+  await game.settled();
+  // a page falls back, and the arrow is quicker
+  await pull(game, 0.9, 0.7, { steps: 20, rests: 300 });
+  await game.tap('Turn the page');
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await game.settled();
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await game.at('album');
+  // two touches on one sticker open its page once, and it stays open
+  await places(game).nth(1).dblclick();
+  await game.settled();
+  await game.at('species');
+});
+
+test('a globe that sleeps says when it wakes up, and the book stays open when it does', async ({ game }) => {
+  await game.open({ age: 'little' });
+  await looked(game);
+  await game.page.evaluate(() => {
+    const spoken: string[] = [];
+    Object.assign(globalThis, { spoken });
+    speechSynthesis.speak = ({ text }) => void spoken.push(text);
+  });
+  await album(game);
+  await bookmark(game, 'puddle-harbor').click();
+  await game.tap('Puddle Harbor wakes up when Backyard Wilds shines again.');
+  expect(await game.page.evaluate(() => (globalThis as unknown as { spoken: string[] }).spoken)).toEqual([
+    'Puddle Harbor wakes up when Backyard Wilds shines again.',
+  ]);
+  // the other phone of the family has gone on with the journey: four more pages come before this one
+  await game.do((g) =>
+    g.stores.game.setState(({ player }) => ({
+      player: {
+        ...player,
+        realms: { ...player.realms, 'backyard-wilds': { ...player.realms['cozy-hollow']!, unlocked: true } },
+      },
+    })),
+  );
+  await expect(bookmark(game, 'backyard-wilds')).toHaveAttribute('aria-label', 'Backyard Wilds');
+  await expect(bookmark(game, 'puddle-harbor')).toHaveAttribute('aria-selected', 'true');
+  await expect(game.control(/^Puddle Harbor wakes up/)).toBeVisible();
+});
+
 test('calm mode, left hand and big letters keep the book as it is', async ({ game }) => {
   await game.open({ age: 'adult' });
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true, leftHanded: true, bigButtons: true }));
@@ -209,6 +273,20 @@ test('without a network the book can be read, and the postman sleeps', async ({ 
   await sticker(game, 'pebblob').click();
   await game.at('species');
   await expect(game.text('Pebblob')).toBeVisible();
+});
+
+test('while the colours of a globe are on their way, a ribbon shows how far they are', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await looked(game);
+  await game.do((g) => {
+    const { assets } = g.services;
+    const pack = assets.pack;
+    assets.pack = (id) => (id === 'cozy-hollow' ? { state: 'loading', progress: 0.4 } : pack(id));
+    assets.ensure = () => new Promise(() => {});
+  });
+  await album(game);
+  await expect(game.page.getByRole('progressbar', { name: 'The colours are on their way' })).toBeVisible();
+  await game.picture('ribbon', { also: ['small'] });
 });
 
 test('a family with the Keeper Pass has a golden seam, and a full page is a full page', async ({ game }) => {

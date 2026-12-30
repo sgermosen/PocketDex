@@ -110,18 +110,18 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] oopsorbet: It says oops and giggles, it does not die: two colours of fruit ice, arms in another colour than the drops. **Now:** orange above, light blue below; slides down its stick, holds on with orange arms above its head and giggles, only the blue ice drips.
 
 **Snowdrift Lane**
-- [ ] spoonpillo: Not a white plastic spoon with a worried look. A big old spoon of warm metal or wood, sleepy and content, with a larger pillow.
-- [ ] samovarm: No golden butler with a moustache and a towel: blue and white or red enamel with painted flowers, steam where the moustache was.
-- [ ] frousers: Dungarees: the face sits high up on the bib, far from the zip; frozen stiff, icicles at the hems and no claws; both hands wave in mittens.
-- [ ] bootquet: A rubber boot in yellow or red as a vase full of flowers, the face on the leg of the boot. No brown at all.
-- [ ] toesicle: An ice lolly in the shape of a foot: two colours of fruit ice, the stick is seen, one bite is missing. Never the colour of skin or of frozen skin.
-- [ ] angeloops: A snow child that has just got up out of its own print: rosy cheeks, wide awake, bright cap and mittens. No halo, no closed eyes.
-- [ ] mistacle: Both eyes are seen, one of them through the misted glass where somebody has wiped a heart.
-- [ ] zipsqueak: The face warm (cream or rosy) with red cheeks, the flake small; the suit stays teal. A blue face is a frozen child.
-- [ ] windoodle: Nothing runs from its mouth. What a finger has drawn is a sun or a cat. Awake.
-- [ ] splatrick: Twin of Snowvenir. Orange or green arms and legs, and one sees the trick it is doing.
-- [ ] snowvenir: The legs hang over the rim, one left and one right, never as a knot in the middle.
-- [ ] radiabuela: First of all a radiator: ribs, tap, feet, the face on the ribs; the crocheted shawl over it.
+- [x] spoonpillo: Not a white plastic spoon with a worried look. A big old spoon of warm metal or wood, sleepy and content, with a larger pillow. **Now:** a hollow wooden cooking spoon with its handle up and a striped nightcap on it, sleepy and content, in front of a pillow larger than itself.
+- [x] samovarm: No golden butler with a moustache and a towel: blue and white or red enamel with painted flowers, steam where the moustache was. **Now:** red enamel with painted white flowers, steam from the blue teapot, the tea towel as an apron, a cup in each hand; no gold, no moustache.
+- [x] frousers: Dungarees: the face sits high up on the bib, far from the zip; frozen stiff, icicles at the hems and no claws; both hands wave in mittens. **Now:** dungarees with the face high on the bib and no zip; white with frost at the hems, feet in lumps of ice, both red mittens wave, icicles hang from the sleeves only.
+- [x] bootquet: A rubber boot in yellow or red as a vase full of flowers, the face on the leg of the boot. No brown at all. **Now:** a yellow boot with a red toe cap as a vase, the face on its leg, fresh flowers, one of them has fainted from the smell; no brown.
+- [x] toesicle: An ice lolly in the shape of a foot: two colours of fruit ice, the stick is seen, one bite is missing. Never the colour of skin or of frozen skin. **Now:** kiwi and lemon ice, a bite is missing, two wooden sticks are its legs and wear slippers; no blue, no skin.
+- [x] angeloops: A snow child that has just got up out of its own print: rosy cheeks, wide awake, bright cap and mittens. No halo, no closed eyes. **Now:** a wide-awake snow child with coral cap, mittens and boots in front of the slab with its own print; one mitten print has spoilt it.
+- [x] mistacle: Both eyes are seen, one of them through the misted glass where somebody has wiped a heart. **Now:** both eyes are seen, one of them through a heart wiped into the fogged lens; red nose on the bridge, smile and scarf below it.
+- [x] zipsqueak: The face warm (cream or rosy) with red cheeks, the flake small; the suit stays teal. A blue face is a frozen child. **Now:** a warm rosy face with red cheeks, a tiny flake on the nose; a pointed hood with a bobble and no fur, the mittens are on the hands.
+- [x] windoodle: Nothing runs from its mouth. What a finger has drawn is a sun or a cat. Awake. **Now:** no drip, round awake eyes, the cat with five legs is half as large again, one hand waves.
+- [x] splatrick: Twin of Snowvenir. Orange or green arms and legs, and one sees the trick it is doing. **Now:** orange arms and legs, one mitten holds up the next snowball, the other points at somebody else, a pile of snowballs at its foot; the grey patch is gone and its text says what it does.
+- [x] snowvenir: The legs hang over the rim, one left and one right, never as a knot in the middle. **Now:** orange like Splatrick, one leg hangs over the rim on the left and one on the right, the hands lie on the rim; the grey patch is gone.
+- [x] radiabuela: First of all a radiator: ribs, tap, feet, the face on the ribs; the crocheted shawl over it. **Now:** a radiator with five ribs, connecting pipes, tap and slippers, the face on the ribs, a crocheted teal shawl around the shoulders.
 
 **Puddle Harbor**
 - [x] castlump: **MUST** (with Moatilda). Too close to a known pair of living sand castles. The sand still has the shape of the bucket: round ribs, a star printed on top, a small flag, the red handle still on it; rosy sand full of bits of shell; nothing stuck in the head, no lump falling off. **Now:** it wears the blue bucket upside down as a helmet, the handle under its chin, a red flag in its hand; the potato in its text is a bucket now.
@@ -174,18 +174,18 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] ouchitect: **done.** a house of toy blocks: natural wood with a blue frame, red gable, green chimney, printed blocks below; the stars sit on wires on the roof, the plaster is one slanted strip in skin colour on the raised foot.
 
 **Dreamlight Library**
-- [ ] justaminnow: It has its own little sea in there: it laughs, the tail looks out at the top, water and bubbles instead of sand that buries it.
-- [ ] prunaut: **MUST.** Nobody may see a dark face with rolling pale eyes and a small red mouth. A violet-blue plum with a leaf and a bloom on its skin, eyes like everybody else's, a mouth in the colour of the plum, the helmet with a golden ring, nothing in the hand but a small flag.
-- [ ] shadoggy: A shadow made by a hand, not a black animal with a red nose: lighter violet, a warm rim of light, the thumb as a floppy ear without a nail.
-- [ ] vocabulorry: Not blue. A lorry full of letters in post yellow or green; the eyes sit in the windscreen, the lamps are lamps, no teeth in the grille.
-- [ ] whyvern: It falls out of the family, because nothing of a house or a book is in it. A dragon of question marks and paper: wings are pages, the tail is a question mark, the back is the spine of a book; no round body in two blues.
-- [ ] promaybe: It cannot decide, it is not angry: one eyebrow up and one down, copper and verdigris of an old weathercock, arrow and letters; not a round green bird.
-- [ ] winkatato: Three sleepy eyes at the most, without lashes, and a smile.
-- [ ] elephands: A lighter violet, warm light around the hands, a larger friendly face; the hands clearly play an elephant.
-- [ ] soapiter: A planet of soap in the bath: the sponge is yellow and worn as a hat, both eyes are free, the ring is foam or a towel, a smile.
-- [ ] skipgoat: The ribbon is a bookmark: blue or green, from the horn or between the pages, never out of the mouth. Awake cheeky eyes, hooves the blue of ink.
-- [ ] somebodear: An invisible friend whom one could hug: more body (soft blue, clearly visible), the coat closed, everything holds together.
-- [ ] lullawolf: What it carries in its paw is a soft blue blanket, nothing red. The little house is a night lamp.
+- [x] justaminnow (done: a laughing fish in an hourglass of water with a little beach, bubbles above, its tail waves out of the top): It has its own little sea in there: it laughs, the tail looks out at the top, water and bubbles instead of sand that buries it.
+- [x] prunaut (done: a bright violet-blue plum with bloom and a green leaf, round eyes and a small smile, pale blue foam suit with golden rings, in the hand only a small orange flag): **MUST.** Nobody may see a dark face with rolling pale eyes and a small red mouth. A violet-blue plum with a leaf and a bloom on its skin, eyes like everybody else's, a mouth in the colour of the plum, the helmet with a golden ring, nothing in the hand but a small flag.
+- [x] shadoggy (done: light violet felt, two fingers as snout, a third as jaw, the thumb as floppy ear without a nail, in a striped pyjama sleeve before a round spot of lamplight; no red nose, no cut-out edge; the shadow is on the back of the light): A shadow made by a hand, not a black animal with a red nose: lighter violet, a warm rim of light, the thumb as a floppy ear without a nail.
+- [x] vocabulorry (done: post yellow with a green box, eyes in the windscreen, real lamps, a grille without teeth; the words rise out as speech bubbles): Not blue. A lorry full of letters in post yellow or green; the eyes sit in the windscreen, the lamps are lamps, no teeth in the grille.
+- [x] whyvern (done: the wings are two open halves of a book with a coral cover, the body a pile of pages, the back the spine, the tail a question mark with its dot; the puff stays): It falls out of the family, because nothing of a house or a book is in it. A dragon of question marks and paper: wings are pages, the tail is a question mark, the back is the spine of a book; no round body in two blues.
+- [x] promaybe (done: a flat copper weathercock with green patina and long tail feathers on an arrow with two points, a sun under one end, a cloud under the other; one eyebrow up, one down. No letters, because models carry none): It cannot decide, it is not angry: one eyebrow up and one down, copper and verdigris of an old weathercock, arrow and letters; not a round green bird.
+- [x] winkatato (done: three eyes without lashes (one awake, one winking, a small one asleep), a sly smile, a sprout; the text says three eyes now, in English and Spanish): Three sleepy eyes at the most, without lashes, and a smile.
+- [x] elephands (done: lilac, larger friendly face with a smile, open hands with soft fingers and knitted cuffs as ears, pyjamas, the lamplight behind it): A lighter violet, warm light around the hands, a larger friendly face; the hands clearly play an elephant.
+- [x] soapiter (done: both eyes free and a smile, the sponge is a yellow hat with foam, a wide ring of foam it holds on to, a tiny planet beside it instead of the plug): A planet of soap in the bath: the sponge is yellow and worn as a hat, both eyes are free, the ring is foam or a towel, a smile.
+- [x] skipgoat (done: no blocks any more: round paper body, tapered head, awake eyes, ink-blue horns and hooves, a blue book as saddle with bitten pages, the green ribbon hangs between them): The ribbon is a bookmark: blue or green, from the horn or between the pages, never out of the mouth. Awake cheeky eyes, hooves the blue of ink.
+- [x] somebodear (done: a round soft blue body that one can see, cardigan closed up to the scarf, hat on the head, arms open for a hug, two bus tickets in the pocket): An invisible friend whom one could hug: more body (soft blue, clearly visible), the coat closed, everything holds together.
+- [x] lullawolf (done: no red: a soft blue blanket with stars in one paw, the straw house is a night lamp with a ring and a lit window, only two small teeth): What it carries in its paw is a soft blue blanket, nothing red. The little house is a night lamp.
 
 **Hullabaloo Fair**
 - [ ] letgorilla: **MUST.** One forearm up with the other hand in the bend of the arm is an insult in half of Europe and America. It lets go: both arms high, palms open, above it the swing or the strings of the balloons.

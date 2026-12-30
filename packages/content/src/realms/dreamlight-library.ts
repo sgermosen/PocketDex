@@ -70,7 +70,7 @@ export const species = inRealm('dreamlight-library', 281, [
       trick: ['peekaboo', 'Nobody Here'],
     },
     {
-      id: 'somebodear', name: 'Somebodear', tint: ['#a9dfd8', '#f0a33c'],
+      id: 'somebodear', name: 'Somebodear', tint: ['#a6dcf5', '#f0a33c'],
       moment: 'Born on the bus, when the driver looked at the empty seat and said: "And good morning to you too."',
       mischief: 'Always sits on exactly the chair that your uncle is about to use.',
       gift: 'Walks on your other side when you have to go somewhere new.',
@@ -174,7 +174,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ reading aloud
   ...family({ element: 'tune', mood: 'grumpy', seal: 'zigzag', treat: 'corn-cake', ring: 0, build: 'sturdy' }, [
     {
-      id: 'skipgoat', name: 'Skipgoat', tint: ['#f5ead2', '#c8402f'],
+      id: 'skipgoat', name: 'Skipgoat', tint: ['#f7e6c4', '#3f74c4'],
       moment: 'Born when a tired voice skipped two pages and a small voice said: "You forgot the goat."',
       mischief: 'Eats the pages you wanted to skip, so that nobody can prove anything.',
       gift: 'Makes sure that everybody in the story gets home safely. Also the goat.',
@@ -182,7 +182,7 @@ export const species = inRealm('dreamlight-library', 281, [
       trick: ['sneeze', 'Paper Sneeze'],
     },
     {
-      id: 'lullawolf', name: 'Lullawolf', tint: ['#6b6178', '#e3b25f'], mood: 'scared', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'bright',
+      id: 'lullawolf', name: 'Lullawolf', tint: ['#786c8c', '#e8bb68'], mood: 'scared', seal: 'wave', treat: 'honey-toast', ring: 1, build: 'bright',
       moment: 'Born from "Do the voices!", on the evening the big bad wolf sounded exactly like Grandpa.',
       mischief: 'Huffs, puffs, and then says sorry to the house.',
       gift: 'Has a voice for every character, and a very soft one just for you.',
@@ -202,9 +202,9 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ carried to bed
   ...family({ element: 'dream', mood: 'sleepy', seal: 'circle', treat: 'marshmallow', ring: 0, daypart: 'dusk', build: 'sturdy' }, [
     {
-      id: 'winkatato', name: 'Winkatato', tint: ['#c79a5f', '#4f9d8a'],
+      id: 'winkatato', name: 'Winkatato', tint: ['#d9ab68', '#4f9d8a'],
       moment: 'Born on the back seat, right outside our door, when somebody was suddenly much too asleep to walk.',
-      mischief: 'Has nine eyes. Eight of them are closed.',
+      mischief: 'Has three eyes. Two of them are closed.',
       gift: 'Gets heavier and heavier until you have to hold it with both arms.',
       askTogether: 'When did you last pretend to be asleep?',
       trick: ['wink', 'One Eye Open'],
@@ -230,7 +230,7 @@ export const species = inRealm('dreamlight-library', 281, [
       trick: ['spin', 'Wobbly Take-Off'],
     },
     {
-      id: 'vocabulorry', name: 'Vocabulorry', tint: ['#2f7fc1', '#f7a531'], ring: 1, build: 'sturdy',
+      id: 'vocabulorry', name: 'Vocabulorry', tint: ['#fbcb35', '#3fa58a'], ring: 1, build: 'sturdy',
       moment: 'Born at dinner, when a visitor needed a translator because the whole family was speaking Family.',
       mischief: 'Delivers a "thingy" to the "whatsit" and parks on the "you know".',
       gift: 'Brings back the words you have grown out of. They still fit.',
@@ -242,7 +242,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ shadow puppets
   ...family({ element: 'shine', mood: 'scared', seal: 'moon', treat: 'cheese-moon', ring: 0, daypart: 'dusk' }, [
     {
-      id: 'shadoggy', name: 'Shadoggy', tint: ['#2f3566', '#ffd98a'],
+      id: 'shadoggy', name: 'Shadoggy', tint: ['#8a80d8', '#ffd98a'],
       moment: 'Born on the bedroom wall, when two hands became a dog. It was meant to be an elephant.',
       mischief: 'Also plays the rabbit, the swan and the crocodile. It is always the dog.',
       gift: 'Turns the thing on the dark wall into somebody who wags.',
@@ -250,7 +250,7 @@ export const species = inRealm('dreamlight-library', 281, [
       trick: ['shrink', 'Wall Walk'],
     },
     {
-      id: 'elephands', name: 'Elephands', tint: ['#5b4a9c', '#ffb45c'], ring: 1, build: 'sturdy',
+      id: 'elephands', name: 'Elephands', tint: ['#a98be0', '#ffd98a'], ring: 1, build: 'sturdy',
       moment: 'Born after a whole winter of practice, when everybody shouted at once: "An elephant!"',
       mischief: 'Steps closer and closer to the lamp until the whole room is elephant.',
       gift: 'Shows you how tall you are when the light is on your side.',
@@ -262,7 +262,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ space in the bath
   ...family({ element: 'breeze', mood: 'scared', seal: 'drop', treat: 'blueberry', ring: 0, build: 'bright' }, [
     {
-      id: 'prunaut', name: 'Prunaut', tint: ['#7b3a52', '#bfe9f2'],
+      id: 'prunaut', name: 'Prunaut', tint: ['#7f6ad0', '#bfe9f2'],
       moment: 'Born in a bath that had gone cold, because the small person in it was thinking about where space ends.',
       mischief: 'Says that its wrinkles come from the speed of light. They come from the bath.',
       gift: 'Explains the whole universe to you with one sponge and a lot of foam.',
@@ -302,7 +302,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ maybe and promised
   ...family({ element: 'breeze', mood: 'jumpy', seal: 'zigzag', treat: 'popcorn', ring: 1, build: 'zippy' }, [
     {
-      id: 'promaybe', name: 'Promaybe', tint: ['#4fa38f', '#f0b45a'],
+      id: 'promaybe', name: 'Promaybe', tint: ['#c27d4e', '#6cbfa6'],
       moment: 'Born from "We will see." The small one heard yes. The big one had meant no.',
       mischief: 'Nods and shakes its head at the same time, until it is completely dizzy.',
       gift: 'Turns a maybe into a day with a name. Sunday, for example.',

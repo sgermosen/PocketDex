@@ -1,0 +1,184 @@
+import type { ReportDay } from '@game/core';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { useSession } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import {
+  Card,
+  colours,
+  Icon,
+  KeeperMedallion,
+  Page,
+  PeoplePicker,
+  Row,
+  Rows,
+  Segmented,
+  SPACE,
+  useText,
+  Words,
+} from '../../ui/index.ts';
+import { Bars } from './Bars.tsx';
+import { NoNumbers } from './News.tsx';
+import type { Measure, Span } from './report.ts';
+import { hint, SPAN, sums } from './report.ts';
+import type { Person } from './use-days.ts';
+import { choose, useChosen, useFamily } from './use-days.ts';
+
+/** One player and the last days in plain numbers. No marks, no goals, and nobody is compared with anybody. */
+export function ReportScreen() {
+  const t = useText();
+  const family = useFamily();
+  const paused = useSession((s) => s.problem);
+  const person = useChosen(family.people);
+  const [span, setSpan] = useState<Span>('week');
+  const days = family.daysOf(person.playerId);
+  const guest = family.holder === 'guest';
+
+  return (
+    <Page title={t('parents.report.title')} ground="paper" onBack={nav.back} testID="report">
+      {family.people.length > 1 ? (
+        <PeoplePicker
+          people={family.people}
+          value={person.playerId}
+          onChange={choose}
+          label={t('parents.report.who')}
+          testID="report-who"
+        />
+      ) : (
+        <Alone person={person} />
+      )}
+
+      {family.state === 'problem' && !paused ? <NoNumbers again={family.again} /> : null}
+
+      {!days ? (
+        family.state === 'loading' ? (
+          <Words align="center" color="soft">
+            {t('common.network.loading')}
+          </Words>
+        ) : null
+      ) : guest ? (
+        <>
+          <Card style={styles.card}>
+            <Words kind="heading" align="center">
+              {t('parents.report.today')}
+            </Words>
+            <Numbers days={days} />
+          </Card>
+          <Rows>
+            <Row
+              icon="calendar"
+              title={t('parents.report.guest')}
+              onPress={nav.has('account') ? () => nav.push('account', { step: 'register' }) : undefined}
+              testID="report-guest"
+            />
+          </Rows>
+        </>
+      ) : (
+        <Days key={person.playerId} days={days} span={span} onSpan={setSpan} />
+      )}
+
+      <View style={styles.nobody}>
+        <Icon name="sign-lock" size={22} color={colours.inkSoft} />
+        <Words kind="label" color="soft" style={styles.shrink}>
+          {t('parents.report.nobodyKnows')}
+        </Words>
+      </View>
+    </Page>
+  );
+}
+
+const MEASURES: readonly Measure[] = ['meters', 'minutes', 'talks'];
+
+function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: Span; onSpan(span: Span): void }) {
+  const t = useText();
+  const [measure, setMeasure] = useState<Measure>('meters');
+  const days = all.slice(-SPAN[span]);
+  const idea = hint(days);
+  return (
+    <>
+      <Segmented
+        label={t('parents.report.span')}
+        choices={[
+          { id: 'week', label: t('parents.report.week') },
+          { id: 'month', label: t('parents.report.month') },
+        ]}
+        value={span}
+        onChange={onSpan}
+      />
+      <Card style={styles.card}>
+        <Numbers days={days} />
+      </Card>
+      <Card style={styles.card}>
+        <Segmented
+          label={t('parents.report.show')}
+          choices={MEASURES.map((id) => ({ id, label: t(`parents.report.measure.${id}`) }))}
+          value={measure}
+          onChange={setMeasure}
+        />
+        <Bars days={days} measure={measure} />
+      </Card>
+      <View style={styles.hint} testID="hint">
+        <Icon name="parents" size={40} />
+        <Words style={styles.grow}>
+          {idea === 'rest'
+            ? t(span === 'week' ? 'parents.report.hint.restWeek' : 'parents.report.hint.restMonth')
+            : t(`parents.report.hint.${idea}`)}
+        </Words>
+      </View>
+    </>
+  );
+}
+
+/** Four plain numbers, two by two. */
+function Numbers({ days }: { days: readonly ReportDay[] }) {
+  const t = useText();
+  const { meters, minutes, purified, talks } = sums(days);
+  return (
+    <View style={styles.numbers}>
+      <Plain icon="steps" value={t.distance(meters)} text={t('parents.report.meters')} />
+      <Plain icon="lantern" value={t.minutes(minutes)} text={t('parents.report.minutes')} />
+      <Plain icon="tab-album" value={t.number(purified)} text={t('parents.report.purified', { count: purified })} />
+      <Plain icon="talk" value={t.number(talks)} text={t('parents.report.talks', { count: talks })} />
+    </View>
+  );
+}
+const Plain = ({ icon, value, text }: { icon: IconName; value: string; text: string }) => (
+  <View style={styles.number} accessible accessibilityRole="text" accessibilityLabel={`${value} ${text}`}>
+    <Icon name={icon} size={36} />
+    <View style={styles.grow}>
+      <Words kind="number" style={styles.big} lines={1}>
+        {value}
+      </Words>
+      <Words kind="label" color="soft">
+        {text}
+      </Words>
+    </View>
+  </View>
+);
+
+/** Nobody to choose from: whose days these are. */
+function Alone({ person }: { person: Person }) {
+  const t = useText();
+  const name = t.nickname(person.nickname);
+  return (
+    <View style={styles.alone}>
+      <KeeperMedallion avatar={person.avatar} size={96} label={name} />
+      <Words kind="heading" align="center">
+        {name}
+      </Words>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: SPACE.normal },
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', rowGap: SPACE.normal, columnGap: SPACE.small },
+  number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
+  big: { fontSize: 23, lineHeight: 28 },
+  grow: { flex: 1, minWidth: 0 },
+  shrink: { flexShrink: 1 },
+  hint: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.small },
+  nobody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+  alone: { alignItems: 'center', gap: SPACE.small },
+});

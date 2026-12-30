@@ -12,6 +12,9 @@ import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE } from '../theme/tokens.ts';
 
+/** A small finger drums: the second tap on the button that opened the sheet falls on the veil, and must not close it again. */
+const COMING_MS = 450;
+
 export interface SheetProps {
   /** false plays the way out and then calls onGone. */
   open: boolean;
@@ -43,6 +46,12 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
 
+  /** When it began to come up. */
+  const since = useRef(0);
+  useEffect(() => {
+    if (open) since.current = Date.now();
+  }, [open]);
+
   const latest = useRef(open);
   latest.current = open;
   const close = (): void => {
@@ -53,6 +62,17 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       if (latest.current) away.value = glide(0, calm, 'settle');
     }, 120);
   };
+  const there = useRef(false);
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      there.current = true;
+    }, COMING_MS);
+    return () => {
+      clearTimeout(timer);
+      there.current = false;
+    };
+  }, [open]);
   const drag = usePanGesture({
     activeOffsetY: [-8, 8],
     onUpdate: (event) => {
@@ -80,7 +100,9 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       <Animated.View style={[StyleSheet.absoluteFill, !clear && styles.veil, veil]}>
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={close}
+          onPress={() => {
+            if (Date.now() - since.current > SECOND_TAP_MS) close();
+          }}
           accessibilityLabel={closeLabel}
           accessibilityRole="button"
         />
@@ -119,6 +141,9 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     </View>
   );
 }
+
+/** Small children touch everything twice: the second touch meets the ground of the sheet that the first one has opened. */
+const SECOND_TAP_MS = 400;
 
 const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },
