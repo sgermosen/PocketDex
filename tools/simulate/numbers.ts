@@ -8,7 +8,9 @@ export function quantile(list: readonly number[], share: number): number {
   const sorted = [...list].sort((a, b) => a - b);
   const at = (sorted.length - 1) * share;
   const [low, high] = [sorted[Math.floor(at)], sorted[Math.ceil(at)]];
-  return low === undefined || high === undefined ? Number.NaN : low + (high - low) * (at - Math.floor(at));
+  if (low === undefined || high === undefined) return Number.NaN;
+  // "never" minus "never" is not a number
+  return low === high ? low : low + (high - low) * (at - Math.floor(at));
 }
 export const median = (list: readonly number[]): number => quantile(list, 0.5);
 
@@ -59,3 +61,7 @@ export function firstTry(families: readonly Played[]): number {
   );
   return all.filter(Boolean).length / all.length;
 }
+
+/** The Cheer-Off that took somebody longest. */
+export const mostTries = (families: readonly Played[]): number =>
+  Math.max(0, ...families.flatMap(({ diary }) => Object.values(diary.tries)));

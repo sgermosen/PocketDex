@@ -45,9 +45,10 @@ export function hatStand(kit: Modeller, middle: V3, radius: number, joint: numbe
   };
 }
 
+/** The last step lies on the first one: otherwise a thick tube has a slit where its ends meet. */
 const circle = (radius: number, y: number, steps = 32): V3[] =>
   Array.from(
-    { length: steps + 1 },
+    { length: steps + 2 },
     (_, i): V3 => [Math.sin((i / steps) * Math.PI * 2) * radius, y, Math.cos((i / steps) * Math.PI * 2) * radius],
   );
 const around = (count: number, draw: (x: number, z: number, angle: number, i: number) => void): void => {

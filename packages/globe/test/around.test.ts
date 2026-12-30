@@ -81,6 +81,20 @@ describe('personalPlace', () => {
     expect(open / from.length).toBeGreaterThan(0.95);
   });
 
+  it('keeps every visitor five metres away from the river, also when the player walks along it', () => {
+    const toWater = ({ x, y }: Vec2): number => (ground.water.inside(x, y) ? 0 : ground.water.borderDistance(x, y, 30));
+    const bank: Vec2[] = [];
+    for (let x = -400; x <= 400; x += 25)
+      for (let y = -300; y < 0; y += 1)
+        if (walkable(map, { x, y }) && toWater({ x, y }) > 0.5 && toWater({ x, y }) < 2) bank.push({ x, y });
+    expect(bank.length).toBeGreaterThan(40);
+    const all = Array.from({ length: 200 }, (_, seed) => personalPlace(map, bank[seed % bank.length]!, seed));
+    expect(Math.min(...all.map(toWater))).toBeGreaterThanOrEqual(5);
+    // and they still come close
+    const near = all.filter((pos, seed) => distance(pos, bank[seed % bank.length]!) <= 28);
+    expect(near.length).toBeGreaterThan(180);
+  });
+
   it('still finds something for a player outside the globe or in the middle of the river', () => {
     for (const from of [
       { x: 900, y: 0 },
@@ -186,6 +200,7 @@ describe('neighbours', () => {
       expect(d).toBeGreaterThanOrEqual(3);
       expect(d).toBeLessThanOrEqual(8);
       expect(ground.standable(pos.x, pos.y)).toBe(true);
+      expect(ground.water.borderDistance(pos.x, pos.y, 5)).toBe(5);
     }
     const second = at(NOW + 30 * MINUTE);
     const both = [...first].filter(([slot]) => second.has(slot));

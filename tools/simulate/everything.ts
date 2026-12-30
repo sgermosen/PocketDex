@@ -16,6 +16,7 @@ import {
   walks,
 } from './numbers.ts';
 import { playAll } from './play-all.ts';
+import { QUIET_HEAD, quietRow } from './quiet.ts';
 import { table } from './table.ts';
 import { targets } from './targets.ts';
 
@@ -80,6 +81,9 @@ export async function everything(count: number, days: number, threads: number): 
   const size = `${globes.length} globes, ${content.species.length} creatures`;
   console.log(`${families.length} children in ${count * HABITS.length} families, ${days} days, ${size}\n`);
   console.log(habitTable(families, days));
+  console.log(`\nWhat the middle family does not show. How many know such a day:`);
+  const quiet = HABITS.map(({ id, title }) => [title, ...quietRow(families.filter((f) => f.habit === id))]);
+  console.log(table(['Habit', ...QUIET_HEAD], quiet));
   console.log('\nEvery day until all globes are free, without paying:');
   console.log(roadTable(roads));
 

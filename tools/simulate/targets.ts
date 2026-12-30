@@ -7,6 +7,7 @@ import {
   firstTry,
   median,
   metMore,
+  mostTries,
   percent,
   share,
   show,
@@ -32,6 +33,11 @@ export interface Report {
   lostPages: readonly string[];
 }
 
+/** docs/legal/SAFETY_CONCEPT.md, 2: whoever walks little, or not at all, plays fully. */
+const GENTLE_LONGER = 4 / 3;
+/** A child of four hears "not yet" twice at the same Cheer-Off, not more often. */
+const LITTLE_TRIES = 3;
+
 const within = (n: number, low: number, high: number): boolean => n >= low && n <= high;
 
 export function targets({ families, roads, days, globes, lostPages }: Report): Target[] {
@@ -48,6 +54,11 @@ export function targets({ families, roads, days, globes, lostPages }: Report): T
   const inTime = firstGlow.filter((n) => within(n, 2, 3)).length / firstGlow.length;
   const left = buttonsLeft(usual, days);
   const tries = firstTry(usual);
+  const [usualDays, gentleDays] = [usual, of('gentle')].map((list) => median(dayOf(list, globes[0]!))) as [
+    number,
+    number,
+  ];
+  const [littleTries, littleMost] = [firstTry(of('little')), mostTries(of('little'))];
 
   const payers = Object.entries(FREE_TWIN).map(([habit, twin]) => ({
     habit,
@@ -91,6 +102,18 @@ export function targets({ families, roads, days, globes, lostPages }: Report): T
       target: 'at least 85 %',
       result: share(tries),
       met: tries >= 0.85,
+    },
+    {
+      measure: 'Gentle mode, days for globe 1',
+      target: 'at most a third more than on foot',
+      result: `${show(gentleDays)} instead of ${show(usualDays)}  (${percent(gentleDays / usualDays - 1)})`,
+      met: gentleDays <= usualDays * GENTLE_LONGER,
+    },
+    {
+      measure: 'A four-year-old, Cheer-Offs won at the first try',
+      target: `at least 75 %, never more than ${LITTLE_TRIES} tries`,
+      result: `${share(littleTries)}, at most ${littleMost} tries`,
+      met: littleTries >= 0.75 && littleMost <= LITTLE_TRIES,
     },
     {
       measure: `A free player finishes all ${globes.length} globes`,

@@ -61,11 +61,13 @@ function report(
   };
 }
 const missed = (r: Report): string[] => targets(r).flatMap((t) => (t.met ? [] : [t.measure]));
+const LITTLE = 'A four-year-old, Cheer-Offs won at the first try';
 const helped = (n: number) => (d: Diary) => void d.outings.forEach((o) => (o.helped = n));
 
 describe('the targets of the simulator', () => {
-  it('are met by families as the design wants them', () => {
+  it('are twelve, and met by families as the design wants them', () => {
     expect(targets(report()).filter((t) => !t.met)).toEqual([]);
+    expect(targets(report())).toHaveLength(12);
   });
 
   it.each<[string, Report]>([
@@ -79,6 +81,10 @@ describe('the targets of the simulator', () => {
     ['Buttons left after a typical week', report({ three: (d) => void d.upkeep.fill(40) })],
     ['Cheer-Offs won at the first try', report({ three: (d) => void (d.tries = { a: 3, b: 2, c: 1 }) })],
     ['Cheer-Offs won at the first try', report({ three: (d) => void (d.won = {}) })],
+    ['Gentle mode, days for globe 1', report({ gentle: (d) => void (d.globes['one'] = 30) })],
+    ['Gentle mode, days for globe 1', report({ gentle: (d) => void delete d.globes['one'] })],
+    [LITTLE, report({ little: (d) => void (d.tries = { a: 3, b: 2, c: 1 }) })],
+    [LITTLE, report({ little: (d) => void (d.tries['h'] = 4) })],
     ['A free player finishes all 2 globes', report({ roads: (d) => void delete d.globes['two'] })],
     ['Album pages that need money', report({}, { lostPages: ['somebody'] })],
     ['Paying family after 30 days, encounters: same days and weather', report({ 'rainy-rides': helped(7) })],
