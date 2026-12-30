@@ -63,11 +63,12 @@ export interface EmptyStateProps {
 export function EmptyState({ icon = 'spark', picture, large = false, title, text, action }: EmptyStateProps) {
   const { realm } = useTheme();
   const { width, height, fontScale } = useFreeWindow();
-  // with large letters every phone is a small one
-  const low = height < 640 * Math.min(1.5, Math.max(1, fontScale));
-  const size = !large ? 132 : low ? 108 : width > 700 ? 232 : 176;
+  // with large letters every phone is a small one, and the way out has to be seen
+  const room = height / Math.min(1.5, Math.max(1, fontScale));
+  const tight = large && room < 480;
+  const size = !large ? 132 : tight ? 72 : room < 640 ? 108 : width > 700 ? 232 : 176;
   return (
-    <View style={styles.middle}>
+    <View style={[styles.middle, tight && styles.tight]}>
       {picture ?? (
         <View
           style={[
@@ -99,6 +100,7 @@ export function EmptyState({ icon = 'spark', picture, large = false, title, text
 const styles = StyleSheet.create({
   // in the middle of a page that has nothing else on it
   middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
+  tight: { paddingVertical: SPACE.small },
   ribbon: { width: 220 },
   patch: {
     borderRadius: ROUND.full,
