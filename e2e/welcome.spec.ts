@@ -479,7 +479,8 @@ test('with big buttons, calm motion and the left hand, on the smallest phone', a
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'ribbon-hold-1')).toBeVisible({ timeout: 20_000 });
   await game.picture('hands-ribbon');
-  await game.hold(['Hold'], 3_600);
+  // on a slow computer the ribbon takes longer, so the thumb stays until it is tied
+  await game.hold(['Hold'], () => expect(part(game, 'meeting-on')).toBeVisible({ timeout: 30_000 }));
   await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 });
   await part(game, 'meeting-go-on').click();
   await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 20_000 });
