@@ -19,7 +19,6 @@ export const together = {
   },
   pad: {
     ask: '¿Qué cuatro dibujos son?',
-    slot: 'Lugar {number}',
     back: 'Quitar el último',
     knocks: 'Toc, toc...',
   },
@@ -81,7 +80,6 @@ export const together = {
     chosen: 'Vienen estos',
     noTeam: 'Primero necesitas un amigo. En tu globo hay alguien que te espera.',
     readyGo: 'Podemos empezar',
-    readyOn: '¡Ya podemos!',
     readyOff: 'Elegir otra vez',
     start: 'Empezar',
     says: '{name} dice cuándo empieza.',

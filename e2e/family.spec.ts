@@ -142,16 +142,18 @@ test('small fingers drum on everything, and nothing opens that nobody wanted', a
   const { x, y, width, height } = (await at(game, 'open-jar').boundingBox())!;
   // from one side to the other: under the button there are doors as soon as it is gone
   for (const share of [0.12, 0.37, 0.63, 0.88, 0.12, 0.37, 0.63, 0.88])
-    await game.page.mouse.click(x + width * share, y + height / 2);
+    await game.page.mouse.click(x + width * share, y + height * 0.3);
   await expect(at(game, 'jar-next')).toBeVisible();
   await game.at('family');
   expect((await game.state()).player.wallet.buttons).toBe(before + 150);
-  // they stand exactly where the finger was
-  const door = (await at(game, 'door-gift').boundingBox())!;
-  expect(door.y).toBeLessThan(y + height / 2);
-  expect(door.y + door.height).toBeGreaterThan(y + height / 2);
   // faces and the glass, all at once
   for (const id of ['me', 'jar', 'member-p1', 'jar', 'jar', 'member-p2', 'me', 'me']) await at(game, id).click();
+  await game.at('family');
+  // a moment later the very same place is a door like any other
+  await game.settled(1_000);
+  await game.page.mouse.click(x + width * 0.12, y + height * 0.3);
+  await game.at('gifts');
+  await game.do((g) => g.nav.back());
   await game.at('family');
   // two doors, one right after the other: the second one is out of reach as soon as the first one opens
   await game.settled(1_000);

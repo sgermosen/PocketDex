@@ -48,8 +48,35 @@ export interface Hand {
   end(): void;
 }
 
+/** A crash of Android itself is told to nobody but the log of the phone. */
+function lastWords(): string {
+  const tags = [
+    'AndroidRuntime:V',
+    'appproc:V',
+    'libc:F',
+    'DEBUG:V',
+    'art:E',
+    'UiAutomation:V',
+    'UiAutomationConnection:V',
+  ];
+  const log = adb('logcat', '-d', '-s', ...tags, 'AccessibilityManagerService:V', 'lowmemorykiller:V', 'lmkd:V');
+  return log.trim().split('\n').slice(-80).join('\n');
+}
+
+/** A phone that is still busy with itself may take the first one away before it has said a word. */
 export async function hand(): Promise<Hand> {
   adb('push', build(), ON_THE_PHONE);
+  for (let tries = 1; ; tries++) {
+    try {
+      return await grow();
+    } catch (problem) {
+      console.log(`  try ${tries}: ${(problem as Error).message}\n${lastWords()}`);
+      if (tries === 3) throw problem;
+    }
+  }
+}
+
+async function grow(): Promise<Hand> {
   const there = spawn('adb', ['shell', '-T', `CLASSPATH=${ON_THE_PHONE} exec app_process /system/bin Finger`], {
     stdio: ['pipe', 'pipe', 'inherit'],
   });
@@ -63,8 +90,6 @@ export async function hand(): Promise<Hand> {
     else next?.yes(answer);
   });
   there.on('exit', (code) => {
-    // a class that is not found and a crash of Android itself are told to nobody but the log of the phone
-    if (code) console.log(adb('logcat', '-d', '-t', '60', '-s', 'AndroidRuntime', 'appproc', 'art'));
     for (const one of waiting.splice(0)) one.no(new Error(`The finger is gone (${code})`));
   });
   const answer = (): Promise<Record<string, unknown>> => new Promise((yes, no) => waiting.push({ yes, no }));

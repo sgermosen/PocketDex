@@ -20,8 +20,6 @@ export const together = {
   },
   pad: {
     ask: 'Which four pictures?',
-    /** One of the four empty places above the pictures. */
-    slot: 'Place {number}',
     back: 'Take the last one away',
     knocks: 'Knock, knock...',
   },
@@ -86,7 +84,6 @@ export const together = {
     chosen: 'These come along',
     noTeam: 'First you need a friend. Somebody is waiting in your globe.',
     readyGo: 'We are ready',
-    readyOn: 'Ready!',
     readyOff: 'Choose again',
     start: 'Start',
     says: '{name} says when it starts.',
