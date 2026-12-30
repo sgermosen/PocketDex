@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOut } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
-import { Card, feel, Icon, SPACE, say, useText, useTheme, Words } from '../../ui/index.ts';
+import { Card, feel, Icon, SPACE, say, useListens, useText, useTheme, Words } from '../../ui/index.ts';
 
 /** Long enough to read it aloud together, and longer when a voice has to come to its end. */
 const STAYS = { read: 7000, aloud: 11_000 } as const;
@@ -22,6 +22,7 @@ export interface AsleepNoteProps {
 export function AsleepNote({ realm, at, onGone }: AsleepNoteProps) {
   const t = useText();
   const { readAloud, language, calm } = useTheme();
+  const listens = useListens();
   const before = useGame((g) => (realm.unlockAfter ? g.content.realmById.get(realm.unlockAfter)?.name : undefined));
   const text = before
     ? t('saga.asleep.text', { globe: realm.name, before })
@@ -37,9 +38,9 @@ export function AsleepNote({ realm, at, onGone }: AsleepNoteProps) {
   }, [readAloud, read, text]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: one more touch, and its time begins again
   useEffect(() => {
-    const timer = setTimeout(onGone, readAloud ? STAYS.aloud : STAYS.read);
+    const timer = setTimeout(onGone, listens ? STAYS.aloud : STAYS.read);
     return () => clearTimeout(timer);
-  }, [onGone, readAloud, at]);
+  }, [onGone, listens, at]);
   return (
     <Animated.View {...(calm ? {} : { entering: FadeInUp.duration(220) })} exiting={FadeOut.duration(180)}>
       <Pressable

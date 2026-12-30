@@ -214,7 +214,11 @@ export class Game {
   /** What a phone would lay out in another way is only written down as long as the list is not empty (T-271). */
   async #unlike(picture: string): Promise<void> {
     const found = await unlikeOnAPhone(this.page).catch((error: Error) => [`the tool gave up: ${error.message}`]);
-    for (const what of found) appendFileSync(join(this.#folder, 'unlike-on-a-phone.txt'), `${what} | ${picture}\n`);
+    for (const what of found) {
+      appendFileSync(join(this.#folder, 'unlike-on-a-phone.txt'), `${what} | ${picture}\n`);
+      // the complete run brings no files home, only its log
+      console.log(`≠ ${basename(this.#folder)}: ${what} | ${picture}`);
+    }
   }
   /**
    * Waits until the last model is in the 3D picture and the camera stands still. longer = and so many seconds of the stage more. How long a machine

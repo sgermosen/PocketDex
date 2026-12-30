@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
 import {
@@ -66,7 +66,6 @@ function Choose({ onBack, onDone }: { onBack: () => void; onDone: () => void }) 
     setBusy(true);
     try {
       await useDevice.getState().keepQuiet(chosen.pos);
-      AccessibilityInfo.announceForAccessibility(`${t('home.notHere.done.title')}. ${t('home.notHere.done.text')}`);
       onDone();
     } catch (error) {
       setBusy(false);

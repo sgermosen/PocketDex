@@ -3,11 +3,13 @@ import { ViroNode } from '@reactvision/react-viro';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeeperLook, StageCreature, StageTap } from '../../contracts/stage.ts';
 import { cameraNow } from '../camera/now.ts';
+import { director } from '../director.ts';
 import type { MaterialName } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { place, size, turn } from '../place.ts';
 import { useTarget } from '../targets.ts';
+import { arrivals, KEEPER, nameOf } from './arrivals.ts';
 import type { Actor } from './Body.tsx';
 import { Creature } from './Creature.tsx';
 import { join } from './cast.ts';
@@ -17,8 +19,6 @@ import type { Pilot, Pose2 } from './pilot.ts';
 import { createPilot } from './pilot.ts';
 
 export type Who = { creature: StageCreature; keeper?: never } | { keeper: KeeperLook; creature?: never };
-/** The keeper's name in the cast. */
-export const KEEPER = 'keeper';
 
 export type FigureProps = Who & {
   height: number;
@@ -124,7 +124,10 @@ export function Figure({
     clip: clip ?? 'idle',
     ...(material ? { material } : {}),
     ...(shadow === undefined ? {} : { shadow }),
-    ...(onReady ? { onReady } : {}),
+    onReady: () => {
+      arrivals.arrived(nameOf(creature), director.store.getState().visit);
+      onReady?.();
+    },
   };
   return (
     <ViroNode ref={root} position={start.position} rotation={start.rotation}>

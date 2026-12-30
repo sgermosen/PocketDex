@@ -3,6 +3,7 @@ import { BALANCE, miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeOut } from 'react-native-reanimated';
 import type { StageCreature, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
@@ -54,11 +55,6 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { beat, e } = scene;
   const mist = mistShown(scene);
 
-  const noModel = useModelMissing(species, beat === 'colours' || beat === 'walk');
-  const painted = noPicture || noModel;
-  const [room, setRoom] = useState<Room | null>(null);
-  const moves = usePainted(room, painted);
-
   /** It has what it needed. Nobody can draw around somebody who stomps. */
   const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';
   const creature: StageCreature = {
@@ -69,6 +65,17 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     ...(still ? { clip: 'idle' } : {}),
   };
   const charm = scene.charm ? { charm: scene.charm } : {};
+  // the same meeting in front of the camera, until the end or until somebody closes it
+  const camera = useRealRoom({ mode: 'encounter', creature, mist, ...charm });
+  const noModel = useModelMissing({
+    species,
+    creature: e.id,
+    busy: beat === 'colours' || beat === 'walk',
+    away: camera.open,
+  });
+  const painted = noPicture || noModel;
+  const [room, setRoom] = useState<Room | null>(null);
+  const moves = usePainted(room, painted);
   const picture: StageScene = {
     kind: 'encounter',
     creature,
@@ -77,8 +84,6 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     painted,
     ...charm,
   };
-  // the same meeting in front of the camera, until the end or until somebody closes it
-  const camera = useRealRoom({ mode: 'encounter', creature, mist, ...charm });
   const [entering, setEntering] = useState(false);
   const enter = async (): Promise<void> => {
     setEntering(true);
@@ -160,7 +165,9 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   return (
     <View style={styles.screen} pointerEvents="box-none">
       {painted ? (
-        <Painted species={species} prismatic={e.prismatic} mist={mist} moves={moves} still={still} room={room} />
+        <Animated.View style={StyleSheet.absoluteFill} exiting={FadeOut.duration(300)} pointerEvents="none">
+          <Painted species={species} prismatic={e.prismatic} mist={mist} moves={moves} still={still} room={room} />
+        </Animated.View>
       ) : null}
       <OnStage
         scene={picture}

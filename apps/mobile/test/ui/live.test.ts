@@ -40,7 +40,8 @@ vi.mock('react', async (original) => {
 });
 const room = vi.hoisted(() => ({ stands: false, front: true }));
 vi.mock('../../src/ui/surfaces/room.ts', () => ({
-  useRoom: () => ({ stands: () => room.stands, inFront: () => room.front }),
+  BEGINS_MS: 380,
+  useRoom: () => ({ stands: () => room.stands, isHeard: () => room.front }),
 }));
 
 /** The next picture of it. The result is the live region that Android gets. */
@@ -64,6 +65,7 @@ describe('an iPhone', () => {
   it('is told every new text, but not the one that a screen brings along: the reader begins at its title', () => {
     draw('Two thumbs, please');
     expect(phone.said).toEqual([]);
+    room.stands = true;
     draw('Now the other one');
     draw('Now the other one');
     expect(phone.said).toEqual(['Now the other one']);
@@ -75,7 +77,18 @@ describe('an iPhone', () => {
     expect(phone.said).toEqual(['The password is not right']);
   });
 
+  it('hears the title of a page first: what changes while it comes waits, because the title would cut it off', () => {
+    draw('An empty chair', 'assertive');
+    draw('Two hearts');
+    draw('Three hearts', 'assertive');
+    vi.advanceTimersByTime(380);
+    expect(phone.said).toEqual([]);
+    vi.runAllTimers();
+    expect(phone.said, 'and only what is still true').toEqual(['Three hearts']);
+  });
+
   it('hears the same reason again when it was gone in between', () => {
+    room.stands = true;
     draw(null);
     draw('Too short');
     draw(null);
@@ -83,17 +96,20 @@ describe('an iPhone', () => {
     expect(phone.said).toEqual(['Too short', 'Too short']);
   });
 
-  it('is not told what changes below another page, and does not catch up on it', () => {
+  it('is not told what changes below another page or a question, and does not catch up on it', () => {
     draw('Nobody sits here');
     room.front = false;
     draw('Somebody has come');
+    vi.runAllTimers();
     room.front = true;
     draw('Somebody has come');
+    vi.runAllTimers();
     expect(phone.said).toEqual([]);
   });
 
   it('waits until the reader has finished, but of a number only the newest one counts', () => {
     draw('3', 'assertive');
+    room.stands = true;
     draw('4', 'assertive');
     tellListener('A friend');
     expect(phone.said).toEqual(['at once: 4', 'A friend']);

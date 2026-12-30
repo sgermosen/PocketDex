@@ -6,7 +6,7 @@ import { Words } from '../text/Words.tsx';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { RibbonTitle } from './RibbonTitle.tsx';
-import { useRoom } from './room.ts';
+import { useHeading, useRoom } from './room.ts';
 import { titleLook } from './title-look.ts';
 
 export interface ScreenHeaderProps {
@@ -23,7 +23,8 @@ export interface ScreenHeaderProps {
 /** Way back, name of the place, one action. */
 export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }: ScreenHeaderProps) {
   const { grownUp } = useTheme();
-  const { heading, inFront } = useRoom();
+  const { inFront } = useRoom();
+  const heading = useHeading(title);
   const t = useText();
   const look = titleLook(title);
   // empty corners keep a short title in the middle. They give way when it needs their room

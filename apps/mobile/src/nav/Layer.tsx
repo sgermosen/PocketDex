@@ -1,15 +1,18 @@
 import type { ComponentRef } from 'react';
 import { Activity, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Text } from 'react-native';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { ScreenDef } from '../contracts/nav.ts';
+import { grownUpGate } from '../services/grown-up/gate.ts';
+import { readFrom } from '../ui/reader.ts';
 import { HUD_HEIGHT } from '../ui/shell/Hud.tsx';
 import { TAB_BAR_HEIGHT } from '../ui/shell/TabBar.tsx';
+import { isAsking } from '../ui/surfaces/Dialog.tsx';
 import type { Room } from '../ui/surfaces/room.ts';
-import { RoomProvider } from '../ui/surfaces/room.ts';
+import { BEGINS_MS, RoomProvider } from '../ui/surfaces/room.ts';
 import { Sheet } from '../ui/surfaces/Sheet.tsx';
 import { askAgainSoon } from '../ui/surfaces/use-size.ts';
 import { ThemeProvider, useTheme } from '../ui/theme/theme.tsx';
@@ -33,13 +36,8 @@ export const showsHud = (def: ScreenDef | undefined): boolean =>
 
 const goHome = (): void => nav.reset(HOME);
 
-/** Lets the screen reader begin at the title of the new screen instead of somewhere on the old one. */
-function readFrom(target: ComponentRef<typeof Text> | ComponentRef<typeof View> | null): void {
-  if (Platform.OS === 'web' || !target) return;
-  void AccessibilityInfo.isScreenReaderEnabled().then((on) => {
-    if (on) AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
-  });
-}
+/** A question lies above every screen, and has the ear for itself. */
+const isAsked = (): boolean => isAsking() || grownUpGate.current() !== null;
 
 /**
  * One open screen. What cannot be seen is put to sleep by React's Activity: it keeps its state and its scroll position,
@@ -76,17 +74,24 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
   }, [shown, leaving, sheet, key, here]);
 
   const isRead = useRef(false);
+  const begins = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** The screen reader begins at the title of the new screen instead of somewhere on the old one. */
+  const begin = useCallback((): void => {
+    clearTimeout(begins.current);
+    isRead.current = false;
+    begins.current = setTimeout(() => {
+      if (!isAsked()) readFrom(heading.current ?? box.current);
+      isRead.current = true;
+    }, BEGINS_MS);
+  }, []);
   useEffect(() => {
     if (!front) return;
-    const timer = setTimeout(() => {
-      readFrom(heading.current ?? box.current);
-      isRead.current = true;
-    }, 380);
+    begin();
     return () => {
-      clearTimeout(timer);
+      clearTimeout(begins.current);
       isRead.current = false;
     };
-  }, [front]);
+  }, [front, begin]);
 
   const style = useAnimatedStyle(() => ({
     opacity: here.value,
@@ -98,7 +103,11 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
   const tab = def?.tab !== undefined;
   const onCover = useCallback((covers: boolean) => moves.cover(key, covers), [key]);
   const inFront = useCallback(() => frontOf(navStore.getState().stack)?.key === key, [key]);
+  const isHeard = useCallback(() => inFront() && !isAsked(), [inFront]);
   const stands = useCallback(() => isRead.current, []);
+  const onPage = useCallback(() => {
+    if (isRead.current) begin();
+  }, [begin]);
   const room = useMemo(
     (): Room => ({
       kind: sheet ? 'sheet' : 'full',
@@ -106,11 +115,13 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       top: hud && !sheet ? HUD_HEIGHT : 0,
       bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0,
       inFront,
+      isHeard,
       stands,
+      onPage,
       heading,
       onCover,
     }),
-    [sheet, tall, hud, tab, insets.bottom, inFront, stands, onCover],
+    [sheet, tall, hud, tab, insets.bottom, inFront, isHeard, stands, onPage, onCover],
   );
   const around = useMemo(() => ({ key, front }), [key, front]);
   const onGone = useCallback(() => moves.gone(key), [key]);

@@ -14,6 +14,7 @@ import { uiServices } from '../bridge.ts';
 import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
+import { useReader } from '../reader.ts';
 import { FirstMoments } from '../surfaces/FirstMoments.tsx';
 import { useRoom } from '../surfaces/room.ts';
 import { useSize } from '../surfaces/use-size.ts';
@@ -76,7 +77,9 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   const full = whole > 0 && whole - taken + SPACE.normal < TOUCH + SPACE.small;
   const beat = beats[Math.min(index, beats.length - 1)];
   const text = beat?.text ?? '';
-  const shown = calm ? text.length : revealed(text, letters);
+  /** Whoever listens has heard all of it already: the first double tap must not go into letters that nobody sees. */
+  const listens = useReader();
+  const shown = calm || listens ? text.length : revealed(text, letters);
   const complete = shown >= text.length;
   const speaker = beat?.speaker ?? 'narrator';
   const cast = isCast(speaker) ? speaker : null;

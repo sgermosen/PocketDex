@@ -2,12 +2,13 @@ import type { Clock } from '@game/core';
 import { heartProgress, heartsOf } from '@game/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ScreenId } from '../../contracts/nav.ts';
 import type { StageTap } from '../../contracts/stage.ts';
 import { nav, useInFront, useLeaveGuard, useLeft, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
+import { nameOf, OnStage, useStageApi, useStageMissing, useStandIn } from '../../stage/index.ts';
 import { frameOf } from '../../stage/on-stage.ts';
 import { potsOnScreen } from '../../stage/scenes/garden-view.ts';
 import { useGame } from '../../state/index.ts';
@@ -62,12 +63,12 @@ export function GardenScreen() {
   const { height } = useWindowDimensions();
   const inFront = useInFront();
   const stage = useStageApi();
-  const painted = useStageMissing();
+  const missing = useStageMissing();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   useMusic('garden');
 
-  const { arrival, begin, end, isComing } = useArrival(painted, useLeft());
+  const { arrival, begin, end, isComing } = useArrival(missing, useLeft());
   const [touched, setTouched] = useState<string | null>(null);
   const [free, middle] = useSize();
   const room = free.height ? free : null;
@@ -145,16 +146,19 @@ export function GardenScreen() {
   useEffect(() => stage.onTap((tap) => latest.current(tap)), [stage]);
 
   const step = nextStep(player, content, readClock());
-  const chips = useChips(star ? 0 : pots.length, room, painted);
+  const chips = useChips(star ? 0 : pots.length, room, missing);
+  // nobody is there yet: a phone may read for half a minute before the first one stands in the grass
+  const friends = useMemo(() => inFrontOf(player, content), [player, content]);
+  const nobodyYet = useStandIn(friends.map(({ creature: { uid, speciesId } }) => nameOf({ key: uid, speciesId })));
   const low = !onGrass(height);
   const nobody = Object.keys(player.creatures).length === 0;
 
   return (
     <>
-      {painted ? <Meadow /> : null}
+      {missing ? <Meadow /> : null}
       <OnStage
         spoken={t('shell.tabs.garden')}
-        scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}) }}
+        scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}), painted: nobodyYet }}
         panel={
           newcomer && star ? (
             newcomer.beat === 'climbs' ? null : (
@@ -205,20 +209,26 @@ export function GardenScreen() {
         testID="garden"
       >
         <View {...middle} style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          {room && painted ? (
-            <Painted
-              room={{
-                top: low && !star ? ROUND_BUTTON : 0,
-                width: room.width,
-                height: chips[0]?.y ?? room.height,
-              }}
-              friends={inFrontOf(player, content)}
-              star={star}
-              onFriend={lookAt}
-              onGround={() => {
-                if (!isComing()) everybodyAgain();
-              }}
-            />
+          {room && (missing || nobodyYet) ? (
+            <Animated.View
+              style={StyleSheet.absoluteFill}
+              {...(missing ? {} : { entering: FadeIn.duration(260), exiting: FadeOut.duration(320) })}
+              pointerEvents="box-none"
+            >
+              <Painted
+                room={{
+                  top: low && !star ? ROUND_BUTTON : 0,
+                  width: room.width,
+                  height: chips[0]?.y ?? room.height,
+                }}
+                friends={friends}
+                star={star}
+                onFriend={lookAt}
+                onGround={() => {
+                  if (!isComing()) everybodyAgain();
+                }}
+              />
+            </Animated.View>
           ) : null}
           {low && !star ? <Ways /> : null}
           {chips.length ? <PotChips pots={pots} places={chips} onPot={onPot} /> : null}

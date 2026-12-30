@@ -6,7 +6,7 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { COLOURS, pauseFor } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
-import { Live, RibbonTitle, SPACE, say, useText, useTheme } from '../../ui/index.ts';
+import { Live, RibbonTitle, SPACE, say, useListens, useText, useTheme } from '../../ui/index.ts';
 
 export interface JoinsUsProps {
   species: Species;
@@ -22,11 +22,12 @@ export interface JoinsUsProps {
 export function JoinsUs({ species, creature, music, cue, onEnd }: JoinsUsProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
+  const listens = useListens();
   const [named, setNamed] = useState(false);
   const [open, setOpen] = useState(false);
   const joined = t('onboarding.meeting.joined', { name: species.name });
-  const latest = useRef({ species, creature, music, cue, onEnd, joined, readAloud, language });
-  latest.current = { species, creature, music, cue, onEnd, joined, readAloud, language };
+  const latest = useRef({ species, creature, music, cue, onEnd, joined, readAloud, listens, language });
+  latest.current = { species, creature, music, cue, onEnd, joined, readAloud, listens, language };
 
   useEffect(() => {
     const { audio, haptics } = services;
@@ -53,7 +54,7 @@ export function JoinsUs({ species, creature, music, cue, onEnd }: JoinsUsProps) 
       }),
       at(COLOURS.touch, () => setOpen(true)),
       // a sentence that is read to somebody is never cut off
-      at(Math.max(COLOURS.end, now.readAloud ? COLOURS.name + pauseFor(now.joined) : 0), () => latest.current.onEnd()),
+      at(Math.max(COLOURS.end, now.listens ? COLOURS.name + pauseFor(now.joined) : 0), () => latest.current.onEnd()),
     ];
     return () => {
       for (const timer of timers) clearTimeout(timer);

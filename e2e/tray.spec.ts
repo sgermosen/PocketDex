@@ -1,6 +1,7 @@
 /** Trays: sheets that belong to one screen. The workshop has one with three hundred rows in it. */
+import { slide } from './support/slide.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, PATIENCE, test } from './support/game.ts';
 
 const open = async (game: Game): Promise<void> => {
   await game.do((g) => g.nav.push('gallery', { page: 'sheets' }));
@@ -60,4 +61,88 @@ test('a tray closes with its handle and with every way back, and its screen is s
   await game.page.mouse.up();
   await expect(tray).toHaveCount(0);
   await game.at('gallery');
+});
+
+/**
+ * Fingers that run and slow down before they leave the glass. The gesture believes that they fly backwards, with more than 2,000 points a second
+ * (apps/mobile/src/ui/course.ts). Once a sheet closed that somebody had pushed up, a note left that was pulled down, and the globe spun back.
+ */
+const LAZY = [0, 70, 126, 168, 196, 210, 210.4, 210.7, 211];
+const QUICK = [0, 30, 60, 90, 120];
+const back = (path: readonly number[]): number[] => path.map((away) => -away);
+
+test('a sheet stays when it is pushed up, and closes when it is pulled down, also by a finger that slows down', async ({
+  game,
+}) => {
+  await game.open();
+  await open(game);
+  const tray = game.page.getByTestId('tray-gallery');
+  const handle = tray.getByRole('button', { name: 'Close' }).first();
+  await game.settled();
+  const before = (await handle.boundingBox())!;
+  await slide(handle, 'y', back(LAZY));
+  await slide(handle, 'y', back(QUICK));
+  await game.settled();
+  await expect(tray).toBeVisible();
+  expect((await handle.boundingBox())!.y).toBeCloseTo(before.y, 0);
+
+  // not even a third of the way: only the quick finger closes it
+  for (const path of [QUICK, [0, 50, 92, 112, 118, 119, 119.3, 119.6]]) {
+    await slide(handle, 'y', path);
+    await expect(tray).toHaveCount(0);
+    await game.tap('A tray, always tall');
+    await expect(tray).toBeVisible();
+    await game.settled();
+  }
+  // somebody who is not quick has only had a look
+  await slide(handle, 'y', [0, 20, 40, 60, 75, 85, 92, 96, 98, 99]);
+  await game.settled();
+  await expect(tray).toBeVisible();
+});
+
+test('a note that is pulled down stays, and one that is pushed up goes', async ({ game }) => {
+  const note = game.page.getByTestId('toast');
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
+  await expect(note).toBeVisible();
+  for (const path of [LAZY, QUICK]) {
+    await slide(note, 'y', path);
+    // on its way out it takes 190 ms
+    await game.page.waitForTimeout(500);
+    await expect(note).toHaveCount(1, { timeout: 1 });
+  }
+  // so little that only its speed says what the finger wants
+  await slide(note, 'y', [0, -4, -9, -14, -20]);
+  await expect(note).toHaveCount(0, { timeout: 1_500 });
+});
+
+test('the globe goes on turning the way of the finger, or rests, but never spins back', async ({ game }) => {
+  test.setTimeout(180_000);
+  await game.open({ age: 'kid', stage: true, size: 'small' });
+  await game.do((g) => g.quality('low'));
+  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }, { top: 20, bottom: 40 }));
+  await game.everythingOnStage({ seconds: 80 });
+  const glass = game.page.getByTestId('stage-touch');
+  /** How far the globe turns while the finger is there, and how far after it. */
+  const turned = async (path: readonly number[]): Promise<{ by: number; after: number }> => {
+    const start = await game.do((g) => g.yaw());
+    await slide(glass, 'x', path);
+    const [gone, end] = await game.do(async (g, ms) => {
+      const gone = g.yaw();
+      await g.stage(ms, 1);
+      return [gone, g.yaw()] as const;
+    }, 20_000 * PATIENCE);
+    return { by: gone - start, after: end - gone };
+  };
+  for (const [way, there] of [
+    [-1, (path: readonly number[]) => path],
+    [1, back],
+  ] as const) {
+    const lazy = await turned(there(LAZY));
+    expect(lazy.by * way, 'the finger turns it').toBeGreaterThan(30);
+    expect(lazy.after * way, 'and it does not come back').toBeGreaterThan(-3);
+    const quick = await turned(there(QUICK));
+    expect(quick.by * way).toBeGreaterThan(15);
+    expect(quick.after * way, 'a quick finger gives it a swing').toBeGreaterThan(30);
+  }
 });

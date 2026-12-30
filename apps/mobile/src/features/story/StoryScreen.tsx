@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Screens } from '../../contracts/nav.ts';
+import { useModelMissing } from '../../meet/index.ts';
 import { nav, useAwake } from '../../nav/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -39,6 +41,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
   const told = beats !== null;
   const guardian = place && content.speciesById.get(place.realm.guardian);
   const free = guardianIsFree(params, content);
+  const noModel = useModelMissing({ species: told ? guardian : null, creature: GUARDIAN });
 
   const [{ height: high }, title] = useSize();
   const head = high || FIRST_GUESS.head;
@@ -54,6 +57,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
           realm: place.realm.id,
           creature: { key: GUARDIAN, speciesId: place.realm.guardian },
           mist: free ? 0 : 1,
+          painted: noModel,
         }
       : null,
     { covers: { top, bottom } },
@@ -85,10 +89,16 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
           </View>
         </View>
         <View style={styles.told}>
-          {missing && guardian && portrait >= PORTRAIT.least ? (
-            <View style={[styles.picture, { bottom: talk }]} pointerEvents="none" aria-hidden>
+          {(missing || noModel) && guardian && portrait >= PORTRAIT.least ? (
+            <Animated.View
+              style={[styles.picture, { bottom: talk }]}
+              {...(missing ? {} : { entering: FadeIn.duration(260), exiting: FadeOut.duration(320) })}
+              pointerEvents="none"
+              aria-hidden
+              testID="guardian-drawn"
+            >
               <Portrait species={guardian} look={free ? 'friend' : 'misted'} size={portrait} />
-            </View>
+            </Animated.View>
           ) : null}
           <StoryPlayer
             beats={beats}

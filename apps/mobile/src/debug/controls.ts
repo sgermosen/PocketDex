@@ -383,6 +383,8 @@ export const controls = {
     const off = absent || covered || draws !== 'stage' ? null : astray();
     return off && { ...off, share: off.metres / (rig.shot.distance * cameraNow.scale) };
   },
+  /** Degrees to which fingers have turned the picture. The camera itself follows softly. */
+  yaw: (): number => rig.yaw,
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,
   /** What the stage has told the screens about touches since the start. */
