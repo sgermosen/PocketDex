@@ -42,6 +42,7 @@ export const parents = {
     phones: { title: 'Phones', text: 'Bring one more phone into the family.' },
     store: { title: 'Family store', text: 'Real prices, and your limit for the month.' },
     account: { title: 'Account', text: 'Children, phones, signing out.' },
+    accountOfChild: { title: 'Account', text: 'Take this phone from the table.' },
     make: { title: 'Make a family account', text: 'The game comes back when a phone breaks.' },
     join: { title: 'Join a family with a code', text: 'Somebody of your family shows it to you.' },
     privacy: { title: 'Privacy', text: 'What we know, and what nobody knows.' },
@@ -66,7 +67,7 @@ export const parents = {
     measure: { meters: 'Way', minutes: 'Minutes', talks: 'Talks' },
     /** "Sunday, December 27: 1.2 km, 34 min" */
     day: '{day}: {numbers}',
-    noOuting: 'no outing',
+    noOuting: 'No outing',
     hint: {
       restWeek: 'A quiet week. Rest counts too.',
       restMonth: 'A quiet month. Rest counts too.',

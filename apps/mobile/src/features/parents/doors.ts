@@ -13,6 +13,7 @@ type DoorId =
   | 'phones'
   | 'store'
   | 'account'
+  | 'accountOfChild'
   | 'make'
   | 'join'
   | 'privacy';
@@ -35,6 +36,7 @@ const DOORS: Record<DoorId, Omit<Door, 'id'>> = {
   phones: { screen: 'pairPhone', icon: 'phone-pair', open: (nav) => nav.push('pairPhone') },
   store: { screen: 'familyStore', icon: 'purse', open: (nav) => nav.push('familyStore') },
   account: { screen: 'account', icon: 'account', open: (nav) => nav.push('account') },
+  accountOfChild: { screen: 'account', icon: 'account', open: (nav) => nav.push('account') },
   make: { screen: 'account', icon: 'account', open: (nav) => nav.push('account', { step: 'register' }) },
   join: { screen: 'joinFamily', icon: 'phone-pair', open: (nav) => nav.push('joinFamily') },
   privacy: { screen: 'legal', icon: 'sign-lock', open: (nav) => nav.push('legal', { text: 'privacy-notice' }) },
@@ -49,7 +51,7 @@ export const holderOf = ({ status, role }: Who): Holder =>
 const ORDER: Record<Holder, readonly DoorId[]> = {
   guest: ['reportToday', 'rules', 'globe', 'make', 'join', 'privacy'],
   grownUp: ['questions', 'report', 'rules', 'globe', 'phones', 'store', 'account', 'privacy'],
-  child: ['rulesToRead', 'globe', 'account', 'privacy'],
+  child: ['rulesToRead', 'globe', 'accountOfChild', 'privacy'],
 };
 export const doors = (who: Who): Door[] => ORDER[holderOf(who)].map((id) => ({ id, ...DOORS[id] }));
 

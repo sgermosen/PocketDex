@@ -4,6 +4,8 @@ export const CHIP = 58;
 /** From the middle of one small button to the next one. */
 const PITCH = 64;
 export const ROUND_BUTTON = 56;
+/** With its moulded edge. */
+const BUTTON_TALL = 61;
 /** Distance to the edges of the screen, as everywhere. */
 export const EDGE = 16;
 const AIR = 8;
@@ -39,7 +41,7 @@ export function sideAt(buttons: number, room: Box, chips: readonly Point[], left
   const inner = leftHanded ? EDGE + ROUND_BUTTON : room.width - EDGE - ROUND_BUTTON;
   const meets = chips.some(({ x }) => (leftHanded ? x - CHIP / 2 < inner + 4 : x + CHIP / 2 > inner - 4));
   const bottom = meets ? room.height - Math.min(...chips.map(({ y }) => y)) + AIR / 2 : AIR;
-  const spare = room.height - bottom - buttons * ROUND_BUTTON;
+  const spare = room.height - bottom - buttons * BUTTON_TALL;
   return { bottom, gap: buttons > 1 ? Math.min(AIR, Math.max(0, spare / (buttons - 1))) : 0 };
 }
 

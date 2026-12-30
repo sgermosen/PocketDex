@@ -1,19 +1,12 @@
 import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
-import { colours, Icon, SPACE, Toy, useText, useTheme, vinyl, Words } from '../../ui/index.ts';
+import { Icon, SPACE, Toy, toyColour, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Point } from './places.ts';
 import { CHIP } from './places.ts';
 import type { PotNow } from './pots.ts';
 
 const sentenceOf = ({ state, left }: PotNow, t: Translator): string =>
   state === 'growing' ? t('garden.pots.growing', { distance: t.distance(left) }) : t(`garden.pots.${state}`);
-const PAPER = {
-  ...vinyl(colours.paper),
-  light: '#ffffff',
-  shade: colours.paperDeep,
-  lip: colours.paperEdge,
-  rim: '#b08a55',
-};
 
 /** One small button on the grass below every dream pot: a plus, the way that is left, or "Open". */
 export function PotChips({
@@ -35,7 +28,7 @@ export function PotChips({
       <Toy
         key={id}
         label={sentenceOf(pot, t)}
-        colour={state === 'ready' ? accent : PAPER}
+        colour={toyColour(state === 'ready' ? 'primary' : 'secondary', accent)}
         round={18}
         thick={5}
         onPress={() => onPot(pot)}

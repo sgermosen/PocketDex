@@ -119,6 +119,8 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await mum.at('report');
   await expect(mum.control('Sunny Acorn')).toHaveAttribute('aria-checked', 'true');
   await isSeen(mum, 'A quiet week. Rest counts too.');
+  // no zeros and no empty picture
+  await expect(at(mum, 'bars')).toBeHidden();
   await mum.picture('report-quiet');
   await mum.tap('Brave Lantern');
   await expect(at(mum, 'day-line')).toContainText(new RegExp(`Today${metres}.m`));
@@ -127,7 +129,7 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   // the phone of the child has the same room, and only what belongs there
   await goIn(kid);
   await isSeen(kid, 'Everything else is on your own phone.');
-  await expect(at(kid, 'door-account')).toBeVisible();
+  await expect(at(kid, 'door-accountOfChild')).toBeVisible();
   for (const door of ['report', 'questions', 'store', 'phones']) await expect(at(kid, `door-${door}`)).toBeHidden();
   await kid.picture('child-phone', { also: ['small'] });
 });

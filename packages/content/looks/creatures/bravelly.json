@@ -1,71 +1,394 @@
 {
-  "id": "bravelly",
-  "name": "Bravelly",
-  "memory": "Knees like jelly, and up the ladder all the same. That is what brave looks like from below.",
-  "pal": {
-    "a": "#a3d63c", "b": "#9fe0e6", "c": "#d3ef72", "s": "#e0263a", "g": "#3f9a52", "y": "#ffe08a", "l": "#f3ffc4"
+ "id": "bravelly",
+ "name": "Bravelly",
+ "memory": "Knees like jelly, and up the ladder all the same. That is what brave looks like from below.",
+ "pal": {
+  "a": "#a3d63c",
+  "b": "#9fe0e6",
+  "c": "#d3ef72",
+  "s": "#e0263a",
+  "g": "#3f9a52",
+  "y": "#ffe08a",
+  "l": "#f3ffc4"
+ },
+ "mat": "jelly",
+ "yaw": -16,
+ "parts": [
+  {
+   "id": "body",
+   "shape": "lathe",
+   "prof": [
+    [
+     0,
+     0.4
+    ],
+    [
+     0.5,
+     0.38,
+     0.1
+    ],
+    [
+     0.58,
+     0.5,
+     0.12
+    ],
+    [
+     0.54,
+     0.84,
+     0.2
+    ],
+    [
+     0.45,
+     1.24,
+     0.18
+    ],
+    [
+     0.26,
+     1.4,
+     0.1
+    ],
+    [
+     0,
+     1.4
+    ]
+   ],
+   "flute": {
+    "n": 8,
+    "a": 0.1,
+    "crest": true,
+    "to": 0.94
+   },
+   "c": [
+    "a+2",
+    "c+4",
+    0,
+    0.8
+   ],
+   "paint": [
+    {
+     "p": "stripes",
+     "c": "a-14",
+     "n": 8,
+     "w": 0.16,
+     "shift": 0.42,
+     "a": 0.55
+    },
+    {
+     "p": "stripes",
+     "c": "l",
+     "n": 8,
+     "w": 0.07,
+     "shift": 0.2,
+     "a": 0.7
+    }
+   ],
+   "deform": [
+    [
+     "bend",
+     9,
+     "z"
+    ],
+    [
+     "lean",
+     0.06,
+     0.03,
+     1.4
+    ]
+   ],
+   "mat": "gel",
+   "alpha": 0.8,
+   "nu": 64
   },
-  "mat": "jelly",
-  "yaw": -16,
-  "parts": [
-    {
-      "id": "body", "shape": "lathe",
-      "prof": [
-        [0, 0.4], [0.5, 0.38, 0.1], [0.58, 0.5, 0.12], [0.54, 0.84, 0.2], [0.45, 1.24, 0.18], [0.26, 1.4, 0.1],
-        [0, 1.4]
-      ],
-      "flute": { "n": 8, "a": 0.1, "crest": true, "to": 0.94 }, "c": ["a+2", "c+4", 0, 0.8],
-      "paint": [
-        { "p": "stripes", "c": "a-14", "n": 8, "w": 0.16, "shift": 0.42, "a": 0.55 },
-        { "p": "stripes", "c": "l", "n": 8, "w": 0.07, "shift": 0.2, "a": 0.7 }
-      ],
-      "deform": [["bend", 9, "z"], ["lean", 0.06, 0.03, 1.4]], "mat": "gel", "alpha": 0.6, "nu": 64
-    },
-    {
-      "id": "berry", "at": [0.23, 0.68, 0.24], "rot": [-4, 0, 12], "bone": "body",
-      "parts": [
-        {
-          "shape": "lathe", "smooth": true,
-          "prof": [[0, -0.13], [0.05, -0.115], [0.115, -0.01], [0.125, 0.06], [0.07, 0.11], [0, 0.11]],
-          "stretch": [1, 0.8], "c": ["s", "s+8"], "mat": "gloss",
-          "paint": [{ "p": "dots", "c": "y", "nu": 9, "nv": 5, "r": 0.011 }]
-        },
-        {
-          "shape": "slab", "out": "star", "points": 6, "inner": 0.4, "size": [0.17, 0.17], "depth": 0.03,
-          "bevel": 0.012, "at": [0, 0.115, 0], "rot": [-78, 0, 0], "c": "g", "mat": "satin"
-        }
-      ],
-      "scale": 1.1, "loose": true
-    },
-    {
-      "id": "leg", "mirror": true, "bone": "root", "shape": "tube",
-      "path": [[0, 0, 0], [0.05, -0.12, 0.05], [-0.01, -0.22, 0.07], [0.05, -0.31, 0.06], [0.04, -0.38, 0.04]],
-      "r": [0.095, 0.085, 0.1, 0.075, 0.07], "c": "a+2", "loose": true, "at": [0.3, 0.46, 0.02]
-    },
-    {
-      "id": "foot", "mirror": true, "bone": "root", "shape": "ball", "r": [0.12, 0.08, 0.15], "sq": [2.3, 2.3],
-      "at": [0.36, 0.078, 0.11], "rot": [0, 16, 0], "c": "a-6", "loose": true
-    },
-    {
-      "id": "helmet", "on": { "at": "top", "sink": 0.14 }, "rot": [2, 0, 9], "move": ["hopper", 0.35],
-      "parts": [
-        {
-          "shape": "lathe",
-          "prof": [
-            [0.46, 0, 0.02], [0.52, 0, 0.02], [0.51, 0.08, 0.08], [0.38, 0.25, 0.17], [0.08, 0.31, 0.05],
-            [0.055, 0.39, 0.05], [0.08, 0.43, 0.03], [0.25, 0.46, 0.02], [0.24, 0.49, 0.02], [0, 0.48]
-          ],
-          "flute": { "n": 12, "a": 0.045, "crest": true, "to": 0.6 }, "c": ["b", "b+12"], "mat": "jelly"
-        }
-      ],
-      "loose": true
-    },
-    { "use": "arm", "len": 0.26, "r": 0.075, "up": 34, "fwd": 18, "hand": 1.4, "c": "a+2", "loose": true }
-  ],
-  "face": {
-    "y": 1.02, "gap": 0.42, "eye": { "kind": "brave", "size": 0.155, "ink": "#24401c", "glow": "#ffd45c" },
-    "mouth": "shy", "mouthSize": 0.12, "happy": "laugh", "sad": "wobble", "blush": "#ff9a86"
+  {
+   "id": "leg",
+   "mirror": true,
+   "bone": "root",
+   "shape": "tube",
+   "path": [
+    [
+     0,
+     0.04,
+     0
+    ],
+    [
+     0.02,
+     -0.12,
+     0.03
+    ],
+    [
+     0.05,
+     -0.25,
+     0.05
+    ],
+    [
+     0.04,
+     -0.38,
+     0.05
+    ]
+   ],
+   "r": [
+    0.12,
+    0.105,
+    0.09,
+    0.085
+   ],
+   "c": "a+2",
+   "loose": true,
+   "at": [
+    0.3,
+    0.46,
+    0.02
+   ]
   },
-  "pose": { "head": [2, 0, -5] },
-  "life": { "breath": 1.6, "sway": 1.4, "hop": 0.26 }
+  {
+   "id": "foot",
+   "mirror": true,
+   "bone": "root",
+   "shape": "ball",
+   "r": [
+    0.12,
+    0.08,
+    0.15
+   ],
+   "sq": [
+    2.3,
+    2.3
+   ],
+   "at": [
+    0.36,
+    0.078,
+    0.11
+   ],
+   "rot": [
+    0,
+    16,
+    0
+   ],
+   "c": "a-6",
+   "loose": true
+  },
+  {
+   "id": "helmet",
+   "on": {
+    "at": "top",
+    "sink": 0.14
+   },
+   "rot": [
+    2,
+    0,
+    9
+   ],
+   "move": [
+    "hopper",
+    0.35
+   ],
+   "parts": [
+    {
+     "shape": "lathe",
+     "prof": [
+      [
+       0.46,
+       0,
+       0.02
+      ],
+      [
+       0.52,
+       0,
+       0.02
+      ],
+      [
+       0.51,
+       0.08,
+       0.08
+      ],
+      [
+       0.38,
+       0.25,
+       0.17
+      ],
+      [
+       0.08,
+       0.31,
+       0.05
+      ],
+      [
+       0.055,
+       0.39,
+       0.05
+      ],
+      [
+       0.08,
+       0.43,
+       0.03
+      ],
+      [
+       0.25,
+       0.46,
+       0.02
+      ],
+      [
+       0.24,
+       0.49,
+       0.02
+      ],
+      [
+       0,
+       0.48
+      ]
+     ],
+     "flute": {
+      "n": 12,
+      "a": 0.045,
+      "crest": true,
+      "to": 0.6
+     },
+     "c": [
+      "b",
+      "b+12"
+     ],
+     "mat": "jelly"
+    }
+   ],
+   "loose": true
+  },
+  {
+   "use": "arm",
+   "len": 0.26,
+   "r": 0.075,
+   "up": 34,
+   "fwd": 18,
+   "hand": 1.4,
+   "c": "a+2",
+   "loose": true
+  },
+  {
+   "id": "courage",
+   "on": {
+    "at": "top",
+    "sink": 0.02
+   },
+   "move": [
+    "hopper",
+    0.35
+   ],
+   "parts": [
+    {
+     "id": "berry",
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      -10
+     ],
+     "parts": [
+      {
+       "shape": "lathe",
+       "smooth": true,
+       "prof": [
+        [
+         0,
+         -0.13
+        ],
+        [
+         0.05,
+         -0.115
+        ],
+        [
+         0.115,
+         -0.01
+        ],
+        [
+         0.125,
+         0.06
+        ],
+        [
+         0.07,
+         0.11
+        ],
+        [
+         0,
+         0.11
+        ]
+       ],
+       "stretch": [
+        1,
+        0.8
+       ],
+       "c": [
+        "s",
+        "s+8"
+       ],
+       "mat": "gloss",
+       "paint": [
+        {
+         "p": "dots",
+         "c": "y",
+         "nu": 9,
+         "nv": 5,
+         "r": 0.011
+        }
+       ]
+      },
+      {
+       "shape": "slab",
+       "out": "star",
+       "points": 6,
+       "inner": 0.4,
+       "size": [
+        0.17,
+        0.17
+       ],
+       "depth": 0.03,
+       "bevel": 0.012,
+       "at": [
+        0,
+        0.115,
+        0
+       ],
+       "rot": [
+        -78,
+        0,
+        0
+       ],
+       "c": "g",
+       "mat": "satin"
+      }
+     ],
+     "scale": 1.25,
+     "loose": true
+    }
+   ]
+  }
+ ],
+ "face": {
+  "y": 1.02,
+  "gap": 0.42,
+  "eye": {
+   "kind": "round",
+   "size": 0.155,
+   "ink": "#24401c",
+   "glow": "#ffd45c"
+  },
+  "mouth": "wobble",
+  "mouthSize": 0.14,
+  "happy": "laugh",
+  "sad": "wobble",
+  "blush": "#ff9a86"
+ },
+ "pose": {
+  "head": [
+   2,
+   0,
+   -5
+  ]
+ },
+ "life": {
+  "breath": 1.6,
+  "sway": 1.4,
+  "hop": 0.26
+ }
 }

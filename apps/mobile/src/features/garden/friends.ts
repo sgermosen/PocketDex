@@ -68,3 +68,17 @@ export function threadFor(player: Home, content: GameContent, uids: readonly str
       : sum;
   }, 0);
 }
+
+const PHOTO = 7;
+/** Whom everybody sees first on the family photo: the same order as in the 3D garden, which has more room. */
+export function inFrontOf(
+  player: Pick<PlayerState, 'creatures' | 'buddy' | 'team'>,
+  content: GameContent,
+  most = PHOTO,
+): Friend[] {
+  const { buddy, team } = player;
+  const newest = sorted(player, content, 'newest', 'en').map(({ creature }) => creature.uid);
+  const loved = newest.filter((uid) => player.creatures[uid]!.favourite);
+  const uids = new Set([buddy ?? '', ...team, newest[0] ?? '', ...loved, ...newest]);
+  return [...uids].flatMap((uid) => friendOf(player, content, uid) ?? []).slice(0, most);
+}
