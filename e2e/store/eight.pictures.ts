@@ -117,8 +117,6 @@ test('2 · the globe', async ({ game }) => {
       const outing = { ...player.outing!, activeMs: player.outing!.daylightMs * 0.55 };
       return { player: { ...player, personal: [], walkWell: null, claims, outing } };
     });
-    // a town that does not exist has nobody who has to be named
-    g.stores.world.setState(({ map }) => ({ map: map && { ...map, attribution: ' ' } }));
     const { map, pos } = g.stores.world.getState();
     return { map: map!, pos: pos! };
   }, STREET);
@@ -142,7 +140,12 @@ test('2 · the globe', async ({ game }) => {
     },
     { left: seedAt(AROUND.left), right: seedAt(AROUND.right) },
   );
-  await game.everythingOnStage({ longer: 3 });
+  // the keeper has come a long way, and a new part of the town is drawn
+  await game.everythingOnStage({ longer: 3, seconds: 150 });
+  // "An invented town, not a real map" is for people who test, and it speaks only English
+  await game.page.getByText(map.attribution).evaluateAll((notes) => {
+    for (const note of notes) (note as HTMLElement).style.visibility = 'hidden';
+  });
   await shoot(game, 2);
 });
 

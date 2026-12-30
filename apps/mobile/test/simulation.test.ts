@@ -65,6 +65,9 @@ describe('the pretend phone', () => {
     expect(phone.clock.now()).toBeGreaterThan(evening);
     phone.setTime('2026-10-31T17:00');
     expect(localTime()).toContain('2026-10-31T17:00');
+    phone.setTime('2027-08-02T10:00+02:00');
+    expect(localTime()).toContain('2027-08-02T10:00');
+    expect(new Date(phone.clock.now()).toISOString()).toContain('2027-08-02T08:00');
     expect(() => phone.setTime('tomorrow')).toThrow(/Not a time/);
   });
 

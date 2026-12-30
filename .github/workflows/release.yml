@@ -101,7 +101,11 @@ jobs:
     name: Pictures for the store pages
     if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[store pictures]')
     needs: assets
-    strategy: { fail-fast: false, matrix: { store: [iphone, ipad, play, "fold-square --project=fold-book --project=fold-closed --project=rest"] } }
+    strategy:
+      {
+        fail-fast: false,
+        matrix: { store: [iphone, ipad, play, "fold-square --project=fold-book --project=fold-closed --project=rest"] },
+      }
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -115,7 +119,13 @@ jobs:
       - run: npm run store:pictures -- --project=${{ matrix.store }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        with: { name: "store-pictures-${{ strategy.job-index }}", path: .data/store, include-hidden-files: true, retention-days: 30 }
+        with:
+          {
+            name: "store-pictures-${{ strategy.job-index }}",
+            path: .data/store,
+            include-hidden-files: true,
+            retention-days: 30,
+          }
 
   android:
     name: Google Play
