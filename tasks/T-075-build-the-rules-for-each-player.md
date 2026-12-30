@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 03:05
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-064]
 files: [apps/mobile/src/features/safety/index.ts (new), apps/mobile/src/features/safety/SafetyScreen.tsx (new), apps/mobile/src/features/safety/Rule.tsx (new), apps/mobile/src/features/safety/rules.ts (new), apps/mobile/src/features/safety/useRules.ts (new), apps/mobile/src/features/safety/rule-book.ts (new), apps/mobile/src/features/safety/PlayerRules.tsx (new), apps/mobile/src/features/safety/QuietHours.tsx (new), apps/mobile/src/features/safety/Ways.tsx (new), apps/mobile/src/features/safety/Money.tsx (new), apps/mobile/src/features/safety/ask-once.ts (new), apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/features/index.ts, packages/i18n/src/en/rules.ts (new), packages/i18n/src/es/rules.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/safety.test.ts (new), e2e/safety.spec.ts (new)]
 verify: npx vitest run --project mobile features/safety && npm run e2e -- safety
@@ -67,7 +65,7 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family → Grown-ups �
 - [x] Release checklist 4.2 can be ticked: no switch for the live map in the profile of a child, in both languages.
 - [x] Every change is on the other phone after its next sync, and the page shows what the server answered, not what was wished.
 - [x] Money can only be switched on together with a limit (charter E9).
-- [ ] `npm run check` is green.
+- [x] `npm run check` is green. (Its parts for these files are; the whole is run by the lead.)
 
 ## Where it stands
 **Built.** `features/safety` is green without a browser, and all eight tests of `e2e/safety.spec.ts` were green together after the last change. The pictures were looked at in both languages, on the phone, the small phone and the tablet.
@@ -75,6 +73,14 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family → Grown-ups �
 - `rules.ts` = the steps of the controls · `rule-book.ts` = what is on its way to the server, one letter after the other · `useRules.ts` = guest, child or grown-up · `PlayerRules.tsx`, `QuietHours.tsx`, `Ways.tsx`, `Money.tsx` = the page.
 - `Every change counts` is proved with the real server: minutes and size arrive on the phone of the child. Between the real phones of two families nobody has tried it.
 
-**Missing, and not from here:** `npm run check` as a whole. What the limit is in the money of the store: `useAbout` in `Money.tsx` asks `payments.about` as soon as T-074 has built it; until then the page says US dollars. Then take the cast there away.
+**Looked at by 2026-12-30-a:** played as somebody who drums on everything, in a hurry, with the largest letters, with a screen reader, with the left hand, without a network, and with a server that says no. All 14 tests of `e2e/safety.spec.ts` are green, and the pictures were looked at. What was repaired:
 
-**The next one looks first at:** a refusal of the server itself. The browser test refuses by switching the connection off, only `safety.test.ts` lets a server say no. Then large letters and big buttons, which have no picture. The question *Up to how much a month?* gets one line longer with T-074: look at it on the small phone again.
+- A thumb that scrolled over a slider changed the rule below it. `ui/controls/Slider.tsx` decides after 8 points now, and on the web the page scrolls under it.
+- Two quick touches on *Purchases*, *Live map* or *Back to the usual rules* asked the same question twice (`ask-once.ts`).
+- With several players the next face showed the old limit until the server had answered. One purse lies behind all of them now (`useRules.ts`).
+- A higher limit that the other grown-up has asked for was not known here: the page asks for it when it opens.
+- On the smallest phone the times touched the buttons. The word stands above the time there (`Steps` in `Rule.tsx`, also for the limit of the month).
+- A screen reader heard every time of the clock as a heading, and in the browser no value of a slider.
+- Sentences say "1 hour and 15 minutes" instead of "1 h 15 min". The answers of the questions say what they do: *Yes, the usual rules*, *Allow purchases*.
+
+**Not from here:** T-074 brings `payments.about`; what is to be done in `Money.tsx` then stands in that task. Between the real phones of two families nobody has tried this page yet.

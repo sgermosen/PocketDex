@@ -1,7 +1,7 @@
 /** Everything about money that lives somewhere else: the switch and the limit on our server, the orders there, the prices in the store of the phone. */
 import type { OrderInfo, SafetySettings } from '@game/core';
-import { useCallback, useEffect } from 'react';
-import type { NetError, StorePrice } from '../../contracts/services.ts';
+import { useCallback, useEffect, useRef } from 'react';
+import type { StorePrice } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { payments, useDevice, useGame, useSession } from '../../state/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
@@ -30,7 +30,7 @@ const prices = createLoaded<Readonly<Record<string, StorePrice>>>({}, () =>
 export interface Till {
   /** null = nobody knows yet, or the server has not answered: see `problem`. */
   books: Books | null;
-  problem: NetError | unknown;
+  problem: unknown;
   /** Loads again after a problem. */
   again(): void;
   /** Loads again without a word, because something has just happened. */
@@ -61,8 +61,13 @@ export function useTill(): Till {
 export function usePrices(): { prices: Readonly<Record<string, StorePrice>>; state: string; again(): void } {
   const { value, state, again } = useLoaded(prices, 'live');
   const language = useDevice((d) => d.locale);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the store writes its prices in the language of the phone
-  useEffect(again, [again, language]);
+  // the pretend store writes its prices in the language of the game
+  const written = useRef(language);
+  useEffect(() => {
+    if (written.current === language) return;
+    written.current = language;
+    again();
+  }, [again, language]);
   return { prices: value, state, again };
 }
 
