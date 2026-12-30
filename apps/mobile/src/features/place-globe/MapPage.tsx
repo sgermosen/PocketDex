@@ -161,9 +161,11 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
         {own && hasRules && !put && (same || !low) ? (
           <Button
-            label={t('placeGlobe.map.rules', { name })}
+            label={t('placeGlobe.map.rules', { name: name.replaceAll(' ', '\u00a0') })}
             icon="safety"
             kind="quiet"
+            wide
+            style={styles.rules}
             onPress={() => nav.push('safety')}
             testID="place-rules"
           />
@@ -182,4 +184,6 @@ const styles = StyleSheet.create({
   say: { minHeight: 69, justifyContent: 'center' },
   grow: { flex: 1 },
   put: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
+  /** With the longest name of all it is still one line on most phones. */
+  rules: { marginHorizontal: -SPACE.small },
 });

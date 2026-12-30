@@ -83,6 +83,14 @@ async function fits(game: Game, page: string): Promise<void> {
   }
   expect(wrong, page).toEqual([]);
 }
+/** "Plumpo moves into your garden": what the game says by itself goes by, and the page below it is what counts. */
+const notesAreGone = (game: Game): Promise<void> =>
+  expect(async () => {
+    for (const pause of [500, 0]) {
+      expect(await game.page.getByTestId('toast').count()).toBe(0);
+      await game.page.waitForTimeout(pause);
+    }
+  }).toPass({ timeout: 40_000 });
 const children = (game: Game) =>
   game.do((g) => (g.stores.session.getState().family?.members ?? []).filter((one) => one.role === 'kid'));
 
@@ -577,6 +585,7 @@ test('two people with weak eyes find each other: the largest letters and big but
   await makeFriends(kid, ['plumpo']);
   await openJoining(kid);
   await kid.do((g) => g.permit('camera', 'unasked', 'granted'));
+  await notesAreGone(kid);
   await fits(kid, 'who joins');
   await touch(kid, 'pairing-join-child');
   await fits(kid, 'the window before the camera');

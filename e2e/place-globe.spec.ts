@@ -98,7 +98,7 @@ async function wordsAreFree(game: Game): Promise<void> {
     g.run({ type: 'profile.update', patch: { nickname: 'Lucky Mushroom' } });
     g.stores.device.getState().change({ locale: 'es' });
   });
-  await expect(at(game, 'place-own')).toHaveText(/^Champiñón con Suerte:\s+hasta 400 m$/);
+  await expect(at(game, 'place-own')).toHaveText('Champiñón con Suerte: hasta 400 m');
   for (const letters of [1, 1.2]) {
     await game.do((g, times) => g.letters(times), letters);
     await game.settled(300);

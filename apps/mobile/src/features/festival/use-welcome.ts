@@ -1,6 +1,5 @@
 import type { EventDef } from '@game/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { playFx } from '../../fx/index.ts';
 import { useArrived } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { inSentences, say, useText, useTheme } from '../../ui/index.ts';
@@ -15,8 +14,6 @@ export interface Welcome {
   event: EventDef;
   /** Without it the festival has not begun yet, and nothing unrolls. */
   poster: Poster | undefined;
-  /** Colours of the confetti. */
-  tints: readonly string[];
   /** A present waits on the poster. */
   waits: boolean;
   /** Leads the eye to the present. */
@@ -27,22 +24,25 @@ export interface Welcome {
  * What happens when somebody comes in. In every year the poster unrolls once and paper flies; in calm mode it simply hangs there. Then the eye is
  * led to a present, once and not again after a look at a friend. Whoever wants to hear everything hears what the festival is about.
  */
-export function useWelcome({ event, poster, tints, waits, onWaits }: Welcome) {
+export function useWelcome({ event, poster, waits, onWaits }: Welcome) {
   const t = useText();
   const { calm, language, readAloud } = useTheme();
   const arrived = useArrived();
   const { key, value } = poster ? seenOf(poster) : NEVER;
   const first = useGame((g) => key !== '' && g.player.flags[key] !== value);
   const [rolled, setRolled] = useState(first && !calm);
+  /** Paper flies in front of the poster, and leaves together with it. */
+  const [party, setParty] = useState(false);
   const hangs = arrived && !rolled;
-  const latest = useRef({ tints, waits, onWaits });
-  latest.current = { tints, waits, onWaits };
+  const latest = useRef({ waits, onWaits });
+  latest.current = { waits, onWaits };
 
   useEffect(() => {
     if (!hangs || !first) return;
-    if (!calm) playFx('confetti', { tints: latest.current.tints });
+    if (!calm) setParty(true);
     useGame.getState().run({ type: 'flag', key, value });
   }, [hangs, first, calm, key, value]);
+  useEffect(() => () => setParty(false), []);
 
   const welcomed = useRef(false);
   const { name, tagline } = event;
@@ -64,5 +64,7 @@ export function useWelcome({ event, poster, tints, waits, onWaits }: Welcome) {
     };
   }, [hangs, name, tagline, readAloud, language, t]);
 
-  return { arrived, rolled, onUnrolled: useCallback(() => setRolled(false), []) };
+  const onUnrolled = useCallback(() => setRolled(false), []);
+  const onPartyOver = useCallback(() => setParty(false), []);
+  return { arrived, rolled, onUnrolled, party, onPartyOver };
 }
