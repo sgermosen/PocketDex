@@ -481,6 +481,8 @@ test('a tired mother presses twice, closes the app, and pays once', async ({ gam
   });
   await openStore(mum);
   await isSeen(mum, 'Todavía no termina');
+  // somebody may still pay it, so the limit of the month knows it as well
+  await isSeen(mum, 'Este mes: unos 5 € de 10 €');
   await mum.page.unroute('**/v1/shop/orders');
   await mum.do((g) => g.agreeLater());
   await expect(at(mum, 'store-order')).toContainText('Ya está aquí');

@@ -59,25 +59,19 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - Creatures from an account are not `bound`. That is no hole: they become `bound` when they move into an account again.
 
 ## Done when
-- [ ] Section 7 of the privacy notice and texts 2 and 3 of the consent are true, line by line, on two phones.
-- [ ] A phone without its account still has somebody in the globe on the third day, also offline.
-- [ ] `docs/legal/DATA_MAP.md` needs no new line: nothing new is stored. `apps/server/README.md`, "What the app has to know", says that a grown-up may correct name, figure and age of a child.
+- [x] Section 7 of the privacy notice and texts 2 and 3 of the consent are true, line by line, on two phones.
+- [x] A phone without its account still has somebody in the globe on the third day, also offline.
+- [x] `docs/legal/DATA_MAP.md` needs no new line: nothing new is stored. `apps/server/README.md`, "What the app has to know", says that a grown-up may correct name, figure and age of a child.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Built, 30 December, from 06:46 UTC.** Every step is there: route and service with tests, `leaveAccount`, `Game.playOn`, `SessionStore.playOn`, the age on the rules page (`safety/Age.tsx`), name and figure (`account/NameAndFigure.tsx`), the button on both pages
-(one way for both: `apps/mobile/src/state/play-on.ts`), the sentence about the thread on the globe, the sentence after a refused sign-in, English and Spanish, `e2e/play-on.spec.ts`.
-**What comes next:** the first run of `e2e/play-on.spec.ts` on GitHub, a look at its pictures, then `account`, `safety`, `family` and `globe` again, because their pages have one thing more now.
+**Built and played, 30 December, 06:46 to 08:35 UTC.** All ten steps are there, in English and Spanish:
+- **Server and rules:** `PATCH /v1/family/players/:id` (`families.changeKid`), `leaveAccount` in `packages/core/src/guest.ts`. Tests: `accounts/family.test.ts` ("the profile of a child"), `saves.test.ts` ("a phone that goes on without its account").
+- **App:** `Game.playOn`, `SessionStore.playOn`; one way for both pages in `apps/mobile/src/state/play-on.ts` (sentence, grown-up, toast, globe). The age is `safety/Age.tsx`, name and figure are `account/NameAndFigure.tsx`. The sentence about the thread stands
+  in Wick's place before a walk and with the troubles during it; it keeps quiet while there is something within reach.
+- **Played in the browser:** `e2e/play-on.spec.ts`, six tests with two real phones: deleted, third day offline, app closed and opened, a new chair with a new code; and what a grown-up corrects arrives on the phone of the child.
+  All of `account`, `safety`, `family` and `globe` ran again on GitHub with it.
 
-## Seen from outside
-**From the review of the app (30 December, 07:30 UTC). Small, and no reason to keep this task open: it is only here because `state/game/store.ts` belongs to it.** After a year of daily play a save has 748 KB (played with the real rules: 3209 friends, 704 KB of it are theirs). During a walk the whole of it is written every 15 seconds: 88 MB in half an hour, and a
-moment every 15 seconds in which a cheap phone draws nothing. Nobody needs that: `settle()` saves when the app leaves the front, and whatever is not a step or a tick is kept after one second. So one number is enough: `saveWalk: 2 * 60_000` in `SOON`, with the comment *"Only metres wait that long. Whoever leaves the app has them kept at once, and a crash costs two
-minutes of a walk at most."* Test: walk for five minutes in steps of a few seconds, and the storage was written three times at most; `settle()` in between keeps the last metre.
-A full phone needs nothing here: whoever writes in vain is heard by `services/shared/room-left.ts`, and `saver` tries again as before.
-
-**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules; its repairs stand in the journal under *Decided, and why*):
-1. A phone knows the seeds of the next **nine** days now, not of two, and commands older than seven days count when they cannot have been played before. So a sentence above (*yesterday, today and the next two days*) is old, and the tests *on the third day* and *three days later* would be green without `playOn`: they need the eleventh day
-2. When an import is refused later, in the background, nobody is told: the game store needs a hook that sets `problem: 'importRefused'` in the session. Nothing is lost since today, the phone keeps the game (`game.left`)
-3. A clock that fell **behind** without network (an empty battery) still loses all meetings after the first eight. In `talk()` of `state/game/store.ts`: `const asked = deps.now()` before the first empty letter, `const jump = deps.now() - asked` after its answer; when `jump > MINUTE`, move the waiting commands that were made since then later by `jump`, the
-   counterpart of `noLaterThan` in `queue.ts`
-4. `adoptGuest` drops trails, also the trail of a legend from a finished family jar (`packages/core/src/guest.ts`)
+**What is missing:** only `npm run check` and the second pair of eyes.
+**Look at this first:** a session that is over is not written down (nothing new is stored). After the app was closed, a phone without a network learns it only with its next answer from the server, and until then neither the buttons nor the thread are there. Whoever wants it
+otherwise needs a line in the data map.

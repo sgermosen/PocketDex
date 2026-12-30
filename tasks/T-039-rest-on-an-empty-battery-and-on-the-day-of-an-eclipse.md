@@ -61,14 +61,14 @@ eye, and it does not hurt when it happens. The page for families already promise
 - `level` is -1 on many computers and simulators: that is `null`, not "empty"
 
 ## Done when
-- [ ] Unit tests: one minute before, inside and one minute after each eclipse; a walk that is running when it begins; the sandbox; quiet hours at the same time
-- [ ] e2e `rest`: `game.open({ at: '2027-08-02T10:00' })`: the globe says the sentence, no button starts a walk, everything else stays open. A walk with `g.battery(0.1)`: the sentence once, then the sign; plugged in: gone. The handshake with 10 percent
-- [ ] Pictures of all four states in both languages, at `small` too, looked at
-- [ ] The table of the safety concept names its sources, and `npm run legal` was run if a text for families has changed
+- [x] Unit tests: one minute before, inside and one minute after each eclipse; a walk that is running when it begins; the sandbox; quiet hours at the same time
+- [x] e2e `rest`: `game.open({ at: '2027-08-02T10:00' })`: the globe says the sentence, no button starts a walk, everything else stays open. A walk with `g.battery(0.1)`: the sentence once, then the sign; plugged in: gone. The handshake with 10 percent
+- [x] Pictures of all four states in both languages, at `small` too, looked at
+- [x] The table of the safety concept names its sources, and `npm run legal` was run if a text for families has changed
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Built, and the browser tests `rest` are being played once more after the last change (08:10 UTC).** Whoever plays it next begins with the eclipse on the smallest phone in the middle of a walk, and with the note of the battery there.
+**Built. All six browser tests `rest` and the evening of `globe` are green since the last change (08:21 UTC, on GitHub), and the pictures were looked at in both languages and at `small`.** Missing: `npm run check` for the whole repository. Whoever plays it next begins with the eclipse on the smallest phone in the middle of a walk, and with the note of the battery there.
 - Rules: ten eclipses from 2027 to 2030 in `packages/core/src/eclipses.ts`. `outing.start`, `outing.extend` and `tick` know them, before quiet hours and a full day. The server needs no list of codes: it takes the type, and `ui/text/problem.ts` says "Something wobbled" for a code that an app does not know
 - The camera: `stage/ar/entrance.ts` asks first of all and once more at the end, `useRealRoom` closes an open one within five seconds. Both say the sentence
 - The battery: `services.device.onBattery`, `g.battery(0.1)`, `g.battery(0.1, true)` = plugged in, `g.battery(-1)` = the phone does not say it. `useSleepyBattery` lives in `state/battery.ts`, because the globe and the door both need it; `useBatteryNote` in the folder of the globe

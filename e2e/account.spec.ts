@@ -424,6 +424,8 @@ test('the last grown-up takes the family along in 14 days, and can change that',
   await game.picture('delete-family', { also: ['small', 'tablet'] });
   // without the password nothing happens, except that the page shows where it belongs
   await game.page.setViewportSize(SIZES.small);
+  // for half a second after a fold a page goes back to its place, whatever moves it
+  await game.settled();
   await touch(game, 'account-delete-now');
   await expect(at(game, 'account-password')).toBeFocused();
   await expect(at(game, 'account-password')).toBeInViewport({ ratio: 1 });
