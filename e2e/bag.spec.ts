@@ -399,7 +399,7 @@ test('five helpers are one row of badges, and a touch says what each of them doe
   );
   expect(new Set(tops.map(Math.round)).size).toBe(1);
   await game.page.getByTestId('helper-story-lamp').click();
-  await expect.poll(async () => (await spoken()).at(-1)).toBe('Story Lamp is helping you.');
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('Story Lamp is helping you');
 });
 
 test('a full bag that is opened for one thing shows its plate', async ({ game }) => {
