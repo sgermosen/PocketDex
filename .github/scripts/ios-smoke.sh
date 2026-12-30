@@ -20,7 +20,7 @@ done
 sleep 60 && picture 3-later
 # An invitation into a family, as the camera of the phone opens it. A question for a grown-up has to lie over the picture then. The first line answers
 # the question of the simulator whether the link may open the app, as the tools of Expo do it
-xcrun simctl spawn "$device" defaults write com.apple.launchservices.schemeapproval "com.apple.CoreSimulator.CoreSimulatorBridge-->mirabrilla" "$bundle"
+xcrun simctl spawn "$device" defaults write com.apple.launchservices.schemeapproval "com.apple.CoreSimulator.CoreSimulatorBridge-->mirabrilla" "$bundle" || true
 opened=yes
 xcrun simctl openurl "$device" 'mirabrilla://join?code=BCDFGHJK' || opened=no
 sleep 8 && picture 4-invitation

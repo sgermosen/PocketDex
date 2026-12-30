@@ -466,6 +466,9 @@ A red test says in one line what was on the screen (`✘ When "..." stopped: <sc
 There, tests are sometimes red that are green here, because nothing slows them down: wait for what you need (`toHaveCount`, `expect.poll`), never for a time, and touch nothing that is still on its way. `zz-*.spec.ts` is not in git, for a look of your own; to play one
 on GitHub, name it `try-*.spec.ts`: it travels like every file, no check plays it, and you delete it afterwards.
 
+A test may take pure functions from a file of your feature, but only when that file takes no value from `@game/core` or another package (`import type` is fine). Otherwise not one browser test starts, also those of all others. `npm run typecheck -- e2e` names such a line, and `npm run save` keeps the file back. Put what
+counts days or reads `BALANCE` into a second file, as `features/settings/mishaps.ts` beside `settings.ts`.
+
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
 `e2e/support/family.ts`. `signUp(mum, { confirmed: false })` leaves the letter unopened, `confirm(mum, email)` opens it later: in between there is no child, no code and no purchase. **Phones with an account live in the real time** (`inRealTime`),
 because the server refuses what is older than a week. So a real festival may be on, and `setTime` back to May would throw away in silence what the phone does. Every error in the console fails the test. Test every state of section 13 that your screen can have.

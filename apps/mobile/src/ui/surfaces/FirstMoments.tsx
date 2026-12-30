@@ -15,5 +15,10 @@ export function FirstMoments() {
     return () => clearTimeout(timer);
   }, []);
   // a phone leaves out a view that shows nothing, and the finger would go through
-  return over ? null : <View style={StyleSheet.absoluteFill} collapsable={false} testID="first-moments" />;
+  return over ? null : <View style={styles.shield} collapsable={false} testID="first-moments" />;
 }
+
+const styles = StyleSheet.create({
+  // Android looks for sliders, drags and taps on the stage behind everything that has no ground. Nobody sees this one
+  shield: { ...StyleSheet.absoluteFill, backgroundColor: '#00000001' },
+});

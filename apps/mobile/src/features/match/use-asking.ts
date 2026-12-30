@@ -15,7 +15,7 @@ export function useAsking(running: boolean): boolean {
             text: t('match.leave.text'),
             icon: 'stage-match',
             yes: { label: t('match.leave.yes'), icon: 'moon' },
-            no: { label: t('match.leave.no') },
+            no: { label: t('match.leave.no'), icon: 'emote-cheer' },
           });
           if (!yes) setAsking(false);
           return yes;

@@ -86,7 +86,7 @@ export function Surfaces() {
               text: 'The sun is getting low.',
               icon: 'sunset',
               yes: { label: 'Yes, home', icon: 'home' },
-              no: { label: 'A little longer' },
+              no: { label: 'A little longer', icon: 'steps' },
             })
           }
           testID="ask"

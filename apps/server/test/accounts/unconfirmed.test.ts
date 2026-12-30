@@ -78,14 +78,14 @@ describe('the first letter', () => {
 });
 
 describe('an address that nobody confirms', () => {
-  it('is gone after 14 days and not an hour before, without another letter, and is free again', async () => {
+  it('is gone after 14 days and not a moment before, without another letter, and is free again', async () => {
     const parent = await world.parent();
     await world.settled();
     const before = world.mails.length;
-    world.clock.advance(14 * DAY - HOUR);
+    world.clock.advance(14 * DAY - 1);
     await job();
     expect(await account(parent)).toBeDefined();
-    world.clock.advance(HOUR);
+    world.clock.advance(1);
     const result = await job();
     expect(await account(parent)).toBeUndefined();
     for (const table of ['email_tokens', 'sessions', 'ledger'])
