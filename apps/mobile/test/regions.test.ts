@@ -1,6 +1,6 @@
 /** The map on the phone: asked for once a day, never changed during a walk, and the places that a grown-up has taken out. */
 import type { AtlasPack, QuietCircle, Vec2 } from '@game/core';
-import { DAY, HOUR, MINUTE, project, unproject } from '@game/core';
+import { DAY, dayKey, HOUR, MINUTE, project, unproject } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -46,7 +46,7 @@ async function start(): Promise<void> {
       local: () => phone.local,
       net: () => phone.server.net,
       secure: () => secure,
-      now: () => phone.time.now,
+      today: () => dayKey({ now: phone.time.now, tz: 0 }),
     }),
     isKid: () => false,
     random: (n) => new Uint8Array(n),
@@ -89,11 +89,11 @@ beforeEach(async () => {
 
 describe('the map of a phone', () => {
   it('is asked for once a day, square by square', async () => {
-    await device.renewRegions();
-    later(19 * HOUR);
+    // the last minute of the day on which the globe was placed, and the first one of the next
+    later(DAY - 1 - (phone.time.now % DAY));
     await device.renewRegions();
     expect(asked()).toBe(0);
-    later(1 * HOUR);
+    later(1);
     await device.renewRegions();
     expect(asked()).toBe(SQUARES.length);
     for (let i = 0; i < 5; i++) await device.renewRegions();

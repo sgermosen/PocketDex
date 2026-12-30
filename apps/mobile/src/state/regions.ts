@@ -5,7 +5,6 @@
  * Once a day the phone asks whether a square is still the same: a dangerous place may have been taken out of it.
  */
 import type { AtlasPack } from '@game/core';
-import { HOUR } from '@game/core';
 import type { PlacedGlobe, QuietSpot } from '@game/globe';
 import { packsFor } from '@game/globe';
 import type { LocalStorage, NetService, SecureStorage } from '../contracts/services.ts';
@@ -19,7 +18,7 @@ export interface Regions {
    */
   load(globe: PlacedGlobe, seen?: readonly AtlasPack[]): Promise<AtlasPack[]>;
   /**
-   * Asks for each square whose last question is most of a day old. The same as `load` when something has changed, null when nothing is
+   * Asks for each square that nobody has asked for on this day. The same as `load` when something has changed, null when nothing is
    * new. A map that is here stays when the server cannot be reached.
    */
   renew(globe: PlacedGlobe): Promise<AtlasPack[] | null>;
@@ -34,22 +33,21 @@ export interface RegionDeps {
   local(): LocalStorage;
   net(): NetService;
   secure(): SecureStorage;
-  now(): number;
+  /**
+   * The day of the family, 'YYYY-MM-DD'. A day and not 24 hours: what was written down on Monday counts on Tuesday from the first
+   * minute, also for whoever plays in the afternoon today and in the morning tomorrow.
+   */
+  today(): string;
 }
-
-/** A little less than a day, so that a family that plays every afternoon asks every afternoon. */
-const ASK_AGAIN_MS = 20 * HOUR;
 
 interface News {
   /** null = the square came with an older version of the app, or from somewhere without a name. */
   tag: string | null;
-  asked: number;
+  /** The last day on which somebody has answered. Any other day asks again, so a clock that was wrong once does no harm. */
+  day: string;
   /** Nobody had made a map of this square: the open sea, or a country that comes later. */
   none?: true;
 }
-/** A clock that was wrong once must not keep a phone silent for years. */
-const isFresh = (last: News | undefined, now: number): boolean =>
-  !!last && now >= last.asked && now - last.asked < ASK_AGAIN_MS;
 const isNone = (error: unknown): boolean => error instanceof NetError && error.code === 'notFound';
 
 const isSpot = (v: unknown): v is QuietSpot => {
@@ -63,7 +61,7 @@ function isNear(a: string, b: string): boolean {
   return Math.abs(ax! - bx!) <= 1 && Math.abs(ay! - by!) <= 1;
 }
 
-export function createRegions({ local, net, secure, now }: RegionDeps): Regions {
+export function createRegions({ local, net, secure, today }: RegionDeps): Regions {
   /** The names of the answers in memory. A square that somebody has looked at and then keeps is not asked for twice. */
   const tags = new WeakMap<AtlasPack, string>();
   /** Counts whatever changes which squares belong here. A slow answer never brings back a square that has gone. */
@@ -75,8 +73,8 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
   const news = async (): Promise<Record<string, News>> =>
     (await local().get<Record<string, News>>(regionNewsKey)) ?? {};
   /** On a phone without room it stays unsaid, and the square is asked for once more the next time. */
-  const note = async (id: string, what: Omit<News, 'asked'>): Promise<void> => {
-    const all = { ...(await news()), [id]: { ...what, asked: now() } satisfies News };
+  const note = async (id: string, what: Omit<News, 'day'>): Promise<void> => {
+    const all = { ...(await news()), [id]: { ...what, day: today() } satisfies News };
     await local()
       .set(regionNewsKey, all)
       .catch(() => undefined);
@@ -128,7 +126,7 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     let fresh = seen.find((one) => one.id === id);
     const last = (await news())[id];
     // renew() asks for it tomorrow. Nobody stands at a dangerous place and waits for a slow network because of the sea
-    if (!fresh && last?.none && mayWait && isFresh(last, now())) return null;
+    if (!fresh && last?.none && mayWait && last.day === today()) return null;
     try {
       fresh ??= await fetched(id);
     } catch (error) {
@@ -202,7 +200,7 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
         // not here yet: that is the work of load(). The others are looked after all the same
         if (!old && !last?.none) continue;
         if (old) packs.push(old);
-        if (isFresh(last, now()) || !net().online()) continue;
+        if (last?.day === today() || !net().online()) continue;
         let fresh: AtlasPack | null = null;
         try {
           fresh = await ask(id, old ? (last?.tag ?? null) : null);

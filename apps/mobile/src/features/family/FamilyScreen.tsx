@@ -27,6 +27,7 @@ import { emptyChairs, jarOf, jarSize, layTable, nameCards, piecesIn, sittingAt, 
 
 /** On a lower phone, and that is nearly all of them, the doors make room for the one big step. */
 const LOW = 900;
+const LOWEST = 640;
 /** So close to the edge of the phone the table may come: names need the width more than the paper does. */
 const EDGE = 4;
 
@@ -97,7 +98,8 @@ export function FamilyScreen() {
     ) : (
       <Doors />
     );
-  const crowded = full && height < LOW;
+  // the letter is long, and the jar is more important to a child than a letter to somebody else
+  const crowded = (full && height < LOW) || (state === 'guest' && height < LOWEST);
   const big = full ? (
     <Button label={t('family.jar.open')} icon="jar" size="big" wide onPress={open} feeling={null} testID="open-jar" />
   ) : null;
