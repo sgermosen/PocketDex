@@ -266,7 +266,7 @@ export const playsAgainMail = letter<{ nickname?: string; stillPaused?: readonly
       nickname === undefined
         ? 'The pause of your family is over: the accounts work as before, with everything that was there.'
         : 'The pause is over: the account works as before, with everything that was there.',
-      ...stillPaused.map((name) => `Only the account of ${name} stays paused, for the reason in our letter about it.`),
+      ...stillPaused.map((name) => `Only the account of ${name} stays paused, for the reason in our other letter.`),
       'Thank you for your patience. If it was our mistake, we are sorry.',
     ],
   }),
@@ -277,7 +277,9 @@ export const playsAgainMail = letter<{ nickname?: string; stillPaused?: readonly
       nickname === undefined
         ? 'La pausa de tu familia terminó: las cuentas funcionan como antes, con todo lo que había.'
         : 'La pausa terminó: la cuenta funciona como antes, con todo lo que había.',
-      ...stillPaused.map((name) => `La cuenta de ${name} sigue en pausa, por el motivo que explicamos en su carta.`),
+      ...stillPaused.map(
+        (name) => `La cuenta de ${name} sigue en pausa, por el motivo que te explicamos en otra carta.`,
+      ),
       'Gracias por tu paciencia. Si fue un error nuestro, lo sentimos.',
     ],
   }),
