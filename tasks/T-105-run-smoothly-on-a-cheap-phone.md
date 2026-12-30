@@ -58,7 +58,10 @@ In most families the child gets the old phone. Everything was built and looked a
 10. **A person** with three phones opens the page `speed` in a release build (`EXPO_PUBLIC_HARNESS=1`, how: step 7 of T-099), before and after ten minutes of globe, and fills in the sheet. Without phones: write that into *Where it stands* and leave the task; steps 1 to 9 are pushed anyway.
 11. **Nobody is asked about somebody who has not come yet.** On a slow phone the stage opens its curtain after 8 seconds, whatever is missing, and the question comes after 9 (`PATIENCE_MS` in `features/welcome/use-curtain.ts`). In the real Android app on a slow emulator (`npm run look -- finger`, 30 December) four pictures in a row stood empty: *Is this you?* without the keeper,
    *How does it feel?* in front of Mist with nobody in it, the door with an empty podium, the first garden without the friend. As long as the model is missing, its painted portrait stands at the same place (the encounter without a 3D picture does it already: `meet/Painted.tsx`; the keeper has its picture in `ui/game`), and the model takes over when it is there, without a jump.
-   `stage.ready()` alone does not say who is there: the actor has to tell it. Places: `FirstMeeting.tsx`, `TheKeeper.tsx`, `Door.tsx`, `JoinsUs.tsx`, and the garden with its first friend.
+   `stage.ready()` alone does not say who is there: the actor has to tell it. Places: `FirstMeeting.tsx`, `TheKeeper.tsx`, `Door.tsx`, `JoinsUs.tsx`, the garden with its first friend, and
+   the guardian of a globe whose pack is still on its way (`features/story/StoryScreen.tsx`: it draws a portrait only without a 3D picture).
+   Half of it is there since T-033 (30 December): `features/encounter/Meeting.tsx` draws the friend over the 3D scenery as long as its **file** is not on the phone (`meet/use-model-missing.ts`, `painted` of the encounter scene, `EncounterScene.tsx`
+   leaves the cast out). What is missing: the seconds in which the file is there and the engine still reads it. `EncounterCast` knows that moment (`onReady`), but it has to be mounted for it.
 
 ## Easy to get wrong
 - **The curtain has the colour of nobody.** A phone that needs more than 3.5 seconds for the first 3D picture sees a light, sandy page with one button between the dark opening and the dark attic of the first start (Android emulator in run

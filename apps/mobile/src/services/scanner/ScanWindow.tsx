@@ -31,6 +31,7 @@ import { services } from '../index.ts';
 import { sleep } from '../shared/timing.ts';
 // a phone has another file for this, so the import has no ending
 import { CodeScanner } from './CodeScanner';
+import { Example } from './Example.tsx';
 
 export interface ScanWindowProps {
   /** Where to point it, below the window: "At the code on the other phone". It goes while the camera does not open: then there is nothing to point. */
@@ -60,7 +61,7 @@ const SHUT = { unasked: 'why', denied: 'locked', unavailable: 'stuck', stuck: 's
 /**
  * A window that looks for a code through the camera, with everything that can happen to a camera. It asks for the camera
  * only after a finger has touched the button, and closes it while another screen lies above. It also says its words aloud
- * for whoever cannot read. Offer a second way beside it that needs no camera.
+ * and shows what to hold in front of it, for whoever cannot read. Offer a second way beside it that needs no camera.
  */
 export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowProps) {
   const t = useText();
@@ -135,6 +136,8 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
       {open ? (
         <View style={[styles.window, { width: side, height: side }]}>
           <CodeScanner style={styles.glass} onCode={onCode} onProblem={() => setCamera('stuck')} paused={paused} />
+          {/* with the tip it comes once more, also in calm mode */}
+          {paused ? null : <Example key={slow ? 'again' : 'first'} side={side} />}
           {/* the picture of a camera does not know round corners on every phone, so they are made of paper and lie on it */}
           <View style={styles.frame} />
           <Stitches colour={colours.cream} inset={FRAME + 8} looking={!paused} />

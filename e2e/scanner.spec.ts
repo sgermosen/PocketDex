@@ -19,6 +19,27 @@ const lookAway = (game: Game, away: boolean): Promise<void> =>
     document.dispatchEvent(new Event('visibilitychange'));
   }, away);
 
+test('whoever cannot read sees what to hold in front of the window, and then the camera again', async ({ game }) => {
+  const example = game.page.getByTestId('scan-example');
+  const rises = () => example.evaluate((one) => new DOMMatrix(getComputedStyle(one).transform).f);
+  await game.open();
+  await openPage(game, 'pieces/scanner');
+  await expect(example).toHaveCSS('opacity', '1');
+  expect(await rises()).toBe(0);
+  await expect(example, 'nothing stays in front of the camera').toHaveCSS('opacity', '0');
+  expect(await rises()).toBeGreaterThan(10);
+  // with the tip it comes back, much sooner than by itself. In calm mode as well, and there it never moves
+  await game.do((g) => g.nav.back());
+  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  await openPage(game, 'pieces/scanner');
+  await expect(example).toHaveCSS('opacity', '1');
+  await expect(example).toHaveCSS('opacity', '0');
+  expect(await rises()).toBe(0);
+  await takeTime(game, 0.05);
+  await expect(game.text('Hold it a hand’s width away.')).toHaveCSS('opacity', '1');
+  await expect(example).toHaveCSS('opacity', '1');
+});
+
 test('the window of the scanner knows everything that can happen to a camera', async ({ game }) => {
   const said = await listen(game);
   /** Whoever cannot read hears what the window shows. */

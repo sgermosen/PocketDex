@@ -209,6 +209,11 @@ describe('the live settings', () => {
         `announcement "Hello!" text: uses "Hurry up", which is on the list ${pressure}`,
       ],
       [
+        'the way to a stranger',
+        news('Hello!', 'Look at evil\u200b.example'),
+        'announcement "Hello!" text: contains "evil.example": web and mail addresses do not belong here, because nobody sees whose they are',
+      ],
+      [
         'the Keeper Pass for a few buttons',
         offer(forButtons, { grants: [{ type: 'pass', days: 30 }] }),
         `offer ${forButtons.id}: gives the Keeper Pass for buttons: for something that large, two people of the team have to agree`,

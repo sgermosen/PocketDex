@@ -1,6 +1,6 @@
 import type { FriendInfo } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { askOnce, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
@@ -10,7 +10,6 @@ import type { IconName } from '../../ui/index.ts';
 import { Button, EmptyState, FirstMoments, feel, Icon, Page, useText } from '../../ui/index.ts';
 import type { Outcome } from './friends.ts';
 import { mayTryAgain, outcomeOf, readCode, whyNot } from './friends.ts';
-import { OtherPhone } from './OtherPhone.tsx';
 import { READ, Rules } from './Rules.tsx';
 import { TypeCode } from './TypeCode.tsx';
 import { UnderWay } from './Way.tsx';
@@ -183,13 +182,14 @@ function Looking({ step, note, letter, onType }: LookingProps) {
         )
       }
     >
-      <ScanWindow
-        hint={t('friends.find.hint')}
-        said={step === 'sending' ? t('common.network.loading') : note?.text}
-        onCode={(text) => letter(text)}
-        paused={step !== null}
-      />
-      <OtherPhone />
+      <View style={styles.middle}>
+        <ScanWindow
+          hint={t('friends.find.hint')}
+          said={step === 'sending' ? t('common.network.loading') : note?.text}
+          onCode={(text) => letter(text)}
+          paused={step !== null}
+        />
+      </View>
     </Page>
   );
 }
@@ -257,3 +257,7 @@ function Unconfirmed() {
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  middle: { flexGrow: 1, justifyContent: 'center' },
+});

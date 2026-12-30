@@ -175,7 +175,10 @@ describe('the numbers of two families', () => {
 
   it('keep what a family has done when it leaves, although the job adds up the same days again', async () => {
     evening(6);
+    // the other family met the same creature on the day of Bo's last walk, so of this day only a part goes away
+    await play(world, dan, day(6), { meters: 500, purified: 2, talks: 1, species: { [rare]: 2 } });
     const before = await numbers(400);
+    expect(before.days.at(-1)).toMatchObject({ activePlayers: 2, activeFamilies: 2, kilometres: 1.5, purified: 3 });
     const [family] = await world.db.query<{ family_id: string }>('SELECT family_id FROM players WHERE id = $1', [
       ana.id,
     ]);

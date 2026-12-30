@@ -215,6 +215,11 @@ trick, which is the best moment of this screen. The finished change with its pro
   With large letters a phone counts as low up to 840 points: on 360 x 740 the friend had shrunk to a dot
 - **On the smallest phones (below 600 points) one sign on the card says both**, the new page and "Drawn together": the two people are its picture then, and the question is there at once
 - **With large letters on a narrow phone the button that is held has no word below it** (`HoldButton`): Wick says "Keep your finger on the button.", and the ribbon needs the room. A screen reader still hears it
+- **As long as the model of somebody is not on the phone, the painted friend sits in the 3D scenery** (`useModelMissing` in `src/meet/`, `painted` of the encounter scene). The stage puts an egg there, and nobody can tell how an egg feels.
+  It happens on a new phone that is taken for a walk at once: the packs of its friends arrive one after the other. The real one takes over as soon as it is there, but not in the light of the true colours and not when somebody wanders off: a
+  cue is given once, and whoever comes later would stand there grey while its name is shown (tried). No door into the real room meanwhile, there only the model could stand
+- **The tests with the 3D picture walk before it comes** (`meet` in the spec), because it makes every note slow, **and the time stops by itself when the name appears** (`stopTimeAt`): a busy machine answers seconds later. `takeTime(game, 8)`
+  would do it too, but then each of them takes half a minute more, and the hearts are gone before the picture
 
 **Seen from outside** (2026-12-29-a, T-099, 07:36 UTC), small, and only in a browser: `encounter-friend` (`styles.friend` in `Meeting.tsx`) has no height there, so without a 3D picture nobody can touch the friend with a finger (`npm run playable` on an old computer, the browser tests). A box that floats from edge to edge
 and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a phone gives it the whole height. Right in both is a rail around it: `<View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' }} pointerEvents="box-none">` with `width: '50%', maxWidth: 300` left for the friend
@@ -228,3 +233,4 @@ and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a 
 
 **Seen from outside** (2026-12-30-a, 12:50 UTC): one of your browser tests is red in the complete run on GitHub (run 52745828544, code of 12:05): `encounter.spec.ts`, *with the 3D picture › the ribbon, and the colours*. Nothing is wrong with the game. The name stands from 3.5 to 6.2 seconds after the last touch, and on that machine the first question to the page
 after `holdRibbon` was answered only when the card was there already. `await takeTime(game, 8)` (from `support/meet.ts`) right before `holdRibbon(game)` in that test makes the beats as long as such a machine needs; the test *the card* below it needs nothing. If you are done with the file, I do it: tell me here.
+**Repaired (13:30 UTC)** by the second pair of eyes with `stopTimeAt(game, 'encounter-name')`: the page itself stops the time in that moment. Tried by letting the test sleep for nine seconds after the ribbon: the name is still there, without it the card is.

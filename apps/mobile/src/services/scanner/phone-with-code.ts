@@ -1,4 +1,4 @@
-/** The phone that we want to look at, with the page on it that shows the right picture. On the grid of the icons. */
+/** What the camera looks for: another phone with a square picture on it. Cut out of paper with a white edge, so that it is seen in front of everything. On the grid of the icons. */
 import type { Drawing } from '../../ui/icons/draw.ts';
 import { box, fill, line, oval, solid, stroke, T } from '../../ui/icons/draw.ts';
 
@@ -21,7 +21,8 @@ const DOTS = [
   [18.4, 22.8],
 ] as const;
 
-export const OTHER_PHONE: Drawing = [
+export const PHONE_WITH_CODE: Drawing = [
+  ...fill(box(8.6, 0, 30.8, 47.8, 7.2), T.white.base),
   ...solid(box(11, 2.4, 26, 43, 5), T.ink, { depth: 2.2 }),
   ...fill(box(13.8, 6.4, 20.4, 33, 2.4), T.cream.base),
   // the ribbon with the name of the page
