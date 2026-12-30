@@ -709,12 +709,22 @@ test('a quick finger never undoes what it has just done', async ({ game: mum, an
   await big(mum);
   await touchTwice(mum, 'coop-start');
   await expect(mark(kid, 'coop-play')).toBeVisible();
+  // whoever drums on finds "Done" where the cheer was a moment ago: these fingers are there as soon as it is
+  await kid.do(() => {
+    const drums = new MutationObserver(() => {
+      const done = document.querySelector<HTMLElement>('[data-testid=coop-done]');
+      if (!done) return;
+      drums.disconnect();
+      for (const ms of [0, 120, 400, 800]) setTimeout(() => done.click(), ms);
+    });
+    drums.observe(document.body, { childList: true, subtree: true });
+  });
   expect(await playToTheEnd(mum, kid)).toEqual(['won', 'won']);
-  // whoever drums on finds "Done" where the cheer was a moment ago
-  await expect(mark(kid, 'coop-won')).toBeVisible();
-  await touchTwice(kid, 'coop-done');
-  await kid.page.waitForTimeout(400);
-  expect(await kid.do((g) => g.state().screen)).toBe('coop');
+  await expect(mark(kid, 'thanks-helped')).toBeVisible();
+  await kid.page.waitForTimeout(1_500);
+  expect(await kid.do((g) => g.state().screen), 'the card stays until somebody has read it').toBe('coop');
+  await mark(kid, 'coop-done').click();
+  await expect.poll(() => kid.do((g) => g.state().screen)).not.toBe('coop');
 });
 
 test('a line that loses words and takes its time', async ({ game: mum }) => {

@@ -325,6 +325,22 @@ describe('the family store', () => {
       expect(await later.onItsWay()).toEqual({});
     });
 
+    it('counts for the limit of the month on the server, which hears it once, and later when there is no network', async () => {
+      const waits = 'POST /v1/shop/orders/:id/waits';
+      phone.server.routes[waits] = () => ({ ok: true });
+      phone.server.before = (route) => {
+        if (route === waits) throw new NetError('offline', '');
+      };
+      store.outcome = 'pending';
+      expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'pending' });
+      phone.server.before = () => undefined;
+      const tried = phone.server.count(waits);
+      await payments.settle();
+      await payments.settle();
+      expect(phone.server.count(waits)).toBe(tried + 1);
+      expect(await payments.onItsWay()).toEqual({ [ORDER.orderId]: 'pending' });
+    });
+
     it('is forgotten when nobody has paid for three days', async () => {
       store.outcome = 'pending';
       await payments.buy('keeper-pass-30', 'player-1', 'Buying');

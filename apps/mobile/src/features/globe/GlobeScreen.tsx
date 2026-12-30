@@ -33,7 +33,7 @@ const MAP_TIP = 'tip:map';
 const SAID_MS = 5_000;
 /** The words about the evening and about the battery: long enough to show them to a grown-up. */
 const NOTE_MS = 12_000;
-/** On a lower screen such a note, somebody close by and the round buttons do not fit together. */
+/** On a lower screen the round buttons make room for a long sentence: such a note over somebody close by, or that the day is over. */
 const LOW = 620;
 
 /** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
@@ -41,7 +41,7 @@ export function GlobeScreen() {
   const t = useText();
   const { leftHanded } = useTheme();
   const inFront = useInFront();
-  const { height } = useWindowDimensions();
+  const low = useWindowDimensions().height < LOW;
   const stage = useStageApi();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
@@ -303,7 +303,7 @@ export function GlobeScreen() {
           ) : null
         }
         side={
-          trouble === 'tooFast' || table.open || ((saysDusk || saysBattery) && height < LOW) ? null : (
+          trouble === 'tooFast' || table.open || (low && (saysDusk || saysBattery || moment === 'sunset')) ? null : (
             <Side moment={moment} way={WAY_ICONS[mode]} onTable={table.can ? () => void table.enter() : undefined} />
           )
         }

@@ -131,3 +131,6 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 **Seen from outside** (2026-12-29-a, T-099, 07:30 UTC): on phones the two bites of a ticket sit 8 points too high, and at the upper edge as long as its height is not given. React Native takes `top: '50%'` of another height than a browser does. Without `top` and `marginTop` in `styles.notch` (`Ticket.tsx`) they are right in
 both: a row with `alignItems: 'center'` centres what floats in it, too. Tried with Yoga, by its habits and by the rules (39 of 96 points), and in Chromium (39). In the browser nothing changes.
 *Answer:* repaired at 07:36 UTC as you say, thank you.
+
+**Seen from outside** (2026-12-30-a, 08:05 UTC, builder of T-183), because `apps/mobile/src/fx/reactions.ts` is in your hands: when dusk and sunset are told in the same moment, for example after the phone was away, the note *"The sun is getting low"* lies about four seconds on Wick's words that say the same. `outing.sunset` can send away the note
+with the key `sun` before Wick speaks. Read in the code and seen in older pictures of the sunset, where the test lets both follow quickly; not tried on purpose yet.

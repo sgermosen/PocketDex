@@ -66,7 +66,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► a paid ord
 - Google gives the money back when it does not hear within three days that a purchase was delivered. We say so only after the grant. Google's own message is
   enough for both, without the phone, and is judged like a receipt. What fails is repeated by the job `orders` every five minutes.
 - Family cap per calendar month, default 10 US dollars, ceiling 30. Raising it takes effect after 24 hours. An order that nobody has paid counts for
-  an hour, or until the payment sheet is closed.
+  an hour, or until the payment sheet is closed. One that waits for cash or for the yes of somebody else counts for three days: the phone says so
+  (`POST /v1/shop/orders/:id/waits`), and as long as it may still cost money the limit knows it.
 
 ## 4. Data protection by design
 

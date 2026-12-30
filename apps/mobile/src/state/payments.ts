@@ -116,13 +116,20 @@ export function createPayments({
   const later = createSoon(settle, () => AGAIN_MS, timers);
   let buying = false;
 
-  type Notes = Record<string, { is: OnItsWay; at: number }>;
+  interface Note {
+    is: OnItsWay;
+    at: number;
+    /** The server counts it for the limit of the month. */
+    told?: true;
+  }
+  type Notes = Record<string, Note>;
   let writing: Promise<unknown> = Promise.resolve();
   /** One after the other, so that no note is lost between two purchases. */
-  function note(orderId: string, is: OnItsWay | null): Promise<void> {
+  function note(orderId: string, change: (before?: Note) => Note | undefined): Promise<void> {
     const done = writing.then(async () => {
       const { [orderId]: before, ...others } = (await local().get<Notes>(ON_ITS_WAY)) ?? {};
-      if (is) await local().set(ON_ITS_WAY, { ...others, [orderId]: { is, at: now() } });
+      const after = change(before);
+      if (after) await local().set(ON_ITS_WAY, { ...others, [orderId]: after });
       else if (before) await local().set(ON_ITS_WAY, others);
     });
     // a phone that is full loses the note, never the purchase
@@ -130,9 +137,22 @@ export function createPayments({
     return writing.then(() => undefined);
   }
 
+  const as = (is: OnItsWay) => (): Note => ({ is, at: now() });
+  const nothing = (): undefined => undefined;
+
+  /** Cash, or the yes of somebody else, takes days. The server hears it as soon as there is a network. */
+  async function tellWhatWaits(): Promise<void> {
+    const notes = (await local().get<Notes>(ON_ITS_WAY)) ?? {};
+    for (const [id, { is, told }] of Object.entries(notes)) {
+      if (is !== 'pending' || told) continue;
+      await net().call('POST /v1/shop/orders/:id/waits', { params: { id } });
+      await note(id, (before) => before && { ...before, told: true });
+    }
+  }
+
   async function deliver(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
     const result = await handIn(orderId, paid);
-    await note(orderId, result.status === 'checking' ? 'paid' : null);
+    await note(orderId, result.status === 'checking' ? as('paid') : nothing);
     return result;
   }
   async function handIn(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
@@ -161,6 +181,7 @@ export function createPayments({
   async function settle(): Promise<void> {
     if (!mayBuy()) return;
     running ??= (async () => {
+      await tellWhatWaits().catch(() => undefined);
       let open = false;
       for (const { orderId, ...paid } of await store().unfinished())
         open = (await deliver(orderId, paid)).status === 'checking' || open;
@@ -204,7 +225,7 @@ export function createPayments({
           .get<Notes>(ON_ITS_WAY)
           .catch(() => null)) ?? {};
       const fresh = Object.entries(notes).filter(([, { at }]) => now() - at < FORGET_MS);
-      for (const id of Object.keys(notes)) if (!fresh.some(([one]) => one === id)) void note(id, null);
+      for (const id of Object.keys(notes)) if (!fresh.some(([one]) => one === id)) void note(id, nothing);
       return Object.fromEntries(fresh.map(([id, { is }]) => [id, is]));
     },
   };
@@ -226,7 +247,10 @@ export function createPayments({
         .catch(() => undefined);
     }
     if (outcome.status === 'failed') return { status: 'failed', paid: false, message: outcome.message };
-    if (outcome.status === 'pending') await note(order.orderId, 'pending');
+    if (outcome.status === 'pending') {
+      await note(order.orderId, as('pending'));
+      await tellWhatWaits().catch(() => undefined);
+    }
     if (outcome.status !== 'paid') return outcome;
     const result = await deliver(order.orderId, outcome.paid);
     if (result.status === 'checking') later.within(AGAIN_MS / 6);

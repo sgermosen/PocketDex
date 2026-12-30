@@ -1,6 +1,6 @@
 /** Two reasons to put the phone away: the moon covers the sun, and a battery that has to last until everybody is home. */
 import type { Game } from './support/game.ts';
-import { expect, PATIENCE, test } from './support/game.ts';
+import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 
 /** Sentence 9 and sentence 7 of docs/legal/SAFETY_CONCEPT.md. */
 const ECLIPSE = /Today the moon covers the sun/;
@@ -24,6 +24,13 @@ const onTheWay = (game: Game) =>
 /** Steps are never quite as long as the way that was asked for. */
 const walked = (game: Game, metres: number) =>
   expect.poll(async () => (await game.state()).player.outing?.meters ?? 0).toBeGreaterThan(metres);
+
+const aboveTheShelf = async (game: Game, button: string): Promise<void> => {
+  await game.settled();
+  const lower = (await game.page.getByTestId(button).boundingBox())!;
+  const shelf = (await game.page.getByTestId('tab-garden').boundingBox())!;
+  expect(lower.y + lower.height, `${button} above the shelf`).toBeLessThanOrEqual(shelf.y);
+};
 
 test('on the day of an eclipse no walk begins, everything else is open, and in the afternoon the globe wakes up', async ({
   game,
@@ -69,7 +76,11 @@ test('an eclipse that begins on the way sends everybody home, and nothing is los
   await expect(game.text(/Time to walk home/)).toHaveCount(0);
   // no grown-up can make it longer
   await expect(game.page.getByTestId('more-daylight')).toHaveCount(0);
+  await expect(game.text(/Good night/)).toHaveCount(0);
   await game.picture('eclipse-on-the-way', { also: ['small'] });
+  await game.page.setViewportSize(SIZES.small);
+  await aboveTheShelf(game, 'sunset-campfire');
+  await game.page.setViewportSize(SIZES.phone);
 
   await game.do((g) => g.walk(40, 45));
   await walked(game, 90);
@@ -86,6 +97,10 @@ test('the camera stays closed, and nobody is asked for anything', async ({ game 
   await expect(game.text(ECLIPSE)).toBeVisible();
   await expect(game.page.getByTestId('dialog')).toHaveCount(0);
   await expect(game.page.getByTestId('room-signs')).toHaveCount(0);
+  // the note stays for six seconds, so the picture gets a fresh one
+  await expect(game.text(ECLIPSE)).toHaveCount(0);
+  await game.page.getByTestId('room-enter').click();
+  await expect(game.text(ECLIPSE)).toBeVisible();
   await game.picture('camera-stays-closed', { languages: ['en'] });
 });
 
@@ -160,9 +175,7 @@ test('the sentence about the battery on both sizes, and a phone that does not kn
     }, language);
     await expect(note(game)).toBeVisible();
     // the sentence is long, the smallest phone is low, and the big button still stands above the shelf
-    const hello = (await game.page.getByTestId('say-hello').boundingBox())!;
-    const shelf = (await game.page.getByTestId('tab-garden').boundingBox())!;
-    expect(hello.y + hello.height).toBeLessThanOrEqual(shelf.y);
+    await aboveTheShelf(game, 'say-hello');
     await game.picture(size ? 'battery-small' : 'battery', { languages: [language] });
   }
 });

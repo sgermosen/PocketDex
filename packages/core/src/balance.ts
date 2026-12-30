@@ -299,10 +299,7 @@ export const BALANCE = {
     exactTimesDays: 90,
     globeMovesPerDay: 3,
     questSwapsPerDay: 3,
-    /**
-     * Seeds of the day that a player keeps: today, two days ahead for a weekend without network, and every day that a
-     * command may still be about when it arrives late (trust.maxAgeMs and a day for time zones).
-     */
+    /** Days whose seeds a player has at the same time: yesterday, today, and nine days ahead for a holiday without network. */
     seedDays: 11,
     /** Long walks are counted in steps of this size, so that a phone in a pocket gets the same as one in the hand. */
     walkStepM: 50,
@@ -337,7 +334,7 @@ export const BALANCE = {
     batch: 500,
     /** A phone's clock may run ahead of the server by this much. */
     futureMs: 2 * 60_000,
-    /** Commands may wait offline for this long. */
+    /** So long, and a day more, the server remembers which commands have arrived. Older ones count when they cannot have been played before. */
     maxAgeMs: 7 * 24 * 60 * 60_000,
     /**
      * Claimed walking or playing time may be this much longer than the time that really passed. As long as futureMs,
@@ -358,10 +355,10 @@ export const BALANCE = {
 
   /** Most that a guest can bring into an account. Far above honest play; everything else is cut off. */
   guestLimits: {
-    level: 30,
-    buttons: 20_000,
-    thread: 20_000,
-    creatures: 1_500,
+    level: 40,
+    buttons: 100_000,
+    thread: 100_000,
+    creatures: 10_000,
     itemEach: 200,
     /** Cloud Rides and Lantern Keys are sold for money, so a guest can only bring the free ones. */
     shortcutsEach: 5,

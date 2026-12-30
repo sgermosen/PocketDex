@@ -74,3 +74,10 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 moment every 15 seconds in which a cheap phone draws nothing. Nobody needs that: `settle()` saves when the app leaves the front, and whatever is not a step or a tick is kept after one second. So one number is enough: `saveWalk: 2 * 60_000` in `SOON`, with the comment *"Only metres wait that long. Whoever leaves the app has them kept at once, and a crash costs two
 minutes of a walk at most."* Test: walk for five minutes in steps of a few seconds, and the storage was written three times at most; `settle()` in between keeps the last metre.
 A full phone needs nothing here: whoever writes in vain is heard by `services/shared/room-left.ts`, and `saver` tries again as before.
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules; its repairs stand in the journal under *Decided, and why*):
+1. A phone knows the seeds of the next **nine** days now, not of two, and commands older than seven days count when they cannot have been played before. So a sentence above (*yesterday, today and the next two days*) is old, and the tests *on the third day* and *three days later* would be green without `playOn`: they need the eleventh day
+2. When an import is refused later, in the background, nobody is told: the game store needs a hook that sets `problem: 'importRefused'` in the session. Nothing is lost since today, the phone keeps the game (`game.left`)
+3. A clock that fell **behind** without network (an empty battery) still loses all meetings after the first eight. In `talk()` of `state/game/store.ts`: `const asked = deps.now()` before the first empty letter, `const jump = deps.now() - asked` after its answer; when `jump > MINUTE`, move the waiting commands that were made since then later by `jump`, the
+   counterpart of `noLaterThan` in `queue.ts`
+4. `adoptGuest` drops trails, also the trail of a legend from a finished family jar (`packages/core/src/guest.ts`)
