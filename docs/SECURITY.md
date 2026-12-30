@@ -136,8 +136,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► a paid ord
 No secret is ever committed. `.env.example` lists every variable with a harmless example and says where to get the real one. In production use
 the secret store of your platform. Generate all own keys with `npm run cli -w @game/server -- keys`.
 
-> **Legacy note.** Old commits of this public repository (the 2018 demo) contain a database connection string and a signing certificate.
-> Treat them as leaked: change the password, delete the database user and never reuse the certificate.
+> **Legacy note.** Old commits of this public repository (the 2018 demo) contain a signing certificate, and until 30 December 2026 they contained a database connection string.
+> Treat both as leaked: change the password, delete the database user and never reuse the certificate.
 
 ## 6. Children online
 

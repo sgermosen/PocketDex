@@ -2,6 +2,29 @@
 
 For people and AI agents. Read this first; it takes three minutes.
 
+## First: is your copy from before 30 December 2026?
+
+In the evening of that day (UTC) the owner had **the history of all branches rewritten**, because an old password had to disappear from it. No file has changed, but every commit has a new number. Numbers of
+commits in older pages are from before: look for the message of the commit instead.
+
+```bash
+git fetch origin claude/hopeful-lamport-b1xenn
+git merge-base HEAD FETCH_HEAD || echo 'This copy is from before'
+```
+
+A number: all is well, go on with the next section. *"This copy is from before"*: **nothing of it can be pushed or merged any more.** That is on purpose, because a single merge would bring the password back for
+everybody to see. `npm run save` then says *"Somebody has rewritten the history"* or *"refusing to merge unrelated histories"*. Never answer with a forced push, and never with `--allow-unrelated-histories`.
+Stop everybody who works in that folder, `npm run save -- --every 5` as well. Then this puts your own work on the new history, also what you have not committed yet:
+
+```bash
+git fetch origin claude/hopeful-lamport-b1xenn &&
+  fork=$(git merge-base --fork-point origin/claude/hopeful-lamport-b1xenn HEAD) &&
+  git log --oneline $fork..HEAD &&   # your commits that GitHub never got: a few, or none
+  git rebase --autostash --onto origin/claude/hopeful-lamport-b1xenn $fork
+```
+
+Does it stop with an error? Nothing is lost: `git rebase --abort`, make a new clone next to the folder and copy your files into it.
+
 ## Continue where the last one stopped
 
 Several accounts and agents work on this project, one after the other and at the same time. Nobody sees the conversation of anybody else, and each of them can be cut off in the

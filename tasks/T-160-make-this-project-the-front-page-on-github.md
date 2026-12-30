@@ -27,7 +27,7 @@ default branch, `github.event.repository.default_branch`, and only when files of
 
 ## Easy to get wrong
 - An agent asks before it does one of the two: the front page of a public repository is the decision of the owner
-- The old history with the leaked password (T-002) is part of both branches. This changes nothing about it
+- The leaked password is no longer in the history of the two branches (T-002). A merge with a copy from before 30 December 2026 would bring it back
 
 ## Done when
 - [ ] A fresh `git clone` without any option contains `AGENTS.md`
