@@ -182,7 +182,10 @@ export class Settlement {
 
   /** Without this, Google gives the money back after three days, and the content is gone again. */
   private async finish(order: OrderRow, receipt: StoreReceipt): Promise<void> {
-    await this.stores.get(order.provider)?.finish?.(receipt);
+    const store = this.stores.get(order.provider);
+    // somebody has taken it out of STORE_PROVIDERS for a while: the job tries again until it is back
+    if (!store) throw new Error('This store is switched off');
+    await store.finish?.(receipt);
     await this.base.db.query('UPDATE orders SET finished_at = $2 WHERE id = $1', [order.id, this.base.clock.now()]);
   }
 

@@ -1,4 +1,5 @@
 /** The door of the operations console: who gets a session, and what a session is good for. */
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import type { AdminLoginRequest, AdminRole, AdminSession, RouteId } from '@game/core';
 import { ADMIN_ACCESS, adminMay, HOUR } from '@game/core';
 import type { Tx } from '../db/index.ts';
@@ -142,11 +143,14 @@ export class StaffDoor {
     const { ok, outdated } = await passwords.verify(password, person?.password_hash ?? null);
     const fit = this.findFit(person, typed.otp ?? '', now);
 
-    // The answer does not wait for this line: that would tell that the address is known. An unknown address leaves
-    // none, because people type passwords into the wrong field.
+    // The answer does not wait for this line, and the line waits until the answer has left: a known address would
+    // otherwise take longer. An unknown one leaves no line, because people type passwords into the wrong field.
     const wrong = (reason: 'password' | 'code'): null => {
       if (person)
-        background.run(() => audit.write(base.db, { staff: person.id }, 'login.failed', undefined, { reason }));
+        background.run(async () => {
+          await nextTurn();
+          await audit.write(base.db, { staff: person.id }, 'login.failed', undefined, { reason });
+        });
       return null;
     };
     if (!person || !ok || person.disabled) return wrong('password');

@@ -1,6 +1,6 @@
 /** The sun that does not want to go to bed, and one fire for everybody. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { arc, box, curve, drop, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
+import { arc, curve, drop, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
 import { field, hatch, press, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
@@ -21,24 +21,28 @@ const NEAR = 'M-10 222C60 204 120 214 160 216C214 218 270 206 330 218V280H-10Z';
 
 /** The rays of an old almanac: a straight one, a wavy one, and so on. */
 function crown(inner: number, outer: number, count: number): { straight: string; wavy: string } {
-  const point = (radius: number, angle: number): Point => [SUN[0] + Math.cos(angle) * radius, SUN[1] + Math.sin(angle) * radius];
+  const point = (radius: number, angle: number): Point => [
+    Math.round((SUN[0] + Math.cos(angle) * radius) * 10) / 10,
+    Math.round((SUN[1] + Math.sin(angle) * radius) * 10) / 10,
+  ];
   const step = (Math.PI * 2) / count;
-  let straightRays = '';
-  let wavy = '';
+  const rays = { straight: '', wavy: '' };
   for (let i = 0; i < count; i++) {
-    const a = i * step - Math.PI / 2;
-    const [p, q] = [point(inner, a - step * 0.36), point(inner, a + step * 0.36)];
+    const middle = i * step - Math.PI / 2;
+    const half = step * 0.4;
     if (i % 2 === 0) {
-      const [x, y] = point(outer, a);
-      straightRays += `M${p[0]} ${p[1]}L${x} ${y}L${q[0]} ${q[1]}Z`;
+      rays.straight += `${straight(point(inner, middle - half), point(outer, middle), point(inner, middle + half))}Z`;
       continue;
     }
-    const long = (outer - inner) * 0.9;
-    const [b, c, tip] = [point(inner + long * 0.42, a - step * 0.36), point(inner + long * 0.74, a + step * 0.24), point(inner + long, a - step * 0.12)];
-    const [e, f] = [point(inner + long * 0.74, a - step * 0.02), point(inner + long * 0.4, a + step * 0.2)];
-    wavy += `M${p[0]} ${p[1]}Q${b[0]} ${b[1]} ${e[0]} ${e[1]}T${tip[0]} ${tip[1]}Q${c[0]} ${c[1]} ${f[0]} ${f[1]}T${q[0]} ${q[1]}Z`;
+    const edge = (side: -1 | 1): Point[] =>
+      Array.from({ length: 6 }, (_, k) => {
+        const t = k / 6;
+        const lean = Math.sin(t * Math.PI * 2) * 0.05;
+        return point(inner + (outer - inner) * 0.94 * t, middle + lean + side * half * (1 - t) ** 0.7);
+      });
+    rays.wavy += `${curve([...edge(-1), point(inner + (outer - inner) * 0.94, middle + 0.02), ...edge(1).reverse()])}Z`;
   }
-  return { straight: straightRays, wavy };
+  return rays;
 }
 
 export function longLight(): Print {
@@ -53,71 +57,112 @@ export function longLight(): Print {
   return {
     bend: 'dome',
     inks: { key: INK, second: AMBER, third: FLAME },
-    still: [
-      { d: SKY, fill: RUST },
-      ...inside(SKY, [
-        { d: ridges(x, y, 122, 250, { rows: 6, per: 38, long: 18, belly: 1.3, seed: 77 }), fill: LEMON, opacity: 0.75 },
-        // where the evening is long the stars wait on the other side of the world
-        ...[[26, 26], [58, 48], [292, 30], [262, 56], [30, 96], [296, 98]].map(([sx, sy], i) => ({
-          d: `M${sx} ${sy! - 7}L${sx! + 1.8} ${sy! - 1.8}L${sx! + 7} ${sy}L${sx! + 1.8} ${sy! + 1.8}L${sx} ${sy! + 7}L${sx! - 1.8} ${sy! + 1.8}L${sx! - 7} ${sy}L${sx! - 1.8} ${sy! - 1.8}Z`,
-          fill: CREAM,
-          opacity: i % 2 ? 0.7 : 1,
-        })),
-      ]),
-    ],
-    parts: [
+    layers: [
+      {
+        marks: [
+          { d: SKY, fill: RUST },
+          ...inside(SKY, [
+            {
+              d: ridges(x, y, 122, 250, { rows: 6, per: 38, long: 18, belly: 1.3, seed: 77 }),
+              fill: LEMON,
+              opacity: 0.75,
+            },
+            // where the evening is long the stars wait on the other side of the world
+            ...[
+              [26, 26],
+              [58, 48],
+              [292, 30],
+              [262, 56],
+              [30, 96],
+              [296, 98],
+            ].map(([sx, sy], i) => ({
+              d: `M${sx} ${sy! - 7}L${sx! + 1.8} ${sy! - 1.8}L${sx! + 7} ${sy}L${sx! + 1.8} ${sy! + 1.8}L${sx} ${sy! + 7}L${sx! - 1.8} ${sy! + 1.8}L${sx! - 7} ${sy}L${sx! - 1.8} ${sy! - 1.8}Z`,
+              fill: CREAM,
+              opacity: i % 2 ? 0.7 : 1,
+            })),
+          ]),
+        ],
+      },
       {
         life: 'turn',
         about: [x, y],
-        marks: [...flat(rays.wavy, LEMON), ...line(rays.wavy, 2.2), ...flat(rays.straight, AMBER), ...line(rays.straight, 2.4)],
+        marks: [
+          ...flat(rays.wavy, LEMON),
+          ...line(rays.wavy, 2.2),
+          ...flat(rays.straight, AMBER),
+          ...line(rays.straight, 2.4),
+        ],
+      },
+      {
+        marks: [
+          ...piece(disc, LEMON, 3.2),
+          ...shade(disc, hatch(x + 46, y + 14, 40, 92, { gap: 6, belly: 1.2, seed: 5 }), AMBER),
+          // half asleep, and very content
+          { d: oval(x - 38, y + 16, 10, 7), fill: '#ff9a5c' },
+          { d: oval(x + 38, y + 16, 10, 7), fill: '#ff9a5c' },
+          ...dark(oval(x - 22, y - 4, 5.4, 7)),
+          ...dark(oval(x + 22, y - 4, 5.4, 7)),
+          { d: oval(x - 24, y - 7, 1.8, 2.4), fill: CREAM },
+          { d: oval(x + 20, y - 7, 1.8, 2.4), fill: CREAM },
+          ...line(
+            `M${x - 32} ${y - 14}Q${x - 22} ${y - 20} ${x - 12} ${y - 13}M${x + 32} ${y - 14}Q${x + 22} ${y - 20} ${x + 12} ${y - 13}`,
+            3,
+          ),
+          ...line(`M${x - 4} ${y + 2}Q${x} ${y + 12} ${x + 5} ${y + 5}`, 2.6),
+          ...line(`M${x - 20} ${y + 18}Q${x} ${y + 36} ${x + 20} ${y + 18}`, 3.4),
+          ...line(`M${x - 24} ${y + 16}q3 1 5 4M${x + 24} ${y + 16}q-3 1 -5 4`, 2.4),
+          ...inside(SKY, [
+            ...piece(FAR, DUSK, 2.8),
+            { d: hatch(160, 192, 320, 30, { gap: 7, belly: 1, seed: 15 }), fill: RUST, opacity: 0.8, clip: FAR },
+            ...piece(NEAR, NIGHT, 2.8),
+            { d: hatch(160, 252, 320, 36, { gap: 7, belly: 1, seed: 25 }), fill: DUSK, clip: NEAR },
+            { d: screen(160, 232, 24, 92, 8, 3), fill: AMBER, clip: NEAR },
+          ]),
+          ...limb(straight([124, 258], [186, 244]), WOOD, 9),
+          ...limb(straight([134, 244], [198, 258]), WOOD, 9),
+        ],
       },
       {
         life: 'flicker',
         about: [160, 250],
         marks: [
-          { d: '', fill: 'none' },
+          ...piece(drop(160, 178, 27, 250), FLAME, 3),
+          ...piece(drop(137, 206, 13, 248), AMBER, 2.6),
+          ...piece(drop(184, 202, 13, 248), AMBER, 2.6),
+          ...flat(drop(161, 202, 17, 250), AMBER),
+          { d: drop(161, 222, 9, 249), fill: CREAM },
         ],
       },
-    ],
-    front: [
-      ...piece(disc, LEMON, 3.2),
-      ...shade(disc, hatch(x + 46, y + 14, 40, 92, { gap: 6, belly: 1.2, seed: 5 }), AMBER),
-      // half asleep, and very content
-      { d: oval(x - 38, y + 16, 10, 7), fill: '#ff9a5c' },
-      { d: oval(x + 38, y + 16, 10, 7), fill: '#ff9a5c' },
-      ...dark(oval(x - 22, y - 4, 5.4, 7)),
-      ...dark(oval(x + 22, y - 4, 5.4, 7)),
-      { d: oval(x - 24, y - 7, 1.8, 2.4), fill: CREAM },
-      { d: oval(x + 20, y - 7, 1.8, 2.4), fill: CREAM },
-      ...line(`M${x - 32} ${y - 14}Q${x - 22} ${y - 20} ${x - 12} ${y - 13}M${x + 32} ${y - 14}Q${x + 22} ${y - 20} ${x + 12} ${y - 13}`, 3),
-      ...line(`M${x - 4} ${y + 2}Q${x} ${y + 12} ${x + 5} ${y + 5}`, 2.6),
-      ...line(`M${x - 20} ${y + 18}Q${x} ${y + 36} ${x + 20} ${y + 18}`, 3.4),
-      ...line(`M${x - 24} ${y + 16}q3 1 5 4M${x + 24} ${y + 16}q-3 1 -5 4`, 2.4),
-      ...inside(SKY, [
-        ...piece(FAR, DUSK, 2.8),
-        { d: hatch(160, 192, 320, 30, { gap: 7, belly: 1, seed: 15 }), fill: RUST, opacity: 0.8, clip: FAR },
-        ...piece(NEAR, NIGHT, 2.8),
-        { d: hatch(160, 252, 320, 36, { gap: 7, belly: 1, seed: 25 }), fill: DUSK, clip: NEAR },
-        { d: screen(160, 232, 24, 92, 8, 3), fill: AMBER, clip: NEAR },
-      ]),
-      ...limb(straight([124, 258], [186, 244]), WOOD, 9),
-      ...limb(straight([134, 244], [198, 258]), WOOD, 9),
-      ...piece(drop(160, 178, 27, 250), FLAME, 3),
-      ...piece(drop(137, 206, 13, 248), AMBER, 2.6),
-      ...piece(drop(184, 202, 13, 248), AMBER, 2.6),
-      ...flat(drop(161, 202, 17, 250), AMBER),
-      { d: drop(161, 222, 9, 249), fill: CREAM },
-      // sticks from both sides
-      ...limb(straight([-4, 246], [112, 206]), WOOD, 3.4, 2.2),
-      ...marshmallow(116, 205, -18),
-      ...limb(straight([324, 240], [208, 202]), WOOD, 3.4, 2.2),
-      ...marshmallow(204, 201, 18),
-      ...limb(curve([[-10, 262], [16, 252], [34, 236]]), '#2f9c94', 14),
-      ...piece(oval(38, 233, 9), '#8a5638', 2.6),
-      ...limb(curve([[330, 256], [304, 248], [288, 231]]), '#d8537f', 14),
-      ...piece(oval(284, 228, 9), '#f3c9a4', 2.6),
-      ...dark(box(0, 0, 0, 0)),
-      { d: worn(4, 4, 312, 262, 90, 83), fill: CREAM, opacity: 0.55 },
+      {
+        marks: [
+          // sticks from both sides
+          ...limb(straight([-4, 246], [112, 206]), WOOD, 3.4, 2.2),
+          ...marshmallow(116, 205, -18),
+          ...limb(straight([324, 240], [208, 202]), WOOD, 3.4, 2.2),
+          ...marshmallow(204, 201, 18),
+          ...limb(
+            curve([
+              [-10, 262],
+              [16, 252],
+              [34, 236],
+            ]),
+            '#2f9c94',
+            14,
+          ),
+          ...piece(oval(38, 233, 9), '#8a5638', 2.6),
+          ...limb(
+            curve([
+              [330, 256],
+              [304, 248],
+              [288, 231],
+            ]),
+            '#d8537f',
+            14,
+          ),
+          ...piece(oval(284, 228, 9), '#f3c9a4', 2.6),
+          { d: worn(4, 4, 312, 262, 90, 83), fill: CREAM, opacity: 0.55 },
+        ],
+      },
     ],
   };
 }

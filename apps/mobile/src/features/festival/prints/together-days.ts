@@ -65,47 +65,55 @@ export function togetherDays(): Print {
   return {
     bend: 'dome',
     inks: { key: INK, second: '#f4a13f', third: TEAL },
-    still: [
-      { d: WALL, fill: CORAL },
-      ...inside(WALL, [
-        { d: rays(160, 120, 0, 330, 18, { turn: 5 }), fill: BLUSH },
-        { d: wallpaper, fill: BUTTER, opacity: 0.85 },
-        // the sideboard, with what always stands on it
-        ...piece('M-10 248H330V280H-10Z', '#8a4a3a', 2.8),
-        { d: hatch(160, 260, 320, 10, { gap: 5, belly: 0.9, seed: 3 }), fill: INK, clip: 'M-10 248H330V280H-10Z' },
-      ]),
-      ...piece(oval(160, 20, 5), GOLD, 2.4),
-    ],
-    parts: [
+    layers: [
+      {
+        marks: [
+          { d: WALL, fill: CORAL },
+          ...inside(WALL, [
+            { d: rays(160, 120, 0, 330, 18, { turn: 5 }), fill: BLUSH },
+            { d: wallpaper, fill: BUTTER, opacity: 0.85 },
+            // the sideboard, with what always stands on it
+            ...piece('M-10 248H330V280H-10Z', '#8a4a3a', 2.8),
+            { d: hatch(160, 260, 320, 10, { gap: 5, belly: 0.9, seed: 3 }), fill: INK, clip: 'M-10 248H330V280H-10Z' },
+          ]),
+          ...piece(oval(160, 20, 5), GOLD, 2.4),
+        ],
+      },
       {
         life: 'sway',
         about: [160, 20],
-        marks: turned([
-          ...line('M160 20L92 52M160 20L228 52', 2.2),
-          ...piece(box(42, 48, 236, 186, 8), GOLD, 3.2),
-          ...shade(box(42, 48, 236, 186, 8), hatch(160, 226, 230, 12, { gap: 4.6, belly: 0.9, seed: 5 }) + hatch(270, 140, 14, 176, { gap: 6, belly: 0.9, seed: 9 })),
-          ...line(box(52, 57, 216, 168, 5), 1.8),
-          ...piece(GLASS, BUTTER, 3),
-          ...inside(GLASS, [
-            { d: rays(160, 150, 0, 170, 24, { turn: 2 }), fill: '#ffd38c' },
-            ...FAMILY.slice(0, 4).flatMap(person),
-            ...FAMILY.slice(4).flatMap(person),
-            ...dog,
-            // somebody held the camera, and a thumb has come along
-            ...piece('M62 188C82 184 98 194 100 212C100 220 96 226 90 230L50 232Z', '#e8b48c', 2.6),
-            ...line(arc(84, 206, 9, 190, 330), 1.8),
-          ]),
-          ...line(GLASS, 3),
-        ], 160, 20, -3.4),
+        marks: turned(
+          [
+            ...line('M160 20L92 52M160 20L228 52', 2.2),
+            ...piece(box(42, 48, 236, 186, 8), GOLD, 3.2),
+            ...shade(
+              box(42, 48, 236, 186, 8),
+              hatch(160, 226, 230, 12, { gap: 4.6, belly: 0.9, seed: 5 }) +
+                hatch(270, 140, 14, 176, { gap: 6, belly: 0.9, seed: 9 }),
+            ),
+            ...line(box(52, 57, 216, 168, 5), 1.8),
+            ...piece(GLASS, BUTTER, 3),
+            ...inside(GLASS, [
+              { d: rays(160, 150, 0, 170, 24, { turn: 2 }), fill: '#ffd38c' },
+              ...FAMILY.slice(0, 4).flatMap(person),
+              ...FAMILY.slice(4).flatMap(person),
+              ...dog,
+              // somebody held the camera, and a thumb has come along
+              ...piece('M62 188C82 184 98 194 100 212C100 220 96 226 90 230L50 232Z', '#e8b48c', 2.6),
+              ...line(arc(84, 206, 9, 190, 330), 1.8),
+            ]),
+            ...line(GLASS, 3),
+          ],
+          160,
+          20,
+          -3.4,
+        ),
       },
       {
         life: 'twinkle',
-        marks: [
-          ...piece(star(262, 58, 31, 13, 8, 2), CREAM, 2.6),
-          { d: star(262, 58, 15, 6, 8, 1), fill: GOLD },
-        ],
+        marks: [...piece(star(262, 58, 31, 13, 8, 2), CREAM, 2.6), { d: star(262, 58, 15, 6, 8, 1), fill: GOLD }],
       },
+      { marks: [{ d: worn(4, 4, 312, 262, 90, 71), fill: CREAM, opacity: 0.6 }] },
     ],
-    front: [{ d: worn(4, 4, 312, 262, 90, 71), fill: CREAM, opacity: 0.6 }],
   };
 }

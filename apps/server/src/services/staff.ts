@@ -11,7 +11,7 @@ import { refuse } from '../http/errors.ts';
 import type { Guard } from '../http/route.ts';
 import { checkOtp, cleanCode, newCode, newOtpSecret, otpUri } from '../lib/codes.ts';
 import { newId } from '../lib/ids.ts';
-import { passwordProblem } from '../lib/passwords.ts';
+import { Passwords, passwordProblem } from '../lib/passwords.ts';
 import { normalEmail } from './accounts.ts';
 import type { StaffParts, StaffSession } from './staff-door.ts';
 import { forbidden, passwordOf, recoveryHash, StaffDoor } from './staff-door.ts';
@@ -47,10 +47,17 @@ export class Staff {
   private readonly door: StaffDoor;
   /** `access: services.staff.guard` stands in front of every route of the console. ADMIN_ACCESS says who may pass. */
   readonly guard: Guard<StaffSession>;
+  /**
+   * A queue of its own with one place. The log-in of the console asks for no work challenge, so in the queue of the
+   * families a crowd of strangers in front of this door would keep all of them out.
+   */
+  readonly passwords: Passwords;
 
-  constructor(parts: StaffParts) {
-    this.p = parts;
-    this.door = new StaffDoor(parts);
+  constructor(parts: Omit<StaffParts, 'passwords'>) {
+    const { keys, scrypt } = parts.base.config;
+    this.passwords = new Passwords(keys.peppers, scrypt, 1);
+    this.p = { ...parts, passwords: this.passwords };
+    this.door = new StaffDoor(this.p);
     this.guard = this.door.guard;
   }
 

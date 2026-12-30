@@ -1,47 +1,31 @@
-import type { AgeBand, AvatarLook } from '@game/core';
+import type { AgeBand } from '@game/core';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
-import { Button, Card, Drawn, keeperDrawing, READING_WIDTH, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Drawn,
+  FIGURES,
+  keeperDrawing,
+  READING_WIDTH,
+  SPACE,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { readAloudFor } from './keeper.ts';
 import { Talk } from './Talk.tsx';
 
-interface Player {
-  band: AgeBand;
-  /** Points. They grow like the marks on a door frame, so nobody has to read the ages. */
-  tall: number;
-  colour: string;
-  look: AvatarLook;
-}
-/** Four of the many who may play. Nobody has to look like them, the keeper is made in the next beat. */
-const PLAYERS: readonly Player[] = [
-  {
-    band: 'little',
-    tall: 56,
-    colour: '#ffc93d',
-    look: { body: 'small', skin: 's6', hair: 'puffs', hairColor: 'black', aid: 'none', color: '#f58fb0' },
-  },
-  {
-    band: 'kid',
-    tall: 68,
-    colour: '#62b54d',
-    look: { body: 'medium', skin: 's1', hair: 'curly', hairColor: 'ginger', aid: 'glasses', color: '#3f86d8' },
-  },
-  {
-    band: 'tween',
-    tall: 80,
-    colour: '#3f86d8',
-    look: { body: 'medium', skin: 's4', hair: 'long', hairColor: 'black', aid: 'none', color: '#27aca0' },
-  },
-  {
-    band: 'adult',
-    tall: 92,
-    colour: '#9168d0',
-    look: { body: 'tall', skin: 's2', hair: 'waves', hairColor: 'grey', aid: 'none', color: '#f2784b' },
-  },
+/** Points. They grow like the marks on a door frame, so nobody has to read the ages. */
+const PLAYERS: ReadonlyArray<{ band: AgeBand; tall: number }> = [
+  { band: 'little', tall: 56 },
+  { band: 'kid', tall: 68 },
+  { band: 'tween', tall: 80 },
+  { band: 'adult', tall: 92 },
 ];
 const TALLEST = 92;
 const COLUMNS = 2;
@@ -76,7 +60,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
       footer={
         <>
           <View style={styles.players}>
-            {PLAYERS.map(({ band, tall, colour, look }, i) => (
+            {PLAYERS.map(({ band, tall }, i) => (
               <Animated.View
                 key={band}
                 entering={
@@ -91,7 +75,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
               >
                 <Card
                   look="felt"
-                  colour={colour}
+                  colour={FIGURES[band].colour}
                   label={t(`common.ageBand.${band}`)}
                   selected={chosen === band}
                   onPress={() => choose(band)}
@@ -99,7 +83,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
                   testID={`age-${band}`}
                 >
                   <View style={[styles.stands, { height: TALLEST * scale }]}>
-                    <Drawn drawing={keeperDrawing(look)} size={tall * scale} />
+                    <Drawn drawing={keeperDrawing(FIGURES[band].look)} size={tall * scale} />
                   </View>
                   <Words kind="button" align="center" lines={2} style={styles.age}>
                     {t(`common.ageBand.${band}`)}

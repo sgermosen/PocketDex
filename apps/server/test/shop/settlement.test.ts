@@ -417,6 +417,24 @@ describe('a purchase in Google Play whose phone never comes back', () => {
     expect(await sea.services.settlement.repair()).toContain(' 0 of 0 reported to the store');
   });
 
+  it('is not taken for finished while Google Play is switched off', async () => {
+    const { id, purchaseToken } = await paidInTheStore(outfit(sea));
+    google.answer = deaf;
+    await bought(purchaseToken);
+    await sea.settled();
+
+    google.answer = (call) => google.play(call);
+    const stores = sea.services.stores as Map<string, StoreVerifier>;
+    const play = stores.get('google')!;
+    stores.delete('google');
+    sea.clock.advance(3 * MINUTE);
+    expect(await sea.services.settlement.repair()).toContain(' 0 of 1 reported to the store');
+    expect((await billOf(id)).finished_at).toBeNull();
+    stores.set('google', play);
+    expect(await sea.services.settlement.repair()).toContain(' 1 of 1 reported to the store');
+    expect(google.isConsumed(purchaseToken)).toBe(true);
+  });
+
   it('is delivered and finished once when the phone comes back in the same moment', async () => {
     const offer = pack(sea);
     const { parent, body, id, purchaseToken } = await paidInTheStore(offer);

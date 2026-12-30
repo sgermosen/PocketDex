@@ -109,6 +109,9 @@ Is each protection proven? In a copy of the server 63 of them were taken away on
 - **Two circles in the database:** a log-out against a change of the same person waited for each other for a second (PostgreSQL stopped one, `tx` tried it again). `FOR NO KEY UPDATE` instead of `FOR UPDATE` in `staff.ts` and `staff-door.ts`: a line in the log only needs the id of a person, and no change here touches it. The locks still
   keep changes apart. T-222 wanted the same for these rows
 - **`POST otp/confirm` takes `password`** (decision above): the guesses count together with those of `POST password`, so nobody gets six more. The password comes first: without it nobody hears whether the code was right
+- **A crowd in front of the console could keep all families from logging in.** `POST /admin/api/login` is the only public route that checks a password without a work challenge, and all passwords waited in one queue with two places. The console now has a queue of its own with one place
+  (`staff.passwords`). `ADMIN_NETWORKS` is still the first door
+- **A known address answered later than an unknown one,** by 0.1 to 0.2 ms (600 tries each, PostgreSQL): the line `login.failed` was written behind the answer, but begun before it. Now it begins when the answer has left, and both take the same time
 - **One-time passwords are twenty letters of `newCode()`** in groups of five, 96 bits as before. Whoever types them needs no dashes and no capital letters: that is only true as long as the one-time password waits for an own one (`passwordOf`)
 
 What to know when you attack: with a **stolen password** somebody can try 20 codes in an hour from many networks, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log.

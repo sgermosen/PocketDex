@@ -218,7 +218,7 @@ describe('somebody who has just lost the role', () => {
     office(async (world) => {
       const [ada, ben] = [await colleague(world, 'owner'), await colleague(world, 'owner')];
       const mia = await colleague(world, 'viewer');
-      const { passwords } = world.services;
+      const { passwords } = world.services.staff;
       const hash = passwords.hash.bind(passwords);
       for (const action of [
         () => invite(ada, 'evil@example.com', 'owner'),

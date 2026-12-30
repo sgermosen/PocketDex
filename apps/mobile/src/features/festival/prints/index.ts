@@ -1,7 +1,9 @@
 /** One print for each festival. Who draws a new one: docs/guides/ADD_A_FESTIVAL.md. */
 import type { EventId } from '@game/core';
 import { colorDay } from './color-day.ts';
+import { firstDayBrave } from './first-day-brave.ts';
 import { homeLights } from './home-lights.ts';
+import { icePopParade } from './ice-pop-parade.ts';
 import { lanternFriends } from './lantern-friends.ts';
 import { longLight } from './long-light.ts';
 import { moonJourney } from './moon-journey.ts';
@@ -17,6 +19,8 @@ const PRESSES: Readonly<Record<EventId, () => Print>> = {
   'together-days': togetherDays,
   'long-light': longLight,
   'moon-journey': moonJourney,
+  'ice-pop-parade': icePopParade,
+  'first-day-brave': firstDayBrave,
 };
 
 const printed = new Map<EventId, Print>();

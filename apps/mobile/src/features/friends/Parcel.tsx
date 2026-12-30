@@ -29,6 +29,8 @@ export interface ParcelProps {
   /** A hand shows how it is done. */
   hint: boolean;
   onShake(): void;
+  /** What comes out of it. The tag stays in front, so that everybody still sees from whom it is. */
+  children?: React.ReactNode;
 }
 
 /** Turns of direction that make one shake. */
@@ -38,7 +40,7 @@ const FOLLOWS = 0.72;
 const FURTHEST = 84;
 
 /** A parcel with a tag on it. A finger pulls it to and fro, a touch gives it a push. */
-export function Parcel({ from, state, size, label, hint, onShake }: ParcelProps) {
+export function Parcel({ from, state, size, label, hint, onShake, children }: ParcelProps) {
   const { calm } = useTheme();
   const x = useSharedValue(0);
   const hand = useSharedValue<Shake>(STILL);
@@ -104,6 +106,7 @@ export function Parcel({ from, state, size, label, hint, onShake }: ParcelProps)
           <Paper colour={(from ?? DEFAULT_AVATAR).color} state={state} size={size} />
         </Animated.View>
       </GestureDetector>
+      {children}
       {from ? <Label avatar={from} size={size} swing={x} /> : null}
       {hint ? <CoachMark gesture={{ kind: 'rub', width: size * 0.6 }} at={{ x: size / 2, y: size * 0.62 }} /> : null}
     </View>
@@ -172,18 +175,9 @@ function Paper({ colour, state, size }: { colour: string; state: Opening; size: 
           ],
     };
   });
-  const side = (way: -1 | 1) => {
-    'worklet';
-    const t = fallen.value;
-    return {
-      opacity: interpolate(t, [0, 0.4, 1], [1, 1, 0]),
-      transform: calm
-        ? [{ translateX: 0 }, { translateY: 0 }, { rotate: '0deg' }]
-        : [{ translateX: way * size * 0.42 * t }, { translateY: size * 0.16 * t }, { rotate: `${way * 74 * t}deg` }],
-    };
-  };
-  const left = useAnimatedStyle(() => side(-1));
-  const right = useAnimatedStyle(() => side(1));
+  const distance = calm ? 0 : size;
+  const left = useAnimatedStyle(() => fallAside(-1, fallen.value, distance));
+  const right = useAnimatedStyle(() => fallAside(1, fallen.value, distance));
   const inside = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, fallen.value * 2.4) }));
   const shade = useAnimatedStyle(() => ({ opacity: 1 - fallen.value }));
 
@@ -204,6 +198,22 @@ function Paper({ colour, state, size }: { colour: string; state: Opening; size: 
       {piece(art.bow, bow)}
     </Animated.View>
   );
+}
+
+/**
+ * One half of the paper on its way. The shared value has to be read in the style itself: one that is hidden in a helper
+ * is not watched, and the paper would hang in the air.
+ */
+function fallAside(way: -1 | 1, t: number, distance: number) {
+  'worklet';
+  return {
+    opacity: interpolate(t, [0, 0.4, 1], [1, 1, 0]),
+    transform: [
+      { translateX: way * distance * 0.42 * t },
+      { translateY: distance * 0.16 * t },
+      { rotate: `${distance ? way * 74 * t : 0}deg` },
+    ],
+  };
 }
 
 /** Whose face is on it says from whom it is. It hangs on a thread and stays when the paper has gone. */

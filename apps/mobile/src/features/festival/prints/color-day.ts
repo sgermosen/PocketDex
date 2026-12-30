@@ -25,7 +25,16 @@ const FINGERS: readonly (readonly [Point, Point, number, string])[] = [
   [[178, 144], [192, 66], 28, GREEN],
   [[194, 160], [224, 98], 24, AQUA],
 ];
-const PALM = blob([[128, 146], [160, 132], [196, 146], [204, 184], [188, 222], [160, 232], [132, 222], [120, 190]]);
+const PALM = blob([
+  [128, 146],
+  [160, 132],
+  [196, 146],
+  [204, 184],
+  [188, 222],
+  [160, 232],
+  [132, 222],
+  [120, 190],
+]);
 
 /** Paint that has landed: a blob with arms, and drops around it. */
 function splash(x: number, y: number, r: number, seed: number): string {
@@ -42,7 +51,11 @@ function splash(x: number, y: number, r: number, seed: number): string {
   const drops = Array.from({ length: 6 }, (_, i) => {
     const angle = i * 1.05 + random();
     const far = r * (1.45 + random() * 0.5);
-    return dot(x + Math.cos(angle) * far, y + Math.sin(angle) * far, Math.round(r * (0.09 + random() * 0.12) * 10) / 10);
+    return dot(
+      x + Math.cos(angle) * far,
+      y + Math.sin(angle) * far,
+      Math.round(r * (0.09 + random() * 0.12) * 10) / 10,
+    );
   });
   return around + drops.join('');
 }
@@ -57,15 +70,23 @@ export function colorDay(): Print {
       const [mx, my] = share(k);
       const a = ((turn + 90) * Math.PI) / 180;
       const half = thick * 0.3;
-      return straight([mx - Math.cos(a) * half, my - Math.sin(a) * half], [mx + Math.cos(a) * half, my + Math.sin(a) * half]);
+      return straight(
+        [mx - Math.cos(a) * half, my - Math.sin(a) * half],
+        [mx + Math.cos(a) * half, my + Math.sin(a) * half],
+      );
     };
     return [
-      { d: [4, 7.4, 10.8].map((r) => arc(tx, ty, r, turn - 128, turn + 128)).join(''), stroke: CREAM, width: 1.5, opacity: 0.9 },
+      {
+        d: [4, 7.4, 10.8].map((r) => arc(tx, ty, r, turn - 128, turn + 128)).join(''),
+        stroke: CREAM,
+        width: 1.5,
+        opacity: 0.9,
+      },
       { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
     ];
   };
   const splashes: Drawing[] = [
-    [...flat(splash(52, 60, 24, 5), PINK), ...line(splash(52, 60, 24, 5), 2.4)],
+    [...flat(splash(40, 136, 20, 5), PINK), ...line(splash(40, 136, 20, 5), 2.4)],
     [...flat(splash(270, 164, 24, 8), ORANGE), ...line(splash(270, 164, 24, 8), 2.4)],
     [...flat(splash(48, 222, 21, 13), GREEN), ...line(splash(48, 222, 21, 13), 2.4)],
     [...flat(splash(262, 234, 16, 21), VIOLET), ...line(splash(262, 234, 16, 21), 2.4)],
@@ -74,25 +95,35 @@ export function colorDay(): Print {
   return {
     bend: 'hop',
     inks: { key: INK, second: PINK, third: ORANGE },
-    still: [
-      { d: SKY, fill: DAY },
-      ...inside(SKY, [
-        { d: rays(160, 150, 0, 330, 26, { turn: 3 }), fill: LIGHT_DAY },
-        { d: half, fill: NIGHT },
-        { d: ridges(160, 150, 104, 240, { rows: 6, per: 30, long: 15, seed: 12 }), fill: CREAM, opacity: 0.32 },
-        // the sun of the day looks out on the left, the moon of the night on the right
-        ...piece(star(22, 22, 58, 40, 12, 3), LEMON, 2.6),
-        ...piece(oval(22, 22, 34), '#ffe88a', 2.6),
-        ...piece('M282 18C262 22 250 42 258 60C266 78 288 84 304 72C286 72 274 60 274 44C274 34 277 25 282 18Z', '#ffe88a', 2.6),
-        ...[[222, 30, 6], [300, 108, 5], [236, 200, 4.6], [196, 20, 3.6], [304, 204, 4]].flatMap(([x, y, r]) => [
-          { d: star(x!, y!, r!, r! * 0.45, 4, 1), fill: CREAM },
-        ]),
-      ]),
-      ...splashes[0]!,
-      ...splashes[3]!,
-      { d: worn(4, 4, 312, 262, 90, 53), fill: CREAM, opacity: 0.5 },
-    ],
-    parts: [
+    layers: [
+      {
+        marks: [
+          { d: SKY, fill: DAY },
+          ...inside(SKY, [
+            { d: rays(160, 150, 0, 330, 26, { turn: 3 }), fill: LIGHT_DAY },
+            { d: half, fill: NIGHT },
+            { d: ridges(160, 150, 104, 240, { rows: 6, per: 30, long: 15, seed: 12 }), fill: CREAM, opacity: 0.32 },
+            // the sun of the day looks out on the left, the moon of the night on the right
+            ...piece(star(22, 22, 58, 40, 12, 3), LEMON, 2.6),
+            ...piece(oval(22, 22, 34), '#ffe88a', 2.6),
+            ...piece(
+              'M282 18C262 22 250 42 258 60C266 78 288 84 304 72C286 72 274 60 274 44C274 34 277 25 282 18Z',
+              '#ffe88a',
+              2.6,
+            ),
+            ...[
+              [222, 30, 6],
+              [300, 108, 5],
+              [236, 200, 4.6],
+              [196, 20, 3.6],
+              [304, 204, 4],
+            ].flatMap(([x, y, r]) => [{ d: star(x!, y!, r!, r! * 0.45, 4, 1), fill: CREAM }]),
+          ]),
+          ...splashes[0]!,
+          ...splashes[3]!,
+          { d: worn(4, 4, 312, 262, 90, 53), fill: CREAM, opacity: 0.5 },
+        ],
+      },
       { life: 'twinkle', after: 0.1, marks: splashes[1]! },
       { life: 'twinkle', after: 0.6, marks: splashes[2]! },
       {
@@ -106,9 +137,19 @@ export function colorDay(): Print {
           { d: PALM, fill: CREAM, stroke: CREAM, width: 9 },
           ...FINGERS.map(([from, to, thick, colour]) => ({ d: straight(from, to), stroke: colour, width: thick })),
           { d: PALM, fill: VIOLET },
-          { d: hatch(190, 196, 50, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }), fill: INK, opacity: 0.55, clip: PALM },
+          {
+            d: hatch(190, 196, 50, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
+            fill: INK,
+            opacity: 0.55,
+            clip: PALM,
+          },
           ...FINGERS.flatMap(skin),
-          { d: 'M126 176C140 160 172 154 198 162M124 196C144 180 164 184 172 224M140 158C136 176 138 200 150 222', stroke: CREAM, width: 2, opacity: 0.95 },
+          {
+            d: 'M126 176C140 160 172 154 198 162M124 196C144 180 164 184 172 224M140 158C136 176 138 200 150 222',
+            stroke: CREAM,
+            width: 2,
+            opacity: 0.95,
+          },
           { d: worn(118, 60, 100, 170, 46, 9), fill: CREAM, opacity: 0.9 },
         ],
       },

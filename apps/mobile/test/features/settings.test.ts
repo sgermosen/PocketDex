@@ -11,6 +11,7 @@ import {
   SCENE_COUNT,
   sceneOf,
   titleIn,
+  unbroken,
   withName,
 } from '../../src/features/settings/settings.ts';
 import { LEGAL } from '../../src/generated/legal.ts';
@@ -115,6 +116,14 @@ describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (
     expect(titles).toHaveLength(7);
     expect(new Set(titles).size).toBe(7);
     for (const title of titles) expect(title).toMatch(/^[^{}[\]]{8,45}$/);
+  });
+
+  it('never tear "grown-ups" apart on a ribbon', () => {
+    for (const { blocks } of Object.values(texts)) {
+      const title = titleIn(blocks);
+      expect(unbroken(title)).not.toMatch(/-/);
+      expect(unbroken(title)).toHaveLength(title.length);
+    }
   });
 
   it('put the name into the title of the consent, which only shows its boxes', () => {

@@ -21,13 +21,15 @@ async function openPairing(game: Game, params?: { kid?: string; add?: true }): P
   }, params);
   await game.at('pairPhone');
 }
+/** `code`: the camera of the phone has read it, before anybody has opened the game. */
 async function openJoining(game: Game, code?: string): Promise<void> {
   await inRealTime(game);
-  await game.do((g, word) => {
+  await game.do((g, url) => {
     g.grownUp('yes');
     g.permit('camera', 'granted');
-    g.nav.push('joinFamily', word ? { code: word } : undefined);
-  }, code);
+    if (url) g.link(url);
+    else g.nav.push('joinFamily');
+  }, code && link(code));
   await game.at('joinFamily');
 }
 /** As two people do it: one reads the letters aloud. */
@@ -235,7 +237,7 @@ test('somebody types the code, and the game of this phone comes along', async ({
     g.run({ type: 'profile.update', patch: { avatar } });
     g.stores.device.getState().change({ readAloud: false });
   }, curls);
-  const [uid] = await makeFriends(kid, ['plumpo']);
+  await makeFriends(kid, ['plumpo']);
   const { nickname: before } = (await kid.state()).player.profile;
   await openJoining(kid);
   await kid.do((g) => g.permit('camera', 'denied'));
@@ -253,7 +255,7 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await isSeen(kid, 'What was found here comes along.');
   await kid.picture('check-guest', { also: ['small', 'tablet'] });
   await touch(kid, 'pairing-yes');
-  await isSeen(kid, 'This code does not fit.');
+  await isSeen(kid, 'This code does not fit');
   await kid.picture('wrong', { also: ['small'] });
   await touch(kid, 'pairing-other');
   await field.fill(`${code.slice(0, 4)} ${code.slice(4)}`.toLowerCase());
@@ -262,6 +264,8 @@ test('somebody types the code, and the game of this phone comes along', async ({
   // two pictures of the same child
   await isSeen(kid, 'Who do you want to be?');
   await kid.picture('faces', { also: ['small', 'tablet'] });
+  // this phone sits at the table already: there is no way back, only a choice
+  await kid.do((g) => g.nav.back());
   await touch(kid, 'pairing-mine');
   await isSeen(kid, `Hello, ${before}!`);
   await kid.tap('Let’s go!');
@@ -269,7 +273,7 @@ test('somebody types the code, and the game of this phone comes along', async ({
   const { player, session, device } = await kid.state();
   expect(session).toMatchObject({ role: 'kid', playerId: id });
   expect(player).toMatchObject({ guest: false, profile: { nickname: before, avatar: curls } });
-  expect(player.creatures[uid!]).toMatchObject({ speciesId: 'plumpo' });
+  expect(Object.values(player.creatures)).toEqual([expect.objectContaining({ speciesId: 'plumpo' })]);
   expect(player.flags[ONBOARDED_FLAG]).toBeTruthy();
   // whoever is four to six years old hears everything
   expect(device.settings.readAloud).toBe(true);
@@ -291,7 +295,7 @@ test('a second grown-up needs another code, and an address of their own', async 
   const code = await readAloud(mum);
   await mum.picture('code-grown-up', { also: ['small'] });
 
-  // a link that the camera of the phone has read. On the way of a child this code does not fit
+  // on the way of a child this code does not fit
   const dad = await anotherPhone();
   await openJoining(dad, code);
   await touch(dad, 'pairing-join-child');
@@ -354,6 +358,8 @@ test('when an answer gets lost, no child is added twice', async ({ game }) => {
     if (route.request().method() !== 'POST' || lost > 0) return route.continue();
     lost += 1;
     await route.fetch();
+    // whoever went away now would never hear what became of it
+    await game.do((g) => g.nav.back());
     await route.abort('connectionreset');
   });
   await openPairing(game, { add: true });

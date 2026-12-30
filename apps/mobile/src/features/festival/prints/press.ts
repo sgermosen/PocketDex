@@ -38,7 +38,12 @@ export function rays(
   for (let i = 0; i < count; i++) {
     const from = turn + i * step;
     const to = from + step * share;
-    const [a, b, c, e] = [at(cx, cy, inner, from), at(cx, cy, outer, from), at(cx, cy, outer, to), at(cx, cy, inner, to)];
+    const [a, b, c, e] = [
+      at(cx, cy, inner, from),
+      at(cx, cy, outer, from),
+      at(cx, cy, outer, to),
+      at(cx, cy, inner, to),
+    ];
     d += `M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}Z`;
   }
   return d;
@@ -51,7 +56,8 @@ export function rings(cx: number, cy: number, inner: number, outer: number, coun
 }
 
 /** One cut of the gouge: a sliver from here to there. */
-const sliver = (x: number, y: number, x2: number, y2: number, belly: number): string => leaf(n(x), n(y), n(x2), n(y2), belly);
+const sliver = (x: number, y: number, x2: number, y2: number, belly: number): string =>
+  leaf(n(x), n(y), n(x2), n(y2), belly);
 
 /** What the gouge leaves around a shape: short ridges that point away from it. */
 export function ridges(
@@ -59,7 +65,14 @@ export function ridges(
   cy: number,
   from: number,
   to: number,
-  { rows = 4, per = 30, long = 12, belly = 1, seed = 7, squeeze = 1 }: Partial<Record<'rows' | 'per' | 'long' | 'belly' | 'seed' | 'squeeze', number>> = {},
+  {
+    rows = 4,
+    per = 30,
+    long = 12,
+    belly = 1,
+    seed = 7,
+    squeeze = 1,
+  }: Partial<Record<'rows' | 'per' | 'long' | 'belly' | 'seed' | 'squeeze', number>> = {},
 ): string {
   const random = seeded(seed);
   let d = '';
@@ -84,7 +97,13 @@ export function hatch(
   y: number,
   w: number,
   h: number,
-  { gap = 5, turn = 0, belly = 1, seed = 3, long = 1 }: Partial<Record<'gap' | 'turn' | 'belly' | 'seed' | 'long', number>> = {},
+  {
+    gap = 5,
+    turn = 0,
+    belly = 1,
+    seed = 3,
+    long = 1,
+  }: Partial<Record<'gap' | 'turn' | 'belly' | 'seed' | 'long', number>> = {},
 ): string {
   const random = seeded(seed);
   const a = (turn * Math.PI) / 180;
@@ -185,7 +204,13 @@ export function press(ink: string) {
     x: number,
     y: number,
     w: number,
-    { cheeks, open = false, asleep = false, wobbly = false, look = 0 }: { cheeks?: string; open?: boolean; asleep?: boolean; wobbly?: boolean; look?: number } = {},
+    {
+      cheeks,
+      open = false,
+      asleep = false,
+      wobbly = false,
+      look = 0,
+    }: { cheeks?: string; open?: boolean; asleep?: boolean; wobbly?: boolean; look?: number } = {},
   ): Drawing => {
     const eye = w * 0.24;
     const shift = look * w * 0.5;
@@ -209,7 +234,12 @@ export function press(ink: string) {
             { d: oval(x + w + shift, y, eye, eye * 1.25), fill: ink },
           ]),
       ...(open && !wobbly
-        ? [{ d: `M${n(x - w * 0.62 + shift)} ${n(y + w * 0.5)}h${n(w * 1.24)}c0 ${n(w * 0.95)} ${n(-w * 1.24)} ${n(w * 0.95)} ${n(-w * 1.24)} 0Z`, fill: ink }]
+        ? [
+            {
+              d: `M${n(x - w * 0.62 + shift)} ${n(y + w * 0.5)}h${n(w * 1.24)}c0 ${n(w * 0.95)} ${n(-w * 1.24)} ${n(w * 0.95)} ${n(-w * 1.24)} 0Z`,
+              fill: ink,
+            },
+          ]
         : [{ d: mouth, stroke: ink, width: Math.max(1.4, w * 0.22) }]),
     ];
   };

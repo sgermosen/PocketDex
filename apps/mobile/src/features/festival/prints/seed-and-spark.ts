@@ -36,52 +36,82 @@ export function seedAndSpark(): Print {
   return {
     bend: 'rise',
     inks: { key: INK, second: LEAF, third: RED },
-    still: [
-      { d: SKY, fill: GREEN },
-      ...inside(SKY, [
-        { d: rays(...MIDDLE, 0, 330, 20, { turn: 9 }), fill: MINT },
-        { d: ridges(...MIDDLE, 108, 240, { rows: 6, per: 32, long: 15, seed: 33 }), fill: LEMON, opacity: 0.6 },
-        { d: screen(...MIDDLE, 20, 100, 8.4, 3), fill: LEMON },
-        // the table on which things are mended
-        ...piece('M-10 238H330V280H-10Z', WOOD),
-        { d: hatch(160, 256, 330, 22, { gap: 6, belly: 0.9, seed: 12 }), fill: INK, opacity: 0.8, clip: 'M-10 238H330V280H-10Z' },
-      ]),
-      // the screwdriver and what is left over
-      ...limb(straight([26, 252], [66, 214]), '#cfd8ea', 5),
-      ...limb(straight([60, 220], [88, 193]), RED, 14, 2.8),
-      ...line(straight([66, 206], [80, 220]), 2),
-      ...piece(oval(240, 250, 8, 5.4), '#cfd8ea', 2.2),
-      ...line(straight([236, 252], [244, 248]), 2),
-      ...piece(oval(264, 256, 6.6, 4.6), GOLD, 2.2),
-      // the cup, its handle, and the seams of gold
-      ...limb(arc(216, 200, 22, -92, 88), CREAM, 9, 2.8),
-      ...piece(CUP, CREAM, 3),
-      ...shade(CUP, hatch(206, 208, 34, 80, { gap: 5.6, belly: 1.1, seed: 4 })),
-      ...inside(CUP, [
-        { d: box(90, 184, 130, 7), fill: '#6fa8dc' },
-        { d: hatch(156, 187.4, 116, 0.5, { gap: 5, belly: 1.2, seed: 1 }), fill: CREAM },
-        ...line('M128 168L138 190L126 204L142 222L136 248M138 190L166 200L188 188L216 196M166 200L172 226L162 248', 6.4),
-        { d: 'M128 168L138 190L126 204L142 222L136 248M138 190L166 200L188 188L216 196M166 200L172 226L162 248', stroke: GOLD, width: 3.6 },
-      ]),
-      ...line(CUP, 3),
-      ...piece(oval(156, 170, 58, 11), SOIL, 3),
-      ...line('M116 168C122 164 130 164 136 168M170 172C176 168 186 168 192 171', 2),
-      // the can that comes from the right
-      ...limb('M262 86C238 92 226 104 214 122', RED, 8),
-      ...piece('M206 116L226 126L216 138L198 128Z', RED, 2.8),
-      ...limb('M302 44C322 60 318 96 296 106', RED, 6),
-      ...piece('M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z', RED, 3),
-      ...shade('M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z', hatch(304, 80, 28, 70, { gap: 5.4, turn: -20, belly: 1, seed: 7 })),
-      ...line('M262 74L317 52', 2.2),
-      { d: worn(4, 4, 312, 262, 90, 61), fill: CREAM, opacity: 0.6 },
-    ],
-    parts: [
+    layers: [
+      {
+        marks: [
+          { d: SKY, fill: GREEN },
+          ...inside(SKY, [
+            { d: rays(...MIDDLE, 0, 330, 20, { turn: 9 }), fill: MINT },
+            { d: ridges(...MIDDLE, 108, 240, { rows: 6, per: 32, long: 15, seed: 33 }), fill: LEMON, opacity: 0.6 },
+            { d: screen(...MIDDLE, 20, 100, 8.4, 3), fill: LEMON },
+            // the table on which things are mended
+            ...piece('M-10 238H330V280H-10Z', WOOD),
+            {
+              d: hatch(160, 256, 330, 22, { gap: 6, belly: 0.9, seed: 12 }),
+              fill: INK,
+              opacity: 0.8,
+              clip: 'M-10 238H330V280H-10Z',
+            },
+          ]),
+          // the screwdriver and what is left over
+          ...limb(straight([26, 252], [66, 214]), '#cfd8ea', 5),
+          ...limb(straight([60, 220], [88, 193]), RED, 14, 2.8),
+          ...line(straight([66, 206], [80, 220]), 2),
+          ...piece(oval(240, 250, 8, 5.4), '#cfd8ea', 2.2),
+          ...line(straight([236, 252], [244, 248]), 2),
+          ...piece(oval(264, 256, 6.6, 4.6), GOLD, 2.2),
+          // the cup, its handle, and the seams of gold
+          ...limb(arc(216, 200, 22, -92, 88), CREAM, 9, 2.8),
+          ...piece(CUP, CREAM, 3),
+          ...shade(CUP, hatch(206, 208, 34, 80, { gap: 5.6, belly: 1.1, seed: 4 })),
+          ...inside(CUP, [
+            { d: box(90, 184, 130, 7), fill: '#6fa8dc' },
+            { d: hatch(156, 187.4, 116, 0.5, { gap: 5, belly: 1.2, seed: 1 }), fill: CREAM },
+            ...line(
+              'M128 168L138 190L126 204L142 222L136 248M138 190L166 200L188 188L216 196M166 200L172 226L162 248',
+              6.4,
+            ),
+            {
+              d: 'M128 168L138 190L126 204L142 222L136 248M138 190L166 200L188 188L216 196M166 200L172 226L162 248',
+              stroke: GOLD,
+              width: 3.6,
+            },
+          ]),
+          ...line(CUP, 3),
+          ...piece(oval(156, 170, 58, 11), SOIL, 3),
+          ...line('M116 168C122 164 130 164 136 168M170 172C176 168 186 168 192 171', 2),
+          // the can that comes from the right
+          ...limb('M262 86C238 92 226 104 214 122', RED, 8),
+          ...piece('M206 116L226 126L216 138L198 128Z', RED, 2.8),
+          ...limb('M302 44C322 60 318 96 296 106', RED, 6),
+          ...piece(
+            'M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z',
+            RED,
+            3,
+          ),
+          ...shade(
+            'M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z',
+            hatch(304, 80, 28, 70, { gap: 5.4, turn: -20, belly: 1, seed: 7 }),
+          ),
+          ...line('M262 74L317 52', 2.2),
+          { d: worn(4, 4, 312, 262, 90, 61), fill: CREAM, opacity: 0.6 },
+        ],
+      },
       { life: 'fall', after: 0, marks: [...drop(202, 146, 5), ...drop(190, 132, 4)] },
       {
         life: 'sway',
         about: [156, 172],
         marks: [
-          ...limb(curve([[158, 172], [153, 140], [158, 108], [156, 84]]), LEAF, 7),
+          ...limb(
+            curve([
+              [158, 172],
+              [153, 140],
+              [158, 108],
+              [156, 84],
+            ]),
+            LEAF,
+            7,
+          ),
           ...piece(LEFT_LEAF, LEAF, 3),
           ...shade(LEFT_LEAF, hatch(120, 100, 80, 34, { gap: 6, turn: 28, belly: 1.2, seed: 3 }), DEEP),
           ...line('M154 106C132 98 106 84 88 72', 2.2),
