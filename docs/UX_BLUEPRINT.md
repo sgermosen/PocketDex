@@ -121,7 +121,7 @@ and half a ribbon are still there.
   A guest sees the table with empty chairs and an envelope for the grown-up. On the phone of a child one quiet line says what its grown-ups can see. The teacup beside the name of the family leads to `parents`.
 - `gifts`: a sheet. A paper parcel that waits must be shaken twice, or touched twice, and only then says what is in it. When none is left: choose somebody, one of twelve picture messages, perhaps a treat out of
   the own bag. One parcel a day for each person, and that is said before anything is packed.
-- `trades`: one table on two phones, two hands with a creature each, the own one below, both creatures equally large. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
+- `trades`: one table on two phones, two hands with a creature each, the own one below, both creatures equally large. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign. A grown-up who trades with a child of the own family finds the question right there.
   One big step, and beside it *Not this time*: as large, always there, without a reason. A nod asks once more and tells the whole truth: the name stays behind, and the page in the album stays here.
 - `friends`: the own card with a code of eight characters that another phone can look at, picture of who asks, waiting for the grown-ups (a small teacup at the face). No search, no list of strangers. A grown-up sees the
   friends of every child here and can end each of them.

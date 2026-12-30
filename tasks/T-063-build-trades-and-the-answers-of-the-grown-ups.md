@@ -78,17 +78,17 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-2026-12-30, 05:55 UTC (lane "friends", after T-062).
+2026-12-30, 06:10 UTC (lane "friends", after T-062).
 
-**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (23 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
+**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (24 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
 core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081).
-**Looked at** twice, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions. `befriendOnServer`
-(`e2e/support/family.ts`) works: somebody whom the server knows as well can be chosen on both phones.
+**Looked at** twice, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions.
+**Played on two real phones** against the first server of T-081 (05:57 to 06:05): two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has begun and the grown-up of a child say no; what has gone to sleep is one quiet line.
 
-**Missing:** the real play. `e2e/trades.spec.ts` is written: its four tests with two phones run by themselves as soon as `apps/server/src/routes/trades.ts` exists (T-081 writes it right now), the fifth needs no server for trades.
+**Missing:** the trade of a child with its own mother up to the arrival (`every light goes on`: it came to the second page and stopped because a note of the game hung over a picture; the helper waits for that now), and `two children ask`.
 
-**Next step:** `npm run e2e -- trades` when T-081 works, then correct the line about trades in `docs/legal/STORE_FORMS.md`. `e2e/zz-friends-trades.spec.ts` is a scratch test and is deleted at the end.
+**Next step:** `e2e/trades.spec.ts`, these two. `e2e/zz-friends-trades.spec.ts` is a scratch test and is deleted at the end. When T-081 is done, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
 
 **Decisions**
 - The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low
@@ -102,4 +102,6 @@ core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`,
 - `BeginTrade` opens by itself when there is no table at all: an empty list with one button would be a page about nothing.
 - *Not this time* and the big step are always equally high, also when only one of them needs two lines. On a small phone the day until which a table stays is left out while the player has something to do: the hands need the room.
 - Names of two words stay together in the heading of a question, where the page is wide enough: "with Whistling / Tortoise" reads like two people.
+- **A grown-up who trades with a child of the own family** finds *Say yes or no* right at the table, after both have nodded (`kidsOf`, the turn `sign`). Mother and child is the trade that happens most, and her own nod felt like the yes already: she would have waited for somebody else.
+- A page without any open table shows the empty one with the own hand below what was before, and a *Not this time* has no message of its own: the list says the same words at the same moment.
 - A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.
