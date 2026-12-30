@@ -18,8 +18,6 @@ test.describe.configure({ mode: 'parallel' });
 const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
   // the place to touch a friend has no height in a browser. Phones are right
   ['T-033', 'encounter', /\(encounter-friend: /],
-  // switches and buttons never move below the words
-  ['T-104', 'settings', /\((Row|Badge) in |\(Page in SettingsScreen /],
 ];
 const waits = (screen: ScreenId, what: string): boolean =>
   WAITS.some(([, where, words]) => where === screen && words.test(what));

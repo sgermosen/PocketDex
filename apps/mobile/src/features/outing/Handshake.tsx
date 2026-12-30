@@ -290,7 +290,6 @@ export function HandshakeScreen() {
               <OneTouch>
                 <Button
                   label={t('outing.handshake.alone')}
-                  lines={crowded ? 1 : 2}
                   icon="walk"
                   kind="secondary"
                   onPress={() => setOut(false)}

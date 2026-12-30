@@ -103,7 +103,6 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
 - `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
 - What was repaired stands in the journal, page 2026-12-30-a. All pictures of large letters, the grey ones and the ear texts were gone through; the 3D stage was read in calm mode (scenes, rig, effects)
-
 - `WAITS` in `everybody.spec.ts` is empty: what was found in screens that others were building is repaired. A new screen that is not ready yet gets its line there, with the number of its task
 
 **Missing**

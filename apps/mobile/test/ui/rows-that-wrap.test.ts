@@ -15,7 +15,6 @@ const SOURCE = resolve(import.meta.dirname, '../../src');
 /** Found, but somebody is working on the file: it stands in "Where it stands" of this task. Whoever repairs it deletes the line. */
 const WAITS: Record<string, string> = {
   'features/garden/GardenScreen.tsx': 'T-268',
-  'ui/surfaces/Row.tsx': 'T-104',
 };
 
 type Style = Map<string, string | number>;
