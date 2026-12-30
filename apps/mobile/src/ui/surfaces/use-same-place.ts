@@ -2,8 +2,27 @@ import { useMemo, useRef } from 'react';
 import type { Scrolls } from './SoftEdges.tsx';
 import { createSamePlace } from './same-place.ts';
 
-/** Keeps the place in a list when a phone is folded or unfolded. `scrolls` belongs to the list, after its own ones: see ScrollWindow. */
-export function useSamePlace(goTo: (y: number) => void): Omit<Scrolls, 'scrollEventThrottle'> {
+type Tells = Omit<Scrolls, 'scrollEventThrottle'>;
+
+/** A list has one place for each of its messages, and two that want to hear them: <ScrollView {...both(scrolls, same)}>. */
+export const both = (scrolls: Scrolls, same: Tells): Scrolls => ({
+  ...scrolls,
+  onScroll: (event) => {
+    scrolls.onScroll(event);
+    same.onScroll(event);
+  },
+  onLayout: (event) => {
+    scrolls.onLayout(event);
+    same.onLayout(event);
+  },
+  onContentSizeChange: (width, height) => {
+    scrolls.onContentSizeChange(width, height);
+    same.onContentSizeChange(width, height);
+  },
+});
+
+/** Keeps the place in a list when a phone is folded or unfolded. goTo = scrolls there at once. */
+export function useSamePlace(goTo: (y: number) => void): Tells {
   const latest = useRef(goTo);
   latest.current = goTo;
   return useMemo(() => {

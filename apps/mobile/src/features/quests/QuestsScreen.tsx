@@ -7,6 +7,7 @@ import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  both,
   colours,
   DURATION,
   Icon,
@@ -21,6 +22,7 @@ import {
   TOUCH_BIG,
   useEdges,
   useGuide,
+  useSamePlace,
   useText,
   useTheme,
   Words,
@@ -49,6 +51,7 @@ export function QuestsScreen() {
 
   const guide = useGuide();
   const { above, below, scrolls } = useEdges();
+  const same = useSamePlace((y) => guide.list.current?.scrollTo({ y, animated: false }));
   const { show } = guide;
   const lead = useCallback(() => void show(eyesOn()), [show]);
   const { moment, collect, swap } = useCollecting(lead);
@@ -122,7 +125,7 @@ export function QuestsScreen() {
       }
     >
       <View ref={guide.window} collapsable={false} style={styles.window}>
-        <ScrollView ref={guide.list} {...scrolls} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={guide.list} {...both(scrolls, same)} showsVerticalScrollIndicator={false}>
           <View ref={guide.content} collapsable={false} style={styles.content}>
             {board.finished || low ? null : (
               <Words color="soft" align="center">

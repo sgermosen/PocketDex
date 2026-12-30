@@ -6,7 +6,7 @@ import { SPACE } from '../theme/tokens.ts';
 import { useAroundList } from './room.ts';
 import type { Scrolls } from './SoftEdges.tsx';
 import { SoftEdges, useEdges } from './SoftEdges.tsx';
-import { useSamePlace } from './use-same-place.ts';
+import { both, useSamePlace } from './use-same-place.ts';
 
 export interface LongListProps<Item> extends Omit<FlatListProps<Item>, keyof Scrolls | 'style'> {
   style?: StyleProp<ViewStyle>;
@@ -32,19 +32,7 @@ export function LongList<Item>({ style, contentContainerStyle, ref, ...list }: L
         keyboardShouldPersistTaps="handled"
         {...list}
         ref={own}
-        scrollEventThrottle={scrolls.scrollEventThrottle}
-        onScroll={(event) => {
-          scrolls.onScroll(event);
-          same.onScroll(event);
-        }}
-        onLayout={(event) => {
-          scrolls.onLayout(event);
-          same.onLayout(event);
-        }}
-        onContentSizeChange={(width, height) => {
-          scrolls.onContentSizeChange(width, height);
-          same.onContentSizeChange(width, height);
-        }}
+        {...both(scrolls, same)}
         contentContainerStyle={[styles.content, { paddingBottom: below + SPACE.small }, contentContainerStyle]}
       />
       {paper ? <SoftEdges above={edges.above} below={footer && edges.below} /> : null}

@@ -181,6 +181,6 @@ const styles = StyleSheet.create({
   },
   closer: { gap: SPACE.small, paddingRight: SPACE.normal },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  // longer than one word, also with large letters: there the letters give way, not the edge of the screen
+  // a long word in large letters: the letters give way, not the edge of the screen
   text: { flexShrink: 1, minWidth: 0 },
 });
