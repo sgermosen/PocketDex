@@ -10,6 +10,7 @@ import { useRoom } from '../ui/surfaces/room.ts';
 import type { ScreenHeaderProps } from '../ui/surfaces/ScreenHeader.tsx';
 import { ScreenHeader } from '../ui/surfaces/ScreenHeader.tsx';
 import { SoftEdges, useEdges } from '../ui/surfaces/SoftEdges.tsx';
+import { SpokenTitle } from '../ui/text/SpokenTitle.tsx';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
 import { useStage, useStageMissing } from './hooks.ts';
@@ -18,6 +19,8 @@ import { coveredBeside, drawingOf, frameOf } from './on-stage.ts';
 
 export interface OnStageProps extends Partial<ScreenHeaderProps> {
   scene: StageScene | null;
+  /** What a screen reader calls this place, when no title says it. Nobody sees it. */
+  spoken?: string;
   /** Right below the header: a ribbon, one note, somebody who talks. */
   under?: React.ReactNode;
   /** Round buttons one above the other at the edge of the thumb: right, or left for left-handed people. They end above the panel. */
@@ -42,6 +45,7 @@ export interface OnStageProps extends Partial<ScreenHeaderProps> {
  */
 export function OnStage({
   scene,
+  spoken,
   title,
   under,
   side,
@@ -84,6 +88,7 @@ export function OnStage({
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>
+      {spoken && !title ? <SpokenTitle>{spoken}</SpokenTitle> : null}
       {title || under ? (
         <View style={[styles.part, styles.head]} onLayout={measure('head')} pointerEvents="box-none">
           {title ? <ScreenHeader title={title} {...header} /> : null}

@@ -49,7 +49,7 @@ test('from a sleeping globe through the door into the walk, and home again', asy
   await game.at('handshake');
   // a new page does not hear the second tap of a quick finger
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
-  await game.hold(['Big thumb', 'Little thumb'], 2_600);
+  await game.hold(['Big thumb', 'Little thumb'], () => game.at('globe'));
   await game.at('globe');
   await nobodyInReach(game);
   await expect(game.text(/The map is a picture, not a guide/)).toBeVisible();

@@ -53,7 +53,7 @@ jobs:
     name: Store texts and charter
     if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -64,19 +64,40 @@ jobs:
       # every creature and every piece of scenery has its model
       - run: npm run content:check -- --complete
       # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
-      # tools/test/charter.test.ts compares these lines with its table. Nothing leaves in a rehearsal, so that one stays quick
+      # tools/test/charter.test.ts compares these lines and those of "charter" with its table. Nothing leaves in a rehearsal, so that
+      # one stays quick
       - run: npx playwright install chromium
         if: inputs.mode == 'send'
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
         if: inputs.mode == 'send'
       - run: npm test
         if: inputs.mode == 'send'
-      - run: npm run e2e -- encounter globe outing store
+
+  # One machine needs 48 minutes for all four. The job itself is never left out, because the builds that wait for it would be left out as well
+  charter:
+    name: Charter in a browser
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
+    strategy: { fail-fast: false, matrix: { part: [encounter, globe, outing, store] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: inputs.mode == 'send'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: inputs.mode == 'send'
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+        if: inputs.mode == 'send'
+      - run: npx playwright install chromium
+        if: inputs.mode == 'send'
+      - run: sudo apt-get install -y --no-install-recommends ffmpeg
+        if: inputs.mode == 'send'
+      - run: npm run e2e -- ${{ matrix.part }}
         if: inputs.mode == 'send'
 
   android:
     name: Google Play
-    needs: [assets, texts]
+    needs: [assets, texts, charter]
     if: inputs.platforms != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -171,7 +192,7 @@ jobs:
 
   ios:
     name: App Store
-    needs: [assets, texts]
+    needs: [assets, texts, charter]
     if: inputs.platforms != 'android'
     # When Apple silicon machines are fully booked, set the repository variable IOS_RUNNER to macos-26-intel.
     runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}

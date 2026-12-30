@@ -223,6 +223,7 @@ export function GlobeScreen() {
         <Animated.View style={[StyleSheet.absoluteFill, styles.veil]} entering={FadeIn.duration(400)} />
       ) : null}
       <OnStage
+        spoken={t('shell.tabs.globe')}
         scene={{
           kind: 'globe',
           view: moment === 'asleep' ? 'overview' : 'follow',

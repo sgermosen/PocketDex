@@ -29,7 +29,7 @@ export interface SheetProps {
 /** A sheet of cream paper that is pulled up from the edge of the table by its wooden toggle. */
 export function Sheet({ open, onClose, onGone, tall = false, clear = false, children }: SheetProps) {
   const { calm } = useTheme();
-  const closeLabel = useText()('common.button.close');
+  const closeLabel = useText()('common.handle');
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { covered, typing } = useRoomToType();

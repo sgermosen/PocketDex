@@ -20,6 +20,7 @@ import {
   READING_WIDTH,
   SPACE,
   Speaker,
+  SpokenTitle,
   ThumbPad,
   useText,
   useTheme,
@@ -149,6 +150,7 @@ export function HandshakeScreen() {
 
   return (
     <View style={styles.screen}>
+      <SpokenTitle>{t('home.asleep.go')}</SpokenTitle>
       {(['big', 'small'] as const).map((thumb) =>
         places[thumb] ? (
           <LightRun

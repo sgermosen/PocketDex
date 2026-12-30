@@ -231,7 +231,7 @@ test('by ear: every sheet in the order in which it is read', async ({ game }) =>
     - text: Level 1
     - img "2 of 5 hearts"
     - button "What it can grow into"
-    - button "Its trick: Baby Photo"
+    - 'button "Its trick: Baby Photo"'
     - button "Make it your buddy"
     - button "Put it on your team"
     - img "0 of 3 treats eaten today"

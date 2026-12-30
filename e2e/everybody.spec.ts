@@ -36,7 +36,7 @@ const shoot = (game: Game, person: string, screen: string) =>
 /** Smaller than a thumb, and right all the same. */
 const FINE = [
   // the handle of a sheet does what the big button beside the title does
-  /^"(Close|Cerrar)" is only \d+ x 48 points/,
+  /^"(Handle|Asa)\. [^"]*" is only \d+ x 48 points/,
   // a phone hears a finger 8 points above and below the pills of the HUD as well (hitSlop, which a browser does not know)
   /^"(Light|Luz): .*" is only \d+ x 44 points/,
   /^"[\d.,]+ (buttons|botones)" is only \d+ x 44 points/,
@@ -190,8 +190,13 @@ function hardToHear(text: string): string[] {
   const wrong: string[] = [];
   if (!lines.some((line) => /^\s*- '?heading "/.test(line))) wrong.push('nothing says where I am: there is no heading');
   let before: string | undefined;
+  /** How far in the last line with a name stands. A phone reads what has a name as a whole, and nothing of what lies inside. */
+  let inside = Number.POSITIVE_INFINITY;
   for (const line of lines) {
-    if (/^\s*- (img|image)\s*:?$/.test(line)) wrong.push('a picture without a name');
+    const depth = line.search(/\S/);
+    if (depth <= inside)
+      inside = /^\s*- '?(img|button|link|checkbox|radio|tab|switch) "/.test(line) ? depth : Number.POSITIVE_INFINITY;
+    if (depth <= inside && /^\s*- (img|image)\s*:?$/.test(line)) wrong.push('a picture without a name');
     const control = CONTROL.exec(line);
     if (!control) continue;
     const [, role, name] = control;

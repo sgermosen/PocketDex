@@ -218,8 +218,7 @@ test('the phone stays bright from the first thumb to the good night, without a g
   const before = (await switched()).length;
   const light = async () => (await switched()).slice(before);
   await game.tap('Start our walk');
-  await game.hold(['Big thumb', 'Little thumb'], 2_600);
-  await game.at('globe');
+  await game.hold(['Big thumb', 'Little thumb'], () => game.at('globe'));
   await game.do((g) => g.walk(30, 45));
   await game.tap('To the campfire');
   await game.tap('Home');

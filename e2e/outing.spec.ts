@@ -19,8 +19,7 @@ test('two thumbs wake the lantern after three heartbeats', async ({ game }) => {
   await expect(game.text(/It takes three heartbeats/)).toBeVisible();
   expect((await game.state()).player.outing).toBeNull();
 
-  await game.hold(BOTH, 2_300);
-  await expect(game.text(/I’m awake/)).toBeVisible();
+  await game.hold(BOTH, () => expect(game.text(/I’m awake/)).toBeVisible());
   const { player } = await game.state();
   expect(player.outing).toMatchObject({ together: true, meters: 0 });
   expect(
@@ -144,8 +143,7 @@ test('at the door a grown-up hears when the sun goes down before everybody is ho
   await game.picture('handshake-evening', { also: ['small'] });
 
   // the door stays open, and the weather is asked on the next walk of this week. The server cannot see the difference
-  await game.hold(BOTH, 2_600);
-  await game.at('globe');
+  await game.hold(BOTH, () => game.at('globe'));
   expect((await game.state()).player.flags['tip:weather']).toBeGreaterThan(0);
   await game.do(async (g) => {
     g.run({ type: 'outing.end' });
@@ -165,8 +163,7 @@ test('after sunset the door says what to take along', async ({ game }) => {
   await game.page.setViewportSize(SIZES.small);
   await largeLetters(game);
   await game.picture('handshake-dark-large-letters', { languages: ['en'] });
-  await game.hold(BOTH, 2_600);
-  await expect(game.text(/I’m awake/)).toBeVisible();
+  await game.hold(BOTH, () => expect(game.text(/I’m awake/)).toBeVisible());
 });
 
 test('in summer the door asks about the weather, at the same hour', async ({ game }) => {

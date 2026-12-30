@@ -149,10 +149,11 @@ export class Game {
     await this.control(name).first().click();
   }
   /**
-   * Lays one finger on each of these places at the same time, and lifts all of them after a while. A page that has just come does not
-   * hear anybody for a blink (`FirstMoments`): a tap waits for that by itself, these fingers have to be told.
+   * Lays one finger on each of these places at the same time, and lifts all of them after a while. Whoever holds on until something
+   * happens says what it is: on a busy machine three heartbeats last longer than on a clock. A page that has just come does not hear
+   * anybody for a blink (`FirstMoments`): a tap waits for that by itself, these fingers have to be told.
    */
-  async hold(names: Array<string | RegExp>, ms: number): Promise<void> {
+  async hold(names: Array<string | RegExp>, until: number | (() => Promise<unknown>)): Promise<void> {
     await expect(this.page.getByTestId('first-moments')).toHaveCount(0);
     const touchPoints: Array<{ x: number; y: number; id: number }> = [];
     for (const [id, name] of names.entries()) {
@@ -163,7 +164,7 @@ export class Game {
     const hand = await this.page.context().newCDPSession(this.page);
     for (let i = 1; i <= touchPoints.length; i++)
       await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints.slice(0, i) });
-    await this.page.waitForTimeout(ms);
+    await (typeof until === 'number' ? this.page.waitForTimeout(until) : until());
     await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await hand.detach();
   }
