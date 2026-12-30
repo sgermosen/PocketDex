@@ -43,7 +43,7 @@ test('an empty book has a clue for each of its places', async ({ game }) => {
   await game.at('album');
   await expect(places(game)).toHaveCount(8);
   await expect(game.control(/^Nobody here yet\. .+\.$/)).toHaveCount(8);
-  await expect(game.text('Here is room for all your friends')).toBeVisible();
+  await expect(game.text('Room for all your friends')).toBeVisible();
   await expect(game.text('Page 1 of 5')).toBeVisible();
   await expect(game.control('Turn back')).toBeDisabled();
   expect(await heard(game, 'sticker-press')).toBe(0);
@@ -341,7 +341,7 @@ test('a family with the Keeper Pass has a golden seam, and a full page is a full
     }));
     g.nav.reset('album');
   });
-  await expect(game.text('368 Brumigos live in your album')).toBeVisible();
+  await expect(game.text('368 Brumigos live here')).toBeVisible();
   await game.picture('full', { also: ['small', 'tablet', 'wide'] });
   // the longest names of the Spanish edition lie beside each other here
   await game.do((g) => g.nav.reset('album', { realm: 'echo-attic' }));
