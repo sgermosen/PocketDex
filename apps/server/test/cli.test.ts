@@ -89,10 +89,10 @@ describe('the command line', () => {
       expect(demo).toMatchObject({ code: 0, err: '' });
       expect(demo.out).toMatch(/demo@example\.com, password \S{16}\n[\s\S]*pairing code [A-Z0-9]{8}/);
       expect(await run('reconcile')).toEqual({ code: 0, out: '3 players checked, everything adds up\n', err: '' });
-      // a parent has answered our letter
+      // a parent of two children has answered our letter
       expect(await run('second-letter', DEMO_EMAIL)).toMatchObject({
         code: 0,
-        out: expect.stringMatching(/^Letters: 1/),
+        out: expect.stringMatching(/^Letters: 2\./),
       });
       expect(await run('second-letter', 'nobody@example.com')).toMatchObject({ code: 1, out: '' });
       expect(await run('second-letter')).toMatchObject({ code: 2, err: expect.stringContaining('<email>') });

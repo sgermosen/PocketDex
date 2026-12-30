@@ -91,13 +91,17 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
     if (down) services.audio.unlock();
     round.touch({ down });
   };
+  const sink = (down: boolean): void => {
+    'worklet';
+    held.value = withTiming(down ? 1 : 0, { duration: down ? 160 : 240 });
+  };
   const gesture = useFinger(
     room,
     {
       down: (at) => {
         'worklet';
         finger.value = at;
-        held.value = withTiming(1, { duration: 160 });
+        sink(true);
         scheduleOnRN(hold, true);
       },
       move: (at) => {
@@ -106,12 +110,17 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       },
       up: () => {
         'worklet';
-        held.value = withTiming(0, { duration: 240 });
+        sink(false);
         scheduleOnRN(hold, false);
       },
     },
     { at: pad, size: padSize },
   );
+  /** With a switch or a screen reader. Many who play like that see the pad very well. */
+  const layOrLift = (): void => {
+    sink(!holding);
+    hold(!holding);
+  };
 
   /** 0 = small, 1 = large. */
   const wide = (time: number): number => {
@@ -172,13 +181,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)}
         size={lights.size}
       />
-      <Handle
-        at={pad}
-        size={padSize}
-        label={t('games.big-breaths.pad')}
-        held={holding}
-        onPress={() => hold(!holding)}
-      />
+      <Handle at={pad} size={padSize} label={t('games.big-breaths.pad')} held={holding} onPress={layOrLift} />
       <Pad at={pad} size={padSize} glow={held} down={held}>
         {waits ? null : <Glove press={press} size={padSize * 0.62} />}
       </Pad>

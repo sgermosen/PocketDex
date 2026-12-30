@@ -210,7 +210,8 @@ describe('region packs', () => {
       expect(lines.filter(({ msg }) => msg?.includes('map'))).toEqual([
         { level: 30, time: expect.any(Number), msg: 'somebody asked for a region without a map' },
       ]);
-      expect(files.log.join()).not.toMatch(/220[01]|1343/);
+      // without the clock: once a day its number has a 2200 in it as well
+      expect(JSON.stringify(lines.map((line) => ({ ...line, time: 0 })))).not.toMatch(/220[01]|1343/);
     } finally {
       await files.app.close();
     }
