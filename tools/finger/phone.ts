@@ -85,21 +85,20 @@ function turnTheClock(place: string): boolean {
   return turned;
 }
 
-/** Who keeps the processor busy at this moment, in a few words. 100 % is one of its cores. */
-export const busiest = (top: string, most = 3): string =>
+const BUSIEST = 4;
+/** Which threads keep the processor busy at this moment, the worst one first. 100 % is one of its cores. */
+export const busiest = (top: string): string =>
   top
     .split('\n')
-    .flatMap(
-      (line) =>
-        line
-          .match(/^\s*(\d+(?:\.\d+)?)\s+(\S+)/)
-          ?.slice(1, 3)
-          .join(' % ') ?? [],
+    .flatMap((line) => line.match(/^\s*(\d+(?:\.\d+)?)\s+(\S.*?)\s*$/)?.slice(1, 3) ?? [])
+    .reduce<string[]>(
+      (all, word, i) => (i % 2 ? [...all, `${all.pop()} % ${word.replace(/\s+/g, ' ')}`] : [...all, word]),
+      [],
     )
     // the first list is about the whole time since each of them began
-    .slice(-most)
+    .slice(-BUSIEST)
     .join(', ');
-export const busy = (): string => busiest(ask('top -b -q -n 2 -d 3 -m 3 -o %CPU,ARGS'));
+export const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
 
 export function phone(apk: string): Phone {
   answers();

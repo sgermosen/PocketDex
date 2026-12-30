@@ -16,7 +16,7 @@ import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import type { Thing } from './support/sizes.ts';
-import { loseSizes, thingsOn, unlike } from './support/sizes.ts';
+import { loseSizes, sameDice, thingsOn, unlike } from './support/sizes.ts';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -50,6 +50,7 @@ for (let part = 0; part < PARTS; part++) {
     test.setTimeout(420_000);
     mkdirSync(SHOTS, { recursive: true });
     const screens = wanted(mine, test.info());
+    await sameDice(game);
     const told = await visit(game, screens, '.told');
     await loseSizes(game);
     const untold = await visit(game, screens, '');

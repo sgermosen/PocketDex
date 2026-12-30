@@ -55,7 +55,7 @@ export const canBeMet = ({ at: [left, top, right, bottom] }: Thing): boolean =>
 export const find = (things: readonly Thing[], id: string): Thing | undefined =>
   things.findLast((one) => one.id === id && canBeMet(one));
 
-export const middle = ({ at: [left, top, right, bottom] }: Thing): { x: number; y: number } => ({
+export const middle = ({ at: [left, top, right, bottom] }: Pick<Thing, 'at'>): { x: number; y: number } => ({
   x: Math.round((left + right) / 2),
   y: Math.round((top + bottom) / 2),
 });
