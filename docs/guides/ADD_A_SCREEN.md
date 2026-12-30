@@ -358,7 +358,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Speaker` | Somebody says one line in the middle of the game | `text`, `who` 'wick' (default) 'nana' 'hurry' 'rushling' or a species id with `species`, `face side size` |
 | `StoryPlayer`, `SpeechBubble` | A whole story, a bubble alone | `beats onDone onSkip onBeat`, `speciesOf={(id) => content.speciesById.get(id)}` · `name tint side`, `tail` 'up' 'down' 'beside' 'none' |
 | `ThumbPad` | A place for one thumb. Two of them, for two people who hold them at the same time: each counts only the fingers that lie on itself | `label size held onHold(on)`, `toggles={bigButtons}` = one touch puts the thumb down, `turn` 0 or 1 so that they do not breathe in step, `onPlace` tells its middle on the screen. The label is cream: it needs a dark picture below it |
-| `CoachMark`, `GrownUpLine` | A hand shows the gesture · a quiet hint for the grown-up beside the child | `gesture` {kind: 'tap' 'hold' 'drag' 'rub' 'path'}, `at` {x, y}, `text` · `text` |
+| `CoachMark`, `GrownUpLine` | A hand shows the gesture · a quiet hint for the grown-up beside the child | `gesture` {kind: 'tap' 'hold' 'drag' 'rub' 'path'}, `at` {x, y}, `text` below the hand (`below` = farther down) · `text` |
 | `ElementBadge`, `RarityButton`, `RibbonShape` | Element, rarity, ribbon | `element`, `rarity`, `seal`; `label named size` |
 | `MoodFace` | A feeling to choose | `mood label onPress`, `state` 'open' 'right' 'resting', `turn` |
 | `Hearts`, `ProgressRibbon` | Friendship, a way that fills | `value` 0-5 · `value` 0-1, `text icon`; both `label` |

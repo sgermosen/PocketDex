@@ -11,6 +11,7 @@ import { Made } from '../actors/Model.tsx';
 import { blanket, dressingScreen, photoSpot, stall } from '../clay/garden.ts';
 import { hills } from '../clay/hills.ts';
 import { meadow } from '../clay/meadow.ts';
+import { useModel } from '../files/models.ts';
 import { Air } from '../look/Air.tsx';
 import { Weather } from '../look/Weather.tsx';
 import { useGround, useTarget } from '../targets.ts';
@@ -88,7 +89,10 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
     [friends, pots, garden],
   );
   const star = watched ? creatures[watched]! : null;
-  const size = star ? { tall: friendHeight(star), wide: friendWidth(star) } : undefined;
+  // an egg is not as wide as the sofa that comes out of it: the camera steps back when the model arrives
+  const model = useModel(star?.speciesId ?? '');
+  const tall = star ? friendHeight(star) : 0;
+  const size = star ? { tall, wide: tall * (model?.wide ?? 1) } : undefined;
   const distance = useGardenView(watched || !uid ? focus : undefined, size, pots, garden, others);
   const mood = useMemo(() => gardenMood(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));

@@ -32,12 +32,18 @@ const LIGHT = [0.22, 0.46, 0.74, 1] as const;
 const LIGHT_BESIDE_THE_PICTURE = 0.3;
 /** Points that a finger rubs until it counts as one more touch. */
 const RUBBED = 120;
-const TARGET = 220;
+/** A finger may leave the lantern while it rubs. */
+const AROUND = 220;
 const HELP_AFTER_MS = 4_000;
 /** Time to see the flame, before it talks. */
 const LOOK_MS = 2_600;
 const CORNER = 48;
-const GLOVE = 92;
+/** Points from the middle of the free place to the sentence, below the foot of the lantern. */
+const FOOT = {
+  drawn: (width: number, height: number): number => lanternSize(width, height) / 2 + 14,
+  // the camera shows 60 centimetres in 70 % of the free place, and takes its middle in steps of up to 20 points
+  built: (width: number, room: number): number => Math.min(width, room) * 0.27 + 30,
+};
 /** Keeps its place from the beginning, so that the lantern stands still when Wick begins to talk. */
 const TALK_HEIGHT = 104 + SPACE.small + TOUCH_BIG;
 
@@ -57,7 +63,8 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
   const [help, setHelp] = useState(false);
   const [talks, setTalks] = useState(lit);
   const [choosing, setChoosing] = useState(false);
-  const [middle, setMiddle] = useState(0);
+  /** Height of the free place. */
+  const [room, setRoom] = useState(0);
   const place = useRef<ComponentRef<typeof View>>(null);
   /** Two quick thumbs may strike before the picture has changed. */
   const count = useRef(strikes);
@@ -149,7 +156,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
         style={styles.middle}
         pointerEvents="box-none"
         collapsable={false}
-        onLayout={({ nativeEvent }) => setMiddle(nativeEvent.layout.height / 2)}
+        onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
       >
         {missing ? null : <Glow strikes={strikes} rest={lit ? LIGHT_BESIDE_THE_PICTURE : undefined} />}
         {strikes ? <Sparks key={strikes} count={4 + strikes * 5} /> : null}
@@ -160,17 +167,18 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
             onPressIn={down}
             onPressMove={rub}
             onPress={activate}
-            pressRetentionOffset={TARGET}
-            style={styles.target}
+            pressRetentionOffset={AROUND}
+            // whoever touches the dark beside the lantern makes a spark as well
+            style={StyleSheet.absoluteFill}
             testID="wake"
           />
         )}
-        {help && middle ? (
+        {help && room ? (
           <CoachMark
             gesture={{ kind: 'rub', width: 110 }}
-            at={{ x: width / 2, y: middle + 6 }}
-            // the sentence stands below the foot of the lantern
-            size={Math.max(GLOVE, lanternSize(width, height) / 2)}
+            at={{ x: width / 2, y: room / 2 }}
+            below={missing ? FOOT.drawn(width, height) : FOOT.built(width, room)}
+            size={Math.max(92, lanternSize(width, height) / 2)}
             text={t('onboarding.lantern.wake')}
           />
         ) : null}
@@ -232,7 +240,6 @@ const styles = StyleSheet.create({
   head: { minHeight: CORNER + 5, alignItems: 'center', justifyContent: 'center' },
   corner: { position: 'absolute', right: 0, top: 0 },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  target: { width: TARGET, height: TARGET, borderRadius: TARGET / 2 },
   talk: { minHeight: TALK_HEIGHT, gap: SPACE.small },
   stretch: { flex: 1 },
   drawing: { alignItems: 'center', justifyContent: 'center' },

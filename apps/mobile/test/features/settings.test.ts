@@ -24,7 +24,9 @@ const ids = (rows: ReadonlyArray<{ id: string }>): string[] => rows.map((row) =>
 describe('the rows of the settings', () => {
   it('has a line for every switch that this phone keeps', () => {
     const { sound, comfort } = rowsOf(EVERYBODY);
-    const switches = Object.entries(DEFAULT_SETTINGS).flatMap(([id, value]) => (typeof value === 'boolean' ? [id] : []));
+    const switches = Object.entries(DEFAULT_SETTINGS).flatMap(([id, value]) =>
+      typeof value === 'boolean' ? [id] : [],
+    );
     expect(ids([...sound, ...comfort]).sort()).toEqual(switches.sort());
   });
 
@@ -117,7 +119,7 @@ describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (
 
   it('put the name into the title of the consent, which only shows its boxes', () => {
     expect(titleIn(texts['parental-consent'].blocks, { nickname: t('settings.legal.child') })).toBe(
-      language === 'en' ? 'May we keep your child\'s game safe?' : '¿Guardamos bien la partida de tu hijo o hija?',
+      language === 'en' ? "May we keep your child's game safe?" : '¿Guardamos bien la partida de tu hijo o hija?',
     );
     expect(boxesIn(texts['parental-consent'].blocks)).toBeGreaterThan(0);
   });

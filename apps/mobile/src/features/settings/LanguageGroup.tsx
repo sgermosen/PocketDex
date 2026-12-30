@@ -11,8 +11,7 @@ function inAllLanguages(now: Locale): string {
   return all.map((id) => createTranslator(id)('onboarding.lantern.language')).join(' · ');
 }
 
-/** `onChoose` is told before all words change their length. */
-export function LanguageGroup({ onChoose }: { onChoose(): void }) {
+export function LanguageGroup() {
   const t = useText();
   const { language, readAloud } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -20,7 +19,6 @@ export function LanguageGroup({ onChoose }: { onChoose(): void }) {
 
   const choose = (locale: 'auto' | Locale, name: string): void => {
     if (locale === chosen) return;
-    onChoose();
     useDevice.getState().change({ locale });
     if (readAloud) say({ text: name, language: useDevice.getState().locale });
   };

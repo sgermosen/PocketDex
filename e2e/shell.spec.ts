@@ -1,4 +1,4 @@
-/** What the frame around all screens does by itself: the start, the light of the phone, and the rooms of the grown-ups. */
+/** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, and the rooms of the grown-ups. */
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
@@ -29,6 +29,42 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   await game.tap('Try again');
   await page.waitForFunction(() => globalThis.__game?.ready());
   await game.at('welcome');
+});
+
+/** Touches the same place again as soon as `next` is there, long before anybody can have read it. */
+const touchTwice = (game: Game, id: string, next: string): Promise<void> =>
+  game.page
+    .getByTestId(id)
+    .filter({ visible: true })
+    .last()
+    .evaluate(async (one: HTMLElement, selector) => {
+      const { x, y, width, height } = one.getBoundingClientRect();
+      one.click();
+      while (!document.querySelector(selector)) await new Promise(requestAnimationFrame);
+      (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
+    }, next);
+
+test('the second touch of a quick finger never reaches what has just come', async ({ game }) => {
+  await game.open({ age: 'little' });
+  await touchTwice(game, 'hud-light', '[data-testid=bag]');
+  await game.settled();
+  await expect(game.page.getByTestId('bag'), 'the ground of a sheet').toBeVisible();
+  await game.page.getByTestId('back').click();
+
+  await game.do((g) => g.nav.push('gallery', { page: 'surfaces' }));
+  await touchTwice(game, 'ask', '[data-testid=dialog]');
+  await game.settled();
+  await expect(game.control('Yes, home'), 'the ground of a question').toBeVisible();
+  await game.tap('A little longer');
+  await expect(game.page.getByTestId('dialog')).toHaveCount(0);
+
+  await game.do((g) => g.nav.push('gallery', { page: 'type' }));
+  await expect(game.page.getByTestId('screen-gallery')).toHaveCount(2);
+  await game.settled();
+  await touchTwice(game, 'back', '[data-testid=screen-gallery]:not([aria-hidden=true])');
+  await game.settled();
+  expect((await game.state()).screen, 'one page back, not two').toBe('gallery');
+  await expect(game.page.getByTestId('ask')).toBeVisible();
 });
 
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({
@@ -100,6 +136,26 @@ test('after five minutes the rooms of the grown-ups ask who is there, and nothin
   await game.tap('Cancelar');
   await game.at('globe');
   await expect(question).toHaveCount(0);
+  expect((await game.state()).device.parentOpen).toBe(false);
+});
+
+test('what was asked in the rooms of the grown-ups goes with them: a child finds no "Remove" to touch', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => {
+    const { define } = g.nav as unknown as { define(id: string): object };
+    Object.assign(define('gallery'), { grownUp: true });
+    g.grownUp('yes');
+    g.nav.push('gallery', { page: 'surfaces' });
+  });
+  await game.page.getByTestId('ask-grown-up').click();
+  await expect(game.text('Remove this phone?')).toBeVisible();
+  await game.do((g) => g.grownUp('ask'));
+  await timeIsOver(game);
+  await game.tap('Cancel');
+  await game.at('globe');
+  await expect(game.page.getByTestId('dialog')).toHaveCount(0);
   expect((await game.state()).device.parentOpen).toBe(false);
 });
 

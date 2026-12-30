@@ -36,7 +36,8 @@ export function SettingsScreen() {
   const { sound, comfort, read } = useMemo(() => rowsOf({ ar, reducedMotion, isKid }), [ar, reducedMotion, isKid]);
   const texts = LEGAL[languageOf(language)];
   const { above, below, scrolls } = useEdges();
-  const place = useKeptPlace();
+  const place = useKeptPlace(language);
+  const version = `${t('common.word.game')} ${services.device.version}`;
 
   return (
     <Page
@@ -90,7 +91,7 @@ export function SettingsScreen() {
               </Rows>
             </Group>
           </View>
-          <LanguageGroup onChoose={place.hold} />
+          <LanguageGroup />
           <Group title={t('settings.know.title')}>
             <Rows>
               {read.map(({ id, icon, words }) => (
@@ -123,7 +124,7 @@ export function SettingsScreen() {
           </Rows>
           <BrokenCard />
           <Words kind="label" color="soft" align="center" testID="version">
-            {`${t('common.word.game')} ${services.device.version}`}
+            {version}
           </Words>
         </ScrollView>
         <SoftEdges above={above} below={below} />
@@ -146,24 +147,17 @@ function useRealRoom(): boolean {
 }
 
 /** In another language everything above gets longer or shorter. What was just touched stays below the finger all the same. */
-function useKeptPlace() {
+function useKeptPlace(language: string) {
   const list = useRef<ScrollViewInstance>(null);
   const at = useRef(0);
-  const height = useRef(0);
-  const held = useRef(false);
-  return {
-    list,
-    at,
-    hold: () => {
-      held.current = true;
-    },
-    onAbove: ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-      const longer = layout.height - height.current;
-      height.current = layout.height;
-      if (held.current) list.current?.scrollTo({ y: at.current + longer, animated: false });
-      held.current = false;
-    },
+  const before = useRef({ language, height: 0 });
+  const onAbove = ({ nativeEvent: { layout } }: LayoutChangeEvent): void => {
+    const { height, ...old } = before.current;
+    before.current = { language, height: layout.height };
+    if (old.language !== language && at.current > 0)
+      list.current?.scrollTo({ y: at.current + layout.height - height, animated: false });
   };
+  return { list, at, onAbove };
 }
 
 const styles = StyleSheet.create({

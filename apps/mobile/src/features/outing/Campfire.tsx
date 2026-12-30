@@ -47,7 +47,7 @@ export function CampfireScreen() {
                 <StepsCard recap={recap} />
                 <FriendsCard recap={recap} />
                 <TalkCard recap={recap} />
-                {recap?.story ? <StoryCard story={recap.story} inFront={card === STORY} /> : null}
+                {recap?.story ? <StoryCard story={recap.story} inFront={card === STORY && !night} /> : null}
                 <ThanksCard recap={recap} />
               </Swiper>
             </View>

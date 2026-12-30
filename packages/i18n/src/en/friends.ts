@@ -15,7 +15,7 @@ export const friends = {
 
   asks: {
     /** Below the name of somebody who asks. */
-    question: 'Do you know each other?',
+    question: 'Would like to be friends. Do\u00a0you know each\u00a0other?',
     yes: 'Yes, please',
     no: 'No, thanks',
     /** They have taken it back, or their grown-up has. Nobody says who. */
@@ -27,7 +27,7 @@ export const friends = {
   takeBack: 'Take it back',
 
   find: {
-    button: 'Find somebody you know',
+    button: 'Find somebody you\u00a0know',
     title: 'Somebody you know',
     hint: 'Hold the other phone in front of it.',
     read: 'We have read it together',

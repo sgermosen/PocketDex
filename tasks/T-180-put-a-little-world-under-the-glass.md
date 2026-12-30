@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/test/stage/miniature.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/test/stage/miniature.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -49,5 +49,14 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - [ ] Somebody who did not build it has looked at the pictures
 
 ## Where it stands
-**In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world"). Nothing is written yet, the builder reads.
-**The very next step:** step 1.
+**In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
+**Works:** `globe/miniature.ts` (who stands where, pure) and `clay/little-world.ts` (land, hills, paths, pond, house) for all eight globes. Looked at from four sides, asleep and by day, in a small three.js preview outside of the repository, not
+yet in the engine.
+**The very next step:** `Miniature.tsx` and its place in `GlobeScene.tsx`, then the way into the walk.
+
+Decisions, each with its reason:
+- *One plan for all globes, every other one mirrored*, instead of eight arrangements: the way from the door through the gate is always found at once, and a new globe gets its little world without a line of code
+- *The content says who stands where:* `edge` = the landmark in the middle at the back, the most frequent `green` = the trees, the **rarest** `green` = the best places (a carousel says "fair", a bush does not), the tallest `pavement` = beside the path,
+  `water` = on the pond, `roof` = on the roof of the house. A globe with much water in its streets gets a bigger pond with two boats
+- *The house is the same one everywhere*, of our own clay in the colours of the globe: home is what comes along. It is also there without a network
+- *Every thing has a place with a radius* (`room`) and becomes smaller when it is wider than that (`heightOf`, with the box that the factory measures): so a test can say that nothing touches anything, also for models that nobody has drawn yet

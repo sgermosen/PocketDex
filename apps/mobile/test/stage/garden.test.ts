@@ -27,17 +27,17 @@ import { GRASS, gardenMood, nightDress } from '../../src/stage/scenes/garden-moo
 import type { Garden, Point } from '../../src/stage/scenes/garden-places.ts';
 import {
   away,
+  BALL,
+  BASKET,
   closestPlaces,
   DOORS,
   FRONT,
   gardenWith,
   glance,
   MOST_FRIENDS,
-  POT,
   placesFor,
 } from '../../src/stage/scenes/garden-places.ts';
 import {
-  BLOOM,
   CLOSE_SHARE,
   closeUp,
   cornersOf,
@@ -45,6 +45,7 @@ import {
   FOV,
   freeView,
   potsOnScreen,
+  thingsInFront,
   wholeGarden,
 } from '../../src/stage/scenes/garden-view.ts';
 import { elbowOf, gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
@@ -225,7 +226,7 @@ describe('the picture of the garden', () => {
       }
   });
 
-  it('looks over somebody who is in the way, and around something tall', () => {
+  it('looks past somebody who is in the way, and over a whole row', () => {
     const viewWith = (...others: Array<{ x: number; z: number; height: number }>) =>
       freeView(
         { x: 0, z: 0 },
@@ -235,10 +236,15 @@ describe('the picture of the garden', () => {
       );
     const straight = { yaw: 0, pitch: 15 };
     expect(viewWith()).toMatchObject(straight);
-    expect(viewWith({ x: 0, z: 0.9, height: 0.75 }).pitch).toBeGreaterThan(30);
-    expect(Math.abs(viewWith({ x: 0.1, z: 0.9, height: 1.6 }).yaw)).toBeGreaterThan(20);
+    const past = viewWith({ x: 0.1, z: 0.9, height: 0.75 });
+    expect(Math.abs(past.yaw)).toBeGreaterThan(20);
+    expect(past.pitch).toBe(15);
+    const row = [-1.6, -0.8, 0, 0.8, 1.6].map((x) => ({ x, z: 0.9, height: 0.75 }));
+    expect(viewWith(...row).pitch).toBeGreaterThan(30);
     // whoever stands behind it does not matter, and whoever stands behind us neither
-    expect(viewWith({ x: 0, z: -0.9, height: 1.6 }, { x: 0, z: 3.6, height: 1.6 })).toMatchObject(straight);
+    expect(viewWith({ x: 0, z: -0.9, height: 1.6 }, { x: 0, z: 4.2, height: 1.6 })).toMatchObject(straight);
+    // but the camera never stands in somebody
+    expect(viewWith({ x: 0, z: 3.5, height: 1.6 }).yaw).not.toBe(0);
   });
 
   it('shows whoever we look at from close by: all of it, large, and never behind somebody else', () => {
@@ -252,9 +258,10 @@ describe('the picture of the garden', () => {
           const distance = fitDistance({ width, height }, FOV, screen, MARGINS, CLOSE_SHARE);
           const free = freeArea(screen, MARGINS);
           for (const spot of spots) {
+            const things = thingsInFront(garden, () => true);
             const others = [
               ...spots.filter((other) => other !== spot).map(({ x, z }) => ({ x, z, height: 0.74, half: 0.37 })),
-              ...garden.pots.map(({ x, z }) => ({ x, z, height: BLOOM.tall, half: POT.half })),
+              ...things,
             ];
             const view = freeView(spot, { tall, wide }, others, distance);
             const shot = { target: [spot.x, tall * FACE, spot.z] as V3, ...view, distance, fov: FOV };
@@ -272,9 +279,19 @@ describe('the picture of the garden', () => {
             const inFront = [
               ...spots.filter((other) => other !== spot).map((other) => boxOf(other, [0, 0.74], 0.37, pose, screen)),
               ...potBoxes(garden, pose, screen),
+              ...[BASKET, BALL].map((thing) => boxOf(thing, [0, thing.tall], thing.wide, pose, screen)),
             ];
             const face = boxOf(spot, [tall * 0.3, tall * 0.9], wide * 0.35, pose, screen)!;
             expect(seenOf(face, inFront), where).toBeGreaterThan(0.7);
+            // the picture belongs to this friend, not to the back of somebody else
+            const picture = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
+            expect(seenOf({ ...picture, near: box.near }, inFront), where).toBeGreaterThan(0.5);
+            // and the camera stands in nobody, and in front of the fence
+            const [x, , z] = pose.position;
+            for (const other of others)
+              if (other.height > pose.position[1] - 0.2)
+                expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
+            expect(Math.abs(x) < 3.2 || z > 0.8, where).toBe(true);
           }
         }
   });

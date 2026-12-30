@@ -1,7 +1,7 @@
 /** The little world under the glass, as far as it is made of clay: the land with its path and pond, and the house of the family. */
 import type { RealmTheme } from '@game/core';
 import type { Miniature } from '../globe/miniature.ts';
-import { LAND, PATH_WIDE } from '../globe/miniature.ts';
+import { LAND } from '../globe/miniature.ts';
 import type { V3 } from '../math.ts';
 import { mix, seeded, smooth } from '../math.ts';
 import type { Modeller, Placed } from './kit.ts';
@@ -17,74 +17,135 @@ const between = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], 
 
 type Colours = Pick<RealmTheme, 'ground' | 'groundAlt' | 'path' | 'water' | 'accent'>;
 
-/** Rings of the land: closer together where the path ends and where the land bends down to the brass. */
+/** Rings of the land: closer together where it bends down to the brass. */
 const RINGS = [
-  ...Array.from({ length: 24 }, (_, i) => (i / 24) * (LAND - 0.03)),
+  ...Array.from({ length: 22 }, (_, i) => (i / 22) * (LAND - 0.03)),
   LAND - 0.03,
   LAND - 0.01,
   LAND,
   LAND + 0.006,
 ];
 
-/** Land, path, pond, and everything small that grows and lies on it. */
-export function littleLand({ home, pieces, pond, path, ground }: Miniature, theme: Colours, key: string): Modeller {
+/** Land, hills, paths, pond, and everything small that grows and lies on it. */
+export function littleLand(world: Miniature, theme: Colours, key: string): Modeller {
+  const { home, pieces, pond, hills, paths, ground } = world;
   const kit = modeller();
-  const [low, high, bright] = [toLinear(theme.groundAlt), toLinear(theme.ground), blend(theme.ground, '#ffffff', 0.32)];
-  const shore = blend(theme.path, theme.ground, 0.25);
   const feet = [{ ...home, room: home.room * 1.05 }, ...pieces.filter(({ role }) => role !== 'boat' && role !== 'roof')];
-  const toPath = (x: number, z: number): number => Math.min(...path.map(([a, , b]) => Math.hypot(a - x, b - z)));
-  const land = (x: number, z: number): number => {
-    const r = Math.hypot(x, z);
-    return r > LAND - 0.005 ? -0.12 : ground(x, z);
+  /** A soft shadow under everything that stands here, and along the paths. */
+  const shaded = (c: V3, x: number, z: number): V3 => {
+    let light = 1;
+    for (const { at, room } of feet)
+      light *= 1 - 0.42 * (1 - smooth(room * 0.35, room * 1.15, Math.hypot(x - at[0], z - at[2])));
+    for (const { wide, line } of paths) {
+      const away = Math.min(...line.map(([a, , b]) => Math.hypot(a - x, b - z)));
+      light *= 1 - 0.18 * (1 - smooth(wide * 0.5, wide, away));
+    }
+    return times(c, light);
   };
+  const [low, high] = [toLinear(theme.groundAlt), toLinear(theme.ground)];
+  const patch = (x: number, z: number): number =>
+    0.5 + 0.28 * Math.sin(x * 7.3 + 2.1 * Math.sin(z * 4.7)) + 0.22 * Math.sin(z * 8.9 - x * 3.1);
   kit.land(
     LAND,
-    land,
+    (x, z) => (Math.hypot(x, z) > LAND - 0.005 ? -0.12 : Math.min(ground(x, z), 0.012)),
     {
       finish: 'cloth',
-      color: ([x, y, z], [, up]) => {
-        const patch = 0.5 + 0.28 * Math.sin(x * 7.3 + 2.1 * Math.sin(z * 4.7)) + 0.22 * Math.sin(z * 8.9 - x * 3.1);
-        let c = between(low, high, smooth(0.15, 0.7, patch * 0.75 + y * 2.4));
-        c = between(c, bright, smooth(0.045, 0.13, y) * 0.55);
-        c = times(c, 0.72 + 0.28 * smooth(0.55, 0.98, up));
-        const wet = Math.hypot(x - pond.x, z - pond.z) / pond.radius;
-        c = between(c, shore, (1 - smooth(1.12, 1.34, wet)) * 0.85);
-        // a soft shadow under everything that stands here, and along the path
-        for (const { at, room } of feet)
-          c = times(c, 1 - 0.42 * (1 - smooth(room * 0.35, room * 1.15, Math.hypot(x - at[0], z - at[2]))));
-        return times(c, 1 - 0.2 * (1 - smooth(PATH_WIDE * 0.5, PATH_WIDE * 0.95, toPath(x, z))));
+      color: ([x, , z], [, up]) => {
+        let c = shaded(between(low, high, 0.35 + 0.5 * smooth(0.2, 0.8, patch(x, z))), x, z);
+        for (const hill of hills)
+          c = times(c, 1 - 0.3 * (1 - smooth(hill.radius * 0.96, hill.radius * 1.16, Math.hypot(x - hill.x, z - hill.z))));
+        return times(c, 0.72 + 0.28 * smooth(0.55, 0.98, up));
       },
     },
     RINGS,
     84,
   );
 
-  // the path: a flat roll of clay with a stone at every step along its edges
-  const FLAT = 0.2;
+  hills.forEach(({ x: a, z: b, radius, high: top }, i) => {
+    const tone = i % 2 ? blend(theme.groundAlt, theme.accent, 0.1) : blend(theme.ground, '#ffffff', 0.2);
+    const edge = [0, 0.012, 0.03, 0.05, 0.07].map((d) => radius - d);
+    kit.lathe(
+      [[radius, -0.02], ...[...edge, ...[0.7, 0.45, 0.2, 0].map((t) => (radius - 0.07) * t)].map((r): [number, number] => {
+        const inside = Math.min(1, (radius - r) / 0.07);
+        return [r, top * Math.sqrt(1 - (1 - inside) ** 2)];
+      })],
+      {
+        at: [a, 0, b],
+        finish: 'cloth',
+        shade: 0,
+        color: ([x, y, z]) => times(shaded(tone, x, z), 0.8 + 0.2 * smooth(0, top * 0.8, y)),
+      },
+      Math.round(24 + radius * 60),
+    );
+  });
+
+  const dice = seeded(key);
+  for (const { wide, line } of paths) pathOf(kit, line, wide, world, theme, dice);
+
+  // the shore, and water with a bright rim
+  const { x: px, z: pz, radius } = pond;
+  kit.lathe(
+    soften([
+      [radius * 1.24, -0.02],
+      [radius * 1.2, 0.02],
+      [radius * 1.02, 0.018],
+      [radius * 0.94, -0.045],
+    ]),
+    { at: [px, 0, pz], color: blend(theme.path, theme.ground, 0.3), shade: 0 },
+    44,
+  );
+  kit.lathe(
+    [
+      [radius * 1.04, -0.026],
+      [radius * 0.7, -0.024],
+      [0, -0.023],
+    ],
+    {
+      at: [px, 0, pz],
+      finish: 'gloss',
+      shade: 0,
+      color: ([x, , z]) => {
+        const r = Math.hypot(x - px, z - pz) / radius;
+        return blend(theme.water, '#ffffff', 0.12 + 0.3 * smooth(0.55, 1, r) + 0.08 * Math.sin(r * 26));
+      },
+    },
+    40,
+  );
+
+  tufts(kit, world, theme, dice);
+  return kit;
+}
+
+/** A flat roll of clay with a stone at every step along its edges. */
+const FLAT = 0.2;
+function pathOf(kit: Modeller, line: V3[], wide: number, { ground, pond }: Miniature, theme: Colours, dice: () => number): void {
   kit.tube(
-    path.map(([x, y, z]): V3 => [x, (y + 0.001) / FLAT, z]),
-    (t) => (PATH_WIDE / 2) * mix(0.82, 1.12, smooth(0, 1, t)),
-    { scale: [1, FLAT, 1], color: ([x, , z]) => blend(theme.path, '#ffffff', 0.12 + 0.12 * Math.sin(x * 31 + z * 23)), shade: 0 },
+    line.map(([x, y, z]): V3 => [x, (y + 0.002) / FLAT, z]),
+    (t) => (wide / 2) * mix(0.86, 1.1, t),
+    {
+      scale: [1, FLAT, 1],
+      color: ([x, , z]) => blend(theme.path, '#ffffff', 0.12 + 0.12 * Math.sin(x * 31 + z * 23)),
+      shade: 0,
+    },
     10,
   );
-  const dice = seeded(key);
   let walked = 0;
-  for (let i = 1; i < path.length - 1; i++) {
-    const [a, b] = [path[i - 1]!, path[i]!];
-    walked += Math.hypot(b[0] - a[0], b[2] - a[2]);
-    if (walked < 0.052) continue;
-    walked = 0;
+  for (let i = 1; i < line.length - 1; i++) {
+    const [a, b] = [line[i - 1]!, line[i]!];
     const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
     const long = Math.hypot(dx, dz) || 1;
+    walked += long;
+    if (walked < 0.052) continue;
+    walked = 0;
     for (const side of [-1, 1]) {
-      const away = PATH_WIDE * mix(0.56, 0.66, dice());
+      const away = wide * mix(0.56, 0.66, dice());
       const [x, z] = [b[0] - (dz / long) * side * away, b[2] + (dx / long) * side * away];
-      if (Math.hypot(x, z) > LAND - 0.03) continue;
-      const wide = mix(0.013, 0.021, dice());
+      if (Math.hypot(x, z) > LAND - 0.03 || Math.hypot(x - pond.x, z - pond.z) < pond.radius * 1.2) continue;
+      const size = mix(0.013, 0.021, dice());
       kit.ball(
-        [wide, wide * 0.62, wide * 0.85],
+        [size, size * 0.62, size * 0.85],
         {
-          at: [x, ground(x, z) + wide * 0.18, z],
+          at: [x, ground(x, z) + size * 0.18, z],
           turn: [0, dice() * 180, 0],
           color: blend(theme.path, theme.groundAlt, 0.18 + 0.5 * dice()),
         },
@@ -92,46 +153,26 @@ export function littleLand({ home, pieces, pond, path, ground }: Miniature, them
       );
     }
   }
-
-  // water with a bright rim
-  kit.lathe(
-    [
-      [pond.radius * 1.1, -0.036],
-      [pond.radius * 0.7, -0.034],
-      [0, -0.033],
-    ],
-    {
-      at: [pond.x, 0, pond.z],
-      finish: 'gloss',
-      shade: 0,
-      color: ([x, , z]) => {
-        const r = Math.hypot(x - pond.x, z - pond.z) / pond.radius;
-        return blend(theme.water, '#ffffff', 0.12 + 0.3 * smooth(0.55, 1, r) + 0.08 * Math.sin(r * 26));
-      },
-    },
-    40,
-  );
-
-  tufts(kit, { home, pieces, pond, path, ground }, theme, dice);
-  return kit;
 }
 
 /** Little bushes, buttons and flowers where nothing else stands: they make the big things big. */
 function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => number): void {
-  const { home, pieces, pond, path, ground } = world;
+  const { home, pieces, pond, hills, paths, ground } = world;
   const taken: Array<[x: number, z: number, room: number]> = [
     [home.at[0], home.at[2], home.room],
-    [pond.x, pond.z, pond.radius * 1.2],
+    [pond.x, pond.z, pond.radius * 1.25],
     ...pieces.filter(({ role }) => role !== 'boat').map((one): [number, number, number] => [one.at[0], one.at[2], one.room * 0.8]),
-    ...path.map(([x, , z]): [number, number, number] => [x, z, PATH_WIDE * 0.72]),
+    ...paths.flatMap(({ wide, line }) => line.map(([x, , z]): [number, number, number] => [x, z, wide * 0.72])),
   ];
-  const bush = [blend(theme.groundAlt, theme.accent, 0.12), blend(theme.ground, '#ffffff', 0.22)];
+  const bush = [blend(theme.ground, '#ffffff', 0.42), blend(theme.groundAlt, theme.water, 0.22)];
   const petals = [theme.accent, '#ffffff', '#ffd166', theme.water];
-  for (let tries = 0, made = 0; tries < 400 && made < 34; tries++) {
+  for (let tries = 0, made = 0; tries < 500 && made < 36; tries++) {
     const [angle, away] = [dice() * Math.PI * 2, Math.sqrt(dice()) * (LAND - 0.05)];
     const [x, z] = [Math.sin(angle) * away, Math.cos(angle) * away];
     const wide = mix(0.022, 0.042, dice());
     if (taken.some(([a, b, room]) => Math.hypot(a - x, b - z) < room + wide)) continue;
+    // not on the round edge of a hill
+    if (hills.some((hill) => Math.abs(Math.hypot(hill.x - x, hill.z - z) - hill.radius + 0.03) < 0.05 + wide)) continue;
     taken.push([x, z, wide * 1.4]);
     const y = ground(x, z);
     if (made++ % 2) {

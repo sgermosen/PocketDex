@@ -8,8 +8,8 @@ import { LEGAL } from '../../generated/legal.ts';
 import { nav, openOutside } from '../../nav/index.ts';
 import { useSession } from '../../state/index.ts';
 import {
-  boxesIn,
   Button,
+  boxesIn,
   feel,
   KeeperMedallion,
   LegalText,

@@ -51,15 +51,17 @@ export function LegalScreen({ params: { text: id } }: { params: Screens['legal']
 
 /** Nothing about money without a grown-up, no matter which way led here. The other texts are open. */
 function useOpen(id: LegalId): boolean {
-  const closed = id === 'refunds';
-  const [open, setOpen] = useState(!closed);
+  const [open, setOpen] = useState(id !== 'refunds');
   const asked = useRef(false);
   useEffect(() => {
     // a page that wakes up again has asked already
-    if (!closed || asked.current) return;
+    if (open || asked.current) return;
     asked.current = true;
-    void askOnce().then((yes) => (yes ? setOpen(true) : nav.back()));
-  }, [closed]);
+    void askOnce().then((yes) => {
+      if (yes) setOpen(true);
+      else if (nav.current === 'legal') nav.back();
+    });
+  }, [open]);
   return open;
 }
 

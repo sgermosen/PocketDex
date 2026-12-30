@@ -93,9 +93,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
       <View style={styles.middle}>
-        <Animated.View
-          style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}
-        >
+        <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
           <Ink value={colours.ink}>
             <ScrollView
               contentContainerStyle={[styles.content, tight && styles.contentTight]}

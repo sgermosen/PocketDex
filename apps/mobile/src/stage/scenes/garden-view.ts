@@ -121,22 +121,27 @@ export function freeView(
     const [ax, az] = [Math.sin(yaw * RAD), Math.cos(yaw * RAD)];
     const [eye, reach] = [tall * FACE + Math.sin(pitch * RAD) * distance, Math.cos(pitch * RAD) * distance];
     const outside = Math.abs(place.x + ax * reach) > FENCE.x && place.z + az * reach < FENCE.z;
-    return others.reduce((sum, other) => {
-      const [dx, dz] = [other.x - place.x, other.z - place.z];
-      const along = dx * ax + dz * az;
-      const aside = Math.abs(dx * az - dz * ax);
-      if (Math.hypot(reach - along, aside) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + NEVER;
-      const behindUs = along > reach;
-      if (along < 0.15 || behindUs) return sum;
-      // whatever stands closer to us covers more
-      const bigger = reach / Math.max(0.1, reach - along);
-      const beside = aside * bigger;
-      const half = other.half * bigger;
-      const top = eye + (other.height - eye) * bigger;
-      const covers = clamp(half + wide / 2 - beside, 0, wide) * clamp(top, 0, tall);
-      const inFront = clamp(half + picture.width / 2 - beside, 0, half * 2) * clamp(top + BELOW, 0, picture.height + BELOW);
-      return sum + covers + inFront * IN_FRONT;
-    }, outside ? NEVER : 0);
+    return others.reduce(
+      (sum, other) => {
+        const [dx, dz] = [other.x - place.x, other.z - place.z];
+        const along = dx * ax + dz * az;
+        const aside = Math.abs(dx * az - dz * ax);
+        if (Math.hypot(reach - along, aside) < other.half + ROOM.beside && other.height > eye - ROOM.above)
+          return sum + NEVER;
+        const behindUs = along > reach;
+        if (along < 0.15 || behindUs) return sum;
+        // whatever stands closer to us covers more
+        const bigger = reach / Math.max(0.1, reach - along);
+        const beside = aside * bigger;
+        const half = other.half * bigger;
+        const top = eye + (other.height - eye) * bigger;
+        const covers = clamp(half + wide / 2 - beside, 0, wide) * clamp(top, 0, tall);
+        const inFront =
+          clamp(half + picture.width / 2 - beside, 0, half * 2) * clamp(top + BELOW, 0, picture.height + BELOW);
+        return sum + covers + inFront * IN_FRONT;
+      },
+      outside ? NEVER : 0,
+    );
   };
   return HEIGHTS.flatMap((pitch) => SIDES.map((yaw) => ({ yaw, pitch })))
     .map((view) => ({

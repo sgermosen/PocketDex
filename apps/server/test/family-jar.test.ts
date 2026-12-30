@@ -237,10 +237,9 @@ describe('at the same moment', () => {
   it('two looks write once', async () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
     await silently(() => walk(mum, 900));
-    const { familyNews, families } = world.services;
-    const { id } = await families.info(world.db, (await mum.ok('GET /v1/me')).family.id);
+    const { family: home } = await mum.ok('GET /v1/me');
     const [before] = await revisions([kid]);
-    for (let i = 0; i < 5; i++) familyNews.look(id);
+    for (let i = 0; i < 5; i++) world.services.familyNews.look(home.id);
     await world.settled();
     expect(await revisions([kid])).toEqual([before! + 1]);
     expect(await jars(kid)).toEqual([[0, 900]]);

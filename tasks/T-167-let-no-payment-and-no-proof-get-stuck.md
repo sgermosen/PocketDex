@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-30 03:50
+by: 2026-12-29-a
 needs: [T-078]
 files: [apps/server/src/services/devices.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/google.ts, apps/server/src/config.ts, apps/server/test/adapters/google-store.test.ts, apps/server/test/adapters/fake-google.ts, apps/server/test/accounts/login.test.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/config.test.ts, apps/server/test/db.test.ts, apps/server/test/build.test.ts, apps/server/README.md]
 verify: npx vitest run --project server adapters shop config accounts/login && npm run typecheck
@@ -40,3 +42,6 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [ ] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
 - [ ] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
 - [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
+
+## Where it stands
+A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it. Nothing is there yet.

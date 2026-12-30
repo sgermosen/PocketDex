@@ -99,7 +99,11 @@ export function MeCard() {
       </View>
       {nav.has('wardrobe') ? (
         <Row
-          picture={<Picture><Icon name="slot-hat" size={40} /></Picture>}
+          picture={
+            <Picture>
+              <Icon name="slot-hat" size={40} />
+            </Picture>
+          }
           title={t('garden.side.wardrobe')}
           text={t('settings.me.clothes')}
           onPress={() => nav.push('wardrobe')}

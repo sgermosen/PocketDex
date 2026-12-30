@@ -1,5 +1,5 @@
 import type { EmoteId, ItemId } from '@game/core';
-import { dayKey, EMOTES } from '@game/core';
+import { dayKey } from '@game/core';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { create } from 'zustand';
@@ -20,23 +20,19 @@ import {
   Loading,
   Page,
   PeoplePicker,
-  Plate,
   problemText,
-  READING_WIDTH,
   SHADOW,
   SPACE,
-  Speaker,
-  say,
   useText,
-  useTheme,
   Words,
 } from '../../ui/index.ts';
 import type { Given } from './gifts.ts';
-import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN, treatsOf } from './gifts.ts';
+import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
+import { Pictures, Treats } from './Packing.tsx';
 import { parcelArt } from './parcel-art.ts';
 import { Trouble, useSaid } from './parts.tsx';
-import { Way } from './Way.tsx';
+import { UnderWay } from './Way.tsx';
 
 const useGiven = create<Given>(() => NOTHING_GIVEN);
 /** One page of the notebook for each player and day. */
@@ -63,7 +59,7 @@ export function GiveGift(props: GiveGiftProps) {
   const back = onBack ?? nav.back;
   const frame = { icon: 'gift', onBack: back, backSign: onBack ? 'back' : 'close' } as const;
 
-  if (people.length) return <Packing {...props} people={people} friendsAgain={again} />;
+  if (people.length) return <Pages {...props} people={people} friendsAgain={again} />;
   return (
     <Page title={t('gifts.title')} {...frame}>
       {state === 'loading' ? (
@@ -91,7 +87,7 @@ export function GiveGift(props: GiveGiftProps) {
 
 type Leaf = 'whom' | 'picture' | 'treat' | 'sent';
 
-function Packing({
+function Pages({
   me,
   to,
   people,
@@ -207,7 +203,7 @@ function Packing({
       backSign={isFirst && !onBack ? 'close' : 'back'}
       testID={`give-${leaf}`}
       footer={
-        <View style={styles.footer}>
+        <>
           {said ? <Note text={said} /> : null}
           {leaf === 'treat' ? (
             <Button
@@ -230,7 +226,7 @@ function Packing({
               testID="next"
             />
           )}
-        </View>
+        </>
       }
     >
       <View style={styles.packed}>
@@ -266,86 +262,6 @@ function Packing({
   );
 }
 
-/** Four side by side on every phone. On a tablet they stay together. */
-const ACROSS = 4;
-const GAP = 8;
-const WIDEST = 480;
-function usePlace(): number {
-  const { width } = useWindowDimensions();
-  const room = Math.min(WIDEST, READING_WIDTH, width - 2 * SPACE.normal);
-  return Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);
-}
-
-/** All that can be said: there is no chat. Every picture has its own voice. */
-function Pictures({ value, onChange }: { value: EmoteId | null; onChange(emote: EmoteId): void }) {
-  const t = useText();
-  const { readAloud, language } = useTheme();
-  const place = usePlace();
-  const choose = (id: EmoteId): void => {
-    services.audio.unlock();
-    services.audio.play(`emote-${id}`);
-    services.haptics.play('light');
-    if (readAloud) say({ text: t(`common.emote.${id}`), language });
-    onChange(id);
-  };
-  return (
-    <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('gifts.picture')}>
-      {EMOTES.map((id) => (
-        <Plate
-          key={id}
-          label={t(`common.emote.${id}`)}
-          selected={id === value}
-          tick={id === value}
-          feeling={null}
-          onPress={() => choose(id)}
-          style={[styles.plate, { width: place, height: place }]}
-          testID={`emote-${id}`}
-        >
-          <Icon name={`emote-${id}`} size={Math.round(place * 0.7)} />
-        </Plate>
-      ))}
-    </View>
-  );
-}
-
-/** Whatever tasty is in the bag. A second touch puts it back. */
-function Treats({ value, onChange }: { value: ItemId | null; onChange(item: ItemId | null): void }) {
-  const t = useText();
-  const { readAloud, language } = useTheme();
-  const place = usePlace();
-  const content = useGame((g) => g.content);
-  const bag = useGame((g) => g.player.bag);
-  const treats = useMemo(() => treatsOf(content, bag), [content, bag]);
-  if (!treats.length) return <Speaker text={t('gifts.noTreats')} />;
-  return (
-    <View style={styles.grid} accessibilityLabel={t('gifts.treat')}>
-      {treats.map(({ item, count }) => (
-        <Plate
-          key={item.id}
-          role="checkbox"
-          label={t('gifts.treatCount', { treat: item.name, count })}
-          selected={item.id === value}
-          tick={item.id === value}
-          onPress={() => {
-            const chosen = item.id !== value;
-            if (chosen && readAloud) say({ text: item.name, language });
-            onChange(chosen ? item.id : null);
-          }}
-          style={[styles.plate, { width: place, height: place }]}
-          testID={`treat-${item.id}`}
-        >
-          <Icon name={iconOr(item.icon)} size={Math.round(place * 0.62)} />
-          <View style={styles.count}>
-            <Words kind="label" lines={1}>
-              {t.number(count)}
-            </Words>
-          </View>
-        </Plate>
-      ))}
-    </View>
-  );
-}
-
 function Note({ text }: { text: string }) {
   return (
     <View style={styles.note} accessibilityLiveRegion="polite" testID="note">
@@ -360,8 +276,6 @@ function Note({ text }: { text: string }) {
 function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; onAnother?: (() => void) | undefined }) {
   const t = useText();
   const own = useGame((g) => g.player.profile.avatar);
-  const words = t('gifts.onItsWay', { name: t.nickname(person.nickname) });
-  useSaid(words);
   return (
     <Page
       title={t('gifts.title')}
@@ -370,51 +284,24 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
       backSign="close"
       testID="gift-sent"
       footer={
-        <View style={styles.footer}>
+        <>
           <Button label={t('gifts.lovely')} icon="heart" size="big" wide onPress={onDone} testID="lovely" />
           {onAnother ? (
             <Button label={t('gifts.another')} icon="gift" kind="quiet" wide onPress={onAnother} testID="another" />
           ) : null}
-        </View>
+        </>
       }
     >
-      <View style={styles.sent}>
-        <Way from={own} to={person.avatar}>
-          <Drawn drawing={parcelArt(own.color).whole} size={76} />
-        </Way>
-        <Words kind="title" align="center" accessibilityLiveRegion="polite">
-          {words}
-        </Words>
-      </View>
+      <UnderWay from={own} to={person.avatar} words={t('gifts.onItsWay', { name: t.nickname(person.nickname) })}>
+        <Drawn drawing={parcelArt(own.color).whole} size={76} />
+      </UnderWay>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  footer: { gap: SPACE.small },
   packed: { alignItems: 'center', gap: SPACE.tiny },
   word: { alignSelf: 'stretch' },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    maxWidth: WIDEST,
-    gap: GAP,
-  },
-  plate: { flexGrow: 0 },
-  count: {
-    position: 'absolute',
-    right: 4,
-    bottom: 3,
-    minWidth: 26,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colours.paperEdge,
-    backgroundColor: colours.paperLight,
-  },
   note: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -428,5 +315,4 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.low,
   },
   noteWords: { flexGrow: 1, flexShrink: 1 },
-  sent: { flexGrow: 1, justifyContent: 'center', gap: SPACE.large, paddingVertical: SPACE.large },
 });

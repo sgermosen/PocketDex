@@ -1,7 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { useDevice } from '../../state/index.ts';
-import { Heard, hush, Icon, Row, SPACE, say, Slider, Toggle, toSay, useText, useTheme, vinyl, Words } from '../../ui/index.ts';
+import {
+  Heard,
+  hush,
+  Icon,
+  Row,
+  Slider,
+  SPACE,
+  say,
+  Toggle,
+  toSay,
+  useText,
+  useTheme,
+  vinyl,
+  Words,
+} from '../../ui/index.ts';
 import type { Look, SwitchRow } from './settings.ts';
 
 /** A sign on a round toy: its colour is easier to find again than its shape. */
@@ -24,7 +38,15 @@ export function Badge({ sign, colour }: Look) {
 }
 
 /** Lines that belong together. The picture in front of the title is for everybody who does not read it. */
-export function Group({ title, picture, children }: { title: string; picture?: React.ReactNode; children: React.ReactNode }) {
+export function Group({
+  title,
+  picture,
+  children,
+}: {
+  title: string;
+  picture?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <View style={styles.group}>
       <View style={styles.title}>
@@ -50,7 +72,8 @@ export function SwitchLine({ id, sign, colour, phoneAsks }: SwitchRow) {
     useDevice.getState().change({ [id]: next });
     if (id === 'haptics' && next) services.haptics.play('success');
     if (id === 'readAloud') return next ? void say({ text: t('settings.sound.hello'), who: 'wick', language }) : hush();
-    if (useDevice.getState().settings.readAloud) say({ text: `${title}: ${t(next ? 'rules.on' : 'rules.off')}`, language });
+    if (useDevice.getState().settings.readAloud)
+      say({ text: `${title}: ${t(next ? 'rules.on' : 'rules.off')}`, language });
   };
   return (
     <Heard text={toSay(title, text)}>

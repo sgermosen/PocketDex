@@ -213,10 +213,17 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   await game.page.waitForTimeout(900);
   expect((await spoken()).at(-1)).toMatch(/This patch/);
   await game.tap('Skip');
+  expect((await spoken()).at(-1), 'whoever leaves hears no more of it').toBeNull();
   await game.at('campfire');
   await game.page.waitForTimeout(900);
-  expect((await spoken()).at(-1), 'the story is over, and nobody says it again').toBeNull();
+  expect((await spoken()).at(-1), 'nobody says it again').toBeNull();
   expect(await times(/This patch/)).toBe(2);
+  // a touch says it once more, and nobody talks on when the phone goes to bed
+  await game.text(/This patch/).click();
+  expect((await spoken()).at(-1)).toMatch(/This patch/);
+  await game.tap('Home');
+  await expect(game.page.getByTestId('good-night')).toBeVisible();
+  expect((await spoken()).at(-1), 'the fire is out').toBeNull();
 });
 
 /** With the 3D picture, which takes its time without a graphics card: until the guardian is there and the camera stands still. */
