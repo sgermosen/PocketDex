@@ -436,24 +436,31 @@ describe('a clock that is ahead', () => {
     await expectToday(tablet);
   });
 
-  it('by a month: nobody is on the map, and whoever comes along comes home, but no guest of a festival that is far away', async () => {
-    const tablet = await putForward(30 * DAY);
-    tablet.beat();
-    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
-    meetUntil(tablet, 12, { map: false });
-    const { content, player } = tablet.store;
-    const isGuest = (id: string): boolean => !!content.speciesById.get(id)!.eventId;
-    const guests = Object.values(player.creatures).filter((one) => isGuest(one.speciesId));
-    tablet.online = true;
-    await tablet.talk();
-    const back = Object.values(tablet.store.player.creatures);
-    expect(back.filter((one) => isGuest(one.speciesId))).toEqual([]);
-    expect(back).toHaveLength(12 - guests.length);
-    expect(friendsOf(player)).toEqual(expect.arrayContaining(friendsOf(tablet.store.player)));
-    // and somebody says so
-    expect(tablet.store.wentBack?.species.sort() ?? []).toEqual(guests.map((one) => one.speciesId).sort());
-    await expectToday(tablet);
-  });
+  it.each([
+    ['a month', 30],
+    ['a year', 365],
+    ['ten years', 3650],
+  ])(
+    'by %s: nobody is on the map, and whoever comes along comes home, but no guest of a festival that is far away',
+    async (_, days) => {
+      const tablet = await putForward(days * DAY);
+      tablet.beat();
+      if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+      meetUntil(tablet, 12, { map: false });
+      const { content, player } = tablet.store;
+      const isGuest = (id: string): boolean => !!content.speciesById.get(id)!.eventId;
+      const guests = Object.values(player.creatures).filter((one) => isGuest(one.speciesId));
+      tablet.online = true;
+      await tablet.talk();
+      const back = Object.values(tablet.store.player.creatures);
+      expect(back.filter((one) => isGuest(one.speciesId))).toEqual([]);
+      expect(back).toHaveLength(12 - guests.length);
+      expect(friendsOf(player)).toEqual(expect.arrayContaining(friendsOf(tablet.store.player)));
+      // and somebody says so
+      expect(tablet.store.wentBack?.species.sort() ?? []).toEqual(guests.map((one) => one.speciesId).sort());
+      await expectToday(tablet);
+    },
+  );
 
   it('lets nobody be met a second time when the day that it showed is really there', async () => {
     const tablet = await putForward(DAY);

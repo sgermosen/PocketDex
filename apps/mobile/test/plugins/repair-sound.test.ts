@@ -10,6 +10,12 @@ const app = fileURLToPath(new URL('../../', import.meta.url));
 const library = dirname(createRequire(import.meta.url).resolve('expo-audio/package.json'));
 const read = (...path: string[]): string => readFileSync(join(library, ...path), 'utf8');
 const script = readFileSync(join(app, 'plugins/repair-sound.gradle'), 'utf8');
+/** Everything that the library does on Android. */
+const code = join(library, 'android/src/main/java/expo/modules/audio');
+const all = readdirSync(code, { recursive: true, encoding: 'utf8' })
+  .filter((name) => name.endsWith('.kt'))
+  .map((name) => readFileSync(join(code, name), 'utf8'))
+  .join('\n');
 
 describe('the buttons of the headphones stay with the music of the family', () => {
   it('because the app is built with the repair', () => {
@@ -35,15 +41,16 @@ describe('the buttons of the headphones stay with the music of the family', () =
       );
     expect(wants).toEqual([]);
   });
+
+  it('and the game plays along with others: with any other mode Android would silence the podcast at the first click', () => {
+    expect(readFileSync(join(app, 'src/services/phone/audio.ts'), 'utf8')).toContain(
+      "interruptionMode: 'mixWithOthers'",
+    );
+    expect(all).toContain('MIX_WITH_OTHERS -> null');
+  });
 });
 
 describe('the library', () => {
-  const code = join(library, 'android/src/main/java/expo/modules/audio');
-  const all = readdirSync(code, { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.kt'))
-    .map((name) => readFileSync(join(code, name), 'utf8'))
-    .join('\n');
-
   it('still opens a session for every player: the day it does not, the repair can go', () => {
     expect(read('android/src/main/java/expo/modules/audio/AudioPlayer.kt')).toContain(
       'override var mediaSession: MediaSession = buildBasicMediaSession(context, ref)',
