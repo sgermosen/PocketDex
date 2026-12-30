@@ -46,7 +46,10 @@ describe('the line above the picture', () => {
 
   it('breaks where somebody takes a breath, not in the exact middle', () => {
     expect(inTwo('How does it feel? Ask each other.')).toEqual(['How does it feel?', 'Ask each other.']);
-    expect(inTwo('One ribbon, two fingers: one big, one small')).toEqual(['One ribbon, two fingers:', 'one big, one small']);
+    expect(inTwo('One ribbon, two fingers: one big, one small')).toEqual([
+      'One ribbon, two fingers:',
+      'one big, one small',
+    ]);
     expect(inTwo('Home')).toEqual(['Home']);
   });
 

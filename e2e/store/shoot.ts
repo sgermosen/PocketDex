@@ -55,7 +55,10 @@ async function frame(
     .finger { position: absolute; translate: -50% -50%; border-radius: 50%;
       background: radial-gradient(circle, #fff 0 22%, #ffe9a6 36%, #ffc64d99 60%, #ffb02e00 100%) }
   </style><div id="line"></div><div id="app">${alien ? `<img class="behind" src="${picture}">` : ''}<img id="picture" src="${picture}">${fingers
-    .map(({ x, y, radius }) => `<i class="finger" style="left:${x}px;top:${y}px;width:${radius * 2}px;height:${radius * 2}px"></i>`)
+    .map(
+      ({ x, y, radius }) =>
+        `<i class="finger" style="left:${x}px;top:${y}px;width:${radius * 2}px;height:${radius * 2}px"></i>`,
+    )
     .join('')}</div>`);
   const words = inTwo(line);
   const { edge, widest } = await page.evaluate(async (words) => {
@@ -130,7 +133,10 @@ export async function shoot(
     await game.settled(still);
     const picture = address(await game.page.screenshot({ timeout: 180_000 }));
     const table = await game.page.context().newPage();
-    write(placeOf(language, store, String(number)), await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }));
+    write(
+      placeOf(language, store, String(number)),
+      await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),
+    );
     await table.close();
   }
 }
@@ -145,7 +151,10 @@ export async function shootKitchen(page: Page): Promise<void> {
     const photo = [`kitchen.${language}.png`, 'kitchen.png'].map((name) => join(STORE, name)).find(existsSync);
     const [done, missing] = [placeOf(language, store, '6'), placeOf(language, store, '6-is-missing')];
     for (const old of [done, missing]) rmSync(old, { force: true });
-    if (!photo) console.log(`  MISSING: picture 6 is a photo of a real kitchen. Put it into .data/store/kitchen.png (${language}, ${store})`);
+    if (!photo)
+      console.log(
+        `  MISSING: picture 6 is a photo of a real kitchen. Put it into .data/store/kitchen.png (${language}, ${store})`,
+      );
     const sign = `data:image/svg+xml,${encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440"><rect width="440" height="440" fill="#fff3d9"/><g font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#a83a08"><text x="220" y="200">MISSING</text><text x="220" y="234">a photo of a real kitchen</text><text x="220" y="268">.data/store/kitchen.png</text></g></svg>`,
     )}`;
