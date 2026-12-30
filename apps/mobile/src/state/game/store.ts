@@ -53,6 +53,8 @@ export function createGame(deps: GameDeps): Game {
   let refusedImport = false;
   /** The server has answered since the app came to the front and since the last failure: this phone knows the time. */
   let greeted = false;
+  /** The clock was ahead when something was played that the server does not know yet. */
+  let movedBack = false;
   let lastBeat = deps.now();
   let wakingUntil = 0;
   let lane: Promise<unknown> = Promise.resolve();
@@ -143,6 +145,8 @@ export function createGame(deps: GameDeps): Game {
     const { player, content } = store.getState();
     const now = deps.now();
     const tz = deps.tz();
+    // the walk of before moves back first, as long as the clock knows by how much
+    if (deps.aheadBy?.()) putRight(now);
     const result = judge(cmd, now, tz, parent);
     if (!result.ok) return result;
     if (cmd.type === 'tick' && !result.events.length && samePlayer(player, result.state))
@@ -159,6 +163,15 @@ export function createGame(deps: GameDeps): Game {
     saver.within(quiet ? SOON.saveWalk : SOON.save);
     if (result.events.length) events.emit(result.events, next);
     return { ok: true, state: next, events: result.events };
+  }
+
+  /**
+   * What a phone with a wrong clock has calculated differs a little: revision 0 never fits, so the server answers with its own version.
+   */
+  function putRight(now: number): void {
+    if (!queue.noLaterThan(now, deps.aheadBy?.() ?? 0)) return;
+    rev = 0;
+    movedBack = true;
   }
 
   /** The server never lets the time of a player go back. A guest plays by the clock of the phone, whatever happens to it. */
@@ -266,14 +279,13 @@ export function createGame(deps: GameDeps): Game {
       failures = 0;
       return;
     }
+    if (queue.length) store.setState({ wentBack: null });
     let size: number = BALANCE.trust.batch;
     let again: boolean;
     do {
       again = false;
       const mine = epoch;
-      // what a phone with a wrong clock has calculated differs a little: revision 0 never fits, so the server answers
-      // with its own version
-      if (greeted && queue.noLaterThan(deps.now())) rev = 0;
+      if (greeted) putRight(deps.now());
       const batch = greeted ? queue.take(size) : [];
       let reply: SyncResponse;
       try {
@@ -310,9 +322,25 @@ export function createGame(deps: GameDeps): Game {
   }
 
   function settle(ids: string[], reply: SyncResponse): void {
+    const { player: before, content } = store.getState();
+    const { since = Number.POSITIVE_INFINITY } = queue;
     queue.settle(ids);
     rev = reply.rev;
-    if (reply.state) store.setState(({ content }) => ({ player: queue.replay(reply.state!, content, who()) }));
+    if (reply.state) {
+      const player = queue.replay(reply.state, content, who());
+      // nobody whom the family has met just now disappears without a word
+      const species = Object.values(before.creatures)
+        .filter((one) => one.metAt >= since && !player.creatures[one.uid])
+        .map((one) => one.speciesId);
+      const { wentBack } = store.getState();
+      store.setState({
+        player,
+        wentBack: species.length
+          ? { species: [...(wentBack?.species ?? []), ...species], clock: movedBack || !!wentBack?.clock }
+          : wentBack,
+      });
+    }
+    if (!queue.length) movedBack = false;
     saver.within(SOON.save);
   }
 
@@ -321,6 +349,7 @@ export function createGame(deps: GameDeps): Game {
     content: shipped,
     player: nobody,
     sync: 'guest',
+    wentBack: null,
     run,
     wouldRefuse(cmd, { parent = false } = {}) {
       const answer = judge(cmd, deps.now(), deps.tz(), parent);

@@ -56,6 +56,11 @@ export class CommandQueue {
     return this.entries.at(-1);
   }
 
+  /** The time of the first one that is waiting. */
+  get since(): number | undefined {
+    return this.entries[0]?.at;
+  }
+
   /** Exactly what the server gets, in the order in which it happened. */
   plain(): QueuedCommand[] {
     return this.entries.map(plain);
@@ -67,7 +72,10 @@ export class CommandQueue {
    */
   add(entry: QueuedCommand, before: PlayerState, after: PlayerState, content: GameContent): PlayerState {
     const { last, beforeLast } = this;
-    const cmd = last && !last.sent && beforeLast && last.tz === entry.tz && last.shownAt === undefined ? joined(last.cmd, entry.cmd) : null;
+    const cmd =
+      last && !last.sent && beforeLast && last.tz === entry.tz && last.shownAt === undefined
+        ? joined(last.cmd, entry.cmd)
+        : null;
     if (last && beforeLast && cmd) {
       const result = execute(beforeLast, cmd, { now: entry.at, tz: entry.tz, content });
       if (result.ok && alike(result.state, after)) {
@@ -84,16 +92,20 @@ export class CommandQueue {
   /**
    * The clock of this phone was ahead and has been corrected: nothing that is waiting can have happened later than now,
    * and the server refuses what comes from the future. The time between two commands stays as it was, or a whole walk would
-   * have happened in one moment, and the server does not believe that either. Returns whether anything was changed.
+   * have happened in one moment, and the server does not believe that either. aheadBy: by how much the clock was wrong, when that is
+   * known: whoever has played before supper and finds the network after it has not played in the quiet hours.
+   *
+   * A moved command remembers what the clock showed. The rules find those who were met there by it (Engine.seen), and count everything
+   * else in the true time. Returns whether anything was changed.
    */
-  noLaterThan(now: number): boolean {
+  noLaterThan(now: number, aheadBy = 0): boolean {
     let next = now;
     let ahead = 0;
     let changed = false;
     for (const entry of [...this.entries].reverse()) {
       // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
       if (entry.at <= next) ahead = 0;
-      else ahead = Math.max(ahead, entry.at - next);
+      else ahead = Math.max(ahead, aheadBy, entry.at - next);
       if (ahead) {
         changed = true;
         entry.shownAt ??= entry.at;

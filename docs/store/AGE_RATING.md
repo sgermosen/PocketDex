@@ -37,7 +37,7 @@ first. Two answers still need a decision, see part 3.
 | Topic                                                          | Answer                                                                                                                        |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Violence, fear, sexuality, language, drugs, gambling           | No                                                                                                                            |
-| Can players interact or exchange content?                      | Yes: fixed pictures, treats of the game and trades of creatures between friends whom adults have approved. No free text, voice or pictures of their own |
+| Can players interact or exchange content?                      | Yes: fixed pictures, treats of the game, trades of creatures and a Cheer-Off played together live, between friends whom adults have approved. No free text, voice or pictures of their own |
 | Does the app share the player's location with others?          | No                                                                                                                            |
 | Digital purchases?                                             | Yes, real money, from 1.99 to 9.99                                                                                            |
 | Random paid items?                                             | No                                                                                                                            |

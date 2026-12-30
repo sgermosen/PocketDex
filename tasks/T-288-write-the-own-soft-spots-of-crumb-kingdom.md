@@ -5,9 +5,7 @@ phase: 2
 tier: haiku
 size: S
 area: content
-status: taken
-since: 2026-12-30 11:07
-by: 2026-12-30-a
+status: done
 needs: [T-279]
 files: [packages/content/src/realms/crumb-kingdom.ts, packages/content/src/es/crumb-kingdom.ts]
 verify: npm run content:check -- --only=crumb-kingdom && npm run content:check -- --language=es && npm test -- --project content
@@ -48,7 +46,7 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [x] `npm run content:check` no longer names globe crumb-kingdom, and has no errors in both languages
 - [x] Each sentence was read aloud and fits only this one
 - [x] No charm is the own soft spot of more than five
-- [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+- [x] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
@@ -74,3 +72,5 @@ The others: Hoptoast, Stirlock (its gift is in it now: the chocolate on your nos
 **Next step:** look at the page of three of them in the album (the open box), then `done`.
 
 **The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Scorchibald, Oopsorbet, Sitadel, Tiltoria (it leans on its stone; before one had to know a famous tower) and Bananagain, Ketchuproar in English, Undercarrot in Spanish. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.
+
+**The pages of the album** (2026-12-30-a, 11:32 UTC, `web-try-wishes-mya1uhf9`): Scoopberg, Stirlock, Unlabella and Wasagna, among them the longest sentence of each language, were looked at in English and in Spanish, on the usual phone and on one of 320 points. Everything fits, and nothing is cut.

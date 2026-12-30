@@ -61,6 +61,7 @@ export class Phone {
       now: () => this.clock.clock.now(),
       tz: () => this.clock.clock.tz(),
       notBefore: (time) => this.clock.notBefore(time),
+      aheadBy: () => this.clock.aheadBy(),
       id: () => `${this.name}-command-${++this.ids}`,
       session: () => this.session,
       confirmed: () => this.confirmed,

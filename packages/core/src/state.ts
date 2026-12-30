@@ -306,6 +306,8 @@ export interface Outing {
   sunset: boolean;
   /** Last command while it was running. An outing that nobody ended ends by itself after some hours. */
   seenAt?: number;
+  /** So much the clock of the phone was ahead at that moment. Missing = it was right. See Engine.seen. */
+  aheadBy?: number;
 }
 
 /** Family Trail: counts outings, never drops, never punishes a pause. */

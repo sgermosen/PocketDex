@@ -54,6 +54,7 @@ export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
   s.outing = {
     startedAt: g.now,
     seenAt: g.now,
+    ...(g.seen.now > g.now ? { aheadBy: g.seen.now - g.now } : {}),
     activeMs: 0,
     daylightMs: s.safety.outingMinutes * MINUTE,
     extended: false,

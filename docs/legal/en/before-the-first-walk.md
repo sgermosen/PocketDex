@@ -37,6 +37,7 @@ swap.
 | a street is in the way | we cross together at the lights or the crossing. Or we turn round: somebody waits on this side, too. |
 | somebody we do not know speaks to us | the child comes to the grown-up. It does not go along, show the phone, or tell its name or its way. The game never asks you to meet anybody. |
 | there is a fence, a private garden, a building site or a railway | we stay outside. |
+| a park has a gate | we read at what time it closes, and we are out before. Our map does not know it. |
 | there is water | the grown-up stays within reach of an arm. We do not play at the edge. |
 | a dog comes | we stand still and do not run. We ask its human before we touch it. |
 | it is hot or cold | we walk in the shade, with water and a hat, or in a warm jacket. Above 32 °C (90 °F) or below −9 °C (15 °F) "feels like", we play at home. |

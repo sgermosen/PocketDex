@@ -53,7 +53,7 @@ lost.
 
 ## Where it stands
 **30 December, 11:30 UTC.** Built. All 18 tests of `sizes` and `on-stage` are green since the last change of the code, in two runs here: 16 until 10:58, when the time of that run was over, and the other two at 11:25 UTC.
-Neighbours, on GitHub since 10:25 UTC: `album saga` (32), `photo settings` (30), `wardrobe shop trades` (36), `phone-layout gallery` (8) and `outing` are green. `match` had three red tests: 186 and 453 are known and were repaired by T-268 after that run had begun; 318 (*with the 3D picture*) waited 40 seconds for a note to leave.
+Neighbours, on GitHub since 10:25 UTC: `album saga` (32), `photo settings` (30), `wardrobe shop trades` (36), `phone-layout gallery` (8) and `outing` are green. `match` had three red tests: 186 and 453 are known and were repaired by T-268 after that run had begun; 318 (*with the 3D picture*) waited 40 seconds for a note to leave. All three were green here at 11:33 UTC with the files of that hour; why the note stayed on GitHub is not known.
 **Missing:** the photos of the real Android app, and somebody else who attacks it. **Look first** at the first pictures after opening (`whoever opens a screen ...`) and at the `Toasts`, because their shape depends on their own height.
 
 What there is:

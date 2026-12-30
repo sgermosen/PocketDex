@@ -51,5 +51,13 @@ export const shell = {
     chime: 'La campanilla está cantando',
     dusk: 'El sol está bajando. Hora de volver a casa.',
     sleepy: 'Buenas noches, pequeño globo',
+    wentBack: {
+      one: '{name} volvió al globo. Pueden encontrarse otra vez en un paseo.',
+      other: '{count} Brumigos volvieron al globo. Pueden encontrarse otra vez en un paseo.',
+    },
+    wentBackClock: {
+      one: 'El reloj estaba mal, y {name} volvió al globo. Pueden encontrarse otra vez en un paseo.',
+      other: 'El reloj estaba mal, y {count} Brumigos volvieron al globo. Pueden encontrarse otra vez en un paseo.',
+    },
   },
 } as const satisfies Translation<typeof source>;

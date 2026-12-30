@@ -21,8 +21,13 @@ const keep = <T>(list: T[], stays: (x: T) => boolean): T[] => (list.every(stays)
 
 const lasts = (x: { until: number; left?: number }, now: number): boolean => x.left !== undefined || x.until > now;
 /** Hours without a sign of life: the next command ends this walk, unless it brings the steps of a pocket. */
-export const isForgotten = (o: PlayerState['outing'], now: number): boolean =>
-  !!o && now - (o.seenAt ?? o.startedAt) > BALANCE.limits.forgottenOutingHours * HOUR;
+export const isForgotten = (o: PlayerState['outing'], now: number, seen = now): boolean => {
+  if (!o) return false;
+  const last = o.seenAt ?? o.startedAt;
+  // a clock that jumps ahead has ended the walk on the phone, and whoever set out again shall not find it still running
+  const silence = Math.max(now - last, seen - last - (o.aheadBy ?? 0));
+  return silence > BALANCE.limits.forgottenOutingHours * HOUR;
+};
 /** When the silence ended. A phone in the pocket tells of the whole walk afterwards, and nobody was silent while walking. */
 const silentUntil = (now: number, walkedMs: number): number =>
   now - Math.min(BALANCE.trust.pocketMs, Math.max(0, Number(walkedMs) || 0));
@@ -59,9 +64,10 @@ const isMissing =
  * Is there anything to roll? Asked before every command and nearly always answered with no. It reads the plain state,
  * because looking for the answer in a draft costs more than most rules, and a phone in a pocket feels that.
  */
-function due(s: PlayerState, ctx: Ctx, walkedMs: number): boolean {
+function due(s: PlayerState, ctx: Ctx, walkedMs: number, ahead: number): boolean {
   const { now, content } = ctx;
-  if (wasAhead(s, now) || isForgotten(s.outing, silentUntil(now, walkedMs)) || isNewDay(s, dayKey(ctx))) return true;
+  const until = silentUntil(now, walkedMs);
+  if (wasAhead(s, now) || isForgotten(s.outing, until, until + ahead) || isNewDay(s, dayKey(ctx))) return true;
   if (content.realms.some((realm) => isMet(s, realm)) || content.cosmetics.some(isMissing(s))) return true;
   if (s.guest && seedDays(ctx).some((d) => s.seeds[d] === undefined)) return true;
   const week = weekOf(s.day.dayKey);
@@ -78,8 +84,8 @@ function due(s: PlayerState, ctx: Ctx, walkedMs: number): boolean {
 
 /** walkedMs: this command brings the news of so much walking. */
 export function rollCalendar(g: Engine, walkedMs = 0): void {
-  if (!due(original(g.s)!, g.ctx, walkedMs)) {
-    if (g.s.outing) g.s.outing.seenAt = g.now;
+  if (!due(original(g.s)!, g.ctx, walkedMs, g.seen.now - g.now)) {
+    showLife(g);
     return;
   }
   putClockRight(g);
@@ -108,9 +114,18 @@ function putClockRight(g: Engine): void {
 }
 
 function endForgottenOuting(g: Engine, walkedMs: number): void {
-  const o = g.s.outing;
-  if (isForgotten(o, silentUntil(g.now, walkedMs))) finishOuting(g, true);
-  else if (o) o.seenAt = g.now;
+  const until = silentUntil(g.now, walkedMs);
+  if (isForgotten(g.s.outing, until, until + g.seen.now - g.now)) finishOuting(g, true);
+  else showLife(g);
+}
+
+function showLife(g: Engine): void {
+  const { outing } = g.s;
+  if (!outing) return;
+  outing.seenAt = g.now;
+  const ahead = g.seen.now - g.now;
+  if (ahead) outing.aheadBy = ahead;
+  else delete outing.aheadBy;
 }
 
 function rollDay(g: Engine): void {

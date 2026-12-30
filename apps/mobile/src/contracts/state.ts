@@ -17,6 +17,7 @@ import type {
   PlayerState,
   RegisterRequest,
   Result,
+  SpeciesId,
   StageId,
   Vec2,
   WalkMode,
@@ -47,6 +48,11 @@ export interface GameStore {
    *   await useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } }));
    */
   onServer<T>(call: () => Promise<T>): Promise<T>;
+  /**
+   * Who was met out there and could not come home, because the server does not allow it, for example more friends from the sofa than a day has.
+   * clock = the clock of this phone was ahead meanwhile. Somebody has to say it. null = everybody has come home.
+   */
+  wentBack: { species: SpeciesId[]; clock: boolean } | null;
   /** Erases the player from this phone. */
   forget(): Promise<void>;
 }

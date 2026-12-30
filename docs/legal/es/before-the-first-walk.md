@@ -37,6 +37,7 @@ Luego se puede cambiar.
 | hay una calle en medio | cruzamos de la mano por el semáforo o el paso de peatones. O damos la vuelta: en este lado también espera alguien. |
 | nos habla alguien que no conocemos | volvemos con nuestro adulto. No vamos con nadie, no enseñamos el teléfono y no decimos ni nuestro nombre ni adónde vamos. El juego nunca pide quedar con nadie. |
 | hay una valla, un jardín privado, una obra o una vía de tren | nos quedamos fuera. |
+| un parque tiene puerta | miramos a qué hora cierra y salimos antes. Nuestro mapa no lo sabe. |
 | hay agua | alguien grande está a la distancia de un brazo. No jugamos en la orilla. |
 | viene un perro | no nos movemos y no corremos. Antes de tocarlo preguntamos a su humano. |
 | hace calor o frío | vamos por la sombra, con agua y gorra, o bien abrigados. Con más de 32 °C o menos de −9 °C de sensación térmica jugamos en casa. |

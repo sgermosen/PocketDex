@@ -29,17 +29,20 @@ agrees. The game is not in danger, because nothing happens without the own grown
 
 ## Steps
 1. **A new code.** `'POST /v1/friends/code': { body: { player?: string }; reply: { friendCode: string } }`, access `adult`: for oneself or for a child of the own family (`whose` in `friends.ts`), limit 10 a day by family. The old code is dead at once. Friends and open requests stay: they do not depend on it.
-   The notice `family` brings the new code to the phone of the child, which shows it with the next `GET /v1/me`.
+   The notice `family` brings the new code to the phone of the child, which shows it with the next `GET /v1/me`. This is the only route for it: T-162 had planned a second one.
 2. **Never again.** `014_no_thanks.sql`: `no_thanks(by_id, who_id UUID → players CASCADE, at BIGINT, PRIMARY KEY (by_id, who_id))`. It is written with the no: `DELETE /v1/friends/:id?never=1` and `POST /v1/approvals/:id { approve: false, never: true }`, there for the child. Only a grown-up may say it, for himself or for an own child: for a
    child a no is for today.
 3. **Nobody hears about it.** Whoever is meant asks as before and gets the same answers as before (`waitingParent`, `outgoing`), and the request rests until it goes after 90 days. The other side sees nothing: no entry, no notice, no question. So it is one more reason in `statusFor`, next to `othersPaused`, and not a refusal in `ask`.
 4. **A way back.** `GET /v1/friends/never[?player=]`, access `adult`: names and figures, and `DELETE /v1/friends/never/:id[?player=]`. Asking somebody oneself, or accepting, takes it away as well: whoever says yes means yes.
 5. **Screens.** On the phone of a grown-up, in *Friends of {name}* (T-062): *A new code* with one sentence (*"The old picture does not work any more. Friends stay friends."*), and after *End*, and after a no in *Questions* (T-063), a quiet second choice: *Never again*. No red, no list of bad people, no reason asked.
+   Where a grown-up says no, one sentence helps against somebody who asks again and again: *"Give {name} a new code, then nobody finds {name} with the old one."*
 6. **Documents.** DATA_MAP part E: who does not want to hear from whom, until it is taken back or one of the two leaves; in the export only of the family that said it. SAFETY_CONCEPT 3. SECURITY section 6.
 
 ## Easy to get wrong
 - An answer, the number of asks or the day on which a request disappears must not tell that somebody has said never again. Play it with the test of the two places in `attacks.test.ts`
 - `needRoom` counts what a player has asked, also what nobody will ever answer: that is right, otherwise a sixth open request would tell it
+- **One friendship opens the table of a Cheer-Off to both whole families** (`familiesMayMeet` in `friends.ts`; `parties.ts` asks it again after every notice `friend`). Somebody to whom a family has said never again must not come to its table through the friendship of a brother or a sister: the same answer as for a wrong code,
+  and a table that is open at that moment loses that seat, as it does when somebody is paused (`test/live-line/tables.test.ts`)
 - The friend code is in the export and in `GET /v1/me` of the player only. Never write an old one into a log or an event
 - A code is guessed ten times an hour at most (`friend:<playerId>`): a new route must not count on the same key
 

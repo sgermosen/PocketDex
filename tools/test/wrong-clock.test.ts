@@ -4,7 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import type { QueuedCommand } from '@game/core';
-import { DAY, dayKey, HOUR, MINUTE } from '@game/core';
+import { BALANCE, DAY, dayKey, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNet } from '../../apps/mobile/src/services/net/client.ts';
 import { isOurWord } from '../../apps/mobile/src/services/net/our-words.ts';
@@ -18,7 +18,7 @@ import { createGame } from '../../apps/mobile/src/state/game/store.ts';
 import type { Game } from '../../apps/mobile/src/state/game/types.ts';
 import { MemoryLocal } from '../../apps/mobile/test/support/memory.ts';
 import { ManualTime, settled } from '../../apps/mobile/test/support/time.ts';
-import { friendsOf, meetUntil, play } from '../../apps/mobile/test/support/walk.ts';
+import { finishMeeting, friendsOf, meetUntil, play } from '../../apps/mobile/test/support/walk.ts';
 import type { Phone } from '../../apps/server/test/support/phone.ts';
 import type { World } from '../../apps/server/test/support/world.ts';
 import { startWorld } from '../../apps/server/test/support/world.ts';
@@ -54,12 +54,12 @@ class Tablet {
 
   /** The app is closed, however suddenly, and opened again. Only what was saved is still there. */
   async open(): Promise<void> {
-    const { clock, notBefore, correctClock } = createClock(
+    const { clock, notBefore, correctClock, aheadBy } = createClock(
       { now: () => this.time.now + this.ahead, tz: () => this.tz },
       this.local,
       { get: async () => 'a session' },
     );
-    this.clock = { clock, notBefore, correctClock };
+    this.clock = { clock, notBefore, correctClock, aheadBy };
     const net = createNet({
       baseUrl: '',
       client: 'android/1.0.0',
@@ -79,6 +79,7 @@ class Tablet {
       now: clock.now,
       tz: clock.tz,
       notBefore,
+      aheadBy,
       id: () => `${this.name}-${++this.ids}`,
       session: () => ({ playerId: this.account.id, role: 'adult' }),
       confirmed: () => false,
@@ -328,6 +329,157 @@ describe('fifteen meetings without a network, against the real server', () => {
 });
 
 describe('a clock that is ahead', () => {
+  /** Somebody has set the wrong hour on the way, or a child wants the presents of tomorrow. */
+  async function putForward(ahead: number): Promise<Tablet> {
+    const tablet = await outside();
+    await tablet.rest();
+    tablet.ahead = ahead;
+    return tablet;
+  }
+
+  it.each([
+    ['ten minutes', 10 * MINUTE],
+    ['half an hour', 30 * MINUTE],
+    ['an hour', HOUR],
+    ['three hours', 3 * HOUR],
+    ['a night', 11 * HOUR],
+    ['a day', DAY],
+    ['three days', 3 * DAY],
+    ['a week', 7 * DAY],
+  ])('by %s brings fifteen friends home, and fifteen more in the true evening after it', async (_, ahead) => {
+    const tablet = await putForward(ahead);
+    await meet(tablet, 8);
+    await tablet.open();
+    await meet(tablet, 15);
+    await comeHome(tablet);
+    expect(tablet.store.wentBack).toBeNull();
+    await expectToday(tablet);
+    // somebody has put it right meanwhile
+    tablet.ahead = 0;
+    tablet.time.now += 2 * HOUR;
+    tablet.online = false;
+    await tablet.open();
+    await meet(tablet, 30);
+    await comeHome(tablet);
+    await expectToday(tablet);
+  });
+
+  it('for one meeting only, and then put back by hand', async () => {
+    const tablet = await putForward(DAY);
+    await meet(tablet, 1);
+    tablet.ahead = 0;
+    await meet(tablet, 15);
+    await comeHome(tablet);
+    await expectToday(tablet);
+  });
+
+  it('in the middle of a walk that began with the right time', async () => {
+    const tablet = await outside();
+    await meet(tablet, 7);
+    tablet.ahead = DAY;
+    await meet(tablet, 15);
+    await comeHome(tablet);
+    await expectToday(tablet);
+  });
+
+  it('brings everybody home from the way when nobody can be on the map, because it is a month ahead', async () => {
+    const tablet = await putForward(30 * DAY);
+    tablet.beat();
+    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+    meetUntil(tablet, 6, { map: false });
+    const friends = friendsOf(tablet.store.player);
+    tablet.online = true;
+    await tablet.talk();
+    expect(friendsOf(tablet.store.player)).toEqual(friends);
+    await expectToday(tablet);
+  });
+
+  it('lets nobody be met a second time when the day that it showed is really there', async () => {
+    const tablet = await putForward(DAY);
+    await meet(tablet, 15);
+    await comeHome(tablet);
+    const { claims } = tablet.store.player;
+    const met = Object.keys(claims).filter((key) => key.startsWith('s:'));
+    expect(met.length).toBeGreaterThan(5);
+    // the same half hours again, this time the true ones
+    tablet.time.now = SATURDAY + DAY;
+    tablet.ahead = 0;
+    await tablet.talk();
+    for (const key of met) {
+      const [, slot, window] = key.split(':').map(Number) as [number, number, number];
+      const answer = tablet.store.wouldRefuse({
+        type: 'purify.start',
+        from: { kind: 'wild', slot, window, ring: 0 },
+        mode: 'steps',
+      });
+      expect(answer).not.toBeNull();
+    }
+    tablet.online = false;
+    await meet(tablet, 30);
+    const uids = friendsOf(tablet.store.player).map((one) => one.split(' ')[0]);
+    expect(new Set(uids).size).toBe(30);
+    await comeHome(tablet);
+  });
+
+  it('does not put a walk of the afternoon into the quiet hours, only because the network comes back in the evening', async () => {
+    const tablet = await atHome();
+    // here it is three in the afternoon, and the globe sleeps from eight
+    await tablet.account.play({ type: 'safety.update', patch: { quietFrom: 20 * 60, quietTo: 7 * 60 } });
+    await tablet.talk();
+    await tablet.rest();
+    tablet.online = false;
+    tablet.ahead = DAY;
+    await meet(tablet, 15);
+    tablet.time.now += 6 * HOUR;
+    await comeHome(tablet);
+  });
+
+  it('puts the walk right also when the first answer is the only one for a while', async () => {
+    const tablet = await putForward(DAY);
+    await meet(tablet, 7);
+    tablet.online = true;
+    await tablet.net.call('GET /v1/me');
+    tablet.online = false;
+    await meet(tablet, 11);
+    await tablet.open();
+    await meet(tablet, 15);
+    await comeHome(tablet);
+    await expectToday(tablet);
+  });
+
+  it('brings nothing twice that a day has once, and says who had to go back', async () => {
+    const tablet = await atHome();
+    const fromTheSofa = async (count: number): Promise<void> => {
+      for (let i = 0; i < count; i++) {
+        const before = friendsOf(tablet.store.player).length;
+        const window = spawnWindow(tablet.clock.clock.now() + 60_000);
+        const { player, content } = tablet.store;
+        const slot = Array.from({ length: MAX_SLOTS }, (_, n) => n).find(
+          (n) => !player.claims[`s:${n}:${window}`] && wildAt(content, player, tablet.tz, n, window, 0),
+        )!;
+        play(tablet, { type: 'purify.start', from: { kind: 'wild', slot, window, ring: 0 }, mode: 'stroll' }, 60_000);
+        finishMeeting(tablet);
+        expect(friendsOf(tablet.store.player)).toHaveLength(before + 1);
+      }
+      await tablet.rest();
+    };
+    const most = BALANCE.limits.strollPurifyPerDay;
+    await fromTheSofa(most);
+    const home = friendsOf(tablet.store.player);
+    tablet.online = false;
+    await tablet.rest();
+    tablet.ahead = DAY;
+    // for the phone this is another day
+    tablet.beat();
+    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+    await fromTheSofa(2);
+    tablet.online = true;
+    await tablet.talk();
+    expect(friendsOf(tablet.store.player)).toEqual(home);
+    expect(friendsOf((await tablet.account.ok('GET /v1/player')).state)).toEqual(home);
+    expect(tablet.store.wentBack).toMatchObject({ clock: true, species: [expect.any(String), expect.any(String)] });
+  });
+
   it('costs nobody after the server has put it right, even if the app is closed in that moment', async () => {
     const tablet = await outside();
     tablet.ahead = 3 * HOUR;

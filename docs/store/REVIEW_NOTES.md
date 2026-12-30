@@ -58,7 +58,7 @@ ACCOUNT DELETION
 Family tab > teacup > Account > Delete. Export is on the same page.
 
 WHY IT IS NOT IN THE KIDS CATEGORY
-Families are the audience. An adult owns the account and plays too. No ads, no third-party analytics, no chat, no user-generated content. Friends can send one of twelve fixed pictures with a treat of the game and, if a parent allows it, trade creatures, after an adult of each family has agreed.
+Families are the audience. An adult owns the account and plays too. No ads, no third-party analytics, no chat, no user-generated content. Friends can send one of twelve fixed pictures with a treat of the game, play a Cheer-Off together live (with the same pictures, no voice, no text) and, if a parent allows it, trade creatures, after an adult of each family has agreed.
 
 The source code is public: {{SOURCE_CODE_URL}}
 Questions: {{REVIEW_CONTACT}}, {{REVIEW_PHONE}}
