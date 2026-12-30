@@ -19,6 +19,32 @@ const placesOf = (d: string): [number, number][] => {
   const numbers = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
   return Array.from({ length: numbers.length / 2 }, (_, i) => [numbers[2 * i]!, numbers[2 * i + 1]!]);
 };
+/** How many numbers a command of path data takes. */
+const TAKES: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7 };
+/** Every place where the pen stops, whatever command brought it there. */
+const stopsOf = (d: string): [number, number][] => {
+  const stops: [number, number][] = [];
+  let [x, y] = [0, 0];
+  let start = [0, 0] as [number, number];
+  for (const [, command, rest] of d.matchAll(/([a-z])([^a-z]*)/gi)) {
+    const kind = command!.toLowerCase();
+    const numbers = (rest!.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    if (kind === 'z') [x, y] = start;
+    for (let i = 0; i < numbers.length; i += TAKES[kind]!) {
+      const [far, low] = numbers.slice(i, i + TAKES[kind]!).slice(kind === 'h' || kind === 'v' ? -1 : -2) as [
+        number,
+        number,
+      ];
+      const [left, top] = command === kind ? [x, y] : [0, 0];
+      if (kind !== 'v') x = left + far;
+      if (kind === 'v') y = top + far;
+      else if (kind !== 'h') y = top + low;
+      if (kind === 'm' && i === 0) start = [x, y];
+      stops.push([x, y]);
+    }
+  }
+  return stops;
+};
 
 describe('the prints', () => {
   it('exist for every festival of the game, each with an edge of its own', () => {
@@ -59,6 +85,24 @@ describe('the prints', () => {
     const { accent } = content.eventById.get('home-lights')!.theme;
     expect(colourOf(accent!, printOf('home-lights')!.inks), 'and it is that of the festival').toBe(accent);
   });
+
+  it.each([...PRINTED, 'street-fair'])(
+    '%s: nothing ends in mid-air, what comes in from outside is cut where the print ends',
+    (id) => {
+      const { layers } =
+        printOf(id) ?? printFor({ id, theme: { icon: 'sun' } }, { accent: '#d8583f', sky: ['#000000', '#ffffff'] });
+      // rain has an edge of its own
+      const free = layers
+        .filter(({ life }) => life !== 'stream')
+        .flatMap(({ marks }) => marks.filter(({ clip }) => !clip));
+      expect(free.length).toBeGreaterThan(0);
+      for (const { d } of free)
+        for (const [x, y] of stopsOf(d)) {
+          const where = `${Math.round(x)} ${Math.round(y)} in ${d.slice(0, 60)}`;
+          expect(Math.min(x, y, SHEET.width - x, SHEET.height - y), where).toBeGreaterThanOrEqual(0);
+        }
+    },
+  );
 
   it('rain falls without a jump: after its whole way it looks as in the beginning', () => {
     for (const id of PRINTED)

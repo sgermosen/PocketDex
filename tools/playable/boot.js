@@ -39,7 +39,7 @@ window.fetch = async (what, how) => {
  */
 const resting = new Map();
 const restsHere = ({ target }) => [...resting.keys()].some((place) => place.contains(target));
-addEventListener(
+window.addEventListener(
   'pointerdown',
   (e) => {
     const place = e.pointerType === 'mouse' && e.target.closest('[data-testid^="thumb-"]');
@@ -54,7 +54,7 @@ addEventListener(
   true,
 );
 for (const kind of ['pointerup', 'pointermove', 'pointerleave', 'pointerout', 'lostpointercapture'])
-  addEventListener(kind, (e) => e.isTrusted && restsHere(e) && e.stopImmediatePropagation(), true);
+  window.addEventListener(kind, (e) => e.isTrusted && restsHere(e) && e.stopImmediatePropagation(), true);
 
 const all = packs.reduce((sum, { bytes }) => sum + bytes, 0);
 let here = 0;
