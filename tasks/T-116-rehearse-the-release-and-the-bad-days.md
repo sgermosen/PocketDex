@@ -31,6 +31,7 @@ Every single step of a release has a script, a test or a page. What nobody knows
 ## Steps
 **Day 1: an ordinary release**
 1. **The machine.** B sets up production on an empty rented machine, only with DEPLOYMENT 6 and the vault. The maps of both countries of wave 2 were made before (T-213), B only copies them. Stop after four hours, whatever happens. Then `sh infra/check.sh` and `node infra/smoke.mjs`.
+   B opens the console with an authenticator app on a real phone. So far only programs have read its QR code from the screen (T-084), and the two codes of the game as well (invitation and globe, 30 December: read down to 50 points of width by a reader that is not ours). No camera has seen any of them yet.
    *Do families of wave 1 already play on this address?* Then take another name for two days (`rehearsal.…`) and set the repository variable `API_URL` to it: the address is **built into the app** (`release.yml`). Put it back afterwards.
 2. **Version one.** Tag, images, `release.yml` with *send* (the button exists only when this project stands on the default branch: T-160), TestFlight and Google's internal track, each with a group in which only you two are. Both phones install from there, never from a cable.
 3. **The checklist.** B goes through RELEASE_CHECKLIST 1 to 8, 10 and 11, copied into an issue. Do not leave out 1.3: watch the network of a real iPhone and of a real Android phone for 15 minutes with AR, also when somebody did it before wave 1 (gap G5): every new version of a library may send something new.

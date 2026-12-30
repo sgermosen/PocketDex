@@ -8,10 +8,17 @@ interface Way {
   to: number;
   done: ((finished: boolean) => void) | undefined;
 }
+interface Touches {
+  changedTouches: Array<{ id: number; x: number }>;
+}
 interface Pan {
+  onTouchesDown(event: Touches): void;
+  onTouchesMove(event: Touches): void;
+  onTouchesUp(event: Touches): void;
   onActivate(): void;
-  onUpdate(event: { translationX: number }): void;
-  onDeactivate(event: { velocityX: number }): void;
+  onUpdate(event: { velocityX: number }): void;
+  onDeactivate(event: { velocityX: number; canceled: boolean }): void;
+  onFinalize(): void;
 }
 
 const phone = vi.hoisted(() => ({
@@ -133,20 +140,55 @@ function rest(): void {
   }
   appWakes();
 }
-const finger = (work: (pan: Pan) => void): void => {
-  phone.inApp = false;
-  work(phone.pan as Pan);
+/** What the gesture tells about the fingers on the glass, in the order of the library. It begins when their middle has moved 14 points. */
+const glass = {
+  fingers: new Map<number, { from: number; x: number }>(),
+  begun: false,
+  tell(work: (pan: Pan) => void): void {
+    phone.inApp = false;
+    work(phone.pan as Pan);
+  },
+  down(id: number, x: number): void {
+    glass.fingers.set(id, { from: x, x });
+    glass.tell((pan) => pan.onTouchesDown({ changedTouches: [{ id, x }] }));
+  },
+  move(id: number, x: number, velocityX = 0): void {
+    glass.fingers.get(id)!.x = x;
+    const all = [...glass.fingers.values()];
+    const middle = all.reduce((sum, one) => sum + one.x - one.from, 0) / all.length;
+    const begins = !glass.begun && Math.abs(middle) > 14;
+    glass.begun ||= begins;
+    glass.tell((pan) => {
+      pan.onTouchesMove({ changedTouches: [{ id, x }] });
+      if (begins) pan.onActivate();
+      if (glass.begun) pan.onUpdate({ velocityX });
+    });
+  },
+  up(id: number, velocityX = 0, canceled = false): void {
+    const { x } = glass.fingers.get(id)!;
+    glass.fingers.delete(id);
+    glass.tell((pan) => {
+      if (!canceled) pan.onTouchesUp({ changedTouches: [{ id, x }] });
+      if (glass.fingers.size) return;
+      if (glass.begun) pan.onDeactivate({ velocityX, canceled });
+      glass.begun = false;
+      pan.onFinalize();
+    });
+  },
 };
-const touches = (way: 1 | -1): void =>
-  finger((pan) => {
-    pan.onActivate();
-    pan.onUpdate({ translationX: -20 * way });
-    pan.onUpdate({ translationX: -200 * way });
-  });
-const letsGo = (way: 1 | -1): void => finger((pan) => pan.onDeactivate({ velocityX: -900 * way }));
+/** One finger on the glass, by its way since the touch. */
+const START = 500;
+const touches = (way: 1 | -1): void => {
+  glass.down(0, START);
+  goes(-20 * way, -200 * way);
+};
+const goes = (...places: number[]): void => {
+  for (const place of places) glass.move(0, START + place);
+};
+const lets = (velocityX: number, canceled = false): void => glass.up(0, velocityX, canceled);
 const swipe = (way: 1 | -1 = 1): void => {
   touches(way);
-  letsGo(way);
+  lets(-900 * way);
 };
 /** A touch on an arrow. The app hears of it when it has time. */
 const arrow = (way: 1 | -1 = 1): void => {
@@ -171,6 +213,8 @@ describe('leafing on a phone that is busy', () => {
     phone.hooks.length = 0;
     phone.effects.length = 0;
     phone.inApp = true;
+    glass.fingers.clear();
+    glass.begun = false;
     draw();
     rest();
   }
@@ -205,8 +249,8 @@ describe('leafing on a phone that is busy', () => {
     touches(1);
     appWakes();
     fingersHear();
-    finger((pan) => pan.onUpdate({ translationX: -210 }));
-    letsGo(1);
+    goes(-210);
+    lets(-900);
     rest();
     expect(seen()).toEqual(onPage(2));
   });
@@ -227,8 +271,8 @@ describe('leafing on a phone that is busy', () => {
     // the speeds with which three fingers of the browser lost a page: they had only ever gone forwards
     for (const velocityX of [206_152, 1_758, 2_933]) {
       touches(1);
-      finger((pan) => pan.onUpdate({ translationX: -203 }));
-      finger((pan) => pan.onDeactivate({ velocityX }));
+      goes(-203);
+      lets(velocityX);
     }
     rest();
     expect(seen()).toEqual(onPage(3));
@@ -237,11 +281,114 @@ describe('leafing on a phone that is busy', () => {
   it('keeps the page of a finger that comes back quickly, however far it was', () => {
     for (const velocityX of [900, -900]) {
       touches(1);
-      finger((pan) => pan.onUpdate({ translationX: -150 }));
-      finger((pan) => pan.onDeactivate({ velocityX }));
+      goes(-150);
+      lets(velocityX);
       rest();
       expect(seen()).toEqual(onPage(0));
     }
+  });
+
+  /** What one finger does, and the page on which the book lies afterwards. It has begun on the third one. */
+  const after = (from: number, velocityX: number, ...places: number[]): number => {
+    openAt(from, PAGES);
+    glass.down(0, START);
+    goes(...places);
+    lets(velocityX);
+    rest();
+    expect(seen()).toEqual(onPage(book.at));
+    return book.at;
+  };
+
+  it('knows where a finger has begun, also when a slow phone hears of it only once on its way', () => {
+    // nothing between the touch and the end, and no speed: two points are not enough for one
+    expect(after(2, 0, -210)).toBe(3);
+    expect(after(2, 0, 210)).toBe(1);
+  });
+
+  it('gives a finger that trembles the page that it pulls', () => {
+    // it has just begun, and rolls back by one point
+    expect(after(2, -900, -15, -14, -90, -200)).toBe(3);
+    // it begins to the right, and goes far to the left
+    expect(after(2, -900, 20, 45, 10, -60, -200)).toBe(3);
+    // the same where there is no page on the right
+    expect(after(0, -900, 20, 45, 10, -60, -200)).toBe(1);
+    expect(after(PAGES - 1, 900, -20, -45, -10, 60, 200)).toBe(PAGES - 2);
+    // and one that ends where it began wants none
+    expect(after(2, 0, 20, 45, 10, 0)).toBe(2);
+    expect(after(0, 0, 20, 45, 200)).toBe(0);
+    expect(after(PAGES - 1, 0, -20, -200)).toBe(PAGES - 1);
+  });
+
+  it('turns no page when the phone takes the finger away', () => {
+    touches(1);
+    lets(-2_000, true);
+    rest();
+    expect(seen()).toEqual(onPage(0));
+    // and the next one counts again
+    swipe();
+    rest();
+    expect(seen()).toEqual(onPage(1));
+  });
+
+  it('does not call a finger quick that has rested before it lets go', () => {
+    const clock = vi.spyOn(performance, 'now');
+    glass.down(0, START);
+    goes(-20, -60);
+    const { value } = clock.mock.results.at(-1)!;
+    clock.mockReturnValue(value + 900);
+    lets(-1_400);
+    clock.mockRestore();
+    rest();
+    expect(seen()).toEqual(onPage(0));
+  });
+
+  it('turns a page for each of two hands, although the second one comes before the first has gone', () => {
+    glass.down(0, 500);
+    glass.move(0, 300, -900);
+    for (let i = 1; i < 4; i++) {
+      glass.down(i, 500);
+      glass.move(i, 480, -900);
+      glass.up(i - 1);
+      glass.move(i, 300, -900);
+    }
+    glass.up(3, -900);
+    rest();
+    expect(seen()).toEqual(onPage(4));
+  });
+
+  it('turns one page for two fingers that pull together, and for one beside a thumb that holds the phone', () => {
+    glass.down(0, 500);
+    glass.down(1, 420);
+    for (const way of [20, 100, 200]) for (const [id, from] of [500, 420].entries()) glass.move(id, from - way, -900);
+    glass.up(0);
+    glass.move(1, 215);
+    glass.up(1, -900);
+    rest();
+    expect(seen()).toEqual(onPage(1));
+
+    glass.down(0, 40);
+    glass.down(1, 500);
+    for (const x of [460, 380, 300]) glass.move(1, x);
+    glass.up(1);
+    rest();
+    // the thumb is still there, and rolls a little
+    glass.move(0, 45);
+    expect(seen()).toEqual(onPage(2));
+    glass.up(0);
+    rest();
+    expect(seen()).toEqual(onPage(2));
+  });
+
+  it('gives a finger nothing more when an arrow has turned its page', () => {
+    touches(1);
+    appWakes();
+    arrow();
+    appWakes();
+    fingersHear();
+    goes(-210);
+    lets(-900);
+    rest();
+    expect(seen()).toEqual(onPage(1));
   });
 
   /** Eight things in a row that come to a small hand. The same ones every time. */

@@ -9,6 +9,8 @@ export interface TurningLeafProps {
   turn: Turn;
   /** Lies below the one that is being turned. */
   beneath: boolean;
+  /** One of the two that are being turned. */
+  moves: boolean;
   /** The page below this one. When that one is turned already, this one has gone: whoever leafs quickly does not see it again. */
   below: number | null;
   /** Which corners are folded: only where there is another page. */
@@ -22,7 +24,7 @@ export interface TurningLeafProps {
  * Holds one leaf and turns it around the edge that is opposite to the finger, towards whoever is looking: a positive depth, so that it stays in
  * front of the page beneath on both systems.
  */
-export function TurningLeaf({ page, turn, beneath, below, corners, fold, children }: TurningLeafProps) {
+export function TurningLeaf({ page, turn, beneath, moves, below, corners, fold, children }: TurningLeafProps) {
   const { calm } = useTheme();
   const { page: turned, amount, way } = turn;
   const sheet = useAnimatedStyle(() => {
@@ -44,8 +46,8 @@ export function TurningLeaf({ page, turn, beneath, below, corners, fold, childre
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, sheet]}
-      // nobody can touch or hear what lies below
-      pointerEvents={beneath ? 'none' : 'auto'}
+      // A finger that comes now means the book, and no sticker that goes away beneath it. And nobody can hear what lies below
+      pointerEvents={moves ? 'none' : 'auto'}
       aria-hidden={beneath}
       importantForAccessibility={beneath ? 'no-hide-descendants' : 'auto'}
     >

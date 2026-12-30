@@ -213,6 +213,7 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
                   page={page}
                   turn={turn}
                   beneath={page !== at}
+                  moves={next !== null}
                   below={page === at ? next : null}
                   // two festivals need every bit of a small page
                   fold={!tight ? 34 : one.chapter.id === FESTIVAL_REALM ? 13 : 20}

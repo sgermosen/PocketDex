@@ -33,6 +33,33 @@ export const fallBack = (now: Now): Now => (now.next !== null && now.by === 'han
 /** The page has gone over. */
 export const land = (now: Now): Now => (now.next !== null && now.by !== 'hand' ? flat(now.next) : now);
 
+/** So many points in one direction, and a finger pulls a page. Less is a tap, or a hand that trembles. */
+export const START = 14;
+
+/** A finger on the glass, in points from the left edge of the book. */
+export interface Finger {
+  id: number;
+  /** Where it has begun. */
+  from: number;
+  at: number;
+}
+/** Which page it wants: 1 = the next one, -1 = the one before, 0 = nobody can say yet. */
+export function stepOf({ from, at }: Finger): 1 | -1 | 0 {
+  'worklet';
+  return at - from <= -START ? 1 : at - from >= START ? -1 : 0;
+}
+/** The one that has come farthest. A thumb that only holds the phone lies still. */
+export function leader(fingers: readonly Finger[]): Finger | undefined {
+  'worklet';
+  const far = ({ from, at }: Finger): number => Math.abs(at - from);
+  return fingers.reduce<Finger | undefined>((most, one) => (most && far(most) >= far(one) ? most : one), undefined);
+}
+/** How many points it has pulled its page. Negative: it has come back beyond the place where the page lay flat. */
+export function pulledBy({ from, at }: Finger, step: 1 | -1): number {
+  'worklet';
+  return (from - at) * step - START;
+}
+
 /** So far, or quickly, and the page goes over by itself. Otherwise it falls back. */
 const OVER = 0.35;
 const QUICK = 600;

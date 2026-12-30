@@ -36,6 +36,11 @@ const WAYS: Record<string, OtherWay> = {
     file: 'features/globe/GlobeScreen.tsx',
     has: 'testID="go-there"',
   },
+  'stage/flat/FlatGlobe.tsx': {
+    how: 'whoever stands on the flat globe can be touched there, and the card below names the next one with a button',
+    file: 'features/globe/GlobeScreen.tsx',
+    has: 'testID="go-there"',
+  },
   'features/creature/Treats.tsx': {
     how: 'a touch gives the treat, too',
     file: 'features/creature/Treats.tsx',
