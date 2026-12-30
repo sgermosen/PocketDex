@@ -72,6 +72,9 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
   return problems;
 }
 
+/** The kinds of rewards that a quest of a festival may have. A new kind of the core is refused until somebody has thought about it. */
+export const FESTIVAL_GIVES: ReadonlySet<Grant['type']> = new Set(['item', ...AMOUNTS, 'cosmetic', 'meet', 'seed']);
+
 /** The rewards of a festival: all quests together what one person may give alone, looks, and its own creatures. */
 export function questProblems(festival: EventDef, raw: RawContent): ContentProblem[] {
   const problems: ContentProblem[] = [];
@@ -80,9 +83,8 @@ export function questProblems(festival: EventDef, raw: RawContent): ContentProbl
     const where = `quest ${id}`;
     if (tier !== 'event' || eventId !== festival.id) error(where, `is not marked as a quest of ${festival.id}`);
     for (const g of rewards) {
-      if (isCounted(g) || g.type === 'cosmetic') continue;
-      if (g.type !== 'meet' && g.type !== 'seed') error(where, `gives ${KINDS[g.type]}: ${AGREE}`);
-      else {
+      if (!FESTIVAL_GIVES.has(g.type)) error(where, `gives ${KINDS[g.type]}: ${AGREE}`);
+      else if (g.type === 'meet' || g.type === 'seed') {
         const creature = raw.species.find((s) => s.id === g.speciesId);
         if (creature && creature.eventId !== festival.id) error(where, `gives "${g.speciesId}", which does not belong to ${festival.id}`);
       }

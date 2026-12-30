@@ -23,7 +23,7 @@ const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
  * Whoever has a full album, grown-up friends and free globes cannot do these any more. An own quest makes room for another
  * one then. The jar of the family cannot, and a festival comes back every year.
  */
-const RUNS_OUT: ReadonlySet<Objective['kind']> = new Set(['discover', 'glowup', 'match']);
+export const RUNS_OUT: ReadonlySet<Objective['kind']> = new Set(['discover', 'glowup', 'match']);
 
 /** "800 metres", "1,2 kilómetros". The way to the moon is allowed: nobody has to walk it. */
 const namesDistance = (text: string): boolean => {

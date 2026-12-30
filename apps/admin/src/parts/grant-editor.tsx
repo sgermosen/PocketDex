@@ -14,10 +14,13 @@ import { t } from './texts.ts';
 export function GrantEditor({
   grants,
   onChange,
+  types = GRANT_TYPES,
   showProblems,
 }: {
   grants: readonly Grant[];
   onChange: (grants: Grant[]) => void;
+  /** What can be chosen here. */
+  types?: typeof GRANT_TYPES;
   /** After the first try to save. */
   showProblems: boolean;
 }) {
@@ -29,7 +32,7 @@ export function GrantEditor({
           <SelectField
             label={t.kind}
             value={grant.type}
-            options={GRANT_TYPES}
+            options={types}
             onChange={(type: GrantType) => put(i, emptyGrant(type))}
           />
           <GrantFields

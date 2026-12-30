@@ -1,4 +1,5 @@
 /** Goals of quests and stages in words, and how a form edits them. */
+import { RUNS_OUT } from '@game/content';
 import type { Objective } from '@game/core';
 import { distance, plural } from './format.ts';
 import { festivalName, globeName, speciesName, title } from './names.ts';
@@ -65,6 +66,9 @@ export const OBJECTIVE_KINDS: ReadonlyArray<{ value: ObjectiveKind; label: strin
   { value: 'match', label: 'Win Cheer-Offs' },
   { value: 'together', label: 'Do things together' },
 ];
+
+/** What a festival may ask for. It comes back every year, so the content check refuses what runs out one day. */
+export const FESTIVAL_GOALS = OBJECTIVE_KINDS.filter(({ value }) => !RUNS_OUT.has(value));
 
 /** Another kind of goal keeps the number where that makes sense. */
 export function changeKind(old: Objective, kind: ObjectiveKind): Objective {

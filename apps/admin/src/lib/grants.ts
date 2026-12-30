@@ -1,6 +1,6 @@
 /** Rewards in words, and the rules for typing them into a form. */
 
-import { content } from '@game/content';
+import { content, FESTIVAL_GIVES } from '@game/content';
 import type { Grant } from '@game/core';
 import { BALANCE } from '@game/core';
 import { distance, number, plural } from './format.ts';
@@ -51,6 +51,9 @@ export const GRANT_TYPES: ReadonlyArray<{ value: GrantType; label: string }> = [
   { value: 'pot', label: 'Dream pot' },
   { value: 'pass', label: 'Keeper Pass' },
 ];
+
+/** For the quests of a festival. The check refuses everything for which two people of the team have to agree. */
+export const FESTIVAL_REWARDS = GRANT_TYPES.filter(({ value }) => FESTIVAL_GIVES.has(value));
 
 /** What a new line starts with. Ids are empty, so that nobody gives something by accident. */
 export function emptyGrant(type: GrantType): Grant {

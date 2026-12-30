@@ -30,7 +30,9 @@ function collect(g: Engine, q: QuestState): void {
   const def = g.c.questById.get(q.id);
   need(def, 'notFound', 'Unknown quest');
   q.claimed = true;
-  g.grant(def.rewards, `quest:${q.id}`, q.bound);
+  // operators make a festival for the newest version, and older ones hear of it as well. A refusal would stay for good:
+  // before every command, the board of a festival that is over is settled first
+  g.grant(def.rewards, `quest:${q.id}`, q.bound, true);
   const bonus = OWN_TIERS.some((tier) => tier === def.tier) ? stitch(g) : [];
   g.emit({ type: 'quest.claimed', id: q.id, grants: def.rewards, ...(bonus.length ? { bonus } : {}) });
   if (def.tier === 'family') legendTrail(g, q.bound);

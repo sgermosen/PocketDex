@@ -3,7 +3,7 @@
 import { rawContent } from '@game/content';
 import type { EventDef, LiveConfig, QuestDef } from '@game/core';
 import { useState } from 'react';
-import { describeGrants } from '../../lib/grants.ts';
+import { describeGrants, FESTIVAL_REWARDS } from '../../lib/grants.ts';
 import { describeObjective } from '../../lib/objectives.ts';
 import { festivalsOf } from '../../live/config.ts';
 import { addQuest, moveQuest, orderedQuests, withQuests } from '../../live/festival.ts';
@@ -147,7 +147,12 @@ const QuestForm = ({
       <legend className="field-label" style={{ marginBottom: 8 }}>
         {t.rewards}
       </legend>
-      <GrantEditor grants={quest.rewards} onChange={(rewards) => onChange({ ...quest, rewards })} showProblems />
+      <GrantEditor
+        grants={quest.rewards}
+        onChange={(rewards) => onChange({ ...quest, rewards })}
+        types={FESTIVAL_REWARDS}
+        showProblems
+      />
     </fieldset>
   </div>
 );

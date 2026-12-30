@@ -53,6 +53,7 @@ export { translations } from './languages.ts';
 export { goneIds, idsOf } from './released.ts';
 export type { Ids } from './released.ts';
 export type { LiveCheck } from './live-check.ts';
+export { FESTIVAL_GIVES } from './live-gifts.ts';
 export {
   ANNOUNCEMENT_LIMITS,
   BONUS_LIMITS,
@@ -67,7 +68,7 @@ export {
   offersOf,
   windowProblem,
 } from './live-check.ts';
-export { validateContent } from './validate.ts';
+export { RUNS_OUT, validateContent } from './validate.ts';
 export type { ContentProblem } from './validate.ts';
 export type { FestivalModule } from './festivals/index.ts';
 export type { RealmModule } from './realms/index.ts';

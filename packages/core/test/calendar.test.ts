@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EventDef } from '../src/index.ts';
+import type { EventDef, Grant } from '../src/index.ts';
 import {
   activeEvents,
   BALANCE,
@@ -331,6 +331,32 @@ describe('festivals', () => {
     // the festival friend waits for as long as it takes
     p.wait(200 * DAY).tick();
     expect(p.state.personal.map((x) => x.speciesId)).toEqual(['winter-legend']);
+  });
+
+  it('from a newer server never stop an older app: what it does not know yet waits under its name', () => {
+    const rewards: Grant[] = [
+      { type: 'buttons', amount: 7 },
+      { type: 'item', id: 'from-the-future', qty: 2 },
+      { type: 'meet', speciesId: 'from-the-future' },
+      { type: 'seed', speciesId: 'from-the-future', meters: 500 },
+      { type: 'cosmetic', id: 'from-the-future' },
+      { type: 'stardust', amount: 5 } as unknown as Grant,
+    ];
+    const party = { ...winter, quests: winter.quests.map((quest) => ({ ...quest, rewards })) };
+    const p = new Play({ now: '2027-01-05T14:00:00Z', content: toyWith({}, { events: [party] }) }).outside();
+    p.walk(600);
+    p.run({ type: 'quest.claim', id: 'winter-walk' });
+    p.help('cozy');
+    p.help('play');
+    const { buttons } = p.state.wallet;
+    // nobody has collected this one. A refusal would come with every command from now on
+    p.wait(5 * DAY).tick();
+    expect(p.state.quests.events).toEqual({});
+    expect(p.state.wallet.buttons).toBe(buttons + 7);
+    expect(p.state.bag['from-the-future']).toBe(4);
+    const waiting = p.state.personal.filter((x) => x.kind === 'stage');
+    expect([...waiting, ...p.state.seedBox].map((x) => x.speciesId)).toEqual(Array(4).fill('from-the-future'));
+    expect(p.state.wardrobe.owned).toContain('from-the-future');
   });
 });
 

@@ -1,8 +1,10 @@
 /** The festival form: how a festival starts, how its parts change, and what its state is called. */
 import { rawContent } from '@game/content';
-import type { EventDef } from '@game/core';
+import type { EventDef, Grant } from '@game/core';
 import { DAY } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import { emptyGrant, FESTIVAL_REWARDS, GRANT_TYPES } from '../src/lib/grants.ts';
+import { changeKind, FESTIVAL_GOALS, OBJECTIVE_KINDS } from '../src/lib/objectives.ts';
 import { freeId, isId, slug } from '../src/lib/slug.ts';
 import { checkDraft } from '../src/live/check.ts';
 import {
@@ -53,6 +55,42 @@ describe('a new festival', () => {
 });
 
 describe('quests on the path', () => {
+  it('may have every goal that the form offers, and no other one', () => {
+    const quest = addQuest(festivalWith(), []).quests[0]!;
+    const quests = OBJECTIVE_KINDS.map(({ value }) => ({
+      ...quest,
+      id: `goal-${value}`,
+      title: 'Kites',
+      text: 'Everybody together.',
+      objective: changeKind(quest.objective, value),
+      // so many quests would give more than one person may give alone
+      rewards: [],
+    }));
+    const { errors } = checkDraft(liveWith({ events: [festivalWith({ quests })] }), rawContent, NOW);
+    const isRefused = (kind: string): boolean => errors.some((e) => e.where === `quest goal-${kind}`);
+    expect(FESTIVAL_GOALS).toEqual(OBJECTIVE_KINDS.filter(({ value }) => !isRefused(value)));
+    expect(errors).toHaveLength(OBJECTIVE_KINDS.length - FESTIVAL_GOALS.length);
+  });
+
+  it('may give every kind of reward that the form offers, and no other one', () => {
+    const shipped = rawContent.events[0]!;
+    /** Of everything one that exists, and of the creatures one of this festival. */
+    const filled = (grant: Grant): Grant => {
+      if (grant.type === 'item') return { ...grant, id: rawContent.items[0]!.id };
+      if (grant.type === 'cosmetic') return { ...grant, id: rawContent.cosmetics[0]!.id };
+      return 'speciesId' in grant ? { ...grant, speciesId: shipped.species[0]! } : grant;
+    };
+    const quests = GRANT_TYPES.map(({ value }) => ({
+      ...shipped.quests[0]!,
+      id: `reward-${value}`,
+      rewards: [filled(emptyGrant(value))],
+    }));
+    const { errors } = checkDraft(liveWith({ events: [{ ...shipped, quests }] }), rawContent, NOW);
+    const isRefused = (kind: string): boolean => errors.some((e) => e.where === `quest reward-${kind}`);
+    expect(FESTIVAL_REWARDS).toEqual(GRANT_TYPES.filter(({ value }) => !isRefused(value)));
+    expect(FESTIVAL_REWARDS.length).toBeLessThan(GRANT_TYPES.length);
+  });
+
   it('come in the order of their number, whatever the order in the list', () => {
     const festival = withTitles('one', 'two', 'three');
     expect(titles({ ...festival, quests: [...festival.quests].reverse() })).toEqual(['one', 'two', 'three']);

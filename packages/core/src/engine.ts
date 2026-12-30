@@ -226,7 +226,6 @@ export class Engine {
   }
 
   give(id: ItemId, qty: number): void {
-    this.item(id);
     this.s.bag[id] = (this.s.bag[id] ?? 0) + qty;
     this.events.push({ type: 'item', id, qty });
   }
@@ -302,11 +301,16 @@ export class Engine {
 
   // -------------------------------------------------------------- rewards
 
-  /** Applies any list of rewards. `bound` marks creatures that came from the store or out of the save of a guest. */
-  grant(grants: readonly Grant[], reason: string, bound = false): void {
+  /**
+   * Applies any list of rewards. `bound` marks creatures that came from the store or out of the save of a guest.
+   * What this version does not know is refused. `earned`: it is kept under its name instead, as a look is, and an update brings it to light.
+   */
+  grant(grants: readonly Grant[], reason: string, bound = false, earned = false): void {
+    const whose = (id: SpeciesId): SpeciesId => (earned ? id : this.species(id).id);
     for (const g of grants) {
       switch (g.type) {
         case 'item':
+          if (!earned) this.item(g.id);
           this.give(g.id, g.qty);
           break;
         case 'buttons':
@@ -326,7 +330,7 @@ export class Engine {
           }
           break;
         case 'creature': {
-          const { id: speciesId } = this.species(g.speciesId);
+          const speciesId = whose(g.speciesId);
           const creature = addCreature(this.s, {
             speciesId,
             origin: 'gift',
@@ -340,7 +344,7 @@ export class Engine {
         }
         case 'meet':
           this.personal({
-            speciesId: this.species(g.speciesId).id,
+            speciesId: whose(g.speciesId),
             kind: 'stage',
             ring: 2,
             stay: 'waiting',
@@ -350,7 +354,7 @@ export class Engine {
         case 'seed':
           this.s.seedBox.push({
             id: `s${(this.s.nextUid++).toString(36)}`,
-            speciesId: this.species(g.speciesId).id,
+            speciesId: whose(g.speciesId),
             meters: g.meters,
             ...(bound ? { bound: true } : {}),
           });

@@ -2,7 +2,7 @@
 import type { EventDef, Objective } from '@game/core';
 import { ELEMENTS, MOODS, RARITIES, SEALS } from '@game/core';
 import { title } from '../../lib/names.ts';
-import { changeKind, OBJECTIVE_KINDS } from '../../lib/objectives.ts';
+import { changeKind, FESTIVAL_GOALS } from '../../lib/objectives.ts';
 import type { Option } from '../../ui/field.tsx';
 import { NumberField, SelectField } from '../../ui/field.tsx';
 import { t } from './texts.ts';
@@ -38,7 +38,7 @@ export function ObjectiveEditor({
         <SelectField
           label={t.goalKind}
           value={objective.kind}
-          options={OBJECTIVE_KINDS}
+          options={FESTIVAL_GOALS}
           onChange={(kind) => onChange(changeKind(objective, kind))}
         />
         {objective.kind === 'walk' ? (
