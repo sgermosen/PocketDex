@@ -56,8 +56,17 @@ export const drawRibbon = (game: Game, seal: SealId): Promise<void> => drawLine(
 /** Two people draw it together: each has one finger on the glass, and both move at the same time. Touches the button for two before. */
 export async function drawDuet(game: Game, seal: SealId): Promise<void> {
   await game.page.getByTestId('ribbon-hands').filter({ visible: true }).click();
+  await drawAtOnce(game, strandsOf(seal, true));
+}
+
+/** The thumb of the hand that holds the phone lies on the glass the whole time, and the other hand draws. */
+export const drawBesideThumb = (game: Game, line: readonly Vec2[]): Promise<void> =>
+  drawAtOnce(game, [[{ x: 0.02, y: 0.98 }], line]);
+
+/** One finger after the other comes down, then all of them move at the same time. */
+async function drawAtOnce(game: Game, lines: readonly (readonly Vec2[])[]): Promise<void> {
   const place = await places(game);
-  const fingers = strandsOf(seal, true).map((line) => steps(line).map(place));
+  const fingers = lines.map((line) => steps(line).map(place));
   const at = (step: number) => fingers.map((line, id) => ({ ...line[Math.min(step, line.length - 1)]!, id }));
   const hand = await game.page.context().newCDPSession(game.page);
   await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0).slice(0, 1) });

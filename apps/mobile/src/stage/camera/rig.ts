@@ -9,7 +9,9 @@ export interface Limits {
   pitch: [low: number, high: number];
   /** Factors of the wished distance. */
   zoom: [near: number, far: number];
-  /** Fingers turn the thing on the table instead of walking around it: light and background stay where they are. */
+  /** Metres. No finger comes closer than this, however near the camera stands already because the screen is wide. */
+  nearest?: number;
+  /** Fingers turn the thing on the table instead of walking around it: light and background stay where they are. It soon shows its face again. */
   table?: boolean;
   /** Seconds without a finger until the camera goes back to its wish: what the screen has laid on the picture fits again. Nothing = it stays. */
   returns?: number;
@@ -36,10 +38,11 @@ export function createRig() {
   let table = 0;
 
   const bounded = (): void => {
+    const { nearest = 0 } = limits;
     hand = {
       yaw: limits.yaw === null ? hand.yaw : clamp(hand.yaw, -limits.yaw, limits.yaw),
       pitch: clamp(hand.pitch, limits.pitch[0] - goal.pitch, limits.pitch[1] - goal.pitch),
-      zoom: clamp(hand.zoom, limits.zoom[0], limits.zoom[1]),
+      zoom: clamp(hand.zoom, Math.max(limits.zoom[0], Math.min(1, nearest / goal.distance)), limits.zoom[1]),
     };
     if (limits.pitch[0] === limits.pitch[1]) hand.pitch = 0;
   };
@@ -145,12 +148,12 @@ export function createRig() {
         bounded();
       }
       const share = ease(touching ? Math.min(halfLife, 0.05) : halfLife, dt);
-      if (untouched > (limits.table ? TABLE_S : (limits.returns ?? Number.POSITIVE_INFINITY))) {
-        // slowly: nobody is startled
-        const back = ease(calm ? 1 : 0.5, dt);
+      const { returns = Number.POSITIVE_INFINITY } = limits;
+      // slowly: nobody is startled
+      const back = ease(calm ? 1 : 0.5, dt);
+      if (untouched > (limits.table ? TABLE_S : returns))
         hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * back };
-        if (limits.returns) hand = { ...hand, pitch: mix(hand.pitch, 0, back), zoom: hand.zoom ** (1 - back) };
-      }
+      if (untouched > returns) hand = { ...hand, pitch: mix(hand.pitch, 0, back), zoom: hand.zoom ** (1 - back) };
       if (limits.table) table = mix(table, -hand.yaw, ease(0.05, dt));
       const to = wish();
       now = {

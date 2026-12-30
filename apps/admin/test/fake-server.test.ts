@@ -332,7 +332,12 @@ describe('data', () => {
     const { store } = createFakeServer();
     const now = store.now();
     for (const p of store.players) {
-      const times = [...p.signals, ...p.ledger, ...Object.values(p.state.creatures).map((c) => ({ at: c.metAt }))];
+      const times = [
+        ...p.signals,
+        ...p.ledger,
+        ...Object.values(p.state.creatures).map((c) => ({ at: c.metAt })),
+        ...p.friends.map((f) => ({ at: f.since })),
+      ];
       for (const { at } of times) {
         expect(at).toBeGreaterThanOrEqual(p.createdAt);
         expect(at).toBeLessThanOrEqual(now);
@@ -342,6 +347,26 @@ describe('data', () => {
       const { createdAt } = store.players.find((p) => p.state.id === order.forPlayerId)!;
       expect(order.createdAt).toBeGreaterThanOrEqual(createdAt);
     }
+  });
+
+  it('has friends who know of each other, live in two families and have the yes of both', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const open = (id: string) => client.call('GET /admin/api/players/:id', { params: { id } });
+    const kid = server.store.players.find((p) => p.friends.some((f) => f.status === 'friend'))!;
+    const seen = await open(kid.state.id);
+    const friend = seen.friends.find((f) => f.status === 'friend')!;
+    const other = await open(friend.playerId);
+    expect(other.familyId).not.toBe(seen.familyId);
+    expect(other.friends.find((f) => f.playerId === seen.playerId)).toEqual({
+      playerId: seen.playerId,
+      nickname: seen.nickname,
+      status: 'friend',
+      since: friend.since,
+      yesHere: friend.yesThere,
+      yesThere: friend.yesHere,
+    });
+    expect(server.store.players.flatMap((p) => p.friends).some((f) => f.status === 'waiting')).toBe(true);
   });
 
   it('is the same every time, so that pictures can be compared', () => {

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
 import { GRACE_DAYS } from '../../src/services/farewell.ts';
 import { signal } from '../../src/services/signals.ts';
-import { crowd } from '../friends/support.ts';
+import { accept, ask, crowd, end, family, sign } from '../friends/support.ts';
 import { buy, buyer, confirm, order, outfit, pack, sellShortcuts } from '../shop/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
@@ -173,6 +173,7 @@ describe('one player', () => {
       suspended: false,
       risk: 15,
       state: { ...state, creatures: { [uid]: { ...state.creatures[uid], nickname: '*' } } },
+      friends: [],
       orders: [expect.objectContaining({ id, status: 'granted', forPlayerId: parent.id, provider: 'google' })],
       ledger: expect.any(Array),
       signals: [
@@ -189,7 +190,7 @@ describe('one player', () => {
     });
     expect(seen.ledger.at(-1)!.reason).toBe('opening');
     // the list says the same about this player
-    const { state: _, orders, ledger, signals, devices, ...row } = seen;
+    const { state: _, friends, orders, ledger, signals, devices, ...row } = seen;
     expect((await find(parent.id)).rows).toEqual([row]);
   });
 
@@ -208,6 +209,54 @@ describe('one player', () => {
     expect(body.ledger.map((l) => l.reason)).toEqual(Array.from({ length: 120 }, (_, i) => `line ${150 - i}`));
     expect(body.signals.map((s) => s.detail)).toEqual(Array.from({ length: 200 }, (_, i) => `signal ${230 - i}`));
     expect(body.risk).toBe(100);
+  });
+
+  it('is shown with the friends in other families, and with who has agreed to them', async () => {
+    const [ours, theirs] = [await family(world), await family(world)];
+    const friendsOf = async ({ id }: Phone) => (await look(id)).body.friends;
+    const [rose, leo] = [ours, theirs].map(({ parent }) => ({ playerId: parent.id, nickname: 'Sunny Otter' }));
+    const [ana, tim] = [ours, theirs].map(({ kid }) => ({ playerId: kid.id, nickname: 'Brave Marmot' }));
+    const asked = world.clock.now();
+    await ask(ours.kid, theirs.kid);
+    expect(await friendsOf(ours.kid)).toEqual([{ ...tim, status: 'waiting', since: asked }]);
+    world.clock.advance(HOUR);
+    await sign(world, ours.kid);
+    const yes = { at: asked + HOUR, by: rose };
+    expect(await friendsOf(ours.kid)).toEqual([{ ...tim, status: 'waiting', since: asked, yesHere: yes }]);
+    expect(await friendsOf(theirs.kid)).toEqual([{ ...ana, status: 'waiting', since: asked, yesThere: yes }]);
+    world.clock.advance(HOUR);
+    await accept(theirs.kid, ours.kid);
+    await sign(world, theirs.kid);
+    const friends = { status: 'friend', since: asked + 2 * HOUR };
+    const both = { yesHere: yes, yesThere: { at: asked + 2 * HOUR, by: leo } };
+    expect(await friendsOf(ours.kid)).toEqual([{ ...tim, ...friends, ...both }]);
+    expect(await friendsOf(theirs.kid)).toEqual([
+      { ...ana, ...friends, yesHere: both.yesThere, yesThere: both.yesHere },
+    ]);
+    // the family itself is on the page already
+    expect(await friendsOf(ours.parent)).toEqual([]);
+
+    // a grown-up who has gone has still said yes, and a request of somebody else hides no friend
+    await world.db.query('UPDATE friendships SET b_ok_by = NULL, a_ok_by = NULL WHERE $1 IN (a_id, b_id)', [
+      ours.kid.id,
+    ]);
+    world.clock.advance(HOUR);
+    const grandma = await world.parent();
+    await ask(grandma, ours.kid);
+    const now = world.clock.now();
+    expect(await friendsOf(ours.kid)).toEqual([
+      { ...tim, ...friends, yesHere: { at: yes.at }, yesThere: { at: both.yesThere.at } },
+      {
+        playerId: grandma.id,
+        nickname: 'Sunny Otter',
+        status: 'waiting',
+        since: now,
+        yesThere: { at: now, by: { playerId: grandma.id, nickname: 'Sunny Otter' } },
+      },
+    ]);
+    await end(ours.kid, theirs.kid);
+    expect((await friendsOf(ours.kid)).map((f) => f.playerId)).toEqual([grandma.id]);
+    expect(await friendsOf(theirs.kid)).toEqual([]);
   });
 
   it('has only the phones that are still signed in', async () => {

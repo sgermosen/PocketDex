@@ -5,7 +5,7 @@ import { BALANCE, distance, scoreTrace } from '@game/core';
 /** After this many ribbons the last one is taken as it is. Nobody practises here. */
 export const TRIES = 3;
 /** A finger that hardly moves has not begun to draw. */
-const TAP = 0.12;
+export const TAP = 0.12;
 /** Less than this share of a line is no beginning, and no rest, that somebody could go on with. */
 const PIECE = 0.12;
 
@@ -52,14 +52,16 @@ export const anew = (strand: Strand): Strand =>
  */
 export type Verdict = 'touch' | 'more' | 'again' | 'taken';
 
+/** `drawn` is all that lies there, `way` only what came with this finger: whoever just touches half a ribbon does not lose it. */
 export function lifted(
   strand: Strand,
   drawn: readonly Vec2[],
   tolerance: number,
+  way = lengthOf(drawn),
 ): { verdict: Verdict; strand: Strand } {
   const { line, before, had } = strand;
   const { ok, cover, close, quality } = scoreTrace(line, drawn, tolerance);
-  if (!ok && lengthOf(drawn) < TAP) return { verdict: 'touch', strand };
+  if (!ok && way < TAP) return { verdict: 'touch', strand };
   if (ok || before >= TRIES - 1) return { verdict: 'taken', strand: { ...strand, had: 1, rest: [], quality } };
   const rest = restOf(line, drawn);
   const good = close >= BALANCE.purify.ribbonClose && cover < BALANCE.purify.ribbonCover;

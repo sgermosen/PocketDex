@@ -8,7 +8,7 @@ import { charmEffect, ELEMENTS, effectOn } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
-import { drawDuet, drawLine, drawRibbon, goOn, stopTime, takeTime } from './support/meet.ts';
+import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, stopTime, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -469,6 +469,26 @@ test('a ribbon may be shaky, unfinished and begun again: the third one is always
   await expect(game.text('Go on from the light.')).toBeVisible();
   await game.picture('ribbon-more', { also: ['small'] });
   await drawLine(game, circle(0.4, 1));
+  await expect.poll(() => encounter(game)).toBeNull();
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
+});
+
+test('a touch throws no half ribbon away, and the thumb that holds the phone takes no line', async ({ game }) => {
+  await meetAt(game, 'ribbon', { who: 'fortling', size: 'small' });
+  await drawLine(game, circle(0, 0.4));
+  const waits = game.text('Go on from the light.');
+  await expect(waits).toBeVisible();
+  const { x, y, width } = await boxOf(part(game, 'ribbon-glass'));
+  const middle = { x: x + width / 2, y: y + width / 2 };
+  const [end] = circle(0.4, 1);
+  // on the friend behind the glass, and on the light itself
+  for (const spot of [middle, { x: x + 28 + end!.x * (width - 56), y: y + 28 + end!.y * (width - 56) }]) {
+    await twice(game, spot);
+    await game.page.waitForTimeout(500);
+    await expect(waits).toBeVisible();
+  }
+  await game.picture('ribbon-touched', { languages: ['en'] });
+  await drawBesideThumb(game, circle(0.4, 1));
   await expect.poll(() => encounter(game)).toBeNull();
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
 });

@@ -26,6 +26,7 @@ export const t = {
   tabs: {
     profile: 'Profile',
     creatures: 'Creatures',
+    friends: 'Friends',
     ledger: 'Ledger',
     orders: 'Orders',
     devices: 'Devices',
@@ -123,6 +124,16 @@ export const t = {
   noCreaturesText: 'The first friend is chosen in the first minutes of the game.',
   noCreatureFits: 'No creature fits',
   noCreatureFitsText: 'Try a shorter word.',
+
+  friendsCaption: 'Friends in other families',
+  friendStatus: { friend: 'Friends', waiting: 'Not yet' } as const,
+  friendsSince: 'Since',
+  yesHere: 'Yes from this family',
+  yesThere: 'Yes from the other family',
+  yesMissing: 'nobody yet',
+  yesHasLeft: 'somebody who has left',
+  noFriends: 'No friends in other families',
+  noFriendsText: 'A child finds friends with a code, and a grown-up of each family has to say yes first.',
 
   when: 'When',
   what: 'What',

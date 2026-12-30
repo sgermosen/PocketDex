@@ -81,6 +81,8 @@ Beaterix (105), Allofuss and Pufftridge (104). Not proven: that this is the reas
 | **Eyes and mouth sit on the forehead**, until the next calm clip: whenever a clip is cut off in the middle of a jump | the face hangs on a joint. The factory leaves out what does not move, and what a clip leaves out stays where the clip before was cut off | the joints that carry a face are in every clip |
 
 **Tried on a copy of the factory:** all 123 tests are green, with one new one (*one face at every moment*). Snoozle built with it was played in the game, 306 frames: `misted`, `talk`, and eight times one clip that cuts off another. Everything is right: it falls asleep, its head sinks, it is startled with wide eyes, it blinks and it talks.
+**Also at the end of `wave`** (T-034, 30 December, 11:22 UTC): filmed in steps of 0.16 s over the real stage, Fortling has no face in the one picture between `wave` and `misted`. In the game *Statue* that is at every peek. Please look at it after the rebuild.
+
 **Costs 7.6 KB for each model.** `tentrum` (495.5 KB) and `halfalion` (495.1) would then be above the limit of 500, where `brrmuda` (569) and `lampadour` (501) are already. 4.8 KB come back when `packages/glb/src/write.ts:208` does not write `"interpolation":"LINEAR"`: it is what the standard takes for granted anyway (not tried).
 Many expressions become visible in motion with this for the first time, so look at `misted`, `talk` and `trick` in the "after". And the dark spots behind closed eyes are seen more often then, because everybody blinks.
 

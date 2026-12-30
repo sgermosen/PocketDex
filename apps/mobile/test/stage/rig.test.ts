@@ -111,6 +111,44 @@ describe('camera operator', () => {
     expect(after(30, undefined).yaw).toBeCloseTo(45);
   });
 
+  it('lets a thing on the table show its face soon, and gives the closeness more time', () => {
+    const rig = createRig();
+    rig.allow({ yaw: null, pitch: [10, 50], zoom: [0.3, 1.1], table: true, returns: 20 });
+    rig.jump(FAR);
+    rig.turn(45, -12);
+    rig.zoom(0.5);
+    const wait = (seconds: number): void => {
+      for (let i = 0; i < 60 * seconds; i++) rig.step(FRAME);
+    };
+    wait(12);
+    expect(rig.table).toBeCloseTo(0, 0);
+    expect(rig.shot).toMatchObject({ pitch: expect.closeTo(18), distance: expect.closeTo(5) });
+    wait(14);
+    expect(rig.shot.pitch).toBeCloseTo(FAR.pitch, 0);
+    expect(rig.shot.distance).toBeCloseTo(FAR.distance, 0);
+  });
+
+  it('never comes closer than the set allows, however near the camera stands already', () => {
+    const rig = createRig();
+    rig.allow({ yaw: null, pitch: [10, 50], zoom: [0.3, 1.1], nearest: 4 });
+    /** Two fingers pull as hard as they can. */
+    const closest = (distance: number): number => {
+      rig.aim({ ...FAR, distance });
+      rig.zoom(0.01);
+      rig.arrive();
+      return rig.shot.distance;
+    };
+    expect(closest(20)).toBeCloseTo(6);
+    expect(closest(10)).toBeCloseTo(4);
+    expect(closest(5)).toBeCloseTo(4);
+    // what the set itself wants is right in any case
+    expect(closest(3)).toBeCloseTo(3);
+    // a panel comes, and the camera steps back while the fingers hold on
+    rig.aim({ ...FAR, distance: 10 });
+    rig.arrive();
+    expect(rig.shot.distance).toBeGreaterThanOrEqual(4);
+  });
+
   it('has arrived, too, when somebody has turned the globe on its table', () => {
     const rig = createRig();
     rig.allow({ yaw: null, pitch: [10, 50], zoom: [0.5, 2], table: true });

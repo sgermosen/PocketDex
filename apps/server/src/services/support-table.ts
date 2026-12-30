@@ -1,5 +1,15 @@
 /** What the pages of the support team show, and how somebody is found. Whatever changes something is in support.ts. */
-import type { AdminOrder, AdminPlayerDetail, AdminPlayerRow, MemberRole, Page, PlayerState, RiskRow } from '@game/core';
+import type {
+  AdminFriend,
+  AdminOrder,
+  AdminPlayerDetail,
+  AdminPlayerRow,
+  GrownUpYes,
+  MemberRole,
+  Page,
+  PlayerState,
+  RiskRow,
+} from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
 import type { Lookup } from '../lib/crypto.ts';
@@ -14,7 +24,7 @@ const PAGE = 25;
 /** Nobody can look at more than this at once. The others come up as soon as somebody has decided about these. */
 export const QUEUE = 100;
 /** The newest ones of one player. */
-const SHOWN = { ledger: 120, orders: 100, signals: 200, queueSignals: 50 } as const;
+const SHOWN = { friends: 100, ledger: 120, orders: 100, signals: 200, queueSignals: 50 } as const;
 /** Characters of an id that have to be known: with fewer, a search would find people whom nobody has asked for. */
 const ID_START = 4;
 const WHOLE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -124,6 +134,51 @@ function meaning(typed: string, lookup: Lookup): [condition: string, value: stri
 export const findPlayers = ({ db, lookup }: Base, typed?: string, cursor?: string): Promise<Page<AdminPlayerRow>> =>
   page(db, { from: PLAYERS, only: typed ? meaning(typed, lookup) : undefined, cursor }, playerRow);
 
+interface FriendLine {
+  id: string;
+  nickname: string;
+  since: number | null;
+  created_at: number;
+  here_at: number | null;
+  here_id: string | null;
+  here_name: string | null;
+  there_at: number | null;
+  there_id: string | null;
+  there_name: string | null;
+}
+const grownUpYes = (at: number | null, id: string | null, name: string | null): GrownUpYes | undefined =>
+  at === null ? undefined : { at, ...(id === null || name === null ? {} : { by: { playerId: id, nickname: name } }) };
+
+/** A parent writes "somebody bothers my child". Friends first, so that requests of others can never hide one. */
+async function readFriends(db: Queryable, id: string): Promise<AdminFriend[]> {
+  const rows = await db.query<FriendLine>(
+    `SELECT o.id, o.nickname, f.since, f.created_at, f.here_at, h.id AS here_id, h.nickname AS here_name,
+       f.there_at, t.id AS there_id, t.nickname AS there_name
+     FROM (
+       SELECT b_id AS other, since, created_at, a_ok_at AS here_at, a_ok_by AS here_by, b_ok_at AS there_at, b_ok_by AS there_by
+       FROM friendships WHERE a_id = $1
+       UNION ALL
+       SELECT a_id, since, created_at, b_ok_at, b_ok_by, a_ok_at, a_ok_by FROM friendships WHERE b_id = $1) f
+     JOIN players o ON o.id = f.other
+     LEFT JOIN players h ON h.id = f.here_by
+     LEFT JOIN players t ON t.id = f.there_by
+     ORDER BY f.since DESC NULLS LAST, f.created_at DESC, o.id LIMIT ${SHOWN.friends}`,
+    [id],
+  );
+  return rows.map((r) => {
+    const yesHere = grownUpYes(r.here_at, r.here_id, r.here_name);
+    const yesThere = grownUpYes(r.there_at, r.there_id, r.there_name);
+    return {
+      playerId: r.id,
+      nickname: r.nickname,
+      status: r.since === null ? 'waiting' : 'friend',
+      since: r.since ?? r.created_at,
+      ...(yesHere ? { yesHere } : {}),
+      ...(yesThere ? { yesThere } : {}),
+    };
+  });
+}
+
 /** The only text in it that a child types. It belongs to the family: here it can be seen that there is one. */
 const withoutPetNames = (state: PlayerState): PlayerState => ({
   ...state,
@@ -158,6 +213,7 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
   return {
     ...playerRow(line),
     state: withoutPetNames(state),
+    friends: await readFriends(db, id),
     orders: orders.map(adminOrder),
     ledger,
     signals,

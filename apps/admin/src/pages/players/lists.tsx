@@ -1,18 +1,58 @@
-/** Ledger, devices and signals of one player. */
-import type { AdminPlayerDetail } from '@game/core';
-import { dateTime, dayOf, signed } from '../../lib/format.ts';
+/** Friends, ledger, devices and signals of one player. */
+import type { AdminFriend, AdminPlayerDetail } from '@game/core';
+import { hrefOf } from '../../hooks/use-route.ts';
+import { date, dateTime, dayOf, signed } from '../../lib/format.ts';
 import { currencyName, reasonName, ruleName, signalText } from '../../lib/ledger.ts';
 import { Badge } from '../../ui/badge.tsx';
 import { Card } from '../../ui/card.tsx';
 import { Id } from '../../ui/copy.tsx';
 import { Empty, Note } from '../../ui/states.tsx';
 import type { Column } from '../../ui/table.tsx';
-import { Pager, Table, useLocalPages } from '../../ui/table.tsx';
+import { Pager, RowLink, Table, useLocalPages } from '../../ui/table.tsx';
 import { t } from './texts.ts';
 
 type Entry = AdminPlayerDetail['ledger'][number];
 type Device = AdminPlayerDetail['devices'][number];
 type Signal = AdminPlayerDetail['signals'][number];
+
+const PlayerName = ({ playerId, nickname }: { playerId: string; nickname: string }) => (
+  <RowLink href={hrefOf('players', [playerId])}>{nickname}</RowLink>
+);
+
+function Yes({ yes }: { yes: AdminFriend['yesHere'] }) {
+  if (!yes) return <span className="muted">{t.yesMissing}</span>;
+  return (
+    <span className="two-lines">
+      {yes.by ? <PlayerName {...yes.by} /> : t.yesHasLeft}
+      <br />
+      <span className="nums">{date(yes.at)}</span>
+    </span>
+  );
+}
+
+const FRIENDS: ReadonlyArray<Column<AdminFriend>> = [
+  { key: 'name', title: t.nickname, cell: (f) => <PlayerName {...f} /> },
+  {
+    key: 'status',
+    title: t.status,
+    cell: (f) => <Badge tone={f.status === 'friend' ? 'good' : 'outline'}>{t.friendStatus[f.status]}</Badge>,
+  },
+  { key: 'since', title: t.friendsSince, time: true, cell: (f) => date(f.since) },
+  { key: 'here', title: t.yesHere, cell: (f) => <Yes yes={f.yesHere} /> },
+  { key: 'there', title: t.yesThere, cell: (f) => <Yes yes={f.yesThere} /> },
+];
+
+export const FriendList = ({ player }: { player: AdminPlayerDetail }) => (
+  <Card flush>
+    {player.friends.length ? (
+      <Table caption={t.friendsCaption} columns={FRIENDS} rows={player.friends} rowKey={(f) => f.playerId} />
+    ) : (
+      <Empty icon="together" title={t.noFriends}>
+        {t.noFriendsText}
+      </Empty>
+    )}
+  </Card>
+);
 
 const LEDGER: ReadonlyArray<Column<Entry>> = [
   { key: 'when', title: t.when, time: true, cell: (e) => dateTime(e.at) },

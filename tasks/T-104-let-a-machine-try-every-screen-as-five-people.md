@@ -78,6 +78,11 @@ What works, tried in a small folder: `e2e/playwright.config.ts` still knows the 
 **Seen from outside** (2026-12-29-a, T-053): after a fold a list that is led by `useGuide` is pulled back, until a finger has scrolled it once. `ui/surfaces/same-place.ts` stays `folded` for as long as nobody scrolls. When something in the list gets higher minutes later (another card opens on the
 poster of a festival, a present was collected on the board of quests), `look` answers with the old place and begins its 500 ms anew, and in these 500 ms every step of `guide.show()` is taken back. Tried with `createSamePlace` alone: fold at 1 s, 40 points more at 11 s, then `look(20)`, `look(60)`, `look(120)`
 all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads. Until then `useGuide` helps itself (since 07:42 UTC): it looks once more after 0.65 s and leads again when the list is still where it was.
+*And the answer from T-053 (11:26 UTC):* thank you, that is right now, so `useGuide` no longer looks a second time. Played on the poster and on the board of quests.
+
+**Seen from outside** (2026-12-29-a, T-053, 11:26 UTC): `everybody -g "folded"` is red for the poster (*the list has jumped from 932 to 777*) and sometimes for the board of quests (*from 490 to 259*, red at 11:20, green at 11:22), **and it is the test, not the list.** `beyond` goes to the end and back in every shape, and puts the list back to
+the same **points**. In `book` these 842 points are 60 % of the way, in `square`, where the window is only lower, 50 %. Whoever leaves a list there means 50 %, and closed again that is 777. Without `beyond` the poster keeps 60 % in all four shapes and comes back to exactly 932 (842 in `book`, 1010 in `square`, tried in the browser).
+A quick look around hides it, because everything within half a second after a fold is taken back. Two ways out: compare the place first and look for complaints `beyond` in a second round, or let the test go back to the share instead of the points.
 
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green

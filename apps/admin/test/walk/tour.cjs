@@ -9,6 +9,7 @@ const STOPS = [
   { name: 'players', hash: 'players' },
   { name: 'player', hash: 'players', first: link('tbody .row-link'), full: true },
   { name: 'player-creatures', first: tab('Creatures') },
+  { name: 'player-friends', first: tab('Friends') },
   { name: 'player-ledger', first: tab('Ledger') },
   { name: 'player-orders', first: tab('Orders') },
   { name: 'player-devices', first: tab('Devices') },

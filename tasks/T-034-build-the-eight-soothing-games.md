@@ -94,7 +94,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
 - [x] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [x] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
-- [x] `npm run check` is green: run 52705679083 of `ci.yml` on GitHub, commit `77f04f2`, 30 December 07:45 UTC
+- [x] `npm run check` is green: run 52737370700 of `ci.yml` on GitHub, commit `1be7dde`, 30 December 11:08 UTC, 6,532 tests
 
 ## Where it stands
 All eight games are built, and somebody who had not built them has played them. A meeting (T-033) and the welcome (T-030) play them, and the gallery opens each of them: `games/<id>/<helper>/<rarity>`.
@@ -114,16 +114,18 @@ All eight games are built, and somebody who had not built them has played them. 
 - **Gentle for eyes, hands and ears:** all lanterns together never flash more than three times in a second (`ROW.flashes`, [safety concept](../docs/legal/SAFETY_CONCEPT.md)), the hand feels one touch every 80 ms at most (`parts/nudge.ts`), and Wick ends every sentence (`LULLABY.whispers`)
 - **Canvases that fall asleep forget their picture** (`src/fx/forget-pictures.ts`): a screen that woke up drew one that was thrown away, and stumbled. That helps every screen with Mist on it
 
-**The second pair of eyes** (30 December, 08:30 to 11:10 UTC) played all eight in real meetings: as a little helper, left-handed, in calm motion with big buttons, with letters from 1.15 to 2 times, read aloud, on 320, 360, 390 and 820 points, folded, square and lying, in both languages, and once each over the real 3D stage. In the gallery it played calm motion to the end as well. The
+**The second pair of eyes** (30 December, 08:30 to 11:30 UTC) played all eight in real meetings: as a little helper, left-handed, in calm motion with big buttons, with letters from 1.15 to 2 times, read aloud, on 320, 360, 390 and 820 points, folded, square and lying, in both languages, and once each over the real 3D stage. In the gallery it played calm motion to the end as well. The
 app was closed in the middle, somebody walked on, said *Later* and came back, touched everything twice, and played without network over midnight and while the globe fell asleep: all of this was well. Repaired, with a test unless it says something else:
 - the glove pointed at the bubble with a cold for a sixth of the time; the last step and the joy were two touches in the hand at once; bubbles and the arrow that dances up went behind "That is enough"
 - lanterns and cradle had a size below nothing for one picture when a window changed; the word on the lantern was a dot on phones with the largest letters; night and Mist went out like a lamp when nobody had played
 - whoever rocked too fast heard only halves of sentences; a wild hand saw six flashes a second. Filmed since then with six touches a second: no place of the screen has more than three, in all eight games
 - with a switch or a screen reader the feet did not hop and the pads did not go down, only the rules knew about it (no test)
 
+Seen over the real stage: at the end of `wave` the shy one has no face for one picture. That comes from the models, and T-233 has the cure.
+
 **In the real Android app** all eight were seen on an emulator (T-261, 30 December, before these repairs): the same as in the browser, without what Skia paints (the felt heart, the Mist of the statue, sparks). That emulator cannot draw it.
 
-**Checks.** The verify command is green, in parts because the machine is shared. `npm run check` on GitHub, run 52734677194 (commit `cdf1668`, 10:51 UTC, with everything of the games): 6,508 tests are green, one of the stage was red and is repaired.
+**Checks.** The verify command is green, in parts because the machine is shared: 605 unit tests of the games and all 37 tests of `e2e/games.spec.ts`, and with them the welcome with the largest letters and three meetings of `e2e/encounter.spec.ts`. The green `npm run check` above has all of it.
 
 **Not known yet:** nobody has held a game in the hand on a real phone (V6, H6 and H7 of the sheet in `apps/mobile/README.md`), heard it with a real screen reader or seen it in the iPhone app (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the other four). Four places outside of the games
 still tell the double tap to one of the two systems only: T-278 has them.

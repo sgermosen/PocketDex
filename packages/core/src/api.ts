@@ -620,8 +620,23 @@ export interface AdminOrder extends OrderInfo {
   /** Why it was not delivered, or who has paid it back. In the words of our server, never of a person. */
   note?: string;
 }
+/** The yes of a grown-up to a friendship. `by` is missing when this grown-up has left the game since then. */
+export interface GrownUpYes {
+  at: number;
+  by?: Pick<AdminPlayerRow, 'playerId' | 'nickname'>;
+}
+/** Somebody of another family whom this player knows, and which grown-ups have agreed to that. */
+export interface AdminFriend extends Pick<AdminPlayerRow, 'playerId' | 'nickname'> {
+  status: 'friend' | 'waiting';
+  /** When they became friends, or when the first of the two has asked. */
+  since: number;
+  /** In the family of this player, and in the other one. Missing: nobody there has said yes yet. */
+  yesHere?: GrownUpYes;
+  yesThere?: GrownUpYes;
+}
 export interface AdminPlayerDetail extends AdminPlayerRow {
   state: PlayerState;
+  friends: AdminFriend[];
   orders: AdminOrder[];
   ledger: Array<{ at: number; currency: string; delta: number; reason: string }>;
   signals: RiskSignal[];
