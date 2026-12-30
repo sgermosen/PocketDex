@@ -46,6 +46,8 @@ export interface NetClient extends NetService {
 const REPEATS = 2;
 /** Somebody waits for the answer. When the server needs longer than this they get the error at once and ask again later. */
 const LONGEST_WAIT_S = 60;
+/** The head of an answer is here. The rest may be large and the network slow, but a line that falls silent in the middle must not keep anybody waiting. */
+const REST_MS = 60_000;
 const RETRY_STATUS = new Set([502, 503, 504]);
 const PROBE = { first: 3_000, max: 60_000 };
 /** Smaller differences are normal and may come from the Date header itself, which has whole seconds only. */
@@ -100,23 +102,15 @@ export function createNet(deps: NetDeps): NetClient {
     }
   }
 
-  async function exchange(url: string, init: RequestInit, timeout: number): Promise<Response> {
-    const abort = new AbortController();
+  /** Whoever waits longer than this gives up, wherever the answer is by then. */
+  async function inTime<T>(ms: number, abort: AbortController, job: () => Promise<T>): Promise<T> {
     let late = false;
     const timer = timers.set(() => {
       late = true;
       abort.abort();
-    }, timeout);
+    }, ms);
     try {
-      const reply = await deps.fetch(url, {
-        ...init,
-        credentials: 'omit',
-        cache: 'no-store',
-        redirect: 'error',
-        signal: abort.signal,
-      });
-      setOnline(true);
-      return reply;
+      return await job();
     } catch {
       setOnline(false);
       throw late
@@ -125,6 +119,19 @@ export function createNet(deps: NetDeps): NetClient {
     } finally {
       timers.clear(timer);
     }
+  }
+
+  async function exchange(
+    url: string,
+    init: RequestInit,
+    timeout: number,
+  ): Promise<{ reply: Response; text(): Promise<string> }> {
+    const abort = new AbortController();
+    const reply = await inTime(timeout, abort, () =>
+      deps.fetch(url, { ...init, credentials: 'omit', cache: 'no-store', redirect: 'error', signal: abort.signal }),
+    );
+    setOnline(true);
+    return { reply, text: () => inTime(REST_MS, abort, () => reply.text()) };
   }
 
   /** The server compares timestamps, of requests and of commands. A phone with a wrong clock takes over the difference. */
@@ -151,12 +158,14 @@ export function createNet(deps: NetDeps): NetClient {
         if (proof) headers[HEADERS.integrity] = proofHeader(proof);
       }
     }
-    const reply = await exchange(deps.baseUrl + path, { method, headers, ...(body ? { body } : {}) }, timeoutOf(route));
+    const request = { method, headers, ...(body ? { body } : {}) };
+    const { reply, text } = await exchange(deps.baseUrl + path, request, timeoutOf(route));
     // public replies may come out of a cache with an old date
     const corrected = !isPublic(route) && learnClock(reply);
     if (tag && reply.status === 304) return { reply: undefined, tag, same: true };
-    if (reply.ok) return { reply: await readJson(reply), tag: reply.headers.get('etag'), same: false };
-    const problem = await readProblem(reply);
+    const words = await text();
+    if (reply.ok) return { reply: readJson(words), tag: reply.headers.get('etag'), same: false };
+    const problem = readProblem(reply, words);
     if (problem.code === 'clock' && !corrected) throw new NetError('clockWrong', problem.message, problem.status);
     throw problem;
   }
@@ -219,10 +228,7 @@ export function createNet(deps: NetDeps): NetClient {
   } as NetClient;
 }
 
-async function readJson(reply: Response): Promise<unknown> {
-  const text = await reply.text().catch(() => {
-    throw new NetError('offline', 'The answer broke off');
-  });
+function readJson(text: string): unknown {
   if (!text) return undefined;
   try {
     return JSON.parse(text) as unknown;
@@ -232,8 +238,13 @@ async function readJson(reply: Response): Promise<unknown> {
   }
 }
 
-async function readProblem(reply: Response): Promise<NetError> {
-  const problem = (await readJson(reply).catch(() => null)) as Partial<ApiError> | null;
+function readProblem(reply: Response, text: string): NetError {
+  let problem: Partial<ApiError> | null | undefined;
+  try {
+    problem = readJson(text) as typeof problem;
+  } catch {
+    // whoever stands in front of our server says it in words of its own
+  }
   const header = Number(reply.headers.get('retry-after'));
   const wait = problem?.retryAfter ?? (Number.isFinite(header) && header > 0 ? header : undefined);
   const code = typeof problem?.error === 'string' ? problem.error : `http${reply.status}`;

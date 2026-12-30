@@ -229,18 +229,18 @@ test('small fingers everywhere: nobody comes out of a pot without a hello', asyn
   await grow(game, [0, 0]);
   await garden(game);
   await game.settled();
-  // two fingers on two pots in the same moment: one opens, the other one waits
-  await game.page.evaluate(() => {
-    for (const pot of ['pot-1', 'pot-2']) document.querySelector<HTMLElement>(`[data-testid="${pot}"]`)!.click();
-  });
-  await expect(id(game, 'newcomer')).toBeVisible();
+  // two fingers on two pots in the same moment: one opens, the other one waits. Then a finger on the picture at once, which skips neither the
+  // name nor the story. All in one breath: a slow machine would need longer for the questions in between than the 0.7 s this is about
+  await game.do(async (g, old) => {
+    const touch = (testid: string): void => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!.click();
+    for (const pot of ['pot-1', 'pot-2']) touch(pot);
+    while (!document.querySelector('[data-testid="newcomer"]')) await new Promise(requestAnimationFrame);
+    const uid = Object.keys(g.stores.game.getState().player.creatures).find((one) => one !== old)!;
+    touch(`painted-${uid}`);
+    touch('painted-ground');
+  }, first);
   expect((await game.state()).player.pots.map(({ seed }) => seed !== null)).toEqual([false, true]);
-  // a finger on the picture skips neither the name nor the story
-  const uid = Object.keys((await game.state()).player.creatures).find((one) => one !== first)!;
-  await game.page.evaluate((testid) => {
-    document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!.click();
-    document.querySelector<HTMLElement>('[data-testid="painted-ground"]')!.click();
-  }, `painted-${uid}`);
+  await expect(id(game, 'newcomer')).toBeVisible();
   await expect(id(game, 'hello')).toBeVisible();
   await game.at('garden');
   // back is always a way out, and the second pot is next

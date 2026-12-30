@@ -27,7 +27,8 @@ function createApple(secure: SecureStorage): IntegrityService {
       return { ...request, ...(await freshKey(challenge)) };
     },
     async prove(hash) {
-      const keyId = AppIntegrity.isSupported ? await secure.get(KEY) : null;
+      // a name that the vault does not tell is no name: the server asks for a new proof key, and the purchase goes on
+      const keyId = AppIntegrity.isSupported ? await secure.get(KEY).catch(() => null) : null;
       if (!keyId) return null;
       try {
         return {

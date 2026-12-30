@@ -49,7 +49,8 @@ export function createDevice(secure: SecureStorage): DeviceService {
     /** Made up by the app at its first start. Says nothing about the phone and is gone when the app is removed. */
     id() {
       id ??= (async () => {
-        const known = await secure.get(SECURE.deviceId);
+        // it is asked for when somebody signs in. A vault that never tells the old number must not keep a family out: a new one is as good
+        const known = await secure.get(SECURE.deviceId).catch(() => null);
         if (known) return known;
         const fresh = randomUUID();
         await secure.set(SECURE.deviceId, fresh);

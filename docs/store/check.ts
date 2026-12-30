@@ -7,6 +7,7 @@ import { readdirSync } from 'node:fs';
 import { forbiddenWord, rawContentIn, WHY_NOT } from '@game/content';
 import { storeProductId } from '@game/core';
 import { boxes, read } from './boxes.ts';
+import { buttonsMissingIn } from './buttons.ts';
 
 const here = new URL('./', import.meta.url);
 const release = process.argv.includes('--release');
@@ -146,7 +147,12 @@ const notes = boxes('REVIEW_NOTES.md');
 for (const [field, rule] of Object.entries(NOTES)) {
   const text = notes.get(field);
   if (text === undefined) error(`REVIEW_NOTES.md ${field}`, 'is missing');
-  else measure(`REVIEW_NOTES.md ${field}`, text, rule);
+  else {
+    measure(`REVIEW_NOTES.md ${field}`, text, rule);
+    // a tester who does not find a button sends the app back
+    for (const button of buttonsMissingIn(text))
+      promise(`REVIEW_NOTES.md ${field}`, `no button and no text in the app is called "${button}"`);
+  }
 }
 for (const file of readdirSync(new URL('notes/', here)).filter((f) => f.endsWith('.txt'))) {
   const text = read(`notes/${file}`).trim();

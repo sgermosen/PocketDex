@@ -12,7 +12,16 @@ interface Seen {
   headers: Record<string, string>;
   body: string;
 }
-type Answer = { status?: number; body?: unknown; headers?: Record<string, string> } | 'offline' | 'silence';
+type Answer =
+  | {
+      status?: number;
+      body?: unknown;
+      headers?: Record<string, string>;
+      /** The head comes at once, the rest so much later. Infinity = the line falls silent in the middle. */
+      restAfter?: number;
+    }
+  | 'offline'
+  | 'silence';
 
 describe('the door to the network', () => {
   let time: ManualTime;
@@ -46,10 +55,22 @@ describe('the door to the network', () => {
           if (answer === 'offline') return fail(new TypeError('Network request failed'));
           init.signal?.addEventListener('abort', () => fail(new Error('aborted')));
           if (answer === 'silence') return;
-          const { status = 200, body = {}, headers = {} } = answer;
+          const { status = 200, body = {}, headers = {}, restAfter = 0 } = answer;
           const text = typeof body === 'string' ? body : JSON.stringify(body);
+          const inPieces = new ReadableStream({
+            start(pieces) {
+              const say = (words: string): void => pieces.enqueue(new TextEncoder().encode(words));
+              say(text.slice(0, 9));
+              init.signal?.addEventListener('abort', () => pieces.error(new Error('aborted')));
+              if (restAfter === Number.POSITIVE_INFINITY) return;
+              time.set(() => {
+                say(text.slice(9));
+                pieces.close();
+              }, restAfter);
+            },
+          });
           done(
-            new Response(status === 304 ? null : text, {
+            new Response(status === 304 ? null : restAfter ? inPieces : text, {
               status,
               headers: { date: new Date(time.now).toUTCString(), ...headers },
             }),
@@ -208,6 +229,26 @@ describe('the door to the network', () => {
     seen = [];
     expect(await failure(net.call('GET /v1/me'))).toMatchObject({ code: 'offline' });
     expect(seen.filter((r) => r.url.endsWith('/me'))).toHaveLength(3);
+  });
+
+  it('does not wait for ever for an answer that stops in the middle, and hears the next one', async () => {
+    answers = [{ body: { rev: 1, results: [] }, restAfter: Number.POSITIVE_INFINITY }, { body: { ok: true } }];
+    const sync = failure(net.call('POST /v1/player/sync', { body: { rev: 0, commands: [] } }), 60_000);
+    expect(await sync).toMatchObject({ code: 'timeout', status: 0 });
+    expect(net.online()).toBe(false);
+    await time.pass(5_000);
+    expect(net.online()).toBe(true);
+    expect(time.waiting).toBe(0);
+  });
+
+  it('leaves a large answer on a slow network its time, and does not take that for a wrong clock', async () => {
+    let offset = 0;
+    net = make({ correctClock: (ms) => (offset += ms) });
+    answers = [{ body: { rev: 1, results: [] }, restAfter: 45_000 }];
+    const sync = net.call('POST /v1/player/sync', { body: { rev: 0, commands: [] } });
+    await time.pass(45_000);
+    expect(await sync).toEqual({ rev: 1, results: [] });
+    expect(offset).toBe(0);
   });
 
   it('knows whether the server can be reached, and asks until it is back', async () => {

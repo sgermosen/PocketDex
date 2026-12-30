@@ -5,12 +5,13 @@
  *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
  *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
  *   npm run look -- finger                        touches and steps play the first day in the Android app as it is installed (tools/finger)
+ *   npm run look -- --answer web-album-mb1xenn    the answer to an earlier look, whose program was stopped before the machine was ready
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
  * GitHub sees only what is pushed, so this saves first. The message of that commit carries the wish, .github/workflows/look.yml reads it.
  * The pictures land where a run on this computer puts them: .shots/<file>/<name>.<language>.png
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, normalize, relative } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -20,8 +21,10 @@ import { save } from './save.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SHOTS = '.shots';
-/** Longer than any single file of tests needs, with the wait for a free machine. All scenes of a phone take longer, and a Mac is rarely free at once. */
-const MINUTES = { tests: 40, phones: 90 };
+/** Longer than any machine is allowed to work on it, counted from the moment when it begins. */
+const MINUTES = 65;
+/** On a bad day GitHub has no machine for a long time. */
+const QUEUE_MINUTES = 180;
 
 const WISH = /^Look ([\w-]{1,40}): ([a-z0-9][a-z0-9-]*(?: [a-z0-9][a-z0-9-]*)*)(?: \| (.{1,400}))?$/gm;
 /** The line in the message of a commit that asks for a run. */
@@ -34,6 +37,8 @@ export const PHONES = {
 };
 /** The kind of machine: its job in look.yml, and what it can be asked for. */
 const MACHINES = { phone: ['phone', 'finger'], iphone: ['iphone'] };
+/** The name of a wish begins with the machine that it needs, because GitHub can look for words in a message, but cannot take it apart. */
+const kindOf = (files) => (PHONES[files] ? '' : process.env.LOOK_ON === 'arm' ? 'arm-' : 'web-');
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
@@ -44,17 +49,29 @@ export const asText = (name, bytes) =>
 /** An emulator talks to itself in between, about every fence that it waits for. */
 const NOISE = /^(INFO|WARNING|ERROR|USER_\w+) +\| |third_party\/SwiftShader/;
 
-/** What a log tells: what the tests said, and the pictures by their name. GitHub writes the time in front of every line. */
-export function readLog(log) {
+/**
+ * What a log tells: what the tests said, how they ended, and the pictures by their name. GitHub writes the time in front of every line.
+ * One machine may have played several wishes, one after the other: only the one with this name counts.
+ */
+export function readLog(log, name = '') {
   const said = [];
   const pictures = new Map();
+  let status;
+  let mine = true;
   let inside = false;
   let picture = '';
   for (const raw of log.split(/\r?\n/)) {
     const line = stripVTControlCharacters(raw.replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z /, ''));
-    if (line === 'LOOK BEGINS') inside = true;
-    else if (line === 'LOOK ENDS') inside = false;
-    else if (inside) {
+    const [, sign, word] = /^LOOK (BEGINS|ENDS)(?: (\S+))?$/.exec(line) ?? [];
+    if (sign === 'BEGINS') {
+      mine = !word || !name || word === name;
+      inside = true;
+    } else if (sign) {
+      inside = false;
+      if (mine && word) status = Number(word);
+    } else if (!mine) {
+      // somebody else asked for this
+    } else if (inside) {
       if (!NOISE.test(line)) said.push(line);
     } else if (line.startsWith('PICTURE ')) {
       picture = normalize(line.slice(8));
@@ -63,23 +80,28 @@ export function readLog(log) {
       pictures.set(picture, pictures.get(picture) + line.slice(2));
   }
   return {
+    status,
     said: said.join('\n').trim(),
     pictures: new Map([...pictures].map(([name, text]) => [name, Buffer.from(text, 'base64')])),
   };
 }
 
 /** On the machine of GitHub: the tests, then every picture that they have made, and what a phone has written into its log. */
-function here(command, args) {
-  console.log('LOOK BEGINS');
-  const { status } = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit' });
-  console.log('LOOK ENDS');
+function here(command, args, name = '') {
+  const start = Date.now();
+  console.log(`LOOK BEGINS ${name}`.trim());
+  const status = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit' }).status ?? 1;
+  console.log(name ? `LOOK ENDS ${status}` : 'LOOK ENDS');
   const folder = join(ROOT, SHOTS);
   // a test may have nothing to show
   mkdirSync(folder, { recursive: true });
-  const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => /\.(png|txt)$/.test(name));
-  for (const name of all.sort()) console.log(asText(name, readFileSync(join(folder, name))));
-  return status ?? 1;
+  const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((path) => /\.(png|txt)$/.test(path));
+  for (const path of all.sort())
+    if (statSync(join(folder, path)).mtimeMs >= start) console.log(asText(path, readFileSync(join(folder, path))));
+  return status;
 }
+const play = ({ files, titles, name }) =>
+  here('npm', ['run', '-s', 'e2e', '--', ...files.split(' '), ...(titles ? ['-g', titles] : [])], name);
 
 const repository = () =>
   JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository.url.match(/([^/]+\/[^/]+?)(?:\.git)?$/)[1];
@@ -114,44 +136,65 @@ async function send(line, trailers) {
   }
 }
 
-/** Waits until the job with this name is ready. */
-async function job(name, since, minutes) {
+const carries = (head, commit) =>
+  spawnSync('git', ['merge-base', '--is-ancestor', commit, head], { cwd: ROOT }).status === 0;
+
+/** Every later push carries this commit, too. The first one is the one from which GitHub has read the wish. */
+function runOf({ commit, made }) {
   const { branch } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).config;
-  const end = Date.now() + minutes * 60_000;
-  const others = new Set();
+  let first;
+  for (let page = 1; page <= 10; page++) {
+    const { workflow_runs } = JSON.parse(
+      gh(`actions/workflows/look.yml/runs?branch=${encodeURIComponent(branch)}&per_page=50&page=${page}`),
+    );
+    const later = workflow_runs.filter((run) => Date.parse(run.created_at) > made - 60_000);
+    for (const run of later) if (!(run.created_at > first?.created_at) && carries(run.head_sha, commit)) first = run;
+    if (later.length < 50) break;
+  }
+  return first;
+}
+
+/** Waits until the machine that has this wish is ready. */
+async function job(name) {
+  const find = ['log', '-1', '--format=%H %ct', '--fixed-strings', `--grep=Look ${name}: `];
+  const [commit, seconds] = execFileSync('git', find, { cwd: ROOT, encoding: 'utf8' }).trim().split(' ');
+  if (!commit) throw new Error(`No commit here has asked for ${name}.`);
+  const names = [`Look ${name}`, `Look ${name.split('-')[0]}`];
+  let end = Date.now() + QUEUE_MINUTES * 60_000;
+  let begun = false;
   let id = 0;
   while (Date.now() < end) {
     await sleep(12_000);
     try {
       if (!id) {
-        const { workflow_runs } = JSON.parse(
-          gh(`actions/workflows/look.yml/runs?branch=${encodeURIComponent(branch)}&per_page=30`),
-        );
-        for (const run of workflow_runs) {
-          if (others.has(run.id) || Date.parse(run.created_at) < since - 60_000) continue;
-          const { jobs } = JSON.parse(gh(`actions/runs/${run.id}/jobs?per_page=100`));
-          id = jobs.find((found) => found.name === `Look ${name}`)?.id ?? 0;
-          if (id) break;
-          if (run.status === 'completed') others.add(run.id);
-        }
+        const run = runOf({ commit, made: seconds * 1000 });
+        const { jobs } = run ? JSON.parse(gh(`actions/runs/${run.id}/jobs?per_page=100`)) : { jobs: [] };
+        id = jobs.find((found) => names.includes(found.name))?.id ?? 0;
       }
       const found = id ? JSON.parse(gh(`actions/jobs/${id}`)) : null;
       if (found?.status === 'completed') return found;
+      if (found?.status === 'in_progress' && !begun) {
+        begun = true;
+        end = Date.now() + MINUTES * 60_000;
+      }
     } catch {
       // GitHub does not answer every time
     }
   }
-  throw new Error(`No answer from GitHub in ${minutes} minutes.`);
+  throw new Error(begun ? `Not ready after ${MINUTES} minutes.` : 'GitHub has found no machine for it in three hours.');
 }
 
 async function look({ files, titles }, trailers) {
-  const kind = process.env.LOOK_ON === 'arm' && !PHONES[files] ? 'arm-' : '';
-  const name = `${kind}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
+  const name = `${kindOf(files)}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
   await send(wish({ name, files, titles }), trailers);
-  const start = Date.now();
-  console.log(`On its way to GitHub: ${name}`);
-  const { id, conclusion, html_url } = await job(name, start, PHONES[files] ? MINUTES.phones : MINUTES.tests);
-  const { said, pictures } = readLog(gh(`actions/jobs/${id}/logs`));
+  console.log(`On its way to GitHub: ${name}\nIf this program is stopped too early: npm run look -- --answer ${name}`);
+  return answer(name);
+}
+
+/** Brings home what a machine has found out. */
+async function answer(name) {
+  const { id, conclusion, html_url } = await job(name);
+  const { said, pictures, status } = readLog(gh(`actions/jobs/${id}/logs`), name);
   for (const [picture, bytes] of pictures) {
     const path = join(ROOT, SHOTS, picture);
     mkdirSync(dirname(path), { recursive: true });
@@ -163,7 +206,7 @@ async function look({ files, titles }, trailers) {
     console.log(
       `Pictures:\n${[...pictures.keys()].map((one) => relative(process.cwd(), join(ROOT, SHOTS, one))).join('\n')}`,
     );
-  return conclusion === 'success' ? 0 : 1;
+  return (status ?? (conclusion === 'success' ? 0 : 1)) ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -175,28 +218,29 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     files: args.slice(0, end < 0 ? undefined : end).join(' '),
     titles: after('-g')[0] ?? '',
   };
+  const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
+  const asked = (kind) => all.filter(({ name }) => name.startsWith(`${kind}-`));
   if (args[0] === '--wishes') {
-    const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
     console.log(`wishes=${JSON.stringify(all.filter(({ files }) => !PHONES[files]))}`);
     for (const [machine, words] of Object.entries(MACHINES))
       console.log(`${machine}s=${JSON.stringify(all.filter(({ files }) => words.includes(files)))}`);
-  } else if (args[0] === '--here')
-    process.exitCode = here('npm', [
-      'run',
-      '-s',
-      'e2e',
-      '--',
-      ...args[1].split(' '),
-      ...(args[2] ? ['-g', args[2]] : []),
-    ]);
+  } else if (args[0] === '--titles') {
+    // several people may have asked for the same phone in one push: it shows what any of them wants to see
+    const titles = asked(args[1]).map((one) => one.titles);
+    console.log(titles.includes('') ? '' : titles.join('|'));
+  } else if (args[0] === '--here' && ['web', 'arm'].includes(args[1]))
+    process.exitCode = Math.max(...asked(args[1]).map(play));
+  else if (args[0] === '--here') process.exitCode = play({ files: args[1], titles: args[2] });
   else if (PHONES[args[0]?.slice(2)])
     process.exitCode = here('npx', ['tsx', PHONES[args[0].slice(2)], '--play', args[1]]);
-  else if (wishesIn(wish(wanted)).length)
-    process.exitCode = await look(wanted, after('--trailer')).catch((problem) => {
-      console.error(problem.message);
-      // 1 says that a test is red, this one that nobody has tested anything
-      return 3;
-    });
+  else if (args[0] === '--answer' || wishesIn(wish(wanted)).length)
+    process.exitCode = await (args[0] === '--answer' ? answer(args[1]) : look(wanted, after('--trailer'))).catch(
+      (problem) => {
+        console.error(problem.message);
+        // 1 says that a test is red, this one that nobody has tested anything
+        return 3;
+      },
+    );
   else {
     console.error(
       'npm run look -- <files in e2e without .spec.ts, or phone, finger, iphone> [-g "words in the title"]',
