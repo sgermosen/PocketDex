@@ -12,7 +12,7 @@ Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/communit
 Read it together. It is short.
 
 1. **Real life comes first.** People, animals and streets are more important than any Brumigo. They wait.
-2. **Friends are people we know.** We only add families that we have met. A grown-up says yes to every friend.
+2. **Friends are people we know.** We only add families that we have met, and we ask them first: is this name yours? A grown-up says yes to every friend.
 3. **Our real name stays a secret.** We do not use real names, streets or schools as a name for a family or a creature.
 4. **Kind names only.** A name that would hurt somebody is not a name.
 5. **Trades make both happy.** Nobody pushes. A no is fine. We never trade for money.
@@ -20,8 +20,8 @@ Read it together. It is short.
 7. **We leave places as we found them.** No rubbish, no broken plants, no noise at night. Private gardens stay private.
 8. **We say something.** If something feels strange, a child tells a grown-up and the grown-up tells us.
 
-There is no chat in the game. We can send each friend one small parcel a day: one of twelve fixed pictures and, if we like, a treat. Five parcels a day in all. And friends can
-trade. That is all.
+There is no chat in the game. We can send each friend one small parcel a day: one of twelve fixed pictures and, if we like, a treat. Five parcels a day in all. Friends can
+trade. And families who are friends can cheer together at one table, live, with the same twelve pictures. The code for that table has to be told outside the game. That is all.
 
 ## Tell us
 

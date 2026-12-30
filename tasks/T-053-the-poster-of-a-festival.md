@@ -143,6 +143,8 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *What operators fill in is taken as it comes:* a festival of one day says "On May 30" and not "From May 30 to May 30"; four presents on one task lie in two lines, on a tablet in half of the card; white as the accent gives grey pins (`readableUnder` of the kit gave back a colour that does not exist).
 - *A number stays with what it counts* (`tied.ts`): "Encuentra la debilidad 3 | veces" stood on the poster of the masks.
 - *On a narrow poster the ticket moves closer together:* "Los Guardafaroles" needed two lines there, and the ticket four.
+- *The soft edge goes one point further than the wall's window* (`edges` in `PosterOnWall.tsx`, 12:57 UTC): in the real Android app a bright line of paper lay above the button. Phones round where a box begins and how high it is apart from each other, so on one phone in eight the edge ended one row of pixels too early.
+  The shadow of the sheet runs out there, too: it was cut off beside the paper.
 - *The board of quests asks the day of the game which festival is on,* as the poster does: after a flight to the west its row led to the poster of the next one. The button on the globe has the same fault and belongs to T-098 today: written into T-284.
 - *For the left hand the thread that arrives lies beside the way back* (`ui/shell/Hud.tsx`): it covered it for three seconds after every present with thread.
 - *The gallery has the wall of a whole year* (`gallery`, page `posters`): whether twelve posters differ enough can only be seen when they hang side by side, and it is the way to look at every print in the real apps (scenes `posters-1` to `posters-4`).

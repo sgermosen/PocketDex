@@ -8,7 +8,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | **Where the answers come from** | [DATA_MAP.md](DATA_MAP.md). If the form and the app disagree, stop and correct the wrong one |
 | **When again** | New data, library, permission, product or country. And once a year |
 
-**A form describes the build that you upload, not our plans.** Friends, gifts and trades are in it since 30 December 2026. If the build does not have something, leave it out.
+**A form describes the build that you upload, not our plans.** Friends, gifts, trades and the live Cheer-Off with a family of friends are in it since 30 December 2026. If the build does not have something, leave it out.
 
 ## 1. These answers are true only if
 
@@ -38,7 +38,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | Contact Info → **Email Address** | Address of the grown-up | App Functionality |
 | Contact Info → **Name** | Name of the family. It is free text, and many families write their real one | App Functionality |
 | Health & Fitness → **Fitness** | **Metres and minutes walked per day** | App Functionality, Analytics |
-| User Content → **Gameplay Content** | Saved game, names of creatures, gifts, trades, the twelve picture messages | App Functionality |
+| User Content → **Gameplay Content** | Saved game, names of creatures, gifts, trades, what we do in a live Cheer-Off, the twelve picture messages | App Functionality |
 | User Content → **Customer Support** | Letters to us. Only if the app has a button for it | App Functionality |
 | Identifiers → **User ID** | Player number, invented name, friend code | App Functionality |
 | Identifiers → **Device ID** | Random number that the app makes up, key of the "genuine app" check, shortened internet address in the log | App Functionality (Apple counts security here) |
@@ -94,7 +94,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | Personal info → **Other info** | Age group, language, time zone, record of the consent | No | App functionality, Personalization, Fraud prevention, security and compliance |
 | Financial info → **Purchase history** | Orders and receipts | No | App functionality, Analytics, Fraud prevention |
 | Health and fitness → **Fitness info** | **Metres and minutes walked per day** | No | App functionality, Analytics |
-| Messages → **Other messages** | The twelve picture messages | No | App functionality |
+| Messages → **Other messages** | The twelve picture messages, in a parcel and in a live Cheer-Off | No | App functionality |
 | App activity → **App interactions** | Days with the game, outings, hints already seen | No | App functionality, Analytics |
 | App activity → **Other actions** | The saved game | No | App functionality, Analytics, Fraud prevention |
 | App activity → **Other user-generated content** | Names of creatures | No | App functionality |
@@ -172,7 +172,7 @@ The answers are in [AGE_RATING.md](../store/AGE_RATING.md). Google's form gives 
 
 | Change | Change here |
 |---|---|
-| Friends, gifts or trades are switched off for a country or for good | *Other messages*, *Gameplay Content*, *User ID* (friend code): take them out of the lines |
+| Friends, gifts, trades or live Cheer-Offs are switched off for a country or for good | *Other messages*, *Gameplay Content*, *User ID* (friend code): take them out of the lines |
 | Crash reports, statistics or push from any company | Both forms, privacy notice, `privacy-rules.json`, and ask the lawyer first |
 | Reading Apple Health or Health Connect | *Health*, new consent, new review. [Decided against it](../research/01-references-and-ip.md) |
 | Sign in with Apple or Google | *User IDs*, how an account is created |

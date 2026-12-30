@@ -29,7 +29,7 @@ const WORDS: Record<string, { friends: RegExp[]; together: RegExp; room: RegExp;
   },
   es: {
     friends: [/dibujo/, /golosina/, /intercambi/],
-    together: /animar junto/,
+    together: /animar junt/,
     room: /caben/,
     street: /se cruza corriendo/,
   },
@@ -83,6 +83,8 @@ it.each([
 it.each([
   ['en', 'store/REVIEW_NOTES.md', /\bFriends can [^.]*\./],
   ['en', 'store/AGE_RATING.md', /^\| Can players interact .*$/],
+  ['en', 'legal/en/community-rules.md', /^There is no chat [^#]*/],
+  ['es', 'legal/es/community-rules.md', /^En el juego no hay chat[^#]*/],
   ['en', 'legal/en/privacy-for-children.md', /"Friends can [^"]*"/],
   ['es', 'legal/es/privacy-for-children.md', /«Tus amistades [^»]*»/],
 ])('friends also play a Cheer-Off together, live: %s, %s', (language, file, pattern) => {
