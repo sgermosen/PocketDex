@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 02:47
 by: 2026-12-30-a
 needs: [T-021, T-064, T-066]
-files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/account/Doors.tsx (new), apps/mobile/src/features/account/ChildPage.tsx (new), apps/mobile/src/features/account/FamilyName.tsx (new), apps/mobile/src/features/account/Phones.tsx (new), apps/mobile/src/features/account/ReadLegal.tsx (new), apps/mobile/src/features/account/parts.tsx (new), apps/mobile/src/features/account/leaving.ts (new), apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
+files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/account/Doors.tsx (new), apps/mobile/src/features/account/ChildPage.tsx (new), apps/mobile/src/features/account/FamilyName.tsx (new), apps/mobile/src/features/account/Phones.tsx (new), apps/mobile/src/features/account/ReadLegal.tsx (new), apps/mobile/src/features/account/parts.tsx (new), apps/mobile/src/features/account/leaving.ts (new), apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
 verify: npx vitest run --project mobile features/account && npm run e2e -- account
 parts: [screens/account, texts/account]
 ---
@@ -73,12 +73,21 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Everything in *Steps* is built, with unit tests and 13 browser tests (each was green once since the last change of the code), also on a small phone, on a tablet and with large letters.
+Everything in *Steps* is built and was played by a second person. **One box is open: "Open Family, touch the teacup"**, the first line of the legal text. The kitchen table (T-060) brings that teacup; the grown-ups' room behind it already leads to *Account*. As soon as
+the table is there: open *Family*, touch the teacup, *Account*, *Delete*, in both languages, tick the box and mark the task `done`. Nothing else is missing here.
 
-- **How it is made:** `AccountScreen` keeps the trail of steps and asks `page()` which page is right. Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
-- **Waits for others:** *Join a family with a code*, *Read a new code*, *Add a child*, *Show a code* (T-061: `joinFamily`, `pairPhone`) and *Rules* (T-075: `safety`) appear by themselves as soon as these screens exist (`nav.has`).
+- **How it is made:** `AccountScreen` keeps the trail of steps, `account.ts` says which page is right (`page`), where a step leads (`onward`) and what "back" shows (`backward`). Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
+- **Waits for others:** *Join a family with a code*, *Read a new code*, *Add a child* and *Show a code* (T-061: `joinFamily`, `pairPhone`) appear by themselves as soon as these screens exist (`nav.has`).
   The legal texts open in a sheet until T-073 brings `legal`: then `LegalTray` in `ReadLegal.tsx` can go.
-- **Found, not mine:** while a family is paused, the server refuses `DELETE /v1/family/players/:id` (`apps/server/src/routes/family.ts`), although *What is there already* says that it works. The whole account can be deleted in a pause.
-- **The first box under *Done when* is open for one reason:** "Open Family, touch the teacup" needs the kitchen table (T-060) and the grown-ups' room (T-070). From *Account* on every button has its name in both languages (tested in `account.test.ts`),
-  3.2 holds (the wait of a day: `limits.test.ts` on the server) and 3.4 holds (`family.test.ts`, `codes.test.ts`, `orders.test.ts` on the server; the page offers no child before that).
-- **Look here first:** the keyboard of a real small phone on the page with address and password, and the share sheet of *Export*. The browser has neither.
+- **While a family is paused** the server refuses `DELETE /v1/family/players/:id`, although *What is there already* says that it works. The page says so kindly; the change is step 5 of T-088, which owns that file. The whole account can be deleted in a pause.
+- **3.2 and 3.4 of the release checklist hold:** `limits`, `family`, `codes`, `orders` and `consent` in `apps/server/test` are green, and the page offers no child before the letter was opened.
+- **An app that is closed over the open share sheet** leaves `family.json` in its cache until the page is opened again. One word in `PICTURES` of `services/assemble.ts` clears it at every start; that file belongs to T-097 and T-024 at the moment.
+- **Look here first on a real phone:** the keyboard of a small phone on the page with address and password, and the share sheet of *Export*. The browser has neither.
+
+**Looked at by 2026-12-30-a:** played as a drumming child, somebody in a hurry, a grandmother with large letters in Spanish on 320 x 568, somebody who only listens, and a family without a network. Repaired, each with a test:
+- "Back" did nothing, once or twice, after registering, signing in or confirming the address. *Our letter is waiting* did nothing for somebody who had also asked for the deletion.
+- *Export* wrote its file even when the page had been left meanwhile, and nobody cleaned it up: address and days of the children stayed on the phone.
+- A double tap on *Next* was greeted with "Four digits, please". The year 1785 got the same words, although it has four.
+- On a small phone the answers to *New password* and to a failed *Sign in* stood outside of the screen, and the pale *Delete* did not say that it waits for a password further down.
+- The page number was silent for a screen reader, names were said twice, and nobody heard that a touch changes the name of the family (`Row` has a `hint` now).
+- The most frequent refusal in Spanish was cut in the small notes at the top of a 320 phone (`Toasts.tsx`: four lines instead of three).

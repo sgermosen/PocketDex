@@ -32,6 +32,8 @@ import { useDressing } from './use-dressing.ts';
 const DRAWERS: readonly DrawerId[] = ['me', ...COSMETIC_SLOTS];
 /** Less than this: smaller words, and in "Me" none, so that the keeper keeps its place. */
 const LOW = 700;
+/** Six tabs of "Me" side by side need a little more than the usual column of the smallest phones. */
+const NARROW = 340;
 
 /** What the dice have changed, as it was before them. */
 interface Before {
@@ -43,7 +45,7 @@ interface Before {
 export function WardrobeScreen() {
   const t = useText();
   const { leftHanded, readAloud, language, bigButtons } = useTheme();
-  const { height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // large letters make every phone lower
   const low = height - insets.top - insets.bottom < LOW * Math.min(1.5, Math.max(1, fontScale));
@@ -177,7 +179,7 @@ export function WardrobeScreen() {
         </>
       }
       footer={
-        <Card style={[styles.paper, low && styles.low]} testID="drawers">
+        <Card style={[styles.paper, low && styles.low, width < NARROW && styles.wider]} testID="drawers">
           {open !== 'me' ? (
             <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
           ) : low ? null : (
@@ -243,6 +245,7 @@ export function WardrobeScreen() {
 const styles = StyleSheet.create({
   paper: { gap: SPACE.small },
   low: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
+  wider: { marginHorizontal: -SPACE.small },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
