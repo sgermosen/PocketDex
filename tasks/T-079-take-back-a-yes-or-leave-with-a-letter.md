@@ -84,9 +84,9 @@ app with accounts. Whoever can read the letters of an address owns the account: 
   Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
-**Works (types only, nothing is tested yet):** `006_letters.sql`, the four routes with their handlers, `services/consents.ts` (`remind`, `look`, `takeBack`, `tellDeleted`), `Farewell.leave` and `eraseMember`, `Accounts.link`, `holderOf`, `endLinks`, `askToLeave`, the three letters in `mail/texts.ts`, the job `second letters`, the export.
-**Missing:** the pages `/link/consent` and `/link/leave`, the button on `/link/verify` (together with `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` and `e2e/pairing.spec.ts`), all tests, the browser, the documents.
-**Next step:** `routes/link-texts.ts` and `routes/links.ts`.
+**Works, with tests on both databases:** `006_letters.sql`, the four routes, `services/consents.ts` (`remind`, `look`, `takeBack`, `tellDeleted`), `Farewell.leave` and `eraseMember`, `Accounts.link`, `holderOf`, `endLinks`, `askToLeave`, the three letters, the job `second letters`, the export, `removeKid` with a confirmed address and a letter, the four pages (`routes/links.ts`, `routes/link-texts.ts`) with a pretend browser in `test/support/page.ts`. The tests: `apps/server/test/accounts/letters.test.ts`, `public.test.ts` (*web pages*), `adapters/mail.test.ts`, `accounts/limits.test.ts`.
+**Missing:** `e2e/letters.spec.ts` with pictures in both languages, the documents (*Read first* names them), and a look at everything by somebody else.
+**Next step:** `e2e/letters.spec.ts`: every step of the four pages in both languages and on a small phone. The helpers `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` and `e2e/pairing.spec.ts` already press the new button of `/link/verify`.
 
 **Decided while building:**
 - *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.
@@ -97,4 +97,11 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - *Every row is locked behind its family*, like in `removeKid` and `deleteDue`: family, players, everything else. Otherwise a parent who deletes and the job wait for each other in a circle.
 - *A letter that asks whether somebody wants to leave is counted for the day, too*, not only for the hour: a stranger who types the address of somebody else must not fill the mailbox for ever. The owner is not locked out: the link lives 24 hours, as long as the counter, so the last of the eight letters works.
 - *A link to leave does not confirm the address.* It ends an account, it does not begin one.
+- *`Farewell.leave` counts no letter of its own.* Every link was counted when somebody asked for it, one link causes at most one letter, and `keep` ends the link. A counter there would only lock out a parent who has changed their mind four times in the app.
+- *`keep` ends all waiting links to leave*: whoever says "I stay" must not lose the account to an old letter that a finger touches weeks later.
+- *`removeKid` asks for a confirmed address and writes to the parent who said yes* (decided by 2026-12-29-a, 05:44 UTC, after a finding of the attacker of T-078). When that parent has left, the letter goes to the confirmed grown-ups who are left. Taking back a yes with the link writes no letter: whoever pressed the button is the one who would get it, and the page says that it is done.
+- *The button on the page says "Take back my yes and delete"*, because text 3 of the consent says: choose "Delete". A test keeps the two together.
+- *Both buttons of a decision look the same.* No colour says which answer we would like better.
+- *Buttons sleep for the first 0.6 seconds of a step.* Many people tap everything twice, and the second tap would land on "Delete the profile", which nobody can undo.
+- *A link that a mail program has cut off gets the same words as one that is too old*, not "try again in a moment".
 - *Dates on the pages are days of the browser*, dates in letters are days of the reader (`mailDay`), as the attacker of T-078 found out.

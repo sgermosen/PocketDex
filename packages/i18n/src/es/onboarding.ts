@@ -105,6 +105,7 @@ export const onboarding = {
     walk: '¿Damos un paseo?',
     notToday: 'Hoy no',
     late: 'Ya salió la luna. El globo duerme.',
+    early: 'Es muy temprano. El globo todavía duerme.',
     goodNight: 'Buenas noches',
     read: 'Antes del primer paseo',
   },

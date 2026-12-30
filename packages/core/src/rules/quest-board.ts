@@ -79,7 +79,10 @@ export function nextFamilyQuest(g: Engine, week: string): void {
   const { family, familyNumber, familyWeek } = g.s.quests;
   const old = family.find((q) => g.c.questById.has(q.id));
   if (!old) return showFamilyQuest(g, familyNumber, week);
-  if (familyWeek !== week && (old.claimed || questDone(old))) showFamilyQuest(g, familyNumber + 1, week);
+  // Somebody in the family can be where it is still last week, or bring what was played last week without a network:
+  // no reason for one more quest. A guest is alone, and may have put the clock right
+  const isNext = g.s.guest ? week !== familyWeek : week > familyWeek;
+  if (isNext && (old.claimed || questDone(old))) showFamilyQuest(g, familyNumber + 1, week);
 }
 
 /** What the server knows about the family quest: which one it is and how much the others have done. See familyNews(). */

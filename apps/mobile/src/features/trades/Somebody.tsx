@@ -19,8 +19,10 @@ export function Somebody({ offer, size }: { offer: OfferedCreature; size: number
 export interface Facts {
   /** The kind it belongs to. What a child has called it is nobody else's business. */
   name: string;
-  /** Its level, and what cannot be seen on a sticker. Nothing here compares. */
+  /** Its level, and what is special about it. Nothing here compares. */
   facts: string;
+  /** The same for a place with little room: the rainbow can be seen on the sticker, too. */
+  brief: string;
   /** Both for the ear. */
   said: string;
   known: boolean;
@@ -28,14 +30,20 @@ export interface Facts {
 export function useFacts(offer: OfferedCreature | null): Facts {
   const t = useText();
   const species = useGame((g) => (offer ? g.content.speciesById.get(offer.speciesId) : undefined));
-  if (!offer) return { name: '', facts: '', said: '', known: false };
+  if (!offer) return { name: '', facts: '', brief: '', said: '', known: false };
   const name = species?.name ?? '?';
-  const facts = [
+  const brief = [
     t('common.word.level', { level: offer.level }),
     ...(offer.size === 'normal' ? [] : [t(`common.size.${offer.size}`)]),
-    ...(offer.prismatic ? [t('common.word.prismatic')] : []),
   ];
-  return { name, facts: facts.join(' · '), said: inSentences([name, ...facts]), known: species !== undefined };
+  const facts = [...brief, ...(offer.prismatic ? [t('common.word.prismatic')] : [])];
+  return {
+    name,
+    facts: facts.join(' · '),
+    brief: brief.join(' · '),
+    said: inSentences([name, ...facts]),
+    known: species !== undefined,
+  };
 }
 
 const styles = StyleSheet.create({

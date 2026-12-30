@@ -17,7 +17,7 @@ import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './
 import { OWN_TIERS } from './quests.ts';
 import { hash32 } from './rng.ts';
 import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
-import { DAY, weekKey } from './time.ts';
+import { DAY, dayKey, isDayKey, weekKey } from './time.ts';
 
 const LIMIT = BALANCE.guestLimits;
 
@@ -28,7 +28,9 @@ const entries = (v: unknown): Array<[string, Loose]> => Object.entries(dict(v)).
 const number = (v: unknown, max: number, min = 0): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
 const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
-const dayOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : other);
+/** A day that has begun somewhere on Earth. A clock that was ahead, or an invented day, brings none. */
+const begunDay = (v: unknown, now: number): string =>
+  typeof v === 'string' && isDayKey(v) && v <= dayKey({ now: now + DAY, tz: 0 }) ? v : '';
 const weekOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-W\d\d$/.test(v) ? v : other);
 /** A week that has begun somewhere on Earth. In a family the latest week counts, so a clock that was ahead stays behind. */
 const begunWeek = (v: unknown, now: number): string => {
@@ -290,11 +292,10 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     ];
   });
 
-  const today = dayOr(old.day['dayKey'], '');
-  next.day.dayKey = today;
-  for (const key of ['meters', 'activeMs', 'purified', 'strollPurified', 'talks', 'outings'] as const) {
-    next.day[key] = number(old.day[key], 1e8);
-  }
+  next.day.dayKey = begunDay(old.day['dayKey'], time);
+  for (const key of ['meters', 'activeMs'] as const) next.day[key] = number(old.day[key], 1e8);
+  for (const key of ['purified', 'strollPurified', 'talks', 'outings'] as const)
+    next.day[key] = whole(old.day[key], 1e8);
   const round = BALANCE.walkGoals[next.profile.ageBand];
   const reached = whole(old.walkGoal['reached'], round.length - 1);
   next.walkGoal = {
@@ -318,7 +319,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     outings,
     weekKey: next.quests.weekKey,
     thisWeek: whole(old.trail['thisWeek'], Math.min(50, outings)),
-    lastDay: dayOr(old.trail['lastDay'], ''),
+    lastDay: begunDay(old.trail['lastDay'], time),
   };
   for (const [key, v] of Object.entries(dict(from['flags'])).slice(0, BALANCE.limits.flags)) {
     if ((isFlagKey(key) || isRuleFlag(key, content)) && typeof v === 'number' && Number.isFinite(v))

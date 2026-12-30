@@ -7,13 +7,13 @@ export const trade = {
   begin: 'Trade',
   /** One line for each table on the list. The faces stand beside it. */
   line: {
-    answer: '{name} shows you somebody.',
+    answer: '{name} shows you\u00a0somebody.',
     /** This player has just answered. */
     look: 'Do you both like it?',
     nod: '{name} has answered. Look\u00a0who\u00a0is\u00a0there.',
-    nodToo: '{name} has nodded.',
-    waitAnswer: '{name} is choosing.',
-    waitNod: '{name} is still looking.',
+    nodToo: '{name} has\u00a0nodded.',
+    waitAnswer: '{name} is\u00a0choosing.',
+    waitNod: '{name} is still\u00a0looking.',
     grownUp: 'Now a grown-up says yes\u00a0or\u00a0no.',
     done: '{species} lives with you now.',
     cancelled: 'Not this time. Everybody stayed\u00a0at\u00a0home.',

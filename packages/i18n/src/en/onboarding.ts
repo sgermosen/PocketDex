@@ -110,6 +110,8 @@ export const onboarding = {
     notToday: 'Not today',
     /** Late in the evening nobody is asked for a walk. */
     late: 'The moon is up. The globe is asleep now.',
+    /** Before breakfast: the child is awake, the globe is not. */
+    early: 'It is very early. The globe is still asleep.',
     goodNight: 'Good night',
     /** Opens the page "Before the first walk". */
     read: 'Before the first walk',

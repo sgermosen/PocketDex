@@ -37,6 +37,8 @@ export function sysSeeds(g: Engine, cmd: CommandOf<'sys.seeds'>): void {
     .sort(byDay)
     .slice(0, BALANCE.limits.seedDays + 1);
   s.seeds = Object.fromEntries([...held, ...seeds].sort(byDay));
+  // minus zero is a whole number too, and another one after a save
+  for (const [day] of seeds) s.seeds[day] ||= 0;
 }
 
 /** Both families have agreed. The new friend starts a new friendship: one heart at most, and no name. */

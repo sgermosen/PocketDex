@@ -91,7 +91,7 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
   const t = useText();
   const { calm } = useTheme();
   const { offer, nodded, avatar, name } = seat;
-  const { name: species, facts, said } = useFacts(offer);
+  const { name: species, facts, brief, said } = useFacts(offer);
   const hand = useMemo(() => openHand(avatar), [avatar]);
   const mirrored = up ? 1 : -1;
   const low = table.build === 'low';
@@ -170,16 +170,17 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
       >
         <MarkedFace avatar={avatar} size={table.face} sign={nodded ? 'sign-check' : null} />
         <View style={low && styles.narrow}>
-          <Words kind={large ? 'strong' : 'label'} align={side} lines={2}>
+          <Words kind={large ? 'strong' : 'label'} align={side} lines={low ? 1 : 2}>
             {name}
           </Words>
           {offer && !swapped ? (
             <>
-              <Words kind={low ? 'strong' : large ? 'title' : 'heading'} align={side} lines={2}>
+              {/* every species is one long word: in two lines it would be torn apart */}
+              <Words kind={low ? 'strong' : large ? 'title' : 'heading'} align={side} lines={1}>
                 {species}
               </Words>
               <Words kind={large ? 'body' : 'label'} color="soft" align={side} lines={2}>
-                {facts}
+                {low ? brief : facts}
               </Words>
             </>
           ) : null}

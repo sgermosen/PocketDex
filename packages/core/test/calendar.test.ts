@@ -87,6 +87,10 @@ describe('the clock', () => {
       { now: Date.now(), tz: Number.NaN },
     ])
       expect(isClock(bad)).toBe(false);
+    // Date.parse makes a day of March out of them, and a database says no
+    for (const day of ['2026-02-29', '2026-02-30', '2026-04-31', '2026-00-10', '0000-00-00', '2026-10-14T'])
+      expect(isDayKey(day), day).toBe(false);
+    expect(isDayKey('2028-02-29')).toBe(true);
     expect(['2026-10-14', '2026-13-01', '2026-1-1', '__proto__', ''].map(isDayKey)).toEqual([
       true,
       false,
@@ -453,6 +457,8 @@ describe('seeds of the day', () => {
       expect(days(p).at(-1)! >= day(7)).toBe(true);
       expect(p.refused({ type: 'sys.seeds', seeds: { tomorrow: 1 } })).toBe('invalid');
       expect(p.refused({ type: 'sys.seeds', seeds: { '2026-10-14': 0.5 } })).toBe('invalid');
+      p.run({ type: 'sys.seeds', seeds: { [day(1)]: -0 } });
+      expect(Object.is(p.state.seeds[day(1)], 0), 'the same number before and after a save').toBe(true);
     });
 
     it('and stay as long as a phone may still be playing with them', () => {

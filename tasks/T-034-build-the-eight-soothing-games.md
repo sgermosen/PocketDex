@@ -109,10 +109,10 @@ measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts
 languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
 All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages, in a real meeting and over the 3D stage.
 
-`e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`.
+`e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`. All of it was played once more on 30 December,
+after the games had learned to follow the finger that plays (`parts/finger.ts`).
 
-**Missing:** all games got a new way to follow the finger on 30 December (`parts/finger.ts`, see the decisions). Since then all eight were played beside a resting thumb, but `e2e/games.spec.ts` as a whole has to be played once more. Then
-`npm run check` as a whole, then a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
+**Missing:** `npm run check` as a whole, then a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
 
 **Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone.

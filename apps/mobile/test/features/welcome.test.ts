@@ -8,6 +8,7 @@ import type { Draft } from '../../src/features/welcome/keeper.ts';
 import { lookOf, readAloudFor, UNTOUCHED, withLook } from '../../src/features/welcome/keeper.ts';
 import type { Step } from '../../src/features/welcome/meeting.ts';
 import { canGoBack, mistIn } from '../../src/features/welcome/meeting.ts';
+import { questionAt } from '../../src/features/welcome/question.ts';
 import { rehearsalFor } from '../../src/features/welcome/rehearsal.ts';
 
 const playing = (flags: Record<string, number> = {}): Beat => beatOf({ phase: 'playing', flags });
@@ -159,5 +160,20 @@ describe('the steps of the first meeting', () => {
 
   it('can be left until the ribbon is tied', () => {
     expect(steps.filter((step) => !canGoBack(step))).toEqual(['colours', 'page']);
+  });
+});
+
+describe('the question at the door', () => {
+  it('invites for a walk whenever the globe is awake, also a grown-up in the middle of the night', () => {
+    expect((['dawn', 'day', 'dusk', 'night'] as const).map((part) => questionAt(false, part))).toEqual(
+      Array.from({ length: 4 }, () => 'walk'),
+    );
+  });
+
+  it('sends a child to bed in the evening, and never before breakfast', () => {
+    expect(questionAt(true, 'dusk')).toBe('late');
+    expect(questionAt(true, 'night')).toBe('late');
+    expect(questionAt(true, 'dawn')).toBe('early');
+    expect(questionAt(true, 'day')).toBe('early');
   });
 });

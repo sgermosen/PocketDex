@@ -268,6 +268,31 @@ describe('safety settings', () => {
     expect(new Set(await money())).toEqual(new Set(['on 300']));
   });
 
+  it('are raised for everybody else when a family is deleted while the job is at work', async () => {
+    const { db, services } = world;
+    const parents = [await world.parent(), await world.parent(), await world.parent()];
+    const stays = parents[1]!;
+    const homes = await Promise.all(parents.map(async (parent) => (await parent.ok('GET /v1/me')).family.id));
+    const cap = (await stays.ok('GET /v1/me')).safety.monthlyCapCents + 500;
+    for (const parent of parents)
+      await parent.ok('PUT /v1/family/players/:id/safety', {
+        params: { id: parent.id },
+        body: { monthlyCapCents: cap },
+      });
+    world.clock.advance(DAY);
+    // the job knows all three already when two of them go
+    const { tx } = db;
+    db.tx = async (work) => {
+      db.tx = tx;
+      for (const home of [homes[0]!, homes[2]!]) await tx((t) => services.farewell.eraseFamily(t, home));
+      return tx(work);
+    };
+    expect(await services.families.applyDueRaises()).toBe('1 limits raised');
+    const [row] = await db.query('SELECT cap_cents, next_cap_at FROM families WHERE id = $1', [homes[1]]);
+    expect(row).toEqual({ cap_cents: cap, next_cap_at: null });
+    expect(await db.query('SELECT 1 FROM families WHERE id = ANY($1::UUID[])', [homes])).toHaveLength(1);
+  });
+
   it('of a grown-up cannot be changed by somebody who only sends a command', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);

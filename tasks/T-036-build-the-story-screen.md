@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:47
 by: 2026-12-29-a
 needs: [T-021, T-032]
-files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new)]
+files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new), apps/mobile/src/features/outing/PaintedFire.tsx (new), apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/ReadOn.tsx (new), apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/CharacterPortrait.tsx, apps/mobile/src/ui/voice.ts, apps/mobile/test/ui/voice.test.ts (new), apps/mobile/src/stage/clay/hills.ts, apps/mobile/test/stage/hills.test.ts (new), e2e/support/campfire.ts (new)]
 verify: npx vitest run --project mobile features/story && npm run e2e -- story
 parts: [screens/story, texts/story]
 ---

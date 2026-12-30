@@ -106,6 +106,7 @@ export function useGlobeView(
     let flight: Flight | null = null;
     /** Where the camera was sent last. */
     let sentWide = latest.current.wide || begins;
+    let { width } = latest.current.frame.screen;
 
     const outsideShot = (): Shot => {
       const { frame: area, radiusM: reach } = latest.current;
@@ -188,6 +189,7 @@ export function useGlobeView(
 
     const stop = loop.onFrame(({ dt }) => {
       const { wide: wanted, calm: quiet, lookAt: friend, radiusM: reach } = latest.current;
+      const { screen } = latest.current.frame;
       const now = follower.now;
       if (wanted !== sentWide) take(wanted, 0);
       let veil = 0;
@@ -211,6 +213,11 @@ export function useGlobeView(
         // the camera looks ahead of the keeper in the direction that the fingers have chosen
         const { target } = insideShot(rig.yaw, rig.zoomed);
         rig.aim({ ...insideShot(lazy.yaw, rig.zoomed), target }, rig.shot.distance > TRUE_M ? 0.3 : 0.14);
+      }
+      if (screen.width !== width) {
+        // somebody has turned the phone: everything on the screen has another place at once
+        width = screen.width;
+        if (!flight) rig.arrive();
       }
       showWorlds(veil);
       shown += (front - shown) * ease(0.05, dt);

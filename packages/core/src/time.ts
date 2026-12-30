@@ -44,8 +44,9 @@ const nameOfDay = remember((day: number): string => {
 /** 'YYYY-MM-DD' in local time. */
 export const dayKey = (c: Clock): string => nameOfDay(Math.floor((c.now + c.tz * MINUTE) / DAY));
 
+/** A day that the calendar knows. Date.parse alone makes the 2nd of March out of the 30th of February. */
 export const isDayKey = (text: string): boolean =>
-  /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`));
+  /^\d{4}-\d\d-\d\d$/.test(text) && nameOfDay(Date.parse(`${text}T00:00:00Z`) / DAY) === text;
 
 /** 'MM-DD' in local time. */
 export const monthDay = (c: Clock): string => dayKey(c).slice(5);

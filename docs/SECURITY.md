@@ -27,7 +27,8 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 5. **Rate limits** by session, device, account and network, plus a **work challenge** (proof of work) for registration and login from
    devices that are not verified.
 6. **Atomic transfers.** Trades lock both rows in a fixed order, re-check ownership and approvals inside the transaction and write both sides or
-   none. Every order and trade has an idempotency key. A gift is harmless when it comes twice, because there is one row per pair and day.
+   none. Every order has an idempotency key. A trade needs none: a creature lies on one table only, a nod names the creature that this player has
+   seen, and before both move they are compared with what was shown. A gift is harmless when it comes twice, because there is one row per pair and day.
 7. **Append-only ledger** of every coin, item and creature that enters or leaves an account, with the reason. It can be reconciled with the
    state (`npm run cli -w @game/server -- reconcile`).
 8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
