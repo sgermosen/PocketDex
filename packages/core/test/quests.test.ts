@@ -412,6 +412,14 @@ describe('the family quest', () => {
       did(again[0]!, 799.9);
       tell(again);
       expect(full(again)).toEqual([true, true, true]);
+      // an open jar is told in whole metres, and never in more than were walked
+      const open = pair();
+      for (const p of open) p.tick();
+      did(open[0]!, 600.7);
+      did(open[1]!, 99.6);
+      expect(familyNews(open.map((p) => p.state))).toMatchObject([null, { others: 600 }]);
+      did(open[1]!, 100.9);
+      expect(familyNews(open.map((p) => p.state))).toMatchObject([{ others: 100 }, { others: 600 }]);
     });
 
     it('stays full when somebody leaves; an open jar loses at once what was theirs', () => {
@@ -447,6 +455,10 @@ describe('the family quest', () => {
         null,
       ]);
       expect(familyNews([stranger.state, stranger.state])).toEqual([null, null]);
+      // nor somebody who has a higher number from somewhere, and nothing to do for it
+      const lost = new Play({ id: 'lost', guest: false, content: toyWith({}, { quests: [] }) });
+      lost.set((s) => void (s.quests.familyNumber = 7)).tick();
+      expect(familyNews([lost.state, mum.state])).toMatchObject([{ number: 0, others: 300 }, null]);
       // two who began alone in different weeks: the later one counts, so nobody gets the next quest too early
       const late = new Play({ id: 'late', guest: false, now: mum.now + 7 * DAY });
       late.tick();
@@ -479,6 +491,21 @@ describe('the family quest', () => {
       tell(family);
       mum.wait(7 * DAY).tick();
       expect(collected(mum)).toHaveLength(1);
+    });
+
+    it('hands nothing over to somebody who has to go back, or stays where the family is', () => {
+      const later = { type: 'sys.family', week: '2026-W43' } as const;
+      const back = new Play({ id: 'back', guest: false }).set((s) => void (s.quests.familyNumber = 3));
+      const here = new Play({ id: 'here', guest: false });
+      for (const p of [back, here]) p.tick();
+      back.run({ ...later, number: 1, others: 0 });
+      expect(back.state.quests).toMatchObject({ familyNumber: 1, family: [{ progress: 0, others: 0 }] });
+      expect(collected(back)).toEqual([]);
+      did(here, 500).run({ ...later, number: 0, others: 1499 });
+      expect(here.events('quest.done')).toEqual([]);
+      here.run({ ...later, number: 0, others: 1500 });
+      expect(here.events('quest.done').map((e) => e.id)).toEqual(['family-walk']);
+      expect(collected(here)).toEqual([]);
     });
 
     it('never fills a jar of Brumigos with metres, whatever a release does to the list', () => {
@@ -566,6 +593,12 @@ describe('the family quest', () => {
       expect(info([mum])).toMatchObject({ progress: 2000, byMember: { mum: 1900 }, claimedBy: ['mum'] });
       // almost is not full
       expect(info([member('a', 999.9), member('b', 1000)])!.progress).toBe(1999);
+    });
+
+    it('says the same as a phone that has not heard yet that somebody has left', () => {
+      const dad = member('dad', 300);
+      dad.family(700);
+      expect(info([dad])).toMatchObject({ progress: 1000, byMember: { dad: 300 } });
     });
 
     it('says nothing when there is nothing to do together', () => {

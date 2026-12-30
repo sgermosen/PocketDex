@@ -27,7 +27,7 @@ function start(args: unknown, answer: (asked: Asked) => unknown = ({ label }) =>
   );
   return { asked, done };
 }
-const flat = { name: 'flat', port: 36000, numbers: 'T-270 to T-272', steps: [{ task: 'T-037', more: 'Snow falls.' }] };
+const flat = { name: 'flat', port: 36000, steps: [{ task: 'T-037', more: 'Snow falls.' }] };
 
 describe('lanes of agents', () => {
   it('lets somebody else look at every task, before the next one of the lane begins', async () => {
@@ -37,7 +37,7 @@ describe('lanes of agents', () => {
     expect(asked.map(({ label }) => label)).toEqual(['T-037', 'eyes:T-037', 'T-039', 'eyes:T-039']);
     const [built, played] = asked as [Asked, Asked];
     for (const { prompt } of [built, played])
-      for (const word of ['T-037', '36000', 'T-270 to T-272', '2026-12-31-a']) expect(prompt).toContain(word);
+      for (const word of ['T-037', '36000', '2026-12-31-a']) expect(prompt).toContain(word);
     expect(built.prompt).toContain('Snow falls.');
     expect(played.prompt, 'they read what the builder says').toContain('{"works":["T-037"]}');
     expect(played.prompt).toContain('node tools/tasks.mjs done T-037');

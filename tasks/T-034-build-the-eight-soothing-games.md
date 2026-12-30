@@ -164,6 +164,12 @@ the statue up to the edges.
 - **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone
 - **statue** hides behind a Mist of 1 instead of 0.9: with less the edge of the painted friend shone through, and the two eyes promise that nobody can be seen
 - **The glove is seen with its whole hand** (`glove.ts`): at the lower edge its finger points up to a quarter of its size higher, which is still at the same thing. The edge of the screen cut its wrist off in three games
+- **The finger that plays, not the first one** (`fingers.ts`, `parts/finger.ts`): a pan only tells when the first finger comes down. Whoever taps with two thumbs in turn, or holds the phone with a thumb on the glass, touched
+  in vain. A mouse in the browser never shows that. Where things are touched, every finger that comes down counts. Where something is held or moved, the one nearest to it plays, and a thumb that brushes the edge takes nothing out of
+  the hand. It is a manual gesture that never becomes active, as for the ribbons of the meeting: an active one switches off all ordinary buttons on Android as long as the finger rests (read in the library, not tried on a phone)
+- **tickle-bubbles:** a finger that slides from one bubble to the next pops what laughs, as small hands do. The one with a cold is spared then: only a finger that comes down on it means it
+- **night-lights:** a lantern that is lit flickers when it is touched once more, and then it shines on. It went dark, although it still counted
+- **lullaby:** the glove takes hold of the moon itself, not of the air beside it
 - **A screen that wakes up drew a picture that was thrown away.** When something lies over a screen, it sleeps (React's `Activity`), and Skia deletes the pictures of its canvases. In the browser Skia then draws the old one once more, and
   the whole screen stumbled. It was found by "a game waits while something else lies over it", but it concerned every screen with Mist or stars on it. `src/fx/forget-pictures.ts`, called in `boot.ts`, lets each canvas forget its
   picture when it falls asleep: one place for all canvases, also for those that are still to come. On phones

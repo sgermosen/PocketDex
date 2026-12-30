@@ -167,6 +167,7 @@ function Hung({ event, poster, several, onTurn }: HungProps) {
                   event={event}
                   print={print}
                   accent={look.accent}
+                  sky={look.sky[1]}
                   width={sheet}
                   {...(poster ? { poster } : {})}
                   chosen={chosen}

@@ -13,8 +13,8 @@ export interface PathPlan {
 /** Air between two tasks, and between two rows. */
 const BESIDE = 8;
 const BETWEEN = 16;
-/** From the last row to the end of the path. */
-const TAIL = 26;
+/** From the last row to the end of the path: down first, then to the middle. */
+const TAIL = 44;
 
 /** `size` = a task with its ring. */
 export function pathOf(count: number, { width, size }: { width: number; size: number }): PathPlan {
@@ -39,6 +39,7 @@ export function pathOf(count: number, { width, size }: { width: number; size: nu
     if (row < rows - 1) line.push([back ? size * 0.12 : width - size * 0.12, middle + (size + BETWEEN) / 2]);
   });
   const height = rows * size + Math.max(0, rows - 1) * BETWEEN + 2 * wave + TAIL;
-  if (count) line.push([width / 2, height]);
+  const last = stops.at(-1);
+  if (last) line.push([last[0] + (width / 2 - last[0]) * 0.16, last[1] + size * 0.62], [width / 2, height]);
   return { stops, line: count ? curve(line) : '', height: count ? height : 0 };
 }

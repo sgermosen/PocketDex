@@ -72,3 +72,6 @@ grown-up finger touches it), so the scene opens it.
 
 **Seen from outside** (2026-12-29-a, T-071): the page that places the globe (`placeGlobe`) paints its map with Skia (`Skia.Surface.Make`, `PathBuilder`, `drawPath`) and moves it with two fingers. So far only a browser has seen it. Please add it to `PARADE`, for example
 `'screen-place-globe': async (g) => { g.place(); g.parent(true); await screen('placeGlobe')(g); await pause(4_000); }`. Is there no server for the streets, the map stays empty and says so below; then `screen` alone is worth a picture as well, without `g.place()`.
+
+**Seen from outside** (2026-12-29-a, T-061): the pages that bring a second phone into the family have only been seen in a browser. Two lines would show them on the real Android app, both work without a server:
+`'screen-join': async (g) => { g.grownUp('yes'); await screen('joinFamily')(g); }` (two cards with drawn people) and `'screen-pair': async (g) => { g.grownUp('yes'); await screen('pairPhone')(g); }` (a guest reads that a family account comes first).

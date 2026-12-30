@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a49ea90d8 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..83fcdc3eefa0c668e9463a28e6cab1b230c0e0c8 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -61,7 +61,22 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a
    await at(game, 'dialog-yes').click();
  
    const sent = listen(game);
-@@ -212,8 +231,8 @@ test('a phone that does not know where it is asks for the town, and one that can
+@@ -199,9 +218,13 @@ test('a phone that does not know where it is asks for the town, and one that can
+   await game.open();
+   await enter(game);
+   await game.do((g) => {
+-    g.services.location.once = async () => null;
++    g.services.location.once = () =>
++      new Promise((done) => Object.assign(globalThis, { nothingFound: () => done(null) }));
+   });
+   await at(game, 'place-here').click();
++  await expect(game.text('It is quicker by a window or outside.')).toBeVisible();
++  await game.picture('looking', { also: ['small'] });
++  await game.page.evaluate(() => (globalThis as unknown as { nothingFound(): void }).nothingFound());
+   await expect(game.text('Not this time')).toBeVisible();
+   await expect(at(game, 'place-settings')).toHaveCount(0);
+   await game.picture('lost', { also: ['small'] });
+@@ -212,8 +235,8 @@ test('a phone that does not know where it is asks for the town, and one that can
    await game.do((g) => {
      g.nav.back();
      Object.assign(g.services.location, { supported: false });
@@ -71,7 +86,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a
    await expect(at(game, 'place-town')).toBeVisible();
    await expect(at(game, 'place-here')).toHaveCount(0);
    await game.picture('no-position', { also: ['small'] });
-@@ -332,9 +351,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+@@ -332,9 +355,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
    expect(await second.do((g) => g.scan('https://example.com/not-a-globe'))).toBe(true);
    await expect(second.text('This is not a globe.')).toBeVisible();
    await second.picture('not-a-globe', { languages: ['es'] });
@@ -84,7 +99,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -373,7 +393,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -373,7 +397,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -93,7 +108,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
-@@ -399,11 +419,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +423,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -110,7 +125,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..6b2512a3658ccf5d7e58580178e9247a
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -454,9 +475,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,9 +479,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

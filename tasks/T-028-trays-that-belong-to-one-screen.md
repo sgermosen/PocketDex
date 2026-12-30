@@ -97,5 +97,6 @@ sheet closed it again. Repaired for all screens at once (`e2e/shell.spec.ts`, "s
 - **A page that is closed already takes no touch either** (`inFront` in `ui/surfaces/room.ts`): a slow phone shows it a little longer, and the second touch on its *Back* would have closed the next one. Not a rule in `nav.back()`: some screens close two at once on purpose.
 - **The same question is asked once**, even when its button was touched twice before anybody could see it. The one answer belongs to the first touch.
 - **Notes lie above the title of a sheet**, not on it and on its way back (`Notes` in `nav/ShellBars.tsx`).
+- **The rules of a feature let types through.** `import type { Text }` was refused although a type shows nothing: the name of a festival is drawn by hand and needs it for the screen reader. A type of another feature is still refused.
 - Nothing wrong was found in the pile itself. A hand that opens and closes whatever it meets, a hundred thousand times, is a lasting test now (`nav.test.ts`, "a hand that touches whatever it finds"): always a page at the bottom, no tray on the page of
   somebody else, no room of the grown-ups open behind them.

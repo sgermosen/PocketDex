@@ -76,6 +76,9 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - [ ] `npm run check` is green
 
 ## Where it stands
+**Being looked at by 2026-12-29-a** (somebody who did not build it, begun 30 December, 05:00 UTC). Seen so far, and being repaired: an extract that knows only a part of the country leaves towns without streets in the folder for ever, and the next run with the right one keeps them; two seconds without the map service end a whole night of work;
+the folder on the server does tell which squares were asked for, by the time of the last reading of each file. Held: two commands at once, killed in the middle, a full disk.
+
 **Steps 1 to 9 are built, tested and written down (30 December 2026). Step 10, the real run, is handed over:** the files of Geofabrik cannot be reached from here.
 
 **What works**

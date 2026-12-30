@@ -67,11 +67,10 @@ export function familyNews(members: readonly Member[], content?: GameContent): A
   if (!ahead) return members.map(() => null);
   const { familyNumber: number, familyWeek: week } = ahead;
   return members.map(({ quests: board }, i) => {
-    const here = board.familyNumber === number;
-    const own = here ? board.family[0] : undefined;
+    const own = board.familyNumber === number ? board.family[0] : undefined;
     const quest = own ?? (content ? familyQuest(content, number) : ahead.family[0]);
-    // told before, and still without one: the content has no quest for this number
-    if (!quest || (here && !own && board.familyWeek === week)) return null;
+    // the content has no family quests
+    if (!quest) return null;
     // a full jar stays full, also when somebody leaves the family and takes the own share along
     const others =
       own && seesItFull(own)

@@ -5,20 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import {
-  IconButton,
-  iconOr,
-  inSentences,
-  Row,
-  Rows,
-  SPACE,
-  Speaker,
-  say,
-  Tag,
-  useText,
-  useTheme,
-  Words,
-} from '../../ui/index.ts';
+import { IconButton, iconOr, inSentences, Row, Rows, SPACE, Speaker, useText, Words } from '../../ui/index.ts';
 import { Dates, Divider, Ribbon } from './Announcement.tsx';
 import { Gate } from './Gate.tsx';
 import { Guests } from './Guests.tsx';
@@ -30,6 +17,8 @@ import { datesOf, guestsOf } from './poster.ts';
 import type { Print } from './prints/print.ts';
 import { TaskCard } from './TaskCard.tsx';
 import { TaskPath } from './TaskPath.tsx';
+import { Ticket } from './Ticket.tsx';
+import { useTelling } from './use-telling.ts';
 
 /** Text and cards do not get wider, so that a line can be read in one go. */
 const COLUMN = 520;
@@ -43,6 +32,8 @@ export interface PosterProps {
   event: EventDef;
   print: Print;
   accent: string;
+  /** Of the evening behind the gate. */
+  sky: string;
   /** Of the sheet. */
   width: number;
   /** Without it the festival has not begun yet: the poster says what it is about and when it begins. */
@@ -62,6 +53,7 @@ export function Poster({
   event,
   print,
   accent,
+  sky,
   width,
   poster,
   chosen = null,
@@ -71,7 +63,7 @@ export function Poster({
   place,
 }: PosterProps) {
   const t = useText();
-  const { language } = useTheme();
+  const tell = useTelling();
   const { inks } = print;
   const air = width < 330 ? 6 : 10;
   const inner = width - 2 * (EDGE + air);
@@ -108,7 +100,7 @@ export function Poster({
             <IconButton
               icon="sign-read-aloud"
               label={t('festival.listen')}
-              onPress={() => say({ text: event.description, language })}
+              onPress={() => tell(event.description)}
               testID="listen"
             />
           </Divider>
@@ -143,6 +135,7 @@ export function Poster({
                     width={column}
                     inks={inks}
                     accent={accent}
+                    sky={sky}
                   />
                 </View>
               ) : null}
@@ -151,11 +144,7 @@ export function Poster({
           <View style={[styles.column, styles.end, { width: column }]}>
             <Divider width={column} inks={inks} icon={icon} />
             <Guests ids={guests} width={inner} ink={inks.key} />
-            {bonus ? (
-              <View style={styles.bonus}>
-                <Tag icon={bonus.icon} label={t(bonus.words)} />
-              </View>
-            ) : null}
+            {bonus ? <Ticket icon={bonus.icon} text={t(bonus.words)} inks={inks} /> : null}
           </View>
         </>
       ) : (
@@ -202,5 +191,4 @@ const styles = StyleSheet.create({
   story: { marginTop: SPACE.normal, gap: SPACE.small },
   path: { marginTop: SPACE.large },
   end: { marginTop: SPACE.large, gap: SPACE.normal },
-  bonus: { alignItems: 'center' },
 });

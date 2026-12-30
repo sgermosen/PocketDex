@@ -76,4 +76,13 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - The tab *Friends* was cut on the smallest phone in English. T-046 made the letters of tabs shrink (`ui/text/shrink.ts`): see whether every row of tabs uses it
 
 ## Where it stands
-Just started.
+**Not begun yet** (30 December, 05:15 UTC): it waits for the last fresh eyes on T-030, T-033, T-034, T-036 and T-028, because two people must not change these screens at the same time.
+
+**It is too large for one agent, so it is divided.** Four play at the same time, then two families who have never seen the game. Each of them writes one paragraph with its name here:
+1. **hands**: `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 of step 1, and `e2e/support/whole-walk.ts` with what the others need (a whole meeting with fingers, the checks of step 2)
+2. **family**: `e2e/whole-walk-family.spec.ts` with the tests 2 and 5. First proves that its test would catch a place that leaves the phone: a pretend request with a number of the globe makes it red
+3. **film**: steps 3 and 4, with the 3D engine
+4. **charter**: step 6, `docs/ENGAGEMENT.md` line by line with the running game, and the list *Seen from outside*
+5. **the good day**, after 1 to 4: a mother with a child of five who cannot read and one of nine. Only touches what the picture says. Minute by minute: what do they see, want, read; when is it boring, too much, when does nothing answer; is there a reason to look forward to tomorrow, without pressure?
+6. **the bad day**, after 1 to 4: no network, no permission, 4 % battery, the phone locked for twenty minutes in a meeting, a call, the app killed while something is given, the clock a day ahead or an hour back, quiet hours in the middle of a walk, a full memory, no 3D engine, no models, two fingers on two buttons, turning back at every single
+   point. The last one says `done`

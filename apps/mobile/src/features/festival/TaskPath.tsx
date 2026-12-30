@@ -17,19 +17,18 @@ import {
   glide,
   Icon,
   inSentences,
-  mix,
   progressOf,
   SHADOW,
   SPRING,
-  say,
   useText,
   useTheme,
 } from '../../ui/index.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { onPaper, PAPER } from './PosterPaper.tsx';
 import { pathOf } from './path.ts';
 import type { Task } from './poster.ts';
 import type { Inks } from './prints/print.ts';
 import { Trail } from './Trail.tsx';
+import { useTelling } from './use-telling.ts';
 
 /** A task with its ring. On the smallest phones three of them have to fit side by side. */
 const SIZE = { normal: 88, small: 78 } as const;
@@ -85,7 +84,8 @@ interface StopProps extends Pick<TaskPathProps, 'inks' | 'accent'> {
 }
 function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPress, inks, accent }: StopProps) {
   const t = useText();
-  const { calm, language, readAloud } = useTheme();
+  const { calm } = useTheme();
+  const tell = useTelling();
   const content = useGame((g) => g.content);
   const { share, text } = progressOf(state.objective, have, t);
   const full = status === 'full';
@@ -120,7 +120,7 @@ function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPres
       onPress={() => {
         feel.tap();
         onPress();
-        if (readAloud) say({ text: inSentences([quest.title, quest.text, text]), language });
+        tell(inSentences([quest.title, quest.text, status === 'open' ? text : t('common.button.done')]));
       }}
       style={[styles.touch, { width: size, height: size }]}
       testID={`task-${quest.id}`}
@@ -164,12 +164,12 @@ function Ring({ size, share, status, chosen, inks, accent }: RingProps) {
   const radius = middle - RING / 2 - 1;
   const around = 2 * Math.PI * radius;
   const same = { cx: middle, cy: middle, r: radius, fill: 'none' } as const;
-  const paint = status === 'open' ? accent : status === 'full' ? colours.honey : colours.good;
+  const paint = status === 'open' ? onPaper(accent) : status === 'full' ? colours.honey : colours.good;
   return (
     <View style={StyleSheet.absoluteFill}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <Circle {...same} stroke={inks.key} strokeWidth={RING + (chosen ? 2 : 0)} />
-        <Circle {...same} stroke={mix(inks.key, PAPER, 0.82)} strokeWidth={RING - 4} />
+        <Circle {...same} stroke={colours.paperLight} strokeWidth={RING - 4} />
         {share > 0 ? (
           <Circle
             {...same}

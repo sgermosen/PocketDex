@@ -78,22 +78,26 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-2026-12-30, 04:50 UTC (lane "friends", after T-062).
+2026-12-30, 05:15 UTC (lane "friends", after T-062).
 
-**Works (types and lint; not one picture was looked at yet):** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React. `use-trades.ts` loads the list, looks every five seconds while a table is
-open, and makes the four calls. `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen`
-shows one `Question` after the other. In core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081, which has not written its server yet).
+**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (23 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
+`TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
+core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081, which has not written its server yet).
+**Looked at**, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions. What was
+wrong is repaired, and that round is being looked at again.
 
-**Missing:** looking at all states (`e2e/zz-friends-trades.spec.ts` is a scratch test with answers that it makes up; delete it at the end), unit tests for `laid`, `lineOf`, `tableIn`, `hopAt`, `refusal`, `cardsOf`, `isStranger`, then `befriendOnServer` and
-`e2e/trades.spec.ts`. As long as T-081 has no routes, only made-up answers (`page.route`) can play the screens.
+**Missing:** the real play. `e2e/trades.spec.ts` is written: its four tests with two phones run by themselves as soon as `apps/server/src/routes/trades.ts` exists, the fifth needs no server for trades. `befriendOnServer` (`e2e/support/family.ts`) was never played.
 
-**Next step:** run the scratch test (parts T1 to T5), look at `.shots/zz-friends-trades`, repair.
+**Next step:** the second look (`e2e/zz-friends-trades.spec.ts`, a scratch test that is deleted at the end), then `npm run e2e -- trades` when T-081 is there.
 
 **Decisions**
-- The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps.
+- The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low
+  table the words stand beside the face, on a tablet they grow (`build` in `table.ts`).
+- The table is there from the first question on: on *With whom?* the own hand waits already, and whoever is chosen reaches out. So a child sees what it is about before anybody has read a word.
+- *Not this time* stands beside the big step with the same size on a phone, below it only where there is no room for two. On a small phone a note takes the place of the lights, because otherwise the faces would shrink for a sentence.
 - The nod asks once more with `ask()`, because the honest sentence belongs to that moment: whoever touches *Nod* by mistake has lost nothing yet. *Not this time* never asks.
 - No thumb goes to whoever waits: a side that has nodded shows a small tick at its face and nothing else.
 - Every success is laid into the list at once. After an unclear answer the list is asked for first, and only then the page says what happened: nobody nods twice because of a bad connection.
 - Somebody whom this phone cannot draw yet (a newer version of the game) can be looked at, but nobody can nod to it, and no grown-up can say yes to it.
 - `BeginTrade` opens by itself when there is no table at all: an empty list with one button would be a page about nothing.
-- A question that was answered stays in its place as a line until the page is left, so that no other card slides under a finger that is on its way.
+- A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.

@@ -4,13 +4,11 @@ import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { speciesOf } from '../actors/Creature.tsx';
 import { Made } from '../actors/Model.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
 import { dreamStar, seedBed, seedling } from '../clay/garden.ts';
 import { burst } from '../effects/Effects.tsx';
 import { POOF } from '../effects/recipes.ts';
-import { fetchModel } from '../files/models.ts';
 import { loop } from '../loop.ts';
 import { clamp, mix } from '../math.ts';
 import { place, size, turn } from '../place.ts';
@@ -99,11 +97,6 @@ function DreamPot({ pot, at }: { pot: Pot; at: Pose2 }) {
   const [before, setBefore] = useState({ state, changed: false });
   if (before.state !== state) setBefore({ state, changed: true });
   const { changed } = before;
-  // whoever grows in here may come from a globe that is not on this phone yet. Nobody sees that its model is on the way
-  const inside = pot.seed && speciesOf(pot.seed.speciesId);
-  useEffect(() => {
-    if (inside) fetchModel(inside);
-  }, [inside]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new state is one puff
   useEffect(() => {

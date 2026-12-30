@@ -46,8 +46,10 @@ async function slide(game: Game, id: string, share: number): Promise<void> {
 // ---------------------------------------------------------------- the switches
 
 test('every switch counts at once, and stays as it is when the phone was off', async ({ game }) => {
+  /** A phone that can show somebody in the real room. The pretend one forgets that when it starts again. */
+  const withRealRoom = (): Promise<void> => game.do((g) => g.room({ support: 'full' }));
   await game.open({ age: 'kid' });
-  await game.do((g) => g.room({ support: 'full' }));
+  await withRealRoom();
   const start = (await at(game, 'hud-keeper').boundingBox())!.x;
   await openSettings(game);
   await game.picture('open', { also: ['small', 'tablet'] });
@@ -79,6 +81,7 @@ test('every switch counts at once, and stays as it is when the phone was off', a
     .toBeGreaterThan(start + 100);
 
   await game.reopen();
+  await withRealRoom();
   await openSettings(game);
   for (const id of switches)
     await expect(at(game, `switch-${id}`)).toHaveAttribute('aria-checked', String(!before[id]));
@@ -273,6 +276,8 @@ test('every text is there in both languages, and whoever comes back finds the li
   await openText(game, 'terms-of-use');
   const link = at(game, 'text-terms-of-use').getByRole('button', { name: 'Community rules' });
   await link.scrollIntoViewIfNeeded();
+  // a page comes up a little while it opens
+  await game.settled(300);
   const line = (await link.boundingBox())!.y;
   await link.click();
   await expect(at(game, 'text-community-rules')).toBeVisible();
@@ -385,11 +390,9 @@ test('the thank you needs no network, and every part tells who made it and what 
   ).toBeAttached();
   await leave(game, 'licence');
   await touch(game, 'credit-software');
-  await expect(at(game, 'software').getByText('expo', { exact: true })).toBeAttached();
-  await at(game, 'software')
-    .getByTestId(/^part-/)
-    .first()
-    .click();
+  const parts = at(game, 'software').getByTestId(/^part-/);
+  await expect(parts.first()).toContainText('MIT');
+  await parts.first().click();
   await expect(
     at(game, 'licence')
       .getByText(/WITHOUT WARRANT/)

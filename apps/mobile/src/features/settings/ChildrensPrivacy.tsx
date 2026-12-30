@@ -46,7 +46,7 @@ export function ChildrensPrivacy({ blocks, onDocument, onLink, forGrownUps }: Ch
 /** Points of the patch. It gets what the flame on its left and the voice on its right leave, and on a tablet it is a big picture. */
 function useSize(): number {
   const { width, height } = useWindowDimensions();
-  return Math.round(Math.max(108, Math.min(420, width - 212, height * 0.34)));
+  return Math.round(Math.max(108, Math.min(344, width - 212, height * 0.34)));
 }
 
 function Sentence({ told: { label, sentence }, index, front }: { told: Told; index: number; front: boolean }) {
