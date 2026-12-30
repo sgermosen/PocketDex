@@ -265,6 +265,39 @@ test('the poster of a festival opens it with the Memory Lantern in the hand', as
   expect((await player(game)).bag).toEqual({ 'firefly-jar': 1 });
 });
 
+test('treats, seeds and keepsakes lead to the place where they are good for something', async ({ game }) => {
+  await game.open({ age: 'little', at: MAY });
+  const needs = content.species.find(({ glowUp }) => glowUp?.item)!;
+  const { treat } = content.speciesById.get('snoozle')!;
+  const [snoozle, other] = await makeFriends(game, ['snoozle', needs.id]);
+  await game.do((g, uid) => g.run({ type: 'creature.rename', uid, nickname: 'Little Bear' }), snoozle!);
+  const inside = { [treat]: 2, 'seed-small': 1, [needs.glowUp!.item!]: 1 };
+  await fill(game, inside);
+  const front = () => game.page.locator('[data-testid^="screen-"]:not([aria-hidden="true"])').last();
+
+  await open(game, treat);
+  await game.picture('feed', { also: ['small', 'tablet'] });
+  await button(game).click();
+  await game.at('creature');
+  await expect(front()).toContainText(/Snoozle|Little Bear/);
+  // the page of the friend lies on top: the bag is still open below it
+  await game.do((g) => g.nav.back());
+  await game.at('bag');
+  await pick(game, needs.glowUp!.item!);
+  await expect(button(game)).toHaveText(`Show it to ${needs.name}`);
+  await game.picture('show-it', { also: ['small'] });
+  await button(game).click();
+  await game.at('creature');
+  expect(await game.do((g, uid) => Boolean(g.state().player.creatures[uid]), other!)).toBe(true);
+  await game.do((g) => g.nav.back());
+  await pick(game, 'seed-small');
+  await game.picture('plant', { also: ['small'] });
+  await button(game).click();
+  await game.at('garden');
+  // nothing was given away on the way
+  expect((await player(game)).bag).toEqual(inside);
+});
+
 test('three jars, then it is enough for today', async ({ game }) => {
   await game.open({ age: 'little', at: MAY });
   await fill(game, { 'firefly-jar': 5 });

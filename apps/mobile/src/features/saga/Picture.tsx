@@ -72,8 +72,10 @@ export function Picture({ realm, def, progress }: PictureProps) {
           </View>
         ) : (
           <View style={styles.kind} pointerEvents="none">
-            <View style={styles.shade} />
-            <Icon name={`stage-${def.kind}`} size={low ? 68 : 104} />
+            <View style={[styles.shade, low && styles.lowShade]} />
+            <View>
+              <Icon name={`stage-${def.kind}`} size={low ? 68 : 104} />
+            </View>
           </View>
         )}
       </View>
@@ -122,6 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     backgroundColor: 'rgba(60,32,14,0.22)',
   },
+  lowShade: { bottom: 14, width: 70, height: 13 },
   guests: {
     flex: 1,
     flexDirection: 'row',
