@@ -90,9 +90,13 @@ export class Settlement {
     if (receipt) await this.keepReceipt(t, order.id, receipt);
     const problem = player ? this.deliver(player, order) : 'the player does not exist any more';
     if (problem) {
-      // the money is safe in the books; the job tries again and the support team sees the note
-      this.base.log.error({ order: order.id, problem }, 'a paid order could not be delivered');
-      await t.query('UPDATE orders SET note = $2 WHERE id = $1', [order.id, problem.slice(0, 200)]);
+      // The money is safe in the books and the support team sees the note. The job tries again every five minutes, for
+      // days when somebody has paid twice, so only something new is worth a line
+      const news = await t.query(
+        'UPDATE orders SET note = $2 WHERE id = $1 AND note IS DISTINCT FROM $2 RETURNING id',
+        [order.id, problem.slice(0, 200)],
+      );
+      if (news.length) this.base.log.error({ order: order.id, problem }, 'a paid order could not be delivered');
       return { ...order, status: 'paid', transaction_id: transactionId };
     }
     await this.players.save(t, player!, { tell: true });
@@ -181,6 +185,11 @@ export class Settlement {
     }
     if (notice.kind === 'refund') {
       if (order.status !== 'granted' && order.status !== 'paid') return;
+      // whoever has paid twice for one order gets one of the two back, and keeps what the other one has brought
+      if (order.transaction_id !== notice.transactionId) {
+        log.warn({ provider, order: order.id }, 'the money of another payment for this order went back');
+        return;
+      }
       try {
         await this.refund(order.id, 'refunded by the store');
       } catch (error) {

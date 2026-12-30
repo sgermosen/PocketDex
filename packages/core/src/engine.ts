@@ -363,6 +363,7 @@ export class Engine {
     mistShare?: number;
     stageId?: string;
     atHome?: true;
+    bound?: true | undefined;
     /** For somebody who was here before. */
     number?: number;
   }): PersonalSpawn | null {
@@ -392,6 +393,7 @@ export class Engine {
       ...(spec.mistShare !== undefined ? { mistShare: spec.mistShare } : {}),
       ...(spec.stageId ? { stageId: spec.stageId } : {}),
       ...(spec.atHome ? { atHome: true } : {}),
+      ...(spec.bound ? { bound: true } : {}),
     };
     s.personal.push(spawn);
     this.events.push({ type: 'personal.spawn', id: spawn.id, speciesId: spawn.speciesId, kind: spawn.kind });

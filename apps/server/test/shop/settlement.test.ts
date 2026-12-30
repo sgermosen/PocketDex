@@ -290,6 +290,15 @@ describe('messages from the store', () => {
     expect(await compareLedger(world.db, parent.id, await stateOf(parent))).toEqual([]);
   });
 
+  it('about the refund of a second payment leave what the first one has brought', async () => {
+    const parent = await buyer(world);
+    const offer = outfit(world);
+    const { id } = await buy(world, parent, offer.id);
+    await fromTheStore([{ kind: 'refund', transactionId: 'second-payment', orderId: id }]);
+    expect(await statusOf(id)).toBe('granted');
+    expect((await stateOf(parent)).wardrobe.owned).toContain((offer.grants[0] as { id: string }).id);
+  });
+
   it('about a refund that the store has taken back deliver once more', async () => {
     const parent = await buyer(world);
     const offer = outfit(world);
@@ -355,6 +364,15 @@ describe('the repair job', () => {
     expect(await world.services.settlement.repair()).toContain(' 1 of 1 delivered later');
     expect(await statusOf(id)).toBe('granted');
     expect((await stateOf(parent)).wardrobe.owned).toContain((offer.grants[0] as { id: string }).id);
+  });
+
+  it('says once and not every five minutes that an order cannot be delivered', async () => {
+    const { id, mend } = await undelivered(await buyer(world), pack(world));
+    for (let i = 0; i < 3; i++) await world.services.settlement.repair();
+    const said = world.log.filter((line) => line.includes(id) && line.includes('could not be delivered'));
+    expect(said).toHaveLength(1);
+    await mend();
+    expect(await world.services.settlement.repair()).toContain(' 1 of 1 delivered later');
   });
 
   it('delivers nothing whose money went back while it was at work', async () => {

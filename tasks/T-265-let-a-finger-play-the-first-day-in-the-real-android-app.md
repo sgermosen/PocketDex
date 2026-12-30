@@ -87,5 +87,9 @@ sent in the same moment in which React makes the node. All callers of `place`, `
 
 **Since 09:00 UTC the same day is played in the browser too** (`e2e/first-day.spec.ts`): what a player needs from the world stands in `body.ts` (eyes, fingers, legs, a phone), `hand.ts`, `legs.ts` and `phone.ts` offer it for Android, `e2e/support/finger.ts` for the browser. There a try costs minutes, so whatever is wrong in the play itself (a button with
 another name, a game without an end, a page that waits for somebody) is found there first, and whoever moves a button hears of it before the next emulator does.
+- First try there (09:02 UTC, three minutes): stuck at the ribbon, because my eyes did not see a pane whose wrapper has no box of its own. Repaired in `e2e/support/finger.ts`
+- Second try (09:08, four minutes): from the attic over the first friend, the door, two thumbs and a walk of 84 steps (46 m, and the app said 45) into the first meeting outside, stuck in the game with the bubbles. A screen reader finds one button for all of them in the middle, and that is what the finger touched, two of twelve were there by
+  chance. It touches the bubbles themselves now, and a game is given up after a time and not after a number of touches. The same holds for the emulator, so the eighth try will be stuck there, too, if it meets the giggles
+- Whoever got stuck on the walk goes home by *Later* and the campfire when the app is opened again, so the rest of the day is played all the same
 
 **Next step:** read the eighth try, `npm run look -- --answer finger-my9wd9iz`. The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps; if it is JavaScript, look there.

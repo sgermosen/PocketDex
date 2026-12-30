@@ -4,6 +4,7 @@ import type { PlayerState } from '../src/index.ts';
 import {
   adoptGuest,
   BALANCE,
+  canTrade,
   DAY,
   dayKey,
   execute,
@@ -206,6 +207,26 @@ describe('moving a guest into a family account', () => {
     p.friend('meadow-guardian');
     p.set((s) => void (s.personal = [guardian]));
     expect(adopt(p.state).personal).toEqual([]);
+  });
+
+  it('a guardian that somebody has written into a save can be met, but never traded', () => {
+    const p = played();
+    p.set((s) => void (s.personal = [{ ...stageGift('meadow-guardian'), kind: 'stage', stageId: 'm-guardian' }]));
+    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
+    const meet = () =>
+      family.run({
+        type: 'purify.start',
+        from: { kind: 'personal', id: family.state.personal[0]!.id },
+        mode: 'steps',
+      });
+    family.outside(true);
+    meet();
+    // also when they part once in between
+    family.run({ type: 'purify.leave' });
+    meet();
+    family.soothe();
+    const guardian = Object.values(family.state.creatures).find((c) => c.speciesId === 'meadow-guardian')!;
+    expect(canTrade({ ...family.state, team: [] }, guardian)).toBe(false);
   });
 
   it('keeps a walking goal that was fitted to the own legs, but a family has one goal for everybody', () => {

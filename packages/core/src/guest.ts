@@ -305,6 +305,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
         bornAt: time,
         expiresAt: time + BALANCE.spawn.waitDays * DAY,
         mistShare: number(p['mistShare'] ?? 1, 1, BALANCE.purify.leaveMist),
+        bound: true as const,
         ...(stageId ? { stageId } : {}),
       },
     ];
