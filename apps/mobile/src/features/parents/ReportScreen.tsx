@@ -19,7 +19,8 @@ import {
   Words,
 } from '../../ui/index.ts';
 import { Bars } from './Bars.tsx';
-import { NoNumbers } from './News.tsx';
+import { newsOf, reasonOf } from './doors.ts';
+import { NewsCard, NoNumbers } from './News.tsx';
 import type { Measure, Span } from './report.ts';
 import { hint, SPAN, sums } from './report.ts';
 import type { Person } from './use-days.ts';
@@ -30,7 +31,7 @@ export function ReportScreen() {
   const t = useText();
   const { fontScale } = useWindowDimensions();
   const family = useFamily();
-  const paused = useSession((s) => s.problem);
+  const reason = reasonOf(newsOf(useSession()));
   const person = useChosen(family.people);
   const [span, setSpan] = useState<Span>('week');
   const days = family.daysOf(person.playerId);
@@ -50,7 +51,7 @@ export function ReportScreen() {
         <Alone person={person} />
       )}
 
-      {family.state === 'problem' && !paused ? <NoNumbers again={family.again} /> : null}
+      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} />}
 
       {!days ? (
         family.state === 'loading' ? (

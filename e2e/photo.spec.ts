@@ -180,7 +180,7 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
   await game.page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await game.page.mouse.down();
   await game.page.mouse.move(from.x + 90, from.y + 60, { steps: 6 });
-  await game.page.mouse.move(from.x + 150, from.y + 120, { steps: 6 });
+  await game.page.mouse.move(from.x + 150, from.y + 160, { steps: 6 });
   await game.page.mouse.up();
   await expect(game.control('Heart, top left')).toHaveCount(0);
   const dragged = game.control(/^Heart, /).last();

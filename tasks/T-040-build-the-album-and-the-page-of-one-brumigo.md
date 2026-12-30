@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:00
 by: 2026-12-30-a
 needs: [T-021, T-047]
-files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/features/album/StickerPlace.tsx (new), apps/mobile/src/features/album/TurningLeaf.tsx (new), apps/mobile/src/features/album/use-turning.ts (new), apps/mobile/src/features/album/little-globe.ts (new), apps/mobile/src/features/album/Family.tsx (new), apps/mobile/src/features/album/Living.tsx (new), apps/mobile/src/features/album/ReadAloud.tsx (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/Asleep.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/features/album/StickerPlace.tsx (new), apps/mobile/src/features/album/TurningLeaf.tsx (new), apps/mobile/src/features/album/use-turning.ts (new), apps/mobile/src/features/album/little-globe.ts (new), apps/mobile/src/features/album/Family.tsx (new), apps/mobile/src/features/album/Living.tsx (new), apps/mobile/src/features/album/ReadAloud.tsx (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/album && npm run e2e -- album
 parts: [screens/album, screens/species, texts/album]
 ---
@@ -93,5 +93,17 @@ somebody in the Mist and of nobody yet. `npx vitest run --project mobile feature
 
 Where to look: `book.ts` and `clues.ts` decide (pure, with unit tests), `use-turning.ts` turns the pages, `Leaf` and `StickerPlace` draw them, `AlbumScreen` puts it together. The reasons stand in the journal, page 2026-12-30 a.
 
-Missing: somebody else has to play it. Nobody has seen it on a real phone yet: look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system) and at the sound of eight new
-friends in a row. All pictures were looked at and the look-over is silent; the last box is only open because `npm run check` as a whole was not run by the one who built this. The doors to the own friends of a kind on the page of a friend appear as soon as the screen `creature` is there; until then no test has seen them.
+Looked at by 2026-12-30-a: played as a child who drums on everything, one in a hurry, a grandmother with large letters, somebody with a screen reader and a Spanish family without network. Repaired, each with a test in `album.spec.ts` or `album.test.ts`
+unless it says something else:
+- Pulling a page **forwards** never worked, only backwards: the direction was read before the finger had one. Quick fingers can now pull the next page while the last one is still falling.
+- An arrow that was touched while a page fell back was lost. It takes the page over now.
+- The second of two quick touches on a sticker closed the page of the Brumigo again. Repaired in `Sheet`, so for all sheets.
+- When a globe woke up on another phone of the family, the open book jumped to another page (`placeIn`).
+- Whoever cannot see the page hears after turning which one it is (`announceForAccessibility`; no test, a browser has no such voice).
+- With large letters the name and the dates of a festival ran into each other, and four words did not fit beside each other on the page of a friend (no test: a browser does not know the letter size of a phone; look at it on a real one).
+- New stickers that somebody sees on a second page are written down as well.
+Made nicer: the closed page is an evening that can be touched (`Asleep.tsx`), nine bookmarks lie beside each other on a tablet, the switch of the shimmering colours beside the story, and there is a picture of the ribbon while a pack is on its way.
+
+Missing: only the last box. The pictures were looked at and the look-over is silent; `npm run check` as a whole has to be run by the lead, single parts of it (types, all tests of the app, words, charter, tasks) are green. Nobody has seen the album on
+a real phone yet: look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system), at large letters, and at the sound of eight new friends in a row. The doors to the own friends of a
+kind on the page of a friend appear as soon as the screen `creature` (T-041) is there; T-041 has to make a picture of them.

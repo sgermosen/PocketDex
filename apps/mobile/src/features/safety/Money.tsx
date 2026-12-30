@@ -1,7 +1,7 @@
 import type { SafetySettings } from '@game/core';
 import { BALANCE, DAY, dayKey, minuteOfDay } from '@game/core';
 import { useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { payments, useSession } from '../../state/index.ts';
 import { ask, feel, problemText, SPACE, Stepper, toast, useText, Words } from '../../ui/index.ts';
@@ -110,7 +110,6 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
   const raise = useRaise();
   const next = useSession((s) => s.nextCap);
   const confirmed = useSession((s) => s.emailVerified);
-  const { height } = useWindowDimensions();
   const on = purchases === 'on';
   const wanted = askedCap ?? next?.cents ?? current;
 
@@ -131,8 +130,7 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
     );
     const yes = await ask({
       title: t('rules.money.ask'),
-      // on a low phone every sentence about the money comes before the picture
-      ...(height < 700 ? {} : { icon: 'purse' as const }),
+      icon: 'purse',
       field,
       yes: { label: t('rules.money.askYes') },
       no: true,

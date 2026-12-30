@@ -63,13 +63,12 @@ export function SafetyScreen({ params }: { params: Screens['safety'] }) {
 
   return (
     <Page title={t('rules.title')} icon="safety" ground="paper" onBack={nav.back} testID="safety">
-      {mayChange ? (
+      {mayChange ? null : <Speaker text={t('rules.child')} />}
+      {mayChange && (rules || state === 'loading') ? (
         <Words color="soft" align="center">
           {t('rules.atOnce')}
         </Words>
-      ) : (
-        <Speaker text={t('rules.child')} />
-      )}
+      ) : null}
       {players.length > 1 ? (
         <PeoplePicker
           people={players}

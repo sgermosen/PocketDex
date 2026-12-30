@@ -21,6 +21,11 @@ async function openRules(game: Game, playerId?: string): Promise<void> {
   await game.at('safety');
   await expect(at(game, 'rule-day')).toBeVisible();
 }
+/** Back, until the page has really gone: two of them on top of each other would answer for one another. */
+async function leaveRules(game: Game): Promise<void> {
+  await game.do((g) => g.nav.back());
+  await expect(at(game, 'safety')).toHaveCount(0);
+}
 /** Puts a finger on the string of a slider, so far along (0 to 1). */
 async function slide(game: Game, id: string, share: number): Promise<void> {
   const string = at(game, `${id}-slider`);
@@ -129,7 +134,7 @@ test('two children with different rules, and each phone hears about its own', as
   // it begins with the first child, or with the one that somebody came for
   await openRules(mum);
   await isSeen(mum, /The world of Brave Lantern ends after 800.m/);
-  await mum.do((g) => g.nav.back());
+  await leaveRules(mum);
   await openRules(mum, small.id);
   await isSeen(mum, /The world of Curious Kite ends after 400.m/);
   await mum.picture('family', { also: ['small', 'tablet'] });
@@ -164,8 +169,8 @@ test('two children with different rules, and each phone hears about its own', as
   await phone.picture('on-the-phone-of-a-child', { also: ['small', 'tablet'] });
   await show(phone, 'on-the-phone-of-a-child-ways', 'rule-gentle');
   // without a connection it knows them all the same
+  await leaveRules(phone);
   await phone.do((g) => {
-    g.nav.back();
     g.offline(true);
     g.nav.push('safety');
   });
@@ -184,7 +189,7 @@ test('without a connection nothing pretends to be changed', async ({ game: mum }
   await isOn(mum, 'rule-two');
   await mum.picture('refused');
 
-  await mum.do((g) => g.nav.back());
+  await leaveRules(mum);
   await mum.do((g) => g.nav.push('safety'));
   await expect(at(mum, 'rules-problem')).toBeVisible();
   await expect(at(mum, 'rule-day')).toHaveCount(0);

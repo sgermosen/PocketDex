@@ -93,8 +93,9 @@ Everything of the steps is built. Read these first: `PhotoScreen.tsx` (what happ
   - an app that is closed while the picture lies there throws it away at its next start (`services/assemble.ts`)
   - on the painted hill: friends whose pack arrives later get their real picture, somebody prismatic shimmers, the keeper can be touched and waves, its face is free, everybody tips over softly into the next pose
   - a frame moves the stickers that still lie where they were glued; what a child has moved stays. The third and fourth sticker no longer lie on faces
+  - when the picture gets another shape (a folding phone is opened), stickers keep their place instead of climbing onto the faces
   - screen readers hear where a sticker is after gluing and moving it. "Friends" is no longer cut on the smallest phone (`ui/text/shrink.ts`)
 - **Not done, and why:** no child has tried it (first line of *Done when*). A test makes the picture with three touches on pictures in less than a minute; the child itself is step 2 of T-004 now. Nobody has tried it on a real phone: `snapshot()` of the native stage, the question of the phone,
   *Settings* and a real screen reader are only known from the harness; T-005 and T-099 do that.
-  The whole `npm run check` was not run here. Its parts are green for everything of this task; red is `features/rules` because of `features/account/*.tsx` (T-072: `TextInput` instead of `<TextField>`).
-- **Very next step:** run `npm run check` when T-072 is finished, and decide whether the first line may wait for T-004.
+  The whole `npm run check` was not run here, only its parts for the files of this task (types, biome, all tests of `mobile` and `i18n`, backlog); they are green.
+- **Very next step:** run `npm run check` once, and decide whether the first line may wait for T-004.

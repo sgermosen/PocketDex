@@ -92,7 +92,7 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
         <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
         {look.face ? (
-          <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} shadow={false} />
+          <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} material="flat" shadow={false} />
         ) : null}
         <ViroSphere
           radius={1}

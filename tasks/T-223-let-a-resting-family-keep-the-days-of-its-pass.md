@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: content
-status: open
+status: taken
+since: 2026-12-30 03:24
+by: 2026-12-30-a
 needs: []
 files: [packages/core/src/state.ts, packages/core/src/player.ts, packages/core/src/engine.ts, packages/core/src/rules/outings.ts, packages/core/src/rules/shop.ts, packages/core/test/pass.test.ts (new), packages/core/test/charter.test.ts, packages/content/src/offers.ts, packages/content/src/es/shared.ts, docs/adr/006-honest-money.md, docs/GAME_DESIGN.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project core pass charter shop && npx vitest run --project content && npm run typecheck
@@ -42,3 +44,6 @@ At the end a day of the pass is used up only when the family member who has it g
 - [ ] The verify command is green, and `npm run simulate` still meets its targets
 - [ ] A pass that was bought before this change loses nothing
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

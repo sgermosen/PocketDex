@@ -1,7 +1,7 @@
 import type { GameContent } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { useEffect, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { colours, Drawn, feel, glide, ROUND, SPACE, say, useText, useTheme, Words } from '../../ui/index.ts';
@@ -27,6 +27,7 @@ export interface AsleepProps {
 /** The globe under its cloth, in the evening light. No lock and nothing to load; whoever touches it hears when it wakes up. */
 export function Asleep({ chapter, content, open, width, height }: AsleepProps) {
   const t = useText();
+  const { fontScale } = useWindowDimensions();
   const { calm, readAloud, language } = useTheme();
   const realm = content.realmById.get(chapter.id);
   const drawing = useMemo(() => (realm ? coveredGlobe(realm) : null), [realm]);
@@ -84,7 +85,7 @@ export function Asleep({ chapter, content, open, width, height }: AsleepProps) {
           <Drawn drawing={drawing} size={Math.round(Math.max(96, Math.min(300, width * 0.62, height * 0.44)))} />
         </Animated.View>
       ) : null}
-      <Words kind="heading" align="center" style={styles.words}>
+      <Words kind="heading" align="center" style={{ maxWidth: Math.round(228 * Math.min(1.4, fontScale)) }}>
         {words}
       </Words>
     </Pressable>
@@ -114,5 +115,4 @@ const styles = StyleSheet.create({
     backgroundImage: `linear-gradient(180deg, #bfc6f2, #dcd5f3 30%, #f8e3e4 58%, #ffeecb 80%, ${colours.paperLight})`,
   },
   star: { position: 'absolute' },
-  words: { maxWidth: 300 },
 });

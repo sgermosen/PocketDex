@@ -70,3 +70,7 @@ export function newsOf({ status, role, problem, emailVerified, deleteAfter, appr
     ...(grownUp && !emailVerified ? (['letter'] as const) : []),
   ];
 }
+
+/** The reason why the server gives no numbers to this phone, when it is a better one than "no connection". */
+export const reasonOf = (news: readonly News[]): News | null =>
+  news.find((one) => one === 'expired' || one === 'suspended') ?? null;

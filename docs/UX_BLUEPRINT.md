@@ -125,12 +125,13 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 Opened by the teacup in the corner of `family` and `settings`; asks for the face, finger or code of the phone; in the profile of a child, and on a phone
 without a lock, for the answer to a multiplication.
 
-- `parents`: one card per child (minutes and metres of today, number of talks, one question for tonight), things to approve, and doors to the rest. On top: *"Your last walk together: Sunday."* No red numbers.
+- `parents`: one card per child (minutes and metres of today, number of talks, one question for tonight), things to approve, and doors to the rest. On top: *"Last walk: Sunday"*. No red numbers.
+  *Done, give the phone back* at the bottom. Whoever leaves the last of these pages in any way locks the door behind them: the next one is asked again.
 - `placeGlobe`: map with a dome. *Here, where we are* (one position, stays on this phone) or choose a town from a list that is inside the app. Drag the dome, radius slider 200-2000 m with walking time.
   Buttons: *Copy to another family phone* (code on the screen, scanned by the other phone).
 - `safety`: per player: minutes, quiet hours, radius, handshake, trading, ways to move, gentle mode; for the whole family: purchases and their limit. Every rule says in one sentence what it does, exactly as it is set now, and counts at once.
   The page of a child has no live map, not even a grey one. On its own phone a child reads its rules without a question at the door, and can change nothing.
-- `report`: week view with walks, minutes, talks. Suggestions, never grades.
+- `report`: one player, 7 or 30 days: way, minutes on outings, Brumigos helped, talks, and a bar for every day that says its numbers when it is touched. One suggestion, never a grade, no goal and no average.
 - `approvals`: who, what, with whom, yes or no.
 - `familyStore`: only here real prices. Cap of the month on top. Every offer says what it is **not** ("does not make anybody stronger").
 - `account`: create, sign in, phones that are signed in, export, delete.
