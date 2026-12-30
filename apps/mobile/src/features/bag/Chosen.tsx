@@ -28,6 +28,11 @@ import type { Step, Why } from './use.ts';
 
 /** On a lower phone words and pictures are smaller, so that the pockets above can still be seen. */
 const LOW = 640;
+/**
+ * Large letters on a low phone: picture, name, two texts and a button would leave no pocket to choose from. Then there is one text, the
+ * reason if it has to wait, and whoever touches the thing hears the other one.
+ */
+const TIGHT = 500;
 
 const WHY: Record<Why, IconName> = {
   walk: 'walk',
@@ -77,7 +82,9 @@ export interface ChosenProps {
   onDrum(): void;
 }
 export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
-  const low = useWindowDimensions().height < LOW;
+  const { height, fontScale } = useWindowDimensions();
+  const low = height < LOW;
+  const oneText = step.do === 'wait' && height / fontScale < TIGHT;
   const nameOf = useNameOf();
   const aboutOf = useAbout();
   return (
@@ -98,9 +105,11 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
               </View>
             </View>
           </View>
-          <View style={low ? undefined : styles.about}>
-            <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
-          </View>
+          {oneText ? null : (
+            <View style={low ? undefined : styles.about}>
+              <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
+            </View>
+          )}
         </Card>
       </Heard>
       {did ? (

@@ -101,7 +101,9 @@ export function Pockets({ pockets, chosen, wish, onChoose }: PocketsProps) {
             {things.map((thing) => (
               <InView key={thing.key} wanted={thing.key === wish}>
                 <Plate
-                  label={t('common.timesItem', { count: thing.count, item: nameOf(thing) })}
+                  label={
+                    thing.count > 1 ? t('common.timesItem', { count: thing.count, item: nameOf(thing) }) : nameOf(thing)
+                  }
                   selected={thing.key === chosen}
                   round={PLATE / 2}
                   style={styles.plate}
@@ -169,40 +171,42 @@ export function Helpers({ running }: { running: readonly Running[] }) {
   // at the campfire all of them lie down together
   const resting = running.some((one) => one.resting);
   /** Side by side like badges on a rucksack, or one long ribbon below the other while there are few. */
-  const beside = running.length > (height < LOW ? 1 : 2);
+  const badges = running.length > (height < LOW ? 1 : 2);
   return (
-    <Card style={[styles.helpers, beside && styles.beside]} testID="helpers">
-      {running.map(({ key, item, share, resting: rests }) => {
-        const more = moreOf(item);
-        const words = rests ? toSay(item.name, t('bag.running.rests')) : t('bag.running.helps', { name: item.name });
-        const own = <Icon name={iconOr(item.icon, 'gift')} size={38} />;
-        return (
-          <View key={key} style={[beside && styles.badge, rests && styles.resting]} testID={`helper-${key}`}>
-            <Heard text={words}>
-              {beside ? (
-                <View style={styles.pair}>
-                  {own}
-                  <Icon name={more.icon} size={28} />
-                </View>
-              ) : null}
-              <View style={styles.helper}>
-                {beside ? null : own}
-                <View style={styles.words}>
-                  <ProgressRibbon
-                    value={share}
-                    label={words}
-                    height={beside ? 14 : 20}
-                    colour={more.colour}
-                    {...(beside ? {} : { icon: more.icon })}
-                  />
-                </View>
-              </View>
-            </Heard>
-          </View>
-        );
-      })}
+    <Card style={styles.helpers} testID="helpers">
+      <View style={badges ? styles.badges : styles.ribbons}>
+        {running.map(({ key, item, share, resting: rests }) => {
+          const { icon, colour } = moreOf(item);
+          const words = rests ? toSay(item.name, t('bag.running.rests')) : t('bag.running.helps', { name: item.name });
+          const picture = <Icon name={iconOr(item.icon, 'gift')} size={38} />;
+          return (
+            <View key={key} style={[badges && styles.badge, rests && styles.resting]} testID={`helper-${key}`}>
+              <Heard text={words}>
+                {badges ? (
+                  <>
+                    <View style={styles.pair}>
+                      {picture}
+                      <View style={styles.more}>
+                        <Icon name={icon} size={22} />
+                      </View>
+                    </View>
+                    <ProgressRibbon value={share} label={words} height={12} colour={colour} />
+                  </>
+                ) : (
+                  <View style={styles.helper}>
+                    {picture}
+                    <View style={styles.words}>
+                      <ProgressRibbon value={share} label={words} height={20} colour={colour} icon={icon} />
+                    </View>
+                  </View>
+                )}
+              </Heard>
+            </View>
+          );
+        })}
+      </View>
       {resting ? (
-        <Words kind="label" color="soft" align="center" style={styles.rests} aria-hidden>
+        <Words kind="label" color="soft" align="center" aria-hidden>
           {t('bag.running.rests')}
         </Words>
       ) : null}
@@ -236,10 +240,11 @@ const styles = StyleSheet.create({
   },
   helpers: { gap: 6, paddingVertical: SPACE.medium },
   helper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  beside: { flexDirection: 'row', flexWrap: 'wrap', columnGap: SPACE.normal, rowGap: SPACE.small },
-  // three in a row, also on the smallest phone
-  badge: { flexGrow: 1, flexBasis: 72 },
-  pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, marginBottom: 2 },
+  ribbons: { gap: 6 },
+  // all five of them side by side, also on the smallest phone
+  badges: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
+  badge: { flexGrow: 1, flexBasis: 0, maxWidth: 120 },
+  pair: { alignSelf: 'center', marginBottom: 2 },
+  more: { position: 'absolute', right: -13, bottom: -2 },
   resting: { opacity: 0.7 },
-  rests: { flexBasis: '100%' },
 });

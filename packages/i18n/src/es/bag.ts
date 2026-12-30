@@ -9,7 +9,7 @@ export const bag = {
     walk: 'Para el paseo',
     rainy: 'Para la lluvia',
     treats: 'Golosinas',
-    seeds: 'Semillas de sueño',
+    seeds: 'Semillas',
     // "Recuerdos" would be the Memory Lantern
     keepsakes: 'Tesoros',
   },
