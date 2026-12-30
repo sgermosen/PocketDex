@@ -3,7 +3,7 @@ import { BALANCE, dayKey, isFree } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import type { StageTap } from '../../contracts/stage.ts';
 import { SunsetWash } from '../../fx/index.ts';
@@ -33,12 +33,15 @@ const MAP_TIP = 'tip:map';
 const SAID_MS = 5_000;
 /** The words about the evening and about the battery: long enough to show them to a grown-up. */
 const NOTE_MS = 12_000;
+/** On a lower screen such a note, somebody close by and the round buttons do not fit together. */
+const LOW = 620;
 
 /** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
 export function GlobeScreen() {
   const t = useText();
   const { leftHanded } = useTheme();
   const inFront = useInFront();
+  const { height } = useWindowDimensions();
   const stage = useStageApi();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
@@ -300,7 +303,7 @@ export function GlobeScreen() {
           ) : null
         }
         side={
-          trouble === 'tooFast' || table.open ? null : (
+          trouble === 'tooFast' || table.open || ((saysDusk || saysBattery) && height < LOW) ? null : (
             <Side moment={moment} way={WAY_ICONS[mode]} onTable={table.can ? () => void table.enter() : undefined} />
           )
         }

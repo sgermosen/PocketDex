@@ -51,7 +51,7 @@ export interface Simulation {
   stop(): void;
   turn(headingDeg: number): void;
   heading(): number;
-  /** Local time of the pretend phone: '16:30', or a moment such as '2026-12-24T18:00'. */
+  /** Local time of the pretend phone: '16:30', or a moment such as '2026-12-24T18:00'. '2027-08-02T10:00+02:00' also takes the phone to where it is this late. */
   setTime(time: string): void;
   /** Moves the clock forward without walking. */
   skip(ms: number): void;
@@ -173,7 +173,11 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
         offset += (((wanted - ((now() + tz * 60_000) % day)) % day) + day) % day;
         return;
       }
-      const at = Date.parse(/[zZ]$|[+-]\d{2}:\d{2}$/.test(time) ? time : `${time}Z`);
+      // it lives where it is the afternoon now, so an hour alone says nothing about the time in London
+      const zone = /([+-])(\d{2}):(\d{2})$/.exec(time);
+      if (zone) tz = (Number(zone[2]) * 60 + Number(zone[3])) * (zone[1] === '-' ? -1 : 1);
+      if (zone) time = time.slice(0, zone.index);
+      const at = Date.parse(/[zZ]$/.test(time) ? time : `${time}Z`);
       if (!Number.isFinite(at)) throw new Error(`Not a time: ${time}`);
       offset = at - tz * 60_000 - realNow();
     },

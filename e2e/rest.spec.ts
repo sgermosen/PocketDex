@@ -5,8 +5,8 @@ import { expect, PATIENCE, test } from './support/game.ts';
 /** Sentence 9 and sentence 7 of docs/legal/SAFETY_CONCEPT.md. */
 const ECLIPSE = /Today the moon covers the sun/;
 const BATTERY = /The battery is getting sleepy/;
-/** Madrid. In UTC the shadow touches the Earth from 7:30 to 12:45. */
-const IN_THE_MIDDLE = '2027-08-02T10:00';
+/** Madrid in summer. In UTC the shadow touches the Earth from 7:30 to 12:45. */
+const IN_THE_MIDDLE = '2027-08-02T10:00+02:00';
 
 const note = (game: Game) => game.page.getByTestId('trouble-battery');
 const sign = (game: Game) => game.page.getByTestId('sleepy-battery');
@@ -20,6 +20,10 @@ const onTheWay = (game: Game) =>
     await g.move('steps');
     await g.walk(60, 45);
   });
+
+/** Steps are never quite as long as the way that was asked for. */
+const walked = (game: Game, metres: number) =>
+  expect.poll(async () => (await game.state()).player.outing?.meters ?? 0).toBeGreaterThan(metres);
 
 test('on the day of an eclipse no walk begins, everything else is open, and in the afternoon the globe wakes up', async ({
   game,
@@ -47,17 +51,17 @@ test('on the day of an eclipse no walk begins, everything else is open, and in t
   }
 
   await game.do((g) => g.nav.reset('globe'));
-  await game.do((g) => g.setTime('2027-08-02T14:44'));
+  await game.do((g) => g.setTime('2027-08-02T14:44+02:00'));
   await expect(game.text(ECLIPSE)).toBeVisible();
-  await game.do((g) => g.setTime('2027-08-02T14:45'));
+  await game.do((g) => g.setTime('2027-08-02T14:45+02:00'));
   await expect(game.control('Start our walk')).toBeVisible();
   await expect(game.text(ECLIPSE)).toHaveCount(0);
 });
 
 test('an eclipse that begins on the way sends everybody home, and nothing is lost', async ({ game }) => {
-  await game.open({ age: 'kid', at: '2027-08-02T09:20' });
+  await game.open({ age: 'kid', at: '2027-08-02T09:20+02:00' });
   await onTheWay(game);
-  await expect(game.text('60 m')).toBeVisible();
+  await walked(game, 55);
   await game.do((g) => g.passTime(8 * 60_000));
   await expect(game.text(ECLIPSE)).toHaveCount(0);
   await game.do((g) => g.passTime(3 * 60_000));
@@ -68,7 +72,7 @@ test('an eclipse that begins on the way sends everybody home, and nothing is los
   await game.picture('eclipse-on-the-way', { also: ['small'] });
 
   await game.do((g) => g.walk(40, 45));
-  await expect(game.text('100 m')).toBeVisible();
+  await walked(game, 90);
   await game.page.getByTestId('sunset-campfire').click();
   await game.at('campfire');
 });
@@ -91,7 +95,7 @@ test('a sleepy battery is said once on a walk, then it is a small sign, and a ca
   test.setTimeout(150_000);
   await game.open({ age: 'kid', stage: true });
   await onTheWay(game);
-  await expect(game.text('60 m')).toBeVisible();
+  await walked(game, 55);
   await expect.poll(() => bright(game)).toBe(true);
   await game.do((g) => g.battery(0.16));
   await expect(note(game)).toHaveCount(0);
@@ -112,7 +116,7 @@ test('a sleepy battery is said once on a walk, then it is a small sign, and a ca
   await game.do((g) => g.battery(0.17));
   await game.do((g) => g.nav.back());
   await game.do((g) => g.walk(40, 45));
-  await expect(game.text('100 m')).toBeVisible();
+  await walked(game, 90);
   await expect(sign(game)).toBeVisible();
   await expect(note(game)).toHaveCount(0);
   await game.reopen();
@@ -152,8 +156,13 @@ test('the sentence about the battery on both sizes, and a phone that does not kn
       g.battery(0.1);
       g.run({ type: 'outing.end' });
       g.run({ type: 'outing.start', together: true });
+      g.call('snoozle');
     }, language);
     await expect(note(game)).toBeVisible();
+    // the sentence is long, the smallest phone is low, and the big button still stands above the shelf
+    const hello = (await game.page.getByTestId('say-hello').boundingBox())!;
+    const shelf = (await game.page.getByTestId('tab-garden').boundingBox())!;
+    expect(hello.y + hello.height).toBeLessThanOrEqual(shelf.y);
     await game.picture(size ? 'battery-small' : 'battery', { languages: [language] });
   }
 });
