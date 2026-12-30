@@ -148,7 +148,7 @@ restore() {
     createdb --maintenance-db=postgres ${RESTORE_OWNER:+--owner="$RESTORE_OWNER"} "$target"
   fi
   tables=$(sql --dbname="$target" --command="SELECT count(*) FROM pg_stat_user_tables")
-  ((tables == 0)) || die "database $target is not empty"
+  ((tables == 0)) || die "database $target is not empty: choose another new name"
 
   log info "restoring $(basename "$file") into $target"
   age --decrypt --identity "$BACKUP_PRIVATE_KEY_FILE" "$file" |
@@ -173,8 +173,17 @@ restore() {
 # knows better. Nobody may read any of it here: errors come without the line that they are about.
 forget() {
   local target=${1:?which restored database?} sure=${2:-}
+  local players
+  [[ $target != "$PGDATABASE" ]] || die 'this is the live database itself: name the restored one'
   sql --command='SELECT 1' >/dev/null ||
-    die "$PGDATABASE does not answer, so nobody knows what has happened since the backup. infra/README.md says what to do by hand"
+    die "$PGDATABASE does not answer, so nobody knows what has happened since the backup. What to do by hand: docs/DEPLOYMENT.md, After a restored backup"
+  # on a new machine the game has begun with an empty database: it would say that everybody has left
+  players=$(sql --command='SELECT count(*) FROM players') || players=0
+  ((players > 0)) ||
+    die "$PGDATABASE has no families, so it knows nothing about them. Go on without forget: docs/DEPLOYMENT.md, After a restored backup"
+
+  # not `|| die` behind the pipe: bash would then go on after a question that failed, up to the COMMIT
+  trap 'log error "nothing has changed. Is a column or a table missing? Then this backup is older than the version that runs: infra/README.md, Restore in production"' EXIT
   {
     echo 'BEGIN;'
     take here 'player_id UUID PRIMARY KEY, delete_after BIGINT, verified_at BIGINT, verify_sent_at BIGINT, password_hash TEXT,
@@ -182,8 +191,8 @@ forget() {
       'SELECT p.id, a.delete_after, a.verified_at, a.verify_sent_at, a.password_hash,
               p.suspended, p.paused_at, p.paused_why, p.paused_with_family
          FROM players p LEFT JOIN accounts a ON a.player_id = p.id'
-    take here_phones 'id UUID PRIMARY KEY' \
-      "SELECT s.id FROM sessions s JOIN players p ON p.id = s.player_id WHERE p.role = 'kid'"
+    take here_phones 'id UUID PRIMARY KEY' 'SELECT id FROM sessions'
+    take here_codes 'hash TEXT PRIMARY KEY' 'SELECT code_hash FROM pair_codes UNION SELECT token_hash FROM email_tokens'
     take here_friendships 'id UUID PRIMARY KEY' 'SELECT id FROM friendships'
     take here_ended 'id UUID PRIMARY KEY, a_id UUID, b_id UUID, since BIGINT, ended_at BIGINT, ended_by UUID' \
       'SELECT id, a_id, b_id, since, ended_at, ended_by FROM ended_friendships'
@@ -192,6 +201,7 @@ forget() {
     cat "$SQL_DIR/forget.sql"
     if [[ $sure == yes ]]; then echo 'COMMIT;'; else echo 'ROLLBACK;'; fi
   } | sql --set=VERBOSITY=terse --set=SHOW_CONTEXT=never --dbname="$target"
+  trap - EXIT
   if [[ $sure == yes ]]; then echo "Done in $target."; else echo "Nothing is changed yet. When these numbers can be true: forget $target yes"; fi
 }
 
@@ -209,8 +219,11 @@ switch() {
   old="${PGDATABASE}_before_$(date -u +%Y%m%d_%H%M%S)"
   sql --dbname=postgres --set=live="$PGDATABASE" --set=new="$target" --set=old="$old" <<'SQL'
 SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname IN (:'live', :'new') \g /dev/null
+-- both or none: after a name with a slip of the finger the game still has its database
+BEGIN;
 ALTER DATABASE :"live" RENAME TO :"old";
 ALTER DATABASE :"new" RENAME TO :"live";
+COMMIT;
 SQL
   log info "$target is now $PGDATABASE; the former database is called $old"
 }

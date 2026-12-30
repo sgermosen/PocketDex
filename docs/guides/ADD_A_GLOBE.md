@@ -27,6 +27,7 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
 - `realm.theme.floor`: what the ground of the walk is made of, in one line: `floor: { pattern: 'quilt', colours: ['#e8ae78', '#a9b891', '#cb8d86', '#dfc296'] }`.
   It is the largest thing in the picture, so it says first which globe this is.
+  Phones without the 3D picture draw the same line flat (`packages/globe/src/models/flat.ts`): only a new pattern needs a few lines there, too. Look at it: `npm run e2e -- flat-globe -g "eight grounds"`.
 
   | `pattern` | What it looks like | Colours |
   |---|---|---|

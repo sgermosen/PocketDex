@@ -25,7 +25,14 @@ old=$(sed -n 's/^SERVER_IMAGE=//p' production.env | tail -n 1)
 new=${1:-$old}
 
 echo "1/4 Version $new"
-docker image inspect "$new" >/dev/null 2>&1 || docker pull --quiet "$new"
+# A name with a slash comes from a registry, so ask there even when this machine has an image of that name: one that was
+# built here by accident has no models.
+case $new in */*) docker pull --quiet "$new" || pulled=no ;; esac
+if ! docker image inspect "$new" >/dev/null 2>&1; then
+  echo "There is no image $new. Nothing has changed, $old goes on. \"denied\"? docs/DEPLOYMENT.md, section 6.2, step 2" >&2
+  exit 1
+fi
+[ -z "${pulled:-}" ] || echo "The registry did not give $new. This machine has an image of that name and takes it" >&2
 
 echo '2/4 Backup'
 compose exec -T backup backup run

@@ -57,13 +57,16 @@ curl --silent --parallel --output /dev/null --output /dev/null \
 compose logs --no-color caddy >front-door.log
 grep -q '"uri":"/v1/atlas/"' front-door.log || { echo 'The front door has not written about its trouble' >&2; exit 1; }
 if grep -E 'parent%40|2200/1343' front-door.log; then echo 'The front door writes down what somebody asks for' >&2; exit 1; fi
-compose run --rm restore forget mirabrilla_restored
-compose run --rm restore forget mirabrilla_restored yes
+compose run --rm restore forget mirabrilla_restored | tee counted.txt
+compose run --rm restore forget mirabrilla_restored yes | tee done.txt
+[ "$(head -n 4 counted.txt)" = "$(head -n 4 done.txt)" ] || { echo 'It counts something else than it does' >&2; exit 1; }
 sql mirabrilla_restored "UPDATE jobs SET next_run = 0 WHERE name = 'deletions'"
 doors="SELECT count(*) FILTER (WHERE p.suspended AND p.paused_why = 'takenOver' AND a.password_hash = ''),
   (SELECT count(*) FROM sessions s WHERE s.player_id IN (SELECT id FROM players WHERE suspended))
   FROM players p JOIN accounts a ON a.player_id = p.id"
 [ "$(sql mirabrilla_restored "$doors")" = '1|0' ] || { echo 'The stranger would be back in the family' >&2; exit 1; }
+if compose run --rm restore switch mirabrilla_restord; then echo 'There is no database with this name' >&2; exit 1; fi
+sql mirabrilla 'SELECT 1' >/dev/null || { echo 'A slip of the finger has taken the live database away' >&2; exit 1; }
 compose run --rm restore switch mirabrilla_restored
 compose up --detach --no-build --wait server
 tries=0
@@ -73,5 +76,10 @@ until [ "$(sql mirabrilla 'SELECT count(*) FROM families')" = 1 ]; do
   sleep 1
 done
 smoke --register
+# an error about a row may not write this row down
+if sql mirabrilla 'INSERT INTO accounts SELECT * FROM accounts'; then echo 'Two accounts have the same address' >&2; exit 1; fi
+compose logs --no-color db >db.log
+grep -q 'duplicate key' db.log || { echo 'The database has not written about its trouble' >&2; exit 1; }
+if grep -E 'DETAIL:|CONTEXT:' db.log; then echo 'The database writes down whose row it was' >&2; exit 1; fi
 
 step 'All well'

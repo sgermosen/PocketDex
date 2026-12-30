@@ -1,0 +1,695 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/eas.json b/apps/mobile/eas.json
+index 6594cedc7abe86b390c05e8cd06c4bff2c8a0d45..07fbe929ea7149f5e8bc4c4ea290bc3f9b2c70be 100644
+--- a/apps/mobile/eas.json
++++ b/apps/mobile/eas.json
+@@ -25,7 +25,7 @@
+       "extends": "base",
+       "distribution": "store",
+       "env": {
+-        "BUILD_NUMBER": "1",
++        "BUILD_NUMBER": "write a number here, higher than the last one in both consoles",
+         "EXPO_PUBLIC_API_URL": "https://play.example.com",
+         "EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT": ""
+       }
+diff --git a/apps/mobile/src/features/place-globe/letters.ts b/apps/mobile/src/features/place-globe/letters.ts
+index f786a32e4de7b07f3f376835f60374e380752950..12a2da64ceab2827f677952fe44c8d40800979e6 100644
+--- a/apps/mobile/src/features/place-globe/letters.ts
++++ b/apps/mobile/src/features/place-globe/letters.ts
+@@ -3,7 +3,7 @@ import type { SkTypeface } from '@shopify/react-native-skia';
+ import { Skia } from '@shopify/react-native-skia';
+ import type { AssetSource } from '../../contracts/services.ts';
+ import { readBytes } from '../../stage/files/bytes';
+-import { FONTS } from '../../ui/theme/type.ts';
++import { FONTS } from '../../ui/theme/fonts';
+ 
+ export interface Letters {
+   face: SkTypeface;
+diff --git a/apps/mobile/src/ui/text/LegalLine.tsx b/apps/mobile/src/ui/text/LegalLine.tsx
+index fb77b5b4eff63957a70d9f9f73c687a2ab6a168d..61d9103441ebc113d46f4352037643edb86f527f 100644
+--- a/apps/mobile/src/ui/text/LegalLine.tsx
++++ b/apps/mobile/src/ui/text/LegalLine.tsx
+@@ -1,5 +1,7 @@
+ import { StyleSheet, Text } from 'react-native';
+ import type { LegalWord, LegalWords } from '../../contracts/legal.ts';
++// an iPhone has another file for this one, so the import has no ending
++import { SLANTED } from '../theme/fonts';
+ import { TYPE } from '../theme/type.ts';
+ import type { WordsProps } from './Words.tsx';
+ import { Words } from './Words.tsx';
+@@ -23,7 +25,7 @@ export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
+       return (
+         <Text
+           key={i}
+-          style={[bold && styles.bold, word.italic && styles.slanted, leads && styles.leads]}
++          style={[word.italic && SLANTED, bold && styles.bold, leads && styles.leads]}
+           {...(leads && onFollow ? { onPress: () => onFollow(word) } : {})}
+         >
+           {word.text}
+@@ -35,6 +37,5 @@ export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
+ 
+ const styles = StyleSheet.create({
+   bold: { fontFamily: TYPE.strong.fontFamily },
+-  slanted: { fontStyle: 'italic' },
+   leads: { textDecorationLine: 'underline' },
+ });
+diff --git a/apps/mobile/src/ui/theme/fonts.ios.ts b/apps/mobile/src/ui/theme/fonts.ios.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5998b9a1583118ac9819836e9e4904fedac91bc2
+--- /dev/null
++++ b/apps/mobile/src/ui/theme/fonts.ios.ts
+@@ -0,0 +1,18 @@
++/**
++ * The same letters as in fonts.ts, but they ask for lower lines: an iPhone puts words into the middle of a line only when it is as high as the font
++ * asks for, and cuts off every accent that sticks out. `node tools/fonts.mjs` makes these files and says more.
++ */
++import type { TextStyle } from 'react-native';
++import type { FONTS as OTHERS } from './fonts.ts';
++
++export const FONTS = {
++  'Baloo2-SemiBold': require('../../../assets/fonts/Baloo2-SemiBold.ttf') as number,
++  'Baloo2-Bold': require('../../../assets/fonts/Baloo2-Bold.ttf') as number,
++  'Baloo2-ExtraBold': require('../../../assets/fonts/Baloo2-ExtraBold.ttf') as number,
++  'Nunito-SemiBold': require('../../../assets/fonts/Nunito-SemiBold.ttf') as number,
++  'Nunito-SemiBoldItalic': require('../../../assets/fonts/Nunito-SemiBoldItalic.ttf') as number,
++  'Nunito-ExtraBold': require('../../../assets/fonts/Nunito-ExtraBold.ttf') as number,
++} as const satisfies Record<keyof typeof OTHERS | 'Nunito-SemiBoldItalic', number>;
++
++/** An iPhone slants no letters by itself, they need a file of their own. */
++export const SLANTED: TextStyle = { fontFamily: 'Nunito-SemiBoldItalic' };
+diff --git a/apps/mobile/src/ui/theme/fonts.ts b/apps/mobile/src/ui/theme/fonts.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..baeeb3e1df30755dbf1dfbc50cc2166f54fd2ce5
+--- /dev/null
++++ b/apps/mobile/src/ui/theme/fonts.ts
+@@ -0,0 +1,19 @@
++/** The files of our letters. An iPhone has others: fonts.ios.ts. */
++import { Baloo2_600SemiBold } from '@expo-google-fonts/baloo-2/600SemiBold';
++import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
++import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
++import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
++import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
++import type { TextStyle } from 'react-native';
++
++/** For expo-font's useFonts. Only the weights that are used are part of the app. */
++export const FONTS = {
++  'Baloo2-SemiBold': Baloo2_600SemiBold,
++  'Baloo2-Bold': Baloo2_700Bold,
++  'Baloo2-ExtraBold': Baloo2_800ExtraBold,
++  'Nunito-SemiBold': Nunito_600SemiBold,
++  'Nunito-ExtraBold': Nunito_800ExtraBold,
++} as const;
++
++/** Android and browsers slant the upright letters themselves. */
++export const SLANTED: TextStyle = { fontStyle: 'italic' };
+diff --git a/apps/mobile/src/ui/theme/letters.native.ts b/apps/mobile/src/ui/theme/letters.native.ts
+index 9543980717fefd0a3c4d02c383c4a06f93bb8364..4a7c307d66eeafef3e7f6119a196b02895a9040b 100644
+--- a/apps/mobile/src/ui/theme/letters.native.ts
++++ b/apps/mobile/src/ui/theme/letters.native.ts
+@@ -1,5 +1,5 @@
+ import { useFonts } from 'expo-font';
+-import { FONTS } from './type.ts';
++import { FONTS } from './fonts';
+ 
+ /** true = our letters are there, or cannot be read: without them the game is still better than without the game. */
+ export function useLetters(): boolean {
+diff --git a/apps/mobile/src/ui/theme/letters.ts b/apps/mobile/src/ui/theme/letters.ts
+index 768a818f6d3572f77bd374f7b2f1abbf8ed14db5..19df523e52cf79189cc2bc59aa589715c53cab3e 100644
+--- a/apps/mobile/src/ui/theme/letters.ts
++++ b/apps/mobile/src/ui/theme/letters.ts
+@@ -4,7 +4,7 @@
+  */
+ import { useFonts } from 'expo-font';
+ import { useEffect, useState } from 'react';
+-import { FONTS } from './type.ts';
++import { FONTS } from './fonts';
+ 
+ export function useLetters(): boolean {
+   const [named] = useFonts(FONTS);
+diff --git a/apps/mobile/src/ui/theme/type.ts b/apps/mobile/src/ui/theme/type.ts
+index a455533b0e3feb18ffa790faf25671504225f220..c9533120aec453cf939a64b6fc0ab53c04fdc568 100644
+--- a/apps/mobile/src/ui/theme/type.ts
++++ b/apps/mobile/src/ui/theme/type.ts
+@@ -1,19 +1,8 @@
+ /** Letters: Baloo 2 for everything that is said with joy, Nunito for everything that is read. */
+-import { Baloo2_600SemiBold } from '@expo-google-fonts/baloo-2/600SemiBold';
+-import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
+-import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
+-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+-import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+ import type { TextStyle } from 'react-native';
++// an iPhone has other files, so this import has no ending
++import type { FONTS } from './fonts';
+ 
+-/** For expo-font's useFonts. Only the weights that are used are part of the app. */
+-export const FONTS = {
+-  'Baloo2-SemiBold': Baloo2_600SemiBold,
+-  'Baloo2-Bold': Baloo2_700Bold,
+-  'Baloo2-ExtraBold': Baloo2_800ExtraBold,
+-  'Nunito-SemiBold': Nunito_600SemiBold,
+-  'Nunito-ExtraBold': Nunito_800ExtraBold,
+-} as const;
+ export type FontName = keyof typeof FONTS;
+ 
+ export interface TypeStyle extends TextStyle {
+diff --git a/apps/server/test/accounts/leaving.test.ts b/apps/server/test/accounts/leaving.test.ts
+index bec6d26015a5abfd3eb1e2ef214ce49d42e959a9..420d94df1c1749dfecb4df32e3c53d322d2f564d 100644
+--- a/apps/server/test/accounts/leaving.test.ts
++++ b/apps/server/test/accounts/leaving.test.ts
+@@ -1,5 +1,5 @@
+ import type { PauseReason, RouteBody } from '@game/core';
+-import { DAY, HOUR } from '@game/core';
++import { DAY, HOUR, MINUTE } from '@game/core';
+ import { createTranslator } from '@game/i18n';
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+ import type { Mail } from '../../src/adapters.ts';
+@@ -580,6 +580,8 @@ describe('a restored backup', () => {
+         'players',
+         'accounts',
+         'sessions',
++        'pair_codes',
++        'email_tokens',
+         'friendships',
+         'ended_friendships',
+         'gifts',
+@@ -622,8 +624,14 @@ describe('a restored backup', () => {
+     const done = await forget(world.db, restored, true);
+     expect(done).toBe(counted);
+     expect(done.replace(/\s+/g, ' ')).toContain(
+-      'Carried over: 4 pauses that began or changed, 2 that ended, 2 passwords, 3 phones logged out, 1 friendships that ended and 1 requests for one that are over.',
++      'Carried over: 4 pauses that began or changed, 2 that ended, 2 passwords, 3 phones logged out, 0 codes and links that are used up, 1 friendships that ended and 1 requests for one that are over.',
+     );
++    // what stands there now has already been carried over, and only numbers are ever printed
++    const twice = (await forget(world.db, restored, true)).replace(/\s+/g, ' ');
++    expect(twice).toContain(
++      '0 pauses that began or changed, 0 that ended, 0 passwords, 0 phones logged out, 0 codes and links that are used up, 0 friend',
++    );
++    expect(`${done}${twice}`).not.toMatch(/[0-9a-f]{8}-|\$|undefined|contact|Zebra/);
+ 
+     const everybody = [bothers, stranger, forgiven, calm].flatMap(({ parent, kid }) => [parent, kid]);
+     const pauses = await pausesIn(restored, everybody);
+@@ -658,13 +666,47 @@ describe('a restored backup', () => {
+       expect(line).toEqual([expect.objectContaining({ ended_by: bothered.kid.id })]);
+       expect(await restored.query(ended, [bothers.kid.id])).toEqual(line);
+       expect(await restored.query(ended, [calm.kid.id])).toEqual([]);
++    } finally {
++      await again.close();
++    }
++  });
+ 
+-      // what stands there now has already been carried over, and only numbers are ever printed
+-      const twice = (await forget(world.db, restored, true)).replace(/\s+/g, ' ');
+-      expect(twice).toContain(
+-        '0 pauses that began or changed, 0 that ended, 0 passwords, 0 phones logged out, 0 friend',
+-      );
+-      expect(`${done}${twice}`).not.toMatch(/[0-9a-f]{8}-|\$|undefined|contact|Zebra/);
++  it('opens no door a second time: a stolen phone, a code for one more grown-up, links in letters', async () => {
++    const mia = await colleague(world, 'support');
++    const [robbed, shut, careful, calm] = [
++      await world.parent(),
++      await family(world),
++      await world.parent(),
++      await family(world),
++    ];
++    const stolen = await logIn(world, robbed, robbed.password);
++    expect(stolen.status).toBe(200);
++    const [used, open] = [await shut.parent.invite(), await calm.parent.invite()];
++    await careful.ok('POST /v1/auth/forgot', { body: { email: careful.email } });
++    await world.settled();
++    const token = world.token('reset', careful.email);
++
++    const restored = await restoredCopy(world.db);
++    world.clock.advance(MINUTE);
++    const phones = await robbed.ok('GET /v1/sessions');
++    const other = phones.find(({ current }) => !current)!;
++    await robbed.ok('DELETE /v1/sessions/:id', { params: { id: other.id } });
++    await pause(mia, shut.parent, true, 'contact');
++    await careful.ok('POST /v1/auth/reset', { body: { token, password: 'a new pair of boots' } });
++    // two phones, one of them with the old password. One code, one link
++    expect((await forget(world.db, restored, true)).replace(/\s+/g, ' ')).toContain(
++      '1 passwords, 2 phones logged out, 2 codes and links that are used up',
++    );
++    expect(await restored.query('SELECT 1 FROM sessions WHERE id = $1', [other.id])).toEqual([]);
++
++    const { again, same } = await reopen(restored);
++    try {
++      expect((await same(robbed).ok('GET /v1/sessions')).map(({ current }) => current)).toEqual([true]);
++      const reset = { token, password: 'the boots of a stranger' };
++      expect(await again.phone().call('POST /v1/auth/reset', { body: reset })).toMatchObject({ error: 'token' });
++      await expect(again.parent({ familyCode: used })).rejects.toThrow();
++      // a code that nobody has used or taken back still works
++      expect((await again.parent({ familyCode: open })).id).toBeTruthy();
+     } finally {
+       await again.close();
+     }
+diff --git a/tools/fonts.mjs b/tools/fonts.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..870a77be32dc4c8485691650417fb1015dd6c939
+--- /dev/null
++++ b/tools/fonts.mjs
+@@ -0,0 +1,84 @@
++/**
++ * The letters of the app once more for the iPhone: the same ones, but they ask for lower lines.
++ *   node tools/fonts.mjs       writes apps/mobile/assets/fonts
++ *
++ * An iPhone puts words into the middle of a line only when the line is at least as high as the font asks for. Baloo 2 asks for 1.6 times its size,
++ * because it writes Hindi as well, and all our lines are lower. So titles and buttons stood three to five points too high there, and what was left of
++ * the accent of an Á was a dot. Android and browsers put them into the middle by themselves (React Native: `RCTApplyBaselineOffsetForRange`).
++ *
++ * Run it when `@expo-google-fonts` has a new version, and commit the files. tools/test/fonts.test.ts says when that was forgotten.
++ */
++import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const find = createRequire(import.meta.url).resolve;
++export const FOLDER = fileURLToPath(new URL('../apps/mobile/assets/fonts', import.meta.url));
++
++/** Name in the app → file of the package. */
++export const LETTERS = {
++  'Baloo2-SemiBold': '@expo-google-fonts/baloo-2/600SemiBold/Baloo2_600SemiBold.ttf',
++  'Baloo2-Bold': '@expo-google-fonts/baloo-2/700Bold/Baloo2_700Bold.ttf',
++  'Baloo2-ExtraBold': '@expo-google-fonts/baloo-2/800ExtraBold/Baloo2_800ExtraBold.ttf',
++  'Nunito-SemiBold': '@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf',
++  'Nunito-SemiBoldItalic': '@expo-google-fonts/nunito/600SemiBold_Italic/Nunito_600SemiBold_Italic.ttf',
++  'Nunito-ExtraBold': '@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf',
++};
++/** The SIL Open Font License wants to stay with every copy, also with a changed one. */
++const LICENCES = {
++  'LICENSE-Baloo2.txt': '@expo-google-fonts/baloo-2/LICENSE_FONT',
++  'LICENSE-Nunito.txt': '@expo-google-fonts/nunito/LICENSE_FONT',
++};
++
++export const original = (name) => readFileSync(find(LETTERS[name]));
++
++/** Where the tables of a font lie. @param {Buffer} font @returns {Record<string, { entry: number, at: number, length: number }>} */
++export function tablesOf(font) {
++  const tables = {};
++  for (let i = 0; i < font.readUInt16BE(4); i++) {
++    const entry = 12 + 16 * i;
++    tables[font.toString('latin1', entry, entry + 4)] = {
++      entry,
++      at: font.readUInt32BE(entry + 8),
++      length: font.readUInt32BE(entry + 12),
++    };
++  }
++  return tables;
++}
++
++/** All numbers of four bytes together, as the format wants it. */
++export function sumOf(font, at = 0, length = font.length) {
++  let sum = 0;
++  for (let i = at; i < at + length; i += 4) {
++    const left = Math.min(4, at + length - i);
++    sum = (sum + font.readUIntBE(i, left) * 256 ** (4 - left)) % 2 ** 32;
++  }
++  return sum;
++}
++
++/** The same font asking for a line of its own size. As much goes away above as below, so no letter moves on Android or in a browser. */
++export function withLowLines(source) {
++  const font = Buffer.from(source);
++  const { head, hhea, 'OS/2': system } = tablesOf(font);
++  const size = font.readUInt16BE(head.at + 18);
++  const above = font.readInt16BE(hhea.at + 4);
++  const below = font.readInt16BE(hhea.at + 6);
++  const spare = Math.max(0, Math.ceil((above - below - size) / 2));
++  for (const place of [hhea.at + 4, system.at + 68]) {
++    font.writeInt16BE(above - spare, place);
++    font.writeInt16BE(below + spare, place + 2);
++    font.writeInt16BE(0, place + 4);
++  }
++  for (const { entry, at, length } of [hhea, system]) font.writeUInt32BE(sumOf(font, at, length), entry + 4);
++  font.writeUInt32BE(0, head.at + 8);
++  font.writeUInt32BE((0xb1b0afba - sumOf(font) + 2 ** 32) % 2 ** 32, head.at + 8);
++  return font;
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  mkdirSync(FOLDER, { recursive: true });
++  for (const name of Object.keys(LETTERS)) writeFileSync(join(FOLDER, `${name}.ttf`), withLowLines(original(name)));
++  for (const [name, file] of Object.entries(LICENCES)) copyFileSync(find(file), join(FOLDER, name));
++  console.log(`${Object.keys(LETTERS).length} fonts for the iPhone are in apps/mobile/assets/fonts`);
++}
+diff --git a/tools/release/play-upload.mjs b/tools/release/play-upload.mjs
+index 9fdcfed6869754f1690ca421c132935eedfc0704..11205d909e538a911fc35a95067131286e39af02 100644
+--- a/tools/release/play-upload.mjs
++++ b/tools/release/play-upload.mjs
+@@ -16,6 +16,12 @@ import { pathToFileURL } from 'node:url';
+ const TRACKS = ['internal', 'alpha', 'beta'];
+ const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
+ 
++/**
++ * What Google answers until a person has released the app for the first time. No page of Google says so, other developers do:
++ * https://github.com/googlesamples/android-play-publisher-api/issues/47. Nobody has tried it with this project yet.
++ */
++const ONLY_DRAFTS = /only releases with status draft/i;
++
+ const base64url = (value) => Buffer.from(value).toString('base64url');
+ 
+ /** Signed statement "I am this service account", exchanged for an access token that lives one hour. */
+@@ -85,20 +91,29 @@ export async function uploadBundle({
+     }),
+     'send bundle',
+   );
+-  const release = { versionCodes: [String(upload.versionCode)], status: 'completed', releaseNotes: notes };
+-  await answer(
+-    await fetch(`${api}/${app}/edits/${edit.id}/tracks/${track}`, {
+-      method: 'PUT',
+-      headers: json,
+-      body: JSON.stringify({ track, releases: [release] }),
+-    }),
+-    'choose track',
+-  );
+-  await answer(
+-    await fetch(`${api}/${app}/edits/${edit.id}:commit`, { method: 'POST', headers: json }),
+-    'publish to testers',
+-  );
+-  return upload.versionCode;
++  /** Puts the bundle on the track and closes the edit. */
++  const release = async (status) => {
++    const releases = [{ versionCodes: [String(upload.versionCode)], status, releaseNotes: notes }];
++    await answer(
++      await fetch(`${api}/${app}/edits/${edit.id}/tracks/${track}`, {
++        method: 'PUT',
++        headers: json,
++        body: JSON.stringify({ track, releases }),
++      }),
++      'choose track',
++    );
++    await answer(
++      await fetch(`${api}/${app}/edits/${edit.id}:commit`, { method: 'POST', headers: json }),
++      'publish to testers',
++    );
++    return { version: upload.versionCode, draft: status === 'draft' };
++  };
++  try {
++    return await release('completed');
++  } catch (refusal) {
++    if (!ONLY_DRAFTS.test(refusal.message)) throw refusal;
++    return await release('draft');
++  }
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+@@ -112,12 +127,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+     process.exit(1);
+   }
+   const track = option('track', 'internal');
+-  const version = await uploadBundle({
++  const { version, draft } = await uploadBundle({
+     account: JSON.parse(readFileSync(keyFile, 'utf8')),
+     packageName,
+     bundle: readFileSync(file),
+     track,
+     notes: readNotes(option('notes')),
+   });
+-  console.log(`Version ${version} is on the track "${track}".`);
++  console.log(
++    draft
++      ? `::warning::Version ${version} is only a draft on the track "${track}", no tester has it yet: Google wants a person for the first release. Play Console, Testing, this track, open the draft and release it.`
++      : `Version ${version} is on the track "${track}".`,
++  );
+ }
+diff --git a/tools/test/first-start.test.ts b/tools/test/first-start.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bd137bce112fd39e2a7307d68348069d9d3be12
+--- /dev/null
++++ b/tools/test/first-start.test.ts
+@@ -0,0 +1,104 @@
++/** The first start of production, and every new version after it, with stand-ins for Docker: what do setup.sh and deploy.sh tell the owner? */
++import { spawnSync } from 'node:child_process';
++import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { beforeEach, describe, expect, it } from 'vitest';
++
++const source = fileURLToPath(new URL('../../infra/', import.meta.url));
++const example = readFileSync(join(source, 'production.env.example'), 'utf8');
++const PUBLISHED = 'ghcr.io/owner/repo/server:1.2.0';
++let folder: string;
++
++/** Writes down what it was asked. ONLINE: the registry gives the image. LOCAL: this machine has one of that name already. */
++const docker = `echo "$*" >>"$CALLS"
++case "$*" in
++  *--services*) echo server-1 ;;
++  pull*) [ "$ONLINE" = yes ] ;;
++  'image inspect mirabrilla-backup') ;;
++  'image inspect'*) [ "$LOCAL" = yes ] || [ "$ONLINE" = yes ] ;;
++esac`;
++
++beforeEach(() => {
++  folder = mkdtempSync(join(tmpdir(), 'game-first-start-'));
++  for (const name of ['infra', 'bin']) mkdirSync(join(folder, name));
++  for (const name of ['deploy.sh', 'setup.sh', 'stack.sh'])
++    copyFileSync(join(source, name), join(folder, 'infra', name));
++  writeFileSync(join(folder, 'bin/docker'), `#!/bin/sh\n${docker}\n`);
++  chmodSync(join(folder, 'bin/docker'), 0o755);
++  return () => rmSync(folder, { recursive: true, force: true });
++});
++
++const run = (command: string[], settings: string, { online = 'yes', local = 'no' } = {}) => {
++  const calls = join(folder, 'calls');
++  const file = join(folder, 'infra/production.env');
++  writeFileSync(calls, '');
++  writeFileSync(file, settings);
++  const stage = { PATH: `${join(folder, 'bin')}:${process.env.PATH}`, CALLS: calls, ONLINE: online, LOCAL: local };
++  const [script = '', ...rest] = command;
++  const { status, stdout, stderr } = spawnSync('sh', [join(folder, 'infra', script), ...rest], {
++    encoding: 'utf8',
++    env: { ...process.env, ...stage },
++  });
++  const image = /^SERVER_IMAGE=(.*)$/m.exec(readFileSync(file, 'utf8'))?.[1];
++  return { code: status, out: stdout + stderr, image, calls: readFileSync(calls, 'utf8') };
++};
++
++describe('setup.sh production', () => {
++  const filledIn = {
++    ADMIN_NETWORKS: '203.0.113.7/32',
++    SERVER_IMAGE: PUBLISHED,
++    MAIL_FROM: 'Mirabrilla <hello@our-game.test>',
++    CHECK_PING_URL: 'https://alarm.test/1',
++  };
++  const write = (values: Record<string, string>) =>
++    Object.entries(values).reduce(
++      (text, [name, value]) => text.replace(new RegExp(`^${name}=.*$`, 'm'), () => `${name}=${value}`),
++      example,
++    );
++  const missing = (settings: string) =>
++    (Object.keys(filledIn) as Array<keyof typeof filledIn>).filter((name) =>
++      run(['setup.sh', 'production'], settings).out.includes(`\n  ${name} in infra/production.env`),
++    );
++
++  it('does not say "you can start it" as long as one of these values is the example', () => {
++    expect(missing(example)).toEqual(Object.keys(filledIn));
++    expect(missing(write(filledIn))).toEqual([]);
++  });
++
++  it.each(Object.keys(filledIn))('names %s when only this one is empty', (name) => {
++    expect(missing(write({ ...filledIn, [name]: '' }))).toEqual([name]);
++  });
++});
++
++describe('deploy.sh', () => {
++  const old = `SERVER_IMAGE=${PUBLISHED.replace('1.2.0', '1.1.0')}\n`;
++  const deploy = (image: string, machine: { online?: string; local?: string }) =>
++    run(['deploy.sh', image], old, machine);
++
++  it('takes the image of the registry, also when this machine has built one of the same name', () => {
++    const { code, calls, image } = deploy(PUBLISHED, { local: 'yes' });
++    expect(calls).toContain(`pull --quiet ${PUBLISHED}`);
++    expect({ code, image }).toEqual({ code: 0, image: PUBLISHED });
++  });
++
++  it('goes back to an older version without the registry, and says so', () => {
++    const { code, out, image } = deploy(PUBLISHED, { online: 'no', local: 'yes' });
++    expect({ code, image }).toEqual({ code: 0, image: PUBLISHED });
++    expect(out).toContain(`The registry did not give ${PUBLISHED}`);
++  });
++
++  it('changes nothing when there is no such image anywhere', () => {
++    const { code, out, image, calls } = deploy(PUBLISHED, { online: 'no' });
++    expect({ code, image: `SERVER_IMAGE=${image}\n` }).toEqual({ code: 1, image: old });
++    expect(out).toContain(`There is no image ${PUBLISHED}`);
++    expect(calls).not.toContain('backup run');
++  });
++
++  it('asks no registry for a name that only this machine knows', () => {
++    const { code, calls } = deploy('mirabrilla-server', { local: 'yes' });
++    expect(calls).not.toContain('pull');
++    expect(code).toBe(0);
++  });
++});
+diff --git a/tools/test/fonts.test.ts b/tools/test/fonts.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..596da0102b5a41262f19d28481fa89f701abf1df
+--- /dev/null
++++ b/tools/test/fonts.test.ts
+@@ -0,0 +1,68 @@
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { describe, expect, it, vi } from 'vitest';
++import { FOLDER, LETTERS, original, sumOf, tablesOf, withLowLines } from '../fonts.mjs';
++
++// the files themselves are for a phone
++vi.mock('../../apps/mobile/src/ui/theme/fonts.ts', () => ({ FONTS: {} }));
++const { TYPE } = await import('../../apps/mobile/src/ui/theme/type.ts');
++
++const names = Object.keys(LETTERS);
++const copy = (name: string) => readFileSync(join(FOLDER, `${name}.ttf`));
++
++/** What a font asks for above and below the line on which its letters stand, as a share of its size. */
++function asked(font: Buffer) {
++  const { head, hhea } = tablesOf(font);
++  const size = font.readUInt16BE(head!.at + 18);
++  return { above: font.readInt16BE(hhea!.at + 4) / size, below: -font.readInt16BE(hhea!.at + 6) / size };
++}
++
++/** How far a letter reaches up, as a share of the size. */
++function topOf(font: Buffer, letter: string): number {
++  const { head, cmap, loca, glyf } = tablesOf(font);
++  const code = letter.codePointAt(0)!;
++  let glyph = 0;
++  for (let i = 0; i < font.readUInt16BE(cmap!.at + 2); i++) {
++    const at = cmap!.at + font.readUInt32BE(cmap!.at + 8 + 8 * i);
++    if (font.readUInt16BE(at) !== 4) continue;
++    const all = font.readUInt16BE(at + 6);
++    let part = 0;
++    while (font.readUInt16BE(at + 14 + part) < code) part += 2;
++    const first = font.readUInt16BE(at + 16 + all + part);
++    const shift = font.readInt16BE(at + 16 + 2 * all + part);
++    const from = at + 16 + 3 * all + part;
++    const far = font.readUInt16BE(from);
++    if (first > code) continue;
++    glyph = ((far ? font.readUInt16BE(from + far + 2 * (code - first)) : code) + shift) & 0xffff;
++  }
++  expect(glyph, `${letter} is in the font`).toBeGreaterThan(0);
++  const long = font.readUInt16BE(head!.at + 50) === 1;
++  const place = long ? font.readUInt32BE(loca!.at + 4 * glyph) : 2 * font.readUInt16BE(loca!.at + 2 * glyph);
++  return font.readInt16BE(glyf!.at + place + 8) / font.readUInt16BE(head!.at + 18);
++}
++
++describe('the letters of the iPhone', () => {
++  it.each(names)('%s is the one of the package with lower lines', (name) => {
++    // if not: a new version of the package is here, so run "node tools/fonts.mjs" and commit apps/mobile/assets/fonts
++    expect(copy(name).equals(withLowLines(original(name)))).toBe(true);
++  });
++
++  it.each(names)('%s keeps its letters where they were, and stays a sound file', (name) => {
++    const [old, own] = [original(name), copy(name)];
++    const [before, now] = [asked(old), asked(own)];
++    expect(now.above + now.below).toBeLessThanOrEqual(1);
++    expect(now.above - now.below).toBeCloseTo(before.above - before.below, 5);
++    expect(sumOf(own)).toBe(0xb1b0afba);
++    const changed = [...old.keys()].filter((i) => old[i] !== own[i]);
++    // six numbers of two bytes in two tables, their two sums, and the sum of all
++    expect(changed.length).toBeLessThanOrEqual(24);
++  });
++
++  it.each(Object.entries(TYPE))('puts a line of "%s" into the middle, and no accent is cut off', (_, line) => {
++    const font = copy(line.fontFamily);
++    const { above, below } = asked(font);
++    expect((above + below) * line.fontSize).toBeLessThanOrEqual(line.lineHeight);
++    const feet = line.lineHeight / 2 + ((above - below) / 2) * line.fontSize;
++    for (const letter of 'ÁÉÍÓÚÑÜ') expect(feet, letter).toBeGreaterThanOrEqual(topOf(font, letter) * line.fontSize);
++  });
++});
+diff --git a/tools/test/play-upload.test.ts b/tools/test/play-upload.test.ts
+index 4cc997065ecf74df425ec7a9838d1dcd8827a8f8..a90745ee8f830004f9084f3a62012ca28d2e9eb5 100644
+--- a/tools/test/play-upload.test.ts
++++ b/tools/test/play-upload.test.ts
+@@ -10,7 +10,8 @@ let close: (() => void) | undefined;
+ afterEach(() => close?.());
+ 
+ /** A tiny Google Play that writes down what it was asked. */
+-async function fakePlay(refuse?: string) {
++async function fakePlay(refuse?: string, neverReleased = false) {
++  let status = '';
+   const calls: Array<{ line: string; authorization?: string; body: Buffer }> = [];
+   const server = createServer((request, response) => {
+     const parts: Buffer[] = [];
+@@ -19,6 +20,11 @@ async function fakePlay(refuse?: string) {
+       const line = `${request.method} ${request.url}`;
+       calls.push({ line, authorization: request.headers.authorization, body: Buffer.concat(parts) });
+       if (refuse && line.includes(refuse)) return response.writeHead(403).end('{"error":"no permission"}');
++      if (line.startsWith('PUT')) status = JSON.parse(String(calls.at(-1)?.body)).releases[0].status;
++      if (neverReleased && line.includes(':commit') && status !== 'draft')
++        return response
++          .writeHead(400)
++          .end('{"error":{"message":"Only releases with status draft may be created on draft app."}}');
+       const answer = line.includes('/token')
+         ? { access_token: 'short-lived' }
+         : line.includes('/bundles')
+@@ -59,7 +65,7 @@ describe('upload to Google Play', () => {
+ 
+   it('starts an edit, sends the bundle, chooses the test track and commits, in this order', async () => {
+     const play = await fakePlay();
+-    const version = await uploadBundle({
++    const sent = await uploadBundle({
+       account: play.account,
+       api: play.api,
+       packageName: 'com.example.game',
+@@ -67,7 +73,7 @@ describe('upload to Google Play', () => {
+       track: 'internal',
+       notes: [{ language: 'en-US', text: 'Hello' }],
+     });
+-    expect(version).toBe(42);
++    expect(sent).toEqual({ version: 42, draft: false });
+     expect(play.calls.map((c) => c.line)).toEqual([
+       'POST /token',
+       'POST /androidpublisher/v3/applications/com.example.game/edits',
+@@ -83,6 +89,15 @@ describe('upload to Google Play', () => {
+     });
+   });
+ 
++  it('leaves a draft when Google takes nothing else, because nobody has released the app yet', async () => {
++    const play = await fakePlay(undefined, true);
++    const order = { account: play.account, api: play.api, packageName: 'com.example.game', bundle: Buffer.from('x') };
++    expect(await uploadBundle({ ...order, track: 'internal' })).toEqual({ version: 42, draft: true });
++    expect(play.calls.filter((c) => c.line.includes('/bundles'))).toHaveLength(1);
++    const tracks = play.calls.filter((c) => c.line.startsWith('PUT')).map((c) => JSON.parse(String(c.body)));
++    expect(tracks.map((t) => t.releases[0].status)).toEqual(['completed', 'draft']);
++  });
++
+   it('never publishes to everybody and stops at the first refusal', async () => {
+     const play = await fakePlay('/bundles');
+     const order = { account: play.account, api: play.api, packageName: 'com.example.game', bundle: Buffer.from('x') };
+@@ -92,5 +107,11 @@ describe('upload to Google Play', () => {
+       'Google Play refused "send bundle" (403)',
+     );
+     expect(play.calls.some((c) => c.line.includes(':commit'))).toBe(false);
++    close?.();
++    const closed = await fakePlay(':commit');
++    await expect(
++      uploadBundle({ ...order, account: closed.account, api: closed.api, track: 'internal' }),
++    ).rejects.toThrow('no permission');
++    expect(closed.calls.filter((c) => c.line.startsWith('PUT'))).toHaveLength(1);
+   });
+ });
+diff --git a/tools/test/promises.test.ts b/tools/test/promises.test.ts
+index 1c91011cb8d70bee37da7811e329a9a48a81b087..a400604d77c193ba3c0f6bb43638510d8e80a3ff 100644
+--- a/tools/test/promises.test.ts
++++ b/tools/test/promises.test.ts
+@@ -101,6 +101,18 @@ it('a child has the same play name on the first picture in every language', () =
+     expect(read(`legal/${language}/privacy-for-children.md`)).toContain(createTranslator(language).nickname(badge));
+ });
+ 
++it('the testers of the stores look for as many products as they find: a shortcut is not for sale at first', () => {
++  const cents = rawContent.offers.flatMap(({ price, shortcut }) =>
++    price.currency === 'real' && !shortcut ? [price.cents] : [],
++  );
++  const cost = (cents.reduce((sum, one) => sum + one, 0) / 100).toFixed(2);
++  const word = ['four', 'five', 'six', 'seven', 'eight'][cents.length - 4]!;
++  expect(part('store/REVIEW_NOTES.md', /^4\. \[ \] Purchases on.*$/)).toContain(
++    `all ${word} products together cost ${cost} `,
++  );
++  expect(part('store/REVIEW_NOTES.md', /^Family tab > teacup > Family store\..*$/)).toContain(` ${word} products,`);
++});
++
+ describe('the answers for the age rating', () => {
+   it('know how long a festival is', () => {
+     const days = rawContent.events.map(({ window }) => {

@@ -3,25 +3,47 @@ id: T-300
 title: Let words stand in the middle of their buttons on an iPhone, too
 phase: 2
 tier: sonnet
-size: M
+size: S
 area: app
 status: taken
 since: 2026-12-30 13:43
 by: 2026-12-30-a
 needs: []
-files: []
-verify: npm run check
+files: [tools/fonts.mjs (new), tools/test/fonts.test.ts (new), apps/mobile/assets/fonts/* (new), apps/mobile/src/ui/theme/fonts.ts (new), apps/mobile/src/ui/theme/fonts.ios.ts (new), apps/mobile/src/ui/theme/type.ts, apps/mobile/src/ui/theme/letters.ts, apps/mobile/src/ui/theme/letters.native.ts, apps/mobile/src/ui/text/LegalLine.tsx, apps/mobile/src/features/place-globe/letters.ts]
+verify: npx vitest run --project tools fonts && npx vitest run --project mobile two-versions ui && npm run typecheck -- mobile
 parts: []
 ---
 
 ## Goal
-Somebody is writing this task right now.
+In the real iPhone app every title, button and number stands three to five points too high, and Spanish titles lose what is above their capital letters: of the accent of *Álbum* only its foot is left. Nobody sees it in the browser or on Android. It was found on 30 December (T-104 and T-224,
+*Seen from outside*) and lay in two finished tasks, where nobody would have done it.
+
+## Why it happens
+Baloo 2 asks for lines of 1.6 times its size, because it writes Hindi as well. All our lines are lower. Browsers and Android put the letters into the middle of a lower line, but React Native on an iPhone does that only when the line is at least as high as the font asks for
+(`RCTApplyBaselineOffsetForRange` in `RCTAttributedTextUtils.mm`), and nothing is drawn outside of the box of a text.
+
+| Line of `ui/theme/type.ts` | Feet of the letters on the iPhone, before | Where they belong | Of the *Á* was cut off |
+|---|---|---|---|
+| `display` 38 / 44 | 24.1 | 32.5 | 8.2 points |
+| `title` 26 / 32 | 18.4 | 23.2 | 3.5 |
+| `heading` 21 / 27 | 16.0 | 19.3 | 1.6 |
+| `button` 20 / 26 | 15.5 | 18.5 | 1.3 |
+| `buttonBig` 25 / 31 | 17.9 | 22.4 | 3.1 |
 
 ## Steps
-1. Concrete steps with file names.
+1. `tools/fonts.mjs` writes the same fonts once more for the iPhone, asking for a line of their own size. As much goes away above as below, so the middle stays where Android and browsers have it. Only 24 bytes of a file change.
+2. `ui/theme/fonts.ios.ts` loads them; everybody else keeps `ui/theme/fonts.ts`. A finished Android app that gets only a new bundle has no new files, so its photos would have lost their letters until the next native build.
+3. An iPhone slants no letters by itself: the slanted words of the legal texts get `Nunito-SemiBoldItalic` there.
+
+## Easy to get wrong
+- Not in `Words.tsx` with `paddingTop` and a negative margin: it works, but every margin and every coloured box of thirty screens would have to know about it
+- A new version of `@expo-google-fonts` needs `node tools/fonts.mjs` once more; `tools/test/fonts.test.ts` says so
+- The fonts may be changed and passed on (SIL Open Font License, no reserved name), but their licence has to lie beside them
 
 ## Done when
-- [ ] Things that can be checked.
+- [x] The copies are those of the packages with lower lines, no line of `TYPE` is lower than what they ask for, and no accent sticks out of its line (`tools/test/fonts.test.ts`)
+- [ ] In photos of the real iPhone app the words of buttons, titles and pills stand where they stand on Android, and *Álbum* has its whole accent
+- [ ] Slanted words are slanted there
 
 ## Where it stands
-Just started.
+Built on 30 December, 13:50 UTC. The very next step: photos of the real iPhone app (`npm run look -- iphone -g "without 3D: …"`), measured against those from before.

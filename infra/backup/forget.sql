@@ -55,16 +55,20 @@ SELECT h.at, s.id, CASE WHEN s.id IS NULL THEN COALESCE(h.actor, 'a newer collea
                     WHERE a.target = h.target AND a.at = h.at AND a.action = h.action)
  ORDER BY h.id;
 
--- Whoever has another password began these sessions with the old one, and that one may be known to a stranger. A child has
--- no password: when a stranger was in the family, its phones were logged out, and nothing but their sessions shows it.
+-- Every phone that is not logged in there any more: the one that was stolen, those that began with an old password, and
+-- those of a child when a stranger was in the family. A child has no password, nothing but its sessions shows it.
 WITH gone AS (
-  DELETE FROM sessions s USING players p
-   WHERE p.id = s.player_id
-     AND ((p.role = 'kid' AND NOT EXISTS (SELECT 1 FROM here_phones l WHERE l.id = s.id))
-          OR EXISTS (SELECT 1 FROM accounts a JOIN here h ON h.player_id = a.player_id
-                      WHERE a.player_id = p.id AND a.password_hash <> h.password_hash))
+  DELETE FROM sessions s WHERE NOT EXISTS (SELECT 1 FROM here_phones l WHERE l.id = s.id)
   RETURNING 1)
 SELECT count(*) AS phones FROM gone \gset
+
+-- A code for another phone, and a link in a letter, work once. Those that were used or taken back since the backup would
+-- open the door a second time: with a code a grown-up who is paused comes in again as somebody who is not.
+WITH phone AS (
+  DELETE FROM pair_codes c WHERE NOT EXISTS (SELECT 1 FROM here_codes l WHERE l.hash = c.code_hash) RETURNING 1),
+letter AS (
+  DELETE FROM email_tokens e WHERE NOT EXISTS (SELECT 1 FROM here_codes l WHERE l.hash = e.token_hash) RETURNING 1)
+SELECT (SELECT count(*) FROM phone) + (SELECT count(*) FROM letter) AS codes \gset
 
 -- An empty one fits to no password: only the mailbox opens this door.
 WITH changed AS (
@@ -109,4 +113,4 @@ SELECT count(*) AS everybody FROM here \gset
 \echo The live database has :everybody players. Since the backup :adults grown-ups and :kids children have left,
 \echo :marks accounts were marked for deletion or kept after all, and :confirmed have confirmed their address.
 \echo Carried over: :paused pauses that began or changed, :playing that ended, :passwords passwords, :phones phones logged out,
-\echo :friendships friendships that ended and :requests requests for one that are over.
+\echo :codes codes and links that are used up, :friendships friendships that ended and :requests requests for one that are over.

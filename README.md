@@ -30,15 +30,19 @@
 
 ## Run it on your computer
 
-You need Node 22.12 or newer, ffmpeg and a Chromium (`npx playwright install chromium`). No account and no key.
+You need Node 22.12 or newer and ffmpeg. No account and no key. On Windows install [WSL](https://learn.microsoft.com/windows/wsl/install) and do everything inside of it.
 
 ```bash
-npm ci
-npm run assets   # builds the 3D models and sounds, about five minutes the first time
-npm run dev      # the whole game on your computer
+npm ci                            # its advice "npm audit fix --force" would break the app
+npx playwright install chromium   # the browser that draws the models
+npm run assets                    # builds the 3D models and sounds, about five minutes the first time
+npm run dev                       # the whole game on your computer
 ```
 
 The app is at http://localhost:8081 (the tab at the left edge has buttons to walk, to wait and to pay), the console at http://localhost:5173, the server at http://localhost:8787/healthz.
+
+The console wants an account. To look around: stop the game with Ctrl+C, then `npm run dev:demo -w @game/admin`. It offers accounts of invented people, and the code is always 123456. An account for the console of your own server is made while the game is stopped, too:
+`npm run -s cli -w @game/server create-admin you@example.com` prints a password. Then `npm run dev` again.
 
 ## Licence
 
