@@ -49,7 +49,9 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
       coming.current = frame;
       // without a picture the globe can be placed all the same
       const picture = here.length
-        ? await painter.paint(here, { ...frame, ground, density: PixelRatio.get() }).catch(() => null)
+        ? await painter
+            .paint(here, { ...frame, ground, density: PixelRatio.get(), letters: PixelRatio.getFontScale() })
+            .catch(() => null)
         : null;
       if (mine !== latest.current) {
         picture?.dispose();

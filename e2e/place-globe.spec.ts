@@ -55,6 +55,8 @@ const lookAway = (game: Game, away: boolean): Promise<void> =>
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: hidden ? 'hidden' : 'visible' });
     document.dispatchEvent(new Event('visibilitychange'));
   }, away);
+/** What the phone was told about its window: true = nobody can take a picture of it. */
+const curtain = (game: Game): Promise<boolean[]> => game.do((g) => g.diary().hidden);
 /** How many metres a point of the map is wide: the glass is as wide as the globe. */
 async function metresPerPoint(game: Game, radiusM: number): Promise<number> {
   const { width } = (await at(game, 'place-glass').boundingBox())!;
@@ -577,18 +579,45 @@ test('a second phone reads the same globe from a code, and the code covers itsel
   await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
   await streetsAreThere(game);
   await game.picture('again', { also: ['small', 'tablet'] });
+  // a phone that takes its time to hide the window: until then there is no code in it
+  await game.do(({ services: { device } }) => {
+    const { hidden } = device;
+    device.hidden = (on) =>
+      new Promise((done) => {
+        const hide = (): void => {
+          device.hidden = hidden;
+          done(hidden(on));
+        };
+        Object.assign(globalThis, { hide });
+      });
+  });
   await at(game, 'place-show').click();
   await expect(game.text(/This code knows where your globe is\./)).toBeVisible();
-  await game.picture('code', { also: ['small', 'tablet'] });
   const code = game.page.getByRole('img', { name: 'Code with the place of your globe' });
+  await game.settled(300);
+  await expect(code).toHaveCount(0);
+  await expect(at(game, 'place-again')).toHaveCount(0);
+  await game.page.evaluate(() => (globalThis as unknown as { hide(): void }).hide());
   await expect(code).toBeVisible();
+  await game.picture('code', { also: ['small', 'tablet'] });
+  // from before the code is there until after it has gone nobody can take a picture of the window
+  expect(await curtain(game)).toEqual([true]);
   await lookAway(game, true);
   await expect(code).toHaveCount(0);
+  // a phone draws nothing while another app is in front: in its window the code is still there
+  await game.settled(300);
+  expect(await curtain(game)).toEqual([true]);
   await lookAway(game, false);
   await expect(code).toHaveCount(0);
+  await expect.poll(() => curtain(game)).toEqual([true, false]);
   await game.picture('covered', { also: ['small'] });
   await at(game, 'place-again').click();
   await expect(code).toBeVisible();
+  expect(await curtain(game)).toEqual([true, false, true]);
+  // the page is closed with the code on it, and every other one can be photographed
+  await game.do((g) => g.nav.back());
+  await expect(at(game, 'place-show')).toBeVisible();
+  await expect.poll(() => curtain(game)).toEqual([true, false, true, false]);
   const first = (await globeOf(game))!;
 
   const second = await anotherPhone({ age: 'kid' });
@@ -786,6 +815,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
   await expect(code).toHaveCount(0);
   await expect(at(game, 'place-again')).toHaveCount(1);
+  await expect.poll(() => curtain(game)).toEqual([true, false]);
   await game.tap('Cancel');
   await game.at('globe');
   expect(await globeOf(game)).toEqual(after);

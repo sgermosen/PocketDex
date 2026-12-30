@@ -138,6 +138,7 @@ export function CoachMark({ gesture, at, text, size = 92, below = size, label }:
       pointerEvents="none"
       accessible
       accessibilityLabel={text ?? label ?? ''}
+      testID="glove"
     >
       <Animated.View style={[styles.ring, ring]} />
       <Animated.View style={[styles.hand, hand]}>

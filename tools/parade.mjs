@@ -25,6 +25,9 @@ const SILENCE = 8;
 const TRIES = 5;
 /** And so often the whole phone is switched on again. */
 const LIVES = 3;
+/** The one scene that is not photographed in the app but in the list of open apps, and how long that takes to come. */
+const LIST = 'code-list';
+const LIST_MS = Number(process.env.PARADE_LIST_MS ?? 10_000);
 /** An emulator of GitHub needs half a minute until it is awake. */
 const BOOT_S = 300;
 
@@ -223,6 +226,8 @@ async function play(apk, large) {
   let tries = 0;
   let stuck = '';
   let heardAt = Date.now();
+  /** When the list of open apps was called. */
+  let listAt = 0;
   const [said, whole, ends, dump] = [[], [], [], []];
   let over = false;
   let log = null;
@@ -240,7 +245,7 @@ async function play(apk, large) {
     if (alive) {
       pid = alive;
       const front = ask('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
-      if (!front || front.includes(app)) return;
+      if (!front || front.includes(app) || Date.now() - listAt < 2 * LIST_MS) return;
       said.push(`· Something else was in front, the app was called back: ${front.trim()}`);
       start();
       return;
@@ -279,7 +284,15 @@ async function play(apk, large) {
         said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
       if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
       if (news.kind === 'photo') {
-        if (!photo(news.name)) continue;
+        if (news.name === LIST) {
+          // the phone takes the picture for this list while the app goes away, which needs its time on an emulator
+          ask('input keyevent KEYCODE_APP_SWITCH');
+          listAt = Date.now();
+          await new Promise((done) => setTimeout(done, LIST_MS));
+        }
+        const taken = photo(news.name);
+        if (news.name === LIST) start();
+        if (!taken) continue;
         // white letters on white paper: nobody can read the clock and the battery of the phone
         const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
         let white = clock();

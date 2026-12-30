@@ -38,20 +38,23 @@ async function visit(
   const seen = new Map<ScreenId, Thing[]>();
   await game.open(openAs(phone));
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  let minute = 0;
   await everywhere(game, screens, async (screen) => {
     // the glove comes after four seconds
     if (screen === 'welcome') await expect(game.text('Wake the light')).toBeVisible();
     await game.settled(900);
     await game.page.screenshot({ path: join(SHOTS, `${screen}${kind}.png`) });
     seen.set(screen, await thingsOn(game));
+    // every screen has its own minute, or the slower phone comes into another one: the campfire chooses by it what a walk is as long as
+    minute += 1;
+    await game.do((g, time) => g.setTime(time), `2026-10-30T15:${String(minute).padStart(2, '0')}`);
   });
   return seen;
 }
 
-/** Breathes, or shows how it goes, also in calm mode: no two pictures of it are alike. `by` = so many points. */
+/** Breathes, also in calm mode: no two pictures of it are alike. `by` = so many points. */
 const MOVES: Partial<Record<ScreenId, { what: RegExp; by: number }>> = {
   encounter: { what: /· (Flaplet|\?)$/, by: 16 },
-  gifts: { what: /^(box|svg) · screen-gifts$/, by: 64 },
 };
 
 const PARTS = 4;
