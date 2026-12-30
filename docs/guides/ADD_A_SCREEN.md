@@ -404,6 +404,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 - `SPACE` hair 2, tiny 4, small 8, medium 12, normal 16, large 24, huge 32, giant 48. `ROUND` small 10, medium 16, large 24, huge 32, full. `SHADOW.low toy high float pressedIn` for `boxShadow`. What is no box draws its own shadow (`ARROW_SHADES` in `src/games/drawings/arrows.ts`): an iPhone leaves `filter: 'drop-shadow(…)'` out. `TOUCH` 56, `TOUCH_BIG` 72.
 - `Page` and `OnStage` add safe edges, HUD (80) and tab bar (78 and the edge) by themselves. Without them: `useSafeAreaInsets()`, and `useRoom()` with `top` = HUD or 0, `bottom` = tab bar with the edge or 0.
 - Build for 320 x 568 first, then 390 x 844. Tablet 820 x 1180: nothing wider than `READING_WIDTH` (560), in the middle. `useWindowDimensions()`, never `Dimensions.get()`.
+  **When the height decides** what is smaller or left out, ask `useFreeWindow()`: a phone of 640 points has only 568 between its two bars, and a browser has all 640.
 - Movement: `value.value = glide(1, calm, 'pop')`, also `'press' 'settle' 'sway'`, from `ui/index.ts` for shared values. Under 50 ms after the touch, celebrations 0.6 to 2 seconds and a tap ends them.
 
 ## 11. Everybody can play
@@ -518,7 +519,7 @@ From the same file: `becomeFriends(mum, dad)` for two families who know each oth
 play it wherever one page of yours takes the place of another one. A third word, `tremble(yes, mark, otherYes)`, lets the hand follow something that lies there only on some phones or with some names. Take the guard away once and see the test turn red: only then it proves anything.
 
 **A real phone has a bar at both ends**, together up to a hundred points, and a browser has none: *I have an account* stood well above the edge in every picture, and on most phones nobody would have seen it. `await belowTheEdge(game)` from `e2e/support/bars.ts` lays the page on six
-phones with their bars and names what can be touched there and is cut off until somebody pulls: `expect(await belowTheEdge(game)).toEqual([])`. A list or a long text may go on below the edge, another way in may not.
+phones with their bars and names what can be touched there and is cut off until somebody pulls: `expect(await belowTheEdge(game)).toEqual([])`. A list or a long text may go on below the edge, another way in may not. Words that have to be read with it: `belowTheEdge(game, '[data-testid=scan-words]')`.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 

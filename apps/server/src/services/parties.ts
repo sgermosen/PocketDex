@@ -211,8 +211,7 @@ export class Parties implements Desk {
     const { state } = await this.p.players.read(this.p.base.db, playerId);
     const { nickname, avatar } = state.profile;
     return {
-      // the level is for friends, and whoever sits here may only be the sister of one. No table shows it
-      member: { playerId, nickname, avatar, level: 0 },
+      member: { playerId, nickname, avatar },
       familyId,
       lostAt: null,
       lastSession: null,

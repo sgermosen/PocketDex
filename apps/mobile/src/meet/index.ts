@@ -13,4 +13,5 @@ export { Painted } from './Painted.tsx';
 export { COLOURS, pauseFor } from './pace.ts';
 export type { RibbonBoardProps, RibbonResult } from './RibbonBoard.tsx';
 export { RibbonBoard } from './RibbonBoard.tsx';
+export { useModelMissing } from './use-model-missing.ts';
 export { usePainted } from './use-painted.ts';

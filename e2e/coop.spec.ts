@@ -274,7 +274,6 @@ async function fourChairs(
     playerId: `them-${i}`,
     nickname,
     avatar: { ...DEFAULT_AVATAR, color: LOOKS[i]! },
-    level: 7,
     host: false,
   }));
   await game.do(
