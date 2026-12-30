@@ -61,7 +61,7 @@
     }
   ],
   "face": {
-    "on": ["body", "muzzle"], "y": 1.04, "gap": 0.4, "eye": { "kind": "cat", "size": 0.135, "iris": "e", "ink": "#2a1810", "shape": { "lid": 0.42, "tilt": -8 } }, "mouth": "frown", "mouthSize": 0.07, "mouthY": -0.215,
+    "on": ["body", "muzzle"], "y": 1.04, "gap": 0.4, "eye": { "kind": "cat", "size": 0.135, "iris": "e", "ink": "#2a1810", "shape": { "lid": 0.32, "tilt": -0.12, "arch": 0.06 } }, "mouth": "frown", "mouthSize": 0.07, "mouthY": -0.215,
     "happy": "cat", "blush": "#ff8a70", "blushY": -0.14, "blushX": 0.31
   },
   "pose": { "head": [2, 0, 5] }

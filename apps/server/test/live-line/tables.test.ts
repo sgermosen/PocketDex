@@ -301,9 +301,16 @@ describe('a tunnel', () => {
     const back = await call(world, phones[1]!);
     mum.say({ t: 'emote', id: 'hi' });
     await mum.next('emote');
+    // nor does a present jump the queue
+    await world.services.notices.send(world.db, { topic: 'gift', players: [phones[1]!.id] });
     await back.next('party', (p) => p.members.length === 3);
     await back.answered(world);
-    expect(back.heard.map((m) => m.t).filter((t) => t !== 'pong')).toEqual(['ready', 'party', 'notify']);
+    expect(back.heard.flatMap((m) => (m.t === 'notify' ? [m.topic] : m.t === 'pong' ? [] : [m.t]))).toEqual([
+      'ready',
+      'party',
+      'state',
+      'gift',
+    ]);
     await bye(mum, back, late);
   });
 

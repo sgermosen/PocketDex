@@ -78,6 +78,6 @@ Built. It waits for a fresh head who plays it, then `done`.
   All pictures on `phone`, `small` and `tablet` were looked at. The jar in the HUD opens the stall.
 - **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the shelves are the *footer* of `OnStage`, and the chosen thing with its button lies above them, so nothing moves below the finger. Plates are 104 points with names in up to three
   lines, and 88 without names on low phones (less than 700 points, or large letters). After buying a line stands for 1.8 seconds where the button was. Nana's lines are shorter than here, so that the keeper can be seen on the smallest phone. The Spanish shelf of the treats is called
-  *Comida*: "Golosinas" does not fit into a quarter of 320 points.
+  *Merienda* (words of the editor): "Golosinas" does not fit into a quarter of 320 points.
 - **Missing:** the whole `npm run check` was not run by the builder (several people worked in one folder), so its box is open. *To the garden* appears by itself with the garden screen (T-043). Nobody has tried it on a phone with very large letters: the browser does not know them.
 - **Look at first:** 320 x 568 with the 3D view (`podium-frog.small`): hat and face can be seen, the feet are behind the button. And whether the jar in the HUD, touched while the stall is open at another shelf (`{ shelf: 'wardrobe' }`), should do nothing: today it opens the stall a second time.

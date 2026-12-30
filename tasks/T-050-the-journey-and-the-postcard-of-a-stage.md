@@ -85,4 +85,7 @@ small reason, with an end that can be seen: twelve stops per globe.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+All steps are built and both screens are registered: the shelf, the way, the big step, the postcard, the key, all texts in both languages, the unit tests and `e2e/saga.spec.ts` with ten tests.
+- Works: `npx vitest run --project mobile features/saga` and the type-check.
+- Missing: the first whole run of `e2e/saga.spec.ts`, and a look at all of its pictures.
+- The very next step: `npm run e2e -- saga`, then `.shots/saga/`.

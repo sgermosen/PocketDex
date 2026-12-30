@@ -35,7 +35,7 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
   await open(game, 'room', { floor: false, table: false });
   await enter(game).click();
   await expect(dialog(game)).toBeVisible();
-  await game.picture('safety');
+  await game.picture('safety', { languages: ['en'] });
   await yes(game).click();
   await says(game, 'Look at the floor');
   await game.picture('searching', { also: ['small'] });
@@ -60,7 +60,7 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
 
   // a finger on the friend: it hops, and the screen hears about it
   const { width, height } = game.page.viewportSize()!;
-  await game.page.mouse.click(width / 2, height * 0.56);
+  await game.page.mouse.click(width / 2, height * 0.47);
   await expect.poll(() => game.do((g) => g.touched().at(-1))).toEqual({ on: 'creature', key: 'snoozle' });
 
   // a finger on the floor beside it: it comes over, and after that it goes home
@@ -81,6 +81,8 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
 test('three friends for a photo', async ({ game }) => {
   test.setTimeout(180_000);
   await open(game, 'room/photo');
+  // with the shadows that most phones can do
+  await game.do((g) => g.quality('high'));
   await goIn(game);
   await game.page.waitForTimeout(3_000);
   await game.picture('three');
@@ -120,7 +122,7 @@ test('Wick says what is wrong, and shaky feet close the camera', async ({ game }
   await game.do((g) => g.stores.world.setState({ tooFast: true }));
   await expect(signs(game)).toBeHidden();
   await expect(game.text('Never play while riding or driving')).toBeVisible();
-  await game.picture('closed-fast');
+  await game.page.screenshot({ path: '.shots/room/closed-fast.png' });
   // and nobody comes in like this
   await enter(game).click();
   await expect(dialog(game)).toBeHidden();
@@ -134,7 +136,7 @@ test('the camera is explained once, asked for once, and nobody loses anything wi
   await enter(game).click();
   await expect(dialog(game).getByText('May I look through the camera?')).toBeVisible();
   await expect(game.page.getByTestId('dialog-no')).toBeHidden();
-  await game.picture('camera');
+  await game.picture('camera', { languages: ['en'] });
 
   await game.do((g) => g.permit('camera', 'denied'));
   await yes(game).click();
@@ -143,7 +145,7 @@ test('the camera is explained once, asked for once, and nobody loses anything wi
 
   await enter(game).click();
   await expect(dialog(game).getByText('The camera is switched off')).toBeVisible();
-  await game.picture('camera-refused');
+  await game.picture('camera-refused', { languages: ['en'] });
   // a child does not come to the settings of the phone
   await game.do((g) => g.grownUp('no'));
   await yes(game).click();
@@ -156,13 +158,40 @@ test('the camera is explained once, asked for once, and nobody loses anything wi
   expect(await game.do((g) => g.state().device.parentOpen), 'the door of the grown-ups is closed again').toBe(false);
 });
 
+/** A question keeps the language in which it was asked, so it is asked again. */
+test('the same questions in Spanish', async ({ game }) => {
+  test.setTimeout(150_000);
+  await open(game, 'room', { phone: 'android' });
+  await game.do((g) => {
+    g.stores.device.getState().change({ locale: 'es' });
+    g.grownUp('yes');
+    g.permit('camera', 'denied');
+  });
+  await enter(game).click();
+  await expect(dialog(game).getByText('La cámara está')).toBeVisible();
+  await game.picture('camera-refused', { languages: ['es'] });
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+  await game.do((g) => g.permit('camera', 'unasked'));
+  await enter(game).click();
+  await expect(dialog(game).getByText('¿Puedo mirar por la cámara?')).toBeVisible();
+  await game.picture('camera', { languages: ['es'] });
+  await game.do((g) => g.permit('camera', 'granted'));
+  await yes(game).click();
+  await expect(dialog(game).getByText('aquí ayuda Google')).toBeVisible();
+  await game.picture('google', { languages: ['es'], also: ['small'] });
+  await yes(game).click();
+  await expect(dialog(game).getByText('Primero miramos alrededor')).toBeVisible();
+  await game.picture('safety', { languages: ['es'], also: ['small'] });
+});
+
 test('Android: a grown-up reads once what Google does here', async ({ game }) => {
   test.setTimeout(150_000);
   await open(game, 'room', { phone: 'android' });
   await game.do((g) => g.grownUp('yes'));
   await enter(game).click();
   await expect(dialog(game).getByText('Google helps here')).toBeVisible();
-  await game.picture('google', { also: ['small'] });
+  await game.picture('google', { languages: ['en'], also: ['small'] });
   await game.page.getByTestId('dialog-link').click();
   await expect.poll(() => game.do((g) => g.diary().opened)).toEqual(['https://policies.google.com/privacy']);
   await expect(dialog(game).getByText('Google helps here'), 'the question stays open').toBeVisible();

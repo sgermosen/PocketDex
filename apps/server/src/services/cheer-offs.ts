@@ -181,8 +181,7 @@ export class CheerOffs {
       helpedAt: 0,
     };
     table.game = game;
-    for (const [lane, playerId] of game.lanes.entries())
-      this.p.tell(playerId!, { t: 'coop.start', stage: game.stage, match, lane });
+    this.tellPlaying(table, game, (lane) => ({ t: 'coop.start', stage: game.stage, match, lane }));
   }
 
   // ---------------------------------------------------------------- during
@@ -213,10 +212,10 @@ export class CheerOffs {
 
   private goOn(table: Table, game: Game, { match, events }: ReturnType<typeof leaveLane>): void {
     game.match = match;
-    this.tellPlaying(game, { t: 'coop.update', match, events });
+    this.tellPlaying(table, game, () => ({ t: 'coop.update', match, events }));
     if (match.status === 'running') return;
     const won = match.status === 'won';
-    this.tellPlaying(game, { t: 'coop.end', stage: game.stage, won });
+    this.tellPlaying(table, game, () => ({ t: 'coop.end', stage: game.stage, won }));
     table.game = null;
     table.stage = null;
     for (const seat of table.seats) seat.uids = [];
@@ -228,19 +227,28 @@ export class CheerOffs {
     this.book(win);
   }
 
-  /** Whoever has sat down meanwhile knows nothing about this Cheer-Off and plays the next one. */
-  private tellPlaying(game: Game, message: ServerMessage): void {
-    for (const playerId of game.lanes) if (playerId) this.p.tell(playerId, message);
+  /**
+   * Whoever has sat down meanwhile knows nothing about this Cheer-Off and plays the next one. Whoever has just gone over
+   * to another table may still have a lane here, but must not hear about it there.
+   */
+  private tellPlaying(table: Table, game: Game, message: (lane: number) => ServerMessage): void {
+    for (const [lane, playerId] of game.lanes.entries())
+      if (playerId && this.p.sits(table, playerId)) this.p.tell(playerId, message(lane));
   }
 
-  /** The lane that holds up the others: the only one that can still cheer, and nobody moves there. */
+  /**
+   * The lane that needs help: somebody's friends rest already, and nobody moves in any of the lanes that can still
+   * cheer. If there are several, the one that has done least.
+   */
   private sleeper(game: Game): number | null {
-    const awake = game.match.lanes.flatMap((lane, i) => (lane.phase === 'out' ? [] : [i]));
-    const [lane] = awake;
-    if (lane === undefined || awake.length > 1) return null;
     const { now } = this;
-    if (now - game.movedAt[lane]! < ASLEEP_MS || now - game.helpedAt < HELP_EVERY_MS) return null;
-    return game.lanes.some((playerId, i) => playerId && i !== lane) ? lane : null;
+    if (now - game.helpedAt < HELP_EVERY_MS) return null;
+    const { lanes } = game.match;
+    const isOut = (lane: number): boolean => lanes[lane]!.phase === 'out';
+    if (!game.lanes.some((playerId, i) => playerId && isOut(i))) return null;
+    const open = [...lanes.keys()].filter((lane) => !isOut(lane));
+    if (open.some((lane) => now - game.movedAt[lane]! < ASLEEP_MS)) return null;
+    return open.sort((a, b) => lanes[a]!.turns - lanes[b]!.turns)[0] ?? null;
   }
 
   sleeps({ game }: Table): boolean {

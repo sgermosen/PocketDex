@@ -177,8 +177,10 @@ export class Lines {
     for (const old of twins) if (old.number < line.number) this.end(old, 1000);
     line.send({ t: 'ready', playerId });
     await this.desk?.opened(line);
+    line.seated = true;
     // something may have come while the line was closed, and nobody else tells
     line.send({ t: 'notify', topic: 'state' });
+    this.sendLater(line, this.now);
   }
 
   private asMessage(error: unknown): ServerMessage {
@@ -220,7 +222,7 @@ export class Lines {
       } else if (!line.signedIn) {
         if (now - line.openedAt >= SIGN_IN_MS) this.sayGoodbye(line, refuse('session'));
       } else {
-        this.sendLater(line, now);
+        if (line.seated) this.sendLater(line, now);
         if (this.desk?.needs(line.who!.playerId)) line.idleSince = now;
         else if (now - line.idleSince >= IDLE_MS) this.end(line, 1001);
       }
@@ -263,12 +265,16 @@ export class Lines {
           this.sayGoodbye(line, refuse('session'));
       }
     } else if (notice.players) {
-      for (const id of notice.players) for (const line of this.of(id)) line.send({ t: 'notify', topic: notice.topic });
+      for (const id of notice.players) for (const line of this.of(id)) this.tell(line, notice.topic);
     } else if (notice.family) {
-      for (const line of this.signedIn())
-        if (line.who!.familyId === notice.family) line.send({ t: 'notify', topic: notice.topic });
+      for (const line of this.signedIn()) if (line.who!.familyId === notice.family) this.tell(line, notice.topic);
     } else this.tellEverybody(notice.topic);
     this.desk?.noticed(notice);
+  }
+
+  private tell(line: Line, topic: Topic): void {
+    if (line.seated) line.send({ t: 'notify', topic });
+    else line.later.set(topic, this.now);
   }
 
   private tellEverybody(topic: Topic): void {
