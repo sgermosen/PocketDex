@@ -36,7 +36,7 @@ export const family = {
   letter: 'With a family account everybody can sit here, each on their own phone.',
   /**
    * For the phone of a child, always there. It promises exactly what the grown-ups see in the report (GET /v1/family/report):
-   * metres, minutes, Brumigos, talks. If that list grows, this sentence grows.
+   * metres, minutes, Brumigos, talks. If that list grows, this sentence grows, and with it settings.know.seen and the fifth picture for children.
    */
   seen: 'Your grown-ups can see how far and how long you walked, how many Brumigos you helped and how often you talked together. Never where.',
 

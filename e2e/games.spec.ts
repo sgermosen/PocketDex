@@ -127,36 +127,54 @@ test('a lantern that is lit shines on when somebody touches it once more', async
   }
 });
 
-/** So often has a light that was on become brighter again, by at least a tenth. */
-function flashes(light: readonly number[]): number {
-  let count = 0;
-  let rises = true;
+/** A flash is a light that has become brighter by a tenth at least and then darker again. Here it counts at its brightest moment. */
+function flashes(light: readonly number[]): number[] {
+  const all: number[] = [];
+  let rises = false;
   let turn = 0;
-  for (const now of light) {
-    if (rises ? now >= turn : now <= turn) turn = now;
-    if (Math.abs(now - turn) < 0.1) continue;
+  for (const [i, now] of light.entries()) {
+    if (rises ? now >= light[turn]! : now <= light[turn]!) turn = i;
+    if (Math.abs(now - light[turn]!) < 0.1) continue;
+    if (rises) all.push(turn);
     rises = !rises;
-    turn = now;
-    if (rises) count++;
+    turn = i;
   }
-  return count;
+  return all;
 }
 
-test('a lantern never flashes more than three times in one second, however wildly somebody taps', async ({ game }) => {
+test('no hand is wild enough to see more than three flashes in one second', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);
+  const lanterns = game.control(/ lantern$/);
   for await (const moment of play(game, await start(game, 'scared'))) {
     if (moment !== 'plays') continue;
     const lit = (await lights(game)).indexOf(1);
-    const light: number[] = [];
-    // six touches a second, for two seconds
-    for (let i = 0; i < 25; i++) {
-      if (i % 2 === 0) await touch(game, game.control(/ lantern$/).nth(lit));
-      await pass(game, 0.08);
-      light.push((await lights(game))[lit]!);
+    await touch(game, lanterns.nth(lit));
+    // now the right one blinks, so all others that are dark are wrong
+    await pass(game, 0.45);
+    const wrong = (await lights(game)).flatMap((light, i) => (light < 0.1 ? [i] : []));
+    expect(wrong.length).toBeGreaterThan(0);
+    const step = 0.08;
+    for (const taps of [[lit], wrong, [lit, ...wrong]]) {
+      await pass(game, 1.2);
+      const seen: number[][] = [];
+      // six touches a second, for two and a half seconds
+      for (let i = 0; i < 32; i++) {
+        if (i % 2 === 0) await touch(game, lanterns.nth(taps[(i / 2) % taps.length]!));
+        await pass(game, step);
+        seen.push(await lights(game));
+      }
+      const all = seen[0]!
+        .flatMap((_, lantern) => flashes(seen.map((moment) => moment[lantern]!)))
+        .sort((a, b) => a - b);
+      // the right one alone makes two of them
+      expect(all.length, `${taps}: ${all}`).toBeGreaterThan(3);
+      for (const first of all)
+        expect(
+          all.filter((at) => at >= first && (at - first) * step < 1).length,
+          `${taps}: ${all}`,
+        ).toBeLessThanOrEqual(3);
     }
-    expect(flashes(light)).toBeGreaterThan(0);
-    expect(flashes(light), JSON.stringify(light)).toBeLessThanOrEqual(6);
     break;
   }
 });

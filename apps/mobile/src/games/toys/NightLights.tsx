@@ -20,6 +20,7 @@ import { DARK_LANTERNS, LANTERNS, LIT_LANTERNS } from '../drawings/lanterns.ts';
 import { under } from '../fingers.ts';
 import type { Row, RowInput } from '../models/row.ts';
 import { hint, repeated, shown } from '../models/row.ts';
+import { ROW } from '../numbers.ts';
 import type { ToysProps } from '../Play.tsx';
 import { Again } from '../parts/Again.tsx';
 import { useAmbient } from '../parts/ambient.ts';
@@ -58,6 +59,8 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const time = useAmbient();
   /** The finger, before the rules have answered. */
   const touched = useSharedValue({ choice: -1, count: 0 });
+  /** No lantern flickers before this second of the game. One for all of them: a wild hand taps on seven. */
+  const quietUntil = useRef(0);
   const stars = useSharedValue(1);
 
   useRowEvents(round, {
@@ -95,7 +98,16 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
       <View style={styles.lanterns} pointerEvents="none">
         <Cords room={room} lines={lines} />
         {hooks.map((hook, i) => (
-          <Hung key={i} index={i} hook={hook} size={size} round={round} touched={touched} time={time} />
+          <Hung
+            key={i}
+            index={i}
+            hook={hook}
+            size={size}
+            round={round}
+            touched={touched}
+            time={time}
+            quietUntil={quietUntil}
+          />
         ))}
       </View>
       {hooks.map((hook, i) => (
@@ -135,9 +147,10 @@ interface HungProps {
   round: ToysProps<Row, RowInput>['round'];
   touched: SharedValue<{ choice: number; count: number }>;
   time: SharedValue<number>;
+  quietUntil: React.RefObject<number>;
 }
 /** One lantern. Lit it is awake and shines; when it is wanted it blinks; a wrong one only flickers. */
-function Hung({ index, hook, size, round: { store }, touched, time }: HungProps) {
+function Hung({ index, hook, size, round: { store }, touched, time, quietUntil }: HungProps) {
   const { calm } = useTheme();
   const name = LANTERNS[index]!;
   const mood = useStore(store, ({ game }) => {
@@ -158,28 +171,25 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
   useEffect(() => {
     if (mood === 'wanted')
       light.value = withRepeat(
-        withSequence(withTiming(0.9, { duration: 420 }), withTiming(0.12, { duration: 560 })),
+        withSequence(withTiming(0.9, { duration: 450 }), withTiming(0.12, { duration: 600 })),
         -1,
       );
     else if (mood === 'dark') light.value = withTiming(0, { duration: 260 });
     else light.value = withTiming(mood === 'dim' ? 0.4 : 1, { duration: 110 });
     if (!calm) large.value = glide(mood === 'shown' || mood === 'wanted' ? 1 : 0, calm, 'pop');
   }, [mood, calm, light, large]);
-  /** The second of the game in which it flickered last. */
-  const flickered = useRef(-1);
   useEffect(() => {
     if (!wrong) return;
     const { game } = store.getState();
-    // that is three flashes, and nobody may ever see more of them in one second, however wildly somebody taps
-    if (game.time - flickered.current < 1) return;
-    flickered.current = game.time;
+    if (game.time < quietUntil.current) return;
+    quietUntil.current = game.time + (calm ? 1 : 2) / ROW.flashes;
     const flame = (to: number, duration = 80) => withTiming(to, { duration });
     // one that is lit already goes on shining afterwards
     const after = repeated(game, index) ? 1 : 0;
     light.value = calm
       ? withSequence(flame(0.4, 260), flame(after, 420))
-      : withSequence(flame(0.6), flame(0.1), flame(0.4), flame(0.05), flame(0.25), flame(after));
-  }, [wrong, calm, store, index, light]);
+      : withSequence(flame(0.6), flame(0.1), flame(0.4), flame(after));
+  }, [wrong, calm, store, index, light, quietUntil]);
   // now it is the child's turn: all of them wave for a moment
   useEffect(() => {
     if (showing || calm) return;

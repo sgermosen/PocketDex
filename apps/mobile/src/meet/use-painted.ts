@@ -52,7 +52,7 @@ export function usePainted() {
         }
       } else if (cue.cue === 'mistPuff') {
         setPuffs(true);
-        hop(22);
+        hop(34);
       } else if (cue.cue === 'clip') {
         if (cue.clip === 'sleep')
           asleep.value = withSequence(

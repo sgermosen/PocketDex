@@ -89,7 +89,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [x] The tests refuse a camera that is required, a library with 4 KB pages, a missing Spanish text, a tenth kind of data and a bundle with `__game`
 - [x] A run with `[native]` is green with all new steps, its number stands in your journal page
 - [x] `apps/mobile/README.md` has the sheet, and T-005 points to it
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-224, 06:31 UTC): line V1 of the sheet covers it, only its explanation in "Where to look first" can say more now: the simulator leaves out large triangles that reach far out of the picture. In the sky it is one piece, on the ground of the globe every other one (a fan around the player). A real graphics card should cut them properly;
@@ -104,10 +104,10 @@ The most children by far hang below `<ViroNode ref={streets} visible={standing}>
 To see it: a run with `[native]`, then `npm run look -- iphone -g "screen-festival"` (both scenes in one start: the second one was the end of the app). It may also be why scenes on the iPhone waited for things that never came (`still waits for the camera`).
 
 ## Where it stands
-**30 December, 09:02 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
+**30 December, 10:08 UTC. Built, all ten steps, and all four boxes are true.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
 **Proven:** the fourth native run, **52707348363** (commit 51c5d6a), is green in all four jobs with everything in it (08:47 UTC). Logs and pictures of both systems were read.
-**`npm run check` (box 4): every part of it was green on the tree that everybody works on,** but not in one go: types 08:41 UTC, all 6,143 unit tests with recipes, content and backlog 08:57, lint 08:51. In between somebody else always had a file in the hands (first `e2e/store/shoot.ts`, T-113, then the pages of `features/pairing`).
-**Next step:** once more in one go as soon as `features/pairing` is saved. After that somebody else attacks this task.
+**`npm run check` (box 4) is green in one go,** 10:06 UTC: types, lint (2,356 files), 6,307 unit tests in 348 files (one skipped, it needs a real database), 456 recipes, content and backlog.
+**Next step:** the engine of the iPhone, see the last remark under *Seen from outside*: a run with `[native]`, then the festival in the real app.
 **The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). **Not proven yet: the one for the App Store,** GitHub had no Mac for that job (cancelled at 08:23 UTC). It is the same command as in the native run, only with the archive for real phones and its file of entitlements. What to do on such a day stands in DEPLOYMENT, 4, way A.
 **Nobody has seen yet:** the lines of the sheet in `apps/mobile/README.md`. They need a hand with a phone.
 

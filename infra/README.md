@@ -38,6 +38,7 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | Use a changed `CLOSED_PATHS` or `ADMIN_NETWORKS` | `sh infra/stack.sh production up -d --no-deps caddy` (one second of pause)                                                               |
 | Let a new owner into the console                 | `sh infra/stack.sh production exec server-1 game create-admin NAME@EXAMPLE.COM`                                                          |
 | Check that every player's money adds up          | `sh infra/stack.sh production exec server-1 game reconcile`                                                                              |
+| Write to a parent again who takes back a yes      | `sh infra/stack.sh production exec server-1 game second-letter NAME@EXAMPLE.COM` ([when](../docs/legal/SAFETY_CONCEPT.md#a-parent-wants-to-delete)) |
 | Take a dangerous place out of the game           | `sh infra/stack.sh production exec server-1 game quiet add LATITUDE LONGITUDE METRES WHY` ([how](#a-wrong-or-dangerous-place-on-the-map))|
 | Ask the database                                 | `sh infra/stack.sh production exec db psql -U postgres -d mirabrilla`                                                                    |
 

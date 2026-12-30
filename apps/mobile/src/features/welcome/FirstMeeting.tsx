@@ -4,7 +4,7 @@ import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
-import type { StageCue, StageScene } from '../../contracts/stage.ts';
+import type { StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, pauseFor, RibbonBoard, usePainted } from '../../meet/index.ts';
 import { useInFront } from '../../nav/index.ts';
@@ -49,7 +49,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const inFront = useInFront();
   const crowded = useCrowded();
   const { height, fontScale } = useWindowDimensions();
-  const stage = useStageApi();
+  const { cue, onTap } = useStageApi();
   const missing = useStageMissing();
   const curtain = useCurtain();
   const realm = useGame((g) => g.player.realm);
@@ -67,9 +67,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const still = step === 'ribbon' || step === 'colours' || step === 'page';
 
   const moves = usePainted();
-  const { play } = moves;
   const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
-  const cue = useCallback((one: StageCue) => (missing ? play(one) : stage.cue(one)), [missing, play, stage]);
 
   const mood = t(`common.mood.${species.mood}`);
   const because = t(`common.because.${species.element}.first`);
@@ -124,7 +122,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
     cue({ cue: 'mistPuff' });
   }, [say, cue]);
   useEffect(() => say(), [say]);
-  useEffect(() => stage.onTap((tap) => (tap.on === 'creature' ? poke() : undefined)), [stage, poke]);
+  useEffect(() => onTap((tap) => (tap.on === 'creature' ? poke() : undefined)), [onTap, poke]);
 
   const choose = (id: ElementId): void => {
     if (charm === soft) return;

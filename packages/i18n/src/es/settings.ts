@@ -50,7 +50,7 @@ export const settings = {
   know: {
     title: 'Es bueno saberlo',
     'privacy-for-children': 'Ocho dibujos, ocho frases.',
-    seen: 'Tu adulto puede ver cuánto has caminado y cuánto has jugado.',
+    seen: 'Tu adulto puede ver cuánto y por cuánto tiempo caminaste, a cuántos Brumigos ayudaste y cuántas charlas tuvieron.',
     'community-rules': 'Para leer en familia. Es corto.',
     'before-the-first-walk': 'Una página, tres minutos.',
     'privacy-notice': 'Qué se guarda, dónde y por cuánto tiempo.',

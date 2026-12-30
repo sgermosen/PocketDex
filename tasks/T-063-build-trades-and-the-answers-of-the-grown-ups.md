@@ -83,16 +83,19 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 08:15 UTC (lane "friends", after T-062).
+2026-12-30, 10:05 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete.
 
-**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (25 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
+**Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (28 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
-core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081).
-**Looked at** in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions; also with the longest names there are, and with letters of 1.4 and 2 times the usual size.
-**Played on two real phones** against the server of T-081 (05:57 to 06:32): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has begun and
-the grown-up of a child say no; what has gone to sleep is one quiet line. At 07:20 two questions at once, one yes and one no; at 07:48 somebody who leaves while a Brumigo is chosen. Everything was looked at on the common Android phones of 360 points as well.
+core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081), `levelWith()`.
+**Looked at** in both languages, on a small phone, a phone and a tablet, on phones of 360 points, with the longest names there are, and with letters of 1.3, 1.4 and 2 times the usual size: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions.
+**Played with two and three phones** in the browser, against the real server of T-081, with the newest state (LAST): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has
+begun and the grown-up of a child say no; two questions at once, one yes and one no; somebody leaves while a Brumigo is chosen; a level that gets lower; what has gone to sleep is one quiet line.
+**Tried as other people** (`everybody` with these two screens, 08:38 to 09:12): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
 
-**Next step:** play `e2e/trades.spec.ts` once more as a whole, delete `e2e/zz-friends-*.ts`. Then somebody else plays it and says "done". When T-081 is done, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
+**Missing:** no child has played it yet, and `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate), `core` (`friends`) and `i18n` were.
+
+**Next step:** somebody else plays it, attacks it and says "done". When T-081 is done as well, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
 
 **Decisions**
 - The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low

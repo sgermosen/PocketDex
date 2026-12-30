@@ -50,8 +50,9 @@ _Checked by every build_ = a machine has read the finished app (`tools/native-pr
       Before that touch nothing about the child leaves the phone: `e2e/pairing.spec.ts`, "nothing leaves the phone before a real yes".
 - [ ] **3.6 Only a real text counts.** An invented `consentVersion` is refused, and the newest one is the text of today: `apps/server/test/accounts/consent.test.ts`.
 - [ ] **3.7 The second email** comes a day later, and its link takes the consent back without app and password: `apps/server/test/accounts/letters.test.ts`, `e2e/letters.spec.ts`.
-      By hand: add a child in production with an address of your own, wait a day, open the letter on a computer, and answer it once: somebody of us has to get that answer. The button leads straight to our own
-      address. If it leads to the mail provider first, that one counts clicks and sees the secret: switch it off (DEPLOYMENT 3.6).
+      By hand: add a child in production with an address of your own, wait a day, open the letter on a computer, and answer it once: somebody of us has to get that answer and delete the child as in
+      [SAFETY_CONCEPT](SAFETY_CONCEPT.md#a-parent-wants-to-delete). The button of the letter leads straight to our own address. If it leads to the mail provider first, that one counts clicks and sees the secret: switch it off
+      (DEPLOYMENT 3.6).
 - [ ] **3.8 Never confirmed = gone after 14 days,** and confirmed = stays: `apps/server/test/accounts/unconfirmed.test.ts`. In the console the job `unconfirmed` is green.
 
 ## 4. Position

@@ -82,21 +82,18 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
-2026-12-30, 08:15 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
+2026-12-30, 10:05 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
 
 **Works and was looked at** in both languages, on a small phone, a phone and a tablet, on the common Android phones of 360 points, and with letters of 1.3, 1.4 and 2.0: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed
-address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal; the longest invented names. Unit tests are green (`features/friends`).
-**Played with real families:** all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` have passed, in parts, 04:42 to 05:46. Release checklist: 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is
-proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
+address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal; the longest invented names.
+**Played with two families** in the browser, against the real server, with the newest state: all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` (LAST), all four of `e2e/scanner.spec.ts` (08:03, because `ScanWindow.tsx` has changed). `features/friends` is green.
+**Tried as other people** (`everybody` with these two screens, 08:38 to 09:12): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
+**Release checklist:** 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
 **The documents** say that friends and gifts exist: `STORE_FORMS.md`, `SAFETY_CONCEPT.md` section 3, `docs/store/README.md`, `docs/UX_BLUEPRINT.md` section 10; the new shared parts stand in `docs/guides/ADD_A_SCREEN.md`.
-**Repaired after that and seen:** the paper of a parcel is one piece until it tears, the showing hand never lies on *Shake it!* any more, the letter for guests fits on a small phone. T-104 (`everybody`) has found nothing else, also with letters of 2.0 on 320 x 568; its place in `LongList.tsx` was kept.
-**Repaired at 06:50 to 07:15, in the middle of being played again:** the box on the first page of giving lay over the X (a phone: half of it, a tablet: all of it), a touch goes through it now, and `e2e/gifts.spec.ts` asks for it; the line of the word had no height in a browser, so everything jumped with the first
-touch; all twelve pictures are seen at once on a phone of 360 x 640; the own card was wider than such a phone.
 
-**Repaired at 07:45 to 08:10:** nobody takes the place of somebody who has gone without a word, questions keep their order (both under *Decisions*), and the number of a treat sits on the edge like in the bag: with large letters it covered the strawberry.
-**Played again with the newest state:** all six tests of `e2e/friends.spec.ts` (08:08 and 08:12), "friends of other families" of `e2e/gifts.spec.ts` (07:48), all four of `e2e/scanner.spec.ts` (08:03, because `ScanWindow.tsx` has changed).
+**Missing:** no child has played it yet (first box above), and `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate) and `i18n` were.
 
-**Next step:** play the other tests of `e2e/gifts.spec.ts` once more, delete `e2e/zz-friends-*.ts`. Then somebody else plays it and says "done".
+**Next step:** somebody else plays it, attacks it and says "done".
 
 **Decisions** (each with its reason):
 - Who is asking stands **above** the own card, not below it: it is the only thing on the page that needs an answer, and on a small phone it would lie below the edge.

@@ -118,7 +118,8 @@ describe('before the last grown-up says yes', () => {
     const met = Object.values(walk.state.creatures).filter(({ uid }) => !state.creatures[uid]);
     expect(met.length).toBeGreaterThan(3);
 
-    // at home the grown-ups say yes
+    // at home the grown-ups say yes, in the middle of the walk
+    world.clock.advance(Math.round((walk.now - world.clock.now()) / 2));
     await sign(world, kid);
     await sign(world, two.kid);
     expect(await creaturesOf(kid)).not.toHaveProperty([give]);

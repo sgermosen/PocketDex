@@ -408,7 +408,9 @@ test('the phone of a child in a family says who can see its walks, and asks befo
   await pair(kid, await addKid(mum));
   await openSettings(kid);
   const row = at(kid, 'read-privacy-for-children');
-  await expect(row).toContainText('Your grown-up can see how far you walked and how long you played.');
+  await expect(row).toContainText(
+    'Your grown-up can see how far and how long you walked, how many Brumigos you helped and how often you talked together.',
+  );
 
   await kid.do((g) => g.grownUp('ask'));
   await touch(kid, 'to-credits');

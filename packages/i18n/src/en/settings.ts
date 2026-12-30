@@ -56,8 +56,8 @@ export const settings = {
   know: {
     title: 'Good to know',
     'privacy-for-children': 'Eight pictures, eight sentences.',
-    /** On the phone of a child. Word for word a sentence of docs/legal/en/privacy-for-children.md. */
-    seen: 'Your grown-up can see how far you walked and how long you played.',
+    /** On the phone of a child. Word for word the fifth sentence of docs/legal/en/privacy-for-children.md, and the same four things as family.seen. */
+    seen: 'Your grown-up can see how far and how long you walked, how many Brumigos you helped and how often you talked together.',
     'community-rules': 'Read it together. It is short.',
     'before-the-first-walk': 'One page, three minutes.',
     'privacy-notice': 'What is kept where, and for how long.',

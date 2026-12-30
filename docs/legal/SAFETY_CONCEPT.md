@@ -175,6 +175,16 @@ when it catches a family on the way, and when somebody wants to open the camera.
 6. Do not investigate people yourself. Suspicion of a crime against a child belongs to the police.
 7. Write to the family: what happened, what we did, what they can do, who to call. Plain words, no excuses.
 
+### A parent wants to delete
+
+| They write | You do |
+|---|---|
+| An answer to our letter _You said yes for ..._ | The answer still holds our letter. Open its link, choose _Take back my yes and delete_, then _Delete the profile_. Nobody knows this link who has not got the letter |
+| The same without the link, or after its 30 days | On the server: `game second-letter ADDRESS` ([how](../../infra/README.md)), with the address of the account. Within ten minutes our letter comes once more, one for each child, and the parent decides there |
+| "Delete my account" | Open `/link/leave` on our website and type the address of the account. The parent gets a link and decides there |
+
+**Never delete because of the sender alone.** Anybody can write any address above a letter, so each of these ways leads through the mailbox of the account. Then answer in one sentence what happens now, within the 3 working days of class S4.
+
 ### Clocks that start when we know
 
 | What | To whom | How long | Source |

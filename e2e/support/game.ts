@@ -155,7 +155,7 @@ export class Game {
    * anybody for a blink (`FirstMoments`): a tap waits for that by itself, these fingers have to be told.
    */
   async hold(names: Array<string | RegExp>, until: number | (() => Promise<unknown>)): Promise<void> {
-    await expect(this.page.getByTestId('first-moments')).toHaveCount(0);
+    await expect(this.page.getByTestId('first-moments').filter({ visible: true })).toHaveCount(0);
     const touchPoints: Array<{ x: number; y: number; id: number }> = [];
     for (const [id, name] of names.entries()) {
       const box = await this.control(name).first().boundingBox();
@@ -224,7 +224,9 @@ export class Game {
   /** Models are loaded, letters are there, panels have finished their way, and a touch counts: also one that does not wait like tap(). */
   async settled(ms = 700): Promise<void> {
     await this.do((g) => g.stage(20_000));
-    await expect(this.page.getByTestId('first-moments'), 'a touch should count').toHaveCount(0);
+    // a page that has gone to sleep below another one keeps its shield until it wakes up again
+    const shields = this.page.getByTestId('first-moments').filter({ visible: true });
+    await expect(shields, 'a touch should count').toHaveCount(0);
     await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
     await this.page.waitForTimeout(ms);
   }

@@ -72,6 +72,8 @@ export const ROW = {
   lit: 0.74,
   /** The right one blinks after this time. */
   help: 3,
+  /** Wrong lanterns flash so often in one second at most, all together. The right one blinks once, and nobody may ever see more than three. */
+  flashes: 2,
   /** Big buttons: a longer row visits some lanterns twice. */
   mostLanterns: 4,
   /** A swipe for copycat. */

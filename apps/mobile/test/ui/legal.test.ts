@@ -1,3 +1,4 @@
+import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { LegalBlock, LegalId, LegalWords } from '../../src/contracts/legal.ts';
 import { LEGAL } from '../../src/generated/legal.ts';
@@ -87,6 +88,21 @@ describe('all legal texts', () => {
           }
         }
     });
+  });
+});
+
+describe('what a grown-up can see in the report', () => {
+  it.each([
+    { language: 'en', everybody: 'Your grown-ups can', one: 'Your grown-up can' },
+    { language: 'es', everybody: 'Tus adultos pueden', one: 'Tu adulto puede' },
+  ] as const)('is told a child three times with the same words, in $language', ({ language, everybody, one }) => {
+    const t = createTranslator(language);
+    const pictures = LEGAL[language]['privacy-for-children'].blocks.find((block) => block.kind === 'table')!;
+    const said = pictures.rows.map((row) => plain(row[1]!).replace(/^["«]|[.»"]+$/g, ''));
+    const inTheSettings = t('settings.know.seen');
+    expect(said[4]).toBe(inTheSettings.slice(0, -1));
+    // the table of the family adds that nobody sees where
+    expect(t('family.seen').replace(everybody, one).startsWith(`${inTheSettings} `)).toBe(true);
   });
 });
 

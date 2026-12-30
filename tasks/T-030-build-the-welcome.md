@@ -103,6 +103,9 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
+**Seen from outside** (2026-12-29-a, T-033, 10:10 UTC): `usePainted()` hears the cues of the stage by itself now, so the first friend answers the touches of its game also without the 3D picture. Nothing has to change here. `cue` in
+`FirstMeeting.tsx:70` can simply be `stage.cue`, and then `usePainted` need not give `play` away any more.
+
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
