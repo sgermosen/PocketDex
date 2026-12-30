@@ -158,12 +158,19 @@ export class Accounts {
     );
     if (!allowed) return;
     await base.db.tx(async (t) => {
-      const [row] = await t.query<{ player_id: string }>('SELECT player_id FROM accounts WHERE email_hash = $1', [
-        hash,
-      ]);
+      const row = await this.byAddress(t, hash);
       if (row)
         await outbox.add(t, knownAddressMail({ to: email, locale: (await this.account(t, row.player_id)).locale }, {}));
     });
+  }
+
+  /** The account with this address. It stays until the end of the transaction: farewell.ts waits so long. */
+  private async byAddress(t: Tx, hash: string): Promise<{ player_id: string } | undefined> {
+    const [row] = await t.query<{ player_id: string }>(
+      'SELECT player_id FROM accounts WHERE email_hash = $1 FOR KEY SHARE',
+      [hash],
+    );
+    return row;
   }
 
   /** Only "grown-up or not" is used; the year is never stored or logged. */
@@ -321,9 +328,7 @@ export class Accounts {
     await attempts.take(`mail:reset:${hash}`, LIMITS.mail);
     background.run(() =>
       base.db.tx(async (t) => {
-        const [row] = await t.query<{ player_id: string }>('SELECT player_id FROM accounts WHERE email_hash = $1', [
-          hash,
-        ]);
+        const row = await this.byAddress(t, hash);
         if (!row) return;
         const { email, locale } = await this.account(t, row.player_id);
         const link = await this.newLink(t, 'reset', row.player_id, RESET_MINUTES * MINUTE);

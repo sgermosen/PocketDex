@@ -143,7 +143,8 @@
     "eye": {
       "kind": "stern", "size": 0.225, "ink": "k", "glow": "#8fb7cf", "shape": { "look": [0.45, -0.3], "brow": false }
     },
-    "mouth": "frown", "mouthY": -0.265, "mouthSize": 0.17, "happy": "smirk", "calm": "flat", "blush": false
+    "mouth": "frown", "mouthY": -0.265, "mouthSize": 0.17, "happy": "smirk", "calm": "flat", "blush": false,
+    "skin": "#ccd1d9"
   },
   "pose": { "head": [0, 8, 0] }
 }

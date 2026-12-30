@@ -23,7 +23,8 @@ export async function duringChange(
     written();
     await mayCommit;
   });
-  await isWritten;
+  // a mistake in the change itself ends the test at once instead of never
+  await Promise.race([isWritten, change]);
   const running = work();
   // long enough to arrive at the row
   await new Promise((resolve) => setTimeout(resolve, 300));

@@ -260,6 +260,24 @@ describe('when phone and server disagree', () => {
     expect(phone.agrees).toBe(true);
   });
 
+  it('stops asking while the account is paused, says so once, and goes on afterwards', async () => {
+    const phone = await family();
+    phone.server.before = () => {
+      throw new NetError('suspended', 'paused', 403);
+    };
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(2_000);
+    const before = phone.server.count(sync);
+    await phone.time.pass(60 * 60_000);
+    expect(phone.server.count(sync)).toBe(before);
+    expect(phone.pauses).toBe(1);
+    phone.server.before = () => undefined;
+    phone.game.sendSoon(0);
+    await phone.time.pass(1);
+    expect(phone.server.state.flags.onboarded).toBe(1);
+    expect(phone.agrees).toBe(true);
+  });
+
   it('follows new settings of the game', async () => {
     const phone = await family();
     phone.server.live = { ...DEFAULT_LIVE, version: 4, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } };

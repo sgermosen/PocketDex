@@ -238,6 +238,20 @@ describe('in the very second in which the 14 days are over', () => {
     expect(meanwhile).toBeNull();
   });
 
+  it('nobody writes a link for a new password to somebody who is gone, and nothing breaks', async () => {
+    const parent = await world.parent();
+    await world.settled();
+    world.log.splice(0);
+    const erase = `DELETE FROM families WHERE id = (SELECT family_id FROM players WHERE id = $1)
+                   AND set_config('game.erase', 'on', TRUE) = 'on'`;
+    await duringChange(db, [erase, [parent.id]], async () => {
+      await parent.ok('POST /v1/auth/forgot', { body: { email: parent.email } });
+      await world.settled();
+    });
+    expect(letters(parent)).toHaveLength(1);
+    expect(world.log.filter((line) => line.includes('"level":50'))).toEqual([]);
+  });
+
   it('a new letter either gives 14 new days or is not sent', async () => {
     const parents = await Promise.all(Array.from({ length: 8 }, () => world.parent()));
     await world.settled();

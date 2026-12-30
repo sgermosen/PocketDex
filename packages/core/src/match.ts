@@ -235,7 +235,8 @@ export function playMatch(prev: Match, action: MatchAction): { match: Match; eve
 
 /**
  * Somebody goes home in the middle. The others go on, and the guests are as patient as if they had come without that
- * player. Whoever is out already, or leaves after the end, changes nothing.
+ * player. Whoever is out already, or leaves after the end, changes nothing: the very same match comes back, and nobody
+ * has to be told.
  */
 export function leaveLane(prev: Match, laneIndex: number): { match: Match; events: MatchEvent[] } {
   const leaving = prev.lanes[laneIndex];

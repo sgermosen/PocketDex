@@ -14,6 +14,8 @@ export interface GameDeps {
   session(): { playerId: string; role: MemberRole } | null;
   /** The grown-up on this phone has confirmed the address of the account. */
   confirmed(): boolean;
+  /** The server takes nothing any more, because the support team has paused this account. */
+  paused?(): void;
   timers?: Timers;
   /** Automated tests may use system commands and forget about quiet hours, as long as nobody is signed in. */
   testing?(): { sandbox: boolean } | null;

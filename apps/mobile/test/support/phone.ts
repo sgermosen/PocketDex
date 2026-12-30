@@ -15,6 +15,8 @@ export class Phone {
   /** The address of the account is confirmed. */
   confirmed = false;
   testing: { sandbox: boolean } | null = null;
+  /** How often the server has said that this account is paused. */
+  pauses = 0;
   /** The clock of this phone is wrong by so many milliseconds, until the server answers. */
   ahead = 0;
   game: Game;
@@ -47,6 +49,9 @@ export class Phone {
       id: () => `${this.name}-command-${++this.ids}`,
       session: () => this.session,
       confirmed: () => this.confirmed,
+      paused: () => {
+        this.pauses++;
+      },
       timers: this.time,
       testing: () => this.testing,
     });

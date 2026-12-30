@@ -59,6 +59,14 @@ describe('a forbidden word', () => {
       expect(forbiddenWord(text, 'en')?.why, text).toBe('pressure');
     expect(forbiddenWord('Your friends miss\nyou', 'en')).toEqual({ word: 'miss you', why: 'guilt' });
     expect(forbiddenWord('ÚLTIMA OPORTUNIDAD', 'es')?.why).toBe('pressure');
+    // some keyboards and programs write an accent as a sign of its own
+    expect(forbiddenWord('Tu última oportunidad'.normalize('NFD'), 'es')?.why).toBe('pressure');
+  });
+
+  it('is looked for just as fast in a strange text, because the server reads what the console sends', () => {
+    // a list that looks for "any number of spaces" needs a minute for the first one, and any test may take five seconds
+    expect(forbiddenWord(`Good${' '.repeat(1_000)}morning`, 'en')).toBeNull();
+    expect(forbiddenWord('1'.repeat(100_000), 'es')).toBeNull();
   });
 
   it('is a whole word, also next to letters with accents', () => {

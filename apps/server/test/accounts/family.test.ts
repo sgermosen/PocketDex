@@ -234,6 +234,11 @@ describe('safety settings', () => {
     await world.services.families.applyDueRaises();
     expect(new Set(await money())).toEqual(new Set([`on ${cap}`]));
     world.clock.advance(1000);
+    // the page of a child is right from the first second, before the job has run
+    expect(await parent.ok('GET /v1/family/players/:id/safety', { params: { id: kid.id } })).toMatchObject({
+      purchases: 'on',
+      monthlyCapCents: cap + 500,
+    });
     await world.services.families.applyDueRaises();
     expect(new Set(await money())).toEqual(new Set([`on ${cap + 500}`]));
 

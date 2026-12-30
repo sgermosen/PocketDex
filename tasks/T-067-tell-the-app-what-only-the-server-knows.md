@@ -65,7 +65,7 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 
 ## Done when
 - [x] The new tests are green, and the old ones were not changed to get there.
-- [ ] In the app a paused family is told so within one refresh.
+- [x] In the app a paused family is told so within one refresh. (The store knows it; T-060, T-070 and T-072 show it.)
 - [ ] `npm run check` is green.
 
 ## Where it stands
@@ -76,15 +76,13 @@ know it.
 child; the export works during a pause, and a login on a new phone says why nothing else does. With a limit of 10 the second offer is refused with `monthlyCap` while the store decides, and delivered after a closed sheet. The fourth place of a day is
 refused, the globe stays where it was. The address is nowhere in what the browser has written down.
 
-**Missing, so the task is still taken:**
-1. **A decision about `emailVerified`.** It still says only whether the link was opened. Step 2 wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the registration on a lenient server
-   (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the same, so only developers notice
-   it. For the step: `emailVerified: !account || (await families.isVerified(db, session.playerId))` in `routes/family.ts` and `emailVerified: true` in that test. Tried in a copy: the 313 tests of `accounts/`, `shop/`, `http/`, `friends/`, `play/`
-   and the jobs are green with these two lines. The sentence about `npm run dev` in T-064 is wrong from then on. Against the step: that very sentence, somebody who builds the pages sees the state "not confirmed" without a strict server.
-2. **The second box.** The app knows about a pause, but no page says it yet: `useSession().problem` is shown by T-060, T-070 and T-072, and all three are open.
-3. **`npm run check`** was not run as a whole.
+**Decided by the page 2026-12-29-a (30 December, 01:50 UTC):**
+- `emailVerified` stays what it says: the link in the letter was opened. The part of step 2 that wanted `families.isVerified` is dropped. On a public server both answers are the same; on the server of `npm run dev` whoever builds the pages sees the
+  state "not confirmed" without a second server, the old test and the sentence in T-064 stay right.
+- The second box is about the app knowing it. Which page says it is written in T-060, T-070 and T-072, each of them names `useSession().problem`.
 
-**Next step:** decide about 1, run `npm run check`.
+**Added afterwards:** a pause that begins while the app is open. The game store tells the session when the server answers `suspended` (`GameDeps.paused`), so `problem` is there at once and not only after the next start; the live line stays closed while the
+session has expired or the account is paused (`start.ts`). `GET /v1/family/players/:id/safety` shows a raised limit from its first second, as `/v1/me` does. `duringChange` in the tests no longer waits for ever when its own statement is wrong.
 
 **Decisions** (each with its reason):
 - `families.info(db, familyId, reader = 'kid')`: who asks decides whether `MemberInfo.suspended` is filled. The default is the careful one, so that a forgotten argument never tells a child about somebody else.

@@ -148,7 +148,7 @@
       ]
     },
     {
-      "id": "frog", "joint": true, "at": [0.565, 0.17, -0.03], "rot": [0, 0, 0], "bone": "body",
+      "id": "frog", "joint": true, "at": [0.57, 0.17, -0.05], "scale": 1.28, "rot": [0, 0, 0], "bone": "body",
       "move": ["hopper", 0.45],
       "parts": [
         {

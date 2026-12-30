@@ -4,6 +4,7 @@ import { homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage } from './support/journey.ts';
+import { listen } from './support/voice.ts';
 
 /** Touches the picture, far away from every button. A bubble that is still being written is finished first. */
 async function touchTheStory(game: Game): Promise<void> {
@@ -175,14 +176,7 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
 });
 
 test('read to me: each line is spoken when it is its turn, and only once', async ({ game }) => {
-  // null = silence
-  await game.page.addInitScript(() => {
-    const spoken: Array<string | null> = [];
-    Object.assign(globalThis, { spoken });
-    speechSynthesis.speak = ({ text }) => void spoken.push(text);
-    speechSynthesis.cancel = () => void spoken.push(null);
-  });
-  const spoken = () => game.page.evaluate(() => (globalThis as unknown as { spoken: Array<string | null> }).spoken);
+  const spoken = await listen(game);
   const times = async (words: RegExp) => (await spoken()).filter((line) => line && words.test(line)).length;
 
   await game.open({ age: 'little' });

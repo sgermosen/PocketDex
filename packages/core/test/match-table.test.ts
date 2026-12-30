@@ -241,13 +241,19 @@ describe('a family at one table', () => {
   });
 
   it('does not care who leaves an empty chair, or a table that has already won', () => {
+    const nothingHappens = (match: Match, lane: number): void => {
+      const before = JSON.stringify(match);
+      const step = leaveLane(match, lane);
+      expect(step.events).toEqual([]);
+      // not only an equal one: the server compares, and tells everybody about a match that is another one
+      expect(step.match).toBe(match);
+      expect(JSON.stringify(match)).toBe(before);
+    };
     const running = leaveLane(createMatch(familySetup(table(3), def!, 1), toy), 1).match;
-    for (const lane of [1, 3, -1, 0.5, Number.NaN]) {
-      expect(leaveLane(running, lane)).toEqual({ match: running, events: [] });
-    }
+    for (const lane of [1, 3, -1, 0.5, Number.NaN]) nothingHappens(running, lane);
     const { match: won } = playOut(familySetup(table(2), def!, 1), 0.9);
     expect(won.status).toBe('won');
-    expect(leaveLane(won, 0)).toEqual({ match: won, events: [] });
+    nothingHappens(won, 0);
   });
 
   it('is not harder for the others than without the one who left', () => {
