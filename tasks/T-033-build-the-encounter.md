@@ -88,7 +88,7 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `npm run check` is green
 
 ## Seen from outside
-- **The door into the real room is in** (T-098, 07:20 UTC): `Meeting.tsx` has `camera = useRealRoom(...)`, `TopRow` the button in the empty corner, and `useLater` answers `{ asking, away }`: "back" closes the camera first, `away()` is for buttons that mean the whole screen. Beats wait while questions are open and until
+- **The door into the real room is in** (T-098, 07:20 UTC): `Meeting.tsx` has `camera = useRealRoom(...)`, `TopRow` the button in the empty corner (inside it closes the camera), and `useLater` answers `{ asking, away }`: "back" closes the camera first, `away()` is for buttons that mean the whole screen. Beats wait while questions are open and until
   there is a floor. Tests: `e2e/room.spec.ts`
 - `features/encounter/FriendCard.tsx:65`: the effect gives back `hush`, which stops whoever is speaking, also the next screen that has begun already. Keep the stop function that `say()` returns and call that one, as `features/quests/Heard.tsx` does (reviewer of the board, 03:44 UTC). **Repaired (04:00 UTC)**, with the test "whoever only listens hears the
   page and the answer, and the voice leaves together with the card"
