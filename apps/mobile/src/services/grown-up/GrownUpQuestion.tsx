@@ -33,8 +33,13 @@ const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
 /** Below this height, or with letters so large that it is worth no more, the picture stands beside the title. */
 const ROOMY = 640;
-/** Below this one the picture goes and the rest moves closer together: the keys stay as high as a thumb needs, and the reason needs more than one line. */
-const CRAMPED = 500;
+/**
+ * The whole question with a reason of three lines needs so much height, and so much more with letters twice as large: only the words grow, the keys do
+ * not. With less the picture goes and the rest moves closer together, because one line of a reason says nothing.
+ */
+const NEEDS = { usual: 560, larger: 240 };
+/** A small phone that also keeps an edge for its clock and its buttons: here the keys are as high as a thumb of a grown-up needs, and no higher. */
+const LOW = 530;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
 export function GrownUpQuestion() {
@@ -57,7 +62,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const insets = useSafeAreaInsets();
   const free = height - insets.top - insets.bottom;
   const tight = free / fontScale < ROOMY;
-  const cramped = free / fontScale < CRAMPED;
+  const cramped = free < NEEDS.usual + NEEDS.larger * (fontScale - 1);
   /** A long title or "diecisiete × veinticuatro" would take a second line from the reason. Now they shrink a little. */
   const line = cramped ? { lines: 1 } : {};
   const around = cramped ? SPACE.small : SPACE.normal;
@@ -83,7 +88,10 @@ function Sheet({ question }: { question: OpenQuestion }) {
     if (!calm) nudge.value = withSequence(move(-9), move(8), move(-6), move(4), move(0));
   }, [question.round, calm, nudge]);
 
+  const again = question.round > 0 && !typed && !resting;
   const sum = question.factors.map((n) => numberWord(n, languageOf(language))).join(' × ');
+  /** An ear hears the numbers and its own answer in one go: a phone reads nothing else that lies in there. */
+  const heard = [sum, typed || (again && t('common.button.tryAgain'))].filter(Boolean).join('. ');
   const press = (key: string): void => setTyped((old) => (old.length < DIGITS ? old + key : old).replace(/^0+/, ''));
   function check(): void {
     if (grownUpGate.answer(Number(typed))) feel.success();
@@ -131,18 +139,18 @@ function Sheet({ question }: { question: OpenQuestion }) {
                 </Words>
               ) : null}
             </ScrollWindow>
-            <View style={[styles.sum, cramped && styles.sumCramped]} accessible accessibilityLabel={sum}>
+            <View style={[styles.sum, cramped && styles.sumCramped]} accessible accessibilityLabel={heard}>
               <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum" {...line}>
                 {sum}
               </Words>
               <View style={[styles.answer, cramped && styles.answerCramped]} accessibilityLiveRegion="polite">
-                {typed || resting || question.round === 0 ? (
-                  <Words kind={cramped ? 'heading' : 'title'} align="center" testID="grown-up-answer">
-                    {typed || ' '}
-                  </Words>
-                ) : (
+                {again ? (
                   <Words align="center" color="soft" testID="grown-up-again">
                     {t('common.button.tryAgain')}
+                  </Words>
+                ) : (
+                  <Words kind={cramped ? 'heading' : 'title'} align="center" testID="grown-up-answer">
+                    {typed || ' '}
                   </Words>
                 )}
               </View>
@@ -205,6 +213,9 @@ interface KeyProps {
 }
 function Key({ label, sign, strong = false, tight, disabled = false, onPress }: KeyProps) {
   const { accent } = useTheme();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const low = height - insets.top - insets.bottom < LOW;
   return (
     <Toy
       label={label}
@@ -214,7 +225,7 @@ function Key({ label, sign, strong = false, tight, disabled = false, onPress }: 
       thick={4}
       feeling="step"
       disabled={disabled}
-      style={[styles.key, tight && styles.keyTight]}
+      style={[styles.key, tight && styles.keyTight, low && styles.keyLow]}
       testID={`grown-up-key-${sign ?? label}`}
     >
       {sign ? <Icon name={sign} size={26} /> : <Words kind="title">{label}</Words>}
@@ -279,4 +290,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: SPACE.small },
   key: { flex: 1, height: 56 },
   keyTight: { height: 52, minHeight: 52 },
+  keyLow: { height: 48, minHeight: 48 },
 });
