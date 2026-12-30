@@ -1,7 +1,8 @@
 /** Reading and changing a LiveConfig. Every function returns a new object; the original is never touched. */
+import { sameData } from '@game/content';
 import type { EventDef, LiveConfig, RawContent } from '@game/core';
 
-export { contentWithDraft, festivalsOf, offersOf } from '@game/content';
+export { contentWithDraft, festivalsOf, offersOf, sameData } from '@game/content';
 
 type ById = { id: string };
 
@@ -15,17 +16,6 @@ export const dropById = <T extends ById>(list: readonly T[], id: string): T[] =>
 /** Adds an id to a list of ids or removes it. */
 export const setMember = (list: readonly string[], id: string, member: boolean): string[] =>
   member ? (list.includes(id) ? [...list] : [...list, id]) : list.filter((x) => x !== id);
-
-/** Same data, whatever the order of the keys. */
-export function sameData(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const x = a as Record<string, unknown>;
-  const y = b as Record<string, unknown>;
-  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
-  return [...keys].every((k) => sameData(x[k], y[k]));
-}
 
 /** Saves a festival. A copy that equals the shipped one is not kept, so that later app versions can improve it. */
 export function putFestival(live: LiveConfig, festival: EventDef, raw: RawContent): LiveConfig {

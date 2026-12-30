@@ -53,7 +53,7 @@ export { translations } from './languages.ts';
 export { goneIds, idsOf } from './released.ts';
 export type { Ids } from './released.ts';
 export type { LiveCheck } from './live-check.ts';
-export { FESTIVAL_GIVES } from './live-gifts.ts';
+export { FESTIVAL_GIVES, sameData } from './live-gifts.ts';
 export {
   ANNOUNCEMENT_LIMITS,
   BONUS_LIMITS,
