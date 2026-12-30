@@ -5,10 +5,12 @@ const LONGEST = 11;
 
 /** The short first word of a new sentence or a word of one letter, and the word behind it. Before the very first word nothing can stand. */
 const SMALL = /(?<=[.:!?…] )[¡¿]?\p{L}{1,3} (?:\p{L} )*\S+|(?<= )(?:\p{L} )+\S+/gu;
+const LAST = /(?<= )\S+ \S+$/u;
+
+const hold = (piece: string): string => (piece.length > LONGEST ? piece : piece.replaceAll(' ', HELD));
 
 /**
- * No line ends with a word of one letter, or with the short first word of a new sentence: "Eso | sí", "Y | donde". A printer pulls it over to the
- * next line, where it belongs.
+ * As a printer does it: no line ends with a word of one letter or with the short first word of a new sentence ("Eso | sí", "Y | donde"), and no
+ * short word stands alone in the last line.
  */
-export const tied = (text: string): string =>
-  text.replace(SMALL, (piece) => (piece.length > LONGEST ? piece : piece.replaceAll(' ', HELD)));
+export const tied = (text: string): string => text.replace(SMALL, hold).replace(LAST, hold);

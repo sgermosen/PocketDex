@@ -88,6 +88,9 @@ export function placeAt(origin: LatLng, metres: Vec2): LatLng {
   };
 }
 
+/** A phone can be further north than every map. Then the last place on it is the nearest one for a globe. */
+export const onTheMap = (place: LatLng): LatLng => placeAt(place, { x: 0, y: 0 });
+
 const AWAY: Record<Direction, Vec2> = {
   north: { x: 0, y: 1 },
   east: { x: 1, y: 0 },

@@ -315,6 +315,20 @@ test('a phone that does not know where it is asks for the town, and one that can
   await game.do((g) => g.nav.back());
   await expect(at(game, 'place-first')).toBeVisible();
 
+  // one that is further north than every map gets a globe that the game can make: at the edge
+  await game.do((g) => {
+    g.services.location.once = () => Promise.resolve({ lat: 89.9, lng: 20 });
+  });
+  await at(game, 'place-here').click();
+  await at(game, 'place-it').click();
+  await expect(at(game, 'place-go')).toBeVisible();
+  expect((await game.do((g) => g.stores.device.getState().globe))?.center).toEqual({ lat: 85, lng: 20 });
+  await game.do(async (g) => {
+    await g.stores.device.getState().removeGlobe();
+    g.nav.back();
+  });
+  await enter(game);
+
   // a phone that cannot even ask
   await game.do((g) => {
     g.permit('location', 'unasked');

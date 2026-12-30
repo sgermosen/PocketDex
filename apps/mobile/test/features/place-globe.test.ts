@@ -1,5 +1,6 @@
 import type { AtlasPack, LatLng } from '@game/core';
 import { atlasPacks, BALANCE, project } from '@game/core';
+import { decodeShare, encodeShare } from '@game/globe';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
@@ -16,6 +17,7 @@ import {
   MOST_SQUARES,
   minutesToEdge,
   moved,
+  onTheMap,
   ownEdge,
   placeAt,
   radiusAt,
@@ -134,6 +136,14 @@ describe('moving the map', () => {
     const back = step(further, 'west', maxGlobeM);
     expect(back.lng).toBeCloseTo(taveuni.lng);
     expect(placeAt({ lat: 84.99, lng: 0 }, { x: 0, y: 5_000 }).lat).toBe(85);
+  });
+
+  it('opens on the last place that a map has for a phone at the pole, and exactly where every other phone is', () => {
+    const north = onTheMap({ lat: 89.95, lng: 20 });
+    expect(north).toEqual({ lat: 85, lng: 20 });
+    // a globe out there would be refused by the world of the game, long after the page has said that it stands
+    expect(decodeShare(encodeShare({ center: north, radiusM: 800, salt: 'AAAAAAAAAAAAAAAAAAAAAA' }))).not.toBeNull();
+    expect(onTheMap(MUNICH)).toEqual(MUNICH);
   });
 });
 

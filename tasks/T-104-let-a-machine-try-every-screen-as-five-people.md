@@ -118,3 +118,8 @@ usual letters, when the button is wide. The repair is one word, because with two
 `e2e/phone-layout.spec.ts` finds it in *settings*, `apps/mobile/test/ui/rows-that-wrap.test.ts` in the code. Both have it in a list `WAITS`: whoever repairs it deletes those two lines. Your wish for a long word with the largest letters is line H7 of the sheet in `apps/mobile/README.md` now.
 
 **Seen from outside** (the builder of T-183, 08:04 UTC): in the bag, with letters 2 on 320 points, English, *"For the lantern"* runs over the edge of its pocket (`features/bag/`, probably `Pockets.tsx`). `complaints()` does not notice it. Picture: `.shots/shell/a-long-note-large-letters.en.png`.
+
+**Seen from outside** (2026-12-29-a, second pair of eyes for T-073, 08:55 UTC), two things:
+- `ui/game/Speaker.tsx` speaks also when its page lies below a sheet. With *Read to me* on, somebody chooses *Español* in the settings, and the globe below talks into them: *"Shhh, aquí adentro todo el mundo duerme …"* (measured in the browser). In the effect of `Speaker`, `useRoom().inFront?.()` knows it at
+  that moment. Until then `settings/LanguageGroup.tsx` speaks one picture later, so that its own word is the last one.
+- *"a phone that is folded while they play"* cannot see a list without `useSamePlace`: Chromium holds the place by itself (scroll anchoring), and a phone does not. The settings had none and passed. `style.overflowAnchor = 'none'` on the list before the fold makes the browser like a phone, as in `e2e/settings.spec.ts`.

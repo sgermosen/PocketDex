@@ -25,7 +25,7 @@ _Checked by every build_ = a machine has read the finished app (`tools/native-pr
 - [ ] **1.6 The build with `LOCATION=off`** asks for no location: _checked by every build_ of _Native apps_, for Android. And the game is complete: that needs a person with a phone (line M5 of [the sheet](../../apps/mobile/README.md#the-sheet)).
 - [ ] **1.7 The server has every model.** `node infra/smoke.mjs https://ADDRESS --packs KEY` names all packs and finds our signature under the list. `KEY` is the public key of this build, `ASSET_PUBLIC_KEY`.
       Then a new phone without the game's memory: at the first meeting stands a Brumigo, not the soft stand-in for one that never came.
-- [ ] **1.8 The ids of this version are written down.** Before the release somebody has run `npm run content:check -- --freeze` and committed `packages/content/src/released-ids.json`. _Checked by every release:_ without it nothing is sent. From then on no id may change or go, because the saves of families
+- [ ] **1.8 The ids of this version are written down.** Before the release somebody has run `npm run content:check -- --freeze` and committed `packages/content/released-ids.json`. _Checked by every release:_ without it nothing is sent. From then on no id may change or go, because the saves of families
       name their creatures and things by it. Names may still change.
 
 ## 2. First start as a guest

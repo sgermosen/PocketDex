@@ -143,9 +143,12 @@ test('a finger on a line tells what it does, and "Read to me" says every change'
   expect(await said()).toBe('Big buttons: On');
   await touch(game, 'roll-name');
   expect(await said()).toBe((await profileOf(game)).nickname);
+  // the globe below has new words as well, and its Wick keeps them to himself
   await touch(game, 'language-es');
+  await game.settled(300);
   expect(await said()).toBe('Español');
   await touch(game, 'language-auto');
+  await game.settled(300);
   expect(await said(), 'in the words that this phone speaks from now on').toBe('Like the phone');
   await touch(game, 'switch-readAloud');
   await expect.poll(said, { message: 'and it is quiet again' }).toBeNull();
@@ -238,6 +241,10 @@ test('another language changes every word, and the finger stays where it was', a
 test('a phone that is folded at the end of the list is at its end afterwards', async ({ game }) => {
   await game.open({ age: 'kid', size: 'closed' });
   await openSettings(game);
+  // a browser holds the place by itself, a phone does not
+  await at(game, 'settings-list').evaluate((list) => {
+    list.style.overflowAnchor = 'none';
+  });
   const end = at(game, 'version');
   await end.scrollIntoViewIfNeeded();
   await game.settled(300);

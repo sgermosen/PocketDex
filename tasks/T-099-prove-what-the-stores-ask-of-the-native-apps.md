@@ -87,7 +87,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 
 ## Done when
 - [x] The tests refuse a camera that is required, a library with 4 KB pages, a missing Spanish text, a tenth kind of data and a bundle with `__game`
-- [ ] A run with `[native]` is green with all new steps, its number stands in your journal page
+- [x] A run with `[native]` is green with all new steps, its number stands in your journal page
 - [x] `apps/mobile/README.md` has the sheet, and T-005 points to it
 - [ ] `npm run check` is green
 
@@ -96,9 +96,9 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
-**30 December, 08:28 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
-**Under way:** the iPhone half of the fourth native run, **52707348363** (commit 51c5d6a), the first one with everything in it. Android is green in it: a grown-up is asked after 25 and 13 seconds, and both times the whole card is there (08:27 UTC, log and pictures were read).
-**Next step:** read the iPhone (`gh api repos/sgermosen/PocketDex/actions/jobs/163123169721/logs`): green, asked twice, and the card is whole there, too. Then its number goes into the journal (`2026-12-29-a.md`, *Decided, and why*), box 2 gets its tick, and `npm run check` follows.
+**30 December, 08:50 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
+**Proven:** the fourth native run, **52707348363** (commit 51c5d6a), is green in all four jobs with everything in it (08:47 UTC). Logs and pictures of both systems were read.
+**Next step:** `npm run check` green in one go (box 4). At 08:41 UTC only one file stopped it, `e2e/store/shoot.ts` of T-113, and its holder knows. After that somebody else attacks this task.
 **The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). **Not proven yet: the one for the App Store,** GitHub had no Mac for that job (cancelled at 08:23 UTC). It is the same command as in the native run, only with the archive for real phones and its file of entitlements. What to do on such a day stands in DEPLOYMENT, 4, way A.
 **Nobody has seen yet:** the lines of the sheet in `apps/mobile/README.md`. They need a hand with a phone.
 
@@ -108,6 +108,7 @@ if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and
 | 52682720824, 05:26 UTC | Green. Both real apps are read without a false alarm: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine kinds of data and the three known ones of the AR library, seven questions in both languages; three merged manifests without the position. **Its step 4 had proven nothing:** the system took the link, and in the picture nobody had been asked |
 | 52688954238, 06:29 UTC | **Green in all four jobs with every step.** Now the scripts wait for the question and are red without it: asked after 24 and 56 seconds on Android, 88 and 15 on the iPhone (first the open game, then the invitation that starts it). Its pictures showed a card as tall as the phone, without title and reason: the fault below |
 | 52695952648, 07:05 UTC | Android green (22 and 23 seconds, the card is whole). **No answer for the iPhone:** GitHub had no Mac ("not acquired by Runner"), so it counts as red |
+| **52707348363**, 07:57 UTC | **Green in all four jobs, with the new toy.** A grown-up is asked after 25 and 13 seconds on Android, 127 and 41 on the iPhone (the script waits for up to 600). The whole card is there each time: title, reason, sum, keys, *Cancel* |
 
 **A phone does not lay out like the browser in which we build** ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). Two habits of React Native, both found here and both held by a test now:
 1. *A box without a height of its own takes all the room as soon as something in it may grow.* The face of every toy does. So a `Button` that hugs its word took the whole page in *settings, stage, species, quests, match, placeGlobe, coop* and *glowUp*, in every question and in *Where the globe stands*, on the very first day. Since 07:12 UTC the box of a toy keeps to the rules of the

@@ -17,6 +17,7 @@ import { First } from './First.tsx';
 import { Here } from './Here.tsx';
 import type { MapPageProps } from './MapPage.tsx';
 import { MapPage } from './MapPage.tsx';
+import { onTheMap } from './placing.ts';
 import type { Place } from './put.ts';
 import { put } from './put.ts';
 import { createSquares } from './squares.ts';
@@ -78,7 +79,7 @@ export function PlaceGlobeScreen() {
   );
 
   const mapAt = (center: LatLng): NewStop =>
-    onMap({ center, radiusM: useDevice.getState().globe?.radiusM ?? BALANCE.reach.defaultGlobeM });
+    onMap({ center: onTheMap(center), radiusM: useDevice.getState().globe?.radiusM ?? BALANCE.reach.defaultGlobeM });
   const place = async (where: Place): Promise<void> => {
     const old = useDevice.getState().globe;
     try {
