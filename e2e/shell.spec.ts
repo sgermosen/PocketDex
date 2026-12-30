@@ -277,15 +277,18 @@ for (const { letters, tongue, words, who } of [
     const note = page.getByTestId('toast');
     await expect(note).toContainText(words);
     await game.picture(`a-long-note${letters === 1 ? '' : '-large-letters'}`, { languages: [tongue] });
-    // measured in one moment: a note does not wait for a second question
-    const overlap = () =>
-      page.evaluate(() => {
-        const box = (id: string) =>
-          [...document.querySelectorAll(`[data-testid=${id}]`)].at(-1)!.getBoundingClientRect();
-        const [above, below] = [box('toast'), box('back')];
-        return Math.min(above.bottom - below.top, below.right - above.left);
-      });
-    await expect.poll(overlap, { intervals: [50] }).toBeLessThanOrEqual(0);
+    // measured in one moment, as soon as a note lies still: it does not wait for a second question
+    const overlap = await page.evaluate(async () => {
+      const box = (id: string) => [...document.querySelectorAll(`[data-testid=${id}]`)].at(-1)?.getBoundingClientRect();
+      const place = () => JSON.stringify(box('toast') ?? performance.now());
+      for (let before = '', still = 0; still < 10; before = place()) {
+        await new Promise(requestAnimationFrame);
+        still = place() === before ? still + 1 : 0;
+      }
+      const [above, below] = [box('toast')!, box('back')!];
+      return Math.min(above.bottom - below.top, below.right - above.left);
+    });
+    expect(overlap, 'points of the way back under the note').toBeLessThanOrEqual(0);
     // nobody has to wait until the notes have gone
     await back.click({ timeout: 2_000 });
     await expect(note).toBeVisible();

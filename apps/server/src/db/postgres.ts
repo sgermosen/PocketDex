@@ -74,6 +74,8 @@ export function postgresDriver({ url, max = 10, onError = () => {} }: PostgresOp
     async transaction(work) {
       const client = await pool.connect();
       let broken: Error | undefined;
+      // the pool listens to connections that rest. One that breaks in the middle of our work would end the whole process
+      client.on('error', onError);
       try {
         await client.query('BEGIN');
         const result = await work({
@@ -89,6 +91,7 @@ export function postgresDriver({ url, max = 10, onError = () => {} }: PostgresOp
         });
         throw error;
       } finally {
+        client.off('error', onError);
         client.release(broken);
       }
     },

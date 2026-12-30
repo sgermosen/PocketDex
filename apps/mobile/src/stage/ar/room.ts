@@ -7,11 +7,11 @@ import type { ArMode } from '../../contracts/stage.ts';
 import type { Engine } from '../director.ts';
 import { director } from '../director.ts';
 import type { Eye, FoundAnchor, Plane, Spot, SpotWish } from './floor.ts';
-import { planeOf, spotFor } from './floor.ts';
+import { planeOf, spotFor, tableFor } from './floor.ts';
 
 export type RoomState = 'closed' | 'searching' | 'here' | 'lost';
 /** A line of Wick: ar.sign.<hint>, only "stand" is ar.stand. */
-export type RoomHint = 'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap' | 'tapMany';
+export type RoomHint = 'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap' | 'tapMany' | 'table' | 'snow';
 /** left = a finger or the screen, walk = nobody stands still any more, fast = a car or a bicycle, broken = the phone cannot do it now. */
 export type ClosedBy = 'left' | 'walk' | 'fast' | 'broken';
 
@@ -39,6 +39,8 @@ export const WALKED_MS = 20_000;
 export const LOST_MS = 2_000;
 /** The phone finds a floor in many small pieces. The first one is often gone again a moment later. */
 export const SURE_MS = 600;
+/** The floor is found before the table that stands on it. Whoever looks at a table gets the globe on the table. */
+export const SURE_OF_THE_CARPET_MS = 2_500;
 /** One bad moment is no reason to say something, and every line stays long enough to be read aloud. */
 const REASON_MS = 1_200;
 const LINE_MS = 3_500;
@@ -46,11 +48,15 @@ const TAP_LINE_MS = 9_000;
 /** Below this light iPhones see nothing either, but only Android says so. */
 const DARK = 120;
 
-const WISHES: Record<ArMode['mode'], SpotWish> = {
+const WISHES: Record<Exclude<ArMode['mode'], 'tabletop'>, SpotWish> = {
   encounter: { near: 0.8, far: 2.5, wish: 1.2, space: 0.5 },
   photo: { near: 1.2, far: 2.5, wish: 2, space: 0.5 },
-  tabletop: { near: 0.5, far: 2, wish: 0.8, space: 0.4 },
 };
+
+/** What Wick asks for first. */
+const searches = (mode: ArMode | null): RoomHint => (mode?.mode === 'tabletop' ? 'table' : 'search');
+/** Good news. It interrupts whatever he says. */
+const ARRIVED: ReadonlySet<RoomHint | null> = new Set(['tap', 'tapMany', 'snow']);
 
 const CLOSED: RoomView = {
   state: 'closed',
@@ -82,6 +88,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     if (state === 'lost') return 'lost';
     if (state === 'here') {
       if (tapped || since.state >= TAP_LINE_MS) return null;
+      if (mode?.mode === 'tabletop') return 'snow';
       return mode?.mode === 'photo' && mode.creatures.length > 1 ? 'tapMany' : 'tap';
     }
     const reason = REASONS[tracking.reason];
@@ -92,7 +99,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     const dark = trouble === 'dark' || light < DARK;
     if (dark) return 'dark';
     if (since.state >= NOTHING_FOUND_MS) return 'nothing';
-    return trouble ?? 'search';
+    return trouble ?? searches(mode);
   }
   function speak(ms: number): void {
     since.line += ms;
@@ -100,17 +107,23 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     const next = hintNow();
     if (next === hint) return;
     // a phone in small hands changes its mind all the time: only what matters interrupts
-    const urgent = next === null || next === 'stand' || next === 'tap' || next === 'tapMany' || hint === 'stand';
+    const urgent = next === null || next === 'stand' || ARRIVED.has(next) || hint === 'stand';
     if (hint !== null && !urgent && since.line < LINE_MS) return;
     since.line = 0;
     store.setState({ hint: next });
   }
   function look(ms: number): void {
     const { mode } = get();
-    const spot =
-      eye && mode && tracking.state === TRACKING.normal ? spotFor(planes.values(), eye, WISHES[mode.mode]) : null;
+    let [spot, sure]: [Spot | null, number] = [null, SURE_MS];
+    if (eye && mode && tracking.state === TRACKING.normal) {
+      if (mode.mode === 'tabletop') {
+        const table = tableFor(planes.values(), eye);
+        spot = table?.spot ?? null;
+        if (!table?.raised) sure = SURE_OF_THE_CARPET_MS;
+      } else spot = spotFor(planes.values(), eye, WISHES[mode.mode]);
+    }
     since.spot = spot ? since.spot + ms : 0;
-    if (spot && since.spot >= SURE_MS) enter('here', { spot });
+    if (spot && since.spot >= sure) enter('here', { spot });
   }
 
   function close(closedBy: ClosedBy = 'left'): void {
@@ -131,7 +144,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
       // called back before the camera was gone: everything is still in its place
       const { awake, spot } = get();
       if (awake && spot) enter('here', { mode, hint: null, closedBy: null });
-      else enter('searching', { mode, hint: 'search', spot: null, closedBy: null });
+      else enter('searching', { mode, hint: searches(mode), spot: null, closedBy: null });
       switchTo('room');
     },
     /** Less Mist, another pose, one more friend: the picture goes on. */
@@ -175,7 +188,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
       // thirty reports in a second: only what an eye can see goes on
       if (Math.abs(intensity / get().light - 1) > 0.04) store.setState({ light: intensity });
     },
-    /** A finger has touched the floor: nobody has to be told any more. */
+    /** A finger has touched the floor, or the glass: nobody has to be told any more. */
     touched(): void {
       tapped = true;
     },
