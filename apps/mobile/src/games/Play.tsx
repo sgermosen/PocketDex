@@ -177,8 +177,9 @@ function useRoomOfGame() {
     const timer = setTimeout(measure, LONGEST_WAY);
     return () => clearTimeout(timer);
   }, [arrived, measure]);
+  // also when the screen wakes up again: it glides in a second time, and until then the old place is right
   const onLayout = (): void => {
-    if (arrived || size) measure();
+    if (arrived) measure();
   };
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it

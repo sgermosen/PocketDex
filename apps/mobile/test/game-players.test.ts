@@ -73,6 +73,24 @@ describe('a guest', () => {
     expect(phone.store.phase).toBe('new');
   });
 
+  it('is asked again when only the clock has moved on: at seven the globe wakes up', async () => {
+    const phone = new Phone();
+    phone.time.now = Date.parse('2026-10-15T06:40:00Z');
+    await phone.game.open('en');
+    phone.store.startGuest({ ageBand: 'kid' });
+    const { player } = phone;
+    // what a screen has read, and keeps until the store tells that something is new
+    let no = phone.store.wouldRefuse({ type: 'outing.start', together: true });
+    expect(no).toBe('quietHours');
+    phone.game.store.subscribe(({ wouldRefuse }) => {
+      no = wouldRefuse({ type: 'outing.start', together: true });
+    });
+    phone.time.now = Date.parse('2026-10-15T09:00:00Z');
+    phone.game.beat(false);
+    expect(no).toBeNull();
+    expect(phone.player).toBe(player);
+  });
+
   it('lets time pass without writing down every tick', async () => {
     const phone = await guest();
     phone.run({ type: 'outing.end' });

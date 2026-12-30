@@ -74,6 +74,8 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
   };
 
   const top = room.top;
+  /** The dust stays near the heart. One more canvas as large as the screen would be too much for a weak phone. */
+  const dust = at.y - size * (NEAR + 0.15);
   const pan = usePanGesture({
     minDistance: 0,
     onBegin: (event) => {
@@ -91,7 +93,7 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
       const way = Math.hypot(spot.x - last.value.x, spot.y - last.value.y);
       last.value = spot;
       const near = Math.hypot(spot.x - at.x, spot.y - at.y) <= size * NEAR;
-      finger.value = near ? spot : null;
+      finger.value = near ? { x: spot.x, y: spot.y - dust } : null;
       if (!near) return;
       const reach = size / 2;
       lean.value = withSpring(
@@ -129,7 +131,7 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
           sound();
         }}
       />
-      <TrailDust at={finger} colour="#ffb45c" />
+      <TrailDust at={finger} colour="#ffb45c" style={{ top: dust }} />
       <Coach
         round={round}
         room={room}

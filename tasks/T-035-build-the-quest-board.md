@@ -90,7 +90,8 @@ Decisions, each with its reason:
 - **On phones lower than 640 points the quiet line below the title is left out:** in its place the second quest looks in from below. Otherwise the board looked as if there was only one.
 - **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
   Never by itself while somebody reads. A card that is higher than the room for it shows its beginning: what it is counts more than what it brings. It uses `useEdges` and `SoftEdges` of the kit, like every page.
-- **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.
+- **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 375, where presents and arrow do not fit side by side. (It was 360, and on the many phones that are exactly 360 points wide
+  every second card had its presents in two rows.)
 - **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), its presents ("60 buttons and Wind Chime": nobody knows them by the picture alone), a collected one and the button card. It gives way a
   little under the finger. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the same without a touch. Wick says the good end, so that this can be heard as well.
 - **A second touch within 0.4 s belongs to the first.** A small or trembling finger touches twice, and *Collect* stands in the same place for the next quest: without this one trembling touch would take two presents, or change two cards.

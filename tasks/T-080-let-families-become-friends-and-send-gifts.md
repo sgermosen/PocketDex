@@ -101,7 +101,8 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 **Works:** all ten steps. On 30 December the 137 tests of `friends/ leaving jobs http` were green in memory and on a real PostgreSQL, there with `ROUNDS=300` for `friends/storm`: 3,000 requests at random, ten at the same moment, and no two waited for each other.
 **What the tests hold:** in a copy, 73 guards were taken away one at a time (in `friends.ts`, `friends-table.ts`, `approvals.ts`, `gifts.ts`, the routes and the cleaning). Five did not turn a test red at first, so the tests are sharper now. Without any effect is only `access: 'proof'` for gifts, because the frame demands the proof for all `PROOF_ROUTES` anyway. Not tried this way: the order of the locks, which `friends/storm` watches on a real PostgreSQL.
 **Missing:** somebody else who attacks it (box 3), and `npm run check` in one go (box 5). At a load of 30 on 4 processors types and lint were green and 4,309 of 4,311 tests; two of others reached their limit of 5 seconds (`packages/core/test/match-table.test.ts`, `apps/admin/test/check.test.ts`). Alone both are green, and so are `looks:check`, `content:check` and `tasks -- check`.
-**Next step:** the attack. Start with `friends.ts` (`hold`, `say`, `remove`) and `approvals.ts` (`answer`), then turn `friends/storm.test.ts` up.
+**Next step:** the attack goes on since 30 December, 02:45 (page 2026-12-29-a). Everything is read; the locks are in the right order. In work: own attacks in `test/friends/attacks.test.ts`. Suspected so far: the *order* of the list (`around` sorts by `created_at`) shows that the
+other one had asked before, although that is hidden; a grown-up who is deleted while he says no (`approvals.ts`, `answer`).
 
 **Decisions** (each with its reason):
 - `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.

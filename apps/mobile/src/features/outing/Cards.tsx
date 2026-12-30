@@ -36,7 +36,7 @@ function RecapCard({ icon, title, children }: { icon?: IconName; title?: string;
   const { height } = useWindowDimensions();
   const { above, below, scrolls } = useEdges();
   return (
-    <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]}>
+    <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]} testID="campfire-card">
       <View style={styles.window}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...scrolls}>
           {icon && title ? (

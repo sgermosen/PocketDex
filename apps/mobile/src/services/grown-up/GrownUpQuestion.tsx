@@ -133,7 +133,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   )}
                 </View>
               </View>
-              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
+              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting || early ? 'none' : 'auto'}>
                 {ROWS.map((row) => (
                   <View key={row} style={styles.row}>
                     {[...row].map((key) => (
