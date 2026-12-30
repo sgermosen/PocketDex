@@ -52,11 +52,13 @@ parent gate ─► POST /v1/shop/orders ─► caps, role, purchases on? ─► 
             ─► POST /v1/shop/orders/:id/confirm with the signed receipt
 server: signature chain ─► bundle/package ─► product = offer ─► order id matches ─► transaction id never seen ─► not refunded
       ─► one database transaction: order paid, ledger, state, audit ─► granted once
-Apple Server Notifications v2 / Google real-time notifications ─► refunds and chargebacks take the content back
+Apple Server Notifications v2 / Google real-time notifications ─► a paid order whose phone never comes back is delivered
+                                                               ─► refunds and chargebacks take the content back
 ```
 
 - Prices, products and grants are decided by the server from the offer id. The client never sends a price.
-- Google purchases are acknowledged only after the grant; unfinished ones are retried at start-up.
+- Google gives the money back when it does not hear within three days that a purchase was delivered. We say so only after the grant. Google's own message is
+  enough for both, without the phone, and is judged like a receipt. What fails is repeated by the job `orders` every five minutes.
 - Family cap per calendar month, default 10 US dollars, ceiling 30. Raising it takes effect after 24 hours. An order that nobody has paid counts for
   an hour, or until the payment sheet is closed.
 

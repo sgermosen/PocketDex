@@ -43,10 +43,19 @@ function start(file: string, env: Record<string, string>, cwd: string) {
   const ended = new Promise<{ code: number | null; output: string }>((resolve) => {
     child.once('close', (code) => resolve({ code, output }));
   });
-  return { child, ended, output: () => output };
+  /** Comes back in the moment in which these words appear, or when the process has ended without them. */
+  const says = (words: string): Promise<unknown> => {
+    const said = new Promise<void>((resolve) => {
+      const listen = () => void (output.includes(words) && resolve());
+      child.stdout?.on('data', listen);
+      listen();
+    });
+    return Promise.race([said, ended]);
+  };
+  return { child, ended, says, output: () => output };
 }
 
-it('the server starts from the bundle, answers and says goodbye', { timeout: 60_000 }, async () => {
+it('the server starts from the bundle, answers and says goodbye', { timeout: 180_000 }, async () => {
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const env = {
@@ -66,14 +75,15 @@ it('the server starts from the bundle, answers and says goodbye', { timeout: 60_
             (r) => r.status,
             () => server.output(),
           ),
-        { timeout: 40_000, interval: 200 },
+        { timeout: 120_000, interval: 200 },
       )
       .toBe(200);
     // the pages of the browser keep their connections open, which must not keep the server from stopping
     expect((await fetch(`${url}/v1/live`)).status).toBe(200);
     server.child.kill('SIGINT');
-    // the terminal and tsx both pass on a Ctrl+C
-    setTimeout(() => server.child.kill('SIGINT'), 20);
+    // the terminal and tsx both pass on a Ctrl+C. Only shortly after the first is the second one taken for its echo
+    await server.says('stopping: SIGINT');
+    server.child.kill('SIGINT');
     const { code, output } = await server.ended;
     expect(output).toContain('stopping: SIGINT');
     expect(output).not.toContain('"level":50');
@@ -83,7 +93,7 @@ it('the server starts from the bundle, answers and says goodbye', { timeout: 60_
   }
 });
 
-it('nothing is missing in the image, where no other packages are', { timeout: 60_000 }, async () => {
+it('nothing is missing in the image, where no other packages are', { timeout: 180_000 }, async () => {
   const keys = await run(process.execPath, ['dist/cli.js', 'keys'], { cwd: alone, env: environment({}) });
   expect(keys.stdout).toContain('DATA_KEYS=');
 

@@ -21,7 +21,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import { Leaf, Note, useRoomFor } from './parts.tsx';
+import { Leaf, Note, useRoomFor, wait } from './parts.tsx';
 
 export interface ConsentProps {
   child: Pick<CreateKidRequest, 'nickname' | 'ageBand' | 'avatar'>;
@@ -71,11 +71,15 @@ export function Consent({ child, add, back, onAdded, onNotNow }: ConsentProps) {
   return (
     <Leaf
       title={t('pairing.who.add')}
-      back={busy ? null : back}
+      back={busy ? wait : back}
       picture={
         <View style={styles.child}>
           <KeeperMedallion avatar={child.avatar} size={low ? 72 : 96} label={name} />
-          {draft ? <Tag label={t('pairing.child.draft')} icon="sign-edit" /> : null}
+          {draft ? (
+            <View>
+              <Tag label={t('settings.legal.draft')} icon="sign-edit" />
+            </View>
+          ) : null}
         </View>
       }
       testID="pairing-consent"

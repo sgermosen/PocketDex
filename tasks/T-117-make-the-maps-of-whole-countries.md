@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:49
 by: 2026-12-29-a
 needs: []
-files: [apps/server/src/atlas/outline.ts (new), apps/server/src/atlas/index.ts, apps/server/src/atlas/overpass.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/cli/maps.ts (new), apps/server/src/cli/index.ts, apps/server/src/services/atlas.ts, apps/server/test/maps.test.ts (new), apps/server/test/cli.test.ts, apps/server/test/public.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/README.md, apps/mobile/src/services/net/client.ts, apps/mobile/src/state/device.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/device.test.ts, infra/compose.maps.yml (new), infra/production.env.example, infra/setup.sh, infra/check.sh, infra/README.md, .gitignore, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/legal/DATA_MAP.md]
+files: [apps/server/src/atlas/outline.ts (new), apps/server/src/atlas/index.ts, apps/server/src/atlas/overpass.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/cli/maps.ts (new), apps/server/src/cli/index.ts, apps/server/src/services/atlas.ts, apps/server/test/maps.test.ts (new), apps/server/test/cli.test.ts, apps/server/test/public.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/README.md, apps/mobile/src/services/net/client.ts, apps/mobile/src/state/device.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/device.test.ts, infra/compose.maps.yml (new), infra/compose.base.yml, infra/test-maps.sh (new), infra/test.sh, .github/workflows/containers.yml, tools/test/maps-alarm.test.ts (new), infra/production.env.example, infra/setup.sh, infra/check.sh, infra/README.md, .gitignore, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server maps cli public atlas-service && npx vitest run --project mobile net-client device && sh -n infra/check.sh && sh -n infra/setup.sh
 parts: []
 ---
@@ -78,10 +78,14 @@ It is also better for privacy. Today the folder of the server shows in which squ
 ## Where it stands
 **In work (lane "maps", 30 December 2026).** Order: the three repairs (A), the command (B), the files of the machines and the documents (C). Step 10 cannot be done from here: the files of Geofabrik are refused.
 
-**The very next step:** step 1, the `Keeper` in `atlas/index.ts`.
+**What works:** steps 1 to 7, each with tests. The command was also tried through `npm run cli` against a pretended map service that was busy at first.
+
+**What is missing, in this order:** step 8 (`production.env.example`, `setup.sh`, `check.sh` with tests beside those in `tools/test/packs-alarm.test.ts`), step 9 (documents), a look at the run of `containers.yml` on GitHub, step 10.
 
 What was decided, and why:
 - **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
-- **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets.
-- **The command goes through a country crosswise, not from west to east.** The first hundred squares of Ireland are the Atlantic, and it would stop for no reason.
+- **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets. When only the sea is left to make (a second run with `--edge`), it asks once more for a square that had streets.
+- **The command goes through a country in a random order, not from west to east.** The first hundred squares of Ireland are the Atlantic, and it would stop for no reason. The time that is left is honest that way, too.
 - **The command always refuses public map servers, the service only warns on the machine of a developer, as before** (there is a test for it).
+- **The service `maps` is written down in `compose.maps.yml` now, and `compose.base.yml` extends it, not the other way round.** Compose reads the whole file that it extends, and `compose.base.yml` stops without a `DOMAIN`. For staging and production `docker compose config` says exactly the same as before.
+- **`infra/test-maps.sh` is new:** the whole way with the real containers and an invented island, after every push. Without it nobody would know whether the image can do it.

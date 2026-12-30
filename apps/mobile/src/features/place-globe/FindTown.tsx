@@ -5,8 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import type { TownList } from '../../services/towns/index.ts';
 import { loadTowns } from '../../services/towns/index.ts';
-import { useDevice } from '../../state/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
+import { useDevice } from '../../state/index.ts';
 import { Button, Card, colours, Icon, Row, Rows, SPACE, TextField, useText, Words } from '../../ui/index.ts';
 import { Leaf } from './parts.tsx';
 

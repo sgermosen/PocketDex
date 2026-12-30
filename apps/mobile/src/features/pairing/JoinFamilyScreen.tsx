@@ -9,7 +9,7 @@ import type { Joining } from './joining.tsx';
 import { useJoining } from './joining.tsx';
 import type { Answer, Face } from './pairing.ts';
 import { hasFound, joinStep } from './pairing.ts';
-import { FigureCard, Leaf, Letters, Note, useRoomFor } from './parts.tsx';
+import { FigureCard, Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
 import { ReadCode } from './ReadCode.tsx';
 
 /** The phone that comes to the table. A code does not say for whom it is, so the first question saves one of the few tries. */
@@ -50,8 +50,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
         />
       </ReadCode>
     );
-  if (!code)
-    return <ReadCode back={back} onCode={setCode} {...(status === 'guest' ? {} : { text: t('pairing.join.again') })} />;
+  if (!code) return <ReadCode back={back} onCode={setCode} again={status !== 'guest'} />;
   return (
     <IsItRight
       code={code}
@@ -68,7 +67,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
 function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
   const t = useText();
   return (
-    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.who')} testID="pairing-join">
+    <Leaf title={t('pairing.join.title')} back={null} heading={t('pairing.join.who')} testID="pairing-join">
       <FigureCard
         looks={[FIGURES.kid.look, FIGURES.little.look]}
         colour={FIGURES.little.colour}
@@ -107,10 +106,9 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
   return (
     <Leaf
       title={t('pairing.join.title')}
-      back={busy ? null : onOther}
+      back={busy ? wait : onOther}
       icon="phone-pair"
-      middle
-      heading={t('pairing.join.check')}
+      heading={t(wrong ? 'pairing.join.wrong' : 'pairing.join.check')}
       footer={
         wrong ? (
           <Button
@@ -137,11 +135,11 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
     >
       <Letters code={code} />
       {error ? (
-        <Note icon="sign-info" text={wrong ? t('pairing.join.wrong') : problemText(t, error)} important />
+        <Note icon="sign-info" text={wrong ? t('pairing.join.wrongText') : problemText(t, error)} important />
       ) : found ? (
         <Note icon="sign-heart" text={t('pairing.join.comes')} />
       ) : guest ? null : (
-        <Note icon="sign-heart" text={t('pairing.join.again')} />
+        <Note icon="sign-heart" text={t('pairing.join.stays')} />
       )}
       {wrong ? null : (
         <Button
@@ -190,7 +188,7 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
     );
   };
   return (
-    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.face')} testID="pairing-faces">
+    <Leaf title={t('pairing.join.title')} back="none" heading={t('pairing.join.face')} testID="pairing-faces">
       <View style={styles.faces}>
         {card(mine, t('pairing.join.mine'), 'pairing-mine')}
         {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
@@ -208,7 +206,6 @@ function AtTable() {
       title={t('pairing.join.title')}
       back={null}
       icon="tab-family"
-      middle
       heading={family ? t('pairing.join.atTable', { family: family.name }) : t('pairing.join.atATable')}
       text={t('pairing.join.atTableText')}
       footer={

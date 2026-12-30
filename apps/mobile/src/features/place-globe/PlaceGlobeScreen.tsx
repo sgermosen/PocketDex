@@ -1,0 +1,171 @@
+/**
+ * A grown-up puts the globe over the own streets. This is the only screen that ever knows where a family lives, and it forgets it when it is
+ * closed: the place goes into the secure storage of this phone, and nothing but the numbers of large squares of the map goes out.
+ */
+import type { LatLng } from '@game/core';
+import { BALANCE } from '@game/core';
+import { useCallback, useEffect, useState } from 'react';
+import { askGrownUp, useLeaveGuard } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { realTimers } from '../../services/shared/timing.ts';
+import { useDevice } from '../../state/index.ts';
+import { ask, problemText, tell, toast, useText } from '../../ui/index.ts';
+import { ReadCode, ShowCode } from './CopyGlobe.tsx';
+import type { FindTownProps } from './FindTown.tsx';
+import { FindTown } from './FindTown.tsx';
+import { First } from './First.tsx';
+import { Here } from './Here.tsx';
+import type { MapPageProps } from './MapPage.tsx';
+import { MapPage } from './MapPage.tsx';
+import type { Place } from './put.ts';
+import { put } from './put.ts';
+import { createSquares } from './squares.ts';
+
+/** Where somebody is on the way, and what that page has to know. */
+type Stop = { id: number } & (
+  | { on: 'first' | 'here' | 'show' | 'read' }
+  | { on: 'town'; because: FindTownProps['because'] }
+  | ({ on: 'map' } & Place & Pick<MapPageProps, 'stands' | 'moved'>)
+);
+type NewStop = Stop extends infer S ? (S extends Stop ? Omit<S, 'id'> : never) : never;
+
+let ids = 0;
+const stop = (which: NewStop): Stop => ({ ...which, id: ++ids }) as Stop;
+const onMap = (place: Place, stands: MapPageProps['stands'] = 'no', moved = false): NewStop => ({
+  on: 'map',
+  center: place.center,
+  radiusM: place.radiusM,
+  stands,
+  moved,
+});
+
+export function PlaceGlobeScreen() {
+  const t = useText();
+  const [squares] = useState(() =>
+    createSquares({ load: (id) => useDevice.getState().lookAround(id), timers: realTimers }),
+  );
+  useEffect(
+    () =>
+      services.net.onOnline((online) => {
+        if (online) squares.again();
+      }),
+    [squares],
+  );
+  /** With a globe the map comes first. */
+  const start = (): Stop[] => {
+    const { globe } = useDevice.getState();
+    return [stop(globe ? onMap(globe) : { on: 'first' })];
+  };
+  const [way, setWay] = useState(start);
+  const here = way.at(-1)!;
+  const go = useCallback((to: NewStop): void => {
+    // whoever comes back to the globe does not see it come down once more
+    setWay((all) => [
+      ...all.map((one) => (one.on === 'map' && one.stands === 'now' ? { ...one, stands: 'already' as const } : one)),
+      stop(to),
+    ]);
+  }, []);
+  useLeaveGuard(
+    way.length > 1
+      ? () => {
+          setWay((all) => all.slice(0, -1));
+          return false;
+        }
+      : null,
+  );
+
+  const open = (center: LatLng): void => {
+    const { globe } = useDevice.getState();
+    go(onMap({ center, radiusM: globe?.radiusM ?? BALANCE.reach.defaultGlobeM }));
+  };
+  const place = async (where: Place): Promise<boolean> => {
+    const old = useDevice.getState().globe;
+    try {
+      const outcome = await put({ device: useDevice, askGrownUp }, where, squares.packs());
+      if (outcome === 'closed') return false;
+      if (outcome === 'stands') {
+        const { id } = here;
+        // the page stays the same one: the glass comes down where it has been all the time
+        setWay([{ ...onMap(where, 'now', old !== null), id } as Stop]);
+        return true;
+      }
+      await tell({
+        icon: 'place-globe',
+        title: t('placeGlobe.enough.title'),
+        text: t('placeGlobe.enough.text'),
+        grownUp: true,
+      });
+      if (old) setWay(start());
+    } catch (error) {
+      toast({ text: problemText(t, error) });
+    }
+    return false;
+  };
+  const takeAway = async (): Promise<void> => {
+    const yes = await ask({
+      icon: 'place-globe',
+      title: t('placeGlobe.away.ask'),
+      text: t('placeGlobe.away.text'),
+      yes: { label: t('placeGlobe.away.yes'), icon: 'sign-trash', kind: 'danger' },
+      no: true,
+      grownUp: true,
+    });
+    if (!yes) return;
+    await useDevice.getState().removeGlobe();
+    setWay([stop({ on: 'first' })]);
+    await tell({
+      icon: 'place-globe',
+      title: t('placeGlobe.away.title'),
+      text: t('placeGlobe.away.done'),
+      grownUp: true,
+    });
+  };
+
+  const toTown = (because: FindTownProps['because']) => (): void => go({ on: 'town', because });
+  switch (here.on) {
+    case 'first':
+      return <First onHere={() => go({ on: 'here' })} onTown={toTown('asked')} onCopy={() => go({ on: 'read' })} />;
+    case 'here':
+      return (
+        <Here
+          onFound={open}
+          // the way back does not lead through a page that would ask at once again
+          onNothing={(because) => setWay((all) => [...all.slice(0, -1), stop({ on: 'town', because })])}
+          onTown={toTown('asked')}
+        />
+      );
+    case 'town':
+      return (
+        <FindTown
+          because={here.because}
+          onChosen={open}
+          onAllowed={() => setWay((all) => [...all.slice(0, -1), stop({ on: 'here' })])}
+        />
+      );
+    case 'show':
+      return <ShowCode />;
+    case 'read':
+      return (
+        <ReadCode
+          onGlobe={async (globe) => void (await place(globe))}
+          onWithout={() => setWay([...start(), stop({ on: 'first' })])}
+        />
+      );
+    case 'map':
+      return (
+        <MapPage
+          key={here.id}
+          center={here.center}
+          radiusM={here.radiusM}
+          stands={here.stands}
+          moved={here.moved}
+          squares={squares}
+          onPlace={place}
+          onLeave={() => setWay(start())}
+          onElsewhere={() => go({ on: 'first' })}
+          onShow={() => go({ on: 'show' })}
+          onAway={() => void takeAway()}
+        />
+      );
+  }
+}

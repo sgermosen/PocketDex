@@ -51,8 +51,6 @@ export const pairing = {
     /** Why the first button sleeps. */
     both: 'First tick both boxes.',
     changed: 'This text has changed. Please update the game first.',
-    /** Never in a store build. */
-    draft: 'A draft. No lawyer has read it yet.',
   },
 
   code: {
@@ -62,7 +60,7 @@ export const pairing = {
     picture: 'The code as a picture, for the camera of the other phone',
     until: 'Works until {time}',
     other: 'On the other phone',
-    open: 'Open the game.',
+    open: 'Open the game, and wake the lantern.',
     already: 'Touch “{button}”.',
     /** For a phone on which somebody plays already. */
     inside: 'Somebody plays there already? Then {family}, {grownUps}, “{join}”.',
@@ -85,8 +83,11 @@ export const pairing = {
 
     look: 'Now look at the other phone',
     where: 'The code is there under {family}, {grownUps}, {phones}.',
+    /** Both in one sentence, for the smallest phones. */
+    whereInShort: 'The code is on the other phone, under {family}, {grownUps}, {phones}.',
     /** A child whose session has ended. */
-    again: 'Everything on this phone is still there. A new code brings it back to the table.',
+    again: 'Everything on this phone is still there. A new code brings it back: {family}, {grownUps}, {phones}.',
+    stays: 'Everything on this phone is still there.',
     hint: 'Hold it in front of the picture with the code',
     different: 'This is a different picture. Look for the one under “{phones}”.',
     type: 'Or type the letters',
@@ -99,8 +100,8 @@ export const pairing = {
       'What was found here comes along. Only when this child already plays on another phone, that game goes on here, and this one ends.',
     yes: 'Join the family',
     other: 'Another code',
-    wrong:
-      'This code does not fit. It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
+    wrong: 'This code does not fit',
+    wrongText: 'It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
 
     atTable: 'This phone sits at the table of {family}',
     atATable: 'This phone sits at a table already',

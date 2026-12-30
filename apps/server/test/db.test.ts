@@ -170,7 +170,8 @@ describe('migrations', () => {
   });
 });
 
-it('protects the folder of the embedded database from a second process', async () => {
+// a database is created on the disk and opened again: seconds on a quiet computer, a minute on one that has no time
+it('protects the folder of the embedded database from a second process', { timeout: 180_000 }, async () => {
   const folder = join(mkdtempSync(join(tmpdir(), 'game-pg-')), 'pg');
   const first = createDb(await embeddedDriver({ folder }));
   await first.query('CREATE TABLE kept (id INTEGER)');

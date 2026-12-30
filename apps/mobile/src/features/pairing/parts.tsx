@@ -39,34 +39,23 @@ export function useRoomFor(): { width: number; height: number; low: boolean; hig
 
 export interface LeafProps {
   title: string;
-  /** Goes to the page before, inside of this screen. null = "back" leaves the screen. */
-  back: (() => void) | null;
+  /** Goes to the page before, inside of this screen. null = "back" leaves the screen. 'none' = there is only the way on. */
+  back: (() => void) | null | 'none';
   /** The picture on top, and below it the one thing that this page is about. */
-  icon?: IconName;
+  icon?: IconName | undefined;
   picture?: React.ReactNode;
-  heading?: string;
-  text?: string;
+  heading?: string | undefined;
+  text?: string | undefined;
   footer?: React.ReactNode;
-  /** Little to read: it stands in the middle of the page and not at its upper edge. */
-  middle?: boolean;
+  /** Begins at the upper edge and not in the middle, because something on it grows while people look at it. */
+  top?: boolean;
   testID: string;
   children?: React.ReactNode;
 }
 /** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf({
-  title,
-  back,
-  icon,
-  picture,
-  heading,
-  text,
-  footer,
-  middle = false,
-  testID,
-  children,
-}: LeafProps) {
+export function Leaf({ title, back, icon, picture, heading, text, footer, top = false, testID, children }: LeafProps) {
   const { calm } = useTheme();
-  const { low } = useRoomFor();
+  const { low, high } = useRoomFor();
   const there = useSharedValue(0);
   useEffect(() => {
     there.value = glide(1, calm, 'settle');
@@ -79,19 +68,21 @@ export function Leaf({
   useLeaveGuard(
     back &&
       (() => {
-        back();
+        if (back !== 'none') back();
         return false;
       }),
   );
   return (
-    <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID={testID}>
-      <Animated.View style={[styles.leaf, low && styles.tight, middle && styles.middle, comes]}>
-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 124} /> : null)}
-        {heading ? (
+    <Page title={title} ground="paper" onBack={back === 'none' ? undefined : nav.back} footer={footer} testID={testID}>
+      <Animated.View style={[styles.leaf, low && styles.tight, !top && styles.middle, comes]}>
+        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : high ? 168 : 124} /> : null)}
+        {heading || text ? (
           <View style={styles.words}>
-            <Words kind="title" align="center">
-              {heading}
-            </Words>
+            {heading ? (
+              <Words kind="title" align="center">
+                {heading}
+              </Words>
+            ) : null}
             {text ? (
               <Words align="center" color="soft" style={styles.text}>
                 {text}
@@ -105,8 +96,11 @@ export function Leaf({
   );
 }
 
+/** For `back` while an answer is on its way: whoever goes now would never hear it. */
+export const wait = (): void => undefined;
+
 /** Something drawn on a round piece of felt, as in a question. */
-export function Patch({ icon, size }: { icon: IconName; size: number }) {
+function Patch({ icon, size }: { icon: IconName; size: number }) {
   const { accent } = useTheme();
   return (
     <View
@@ -142,13 +136,19 @@ export function Note({ icon, text, important = false }: { icon: IconName; text: 
 const GAP = 6;
 const MIDDLE = 18;
 const WIDEST = 48;
+const LETTERS = 8;
+/** All eight stand on one line, also on the smallest phone. */
+export function useTile(): { width: number; height: number } {
+  const { width, high } = useRoomFor();
+  const fits = Math.floor((width - MIDDLE - (LETTERS - 2) * GAP) / LETTERS);
+  const tile = Math.min(high ? WIDEST * 1.25 : WIDEST, fits);
+  return { width: tile, height: Math.round(tile * 1.28) };
+}
 /** The letters of a code like wooden tiles, so that two people can compare them one by one. */
 export function Letters({ code }: { code: string }) {
-  const { width, high } = useRoomFor();
-  const fits = Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length);
-  const tile = Math.min(high ? WIDEST * 1.25 : WIDEST, fits);
-  const size = { width: tile, height: Math.round(tile * 1.28), borderRadius: Math.round(tile * 0.24) };
-  const letters = { fontSize: Math.round(tile * 0.7), lineHeight: Math.round(tile * 0.95) };
+  const tile = useTile();
+  const size = { ...tile, borderRadius: Math.round(tile.width * 0.24) };
+  const letters = { fontSize: Math.round(tile.width * 0.7), lineHeight: Math.round(tile.width * 0.95) };
   return (
     <View
       style={styles.halves}

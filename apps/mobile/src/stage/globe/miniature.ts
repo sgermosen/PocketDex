@@ -142,10 +142,26 @@ export function miniatureOf(realm: Pick<RealmDef, 'id' | 'props'>): Miniature {
   ];
   const [gx, gz] = [GATE[0] * side, GATE[1]];
   const main = line(
-    [door(0.13), door(0.24), [-0.13 * side, 0.3], [0.07 * side, 0.4], [0.15 * side, 0.57], [gx, gz], [gx * 1.17, gz * 1.17]],
+    [
+      door(0.13),
+      door(0.24),
+      [-0.13 * side, 0.3],
+      [0.07 * side, 0.4],
+      [0.15 * side, 0.57],
+      [gx, gz],
+      [gx * 1.17, gz * 1.17],
+    ],
     9,
   );
-  const lane = line([[0.06 * side, 0.37], [0.13 * side, 0.18], [0.09 * side, 0.02], [0.115 * side, -0.115]], 8);
+  const lane = line(
+    [
+      [0.06 * side, 0.37],
+      [0.13 * side, 0.18],
+      [0.09 * side, 0.02],
+      [0.115 * side, -0.115],
+    ],
+    8,
+  );
 
   const hills = HILLS.map((hill): Hill => ({ ...hill, x: hill.x * side }));
   const ground = (x: number, z: number): number => {

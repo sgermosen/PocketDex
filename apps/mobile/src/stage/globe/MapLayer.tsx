@@ -14,8 +14,10 @@ import { useGame, useWorld } from '../../state/index.ts';
 import { Model } from '../actors/Model.tsx';
 import { rig } from '../camera/rig.ts';
 import { TRUE_M, useWorldNode } from '../camera/world.ts';
+import { director } from '../director.ts';
 import { loop } from '../loop.ts';
 import { realmOf, themeOf } from '../scenes/colours.ts';
+import { useRising } from './rising.ts';
 import type { MapPiece } from './work.ts';
 import { createMapWork, ISLAND } from './work.ts';
 
@@ -27,6 +29,12 @@ export const mapWork = createMapWork({
 /** Time for building per frame. While the curtain is closed nobody sees a stutter. */
 const SLICE_MS = 3;
 const HURRY_MS = 14;
+/** Seen from outside the globe shows its little world, and nobody waits for the streets yet. */
+const hurries = (seen: boolean): boolean => {
+  const { phase, scene } = director.store.getState();
+  if (mapWork.store.getState().near) return false;
+  return !seen || phase !== 'open' || (scene.kind === 'globe' && scene.view === 'follow');
+};
 /** Behind the fog nothing has to be drawn, and what nobody has come near to is not even loaded. */
 const SEEN_M = 330;
 const LOAD_M = 380;
@@ -78,6 +86,7 @@ function Layer({ visible }: { visible: boolean }) {
   const content = useGame((state) => state.content);
   const pieces = useStore(mapWork.store, (state) => state.pieces);
   const key = useStore(mapWork.store, (state) => state.key);
+  const [streets, standing] = useRising('streets');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: new content may bring new colours and things
   useEffect(() => {
@@ -95,7 +104,7 @@ function Layer({ visible }: { visible: boolean }) {
     let next = 0;
     return loop.onFrame(({ time }) => {
       const { pieces: all, visible: seen } = latest.current;
-      mapWork.step(mapWork.store.getState().near ? SLICE_MS : HURRY_MS);
+      mapWork.step(hurries(seen) ? HURRY_MS : SLICE_MS);
       if (time < next) return;
       next = time + 0.4;
       mapWork.walk(useWorld.getState().pos);
@@ -119,11 +128,18 @@ function Layer({ visible }: { visible: boolean }) {
 
   return (
     <ViroNode ref={node} visible={visible}>
-      {pieces.map((piece) =>
-        missing.has(piece.id) ? null : (
-          <Piece key={`${key}-${piece.id}`} piece={piece} visible={!hidden.has(piece.id)} unseen={!visible} />
-        ),
-      )}
+      <ViroNode ref={streets} visible={standing}>
+        {pieces.map((piece) =>
+          missing.has(piece.id) ? null : (
+            <Piece
+              key={`${key}-${piece.id}`}
+              piece={piece}
+              visible={!hidden.has(piece.id)}
+              unseen={!visible || !standing}
+            />
+          ),
+        )}
+      </ViroNode>
     </ViroNode>
   );
 }

@@ -4,11 +4,11 @@ import { codeFromLink, familyCode } from '../../nav/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
 import { feel, SPACE, TextField, useText } from '../../ui/index.ts';
 import { strayLetter } from './pairing.ts';
-import { Leaf, wayToPhones } from './parts.tsx';
+import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
 
 export interface ReadCodeProps {
-  /** One sentence for whoever comes back: nothing was lost. */
-  text?: string;
+  /** This phone sat at the table before: nothing on it was lost. */
+  again?: boolean;
   back: (() => void) | null;
   /** A code that looks right. Nobody has joined anything yet. */
   onCode(code: string): void;
@@ -16,8 +16,10 @@ export interface ReadCodeProps {
 }
 
 /** The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without. */
-export function ReadCode({ text, back, onCode, children }: ReadCodeProps) {
+export function ReadCode({ again = false, back, onCode, children }: ReadCodeProps) {
   const t = useText();
+  const { low, high } = useRoomFor();
+  const way = wayToPhones(t);
   const [typed, setTyped] = useState('');
   /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
   const [strange, setStrange] = useState(false);
@@ -51,8 +53,10 @@ export function ReadCode({ text, back, onCode, children }: ReadCodeProps) {
     <Leaf
       title={t('pairing.join.title')}
       back={back}
-      heading={t('pairing.join.look')}
-      text={text ?? t('pairing.join.where', wayToPhones(t))}
+      top={!high}
+      // on the smallest phone one sentence says both, so that the second way in is still on the screen
+      heading={low ? undefined : t('pairing.join.look')}
+      text={again ? t('pairing.join.again', way) : t(low ? 'pairing.join.whereInShort' : 'pairing.join.where', way)}
       testID="pairing-read"
     >
       <ScanWindow hint={hint} onCode={scanned} />

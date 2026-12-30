@@ -38,14 +38,26 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - T-111 (alarms) changes `settlement.ts` too. When somebody has it, wait or agree through the journal
 
 ## Done when
-- [ ] A test in which the service of the phone maker is silent once: first answer `busy`, second try with the same challenge works
+- [x] A test in which the service of the phone maker is silent once: first answer `busy`, second try with the same challenge works
 - [ ] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
 - [ ] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
 - [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it. Everything around it is read, step 1 is being written.
-**Next:** step 1, then 2 (adapter, settlement, job), 3, 4, the documents.
+A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it.
+- **Step 1** works and is tested (14 tests in `accounts/login`)
+- **Step 2** is written, with its tests in `adapters/google-store` and `shop/settlement`: they have not run yet, neither in memory nor on a real PostgreSQL
+- **Steps 3 and 4** are written, not run yet
+
+**Next:** run these tests, then the documents: `apps/server/README.md`, `docs/SECURITY.md` section 3, `docs/DEPLOYMENT.md` 3.3 and 3.4 (Google's messages are not only about refunds any more), `infra/README.md` (job `orders` is red: which words to look for).
 
 **Decided, with the reason:**
 - The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway
+- Google's message is judged with the same questions as a receipt from the phone. Otherwise a late "bought" about money that went back in the meantime would give things away. Not paid yet: nothing happens, Google sends another message when it is
+- `finish` looks at the purchase once more after a no, instead of reading the words of Google's error. Phone, message and job may all finish the same purchase, and only the look says whether it is done
+- The receipt of an order whose family has left is not written down again (`keepReceipt`): it names their account at the store
+- `environment` travels with the message, so that the purchase of a tester whose phone never came back is not counted as money
+- `repair()` takes every order for itself and `findRefunds()` every store. One that is broken would otherwise cost all the others behind it their three days. The job still ends red, and the log names the order
+- A second payment for an order that is paid already is written into the log and answered with 200. Nobody finishes it, so Google gives that money back. A repeated message would change nothing
+- `APPLE_APP_ID` is asked for in every environment that checks purchases of the real App Store, not only in production: `createAppleStore` stops everywhere without it
+- The app ends in an error when the server was faster at Google than the phone (`deliver()` in `apps/mobile/src/state/payments.ts`). That was possible before and gets more frequent now. Not our file: it stands in [T-074](T-074-build-the-family-store.md)
