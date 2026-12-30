@@ -43,14 +43,22 @@ export const glassOf = (radiusM: number): number => (radiusM + hillsWidth(radius
 /** From here everybody looks at the table: the window of the room lies on the shoulder of the glass, and not in front of the house. */
 export const TABLE_YAW = 70;
 
+/** What has to be seen of the globe, in radii of its glass: its foot is wider than the glass. */
+const WIDE = 2.36;
+const WITH_ITS_FOOT = 2.2;
+const DOWN_TO_THE_BRASS = 1.72;
+
 export function overviewShot(radiusM: number, screen: Screen, margins: Margins): Shot {
   const glass = glassOf(radiusM);
-  // the foot is wider than the glass, and it reaches further down than the glass reaches up
+  const room = freeArea(screen, margins);
+  // where little room is left the foot stands behind the panel: everybody wants to see the world, and nobody the wood
+  const tall = clamp((WIDE * room.height) / room.width, DOWN_TO_THE_BRASS, WITH_ITS_FOOT);
+  const foot = (tall - DOWN_TO_THE_BRASS) / (WITH_ITS_FOOT - DOWN_TO_THE_BRASS);
   return {
-    target: [0, glass * -0.1, 0],
+    target: [0, glass * mix(0.17, -0.1, foot), 0],
     yaw: TABLE_YAW,
     pitch: 32,
-    distance: fitDistance({ width: glass * 2.36, height: glass * 2.2 }, OVERVIEW_FOV, screen, margins, 0.94),
+    distance: fitDistance({ width: glass * WIDE, height: glass * tall }, OVERVIEW_FOV, screen, margins, 0.94),
     fov: OVERVIEW_FOV,
   };
 }

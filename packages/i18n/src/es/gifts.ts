@@ -26,6 +26,6 @@ export const gifts = {
   enough: 'Un paquete al día para cada persona, y {count} en total. Mañana vuelve el cartero.',
   eaten: 'Esa golosina ya no está en tu bolsa. Toma otra.',
   notThere: 'Este paquete no puede ir ahí. Elige a otra persona.',
-  nobody: 'Primero alguien se sienta a tu mesa.',
+  nobody: 'Primero alguien se sienta a\u00a0tu\u00a0mesa.',
   toFriends: 'A tus amistades',
 } as const satisfies Translation<typeof source>;

@@ -21,6 +21,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { TYPE } from '../../ui/theme/type.ts';
 import { isLow } from './friends.ts';
 
 /** First the light, then the voice of the picture, then the treat: one thing after the other. */
@@ -91,12 +92,12 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   );
 }
 
-const USUAL = { satchel: 64, treat: 52 };
-const SMALL = { satchel: 52, treat: 42 };
+const USUAL = { satchel: 64, treat: 52, letters: TYPE.strong.grow };
+const SMALL = { satchel: 52, treat: 42, letters: 1.25 };
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
-  const { satchel: bag, treat: small } = isLow(useWindowDimensions().height) ? SMALL : USUAL;
+  const { satchel: bag, treat: small, letters } = isLow(useWindowDimensions().height) ? SMALL : USUAL;
   const way = useSharedValue(0);
   const hop = useSharedValue(1);
   useEffect(() => {
@@ -128,7 +129,7 @@ function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
           <Icon name="satchel" size={bag} />
         </Animated.View>
       </View>
-      <Words kind="strong" style={styles.into}>
+      <Words kind="strong" maxFontSizeMultiplier={letters} style={styles.into}>
         {text}
       </Words>
     </View>

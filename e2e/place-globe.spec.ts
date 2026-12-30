@@ -86,19 +86,33 @@ async function question(
   }
 }
 
-/** No arrow lies on the words at the line of a child, on the smallest phone neither. Large letters would cover the glass: they stand below the map. */
+/**
+ * No arrow lies on the words at the line of a child: with the longest of all names, on the smallest phone, also when its letters are a little
+ * larger. Large ones would cover the glass, they stand below the map.
+ */
 async function wordsAreFree(game: Game): Promise<void> {
   const box = async (id: string) => (await at(game, id).boundingBox())!;
   const before = game.page.viewportSize()!;
   await game.page.setViewportSize(SIZES.small);
-  await game.settled(300);
-  const words = await box('place-own');
-  expect(words.y + words.height).toBeLessThanOrEqual((await box('place-south')).y);
+  await game.do((g) => {
+    g.run({ type: 'profile.update', patch: { nickname: 'Lucky Mushroom' } });
+    g.stores.device.getState().change({ locale: 'es' });
+  });
+  await expect(at(game, 'place-own')).toHaveText(/^Champiñón con Suerte:\s+hasta 400 m$/);
+  for (const letters of [1, 1.2]) {
+    await game.do((g, times) => g.letters(times), letters);
+    await game.settled(300);
+    const words = await box('place-own');
+    expect(words.y + words.height).toBeLessThanOrEqual((await box('place-south')).y);
+  }
   await game.do((g) => g.letters(2));
   await game.settled(300);
   const map = await box('place-map');
   expect((await box('place-own')).y).toBeGreaterThan(map.y + map.height);
-  await game.do((g) => g.letters(1));
+  await game.do((g) => {
+    g.letters(1);
+    g.stores.device.getState().change({ locale: 'en' });
+  });
   await game.page.setViewportSize(before);
   await game.settled(300);
 }

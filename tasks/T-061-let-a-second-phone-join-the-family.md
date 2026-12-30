@@ -97,12 +97,14 @@ For the last box: 3.4 to 3.6 of the release checklist hold for the app, the test
   *Add a child* and *Invite another grown-up* become two rows below them.
 - **Pages with little on them stand in the middle.** Only what grows while people look at it begins at the top: the code, and the window of the camera. On a tablet pictures, cards and letters are larger, because it lies on the table and not in a hand.
 - **The smallest phones have room for one way at a time** (`ReadCode.tsx`): the window of the camera with the button *Or type the letters* at the lower edge, or the field on a page of its own that stands between title and keyboard. "Back" leads from the
-  field to the camera. At first both stood on one long page there, and nobody without a camera would have known that it works by hand, too. Who has typed a wrong code comes back to the field and not to the camera.
+  field to the camera. At first both stood on one long page there, and nobody without a camera would have known that it works by hand, too. Who has typed a wrong code comes back to the field and not to the camera. A finger in the field counts as this choice, too: the
+  keyboard of a browser makes the window itself smaller, and the field would vanish under the finger.
 - **With large letters every phone is a small one** (`useRoomFor`): pictures give way to words, and what stands side by side stands below each other as soon as there is no room for two columns (`useCrowded`, now in `ui/index.ts` for everybody). `everybody.spec.ts`
   sees only the first page of a screen, so *two people with weak eyes find each other* walks through all of them with letters of 2.0 on 320 x 568.
-- **A card for an answer never holds a single word on its last line**, and all cards of a page are lined up, with figures of the same width: a tired parent reads the pictures first, then the bold word, and nothing else.
+- **The cards of a page are lined up, with figures of the same width and as few words as possible**: a tired parent sees the picture first, then the bold word, and often nothing else.
 - **Whoever had to look for our letter is led back** (`way-back.ts`). The rooms of the grown-ups close after a minute in another app, and a letter takes longer than that: people came back to the globe, had done everything right, and nothing said how it goes on.
-  Now a question comes to them, *Go on with the other phone?*, within half an hour and only when no page of the grown-ups is open.
+  Now a question comes to them, *Go on with the other phone?*, within half an hour and only when no page of the grown-ups is open. It asks `grownUpsInside()` and not the clock: signing up sets a wrong clock right in the middle of a page, and the
+  question once lay over the page that it wants to lead to.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
 **The very next step:** a second pair of eyes plays it with two phones, then `npm run check`.

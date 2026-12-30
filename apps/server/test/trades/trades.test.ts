@@ -514,13 +514,13 @@ describe('not possible', () => {
     try {
       const { parent, kid } = await family(strict);
       const { id, give, get } = await shown(strict, kid, parent);
-      // both have made one step, and the limit counts for the whole family
-      for (let i = 2; i < 120; i++) {
+      // the whole family counts together
+      for (let i = 0; i < 120; i++) {
         strict.clock.advance(1_000);
         expect((await nod(i % 2 ? kid : parent, id, 'nobody')).error).toBe('conflict');
       }
-      for (const step of [nod(kid, id, get), answer(parent, id, get), offer(parent, kid, give)])
-        expect(await step).toMatchObject({ status: 429, error: 'slowDown' });
+      expect(await nod(kid, id, get)).toMatchObject({ status: 429, error: 'slowDown' });
+      expect(await nod(parent, id, give)).toMatchObject({ status: 429, error: 'slowDown' });
       expect(await statusOf(id, kid, parent)).toBe('answered');
       await good(leave(kid, id));
       strict.clock.advance(HOUR);

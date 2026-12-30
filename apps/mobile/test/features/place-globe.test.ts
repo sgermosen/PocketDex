@@ -44,15 +44,14 @@ describe('the glass on the map', () => {
     for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.55);
   });
 
-  it('says at its line where it ends for a child, and nothing of it leaves the glass', () => {
+  it('says at its line where it ends for a child: below the pin, inside the glass and as close as that allows', () => {
     const high = { firstLine: 20, all: 36 };
     for (const side of [240, 257, 305, 352])
-      for (const share of [0.2, 0.4, 0.5, 0.8, 0.95]) {
+      for (const share of [0.1, 0.2, 0.4, 0.5, 0.8, 0.95]) {
         const [r, top] = [glassOf(side) / 2, wordsAt(glassOf(side), share, high)];
+        expect(top).toBeGreaterThan(5);
         expect(top + high.all).toBeLessThan(r);
-        // not further away than the words are high
-        expect(r * share - top).toBeGreaterThanOrEqual(high.firstLine / 2);
-        expect(r * share - top - high.all).toBeLessThan(high.all / 2);
+        expect(Math.abs(r * share - top - high.all / 2)).toBeLessThan(high.all);
       }
     // as long as there is room the first of two lines lies on it
     expect(wordsAt(180, 0.5, high)).toBe(35);

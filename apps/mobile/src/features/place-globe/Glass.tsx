@@ -36,14 +36,14 @@ export interface GlassProps extends Size {
 export const PALER = 0.44;
 /** Room for the shadow and for the wave when it comes to stand. */
 const AIR = 26;
-/** The longest nickname fits into one line of this width. */
-const WIDEST_NAME = 150;
+/** The longest nickname fits into one line of this width, as long as the letters are not larger than usual. */
+const WIDEST_NAME = 152;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
 export function Glass({ width, height, own, held, stands, meadow }: GlassProps) {
   const { calm } = useTheme();
-  const { largeLetters } = useRoomFor();
+  const { letters, largeLetters } = useRoomFor();
   const r = glassOf(Math.min(width, height)) / 2;
   /** 0 = held over the map, 1 = it stands. */
   const there = useSharedValue(stands === 'already' ? 1 : 0);
@@ -86,7 +86,10 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
   /** The pin of a tablet is seen from further away. */
   const large = r > 170 ? 1.4 : r < 90 ? 0.85 : 1;
   const readable = Math.max(1, large);
-  const tag = { firstLine: heightOfTag(readable, 1), all: heightOfTag(readable, large > 1 ? 1 : 2) };
+  const tag = {
+    firstLine: heightOfTag(readable * letters, 1),
+    all: heightOfTag(readable * letters, large > 1 ? 1 : 2),
+  };
   const box = 2 * (r + AIR);
   const middle = box / 2;
   const place = { left: width / 2 - middle, top: height / 2 - middle, width: box, height: box };
@@ -200,7 +203,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
         </Animated.View>
         {own && !largeLetters ? (
           <View style={[styles.own, { top: middle + wordsAt(2 * r, own.share, tag) }]}>
-            <OwnTag size={readable} maxWidth={Math.max(WIDEST_NAME, 1.5 * r)}>
+            <OwnTag size={readable} maxWidth={Math.max(WIDEST_NAME * letters, 2 * r)}>
               {large > 1 ? own.label : inTwoLines(own.label)}
             </OwnTag>
           </View>

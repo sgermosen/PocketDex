@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:20
 by: 2026-12-29-a
 needs: [T-080]
-files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/trades-table.ts (new), apps/server/src/services/approval-texts.ts, apps/server/src/services/guard.ts, apps/server/src/services/gifts.ts, apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), apps/server/test/adapters/mail.test.ts, apps/server/test/friends/approvals.test.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
+files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/trades-table.ts (new), apps/server/src/services/approval-texts.ts, apps/server/src/services/guard.ts, apps/server/src/services/gifts.ts, apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), apps/server/test/adapters/mail.test.ts, apps/server/test/friends/approvals.test.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/MASTER_PLAN.md, docs/DEPLOYMENT.md, apps/server/README.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate
 parts: [routes/GET /v1/trades, routes/POST /v1/trades, routes/POST /v1/trades/:id/answer, routes/POST /v1/trades/:id/confirm, routes/DELETE /v1/trades/:id]
 ---
@@ -87,12 +87,11 @@ or be shown one and given another. The screens are T-063.
 - [ ] `npm run check` is green
 
 ## Seen from outside
-**Seen from outside** (2026-12-29-a, lane of T-063, 30 December 04:33 UTC): the screens needed four small things of your first step, so they are in the code already, exactly as this task describes them: `body: { getUid }` of `POST /v1/trades/:id/confirm` in `routes.ts` with its example in
-`privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. `stillAsShown` is not there yet. The screens treat a trade that comes back as `cancelled` from any call as normal.
+**From the lane of T-063** (2026-12-29-a, 30 December 04:33 UTC): the screens needed four small things of your first step, so they are in the code already, exactly as this task describes them: `body: { getUid }` of `POST /v1/trades/:id/confirm` in `routes.ts` with its example in
+`privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. The screens treat a trade that comes back as `cancelled` from any call as normal. → `stillAsShown` is there, too.
 
-## Seen from outside
-**Seen from outside** (2026-12-29-a, 06:22 UTC): `test/trades/storm.test.ts` was red on GitHub (run 52692749143, `4f2a770`): `{"expired":7,"cancelled":2,"done":8}`, *expected 8 to be greater than 10*. All books were right, only the number of finished trades hangs on how quick the machine is. Play until enough of them are done (with an end), instead of a fixed number of rounds,
-or make the dice friendlier: a storm in which eight trades are finished proves little.
+**From the run on GitHub** (2026-12-29-a, 06:22 UTC): `test/trades/storm.test.ts` was red (run 52692749143, `4f2a770`): `{"expired":7,"cancelled":2,"done":8}`, *expected 8 to be greater than 10*. All books were right, only the number of finished trades hangs on how quick the machine is. Play until enough of them are done (with an end), instead of a fixed number of rounds,
+or make the dice friendlier: a storm in which eight trades are finished proves little. → It blows now until 20 trades have come to a good end, somebody has left and refusals were heard, at most 20 times as many rounds as asked for; and the dice are friendlier.
 
 ## Where it stands
 **Works,** seen in tests in memory and on a real PostgreSQL: all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does; every race of step 9 twenty times (`same-moment.test.ts`);

@@ -10,10 +10,12 @@ export function OwnCard({ code }: { code: string }) {
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const name = t.nickname(nickname);
   const large = isLarge(width);
-  const face = large ? 144 : width < 380 || height < 640 ? 72 : 88;
-  /** As large as it can be, because it is read by another phone, and the name still has its room beside it. */
+  /** On a phone of little height the friends below should be seen, too. */
+  const low = height < 700;
+  const face = large ? 144 : low || width < 380 ? 72 : 88;
+  /** Another phone reads it, so it is as large as it can be while the name has its room beside it. */
   const picture = Math.min(
-    large ? 264 : height < 640 ? 148 : 190,
+    large ? 264 : low ? 148 : 190,
     Math.round((Math.min(READING_WIDTH, width) - 2 * SPACE.normal) * 0.53),
   );
   return (
