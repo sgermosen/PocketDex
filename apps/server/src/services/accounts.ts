@@ -73,6 +73,9 @@ const ownPassword = (playerId: string): string => `password:${playerId}`;
 const lettersToday = (kind: 'verify' | 'deletion' | 'anybody', playerId: string): string =>
   `mail:${kind}:day:${playerId}`;
 
+/** The page behind the link says to somebody who was invited what the letter says. It asks the server nothing for it. */
+const forInvited = (link: string): string => `${link}.invited`;
+
 export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
 const emailContext = (playerId: string): string => `email:${playerId}`;
 
@@ -206,6 +209,11 @@ export class Accounts {
     const reader = readerOf(await this.account(t, playerId));
     const others = await this.othersOf(t, playerId, reader, true);
     if (others.length) await this.p.outbox.add(t, invitedMail(reader, { others }));
+  }
+
+  /** Whether this grown-up, who has not confirmed the address yet, would become part of a family that was there before. */
+  private async isInvited(t: Tx, playerId: string): Promise<boolean> {
+    return (await this.othersOf(t, playerId, { locale: '' }, true)).length > 0;
   }
 
   /**
@@ -344,8 +352,11 @@ export class Accounts {
     );
     // confirmed in this second, or forgotten: there is nothing left to ask
     if (count === 0) return;
+    const invited = await this.isInvited(t, who.id);
+    const link = await this.link(t, 'verify', who.id, VERIFY_HOURS * HOUR);
     const facts = {
-      link: await this.link(t, 'verify', who.id, VERIFY_HOURS * HOUR),
+      link: invited ? forInvited(link) : link,
+      invited,
       hours: VERIFY_HOURS,
       ...(emailVerification === 'required' ? { forgetAfterDays: UNCONFIRMED_DAYS } : {}),
       ...(operator ? { operator } : {}),
@@ -461,14 +472,17 @@ export class Accounts {
       await base.db.tx(async (t) => {
         const row = await this.byAddress(t, hash);
         if (!row) return;
-        const { email: to, locale } = await this.account(t, row.player_id);
-        const newLink = (lifetime: number) => this.link(t, purpose, row.player_id, lifetime);
-        await outbox.add(
-          t,
-          purpose === 'reset'
-            ? resetPasswordMail({ to, locale }, { link: await newLink(RESET_MINUTES * MINUTE), minutes: RESET_MINUTES })
-            : leaveMail({ to, locale }, { link: await newLink(LEAVE_HOURS * HOUR), hours: LEAVE_HOURS }),
-        );
+        const { email: to, locale, verified } = await this.account(t, row.player_id);
+        const who = { to, locale };
+        if (purpose === 'leave') {
+          const link = await this.link(t, purpose, row.player_id, LEAVE_HOURS * HOUR);
+          return outbox.add(t, leaveMail(who, { link, hours: LEAVE_HOURS }));
+        }
+        const link = await this.link(t, purpose, row.player_id, RESET_MINUTES * MINUTE);
+        // a new password confirms the address, too
+        const invited = !verified && (await this.isInvited(t, row.player_id));
+        const facts = { link: invited ? forInvited(link) : link, minutes: RESET_MINUTES, invited };
+        await outbox.add(t, resetPasswordMail(who, facts));
       });
     });
   }

@@ -21,6 +21,8 @@ async function listen(game: Game): Promise<void> {
 }
 interface Playing {
   id: string;
+  /** It runs, and nobody can hear it. */
+  muted: boolean;
   /** Volume of the first moment, and of this one. */
   began: number;
   volume: number;
@@ -30,8 +32,9 @@ const playing = (game: Game): Promise<Playing[]> =>
   game.page.evaluate(() =>
     [...players]
       .filter(([{ paused }]) => !paused)
-      .map(([{ src, volume, currentTime }, began]) => ({
+      .map(([{ src, volume, currentTime, muted }, began]) => ({
         id: /([a-z-]+)\.[^/]*$/.exec(src)?.[1] ?? src,
+        muted,
         began,
         volume,
         seconds: currentTime,
@@ -202,6 +205,30 @@ test('no feet are heard where none walk: a keeper on wheels, and one that jumps 
   await game.do((g) => g.stores.device.getState().change({ batterySaver: false }));
   await stroll(game, 5);
   expect(await steps(game)).toBeGreaterThan(2);
+});
+
+test('a browser that knows only one volume, as on an iPhone, leaves out what is meant to be hardly heard', async ({
+  game,
+}) => {
+  await listen(game);
+  await game.page.addInitScript(() =>
+    Object.defineProperty(HTMLMediaElement.prototype, 'volume', { get: () => 1, set: () => undefined }),
+  );
+  await game.open({ age: 'kid' });
+  await outside(game);
+  await firstTouch(game);
+  const loud = async () => (await playing(game)).filter(({ muted }) => !muted).map(({ id }) => id);
+  await expect.poll(loud).toContain('cozy-hollow');
+  await expect.poll(() => heard(game)).toEqual(['weather-birds']);
+  const way = stroll(game, 6);
+  const ever = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    for (const id of await loud()) ever.add(id.replace(/-\d$/, ''));
+    await game.page.waitForTimeout(300);
+  }
+  await way;
+  expect(await steps(game)).toBeGreaterThan(2);
+  expect([...ever].filter((id) => /^(weather|footstep)-/.test(id))).toEqual([]);
 });
 
 test('in the 3D picture the steps come from the feet of the keeper', async ({ game }) => {

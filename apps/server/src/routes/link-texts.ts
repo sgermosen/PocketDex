@@ -15,7 +15,7 @@ interface Step {
 
 /** `Invited`: for somebody who came with an invitation, and for whom confirming means to be part of that family. */
 export interface LinkTexts {
-  verify: { title: string; ask: string; askInvited: string; button: string; done: Step };
+  verify: Step & { button: string; invited: Step & { button: string }; done: Step };
   reset: {
     title: string;
     intro: string;
@@ -72,9 +72,13 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
   en: {
     verify: {
       title: 'Your email address',
-      ask: `Somebody, hopefully you, made a ${game} family account with this email address. Is it yours?\n\nIf it is not, simply close this page. Then nothing happens.`,
-      askInvited: `Somebody, hopefully you, made a ${game} account with this email address, in a family that is already here. Its grown-ups see and change everything about the children in it, also about a child that you add.\n\nIs the address yours, and do you know this family? If not, simply close this page. Then nothing happens.`,
+      text: `Somebody, hopefully you, made a ${game} family account with this email address. Is it yours?\n\nIf it is not, simply close this page. Then nothing happens.`,
       button: 'This is my address',
+      invited: {
+        title: 'Do you know this family?',
+        text: `Somebody, hopefully you, made a ${game} account with this email address, in a family that is already here. Its grown-ups see and change everything about the children in it, also about a child that you add.\n\nYou do not know them? Then simply close this page. Nothing happens.`,
+        button: 'Yes, I know them',
+      },
       done: {
         title: 'Thank you! Your address is confirmed.',
         text: 'You can close this page and go back to the game.',
@@ -172,9 +176,13 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
   es: {
     verify: {
       title: 'Tu dirección de correo',
-      ask: `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo. ¿Es tuya?\n\nSi no lo es, simplemente cierra esta página. Entonces no pasa nada.`,
-      askInvited: `Alguien, esperamos que tú, creó una cuenta de ${game} con esta dirección de correo, en una familia que ya existe. Sus adultos ven y cambian todo sobre los menores que hay en ella, también sobre un menor que añadas tú.\n\n¿Es tuya la dirección, y conoces a esta familia? Si no, simplemente cierra esta página. Entonces no pasa nada.`,
+      text: `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo. ¿Es tuya?\n\nSi no lo es, simplemente cierra esta página. Entonces no pasa nada.`,
       button: 'Es mi dirección',
+      invited: {
+        title: '¿Conoces a esta familia?',
+        text: `Alguien, esperamos que tú, creó una cuenta de ${game} con esta dirección de correo, en una familia que ya existe. Sus adultos ven y cambian todo sobre los menores que hay en ella, también sobre un menor que añadas tú.\n\n¿No los conoces? Entonces simplemente cierra esta página. No pasa nada.`,
+        button: 'Sí, los conozco',
+      },
       done: {
         title: '¡Gracias! Tu dirección está confirmada.',
         text: 'Puedes cerrar esta página y volver al juego.',

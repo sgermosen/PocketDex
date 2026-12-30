@@ -153,7 +153,8 @@ const say = (error, own) => { problem.textContent = reason(error, own); };
 const end = (title) => show({ title, text: words.close });
 
 const pages = {
-  verify({ title, ask, askInvited, button, done }) {
+  verify({ invited: family, done, ...own }) {
+    const { title, text, button } = invited ? family : own;
     if (!secret) return show({ title, text: words.again });
     const confirm = async () => {
       const { error } = await send('/v1/auth/verify-email', { token: secret });
@@ -161,7 +162,7 @@ const pages = {
       else if (isDead(error)) show(words.old);
       else say(error);
     };
-    show({ title, text: invited ? askInvited : ask, choices: [[button, confirm]] });
+    show({ title, text, choices: [[button, confirm]] });
   },
 
   reset({ title, intro, introInvited, done }) {

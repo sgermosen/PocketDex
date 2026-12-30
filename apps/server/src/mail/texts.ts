@@ -27,7 +27,17 @@ export interface VerifyFacts {
   forgetAfterDays?: number;
   /** Name, address, phone and email of whoever runs the game. */
   operator?: string;
+  invited?: boolean;
 }
+
+/**
+ * Anybody can type the address of somebody else beside an invitation. So whoever would become part of a family that was there
+ * before reads it before the address is confirmed, and without a name: until then this may be the mailbox of a stranger.
+ */
+const INVITED: Record<MailLanguage, string> = {
+  en: 'Somebody invited you into a family that is already here. Its grown-ups see and change everything about the children in it, also about a child that you add. You do not know them? Then do not use the link.',
+  es: 'Alguien te invitó a una familia que ya existe. Sus adultos ven y cambian todo sobre los menores que hay en ella, también sobre un menor que añadas tú. ¿No los conoces? Entonces no uses el enlace.',
+};
 
 export interface ConsentFacts {
   website: string;
@@ -51,7 +61,8 @@ export interface MailWords {
   signature: (game: string) => string;
   questions: (address: string) => string;
   verifyEmail: (d: VerifyFacts) => MailText;
-  resetPassword: (d: { minutes: number }) => MailText;
+  /** `invited`: a new password confirms the address as well. */
+  resetPassword: (d: { minutes: number; invited?: boolean }) => MailText;
   approval: (d: { nickname: string; kind: ApprovalKind }) => MailText;
   consent: (d: ConsentFacts) => MailText;
   childDeleted: (d: { nickname: string; date: string }) => MailText;
@@ -67,11 +78,12 @@ const en: MailWords = {
   questions: (address) => `Questions? Just write to ${address}.`,
 
   // the law wants parents to read this before we store anything about a child: docs/legal/en/parental-consent.md, text 1
-  verifyEmail: ({ game, website, hours, forgetAfterDays, operator }) => ({
+  verifyEmail: ({ game, website, hours, forgetAfterDays, operator, invited }) => ({
     subject: "Your yes or no for your child's game",
     title: 'Nice to meet you!',
     body: [
       `Somebody, hopefully you, made a ${game} family account with this email address. Before you can add a child, we need your permission. Without it we store nothing about your child, and your child can still play on the phone.`,
+      ...(invited ? [INVITED.en] : []),
     ],
     facts: [
       [
@@ -83,7 +95,7 @@ const en: MailWords = {
       ['Never', 'the real name, the birthday, photos, contacts, or where your child is.'],
     ],
     more: { label: 'The whole notice', address: `${website}/privacy` },
-    button: 'This is my address. I want to add a child',
+    button: invited ? 'This is my address, and I know this family' : 'This is my address. I want to add a child',
     notes: [
       `The link works for ${hours} hours. You can always ask for a new one in the game.`,
       ...(forgetAfterDays
@@ -93,12 +105,13 @@ const en: MailWords = {
     ],
   }),
 
-  resetPassword: ({ minutes }) => ({
+  resetPassword: ({ minutes, invited }) => ({
     subject: 'Choose a new password',
     title: 'A new password',
     body: [
       'Forgetting a password happens to the best of us.',
       'Here you can choose a new one. Your family, your friends and your album stay exactly as they are.',
+      ...(invited ? [INVITED.en] : []),
     ],
     button: 'Choose a new password',
     notes: [
@@ -124,8 +137,8 @@ const en: MailWords = {
     };
   },
 
-  // a day after the yes. The words of docs/legal/en/parental-consent.md, text 3
-  consent: ({ website, nickname, date, version, yours, operator }) => {
+  // a day after the yes. The words of docs/legal/en/parental-consent.md, text 3. And text 4: whoever said it does not decide any more
+  consent: ({ website, nickname, date, version, yours, stillThere, operator }) => {
     const theWay = `Open the button and choose "Delete", or simply answer this email. Then we delete the profile of ${nickname}. The child can go on playing on the phone, without an account.`;
     return {
       subject: yours ? `You said yes for ${nickname}` : `The yes for ${nickname}`,
@@ -133,7 +146,9 @@ const en: MailWords = {
       body: [
         yours
           ? `On ${date} you allowed us to store the game of ${nickname}. This email makes sure that it was really you.`
-          : `The grown-up who allowed us to store the game of ${nickname} has left your family. Now you decide.`,
+          : stillThere
+            ? `The grown-up who allowed us to store the game of ${nickname} cannot decide about it at the moment. Now you do.`
+            : `The grown-up who allowed us to store the game of ${nickname} has left your family. Now you decide.`,
       ],
       facts: yours
         ? [
@@ -144,14 +159,15 @@ const en: MailWords = {
             ],
           ]
         : [
-            ['Everything may stay as it is?', 'Then you do not have to do anything.'],
+            [`May ${nickname} play on?`, 'Then open the button and say yes yourself.'],
             ['You would rather not, now or on any other day?', theWay],
+            ['You want to think about it?', 'Take your time. Until you decide, everything stays as it is.'],
           ],
       more: {
         label: yours ? 'The text that you agreed to' : 'The text that was agreed to',
         address: `${website}/consent/${version}`,
       },
-      button: 'Look at it or take it back',
+      button: yours ? 'Look at it or take it back' : 'Look at it and decide',
       notes: operator ? [operator] : [],
     };
   },
@@ -204,11 +220,12 @@ const es: MailWords = {
   questions: (address) => `¿Preguntas? Escríbenos a ${address}.`,
 
   // docs/legal/es/parental-consent.md, text 1
-  verifyEmail: ({ game, website, hours, forgetAfterDays, operator }) => ({
+  verifyEmail: ({ game, website, hours, forgetAfterDays, operator, invited }) => ({
     subject: 'Tu sí o tu no para que juegue tu hijo o hija',
     title: '¡Mucho gusto!',
     body: [
       `Alguien, esperamos que tú, creó una cuenta familiar de ${game} con esta dirección de correo. Antes de añadir a un menor necesitamos tu permiso. Sin él no guardamos nada sobre tu hijo o hija, y puede seguir jugando en el teléfono.`,
+      ...(invited ? [INVITED.es] : []),
     ],
     facts: [
       [
@@ -223,7 +240,7 @@ const es: MailWords = {
       ['Nunca', 'el nombre real, el cumpleaños, fotos, contactos ni dónde está el menor.'],
     ],
     more: { label: 'El aviso completo', address: `${website}/es/privacy` },
-    button: 'Es mi dirección. Quiero añadir a un menor',
+    button: invited ? 'Es mi dirección, y conozco a esta familia' : 'Es mi dirección. Quiero añadir a un menor',
     notes: [
       `El enlace funciona durante ${hours} horas. Siempre puedes pedir otro en el juego.`,
       ...(forgetAfterDays
@@ -235,12 +252,13 @@ const es: MailWords = {
     ],
   }),
 
-  resetPassword: ({ minutes }) => ({
+  resetPassword: ({ minutes, invited }) => ({
     subject: 'Elige una contraseña nueva',
     title: 'Una contraseña nueva',
     body: [
       'Olvidar una contraseña le pasa a cualquiera.',
       'Aquí puedes elegir otra. Tu familia, tus amistades y tu álbum se quedan exactamente como están.',
+      ...(invited ? [INVITED.es] : []),
     ],
     button: 'Elegir otra contraseña',
     notes: [
@@ -266,8 +284,8 @@ const es: MailWords = {
     };
   },
 
-  // docs/legal/es/parental-consent.md, text 3
-  consent: ({ website, nickname, date, version, yours, operator }) => {
+  // docs/legal/es/parental-consent.md, texts 3 and 4
+  consent: ({ website, nickname, date, version, yours, stillThere, operator }) => {
     const theWay = `Abre el botón y elige «Borrar», o simplemente contesta a este correo. Entonces borramos el perfil de ${nickname}. Podrá seguir jugando en el teléfono, sin cuenta.`;
     return {
       subject: yours ? `Dijiste que sí para ${nickname}` : `El sí para ${nickname}`,
@@ -275,7 +293,9 @@ const es: MailWords = {
       body: [
         yours
           ? `El ${date} nos permitiste guardar la partida de ${nickname}. Con este correo comprobamos que de verdad fuiste tú.`
-          : `La persona adulta que nos permitió guardar la partida de ${nickname} ya no está en tu familia. Ahora decides tú.`,
+          : stillThere
+            ? `La persona adulta que nos permitió guardar la partida de ${nickname} no puede decidir sobre ella en este momento. Ahora decides tú.`
+            : `La persona adulta que nos permitió guardar la partida de ${nickname} ya no está en tu familia. Ahora decides tú.`,
       ],
       facts: yours
         ? [
@@ -283,14 +303,15 @@ const es: MailWords = {
             ['¿No fuiste tú, o has cambiado de idea?', `Puedes retirar tu sí ahora o cualquier otro día. ${theWay}`],
           ]
         : [
-            ['¿Puede quedarse todo como está?', 'Entonces no tienes que hacer nada.'],
+            [`¿Puede ${nickname} seguir jugando?`, 'Entonces abre el botón y di que sí tú también.'],
             ['¿Prefieres que no, ahora o cualquier otro día?', theWay],
+            ['¿Quieres pensarlo?', 'Tómate tu tiempo. Mientras no decidas, todo se queda como está.'],
           ],
       more: {
         label: yours ? 'El texto que aceptaste' : 'El texto que se aceptó',
         address: `${website}/es/consent/${version}`,
       },
-      button: yours ? 'Verlo o retirar mi sí' : 'Verlo o retirar el sí',
+      button: yours ? 'Verlo o retirar mi sí' : 'Verlo y decidir',
       notes: operator ? [operator] : [],
     };
   },

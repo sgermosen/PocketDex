@@ -23,8 +23,10 @@ export const verifyEmailMail = (
   { link, ...facts }: { link: string } & Omit<VerifyFacts, 'game' | 'website'>,
 ): Mail => build(who, wordsFor(who).verifyEmail({ game: brand.game, website: brand.website, ...facts }), link);
 
-export const resetPasswordMail = (who: Recipient, d: { link: string; minutes: number }): Mail =>
-  build(who, wordsFor(who).resetPassword({ minutes: d.minutes }), d.link);
+export const resetPasswordMail = (
+  who: Recipient,
+  { link, ...facts }: { link: string; minutes: number; invited?: boolean },
+): Mail => build(who, wordsFor(who).resetPassword(facts), link);
 
 /** The stored name of a child as the parent reads it in the game. */
 export const nameFor = ({ locale }: Pick<Recipient, 'locale'>, nickname: string): string =>

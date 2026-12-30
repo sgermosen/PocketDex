@@ -275,6 +275,35 @@ describe('a grown-up who has just come in', () => {
     expect((await letterTo(alone)).at(-1)!.text).not.toContain('together with');
   });
 
+  it('is warned before the address is confirmed, whatever letter does it, and reads no name until then', async () => {
+    const warning = /invited you into a family that is already here/;
+    const last = async (who: Phone) => {
+      await strict.settled();
+      const { text } = strict.mails.findLast(({ to }) => to === who.email)!;
+      return { text: text.replace(/\s+/g, ' '), isMarked: /#[\w-]{40,}\.invited\s/.test(text) };
+    };
+    const forgot = async (who: Phone) => {
+      await who.ok('POST /v1/auth/forgot', { body: { email: who.email } });
+      return last(who);
+    };
+    const stranger = await strict.parent({ nickname: 'Quiet Teapot' });
+    // an own family: nobody was there before
+    expect(await last(stranger)).toMatchObject({ text: expect.not.stringMatching(warning), isMarked: false });
+    await confirmAddress(strict, stranger);
+
+    const victim = await strict.parent(await invitedBy(stranger));
+    const letters = [await last(victim), await forgot(victim)];
+    await victim.ok('POST /v1/account/verification');
+    letters.push(await last(victim));
+    for (const letter of letters) {
+      expect(letter).toMatchObject({ text: expect.stringMatching(warning), isMarked: true });
+      expect(letter.text).not.toContain('Quiet Teapot');
+    }
+    // whoever has confirmed knows the family by now
+    await confirmAddress(strict, victim);
+    expect(await forgot(victim)).toMatchObject({ text: expect.not.stringMatching(warning), isMarked: false });
+  });
+
   it('decides nothing about a child before the own address is confirmed', async () => {
     const mum = await confirmed();
     const kid = await strict.kid(mum, { ageBand: 'little' });

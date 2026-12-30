@@ -295,6 +295,29 @@ describe('web pages', () => {
     expect(goodbye.title()).toBe('We delete it on March 24, 2027.');
   });
 
+  it.each(['en', 'es'] as const)(
+    'tell whoever was invited what confirming means, before anything is sent: %s',
+    async (language) => {
+      const [code, token] = [await script(), 's'.repeat(43)];
+      const { verify, reset } = LINK_TEXTS[language];
+      const open = (kind: string, end: string) => openPage(code, { kind, hash: `#${token}${end}`, language });
+
+      const address = await open('verify', '.invited');
+      expect([address.title(), address.text(), address.sent]).toEqual([verify.invited.title, verify.invited.text, []]);
+      await address.press(verify.invited.button);
+      expect(address.sent).toEqual([{ path: '/v1/auth/verify-email', body: { token } }]);
+      expect(address.address()).toBe('/link/verify');
+
+      const password = await open('reset', '.invited');
+      expect(password.text()).toBe(reset.introInvited);
+      await password.type('seven sleepy umbrellas');
+      expect(password.sent).toEqual([{ path: '/v1/auth/reset', body: { token, password: 'seven sleepy umbrellas' } }]);
+
+      const [plain, own] = [await open('verify', ''), await open('reset', '')];
+      expect([plain.text(), own.text()]).toEqual([verify.text, reset.intro]);
+    },
+  );
+
   it.each([
     ['en-US', 'Now you decide for Brave Marmot', 'Yes, Brave Marmot plays on', '/consent/'],
     ['es-MX', 'Ahora decides tú por Brave Marmot', 'Sí, Brave Marmot sigue jugando', '/es/consent/'],

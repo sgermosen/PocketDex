@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:26
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md]
+files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md, apps/mobile/src/services/phone/audio.ts]
 verify: npx vitest run --project mobile walk-sound mixer
 parts: []
 ---
@@ -56,11 +56,11 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 3.7).
    The first repair had two narrow voices that howled (13 dB above everything around them, a ghost for a small child); now they are wide bands, and leaves flutter over them
 4. Done: the volumes in `walk-sound.ts`, measured in the whole mix of every globe (music at 0.6 and sounds at 0.85, as on a new phone): music -22.5 LUFS, the loudest moment of a step -40 to -42, a loop over a minute -43 to -46. With both of them the whole is less than 0.15 dB louder than the music alone
-5. Done: `e2e/globe-sound.spec.ts`, six tests, all green here at 15:45 UTC. The browser itself is asked what it plays (`HTMLMediaElement.play` remembers its players), because the diary only knows what was asked for. They found one fault, repaired and with a test: a keeper that stands made steps, because its place was told once more.
+5. Done: `e2e/globe-sound.spec.ts`, seven tests, all green here at 15:50 UTC. The browser itself is asked what it plays (`HTMLMediaElement.play` remembers its players), because the diary only knows what was asked for. They found one fault, repaired and with a test: a keeper that stands made steps, because its place was told once more.
    The diary of the pretend phone has the pages `loops` and `steps` (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
 6. Done: `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played, and what a new ground or weather needs
 7. Done: "Seen from outside" in T-284 (festival particles) and in T-037 (the times of the glide)
-8. In work: `npm run look -- globe`, all tests of the globe on a machine of GitHub
+8. In work since 15:49 UTC: `npm run look -- globe`, all tests of the globe on a machine of GitHub. Its answer: `npm run look -- --answer web-globe-myab2gae`
 9. Nobody has heard it with ears yet: line H18 of the sheet for real phones in `apps/mobile/README.md` says what to do and what is right. Whether a loop goes on without a gap on a phone can only be heard there, too
 
 Decided so far, with the reason:
@@ -78,3 +78,5 @@ Decided so far, with the reason:
 - **The flat globe has steps, too:** its keeper glides from place to place, and a clock takes a step every 0.36 s while it is on its way (the times are those of `STEP_MS` in `stage/flat/place.ts`, a file of T-037). With the battery saver it jumps, and then nobody walks.
   Slower than 0.42 m/s it makes no step, as in the 3D picture (`STARTS` in `stage/globe/follow.ts`): satellites wander a little while a family stands
 - **By steps nobody comes closer to the glass than about 40 m**, because the figure turns round by itself (`SHORE_M` in `packages/globe/src/walk/steps.ts`). So the wind is heard for about a minute at the edge of a large globe, and hardly ever in the smallest one. That is meant so: a small globe would be nothing but edge
+- **In the browser of an iPhone the faint sounds are left out** (`knowsOnlyFull` in `services/phone/audio.ts`). It is only about the page to try the game out (`npm run playable`): there an iPhone plays every sound with its full voice, whatever the page says, and crickets would be thirty times as loud as meant. Everything below a tenth of the full voice stays silent there.
+  The app is never like that, and never asks. Taps are still louder there than they should be, see the answer of this task
