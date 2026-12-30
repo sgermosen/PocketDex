@@ -106,10 +106,10 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
       scheduleOnRN(setPressed, -1);
       scheduleOnRN(choose, move);
     },
-    up: () => {
+    up: (lifted) => {
       'worklet';
       finger.value = null;
-      if (start.value && arrow.value >= 0) scheduleOnRN(choose, arrow.value);
+      if (lifted && start.value && arrow.value >= 0) scheduleOnRN(choose, arrow.value);
       scheduleOnRN(setPressed, -1);
     },
   });
@@ -230,7 +230,7 @@ interface ArrowButtonProps {
   wanted: boolean;
   onPress(): void;
 }
-/** The glass above it takes the finger, so its own `onPress` is only for screen readers and keys. */
+/** A finger goes through it to the glass, so `onPress` is only for screen readers and keys. */
 function ArrowButton({ move, label, floor, held, shown, wanted, onPress }: ArrowButtonProps) {
   const { button, thick, buttons } = floor;
   const { x, y } = buttons[move]!;

@@ -252,8 +252,8 @@ interface CushionProps {
   onPress(side: 0 | 1): void;
 }
 /**
- * Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. The glass above
- * takes the finger, so `onPress` is only for screen readers and keys.
+ * Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. A finger goes
+ * through them to the glass, so `onPress` is only for screen readers and keys.
  */
 function Cushion({ side, at, size, label, held, round: { store }, onPress }: CushionProps) {
   const next = useStore(store, ({ game }) => game.cushion === side && game.time - game.touched >= game.slow);
