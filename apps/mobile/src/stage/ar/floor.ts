@@ -77,8 +77,8 @@ export interface SpotWish {
 
 /** A surface must lie this far below the phone: nobody stands on a shelf in front of a nose. */
 const BELOW_EYES = 0.25;
-/** Degrees next to the middle of the picture in which a place still counts as "where I look". */
-const IN_SIGHT = 24;
+/** Degrees next to the middle of the picture in which somebody is still whole in it: an upright phone sees 17 to each side. */
+const IN_SIGHT = 12;
 const degrees = (rad: number): number => (rad * 180) / Math.PI;
 
 /** The place of this plane that is nearest to a point, with room for somebody. null = too small. */
@@ -117,8 +117,8 @@ export function spotFor(planes: Iterable<Plane>, eye: Eye, { near, far, wish, sp
     if (off > IN_SIGHT) continue;
     const spot: Spot = { position: [place[0], plane.middle[1], place[1]], yaw: degrees(Math.atan2(-dx, -dz)) };
     // what lies exactly in the middle comes first, then what is nearest to the eye
-    const steps = Math.floor(off / 8);
-    const before = best && Math.floor(best.off / 8);
+    const steps = Math.floor(off / 6);
+    const before = best && Math.floor(best.off / 6);
     const nearer = best !== null && Math.hypot(distance, below) < best.away;
     if (best === null || before === null || steps < before || (steps === before && nearer))
       best = { spot, off, away: Math.hypot(distance, below) };
@@ -133,13 +133,24 @@ export function fromPlace({ position, yaw }: Spot, [x, , z]: V3): { x: number; z
   return { x: dx * Math.cos(a) - dz * Math.sin(a), z: dx * Math.sin(a) + dz * Math.cos(a) };
 }
 
-/** Friends side by side on an arc around the phone, all looking at it. `away` = metres from the phone to the middle one. */
-export function arcOf(widths: readonly number[], away: number, gap = 0.12): Pose2[] {
-  const whole = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1);
-  let from = -whole / 2;
-  return widths.map((width) => {
+/** Friends stand this far from each other when there is room. */
+const GAP = 0.12;
+/** Metres that an upright phone sees from left to right, one metre away. A little less, for the edge. */
+const PICTURE = 0.54;
+/**
+ * Friends side by side on an arc around the phone, all looking at it. `away` = metres from the phone to the middle one. When they are too
+ * wide for the picture they move together as people do for a photo: the outer ones a step back, behind the shoulders of the middle one.
+ */
+export function arcOf(widths: readonly number[], away: number): Pose2[] {
+  const between = Math.max(1, widths.length - 1);
+  const sum = widths.reduce((all, width) => all + width, 0);
+  const gap = clamp((away * PICTURE - sum) / between, -0.35 * Math.min(...widths, 1), GAP);
+  const middle = (widths.length - 1) / 2;
+  let from = -(sum + gap * (widths.length - 1)) / 2;
+  return widths.map((width, i) => {
     const angle = (from + width / 2) / away;
     from += width + gap;
-    return { x: Math.sin(angle) * away, z: away - Math.cos(angle) * away, yaw: -degrees(angle) };
+    const far = away + (gap < 0 && widths.length > 2 && i !== middle ? 0.3 - gap : 0);
+    return { x: Math.sin(angle) * far, z: away - Math.cos(angle) * far, yaw: -degrees(angle) };
   });
 }

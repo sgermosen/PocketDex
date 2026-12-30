@@ -12,8 +12,9 @@ export function RoomSigns({ room: { open, hint, leave } }: { room: Pick<RealRoom
       <Button
         label={t('ar.button.leave')}
         icon="sign-close"
-        // Wick has just asked whether we go on with the picture: then this is the next step
-        kind={hint === 'nothing' ? 'primary' : 'quiet'}
+        // on paper, because nobody knows what the camera sees behind it. And when Wick has just asked whether we go on with the
+        // picture, this is the next step
+        kind={hint === 'nothing' ? 'primary' : 'secondary'}
         feeling="close"
         onPress={leave}
         style={styles.button}

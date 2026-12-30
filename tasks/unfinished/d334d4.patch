@@ -1,0 +1,506 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/saga/GlobeShelf.tsx b/apps/mobile/src/features/saga/GlobeShelf.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f95d75563484e5ceff794f50e7a125e390fd333a
+--- /dev/null
++++ b/apps/mobile/src/features/saga/GlobeShelf.tsx
+@@ -0,0 +1,211 @@
++import type { RealmDef, RealmId } from '@game/core';
++import { realmShare } from '@game/core';
++import { memo, useEffect, useMemo, useRef, useState } from 'react';
++import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
++import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
++import Svg, { Path } from 'react-native-svg';
++import { useGame } from '../../state/index.ts';
++import { arc } from '../../ui/icons/draw.ts';
++import { colours, Drawn, feel, glide, SPACE, useText, useTheme } from '../../ui/index.ts';
++import { Figure } from './Figure.tsx';
++import { glassOf, globeAsleep, globeBehind } from './snow-globe.ts';
++
++/** Height of the board on which the globes stand. */
++const BOARD = 14;
++/** Above the globes, so that the one that is looked at can come up. */
++const AIR = 8;
++export const shelfHeight = (globe: number): number => AIR + globe + BOARD;
++
++export interface GlobeShelfProps {
++  /** Width and height of a globe. */
++  size: number;
++  looked: RealmId;
++  onLook: (realm: RealmDef) => void;
++}
++
++/** Eight snow globes on a wooden board. The one that is looked at stands in the middle, in the light. */
++export function GlobeShelf({ size, looked, onLook }: GlobeShelfProps) {
++  const t = useText();
++  const { calm } = useTheme();
++  const realms = useGame((g) => g.content.realms);
++  const list = useRef<ScrollView>(null);
++  const [room, setRoom] = useState(0);
++  const step = size + SPACE.small;
++  const length = realms.length * step - SPACE.small + 2 * SPACE.normal;
++  const index = realms.findIndex(({ id }) => id === looked);
++  const place = Math.min(Math.max(0, length - room), Math.max(0, SPACE.normal + index * step - (room - size) / 2));
++
++  // the first time it simply lies there, later everybody sees it move
++  const opened = useRef(false);
++  useEffect(() => {
++    if (room <= 0) return;
++    list.current?.scrollTo({ x: place, animated: opened.current && !calm });
++    opened.current = true;
++  }, [place, room, calm]);
++
++  return (
++    <View accessibilityRole="tablist" accessibilityLabel={t('saga.shelf')} testID="globe-shelf">
++      <ScrollView
++        ref={list}
++        horizontal
++        showsHorizontalScrollIndicator={false}
++        // a sleeping screen has no width, but its shelf stays where it was
++        onLayout={({ nativeEvent }) => setRoom((old) => nativeEvent.layout.width || old)}
++        contentContainerStyle={styles.row}
++      >
++        {realms.map((realm) => (
++          <SnowGlobe
++            key={realm.id}
++            realm={realm}
++            size={size}
++            looked={realm.id === looked}
++            onPress={() => onLook(realm)}
++          />
++        ))}
++      </ScrollView>
++      <View style={styles.board} pointerEvents="none">
++        <View style={styles.edge} />
++      </View>
++    </View>
++  );
++}
++
++/** The guardian behind the glass, as a share of the globe. */
++const INSIDE = 0.56;
++
++const SnowGlobe = memo(function SnowGlobe({
++  realm,
++  size,
++  looked,
++  onPress,
++}: {
++  realm: RealmDef;
++  size: number;
++  looked: boolean;
++  onPress: () => void;
++}) {
++  const t = useText();
++  const { calm } = useTheme();
++  const awake = useGame((g) => g.player.realms[realm.id]?.unlocked ?? false);
++  const share = useGame((g) => realmShare(g.player, realm));
++  const met = useGame((g) => !!g.player.album[realm.guardian]?.purified);
++  const guardian = useGame((g) => g.content.speciesById.get(realm.guardian));
++  const drawings = useMemo(
++    () => (awake ? { behind: globeBehind(realm.theme), glass: glassOf(realm.theme) } : { behind: globeAsleep(realm.theme) }),
++    [awake, realm.theme],
++  );
++
++  const up = useSharedValue(looked ? 1 : 0);
++  const turn = useSharedValue(0);
++  useEffect(() => {
++    up.value = glide(looked ? 1 : 0, calm, 'pop');
++  }, [looked, calm, up]);
++  const style = useAnimatedStyle(() => ({
++    transform: [{ translateY: -4 * up.value }, { rotate: `${turn.value}deg` }, { scale: 1 + 0.05 * up.value }],
++  }));
++  const light = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, up.value)) }));
++
++  const label = !awake
++    ? t('saga.asleep.label', { globe: realm.name })
++    : share === 1
++      ? t('saga.shines', { globe: realm.name })
++      : realm.name;
++  const inner = size * (awake ? 0.76 : 0.84);
++  return (
++    <Pressable
++      accessibilityRole="tab"
++      accessibilityLabel={label}
++      aria-selected={looked}
++      onPress={() => {
++        if (awake) feel.tab();
++        // somebody turns over under the cloth
++        else if (!calm)
++          turn.value = withSequence(
++            withTiming(-5, { duration: 90 }),
++            withTiming(4, { duration: 150 }),
++            withTiming(-2, { duration: 140 }),
++            withTiming(0, { duration: 120 }),
++          );
++        onPress();
++      }}
++      style={{ width: size, height: size }}
++      testID={`globe-${realm.id}`}
++    >
++      <Animated.View style={[styles.light, light]} />
++      <Animated.View style={[styles.globe, style]}>
++        {awake ? <Stitches share={share} size={size} /> : null}
++        <View style={{ width: inner, height: inner }}>
++          <Drawn drawing={drawings.behind} size={inner} />
++          {drawings.glass ? (
++            <>
++              {guardian ? (
++                <View style={[styles.guardian, { top: inner * 0.14 }]}>
++                  <Figure species={guardian} size={inner * INSIDE} look={met ? 'friend' : 'shape'} />
++                </View>
++              ) : null}
++              <View style={styles.glass}>
++                <Drawn drawing={drawings.glass} size={inner} />
++              </View>
++            </>
++          ) : null}
++        </View>
++      </Animated.View>
++    </Pressable>
++  );
++});
++
++/** One stitch for each stage, around the glass and open where the foot stands. */
++const STITCHES = 12;
++const OPEN = { from: 128, to: 412 } as const;
++
++function Stitches({ share, size }: { share: number; size: number }) {
++  const done = Math.round(share * STITCHES);
++  const step = (OPEN.to - OPEN.from) / STITCHES;
++  const thread = (from: number, to: number): string =>
++    Array.from({ length: to - from }, (_, i) => {
++      const start = OPEN.from + (from + i) * step;
++      return arc(42, 40, 37.4, start + 4.6, start + step - 4.6);
++    }).join('');
++  return (
++    <Svg width={size} height={size} viewBox="0 0 84 84" style={StyleSheet.absoluteFill} aria-hidden>
++      <Path d={thread(done, STITCHES)} stroke="#8c532a" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" fill="none" />
++      <Path d={thread(0, done)} stroke="#7c430f" strokeWidth={7.4} strokeLinecap="round" fill="none" />
++      <Path d={thread(0, done)} stroke="#ffd15c" strokeWidth={4.4} strokeLinecap="round" fill="none" />
++    </Svg>
++  );
++}
++
++const styles = StyleSheet.create({
++  row: {
++    flexGrow: 1,
++    justifyContent: 'center',
++    gap: SPACE.small,
++    paddingHorizontal: SPACE.normal,
++    paddingTop: AIR,
++    paddingBottom: BOARD - 6,
++  },
++  globe: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
++  guardian: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
++  glass: { position: 'absolute', left: 0, top: 0 },
++  light: {
++    position: 'absolute',
++    top: -8,
++    left: -10,
++    right: -10,
++    bottom: -6,
++    backgroundImage: 'radial-gradient(circle, rgba(255,246,214,0.95) 0%, rgba(255,236,176,0.55) 52%, rgba(255,236,176,0) 70%)',
++  },
++  // the globes stand on it, a little in front of its back edge
++  board: {
++    position: 'absolute',
++    left: 0,
++    right: 0,
++    bottom: 0,
++    height: BOARD,
++    zIndex: -1,
++    backgroundColor: '#b87641',
++    borderTopWidth: 2,
++    borderColor: colours.woodDeep,
++  },
++  edge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 5, backgroundColor: '#8f5730' },
++});
+diff --git a/apps/mobile/src/features/saga/index.ts b/apps/mobile/src/features/saga/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c96116c949d8f5644d20e9fc2d659ba473d1227
+--- /dev/null
++++ b/apps/mobile/src/features/saga/index.ts
+@@ -0,0 +1,9 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { SagaScreen } from './SagaScreen.tsx';
++import { StageScreen } from './StageScreen.tsx';
++
++/** The tab "Journey": where are we, what have we done, what comes next. And the postcard of one stage. */
++export const screens = {
++  saga: { component: SagaScreen, presentation: 'full', tab: 'saga' },
++  stage: { component: StageScreen, presentation: 'sheet' },
++} satisfies ScreenTable;
+diff --git a/apps/mobile/test/features/saga.test.ts b/apps/mobile/test/features/saga.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd7367ce4783d935b1d7bcef809053ef864ea21b
+--- /dev/null
++++ b/apps/mobile/test/features/saga.test.ts
+@@ -0,0 +1,265 @@
++import { content } from '@game/content';
++import type { PlayerState, RealmDef, RealmId, StageDef, StageId, StageProgress } from '@game/core';
++import { execute, newPlayer, newStageProgress, realmShare, targetOf } from '@game/core';
++import { describe, expect, it } from 'vitest';
++import {
++  bigStep,
++  cheersTogether,
++  nextStep,
++  waitingGuardian,
++  wonMatch,
++} from '../../src/features/saga/next-step.ts';
++import { friendsBeside, STEP, stopsOf, untoldIn, wayThrough } from '../../src/features/saga/path.ts';
++import { markerOf } from '../../src/state/stories.ts';
++
++const NOW = Date.UTC(2026, 4, 30, 15);
++const [first, second, third] = content.realms as [RealmDef, RealmDef, RealmDef];
++const newcomer = newPlayer(content, { id: 'p1', now: NOW, guest: true });
++const stage = (id: StageId): StageDef => content.realms.flatMap((r) => r.stages).find((one) => one.id === id)!;
++
++const finished = (def: StageDef, stars: 1 | 2 | 3 = 1): StageProgress => ({
++  ...newStageProgress(def.goals.length, def.bonus?.length ?? 0),
++  goals: def.goals.map(targetOf),
++  bonus: (def.bonus ?? []).map((goal, i) => (i < stars - 1 ? targetOf(goal) : 0)),
++  cleared: true,
++  stars,
++});
++/** So many stages are behind somebody in this globe, and everything before it is finished. */
++function at(realm: RealmDef, behind: number, change: Record<StageId, Partial<StageProgress>> = {}): PlayerState {
++  const realms: PlayerState['realms'] = {};
++  for (const one of content.realms.filter(({ order }) => order <= realm.order)) {
++    const done = one === realm ? behind : one.stages.length;
++    const stages = Object.fromEntries(one.stages.slice(0, done).map((def) => [def.id, finished(def)]));
++    if (one === realm)
++      for (const [id, part] of Object.entries(change)) {
++        const def = stage(id);
++        stages[id] = { ...(stages[id] ?? newStageProgress(def.goals.length, def.bonus?.length ?? 0)), ...part };
++      }
++    realms[one.id] = { unlocked: true, stage: done, stages, cleared: done === one.stages.length, introSeen: true };
++  }
++  const next = content.realms.find(({ unlockAfter }) => unlockAfter === realm.id);
++  if (next && behind === realm.stages.length)
++    realms[next.id] = { unlocked: true, stage: 0, stages: {}, cleared: false, introSeen: false };
++  return { ...newcomer, realm: realm.id, realms };
++}
++const goTo = (player: PlayerState, realm: RealmId): PlayerState => ({ ...player, realm });
++const count = (player: PlayerState, realm: RealmDef) => {
++  const states = stopsOf(player, realm).map(({ state }) => state);
++  return (['done', 'here', 'near', 'mist'] as const).map((state) => states.filter((one) => one === state).length);
++};
++
++describe('the stops of a globe', () => {
++  it('shows the first three to somebody who has just begun, and the Mist hides the rest', () => {
++    expect(count(newcomer, first)).toEqual([0, 1, 2, 9]);
++    expect(stopsOf(newcomer, first)[0]).toMatchObject({ state: 'here', stars: 0, present: false, y: 0 });
++  });
++
++  it('has the finished ones above and the end in sight', () => {
++    expect(count(at(first, 5), first)).toEqual([5, 1, 2, 4]);
++    expect(count(at(first, 10), first)).toEqual([10, 1, 1, 0]);
++    expect(count(at(first, 12), first)).toEqual([12, 0, 0, 0]);
++  });
++
++  it('shows a globe that is awake while the family is in another one, and nothing of one that sleeps', () => {
++    const player = at(first, 12);
++    expect(count(player, second)).toEqual([0, 1, 2, 9]);
++    expect(stopsOf(player, third)).toEqual([]);
++    expect(stopsOf(newcomer, second)).toEqual([]);
++  });
++
++  it('tells of a present until it was fetched', () => {
++    const present = (bonusClaimed: boolean) =>
++      stopsOf(at(first, 5, { 'ch-02': { ...finished(stage('ch-02'), 3), bonusClaimed } }), first).map((s) => s.present);
++    expect(present(false).indexOf(true)).toBe(1);
++    expect(present(true)).not.toContain(true);
++  });
++
++  it('leaves one side free for the title of every stop, on the smallest phone too', () => {
++    for (const { stage: def, x, y } of stopsOf(newcomer, first)) {
++      expect(x, def.id).toBeGreaterThanOrEqual(0.2);
++      expect(x, def.id).toBeLessThanOrEqual(0.8);
++      expect(y % STEP).toBe(0);
++      const last = def === first.stages.at(-1);
++      if (last) expect(x).toBe(0.5);
++      else expect(Math.max(x, 1 - x) * 320 - 36 - 24, def.id).toBeGreaterThan(150);
++    }
++  });
++
++  it('reads and never writes', () => {
++    const player = structuredClone(at(first, 5));
++    const before = structuredClone(player);
++    for (const realm of content.realms) {
++      const stops = stopsOf(player, realm);
++      untoldIn(player, content, stops);
++      friendsBeside(player, content, realm, stops);
++      bigStep(player, content, realm.id);
++      for (const def of realm.stages) nextStep(player, content, realm, def);
++    }
++    expect(player).toEqual(before);
++  });
++});
++
++describe('the way through them', () => {
++  const legs = (d: string) => d.split('C').length - 1;
++
++  it('is in two parts that meet at the stop that is on', () => {
++    const stops = stopsOf(at(first, 5), first);
++    const { walked, ahead } = wayThrough(stops, 390);
++    expect(legs(walked)).toBe(5);
++    // two that can be seen, and one more that runs into the Mist
++    expect(legs(ahead)).toBe(3);
++    const here = stops[5]!;
++    expect(walked.endsWith(`${Math.round(here.x * 3900) / 10} ${here.y}`)).toBe(true);
++    expect(ahead.startsWith(`M${Math.round(here.x * 3900) / 10} ${here.y}C`)).toBe(true);
++  });
++
++  it('has no walked part for a newcomer, and nothing ahead in a finished globe', () => {
++    expect(wayThrough(stopsOf(newcomer, first)).walked).toBe('');
++    expect(wayThrough(stopsOf(at(first, 12), first)).ahead).toBe('');
++    expect(legs(wayThrough(stopsOf(at(first, 12), first)).walked)).toBe(11);
++    expect(wayThrough([])).toEqual({ walked: '', ahead: '' });
++  });
++});
++
++describe('friends beside the way', () => {
++  it('are those who were helped, at most one between two stops, and nobody stands in the Mist', () => {
++    const wild = content.wildByRealm.get(first.id)!;
++    const met = (many: number, player = at(first, 5)): PlayerState => ({
++      ...player,
++      album: Object.fromEntries(wild.slice(0, many).map(({ id }) => [id, { seen: 1, purified: 1, traded: 0 }])),
++    });
++    const beside = (player: PlayerState) => friendsBeside(player, content, first, stopsOf(player, first));
++    expect(beside(at(first, 5))).toEqual([]);
++    expect(beside(met(2)).map(({ id }) => id)).toEqual(wild.slice(0, 2).map(({ id }) => id));
++    expect(beside(met(30))).toHaveLength(7);
++    expect(beside(met(30, at(first, 12)))).toHaveLength(11);
++  });
++});
++
++describe('stories that wait on the way', () => {
++  const untold = (player: PlayerState, realm = first) => [...untoldIn(player, content, stopsOf(player, realm))];
++  const told = (player: PlayerState, beats: 'intro' | 'outro', id: StageId): PlayerState => {
++    const result = execute(player, markerOf({ beats, stage: id }, player, content)!, { now: NOW, tz: 0, content });
++    if (!result.ok) throw new Error(result.message);
++    return result.state;
++  };
++
++  it('are the beginning of the stage that is on and the newest end', () => {
++    // ch-03 and ch-04 have an end, ch-06 a beginning
++    const player = at(first, 5);
++    expect(untold(player)).toEqual(['ch-06', 'ch-04']);
++    expect(untold(told(player, 'intro', 'ch-06'))).toEqual(['ch-04']);
++    expect(untold(told(player, 'outro', 'ch-04'))).toEqual(['ch-06']);
++  });
++
++  it('are none where nothing is told', () => {
++    expect(untold(at(first, 2))).toEqual([]);
++  });
++});
++
++describe('the one big step of the journey', () => {
++  it('begins with the story, then goes on with the stage', () => {
++    expect(bigStep(newcomer, content, first.id)).toEqual({ to: 'story', story: { beats: 'intro', realm: first.id } });
++    expect(bigStep(at(first, 0), content, first.id)).toEqual({ to: 'stage', stage: first.stages[0] });
++    expect(bigStep(at(first, 5), content, first.id)).toEqual({ to: 'stage', stage: stage('ch-06') });
++  });
++
++  it('goes to the globe that somebody looks at', () => {
++    const player = at(second, 0);
++    expect(bigStep(player, content, first.id)).toEqual({ to: 'globe', realm: first });
++    expect(bigStep(goTo(player, first.id), content, second.id)).toEqual({ to: 'globe', realm: second });
++  });
++
++  it('tells the end of a finished globe before it goes on to the next one', () => {
++    const player = at(first, 12);
++    expect(bigStep(player, content, first.id)).toEqual({ to: 'story', story: { beats: 'outro', realm: first.id } });
++    const heard = { ...player, flags: { ...player.flags, [`seen:outro:${first.id}`]: 1 } };
++    expect(bigStep(heard, content, first.id)).toEqual({ to: 'globe', realm: second });
++  });
++
++  it('leads from an old globe to the one where the journey goes on, not to the one after it', () => {
++    const player = goTo(at(third, 3), first.id);
++    const heard = { ...player, flags: { ...player.flags, [`seen:outro:${first.id}`]: 1 } };
++    expect(bigStep(heard, content, first.id)).toEqual({ to: 'globe', realm: third });
++  });
++
++  it('is a walk when all eight shine', () => {
++    const last = content.realms.at(-1)!;
++    const player = at(last, last.stages.length);
++    const heard = { ...player, flags: { ...player.flags, [`seen:outro:${last.id}`]: 1 } };
++    expect(content.realms.every((realm) => realmShare(player, realm) === 1)).toBe(true);
++    expect(bigStep(heard, content, last.id)).toEqual({ to: 'walk' });
++  });
++});
++
++describe('the next step on a postcard', () => {
++  const step = (player: PlayerState, id: StageId, realm = first) => nextStep(player, content, realm, stage(id));
++
++  it('is the place of the first open goal', () => {
++    expect(step(newcomer, 'ch-01')).toEqual({ step: 'walk' });
++    // three treats, then a level
++    expect(step(at(first, 4), 'ch-05')).toEqual({ step: 'garden' });
++    expect(step(at(first, 7), 'ch-08')).toEqual({ step: 'garden' });
++  });
++
++  it('is the Cheer-Off as soon as everything before it is done', () => {
++    expect(step(at(first, 3), 'ch-04')).toEqual({ step: 'walk' });
++    const ready = at(first, 3, { 'ch-04': { goals: [2, 0] } });
++    expect(step(ready, 'ch-04')).toEqual({ step: 'match' });
++    expect(cheersTogether(ready, first, stage('ch-04'))).toBe(true);
++    expect(cheersTogether(at(first, 3), first, stage('ch-04'))).toBe(false);
++  });
++
++  it('is a walk to the guardian who waits after its Cheer-Off', () => {
++    const goals = [1200, 1, 0];
++    const waiting: PlayerState = {
++      ...at(first, 11, { 'ch-12': { goals } }),
++      personal: [{ stageId: 'ch-12' } as PlayerState['personal'][number]],
++    };
++    expect(step(waiting, 'ch-12')).toEqual({ step: 'walk' });
++    const p = waiting.realms[first.id]!.stages['ch-12']!;
++    expect(waitingGuardian(stage('ch-12'), p)).toBe('quiltimoth');
++    expect(waitingGuardian(stage('ch-12'), { ...p, goals: [1200, 1, 1] })).toBeNull();
++    expect(waitingGuardian(stage('ch-04'), finished(stage('ch-04')))).toBeNull();
++    // it is nowhere any more: then it may be cheered for once more, so that nobody is ever stuck
++    expect(step({ ...waiting, personal: [] }, 'ch-12')).toEqual({ step: 'match' });
++  });
++
++  it('never leads to a Cheer-Off that the rules would refuse', () => {
++    const player = at(first, 12);
++    expect(step(player, 'ch-12')).toEqual({ step: 'walk' });
++    expect(step(player, 'ch-04')).toEqual({ step: 'walk' });
++    // helping others with it stays possible
++    expect(cheersTogether(player, first, stage('ch-04'))).toBe(true);
++    expect(wonMatch(stage('ch-01'), finished(stage('ch-01')))).toBe(false);
++  });
++
++  it('goes back to a finished stage for its open stars', () => {
++    // ch-05: one more heart, then 800 metres
++    expect(step(at(first, 6), 'ch-05')).toEqual({ step: 'garden' });
++    expect(step(at(first, 6, { 'ch-05': { bonus: [1, 0], stars: 2 } }), 'ch-05')).toEqual({ step: 'walk' });
++  });
++
++  it('is the present, then nothing', () => {
++    const three = (bonusClaimed: boolean) =>
++      at(first, 6, { 'ch-05': { ...finished(stage('ch-05'), 3), bonusClaimed } });
++    expect(step(three(false), 'ch-05')).toEqual({ step: 'present' });
++    expect(step(three(true), 'ch-05')).toEqual({ step: 'done' });
++    // the rules hand it out from any globe
++    expect(step(goTo(three(false), second.id), 'ch-05')).toEqual({ step: 'present' });
++  });
++
++  it('is the stage that is on when somebody looks ahead', () => {
++    expect(step(at(first, 3), 'ch-06')).toEqual({ step: 'earlier', stage: stage('ch-04') });
++    expect(step(newcomer, 'ch-02')).toEqual({ step: 'earlier', stage: stage('ch-01') });
++    // a globe that still sleeps: on is what wakes it up
++    expect(step(at(first, 3), 'bw-01', second)).toEqual({ step: 'earlier', stage: stage('ch-04') });
++  });
++
++  it('is the way to its globe when the family is somewhere else', () => {
++    const player = goTo(at(second, 2), first.id);
++    expect(step(player, 'bw-03', second)).toEqual({ step: 'travel' });
++    expect(step(player, 'bw-05', second)).toEqual({ step: 'earlier', stage: stage('bw-03') });
++    expect(step(goTo(player, second.id), 'ch-05')).toEqual({ step: 'travel' });
++  });
++});

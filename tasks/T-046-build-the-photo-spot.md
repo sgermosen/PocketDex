@@ -73,9 +73,17 @@ at it together, and nothing leaves the phone by accident.
 
 ## Done when
 - [ ] A child makes a picture of three friends with a heart on it in less than a minute, without reading
-- [ ] The kept file looks like the window on the screen, in the 3D view and with the painted sky
-- [ ] Without a "yes" of a grown-up nothing leaves the screen, and after leaving it the picture is gone (test)
+- [x] The kept file looks like the window on the screen, in the 3D view and with the painted sky
+- [x] Without a "yes" of a grown-up nothing leaves the screen, and after leaving it the picture is gone (test)
 - [ ] Pictures of all states in both languages were looked at; `docs/COMPLIANCE.md`, row `NSPhotoLibraryAddUsageDescription`, says what really happens when it is not allowed (*stays on the screen until it is left*); `npm run check` is green
 
 ## Where it stands
-Just started.
+Everything of the steps is built. Read these first: `PhotoScreen.tsx` (what happens when), `picture.ts` (rules of the picture), `compose.ts` (the file).
+
+- **Works:** one to three friends and the keeper, poses, globes, twenty stickers (finger, two round buttons, arrows for big buttons and screen readers), six frames, shutter, print, keep and show behind the question for the grown-up, throwing away. `e2e/photo.spec.ts` compares the
+  kept file with the window on the screen, painted and in 3D; the kept files lie beside the pictures as `.shots/photo/kept-*.jpg`.
+- **Different from the steps:** `groupOf` takes the real width of the models, not only the height. The border of a frame is one of its marks, not a field of its own. The button says "Show it", because the longer sentence touched the rim on the smallest phone. Beside the shutter there is
+  a hand: "Another pose" for everybody. On narrow phones the two buttons of a sticker stand beside the picture. Another globe is another set for the director (`stage/director.ts`), so the curtain closes.
+- **Not done, and why:** nobody has tried it on a real phone: `snapshot()` of the native stage, the question of the phone and *Settings* are only known from the harness. No child has tried it yet either; the way is three touches (sticker sheet, heart, camera). The whole
+  `npm run check` was not run here.
+- **Very next step:** play it with a fresh head, then on a phone.

@@ -93,7 +93,7 @@ Three gaps have to be closed before the first family from outside walks with us 
 
 **Missing:**
 1. *The official tables.* The network of that machine refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov. `sun.test.ts` therefore compares with the ephemeris DE421 through Skyfield (at 400 random places and days at most 6 seconds away). Somebody with a browser
-   compares five towns by hand; the addresses are in the comment of the test, 24 numbers to look at. Then the third box can be ticked.
+   compares five towns by hand; the addresses are in the comment of the test, 28 numbers to look at. Then the third box can be ticked.
 2. `npm run check` as a whole, when nobody else is in the middle of a sentence. Then the last box.
 3. The review.
 

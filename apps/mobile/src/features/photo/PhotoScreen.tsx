@@ -169,14 +169,19 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       const { theme, layers } = hill(tall);
       return compose({ shot: null, painted: { sky: theme.sky, layers }, marks, tall });
     }
-    for (let waited = 0; !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
-    const uri = (await stage.snapshot()) ?? (await stage.snapshot());
-    return uri && compose({ shot: { uri, window, screen }, painted: null, marks, tall });
+    try {
+      const uri = (await stage.snapshot()) ?? (await stage.snapshot());
+      return uri && (await compose({ shot: { uri, window, screen }, painted: null, marks, tall }));
+    } finally {
+      // the whole picture of the stage has done its work
+      void stage.forgetPicture();
+    }
   }
   async function shoot(): Promise<void> {
     if (busy) return;
     setBusy(true);
     setChosen(null);
+    for (let waited = 0; !noPicture && !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
     services.audio.play('sticker-press');
     services.haptics.play('soft');
     // whoever was told to sleep or to wave goes on with it: that is how the child wants the picture

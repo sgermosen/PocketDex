@@ -69,7 +69,7 @@ const COLOURS = {
   poster: '#f4d58a',
 } as const;
 type Colour = keyof typeof COLOURS;
-const LEVELS = { day: 0.4, evening: 0.2, night: 0.08 };
+const LEVELS = { day: 0.85, evening: 0.34, night: 0.12 };
 const named = (colour: Colour, level: keyof typeof LEVELS): string => `pretend-${colour}-${level}`;
 /** Camera pictures are not part of our light, so everything here shines by itself, as bright as the room is. */
 function shade(hex: string, share: number): string {

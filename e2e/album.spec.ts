@@ -137,10 +137,10 @@ test('somebody in the Mist shows its feeling and what it is up to', async ({ gam
   await game.open({ age: 'kid' });
   await looked(game);
   await meetInTheMist(game, 'soxolo');
+  await album(game);
   // going out together was a quest
   await expect(game.text(/^Done: /)).toBeVisible();
   await expect(game.page.getByText(/^Done: /)).toHaveCount(0, { timeout: 30_000 });
-  await album(game);
   const place = game.control(/^Somebody in the Mist\. /);
   await expect(place).toBeVisible();
   await game.picture('misted');
@@ -227,6 +227,11 @@ test('a family with the Keeper Pass has a golden seam, and a full page is a full
   });
   await expect(game.text('368 Brumigos live in your album')).toBeVisible();
   await game.picture('full', { also: ['small', 'tablet', 'wide'] });
+  // the longest names of the Spanish edition lie beside each other here
+  await game.do((g) => g.nav.reset('album', { realm: 'echo-attic' }));
+  await game.tap('Turn the page');
+  await game.settled();
+  await game.picture('long-names', { also: ['small'] });
   await bookmark(game, 'festival').click();
   await game.settled();
   await game.picture('full-festivals', { also: ['small'] });
