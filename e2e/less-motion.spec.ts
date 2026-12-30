@@ -6,6 +6,7 @@ import { content } from '@game/content';
 import { charmEffect, ELEMENTS } from '@game/core';
 import type { Game } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
+import { holdTime, pass } from './support/games.ts';
 
 const ends = (game: Game) => game.do((g) => g.state().player.encounter === null);
 
@@ -34,10 +35,17 @@ test('a ribbon that is held draws itself slowly', async ({ game }) => {
   );
   await game.at('encounter');
   await expect(game.page.getByTestId('ribbon-hold-1')).toBeVisible();
-  await game.hold(['Hold'], 700);
+  // a whole ribbon takes three seconds, and on a busy machine a finger stays longer than it was told
+  await holdTime(game);
+  await game.hold(['Hold'], () => pass(game, 0.7));
   await game.page.waitForTimeout(700);
   expect(await ends(game), 'half a ribbon after a short while').toBe(false);
-  await game.hold(['Hold'], () => expect.poll(() => ends(game), { timeout: 15_000 * PATIENCE }).toBe(true));
+  await game.hold(['Hold'], () =>
+    expect(async () => {
+      await pass(game, 0.5);
+      expect(await ends(game)).toBe(true);
+    }).toPass({ timeout: 15_000 * PATIENCE }),
+  );
 });
 
 test('under a page of paper the 3D picture rests, and it wakes up again', async ({ game }) => {

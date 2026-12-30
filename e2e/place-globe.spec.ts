@@ -712,6 +712,7 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
   await chooseTown(game, 'madrid', /^Madrid\. Spain/);
   await question(game, 'enough-none', () => at(game, 'place-it').click());
   await expect(game.text('Enough for today')).toBeVisible();
+  await expect(at(game, 'place-it')).not.toHaveAttribute('aria-busy', 'true');
   await at(game, 'dialog-yes').click();
   expect(await globeOf(game)).toBeNull();
   // the next morning

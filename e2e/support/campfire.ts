@@ -15,9 +15,13 @@ export async function walkToTheFire(game: Game, somebody?: string): Promise<void
   await expect(game.page.getByTestId('campfire-home')).toBeVisible();
 }
 
-/** The next card slides into the middle, or the one before. */
+/** The next card slides into the middle, or the one before. Whoever taps again before it is there gets the same card once more. */
 export async function turnCard(game: Game, way: 'next' | 'back' = 'next'): Promise<void> {
+  const place = game.page.getByLabel(/^\d (of|de) \d$/).filter({ visible: true });
+  const before = (await place.getAttribute('aria-label'))!;
   await game.page.getByTestId(`card-${way}`).filter({ visible: true }).click();
+  await expect(place).not.toHaveAttribute('aria-label', before);
+  // half of the way is behind it now
   await game.page.waitForTimeout(600);
 }
 

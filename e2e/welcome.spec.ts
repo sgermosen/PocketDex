@@ -609,6 +609,15 @@ test('with the largest letters on the smallest phone every answer can be reached
   await part(game, 'door-lets-go').click();
   await expect(part(game, 'door-good-night')).toBeVisible();
   await nothingIsLost(game, 'the door in the evening');
+  // the longest sentence of the door. It looks again as soon as somebody comes back to it
+  await game.do((g) => g.nav.push('legal', { text: 'before-the-first-walk' }));
+  await game.at('legal');
+  await game.do((g) => {
+    g.setTime('2027-08-02T10:00+02:00');
+    g.nav.back();
+  });
+  await expect(part(game, 'door-garden')).toBeVisible();
+  await nothingIsLost(game, 'the door while the moon covers the sun');
 });
 
 test('pictures: the attic', async ({ game }) => {

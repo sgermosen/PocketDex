@@ -51,7 +51,7 @@ export function FriendTray({ params: { friend } }: { params: { friend: FriendInf
       }
     >
       <View style={styles.face}>
-        <KeeperMedallion avatar={friend.avatar} size={152} label={name} />
+        <KeeperMedallion avatar={friend.avatar} size={152} label="" />
       </View>
     </Page>
   );
@@ -67,7 +67,7 @@ export async function endFriendship(
   const sure = await ask({
     title: kid ? t('friends.child.ask', { kid: t.nickname(kid.nickname), name }) : t('friends.friend.ask', { name }),
     text: t('friends.friend.text'),
-    picture: <KeeperMedallion avatar={friend.avatar} size={96} label={name} />,
+    picture: <KeeperMedallion avatar={friend.avatar} size={96} label="" />,
     yes: { label: t('friends.friend.yes'), icon: 'sign-leave', kind: 'secondary' },
     no: { label: t('friends.friend.no'), kind: 'secondary', icon: 'friends' },
     ...(kid ? { grownUp: true } : {}),

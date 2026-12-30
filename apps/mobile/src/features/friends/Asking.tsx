@@ -60,7 +60,7 @@ export function Asking({ friend, again }: { friend: FriendInfo; again(): void })
   return (
     <View ref={place} collapsable={false}>
       <Card look="felt" colour={colours.honey} style={styles.card} testID={`asks-${friend.playerId}`}>
-        <KeeperMedallion avatar={friend.avatar} size={96} label={name} />
+        <KeeperMedallion avatar={friend.avatar} size={96} label="" />
         <View style={styles.names}>
           <Words kind="heading" align="center">
             {name}
