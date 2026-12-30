@@ -73,6 +73,8 @@ A child gets its own chair at the table without an address, a password or a name
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
+**Seen from outside** (2026-12-29-a, 10:25 UTC): `pairing.join.comes` says *"and this one waits"* now, *y esta espera*. Since T-068 (done) the game that does not go on stays on the phone (`game.left`) and comes back when nobody is signed in any more; before, it ended.
+
 **Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
 **Works**, on both phones and in both languages. All 11 tests of `e2e/pairing.spec.ts` are green with this code (on a machine of GitHub, 30 December, 08:27 UTC; the two that show a picture once more at 08:36, since then they read it off the screen). They play the whole way with two phones (picture, typing, a guest whose game comes along, a second

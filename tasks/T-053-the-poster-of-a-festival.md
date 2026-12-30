@@ -147,3 +147,6 @@ with the key `sun` before Wick speaks. Read in the code and seen in older pictur
 *Answer:* nothing left to do in `reactions.ts`. Since 08:15 UTC `useReactions.ts` takes the note back as soon as the sun has set (`eveningIsOver`, `stillNews` in `still-news.ts`), tested in `notes.test.ts`.
 
 **Seen from outside** (2026-12-30-a, 10:19 UTC): the festival outside its poster is a task of its own now, T-284 (garland, air and music on the globe). It waits for this one and changes nothing of the poster.
+
+**Seen from outside** (10:05 UTC, by the finger that plays the first day in the real Android app, T-265): on the festival page there is an area of 300 x 253 points that can be touched and has no name for a screen reader; its report calls it `Poster`. In the folder every `Pressable` has a label, so look for what else takes a touch there
+(a gesture, a scroll area, a sheet). If the picture is only another way to touch a button that is there anyway: `accessible={false} focusable={false} aria-hidden`, as in `Dialog` and `Sheet`.

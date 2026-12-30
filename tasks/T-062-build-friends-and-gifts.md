@@ -138,3 +138,6 @@ address; the rules; the scanner and its refusals; the code by hand; a parcel tha
 
 **Seen from outside** (2026-12-30-a, 09:20 UTC): the number on a treat in `features/friends/Packing.tsx` may become a dot of four points on some phones, also with normal letters. Its line is 20 points high, its box (24 with a border of 2) as well, and Android rounds the line up to whole pixels but not the box; then a line shrinks without
 an end (T-104, last remarks). `style={{ lineHeight: 17 }}` on that `<Words>` is enough, as in `features/bag/Pockets.tsx`. **Repaired** 09:29.
+
+**Seen from outside** (2026-12-30-a, 10:18 UTC, the complete run 52718295866 on GitHub): `gifts.spec.ts:43` *a parcel is packed on one phone and shaken open on the other* needed more than its 450 seconds there (150 with the patience of a slow machine, two phones and many pictures at once), and the browser was closed in the middle of a picture.
+Two tests of half the length are better than a larger number: the packing with its pictures, and the opening, which begins with a parcel that the server has already.

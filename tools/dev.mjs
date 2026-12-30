@@ -15,6 +15,7 @@ import { connect } from 'node:net';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { write as writeLegalTexts } from './legal-texts.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const PARTS = {
@@ -48,6 +49,9 @@ if (!existsSync(join(root, 'build/assets/manifest.json')))
   console.log(
     'There are no 3D models yet, so everybody looks like a cloud. Build them once, it takes some minutes: npm run assets\n',
   );
+
+// they are not in git, and somebody may have pulled new ones since `npm ci`
+if (names.includes('app')) writeLegalTexts();
 
 const label = (name) => (process.stdout.isTTY ? `\x1b[${PARTS[name].colour}m${name.padEnd(7)}\x1b[0m` : name.padEnd(7));
 let stopping = false;

@@ -109,9 +109,9 @@ export const pairing = {
     have: 'I have an account',
 
     check: 'Is this the code on the other phone?',
-    /** The second half is the only case in which something ends, so it is said before and not afterwards. */
+    /** The second half is the only case in which this game does not go on, so it is said before. It waits on the phone and comes back when nobody is signed in. */
     comes:
-      'What was found here comes along. Only when this child already plays on another phone, that game goes on here, and this one ends.',
+      'What was found here comes along. Only when this child already plays on another phone, that game goes on here, and this one waits.',
     yes: 'Join the family',
     other: 'Another code',
     wrong: 'This code does not fit',
