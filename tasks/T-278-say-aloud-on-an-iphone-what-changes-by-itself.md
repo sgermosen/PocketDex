@@ -72,4 +72,7 @@ Just started.
 - `features/encounter/Colours.tsx`: T-033, the name of the new friend
 - `features/friends/Parcel.tsx`: T-062, the double tap that opens a parcel
 
+**Tests (14:30 UTC).** Green on GitHub: *ears only* on all screens, and 20 more in account, coop, globe, outing, parents, photo, rest, safety, settings, story and welcome. The texts of *ears only* were compared with those of 12:18 UTC line by line: only names and quests that the day chooses, and what others have written meanwhile, are different.
+Here: types, biome, all tests of the app. `gestures.test.ts` *has a way without a gesture for every gesture* is red, because `stage/flat/FlatGlobe.tsx` of T-037 is missing in its list. The first two boxes stay open until T-033 and T-062 have written their line.
+
 **Look at first:** nobody has *heard* any of this. A browser has no reader, so what is proven is what the app tells the phone, not what comes out of it. H8 in `apps/mobile/README.md` says what to listen to on a real one.

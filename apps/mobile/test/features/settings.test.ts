@@ -17,7 +17,7 @@ import type { Stumble } from '../../src/nav/stumbles.ts';
 import { DEFAULT_SETTINGS } from '../../src/state/device.ts';
 import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
 
-const EVERYBODY = { ar: true, reducedMotion: false, isKid: false };
+const EVERYBODY = { ar: true, reducedMotion: false, lowPower: false, isKid: false };
 const ids = (rows: ReadonlyArray<{ id: string }>): string[] => rows.map((row) => row.id);
 
 describe('the rows of the settings', () => {
@@ -45,6 +45,11 @@ describe('the rows of the settings', () => {
     };
     expect(asked(true)).toEqual(['calmMotion']);
     expect(asked(false)).toEqual([]);
+  });
+
+  it('says that the phone itself saves its battery', () => {
+    const asked = rowsOf({ ...EVERYBODY, lowPower: true }).comfort.filter((row) => row.phoneAsks);
+    expect(ids(asked)).toEqual(['batterySaver']);
   });
 
   it('never gives two lines below each other the same colour', () => {

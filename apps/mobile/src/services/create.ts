@@ -5,7 +5,7 @@ import type { Backstage } from './assemble.ts';
 import { assemble } from './assemble.ts';
 import { grownUpGate } from './grown-up/gate.ts';
 import { airplane } from './harness/airplane.ts';
-import { onBattery } from './harness/battery.ts';
+import { onBattery, onLowPower } from './harness/battery.ts';
 import { discard, haptics, local, notifications, packFiles, secure, temporary } from './harness/browser.ts';
 import { write } from './harness/diary.ts';
 import { grownUpAnswer } from './harness/grown-up.ts';
@@ -36,6 +36,7 @@ const device: Services['device'] = {
     return on;
   },
   onBattery,
+  onLowPower,
   confirmGrownUp: async (reason) =>
     grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes',
   shareImage: async (uri) => write('shared', uri),

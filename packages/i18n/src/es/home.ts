@@ -43,7 +43,7 @@ export const home = {
     steps: 'El teléfono cuenta tus pasos. No sabe dónde estás.',
     gps: 'El mapa te sigue por tus calles de verdad. El lugar donde estás no sale de este teléfono.',
     stroll: 'Toca el mapa y tu Guardafarol camina. Para días de lluvia.',
-    locked: 'Un adulto puede activarlo',
+    locked: 'Un adulto puede activarlo.',
   },
   notHere: {
     ask: { title: '¿Hay aquí un lugar que no es seguro?', text: 'Un adulto puede hacer que nadie espere ahí.' },

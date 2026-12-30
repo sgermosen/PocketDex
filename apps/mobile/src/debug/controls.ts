@@ -185,6 +185,8 @@ export const controls = {
   },
   /** How full the battery is: 0.1 = ten percent. -1 = this phone does not say it. */
   battery: (level: number, charging = false): void => pretendBattery.setState({ now: batteryOf(level, charging) }),
+  /** The pretend phone saves power by itself and asks every app to do the same. */
+  lowPower: (on: boolean): void => pretendBattery.setState({ lowPower: on }),
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
   /** The text size of the pretend phone: 1 = as drawn, 2 = the largest letters of most phones. Until the page is loaded again. Only in a browser. */

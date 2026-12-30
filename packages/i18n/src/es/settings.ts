@@ -39,7 +39,7 @@ export const settings = {
     calmMotion: { title: 'Imágenes tranquilas', text: 'Menos chispas, y nada tiembla ni sale volando.' },
     bigButtons: { title: 'Botones grandes', text: 'Presionas en vez de dibujar y arrastrar.' },
     leftHanded: { title: 'Mano izquierda', text: 'Lo que más tocas pasa a la izquierda.' },
-    batterySaver: { title: 'Ahorrar batería', text: 'Un poco menos fluido, para un paseo más largo.' },
+    batterySaver: { title: 'Ahorrar batería', text: 'Menos luces y sombras, para un paseo más largo.' },
     arEncounters: { title: 'Brumigos aquí mismo', text: 'En el paseo, la cámara puede mostrarlos donde estás.' },
   },
 

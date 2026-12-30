@@ -15,7 +15,9 @@ import { rig } from '../camera/rig.ts';
 import { TRUE_M, useWorldNode } from '../camera/world.ts';
 import { director } from '../director.ts';
 import { loop } from '../loop.ts';
+import { mapOf } from '../quality.ts';
 import { realmOf, themeOf } from '../scenes/colours.ts';
+import { useQuality } from '../use-quality.ts';
 import { useRising } from './rising.ts';
 import { useMap } from './use-map.ts';
 import type { MapPiece } from './work.ts';
@@ -74,11 +76,13 @@ export function Piece({ piece, visible, unseen = false, onReady }: PieceProps) {
 export function useShownMap(map: GlobeMap): void {
   const realm = useGame((state) => state.player?.realm);
   const content = useGame((state) => state.content);
+  const { detailM, maxTriangles } = mapOf(useQuality());
   // biome-ignore lint/correctness/useExhaustiveDependencies: new content may bring new colours and things
   useEffect(() => {
     const { pos } = useWorld.getState();
-    mapWork.show({ map, theme: themeOf(realm), props: (realm && realmOf(realm)?.props) || NO_PROPS }, pos);
-  }, [map, realm, content]);
+    const props = (realm && realmOf(realm)?.props) || NO_PROPS;
+    mapWork.show({ map, theme: themeOf(realm), props, plan: { detailM, maxTriangles } }, pos);
+  }, [map, realm, content, detailM, maxTriangles]);
 }
 
 export function GlobeMapLayer({ visible }: { visible: boolean }) {

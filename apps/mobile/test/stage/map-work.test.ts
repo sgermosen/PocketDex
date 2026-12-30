@@ -116,6 +116,59 @@ describe('the files of the drawn map', () => {
   });
 });
 
+describe('another level of the phone', () => {
+  const map = emptyGlobeMap({ center: { lat: 0, lng: 0 }, radiusM: 800, salt: HOME });
+  const MUCH = { detailM: 190, maxTriangles: 150_000 };
+  const LITTLE = { detailM: 110, maxTriangles: 40_000 };
+
+  it('draws the pieces again that have too much, and the map never goes away', async () => {
+    const { work, finish } = phone();
+    work.show({ ...wish(map, dress), plan: MUCH }, HERE);
+    await finish();
+    const before = work.store.getState();
+    work.show({ ...wish(map, dress), plan: LITTLE }, HERE);
+    expect(work.store.getState()).toMatchObject({ key: before.key, near: true, pieces: before.pieces });
+    expect(work.busy).toBe(false);
+    work.walk(HERE);
+    expect(work.busy).toBe(true);
+    for (let i = 0; i < 5_000 && work.busy; i++) {
+      work.step(1);
+      await Promise.resolve();
+    }
+    const after = work.store.getState().pieces;
+    expect(
+      after
+        .map((piece) => piece.id)
+        .filter((id) => !id.endsWith('-lit'))
+        .sort(),
+    ).toEqual(
+      before.pieces
+        .map((piece) => piece.id)
+        .filter((id) => !id.endsWith('-lit'))
+        .sort(),
+    );
+    expect(after.some((piece) => !before.pieces.includes(piece))).toBe(true);
+    // once is enough
+    work.walk(HERE);
+    expect(work.busy).toBe(false);
+  });
+
+  it('waits until a map that is just being built stands there', async () => {
+    const { work } = phone();
+    work.show({ ...wish(map, dress), plan: MUCH }, HERE);
+    for (let i = 0; i < 30; i++) work.step(1);
+    work.show({ ...wish(map, dress), plan: LITTLE }, HERE);
+    work.walk(HERE);
+    for (let i = 0; i < 5_000 && work.busy; i++) {
+      work.step(1);
+      await Promise.resolve();
+    }
+    expect(work.store.getState().pieces.some((piece) => piece.id === 'island')).toBe(true);
+    work.walk(HERE);
+    expect(work.busy).toBe(true);
+  });
+});
+
 describe('the time for building in one picture', () => {
   it('is short on a fast phone, and nobody waits for minutes on a slow one', () => {
     expect(sliceMs(16.7, false)).toBe(3);

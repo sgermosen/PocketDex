@@ -4,9 +4,10 @@
  */
 import { Viro3DSceneNavigator, ViroTelemetry } from '@reactvision/react-viro';
 import type { ComponentProps, RefObject } from 'react';
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
+import { services } from '../services/index.ts';
 import { useSize } from '../ui/surfaces/use-size.ts';
 import { RealRoom } from './ar/RealRoom.tsx';
 import { Curtain } from './Curtain.tsx';
@@ -18,9 +19,11 @@ import { Fingers } from './Fingers.tsx';
 import { engineName, heard, registerMaterials } from './look/materials.ts';
 import { loop } from './loop.ts';
 import { setPictureRefs } from './picture';
+import type { Quality } from './quality.ts';
+import { viewOf } from './quality.ts';
 import { Root } from './Root.tsx';
 import { screenStore } from './screen.ts';
-import { useCalm, useQuality } from './use-quality.ts';
+import { measured, recallLevel, useCalm, useQuality } from './use-quality.ts';
 
 // both must happen before the first view of the engine is created
 ViroTelemetry.setEnabled(false);
@@ -48,6 +51,7 @@ export function Stage({ covered = false }: StageProps) {
   const quality = useQuality();
   const calm = useCalm();
   const engine = useStore(director.store, (state) => state.engine);
+  const recalled = useStore(measured, (state) => state.recalled);
   const painted = useSyncExternalStore(heard.onChange, knowsOurs, knowsOurs);
 
   useEffect(() => {
@@ -61,30 +65,37 @@ export function Stage({ covered = false }: StageProps) {
     return () => subscription.remove();
   }, [covered]);
   useEffect(() => keepGoing(() => AppState.currentState === 'background'), []);
+  useEffect(() => void recallLevel(services), []);
   useEffect(() => loop.limit(quality.fps), [quality.fps]);
   useEffect(() => rig.setCalm(calm), [calm]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
       <View {...picture} collapsable={false} style={StyleSheet.absoluteFill}>
-        {engine === 'stage' && painted ? (
-          <Viro3DSceneNavigator
-            ref={navigator as RefObject<Viro3DSceneNavigator | null>}
-            style={styles.fill}
-            initialScene={FIRST_SCENE}
-            hdrEnabled
-            pbrEnabled
-            bloomEnabled={quality.bloom}
-            shadowsEnabled={quality.shadowMap > 0}
-            multisamplingEnabled
-            {...HARNESS}
-          />
-        ) : null}
+        {engine === 'stage' && painted && recalled ? <View3D navigator={navigator} quality={quality} /> : null}
         {engine === 'room' ? <RealRoom navigator={navigator} /> : null}
       </View>
       {engine === 'stage' ? <Fingers /> : null}
       <Curtain />
     </View>
+  );
+}
+
+function View3D({ navigator, quality }: { navigator: RefObject<unknown>; quality: Quality }) {
+  const { bloomEnabled, shadowsEnabled, multisamplingEnabled } = viewOf(quality);
+  const [smooth] = useState(multisamplingEnabled);
+  return (
+    <Viro3DSceneNavigator
+      ref={navigator as RefObject<Viro3DSceneNavigator | null>}
+      style={styles.fill}
+      initialScene={FIRST_SCENE}
+      hdrEnabled
+      pbrEnabled
+      bloomEnabled={bloomEnabled}
+      shadowsEnabled={shadowsEnabled}
+      multisamplingEnabled={smooth}
+      {...HARNESS}
+    />
   );
 }
 

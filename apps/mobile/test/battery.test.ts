@@ -5,6 +5,8 @@ import type { BatteryState } from '../src/contracts/services.ts';
 const phone = vi.hoisted(() => ({
   power: null as { batteryLevel: number; batteryState: number } | null,
   tell: new Set<() => void>(),
+  saves: Promise.resolve(false),
+  tellSaving: new Set<(event: { lowPowerMode: boolean }) => void>(),
 }));
 vi.mock('expo-battery', () => {
   const listen = (listener: () => void) => {
@@ -19,9 +21,14 @@ vi.mock('expo-battery', () => {
     },
     addBatteryLevelListener: listen,
     addBatteryStateListener: listen,
+    isLowPowerModeEnabledAsync: () => phone.saves,
+    addLowPowerModeListener(listener: (event: { lowPowerMode: boolean }) => void) {
+      phone.tellSaving.add(listener);
+      return { remove: () => void phone.tellSaving.delete(listener) };
+    },
   };
 });
-const { onBattery } = await import('../src/services/phone/battery.ts');
+const { onBattery, onLowPower } = await import('../src/services/phone/battery.ts');
 
 let heard: BatteryState[];
 let stop = (): void => {};
@@ -84,4 +91,31 @@ it('is silent afterwards, also when an answer was on its way', async () => {
   await vi.advanceTimersByTimeAsync(120_000);
   expect(heard).toEqual([]);
   expect(phone.tell.size).toBe(0);
+});
+
+it('hears that the whole phone saves power, at once and after every change', async () => {
+  const told: boolean[] = [];
+  phone.saves = Promise.resolve(true);
+  const quiet = onLowPower((on) => told.push(on));
+  await vi.advanceTimersByTimeAsync(0);
+  for (const tell of phone.tellSaving) tell({ lowPowerMode: false });
+  expect(told).toEqual([true, false]);
+  quiet();
+  expect(phone.tellSaving.size).toBe(0);
+});
+
+it('believes the switch and not an answer that is older', async () => {
+  const told: boolean[] = [];
+  let answer: (on: boolean) => void = () => undefined;
+  phone.saves = new Promise((done) => (answer = done));
+  const quiet = onLowPower((on) => told.push(on));
+  for (const tell of phone.tellSaving) tell({ lowPowerMode: true });
+  answer(false);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(told).toEqual([true]);
+  quiet();
+  phone.saves = Promise.reject(new Error('This phone does not say it'));
+  onLowPower((on) => told.push(on))();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(told).toEqual([true]);
 });

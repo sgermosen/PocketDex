@@ -226,6 +226,8 @@ export interface DeviceService {
   hidden(on: boolean): Promise<boolean>;
   /** Tells the state at once, and after every change. It stays on this phone. */
   onBattery(listener: (state: BatteryState) => void): Unsubscribe;
+  /** Somebody has told the whole phone to save power. Tells it at once, and after every change. It stays on this phone. */
+  onLowPower(listener: (on: boolean) => void): Unsubscribe;
   /**
    * Face, finger or phone code, or our own question when the phone has none. true = a grown-up.
    * question: always our own question, because the code of this phone belongs to a child.
