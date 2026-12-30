@@ -1,7 +1,7 @@
 {
   "id": "pieceful",
   "name": "Pieceful",
-  "memory": "Piece number 500 of 500. It was under the carpet the whole time, and it heard every word.",
+  "memory": "Piece number 500 of 500 was under the carpet the whole time, and it heard every word.",
   "pal": { "a": "#5cb88a", "b": "#f7d774", "c": "#a9527c", "d": "#fff0d6", "k": "#1f3f35" },
   "mat": "paper",
   "yaw": -18,

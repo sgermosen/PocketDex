@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:10
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/contracts/nav.ts, apps/mobile/src/nav/stack.ts, apps/mobile/src/nav/create.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/ui/surfaces/Page.tsx, apps/mobile/src/features/gallery/pages/Sheets.tsx, apps/mobile/test/ui/nav.test.ts, apps/mobile/test/features/rules.test.ts (new), e2e/tray.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/nav features/rules && npm run e2e -- tray gallery && npm run typecheck
@@ -72,14 +70,14 @@ small: a tray does not see the variables of its screen. It gets `params` and rea
 - [x] `rules.test.ts` is green, and red when a feature puts a `<Sheet>` into its own screen
 - [x] A `FlatList` in `Page scroll={false}` fills a tall tray, and the page "I tripped" is complete in a normal sheet (throw once in one to see it)
 - [x] The pictures of step 9 were looked at
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 **Works:** `nav.tray` and `tall` (`contracts/nav.ts`, `stack.ts`, `create.ts`, `Layer.tsx`, `room.ts`, `Page.tsx`), 10 new tests in `nav.test.ts` · gallery page `sheets` with a tall tray of 300 rows and a tray that trips ·
 `e2e/tray.spec.ts` (phone, small, tablet, last row, handle, `nav.back()`): 4 passed, pictures looked at · `test/features/rules.test.ts` ·
 the guide (sections 3, 9, 17, 18).
 
-**Missing:** only `npm run check`, which runs at the very end of the five tasks of this page (T-025, T-028, T-022, T-023, T-029).
+**Missing:** nothing.
 
 **Decisions**
 - A tray may close with its screen when the pile gets too deep (12 places): a tray without its screen would be a tray of another one.

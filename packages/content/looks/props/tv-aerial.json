@@ -81,7 +81,8 @@
               "shape": "slab", "out": "rect", "radius": 0.01, "size": [0.055, 0.16], "depth": 0.075, "bevel": 0.014,
               "at": [-0.03, 0.02, -0.01], "c": "w", "mat": "wood", "nu": 8
             }
-          ]
+          ],
+          "move": ["dangle", 7, 0.4]
         }
       ]
     },

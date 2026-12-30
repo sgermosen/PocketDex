@@ -3,7 +3,7 @@
  *
  *   await holdTime(game);
  *   await pass(game, 1.5);                                     one and a half seconds, on a busy computer, too
- *   for await (const moment of play(game, { spec, seed: 7 }))  the hand stops where something is worth a picture
+ *   for await (const moment of play(game, { spec }))           the hand stops where something is worth a picture
  *     await game.picture(`${spec.id}-${moment}`);
  *
  * The games count drawn frames, and a busy computer draws only few of them. With held time every run is the same run, and a picture shows the
@@ -13,10 +13,9 @@ import type { MiniGameId, MiniGameSpec, Vec2 } from '@game/core';
 import { Rng } from '@game/core';
 import type { Locator } from '@playwright/test';
 import { lullaby } from '../../apps/mobile/src/games/models/lullaby.ts';
-import type { Row } from '../../apps/mobile/src/games/models/row.ts';
-import { copycat, MOVES, nightLights } from '../../apps/mobile/src/games/models/row.ts';
+import { MOVES } from '../../apps/mobile/src/games/models/row.ts';
 import { tippyTap } from '../../apps/mobile/src/games/models/tippy-tap.ts';
-import { LULLABY, ROW } from '../../apps/mobile/src/games/numbers.ts';
+import { LULLABY } from '../../apps/mobile/src/games/numbers.ts';
 import type { Game } from './game.ts';
 
 /** One drawn picture stands for so much time: a phone that is tired. The games themselves allow twice as much. */
@@ -73,8 +72,6 @@ export const pass = (game: Game, seconds: number): Promise<void> =>
 
 export interface Played {
   spec: MiniGameSpec;
-  /** The one that the game got. */
-  seed: number;
   /** With big buttons: touches things instead of the gesture. */
   big?: boolean;
 }
@@ -104,11 +101,25 @@ async function layOn(game: Game, thing: Locator): Promise<Vec2> {
   return at;
 }
 
-/** Watches what is shown until it is the child's turn. Stops in the middle of the second one. */
-async function* watch(game: Game, { each }: Row): AsyncGenerator<Moment> {
-  await pass(game, ROW.breath + each * (1 + ROW.lit / 2));
-  yield 'shows';
-  while (!(await seen(game, 'game-again').isVisible())) await pass(game, 0.25);
+/** Watches what is shown, and remembers it, until it is the child's turn. */
+async function* watch(game: Game): AsyncGenerator<Moment, number[]> {
+  const order: number[] = [];
+  let before = '';
+  while (!(await seen(game, 'game-again').isVisible())) {
+    const [shown] = await game.page.getByTestId(/^game-shows-/).all();
+    const now = (await shown?.getAttribute('data-testid')) ?? '';
+    // between two of them there is always a pause, so the same one twice is two
+    if (now && !before) {
+      order.push(Number(now.replace('game-shows-', '')));
+      if (order.length === 2) {
+        await pass(game, 0.15);
+        yield 'shows';
+      }
+    }
+    before = now;
+    await pass(game, 0.1);
+  }
+  return order;
 }
 
 const HANDS: Record<MiniGameId, Hand> = {
@@ -154,10 +165,9 @@ const HANDS: Record<MiniGameId, Hand> = {
     await game.page.mouse.up();
   },
 
-  async *'night-lights'(game, { spec, seed, big = false }) {
-    const row = nightLights.begin(spec, new Rng(seed), big);
-    yield* watch(game, row);
-    for (const [i, choice] of row.order.entries()) {
+  async *'night-lights'(game) {
+    const order = yield* watch(game);
+    for (const [i, choice] of order.entries()) {
       await touch(game, game.control(/ lantern$/).nth(choice));
       await pass(game, 0.4);
       if (i === 1) yield 'plays';
@@ -182,8 +192,8 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** The first touch starts the rhythm, then one touch in every beat. */
-  async *'tippy-tap'(game, { spec, seed, big = false }) {
-    const { gap, steps } = tippyTap.begin(spec, new Rng(seed), big);
+  async *'tippy-tap'(game, { spec, big = false }) {
+    const { gap, steps } = tippyTap.begin(spec, new Rng(0), big);
     const feet = game.control('Two feet that want to hop');
     await touch(game, feet);
     for (let hop = 1; hop <= steps; hop++) {
@@ -195,10 +205,9 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** Swipes over the picture, or presses the arrows. */
-  async *copycat(game, { spec, seed, big = false }) {
+  async *copycat(game, { big }) {
     const { mouse } = game.page;
-    const row = copycat.begin(spec, new Rng(seed), big);
-    yield* watch(game, row);
+    const order = yield* watch(game);
     const { x, y } = await middleOf(seen(game, 'game-glass'));
     const ways: readonly Vec2[] = [
       { x: 0, y: -1 },
@@ -206,7 +215,7 @@ const HANDS: Record<MiniGameId, Hand> = {
       { x: 0, y: 1 },
       { x: -1, y: 0 },
     ];
-    for (const [i, move] of row.order.entries()) {
+    for (const [i, move] of order.entries()) {
       if (big) await seen(game, `game-${MOVES[move]!}`).click();
       else {
         await mouse.move(x, y);
@@ -221,9 +230,9 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** From side to side, slowly. With big buttons to the moon and to the star. */
-  async *lullaby(game, { spec, seed, big = false }) {
+  async *lullaby(game, { spec, big = false }) {
     const { mouse } = game.page;
-    const { slow, steps } = lullaby.begin(spec, new Rng(seed), big);
+    const { slow, steps } = lullaby.begin(spec, new Rng(0), big);
     const [half, parts] = [LULLABY.way * 0.6, 8];
     const { x, y } = big ? { x: 0, y: 0 } : await layOn(game, game.control('A moon that wants to be rocked'));
     let side = -1;

@@ -227,7 +227,10 @@ function ArrowButton({ move, label, floor: { button, thick, buttons }, held, wan
   return (
     <>
       <Shine at={{ x, y }} size={button * 1.7} light={light} />
-      <View style={{ position: 'absolute', left: x - button / 2, top: y - button / 2 }}>
+      <View
+        style={{ position: 'absolute', left: x - button / 2, top: y - button / 2 }}
+        testID={held ? `game-shows-${move}` : undefined}
+      >
         <Toy
           label={label}
           onPress={onPress}

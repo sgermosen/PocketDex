@@ -195,7 +195,7 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 | Deleted | Goes at once or after 14 days | Stays |
 |---|---|---|
 | One child | Profile, saved game, days, list of things, consent, logins | Orders, without the child |
-| One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17 |
+| One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17. If the other one has never confirmed the address, they go when those 14 days are over |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
 
 The export (`GET /v1/account/export`) shows the same data to the grown-up, without passwords, keys and the receipts of the stores. New areas must register their data in

@@ -448,7 +448,7 @@
     "eye": {
       "kind": "wide", "size": 0.215, "ink": "k", "glow": "#8a5a34", "iris": "#8a5a34", "shape": { "worry": true }
     },
-    "mouth": "chatter", "mouthY": -0.205, "mouthSize": 0.23, "skin": "t+20", "happy": "open", "sad": "wobble",
+    "mouth": "chatter", "mouthY": -0.205, "mouthSize": 0.23, "skin": "#d8b794", "happy": "open", "sad": "wobble",
     "calm": "wobble", "blush": "#ff8a70"
   },
   "pose": { "body": [-3, 0, 4], "head": [0, 0, -7] }

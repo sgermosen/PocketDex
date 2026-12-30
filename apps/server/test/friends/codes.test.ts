@@ -167,6 +167,36 @@ describe('limits', () => {
     }
   });
 
+  it('count a finger that taps twice as one', async () => {
+    const strict = await startWorld({ env: { RATE_LIMIT_SCALE: '1' } });
+    try {
+      const [{ kid }, { kid: friend }] = [await family(strict), await family(strict)];
+      const code = await codeOf(friend);
+      const tap = () => kid.call('POST /v1/friends', { body: { code } });
+      // no luck needed: both have seen that there is nothing yet before one of them goes on
+      const { attempts } = strict.services;
+      const guess = attempts.guess.bind(attempts);
+      let looked = 0;
+      let goOn = (): void => {};
+      const both = new Promise<void>((resolve) => {
+        goOn = resolve;
+      });
+      attempts.guess = async (limits, attempt) => {
+        if (limits.some(([key]) => key.startsWith('friend:ask:'))) {
+          if (++looked === 2) goOn();
+          await both;
+        }
+        return guess(limits, attempt);
+      };
+      expect((await Promise.all([tap(), tap()])).map((r) => r.body.status)).toEqual(['waitingParent', 'waitingParent']);
+      expect(looked).toBe(2);
+      expect(await rowsOf(strict, kid, friend)).toHaveLength(1);
+      expect(await strict.db.query("SELECT count FROM attempts WHERE key LIKE 'friend:ask:%'")).toEqual([{ count: 1 }]);
+    } finally {
+      await strict.close();
+    }
+  });
+
   it('keep the open requests of a child few, without using up its asks', async () => {
     const strict = await startWorld({ env: { RATE_LIMIT_SCALE: '1' } });
     try {

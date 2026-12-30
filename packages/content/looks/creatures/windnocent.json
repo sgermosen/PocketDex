@@ -1,7 +1,7 @@
 {
   "id": "windnocent",
   "name": "Windnocent",
-  "memory": "One slam, four people, one answer: \"That was the wind!\" Nobody has ever asked the wind.",
+  "memory": "After the slam four people said \"That was the wind!\", and nobody has ever asked the wind.",
   "pal": { "a": "#fffaf0", "b": "#b98a4e", "s": "#7fcbf2", "m": "#e6ae3f", "k": "#4a2c1c" },
   "mat": "satin",
   "yaw": -14,
