@@ -87,3 +87,5 @@ several turns and not in one single run. Picture 6 stays `6-is-missing.png` unti
   The weakest picture is `es/ipad/4.png`: some Mist lies over one eye
 - **Button names** in the notes for the testers: `docs/store/buttons.ts`. A wrong one was tried by hand on 30 December: `npm run store:check -- --release` failed
 - The job `pictures` stands in `release.yml` since 07:16 UTC (put in by the lead)
+
+**Seen from outside** (30 December, 14:13 UTC), because `docs/ROADMAP.md` is in the list of this task: section 6 says Portuguese is T-010 to T-018 and "nine tasks". Since today it is T-010 to T-018 and T-302 to T-306 (festivals, two parts of the interface, legal texts, opening it), so fourteen for every language.

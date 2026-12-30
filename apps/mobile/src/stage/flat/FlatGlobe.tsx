@@ -10,7 +10,6 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, { FadeIn, useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useStore } from 'zustand';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame, useWorld } from '../../state/index.ts';
@@ -290,22 +289,30 @@ function Way({ scale, colour }: { scale: SharedValue<number>; colour: string }) 
   );
 }
 
-/** Night, but for the light around the lantern of home. */
+/** Night, but for the light around the lantern of home. As a gradient of the phone: a drawing as large as the screen would hold up its first picture. */
 function Night({ screen, light, view, r }: { screen: Screen; light: Vec2 | undefined; view: FlatView; r: number }) {
   if (!light) return <View style={[StyleSheet.absoluteFill, styles.night]} />;
   const { x, y } = toScreen(view, { x: 0, y: 0 }, light);
+  const half = Math.max(x, y, screen.width - x, screen.height - y);
+  // a round gradient ends in the corners of its square
+  const at = (share: number): string => `${((share * r * 100) / (half * Math.SQRT2)).toFixed(1)}%`;
+  const stops = [
+    'rgba(255,202,107,0.3) 0%',
+    `rgba(168,100,78,0.2) ${at(0.28)}`,
+    `rgba(37,40,92,0.42) ${at(0.69)}`,
+    `rgba(23,26,58,0.56) ${at(1.15)}`,
+  ];
   return (
-    <Svg width={screen.width} height={screen.height} style={StyleSheet.absoluteFill}>
-      <Defs>
-        <RadialGradient id="flat-night" cx={x} cy={y} r={r * 1.15} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#ffca6b" stopOpacity={0.3} />
-          <Stop offset="0.24" stopColor="#a8644e" stopOpacity={0.2} />
-          <Stop offset="0.6" stopColor="#25285c" stopOpacity={0.42} />
-          <Stop offset="1" stopColor="#171a3a" stopOpacity={0.56} />
-        </RadialGradient>
-      </Defs>
-      <Rect width={screen.width} height={screen.height} fill="url(#flat-night)" />
-    </Svg>
+    <View
+      style={{
+        position: 'absolute',
+        left: x - half,
+        top: y - half,
+        width: 2 * half,
+        height: 2 * half,
+        backgroundImage: `radial-gradient(circle, ${stops.join(', ')})`,
+      }}
+    />
   );
 }
 

@@ -315,3 +315,9 @@ Just started.
 
 **Seen from outside** (2026-12-30-a, T-279, 10:38 UTC): 14 Brumigos of Cozy Hollow have another feeling since today, and it is built into their `misted` clip: blanketeer, cushtellan, pairadise, cocoamoose, duvetta, creakle, boogentle, stackaroo, pillowallop, sewprise, lampadour, ouchitect, bedgehog, midnibble. Your next build of all
 models takes it along by itself. If your machine has built them for the last time before that, `npm run build -w @game/creature-factory -- --only=<these> --kind=creatures` takes 20 seconds.
+
+**Seen from outside** (2026-12-30-a, 14:13 UTC). Artists and judges of finished tasks learned this, and only their tasks say so. It belongs into `packages/content/looks/README.md`, which is in your list:
+- Section 9: `wag` gets larger in the clip `wave`; for hands, tails and hems take `flap`. `pose.root` does nothing
+- Section 6 or 13: a `ball` with two `sq` values looks square from the front, take a `lathe` with `rot` [90, 0, 0]. `stripes` with a `slant` over 2 leave one end without paint, take `bands`. A shiny front that looks upwards mirrors the lamp as a white spot: nod the head a few degrees
+- Section 2: *Has your body a bite, a hole or a slant? Then say where the face goes, with `y`, `gap` and `eye.size`; `kneezer.json` is an example*
+- Section 12: every wearable is drawn in `apps/mobile/src/stage/keeper`; a recipe with the same id may take its place

@@ -26,3 +26,5 @@ No Brumigo teaches a child that sweets help against sadness. Today none does: of
 ## Done when
 - [ ] The check refuses it, the guide says it, and `npm run content:check` has 0 errors
 - [ ] Each brief that you changed describes the sticker that you looked at
+
+**Seen from outside** (30 December, 14:13 UTC): when you are in `validate.ts` anyway, the sentence *"... is a shop item but no offer contains it"* does not say what to do. Better: *"... is a shop item but no offer contains it: give it a price in WARDROBE_PRICES (offers.ts)"*. Somebody who added a hat searched for that.

@@ -77,3 +77,5 @@ About 55,000 Spanish words and as many English ones were written by people and m
   story says "mi nieto"). What a name must not sound like is in `HEARD_IN_NAMES`, `packages/content/src/words.ts`: another part comes with a bad and a good name in `packages/content/test/support/sentences.ts`
 - From the builder of the second phone (T-061), 10:53 UTC, 30 December: the interface has two words for a child. *Menor, menores* in eight places (`account.ts`, `pairing.ts`, `problems.ts`, `rules.ts`), *niños* or *un niño o niña* in six (`approvals.ts`, `pairing.ts`, `parents.ts`), sometimes on two pages in a row. `docs/legal/README.md` 5 keeps
   *menor* for places where the law needs it. A native reader chooses the warm word, then all places change in one go; the buttons have room for 18 letters
+
+- 30 December, 14:13 UTC: *Valientina* and *Valienterna* are two families and differ by two letters. `npm run content:check` says so (yellow). A native reader decides whether a child mixes them up when somebody reads the names aloud
