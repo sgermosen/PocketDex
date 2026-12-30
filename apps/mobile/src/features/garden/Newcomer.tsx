@@ -36,7 +36,7 @@ export function Newcomer({ friend: { creature, species, name }, isNew }: { frien
           {isNew ? <Tag icon="tab-album" label={t('garden.hatched.newPage')} colour={colours.honey} /> : null}
         </View>
       </View>
-      <Words>{species.moment}</Words>
+      <Words kind={low ? 'label' : 'body'}>{species.moment}</Words>
     </Animated.View>
   );
 }

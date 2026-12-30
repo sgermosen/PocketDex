@@ -11,6 +11,7 @@ import {
   EmptyState,
   feel,
   Icon,
+  IconButton,
   LongList,
   Page,
   Portrait,
@@ -138,24 +139,24 @@ export function Everybody({ params: { visit } }: { params: { visit(uid: string):
       footer={
         choosing ? (
           <View style={styles.foot}>
-            <Button
+            <IconButton
               label={t('common.button.notNow')}
               icon="sign-close"
-              kind="secondary"
               onPress={() => {
                 setMarked(null);
                 setSaid(null);
               }}
-              style={styles.half}
               testID="keep-all"
             />
             <Button
-              label={t('garden.everybody.send', { count: chosen.length })}
+              label={
+                chosen.length ? t('garden.everybody.send', { count: chosen.length }) : t('garden.everybody.sendHome')
+              }
               icon="home"
               kind="danger"
               disabled={!chosen.length}
               onPress={() => void send()}
-              style={styles.half}
+              style={styles.wide}
               testID="send"
             />
           </View>
@@ -283,8 +284,8 @@ const Leaving = ({ friends }: { friends: readonly Friend[] }) => (
 );
 
 const styles = StyleSheet.create({
-  foot: { flexDirection: 'row', gap: SPACE.small },
-  half: { flex: 1 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  wide: { flex: 1 },
   says: { minHeight: 56, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: SPACE.small },
   globe: { marginTop: SPACE.small },

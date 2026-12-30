@@ -82,7 +82,7 @@ export function familyPhoto(count: number, { width, height }: Box): Seat[] {
   // threes look like a family, twos like a tower: a little size is given for it
   const ways = [3, 2, 4, 1].filter((columns) => columns <= count);
   const best = Math.max(...ways.map(sizeWith));
-  const columns = ways.find((one) => sizeWith(one) > best * 0.8)!;
+  const columns = ways.find((one) => sizeWith(one) > best * 0.75)!;
   const size = Math.max(0, sizeWith(columns));
   const rows = rowsOf(count, columns);
   const step = size * (1 - OVERLAP);
