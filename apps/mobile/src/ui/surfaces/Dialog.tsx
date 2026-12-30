@@ -114,12 +114,15 @@ function useSpoken({ title, text }: Asked, open: boolean): (() => void) | undefi
 
 /** Points above the keyboard in which a question with a field and two answers has room. */
 const ROOMY = 440;
-/** On a phone lower than this the words come first: with a large picture on top only half of a safety sentence would be left to read. */
+/**
+ * On a phone lower than this the words come first: with a large picture on top only half of a safety sentence would be left to read. With
+ * large letters the picture goes altogether.
+ */
 const LOW = 640;
 
 function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGone: () => void }) {
   const { calm, grownUp, accent } = useTheme();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { covered, typing } = useRoomToType();
   const low = height < LOW;
@@ -184,7 +187,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                 soft={{ above: true, below: true }}
               >
                 {asked.picture ??
-                  (asked.icon ? (
+                  (asked.icon && !(low && fontScale > 1.15) ? (
                     <View
                       style={[
                         styles.patch,

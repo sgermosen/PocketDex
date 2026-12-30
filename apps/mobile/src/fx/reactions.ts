@@ -97,7 +97,10 @@ export const REACTIONS: Table = {
   'walkwell.spawn': () => ({ sound: 'well-near', touch: 'soft' }),
   well: () => ({ sound: 'well-gives', touch: 'light' }),
   'trail.found': () => ({ sound: 'creature-near', touch: 'soft' }),
-  chime: (_, s) => ({ sound: 'wind-chime', note: { text: s.t('shell.note.chime'), icon: 'wind-chime', key: 'chime' } }),
+  chime: (_, s) => ({
+    sound: 'wind-chime',
+    ...unless(s, 'bag', { text: s.t('shell.note.chime'), icon: 'wind-chime', key: 'chime' }),
+  }),
   sleepy: (_, s) => ({ note: { text: s.t('shell.note.sleepy'), icon: 'moon', key: 'sun' } }),
 
   // ---------------------------------------------------------------- goods

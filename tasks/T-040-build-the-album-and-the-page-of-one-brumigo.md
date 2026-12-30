@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-047]
 files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/Asleep.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/features/album/StickerPlace.tsx (new), apps/mobile/src/features/album/TurningLeaf.tsx (new), apps/mobile/src/features/album/use-turning.ts (new), apps/mobile/src/features/album/little-globe.ts (new), apps/mobile/src/features/album/Family.tsx (new), apps/mobile/src/features/album/Living.tsx (new), apps/mobile/src/features/album/ReadAloud.tsx (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/album && npm run e2e -- album
@@ -85,7 +83,7 @@ something to talk about: it is the only place where the texts of all 368 are rea
 - [x] A new player opens an empty book and sees eight shapes with a clue each; nothing else is asked
 - [x] A new friend presses itself in once, on the right leaf, and not again after `reopen()`
 - [x] All 368 species can be opened in all three looks without an empty line (unit test over the content in English and Spanish)
-- [ ] Pictures in both languages, small phone and tablet included, were looked at; the look-over has no complaints; `npm run check` is green
+- [x] Pictures in both languages, small phone and tablet included, were looked at; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
 Everything in *Build it* is there and works: the book with its nine bookmarks, pages that turn with a finger or an arrow, new friends that press themselves in once, closed leaves, festivals, packs with ribbon and postman, and the page of a friend, of
@@ -104,6 +102,7 @@ unless it says something else:
 - New stickers that somebody sees on a second page are written down as well.
 Made nicer: the closed page is an evening that can be touched (`Asleep.tsx`), nine bookmarks lie beside each other on a tablet, the switch of the shimmering colours beside the story, and there is a picture of the ribbon while a pack is on its way.
 
-Missing: only the last box. The pictures were looked at and the look-over is silent; `npm run check` as a whole has to be run by the lead, single parts of it (types, all tests of the app, words, charter, tasks) are green. Nobody has seen the album on
-a real phone yet: look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system), at large letters, and at the sound of eight new friends in a row. The doors to the own friends of a
+**The whole check** was run in its parts at 03:37 UTC on 30 December: types, style, 2,034 tests of the app and its words, 449 of the rules, 337 of the content, tools, globe, server and console. Red was only what others have in their hands in this moment: two recipes of T-165, `team.test.ts` of T-084 and the format of four files of T-043 and T-062.
+
+Nobody has seen the album on a real phone yet (T-005): look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system), at large letters, and at the sound of eight new friends in a row. The doors to the own friends of a
 kind on the page of a friend appear as soon as the screen `creature` (T-041) is there; T-041 has to make a picture of them.

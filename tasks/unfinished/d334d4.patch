@@ -1,334 +1,453 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/features/garden/GardenScreen.tsx b/apps/mobile/src/features/garden/GardenScreen.tsx
+diff --git a/apps/mobile/src/debug/controls.ts b/apps/mobile/src/debug/controls.ts
+index 87a106e75de9bf925ec02e9233929f266cc27187..220a600f59dc88ab02a37ca0eb50cefac29f7950 100644
+--- a/apps/mobile/src/debug/controls.ts
++++ b/apps/mobile/src/debug/controls.ts
+@@ -151,8 +151,9 @@ export const controls = {
+ 
+   /** true = no network. */
+   offline: (on: boolean): void => airplane.switch(on),
+-  permit: (which: 'steps' | 'location' | 'camera', permission: Permission): void =>
+-    simulation.setPermission(which, permission),
++  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again", as on Android after a first "no". */
++  permit: (which: 'steps' | 'location' | 'camera', permission: Permission, answer?: Permission): void =>
++    simulation.setPermission(which, permission, answer),
+   /** Holds a QR code in front of the camera. Waits until a scanner is open; false = none was opened. */
+   async scan(text: string, timeoutMs = 5_000): Promise<boolean> {
+     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
+diff --git a/apps/mobile/src/services/harness/simulation.ts b/apps/mobile/src/services/harness/simulation.ts
+index 7902e86827426bb0b12188d2a97a1ad3d26f61ca..9ae875b7072f3acc75ccc89895b4fc25f074ffb7 100644
+--- a/apps/mobile/src/services/harness/simulation.ts
++++ b/apps/mobile/src/services/harness/simulation.ts
+@@ -51,7 +51,8 @@ export interface Simulation {
+   setTime(time: string): void;
+   /** Moves the clock forward without walking. */
+   skip(ms: number): void;
+-  setPermission(which: Asked, permission: Permission): void;
++  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again". */
++  setPermission(which: Asked, permission: Permission, answer?: Permission): void;
+ }
+ 
+ const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+@@ -62,6 +63,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
+   const fixListeners = createListeners<[GpsFix]>();
+   const seconds = createListeners<[]>();
+   const permissions: Record<Asked, Permission> = { steps: 'granted', location: 'granted', camera: 'granted' };
++  const answers: Record<Asked, Permission> = { ...permissions };
+   let offset = 0;
+   let heading = 0;
+   let strideM: number = BALANCE.movement.strideM.kid;
+@@ -84,7 +86,10 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
+   const sensor = (which: Asked) => ({
+     status: async (): Promise<Permission> => permissions[which],
+     async request(): Promise<Permission> {
+-      if (permissions[which] === 'unasked') permissions[which] = 'granted';
++      if (permissions[which] === 'unasked') {
++        write('asked', which);
++        permissions[which] = answers[which];
++      }
+       return permissions[which];
+     },
+   });
+@@ -165,8 +170,9 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
+     skip(ms) {
+       offset += ms;
+     },
+-    setPermission(which, permission) {
++    setPermission(which, permission, answer = 'granted') {
+       permissions[which] = permission;
++      answers[which] = answer;
+     },
+   };
+ }
+diff --git a/e2e/garden.spec.ts b/e2e/garden.spec.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..cca8d95309ee4830707912a9f902ab7e7ab82dfb
+index 0000000000000000000000000000000000000000..d9194941486b07ae6257cbe2c1a7f2772cb96295
 --- /dev/null
-+++ b/apps/mobile/src/features/garden/GardenScreen.tsx
-@@ -0,0 +1,313 @@
-+import type { Clock } from '@game/core';
-+import { heartProgress, heartsOf } from '@game/core';
-+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-+import { StyleSheet, useWindowDimensions, View } from 'react-native';
-+import { useSafeAreaInsets } from 'react-native-safe-area-context';
-+import type { ScreenId } from '../../contracts/nav.ts';
-+import type { StageTap } from '../../contracts/stage.ts';
-+import { nav, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';
-+import { services } from '../../services/index.ts';
-+import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
-+import { frameOf } from '../../stage/on-stage.ts';
-+import { potsOnScreen } from '../../stage/scenes/garden-view.ts';
-+import { useGame } from '../../state/index.ts';
-+import type { ButtonProps, IconName } from '../../ui/index.ts';
-+import {
-+  Button,
-+  feel,
-+  Hearts,
-+  IconButton,
-+  Portrait,
-+  SPACE,
-+  say,
-+  TOUCH_BIG,
-+  toast,
-+  useRoom,
-+  useText,
-+  useTheme,
-+  Words,
-+} from '../../ui/index.ts';
-+import { Everybody } from './Everybody.tsx';
-+import { Newcomer } from './Newcomer.tsx';
-+import type { Friend } from './friends.ts';
-+import { friendOf, inFrontOf } from './friends.ts';
-+import { Painted } from './Painted.tsx';
-+import { PotChips } from './PotChips.tsx';
-+import { PotTray } from './PotTray.tsx';
-+import type { Box } from './places.ts';
-+import { chipsAt, EDGE, ROUND_BUTTON, sideAt } from './places.ts';
-+import type { PotNow, Step } from './pots.ts';
-+import { nextStep, potsOf } from './pots.ts';
-+import { useArrival } from './use-arrival.ts';
++++ b/e2e/garden.spec.ts
+@@ -0,0 +1,383 @@
++/** The garden: one kind next step, dream pots that grow with real steps, everybody who lives there, and a goodbye that is asked for once. */
++import { largeLetters } from './support/evening.ts';
++import type { Game } from './support/game.ts';
++import { expect, test } from './support/game.ts';
++import { makeFriends } from './support/journey.ts';
++import { listen } from './support/voice.ts';
 +
-+/** Nobody touches the phone any more: the whole meadow comes back. */
-+const QUIET_MS = 20_000;
-+const readClock = (): Clock => ({ now: services.clock.now(), tz: services.clock.tz() });
-+/** Its own page. Until that one is built, its page in the album is as close as a visit can get. */
-+const visit = (uid: string): void => {
-+  if (nav.has('creature')) return nav.push('creature', { uid });
-+  const friend = useGame.getState().player.creatures[uid];
-+  if (friend) nav.push('species', { id: friend.speciesId });
++const MAY = '2026-05-25T15:00';
++const ALL = { also: ['small', 'tablet'] } as const;
++const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'pillowatt'];
++
++const garden = (game: Game) => game.do((g) => g.nav.reset('garden'));
++const id = (game: Game, name: string) => game.page.getByTestId(name);
++const seeds = (game: Game, qty: number, item = 'seed-small') =>
++  game.do((g, grant) => void g.give([{ type: 'item', ...grant }]), { id: item, qty });
++/** One more pot is a present of the journey or of the stall. */
++const morePots = (game: Game, more: number) =>
++  game.do((g, n) => void g.give(Array.from({ length: n }, () => ({ type: 'pot' as const }))), more);
++/** Weeks of walking in one line. `left` = metres that are missing in each pot, null = nothing grows in it. */
++const grow = (game: Game, left: Array<number | null>) =>
++  game.do(
++    (g, metres) =>
++      g.stores.game.setState(({ player, content }) => ({
++        player: {
++          ...player,
++          pots: player.pots.map((pot, i) => {
++            const missing = metres[i] ?? null;
++            const pool = content.seedPools[0]!.species;
++            if (missing === null) return { ...pot, seed: null };
++            return {
++              ...pot,
++              seed: {
++                speciesId: 'grandoze',
++                pool,
++                meters: 800,
++                walked: 800 - missing,
++                plantedAt: g.services.clock.now(),
++              },
++            };
++          }),
++        },
++      })),
++    left,
++  );
++const buddy = (game: Game, uid: string | null) =>
++  game.do((g, who) => void g.run({ type: 'creature.buddy', uid: who }), uid);
++const leftIn = async (game: Game): Promise<number> => {
++  const [pot] = (await game.state()).player.pots;
++  return pot!.seed!.meters - pot!.seed!.walked;
 +};
++const spokenNow = async (spoken: () => Promise<Array<string | null>>) => (await spoken()).filter(Boolean).at(-1);
 +
-+const DOORS = [
-+  { to: 'shop', icon: 'shop' },
-+  { to: 'wardrobe', icon: 'outfit' },
-+  { to: 'photo', icon: 'photo' },
-+] as const satisfies ReadonlyArray<{ to: ScreenId; icon: IconName }>;
-+type Door = (typeof DOORS)[number]['to'];
++test('the first visit: one friend, one empty pot, and one kind thing to do', async ({ game }) => {
++  await game.open({ age: 'little', at: MAY });
++  const [first] = await makeFriends(game, ['snoozle']);
++  await game.tap('Garden');
++  await game.at('garden');
++  await expect(id(game, 'step-care')).toHaveAttribute('aria-label', 'Look after Snoozle');
++  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', 'Empty dream pot');
++  await game.picture('first', ALL);
 +
-+/** Home: everybody in one meadow, the dream pots in front, and always one kind thing that can be done next. */
-+export function GardenScreen() {
-+  const t = useText();
-+  const { language, leftHanded, readAloud } = useTheme();
-+  const inFront = useInFront();
-+  const stage = useStageApi();
-+  const painted = useStageMissing();
-+  const player = useGame((g) => g.player);
-+  const content = useGame((g) => g.content);
-+  useMusic('garden');
++  // a pot without a seed: nothing to buy, and a way out
++  await id(game, 'pot-1').click();
++  await expect(game.text('Wishing wells hide a dream seed sometimes.')).toBeVisible();
++  await game.picture('no-seed', ALL);
++  await id(game, 'to-the-globe').click();
++  await game.at('globe');
 +
-+  const { arrival, begin, end } = useArrival(painted);
-+  const [touched, setTouched] = useState<string | null>(null);
-+  const [room, setRoom] = useState<Box | null>(null);
-+  // traded or sent home meanwhile: whoever is gone is not looked at any more
-+  const star = friendOf(player, content, arrival?.uid ?? touched ?? '');
-+  const newcomer = arrival && star ? arrival : null;
-+  const pots = useMemo(() => potsOf(player), [player]);
-+
-+  const everybodyAgain = useCallback((): void => {
-+    end();
-+    setTouched(null);
-+  }, [end]);
-+  const lookAt = (uid: string): void => {
-+    if (uid === (arrival?.uid ?? touched)) return visit(uid);
-+    const friend = friendOf(player, content, uid);
-+    if (!friend) return;
-+    end();
-+    setTouched(uid);
-+    if (readAloud) hush.current = say({ text: friend.name, language });
-+  };
-+  const hush = useRef<(() => void) | null>(null);
-+  useEffect(() => () => hush.current?.(), []);
-+  useEffect(() => {
-+    if (!touched || !inFront) return;
-+    const timer = setTimeout(() => setTouched(null), QUIET_MS);
-+    return () => clearTimeout(timer);
-+  }, [touched, inFront]);
-+  useLeaveGuard(
-+    star
-+      ? () => {
-+          everybodyAgain();
-+          return false;
-+        }
-+      : null,
-+  );
-+
-+  const open = (pot: number): void => {
-+    const opened = useGame.getState().run({ type: 'pot.open', pot });
-+    if (!opened.ok) {
-+      feel.softNo();
-+      return toast({ text: t(`common.error.${opened.error}`), key: 'refused' });
-+    }
-+    const came = opened.events.find((event) => event.type === 'hatched');
-+    if (!came) return;
-+    setTouched(null);
-+    begin(came.creature.uid, came.isNew, content.speciesById.get(came.creature.speciesId)?.tint);
-+  };
-+  const latestOpen = useRef(open);
-+  latestOpen.current = open;
-+  const onPot = ({ id, state }: Pick<PotNow, 'id' | 'state'>): void => {
-+    if (state === 'ready') return open(id);
-+    everybodyAgain();
-+    nav.tray(PotTray, { pot: id, onOpen: (pot) => latestOpen.current(pot) });
-+  };
-+
-+  const onTap = (tap: StageTap): void => {
-+    if (!inFront || arrival?.beat === 'climbs') return;
-+    if (tap.on === 'creature') return lookAt(tap.key);
-+    if (tap.on === 'ground') return star ? everybodyAgain() : undefined;
-+    // a finger beside the friend ends the look at it, whatever stands there
-+    if (star) return everybodyAgain();
-+    if (tap.on === 'pot') {
-+      const pot = pots.find(({ id }) => id === tap.id);
-+      if (pot) onPot(pot);
-+    } else if (tap.on === 'door' && nav.has(tap.to)) nav.push(tap.to);
-+  };
-+  const latest = useRef(onTap);
-+  latest.current = onTap;
-+  useEffect(() => stage.onTap((tap) => latest.current(tap)), [stage]);
-+
-+  const step = nextStep(player, content, readClock());
-+  const doors = DOORS.filter(({ to }) => nav.has(to));
-+  const chips = useChips(star ? 0 : pots.length, room, painted);
-+  const buttons = star ? 1 : doors.length + 1;
-+  const side = room ? sideAt(buttons, room, chips, leftHanded) : null;
-+  const beside = ROUND_BUTTON + EDGE + SPACE.small;
-+
-+  return (
-+    <OnStage
-+      scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}) }}
-+      panel={
-+        newcomer && star ? (
-+          newcomer.beat === 'climbs' ? null : (
-+            <Newcomer friend={star} isNew={newcomer.isNew} />
-+          )
-+        ) : star ? (
-+          <Who friend={star} />
-+        ) : null
-+      }
-+      footer={
-+        newcomer && star ? (
-+          newcomer.beat === 'greets' ? (
-+            <Button
-+              label={t('garden.hatched.hello', { name: star.name })}
-+              icon="emote-hi"
-+              size="big"
-+              wide
-+              onPress={() => visit(star.creature.uid)}
-+              testID="hello"
-+            />
-+          ) : (
-+            // the picture keeps its place until the button comes
-+            <View style={styles.wait} />
-+          )
-+        ) : star ? (
-+          <Button
-+            label={t('garden.visit', { name: star.name })}
-+            icon="paw"
-+            size="big"
-+            wide
-+            onPress={() => visit(star.creature.uid)}
-+            testID="visit"
-+          />
-+        ) : (
-+          <NextStep step={step} onOpen={open} onPlant={(pot) => onPot({ id: pot, state: 'empty' })} />
-+        )
-+      }
-+      testID="garden"
-+    >
-+      <View
-+        style={StyleSheet.absoluteFill}
-+        pointerEvents="box-none"
-+        onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
-+      >
-+        {room && painted ? (
-+          <Painted
-+            room={{
-+              left: leftHanded ? beside : EDGE,
-+              width: room.width - beside - EDGE,
-+              height: (chips.length ? chips[0]!.y : room.height) - SPACE.small,
-+            }}
-+            friends={inFrontOf(player, content)}
-+            star={star}
-+            onFriend={lookAt}
-+            onGround={everybodyAgain}
-+          />
-+        ) : null}
-+        {chips.length ? <PotChips pots={pots} places={chips} onPot={onPot} /> : null}
-+        {side ? (
-+          <View
-+            style={[styles.side, leftHanded ? styles.left : styles.right, side]}
-+            pointerEvents="box-none"
-+            testID="garden-side"
-+          >
-+            {star ? (
-+              <IconButton icon="tab-garden" label={t('garden.back')} onPress={everybodyAgain} testID="back-to-garden" />
-+            ) : (
-+              <>
-+                <IconButton
-+                  icon="brumigo"
-+                  label={t('garden.side.everybody')}
-+                  onPress={() => nav.tray(Everybody, { visit }, { tall: true })}
-+                  testID="everybody"
-+                />
-+                {doors.map(({ to, icon }: { to: Door; icon: IconName }) => (
-+                  <IconButton
-+                    key={to}
-+                    icon={icon}
-+                    label={t(`garden.side.${to}`)}
-+                    onPress={() => nav.push(to)}
-+                    testID={`door-${to}`}
-+                  />
-+                ))}
-+              </>
-+            )}
-+          </View>
-+        ) : null}
-+      </View>
-+    </OnStage>
-+  );
-+}
-+
-+/** The buttons stand right below the pots of the picture, wherever its camera has put them. */
-+function useChips(count: number, room: Box | null, painted: boolean) {
-+  const shell = useRoom();
-+  const insets = useSafeAreaInsets();
-+  const { width, height } = useWindowDimensions();
-+  const top = insets.top + shell.top + SPACE.small;
-+  return useMemo(() => {
-+    if (!room || !count) return [];
-+    const bottom = height - top - room.height;
-+    const { covers } = frameOf({ height, top, bottom, head: 0, panel: 0, foot: 0 });
-+    const seen = painted
-+      ? null
-+      : potsOnScreen(count, { width, height }, { ...covers, left: 0, right: 0 }).map(({ x, y }) => ({ x, y: y - top }));
-+    return chipsAt(count, room, seen);
-+  }, [count, room, painted, width, height, top]);
-+}
-+
-+/** Who was touched: name, level and hearts. */
-+function Who({ friend: { creature, name } }: { friend: Friend }) {
-+  const t = useText();
-+  const hearts = heartsOf(creature.love);
-+  return (
-+    <View style={styles.who} testID="who">
-+      <Words kind="heading" lines={1} accessibilityLiveRegion="polite" style={styles.name}>
-+        {name}
-+      </Words>
-+      <Words kind="label" color="soft">
-+        {t('common.word.level', { level: creature.level })}
-+      </Words>
-+      <Hearts
-+        value={hearts + heartProgress(creature.love)}
-+        size={24}
-+        label={t('garden.hearts', { have: hearts })}
-+      />
-+    </View>
-+  );
-+}
-+
-+interface NextStepProps {
-+  step: Step;
-+  onOpen(pot: number): void;
-+  onPlant(pot: number): void;
-+}
-+function NextStep({ step, onOpen, onPlant }: NextStepProps) {
-+  const t = useText();
-+  const player = useGame((g) => g.player);
-+  const content = useGame((g) => g.content);
-+  const friend = 'uid' in step ? friendOf(player, content, step.uid) : null;
-+  const name = friend?.name ?? '';
-+  const face = friend ? (
-+    <Portrait species={friend.species} size={48} prismatic={friend.creature.prismatic} />
-+  ) : undefined;
-+  const button: Pick<ButtonProps, 'label' | 'icon' | 'picture' | 'onPress'> =
-+    step.do === 'open'
-+      ? { label: t('garden.step.open'), icon: 'glow-up', onPress: () => onOpen(step.pot) }
-+      : step.do === 'plant'
-+        ? { label: t('garden.step.plant'), icon: 'seed-small', onPress: () => onPlant(step.pot) }
-+        : step.do === 'walk'
-+          ? { label: t('common.button.letsGo'), icon: 'walk', onPress: () => nav.reset('globe') }
-+          : { label: t(`garden.step.${step.do}`, { name }), picture: face, onPress: () => visit(step.uid) };
-+  return <Button {...button} size="big" wide testID={`step-${step.do}`} />;
-+}
-+
-+const styles = StyleSheet.create({
-+  side: { position: 'absolute', flexDirection: 'column-reverse' },
-+  right: { right: EDGE },
-+  left: { left: EDGE },
-+  wait: { height: TOUCH_BIG },
-+  who: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACE.medium, rowGap: SPACE.hair },
-+  name: { flexGrow: 1, flexShrink: 1 },
++  // whoever is touched comes closer, and "back" lets it go again
++  await garden(game);
++  await id(game, `painted-${first}`).click();
++  await expect(id(game, 'visit')).toHaveAttribute('aria-label', 'Visit Snoozle');
++  await expect(id(game, 'who')).toContainText('Snoozle');
++  await game.picture('friend', ALL);
++  await game.do((g) => g.nav.back());
++  await expect(id(game, 'visit')).toHaveCount(0);
++  await game.at('garden');
++  await id(game, `painted-${first}`).click();
++  await id(game, 'back-to-garden').click();
++  await expect(id(game, 'step-care')).toBeVisible();
++  // a second touch on the same friend opens its page
++  await id(game, `painted-${first}`).click();
++  await id(game, `painted-${first}`).click();
++  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
 +});
-diff --git a/apps/mobile/src/features/garden/index.ts b/apps/mobile/src/features/garden/index.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..1a75ea29781af86d9066ef1cf68dc9d3ca95c142
---- /dev/null
-+++ b/apps/mobile/src/features/garden/index.ts
-@@ -0,0 +1,6 @@
-+import type { ScreenTable } from '../../contracts/nav.ts';
-+import { GardenScreen } from './GardenScreen.tsx';
 +
-+export const screens = {
-+  garden: { component: GardenScreen, presentation: 'full', tab: 'garden', hud: 'thread' },
-+} satisfies ScreenTable;
++test('a child plants, walks, opens and visits: every step is the big button', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  await makeFriends(game, ['snoozle']);
++  await seeds(game, 2);
++  await seeds(game, 1, 'seed-grand');
++  await garden(game);
++  await game.tap('Plant a dream seed');
++  await expect(game.text(/^Somebody of these \d+ is asleep inside\.$/)).toBeVisible();
++  await expect(id(game, 'sleepers').getByRole('image', { name: 'Snoozle' })).toHaveCount(1);
++  await game.picture('seeds', ALL);
++  // another seed, other dreams
++  const words = await game.text(/^Somebody of these/).textContent();
++  await id(game, 'choose-seed-grand').click();
++  await expect(game.text(/^Somebody of these/)).not.toHaveText(words!);
++  await id(game, 'choose-seed-small').click();
++  // a small finger drums: one seed is planted, and nobody goes for a walk by accident
++  await id(game, 'plant').dblclick();
++  await expect(id(game, 'left')).toHaveText('Another 800 m');
++  await game.settled();
++  await game.at('garden');
++  await game.picture('planted', ALL);
++  expect((await game.state()).player.bag['seed-small']).toBe(1);
++
++  await id(game, 'to-the-globe').click();
++  await game.at('globe');
++  await game.do(async (g) => {
++    g.run({ type: 'outing.start', together: true });
++    await g.move('stroll');
++    await g.stroll(150);
++  });
++  expect(await leftIn(game), 'the sofa does not count').toBe(800);
++  await game.do(async (g) => {
++    await g.move('steps');
++    await g.walk(400);
++  });
++  const left = await leftIn(game);
++  expect(left).toBeLessThan(500);
++  await garden(game);
++  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', /^Dream pot, another \d+ m$/);
++  await game.do((g) => void g.run({ type: 'outing.end' }));
++});
++
++test('a ready pot waits, and whoever was inside says hello', async ({ game }) => {
++  const spoken = await listen(game);
++  await game.open({ age: 'little', at: MAY });
++  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
++  await makeFriends(game, ['snoozle']);
++  await grow(game, [0]);
++  await garden(game);
++  // nothing opens by itself
++  await game.settled();
++  await expect(id(game, 'step-open')).toBeVisible();
++  await expect(id(game, 'newcomer')).toHaveCount(0);
++  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', 'Dream pot, ready to open');
++  await game.picture('ready', ALL);
++
++  // drumming opens it once and skips nothing
++  await id(game, 'step-open').dblclick();
++  await expect(id(game, 'newcomer')).toContainText('Grandoze');
++  await expect(id(game, 'newcomer')).toContainText('A new page in your album');
++  await expect(id(game, 'hello')).toHaveAttribute('aria-label', 'Hello, Grandoze!');
++  expect(await spokenNow(spoken)).toMatch(/^Grandoze\. A new page in your album\. /);
++  await game.picture('hatched', ALL);
++  // a touch beside it ends the celebration, and the friend stands in the meadow
++  await id(game, 'painted-ground').click({ position: { x: 5, y: 5 } });
++  await expect(id(game, 'newcomer')).toHaveCount(0);
++  await expect(id(game, 'step-care')).toBeVisible();
++
++  // somebody whom the album knows already
++  await grow(game, [0]);
++  await id(game, 'pot-1').click();
++  await expect(id(game, 'hello')).toBeVisible();
++  await expect(id(game, 'newcomer')).not.toContainText('A new page');
++  await id(game, 'hello').click();
++  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
++  await garden(game);
++  await expect(id(game, 'newcomer')).toHaveCount(0);
++});
++
++test('four pots: empty, growing, nearly there and ready, for both hands', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  await makeFriends(game, FAMILY);
++  await morePots(game, 3);
++  await seeds(game, 1);
++  await grow(game, [null, 380, 12, 0]);
++  await garden(game);
++  await expect(id(game, 'pot-3')).toHaveAttribute('aria-label', 'Dream pot, another 12 m');
++  await game.settled(4_000);
++  await game.picture('four-pots', ALL);
++  await game.do((g) => g.stores.device.getState().change({ leftHanded: true, bigButtons: true }));
++  await game.picture('left-handed', ALL);
++  await game.do((g) => g.stores.device.getState().change({ leftHanded: false, bigButtons: false }));
++
++  await id(game, 'pot-2').click();
++  await expect(id(game, 'left')).toHaveText('Another 380 m');
++  await expect(game.text('The pot counts your steps outside, not the sofa.')).toBeVisible();
++  await game.picture('growing', ALL);
++  // legs that need rest: no word about the sofa
++  await game.do((g) => void g.run({ type: 'safety.update', patch: { gentle: true } }, { parent: true }));
++  await expect(game.text(/not the sofa/)).toHaveCount(0);
++  // the metres arrive while somebody looks
++  await grow(game, [null, 0, 12, 0]);
++  await expect(id(game, 'left')).toHaveText('Something is moving inside!');
++  await game.picture('ready-in-the-tray');
++  await id(game, 'open-pot').click();
++  await expect(id(game, 'hello')).toBeVisible();
++});
++
++test('a seed with a name on it shows who sleeps inside', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  await makeFriends(game, ['snoozle']);
++  await seeds(game, 1);
++  await game.do((g) => void g.give([{ type: 'seed', speciesId: 'soxolo', meters: 800 }]));
++  await garden(game);
++  await game.tap('Plant a dream seed');
++  await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
++  await game.picture('named', ALL);
++  await id(game, 'plant').click();
++  await expect(id(game, 'left')).toHaveText('Another 800 m');
++  await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
++});
++
++test('a mystery stays one: the pot never tells, shows or loads who is inside', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  await makeFriends(game, ['snoozle']);
++  const asked: string[] = [];
++  game.page.on('request', (request) => void asked.push(request.url()));
++  await grow(game, [300]);
++  await garden(game);
++  await id(game, 'pot-1').click();
++  await expect(id(game, 'left')).toBeVisible();
++  await game.settled();
++  await expect(game.page.getByLabel(/grandoze/i)).toHaveCount(0);
++  await expect(game.page.getByText(/grandoze/i)).toHaveCount(0);
++  expect(asked.filter((url) => /grandoze/i.test(url))).toEqual([]);
++});
++
++test('forty friends: sorted three ways, and two of them go home', async ({ game }) => {
++  test.setTimeout(240_000);
++  await game.open({ age: 'kid', at: MAY });
++  const uids = await game.do((g) => {
++    const { content } = g.stores.game.getState();
++    const wanted = content.species.filter((_, i) => i % 9 === 0).slice(0, 39);
++    g.give(wanted.map(({ id: speciesId }) => ({ type: 'creature' as const, speciesId })));
++    g.stores.game.setState(({ player }) => ({
++      player: {
++        ...player,
++        creatures: Object.fromEntries(
++          Object.entries(player.creatures).map(([uid, one], i) => [
++            uid,
++            { ...one, metAt: 1_000 + i, level: 1 + (i % 12), prismatic: i % 11 === 5, favourite: i === 30 },
++          ]),
++        ),
++      },
++    }));
++    return Object.keys(g.state().player.creatures);
++  });
++  const [pal, helper, , ...others] = uids.toReversed();
++  await buddy(game, pal!);
++  await game.do((g, uid) => void g.run({ type: 'creature.team', uids: [uid] }), helper!);
++  await garden(game);
++  await id(game, 'everybody').click();
++  await expect(id(game, `friend-${pal}`)).toBeVisible();
++  await game.settled(4_000);
++  await game.picture('everybody', ALL);
++  await game.control('A to Z').click();
++  await game.settled();
++  await game.picture('by-name');
++  await game.control('Globe').click();
++  await expect(game.text('Cozy Hollow')).toBeVisible();
++  await game.picture('by-globe', ALL);
++  await game.control('New').click();
++
++  await id(game, 'send-home').click();
++  await expect(id(game, 'send')).toBeDisabled();
++  await id(game, `friend-${pal}`).click();
++  await expect(id(game, 'choosing')).toContainText('is your buddy and stays with you.');
++  await game.picture('stays', ALL);
++  await id(game, `friend-${helper}`).click();
++  await expect(id(game, 'choosing')).toContainText('is in your team and stays with you.');
++  await id(game, `friend-${others[0]}`).click();
++  await id(game, `friend-${others[1]}`).click();
++  await expect(id(game, 'send')).toHaveAttribute('aria-label', 'Send 2 home');
++  await game.picture('chosen', ALL);
++
++  const before = (await game.state()).player;
++  await id(game, 'send').click();
++  await expect(game.text('Say goodbye to 2 friends?')).toBeVisible();
++  await game.picture('goodbye', ALL);
++  await game.tap('Not now');
++  expect(Object.keys((await game.state()).player.creatures)).toHaveLength(uids.length);
++  await id(game, 'send').click();
++  await game.page.getByRole('button', { name: 'Send 2 home' }).last().click();
++  await expect(id(game, 'send-home')).toBeVisible();
++  const after = (await game.state()).player;
++  expect(Object.keys(after.creatures)).toHaveLength(uids.length - 2);
++  expect(after.wallet.thread).toBeGreaterThan(before.wallet.thread);
++  expect(after.album).toEqual(before.album);
++
++  await id(game, `friend-${pal}`).click();
++  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
++});
++
++test('somebody always stays', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  const all = await makeFriends(game, ['plumpo', 'fortling']);
++  // nobody is a buddy, a favourite or in the team
++  await game.do((g, uids) => {
++    g.stores.game.setState(({ player }) => ({
++      player: {
++        ...player,
++        buddy: null,
++        team: [],
++        creatures: Object.fromEntries(uids.map((uid) => [uid, { ...player.creatures[uid]!, favourite: false }])),
++      },
++    }));
++  }, all);
++  await garden(game);
++  await id(game, 'everybody').click();
++  await id(game, 'send-home').click();
++  await id(game, `friend-${all[0]}`).click();
++  await id(game, `friend-${all[1]}`).click();
++  await expect(id(game, 'choosing')).toHaveText('Somebody has to stay with you.');
++  await game.picture('last-one');
++  await id(game, 'keep-all').click();
++  await expect(id(game, 'send-home')).toBeVisible();
++});
++
++test('the round buttons lead to the stall and to the photo spot', async ({ game }) => {
++  await game.open({ age: 'kid', at: MAY });
++  for (const door of ['shop', 'photo'] as const) {
++    await garden(game);
++    await id(game, `door-${door}`).click();
++    await game.at(door);
++  }
++});
++
++test('large letters and calm mode keep every word', async ({ game }) => {
++  await game.open({ age: 'adult', at: MAY });
++  await makeFriends(game, FAMILY);
++  await seeds(game, 1);
++  await grow(game, [null]);
++  await game.do((g) => g.stores.device.getState().change({ calmMotion: true, bigButtons: true }));
++  await largeLetters(game);
++  await garden(game);
++  await game.settled(4_000);
++  await game.picture('large-letters', ALL);
++  await id(game, 'pot-1').click();
++  await game.picture('large-letters-seeds', ALL);
++});
++
++test.describe('with the 3D picture', () => {
++  test.setTimeout(240_000);
++
++  test('stage: the small buttons lie below the pots, and a finger finds everybody', async ({ game }) => {
++    await game.open({ age: 'kid', at: MAY, stage: true });
++    await makeFriends(game, FAMILY.slice(0, 5));
++    await morePots(game, 2);
++    await seeds(game, 1);
++    await grow(game, [null, 380, 0]);
++    await garden(game);
++    expect(await game.do((g) => g.stage(120_000, true)), 'everybody should be there').toBe(true);
++    await game.picture('stage-day', { languages: ['en'] });
++    const things = await game.do((g) => g.touchables());
++    for (const pot of [1, 2, 3]) {
++      const thing = things.find(({ tap }) => tap.on === 'pot' && tap.id === pot)!;
++      const chip = (await id(game, `pot-${pot}`).boundingBox())!;
++      expect(Math.abs(chip.x + chip.width / 2 - thing.x)).toBeLessThan(24);
++      expect(chip.y).toBeGreaterThan(thing.y);
++    }
++    // a friend in the picture comes closer
++    await expect(async () => {
++      const [friend] = await game.do((g) => g.touchables().filter(({ tap }) => tap.on === 'creature'));
++      await game.page.mouse.click(friend!.x, friend!.y);
++      await expect(id(game, 'visit')).toBeVisible({ timeout: 4_000 });
++    }).toPass({ timeout: 40_000 });
++    await game.do((g) => g.stage(60_000, 1));
++    await game.picture('stage-friend', { languages: ['en'] });
++    await id(game, 'back-to-garden').click();
++    await id(game, 'step-open').click();
++    await expect(id(game, 'hello')).toBeVisible({ timeout: 20_000 });
++    await game.do((g) => g.stage(60_000, 1));
++    await game.picture('stage-hatched', { languages: ['en'] });
++  });
++
++  test('stage: a pot from close by, and the garden at night', async ({ game }) => {
++    await game.open({ age: 'kid', at: '2026-05-25T21:00', stage: true });
++    await makeFriends(game, FAMILY.slice(0, 4));
++    await grow(game, [300]);
++    await garden(game);
++    expect(await game.do((g) => g.stage(120_000, true)), 'everybody should be there').toBe(true);
++    await game.picture('stage-night', { languages: ['en'] });
++    await id(game, 'pot-1').click();
++    await game.do((g) => g.stage(60_000, 1));
++    await game.picture('stage-pot', { languages: ['en'] });
++  });
++});

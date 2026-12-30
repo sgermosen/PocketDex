@@ -208,11 +208,12 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     wells: [],
     route: [],
     sensors: 'idle',
-    async start(mode) {
+    askable: false,
+    async start(mode, { ask } = { ask: true }) {
       end();
       const mine = starts;
       lately = [];
-      set({ mode, moving: false, tooFast: false, calm: true, outside: false, route: [], sensors: 'idle' });
+      set({ mode, moving: false, tooFast: false, calm: true, outside: false, route: [], sensors: 'idle', askable: false });
       const { safety } = game.getState().player;
       if (!safety.modes[mode]) return set({ sensors: 'denied' });
       if (mode === 'gps' && !(device.getState().region === 'ready' && hasStreets(get().map)))
@@ -220,12 +221,12 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       if (mode !== 'stroll') {
         const sensor = mode === 'gps' ? services.location : services.steps;
         let permission = await sensor.status();
-        if (permission === 'unasked') {
+        if (permission === 'unasked' && ask) {
           if (mine === starts) set({ sensors: 'asking' });
           permission = await sensor.request();
         }
         if (mine !== starts) return;
-        if (permission !== 'granted') return set({ sensors: 'denied' });
+        if (permission !== 'granted') return set({ sensors: 'denied', askable: permission === 'unasked' });
       }
       if (!get().map) set({ map: mapOf(device.getState().globe, []) });
       set({ sensors: 'ok' });

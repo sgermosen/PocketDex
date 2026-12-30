@@ -39,6 +39,8 @@ export type { SpeakerProps } from './game/Speaker.tsx';
 export { Speaker } from './game/Speaker.tsx';
 export { SpeechBubble } from './game/SpeechBubble.tsx';
 export { StoryPlayer } from './game/StoryPlayer.tsx';
+export type { ThumbPadProps } from './game/ThumbPad.tsx';
+export { ThumbPad } from './game/ThumbPad.tsx';
 export { Wick } from './game/Wick.tsx';
 export { Icon } from './icons/Icon.tsx';
 export { keeperDrawing } from './icons/keeper.ts';

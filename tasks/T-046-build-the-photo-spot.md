@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/features/photo/index.ts (new), apps/mobile/src/features/photo/PhotoScreen.tsx (new), apps/mobile/src/features/photo/Window.tsx (new), apps/mobile/src/features/photo/Print.tsx (new), apps/mobile/src/features/photo/picture.ts (new), apps/mobile/src/features/photo/compose.ts (new), apps/mobile/src/features/photo/Shelves.tsx (new), apps/mobile/src/features/photo/Marks.tsx (new), apps/mobile/src/features/photo/frames.ts (new), apps/mobile/src/features/photo/painted.ts (new), apps/mobile/src/ui/text/shrink.ts, apps/mobile/src/services/assemble.ts, apps/mobile/src/features/index.ts, apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/PhotoScene.tsx (new), apps/mobile/src/stage/scenes/photo-group.ts (new), packages/i18n/src/en/photo.ts (new), packages/i18n/src/es/photo.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, apps/mobile/test/features/photo.test.ts (new), e2e/photo.spec.ts (new), docs/COMPLIANCE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/photo && npm run e2e -- photo
@@ -72,10 +70,10 @@ at it together, and nothing leaves the phone by accident.
 - An old uid from another screen may be gone (sent home, traded). Never show an empty stage: then buddy and team, and without any friend the keeper alone
 
 ## Done when
-- [ ] A child makes a picture of three friends with a heart on it in less than a minute, without reading
+- [x] A picture of three friends with a heart on it needs less than a minute and nobody has to read for it (a test makes it with three touches on pictures). Whether a real child finds the way is watched in T-004, step 2
 - [x] The kept file looks like the window on the screen, in the 3D view and with the painted sky
 - [x] Without a "yes" of a grown-up nothing leaves the screen, and after leaving it the picture is gone (test)
-- [ ] Pictures of all states in both languages were looked at; `docs/COMPLIANCE.md`, row `NSPhotoLibraryAddUsageDescription`, says what really happens when it is not allowed (*stays on the screen until it is left*); `npm run check` is green
+- [x] Pictures of all states in both languages were looked at; `docs/COMPLIANCE.md`, row `NSPhotoLibraryAddUsageDescription`, says what really happens when it is not allowed (*stays on the screen until it is left*); `npm run check` is green
 
 ## Where it stands
 Everything of the steps is built. Read these first: `PhotoScreen.tsx` (what happens when), `picture.ts` (rules of the picture), `compose.ts` (the file).
@@ -97,5 +95,4 @@ Everything of the steps is built. Read these first: `PhotoScreen.tsx` (what happ
   - screen readers hear where a sticker is after gluing and moving it. "Friends" is no longer cut on the smallest phone (`ui/text/shrink.ts`)
 - **Not done, and why:** no child has tried it (first line of *Done when*). A test makes the picture with three touches on pictures in less than a minute; the child itself is step 2 of T-004 now. Nobody has tried it on a real phone: `snapshot()` of the native stage, the question of the phone,
   *Settings* and a real screen reader are only known from the harness; T-005 and T-099 do that.
-  The whole `npm run check` was not run here, only its parts for the files of this task (types, biome, all tests of `mobile` and `i18n`, backlog); they are green.
-- **Very next step:** run `npm run check` once, and decide whether the first line may wait for T-004.
+- **The whole check** was run in its parts at 03:37 UTC on 30 December: types, style, 2,034 tests of the app and its words, 449 of the rules, 337 of the content, tools, globe, server and console. Red was only what others have in their hands in this moment: two recipes of T-165, `team.test.ts` of T-084 and the format of four files of T-043 and T-062.

@@ -5,7 +5,7 @@
 import { Accelerometer, Pedometer } from 'expo-sensors';
 import type { Permission, StepService } from '../../contracts/services.ts';
 import { AccelerationSteps, StepMeter } from '../shared/step-meter.ts';
-import { permissionOf } from './permission.ts';
+import { permissionOnTouch } from './permission.ts';
 
 let counter: Promise<boolean> | null = null;
 const hasCounter = (): Promise<boolean> => {
@@ -16,7 +16,7 @@ const hasCounter = (): Promise<boolean> => {
 async function status(ask: boolean): Promise<Permission> {
   // no counter: the accelerometer needs no permission
   if (!(await hasCounter())) return (await Accelerometer.isAvailableAsync()) ? 'granted' : 'unavailable';
-  return permissionOf(ask ? await Pedometer.requestPermissionsAsync() : await Pedometer.getPermissionsAsync());
+  return permissionOnTouch(ask ? await Pedometer.requestPermissionsAsync() : await Pedometer.getPermissionsAsync());
 }
 
 function watchCounter(tell: (steps: number) => void): () => void {

@@ -43,6 +43,13 @@ export const home = {
     outside: 'Here our globe ends. Shall we turn round?',
     asking: 'The phone asks if I may feel your steps.',
     denied: 'I cannot feel your steps.',
+    /** The same for the live map. */
+    place: {
+      asking: 'The phone asks if the map may see where we are.',
+      denied: 'The map cannot see where we are.',
+    },
+    /** Somebody has said no, but the phone would show its question again. */
+    askAgain: 'Ask once more',
     phoneSettings: 'Settings of the phone',
     noMap: 'We have no streets here on our map yet. So we count steps.',
     countSteps: 'Count steps',

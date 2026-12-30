@@ -65,3 +65,7 @@ About 55,000 Spanish words and as many English ones were written by people and m
 - [ ] `letters.ts` and `link-texts.ts` speak like the rest
 - [ ] A child laughed at least once while somebody read a globe aloud. If not, write down which globe: that is a task of its own
 - [ ] The verify command is green
+
+### Seen from outside
+- From 2026-12-30-a: *una persona mayor* in `packages/i18n/src/es/ar.ts` means an old person to many families; everywhere else the app says *un adulto*. And *nos paramos* means *we stand up* in much of Latin America. It stands in `home.ts`, `onboarding.ts` and `ar.ts` and
+  in `docs/legal/es/before-the-first-walk.md`, and must be the same sentence in all of them. *Nos detenemos* or *nos quedamos quietos* is understood everywhere. A native reader decides, then all four places change in one go

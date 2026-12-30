@@ -78,3 +78,6 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
       `snowfall`; the test sets `realm` and `realms['snowdrift-lane'].unlocked` of a guest in `g.stores.game`). Looked at
 - [ ] `npm run e2e -- globe` and `-- outing` are still green, and do not need noticeably longer than before
 - [ ] `npm run check` is green
+
+### Seen from outside
+- From 2026-12-30-a: on 320 x 568 without the 3D picture, the round portrait of a creature (`Instead` in `OnStage.tsx`) lies half behind the round buttons at the right. It needs the room that the scene leaves free, not the middle of the screen

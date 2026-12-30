@@ -28,9 +28,7 @@ export function sorted(player: Home, content: GameContent, by: Order, locale: st
   const globes = new Map(content.realms.map(({ id, order }) => [id, order]));
   const page = new Map(content.species.map(({ id }, i) => [id, i]));
   const globe = ({ species }: Friend): number => globes.get(species.realm) ?? globes.size + 1;
-  return all.sort(
-    (a, b) => globe(a) - globe(b) || page.get(a.species.id)! - page.get(b.species.id)! || newest(a, b),
-  );
+  return all.sort((a, b) => globe(a) - globe(b) || page.get(a.species.id)! - page.get(b.species.id)! || newest(a, b));
 }
 
 /** A line of the list: the name of a globe, or as many friends as fit beside each other. */
@@ -63,9 +61,7 @@ export function threadFor(player: Home, content: GameContent, uids: readonly str
   const { releaseThread, releasePerLevel } = BALANCE.creature;
   return [...new Set(uids)].reduce((sum, uid) => {
     const friend = friendOf(player, content, uid);
-    return friend
-      ? sum + releaseThread[friend.species.rarity] + (friend.creature.level - 1) * releasePerLevel
-      : sum;
+    return friend ? sum + releaseThread[friend.species.rarity] + (friend.creature.level - 1) * releasePerLevel : sum;
   }, 0);
 }
 

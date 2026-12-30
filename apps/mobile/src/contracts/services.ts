@@ -21,6 +21,7 @@ import type {
 import type { MusicId, SoundId } from '@game/sound-factory/ids';
 
 export type Unsubscribe = () => void;
+/** 'unasked' also after a "no", as long as the phone would show its question again. 'denied' = only the settings of the phone help. */
 export type Permission = 'granted' | 'denied' | 'unasked' | 'unavailable';
 
 export interface ClockService {
@@ -56,7 +57,6 @@ export interface CompassService {
 /**
  * Only the question whether the camera may be used. Ask before AR or <CodeScanner> opens, with a reason on the screen.
  * What the camera sees is shown by those two and never leaves the phone.
- * 'unasked' also after a "no", as long as the phone would ask again. 'denied' = only the settings of the phone help.
  */
 export interface CameraService {
   status(): Promise<Permission>;

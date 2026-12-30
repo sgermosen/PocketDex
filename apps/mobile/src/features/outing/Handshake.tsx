@@ -19,12 +19,12 @@ import {
   READING_WIDTH,
   SPACE,
   Speaker,
+  ThumbPad,
   useText,
   useTheme,
 } from '../../ui/index.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
-import { ThumbPad } from './ThumbPad.tsx';
 
 /** The lantern wakes up after three heartbeats of two people. */
 const BEATS = 3;

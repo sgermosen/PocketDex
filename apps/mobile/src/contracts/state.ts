@@ -150,7 +150,10 @@ export interface WorldStore {
    * noMap = the live map waits until the real streets are here: real feet must not follow an invented meadow.
    */
   sensors: 'idle' | 'ok' | 'asking' | 'denied' | 'weak' | 'noMap';
-  start(mode: WalkMode): Promise<void>;
+  /** Somebody has said no, but the phone would show its question again: one touch is enough. */
+  askable: boolean;
+  /** ask: false = the phone keeps its question to itself. For everything that nobody has touched, because a second "no" is for good on Android. */
+  start(mode: WalkMode, options?: { ask: boolean }): Promise<void>;
   stop(): void;
   /** Stroll mode: walk to a tapped place. */
   strollTo(pos: Vec2): void;

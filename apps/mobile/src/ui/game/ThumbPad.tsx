@@ -11,7 +11,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { colours, glide, mix, SHADOW, useTheme, Words } from '../../ui/index.ts';
+import { Words } from '../text/Words.tsx';
+import { mix } from '../theme/colour-math.ts';
+import { colours } from '../theme/colours.ts';
+import { glide } from '../theme/motion.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SHADOW } from '../theme/tokens.ts';
 
 export interface ThumbPadProps {
   label: string;
@@ -19,7 +24,7 @@ export interface ThumbPadProps {
   held: boolean;
   onHold: (held: boolean) => void;
   /** Middle of the pad on the screen, told when a thumb arrives. */
-  onPlace: (at: { x: number; y: number }) => void;
+  onPlace?: (at: { x: number; y: number }) => void;
   /** One touch puts the thumb down, the next one lifts it: for everybody who cannot hold two places at once. */
   toggles: boolean;
   /** 0 or 1, so that the two pads do not breathe in step. */
@@ -63,7 +68,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
   }, [calm, held, turn, breath]);
 
   const hold = (on: boolean): void => {
-    if (on) box.current?.measureInWindow((x, y, w, h) => onPlace({ x: x + w / 2, y: y + h / 2 }));
+    if (on && onPlace) box.current?.measureInWindow((x, y, w, h) => onPlace({ x: x + w / 2, y: y + h / 2 }));
     onHold(on);
   };
   const thumb = usePanGesture({

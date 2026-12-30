@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:39
+by: 2026-12-30-a
 needs: [T-031, T-069]
 files: [apps/mobile/src/services/phone/permission.ts, apps/mobile/src/services/phone/steps.ts, apps/mobile/src/services/phone/location.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/features/globe/use-sensors.ts, apps/mobile/src/features/globe/Trouble.tsx, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, apps/mobile/test/permission.test.ts, apps/mobile/test/world-loop.test.ts, e2e/globe.spec.ts]
 verify: npx vitest run --project mobile world-loop permission && npm run e2e -- globe
@@ -37,3 +39,6 @@ The same happens to the steps after a single *Don't allow*. The camera had this 
 - [ ] A test with a phone that says "no, but ask me again": one question at the beginning of a walk, none when the app comes back, one more after a touch, none after the final "no".
 - [ ] Both walking modes were looked at in both languages, before and after a "no".
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

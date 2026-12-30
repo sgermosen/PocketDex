@@ -2,7 +2,7 @@
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import type { LocationService, Permission } from '../../contracts/services.ts';
-import { permissionOf } from './permission.ts';
+import { permissionOnTouch } from './permission.ts';
 
 /** Builds with LOCATION=off carry neither the permission nor this mode. */
 const supported = (Constants.expoConfig?.extra as { location?: string } | undefined)?.location !== 'off';
@@ -18,11 +18,11 @@ const WATCH: Location.LocationOptions = {
 export const location: LocationService = {
   supported,
   async status(): Promise<Permission> {
-    return supported ? permissionOf(await Location.getForegroundPermissionsAsync()) : 'unavailable';
+    return supported ? permissionOnTouch(await Location.getForegroundPermissionsAsync()) : 'unavailable';
   },
   async request(): Promise<Permission> {
     if (!supported) return 'unavailable';
-    const permission = permissionOf(await Location.requestForegroundPermissionsAsync());
+    const permission = permissionOnTouch(await Location.requestForegroundPermissionsAsync());
     // allowed for the app but switched off for the whole phone
     if (permission === 'granted' && !(await Location.hasServicesEnabledAsync())) return 'denied';
     return permission;

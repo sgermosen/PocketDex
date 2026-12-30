@@ -71,7 +71,8 @@ Built, played and attacked. **One box is open:** `npm run check` as a whole, whi
 - **Works:** thirteen targets, all met. The run prints a second table with what medians hide (`tools/simulate/quiet.ts`), and 36 children instead of 3 go all the way. `balance.yml` needs one to three minutes with all families.
   Measured values: section 16 and *Measured* in [the journal](../docs/journal/2026-12-30-a.md). Reasons: *Decided* there.
 - **Seen red on GitHub:** run 52665619898 at `d91c128`, because the album stage `ea-09` took a four-year-old four outings. The next one, after the repair, was green.
-- **Green one by one:** types, biome on these files, all tests of core, content and tools, `play`, `live-line`, `match` and `coop` of the server, the stages, stories and Cheer-Offs of the app, `content:check`, `tasks -- check`, and in the browser `journey` and `saga`.
+- **Green one by one:** types, biome on these files, all tests of core, content and tools, `play`, `live-line`, `match` and `coop` of the server, the stages, stories and Cheer-Offs of the app, `content:check`, `tasks -- check`, and in the browser `journey.spec.ts` and `saga.spec.ts`. Red
+  in that run was only "drumming" in `saga-people.spec.ts`, which belongs to T-050 and has nothing to do with numbers.
 
 **Looked at by 2026-12-30-a:** a second agent who had not seen it being built. What changed:
 

@@ -1,396 +1,83 @@
 {
- "id": "shelterella",
- "name": "Shelterella",
- "memory": "Two people, one umbrella, one wet shoulder each.",
- "pal": {
-  "a": "#ffc52e",
-  "b": "#e2473d",
-  "c": "#fff3cf",
-  "d": "#8fd3f0",
-  "w": "#a5683a",
-  "g": "#ffe08a"
- },
- "mat": "satin",
- "yaw": -12,
- "spine": [
-  0.3,
-  0.7
- ],
- "parts": [
-  {
-   "id": "dome",
-   "at": [
-    0,
-    0.78,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    -9
-   ],
-   "parts": [
+  "id": "shelterella",
+  "name": "Shelterella",
+  "memory": "Two people, one umbrella, one wet shoulder each.",
+  "pal": { "a": "#ffc52e", "b": "#e2473d", "c": "#fff3cf", "d": "#8fd3f0", "w": "#a5683a", "g": "#ffe08a" },
+  "mat": "satin",
+  "yaw": -12,
+  "spine": [0.3, 0.7],
+  "parts": [
     {
-     "id": "body",
-     "shape": "lathe",
-     "prof": [
-      [
-       0.74,
-       0
-      ],
-      [
-       0.8,
-       0,
-       0.01
-      ],
-      [
-       0.8,
-       0.05,
-       0.03
-      ],
-      [
-       0.765,
-       0.3,
-       0.26
-      ],
-      [
-       0.56,
-       0.6,
-       0.3
-      ],
-      [
-       0.26,
-       0.77,
-       0.2
-      ],
-      [
-       0,
-       0.82
+      "id": "dome", "at": [0, 0.78, 0], "rot": [0, 0, -9],
+      "parts": [
+        {
+          "id": "body", "shape": "lathe",
+          "prof": [
+            [0.74, 0], [0.8, 0, 0.01], [0.8, 0.05, 0.03], [0.765, 0.3, 0.26], [0.56, 0.6, 0.3], [0.26, 0.77, 0.2],
+            [0, 0.82]
+          ],
+          "flute": { "n": 8, "a": -0.035, "crest": true, "from": 0.08, "to": 1.1, "edge": 0.1 }, "nu": 48,
+          "c": ["a+8", "a+24"], "paint": [{ "p": "stripes", "c": "a-16", "n": 8, "w": 0.05, "shift": 0.5 }]
+        },
+        { "id": "lamp", "shape": "ball", "r": [0.75, 0.1, 0.75], "at": [0, 0.02, 0], "c": "g", "mat": "glow", "nv": 6 },
+        {
+          "id": "valance", "shape": "sheet", "w": [5.03, 5.15], "len": 0.25, "t": 0.03, "wrap": 0.8, "round": 0.001,
+          "hem": 0.14, "hemN": 8, "at": [0, 0.05, 0.8], "c": "c", "nu": 40, "nv": 5
+        },
+        {
+          "id": "tip", "shape": "tube", "path": [[0, 0.78, 0], [0, 0.96, 0]], "r": [0.05, 0.03], "c": "w",
+          "mat": "wood", "nu": 10
+        },
+        { "id": "knob", "shape": "ball", "r": 0.06, "at": [0, 0.99, 0], "c": "b", "mat": "gloss", "nu": 12, "nv": 8 },
+        {
+          "id": "beads",
+          "parts": [
+            { "id": "bead0", "use": "drop", "size": 0.06, "at": [0.312, -0.2, 0.753], "c": "d", "mat": "jelly" },
+            { "id": "bead1", "use": "drop", "size": 0.06, "at": [0.753, -0.2, 0.312], "c": "d", "mat": "jelly" },
+            { "id": "bead2", "use": "drop", "size": 0.06, "at": [0.753, -0.2, -0.312], "c": "d", "mat": "jelly" },
+            { "id": "bead3", "use": "drop", "size": 0.06, "at": [0.312, -0.2, -0.753], "c": "d", "mat": "jelly" },
+            { "id": "bead4", "use": "drop", "size": 0.06, "at": [-0.312, -0.2, -0.753], "c": "d", "mat": "jelly" },
+            { "id": "bead5", "use": "drop", "size": 0.06, "at": [-0.753, -0.2, -0.312], "c": "d", "mat": "jelly" },
+            { "id": "bead7", "use": "drop", "size": 0.06, "at": [-0.312, -0.2, 0.753], "c": "d", "mat": "jelly" }
+          ]
+        }
       ]
-     ],
-     "flute": {
-      "n": 8,
-      "a": -0.035,
-      "crest": true,
-      "from": 0.08,
-      "to": 1.1,
-      "edge": 0.1
-     },
-     "nu": 48,
-     "c": [
-      "a+8",
-      "a+24"
-     ],
-     "paint": [
-      {
-       "p": "stripes",
-       "c": "a-16",
-       "n": 8,
-       "w": 0.05,
-       "shift": 0.5
-      }
-     ]
     },
     {
-     "id": "lamp",
-     "shape": "ball",
-     "r": [
-      0.75,
-      0.1,
-      0.75
-     ],
-     "at": [
-      0,
-      0.02,
-      0
-     ],
-     "c": "g",
-     "mat": "glow",
-     "nv": 6
-    },
-    {
-     "id": "valance",
-     "shape": "sheet",
-     "w": [
-      5.03,
-      5.15
-     ],
-     "len": 0.25,
-     "t": 0.03,
-     "wrap": 0.8,
-     "round": 0.001,
-     "hem": 0.14,
-     "hemN": 8,
-     "at": [
-      0,
-      0.05,
-      0.8
-     ],
-     "c": "c",
-     "nu": 40,
-     "nv": 5
-    },
-    {
-     "id": "tip",
-     "shape": "tube",
-     "path": [
-      [
-       0,
-       0.78,
-       0
-      ],
-      [
-       0,
-       0.96,
-       0
+      "id": "legBig", "bone": "root", "at": [-0.27, 0, 0.06],
+      "parts": [
+        {
+          "shape": "tube", "path": [[0.02, 0.95, -0.05], [0, 0.4, -0.04]], "r": [0.085, 0.08],
+          "c": ["c", "g+10", 0.3, 0.9], "nu": 12
+        },
+        {
+          "use": "boot", "x": 0, "z": 0, "size": 1.14, "yaw": -6, "mirror": false, "bone": null, "c": "b",
+          "sole": "b-28", "lip": "b+20"
+        }
       ]
-     ],
-     "r": [
-      0.05,
-      0.03
-     ],
-     "c": "w",
-     "mat": "wood",
-     "nu": 10
     },
     {
-     "id": "knob",
-     "shape": "ball",
-     "r": 0.06,
-     "at": [
-      0,
-      0.99,
-      0
-     ],
-     "c": "b",
-     "mat": "gloss",
-     "nu": 12,
-     "nv": 8
+      "id": "legSmall", "bone": "root", "at": [0.29, 0, 0.1],
+      "parts": [
+        {
+          "shape": "tube", "path": [[-0.02, 0.76, -0.06], [0, 0.2, -0.02]], "r": [0.085, 0.08],
+          "c": ["c", "g+10", 0.3, 0.9], "nu": 12
+        },
+        {
+          "use": "boot", "x": 0, "z": 0, "size": 1.14, "yaw": 14, "mirror": false, "bone": null, "c": "b",
+          "sole": "b-28", "lip": "b+20"
+        }
+      ]
     },
     {
-     "id": "beads",
-     "parts": [
-      {
-       "id": "bead0",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        0.312,
-        -0.2,
-        0.753
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead1",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        0.753,
-        -0.2,
-        0.312
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead2",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        0.753,
-        -0.2,
-        -0.312
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead3",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        0.312,
-        -0.2,
-        -0.753
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead4",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        -0.312,
-        -0.2,
-        -0.753
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead5",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        -0.753,
-        -0.2,
-        -0.312
-       ],
-       "c": "d",
-       "mat": "jelly"
-      },
-      {
-       "id": "bead7",
-       "use": "drop",
-       "size": 0.06,
-       "at": [
-        -0.312,
-        -0.2,
-        0.753
-       ],
-       "c": "d",
-       "mat": "jelly"
-      }
-     ]
+      "id": "puddle", "use": "puddle", "at": [-0.62, 0, 0.42], "r": [0.32, 0.23], "c": "d", "ripple": "d+30",
+      "loose": true
     }
-   ]
+  ],
+  "face": {
+    "y": 1.05, "gap": 0.54, "roll": -9,
+    "eye": { "kind": "sleepy", "size": 0.195, "ink": "#4a2a1c", "glow": "#ff9f4a" }, "mouth": "smile", "happy": "open",
+    "sad": "pout", "mouthY": -0.14, "mouthSize": 0.11, "blush": "#ff8a5a"
   },
-  {
-   "id": "legBig",
-   "bone": "root",
-   "at": [
-    -0.27,
-    0,
-    0.06
-   ],
-   "parts": [
-    {
-     "shape": "tube",
-     "path": [
-      [
-       0.02,
-       0.95,
-       -0.05
-      ],
-      [
-       0,
-       0.4,
-       -0.04
-      ]
-     ],
-     "r": [
-      0.085,
-      0.08
-     ],
-     "c": [
-      "c",
-      "g+10",
-      0.3,
-      0.9
-     ],
-     "nu": 12
-    },
-    {
-     "use": "boot",
-     "x": 0,
-     "z": 0,
-     "size": 1.14,
-     "yaw": -6,
-     "mirror": false,
-     "bone": null,
-     "c": "b",
-     "sole": "b-28",
-     "lip": "b+20"
-    }
-   ]
-  },
-  {
-   "id": "legSmall",
-   "bone": "root",
-   "at": [
-    0.29,
-    0,
-    0.1
-   ],
-   "parts": [
-    {
-     "shape": "tube",
-     "path": [
-      [
-       -0.02,
-       0.76,
-       -0.06
-      ],
-      [
-       0,
-       0.2,
-       -0.02
-      ]
-     ],
-     "r": [
-      0.085,
-      0.08
-     ],
-     "c": [
-      "c",
-      "g+10",
-      0.3,
-      0.9
-     ],
-     "nu": 12
-    },
-    {
-     "use": "boot",
-     "x": 0,
-     "z": 0,
-     "size": 1.14,
-     "yaw": 14,
-     "mirror": false,
-     "bone": null,
-     "c": "b",
-     "sole": "b-28",
-     "lip": "b+20"
-    }
-   ]
-  },
-  {
-   "id": "puddle",
-   "use": "puddle",
-   "at": [
-    -0.75,
-    0,
-    0.42
-   ],
-   "r": [
-    0.32,
-    0.23
-   ],
-   "c": "d",
-   "ripple": "d+30"
-  }
- ],
- "face": {
-  "y": 1.05,
-  "gap": 0.54,
-  "roll": -9,
-  "eye": {
-   "kind": "sleepy",
-   "size": 0.195,
-   "ink": "#4a2a1c",
-   "glow": "#ff9f4a"
-  },
-  "mouth": "smile",
-  "happy": "open",
-  "sad": "pout",
-  "mouthY": -0.14,
-  "mouthSize": 0.11,
-  "blush": "#ff8a5a"
- },
- "life": {
-  "speed": 0.8,
-  "hop": 0.2
- }
+  "life": { "speed": 0.8, "hop": 0.2 }
 }

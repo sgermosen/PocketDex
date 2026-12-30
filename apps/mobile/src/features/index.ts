@@ -13,6 +13,7 @@ import { screens as account } from './account/index.ts';
 import { screens as album } from './album/index.ts';
 import { screens as bag } from './bag/index.ts';
 import { screens as encounter } from './encounter/index.ts';
+import { screens as garden } from './garden/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as match } from './match/index.ts';
 import { screens as outing } from './outing/index.ts';
@@ -30,6 +31,7 @@ const FEATURES: readonly ScreenTable[] = [
   album,
   bag,
   encounter,
+  garden,
   globe,
   match,
   outing,

@@ -16,22 +16,24 @@ const SIGN: Record<Trouble, IconName> = {
   dusk: 'moon',
 };
 
-export function TroubleLine({ trouble, size = 56 }: { trouble: Trouble; size?: number }) {
+export function TroubleLine({ trouble, mode, size = 56 }: { trouble: Trouble; mode: WalkMode; size?: number }) {
   const t = useText();
+  // the live map asks for the place, everybody else for the steps
+  const place = mode === 'gps' && (trouble === 'asking' || trouble === 'denied');
   return (
     <View style={styles.line} accessible accessibilityLiveRegion="polite">
-      <Icon name={SIGN[trouble]} size={size} />
+      <Icon name={place ? 'map' : SIGN[trouble]} size={size} />
       <Words kind="strong" style={styles.words}>
-        {t(`home.trouble.${trouble}`)}
+        {t(place ? `home.trouble.place.${trouble}` : `home.trouble.${trouble}`)}
       </Words>
     </View>
   );
 }
 
 /** The walk goes on, only something about it is good to know. */
-export const TroubleNote = ({ trouble }: { trouble: Trouble }) => (
+export const TroubleNote = ({ trouble, mode }: { trouble: Trouble; mode: WalkMode }) => (
   <Card style={styles.note} round={18}>
-    <TroubleLine trouble={trouble} size={36} />
+    <TroubleLine trouble={trouble} mode={mode} size={36} />
   </Card>
 );
 
@@ -50,12 +52,16 @@ export function TooFast() {
 
 export interface WaysOutProps {
   trouble: Trouble;
+  /** How they want to walk. */
+  mode: WalkMode;
+  /** The phone would show its question again. */
+  askable: boolean;
   /** What the grown-up allows. */
   modes: Record<WalkMode, boolean>;
   onMode: (mode: WalkMode) => void;
 }
 /** What can be done when nobody can walk like this. */
-export function WaysOut({ trouble, modes, onMode }: WaysOutProps) {
+export function WaysOut({ trouble, mode, askable, modes, onMode }: WaysOutProps) {
   const t = useText();
   if (trouble === 'noMap' && modes.steps)
     return (
@@ -71,10 +77,21 @@ export function WaysOut({ trouble, modes, onMode }: WaysOutProps) {
   if (trouble !== 'denied') return null;
   return (
     <>
+      {askable ? (
+        <Button
+          label={t('home.trouble.askAgain')}
+          icon={mode === 'gps' ? 'map' : 'steps'}
+          size="big"
+          wide
+          onPress={() => onMode(mode)}
+          testID="ask-again"
+        />
+      ) : null}
       {modes.stroll ? (
         <Button
           label={t('common.walkMode.stroll')}
           icon="sofa"
+          kind={askable ? 'secondary' : 'primary'}
           size="big"
           wide
           onPress={() => onMode('stroll')}

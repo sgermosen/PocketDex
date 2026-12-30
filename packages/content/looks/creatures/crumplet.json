@@ -1,292 +1,56 @@
 {
- "id": "crumplet",
- "name": "Crumplet",
- "memory": "The fourth try of a very short note. The first three were just as good.",
- "pal": {
-  "a": "#fbf6ea",
-  "b": "#f0788c",
-  "c": "#4c8ddb"
- },
- "mat": "paper",
- "yaw": -14,
- "parts": [
-  {
-   "id": "body",
-   "shape": "ball",
-   "at": [
-    0,
-    0.56,
-    0
-   ],
-   "r": [
-    0.6,
-    0.52,
-    0.52
-   ],
-   "nu": 70,
-   "nv": 44,
-   "c": [
-    "a-14",
-    "a+6"
-   ],
-   "valley": 0.8,
-   "paint": [
+  "id": "crumplet",
+  "name": "Crumplet",
+  "memory": "The fourth try of a very short note. The first three were just as good.",
+  "pal": { "a": "#fbf6ea", "b": "#f0788c", "c": "#4c8ddb" },
+  "mat": "paper",
+  "yaw": -14,
+  "parts": [
     {
-     "p": "lines",
-     "c": "c",
-     "kind": "rule",
-     "n": 5,
-     "u": [
-      0.02,
-      0.98
-     ],
-     "v": [
-      0.12,
-      0.88
-     ],
-     "w": 0.012,
-     "a": 0.35
-    }
-   ],
-   "deform": [
-    [
-     "crinkle",
-     0.2,
-     46,
-     9
-    ]
-   ]
-  },
-  {
-   "id": "smooth",
-   "shape": "ball",
-   "sq": [
-    2.6,
-    2.4
-   ],
-   "at": [
-    0,
-    0.53,
-    0.25
-   ],
-   "r": [
-    0.4,
-    0.3,
-    0.27
-   ],
-   "c": "a+16"
-  },
-  {
-   "id": "earR",
-   "at": [
-    0.3,
-    0.93,
-    0.02
-   ],
-   "rot": [
-    0,
-    -10,
-    -24
-   ],
-   "move": [
-    "sway",
-    7,
-    0.6
-   ],
-   "parts": [
+      "id": "body", "shape": "ball", "at": [0, 0.56, 0], "r": [0.6, 0.52, 0.52], "nu": 70, "nv": 44,
+      "c": ["a-14", "a+6"], "valley": 0.8,
+      "paint": [
+        { "p": "lines", "c": "c", "kind": "rule", "n": 5, "u": [0.02, 0.98], "v": [0.12, 0.88], "w": 0.012, "a": 0.35 }
+      ],
+      "deform": [["crinkle", 0.2, 46, 9]]
+    },
+    { "id": "smooth", "shape": "ball", "sq": [2.6, 2.4], "at": [0, 0.53, 0.25], "r": [0.4, 0.3, 0.27], "c": "a+16" },
     {
-     "shape": "slab",
-     "out": [
-      [
-       -0.5,
-       -0.5,
-       0.05
-      ],
-      [
-       0.5,
-       -0.5,
-       0.05
-      ],
-      [
-       0.06,
-       0.5,
-       0.06
-      ],
-      [
-       -0.06,
-       0.5,
-       0.06
+      "id": "earR", "at": [0.3, 0.93, 0.02], "rot": [0, -10, -24], "move": ["sway", 7, 0.6],
+      "parts": [
+        {
+          "shape": "slab", "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.05], [0.06, 0.5, 0.06], [-0.06, 0.5, 0.06]],
+          "size": [0.36, 0.36], "depth": 0.05, "bevel": 0.02, "at": [0, 0.18, 0], "c": "a+10", "side": "a-14",
+          "deform": [["bend", 10, "x"]], "rings": 4
+        }
       ]
-     ],
-     "size": [
-      0.36,
-      0.36
-     ],
-     "depth": 0.05,
-     "bevel": 0.02,
-     "at": [
-      0,
-      0.18,
-      0
-     ],
-     "c": "a+10",
-     "side": "a-14",
-     "deform": [
-      [
-       "bend",
-       10,
-       "x"
-      ]
-     ],
-     "rings": 4
-    }
-   ]
-  },
-  {
-   "id": "earL",
-   "at": [
-    -0.3,
-    0.93,
-    0.02
-   ],
-   "rot": [
-    0,
-    10,
-    24
-   ],
-   "move": [
-    "sway",
-    7,
-    0.6
-   ],
-   "parts": [
+    },
     {
-     "shape": "slab",
-     "out": [
-      [
-       -0.5,
-       -0.5,
-       0.05
-      ],
-      [
-       0.5,
-       -0.5,
-       0.05
-      ],
-      [
-       0.06,
-       0.5,
-       0.06
-      ],
-      [
-       -0.06,
-       0.5,
-       0.06
+      "id": "earL", "at": [-0.3, 0.93, 0.02], "rot": [0, 10, 24], "move": ["sway", 7, 0.6],
+      "parts": [
+        {
+          "shape": "slab", "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.05], [0.06, 0.5, 0.06], [-0.06, 0.5, 0.06]],
+          "size": [0.36, 0.36], "depth": 0.05, "bevel": 0.02, "at": [0, 0.18, 0], "c": "a+10", "side": "a-14",
+          "deform": [["bend", 120, "x", 0.42, 0.8]], "rings": 4
+        }
       ]
-     ],
-     "size": [
-      0.36,
-      0.36
-     ],
-     "depth": 0.05,
-     "bevel": 0.02,
-     "at": [
-      0,
-      0.18,
-      0
-     ],
-     "c": "a+10",
-     "side": "a-14",
-     "deform": [
-      [
-       "bend",
-       120,
-       "x",
-       0.42,
-       0.8
-      ]
-     ],
-     "rings": 4
-    }
-   ]
-  },
-  {
-   "use": "foot",
-   "r": [
-    0.15,
-    0.1,
-    0.19
-   ],
-   "c": "a-6"
-  },
-  {
-   "id": "note",
-   "at": [
-    0.0,
-    1.12,
-    0.12
-   ],
-   "rot": [
-    -12,
-    0,
-    -9
-   ],
-   "move": [
-    "sway",
-    6,
-    0.6
-   ],
-   "parts": [
+    },
+    { "use": "foot", "r": [0.15, 0.1, 0.19], "c": "a-6" },
     {
-     "shape": "slab",
-     "out": "heart",
-     "size": [
-      0.34,
-      0.3
-     ],
-     "depth": 0.07,
-     "bevel": 0.03,
-     "at": [
-      0,
-      0.1,
-      0
-     ],
-     "c": [
-      "b",
-      "b+10"
-     ],
-     "mat": "paper",
-     "nu": 34
+      "id": "note", "at": [0, 1.03, 0.14], "rot": [-12, 0, -9], "move": ["sway", 6, 0.6],
+      "parts": [
+        {
+          "shape": "slab", "out": "heart", "size": [0.34, 0.3], "depth": 0.07, "bevel": 0.03, "at": [0, 0.1, 0],
+          "c": ["b", "b+10"], "mat": "paper", "nu": 34
+        }
+      ]
     }
-   ]
-  }
- ],
- "face": {
-  "on": "smooth",
-  "y": 0.56,
-  "gap": 0.4,
-  "eye": {
-   "kind": "shy",
-   "size": 0.155,
-   "ink": "#3d2a3a",
-   "glow": "#f0788c"
+  ],
+  "face": {
+    "on": "smooth", "y": 0.56, "gap": 0.4,
+    "eye": { "kind": "shy", "size": 0.155, "ink": "#3d2a3a", "glow": "#f0788c" }, "mouth": "smile", "happy": "laugh",
+    "sad": "wobble", "mouthSize": 0.09, "blush": "#f0788c", "blushSize": 0.1
   },
-  "mouth": "smile",
-  "happy": "laugh",
-  "sad": "wobble",
-  "mouthSize": 0.09,
-  "blush": "#f0788c",
-  "blushSize": 0.1
- },
- "pose": {
-  "head": [
-   2,
-   0,
-   -6
-  ]
- },
- "life": {
-  "speed": 1.15,
-  "hop": 0.3
- }
+  "pose": { "head": [2, 0, -6] },
+  "life": { "speed": 1.15, "hop": 0.3 }
 }

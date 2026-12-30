@@ -68,15 +68,17 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 
 ## Done when
 - [ ] Release checklist 3.2 and 3.4 can be ticked, and every sentence in `docs/legal/en/delete-your-account.md`, "In the app", leads to a button with that name in both languages.
-- [ ] A test proves that nothing of the password or the address reaches `local`, `secure`, the diary or the console.
-- [ ] The way guest → account → sign out → login on another phone brings back every friend.
+- [x] A test proves that nothing of the password or the address reaches `local`, `secure`, the diary or the console.
+- [x] The way guest → account → sign out → login on another phone brings back every friend.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Everything in *Steps* is built, with unit tests and a browser test for every way.
+Everything in *Steps* is built, with unit tests and 13 browser tests (each was green once since the last change of the code), also on a small phone, on a tablet and with large letters.
 
 - **How it is made:** `AccountScreen` keeps the trail of steps and asks `page()` which page is right. Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
 - **Waits for others:** *Join a family with a code*, *Read a new code*, *Add a child*, *Show a code* (T-061: `joinFamily`, `pairPhone`) and *Rules* (T-075: `safety`) appear by themselves as soon as these screens exist (`nav.has`).
   The legal texts open in a sheet until T-073 brings `legal`: then `LegalTray` in `ReadLegal.tsx` can go.
 - **Found, not mine:** while a family is paused, the server refuses `DELETE /v1/family/players/:id` (`apps/server/src/routes/family.ts`), although *What is there already* says that it works. The whole account can be deleted in a pause.
-- **Look here first:** play it once with `largeLetters` and with the keyboard of a real small phone; the browser has no keyboard that covers something.
+- **The first box under *Done when* is open for one reason:** "Open Family, touch the teacup" needs the kitchen table (T-060) and the grown-ups' room (T-070). From *Account* on every button has its name in both languages (tested in `account.test.ts`),
+  3.2 holds (the wait of a day: `limits.test.ts` on the server) and 3.4 holds (`family.test.ts`, `codes.test.ts`, `orders.test.ts` on the server; the page offers no child before that).
+- **Look here first:** the keyboard of a real small phone on the page with address and password, and the share sheet of *Export*. The browser has neither.
