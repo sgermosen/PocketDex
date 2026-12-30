@@ -6,7 +6,7 @@
 ```bash
 npm run tasks                                  # everything that is open, by phase and number
 npm run tasks -- next [haiku]                  # what to do now (for this tier), with full text
-npm run tasks -- take T-030 --by 2026-12-29-a  # it is yours; the name is your page in docs/journal
+npm run tasks -- take T-030 --by 2026-12-29-a  # it is yours, at once on GitHub; the name is your page in docs/journal
 npm run tasks -- leave T-030                   # you stop before it is finished
 npm run tasks -- done T-030
 npm run tasks -- stopped 2026-12-29-a          # an account has stopped: its tasks are free again
@@ -14,7 +14,7 @@ npm run tasks -- check                         # validates the files, and warns 
 npm run save                                   # brings everything to GitHub
 ```
 
-The commands only change files. **Save at once:** what is not on GitHub is invisible for the others.
+`take` writes on GitHub by itself, so that two accounts never begin the same task. The other commands only change files. **Save at once:** what is not on GitHub is invisible for the others.
 
 **The number of a task says nothing about its importance.** First comes what *Next* in the newest page of the [journal](../docs/journal/README.md) names, then what somebody has begun and left, then
 the order of phase and number. `next` knows all of that, and leaves out tasks that share files with one that is in work.
@@ -33,7 +33,7 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 
 ## How to work on a task
 
-1. `take` it and save. Do you go on with the ones that wait for it? Take them as well, so that nobody else begins them; leave the others to others. Everybody works on the shared branch, see [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped); contributors from outside use a branch and a pull request.
+1. `take` it, and read whether you have it. Do you go on with the ones that wait for it? Take them as well, so that nobody else begins them; leave the others to others. Everybody works on the shared branch, see [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped); contributors from outside use a branch and a pull request.
 2. Read `AGENTS.md`, the task, and only the files that the task names.
 3. Do it. Save every step that works. Keep *Where it stands* true while you work: you may be cut off at any moment.
 4. Run the `verify` command, `npx biome check <your files>` and `npm run check`. Then `done` and save. Is only the unfinished task of somebody else red? Name it under *Where it stands*, and finish yours.

@@ -22,7 +22,7 @@ git fetch origin claude/hopeful-lamport-b1xenn && git switch claude/hopeful-lamp
    `node tools/tasks.mjs stopped 2026-12-29-a`
 3. **Choose** what *Next* in that page names, otherwise the first line of `next` in the status. `2026-12-30-a` is your own page in the journal (today, first free letter):
    `node tools/tasks.mjs take T-030 --by 2026-12-30-a`
-4. **Tell everybody:** `node tools/save.mjs` pushes the task and your page. If somebody was quicker, one of the two commands says so: choose again.
+4. **Read its answer.** *"T-030 is yours, and everybody can see it"* stands on GitHub at that moment. Otherwise somebody was quicker: choose again. Never begin, and never send an agent, before you have read it.
 5. **Prepare:** `npm ci`, then `npm run assets` in the background. Read *Where it stands* in your task and `git log -3 --stat -- <its files>`, run its `verify` command. If the last one was
    in the middle of a sentence, the status shows the command that brings that sentence back.
 6. **Go on at the next step** under *Where it stands*. If it is missing, write it down before you write code.

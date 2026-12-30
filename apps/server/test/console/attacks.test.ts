@@ -4,7 +4,7 @@ import { Passwords } from '../../src/lib/passwords.ts';
 import type { Answer } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, use } from '../support/staff.ts';
-import { untilOthersWait, whileChanging } from '../support/waiting.ts';
+import { untilOthersWait, watchCircles, whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import type { Change } from './support.ts';
@@ -232,18 +232,18 @@ describe('leaving in the moment of a change', () => {
     const halfWay = new Promise<void>((resolve) => {
       reached = resolve;
     });
-    const lines = vi.spyOn(audit, 'write').mockImplementationOnce(async (t, ...line) => {
+    vi.spyOn(audit, 'write').mockImplementationOnce(async (t, ...line) => {
       // the session is gone, and nothing says so yet. Now the owner comes, holds the person, and wants the session
       reached();
       await untilOthersWait(world.db, t);
       await write(t, ...line);
     });
+    const circles = watchCircles(world.db);
     const leaving = mia.phone.call('POST /admin/api/logout');
     await halfWay;
     const answers = await Promise.all([leaving, change(boss, mia.id, { disabled: true })]);
-    expect(statuses(answers)).toEqual([200, 200]);
-    // PostgreSQL stops one of two that wait for each other, and then that one writes its line again
-    expect(lines).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
+    expect(circles()).toBe(0);
+    expect(statuses(answers)).toEqual([200, 200]);
   });
 });

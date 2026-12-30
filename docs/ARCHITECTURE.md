@@ -153,4 +153,6 @@ The server refuses to start in production mode with a dev secret, the sandbox pa
 `npm run check` = types + lint + unit tests + recipes + content check + backlog. The unit tests also follow every link, command and path in the
 documents (`node tools/documents.mjs`). `npm run e2e` = the real app in the harness against a real server.
 `npm run simulate` = a few hundred model families for 60 days against the balance targets. `.github/workflows/native.yml` builds both apps on
-the main branch, and on others when the message of the commit says `[native]`. A change is done when all are green and the matching document is updated.
+the main branch, and on others when the message of the commit says `[native]`. It starts them once, and `tools/native-privacy.mjs` reads in the finished packages what the stores will
+read: permissions, hardware, versions, memory pages, texts, privacy manifest, trackers. What is allowed stands with its reason in `apps/mobile/privacy-rules.json`. What only a hand with a
+phone can find out: [the sheet](../apps/mobile/README.md#the-sheet). A change is done when all are green and the matching document is updated.

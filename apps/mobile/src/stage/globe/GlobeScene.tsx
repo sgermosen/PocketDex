@@ -71,8 +71,8 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   const props = useStore(mapWork.store, (state) => state.props);
   const started = useStore(mapWork.store, (state) => state.near);
   const daylight = useDaylight();
-  const glass = useGlass();
   const dark = daylight === null || daylight < 0.3;
+  const glass = useGlass(dark);
 
   const ground = useCallback((x: number, z: number): number => heightAt(map, { x, y: -z }), [map]);
   const [follower] = useState(() => createFollower(playerSpot()));
