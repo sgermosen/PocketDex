@@ -21,5 +21,5 @@ test('a finger plays the first day, without knowing what is behind the glass', a
     'nobody should get stuck',
   ).toEqual([]);
   expect(well).toBe(true);
-  expect([...player.mute.keys()], 'without a name for a screen reader').toEqual([]);
+  expect([...player.mute], 'without a name for a screen reader, and on which pictures').toEqual([]);
 });

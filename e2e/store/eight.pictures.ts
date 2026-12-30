@@ -98,8 +98,11 @@ test('1 · born from a sock', async ({ game }) => {
 const SALT = 'tukcT4K16BtOgbTnGk2Asw';
 /** A street of the invented town that runs west, with a well at its end and lights in the windows. */
 const STREET = { x: -127.1, y: 111.9, heading: 273 };
-/** Meters from the keeper: `ahead` along the street, `side` to the right. */
-const AROUND = { left: { ahead: 14, side: -3 }, right: { ahead: 17, side: 2 }, well: { ahead: 28, side: 0 } };
+/**
+ * Meters from the keeper: `ahead` along the street, `side` to the right. Nobody sits on a street, so five meters is the nearest there is. The camera
+ * turns to whoever is nearest, and that is the one on the left.
+ */
+const AROUND = { left: { ahead: 18, side: -5.3 }, right: { ahead: 20, side: 5.2 }, well: { ahead: 27, side: -5.2 } };
 
 test('2 · the globe', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
@@ -154,8 +157,10 @@ test('2 · the globe', async ({ game }) => {
     },
     { left: seedAt(AROUND.left), right: seedAt(AROUND.right), well: seedAt(AROUND.well) },
   );
-  // the keeper has come a long way, and a new part of the town is drawn
-  await everything(game, 3);
+  // the keeper turns round to us: a face says more than the back of a hat
+  await game.do((g, heading) => g.stores.world.setState({ headingDeg: heading }), (STREET.heading + 150) % 360);
+  // it has come a long way, and a new part of the town is drawn. The camera takes its time
+  await everything(game, 9);
   // "An invented town, not a real map" is for people who test, and it speaks only English
   await game.page.getByText(map.attribution).evaluateAll((notes) => {
     for (const note of notes) (note as HTMLElement).style.visibility = 'hidden';
