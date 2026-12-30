@@ -147,6 +147,16 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
     ];
   }
 
+  /**
+   * Apple repeats a message for three days when we do not answer, and by then it may have taken that refund back. Only a
+   * clear answer counts: the job `refunds` asks once more about everything else.
+   */
+  async function outdated({ kind, transactionId, environment }: StoreNotice): Promise<boolean> {
+    if (kind !== 'refund' || !environment) return false;
+    const now = await within(LOOK_UP_PATIENCE_MS, current(transactionId, environment));
+    return !!now && now.revocationDate === undefined;
+  }
+
   async function refundsSince(since: number): Promise<StoreNotice[]> {
     const refunds = new Map<string, StoreNotice>();
     for (const environment of storeEnvironments) {
@@ -184,7 +194,9 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
       const signed = (body as { signedPayload?: unknown } | null)?.signedPayload;
       if (typeof signed !== 'string') throw new Error('App Store notification without signedPayload');
       try {
-        return await read(signed);
+        const notices = await read(signed);
+        const old = await Promise.all(notices.map(outdated));
+        return notices.filter((_, i) => !old[i]);
       } catch (error) {
         throw new Error(`App Store notification refused: ${explain(error).reason}`, { cause: error });
       }

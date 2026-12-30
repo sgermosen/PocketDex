@@ -27,6 +27,7 @@ import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Bulbs } from '../parts/Lights.tsx';
+import { nudge } from '../parts/nudge.ts';
 import type { Spot } from '../room.ts';
 import type { Sky } from '../sky.ts';
 import { bubbleAt, sky, touchedBubble } from '../sky.ts';
@@ -61,7 +62,7 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     const slot = count % POPS.length;
     // the more of them have laughed, the higher it sounds
     services.audio.play('bubble-pop', { rate: 0.92 + (count / steps) * 0.36 });
-    services.haptics.play('light');
+    nudge('light');
     setPops((before) => before.map((one, i) => (i === slot ? { at, colour: colourOf(bubble.id) } : one)));
     const run = runs[slot]!;
     run.value = 0;
@@ -70,7 +71,7 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
   };
   const sneeze = ({ id }: Bubble, at: Spot): void => {
     services.audio.play('bubble-sneeze');
-    services.haptics.play('soft');
+    nudge('soft');
     playFx('puffs', { at: { x: origin.x + at.x, y: origin.y + at.y } });
     setSneezes({ id, at });
   };
@@ -105,9 +106,8 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     const gap = Math.min((width - 8) / steps, place.bulb * 2);
     return Array.from({ length: steps }, (_, i) => onLine(place.line, width / 2 + (i - (steps - 1) / 2) * gap, width));
   }, [steps, width, place]);
-  const first = air[0];
   // a glove cannot point at something that flies away
-  const waits = useStore(store, ({ phase }) => fixed || phase === 'waits');
+  const asks = useStore(store, ({ phase, game }) => (fixed || phase === 'waits' ? game.asks : null));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -140,12 +140,13 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
           onPress={() => pop(store.getState().game.air.find((one) => !one.cold) ?? null)}
         />
       )}
-      {first && waits ? (
+      {asks ? (
         <Coach
+          key={asks.id}
           round={round}
           room={room}
           gesture={{ kind: 'tap' }}
-          at={bubbleAt(first, 0, place)}
+          at={bubbleAt(asks, 0, place)}
           label={t('games.tickle-bubbles.laughs')}
         />
       ) : null}

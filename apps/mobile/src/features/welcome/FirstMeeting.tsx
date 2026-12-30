@@ -221,15 +221,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
             testID="meeting-friend"
           />
         ) : null}
-        {step === 'ribbon' || step === 'colours' ? (
-          <RibbonBoard seal={species.seal} tint={species.tint} tolerance={TOLERANCE} onDone={tied} />
-        ) : null}
-        {step === 'colours' ? (
-          <JoinsUs species={species} creature={KEY} music={music} cue={cue} onEnd={() => setStep('page')} />
-        ) : null}
-      </OnStage>
-      {step === 'game' && inFront ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        {step === 'game' ? (
           <SoothingGame
             spec={miniGameFor(species.mood, 'little', species.rarity)}
             creature={KEY}
@@ -237,11 +229,16 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
             onProgress={setPlayed}
             onDone={soothed}
           />
-        </View>
-      ) : (
-        // whoever drums in the game would skip why it helped. The game itself begins without anybody: a finger may lie there already
-        <FirstMoments key={step} />
-      )}
+        ) : null}
+        {step === 'ribbon' || step === 'colours' ? (
+          <RibbonBoard seal={species.seal} tint={species.tint} tolerance={TOLERANCE} onDone={tied} />
+        ) : null}
+        {step === 'colours' ? (
+          <JoinsUs species={species} creature={KEY} music={music} cue={cue} onEnd={() => setStep('page')} />
+        ) : null}
+      </OnStage>
+      {/* whoever drums in the game would skip why it helped. The game itself begins without anybody: a finger may lie there already */}
+      {step === 'game' ? null : <FirstMoments key={step} />}
     </View>
   );
 }

@@ -10,7 +10,7 @@ import { ChooseFriend } from './ChooseFriend.tsx';
 import { refusal } from './refusal.ts';
 import { TradeList } from './TradeList.tsx';
 import { TradeTable } from './TradeTable.tsx';
-import { kidsOf, myTurn, onTables, sidesOf } from './trades.ts';
+import { keepersOf, kidsOf, myTurn, onTables, sidesOf } from './trades.ts';
 import { trading, useTrades } from './use-trades.ts';
 
 /** Two people lay a Brumigo each on a table, look at each other and nod. Nobody can be hurried, and nobody loves the wrong one away. */
@@ -56,6 +56,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
     () => new Map(peopleOf(family, me, friends).map(({ playerId, avatar }) => [playerId, avatar])),
     [family, me, friends],
   );
+  const keepers = useMemo(() => keepersOf(friends, family?.members ?? []), [family, friends]);
 
   // the list may be from yesterday: only a new answer can say that a table has gone, or that there is none yet
   const old = useRef(value);
@@ -99,6 +100,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
           me={me}
           kids={kids}
           face={faces.get(sidesOf(trade, me).other.playerId) ?? null}
+          keeper={keepers.get(sidesOf(trade, me).other.playerId)}
           onChoose={() => setPlace({ at: 'answer', id: trade.id })}
           onBack={() => close(trade.id)}
         />

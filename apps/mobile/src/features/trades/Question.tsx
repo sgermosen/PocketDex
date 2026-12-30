@@ -23,6 +23,7 @@ import { TYPE } from '../../ui/theme/type.ts';
 import { Moves } from './Moves.tsx';
 import type { Said } from './questions.ts';
 import { isStranger } from './questions.ts';
+import { beginsAt, keepersOf } from './trades.ts';
 
 export interface QuestionProps {
   question: ApprovalInfo;
@@ -43,6 +44,7 @@ export function Question({ question, onSaid }: QuestionProps) {
   const me = useSession((s) => s.playerId);
   const { id, kind, kid, other, trade } = question;
   const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
+  const keepers = keepersOf(family?.members ?? []);
   const names = { kid: t.nickname(kid.nickname), other: other ? t.nickname(other.nickname) : '' };
   /** The two names are what this card is about: where there is room, none of them breaks over two lines. */
   const narrow = width < LONGEST * Math.min(fontScale, TYPE.heading.grow) + EDGES;
@@ -119,8 +121,14 @@ export function Question({ question, onSaid }: QuestionProps) {
               offer: trade.give,
               to: other.avatar,
               text: withMe ? t('approvals.movesToYou') : t('approvals.moves', { name: names.other }),
+              begins: beginsAt(trade.give, keepers.get(other.playerId)),
             },
-            { offer: trade.get, to: child, text: t('approvals.moves', { name: names.kid }) },
+            {
+              offer: trade.get,
+              to: child,
+              text: t('approvals.moves', { name: names.kid }),
+              begins: beginsAt(trade.get, keepers.get(kid.playerId)),
+            },
           ]}
         />
       ) : null}

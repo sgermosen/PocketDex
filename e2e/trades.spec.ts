@@ -1,5 +1,5 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
-import type { FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
+import type { ApprovalInfo, FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
@@ -290,6 +290,77 @@ test('whoever leaves while a Brumigo is chosen is not replaced without a word', 
   await expect(at(game, 'whom-ladybird'), 'the only one is chosen at once').toHaveAttribute('aria-checked', 'true');
   await at(game, 'next').click();
   await expect(at(game, 'choose-friend')).toBeVisible();
+});
+
+test('whoever has a lower level in the new home is shown with it, before anybody nods', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  const kid = await addKid(game, { name: 'Brave Lantern' });
+  const me = (await game.state()).session.playerId!;
+  const kite = { playerId: 'kite', nickname: 'Kind Kite', avatar: DEFAULT_AVATAR, level: 2 };
+  const offer = (uid: string, speciesId: string, level: number): OfferedCreature => ({
+    uid,
+    speciesId,
+    level,
+    prismatic: false,
+    size: 'normal',
+    metRealm: 'cozy-hollow',
+  });
+  // nobody plays for weeks in a test, so what the server knows is made up
+  const table = (mine: number, theirs: number): TradeInfo => ({
+    id: 'far',
+    from: { playerId: me, nickname: 'Merry Otter', offer: offer('mine', 'soxolo', mine), confirmed: false },
+    to: { ...kite, offer: offer('theirs', 'snoozle', theirs), confirmed: false },
+    status: 'answered',
+    createdAt: Date.now(),
+    expiresAt: Date.now() + 86_400_000,
+  });
+  const question: ApprovalInfo = {
+    id: 'far',
+    kind: 'trade',
+    kid: { playerId: kid.id, nickname: kid.name },
+    title: '',
+    detail: '',
+    createdAt: Date.now(),
+    other: kite,
+    trade: { give: offer('mine', 'soxolo', 3), get: offer('theirs', 'snoozle', 12) },
+  };
+  let now = table(3, 12);
+  await game.page.route(/\/v1\/friends$/, (route) =>
+    route.fulfill({ json: [{ ...kite, family: false, status: 'friend' } satisfies FriendInfo] }),
+  );
+  await game.page.route(/\/v1\/trades$/, (route) => route.fulfill({ json: [now] }));
+  await game.page.route(/\/v1\/approvals$/, (route) => route.fulfill({ json: [question] }));
+  await game.page.route(/\/v1\/me$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), pendingApprovals: 1 } });
+  });
+
+  // with a new keeper nobody is further than level 7
+  await game.do((g) => g.nav.push('trades', { id: 'far' }));
+  await expect(at(game, 'other')).toContainText('Level 7 with you');
+  await expect(at(game, 'mine')).toContainText('Level 3');
+  await game.picture('lower-with-me', ALL);
+  await at(game, 'nod').click();
+  await expect(at(game, 'dialog')).toContainText('It begins at level 7');
+  await game.picture('lower-honest', PHONES);
+  await at(game, 'dialog-no').click();
+
+  now = table(12, 3);
+  await game.do((g) => {
+    g.nav.reset('globe');
+    g.nav.push('trades', { id: 'far' });
+  });
+  await expect(at(game, 'other')).toContainText('Level 3');
+  await expect(at(game, 'mine'), 'at home it keeps its level').toContainText('Level 12');
+  await at(game, 'nod').click();
+  await expect(at(game, 'dialog')).toContainText('moves in with Kind Kite and begins at level 9 there');
+  await game.picture('lower-there', PHONES);
+  await at(game, 'dialog-no').click();
+
+  await openQuestions(game);
+  await expect(at(game, 'question-far')).toContainText('Begins at level\u00a07');
+  await game.picture('lower-question', ALL);
 });
 
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({

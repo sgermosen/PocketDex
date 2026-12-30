@@ -1,6 +1,6 @@
 import { content } from '@game/content';
 import type { ApprovalInfo, Creature, OfferedCreature, PlayerState, TradeInfo } from '@game/core';
-import { BALANCE, DEFAULT_AVATAR, newPlayer, offeredCreature } from '@game/core';
+import { BALANCE, DEFAULT_AVATAR, levelLimit, newPlayer, offeredCreature } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
@@ -9,6 +9,8 @@ import { cardsOf, isStranger, withNew } from '../../src/features/trades/question
 import { refusal } from '../../src/features/trades/refusal.ts';
 import { hopAt, LOWEST, tableIn } from '../../src/features/trades/table.ts';
 import {
+  beginsAt,
+  keepersOf,
   kidsOf,
   laid,
   lights,
@@ -206,6 +208,27 @@ describe('with whom', () => {
     expect(names('off')).toEqual([]);
     expect(names('family')).toEqual(['mum']);
     expect(names('approved')).toEqual(['mum', 'friend']);
+  });
+});
+
+describe('the level in a new home', () => {
+  const far = offeredCreature(creature('far', 'snoozle', { level: 30 }));
+  it('is told when nobody there can lead it so far, and only then', () => {
+    expect(beginsAt(far, 1)).toBe(levelLimit(1));
+    expect(beginsAt(far, 40)).toBeNull();
+    expect(beginsAt({ ...far, level: levelLimit(3) }, 3), 'it keeps every level that is possible there').toBeNull();
+  });
+  it('stays open where nobody has shown somebody, or nobody here knows the other keeper', () => {
+    expect(beginsAt(null, 1)).toBeNull();
+    expect(beginsAt(far, undefined)).toBeNull();
+    const keepers = keepersOf(
+      [
+        { playerId: 'friend', level: 4 },
+        { playerId: 'asked', level: 0 },
+      ],
+      [{ playerId: 'mum', level: 12 }],
+    );
+    expect(Object.fromEntries(keepers)).toEqual({ friend: 4, mum: 12 });
   });
 });
 

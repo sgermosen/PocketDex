@@ -48,20 +48,21 @@ test('what a phone would lay out in another way is found: the page of the globe 
   });
 });
 
-test('a line that is higher than its box is found: the level on the badge as it was on a phone with the largest letters', async ({
+test('a line that is higher than its box is found: the level on the badge as it was with the largest letters', async ({
   game,
 }) => {
   await game.open({ size: 'phone' });
   await game.at('globe');
   await game.settled(500);
-  expect(await unlikeOnAPhone(game.page)).toEqual([]);
   const level = game.page.getByTestId('hud-keeper').locator('[dir="auto"]');
-  await level.evaluate((number) => {
-    number.style.lineHeight = '28.5px';
-  });
-  expect(await unlikeOnAPhone(game.page)).toEqual([
-    expect.stringMatching(
-      /^"\d+" \(.*KeeperMedallion.*\) is a dot on a phone: its box is 5\.6 points lower than its line$/,
-    ),
-  ]);
+  const said = async (line: number): Promise<string[]> => {
+    await level.evaluate((number, line) => {
+      number.style.lineHeight = `${line}px`;
+    }, line);
+    return (await unlikeOnAPhone(game.page)).map((what) => what.replace(/^"\d+" \(.*KeeperMedallion.*\) is/, 'It is'));
+  };
+  expect(await said(28.5)).toEqual(['It is a dot on a phone: its box is 5.6 points lower than its line']);
+  // the badge has room for 23 points: 60.4 pixels, and Android needs 61 for this line
+  expect(await said(23)).toEqual(['It is a dot on a phone: its box is 0.2 points lower than its line']);
+  expect(await said(22)).toEqual([]);
 });

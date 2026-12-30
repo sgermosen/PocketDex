@@ -2,7 +2,7 @@
 
 import { BALANCE } from '../balance.ts';
 import type { CommandOf } from '../commands.ts';
-import { addCreature, levelLimit, markAlbum } from '../creature.ts';
+import { addCreature, levelWith, markAlbum } from '../creature.ts';
 import type { Engine } from '../engine.ts';
 import { fail } from '../errors.ts';
 import type { SizeClass } from '../state.ts';
@@ -56,7 +56,7 @@ export function sysTrade(g: Engine, cmd: CommandOf<'sys.trade'>): void {
     origin: 'trade',
     realm: g.c.realmById.has(receive.metRealm) ? receive.metRealm : s.realm,
     now: g.now,
-    level: Math.min(levelLimit(s.level), Math.max(1, Math.floor(finite(receive.level, 'level')))),
+    level: levelWith(s.level, Math.max(1, Math.floor(finite(receive.level, 'level')))),
     prismatic: receive.prismatic === true,
     size: SIZES.includes(receive.size) ? receive.size : 'normal',
     love: Math.min(BALANCE.creature.hearts[0], Math.max(0, Math.floor(finite(receive.love, 'love')))),

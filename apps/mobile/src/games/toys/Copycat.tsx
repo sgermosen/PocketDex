@@ -27,6 +27,7 @@ import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { useRowEvents } from '../parts/row-events.ts';
 import { Shine, useShining } from '../parts/Shine.tsx';
 import type { Spot } from '../room.ts';
@@ -66,14 +67,14 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
     shows: (move) => step(move, each * ROW.lit * 1000),
     right: (move) => {
       step(move, MINE);
-      services.haptics.play('soft');
+      nudge('soft');
       stars.value = 0;
       stars.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.quad) });
       stage.cue({ cue: 'mistPuff' });
     },
     wrong: () => {
       services.audio.play('ui-soft-no');
-      services.haptics.play('tick');
+      nudge('tick');
     },
   });
 

@@ -31,6 +31,7 @@ import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
 import { Night } from '../parts/Night.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { useRowEvents } from '../parts/row-events.ts';
 import type { Spot } from '../room.ts';
 import { hang } from '../strings.ts';
@@ -63,13 +64,13 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
     shows: (choice) => services.audio.play('lantern-lit', bell(choice)),
     right: (choice) => {
       services.audio.play('lantern-lit', bell(choice));
-      services.haptics.play('soft');
+      nudge('soft');
       stars.value = 0;
       stars.value = withTiming(1, { duration: 640, easing: Easing.out(Easing.quad) });
     },
     wrong: () => {
       services.audio.play('lantern-wrong');
-      services.haptics.play('tick');
+      nudge('tick');
     },
   });
 

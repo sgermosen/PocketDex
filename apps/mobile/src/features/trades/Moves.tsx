@@ -1,6 +1,6 @@
 import type { AvatarLook, OfferedCreature } from '@game/core';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colours, Icon, inSentences, KeeperMedallion, SPACE, Words } from '../../ui/index.ts';
+import { colours, Icon, inSentences, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
 import { Somebody, useFacts } from './Somebody.tsx';
 
 export interface Move {
@@ -9,6 +9,8 @@ export interface Move {
   to: AvatarLook;
   /** "Moves to Kind Kite". Left out: the words around the picture say it. */
   text?: string;
+  /** With which level it begins there, when that is less than now. */
+  begins?: number | null;
 }
 
 /** Who moves to whom, one line for each of the two. */
@@ -28,8 +30,10 @@ const held = (text: string): string => text.replace(/ (\S{1,5})$/, '\u00a0$1');
 /** On a page that has less room for each letter than this, the words get its whole width, below the pictures. */
 const CROWDED = 380;
 
-function Line({ move: { offer, to, text }, size }: { move: Move; size: number }) {
+function Line({ move: { offer, to, text, begins }, size }: { move: Move; size: number }) {
+  const t = useText();
   const { name, facts, said } = useFacts(offer);
+  const lower = begins ? t('approvals.begins', { level: begins }) : null;
   const { width, fontScale } = useWindowDimensions();
   // on a very small phone the arrow and the face have to be enough, otherwise both answers slip below the edge
   const short = width < 360 && fontScale < 1.07;
@@ -49,10 +53,15 @@ function Line({ move: { offer, to, text }, size }: { move: Move; size: number })
           {held(text)}
         </Words>
       )}
+      {lower ? (
+        <Words kind="label" align={align}>
+          {held(lower)}
+        </Words>
+      ) : null}
     </View>
   ) : null;
   return (
-    <View accessible accessibilityLabel={inSentences([said, ...(text ? [text] : [])])}>
+    <View accessible accessibilityLabel={inSentences([said, ...(text ? [text] : []), ...(lower ? [lower] : [])])}>
       <View style={styles.line}>
         <Somebody offer={offer} size={size} />
         {below ? null : words}

@@ -39,6 +39,8 @@ export interface Seat {
   avatar: AvatarLook;
   /** null = the hand is still empty. */
   offer: OfferedCreature | null;
+  /** The level that it has with this player, when that is less than now. */
+  begins?: number | null;
   nodded: boolean;
 }
 export interface TwoHandsProps {
@@ -89,8 +91,8 @@ interface SideProps {
 function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
   const t = useText();
   const { calm } = useTheme();
-  const { offer, nodded, avatar, name } = seat;
-  const { name: species, facts, brief, said } = useFacts(offer);
+  const { offer, begins, nodded, avatar, name } = seat;
+  const { name: species, facts, brief, said } = useFacts(offer, begins);
   const hand = useMemo(() => openHand(avatar), [avatar]);
   const mirrored = up ? 1 : -1;
   const low = table.build === 'low';

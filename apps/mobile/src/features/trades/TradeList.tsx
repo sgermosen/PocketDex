@@ -21,7 +21,7 @@ import {
 } from '../../ui/index.ts';
 import { EmptyTable } from './EmptyTable.tsx';
 import { Somebody, useFacts } from './Somebody.tsx';
-import { lineOf, sidesOf, sortTrades } from './trades.ts';
+import { beginsAt, lineOf, sidesOf, sortTrades } from './trades.ts';
 
 export interface TradeListProps extends Pick<Loaded<unknown>, 'state' | 'error'> {
   me: string;
@@ -102,8 +102,9 @@ function Table({ trade, me, face, asks, onPress }: OneProps & { asks: boolean; o
   const t = useText();
   const { mine, other } = sidesOf(trade, me);
   const name = t.nickname(other.nickname);
+  const level = useGame((g) => g.player.level);
   const give = useFacts(mine.offer);
-  const get = useFacts(other.offer);
+  const get = useFacts(other.offer, beginsAt(other.offer, level));
   const line = t(`trade.line.${lineOf(trade, me)}`, { name, species: get.name });
   return (
     <Card

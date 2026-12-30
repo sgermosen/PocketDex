@@ -198,6 +198,23 @@ describe('tickle bubbles', () => {
       }
     }
   });
+  it('shows whoever waits only what laughs, one after the other, and each of them for its whole life', () => {
+    for (const helper of ['little', 'classic', 'explorer'] as const)
+      for (let seed = 0; seed < 40; seed++) {
+        let state = tickleBubbles.begin(spec('silly', helper), new Rng(seed), true);
+        let without = 0;
+        while (!tickleBubbles.finished(state)) {
+          const before = state.asks;
+          state = tickleBubbles.advance(state, 50);
+          const { asks, air, time } = state;
+          without = asks ? 0 : without + 50;
+          expect(without).toBeLessThan(1_500);
+          if (asks === before) continue;
+          if (before) expect(air).not.toContain(before);
+          if (asks) expect(asks).toMatchObject({ cold: false, born: time });
+        }
+      }
+  });
   it('a sneeze is funny and costs almost nothing', () => {
     let sneezed = false;
     const end = playOn(tickleBubbles, tickleBubbles.begin(spec('silly'), rng(), false), ({ air, time }) => {

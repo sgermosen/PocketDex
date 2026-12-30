@@ -138,4 +138,4 @@ touch; all twelve pictures are seen at once on a phone of 360 x 640; the own car
 **Seen from outside** (T-099, 07:53 UTC): on a real phone the button *Try again* never moved below the words of `ui/surfaces/Trouble.tsx`, because a row wraps there only when more than one thing in it may shrink. **Repaired** 08:35.
 
 **Seen from outside** (2026-12-30-a, 09:20 UTC): the number on a treat in `features/friends/Packing.tsx` may become a dot of four points on some phones, also with normal letters. Its line is 20 points high, its box (24 with a border of 2) as well, and Android rounds the line up to whole pixels but not the box; then a line shrinks without
-an end (T-104, last remarks). `style={{ lineHeight: 17 }}` on that `<Words>` is enough, as in `features/bag/Pockets.tsx`.
+an end (T-104, last remarks). `style={{ lineHeight: 17 }}` on that `<Words>` is enough, as in `features/bag/Pockets.tsx`. **Repaired** 09:29.

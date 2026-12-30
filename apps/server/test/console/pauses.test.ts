@@ -10,7 +10,7 @@ import { signal } from '../../src/services/signals.ts';
 import { family } from '../friends/support.ts';
 import type { LineWorld } from '../live-line/support.ts';
 import { auth, call, secondPhone, startLineWorld, Talk } from '../live-line/support.ts';
-import { buyer, confirm, order, outfit, pack } from '../shop/support.ts';
+import { buyer, confirm, order, realOffer } from '../shop/support.ts';
 import type { CallOptions, Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
@@ -127,17 +127,18 @@ describe('a pause', () => {
   it('lets nobody buy for whoever is paused, but delivers what was on its way already', async () => {
     const parent = await buyer(world);
     const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
-    const [things, clothes] = [pack(world).id, outfit(world).id];
-    const { body: before } = await order(parent, things, kid.id);
+    // the limit of the month has room for all of this, so a no is never about the money
+    const clothes = realOffer(world, ({ lifetimeCap }, cents) => lifetimeCap === 1 && cents <= 300).id;
+    const before = await order(parent, clothes, kid.id);
     await suspend(kid);
-    for (const offer of [things, clothes])
-      expect(await order(parent, offer, kid.id)).toMatchObject({ status: 409, error: 'offerUnavailable' });
+    expect(await order(parent, clothes, kid.id)).toMatchObject({ status: 409, error: 'offerUnavailable' });
     expect((await order(parent, clothes, sibling.id)).status).toBe(200);
-    // the sheet of the store was open, and the money is real
-    const paid = await confirm(parent, before.orderId, world.store.pay(before));
-    expect(paid.body).toMatchObject({ forPlayerId: kid.id, status: 'granted' });
     await suspend(kid, false);
     expect((await order(parent, clothes, kid.id)).status).toBe(200);
+    // the sheet of the store was open all the time, and the money is real
+    await suspend(kid);
+    const paid = await confirm(parent, before.body.orderId, world.store.pay(before.body));
+    expect(paid.body).toMatchObject({ order: { forPlayerId: kid.id, status: 'granted' } });
   });
 
   it('ends the open line, and the phone hears why when it asks for the next one', async () => {

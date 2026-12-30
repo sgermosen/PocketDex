@@ -26,6 +26,7 @@ import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
 
@@ -71,7 +72,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
         const { last } = game;
         if (!last || last === before.game.last) return;
         services.audio.play(`tap-${last.grade}`);
-        services.haptics.play(TOUCH[last.grade]);
+        nudge(TOUCH[last.grade]);
         if (last.grade === 'soft') return;
         met.value = last.hop;
         bloom.value = 0;

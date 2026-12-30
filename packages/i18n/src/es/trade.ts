@@ -30,6 +30,7 @@ export const trade = {
 
   light: { show: 'Mostrar', answer: 'Responder', nod: 'Dos veces\u00a0sí', grownUp: 'Sí de un adulto' },
   lit: { on: 'listo', now: 'ahora', off: 'después' },
+  levelWithYou: 'Nivel {level} contigo',
   wish: 'A {name} le gustaría {species}.',
   until: 'En la mesa hasta el {day}.',
   answer: 'Elegir un Brumigo',
@@ -39,6 +40,9 @@ export const trade = {
   honest: {
     title: '¿Les gusta a\u00a0los\u00a0dos?',
     text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
+    less: '{mine} se muda con {name}. {theirs} se muda contigo sin su nombre. Empieza en el nivel {level} y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
+    lessThere:
+      '{mine} se muda con {name} y allí empieza en el nivel {level}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
     notYet: 'Todavía no',
   },
   changed: 'Mira, ahora hay alguien distinto en\u00a0la\u00a0mesa.',

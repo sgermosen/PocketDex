@@ -98,7 +98,7 @@ export function Treats({ value, onChange }: { value: ItemId | null; onChange(ite
           </Plate>
           {count > 1 ? (
             <View style={styles.count} aria-hidden>
-              <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
+              <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1} style={styles.number}>
                 {count > 99 ? '99+' : t.number(count)}
               </Words>
             </View>
@@ -135,4 +135,6 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
     backgroundColor: colours.honey,
   },
+  // a line that is as high as its box may become a dot on a phone (ui/text/shrink.ts)
+  number: { lineHeight: 17 },
 });

@@ -37,6 +37,8 @@ export const trade = {
   light: { show: 'Show', answer: 'Answer', nod: 'Both nod', grownUp: 'Grown-up nods' },
   /** For the ear: "Answer, now". */
   lit: { on: 'done', now: 'now', off: 'later' },
+  /** In place of "Level 18" below a Brumigo that this player cannot lead so far yet. */
+  levelWithYou: 'Level {level} with you',
   wish: '{name} would like {species}.',
   until: 'On the table until {day}.',
   /** The big step on the table. */
@@ -49,6 +51,10 @@ export const trade = {
   honest: {
     title: 'Do you both like\u00a0it?',
     text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album\u00a0stays.',
+    /** The same when {theirs} loses a part of its level with this player, and when {mine} does with the other one. */
+    less: '{mine} moves in with {name}. {theirs} moves in with you without its name. It begins at level {level} and gets to know you from the start. Your page in the album\u00a0stays.',
+    lessThere:
+      '{mine} moves in with {name} and begins at level {level} there. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album\u00a0stays.',
     notYet: 'Not yet',
   },
   changed: 'Look, there is somebody else on the table\u00a0now.',
